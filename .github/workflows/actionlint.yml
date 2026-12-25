@@ -1,0 +1,24 @@
+name: actionlint
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [".github/workflows/**"]
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install a pinned actionlint
+        run: |
+          version=1.7.12
+          sha256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+          url="https://github.com/rhysd/actionlint/releases/download/v$version"
+          curl -sSfL -o "$RUNNER_TEMP/actionlint.tgz" "$url/actionlint_${version}_linux_amd64.tar.gz"
+          echo "$sha256  $RUNNER_TEMP/actionlint.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tgz" -C "$RUNNER_TEMP" actionlint
+      - run: |
+          "$RUNNER_TEMP/actionlint"

@@ -1,0 +1,19 @@
+# Run with: bazel build --config=tidy //...
+# Checks that stay off, and why:
+#   -misc-include-cleaner: wants every transitive header spelled out, noisy with libc headers.
+#   -misc-non-private-member-variables-in-classes: the C ABI structs expose public fields on purpose.
+#   -bugprone-easily-swappable-parameters: C APIs of (ptr, len) pairs trip it everywhere.
+#   -cert-err33-c: printf-style test output is not worth checking every return value.
+Checks: >-
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  misc-*,
+  performance-*,
+  -misc-include-cleaner,
+  -misc-non-private-member-variables-in-classes,
+  -bugprone-easily-swappable-parameters,
+  -cert-err33-c
+WarningsAsErrors: '*'
+HeaderFilterRegex: '^(placeholder|include|src)/'

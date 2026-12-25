@@ -1,0 +1,25 @@
+// Proves the tpp_link dependency is wired: every file of
+// @tpp_link//vectors:vectors given on the command line opens and is not empty.
+#include <cstdio>
+
+// NOLINTNEXTLINE(misc-const-correctness): main's argv must stay char** for the C runtime.
+int main(int argc, char** argv) {
+  if (argc < 2) {
+    std::fprintf(stderr, "no vector files given\n");
+    return 1;
+  }
+  for (int i = 1; i < argc; ++i) {
+    std::FILE* f = std::fopen(argv[i], "rb");
+    if (f == nullptr) {
+      std::fprintf(stderr, "cannot open %s\n", argv[i]);
+      return 1;
+    }
+    const int first = std::fgetc(f);
+    std::fclose(f);
+    if (first == EOF) {
+      std::fprintf(stderr, "%s is empty\n", argv[i]);
+      return 1;
+    }
+  }
+  return 0;
+}

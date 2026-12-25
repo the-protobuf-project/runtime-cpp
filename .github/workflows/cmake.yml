@@ -1,0 +1,17 @@
+name: cmake
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cmake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cmake -S . -B "$RUNNER_TEMP/build"
+      - run: cmake --build "$RUNNER_TEMP/build"
+      - run: ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure

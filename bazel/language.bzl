@@ -1,0 +1,28 @@
+"""Language standards and warning flags: the one place to change them.
+
+CMakeLists.txt reads C_STD and CXX_STD from this file, so edit only the two
+quoted values below.
+"""
+
+C_STD = "c11"
+CXX_STD = "c++20"
+
+WARNINGS = [
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Wconversion",
+    "-Wshadow",
+]
+
+# -Werror is not part of WARNINGS: a newer compiler in a user's project must not
+# break their build. It is added only when //bazel:werror is true, which the
+# .bazelrc of this repository turns on.
+WERROR_OPTS = select({
+    Label("//bazel:werror_enabled"): ["-Werror"],
+    "//conditions:default": [],
+})
+
+C_OPTS = ["-std=" + C_STD] + WARNINGS + WERROR_OPTS
+
+CXX_OPTS = ["-std=" + CXX_STD, "-fno-exceptions", "-fno-rtti"] + WARNINGS + WERROR_OPTS

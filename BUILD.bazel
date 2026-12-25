@@ -1,0 +1,34 @@
+"""Root package: buildifier targets and files shared by the whole repository."""
+
+load("@buildifier_prebuilt//:rules.bzl", "buildifier", "buildifier_test")
+
+exports_files([
+    ".clang-tidy",
+    "MODULE.bazel",
+])
+
+# Rewrites Starlark files in place: bazel run //:buildifier
+buildifier(
+    name = "buildifier",
+    exclude_patterns = [
+        "./bazel-*/*",
+        "./build/*",
+        "./.git/*",
+    ],
+    lint_mode = "fix",
+    mode = "fix",
+)
+
+# Fails when a Starlark file needs formatting or has a lint warning.
+buildifier_test(
+    name = "buildifier_test",
+    exclude_patterns = [
+        "./bazel-*/*",
+        "./build/*",
+        "./.git/*",
+    ],
+    lint_mode = "warn",
+    mode = "diff",
+    no_sandbox = True,
+    workspace = "//:MODULE.bazel",
+)

@@ -1,0 +1,43 @@
+# Shared Bazel settings. Put personal overrides in user.bazelrc (ignored).
+common --enable_bzlmod
+build --incompatible_enable_cc_toolchain_resolution
+build --enable_platform_specific_config
+# Warnings are errors in this repository; users of the library keep the default (off).
+build --//bazel:werror=true
+common --lockfile_mode=off
+test --test_output=errors
+try-import %workspace%/user.bazelrc
+
+# Default builds use the host C/C++ toolchain. CI selects the hermetic ones.
+# Hermetic LLVM (sanitizers, libFuzzer, clang-tidy): bazel test --config=hermetic //...
+build:hermetic --extra_toolchains=@llvm_toolchain//:all
+
+# Embedded targets: bazel build --config=cortex_m4 //placeholder:core
+build:cortex_m4 --extra_toolchains=@arm_none_eabi//toolchain:all
+build:cortex_m4 --platforms=//platforms:cortex_m4
+build:cortex_m4f --extra_toolchains=@arm_none_eabi//toolchain:all
+build:cortex_m4f --platforms=//platforms:cortex_m4f
+build:rv32imc --extra_toolchains=@riscv_none_elf//toolchain:all
+build:rv32imc --platforms=//platforms:rv32imc
+
+# AddressSanitizer: bazel test --config=asan //...
+build:asan --features=asan
+build:asan --strip=never
+build:asan --copt=-fno-omit-frame-pointer
+
+# UndefinedBehaviorSanitizer: bazel test --config=ubsan //...
+build:ubsan --features=ubsan
+build:ubsan --copt=-fno-sanitize-recover=undefined
+build:ubsan --strip=never
+
+# libFuzzer with ASan: bazel run --config=fuzz //placeholder:placeholder_fuzz_run
+build:fuzz --@rules_fuzzing//fuzzing:cc_engine=@rules_fuzzing//fuzzing/engines:libfuzzer
+build:fuzz --@rules_fuzzing//fuzzing:cc_engine_instrumentation=libfuzzer
+build:fuzz --@rules_fuzzing//fuzzing:cc_engine_sanitizer=asan
+build:fuzz --strip=never
+build:fuzz --config=hermetic
+
+# clang-tidy over the C and C++ sources: bazel build --config=tidy //...
+build:tidy --aspects=//tools:tidy.bzl%tidy_aspect
+build:tidy --output_groups=tidy
+build:tidy --config=hermetic

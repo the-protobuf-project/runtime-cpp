@@ -1,0 +1,27 @@
+name: cross
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cross:
+    name: cross builds and size table
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C core for every embedded platform
+        run: |
+          for platform in cortex_m4 cortex_m4f rv32imc; do
+            bazel build --config="$platform" //placeholder:core
+          done
+      - name: Size table
+        run: |
+          {
+            echo "### Size of the placeholder C core (bytes)"
+            echo
+            tools/size_report.sh
+          } >> "$GITHUB_STEP_SUMMARY"

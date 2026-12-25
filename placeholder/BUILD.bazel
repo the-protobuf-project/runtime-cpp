@@ -1,0 +1,39 @@
+"""Placeholder targets that prove the build; delete with the directory."""
+
+load("@rules_cc//cc:defs.bzl", "cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test", "tpp_fuzz_test")
+load("//bazel:language.bzl", "CXX_OPTS")
+
+package(default_visibility = ["//visibility:public"])
+
+tpp_c_library(
+    name = "core",
+    srcs = ["placeholder.c"],
+    hdrs = ["placeholder.h"],
+)
+
+tpp_cc_library(
+    name = "cpp",
+    hdrs = ["placeholder.hpp"],
+    deps = [":core"],
+)
+
+tpp_cc_test(
+    name = "placeholder_test",
+    srcs = ["placeholder_test.cc"],
+    deps = [":cpp"],
+)
+
+cc_test(
+    name = "link_vectors_test",
+    srcs = ["link_vectors_test.cc"],
+    args = ["$(rootpaths @tpp_link//vectors:vectors)"],
+    cxxopts = CXX_OPTS,
+    data = ["@tpp_link//vectors"],
+)
+
+tpp_fuzz_test(
+    name = "placeholder_fuzz",
+    srcs = ["placeholder_fuzz.cc"],
+    deps = [":cpp"],
+)

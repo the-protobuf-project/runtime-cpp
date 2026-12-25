@@ -1,0 +1,29 @@
+name: fuzz
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds to fuzz each target
+        default: "600"
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [placeholder_fuzz]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fuzz for ten minutes unless told otherwise
+        env:
+          SECONDS_INPUT: ${{ inputs.seconds }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          bazel run --config=hermetic --config=fuzz "//placeholder:${TARGET}_run" -- \
+            --timeout_secs="${SECONDS_INPUT:-600}"

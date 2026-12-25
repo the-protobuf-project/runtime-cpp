@@ -1,0 +1,43 @@
+"""Repository checks, each runnable with bazel run or bazel test."""
+
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+exports_files(["tidy.bzl"])
+
+sh_binary(
+    name = "check_line_limit",
+    srcs = ["check_line_limit.sh"],
+)
+
+sh_binary(
+    name = "check_doc_comments",
+    srcs = ["check_doc_comments.sh"],
+)
+
+sh_binary(
+    name = "check_no_alloc",
+    srcs = ["check_no_alloc.sh"],
+)
+
+sh_binary(
+    name = "size_report",
+    srcs = ["size_report.sh"],
+)
+
+# Run the source-tree checks with bazel run //tools:check_line_limit and
+# bazel run //tools:check_doc_comments.
+
+# The core static library must not reference an allocator.
+sh_test(
+    name = "no_alloc_test",
+    srcs = ["check_no_alloc_test.sh"],
+    args = [
+        "$(rootpath :check_no_alloc)",
+        "$(rootpaths //placeholder:core)",
+    ],
+    data = [
+        ":check_no_alloc",
+        "//placeholder:core",
+    ],
+)

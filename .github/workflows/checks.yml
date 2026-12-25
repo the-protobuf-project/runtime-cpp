@@ -1,0 +1,24 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: 200-line limit
+        run: bazel run --config=hermetic //tools:check_line_limit
+      - name: Doc comments on public headers
+        run: bazel run --config=hermetic //tools:check_doc_comments
+      - name: No allocation in the core archive
+        run: bazel test --config=hermetic //tools:no_alloc_test
+      - name: buildifier
+        run: bazel test --config=hermetic //:buildifier_test
+      - name: clang-tidy
+        run: bazel build --config=hermetic --config=tidy //placeholder/...
