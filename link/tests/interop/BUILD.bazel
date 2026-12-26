@@ -18,6 +18,7 @@ cc_library(
         "peer_link.cc",
         "peer_ops.cc",
         "peer_parse.cc",
+        "peer_stream.cc",
         "peer_udp.cc",
         "rt_peer.cc",
         "rt_setup.cc",

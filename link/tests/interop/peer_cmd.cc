@@ -48,6 +48,14 @@ std::int32_t Peer::Run(const std::string& c, const std::vector<std::uint64_t>& n
     return link_.Cancel(n[0], u(1));
   } else if (c == "reply") {
     return link_.Reply(n[0], u(1), u(2), b);
+  } else if (c == "item") {
+    return link_.Item(n[0], u(1), b);
+  } else if (c == "end") {
+    return link_.End(n[0], u(1));
+  } else if (c == "ritem") {
+    return link_.Ritem(n[0], u(1), b);
+  } else if (c == "consume") {
+    return link_.Consume(n[0], u(1), u(2), u(3));
   } else if (c == "ping") {
     return link_.Ping(n[0], u(1));
   } else if (c == "counters") {

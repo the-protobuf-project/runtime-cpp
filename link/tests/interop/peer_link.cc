@@ -7,7 +7,8 @@
 namespace tpp_interop {
 namespace {
 /// Names of the event codes 1..10 as the peer reports them.
-const char* const kEventNames[] = {"", "OPEN", "LOST", "CAN_SEND", "NAMES_DIFFER", "SCHEMAS_DIFFER", "INCOMPATIBLE", "NO_CODEC", "NOT_OPEN", "CALL_CANCELLED", "CALL_EXPIRED"};
+const char* const kEventNames[] = {"",          "OPEN",   "LOST",     "CAN_SEND",       "NAMES_DIFFER",   "SCHEMAS_DIFFER", "INCOMPATIBLE",
+                                    "NO_CODEC",  "NOT_OPEN", "CALL_CANCELLED", "CALL_EXPIRED", "REQUEST_END", "STREAM_FAILED"};
 /// Digests both sides share (the name table and the schemas are the same on both).
 constexpr std::uint32_t kNamesDigest = 0x50A4C0DEU, kSchemaDigest = 0x5EEDU;
 }  // namespace
@@ -18,6 +19,7 @@ LinkSetup SetupOf(const std::vector<std::uint64_t>& n) {
   s.role = u(0);
   s.unit = u(1), s.flags = u(2), s.channels = u(3), s.max_message = u(4), s.rx_slots = u(5), s.tx_slots = u(6), s.max_calls = u(7), s.ids = u(8);
   s.seed = n[9];
+  s.stream_window = n.size() > 10U ? u(10) : 0U;
   return s;
 }
 
@@ -54,6 +56,11 @@ void PeerLink::Fill(const LinkSetup& s, tpp_link_config* cfg) {
   cfg->on_message = &PeerLink::OnMessage;
   cfg->on_request = &PeerLink::OnRequest;
   cfg->on_event = &PeerLink::OnEvent;
+  cfg->stream_window = s.stream_window;
+  if (s.stream_window != 0U) {
+    cfg->on_item = &PeerLink::OnItem;
+    cfg->on_ritem = &PeerLink::OnRitem;
+  }
 }
 
 std::int32_t PeerLink::Probe(const LinkSetup& s) {
@@ -111,7 +118,7 @@ std::int32_t PeerLink::Counters(tpp_link_counters* c) const {
 }
 
 void PeerLink::Out(const std::string& line) {
-  const bool delivery = line.compare(0, 8, "message ") == 0 || line.compare(0, 8, "request ") == 0;
+  const bool delivery = line.compare(0, 8, "message ") == 0 || line.compare(0, 8, "request ") == 0 || line.compare(0, 5, "item ") == 0 || line.compare(0, 6, "ritem ") == 0;
   if (fault == Fault::kDropDone && line.compare(0, 5, "done ") == 0 && ++dones_ == 1U) return;
   emit_(ctx_, line);
   if (fault == Fault::kDupDelivery && delivery && ++deliveries_ == 3U) emit_(ctx_, line);
@@ -134,8 +141,8 @@ std::int32_t PeerLink::OnRequest(void* u, const tpp_link_request* r) {
 void PeerLink::OnEvent(void* u, const tpp_link_event* e) {
   PeerLink* p = static_cast<PeerLink*>(u);
   if (e->code == TPP_LINK_EV_LOST) ++p->lost;
-  const std::string name = e->code >= 1U && e->code <= 10U ? kEventNames[e->code] : "EV" + std::to_string(e->code);
-  p->Out("event " + name + " " + std::to_string(e->arg));
+  const std::string name = e->code >= 1U && e->code <= 12U ? kEventNames[e->code] : "EV" + std::to_string(e->code);
+  p->Out("event " + name + " " + std::to_string(e->arg) + (e->code == TPP_LINK_EV_STREAM_FAILED ? " " + std::to_string(e->arg2) : ""));
 }
 
 std::uint32_t PeerLink::Nonce(void* u) {

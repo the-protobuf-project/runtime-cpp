@@ -19,9 +19,11 @@ struct LinkSetup {
   std::uint32_t unit = 0, flags = 0, channels = 0, max_message = 0, rx_slots = 0, tx_slots = 0, max_calls = 0, ids = 0;
   /// Seed of the nonces.
   std::uint64_t seed = 0;
+  /// The stream window of docs/interop.md section 8.1 (0: no streaming).
+  std::uint32_t stream_window = 0;
 };
 
-/// The setup that the numbers of an init command carry (role, unit, flags, channels, max_message, rx slots, tx slots, max calls, ids, seed).
+/// The setup that the numbers of an init command carry (role, unit, flags, channels, max_message, rx slots, tx slots, max calls, ids, seed, and the optional stream window).
 LinkSetup SetupOf(const std::vector<std::uint64_t>& n);
 
 /// A deliberate fault, to prove that the orchestrator notices: report the third delivery twice, or never report the first done line.
@@ -73,6 +75,14 @@ class PeerLink {
   std::int32_t Reply(std::uint64_t now, std::uint32_t call, std::uint32_t status, const std::vector<std::uint8_t>& p);
   /// A PING; its result is reported as a done line.
   std::int32_t Ping(std::uint64_t now, std::uint32_t tag);
+  /// tpp_link_send_item on the call that tag started (NOT_FOUND when there is none).
+  std::int32_t Item(std::uint64_t now, std::uint32_t tag, const std::vector<std::uint8_t>& p);
+  /// tpp_link_end on the call that tag started.
+  std::int32_t End(std::uint64_t now, std::uint32_t tag);
+  /// tpp_link_send_ritem on the served call.
+  std::int32_t Ritem(std::uint64_t now, std::uint32_t call, const std::vector<std::uint8_t>& p);
+  /// tpp_link_consume: side TPP_LINK_SIDE_CALLER names the call by its tag, TPP_LINK_SIDE_CALLEE by its call id.
+  std::int32_t Consume(std::uint64_t now, std::uint32_t side, std::uint32_t ref, std::uint32_t n);
   /// The counters of the current link object.
   std::int32_t Counters(tpp_link_counters* c) const;
   /// The link, for a pump (UDP mode).
@@ -110,6 +120,12 @@ class PeerLink {
   static std::int32_t OnRequest(void* u, const tpp_link_request* r);
   /// An event.
   static void OnEvent(void* u, const tpp_link_event* e);
+  /// An ITEM arrived (callee): the line "item CALL HEX"; OK, not consumed.
+  static std::int32_t OnItem(void* u, const tpp_link_item* it);
+  /// An RITEM arrived (caller): the line "ritem TAG HEX"; OK, not consumed (NO_HANDLER when no tag names the call).
+  static std::int32_t OnRitem(void* u, const tpp_link_item* it);
+  /// The call id that tag started, or 0.
+  std::uint32_t CallOf(std::uint32_t tag) const;
   /// A fresh non-zero nonce (the formula of docs/interop.md).
   static std::uint32_t Nonce(void* u);
   /// The end of a publish, call or ping.
