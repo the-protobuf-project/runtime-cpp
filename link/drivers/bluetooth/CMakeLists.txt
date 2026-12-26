@@ -9,3 +9,31 @@ tpp_link_driver(tpp_link_bluetooth SOURCES connect.c hooks.c machine.c post.c DE
 tpp_link_driver(tpp_link_bluetooth_stub SOURCES stub.c DEPS tpp_link_bluetooth)
 add_library(tpp::link_bluetooth ALIAS tpp_link_bluetooth)
 add_library(tpp::link_bluetooth_stub ALIAS tpp_link_bluetooth_stub)
+
+# The tests use googletest (fixtures, streamed messages); the stand-in lacks them, so without it only the libraries are built.
+if(TPP_BUILD_TESTS AND GTest_FOUND)
+  find_package(Threads REQUIRED)
+  # The fake stack: a port (port.h) that a test drives as a central would, posting from a task of its own. A test links it instead of the stub.
+  function(tpp_link_bluetooth_fake name)
+    add_library(${name} STATIC test/fake.cc test/fake_port.cc)
+    target_include_directories(${name} PUBLIC "${TPP_REPO_ROOT}")
+    target_compile_options(${name} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
+    target_link_libraries(${name} PUBLIC ${ARGN} Threads::Threads PRIVATE tpp_link_warnings)
+  endfunction()
+  tpp_link_bluetooth_fake(tpp_link_bluetooth_fake tpp_link_bluetooth)
+
+  # The tests of the binding over the fake stack. e2e_test runs two links in real time; the others are quick.
+  foreach(name central close e2e factory machine queue report send write)
+    tpp_link_host_test(bluetooth_${name}_test test/${name}_test.cc tpp_link_bluetooth_fake tpp_link_bluetooth tpp_link_conn tpp_link tpp_link_board tpp_link_os Threads::Threads)
+  endforeach()
+  tpp_link_host_test(bluetooth_cpp_test test/cpp_test.cc tpp_link_bluetooth_fake tpp_link_bluetooth tpp_link_conn tpp_link_cpp tpp_link tpp_link_board tpp_link_os Threads::Threads)
+  tpp_link_host_test(bluetooth_stub_test test/stub_test.cc tpp_link_bluetooth_stub tpp_link_bluetooth tpp_link_conn tpp_link_cpp tpp_link tpp_link_board tpp_link_os)
+
+  # The same binding built for a port that carries a unit of 100 at most, with its own copy of the fake.
+  add_library(tpp_link_bluetooth_small STATIC connect.c hooks.c machine.c post.c)
+  target_include_directories(tpp_link_bluetooth_small PUBLIC "${TPP_REPO_ROOT}")
+  target_compile_definitions(tpp_link_bluetooth_small PUBLIC TPP_BT_PORT_MAX_UNIT=100u)
+  target_link_libraries(tpp_link_bluetooth_small PUBLIC tpp_link_headers tpp_link_conn tpp_link_handover tpp_link_board tpp_link_os PRIVATE tpp_link_warnings)
+  tpp_link_bluetooth_fake(tpp_link_bluetooth_small_fake tpp_link_bluetooth_small)
+  tpp_link_host_test(bluetooth_limit_test test/limit_test.cc tpp_link_bluetooth_small_fake tpp_link_bluetooth_small tpp_link_conn tpp_link tpp_link_board tpp_link_os Threads::Threads)
+endif()
