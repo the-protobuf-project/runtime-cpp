@@ -130,6 +130,26 @@ inline void LinkBase::stream_step(std::uint32_t call_id, Step step, Rpc status) 
   }
 }
 
+/** The definition of LinkBase::stream_ended (documented in base.hpp). */
+inline void LinkBase::stream_ended(std::uint32_t call_id, Rpc status) {
+  StreamSlot* s = streams_.find(true, call_id);
+  if (s == nullptr) return;  // the handler answered the call (its slot went with the answer), or it never started
+  const Entry* e = find(s->id);
+  s->used = false;  // first: whatever the handler does from here finds the call over, and nothing runs the step twice
+  if (e == nullptr || e->kind != Kind::Stream || e->fn == nullptr) return;
+  const HandlerFn fn = e->fn;
+  const Closure data = e->data;
+  (void)fn(*this, data, In{{}, call_id, Step::Ended, status, nullptr});  // the call is over: there is nothing to answer
+}
+
+/** The definition of LinkBase::end_served (documented in base.hpp). */
+inline void LinkBase::end_served(Rpc status) {
+  for (std::uint32_t i = 0; i < streams_.size(); ++i) {
+    const StreamSlot& s = streams_.at(i);  // read again at each turn: a handler of Step::Ended may end other calls
+    if (s.used && s.callee) stream_ended(s.call_id, status);
+  }
+}
+
 /** The definition of LinkBase::retry_steps (documented in base.hpp). */
 inline void LinkBase::retry_steps() {
   for (std::uint32_t i = 0; i < streams_.size(); ++i) {
@@ -147,9 +167,9 @@ inline void LinkBase::stream_event(const tpp_link_event& e) {
   switch (e.code) {
     case TPP_LINK_EV_REQUEST_END: stream_step(static_cast<std::uint32_t>(e.arg), Step::End, Rpc::Ok); break;
     case TPP_LINK_EV_STREAM_FAILED: stream_step(static_cast<std::uint32_t>(e.arg), Step::Failed, static_cast<Rpc>(e.arg2)); break;
-    case TPP_LINK_EV_CALL_CANCELLED:
-    case TPP_LINK_EV_CALL_EXPIRED: streams_.release(true, static_cast<std::uint32_t>(e.arg)); break;  // the call is gone
-    case TPP_LINK_EV_LOST: streams_.release_all(true); break;                                          // so is every call
+    case TPP_LINK_EV_CALL_CANCELLED: stream_ended(static_cast<std::uint32_t>(e.arg), Rpc::Cancelled); break;         // the call is gone: the handler is told
+    case TPP_LINK_EV_CALL_EXPIRED: stream_ended(static_cast<std::uint32_t>(e.arg), Rpc::DeadlineExceeded); break;
+    case TPP_LINK_EV_LOST: end_served(Rpc::Unavailable); break;                                                       // so is every call
     case TPP_LINK_EV_CAN_SEND: retry_steps(); break;                                                   // a step whose reply found no room
     default: break;
   }

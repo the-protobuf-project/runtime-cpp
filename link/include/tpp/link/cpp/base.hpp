@@ -94,13 +94,13 @@ class LinkBase {
   /** Answers a served call with status Ok or another status and the encoded v as its payload (the detail, when not Ok). */
   template <class T>
   Status reply(std::uint32_t call_id, Rpc status, const T& v);
-  /** Serves a method whose request is a stream: f(Incoming<Item>&, Reply<Rep>) is run for Step::Start, each Step::Item (Ok = taken) and Step::End, which it answers. */
+  /** Serves a method whose request is a stream: f(Incoming<Item>&, Reply<Rep>) is run for Step::Start, each Step::Item (Ok = taken) and Step::End, which it answers, or Step::Ended once if the call ends first. */
   template <class Item, class Rep, class F>
   Status serve(const RequestStreamMethod<Item, Rep>& m, const F& f);
-  /** Serves a method whose reply is a stream: f(Incoming<Req>&, StreamReply<Item>) is run for Step::Start (the request) and Step::Failed. */
+  /** Serves a method whose reply is a stream: f(Incoming<Req>&, StreamReply<Item>) is run for Step::Start (the request), Step::Failed, and Step::Ended once if the call ends without its finish() or fail(). */
   template <class Req, class Item, class F>
   Status serve(const ReplyStreamMethod<Req, Item>& m, const F& f);
-  /** Serves a method with both streams: f(Incoming<ReqItem>&, StreamReply<RepItem>) is run for every Step. */
+  /** Serves a method with both streams: f(Incoming<ReqItem>&, StreamReply<RepItem>) is run for every Step; Step::Ended once if the call ends without its finish() or fail(). */
   template <class ReqItem, class RepItem, class F>
   Status serve(const BothStreamsMethod<ReqItem, RepItem>& m, const F& f);
   /** Calls a method whose request is a stream; done(const Outcome<Rep>&) runs once. Send with the handle; Unsupported before the REQUEST when either side has window 0. */
@@ -167,8 +167,10 @@ class LinkBase {
   Status reply_bytes(std::uint32_t call_id, Rpc status, std::span<const std::byte> b);  ///< Sends the reply (bytes may be empty).
   std::int32_t deliver_item(bool callee, const tpp_link_item* it);                  ///< Runs the handler of an item, and counts it taken when it says so.
   std::int32_t request_stream(const Entry& e, const tpp_link_request& r);           ///< A REQUEST for a streaming method: takes a slot and runs the Start step.
-  void stream_event(const tpp_link_event& e);                                       ///< Steers REQUEST_END and STREAM_FAILED to the handler, and frees the slots of calls that ended.
+  void stream_event(const tpp_link_event& e);                                       ///< Steers REQUEST_END and STREAM_FAILED to the handler, and tells it Step::Ended for calls that ended.
   void stream_step(std::uint32_t call_id, Step step, Rpc status);                   ///< Runs the handler of a served streaming call for step.
+  void stream_ended(std::uint32_t call_id, Rpc status);                             ///< The served call is over without the handler: frees its slot, then runs the handler once with Step::Ended.
+  void end_served(Rpc status);                                                      ///< Every served streaming call still open is over: stream_ended for each.
   void retry_steps();                                                               ///< At Ev::CanSend: runs again the End or Failed steps that a handler answered Busy or WouldBlock.
   void flush_consumes(std::uint64_t now);                                           ///< Consumes the items that handlers took while receive ran (consume cannot run before the core counts the item).
   Status stream_ready();                                                            ///< Ok when both sides have a window and the session is open, else why a streaming call is refused.

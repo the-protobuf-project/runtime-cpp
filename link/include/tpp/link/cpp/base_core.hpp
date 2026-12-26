@@ -81,7 +81,7 @@ inline Status LinkBase::up(std::uint32_t nonce, std::uint64_t now) {
 inline Status LinkBase::down(std::uint64_t now) {
   now_ = now;
   const Status s = Status::from_c(tpp_link_transport_down(c_, now));
-  if (s.ok()) streams_.release_all(true);
+  if (s.ok()) end_served(Rpc::Unavailable);  // Ev::Lost has told the calls of a session that existed: this is for the rest
   return s;
 }
 
@@ -89,7 +89,7 @@ inline Status LinkBase::down(std::uint64_t now) {
 inline Status LinkBase::close(std::uint32_t reason, std::uint64_t now) {
   now_ = now;
   const Status s = Status::from_c(tpp_link_close(c_, reason, now));
-  if (s.ok()) streams_.release_all(true);
+  if (s.ok()) end_served(Rpc::Unavailable);  // a local close raises no Ev::Lost
   return s;
 }
 

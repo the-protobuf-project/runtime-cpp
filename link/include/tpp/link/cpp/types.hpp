@@ -145,12 +145,22 @@ enum class Side : std::uint32_t {
   Callee = TPP_LINK_SIDE_CALLEE,  ///< The callee: consumes the ITEMs of the calls it serves.
 };
 
-/** What a handler of a streaming call is told, in the order it can happen. */
+/**
+ * What a handler of a served streaming call is told, in the order it can happen. Ended is the last step of a call: after it the handler is run no more for that
+ * call, and a handler that kept state for the call (a StreamReply, a flag such as "a reply stream is active", an item held with keep()) frees it there.
+ */
 enum class Step : std::uint8_t {
   Start,   ///< The REQUEST arrived (a request stream has no payload in it); the handler may refuse it with Busy.
   Item,    ///< One item arrived; Ok means taken, and the layer consumes it.
   End,     ///< The caller closed the request stream (Ev::RequestEnd): the handler now replies.
   Failed,  ///< An RITEM or a grant ended with a status other than Ok (Ev::StreamFailed): the handler decides, normally with a reply.
+  /**
+   * The call is over and the handler did not end it: the caller cancelled it (Incoming::status is Rpc::Cancelled, Ev::CallCancelled), its deadline passed
+   * (Rpc::DeadlineExceeded, Ev::CallExpired), or the session was lost or closed (Rpc::Unavailable, Ev::Lost, close, down). Run once for each served call
+   * whose handler did not answer it with an accepted finish(), fail() or reply, and never after one; not run when the Link is destroyed (no callback runs then).
+   * From now on send, finish and fail of its StreamReply return NotFound.
+   */
+  Ended,
 };
 
 /** The session state (TPP_LINK_STATE_*). */

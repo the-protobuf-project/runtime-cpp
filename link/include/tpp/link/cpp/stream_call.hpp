@@ -13,13 +13,14 @@ namespace tpp::link {
 /**
  * What a handler of a streaming call is told: the step, the call, and for Step::Item the decoded item (for Step::Start of a method with one request, the
  * request) in value. A handler that returns Ok for an item has taken it, and the layer consumes it (spec.md section 7.7, rule 2); keep() says "not yet".
+ * A served call that ends without the handler's own answer is told Step::Ended with the status, once; its result is ignored.
  */
 template <class T>
 struct Incoming {
   Step step = Step::Start;         ///< What happened.
   std::uint32_t call_id = 0;       ///< The call: the id for consume() and for a StreamReply.
   const T* value = nullptr;        ///< The decoded item or request, valid until the handler returns; null at the other steps.
-  Rpc status = Rpc::Ok;            ///< Step::Failed: the status of spec.md section 7.5 that ended the stream message.
+  Rpc status = Rpc::Ok;            ///< Step::Failed: the status of spec.md section 7.5 that ended the stream message; Step::Ended: how the call ended (Cancelled, DeadlineExceeded, Unavailable).
   bool held = false;               ///< True once keep() was called.
   /** Keeps the item: the layer does not consume it, and the application does, when it is done with it, by LinkBase::consume (Side::Callee, or Side::Caller for reply items). */
   void keep() { held = true; }
@@ -61,14 +62,17 @@ class StreamReply {
   constexpr StreamReply(LinkBase* l, std::uint32_t call_id) : l_(l), id_(call_id) {}
   /** The call id. */
   constexpr std::uint32_t call_id() const { return id_; }
-  /** Sends v as the next reply item. WouldBlock: no credit, or the channel is held; try again after Ev::CanSend. NotFound: the call is over. */
+  /**
+   * Sends v as the next reply item. WouldBlock: no credit, or the channel is held; try again after Ev::CanSend. NotFound: the call is over (the handler
+   * is told by Step::Ended when it did not end it itself, and a copy of this right that lives outside the handler's state learns it from NotFound too).
+   */
   Status send(const Item& v) const {
     const Result<std::span<const std::byte>> b = l_->encode(v);
     return b ? l_->send_ritem(id_, b.value(), l_->now_) : b.status();
   }
-  /** Ends the call: the REPLY with status Ok and no payload (the items sent before it arrive before it). */
+  /** Ends the call: the REPLY with status Ok and no payload (the items sent before it arrive before it). NotFound: the call is over already. */
   Status finish() const { return l_->reply(id_, Rpc::Ok); }
-  /** Ends the call with a status other than Ok. */
+  /** Ends the call with a status other than Ok. NotFound: the call is over already. */
   Status fail(Rpc status) const { return l_->reply(id_, status); }
 
  private:

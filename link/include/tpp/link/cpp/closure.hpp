@@ -52,8 +52,8 @@ class Closure {
 struct In {
   std::span<const std::byte> payload;  ///< The payload bytes.
   std::uint32_t call_id = 0;           ///< The call id of a served call, else 0.
-  Step step = Step::Start;             ///< A streaming call: Start (the REQUEST), Item, End or Failed.
-  Rpc status = Rpc::Ok;                ///< Step::Failed: the status of the failure.
+  Step step = Step::Start;             ///< A streaming call: Start (the REQUEST), Item, End, Failed or Ended.
+  Rpc status = Rpc::Ok;                ///< Step::Failed: the status of the failure; Step::Ended: Cancelled, DeadlineExceeded or Unavailable.
   bool* held = nullptr;                ///< Step::Item: where the thunk says that the handler kept the item (the layer then does not consume it); null otherwise.
 };
 
