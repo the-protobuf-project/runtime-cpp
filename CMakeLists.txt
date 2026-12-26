@@ -132,7 +132,7 @@ if(TPP_BUILD_TESTS)
     message(STATUS "tests: googletest not found, using tests/minigtest")
   endif()
 
-  foreach(t abi_test config_test validation_test lifecycle_test entry_test layout_test)
+  foreach(t abi_test config_test validation_test lifecycle_test entry_test layout_test mtu_range_test)
     add_executable(${t} tests/${t}.cc)
     target_include_directories(${t} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_compile_options(${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)

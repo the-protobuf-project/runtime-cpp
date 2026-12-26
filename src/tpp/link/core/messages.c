@@ -80,10 +80,10 @@ int32_t tpp_link_msg_fail_all(tpp_link *l) {
     uint32_t i;
     for (i = 1u; i <= (uint32_t)l->kept.tx_slots; i++) {
         tpp_link_tx_slot *s = tpp_link_txs(l, i);
-        tpp_link_result_fn fn = s->on_result;
-        if (s->state != (uint8_t)TPP_LINK_TS_FREE && (s->kind_flags & 0x1Fu) == (0x10u | (uint32_t)TPP_LINK_KIND_PUBLISH) && fn != NULL) {
-            s->on_result = NULL; /* once */
-            (void)tpp_link_ev_result(l, fn, s->user, 0u, (uint32_t)TPP_LINK_STATUS_UNAVAILABLE, NULL, 0u);
+        if (s->state == (uint8_t)TPP_LINK_TS_FAILED) { /* kept by tpp_link_chtx_clear */
+            const tpp_link_tx_slot t = *s;
+            memset(s, 0, sizeof *s); /* freed first: the callback may call back into the link */
+            (void)tpp_link_ev_result(l, t.on_result, t.user, 0u, (uint32_t)TPP_LINK_STATUS_UNAVAILABLE, NULL, 0u);
         }
     }
     return TPP_LINK_OK;

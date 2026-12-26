@@ -90,6 +90,12 @@ int32_t tpp_link_caller_clear(tpp_link *l) {
             tpp_link_co_free(l, i); /* Replied and Cancelling are not visible to the application: nothing is reported */
         }
     }
+    l->session.next_call_id = 0u; /* the counter starts at 1 in every session (spec.md section 7.4) */
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_caller_fail(tpp_link *l) {
+    uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
         tpp_link_co_cb cb;
         if (tpp_link_out_c(l, i)->state == (uint8_t)TPP_LINK_CO_FAILED) {
@@ -98,7 +104,6 @@ int32_t tpp_link_caller_clear(tpp_link *l) {
             tpp_link_co_free(l, i);
         }
     }
-    l->session.next_call_id = 0u; /* the counter starts at 1 in every session (spec.md section 7.4) */
     return TPP_LINK_OK;
 }
 

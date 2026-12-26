@@ -86,7 +86,7 @@ int32_t tpp_link_chtx_can_send(const tpp_link *l, uint32_t channel);
 /** After a slot or the in-flight position of channel became free: raises CAN_SEND (no argument) once when a send call answered WOULD_BLOCK since the last one (spec.md section 6.7). */
 int32_t tpp_link_chtx_notify(tpp_link *l, uint32_t channel);
 
-/** Frees every slot and clears every sender state and the CAN_SEND flag; reports nothing (the message layer fails its entries itself). */
+/** Frees every slot and clears every sender state and the CAN_SEND flag; reports nothing. A slot that still owes a result (an acknowledged publish) stays taken as TPP_LINK_TS_FAILED, for the message layer to report and free. */
 int32_t tpp_link_chtx_clear(tpp_link *l);
 
 #ifdef __cplusplus

@@ -95,6 +95,7 @@ enum {
     TPP_LINK_RS_FREE = 0, TPP_LINK_RS_FILLING = 1,                    /* reassembly slot (spec.md section 14.3) */
     TPP_LINK_TS_FREE = 0, TPP_LINK_TS_QUEUED = 1, TPP_LINK_TS_SENDING = 2,
     TPP_LINK_TS_WAIT_ACK = 3, TPP_LINK_TS_BUSY_WAIT = 4,              /* transmit slot */
+    TPP_LINK_TS_FAILED = 5,                                           /* only in a session loss: the result of an acknowledged publish is still to be reported */
     TPP_LINK_CO_FREE = 0, TPP_LINK_CO_ISSUED = 1, TPP_LINK_CO_WAITING = 2,
     TPP_LINK_CO_REPLIED = 3, TPP_LINK_CO_CANCELLING = 4,              /* issued call (spec.md section 14.4) */
     TPP_LINK_CI_FREE = 0, TPP_LINK_CI_RESERVED = 1, TPP_LINK_CI_HANDLING = 2,

@@ -53,8 +53,11 @@ int32_t tpp_link_caller_deadline(const tpp_link *l, uint32_t *when);
 /** Queues the CANCEL of every Cancelling call whose REQUEST is acknowledged and whose channel is free; the message layer calls it when any own message ended. */
 int32_t tpp_link_caller_flush(tpp_link *l);
 
-/** Completes every open call with UNAVAILABLE (a call in Replied or Cancelling is freed silently), frees the table and restarts the call counter at 1 (a session loss). */
+/** A session loss, first part: a call in Replied or Cancelling is freed silently, an open one stays taken (failed, no timer) for tpp_link_caller_fail to report; restarts the call counter at 1. Runs no callback. */
 int32_t tpp_link_caller_clear(tpp_link *l);
+
+/** A session loss, second part: completes every call that tpp_link_caller_clear kept with UNAVAILABLE and frees its entry. */
+int32_t tpp_link_caller_fail(tpp_link *l);
 
 #ifdef __cplusplus
 }

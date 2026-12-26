@@ -7,6 +7,7 @@
 
 #include "tpp/link/core/chan_tx.h"
 #include "tpp/link/core/events.h"
+#include "tpp/link/core/hello.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet.h"
@@ -118,13 +119,18 @@ void tpp_link_setup_check_open(tpp_link *l) {
 
 int32_t tpp_link_setup_refused(tpp_link *l, uint32_t status) {
     tpp_link_session *s = &l->session;
-    if ((s->flags & TPP_LINK_SF_SETUP_RCVD) != 0u || (status != (uint32_t)TPP_LINK_AS_TOO_LARGE && status != (uint32_t)TPP_LINK_AS_UNSUPPORTED &&
+    if (tpp_link_setup_seen(l) || (status != (uint32_t)TPP_LINK_AS_TOO_LARGE && status != (uint32_t)TPP_LINK_AS_UNSUPPORTED &&
                                                       status != (uint32_t)TPP_LINK_AS_MALFORMED)) {
         return TPP_LINK_E_BAD_STATE;
     }
     s->flags = (uint8_t)(s->flags | TPP_LINK_SF_SETUP_REFUSED); /* stops setup_timeout; the application decides */
+    s->hello_bits = (uint8_t)(s->hello_bits | TPP_LINK_HB_PEER_REFUSED); /* the peer's SETUP is done: another one is UNSUPPORTED */
     (void)tpp_link_ev_raise(l, TPP_LINK_EV_NOT_OPEN, (int32_t)status);
     return TPP_LINK_OK;
+}
+
+int tpp_link_setup_seen(const tpp_link *l) {
+    return (l->session.flags & TPP_LINK_SF_SETUP_RCVD) != 0u || (l->session.hello_bits & TPP_LINK_HB_PEER_REFUSED) != 0u;
 }
 
 int32_t tpp_link_setup_acked(tpp_link *l, uint32_t status) {

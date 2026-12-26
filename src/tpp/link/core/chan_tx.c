@@ -171,7 +171,12 @@ int32_t tpp_link_chtx_clear(tpp_link *l) {
         c->flags = (uint8_t)(c->flags & (uint8_t)~tx_bits);
     }
     for (i = 0u; i <= (uint32_t)l->kept.tx_slots; i++) {
-        memset(tpp_link_txs(l, i), 0, sizeof(tpp_link_tx_slot));
+        tpp_link_tx_slot *s = tpp_link_txs(l, i);
+        if (s->state != (uint8_t)TPP_LINK_TS_FREE && s->on_result != NULL) {
+            s->state = (uint8_t)TPP_LINK_TS_FAILED; /* only an acknowledged publish has one; the message layer reports it and frees the slot */
+        } else {
+            memset(s, 0, sizeof *s);
+        }
     }
     l->session.can_send = 0u;
     return TPP_LINK_OK;

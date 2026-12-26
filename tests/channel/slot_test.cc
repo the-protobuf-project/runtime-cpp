@@ -71,6 +71,26 @@ TEST(Receive, ACompleteMessageOfTheSameKeyFreesTheSlot) {
   EXPECT_EQ(r.Tx(), "-");
 }
 
+// spec.md section 6.2 row 1: offset 0 and payload length = total_len is a whole message, even over an open slot of the same key and seq: it is
+// delivered like a whole message, the slot is freed, and the next message of the key finds it free.
+TEST(Receive, ACompleteFragmentOverAnOpenSlotIsDeliveredAndFreesTheSlot) {
+  ResetApp();
+  RigConfig c;
+  c.rx_slots = 1;
+  Rig r(c);
+  r.Open();
+  (void)r.Rx("1310000005" "20AABB");  // channel 1, seq 0, total_len 5: the slot is open with 2 bytes
+  ASSERT_EQ(App().delivered.size(), 0U);
+  (void)r.Rx("1310000001" "2001");  // the same key and seq, offset 0, one byte of total_len 1: complete in one packet
+  EXPECT_EQ(r.Tx(), "201000");
+  ASSERT_EQ(App().delivered.size(), 1U);
+  EXPECT_EQ(App().delivered[0].payload, (Bytes{0x01}));
+  EXPECT_COUNT(r, drop_stale_seq, 0U);
+  (void)r.Rx("1320000005" "20AABB");  // the only slot of the pool is free again: channel 2 takes it, no BUSY
+  EXPECT_EQ(r.Tx(), "-");
+  EXPECT_COUNT(r, refused_busy, 0U);
+}
+
 TEST(Receive, TheApplicationsAnswerIsTheFinalStatus) {
   ResetApp();
   Rig r;

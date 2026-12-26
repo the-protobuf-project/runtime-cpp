@@ -124,6 +124,11 @@ int32_t tpp_link_caller_clear(tpp_link *l) {
     return TPP_LINK_OK;
 }
 
+int32_t tpp_link_caller_fail(tpp_link *l) {
+    TPP_LINK_UNUSED(l);
+    return TPP_LINK_OK;
+}
+
 int32_t tpp_link_callee_expire(tpp_link *l) {
     TPP_LINK_UNUSED(l);
     return TPP_LINK_OK;

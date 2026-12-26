@@ -49,6 +49,9 @@ int32_t tpp_link_names_digest(const tpp_link *l, uint32_t k, uint32_t *digest);
 /** A SETUP of the session was refused with status (MALFORMED, UNSUPPORTED or TOO_LARGE): the refusal stops setup_timeout and raises ESTABLISHED_NOT_OPEN with the status (spec.md section 8.6). A refusal after the peer's SETUP was processed OK is not one. */
 int32_t tpp_link_setup_refused(tpp_link *l, uint32_t status);
 
+/** True when the peer's SETUP of this session was processed OK or refused (spec.md section 8.5): another SETUP is answered UNSUPPORTED and not processed. */
+int tpp_link_setup_seen(const tpp_link *l);
+
 /** Picks the codec of each direction (spec.md section 9.2) from the peer's CODECS list; -1 for none. Raises nothing. OK when the directions have a codec, NO_CODEC when they have none. */
 int32_t tpp_link_codec_pick(tpp_link *l, const uint8_t *peer, uint32_t peer_len);
 

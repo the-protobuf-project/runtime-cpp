@@ -8,6 +8,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/messages.h"
 #include "tpp/link/core/rx_data.h"
+#include "tpp/link/core/setup.h"
 
 int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p) {
     int ackreq = (p->flags & TPP_LINK_PF_ACKREQ) != 0u;
@@ -47,7 +48,7 @@ int tpp_link_rx_precheck(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *
     }
     if (p->channel == 0u) { /* step 4 */
         if (p->kind > (uint8_t)TPP_LINK_OP_CLOSE ||
-            (p->kind == (uint8_t)TPP_LINK_OP_SETUP && (l->session.flags & TPP_LINK_SF_SETUP_RCVD) != 0u)) {
+            (p->kind == (uint8_t)TPP_LINK_OP_SETUP && tpp_link_setup_seen(l))) {
             *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;
             return TPP_LINK_ADM_REFUSE;
         }

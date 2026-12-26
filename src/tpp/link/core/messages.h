@@ -77,7 +77,7 @@ int32_t tpp_link_msg_publish(tpp_link *l, const tpp_link_publish_args *a);
  */
 int32_t tpp_link_msg_tx_done(tpp_link *l, const tpp_link_tx_done *d);
 
-/** A session loss: completes every acknowledged publish in a transmit slot with UNAVAILABLE (no event; the session raises LOST). The open calls are cleared by calls_out and calls_in. */
+/** A session loss, after tpp_link_chtx_clear: completes every acknowledged publish kept in a transmit slot (TPP_LINK_TS_FAILED) with UNAVAILABLE and frees it (no event; the session raises LOST). The open calls are cleared by calls_out and calls_in. */
 int32_t tpp_link_msg_fail_all(tpp_link *l);
 
 #ifdef __cplusplus

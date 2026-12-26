@@ -2,6 +2,8 @@
 // messages.o from the library.
 #include "tests/channel/fake_messages.h"
 
+#include <cstring>
+
 extern "C" {
 #include "tpp/link/core/chan_tx.h"
 #include "tpp/link/core/events.h"
@@ -94,9 +96,11 @@ int32_t tpp_link_msg_tx_done(tpp_link* l, const tpp_link_tx_done* d) {
 
 int32_t tpp_link_msg_fail_all(tpp_link* l) {
   for (std::uint32_t i = 1; i <= l->kept.tx_slots; ++i) {
-    const tpp_link_tx_slot* s = tpp_link_txs_c(l, i);
-    if (s->state != TPP_LINK_TS_FREE && s->on_result != nullptr) {
-      (void)tpp_link_ev_result(l, s->on_result, s->user, 0, TPP_LINK_STATUS_UNAVAILABLE, nullptr, 0);
+    tpp_link_tx_slot* s = tpp_link_txs(l, i);
+    if (s->state == TPP_LINK_TS_FAILED) {
+      const tpp_link_tx_slot t = *s;
+      std::memset(s, 0, sizeof *s);
+      (void)tpp_link_ev_result(l, t.on_result, t.user, 0, TPP_LINK_STATUS_UNAVAILABLE, nullptr, 0);
     }
   }
   return TPP_LINK_OK;

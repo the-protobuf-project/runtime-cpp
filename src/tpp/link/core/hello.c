@@ -73,12 +73,10 @@ int32_t tpp_link_session_lose(tpp_link *l, uint32_t cause) {
     if (existed) { /* the session is over before the first completion runs: a send from a callback answers NOT_OPEN, and is not wiped below */
         l->session.state = (uint8_t)((l->session.flags2 & TPP_LINK_SF2_TRANSPORT_UP) != 0u ? TPP_LINK_STATE_HELLO : TPP_LINK_STATE_CLOSED);
     }
-    (void)tpp_link_msg_fail_all(l); /* completions first, then the event (spec.md section 8.7) */
+    (void)tpp_link_callee_clear(l); /* every table is cleared, and the new state entered, before the first completion (spec.md section 8.7): */
+    (void)tpp_link_chrx_clear(l);   /* reply() from a completion finds no call, no timer of the old session is left */
+    (void)tpp_link_chtx_clear(l);   /* what a completion still needs (the result callbacks) stays kept as FAILED */
     (void)tpp_link_caller_clear(l);
-    (void)tpp_link_callee_clear(l);
-    (void)tpp_link_ctl_ping_done(l, 0u, 1);
-    (void)tpp_link_chtx_clear(l);
-    (void)tpp_link_chrx_clear(l);
     if (existed) {
         tpp_link_cnt_inc(l, TPP_LINK_C_SESSIONS_LOST);
     }
@@ -89,6 +87,9 @@ int32_t tpp_link_session_lose(tpp_link *l, uint32_t cause) {
     } else {
         l->session.state = (uint8_t)TPP_LINK_STATE_CLOSED;
     }
+    (void)tpp_link_msg_fail_all(l); /* completions first, then the event */
+    (void)tpp_link_caller_fail(l);
+    (void)tpp_link_ctl_ping_done(l, 0u, 1);
     if (existed && cause != 0u) {
         (void)tpp_link_ev_raise(l, TPP_LINK_EV_LOST, (int32_t)cause);
     }

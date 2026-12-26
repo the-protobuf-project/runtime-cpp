@@ -16,9 +16,10 @@
 #include "tpp/link.h"
 #include "tpp/link/core/packet.h"
 
-/** Bits of tpp_link_session.hello_bits. */
+/** Bits of tpp_link_session.hello_bits (the second one is set in ESTABLISHED, after the HELLO bits are cleared on entering it). */
 enum {
-    TPP_LINK_HB_STRAY = 0x01           /* the pending HELLO was asked for by the stray rule */
+    TPP_LINK_HB_STRAY = 0x01,          /* the pending HELLO was asked for by the stray rule */
+    TPP_LINK_HB_PEER_REFUSED = 0x02    /* this side refused the peer's SETUP (setup_refused of spec.md section 8.1, this direction): a later SETUP is not processed */
 };
 
 #ifdef __cplusplus

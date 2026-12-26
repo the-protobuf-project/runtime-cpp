@@ -93,6 +93,18 @@ tpp_cc_test(
 )
 
 tpp_cc_test(
+    name = "mtu_range_test",
+    srcs = ["mtu_range_test.cc"],
+    deps = [
+        ":features",
+        ":support",
+        "//src/tpp:link_data",
+        "//src/tpp:link_state",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+tpp_cc_test(
     name = "layout_test",
     srcs = ["layout_test.cc"],
     deps = [

@@ -21,8 +21,8 @@ using Bytes = std::vector<std::uint8_t>;
 /// One link, a request handler and an ordered log.
 class CallRig {
  public:
-  /// Builds the link with max_calls entries in each call table (0 = default 4); check ok().
-  explicit CallRig(std::uint32_t max_calls = 0) {
+  /// Builds the link with max_calls entries in each call table (0 = default 4) and units of mtu bytes; check ok().
+  explicit CallRig(std::uint32_t max_calls = 0, std::uint32_t mtu = 20) {
     static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
     static const std::uint8_t kCodec[1] = {TPP_LINK_CODEC_PROTOBUF};
     cfg_.struct_size = sizeof(cfg_);
@@ -31,7 +31,7 @@ class CallRig {
     cfg_.codecs_len = 1;
     cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
     cfg_.max_packet = 244;
-    cfg_.mtu = 20;
+    cfg_.mtu = mtu;
     cfg_.max_calls = max_calls;
     cfg_.names_count = 3;
     cfg_.names_digest = kDigests[3];
@@ -94,6 +94,18 @@ class CallRig {
     EXPECT_EQ(Rx("200000"), TPP_LINK_OK);
     log.clear();
   }
+  /// Both HELLOs and the SETUPs, but my SETUP gets no final ACK: ESTABLISHED, receiving, not OPEN. The log is empty afterwards.
+  void OpenUnacked() {
+    EXPECT_EQ(tpp_link_transport_up(l(), 0x11223344U, now), TPP_LINK_OK);
+    (void)Tx();
+    EXPECT_EQ(Rx("0011D4C3B2A144332211F400000104010300"), TPP_LINK_OK);
+    (void)Tx();
+    EXPECT_EQ(Rx("0111D4C3B2A144332211F400000104010300"), TPP_LINK_OK);
+    (void)Tx();  // my SETUP
+    EXPECT_EQ(Rx("120000010603007FBEBB140204E5AFA9BC030101"), TPP_LINK_OK);
+    EXPECT_EQ(Tx(), "200000");
+    log.clear();
+  }
   /// A call through the public entry point; its on_result writes to the log. *id is the call id.
   std::int32_t Call(std::uint32_t channel, std::uint32_t method, std::uint32_t deadline_ms, const Bytes& payload, std::uint32_t* id) {
     tpp_link_call_args a = {};
@@ -130,13 +142,17 @@ class CallRig {
   std::function<void(CallRig&, const tpp_link_request&)> in_request;
   /// Runs inside every on_result, after it was logged.
   std::function<void(CallRig&, const tpp_link_result&)> in_result;
+  /// Runs inside every event, after it was logged.
+  std::function<void(CallRig&, const tpp_link_event&)> in_event;
   /// The payload of the last result, as hex.
   std::string result_payload;
 
  private:
   /// Logs an event.
   static void OnEvent(void* u, const tpp_link_event* e) {
-    static_cast<CallRig*>(u)->log.push_back("event " + std::to_string(e->code) + " " + std::to_string(e->arg));
+    CallRig* rig = static_cast<CallRig*>(u);
+    rig->log.push_back("event " + std::to_string(e->code) + " " + std::to_string(e->arg));
+    if (rig->in_event) rig->in_event(*rig, *e);
   }
   /// Logs a result.
   static void OnResult(void* u, const tpp_link_result* r) {

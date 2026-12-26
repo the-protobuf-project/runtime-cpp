@@ -78,7 +78,7 @@ int32_t tpp_link_setup_receive(tpp_link *l, const uint8_t *payload, uint32_t len
     if (payload == NULL || status == NULL || len > (uint32_t)TPP_LINK_CH0_BYTES) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    if ((s->flags & TPP_LINK_SF_SETUP_RCVD) != 0u) {
+    if (tpp_link_setup_seen(l)) {
         *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED; /* a second SETUP in the session */
         return TPP_LINK_OK;
     }

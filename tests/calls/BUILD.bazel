@@ -35,11 +35,13 @@ cc_library(
     )
     for name in [
         "callee_test",
+        "cancel_order_test",
         "cancel_wait_test",
         "caller_test",
         "clock_test",
         "first_packet_test",
         "jump_test",
+        "lose_order_test",
         "loss_test",
         "mtu_test",
         "off_test",
