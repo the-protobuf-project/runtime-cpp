@@ -25,6 +25,12 @@ sh_binary(
     srcs = ["size_report.sh"],
 )
 
+# The deepest stack per public entry point, from -fstack-usage and the call graph (host clang).
+sh_binary(
+    name = "stack_report",
+    srcs = ["stack_report.sh"],
+)
+
 # Compiles state.h for a 32-bit target and checks the budget of spec.md section 13 (needs clang).
 sh_binary(
     name = "check_state_size",
