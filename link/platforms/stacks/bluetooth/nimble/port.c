@@ -6,7 +6,9 @@
  *  2. What happens to a notification that the host accepted when the connection then ends (dropped without a report, or an error event); NOTIFIED(0) of an old
  *     connection is dropped by tpp_bt_post (generation).
  *  3. The order of BLE_GAP_EVENT_SUBSCRIBE and BLE_GAP_EVENT_MTU after CONNECT: the port posts each as it comes; the binding does not depend on the order. MTU of
- *     other channels than BLE_L2CAP_CID_ATT (EATT) is ignored, and EATT is assumed off.
+ *     other channels than BLE_L2CAP_CID_ATT (EATT) is ignored, and EATT is assumed off. NimBLE raises CONNECT of a peripheral only after it read the remote version
+ *     and features, so a central can finish the MTU exchange first: on_connect posts the MTU that the connection has by then. A SUBSCRIBE before CONNECT is dropped:
+ *     no public call of the host tells whether a central enabled notifications, so it is assumed not to happen (a central that cached the table could write at once).
  *  4. A SUBSCRIBE of reason TERM (the connection ends) or RESTORE (a bonded central) is posted as it is, like one of reason WRITE.
  *  5. With encrypted: the first write of the CCCD on a link that is not encrypted fails with "insufficient encryption", the phone then pairs, and the SUBSCRIBE
  *     event comes only after encryption. Pairing is the stack's configuration (Just Works by default); a re-pairing with a bond that this side lost is not handled.
@@ -99,17 +101,21 @@ int32_t tpp_bt_port_register(tpp_bt_port *port, uint32_t encrypted) {
     return TPP_LINK_OK;
 }
 
+void tpp_nimble_post_mtu(tpp_nimble_state *s) {
+    const uint16_t mtu = ble_att_mtu(s->conn);
+    if (mtu != 0u) {   /* 0: no connection, or the exchange has not ended and the event will say */
+        (void)tpp_nimble_post(s, TPP_BT_MTU, s->gen, mtu, NULL, 0u);
+    }
+}
+
 /* Posts what a central that is connected already would have posted: CONNECTED, MTU, SUBSCRIBED; then the end of it if it ended meanwhile. */
 static void replay(tpp_nimble_state *s) {
     if (!tpp_nimble_has(s, TPP_NIMBLE_F_CONN)) {
         return;
     }
     const uint8_t gen = s->gen;
-    const uint16_t mtu = ble_att_mtu(s->conn);
     (void)tpp_nimble_post(s, TPP_BT_CONNECTED, gen, 0, NULL, 0u);
-    if (mtu != 0u) {
-        (void)tpp_nimble_post(s, TPP_BT_MTU, gen, mtu, NULL, 0u);
-    }
+    tpp_nimble_post_mtu(s);
     if (tpp_nimble_has(s, TPP_NIMBLE_F_SUB)) {
         (void)tpp_nimble_post(s, TPP_BT_SUBSCRIBED, gen, 1, NULL, 0u);
     }

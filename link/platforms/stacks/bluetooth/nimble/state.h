@@ -60,6 +60,9 @@ void tpp_nimble_flags(tpp_nimble_state *s, uint32_t set, uint32_t clear);
 /** Whether all of the flags are set. */
 int tpp_nimble_has(const tpp_nimble_state *s, uint32_t flags);
 
+/** Posts the MTU that the connection has now, if it has one: the exchange may end before CONNECT (the host raises it late), when its event is dropped. */
+void tpp_nimble_post_mtu(tpp_nimble_state *s);
+
 /** Adds the service (with or without encryption) to the stack's attribute table; the stack's code, 0 for success. Before the host runs. */
 int tpp_nimble_add_services(uint32_t encrypted);
 

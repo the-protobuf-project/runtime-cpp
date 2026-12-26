@@ -42,6 +42,7 @@ static void on_connect(tpp_nimble_state *s, const struct ble_gap_event *e) {
         s->gen = (uint8_t)(s->gen + 1u);
         tpp_nimble_flags(s, TPP_NIMBLE_F_CONN, TPP_NIMBLE_F_SUB);
         (void)tpp_nimble_post(s, TPP_BT_CONNECTED, s->gen, 0, NULL, 0u);
+        tpp_nimble_post_mtu(s);   /* the host raises CONNECT late: an MTU exchange that ended before it was dropped */
     }
 }
 

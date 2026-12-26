@@ -259,9 +259,9 @@ On a board, Link with its drivers, ports and board is part of an image that also
 
 | Image of the thermometer, ESP-IDF 6.1.0 | Code and constants | Initialised data | Static RAM | Of which Link |
 | --- | --- | --- | --- | --- |
-| Bluetooth (NimBLE), C++ | 357,483 bytes | 89,400 bytes | 26,684 bytes | 23,096 bytes |
-| Bluetooth (NimBLE), C | 356,551 bytes | 89,268 bytes | 26,028 bytes | 24,708 bytes |
-| UDP over Wi-Fi, C++ | 634,012 bytes | 124,664 bytes | 40,608 bytes | 19,517 bytes |
+| Bluetooth (NimBLE), C++ | 357,407 bytes | 89,304 bytes | 26,668 bytes | 23,116 bytes |
+| Bluetooth (NimBLE), C | 356,571 bytes | 89,268 bytes | 26,028 bytes | 24,728 bytes |
+| UDP over Wi-Fi, C++ | 634,044 bytes | 124,664 bytes | 40,608 bytes | 19,517 bytes |
 | UDP over Wi-Fi, C | 633,000 bytes | 124,628 bytes | 42,736 bytes | 20,992 bytes |
 
 They are the projects of [`link/examples/esp32s3`](link/examples/esp32s3), built by [`build.sh`](link/platforms/boards/esp32s3/build.sh) of the ESP32-S3 board with ESP-IDF 6.1.0 and
