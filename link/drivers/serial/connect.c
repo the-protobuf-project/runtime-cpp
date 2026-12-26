@@ -1,11 +1,7 @@
-/* The factories of the serial driver; see connect.h. */
-#define _POSIX_C_SOURCE 200809L
+/* The factories of the serial driver; see connect.h. The line is a UART of the port that the build names (stacks/uart/uart.h); nothing of the system is used here. */
 #include "link/drivers/serial/connect.h"
 
-#include <errno.h>
-#include <fcntl.h>
 #include <string.h>
-#include <termios.h>
 
 #include "board.h"
 
@@ -50,22 +46,6 @@ static int32_t open_device(tpp_host_pty *p, const tpp_host_pty_config *cfg, cons
     return rc;
 }
 
-/* Take an open descriptor of the caller's: a tty in non-blocking mode. Its modes are left as they are. */
-static int32_t borrow(tpp_host_pty *p, const tpp_host_pty_config *cfg, int fd) {
-    struct termios t;
-    int fl = fd < 0 ? -1 : fcntl(fd, F_GETFL, 0);
-    if (fl < 0 || (fl & O_NONBLOCK) == 0 || tcgetattr(fd, &t) != 0 || cfg->tx_buf == NULL || cfg->tx_cap == 0u) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    memset(p, 0, sizeof *p);
-    p->fd = fd;
-    p->slave_fd = -1;
-    p->mtu = cfg->mtu;
-    p->tx = cfg->tx_buf;
-    p->tx_cap = cfg->tx_cap;
-    return TPP_LINK_OK;
-}
-
 int32_t tpp_link_serial_attach(tpp_link_conn *conn, const char *path, int fd, const tpp_link_serial_options *options) {
     const tpp_link_serial_options *o = NULL;
     tpp_host_pty_config cfg = {0u, NULL, 0u};
@@ -80,7 +60,7 @@ int32_t tpp_link_serial_attach(tpp_link_conn *conn, const char *path, int fd, co
     cfg.tx_buf = conn->line;
     cfg.tx_cap = conn->line_cap;
     tpp_host_pty *p = (tpp_host_pty *)(void *)conn->slot.bytes;
-    rc = path != NULL ? open_device(p, &cfg, path, o->os_error) : borrow(p, &cfg, fd);
+    rc = path != NULL ? open_device(p, &cfg, path, o->os_error) : tpp_host_pty_use(p, &cfg, fd);
     if (rc == TPP_LINK_OK) {
         tpp_link_transport_ops ops;
         rc = tpp_host_pty_ops(p, &ops);

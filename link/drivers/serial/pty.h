@@ -1,8 +1,9 @@
 /**
  * @file pty.h
- * A serial line over a pseudo-terminal (posix_openpt), as a transport (api.md section 7). One end is the master side
- * (tpp_host_pty_open_master, which also gives the device path); the other end opens that path
- * (tpp_host_pty_open_device) and is any program that can open a tty, a second Link included. Both are raw (8 bits,
+ * A serial line over a UART, as a transport (api.md section 7). The line is a tpp_uart of the UART port that the build names (stacks/uart/uart.h: termios
+ * on a computer, a vendor HAL on a board); this driver uses nothing else of the system. On a computer one end of a test line is the master side of a
+ * pseudo-terminal (tpp_host_pty_open_master, which also gives the device path; defined by pty_master.c, only where the port is termios); the other end opens that
+ * path (tpp_host_pty_open_device) and is any program that can open a tty, a second Link included. Both are raw (8 bits,
  * no echo, no translation) and non-blocking. Facts stated: ORDERED only. It is a byte stream with arbitrary
  * chunking (no BOUNDARIES), and a serial line may lose or flip bytes (no INTEGRITY, no RELIABLE).
  * send is all or nothing: the unit is copied into the caller's tx buffer (WOULD_BLOCK when it does not fit) and
@@ -14,6 +15,7 @@
 
 #include <stdint.h>
 
+#include "link/platforms/stacks/uart/uart.h"
 #include "tpp/link/transport.h"
 
 #ifdef __cplusplus
@@ -30,21 +32,29 @@ typedef struct tpp_host_pty_config {
     uint32_t tx_cap;             /* at least the largest framed unit (tpp_link_wire_unit_size) */
 } tpp_host_pty_config;
 
-/** One end of the line. last_errno is the errno of the last real failure; hangup is set when the other side is gone. */
+/**
+ * One end of the line: the UART, the tx buffer and the unit size. fd is the handle that the port reports (tpp_uart_handle: the descriptor of a computer), -1 when
+ * closed, kept here so that an end can be told open at a glance; last_errno is the error number of the last real failure (tpp_uart_error). It fits the slot of a conn.
+ */
 typedef struct tpp_host_pty {
-    int fd;                      /* master or device; -1 when closed */
-    int slave_fd;                /* kept open by the master side; -1 otherwise */
-    uint32_t mtu;
+    tpp_uart uart;               /* the line */
     uint8_t *tx;
+    uint32_t mtu;
     uint32_t tx_cap, tx_off, tx_len;
+    int fd;                      /* the port's handle; -1 when closed */
     int last_errno;
-    int hangup;
 } tpp_host_pty;
 
-/** Create a pty, make it raw, and copy the slave device path into name (name_cap bytes, NUL included). */
+/** Reset p and take the configuration; the line is closed until a function below opens it. INVALID_ARGUMENT for a NULL, a missing tx buffer or an mtu below 20. */
+int32_t tpp_host_pty_init(tpp_host_pty *p, const tpp_host_pty_config *cfg);
+
+/** Use a line the caller opened (the handle that tpp_uart_adopt takes), which close leaves open. INVALID_ARGUMENT for a bad configuration or a handle the port refuses. */
+int32_t tpp_host_pty_use(tpp_host_pty *p, const tpp_host_pty_config *cfg, int handle);
+
+/** Create a pty (the termios port only), make it raw, and copy the slave device path into name (name_cap bytes, NUL included). */
 int32_t tpp_host_pty_open_master(tpp_host_pty *p, const tpp_host_pty_config *cfg, char *name, uint32_t name_cap);
 
-/** Open a tty device (the path of a master's slave, or a real serial port) raw and non-blocking. */
+/** Open a UART by name (the path of a master's slave or a real serial port on a computer) raw and non-blocking; the line owns it. BAD_STATE when the port refuses (last_errno). */
 int32_t tpp_host_pty_open_device(tpp_host_pty *p, const tpp_host_pty_config *cfg, const char *path);
 
 /** Write what the line takes of the accepted bytes. OK even when some remain (see tpp_host_pty_pending). */
@@ -53,7 +63,7 @@ int32_t tpp_host_pty_flush(tpp_host_pty *p);
 /** Bytes accepted by send and not yet written to the line. */
 uint32_t tpp_host_pty_pending(const tpp_host_pty *p);
 
-/** Close both descriptors (safe to call twice). Bytes still pending are lost. */
+/** Close what the line opened (nothing of a line that use was given; safe to call twice). Bytes still pending are lost. */
 void tpp_host_pty_close(tpp_host_pty *p);
 
 /** Fill out with send, receive and the facts (user = p). BAD_STATE when not open. */

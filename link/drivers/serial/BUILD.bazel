@@ -10,7 +10,11 @@ tpp_c_library(
         "connect.c",
         "pty.c",
         "pty_io.c",
-    ],
+    ] + select({
+        # The pty of the tests is the master side of a termios line: a board with another UART port has none.
+        "//link/platforms:is_host": ["pty_master.c"],
+        "//conditions:default": [],
+    }),
     hdrs = [
         "connect.h",
         "pty.h",
@@ -20,6 +24,7 @@ tpp_c_library(
         "//link:headers",
         "//link/drivers/conn",
         "//link/platforms:current_board",
+        "//link/platforms:current_uart",
     ],
 )
 
