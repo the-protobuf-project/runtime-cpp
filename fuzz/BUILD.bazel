@@ -1,0 +1,144 @@
+"""Fuzz targets of the Link C core: the packet decoder, the stream frame decoder and the message reassembly.
+
+Each target has two forms. The cc_fuzz_test targets (packet_fuzz, stream_fuzz, reassembly_fuzz and their _run launchers) are
+for CI: tagged manual, so //... never builds them; they need libFuzzer: bazelisk run --config=fuzz //fuzz:reassembly_fuzz_run.
+The standalone drivers (*_driver) need only the host compiler; they are a weaker substitute for libFuzzer (see driver.cc), and
+the *_driver_test targets run each for a few seconds as ordinary tests, also under --config=asan and ubsan.
+"""
+
+load("//bazel:defs.bzl", "tpp_cc_library", "tpp_fuzz_test")
+load(":drivers.bzl", "fuzz_driver")
+load(":reassembly.bzl", "REASSEMBLY_HDRS", "REASSEMBLY_SRCS")
+
+package(default_visibility = ["//visibility:private"])
+
+# The checks: invariants of the packet module and of the frame layer, on arbitrary bytes.
+tpp_cc_library(
+    name = "checks",
+    testonly = True,
+    srcs = [
+        "cobs_check.cc",
+        "fuzz_util.cc",
+        "packet_build_check.cc",
+        "packet_head_check.cc",
+        "packet_parse_check.cc",
+        "stream_check.cc",
+    ],
+    hdrs = [
+        "fuzz_util.h",
+        "packet_check.h",
+        "stream_check.h",
+    ],
+    deps = [
+        "//src/tpp:link_frame",
+        "//src/tpp:link_packet",
+    ],
+)
+
+# Seeded input generation of the standalone driver, and the examples of spec.md section 16.
+tpp_cc_library(
+    name = "inputs",
+    testonly = True,
+    srcs = [
+        "examples.cc",
+        "inputs.cc",
+    ],
+    hdrs = [
+        "examples.h",
+        "inputs.h",
+    ],
+    deps = [
+        ":checks",
+        ":reassembly_wire",
+    ],
+)
+
+# The wire format of the reassembly target (CRC, COBS, packet builders) and its seeds; no core code.
+tpp_cc_library(
+    name = "reassembly_wire",
+    testonly = True,
+    srcs = [
+        "reassembly_seeds.cc",
+        "reassembly_wire.cc",
+    ],
+    hdrs = [
+        "reassembly_seeds.h",
+        "reassembly_wire.h",
+    ],
+    deps = [":checks"],
+)
+
+# The reassembly checks: a link from the public API (tpp/link.h) and a scripted peer.
+tpp_cc_library(
+    name = "reassembly_checks",
+    testonly = True,
+    srcs = REASSEMBLY_SRCS,
+    hdrs = REASSEMBLY_HDRS,
+    deps = [
+        ":reassembly_wire",
+        "//src/tpp:link",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+# --- CI: libFuzzer targets (cc_fuzz_test of rules_fuzzing). manual: //... skips every target they generate that is a
+# binary, and the regression test is skipped too; --config=fuzz selects libFuzzer and the hermetic LLVM (CI only).
+tpp_fuzz_test(
+    name = "packet_fuzz",
+    testonly = True,
+    srcs = ["packet_fuzz.cc"],
+    corpus = glob(["corpus/packet/*.bin"]),
+    tags = [
+        "fuzz",
+        "manual",
+    ],
+    deps = [":checks"],
+)
+
+tpp_fuzz_test(
+    name = "stream_fuzz",
+    testonly = True,
+    srcs = ["stream_fuzz.cc"],
+    corpus = glob(["corpus/stream/*.bin"]),
+    tags = [
+        "fuzz",
+        "manual",
+    ],
+    deps = [":checks"],
+)
+
+tpp_fuzz_test(
+    name = "reassembly_fuzz",
+    testonly = True,
+    srcs = ["reassembly_fuzz.cc"],
+    corpus = glob(["corpus/reassembly/*.bin"]),
+    tags = [
+        "fuzz",
+        "manual",
+    ],
+    deps = [":reassembly_checks"],
+)
+
+# --- Host: the standalone drivers (no libFuzzer), and their tests: see drivers.bzl.
+fuzz_driver(
+    name = "packet",
+    fuzz_src = "packet_fuzz.cc",
+    deps = [":inputs"],
+)
+
+fuzz_driver(
+    name = "stream",
+    define = "TPP_FUZZ_STREAM=1",
+    fuzz_src = "stream_fuzz.cc",
+    deps = [":inputs"],
+)
+
+fuzz_driver(
+    name = "reassembly",
+    define = "TPP_FUZZ_REASSEMBLY=1",
+    fuzz_src = "reassembly_fuzz.cc",
+    deps = [
+        ":inputs",
+        ":reassembly_checks",
+    ],
+)

@@ -1,0 +1,27 @@
+# Fuzz targets, host side: the checks and the standalone drivers (no libFuzzer; the libFuzzer targets are Bazel's cc_fuzz_test,
+# see BUILD.bazel). Included from the top CMakeLists.txt when TPP_BUILD_TESTS is on: add_subdirectory(fuzz).
+add_library(fuzz_checks STATIC
+  cobs_check.cc fuzz_util.cc packet_build_check.cc packet_head_check.cc packet_parse_check.cc stream_check.cc
+  reassembly_seeds.cc reassembly_wire.cc)
+add_library(fuzz_inputs STATIC examples.cc inputs.cc)
+# The reassembly checks use the public API of the core only (tpp/link.h).
+add_library(fuzz_reassembly STATIC
+  reassembly_check.cc reassembly_drain.cc reassembly_link.cc reassembly_model.cc reassembly_script.cc reassembly_steps.cc)
+foreach(lib fuzz_checks fuzz_inputs fuzz_reassembly)
+  target_include_directories(${lib} PUBLIC "${PROJECT_SOURCE_DIR}")
+  target_compile_options(${lib} PRIVATE -fno-exceptions -fno-rtti)
+  target_link_libraries(${lib} PRIVATE tpp_warnings)
+endforeach()
+target_link_libraries(fuzz_checks PUBLIC tpp_link_packet tpp_link_frame)
+target_link_libraries(fuzz_inputs PUBLIC fuzz_checks)
+target_link_libraries(fuzz_reassembly PUBLIC fuzz_checks tpp_link)
+
+foreach(t packet stream reassembly)
+  add_executable(fuzz_${t}_driver driver.cc ${t}_fuzz.cc)
+  target_compile_options(fuzz_${t}_driver PRIVATE -fno-exceptions -fno-rtti)
+  target_link_libraries(fuzz_${t}_driver PRIVATE fuzz_inputs fuzz_checks tpp_warnings ${CMAKE_DL_LIBS})
+  add_test(NAME fuzz_${t}_driver COMMAND fuzz_${t}_driver --seed=1 --iterations=20000)
+endforeach()
+target_compile_definitions(fuzz_stream_driver PRIVATE TPP_FUZZ_STREAM=1)
+target_compile_definitions(fuzz_reassembly_driver PRIVATE TPP_FUZZ_REASSEMBLY=1)
+target_link_libraries(fuzz_reassembly_driver PRIVATE fuzz_reassembly)
