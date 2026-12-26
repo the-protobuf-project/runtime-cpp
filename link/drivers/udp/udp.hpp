@@ -11,6 +11,7 @@
 #include <cstdint>
 
 #include "link/drivers/conn/make.hpp"
+#include "link/drivers/shared/nonce.hpp"
 #include "link/drivers/udp/connect.h"
 
 namespace tpp::link::udp {
@@ -39,7 +40,7 @@ inline tpp_link_udp_options ToC(const Options& o) {
 template <Limits L>
 Result<Connection> Connect(Storage<L>& storage, const char* address, const Config& config, const Options& options = {}) {
   const tpp_link_udp_options c = ToC(options);
-  return detail::Make(storage, config, options.require, options.missing,
+  return detail::Make(storage, config, &detail::HostNonce, options.require, options.missing,
                       [&](tpp_link_conn& conn) { return address == nullptr ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_udp_attach(&conn, address, -1, &c); });
 }
 
@@ -50,7 +51,7 @@ Result<Connection> Connect(Storage<L>& storage, const char* address, const Confi
 template <Limits L>
 Result<Connection> Use(Storage<L>& storage, int socket, const Config& config, const Options& options = {}) {
   const tpp_link_udp_options c = ToC(options);
-  return detail::Make(storage, config, options.require, options.missing, [&](tpp_link_conn& conn) { return tpp_link_udp_attach(&conn, nullptr, socket, &c); });
+  return detail::Make(storage, config, &detail::HostNonce, options.require, options.missing, [&](tpp_link_conn& conn) { return tpp_link_udp_attach(&conn, nullptr, socket, &c); });
 }
 
 }  // namespace tpp::link::udp

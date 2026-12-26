@@ -11,6 +11,7 @@
 #include <cstdint>
 
 #include "link/drivers/conn/make.hpp"
+#include "link/drivers/shared/nonce.hpp"
 #include "link/drivers/memory/connect.h"
 
 namespace tpp::link::memory {
@@ -63,14 +64,14 @@ class Wire {
 /** Takes end over and builds the link in storage; closing the Connection closes the end. InvalidArgument, Unsupported, BadState (the end is closed or the storage in use). */
 template <Limits L>
 Result<Connection> Connect(Storage<L>& storage, End end, const Config& config, const Options& options = {}) {
-  return detail::Make(storage, config, options.require, options.missing,
+  return detail::Make(storage, config, &detail::HostNonce, options.require, options.missing,
                       [&](tpp_link_conn& conn) { return tpp_link_memory_attach(&conn, end.pair, end.index, 1); });
 }
 
 /** Builds the link over end, which the storage only borrows: closing the Connection leaves the end open and usable. */
 template <Limits L>
 Result<Connection> Use(Storage<L>& storage, End end, const Config& config, const Options& options = {}) {
-  return detail::Make(storage, config, options.require, options.missing,
+  return detail::Make(storage, config, &detail::HostNonce, options.require, options.missing,
                       [&](tpp_link_conn& conn) { return tpp_link_memory_attach(&conn, end.pair, end.index, 0); });
 }
 

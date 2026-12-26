@@ -19,6 +19,7 @@ tpp_c_library(
     deps = [
         "//link:headers",
         "//link/drivers/conn",
+        "//link/drivers/shared:nonce",
     ],
 )
 
@@ -30,6 +31,7 @@ tpp_cc_library(
     deps = [
         ":serial",
         "//link/drivers/conn:cpp",
+        "//link/drivers/shared:nonce",
     ],
 )
 

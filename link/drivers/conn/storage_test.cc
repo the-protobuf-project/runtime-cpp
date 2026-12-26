@@ -42,7 +42,7 @@ TEST(Storage, AConstinitStaticIsEmptyAndReleasingItIsHarmless) {
 // The part of a C++ Connect after the driver bound its transport: the fake owns or borrows fd.
 tpp::link::Result<tpp::link::Connection> Fake(Storage<kLimits>& s, int fd, bool owned, std::uint32_t required = 0, std::uint32_t* missing = nullptr) {
   Attach(s.bare(), fd, owned);
-  return tpp::link::detail::Adopt(s, tpp::link::Config{.codecs = {tpp::link::Codec::Raw}}, required, missing);
+  return tpp::link::detail::Adopt(s, tpp::link::Config{.codecs = {tpp::link::Codec::Raw}}, nullptr, required, missing);
 }
 
 TEST(Storage, DestroyedAfterConnectItClosesTheDescriptorAfterUseItDoesNot) {

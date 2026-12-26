@@ -7,6 +7,8 @@
 #include <string.h>
 #include <termios.h>
 
+#include "link/drivers/shared/nonce.h"
+
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_host_pty) <= TPP_LINK_CONN_SLOT_BYTES, "the state of the serial driver fits the slot of a conn");
 
 /* The defaults: what NULL options mean. */
@@ -109,7 +111,7 @@ static int32_t make(tpp_link_conn *conn, const char *path, int fd, const tpp_lin
         }
         return rc;
     }
-    rc = tpp_link_conn_begin(conn, config, mtu, flags, &lacking, memory, memory_len);
+    rc = tpp_link_conn_begin(conn, config, mtu, flags, tpp_host_nonce, &lacking, memory, memory_len);
     if (rc != TPP_LINK_OK) {
         if (o->missing != NULL) {
             *o->missing = lacking;

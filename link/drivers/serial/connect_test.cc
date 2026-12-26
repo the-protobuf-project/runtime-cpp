@@ -10,6 +10,7 @@
 
 #include "gtest/gtest.h"
 #include "link/drivers/serial/connect.h"
+#include "link/drivers/shared/nonce.h"
 #include "link/tests/support/host.h"
 #include "link/tests/support/support.h"
 #include "tpp/link/core/state.h"

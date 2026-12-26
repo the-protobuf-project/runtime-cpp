@@ -1,12 +1,13 @@
-// The nonce of a conn: without a source of the configuration the host's (the operating system's generator) for the first handshake and for the
-// core's restarts, the source of the configuration as it is, and a conn that has none at all is refused. The HELLO that leaves is read from a
-// fake transport that only records what it is given.
+// The nonce of a conn: without a source of the configuration the driver's (here a host driver's, the operating system's generator) for the first handshake
+// and for the core's restarts, the source of the configuration as it is, and a conn that has none at all is refused. The HELLO that leaves is read
+// from a fake transport that only records what it is given.
 #include <cstdint>
 #include <cstring>
 #include <vector>
 
 #include "gtest/gtest.h"
 #include "link/drivers/conn/conn.h"
+#include "link/drivers/shared/nonce.h"
 #include "link/tests/support/support.h"
 #include "tpp/link/core/state.h"
 
@@ -45,12 +46,13 @@ tpp_link_config Cfg() {
   return c;
 }
 
-// Begins and finishes a conn over a transport that records into sent; config.nonce and user as given.
-std::int32_t Make(tpp_link_conn& conn, Block& mem, std::vector<Unit>& sent, std::uint32_t (*nonce)(void*) = nullptr, void* user = nullptr) {
+// Begins and finishes a conn over a transport that records into sent; config.nonce and user as given, fallback as the driver's default.
+std::int32_t Make(tpp_link_conn& conn, Block& mem, std::vector<Unit>& sent, std::uint32_t (*fallback)(void*), std::uint32_t (*nonce)(void*) = nullptr,
+                  void* user = nullptr) {
   tpp_link_config c = Cfg();
   c.nonce = nonce;
   c.user = user;
-  const std::int32_t rc = tpp_link_conn_begin(&conn, &c, 244, kFacts, nullptr, mem.data(), mem.size());
+  const std::int32_t rc = tpp_link_conn_begin(&conn, &c, 244, kFacts, fallback, nullptr, mem.data(), mem.size());
   if (rc != TPP_LINK_OK) return rc;
   const tpp_link_transport_ops ops = {sizeof ops, TPP_LINK_ABI_VERSION, &sent, Record, Empty, 244, kFacts};
   tpp_link_conn_bind(&conn, &ops, nullptr, 0);
@@ -63,12 +65,12 @@ std::uint32_t HelloNonce(const Unit& u) {
   return u.size() < 6 ? 0U : static_cast<std::uint32_t>(u[2]) | static_cast<std::uint32_t>(u[3]) << 8 | static_cast<std::uint32_t>(u[4]) << 16 | static_cast<std::uint32_t>(u[5]) << 24;
 }
 
-TEST(ConnNonce, WithoutASourceTheHostsIsTheConnsAndTheCoresForEveryRestart) {
+TEST(ConnNonce, WithoutASourceTheDriversIsTheConnsAndTheCoresForEveryRestart) {
   tpp_link_config c = Cfg();
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   std::vector<Unit> sent;
-  ASSERT_EQ(Make(conn, mem, sent), TPP_LINK_OK);
+  ASSERT_EQ(Make(conn, mem, sent, tpp_host_nonce), TPP_LINK_OK);
   EXPECT_EQ(conn.nonce, tpp_host_nonce);
   EXPECT_EQ(tpp_link_conn_link(&conn)->kept.nonce, tpp_host_nonce);  // the core asks it when a restart needs a nonce
   tpp_link_conn_close(&conn);
@@ -81,7 +83,7 @@ TEST(ConnNonce, TwoConnsAtTheSameClockInTheSameStorageStartWithDifferentNonZeroN
   std::uint32_t seen[3] = {};
   for (std::uint32_t& n : seen) {
     std::vector<Unit> sent;
-    ASSERT_EQ(Make(conn, mem, sent), TPP_LINK_OK);
+    ASSERT_EQ(Make(conn, mem, sent, tpp_host_nonce), TPP_LINK_OK);
     ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);
     ASSERT_FALSE(sent.empty());
     n = HelloNonce(sent[0]);
@@ -101,7 +103,7 @@ TEST(ConnNonce, ASourceOfTheConfigurationIsUsedAsItIsAndGetsItsUser) {
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   std::vector<Unit> sent;
-  ASSERT_EQ(Make(conn, mem, sent, Give, &source), TPP_LINK_OK);
+  ASSERT_EQ(Make(conn, mem, sent, tpp_host_nonce, Give, &source), TPP_LINK_OK);  // the driver has a default: it is not used
   EXPECT_EQ(conn.nonce, Give);
   EXPECT_EQ(tpp_link_conn_link(&conn)->kept.nonce, Give);
   EXPECT_EQ(source.calls, 0);
@@ -119,8 +121,8 @@ TEST(ConnNonce, AConnWithNoSourceAtAllIsRefusedAndStartsNothing) {
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   std::vector<Unit> sent;
-  ASSERT_EQ(Make(conn, mem, sent), TPP_LINK_OK);
-  conn.nonce = nullptr;  // a driver that did not give one
+  ASSERT_EQ(Make(conn, mem, sent, nullptr), TPP_LINK_OK);  // neither the configuration nor the driver gave one
+  EXPECT_EQ(conn.nonce, nullptr);
   EXPECT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_conn_step(&conn, 1001, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_get_state(tpp_link_conn_link(&conn)), static_cast<std::uint32_t>(TPP_LINK_STATE_CLOSED));
@@ -138,7 +140,7 @@ TEST(ConnNonce, ASourceWithoutAValueIsIoAndTheNextStepAsksAgain) {
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   std::vector<Unit> sent;
-  ASSERT_EQ(Make(conn, mem, sent, Give, &source), TPP_LINK_OK);
+  ASSERT_EQ(Make(conn, mem, sent, nullptr, Give, &source), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_conn_step(&conn, 10, nullptr), TPP_LINK_E_IO);
   EXPECT_EQ(tpp_link_get_state(tpp_link_conn_link(&conn)), static_cast<std::uint32_t>(TPP_LINK_STATE_CLOSED));
   source.value = 77;

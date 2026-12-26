@@ -11,6 +11,7 @@
 #include <cstdint>
 
 #include "link/drivers/conn/make.hpp"
+#include "link/drivers/shared/nonce.hpp"
 #include "link/drivers/serial/connect.h"
 
 namespace tpp::link::serial {
@@ -36,7 +37,7 @@ inline tpp_link_serial_options ToC(const Options& o) {
 template <Limits L>
 Result<Connection> Connect(Storage<L>& storage, const char* path, const Config& config, const Options& options = {}) {
   const tpp_link_serial_options c = ToC(options);
-  return detail::Make(storage, config, options.require, options.missing,
+  return detail::Make(storage, config, &detail::HostNonce, options.require, options.missing,
                       [&](tpp_link_conn& conn) { return path == nullptr ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_serial_attach(&conn, path, -1, &c); });
 }
 
@@ -44,7 +45,7 @@ Result<Connection> Connect(Storage<L>& storage, const char* path, const Config& 
 template <Limits L>
 Result<Connection> Use(Storage<L>& storage, int fd, const Config& config, const Options& options = {}) {
   const tpp_link_serial_options c = ToC(options);
-  return detail::Make(storage, config, options.require, options.missing, [&](tpp_link_conn& conn) { return tpp_link_serial_attach(&conn, nullptr, fd, &c); });
+  return detail::Make(storage, config, &detail::HostNonce, options.require, options.missing, [&](tpp_link_conn& conn) { return tpp_link_serial_attach(&conn, nullptr, fd, &c); });
 }
 
 }  // namespace tpp::link::serial

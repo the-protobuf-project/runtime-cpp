@@ -40,8 +40,8 @@ tpp_link *tpp_link_conn_link(const tpp_link_conn *conn) {
     return conn == NULL ? NULL : conn->link;
 }
 
-int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, uint32_t mtu, uint32_t flags, uint32_t *missing,
-                            void *memory, uint32_t memory_len) {
+int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, uint32_t mtu, uint32_t flags, uint32_t (*fallback)(void *user),
+                            uint32_t *missing, void *memory, uint32_t memory_len) {
     if (conn == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
@@ -65,7 +65,7 @@ int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, 
     tpp_link_config c = *config;
     c.transport_flags = flags; /* the facts of the transport, not the requirements */
     if (c.nonce == NULL) {
-        c.nonce = tpp_host_nonce; /* a host has a random source; the core asks it for the restarts too */
+        c.nonce = fallback; /* the driver's source; the core asks it for the restarts too (NULL: none, the first step refuses) */
     }
     uint32_t state = 0u, rx = 0u, tx = 0u;
     if (!pieces(&c, flags, &state, &rx, &tx)) {

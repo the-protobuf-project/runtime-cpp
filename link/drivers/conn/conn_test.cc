@@ -17,6 +17,9 @@ using tpp_test::Block;
 
 constexpr std::uint32_t kFacts = TPP_LINK_T_BOUNDARIES;
 
+// The source of the driver in these tests: a conn with none refuses its first step (nonce_test.cc).
+std::uint32_t Fixed(void*) { return 0x5EED5EEDU; }
+
 bool IsOpen(int fd) { return fcntl(fd, F_GETFD) != -1; }
 
 // A fake transport: it sends nothing, receives nothing, and its state is one descriptor.
@@ -56,7 +59,7 @@ bool IsZero(const tpp_link_conn& c) {
 // Connect-like: begin, attach, finish.
 std::int32_t Make(tpp_link_conn& conn, Block& mem, int fd, bool owned) {
   const tpp_link_config c = Cfg();
-  std::int32_t rc = tpp_link_conn_begin(&conn, &c, 244, kFacts, nullptr, mem.data(), mem.size());
+  std::int32_t rc = tpp_link_conn_begin(&conn, &c, 244, kFacts, Fixed, nullptr, mem.data(), mem.size());
   if (rc != TPP_LINK_OK) return rc;
   Attach(conn, fd, owned);
   return tpp_link_conn_finish(&conn);
@@ -103,30 +106,30 @@ TEST(Conn, EveryRefusalLeavesTheConnZeroed) {
   tpp_link_conn conn = Dirty();
   std::uint32_t missing = 77;
   c.transport_flags = TPP_LINK_T_RELIABLE | TPP_LINK_T_ORDERED | TPP_LINK_T_BOUNDARIES;  // asks for two bits the transport lacks
-  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, &missing, mem.data(), mem.size()), TPP_LINK_E_UNSUPPORTED);
+  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, Fixed, &missing, mem.data(), mem.size()), TPP_LINK_E_UNSUPPORTED);
   EXPECT_EQ(missing, static_cast<std::uint32_t>(TPP_LINK_T_RELIABLE | TPP_LINK_T_ORDERED));
   EXPECT_TRUE(IsZero(conn));
   c = Cfg();
   conn = Dirty();
   c.mtu = 245;  // a unit size the transport cannot carry: no bit is missing
-  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, &missing, mem.data(), mem.size()), TPP_LINK_E_UNSUPPORTED);
+  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, Fixed, &missing, mem.data(), mem.size()), TPP_LINK_E_UNSUPPORTED);
   EXPECT_EQ(missing, 0U);
   EXPECT_TRUE(IsZero(conn));
   c = Cfg();
   conn = Dirty();
-  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, nullptr, mem.data(), 100), TPP_LINK_E_BUFFER_TOO_SMALL);
+  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, Fixed, nullptr, mem.data(), 100), TPP_LINK_E_BUFFER_TOO_SMALL);
   EXPECT_TRUE(IsZero(conn));
   conn = Dirty();
-  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, nullptr, mem.bytes() + 1, mem.size() - 8), TPP_LINK_E_INVALID_ARGUMENT);  // not aligned
+  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, Fixed, nullptr, mem.bytes() + 1, mem.size() - 8), TPP_LINK_E_INVALID_ARGUMENT);  // not aligned
   EXPECT_TRUE(IsZero(conn));
   conn = Dirty();
-  EXPECT_EQ(tpp_link_conn_begin(&conn, nullptr, 244, kFacts, nullptr, mem.data(), mem.size()), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_conn_begin(&conn, nullptr, 244, kFacts, Fixed, nullptr, mem.data(), mem.size()), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_TRUE(IsZero(conn));
   c.max_packet = 0;  // a configuration the core refuses
   conn = Dirty();
-  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, nullptr, mem.data(), mem.size()), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_conn_begin(&conn, &c, 244, kFacts, Fixed, nullptr, mem.data(), mem.size()), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_conn_memory_size(&c), 0U);
-  EXPECT_EQ(tpp_link_conn_begin(nullptr, &c, 244, kFacts, nullptr, mem.data(), mem.size()), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_conn_begin(nullptr, &c, 244, kFacts, Fixed, nullptr, mem.data(), mem.size()), TPP_LINK_E_INVALID_ARGUMENT);
 }
 
 TEST(Conn, TheMemorySizeSufficesForAStreamToo) {
@@ -134,7 +137,7 @@ TEST(Conn, TheMemorySizeSufficesForAStreamToo) {
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   for (const std::uint32_t facts : {kFacts, static_cast<std::uint32_t>(TPP_LINK_T_ORDERED)}) {  // a datagram, a byte stream
-    ASSERT_EQ(tpp_link_conn_begin(&conn, &c, 244, facts, nullptr, mem.data(), mem.size()), TPP_LINK_OK);
+    ASSERT_EQ(tpp_link_conn_begin(&conn, &c, 244, facts, Fixed, nullptr, mem.data(), mem.size()), TPP_LINK_OK);
     EXPECT_GE(conn.line_cap, 244U);
     tpp_link_conn_close(&conn);
   }
@@ -146,7 +149,7 @@ TEST(Conn, FramingAndChecksumAreNeverRefused) {
   tpp_link_conn conn = Dirty();
   c.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY;  // Link adds both on a transport that has neither
   std::uint32_t missing = 77;
-  ASSERT_EQ(tpp_link_conn_begin(&conn, &c, 244, TPP_LINK_T_ORDERED, &missing, mem.data(), mem.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_conn_begin(&conn, &c, 244, TPP_LINK_T_ORDERED, Fixed, &missing, mem.data(), mem.size()), TPP_LINK_OK);
   EXPECT_EQ(missing, 0U);
   tpp_link_conn_close(&conn);
 }

@@ -8,6 +8,7 @@
 #include <string>
 
 #include "gtest/gtest.h"
+#include "link/drivers/shared/nonce.h"
 #include "link/drivers/udp/connect.h"
 #include "link/tests/support/host.h"
 #include "link/tests/support/support.h"

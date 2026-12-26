@@ -5,6 +5,7 @@
 
 #include "gtest/gtest.h"
 #include "link/drivers/memory/connect.h"
+#include "link/drivers/shared/nonce.h"
 #include "link/tests/support/support.h"
 #include "tpp/link/core/state.h"
 
