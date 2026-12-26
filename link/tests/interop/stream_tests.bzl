@@ -1,5 +1,7 @@
 """The streaming tests of the interop orchestrator (docs/interop.md section 8.5): the C peer (c) and the Kotlin peer (k) in every pairing."""
 
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//link:options.bzl", "needs_features")
 load(":interop.bzl", "cross_test", "interop_test")
 
 PAIRS = {
@@ -8,6 +10,14 @@ PAIRS = {
     "kc": ("k", "c"),
     "kk": ("k", "k"),
 }
+
+def _cross(**kwargs):
+    """A cross_test that is left out of a build without streaming (needs_features): the peers cannot be given a window then."""
+    cross_test(target_compatible_with = needs_features(["streaming"]), **kwargs)
+
+def _interop(**kwargs):
+    """An interop_test that is left out of a build without streaming (needs_features)."""
+    interop_test(target_compatible_with = needs_features(["streaming"]), **kwargs)
 
 def stream_tests():
     """Declares the fault test, the scripted scenarios, the long runs and the trace equality of the streaming runs.
@@ -18,8 +28,18 @@ def stream_tests():
     side or both and require the trace of two C peers, byte for byte (every unit, every event line, every result code).
     """
 
+    # The streaming commands of the peer (docs/interop.md section 8); a peer built without streaming cannot be given a window.
+    sh_test(
+        name = "peer_stream_grammar_test",
+        size = "small",
+        srcs = ["peer_stream_grammar.sh"],
+        args = ["$(rootpath :peer)"],
+        data = [":peer"],
+        target_compatible_with = needs_features(["streaming"]),
+    )
+
     # A peer that reports a delivery twice must fail the streaming run too (the items are checked where they arrive).
-    interop_test(
+    _interop(
         name = "stream_fault_dup_delivery_test",
         size = "small",
         expect = "fail",
@@ -27,28 +47,28 @@ def stream_tests():
         options = "--streams --items 500 --seeds 1 --profile mild",
     )
     for pair, kinds in PAIRS.items():
-        cross_test(
+        _cross(
             name = "stream_scenarios_%s_test" % pair,
             size = "small",
             a = kinds[0],
             b = kinds[1],
             options = "--scenario all",
         )
-        cross_test(
+        _cross(
             name = "stream_mild_%s_test" % pair,
             size = "medium",
             a = kinds[0],
             b = kinds[1],
             options = "--streams --seeds 2 --profile mild --stream-window 4",
         )
-        cross_test(
+        _cross(
             name = "stream_reorder_%s_test" % pair,
             size = "medium",
             a = kinds[0],
             b = kinds[1],
             options = "--streams --seeds 2 --profile reorder-heavy --stream-window 1,15",
         )
-        cross_test(
+        _cross(
             name = "stream_harsh_%s_test" % pair,
             size = "medium",
             a = kinds[0],
@@ -57,7 +77,7 @@ def stream_tests():
         )
 
         if pair != "cc":
-            cross_test(
+            _cross(
                 name = "stream_equal_scenarios_%s_test" % pair,
                 size = "small",
                 a = kinds[0],
@@ -65,7 +85,7 @@ def stream_tests():
                 mode = "equal",
                 options = "--scenario all",
             )
-            cross_test(
+            _cross(
                 name = "stream_equal_mild_%s_test" % pair,
                 size = "medium",
                 a = kinds[0],
@@ -73,7 +93,7 @@ def stream_tests():
                 mode = "equal",
                 options = "--streams --items 3000 --seeds 2 --profile mild",
             )
-            cross_test(
+            _cross(
                 name = "stream_equal_harsh_%s_test" % pair,
                 size = "medium",
                 a = kinds[0],
