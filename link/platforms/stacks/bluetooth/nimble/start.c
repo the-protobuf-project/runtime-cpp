@@ -58,10 +58,10 @@ static int prepare(tpp_nimble_state *s) {
     }
     if (rc == 0) {
         const uint32_t unit = s->sink != NULL ? tpp_bt_sink_max_unit(s->sink) : TPP_BT_PORT_MAX_UNIT;
-        rc = ble_att_set_preferred_mtu(tpp_nimble_preferred_mtu(unit));
+        rc = ble_att_set_preferred_mtu(tpp_bt_preferred_mtu(unit));
     }
     if (rc == 0) {
-        char name[TPP_NIMBLE_NAME_MAX + 1u];   /* the name that a central reads from the GAP service (the scan response carries it too) */
+        char name[TPP_BT_NAME_MAX + 1u];   /* the name that a central reads from the GAP service (the scan response carries it too) */
         memcpy(name, s->name, s->name_len);
         name[s->name_len] = '\0';
         rc = ble_svc_gap_device_name_set(name);
@@ -82,10 +82,10 @@ int32_t tpp_bt_port_start(tpp_bt_port *port, const char *name) {
     }
     tpp_nimble_state *s = (tpp_nimble_state *)(void *)port->bytes;
     uint32_t len = 0u;
-    while (name != NULL && len <= TPP_NIMBLE_NAME_MAX && name[len] != '\0') {
+    while (name != NULL && len <= TPP_BT_NAME_MAX && name[len] != '\0') {
         len++;
     }
-    if (len == 0u || len > TPP_NIMBLE_NAME_MAX) {
+    if (len == 0u || len > TPP_BT_NAME_MAX) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (s != tpp_nimble_current() || s->phase != TPP_NIMBLE_PHASE_RECORDED || tpp_nimble_has(s, TPP_NIMBLE_F_RUN)) {

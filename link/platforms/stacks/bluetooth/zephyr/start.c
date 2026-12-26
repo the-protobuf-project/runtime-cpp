@@ -4,9 +4,9 @@
 
 #include "link/platforms/stacks/bluetooth/zephyr/state.h"
 
-/* The advertising data: flags, and the 128-bit UUID of the service (E4112112-D52A-4AB3-9147-E635778DED59, as BT_UUID_128_ENCODE writes it). */
+/* The advertising data: flags, and the 128-bit UUID of the service (E4112112-D52A-4AB3-9147-E635778DED59, the bytes of the Bluetooth driver's layout.h). */
 static const uint8_t kFlags[] = {BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR};
-static const uint8_t kUuid[16] = {BT_UUID_128_ENCODE(0xe4112112, 0xd52a, 0x4ab3, 0x9147, 0xe635778ded59)};
+static const uint8_t kUuid[TPP_BT_UUID_BYTES] = {TPP_BT_UUID_SERVICE_LE};
 static const struct bt_data kAd[] = {
     {.type = BT_DATA_FLAGS, .data_len = sizeof kFlags, .data = kFlags},
     {.type = BT_DATA_UUID128_ALL, .data_len = sizeof kUuid, .data = kUuid},
@@ -22,7 +22,7 @@ int tpp_zbt_advertise(tpp_zbt_state *s) {
 int32_t tpp_bt_port_start(tpp_bt_port *port, const char *name) {
     tpp_zbt_state *s = port == NULL ? NULL : (tpp_zbt_state *)(void *)port->bytes;
     const size_t n = name == NULL ? 0u : strlen(name);
-    if (s == NULL || n < 1u || n > TPP_ZBT_NAME_MAX) {
+    if (s == NULL || n < 1u || n > TPP_BT_NAME_MAX) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (s != tpp_zbt_current() || s->phase == 0u || tpp_zbt_has(s, TPP_ZBT_F_RUN)) {

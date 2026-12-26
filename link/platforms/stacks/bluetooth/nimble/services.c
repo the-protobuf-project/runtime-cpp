@@ -12,9 +12,9 @@
 #define WRITE_ENC BLE_GATT_CHR_F_WRITE_ENC
 #define NOTIFY_ENC BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC
 
-static const ble_uuid128_t kService = BLE_UUID128_INIT(TPP_NIMBLE_UUID_SERVICE_LE);
-static const ble_uuid128_t kToDevice = BLE_UUID128_INIT(TPP_NIMBLE_UUID_TO_DEVICE_LE);
-static const ble_uuid128_t kFromDevice = BLE_UUID128_INIT(TPP_NIMBLE_UUID_FROM_DEVICE_LE);
+static const ble_uuid128_t kService = BLE_UUID128_INIT(TPP_BT_UUID_SERVICE_LE);
+static const ble_uuid128_t kToDevice = BLE_UUID128_INIT(TPP_BT_UUID_TO_DEVICE_LE);
+static const ble_uuid128_t kFromDevice = BLE_UUID128_INIT(TPP_BT_UUID_FROM_DEVICE_LE);
 
 static int access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg);
 
@@ -69,7 +69,7 @@ static int access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt
     uint8_t buf[TPP_BT_PORT_MAX_UNIT];
     uint32_t copy = 0u;
     const uint32_t cap = sizeof buf;
-    const uint16_t len = tpp_nimble_write_split(OS_MBUF_PKTLEN(ctxt->om), cap, &copy);
+    const uint16_t len = tpp_bt_write_split(OS_MBUF_PKTLEN(ctxt->om), cap, &copy);
     if (os_mbuf_copydata(ctxt->om, 0, (int)copy, buf) != 0) {
         return BLE_ATT_ERR_UNLIKELY;
     }

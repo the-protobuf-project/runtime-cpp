@@ -17,7 +17,7 @@ if(CONFIG_TPP_LINK_BLUETOOTH)
     message(FATAL_ERROR "CONFIG_TPP_LINK_BLUETOOTH needs CONFIG_BT_GATT_DYNAMIC_DB=y (and CONFIG_BT_GATT_SERVICE_CHANGED=y)")
   endif()
   list(APPEND tpp_portable_srcs "${tpp_link_dir}/drivers/bluetooth/connect.c" "${tpp_link_dir}/drivers/bluetooth/hooks.c"
-      "${tpp_link_dir}/drivers/bluetooth/machine.c" "${tpp_link_dir}/drivers/bluetooth/post.c")
+      "${tpp_link_dir}/drivers/bluetooth/machine.c" "${tpp_link_dir}/drivers/bluetooth/post.c" "${tpp_link_dir}/drivers/bluetooth/layout.c")
   file(GLOB tpp_zephyr_bt_srcs CONFIGURE_DEPENDS "${tpp_platforms}/stacks/bluetooth/zephyr/*.c")
   list(APPEND tpp_zephyr_srcs ${tpp_zephyr_bt_srcs})
   # The largest unit of the port: the local ATT MTU (the host's MIN(BT_L2CAP_RX_MTU, BT_L2CAP_TX_MTU), where the receive MTU is BT_BUF_ACL_RX_SIZE less the 4 bytes

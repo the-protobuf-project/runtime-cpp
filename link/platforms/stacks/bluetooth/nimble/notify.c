@@ -15,7 +15,7 @@ int32_t tpp_bt_port_notify(tpp_bt_port *port, const uint8_t *unit, uint32_t len)
     if (mtu == 0u) {
         return TPP_LINK_E_BAD_STATE;   /* the connection ended meanwhile */
     }
-    if (len > tpp_nimble_unit(mtu, TPP_BT_PORT_MAX_UNIT)) {
+    if (len > tpp_bt_unit(mtu, TPP_BT_PORT_MAX_UNIT)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     struct os_mbuf *om = ble_hs_mbuf_from_flat(unit, (uint16_t)len);

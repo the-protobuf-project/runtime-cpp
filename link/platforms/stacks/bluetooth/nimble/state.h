@@ -39,7 +39,7 @@ typedef struct tpp_nimble_state {
     uint8_t gen;                            /* the count of connections, modulo 256: the generation of the records */
     uint8_t name_len;                       /* the bytes of name */
     uint8_t phase;                          /* TPP_NIMBLE_PHASE_* */
-    char name[TPP_NIMBLE_NAME_MAX];         /* connect: the name of the scan response (a copy, no NUL) */
+    char name[TPP_BT_NAME_MAX];         /* connect: the name of the scan response (a copy, no NUL) */
 } tpp_nimble_state;
 
 /** The state of the port that was registered, NULL when none (the singleton). */

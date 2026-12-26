@@ -16,7 +16,10 @@ tpp_c_library(
         "//link/platforms:is_host": [],
         "//conditions:default": ["@platforms//:incompatible"],
     }),
-    deps = ["//link:headers"],
+    deps = [
+        "//link:headers",
+        "//link/drivers/bluetooth:layout",
+    ],
 )
 
 # The bytes against hand-written ones from the Bluetooth Core Specification.

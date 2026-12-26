@@ -15,10 +15,8 @@ static struct k_work g_work;
 static int g_work_ready;
 
 int32_t tpp_zbt_notified(int rc) {
-    if (rc == 0) {
-        return TPP_LINK_OK;
-    }
-    return (rc == -ENOMEM || rc == -EAGAIN || rc == -ENOBUFS) ? TPP_LINK_E_WOULD_BLOCK : TPP_LINK_E_IO;
+    static const int32_t busy[] = {-ENOMEM, -EAGAIN, -ENOBUFS};
+    return tpp_bt_notified(rc, busy, (uint32_t)ARRAY_SIZE(busy));
 }
 
 /* The host sent the notification to the controller (att_on_sent_cb, a thread; never called on an error): the report. */

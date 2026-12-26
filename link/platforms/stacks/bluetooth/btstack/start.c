@@ -35,9 +35,9 @@ static int bring_up(tpp_btstack_state *s) {
         return rc;
     }
     const uint32_t unit = s->sink != NULL ? tpp_bt_sink_max_unit(s->sink) : TPP_BT_PORT_MAX_UNIT;
-    l2cap_set_max_le_mtu(tpp_btstack_preferred_mtu(unit));      /* BTstack only lowers it: the ceiling is HCI_ACL_PAYLOAD_SIZE - 4 */
-    s->adv_len = (uint8_t)tpp_btstack_adv_data(s->adv);
-    s->scan_len = (uint8_t)tpp_btstack_scan_response(s->name, s->name_len, s->scan);
+    l2cap_set_max_le_mtu(tpp_bt_preferred_mtu(unit));      /* BTstack only lowers it: the ceiling is HCI_ACL_PAYLOAD_SIZE - 4 */
+    s->adv_len = (uint8_t)tpp_bt_adv_data(s->adv);
+    s->scan_len = (uint8_t)tpp_bt_scan_response(s->name, s->name_len, s->scan);
     gap_advertisements_set_params(ADV_INTERVAL, ADV_INTERVAL, ADV_IND, 0u, no_peer, ADV_CHANNELS, 0u);
     gap_advertisements_set_data(s->adv_len, s->adv);
     gap_scan_response_set_data(s->scan_len, s->scan);
@@ -59,10 +59,10 @@ int32_t tpp_bt_port_start(tpp_bt_port *port, const char *name) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     uint32_t len = 0u;
-    while (name != NULL && len <= TPP_BTSTACK_NAME_MAX && name[len] != '\0') {
+    while (name != NULL && len <= TPP_BT_NAME_MAX && name[len] != '\0') {
         len++;
     }
-    if (len == 0u || len > TPP_BTSTACK_NAME_MAX) {
+    if (len == 0u || len > TPP_BT_NAME_MAX) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (s->owner != port || s->phase != TPP_BTSTACK_PHASE_RECORDED || s->run) {

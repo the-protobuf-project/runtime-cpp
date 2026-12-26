@@ -46,9 +46,9 @@ typedef struct tpp_btstack_state {
     uint8_t conn, sub, pending;                     /**< a central is connected; it enabled notifications; a notification waits for "can send now" */
     uint8_t run, arch, working;                     /**< connect: started; connect: we called cyw43_arch_init; the controller is working */
     uint8_t listed;                                 /**< the handlers are in BTstack's list (BTstack has no remove: they stay, and are never added twice) */
-    char name[TPP_BTSTACK_NAME_MAX];                /**< connect: the name (a copy, no NUL) */
-    uint8_t adv[TPP_BTSTACK_ADV_MAX];               /**< the advertising data (BTstack keeps the pointer) */
-    uint8_t scan[TPP_BTSTACK_ADV_MAX];              /**< the scan response (BTstack keeps the pointer) */
+    char name[TPP_BT_NAME_MAX];                /**< connect: the name (a copy, no NUL) */
+    uint8_t adv[TPP_BT_ADV_MAX];               /**< the advertising data (BTstack keeps the pointer) */
+    uint8_t scan[TPP_BT_ADV_MAX];              /**< the scan response (BTstack keeps the pointer) */
     uint8_t unit[TPP_BT_PORT_MAX_UNIT];             /**< the copy of the unit that the open notification sends */
 } tpp_btstack_state;
 

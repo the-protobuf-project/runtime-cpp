@@ -4,10 +4,10 @@
 #include "link/platforms/stacks/bluetooth/nimble/state.h"
 
 int tpp_nimble_advertise(tpp_nimble_state *s) {
-    uint8_t data[TPP_NIMBLE_ADV_MAX];
-    int rc = ble_gap_adv_set_data(data, (int)tpp_nimble_adv_data(data));
+    uint8_t data[TPP_BT_ADV_MAX];
+    int rc = ble_gap_adv_set_data(data, (int)tpp_bt_adv_data(data));
     if (rc == 0) {
-        const uint32_t n = tpp_nimble_scan_response(s->name, s->name_len, data);
+        const uint32_t n = tpp_bt_scan_response(s->name, s->name_len, data);
         rc = ble_gap_adv_rsp_set_data(data, (int)n);
     }
     uint8_t own_addr_type = 0u;

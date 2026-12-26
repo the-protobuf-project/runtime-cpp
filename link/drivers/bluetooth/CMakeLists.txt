@@ -1,6 +1,12 @@
 # The Bluetooth driver (peripheral role): the portable binding, a stub port, and with googletest the fake stack and the tests. Added from link/drivers/CMakeLists.txt.
 # A stack's own port (NimBLE, BTstack, Zephyr) is a library with the functions of port.h that a device's program links instead of the stub. The binding needs the
 # OS port and the board of the build, so a board without them builds none of this.
+# What the ports of the stacks share and that needs no OS, no board and no stack (layout.h): built and tested for every board, as Bazel's //link/drivers/bluetooth:layout.
+tpp_link_driver(tpp_link_bluetooth_layout SOURCES layout.c)
+if(TPP_BUILD_TESTS)
+  tpp_link_host_test(bluetooth_layout_test test/layout_test.cc tpp_link_bluetooth_layout)
+endif()
+
 if(NOT TARGET tpp_link_board)
   return()
 endif()

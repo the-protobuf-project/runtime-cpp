@@ -60,6 +60,27 @@ tpp_c_library(
     deps = [":bluetooth"],
 )
 
+# The parts of a port that need no stack (layout.h): the advertising data, the UUIDs, the MTU arithmetic, a CCC write. The ports of NimBLE, BTstack and Zephyr link it; it
+# needs no OS and builds for a device too.
+tpp_c_library(
+    name = "layout",
+    srcs = ["layout.c"],
+    hdrs = ["layout.h"],
+    visibility = ["//visibility:public"],
+    deps = ["//link:headers"],
+)
+
+# The bytes against hand-written ones from the Bluetooth Core Specification: the one test of what the three ports share.
+tpp_cc_test(
+    name = "layout_test",
+    size = "small",
+    srcs = ["test/layout_test.cc"],
+    deps = [
+        ":layout",
+        "//link:headers",
+    ],
+)
+
 # bluetooth.hpp for the C++ layer: bluetooth::Connect, Use, Register and Memory (header-only C++20; link //link too).
 tpp_cc_library(
     name = "cpp",
@@ -72,41 +93,46 @@ tpp_cc_library(
     ],
 )
 
-# The fake stack of the tests: a port (port.h) that a test drives as a central would, posting from a task of its own. Link it instead of :stub.
-tpp_cc_library(
-    name = "fake",
-    testonly = True,
-    srcs = [
-        "test/fake.cc",
-        "test/fake_port.cc",
-    ],
-    hdrs = ["test/fake.h"],
-    linkopts = ["-pthread"],
-    deps = [":bluetooth"],
-)
-
 _RIG_HDRS = [
     "test/app.h",
     "test/duo.h",
     "test/rig.h",
 ]
 
-# What the tests share: the fixture, the rig over a conn, and the libraries a program links with the binding on a computer.
-tpp_cc_library(
-    name = "rig",
-    testonly = True,
-    hdrs = _RIG_HDRS,
-    deps = [
-        ":fake",
-        "//link",
-        "//link/drivers/conn",
-        "//link/platforms:current_board",
-        "//link/platforms:os",
-        "//link/tests/support",
-        "//link/tests/support:api",
-        "@googletest//:gtest",
-    ],
-)
+# The fake stack of the tests: a port (port.h) that a test drives as a central would, posting from a task of its own, and what the tests share: the fixture, the
+# rig over a conn, and the libraries a program links with the binding on a computer. Each in two builds of the binding: "" (the unit of 514 at most) and
+# "_small" (100, see bluetooth_small below).
+[
+    [
+        tpp_cc_library(
+            name = "fake" + s,
+            testonly = True,
+            srcs = [
+                "test/fake.cc",
+                "test/fake_port.cc",
+            ],
+            hdrs = ["test/fake.h"],
+            linkopts = ["-pthread"],
+            deps = [":bluetooth" + s],
+        ),
+        tpp_cc_library(
+            name = "rig" + s,
+            testonly = True,
+            hdrs = _RIG_HDRS,
+            deps = [
+                ":fake" + s,
+                "//link",
+                "//link/drivers/conn",
+                "//link/platforms:current_board",
+                "//link/platforms:os",
+                "//link/tests/support",
+                "//link/tests/support:api",
+                "@googletest//:gtest",
+            ],
+        ),
+    ]
+    for s in ["", "_small"]
+]
 
 [
     tpp_cc_test(
@@ -155,41 +181,13 @@ tpp_cc_test(
     ],
 )
 
-# The binding for a port that carries a unit of 100 at most (TPP_BT_PORT_MAX_UNIT), with its own fake and rig.
+# The binding for a port that carries a unit of 100 at most (TPP_BT_PORT_MAX_UNIT); its fake and rig are above.
 tpp_c_library(
     name = "bluetooth_small",
     srcs = _SRCS,
     hdrs = _HDRS,
     defines = ["TPP_BT_PORT_MAX_UNIT=100u"],
     deps = _DEPS,
-)
-
-tpp_cc_library(
-    name = "fake_small",
-    testonly = True,
-    srcs = [
-        "test/fake.cc",
-        "test/fake_port.cc",
-    ],
-    hdrs = ["test/fake.h"],
-    linkopts = ["-pthread"],
-    deps = [":bluetooth_small"],
-)
-
-tpp_cc_library(
-    name = "rig_small",
-    testonly = True,
-    hdrs = _RIG_HDRS,
-    deps = [
-        ":fake_small",
-        "//link",
-        "//link/drivers/conn",
-        "//link/platforms:current_board",
-        "//link/platforms:os",
-        "//link/tests/support",
-        "//link/tests/support:api",
-        "@googletest//:gtest",
-    ],
 )
 
 tpp_cc_test(

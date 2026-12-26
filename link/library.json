@@ -25,6 +25,7 @@
       "+<drivers/bluetooth/hooks.c>",
       "+<drivers/bluetooth/machine.c>",
       "+<drivers/bluetooth/post.c>",
+      "+<drivers/bluetooth/layout.c>",
       "+<platforms/os/freertos/os.c>",
       "+<platforms/stacks/uart/esp-idf/esp_idf.c>",
       "+<platforms/stacks/uart/esp-idf/io.c>",

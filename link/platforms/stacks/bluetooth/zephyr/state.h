@@ -14,10 +14,8 @@
 #include <zephyr/bluetooth/gatt.h>
 #include <zephyr/kernel.h>
 
+#include "link/drivers/bluetooth/layout.h"
 #include "link/drivers/bluetooth/port.h"
-
-/** The most bytes of the name in the scan response: 31 less the length byte and the type byte of its AD structure. */
-#define TPP_ZBT_NAME_MAX 29u
 
 /** Bits of tpp_zbt_state.bits: set and cleared with the compiler's atomic builtins (the host's threads and the application's thread all touch them). */
 enum {
@@ -39,7 +37,7 @@ typedef struct tpp_zbt_state {
     uint8_t notify_gen;          /* the generation of the notification that is being sent */
     uint8_t name_len;            /* the bytes of name */
     uint8_t phase;               /* 0: the service is not in the table, 1: it is */
-    char name[TPP_ZBT_NAME_MAX]; /* connect: the name of the scan response (a copy, no NUL) */
+    char name[TPP_BT_NAME_MAX]; /* connect: the name of the scan response (a copy, no NUL) */
 } tpp_zbt_state;
 
 /** The state of the port that was registered, NULL when none (the singleton). */

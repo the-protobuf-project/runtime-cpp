@@ -34,7 +34,7 @@ int tpp_btstack_on_write(hci_con_handle_t con, uint16_t handle, uint16_t mode, u
         (void)tpp_btstack_post(TPP_BT_WRITE, s->gen, 0, buffer, size);
         return 0;
     }
-    s->sub = (uint8_t)tpp_btstack_notifications_on(buffer, size);
+    s->sub = (uint8_t)tpp_bt_notifications_on(buffer, size);
     (void)tpp_btstack_post(TPP_BT_SUBSCRIBED, s->gen, s->sub, NULL, 0u);
     return 0;
 }
@@ -115,12 +115,12 @@ void tpp_btstack_on_can_send(void *context) {
 int tpp_btstack_attach(void) {
     tpp_btstack_state *s = &tpp_btstack_g;
     uint16_t start = 0u, end = 0u;
-    if (!gatt_server_get_handle_range_for_service_with_uuid128(tpp_btstack_uuid_service, &start, &end)) {
+    if (!gatt_server_get_handle_range_for_service_with_uuid128(tpp_bt_uuid_service_be, &start, &end)) {
         return TPP_BTSTACK_E_TABLE;
     }
-    s->to_handle = gatt_server_get_value_handle_for_characteristic_with_uuid128(start, end, tpp_btstack_uuid_to_device);
-    s->from_handle = gatt_server_get_value_handle_for_characteristic_with_uuid128(start, end, tpp_btstack_uuid_from_device);
-    s->ccc_handle = gatt_server_get_client_configuration_handle_for_characteristic_with_uuid128(start, end, tpp_btstack_uuid_from_device);
+    s->to_handle = gatt_server_get_value_handle_for_characteristic_with_uuid128(start, end, tpp_bt_uuid_to_device_be);
+    s->from_handle = gatt_server_get_value_handle_for_characteristic_with_uuid128(start, end, tpp_bt_uuid_from_device_be);
+    s->ccc_handle = gatt_server_get_client_configuration_handle_for_characteristic_with_uuid128(start, end, tpp_bt_uuid_from_device_be);
     if (s->to_handle == 0u || s->from_handle == 0u || s->ccc_handle == 0u) {
         return TPP_BTSTACK_E_TABLE;
     }

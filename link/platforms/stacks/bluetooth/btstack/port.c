@@ -67,7 +67,7 @@ int32_t tpp_bt_port_register(tpp_bt_port *port, uint32_t encrypted) {
     uint16_t start = 0u, end = 0u;
     tpp_btstack_lock();
     int rc = 0;
-    if (gatt_server_get_handle_range_for_service_with_uuid128(tpp_btstack_uuid_service, &start, &end)) {
+    if (gatt_server_get_handle_range_for_service_with_uuid128(tpp_bt_uuid_service_be, &start, &end)) {
         rc = tpp_btstack_attach();      /* use: the application's table has the service already */
     }
     tpp_btstack_unlock();
@@ -118,7 +118,7 @@ int32_t tpp_bt_port_notify(tpp_bt_port *port, const uint8_t *unit, uint32_t len)
     tpp_btstack_lock();
     if (s->owner == port && s->conn && s->sub && !s->pending && s->phase == TPP_BTSTACK_PHASE_ATTACHED) {
         const uint32_t max = s->sink != NULL ? tpp_bt_sink_max_unit(s->sink) : TPP_BT_PORT_MAX_UNIT;
-        if (len > tpp_btstack_unit(att_server_get_mtu(s->con), max)) {
+        if (len > tpp_bt_unit(att_server_get_mtu(s->con), max)) {
             rc = TPP_LINK_E_INVALID_ARGUMENT;
         } else {
             memcpy(s->unit, unit, len);     /* the unit is the caller's for the call only */

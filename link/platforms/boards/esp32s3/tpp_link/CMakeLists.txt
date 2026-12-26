@@ -21,7 +21,7 @@ set(tpp_portable_srcs ${tpp_core_srcs}
     "${tpp_link_dir}/drivers/conn/conn.c" "${tpp_link_dir}/drivers/conn/step.c" "${tpp_link_dir}/drivers/shared/pump.c"
     "${tpp_link_dir}/drivers/shared/handover.c" "${tpp_link_dir}/drivers/serial/pty.c" "${tpp_link_dir}/drivers/serial/pty_io.c"
     "${tpp_link_dir}/drivers/serial/connect.c" "${tpp_link_dir}/drivers/bluetooth/connect.c" "${tpp_link_dir}/drivers/bluetooth/hooks.c"
-    "${tpp_link_dir}/drivers/bluetooth/machine.c" "${tpp_link_dir}/drivers/bluetooth/post.c")
+    "${tpp_link_dir}/drivers/bluetooth/machine.c" "${tpp_link_dir}/drivers/bluetooth/post.c" "${tpp_link_dir}/drivers/bluetooth/layout.c")
 # What reaches an ESP-IDF header (lwIP, FreeRTOS, the UART driver, esp_random): -Wpedantic is left off, as the headers of ESP-IDF are not clean under it.
 set(tpp_idf_srcs ${TPP_OS_FREERTOS_SRCS} "${tpp_link_dir}/drivers/udp/udp.c" "${tpp_link_dir}/drivers/udp/connect.c"
     "${tpp_platforms}/stacks/uart/esp-idf/esp_idf.c" "${tpp_platforms}/stacks/uart/esp-idf/io.c" "${tpp_platforms}/boards/esp32s3/board.c")
