@@ -1,9 +1,19 @@
-"""Repository checks, each runnable with bazel run or bazel test."""
+"""Repository checks and reports for every member (tools/members.txt), each runnable with bazel run: the member is the first argument.
 
+A member's own facts (budgets, header list, entry points) are in MEMBER/checks.conf; nothing here names one.
+Run the source-tree checks with bazel run //tools:check_line_limit and bazel run //tools:check_doc_comments.
+"""
+
+load("@buildifier_prebuilt//:rules.bzl", "buildifier", "buildifier_test")
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
-load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
-exports_files(["tidy.bzl"])
+# The scripts that the tests of a member run (an sh_test of the member names them as srcs).
+exports_files([
+    "check_headers.sh",
+    "check_no_alloc_test.sh",
+    "members.txt",
+    "tidy.bzl",
+])
 
 sh_binary(
     name = "check_line_limit",
@@ -18,8 +28,10 @@ sh_binary(
 sh_binary(
     name = "check_no_alloc",
     srcs = ["check_no_alloc.sh"],
+    visibility = ["//visibility:public"],
 )
 
+# Text, data and bss per object against the budgets of the member: bazel run //tools:size_report -- MEMBER --host.
 sh_binary(
     name = "size_report",
     srcs = ["size_report.sh"],
@@ -31,44 +43,46 @@ sh_binary(
     srcs = ["stack_report.sh"],
 )
 
-# Compiles state.h for a 32-bit target and checks the budget of spec.md section 13 (needs clang).
+# Compiles the state header of the member for a 32-bit target and checks its budget (needs clang).
 sh_binary(
     name = "check_state_size",
     srcs = ["check_state_size.sh"],
-    data = ["//src/tpp:link_state"],
 )
 
-# Label list for CI: the fuzz launchers.
+# Label list for CI: the fuzz launchers of the members.
 sh_binary(
     name = "fuzz_targets",
     srcs = ["fuzz_targets.sh"],
 )
 
-# Run the source-tree checks with bazel run //tools:check_line_limit and
-# bazel run //tools:check_doc_comments.
-
-# The core static libraries must not reference an allocator.
-_CORE_LIBS = [
-    "//src/tpp:link_data",
-    "//src/tpp:link_events",
-    "//src/tpp:link_frame",
-    "//src/tpp:link_io",
-    "//src/tpp:link_packet",
-    "//src/tpp:link_session",
-    "//src/tpp:link_state",
-    "//src/tpp:tpp_link",
-]
-
-sh_test(
-    name = "no_alloc_test",
-    srcs = ["check_no_alloc_test.sh"],
-    args = ["$(rootpath :check_no_alloc)"] + ["$(rootpaths %s)" % lib for lib in _CORE_LIBS],
-    data = [":check_no_alloc"] + _CORE_LIBS,
+# The members, and the matrix of their cross builds, as JSON for CI.
+sh_binary(
+    name = "members",
+    srcs = ["members.sh"],
 )
 
-# Every public header compiles as C11, C17, C23 and C++20 with the strict warning set (host compiler).
-sh_test(
-    name = "headers_test",
-    srcs = ["check_headers.sh"],
-    data = ["//src/tpp:public_headers"],
+# Rewrites Starlark files in place: bazel run //tools:buildifier
+buildifier(
+    name = "buildifier",
+    exclude_patterns = [
+        "./bazel-*/*",
+        "./build/*",
+        "./.git/*",
+    ],
+    lint_mode = "fix",
+    mode = "fix",
+)
+
+# Fails when a Starlark file needs formatting or has a lint warning.
+buildifier_test(
+    name = "buildifier_test",
+    exclude_patterns = [
+        "./bazel-*/*",
+        "./build/*",
+        "./.git/*",
+    ],
+    lint_mode = "warn",
+    mode = "diff",
+    no_sandbox = True,
+    workspace = "//:MODULE.bazel",
 )

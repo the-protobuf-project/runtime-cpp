@@ -3,7 +3,7 @@
 They link a fake message layer (fake_messages.cc) in place of messages.c, so that publishes can be sent and received.
 """
 
-load("//bazel:defs.bzl", "tpp_cc_test")
+load("//tools/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -16,12 +16,12 @@ package(default_visibility = ["//visibility:private"])
             "fake_messages.h",
         ],
         deps = [
-            "//src/tpp:link_data",
-            "//src/tpp:link_events",
-            "//src/tpp:link_packet",
-            "//src/tpp:link_state",
-            "//src/tpp:tpp_link",
-            "//tests/setup:rig",
+            "//link:data",
+            "//link:events",
+            "//link:packet",
+            "//link:state",
+            "//link",
+            "//link/tests/setup:rig",
         ],
     )
     for name in [

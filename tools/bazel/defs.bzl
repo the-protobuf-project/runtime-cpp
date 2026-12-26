@@ -6,35 +6,16 @@ load(":language.bzl", "CXX_OPTS", "C_OPTS")
 
 # Machine flags chosen by the target platform; empty on the host.
 _MACHINE_OPTS = select({
-    "//platforms:is_cortex_m4": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
-    "//platforms:is_cortex_m4f": [
+    "//tools/platforms:is_cortex_m4": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
+    "//tools/platforms:is_cortex_m4f": [
         "-mcpu=cortex-m4",
         "-mthumb",
         "-mfloat-abi=hard",
         "-mfpu=fpv4-sp-d16",
     ],
-    "//platforms:is_rv32imc": ["-march=rv32imc", "-mabi=ilp32"],
+    "//tools/platforms:is_rv32imc": ["-march=rv32imc", "-mabi=ilp32"],
     "//conditions:default": [],
 })
-
-def needs_features(features):
-    """target_compatible_with for a test that cannot pass when a build option of //src/tpp is off.
-
-    Bazel then skips the test and says so ("Target ... is incompatible and cannot be built"); it never passes without running.
-
-    Args:
-        features: list of the names of the options of //src/tpp that the test needs: "calls", "stream".
-
-    Returns:
-        A list for target_compatible_with.
-    """
-    compat = []
-    for feature in features:
-        compat = compat + select({
-            "//src/tpp:%s_off" % feature: ["@platforms//:incompatible"],
-            "//conditions:default": [],
-        })
-    return compat
 
 def tpp_c_library(name, **kwargs):
     """A C library built with the repository C flags, with no allocation.

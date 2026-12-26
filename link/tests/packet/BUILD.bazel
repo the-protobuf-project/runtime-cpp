@@ -1,7 +1,7 @@
 """Tests of the packet module: varints, parse, builders and the worked examples of spec.md section 16."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//bazel:defs.bzl", "tpp_cc_test")
+load("//tools/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -10,10 +10,10 @@ cc_library(
     testonly = True,
     hdrs = ["pkt.h"],
     deps = [
-        "//src/tpp:link_events",
-        "//src/tpp:link_packet",
-        "//src/tpp:link_state",
-        "//tests/frame:hex",
+        "//link:events",
+        "//link:packet",
+        "//link:state",
+        "//link/tests/frame:hex",
     ],
 )
 
@@ -40,8 +40,8 @@ tpp_cc_test(
     name = "examples_test",
     srcs = ["examples_test.cc"],
     deps = _DEPS + [
-        "//src/tpp:link_frame",
-        "//src/tpp:link_state",
-        "//tests:features",
+        "//link:frame",
+        "//link:state",
+        "//link/tests/support:features",
     ],
 )

@@ -1,7 +1,8 @@
 """Tests of calls in the Link core (spec.md sections 7.3 to 7.6, 14.4 and 14.5): the caller, the callee and the loss of the session."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//bazel:defs.bzl", "needs_features", "tpp_cc_test")
+load("//link:options.bzl", "needs_features")
+load("//tools/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -10,9 +11,9 @@ cc_library(
     testonly = True,
     hdrs = ["rig.h"],
     deps = [
-        "//src/tpp:tpp_link",
-        "//tests:counters",
-        "//tests:features",
+        "//link",
+        "//link/tests/support:counters",
+        "//link/tests/support:features",
     ],
 )
 
@@ -27,10 +28,10 @@ cc_library(
         ] else needs_features(["calls"]),
         deps = [
             ":rig",
-            "//src/tpp:link_data",
-            "//src/tpp:link_events",
-            "//src/tpp:link_state",
-            "//src/tpp:tpp_link",
+            "//link:data",
+            "//link:events",
+            "//link:state",
+            "//link",
         ],
     )
     for name in [

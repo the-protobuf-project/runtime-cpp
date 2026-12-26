@@ -1,11 +1,42 @@
-"""Helpers shared by the host transport tests."""
+"""Headers shared by the tests: the host transport helpers (support), the API test helpers (api) and the counter and feature macros."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
-package(default_visibility = ["//host:__subpackages__"])
+package(default_visibility = ["//link:member"])
 
+# Helpers shared by the host transport tests (host.h).
 cc_library(
     name = "support",
     testonly = True,
+    hdrs = ["host.h"],
+)
+
+# Helpers of the API tests (support.h).
+cc_library(
+    name = "api",
+    testonly = True,
     hdrs = ["support.h"],
+    deps = ["//link:headers"],
+)
+
+# EXPECT_COUNT, for the rigs: a counter assertion that is skipped when the counters are built out.
+cc_library(
+    name = "counters",
+    testonly = True,
+    hdrs = ["counters.h"],
+    deps = [
+        "//link:headers",
+        "@googletest//:gtest",
+    ],
+)
+
+# TPP_SKIP_WITHOUT_CALLS and TPP_SKIP_WITHOUT_STREAM, for the test cases that need a feature that can be built out.
+cc_library(
+    name = "features",
+    testonly = True,
+    hdrs = ["features.h"],
+    deps = [
+        "//link:headers",
+        "@googletest//:gtest",
+    ],
 )

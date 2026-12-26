@@ -1,0 +1,35 @@
+"""Checks of the Link member that run as tests: the headers compile on their own, the core archives allocate nothing."""
+
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+package(default_visibility = ["//visibility:private"])
+
+# The core static libraries must not reference an allocator.
+_CORE_LIBS = [
+    "//link:data",
+    "//link:events",
+    "//link:frame",
+    "//link:io",
+    "//link:packet",
+    "//link:session",
+    "//link:state",
+    "//link",
+]
+
+sh_test(
+    name = "no_alloc_test",
+    srcs = ["//tools:check_no_alloc_test.sh"],
+    args = ["$(rootpath //tools:check_no_alloc)"] + ["$(rootpaths %s)" % lib for lib in _CORE_LIBS],
+    data = ["//tools:check_no_alloc"] + _CORE_LIBS,
+)
+
+# Every public header compiles as C11, C17, C23 and C++20 with the strict warning set (host compiler).
+sh_test(
+    name = "headers_test",
+    srcs = ["//tools:check_headers.sh"],
+    args = ["link"],
+    data = [
+        "//link:checks.conf",
+        "//link:public_headers",
+    ],
+)

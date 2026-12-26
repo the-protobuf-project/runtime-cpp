@@ -1,6 +1,6 @@
 """The source and header lists of the Link C core groups that have grown past what BUILD.bazel can hold (200 lines)."""
 
-_CORE = "link/core/"
+_CORE = "src/tpp/link/core/"
 
 def _core(names, ext):
     return [_CORE + n + ext for n in names]
@@ -72,3 +72,20 @@ LINK_IO_HDRS = _core([
     "scheduler",
     "timers",
 ], ".h")
+
+# The header-only C++20 layer: tpp/link.hpp and the headers it includes (all in include/).
+LINK_CPP_HDRS = ["include/tpp/" + h for h in [
+    "link.hpp",
+    "link/cpp/base.hpp",
+    "link/cpp/base_core.hpp",
+    "link/cpp/base_dispatch.hpp",
+    "link/cpp/call.hpp",
+    "link/cpp/closure.hpp",
+    "link/cpp/codec.hpp",
+    "link/cpp/link.hpp",
+    "link/cpp/pump.hpp",
+    "link/cpp/sizes.hpp",
+    "link/cpp/status.hpp",
+    "link/cpp/typed.hpp",
+    "link/cpp/types.hpp",
+]]

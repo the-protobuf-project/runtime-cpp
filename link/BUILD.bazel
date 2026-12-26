@@ -1,189 +1,193 @@
 """The Link C core: one library per module group, so that a program links only what it needs.
 
-Layers, from the bottom: link (public headers), link_state (internal state and layout), link_events, link_frame,
-link_packet, link_data (channels, messages, calls), link_session (HELLO, SETUP, names), link_io (receive pipeline,
-scheduler, timers) and tpp_link (the public entry points; depend on this one). The data modules never call the
-session; the session and the pipeline call the data modules.
+A program depends on //link (the C core) or //link:cpp (the header-only C++20 layer; also link //link for the core) and on a
+driver under //link/drivers; everything else is visible to //link/... only (the package group :member).
+
+Layers, from the bottom: headers (the public C headers), state (internal state and layout), events, frame, packet, data
+(channels, messages, calls), session (HELLO, SETUP, names), io (receive pipeline, scheduler, timers) and link (the public
+entry points; depend on this one). The data modules never call the session; the session and the pipeline call the data
+modules. The public headers are in include/, the headers only the core includes are in src/.
 """
 
-load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 load(":options.bzl", "tpp_option_defines", "tpp_options")
-load(":sources.bzl", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS")
+load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS")
 
-package(default_visibility = ["//visibility:public"])
+# Every package of this member; the default visibility of its targets.
+package_group(
+    name = "member",
+    packages = ["//link/..."],
+)
 
-# The build options: --//src/tpp:counters, :calls and :stream (options.bzl).
+package(default_visibility = [":member"])
+
+# The list of checks that the generic engines in tools/ read (budgets, header list, entry points).
+exports_files(["checks.conf"])
+
+# The build options: --//link:counters, :calls and :stream (options.bzl).
 tpp_options(name = "options")
 
 _PUBLIC_HEADERS = [
-    "link.h",
-    "link/codes.h",
-    "link/functions.h",
-    "link/transport.h",
-    "link/types.h",
-    "link_transport.h",
+    "include/tpp/link.h",
+    "include/tpp/link/codes.h",
+    "include/tpp/link/functions.h",
+    "include/tpp/link/transport.h",
+    "include/tpp/link/types.h",
+    "include/tpp/link_transport.h",
 ]
 
 # The public headers of api.md sections 2, 3 and 7. Include "tpp/link.h".
 tpp_c_library(
-    name = "link",
+    name = "headers",
     hdrs = _PUBLIC_HEADERS,
-    includes = [".."],
+    includes = ["include"],
 )
 
 # The same files, for tests that read them as data (the header compile check).
 filegroup(
     name = "public_headers",
-    srcs = _PUBLIC_HEADERS + ["link_typed.h"],
+    srcs = _PUBLIC_HEADERS + ["include/tpp/link_typed.h"],
 )
 
 # api.md section 2.1: static inline helpers; not part of the core.
 tpp_c_library(
-    name = "link_typed",
-    hdrs = ["link_typed.h"],
-    includes = [".."],
-    deps = [":link"],
+    name = "typed",
+    visibility = ["//visibility:public"],
+    hdrs = ["include/tpp/link_typed.h"],
+    includes = ["include"],
+    deps = [":headers"],
 )
 
 # The internal state, its layout (the offsets and slot accessors are in layout.c) and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
 tpp_c_library(
-    name = "link_state",
-    srcs = ["link/core/layout.c"],
+    name = "state",
+    srcs = ["src/tpp/link/core/layout.c"],
     hdrs = [
-        "link/core/api.h",
-        "link/core/layout.h",
-        "link/core/limits.h",
-        "link/core/mem.h",
-        "link/core/state.h",
+        "src/tpp/link/core/api.h",
+        "src/tpp/link/core/layout.h",
+        "include/tpp/link/core/limits.h",
+        "src/tpp/link/core/mem.h",
+        "include/tpp/link/core/state.h",
     ],
     defines = tpp_option_defines(),
-    includes = [".."],
-    deps = [":link"],
+    includes = [
+        "include",
+        "src",
+    ],
+    deps = [":headers"],
 )
 
 # Events (the only callers of application callbacks) and counters.
 tpp_c_library(
-    name = "link_events",
-    srcs = ["link/core/events.c"],
-    hdrs = ["link/core/events.h"],
-    deps = [":link_state"],
+    name = "events",
+    srcs = ["src/tpp/link/core/events.c"],
+    hdrs = ["src/tpp/link/core/events.h"],
+    deps = [":state"],
 )
 
 # CRC-32 and COBS: needed by stream and unordered bindings.
 tpp_c_library(
-    name = "link_frame",
+    name = "frame",
     srcs = [
-        "link/frame/cobs.c",
-        "link/frame/crc32.c",
+        "src/tpp/link/frame/cobs.c",
+        "src/tpp/link/frame/crc32.c",
     ],
     hdrs = [
-        "link/frame/cobs.h",
-        "link/frame/crc32.h",
+        "src/tpp/link/frame/cobs.h",
+        "src/tpp/link/frame/crc32.h",
     ],
-    deps = [":link_state"],
+    deps = [":state"],
 )
 
 # Packet and message-header encode and decode; pure functions.
 tpp_c_library(
-    name = "link_packet",
+    name = "packet",
     srcs = [
-        "link/core/packet.c",
-        "link/core/packet_parse.c",
-        "link/core/packet_put.c",
+        "src/tpp/link/core/packet.c",
+        "src/tpp/link/core/packet_parse.c",
+        "src/tpp/link/core/packet_put.c",
     ],
     hdrs = [
-        "link/core/packet.h",
-        "link/core/packet_wire.h",
+        "src/tpp/link/core/packet.h",
+        "src/tpp/link/core/packet_wire.h",
     ],
     deps = [
-        ":link_events",
-        ":link_state",
+        ":events",
+        ":state",
     ],
 )
 
 # Channels, messages and calls: one group, the modules call each other.
 tpp_c_library(
-    name = "link_data",
+    name = "data",
     srcs = LINK_DATA_SRCS,
     hdrs = LINK_DATA_HDRS,
     deps = [
-        ":link_events",
-        ":link_packet",
-        ":link_state",
+        ":events",
+        ":packet",
+        ":state",
     ],
 )
 
 # The session: HELLO, SETUP, names, codecs, session lost.
 tpp_c_library(
-    name = "link_session",
+    name = "session",
     srcs = LINK_SESSION_SRCS,
     hdrs = LINK_SESSION_HDRS,
     deps = [
-        ":link_data",
-        ":link_events",
-        ":link_packet",
-        ":link_state",
+        ":data",
+        ":events",
+        ":packet",
+        ":state",
     ],
 )
 
 # The receive pipeline, the send scheduler and the timers.
 tpp_c_library(
-    name = "link_io",
+    name = "io",
     srcs = LINK_IO_SRCS,
     hdrs = LINK_IO_HDRS,
     deps = [
-        ":link_data",
-        ":link_events",
-        ":link_frame",
-        ":link_packet",
-        ":link_session",
-        ":link_state",
+        ":data",
+        ":events",
+        ":frame",
+        ":packet",
+        ":session",
+        ":state",
     ],
 )
 
 # The core: the public entry points. Link this one.
 tpp_c_library(
-    name = "tpp_link",
+    name = "link",
+    visibility = ["//visibility:public"],
     srcs = [
-        "link/core/api.c",
-        "link/core/api_cfg.c",
-        "link/core/api_io.c",
-        "link/core/api_msg.c",
+        "src/tpp/link/core/api.c",
+        "src/tpp/link/core/api_cfg.c",
+        "src/tpp/link/core/api_io.c",
+        "src/tpp/link/core/api_msg.c",
     ],
     deps = [
-        ":link",
-        ":link_data",
-        ":link_events",
-        ":link_frame",
-        ":link_io",
-        ":link_packet",
-        ":link_session",
-        ":link_state",
+        ":headers",
+        ":data",
+        ":events",
+        ":frame",
+        ":io",
+        ":packet",
+        ":session",
+        ":state",
     ],
 )
 
-# api.md sections 1.2 and 5.1: the header-only C++20 layer (tpp/link.hpp). No sources; link tpp_link for the core. Built without
-# exceptions or RTTI. It includes link/core/state.h to compute the size of the state block at compile time, hence the link_state dependency.
+# api.md sections 1.2 and 5.1: the header-only C++20 layer (tpp/link.hpp). No sources; link //link for the core. Built without
+# exceptions or RTTI. It includes link/core/state.h to compute the size of the state block at compile time, hence the state dependency.
 tpp_cc_library(
-    name = "link_cpp",
-    hdrs = [
-        "link.hpp",
-        "link/cpp/base.hpp",
-        "link/cpp/base_core.hpp",
-        "link/cpp/base_dispatch.hpp",
-        "link/cpp/call.hpp",
-        "link/cpp/closure.hpp",
-        "link/cpp/codec.hpp",
-        "link/cpp/link.hpp",
-        "link/cpp/pump.hpp",
-        "link/cpp/sizes.hpp",
-        "link/cpp/status.hpp",
-        "link/cpp/typed.hpp",
-        "link/cpp/types.hpp",
-    ],
-    includes = [".."],
+    name = "cpp",
+    visibility = ["//visibility:public"],
+    hdrs = LINK_CPP_HDRS,
+    includes = ["include"],
     deps = [
-        ":link",
-        ":link_state",
+        ":headers",
+        ":state",
     ],
 )

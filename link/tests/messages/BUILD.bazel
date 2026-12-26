@@ -1,7 +1,7 @@
 """Tests of the message layer of the Link core (spec.md sections 5.4 step 8, 6.7, 7.3, 7.5, 9.2 and 9.3): publishes, deliveries, results, CAN_SEND."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//bazel:defs.bzl", "tpp_cc_test")
+load("//tools/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -10,8 +10,8 @@ cc_library(
     testonly = True,
     hdrs = ["rig.h"],
     deps = [
-        "//src/tpp:tpp_link",
-        "//tests:counters",
+        "//link",
+        "//link/tests/support:counters",
     ],
 )
 
@@ -21,10 +21,10 @@ cc_library(
         srcs = [name + ".cc"],
         deps = [
             ":rig",
-            "//src/tpp:link_data",
-            "//src/tpp:link_events",
-            "//src/tpp:link_state",
-            "//src/tpp:tpp_link",
+            "//link:data",
+            "//link:events",
+            "//link:state",
+            "//link",
         ],
     )
     for name in [

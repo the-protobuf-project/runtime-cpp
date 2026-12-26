@@ -9,7 +9,7 @@ exports_files([
     "defs.bzl",
 ])
 
-# Turns -Werror on for this repository's own targets: --//bazel:werror=true.
+# Turns -Werror on for this repository's own targets: --//tools/bazel:werror=true.
 # The .bazelrc of this repository sets it; it defaults to False so that users
 # who depend on this library are never broken by a new compiler warning.
 bool_flag(

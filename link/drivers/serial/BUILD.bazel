@@ -1,17 +1,17 @@
 """The pseudo-terminal serial line transport."""
 
-load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
 tpp_c_library(
-    name = "pty",
+    name = "serial",
     srcs = [
         "pty.c",
         "pty_io.c",
     ],
     hdrs = ["pty.h"],
-    deps = ["//src/tpp:link"],
+    deps = ["//link:headers"],
 )
 
 # Opens /dev/ptmx and the slave device. It also passes inside the macOS sandbox; "local" keeps it out of sandboxes
@@ -22,7 +22,7 @@ tpp_cc_test(
     srcs = ["pty_test.cc"],
     tags = ["local"],
     deps = [
-        ":pty",
-        "//host/testing:support",
+        ":serial",
+        "//link/tests/support:support",
     ],
 )

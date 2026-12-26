@@ -1,8 +1,8 @@
-"""The benchmark of the Link core on a clean pair: throughput and latency. Build it with -c opt: bazel run -c opt //host/bench:bench"""
+"""The benchmark of the Link core on a clean pair: throughput and latency. Build it with -c opt: bazel run -c opt //link/benches:bench"""
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
-load("//bazel:defs.bzl", "tpp_cc_test")
-load("//bazel:language.bzl", "CXX_OPTS", "CXX_STD", "C_STD", "WARNINGS")
+load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//tools/bazel:language.bzl", "CXX_OPTS", "CXX_STD", "C_STD", "WARNINGS")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -32,9 +32,9 @@ cc_library(
     ],
     cxxopts = CXX_OPTS,
     deps = [
-        "//host/pair",
-        "//host/pump",
-        "//src/tpp:tpp_link",
+        "//link/drivers/memory",
+        "//link/drivers/shared",
+        "//link",
     ],
 )
 
@@ -45,7 +45,7 @@ cc_binary(
         "main.cc",
     ],
     cxxopts = CXX_OPTS,
-    visibility = ["//visibility:public"],
+    visibility = ["//link:member"],
     deps = [":bench_lib"],
 )
 

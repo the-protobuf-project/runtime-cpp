@@ -1,12 +1,12 @@
 """Fuzz targets of the Link C core: the packet decoder, the stream frame decoder and the message reassembly.
 
 Each target has two forms. The cc_fuzz_test targets (packet_fuzz, stream_fuzz, reassembly_fuzz and their _run launchers) are
-for CI: tagged manual, so //... never builds them; they need libFuzzer: bazelisk run --config=fuzz //fuzz:reassembly_fuzz_run.
+for CI: tagged manual, so //... never builds them; they need libFuzzer: bazelisk run --config=fuzz //link/fuzz:reassembly_fuzz_run.
 The standalone drivers (*_driver) need only the host compiler; they are a weaker substitute for libFuzzer (see driver.cc), and
 the *_driver_test targets run each for a few seconds as ordinary tests, also under --config=asan and ubsan.
 """
 
-load("//bazel:defs.bzl", "tpp_cc_library", "tpp_fuzz_test")
+load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_fuzz_test")
 load(":drivers.bzl", "fuzz_driver")
 load(":reassembly.bzl", "REASSEMBLY_HDRS", "REASSEMBLY_SRCS")
 
@@ -30,8 +30,8 @@ tpp_cc_library(
         "stream_check.h",
     ],
     deps = [
-        "//src/tpp:link_frame",
-        "//src/tpp:link_packet",
+        "//link:frame",
+        "//link:packet",
     ],
 )
 
@@ -76,8 +76,8 @@ tpp_cc_library(
     hdrs = REASSEMBLY_HDRS,
     deps = [
         ":reassembly_wire",
-        "//src/tpp:link",
-        "//src/tpp:tpp_link",
+        "//link:headers",
+        "//link",
     ],
 )
 

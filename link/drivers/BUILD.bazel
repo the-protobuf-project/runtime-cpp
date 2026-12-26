@@ -4,4 +4,4 @@ Link never calls a transport; an application loop moves bytes between a transpor
 core. Nothing here is linked into the core. Socket and pty tests are tagged "local" (see each BUILD file).
 """
 
-package(default_visibility = ["//visibility:public"])
+package(default_visibility = ["//link:member"])

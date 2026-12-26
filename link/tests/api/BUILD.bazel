@@ -1,51 +1,20 @@
 """Tests of the Link core scaffold: googletest on the public ABI and on what is implemented."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
-load("//bazel:defs.bzl", "tpp_cc_test")
-load("//bazel:language.bzl", "CXX_OPTS")
+load("@rules_cc//cc:defs.bzl", "cc_test")
+load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//tools/bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//visibility:private"])
-
-cc_library(
-    name = "support",
-    testonly = True,
-    hdrs = ["support.h"],
-    deps = ["//src/tpp:link"],
-)
-
-# EXPECT_COUNT, for the rigs: a counter assertion that is skipped when the counters are built out.
-cc_library(
-    name = "counters",
-    testonly = True,
-    hdrs = ["counters.h"],
-    visibility = ["//tests:__subpackages__"],
-    deps = [
-        "//src/tpp:link",
-        "@googletest//:gtest",
-    ],
-)
-
-# TPP_SKIP_WITHOUT_CALLS and TPP_SKIP_WITHOUT_STREAM, for the test cases that need a feature that can be built out.
-cc_library(
-    name = "features",
-    testonly = True,
-    hdrs = ["features.h"],
-    visibility = ["//tests:__subpackages__"],
-    deps = [
-        "//src/tpp:link",
-        "@googletest//:gtest",
-    ],
-)
 
 tpp_cc_test(
     name = "abi_test",
     srcs = ["abi_test.cc"],
     deps = [
-        ":features",
-        ":support",
-        "//src/tpp:link_state",
-        "//src/tpp:link_typed",
-        "//src/tpp:tpp_link",
+        "//link/tests/support:features",
+        "//link/tests/support:api",
+        "//link:state",
+        "//link:typed",
+        "//link",
     ],
 )
 
@@ -53,10 +22,10 @@ tpp_cc_test(
     name = "config_test",
     srcs = ["config_test.cc"],
     deps = [
-        ":features",
-        ":support",
-        "//src/tpp:link_state",
-        "//src/tpp:tpp_link",
+        "//link/tests/support:features",
+        "//link/tests/support:api",
+        "//link:state",
+        "//link",
     ],
 )
 
@@ -64,9 +33,9 @@ tpp_cc_test(
     name = "validation_test",
     srcs = ["validation_test.cc"],
     deps = [
-        ":features",
-        ":support",
-        "//src/tpp:tpp_link",
+        "//link/tests/support:features",
+        "//link/tests/support:api",
+        "//link",
     ],
 )
 
@@ -74,10 +43,10 @@ tpp_cc_test(
     name = "lifecycle_test",
     srcs = ["lifecycle_test.cc"],
     deps = [
-        ":support",
-        "//src/tpp:link_events",
-        "//src/tpp:link_state",
-        "//src/tpp:tpp_link",
+        "//link/tests/support:api",
+        "//link:events",
+        "//link:state",
+        "//link",
     ],
 )
 
@@ -85,10 +54,10 @@ tpp_cc_test(
     name = "entry_test",
     srcs = ["entry_test.cc"],
     deps = [
-        ":features",
-        ":support",
-        "//src/tpp:link_state",
-        "//src/tpp:tpp_link",
+        "//link/tests/support:features",
+        "//link/tests/support:api",
+        "//link:state",
+        "//link",
     ],
 )
 
@@ -96,11 +65,11 @@ tpp_cc_test(
     name = "mtu_range_test",
     srcs = ["mtu_range_test.cc"],
     deps = [
-        ":features",
-        ":support",
-        "//src/tpp:link_data",
-        "//src/tpp:link_state",
-        "//src/tpp:tpp_link",
+        "//link/tests/support:features",
+        "//link/tests/support:api",
+        "//link:data",
+        "//link:state",
+        "//link",
     ],
 )
 
@@ -108,10 +77,10 @@ tpp_cc_test(
     name = "layout_test",
     srcs = ["layout_test.cc"],
     deps = [
-        ":features",
-        ":support",
-        "//src/tpp:link_state",
-        "//src/tpp:tpp_link",
+        "//link/tests/support:features",
+        "//link/tests/support:api",
+        "//link:state",
+        "//link",
     ],
 )
 

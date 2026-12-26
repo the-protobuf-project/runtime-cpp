@@ -1,11 +1,11 @@
 """The interoperability test of Link: a peer over the public C API that speaks "linkpeer 1" on stdin and stdout, and an orchestrator that
-drives two peers (any mix of languages) through the seeded bad link of host/soak in lockstep virtual time, or in real time over UDP.
+drives two peers (any mix of languages) through the seeded bad link of link/tests/soak in lockstep virtual time, or in real time over UDP.
 The protocol is documented in the link repository, docs/interop.md.
 """
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//bazel:language.bzl", "CXX_OPTS")
+load("//tools/bazel:language.bzl", "CXX_OPTS")
 load(":interop.bzl", "interop_test")
 
 package(default_visibility = ["//visibility:private"])
@@ -35,11 +35,11 @@ cc_library(
     ],
     cxxopts = CXX_OPTS,
     deps = [
-        "//host/badlink",
-        "//host/pump",
-        "//host/soak:soak_lib",
-        "//host/udp",
-        "//src/tpp:tpp_link",
+        "//link/tests/badlink",
+        "//link/drivers/shared",
+        "//link/tests/soak:soak_lib",
+        "//link/drivers/udp",
+        "//link",
     ],
 )
 
@@ -47,11 +47,11 @@ cc_binary(
     name = "peer",
     srcs = ["peer_main.cc"],
     cxxopts = CXX_OPTS,
-    visibility = ["//visibility:public"],
+    visibility = ["//link:member"],
     deps = [":peer_lib"],
 )
 
-# The orchestrator: starts two peer command lines, runs the traffic of host/soak (in lockstep virtual time, or paced against the wall clock
+# The orchestrator: starts two peer command lines, runs the traffic of link/tests/soak (in lockstep virtual time, or paced against the wall clock
 # with --udp) and checks it with the soak ledger.
 cc_binary(
     name = "interop",
@@ -71,7 +71,7 @@ cc_binary(
         "sink.cc",
     ],
     cxxopts = CXX_OPTS,
-    visibility = ["//visibility:public"],
+    visibility = ["//link:member"],
     deps = [
         ":peer_lib",
     ],
