@@ -15,7 +15,7 @@ set -euo pipefail
 member="${1:?usage: size_report.sh MEMBER --host | CONFIG...}"
 shift
 cd "${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-# shellcheck disable=SC1090
+# shellcheck source=/dev/null
 . "$member/checks.conf"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -41,7 +41,7 @@ check() {
 
 # report TITLE ROWS: the per-object table, the totals and the budget table.
 report() {
-  local total data budget part bytes regex n
+  local data budget part bytes regex n
   echo "### $1"
   echo
   if [ ! -s "$2" ]; then echo "Nothing was measured."; status=1; return; fi
@@ -49,7 +49,6 @@ report() {
   echo "| --- | ---: | ---: | ---: |"
   sort -k2,2nr -k1,1 "$2" | awk '{ printf("| %s | %d | %d | %d |\n", $1, $2, $3, $4); t += $2; d += $3; b += $4 }
     END { printf("| **total** | **%d** | **%d** | **%d** |\n", t, d, b) }'
-  total=$(awk '{ t += $2 } END { print t + 0 }' "$2")
   data=$(awk '{ d += $3 } END { print d + 0 }' "$2")
   echo
   echo "| part | text | budget | |"

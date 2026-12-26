@@ -25,7 +25,7 @@ root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && p
 cross=""
 if [ "${1:-}" = "--cross" ]; then cross="${2:?--cross needs a config (cortex_m4, cortex_m4f, rv32imc)}"; shift 2; fi
 member="${1:?usage: stack_report.sh [--cross CONFIG] MEMBER}"
-# shellcheck disable=SC1090
+# shellcheck source=/dev/null
 . "$root/$member/checks.conf"
 includes=()
 for i in "${CORE_INCLUDES[@]}"; do includes+=(-I "$root/$i"); done
@@ -113,7 +113,7 @@ compile_all
 : > "$work/frames.txt"
 : > "$work/calls.txt"
 for o in "$work"/*.o; do graph "$o"; done
-grep -o "$STACK_PREFIX[a-z_0-9]*(" "$root/$STACK_ENTRIES" | tr -d '(' | sort -u > "$work/entries.txt"
+grep -o "${STACK_PREFIX}[a-z_0-9]*(" "$root/$STACK_ENTRIES" | tr -d '(' | sort -u > "$work/entries.txt"
 if [ ! -s "$work/frames.txt" ] || [ ! -s "$work/entries.txt" ]; then echo "Nothing was measured." >&2; exit 1; fi
 
 # depth(f) = max(frame(f), frame(f) + depth(g) for a call, depth(g) for a tail call); path(f) is the deepest path.

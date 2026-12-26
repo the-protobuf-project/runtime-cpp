@@ -9,7 +9,7 @@ set -euo pipefail
 
 member="${1:?usage: check_state_size.sh MEMBER}"
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-# shellcheck disable=SC1090
+# shellcheck source=/dev/null
 . "$root/$member/checks.conf"
 clang="${CLANG:-clang}"
 work=$(mktemp -d)

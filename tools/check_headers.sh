@@ -7,15 +7,14 @@ set -euo pipefail
 
 member="${1:?usage: check_headers.sh MEMBER [ROOT]}"
 root="${2:-${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
-# shellcheck disable=SC1090
+# shellcheck source=/dev/null
 . "$root/$member/checks.conf"
 cc="${CC:-cc}"
 cxx="${CXX:-c++}"
-headers=("${HEADERS[@]}")
 warn=(-Wall -Wextra -Wpedantic -Wpadded -Wconversion -Wshadow -Werror)
 
 status=0
-for h in "${headers[@]}"; do
+for h in "${HEADERS[@]}"; do
   for std in c11 c17 c23; do
     if ! printf '#include "%s"\n' "$h" | "$cc" -x c -std="$std" -I"$root/$member/include" "${warn[@]}" -fsyntax-only - 2>&1; then
       echo "FAIL: ${h#tpp/} as $std"; status=1
@@ -25,5 +24,5 @@ for h in "${headers[@]}"; do
     echo "FAIL: ${h#tpp/} as c++20"; status=1
   fi
 done
-[ "$status" -eq 0 ] && echo "PASS: ${#headers[@]} headers compile as C11, C17, C23 and C++20"
+[ "$status" -eq 0 ] && echo "PASS: ${#HEADERS[@]} headers compile as C11, C17, C23 and C++20"
 exit "$status"
