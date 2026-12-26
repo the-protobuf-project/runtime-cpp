@@ -28,10 +28,10 @@ cc_library(
         ] else needs_features(["calls"]),
         deps = [
             ":rig",
+            "//link",
             "//link:data",
             "//link:events",
             "//link:state",
-            "//link",
         ],
     )
     for name in [

@@ -16,8 +16,8 @@ cc_library(
         "thermo_codec.hpp",
     ],
     deps = [
-        "//link:cpp",
         "//link",
+        "//link:cpp",
         "//link/tests/support:features",
         "@googletest//:gtest",
     ],
@@ -34,8 +34,8 @@ cc_library(
         ] else [],
         deps = [
             ":rig",
-            "//link:cpp",
             "//link",
+            "//link:cpp",
         ],
     )
     for name in [
@@ -57,7 +57,7 @@ cc_binary(
     cxxopts = CXX_OPTS,
     deps = [
         ":rig",
-        "//link:cpp",
         "//link",
+        "//link:cpp",
     ],
 )

@@ -20,6 +20,6 @@ tpp_cc_test(
     tags = ["local"],
     deps = [
         ":udp",
-        "//link/tests/support:support",
+        "//link/tests/support",
     ],
 )

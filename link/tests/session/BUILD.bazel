@@ -11,8 +11,8 @@ cc_library(
     testonly = True,
     hdrs = ["rig.h"],
     deps = [
-        "//link:frame",
         "//link",
+        "//link:frame",
         "//link/tests/support:counters",
         "//link/tests/support:features",
     ],
@@ -25,11 +25,11 @@ cc_library(
         target_compatible_with = needs_features(["stream"]) if name == "stream_test" else [],
         deps = [
             ":rig",
+            "//link",
             "//link:events",
             "//link:io",
             "//link:session",
             "//link:state",
-            "//link",
         ],
     )
     for name in [

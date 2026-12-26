@@ -76,8 +76,8 @@ tpp_cc_library(
     hdrs = REASSEMBLY_HDRS,
     deps = [
         ":reassembly_wire",
-        "//link:headers",
         "//link",
+        "//link:headers",
     ],
 )
 

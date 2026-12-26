@@ -15,8 +15,8 @@ cc_library(
     ],
     visibility = ["//link/tests/channel:__pkg__"],
     deps = [
-        "//link:frame",
         "//link",
+        "//link:frame",
         "//link/tests/support:counters",
     ],
 )

@@ -23,6 +23,6 @@ tpp_cc_test(
     srcs = ["pair_test.cc"],
     deps = [
         ":memory",
-        "//link/tests/support:support",
+        "//link/tests/support",
     ],
 )

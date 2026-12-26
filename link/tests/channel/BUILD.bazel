@@ -16,11 +16,11 @@ package(default_visibility = ["//visibility:private"])
             "fake_messages.h",
         ],
         deps = [
+            "//link",
             "//link:data",
             "//link:events",
             "//link:packet",
             "//link:state",
-            "//link",
             "//link/tests/setup:rig",
         ],
     )

@@ -26,10 +26,10 @@ cc_library(
     cxxopts = CXX_OPTS,
     visibility = ["//link/tests/interop:__pkg__"],
     deps = [
-        "//link/tests/badlink",
+        "//link",
         "//link/drivers/memory",
         "//link/drivers/shared",
-        "//link",
+        "//link/tests/badlink",
     ],
 )
 
@@ -48,9 +48,9 @@ cc_binary(
     srcs = ["repro_cancel.cc"],
     cxxopts = CXX_OPTS,
     deps = [
+        "//link",
         "//link/drivers/memory",
         "//link/drivers/shared",
-        "//link",
     ],
 )
 

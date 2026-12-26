@@ -23,6 +23,6 @@ tpp_cc_test(
     tags = ["local"],
     deps = [
         ":serial",
-        "//link/tests/support:support",
+        "//link/tests/support",
     ],
 )

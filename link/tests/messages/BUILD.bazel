@@ -21,10 +21,10 @@ cc_library(
         srcs = [name + ".cc"],
         deps = [
             ":rig",
+            "//link",
             "//link:data",
             "//link:events",
             "//link:state",
-            "//link",
         ],
     )
     for name in [

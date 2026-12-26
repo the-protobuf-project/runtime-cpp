@@ -52,9 +52,9 @@ filegroup(
 # api.md section 2.1: static inline helpers; not part of the core.
 tpp_c_library(
     name = "typed",
-    visibility = ["//visibility:public"],
     hdrs = ["include/tpp/link_typed.h"],
     includes = ["include"],
+    visibility = ["//visibility:public"],
     deps = [":headers"],
 )
 
@@ -63,11 +63,11 @@ tpp_c_library(
     name = "state",
     srcs = ["src/tpp/link/core/layout.c"],
     hdrs = [
+        "include/tpp/link/core/limits.h",
+        "include/tpp/link/core/state.h",
         "src/tpp/link/core/api.h",
         "src/tpp/link/core/layout.h",
-        "include/tpp/link/core/limits.h",
         "src/tpp/link/core/mem.h",
-        "include/tpp/link/core/state.h",
     ],
     defines = tpp_option_defines(),
     includes = [
@@ -160,18 +160,18 @@ tpp_c_library(
 # The core: the public entry points. Link this one.
 tpp_c_library(
     name = "link",
-    visibility = ["//visibility:public"],
     srcs = [
         "src/tpp/link/core/api.c",
         "src/tpp/link/core/api_cfg.c",
         "src/tpp/link/core/api_io.c",
         "src/tpp/link/core/api_msg.c",
     ],
+    visibility = ["//visibility:public"],
     deps = [
-        ":headers",
         ":data",
         ":events",
         ":frame",
+        ":headers",
         ":io",
         ":packet",
         ":session",
@@ -183,9 +183,9 @@ tpp_c_library(
 # exceptions or RTTI. It includes link/core/state.h to compute the size of the state block at compile time, hence the state dependency.
 tpp_cc_library(
     name = "cpp",
-    visibility = ["//visibility:public"],
     hdrs = LINK_CPP_HDRS,
     includes = ["include"],
+    visibility = ["//visibility:public"],
     deps = [
         ":headers",
         ":state",

@@ -32,9 +32,9 @@ cc_library(
     ],
     cxxopts = CXX_OPTS,
     deps = [
+        "//link",
         "//link/drivers/memory",
         "//link/drivers/shared",
-        "//link",
     ],
 )
 

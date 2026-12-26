@@ -20,6 +20,6 @@ tpp_cc_test(
     deps = [
         ":shared",
         "//link/drivers/memory",
-        "//link/tests/support:support",
+        "//link/tests/support",
     ],
 )

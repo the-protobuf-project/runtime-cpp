@@ -35,11 +35,11 @@ cc_library(
     ],
     cxxopts = CXX_OPTS,
     deps = [
-        "//link/tests/badlink",
-        "//link/drivers/shared",
-        "//link/tests/soak:soak_lib",
-        "//link/drivers/udp",
         "//link",
+        "//link/drivers/shared",
+        "//link/drivers/udp",
+        "//link/tests/badlink",
+        "//link/tests/soak:soak_lib",
     ],
 )
 

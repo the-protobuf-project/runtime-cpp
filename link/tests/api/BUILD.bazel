@@ -10,11 +10,11 @@ tpp_cc_test(
     name = "abi_test",
     srcs = ["abi_test.cc"],
     deps = [
-        "//link/tests/support:features",
-        "//link/tests/support:api",
+        "//link",
         "//link:state",
         "//link:typed",
-        "//link",
+        "//link/tests/support:api",
+        "//link/tests/support:features",
     ],
 )
 
@@ -22,10 +22,10 @@ tpp_cc_test(
     name = "config_test",
     srcs = ["config_test.cc"],
     deps = [
-        "//link/tests/support:features",
-        "//link/tests/support:api",
-        "//link:state",
         "//link",
+        "//link:state",
+        "//link/tests/support:api",
+        "//link/tests/support:features",
     ],
 )
 
@@ -33,9 +33,9 @@ tpp_cc_test(
     name = "validation_test",
     srcs = ["validation_test.cc"],
     deps = [
-        "//link/tests/support:features",
-        "//link/tests/support:api",
         "//link",
+        "//link/tests/support:api",
+        "//link/tests/support:features",
     ],
 )
 
@@ -43,10 +43,10 @@ tpp_cc_test(
     name = "lifecycle_test",
     srcs = ["lifecycle_test.cc"],
     deps = [
-        "//link/tests/support:api",
+        "//link",
         "//link:events",
         "//link:state",
-        "//link",
+        "//link/tests/support:api",
     ],
 )
 
@@ -54,10 +54,10 @@ tpp_cc_test(
     name = "entry_test",
     srcs = ["entry_test.cc"],
     deps = [
-        "//link/tests/support:features",
-        "//link/tests/support:api",
-        "//link:state",
         "//link",
+        "//link:state",
+        "//link/tests/support:api",
+        "//link/tests/support:features",
     ],
 )
 
@@ -65,11 +65,11 @@ tpp_cc_test(
     name = "mtu_range_test",
     srcs = ["mtu_range_test.cc"],
     deps = [
-        "//link/tests/support:features",
-        "//link/tests/support:api",
+        "//link",
         "//link:data",
         "//link:state",
-        "//link",
+        "//link/tests/support:api",
+        "//link/tests/support:features",
     ],
 )
 
@@ -77,10 +77,10 @@ tpp_cc_test(
     name = "layout_test",
     srcs = ["layout_test.cc"],
     deps = [
-        "//link/tests/support:features",
-        "//link/tests/support:api",
-        "//link:state",
         "//link",
+        "//link:state",
+        "//link/tests/support:api",
+        "//link/tests/support:features",
     ],
 )
 
