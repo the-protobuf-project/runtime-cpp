@@ -4,7 +4,7 @@
  * TPP_HOST_UDP_MTU bytes. Facts stated: BOUNDARIES only. UDP loses, repeats and reorders, and its checksum is
  * optional and weak, so INTEGRITY, ORDERED and RELIABLE are not claimed. The socket is connected to the peer, so
  * the stack drops datagrams from any other address. A datagram longer than the receive buffer (or than TPP_HOST_UDP_MTU) is dropped and
- * counted, never cut: no stack is asked to flag a cut datagram, receive reads one byte more than the room and drops a datagram that fills it. The calls
+ * counted, never cut: no stack is asked to flag a cut datagram, receive reads one byte more than the room (into the spare byte of the struct) and drops a datagram that fills it. The calls
  * to the system are the tpp_sock_* of the sockets port that the build names (TPP_SOCKETS_H), so the one source serves a computer and lwIP.
  * No allocation; the struct lives in caller memory.
  */
@@ -30,6 +30,7 @@ typedef struct tpp_host_udp {
     int last_errno;
     uint32_t oversize_drops;     /* datagrams longer than the receive buffer, dropped */
     uint32_t empty_drops;        /* zero-length datagrams, dropped */
+    uint8_t spare;               /* the byte that receive reads past the room to see a cut datagram; never looked at */
 } tpp_host_udp;
 
 /** Open a non-blocking socket bound to bind_ip (NULL = 127.0.0.1) and port (0 = ephemeral). mtu 0 = TPP_HOST_UDP_MTU. */

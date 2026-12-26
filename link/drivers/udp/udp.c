@@ -103,8 +103,9 @@ static int32_t udp_send(void *user, const uint8_t *unit, uint32_t len) {
 }
 
 /* One datagram in. Empty and oversize datagrams are dropped and counted; *len = 0 when nothing is waiting. No stack is asked to flag a cut datagram
-   (recv cuts without a word): the datagram is read into a scratch one byte longer than the room there is (the buffer, at most one unit), and one that fills the
-   scratch was longer than the room: it is dropped, never handed on cut. */
+   (recv cuts without a word): the datagram is read straight into the caller's buffer (at most one unit of it) and one spare byte, as two entries of one
+   recvmsg, and a result above the room means the datagram was longer than the room: it is dropped, never handed on cut. The spare byte lives in
+   the struct, so the receive path has no array on the stack and copies nothing. */
 static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_udp *u = (tpp_host_udp *)user;
     if (u == NULL || len == NULL || buf == NULL || cap == 0u) {
@@ -114,10 +115,14 @@ static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len
     if (u->fd < 0) {
         return TPP_LINK_E_BAD_STATE;
     }
-    uint8_t scratch[TPP_HOST_UDP_MTU + 1u];
     const uint32_t room = cap < TPP_HOST_UDP_MTU ? cap : TPP_HOST_UDP_MTU;
+    struct iovec parts[2] = {{buf, room}, {&u->spare, 1u}};
+    struct msghdr msg;
+    memset(&msg, 0, sizeof msg);
+    msg.msg_iov = parts;
+    msg.msg_iovlen = 2;
     for (int i = 0; i < SKIP_LIMIT; i++) {
-        ssize_t n = tpp_sock_recv(u->fd, scratch, room + 1u, 0);
+        ssize_t n = tpp_sock_recvmsg(u->fd, &msg, 0);
         if (n < 0) {
             int e = tpp_sock_errno();
             if (e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK) {
@@ -134,7 +139,6 @@ static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len
         } else if (n == 0) {
             u->empty_drops++;
         } else {
-            memcpy(buf, scratch, (size_t)n);
             *len = (uint32_t)n;
             return TPP_LINK_OK;
         }

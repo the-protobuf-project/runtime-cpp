@@ -21,6 +21,7 @@
 #include <stdint.h>
 #include <sys/socket.h>
 #include <sys/types.h>
+#include <sys/uio.h>
 #include <unistd.h>
 
 #ifdef __cplusplus
@@ -37,6 +38,13 @@ extern "C" {
 #define tpp_sock_send(fd, data, length, flags) send(fd, data, length, flags)
 /** recv(fd, buffer, length, flags): the bytes received (a datagram is cut to length, with no sign of it), or -1 with the error in tpp_sock_errno(). */
 #define tpp_sock_recv(fd, buffer, length, flags) recv(fd, buffer, length, flags)
+/**
+ * recvmsg(fd, message, flags): receives one datagram into the entries of message->msg_iov (message->msg_name and msg_control are not used), the bytes
+ * received, or -1 with the error in tpp_sock_errno(). A datagram longer than all the entries is cut with no sign but this: the result is the bytes that
+ * were stored, so a result above the length of the first entry means that a second entry (one spare byte) was reached, and the datagram was longer.
+ * Zephyr: a flavour for it would map this to zsock_recvmsg(fd, message, flags) of the Zephyr sockets API (struct msghdr and struct iovec as here); not written yet.
+ */
+#define tpp_sock_recvmsg(fd, message, flags) recvmsg(fd, message, flags)
 /** fcntl(fd, command, value) with TPP_SOCK_F_GETFL and TPP_SOCK_F_SETFL: the flags, or 0, or -1 with the error in tpp_sock_errno(). */
 #define tpp_sock_fcntl(fd, command, value) fcntl(fd, command, value)
 /** close(fd): 0, or -1 with the error in tpp_sock_errno(). */

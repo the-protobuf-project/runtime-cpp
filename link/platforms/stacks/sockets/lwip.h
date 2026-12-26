@@ -27,6 +27,14 @@ extern "C" {
 #define tpp_sock_send(fd, data, length, flags) lwip_send(fd, data, length, flags)
 /** lwip_recv(fd, buffer, length, flags): the bytes received (a datagram is cut to length, with no sign of it), or -1 with the error in tpp_sock_errno(). */
 #define tpp_sock_recv(fd, buffer, length, flags) lwip_recv(fd, buffer, length, flags)
+/**
+ * lwip_recvmsg(fd, message, flags): receives one datagram into the entries of message->msg_iov (message->msg_name and msg_control are not used), the
+ * length of the whole datagram on a datagram socket (lwIP as in ESP-IDF 6.1.0 copies as many bytes as the entries hold, sets MSG_TRUNC in
+ * msg_flags, and still returns the full length), or -1 with the error in tpp_sock_errno(). Either way a result above the length of the first entry means that
+ * the datagram was longer than it, when a second entry of one byte follows. Only MSG_PEEK and MSG_DONTWAIT are accepted as flags; the entries must not be empty.
+ * Zephyr: a flavour for it would map this to zsock_recvmsg(fd, message, flags) of the Zephyr sockets API (struct msghdr and struct iovec as here); not written yet.
+ */
+#define tpp_sock_recvmsg(fd, message, flags) lwip_recvmsg(fd, message, flags)
 /** lwip_fcntl(fd, command, value) with TPP_SOCK_F_GETFL and TPP_SOCK_F_SETFL: the flags, or 0, or -1 with the error in tpp_sock_errno(). */
 #define tpp_sock_fcntl(fd, command, value) lwip_fcntl(fd, command, value)
 /** lwip_close(fd): 0, or -1 with the error in tpp_sock_errno(). */
