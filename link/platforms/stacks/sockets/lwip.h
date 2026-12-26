@@ -1,0 +1,90 @@
+/**
+ * @file lwip.h
+ * The sockets port for lwIP (api.md section 7.1), written against the lwIP sockets API as ESP-IDF 6.1.0 ships it (LWIP_COMPAT_SOCKETS 0, so the calls
+ * are lwip_*, and LWIP_POSIX_SOCKETS_IO_NAMES 0, so close and fcntl are lwip_close and lwip_fcntl): the same tpp_sock_* calls and TPP_SOCK_* errno names as
+ * stacks/sockets/posix.h, so that the UDP driver is one source. The build says which header the driver includes by defining TPP_SOCKETS_H as the
+ * quoted path of this one. lwIP reports errors through errno, which ESP-IDF keeps per task. Only macros and one inline function; no state, no allocation.
+ */
+#ifndef TPP_LINK_PLATFORMS_STACKS_SOCKETS_LWIP_H_
+#define TPP_LINK_PLATFORMS_STACKS_SOCKETS_LWIP_H_
+
+#include <errno.h>
+#include <stdint.h>
+
+#include "lwip/sockets.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** lwip_socket(domain, type, protocol): a descriptor, or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_socket(domain, type, protocol) lwip_socket(domain, type, protocol)
+/** lwip_bind(fd, address, length): 0, or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_bind(fd, address, length) lwip_bind(fd, address, length)
+/** lwip_connect(fd, address, length): fixes the peer of a datagram socket; 0, or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_connect(fd, address, length) lwip_connect(fd, address, length)
+/** lwip_send(fd, data, length, flags): the bytes taken, or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_send(fd, data, length, flags) lwip_send(fd, data, length, flags)
+/** lwip_recv(fd, buffer, length, flags): the bytes received (a datagram is cut to length, with no sign of it), or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_recv(fd, buffer, length, flags) lwip_recv(fd, buffer, length, flags)
+/** lwip_fcntl(fd, command, value) with TPP_SOCK_F_GETFL and TPP_SOCK_F_SETFL: the flags, or 0, or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_fcntl(fd, command, value) lwip_fcntl(fd, command, value)
+/** lwip_close(fd): 0, or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_close(fd) lwip_close(fd)
+/** lwip_getsockname(fd, address, length): the local address; 0, or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_getsockname(fd, address, length) lwip_getsockname(fd, address, length)
+/** lwip_getpeername(fd, address, length): the peer's address; 0, or -1 (ENOTCONN without a peer) with the error in tpp_sock_errno(). */
+#define tpp_sock_getpeername(fd, address, length) lwip_getpeername(fd, address, length)
+/** lwip_getsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). */
+#define tpp_sock_getsockopt(fd, level, name, value, length) lwip_getsockopt(fd, level, name, value, length)
+/** lwip_inet_pton(family, text, destination): 1 when text is an address of the family, else 0 or -1. */
+#define tpp_sock_inet_pton(family, text, destination) lwip_inet_pton(family, text, destination)
+/** lwip_htons(value): a 16-bit value in network byte order. */
+#define tpp_sock_htons(value) lwip_htons(value)
+/** lwip_ntohs(value): a 16-bit value in host byte order. */
+#define tpp_sock_ntohs(value) lwip_ntohs(value)
+/** The error of the call that failed last, in this task (errno). */
+#define tpp_sock_errno() errno
+
+/** The fcntl command that reads the flags of a descriptor. */
+#define TPP_SOCK_F_GETFL F_GETFL
+/** The fcntl command that sets the flags of a descriptor. */
+#define TPP_SOCK_F_SETFL F_SETFL
+/** The flag of a descriptor that makes its calls return at once. */
+#define TPP_SOCK_O_NONBLOCK O_NONBLOCK
+
+/** Error: try again later. */
+#define TPP_SOCK_EAGAIN EAGAIN
+/** Error: would block (what lwIP answers for ERR_WOULDBLOCK and ERR_TIMEOUT). */
+#define TPP_SOCK_EWOULDBLOCK EWOULDBLOCK
+/** Error: the stack has no buffer for the datagram now (ERR_BUF). */
+#define TPP_SOCK_ENOBUFS ENOBUFS
+/** Error: the stack has no memory for the datagram now (ERR_MEM). */
+#define TPP_SOCK_ENOMEM ENOMEM
+/** Error: the call was interrupted (lwIP does not raise it; kept so that the driver is one source). */
+#define TPP_SOCK_EINTR EINTR
+/** Error: the peer refused (lwIP does not raise it for a datagram socket; kept so that the driver is one source). */
+#define TPP_SOCK_ECONNREFUSED ECONNREFUSED
+/** Error: no route to the peer (ERR_RTE). */
+#define TPP_SOCK_EHOSTUNREACH EHOSTUNREACH
+/** Error: the peer's network cannot be reached (lwIP does not raise it; kept so that the driver is one source). */
+#define TPP_SOCK_ENETUNREACH ENETUNREACH
+
+/**
+ * Waits until fd can be read, or has an error to report, or timeout_ms milliseconds passed (below 0: for ever; 0: do not wait). Returns 1 when
+ * the descriptor is ready, 0 when the time came, -1 when the call failed (the error in tpp_sock_errno()). Needs LWIP_SOCKET_POLL, which is on by default.
+ */
+static inline int tpp_sock_poll(int fd, int timeout_ms) {
+    struct pollfd p;
+    p.fd = fd;
+    p.events = POLLIN;
+    p.revents = 0;
+    int n = lwip_poll(&p, 1, timeout_ms);
+    return n > 0 ? 1 : n;
+}
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_LINK_PLATFORMS_STACKS_SOCKETS_LWIP_H_ */
