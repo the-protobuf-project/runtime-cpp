@@ -1,5 +1,5 @@
-# The host transports: memory (a pair in one process), udp, serial (a pty) and what they share (the pump). For tests and hosts,
-# never for devices. Added from link/CMakeLists.txt. The libraries need only the public headers; the tests need googletest
+# The host transports: memory (a pair in one process), udp, serial (a pty) and what they share (the pump and the conn that the
+# factories fill). Each driver library holds its factories (connect.c). For tests and hosts, never for devices. Added from link/CMakeLists.txt. The libraries need only the public headers; the tests need googletest
 # (the minigtest stand-in lacks some macros they use), so without it only the libraries are built.
 function(tpp_link_driver name)
   cmake_parse_arguments(L "" "" "SOURCES;DEPS" ${ARGN})

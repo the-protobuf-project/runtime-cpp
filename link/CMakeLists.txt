@@ -13,7 +13,8 @@ endif()
 
 # The Link member: a CMake project of its own (cmake -S link) that the root CMakeLists.txt also adds. Its public
 # targets are tpp::link (the C core), tpp::link_cpp, tpp::link_typed and the drivers tpp::link_memory, tpp::link_udp
-# and tpp::link_serial; the other tpp_link_* libraries are for the member itself.
+# and tpp::link_serial, each with its Connect and Use factories, and tpp::link_conn that they share (the C++ side of the
+# factories is header-only: link tpp::link_cpp too); the other tpp_link_* libraries are for the member itself.
 project(tpp_link VERSION 0.0.0 LANGUAGES C CXX)
 
 # The directory of the repository: the include root of the sources that include "link/tests/..." or "link/drivers/...".
