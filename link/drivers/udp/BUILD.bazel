@@ -20,6 +20,7 @@ tpp_c_library(
         "//link/drivers/conn",
         "//link/platforms:current_board",
         "//link/platforms:current_sockets",
+        "//link/platforms:os",
     ],
 )
 
@@ -45,6 +46,24 @@ tpp_cc_test(
     deps = [
         ":udp",
         "//link/tests/support",
+    ],
+)
+
+# The wait hook over sockets on 127.0.0.1: early with a datagram, at the time without; through the C function, the conn and C++ Connection::wait.
+tpp_cc_test(
+    name = "wait_test",
+    size = "small",
+    srcs = ["wait_test.cc"],
+    linkopts = ["-pthread"],
+    tags = ["local"],
+    deps = [
+        ":cpp",
+        ":udp",
+        "//link",
+        "//link:cpp",
+        "//link/platforms:os",
+        "//link/tests/support",
+        "//link/tests/support:api",
     ],
 )
 

@@ -34,6 +34,14 @@ static void close_slot(void *state) {
     tpp_host_pty_close((tpp_host_pty *)state);
 }
 
+/* The wait hook: the UART in the slot is waited on until bytes may be readable or the time comes. */
+static int32_t wait_slot(void *state, uint64_t until_ms) {
+    return tpp_host_pty_wait((tpp_host_pty *)state, until_ms);
+}
+
+/* The hooks of this driver: a wait, no events (a line is up at the first step). */
+static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot};
+
 /* Open the device in p; the operating system's refusal is IO, with its errno in *os_error. */
 static int32_t open_device(tpp_host_pty *p, const tpp_host_pty_config *cfg, const char *path, int *os_error) {
     int32_t rc = tpp_host_pty_open_device(p, cfg, path);
@@ -66,6 +74,7 @@ int32_t tpp_link_serial_attach(tpp_link_conn *conn, const char *path, int fd, co
         rc = tpp_host_pty_ops(p, &ops);
         if (rc == TPP_LINK_OK) {
             tpp_link_conn_bind(conn, &ops, close_slot, path != NULL);
+            tpp_link_conn_hook(conn, &kHooks);
         } else if (path != NULL) {
             tpp_host_pty_close(p);
         }

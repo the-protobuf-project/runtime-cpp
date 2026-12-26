@@ -2,9 +2,11 @@
    section 7.1: stacks/sockets/posix.h or lwip.h), which gives the tpp_sock_* calls and the TPP_SOCK_* errno names, and this file uses nothing else of the system. */
 #include TPP_SOCKETS_H
 
+#include <limits.h>
 #include <string.h>
 
 #include "link/drivers/udp/udp.h"
+#include "link/platforms/os/os.h"
 
 /* Datagrams dropped or skipped inside one receive call before it reports "nothing now". */
 #define SKIP_LIMIT 64
@@ -135,6 +137,35 @@ static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len
             memcpy(buf, scratch, (size_t)n);
             *len = (uint32_t)n;
             return TPP_LINK_OK;
+        }
+    }
+    return TPP_LINK_OK;
+}
+
+/* Milliseconds from now to until_ms, for a poll: 0 when it has come, -1 for ever (UINT64_MAX), at most INT_MAX (a wait may return early). */
+static int timeout_of(uint64_t until_ms) {
+    if (until_ms == UINT64_MAX) {
+        return -1;
+    }
+    const uint64_t now = tpp_os_now_ms();
+    if (until_ms <= now) {
+        return 0;
+    }
+    return until_ms - now > (uint64_t)INT_MAX ? INT_MAX : (int)(until_ms - now);
+}
+
+int32_t tpp_host_udp_wait(tpp_host_udp *u, uint64_t until_ms) {
+    if (u == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (u->fd < 0) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    if (tpp_sock_poll(u->fd, timeout_of(until_ms)) < 0) {
+        const int e = tpp_sock_errno();
+        if (e != TPP_SOCK_EINTR) { /* a signal ends a wait early, which is allowed */
+            u->last_errno = e;
+            return TPP_LINK_E_BAD_STATE;
         }
     }
     return TPP_LINK_OK;

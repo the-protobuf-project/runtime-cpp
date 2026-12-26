@@ -57,6 +57,14 @@ static void close_slot(void *state) {
     tpp_host_udp_close((tpp_host_udp *)state);
 }
 
+/* The wait hook: the socket in the slot is polled until a datagram may be there or the time comes. */
+static int32_t wait_slot(void *state, uint64_t until_ms) {
+    return tpp_host_udp_wait((tpp_host_udp *)state, until_ms);
+}
+
+/* The hooks of this driver: a wait, no events (the socket is up at the first step). */
+static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot};
+
 /* Open the socket in u and fix its peer; a refusal of the operating system is IO, with its errno in *os_error. */
 static int32_t open_and_connect(tpp_host_udp *u, const char *address, const tpp_link_udp_options *o, uint32_t mtu) {
     char ip[16];
@@ -112,6 +120,7 @@ int32_t tpp_link_udp_attach(tpp_link_conn *conn, const char *address, int socket
         rc = tpp_host_udp_ops(u, &ops);
         if (rc == TPP_LINK_OK) {
             tpp_link_conn_bind(conn, &ops, close_slot, address != NULL);
+            tpp_link_conn_hook(conn, &kHooks);
         } else if (address != NULL) {
             tpp_host_udp_close(u);
         }

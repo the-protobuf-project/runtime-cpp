@@ -44,6 +44,12 @@ int32_t tpp_host_udp_connect(tpp_host_udp *u, const char *peer_ip, uint16_t peer
 /** Close the socket (safe to call twice). */
 void tpp_host_udp_close(tpp_host_udp *u);
 
+/**
+ * Sleep until a datagram may be there (or an error of the socket is pending) or until_ms of tpp_os_now_ms() (UINT64_MAX: for ever; a time already past:
+ * return at once). OK, also when it returns early. INVALID_ARGUMENT for a NULL, BAD_STATE for a closed socket or a poll that failed (last_errno).
+ */
+int32_t tpp_host_udp_wait(tpp_host_udp *u, uint64_t until_ms);
+
 /** Fill out with send, receive and the facts (user = u). BAD_STATE when the socket is not open. */
 int32_t tpp_host_udp_ops(tpp_host_udp *u, tpp_link_transport_ops *out);
 

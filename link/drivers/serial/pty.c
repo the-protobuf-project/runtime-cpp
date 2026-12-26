@@ -39,6 +39,20 @@ int32_t tpp_host_pty_use(tpp_host_pty *p, const tpp_host_pty_config *cfg, int ha
     return rc != TPP_LINK_OK ? rc : opened(p, tpp_uart_adopt(&p->uart, handle));
 }
 
+int32_t tpp_host_pty_wait(tpp_host_pty *p, uint64_t until_ms) {
+    if (p == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (p->fd < 0) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    if (tpp_uart_wait(&p->uart, until_ms) != TPP_LINK_OK) {
+        p->last_errno = tpp_uart_error(&p->uart);
+        return TPP_LINK_E_BAD_STATE;
+    }
+    return TPP_LINK_OK;
+}
+
 void tpp_host_pty_close(tpp_host_pty *p) {
     if (p == NULL) {
         return;

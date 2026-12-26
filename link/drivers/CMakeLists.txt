@@ -15,7 +15,7 @@ tpp_link_driver(tpp_link_handover SOURCES shared/handover.c) # no OS: a queue in
 add_library(tpp::link_conn ALIAS tpp_link_conn)
 if(TARGET tpp_link_board)
   tpp_link_driver(tpp_link_memory SOURCES memory/pair.c memory/queue.c memory/connect.c DEPS tpp_link_conn tpp_link_board)
-  tpp_link_driver(tpp_link_udp SOURCES udp/udp.c udp/connect.c DEPS tpp_link_conn tpp_link_board tpp_link_sockets)
+  tpp_link_driver(tpp_link_udp SOURCES udp/udp.c udp/connect.c DEPS tpp_link_conn tpp_link_board tpp_link_sockets tpp_link_os)
   # pty_master.c is the pty of the tests: the master side of a termios line, so only a computer has it.
   tpp_link_driver(tpp_link_serial SOURCES serial/pty.c serial/pty_io.c serial/connect.c DEPS tpp_link_conn tpp_link_board tpp_link_uart)
   if(TPP_LINK_BOARD STREQUAL "host")
@@ -41,6 +41,8 @@ if(TPP_BUILD_TESTS)
     tpp_link_host_test(udp_defaults_test udp/defaults_test.cc tpp_link_udp tpp_link)
     tpp_link_host_test(serial_connect_test serial/connect_test.cc tpp_link_serial tpp_link)
     tpp_link_host_test(udp_cut_test udp/cut_test.cc tpp_link_udp)
+    tpp_link_host_test(udp_wait_test udp/wait_test.cc tpp_link_udp tpp_link_cpp tpp_link tpp_link_os Threads::Threads)
+    tpp_link_host_test(serial_wait_test serial/wait_test.cc tpp_link_serial tpp_link_cpp tpp_link tpp_link_os Threads::Threads)
   endif()
 endif()
 
