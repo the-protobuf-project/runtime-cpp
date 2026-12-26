@@ -53,6 +53,10 @@ option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md sec
 option(TPP_LINK_CALLS "Keep calls (REQUEST, REPLY, CANCEL)" ON)
 # With -DTPP_LINK_STREAM=OFF the code of the stream binding (COBS frame, frame splitter) is left out: see TPP_LINK_STREAM in state.h. The tests that need it are not registered.
 option(TPP_LINK_STREAM "Keep the stream binding (COBS frame)" ON)
+# The board of the build (api.md section 7.1): boards/<board>/board.cmake in link/platforms names the OS port and the sources. host (default) is a computer and
+# builds the posix OS port, the host board and the drivers udp, serial and memory. With any other value only what needs no OS is built: the core, the conn
+# layer, the hand-over queue and their tests (no drivers, no tests of the whole link, no benches, no examples, no fuzz targets: they run on a computer).
+set(TPP_LINK_BOARD "host" CACHE STRING "The board: host (a computer), or another folder of link/platforms/boards")
 set(TPP_LINK_VECTORS_DIR "${TPP_REPO_ROOT}/../link/vectors" CACHE PATH "Directory of the tpp_link *.linkvec test vectors")
 
 set(tpp_src "${CMAKE_CURRENT_SOURCE_DIR}/src/tpp")
@@ -158,12 +162,16 @@ endif()
 
 add_subdirectory(platforms)
 add_subdirectory(drivers)
-add_subdirectory(benches)
-add_subdirectory(examples)
+if(TARGET tpp_link_board) # a board with an OS port and drivers: everything below uses the drivers of a computer
+  add_subdirectory(benches)
+  add_subdirectory(examples)
+endif()
 
 if(TPP_BUILD_TESTS)
-  add_subdirectory(tests)
-  add_subdirectory(fuzz)
+  if(TARGET tpp_link_board)
+    add_subdirectory(tests)
+    add_subdirectory(fuzz)
+  endif()
 
   # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root.
   set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")

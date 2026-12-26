@@ -1,7 +1,9 @@
 """The platform layer (api.md section 7.1): the OS port and the board, chosen by the flag //link/platforms:board.
 
---//link/platforms:board=host (the default) builds the posix OS port and the board "host". With any other value only what needs no OS is built:
-the targets of the platforms and everything that depends on them are skipped (target_compatible_with), the core and the conn layer are not.
+bazel build --//link/platforms:board=host   (the default) picks the posix OS port and the board "host": the drivers of a computer.
+With any other value only what needs no OS is built: the OS port, the board and everything that depends on them (the drivers
+udp, serial and memory and their tests) are skipped as incompatible; the core, the conn layer and the hand-over queue are not. A new board is
+a new value of the flag, a config_setting for it and a branch in the selects below.
 """
 
 load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
@@ -26,25 +28,37 @@ _HOST_ONLY = select({
     "//conditions:default": ["@platforms//:incompatible"],
 })
 
-# The OS port: a clock and a signal (os/os.h), here the posix one.
+# The OS port: a clock and a signal (os/os.h). The board picks the source: host, the posix one (os/posix); another board has none yet.
 tpp_c_library(
     name = "os",
-    srcs = ["os/posix/os.c"],
-    hdrs = [
-        "os/os.h",
-        "os/posix/posix.h",
-    ],
+    srcs = select({
+        ":is_host": ["os/posix/os.c"],
+        "//conditions:default": [],
+    }),
+    hdrs = ["os/os.h"] + select({
+        ":is_host": ["os/posix/posix.h"],
+        "//conditions:default": [],
+    }),
     target_compatible_with = _HOST_ONLY,
     visibility = ["//visibility:public"],
     deps = ["//link:headers"],
 )
 
-# The board "host": its nonce source (board.h, found as "board.h" through the include path of this target) and no UARTs.
+# The board that the flag names: its nonce source and its UARTs (board.h, found as "board.h" through the include path of this target). Host: a computer.
 tpp_c_library(
     name = "current_board",
-    srcs = ["boards/host/board.c"],
-    hdrs = ["boards/host/board.h"],
-    includes = ["boards/host"],
+    srcs = select({
+        ":is_host": ["boards/host/board.c"],
+        "//conditions:default": [],
+    }),
+    hdrs = select({
+        ":is_host": ["boards/host/board.h"],
+        "//conditions:default": [],
+    }),
+    includes = select({
+        ":is_host": ["boards/host"],
+        "//conditions:default": [],
+    }),
     target_compatible_with = _HOST_ONLY,
     visibility = ["//visibility:public"],
     deps = ["//link:headers"],

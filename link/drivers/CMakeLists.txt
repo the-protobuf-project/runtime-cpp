@@ -1,6 +1,7 @@
-# The host transports: memory (a pair in one process), udp, serial (a pty) and what they share (the pump and the conn that the
-# factories fill). Each driver library holds its factories (connect.c). For tests and hosts, never for devices. Added from link/CMakeLists.txt. The libraries need only the public headers; the tests need googletest
-# (the minigtest stand-in lacks some macros they use), so without it only the libraries are built.
+# The transports: memory (a pair in one process), udp and serial (a pty) for a computer, and what they share (the pump, the conn that the
+# factories fill, the hand-over queue). Each driver library holds its factories (connect.c). Added from link/CMakeLists.txt after link/platforms. The libraries need only the
+# public headers; the tests need googletest (the minigtest stand-in lacks some macros they use), so without it only the libraries are built.
+# The drivers need the board of the build (tpp_link_board: its nonce source) and are left out for a board that link/platforms builds no OS part for.
 function(tpp_link_driver name)
   cmake_parse_arguments(L "" "" "SOURCES;DEPS" ${ARGN})
   add_library(${name} STATIC ${L_SOURCES})
@@ -8,38 +9,42 @@ function(tpp_link_driver name)
   target_link_libraries(${name} PUBLIC tpp_link_headers ${L_DEPS} PRIVATE tpp_link_warnings)
 endfunction()
 
-tpp_link_driver(tpp_link_memory SOURCES memory/pair.c memory/queue.c memory/connect.c DEPS tpp_link_conn tpp_link_board)
-tpp_link_driver(tpp_link_udp SOURCES udp/udp.c udp/connect.c DEPS tpp_link_conn tpp_link_board)
-tpp_link_driver(tpp_link_serial SOURCES serial/pty.c serial/pty_io.c serial/connect.c DEPS tpp_link_conn tpp_link_board)
 tpp_link_driver(tpp_link_shared SOURCES shared/pump.c)
 tpp_link_driver(tpp_link_conn SOURCES conn/conn.c conn/step.c DEPS tpp_link_shared)
 tpp_link_driver(tpp_link_handover SOURCES shared/handover.c) # no OS: a queue in caller memory, many producers, one consumer
-add_library(tpp::link_memory ALIAS tpp_link_memory)
-add_library(tpp::link_udp ALIAS tpp_link_udp)
-add_library(tpp::link_serial ALIAS tpp_link_serial)
 add_library(tpp::link_conn ALIAS tpp_link_conn)
+if(TARGET tpp_link_board)
+  tpp_link_driver(tpp_link_memory SOURCES memory/pair.c memory/queue.c memory/connect.c DEPS tpp_link_conn tpp_link_board)
+  tpp_link_driver(tpp_link_udp SOURCES udp/udp.c udp/connect.c DEPS tpp_link_conn tpp_link_board)
+  tpp_link_driver(tpp_link_serial SOURCES serial/pty.c serial/pty_io.c serial/connect.c DEPS tpp_link_conn tpp_link_board)
+  add_library(tpp::link_memory ALIAS tpp_link_memory)
+  add_library(tpp::link_udp ALIAS tpp_link_udp)
+  add_library(tpp::link_serial ALIAS tpp_link_serial)
+endif()
 
 # The tests of the connection and the factories use only what the stand-in offers (TEST and the EXPECT and ASSERT macros), so they always run.
 if(TPP_BUILD_TESTS)
   find_package(Threads REQUIRED)
   tpp_link_host_test(handover_test shared/handover_test.cc tpp_link_handover Threads::Threads)
   tpp_link_host_test(conn_test conn/conn_test.cc tpp_link_conn tpp_link)
-  tpp_link_host_test(conn_nonce_test conn/nonce_test.cc tpp_link_conn tpp_link_board tpp_link)
   tpp_link_host_test(conn_hooks_test conn/hooks_test.cc tpp_link_conn tpp_link)
   tpp_link_host_test(conn_step_events_test conn/step_events_test.cc tpp_link_conn tpp_link)
   tpp_link_host_test(storage_test conn/storage_test.cc tpp_link_conn tpp_link_cpp tpp_link)
-  tpp_link_host_test(memory_connect_test memory/connect_test.cc tpp_link_memory tpp_link)
-  tpp_link_host_test(udp_connect_test udp/connect_test.cc tpp_link_udp tpp_link)
-  tpp_link_host_test(udp_defaults_test udp/defaults_test.cc tpp_link_udp tpp_link)
-  tpp_link_host_test(serial_connect_test serial/connect_test.cc tpp_link_serial tpp_link)
+  if(TARGET tpp_link_board)
+    tpp_link_host_test(conn_nonce_test conn/nonce_test.cc tpp_link_conn tpp_link_board tpp_link)
+    tpp_link_host_test(memory_connect_test memory/connect_test.cc tpp_link_memory tpp_link)
+    tpp_link_host_test(udp_connect_test udp/connect_test.cc tpp_link_udp tpp_link)
+    tpp_link_host_test(udp_defaults_test udp/defaults_test.cc tpp_link_udp tpp_link)
+    tpp_link_host_test(serial_connect_test serial/connect_test.cc tpp_link_serial tpp_link)
+  endif()
 endif()
 
-if(TPP_BUILD_TESTS AND GTest_FOUND)
+if(TPP_BUILD_TESTS AND GTest_FOUND AND TARGET tpp_link_board)
   # Tests: name, source, libraries. The pump test supplies fake core entry points, so it links no core.
   tpp_link_host_test(pair_test memory/pair_test.cc tpp_link_memory)
   tpp_link_host_test(udp_test udp/udp_test.cc tpp_link_udp)
   tpp_link_host_test(pty_test serial/pty_test.cc tpp_link_serial)
   tpp_link_host_test(pump_test shared/pump_test.cc tpp_link_shared tpp_link_memory)
-elseif(TPP_BUILD_TESTS)
+elseif(TPP_BUILD_TESTS AND NOT GTest_FOUND)
   message(STATUS "host tests: googletest not found, only the host libraries are built")
 endif()

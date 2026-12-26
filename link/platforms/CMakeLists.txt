@@ -1,5 +1,7 @@
-# The platform layer (api.md section 7.1): the OS port and the board. Added from link/CMakeLists.txt before the drivers.
-# The libraries are for a computer; the tests need nothing but what the stand-in of googletest offers.
+# The platform layer (api.md section 7.1): the OS port and the board of the build, chosen by -DTPP_LINK_BOARD=<board> (default host).
+# boards/<board>/board.cmake names the OS port and the sources, as a function call each, and registers the tests of the board. With a value that has
+# no such file only what needs no OS is built: no tpp_link_os and no tpp_link_board target, so the drivers udp, serial and memory (and what uses them) are left out.
+# Added from link/CMakeLists.txt before the drivers.
 function(tpp_link_platform name)
   cmake_parse_arguments(L "" "" "SOURCES;INCLUDES;DEFINES" ${ARGN})
   add_library(${name} STATIC ${L_SOURCES})
@@ -8,25 +10,9 @@ function(tpp_link_platform name)
   target_link_libraries(${name} PUBLIC tpp_link_headers PRIVATE tpp_link_warnings)
 endfunction()
 
-tpp_link_platform(tpp_link_os SOURCES os/posix/os.c)
-tpp_link_platform(tpp_link_board SOURCES boards/host/board.c INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/boards/host")
-
-if(TPP_BUILD_TESTS)
-  find_package(Threads REQUIRED)
-  # board.c again with another source in place of /dev/urandom and its function under another name: a source that fails.
-  foreach(case missing empty zeros)
-    if(case STREQUAL "missing")
-      set(path "/nonexistent/urandom")
-    elseif(case STREQUAL "empty")
-      set(path "/dev/null")
-    else()
-      set(path "/dev/zero")
-    endif()
-    tpp_link_platform(tpp_link_board_fail_${case} SOURCES boards/host/board.c INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/boards/host"
-      DEFINES "TPP_BOARD_HOST_RANDOM=\"${path}\"" tpp_board_nonce=tpp_board_nonce_${case}
-              tpp_board_uarts=tpp_board_uarts_${case} tpp_board_uart_count=tpp_board_uart_count_${case})
-  endforeach()
-  tpp_link_host_test(os_test os/posix/os_test.cc tpp_link_os Threads::Threads)
-  tpp_link_host_test(board_test boards/host/board_test.cc tpp_link_board)
-  tpp_link_host_test(board_fail_test boards/host/board_fail_test.cc tpp_link_board_fail_missing tpp_link_board_fail_empty tpp_link_board_fail_zeros)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
+  include("${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
+else()
+  message(STATUS "board ${TPP_LINK_BOARD}: no boards/${TPP_LINK_BOARD}/board.cmake, so only what needs no OS is built")
 endif()

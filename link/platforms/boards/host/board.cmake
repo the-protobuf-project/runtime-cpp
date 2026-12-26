@@ -1,0 +1,24 @@
+# The board "host" (a computer): the posix OS port, the board's nonce source and their tests. Included by link/platforms/CMakeLists.txt
+# when TPP_LINK_BOARD is host; the paths are those of link/platforms, and tpp_link_platform is defined there. A new board writes its own file of this name.
+tpp_link_platform(tpp_link_os SOURCES os/posix/os.c)
+tpp_link_platform(tpp_link_board SOURCES boards/host/board.c INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/boards/host")
+
+if(TPP_BUILD_TESTS)
+  find_package(Threads REQUIRED)
+  # board.c again with another source in place of /dev/urandom and its function under another name: a source that fails.
+  foreach(case missing empty zeros)
+    if(case STREQUAL "missing")
+      set(path "/nonexistent/urandom")
+    elseif(case STREQUAL "empty")
+      set(path "/dev/null")
+    else()
+      set(path "/dev/zero")
+    endif()
+    tpp_link_platform(tpp_link_board_fail_${case} SOURCES boards/host/board.c INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/boards/host"
+      DEFINES "TPP_BOARD_HOST_RANDOM=\"${path}\"" tpp_board_nonce=tpp_board_nonce_${case}
+              tpp_board_uarts=tpp_board_uarts_${case} tpp_board_uart_count=tpp_board_uart_count_${case})
+  endforeach()
+  tpp_link_host_test(os_test os/posix/os_test.cc tpp_link_os Threads::Threads)
+  tpp_link_host_test(board_test boards/host/board_test.cc tpp_link_board)
+  tpp_link_host_test(board_fail_test boards/host/board_fail_test.cc tpp_link_board_fail_missing tpp_link_board_fail_empty tpp_link_board_fail_zeros)
+endif()

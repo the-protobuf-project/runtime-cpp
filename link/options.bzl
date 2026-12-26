@@ -5,6 +5,10 @@ bazel build --//link:calls=false      leaves calls (REQUEST, REPLY, CANCEL) out;
 bazel build --//link:stream=false     leaves the stream binding (COBS frame, frame splitter) out.
 All three are on by default. What the core does with an option off is in link/include/tpp/link/core/state.h; tests that need an option are marked with needs_features
 in link/options.bzl.
+
+The board of the build is a flag of its own, defined in link/platforms/BUILD.bazel:
+bazel build --//link/platforms:board=host   picks the OS port and the board of a computer (the default); with any other value only what needs no OS is built.
+(CMake: -DTPP_LINK_BOARD=host, see link/CMakeLists.txt.)
 """
 
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
