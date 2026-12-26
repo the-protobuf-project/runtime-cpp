@@ -64,6 +64,9 @@ int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, 
     }
     tpp_link_config c = *config;
     c.transport_flags = flags; /* the facts of the transport, not the requirements */
+    if (c.nonce == NULL) {
+        c.nonce = tpp_host_nonce; /* a host has a random source; the core asks it for the restarts too */
+    }
     uint32_t state = 0u, rx = 0u, tx = 0u;
     if (!pieces(&c, flags, &state, &rx, &tx)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -81,8 +84,8 @@ int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, 
     conn->struct_size = (uint32_t)sizeof *conn;
     conn->abi_version = TPP_LINK_ABI_VERSION;
     conn->link = link;
-    conn->nonce = config->nonce;
-    conn->nonce_user = config->user;
+    conn->nonce = c.nonce;
+    conn->nonce_user = c.user;
     conn->pump.cfg.link = link;
     conn->pump.cfg.rx_buf = m + up8(state);
     conn->pump.cfg.rx_cap = rx;
@@ -157,13 +160,6 @@ void tpp_link_conn_close(tpp_link_conn *conn) {
     memset(conn, 0, sizeof *conn);
 }
 
-/* The nonce of the first handshake: the application's source, else a mix of the clock and the address of the conn. */
-static uint32_t first_nonce(tpp_link_conn *conn, uint64_t now_ms) {
-    uint32_t n = conn->nonce != NULL ? conn->nonce(conn->nonce_user)
-                                     : ((uint32_t)now_ms * 0x9E3779B1u) ^ (uint32_t)((uintptr_t)conn >> 3);
-    return n == 0u ? 1u : n;
-}
-
 int32_t tpp_link_conn_step(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms) {
     if (conn == NULL || conn->link == NULL || conn->pump.ops.send == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -171,8 +167,15 @@ int32_t tpp_link_conn_step(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_
     conn->last_ms = now_ms;
     int32_t first = TPP_LINK_OK;
     if (conn->started == 0u) {
+        if (conn->nonce == NULL) {
+            return TPP_LINK_E_INVALID_ARGUMENT; /* a driver left the source out: nothing is started, nothing is made up */
+        }
+        const uint32_t nonce = conn->nonce(conn->nonce_user);
+        if (nonce == 0u) {
+            return TPP_LINK_E_IO; /* the source had no value: the next step asks again */
+        }
         conn->started = 1u;
-        first = tpp_link_transport_up(conn->link, first_nonce(conn, now_ms), now_ms);
+        first = tpp_link_transport_up(conn->link, nonce, now_ms);
     }
     int32_t rc = tpp_host_pump_step(&conn->pump, now_ms);
     if (first == TPP_LINK_OK) {

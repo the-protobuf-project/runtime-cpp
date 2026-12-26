@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 
+#include "link/drivers/shared/nonce.h"
 #include "link/drivers/shared/pump.h"
 #include "tpp/link.h"
 #include "tpp/link/transport.h"
@@ -34,7 +35,7 @@ typedef struct tpp_link_conn {
     uint32_t struct_size, abi_version;   /* sizeof and TPP_LINK_ABI_VERSION, written by the factory; 0 while empty */
     tpp_link *link;                      /* the link in the caller's memory; NULL for a conn that only holds a transport (C++) */
     void *nonce_user;                    /* config.user, for nonce */
-    uint32_t (*nonce)(void *user);       /* config.nonce, or NULL: the first handshake then takes a value of the clock */
+    uint32_t (*nonce)(void *user);       /* config.nonce, or tpp_host_nonce when it was NULL; NULL only in a conn a driver built wrongly */
     void (*close_fn)(void *state);       /* the driver's close, given the slot; run by tpp_link_conn_close when owned */
     uint8_t *line;                       /* one more wire unit of the caller's memory, for a driver that buffers (serial); or NULL */
     uint64_t last_ms;                    /* the time of the latest step: the time of the CLOSE that closing sends */
@@ -63,6 +64,9 @@ tpp_link *tpp_link_conn_link(const tpp_link_conn *conn);
 /**
  * One step of the application loop for any transport: the first step starts the handshake; then receive, tick and send. *next_ms (may be NULL)
  * is when to come back (now_ms + 1 while a unit is held back, else tpp_link_next_deadline). Returns OK, or the first negative error met.
+ * The nonce of the first handshake is asked of conn->nonce, the source of the configuration (tpp_host_nonce when it gave none). Nothing is made up:
+ * a conn with no source at all is a driver's fault and the first step answers INVALID_ARGUMENT, and a source that gives 0 has no value and the
+ * first step answers IO; in both the handshake is not started, the link is not touched and the next step tries again.
  */
 int32_t tpp_link_conn_step(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms);
 
@@ -79,7 +83,9 @@ void tpp_link_conn_close(tpp_link_conn *conn);
  * First part of a factory. Zeroes conn, then checks the configuration against the transport's facts: ORDERED and RELIABLE in config.transport_flags are
  * required, so a missing one is UNSUPPORTED and goes to *missing when it is not NULL, and so is a config.mtu above mtu. BOUNDARIES and INTEGRITY are never
  * required: Link adds the framing and the checksum itself. Cuts memory into the link state, the
- * receive and send buffers and conn->line, and starts the link with flags and config.mtu. The conn is then begun and owns nothing; undo it with tpp_link_conn_close.
+ * receive and send buffers and conn->line, and starts the link with flags and config.mtu. The nonce source is config.nonce, or tpp_host_nonce (link/drivers/shared/nonce.h,
+ * the operating system's generator) when it is NULL: the conn and the core, which asks it for every restart of the handshake, are given the same one.
+ * The conn is then begun and owns nothing; undo it with tpp_link_conn_close.
  * INVALID_ARGUMENT (null, bad configuration, memory not aligned), ABI_MISMATCH, BUFFER_TOO_SMALL or what tpp_link_init says. On failure conn is zeroed.
  */
 int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, uint32_t mtu, uint32_t flags, uint32_t *missing,

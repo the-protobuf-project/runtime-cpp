@@ -42,6 +42,19 @@ tpp_cc_test(
     ],
 )
 
+# The nonce of a conn: the host's by default, the configuration's as it is, none at all refused.
+tpp_cc_test(
+    name = "nonce_test",
+    size = "small",
+    srcs = ["nonce_test.cc"],
+    deps = [
+        ":conn",
+        "//link",
+        "//link:state",
+        "//link/tests/support:api",
+    ],
+)
+
 tpp_cc_test(
     name = "storage_test",
     size = "small",
