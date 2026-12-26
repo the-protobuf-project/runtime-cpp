@@ -166,6 +166,7 @@ tpp_c_library(
         "src/tpp/link/core/api_cfg.c",
         "src/tpp/link/core/api_io.c",
         "src/tpp/link/core/api_msg.c",
+        "src/tpp/link/core/api_strm.c",
     ],
     visibility = ["//visibility:public"],
     deps = [

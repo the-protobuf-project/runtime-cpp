@@ -6,6 +6,7 @@
 
 #include "gtest/gtest.h"
 #include "tpp/link.h"
+#include "tpp/link/core/options.h"
 
 #ifndef TPP_LINK_CALLS
 #error "TPP_LINK_CALLS is set by the tpp_link_state target: depend on it"

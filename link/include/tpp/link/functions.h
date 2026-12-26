@@ -84,6 +84,31 @@ int32_t tpp_link_cancel(tpp_link *l, uint32_t call_id, uint64_t now_ms);
 /** Answer a served call; status 0..16 (else INVALID_ARGUMENT); payload is the response when 0, else optional detail. NOT_FOUND: no such call. */
 int32_t tpp_link_reply(tpp_link *l, uint32_t call_id, int32_t status, const uint8_t *payload, uint32_t len, uint64_t now_ms);
 
+/** The two ends of a call, for the side argument of tpp_link_consume: the caller (the table of issued calls) and the callee (the table of served calls). */
+#define TPP_LINK_SIDE_CALLER 0u
+/** The callee end of a call: see TPP_LINK_SIDE_CALLER. */
+#define TPP_LINK_SIDE_CALLEE 1u
+
+/**
+ * Send an ITEM of the request stream of an issued call (ABI 1.1, spec.md section 7.7); the payload is copied. Local results, in this order: INVALID_ARGUMENT (a
+ * payload that is NULL with a length, or an item after the END of the call), NOT_FOUND (the call is not open at this side), NOT_OPEN, UNSUPPORTED (the
+ * stream_window of either side is 0), TOO_LARGE, NO_CODEC, WOULD_BLOCK (no credit, the channel's position is held, or no slot; CAN_SEND follows).
+ */
+int32_t tpp_link_send_item(tpp_link *l, uint32_t call_id, const uint8_t *payload, uint32_t len, uint64_t now_ms);
+
+/** Close the request stream of an issued call with an END (ABI 1.1); OK means accepted: it goes behind the last item. A second END is INVALID_ARGUMENT; the other results are those of tpp_link_send_item. */
+int32_t tpp_link_end(tpp_link *l, uint32_t call_id, uint64_t now_ms);
+
+/** Send an RITEM of the reply stream of a served call (ABI 1.1); the payload is copied. The results are those of tpp_link_send_item, NOT_FOUND for a call that is not being handled (a call that is open only as an issued call included). */
+int32_t tpp_link_send_ritem(tpp_link *l, uint32_t call_id, const uint8_t *payload, uint32_t len, uint64_t now_ms);
+
+/**
+ * The application takes n items of the incoming stream of a call (ABI 1.1): the RITEMs at the caller (side TPP_LINK_SIDE_CALLER), the ITEMs at the callee. Delivery
+ * never consumes. INVALID_ARGUMENT for n 0, NOT_FOUND when the call is not open at that side, INVALID_ARGUMENT when n is more than the items delivered and not
+ * yet consumed; else OK, and a grant to the sender is built when enough credit is free.
+ */
+int32_t tpp_link_consume(tpp_link *l, uint32_t side, uint32_t call_id, uint32_t n, uint64_t now_ms);
+
 /** PING on channel 0, empty payload, allowed in ESTABLISHED and OPEN; on_result (may be NULL) runs once with call_id 0. */
 int32_t tpp_link_ping(tpp_link *l, void *user, void (*on_result)(void *user, const tpp_link_result *r), uint64_t now_ms);
 

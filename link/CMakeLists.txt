@@ -139,7 +139,7 @@ tpp_core_group(tpp_link_io
 # The core: the public entry points. Link this one.
 tpp_core_group(tpp_link
   SOURCES "${tpp_src}/link/core/api.c" "${tpp_src}/link/core/api_cfg.c" "${tpp_src}/link/core/api_io.c"
-          "${tpp_src}/link/core/api_msg.c"
+          "${tpp_src}/link/core/api_msg.c" "${tpp_src}/link/core/api_strm.c"
   DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_io tpp_link_packet tpp_link_session tpp_link_state)
 
 add_library(tpp::link ALIAS tpp_link) # the names an application uses, in the namespace of the runtime
