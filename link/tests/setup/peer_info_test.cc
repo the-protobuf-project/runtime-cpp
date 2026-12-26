@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "tests/setup/rig.h"
+#include "link/tests/setup/rig.h"
 
 namespace tpp_test {
 namespace {

@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <string>
 
-#include "tests/setup/rig.h"
+#include "link/tests/setup/rig.h"
 
 namespace tpp_test {
 

@@ -6,7 +6,7 @@
 #include <deque>
 #include <string>
 
-#include "host/soak/rng.h"
+#include "link/tests/soak/rng.h"
 
 namespace tpp_soak {
 

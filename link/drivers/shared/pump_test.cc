@@ -5,9 +5,9 @@
 #include <vector>
 
 #include "gtest/gtest.h"
-#include "host/pair/pair.h"
-#include "host/pump/pump.h"
-#include "host/testing/support.h"
+#include "link/drivers/memory/pair.h"
+#include "link/drivers/shared/pump.h"
+#include "link/tests/support/host.h"
 
 namespace {
 

@@ -6,7 +6,7 @@
 #include <signal.h>
 #include <string>
 
-#include "host/interop/run.h"
+#include "link/tests/interop/run.h"
 
 namespace {
 /// Prints the usage and returns the exit code of a bad command line.

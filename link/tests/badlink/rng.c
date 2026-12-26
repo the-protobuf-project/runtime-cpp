@@ -1,5 +1,5 @@
 /* splitmix64 generator; see rng.h. */
-#include "host/badlink/rng.h"
+#include "link/tests/badlink/rng.h"
 
 uint32_t tpp_host_rng_next(uint64_t *state) {
     *state += 0x9E3779B97F4A7C15u;

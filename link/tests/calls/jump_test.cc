@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
-#include "tests/calls/rig.h"
+#include "link/tests/calls/rig.h"
 
 namespace tpp_test {
 namespace {

@@ -1,8 +1,8 @@
 // Setting up the real-time peer on its init command: link, socket, bad link and pump; see rt_peer.h.
 #include <cstdio>
 
-#include "host/interop/rt_peer.h"
-#include "host/soak/rng.h"
+#include "link/tests/interop/rt_peer.h"
+#include "link/tests/soak/rng.h"
 
 namespace tpp_interop {
 

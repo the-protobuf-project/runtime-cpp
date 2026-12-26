@@ -6,8 +6,8 @@
 #include <cstdio>
 #include <vector>
 
-#include "host/pair/pair.h"
-#include "host/pump/pump.h"
+#include "link/drivers/memory/pair.h"
+#include "link/drivers/shared/pump.h"
 #include "tpp/link.h"
 
 namespace {

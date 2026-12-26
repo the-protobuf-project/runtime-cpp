@@ -2,8 +2,8 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "tests/features.h"
-#include "tests/support.h"
+#include "link/tests/support/features.h"
+#include "link/tests/support/support.h"
 #include "tpp/link.h"
 
 namespace {

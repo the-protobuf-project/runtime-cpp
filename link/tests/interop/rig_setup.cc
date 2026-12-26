@@ -1,8 +1,8 @@
 // Starting and ending a lockstep run: the peers, the bad links, reboots and counters; see rig.h.
-#include "host/interop/rig.h"
+#include "link/tests/interop/rig.h"
 
-#include "host/interop/lp.h"
-#include "host/soak/rng.h"
+#include "link/tests/interop/lp.h"
+#include "link/tests/soak/rng.h"
 
 namespace tpp_interop {
 namespace {

@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "fuzz/packet_check.h"
+#include "link/fuzz/packet_check.h"
 
 /** Runs the packet checks on one input; the return value is always 0. */
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {

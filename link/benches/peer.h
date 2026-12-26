@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "host/pump/pump.h"
+#include "link/drivers/shared/pump.h"
 #include "tpp/link.h"
 
 namespace tpp_bench {

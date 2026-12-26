@@ -10,7 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "fuzz/fuzz_util.h"
+#include "link/fuzz/fuzz_util.h"
 
 namespace tpp_fuzz {
 

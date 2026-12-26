@@ -1,5 +1,5 @@
 // The real-time peer: its loop, its command queue and its clock; see rt_peer.h and docs/interop.md section 6.
-#include "host/interop/rt_peer.h"
+#include "link/tests/interop/rt_peer.h"
 
 #include <poll.h>
 #include <unistd.h>
@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cstdio>
 
-#include "host/interop/lp.h"
+#include "link/tests/interop/lp.h"
 
 namespace tpp_interop {
 namespace {

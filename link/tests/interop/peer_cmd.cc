@@ -1,8 +1,8 @@
 // The command interpreter of a peer; see peer_cmd.h and docs/interop.md section 3.
-#include "host/interop/peer_cmd.h"
+#include "link/tests/interop/peer_cmd.h"
 
-#include "host/interop/lp.h"
-#include "host/interop/peer_parse.h"
+#include "link/tests/interop/lp.h"
+#include "link/tests/interop/peer_parse.h"
 
 namespace tpp_interop {
 

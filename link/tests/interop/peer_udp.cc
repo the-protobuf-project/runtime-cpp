@@ -1,11 +1,11 @@
 // The command line of the real-time mode of the peer; see peer_udp.h.
-#include "host/interop/peer_udp.h"
+#include "link/tests/interop/peer_udp.h"
 
 #include <cstdio>
 #include <cstring>
 
-#include "host/interop/lp.h"
-#include "host/interop/rt_peer.h"
+#include "link/tests/interop/lp.h"
+#include "link/tests/interop/rt_peer.h"
 
 namespace tpp_interop {
 namespace {

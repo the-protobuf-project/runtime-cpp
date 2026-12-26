@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
-#include "tests/messages/rig.h"
+#include "link/tests/messages/rig.h"
 
 extern "C" {
 #include "tpp/link/core/events.h"

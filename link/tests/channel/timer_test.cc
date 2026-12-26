@@ -3,8 +3,8 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "tests/channel/fake_messages.h"
-#include "tests/setup/rig.h"
+#include "link/tests/channel/fake_messages.h"
+#include "link/tests/setup/rig.h"
 
 namespace tpp_test {
 

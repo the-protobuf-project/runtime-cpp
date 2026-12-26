@@ -1,6 +1,6 @@
-// Skips that follow the build options TPP_LINK_CALLS and TPP_LINK_STREAM (src/tpp/link/core/state.h): with an option 0 the core leaves the feature
+// Skips that follow the build options TPP_LINK_CALLS and TPP_LINK_STREAM (link/include/tpp/link/core/state.h): with an option 0 the core leaves the feature
 // out and its public functions return TPP_LINK_E_UNSUPPORTED, so a test case that needs it cannot pass. Every other case of a test stays active.
-// A test file that is only about one feature is left out of the build instead (needs_features in bazel/defs.bzl, "if(TPP_LINK_...)" in CMake).
+// A test file that is only about one feature is left out of the build instead (needs_features in tools/bazel/defs.bzl, "if(TPP_LINK_...)" in CMake).
 #ifndef TPP_TESTS_FEATURES_H_
 #define TPP_TESTS_FEATURES_H_
 

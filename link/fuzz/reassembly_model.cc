@@ -1,5 +1,5 @@
 // The model of the reassembly fuzz target (see reassembly_model.h).
-#include "fuzz/reassembly_model.h"
+#include "link/fuzz/reassembly_model.h"
 
 #include <algorithm>
 

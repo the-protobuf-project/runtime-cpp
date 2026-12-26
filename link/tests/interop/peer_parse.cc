@@ -1,10 +1,10 @@
 // The grammar of a command line of "linkpeer 1"; see peer_parse.h.
-#include "host/interop/peer_parse.h"
+#include "link/tests/interop/peer_parse.h"
 
 #include <algorithm>
 #include <cstring>
 
-#include "host/interop/lp.h"
+#include "link/tests/interop/lp.h"
 
 namespace tpp_interop {
 namespace {

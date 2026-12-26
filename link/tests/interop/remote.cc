@@ -1,9 +1,9 @@
 // A peer process as the orchestrator sees it; see remote.h.
-#include "host/interop/remote.h"
+#include "link/tests/interop/remote.h"
 
 #include <cinttypes>
 
-#include "host/interop/lp.h"
+#include "link/tests/interop/lp.h"
 
 namespace tpp_interop {
 namespace {

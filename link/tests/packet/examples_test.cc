@@ -2,8 +2,8 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "tests/features.h"
-#include "tests/packet/pkt.h"
+#include "link/tests/support/features.h"
+#include "link/tests/packet/pkt.h"
 #include "tpp/link/frame/cobs.h"
 #include "tpp/link/frame/crc32.h"
 

@@ -4,9 +4,9 @@
 #include <chrono>
 #include <thread>
 
-#include "host/interop/lp.h"
-#include "host/interop/rt_run.h"
-#include "host/soak/rng.h"
+#include "link/tests/interop/lp.h"
+#include "link/tests/interop/rt_run.h"
+#include "link/tests/soak/rng.h"
 
 namespace tpp_interop {
 

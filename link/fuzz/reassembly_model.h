@@ -11,7 +11,7 @@
 #include <map>
 #include <vector>
 
-#include "fuzz/reassembly_wire.h"
+#include "link/fuzz/reassembly_wire.h"
 
 namespace tpp_fuzz {
 

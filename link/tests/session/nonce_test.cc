@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "tests/session/rig.h"
+#include "link/tests/session/rig.h"
 
 namespace {
 

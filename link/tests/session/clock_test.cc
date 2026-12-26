@@ -3,8 +3,8 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "tests/features.h"
-#include "tests/session/rig.h"
+#include "link/tests/support/features.h"
+#include "link/tests/session/rig.h"
 
 namespace {
 

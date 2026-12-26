@@ -1,6 +1,6 @@
 // Typed topics: a publish (best effort and acknowledged) arrives through a codec; what the publisher learns when the peer cannot take it.
 #include "rig.hpp"
-#include "tests/features.h"
+#include "link/tests/support/features.h"
 #include "thermo_codec.hpp"
 
 namespace tpp_test {

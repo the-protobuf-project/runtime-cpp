@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "host/interop/proc.h"
+#include "link/tests/interop/proc.h"
 
 namespace tpp_interop {
 

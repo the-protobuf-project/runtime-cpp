@@ -1,7 +1,7 @@
 // The bad link on the receive side: identity, drop, delay in virtual time, small buffer.
 #include <cstdint>
 
-#include "host/badlink/bad_support.h"
+#include "link/tests/badlink/bad_support.h"
 
 namespace {
 

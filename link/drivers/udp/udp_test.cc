@@ -4,8 +4,8 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "host/testing/support.h"
-#include "host/udp/udp.h"
+#include "link/tests/support/host.h"
+#include "link/drivers/udp/udp.h"
 
 namespace {
 

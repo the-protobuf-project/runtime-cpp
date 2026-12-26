@@ -9,12 +9,12 @@
 #include <string>
 #include <vector>
 
-#include "host/badlink/badlink.h"
-#include "host/interop/peer_link.h"
-#include "host/interop/peer_parse.h"
-#include "host/pump/pump.h"
-#include "host/soak/profile.h"
-#include "host/udp/udp.h"
+#include "link/tests/badlink/badlink.h"
+#include "link/tests/interop/peer_link.h"
+#include "link/tests/interop/peer_parse.h"
+#include "link/drivers/shared/pump.h"
+#include "link/tests/soak/profile.h"
+#include "link/drivers/udp/udp.h"
 
 namespace tpp_interop {
 

@@ -1,8 +1,8 @@
 // The event lines of the peers as ledger entries; see sink.h.
-#include "host/interop/sink.h"
+#include "link/tests/interop/sink.h"
 
-#include "host/interop/lp.h"
-#include "host/soak/rng.h"
+#include "link/tests/interop/lp.h"
+#include "link/tests/soak/rng.h"
 
 namespace tpp_interop {
 namespace {

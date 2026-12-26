@@ -1,7 +1,7 @@
 // CheckHead and CheckPacket: message headers, the varint reader and writer, and the fragment room, on arbitrary bytes.
 #include <algorithm>
 
-#include "fuzz/packet_check.h"
+#include "link/fuzz/packet_check.h"
 #include "tpp/link/core/limits.h"
 #include "tpp/link/core/packet.h"
 

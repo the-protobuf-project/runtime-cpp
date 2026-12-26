@@ -1,8 +1,8 @@
 // One seed in lockstep virtual time against two peer processes; see run.h and docs/interop.md section 4.
 #include <chrono>
 
-#include "host/interop/rig.h"
-#include "host/soak/traffic.h"
+#include "link/tests/interop/rig.h"
+#include "link/tests/soak/traffic.h"
 
 namespace tpp_interop {
 

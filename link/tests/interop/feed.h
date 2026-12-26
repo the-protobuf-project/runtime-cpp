@@ -1,4 +1,4 @@
-// The traffic of a run as a queue per node and channel: an item waits until the send call accepts it (head of line), as in host/soak/traffic.h,
+// The traffic of a run as a queue per node and channel: an item waits until the send call accepts it (head of line), as in link/tests/soak/traffic.h,
 // but the send is a function of the caller (a command to a peer process), not a method of the soak's Node.
 #ifndef TPP_HOST_INTEROP_FEED_H_
 #define TPP_HOST_INTEROP_FEED_H_
@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "host/soak/traffic.h"
+#include "link/tests/soak/traffic.h"
 
 namespace tpp_interop {
 

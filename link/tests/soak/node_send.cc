@@ -1,5 +1,5 @@
 // Starting a message from a node; see node.h.
-#include "host/soak/node.h"
+#include "link/tests/soak/node.h"
 
 namespace tpp_soak {
 

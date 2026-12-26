@@ -1,7 +1,7 @@
 // CheckBuild: the builders on arbitrary fields. Whatever they accept, the parser reads back; whatever the capacity, they stay in it.
 #include <cstring>
 
-#include "fuzz/packet_check.h"
+#include "link/fuzz/packet_check.h"
 #include "tpp/link/core/limits.h"
 #include "tpp/link/core/packet.h"
 

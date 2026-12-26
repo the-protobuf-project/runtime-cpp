@@ -4,8 +4,8 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "host/bench/bench.h"
-#include "host/bench/flags.h"
+#include "link/benches/bench.h"
+#include "link/benches/flags.h"
 
 int main(int argc, char** argv) {
   std::uint32_t messages = 20000;

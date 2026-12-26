@@ -8,8 +8,8 @@
 #include <vector>
 
 #include "gtest/gtest.h"
-#include "host/badlink/badlink.h"
-#include "host/testing/support.h"
+#include "link/tests/badlink/badlink.h"
+#include "link/tests/support/host.h"
 
 namespace host_test {
 

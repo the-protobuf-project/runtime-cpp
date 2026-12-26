@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <cstring>
 
-#include "host/badlink/badlink.h"
+#include "link/tests/badlink/badlink.h"
 
 namespace tpp_soak {
 

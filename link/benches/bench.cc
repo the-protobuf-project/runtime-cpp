@@ -1,12 +1,12 @@
 // The benchmark of one cell; see bench.h.
-#include "host/bench/bench.h"
+#include "link/benches/bench.h"
 
 #include <algorithm>
 #include <cstring>
 #include <vector>
 
-#include "host/bench/peer.h"
-#include "host/pair/pair.h"
+#include "link/benches/peer.h"
+#include "link/drivers/memory/pair.h"
 
 namespace tpp_bench {
 namespace {

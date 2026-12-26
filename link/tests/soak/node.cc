@@ -1,5 +1,5 @@
 // One end of the soak; see node.h.
-#include "host/soak/node.h"
+#include "link/tests/soak/node.h"
 
 #include <cstring>
 

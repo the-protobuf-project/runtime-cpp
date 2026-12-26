@@ -1,6 +1,6 @@
 // Smoke test of the benchmark: a small cell of each mode delivers every message intact.
 #include "gtest/gtest.h"
-#include "host/bench/bench.h"
+#include "link/benches/bench.h"
 
 /// Acknowledged and best-effort messages cross a clean pair in fragments (packet 20, message 200) and whole (packet 244, message 16).
 TEST(Bench, SmallCells) {

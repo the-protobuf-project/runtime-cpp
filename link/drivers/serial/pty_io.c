@@ -4,7 +4,7 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "host/pty/pty.h"
+#include "link/drivers/serial/pty.h"
 
 /* True for the errors that mean the other side is gone. */
 static int is_hangup(int e) {

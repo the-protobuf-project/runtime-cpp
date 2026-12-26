@@ -1,10 +1,10 @@
 // The lockstep rig: commands to the peers, their events into the ledger, units through the bad links; see rig.h.
-#include "host/interop/rig.h"
+#include "link/tests/interop/rig.h"
 
 #include <algorithm>
 
-#include "host/interop/lp.h"
-#include "host/soak/rng.h"
+#include "link/tests/interop/lp.h"
+#include "link/tests/soak/rng.h"
 
 namespace tpp_interop {
 

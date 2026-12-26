@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "fuzz/stream_check.h"
+#include "link/fuzz/stream_check.h"
 
 /** Runs the stream checks on one input; the return value is always 0. */
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {

@@ -4,7 +4,7 @@
 #include <cstring>
 
 #include "gtest/gtest.h"
-#include "tests/support.h"
+#include "link/tests/support/support.h"
 #include "tpp/link.h"
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/state.h"

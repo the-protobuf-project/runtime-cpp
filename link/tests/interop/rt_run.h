@@ -10,11 +10,11 @@
 #include <tuple>
 #include <vector>
 
-#include "host/interop/feed.h"
-#include "host/interop/proc.h"
-#include "host/interop/run.h"
-#include "host/interop/sink.h"
-#include "host/soak/ledger.h"
+#include "link/tests/interop/feed.h"
+#include "link/tests/interop/proc.h"
+#include "link/tests/interop/run.h"
+#include "link/tests/interop/sink.h"
+#include "link/tests/soak/ledger.h"
 
 namespace tpp_interop {
 

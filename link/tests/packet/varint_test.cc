@@ -2,7 +2,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "tests/frame/hex.h"
+#include "link/tests/frame/hex.h"
 #include "tpp/link/core/packet.h"
 
 namespace {

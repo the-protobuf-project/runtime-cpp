@@ -1,5 +1,5 @@
 // The other steps of the scripted peer: ACKs, raw bytes, the clock, poll, publish, HELLO (see reassembly_script.h).
-#include "fuzz/reassembly_script.h"
+#include "link/fuzz/reassembly_script.h"
 
 namespace tpp_fuzz {
 namespace {

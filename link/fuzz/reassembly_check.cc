@@ -1,9 +1,9 @@
 // CheckReassembly: a link brought to OPEN by a scripted peer, then driven by the input (see reassembly_check.h).
-#include "fuzz/reassembly_check.h"
+#include "link/fuzz/reassembly_check.h"
 
 #include <cstdio>
 
-#include "fuzz/reassembly_script.h"
+#include "link/fuzz/reassembly_script.h"
 
 namespace tpp_fuzz {
 namespace {

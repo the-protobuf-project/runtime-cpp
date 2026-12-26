@@ -1,5 +1,5 @@
 // The worked examples of spec.md section 16 (see examples.h).
-#include "fuzz/examples.h"
+#include "link/fuzz/examples.h"
 
 namespace tpp_fuzz {
 

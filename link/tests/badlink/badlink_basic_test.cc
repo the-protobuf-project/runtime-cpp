@@ -1,7 +1,7 @@
 // The bad link on the send side: identity, drop, corruption, backpressure, errors, bounds.
 #include <cstdint>
 
-#include "host/badlink/bad_support.h"
+#include "link/tests/badlink/bad_support.h"
 
 namespace {
 

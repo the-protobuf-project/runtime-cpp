@@ -1,5 +1,5 @@
 // Messages and calls of a peer: publish, call, cancel, reply, ping and the transport side; see peer_link.h.
-#include "host/interop/peer_link.h"
+#include "link/tests/interop/peer_link.h"
 
 namespace tpp_interop {
 

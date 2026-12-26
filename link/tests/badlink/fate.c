@@ -1,8 +1,8 @@
 /* The fates of one unit in the bad link: drop, corrupt, repeat, reorder, delay; see badlink.h. */
 #include <string.h>
 
-#include "host/badlink/impl.h"
-#include "host/badlink/rng.h"
+#include "link/tests/badlink/impl.h"
+#include "link/tests/badlink/rng.h"
 
 /* Let the held unit go: it is ready at due_ms, after everything stored so far. */
 static void release_held(tpp_host_bad *b, uint64_t due_ms) {

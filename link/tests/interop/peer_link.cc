@@ -1,8 +1,8 @@
 // The link of a peer: build, session control and the callbacks; see peer_link.h.
-#include "host/interop/peer_link.h"
+#include "link/tests/interop/peer_link.h"
 
-#include "host/interop/lp.h"
-#include "host/soak/rng.h"
+#include "link/tests/interop/lp.h"
+#include "link/tests/soak/rng.h"
 
 namespace tpp_interop {
 namespace {

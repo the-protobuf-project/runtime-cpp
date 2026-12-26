@@ -7,7 +7,7 @@
 
 #include <stdint.h>
 
-#include "host/badlink/badlink.h"
+#include "link/tests/badlink/badlink.h"
 
 #ifdef __cplusplus
 extern "C" {

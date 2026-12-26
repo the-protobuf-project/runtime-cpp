@@ -3,7 +3,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "host/soak/sim.h"
+#include "link/tests/soak/sim.h"
 
 namespace {
 /// Prints the usage and returns the exit code of a bad command line.

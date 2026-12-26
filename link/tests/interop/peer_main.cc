@@ -4,9 +4,9 @@
 #include <iostream>
 #include <string>
 
-#include "host/interop/lp.h"
-#include "host/interop/peer_cmd.h"
-#include "host/interop/peer_udp.h"
+#include "link/tests/interop/lp.h"
+#include "link/tests/interop/peer_cmd.h"
+#include "link/tests/interop/peer_udp.h"
 
 namespace {
 /// The fault named on the command line, or kNone.

@@ -1,5 +1,5 @@
 // The scripted peer: the handshake, and the DATA steps (see reassembly_script.h).
-#include "fuzz/reassembly_script.h"
+#include "link/fuzz/reassembly_script.h"
 
 #include <algorithm>
 

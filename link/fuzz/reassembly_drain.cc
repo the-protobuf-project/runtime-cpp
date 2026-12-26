@@ -1,7 +1,7 @@
 // What the link sends and the checks after every step (see reassembly_link.h).
 #include <cstring>
 
-#include "fuzz/reassembly_link.h"
+#include "link/fuzz/reassembly_link.h"
 
 namespace tpp_fuzz {
 namespace {

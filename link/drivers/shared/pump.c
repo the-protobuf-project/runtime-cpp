@@ -1,5 +1,5 @@
 /* One step of the application loop; see pump.h. */
-#include "host/pump/pump.h"
+#include "link/drivers/shared/pump.h"
 
 #include <stddef.h>
 

@@ -6,7 +6,7 @@
 #include <cstdio>
 
 #include "rig.hpp"
-#include "tests/features.h"
+#include "link/tests/support/features.h"
 #include "thermo_codec.hpp"
 
 namespace tpp_test {

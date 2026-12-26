@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
-#include "tests/packet/pkt.h"
+#include "link/tests/packet/pkt.h"
 
 namespace {
 

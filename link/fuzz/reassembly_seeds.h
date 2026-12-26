@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "fuzz/fuzz_util.h"
+#include "link/fuzz/fuzz_util.h"
 
 namespace tpp_fuzz {
 

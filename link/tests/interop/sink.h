@@ -1,4 +1,4 @@
-// Feeds the event lines of the peers into the soak ledger (host/soak/ledger.h): the same checks for the lockstep run and the UDP run.
+// Feeds the event lines of the peers into the soak ledger (link/tests/soak/ledger.h): the same checks for the lockstep run and the UDP run.
 #ifndef TPP_HOST_INTEROP_SINK_H_
 #define TPP_HOST_INTEROP_SINK_H_
 
@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include "host/soak/ledger.h"
+#include "link/tests/soak/ledger.h"
 
 namespace tpp_interop {
 

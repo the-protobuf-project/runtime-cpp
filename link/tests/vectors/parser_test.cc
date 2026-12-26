@@ -183,7 +183,7 @@ TEST(Parser, EveryVectorFileIsListedForARun) {
       found = found || name == base;
     }
     if (!found) {
-      std::fprintf(stderr, "%s is not in tests/vec/vectors.bzl (VECTOR_FILES)\n", base.c_str());
+      std::fprintf(stderr, "%s is not in link/tests/vectors/vectors.bzl (VECTOR_FILES)\n", base.c_str());
     }
     EXPECT_TRUE(found);
   }

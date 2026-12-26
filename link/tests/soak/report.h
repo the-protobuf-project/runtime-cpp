@@ -6,7 +6,7 @@
 #include <cstdio>
 #include <string>
 
-#include "host/soak/ledger.h"
+#include "link/tests/soak/ledger.h"
 
 namespace tpp_soak {
 

@@ -4,8 +4,8 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "host/pty/pty.h"
-#include "host/testing/support.h"
+#include "link/drivers/serial/pty.h"
+#include "link/tests/support/host.h"
 
 namespace {
 

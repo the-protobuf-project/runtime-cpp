@@ -13,7 +13,7 @@
 
 #include <stdint.h>
 
-#include "host/pair/queue.h"
+#include "link/drivers/memory/queue.h"
 #include "tpp/link/transport.h"
 
 #ifdef __cplusplus

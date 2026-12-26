@@ -1,12 +1,12 @@
 // One soak run; see sim.h.
-#include "host/soak/sim.h"
+#include "link/tests/soak/sim.h"
 
 #include <chrono>
 #include <vector>
 
-#include "host/pair/pair.h"
-#include "host/soak/node.h"
-#include "host/soak/traffic.h"
+#include "link/drivers/memory/pair.h"
+#include "link/tests/soak/node.h"
+#include "link/tests/soak/traffic.h"
 
 namespace tpp_soak {
 namespace {

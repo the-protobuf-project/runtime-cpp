@@ -10,8 +10,8 @@
 #include <cstdint>
 #include <vector>
 
-#include "fuzz/reassembly_model.h"
-#include "fuzz/reassembly_wire.h"
+#include "link/fuzz/reassembly_model.h"
+#include "link/fuzz/reassembly_wire.h"
 #include "tpp/link.h"
 
 namespace tpp_fuzz {

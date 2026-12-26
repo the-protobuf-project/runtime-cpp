@@ -4,7 +4,7 @@
 
 #include <string>
 
-#include "host/interop/peer_link.h"
+#include "link/tests/interop/peer_link.h"
 
 namespace tpp_interop {
 

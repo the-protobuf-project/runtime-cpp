@@ -1,6 +1,6 @@
 // Flow: WOULD_BLOCK and the can-send event, a unit the transport refuses, ping, close, and the session lost (every way the tests can reach).
 #include "rig.hpp"
-#include "tests/features.h"
+#include "link/tests/support/features.h"
 #include "thermo_codec.hpp"
 
 namespace tpp_test {

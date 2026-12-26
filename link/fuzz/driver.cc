@@ -23,7 +23,7 @@
 #include <cstring>
 #include <string>
 
-#include "fuzz/inputs.h"
+#include "link/fuzz/inputs.h"
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size);
 

@@ -2,7 +2,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-#include "tests/session/rig.h"
+#include "link/tests/session/rig.h"
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/hello.h"
 #include "tpp/link/core/state.h"

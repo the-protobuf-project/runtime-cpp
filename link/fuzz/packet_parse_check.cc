@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cstring>
 
-#include "fuzz/packet_check.h"
+#include "link/fuzz/packet_check.h"
 #include "tpp/link/core/limits.h"
 #include "tpp/link/core/packet.h"
 

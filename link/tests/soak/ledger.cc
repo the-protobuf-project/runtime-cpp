@@ -1,5 +1,5 @@
 // The checks of the soak; see ledger.h.
-#include "host/soak/ledger.h"
+#include "link/tests/soak/ledger.h"
 
 #include <cstdarg>
 #include <cstdio>

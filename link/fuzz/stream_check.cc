@@ -1,5 +1,5 @@
 // CheckStream: arbitrary chunks into tpp_link_cobs_stream_push, against a model of the splitter of spec.md section 4.4.
-#include "fuzz/stream_check.h"
+#include "link/fuzz/stream_check.h"
 
 #include <algorithm>
 #include <cstring>

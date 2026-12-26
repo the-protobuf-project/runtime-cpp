@@ -1,5 +1,5 @@
 /* In-memory transport pair; see pair.h. */
-#include "host/pair/pair.h"
+#include "link/drivers/memory/pair.h"
 
 #include <stddef.h>
 

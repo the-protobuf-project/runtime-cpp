@@ -2,8 +2,8 @@
 #include <algorithm>
 #include <cstring>
 
-#include "fuzz/packet_check.h"
-#include "fuzz/stream_check.h"
+#include "link/fuzz/packet_check.h"
+#include "link/fuzz/stream_check.h"
 #include "tpp/link/frame/cobs.h"
 #include "tpp/link/frame/crc32.h"
 

@@ -1,5 +1,5 @@
 // The wire side of the reassembly fuzz target (see reassembly_wire.h).
-#include "fuzz/reassembly_wire.h"
+#include "link/fuzz/reassembly_wire.h"
 
 #include <algorithm>
 #include <cstdio>

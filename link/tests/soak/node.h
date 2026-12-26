@@ -7,10 +7,10 @@
 #include <deque>
 #include <vector>
 
-#include "host/badlink/badlink.h"
-#include "host/pump/pump.h"
-#include "host/soak/ledger.h"
-#include "host/soak/profile.h"
+#include "link/tests/badlink/badlink.h"
+#include "link/drivers/shared/pump.h"
+#include "link/tests/soak/ledger.h"
+#include "link/tests/soak/profile.h"
 #include "tpp/link.h"
 
 namespace tpp_soak {

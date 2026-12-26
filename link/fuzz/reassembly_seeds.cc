@@ -1,5 +1,5 @@
 // The seed corpus of the reassembly target (see reassembly_seeds.h and the input format of reassembly_script.h).
-#include "fuzz/reassembly_seeds.h"
+#include "link/fuzz/reassembly_seeds.h"
 
 namespace tpp_fuzz {
 namespace {

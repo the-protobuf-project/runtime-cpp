@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-#include "host/soak/node.h"
+#include "link/tests/soak/node.h"
 
 namespace tpp_soak {
 

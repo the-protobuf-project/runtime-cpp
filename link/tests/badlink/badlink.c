@@ -1,7 +1,7 @@
 /* The bad link: init, ops, advance; see badlink.h. */
 #include <string.h>
 
-#include "host/badlink/impl.h"
+#include "link/tests/badlink/impl.h"
 
 /* Hand every due stored unit to the inner send, in order; stop at the first WOULD_BLOCK. Returns the first hard error. */
 static int32_t drain(tpp_host_bad *b) {

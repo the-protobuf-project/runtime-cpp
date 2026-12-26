@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
-#include "tests/frame/hex.h"
+#include "link/tests/frame/hex.h"
 #include "tpp/link/frame/cobs.h"
 
 namespace {

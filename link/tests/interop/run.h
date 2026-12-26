@@ -6,8 +6,8 @@
 #include <cstdio>
 #include <string>
 
-#include "host/soak/profile.h"
-#include "host/soak/report.h"
+#include "link/tests/soak/profile.h"
+#include "link/tests/soak/report.h"
 
 namespace tpp_interop {
 

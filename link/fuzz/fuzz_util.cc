@@ -1,5 +1,5 @@
 // Failure report and hex text of the fuzz targets (fuzz_util.h).
-#include "fuzz/fuzz_util.h"
+#include "link/fuzz/fuzz_util.h"
 
 #include <cstdio>
 #include <cstdlib>

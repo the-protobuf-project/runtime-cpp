@@ -1,6 +1,6 @@
 // Two links joined by an in-memory queue reach OPEN; the handshake outcomes the application sees (events, peer info).
 #include "rig.hpp"
-#include "tests/features.h"
+#include "link/tests/support/features.h"
 
 namespace tpp_test {
 namespace {

@@ -1,6 +1,6 @@
 // The soak as a test: 3 seeds of the mild profile with 2,000 messages each; every check must hold.
 #include "gtest/gtest.h"
-#include "host/soak/sim.h"
+#include "link/tests/soak/sim.h"
 
 namespace {
 /// Runs seed s of the mild profile.

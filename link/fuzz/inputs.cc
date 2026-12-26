@@ -1,12 +1,12 @@
 // Input generation of the standalone driver (see inputs.h).
-#include "fuzz/inputs.h"
+#include "link/fuzz/inputs.h"
 
 #include <algorithm>
 #include <utility>
 
-#include "fuzz/examples.h"
-#include "fuzz/reassembly_seeds.h"
-#include "fuzz/stream_check.h"
+#include "link/fuzz/examples.h"
+#include "link/fuzz/reassembly_seeds.h"
+#include "link/fuzz/stream_check.h"
 
 namespace tpp_fuzz {
 namespace {

@@ -7,12 +7,12 @@
 #include <string>
 #include <vector>
 
-#include "host/badlink/badlink.h"
-#include "host/interop/feed.h"
-#include "host/interop/remote.h"
-#include "host/interop/run.h"
-#include "host/interop/sink.h"
-#include "host/soak/ledger.h"
+#include "link/tests/badlink/badlink.h"
+#include "link/tests/interop/feed.h"
+#include "link/tests/interop/remote.h"
+#include "link/tests/interop/run.h"
+#include "link/tests/interop/sink.h"
+#include "link/tests/soak/ledger.h"
 
 namespace tpp_interop {
 

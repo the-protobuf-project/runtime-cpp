@@ -1,5 +1,5 @@
 // The child process of the orchestrator; see proc.h.
-#include "host/interop/proc.h"
+#include "link/tests/interop/proc.h"
 
 #include <fcntl.h>
 #include <poll.h>

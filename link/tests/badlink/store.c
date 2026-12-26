@@ -1,7 +1,7 @@
 /* Slot store of the bad link; see impl.h. */
 #include <stddef.h>
 
-#include "host/badlink/impl.h"
+#include "link/tests/badlink/impl.h"
 
 uint8_t *tpp_host_bad_slot_data(const tpp_host_bad *b, uint32_t idx) {
     return b->cfg.data + (size_t)idx * b->cfg.unit_max;

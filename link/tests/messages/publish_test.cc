@@ -4,7 +4,7 @@
 #include <string>
 
 #include "gtest/gtest.h"
-#include "tests/messages/rig.h"
+#include "link/tests/messages/rig.h"
 #include "tpp/link/core/state.h"
 
 namespace tpp_test {

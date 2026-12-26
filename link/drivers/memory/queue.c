@@ -1,5 +1,5 @@
 /* In-memory unit queue over caller memory; see queue.h. */
-#include "host/pair/queue.h"
+#include "link/drivers/memory/queue.h"
 
 #include <stddef.h>
 #include <string.h>

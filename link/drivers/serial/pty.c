@@ -1,7 +1,7 @@
 /* Pseudo-terminal serial line: opening and raw mode; the byte moving is in pty_io.c. */
 #define _POSIX_C_SOURCE 200809L
 #define _XOPEN_SOURCE 700
-#include "host/pty/pty.h"
+#include "link/drivers/serial/pty.h"
 
 #include <errno.h>
 #include <fcntl.h>

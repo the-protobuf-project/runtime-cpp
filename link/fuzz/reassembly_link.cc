@@ -1,5 +1,5 @@
 // The link under test and its scripted peer (see reassembly_link.h): construction, callbacks, and what goes in.
-#include "fuzz/reassembly_link.h"
+#include "link/fuzz/reassembly_link.h"
 
 #include <algorithm>
 #include <cstring>

@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
-#include "tests/counters.h"
+#include "link/tests/support/counters.h"
 #include "tpp/link.h"
 #include "tpp/link/frame/cobs.h"
 #include "tpp/link/frame/crc32.h"

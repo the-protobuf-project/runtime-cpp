@@ -4,7 +4,7 @@
 #include <map>
 #include <vector>
 
-#include "host/badlink/bad_support.h"
+#include "link/tests/badlink/bad_support.h"
 
 namespace {
 

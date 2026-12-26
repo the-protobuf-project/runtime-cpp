@@ -5,7 +5,7 @@
 
 #include <cstdint>
 
-#include "tests/frame/hex.h"
+#include "link/tests/frame/hex.h"
 #include "tpp/link/core/packet.h"
 
 namespace tpp_test {

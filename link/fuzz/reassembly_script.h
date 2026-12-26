@@ -18,7 +18,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "fuzz/reassembly_link.h"
+#include "link/fuzz/reassembly_link.h"
 
 namespace tpp_fuzz {
 
