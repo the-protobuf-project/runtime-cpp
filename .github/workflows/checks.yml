@@ -37,16 +37,27 @@ jobs:
         run: tools/check_line_limit.sh
       - name: Doc comments on headers (every member and tools)
         run: tools/check_doc_comments.sh
+      - name: Members and folders agree
+        run: tools/check_members.sh
       - name: State size inside the 32-bit budget, with and without counters
         run: |
           for member in $(tools/members.sh); do
+            # a member that has no checks.conf, or no STATE_HEADER in it, has no state to check
+            if ! grep -qs '^STATE_HEADER=' "$member/checks.conf"; then
+              echo "skip $member: no STATE_HEADER in its checks.conf"
+              continue
+            fi
             tools/check_state_size.sh "$member"
           done
       - name: shellcheck
         run: shellcheck tools/*.sh
       - name: Tool tests of every member (headers compile, no allocation in the core archives)
         run: |
-          targets=$(tools/members.sh | sed 's|^|//|; s|$|/...|')
+          targets=""
+          for member in $(tools/members.sh); do
+            # the checks of a member are the tests tagged checks, and only a member with a checks.conf has them
+            if [ -f "$member/checks.conf" ]; then targets="$targets //$member/..."; fi
+          done
           # shellcheck disable=SC2086
           bazelisk test --config=hermetic --test_tag_filters=checks //tools/... $targets
       - name: buildifier

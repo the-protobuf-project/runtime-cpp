@@ -6,6 +6,7 @@ Run the source-tree checks with bazel run //tools:check_line_limit and bazel run
 
 load("@buildifier_prebuilt//:rules.bzl", "buildifier", "buildifier_test")
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 # The scripts that the tests of a member run (an sh_test of the member names them as srcs).
 exports_files([
@@ -29,6 +30,23 @@ sh_binary(
     name = "check_no_alloc",
     srcs = ["check_no_alloc.sh"],
     visibility = ["//visibility:public"],
+)
+
+# tools/members.txt and the folders of the repository agree (check_members.sh). The script finds the real repository behind the link of
+# MODULE.bazel in the runfiles, so the test runs outside the sandbox and never from the cache: a new folder changes no input of Bazel.
+sh_test(
+    name = "members_test",
+    srcs = ["check_members.sh"],
+    args = ["$(rootpath //:MODULE.bazel)"],
+    data = [
+        "members.txt",
+        "//:MODULE.bazel",
+    ],
+    tags = [
+        "checks",
+        "external",
+        "local",
+    ],
 )
 
 # Text, data and bss per object against the budgets of the member: bazel run //tools:size_report -- MEMBER --host.
