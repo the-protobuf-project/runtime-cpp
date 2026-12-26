@@ -31,6 +31,7 @@ cc_library(
         ],
     )
     for name in [
+        "peer_info_test",
         "ping_test",
         "refuse_test",
         "setup_test",

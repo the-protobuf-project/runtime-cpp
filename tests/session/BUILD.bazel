@@ -32,13 +32,18 @@ cc_library(
         ],
     )
     for name in [
+        "caps_test",
         "clock_test",
         "deinit_test",
+        "hello_state_test",
         "hello_test",
         "edge_test",
+        "nonce_test",
+        "order_test",
         "restart_test",
         "receive_test",
         "stream_test",
+        "time_back_test",
         "timers_test",
     ]
 ]

@@ -77,13 +77,13 @@ TEST(Entry, CallCancelAndReplyOnAClosedLink) {
   Link link;
   ASSERT_TRUE(link.ok());
   tpp_link* l = link.get();
-  std::uint32_t call_id = 77;
   tpp_link_call_args call = Call();
   call.deadline_ms = 2097151;  // the largest deadline
   for (int in_callback = 0; in_callback < 2; ++in_callback) {
     l->session.flags = in_callback != 0 ? TPP_LINK_SF_IN_CALLBACK : 0;
+    std::uint32_t call_id = 77;
     EXPECT_EQ(tpp_link_call(l, &call, &call_id, 0), TPP_LINK_E_NOT_OPEN);
-    EXPECT_EQ(call_id, 77U);  // untouched when nothing was queued
+    EXPECT_EQ(call_id, 0U);  // the id is 0 when the result is not OK (api.md section 2)
     EXPECT_EQ(tpp_link_cancel(l, 1, 0), TPP_LINK_E_NOT_FOUND);
     EXPECT_EQ(tpp_link_reply(l, 1, 16, nullptr, 0, 0), TPP_LINK_E_NOT_FOUND);  // status 16 is the largest
   }

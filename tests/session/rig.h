@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <vector>
 
 #include "gtest/gtest.h"
@@ -70,8 +71,8 @@ inline Bytes Frame(const Bytes& unit, bool lead = false) {
 /// One link with a clock, a nonce queue and a recorded event list.
 class Rig {
  public:
-  /// Builds the link; check ok().
-  explicit Rig(std::uint32_t flags = kBle, std::uint32_t mtu = 20) {
+  /// Builds the link; check ok(). With source false the configuration has no nonce source (NULL).
+  explicit Rig(std::uint32_t flags = kBle, std::uint32_t mtu = 20, bool source = true) {
     cfg_.struct_size = sizeof(cfg_);
     cfg_.abi_version = TPP_LINK_ABI_VERSION;
     cfg_.codecs = kCodecs;
@@ -80,7 +81,7 @@ class Rig {
     cfg_.max_packet = 244;
     cfg_.mtu = mtu;
     cfg_.user = this;
-    cfg_.nonce = &Rig::Nonce;
+    cfg_.nonce = source ? &Rig::Nonce : nullptr;
     cfg_.on_event = &Rig::OnEvent;
     mem_.assign((tpp_link_state_size(&cfg_) + 7U) / 8U + 1U, 0U);
     rc_ = tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_);
@@ -138,18 +139,27 @@ class Rig {
   std::deque<std::uint32_t> nonces;
   /// The events, in order.
   std::vector<Seen> seen;
+  /// How many times the core asked the nonce source.
+  std::uint32_t asked = 0;
+  /// Runs inside every event callback (to call the link from a callback); empty by default.
+  std::function<void()> in_event;
 
  private:
   /// The nonce source: the next of nonces.
   static std::uint32_t Nonce(void* u) {
     Rig* r = static_cast<Rig*>(u);
+    ++r->asked;
     if (r->nonces.empty()) return 0;
     const std::uint32_t n = r->nonces.front();
     r->nonces.pop_front();
     return n;
   }
   /// Records an event.
-  static void OnEvent(void* u, const tpp_link_event* e) { static_cast<Rig*>(u)->seen.push_back({e->code, e->arg}); }
+  static void OnEvent(void* u, const tpp_link_event* e) {
+    Rig* r = static_cast<Rig*>(u);
+    r->seen.push_back({e->code, e->arg});
+    if (r->in_event) r->in_event();
+  }
 
   /// The configuration.
   tpp_link_config cfg_ = {};

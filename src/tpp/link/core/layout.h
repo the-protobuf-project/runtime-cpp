@@ -73,7 +73,7 @@ static inline uint8_t *tpp_link_frame_buf(tpp_link *l) {
            ((uint32_t)l->kept.rx_slots + (uint32_t)l->kept.tx_slots) * (uint32_t)l->kept.max_message;
 }
 
-/** True when both sides are RELIABLE: no progress ACKs, no fragment window, a retransmission repeats the message from offset 0 (spec.md section 6.1). */
+/** True when both sides are RELIABLE (the HELLO bit: own transport reliable AND ordered, kept so by tpp_link_cfg_check; the peer's bit as received): no progress ACKs, no fragment window, a retransmission repeats the message from offset 0 (spec.md section 6.1). */
 static inline int tpp_link_both_reliable(const tpp_link *l) {
     return (l->kept.transport_flags & TPP_LINK_T_RELIABLE) != 0u && (l->session.flags2 & TPP_LINK_SF2_PEER_RELIABLE) != 0u;
 }
@@ -113,15 +113,16 @@ static inline void tpp_link_time_all_due(tpp_link *l, uint32_t now) {
         e->deadline = e->state == (uint8_t)TPP_LINK_CI_HANDLING ? now : e->deadline;
     }
 }
-/** The clock: records now_ms (the caller's) as the current time of this entry point. A stored time (the last HELLO taken, the last frame taken)
+/** The clock: records at_ms (the caller's; the last time if it is smaller, spec.md section 1) as the current time of this entry point. A stored time (the last HELLO taken, the last frame taken)
  *  that is 2^31 ms or more old, or that the clock left behind by that much in one step, is moved to exactly 2^31 ms before now: it stays long past.
  *  After such a step every running timer counts as due (tpp_link_time_all_due): the one place of this rule. */
-static inline void tpp_link_time_set(tpp_link *l, uint64_t now_ms) {
+static inline void tpp_link_time_set(tpp_link *l, uint64_t at_ms) {
     tpp_link_session *s = &l->session;
     const uint64_t was = ((uint64_t)s->now_hi << 32) | s->now_lo;
+    const uint64_t now_ms = at_ms < was ? was : at_ms; /* the clock never goes back: a smaller time is the last one (spec.md section 1) */
     const uint32_t now = (uint32_t)(now_ms & 0xFFFFFFFFu);
     const uint32_t old = now - 0x80000000u; /* the age of a time that counts as long past is exactly 2^31 */
-    const int jumped = now_ms >= was && now_ms - was >= 0x80000000u;
+    const int jumped = now_ms - was >= 0x80000000u;
     s->now_lo = now;
     s->now_hi = (uint32_t)(now_ms >> 32);
     if (jumped) {

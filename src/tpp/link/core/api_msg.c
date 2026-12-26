@@ -19,12 +19,12 @@ static int32_t app_channel(const tpp_link *l, uint32_t channel) {
 }
 
 int32_t tpp_link_publish(tpp_link *l, const tpp_link_publish_args *a, uint64_t now_ms) {
-    int32_t rc;
-    if (l == NULL || a == NULL) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
+    int32_t rc = tpp_link_api_enter(l, now_ms, 1u); /* the order of api.md section 4, rule 5: the handle, the due timers, then the arguments */
+    if (rc != TPP_LINK_OK) {
+        return rc;
     }
-    if (tpp_link_is_dead(l)) { /* before the arguments are checked against the kept configuration */
-        return TPP_LINK_E_BAD_STATE;
+    if (a == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
     }
     rc = tpp_link_head_check(a->struct_size, a->abi_version, (uint32_t)TPP_LINK_PUBLISH_ARGS_SIZE_1_0);
     if (rc != TPP_LINK_OK) {
@@ -34,17 +34,20 @@ int32_t tpp_link_publish(tpp_link *l, const tpp_link_publish_args *a, uint64_t n
         app_channel(l, a->channel) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    rc = tpp_link_api_enter(l, now_ms, 1u);
-    return rc != TPP_LINK_OK ? rc : tpp_link_msg_publish(l, a);
+    return tpp_link_msg_publish(l, a);
 }
 
 int32_t tpp_link_call(tpp_link *l, const tpp_link_call_args *a, uint32_t *call_id, uint64_t now_ms) {
     int32_t rc;
-    if (l == NULL || a == NULL || call_id == NULL) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
+    if (call_id != NULL) {
+        *call_id = 0u; /* the id only with OK (api.md section 2) */
     }
-    if (tpp_link_is_dead(l)) { /* before the arguments are checked against the kept configuration */
-        return TPP_LINK_E_BAD_STATE;
+    rc = tpp_link_api_enter(l, now_ms, 1u); /* the handle, the due timers, then the arguments (api.md section 4, rule 5) */
+    if (rc != TPP_LINK_OK) {
+        return rc;
+    }
+    if (a == NULL || call_id == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
     }
     rc = tpp_link_head_check(a->struct_size, a->abi_version, (uint32_t)TPP_LINK_CALL_ARGS_SIZE_1_0);
     if (rc != TPP_LINK_OK) {
@@ -54,8 +57,7 @@ int32_t tpp_link_call(tpp_link *l, const tpp_link_call_args *a, uint32_t *call_i
         a->deadline_ms < 1u || a->deadline_ms > (uint32_t)TPP_LINK_MAX_DEADLINE_MS) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    rc = tpp_link_api_enter(l, now_ms, 1u);
-    return rc != TPP_LINK_OK ? rc : tpp_link_caller_start(l, a, call_id);
+    return tpp_link_caller_start(l, a, call_id);
 }
 
 int32_t tpp_link_cancel(tpp_link *l, uint32_t call_id, uint64_t now_ms) {
@@ -64,12 +66,14 @@ int32_t tpp_link_cancel(tpp_link *l, uint32_t call_id, uint64_t now_ms) {
 }
 
 int32_t tpp_link_reply(tpp_link *l, uint32_t call_id, int32_t status, const uint8_t *payload, uint32_t len, uint64_t now_ms) {
-    int32_t rc;
-    if (l == NULL || status < 0 || status > 16 || (payload == NULL && len > 0u)) {
+    int32_t rc = tpp_link_api_enter(l, now_ms, 1u); /* the handle, the due timers, then the arguments (api.md section 4, rule 5) */
+    if (rc != TPP_LINK_OK) {
+        return rc;
+    }
+    if (status < 0 || status > 16 || (payload == NULL && len > 0u)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    rc = tpp_link_api_enter(l, now_ms, 1u);
-    return rc != TPP_LINK_OK ? rc : tpp_link_callee_reply(l, call_id, status, payload, len);
+    return tpp_link_callee_reply(l, call_id, status, payload, len);
 }
 
 int32_t tpp_link_ping(tpp_link *l, void *user, void (*on_result)(void *user, const tpp_link_result *r), uint64_t now_ms) {

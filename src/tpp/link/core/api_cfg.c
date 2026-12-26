@@ -105,7 +105,10 @@ static int32_t check_sizes(const tpp_link_config *cfg, tpp_link_kept *k) {
     k->ack_timeout_ms = (uint16_t)cfg->ack_timeout_ms;
     k->retries = (uint8_t)cfg->retries;
     k->reassembly_timeout_ms = (uint16_t)cfg->reassembly_timeout_ms;
-    k->transport_flags = (uint8_t)cfg->transport_flags;
+    /* RELIABLE is kept only together with ORDERED: the HELLO bit 0 is "reliable AND ordered" (spec.md section 3.4), and that bit of both sides decides
+       progress ACKs, the window and the ack timeout (4.2, 6.5). The CRC trailer reads integrity and ordered, never reliable (4.2). */
+    k->transport_flags = (uint8_t)(((cfg->transport_flags & TPP_LINK_T_ORDERED) != 0u) ? cfg->transport_flags
+                                                                                         : (cfg->transport_flags & ~(uint32_t)TPP_LINK_T_RELIABLE));
     return TPP_LINK_OK;
 }
 

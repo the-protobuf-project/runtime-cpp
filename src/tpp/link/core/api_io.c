@@ -76,15 +76,14 @@ uint64_t tpp_link_next_deadline(const tpp_link *l) {
 
 int32_t tpp_link_poll_send(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *out_len, uint64_t now_ms) {
     int32_t rc;
-    if (out_len == NULL) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
+    if (out_len != NULL) {
+        *out_len = 0u;
     }
-    *out_len = 0u;
-    rc = tpp_link_api_enter(l, now_ms, 0u);
+    rc = tpp_link_api_enter(l, now_ms, 0u); /* the handle and the due timers come before the arguments (api.md section 4, rule 5) */
     if (rc != TPP_LINK_OK) {
         return rc;
     }
-    if (out == NULL) {
+    if (out_len == NULL || out == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (cap < tpp_link_cfg_wire_size(&l->kept, l->session.mtu)) {
