@@ -1,55 +1,10 @@
 // The command interpreter of a peer; see peer_cmd.h and docs/interop.md section 3.
 #include "host/interop/peer_cmd.h"
 
-#include <cstring>
-
 #include "host/interop/lp.h"
+#include "host/interop/peer_parse.h"
 
 namespace tpp_interop {
-namespace {
-/// A command and the kinds of its arguments: t = u64 (a time or the seed), n = u32, h = hex bytes, r = role A|B (0|1), k = ack|be (1|0).
-struct Spec {
-  /// Name on the wire.
-  const char* name;
-  /// One letter per argument.
-  const char* args;
-};
-
-/// The commands of linkpeer 1.
-constexpr Spec kSpecs[] = {
-    {"init", "rnnnnnnnnt"}, {"up", "t"},         {"down", "t"},        {"restart", "t"},   {"close", "t"},  {"set_mtu", "tn"},
-    {"rx", "th"},           {"tick", "t"},       {"poll", "t"},        {"deadline", ""},   {"publish", "tnnknh"}, {"call", "tnnnnh"},
-    {"cancel", "tn"},       {"reply", "tnnh"},   {"ping", "tn"},       {"counters", ""},   {"quit", ""},
-};
-
-/// Parses the arguments of spec out of w[1..]; on failure returns the reason.
-std::string ParseArgs(const Spec& s, const std::vector<std::string>& w, std::vector<std::uint64_t>* n, std::vector<std::uint8_t>* b) {
-  const std::size_t want = std::strlen(s.args);
-  if (w.size() != want + 1U) return std::string("usage: ") + s.name + " takes " + std::to_string(want) + " arguments";
-  for (std::size_t i = 0; i < want; ++i) {
-    const std::string& a = w[i + 1U];
-    std::uint64_t v = 0;
-    switch (s.args[i]) {
-      case 'h':
-        if (!FromHex(a, b)) return "bad hex '" + a + "'";
-        continue;
-      case 'r':
-        if (a != "A" && a != "B") return "bad role '" + a + "'";
-        v = a == "B" ? 1U : 0U;
-        break;
-      case 'k':
-        if (a != "ack" && a != "be") return "bad kind '" + a + "'";
-        v = a == "ack" ? 1U : 0U;
-        break;
-      default:
-        if (!ParseU64(a, &v)) return "bad number '" + a + "'";
-        if (s.args[i] == 'n' && v > UINT32_MAX) return "number too large '" + a + "'";
-    }
-    n->push_back(v);
-  }
-  return "";
-}
-}  // namespace
 
 Peer::Peer(Fault fault) : link_(&Peer::Collect, this) { link_.fault = fault; }
 
@@ -57,29 +12,17 @@ void Peer::Collect(void* ctx, const std::string& line) { static_cast<Peer*>(ctx)
 
 std::string Peer::Handle(const std::string& line) {
   out_.clear();
-  const std::vector<std::string> w = Split(line);
-  const Spec* spec = nullptr;
-  for (const Spec& s : kSpecs) {
-    if (!w.empty() && w[0] == s.name) spec = &s;
-  }
-  std::vector<std::uint64_t> n;
-  std::vector<std::uint8_t> b;
-  std::string why = w.empty() ? "empty line" : (spec == nullptr ? "unknown command '" + w[0] + "'" : ParseArgs(*spec, w, &n, &b));
-  if (why.empty() && !link_.ready() && w[0] != "init" && w[0] != "quit") why = "not initialised";
+  const Parsed p = ParseCommand(line, false);
+  std::string why = p.why;
+  if (why.empty() && !link_.ready() && p.words[0] != "init" && p.words[0] != "quit") why = "not initialised";
   if (!why.empty()) return "err " + why + "\n";
-  const std::int32_t rc = Run(w[0], n, b);
+  const std::int32_t rc = Run(p.words[0], p.n, p.b);
   return out_ + "rc " + std::to_string(rc) + "\nok\n";
 }
 
 std::int32_t Peer::Run(const std::string& c, const std::vector<std::uint64_t>& n, const std::vector<std::uint8_t>& b) {
   const auto u = [&n](std::size_t i) { return static_cast<std::uint32_t>(n[i]); };
-  if (c == "init") {
-    LinkSetup s;
-    s.role = u(0);
-    s.unit = u(1), s.flags = u(2), s.channels = u(3), s.max_message = u(4), s.rx_slots = u(5), s.tx_slots = u(6), s.max_calls = u(7), s.ids = u(8);
-    s.seed = n[9];
-    return link_.Init(s);
-  }
+  if (c == "init") return link_.Init(SetupOf(n));
   if (c == "quit") quit_ = true;
   if (c == "up") return link_.Up(n[0]);
   if (c == "down") return link_.Down(n[0]);
@@ -110,9 +53,7 @@ std::int32_t Peer::Run(const std::string& c, const std::vector<std::uint64_t>& n
   } else if (c == "counters") {
     tpp_link_counters k;
     const std::int32_t rc = link_.Counters(&k);
-    out_ += "counters";
-    for (const std::uint32_t v : {k.packets_in, k.packets_out, k.retransmits, k.sessions_opened, k.sessions_lost, k.would_block, k.calls_expired, k.handler_bad_result, k.refused_busy, k.drop_no_slot}) out_ += " " + std::to_string(v);
-    out_ += "\n";
+    out_ += CountersLine(k) + "\n";
     return rc;
   }
   return TPP_LINK_OK;

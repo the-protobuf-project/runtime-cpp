@@ -1,23 +1,15 @@
-// One seed over real UDP on localhost in real time: two peer processes run the traffic themselves, this program starts them, may kill
-// and restart one, collects what they print and checks it with the soak ledger. See run.h and docs/interop.md section 5.
-#include <poll.h>
-
-#include <chrono>
-#include <set>
-#include <thread>
+// One seed over real UDP on localhost in real time: the orchestrator generates and paces the traffic, the two peer processes run their own
+// sockets and clocks. See rt_run.h and docs/interop.md section 6.
+#include <algorithm>
+#include <cinttypes>
 
 #include "host/interop/lp.h"
-#include "host/interop/proc.h"
-#include "host/interop/run.h"
-#include "host/interop/udp_audit.h"
-#include "host/soak/ledger.h"
+#include "host/interop/rt_run.h"
 #include "host/soak/rng.h"
 #include "host/udp/udp.h"
 
 namespace tpp_interop {
 namespace {
-using Clock = std::chrono::steady_clock;
-
 /// A free port: bind an ephemeral one and let go of it.
 std::uint32_t FreePort() {
   tpp_host_udp u;
@@ -27,140 +19,135 @@ std::uint32_t FreePort() {
   return p;
 }
 
-/// One peer: its process, what it printed, and what a restart needs to know.
-struct Side {
-  /// The process (the current incarnation).
-  Proc proc;
-  /// What it printed, by incarnation.
-  Printed printed;
-  /// Tags of acknowledged messages and calls started and without a result.
-  std::set<std::uint32_t> open;
-  /// True after its finished line; true while its output is open.
-  bool finished = false, live = false;
-  /// Per channel the items taken so far, and per stream the next counter (to resume a restarted peer).
-  std::uint32_t taken[3] = {}, counters[6] = {};
-  /// Start lines seen.
-  std::uint32_t starts = 0;
-};
-
-/// Keeps a line a peer printed and learns from it.
-void Note(Side& s, std::uint32_t role, const std::string& line) {
-  s.printed.back().push_back(line);
-  const std::vector<std::string> w = Split(line);
-  std::uint64_t v = 0;
-  if (w.size() < 2U) return;
-  if (w[1] == "finished") s.finished = true;
-  if (w[1] == "taken" && w.size() == 3U && ParseU64(w[2], &v) && v >= 1U && v <= 3U) ++s.taken[v - 1U];
-  if ((w[1] == "done" || w[1] == "result") && w.size() >= 3U && ParseU64(w[2], &v)) s.open.erase(static_cast<std::uint32_t>(v));
-  if (w[1] == "start" && w.size() == 5U && ParseU64(w[2], &v)) {
-    const std::uint32_t key = static_cast<std::uint32_t>(v) >> 16U;
-    ++s.starts;
-    if (key >= 6U * role && key < 6U * role + 6U) s.counters[key - 6U * role] = static_cast<std::uint32_t>(v & 0xFFFFU) + 1U;
-    ++s.taken[key / 2U % 3U];
-    if (w[3] != "be") s.open.insert(static_cast<std::uint32_t>(v));
-  }
+/// The schedule of o, stretched or squeezed in time so that its messages come at o.rate per second (bursts and quiet moments keep their shape).
+std::vector<tpp_soak::Item> Schedule(const RunOptions& o) {
+  std::vector<tpp_soak::Item> v = tpp_soak::MakeSchedule(o.seed, o.messages, kStart, true);
+  if (o.until != 0U && o.until < v.size()) v.resize(o.until);
+  const std::uint64_t span = v.empty() ? 1U : std::max<std::uint64_t>(v.back().t - kStart, 1U);
+  const std::uint64_t total = static_cast<std::uint64_t>(v.size()) * 1000U / std::max<std::uint32_t>(o.rate, 1U);
+  for (tpp_soak::Item& it : v) it.t = kStart + (it.t - kStart) * total / span;
+  return v;
 }
 
-/// Reads what the peer printed so far without waiting; clears live at the end of its output.
-void Drain(Side& s, std::uint32_t role) {
-  std::string line;
-  while (s.live) {
-    while (s.proc.PopLine(&line)) Note(s, role, line);
-    pollfd p = {s.proc.fd(), POLLIN, 0};
-    if (poll(&p, 1, 0) <= 0) return;
-    if (!s.proc.Fill()) {
-      while (s.proc.PopLine(&line)) Note(s, role, line);
-      s.live = false;
-    }
-  }
-}
-
-/// The command line of a peer; resume (a killed peer's side) adds what the new process continues from.
-std::string Command(const RunOptions& o, std::uint32_t role, std::uint32_t local, std::uint32_t other, const Side* resume, std::uint64_t offset) {
-  std::string c = o.cmd[role] + " --udp " + std::to_string(local) + " " + std::to_string(other) + " --role " + (role == 0U ? "A" : "B") + " --seed " + std::to_string(o.seed) +
-                  " --messages " + std::to_string(o.messages) + " --mtu " + std::to_string(UnitSize(o)) + " --profile " + o.profile->name;
-  if (resume != nullptr) {
-    c += " --resume " + std::to_string(offset) + ":" + std::to_string(resume->taken[0]) + "," + std::to_string(resume->taken[1]) + "," + std::to_string(resume->taken[2]) + ":";
-    for (unsigned i = 0; i < 6U; ++i) c += (i == 0U ? "" : ",") + std::to_string(resume->counters[i]);
-  }
-  return c;
-}
-
-/// Starts a peer process (a new incarnation); false when the program does not start.
-bool Launch(Side& s, const std::string& cmd) {
-  s.printed.emplace_back();
-  s.finished = false;
-  s.live = s.proc.Spawn(SplitCommand(cmd));
-  return s.live;
+/// The init line of a peer: the config of docs/interop.md section 2 with the datagram facts.
+std::string InitLine(int role, std::uint32_t unit, std::uint64_t seed) {
+  return std::string("init ") + (role == 0 ? "A " : "B ") + std::to_string(unit) + " 1 " + std::to_string(tpp_soak::kChannels + 1U) + " " +
+         std::to_string(tpp_soak::kMaxMessage) + " 2 3 4 " + std::to_string(tpp_soak::kNames) + " " + std::to_string(seed);
 }
 }  // namespace
 
-tpp_soak::Report RunUdp(const RunOptions& o) {
-  const Clock::time_point t0 = Clock::now();
-  const auto since = [&t0] { return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - t0).count()); };
-  tpp_soak::Report rep;
-  rep.seed = o.seed;
-  rep.profile = o.profile->name;
-  rep.mtu = UnitSize(o);
-  rep.scheduled = o.messages;
-  tpp_soak::Ledger ledger(o.seed);
-  Sink sink(ledger);
-  Side sides[2];
-  const std::uint32_t port[2] = {FreePort(), FreePort()};
-  std::string failure = port[0] == 0U || port[1] == 0U || port[0] == port[1] ? "no free UDP port on 127.0.0.1" : "";
-  for (std::uint32_t r = 0; r < 2U && failure.empty(); ++r) {
-    if (!Launch(sides[r], Command(o, r, port[r], port[1U - r], nullptr, 0))) failure = "cannot start '" + o.cmd[r] + "'";
+RtRun::RtRun(const RunOptions& o) : o_(o), ledger_(o.seed), sink_(ledger_), feed_(Schedule(o), -1), t0_(std::chrono::steady_clock::now()) {
+  bound_ms_ = o.bound_ms != 0U ? o.bound_ms : 120000U;  // a queue of at most --window commands behind a harsh link, then a call deadline of up to 30 s
+}
+
+std::uint64_t RtRun::Ms() const {
+  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0_).count());
+}
+
+void RtRun::Trace(int s, char dir, const std::string& text) const {
+  if (o_.trace != nullptr) std::fprintf(o_.trace, "%" PRIu64 " %c %c %s\n", Ms(), s == 0 ? 'A' : 'B', dir, text.c_str());
+}
+
+bool RtRun::Launch(int s) {
+  RtSide& me = side_[s];
+  me.banner = me.down = false;
+  me.open.clear();
+  sink_.Rebase(s, me.incarnation * 1000000U);
+  std::string cmd = o_.cmd[s] + " --udp " + std::to_string(port_[s]) + " " + std::to_string(port_[1 - s]);
+  if (o_.profile != NoProfile()) cmd += std::string(" --bad ") + o_.profile->name;
+  me.live = me.proc.Spawn(SplitCommand(cmd));
+  if (!me.live) {
+    ledger_.Fail("cannot start '%s'", cmd.c_str());
+    return false;
   }
-  const std::uint32_t victim = static_cast<std::uint32_t>(tpp_soak::Mix(o.seed) & 1U);
-  bool restarted = !o.restarts, quit_sent = false;
-  std::uint64_t both_finished_at = 0, restart_due = 0;
-  while (failure.empty()) {
-    pollfd fds[2];
-    nfds_t n = 0;
-    for (const Side& s : sides) {
-      if (s.live) fds[n++] = pollfd{s.proc.fd(), POLLIN, 0};
-    }
-    if (n > 0U) (void)poll(fds, n, 20);
-    else std::this_thread::sleep_for(std::chrono::milliseconds(20));
-    for (std::uint32_t r = 0; r < 2U; ++r) Drain(sides[r], r);
-    if (!quit_sent && restart_due == 0U && restarted && (!sides[0].live || !sides[1].live)) failure = std::string("peer ") + (sides[0].live ? "B" : "A") + " ended before it was told to";
-    if (!quit_sent && !restarted && sides[0].starts + sides[1].starts >= o.messages / 2U) {  // kill the victim now; it comes back after a moment
-      Side& v = sides[victim];
-      v.proc.Terminate();
-      Drain(v, victim);  // what it printed before it died
-      for (const std::uint32_t tag : v.open) v.printed.back().push_back(std::to_string(since()) + " done " + std::to_string(tag) + " 14");  // lost with the process
-      v.open.clear();
-      v.proc.Kill();
-      v.live = false;
-      restarted = true;
-      restart_due = since() + 300U;
-    } else if (restart_due != 0U && since() >= restart_due) {
-      restart_due = 0;
-      if (!Launch(sides[victim], Command(o, victim, port[victim], port[1U - victim], &sides[victim], since()))) failure = "cannot restart '" + o.cmd[victim] + "'";
-    }
-    if (!quit_sent && restarted && restart_due == 0U && sides[0].finished && sides[1].finished) {
-      if (both_finished_at == 0U) both_finished_at = since();
-      if (since() - both_finished_at >= 1500U) {  // let the units still held by the bad links land
-        quit_sent = true;
-        for (Side& s : sides) (void)s.proc.WriteLine("quit");
+  // A restarted process gets a new SEED word, so that its nonces differ from those of the incarnation that died.
+  const std::string init = InitLine(s, UnitSize(o_), me.incarnation == 0U ? o_.seed : tpp_soak::Mix(o_.seed + me.incarnation));
+  Trace(s, '>', init);
+  (void)me.proc.WriteLine(init);
+  return true;
+}
+
+void RtRun::Kill(int s) {
+  RtSide& me = side_[s];
+  me.proc.Terminate();  // SIGKILL; what it printed before it died stays readable
+  while (me.live) Read(s);
+  for (const auto& [tag, op] : me.open) {  // lost with the process
+    if (op.kind == 'b') continue;
+    Trace(s, '<', "done " + std::to_string(tag) + " 14 (the process was killed)");
+    ledger_.OnResult(tag >> 16U, tag & 0xFFFFU, 14, nullptr, 0);
+  }
+  me.open.clear();
+  me.proc.Kill();
+  me.down = true;
+  ++me.incarnation;
+}
+
+tpp_soak::Report RtRun::Run() {
+  rep_.seed = o_.seed;
+  rep_.profile = o_.profile->name;
+  rep_.mtu = UnitSize(o_);
+  rep_.scheduled = o_.until != 0U && o_.until < o_.messages ? o_.until : o_.messages;
+  port_[0] = FreePort();
+  port_[1] = FreePort();
+  if (port_[0] == 0U || port_[1] == 0U || port_[0] == port_[1]) ledger_.Fail("no free UDP port on 127.0.0.1");
+  for (int s = 0; s < 2 && !ledger_.failed(); ++s) (void)Launch(s);
+  const int victim = static_cast<int>(tpp_soak::Mix(o_.seed) & 1U);
+  bool restarted = !o_.restarts;
+  std::uint64_t restart_at = 0, quiet_since = 0, quit_at = 0;
+  const std::uint64_t limit = (feed_.EndTime() - kStart) + 120000U + 100U * o_.messages;  // only a hang gets here: every command has its own bound
+  while (!ledger_.failed()) {
+    Pump(5);
+    ledger_.now_ms = Ms();
+    if (!quit_) {
+      started_ += feed_.Pump(kStart + Ms(), [this](const tpp_soak::Item& it) { return Issue(it); });
+      if (!feed_.error.empty()) ledger_.Fail("%s", feed_.error.c_str());
+      Watch();
+      if (!restarted && started_ >= o_.messages / 2U) {  // kill the victim now; it comes back after a moment
+        Kill(victim);
+        restarted = true;
+        restart_at = Ms() + 300U;
+      } else if (restart_at != 0U && Ms() >= restart_at) {
+        restart_at = 0;
+        (void)Launch(victim);
       }
+      if (restarted && restart_at == 0U && feed_.Done() && ledger_.pending() == 0U && Quiet()) {
+        quiet_since = quiet_since != 0U ? quiet_since : Ms();
+        if (Ms() - quiet_since >= (o_.profile == NoProfile() ? 300U : 1500U)) {  // let the units still held by the bad links land
+          quit_ = true;
+          quit_at = Ms();
+          for (int s = 0; s < 2; ++s) {
+            Trace(s, '>', "quit");
+            (void)side_[s].proc.WriteLine("quit");
+          }
+        }
+      } else {
+        quiet_since = 0;
+      }
+    } else if (!side_[0].live && !side_[1].live) {
+      break;
+    } else if (Ms() - quit_at > 5000U) {
+      ledger_.Fail("a peer did not exit within 5 s of quit");
     }
-    if (quit_sent && !sides[0].live && !sides[1].live) break;
-    if (since() > 60000U + 20U * o.messages) failure = std::string("timeout: the peers did not finish (finished: A ") + (sides[0].finished ? "yes" : "no") + ", B " + (sides[1].finished ? "yes" : "no") + ")";
+    if (Ms() > limit) ledger_.Fail("timeout: the traffic did not finish within %" PRIu64 " ms", limit);
   }
-  for (Side& s : sides) {
-    s.proc.Kill();
-    rep.started += s.starts;
+  for (RtSide& s : side_) s.proc.Kill();
+  ledger_.Audit();
+  rep_.started = started_;
+  rep_.t = ledger_.Count();
+  for (int s = 0; s < 2; ++s) {
+    rep_.opened += sink_.opened[s];
+    for (unsigned i = 1; i < 6U; ++i) rep_.lost[i] += sink_.lost[s][i];
   }
-  if (!failure.empty()) ledger.Fail("%s", failure.c_str());
-  const Printed printed[2] = {sides[0].printed, sides[1].printed};
-  AuditUdp(printed, ledger, sink, &rep);
-  rep.t = ledger.Count();
-  rep.vtime_ms = since();
-  rep.wall_ms = static_cast<double>(since());
-  rep.ok = !ledger.failed();
-  rep.fail = ledger.first_fail();
-  return rep;
+  rep_.wall_ms = static_cast<double>(Ms());
+  rep_.vtime_ms = Ms();  // the table's "v-time" column holds the wall time of a real-time run
+  rep_.ok = !ledger_.failed();
+  rep_.fail = ledger_.first_fail();
+  return rep_;
+}
+
+tpp_soak::Report RunUdp(const RunOptions& o) {
+  RtRun run(o);
+  return run.Run();
 }
 
 }  // namespace tpp_interop

@@ -12,6 +12,21 @@ const char* const kEventNames[] = {"", "OPEN", "LOST", "CAN_SEND", "NAMES_DIFFER
 constexpr std::uint32_t kNamesDigest = 0x50A4C0DEU, kSchemaDigest = 0x5EEDU;
 }  // namespace
 
+LinkSetup SetupOf(const std::vector<std::uint64_t>& n) {
+  const auto u = [&n](std::size_t i) { return static_cast<std::uint32_t>(n[i]); };
+  LinkSetup s;
+  s.role = u(0);
+  s.unit = u(1), s.flags = u(2), s.channels = u(3), s.max_message = u(4), s.rx_slots = u(5), s.tx_slots = u(6), s.max_calls = u(7), s.ids = u(8);
+  s.seed = n[9];
+  return s;
+}
+
+std::string CountersLine(const tpp_link_counters& k) {
+  std::string out = "counters";
+  for (const std::uint32_t v : {k.packets_in, k.packets_out, k.retransmits, k.sessions_opened, k.sessions_lost, k.would_block, k.calls_expired, k.handler_bad_result, k.refused_busy, k.drop_no_slot}) out += " " + std::to_string(v);
+  return out;
+}
+
 PeerLink::~PeerLink() {
   if (link_ != nullptr) (void)tpp_link_deinit(link_);
 }

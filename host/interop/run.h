@@ -1,4 +1,4 @@
-// What a run of the orchestrator is given, and the two ways to run a seed (lockstep and UDP); see docs/interop.md.
+// What a run of the orchestrator is given, and the two ways to run a seed (lockstep, and real time over UDP); see docs/interop.md.
 #ifndef TPP_HOST_INTEROP_RUN_H_
 #define TPP_HOST_INTEROP_RUN_H_
 
@@ -28,9 +28,18 @@ struct RunOptions {
   std::uint32_t mtu = 0;
   /// True: restarts of either peer drawn from the seed.
   bool restarts = false;
-  /// The replay record (every line sent and received, with the virtual time), or null.
+  /// The replay record (every line sent and received, with the virtual time in lockstep and the wall time in real time), or null.
   std::FILE* trace = nullptr;
+  /// Real time only: messages per second (the schedule is stretched or squeezed to that rate), the wall-clock bound in ms within which every
+  /// command must have got its ending line (0 = 120 s), and the most commands per peer and channel that wait for an ending line (the window).
+  std::uint32_t rate = 500, bound_ms = 0, window = 8;
 };
+
+/// The profile of a real-time run without a bad link (a plain loopback socket): "--profile none".
+inline const tpp_soak::Profile* NoProfile() {
+  static const tpp_soak::Profile kNone = {"none", {0, 0, 0, 0, 0}, 1, 1, 1};
+  return &kNone;
+}
 
 /// The unit size of a run: mtu, or the soak's choice by seed.
 inline std::uint32_t UnitSize(const RunOptions& o) {
@@ -41,7 +50,8 @@ inline std::uint32_t UnitSize(const RunOptions& o) {
 /// Runs one seed in lockstep virtual time against two peer processes and checks it with the soak ledger.
 tpp_soak::Report RunLockstep(const RunOptions& o);
 
-/// Runs one seed over real UDP on localhost in real time (the peers run the traffic themselves) and checks it with the same ledger.
+/// Runs one seed over real UDP on localhost in real time (the peers run their own clocks and sockets, this program the traffic) and
+/// checks it with the same ledger.
 tpp_soak::Report RunUdp(const RunOptions& o);
 
 }  // namespace tpp_interop

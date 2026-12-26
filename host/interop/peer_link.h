@@ -21,6 +21,9 @@ struct LinkSetup {
   std::uint64_t seed = 0;
 };
 
+/// The setup that the numbers of an init command carry (role, unit, flags, channels, max_message, rx slots, tx slots, max calls, ids, seed).
+LinkSetup SetupOf(const std::vector<std::uint64_t>& n);
+
 /// A deliberate fault, to prove that the orchestrator notices: report the third delivery twice, or never report the first done line.
 enum class Fault : std::uint8_t { kNone, kDupDelivery, kDropDone };
 
@@ -129,6 +132,9 @@ class PeerLink {
   /// Nonces handed out, deliveries reported and done lines seen (for the faults).
   std::uint32_t nonces_ = 0, deliveries_ = 0, dones_ = 0;
 };
+
+/// The line "counters V1 .. V10" (docs/interop.md section 3) for the counters k.
+std::string CountersLine(const tpp_link_counters& k);
 
 }  // namespace tpp_interop
 

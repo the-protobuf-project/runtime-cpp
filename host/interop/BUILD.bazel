@@ -1,5 +1,5 @@
 """The interoperability test of Link: a peer over the public C API that speaks "linkpeer 1" on stdin and stdout, and an orchestrator that
-drives two peers (any mix of languages) through the seeded bad link of host/soak in lockstep virtual time, or over real UDP.
+drives two peers (any mix of languages) through the seeded bad link of host/soak in lockstep virtual time, or in real time over UDP.
 The protocol is documented in the link repository, docs/interop.md.
 """
 
@@ -10,27 +10,28 @@ load(":interop.bzl", "interop_test")
 
 package(default_visibility = ["//visibility:private"])
 
-# The link of a peer, its command interpreter and its UDP mode: only the public C API (tpp/link.h) touches the link.
+# The link of a peer, its command interpreter and its real-time (UDP) profile: only the public C API (tpp/link.h) touches the link.
 cc_library(
     name = "peer_lib",
     srcs = [
         "peer_cmd.cc",
         "peer_link.cc",
         "peer_ops.cc",
+        "peer_parse.cc",
         "peer_udp.cc",
-        "udp_args.cc",
-        "udp_setup.cc",
+        "rt_peer.cc",
+        "rt_setup.cc",
     ],
     hdrs = [
         "feed.h",
         "lp.h",
         "peer_cmd.h",
         "peer_link.h",
+        "peer_parse.h",
         "peer_udp.h",
+        "rt_peer.h",
         "run.h",
         "sink.h",
-        "udp_args.h",
-        "udp_peer.h",
     ],
     cxxopts = CXX_OPTS,
     deps = [
@@ -50,7 +51,8 @@ cc_binary(
     deps = [":peer_lib"],
 )
 
-# The orchestrator: starts two peer command lines, runs the traffic of host/soak and checks it with the soak ledger.
+# The orchestrator: starts two peer command lines, runs the traffic of host/soak (in lockstep virtual time, or paced against the wall clock
+# with --udp) and checks it with the soak ledger.
 cc_binary(
     name = "interop",
     srcs = [
@@ -62,11 +64,11 @@ cc_binary(
         "rig.cc",
         "rig.h",
         "rig_setup.cc",
+        "rt_lines.cc",
+        "rt_run.h",
         "run_lockstep.cc",
         "run_udp.cc",
         "sink.cc",
-        "udp_audit.cc",
-        "udp_audit.h",
     ],
     cxxopts = CXX_OPTS,
     visibility = ["//visibility:public"],
@@ -94,11 +96,27 @@ interop_test(
     options = "--seeds 3 --messages 2000 --profile harsh --mtu 24 --restarts 1",
 )
 
-# Real UDP on 127.0.0.1 in real time, one peer killed and restarted: "local" keeps it out of sandboxes that hide the loopback interface.
+# Real UDP on 127.0.0.1 in real time, C against C: "local" keeps these out of sandboxes that hide the loopback interface.
 interop_test(
     name = "udp_test",
     size = "medium",
+    options = "--udp --seeds 1 --messages 500 --profile mild",
+    tags = ["local"],
+)
+
+# One peer killed (SIGKILL) and started again with a new SEED, half way through the traffic.
+interop_test(
+    name = "udp_restart_test",
+    size = "medium",
     options = "--udp --seeds 1 --messages 500 --profile mild --restarts 1",
+    tags = ["local"],
+)
+
+# The smallest unit: 20-byte packets, every message fragmented.
+interop_test(
+    name = "udp_mtu24_test",
+    size = "medium",
+    options = "--udp --seeds 1 --messages 500 --profile mild --mtu 24",
     tags = ["local"],
 )
 
@@ -119,6 +137,26 @@ interop_test(
     options = "--seeds 1 --messages 300 --profile mild",
 )
 
+# A peer that reports a delivery twice, or never reports a done line, in real time: the run must fail all the same (the bound is short,
+# so that the run does not wait a minute for the line that never comes).
+interop_test(
+    name = "udp_fault_dup_delivery_test",
+    size = "small",
+    expect = "fail",
+    fault = "dup-delivery",
+    options = "--udp --seeds 1 --messages 300 --profile mild",
+    tags = ["local"],
+)
+
+interop_test(
+    name = "udp_fault_drop_done_test",
+    size = "small",
+    expect = "fail",
+    fault = "drop-done",
+    options = "--udp --seeds 1 --messages 300 --profile mild --bound 10000",
+    tags = ["local"],
+)
+
 # The grammar of linkpeer 1 as seen by a peer: the banner, the answers, the error line.
 sh_test(
     name = "peer_grammar_test",
@@ -126,4 +164,14 @@ sh_test(
     srcs = ["peer_grammar.sh"],
     args = ["$(rootpath :peer)"],
     data = [":peer"],
+)
+
+# The grammar of the real-time profile: no rc and ok, the err lines, counters and bye at quit.
+sh_test(
+    name = "peer_rt_grammar_test",
+    size = "small",
+    srcs = ["peer_rt_grammar.sh"],
+    args = ["$(rootpath :peer)"],
+    data = [":peer"],
+    tags = ["local"],
 )
