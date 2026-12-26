@@ -1,4 +1,4 @@
-# Tests of the C++20 layer (tpp/link.hpp). Included from the top CMakeLists.txt.
+# Tests of the C++20 layer (tpp/link.hpp). Added from link/tests/CMakeLists.txt.
 # With -DTPP_LINK_CALLS=OFF the two tests that are only about calls are not registered.
 set(tpp_cpp_tests flow_test limits_test open_test size_test topic_test)
 if(TPP_LINK_CALLS)
@@ -6,9 +6,9 @@ if(TPP_LINK_CALLS)
 endif()
 foreach(t IN LISTS tpp_cpp_tests)
   add_executable(cpp_${t} ${t}.cc)
-  target_include_directories(cpp_${t} PRIVATE "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_include_directories(cpp_${t} PRIVATE "${TPP_REPO_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}")
   target_compile_options(cpp_${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>)
-  target_link_libraries(cpp_${t} PRIVATE tpp_link_cpp tpp_link ${tpp_gtest} tpp_warnings)
+  target_link_libraries(cpp_${t} PRIVATE tpp_link_cpp tpp_link ${tpp_gtest} tpp_link_warnings)
   add_test(NAME cpp_${t} COMMAND cpp_${t})
 endforeach()
 
@@ -16,4 +16,4 @@ endforeach()
 add_executable(cpp_example_device example_device.cc)
 target_include_directories(cpp_example_device PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_options(cpp_example_device PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>)
-target_link_libraries(cpp_example_device PRIVATE tpp_link_cpp tpp_link tpp_warnings)
+target_link_libraries(cpp_example_device PRIVATE tpp_link_cpp tpp_link tpp_link_warnings)

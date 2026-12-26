@@ -1,4 +1,4 @@
-# Tests of the frame layer (CRC-32 and COBS). Included from the top CMakeLists.txt when TPP_BUILD_TESTS is on.
+# Tests of the frame layer (CRC-32 and COBS). Added from link/tests/CMakeLists.txt when TPP_BUILD_TESTS is on.
 # With -DTPP_LINK_STREAM=OFF cobs_test, cobs_zero_test and stream_test (COBS and the frame splitter) are not registered.
 set(tpp_frame_tests crc32_test)
 if(TPP_LINK_STREAM)
@@ -6,8 +6,8 @@ if(TPP_LINK_STREAM)
 endif()
 foreach(t IN LISTS tpp_frame_tests)
   add_executable(frame_${t} ${t}.cc)
-  target_include_directories(frame_${t} PRIVATE "${PROJECT_SOURCE_DIR}")
+  target_include_directories(frame_${t} PRIVATE "${TPP_REPO_ROOT}")
   target_compile_options(frame_${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
-  target_link_libraries(frame_${t} PRIVATE tpp_link_frame ${tpp_gtest} tpp_warnings)
+  target_link_libraries(frame_${t} PRIVATE tpp_link_frame ${tpp_gtest} tpp_link_warnings)
   add_test(NAME frame_${t} COMMAND frame_${t})
 endforeach()

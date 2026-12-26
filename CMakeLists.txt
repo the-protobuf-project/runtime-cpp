@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.20)
+
+# The root of the runtime: one folder per member, listed in tools/members.txt. A member is a CMake project of its own
+# (cmake -S link); a new member needs its folder and one line there.
+project(tpp_runtime_cpp VERSION 0.0.0 LANGUAGES C CXX)
+
+option(TPP_BUILD_TESTS "Build and register the tests" ON)
+
+# -Werror only when this is the top-level project, so a newer compiler in a user's project cannot break their build.
+if(PROJECT_IS_TOP_LEVEL)
+  set(tpp_werror_default ON)
+else()
+  set(tpp_werror_default OFF)
+endif()
+option(TPP_WERROR "Treat warnings as errors" ${tpp_werror_default})
+
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/tools/members.txt" tpp_member_lines)
+set(tpp_members "")
+foreach(line IN LISTS tpp_member_lines)
+  string(REGEX REPLACE "#.*$" "" line "${line}")
+  string(STRIP "${line}" line)
+  if(NOT line STREQUAL "")
+    list(APPEND tpp_members "${line}")
+  endif()
+endforeach()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/members.txt")
+
+if(TPP_BUILD_TESTS)
+  enable_testing()
+endif()
+
+foreach(member IN LISTS tpp_members)
+  add_subdirectory(${member})
+endforeach()
+
+if(TPP_BUILD_TESTS)
+  # Checks of the whole repository (they need bash).
+  add_test(NAME line_limit COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_line_limit.sh")
+  add_test(NAME doc_comments COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_doc_comments.sh")
+endif()

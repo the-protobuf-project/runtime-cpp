@@ -1,17 +1,23 @@
 cmake_minimum_required(VERSION 3.20)
 
-# The language standards live in bazel/language.bzl, the one place to change
+# The language standards live in tools/bazel/language.bzl, the one place to change
 # them. Read C_STD = "c11" and CXX_STD = "c++20" from there.
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/bazel/language.bzl" tpp_language)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../tools/bazel/language.bzl" tpp_language)
 string(REGEX MATCH "C_STD = \"c([0-9]+)\"" _ "${tpp_language}")
 set(TPP_C_STANDARD "${CMAKE_MATCH_1}")
 string(REGEX MATCH "CXX_STD = \"c\\+\\+([0-9]+)\"" _ "${tpp_language}")
 set(TPP_CXX_STANDARD "${CMAKE_MATCH_1}")
 if(NOT TPP_C_STANDARD OR NOT TPP_CXX_STANDARD)
-  message(FATAL_ERROR "cannot read C_STD and CXX_STD from bazel/language.bzl")
+  message(FATAL_ERROR "cannot read C_STD and CXX_STD from tools/bazel/language.bzl")
 endif()
 
-project(tpp_runtime_cpp VERSION 0.0.0 LANGUAGES C CXX)
+# The Link member: a CMake project of its own (cmake -S link) that the root CMakeLists.txt also adds. Its public
+# targets are tpp::link (the C core), tpp::link_cpp, tpp::link_typed and the drivers tpp::link_memory, tpp::link_udp
+# and tpp::link_serial; the other tpp_link_* libraries are for the member itself.
+project(tpp_link VERSION 0.0.0 LANGUAGES C CXX)
+
+# The directory of the repository: the include root of the sources that include "link/tests/..." or "link/drivers/...".
+get_filename_component(TPP_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 
 set(CMAKE_C_STANDARD "${TPP_C_STANDARD}")
 set(CMAKE_CXX_STANDARD "${TPP_CXX_STANDARD}")
@@ -22,8 +28,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(TPP_BUILD_TESTS "Build and register the tests" ON)
 
-# -Werror only when this is the top-level project, so a newer compiler in a
-# user's project cannot break their build.
+# -Werror only when this is the top-level project (the root CMakeLists.txt sets the option itself), so a newer
+# compiler in a user's project cannot break their build.
 if(PROJECT_IS_TOP_LEVEL)
   set(tpp_werror_default ON)
 else()
@@ -31,22 +37,22 @@ else()
 endif()
 option(TPP_WERROR "Treat warnings as errors" ${tpp_werror_default})
 
-# The warning set of bazel/language.bzl.
-add_library(tpp_warnings INTERFACE)
-target_compile_options(tpp_warnings INTERFACE
+# The warning set of tools/bazel/language.bzl.
+add_library(tpp_link_warnings INTERFACE)
+target_compile_options(tpp_link_warnings INTERFACE
   -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 if(TPP_WERROR)
-  target_compile_options(tpp_warnings INTERFACE -Werror)
+  target_compile_options(tpp_link_warnings INTERFACE -Werror)
 endif()
 
-# With -DTPP_LINK_COUNTERS=OFF the vector tests (vec_<file>, tests/vec) are not registered: the vectors check the counters, so they could not pass
-# (Bazel skips them the same way with --//src/tpp:counters=false). The harness self-tests and link_vectors_test (it only opens the files) stay.
+# With -DTPP_LINK_COUNTERS=OFF the vector tests (vec_<file>, tests/vectors) are not registered: the vectors check the counters, so they could not pass
+# (Bazel skips them the same way with --//link:counters=false). The harness self-tests and link_vectors_test (it only opens the files) stay.
 option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md section 13)" ON)
-# With -DTPP_LINK_CALLS=OFF the code of calls (REQUEST, REPLY, CANCEL) is left out: see TPP_LINK_CALLS in src/tpp/link/core/state.h. The tests that need calls are not registered.
+# With -DTPP_LINK_CALLS=OFF the code of calls (REQUEST, REPLY, CANCEL) is left out: see TPP_LINK_CALLS in include/tpp/link/core/state.h. The tests that need calls are not registered.
 option(TPP_LINK_CALLS "Keep calls (REQUEST, REPLY, CANCEL)" ON)
 # With -DTPP_LINK_STREAM=OFF the code of the stream binding (COBS frame, frame splitter) is left out: see TPP_LINK_STREAM in state.h. The tests that need it are not registered.
 option(TPP_LINK_STREAM "Keep the stream binding (COBS frame)" ON)
-set(TPP_LINK_VECTORS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../link/vectors" CACHE PATH "Directory of the tpp_link *.linkvec test vectors")
+set(TPP_LINK_VECTORS_DIR "${TPP_REPO_ROOT}/../link/vectors" CACHE PATH "Directory of the tpp_link *.linkvec test vectors")
 
 set(tpp_src "${CMAKE_CURRENT_SOURCE_DIR}/src/tpp")
 if(TPP_LINK_COUNTERS)
@@ -67,22 +73,23 @@ endif()
 
 # The public headers (api.md sections 2, 3 and 7) and the typed helpers; include "tpp/link.h".
 add_library(tpp_link_headers INTERFACE)
-target_include_directories(tpp_link_headers INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(tpp_link_headers INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 add_library(tpp_link_typed INTERFACE)
 target_link_libraries(tpp_link_typed INTERFACE tpp_link_headers)
 
-# One C library per module group, as in src/tpp/BUILD.bazel. The data modules never call the session.
+# One C library per module group, as in link/BUILD.bazel. The data modules never call the session.
 function(tpp_core_group name)
   cmake_parse_arguments(G "" "" "SOURCES;DEPS" ${ARGN})
   add_library(${name} STATIC ${G_SOURCES})
-  target_link_libraries(${name} PUBLIC ${G_DEPS} PRIVATE tpp_warnings)
+  target_link_libraries(${name} PUBLIC ${G_DEPS} PRIVATE tpp_link_warnings)
 endfunction()
 
 # The internal state, its layout (the offsets and slot accessors are in layout.c) and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
 tpp_core_group(tpp_link_state SOURCES "${tpp_src}/link/core/layout.c" DEPS tpp_link_headers)
+target_include_directories(tpp_link_state PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value})
 
-# The header-only C++20 layer (tpp/link.hpp). It reads link/core/state.h to size the state block at compile time, so it needs tpp_link_state.
+# The header-only C++20 layer (tpp/link.hpp). It reads tpp/link/core/state.h to size the state block at compile time, so it needs tpp_link_state.
 add_library(tpp_link_cpp INTERFACE)
 target_compile_features(tpp_link_cpp INTERFACE cxx_std_20)
 target_link_libraries(tpp_link_cpp INTERFACE tpp_link_headers tpp_link_state)
@@ -117,6 +124,11 @@ tpp_core_group(tpp_link
           "${tpp_src}/link/core/api_msg.c"
   DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_io tpp_link_packet tpp_link_session tpp_link_state)
 
+# The names an application uses, in the namespace of the runtime.
+add_library(tpp::link ALIAS tpp_link)
+add_library(tpp::link_cpp ALIAS tpp_link_cpp)
+add_library(tpp::link_typed ALIAS tpp_link_typed)
+
 if(TPP_BUILD_TESTS)
   enable_testing()
 
@@ -126,49 +138,35 @@ if(TPP_BUILD_TESTS)
     set(tpp_gtest GTest::gtest_main)
     message(STATUS "tests: googletest")
   else()
-    add_library(tpp_minigtest STATIC tests/minigtest/gtest_main.cc)
-    target_include_directories(tpp_minigtest PUBLIC tests/minigtest)
-    set(tpp_gtest tpp_minigtest)
+    add_library(tpp_link_minigtest STATIC tests/minigtest/gtest_main.cc)
+    target_include_directories(tpp_link_minigtest PUBLIC tests/minigtest)
+    set(tpp_gtest tpp_link_minigtest)
     message(STATUS "tests: googletest not found, using tests/minigtest")
   endif()
 
-  foreach(t abi_test config_test validation_test lifecycle_test entry_test layout_test mtu_range_test)
-    add_executable(${t} tests/${t}.cc)
-    target_include_directories(${t} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    target_compile_options(${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
-    target_link_libraries(${t} PRIVATE tpp_link tpp_link_typed ${tpp_gtest} tpp_warnings)
-    add_test(NAME ${t} COMMAND ${t})
-  endforeach()
+  # A host test (the transports, the bad link, the pump): host_NAME, built with the drivers' libraries. The minigtest
+  # stand-in lacks some macros these use, so they need googletest.
+  function(tpp_link_host_test name src)
+    add_executable(host_${name} ${src})
+    target_include_directories(host_${name} PRIVATE "${TPP_REPO_ROOT}")
+    target_compile_options(host_${name} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
+    target_link_libraries(host_${name} PRIVATE ${ARGN} ${tpp_gtest} tpp_link_warnings)
+    add_test(NAME host_${name} COMMAND host_${name})
+  endfunction()
+endif()
 
-  # The tpp_link dependency: every vector file opens and is not empty.
-  file(GLOB tpp_vector_files "${TPP_LINK_VECTORS_DIR}/*.linkvec")
-  if(tpp_vector_files)
-    add_executable(link_vectors_test tests/link_vectors_test.cc)
-    target_link_libraries(link_vectors_test PRIVATE tpp_warnings)
-    add_test(NAME link_vectors_test COMMAND link_vectors_test ${tpp_vector_files})
-  else()
-    message(WARNING "no *.linkvec files in ${TPP_LINK_VECTORS_DIR}: link_vectors_test is not built")
-  endif()
+add_subdirectory(drivers)
+add_subdirectory(benches)
 
-  add_subdirectory(tests/calls)
-  add_subdirectory(tests/channel)
-  add_subdirectory(tests/cpp)
-  add_subdirectory(tests/frame)
-  add_subdirectory(tests/messages)
-  add_subdirectory(tests/packet)
-  add_subdirectory(tests/session)
-  add_subdirectory(tests/setup)
-  add_subdirectory(tests/vec)
-  add_subdirectory(host)
+if(TPP_BUILD_TESTS)
+  add_subdirectory(tests)
   add_subdirectory(fuzz)
 
-  # Repository checks (they need bash, a C compiler and nm).
+  # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root.
   set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")
-  add_test(NAME headers_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_headers.sh" "${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME headers_test COMMAND bash "${TPP_REPO_ROOT}/tools/check_headers.sh" link "${TPP_REPO_ROOT}")
   set_tests_properties(headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")
-  add_test(NAME line_limit COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_line_limit.sh")
-  add_test(NAME doc_comments COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_doc_comments.sh")
-  add_test(NAME no_alloc COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_no_alloc.sh"
+  add_test(NAME no_alloc COMMAND bash "${TPP_REPO_ROOT}/tools/check_no_alloc.sh"
     $<TARGET_FILE:tpp_link> $<TARGET_FILE:tpp_link_io> $<TARGET_FILE:tpp_link_session> $<TARGET_FILE:tpp_link_data>
     $<TARGET_FILE:tpp_link_packet> $<TARGET_FILE:tpp_link_frame> $<TARGET_FILE:tpp_link_events>)
 endif()

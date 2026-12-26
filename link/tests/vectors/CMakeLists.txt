@@ -1,5 +1,5 @@
 # The harness that runs the shared linkvec vectors against the C core (same targets as BUILD.bazel).
-# Included from the root CMakeLists.txt inside "if(TPP_BUILD_TESTS)": tpp_warnings, tpp_link, tpp_link_frame, tpp_link_headers,
+# Added from link/CMakeLists.txt inside "if(TPP_BUILD_TESTS)": tpp_link_warnings, tpp_link, tpp_link_frame, tpp_link_headers,
 # ${tpp_gtest} and TPP_LINK_VECTORS_DIR are defined there.
 
 option(TPP_VEC_RUN_VECTORS "Register one test per vector file against the core (the core passes them all)" ON)
@@ -24,22 +24,22 @@ add_library(linkvec STATIC
   runner_check.cc runner_do.cc step_parse.cc step_spec.cc)
 target_include_directories(linkvec PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_options(linkvec PRIVATE ${tpp_vec_flags})
-target_link_libraries(linkvec PUBLIC tpp_link_headers PRIVATE tpp_warnings)
+target_link_libraries(linkvec PUBLIC tpp_link_headers PRIVATE tpp_link_warnings)
 
 # The frame functions of the core as a FrameApi table.
 add_library(linkvec_real STATIC frame_real.cc)
 target_compile_options(linkvec_real PRIVATE ${tpp_vec_flags})
-target_link_libraries(linkvec_real PUBLIC linkvec tpp_link_frame PRIVATE tpp_warnings)
+target_link_libraries(linkvec_real PUBLIC linkvec tpp_link_frame PRIVATE tpp_link_warnings)
 
 # linkvec_run FILE [CASE]: PASS or FAIL per case, exit 1 on any failure.
 add_executable(linkvec_run linkvec_run.cc)
 target_compile_options(linkvec_run PRIVATE ${tpp_vec_flags})
-target_link_libraries(linkvec_run PRIVATE linkvec linkvec_real tpp_link tpp_warnings)
+target_link_libraries(linkvec_run PRIVATE linkvec linkvec_real tpp_link tpp_link_warnings)
 
 # A scriptable stand-in for the C API and an independent CRC and COBS, for the self-tests of the runner.
 add_library(linkvec_fake STATIC fake_core.cc fake_frame.cc)
 target_compile_options(linkvec_fake PRIVATE ${tpp_vec_flags})
-target_link_libraries(linkvec_fake PUBLIC linkvec PRIVATE tpp_warnings)
+target_link_libraries(linkvec_fake PUBLIC linkvec PRIVATE tpp_link_warnings)
 
 foreach(t parser_test runner_selftest funcs_selftest)
   if(t STREQUAL "runner_selftest")
@@ -48,13 +48,13 @@ foreach(t parser_test runner_selftest funcs_selftest)
     add_executable(${t} ${t}.cc)
   endif()
   target_compile_options(${t} PRIVATE ${tpp_vec_flags})
-  target_link_libraries(${t} PRIVATE linkvec_fake ${tpp_gtest} tpp_warnings)
+  target_link_libraries(${t} PRIVATE linkvec_fake ${tpp_gtest} tpp_link_warnings)
   add_test(NAME vec_${t} COMMAND ${t})
   set_tests_properties(vec_${t} PROPERTIES ENVIRONMENT "LINKVEC_FILES=${tpp_vec_files};LINKVEC_LISTED=${tpp_vec_listed}")
 endforeach()
 
-# One test per vector file against the real core: on by default, like //tests/vec:vec_* in Bazel; -DTPP_VEC_RUN_VECTORS=OFF leaves them out, and so
-# does -DTPP_LINK_COUNTERS=OFF (the vectors check the counters; Bazel skips them with --//src/tpp:counters=false).
+# One test per vector file against the real core: on by default, like //link/tests/vectors:vec_* in Bazel; -DTPP_VEC_RUN_VECTORS=OFF leaves them out, and so
+# does -DTPP_LINK_COUNTERS=OFF (the vectors check the counters; Bazel skips them with --//link:counters=false).
 # The files of needs.bzl (the same lists as Bazel) are also left out when the option they need is off.
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/needs.bzl" tpp_vec_needs)
 foreach(feature CALLS STREAM)
