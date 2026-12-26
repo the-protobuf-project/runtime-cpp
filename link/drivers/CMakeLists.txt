@@ -14,6 +14,7 @@ tpp_link_driver(tpp_link_serial SOURCES serial/pty.c serial/pty_io.c serial/conn
 tpp_link_driver(tpp_link_shared SOURCES shared/pump.c)
 tpp_link_driver(tpp_link_nonce SOURCES shared/nonce.c) # for a host only: getentropy; the conn layer does not use it
 tpp_link_driver(tpp_link_conn SOURCES conn/conn.c DEPS tpp_link_shared)
+tpp_link_driver(tpp_link_handover SOURCES shared/handover.c) # no OS: a queue in caller memory, many producers, one consumer
 add_library(tpp::link_memory ALIAS tpp_link_memory)
 add_library(tpp::link_udp ALIAS tpp_link_udp)
 add_library(tpp::link_serial ALIAS tpp_link_serial)
@@ -21,6 +22,8 @@ add_library(tpp::link_conn ALIAS tpp_link_conn)
 
 # The tests of the connection and the factories use only what the stand-in offers (TEST and the EXPECT and ASSERT macros), so they always run.
 if(TPP_BUILD_TESTS)
+  find_package(Threads REQUIRED)
+  tpp_link_host_test(handover_test shared/handover_test.cc tpp_link_handover Threads::Threads)
   tpp_link_host_test(nonce_test shared/nonce_test.cc tpp_link_nonce tpp_link)
   tpp_link_host_test(conn_test conn/conn_test.cc tpp_link_conn tpp_link)
   tpp_link_host_test(conn_nonce_test conn/nonce_test.cc tpp_link_conn tpp_link_nonce tpp_link)

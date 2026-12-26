@@ -12,6 +12,25 @@ tpp_c_library(
     deps = ["//link:headers"],
 )
 
+# The hand-over queue of api.md section 7.1: many producers, one consumer, lock-free (C11 atomics), in caller memory. No OS, so it also
+# builds for the device configs (bazel build --config=cortex_m4 //link/drivers/shared:handover).
+tpp_c_library(
+    name = "handover",
+    srcs = ["handover.c"],
+    hdrs = ["handover.h"],
+    visibility = ["//visibility:public"],
+    deps = ["//link:headers"],
+)
+
+# Order per producer, full, bad arguments, and four producer threads against one consumer (also under --config=asan and --config=ubsan).
+tpp_cc_test(
+    name = "handover_test",
+    size = "small",
+    srcs = ["handover_test.cc"],
+    linkopts = ["-pthread"],
+    deps = [":handover"],
+)
+
 # The nonce source of the host drivers (getentropy: needs a host operating system). Only the drivers for a host depend on it; the conn layer never does.
 tpp_c_library(
     name = "nonce",
