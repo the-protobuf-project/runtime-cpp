@@ -34,7 +34,8 @@ class Status {
     NotFound = TPP_LINK_E_NOT_FOUND,                   ///< No such call.
     Busy = TPP_LINK_E_BUSY,                            ///< As a handler result: refused now; the peer may send it again.
     NoHandler = TPP_LINK_E_NO_HANDLER,                 ///< As a handler result: nobody handles this id.
-    Unsupported = TPP_LINK_E_UNSUPPORTED,              ///< As a handler result: kind or feature not supported.
+    Unsupported = TPP_LINK_E_UNSUPPORTED,              ///< As a handler result: kind or feature not supported; from a factory: a fact or unit size the transport lacks.
+    Io = TPP_LINK_E_IO,                                ///< From a factory: the operating system refused to open the transport.
   };
 
   /** Ok. */
@@ -68,6 +69,7 @@ class Status {
       case Busy: return "Busy";
       case NoHandler: return "NoHandler";
       case Unsupported: return "Unsupported";
+      case Io: return "Io";
       default: return "Unknown";
     }
   }

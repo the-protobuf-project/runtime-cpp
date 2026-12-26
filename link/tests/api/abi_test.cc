@@ -107,6 +107,7 @@ TEST(Abi, ResultCodesNeverChange) {
   EXPECT_EQ(TPP_LINK_E_BUSY, -11);
   EXPECT_EQ(TPP_LINK_E_NO_HANDLER, -12);
   EXPECT_EQ(TPP_LINK_E_UNSUPPORTED, -13);
+  EXPECT_EQ(TPP_LINK_E_IO, -14);
 }
 
 TEST(Abi, ConstantsNeverChange) {

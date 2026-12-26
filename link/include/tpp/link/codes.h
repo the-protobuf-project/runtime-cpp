@@ -53,8 +53,13 @@
 #define TPP_LINK_E_BUSY -11
 /** As a handler result: nobody handles this id. */
 #define TPP_LINK_E_NO_HANDLER -12
-/** As a handler result: kind or feature not supported. */
+/**
+ * As a handler result: kind or feature not supported. From a driver factory (link/drivers/conn): the transport lacks a fact
+ * the configuration needs, or cannot carry the unit size asked for; the missing TPP_LINK_T_* bits go where the options say.
+ */
 #define TPP_LINK_E_UNSUPPORTED -13
+/** From a driver factory (link/drivers/conn): the operating system refused to open the transport; the driver keeps errno. */
+#define TPP_LINK_E_IO -14
 
 /* ---- constants ---- */
 /** Transport fact: units arrive whole or not at all. */
