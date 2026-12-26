@@ -11,7 +11,11 @@
 #include "esp_bt.h"
 #endif
 #if CONFIG_TPP_LINK_ENTROPY_WIFI
+/* esp_wifi.h reaches FreeRTOS.h and, through it, xt_utils.h of ESP-IDF 6.1.0, whose inline functions trip -Wsign-conversion of the warnings that hold this file. */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wsign-conversion"
 #include "esp_wifi.h"
+#pragma GCC diagnostic pop
 #endif
 
 /* Non-zero while tpp_board_entropy_enable has the ADC source on. Plain GCC atomics, as in link/drivers/shared/handover.c. */
