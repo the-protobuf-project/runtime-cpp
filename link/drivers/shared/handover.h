@@ -42,6 +42,14 @@ int32_t tpp_link_handover_init(tpp_link_handover *q, void *memory, uint32_t memo
 int32_t tpp_link_handover_put(tpp_link_handover *q, const void *record, uint32_t len);
 
 /**
+ * As tpp_link_handover_put, for one record that the caller holds in two parts: head (head_len bytes, at least 1) and then body (body_len bytes, may be 0, and body
+ * may then be NULL), copied one after the other into the slot, so that no buffer for the whole record is needed on the caller's stack. The two lengths together are
+ * at most record_bytes. The same results as put: OK; WOULD_BLOCK when every slot is taken (nothing is queued); INVALID_ARGUMENT for a null head, an empty head, a body
+ * that is null with a length, or a record that is too long; BAD_STATE for a queue that was never made.
+ */
+int32_t tpp_link_handover_put2(tpp_link_handover *q, const void *head, uint32_t head_len, const void *body, uint32_t body_len);
+
+/**
  * Takes the oldest published record into record (cap bytes) and sets *len to its length; *len = 0 and OK when there is none now
  * (this includes a slot that a producer has claimed and not yet published). The one consumer task only. BUFFER_TOO_SMALL (the record
  * stays queued, *len is its length) when cap is smaller; INVALID_ARGUMENT for a null; BAD_STATE for a queue that was never made.

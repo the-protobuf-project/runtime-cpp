@@ -8,7 +8,7 @@
  *  2. The CCC callback (cfg_changed) reports the aggregate over all connections; with CONFIG_BT_MAX_CONN=1 and no bonding that is this connection's. The port asks
  *     bt_gatt_is_subscribed for the one connection it keeps, so a bonded peer with a stored subscription does not count (CONFIG_BT_SETTINGS is not used).
  *  3. The callbacks (connected, disconnected, recycled, att_mtu_updated, the write and the CCC) run in the host's threads, none in an interrupt, so
- *     TPP_BT_PORT_IN_ISR is not defined. tpp_bt_post puts 8 + TPP_BT_PORT_MAX_UNIT bytes on their stack: CONFIG_BT_RX_STACK_SIZE of 2048 is assumed enough.
+ *     TPP_BT_PORT_IN_ISR is not defined. tpp_bt_post copies the record into the queue in two parts, the header and the bytes (tpp_link_handover_put2), so it puts no buffer of 8 + TPP_BT_PORT_MAX_UNIT bytes on their stack (its frame is 40 bytes at -Os on a Cortex-M4, and put2 adds 40); the host's own stack sizes are the application's choice.
  *  4. bt_gatt_service_register works before and after bt_enable (CONFIG_BT_SETTINGS off, CONFIG_BT_GATT_DYNAMIC_DB on), also while advertising; the host indicates a
  *     changed database to a connected central. CONFIG_BT_GATT_CACHING is off (it needs PSA crypto, which is not in the build).
  *  5. The local ATT MTU is MIN(BT_L2CAP_RX_MTU, CONFIG_BT_L2CAP_TX_MTU) of the host (the receive MTU is CONFIG_BT_BUF_ACL_RX_SIZE less 4): the module takes it

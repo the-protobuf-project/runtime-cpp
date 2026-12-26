@@ -31,6 +31,15 @@ tpp_cc_test(
     deps = [":handover"],
 )
 
+# The two-part put (a header and a body, one record): the rules of put, and four producer threads against one consumer (also under --config=asan and --config=ubsan).
+tpp_cc_test(
+    name = "handover_put2_test",
+    size = "small",
+    srcs = ["handover_put2_test.cc"],
+    linkopts = ["-pthread"],
+    deps = [":handover"],
+)
+
 # The nonce source of the board for the C++ factories (the C ones include board.h themselves). The conn layer never depends on it.
 tpp_cc_library(
     name = "board_nonce",

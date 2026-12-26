@@ -70,25 +70,19 @@ int32_t tpp_link_handover_init(tpp_link_handover *q, void *memory, uint32_t memo
     return TPP_LINK_OK;
 }
 
-int32_t tpp_link_handover_put(tpp_link_handover *q, const void *record, uint32_t len) {
-    if (q == NULL || record == NULL) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    state *s = (state *)(void *)q->bytes;
-    if (s->mem == NULL) {
-        return TPP_LINK_E_BAD_STATE;
-    }
-    if (len == 0u || len > s->record) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
+/* Claims the next slot and copies head and then body into it; see tpp_link_handover_put2. */
+static int32_t put_parts(state *s, const void *head, uint32_t head_len, const void *body, uint32_t body_len) {
     uint32_t pos = __atomic_load_n(&s->tail, __ATOMIC_RELAXED);
     for (;;) {
         uint32_t *seq = seq_of(s, pos);
         const int32_t diff = (int32_t)(LOAD_ACQUIRE(seq) - pos);
         if (diff == 0) { /* the slot is free for this position: claim it */
             if (CLAIM(&s->tail, &pos, pos + 1u)) {
-                *len_of(seq) = len;
-                memcpy(data_of(seq), record, len);
+                *len_of(seq) = head_len + body_len;
+                memcpy(data_of(seq), head, head_len);
+                if (body_len != 0u) {
+                    memcpy(data_of(seq) + head_len, body, body_len);
+                }
                 STORE_RELEASE(seq, pos + 1u); /* publish */
                 return TPP_LINK_OK;
             }
@@ -98,6 +92,24 @@ int32_t tpp_link_handover_put(tpp_link_handover *q, const void *record, uint32_t
             pos = __atomic_load_n(&s->tail, __ATOMIC_RELAXED);
         }
     }
+}
+
+int32_t tpp_link_handover_put2(tpp_link_handover *q, const void *head, uint32_t head_len, const void *body, uint32_t body_len) {
+    if (q == NULL || head == NULL || (body == NULL && body_len != 0u)) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    state *s = (state *)(void *)q->bytes;
+    if (s->mem == NULL) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    if (head_len == 0u || head_len > s->record || body_len > s->record - head_len) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    return put_parts(s, head, head_len, body, body_len);
+}
+
+int32_t tpp_link_handover_put(tpp_link_handover *q, const void *record, uint32_t len) {
+    return tpp_link_handover_put2(q, record, len, NULL, 0u);
 }
 
 int32_t tpp_link_handover_get(tpp_link_handover *q, void *record, uint32_t cap, uint32_t *len) {

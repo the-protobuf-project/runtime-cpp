@@ -27,7 +27,8 @@ extern "C" {
 /**
  * The most bytes the stack can carry in one write or one notification: at most 514 (ATT_MTU 517 less the 3 bytes of the header), at least 20.
  * The port's build defines it (a compiler flag or its header, before this one); the default is 514. The unit size of a connection is
- * min(ATT_MTU - 3, max_unit, TPP_BT_PORT_MAX_UNIT), at least 20. tpp_bt_post needs 8 + this many bytes of the caller's stack.
+ * min(ATT_MTU - 3, max_unit, TPP_BT_PORT_MAX_UNIT), at least 20. tpp_bt_post copies a record into the queue in two parts (the 8-byte header, then the bytes),
+ * so it needs no buffer of this size on the caller's stack.
  */
 #ifndef TPP_BT_PORT_MAX_UNIT
 #define TPP_BT_PORT_MAX_UNIT 514u
