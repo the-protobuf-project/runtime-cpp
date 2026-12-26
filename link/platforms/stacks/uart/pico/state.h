@@ -1,0 +1,93 @@
+/**
+ * @file state.h
+ * The state of the pico port of the UART port, shared by pico_uart.c, dev.c and io.c (not for the driver). A tpp_uart holds only a small state; the rings
+ * of a UART that open set up (interrupt driven) and the signal that wait sleeps on live in one static device per UART of the chip, because 32 bytes of
+ * caller storage cannot hold them and Link allocates nothing. A UART that adopt was given is polled and uses only the device's signal.
+ */
+#ifndef TPP_LINK_PLATFORMS_STACKS_UART_PICO_STATE_H_
+#define TPP_LINK_PLATFORMS_STACKS_UART_PICO_STATE_H_
+
+#include <stdatomic.h>
+#include <stdint.h>
+
+#include "hardware/uart.h"
+#include "link/platforms/os/os.h"
+#include "link/platforms/stacks/uart/uart.h"
+
+/** Bytes of the receive ring of a UART that open set up: a power of two, 16..32768 (-DTPP_PICO_UART_RX_BYTES=... changes it). */
+#ifndef TPP_PICO_UART_RX_BYTES
+#define TPP_PICO_UART_RX_BYTES 512u
+#endif
+/** Bytes of the transmit ring of a UART that open set up: a power of two, 16..32768. */
+#ifndef TPP_PICO_UART_TX_BYTES
+#define TPP_PICO_UART_TX_BYTES 512u
+#endif
+/** Milliseconds between looks at the FIFO of an adopted UART, which has no interrupt of ours to wake wait. */
+#ifndef TPP_PICO_UART_POLL_MS
+#define TPP_PICO_UART_POLL_MS 2u
+#endif
+
+_Static_assert((TPP_PICO_UART_RX_BYTES & (TPP_PICO_UART_RX_BYTES - 1u)) == 0u && TPP_PICO_UART_RX_BYTES >= 16u, "the receive ring is a power of two");
+_Static_assert((TPP_PICO_UART_TX_BYTES & (TPP_PICO_UART_TX_BYTES - 1u)) == 0u && TPP_PICO_UART_TX_BYTES >= 16u, "the transmit ring is a power of two");
+
+/** The codes of tpp_uart_error: what made the latest open or adopt answer IO or INVALID_ARGUMENT (0: none). */
+enum {
+    TPP_PICO_UART_E_BUSY = 1,     /**< the UART is in use: the application enabled it, or another tpp_uart holds it */
+    TPP_PICO_UART_E_IRQ = 2,      /**< the UART's interrupt has a handler already (the application's: never replaced) */
+    TPP_PICO_UART_E_CLOCK = 3,    /**< uart_init refused: the peripheral clock is not running */
+    TPP_PICO_UART_E_NOT_OPEN = 4  /**< adopt: the UART is not enabled, so the application did not set it up */
+};
+
+/** A UART of the chip: the rings and the signal. Free-running indexes: head is written by the producer, tail by the consumer, both modulo the ring size. */
+typedef struct tpp_pico_dev {
+    tpp_os_signal signal;          /**< wait sleeps on it; the interrupt wakes it (the task that opened or adopted owns it) */
+    atomic_uint rx_head, rx_tail;  /**< receive ring: the interrupt produces, the task consumes */
+    atomic_uint tx_head, tx_tail;  /**< transmit ring: the task produces, the interrupt (or the task, when the FIFO has room) consumes */
+    atomic_uint pumping;           /**< 1 while one context moves the transmit ring into the FIFO */
+    atomic_uint claimed;           /**< 1 while a tpp_uart holds this UART */
+    atomic_uint lost;              /**< bytes dropped because the receive ring was full (kept for a debugger) */
+    uint8_t rx[TPP_PICO_UART_RX_BYTES]; /**< receive ring */
+    uint8_t tx[TPP_PICO_UART_TX_BYTES]; /**< transmit ring */
+} tpp_pico_dev;
+
+/** What a tpp_uart holds. A zeroed one is closed (open is 0). */
+typedef struct tpp_pico_state {
+    tpp_pico_dev *dev;   /**< the device while open */
+    int32_t error;       /**< TPP_PICO_UART_E_* of the last failure (0: none); survives close */
+    int8_t index;        /**< the UART number, while open */
+    uint8_t open;        /**< non-zero while a UART is in use */
+    uint8_t owned;       /**< non-zero when open set the UART up (rings and interrupt), so that close undoes it */
+} tpp_pico_state;
+
+_Static_assert(sizeof(tpp_pico_state) <= TPP_UART_BYTES, "the state of the pico UART port fits a tpp_uart");
+_Static_assert(_Alignof(tpp_pico_state) <= _Alignof(tpp_uart), "and is aligned for it");
+
+/** The state of u. */
+static inline tpp_pico_state *tpp_pico_of(tpp_uart *u) {
+    return (tpp_pico_state *)(void *)u->bytes;
+}
+
+/** The state of a UART that is not changed. */
+static inline const tpp_pico_state *tpp_pico_of_const(const tpp_uart *u) {
+    return (const tpp_pico_state *)(const void *)u->bytes;
+}
+
+/** The device of UART number index (0 or 1), NULL for another number. */
+tpp_pico_dev *tpp_pico_dev_of(int index);
+
+/** Claims the device for one tpp_uart; 0 when it is held already. */
+int tpp_pico_dev_claim(tpp_pico_dev *d);
+
+/** Gives the device back and zeroes it. */
+void tpp_pico_dev_release(tpp_pico_dev *d);
+
+/** Installs the interrupt handler of UART number index and enables the receive interrupt; 0 for success, else TPP_PICO_UART_E_IRQ. */
+int tpp_pico_dev_start(int index);
+
+/** Disables the interrupts of UART number index and removes the handler that tpp_pico_dev_start installed. */
+void tpp_pico_dev_stop(int index);
+
+/** Moves what the transmit ring holds into the FIFO and enables the transmit interrupt while bytes remain; any task or the interrupt. */
+void tpp_pico_dev_pump(tpp_pico_dev *d, int index);
+
+#endif /* TPP_LINK_PLATFORMS_STACKS_UART_PICO_STATE_H_ */
