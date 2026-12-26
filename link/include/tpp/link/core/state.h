@@ -108,7 +108,18 @@ typedef struct tpp_link_tx_slot {
     uint16_t packet_size;              /* the packet size S fixed when the first packet was taken; 0 before */
 } tpp_link_tx_slot;
 
-/** One issued call (I): 20 bytes on 32 bits. */
+#if TPP_LINK_STREAMING
+/**
+ * The counters of the streams of one call entry (spec.md section 7.7), 8 bytes: the stream this side sends (sent, limit) and the one it receives
+ * (received, consumed, granted); all u8, modulo 256. flags: TPP_LINK_STF_* (strm.h). The caller sends the request stream and receives the reply stream, the callee the reverse.
+ */
+typedef struct tpp_link_stream {
+    uint8_t sent, limit, received, consumed, granted, flags;
+    uint8_t spare[2];
+} tpp_link_stream;
+#endif
+
+/** One issued call (I): 20 bytes on 32 bits, 28 with streaming. */
 typedef struct tpp_link_call_out {
     void *user;
     tpp_link_result_fn on_result;
@@ -116,13 +127,19 @@ typedef struct tpp_link_call_out {
     uint16_t call_id, id;
     uint8_t state, channel;
     uint8_t spare[2];
+#if TPP_LINK_STREAMING
+    tpp_link_stream st;                /* the counters of the two streams of the call */
+#endif
 } tpp_link_call_out;
 
-/** One served call (S): 8 bytes on 32 bits. */
+/** One served call (S): 8 bytes on 32 bits, 16 with streaming. */
 typedef struct tpp_link_call_in {
     uint32_t deadline;                 /* the REQUEST's field until delivered, then an absolute timer */
     uint16_t call_id;
     uint8_t state, channel;
+#if TPP_LINK_STREAMING
+    tpp_link_stream st;                /* the counters of the two streams of the call */
+#endif
 } tpp_link_call_in;
 
 /** The link: the fixed part of the state; the arrays of layout.h follow it in the same block. */
@@ -147,25 +164,30 @@ struct tpp_link {
 /** Bytes of state without the slot and frame buffers: the fixed part and the arrays (the figure that spec.md section 13 budgets). */
 #define TPP_LINK_STATE_BYTES(CH, RX, TX, CALLS) (TPP_LINK_PART(sizeof(struct tpp_link)) + TPP_LINK_ARRAYS_BYTES(CH, RX, TX, CALLS))
 
-/** State budget of spec.md section 13 for the defaults, without and with counters (bytes, 32-bit targets). */
+/** State budget of spec.md section 13 for the defaults, without and with counters (bytes, 32-bit targets); the figures with streaming are those of its table. */
+#if TPP_LINK_STREAMING
+enum { TPP_LINK_BUDGET = 576, TPP_LINK_BUDGET_WITH_COUNTERS = 716, TPP_LINK_BUDGET_SMALL = 384, TPP_LINK_BUDGET_SMALL_WITH_COUNTERS = 524 };
+#else
+/** The same budgets for a build without streaming (spec.md section 13). */
 enum { TPP_LINK_BUDGET = 512, TPP_LINK_BUDGET_WITH_COUNTERS = 652, TPP_LINK_BUDGET_SMALL = 352, TPP_LINK_BUDGET_SMALL_WITH_COUNTERS = 492 };
+#endif
 
 #if UINTPTR_MAX == 0xFFFFFFFFu
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot) == 16 && sizeof(tpp_link_tx_slot) == 24 &&
-                           sizeof(tpp_link_call_out) == 20 && sizeof(tpp_link_call_in) == 8,
+                           sizeof(tpp_link_call_out) == (TPP_LINK_STREAMING ? 28 : 20) && sizeof(tpp_link_call_in) == (TPP_LINK_STREAMING ? 16 : 8),
                        "an array element of the state changed its size on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_session) == 76 && sizeof(tpp_link_kept) == (TPP_LINK_STREAMING ? 72 : 64) && sizeof(tpp_link_decoder) == 8,
                        "a fixed part of the state changed its size on 32 bits");
 #if TPP_LINK_COUNTERS
 TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET_WITH_COUNTERS,
-                       "the default state is over the budget of spec.md section 13 (652 bytes with counters)");
+                       "the default state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_WITH_COUNTERS)");
 TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL_WITH_COUNTERS,
-                       "the small-device state is over the budget of spec.md section 13 (492 bytes with counters)");
+                       "the small-device state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_SMALL_WITH_COUNTERS)");
 #else
 TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET,
-                       "the default state is over the budget of spec.md section 13 (512 bytes)");
+                       "the default state is over the budget of spec.md section 13 (TPP_LINK_BUDGET)");
 TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL,
-                       "the small-device state is over the budget of spec.md section 13 (352 bytes)");
+                       "the small-device state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_SMALL)");
 #endif
 #endif
 

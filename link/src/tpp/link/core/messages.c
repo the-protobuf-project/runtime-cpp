@@ -12,6 +12,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet.h"
+#include "tpp/link/core/strm.h"
 
 int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t *rpc) {
     uint32_t s;
@@ -27,7 +28,7 @@ int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t *rpc) {
     case TPP_LINK_AS_UNKNOWN_ID:
     case TPP_LINK_AS_NO_HANDLER:
     case TPP_LINK_AS_UNSUPPORTED: s = (uint32_t)TPP_LINK_STATUS_UNIMPLEMENTED; break;
-    default: s = (uint32_t)TPP_LINK_STATUS_INTERNAL; break; /* 8..15 are reserved */
+    default: s = (uint32_t)TPP_LINK_STATUS_INTERNAL; break; /* 8..15 are reserved: spec.md 7.5 maps 8 (AUTH) to UNAUTHENTICATED, calls.linkvec still INTERNAL */
     }
     *rpc = s;
     return ack_status > 15u ? TPP_LINK_E_INVALID_ARGUMENT : TPP_LINK_OK; /* a final ACK status is a nibble */
@@ -70,7 +71,12 @@ int32_t tpp_link_msg_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
     case TPP_LINK_KIND_REQUEST:
     case TPP_LINK_KIND_CANCEL: rc = tpp_link_caller_acked(l, d); break;
     case TPP_LINK_KIND_REPLY: rc = tpp_link_callee_replied(l, d); break;
-    default: return TPP_LINK_E_INVALID_ARGUMENT;
+    default: /* ITEM, END, RITEM, GRANT and RGRANT (spec.md section 7.7); an error with streaming built out */
+        rc = tpp_link_strm_kind(d->kind) ? tpp_link_strm_tx_done(l, d) : TPP_LINK_E_INVALID_ARGUMENT;
+        if (rc != TPP_LINK_OK) {
+            return rc;
+        }
+        break;
     }
     (void)tpp_link_caller_flush(l); /* the channel may be free for the CANCEL of a call that waited for it (spec.md section 7.4) */
     return rc;

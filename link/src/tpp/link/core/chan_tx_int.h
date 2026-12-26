@@ -37,8 +37,11 @@ typedef struct tpp_link_chtx_msg {
 /** Fills m from transmit slot idx (a REQUEST with the deadline field of its first packet; channel 0 has no message header). */
 void tpp_link_chtx_load_slot(tpp_link *l, uint32_t idx, tpp_link_chtx_msg *m);
 
-/** Fills m from the call entry of the CANCEL that channel c has in flight; 0 when the entry is not there. */
-int tpp_link_chtx_load_cancel(const tpp_link *l, const tpp_link_channel *c, tpp_link_chtx_msg *m);
+/**
+ * Fills m from the message built from a call entry that channel c has in flight (a CANCEL, or an END, GRANT or RGRANT: the first packet of those
+ * reads the entry, strm_flush.c, the others use what the channel kept); 0 when the entry is not there.
+ */
+int tpp_link_chtx_load_entry(tpp_link *l, tpp_link_channel *c, tpp_link_chtx_msg *m);
 
 /** Writes the packet of m at payload offset into out (cap bytes); *len is its size, *n the payload bytes it carries, *frag 1 for a fragment. NOT_FOUND when it cannot be written. */
 int32_t tpp_link_chtx_emit(const tpp_link_chtx_msg *m, uint32_t channel, uint32_t seq, uint32_t ackreq, uint32_t size, uint32_t offset,

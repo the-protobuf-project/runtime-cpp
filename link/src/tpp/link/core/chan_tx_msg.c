@@ -8,6 +8,7 @@
 #include "tpp/link/core/chan_tx_int.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/strm.h"
 
 /* Bytes of a varint of v (v up to 2^21 - 1). */
 static uint32_t vlen(uint32_t v) {
@@ -19,7 +20,12 @@ uint32_t tpp_link_chtx_head_size(const tpp_link_msg_head *h) {
     case TPP_LINK_KIND_PUBLISH: return vlen(h->id);
     case TPP_LINK_KIND_REQUEST: return vlen(h->id) + 2u + vlen(h->deadline_ms);
     case TPP_LINK_KIND_REPLY: return 3u;
-    case TPP_LINK_KIND_CANCEL: return 2u;
+    case TPP_LINK_KIND_CANCEL:
+    case TPP_LINK_KIND_ITEM:
+    case TPP_LINK_KIND_END:
+    case TPP_LINK_KIND_RITEM: return 2u;
+    case TPP_LINK_KIND_GRANT:
+    case TPP_LINK_KIND_RGRANT: return 3u;
     default: return 0u;
     }
 }
@@ -60,16 +66,18 @@ void tpp_link_chtx_load_slot(tpp_link *l, uint32_t idx, tpp_link_chtx_msg *m) {
     m->head_size = m->has_head != 0u ? tpp_link_chtx_head_size(&m->head) : 0u;
 }
 
-/* Fills m from the call entry of a CANCEL in flight. False when the entry is not there. */
-int tpp_link_chtx_load_cancel(const tpp_link *l, const tpp_link_channel *c, tpp_link_chtx_msg *m) {
-    if (c->if_slot_or_call >= l->kept.max_calls) {
+/* Fills m from the call entry of the message in flight that is built from one (spare[0] is its kind, 0 for a CANCEL). False when the entry is not there. */
+int tpp_link_chtx_load_entry(tpp_link *l, tpp_link_channel *c, tpp_link_chtx_msg *m) {
+    const uint8_t kind = c->spare[0] != 0u ? c->spare[0] : (uint8_t)TPP_LINK_KIND_CANCEL;
+    if (c->if_slot_or_call >= l->kept.max_calls || (kind != (uint8_t)TPP_LINK_KIND_CANCEL && c->sent_end == 0u && !tpp_link_strm_snapshot(l, c))) {
         return 0;
     }
     memset(m, 0, sizeof *m);
-    m->kind = (uint8_t)TPP_LINK_KIND_CANCEL;
+    m->kind = kind;
     m->has_head = 1u;
     m->head.kind = m->kind;
-    m->head.call_id = tpp_link_out_c(l, c->if_slot_or_call)->call_id;
+    m->head.limit = c->spare[1];
+    m->head.call_id = kind == (uint8_t)TPP_LINK_KIND_CANCEL ? tpp_link_out_c(l, c->if_slot_or_call)->call_id : c->sent_end;
     m->head_size = tpp_link_chtx_head_size(&m->head);
     return 1;
 }

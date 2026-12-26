@@ -7,6 +7,7 @@
 
 #include "tpp/link/core/calls_out_int.h"
 #include "tpp/link/core/messages.h"
+#include "tpp/link/core/strm.h"
 
 #if TPP_LINK_CALLS
 
@@ -31,8 +32,13 @@ int32_t tpp_link_caller_reply(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *s
         e->state = (uint8_t)TPP_LINK_CO_REPLIED;
         tpp_link_co_fire(l, &cb, st, m->payload, m->payload_len);
     } else if (e->state == (uint8_t)TPP_LINK_CO_WAITING) {
+        const int in_flight = tpp_link_strm_o_stop(l, (uint32_t)i); /* what has no packet taken is dropped; a message in flight keeps the entry as Replied */
         tpp_link_co_take(l, (uint32_t)i, &cb);
-        tpp_link_co_free(l, (uint32_t)i);
+        if (in_flight != 0) {
+            e->state = (uint8_t)TPP_LINK_CO_REPLIED;
+        } else {
+            tpp_link_co_free(l, (uint32_t)i);
+        }
         tpp_link_co_fire(l, &cb, st, m->payload, m->payload_len);
         (void)tpp_link_chtx_notify(l, channel); /* the completion first */
     } /* Replied, Cancelling, or a call being failed: dropped */

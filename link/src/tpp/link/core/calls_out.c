@@ -10,6 +10,7 @@
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/messages.h"
+#include "tpp/link/core/strm.h"
 
 #if TPP_LINK_CALLS
 
@@ -92,6 +93,7 @@ int32_t tpp_link_caller_start(tpp_link *l, const tpp_link_call_args *a, uint32_t
     e->state = (uint8_t)TPP_LINK_CO_ISSUED;
     e->channel = (uint8_t)a->channel;
     e->spare[0] = (uint8_t)slot; /* the transmit slot of the REQUEST while it is not finished */
+    tpp_link_strm_o_init(l, e);
     l->session.next_call_id = (uint16_t)(id + 1u);
     *call_id = id;
     return TPP_LINK_OK;

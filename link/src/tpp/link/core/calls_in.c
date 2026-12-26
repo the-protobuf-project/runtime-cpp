@@ -8,6 +8,7 @@
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/strm.h"
 
 #if TPP_LINK_CALLS
 
@@ -39,6 +40,7 @@ int32_t tpp_link_callee_admit(tpp_link *l, uint32_t channel, const tpp_link_msg_
     e->call_id = h->call_id;
     e->state = (uint8_t)TPP_LINK_CI_RESERVED;
     e->channel = (uint8_t)channel;
+    tpp_link_strm_i_init(l, e);
     *entry = spare;
     return TPP_LINK_OK;
 }

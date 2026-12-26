@@ -9,10 +9,10 @@
 #include "tpp/link/core/messages.h"
 #include "tpp/link/core/rx_data.h"
 #include "tpp/link/core/setup.h"
+#include "tpp/link/core/strm.h"
 
 int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p) {
     int ackreq = (p->flags & TPP_LINK_PF_ACKREQ) != 0u;
-    TPP_LINK_UNUSED(l);
     if ((p->flags & TPP_LINK_PF_FRAG) != 0u && p->offset > 0u) { /* a continuation: its kind nibble is not looked at (section 3.2 rule 5) */
         return p->channel == 0u && !ackreq; /* only the ban of a best-effort fragment on channel 0 applies (section 5.4) */
     }
@@ -25,7 +25,8 @@ int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p) {
         }
         return !ackreq && (p->flags & TPP_LINK_PF_FRAG) != 0u; /* a best-effort fragment is not allowed on channel 0 */
     }
-    if (p->kind == (uint8_t)TPP_LINK_KIND_REQUEST || p->kind == (uint8_t)TPP_LINK_KIND_REPLY || p->kind == (uint8_t)TPP_LINK_KIND_CANCEL) {
+    if (p->kind == (uint8_t)TPP_LINK_KIND_REQUEST || p->kind == (uint8_t)TPP_LINK_KIND_REPLY || p->kind == (uint8_t)TPP_LINK_KIND_CANCEL ||
+        (tpp_link_strm_kind(p->kind) && tpp_link_strm_on(l))) { /* the kinds 4 to 8 need ACKREQ at a side that streams (a side that does not answers them UNSUPPORTED) */
         return !ackreq;
     }
     return 0;
@@ -57,7 +58,7 @@ int tpp_link_rx_precheck(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *
             return TPP_LINK_ADM_REFUSE;
         }
     } else { /* steps 4 and 5 */
-        rc = tpp_link_pkt_head(p->kind, p->body, p->body_len, h);
+        rc = (tpp_link_strm_kind(p->kind) && !tpp_link_strm_on(l)) ? TPP_LINK_E_UNSUPPORTED : tpp_link_pkt_head(p->kind, p->body, p->body_len, h);
         if (rc == TPP_LINK_E_UNSUPPORTED) {
             *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;
             return TPP_LINK_ADM_REFUSE;
@@ -89,6 +90,10 @@ int tpp_link_rx_admit(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *h, 
     rc = tpp_link_msg_admit(l, p, h, status); /* step 8: the id and the call entry; the checks above already passed */
     if (rc == TPP_LINK_E_INVALID_ARGUMENT) {
         return TPP_LINK_ADM_DROP;
+    }
+    if (*status == (uint32_t)TPP_LINK_AS_ENDED) { /* step 8 of a stream message of a call that ended: answered OK, nothing delivered */
+        *status = (uint32_t)TPP_LINK_AS_OK;
+        return TPP_LINK_ADM_REFUSE; /* with status OK: refuse() consumes the seq and sends the final ACK OK, and counts nothing */
     }
     if (rc != TPP_LINK_OK) {
         *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;

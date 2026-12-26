@@ -55,7 +55,7 @@ int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     memset(out, 0, sizeof *out);
-    if (kind > TPP_LINK_KIND_CANCEL) {
+    if (kind > (TPP_LINK_STREAMING ? TPP_LINK_KIND_RGRANT : TPP_LINK_KIND_CANCEL)) {
         return TPP_LINK_E_UNSUPPORTED; /* the caller answers UNSUPPORTED before it looks for a header (spec.md section 5.4 step 4) */
     }
     if (body == NULL) {
@@ -87,8 +87,13 @@ int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_
             return TPP_LINK_E_INVALID_ARGUMENT;
         }
         out->status = body[pos++];
-    } else if (kind == TPP_LINK_KIND_CANCEL && len != pos) {
-        return TPP_LINK_E_INVALID_ARGUMENT; /* CANCEL has no payload */
+    } else if ((kind == TPP_LINK_KIND_CANCEL || kind == TPP_LINK_KIND_END) && len != pos) {
+        return TPP_LINK_E_INVALID_ARGUMENT; /* CANCEL and END have no payload */
+    } else if (kind == TPP_LINK_KIND_GRANT || kind == TPP_LINK_KIND_RGRANT) { /* limit: u8, and no payload */
+        if (len - pos != 1u) {
+            return TPP_LINK_E_INVALID_ARGUMENT;
+        }
+        out->limit = body[pos++];
     }
     out->size = (uint8_t)pos;
     return TPP_LINK_OK;

@@ -28,6 +28,7 @@ enum { TPP_LINK_PF_FRAG = 1, TPP_LINK_PF_ACKREQ = 2, TPP_LINK_PF_PROGRESS = 1, T
 /** Message kinds on channels 1..15 and control opcodes on channel 0 (the kind nibble). */
 enum {
     TPP_LINK_KIND_PUBLISH = 0, TPP_LINK_KIND_REQUEST = 1, TPP_LINK_KIND_REPLY = 2, TPP_LINK_KIND_CANCEL = 3,
+    TPP_LINK_KIND_ITEM = 4, TPP_LINK_KIND_END = 5, TPP_LINK_KIND_RITEM = 6, TPP_LINK_KIND_GRANT = 7, TPP_LINK_KIND_RGRANT = 8,
     TPP_LINK_OP_SETUP = 0, TPP_LINK_OP_PING = 1, TPP_LINK_OP_CLOSE = 2
 };
 
@@ -55,11 +56,12 @@ typedef struct tpp_link_pkt {
     uint8_t drop;                      /* set on failure: the TPP_LINK_C_* counter of the drop reason */
 } tpp_link_pkt;
 
-/** A parsed message header (spec.md section 7.1). size is the number of header bytes. */
+/** A parsed message header (spec.md section 7.1). size is the number of header bytes. A header of an END, GRANT or RGRANT with payload bytes after it is an error. */
 typedef struct tpp_link_msg_head {
     uint32_t deadline_ms;              /* REQUEST */
     uint16_t id, call_id;              /* PUBLISH, REQUEST: id; REQUEST, REPLY, CANCEL: call_id */
     uint8_t kind, status, size;        /* status: REPLY */
+    uint8_t limit;                     /* GRANT, RGRANT */
 } tpp_link_msg_head;
 
 /** Writes value as a minimal varint (7 bits per byte, low group first); *used is the byte count (the size needed on BUFFER_TOO_SMALL). */
@@ -82,7 +84,7 @@ int32_t tpp_link_pkt_parse(const uint8_t *buf, uint32_t len, tpp_link_pkt *out);
 
 /**
  * Parses the message header of kind at the start of body (spec.md section 7.1); INVALID_ARGUMENT means MALFORMED (cut off,
- * not minimal, too long, id, call_id or deadline 0, bytes after a CANCEL header). A kind above 3 is TPP_LINK_E_UNSUPPORTED.
+ * not minimal, too long, id, call_id or deadline 0, bytes after a CANCEL header). A kind above 3 is TPP_LINK_E_UNSUPPORTED, and above 8 when TPP_LINK_STREAMING is 1 (the kinds 4 to 8 are parsed then; whether this side answers them is the caller's rule).
  * len is all the bytes of body; out->size is the header length.
  */
 int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_link_msg_head *out);

@@ -50,11 +50,11 @@ if(TPP_WERROR)
 endif()
 
 # With -DTPP_LINK_COUNTERS=OFF the vector tests (vec_<file>, tests/vectors) are not registered: the vectors check the counters, so they could not pass
-# (Bazel skips them the same way with --//link:counters=false). The harness self-tests and link_vectors_test (it only opens the files) stay.
+# (Bazel skips them the same way with --//link:counters=false); the harness self-tests and link_vectors_test stay.
 option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md section 13)" ON)
 # With -DTPP_LINK_CALLS=OFF the code of calls (REQUEST, REPLY, CANCEL) is left out: see TPP_LINK_CALLS in core/options.h. The tests that need calls are not registered.
 option(TPP_LINK_CALLS "Keep calls (REQUEST, REPLY, CANCEL)" ON)
-# With -DTPP_LINK_STREAM=OFF the code of the stream binding (COBS frame, frame splitter) is left out: see TPP_LINK_STREAM in core/options.h. The tests that need it are not registered.
+# With -DTPP_LINK_STREAM=OFF the stream binding (COBS frame, frame splitter) is left out (core/options.h); the tests that need it are not registered.
 option(TPP_LINK_STREAM "Keep the stream binding (COBS frame)" ON)
 # With -DTPP_LINK_STREAMING=OFF streaming calls (ITEM, END, RITEM, GRANT, RGRANT) are left out: see core/options.h. It needs calls (OFF with CALLS=OFF).
 option(TPP_LINK_STREAMING "Keep streaming calls (ITEM, END, RITEM, GRANT, RGRANT; needs calls)" ON)
@@ -106,7 +106,7 @@ tpp_core_group(tpp_link_state SOURCES "${tpp_src}/link/core/layout.c" DEPS tpp_l
 target_include_directories(tpp_link_state PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value} TPP_LINK_STREAMING=${tpp_streaming_value})
 
-# The header-only C++20 layer (tpp/link.hpp). It reads tpp/link/core/state.h to size the state block at compile time, so it needs tpp_link_state.
+# The header-only C++20 layer (tpp/link.hpp): it reads core/state.h to size the state block at compile time, so it needs tpp_link_state.
 add_library(tpp_link_cpp INTERFACE)
 target_compile_features(tpp_link_cpp INTERFACE cxx_std_20)
 target_link_libraries(tpp_link_cpp INTERFACE tpp_link_headers tpp_link_state)
@@ -121,9 +121,10 @@ tpp_core_group(tpp_link_data
           "${tpp_src}/link/core/calls_out_end.c" "${tpp_src}/link/core/calls_out_rx.c" "${tpp_src}/link/core/calls_out_tab.c"
           "${tpp_src}/link/core/chan_rx.c"
           "${tpp_src}/link/core/chan_rx_frag.c" "${tpp_src}/link/core/chan_rx_slot.c" "${tpp_src}/link/core/chan_tx.c"
-          "${tpp_src}/link/core/chan_tx_ack.c" "${tpp_src}/link/core/chan_tx_build.c" "${tpp_src}/link/core/chan_tx_msg.c"
-          "${tpp_src}/link/core/chan_tx_util.c" "${tpp_src}/link/core/messages.c"
-          "${tpp_src}/link/core/messages_rx.c"
+          "${tpp_src}/link/core/chan_tx_ack.c" "${tpp_src}/link/core/chan_tx_build.c" "${tpp_src}/link/core/chan_tx_entry.c"
+          "${tpp_src}/link/core/chan_tx_msg.c" "${tpp_src}/link/core/chan_tx_util.c" "${tpp_src}/link/core/messages.c"
+          "${tpp_src}/link/core/messages_rx.c" "${tpp_src}/link/core/strm_done.c" "${tpp_src}/link/core/strm_flush.c"
+          "${tpp_src}/link/core/strm_rx.c" "${tpp_src}/link/core/strm_send.c" "${tpp_src}/link/core/strm_tab.c"
   DEPS tpp_link_events tpp_link_packet tpp_link_state)
 tpp_core_group(tpp_link_session
   SOURCES "${tpp_src}/link/core/hello.c" "${tpp_src}/link/core/hello_rx.c" "${tpp_src}/link/core/hello_tx.c"
@@ -141,8 +142,7 @@ tpp_core_group(tpp_link
           "${tpp_src}/link/core/api_msg.c"
   DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_io tpp_link_packet tpp_link_session tpp_link_state)
 
-# The names an application uses, in the namespace of the runtime.
-add_library(tpp::link ALIAS tpp_link)
+add_library(tpp::link ALIAS tpp_link) # the names an application uses, in the namespace of the runtime
 add_library(tpp::link_cpp ALIAS tpp_link_cpp)
 add_library(tpp::link_typed ALIAS tpp_link_typed)
 

@@ -40,7 +40,7 @@ void Reset() {
 
 void EmitEvent(std::uint32_t code, std::int32_t arg) {
   const Core& c = Instance();
-  const tpp_link_event e = {sizeof(tpp_link_event), TPP_LINK_ABI_VERSION, c.link, code, arg};
+  const tpp_link_event e = {sizeof(tpp_link_event), TPP_LINK_ABI_VERSION, c.link, code, arg, 0, 0};
   c.cfg.on_event(c.cfg.user, &e);
 }
 

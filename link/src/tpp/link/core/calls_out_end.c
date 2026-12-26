@@ -7,6 +7,7 @@
 
 #include "tpp/link/core/calls_out_int.h"
 #include "tpp/link/core/events.h"
+#include "tpp/link/core/strm.h"
 
 #if TPP_LINK_CALLS
 
@@ -77,6 +78,7 @@ int32_t tpp_link_caller_flush(tpp_link *l) {
             e->spare[1] = (uint8_t)(e->spare[1] | (uint8_t)TPP_LINK_COF_CANCEL_QUEUED); /* it has the channel's in-flight position now */
         }
     }
+    tpp_link_strm_flush(l); /* then the grants and the ENDs that wait for a position (spec.md section 5.5) */
     return TPP_LINK_OK;
 }
 

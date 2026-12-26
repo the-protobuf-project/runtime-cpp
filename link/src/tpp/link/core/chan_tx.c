@@ -10,8 +10,9 @@
 #include "tpp/link/core/chan_tx_int.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/strm.h"
 
-/* True when an issued call of channel was cancelled and has not got the final ACK of its CANCEL: sends of the channel wait (spec.md 6.7). */
+/* True when an issued call of channel was cancelled and has not got the final ACK of its CANCEL, or a message built from a call entry waits for the position: sends of the channel wait (spec.md 6.7, 7.7). */
 static int cancelling(const tpp_link *l, uint32_t channel) {
     uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
@@ -20,7 +21,7 @@ static int cancelling(const tpp_link *l, uint32_t channel) {
             return 1;
         }
     }
-    return 0;
+    return tpp_link_strm_waiting(l, channel);
 }
 
 /* The free transmit slot for a message of channel: slot 0 for channel 0, else the first free of the pool; NOT_FOUND when none. */
@@ -92,22 +93,6 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
     return TPP_LINK_OK;
 }
 
-int32_t tpp_link_chtx_queue_cancel(tpp_link *l, uint32_t channel, uint32_t call_index) {
-    tpp_link_channel *c;
-    if (channel == 0u || channel >= l->kept.channels || call_index >= (uint32_t)l->kept.max_calls) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    c = tpp_link_chan(l, channel);
-    if (c->if_state != TPP_LINK_IF_IDLE) {
-        return TPP_LINK_E_WOULD_BLOCK;
-    }
-    c->if_slot_or_call = (uint8_t)call_index;
-    c->if_sends = 1u;
-    tpp_link_chtx_begin(l, c);
-    c->flags = (uint8_t)(c->flags | TPP_LINK_CF_CANCEL_IN_FLIGHT);
-    return TPP_LINK_OK;
-}
-
 int32_t tpp_link_chtx_drop(tpp_link *l, uint32_t slot) {
     tpp_link_tx_slot *s;
     tpp_link_channel *c;
@@ -168,6 +153,7 @@ int32_t tpp_link_chtx_clear(tpp_link *l) {
         c->if_seq = 0u;
         c->if_retries = 0u;
         c->if_sends = 0u;
+        c->spare[0] = 0u; /* the kind of a message built from a call entry */
         c->flags = (uint8_t)(c->flags & (uint8_t)~tx_bits);
     }
     for (i = 0u; i <= (uint32_t)l->kept.tx_slots; i++) {

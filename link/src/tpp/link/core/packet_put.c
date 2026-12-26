@@ -77,7 +77,7 @@ int32_t tpp_link_varint_put(uint32_t value, uint8_t *out, uint32_t cap, uint32_t
 /* The message header of h (section 7.1); a field out of range or an unknown kind is INVALID_ARGUMENT. */
 static int32_t put_head(wr_t *w, const tpp_link_msg_head *h) {
     uint32_t k = h->kind;
-    if (k > TPP_LINK_KIND_CANCEL) {
+    if (k > (TPP_LINK_STREAMING ? TPP_LINK_KIND_RGRANT : TPP_LINK_KIND_CANCEL)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (k <= TPP_LINK_KIND_REQUEST) {
@@ -97,8 +97,8 @@ static int32_t put_head(wr_t *w, const tpp_link_msg_head *h) {
             return TPP_LINK_E_INVALID_ARGUMENT;
         }
         wv(w, h->deadline_ms);
-    } else if (k == TPP_LINK_KIND_REPLY) {
-        w8(w, h->status);
+    } else if (k == TPP_LINK_KIND_REPLY || k == TPP_LINK_KIND_GRANT || k == TPP_LINK_KIND_RGRANT) {
+        w8(w, k == TPP_LINK_KIND_REPLY ? h->status : h->limit);
     }
     return TPP_LINK_OK;
 }

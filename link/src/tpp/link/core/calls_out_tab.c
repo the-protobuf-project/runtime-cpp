@@ -8,6 +8,7 @@
 #include "tpp/link/core/chan_tx.h"
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/strm.h"
 
 #if TPP_LINK_CALLS
 
@@ -67,6 +68,7 @@ void tpp_link_co_stop(tpp_link *l, uint32_t index, uint32_t status) {
         e->state = (uint8_t)TPP_LINK_CO_CANCELLING;
         if (was == (uint8_t)TPP_LINK_CO_WAITING) {
             e->spare[1] = (uint8_t)(e->spare[1] | (uint8_t)TPP_LINK_COF_REQ_DONE); /* the REQUEST already has its final ACK OK */
+            (void)tpp_link_strm_o_stop(l, index); /* its stream messages that are not in flight are dropped (spec.md section 7.7); one in flight ends by its ACK */
             (void)tpp_link_caller_flush(l);
         }
     }

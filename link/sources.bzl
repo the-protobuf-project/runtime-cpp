@@ -20,10 +20,16 @@ LINK_DATA_SRCS = _core([
     "chan_tx",
     "chan_tx_ack",
     "chan_tx_build",
+    "chan_tx_entry",
     "chan_tx_msg",
     "chan_tx_util",
     "messages",
     "messages_rx",
+    "strm_done",
+    "strm_flush",
+    "strm_rx",
+    "strm_send",
+    "strm_tab",
 ], ".c")
 
 LINK_DATA_HDRS = _core([
@@ -35,6 +41,8 @@ LINK_DATA_HDRS = _core([
     "chan_tx",
     "chan_tx_int",
     "messages",
+    "strm",
+    "strm_int",
 ], ".h")
 
 # The session: HELLO, SETUP, names, codecs, session lost.

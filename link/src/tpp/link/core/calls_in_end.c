@@ -8,6 +8,7 @@
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/strm.h"
 
 #if TPP_LINK_CALLS
 
@@ -19,8 +20,14 @@ int32_t tpp_link_callee_cancel(tpp_link *l, uint32_t call_id) {
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
         tpp_link_call_in *e = tpp_link_in(l, i);
         if (e->state == (uint8_t)TPP_LINK_CI_HANDLING && (uint32_t)e->call_id == call_id) {
+            const uint32_t channel = e->channel;
+            const int freed = tpp_link_strm_i_stop(l, i); /* its RITEMs and GRANT that have no packet taken are dropped (spec.md section 7.7) */
             memset(e, 0, sizeof *e); /* freed first: the handler may call reply, which then finds no call */
             (void)tpp_link_ev_raise(l, (uint32_t)TPP_LINK_EV_CALL_CANCELLED, (int32_t)call_id);
+            if (freed != 0) {
+                tpp_link_strm_flush(l); /* the position is free: what waits for it goes, then CAN_SEND */
+                (void)tpp_link_chtx_notify(l, channel);
+            }
             break;
         }
     }
@@ -49,9 +56,15 @@ int32_t tpp_link_callee_expire(tpp_link *l) {
         tpp_link_call_in *e = tpp_link_in(l, i);
         if (e->state == (uint8_t)TPP_LINK_CI_HANDLING && tpp_link_time_due(tpp_link_now(l), e->deadline)) {
             const uint32_t call_id = e->call_id;
+            const uint32_t channel = e->channel;
+            const int freed = tpp_link_strm_i_stop(l, i);
             memset(e, 0, sizeof *e);
             tpp_link_cnt_inc(l, TPP_LINK_C_CALLS_EXPIRED); /* a Replying call has no timer: its expiry does nothing and is not counted */
             (void)tpp_link_ev_raise(l, (uint32_t)TPP_LINK_EV_CALL_EXPIRED, (int32_t)call_id);
+            if (freed != 0) {
+                tpp_link_strm_flush(l);
+                (void)tpp_link_chtx_notify(l, channel);
+            }
             rc = TPP_LINK_OK;
         }
     }

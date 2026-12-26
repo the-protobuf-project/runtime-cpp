@@ -20,7 +20,7 @@ TEST(Abi, SizesMatchApiSection3) {
   EXPECT_EQ(sizeof(tpp_link_message), k64 ? 40U : 32U);
   EXPECT_EQ(sizeof(tpp_link_request), k64 ? 48U : 40U);
   EXPECT_EQ(sizeof(tpp_link_result), k64 ? 40U : 32U);
-  EXPECT_EQ(sizeof(tpp_link_event), k64 ? 24U : 20U);
+  EXPECT_EQ(sizeof(tpp_link_event), k64 ? 32U : 28U);  // 1.0: 24 and 20; 1.1 appended arg2 and reserved
   EXPECT_EQ(sizeof(tpp_link_publish_args), k64 ? 48U : 36U);
   EXPECT_EQ(sizeof(tpp_link_call_args), k64 ? 48U : 36U);
   EXPECT_EQ(sizeof(tpp_link_peer_info), 48U);

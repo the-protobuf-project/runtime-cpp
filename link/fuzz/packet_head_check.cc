@@ -16,7 +16,7 @@ void CheckKind(u32 kind, const Bytes& body) {
   const u32 len = static_cast<u32>(body.size());
   tpp_link_msg_head h;
   const std::int32_t rc = tpp_link_pkt_head(kind, data, len, &h);
-  if (kind > TPP_LINK_KIND_CANCEL) {
+  if (kind > (TPP_LINK_STREAMING != 0 ? TPP_LINK_KIND_RGRANT : TPP_LINK_KIND_CANCEL)) {
     TPP_FUZZ_CHECK(rc == TPP_LINK_E_UNSUPPORTED);
     return;
   }
@@ -31,7 +31,8 @@ void CheckKind(u32 kind, const Bytes& body) {
   TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_REQUEST ? (h.deadline_ms >= 1u && h.deadline_ms <= TPP_LINK_MAX_DEADLINE_MS)
                                                 : h.deadline_ms == 0);
   TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_REPLY || h.status == 0);
-  TPP_FUZZ_CHECK(kind != TPP_LINK_KIND_CANCEL || h.size == len);  // a CANCEL has no payload
+  TPP_FUZZ_CHECK((kind != TPP_LINK_KIND_CANCEL && kind != TPP_LINK_KIND_END && kind != TPP_LINK_KIND_GRANT && kind != TPP_LINK_KIND_RGRANT) || h.size == len);  // no payload
+  TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_GRANT || kind == TPP_LINK_KIND_RGRANT || h.limit == 0);
   tpp_link_pkt p = {};
   p.body = data + h.size;
   p.body_len = len - h.size;

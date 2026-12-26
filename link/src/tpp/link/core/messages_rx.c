@@ -10,6 +10,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/messages.h"
 #include "tpp/link/core/packet.h"
+#include "tpp/link/core/strm.h"
 
 int32_t tpp_link_msg_admit(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *h, uint32_t *status) {
     uint32_t entry = 0u;
@@ -17,6 +18,9 @@ int32_t tpp_link_msg_admit(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     *status = (uint32_t)TPP_LINK_AS_OK;
+    if (tpp_link_strm_kind(p->kind)) { /* the kinds 4 to 8 are parsed only by a side that streams */
+        return tpp_link_strm_admit(l, h, status);
+    }
     if (p->kind != (uint8_t)TPP_LINK_KIND_PUBLISH && p->kind != (uint8_t)TPP_LINK_KIND_REQUEST) {
         return TPP_LINK_OK; /* a REPLY and a CANCEL have no step 8 */
     }
@@ -74,6 +78,11 @@ int32_t tpp_link_msg_deliver(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *st
     case TPP_LINK_KIND_CANCEL: /* a valid CANCEL is answered OK, whatever its channel and whether or not a call is there */
         (void)tpp_link_callee_cancel(l, m->head.call_id);
         return TPP_LINK_OK;
-    default: *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED; return TPP_LINK_OK;
+    default:
+        if (tpp_link_strm_kind(m->head.kind)) {
+            return tpp_link_strm_deliver(l, m, status);
+        }
+        *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;
+        return TPP_LINK_OK;
     }
 }

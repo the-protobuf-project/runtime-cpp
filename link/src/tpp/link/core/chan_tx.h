@@ -52,6 +52,19 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
  */
 int32_t tpp_link_chtx_queue_cancel(tpp_link *l, uint32_t channel, uint32_t call_index);
 
+/**
+ * Like tpp_link_chtx_queue_cancel for the other messages built from a call entry (spec.md section 7.7): kind TPP_LINK_KIND_END or RGRANT of issued call
+ * index, or GRANT of served call index. No slot; it takes the in-flight position when it is free (WOULD_BLOCK, not counted, when it is not). The call id
+ * and, for a grant, the limit are read from the entry when the first packet is taken and kept in the channel for the retransmissions.
+ */
+int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t index);
+
+/**
+ * Drops the message built from a call entry that channel holds, when no packet of it was taken or it waits for a BUSY resend (its seq is given back
+ * in the first case); BAD_STATE when it is in flight, NOT_FOUND when the channel holds no such message.
+ */
+int32_t tpp_link_chtx_drop_entry(tpp_link *l, uint32_t channel);
+
 /** The packet size S of a new message: min(usable unit size, peer max_packet), read when its first packet is made (spec.md section 4.2); scheduler.c answers the same. */
 int32_t tpp_link_chtx_packet_size(const tpp_link *l, uint32_t *size);
 

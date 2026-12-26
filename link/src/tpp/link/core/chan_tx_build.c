@@ -61,11 +61,15 @@ static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, 
     uint32_t size = 0u;
     uint32_t n = 0u;
     uint32_t frag = 0u;
+    uint16_t keep;
     tpp_link_chtx_msg m;
     if (c->if_state != TPP_LINK_IF_SENDING || ((c->flags & TPP_LINK_CF_RETX) != 0u ? 1u : 0u) != retx) {
         return TPP_LINK_E_NOT_FOUND;
     }
-    if (cancel ? !tpp_link_chtx_load_cancel(l, c, &m) : c->if_slot_or_call > l->kept.tx_slots) {
+    if (cancel ? !tpp_link_chtx_load_entry(l, c, &m) : c->if_slot_or_call > l->kept.tx_slots) {
+        if (cancel && c->spare[0] != 0u) {
+            (void)tpp_link_chtx_drop_entry(l, ch); /* its call is gone before the first packet: nothing to send, the position is free */
+        }
         return TPP_LINK_E_NOT_FOUND;
     }
     if (!cancel) {
@@ -87,7 +91,12 @@ static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, 
     if (!window_ok(l, c, size, &m) || tpp_link_chtx_emit(&m, ch, c->if_seq, 1u, size, c->next_offset, out, cap, len, &n, &frag) != TPP_LINK_OK) {
         return TPP_LINK_E_NOT_FOUND;
     }
+    keep = c->sent_end;
     taken(l, c, s, size, m.length, n, frag);
+    if (cancel && c->spare[0] != 0u) {
+        c->sent_end = keep; /* the call id of the message built from an entry */
+        c->flags = (uint8_t)(c->flags & (uint8_t)~TPP_LINK_CF_RETX);
+    }
     return TPP_LINK_OK;
 }
 

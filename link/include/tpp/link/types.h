@@ -59,6 +59,8 @@ typedef struct tpp_link_event {
     tpp_link *link;                     /* the link the event belongs to */
     uint32_t code;                      /* TPP_LINK_EV_* */
     int32_t arg;                        /* meaning depends on code */
+    int32_t arg2;                       /* ABI 1.1: a second argument, 0 unless the code says (TPP_LINK_EV_STREAM_FAILED) */
+    uint32_t reserved;                  /* zero; keeps the count of uint32_t members even */
 } tpp_link_event;
 
 /** The configuration given to tpp_link_init. Zero means default for the fields that name a default. */
@@ -146,7 +148,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_item) == 40, "item is 40 bytes on 64 bits
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_message) == 40, "message is 40 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_request) == 48, "request is 48 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_result) == 40, "result is 40 bytes on 64 bits");
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_event) == 24, "event is 24 bytes on 64 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_event) == 32, "event is 32 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_publish_args) == 48, "publish_args is 48 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_call_args) == 48, "call_args is 48 bytes on 64 bits");
 #elif UINTPTR_MAX == 0xFFFFFFFFu
@@ -155,7 +157,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_item) == 32, "item is 32 bytes on 32 bits
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_message) == 32, "message is 32 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_request) == 40, "request is 40 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_result) == 32, "result is 32 bytes on 32 bits");
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_event) == 20, "event is 20 bytes on 32 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_event) == 28, "event is 28 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_publish_args) == 36, "publish_args is 36 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_call_args) == 36, "call_args is 36 bytes on 32 bits");
 #endif

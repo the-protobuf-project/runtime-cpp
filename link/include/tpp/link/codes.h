@@ -140,6 +140,10 @@
 #define TPP_LINK_EV_CALL_CANCELLED 9
 /** Event: the deadline of a call being served passed; arg = call_id; the entry is freed. */
 #define TPP_LINK_EV_CALL_EXPIRED 10
+/** Event (ABI 1.1): the caller closed the request stream of a call being served with its END; arg = call_id (spec.md section 7.3). */
+#define TPP_LINK_EV_REQUEST_END 11
+/** Event (ABI 1.1): an RITEM or a GRANT of a call being served ended with a final status other than OK (a BUSY after its 9th send); arg = call_id, arg2 = the call status of spec.md section 7.5 (TPP_LINK_STATUS_*). The entry stays; the application decides, normally with tpp_link_reply. */
+#define TPP_LINK_EV_STREAM_FAILED 12
 /** Lost reason: retries exhausted. */
 #define TPP_LINK_LOST_RETRIES 1
 /** Lost reason: the peer sent CLOSE. */

@@ -31,7 +31,7 @@ int32_t tpp_link_cnt_refused(tpp_link *l, uint32_t ack_status) {
     return TPP_LINK_OK;
 }
 
-int32_t tpp_link_ev_raise(tpp_link *l, uint32_t code, int32_t arg) {
+int32_t tpp_link_ev_raise2(tpp_link *l, uint32_t code, int32_t arg, int32_t arg2) {
     tpp_link_event e;
     uint8_t prev;
     if (l->kept.on_event == NULL) {
@@ -43,9 +43,40 @@ int32_t tpp_link_ev_raise(tpp_link *l, uint32_t code, int32_t arg) {
     e.link = l;
     e.code = code;
     e.arg = arg;
+    e.arg2 = arg2;
     prev = guard_enter(l);
     l->kept.on_event(l->kept.user, &e);
     guard_leave(l, prev);
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_ev_raise(tpp_link *l, uint32_t code, int32_t arg) {
+    return tpp_link_ev_raise2(l, code, arg, 0);
+}
+
+int32_t tpp_link_ev_item(tpp_link *l, uint32_t callee, const tpp_link_item *it, int32_t *result) {
+#if TPP_LINK_STREAMING
+    int32_t (*handler)(void *user, const tpp_link_item *it) = callee != 0u ? l->kept.on_item : l->kept.on_ritem;
+    tpp_link_item copy;
+    uint8_t prev;
+    if (it == NULL || result == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    *result = TPP_LINK_E_NO_HANDLER;
+    if (handler == NULL) {
+        return TPP_LINK_OK;
+    }
+    copy = *it;
+    copy.struct_size = TPP_LINK_SIZE(tpp_link_item);
+    copy.abi_version = TPP_LINK_ABI_VERSION;
+    copy.link = l;
+    prev = guard_enter(l);
+    *result = handler(l->kept.user, &copy);
+    guard_leave(l, prev);
+#else
+    (void)l; (void)callee; (void)it;
+    if (result != NULL) { *result = TPP_LINK_E_NO_HANDLER; }
+#endif
     return TPP_LINK_OK;
 }
 
