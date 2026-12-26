@@ -116,7 +116,7 @@ int32_t tpp_link_get_peer_info(const tpp_link *l, tpp_link_peer_info *out) {
 }
 
 int32_t tpp_link_get_counters(const tpp_link *l, tpp_link_counters *out) {
-    tpp_link_counters c;
+    uint32_t n;
     int32_t rc;
     if (l == NULL || out == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -128,13 +128,19 @@ int32_t tpp_link_get_counters(const tpp_link *l, tpp_link_counters *out) {
     if (rc != TPP_LINK_OK) {
         return rc;
     }
-    memset(&c, 0, sizeof c);
+    /* Written in place, not through a 152-byte local. The head check above made out->struct_size at least TPP_LINK_COUNTERS_SIZE_1_0, so n is too, and the
+     * assert below puts every counter inside those bytes: nothing is written beyond what the caller said its struct holds. */
+    n = out->struct_size < TPP_LINK_SIZE(tpp_link_counters) ? out->struct_size : TPP_LINK_SIZE(tpp_link_counters);
+    memset(out, 0, n);
+    out->struct_size = n;
+    out->abi_version = TPP_LINK_ABI_VERSION;
 #if TPP_LINK_COUNTERS
     TPP_LINK_STATIC_ASSERT(offsetof(tpp_link_counters, refused_busy) - offsetof(tpp_link_counters, packets_in) ==
                                (TPP_LINK_COUNTER_N - 1) * sizeof(uint32_t),
                            "the counters of the public struct are contiguous and in the order of the state");
-    memcpy((uint8_t *)&c + offsetof(tpp_link_counters, packets_in), l->counters, TPP_LINK_COUNTER_N * sizeof(uint32_t));
+    TPP_LINK_STATIC_ASSERT(offsetof(tpp_link_counters, packets_in) + TPP_LINK_COUNTER_N * sizeof(uint32_t) <= (size_t)TPP_LINK_COUNTERS_SIZE_1_0,
+                           "every counter lies inside the first 1.0 bytes of the struct, which every caller has");
+    memcpy((uint8_t *)out + offsetof(tpp_link_counters, packets_in), l->counters, TPP_LINK_COUNTER_N * sizeof(uint32_t));
 #endif
-    publish_out(out, out->struct_size, &c, TPP_LINK_SIZE(tpp_link_counters));
     return TPP_LINK_COUNTERS ? TPP_LINK_OK : TPP_LINK_E_UNSUPPORTED;
 }
