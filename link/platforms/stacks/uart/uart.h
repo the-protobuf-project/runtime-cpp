@@ -1,0 +1,70 @@
+/**
+ * @file uart.h
+ * The UART port (api.md section 7.1): the one small interface between the serial driver and the vendor's serial HAL. The serial driver uses nothing else of the
+ * system, so a port for another HAL (esp-idf, pico, zephyr) replaces stacks/uart/termios without a change to the driver. A port is chosen by the build, as
+ * the sockets port is. The calls never block (wait aside), allocate or keep a global; all state is in the caller's tpp_uart. Results are TPP_LINK_OK or a
+ * negative TPP_LINK_E_* of tpp/link/codes.h; a port that has an error number of its own (errno on a computer) keeps the last one for tpp_uart_error.
+ */
+#ifndef TPP_LINK_PLATFORMS_STACKS_UART_UART_H_
+#define TPP_LINK_PLATFORMS_STACKS_UART_UART_H_
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Bytes of caller storage of a UART; each port static-asserts that its state fits (a conn's slot holds a driver's state, tx buffer fields and one of these). */
+#define TPP_UART_BYTES 32u
+
+/** The storage of one UART: raw bytes aligned for a 64-bit integer or a pointer. A zeroed tpp_uart is closed. */
+typedef union tpp_uart {
+    uint64_t align_;                 /* only for the alignment */
+    void *align_ptr_;                /* only for the alignment */
+    uint8_t bytes[TPP_UART_BYTES];   /* the port's state */
+} tpp_uart;
+
+/**
+ * Opens a UART by name and makes it raw 8N1 and non-blocking: a tty path on a computer (termios), "uart<N>" of tpp_board_uarts on a board. The port owns
+ * what it opened. OK; INVALID_ARGUMENT (NULL, a name that is none); IO (the system refused: tpp_uart_error says why). On failure nothing stays open.
+ */
+int32_t tpp_uart_open(tpp_uart *u, const char *name);
+
+/**
+ * Uses a UART that the caller opened: a descriptor of a non-blocking tty on a computer, an index of tpp_board_uarts on a board. Its modes are left as they
+ * are and tpp_uart_close leaves it open. OK; INVALID_ARGUMENT (not a UART of this port, or not non-blocking).
+ */
+int32_t tpp_uart_adopt(tpp_uart *u, int handle);
+
+/**
+ * Takes the bytes that are there now, at most cap, into buf; *len is how many (0: nothing, also when the line has hung up). Never blocks. OK; INVALID_ARGUMENT
+ * (NULL, cap 0); BAD_STATE (closed); IO (the line failed: tpp_uart_error).
+ */
+int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len);
+
+/**
+ * Gives the line as many of the len bytes as it takes now; *taken is how many (below len: the line is full, offer the rest later). Never blocks. A line
+ * that has hung up takes every byte and drops it. OK; INVALID_ARGUMENT (NULL); BAD_STATE (closed); IO (the line failed: *taken is what went before).
+ */
+int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t *taken);
+
+/**
+ * Sleeps until bytes may be readable, or until until_ms of tpp_os_now_ms() (UINT64_MAX: for ever; a time already past: return at once). OK, also when it
+ * returns early (a signal, a hang-up, an error to read); the caller reads and asks again. INVALID_ARGUMENT (NULL); BAD_STATE (closed); IO (the wait failed).
+ */
+int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms);
+
+/** Closes what tpp_uart_open opened (nothing of what tpp_uart_adopt was given); the UART is then closed. Harmless on a NULL, a closed or a zeroed one, and twice. */
+void tpp_uart_close(tpp_uart *u);
+
+/** The handle in use: the descriptor of a computer, the index of a board; -1 when closed. */
+int tpp_uart_handle(const tpp_uart *u);
+
+/** The error number of the last IO result of this UART (errno on a computer); 0 when there was none. Survives close. */
+int tpp_uart_error(const tpp_uart *u);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_LINK_PLATFORMS_STACKS_UART_UART_H_ */

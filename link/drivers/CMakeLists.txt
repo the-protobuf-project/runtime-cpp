@@ -37,6 +37,7 @@ if(TPP_BUILD_TESTS)
     tpp_link_host_test(udp_defaults_test udp/defaults_test.cc tpp_link_udp tpp_link)
     tpp_link_host_test(serial_connect_test serial/connect_test.cc tpp_link_serial tpp_link)
     tpp_link_host_test(udp_cut_test udp/cut_test.cc tpp_link_udp)
+    tpp_link_host_test(udp_cut_test udp/cut_test.cc tpp_link_udp)
   endif()
 endif()
 

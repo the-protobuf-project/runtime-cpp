@@ -5,6 +5,8 @@ tpp_link_platform(tpp_link_board SOURCES boards/host/board.c INCLUDES "${CMAKE_C
 # The stack ports of a computer (api.md section 7.1): its sockets, which the UDP driver reaches through the header that this define names, and its termios UARTs.
 add_library(tpp_link_sockets INTERFACE)
 target_compile_definitions(tpp_link_sockets INTERFACE "TPP_SOCKETS_H=\"link/platforms/stacks/sockets/posix.h\"")
+tpp_link_platform(tpp_link_uart SOURCES stacks/uart/termios/termios.c stacks/uart/termios/pty.c)
+target_link_libraries(tpp_link_uart PUBLIC tpp_link_os)
 
 if(TPP_BUILD_TESTS)
   find_package(Threads REQUIRED)
@@ -22,6 +24,7 @@ if(TPP_BUILD_TESTS)
               tpp_board_uarts=tpp_board_uarts_${case} tpp_board_uart_count=tpp_board_uart_count_${case})
   endforeach()
   tpp_link_host_test(os_test os/posix/os_test.cc tpp_link_os Threads::Threads)
+  tpp_link_host_test(uart_test stacks/uart/termios/uart_test.cc tpp_link_uart Threads::Threads)
   tpp_link_host_test(board_test boards/host/board_test.cc tpp_link_board)
   tpp_link_host_test(board_fail_test boards/host/board_fail_test.cc tpp_link_board_fail_missing tpp_link_board_fail_empty tpp_link_board_fail_zeros)
 endif()

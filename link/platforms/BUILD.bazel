@@ -80,6 +80,29 @@ tpp_c_library(
     visibility = ["//visibility:public"],
 )
 
+# The UART port of the board (api.md section 7.1): stacks/uart/uart.h over termios for a computer, which also holds the pty of the tests (termios/termios.h).
+tpp_c_library(
+    name = "current_uart",
+    srcs = select({
+        ":is_host": [
+            "stacks/uart/termios/pty.c",
+            "stacks/uart/termios/state.h",
+            "stacks/uart/termios/termios.c",
+        ],
+        "//conditions:default": [],
+    }),
+    hdrs = ["stacks/uart/uart.h"] + select({
+        ":is_host": ["stacks/uart/termios/termios.h"],
+        "//conditions:default": [],
+    }),
+    target_compatible_with = _HOST_ONLY,
+    visibility = ["//visibility:public"],
+    deps = [
+        ":os",
+        "//link:headers",
+    ],
+)
+
 # board.c again, each time with another source in place of /dev/urandom and its function under another name: a source that fails.
 [
     tpp_c_library(
@@ -111,6 +134,20 @@ tpp_cc_test(
     srcs = ["os/posix/os_test.cc"],
     linkopts = ["-pthread"],
     deps = [
+        ":os",
+        "//link:headers",
+    ],
+)
+
+# The termios port over a pty: bytes both ways, a full line, and a wait that returns early with bytes and at the time without.
+tpp_cc_test(
+    name = "uart_test",
+    size = "small",
+    srcs = ["stacks/uart/termios/uart_test.cc"],
+    linkopts = ["-pthread"],
+    tags = ["local"],
+    deps = [
+        ":current_uart",
         ":os",
         "//link:headers",
     ],
