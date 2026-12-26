@@ -20,7 +20,10 @@ tpp_c_library(
 # Storage<Limits> and Connection (header-only C++20; link //link too).
 tpp_cc_library(
     name = "cpp",
-    hdrs = ["conn.hpp"],
+    hdrs = [
+        "conn.hpp",
+        "make.hpp",
+    ],
     visibility = ["//visibility:public"],
     deps = [
         ":conn",

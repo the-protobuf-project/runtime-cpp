@@ -1,6 +1,6 @@
 """The pseudo-terminal serial line transport and its factories (tpp_link_serial_connect and tpp_link_serial_use)."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 
@@ -19,6 +19,17 @@ tpp_c_library(
     deps = [
         "//link:headers",
         "//link/drivers/conn",
+    ],
+)
+
+# serial.hpp for the C++ layer: serial::Connect and serial::Use over a Storage (header-only C++20; link //link too).
+tpp_cc_library(
+    name = "cpp",
+    hdrs = ["serial.hpp"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":serial",
+        "//link/drivers/conn:cpp",
     ],
 )
 

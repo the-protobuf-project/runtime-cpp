@@ -1,0 +1,81 @@
+// The three transports of the factory tests, each as a rig: two storages are filled by the factory of its driver (MakeA and MakeB are the only lines
+// that name a transport) and a test body that takes a rig works for all of them.
+#ifndef TPP_LINK_TESTS_FACTORIES_RIGS_HPP_
+#define TPP_LINK_TESTS_FACTORIES_RIGS_HPP_
+
+#include <cstdint>
+#include <cstdio>
+
+#include "link/drivers/memory/memory.hpp"
+#include "link/drivers/serial/serial.hpp"
+#include "link/drivers/udp/udp.hpp"
+
+namespace factories {
+
+using namespace tpp::link;
+
+// Both ends use these limits: stream = true so that the one body also runs over a byte stream.
+inline constexpr Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64, .stream = true};
+using Store = Storage<kLimits>;  // what a factory fills
+
+// Two UDP sockets on 127.0.0.1 that name each other: both are made by Connect and owned by their storage.
+class UdpRig {
+ public:
+  UdpRig() {
+    tpp_host_udp a, b;  // learn two free ports, then let them go
+    ok_ = tpp_host_udp_open(&a, nullptr, 0, 0) == TPP_LINK_OK && tpp_host_udp_open(&b, nullptr, 0, 0) == TPP_LINK_OK;
+    port_a_ = tpp_host_udp_port(&a);
+    port_b_ = tpp_host_udp_port(&b);
+    tpp_host_udp_close(&a);
+    tpp_host_udp_close(&b);
+    std::snprintf(to_a_, sizeof to_a_, "127.0.0.1:%u", static_cast<unsigned>(port_a_));
+    std::snprintf(to_b_, sizeof to_b_, "127.0.0.1:%u", static_cast<unsigned>(port_b_));
+  }
+  bool ok() const { return ok_; }
+  Result<Connection> MakeA(Store& s, const Config& c) { return udp::Connect(s, to_b_, c, udp::Options{.bind_port = port_a_}); }
+  Result<Connection> MakeB(Store& s, const Config& c) { return udp::Connect(s, to_a_, c, udp::Options{.bind_port = port_b_}); }
+
+ private:
+  bool ok_ = false;
+  std::uint16_t port_a_ = 0, port_b_ = 0;
+  char to_a_[32] = {}, to_b_[32] = {};
+};
+
+// A pty: end A borrows the master side the rig holds (Use), end B opens the device by its path (Connect).
+class SerialRig {
+ public:
+  SerialRig() {
+    const tpp_host_pty_config c = {0, tx_, sizeof tx_};
+    ok_ = tpp_host_pty_open_master(&master_, &c, path_, sizeof path_) == TPP_LINK_OK;
+  }
+  ~SerialRig() { tpp_host_pty_close(&master_); }
+  SerialRig(const SerialRig&) = delete;
+  SerialRig& operator=(const SerialRig&) = delete;
+  bool ok() const { return ok_; }
+  Result<Connection> MakeA(Store& s, const Config& c) { return serial::Use(s, master_.fd, c); }
+  Result<Connection> MakeB(Store& s, const Config& c) { return serial::Connect(s, path_, c); }
+  const char* path() const { return path_; }
+  int master_fd() const { return master_.fd; }
+
+ private:
+  bool ok_ = false;
+  tpp_host_pty master_ = {};
+  std::uint8_t tx_[512] = {};
+  char path_[128] = {};
+};
+
+// A wire of two ends: end A is taken over (Connect), end B is borrowed (Use).
+class MemoryRig {
+ public:
+  bool ok() const { return wire_.status().ok(); }
+  Result<Connection> MakeA(Store& s, const Config& c) { return memory::Connect(s, wire_.a(), c); }
+  Result<Connection> MakeB(Store& s, const Config& c) { return memory::Use(s, wire_.b(), c); }
+  memory::Wire<244>& wire() { return wire_; }
+
+ private:
+  memory::Wire<244> wire_;
+};
+
+}  // namespace factories
+
+#endif  // TPP_LINK_TESTS_FACTORIES_RIGS_HPP_

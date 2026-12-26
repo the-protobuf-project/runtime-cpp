@@ -6,7 +6,7 @@
 #include <cstring>
 
 #include "gtest/gtest.h"
-#include "link/drivers/conn/conn.hpp"
+#include "link/drivers/conn/make.hpp"
 
 namespace {
 
