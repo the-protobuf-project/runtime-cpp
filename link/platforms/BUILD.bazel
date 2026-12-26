@@ -1,0 +1,52 @@
+"""The platform layer (api.md section 7.1): the OS port and the board, chosen by the flag //link/platforms:board.
+
+--//link/platforms:board=host (the default) builds the posix OS port and the board "host". With any other value only what needs no OS is built:
+the targets of the platforms and everything that depends on them are skipped (target_compatible_with), the core and the conn layer are not.
+"""
+
+load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+
+package(default_visibility = ["//link:member"])
+
+# The board: host (a computer, the default). A board that has no entry below builds no platform code.
+string_flag(
+    name = "board",
+    build_setting_default = "host",
+)
+
+config_setting(
+    name = "board_host",
+    flag_values = {":board": "host"},
+)
+
+# What only a computer can build: with another board these targets, and every target that depends on them, are skipped.
+_HOST_ONLY = select({
+    ":board_host": [],
+    "//conditions:default": ["@platforms//:incompatible"],
+})
+
+# The OS port: a clock and a signal (os/os.h), here the posix one.
+tpp_c_library(
+    name = "os",
+    srcs = ["os/posix/os.c"],
+    hdrs = [
+        "os/os.h",
+        "os/posix/posix.h",
+    ],
+    target_compatible_with = _HOST_ONLY,
+    visibility = ["//visibility:public"],
+    deps = ["//link:headers"],
+)
+
+# The clock and the signal over real threads and descriptors.
+tpp_cc_test(
+    name = "os_test",
+    size = "small",
+    srcs = ["os/posix/os_test.cc"],
+    linkopts = ["-pthread"],
+    deps = [
+        ":os",
+        "//link:headers",
+    ],
+)

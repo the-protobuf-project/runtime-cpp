@@ -1,0 +1,53 @@
+/**
+ * @file os.h
+ * The operating system port of the platform layer (api.md section 7.1): a clock and a signal, nothing else. One source per OS
+ * (os/posix/os.c, os/freertos/os.c), chosen by the build; there is no table of function pointers. The signal is how a task sleeps
+ * until bytes may be there or a time has come, and how another task or an interrupt wakes it. All state is caller storage.
+ */
+#ifndef TPP_LINK_PLATFORMS_OS_OS_H_
+#define TPP_LINK_PLATFORMS_OS_OS_H_
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Bytes of caller storage of a signal; each port static-asserts that its state fits. */
+#define TPP_OS_SIGNAL_BYTES 64u
+
+/** The storage of one signal: raw bytes aligned for a 64-bit integer or a pointer. A zeroed signal is empty. */
+typedef union tpp_os_signal {
+    uint64_t align_;                     /* only for the alignment */
+    void *align_ptr_;                    /* only for the alignment */
+    uint8_t bytes[TPP_OS_SIGNAL_BYTES];  /* the port's state */
+} tpp_os_signal;
+
+/** Milliseconds from an unspecified start, monotonic. Any task or interrupt; never blocks. */
+uint64_t tpp_os_now_ms(void);
+
+/** Makes a signal that nobody has woken. One task, before any other call on s. OK, or IO when the OS refuses (nothing is left open). */
+int32_t tpp_os_signal_init(tpp_os_signal *s);
+
+/** Releases what init took. Nobody waits or wakes any more. Harmless on a zeroed signal, on a NULL and twice; the signal is then zeroed. */
+void tpp_os_signal_deinit(tpp_os_signal *s);
+
+/**
+ * Blocks the calling task, the one waiter of s, until the signal is woken or tpp_os_now_ms() >= until_ms (UINT64_MAX: for ever; a
+ * time already past: 0 at once). Returns 1 when woken, 0 when the time came, BAD_STATE in an interrupt or on a signal that was
+ * never initialised, INVALID_ARGUMENT for a NULL. A wake that found nobody waiting is kept, so the next wait returns 1 at once;
+ * wakes coalesce; 1 may be spurious, so the caller re-checks. What was written before a wake is visible after the wait it ends.
+ */
+int32_t tpp_os_signal_wait(tpp_os_signal *s, uint64_t until_ms);
+
+/** Wakes the waiter, or the next wait. Any task; never blocks; harmless on a NULL or an uninitialised signal. */
+void tpp_os_signal_wake(tpp_os_signal *s);
+
+/** The wake for an interrupt handler. Where the OS has no such call it is tpp_os_signal_wake. */
+void tpp_os_signal_wake_from_isr(tpp_os_signal *s);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_LINK_PLATFORMS_OS_OS_H_ */
