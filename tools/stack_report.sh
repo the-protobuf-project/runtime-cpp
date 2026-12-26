@@ -2,21 +2,21 @@
 # Deepest stack use of the C core per public entry point, as a Markdown table, from -fstack-usage (the frame of each
 # function, pushed registers and return address included) and the call graph read from the relocations of the objects.
 # With --cross CONFIG the compiler is the CI toolchain's GCC (arm-none-eabi-gcc for cortex_m4 and cortex_m4f, riscv-none-elf-gcc
-# for rv32imc) with the machine flags of bazel/defs.bzl, -Os -ffreestanding -ffunction-sections as in .bazelrc.
-# Every .c under src/tpp is compiled with -ffunction-sections, so each function is its own section and each call is a
+# for rv32imc) with the machine flags of tools/bazel/defs.bzl, -Os -ffreestanding -ffunction-sections as in .bazelrc.
+# Every .c under CORE_SRC is compiled with -ffunction-sections, so each function is its own section and each call is a
 # relocation. A R_ARM_THM_CALL adds the frame of the caller; a tail call (R_ARM_THM_JUMP24 or JUMP19) does not: the caller's
 # frame is gone when it jumps (shown as "~" in the path). Calls through function pointers are not relocations: the
 # application's callbacks are left out, so a figure is the library's own frames, including the frame of the function
 # that calls the callback. memcpy and memset count as 0 bytes (a libc leaf; newlib-nano and picolibc use 0 to 16).
 # The call graph must have no cycle (the script says so and exits 1 when it has one).
-# The entry points are the functions declared in src/tpp/link/functions.h.
+# The entry points are the functions of STACK_ENTRIES that start with STACK_PREFIX; the sources, the include roots and the
+# counters macro (CORE_SRC, CORE_INCLUDES, CORE_COUNTERS) are the member's: MEMBER/checks.conf.
 # On RISC-V a call and a tail call have the same relocation (R_RISCV_CALL); the script reads the instruction before it:
 # auipc t1 (or a jal x0) is a tail call, auipc ra is a call.
-# Usage: tools/stack_report.sh [--cross CONFIG] [SRC_ROOT]   SRC_ROOT is a directory that holds tpp/ (default: src of this repository);
-#        bazel run //tools:stack_report. --cross runs bazelisk once to fetch the toolchain (CI only: it downloads it).
+# Usage: tools/stack_report.sh [--cross CONFIG] MEMBER;   bazel run //tools:stack_report -- MEMBER. --cross runs bazelisk once to fetch the toolchain (CI only: it downloads it).
 # Environment: CLANG (default clang; the compiler of --host mode), BAZEL (default bazelisk), OBJDUMP and NM (default: xcrun
 #              llvm-objdump and llvm-nm, else the same on the path; with --cross, the toolchain's own),
-#              OPT (default -Os), CFLAGS (more compile flags, e.g. -DTPP_LINK_COUNTERS=0), COUNTERS (default 1).
+#              OPT (default -Os), CFLAGS (more compile flags, e.g. -DTPP_LINK_COUNTERS=0), COUNTERS (the CORE_COUNTERS macro, default 1).
 # The exit status is 1 when the graph has a cycle or nothing was measured. Without --cross it is the host clang for armv7m,
 # not the CI toolchain: the figures change with the compiler.
 set -euo pipefail
@@ -24,7 +24,11 @@ set -euo pipefail
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cross=""
 if [ "${1:-}" = "--cross" ]; then cross="${2:?--cross needs a config (cortex_m4, cortex_m4f, rv32imc)}"; shift 2; fi
-src="${1:-$root/src}"
+member="${1:?usage: stack_report.sh [--cross CONFIG] MEMBER}"
+# shellcheck disable=SC1090
+. "$root/$member/checks.conf"
+includes=()
+for i in "${CORE_INCLUDES[@]}"; do includes+=(-I "$root/$i"); done
 clang="${CLANG:-clang}"
 target_flags=(-target armv7m-none-eabi)
 arch=arm
@@ -67,8 +71,8 @@ compile_all() {
     [ ! -e "$work/$b.o" ] || { echo "two sources named $b.c" >&2; exit 2; }
     # shellcheck disable=SC2086
     "$clang" "${target_flags[@]}" -ffreestanding -std=c11 "${OPT:--Os}" -ffunction-sections -fstack-usage \
-      -DTPP_LINK_COUNTERS="${COUNTERS:-1}" ${CFLAGS:-} -I "$src" -c "$f" -o "$work/$b.o"
-  done < <(find "$src/tpp" -name '*.c' | sort)
+      -D"$CORE_COUNTERS"="${COUNTERS:-1}" ${CFLAGS:-} "${includes[@]}" -c "$f" -o "$work/$b.o"
+  done < <(find "$root/$CORE_SRC" -name '*.c' | sort)
 }
 
 # graph OBJECT: appends the frames ("function bytes") and the calls ("caller callee call|tail") of one object to
@@ -109,13 +113,13 @@ compile_all
 : > "$work/frames.txt"
 : > "$work/calls.txt"
 for o in "$work"/*.o; do graph "$o"; done
-grep -o 'tpp_link_[a-z_0-9]*(' "$src/tpp/link/functions.h" | tr -d '(' | sort -u > "$work/entries.txt"
+grep -o "$STACK_PREFIX[a-z_0-9]*(" "$root/$STACK_ENTRIES" | tr -d '(' | sort -u > "$work/entries.txt"
 if [ ! -s "$work/frames.txt" ] || [ ! -s "$work/entries.txt" ]; then echo "Nothing was measured." >&2; exit 1; fi
 
 # depth(f) = max(frame(f), frame(f) + depth(g) for a call, depth(g) for a tail call); path(f) is the deepest path.
 status=0
-awk '
-  function show(n) { sub(/^[a-z_0-9]+:/, "", n); sub(/^tpp_link_/, "", n); return n }
+awk -v prefix="$STACK_PREFIX" '
+  function show(n) { sub(/^[a-z_0-9]+:/, "", n); sub("^" prefix, "", n); return n }
   function depth(f,   i, g, d, best, bestpath, k) {
     if (f in memo) return memo[f]
     if (f in onpath) { cyc = cyc " " f; return 0 }

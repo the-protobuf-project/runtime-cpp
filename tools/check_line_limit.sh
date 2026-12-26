@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fails when a hand-written source, Starlark, shell or workflow file is longer
 # than 200 lines. Markdown, data, LICENSE and lock files are not checked.
-# The default scan is the whole repository, which includes src, tests, host, fuzz and tools.
+# The default scan is the whole repository: every member and tools.
 # Usage: check_line_limit.sh [files...]   (default: every checked file in the repo)
 set -euo pipefail
 
@@ -13,7 +13,7 @@ if [ "$#" -gt 0 ]; then
 else
   files=()
   while IFS= read -r f; do files+=("$f"); done < <(
-    cd "$root" && find . \( -name .git -o -name 'bazel-*' -o -name build -o -name third_party \) -prune -o -type f \( \
+    cd "$root" && find . \( -name .git -o -name 'bazel-*' -o -name build \) -prune -o -type f \( \
       -name '*.c' -o -name '*.h' -o -name '*.cc' -o -name '*.hpp' -o -name '*.cpp' -o \
       -name '*.bzl' -o -name '*.bazel' -o -name 'BUILD' -o -name '.bazelrc' -o \
       -name '*.sh' -o -name '*.yml' -o -name '*.yaml' -o -name 'CMakeLists.txt' -o -name '*.cmake' \

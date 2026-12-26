@@ -3,7 +3,7 @@
 # starts with /** , /*! , /// or //! and sits directly before the declaration,
 # or follows it on the same line with /**< or ///< . Function bodies, enum
 # bodies and include guards are skipped.
-# Usage: check_doc_comments.sh [headers...]   (default: every .h and .hpp under src, tests, host, fuzz and tools)
+# Usage: check_doc_comments.sh [headers...]   (default: every .h and .hpp of every member of tools/members.txt, and of tools)
 set -euo pipefail
 
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -11,10 +11,10 @@ if [ "$#" -gt 0 ]; then
   files=("$@")
 else
   files=()
-  dirs=()
-  for d in src tests host fuzz tools; do [ -d "$root/$d" ] && dirs+=("$d"); done
+  dirs=(tools)
+  while IFS= read -r m; do [ -d "$root/$m" ] && dirs+=("$m"); done < <("$root/tools/members.sh")
   while IFS= read -r f; do files+=("$f"); done < <(
-    cd "$root" && find "${dirs[@]}" \( -name .git -o -name 'bazel-*' -o -name build -o -name third_party \) -prune -o \
+    cd "$root" && find "${dirs[@]}" \( -name .git -o -name 'bazel-*' -o -name build \) -prune -o \
       -type f \( -name '*.h' -o -name '*.hpp' \) -print | sort | sed "s|^|$root/|"
   )
 fi

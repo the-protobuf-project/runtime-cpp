@@ -1,47 +1,50 @@
 #!/usr/bin/env bash
-# Checks that the state of the C core stays inside the budget of spec.md section 13 on 32 bits. The
-# _Static_assert lines of src/tpp/link/core/state.h fire when it does not, so this compiles state.h with
-# "clang -target armv7m-none-eabi -fsyntax-only" for TPP_LINK_COUNTERS 0 and 1. A control then lowers the
-# budgets in a copy and expects the compile to fail, so a passing run proves the assert is live.
-# Usage: tools/check_state_size.sh      Set CLANG to use another compiler (default clang).
+# Checks that the state of a member's C core stays inside its budget on 32 bits. The _Static_assert lines of the state
+# header (STATE_HEADER in MEMBER/checks.conf) fire when it does not, so this compiles that header with
+# "clang -target armv7m-none-eabi -fsyntax-only" for the counters macro (CORE_COUNTERS) 0 and 1. A control then lowers the
+# budgets in a copy (the sed edits STATE_CONTROL) and expects the compile to fail with STATE_MARK, so a passing run proves
+# the assert is live.
+# Usage: tools/check_state_size.sh MEMBER      Set CLANG to use another compiler (default clang).
 set -euo pipefail
 
+member="${1:?usage: check_state_size.sh MEMBER}"
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+# shellcheck disable=SC1090
+. "$root/$member/checks.conf"
 clang="${CLANG:-clang}"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-compile() { # SRC_ROOT COUNTERS
-  printf '#include "tpp/link/core/state.h"\n' |
-    "$clang" -target armv7m-none-eabi -ffreestanding -std=c11 -fsyntax-only -DTPP_LINK_COUNTERS="$2" -I "$1" -x c - 2>&1
+compile() { # INCLUDE_ROOT COUNTERS
+  printf '#include "%s"\n' "$STATE_HEADER" |
+    "$clang" -target armv7m-none-eabi -ffreestanding -std=c11 -fsyntax-only -D"$CORE_COUNTERS"="$2" -I "$1" -x c - 2>&1
 }
 
 status=0
 for counters in 0 1; do
-  if out=$(compile "$root/src" "$counters"); then
-    echo "PASS: state inside the budget on 32 bits, TPP_LINK_COUNTERS $counters"
+  if out=$(compile "$root/$member/include" "$counters"); then
+    echo "PASS: state inside the budget on 32 bits, $CORE_COUNTERS $counters"
   else
-    echo "FAIL: state over the budget, TPP_LINK_COUNTERS $counters"
+    echo "FAIL: state over the budget, $CORE_COUNTERS $counters"
     echo "$out"
     status=1
   fi
 done
 
 # Control: the same compile with smaller budgets must fail on the assert.
-cp -R "$root/src" "$work/src"
-state="$work/src/tpp/link/core/state.h"
-sed -e 's/TPP_LINK_BUDGET = 512/TPP_LINK_BUDGET = 400/' -e 's/TPP_LINK_BUDGET_WITH_COUNTERS = 652/TPP_LINK_BUDGET_WITH_COUNTERS = 500/' \
-  "$root/src/tpp/link/core/state.h" > "$state"
-if cmp -s "$state" "$root/src/tpp/link/core/state.h"; then
-  echo "FAIL: control could not lower the budgets in state.h (the enum changed; update this script)"
+cp -R "$root/$member/include" "$work/include"
+state="$work/include/$STATE_HEADER"
+sed "${STATE_CONTROL[@]}" "$root/$member/include/$STATE_HEADER" > "$state"
+if cmp -s "$state" "$root/$member/include/$STATE_HEADER"; then
+  echo "FAIL: control could not lower the budgets in $STATE_HEADER (the enum changed; update STATE_CONTROL in $member/checks.conf)"
   exit 1
 fi
 for counters in 0 1; do
-  out=$(compile "$work/src" "$counters" || true)
-  if [[ "$out" == *"over the budget"* ]]; then
-    echo "PASS: control with lower budgets fires the assert, TPP_LINK_COUNTERS $counters"
+  out=$(compile "$work/include" "$counters" || true)
+  if [[ "$out" == *"$STATE_MARK"* ]]; then
+    echo "PASS: control with lower budgets fires the assert, $CORE_COUNTERS $counters"
   else
-    echo "FAIL: control did not fire the assert, TPP_LINK_COUNTERS $counters"
+    echo "FAIL: control did not fire the assert, $CORE_COUNTERS $counters"
     status=1
   fi
 done

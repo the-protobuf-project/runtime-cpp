@@ -4,7 +4,7 @@ Run it with: bazel build --config=tidy //...
 """
 
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
-load("//bazel:language.bzl", "CXX_STD", "C_STD")
+load("//tools/bazel:language.bzl", "CXX_STD", "C_STD")
 
 def _tidy_impl(target, ctx):
     """Runs clang-tidy on every C and C++ source of a cc rule in this repository."""

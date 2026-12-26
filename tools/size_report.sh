@@ -1,24 +1,25 @@
 #!/usr/bin/env bash
-# Size of the C core: text, data and bss per object and in total, as Markdown tables, and a budget check.
-# Budget (docs/spec.md section 13 of the link repository, text bytes, Cortex-M4 at -Os):
-#   whole core 8 KB (no .data); frame plus packet codec (cobs, crc32, packet, packet_parse, packet_put) 4 KB.
+# Size of the C core of a member: text, data and bss per object and in total, as Markdown tables, and a budget check.
+# The budgets (SIZE_BUDGETS: a part, its text bytes and the objects that count), the libraries (SIZE_TARGETS) and the
+# sources (CORE_SRC, CORE_INCLUDES, CORE_COUNTERS) are the member's: MEMBER/checks.conf.
 # The exit status is 1 when a budget is exceeded or nothing was measured; the tables are printed first.
 #
-# Usage: tools/size_report.sh CONFIG...    CI toolchain: bazelisk build and size of each --config (cortex_m4,
+# Usage: tools/size_report.sh MEMBER CONFIG...  CI toolchain: bazelisk build and size of each --config (cortex_m4,
 #                                          cortex_m4f, rv32imc). Downloads a toolchain: CI only.
-#        tools/size_report.sh --host       host clang (not the CI toolchain): clang -target armv7m-none-eabi
-#                                          -ffreestanding -Os -c on every .c under src/tpp, then llvm-size.
-# Environment: BAZEL (default bazelisk), BAZEL_FLAGS (more build flags, e.g. "--//src/tpp:counters=false"), TARGETS (labels to measure), SIZE (size tool, overrides the toolchain's),
-#              CLANG (default clang), COUNTERS (TPP_LINK_COUNTERS in host mode, default 1).
+#        tools/size_report.sh MEMBER --host     host clang (not the CI toolchain): clang -target armv7m-none-eabi
+#                                          -ffreestanding -Os -c on every .c under CORE_SRC, then llvm-size.
+# Environment: BAZEL (default bazelisk), BAZEL_FLAGS (more build flags, e.g. "--//link:counters=false"), TARGETS (labels to measure), SIZE (size tool, overrides the toolchain's),
+#              CLANG (default clang), COUNTERS (the CORE_COUNTERS macro in host mode, default 1).
 set -euo pipefail
 
-core_budget=8192
-codec_budget=4096
+member="${1:?usage: size_report.sh MEMBER --host | CONFIG...}"
+shift
 cd "${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+# shellcheck disable=SC1090
+. "$member/checks.conf"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-default_targets="//src/tpp:tpp_link //src/tpp:link_io //src/tpp:link_session //src/tpp:link_data //src/tpp:link_packet //src/tpp:link_frame //src/tpp:link_events"
-read -r -a targets <<< "${TARGETS:-$default_targets}"
+read -r -a targets <<< "${TARGETS:-$SIZE_TARGETS}"
 status=0
 
 # Reads "size -B" output; prints "object text data bss" once per object (archive members and files alike).
@@ -40,7 +41,7 @@ check() {
 
 # report TITLE ROWS: the per-object table, the totals and the budget table.
 report() {
-  local total codec data
+  local total data budget part bytes regex n
   echo "### $1"
   echo
   if [ ! -s "$2" ]; then echo "Nothing was measured."; status=1; return; fi
@@ -50,18 +51,21 @@ report() {
     END { printf("| **total** | **%d** | **%d** | **%d** |\n", t, d, b) }'
   total=$(awk '{ t += $2 } END { print t + 0 }' "$2")
   data=$(awk '{ d += $3 } END { print d + 0 }' "$2")
-  codec=$(awk '$1 ~ /^(cobs|crc32|packet|packet_parse|packet_put)$/ { t += $2 } END { print t + 0 }' "$2")
   echo
   echo "| part | text | budget | |"
   echo "| --- | ---: | ---: | --- |"
-  check "whole core" "$total" "$core_budget"
-  check "frame and packet codec" "$codec" "$codec_budget"
-  if [ "$data" -gt 0 ]; then echo; echo "Note: the core has $data bytes of .data; spec.md section 13 says no .data."; fi
+  for budget in "${SIZE_BUDGETS[@]}"; do
+    IFS='|' read -r part bytes regex <<< "$budget"
+    n=$(awk -v re="$regex" '$1 ~ re { t += $2 } END { print t + 0 }' "$2")
+    check "$part" "$n" "$bytes"
+  done
+  if [ "$data" -gt 0 ]; then echo; echo "Note: the core has $data bytes of .data; $SIZE_NOTE"; fi
   echo
 }
 
 host_rows() { # OUT
-  local clang="${CLANG:-clang}" f o objs=() size
+  local clang="${CLANG:-clang}" f o objs=() size includes=() i
+  for i in "${CORE_INCLUDES[@]}"; do includes+=(-I "$i"); done
   if [ -n "${SIZE:-}" ]; then read -r -a size <<< "$SIZE"
   elif xcrun -f llvm-size > /dev/null 2>&1; then size=(xcrun llvm-size)
   elif command -v llvm-size > /dev/null 2>&1; then size=(llvm-size)
@@ -69,9 +73,9 @@ host_rows() { # OUT
   while IFS= read -r f; do
     o="$work/$(basename "${f%.c}").o"
     [ ! -e "$o" ] || { echo "two sources named $(basename "$f")" >&2; exit 2; }
-    "$clang" -target armv7m-none-eabi -ffreestanding -Os -std=c11 -DTPP_LINK_COUNTERS="${COUNTERS:-1}" -I src -c "$f" -o "$o"
+    "$clang" -target armv7m-none-eabi -ffreestanding -Os -std=c11 -D"$CORE_COUNTERS"="${COUNTERS:-1}" "${includes[@]}" -c "$f" -o "$o"
     objs+=("$o")
-  done < <(find src/tpp -name '*.c' | sort)
+  done < <(find "$CORE_SRC" -name '*.c' | sort)
   "${size[@]}" -B "${objs[@]}" | parse > "$1"
 }
 
@@ -99,12 +103,12 @@ bazel_rows() { # CONFIG OUT
   "$size_bin" -B $archives | parse > "$2"
 }
 
-if [ "$#" -eq 0 ]; then echo "usage: size_report.sh --host | CONFIG..." >&2; exit 2; fi
+if [ "$#" -eq 0 ]; then echo "usage: size_report.sh MEMBER --host | CONFIG..." >&2; exit 2; fi
 if [ "$1" = "--host" ]; then
   host_rows "$work/host.rows"
   echo "Host clang (clang -target armv7m-none-eabi -ffreestanding -Os), not the CI toolchain."
   echo
-  report "host clang armv7m, TPP_LINK_COUNTERS=${COUNTERS:-1}" "$work/host.rows"
+  report "host clang armv7m, $CORE_COUNTERS=${COUNTERS:-1}" "$work/host.rows"
 else
   for config in "$@"; do
     bazel_rows "$config" "$work/$config.rows"

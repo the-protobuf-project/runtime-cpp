@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# Prints the launcher labels of every fuzz test under //fuzz/..., one per line (NAME_run, made by
-# rules_fuzzing). Prints nothing while the package does not exist, so CI jobs can skip cleanly.
-# Usage: tools/fuzz_targets.sh       Set BAZEL to use another launcher (default bazelisk).
+# Prints the launcher labels of every fuzz test of the members (NAME_run, made by rules_fuzzing), one per line: those
+# of the given members, or of every member of tools/members.txt. Prints nothing for a member without fuzz tests, so CI
+# jobs can skip cleanly.
+# Usage: tools/fuzz_targets.sh [MEMBER...]       Set BAZEL to use another launcher (default bazelisk).
 set -euo pipefail
 
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cd "$root"
-[ -d fuzz ] || exit 0
-"${BAZEL:-bazelisk}" query --output=label 'kind("fuzzing_launcher", //fuzz/...)' 2>/dev/null | sort || true
+members=("$@")
+if [ "$#" -eq 0 ]; then
+  members=()
+  while IFS= read -r m; do members+=("$m"); done < <(tools/members.sh)
+fi
+for m in "${members[@]}"; do
+  [ -d "$m" ] || continue
+  "${BAZEL:-bazelisk}" query --output=label "kind(\"fuzzing_launcher\", //$m/...)" 2>/dev/null | sort || true
+done
