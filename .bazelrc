@@ -19,6 +19,15 @@ build:cortex_m4f --extra_toolchains=@arm_none_eabi//toolchain:all
 build:cortex_m4f --platforms=//platforms:cortex_m4f
 build:rv32imc --extra_toolchains=@riscv_none_elf//toolchain:all
 build:rv32imc --platforms=//platforms:rv32imc
+# The GNU toolchains pass no optimisation flag of their own, so fastbuild would be -O0 and the sizes meaningless.
+# All three embedded configs build the core as the budget in spec.md section 13 asks: -Os, one section per function.
+build:embedded --copt=-Os
+build:embedded --copt=-ffreestanding
+build:embedded --copt=-ffunction-sections
+build:embedded --copt=-fdata-sections
+build:cortex_m4 --config=embedded
+build:cortex_m4f --config=embedded
+build:rv32imc --config=embedded
 
 # AddressSanitizer: bazel test --config=asan //...
 build:asan --features=asan

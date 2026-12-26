@@ -59,9 +59,17 @@ static int32_t w_end(const wr_t *w, uint32_t *len) {
 
 int32_t tpp_link_varint_put(uint32_t value, uint8_t *out, uint32_t cap, uint32_t *used) {
     wr_t w;
-    if (w_begin(&w, &w, out, cap, used) != TPP_LINK_OK) {
+    /* No input object here, so not w_begin (its check of p would need a pointer to the writer): the same checks, inline. */
+    if (used == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
+    *used = 0;
+    if (out == NULL && cap != 0u) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    w.p = out;
+    w.cap = cap;
+    w.n = 0;
     wv(&w, value);
     return w_end(&w, used);
 }

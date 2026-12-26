@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        config: [cortex_m4, rv32imc]
+        config: [cortex_m4, cortex_m4f, rv32imc]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,10 +31,23 @@ jobs:
         with:
           repository: the-protobuf-project/link
           path: link
-      - name: Build //src/tpp:tpp_link
+      - name: Build the device libraries (//src/tpp, -Os, GCC)
         env:
           CONFIG: ${{ matrix.config }}
-        run: bazelisk build --config="$CONFIG" //src/tpp:tpp_link
+        run: bazelisk build --config="$CONFIG" //src/tpp:all
+      - name: No allocator, only memcpy and memset undefined
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: |
+          archives=$(bazelisk cquery --config="$CONFIG" --output=files //src/tpp:all 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
+          case "$CONFIG" in rv32imc) tool=@riscv_none_elf//:nm ;; *) tool=@arm_none_eabi//:nm ;; esac
+          bazelisk build "$tool"
+          nm=$(bazelisk cquery --output=files "$tool" 2> /dev/null | head -n 1)
+          NM="$(bazelisk info execution_root 2> /dev/null)/$nm" xargs tools/check_no_alloc.sh <<< "$archives"
+      - name: Stack per entry point
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: tools/stack_report.sh --cross "$CONFIG" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Size report (fails when the text is over the budget)
         env:
           CONFIG: ${{ matrix.config }}

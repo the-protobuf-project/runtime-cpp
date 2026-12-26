@@ -8,7 +8,7 @@
 #                                          cortex_m4f, rv32imc). Downloads a toolchain: CI only.
 #        tools/size_report.sh --host       host clang (not the CI toolchain): clang -target armv7m-none-eabi
 #                                          -ffreestanding -Os -c on every .c under src/tpp, then llvm-size.
-# Environment: BAZEL (default bazelisk), TARGETS (labels to measure), SIZE (size tool, overrides the toolchain's),
+# Environment: BAZEL (default bazelisk), BAZEL_FLAGS (more build flags, e.g. "--//src/tpp:counters=false"), TARGETS (labels to measure), SIZE (size tool, overrides the toolchain's),
 #              CLANG (default clang), COUNTERS (TPP_LINK_COUNTERS in host mode, default 1).
 set -euo pipefail
 
@@ -82,9 +82,12 @@ bazel_rows() { # CONFIG OUT
     rv32imc) label=@riscv_none_elf//:size ;;
     *) echo "unknown config $1 (cortex_m4, cortex_m4f, rv32imc)" >&2; exit 2 ;;
   esac
-  "$bz" build --config="$1" "${targets[@]}" >&2
+  # shellcheck disable=SC2206
+  local flags=(--config="$1" ${BAZEL_FLAGS:-})
+  "$bz" build "${flags[@]}" "${targets[@]}" >&2
   # One archive per library; the .pic.a twin of a library is the same objects again.
-  archives=$("$bz" cquery --config="$1" --output=files "${targets[@]}" 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
+  # cquery takes one expression: the labels joined with "+" (a set union).
+  archives=$("$bz" cquery "${flags[@]}" --output=files "$(printf '%s + ' "${targets[@]}" | sed 's/ + $//')" 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
   root=$("$bz" info execution_root 2> /dev/null)
   if [ -n "${SIZE:-}" ]; then size_bin="$SIZE"
   else
