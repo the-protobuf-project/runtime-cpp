@@ -1,0 +1,114 @@
+// links.cc: "link" keys of vectors.md section 2, with their value checks.
+#include "links.h"
+
+namespace linkvec {
+namespace {
+
+struct U32Key {
+  const char* name;
+  std::uint32_t LinkKeys::*field;
+};
+
+const U32Key kNumbers[] = {
+    {"max_packet", &LinkKeys::max_packet},   {"mtu", &LinkKeys::mtu},
+    {"channels", &LinkKeys::channels},       {"max_message", &LinkKeys::max_message},
+    {"rx_slots", &LinkKeys::rx_slots},       {"tx_slots", &LinkKeys::tx_slots},
+    {"max_calls", &LinkKeys::max_calls},     {"frag_window", &LinkKeys::frag_window},
+    {"ack_timeout", &LinkKeys::ack_timeout}, {"retries", &LinkKeys::retries},
+    {"reassembly_timeout", &LinkKeys::reassembly_timeout}, {"setup_timeout", &LinkKeys::setup_timeout},
+    {"names", &LinkKeys::names},
+};
+
+struct BoolKey {
+  const char* name;
+  bool LinkKeys::*field;
+};
+
+const BoolKey kFlags[] = {
+    {"boundaries", &LinkKeys::boundaries}, {"integrity", &LinkKeys::integrity},
+    {"ordered", &LinkKeys::ordered},       {"reliable", &LinkKeys::reliable},
+};
+
+// Splits "a,b,c" at the commas; an empty piece is kept (and rejected by the caller).
+std::vector<std::string> Split(const std::string& text) {
+  std::vector<std::string> parts(1);
+  for (const char c : text) {
+    if (c == ',') {
+      parts.emplace_back();
+    } else {
+      parts.back().push_back(c);
+    }
+  }
+  return parts;
+}
+
+}  // namespace
+
+bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error) {
+  for (const U32Key& k : kNumbers) {
+    if (key == k.name) {
+      if (!ParseDec32(value, &(keys->*k.field))) {
+        *error = "link key " + key + ": expected a decimal number up to 4294967295, got '" + value + "'";
+        return false;
+      }
+      return true;
+    }
+  }
+  for (const BoolKey& k : kFlags) {
+    if (key == k.name) {
+      if (value != "0" && value != "1") {
+        *error = "link key " + key + ": expected 0 or 1, got '" + value + "'";
+        return false;
+      }
+      keys->*k.field = value == "1";
+      return true;
+    }
+  }
+  if (key == "schema") {
+    if (!ParseHex32(value, &keys->schema)) {
+      *error = "link key schema: expected 8 upper-case hex digits, got '" + value + "'";
+      return false;
+    }
+    return true;
+  }
+  if (key == "digests") {
+    keys->digests.clear();
+    if (value == "-") {
+      return true;
+    }
+    for (const std::string& part : Split(value)) {
+      std::uint32_t d = 0;
+      if (!ParseHex32(part, &d)) {
+        *error = "link key digests: expected 8-hex-digit values joined by commas, got '" + value + "'";
+        return false;
+      }
+      keys->digests.push_back(d);
+    }
+    return true;
+  }
+  if (key == "codecs") {
+    keys->codecs.clear();
+    for (const std::string& part : Split(value)) {
+      std::uint32_t id = 0;
+      if (!ParseDec32(part, &id) || id > 255) {
+        *error = "link key codecs: expected codec ids 0..255 joined by commas, got '" + value + "'";
+        return false;
+      }
+      keys->codecs.push_back(static_cast<std::uint8_t>(id));
+    }
+    return true;
+  }
+  *error = "unknown link key '" + key + "'";
+  return false;
+}
+
+bool CheckLinkKeys(const LinkKeys& keys, std::string* error) {
+  if (!keys.digests.empty() && keys.digests.size() != static_cast<std::size_t>(keys.names) + 1) {
+    *error = "link: digests has " + std::to_string(keys.digests.size()) + " values, names=" + std::to_string(keys.names) +
+             " needs " + std::to_string(static_cast<std::size_t>(keys.names) + 1);
+    return false;
+  }
+  return true;
+}
+
+}  // namespace linkvec

@@ -1,0 +1,88 @@
+// The reassembly slots of the channel layer (spec.md section 6.2): a missing slot, the pool, the timeout, the application's answer.
+#include <cstdint>
+
+#include "gtest/gtest.h"
+#include "tests/channel/fake_messages.h"
+#include "tests/setup/rig.h"
+
+namespace tpp_test {
+
+TEST(Receive, AContinuationWithoutASlotIsAnsweredBusyAndTheCopiesRepeatIt) {
+  ResetApp();
+  Rig r;
+  r.Open();
+  (void)r.Rx("13100002CCDD");
+  EXPECT_EQ(r.Tx(), "201100");
+  EXPECT_COUNT(r, refused_busy, 1U);
+  (void)r.Rx("13100002CCDD");  // d = 255: the same answer, nothing counted again
+  EXPECT_EQ(r.Tx(), "201100");
+  EXPECT_COUNT(r, refused_busy, 1U);
+  (void)r.Rx("11100102CCDD");  // best effort: dropped, NO_SLOT
+  EXPECT_COUNT(r, drop_no_slot, 1U);
+}
+
+TEST(Receive, ABestEffortContinuationWithoutASlotIsDroppedNoSlot) {
+  ResetApp();
+  Rig r;
+  r.Open();
+  (void)r.Rx("11100002CCDD");
+  EXPECT_EQ(r.Tx(), "-");
+  EXPECT_COUNT(r, drop_no_slot, 1U);
+}
+
+TEST(Receive, WhenThePoolIsHeldANewFragmentedMessageIsAnsweredBusy) {
+  ResetApp();
+  RigConfig c;
+  c.rx_slots = 1;
+  Rig r(c);
+  r.Open();
+  (void)r.Rx("1310000005" "20AABB");
+  (void)r.Rx("1320000005" "20AABB");  // channel 2: the pool of channels 1..3 is one slot
+  EXPECT_EQ(r.Tx(), "202100");
+  (void)r.Rx("1210002001");  // a whole message needs no slot
+  EXPECT_EQ(r.Tx(), "201000");  // channel 1 still has its slot: the whole message frees it and is delivered
+}
+
+TEST(Receive, TheReassemblyTimeoutFreesTheSlotSilentlyAndDoesNotConsumeTheSeq) {
+  ResetApp();
+  Rig r;
+  r.Open();
+  (void)r.Rx("1310000005" "20AABB");
+  r.At(1000 + 2999);
+  (void)r.Rx("13100002CCDD");  // restarts the timer
+  r.At(1000 + 2999 + 2999);
+  EXPECT_EQ(r.Tx(), "-");
+  r.At(1000 + 2999 + 3000);
+  (void)r.Rx("13100004EE");  // the slot is gone: BUSY
+  EXPECT_EQ(r.Tx(), "201100");
+  EXPECT_COUNT(r, refused_busy, 1U);
+}
+
+TEST(Receive, ACompleteMessageOfTheSameKeyFreesTheSlot) {
+  ResetApp();
+  RigConfig c;
+  c.rx_slots = 1;
+  Rig r(c);
+  r.Open();
+  (void)r.Rx("1310000005" "20AABB");
+  (void)r.Rx("1210002001");  // same channel, ACKREQ and seq: the slot is freed
+  EXPECT_EQ(r.Tx(), "201000");
+  (void)r.Rx("1320000005" "20AABB");  // the slot is free for another channel
+  EXPECT_EQ(r.Tx(), "-");
+}
+
+TEST(Receive, TheApplicationsAnswerIsTheFinalStatus) {
+  ResetApp();
+  Rig r;
+  r.Open();
+  App().deliver_status = 6;  // NO_HANDLER
+  (void)r.Rx("1210002001");
+  EXPECT_EQ(r.Tx(), "201600");
+  EXPECT_COUNT(r, refused_no_handler, 1U);
+  App().admit_status = 3;  // UNKNOWN_ID
+  (void)r.Rx("1210012001");
+  EXPECT_EQ(r.Tx(), "201301");
+  EXPECT_COUNT(r, refused_unknown_id, 1U);
+}
+
+}  // namespace tpp_test

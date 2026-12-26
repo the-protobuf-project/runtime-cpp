@@ -1,0 +1,40 @@
+"""Tests of calls in the Link core (spec.md sections 7.3 to 7.6, 14.4 and 14.5): the caller, the callee and the loss of the session."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+cc_library(
+    name = "rig",
+    testonly = True,
+    hdrs = ["rig.h"],
+    deps = [
+        "//src/tpp:tpp_link",
+        "//tests:counters",
+    ],
+)
+
+[
+    tpp_cc_test(
+        name = name,
+        srcs = [name + ".cc"],
+        deps = [
+            ":rig",
+            "//src/tpp:link_data",
+            "//src/tpp:link_events",
+            "//src/tpp:link_state",
+            "//src/tpp:tpp_link",
+        ],
+    )
+    for name in [
+        "callee_test",
+        "cancel_wait_test",
+        "caller_test",
+        "clock_test",
+        "jump_test",
+        "loss_test",
+        "mtu_test",
+        "timers_test",
+    ]
+]

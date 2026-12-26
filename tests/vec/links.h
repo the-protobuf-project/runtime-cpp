@@ -1,0 +1,19 @@
+// links.h: the "link" line of a case: key=value pairs that fill a LinkKeys.
+#ifndef TPP_TESTS_VEC_LINKS_H_
+#define TPP_TESTS_VEC_LINKS_H_
+
+#include <string>
+
+#include "model.h"
+
+namespace linkvec {
+
+/** Applies one key=value of a "link" line to keys; false with a message in *error for an unknown key or a bad value. */
+bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error);
+
+/** Checks the keys of a finished "link" configuration that depend on each other (digests need names+1 entries). */
+bool CheckLinkKeys(const LinkKeys& keys, std::string* error);
+
+}  // namespace linkvec
+
+#endif  // TPP_TESTS_VEC_LINKS_H_

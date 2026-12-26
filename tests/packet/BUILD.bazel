@@ -1,0 +1,43 @@
+"""Tests of the packet module: varints, parse, builders and the worked examples of spec.md section 16."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+cc_library(
+    name = "pkt",
+    testonly = True,
+    hdrs = ["pkt.h"],
+    deps = [
+        "//src/tpp:link_events",
+        "//src/tpp:link_packet",
+        "//src/tpp:link_state",
+        "//tests/frame:hex",
+    ],
+)
+
+_DEPS = [":pkt"]
+
+[
+    tpp_cc_test(
+        name = name,
+        srcs = [name + ".cc"],
+        deps = _DEPS,
+    )
+    for name in [
+        "varint_test",
+        "parse_test",
+        "drops_test",
+        "head_test",
+        "build_test",
+        "random_test",
+    ]
+]
+
+# The worked examples also go through CRC and COBS, so this one links the frame layer too.
+tpp_cc_test(
+    name = "examples_test",
+    srcs = ["examples_test.cc"],
+    deps = _DEPS + ["//src/tpp:link_frame"],
+)

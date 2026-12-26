@@ -1,0 +1,62 @@
+# The harness that runs the shared linkvec vectors against the C core (same targets as BUILD.bazel).
+# Included from the root CMakeLists.txt inside "if(TPP_BUILD_TESTS)": tpp_warnings, tpp_link, tpp_link_frame, tpp_link_headers,
+# ${tpp_gtest} and TPP_LINK_VECTORS_DIR are defined there.
+
+option(TPP_VEC_RUN_VECTORS "Register one test per vector file against the core (they fail until the core passes them)" OFF)
+
+# The vector files that get a test each: the list of vectors.bzl, the one place.
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/vectors.bzl" tpp_vec_bzl)
+string(REGEX MATCHALL "\"[a-z0-9_]+\\.linkvec\"" tpp_vec_quoted "${tpp_vec_bzl}")
+set(tpp_vec_names "")
+foreach(q IN LISTS tpp_vec_quoted)
+  string(REPLACE "\"" "" n "${q}")
+  list(APPEND tpp_vec_names "${n}")
+endforeach()
+file(GLOB tpp_vec_paths "${TPP_LINK_VECTORS_DIR}/*.linkvec")
+list(JOIN tpp_vec_paths " " tpp_vec_files)
+list(JOIN tpp_vec_names " " tpp_vec_listed)
+
+set(tpp_vec_flags $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
+
+# Parser, runner and function cases; needs only the public headers.
+add_library(linkvec STATIC
+  bytes.cc counters.cc driver.cc funcs.cc links.cc names.cc parser.cc parser_lines.cc record.cc runner.cc runner_cb.cc
+  runner_check.cc runner_do.cc step_parse.cc step_spec.cc)
+target_include_directories(linkvec PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_options(linkvec PRIVATE ${tpp_vec_flags})
+target_link_libraries(linkvec PUBLIC tpp_link_headers PRIVATE tpp_warnings)
+
+# The frame functions of the core as a FrameApi table.
+add_library(linkvec_real STATIC frame_real.cc)
+target_compile_options(linkvec_real PRIVATE ${tpp_vec_flags})
+target_link_libraries(linkvec_real PUBLIC linkvec tpp_link_frame PRIVATE tpp_warnings)
+
+# linkvec_run FILE [CASE]: PASS or FAIL per case, exit 1 on any failure.
+add_executable(linkvec_run linkvec_run.cc)
+target_compile_options(linkvec_run PRIVATE ${tpp_vec_flags})
+target_link_libraries(linkvec_run PRIVATE linkvec linkvec_real tpp_link tpp_warnings)
+
+# A scriptable stand-in for the C API and an independent CRC and COBS, for the self-tests of the runner.
+add_library(linkvec_fake STATIC fake_core.cc fake_frame.cc)
+target_compile_options(linkvec_fake PRIVATE ${tpp_vec_flags})
+target_link_libraries(linkvec_fake PUBLIC linkvec PRIVATE tpp_warnings)
+
+foreach(t parser_test runner_selftest funcs_selftest)
+  if(t STREQUAL "runner_selftest")
+    add_executable(${t} runner_selftest.cc runner_selftest2.cc)
+  else()
+    add_executable(${t} ${t}.cc)
+  endif()
+  target_compile_options(${t} PRIVATE ${tpp_vec_flags})
+  target_link_libraries(${t} PRIVATE linkvec_fake ${tpp_gtest} tpp_warnings)
+  add_test(NAME vec_${t} COMMAND ${t})
+  set_tests_properties(vec_${t} PROPERTIES ENVIRONMENT "LINKVEC_FILES=${tpp_vec_files};LINKVEC_LISTED=${tpp_vec_listed}")
+endforeach()
+
+# One test per vector file against the real core: off by default (the CMake counterpart of the "manual" tag).
+if(TPP_VEC_RUN_VECTORS)
+  foreach(n IN LISTS tpp_vec_names)
+    string(REPLACE ".linkvec" "" stem "${n}")
+    add_test(NAME vec_${stem} COMMAND linkvec_run "${TPP_LINK_VECTORS_DIR}/${n}")
+  endforeach()
+endif()

@@ -1,0 +1,42 @@
+"""Tests of the receive pipeline, the handshake, the send scheduler and the timers of the Link core (spec.md sections 3.5, 4, 8)."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+cc_library(
+    name = "rig",
+    testonly = True,
+    hdrs = ["rig.h"],
+    deps = [
+        "//src/tpp:link_frame",
+        "//src/tpp:tpp_link",
+        "//tests:counters",
+    ],
+)
+
+[
+    tpp_cc_test(
+        name = name,
+        srcs = [name + ".cc"],
+        deps = [
+            ":rig",
+            "//src/tpp:link_events",
+            "//src/tpp:link_io",
+            "//src/tpp:link_session",
+            "//src/tpp:link_state",
+            "//src/tpp:tpp_link",
+        ],
+    )
+    for name in [
+        "clock_test",
+        "deinit_test",
+        "hello_test",
+        "edge_test",
+        "restart_test",
+        "receive_test",
+        "stream_test",
+        "timers_test",
+    ]
+]

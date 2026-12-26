@@ -1,0 +1,105 @@
+// The fake message layer of the channel tests (see fake_messages.h). It defines every function of messages.h, so the linker never takes
+// messages.o from the library.
+#include "tests/channel/fake_messages.h"
+
+extern "C" {
+#include "tpp/link/core/chan_tx.h"
+#include "tpp/link/core/events.h"
+#include "tpp/link/core/layout.h"
+#include "tpp/link/core/messages.h"
+#include "tpp/link/core/setup.h"
+}
+
+namespace tpp_test {
+
+FakeApp& App() {
+  static FakeApp app;
+  return app;
+}
+
+void ResetApp() { App() = FakeApp(); }
+
+}  // namespace tpp_test
+
+extern "C" {
+
+int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t* rpc) {
+  *rpc = ack_status == 0 ? 0 : (ack_status == TPP_LINK_AS_BUSY ? TPP_LINK_STATUS_RESOURCE_EXHAUSTED : TPP_LINK_STATUS_INTERNAL);
+  return TPP_LINK_OK;
+}
+
+int32_t tpp_link_msg_admit(tpp_link* l, const tpp_link_pkt*, tpp_link_msg_head* h, std::uint32_t* status) {
+  *status = tpp_test::App().admit_status;
+  if (*status == 0 && (h->kind == TPP_LINK_KIND_PUBLISH || h->kind == TPP_LINK_KIND_REQUEST) && tpp_link_names_check(l, h->id) != TPP_LINK_OK) {
+    *status = TPP_LINK_AS_UNKNOWN_ID;
+  }
+  return TPP_LINK_OK;
+}
+
+int32_t tpp_link_msg_deliver(tpp_link* l, const tpp_link_rx_msg* m, std::uint32_t* status) {
+  tpp_test::Delivered d;
+  d.channel = m->channel;
+  d.kind = m->head.kind;
+  d.id = m->head.id;
+  d.ackreq = m->ackreq;
+  d.payload.assign(m->payload, m->payload + m->payload_len);
+  tpp_test::App().delivered.push_back(d);
+  *status = tpp_test::App().deliver_status;
+  if (m->head.kind == TPP_LINK_KIND_PUBLISH && l->kept.on_message != nullptr) {  // the application's own answer
+    tpp_link_message msg = {};
+    int32_t result = 0;
+    msg.payload = m->payload;
+    msg.payload_len = m->payload_len;
+    msg.channel = m->channel;
+    msg.id = m->head.id;
+    msg.acknowledged = m->ackreq;
+    (void)tpp_link_ev_message(l, &msg, &result);
+    *status = result == 0 ? *status : (result == TPP_LINK_E_BUSY ? 1 : (result == TPP_LINK_E_NO_HANDLER ? 6 : (result == TPP_LINK_E_UNKNOWN_ID ? 3 : 7)));
+  }
+  return TPP_LINK_OK;
+}
+
+int32_t tpp_link_msg_publish(tpp_link* l, const tpp_link_publish_args* a) {
+  tpp_link_tx_req r = {};
+  std::uint32_t slot = 0;
+  if (l->session.state != TPP_LINK_STATE_OPEN) {
+    return TPP_LINK_E_NOT_OPEN;
+  }
+  if (tpp_link_names_check(l, a->id) != TPP_LINK_OK) {
+    return TPP_LINK_E_UNKNOWN_ID;
+  }
+  if (a->payload_len > l->kept.max_message || (l->session.peer_max_message != 0 && a->payload_len > l->session.peer_max_message)) {
+    return TPP_LINK_E_TOO_LARGE;
+  }
+  if (tpp_link_codec_check(l, a->payload_len) != TPP_LINK_OK) {
+    return TPP_LINK_E_NO_CODEC;
+  }
+  r.payload = a->payload;
+  r.payload_len = a->payload_len;
+  r.user = a->user;
+  r.on_result = a->on_result;
+  r.id = static_cast<std::uint16_t>(a->id);
+  r.channel = static_cast<std::uint8_t>(a->channel);
+  r.kind = TPP_LINK_KIND_PUBLISH;
+  r.ackreq = (a->flags & TPP_LINK_PUB_ACK) != 0 ? 1 : 0;
+  return tpp_link_chtx_queue(l, &r, &slot);
+}
+
+int32_t tpp_link_msg_tx_done(tpp_link* l, const tpp_link_tx_done* d) {
+  std::uint32_t rpc = 0;
+  tpp_test::App().ended.push_back({d->channel, d->id, d->status});
+  (void)tpp_link_msg_status(d->status, &rpc);
+  return tpp_link_ev_result(l, d->on_result, d->user, 0, rpc, nullptr, 0);
+}
+
+int32_t tpp_link_msg_fail_all(tpp_link* l) {
+  for (std::uint32_t i = 1; i <= l->kept.tx_slots; ++i) {
+    const tpp_link_tx_slot* s = tpp_link_txs_c(l, i);
+    if (s->state != TPP_LINK_TS_FREE && s->on_result != nullptr) {
+      (void)tpp_link_ev_result(l, s->on_result, s->user, 0, TPP_LINK_STATUS_UNAVAILABLE, nullptr, 0);
+    }
+  }
+  return TPP_LINK_OK;
+}
+
+}  // extern "C"

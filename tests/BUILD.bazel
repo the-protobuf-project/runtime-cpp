@@ -13,11 +13,24 @@ cc_library(
     deps = ["//src/tpp:link"],
 )
 
+# EXPECT_COUNT, for the rigs: a counter assertion that is skipped when the counters are built out.
+cc_library(
+    name = "counters",
+    testonly = True,
+    hdrs = ["counters.h"],
+    visibility = ["//tests:__subpackages__"],
+    deps = [
+        "//src/tpp:link",
+        "@googletest//:gtest",
+    ],
+)
+
 tpp_cc_test(
     name = "abi_test",
     srcs = ["abi_test.cc"],
     deps = [
         ":support",
+        "//src/tpp:link_state",
         "//src/tpp:link_typed",
         "//src/tpp:tpp_link",
     ],

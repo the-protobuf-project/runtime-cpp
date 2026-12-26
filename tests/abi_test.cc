@@ -5,6 +5,7 @@
 #include "gtest/gtest.h"
 #include "tests/support.h"
 #include "tpp/link.h"
+#include "tpp/link/core/api.h"
 #include "tpp/link_transport.h"
 #include "tpp/link_typed.h"
 
@@ -24,6 +25,48 @@ TEST(Abi, SizesMatchApiSection3) {
   EXPECT_EQ(sizeof(tpp_link_counters), 152U);
   EXPECT_EQ(sizeof(tpp_link_transport_ops), k64 ? 40U : 28U);
   EXPECT_EQ(sizeof(tpp_link_codec), k64 ? 24U : 16U);
+}
+
+// The struct_size checks name the 1.0 sizes, not the current sizeof: a library of a later 1.x, whose structs are larger, still takes what 1.0 callers pass.
+TEST(Abi, TheNamedSizesOf10AreTheSizesOfTodayAndAreTheMinimumsOfTheChecks) {
+  EXPECT_EQ(TPP_LINK_ABI_VERSION, 0x00010000u) << "the day this changes, sizeof may grow past the constants; they stay";
+  EXPECT_EQ(sizeof(tpp_link_config), static_cast<std::size_t>(TPP_LINK_CONFIG_SIZE_1_0));
+  EXPECT_EQ(sizeof(tpp_link_publish_args), static_cast<std::size_t>(TPP_LINK_PUBLISH_ARGS_SIZE_1_0));
+  EXPECT_EQ(sizeof(tpp_link_call_args), static_cast<std::size_t>(TPP_LINK_CALL_ARGS_SIZE_1_0));
+  EXPECT_EQ(sizeof(tpp_link_peer_info), static_cast<std::size_t>(TPP_LINK_PEER_INFO_SIZE_1_0));
+  EXPECT_EQ(sizeof(tpp_link_counters), static_cast<std::size_t>(TPP_LINK_COUNTERS_SIZE_1_0));
+  EXPECT_EQ(TPP_LINK_CONFIG_SIZE_1_0, k64 ? 136 : 108);
+}
+
+TEST(Abi, ALargerStructThanTheLibraryKnowsIsAcceptedAndASmallerThan10IsNot) {
+  tpp_test::Link link;
+  ASSERT_TRUE(link.ok());
+  struct PublishV11 {
+    tpp_link_publish_args base;
+    std::uint64_t appended;
+  } p = {};
+  p.base.struct_size = sizeof(p);
+  p.base.abi_version = TPP_LINK_ABI_VERSION + 1U;  // a later minor version
+  p.base.channel = 1;
+  p.base.id = 32;
+  EXPECT_EQ(tpp_link_publish(link.get(), &p.base, 0), TPP_LINK_E_NOT_OPEN) << "past the head check";
+  p.base.struct_size = TPP_LINK_PUBLISH_ARGS_SIZE_1_0;
+  EXPECT_EQ(tpp_link_publish(link.get(), &p.base, 0), TPP_LINK_E_NOT_OPEN) << "exactly the 1.0 size";
+  p.base.struct_size = TPP_LINK_PUBLISH_ARGS_SIZE_1_0 - 1U;
+  EXPECT_EQ(tpp_link_publish(link.get(), &p.base, 0), TPP_LINK_E_ABI_MISMATCH);
+  struct CallV11 {
+    tpp_link_call_args base;
+    std::uint64_t appended;
+  } c = {};
+  c.base.struct_size = sizeof(c);
+  c.base.abi_version = TPP_LINK_ABI_VERSION + 1U;
+  c.base.channel = 1;
+  c.base.id = 32;
+  c.base.deadline_ms = 100;
+  std::uint32_t id = 0;
+  EXPECT_EQ(tpp_link_call(link.get(), &c.base, &id, 0), TPP_LINK_E_NOT_OPEN);
+  c.base.struct_size = TPP_LINK_CALL_ARGS_SIZE_1_0 - 1U;
+  EXPECT_EQ(tpp_link_call(link.get(), &c.base, &id, 0), TPP_LINK_E_ABI_MISMATCH);
 }
 
 TEST(Abi, EveryStructStartsWithSizeAndVersion) {
@@ -78,6 +121,7 @@ TEST(Abi, ConstantsNeverChange) {
   EXPECT_EQ(TPP_LINK_STATUS_UNAVAILABLE, 14);
   EXPECT_EQ(TPP_LINK_EV_CALL_EXPIRED, 10);
   EXPECT_EQ(TPP_LINK_LOST_SETUP_TIMEOUT, 5);
+  EXPECT_EQ(TPP_LINK_LOST_MTU, 6);
   EXPECT_EQ(TPP_LINK_CODEC_JSON, 5);
 }
 
@@ -111,8 +155,8 @@ TEST(Typed, ChecksTheCodecAndTheScratchBeforeTheCall) {
   EXPECT_EQ(tpp_link_publish_msg(link.get(), 1, 32, 0, nullptr, &r, scratch, sizeof scratch, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_publish_msg(link.get(), 1, 32, 0, &good, &r, scratch, 3, 0), TPP_LINK_E_BUFFER_TOO_SMALL);
   EXPECT_EQ(tpp_link_publish_msg(link.get(), 1, 32, 0, &bad, &r, scratch, sizeof scratch, 0), TPP_LINK_E_TOO_LARGE);
-  // The encoder ran: the plain publish is reached and the core is still a stub.
-  EXPECT_EQ(tpp_link_publish_msg(link.get(), 1, 32, 0, &good, &r, scratch, sizeof scratch, 0), TPP_LINK_E_UNSUPPORTED);
+  // The encoder ran: the plain publish is reached and answers NOT_OPEN, as the link is not open (spec.md section 6.7).
+  EXPECT_EQ(tpp_link_publish_msg(link.get(), 1, 32, 0, &good, &r, scratch, sizeof scratch, 0), TPP_LINK_E_NOT_OPEN);
   EXPECT_EQ(scratch[0], 0x66U);  // 2150 = 0x866
   EXPECT_EQ(scratch[1], 0x08U);
 }
@@ -125,11 +169,12 @@ TEST(Typed, CallAndReplyReachTheCore) {
   std::uint8_t scratch[8] = {};
   std::uint32_t call_id = 0;
   EXPECT_EQ(tpp_link_call_msg(link.get(), 2, 33, 1000, &good, &r, scratch, sizeof scratch, nullptr, nullptr, &call_id, 0),
-            TPP_LINK_E_UNSUPPORTED);
+            TPP_LINK_E_NOT_OPEN);  // the plain call is reached: a call on a closed link (spec.md section 6.7)
   EXPECT_EQ(tpp_link_call_msg(link.get(), 2, 33, 0, &good, &r, scratch, sizeof scratch, nullptr, nullptr, &call_id, 0),
             TPP_LINK_E_INVALID_ARGUMENT);  // a deadline of 0 is refused by the argument checks
-  EXPECT_EQ(tpp_link_reply_msg(link.get(), 1, 0, nullptr, nullptr, nullptr, 0, 0), TPP_LINK_E_UNSUPPORTED);
-  EXPECT_EQ(tpp_link_reply_msg(link.get(), 1, 0, &good, &r, scratch, sizeof scratch, 0), TPP_LINK_E_UNSUPPORTED);
+  // A reply to a call that is not being served is NOT_FOUND (api.md section 2), with and without a response to encode.
+  EXPECT_EQ(tpp_link_reply_msg(link.get(), 1, 0, nullptr, nullptr, nullptr, 0, 0), TPP_LINK_E_NOT_FOUND);
+  EXPECT_EQ(tpp_link_reply_msg(link.get(), 1, 0, &good, &r, scratch, sizeof scratch, 0), TPP_LINK_E_NOT_FOUND);
 }
 
 }  // namespace

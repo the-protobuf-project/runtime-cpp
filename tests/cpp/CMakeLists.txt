@@ -1,0 +1,14 @@
+# Tests of the C++20 layer (tpp/link.hpp). Included from the top CMakeLists.txt.
+foreach(t call_test flow_test limits_test open_test size_test topic_test)
+  add_executable(cpp_${t} ${t}.cc)
+  target_include_directories(cpp_${t} PRIVATE "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_compile_options(cpp_${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>)
+  target_link_libraries(cpp_${t} PRIVATE tpp_link_cpp tpp_link ${tpp_gtest} tpp_warnings)
+  add_test(NAME cpp_${t} COMMAND cpp_${t})
+endforeach()
+
+# The device of api.md section 1.2: built, never run (it does not return).
+add_executable(cpp_example_device example_device.cc)
+target_include_directories(cpp_example_device PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_options(cpp_example_device PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>)
+target_link_libraries(cpp_example_device PRIVATE tpp_link_cpp tpp_link tpp_warnings)

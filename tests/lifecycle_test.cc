@@ -1,5 +1,6 @@
 // init, deinit, get_state, get_peer_info and get_counters: what is implemented in this scaffold.
 #include <cstdint>
+#include <cstddef>
 #include <cstring>
 
 #include "gtest/gtest.h"
@@ -79,14 +80,15 @@ TEST(Init, StartsClosedWithNothingAgreed) {
   EXPECT_EQ(tpp_link_next_deadline(link.get()), TPP_LINK_NO_DEADLINE);
 }
 
-TEST(Deinit, GivesTheMemoryBackZeroed) {
+TEST(Deinit, GivesTheMemoryBackZeroedExceptTheDeadMark) {
   const tpp_link_config cfg = Config();
   Block block(tpp_link_state_size(&cfg));
   tpp_link* l = nullptr;
   ASSERT_EQ(tpp_link_init(block.data(), block.size(), &cfg, &l), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_deinit(l), TPP_LINK_OK);
+  const std::uint32_t mark = static_cast<std::uint32_t>(offsetof(tpp_link, session.state));
   for (std::uint32_t i = 0; i < block.size(); ++i) {
-    ASSERT_EQ(block.bytes()[i], 0U);
+    ASSERT_EQ(block.bytes()[i], i == mark ? static_cast<std::uint32_t>(TPP_LINK_STATE_DEAD) : 0U) << i;
   }
   EXPECT_EQ(tpp_link_deinit(nullptr), TPP_LINK_E_INVALID_ARGUMENT);
 }

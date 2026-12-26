@@ -1,0 +1,55 @@
+"""Tests of the C++20 layer (tpp/link.hpp, api.md sections 1.2 and 5.1): two links over an in-memory queue, and the static checks."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
+
+package(default_visibility = ["//visibility:private"])
+
+cc_library(
+    name = "rig",
+    testonly = True,
+    hdrs = [
+        "example_support.hpp",
+        "rig.hpp",
+        "thermo_codec.hpp",
+    ],
+    deps = [
+        "//src/tpp:link_cpp",
+        "//src/tpp:tpp_link",
+        "@googletest//:gtest",
+    ],
+)
+
+[
+    tpp_cc_test(
+        name = name,
+        srcs = [name + ".cc"],
+        deps = [
+            ":rig",
+            "//src/tpp:link_cpp",
+            "//src/tpp:tpp_link",
+        ],
+    )
+    for name in [
+        "call_test",
+        "flow_test",
+        "limits_test",
+        "open_test",
+        "size_test",
+        "topic_test",
+    ]
+]
+
+# The device of api.md section 1.2. It never returns, so it is built and not run.
+cc_binary(
+    name = "example_device",
+    testonly = True,
+    srcs = ["example_device.cc"],
+    cxxopts = CXX_OPTS,
+    deps = [
+        ":rig",
+        "//src/tpp:link_cpp",
+        "//src/tpp:tpp_link",
+    ],
+)

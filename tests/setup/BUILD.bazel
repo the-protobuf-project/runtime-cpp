@@ -1,0 +1,38 @@
+"""Tests of the SETUP exchange, the agreement of names, schemas and codecs, and the channel 0 opcodes of the Link core (spec.md sections 5.5, 8.5 to 8.7, 9)."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+# The rig is shared with the channel tests.
+cc_library(
+    name = "rig",
+    testonly = True,
+    hdrs = [
+        "rig.h",
+        "rig_types.h",
+    ],
+    visibility = ["//tests/channel:__pkg__"],
+    deps = [
+        "//src/tpp:link_frame",
+        "//src/tpp:tpp_link",
+        "//tests:counters",
+    ],
+)
+
+[
+    tpp_cc_test(
+        name = name,
+        srcs = [name + ".cc"],
+        deps = [
+            ":rig",
+            "//src/tpp:tpp_link",
+        ],
+    )
+    for name in [
+        "ping_test",
+        "refuse_test",
+        "setup_test",
+    ]
+]

@@ -1,0 +1,35 @@
+// record.cc: the text of records and failures.
+#include "record.h"
+
+#include "names.h"
+
+namespace linkvec {
+
+std::string Record::Describe() const {
+  const std::string pl = " payload=" + ToHex(payload);
+  switch (kind) {
+    case Kind::kMessage:
+      return "message ch=" + std::to_string(channel) + " id=" + std::to_string(id) + " ack=" + std::to_string(ack) + pl;
+    case Kind::kRequest:
+      return "request ch=" + std::to_string(channel) + " id=" + std::to_string(id) + " call=" + std::to_string(call) +
+             " deadline=" + std::to_string(deadline) + pl;
+    case Kind::kResult:
+      return "result call=" + std::to_string(call) + " status=" + std::to_string(status) + pl;
+    case Kind::kEvent:
+      return "event " + EventName(code) + " arg=" + EventArgText(code, arg);
+  }
+  return "?";
+}
+
+std::string Failure::Format() const {
+  std::string s = file + ":" + std::to_string(line) + ": case " + name + ": ";
+  if (!via.empty()) {
+    s += via + ": ";
+  }
+  if (!step.empty()) {
+    s += "'" + step.substr(0, 100) + (step.size() > 100 ? "...'" : "'") + ": ";
+  }
+  return s + message;
+}
+
+}  // namespace linkvec

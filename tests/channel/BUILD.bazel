@@ -1,0 +1,34 @@
+"""Tests of the channel layer of the Link core (spec.md sections 5.1 to 5.4 and 6.1 to 6.8): sequence rules, admission, reassembly, ACKs, timers.
+
+They link a fake message layer (fake_messages.cc) in place of messages.c, so that publishes can be sent and received.
+"""
+
+load("//bazel:defs.bzl", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+[
+    tpp_cc_test(
+        name = name,
+        srcs = [
+            name + ".cc",
+            "fake_messages.cc",
+            "fake_messages.h",
+        ],
+        deps = [
+            "//src/tpp:link_data",
+            "//src/tpp:link_events",
+            "//src/tpp:link_packet",
+            "//src/tpp:link_state",
+            "//src/tpp:tpp_link",
+            "//tests/setup:rig",
+        ],
+    )
+    for name in [
+        "progress_test",
+        "receive_test",
+        "send_test",
+        "slot_test",
+        "timer_test",
+    ]
+]

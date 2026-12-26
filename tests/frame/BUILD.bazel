@@ -1,0 +1,41 @@
+"""Tests of the frame layer: CRC-32 and COBS (spec.md sections 4.3 and 4.4)."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+# Hex text, a seeded generator and guarded buffers; the packet tests use it too.
+cc_library(
+    name = "hex",
+    testonly = True,
+    hdrs = ["hex.h"],
+    visibility = ["//tests/packet:__pkg__"],
+)
+
+tpp_cc_test(
+    name = "crc32_test",
+    srcs = ["crc32_test.cc"],
+    deps = [
+        ":hex",
+        "//src/tpp:link_frame",
+    ],
+)
+
+tpp_cc_test(
+    name = "cobs_test",
+    srcs = ["cobs_test.cc"],
+    deps = [
+        ":hex",
+        "//src/tpp:link_frame",
+    ],
+)
+
+tpp_cc_test(
+    name = "stream_test",
+    srcs = ["stream_test.cc"],
+    deps = [
+        ":hex",
+        "//src/tpp:link_frame",
+    ],
+)
