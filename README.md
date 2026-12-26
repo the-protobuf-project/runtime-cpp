@@ -23,7 +23,7 @@ the bytes.
 
 | Path | What it is |
 | --- | --- |
-| [`link`](link) | The Link protocol: acknowledged and best-effort messages, and calls with a deadline. [Guide to the factories](link/README.md). |
+| [`link`](link) | The Link protocol: acknowledged and best-effort messages, calls with a deadline, and streaming calls. [Guide to the factories](link/README.md). |
 | [`link/include`](link/include) | The public headers: `tpp/link.h` for C, `tpp/link.hpp` for C++. |
 | [`link/drivers`](link/drivers) | The transports: `udp`, `serial`, `memory` and `bluetooth` (the peripheral role; on a computer it is a stub that answers `UNSUPPORTED`), each with a `Connect` and a `Use` factory. |
 | [`link/platforms`](link/platforms) | The platform layer: OS ports, stack ports and boards. [How to add a board](link/platforms/README.md). |
@@ -196,6 +196,27 @@ A transport is a class with three functions, and an optional fourth:
 Link adds only what the facts leave out. [`OpsTransport`](link/drivers/conn/conn.hpp) is a
 complete one, and the [guide](link/README.md#your-own-transport) shows another from a test.
 
+### Streaming calls
+
+A streaming call is a call in which items also travel: the caller sends a request stream (items, then an end), the callee sends a reply stream, or both. Credit keeps a fast
+sender from outrunning a slow receiver: each side has a window of items it accepts beyond those the application has taken, 4 unless you say otherwise
+(`Limits::stream_window`, 0 to 15). The three shapes are three descriptors beside `Method`:
+
+```cpp
+constexpr RequestStreamMethod<Chunk, Done> kUpload{.id = 40, .channel = 3};      // many requests, one reply
+constexpr ReplyStreamMethod<Query, Row> kSelect{.id = 41, .channel = 3};         // one request, many replies
+constexpr BothStreamsMethod<Chunk, Row> kPipe{.id = 42, .channel = 3};           // many each way
+```
+
+A send answers `WouldBlock` when there is no credit, and the `CanSend` event says when to try again. A handler that returns Ok for an item has taken it, and the layer
+gives the credit back; `in.keep()` holds it back until the application consumes. Streaming needs a window at both ends: with none, `serve` and `call` answer `Unsupported` and
+nothing is sent. One short program for each shape, over a wire in memory, with a test that runs it: [`link/examples/streams`](link/examples/streams) (`bazelisk run //link/examples:streams_sum`).
+The API is in [api.md of the link repository](https://github.com/the-protobuf-project/link/blob/main/docs/api.md) (section 5.1).
+
+**Turning it off.** `Limits{.stream_window = 0}` turns it off for one link: no slot, and the peer is told it has no window. `--//link:streaming=false` in Bazel, or `-DTPP_LINK_STREAMING=OFF`
+in CMake, leaves it out of the build: the link has no slot table, HELLO says 0, and the four functions of the C core answer `UNSUPPORTED`. That is also the build that is
+smaller (below). A link that streams says W = 4 in byte 15 of its HELLO where an older C++ link said 0.
+
 ## One source, a computer and three boards
 
 The application of the thermometer, [`link/examples/thermometer/device.hpp`](link/examples/thermometer/device.hpp), knows no transport, no operating system and no board. The same
@@ -244,16 +265,19 @@ To port to a fourth board, see [How to add a board](link/platforms/README.md).
 The core allocates nothing, starts no thread and reads no clock. A `Link<Limits>` holds
 all of its memory, and its size is known at compile time.
 
-| Build of the core, GCC `-Os` | Code |
-| --- | --- |
-| Cortex-M4 | 18,437 bytes |
-| Cortex-M4 with FPU | 18,429 bytes |
-| RISC-V rv32imc | 24,069 bytes |
+| Build of the core, GCC `-Os` | Code, streaming | Code, `--//link:streaming=false` |
+| --- | --- | --- |
+| Cortex-M4 | 21,439 bytes | 18,817 bytes |
+| Cortex-M4 with FPU | 21,431 bytes | 18,809 bytes |
+| RISC-V rv32imc | 28,511 bytes | 24,607 bytes |
 
-This misses the 8,192-byte goal of the specification, so the size check in CI fails
+Streaming calls cost about 2,600 bytes of code on Cortex-M4 (3,900 on rv32imc) and no data or bss: the core has no static memory, and the counters of a stream live in the
+call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window.
+
+These miss the 8,192-byte goal of the specification, so the size check in CI fails
 until the goal or the code changes. Leave out what you don't use to make it smaller:
 `--//link:calls=false`, `--//link:stream=false`, `--//link:streaming=false` (streaming calls: ITEM, END, RITEM,
-GRANT and RGRANT, 8 bytes more in each call entry; it needs calls) and `--//link:counters=false` in Bazel, or
+GRANT and RGRANT; it needs calls) and `--//link:counters=false` in Bazel, or
 `-DTPP_LINK_CALLS=OFF` and so on in CMake.
 
 On a board, Link with its drivers, ports and board is part of an image that also holds ESP-IDF, FreeRTOS and the Bluetooth or Wi-Fi stack. The four images of the thermometer for the ESP32-S3:
@@ -278,6 +302,7 @@ not stop an attacker. Use a transport that has both when you need them.
 
 ```sh
 bazelisk test //...                                 # everything, with the shared test vectors
+bazelisk test //... --//link:streaming=false         # without streaming calls
 bazelisk test --config=asan //...                   # with AddressSanitizer
 node docs/assets/kit/render.ts docs/assets --check  # diagrams match their sources
 ```
