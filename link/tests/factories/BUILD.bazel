@@ -1,6 +1,5 @@
 """Two links made by the factories of udp, serial and memory (api.md section 1.4): one test body, three transports."""
 
-load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
