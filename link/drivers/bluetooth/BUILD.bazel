@@ -99,9 +99,8 @@ _RIG_HDRS = [
     "test/rig.h",
 ]
 
-# The fake stack of the tests: a port (port.h) that a test drives as a central would, posting from a task of its own, and what the tests share: the fixture, the
-# rig over a conn, and the libraries a program links with the binding on a computer. Each in two builds of the binding: "" (the unit of 514 at most) and
-# "_small" (100, see bluetooth_small below).
+# The fake stack of the tests: a port (port.h) that a test drives as a central would, posting from a task of its own; and the rig that the tests share. Each is made for
+# the binding in two builds: "" and "_small" (bluetooth_small below).
 [
     [
         tpp_cc_library(
@@ -131,7 +130,10 @@ _RIG_HDRS = [
             ],
         ),
     ]
-    for s in ["", "_small"]
+    for s in [
+        "",
+        "_small",
+    ]
 ]
 
 [
