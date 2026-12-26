@@ -1,0 +1,37 @@
+{
+  "name": "tpp-link",
+  "version": "0.0.0",
+  "description": "Link: a small protocol and runtime for messages and calls over UDP, a serial line or Bluetooth (C core, C ABI, C++20 layer). This build is for the ESP32-S3.",
+  "keywords": "link, protobuf, udp, uart, ble, esp32",
+  "license": "Apache-2.0",
+  "frameworks": "espidf",
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": ".",
+    "includeDir": "include",
+    "srcFilter": [
+      "-<*>",
+      "+<src/tpp/>",
+      "+<drivers/conn/conn.c>",
+      "+<drivers/conn/step.c>",
+      "+<drivers/shared/pump.c>",
+      "+<drivers/shared/handover.c>",
+      "+<drivers/udp/udp.c>",
+      "+<drivers/udp/connect.c>",
+      "+<drivers/serial/pty.c>",
+      "+<drivers/serial/pty_io.c>",
+      "+<drivers/serial/connect.c>",
+      "+<drivers/bluetooth/connect.c>",
+      "+<drivers/bluetooth/hooks.c>",
+      "+<drivers/bluetooth/machine.c>",
+      "+<drivers/bluetooth/post.c>",
+      "+<platforms/os/freertos/os.c>",
+      "+<platforms/stacks/uart/esp-idf/esp_idf.c>",
+      "+<platforms/stacks/uart/esp-idf/io.c>",
+      "+<platforms/boards/esp32s3/board.c>",
+      "+<platforms/stacks/bluetooth/nimble/*.c>"
+    ],
+    "extraScript": "platforms/boards/esp32s3/pio_extra.py",
+    "libLDFMode": "off"
+  }
+}
