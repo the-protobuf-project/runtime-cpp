@@ -1,0 +1,65 @@
+/**
+ * @file binding.h
+ * The inside of the Bluetooth binding, for its own sources and no one else (C only: the words that the stack's task and the application share are
+ * read and written with the compiler's atomic builtins, as handover.c does). A binding lives in caller memory: this struct, then the record being read, then the memory of the hand-over queue. The producers (the stack's callbacks) touch only
+ * the sink, through tpp_bt_post; everything else belongs to the application's task.
+ */
+#ifndef TPP_LINK_DRIVERS_BLUETOOTH_BINDING_H_
+#define TPP_LINK_DRIVERS_BLUETOOTH_BINDING_H_
+
+#include <stdint.h>
+
+#include "link/drivers/bluetooth/port.h"
+#include "link/drivers/conn/conn.h"
+#include "link/drivers/shared/handover.h"
+#include "link/platforms/os/os.h"
+
+/** The smallest unit size of Bluetooth, and the size every connection starts at (spec.md section 4.6). */
+#define TPP_BT_UNIT_MIN 20u
+/** The bytes of a record header. */
+#define TPP_BT_HEAD ((uint32_t)sizeof(tpp_bt_record))
+
+/** The part the producers use: the queue, the wake-up and two flags. */
+struct tpp_bt_sink {
+    tpp_link_handover queue;    /**< the records */
+    tpp_os_signal signal;       /**< wakes the application's task */
+    uint32_t latest;            /**< 0 until a CONNECTED was posted, then 0x100 | its generation */
+    uint32_t lost;              /**< sticky: a record was refused because the queue was full */
+    uint32_t cap;               /**< the most payload bytes that a record keeps (the largest unit) */
+};
+
+/** The notification of send: none open, one open (its NOTIFIED is not read yet), or reported as taken. */
+enum { TPP_BT_NOTE_NONE = 0, TPP_BT_NOTE_OPEN = 1, TPP_BT_NOTE_DONE = 2 };
+
+/** What tpp_bt_next stopped at. */
+enum { TPP_BT_NONE = 0, TPP_BT_EVENT = 1, TPP_BT_UNIT = 2 };
+
+/** The state of one binding (see the file comment). */
+typedef struct tpp_bt_binding {
+    tpp_bt_sink sink;           /* shared with the stack's callbacks */
+    tpp_bt_port *port;          /* the stack: own (connect) or the caller's (use) */
+    tpp_bt_port own;            /* connect: the state of the port */
+    uint8_t *rec;               /* the record being read: TPP_BT_HEAD + sink.cap bytes */
+    uint64_t retry_at;          /* ms: no new notification before it (the stack said "not now") */
+    uint32_t max_unit, unit, told, refused;  /* the largest unit; the unit size of this connection; the size Link was last given; the length of the unit last refused */
+    uint32_t pend;              /* bytes of the record in rec, 0 when none */
+    uint32_t ev_kind, ev_unit;  /* the event to hand out next, 0 when none */
+    uint8_t gen, connected, subscribed, up, failed, reup, owns, pend_unit, note;
+} tpp_bt_binding;
+
+/** Reads the queue and moves the state until an event waits (TPP_BT_EVENT), a received unit waits in rec (TPP_BT_UNIT) or nothing is left (TPP_BT_NONE). */
+int tpp_bt_next(tpp_bt_binding *b);
+
+/** Whether the application's task has something to do now: an event, a record, a lost record; used by wait before it sleeps. */
+int tpp_bt_ready(tpp_bt_binding *b);
+
+/** Ends the connection: reports the transport down (if it was up), and with connect asks the port to disconnect. Until the central subscribes again (use) or the next connection (connect) nothing is up. */
+void tpp_bt_fail(tpp_bt_binding *b);
+
+/** The binding in the slot of a conn (the slot holds its address). */
+tpp_bt_binding *tpp_bt_of(void *slot);
+
+/** Fills ops with the binding's send and receive and its four facts (BOUNDARIES, INTEGRITY, ORDERED, RELIABLE); mtu is the largest unit. */
+void tpp_bt_ops(tpp_bt_binding *b, tpp_link_transport_ops *ops);
+
+#endif /* TPP_LINK_DRIVERS_BLUETOOTH_BINDING_H_ */

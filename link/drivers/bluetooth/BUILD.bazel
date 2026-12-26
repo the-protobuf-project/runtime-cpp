@@ -1,14 +1,61 @@
 """The Bluetooth transport, peripheral role, over a port that a stack provides (api.md section 7.1): the portable binding, its factories, a stub port and a fake stack for the tests."""
 
+load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//tools/bazel:defs.bzl", "tpp_c_library")
 
 package(default_visibility = ["//link:member"])
+
+# The portable binding: records of a stack into events and units of a conn, and the factories. It needs a port at link time (stub, or a stack's), the
+# core and an OS port; it compiles for a device with the headers of the OS contract and the queue only.
+_SRCS = [
+    "binding.h",
+    "connect.c",
+    "hooks.c",
+    "machine.c",
+    "post.c",
+]
+
+_HDRS = [
+    "connect.h",
+    "hooks.h",
+    "port.h",
+]
+
+_DEPS = [
+    ":board_header",
+    ":os_header",
+    "//link:headers",
+    "//link/drivers/conn",
+    "//link/drivers/shared:handover",
+]
+
+tpp_c_library(
+    name = "bluetooth",
+    srcs = _SRCS,
+    hdrs = _HDRS,
+    visibility = ["//visibility:public"],
+    deps = _DEPS,
+)
+
+# The headers of the OS contract and of the board, without their sources: the binding is compiled against them, so that it also builds for a device
+# (cortex_m4); the program links the OS port (//link/platforms:os) and the board (//link/platforms:current_board), or a device's own.
+cc_library(
+    name = "os_header",
+    hdrs = ["//link/platforms:os/os.h"],
+    include_prefix = "link/platforms/os",
+    strip_include_prefix = "/link/platforms/os",
+)
+
+cc_library(
+    name = "board_header",
+    hdrs = ["//link/platforms:boards/host/board.h"],
+    strip_include_prefix = "/link/platforms/boards/host",
+)
 
 # The port of a build without a stack: every function is UNSUPPORTED (the same application source builds on a computer).
 tpp_c_library(
     name = "stub",
     srcs = ["stub.c"],
-    hdrs = ["port.h"],
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = [":bluetooth"],
 )

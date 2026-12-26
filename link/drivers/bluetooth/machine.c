@@ -1,0 +1,184 @@
+/* The records of a stack turned into events and units; see binding.h and the rules of api.md section 7.1. Application task only. */
+#include <string.h>
+
+#include "link/drivers/bluetooth/binding.h"
+
+/* Hand out event kind with the unit size next; at most one waits, and none is made while one does. */
+static void raise(tpp_bt_binding *b, uint32_t kind, uint32_t unit) {
+    b->ev_kind = kind;
+    b->ev_unit = unit;
+}
+
+/* The transport is down: the event, or nothing when Link was never told that it was up (an UP that waits is taken back). */
+static void down(tpp_bt_binding *b) {
+    b->note = TPP_BT_NOTE_NONE;
+    b->refused = 0u;
+    if (b->ev_kind == TPP_LINK_CONN_UP) {
+        b->ev_kind = 0u;
+        b->up = 0u;
+    } else if (b->up != 0u) {
+        b->up = 0u;
+        raise(b, TPP_LINK_CONN_DOWN, 0u);
+    }
+}
+
+void tpp_bt_fail(tpp_bt_binding *b) {
+    down(b);
+    b->failed = 1u;
+    if (b->owns != 0u && b->connected != 0u) {
+        (void)tpp_bt_port_disconnect(b->port); /* an error means that it was over already */
+    }
+}
+
+/* The unit size for an ATT MTU: ATT_MTU - 3, at most the largest unit, at least 20. */
+static uint32_t unit_of(const tpp_bt_binding *b, int32_t att) {
+    const uint32_t u = att > 3 ? (uint32_t)att - 3u : 0u;
+    return u < TPP_BT_UNIT_MIN ? TPP_BT_UNIT_MIN : (u > b->max_unit ? b->max_unit : u);
+}
+
+/* A central connected: every connection starts at 20, whatever the one before had. */
+static void connected(tpp_bt_binding *b, uint8_t generation) {
+    down(b);
+    b->gen = generation;
+    b->connected = 1u;
+    b->subscribed = b->failed = b->reup = 0u;
+    b->unit = TPP_BT_UNIT_MIN;
+    b->retry_at = 0u;
+}
+
+static void disconnected(tpp_bt_binding *b) {
+    down(b);
+    b->connected = b->subscribed = b->failed = b->reup = 0u;
+    b->unit = TPP_BT_UNIT_MIN;
+}
+
+/* "Up" is the subscription that the stack reported; a new one also ends a failure (use). */
+static void subscribed(tpp_bt_binding *b, int on) {
+    b->failed = 0u;
+    b->subscribed = on != 0 ? 1u : 0u;
+    if (on == 0) {
+        down(b);
+    } else if (b->up == 0u) {
+        b->up = 1u;
+        raise(b, TPP_LINK_CONN_UP, b->unit);
+    }
+}
+
+static void mtu(tpp_bt_binding *b, int32_t att) {
+    const uint32_t u = unit_of(b, att);
+    if (u != b->unit) {
+        b->unit = u;
+        if (b->up != 0u) {
+            raise(b, TPP_LINK_CONN_UNIT, u);
+        }
+    }
+}
+
+/* The report of the open notification: taken, "not now" (offer it again, a millisecond later) or a failure. */
+static void notified(tpp_bt_binding *b, int32_t value) {
+    if (b->note != TPP_BT_NOTE_OPEN) {
+        return;
+    }
+    if (value == 0) {
+        b->note = TPP_BT_NOTE_DONE;
+    } else {
+        b->note = TPP_BT_NOTE_NONE;
+        if (value == TPP_LINK_E_WOULD_BLOCK) {
+            b->retry_at = tpp_os_now_ms() + 1u;
+        } else {
+            tpp_bt_fail(b);
+        }
+    }
+}
+
+/* The record in rec: used up, except a write that is to go to Link, which stays (pend_unit). */
+static void apply(tpp_bt_binding *b) {
+    tpp_bt_record r;
+    memcpy(&r, b->rec, sizeof r);
+    const uint32_t kept = b->pend;
+    b->pend = 0u;
+    if (r.kind == TPP_BT_CONNECTED) {
+        connected(b, r.generation);
+    } else if (b->connected == 0u || r.generation != b->gen) {
+        return; /* a record of a connection that is over */
+    } else if (r.kind == TPP_BT_DISCONNECTED) {
+        disconnected(b);
+    } else if (b->failed != 0u && b->owns != 0u) {
+        return; /* connect: after a failure only the end of the connection counts */
+    } else if (r.kind == TPP_BT_SUBSCRIBED) {
+        subscribed(b, r.value != 0);
+    } else if (r.kind == TPP_BT_MTU) {
+        mtu(b, r.value);
+    } else if (r.kind == TPP_BT_NOTIFIED) {
+        notified(b, r.value);
+    } else if (r.kind == TPP_BT_WRITE && r.len > b->unit) {
+        tpp_bt_fail(b); /* longer than the unit size */
+    } else if (r.kind == TPP_BT_WRITE && b->up != 0u && b->failed == 0u && r.len != 0u) {
+        b->pend = kept;
+        b->pend_unit = 1u;
+    }
+}
+
+static int fill(tpp_bt_binding *b) {
+    uint32_t n = 0u;
+    if (tpp_link_handover_get(&b->sink.queue, b->rec, TPP_BT_HEAD + b->sink.cap, &n) != TPP_LINK_OK || n < TPP_BT_HEAD) {
+        return 0;
+    }
+    b->pend = n;
+    return 1;
+}
+
+/* Everything that was queued before a refused record has been read: the transport goes down, so that no loss is silent. */
+static void lost(tpp_bt_binding *b) {
+    if (b->connected == 0u) {
+        return;
+    }
+    if (b->owns != 0u) {
+        tpp_bt_fail(b);
+    } else if (b->up != 0u) {
+        down(b); /* use never ends the connection: it comes up again, as a new session, when the queue is read and the subscription stands */
+        b->reup = 1u;
+    }
+}
+
+/* The queue is empty after a loss of the use kind: up again. */
+static int again(tpp_bt_binding *b) {
+    const int ok = b->connected != 0u && b->subscribed != 0u && b->failed == 0u;
+    b->reup = 0u;
+    if (ok) {
+        b->up = 1u;
+        raise(b, TPP_LINK_CONN_UP, b->unit);
+    }
+    return ok;
+}
+
+int tpp_bt_next(tpp_bt_binding *b) {
+    for (;;) {
+        if (b->ev_kind != 0u) {
+            return TPP_BT_EVENT;
+        }
+        if (b->pend != 0u && b->pend_unit == 0u) {
+            apply(b);
+        } else if (b->pend != 0u) {
+            if (b->up != 0u && b->failed == 0u) {
+                return TPP_BT_UNIT;
+            }
+            b->pend = b->pend_unit = 0u; /* the connection ended under a unit that waited: it does not pass the DOWN */
+        } else {
+            const unsigned flag = __atomic_load_n(&b->sink.lost, __ATOMIC_ACQUIRE); /* before the read: what is queued now is "before" */
+            if (fill(b) != 0) {
+                continue;
+            }
+            if (flag != 0u) {
+                __atomic_store_n(&b->sink.lost, 0u, __ATOMIC_RELEASE);
+                lost(b);
+            } else if (b->reup == 0u || !again(b)) {
+                return TPP_BT_NONE;
+            }
+        }
+    }
+}
+
+int tpp_bt_ready(tpp_bt_binding *b) {
+    return b->ev_kind != 0u || b->pend != 0u || __atomic_load_n(&b->sink.lost, __ATOMIC_ACQUIRE) != 0u || fill(b) != 0;
+}
