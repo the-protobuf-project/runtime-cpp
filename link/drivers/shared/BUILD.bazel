@@ -13,11 +13,17 @@ tpp_c_library(
 )
 
 # The hand-over queue of api.md section 7.1: many producers, one consumer, lock-free (C11 atomics), in caller memory. No OS, so it also
-# builds for the device configs (bazel build --config=cortex_m4 //link/drivers/shared:handover).
+# builds for the device configs (bazel build --config=cortex_m4 //link/drivers/shared:handover). Not for rv32imc: that CPU has no A extension, so
+# no lock-free 32-bit atomics (the _Static_assert in handover.c says so), and api.md section 7.1 asks such a CPU for a lock that is not written. The
+# target is incompatible with it, and so is everything that depends on it (the Bluetooth binding): bazel skips them there and says so.
 tpp_c_library(
     name = "handover",
     srcs = ["handover.c"],
     hdrs = ["handover.h"],
+    target_compatible_with = select({
+        "//tools/platforms:is_rv32imc": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
     visibility = ["//visibility:public"],
     deps = ["//link:headers"],
 )

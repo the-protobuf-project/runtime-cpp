@@ -55,12 +55,14 @@ jobs:
           path: link
       - name: Test against that checkout, not the pinned commit
         run: echo 'common --override_module=tpp_link=%workspace%/../link' > user.bazelrc
-      - name: Build the device libraries (//MEMBER and the CROSS_BUILD labels of its checks.conf, -Os, GCC)
+      # A label that a CPU cannot have (the hand-over queue on rv32imc: no atomics) is marked incompatible with it in its BUILD file and is skipped, with the
+      # line "Target ... was skipped" (--show_result lists every label); a label that is compatible and fails still fails the job.
+      - name: Build the device libraries (//MEMBER and the CROSS_BUILD labels of its checks.conf, -Os, GCC; labels incompatible with the CPU are skipped)
         run: |
           CROSS_BUILD=()
           # shellcheck source=/dev/null
           . "$MEMBER/checks.conf"
-          bazelisk build --config="$CONFIG" "//$MEMBER:all" "${CROSS_BUILD[@]}"
+          bazelisk build --config="$CONFIG" --skip_incompatible_explicit_targets --show_result=1000 "//$MEMBER:all" "${CROSS_BUILD[@]}"
       - name: No allocator, only memcpy and memset undefined
         run: |
           archives=$(bazelisk cquery --config="$CONFIG" --output=files "//$MEMBER:all" 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
