@@ -55,3 +55,4 @@ if(TPP_BUILD_TESTS AND GTest_FOUND AND TARGET tpp_link_board)
 elseif(TPP_BUILD_TESTS AND NOT GTest_FOUND)
   message(STATUS "host tests: googletest not found, only the host libraries are built")
 endif()
+add_subdirectory(bluetooth) # the Bluetooth driver and its tests (peripheral role), with a CMakeLists.txt of its own

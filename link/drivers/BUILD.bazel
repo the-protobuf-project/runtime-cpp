@@ -1,4 +1,4 @@
-"""Host-side transports of the Link runtime (pair, udp, pty), the bad link and the pump: tools for tests and hosts, not for devices.
+"""Host-side transports of the Link runtime (pair, udp, pty, bluetooth), the bad link and the pump: tools for tests and hosts, not for devices.
 
 Link never calls a transport; an application loop moves bytes between a transport and the three entry points of the
 core. Nothing here is linked into the core. Socket and pty tests are tagged "local" (see each BUILD file).
