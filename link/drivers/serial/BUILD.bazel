@@ -55,6 +55,7 @@ tpp_cc_test(
     deps = [
         ":serial",
         "//link",
+        "//link:state",
         "//link/tests/support",
         "//link/tests/support:api",
     ],

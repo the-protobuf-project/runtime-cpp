@@ -4,6 +4,7 @@
  * closes the socket; use borrows a socket the caller made and never closes it. Both fill a tpp_link_conn (link/drivers/conn/conn.h), the same
  * type for every transport. The unit size stated is options->mtu (default TPP_HOST_UDP_MTU); a facts bit the configuration requires and UDP lacks
  * (ORDERED, RELIABLE) is UNSUPPORTED, and so is an options->mtu or config->mtu outside 20..TPP_HOST_UDP_MTU. The facts stated are BOUNDARIES only.
+ * The nonce source is config->nonce, or the operating system's generator (tpp_host_nonce) when the configuration gives none.
  */
 #ifndef TPP_LINK_UDP_CONNECT_H_
 #define TPP_LINK_UDP_CONNECT_H_

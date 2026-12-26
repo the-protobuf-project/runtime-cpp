@@ -52,6 +52,7 @@ tpp_cc_test(
     deps = [
         ":memory",
         "//link",
+        "//link:state",
         "//link/tests/support:api",
     ],
 )

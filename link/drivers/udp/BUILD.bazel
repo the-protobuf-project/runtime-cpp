@@ -45,6 +45,21 @@ tpp_cc_test(
     ],
 )
 
+# What the factories do when the application says nothing (nonce, bind address, unit size), over sockets on this machine, hence "local".
+tpp_cc_test(
+    name = "defaults_test",
+    size = "small",
+    srcs = ["defaults_test.cc"],
+    tags = ["local"],
+    deps = [
+        ":udp",
+        "//link",
+        "//link:state",
+        "//link/tests/support",
+        "//link/tests/support:api",
+    ],
+)
+
 # The factories over sockets on 127.0.0.1, hence "local".
 tpp_cc_test(
     name = "connect_test",

@@ -6,6 +6,7 @@
 #include "gtest/gtest.h"
 #include "link/drivers/memory/connect.h"
 #include "link/tests/support/support.h"
+#include "tpp/link/core/state.h"
 
 namespace {
 
@@ -55,6 +56,25 @@ bool Open(tpp_link_conn& a, tpp_link_conn& b, std::uint64_t& now) {
   return false;
 }
 
+// The nonce of the HELLO that waits at end 1 of the wire (bytes 2 to 5, little endian), 0 when none waits.
+std::uint32_t Heard(tpp_host_pair& pair) {
+  tpp_link_transport_ops ops;
+  std::uint8_t unit[kMtu] = {};
+  std::uint32_t len = 0;
+  if (tpp_host_pair_ops(&pair, 1, &ops) != TPP_LINK_OK || ops.receive(ops.user, unit, sizeof unit, &len) != TPP_LINK_OK || len < 22) return 0;
+  return static_cast<std::uint32_t>(unit[2]) | static_cast<std::uint32_t>(unit[3]) << 8 | static_cast<std::uint32_t>(unit[4]) << 16 | static_cast<std::uint32_t>(unit[5]) << 24;
+}
+
+// A nonce source that gives 7 the first time, then the value of its end.
+struct Source {
+  std::uint32_t then;
+  int calls = 0;
+};
+std::uint32_t Next(void* user) {
+  Source* s = static_cast<Source*>(user);
+  return ++s->calls == 1 ? 7U : s->then;
+}
+
 TEST(MemoryConnect, ConnectOwnsTheEndAndUseLeavesItUsable) {
   Wire w;
   const tpp_link_config c = Cfg();
@@ -97,6 +117,49 @@ TEST(MemoryConnect, TheCloseOfAClosingConnReachesThePeer) {
   EXPECT_EQ(tpp_host_pair_queued(&w.pair, 1), 1U);
   tpp_link_conn_step(&b, now + 1, nullptr);
   EXPECT_EQ(lost, TPP_LINK_LOST_CLOSE);  // the peer was told, and says why the session ended
+  tpp_link_conn_close(&b);
+}
+
+TEST(MemoryConnect, WithoutASourceConnectAndUseStartFromTheHostsNonceEachTime) {
+  const tpp_link_config c = Cfg();
+  Block m(tpp_link_conn_memory_size(&c));
+  tpp_link_conn conn = {};  // the same conn, memory and clock every time
+  for (const bool owned : {true, false}) {
+    std::uint32_t seen[2] = {};
+    for (std::uint32_t& n : seen) {
+      Wire w;
+      ASSERT_EQ((owned ? tpp_link_memory_connect : tpp_link_memory_use)(&conn, &w.pair, 0, nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
+      EXPECT_EQ(conn.nonce, tpp_host_nonce);
+      ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);
+      n = tpp_link_conn_link(&conn)->session.my_nonce;
+      EXPECT_EQ(Heard(w.pair), n);  // and that is what the peer is told
+      tpp_link_conn_close(&conn);
+    }
+    EXPECT_NE(seen[0], 0U);
+    EXPECT_NE(seen[1], 0U);
+    EXPECT_NE(seen[0], seen[1]);
+  }
+}
+
+TEST(MemoryConnect, ASourceOfTheConfigurationIsUsedAsItIsAndAskedAgainForARestart) {
+  Wire w;
+  Source sa{100}, sb{200};  // both ends start with 7: the one that hears its own nonce asks its source again
+  tpp_link_config ca = Cfg(), cb = Cfg();
+  ca.nonce = cb.nonce = Next;
+  ca.user = &sa;
+  cb.user = &sb;
+  Block ma(tpp_link_conn_memory_size(&ca)), mb(tpp_link_conn_memory_size(&cb));
+  tpp_link_conn a = {}, b = {};
+  ASSERT_EQ(tpp_link_memory_connect(&a, &w.pair, 0, nullptr, &ca, ma.data(), ma.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_memory_use(&b, &w.pair, 1, nullptr, &cb, mb.data(), mb.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_conn_step(&a, 5, nullptr), TPP_LINK_OK);
+  EXPECT_EQ(sa.calls, 1);
+  EXPECT_EQ(tpp_link_conn_link(&a)->session.my_nonce, 7U);  // as it is
+  std::uint64_t now = 6;
+  ASSERT_TRUE(Open(a, b, now));
+  EXPECT_EQ(sa.calls + sb.calls, 3);  // the restart came from the source of the configuration
+  EXPECT_NE(tpp_link_conn_link(&a)->session.my_nonce, tpp_link_conn_link(&b)->session.my_nonce);
+  tpp_link_conn_close(&a);
   tpp_link_conn_close(&b);
 }
 

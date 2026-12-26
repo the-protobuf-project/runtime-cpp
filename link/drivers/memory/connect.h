@@ -3,7 +3,8 @@
  * The factories of the memory driver (api.md section 1.4): the transport is one end of a tpp_host_pair that the caller holds. connect takes the end
  * over, so closing the conn closes the end (tpp_host_pair_close: its send and receive then answer BAD_STATE); use borrows it and leaves it exactly as it
  * was, so the caller can use it again. The facts stated are those of the end (pair.h): a required bit the end lacks (ORDERED, RELIABLE) is UNSUPPORTED,
- * and so is a config->mtu above the unit size of the end. There is nothing to open, so IO never comes back.
+ * and so is a config->mtu above the unit size of the end. There is nothing to open, so IO never comes back. The nonce source is config->nonce, or the
+ * operating system's generator (tpp_host_nonce) when the configuration gives none.
  */
 #ifndef TPP_LINK_MEMORY_CONNECT_H_
 #define TPP_LINK_MEMORY_CONNECT_H_

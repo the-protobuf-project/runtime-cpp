@@ -12,6 +12,7 @@
 #include "link/drivers/serial/connect.h"
 #include "link/tests/support/host.h"
 #include "link/tests/support/support.h"
+#include "tpp/link/core/state.h"
 
 namespace {
 
@@ -81,6 +82,32 @@ TEST(SerialConnect, UseLeavesTheCallersDescriptorOpenAndItsModesAlone) {
   ASSERT_EQ(tcgetattr(line.master.fd, &after), 0);
   EXPECT_EQ(std::memcmp(&before, &after, sizeof before), 0);
   EXPECT_EQ(write(line.master.fd, "x", 1), 1);  // still the caller's, still usable
+}
+
+TEST(SerialConnect, WithoutASourceConnectAndUseStartFromTheHostsNonceAndAGivenOneIsUsedAsItIs) {
+  Line line;
+  tpp_link_config c = Cfg();
+  Block m(tpp_link_conn_memory_size(&c));
+  tpp_link_conn conn = {};  // the same conn, memory and clock every time
+  for (const bool owned : {true, false}) {
+    std::uint32_t seen[2] = {};
+    for (std::uint32_t& n : seen) {
+      ASSERT_EQ(owned ? tpp_link_serial_connect(&conn, line.path, nullptr, &c, m.data(), m.size()) : tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()),
+                TPP_LINK_OK);
+      EXPECT_EQ(conn.nonce, tpp_host_nonce);
+      ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);
+      n = tpp_link_conn_link(&conn)->session.my_nonce;
+      tpp_link_conn_close(&conn);
+    }
+    EXPECT_NE(seen[0], 0U);
+    EXPECT_NE(seen[1], 0U);
+    EXPECT_NE(seen[0], seen[1]);
+  }
+  c.nonce = [](void*) -> std::uint32_t { return 0x2468ACE0U; };  // a source of the caller
+  ASSERT_EQ(tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_conn_link(&conn)->session.my_nonce, 0x2468ACE0U);
+  tpp_link_conn_close(&conn);
 }
 
 TEST(SerialConnect, EveryRefusalNamesItsCodeAndLeavesNothingOpen) {
