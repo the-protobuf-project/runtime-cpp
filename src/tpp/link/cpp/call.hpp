@@ -18,17 +18,20 @@ struct Outcome {
   bool ok() const { return status == Rpc::Ok; }
 };
 
-/** The handle of a call in flight. Its destructor cancels the call if it has not completed; the done callback then does not run (on purpose, see cancel). Move only. */
+/**
+ * The handle of a call in flight. An explicit cancel() ends the call as in C: the done callback runs inside it with Rpc::Cancelled. Its destructor
+ * cancels the call too if it has not completed, but the done callback does not run (on purpose: what it captured may be gone). Move only.
+ */
 class Call {
  public:
   /** An empty handle: nothing to cancel. */
   Call() = default;
   /** Takes over the call of o. */
   Call(Call&& o) noexcept : l_(o.l_), slot_(o.slot_), id_(o.id_) { o.l_ = nullptr; }
-  /** Cancels this call, then takes over the call of o. */
+  /** Cancels this call as the destructor does (no done callback), then takes over the call of o. */
   Call& operator=(Call&& o) noexcept {
     if (this != &o) {
-      (void)cancel();
+      (void)end(false);
       l_ = o.l_, slot_ = o.slot_, id_ = o.id_, o.l_ = nullptr;
     }
     return *this;
@@ -37,26 +40,18 @@ class Call {
   Call(const Call&) = delete;
   /** Not assignable by copy. */
   Call& operator=(const Call&) = delete;
-  /** Cancels the call if it is still open. */
-  ~Call() { (void)cancel(); }
+  /** Cancels the call if it is still open; its done callback does not run. */
+  ~Call() { (void)end(false); }
   /** True while the call is open: issued, no result yet, not cancelled. */
   bool pending() const { return l_ != nullptr && slot_->used && slot_->call_id == id_ && slot_->owner == l_; }
   /** The call id the C core gave it. */
   std::uint32_t id() const { return id_; }
-  /** Cancels at the time of the latest entry point of the link (tpp_link_cancel). NotFound when there is nothing open to cancel. */
+  /** Cancels at the time of the latest entry point of the link (tpp_link_cancel); the done callback runs inside with Rpc::Cancelled.
+   *  NotFound when there is nothing open to cancel. */
   Status cancel() { return pending() ? cancel(l_->now_) : Status(Status::NotFound); }
-  /** Cancels at time now. The callee is told with Ev::CallCancelled. In C, on_result runs inside tpp_link_cancel with CANCELLED; this class
-   *  suppresses its done callback on cancel() and in the destructor, on purpose: whoever cancels already knows the call ended. */
-  Status cancel(std::uint64_t now) {
-    if (!pending()) return Status::NotFound;
-    LinkBase* l = l_;
-    l_ = nullptr;
-    slot_->fn = nullptr;  // the C core runs on_result with CANCELLED inside tpp_link_cancel; the done callback is suppressed here, on purpose
-    l->now_ = now;
-    const Status s = Status::from_c(tpp_link_cancel(l->c_, id_, now));
-    slot_->used = false;
-    return s;
-  }
+  /** Cancels at time now, as in C: the done callback runs inside this call with Rpc::Cancelled, and the callee is told with Ev::CallCancelled.
+   *  NotFound when there is nothing open to cancel. */
+  Status cancel(std::uint64_t now) { return pending() ? end(true, now) : Status(Status::NotFound); }
   /** Lets go of the handle: the call stays open and its callback still runs. */
   void detach() { l_ = nullptr; }
 
@@ -65,6 +60,18 @@ class Call {
   friend class LinkBase;
   /** The handle of call id in slot. */
   Call(LinkBase* l, Pending* slot, std::uint32_t id) : l_(l), slot_(slot), id_(id) {}
+  /** Ends an open call with tpp_link_cancel at the time of the link's latest entry point; the destructor and move assignment use it. */
+  Status end(bool report) { return pending() ? end(report, l_->now_) : Status(Status::NotFound); }
+  /** Ends the open call at time now. With report false the done callback is dropped first, so the C core's on_result finds none to run. */
+  Status end(bool report, std::uint64_t now) {
+    LinkBase* l = l_;
+    l_ = nullptr;
+    if (!report) slot_->fn = nullptr;
+    l->now_ = now;
+    const Status s = Status::from_c(tpp_link_cancel(l->c_, id_, now));
+    if (slot_->used && slot_->call_id == id_) slot_->used = false;  // the entry may already serve a call that the done callback started
+    return s;
+  }
   LinkBase* l_ = nullptr;     ///< The link; null when empty, cancelled or detached.
   Pending* slot_ = nullptr;   ///< The entry of the result awaited.
   std::uint32_t id_ = 0;      ///< The call id.

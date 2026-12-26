@@ -55,7 +55,7 @@ TEST(Entry, LoopCallsGiveTheDocumentedResults) {
   EXPECT_EQ(tpp_link_get_state(l), kClosed);
   EXPECT_EQ(tpp_link_close(l, 0, 12), TPP_LINK_OK);  // vectors.md: close is OK in every state
   EXPECT_EQ(tpp_link_transport_down(l, 13), TPP_LINK_OK);
-  EXPECT_EQ(tpp_link_set_mtu(l, 244), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_set_mtu(l, 244, 13), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_next_deadline(l), TPP_LINK_NO_DEADLINE);
   EXPECT_EQ(tpp_link_poll_send(l, unit, sizeof unit, &len, 14), TPP_LINK_OK);
   EXPECT_EQ(len, 0U);
@@ -98,7 +98,7 @@ TEST(Entry, NullLinkIsInvalid) {
   EXPECT_EQ(tpp_link_transport_up(nullptr, 1, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_transport_down(nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_close(nullptr, 0, 0), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_set_mtu(nullptr, 20), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_set_mtu(nullptr, 20, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_receive(nullptr, unit, 1, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_tick(nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_poll_send(nullptr, unit, sizeof unit, &len, 0), TPP_LINK_E_INVALID_ARGUMENT);
@@ -119,8 +119,8 @@ TEST(Entry, LoopArgumentsAreChecked) {
   EXPECT_EQ(tpp_link_transport_up(l, 0, 0), TPP_LINK_E_INVALID_ARGUMENT);  // a nonce is never 0
   EXPECT_EQ(tpp_link_close(l, 256, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_receive(l, nullptr, 3, 0), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_set_mtu(l, 19), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_set_mtu(l, 65536), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_set_mtu(l, 19, 0), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_set_mtu(l, 65536, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_poll_send(l, unit, sizeof unit, nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_poll_send(l, nullptr, sizeof unit, &len, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(len, 0U);

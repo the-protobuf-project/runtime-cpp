@@ -183,7 +183,7 @@ int32_t tpp_link_sched_set_mtu(tpp_link *l, uint32_t mtu) {
     for (i = 0u; i <= (uint32_t)l->kept.tx_slots; i++) { /* a message in flight keeps its packet size: a smaller unit cannot carry it any more */
         const tpp_link_tx_slot *s = tpp_link_txs_c(l, i);
         if ((s->state == (uint8_t)TPP_LINK_TS_SENDING || s->state == (uint8_t)TPP_LINK_TS_WAIT_ACK) && (uint32_t)s->packet_size > usable) {
-            (void)tpp_link_ev_request_loss(l, (uint32_t)TPP_LINK_LOST_MTU); /* set_mtu runs no callback: the next entry point takes the loss */
+            (void)tpp_link_ev_request_loss(l, (uint32_t)TPP_LINK_LOST_MTU); /* tpp_link_set_mtu settles it before it returns */
             break;
         }
     }

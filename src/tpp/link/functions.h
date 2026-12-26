@@ -46,8 +46,12 @@ int32_t tpp_link_transport_down(tpp_link *l, uint64_t now_ms);
  */
 int32_t tpp_link_close(tpp_link *l, uint32_t reason, uint64_t now_ms);
 
-/** The transport reports a new unit size, >= 20 (>= 24 with the CRC trailer on a datagram binding); messages started later use it. Runs no callback. */
-int32_t tpp_link_set_mtu(tpp_link *l, uint32_t mtu);
+/**
+ * The transport reports a new unit size, >= 20 (>= 24 with the CRC trailer on a datagram binding; else INVALID_ARGUMENT); messages started later
+ * use it. Like the other entry points it first runs the timers that are due. A size below the packet size kept for a message in flight loses the
+ * session at once with TPP_LINK_LOST_MTU: the completions, then EV_LOST, run before it returns. May run callbacks. BAD_STATE inside a callback.
+ */
+int32_t tpp_link_set_mtu(tpp_link *l, uint32_t mtu, uint64_t now_ms);
 
 /** Bytes arrived: one unit (boundaries) or any chunk of a stream. Never keeps data. May run callbacks. BAD_STATE inside a callback. */
 int32_t tpp_link_receive(tpp_link *l, const uint8_t *data, uint32_t len, uint64_t now_ms);

@@ -51,8 +51,11 @@ class LinkBase {
   Status down(std::uint64_t now);
   /** Close the session with a reason 0..255 (tpp_link_close); open calls end Unavailable, no Ev::Lost. */
   Status close(std::uint32_t reason, std::uint64_t now);
-  /** The transport's unit size changed (tpp_link_set_mtu); InvalidArgument above Limits::mtu. */
-  Status mtu_changed(std::uint32_t mtu);
+  /**
+   * The transport's unit size changed (tpp_link_set_mtu): runs the due timers like every entry point; a size below the packet size kept for a
+   * message in flight loses the session inside the call (Ev::Lost with arg TPP_LINK_LOST_MTU, after the completions). InvalidArgument above Limits::mtu.
+   */
+  Status mtu_changed(std::uint32_t mtu, std::uint64_t now);
   /** Bytes arrived: one unit or any chunk of a stream (tpp_link_receive). May run handlers and callbacks. */
   Status receive(std::span<const std::byte> bytes, std::uint64_t now);
   /** Time is now: run due timers (tpp_link_tick). May run callbacks. */
@@ -86,7 +89,7 @@ class LinkBase {
   /** As above; for an acknowledged topic, done(Rpc) runs once with the final status (ignored for a best-effort topic). */
   template <class T, class F>
   Status publish(const Topic<T>& t, const T& v, std::uint64_t now, const F& done);
-  /** Calls m with req; done(const Outcome<Rep>&) runs once unless the Call is cancelled. The Call cancels in its destructor. */
+  /** Calls m with req; done(const Outcome<Rep>&) runs once, also for an explicit Call::cancel (Cancelled), but not when the Call is destroyed first. */
   template <class Req, class Rep, class F>
   [[nodiscard]] Result<Call> call(const Method<Req, Rep>& m, const Req& req, std::uint32_t deadline_ms, const F& done, std::uint64_t now);
   /** Answers a served call with a status and no payload; call_id is the one the handler was given. */

@@ -145,7 +145,7 @@
 #define TPP_LINK_LOST_TRANSPORT_DOWN 4
 /** Lost reason: ESTABLISHED but not OPEN after setup_timeout_ms. A local close has no code (no EV_LOST). */
 #define TPP_LINK_LOST_SETUP_TIMEOUT 5
-/** Lost reason: tpp_link_set_mtu made the usable packet size smaller than the packet size of a message in flight; the loss is taken at the next entry point. */
+/** Lost reason: tpp_link_set_mtu made the usable packet size smaller than the packet size of a message in flight; the session is lost inside that call (spec.md section 4.2). */
 #define TPP_LINK_LOST_MTU 6
 
 #endif /* TPP_LINK_LINK_CODES_H_ */

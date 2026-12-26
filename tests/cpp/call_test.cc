@@ -1,4 +1,4 @@
-// Typed calls: a reply through the codecs, a deadline, a cancel (by hand and by the destructor), a call that is not served.
+// Typed calls: a reply through the codecs, a deadline, a call that is not served, the table of calls. Cancels and the Call handle: call_cancel_test.cc.
 #include "rig.hpp"
 #include "thermo_codec.hpp"
 
@@ -92,54 +92,6 @@ TEST(Call, TheDeadlinePassesAndTheCalleeIsTold) {
   bool expired = false;
   for (const Event& e : s.events) expired = expired || e.code == Ev::CallExpired;
   EXPECT_TRUE(expired);
-}
-
-TEST(Call, CancelEndsTheCallWithoutTheCallbackAndTheCalleeIsTold) {
-  Pair<> p;
-  Seen s;
-  ASSERT_TRUE(p.Open());
-  p.a.on_event([&s](const Event& e) { s.events.push_back(e); });
-  p.a.serve(kSet, [](const Interval&, Reply<Interval>) -> Status { return Status::Ok; });
-  Result<Call> c = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
-  ASSERT_TRUE(c);
-  p.Run(20);
-  EXPECT_ST(c.value().cancel(p.now), Ok);
-  EXPECT_FALSE(c.value().pending());
-  p.Run(20);
-  EXPECT_TRUE(s.outcomes.empty());
-  bool cancelled = false;
-  for (const Event& e : s.events) cancelled = cancelled || e.code == Ev::CallCancelled;
-  EXPECT_TRUE(cancelled);
-}
-
-TEST(Call, TheDestructorCancelsAndDetachKeepsTheCall) {
-  Pair<> p;
-  Seen s;
-  ASSERT_TRUE(p.Open());
-  p.a.on_event([&s](const Event& e) { s.events.push_back(e); });
-  p.a.serve(kSet, [&s](const Interval&, Reply<Interval> reply) -> Status {
-    s.kept.push_back(reply);
-    return Status::Ok;
-  });
-  {
-    Result<Call> scoped = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
-    ASSERT_TRUE(scoped);
-    p.Run(20);
-  }  // cancelled here
-  p.Run(20);
-  bool cancelled = false;
-  for (const Event& e : s.events) cancelled = cancelled || e.code == Ev::CallCancelled;
-  EXPECT_TRUE(cancelled);
-  EXPECT_TRUE(s.outcomes.empty());
-  Result<Call> kept = p.b.call(kSet, Interval{2}, 5000, Hooks{&s}, p.now);
-  ASSERT_TRUE(kept);
-  kept.value().detach();
-  p.Run(20);
-  ASSERT_EQ(s.kept.size(), 2U);
-  EXPECT_ST(s.kept[1].ok(Interval{9}), Ok);
-  p.Settle();
-  ASSERT_EQ(s.outcomes.size(), 1U);
-  EXPECT_EQ(s.outcomes[0].value.ms, 9U);
 }
 
 TEST(Call, ACallNobodyServesIsUnimplementedAndAReplyThatDoesNotDecodeIsInternal) {

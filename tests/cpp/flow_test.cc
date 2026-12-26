@@ -155,9 +155,9 @@ TEST(Flow, RetriesExhaustedIsTheSessionLostPath) {
 TEST(Flow, MtuChangedIsBoundedByTheLimits) {
   Pair<> p;
   ASSERT_TRUE(p.Open());
-  EXPECT_ST(p.a.mtu_changed(21), InvalidArgument);  // Limits::mtu is 20
-  EXPECT_ST(p.a.mtu_changed(20), Ok);
-  EXPECT_ST(p.a.mtu_changed(19), InvalidArgument);  // the C core's own minimum
+  EXPECT_ST(p.a.mtu_changed(21, p.now), InvalidArgument);  // Limits::mtu is 20
+  EXPECT_ST(p.a.mtu_changed(20, p.now), Ok);
+  EXPECT_ST(p.a.mtu_changed(19, p.now), InvalidArgument);  // the C core's own minimum
 }
 
 }  // namespace

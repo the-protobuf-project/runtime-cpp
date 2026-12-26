@@ -57,6 +57,22 @@ TEST(Parser, ReadsCasesMacrosAndDefaults) {
   EXPECT_EQ(c.steps[4].args.size(), 2u);
 }
 
+TEST(Parser, ClockIsAStepWithAMillisecondValue) {
+  File f;
+  ParseError e;
+  ASSERT_TRUE(Parse("linkvec 1\ncase c\n  clock 5\n  set_mtu 30\n  clock 18446744073709551615\nend\n", &f, &e));
+  ASSERT_EQ(f.cases[0].steps.size(), 3u);
+  EXPECT_EQ(f.cases[0].steps[0].op, Op::kClock);
+  EXPECT_EQ(f.cases[0].steps[0].pos, "5");
+  EXPECT_EQ(f.cases[0].steps[2].pos, "18446744073709551615");  // a u64
+  const std::string h = "linkvec 1\n";
+  EXPECT_TRUE(Has(ErrorOf(h + "case a\n  clock\nend\n"), "t.linkvec:3: missing or unexpected"));
+  EXPECT_TRUE(Has(ErrorOf(h + "case a\n  clock x\nend\n"), "t.linkvec:3: expected a decimal number"));
+  EXPECT_TRUE(Has(ErrorOf(h + "case a\n  clock 5 6\nend\n"), "t.linkvec:3: unexpected token '6'"));
+  EXPECT_TRUE(Has(ErrorOf(h + "case a\n  clock 5 -> OK\nend\n"), "t.linkvec:3:"));
+  EXPECT_TRUE(Has(ErrorOf(h + "case a\n  clock 1\n  link mtu=30\nend\n"), "t.linkvec:4: link: only before the first step"));
+}
+
 TEST(Parser, MacroMayComeAfterTheCase) {
   File f;
   ParseError e;

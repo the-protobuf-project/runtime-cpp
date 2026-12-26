@@ -39,6 +39,8 @@ if(TPP_WERROR)
   target_compile_options(tpp_warnings INTERFACE -Werror)
 endif()
 
+# With -DTPP_LINK_COUNTERS=OFF the vector tests (vec_<file>, tests/vec) are not registered: the vectors check the counters, so they could not pass
+# (Bazel skips them the same way with --//src/tpp:counters=false). The harness self-tests and link_vectors_test (it only opens the files) stay.
 option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md section 13)" ON)
 set(TPP_LINK_VECTORS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../link/vectors" CACHE PATH "Directory of the tpp_link *.linkvec test vectors")
 

@@ -92,10 +92,6 @@ int32_t tpp_link_timers_next(const tpp_link *l, uint32_t *when) {
     if (when == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    if ((l->session.flags2 & TPP_LINK_SF2_LOST_PENDING) != 0u) {
-        *when = tpp_link_now(l); /* a loss that tpp_link_set_mtu asked for is taken at the next entry point: that is due now */
-        return TPP_LINK_OK;
-    }
     return earliest(l, when, &owner);
 }
 

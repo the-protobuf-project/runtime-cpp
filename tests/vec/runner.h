@@ -59,6 +59,10 @@ class Runner {
   void DoCall(const Step& s);
   /** The tx step: one poll_send into a buffer of exactly the wire unit size, with a guard behind it. */
   void DoTx(const Step& s);
+  /** The clock step: sets the time of the case without entering the core; the next entry point runs the timers that are due. Not a doing step. */
+  void DoClock(const Step& s);
+  /** Sets the clock to ms for the step named verb; false (and a failure) when it would go back. */
+  bool SetClock(const char* verb, std::uint64_t ms);
   /** Every other step that does something: now, up, down, set_mtu, nonce, rx, cancel, reply, ping, close, handlers. */
   void DoSimple(const Step& s);
   /** Runs a step that checks: got, state, count, deadline. */

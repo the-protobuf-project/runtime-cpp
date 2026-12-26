@@ -54,10 +54,10 @@ struct LinkKeys {
   std::vector<std::uint8_t> codecs = {1};
 };
 
-/** The operation of one step: those that do something, those that check, and the function cases. */
+/** The operation of one step: those that do something, kClock (sets the time, enters nothing), those that check, and the function cases. */
 enum class Op {
   kRun,  ///< "run NAME": only inside the parser, replaced by the macro's steps
-  kNow, kUp, kDown, kSetMtu, kNonce, kRx, kTx, kPublish, kCall, kCancel, kReply, kPing, kClose, kOnMessage, kOnRequest,
+  kClock, kNow, kUp, kDown, kSetMtu, kNonce, kRx, kTx, kPublish, kCall, kCancel, kReply, kPing, kClose, kOnMessage, kOnRequest,
   kGotMessage, kGotRequest, kGotResult, kGotEvent, kState, kCount, kDeadline,
   kCrc, kCobsEncode, kCobsDecode
 };

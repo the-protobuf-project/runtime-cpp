@@ -9,6 +9,7 @@ namespace {
 constexpr KeySpec kEnd = {nullptr, Ty::kNone, false};
 
 const Spec kSpecs[] = {
+    {"clock", nullptr, Op::kClock, Ty::kDec64, Ty::kNone, {kEnd}},
     {"now", nullptr, Op::kNow, Ty::kDec64, Ty::kNone, {kEnd}},
     {"up", nullptr, Op::kUp, Ty::kHex32, Ty::kNone, {kEnd}},
     {"down", nullptr, Op::kDown, Ty::kNone, Ty::kNone, {kEnd}},

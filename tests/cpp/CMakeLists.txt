@@ -1,5 +1,5 @@
 # Tests of the C++20 layer (tpp/link.hpp). Included from the top CMakeLists.txt.
-foreach(t call_test flow_test limits_test open_test size_test topic_test)
+foreach(t call_cancel_test call_test flow_test limits_test open_test size_test topic_test)
   add_executable(cpp_${t} ${t}.cc)
   target_include_directories(cpp_${t} PRIVATE "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
   target_compile_options(cpp_${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>)

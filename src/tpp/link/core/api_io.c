@@ -1,6 +1,6 @@
 /**
  * @file api_io.c
- * Public entry points of the three loops (transport events, receive, tick, poll_send): the argument and ABI checks are done here;
+ * Public entry points of the three loops (transport events, set_mtu, receive, tick, poll_send): the argument and ABI checks are done here;
  * the work is delegated to the module that owns it. Every one of them first runs the timers that are due (spec.md section 1): that is done once,
  * by tpp_link_api_enter (api_cfg.c), for these and for the entry points of api_msg.c.
  */
@@ -41,17 +41,17 @@ int32_t tpp_link_close(tpp_link *l, uint32_t reason, uint64_t now_ms) {
     return tpp_link_hello_close(l, reason);
 }
 
-int32_t tpp_link_set_mtu(tpp_link *l, uint32_t mtu) {
-    if (l == NULL) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    if (tpp_link_is_dead(l)) {
-        return TPP_LINK_E_BAD_STATE;
+int32_t tpp_link_set_mtu(tpp_link *l, uint32_t mtu, uint64_t now_ms) {
+    int32_t rc = tpp_link_api_enter(l, now_ms, 0u); /* the due timers first; BAD_STATE inside a callback and after deinit */
+    if (rc != TPP_LINK_OK) {
+        return rc;
     }
     if (tpp_link_cfg_mtu(&l->kept, mtu) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    return tpp_link_sched_set_mtu(l, mtu);
+    rc = tpp_link_sched_set_mtu(l, mtu);
+    (void)tpp_link_rx_settle(l); /* a loss with the cause MTU is taken now: completions, then SESSION_LOST, before the return */
+    return rc;
 }
 
 int32_t tpp_link_receive(tpp_link *l, const uint8_t *data, uint32_t len, uint64_t now_ms) {

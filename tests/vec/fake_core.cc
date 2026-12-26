@@ -108,7 +108,7 @@ int32_t tpp_link_transport_up(tpp_link*, uint32_t nonce, uint64_t now) {
 
 int32_t tpp_link_transport_down(tpp_link*, uint64_t now) { return Enter("down", now); }
 int32_t tpp_link_close(tpp_link*, uint32_t reason, uint64_t now) { return Enter("close", now, linkvec::Bytes(), std::to_string(reason)); }
-int32_t tpp_link_set_mtu(tpp_link*, uint32_t mtu) { return Enter("set_mtu", 0, linkvec::Bytes(), std::to_string(mtu)); }
+int32_t tpp_link_set_mtu(tpp_link*, uint32_t mtu, uint64_t now) { return Enter("set_mtu", now, linkvec::Bytes(), std::to_string(mtu)); }
 int32_t tpp_link_tick(tpp_link*, uint64_t now) { return Enter("tick", now); }
 int32_t tpp_link_receive(tpp_link*, const uint8_t* data, uint32_t len, uint64_t now) {
   return Enter("receive", now, linkvec::Bytes(data, data + len));

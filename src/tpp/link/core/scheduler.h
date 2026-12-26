@@ -41,7 +41,11 @@ int32_t tpp_link_sched_frame(tpp_link *l, const uint8_t *packet, uint32_t len, u
 /** The packet size S of a new message: min(local usable size, peer max_packet), read when its first packet is made (spec.md section 4.2). */
 int32_t tpp_link_sched_packet_size(const tpp_link *l, uint32_t *size);
 
-/** tpp_link_set_mtu after the argument checks: the unit size now; a message started later uses it, one already started keeps its size. */
+/**
+ * tpp_link_set_mtu after the entry guard and the argument checks: the unit size now; a message started later uses it, one already started
+ * keeps its size. A size below the packet size kept for a message in flight (spec.md section 4.2) requests a loss with the cause MTU, which
+ * the caller settles (tpp_link_rx_settle) before it returns.
+ */
 int32_t tpp_link_sched_set_mtu(tpp_link *l, uint32_t mtu);
 
 #ifdef __cplusplus

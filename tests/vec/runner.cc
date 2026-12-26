@@ -119,6 +119,9 @@ bool Runner::Run(Failure* failure) {
 
 void Runner::Exec(const Step& s) {
   switch (s.op) {
+    case Op::kClock:
+      DoClock(s);  // not a doing step: it enters nothing, so the record is not checked here but before the next step that does something
+      return;
     case Op::kGotMessage: case Op::kGotRequest: case Op::kGotResult: case Op::kGotEvent:
     case Op::kState: case Op::kCount: case Op::kDeadline:
       Check(s);

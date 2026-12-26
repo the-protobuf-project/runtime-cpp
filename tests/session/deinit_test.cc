@@ -81,7 +81,7 @@ TEST(Deinit, AStaleHandleWritesNothingAndEveryEntryPointRefusesIt) {
   EXPECT_EQ(tpp_link_cancel(l, 1, 5000), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_link_reply(l, 1, 0, nullptr, 0, 5000), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_link_ping(l, nullptr, nullptr, 5000), TPP_LINK_E_BAD_STATE);
-  EXPECT_EQ(tpp_link_set_mtu(l, 100), TPP_LINK_E_BAD_STATE);
+  EXPECT_EQ(tpp_link_set_mtu(l, 100, 5000), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_link_get_peer_info(l, &info), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_link_get_counters(l, &c), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_link_deinit(l), TPP_LINK_E_BAD_STATE) << "a second deinit is refused too";

@@ -53,8 +53,9 @@ foreach(t parser_test runner_selftest funcs_selftest)
   set_tests_properties(vec_${t} PROPERTIES ENVIRONMENT "LINKVEC_FILES=${tpp_vec_files};LINKVEC_LISTED=${tpp_vec_listed}")
 endforeach()
 
-# One test per vector file against the real core: on by default, like //tests/vec:vec_* in Bazel; -DTPP_VEC_RUN_VECTORS=OFF leaves them out.
-if(TPP_VEC_RUN_VECTORS)
+# One test per vector file against the real core: on by default, like //tests/vec:vec_* in Bazel; -DTPP_VEC_RUN_VECTORS=OFF leaves them out, and so
+# does -DTPP_LINK_COUNTERS=OFF (the vectors check the counters; Bazel skips them with --//src/tpp:counters=false).
+if(TPP_VEC_RUN_VECTORS AND TPP_LINK_COUNTERS)
   foreach(n IN LISTS tpp_vec_names)
     string(REPLACE ".linkvec" "" stem "${n}")
     add_test(NAME vec_${stem} COMMAND linkvec_run "${TPP_LINK_VECTORS_DIR}/${n}")

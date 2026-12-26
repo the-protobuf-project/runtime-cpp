@@ -37,6 +37,21 @@ void Runner::Do(const Step& s) {
   }
 }
 
+bool Runner::SetClock(const char* verb, std::uint64_t ms) {
+  if (ms < now_) {
+    Fail("the clock goes back: " + std::string(verb) + " " + std::to_string(ms) + " after " + std::to_string(now_));
+    return false;
+  }
+  now_ = ms;
+  return true;
+}
+
+void Runner::DoClock(const Step& s) {
+  std::uint64_t ms = 0;
+  (void)ParseDec(s.pos, &ms);
+  (void)SetClock("clock", ms);  // nothing enters the core: no timer runs and nothing can be reported
+}
+
 void Runner::DoSimple(const Step& s) {
   Bytes data;
   (void)ParseBytes(s.pos, &data);
@@ -46,17 +61,14 @@ void Runner::DoSimple(const Step& s) {
   (void)ParseHex32(s.pos, &nonce);
   switch (s.op) {
     case Op::kNow:
-      if (n < now_) {
-        Fail("the clock goes back: now " + std::to_string(n) + " after " + std::to_string(now_));
-        return;
+      if (SetClock("now", n)) {
+        Expect(tpp_link_tick(link_, now_), TPP_LINK_OK, "tpp_link_tick");
       }
-      now_ = n;
-      Expect(tpp_link_tick(link_, now_), TPP_LINK_OK, "tpp_link_tick");
       return;
     case Op::kUp: Expect(tpp_link_transport_up(link_, nonce, now_), TPP_LINK_OK, "tpp_link_transport_up"); return;
     case Op::kDown: Expect(tpp_link_transport_down(link_, now_), TPP_LINK_OK, "tpp_link_transport_down"); return;
     case Op::kSetMtu:
-      if (Expect(tpp_link_set_mtu(link_, static_cast<std::uint32_t>(n)), TPP_LINK_OK, "tpp_link_set_mtu")) {
+      if (Expect(tpp_link_set_mtu(link_, static_cast<std::uint32_t>(n), now_), TPP_LINK_OK, "tpp_link_set_mtu")) {
         cfg_.mtu = static_cast<std::uint32_t>(n);
         max_mtu_ = max_mtu_ > cfg_.mtu ? max_mtu_ : cfg_.mtu;
       }
