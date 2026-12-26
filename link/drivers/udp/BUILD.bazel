@@ -2,12 +2,13 @@
 
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
-package(default_visibility = ["//visibility:public"])
+package(default_visibility = ["//link:member"])
 
 tpp_c_library(
     name = "udp",
     srcs = ["udp.c"],
     hdrs = ["udp.h"],
+    visibility = ["//visibility:public"],
     deps = ["//link:headers"],
 )
 
