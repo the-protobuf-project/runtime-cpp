@@ -17,6 +17,9 @@ TEST(FuncSelf, GoodFunctionCasesPass) {
   EXPECT_TRUE(Passed("case c\n  cobs_decode 0101 -> 00\nend\n"));
   EXPECT_TRUE(Passed("case c\n  cobs_decode 00 -> ERROR\nend\n"));
   EXPECT_TRUE(Passed("case c\n  cobs_decode 05010203 -> ERROR\nend\n"));
+  EXPECT_TRUE(Passed("case c\n  cobs_decode 0200 -> ERROR\nend\n"));  // a 00 data byte inside a block is an error
+  EXPECT_TRUE(Passed("case c\n  cobs_decode 031100 -> ERROR\nend\n"));
+  EXPECT_TRUE(Passed("case c\n  cobs_decode 030011 -> ERROR\nend\n"));
 }
 
 TEST(FuncSelf, WrongCrcFails) {

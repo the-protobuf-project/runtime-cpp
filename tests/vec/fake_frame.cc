@@ -62,6 +62,9 @@ std::int32_t Decode(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out
     if (code == 0 || pos + code - 1 > len) {
       return TPP_LINK_E_INVALID_ARGUMENT;
     }
+    if (std::find(in + pos, in + pos + code - 1, std::uint8_t{0}) != in + pos + code - 1) {
+      return TPP_LINK_E_INVALID_ARGUMENT;  // a 00 data byte inside a block is an error too
+    }
     dec.insert(dec.end(), in + pos, in + pos + code - 1);
     pos += code - 1;
     if (code != 255 && pos < len) {

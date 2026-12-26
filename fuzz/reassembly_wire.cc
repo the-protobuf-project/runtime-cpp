@@ -1,6 +1,7 @@
 // The wire side of the reassembly fuzz target (see reassembly_wire.h).
 #include "fuzz/reassembly_wire.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 
@@ -70,6 +71,10 @@ bool CobsDecode(const Bytes& f, Bytes* content) {
   for (std::size_t pos = 0; pos < f.size();) {
     const std::size_t code = f[pos++];
     if (code == 0 || f.size() - pos < code - 1) return false;
+    if (std::find(f.begin() + static_cast<std::ptrdiff_t>(pos), f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1), 0) !=
+        f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1)) {
+      return false;  // a 00 data byte inside a block
+    }
     content->insert(content->end(), f.begin() + static_cast<std::ptrdiff_t>(pos), f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1));
     pos += code - 1;
     if (code < 255 && pos < f.size()) content->push_back(0);

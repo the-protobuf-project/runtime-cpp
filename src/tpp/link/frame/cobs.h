@@ -32,8 +32,9 @@ static inline uint32_t tpp_link_cobs_fmax(uint32_t n) {
 int32_t tpp_link_cobs_encode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len);
 
 /**
- * Decodes one frame (no delimiter, len >= 1). in and out may be the same buffer (decoding in place). INVALID_ARGUMENT for a code
- * of 0 or a block that runs past the end (the caller counts drop_cobs); BUFFER_TOO_SMALL when cap is too small (the output is never
+ * Decodes one frame (no delimiter, len >= 1). in and out may be the same buffer (decoding in place). INVALID_ARGUMENT for a 00
+ * byte anywhere in the input (as a code byte or as a data byte of a block) or a block that runs past the end (the caller counts
+ * drop_cobs; with in == out the output buffer is then partly overwritten and is not to be used); BUFFER_TOO_SMALL when cap is too small (the output is never
  * longer than len, so cap >= len cannot fail that way). len 0 decodes to the empty content. in == out is allowed; other overlap is not.
  */
 int32_t tpp_link_cobs_decode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len);

@@ -1,8 +1,8 @@
 # Tests of the frame layer (CRC-32 and COBS). Included from the top CMakeLists.txt when TPP_BUILD_TESTS is on.
-# With -DTPP_LINK_STREAM=OFF cobs_test and stream_test (COBS and the frame splitter) are not registered.
+# With -DTPP_LINK_STREAM=OFF cobs_test, cobs_zero_test and stream_test (COBS and the frame splitter) are not registered.
 set(tpp_frame_tests crc32_test)
 if(TPP_LINK_STREAM)
-  list(APPEND tpp_frame_tests cobs_test stream_test)
+  list(APPEND tpp_frame_tests cobs_test cobs_zero_test stream_test)
 endif()
 foreach(t IN LISTS tpp_frame_tests)
   add_executable(frame_${t} ${t}.cc)

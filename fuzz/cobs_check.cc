@@ -40,6 +40,7 @@ bool RefDecode(const Bytes& f, Bytes* out) {
   while (i < f.size()) {
     const std::size_t c = f[i++];
     if (c == 0 || c - 1 > f.size() - i) return false;
+    if (std::find(f.begin() + static_cast<std::ptrdiff_t>(i), f.begin() + static_cast<std::ptrdiff_t>(i + c - 1), 0) != f.begin() + static_cast<std::ptrdiff_t>(i + c - 1)) return false;  // a 00 data byte
     out->insert(out->end(), f.begin() + static_cast<std::ptrdiff_t>(i), f.begin() + static_cast<std::ptrdiff_t>(i + c - 1));
     i += c - 1;
     if (c < 255 && i < f.size()) out->push_back(0);

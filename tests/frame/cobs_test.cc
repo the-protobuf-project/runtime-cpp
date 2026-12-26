@@ -96,15 +96,13 @@ TEST(Cobs, DecoderAcceptsNonCanonicalInput) {
   EXPECT_EQ(out, Counting(254, 1));
   EXPECT_EQ(Decode(Cat(Cat(Hex("FF"), Counting(254, 1)), Hex("01 01")), &out), TPP_LINK_OK);
   EXPECT_EQ(out, Cat(Counting(254, 1), Hex("00")));
-  // Zero bytes inside a block's data are copied as they are (the decoder does not care that the encoder never writes them).
-  EXPECT_EQ(Decode(Hex("03 00 00"), &out), TPP_LINK_OK);
-  EXPECT_EQ(out, Hex("00 00"));
 }
 
 TEST(Cobs, DecoderErrors) {
   Bytes out;
   EXPECT_EQ(Decode(Hex("00"), &out), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(Decode(Hex("05 11 22 33"), &out), TPP_LINK_E_INVALID_ARGUMENT);  // block runs past the end
+  // A 00 data byte inside a block is an error too: see cobs_zero_test.cc.
   EXPECT_EQ(Decode(Bytes(), &out), TPP_LINK_OK);  // the empty input is the empty content
   EXPECT_TRUE(out.empty());
 }

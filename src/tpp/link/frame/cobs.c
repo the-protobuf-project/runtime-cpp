@@ -60,6 +60,11 @@ int32_t tpp_link_cobs_decode(const uint8_t *in, uint32_t len, uint8_t *out, uint
         if (code == 0u || n > len - i) {
             return TPP_LINK_E_INVALID_ARGUMENT;
         }
+        for (uint32_t k = 0; k < n; k++) { /* a 00 data byte is an error too (spec.md 4.4); checked before any byte of the block is written */
+            if (in[i + k] == 0u) {
+                return TPP_LINK_E_INVALID_ARGUMENT;
+            }
+        }
         zero = (code < 255u && n < len - i) ? 1u : 0u; /* an implied 00 unless this is the last block */
         if (cap - o < n + zero) {
             return TPP_LINK_E_BUFFER_TOO_SMALL;

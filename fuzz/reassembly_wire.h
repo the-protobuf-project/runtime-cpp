@@ -20,7 +20,7 @@ std::uint32_t Crc32(const Bytes& bytes, std::uint32_t crc = 0);
 /** The canonical COBS encoding of content, without the delimiter (section 4.4). */
 Bytes CobsEncode(const Bytes& content);
 
-/** Decodes a frame; false for a zero code or a block that runs past the end. */
+/** Decodes a frame; false for a 00 byte (as a code or as a data byte) or a block that runs past the end. */
 bool CobsDecode(const Bytes& frame, Bytes* content);
 
 /** Appends v as a varint, low group first. Mode 0 is minimal; 1 not minimal; 2 longer than 3 bytes; 3 cut off (continuation bit set). */

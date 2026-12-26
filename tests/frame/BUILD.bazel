@@ -33,6 +33,16 @@ tpp_cc_test(
 )
 
 tpp_cc_test(
+    name = "cobs_zero_test",
+    srcs = ["cobs_zero_test.cc"],
+    target_compatible_with = needs_features(["stream"]),
+    deps = [
+        ":hex",
+        "//src/tpp:link_frame",
+    ],
+)
+
+tpp_cc_test(
     name = "stream_test",
     srcs = ["stream_test.cc"],
     target_compatible_with = needs_features(["stream"]),
