@@ -3,7 +3,8 @@
  * The C++ side of link/drivers/conn: Storage<L> holds a Link<L> and the connection to its transport (no heap, constant-initialised, so a
  * static constinit Storage is fine), a factory of a driver (udp.hpp, serial.hpp, memory.hpp) builds the link inside it, and the Connection it
  * returns is the same type for every transport: change the transport and you change one line (the model is runtime-go, streams: Connect owns
- * what it opens, Use borrows and never closes). No exceptions, no RTTI.
+ * what it opens, Use borrows and never closes). No exceptions, no RTTI. A factory gives the link Config::nonce, or the operating system's generator when
+ * the Config has none (make.hpp), so that LinkBase::pump never needs its own fallback.
  */
 #ifndef TPP_LINK_DRIVERS_CONN_CONN_HPP_
 #define TPP_LINK_DRIVERS_CONN_CONN_HPP_

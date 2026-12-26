@@ -7,14 +7,18 @@
 #define TPP_LINK_DRIVERS_CONN_MAKE_HPP_
 
 #include "link/drivers/conn/conn.hpp"
+#include "link/drivers/shared/nonce.h"
 
 namespace tpp::link::detail {
 
+/** The nonce source of a factory whose Config gives none: the operating system's generator (link/drivers/shared/nonce.h), for the first handshake and every restart. */
+inline std::uint32_t HostNonce() { return tpp_host_nonce(nullptr); }
 
 /**
  * The part of every factory after its driver bound the transport in storage.conn(): checks the facts (the required ORDERED and RELIABLE bits; Link adds framing and
  * checksum, so those are never required, but without Limits::stream there is no frame buffer for a byte stream) and builds the link. The missing bits go to *missing
- * when it is not null. On any failure the transport is closed again and the storage is empty.
+ * when it is not null. The link gets config.nonce, or HostNonce when that is null, so that LinkBase::pump never falls back on its own mix of the address and the
+ * clock (it sets bit 0 of the first nonce itself: an even value of a source is odd in the first HELLO; restarts take the source's value as it is). On any failure the transport is closed again and the storage is empty.
  */
 template <Limits L>
 Result<Connection> Adopt(Storage<L>& storage, const Config& config, std::uint32_t required, std::uint32_t* missing) {
@@ -30,8 +34,10 @@ Result<Connection> Adopt(Storage<L>& storage, const Config& config, std::uint32_
   OpsTransport t(ops);
   Facts facts = t.facts();
   if (facts.mtu > L.mtu) facts.mtu = L.mtu;
+  Config given = config;  // the factory's own copy: a link built here always has a nonce source
+  if (given.nonce == nullptr) given.nonce = &HostNonce;
   Status why = Status::Ok;
-  if (storage.build(config, facts, why) == nullptr) {
+  if (storage.build(given, facts, why) == nullptr) {
     storage.release();
     return why;
   }

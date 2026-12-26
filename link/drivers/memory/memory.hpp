@@ -2,7 +2,8 @@
  * @file memory.hpp
  * The memory driver for the C++ layer (api.md section 1.4): the transport is one end of a wire of two ends that the application holds. memory::Connect
  * takes the end over, so closing the Connection closes the end; memory::Use borrows it and leaves it as it was. Both fill a Storage<L> and return the
- * Connection, the same type for every transport. Wire holds the two queues of a wire.
+ * Connection, the same type for every transport. Wire holds the two queues of a wire. The nonce source is Config::nonce, or the operating system's
+ * generator when the Config gives none.
  */
 #ifndef TPP_LINK_DRIVERS_MEMORY_MEMORY_HPP_
 #define TPP_LINK_DRIVERS_MEMORY_MEMORY_HPP_

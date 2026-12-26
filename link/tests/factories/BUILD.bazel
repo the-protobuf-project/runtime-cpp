@@ -4,6 +4,27 @@ load("//tools/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
+# The nonce of a link made by a C++ factory, over the same rigs.
+tpp_cc_test(
+    name = "nonce_test",
+    size = "small",
+    srcs = [
+        "nonce_test.cc",
+        "rigs.hpp",
+    ],
+    tags = ["local"],
+    deps = [
+        "//link",
+        "//link:cpp",
+        "//link:state",
+        "//link/drivers/memory:cpp",
+        "//link/drivers/serial:cpp",
+        "//link/drivers/udp:cpp",
+        "//link/tests/support",
+        "//link/tests/support:features",
+    ],
+)
+
 # Opens UDP sockets on 127.0.0.1 and a pty, hence "local". The calls the body makes are skipped when the core is built without them.
 tpp_cc_test(
     name = "factories_test",

@@ -3,8 +3,12 @@
 #define HOST_TESTING_SUPPORT_H_
 
 #include <fcntl.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
 
 #include <cstddef>
+#include <unistd.h>
+
 #include <cstdint>
 #include <vector>
 
@@ -54,6 +58,20 @@ inline int OpenDescriptors() { ///< Count the open descriptors.
   int n = 0;
   for (int fd = 0; fd < 1024; fd++) n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;
   return n;
+}
+
+// A non-blocking datagram socket connected to 127.0.0.1:port, the caller's own (a factory's use borrows it); -1 when the system refuses.
+inline int ConnectedUdpSocket(std::uint16_t port) { ///< Make the socket; the caller closes it.
+  const int fd = socket(AF_INET, SOCK_DGRAM, 0);
+  sockaddr_in a = {};
+  a.sin_family = AF_INET;
+  a.sin_port = htons(port);
+  a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  if (fd >= 0 && (fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK) != 0 || connect(fd, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)) {
+    close(fd);
+    return -1;
+  }
+  return fd;
 }
 
 // xorshift64: the same numbers on every platform.
