@@ -3,7 +3,7 @@
 
 #include <string.h>
 
-#include "link/drivers/shared/nonce.h"
+#include "board.h"
 
 /* What the slot holds: the wire and the end. */
 typedef struct memory_state {
@@ -53,7 +53,7 @@ static int32_t make(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, int 
         }
         return rc;
     }
-    rc = tpp_link_conn_begin(conn, config, ops.mtu, ops.flags, tpp_host_nonce, &lacking, memory, memory_len);
+    rc = tpp_link_conn_begin(conn, config, ops.mtu, ops.flags, TPP_BOARD_NONCE, &lacking, memory, memory_len);
     if (rc != TPP_LINK_OK) {
         if (o->missing != NULL) {
             *o->missing = lacking;

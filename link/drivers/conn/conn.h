@@ -83,7 +83,7 @@ void tpp_link_conn_close(tpp_link_conn *conn);
  * required, so a missing one is UNSUPPORTED and goes to *missing when it is not NULL, and so is a config.mtu above mtu. BOUNDARIES and INTEGRITY are never
  * required: Link adds the framing and the checksum itself. Cuts memory into the link state, the
  * receive and send buffers and conn->line, and starts the link with flags and config.mtu. The nonce source is config.nonce as it is (a caller's source is used
- * as given); when it is NULL, fallback, the default of the driver (a host driver gives tpp_host_nonce of link/drivers/shared/nonce.h; may be NULL): the conn and
+ * as given); when it is NULL, fallback, the default of the driver (a driver gives TPP_BOARD_NONCE of its board's board.h; may be NULL): the conn and
  * the core, which asks it for every restart of the handshake, are given the same one. With neither, the conn has none and its first step refuses.
  * The conn is then begun and owns nothing; undo it with tpp_link_conn_close.
  * INVALID_ARGUMENT (null, bad configuration, memory not aligned), ABI_MISMATCH, BUFFER_TOO_SMALL or what tpp_link_init says. On failure conn is zeroed.

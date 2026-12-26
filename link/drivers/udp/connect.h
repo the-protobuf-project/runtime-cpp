@@ -6,7 +6,7 @@
  * (ORDERED, RELIABLE) is UNSUPPORTED, and so is an options->mtu outside 24..TPP_HOST_UDP_MTU (spec.md section 4.5: unit 24..1400 bytes, so packet 20..1396)
  * or a config->mtu above the unit size stated; a config->mtu below 24 is INVALID_ARGUMENT (the core: no room for the CRC trailer). The facts stated are
  * BOUNDARIES only.
- * The nonce source is config->nonce, or the operating system's generator (tpp_host_nonce) when the configuration gives none.
+ * The nonce source is config->nonce, or the board's source (TPP_BOARD_NONCE of its board.h: on a computer the operating system's generator) when the configuration gives none.
  */
 #ifndef TPP_LINK_UDP_CONNECT_H_
 #define TPP_LINK_UDP_CONNECT_H_

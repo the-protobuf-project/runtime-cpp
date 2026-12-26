@@ -156,6 +156,7 @@ if(TPP_BUILD_TESTS)
   endfunction()
 endif()
 
+add_subdirectory(platforms)
 add_subdirectory(drivers)
 add_subdirectory(benches)
 add_subdirectory(examples)

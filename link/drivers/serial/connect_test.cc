@@ -10,7 +10,7 @@
 
 #include "gtest/gtest.h"
 #include "link/drivers/serial/connect.h"
-#include "link/drivers/shared/nonce.h"
+#include "board.h"
 #include "link/tests/support/host.h"
 #include "link/tests/support/support.h"
 #include "tpp/link/core/state.h"
@@ -95,7 +95,7 @@ TEST(SerialConnect, WithoutASourceConnectAndUseStartFromTheHostsNonceAndAGivenOn
     for (std::uint32_t& n : seen) {
       ASSERT_EQ(owned ? tpp_link_serial_connect(&conn, line.path, nullptr, &c, m.data(), m.size()) : tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()),
                 TPP_LINK_OK);
-      EXPECT_EQ(conn.nonce, tpp_host_nonce);
+      EXPECT_EQ(conn.nonce, TPP_BOARD_NONCE);
       ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);
       n = tpp_link_conn_link(&conn)->session.my_nonce;
       tpp_link_conn_close(&conn);

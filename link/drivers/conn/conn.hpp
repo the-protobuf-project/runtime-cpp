@@ -4,7 +4,7 @@
  * static constinit Storage is fine), a factory of a driver (udp.hpp, serial.hpp, memory.hpp) builds the link inside it, and the Connection it
  * returns is the same type for every transport: change the transport and you change one line (the model is runtime-go, streams: Connect owns
  * what it opens, Use borrows and never closes). No exceptions, no RTTI. A factory gives the link Config::nonce, or the default source of its driver
- * (a host driver: the operating system's generator) when the Config has none (make.hpp); this layer names no host.
+ * (the source of the board of the build) when the Config has none (make.hpp); this layer names no host.
  */
 #ifndef TPP_LINK_DRIVERS_CONN_CONN_HPP_
 #define TPP_LINK_DRIVERS_CONN_CONN_HPP_

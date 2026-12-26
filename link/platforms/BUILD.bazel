@@ -16,13 +16,13 @@ string_flag(
 )
 
 config_setting(
-    name = "board_host",
+    name = "is_host",
     flag_values = {":board": "host"},
 )
 
 # What only a computer can build: with another board these targets, and every target that depends on them, are skipped.
 _HOST_ONLY = select({
-    ":board_host": [],
+    ":is_host": [],
     "//conditions:default": ["@platforms//:incompatible"],
 })
 
@@ -39,6 +39,41 @@ tpp_c_library(
     deps = ["//link:headers"],
 )
 
+# The board "host": its nonce source (board.h, found as "board.h" through the include path of this target) and no UARTs.
+tpp_c_library(
+    name = "current_board",
+    srcs = ["boards/host/board.c"],
+    hdrs = ["boards/host/board.h"],
+    includes = ["boards/host"],
+    target_compatible_with = _HOST_ONLY,
+    visibility = ["//visibility:public"],
+    deps = ["//link:headers"],
+)
+
+# board.c again, each time with another source in place of /dev/urandom and its function under another name: a source that fails.
+[
+    tpp_c_library(
+        name = "board_fail_" + case,
+        testonly = True,
+        srcs = ["boards/host/board.c"],
+        hdrs = ["boards/host/board.h"],
+        includes = ["boards/host"],
+        local_defines = [
+            "TPP_BOARD_HOST_RANDOM=\\\"" + path + "\\\"",
+            "tpp_board_nonce=tpp_board_nonce_" + case,
+            "tpp_board_uarts=tpp_board_uarts_" + case,
+            "tpp_board_uart_count=tpp_board_uart_count_" + case,
+        ],
+        target_compatible_with = _HOST_ONLY,
+        deps = ["//link:headers"],
+    )
+    for case, path in {
+        "missing": "/nonexistent/urandom",
+        "empty": "/dev/null",
+        "zeros": "/dev/zero",
+    }.items()
+]
+
 # The clock and the signal over real threads and descriptors.
 tpp_cc_test(
     name = "os_test",
@@ -48,5 +83,28 @@ tpp_cc_test(
     deps = [
         ":os",
         "//link:headers",
+    ],
+)
+
+# The nonce source: never 0, a different value from call to call, no descriptor left open.
+tpp_cc_test(
+    name = "board_test",
+    size = "small",
+    srcs = ["boards/host/board_test.cc"],
+    deps = [
+        ":current_board",
+        "//link:headers",
+    ],
+)
+
+# The same source when the generator fails: 0 and no descriptor left open.
+tpp_cc_test(
+    name = "board_fail_test",
+    size = "small",
+    srcs = ["boards/host/board_fail_test.cc"],
+    deps = [
+        ":board_fail_empty",
+        ":board_fail_missing",
+        ":board_fail_zeros",
     ],
 )

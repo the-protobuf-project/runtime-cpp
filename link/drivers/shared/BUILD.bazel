@@ -1,6 +1,6 @@
 """The application-loop step."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 
@@ -31,23 +31,12 @@ tpp_cc_test(
     deps = [":handover"],
 )
 
-# The nonce source of the host drivers (getentropy: needs a host operating system). Only the drivers for a host depend on it; the conn layer never does.
-tpp_c_library(
-    name = "nonce",
-    srcs = ["nonce.c"],
-    hdrs = [
-        "nonce.h",
-        "nonce.hpp",
-    ],
-    deps = ["//link:headers"],
-)
-
-# The nonce source of the hosts: never 0, different on every call.
-tpp_cc_test(
-    name = "nonce_test",
-    size = "small",
-    srcs = ["nonce_test.cc"],
-    deps = [":nonce"],
+# The nonce source of the board for the C++ factories (the C ones include board.h themselves). The conn layer never depends on it.
+tpp_cc_library(
+    name = "board_nonce",
+    hdrs = ["board_nonce.hpp"],
+    visibility = ["//visibility:public"],
+    deps = ["//link/platforms:current_board"],
 )
 
 # Runs the pump against a few fake entry points (no core), over the in-memory pair.

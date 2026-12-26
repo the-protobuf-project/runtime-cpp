@@ -51,7 +51,7 @@ tpp_cc_test(
         ":conn",
         "//link",
         "//link:state",
-        "//link/drivers/shared:nonce",
+        "//link/platforms:current_board",
         "//link/tests/support:api",
     ],
 )

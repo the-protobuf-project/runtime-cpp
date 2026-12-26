@@ -20,7 +20,7 @@ tpp_c_library(
     deps = [
         "//link:headers",
         "//link/drivers/conn",
-        "//link/drivers/shared:nonce",
+        "//link/platforms:current_board",
     ],
 )
 
@@ -32,7 +32,7 @@ tpp_cc_library(
     deps = [
         ":memory",
         "//link/drivers/conn:cpp",
-        "//link/drivers/shared:nonce",
+        "//link/drivers/shared:board_nonce",
     ],
 )
 
