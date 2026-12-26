@@ -1,5 +1,6 @@
 // Two links joined by an in-memory queue reach OPEN; the handshake outcomes the application sees (events, peer info).
 #include "rig.hpp"
+#include "tests/features.h"
 
 namespace tpp_test {
 namespace {
@@ -78,6 +79,7 @@ TEST(Open, NamesThatDifferAreReportedAndNoIdIsUsable) {
 }
 
 TEST(Open, AnInitFailureIsAStatusNotACrash) {
+  TPP_SKIP_WITHOUT_STREAM();
   Wire w;
   Port bad(w, 0, 300);  // an mtu above Limits::mtu
   Link<kLimits> a(MakeConfig(), bad.facts());

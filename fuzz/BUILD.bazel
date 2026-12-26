@@ -130,6 +130,7 @@ fuzz_driver(
     name = "stream",
     define = "TPP_FUZZ_STREAM=1",
     fuzz_src = "stream_fuzz.cc",
+    needs = ["stream"],
     deps = [":inputs"],
 )
 
@@ -137,6 +138,7 @@ fuzz_driver(
     name = "reassembly",
     define = "TPP_FUZZ_REASSEMBLY=1",
     fuzz_src = "reassembly_fuzz.cc",
+    needs = ["stream"],
     deps = [
         ":inputs",
         ":reassembly_checks",

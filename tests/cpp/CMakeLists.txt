@@ -1,5 +1,10 @@
 # Tests of the C++20 layer (tpp/link.hpp). Included from the top CMakeLists.txt.
-foreach(t call_cancel_test call_test flow_test limits_test open_test size_test topic_test)
+# With -DTPP_LINK_CALLS=OFF the two tests that are only about calls are not registered.
+set(tpp_cpp_tests flow_test limits_test open_test size_test topic_test)
+if(TPP_LINK_CALLS)
+  list(APPEND tpp_cpp_tests call_cancel_test call_test)
+endif()
+foreach(t IN LISTS tpp_cpp_tests)
   add_executable(cpp_${t} ${t}.cc)
   target_include_directories(cpp_${t} PRIVATE "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}")
   target_compile_options(cpp_${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>)

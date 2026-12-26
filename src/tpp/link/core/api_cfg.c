@@ -123,6 +123,9 @@ int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint3
     }
     memset(out, 0, sizeof *out);
     rc = check_sizes(cfg, out);
+    if (rc == TPP_LINK_OK && TPP_LINK_STREAM == 0 && (cfg->transport_flags & TPP_LINK_T_BOUNDARIES) == 0u) {
+        return TPP_LINK_E_UNSUPPORTED; /* a stream binding, with the stream code built out: not specified, see TPP_LINK_STREAM in state.h */
+    }
     if (rc != TPP_LINK_OK || tpp_link_cfg_mtu(out, cfg->mtu) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }

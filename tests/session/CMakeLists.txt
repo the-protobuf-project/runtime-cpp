@@ -1,5 +1,10 @@
 # Tests of the receive pipeline, the handshake, the scheduler and the timers. Included from the top CMakeLists.txt when TPP_BUILD_TESTS is on.
-foreach(t clock_test deinit_test hello_test edge_test restart_test receive_test stream_test timers_test)
+# With -DTPP_LINK_STREAM=OFF stream_test (only about the stream binding) is not registered.
+set(tpp_session_tests clock_test deinit_test hello_test edge_test restart_test receive_test timers_test)
+if(TPP_LINK_STREAM)
+  list(APPEND tpp_session_tests stream_test)
+endif()
+foreach(t IN LISTS tpp_session_tests)
   add_executable(session_${t} ${t}.cc)
   target_include_directories(session_${t} PRIVATE "${PROJECT_SOURCE_DIR}")
   target_compile_options(session_${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)

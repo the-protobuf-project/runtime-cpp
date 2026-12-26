@@ -9,6 +9,8 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 
+#if TPP_LINK_CALLS
+
 int32_t tpp_link_callee_cancel(tpp_link *l, uint32_t call_id) {
     uint32_t i;
     if (l == NULL) {
@@ -79,3 +81,5 @@ int32_t tpp_link_callee_clear(tpp_link *l) {
     }
     return TPP_LINK_OK;
 }
+
+#endif /* TPP_LINK_CALLS */

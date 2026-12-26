@@ -17,6 +17,25 @@ _MACHINE_OPTS = select({
     "//conditions:default": [],
 })
 
+def needs_features(features):
+    """target_compatible_with for a test that cannot pass when a build option of //src/tpp is off.
+
+    Bazel then skips the test and says so ("Target ... is incompatible and cannot be built"); it never passes without running.
+
+    Args:
+        features: list of the names of the options of //src/tpp that the test needs: "calls", "stream".
+
+    Returns:
+        A list for target_compatible_with.
+    """
+    compat = []
+    for feature in features:
+        compat = compat + select({
+            "//src/tpp:%s_off" % feature: ["@platforms//:incompatible"],
+            "//conditions:default": [],
+        })
+    return compat
+
 def tpp_c_library(name, **kwargs):
     """A C library built with the repository C flags, with no allocation.
 

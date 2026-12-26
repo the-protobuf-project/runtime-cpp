@@ -2,6 +2,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
+#include "tests/features.h"
 #include "tests/support.h"
 #include "tpp/link.h"
 #include "tpp/link/core/state.h"
@@ -64,6 +65,7 @@ TEST(StateSize, GrowsWithEveryDimension) {
 }
 
 TEST(StateSize, AStreamBindingAddsItsFrameBuffer) {
+  TPP_SKIP_WITHOUT_STREAM();
   const tpp_link_config dgram_cfg = Config();
   const std::uint32_t datagram = tpp_link_state_size(&dgram_cfg);
   tpp_link_config stream = Config(TPP_LINK_T_ORDERED | TPP_LINK_T_INTEGRITY);  // no boundaries: COBS, no CRC
@@ -83,6 +85,7 @@ TEST(WireUnitSize, DatagramIsTheMtu) {
 }
 
 TEST(WireUnitSize, StreamIsLeadingZeroFrameAndDelimiter) {
+  TPP_SKIP_WITHOUT_STREAM();
   tpp_link_config cfg = Config(TPP_LINK_T_ORDERED | TPP_LINK_T_INTEGRITY);
   cfg.mtu = 244;
   EXPECT_EQ(tpp_link_wire_unit_size(&cfg), 1U + 245U + 1U);

@@ -9,6 +9,8 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 
+#if TPP_LINK_CALLS
+
 int32_t tpp_link_callee_admit(tpp_link *l, uint32_t channel, const tpp_link_msg_head *h, uint32_t *entry, uint32_t *status) {
     uint32_t i;
     uint32_t spare; /* the first free entry, or max_calls for none */
@@ -139,3 +141,5 @@ int32_t tpp_link_callee_reply(tpp_link *l, uint32_t call_id, int32_t status, con
     }
     return rc;
 }
+
+#endif /* TPP_LINK_CALLS */

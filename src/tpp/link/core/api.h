@@ -70,9 +70,12 @@ static inline int32_t tpp_link_cfg_crc(const tpp_link_kept *k) {
     return (k->transport_flags & (TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) != (TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED);
 }
 
-/** True when the binding is a byte stream (boundaries missing): Link adds the COBS frame. Inline, for the same reason. */
+/**
+ * True when the binding is a byte stream (boundaries missing): Link adds the COBS frame. Inline, for the same reason. With the build option
+ * TPP_LINK_STREAM 0 it is 0 for every link (tpp_link_cfg_check refuses the other), so the stream code folds away.
+ */
 static inline int32_t tpp_link_cfg_stream(const tpp_link_kept *k) {
-    return (k->transport_flags & TPP_LINK_T_BOUNDARIES) == 0u;
+    return TPP_LINK_STREAM != 0 && (k->transport_flags & TPP_LINK_T_BOUNDARIES) == 0u;
 }
 
 /** The poll_send buffer size for unit size mtu: the mtu on a datagram binding, 1 + Fmax + 1 on a stream binding. */

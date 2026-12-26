@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
+#include "tests/features.h"
 #include "tests/support.h"
 #include "tpp/link.h"
 #include "tpp/link/core/api.h"
@@ -39,6 +40,7 @@ TEST(Abi, TheNamedSizesOf10AreTheSizesOfTodayAndAreTheMinimumsOfTheChecks) {
 }
 
 TEST(Abi, ALargerStructThanTheLibraryKnowsIsAcceptedAndASmallerThan10IsNot) {
+  TPP_SKIP_WITHOUT_CALLS();
   tpp_test::Link link;
   ASSERT_TRUE(link.ok());
   struct PublishV11 {
@@ -162,6 +164,7 @@ TEST(Typed, ChecksTheCodecAndTheScratchBeforeTheCall) {
 }
 
 TEST(Typed, CallAndReplyReachTheCore) {
+  TPP_SKIP_WITHOUT_CALLS();
   tpp_test::Link link;
   ASSERT_TRUE(link.ok());
   const tpp_link_codec good = {EncodeReading, nullptr, 4U, 0U};

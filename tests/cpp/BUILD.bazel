@@ -1,7 +1,7 @@
 """Tests of the C++20 layer (tpp/link.hpp, api.md sections 1.2 and 5.1): two links over an in-memory queue, and the static checks."""
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
-load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:defs.bzl", "needs_features", "tpp_cc_test")
 load("//bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//visibility:private"])
@@ -17,14 +17,20 @@ cc_library(
     deps = [
         "//src/tpp:link_cpp",
         "//src/tpp:tpp_link",
+        "//tests:features",
         "@googletest//:gtest",
     ],
 )
 
+# The two tests that are only about calls are left out when the build option TPP_LINK_CALLS is 0 (needs_features).
 [
     tpp_cc_test(
         name = name,
         srcs = [name + ".cc"],
+        target_compatible_with = needs_features(["calls"]) if name in [
+            "call_cancel_test",
+            "call_test",
+        ] else [],
         deps = [
             ":rig",
             "//src/tpp:link_cpp",

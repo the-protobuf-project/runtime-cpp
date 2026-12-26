@@ -2,6 +2,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
+#include "tests/features.h"
 #include "tests/packet/pkt.h"
 #include "tpp/link/frame/cobs.h"
 #include "tpp/link/frame/crc32.h"
@@ -138,6 +139,7 @@ Bytes SerialFrame(std::uint32_t first, std::uint32_t second, const Bytes& packet
 }
 
 TEST(Examples, X1AndX5OnASerialLink) {
+  TPP_SKIP_WITHOUT_STREAM();
   const tpp_link_msg_head h = Head(TPP_LINK_KIND_PUBLISH, 32, 0, 0, 0);
   const Bytes payload = Hex("08 CC 21 10 90 1C");
   const Bytes packet = BuildData(Data(0, 1, 0, 7, payload), &h);

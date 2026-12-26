@@ -42,6 +42,10 @@ endif()
 # With -DTPP_LINK_COUNTERS=OFF the vector tests (vec_<file>, tests/vec) are not registered: the vectors check the counters, so they could not pass
 # (Bazel skips them the same way with --//src/tpp:counters=false). The harness self-tests and link_vectors_test (it only opens the files) stay.
 option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md section 13)" ON)
+# With -DTPP_LINK_CALLS=OFF the code of calls (REQUEST, REPLY, CANCEL) is left out: see TPP_LINK_CALLS in src/tpp/link/core/state.h. The tests that need calls are not registered.
+option(TPP_LINK_CALLS "Keep calls (REQUEST, REPLY, CANCEL)" ON)
+# With -DTPP_LINK_STREAM=OFF the code of the stream binding (COBS frame, frame splitter) is left out: see TPP_LINK_STREAM in state.h. The tests that need it are not registered.
+option(TPP_LINK_STREAM "Keep the stream binding (COBS frame)" ON)
 set(TPP_LINK_VECTORS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../link/vectors" CACHE PATH "Directory of the tpp_link *.linkvec test vectors")
 
 set(tpp_src "${CMAKE_CURRENT_SOURCE_DIR}/src/tpp")
@@ -49,6 +53,16 @@ if(TPP_LINK_COUNTERS)
   set(tpp_counters_value 1)
 else()
   set(tpp_counters_value 0)
+endif()
+if(TPP_LINK_CALLS)
+  set(tpp_calls_value 1)
+else()
+  set(tpp_calls_value 0)
+endif()
+if(TPP_LINK_STREAM)
+  set(tpp_stream_value 1)
+else()
+  set(tpp_stream_value 0)
 endif()
 
 # The public headers (api.md sections 2, 3 and 7) and the typed helpers; include "tpp/link.h".
@@ -66,7 +80,7 @@ endfunction()
 
 # The internal state, its layout (the offsets and slot accessors are in layout.c) and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
 tpp_core_group(tpp_link_state SOURCES "${tpp_src}/link/core/layout.c" DEPS tpp_link_headers)
-target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value})
+target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value})
 
 # The header-only C++20 layer (tpp/link.hpp). It reads link/core/state.h to size the state block at compile time, so it needs tpp_link_state.
 add_library(tpp_link_cpp INTERFACE)
@@ -79,7 +93,7 @@ tpp_core_group(tpp_link_packet
   SOURCES "${tpp_src}/link/core/packet.c" "${tpp_src}/link/core/packet_parse.c" "${tpp_src}/link/core/packet_put.c"
   DEPS tpp_link_events tpp_link_state)
 tpp_core_group(tpp_link_data
-  SOURCES "${tpp_src}/link/core/calls_in.c" "${tpp_src}/link/core/calls_in_end.c" "${tpp_src}/link/core/calls_out.c"
+  SOURCES "${tpp_src}/link/core/calls_in.c" "${tpp_src}/link/core/calls_in_end.c" "${tpp_src}/link/core/calls_off.c" "${tpp_src}/link/core/calls_out.c"
           "${tpp_src}/link/core/calls_out_end.c" "${tpp_src}/link/core/calls_out_rx.c" "${tpp_src}/link/core/calls_out_tab.c"
           "${tpp_src}/link/core/chan_rx.c"
           "${tpp_src}/link/core/chan_rx_frag.c" "${tpp_src}/link/core/chan_rx_slot.c" "${tpp_src}/link/core/chan_tx.c"
@@ -93,7 +107,8 @@ tpp_core_group(tpp_link_session
   DEPS tpp_link_data tpp_link_events tpp_link_packet tpp_link_state)
 tpp_core_group(tpp_link_io
   SOURCES "${tpp_src}/link/core/receive.c" "${tpp_src}/link/core/report.c" "${tpp_src}/link/core/rx_admit.c"
-          "${tpp_src}/link/core/rx_data.c" "${tpp_src}/link/core/scheduler.c" "${tpp_src}/link/core/timers.c"
+          "${tpp_src}/link/core/rx_data.c" "${tpp_src}/link/core/rx_stream.c" "${tpp_src}/link/core/sched_stream.c"
+          "${tpp_src}/link/core/scheduler.c" "${tpp_src}/link/core/timers.c"
   DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_packet tpp_link_session tpp_link_state)
 
 # The core: the public entry points. Link this one.

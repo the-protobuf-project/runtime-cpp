@@ -6,22 +6,14 @@ scheduler, timers) and tpp_link (the public entry points; depend on this one). T
 session; the session and the pipeline call the data modules.
 """
 
-load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
+load(":options.bzl", "tpp_option_defines", "tpp_options")
 load(":sources.bzl", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS")
 
 package(default_visibility = ["//visibility:public"])
 
-# Counters of spec.md section 13: bazel build --//src/tpp:counters=false drops them from the state.
-bool_flag(
-    name = "counters",
-    build_setting_default = True,
-)
-
-config_setting(
-    name = "counters_off",
-    flag_values = {":counters": "False"},
-)
+# The build options: --//src/tpp:counters, :calls and :stream (options.bzl).
+tpp_options(name = "options")
 
 _PUBLIC_HEADERS = [
     "link.h",
@@ -64,10 +56,7 @@ tpp_c_library(
         "link/core/mem.h",
         "link/core/state.h",
     ],
-    defines = select({
-        ":counters_off": ["TPP_LINK_COUNTERS=0"],
-        "//conditions:default": ["TPP_LINK_COUNTERS=1"],
-    }),
+    defines = tpp_option_defines(),
     includes = [".."],
     deps = [":link"],
 )

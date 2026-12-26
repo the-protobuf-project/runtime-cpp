@@ -9,6 +9,8 @@
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/mem.h"
 
+#if TPP_LINK_CALLS
+
 int32_t tpp_link_co_find(const tpp_link *l, uint32_t call_id) {
     uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
@@ -73,3 +75,5 @@ void tpp_link_co_stop(tpp_link *l, uint32_t index, uint32_t status) {
         (void)tpp_link_chtx_notify(l, channel); /* the completion first, then CAN_SEND (spec.md section 6.7) */
     }
 }
+
+#endif /* TPP_LINK_CALLS */

@@ -25,10 +25,23 @@ cc_library(
     ],
 )
 
+# TPP_SKIP_WITHOUT_CALLS and TPP_SKIP_WITHOUT_STREAM, for the test cases that need a feature that can be built out.
+cc_library(
+    name = "features",
+    testonly = True,
+    hdrs = ["features.h"],
+    visibility = ["//tests:__subpackages__"],
+    deps = [
+        "//src/tpp:link",
+        "@googletest//:gtest",
+    ],
+)
+
 tpp_cc_test(
     name = "abi_test",
     srcs = ["abi_test.cc"],
     deps = [
+        ":features",
         ":support",
         "//src/tpp:link_state",
         "//src/tpp:link_typed",
@@ -40,6 +53,7 @@ tpp_cc_test(
     name = "config_test",
     srcs = ["config_test.cc"],
     deps = [
+        ":features",
         ":support",
         "//src/tpp:link_state",
         "//src/tpp:tpp_link",
@@ -50,6 +64,7 @@ tpp_cc_test(
     name = "validation_test",
     srcs = ["validation_test.cc"],
     deps = [
+        ":features",
         ":support",
         "//src/tpp:tpp_link",
     ],
@@ -70,6 +85,7 @@ tpp_cc_test(
     name = "entry_test",
     srcs = ["entry_test.cc"],
     deps = [
+        ":features",
         ":support",
         "//src/tpp:link_state",
         "//src/tpp:tpp_link",
@@ -80,6 +96,7 @@ tpp_cc_test(
     name = "layout_test",
     srcs = ["layout_test.cc"],
     deps = [
+        ":features",
         ":support",
         "//src/tpp:link_state",
         "//src/tpp:tpp_link",

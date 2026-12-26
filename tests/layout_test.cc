@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "gtest/gtest.h"
+#include "tests/features.h"
 #include "tests/support.h"
 #include "tpp/link.h"
 #include "tpp/link/core/api.h"
@@ -77,6 +78,7 @@ TEST(Layout, SmallDeviceDoesNotOverlap) {
 }
 
 TEST(Layout, EveryChannelAndAStreamFrame) {
+  TPP_SKIP_WITHOUT_STREAM();
   tpp_link_config c = Config(0);  // stream with CRC
   c.channels = 16;
   c.rx_slots = 3;
@@ -88,6 +90,7 @@ TEST(Layout, EveryChannelAndAStreamFrame) {
 }
 
 TEST(Layout, OddMessageSizesKeepEverythingInside) {
+  TPP_SKIP_WITHOUT_STREAM();
   tpp_link_config c = Config(TPP_LINK_T_ORDERED | TPP_LINK_T_INTEGRITY);
   c.max_message = 1;
   c.rx_slots = 1;

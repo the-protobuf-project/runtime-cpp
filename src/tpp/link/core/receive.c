@@ -1,7 +1,7 @@
 /**
  * @file receive.c
  * The receive pipeline: tpp_link_receive after the argument checks. A datagram unit is handled as it is; a stream chunk goes byte by
- * byte through the frame splitter of spec.md section 4.4 and each frame is COBS-decoded in place. What a receiver does with one unit
+ * byte through the frame splitter of spec.md section 4.4 and each frame is COBS-decoded in place (rx_stream.c). What a receiver does with one unit
  * (section 3.5: the empty unit, the control byte, the CRC trailer with the nonce-pair prefix of section 4.3, the size limit, the
  * parse and the dispatch by type and state) is tpp_link_rx_unit. The DATA entry point is in rx_data.c; the ACK entry point is here.
  */
@@ -15,44 +15,11 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/report.h"
-#include "tpp/link/frame/cobs.h"
 #include "tpp/link/frame/crc32.h"
-
-/* A complete frame of the frame buffer: decode it in place and hand the unit on. COBS error: drop; nothing left: an empty frame. */
-static void take_frame(tpp_link *l, uint8_t *buf) {
-    uint32_t n = 0u;
-    uint32_t len = l->decoder.frame_len;
-    if (tpp_link_cobs_decode(buf, len, buf, len, &n) != TPP_LINK_OK) {
-        tpp_link_cnt_inc(l, TPP_LINK_C_COBS);
-    } else {
-        (void)tpp_link_rx_unit(l, buf, n); /* n = 0 is the empty unit of section 3.5 step 1 */
-    }
-}
-
-/* One chunk of a stream: the splitter keeps its state between calls. */
-static void feed_stream(tpp_link *l, const uint8_t *data, uint32_t len) {
-    uint8_t *buf = tpp_link_frame_buf(l);
-    uint32_t fmax = tpp_link_cfg_frame_cap(&l->kept);
-    uint32_t i;
-    for (i = 0u; i < len; i++) {
-        uint32_t result = (uint32_t)TPP_LINK_STREAM_MORE;
-        if (tpp_link_cobs_stream_push(&l->decoder, buf, fmax, data[i], &result) != TPP_LINK_OK) {
-            return;
-        }
-        if (result == (uint32_t)TPP_LINK_STREAM_EMPTY) {
-            tpp_link_cnt_inc(l, TPP_LINK_C_EMPTY_FRAME);
-        } else if (result == (uint32_t)TPP_LINK_STREAM_TOO_LONG) {
-            tpp_link_cnt_inc(l, TPP_LINK_C_FRAME_TOO_LONG);
-        } else if (result == (uint32_t)TPP_LINK_STREAM_FRAME) {
-            take_frame(l, buf);
-            (void)tpp_link_rx_settle(l); /* a loss asked for by this unit comes before the next frame */
-        }
-    }
-}
 
 int32_t tpp_link_rx_input(tpp_link *l, const uint8_t *data, uint32_t len) {
     if (tpp_link_cfg_stream(&l->kept) != 0) {
-        feed_stream(l, data, len);
+        tpp_link_rx_feed(l, data, len);
     } else {
         (void)tpp_link_rx_unit(l, data, len);
     }

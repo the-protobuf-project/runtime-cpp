@@ -6,6 +6,7 @@
 #include <cstdio>
 
 #include "rig.hpp"
+#include "tests/features.h"
 #include "thermo_codec.hpp"
 
 namespace tpp_test {
@@ -55,6 +56,7 @@ std::uint32_t CoreStateSize(const Limits& lim, bool stream, bool crc = false) {
 }
 
 TEST(Size, TheStateBlockIsTheSizeTheCoreWants) {
+  TPP_SKIP_WITHOUT_STREAM();
   EXPECT_EQ(state_bytes(kSmall), CoreStateSize(kSmall, false));
   EXPECT_EQ(state_bytes(kLimits), CoreStateSize(kLimits, false));
   EXPECT_EQ(state_bytes(kStream), CoreStateSize(kStream, true, true));  // a stream that needs the CRC trailer: Fmax(max_packet + 4)
@@ -73,6 +75,7 @@ TEST(Size, SizeofLinkIsTheDocumentedFormula) {
 }
 
 TEST(Size, EveryLinkOfTheseLimitsInitialises) {
+  TPP_SKIP_WITHOUT_STREAM();
   Wire w;
   Port p0(w, 0), p1(w, 1, 20, true);
   Link<kSmall> small(MakeConfig(), Facts{.mtu = 24, .boundaries = true, .integrity = true, .ordered = true});
@@ -87,6 +90,7 @@ TEST(Size, EveryLinkOfTheseLimitsInitialises) {
 // (sizeof(tpp_link_channel) is 28, so off_rx and everything after it was 4 modulo 8, and tpp_link_call_out wants 8). api.md section 1.2 itself
 // uses channels = 3. Run with --config=ubsan: "misaligned address ... tpp_link_call_out" is no longer reported.
 TEST(CoreBugs, OddChannelCountKeepsTheCallTableAligned) {
+  TPP_SKIP_WITHOUT_CALLS();
   constexpr Limits odd{.max_packet = 244, .mtu = 20, .channels = 3, .max_message = 256, .rx_slots = 1, .tx_slots = 1, .max_calls = 2,
                        .handlers = 2};
   Pair<odd> p;

@@ -8,6 +8,8 @@
 #include "tpp/link/core/calls_out_int.h"
 #include "tpp/link/core/messages.h"
 
+#if TPP_LINK_CALLS
+
 int32_t tpp_link_caller_reply(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *status) {
     int32_t i;
     tpp_link_call_out *e;
@@ -79,3 +81,5 @@ int32_t tpp_link_caller_acked(tpp_link *l, const tpp_link_tx_done *d) {
     }
     return TPP_LINK_OK;
 }
+
+#endif /* TPP_LINK_CALLS */

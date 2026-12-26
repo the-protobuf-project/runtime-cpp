@@ -2,6 +2,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
+#include "tests/features.h"
 #include "tests/support.h"
 #include "tpp/link.h"
 
@@ -90,6 +91,7 @@ TEST(Validation, CodecsFlagsAndReservedFields) {
 }
 
 TEST(Validation, ACrcDatagramNeedsAUnitOf24) {
+  TPP_SKIP_WITHOUT_STREAM();
   tpp_link_config c = Config(TPP_LINK_T_BOUNDARIES);  // not ordered, not intact: the CRC trailer is added
   c.mtu = 23;
   EXPECT_EQ(tpp_link_state_size(&c), 0U);

@@ -1,7 +1,7 @@
 """Tests of calls in the Link core (spec.md sections 7.3 to 7.6, 14.4 and 14.5): the caller, the callee and the loss of the session."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:defs.bzl", "needs_features", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -12,13 +12,19 @@ cc_library(
     deps = [
         "//src/tpp:tpp_link",
         "//tests:counters",
+        "//tests:features",
     ],
 )
 
+# Every test here is about calls but clock_test and off_test (what happens when calls are left out): with the build option TPP_LINK_CALLS=0 the others are left out (needs_features).
 [
     tpp_cc_test(
         name = name,
         srcs = [name + ".cc"],
+        target_compatible_with = [] if name in [
+            "clock_test",
+            "off_test",
+        ] else needs_features(["calls"]),
         deps = [
             ":rig",
             "//src/tpp:link_data",
@@ -35,6 +41,7 @@ cc_library(
         "jump_test",
         "loss_test",
         "mtu_test",
+        "off_test",
         "timers_test",
     ]
 ]

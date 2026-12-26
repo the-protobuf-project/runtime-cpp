@@ -6,8 +6,9 @@ bazelisk test //tests/vec:vec_frame                    one vector file against t
 """
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
-load("//bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "needs_features", "tpp_cc_library", "tpp_cc_test")
 load("//bazel:language.bzl", "CXX_OPTS")
+load(":needs.bzl", "NEEDS_CALLS", "NEEDS_STREAM")
 load(":vectors.bzl", "VECTOR_FILES")
 
 package(default_visibility = ["//visibility:private"])
@@ -125,7 +126,8 @@ tpp_cc_test(
 
 # One test per vector file against the real core: //... runs them, so a change to a rule of the core that a vector covers fails here.
 # The vectors check the counters of spec.md section 13, so with --//src/tpp:counters=false the tests are incompatible: Bazel
-# skips them and says so ("Target ... is incompatible and cannot be built"); they never pass without running.
+# skips them and says so ("Target ... is incompatible and cannot be built"); they never pass without running. The same for the files in
+# needs.bzl with --//src/tpp:calls=false or --//src/tpp:stream=false.
 [
     cc_test(
         name = "vec_" + f[:-len(".linkvec")],
@@ -137,7 +139,9 @@ tpp_cc_test(
         target_compatible_with = select({
             "//src/tpp:counters_off": ["@platforms//:incompatible"],
             "//conditions:default": [],
-        }),
+        }) + needs_features(
+            (["calls"] if f in NEEDS_CALLS else []) + (["stream"] if f in NEEDS_STREAM else []),
+        ),
         deps = [
             ":linkvec",
             ":linkvec_real",

@@ -1,5 +1,10 @@
 # Tests of calls (spec.md sections 7.3 to 7.6, 14.4 and 14.5). Included from the top CMakeLists.txt.
-foreach(t callee_test cancel_wait_test caller_test clock_test jump_test loss_test mtu_test timers_test)
+# With -DTPP_LINK_CALLS=OFF only clock_test and off_test (what happens when calls are left out) are registered: the others need calls.
+set(tpp_calls_tests clock_test off_test)
+if(TPP_LINK_CALLS)
+  list(APPEND tpp_calls_tests callee_test cancel_wait_test caller_test jump_test loss_test mtu_test timers_test)
+endif()
+foreach(t IN LISTS tpp_calls_tests)
   add_executable(calls_${t} ${t}.cc)
   target_include_directories(calls_${t} PRIVATE "${PROJECT_SOURCE_DIR}")
   target_compile_options(calls_${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)

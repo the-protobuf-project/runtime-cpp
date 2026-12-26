@@ -55,9 +55,21 @@ endforeach()
 
 # One test per vector file against the real core: on by default, like //tests/vec:vec_* in Bazel; -DTPP_VEC_RUN_VECTORS=OFF leaves them out, and so
 # does -DTPP_LINK_COUNTERS=OFF (the vectors check the counters; Bazel skips them with --//src/tpp:counters=false).
+# The files of needs.bzl (the same lists as Bazel) are also left out when the option they need is off.
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/needs.bzl" tpp_vec_needs)
+foreach(feature CALLS STREAM)
+  set(tpp_vec_needs_${feature} "")
+  if(tpp_vec_needs MATCHES "NEEDS_${feature} = \\[([^]]*)\\]")
+    string(REGEX MATCHALL "[a-z0-9_]+\\.linkvec" tpp_vec_needs_${feature} "${CMAKE_MATCH_1}")
+  endif()
+endforeach()
 if(TPP_VEC_RUN_VECTORS AND TPP_LINK_COUNTERS)
   foreach(n IN LISTS tpp_vec_names)
     string(REPLACE ".linkvec" "" stem "${n}")
-    add_test(NAME vec_${stem} COMMAND linkvec_run "${TPP_LINK_VECTORS_DIR}/${n}")
+    if((n IN_LIST tpp_vec_needs_CALLS AND NOT TPP_LINK_CALLS) OR (n IN_LIST tpp_vec_needs_STREAM AND NOT TPP_LINK_STREAM))
+      message(STATUS "vec_${stem}: not registered, it needs a feature that is built out")
+    else()
+      add_test(NAME vec_${stem} COMMAND linkvec_run "${TPP_LINK_VECTORS_DIR}/${n}")
+    endif()
   endforeach()
 endif()

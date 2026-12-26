@@ -3,6 +3,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
+#include "tests/features.h"
 #include "tests/session/rig.h"
 
 namespace {
@@ -22,6 +23,7 @@ constexpr std::uint64_t kWrapped = 4294967296ULL + 50ULL;
 class Silence : public ::testing::TestWithParam<std::uint64_t> {};
 
 TEST_P(Silence, TheNextFrameHasItsExtraZero) {
+  TPP_SKIP_WITHOUT_STREAM();
   Rig r(tpp_test::kStream, 24);
   r.Up(kMine);
   EXPECT_EQ(r.Take(), Frame(WithCrc(Hello(kMine, 0), 0, 0), true)) << "the first frame after up";

@@ -2,6 +2,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
+#include "tests/features.h"
 #include "tests/support.h"
 #include "tpp/link.h"
 #include "tpp/link/core/state.h"
@@ -70,9 +71,9 @@ TEST(Entry, PublishAndPingAnswerNotOpenOnAClosedLink) {
   EXPECT_EQ(tpp_link_ping(link.get(), nullptr, nullptr, 0), TPP_LINK_E_NOT_OPEN);
 }
 
-// call, cancel and reply on a closed link (api.md section 6.1): a call is NOT_OPEN, there is no call to cancel or to answer (NOT_FOUND);
-// the same inside a callback (api.md section 4, rule 5).
+// call, cancel and reply on a closed link (api.md section 6.1): a call is NOT_OPEN, nothing to cancel or answer (NOT_FOUND); the same in a callback (section 4, rule 5).
 TEST(Entry, CallCancelAndReplyOnAClosedLink) {
+  TPP_SKIP_WITHOUT_CALLS();
   Link link;
   ASSERT_TRUE(link.ok());
   tpp_link* l = link.get();

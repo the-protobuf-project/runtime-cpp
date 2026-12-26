@@ -26,6 +26,13 @@ extern "C" {
 int32_t tpp_link_rx_input(tpp_link *l, const uint8_t *data, uint32_t len);
 
 /**
+ * One chunk of a stream (rx_stream.c): the frame splitter keeps its state between calls, and every frame that completes is decoded in place and
+ * handed to tpp_link_rx_unit, followed by the settling of a loss it asked for. Only a stream link (tpp_link_cfg_stream) is fed; with the build
+ * option TPP_LINK_STREAM 0 there is no such link and this does nothing.
+ */
+void tpp_link_rx_feed(tpp_link *l, const uint8_t *data, uint32_t len);
+
+/**
  * One deframed unit (spec.md section 3.5 steps 1 to 7): empty, control byte checks, CRC trailer strip and check (prefix from the nonces),
  * OVERSIZE against max_packet, parse, then by type and state: HELLO to the session (NOT_ESTABLISHED in CLOSED), DATA and ACK dropped
  * (NOT_ESTABLISHED, and in HELLO the stray rule) before ESTABLISHED, else to tpp_link_rx_data and tpp_link_rx_ack. Counts packets_in.

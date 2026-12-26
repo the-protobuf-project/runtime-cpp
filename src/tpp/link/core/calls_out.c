@@ -11,6 +11,8 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/messages.h"
 
+#if TPP_LINK_CALLS
+
 /* The first free entry; NOT_FOUND when the table is full, NOT_OPEN while a session loss completes the open calls (no call may start then). */
 static int32_t free_entry(const tpp_link *l) {
     int32_t found = TPP_LINK_E_NOT_FOUND;
@@ -135,3 +137,5 @@ int32_t tpp_link_caller_deadline(const tpp_link *l, uint32_t *when) {
     }
     return rc;
 }
+
+#endif /* TPP_LINK_CALLS */

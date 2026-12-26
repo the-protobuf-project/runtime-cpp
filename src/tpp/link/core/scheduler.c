@@ -2,7 +2,7 @@
  * @file scheduler.c
  * The send scheduler (spec.md section 5.5): which packet is returned next in each state, the packet size of a new message and the
  * unit size. Then the unit of one packet for each binding (sections 4.2 to 4.4): the packet alone, plus the CRC trailer, plus the COBS
- * frame with its 00 delimiter and, where section 4.4 asks for it, the extra 00 in front. The packet sits in the unit buffer itself, so no
+ * frame with its 00 delimiter and, where section 4.4 asks for it, the extra 00 in front (that last part is sched_stream.c). The packet sits in the unit buffer itself, so no
  * second buffer is needed: on a stream binding it is staged at the tail of the buffer and encoded forward into the head.
  */
 #include "tpp/link/core/scheduler.h"
@@ -15,7 +15,6 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet.h"
-#include "tpp/link/frame/cobs.h"
 #include "tpp/link/frame/crc32.h"
 
 /* The most content bytes (packet and trailer) whose frame, 00 delimiter and extra 00 fit cap: n + ceil(n / 254) + 2 <= cap. */
@@ -46,54 +45,6 @@ static void put_trailer(const tpp_link *l, uint8_t *p, uint32_t len) {
     p[len + 3u] = (uint8_t)(crc >> 24);
 }
 
-/* Canonical COBS (section 4.4) from in to out, forward byte by byte, so that out may start below in as long as it never catches up
- * with it; the unit buffer's slack (one code byte per 254 and two more) keeps it behind. tpp_link_cobs_encode needs separate buffers. */
-static uint32_t cobs_forward(const uint8_t *in, uint32_t len, uint8_t *out) {
-    uint32_t i = 0u;
-    uint32_t o = 0u;
-    for (;;) {
-        uint32_t code_at = o++;
-        uint32_t run = 0u;
-        while (run < 254u && run < len - i && in[i + run] != 0u) {
-            out[o++] = in[i + run];
-            run++;
-        }
-        out[code_at] = (uint8_t)(run + 1u);
-        i += run;
-        if (run == 254u) {
-            if (i == len) {
-                break; /* no extra block after a full run at the end */
-            }
-        } else if (i < len) {
-            i++; /* the zero that ended the run, even when it was the last byte (a final block 01 follows) */
-        } else {
-            break;
-        }
-    }
-    return o;
-}
-
-/* Stream binding: [00] COBS(packet [trailer]) 00, the extra 00 on the first frame after up and 100 ms or more after the last frame taken. */
-static int32_t frame_stream(tpp_link *l, uint8_t *stage, uint32_t len, uint8_t *out, uint32_t *out_len) {
-    tpp_link_session *s = &l->session;
-    uint32_t lead = ((s->flags2 & TPP_LINK_SF2_LEAD_ZERO) != 0u ||
-                     tpp_link_time_since(tpp_link_now(l), s->frame_taken, (uint32_t)TPP_LINK_HELLO_GAP_MS)) ? 1u : 0u;
-    uint32_t n = len + (tpp_link_cfg_crc(&l->kept) != 0 ? (uint32_t)TPP_LINK_CRC_BYTES : 0u);
-    uint32_t e;
-    if (tpp_link_cfg_crc(&l->kept) != 0) {
-        put_trailer(l, stage, len);
-    }
-    if (lead != 0u) {
-        out[0] = 0u;
-    }
-    e = cobs_forward(stage, n, out + lead);
-    out[lead + e] = 0u;
-    *out_len = lead + e + 1u;
-    s->flags2 = (uint8_t)(s->flags2 & (uint8_t)~TPP_LINK_SF2_LEAD_ZERO);
-    s->frame_taken = tpp_link_now(l);
-    return TPP_LINK_OK;
-}
-
 int32_t tpp_link_sched_frame(tpp_link *l, const uint8_t *packet, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
     uint32_t room = 0u;
     uint8_t *stage = tpp_link_sched_stage(l, out, cap, &room);
@@ -107,12 +58,12 @@ int32_t tpp_link_sched_frame(tpp_link *l, const uint8_t *packet, uint32_t len, u
     if (packet != stage) {
         memcpy(stage, packet, len); /* a packet built in another buffer */
     }
-    if (tpp_link_cfg_stream(&l->kept) != 0) {
-        return frame_stream(l, stage, len, out, out_len);
-    }
     if (tpp_link_cfg_crc(&l->kept) != 0) {
         put_trailer(l, stage, len);
         len += (uint32_t)TPP_LINK_CRC_BYTES;
+    }
+    if (tpp_link_cfg_stream(&l->kept) != 0) {
+        return tpp_link_sched_stream(l, stage, len, out, out_len); /* the packet and its trailer, as one block to frame */
     }
     *out_len = len;
     return TPP_LINK_OK;

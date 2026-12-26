@@ -1,7 +1,7 @@
 """Tests of the frame layer: CRC-32 and COBS (spec.md sections 4.3 and 4.4)."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:defs.bzl", "needs_features", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -25,6 +25,7 @@ tpp_cc_test(
 tpp_cc_test(
     name = "cobs_test",
     srcs = ["cobs_test.cc"],
+    target_compatible_with = needs_features(["stream"]),
     deps = [
         ":hex",
         "//src/tpp:link_frame",
@@ -34,6 +35,7 @@ tpp_cc_test(
 tpp_cc_test(
     name = "stream_test",
     srcs = ["stream_test.cc"],
+    target_compatible_with = needs_features(["stream"]),
     deps = [
         ":hex",
         "//src/tpp:link_frame",

@@ -38,6 +38,14 @@ uint8_t *tpp_link_sched_stage(const tpp_link *l, uint8_t *out, uint32_t cap, uin
  */
 int32_t tpp_link_sched_frame(tpp_link *l, const uint8_t *packet, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len);
 
+/**
+ * The stream part of tpp_link_sched_frame (sched_stream.c): the len bytes at stage (the packet and its CRC trailer, when it has one) become [00]
+ * COBS(them) 00 in out, the extra 00 only on the first frame after up and 100 ms or more after the last frame taken; *out_len is the unit size.
+ * The encoder runs forward from the tail of the unit buffer, so stage and out are the same buffer (tpp_link_sched_stage). A stream link only: with the
+ * build option TPP_LINK_STREAM 0 there is none, and this returns TPP_LINK_E_UNSUPPORTED.
+ */
+int32_t tpp_link_sched_stream(tpp_link *l, uint8_t *stage, uint32_t len, uint8_t *out, uint32_t *out_len);
+
 /** The packet size S of a new message: min(local usable size, peer max_packet), read when its first packet is made (spec.md section 4.2). */
 int32_t tpp_link_sched_packet_size(const tpp_link *l, uint32_t *size);
 

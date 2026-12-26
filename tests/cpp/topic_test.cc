@@ -1,5 +1,6 @@
 // Typed topics: a publish (best effort and acknowledged) arrives through a codec; what the publisher learns when the peer cannot take it.
 #include "rig.hpp"
+#include "tests/features.h"
 #include "thermo_codec.hpp"
 
 namespace tpp_test {
@@ -123,6 +124,7 @@ TEST(Topic, AHandlerForAMethodIdIsUnsupported) {
 }
 
 TEST(Topic, AStreamBindingCarriesTheSameMessages) {
+  TPP_SKIP_WITHOUT_STREAM();
   constexpr Limits stream{.max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 1, .max_calls = 2,
                           .handlers = 2, .stream = true};
   Pair<stream> p;

@@ -39,5 +39,9 @@ _DEPS = [":pkt"]
 tpp_cc_test(
     name = "examples_test",
     srcs = ["examples_test.cc"],
-    deps = _DEPS + ["//src/tpp:link_frame"],
+    deps = _DEPS + [
+        "//src/tpp:link_frame",
+        "//src/tpp:link_state",
+        "//tests:features",
+    ],
 )

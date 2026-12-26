@@ -1,10 +1,13 @@
 /**
  * @file cobs.c
- * COBS framing (spec.md section 4.4): the canonical encoder, the decoder and the stream frame splitter.
+ * COBS framing (spec.md section 4.4): the canonical encoder, the decoder and the stream frame splitter. With the build option TPP_LINK_STREAM 0 the three
+ * functions are stubs that return TPP_LINK_E_UNSUPPORTED (nothing in the core calls them then; the tests of the frame do, and are left out).
  */
 #include "tpp/link/frame/cobs.h"
 
 #include "tpp/link/core/mem.h"
+
+#if TPP_LINK_STREAM
 
 /* tpp_link_decoder.flags: bit 0 is the overflow flag (state.h); bit 1 marks a frame that was handed out and is still in buf. */
 #define COBS_OVERFLOW 0x01u
@@ -100,3 +103,34 @@ int32_t tpp_link_cobs_stream_push(tpp_link_decoder *d, uint8_t *buf, uint32_t fm
     }
     return TPP_LINK_OK;
 }
+
+#else
+
+int32_t tpp_link_cobs_encode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
+    TPP_LINK_UNUSED(in);
+    TPP_LINK_UNUSED(len);
+    TPP_LINK_UNUSED(out);
+    TPP_LINK_UNUSED(cap);
+    TPP_LINK_UNUSED(out_len);
+    return TPP_LINK_E_UNSUPPORTED;
+}
+
+int32_t tpp_link_cobs_decode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
+    TPP_LINK_UNUSED(in);
+    TPP_LINK_UNUSED(len);
+    TPP_LINK_UNUSED(out);
+    TPP_LINK_UNUSED(cap);
+    TPP_LINK_UNUSED(out_len);
+    return TPP_LINK_E_UNSUPPORTED;
+}
+
+int32_t tpp_link_cobs_stream_push(tpp_link_decoder *d, uint8_t *buf, uint32_t fmax, uint8_t byte, uint32_t *result) {
+    TPP_LINK_UNUSED(d);
+    TPP_LINK_UNUSED(buf);
+    TPP_LINK_UNUSED(fmax);
+    TPP_LINK_UNUSED(byte);
+    TPP_LINK_UNUSED(result);
+    return TPP_LINK_E_UNSUPPORTED;
+}
+
+#endif /* TPP_LINK_STREAM */

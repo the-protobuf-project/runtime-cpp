@@ -8,6 +8,8 @@
 #include "tpp/link/core/calls_out_int.h"
 #include "tpp/link/core/events.h"
 
+#if TPP_LINK_CALLS
+
 int32_t tpp_link_caller_cancel(tpp_link *l, uint32_t call_id) {
     int32_t i;
     uint8_t st;
@@ -99,3 +101,5 @@ int32_t tpp_link_caller_clear(tpp_link *l) {
     l->session.next_call_id = 0u; /* the counter starts at 1 in every session (spec.md section 7.4) */
     return TPP_LINK_OK;
 }
+
+#endif /* TPP_LINK_CALLS */

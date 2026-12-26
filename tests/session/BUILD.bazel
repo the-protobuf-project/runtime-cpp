@@ -1,7 +1,7 @@
 """Tests of the receive pipeline, the handshake, the send scheduler and the timers of the Link core (spec.md sections 3.5, 4, 8)."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:defs.bzl", "needs_features", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -13,6 +13,7 @@ cc_library(
         "//src/tpp:link_frame",
         "//src/tpp:tpp_link",
         "//tests:counters",
+        "//tests:features",
     ],
 )
 
@@ -20,6 +21,7 @@ cc_library(
     tpp_cc_test(
         name = name,
         srcs = [name + ".cc"],
+        target_compatible_with = needs_features(["stream"]) if name == "stream_test" else [],
         deps = [
             ":rig",
             "//src/tpp:link_events",

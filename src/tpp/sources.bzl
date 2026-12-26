@@ -9,6 +9,7 @@ def _core(names, ext):
 LINK_DATA_SRCS = _core([
     "calls_in",
     "calls_in_end",
+    "calls_off",
     "calls_out",
     "calls_out_end",
     "calls_out_rx",
@@ -58,6 +59,8 @@ LINK_IO_SRCS = _core([
     "report",
     "rx_admit",
     "rx_data",
+    "rx_stream",
+    "sched_stream",
     "scheduler",
     "timers",
 ], ".c")

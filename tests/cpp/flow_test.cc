@@ -1,5 +1,6 @@
 // Flow: WOULD_BLOCK and the can-send event, a unit the transport refuses, ping, close, and the session lost (every way the tests can reach).
 #include "rig.hpp"
+#include "tests/features.h"
 #include "thermo_codec.hpp"
 
 namespace tpp_test {
@@ -99,6 +100,7 @@ TEST(Flow, PingGetsItsFinalStatus) {
 }
 
 TEST(Flow, CloseLosesTheSessionOnTheOtherEndAndFailsItsCalls) {
+  TPP_SKIP_WITHOUT_CALLS();
   Pair<> p;
   Seen sb;
   ASSERT_TRUE(p.Open());
@@ -118,6 +120,7 @@ TEST(Flow, CloseLosesTheSessionOnTheOtherEndAndFailsItsCalls) {
 }
 
 TEST(Flow, TransportDownFailsAcknowledgedPublishesAndCalls) {
+  TPP_SKIP_WITHOUT_CALLS();
   Pair<> p;
   Seen sb;
   ASSERT_TRUE(p.Open());
