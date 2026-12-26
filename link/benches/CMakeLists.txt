@@ -22,3 +22,6 @@ add_executable(bench main.cc)
 target_include_directories(bench PRIVATE "${tpp_bench_gen}")
 target_compile_options(bench PRIVATE -fno-exceptions -fno-rtti)
 target_link_libraries(bench PRIVATE tpp_link_bench tpp_link_warnings)
+if(TPP_BUILD_TESTS)
+  tpp_link_host_test(bench_test bench_test.cc tpp_link_bench) # a small cell of each mode, as Bazel's //link/benches:bench_test
+endif()

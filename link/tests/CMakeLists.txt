@@ -45,6 +45,7 @@ target_compile_options(soak PRIVATE -fno-exceptions -fno-rtti)
 target_link_libraries(soak PRIVATE tpp_link_soak tpp_link_warnings)
 
 if(GTest_FOUND)
+  tpp_link_host_test(soak_test soak/soak_test.cc tpp_link_soak) # 3 seeds of the mild profile, as Bazel's //link/tests/soak:soak_test
   tpp_link_host_test(badlink_basic_test badlink/badlink_basic_test.cc tpp_link_badlink)
   tpp_link_host_test(badlink_rates_test badlink/badlink_rates_test.cc tpp_link_badlink)
   tpp_link_host_test(badlink_receive_test badlink/badlink_receive_test.cc tpp_link_badlink)

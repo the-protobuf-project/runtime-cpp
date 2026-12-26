@@ -28,6 +28,9 @@ set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(TPP_BUILD_TESTS "Build and register the tests" ON)
+# A googletest source tree (the folder with its CMakeLists.txt), built with the tests when no installed googletest is found: the tests of the Bluetooth driver, the pump and the
+# transports need googletest, so without one of the two ctest runs fewer tests than Bazel does (for example Bazel's own copy: its repository cache holds a source tree).
+set(TPP_GOOGLETEST_DIR "" CACHE PATH "A googletest source tree to build when googletest is not installed")
 
 # -Werror only when this is the top-level project (the root CMakeLists.txt sets the option itself), so a newer
 # compiler in a user's project cannot break their build.
@@ -139,6 +142,11 @@ if(TPP_BUILD_TESTS)
 
   # googletest when it is installed; otherwise a small stand-in that runs the same tests.
   find_package(GTest QUIET)
+  if(NOT GTest_FOUND AND TPP_GOOGLETEST_DIR)
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${TPP_GOOGLETEST_DIR}" googletest EXCLUDE_FROM_ALL)
+    set(GTest_FOUND TRUE)
+  endif()
   if(GTest_FOUND)
     set(tpp_gtest GTest::gtest_main)
     message(STATUS "tests: googletest")
