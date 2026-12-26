@@ -1,0 +1,4 @@
+/* uart1 of the DK is on the Arduino header (RX P1.01, TX P1.02) and is off by default; uart0 is the console and the debugger's serial port. */
+&uart1 {
+	status = "okay";
+};
