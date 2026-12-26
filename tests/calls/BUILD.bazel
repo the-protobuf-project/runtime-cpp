@@ -38,6 +38,7 @@ cc_library(
         "cancel_wait_test",
         "caller_test",
         "clock_test",
+        "first_packet_test",
         "jump_test",
         "loss_test",
         "mtu_test",

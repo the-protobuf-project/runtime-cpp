@@ -12,8 +12,11 @@
 #include "tpp/link/core/rx_data.h"
 #include "tpp/link/core/setup.h"
 
-/* The message is refused with status: counted; an acknowledged one gets the final ACK and consumes its seq, and loses its slot. */
-static void refuse(tpp_link *l, const tpp_link_pkt *p, uint32_t status) {
+enum { NO_KIND = 0xFF }; /* a kind no opcode has: see refuse */
+
+/* The message of kind (the packet's, or the slot's for a continuation: its own nibble is not looked at) is refused with status: counted; an
+ * acknowledged one gets the final ACK and consumes its seq, and loses its slot. kind NO_KIND is a continuation that found no slot. */
+static void refuse(tpp_link *l, const tpp_link_pkt *p, uint32_t status, uint32_t kind) {
     int32_t idx;
     tpp_link_cnt_refused(l, status);
     if ((p->flags & TPP_LINK_PF_ACKREQ) != 0u) {
@@ -23,7 +26,7 @@ static void refuse(tpp_link *l, const tpp_link_pkt *p, uint32_t status) {
         }
         (void)tpp_link_chrx_done(l, p->channel, status);
     }
-    if (p->channel == 0u && p->kind == (uint8_t)TPP_LINK_OP_SETUP) {
+    if (p->channel == 0u && kind == (uint32_t)TPP_LINK_OP_SETUP) {
         (void)tpp_link_setup_refused(l, status); /* a refused SETUP stops setup_timeout (spec.md section 8.6) */
     }
 }
@@ -45,7 +48,7 @@ static void deliver(tpp_link *l, const tpp_link_pkt *p, const tpp_link_rx_msg *m
         (void)tpp_link_chrx_free(l, (uint32_t)idx);
     }
     if (status != (uint32_t)TPP_LINK_AS_OK) {
-        refuse(l, p, status);
+        refuse(l, p, status, m->head.kind);
     } else if ((p->flags & TPP_LINK_PF_ACKREQ) != 0u) {
         (void)tpp_link_chrx_done(l, p->channel, status);
     }
@@ -54,7 +57,7 @@ static void deliver(tpp_link *l, const tpp_link_pkt *p, const tpp_link_rx_msg *m
 /* Runs the outcome of a fragment: BUSY refuses, COMPLETE delivers. */
 static void outcome_of(tpp_link *l, const tpp_link_pkt *p, uint32_t outcome, const tpp_link_rx_msg *m) {
     if (outcome == (uint32_t)TPP_LINK_FR_BUSY) {
-        refuse(l, p, (uint32_t)TPP_LINK_AS_BUSY);
+        refuse(l, p, (uint32_t)TPP_LINK_AS_BUSY, p->offset > 0u ? (uint32_t)NO_KIND : (uint32_t)p->kind);
     } else if (outcome == (uint32_t)TPP_LINK_FR_COMPLETE) {
         deliver(l, p, m);
     }
@@ -89,7 +92,7 @@ static void first(tpp_link *l, const tpp_link_pkt *p) {
         (void)tpp_link_chrx_accept(l, p);
     }
     if (r == TPP_LINK_ADM_REFUSE) {
-        refuse(l, p, status);
+        refuse(l, p, status, p->kind);
         return;
     }
     memset(&m, 0, sizeof m);
@@ -110,7 +113,7 @@ static void first(tpp_link *l, const tpp_link_pkt *p) {
         }
     }
     if (r == TPP_LINK_ADM_REFUSE) {
-        refuse(l, p, status);
+        refuse(l, p, status, p->kind);
     }
 }
 

@@ -77,6 +77,13 @@ static void progress(tpp_link *l, tpp_link_channel *c, const tpp_link_pkt *ack, 
     }
 }
 
+/* True when a packet of the message in flight was taken (spec.md section 6.3): all of it was (Waiting), or it is being sent and its timer is armed
+ * or it awaits a retransmission; a message that waits for its first packet, a resend after BUSY included, has neither flag. */
+static int packet_taken(const tpp_link_channel *c) {
+    return c->if_state == TPP_LINK_IF_WAITING ||
+           (c->if_state == TPP_LINK_IF_SENDING && (c->flags & (uint8_t)(TPP_LINK_CF_TIMER | TPP_LINK_CF_RETX)) != 0u);
+}
+
 int32_t tpp_link_chtx_on_ack(tpp_link *l, const tpp_link_pkt *ack, tpp_link_tx_done *done) {
     tpp_link_channel *c;
     int matches;
@@ -84,7 +91,7 @@ int32_t tpp_link_chtx_on_ack(tpp_link *l, const tpp_link_pkt *ack, tpp_link_tx_d
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     c = tpp_link_chan(l, ack->channel);
-    matches = (c->if_state == TPP_LINK_IF_SENDING || c->if_state == TPP_LINK_IF_WAITING) && c->if_seq == ack->seq;
+    matches = packet_taken(c) && c->if_seq == ack->seq;
     if ((ack->flags & TPP_LINK_PF_PROGRESS) != 0u) {
         progress(l, c, ack, matches);
         return TPP_LINK_E_NOT_FOUND;

@@ -120,8 +120,9 @@ int32_t tpp_link_hello_timer(tpp_link *l) {
 
 int32_t tpp_link_session_deadline(const tpp_link *l, uint32_t *when) {
     const tpp_link_session *s = &l->session;
-    if (s->state == TPP_LINK_STATE_HELLO && (s->flags & TPP_LINK_SF_HELLO_PENDING) == 0u) {
-        *when = s->hello_timer;
+    if (s->state == TPP_LINK_STATE_HELLO &&
+        ((s->flags & TPP_LINK_SF_HELLO_PENDING) == 0u || !tpp_link_time_due(tpp_link_now(l), s->hello_timer))) {
+        *when = s->hello_timer; /* hidden only while a HELLO that the schedule asked for waits (due timer); a reply or stray HELLO leaves it */
         return TPP_LINK_OK;
     }
     if (s->state == TPP_LINK_STATE_ESTABLISHED && (s->flags & TPP_LINK_SF_SETUP_REFUSED) == 0u) {

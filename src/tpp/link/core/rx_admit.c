@@ -12,6 +12,9 @@
 int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p) {
     int ackreq = (p->flags & TPP_LINK_PF_ACKREQ) != 0u;
     TPP_LINK_UNUSED(l);
+    if ((p->flags & TPP_LINK_PF_FRAG) != 0u && p->offset > 0u) { /* a continuation: its kind nibble is not looked at (section 3.2 rule 5) */
+        return p->channel == 0u && !ackreq; /* only the ban of a best-effort fragment on channel 0 applies (section 5.4) */
+    }
     if (p->channel == 0u) {
         if (p->kind == (uint8_t)TPP_LINK_OP_CLOSE) {
             return ackreq; /* CLOSE is best effort */

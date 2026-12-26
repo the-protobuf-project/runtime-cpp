@@ -92,6 +92,37 @@ TEST(HelloTaken, AStrayBlockedByItsLimitDoesNotMakeThePendingHelloStrayCaused) {
   EXPECT_EQ(r.Take(), Hello(kMine, 0));
 }
 
+TEST(HelloDeadline, AHelloOfTheReplyOrTheStrayRuleLeavesTheRepeatDeadlineWhilePendingAndAfterTaken) {
+  Rig r;
+  r.Up(kMine);
+  (void)r.Take();  // the repeat is at 1500
+  r.now = 1200;
+  EXPECT_EQ(r.Rx(kStray), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_next_deadline(r.l()), 1500U) << "a stray HELLO is pending: the deadline stays";
+  EXPECT_EQ(r.Take(), Hello(kMine, 0));
+  EXPECT_EQ(tpp_link_next_deadline(r.l()), 1500U);
+  r.now = 1300;
+  EXPECT_EQ(r.Rx(Hello(kPeer, 0)), TPP_LINK_OK);  // the reply rule asks for a HELLO
+  EXPECT_EQ(tpp_link_next_deadline(r.l()), 1500U) << "a reply HELLO is pending: the deadline stays";
+  EXPECT_EQ(r.Take(), Hello(kMine, kPeer));
+  EXPECT_EQ(tpp_link_next_deadline(r.l()), 1500U);
+}
+
+TEST(HelloDeadline, ARepeatThatFallsDueWhileAStrayHelloWaitsHidesTheDeadlineAndTheHelloIsTheRepeatsToo) {
+  Rig r;
+  r.Up(kMine);
+  (void)r.Take();
+  r.now = 1400;
+  EXPECT_EQ(r.Rx(kStray), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_next_deadline(r.l()), 1500U);
+  r.now = 1500;
+  EXPECT_EQ(tpp_link_tick(r.l(), r.now), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_next_deadline(r.l()), kNoDeadline) << "the schedule asks for the pending HELLO too";
+  EXPECT_FALSE(r.Take().empty());
+  EXPECT_TRUE(r.Take().empty());
+  EXPECT_EQ(tpp_link_next_deadline(r.l()), 1500U + 1000U);
+}
+
 TEST(CloseThenUp, TransportUpDiscardsAQueuedCloseThatWasNotTaken) {
   Rig r;
   r.Establish(kMine, kPeer);
