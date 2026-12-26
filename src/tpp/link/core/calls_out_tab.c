@@ -49,10 +49,6 @@ void tpp_link_co_take(tpp_link *l, uint32_t index, tpp_link_co_cb *cb) {
     e->on_result = NULL;
 }
 
-void tpp_link_co_fire(tpp_link *l, const tpp_link_co_cb *cb, uint32_t status, const uint8_t *payload, uint32_t len) {
-    (void)tpp_link_ev_result(l, cb->on_result, cb->user, cb->call_id, status, payload, len);
-}
-
 void tpp_link_co_stop(tpp_link *l, uint32_t index, uint32_t status) {
     tpp_link_call_out *e = tpp_link_out(l, index);
     const uint32_t slot = e->state == (uint8_t)TPP_LINK_CO_ISSUED ? tpp_link_co_droppable(l, index) : 0u;

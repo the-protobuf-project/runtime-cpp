@@ -92,7 +92,7 @@ static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, 
 }
 
 /* The next packet of the oldest best-effort message of ch; the slot is freed with its last packet. *freed is set then. */
-static int32_t build_be(tpp_link *l, uint32_t ch, uint8_t *out, uint32_t cap, uint32_t *len, uint32_t *freed) {
+TPP_LINK_NOINLINE static int32_t build_be(tpp_link *l, uint32_t ch, uint8_t *out, uint32_t cap, uint32_t *len, uint32_t *freed) {
     const tpp_link_channel *c = tpp_link_chan_c(l, ch);
     uint32_t i, best = 0u, age = 0u, size = 0u, n = 0u, frag = 0u;
     tpp_link_tx_slot *s;

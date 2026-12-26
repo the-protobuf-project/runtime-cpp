@@ -118,7 +118,6 @@ static int32_t check_sizes(const tpp_link_config *cfg, tpp_link_kept *k) {
 }
 
 int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint32_t *mtu) {
-    tpp_link_kept k;
     int32_t rc;
     if (cfg == NULL || out == NULL || mtu == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -130,22 +129,21 @@ int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint3
     if (cfg->reserved != 0u || cfg->codecs == NULL || cfg->codecs_len < 1u || cfg->codecs_len > (uint32_t)TPP_LINK_MAX_CODECS) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    memset(&k, 0, sizeof k);
-    rc = check_sizes(cfg, &k);
-    if (rc != TPP_LINK_OK || tpp_link_cfg_mtu(&k, cfg->mtu) != TPP_LINK_OK) {
+    memset(out, 0, sizeof *out);
+    rc = check_sizes(cfg, out);
+    if (rc != TPP_LINK_OK || tpp_link_cfg_mtu(out, cfg->mtu) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    k.names_prefix_digests = cfg->names_prefix_digests;
-    k.user = cfg->user;
-    k.on_message = cfg->on_message;
-    k.on_request = cfg->on_request;
-    k.on_event = cfg->on_event;
-    k.nonce = cfg->nonce;
-    k.names_digest = cfg->names_digest;
-    k.schema_digest = cfg->schema_digest;
-    k.codecs_len = (uint8_t)cfg->codecs_len;
-    memcpy(k.codecs, cfg->codecs, cfg->codecs_len);
-    *out = k;
+    out->names_prefix_digests = cfg->names_prefix_digests;
+    out->user = cfg->user;
+    out->on_message = cfg->on_message;
+    out->on_request = cfg->on_request;
+    out->on_event = cfg->on_event;
+    out->nonce = cfg->nonce;
+    out->names_digest = cfg->names_digest;
+    out->schema_digest = cfg->schema_digest;
+    out->codecs_len = (uint8_t)cfg->codecs_len;
+    memcpy(out->codecs, cfg->codecs, cfg->codecs_len);
     *mtu = cfg->mtu;
     return TPP_LINK_OK;
 }

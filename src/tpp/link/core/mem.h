@@ -1,7 +1,8 @@
 /**
  * @file mem.h
  * The only libc surface of the core: memcpy, memset and memcmp. On a target with no C library (a bare-metal
- * syntax check, say) the three prototypes are declared here instead of included.
+ * syntax check, say) the three prototypes are declared here instead of included. Also two one-line helpers for the sources: TPP_LINK_NOINLINE and
+ * TPP_LINK_UNUSED.
  */
 #ifndef TPP_LINK_CORE_MEM_H_
 #define TPP_LINK_CORE_MEM_H_
@@ -34,6 +35,14 @@ int memcmp(const void *a, const void *b, size_t n);
 #ifdef __cplusplus
 }
 #endif
+#endif
+
+#if defined(__GNUC__) || defined(__clang__)
+/** Keeps a function out of line, so that its large locals are not in the frame of every caller. The function does the same either way. */
+#define TPP_LINK_NOINLINE __attribute__((noinline))
+#else
+/** Empty on a compiler that has no noinline attribute: the function does the same, only the stack may be deeper. */
+#define TPP_LINK_NOINLINE
 #endif
 
 /** Marks a parameter of a stub as deliberately unused. */

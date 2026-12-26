@@ -119,7 +119,7 @@ int32_t tpp_link_sched_frame(tpp_link *l, const uint8_t *packet, uint32_t len, u
 }
 
 /* The pending ACK of the lowest channel, built into buf; NOT_FOUND when there is none. */
-static int32_t next_ack(tpp_link *l, uint8_t *buf, uint32_t room, uint32_t *len) {
+TPP_LINK_NOINLINE static int32_t next_ack(tpp_link *l, uint8_t *buf, uint32_t room, uint32_t *len) {
     tpp_link_pkt ack;
     memset(&ack, 0, sizeof ack);
     if (tpp_link_chrx_next_ack(l, &ack) != TPP_LINK_OK) {

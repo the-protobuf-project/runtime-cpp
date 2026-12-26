@@ -56,7 +56,10 @@ int32_t tpp_link_head_check(uint32_t struct_size, uint32_t abi_version, uint32_t
  */
 int32_t tpp_link_api_enter(tpp_link *l, uint64_t now_ms, uint32_t in_callback_ok);
 
-/** Validates cfg (ABI, ranges, flags, reserved); writes the normalised kept configuration to *out and the start mtu to *mtu. Touches nothing else. */
+/**
+ * Validates cfg (ABI, ranges, flags, reserved); writes the normalised kept configuration to *out and the start mtu to *mtu. Touches nothing else.
+ * *out is built in place: when the result is not OK its content is unspecified (the callers read it only on OK), *mtu is untouched.
+ */
 int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint32_t *mtu);
 
 /** OK when mtu is a usable unit size for k: 20..65535, and at least 24 on a datagram binding that adds the CRC trailer; else INVALID_ARGUMENT. */

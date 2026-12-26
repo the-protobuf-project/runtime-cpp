@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "tpp/link/core/calls_out.h"
+#include "tpp/link/core/events.h"
 #include "tpp/link/core/layout.h"
 
 #ifdef __cplusplus
@@ -41,8 +42,13 @@ typedef struct tpp_link_co_cb {
 /** Takes the callback out of entry index (the entry keeps none). */
 void tpp_link_co_take(tpp_link *l, uint32_t index, tpp_link_co_cb *cb);
 
-/** Runs the on_result that cb holds with status and payload (tpp_link_ev_result, the one path; the payload is the response or the error detail of a REPLY). */
-void tpp_link_co_fire(tpp_link *l, const tpp_link_co_cb *cb, uint32_t status, const uint8_t *payload, uint32_t len);
+/**
+ * Runs the on_result that cb holds with status and payload (tpp_link_ev_result, the one path; the payload is the response or the error detail of a
+ * REPLY). Inline: a frame of its own on the deepest paths cost more than the call saved.
+ */
+static inline void tpp_link_co_fire(tpp_link *l, const tpp_link_co_cb *cb, uint32_t status, const uint8_t *payload, uint32_t len) {
+    (void)tpp_link_ev_result(l, cb->on_result, cb->user, cb->call_id, status, payload, len);
+}
 
 /**
  * Ends an Issued or Waiting call by cancel or deadline (spec.md section 14.4), completing it with status (CANCELLED or DEADLINE_EXCEEDED): a
