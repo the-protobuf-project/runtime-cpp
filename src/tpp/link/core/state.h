@@ -49,6 +49,8 @@ typedef struct tpp_link_session {
 
 /** The configuration kept after init (once): 64 bytes on 32 bits. Zero fields are already replaced by defaults, except the timers. */
 typedef struct tpp_link_kept {
+    uint8_t transport_flags, channels, rx_slots, tx_slots, max_calls, frag_window;  /* first: the most read, so that their offsets are short */
+    uint8_t retries, codecs_len;                      /* retries 0 = default */
     const uint32_t *names_prefix_digests;
     void *user;
     int32_t (*on_message)(void *user, const tpp_link_message *m);
@@ -58,8 +60,6 @@ typedef struct tpp_link_kept {
     uint32_t names_digest, schema_digest, setup_timeout_ms;
     uint16_t max_packet, max_message, names_count;
     uint16_t ack_timeout_ms, reassembly_timeout_ms;   /* 0 = default, resolved when the peer's RELIABLE bit is known */
-    uint8_t transport_flags, channels, rx_slots, tx_slots, max_calls, frag_window;
-    uint8_t retries, codecs_len;                      /* retries 0 = default */
     uint8_t codecs[TPP_LINK_MAX_CODECS];
     uint8_t spare[2];
 } tpp_link_kept;
@@ -126,8 +126,8 @@ typedef struct tpp_link_call_in {
 
 /** The link: the fixed part of the state; the arrays of layout.h follow it in the same block. */
 struct tpp_link {
+    tpp_link_kept kept;                /**< configuration; first, with its most read fields first, so that their offsets are short */
     tpp_link_session session;          /**< handshake and clock */
-    tpp_link_kept kept;                /**< configuration */
     tpp_link_decoder decoder;          /**< stream frame decoder */
 #if TPP_LINK_COUNTERS
     uint32_t counters[TPP_LINK_COUNTER_N];  /**< in the order of tpp_link_counters, from packets_in */
