@@ -32,12 +32,7 @@ sh_binary(
     data = ["//src/tpp:link_state"],
 )
 
-# Label lists for CI: the manual vector tests and the fuzz launchers.
-sh_binary(
-    name = "vec_targets",
-    srcs = ["vec_targets.sh"],
-)
-
+# Label list for CI: the fuzz launchers.
 sh_binary(
     name = "fuzz_targets",
     srcs = ["fuzz_targets.sh"],

@@ -2,7 +2,7 @@
 # Included from the root CMakeLists.txt inside "if(TPP_BUILD_TESTS)": tpp_warnings, tpp_link, tpp_link_frame, tpp_link_headers,
 # ${tpp_gtest} and TPP_LINK_VECTORS_DIR are defined there.
 
-option(TPP_VEC_RUN_VECTORS "Register one test per vector file against the core (they fail until the core passes them)" OFF)
+option(TPP_VEC_RUN_VECTORS "Register one test per vector file against the core (the core passes them all)" ON)
 
 # The vector files that get a test each: the list of vectors.bzl, the one place.
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/vectors.bzl" tpp_vec_bzl)
@@ -53,7 +53,7 @@ foreach(t parser_test runner_selftest funcs_selftest)
   set_tests_properties(vec_${t} PROPERTIES ENVIRONMENT "LINKVEC_FILES=${tpp_vec_files};LINKVEC_LISTED=${tpp_vec_listed}")
 endforeach()
 
-# One test per vector file against the real core: off by default (the CMake counterpart of the "manual" tag).
+# One test per vector file against the real core: on by default, like //tests/vec:vec_* in Bazel; -DTPP_VEC_RUN_VECTORS=OFF leaves them out.
 if(TPP_VEC_RUN_VECTORS)
   foreach(n IN LISTS tpp_vec_names)
     string(REPLACE ".linkvec" "" stem "${n}")

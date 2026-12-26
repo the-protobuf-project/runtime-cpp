@@ -2,7 +2,7 @@
 
 bazelisk run //tests/vec:linkvec_run -- FILE [CASE]   prints PASS or FAIL per case, exit 1 on any failure.
 bazelisk test //tests/vec:all                          the always-on tests: parser, runner and function self-tests.
-bazelisk test //tests/vec:vec_frame                    one vector file against the core (tagged manual for now).
+bazelisk test //tests/vec:vec_frame                    one vector file against the core; //... runs all 13.
 """
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
@@ -123,7 +123,9 @@ tpp_cc_test(
     deps = [":fake"],
 )
 
-# One test per vector file against the real core. Manual until the core passes them.
+# One test per vector file against the real core: //... runs them, so a change to a rule of the core that a vector covers fails here.
+# The vectors check the counters of spec.md section 13, so with --//src/tpp:counters=false the tests are incompatible: Bazel
+# skips them and says so ("Target ... is incompatible and cannot be built"); they never pass without running.
 [
     cc_test(
         name = "vec_" + f[:-len(".linkvec")],
@@ -132,7 +134,10 @@ tpp_cc_test(
         args = ["$(rootpath @tpp_link//vectors:%s)" % f],
         cxxopts = CXX_OPTS,
         data = ["@tpp_link//vectors:%s" % f],
-        tags = ["manual"],
+        target_compatible_with = select({
+            "//src/tpp:counters_off": ["@platforms//:incompatible"],
+            "//conditions:default": [],
+        }),
         deps = [
             ":linkvec",
             ":linkvec_real",

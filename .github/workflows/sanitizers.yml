@@ -1,4 +1,4 @@
-# AddressSanitizer and UndefinedBehaviorSanitizer over every test, the manual vector tests included.
+# AddressSanitizer and UndefinedBehaviorSanitizer over every test, the vector tests included.
 # --config=hermetic downloads LLVM: CI only.
 name: sanitizers
 on:
@@ -33,6 +33,4 @@ jobs:
       - name: Tests under the sanitizer
         env:
           CONFIG: ${{ matrix.config }}
-        run: |
-          mapfile -t vec < <(tools/vec_targets.sh)
-          bazelisk test --config=hermetic --config="$CONFIG" //... "${vec[@]}"
+        run: bazelisk test --config=hermetic --config="$CONFIG" //...
