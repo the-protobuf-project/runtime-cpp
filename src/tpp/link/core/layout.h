@@ -14,26 +14,39 @@
 static inline uint32_t tpp_link_off_chan(void) {
     return TPP_LINK_PART(sizeof(struct tpp_link));
 }
-/** Offset of the reassembly slot array (channels + 1 slots). */
-static inline uint32_t tpp_link_off_rx(const tpp_link_kept *k) {
-    return tpp_link_off_chan() + TPP_LINK_PART((uint32_t)k->channels * TPP_LINK_SIZE(tpp_link_channel));
-}
+#ifdef __cplusplus
+extern "C" {
+#endif
+/** Offset of the reassembly slot array (channels + 1 slots). Defined in layout.c (not inline: expanded everywhere it was far larger than a call). */
+uint32_t tpp_link_off_rx(const tpp_link_kept *k);
 /** Offset of the transmit slot array (tx_slots + 1 slots). */
-static inline uint32_t tpp_link_off_tx(const tpp_link_kept *k) {
-    return tpp_link_off_rx(k) + TPP_LINK_PART(((uint32_t)k->rx_slots + 1u) * TPP_LINK_SIZE(tpp_link_rx_slot));
-}
+uint32_t tpp_link_off_tx(const tpp_link_kept *k);
 /** Offset of the issued-call table. */
-static inline uint32_t tpp_link_off_out(const tpp_link_kept *k) {
-    return tpp_link_off_tx(k) + TPP_LINK_PART(((uint32_t)k->tx_slots + 1u) * TPP_LINK_SIZE(tpp_link_tx_slot));
-}
+uint32_t tpp_link_off_out(const tpp_link_kept *k);
 /** Offset of the served-call table. */
-static inline uint32_t tpp_link_off_in(const tpp_link_kept *k) {
-    return tpp_link_off_out(k) + TPP_LINK_PART((uint32_t)k->max_calls * TPP_LINK_SIZE(tpp_link_call_out));
-}
+uint32_t tpp_link_off_in(const tpp_link_kept *k);
 /** Offset of the buffer area: the two channel 0 buffers, the rx pool, the tx pool, then the stream frame buffer. */
-static inline uint32_t tpp_link_off_bufs(const tpp_link_kept *k) {
-    return tpp_link_off_in(k) + TPP_LINK_PART((uint32_t)k->max_calls * TPP_LINK_SIZE(tpp_link_call_in));
+uint32_t tpp_link_off_bufs(const tpp_link_kept *k);
+
+/** Reassembly slot i (0 = channel 0, 1..rx_slots = the pool). */
+tpp_link_rx_slot *tpp_link_rxs(tpp_link *l, uint32_t i);
+/** Reassembly slot i, for a read-only caller. */
+const tpp_link_rx_slot *tpp_link_rxs_c(const tpp_link *l, uint32_t i);
+/** Transmit slot i (0 = channel 0, 1..tx_slots = the pool). */
+tpp_link_tx_slot *tpp_link_txs(tpp_link *l, uint32_t i);
+/** Transmit slot i, for a read-only caller. */
+const tpp_link_tx_slot *tpp_link_txs_c(const tpp_link *l, uint32_t i);
+/** Issued call i (0..max_calls-1). */
+tpp_link_call_out *tpp_link_out(tpp_link *l, uint32_t i);
+/** Issued call i, for a read-only caller. */
+const tpp_link_call_out *tpp_link_out_c(const tpp_link *l, uint32_t i);
+/** Served call i (0..max_calls-1). */
+tpp_link_call_in *tpp_link_in(tpp_link *l, uint32_t i);
+/** Served call i, for a read-only caller. */
+const tpp_link_call_in *tpp_link_in_c(const tpp_link *l, uint32_t i);
+#ifdef __cplusplus
 }
+#endif
 
 /** Channel c (0..channels-1). */
 static inline tpp_link_channel *tpp_link_chan(tpp_link *l, uint32_t c) {
@@ -43,39 +56,6 @@ static inline tpp_link_channel *tpp_link_chan(tpp_link *l, uint32_t c) {
 static inline const tpp_link_channel *tpp_link_chan_c(const tpp_link *l, uint32_t c) {
     return (const tpp_link_channel *)(const void *)((const uint8_t *)l + tpp_link_off_chan()) + c;
 }
-/** Reassembly slot i (0 = channel 0, 1..rx_slots = the pool). */
-static inline tpp_link_rx_slot *tpp_link_rxs(tpp_link *l, uint32_t i) {
-    return (tpp_link_rx_slot *)(void *)((uint8_t *)l + tpp_link_off_rx(&l->kept)) + i;
-}
-/** Reassembly slot i, for a read-only caller. */
-static inline const tpp_link_rx_slot *tpp_link_rxs_c(const tpp_link *l, uint32_t i) {
-    return (const tpp_link_rx_slot *)(const void *)((const uint8_t *)l + tpp_link_off_rx(&l->kept)) + i;
-}
-/** Transmit slot i (0 = channel 0, 1..tx_slots = the pool). */
-static inline tpp_link_tx_slot *tpp_link_txs(tpp_link *l, uint32_t i) {
-    return (tpp_link_tx_slot *)(void *)((uint8_t *)l + tpp_link_off_tx(&l->kept)) + i;
-}
-/** Transmit slot i, for a read-only caller. */
-static inline const tpp_link_tx_slot *tpp_link_txs_c(const tpp_link *l, uint32_t i) {
-    return (const tpp_link_tx_slot *)(const void *)((const uint8_t *)l + tpp_link_off_tx(&l->kept)) + i;
-}
-/** Issued call i (0..max_calls-1). */
-static inline tpp_link_call_out *tpp_link_out(tpp_link *l, uint32_t i) {
-    return (tpp_link_call_out *)(void *)((uint8_t *)l + tpp_link_off_out(&l->kept)) + i;
-}
-/** Issued call i, for a read-only caller. */
-static inline const tpp_link_call_out *tpp_link_out_c(const tpp_link *l, uint32_t i) {
-    return (const tpp_link_call_out *)(const void *)((const uint8_t *)l + tpp_link_off_out(&l->kept)) + i;
-}
-/** Served call i (0..max_calls-1). */
-static inline tpp_link_call_in *tpp_link_in(tpp_link *l, uint32_t i) {
-    return (tpp_link_call_in *)(void *)((uint8_t *)l + tpp_link_off_in(&l->kept)) + i;
-}
-/** Served call i, for a read-only caller. */
-static inline const tpp_link_call_in *tpp_link_in_c(const tpp_link *l, uint32_t i) {
-    return (const tpp_link_call_in *)(const void *)((const uint8_t *)l + tpp_link_off_in(&l->kept)) + i;
-}
-
 /** Buffer of reassembly slot i: 64 bytes for slot 0, max_message bytes for the pool. */
 static inline uint8_t *tpp_link_rx_buf(tpp_link *l, uint32_t i) {
     uint8_t *base = (uint8_t *)l + tpp_link_off_bufs(&l->kept);

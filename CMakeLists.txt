@@ -64,10 +64,9 @@ function(tpp_core_group name)
   target_link_libraries(${name} PUBLIC ${G_DEPS} PRIVATE tpp_warnings)
 endfunction()
 
-# The internal state, its layout and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
-add_library(tpp_link_state INTERFACE)
-target_link_libraries(tpp_link_state INTERFACE tpp_link_headers)
-target_compile_definitions(tpp_link_state INTERFACE TPP_LINK_COUNTERS=${tpp_counters_value})
+# The internal state, its layout (the offsets and slot accessors are in layout.c) and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
+tpp_core_group(tpp_link_state SOURCES "${tpp_src}/link/core/layout.c" DEPS tpp_link_headers)
+target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value})
 
 # The header-only C++20 layer (tpp/link.hpp). It reads link/core/state.h to size the state block at compile time, so it needs tpp_link_state.
 add_library(tpp_link_cpp INTERFACE)

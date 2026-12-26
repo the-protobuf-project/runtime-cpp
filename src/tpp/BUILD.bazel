@@ -53,9 +53,10 @@ tpp_c_library(
     deps = [":link"],
 )
 
-# The internal state, its layout and the shared limits. Header only. TPP_LINK_COUNTERS is set for every dependent.
+# The internal state, its layout (the offsets and slot accessors are in layout.c) and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
 tpp_c_library(
     name = "link_state",
+    srcs = ["link/core/layout.c"],
     hdrs = [
         "link/core/api.h",
         "link/core/layout.h",
