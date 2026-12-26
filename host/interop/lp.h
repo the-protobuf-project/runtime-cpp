@@ -28,6 +28,18 @@ inline std::vector<std::string> Split(const std::string& line) {
   return w;
 }
 
+/// Splits a command line at single spaces into words, exactly: one space between two words, so a double space, a leading or a trailing space gives an
+/// empty word; one CR directly before the end of the line is dropped (CRLF), a CR anywhere else stays in its word. An empty line has no words.
+inline std::vector<std::string> SplitStrict(std::string line) {
+  if (!line.empty() && line.back() == '\r') line.pop_back();
+  std::vector<std::string> w;
+  if (line.empty()) return w;
+  std::size_t from = 0;
+  for (std::size_t at; (at = line.find(' ', from)) != std::string::npos; from = at + 1U) w.push_back(line.substr(from, at - from));
+  w.push_back(line.substr(from));
+  return w;
+}
+
 /// Lowercase hex of n bytes; "-" when n is 0 (a line never holds an empty word).
 inline std::string ToHex(const std::uint8_t* p, std::size_t n) {
   static const char kDigits[] = "0123456789abcdef";
@@ -62,9 +74,9 @@ inline bool FromHex(const std::string& s, std::vector<std::uint8_t>* out) {
   return true;
 }
 
-/// Parses an unsigned decimal number (digits only, at most 2^64-1); false for anything else.
+/// Parses an unsigned decimal number (digits only, leading zeros allowed, at most 2^64-1); false for anything else.
 inline bool ParseU64(const std::string& s, std::uint64_t* v) {
-  if (s.empty() || s.size() > 20U) return false;
+  if (s.empty()) return false;
   std::uint64_t x = 0;
   for (const char c : s) {
     if (c < '0' || c > '9') return false;

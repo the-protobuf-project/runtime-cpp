@@ -41,7 +41,7 @@ class PeerLink {
   PeerLink(const PeerLink&) = delete;
   /// Not assignable.
   PeerLink& operator=(const PeerLink&) = delete;
-  /// Builds a fresh link in state CLOSED (the nonce count starts again); the C result.
+  /// Builds a fresh link in state CLOSED (the nonce count starts again); the C result. A refused setup changes nothing.
   std::int32_t Init(const LinkSetup& s);
   /// True after a successful Init.
   bool ready() const { return link_ != nullptr; }
@@ -96,6 +96,10 @@ class PeerLink {
     /// The call id, once the call was accepted.
     std::uint32_t call_id;
   };
+  /// Writes the configuration of s into cfg (callbacks and user: this peer).
+  void Fill(const LinkSetup& s, tpp_link_config* cfg);
+  /// A trial build of s, thrown away at once: the C result that building it would give (nothing of this peer changes).
+  std::int32_t Probe(const LinkSetup& s);
   /// Starts the link of setup_.
   std::int32_t Build();
   /// Writes a line through the fault filter.

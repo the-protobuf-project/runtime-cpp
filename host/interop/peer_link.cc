@@ -31,7 +31,46 @@ PeerLink::~PeerLink() {
   if (link_ != nullptr) (void)tpp_link_deinit(link_);
 }
 
+void PeerLink::Fill(const LinkSetup& s, tpp_link_config* cfg) {
+  *cfg = {};
+  cfg->struct_size = sizeof(*cfg);
+  cfg->abi_version = TPP_LINK_ABI_VERSION;
+  cfg->codecs = &codec_;
+  cfg->codecs_len = 1;
+  cfg->transport_flags = s.flags;
+  cfg->mtu = s.unit;
+  const bool trailer = (s.flags & (TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) != (TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED);  // spec.md 4.2
+  cfg->max_packet = trailer ? (s.unit >= 4U ? s.unit - 4U : 0U) : s.unit;  // the CRC trailer takes 4 bytes of the unit
+  cfg->channels = s.channels;
+  cfg->max_message = s.max_message;
+  cfg->rx_slots = s.rx_slots;
+  cfg->tx_slots = s.tx_slots;
+  cfg->max_calls = s.max_calls;
+  cfg->names_count = s.ids;
+  cfg->names_digest = kNamesDigest;
+  cfg->schema_digest = kSchemaDigest;
+  cfg->user = this;
+  cfg->nonce = &PeerLink::Nonce;
+  cfg->on_message = &PeerLink::OnMessage;
+  cfg->on_request = &PeerLink::OnRequest;
+  cfg->on_event = &PeerLink::OnEvent;
+}
+
+std::int32_t PeerLink::Probe(const LinkSetup& s) {
+  tpp_link_config cfg;
+  Fill(s, &cfg);
+  const std::uint32_t size = tpp_link_state_size(&cfg);
+  if (size == 0U || (s.flags & TPP_LINK_T_BOUNDARIES) == 0U) return TPP_LINK_E_INVALID_ARGUMENT;  // datagram bindings only
+  std::vector<std::uint64_t> mem(size / 8U + 2U, 0U);
+  tpp_link* trial = nullptr;
+  const std::int32_t rc = tpp_link_init(mem.data(), size, &cfg, &trial);
+  if (rc == TPP_LINK_OK) (void)tpp_link_deinit(trial);
+  return rc;
+}
+
 std::int32_t PeerLink::Init(const LinkSetup& s) {
+  const std::int32_t rc = Probe(s);
+  if (rc != TPP_LINK_OK) return rc;  // refused: the old link, the nonce count and the open results stay as they were
   setup_ = s;
   nonces_ = 0;
   return Build();
@@ -41,29 +80,9 @@ std::int32_t PeerLink::Build() {
   if (link_ != nullptr) (void)tpp_link_deinit(link_);
   link_ = nullptr;
   refs_.clear();
-  cfg_ = {};
-  cfg_.struct_size = sizeof(cfg_);
-  cfg_.abi_version = TPP_LINK_ABI_VERSION;
-  cfg_.codecs = &codec_;
-  cfg_.codecs_len = 1;
-  cfg_.transport_flags = setup_.flags;
-  cfg_.mtu = setup_.unit;
-  cfg_.max_packet = (setup_.flags & TPP_LINK_T_INTEGRITY) != 0U ? setup_.unit : setup_.unit - 4U;  // a CRC trailer takes 4 bytes of the unit
-  cfg_.channels = setup_.channels;
-  cfg_.max_message = setup_.max_message;
-  cfg_.rx_slots = setup_.rx_slots;
-  cfg_.tx_slots = setup_.tx_slots;
-  cfg_.max_calls = setup_.max_calls;
-  cfg_.names_count = setup_.ids;
-  cfg_.names_digest = kNamesDigest;
-  cfg_.schema_digest = kSchemaDigest;
-  cfg_.user = this;
-  cfg_.nonce = &PeerLink::Nonce;
-  cfg_.on_message = &PeerLink::OnMessage;
-  cfg_.on_request = &PeerLink::OnRequest;
-  cfg_.on_event = &PeerLink::OnEvent;
+  Fill(setup_, &cfg_);
   const std::uint32_t size = tpp_link_state_size(&cfg_);
-  if (size == 0U || setup_.unit < 24U || (setup_.flags & TPP_LINK_T_BOUNDARIES) == 0U) return TPP_LINK_E_INVALID_ARGUMENT;  // datagram bindings only
+  if (size == 0U) return TPP_LINK_E_INVALID_ARGUMENT;
   mem_.assign(size / 8U + 2U, 0U);
   const std::uint32_t wire = tpp_link_wire_unit_size(&cfg_);
   tx_.assign(wire > 2048U ? wire : 2048U, 0U);
