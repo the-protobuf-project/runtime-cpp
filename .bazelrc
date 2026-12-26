@@ -3,7 +3,7 @@ common --enable_bzlmod
 build --incompatible_enable_cc_toolchain_resolution
 build --enable_platform_specific_config
 # Warnings are errors in this repository; users of the library keep the default (off).
-build --//bazel:werror=true
+build --//tools/bazel:werror=true
 common --lockfile_mode=off
 test --test_output=errors
 try-import %workspace%/user.bazelrc
@@ -12,13 +12,13 @@ try-import %workspace%/user.bazelrc
 # Hermetic LLVM (sanitizers, libFuzzer, clang-tidy): bazel test --config=hermetic //...
 build:hermetic --extra_toolchains=@llvm_toolchain//:all
 
-# Embedded targets: bazel build --config=cortex_m4 //src/tpp:tpp_link
+# Embedded targets: bazel build --config=cortex_m4 //link
 build:cortex_m4 --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m4 --platforms=//platforms:cortex_m4
+build:cortex_m4 --platforms=//tools/platforms:cortex_m4
 build:cortex_m4f --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m4f --platforms=//platforms:cortex_m4f
+build:cortex_m4f --platforms=//tools/platforms:cortex_m4f
 build:rv32imc --extra_toolchains=@riscv_none_elf//toolchain:all
-build:rv32imc --platforms=//platforms:rv32imc
+build:rv32imc --platforms=//tools/platforms:rv32imc
 # The GNU toolchains pass no optimisation flag of their own, so fastbuild would be -O0 and the sizes meaningless.
 # All three embedded configs build the core as the budget in spec.md section 13 asks: -Os, one section per function.
 build:embedded --copt=-Os
@@ -39,7 +39,7 @@ build:ubsan --features=ubsan
 build:ubsan --copt=-fno-sanitize-recover=undefined
 build:ubsan --strip=never
 
-# libFuzzer with ASan: bazel run --config=fuzz //path/to:a_fuzz_target_run (targets: //fuzz:packet_fuzz_run, //fuzz:stream_fuzz_run, //fuzz:reassembly_fuzz_run)
+# libFuzzer with ASan: bazel run --config=fuzz //path/to:a_fuzz_target_run (targets: //link/fuzz:packet_fuzz_run, //link/fuzz:stream_fuzz_run, //link/fuzz:reassembly_fuzz_run)
 build:fuzz --@rules_fuzzing//fuzzing:cc_engine=@rules_fuzzing//fuzzing/engines:libfuzzer
 build:fuzz --@rules_fuzzing//fuzzing:cc_engine_instrumentation=libfuzzer
 build:fuzz --@rules_fuzzing//fuzzing:cc_engine_sanitizer=asan

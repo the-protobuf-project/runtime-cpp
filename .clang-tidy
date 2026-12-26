@@ -16,4 +16,4 @@ Checks: >-
   -bugprone-easily-swappable-parameters,
   -cert-err33-c
 WarningsAsErrors: '*'
-HeaderFilterRegex: '^(src|tests)/'
+HeaderFilterRegex: '^[a-z_]+/(include|src|tests|drivers|fuzz|benches)/'
