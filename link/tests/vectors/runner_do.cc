@@ -33,6 +33,7 @@ void Runner::Do(const Step& s) {
     case Op::kPublish: DoPublish(s); return;
     case Op::kCall: DoCall(s); return;
     case Op::kTx: DoTx(s); return;
+    case Op::kItem: case Op::kEnd: case Op::kRitem: case Op::kConsume: case Op::kOnItem: DoStream(s); return;
     default: DoSimple(s); return;
   }
 }

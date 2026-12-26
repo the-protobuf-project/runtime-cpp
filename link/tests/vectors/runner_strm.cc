@@ -1,0 +1,29 @@
+// runner_strm.cc: the steps of streaming calls (vectors.md section 2, "Streaming calls"): each maps to one call of the C API.
+#include "bytes.h"
+#include "names.h"
+#include "runner.h"
+
+namespace linkvec {
+
+void Runner::DoStream(const Step& s) {
+  static const std::uint8_t kNone[1] = {0};  // the pointer given for an empty payload: never NULL, never read
+  const Bytes p = s.Data("payload");
+  const std::uint8_t* data = p.empty() ? kNone : p.data();
+  const std::uint32_t len = static_cast<std::uint32_t>(p.size());
+  const std::uint32_t call = static_cast<std::uint32_t>(s.Num("call"));
+  std::int32_t want = 0;
+  (void)(s.op == Op::kOnItem ? LookupHandlerResult(s.result, &want) : LookupResult(s.result, &want));
+  switch (s.op) {
+    case Op::kItem: Expect(tpp_link_send_item(link_, call, data, len, now_), want, "tpp_link_send_item"); return;
+    case Op::kRitem: Expect(tpp_link_send_ritem(link_, call, data, len, now_), want, "tpp_link_send_ritem"); return;
+    case Op::kEnd: Expect(tpp_link_end(link_, call, now_), want, "tpp_link_end"); return;
+    case Op::kConsume: {
+      const std::uint32_t side = *s.Find("side") == "caller" ? TPP_LINK_SIDE_CALLER : TPP_LINK_SIDE_CALLEE;
+      Expect(tpp_link_consume(link_, side, call, static_cast<std::uint32_t>(s.Num("n")), now_), want, "tpp_link_consume");
+      return;
+    }
+    default: item_result_ = want; return;  // on_item
+  }
+}
+
+}  // namespace linkvec

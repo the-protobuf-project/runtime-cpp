@@ -73,8 +73,11 @@ bool Parser::Line(int line, const std::string& raw) {
   if (!in_case_ && !in_macro_) {
     return Open(line, tok);
   }
-  if (tok[0] == "end") {
-    return tok.size() == 1 ? Close(line) : Fail(line, "end takes no argument");
+  if (tok[0] == "end" && tok.size() == 1) {
+    return Close(line);  // "end call=N -> RESULT" is a step of a case (streaming calls), not the end of the block
+  }
+  if (tok[0] == "end" && !in_case_) {
+    return Fail(line, "a macro holds only steps of a case; 'end' takes no argument");
   }
   if (tok[0] == "case" || tok[0] == "macro") {
     return Fail(line, "'" + tok[0] + "' inside a block: 'end' is missing");

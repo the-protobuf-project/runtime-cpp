@@ -12,7 +12,7 @@ namespace linkvec {
 /** One callback of the link, recorded in the order it happened and compared by a "got" step. */
 struct Record {
   /** Which callback it was. */
-  enum class Kind { kMessage, kRequest, kResult, kEvent };
+  enum class Kind { kMessage, kRequest, kResult, kEvent, kItem, kRitem };
   /** The callback. */
   Kind kind = Kind::kEvent;
   /** Message and request: channel. */
@@ -31,7 +31,9 @@ struct Record {
   std::uint32_t code = 0;
   /** Event: its argument. */
   std::int32_t arg = 0;
-  /** Message, request and result: the payload bytes (copied inside the callback). */
+  /** Event: its second argument (STREAM_FAILED: the status of spec.md section 7.5). */
+  std::int32_t arg2 = 0;
+  /** Item and ritem: the call id is in call. Message, request and result: the payload bytes (copied inside the callback). */
   Bytes payload;
 
   /** The record in the words of a "got" step, for example "message ch=1 id=33 ack=0 payload=0102". */

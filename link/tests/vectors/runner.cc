@@ -19,6 +19,14 @@ std::int32_t RequestThunk(void* user, const tpp_link_request* r) {
   return static_cast<Runner*>(user)->OnRequest(r);
 }
 
+std::int32_t ItemThunk(void* user, const tpp_link_item* it) {
+  return static_cast<Runner*>(user)->OnItem(it, true);
+}
+
+std::int32_t RitemThunk(void* user, const tpp_link_item* it) {
+  return static_cast<Runner*>(user)->OnItem(it, false);
+}
+
 void EventThunk(void* user, const tpp_link_event* e) {
   static_cast<Runner*>(user)->OnEvent(e);
 }
@@ -75,6 +83,9 @@ void Runner::BuildConfig() {
   cfg_.names_digest = k.digests.empty() ? 0u : k.digests.back();
   cfg_.schema_digest = k.schema;
   cfg_.codecs_len = static_cast<std::uint32_t>(codecs_.size());
+  cfg_.stream_window = static_cast<std::uint8_t>(k.stream_window);
+  cfg_.on_item = &ItemThunk;
+  cfg_.on_ritem = &RitemThunk;
   max_mtu_ = k.mtu;
 }
 
@@ -122,7 +133,7 @@ void Runner::Exec(const Step& s) {
     case Op::kClock:
       DoClock(s);  // not a doing step: it enters nothing, so the record is not checked here but before the next step that does something
       return;
-    case Op::kGotMessage: case Op::kGotRequest: case Op::kGotResult: case Op::kGotEvent:
+    case Op::kGotMessage: case Op::kGotRequest: case Op::kGotResult: case Op::kGotEvent: case Op::kGotItem: case Op::kGotRitem:
     case Op::kState: case Op::kCount: case Op::kDeadline:
       Check(s);
       return;

@@ -9,8 +9,8 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
 load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
-load(":needs.bzl", "NEEDS_CALLS", "NEEDS_STREAM")
-load(":vectors.bzl", "VECTOR_FILES")
+load(":needs.bzl", "NEEDS_CALLS", "NEEDS_STREAM", "NEEDS_STREAMING")
+load(":vectors.bzl", "NOT_RUN", "VECTOR_FILES")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -34,6 +34,7 @@ tpp_cc_library(
         "runner_cb.cc",
         "runner_check.cc",
         "runner_do.cc",
+        "runner_strm.cc",
         "step_parse.cc",
         "step_spec.cc",
     ],
@@ -94,14 +95,18 @@ tpp_cc_library(
     deps = [":linkvec"],
 )
 
-# Always on: the grammar, its errors, and that every vector file parses and is listed in vectors.bzl.
+# Always on: the grammar, its errors, and (parser_files_test.cc) that every vector file parses and is listed in vectors.bzl.
 tpp_cc_test(
     name = "parser_test",
-    srcs = ["parser_test.cc"],
+    srcs = [
+        "parser_files_test.cc",
+        "parser_test.cc",
+    ],
     data = [_ALL_VECTORS],
     env = {
         "LINKVEC_FILES": "$(rootpaths %s)" % _ALL_VECTORS,
         "LINKVEC_LISTED": " ".join(VECTOR_FILES),
+        "LINKVEC_NOT_RUN": " ".join(NOT_RUN),
     },
     deps = [":linkvec"],
 )
@@ -141,7 +146,7 @@ tpp_cc_test(
             "//link:counters_off": ["@platforms//:incompatible"],
             "//conditions:default": [],
         }) + needs_features(
-            (["calls"] if f in NEEDS_CALLS else []) + (["stream"] if f in NEEDS_STREAM else []),
+            (["calls"] if f in NEEDS_CALLS else []) + (["stream"] if f in NEEDS_STREAM else []) + (["streaming"] if f in NEEDS_STREAMING else []),
         ),
         deps = [
             ":linkvec",

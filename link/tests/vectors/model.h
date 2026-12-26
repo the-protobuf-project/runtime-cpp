@@ -52,6 +52,8 @@ struct LinkKeys {
   std::uint32_t schema = 0;
   /** Codec ids, most preferred first. */
   std::vector<std::uint8_t> codecs = {1};
+  /** Own W of HELLO (streaming calls, vectors.md section 2); 0 is a side that does not stream. */
+  std::uint32_t stream_window = 0;
 };
 
 /** The operation of one step: those that do something, kClock (sets the time, enters nothing), those that check, and the function cases. */
@@ -59,7 +61,8 @@ enum class Op {
   kRun,  ///< "run NAME": only inside the parser, replaced by the macro's steps
   kClock, kNow, kUp, kDown, kSetMtu, kNonce, kRx, kTx, kPublish, kCall, kCancel, kReply, kPing, kClose, kOnMessage, kOnRequest,
   kGotMessage, kGotRequest, kGotResult, kGotEvent, kState, kCount, kDeadline,
-  kCrc, kCobsEncode, kCobsDecode
+  kItem, kEnd, kRitem, kConsume, kOnItem, kGotItem, kGotRitem,  ///< streaming calls
+  kCrc, kCobsEncode, kCobsDecode  ///< the function cases: Parser::Close tells them by op >= kCrc
 };
 
 /** One key=value argument of a step, as written. */

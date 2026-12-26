@@ -19,9 +19,11 @@ struct Outcome {
   bool passed = false;
   /** When it failed: the one-line failure, "file:line: case NAME: step: expected X, actual Y". */
   std::string message;
+  /** When the case was not run because it is on the list of known disagreements: the reason; then passed is true. */
+  std::string skipped;
 };
 
-/** Runs one case of file. */
+/** Runs one case of file; a case on the list of known disagreements (driver.cc) is not run: passed, and skipped holds the reason. */
 Outcome RunOne(const File& file, const Case& c, const FrameApi& frame);
 
 /** Runs the cases of file in order (only the one named only when it is not empty) and returns one outcome per case run. */

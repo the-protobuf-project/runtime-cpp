@@ -16,7 +16,7 @@ const U32Key kNumbers[] = {
     {"max_calls", &LinkKeys::max_calls},     {"frag_window", &LinkKeys::frag_window},
     {"ack_timeout", &LinkKeys::ack_timeout}, {"retries", &LinkKeys::retries},
     {"reassembly_timeout", &LinkKeys::reassembly_timeout}, {"setup_timeout", &LinkKeys::setup_timeout},
-    {"names", &LinkKeys::names},
+    {"names", &LinkKeys::names},           {"stream_window", &LinkKeys::stream_window},
 };
 
 struct BoolKey {

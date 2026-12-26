@@ -41,6 +41,8 @@ class Runner {
   void OnResult(const tpp_link_result* r);
   /** The on_event handler: records the event unless the case ignores it. */
   void OnEvent(const tpp_link_event* e);
+  /** The item handler: on_item at the callee (an ITEM, side = true) or on_ritem at the caller (an RITEM); records it, returns the result set by "on_item". */
+  std::int32_t OnItem(const tpp_link_item* it, bool at_callee);
   /** The nonce source: the next value of the queue; an empty queue fails the case and returns 1. */
   std::uint32_t OnNonce();
 
@@ -65,6 +67,8 @@ class Runner {
   bool SetClock(const char* verb, std::uint64_t ms);
   /** Every other step that does something: now, up, down, set_mtu, nonce, rx, cancel, reply, ping, close, handlers. */
   void DoSimple(const Step& s);
+  /** The steps of streaming calls: item, end, ritem, consume, on_item (runner_strm.cc). */
+  void DoStream(const Step& s);
   /** Runs a step that checks: got, state, count, deadline. */
   void Check(const Step& s);
   /** The got steps: pops the oldest record and compares the keys written. */
@@ -108,6 +112,8 @@ class Runner {
   std::uint32_t max_mtu_ = 0;
   /** What on_message returns. */
   std::int32_t message_result_ = TPP_LINK_OK;
+  /** What the item handlers return. */
+  std::int32_t item_result_ = TPP_LINK_OK;
   /** What on_request returns. */
   std::int32_t request_result_ = TPP_LINK_OK;
   /** True when on_request replies inside the handler. */

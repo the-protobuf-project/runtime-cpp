@@ -16,7 +16,10 @@ std::string Record::Describe() const {
     case Kind::kResult:
       return "result call=" + std::to_string(call) + " status=" + std::to_string(status) + pl;
     case Kind::kEvent:
-      return "event " + EventName(code) + " arg=" + EventArgText(code, arg);
+      return "event " + EventName(code) + " arg=" + EventArgText(code, arg) +
+             (code == TPP_LINK_EV_STREAM_FAILED ? " status=" + std::to_string(arg2) : "");
+    case Kind::kItem: return "item call=" + std::to_string(call) + pl;
+    case Kind::kRitem: return "ritem call=" + std::to_string(call) + pl;
   }
   return "?";
 }

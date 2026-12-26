@@ -78,7 +78,23 @@ void Runner::OnEvent(const tpp_link_event* e) {
   r.kind = Record::Kind::kEvent;
   r.code = e->code;
   r.arg = e->arg;
+  r.arg2 = e->arg2;
   records_.push_back(r);
+}
+
+std::int32_t Runner::OnItem(const tpp_link_item* it, bool at_callee) {
+  if (!Covers(it, it != nullptr ? it->struct_size : 0u)) {
+    Fail("on_item: NULL or too small tpp_link_item");
+    return TPP_LINK_OK;
+  }
+  Record r;
+  r.kind = at_callee ? Record::Kind::kItem : Record::Kind::kRitem;
+  r.channel = it->channel;
+  r.call = it->call_id;
+  if (CopyPayload(it->payload, it->payload_len, "on_item", &r.payload)) {
+    records_.push_back(r);
+  }
+  return item_result_;
 }
 
 std::uint32_t Runner::OnNonce() {

@@ -162,6 +162,18 @@ int32_t tpp_link_reply(tpp_link*, uint32_t, int32_t, const uint8_t* payload, uin
   return Enter("reply", now, linkvec::Bytes(payload, payload + len));
 }
 
+int32_t tpp_link_send_item(tpp_link*, uint32_t, const uint8_t* payload, uint32_t len, uint64_t now) {
+  return Enter("item", now, linkvec::Bytes(payload, payload + len));
+}
+
+int32_t tpp_link_end(tpp_link*, uint32_t, uint64_t now) { return Enter("end", now); }
+
+int32_t tpp_link_send_ritem(tpp_link*, uint32_t, const uint8_t* payload, uint32_t len, uint64_t now) {
+  return Enter("ritem", now, linkvec::Bytes(payload, payload + len));
+}
+
+int32_t tpp_link_consume(tpp_link*, uint32_t, uint32_t, uint32_t, uint64_t now) { return Enter("consume", now); }
+
 int32_t tpp_link_ping(tpp_link*, void* user, void (*on_result)(void*, const tpp_link_result*), uint64_t now) {
   linkvec::fake::SetResultCallback(on_result, user);
   return Enter("ping", now);

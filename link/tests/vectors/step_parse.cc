@@ -17,6 +17,10 @@ bool CheckNames(const Spec& spec, Step* st, std::string* error) {
         *error = "unknown event '" + st->pos + "'";
         return false;
       }
+      if (st->Find("status") != nullptr && st->pos != "STREAM_FAILED") {
+        *error = "event " + st->pos + ": status is only for STREAM_FAILED";
+        return false;
+      }
       const std::string* arg = st->Find("arg");
       if (arg != nullptr && (!EventTakesArg(st->pos) || !LookupEventArg(st->pos, *arg, &v))) {
         *error = "event " + st->pos + ": bad or unexpected arg '" + *arg + "'";
@@ -47,7 +51,11 @@ bool CheckNames(const Spec& spec, Step* st, std::string* error) {
     default:
       break;
   }
-  const bool handler = spec.op == Op::kOnMessage || spec.op == Op::kOnRequest;  // only a handler may answer MALFORMED
+  const bool handler = spec.op == Op::kOnMessage || spec.op == Op::kOnRequest || spec.op == Op::kOnItem;  // only a handler may answer MALFORMED
+  if (spec.op == Op::kConsume && *st->Find("side") != "caller" && *st->Find("side") != "callee") {
+    *error = "consume: side is caller or callee, got '" + *st->Find("side") + "'";
+    return false;
+  }
   if (spec.arrow == Ty::kName && !(handler ? LookupHandlerResult(st->result, &v) : LookupResult(st->result, &v))) {
     *error = "unknown RESULT '" + st->result + "'";
     return false;

@@ -44,6 +44,8 @@ const NameValue kEvents[] = {
     {"ESTABLISHED_NOT_OPEN", TPP_LINK_EV_NOT_OPEN},
     {"CALL_CANCELLED", TPP_LINK_EV_CALL_CANCELLED},
     {"CALL_EXPIRED", TPP_LINK_EV_CALL_EXPIRED},
+    {"REQUEST_END", TPP_LINK_EV_REQUEST_END},
+    {"STREAM_FAILED", TPP_LINK_EV_STREAM_FAILED},
 };
 
 // Causes of SESSION_LOST (spec 8.7). LOCAL_CLOSE has no code: Link raises no event for it.
@@ -122,7 +124,8 @@ std::string EventName(std::uint32_t code) {
 
 bool EventTakesArg(const std::string& event) {
   return event == "OPEN" || event == "ESTABLISHED_NOT_OPEN" || event == "SESSION_LOST" || event == "CALL_CANCELLED" ||
-         event == "CALL_EXPIRED";
+         event == "CALL_EXPIRED" ||
+         event == "REQUEST_END" || event == "STREAM_FAILED";
 }
 
 bool LookupEventArg(const std::string& event, const std::string& text, std::int32_t* value) {
@@ -133,7 +136,7 @@ bool LookupEventArg(const std::string& event, const std::string& text, std::int3
     return Find(kCauses, text, value);
   }
   std::uint32_t n = 0;
-  if ((event == "OPEN" || event == "CALL_CANCELLED" || event == "CALL_EXPIRED") && ParseDec32(text, &n) && n <= INT32_MAX) {
+  if ((event == "OPEN" || event == "CALL_CANCELLED" || event == "CALL_EXPIRED" || event == "REQUEST_END" || event == "STREAM_FAILED") && ParseDec32(text, &n) && n <= INT32_MAX) {
     *value = static_cast<std::int32_t>(n);
     return true;
   }

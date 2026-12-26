@@ -92,6 +92,9 @@ void Runner::CheckEvent(const Step& s, const Record& r, std::vector<std::string>
   if (arg != nullptr && LookupEventArg(s.pos, *arg, &want_arg) && want_arg != r.arg) {
     diffs->push_back(Diff("arg", *arg, EventArgText(r.code, r.arg)));
   }
+  if (s.Find("status") != nullptr && s.Num("status") != static_cast<std::uint64_t>(r.arg2)) {
+    diffs->push_back(Diff("status", *s.Find("status"), Num(static_cast<std::uint32_t>(r.arg2))));
+  }
 }
 
 void Runner::CheckGot(const Step& s) {
@@ -104,6 +107,8 @@ void Runner::CheckGot(const Step& s) {
   const Record::Kind kind = s.op == Op::kGotMessage ? Record::Kind::kMessage
                             : s.op == Op::kGotRequest ? Record::Kind::kRequest
                             : s.op == Op::kGotResult  ? Record::Kind::kResult
+                            : s.op == Op::kGotItem    ? Record::Kind::kItem
+                            : s.op == Op::kGotRitem   ? Record::Kind::kRitem
                                                       : Record::Kind::kEvent;
   std::vector<std::string> diffs;
   if (r.kind != kind) {
