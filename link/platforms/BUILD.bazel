@@ -64,6 +64,22 @@ tpp_c_library(
     deps = ["//link:headers"],
 )
 
+# The sockets port of the board (api.md section 7.1): stacks/sockets/posix.h for a computer. The define TPP_SOCKETS_H is how the UDP driver, one source for
+# every stack, finds the header; it reaches every target that depends on this one.
+tpp_c_library(
+    name = "current_sockets",
+    hdrs = select({
+        ":is_host": ["stacks/sockets/posix.h"],
+        "//conditions:default": [],
+    }),
+    defines = select({
+        ":is_host": ["TPP_SOCKETS_H=\\\"link/platforms/stacks/sockets/posix.h\\\""],
+        "//conditions:default": [],
+    }),
+    target_compatible_with = _HOST_ONLY,
+    visibility = ["//visibility:public"],
+)
+
 # board.c again, each time with another source in place of /dev/urandom and its function under another name: a source that fails.
 [
     tpp_c_library(

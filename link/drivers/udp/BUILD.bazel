@@ -19,6 +19,7 @@ tpp_c_library(
         "//link:headers",
         "//link/drivers/conn",
         "//link/platforms:current_board",
+        "//link/platforms:current_sockets",
     ],
 )
 
@@ -40,6 +41,18 @@ tpp_cc_test(
     name = "udp_test",
     size = "small",
     srcs = ["udp_test.cc"],
+    tags = ["local"],
+    deps = [
+        ":udp",
+        "//link/tests/support",
+    ],
+)
+
+# A datagram that fills the room is dropped, one that is exactly the room is handed on whole: no stack flags a cut datagram.
+tpp_cc_test(
+    name = "cut_test",
+    size = "small",
+    srcs = ["cut_test.cc"],
     tags = ["local"],
     deps = [
         ":udp",

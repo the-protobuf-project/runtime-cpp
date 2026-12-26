@@ -3,8 +3,10 @@
  * A non-blocking UDP socket to one peer (IPv4), as a transport (api.md section 7). Units are datagrams of at most
  * TPP_HOST_UDP_MTU bytes. Facts stated: BOUNDARIES only. UDP loses, repeats and reorders, and its checksum is
  * optional and weak, so INTEGRITY, ORDERED and RELIABLE are not claimed. The socket is connected to the peer, so
- * the kernel drops datagrams from any other address. A datagram longer than the receive buffer is dropped and
- * counted, never cut. No allocation; the struct lives in caller memory.
+ * the stack drops datagrams from any other address. A datagram longer than the receive buffer (or than TPP_HOST_UDP_MTU) is dropped and
+ * counted, never cut: no stack is asked to flag a cut datagram, receive reads one byte more than the room and drops a datagram that fills it. The calls
+ * to the system are the tpp_sock_* of the sockets port that the build names (TPP_SOCKETS_H), so the one source serves a computer and lwIP.
+ * No allocation; the struct lives in caller memory.
  */
 #ifndef TPP_HOST_UDP_UDP_H_
 #define TPP_HOST_UDP_UDP_H_

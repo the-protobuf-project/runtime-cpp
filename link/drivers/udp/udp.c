@@ -1,16 +1,10 @@
-/* Non-blocking UDP transport to one peer; see udp.h. */
-#define _POSIX_C_SOURCE 200809L
-#include "link/drivers/udp/udp.h"
+/* Non-blocking UDP transport to one peer; see udp.h. One source for every stack: the build names the header of the sockets port (TPP_SOCKETS_H, api.md
+   section 7.1: stacks/sockets/posix.h or lwip.h), which gives the tpp_sock_* calls and the TPP_SOCK_* errno names, and this file uses nothing else of the system. */
+#include TPP_SOCKETS_H
 
-#include <arpa/inet.h>
-#include <errno.h>
-#include <fcntl.h>
-#include <netinet/in.h>
 #include <string.h>
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <sys/uio.h>
-#include <unistd.h>
+
+#include "link/drivers/udp/udp.h"
 
 /* Datagrams dropped or skipped inside one receive call before it reports "nothing now". */
 #define SKIP_LIMIT 64
@@ -19,8 +13,8 @@
 static int make_addr(struct sockaddr_in *a, const char *ip, uint16_t port) {
     memset(a, 0, sizeof *a);
     a->sin_family = AF_INET;
-    a->sin_port = htons(port);
-    return inet_pton(AF_INET, ip, &a->sin_addr) == 1 ? 0 : -1;
+    a->sin_port = tpp_sock_htons(port);
+    return tpp_sock_inet_pton(AF_INET, ip, &a->sin_addr) == 1 ? 0 : -1;
 }
 
 int32_t tpp_host_udp_open(tpp_host_udp *u, const char *bind_ip, uint16_t port, uint32_t mtu) {
@@ -34,15 +28,15 @@ int32_t tpp_host_udp_open(tpp_host_udp *u, const char *bind_ip, uint16_t port, u
     if (make_addr(&a, bind_ip != NULL ? bind_ip : "127.0.0.1", port) != 0) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    int fd = tpp_sock_socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0) {
-        u->last_errno = errno;
+        u->last_errno = tpp_sock_errno();
         return TPP_LINK_E_BAD_STATE;
     }
-    int flags = fcntl(fd, F_GETFL, 0);
-    if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) != 0 || bind(fd, (struct sockaddr *)&a, sizeof a) != 0) {
-        u->last_errno = errno;
-        close(fd);
+    int flags = tpp_sock_fcntl(fd, TPP_SOCK_F_GETFL, 0);
+    if (flags < 0 || tpp_sock_fcntl(fd, TPP_SOCK_F_SETFL, flags | TPP_SOCK_O_NONBLOCK) != 0 || tpp_sock_bind(fd, (struct sockaddr *)&a, sizeof a) != 0) {
+        u->last_errno = tpp_sock_errno();
+        tpp_sock_close(fd);
         return TPP_LINK_E_BAD_STATE;
     }
     u->fd = fd;
@@ -52,10 +46,10 @@ int32_t tpp_host_udp_open(tpp_host_udp *u, const char *bind_ip, uint16_t port, u
 uint16_t tpp_host_udp_port(const tpp_host_udp *u) {
     struct sockaddr_in a;
     socklen_t n = (socklen_t)sizeof a;
-    if (u == NULL || u->fd < 0 || getsockname(u->fd, (struct sockaddr *)&a, &n) != 0 || a.sin_family != AF_INET) {
+    if (u == NULL || u->fd < 0 || tpp_sock_getsockname(u->fd, (struct sockaddr *)&a, &n) != 0 || a.sin_family != AF_INET) {
         return 0u;
     }
-    return ntohs(a.sin_port);
+    return tpp_sock_ntohs(a.sin_port);
 }
 
 int32_t tpp_host_udp_connect(tpp_host_udp *u, const char *peer_ip, uint16_t peer_port) {
@@ -66,8 +60,8 @@ int32_t tpp_host_udp_connect(tpp_host_udp *u, const char *peer_ip, uint16_t peer
     if (u->fd < 0) {
         return TPP_LINK_E_BAD_STATE;
     }
-    if (connect(u->fd, (struct sockaddr *)&a, sizeof a) != 0) {
-        u->last_errno = errno;
+    if (tpp_sock_connect(u->fd, (struct sockaddr *)&a, sizeof a) != 0) {
+        u->last_errno = tpp_sock_errno();
         return TPP_LINK_E_BAD_STATE;
     }
     u->connected = 1;
@@ -76,7 +70,7 @@ int32_t tpp_host_udp_connect(tpp_host_udp *u, const char *peer_ip, uint16_t peer
 
 void tpp_host_udp_close(tpp_host_udp *u) {
     if (u != NULL && u->fd >= 0) {
-        close(u->fd);
+        tpp_sock_close(u->fd);
         u->fd = -1;
         u->connected = 0;
     }
@@ -91,22 +85,24 @@ static int32_t udp_send(void *user, const uint8_t *unit, uint32_t len) {
     if (u->fd < 0 || !u->connected) {
         return TPP_LINK_E_BAD_STATE;
     }
-    ssize_t n = send(u->fd, unit, len, 0);
+    ssize_t n = tpp_sock_send(u->fd, unit, len, 0);
     if (n >= 0) {
         return TPP_LINK_OK;
     }
-    int e = errno;
-    if (e == EAGAIN || e == EWOULDBLOCK || e == ENOBUFS || e == EINTR) {
+    int e = tpp_sock_errno();
+    if (e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK || e == TPP_SOCK_ENOBUFS || e == TPP_SOCK_ENOMEM || e == TPP_SOCK_EINTR) {
         return TPP_LINK_E_WOULD_BLOCK;
     }
-    if (e == ECONNREFUSED || e == EHOSTUNREACH || e == ENETUNREACH) {
+    if (e == TPP_SOCK_ECONNREFUSED || e == TPP_SOCK_EHOSTUNREACH || e == TPP_SOCK_ENETUNREACH) {
         return TPP_LINK_OK;
     }
     u->last_errno = e;
     return TPP_LINK_E_BAD_STATE;
 }
 
-/* One datagram in. Empty and oversize datagrams are dropped and counted; *len = 0 when nothing is waiting. */
+/* One datagram in. Empty and oversize datagrams are dropped and counted; *len = 0 when nothing is waiting. No stack is asked to flag a cut datagram
+   (recv cuts without a word): the datagram is read into a scratch one byte longer than the room there is (the buffer, at most one unit), and one that fills the
+   scratch was longer than the room: it is dropped, never handed on cut. */
 static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_udp *u = (tpp_host_udp *)user;
     if (u == NULL || len == NULL || buf == NULL || cap == 0u) {
@@ -116,29 +112,27 @@ static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len
     if (u->fd < 0) {
         return TPP_LINK_E_BAD_STATE;
     }
+    uint8_t scratch[TPP_HOST_UDP_MTU + 1u];
+    const uint32_t room = cap < TPP_HOST_UDP_MTU ? cap : TPP_HOST_UDP_MTU;
     for (int i = 0; i < SKIP_LIMIT; i++) {
-        struct iovec iov = {buf, cap};
-        struct msghdr m;
-        memset(&m, 0, sizeof m);
-        m.msg_iov = &iov;
-        m.msg_iovlen = 1;
-        ssize_t n = recvmsg(u->fd, &m, 0);
+        ssize_t n = tpp_sock_recv(u->fd, scratch, room + 1u, 0);
         if (n < 0) {
-            int e = errno;
-            if (e == EAGAIN || e == EWOULDBLOCK) {
+            int e = tpp_sock_errno();
+            if (e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK) {
                 return TPP_LINK_OK;
             }
-            if (e == EINTR || e == ECONNREFUSED || e == EHOSTUNREACH || e == ENETUNREACH) {
+            if (e == TPP_SOCK_EINTR || e == TPP_SOCK_ECONNREFUSED || e == TPP_SOCK_EHOSTUNREACH || e == TPP_SOCK_ENETUNREACH) {
                 continue;
             }
             u->last_errno = e;
             return TPP_LINK_E_BAD_STATE;
         }
-        if ((m.msg_flags & MSG_TRUNC) != 0 || (uint64_t)n > cap) {
+        if ((uint64_t)n > room) {
             u->oversize_drops++;
         } else if (n == 0) {
             u->empty_drops++;
         } else {
+            memcpy(buf, scratch, (size_t)n);
             *len = (uint32_t)n;
             return TPP_LINK_OK;
         }

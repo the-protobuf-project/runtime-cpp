@@ -2,6 +2,9 @@
 # when TPP_LINK_BOARD is host; the paths are those of link/platforms, and tpp_link_platform is defined there. A new board writes its own file of this name.
 tpp_link_platform(tpp_link_os SOURCES os/posix/os.c)
 tpp_link_platform(tpp_link_board SOURCES boards/host/board.c INCLUDES "${CMAKE_CURRENT_SOURCE_DIR}/boards/host")
+# The stack ports of a computer (api.md section 7.1): its sockets, which the UDP driver reaches through the header that this define names, and its termios UARTs.
+add_library(tpp_link_sockets INTERFACE)
+target_compile_definitions(tpp_link_sockets INTERFACE "TPP_SOCKETS_H=\"link/platforms/stacks/sockets/posix.h\"")
 
 if(TPP_BUILD_TESTS)
   find_package(Threads REQUIRED)

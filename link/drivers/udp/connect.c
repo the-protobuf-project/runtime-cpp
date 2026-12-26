@@ -1,15 +1,10 @@
-/* The factories of the UDP driver; see connect.h. */
-#define _POSIX_C_SOURCE 200809L
-#include "link/drivers/udp/connect.h"
+/* The factories of the UDP driver; see connect.h. The calls to the system are those of the sockets port that the build names (TPP_SOCKETS_H). */
+#include TPP_SOCKETS_H
 
-#include <errno.h>
-#include <fcntl.h>
 #include <string.h>
-#include <sys/socket.h>
-#include <sys/types.h>
-#include <unistd.h>
 
 #include "board.h"
+#include "link/drivers/udp/connect.h"
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_host_udp) <= TPP_LINK_CONN_SLOT_BYTES, "the state of the UDP driver fits the slot of a conn");
 
@@ -88,9 +83,9 @@ static int32_t borrow(tpp_host_udp *u, int socket, uint32_t mtu) {
     socklen_t n = (socklen_t)sizeof type;
     char peer[128];
     socklen_t peer_n = (socklen_t)sizeof peer;
-    int fl = socket < 0 ? -1 : fcntl(socket, F_GETFL, 0);
-    if (fl < 0 || (fl & O_NONBLOCK) == 0 || getsockopt(socket, SOL_SOCKET, SO_TYPE, &type, &n) != 0 || type != SOCK_DGRAM ||
-        getpeername(socket, (struct sockaddr *)peer, &peer_n) != 0) {
+    int fl = socket < 0 ? -1 : tpp_sock_fcntl(socket, TPP_SOCK_F_GETFL, 0);
+    if (fl < 0 || (fl & TPP_SOCK_O_NONBLOCK) == 0 || tpp_sock_getsockopt(socket, SOL_SOCKET, SO_TYPE, &type, &n) != 0 || type != SOCK_DGRAM ||
+        tpp_sock_getpeername(socket, (struct sockaddr *)peer, &peer_n) != 0) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     memset(u, 0, sizeof *u);
