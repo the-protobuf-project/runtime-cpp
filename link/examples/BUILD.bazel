@@ -71,3 +71,40 @@ tpp_cc_test(
         "//link/drivers/memory:cpp",
     ],
 )
+
+# The three shapes of streaming calls (spec.md section 7.7), one short program each over a wire in memory. Each is a program to run and a test that it exits with 0.
+tpp_cc_library(
+    name = "streams_contract",
+    hdrs = ["streams/contract.hpp"],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        "//link",
+        "//link:cpp",
+        "//link/drivers/memory:cpp",
+    ],
+)
+
+[
+    [
+        cc_binary(
+            name = "streams_" + name,
+            srcs = ["streams/" + name + ".cc"],
+            cxxopts = CXX_OPTS,
+            target_compatible_with = needs_features(["streaming"]),
+            deps = [":streams_contract"],
+        ),
+        cc_test(
+            name = "streams_" + name + "_test",
+            size = "small",
+            srcs = ["streams/" + name + ".cc"],
+            cxxopts = CXX_OPTS,
+            target_compatible_with = needs_features(["streaming"]),
+            deps = [":streams_contract"],
+        ),
+    ]
+    for name in [
+        "sum",
+        "count",
+        "double",
+    ]
+]
