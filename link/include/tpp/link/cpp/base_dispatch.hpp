@@ -40,7 +40,7 @@ inline std::int32_t LinkBase::on_request_c(void* u, const tpp_link_request* r) {
 /** The definition of LinkBase::on_event_c (documented in base.hpp). */
 inline void LinkBase::on_event_c(void* u, const tpp_link_event* e) {
   LinkBase& self = *static_cast<LinkBase*>(u);
-  if (self.ev_fn_ != nullptr) self.ev_fn_(self.ev_data_, Event{static_cast<Ev>(e->code), e->arg});
+  if (self.ev_fn_ != nullptr) self.ev_fn_(self.ev_data_, Event{static_cast<Ev>(e->code), e->arg, e->arg2});
 }
 
 /** The definition of LinkBase::nonce_c (documented in base.hpp). */

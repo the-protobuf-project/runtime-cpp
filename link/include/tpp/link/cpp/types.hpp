@@ -10,6 +10,7 @@
 #include <initializer_list>
 
 #include "tpp/link.h"
+#include "tpp/link/core/options.h"
 
 namespace tpp::link {
 
@@ -28,6 +29,9 @@ struct Limits {
   std::uint32_t handlers = 8;      ///< Entries of the handler table (on, serve and retire), 0..255.
   bool stream = false;             ///< True reserves the frame buffer of a byte-stream transport (Facts::boundaries false).
   std::uint32_t scratch = 0;       ///< Bytes of the encode buffer, 0 = max_message. A payload that does not encode into it is TooLarge.
+  std::uint32_t stream_window = 4; ///< The window W of streaming calls (spec.md section 7.7), 0..15; above TPP_LINK_STREAM_WINDOW_MAX it is that; 0 turns streaming off.
+  /** The window the link asks for: stream_window cut to TPP_LINK_STREAM_WINDOW_MAX, which is 0 in a build without streaming (TPP_LINK_STREAMING 0). */
+  constexpr std::uint32_t window() const { return stream_window < TPP_LINK_STREAM_WINDOW_MAX ? stream_window : TPP_LINK_STREAM_WINDOW_MAX; }
   /** True when every field is in the range the C core accepts. */
   constexpr bool valid() const {
     return max_packet >= 20 && max_packet <= 65535 && mtu >= 20 && mtu <= 65535 && channels >= 1 && channels <= 16 &&
@@ -114,6 +118,41 @@ struct Method {
   std::uint32_t channel;  ///< Channel 1..channels-1.
 };
 
+/** A method with a request stream and one reply (spec.md section 7.7): the REQUEST has no payload, then one ITEM per Item and an END, then the REPLY holds Rep. */
+template <class Item, class Rep>
+struct RequestStreamMethod {
+  std::uint32_t id;       ///< Message id, 32...
+  std::uint32_t channel;  ///< Channel 1..channels-1; a long stream should have one of its own (spec.md section 7.7).
+};
+
+/** A method with one request and a reply stream: the REQUEST holds Req, then one RITEM per Item, then the REPLY has no payload (status Ok). */
+template <class Req, class Item>
+struct ReplyStreamMethod {
+  std::uint32_t id;       ///< Message id, 32...
+  std::uint32_t channel;  ///< Channel 1..channels-1.
+};
+
+/** A method with a request stream of ReqItem and a reply stream of RepItem: the REQUEST has no payload, ITEMs and an END go one way, RITEMs the other, the REPLY has no payload. */
+template <class ReqItem, class RepItem>
+struct BothStreamsMethod {
+  std::uint32_t id;       ///< Message id, 32...
+  std::uint32_t channel;  ///< Channel 1..channels-1.
+};
+
+/** The two ends of a call, as the side of consume: the caller (the calls it issued) or the callee (the calls it serves). */
+enum class Side : std::uint32_t {
+  Caller = TPP_LINK_SIDE_CALLER,  ///< The caller: consumes the RITEMs of its calls.
+  Callee = TPP_LINK_SIDE_CALLEE,  ///< The callee: consumes the ITEMs of the calls it serves.
+};
+
+/** What a handler of a streaming call is told, in the order it can happen. */
+enum class Step : std::uint8_t {
+  Start,   ///< The REQUEST arrived (a request stream has no payload in it); the handler may refuse it with Busy.
+  Item,    ///< One item arrived; Ok means taken, and the layer consumes it.
+  End,     ///< The caller closed the request stream (Ev::RequestEnd): the handler now replies.
+  Failed,  ///< An RITEM or a grant ended with a status other than Ok (Ev::StreamFailed): the handler decides, normally with a reply.
+};
+
 /** The session state (TPP_LINK_STATE_*). */
 enum class State : std::uint32_t {
   Closed = TPP_LINK_STATE_CLOSED,                ///< No session.
@@ -134,12 +173,15 @@ enum class Ev : std::uint32_t {
   NotOpen = TPP_LINK_EV_NOT_OPEN,               ///< ESTABLISHED, never OPEN; arg = the final status.
   CallCancelled = TPP_LINK_EV_CALL_CANCELLED,   ///< The caller cancelled a call being served; arg = call id.
   CallExpired = TPP_LINK_EV_CALL_EXPIRED,       ///< The deadline of a call being served passed; arg = call id.
+  RequestEnd = TPP_LINK_EV_REQUEST_END,         ///< The caller closed the request stream of a call being served; arg = call id.
+  StreamFailed = TPP_LINK_EV_STREAM_FAILED,     ///< An item or a grant of a call being served failed; arg = call id, arg2 = the status (Rpc).
 };
 
 /** What on_event receives. */
 struct Event {
-  Ev code;             ///< Which event.
-  std::int32_t arg;    ///< Its argument (see Ev).
+  Ev code;                  ///< Which event.
+  std::int32_t arg;         ///< Its argument (see Ev).
+  std::int32_t arg2 = 0;    ///< Its second argument, 0 unless Ev says (Ev::StreamFailed).
 };
 
 }  // namespace tpp::link

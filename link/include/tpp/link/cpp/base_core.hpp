@@ -49,6 +49,7 @@ inline void LinkBase::start(const Limits& l, const Config& cfg, const Facts& f, 
   c.retries = cfg.timers.retries;
   c.reassembly_timeout_ms = cfg.timers.reassembly_timeout_ms;
   c.setup_timeout_ms = cfg.timers.setup_timeout_ms;
+  c.stream_window = l.window();
   c.names_count = cfg.names.count;
   c.names_digest = cfg.names.digest;
   c.schema_digest = cfg.schema_digest;

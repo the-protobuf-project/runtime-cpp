@@ -45,6 +45,7 @@ cc_library(
         "limits_test",
         "open_test",
         "size_test",
+        "stream_window_test",
         "topic_test",
     ]
 ]
