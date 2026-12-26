@@ -26,6 +26,13 @@ jobs:
         with:
           repository: the-protobuf-project/link
           path: link
+      - name: Test against that checkout, not the pinned commit
+        run: echo 'common --override_module=tpp_link=%workspace%/../link' > user.bazelrc
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Diagrams are what their sources make
+        run: node docs/assets/kit/render.ts docs/assets --check
       - name: 200-line limit (every member, tools, and the rest of the repository)
         run: tools/check_line_limit.sh
       - name: Doc comments on headers (every member and tools)
@@ -56,5 +63,7 @@ jobs:
         with:
           repository: the-protobuf-project/link
           path: link
+      - name: Test against that checkout, not the pinned commit
+        run: echo 'common --override_module=tpp_link=%workspace%/../link' > user.bazelrc
       - name: clang-tidy over every C and C++ target of every member (the fuzz packages too)
         run: bazelisk build --config=tidy --keep_going //...

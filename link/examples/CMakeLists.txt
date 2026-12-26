@@ -1,0 +1,10 @@
+# The examples: programs that exit with 0 when they worked, so ctest runs them too.
+if(TPP_LINK_CALLS)
+  add_executable(thermometer thermometer.cc)
+  target_include_directories(thermometer PRIVATE "${TPP_REPO_ROOT}")
+  target_compile_options(thermometer PRIVATE -fno-exceptions -fno-rtti)
+  target_link_libraries(thermometer PRIVATE tpp_link tpp_link_cpp tpp_link_udp tpp_link_warnings)
+  if(TPP_BUILD_TESTS)
+    add_test(NAME example_thermometer COMMAND thermometer)
+  endif()
+endif()

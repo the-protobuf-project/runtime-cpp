@@ -157,6 +157,7 @@ endif()
 
 add_subdirectory(drivers)
 add_subdirectory(benches)
+add_subdirectory(examples)
 
 if(TPP_BUILD_TESTS)
   add_subdirectory(tests)

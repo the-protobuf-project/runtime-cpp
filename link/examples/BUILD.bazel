@@ -1,0 +1,41 @@
+"""Examples of Link. Each one is a program to run and, as NAME_test, a test that it exits with 0."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+load("//link:options.bzl", "needs_features")
+load("//tools/bazel:language.bzl", "CXX_OPTS")
+
+package(default_visibility = ["//link:member"])
+
+cc_library(
+    name = "udp",
+    hdrs = ["udp.hpp"],
+    deps = [
+        "//link:cpp",
+        "//link/drivers/udp",
+    ],
+)
+
+_DEPS = [
+    ":udp",
+    "//link",
+    "//link:cpp",
+]
+
+cc_binary(
+    name = "thermometer",
+    srcs = ["thermometer.cc"],
+    cxxopts = CXX_OPTS,
+    target_compatible_with = needs_features(["calls"]),
+    deps = _DEPS,
+)
+
+# Opens UDP sockets on 127.0.0.1, hence "local".
+cc_test(
+    name = "thermometer_test",
+    size = "small",
+    srcs = ["thermometer.cc"],
+    cxxopts = CXX_OPTS,
+    tags = ["local"],
+    target_compatible_with = needs_features(["calls"]),
+    deps = _DEPS,
+)

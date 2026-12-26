@@ -32,5 +32,7 @@ jobs:
         with:
           repository: the-protobuf-project/link
           path: link
+      - name: Test against that checkout, not the pinned commit
+        run: echo 'common --override_module=tpp_link=%workspace%/../link' > user.bazelrc
       - name: Unit and host tests
         run: bazelisk test --config=hermetic //...

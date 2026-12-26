@@ -1,5 +1,6 @@
 # Bazel
 /bazel-*
+/user.bazelrc
 # The lockfile differs between Bazel 8 and 9, so it is not used (see .bazelrc).
 /MODULE.bazel.lock
 # CMake and other build output

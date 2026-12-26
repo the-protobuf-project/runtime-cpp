@@ -17,11 +17,13 @@ bazel_dep(name = "toolchains_riscv_gnu", version = "1.0.0")
 
 bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
 
-# The sibling repository with the test vectors, for the tests of link/ only.
+# The repository with the test vectors, for the tests of link/ only. To test against a checkout beside this one, put
+# "common --override_module=tpp_link=%workspace%/../link" in user.bazelrc.
 bazel_dep(name = "tpp_link", version = "0.0.0", dev_dependency = True)
-local_path_override(
+git_override(
     module_name = "tpp_link",
-    path = "../link",
+    commit = "48f5e78341903e8c907144ce73ba8140e4de337f",
+    remote = "https://github.com/the-protobuf-project/link.git",
 )
 
 # Both GNU toolchain modules call the cc_common and CcToolchainConfigInfo globals
