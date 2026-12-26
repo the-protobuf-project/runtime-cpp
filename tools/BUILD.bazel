@@ -55,6 +55,7 @@ _CORE_LIBS = [
     "//src/tpp:link_io",
     "//src/tpp:link_packet",
     "//src/tpp:link_session",
+    "//src/tpp:link_state",
     "//src/tpp:tpp_link",
 ]
 
