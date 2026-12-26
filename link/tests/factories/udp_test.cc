@@ -1,4 +1,7 @@
-// What udp::Connect does with the defaults of its Options: the wildcard as the local address, so that the route to the peer picks it.
+// What udp::Connect does with the defaults of its Options (the wildcard as the local address, so that the route to the peer picks it) and what unit sizes
+// the UDP factories carry.
+#include <unistd.h>
+
 #include <string>
 
 #include "gtest/gtest.h"
@@ -30,6 +33,24 @@ TEST(UdpFactory, ConnectWithoutABindAddressBindsTheWildcardAndTheRoutePicksTheLo
   ASSERT_TRUE(udp::Connect(s, to.c_str(), kConfig, udp::Options{.bind_address = nullptr}));
   EXPECT_EQ(host_test::LocalAddressOf(Fd(s)), here);
   s.release();
+  tpp_host_udp_close(&peer);
+}
+
+// Spec 4.5: unit 24..1400 bytes. The edges are carried and so is the default; the neighbours of the edges are Unsupported. Connect and Use alike.
+TEST(UdpFactory, AUnitSizeOf24To1400IsCarriedAndTheNeighboursOfTheEdgesAreUnsupported) {
+  tpp_host_udp peer;
+  ASSERT_EQ(tpp_host_udp_open(&peer, nullptr, 0, 0), TPP_LINK_OK);
+  const std::string to = "127.0.0.1:" + std::to_string(tpp_host_udp_port(&peer));
+  Storage<kLimits> s;
+  for (const std::uint32_t mtu : {0U, 1U, 19U, 20U, 23U, 24U, 25U, 244U, 1399U, 1400U, 1401U, 65535U}) {
+    const Status want = mtu == 0 || (mtu >= 24 && mtu <= 1400) ? Status::Ok : Status::Unsupported;
+    EXPECT_EQ(udp::Connect(s, to.c_str(), kConfig, udp::Options{.mtu = mtu}).status(), want) << mtu;
+    s.release();
+    const int fd = host_test::ConnectedUdpSocket(tpp_host_udp_port(&peer));
+    EXPECT_EQ(udp::Use(s, fd, kConfig, udp::Options{.mtu = mtu}).status(), want) << mtu;
+    s.release();
+    close(fd);
+  }
   tpp_host_udp_close(&peer);
 }
 

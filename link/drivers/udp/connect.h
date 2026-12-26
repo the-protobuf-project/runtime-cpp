@@ -3,7 +3,9 @@
  * The factories of the UDP driver (api.md section 1.4): connect opens a socket, binds it and fixes the peer, and owns it, so closing the conn
  * closes the socket; use borrows a socket the caller made and never closes it. Both fill a tpp_link_conn (link/drivers/conn/conn.h), the same
  * type for every transport. The unit size stated is options->mtu (default TPP_HOST_UDP_MTU); a facts bit the configuration requires and UDP lacks
- * (ORDERED, RELIABLE) is UNSUPPORTED, and so is an options->mtu or config->mtu outside 20..TPP_HOST_UDP_MTU. The facts stated are BOUNDARIES only.
+ * (ORDERED, RELIABLE) is UNSUPPORTED, and so is an options->mtu outside 24..TPP_HOST_UDP_MTU (spec.md section 4.5: unit 24..1400 bytes, so packet 20..1396)
+ * or a config->mtu above the unit size stated; a config->mtu below 24 is INVALID_ARGUMENT (the core: no room for the CRC trailer). The facts stated are
+ * BOUNDARIES only.
  * The nonce source is config->nonce, or the operating system's generator (tpp_host_nonce) when the configuration gives none.
  */
 #ifndef TPP_LINK_UDP_CONNECT_H_
@@ -18,11 +20,14 @@
 extern "C" {
 #endif
 
+/** The smallest unit size UDP can carry: a packet of at least 20 bytes and the 4 bytes of the CRC trailer (spec.md section 4.5). */
+#define TPP_LINK_UDP_MIN_UNIT 24u
+
 /** What the application chooses for UDP. NULL options are the defaults. Write TPP_LINK_HEAD(tpp_link_udp_options) first. */
 typedef struct tpp_link_udp_options {
     uint32_t struct_size, abi_version;   /* sizeof and TPP_LINK_ABI_VERSION, written by the caller */
     const char *bind_ip;                 /* connect: the local IPv4 address to bind; NULL = 0.0.0.0, so that the route to the peer picks it. Use: ignored */
-    uint32_t bind_port, mtu;             /* connect: the local port, 0 = any (ignored by use); the unit size stated, 0 = TPP_HOST_UDP_MTU */
+    uint32_t bind_port, mtu;             /* connect: the local port, 0 = any (ignored by use); the unit size stated, 24..1400, 0 = TPP_HOST_UDP_MTU */
     uint32_t *missing;                   /* NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
     int *os_error;                       /* NULL, or receives errno when the result is TPP_LINK_E_IO */
 } tpp_link_udp_options;

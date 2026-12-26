@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 
 #include "gtest/gtest.h"
@@ -32,6 +33,11 @@ struct Peer {
   tpp_host_udp u = {};
   char address[32] = {};
 };
+
+bool IsZero(const tpp_link_conn& c) {
+  static const tpp_link_conn zero = {};
+  return std::memcmp(&c, &zero, sizeof c) == 0;
+}
 
 // The socket of an open conn.
 int Fd(tpp_link_conn& c) { return reinterpret_cast<tpp_host_udp*>(c.slot.bytes)->fd; }
@@ -92,6 +98,40 @@ TEST(UdpDefaults, WithoutABindAddressTheSocketIsBoundToTheWildcardAndTheRoutePic
     tpp_link_conn_close(&conn);
   }
   tpp_host_udp_close(&peer);
+}
+
+// Spec 4.5: unit 24..1400 bytes. The edges are carried and so is the default; a unit below 24 has no room for the CRC trailer, one above 1400 does not
+// fit an Ethernet frame. Connect and use alike.
+TEST(UdpDefaults, AUnitSizeOf24To1400IsCarriedAndTheNeighboursOfTheEdgesAreUnsupported) {
+  Peer peer;
+  const tpp_link_config big = Cfg();
+  Block m(tpp_link_conn_memory_size(&big));
+  tpp_link_conn conn;
+  for (const bool owned : {true, false}) {
+    for (const std::uint32_t mtu : {0U, 1U, 19U, 20U, 23U, 24U, 25U, 244U, 1399U, 1400U, 1401U, 65535U}) {
+      tpp_link_config c = Cfg();
+      c.mtu = mtu == 0 ? 244 : (mtu < 244 ? mtu : 244);  // the unit of the link is never above the unit stated
+      tpp_link_udp_options o = {TPP_LINK_HEAD(tpp_link_udp_options)};
+      o.mtu = mtu;
+      const bool carried = mtu == 0 || (mtu >= 24 && mtu <= 1400);
+      const int fd = owned ? -1 : host_test::ConnectedUdpSocket(tpp_host_udp_port(&peer.u));
+      std::memset(&conn, 0xA5, sizeof conn);
+      EXPECT_EQ(owned ? tpp_link_udp_connect(&conn, peer.address, &o, &c, m.data(), m.size()) : tpp_link_udp_use(&conn, fd, &o, &c, m.data(), m.size()),
+                carried ? TPP_LINK_OK : TPP_LINK_E_UNSUPPORTED) << mtu;
+      if (carried) {
+        EXPECT_EQ(conn.ops.mtu, mtu == 0 ? TPP_HOST_UDP_MTU : mtu);
+        tpp_link_conn_close(&conn);
+      } else {
+        EXPECT_TRUE(IsZero(conn));
+      }
+      if (!owned) close(fd);
+    }
+  }
+  tpp_link_config c = Cfg();
+  c.mtu = 23;  // a link unit that cannot hold a packet and the trailer: the core refuses the configuration
+  std::memset(&conn, 0xA5, sizeof conn);
+  EXPECT_EQ(tpp_link_udp_connect(&conn, peer.address, nullptr, &c, m.data(), m.size()), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_TRUE(IsZero(conn));
 }
 
 }  // namespace

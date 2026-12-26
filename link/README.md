@@ -25,7 +25,7 @@ can be used again.
 
 | Driver | C++ | C | The wire promises | Unit size |
 | --- | --- | --- | --- | --- |
-| UDP | `udp::Connect(storage, "ip:port", config, options)`, `udp::Use(storage, socket, config, options)` | `tpp_link_udp_connect`, `tpp_link_udp_use` | Whole units only | 1,400 bytes by default (`TPP_HOST_UDP_MTU`), 20 to 1,400 |
+| UDP | `udp::Connect(storage, "ip:port", config, options)`, `udp::Use(storage, socket, config, options)` | `tpp_link_udp_connect`, `tpp_link_udp_use` | Whole units only | 1,400 bytes by default (`TPP_HOST_UDP_MTU`), 24 to 1,400 |
 | Serial | `serial::Connect(storage, "/dev/...", config, options)`, `serial::Use(storage, fd, config, options)` | `tpp_link_serial_connect`, `tpp_link_serial_use` | Order only; Link frames the stream | 128 bytes by default (`TPP_HOST_PTY_DEFAULT_MTU`), 20 to 65,535 |
 | Memory | `memory::Connect(storage, end, config, options)`, `memory::Use(storage, end, config, options)` | `tpp_link_memory_connect`, `tpp_link_memory_use` | What the wire is built to state; whole units by default | The unit size of the wire |
 

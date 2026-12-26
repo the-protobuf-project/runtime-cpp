@@ -19,7 +19,7 @@ namespace tpp::link::udp {
 struct Options {
   const char* bind_address = nullptr;  ///< Connect: the local IPv4 address to bind; null is 0.0.0.0, so that the route to the peer picks it. Use ignores it.
   std::uint16_t bind_port = 0;         ///< Connect: the local port; 0 is any. Use ignores it.
-  std::uint32_t mtu = 0;               ///< The unit size stated, 20..TPP_HOST_UDP_MTU; 0 is TPP_HOST_UDP_MTU. Out of range is Unsupported.
+  std::uint32_t mtu = 0;               ///< The unit size stated, 24..TPP_HOST_UDP_MTU (1400); 0 is TPP_HOST_UDP_MTU. Out of range is Unsupported.
   std::uint32_t require = 0;           ///< TPP_LINK_T_* bits the link needs of the transport (ORDERED, RELIABLE): UDP has neither, so any is Unsupported.
   std::uint32_t* missing = nullptr;    ///< Null, or receives the bits that were required and are missing (0 otherwise).
   int* os_error = nullptr;             ///< Null, or receives errno when the status is Io.

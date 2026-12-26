@@ -30,11 +30,11 @@ static int32_t options_of(const tpp_link_udp_options *given, const tpp_link_udp_
     return (*out)->bind_port > 65535u ? TPP_LINK_E_INVALID_ARGUMENT : TPP_LINK_OK;
 }
 
-/* The unit size and the facts that UDP states; UNSUPPORTED for a unit size the driver cannot carry. */
+/* The unit size and the facts that UDP states; UNSUPPORTED for a unit size outside 24..TPP_HOST_UDP_MTU (spec.md section 4.5: a packet of 20 bytes and the CRC trailer). */
 static int32_t facts(const tpp_link_udp_options *o, uint32_t *mtu, uint32_t *flags) {
     *mtu = o->mtu == 0u ? TPP_HOST_UDP_MTU : o->mtu;
     *flags = TPP_LINK_T_BOUNDARIES;
-    return (*mtu < 20u || *mtu > TPP_HOST_UDP_MTU) ? TPP_LINK_E_UNSUPPORTED : TPP_LINK_OK;
+    return (*mtu < TPP_LINK_UDP_MIN_UNIT || *mtu > TPP_HOST_UDP_MTU) ? TPP_LINK_E_UNSUPPORTED : TPP_LINK_OK;
 }
 
 /* Split "a.b.c.d:port" into the address text (ip, ip_cap bytes) and the port; 0 on success. */
