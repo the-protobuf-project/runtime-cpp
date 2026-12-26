@@ -1,5 +1,6 @@
 # Cross builds of the C core of each member for the embedded platforms, and the size table with its budget check
-# (the budgets are in MEMBER/checks.conf). The members and their configs (CROSS_CONFIGS) come from tools/members.sh --cross.
+# (the budgets are in MEMBER/checks.conf). The members and their configs (CROSS_CONFIGS) come from tools/members.sh --cross;
+# the labels a member adds to the build (CROSS_BUILD, optional) are in its checks.conf.
 # The cross configs download the Arm and RISC-V GNU toolchains: CI only.
 name: cross
 on:
@@ -54,8 +55,12 @@ jobs:
           path: link
       - name: Test against that checkout, not the pinned commit
         run: echo 'common --override_module=tpp_link=%workspace%/../link' > user.bazelrc
-      - name: Build the device libraries (//MEMBER, -Os, GCC)
-        run: bazelisk build --config="$CONFIG" "//$MEMBER:all"
+      - name: Build the device libraries (//MEMBER and the CROSS_BUILD labels of its checks.conf, -Os, GCC)
+        run: |
+          CROSS_BUILD=()
+          # shellcheck source=/dev/null
+          . "$MEMBER/checks.conf"
+          bazelisk build --config="$CONFIG" "//$MEMBER:all" "${CROSS_BUILD[@]}"
       - name: No allocator, only memcpy and memset undefined
         run: |
           archives=$(bazelisk cquery --config="$CONFIG" --output=files "//$MEMBER:all" 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
