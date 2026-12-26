@@ -1,0 +1,121 @@
+// The link of a peer: build, session control and the callbacks; see peer_link.h.
+#include "host/interop/peer_link.h"
+
+#include "host/interop/lp.h"
+#include "host/soak/rng.h"
+
+namespace tpp_interop {
+namespace {
+/// Names of the event codes 1..10 as the peer reports them.
+const char* const kEventNames[] = {"", "OPEN", "LOST", "CAN_SEND", "NAMES_DIFFER", "SCHEMAS_DIFFER", "INCOMPATIBLE", "NO_CODEC", "NOT_OPEN", "CALL_CANCELLED", "CALL_EXPIRED"};
+/// Digests both sides share (the name table and the schemas are the same on both).
+constexpr std::uint32_t kNamesDigest = 0x50A4C0DEU, kSchemaDigest = 0x5EEDU;
+}  // namespace
+
+PeerLink::~PeerLink() {
+  if (link_ != nullptr) (void)tpp_link_deinit(link_);
+}
+
+std::int32_t PeerLink::Init(const LinkSetup& s) {
+  setup_ = s;
+  nonces_ = 0;
+  return Build();
+}
+
+std::int32_t PeerLink::Build() {
+  if (link_ != nullptr) (void)tpp_link_deinit(link_);
+  link_ = nullptr;
+  refs_.clear();
+  cfg_ = {};
+  cfg_.struct_size = sizeof(cfg_);
+  cfg_.abi_version = TPP_LINK_ABI_VERSION;
+  cfg_.codecs = &codec_;
+  cfg_.codecs_len = 1;
+  cfg_.transport_flags = setup_.flags;
+  cfg_.mtu = setup_.unit;
+  cfg_.max_packet = (setup_.flags & TPP_LINK_T_INTEGRITY) != 0U ? setup_.unit : setup_.unit - 4U;  // a CRC trailer takes 4 bytes of the unit
+  cfg_.channels = setup_.channels;
+  cfg_.max_message = setup_.max_message;
+  cfg_.rx_slots = setup_.rx_slots;
+  cfg_.tx_slots = setup_.tx_slots;
+  cfg_.max_calls = setup_.max_calls;
+  cfg_.names_count = setup_.ids;
+  cfg_.names_digest = kNamesDigest;
+  cfg_.schema_digest = kSchemaDigest;
+  cfg_.user = this;
+  cfg_.nonce = &PeerLink::Nonce;
+  cfg_.on_message = &PeerLink::OnMessage;
+  cfg_.on_request = &PeerLink::OnRequest;
+  cfg_.on_event = &PeerLink::OnEvent;
+  const std::uint32_t size = tpp_link_state_size(&cfg_);
+  if (size == 0U || setup_.unit < 24U || (setup_.flags & TPP_LINK_T_BOUNDARIES) == 0U) return TPP_LINK_E_INVALID_ARGUMENT;  // datagram bindings only
+  mem_.assign(size / 8U + 2U, 0U);
+  const std::uint32_t wire = tpp_link_wire_unit_size(&cfg_);
+  tx_.assign(wire > 2048U ? wire : 2048U, 0U);
+  return tpp_link_init(mem_.data(), size, &cfg_, &link_);
+}
+
+std::int32_t PeerLink::Up(std::uint64_t now) { return tpp_link_transport_up(link_, Nonce(this), now); }
+
+std::int32_t PeerLink::Down(std::uint64_t now) { return tpp_link_transport_down(link_, now); }
+
+std::int32_t PeerLink::Restart(std::uint64_t now) {
+  (void)tpp_link_transport_down(link_, now);  // a rebooted device lost everything: the open results end UNAVAILABLE
+  const std::int32_t rc = Build();
+  return rc != TPP_LINK_OK ? rc : Up(now);
+}
+
+std::int32_t PeerLink::Close(std::uint64_t now) { return tpp_link_close(link_, 0, now); }
+
+std::int32_t PeerLink::SetMtu(std::uint64_t now, std::uint32_t mtu) { return tpp_link_set_mtu(link_, mtu, now); }
+
+std::int32_t PeerLink::Counters(tpp_link_counters* c) const {
+  *c = {};
+  c->struct_size = sizeof(*c);
+  c->abi_version = TPP_LINK_ABI_VERSION;
+  return tpp_link_get_counters(link_, c);
+}
+
+void PeerLink::Out(const std::string& line) {
+  const bool delivery = line.compare(0, 8, "message ") == 0 || line.compare(0, 8, "request ") == 0;
+  if (fault == Fault::kDropDone && line.compare(0, 5, "done ") == 0 && ++dones_ == 1U) return;
+  emit_(ctx_, line);
+  if (fault == Fault::kDupDelivery && delivery && ++deliveries_ == 3U) emit_(ctx_, line);
+}
+
+std::int32_t PeerLink::OnMessage(void* u, const tpp_link_message* m) {
+  PeerLink* p = static_cast<PeerLink*>(u);
+  p->Out("message " + std::to_string(m->channel) + " " + std::to_string(m->id) + " " + (m->acknowledged != 0U ? "1" : "0") + " " + ToHex(m->payload, m->payload_len));
+  return TPP_LINK_OK;
+}
+
+std::int32_t PeerLink::OnRequest(void* u, const tpp_link_request* r) {
+  PeerLink* p = static_cast<PeerLink*>(u);
+  p->Out("request " + std::to_string(r->call_id) + " " + std::to_string(r->channel) + " " + std::to_string(r->id) + " " + std::to_string(r->deadline_ms) + " " +
+         ToHex(r->payload, r->payload_len));
+  if (p->on_request != nullptr) p->on_request(p->ctx_, r);
+  return TPP_LINK_OK;
+}
+
+void PeerLink::OnEvent(void* u, const tpp_link_event* e) {
+  PeerLink* p = static_cast<PeerLink*>(u);
+  if (e->code == TPP_LINK_EV_LOST) ++p->lost;
+  const std::string name = e->code >= 1U && e->code <= 10U ? kEventNames[e->code] : "EV" + std::to_string(e->code);
+  p->Out("event " + name + " " + std::to_string(e->arg));
+}
+
+std::uint32_t PeerLink::Nonce(void* u) {
+  PeerLink* p = static_cast<PeerLink*>(u);
+  const std::uint32_t v = static_cast<std::uint32_t>(tpp_soak::Mix(p->setup_.seed ^ (static_cast<std::uint64_t>(p->setup_.role) << 40U) ^ ++p->nonces_));
+  return v == 0U ? 1U : v;
+}
+
+void PeerLink::OnResult(void* u, const tpp_link_result* r) {
+  const Ref ref = *static_cast<Ref*>(u);
+  ref.self->refs_.erase(ref.tag);
+  const std::string head = std::to_string(ref.tag) + " " + std::to_string(r->status);
+  if (ref.call) ref.self->Out("result " + head + " " + ToHex(r->payload, r->payload_len));
+  else ref.self->Out("done " + head);
+}
+
+}  // namespace tpp_interop

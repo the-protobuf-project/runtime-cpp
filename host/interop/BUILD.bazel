@@ -1,0 +1,129 @@
+"""The interoperability test of Link: a peer over the public C API that speaks "linkpeer 1" on stdin and stdout, and an orchestrator that
+drives two peers (any mix of languages) through the seeded bad link of host/soak in lockstep virtual time, or over real UDP.
+The protocol is documented in the link repository, docs/interop.md.
+"""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//bazel:language.bzl", "CXX_OPTS")
+load(":interop.bzl", "interop_test")
+
+package(default_visibility = ["//visibility:private"])
+
+# The link of a peer, its command interpreter and its UDP mode: only the public C API (tpp/link.h) touches the link.
+cc_library(
+    name = "peer_lib",
+    srcs = [
+        "peer_cmd.cc",
+        "peer_link.cc",
+        "peer_ops.cc",
+        "peer_udp.cc",
+        "udp_args.cc",
+        "udp_setup.cc",
+    ],
+    hdrs = [
+        "feed.h",
+        "lp.h",
+        "peer_cmd.h",
+        "peer_link.h",
+        "peer_udp.h",
+        "run.h",
+        "sink.h",
+        "udp_args.h",
+        "udp_peer.h",
+    ],
+    cxxopts = CXX_OPTS,
+    deps = [
+        "//host/badlink",
+        "//host/pump",
+        "//host/soak:soak_lib",
+        "//host/udp",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+cc_binary(
+    name = "peer",
+    srcs = ["peer_main.cc"],
+    cxxopts = CXX_OPTS,
+    visibility = ["//visibility:public"],
+    deps = [":peer_lib"],
+)
+
+# The orchestrator: starts two peer command lines, runs the traffic of host/soak and checks it with the soak ledger.
+cc_binary(
+    name = "interop",
+    srcs = [
+        "main.cc",
+        "proc.cc",
+        "proc.h",
+        "remote.cc",
+        "remote.h",
+        "rig.cc",
+        "rig.h",
+        "rig_setup.cc",
+        "run_lockstep.cc",
+        "run_udp.cc",
+        "sink.cc",
+        "udp_audit.cc",
+        "udp_audit.h",
+    ],
+    cxxopts = CXX_OPTS,
+    visibility = ["//visibility:public"],
+    deps = [
+        ":peer_lib",
+    ],
+)
+
+# Each test runs the orchestrator against C peers (interop.bzl, run_interop.sh).
+interop_test(
+    name = "lockstep_mild_test",
+    size = "small",
+    options = "--seeds 3 --messages 2000 --profile mild --restarts 1",
+)
+
+interop_test(
+    name = "lockstep_harsh_test",
+    size = "medium",
+    options = "--seeds 3 --messages 2000 --profile harsh --restarts 1",
+)
+
+interop_test(
+    name = "lockstep_mtu24_test",
+    size = "medium",
+    options = "--seeds 3 --messages 2000 --profile harsh --mtu 24 --restarts 1",
+)
+
+# Real UDP on 127.0.0.1 in real time, one peer killed and restarted: "local" keeps it out of sandboxes that hide the loopback interface.
+interop_test(
+    name = "udp_test",
+    size = "medium",
+    options = "--udp --seeds 1 --messages 500 --profile mild --restarts 1",
+    tags = ["local"],
+)
+
+# A peer that reports one delivery twice, or never reports a done line: the orchestrator must fail and print the replay command.
+interop_test(
+    name = "fault_dup_delivery_test",
+    size = "small",
+    expect = "fail",
+    fault = "dup-delivery",
+    options = "--seeds 1 --messages 300 --profile mild",
+)
+
+interop_test(
+    name = "fault_drop_done_test",
+    size = "small",
+    expect = "fail",
+    fault = "drop-done",
+    options = "--seeds 1 --messages 300 --profile mild",
+)
+
+# The grammar of linkpeer 1 as seen by a peer: the banner, the answers, the error line.
+sh_test(
+    name = "peer_grammar_test",
+    size = "small",
+    srcs = ["peer_grammar.sh"],
+    args = ["$(rootpath :peer)"],
+    data = [":peer"],
+)

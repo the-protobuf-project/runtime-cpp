@@ -24,6 +24,7 @@ cc_library(
         "traffic.h",
     ],
     cxxopts = CXX_OPTS,
+    visibility = ["//host/interop:__pkg__"],
     deps = [
         "//host/badlink",
         "//host/pair",
