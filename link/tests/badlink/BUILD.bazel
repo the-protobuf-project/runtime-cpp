@@ -1,6 +1,7 @@
 """The seeded bad link."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
@@ -52,4 +53,25 @@ tpp_cc_test(
     size = "small",
     srcs = ["badlink_receive_test.cc"],
     deps = [":bad_support"],
+)
+
+# Streaming calls over the bad link: three shapes, windows 1 to 15, 10,000 items each way per run (spec.md section 7.7).
+tpp_cc_test(
+    name = "badlink_stream_test",
+    size = "medium",
+    srcs = [
+        "badlink_stream_test.cc",
+        "stream_rig.hpp",
+        "stream_sim.hpp",
+        "stream_sim_impl.hpp",
+    ],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":badlink",
+        "//link",
+        "//link:cpp",
+        "//link/drivers/conn:cpp",
+        "//link/drivers/memory",
+        "//link/tests/support:features",
+    ],
 )

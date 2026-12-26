@@ -50,3 +50,12 @@ if(GTest_FOUND)
   tpp_link_host_test(badlink_rates_test badlink/badlink_rates_test.cc tpp_link_badlink)
   tpp_link_host_test(badlink_receive_test badlink/badlink_receive_test.cc tpp_link_badlink)
 endif()
+
+# Streaming calls over the bad link (badlink/BUILD.bazel: badlink_stream_test); C++20 without exceptions and RTTI.
+if(TPP_LINK_STREAMING)
+  add_executable(badlink_stream_test badlink/badlink_stream_test.cc)
+  target_include_directories(badlink_stream_test PRIVATE "${TPP_REPO_ROOT}")
+  target_compile_options(badlink_stream_test PRIVATE -fno-exceptions -fno-rtti)
+  target_link_libraries(badlink_stream_test PRIVATE tpp_link_badlink tpp_link_cpp tpp_link_memory tpp_link_conn tpp_link ${tpp_gtest} tpp_link_warnings)
+  add_test(NAME badlink_stream_test COMMAND badlink_stream_test)
+endif()
