@@ -36,14 +36,6 @@ int32_t tpp_link_api_enter(tpp_link *l, uint64_t now_ms, uint32_t in_callback_ok
     return TPP_LINK_OK;
 }
 
-int32_t tpp_link_cfg_crc(const tpp_link_kept *k) {
-    return (k->transport_flags & (TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) != (TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED);
-}
-
-int32_t tpp_link_cfg_stream(const tpp_link_kept *k) {
-    return (k->transport_flags & TPP_LINK_T_BOUNDARIES) == 0u;
-}
-
 int32_t tpp_link_cfg_mtu(const tpp_link_kept *k, uint32_t mtu) {
     uint32_t least = (uint32_t)TPP_LINK_MIN_PACKET;
     if (tpp_link_cfg_crc(k) != 0 && tpp_link_cfg_stream(k) == 0) {
