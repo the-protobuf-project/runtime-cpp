@@ -1,0 +1,141 @@
+menu "Link (The Protobuf Project)"
+
+    comment "Nonce: the Link handshake needs a random number that no other device repeats (esp_random; see board.h)"
+
+    config TPP_LINK_ENTROPY_BT
+        bool "A Bluetooth controller that is enabled is a source of entropy (checked when the nonce is asked)"
+        depends on BT_ENABLED
+        default y
+        help
+            esp_random is true random only while Wi-Fi or Bluetooth is enabled (or an entropy source was started).
+            With this on, tpp_board_nonce answers a value only if esp_bt_controller_get_status says ENABLED
+            (or another source below is seen); otherwise it answers "no value now" and the first step asks again.
+
+    config TPP_LINK_ENTROPY_WIFI
+        bool "A Wi-Fi mode that is set is a source of entropy (checked when the nonce is asked)"
+        depends on ESP_WIFI_ENABLED
+        default n
+        help
+            Checked with esp_wifi_get_mode (not NULL). It links Wi-Fi into the program, which is why it is off by default.
+            ESP-IDF has no public call that says the Wi-Fi radio is started, so a mode that is set but not started
+            is accepted too: start Wi-Fi before the first step.
+
+    config TPP_LINK_ENTROPY_ASSERTED
+        bool "The application guarantees an entropy source (nothing is checked)"
+        default n
+        help
+            For a program that starts an entropy source ESP-IDF cannot be asked about, such as calling
+            bootloader_random_enable itself. The board then never refuses. The promise is yours, not the board's.
+            Without a radio, call tpp_board_entropy_enable() instead and leave this off.
+
+    comment "UARTs of the board (tpp_board_uarts, opened by name \"uart<N>\"); a pin of -1 is not used"
+
+    config TPP_LINK_UART0
+        bool "List UART0 (the console's by default: only if the console is elsewhere)"
+        default n
+
+    config TPP_LINK_UART0_TX
+        int "UART0 TX pin (GPIO)"
+        depends on TPP_LINK_UART0
+        range -1 48
+        default 43
+
+    config TPP_LINK_UART0_RX
+        int "UART0 RX pin (GPIO)"
+        depends on TPP_LINK_UART0
+        range -1 48
+        default 44
+
+    config TPP_LINK_UART0_BAUD
+        int "UART0 baud rate"
+        depends on TPP_LINK_UART0
+        range 1200 5000000
+        default 115200
+
+    config TPP_LINK_UART1
+        bool "List UART1"
+        default y
+
+    config TPP_LINK_UART1_TX
+        int "UART1 TX pin (GPIO)"
+        depends on TPP_LINK_UART1
+        range -1 48
+        default 17
+
+    config TPP_LINK_UART1_RX
+        int "UART1 RX pin (GPIO)"
+        depends on TPP_LINK_UART1
+        range -1 48
+        default 18
+
+    config TPP_LINK_UART1_BAUD
+        int "UART1 baud rate"
+        depends on TPP_LINK_UART1
+        range 1200 5000000
+        default 115200
+
+    config TPP_LINK_UART2
+        bool "List UART2"
+        default n
+
+    config TPP_LINK_UART2_TX
+        int "UART2 TX pin (GPIO)"
+        depends on TPP_LINK_UART2
+        range -1 48
+        default 15
+
+    config TPP_LINK_UART2_RX
+        int "UART2 RX pin (GPIO)"
+        depends on TPP_LINK_UART2
+        range -1 48
+        default 16
+
+    config TPP_LINK_UART2_BAUD
+        int "UART2 baud rate"
+        depends on TPP_LINK_UART2
+        range 1200 5000000
+        default 115200
+
+    comment "UART driver, for the UARTs that Link opens (an adopted UART keeps the application's own settings)"
+
+    config TPP_LINK_UART_RX_BUFFER
+        int "RX ring buffer (bytes)"
+        range 129 65536
+        default 1024
+
+    config TPP_LINK_UART_TX_BUFFER
+        int "TX ring buffer (bytes)"
+        range 129 65536
+        default 1024
+        help
+            Must be larger than the UART's 128-byte hardware FIFO. Writes never block: a write takes what this buffer has room for.
+
+    config TPP_LINK_UART_EVENTS
+        int "Event queue depth of the driver"
+        range 2 64
+        default 16
+        help
+            Link sleeps on this queue until bytes arrive. A full queue loses events, never bytes; a wait looks at the RX buffer too.
+
+    config TPP_LINK_UART_POLL_MS
+        int "Wait on an adopted UART: look at the RX buffer every N milliseconds"
+        range 1 100
+        default 5
+        help
+            An adopted UART's event queue belongs to the application, so tpp_uart_wait sleeps in slices of this length (rounded up to a tick).
+
+    comment "Core options: they change the size of the link state, so the C++ layer and the application see the same values"
+
+    config TPP_LINK_COUNTERS
+        bool "Keep the event counters in the link state (spec.md section 13)"
+        default y
+
+    config TPP_LINK_CALLS
+        bool "Keep calls (REQUEST, REPLY, CANCEL)"
+        default y
+
+    config TPP_LINK_STREAM
+        bool "Keep the stream binding (COBS frame), which a serial line needs"
+        default y
+
+endmenu
