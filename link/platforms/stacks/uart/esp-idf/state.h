@@ -1,0 +1,36 @@
+/**
+ * @file state.h
+ * The state of the esp-idf port of the UART port, shared by esp_idf.c and io.c (not for the driver).
+ */
+#ifndef TPP_LINK_PLATFORMS_STACKS_UART_ESP_IDF_STATE_H_
+#define TPP_LINK_PLATFORMS_STACKS_UART_ESP_IDF_STATE_H_
+
+#include <stdint.h>
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "link/platforms/stacks/uart/uart.h"
+
+/** What a tpp_uart holds. A zeroed one is closed (open is 0). */
+typedef struct tpp_esp_idf_state {
+    QueueHandle_t events; /* the driver's event queue of a UART we installed (uart_driver_install made it), else NULL for an adopted UART */
+    int32_t error;        /* the esp_err_t of the last failure (0: none); survives close */
+    int8_t port;          /* the UART number, while open */
+    uint8_t open;         /* non-zero while a UART is in use */
+    uint8_t owned;        /* non-zero when open installed the driver, so that close deletes it */
+} tpp_esp_idf_state;
+
+_Static_assert(sizeof(tpp_esp_idf_state) <= TPP_UART_BYTES, "the state of the esp-idf UART port fits a tpp_uart");
+_Static_assert(_Alignof(tpp_esp_idf_state) <= _Alignof(tpp_uart), "and is aligned for it");
+
+/** The state of u. */
+static inline tpp_esp_idf_state *tpp_esp_idf_of(tpp_uart *u) {
+    return (tpp_esp_idf_state *)(void *)u->bytes;
+}
+
+/** The state of a UART that is not changed. */
+static inline const tpp_esp_idf_state *tpp_esp_idf_of_const(const tpp_uart *u) {
+    return (const tpp_esp_idf_state *)(const void *)u->bytes;
+}
+
+#endif /* TPP_LINK_PLATFORMS_STACKS_UART_ESP_IDF_STATE_H_ */
