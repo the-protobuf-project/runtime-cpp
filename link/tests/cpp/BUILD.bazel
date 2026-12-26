@@ -47,6 +47,7 @@ cc_library(
         "open_test",
         "size_test",
         "stream_call_test",
+        "stream_edges_test",
         "stream_flow_test",
         "stream_raw_test",
         "stream_window_test",
