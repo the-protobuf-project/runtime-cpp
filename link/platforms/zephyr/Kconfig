@@ -11,6 +11,7 @@ if TPP_LINK
 
 config TPP_LINK_BOARD_NRF52840DK
 	def_bool BOARD_NRF52840DK
+	select ENTROPY_GENERATOR
 	help
 	  Link's board nrf52840dk: its nonce over Zephyr's entropy driver, its UART table from the devicetree, UDP answering UNSUPPORTED.
 
@@ -24,13 +25,13 @@ config TPP_LINK_SERIAL
 config TPP_LINK_UART_RX_BUFFER
 	int "RX ring buffer of a UART (bytes)"
 	depends on TPP_LINK_SERIAL
-	range 32 65536
+	range 32 32767
 	default 256
 
 config TPP_LINK_UART_TX_BUFFER
 	int "TX ring buffer of a UART (bytes)"
 	depends on TPP_LINK_SERIAL
-	range 32 65536
+	range 32 32767
 	default 256
 	help
 	  Writes never block: a write takes what this buffer has room for.
