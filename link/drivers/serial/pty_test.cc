@@ -1,4 +1,5 @@
-// The pty serial line: bytes both ways with split writes, raw bytes, backpressure without loss, bad arguments.
+// The pty serial line: bytes both ways with split writes, raw bytes, backpressure without loss, bad arguments, and many processes opening a pty at once.
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include <cstdint>
@@ -118,6 +119,34 @@ TEST(Pty, BadArguments) {
   tpp_host_pty_close(&p);
   tpp_link_transport_ops o = {};
   EXPECT_EQ(tpp_host_pty_ops(&p, &o), TPP_LINK_E_BAD_STATE);
+}
+
+// Processes that open ptys at the same moment: macOS refuses one now and then with an errno that is no errno, and the open asks again.
+// A child counts its failures and tells it in its exit status; a pty of a child is closed before the next, so the number of ptys stays small.
+TEST(Pty, ManyProcessesOpenMastersAtTheSameTime) {
+  constexpr int kChildren = 4, kOpens = 500;
+  pid_t pids[kChildren] = {};
+  for (pid_t& pid : pids) {
+    pid = fork();
+    ASSERT_GE(pid, 0);
+    if (pid == 0) {
+      std::uint8_t tx[16] = {};
+      const tpp_host_pty_config c = {0, tx, sizeof tx};
+      int failed = 0;
+      for (int i = 0; i < kOpens; i++) {
+        tpp_host_pty p = {};
+        char name[128] = {};
+        failed |= tpp_host_pty_open_master(&p, &c, name, sizeof name) != TPP_LINK_OK ? 1 : 0;
+        tpp_host_pty_close(&p);
+      }
+      _exit(failed);
+    }
+  }
+  for (const pid_t pid : pids) {
+    int status = 0;
+    ASSERT_EQ(waitpid(pid, &status, 0), pid);
+    EXPECT_TRUE(WIFEXITED(status) && WEXITSTATUS(status) == 0) << "a child could not open a pty";
+  }
 }
 
 }  // namespace

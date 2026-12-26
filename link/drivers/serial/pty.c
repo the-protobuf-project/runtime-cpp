@@ -49,6 +49,20 @@ static int32_t start(tpp_host_pty *p, const tpp_host_pty_config *cfg) {
     return TPP_LINK_OK;
 }
 
+/* posix_openpt, asked again (at most eight times) while it fails with something that is no errno: when processes allocate ptys at the same moment macOS
+ * refuses one of them with a negative errno and accepts the very next try. A real refusal (EMFILE, ENOENT, ...) has a positive errno and is final. */
+static int open_ptmx(void) {
+    int m = -1;
+    for (int tries = 0; tries < 8; tries++) {
+        errno = 0;
+        m = posix_openpt(O_RDWR | O_NOCTTY);
+        if (m >= 0 || errno > 0) {
+            break;
+        }
+    }
+    return m;
+}
+
 int32_t tpp_host_pty_open_master(tpp_host_pty *p, const tpp_host_pty_config *cfg, char *name, uint32_t name_cap) {
     int32_t rc = start(p, cfg);
     if (rc != TPP_LINK_OK) {
@@ -57,7 +71,7 @@ int32_t tpp_host_pty_open_master(tpp_host_pty *p, const tpp_host_pty_config *cfg
     if (name == NULL || name_cap == 0u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    int m = posix_openpt(O_RDWR | O_NOCTTY);
+    int m = open_ptmx();
     if (m < 0) {
         p->last_errno = errno;
         return TPP_LINK_E_BAD_STATE;
