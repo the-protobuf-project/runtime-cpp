@@ -1,0 +1,10 @@
+// The same table with an encrypted link required (tpp_bt_port_register with encrypted): WRITE_ENCRYPTED is a security permission of BTstack's .gatt format
+// (compile_gatt.py, property_flags; "What BTstack Checks on the GATT Server" in BTstack's how_to). On "to device" it makes a write need encryption; on "from device"
+// the tool gives the Client Characteristic Configuration the write permission of its characteristic, so the central cannot subscribe before the link is encrypted.
+// Encryption without a man in the middle protection (Just Works) satisfies WRITE_ENCRYPTED; WRITE_AUTHENTICATED would need a passkey, which is not chosen here.
+PRIMARY_SERVICE, GAP_SERVICE
+CHARACTERISTIC, GAP_DEVICE_NAME, READ | DYNAMIC,
+
+PRIMARY_SERVICE, E4112112-D52A-4AB3-9147-E635778DED59
+CHARACTERISTIC, F3925508-CCE0-4D66-94C5-053AB5B0AA8B, WRITE_WITHOUT_RESPONSE | DYNAMIC | WRITE_ENCRYPTED,
+CHARACTERISTIC, 491670C2-B484-46EC-A10E-B152F4391578, NOTIFY | DYNAMIC | WRITE_ENCRYPTED,

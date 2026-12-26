@@ -1,0 +1,9 @@
+// The service of Link (spec.md section 4.6) for BTstack, compiled by the SDK's own tool (pico_btstack_make_gatt_header runs BTstack's compile_gatt.py): the
+// GAP service with a name that the port serves, and the service of Link with its two characteristics. No BTstack file is copied here; this is our own table.
+// "to device": Write Without Response, one unit per write. "from device": Notify, one unit per notification; BTstack adds its Client Characteristic Configuration.
+PRIMARY_SERVICE, GAP_SERVICE
+CHARACTERISTIC, GAP_DEVICE_NAME, READ | DYNAMIC,
+
+PRIMARY_SERVICE, E4112112-D52A-4AB3-9147-E635778DED59
+CHARACTERISTIC, F3925508-CCE0-4D66-94C5-053AB5B0AA8B, WRITE_WITHOUT_RESPONSE | DYNAMIC,
+CHARACTERISTIC, 491670C2-B484-46EC-A10E-B152F4391578, NOTIFY | DYNAMIC,

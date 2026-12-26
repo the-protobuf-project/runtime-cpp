@@ -1,0 +1,46 @@
+"""The BTstack port of the Bluetooth driver (api.md section 7.1): for the BTstack that the Pico SDK ships, over the CYW43439 of the Raspberry Pi Pico 2 W. Only its pure parts
+(layout.h) are built here, and tested, on a computer; the sources that call BTstack (port.c, events.c, start.c, the two database files) need the Pico SDK's build, which
+boards/pico2w/tpp_link.cmake does. Licence: BTstack's own licence forbids commercial use without an agreement with its authors, so that target is optional and nothing here
+copies a line of it."""
+
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+
+package(default_visibility = ["//link:member"])
+
+# What a computer can build: the advertising data, the UUIDs, the MTU arithmetic and the meaning of BTstack's status codes. The board host only.
+tpp_c_library(
+    name = "layout",
+    srcs = ["layout.c"],
+    hdrs = ["layout.h"],
+    target_compatible_with = select({
+        "//link/platforms:is_host": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = ["//link:headers"],
+)
+
+# The bytes against hand-written ones from the Bluetooth Core Specification.
+tpp_cc_test(
+    name = "layout_test",
+    size = "small",
+    srcs = ["layout_test.cc"],
+    deps = [
+        ":layout",
+        "//link:headers",
+    ],
+)
+
+# The sources that need the Pico SDK and BTstack, for the build of a board to list (not built here).
+filegroup(
+    name = "pico_sources",
+    srcs = [
+        "db_encrypted.c",
+        "db_plain.c",
+        "events.c",
+        "link_service.gatt",
+        "link_service_encrypted.gatt",
+        "port.c",
+        "start.c",
+        "state.h",
+    ],
+)
