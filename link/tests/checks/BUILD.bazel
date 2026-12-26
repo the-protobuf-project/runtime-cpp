@@ -19,19 +19,23 @@ _CORE_LIBS = [
 sh_test(
     name = "no_alloc_test",
     srcs = ["//tools:check_no_alloc_test.sh"],
-    tags = ["checks"],
     args = ["$(rootpath //tools:check_no_alloc)"] + ["$(rootpaths %s)" % lib for lib in _CORE_LIBS],
     data = ["//tools:check_no_alloc"] + _CORE_LIBS,
+    tags = ["checks"],
 )
 
 # Every public header compiles as C11, C17, C23 and C++20 with the strict warning set (host compiler).
 sh_test(
     name = "headers_test",
     srcs = ["//tools:check_headers.sh"],
-    args = ["link"],
-    tags = ["checks"],
+    # The script finds the repository from its own path, which is the test's here: the runfiles root is the working directory.
+    args = [
+        "link",
+        ".",
+    ],
     data = [
         "//link:checks.conf",
         "//link:public_headers",
     ],
+    tags = ["checks"],
 )
