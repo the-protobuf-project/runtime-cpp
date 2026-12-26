@@ -91,4 +91,35 @@ TEST(Storage, AMissingFactIsUnsupportedNamesTheBitAndLeavesNothingOpen) {
   EXPECT_FALSE(s.in_use());
 }
 
+// A wait hook that counts its calls; the driver's own state (a descriptor here) is not touched.
+int g_waits = 0;
+std::uint64_t g_until = 0;
+std::int32_t CountWait(void*, std::uint64_t until_ms) {
+  ++g_waits;
+  g_until = until_ms;
+  return TPP_LINK_OK;
+}
+const tpp_link_conn_hooks kWaitHook = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, nullptr, CountWait};
+
+TEST(Storage, ConnectionWaitUsesTheWaitHookOfTheDriverElseIsUnsupported) {
+  using tpp::link::Status;
+  tpp::link::Connection empty;
+  EXPECT_EQ(empty.wait(5).value(), static_cast<std::int32_t>(Status::BadState));  // nothing open
+  Storage<kLimits> s;
+  const int fd = dup(STDIN_FILENO);
+  auto made = Fake(s, fd, true);
+  ASSERT_TRUE(made);
+  g_waits = 0;
+  EXPECT_EQ(made.value().wait(77).value(), static_cast<std::int32_t>(Status::Unsupported));  // no hook: nothing slept
+  EXPECT_EQ(g_waits, 0);
+  tpp_link_conn_hook(&s.conn(), &kWaitHook);  // what a driver's attach does after the bind
+  EXPECT_TRUE(made.value().wait(77).ok());
+  EXPECT_EQ(g_waits, 1);
+  EXPECT_EQ(g_until, 77U);
+  made.value().close();
+  EXPECT_EQ(made.value().wait(77).value(), static_cast<std::int32_t>(Status::BadState));
+  EXPECT_EQ(g_waits, 1);
+}
+
+
 }  // namespace

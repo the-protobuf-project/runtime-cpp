@@ -153,6 +153,12 @@ class Connection {
     OpsTransport t(s_->conn().ops);
     return s_->link()->pump(t, now);
   }
+  /**
+   * Sleeps until bytes may be there or until (the caller's milliseconds; UINT64_MAX: for ever), with the wait hook of the driver: Ok, also when it returns early,
+   * never late. Unsupported, and nothing slept, when the driver has none (its Connect is then driven by pump alone); BadState once closed. Call it with the time
+   * pump gave back: for (;;) { next = c.pump(tpp_os_now_ms()); c.wait(next); }.
+   */
+  Status wait(std::uint64_t until) const { return open() ? Status::from_c(tpp_link_conn_wait(&s_->conn(), until)) : Status(Status::BadState); }
   /** Ends the link and closes what Connect opened (never what Use was given). Harmless twice; every copy of the handle is then closed. */
   void close() const {
     if (s_ != nullptr) s_->release();

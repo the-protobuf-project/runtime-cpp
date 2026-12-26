@@ -159,30 +159,3 @@ void tpp_link_conn_close(tpp_link_conn *conn) {
     }
     memset(conn, 0, sizeof *conn);
 }
-
-int32_t tpp_link_conn_step(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms) {
-    if (conn == NULL || conn->link == NULL || conn->pump.ops.send == NULL) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    conn->last_ms = now_ms;
-    int32_t first = TPP_LINK_OK;
-    if (conn->started == 0u) {
-        if (conn->nonce == NULL) {
-            return TPP_LINK_E_INVALID_ARGUMENT; /* a driver left the source out: nothing is started, nothing is made up */
-        }
-        const uint32_t nonce = conn->nonce(conn->nonce_user);
-        if (nonce == 0u) {
-            return TPP_LINK_E_IO; /* the source had no value: the next step asks again */
-        }
-        conn->started = 1u;
-        first = tpp_link_transport_up(conn->link, nonce, now_ms);
-    }
-    int32_t rc = tpp_host_pump_step(&conn->pump, now_ms);
-    if (first == TPP_LINK_OK) {
-        first = rc;
-    }
-    if (next_ms != NULL) {
-        *next_ms = tpp_host_pump_held(&conn->pump) != 0u ? now_ms + 1u : tpp_link_next_deadline(conn->link);
-    }
-    return first;
-}

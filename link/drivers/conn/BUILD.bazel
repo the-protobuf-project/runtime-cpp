@@ -1,5 +1,6 @@
 """The connection of a link to a transport: the same type for every driver (api.md section 1.4, Connect and Use)."""
 
+load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
@@ -8,7 +9,10 @@ package(default_visibility = ["//link:member"])
 # the library itself depends on the public headers only.
 tpp_c_library(
     name = "conn",
-    srcs = ["conn.c"],
+    srcs = [
+        "conn.c",
+        "step.c",
+    ],
     hdrs = ["conn.h"],
     visibility = ["//visibility:public"],
     deps = [
@@ -53,6 +57,41 @@ tpp_cc_test(
         "//link:state",
         "//link/platforms:current_board",
         "//link/tests/support:api",
+    ],
+)
+
+# The scripted driver of the two hook tests.
+cc_library(
+    name = "hooks_script",
+    testonly = True,
+    hdrs = ["hooks_script.h"],
+    deps = [
+        ":conn",
+        "//link:state",
+        "//link/tests/support:api",
+        "@googletest//:gtest",
+    ],
+)
+
+# The hooks without events: no hooks, wait with and without a wait hook, a bad table.
+tpp_cc_test(
+    name = "hooks_test",
+    size = "small",
+    srcs = ["hooks_test.cc"],
+    deps = [
+        ":hooks_script",
+        "//link",
+    ],
+)
+
+# The events hook in the step: UP, DOWN, UNIT, their order with units, the nonce, at most 16 rounds per step.
+tpp_cc_test(
+    name = "step_events_test",
+    size = "small",
+    srcs = ["step_events_test.cc"],
+    deps = [
+        ":hooks_script",
+        "//link",
     ],
 )
 
