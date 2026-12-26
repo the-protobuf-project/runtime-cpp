@@ -84,7 +84,7 @@ int Run(bool loop) {
   std::thread board;  // with loop: the device's own task, as on a board
   if (loop) {
     board = std::thread([&device, &device_done] {
-      device.Run(1);
+      device.Run(1, 1);  // until the reading is acknowledged and the call answered: the ack may come first
       device_done = true;
     });
   }

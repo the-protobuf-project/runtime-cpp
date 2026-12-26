@@ -2,7 +2,7 @@
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_library")
+load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//link:member"])
@@ -59,3 +59,15 @@ cc_binary(
         "loop",
     ]
 ]
+
+# The loop of the device ends when the reading is acknowledged and the call is served, in either order: the order that made the loop test flaky, fixed by hand.
+tpp_cc_test(
+    name = "finish_test",
+    size = "small",
+    srcs = ["finish_test.cc"],
+    target_compatible_with = needs_features(["calls"]),
+    deps = [
+        ":thermometer_device",
+        "//link/drivers/memory:cpp",
+    ],
+)

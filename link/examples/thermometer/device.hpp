@@ -33,6 +33,7 @@ class Device {
       if (want.ms == 0) return reply.fail(tpp::link::Rpc::InvalidArgument);  // a reading every 0 ms is no interval
       if (!reply.ok(want)) return tpp::link::Status::Busy;                    // nothing done: the caller may send it again
       interval_ms_ = want.ms;
+      ++served_;
       std::printf("device: interval is now %u ms\n", static_cast<unsigned>(want.ms));
       return tpp::link::Status::Ok;
     });
@@ -51,15 +52,26 @@ class Device {
   }
 
   /**
-   * The loop of the device: Step, then wait until the time that Step gave back, for as long as the Connection lives (or, when readings is not 0, until that many
-   * readings were acknowledged). A wait that returns early is harmless: the next Step looks again.
+   * True when a loop that was asked for that many readings acknowledged and that many calls served has what it asked for: both counts are reached, and at
+   * least one was asked (0 and 0 ask for nothing, so such a loop ends only with the Connection). The two counts arrive in any order: an acknowledgement
+   * may reach the device before the call that the app made first, so a loop that waits for readings only can end with the call unanswered.
    */
-  void Run(std::uint32_t readings = 0) {
-    while (c_.open() && (readings == 0 || acknowledged_ < readings)) c_.wait(Step(tpp_os_now_ms()));
+  bool Finished(std::uint32_t readings, std::uint32_t calls) const {
+    return (readings != 0 || calls != 0) && acknowledged_ >= readings && served_ >= calls;
+  }
+
+  /**
+   * The loop of the device: Step, then wait until the time that Step gave back, for as long as the Connection lives (or until Finished(readings, calls), when
+   * one of them is not 0: that many readings acknowledged and that many calls of SetInterval served). A wait that returns early is harmless: the next Step looks again.
+   */
+  void Run(std::uint32_t readings = 0, std::uint32_t calls = 0) {
+    while (c_.open() && !Finished(readings, calls)) c_.wait(Step(tpp_os_now_ms()));
   }
 
   /** The readings that the app has acknowledged. */
   std::uint32_t acknowledged() const { return acknowledged_; }
+  /** The calls of SetInterval that the device has answered with Ok. */
+  std::uint32_t served() const { return served_; }
   /** The time between two readings now, in milliseconds (1000 until the app calls SetInterval). */
   std::uint32_t interval_ms() const { return interval_ms_; }
 
@@ -81,6 +93,7 @@ class Device {
   std::uint32_t interval_ms_ = 1000;  ///< The time between readings.
   std::uint32_t sent_ = 0;          ///< The readings published.
   std::uint32_t acknowledged_ = 0;  ///< The readings acknowledged.
+  std::uint32_t served_ = 0;        ///< The calls of SetInterval answered with Ok.
   bool in_flight_ = false;          ///< A reading waits for its acknowledgement: the link allows one.
 };
 
