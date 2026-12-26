@@ -15,6 +15,7 @@
 #include <span>
 
 #include "link/drivers/conn/conn.h"
+#include "link/drivers/conn/events.hpp"
 #include "tpp/link.hpp"
 
 namespace tpp::link {
@@ -60,12 +61,23 @@ class StorageBase {
     }
   }
 
+  /** Gives the conn the source of nonces of the link, as tpp_link_conn_begin does in C: what its events step asks for at every UP. */
+  void set_nonce(std::uint32_t (*fn)()) {
+    nonce_fn_ = fn;
+    conn_.nonce = nullptr;
+    conn_.nonce_user = nullptr;
+    if (fn == nullptr) return;
+    conn_.nonce = [](void* self) { return static_cast<StorageBase*>(self)->nonce_fn_(); };
+    conn_.nonce_user = this;
+  }
+
   tpp_link_conn conn_{};                     ///< The transport; its link is null, Storage owns the link.
   LinkBase* link_ = nullptr;                 ///< The link built in the storage, or null.
   void (*destroy_)(StorageBase&) = nullptr;  ///< Ends the link; set with link_.
+  std::uint32_t (*nonce_fn_)() = nullptr;    ///< The nonce source of the link, behind conn_.nonce.
 };
 
-/** What a transport offers to LinkBase::pump: the operations of a conn. Always connected: the first pump starts the handshake. */
+/** What a transport offers to LinkBase::pump: the operations of a conn. Always connected: the first pump starts the handshake (not with an events hook: events.hpp). */
 class OpsTransport {
  public:
   /** Over the operations of a conn, which must outlive it. */
@@ -110,6 +122,7 @@ class Storage final : public StorageBase {
       return nullptr;
     }
     link_ = made;
+    set_nonce(config.nonce);
     destroy_ = [](StorageBase& b) {
       Storage& s = static_cast<Storage&>(b);
       Link<L>* l = std::launder(reinterpret_cast<Link<L>*>(s.bytes_));
@@ -146,11 +159,18 @@ class Connection {
   bool open() const { return s_ != nullptr && s_->in_use(); }
   /** Ok while the link lives and was initialised; BadState once closed. */
   Status status() const { return open() ? s_->link()->status() : Status(Status::BadState); }
-  /** Moves the bytes between the link and the transport: receive, tick, send. Returns when to come back, in the caller's milliseconds (UINT64_MAX: only an event). */
+  /**
+   * Moves the bytes between the link and the transport: receive, tick, send. Returns when to come back, in the caller's milliseconds (UINT64_MAX: only an event).
+   * A driver with an events hook (Bluetooth) is followed as tpp_link_conn_step does (api.md section 7.1; events.hpp): its events first, UP starting the handshake with
+   * the unit size it gives, DOWN ending the session, UNIT changing the unit size, then the pump and the events again, at most 16 rounds (then the result is now);
+   * the first call starts nothing. A driver without the hook is up from the first call, as it was.
+   */
   std::uint64_t pump(std::uint64_t now) const {
     if (!open()) return UINT64_MAX;
-    s_->conn().last_ms = now;
-    OpsTransport t(s_->conn().ops);
+    tpp_link_conn& c = s_->conn();
+    c.last_ms = now;
+    OpsTransport t(c.ops);
+    if (c.hooks != nullptr && c.hooks->events != nullptr) return detail::PumpEvents(c, *s_->link(), t, now);
     return s_->link()->pump(t, now);
   }
   /**

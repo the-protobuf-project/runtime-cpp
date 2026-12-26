@@ -1,0 +1,99 @@
+/**
+ * @file events.hpp
+ * The events hook in the C++ pump (api.md section 7.1), the same rule as tpp_link_conn_step in step.c: events, then receive, tick and send, then events
+ * again, at most 16 rounds per call. Only for Connection::pump (conn.hpp); an application never includes it.
+ */
+#ifndef TPP_LINK_DRIVERS_CONN_EVENTS_HPP_
+#define TPP_LINK_DRIVERS_CONN_EVENTS_HPP_
+
+#include <cstdint>
+
+#include "link/drivers/conn/conn.h"
+#include "tpp/link/cpp/pump.hpp"
+
+namespace tpp::link::detail {
+
+/** Rounds (events handled, each followed by one pump) of one call; then the next time is now, as in the C step. */
+inline constexpr std::uint32_t kMaxEventRounds = 16;
+/** When to come back after an UP whose nonce source has no value, in milliseconds (as in the C step). */
+inline constexpr std::uint64_t kNonceRetryMs = 100;
+
+/** A transport seen without its connected(): LinkBase::pump then starts and ends no handshake of its own, the events do. */
+template <class T>
+class Unwatched {
+ public:
+  /** Over t, which must outlive it. */
+  explicit Unwatched(T& t) : t_(t) {}
+  /** The facts of t. */
+  Facts facts() const { return t_.facts(); }
+  /** Sends one unit through t. */
+  Status send(std::span<const std::byte> unit) { return t_.send(unit); }
+  /** Receives one unit or chunk through t. */
+  Result<std::size_t> receive(std::span<std::byte> buf) { return t_.receive(buf); }
+
+ private:
+  T& t_;  ///< The transport.
+};
+
+/** The next event: an UP kept for want of a nonce first, then the hook's. False for none now; an error of the hook is no event. */
+inline bool NextEvent(tpp_link_conn& c, tpp_link_conn_event& ev) {
+  if (c.pending_unit != 0) {
+    ev = {TPP_LINK_CONN_UP, c.pending_unit};
+    return true;
+  }
+  ev = {};
+  return c.hooks->events(c.slot.bytes, &ev) > 0;
+}
+
+/**
+ * Applies one event to l. UP: the nonce of c.nonce (the configuration's or the driver's; none, or 0, keeps the UP in c.pending_unit and returns false, with
+ * the link untouched), then mtu_changed(unit), then up. DOWN: down. UNIT: mtu_changed. A kind that is none of these, an UP without a unit size and a
+ * size the link refuses change nothing; the Status of the link has no way out of pump, as no result has.
+ */
+inline bool ApplyEvent(tpp_link_conn& c, LinkBase& l, const tpp_link_conn_event& ev, std::uint64_t now) {
+  switch (ev.kind) {
+    case TPP_LINK_CONN_UP: {
+      if (ev.unit == 0) return true;
+      const std::uint32_t nonce = c.nonce == nullptr ? 0u : c.nonce(c.nonce_user);
+      if (nonce == 0) {
+        c.pending_unit = ev.unit;
+        return false;
+      }
+      c.pending_unit = 0;
+      if (l.mtu_changed(ev.unit, now).ok()) (void)l.up(nonce, now);
+      return true;
+    }
+    case TPP_LINK_CONN_DOWN:
+      (void)l.down(now);
+      return true;
+    case TPP_LINK_CONN_UNIT:
+      (void)l.mtu_changed(ev.unit, now);
+      return true;
+    default:
+      return true;
+  }
+}
+
+/**
+ * One call of Connection::pump for a driver with an events hook: the events that are there, then LinkBase::pump (receive, tick, send) over t, then events
+ * again; each further event starts another round, at most kMaxEventRounds (then the result is now). An UP without a nonce ends the call at once, the link
+ * untouched, and the result is now + kNonceRetryMs. Otherwise the result is the one of the last pump: when to come back, now + 1 while a unit is held back.
+ */
+template <class T>
+std::uint64_t PumpEvents(tpp_link_conn& c, LinkBase& l, T& t, std::uint64_t now) {
+  Unwatched<T> io(t);
+  std::uint64_t next = now;
+  for (std::uint32_t rounds = 0;;) {
+    tpp_link_conn_event ev;
+    const bool have = NextEvent(c, ev);
+    if (!have && rounds > 0) break;  // the pump has run since the last event, and none is left
+    if (have && !ApplyEvent(c, l, ev, now)) return now + kNonceRetryMs;
+    next = l.pump(io, now);
+    if (++rounds >= kMaxEventRounds) return now;  // another event may wait
+  }
+  return next;
+}
+
+}  // namespace tpp::link::detail
+
+#endif  // TPP_LINK_DRIVERS_CONN_EVENTS_HPP_

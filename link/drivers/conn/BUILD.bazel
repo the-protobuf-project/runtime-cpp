@@ -26,6 +26,7 @@ tpp_cc_library(
     name = "cpp",
     hdrs = [
         "conn.hpp",
+        "events.hpp",
         "make.hpp",
     ],
     visibility = ["//visibility:public"],
@@ -91,6 +92,39 @@ tpp_cc_test(
     srcs = ["step_events_test.cc"],
     deps = [
         ":hooks_script",
+        "//link",
+    ],
+)
+
+# The scripted driver of the two C++ events tests, over a Storage.
+cc_library(
+    name = "cpp_script",
+    testonly = True,
+    hdrs = ["cpp_script.h"],
+    deps = [
+        ":cpp",
+        ":hooks_script",
+    ],
+)
+
+# The events hook in Connection::pump, case by case as step_events_test has it for the C step.
+tpp_cc_test(
+    name = "events_test",
+    size = "small",
+    srcs = ["events_test.cc"],
+    deps = [
+        ":cpp_script",
+        "//link",
+    ],
+)
+
+# Two Connections over such a driver: an acknowledged publish only after UP, the session lost on DOWN, a new nonce at the next UP.
+tpp_cc_test(
+    name = "events_pair_test",
+    size = "small",
+    srcs = ["events_pair_test.cc"],
+    deps = [
+        ":cpp_script",
         "//link",
     ],
 )
