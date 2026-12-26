@@ -34,6 +34,17 @@ typedef struct tpp_link_request {
     uint32_t channel, id, call_id, deadline_ms, payload_len, reserved;
 } tpp_link_request;
 
+/**
+ * An item of a streaming call that arrived (spec.md section 7.7); passed to on_item (an ITEM at the callee) or on_ritem (an RITEM at the caller).
+ * payload is valid until the handler returns; the item counts as received only when the handler answers OK, and as consumed only by tpp_link_consume.
+ */
+typedef struct tpp_link_item {
+    uint32_t struct_size, abi_version;  /* the library's sizeof and TPP_LINK_ABI_VERSION */
+    tpp_link *link;                     /* the link this arrived on */
+    const uint8_t *payload;             /* the item bytes, in the codec of the call */
+    uint32_t channel, call_id, payload_len, reserved;
+} tpp_link_item;
+
 /** The end of a call or acknowledged publish. payload is the response when status is 0, else the optional error detail of a REPLY (NULL when there is none); call_id is 0 for a publish. */
 typedef struct tpp_link_result {
     uint32_t struct_size, abi_version;  /* the library's sizeof and TPP_LINK_ABI_VERSION */
@@ -75,6 +86,11 @@ typedef struct tpp_link_config {
     uint32_t schema_digest;              /* digest of this side's payload schemas */
     uint32_t codecs_len;                 /* 1..8 */
     uint32_t reserved;                   /* zero; keeps the count of uint32_t members even */
+    /* appended in ABI 1.1; a caller whose struct_size ends before a field gets its default */
+    uint32_t stream_window;              /* W of spec.md section 3.4: 0 (default) = no streaming, else 1..TPP_LINK_STREAM_WINDOW_MAX (at most 15) */
+    uint32_t reserved2;                  /* zero; keeps the count of uint32_t members even */
+    int32_t (*on_item)(void *user, const tpp_link_item *it);   /* an ITEM arrived (callee); the result becomes the ACK status, as on_message's */
+    int32_t (*on_ritem)(void *user, const tpp_link_item *it);  /* an RITEM arrived (caller); the result becomes the ACK status */
 } tpp_link_config;
 
 /** Arguments of tpp_link_publish. The payload is copied before the call returns. */
@@ -125,7 +141,8 @@ typedef struct tpp_link_counters {
 } tpp_link_counters;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) == 136, "config is 136 bytes on 64 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) == 160, "config is 160 bytes on 64 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_item) == 40, "item is 40 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_message) == 40, "message is 40 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_request) == 48, "request is 48 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_result) == 40, "result is 40 bytes on 64 bits");
@@ -133,7 +150,8 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_event) == 24, "event is 24 bytes on 64 bi
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_publish_args) == 48, "publish_args is 48 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_call_args) == 48, "call_args is 48 bytes on 64 bits");
 #elif UINTPTR_MAX == 0xFFFFFFFFu
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) == 108, "config is 108 bytes on 32 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) == 124, "config is 124 bytes on 32 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_item) == 32, "item is 32 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_message) == 32, "message is 32 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_request) == 40, "request is 40 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_result) == 32, "result is 32 bytes on 32 bits");

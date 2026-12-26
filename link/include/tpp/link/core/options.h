@@ -42,6 +42,7 @@
 #endif
 #if TPP_LINK_STREAMING && !TPP_LINK_CALLS
 #undef TPP_LINK_STREAMING
+/** Streaming is 0 whenever calls are built out. */
 #define TPP_LINK_STREAMING 0
 #endif
 
@@ -51,6 +52,11 @@
 #endif
 #if TPP_LINK_STREAM_WINDOW_MAX < 0 || TPP_LINK_STREAM_WINDOW_MAX > 15
 #error "TPP_LINK_STREAM_WINDOW_MAX is 0..15: the window is 4 bits of HELLO"
+#endif
+#if !TPP_LINK_STREAMING
+#undef TPP_LINK_STREAM_WINDOW_MAX
+/** Without streaming the largest stream_window is 0. */
+#define TPP_LINK_STREAM_WINDOW_MAX 0
 #endif
 
 #endif /* TPP_LINK_CORE_OPTIONS_H_ */

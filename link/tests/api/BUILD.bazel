@@ -30,6 +30,17 @@ tpp_cc_test(
 )
 
 tpp_cc_test(
+    name = "stream_config_test",
+    srcs = ["stream_config_test.cc"],
+    deps = [
+        "//link",
+        "//link:state",
+        "//link/tests/support:api",
+        "//link/tests/support:features",
+    ],
+)
+
+tpp_cc_test(
     name = "validation_test",
     srcs = ["validation_test.cc"],
     deps = [

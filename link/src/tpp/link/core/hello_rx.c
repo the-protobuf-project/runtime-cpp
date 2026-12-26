@@ -61,7 +61,7 @@ static void in_hello(tpp_link *l, const tpp_link_pkt *h) {
     s->peer_max_packet = h->max_packet;
     s->peer_max_message = h->max_message;
     s->peer_frag_window = h->frag_window;
-    s->peer_capabilities = (uint8_t)(h->capabilities & 1u);
+    s->peer_capabilities = (uint8_t)(h->capabilities & (TPP_LINK_STREAMING ? 0xF1u : 1u)); /* RELIABLE, and the peer's stream_window in bits 7-4 */
     s->peer_names_count = h->names_count;
     s->flags2 = (uint8_t)((s->flags2 & (uint8_t)~TPP_LINK_SF2_PEER_RELIABLE) | ((h->capabilities & 1u) != 0u ? TPP_LINK_SF2_PEER_RELIABLE : 0u));
     if (h->echo_nonce == s->my_nonce) {

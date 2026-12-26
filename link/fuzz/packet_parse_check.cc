@@ -123,9 +123,9 @@ void CheckHello(const Bytes& in, const tpp_link_pkt& p) {
   const u32 lo = p.versions & 15u;  // section 3.4 ranges
   TPP_FUZZ_CHECK(lo >= 1u && lo <= hi && p.my_nonce != 0 && p.max_packet >= 20u && p.max_message >= 1u);
   TPP_FUZZ_CHECK(p.frag_window >= 1u && p.names_count <= TPP_LINK_MAX_NAMES);
-  Bytes want(b, b + 18);  // the builder sends flag bits 3..1 and capability bits 7..1 as 0
+  Bytes want(b, b + 18);  // the builder sends flag bits 3..1 as 0, and capability bits 3..1 (also 7..4 without streaming)
   want[0] = static_cast<std::uint8_t>(want[0] & 1u);
-  want[15] = static_cast<std::uint8_t>(want[15] & 1u);
+  want[15] = static_cast<std::uint8_t>(want[15] & (TPP_LINK_STREAMING ? 0xF1u : 1u));
   Bytes out;
   TPP_FUZZ_CHECK(BuildExact([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_hello(&p, o, cap, n); }, 18,
                             &out) == TPP_LINK_OK);

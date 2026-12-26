@@ -87,7 +87,7 @@ int32_t tpp_link_pkt_parse(const uint8_t *buf, uint32_t len, tpp_link_pkt *out);
  */
 int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_link_msg_head *out);
 
-/** Writes an 18-byte HELLO from p (flags E, versions, my_nonce, echo_nonce, max_packet, max_message, frag_window, capabilities bit 0, names_count); fields outside section 3.4 are INVALID_ARGUMENT. */
+/** Writes an 18-byte HELLO from p (flags E, versions, my_nonce, echo_nonce, max_packet, max_message, frag_window, capabilities bit 0 and bits 7-4, names_count); fields outside section 3.4 are INVALID_ARGUMENT. */
 int32_t tpp_link_pkt_put_hello(const tpp_link_pkt *p, uint8_t *out, uint32_t cap, uint32_t *len);
 
 /**

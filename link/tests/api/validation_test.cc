@@ -105,7 +105,9 @@ TEST(Validation, ACrcDatagramNeedsAUnitOf24) {
 TEST(Abi, ConfigHeadIsChecked) {
   const tpp_link_config ok = Config();
   tpp_link_config c = ok;
-  c.struct_size = sizeof(c) - 1U;
+  c.struct_size = sizeof(c) - 1U;  // the 1.0 struct plus part of an appended field: the part is not read, the config is still a 1.0 config
+  EXPECT_NE(tpp_link_state_size(&c), 0U);
+  c.struct_size = offsetof(tpp_link_config, stream_window) - 1U;  // below the 1.0 size
   EXPECT_EQ(tpp_link_state_size(&c), 0U);
   c = ok;
   c.abi_version = 0x00020000U;

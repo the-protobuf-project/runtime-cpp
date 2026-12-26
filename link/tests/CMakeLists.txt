@@ -1,6 +1,6 @@
 # The tests of the Link member: the API tests, one directory per area, the bad link, the soak, the vectors. Added from
 # link/CMakeLists.txt inside "if(TPP_BUILD_TESTS)": tpp_link_warnings, tpp_link, ${tpp_gtest} and TPP_LINK_VECTORS_DIR are defined there.
-foreach(t abi_test config_test validation_test lifecycle_test entry_test layout_test mtu_range_test)
+foreach(t abi_test config_test stream_config_test validation_test lifecycle_test entry_test layout_test mtu_range_test)
   add_executable(${t} api/${t}.cc)
   target_include_directories(${t} PRIVATE "${TPP_REPO_ROOT}")
   target_compile_options(${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)

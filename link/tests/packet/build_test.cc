@@ -65,13 +65,13 @@ TEST(Build, HelloFieldsOutsideSection34AreRefused) {
   }
 }
 
-TEST(Build, HelloSendsReservedBitsAsZero) {
+TEST(Build, HelloSendsReservedBitsAsZero) {  // bits 7-4 are the stream window: sent as given only in a build with streaming
   tpp_link_pkt p = HelloA();
   p.flags = 0x0F;
   p.capabilities = 0xFF;
   const Bytes out = BuildHello(p);
   EXPECT_EQ(out[0], 0x01);  // only E
-  EXPECT_EQ(out[15], 0x01);  // only RELIABLE
+  EXPECT_EQ(out[15], TPP_LINK_STREAMING ? 0xF1 : 0x01);  // RELIABLE and the window; bits 3-1 are 0
 }
 
 TEST(Build, DataFieldsWithNoWireFormAreRefused) {

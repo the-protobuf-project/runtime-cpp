@@ -112,6 +112,23 @@ static int32_t check_sizes(const tpp_link_config *cfg, tpp_link_kept *k) {
     return TPP_LINK_OK;
 }
 
+/** The fields ABI 1.1 appended, read only when the struct of the caller covers them: stream_window (0..the build's maximum), reserved2 (zero) and the item handlers. */
+static int32_t check_stream(const tpp_link_config *cfg, tpp_link_kept *out) {
+    if (TPP_LINK_HAS(cfg, tpp_link_config, reserved2) && (cfg->reserved2 != 0u || cfg->stream_window > (uint32_t)TPP_LINK_STREAM_WINDOW_MAX)) {
+        return TPP_LINK_E_INVALID_ARGUMENT; /* above the maximum is rejected, and the maximum is 0 in a build without streaming (spec.md section 3.4) */
+    }
+    if (TPP_LINK_HAS(cfg, tpp_link_config, reserved2)) {
+        out->stream_window = (uint8_t)cfg->stream_window;
+    }
+#if TPP_LINK_STREAMING
+    if (TPP_LINK_HAS(cfg, tpp_link_config, on_ritem)) {
+        out->on_item = cfg->on_item;
+        out->on_ritem = cfg->on_ritem;
+    }
+#endif
+    return TPP_LINK_OK;
+}
+
 int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint32_t *mtu) {
     int32_t rc;
     if (cfg == NULL || out == NULL || mtu == NULL) {
@@ -128,6 +145,9 @@ int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint3
     rc = check_sizes(cfg, out);
     if (rc == TPP_LINK_OK && TPP_LINK_STREAM == 0 && (cfg->transport_flags & TPP_LINK_T_BOUNDARIES) == 0u) {
         return TPP_LINK_E_UNSUPPORTED; /* a stream binding, with the stream code built out: not specified, see TPP_LINK_STREAM in state.h */
+    }
+    if (rc == TPP_LINK_OK) {
+        rc = check_stream(cfg, out);
     }
     if (rc != TPP_LINK_OK || tpp_link_cfg_mtu(out, cfg->mtu) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;

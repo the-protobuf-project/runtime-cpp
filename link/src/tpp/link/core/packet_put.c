@@ -117,7 +117,7 @@ int32_t tpp_link_pkt_put_hello(const tpp_link_pkt *p, uint8_t *out, uint32_t cap
     w16(&w, p->max_packet);
     w16(&w, p->max_message);
     w8(&w, p->frag_window);
-    w8(&w, p->capabilities & 1u); /* RELIABLE only: the other bits are sent as 0 */
+    w8(&w, p->capabilities & (TPP_LINK_STREAMING ? 0xF1u : 1u)); /* RELIABLE (bit 0) and, with streaming, stream_window (bits 7-4); the other bits are sent as 0 */
     w16(&w, p->names_count);
     return w_end(&w, len);
 }

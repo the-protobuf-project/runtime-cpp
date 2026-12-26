@@ -44,7 +44,7 @@ typedef struct tpp_link_session {
     uint8_t can_send;                  /* the CAN_SEND flag of spec.md section 6.7: set by a send call that answered WOULD_BLOCK, cleared when the event is raised or the session is lost */
 } tpp_link_session;
 
-/** The configuration kept after init (once): 64 bytes on 32 bits. Zero fields are already replaced by defaults, except the timers. */
+/** The configuration kept after init (once): 64 bytes on 32 bits, 72 with streaming (the two item handlers). Zero fields are already replaced by defaults, except the timers. */
 typedef struct tpp_link_kept {
     uint8_t transport_flags, channels, rx_slots, tx_slots, max_calls, frag_window;  /* first: the most read, so that their offsets are short */
     uint8_t retries, codecs_len;                      /* retries 0 = default */
@@ -58,7 +58,11 @@ typedef struct tpp_link_kept {
     uint16_t max_packet, max_message, names_count;
     uint16_t ack_timeout_ms, reassembly_timeout_ms;   /* 0 = default, resolved when the peer's RELIABLE bit is known */
     uint8_t codecs[TPP_LINK_MAX_CODECS];
-    uint8_t spare[2];
+    uint8_t stream_window, spare;      /* stream_window: own W, 0..TPP_LINK_STREAM_WINDOW_MAX (always 0 without streaming) */
+#if TPP_LINK_STREAMING
+    int32_t (*on_item)(void *user, const tpp_link_item *it);   /* an ITEM at the callee */
+    int32_t (*on_ritem)(void *user, const tpp_link_item *it);  /* an RITEM at the caller */
+#endif
 } tpp_link_kept;
 
 /** The stream decoder (once): 8 bytes. The frame bytes themselves are in the frame buffer. Fmax can reach 65798, so frame_len is 32 bits. */
@@ -150,7 +154,7 @@ enum { TPP_LINK_BUDGET = 512, TPP_LINK_BUDGET_WITH_COUNTERS = 652, TPP_LINK_BUDG
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot) == 16 && sizeof(tpp_link_tx_slot) == 24 &&
                            sizeof(tpp_link_call_out) == 20 && sizeof(tpp_link_call_in) == 8,
                        "an array element of the state changed its size on 32 bits");
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_session) == 76 && sizeof(tpp_link_kept) == 64 && sizeof(tpp_link_decoder) == 8,
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_session) == 76 && sizeof(tpp_link_kept) == (TPP_LINK_STREAMING ? 72 : 64) && sizeof(tpp_link_decoder) == 8,
                        "a fixed part of the state changed its size on 32 bits");
 #if TPP_LINK_COUNTERS
 TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET_WITH_COUNTERS,

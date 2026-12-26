@@ -71,7 +71,7 @@ void BuildHello(Fields& f) {
   TPP_FUZZ_CHECK(out.size() == 18u && tpp_link_pkt_parse(out.data(), 18, &q) == TPP_LINK_OK && q.type == TPP_LINK_PT_HELLO);
   TPP_FUZZ_CHECK(q.flags == p.flags && q.versions == p.versions && q.my_nonce == p.my_nonce && q.echo_nonce == p.echo_nonce);
   TPP_FUZZ_CHECK(q.max_packet == p.max_packet && q.max_message == p.max_message && q.frag_window == p.frag_window);
-  TPP_FUZZ_CHECK(q.capabilities == (p.capabilities & 1u) && q.names_count == p.names_count);
+  TPP_FUZZ_CHECK(q.capabilities == (p.capabilities & (TPP_LINK_STREAMING ? 0xF1u : 1u)) && q.names_count == p.names_count);
 }
 
 void BuildAck(Fields& f) {

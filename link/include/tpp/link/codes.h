@@ -8,8 +8,8 @@
 
 #include <stdint.h>
 
-/** ABI version of this header, (major << 16) | minor. */
-#define TPP_LINK_ABI_VERSION 0x00010000u
+/** ABI version of this header, (major << 16) | minor. 1.1 appended the streaming fields to tpp_link_config and tpp_link_event and the streaming functions. */
+#define TPP_LINK_ABI_VERSION 0x00010001u
 /** The memory given to tpp_link_init must be aligned to this many bytes. */
 #define TPP_LINK_ALIGN 8u
 /** Designated initialisers of struct_size and abi_version for a public struct T. */
