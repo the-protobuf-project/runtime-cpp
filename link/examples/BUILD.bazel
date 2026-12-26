@@ -2,40 +2,60 @@
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
 load("//link:options.bzl", "needs_features")
+load("//tools/bazel:defs.bzl", "tpp_cc_library")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//link:member"])
 
+# The application of the thermometer device and what it shares with its app: one source for the computer and for the ESP32-S3 (examples/esp32s3 lists
+# the same headers). It knows no transport, no operating system and no board; the clock is the OS port's.
+tpp_cc_library(
+    name = "thermometer_device",
+    hdrs = [
+        "thermometer/contract.hpp",
+        "thermometer/device.hpp",
+    ],
+    target_compatible_with = needs_features(["calls"]),
+    deps = [
+        "//link",
+        "//link:cpp",
+        "//link/drivers/conn:cpp",
+        "//link/platforms:os",
+    ],
+)
+
 _DEPS = [
-    "//link",
-    "//link:cpp",
+    ":thermometer_device",
     "//link/drivers/memory:cpp",
     "//link/drivers/udp:cpp",
 ]
 
-# Over UDP by default; add the argument memory for a wire in memory.
+# Over UDP by default; add the argument memory for a wire in memory, or loop for the loop of the device on a thread of its own.
 cc_binary(
     name = "thermometer",
     srcs = ["thermometer.cc"],
     cxxopts = CXX_OPTS,
+    linkopts = ["-pthread"],
     target_compatible_with = needs_features(["calls"]),
     deps = _DEPS,
 )
 
-# One test per transport. The UDP one opens sockets on 127.0.0.1, hence "local".
+# One test per transport, and one for the loop of the device on a thread over UDP. The UDP ones open sockets on 127.0.0.1, hence "local".
 [
     cc_test(
-        name = "thermometer_" + transport + "_test",
+        name = "thermometer_" + mode + "_test",
         size = "small",
         srcs = ["thermometer.cc"],
-        args = [transport],
+        args = [mode],
         cxxopts = CXX_OPTS,
-        tags = ["local"] if transport == "udp" else [],
+        linkopts = ["-pthread"],
+        tags = ["local"] if mode != "memory" else [],
         target_compatible_with = needs_features(["calls"]),
         deps = _DEPS,
     )
-    for transport in [
+    for mode in [
         "udp",
         "memory",
+        "loop",
     ]
 ]
