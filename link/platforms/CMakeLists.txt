@@ -13,6 +13,8 @@ endfunction()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
   include("${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
+  # The stack ports that a computer can build and test: the pure parts of the NimBLE port (its own CMakeLists.txt returns for any board but host).
+  add_subdirectory(stacks/bluetooth/nimble)
 else()
   message(STATUS "board ${TPP_LINK_BOARD}: no boards/${TPP_LINK_BOARD}/board.cmake, so only what needs no OS is built")
 endif()
