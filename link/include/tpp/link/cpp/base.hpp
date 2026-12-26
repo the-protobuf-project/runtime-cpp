@@ -1,8 +1,8 @@
 /**
  * @file base.hpp
- * LinkBase: everything of a link that does not depend on its Limits. Link<Limits> (link.hpp) owns the storage and hands LinkBase its
- * addresses. All behaviour is in the C core; this class converts types, keeps the fixed handler table, the table of results awaited,
- * the encode buffer, and the unit the transport refused. No exceptions, no heap, no RTTI (api.md section 5.1).
+ * LinkBase: everything of a link that does not depend on its Limits. Link<Limits> (link.hpp) owns the storage and hands LinkBase its addresses. All behaviour
+ * is in the C core; this class converts types, keeps the handler table, the results awaited, the streaming calls, the encode buffer and the unit the transport
+ * refused. No exceptions, no heap, no RTTI (api.md section 5.1).
  */
 #ifndef TPP_LINK_CPP_BASE_HPP_
 #define TPP_LINK_CPP_BASE_HPP_
@@ -15,26 +15,23 @@
 #include "tpp/link/cpp/closure.hpp"
 #include "tpp/link/cpp/codec.hpp"
 #include "tpp/link/cpp/status.hpp"
+#include "tpp/link/cpp/stream_table.hpp"
 #include "tpp/link/cpp/types.hpp"
 
 namespace tpp::link {
 
-/** A call in flight (call.hpp). */
-class Call;
-/** The right to answer one served call (call.hpp). */
-template <class Rep>
-class Reply;
-/** The end of a call (call.hpp). */
-template <class Rep>
-struct Outcome;
+class Call;                                        ///< A call in flight (call.hpp).
+template <class Rep> class Reply;                  ///< The right to answer one served call (call.hpp).
+template <class Rep> struct Outcome;               ///< The end of a call (call.hpp).
+template <class Item> class RequestStreamCall;     ///< A call in flight whose request is a stream (stream_call.hpp).
+template <class Item> class StreamReply;           ///< The right to answer one served call with a stream (stream_call.hpp).
+template <class T> struct Incoming;                ///< What a handler of a streaming call is told (stream_call.hpp).
 
 /** The link without its storage: use it through Link<Limits>. Not copyable, not movable (the C core keeps its address). */
 class LinkBase {
  public:
-  /** Not copyable. */
-  LinkBase(const LinkBase&) = delete;
-  /** Not assignable. */
-  LinkBase& operator=(const LinkBase&) = delete;
+  LinkBase(const LinkBase&) = delete;             ///< Not copyable.
+  LinkBase& operator=(const LinkBase&) = delete;  ///< Not assignable.
 
   /** Ok when the link was initialised, else why not; every other call then returns InvalidArgument. */
   Status status() const { return init_; }
@@ -97,6 +94,26 @@ class LinkBase {
   /** Answers a served call with status Ok or another status and the encoded v as its payload (the detail, when not Ok). */
   template <class T>
   Status reply(std::uint32_t call_id, Rpc status, const T& v);
+  /** Serves a method whose request is a stream: f(Incoming<Item>&, Reply<Rep>) is run for Step::Start, each Step::Item (Ok = taken) and Step::End, which it answers. */
+  template <class Item, class Rep, class F>
+  Status serve(const RequestStreamMethod<Item, Rep>& m, const F& f);
+  /** Serves a method whose reply is a stream: f(Incoming<Req>&, StreamReply<Item>) is run for Step::Start (the request) and Step::Failed. */
+  template <class Req, class Item, class F>
+  Status serve(const ReplyStreamMethod<Req, Item>& m, const F& f);
+  /** Serves a method with both streams: f(Incoming<ReqItem>&, StreamReply<RepItem>) is run for every Step. */
+  template <class ReqItem, class RepItem, class F>
+  Status serve(const BothStreamsMethod<ReqItem, RepItem>& m, const F& f);
+  /** Calls a method whose request is a stream; done(const Outcome<Rep>&) runs once. Send with the handle; Unsupported before the REQUEST when either side has window 0. */
+  template <class Item, class Rep, class F>
+  [[nodiscard]] Result<RequestStreamCall<Item>> call(const RequestStreamMethod<Item, Rep>& m, std::uint32_t deadline_ms, const F& done, std::uint64_t now);
+  /** Calls a method whose reply is a stream: items(Incoming<Item>&) runs for each reply item (Ok = taken), done(Rpc) once at the end. */
+  template <class Req, class Item, class FI, class FD>
+  [[nodiscard]] Result<Call> call(const ReplyStreamMethod<Req, Item>& m, const Req& req, std::uint32_t deadline_ms, const FI& items, const FD& done,
+                                  std::uint64_t now);
+  /** Calls a method with both streams: items(Incoming<RepItem>&) runs for each reply item, done(Rpc) once; send the request items with the handle. */
+  template <class ReqItem, class RepItem, class FI, class FD>
+  [[nodiscard]] Result<RequestStreamCall<ReqItem>> call(const BothStreamsMethod<ReqItem, RepItem>& m, std::uint32_t deadline_ms, const FI& items,
+                                                        const FD& done, std::uint64_t now);
   /** Sends an item of the request stream of an issued call (tpp_link_send_item, spec.md section 7.7); the bytes are copied. WouldBlock: no credit or position; Ev::CanSend follows. */
   Status send_item(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now);
   /** Closes the request stream of an issued call with an END (tpp_link_end); it goes behind the last item. A second end is InvalidArgument. */
@@ -122,49 +139,44 @@ class LinkBase {
     std::byte* scratch; std::uint32_t scratch_n;  ///< The encode buffer.
     std::byte* rx; std::uint32_t rx_n;        ///< The receive buffer of pump.
     std::byte* tx; std::uint32_t tx_n;        ///< The unit buffer of pump.
+    StreamSlot* streams; std::uint32_t streams_n;  ///< The slots of streaming calls (none when the link does not stream).
   };
-  /** Unset until start. */
-  LinkBase() = default;
-  /** Validates, sizes and initialises the C link in b.state; the result is status(). Called once by Link's constructor. */
-  void start(const Limits& l, const Config& cfg, const Facts& f, const Buffers& b);
-  /** Gives the C state back (tpp_link_deinit); Link's destructor. */
-  void stop();
+  LinkBase() = default;  ///< Unset until start.
+  void start(const Limits& l, const Config& cfg, const Facts& f, const Buffers& b);  ///< Validates, sizes and initialises the C link in b.state; the result is status(). Called once by Link's constructor.
+  void stop();  ///< Gives the C state back (tpp_link_deinit); Link's destructor.
 
  private:
-  /** Call cancels through the private clock and handle. */
-  friend class Call;
-  /** The right to answer one served call (call.hpp). */
-  template <class Rep>
-  friend class Reply;
-  /** The C callback of a publish; looks the id up in the table. */
-  static std::int32_t on_message_c(void* u, const tpp_link_message* m);
-  /** The C callback of a call; looks the id up in the table. */
-  static std::int32_t on_request_c(void* u, const tpp_link_request* r);
-  /** The C callback of events; runs the event handler. */
-  static void on_event_c(void* u, const tpp_link_event* e);
-  /** The C callback of a nonce; runs Config::nonce. */
-  static std::uint32_t nonce_c(void* u);
-  /** The C callback of a result; frees the Pending entry, then runs its thunk. */
-  static void on_result_c(void* u, const tpp_link_result* r);
-  /** The entry of id, or null. */
-  Entry* find(std::uint32_t id);
-  /** The entry for id as kind: the one it has, or a free one; an error for a bad id, a retired id or a full table. */
-  Status claim(std::uint32_t id, Kind kind, Entry*& out);
-  /** A free Pending entry, marked used, or null. */
-  Pending* take_pending();
-  /** Encodes v into the encode buffer; BufferTooSmall from the codec is TooLarge. */
-  template <class T>
-  Result<std::span<const std::byte>> encode(const T& v);
-  /** Publishes bytes (the encoded payload); p, if not null, is the Pending entry of the result. */
-  Status publish_bytes(std::uint32_t id, std::uint32_t channel, bool ack, std::span<const std::byte> b, Pending* p, std::uint64_t now);
-  /** Starts a call with the encoded request; *call_id is the id. */
-  Status call_bytes(std::uint32_t id, std::uint32_t channel, std::uint32_t deadline_ms, std::span<const std::byte> b, Pending* p,
-                    std::uint32_t& call_id, std::uint64_t now);
-  /** Sends the reply (bytes may be empty). */
-  Status reply_bytes(std::uint32_t call_id, Rpc status, std::span<const std::byte> b);
-  /** Sends what poll_send gives, to t, until it is empty or t refuses; false when a unit is being held back. */
-  template <class Transport>
-  bool flush(Transport& t, std::uint64_t now);
+  friend class Call;                                                                ///< Call cancels through the private clock and handle.
+  template <class Rep> friend class Reply;                                          ///< The right to answer one served call (call.hpp).
+  template <class Item> friend class RequestStreamCall;                             ///< Sends items with the private clock and encoder (stream_call.hpp).
+  template <class Item> friend class StreamReply;                                   ///< Sends items with the private clock and encoder (stream_call.hpp).
+  static std::int32_t on_message_c(void* u, const tpp_link_message* m);             ///< The C callback of a publish; looks the id up in the table.
+  static std::int32_t on_request_c(void* u, const tpp_link_request* r);             ///< The C callback of a call; looks the id up in the table.
+  static std::int32_t on_item_c(void* u, const tpp_link_item* it);                  ///< The C callback of an ITEM (callee): finds the call's slot.
+  static std::int32_t on_ritem_c(void* u, const tpp_link_item* it);                 ///< The C callback of an RITEM (caller): finds the call's slot.
+  static void on_event_c(void* u, const tpp_link_event* e);                         ///< The C callback of events; steers streams, then runs the event handler.
+  static std::uint32_t nonce_c(void* u);                                            ///< The C callback of a nonce; runs Config::nonce.
+  static void on_result_c(void* u, const tpp_link_result* r);                       ///< The C callback of a result; frees the Pending entry, then runs its thunk.
+  Entry* find(std::uint32_t id);                                                    ///< The entry of id, or null.
+  Status claim(std::uint32_t id, Kind kind, Entry*& out);                           ///< The entry for id as kind: its own, or a free one; an error for a bad or retired id, or a full table.
+  Pending* take_pending();                                                          ///< A free Pending entry, marked used, or null.
+  template <class T> Result<std::span<const std::byte>> encode(const T& v);        ///< Encodes v into the encode buffer; BufferTooSmall from the codec is TooLarge.
+  Status publish_bytes(std::uint32_t id, std::uint32_t channel, bool ack, std::span<const std::byte> b, Pending* p, std::uint64_t now);  ///< Publishes the encoded payload; p is the Pending entry of the result, if any.
+  /// Starts a call with the encoded request; call_id is the id.
+  Status call_bytes(std::uint32_t id, std::uint32_t channel, std::uint32_t deadline_ms, std::span<const std::byte> b, Pending* p, std::uint32_t& call_id, std::uint64_t now);
+  Status reply_bytes(std::uint32_t call_id, Rpc status, std::span<const std::byte> b);  ///< Sends the reply (bytes may be empty).
+  std::int32_t deliver_item(bool callee, const tpp_link_item* it);                  ///< Runs the handler of an item, and counts it taken when it says so.
+  std::int32_t request_stream(const Entry& e, const tpp_link_request& r);           ///< A REQUEST for a streaming method: takes a slot and runs the Start step.
+  void stream_event(const tpp_link_event& e);                                       ///< Steers REQUEST_END and STREAM_FAILED to the handler, and frees the slots of calls that ended.
+  void stream_step(std::uint32_t call_id, Step step, Rpc status);                   ///< Runs the handler of a served streaming call for step.
+  void retry_steps();                                                               ///< At Ev::CanSend: runs again the End or Failed steps that a handler answered Busy or WouldBlock.
+  void flush_consumes(std::uint64_t now);                                           ///< Consumes the items that handlers took while receive ran (consume cannot run before the core counts the item).
+  Status stream_ready();                                                            ///< Ok when both sides have a window and the session is open, else why a streaming call is refused.
+  template <class F> Status bind_stream(std::uint32_t id, HandlerFn fn, const F& f);  ///< Fills the handler table entry of a streaming method (serve).
+  StreamSlot* take_slot(bool callee, std::uint32_t call_id);                        ///< A free slot for the call; when none is free, the slots of calls that are over are freed first.
+  Status take_stream_call(bool want_slot, Pending*& p, StreamSlot*& s);             ///< Checks stream_ready, then takes a Pending entry and, when wanted, a caller slot.
+  Status stream_started(Status r, Pending* p, StreamSlot* s, std::uint32_t call_id);  ///< After call_bytes: on failure frees p and s, else gives both the call id.
+  template <class Transport> bool flush(Transport& t, std::uint64_t now);          ///< Sends what poll_send gives, to t, until it is empty or t refuses; false when a unit is held back.
 
   tpp_link* c_ = nullptr;                    ///< The C link; null until a successful start.
   Status init_{Status::InvalidArgument};     ///< The result of start.
@@ -178,6 +190,7 @@ class LinkBase {
   EventFn ev_fn_ = nullptr;                  ///< The event thunk.
   Closure ev_data_{};                        ///< The event handler.
   Pending ping_{};                           ///< The PING in flight.
+  StreamTable streams_{};                    ///< The open streaming calls.
 };
 
 }  // namespace tpp::link

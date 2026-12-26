@@ -13,6 +13,7 @@ cc_library(
     hdrs = [
         "example_support.hpp",
         "rig.hpp",
+        "stream_rig.hpp",
         "thermo_codec.hpp",
     ],
     deps = [
@@ -45,6 +46,8 @@ cc_library(
         "limits_test",
         "open_test",
         "size_test",
+        "stream_call_test",
+        "stream_flow_test",
         "stream_raw_test",
         "stream_window_test",
         "topic_test",

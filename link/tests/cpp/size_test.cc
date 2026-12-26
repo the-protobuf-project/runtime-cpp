@@ -67,7 +67,7 @@ TEST(Size, SizeofLinkIsTheDocumentedFormula) {
   const auto r8 = [](std::size_t n) { return (n + 7) / 8 * 8; };
   const Limits& l = kSmall;
   const std::size_t formula = r8(r8(sizeof(LinkBase)) + r8(CoreStateSize(l, false)) + l.handlers * sizeof(Entry) +
-                                 (l.max_calls + l.tx_slots) * sizeof(Pending) + l.max_message /* scratch */ + (l.max_packet + 4) /* rx */ +
+                                 (l.max_calls + l.tx_slots) * sizeof(Pending) + stream_slots(l) * sizeof(StreamSlot) + l.max_message /* scratch */ + (l.max_packet + 4) /* rx */ +
                                  l.mtu /* tx */);
   EXPECT_EQ(sizeof(Link<kSmall>), formula);
   std::printf("sizeof(Link<kSmall>) = %zu (LinkBase %zu, state %u, Entry %zu, Pending %zu)\n", sizeof(Link<kSmall>), sizeof(LinkBase),

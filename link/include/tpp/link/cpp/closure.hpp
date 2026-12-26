@@ -48,10 +48,13 @@ class Closure {
   alignas(void*) std::byte bytes_[kClosureBytes]{};
 };
 
-/** What a handler is given: the payload (valid until it returns) and, for a served call, the call id. */
+/** What a handler is given: the payload (valid until it returns), for a served call the call id, and for a streaming call what happened to it. */
 struct In {
   std::span<const std::byte> payload;  ///< The payload bytes.
   std::uint32_t call_id = 0;           ///< The call id of a served call, else 0.
+  Step step = Step::Start;             ///< A streaming call: Start (the REQUEST), Item, End or Failed.
+  Rpc status = Rpc::Ok;                ///< Step::Failed: the status of the failure.
+  bool* held = nullptr;                ///< Step::Item: where the thunk says that the handler kept the item (the layer then does not consume it); null otherwise.
 };
 
 /** A handler thunk: decodes the payload and runs the stored callable; its result is the ACK status. */
@@ -66,6 +69,7 @@ enum class Kind : std::uint8_t {
   Free,     ///< Unused.
   Topic,    ///< A handler of publishes (on).
   Method,   ///< A handler of calls (serve).
+  Stream,   ///< A handler of a streaming method (serve): it is also told the items, the end and the failure of its calls.
   Retired,  ///< The id is retired: a local mark (spec.md section 9.3).
 };
 
@@ -73,7 +77,7 @@ enum class Kind : std::uint8_t {
 struct Entry {
   std::uint32_t id = 0;        ///< The message id.
   Kind kind = Kind::Free;      ///< What it is.
-  HandlerFn fn = nullptr;      ///< The thunk, null unless Topic or Method.
+  HandlerFn fn = nullptr;      ///< The thunk, null unless Topic, Method or Stream.
   Closure data{};              ///< The callable.
 };
 

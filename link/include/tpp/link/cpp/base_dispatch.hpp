@@ -31,6 +31,7 @@ inline std::int32_t LinkBase::on_request_c(void* u, const tpp_link_request* r) {
   const Entry* e = self.find(r->id);
   if (e == nullptr) return TPP_LINK_E_NO_HANDLER;
   if (e->kind == Kind::Retired) return TPP_LINK_E_UNKNOWN_ID;
+  if (e->kind == Kind::Stream) return self.request_stream(*e, *r);
   if (e->kind != Kind::Method) return TPP_LINK_E_UNSUPPORTED;
   const HandlerFn fn = e->fn;
   const Closure data = e->data;
@@ -40,6 +41,7 @@ inline std::int32_t LinkBase::on_request_c(void* u, const tpp_link_request* r) {
 /** The definition of LinkBase::on_event_c (documented in base.hpp). */
 inline void LinkBase::on_event_c(void* u, const tpp_link_event* e) {
   LinkBase& self = *static_cast<LinkBase*>(u);
+  self.stream_event(*e);
   if (self.ev_fn_ != nullptr) self.ev_fn_(self.ev_data_, Event{static_cast<Ev>(e->code), e->arg, e->arg2});
 }
 
@@ -52,6 +54,7 @@ inline void LinkBase::on_result_c(void* u, const tpp_link_result* r) {
   const ResultFn fn = p->fn;
   const Closure data = p->data;  // a copy: the thunk may start a new call in this entry
   p->used = false;
+  if (p->call_id != 0) p->owner->streams_.release(false, p->call_id);  // the call is over: so is its slot, if it had one
   if (fn != nullptr) fn(data, *r);
 }
 
@@ -91,9 +94,11 @@ inline Status LinkBase::call_bytes(std::uint32_t id, std::uint32_t channel, std:
 
 /** The definition of LinkBase::reply_bytes (documented in base.hpp). */
 inline Status LinkBase::reply_bytes(std::uint32_t call_id, Rpc status, std::span<const std::byte> b) {
-  return Status::from_c(tpp_link_reply(c_, call_id, static_cast<std::int32_t>(status),
-                                       b.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(b.data()),
-                                       static_cast<std::uint32_t>(b.size()), now_));
+  const Status s = Status::from_c(tpp_link_reply(c_, call_id, static_cast<std::int32_t>(status),
+                                                 b.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(b.data()),
+                                                 static_cast<std::uint32_t>(b.size()), now_));
+  if (s.ok()) streams_.release(true, call_id);  // accepted: the request stream is over (spec.md section 7.3), and so is the slot
+  return s;
 }
 
 /** The definition of LinkBase::reply (documented in base.hpp). */

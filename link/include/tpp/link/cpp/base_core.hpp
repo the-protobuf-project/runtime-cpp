@@ -50,6 +50,9 @@ inline void LinkBase::start(const Limits& l, const Config& cfg, const Facts& f, 
   c.reassembly_timeout_ms = cfg.timers.reassembly_timeout_ms;
   c.setup_timeout_ms = cfg.timers.setup_timeout_ms;
   c.stream_window = l.window();
+  c.on_item = &LinkBase::on_item_c;
+  c.on_ritem = &LinkBase::on_ritem_c;
+  streams_.bind(b.streams, b.streams_n);
   c.names_count = cfg.names.count;
   c.names_digest = cfg.names.digest;
   c.schema_digest = cfg.schema_digest;
@@ -77,13 +80,17 @@ inline Status LinkBase::up(std::uint32_t nonce, std::uint64_t now) {
 /** The definition of LinkBase::down (documented in base.hpp). */
 inline Status LinkBase::down(std::uint64_t now) {
   now_ = now;
-  return Status::from_c(tpp_link_transport_down(c_, now));
+  const Status s = Status::from_c(tpp_link_transport_down(c_, now));
+  if (s.ok()) streams_.release_all(true);
+  return s;
 }
 
 /** The definition of LinkBase::close (documented in base.hpp). */
 inline Status LinkBase::close(std::uint32_t reason, std::uint64_t now) {
   now_ = now;
-  return Status::from_c(tpp_link_close(c_, reason, now));
+  const Status s = Status::from_c(tpp_link_close(c_, reason, now));
+  if (s.ok()) streams_.release_all(true);
+  return s;
 }
 
 /** The definition of LinkBase::mtu_changed (documented in base.hpp). */
@@ -99,8 +106,10 @@ inline Status LinkBase::mtu_changed(std::uint32_t mtu, std::uint64_t now) {
 /** The definition of LinkBase::receive (documented in base.hpp). */
 inline Status LinkBase::receive(std::span<const std::byte> bytes, std::uint64_t now) {
   now_ = now;
-  return Status::from_c(tpp_link_receive(c_, reinterpret_cast<const std::uint8_t*>(bytes.data()),
-                                         static_cast<std::uint32_t>(bytes.size()), now));
+  const Status s = Status::from_c(tpp_link_receive(c_, reinterpret_cast<const std::uint8_t*>(bytes.data()),
+                                                   static_cast<std::uint32_t>(bytes.size()), now));
+  flush_consumes(now);  // the items that handlers took while the core counted them
+  return s;
 }
 
 /** The definition of LinkBase::tick (documented in base.hpp). */

@@ -40,6 +40,9 @@ constexpr std::size_t rx_bytes(const Limits& l) { return static_cast<std::size_t
 /** The bytes of the unit buffer of pump (tpp_link_wire_unit_size): the mtu, or 1 + Fmax(mtu + 4) + 1 on a stream. */
 constexpr std::size_t tx_bytes(const Limits& l) { return l.stream ? 2u + cobs_fmax(l.mtu + 4u) : l.mtu; }
 
+/** The slots of streaming calls (stream_table.hpp): one for each call that can be open, in each of the two tables, when the link streams (a window above 0 in a build with streaming), else none. */
+constexpr std::size_t stream_slots(const Limits& l) { return l.window() != 0 ? 2u * l.max_calls : 0u; }
+
 /** The entries of the table of results awaited: one per call that can be open and one per acknowledged publish in flight. */
 constexpr std::size_t pending_count(const Limits& l) { return static_cast<std::size_t>(l.max_calls) + l.tx_slots; }
 

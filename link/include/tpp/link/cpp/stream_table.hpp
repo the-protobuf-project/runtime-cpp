@@ -1,0 +1,84 @@
+/**
+ * @file stream_table.hpp
+ * StreamSlot and StreamTable: where the layer remembers the open streaming calls of one link (spec.md section 7.7). The C core hands an item to a
+ * callback that only knows the call id, so the layer keeps, per call, who handles its items and how many it has taken but not yet consumed.
+ * The slots are an array inside Link<Limits>, sized at compile time (sizes.hpp); no heap.
+ */
+#ifndef TPP_LINK_CPP_STREAM_TABLE_HPP_
+#define TPP_LINK_CPP_STREAM_TABLE_HPP_
+
+#include "tpp/link/cpp/closure.hpp"
+
+namespace tpp::link {
+
+/** One open streaming call: at the callee a call served by a Kind::Stream entry (found by id), at the caller a call whose reply items have a handler of their own. */
+struct StreamSlot {
+  HandlerFn fn = nullptr;       ///< At the caller: the thunk of the item handler; null at the callee (the handler table has it).
+  Closure data{};               ///< At the caller: the item handler.
+  std::uint16_t call_id = 0;    ///< The call, 1..65535; 0 while a caller slot waits for the id of its call.
+  std::uint16_t id = 0;         ///< At the callee: the id of the method, the key into the handler table.
+  std::uint8_t taken = 0;       ///< Items the handler took that the layer has not yet consumed (at most 15, the largest window).
+  std::uint8_t retry_status = 0;  ///< The status of the Step::Failed to run again.
+  bool callee : 1 = false;      ///< True: the call is in the table of served calls, false: in the table of issued calls.
+  bool used : 1 = false;        ///< False for a free slot.
+  std::uint8_t retry : 2 = 0;   ///< 0, or the step that the handler refused with Busy or WouldBlock and that is run again at the next Ev::CanSend: 1 End, 2 Failed.
+};
+
+/** The slots of a link, as a view on the array that Link<Limits> owns. */
+class StreamTable {
+ public:
+  /** Uses the n slots at s. */
+  void bind(StreamSlot* s, std::uint32_t n) { s_ = s, n_ = n; }
+  /** How many slots there are; 0 when this link does not stream. */
+  std::uint32_t size() const { return n_; }
+  /** The slot at index i, i < size(). */
+  StreamSlot& at(std::uint32_t i) { return s_[i]; }
+  /** The used slot of this call in the table of served calls (callee) or of issued calls, or null. */
+  StreamSlot* find(bool callee, std::uint32_t call_id) {
+    for (std::uint32_t i = 0; i < n_; ++i) {
+      if (s_[i].used && s_[i].callee == callee && s_[i].call_id == call_id) return &s_[i];
+    }
+    return nullptr;
+  }
+  /** A free slot, cleared and marked used for this call (0: not known yet), or null when all are used. */
+  StreamSlot* take(bool callee, std::uint32_t call_id) {
+    for (std::uint32_t i = 0; i < n_; ++i) {
+      if (!s_[i].used) {
+        s_[i] = StreamSlot{};
+        s_[i].used = true, s_[i].callee = callee, s_[i].call_id = static_cast<std::uint16_t>(call_id);        return &s_[i];
+      }
+    }
+    return nullptr;
+  }
+  /** Frees the slot of this call, if there is one. */
+  void release(bool callee, std::uint32_t call_id) {
+    if (StreamSlot* s = find(callee, call_id)) s->used = false;
+  }
+  /** Frees every slot of the callee table or of the caller table. */
+  void release_all(bool callee) {
+    for (std::uint32_t i = 0; i < n_; ++i) {
+      if (s_[i].callee == callee) s_[i].used = false;
+    }
+  }
+
+ private:
+  StreamSlot* s_ = nullptr;  ///< The array.
+  std::uint32_t n_ = 0;      ///< Its length.
+};
+
+/** N slots of storage; none (and no byte) for N = 0. */
+template <std::size_t N>
+struct StreamSlots {
+  StreamSlot v[N]{};                         ///< The slots.
+  StreamSlot* data() { return v; }           ///< The first.
+};
+
+/** No slots: an empty member, which takes no bytes in a Link. */
+template <>
+struct StreamSlots<0> {
+  StreamSlot* data() { return nullptr; }     ///< None.
+};
+
+}  // namespace tpp::link
+
+#endif  // TPP_LINK_CPP_STREAM_TABLE_HPP_

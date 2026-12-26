@@ -1,0 +1,81 @@
+/**
+ * @file stream_call.hpp
+ * Incoming<T> (what a handler of a streaming call is told), RequestStreamCall<Item> (the handle of a call whose request is a stream) and
+ * StreamReply<Item> (the right to answer a served call with a stream of items): the typed side of spec.md section 7.7.
+ */
+#ifndef TPP_LINK_CPP_STREAM_CALL_HPP_
+#define TPP_LINK_CPP_STREAM_CALL_HPP_
+
+#include "tpp/link/cpp/call.hpp"
+
+namespace tpp::link {
+
+/**
+ * What a handler of a streaming call is told: the step, the call, and for Step::Item the decoded item (for Step::Start of a method with one request, the
+ * request) in value. A handler that returns Ok for an item has taken it, and the layer consumes it (spec.md section 7.7, rule 2); keep() says "not yet".
+ */
+template <class T>
+struct Incoming {
+  Step step = Step::Start;         ///< What happened.
+  std::uint32_t call_id = 0;       ///< The call: the id for consume() and for a StreamReply.
+  const T* value = nullptr;        ///< The decoded item or request, valid until the handler returns; null at the other steps.
+  Rpc status = Rpc::Ok;            ///< Step::Failed: the status of spec.md section 7.5 that ended the stream message.
+  bool held = false;               ///< True once keep() was called.
+  /** Keeps the item: the layer does not consume it, and the application does, when it is done with it, by LinkBase::consume (Side::Callee, or Side::Caller for reply items). */
+  void keep() { held = true; }
+};
+
+/**
+ * The handle of a call whose request is a stream: a Call (pending, id, cancel, detach, and a destructor that cancels), and the sends of its items.
+ * send() returns WouldBlock when there is no credit or the channel's position is held; Ev::CanSend says when to try again (spec.md section 6.7).
+ */
+template <class Item>
+class RequestStreamCall : public Call {
+ public:
+  /** An empty handle. */
+  RequestStreamCall() = default;
+  /** The handle of call c on link l. */
+  RequestStreamCall(Call&& c, LinkBase* l) : Call(static_cast<Call&&>(c)), l_(l) {}
+  /** Sends v as the next item at the time of the latest entry point of the link. NotFound when the call is not open. */
+  Status send(const Item& v) { return pending() ? send(v, l_->now_) : Status(Status::NotFound); }
+  /** Sends v as the next item at time now. */
+  Status send(const Item& v, std::uint64_t now) {
+    if (!pending()) return Status::NotFound;
+    const Result<std::span<const std::byte>> b = l_->encode(v);
+    return b ? l_->send_item(id(), b.value(), now) : b.status();
+  }
+  /** Closes the request stream with an END, behind the last item. WouldBlock while the REQUEST is in flight; a second end is InvalidArgument. */
+  Status end() { return pending() ? l_->end(id(), l_->now_) : Status(Status::NotFound); }
+  /** Closes the request stream at time now. */
+  Status end(std::uint64_t now) { return pending() ? l_->end(id(), now) : Status(Status::NotFound); }
+
+ private:
+  LinkBase* l_ = nullptr;  ///< The link.
+};
+
+/** The right to answer one served call with a stream: send the reply items, then finish() (the REPLY, status Ok, no payload) or fail(). Copy it, keep it. */
+template <class Item>
+class StreamReply {
+ public:
+  /** The right to answer call call_id of link l. */
+  constexpr StreamReply(LinkBase* l, std::uint32_t call_id) : l_(l), id_(call_id) {}
+  /** The call id. */
+  constexpr std::uint32_t call_id() const { return id_; }
+  /** Sends v as the next reply item. WouldBlock: no credit, or the channel is held; try again after Ev::CanSend. NotFound: the call is over. */
+  Status send(const Item& v) const {
+    const Result<std::span<const std::byte>> b = l_->encode(v);
+    return b ? l_->send_ritem(id_, b.value(), l_->now_) : b.status();
+  }
+  /** Ends the call: the REPLY with status Ok and no payload (the items sent before it arrive before it). */
+  Status finish() const { return l_->reply(id_, Rpc::Ok); }
+  /** Ends the call with a status other than Ok. */
+  Status fail(Rpc status) const { return l_->reply(id_, status); }
+
+ private:
+  LinkBase* l_;       ///< The link.
+  std::uint32_t id_;  ///< The call id.
+};
+
+}  // namespace tpp::link
+
+#endif  // TPP_LINK_CPP_STREAM_CALL_HPP_

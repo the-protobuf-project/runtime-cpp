@@ -21,7 +21,10 @@
 #include "tpp/link/cpp/pump.hpp"
 #include "tpp/link/cpp/sizes.hpp"
 #include "tpp/link/cpp/status.hpp"
+#include "tpp/link/cpp/stream_call.hpp"
+#include "tpp/link/cpp/stream_table.hpp"
 #include "tpp/link/cpp/types.hpp"
 #include "tpp/link/cpp/typed.hpp"
+#include "tpp/link/cpp/typed_stream.hpp"
 
 #endif  // TPP_LINK_HPP_

@@ -8,17 +8,18 @@
 
 #include "tpp/link/cpp/pump.hpp"
 #include "tpp/link/cpp/sizes.hpp"
+#include "tpp/link/cpp/typed_stream.hpp"
 
 namespace tpp::link {
 
 /**
  * The bytes of a Link<L>, the documented formula: round_up(sizeof(LinkBase), 8)  (the base, then the state block aligned to 8)
- * + round_up(state_bytes(L), 8) + L.handlers * sizeof(Entry) + pending_count(L) * sizeof(Pending) + scratch_bytes(L) + rx_bytes(L)
- * + tx_bytes(L), the whole rounded up to 8. link.hpp has a static_assert of it for each Link<L>.
+ * + round_up(state_bytes(L), 8) + L.handlers * sizeof(Entry) + pending_count(L) * sizeof(Pending) + stream_slots(L) * sizeof(StreamSlot)
+ * + scratch_bytes(L) + rx_bytes(L) + tx_bytes(L), the whole rounded up to 8. link.hpp has a static_assert of it for each Link<L>.
  */
 constexpr std::size_t link_bytes(const Limits& l) {
   return round_up(round_up(sizeof(LinkBase), TPP_LINK_ALIGN) + round_up(state_bytes(l), TPP_LINK_ALIGN) + l.handlers * sizeof(Entry) +
-                      pending_count(l) * sizeof(Pending) + scratch_bytes(l) + rx_bytes(l) + tx_bytes(l),
+                      pending_count(l) * sizeof(Pending) + stream_slots(l) * sizeof(StreamSlot) + scratch_bytes(l) + rx_bytes(l) + tx_bytes(l),
                   TPP_LINK_ALIGN);
 }
 
@@ -38,7 +39,7 @@ class Link final : public LinkBase {
     start(L, cfg, facts,
           Buffers{state_, static_cast<std::uint32_t>(sizeof state_), table_, L.handlers, pend_, static_cast<std::uint32_t>(pending_count(L)),
                   scratch_, static_cast<std::uint32_t>(sizeof scratch_), rx_, static_cast<std::uint32_t>(sizeof rx_), tx_,
-                  static_cast<std::uint32_t>(sizeof tx_)});
+                  static_cast<std::uint32_t>(sizeof tx_), slots_.data(), static_cast<std::uint32_t>(stream_slots(L))});
   }
   /** Gives the state back to the core; runs no callback; open calls are dropped. */
   ~Link() { stop(); }
@@ -51,6 +52,7 @@ class Link final : public LinkBase {
   alignas(TPP_LINK_ALIGN) std::byte state_[round_up(state_bytes(L), TPP_LINK_ALIGN)]{};  ///< The C state block.
   Entry table_[L.handlers == 0 ? 1 : L.handlers]{};                                       ///< The handler table.
   Pending pend_[pending_count(L)]{};                                                      ///< The results awaited.
+  [[no_unique_address]] StreamSlots<stream_slots(L)> slots_{};                            ///< The open streaming calls: none, and no byte, when the link does not stream.
   std::byte scratch_[scratch_bytes(L)]{};                                                 ///< The encode buffer.
   std::byte rx_[rx_bytes(L)]{};                                                           ///< The receive buffer of pump.
   std::byte tx_[tx_bytes(L)]{};                                                           ///< The unit buffer of pump.

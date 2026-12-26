@@ -95,6 +95,9 @@ LINK_CPP_HDRS = ["include/tpp/" + h for h in [
     "link/cpp/pump.hpp",
     "link/cpp/sizes.hpp",
     "link/cpp/status.hpp",
+    "link/cpp/stream_call.hpp",
+    "link/cpp/stream_table.hpp",
     "link/cpp/typed.hpp",
+    "link/cpp/typed_stream.hpp",
     "link/cpp/types.hpp",
 ]]
