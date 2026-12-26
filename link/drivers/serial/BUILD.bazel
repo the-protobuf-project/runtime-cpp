@@ -1,4 +1,4 @@
-"""The pseudo-terminal serial line transport."""
+"""The pseudo-terminal serial line transport and its factories (tpp_link_serial_connect and tpp_link_serial_use)."""
 
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
@@ -7,12 +7,19 @@ package(default_visibility = ["//link:member"])
 tpp_c_library(
     name = "serial",
     srcs = [
+        "connect.c",
         "pty.c",
         "pty_io.c",
     ],
-    hdrs = ["pty.h"],
+    hdrs = [
+        "connect.h",
+        "pty.h",
+    ],
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = [
+        "//link:headers",
+        "//link/drivers/conn",
+    ],
 )
 
 # Opens /dev/ptmx and the slave device. It also passes inside the macOS sandbox; "local" keeps it out of sandboxes
@@ -25,5 +32,19 @@ tpp_cc_test(
     deps = [
         ":serial",
         "//link/tests/support",
+    ],
+)
+
+# The factories over a pty and the devices around it.
+tpp_cc_test(
+    name = "connect_test",
+    size = "small",
+    srcs = ["connect_test.cc"],
+    tags = ["local"],
+    deps = [
+        ":serial",
+        "//link",
+        "//link/tests/support",
+        "//link/tests/support:api",
     ],
 )

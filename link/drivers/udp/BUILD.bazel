@@ -1,4 +1,4 @@
-"""The UDP transport."""
+"""The UDP transport and its factories (tpp_link_udp_connect and tpp_link_udp_use)."""
 
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
@@ -6,10 +6,19 @@ package(default_visibility = ["//link:member"])
 
 tpp_c_library(
     name = "udp",
-    srcs = ["udp.c"],
-    hdrs = ["udp.h"],
+    srcs = [
+        "connect.c",
+        "udp.c",
+    ],
+    hdrs = [
+        "connect.h",
+        "udp.h",
+    ],
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = [
+        "//link:headers",
+        "//link/drivers/conn",
+    ],
 )
 
 # Opens UDP sockets on 127.0.0.1. It also passes inside the macOS sandbox; "local" keeps it out of sandboxes that
@@ -22,5 +31,19 @@ tpp_cc_test(
     deps = [
         ":udp",
         "//link/tests/support",
+    ],
+)
+
+# The factories over sockets on 127.0.0.1, hence "local".
+tpp_cc_test(
+    name = "connect_test",
+    size = "small",
+    srcs = ["connect_test.cc"],
+    tags = ["local"],
+    deps = [
+        ":udp",
+        "//link",
+        "//link/tests/support",
+        "//link/tests/support:api",
     ],
 )

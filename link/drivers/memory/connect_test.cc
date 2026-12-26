@@ -1,0 +1,130 @@
+// The factories of the memory driver: connect owns an end of a wire and closing the conn closes it, use leaves it open and usable; every refusal
+// names its code, reports the missing bits and leaves conn zeroed; and the CLOSE of a closing conn reaches the peer.
+#include <cstdint>
+#include <cstring>
+
+#include "gtest/gtest.h"
+#include "link/drivers/memory/connect.h"
+#include "link/tests/support/support.h"
+
+namespace {
+
+using tpp_test::Block;
+
+constexpr std::uint32_t kMtu = 244;
+
+// A wire of two ends with the given facts, and the memory of a link for each end.
+struct Wire {
+  explicit Wire(std::uint32_t flags = TPP_LINK_T_BOUNDARIES) {
+    tpp_host_pair_config c = {};
+    c.mtu = kMtu;
+    c.flags = flags;
+    c.mem_ab = ab;
+    c.mem_ab_len = sizeof ab;
+    c.mem_ba = ba;
+    c.mem_ba_len = sizeof ba;
+    EXPECT_EQ(tpp_host_pair_init(&pair, &c), TPP_LINK_OK);
+  }
+  tpp_host_pair pair = {};
+  std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};
+};
+
+tpp_link_config Cfg(std::uint32_t required = 0) {
+  tpp_link_config c = tpp_test::Config(required);
+  c.mtu = kMtu;
+  return c;
+}
+
+// What the application learns of the session: the reason of the latest EV_LOST.
+void OnEvent(void* user, const tpp_link_event* e) {
+  if (e->code == TPP_LINK_EV_LOST) *static_cast<std::int32_t*>(user) = e->arg;
+}
+
+bool IsZero(const tpp_link_conn& c) {
+  static const tpp_link_conn zero = {};
+  return std::memcmp(&c, &zero, sizeof c) == 0;
+}
+
+// Both ends step until the handshake is over; false if it was not in 200 ms of virtual time.
+bool Open(tpp_link_conn& a, tpp_link_conn& b, std::uint64_t& now) {
+  for (const std::uint64_t end = now + 200; now < end; now++) {
+    tpp_link_conn_step(&a, now, nullptr);
+    tpp_link_conn_step(&b, now, nullptr);
+    if (tpp_link_get_state(tpp_link_conn_link(&a)) == TPP_LINK_STATE_OPEN && tpp_link_get_state(tpp_link_conn_link(&b)) == TPP_LINK_STATE_OPEN) return true;
+  }
+  return false;
+}
+
+TEST(MemoryConnect, ConnectOwnsTheEndAndUseLeavesItUsable) {
+  Wire w;
+  const tpp_link_config c = Cfg();
+  Block ma(tpp_link_conn_memory_size(&c)), mb(tpp_link_conn_memory_size(&c));
+  tpp_link_conn a = {}, b = {};
+  tpp_link_transport_ops ops;
+  ASSERT_EQ(tpp_link_memory_connect(&a, &w.pair, 0, nullptr, &c, ma.data(), ma.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_memory_use(&b, &w.pair, 1, nullptr, &c, mb.data(), mb.size()), TPP_LINK_OK);
+  EXPECT_EQ(a.struct_size, sizeof a);
+  EXPECT_EQ(a.ops.mtu, kMtu);
+  EXPECT_EQ(a.ops.flags, static_cast<std::uint32_t>(TPP_LINK_T_BOUNDARIES));
+  tpp_link_conn_close(&a);
+  tpp_link_conn_close(&b);
+  tpp_link_conn_close(&a);  // twice: harmless
+  EXPECT_TRUE(IsZero(a));
+  EXPECT_TRUE(IsZero(b));
+  EXPECT_EQ(tpp_host_pair_ops(&w.pair, 0, &ops), TPP_LINK_E_BAD_STATE);  // connect closed what it took
+  ASSERT_EQ(tpp_host_pair_ops(&w.pair, 1, &ops), TPP_LINK_OK);           // use left the end as it was
+  const std::uint8_t unit[20] = {1};
+  EXPECT_EQ(ops.send(ops.user, unit, sizeof unit), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_memory_use(&b, &w.pair, 1, nullptr, &c, mb.data(), mb.size()), TPP_LINK_OK);  // and a conn can use it again
+  tpp_link_conn_close(&b);
+  EXPECT_EQ(tpp_link_memory_connect(&a, &w.pair, 0, nullptr, &c, ma.data(), ma.size()), TPP_LINK_E_BAD_STATE);  // a closed end stays closed
+  EXPECT_TRUE(IsZero(a));
+}
+
+TEST(MemoryConnect, TheCloseOfAClosingConnReachesThePeer) {
+  Wire w;
+  tpp_link_config c = Cfg();
+  std::int32_t lost = 0;
+  c.user = &lost;
+  c.on_event = OnEvent;
+  Block ma(tpp_link_conn_memory_size(&c)), mb(tpp_link_conn_memory_size(&c));
+  tpp_link_conn a = {}, b = {};
+  ASSERT_EQ(tpp_link_memory_connect(&a, &w.pair, 0, nullptr, &c, ma.data(), ma.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_memory_use(&b, &w.pair, 1, nullptr, &c, mb.data(), mb.size()), TPP_LINK_OK);
+  std::uint64_t now = 100;
+  ASSERT_TRUE(Open(a, b, now));
+  tpp_link_conn_close(&a);  // asks the link to close and offers the CLOSE once; it never waits
+  EXPECT_EQ(tpp_host_pair_queued(&w.pair, 1), 1U);
+  tpp_link_conn_step(&b, now + 1, nullptr);
+  EXPECT_EQ(lost, TPP_LINK_LOST_CLOSE);  // the peer was told, and says why the session ended
+  tpp_link_conn_close(&b);
+}
+
+TEST(MemoryConnect, EveryRefusalNamesItsCodeAndLeavesConnZeroed) {
+  Wire w;
+  tpp_link_config c = Cfg();
+  Block m(tpp_link_conn_memory_size(&c));
+  tpp_link_conn conn;
+  std::uint32_t missing = 77;
+  tpp_link_memory_options o = {TPP_LINK_HEAD(tpp_link_memory_options), .missing = &missing};
+  auto refuse = [&](std::int32_t want, const tpp_link_config& cfg, std::uint32_t end, std::uint32_t len, tpp_host_pair* p, std::uint32_t miss) {
+    std::memset(&conn, 0xA5, sizeof conn);
+    EXPECT_EQ(tpp_link_memory_connect(&conn, p, end, &o, &cfg, m.data(), len), want);
+    EXPECT_TRUE(IsZero(conn));
+    EXPECT_EQ(missing, miss);
+    tpp_link_transport_ops ops;
+    EXPECT_EQ(tpp_host_pair_ops(&w.pair, end > 1 ? 0 : end, &ops), TPP_LINK_OK);  // the end is as it was
+  };
+  refuse(TPP_LINK_E_UNSUPPORTED, Cfg(TPP_LINK_T_RELIABLE | TPP_LINK_T_ORDERED | TPP_LINK_T_BOUNDARIES), 0, m.size(), &w.pair,
+         TPP_LINK_T_RELIABLE | TPP_LINK_T_ORDERED);
+  c.mtu = kMtu + 1;  // a unit size the wire cannot carry: no bit is missing
+  refuse(TPP_LINK_E_UNSUPPORTED, c, 0, m.size(), &w.pair, 0);
+  refuse(TPP_LINK_E_BUFFER_TOO_SMALL, Cfg(), 0, 100, &w.pair, 0);
+  refuse(TPP_LINK_E_INVALID_ARGUMENT, Cfg(), 2, m.size(), &w.pair, 0);
+  refuse(TPP_LINK_E_INVALID_ARGUMENT, Cfg(), 0, m.size(), nullptr, 0);
+  EXPECT_EQ(tpp_link_memory_connect(nullptr, &w.pair, 0, nullptr, &c, m.data(), m.size()), TPP_LINK_E_INVALID_ARGUMENT);
+  o.struct_size = 4;
+  refuse(TPP_LINK_E_ABI_MISMATCH, Cfg(), 0, m.size(), &w.pair, 0);
+}
+
+}  // namespace

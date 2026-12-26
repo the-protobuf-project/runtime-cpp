@@ -34,6 +34,7 @@ typedef struct tpp_host_pair_config {
 typedef struct tpp_host_pair_end {
     tpp_host_queue *tx, *rx;
     uint32_t mtu, flags;
+    uint32_t closed;                   /* non-zero after tpp_host_pair_close: send and receive then answer BAD_STATE */
 } tpp_host_pair_end;
 
 /** The pair; it lives in caller memory and must outlive the ops taken from it. */
@@ -50,6 +51,9 @@ int32_t tpp_host_pair_set_facts(tpp_host_pair *p, uint32_t mtu, uint32_t flags);
 
 /** Fill out with the operations of end 0 or 1 (user = that end, mtu and flags = the facts now). */
 int32_t tpp_host_pair_ops(tpp_host_pair *p, uint32_t end, tpp_link_transport_ops *out);
+
+/** Close one end for good: its send and receive (and tpp_host_pair_ops) then answer BAD_STATE; the other end can still send into the queue. Harmless twice. */
+void tpp_host_pair_close(tpp_host_pair *p, uint32_t end);
 
 /** Units waiting to be received at end 0 or 1 (a partly read one counts). */
 uint32_t tpp_host_pair_queued(const tpp_host_pair *p, uint32_t end);

@@ -9,6 +9,9 @@ static int32_t pair_send(void *user, const uint8_t *unit, uint32_t len) {
     if (e == NULL || e->tx == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
+    if (e->closed != 0u) {
+        return TPP_LINK_E_BAD_STATE;
+    }
     uint32_t limit = (e->flags & TPP_LINK_T_BOUNDARIES) != 0u ? e->mtu : e->tx->unit_max;
     if (len > limit) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -21,6 +24,9 @@ static int32_t pair_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *le
     tpp_host_pair_end *e = (tpp_host_pair_end *)user;
     if (e == NULL || e->rx == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (e->closed != 0u) {
+        return TPP_LINK_E_BAD_STATE;
     }
     if ((e->flags & TPP_LINK_T_BOUNDARIES) != 0u) {
         return tpp_host_queue_pop_unit(e->rx, buf, cap, len);
@@ -48,6 +54,7 @@ int32_t tpp_host_pair_init(tpp_host_pair *p, const tpp_host_pair_config *cfg) {
         p->end[i].rx = &p->q[1u - i];
         p->end[i].mtu = cfg->mtu;
         p->end[i].flags = cfg->flags;
+        p->end[i].closed = 0u;
     }
     return TPP_LINK_OK;
 }
@@ -67,6 +74,9 @@ int32_t tpp_host_pair_ops(tpp_host_pair *p, uint32_t end, tpp_link_transport_ops
     if (p == NULL || out == NULL || end > 1u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
+    if (p->end[end].closed != 0u) {
+        return TPP_LINK_E_BAD_STATE;
+    }
     out->struct_size = (uint32_t)sizeof(*out);
     out->abi_version = TPP_LINK_ABI_VERSION;
     out->user = &p->end[end];
@@ -75,6 +85,12 @@ int32_t tpp_host_pair_ops(tpp_host_pair *p, uint32_t end, tpp_link_transport_ops
     out->mtu = p->end[end].mtu;
     out->flags = p->end[end].flags;
     return TPP_LINK_OK;
+}
+
+void tpp_host_pair_close(tpp_host_pair *p, uint32_t end) {
+    if (p != NULL && end <= 1u) {
+        p->end[end].closed = 1u;
+    }
 }
 
 uint32_t tpp_host_pair_queued(const tpp_host_pair *p, uint32_t end) {

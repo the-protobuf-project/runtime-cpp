@@ -1,0 +1,60 @@
+/**
+ * @file connect.h
+ * The factories of the UDP driver (api.md section 1.4): connect opens a socket, binds it and fixes the peer, and owns it, so closing the conn
+ * closes the socket; use borrows a socket the caller made and never closes it. Both fill a tpp_link_conn (link/drivers/conn/conn.h), the same
+ * type for every transport. The unit size stated is options->mtu (default TPP_HOST_UDP_MTU); a facts bit the configuration requires and UDP lacks
+ * (ORDERED, RELIABLE) is UNSUPPORTED, and so is an options->mtu or config->mtu outside 20..TPP_HOST_UDP_MTU. The facts stated are BOUNDARIES only.
+ */
+#ifndef TPP_LINK_UDP_CONNECT_H_
+#define TPP_LINK_UDP_CONNECT_H_
+
+#include <stdint.h>
+
+#include "link/drivers/conn/conn.h"
+#include "link/drivers/udp/udp.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** What the application chooses for UDP. NULL options are the defaults. Write TPP_LINK_HEAD(tpp_link_udp_options) first. */
+typedef struct tpp_link_udp_options {
+    uint32_t struct_size, abi_version;   /* sizeof and TPP_LINK_ABI_VERSION, written by the caller */
+    const char *bind_ip;                 /* connect: the local IPv4 address to bind; NULL = 127.0.0.1. Use: ignored */
+    uint32_t bind_port, mtu;             /* connect: the local port, 0 = any (ignored by use); the unit size stated, 0 = TPP_HOST_UDP_MTU */
+    uint32_t *missing;                   /* NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
+    int *os_error;                       /* NULL, or receives errno when the result is TPP_LINK_E_IO */
+} tpp_link_udp_options;
+
+#if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_udp_options) == 40, "udp options are 40 bytes on 64 bits");
+#elif UINTPTR_MAX == 0xFFFFFFFFu
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_udp_options) == 28, "udp options are 28 bytes on 32 bits");
+#endif
+
+/**
+ * Open a socket bound to options->bind_ip:bind_port, send to address (the peer, "a.b.c.d:port") and join it to a link in memory. The conn owns the socket.
+ * OK; INVALID_ARGUMENT (null, address, option, bad configuration, memory not aligned); ABI_MISMATCH; BUFFER_TOO_SMALL (memory_len below
+ * tpp_link_conn_memory_size); UNSUPPORTED; IO (the operating system refused: options->os_error gets errno). On any failure nothing stays open and conn is zeroed.
+ */
+int32_t tpp_link_udp_connect(tpp_link_conn *conn, const char *address, const tpp_link_udp_options *options, const tpp_link_config *config, void *memory,
+                             uint32_t memory_len);
+
+/**
+ * As connect, over a socket the caller made: a connected, non-blocking datagram socket (else INVALID_ARGUMENT). The conn never closes it, and leaves its
+ * flags and address as they were.
+ */
+int32_t tpp_link_udp_use(tpp_link_conn *conn, int socket, const tpp_link_udp_options *options, const tpp_link_config *config, void *memory,
+                         uint32_t memory_len);
+
+/**
+ * The transport half of the factories, for the C++ ones: fills the slot, the operations and the close of conn with the socket (address non-NULL: open and own
+ * it; address NULL: borrow socket) and does not touch the link. The same results; on failure conn is as it was.
+ */
+int32_t tpp_link_udp_attach(tpp_link_conn *conn, const char *address, int socket, const tpp_link_udp_options *options);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_LINK_UDP_CONNECT_H_ */

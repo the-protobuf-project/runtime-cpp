@@ -2,6 +2,8 @@
 #ifndef HOST_TESTING_SUPPORT_H_
 #define HOST_TESTING_SUPPORT_H_
 
+#include <fcntl.h>
+
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -45,6 +47,13 @@ inline std::uint32_t UnitId(const Bytes& u) { ///< The id of a unit.
   std::uint32_t id = 0;
   for (std::size_t i = 0; i < 4 && i < u.size(); i++) id |= static_cast<std::uint32_t>(u[i]) << (8 * i);
   return id;
+}
+
+// How many of the descriptors 0..1023 are open: the count before and after a call shows that it leaked none.
+inline int OpenDescriptors() { ///< Count the open descriptors.
+  int n = 0;
+  for (int fd = 0; fd < 1024; fd++) n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;
+  return n;
 }
 
 // xorshift64: the same numbers on every platform.
