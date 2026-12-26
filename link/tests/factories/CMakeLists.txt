@@ -1,5 +1,5 @@
-# The factories of udp, serial and memory over two links (Bazel: //link/tests/factories), and what they do with a nonce source. Added from link/tests/CMakeLists.txt.
-foreach(t factories_test nonce_test)
+# The factories of udp, serial and memory over two links (Bazel: //link/tests/factories), what they do with a nonce source and what udp::Connect does by default. Added from link/tests/CMakeLists.txt.
+foreach(t factories_test nonce_test udp_test)
   add_executable(${t} ${t}.cc)
   target_include_directories(${t} PRIVATE "${TPP_REPO_ROOT}")
   target_compile_options(${t} PRIVATE -fno-exceptions -fno-rtti)

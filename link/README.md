@@ -38,7 +38,7 @@ holds the two queues, and `wire.a()` and `wire.b()` are its ends.
 
 | Option | UDP | Serial | Memory | What it does |
 | --- | --- | --- | --- | --- |
-| `bind_address`, `bind_port` | yes | | | `Connect` only. The local IPv4 address (default 127.0.0.1) and port (default any). |
+| `bind_address`, `bind_port` | yes | | | `Connect` only. The local IPv4 address (default the wildcard 0.0.0.0, so that the route to the peer picks it) and port (default any). |
 | `mtu` | yes | yes | | The unit size the transport states. 0 is the default; out of range is `Unsupported`. |
 | `require` | yes | yes | yes | `TPP_LINK_T_ORDERED` and `TPP_LINK_T_RELIABLE` bits the link needs. A bit the transport lacks is `Unsupported`. |
 | `missing` | yes | yes | yes | Receives the bits that were required and are missing. |

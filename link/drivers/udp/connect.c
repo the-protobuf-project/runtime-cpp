@@ -11,6 +11,10 @@
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_host_udp) <= TPP_LINK_CONN_SLOT_BYTES, "the state of the UDP driver fits the slot of a conn");
 
+/* The local address of a connect when options give none: the wildcard. The socket is connected to the peer, so the kernel takes the local address
+   from the route to the peer, as a dial does; 127.0.0.1 would reach nothing that is not on this machine. */
+static const char kAnyAddress[] = "0.0.0.0";
+
 /* The defaults: what NULL options mean. */
 static const tpp_link_udp_options kDefaults = {sizeof(tpp_link_udp_options), TPP_LINK_ABI_VERSION, NULL, 0u, 0u, NULL, NULL};
 
@@ -63,7 +67,7 @@ static int32_t open_and_connect(tpp_host_udp *u, const char *address, const tpp_
     if (split(address, ip, sizeof ip, &port) != 0) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    int32_t rc = tpp_host_udp_open(u, o->bind_ip, (uint16_t)o->bind_port, mtu);
+    int32_t rc = tpp_host_udp_open(u, o->bind_ip != NULL ? o->bind_ip : kAnyAddress, (uint16_t)o->bind_port, mtu);
     if (rc == TPP_LINK_OK && (rc = tpp_host_udp_connect(u, ip, port)) != TPP_LINK_OK) {
         tpp_host_udp_close(u);
     }

@@ -3,6 +3,9 @@
 #define HOST_TESTING_SUPPORT_H_
 
 #include <fcntl.h>
+#include <arpa/inet.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 
@@ -10,6 +13,7 @@
 #include <unistd.h>
 
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace host_test {
@@ -72,6 +76,31 @@ inline int ConnectedUdpSocket(std::uint16_t port) { ///< Make the socket; the ca
     return -1;
   }
   return fd;
+}
+
+// The first IPv4 address of this machine that is up and not on the loopback interface, as text; empty when there is none.
+inline std::string NonLoopbackAddress() { ///< Look it up.
+  std::string found;
+  ifaddrs* all = nullptr;
+  if (getifaddrs(&all) != 0) return found;
+  for (const ifaddrs* i = all; i != nullptr && found.empty(); i = i->ifa_next) {
+    if (i->ifa_addr == nullptr || i->ifa_addr->sa_family != AF_INET || (i->ifa_flags & IFF_LOOPBACK) != 0 || (i->ifa_flags & IFF_UP) == 0) continue;
+    char text[INET_ADDRSTRLEN] = {};
+    inet_ntop(AF_INET, &reinterpret_cast<const sockaddr_in*>(i->ifa_addr)->sin_addr, text, sizeof text);
+    found = text;
+  }
+  freeifaddrs(all);
+  return found;
+}
+
+// The local IPv4 address of a socket as text (what bind or connect left it with); empty when it has none.
+inline std::string LocalAddressOf(int fd) { ///< Ask the socket.
+  sockaddr_in a = {};
+  socklen_t n = sizeof a;
+  char text[INET_ADDRSTRLEN] = {};
+  if (getsockname(fd, reinterpret_cast<sockaddr*>(&a), &n) != 0 || a.sin_family != AF_INET) return {};
+  inet_ntop(AF_INET, &a.sin_addr, text, sizeof text);
+  return text;
 }
 
 // xorshift64: the same numbers on every platform.

@@ -25,6 +25,20 @@ tpp_cc_test(
     ],
 )
 
+# The defaults of udp::Connect: sockets on this machine, hence "local".
+tpp_cc_test(
+    name = "udp_test",
+    size = "small",
+    srcs = ["udp_test.cc"],
+    tags = ["local"],
+    deps = [
+        "//link",
+        "//link:cpp",
+        "//link/drivers/udp:cpp",
+        "//link/tests/support",
+    ],
+)
+
 # Opens UDP sockets on 127.0.0.1 and a pty, hence "local". The calls the body makes are skipped when the core is built without them.
 tpp_cc_test(
     name = "factories_test",

@@ -21,7 +21,7 @@ extern "C" {
 /** What the application chooses for UDP. NULL options are the defaults. Write TPP_LINK_HEAD(tpp_link_udp_options) first. */
 typedef struct tpp_link_udp_options {
     uint32_t struct_size, abi_version;   /* sizeof and TPP_LINK_ABI_VERSION, written by the caller */
-    const char *bind_ip;                 /* connect: the local IPv4 address to bind; NULL = 127.0.0.1. Use: ignored */
+    const char *bind_ip;                 /* connect: the local IPv4 address to bind; NULL = 0.0.0.0, so that the route to the peer picks it. Use: ignored */
     uint32_t bind_port, mtu;             /* connect: the local port, 0 = any (ignored by use); the unit size stated, 0 = TPP_HOST_UDP_MTU */
     uint32_t *missing;                   /* NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
     int *os_error;                       /* NULL, or receives errno when the result is TPP_LINK_E_IO */
@@ -34,7 +34,8 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_udp_options) == 28, "udp options are 28 b
 #endif
 
 /**
- * Open a socket bound to options->bind_ip:bind_port, send to address (the peer, "a.b.c.d:port") and join it to a link in memory. The conn owns the socket.
+ * Open a socket bound to options->bind_ip:bind_port (no bind_ip: the wildcard address 0.0.0.0, and the kernel chooses the local address by the route to
+ * the peer, as a dial does), send to address (the peer, "a.b.c.d:port") and join it to a link in memory. The conn owns the socket.
  * OK; INVALID_ARGUMENT (null, address, option, bad configuration, memory not aligned); ABI_MISMATCH; BUFFER_TOO_SMALL (memory_len below
  * tpp_link_conn_memory_size); UNSUPPORTED; IO (the operating system refused: options->os_error gets errno). On any failure nothing stays open and conn is zeroed.
  */

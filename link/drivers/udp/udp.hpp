@@ -15,9 +15,9 @@
 
 namespace tpp::link::udp {
 
-/** What the application chooses for UDP; the defaults suit loopback and most networks. */
+/** What the application chooses for UDP; the defaults suit loopback and every network the route to the peer reaches. */
 struct Options {
-  const char* bind_address = nullptr;  ///< Connect: the local IPv4 address to bind; null is 127.0.0.1. Use ignores it.
+  const char* bind_address = nullptr;  ///< Connect: the local IPv4 address to bind; null is 0.0.0.0, so that the route to the peer picks it. Use ignores it.
   std::uint16_t bind_port = 0;         ///< Connect: the local port; 0 is any. Use ignores it.
   std::uint32_t mtu = 0;               ///< The unit size stated, 20..TPP_HOST_UDP_MTU; 0 is TPP_HOST_UDP_MTU. Out of range is Unsupported.
   std::uint32_t require = 0;           ///< TPP_LINK_T_* bits the link needs of the transport (ORDERED, RELIABLE): UDP has neither, so any is Unsupported.
@@ -32,8 +32,8 @@ inline tpp_link_udp_options ToC(const Options& o) {
 }
 
 /**
- * Opens a socket bound to options.bind_address and options.bind_port, sends to address (the peer, "a.b.c.d:port") and builds the link in storage. The
- * storage owns the socket: releasing it, closing the Connection or ending the storage closes it. InvalidArgument (address, option, config), Unsupported,
+ * Opens a socket bound to options.bind_address (none: the wildcard address, and the kernel chooses the local address by the route to the peer) and
+ * options.bind_port, sends to address (the peer, "a.b.c.d:port") and builds the link in storage. The storage owns the socket: releasing it, closing the Connection or ending the storage closes it. InvalidArgument (address, option, config), Unsupported,
  * Io (the operating system refused: options.os_error gets errno) or BadState (the storage is in use).
  */
 template <Limits L>
