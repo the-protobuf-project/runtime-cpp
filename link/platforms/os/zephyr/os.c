@@ -3,8 +3,9 @@
  * wraps); the signal is a k_sem with a limit of one in the caller's storage, so that a wake that came first is kept and wakes coalesce, as in the posix and
  * FreeRTOS ports. k_sem_give is callable from an interrupt, so the wake from an interrupt is the wake of a thread.
  * Run in QEMU (qemu_cortex_m3, link/platforms/os/zephyr/qemu); never on a nRF52840. What only a board can confirm:
- *  1. The tick rate of the board (CONFIG_SYS_CLOCK_TICKS_PER_SEC, 32768 on the RTC of a nRF52840) is coarser than a millisecond: a wait ends at the tick after
- *     its time, and the clock is the uptime rounded down to a millisecond; the QEMU test shows this at 10 kHz only.
+ *  1. The tick of a nRF52840 is the 32768 Hz of its RTC (CONFIG_SYS_CLOCK_TICKS_PER_SEC), not a multiple of 1000: a wait ends at the first tick at or after its time
+ *     and the clock is the uptime rounded down to a millisecond, so a wait may end up to one millisecond late. The QEMU test runs at 1000 Hz and at 32768 Hz (the
+ *     system timer of QEMU, not the RTC), so the rounding is shown; the RTC itself, and the cost of waking from its interrupt, are not.
  *  2. A k_sem in memory that the caller owns is fine without CONFIG_USERSPACE (a thread in user mode would need a kernel object); the port does not support it.
  *  3. With CONFIG_OBJ_CORE_SEM the init links the semaphore into a list and deinit unlinks it (k_obj_core_unlink); that option has not been built.
  */
