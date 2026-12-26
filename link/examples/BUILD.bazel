@@ -1,26 +1,19 @@
-"""Examples of Link. Each one is a program to run and, as NAME_test, a test that it exits with 0."""
+"""Examples of Link. Each one is a program to run and, as NAME_TRANSPORT_test, a test that it exits with 0 over that transport."""
 
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
 load("//link:options.bzl", "needs_features")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//link:member"])
 
-cc_library(
-    name = "udp",
-    hdrs = ["udp.hpp"],
-    deps = [
-        "//link:cpp",
-        "//link/drivers/udp",
-    ],
-)
-
 _DEPS = [
-    ":udp",
     "//link",
     "//link:cpp",
+    "//link/drivers/memory:cpp",
+    "//link/drivers/udp:cpp",
 ]
 
+# Over UDP by default; add the argument memory for a wire in memory.
 cc_binary(
     name = "thermometer",
     srcs = ["thermometer.cc"],
@@ -29,13 +22,17 @@ cc_binary(
     deps = _DEPS,
 )
 
-# Opens UDP sockets on 127.0.0.1, hence "local".
-cc_test(
-    name = "thermometer_test",
-    size = "small",
-    srcs = ["thermometer.cc"],
-    cxxopts = CXX_OPTS,
-    tags = ["local"],
-    target_compatible_with = needs_features(["calls"]),
-    deps = _DEPS,
-)
+# One test per transport. The UDP one opens sockets on 127.0.0.1, hence "local".
+[
+    cc_test(
+        name = "thermometer_" + transport + "_test",
+        size = "small",
+        srcs = ["thermometer.cc"],
+        args = [transport],
+        cxxopts = CXX_OPTS,
+        tags = ["local"] if transport == "udp" else [],
+        target_compatible_with = needs_features(["calls"]),
+        deps = _DEPS,
+    )
+    for transport in ["udp", "memory"]
+]

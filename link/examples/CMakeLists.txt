@@ -1,10 +1,11 @@
-# The examples: programs that exit with 0 when they worked, so ctest runs them too.
+# The examples: programs that exit with 0 when they worked, so ctest runs them too, once for each transport the example can pick.
 if(TPP_LINK_CALLS)
   add_executable(thermometer thermometer.cc)
   target_include_directories(thermometer PRIVATE "${TPP_REPO_ROOT}")
   target_compile_options(thermometer PRIVATE -fno-exceptions -fno-rtti)
-  target_link_libraries(thermometer PRIVATE tpp_link tpp_link_cpp tpp_link_udp tpp_link_warnings)
+  target_link_libraries(thermometer PRIVATE tpp_link tpp_link_cpp tpp_link_udp tpp_link_memory tpp_link_warnings)
   if(TPP_BUILD_TESTS)
-    add_test(NAME example_thermometer COMMAND thermometer)
+    add_test(NAME example_thermometer_udp COMMAND thermometer udp)
+    add_test(NAME example_thermometer_memory COMMAND thermometer memory)
   endif()
 endif()
