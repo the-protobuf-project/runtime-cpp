@@ -25,6 +25,24 @@ sh_binary(
     srcs = ["size_report.sh"],
 )
 
+# Compiles state.h for a 32-bit target and checks the budget of spec.md section 13 (needs clang).
+sh_binary(
+    name = "check_state_size",
+    srcs = ["check_state_size.sh"],
+    data = ["//src/tpp:link_state"],
+)
+
+# Label lists for CI: the manual vector tests and the fuzz launchers.
+sh_binary(
+    name = "vec_targets",
+    srcs = ["vec_targets.sh"],
+)
+
+sh_binary(
+    name = "fuzz_targets",
+    srcs = ["fuzz_targets.sh"],
+)
+
 # Run the source-tree checks with bazel run //tools:check_line_limit and
 # bazel run //tools:check_doc_comments.
 

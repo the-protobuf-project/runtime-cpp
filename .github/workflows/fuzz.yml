@@ -1,3 +1,5 @@
+# Fuzz every launcher under //fuzz/... for at least ten minutes each. The targets come from a query, so
+# the job works once the package exists and does nothing before. --config=fuzz downloads LLVM: CI only.
 name: fuzz
 on:
   schedule:
@@ -5,25 +7,58 @@ on:
   workflow_dispatch:
     inputs:
       seconds:
-        description: Seconds to fuzz each target
+        description: Seconds to fuzz each target (600 at least)
         default: "600"
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: runtime-cpp
 
 jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.query.outputs.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - id: query
+        run: |
+          json=$(tools/fuzz_targets.sh | jq -R -s -c 'split("\n") | map(select(length > 0))')
+          echo "targets=$json" >> "$GITHUB_OUTPUT"
+          echo "Fuzz targets: $json" >> "$GITHUB_STEP_SUMMARY"
+
   fuzz:
     name: ${{ matrix.target }}
+    needs: list
+    if: needs.list.outputs.targets != '[]'
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        target: [placeholder_fuzz]
+        target: ${{ fromJSON(needs.list.outputs.targets) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Fuzz for ten minutes unless told otherwise
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Fuzz
         env:
           SECONDS_INPUT: ${{ inputs.seconds }}
           TARGET: ${{ matrix.target }}
         run: |
-          bazel run --config=hermetic --config=fuzz "//placeholder:${TARGET}_run" -- \
-            --timeout_secs="${SECONDS_INPUT:-600}"
+          secs="${SECONDS_INPUT:-600}"
+          [ "$secs" -ge 600 ] || secs=600
+          bazelisk run --config=fuzz "$TARGET" -- --timeout_secs="$secs"

@@ -1,3 +1,6 @@
+# Cross builds of the C core for the embedded platforms, and the size table with its budget check
+# (spec.md section 13: 8 KB whole core, 4 KB frame plus packet codec). The cross configs download
+# the Arm and RISC-V GNU toolchains: CI only.
 name: cross
 on:
   push:
@@ -7,21 +10,34 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: runtime-cpp
+
 jobs:
   cross:
-    name: cross builds and size table
+    name: ${{ matrix.config }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [cortex_m4, rv32imc]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build the C core for every embedded platform
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Build //src/tpp:tpp_link
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: bazelisk build --config="$CONFIG" //src/tpp:tpp_link
+      - name: Size report (fails when the text is over the budget)
+        env:
+          CONFIG: ${{ matrix.config }}
         run: |
-          for platform in cortex_m4 cortex_m4f rv32imc; do
-            bazel build --config="$platform" //placeholder:core
-          done
-      - name: Size table
-        run: |
-          {
-            echo "### Size of the placeholder C core (bytes)"
-            echo
-            tools/size_report.sh
-          } >> "$GITHUB_STEP_SUMMARY"
+          set -o pipefail
+          tools/size_report.sh "$CONFIG" | tee -a "$GITHUB_STEP_SUMMARY"

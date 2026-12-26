@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fails when a hand-written source, Starlark, shell or workflow file is longer
 # than 200 lines. Markdown, data, LICENSE and lock files are not checked.
+# The default scan is the whole repository, which includes src, tests, host, fuzz and tools.
 # Usage: check_line_limit.sh [files...]   (default: every checked file in the repo)
 set -euo pipefail
 

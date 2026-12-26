@@ -1,3 +1,4 @@
+# Lints every workflow of this repository with a pinned actionlint.
 name: actionlint
 on:
   push:

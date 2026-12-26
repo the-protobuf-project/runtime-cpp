@@ -1,3 +1,4 @@
+# The CMake build and ctest (googletest when installed, tests/minigtest otherwise).
 name: cmake
 on:
   push:
@@ -7,11 +8,30 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: runtime-cpp
+
 jobs:
   cmake:
-    runs-on: ubuntu-latest
+    name: cmake on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: cmake -S . -B "$RUNNER_TEMP/build"
-      - run: cmake --build "$RUNNER_TEMP/build"
-      - run: ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Configure
+        run: cmake -S . -B "$RUNNER_TEMP/build"
+      - name: Build
+        run: cmake --build "$RUNNER_TEMP/build" --parallel
+      - name: ctest
+        run: ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure --parallel 4

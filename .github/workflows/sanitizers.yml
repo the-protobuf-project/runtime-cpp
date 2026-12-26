@@ -1,3 +1,5 @@
+# AddressSanitizer and UndefinedBehaviorSanitizer over every test, the manual vector tests included.
+# --config=hermetic downloads LLVM: CI only.
 name: sanitizers
 on:
   push:
@@ -6,6 +8,10 @@ on:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: runtime-cpp
 
 jobs:
   sanitize:
@@ -17,4 +23,16 @@ jobs:
         config: [asan, ubsan]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bazel test --config=hermetic --config=${{ matrix.config }} //placeholder/...
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Tests under the sanitizer
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: |
+          mapfile -t vec < <(tools/vec_targets.sh)
+          bazelisk test --config=hermetic --config="$CONFIG" //... "${vec[@]}"

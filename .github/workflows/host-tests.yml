@@ -1,3 +1,5 @@
+# Host tests on Bazel 8.x and 9.x. The vector tests (//tests/vec:vec_*) are tagged manual, so //... skips
+# them; tools/vec_targets.sh names them through a query. --config=hermetic downloads LLVM: CI only.
 name: host-tests
 on:
   push:
@@ -6,6 +8,10 @@ on:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: runtime-cpp
 
 jobs:
   test:
@@ -20,4 +26,17 @@ jobs:
       USE_BAZEL_VERSION: ${{ matrix.bazel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: bazel test --config=hermetic //...
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Unit and host tests
+        run: bazelisk test --config=hermetic //...
+      - name: Vector tests (manual targets, named by a query)
+        run: |
+          mapfile -t vec < <(tools/vec_targets.sh)
+          [ "${#vec[@]}" -gt 0 ] || { echo "no //tests/vec:vec_* target found" >&2; exit 1; }
+          bazelisk test --config=hermetic "${vec[@]}"
