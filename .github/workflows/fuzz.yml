@@ -1,5 +1,5 @@
-# Fuzz every launcher under //fuzz/... for at least ten minutes each. The targets come from a query, so
-# the job works once the package exists and does nothing before. --config=fuzz downloads LLVM: CI only.
+# Fuzz every launcher of every member (tools/members.txt) for at least ten minutes each. The targets come from a query
+# (tools/fuzz_targets.sh), so a member without fuzz tests adds none. --config=fuzz downloads LLVM: CI only.
 name: fuzz
 on:
   schedule:

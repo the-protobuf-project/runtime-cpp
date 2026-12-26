@@ -19,6 +19,7 @@ _CORE_LIBS = [
 sh_test(
     name = "no_alloc_test",
     srcs = ["//tools:check_no_alloc_test.sh"],
+    tags = ["checks"],
     args = ["$(rootpath //tools:check_no_alloc)"] + ["$(rootpaths %s)" % lib for lib in _CORE_LIBS],
     data = ["//tools:check_no_alloc"] + _CORE_LIBS,
 )
@@ -28,6 +29,7 @@ sh_test(
     name = "headers_test",
     srcs = ["//tools:check_headers.sh"],
     args = ["link"],
+    tags = ["checks"],
     data = [
         "//link:checks.conf",
         "//link:public_headers",

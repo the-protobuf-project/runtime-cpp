@@ -1,6 +1,6 @@
-# Cross builds of the C core for the embedded platforms, and the size table with its budget check
-# (spec.md section 13: 8 KB whole core, 4 KB frame plus packet codec). The cross configs download
-# the Arm and RISC-V GNU toolchains: CI only.
+# Cross builds of the C core of each member for the embedded platforms, and the size table with its budget check
+# (the budgets are in MEMBER/checks.conf). The members and their configs (CROSS_CONFIGS) come from tools/members.sh --cross.
+# The cross configs download the Arm and RISC-V GNU toolchains: CI only.
 name: cross
 on:
   push:
@@ -15,13 +15,10 @@ defaults:
     working-directory: runtime-cpp
 
 jobs:
-  cross:
-    name: ${{ matrix.config }}
+  matrix:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        config: [cortex_m4, cortex_m4f, rv32imc]
+    outputs:
+      cross: ${{ steps.list.outputs.cross }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,26 +28,40 @@ jobs:
         with:
           repository: the-protobuf-project/link
           path: link
-      - name: Build the device libraries (//src/tpp, -Os, GCC)
-        env:
-          CONFIG: ${{ matrix.config }}
-        run: bazelisk build --config="$CONFIG" //src/tpp:all
+      - id: list
+        run: echo "cross=$(tools/members.sh --cross)" >> "$GITHUB_OUTPUT"
+
+  cross:
+    name: ${{ matrix.member }} ${{ matrix.config }}
+    needs: matrix
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.cross) }}
+    env:
+      MEMBER: ${{ matrix.member }}
+      CONFIG: ${{ matrix.config }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Build the device libraries (//MEMBER, -Os, GCC)
+        run: bazelisk build --config="$CONFIG" "//$MEMBER:all"
       - name: No allocator, only memcpy and memset undefined
-        env:
-          CONFIG: ${{ matrix.config }}
         run: |
-          archives=$(bazelisk cquery --config="$CONFIG" --output=files //src/tpp:all 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
+          archives=$(bazelisk cquery --config="$CONFIG" --output=files "//$MEMBER:all" 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
           case "$CONFIG" in rv32imc) tool=@riscv_none_elf//:nm ;; *) tool=@arm_none_eabi//:nm ;; esac
           bazelisk build "$tool"
           nm=$(bazelisk cquery --output=files "$tool" 2> /dev/null | head -n 1)
           NM="$(bazelisk info execution_root 2> /dev/null)/$nm" xargs tools/check_no_alloc.sh <<< "$archives"
       - name: Stack per entry point
-        env:
-          CONFIG: ${{ matrix.config }}
-        run: tools/stack_report.sh --cross "$CONFIG" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: tools/stack_report.sh --cross "$CONFIG" "$MEMBER" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Size report (fails when the text is over the budget)
-        env:
-          CONFIG: ${{ matrix.config }}
         run: |
           set -o pipefail
-          tools/size_report.sh "$CONFIG" | tee -a "$GITHUB_STEP_SUMMARY"
+          tools/size_report.sh "$MEMBER" "$CONFIG" | tee -a "$GITHUB_STEP_SUMMARY"

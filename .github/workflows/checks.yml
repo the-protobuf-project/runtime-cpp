@@ -1,4 +1,5 @@
-# Repository checks: source limits, doc comments, state budget, no allocation, buildifier, shellcheck, clang-tidy.
+# Repository checks: source limits, doc comments, state budget of each member, no allocation, buildifier, shellcheck, clang-tidy.
+# The members come from tools/members.txt; what is a member's own (budgets, header list) is in MEMBER/checks.conf.
 # --config=hermetic and --config=tidy download a toolchain: CI only, never run them locally.
 name: checks
 on:
@@ -25,18 +26,24 @@ jobs:
         with:
           repository: the-protobuf-project/link
           path: link
-      - name: 200-line limit (src, tests, host, fuzz, tools, and the rest of the repository)
+      - name: 200-line limit (every member, tools, and the rest of the repository)
         run: tools/check_line_limit.sh
-      - name: Doc comments on headers (src, tests, host, fuzz, tools)
+      - name: Doc comments on headers (every member and tools)
         run: tools/check_doc_comments.sh
       - name: State size inside the 32-bit budget, with and without counters
-        run: tools/check_state_size.sh
+        run: |
+          for member in $(tools/members.sh); do
+            tools/check_state_size.sh "$member"
+          done
       - name: shellcheck
         run: shellcheck tools/*.sh
-      - name: Tool tests (headers compile, no allocation in the core archives)
-        run: bazelisk test --config=hermetic //tools/...
+      - name: Tool tests of every member (headers compile, no allocation in the core archives)
+        run: |
+          targets=$(tools/members.sh | sed 's|^|//|; s|$|/...|')
+          # shellcheck disable=SC2086
+          bazelisk test --config=hermetic --test_tag_filters=checks //tools/... $targets
       - name: buildifier
-        run: bazelisk test --config=hermetic //:buildifier_test
+        run: bazelisk test --config=hermetic //tools:buildifier_test
 
   clang-tidy:
     runs-on: ubuntu-latest
@@ -49,5 +56,5 @@ jobs:
         with:
           repository: the-protobuf-project/link
           path: link
-      - name: clang-tidy over every C and C++ target (the fuzz package too, once it exists)
+      - name: clang-tidy over every C and C++ target of every member (the fuzz packages too)
         run: bazelisk build --config=tidy --keep_going //...

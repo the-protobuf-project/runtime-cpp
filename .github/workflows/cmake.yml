@@ -1,4 +1,5 @@
-# The CMake build and ctest (googletest when installed, tests/minigtest otherwise).
+# The CMake build and ctest (googletest when installed, the minigtest stand-in otherwise): the root, which adds every
+# member of tools/members.txt, and each member alone (cmake -S MEMBER).
 name: cmake
 on:
   push:
@@ -31,6 +32,49 @@ jobs:
           path: link
       - name: Configure
         run: cmake -S . -B "$RUNNER_TEMP/build"
+      - name: Build
+        run: cmake --build "$RUNNER_TEMP/build" --parallel
+      - name: ctest
+        run: ctest --test-dir "$RUNNER_TEMP/build" --output-on-failure --parallel 4
+
+  members:
+    runs-on: ubuntu-latest
+    outputs:
+      members: ${{ steps.list.outputs.members }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - id: list
+        run: echo "members=$(tools/members.sh --json)" >> "$GITHUB_OUTPUT"
+
+  member:
+    name: cmake -S ${{ matrix.member }} on ${{ matrix.os }}
+    needs: members
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        member: ${{ fromJSON(needs.members.outputs.members) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Configure
+        env:
+          MEMBER: ${{ matrix.member }}
+        run: cmake -S "$MEMBER" -B "$RUNNER_TEMP/build"
       - name: Build
         run: cmake --build "$RUNNER_TEMP/build" --parallel
       - name: ctest
