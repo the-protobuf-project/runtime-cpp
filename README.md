@@ -159,9 +159,9 @@ all of its memory, and its size is known at compile time.
 
 | Build of the core, GCC `-Os` | Code |
 | --- | --- |
-| Cortex-M4 | 18,299 bytes |
-| Cortex-M4 with FPU | 18,293 bytes |
-| RISC-V rv32imc | 23,903 bytes |
+| Cortex-M4 | 18,437 bytes |
+| Cortex-M4 with FPU | 18,429 bytes |
+| RISC-V rv32imc | 24,069 bytes |
 
 This misses the 8,192-byte goal of the specification, so the size check in CI fails
 until the goal or the code changes. Leave out what you don't use to make it smaller:
