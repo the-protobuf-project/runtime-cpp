@@ -119,7 +119,7 @@
 #define TPP_LINK_EV_OPEN 1
 /** Event: session lost; arg = a TPP_LINK_LOST_* reason. Not raised by tpp_link_close. */
 #define TPP_LINK_EV_LOST 2
-/** Event: a slot or the channel is free again; arg = channel. */
+/** Event: a transmit slot, a channel's in-flight position or a call-table entry is free again after a send returned WOULD_BLOCK; carries no argument (arg is 0), spec.md section 6.7. */
 #define TPP_LINK_EV_CAN_SEND 3
 /** Event: the name tables differ, no application id is usable. Not raised when a table is empty. */
 #define TPP_LINK_EV_NAMES_DIFFER 4
@@ -127,7 +127,7 @@
 #define TPP_LINK_EV_SCHEMAS_DIFFER 5
 /** Event: no common link version (once per peer nonce); Link stays in HELLO. */
 #define TPP_LINK_EV_INCOMPATIBLE 6
-/** Event: no common codec in one direction; arg 0 = SEND, 1 = RECEIVE; SEND first. */
+/** Event: no common codec (NO_COMMON_CODEC); raised once and carries no argument (arg is 0), spec.md section 9.2. */
 #define TPP_LINK_EV_NO_CODEC 7
 /** Event: ESTABLISHED but never OPEN: a SETUP was refused; arg = the final status (2, 4 or 7). */
 #define TPP_LINK_EV_NOT_OPEN 8
@@ -145,5 +145,7 @@
 #define TPP_LINK_LOST_TRANSPORT_DOWN 4
 /** Lost reason: ESTABLISHED but not OPEN after setup_timeout_ms. A local close has no code (no EV_LOST). */
 #define TPP_LINK_LOST_SETUP_TIMEOUT 5
+/** Lost reason: tpp_link_set_mtu made the usable packet size smaller than the packet size of a message in flight; the loss is taken at the next entry point. */
+#define TPP_LINK_LOST_MTU 6
 
 #endif /* TPP_LINK_LINK_CODES_H_ */

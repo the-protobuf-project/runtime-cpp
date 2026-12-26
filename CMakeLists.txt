@@ -67,18 +67,32 @@ add_library(tpp_link_state INTERFACE)
 target_link_libraries(tpp_link_state INTERFACE tpp_link_headers)
 target_compile_definitions(tpp_link_state INTERFACE TPP_LINK_COUNTERS=${tpp_counters_value})
 
+# The header-only C++20 layer (tpp/link.hpp). It reads link/core/state.h to size the state block at compile time, so it needs tpp_link_state.
+add_library(tpp_link_cpp INTERFACE)
+target_compile_features(tpp_link_cpp INTERFACE cxx_std_20)
+target_link_libraries(tpp_link_cpp INTERFACE tpp_link_headers tpp_link_state)
+
 tpp_core_group(tpp_link_events SOURCES "${tpp_src}/link/core/events.c" DEPS tpp_link_state)
 tpp_core_group(tpp_link_frame SOURCES "${tpp_src}/link/frame/cobs.c" "${tpp_src}/link/frame/crc32.c" DEPS tpp_link_state)
-tpp_core_group(tpp_link_packet SOURCES "${tpp_src}/link/core/packet.c" DEPS tpp_link_events tpp_link_state)
+tpp_core_group(tpp_link_packet
+  SOURCES "${tpp_src}/link/core/packet.c" "${tpp_src}/link/core/packet_parse.c" "${tpp_src}/link/core/packet_put.c"
+  DEPS tpp_link_events tpp_link_state)
 tpp_core_group(tpp_link_data
-  SOURCES "${tpp_src}/link/core/calls_in.c" "${tpp_src}/link/core/calls_out.c" "${tpp_src}/link/core/chan_rx.c"
-          "${tpp_src}/link/core/chan_tx.c" "${tpp_src}/link/core/messages.c"
+  SOURCES "${tpp_src}/link/core/calls_in.c" "${tpp_src}/link/core/calls_in_end.c" "${tpp_src}/link/core/calls_out.c"
+          "${tpp_src}/link/core/calls_out_end.c" "${tpp_src}/link/core/calls_out_rx.c" "${tpp_src}/link/core/calls_out_tab.c"
+          "${tpp_src}/link/core/chan_rx.c"
+          "${tpp_src}/link/core/chan_rx_frag.c" "${tpp_src}/link/core/chan_rx_slot.c" "${tpp_src}/link/core/chan_tx.c"
+          "${tpp_src}/link/core/chan_tx_ack.c" "${tpp_src}/link/core/chan_tx_build.c" "${tpp_src}/link/core/chan_tx_msg.c"
+          "${tpp_src}/link/core/chan_tx_util.c" "${tpp_src}/link/core/messages.c"
+          "${tpp_src}/link/core/messages_rx.c"
   DEPS tpp_link_events tpp_link_packet tpp_link_state)
 tpp_core_group(tpp_link_session
-  SOURCES "${tpp_src}/link/core/hello.c" "${tpp_src}/link/core/setup.c"
+  SOURCES "${tpp_src}/link/core/hello.c" "${tpp_src}/link/core/hello_rx.c" "${tpp_src}/link/core/hello_tx.c"
+          "${tpp_src}/link/core/setup.c" "${tpp_src}/link/core/setup_ctl.c" "${tpp_src}/link/core/setup_rx.c"
   DEPS tpp_link_data tpp_link_events tpp_link_packet tpp_link_state)
 tpp_core_group(tpp_link_io
-  SOURCES "${tpp_src}/link/core/receive.c" "${tpp_src}/link/core/scheduler.c" "${tpp_src}/link/core/timers.c"
+  SOURCES "${tpp_src}/link/core/receive.c" "${tpp_src}/link/core/report.c" "${tpp_src}/link/core/rx_admit.c"
+          "${tpp_src}/link/core/rx_data.c" "${tpp_src}/link/core/scheduler.c" "${tpp_src}/link/core/timers.c"
   DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_packet tpp_link_session tpp_link_state)
 
 # The core: the public entry points. Link this one.
@@ -119,6 +133,18 @@ if(TPP_BUILD_TESTS)
   else()
     message(WARNING "no *.linkvec files in ${TPP_LINK_VECTORS_DIR}: link_vectors_test is not built")
   endif()
+
+  add_subdirectory(tests/calls)
+  add_subdirectory(tests/channel)
+  add_subdirectory(tests/cpp)
+  add_subdirectory(tests/frame)
+  add_subdirectory(tests/messages)
+  add_subdirectory(tests/packet)
+  add_subdirectory(tests/session)
+  add_subdirectory(tests/setup)
+  add_subdirectory(tests/vec)
+  add_subdirectory(host)
+  add_subdirectory(fuzz)
 
   # Repository checks (they need bash, a C compiler and nm).
   set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")

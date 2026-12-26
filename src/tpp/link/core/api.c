@@ -67,15 +67,16 @@ int32_t tpp_link_deinit(tpp_link *l) {
     if (l == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    if ((l->session.flags & TPP_LINK_SF_IN_CALLBACK) != 0u) {
+    if ((l->session.flags & TPP_LINK_SF_IN_CALLBACK) != 0u || tpp_link_is_dead(l)) {
         return TPP_LINK_E_BAD_STATE;
     }
-    memset(l, 0, tpp_link_cfg_block_size(&l->kept)); /* the memory is the caller's again, and a stale pointer reads CLOSED */
+    memset(l, 0, tpp_link_cfg_block_size(&l->kept)); /* the memory is the caller's again; a stale pointer reads CLOSED and every entry point refuses it */
+    l->session.state = (uint8_t)TPP_LINK_STATE_DEAD;
     return TPP_LINK_OK;
 }
 
 uint32_t tpp_link_get_state(const tpp_link *l) {
-    return l == NULL ? (uint32_t)TPP_LINK_STATE_CLOSED : (uint32_t)l->session.state;
+    return (l == NULL || l->session.state == (uint8_t)TPP_LINK_STATE_DEAD) ? (uint32_t)TPP_LINK_STATE_CLOSED : (uint32_t)l->session.state;
 }
 
 /** Copies the first min(caller size, library size) bytes of the filled struct and stamps the bytes written as its struct_size. */
@@ -93,7 +94,10 @@ int32_t tpp_link_get_peer_info(const tpp_link *l, tpp_link_peer_info *out) {
     if (l == NULL || out == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    rc = tpp_link_head_check(out->struct_size, out->abi_version, TPP_LINK_SIZE(tpp_link_peer_info));
+    if (tpp_link_is_dead(l)) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    rc = tpp_link_head_check(out->struct_size, out->abi_version, (uint32_t)TPP_LINK_PEER_INFO_SIZE_1_0);
     if (rc != TPP_LINK_OK) {
         return rc;
     }
@@ -117,7 +121,10 @@ int32_t tpp_link_get_counters(const tpp_link *l, tpp_link_counters *out) {
     if (l == NULL || out == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    rc = tpp_link_head_check(out->struct_size, out->abi_version, TPP_LINK_SIZE(tpp_link_counters));
+    if (tpp_link_is_dead(l)) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    rc = tpp_link_head_check(out->struct_size, out->abi_version, (uint32_t)TPP_LINK_COUNTERS_SIZE_1_0);
     if (rc != TPP_LINK_OK) {
         return rc;
     }

@@ -1,0 +1,48 @@
+/**
+ * @file sizes.hpp
+ * The compile-time sizes of Link<Limits> (api.md sections 4 and 5.1). state_bytes is the arithmetic of the C core's
+ * tpp_link_cfg_block_size, written with the core's own TPP_LINK_STATE_BYTES; Link checks it against tpp_link_state_size at init.
+ * The bytes of a whole link are link_bytes in link.hpp: the formula is documented there and checked by static_assert.
+ */
+#ifndef TPP_LINK_CPP_SIZES_HPP_
+#define TPP_LINK_CPP_SIZES_HPP_
+
+#include <cstddef>
+#include <cstdint>
+
+#include "tpp/link/core/state.h"
+#include "tpp/link/cpp/types.hpp"
+
+namespace tpp::link {
+
+/** Rounds n up to a multiple of a. */
+constexpr std::size_t round_up(std::size_t n, std::size_t a) { return (n + a - 1) / a * a; }
+
+/** Fmax of spec.md section 4.4: the longest COBS frame of n content bytes, n + ceil(n/254). */
+constexpr std::size_t cobs_fmax(std::size_t n) { return n + (n + 253) / 254; }
+
+/**
+ * The bytes of the state block: TPP_LINK_STATE_BYTES(channels, rx, tx, calls) (the fixed part and the arrays), the two 64-byte
+ * channel 0 buffers, (rx_slots + tx_slots) * max_message, and, with Limits::stream, the frame buffer Fmax(max_packet + 4).
+ * Not rounded: Link rounds the storage up to TPP_LINK_ALIGN.
+ */
+constexpr std::size_t state_bytes(const Limits& l) {
+  return TPP_LINK_STATE_BYTES(l.channels, l.rx_slots, l.tx_slots, l.max_calls) + 2u * TPP_LINK_CH0_BYTES +
+         static_cast<std::size_t>(l.rx_slots + l.tx_slots) * l.max_message + (l.stream ? cobs_fmax(l.max_packet + 4u) : 0u);
+}
+
+/** The bytes of the encode buffer: Limits::scratch, or max_message when that is 0. */
+constexpr std::size_t scratch_bytes(const Limits& l) { return l.scratch != 0 ? l.scratch : l.max_message; }
+
+/** The bytes of the receive buffer of pump: the largest packet and its CRC trailer. */
+constexpr std::size_t rx_bytes(const Limits& l) { return static_cast<std::size_t>(l.max_packet) + 4u; }
+
+/** The bytes of the unit buffer of pump (tpp_link_wire_unit_size): the mtu, or 1 + Fmax(mtu + 4) + 1 on a stream. */
+constexpr std::size_t tx_bytes(const Limits& l) { return l.stream ? 2u + cobs_fmax(l.mtu + 4u) : l.mtu; }
+
+/** The entries of the table of results awaited: one per call that can be open and one per acknowledged publish in flight. */
+constexpr std::size_t pending_count(const Limits& l) { return static_cast<std::size_t>(l.max_calls) + l.tx_slots; }
+
+}  // namespace tpp::link
+
+#endif  // TPP_LINK_CPP_SIZES_HPP_

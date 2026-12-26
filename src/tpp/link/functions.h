@@ -67,10 +67,14 @@ int32_t tpp_link_poll_send(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *ou
 /** Queue a publish (best effort, or acknowledged with TPP_LINK_PUB_ACK). The payload is copied. */
 int32_t tpp_link_publish(tpp_link *l, const tpp_link_publish_args *a, uint64_t now_ms);
 
-/** Start a call; *call_id receives its id. on_result runs exactly once unless the call is cancelled. */
+/** Start a call; *call_id receives its id. For every accepted call on_result runs exactly once: with the reply's status, DEADLINE_EXCEEDED, UNAVAILABLE, or CANCELLED (inside tpp_link_cancel). May run callbacks. */
 int32_t tpp_link_call(tpp_link *l, const tpp_link_call_args *a, uint32_t *call_id, uint64_t now_ms);
 
-/** Complete a call with CANCELLED now (on_result is NOT run); NOT_FOUND when there is no such call; OK with no effect when already cancelled. */
+/**
+ * Complete the call at once: on_result runs inside tpp_link_cancel with status CANCELLED (spec.md section 7.4). OK also for a
+ * call already being cancelled (its deadline passed after the REQUEST was acknowledged), with no further effect. NOT_FOUND: the
+ * call never existed, was completed by a reply (a REPLY already received included), or was freed.
+ */
 int32_t tpp_link_cancel(tpp_link *l, uint32_t call_id, uint64_t now_ms);
 
 /** Answer a served call; status 0..16 (else INVALID_ARGUMENT); payload is the response when 0, else optional detail. NOT_FOUND: no such call. */

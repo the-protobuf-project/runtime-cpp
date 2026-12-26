@@ -2,7 +2,8 @@
  * @file scheduler.h
  * The send scheduler (spec.md section 5.5) and the wire framing of what it picks: CLOSE, HELLO, pending ACKs, then DATA of the
  * lowest channel; the CRC trailer and the COBS stream frame (with the extra 00 in front where section 4.4 asks for it).
- * A stub returns TPP_LINK_E_UNSUPPORTED.
+ * All in scheduler.c. Nothing is staged on the stack: a packet is built in the unit buffer itself, at the place tpp_link_sched_stage
+ * names, and framed in place.
  */
 #ifndef TPP_LINK_CORE_SCHEDULER_H_
 #define TPP_LINK_CORE_SCHEDULER_H_
@@ -22,9 +23,18 @@ extern "C" {
 int32_t tpp_link_sched_next(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *out_len);
 
 /**
+ * Where a packet must be built so that tpp_link_sched_frame can frame it without a second buffer: *room is how many packet bytes fit there
+ * (the CRC trailer, when there is one, is already deducted). On a datagram binding it is out itself; on a stream binding it is the tail of
+ * out, so that the COBS encoder runs forward over it without overtaking it. NULL (and *room 0) when cap is too small for any packet.
+ */
+uint8_t *tpp_link_sched_stage(const tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *room);
+
+/**
  * Frames one packet for the wire into out: the packet alone on a datagram binding with integrity and order, plus the CRC trailer
  * (prefix: my nonce then the peer nonce, or 8 zero bytes for a HELLO) where the facts need it, plus the COBS frame and the 00
- * delimiter on a stream binding. *out_len is the unit size. BUFFER_TOO_SMALL if cap is short.
+ * delimiter on a stream binding. *out_len is the unit size. BUFFER_TOO_SMALL if cap is short. packet is either exactly the pointer that
+ * tpp_link_sched_stage returned (framed in place) or a buffer that does not overlap out (copied there first). A taken frame is noted for
+ * the 100 ms rule of the extra 00.
  */
 int32_t tpp_link_sched_frame(tpp_link *l, const uint8_t *packet, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len);
 

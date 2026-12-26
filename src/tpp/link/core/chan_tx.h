@@ -2,8 +2,7 @@
  * @file chan_tx.h
  * Channel send: transmit slots, the acknowledged message in flight (spec.md section 14.2), progress and final ACKs at the sender
  * (section 6.3), retransmission timers (section 6.4), BUSY resends (section 6.6) and the packet that each channel offers next
- * (section 6.1). It never calls upward: a finished message is reported through tpp_link_tx_done to the pipeline.
- * A stub returns TPP_LINK_E_UNSUPPORTED.
+ * (section 6.1). It never calls upward: a finished message is reported through tpp_link_tx_done to the pipeline (report.h).
  */
 #ifndef TPP_LINK_CORE_CHAN_TX_H_
 #define TPP_LINK_CORE_CHAN_TX_H_
@@ -40,14 +39,21 @@ typedef struct tpp_link_tx_done {
 } tpp_link_tx_done;
 
 /**
- * Accepts a message into a transmit slot and gives it the next seq of its space. WOULD_BLOCK (counted) when the channel has an
- * acknowledged message in flight (a message in BusyWait or a call cancelled with its CANCEL not yet taken included) or no slot is
- * free; TOO_LARGE above min(peer max_message, own slot size) or 64 on channel 0. *slot is the slot used.
+ * Accepts a message into a transmit slot and gives it the next seq of its space. WOULD_BLOCK (counted, and the CAN_SEND flag is set) when the
+ * channel has an acknowledged message in flight (a message in BusyWait or a call cancelled with its CANCEL not yet taken included) or no
+ * slot is free; TOO_LARGE above min(peer max_message, own slot size) or 64 on channel 0. *slot is the slot used.
  */
 int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slot);
 
-/** Queues the CANCEL of issued call call_index on channel; it needs no slot and takes the in-flight position when free (spec.md section 7.4). */
+/**
+ * Queues the CANCEL of issued call call_index on channel (built from the call entry when it is taken); it needs no slot and takes the
+ * in-flight position of the channel (spec.md section 7.4). WOULD_BLOCK, not counted, while the channel has an acknowledged message in
+ * flight: the caller asks again when the message layer is told that the channel is free.
+ */
 int32_t tpp_link_chtx_queue_cancel(tpp_link *l, uint32_t channel, uint32_t call_index);
+
+/** The packet size S of a new message: min(usable unit size, peer max_packet), read when its first packet is made (spec.md section 4.2); scheduler.c answers the same. */
+int32_t tpp_link_chtx_packet_size(const tpp_link *l, uint32_t *size);
 
 /** Drops a message that is queued and not yet taken (a call cancelled before its REQUEST was sent) and frees its slot. */
 int32_t tpp_link_chtx_drop(tpp_link *l, uint32_t slot);
@@ -74,10 +80,13 @@ int32_t tpp_link_chtx_on_timer(tpp_link *l, uint32_t channel, tpp_link_tx_done *
 /** The earliest retransmission or BUSY timer, in wrapping milliseconds; NOT_FOUND when none runs. */
 int32_t tpp_link_chtx_deadline(const tpp_link *l, uint32_t *when);
 
-/** True (OK) when the channel has no acknowledged message in flight and a slot is free; WOULD_BLOCK otherwise (for CAN_SEND events). */
+/** True (OK) when the channel has no acknowledged message in flight, no cancelled call of the channel is waiting for its CANCEL, and a slot is free; WOULD_BLOCK otherwise. */
 int32_t tpp_link_chtx_can_send(const tpp_link *l, uint32_t channel);
 
-/** Frees every slot and clears every sender state; reports nothing (the message layer fails its entries itself). */
+/** After a slot or the in-flight position of channel became free: raises CAN_SEND (no argument) once when a send call answered WOULD_BLOCK since the last one (spec.md section 6.7). */
+int32_t tpp_link_chtx_notify(tpp_link *l, uint32_t channel);
+
+/** Frees every slot and clears every sender state and the CAN_SEND flag; reports nothing (the message layer fails its entries itself). */
 int32_t tpp_link_chtx_clear(tpp_link *l);
 
 #ifdef __cplusplus

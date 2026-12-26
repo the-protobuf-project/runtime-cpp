@@ -2,7 +2,7 @@
  * @file chan_rx.h
  * Channel receive: the sequence rules of spec.md section 5.2, the receive slots and reassembly of section 6.2, and the pending
  * ACKs of section 5.3. It never calls the message layer: the receive pipeline (receive.h) asks it for a verdict, then runs
- * admission and delivery (messages.h) and tells it the final status. A stub returns TPP_LINK_E_UNSUPPORTED.
+ * admission and delivery (messages.h) and tells it the final status.
  */
 #ifndef TPP_LINK_CORE_CHAN_RX_H_
 #define TPP_LINK_CORE_CHAN_RX_H_
@@ -31,11 +31,19 @@ typedef struct tpp_link_rx_msg {
 } tpp_link_rx_msg;
 
 /**
- * Applies the sequence rules to a DATA packet. Best effort (whole or first fragment): the stale window and last_be. Acknowledged:
- * d = seq - expected; d = 0 NEW, d = 255 REPEAT (marks the final ACK pending, or STALE if none finished), the rest STALE (counted).
- * A continuation fragment of a best-effort message is not checked here. Sets *verdict to a TPP_LINK_SEQ_* value.
+ * Applies the sequence rules to a DATA packet. Best effort (whole or first fragment): the stale window against last_be. Acknowledged:
+ * d = seq - expected; d = 0 NEW, d = 255 REPEAT (marks the final ACK pending, or STALE if none finished), the rest STALE (counted
+ * as STALE_SEQ, so is a REPEAT). A continuation fragment of a best-effort message is not checked here. Sets *verdict to a TPP_LINK_SEQ_*
+ * value. Changes no state but the pending ACK of a REPEAT: a new best-effort seq is committed by tpp_link_chrx_accept, because the
+ * BAD_FRAGMENT drop of spec.md section 5.4 step 6 touches no sequence state.
  */
 int32_t tpp_link_chrx_seq(tpp_link *l, const tpp_link_pkt *p, uint32_t *verdict);
+
+/** Commits the best-effort seq of a whole packet or first fragment that the sequence rules called NEW: last_be = seq, and the best-effort slot of the channel is freed (the sender has moved on). */
+int32_t tpp_link_chrx_accept(tpp_link *l, const tpp_link_pkt *p);
+
+/** The reassembly slot that matches channel, ACKREQ and seq (spec.md section 6.2); its index (0 is channel 0's), or NOT_FOUND. */
+int32_t tpp_link_chrx_find(const tpp_link *l, uint32_t channel, uint32_t ackreq, uint32_t seq);
 
 /** Records the final status of the current acknowledged message of channel: last_status, finished, expected + 1, final ACK pending. */
 int32_t tpp_link_chrx_done(tpp_link *l, uint32_t channel, uint32_t status);
@@ -48,7 +56,7 @@ int32_t tpp_link_chrx_done(tpp_link *l, uint32_t channel, uint32_t status);
 int32_t tpp_link_chrx_fragment(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head *h, uint32_t *outcome,
                                tpp_link_rx_msg *msg);
 
-/** Frees reassembly slot i (after delivery, a whole current message of its key, or a gap of a best-effort message). */
+/** Frees reassembly slot i (after delivery, a whole current message of its key, or a gap of a best-effort message); a REQUEST that is still only Reserved at the callee loses its entry. */
 int32_t tpp_link_chrx_free(tpp_link *l, uint32_t slot);
 
 /** Frees the slots whose reassembly timer expired (silent; the timer does not consume the seq). */
@@ -63,7 +71,7 @@ int32_t tpp_link_chrx_absent(tpp_link *l, uint32_t channel, uint32_t seq);
 /** The earliest reassembly timer, in wrapping milliseconds; NOT_FOUND when no slot is filling. */
 int32_t tpp_link_chrx_deadline(const tpp_link *l, uint32_t *when);
 
-/** Clears every sequence state, slot and pending ACK (a new session, spec.md section 8.7). */
+/** Clears every receive sequence state, slot and pending ACK (a new session, spec.md section 8.7); the callee table is cleared by calls_in. */
 int32_t tpp_link_chrx_clear(tpp_link *l);
 
 #ifdef __cplusplus

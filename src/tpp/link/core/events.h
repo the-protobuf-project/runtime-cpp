@@ -3,7 +3,7 @@
  * Events and counters. This is the only module that calls an application callback (on_message, on_request, on_event and every
  * on_result): it sets the in-callback flag around each call, so that receive, tick and the like answer BAD_STATE from inside one.
  * It also holds the pending-loss mark by which a module below the session asks for a session loss.
- * A stub returns TPP_LINK_E_UNSUPPORTED.
+ * Every function returns TPP_LINK_OK (or a documented negative code); none looks at the state of the session.
  */
 #ifndef TPP_LINK_CORE_EVENTS_H_
 #define TPP_LINK_CORE_EVENTS_H_
@@ -51,12 +51,22 @@ int32_t tpp_link_ev_raise(tpp_link *l, uint32_t code, int32_t arg);
 /** Calls on_message for a delivered publish; *result is the handler's result (TPP_LINK_OK, E_BUSY, E_NO_HANDLER if none set, ...). */
 int32_t tpp_link_ev_message(tpp_link *l, const tpp_link_message *m, int32_t *result);
 
+/**
+ * The final ACK status for the result of a handler (on_message or on_request), spec.md section 7.3: OK, BUSY, NO_HANDLER, UNKNOWN_ID and
+ * UNSUPPORTED map to their status, INVALID_ARGUMENT is the handler's MALFORMED. Any other result is answered MALFORMED and counted in
+ * HANDLER_BAD_RESULT (the refused counter is the caller's, as for every refusal). Writes *status; returns OK.
+ */
+int32_t tpp_link_ev_answer(tpp_link *l, int32_t result, uint32_t *status);
+
 /** Calls on_request for a delivered REQUEST; *result is the handler's result; NO_HANDLER if none is set. */
 int32_t tpp_link_ev_request(tpp_link *l, const tpp_link_request *r, int32_t *result);
 
-/** Calls an on_result (NULL is skipped) with a result built from the arguments; payload only when status is 0. */
+/** Calls an on_result (NULL is skipped) with a result built from the arguments; the payload (the response, or the error detail of a REPLY) whenever it is not NULL. */
 int32_t tpp_link_ev_result(tpp_link *l, tpp_link_result_fn on_result, void *user, uint32_t call_id, uint32_t status,
                            const uint8_t *payload, uint32_t payload_len);
+
+/** Asks the application's nonce source (config nonce) for a fresh nonce, inside the in-callback guard; NOT_FOUND (and *nonce 0) when none is set. */
+int32_t tpp_link_ev_nonce(tpp_link *l, uint32_t *nonce);
 
 /** Marks that the session must be lost with cause (a TPP_LINK_LOST_* value, or 0 for none). The entry point acts on it. */
 int32_t tpp_link_ev_request_loss(tpp_link *l, uint32_t cause);

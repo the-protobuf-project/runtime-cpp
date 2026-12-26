@@ -2,7 +2,8 @@
  * @file receive.h
  * The receive pipeline (spec.md section 3.5): deframing, CRC, parse, dispatch by type and state, and for DATA the orchestration of
  * channel receive, admission, delivery and the final answer. It is the only module that calls both the session and the data groups.
- * A stub returns TPP_LINK_E_UNSUPPORTED.
+ * receive.c holds deframing, the settle step, section 3.5 for one unit and the ACK entry point; rx_data.c and rx_admit.c hold the DATA
+ * entry point and the admission checks of section 5.4 that belong to the channel layer (the id and the call entry are messages.h).
  */
 #ifndef TPP_LINK_CORE_RECEIVE_H_
 #define TPP_LINK_CORE_RECEIVE_H_
@@ -17,28 +18,35 @@ extern "C" {
 #endif
 
 /**
- * tpp_link_receive after the argument checks: on a datagram binding the bytes are one unit, on a stream binding any chunk fed to the
- * frame splitter. An empty unit is dropped (EMPTY_FRAME). Then tpp_link_rx_unit for every unit, then the loss and CAN_SEND settling.
+ * tpp_link_receive after the argument checks: runs the due timers, then on a datagram binding the bytes are one unit, on a stream binding
+ * any chunk fed to the frame splitter. An empty unit or frame is dropped (EMPTY_FRAME); a frame that overflows the frame buffer is
+ * FRAME_TOO_LONG and one that does not decode is COBS (neither counts as a unit in PACKETS_IN). tpp_link_rx_unit for every unit, each
+ * followed by the settling of a loss it asked for. Always OK for input that is merely bad.
  */
 int32_t tpp_link_rx_input(tpp_link *l, const uint8_t *data, uint32_t len);
 
 /**
- * One deframed unit (spec.md section 3.5 steps 2 to 7): control byte checks, CRC trailer strip and check (prefix from the nonces),
- * OVERSIZE against max_packet, parse, then HELLO to the session, DATA to tpp_link_rx_data, ACK to tpp_link_rx_ack. Counts packets_in.
+ * One deframed unit (spec.md section 3.5 steps 1 to 7): empty, control byte checks, CRC trailer strip and check (prefix from the nonces),
+ * OVERSIZE against max_packet, parse, then by type and state: HELLO to the session (NOT_ESTABLISHED in CLOSED), DATA and ACK dropped
+ * (NOT_ESTABLISHED, and in HELLO the stray rule) before ESTABLISHED, else to tpp_link_rx_data and tpp_link_rx_ack. Counts packets_in.
+ * unit is read only (it was a mutable pointer in the scaffold; nothing here writes to it).
  */
-int32_t tpp_link_rx_unit(tpp_link *l, uint8_t *unit, uint32_t len);
+int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len);
 
 /**
- * A parsed DATA packet in ESTABLISHED or OPEN: absent channel (5.1), then per packet: sequence verdict (chan_rx), admission
- * (messages, 5.4), fragment handling (chan_rx, 6.2), delivery (messages, 7.3), tpp_link_chrx_done with the final status, and the refused
- * counters. In states CLOSED and HELLO it drops (NOT_ESTABLISHED) and, in HELLO, applies the stray rule.
+ * A parsed DATA packet in ESTABLISHED or OPEN (tpp_link_rx_unit has already dropped it in CLOSED and HELLO): absent channel (5.1), then
+ * per packet: sequence verdict (chan_rx), admission (messages, 5.4), fragment handling (chan_rx, 6.2), delivery (messages, 7.3),
+ * tpp_link_chrx_done with the final status, and the refused counters.
  */
 int32_t tpp_link_rx_data(tpp_link *l, const tpp_link_pkt *p);
 
-/** A parsed ACK packet: absent channel (drop NO_CHANNEL), then tpp_link_chtx_on_ack and the report of a finished message (messages, setup). */
+/** A parsed ACK packet: absent channel (drop NO_CHANNEL), then tpp_link_chtx_on_ack and the report of a finished message (report.h). */
 int32_t tpp_link_rx_ack(tpp_link *l, const tpp_link_pkt *p);
 
-/** After every entry point: acts on a pending loss request (tpp_link_session_lose) and raises CAN_SEND events for channels that freed up. */
+/**
+ * After every entry point: acts on a pending loss request (tpp_link_session_lose) when a session exists. CAN_SEND is raised by
+ * tpp_link_msg_tx_done (messages.h) at the moment a slot or channel position is freed, not here.
+ */
 int32_t tpp_link_rx_settle(tpp_link *l);
 
 #ifdef __cplusplus

@@ -6,6 +6,7 @@
 
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/timers.h"
 #include "tpp/link/frame/cobs.h"
 
 /** Transport fact bits this version knows. */
@@ -22,10 +23,16 @@ int32_t tpp_link_api_enter(tpp_link *l, uint64_t now_ms, uint32_t in_callback_ok
     if (l == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
+    if (tpp_link_is_dead(l)) { /* after tpp_link_deinit: nothing is written into the block */
+        return TPP_LINK_E_BAD_STATE;
+    }
     if ((l->session.flags & TPP_LINK_SF_IN_CALLBACK) != 0u && in_callback_ok == 0u) {
         return TPP_LINK_E_BAD_STATE;
     }
     tpp_link_time_set(l, now_ms);
+    if ((l->session.flags & TPP_LINK_SF_IN_CALLBACK) == 0u) { /* from inside a callback the entry point only queues (api.md section 4, rule 5) */
+        (void)tpp_link_timers_run(l); /* every entry point first runs the timers that are due at its now_ms (spec.md section 1): the one place */
+    }
     return TPP_LINK_OK;
 }
 
@@ -116,7 +123,7 @@ int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint3
     if (cfg == NULL || out == NULL || mtu == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    rc = tpp_link_head_check(cfg->struct_size, cfg->abi_version, TPP_LINK_SIZE(tpp_link_config));
+    rc = tpp_link_head_check(cfg->struct_size, cfg->abi_version, (uint32_t)TPP_LINK_CONFIG_SIZE_1_0);
     if (rc != TPP_LINK_OK) {
         return rc;
     }

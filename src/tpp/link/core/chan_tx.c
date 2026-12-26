@@ -1,75 +1,178 @@
 /**
  * @file chan_tx.c
- * Stub of the chan_tx module: every function returns TPP_LINK_E_UNSUPPORTED until the core is written (see chan_tx.h).
+ * Channel send, part one: accepting a message into a transmit slot, the CANCEL that takes the in-flight position without a slot, dropping a
+ * queued message and backpressure (spec.md sections 6.7 and 5.2). Packets are built in chan_tx_build.c, ACKs and
+ * timers are handled in chan_tx_ack.c.
  */
 #include "tpp/link/core/chan_tx.h"
 
+#include "tpp/link/core/api.h"
+#include "tpp/link/core/chan_tx_int.h"
+#include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 
+/* True when an issued call of channel was cancelled and has not got the final ACK of its CANCEL: sends of the channel wait (spec.md 6.7). */
+static int cancelling(const tpp_link *l, uint32_t channel) {
+    uint32_t i;
+    for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
+        const tpp_link_call_out *e = tpp_link_out_c(l, i);
+        if (e->state == TPP_LINK_CO_CANCELLING && e->channel == channel) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* The free transmit slot for a message of channel: slot 0 for channel 0, else the first free of the pool; NOT_FOUND when none. */
+static int32_t free_slot(const tpp_link *l, uint32_t channel) {
+    uint32_t i;
+    if (channel == 0u) {
+        return tpp_link_txs_c(l, 0u)->state == TPP_LINK_TS_FREE ? 0 : TPP_LINK_E_NOT_FOUND;
+    }
+    for (i = 1u; i <= (uint32_t)l->kept.tx_slots; i++) {
+        if (tpp_link_txs_c(l, i)->state == TPP_LINK_TS_FREE) {
+            return (int32_t)i;
+        }
+    }
+    return TPP_LINK_E_NOT_FOUND;
+}
+
+/* A send call that cannot go on now: counted, and the CAN_SEND flag is set (spec.md section 6.7). */
+static int32_t would_block(tpp_link *l) {
+    tpp_link_cnt_inc(l, TPP_LINK_C_WOULD_BLOCK);
+    l->session.can_send = 1u;
+    return TPP_LINK_E_WOULD_BLOCK;
+}
+
 int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slot) {
-    /* TODO(core): Accepts a message into a transmit slot and gives it the next seq of its space. */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(r);
-    TPP_LINK_UNUSED(slot);
-    return TPP_LINK_E_UNSUPPORTED;
+    uint32_t limit;
+    int32_t idx;
+    tpp_link_channel *c;
+    tpp_link_tx_slot *s;
+    if (r == NULL || slot == NULL || r->channel >= l->kept.channels || (r->payload == NULL && r->payload_len > 0u)) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    limit = r->channel == 0u ? (uint32_t)TPP_LINK_CH0_BYTES : (uint32_t)l->kept.max_message;
+    if (r->channel != 0u && l->session.peer_max_message < limit) {
+        limit = l->session.peer_max_message;
+    }
+    if (r->payload_len > limit) {
+        return TPP_LINK_E_TOO_LARGE;
+    }
+    c = tpp_link_chan(l, r->channel);
+    idx = free_slot(l, r->channel);
+    if (idx < 0 || (r->ackreq != 0u && (c->if_state != TPP_LINK_IF_IDLE || cancelling(l, r->channel)))) {
+        return would_block(l);
+    }
+    s = tpp_link_txs(l, (uint32_t)idx);
+    memset(s, 0, sizeof *s);
+    s->user = r->user;
+    s->on_result = r->on_result;
+    s->length = (uint16_t)r->payload_len;
+    s->id = r->id;
+    s->call_id = r->call_id;
+    s->state = (uint8_t)TPP_LINK_TS_QUEUED;
+    s->channel = r->channel;
+    s->kind_flags = (uint8_t)((r->kind & 15u) | (r->ackreq != 0u ? 0x10u : 0u));
+    s->call_index = r->call_index;
+    s->status = r->status;
+    if (r->payload_len > 0u) {
+        memcpy(tpp_link_tx_buf(l, (uint32_t)idx), r->payload, r->payload_len);
+    }
+    if (r->ackreq != 0u) {
+        c->if_slot_or_call = (uint8_t)idx;
+        c->if_sends = 1u;
+        tpp_link_chtx_begin(l, c);
+        s->seq = c->if_seq;
+    } else {
+        s->seq = c->snd_next_be;
+        c->snd_next_be = (uint8_t)(c->snd_next_be + 1u);
+    }
+    *slot = (uint32_t)idx;
+    return TPP_LINK_OK;
 }
 
 int32_t tpp_link_chtx_queue_cancel(tpp_link *l, uint32_t channel, uint32_t call_index) {
-    /* TODO(core): Queues the CANCEL of issued call call_index on channel; it needs no slot and takes the in-flight... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(channel);
-    TPP_LINK_UNUSED(call_index);
-    return TPP_LINK_E_UNSUPPORTED;
+    tpp_link_channel *c;
+    if (channel == 0u || channel >= l->kept.channels || call_index >= (uint32_t)l->kept.max_calls) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    c = tpp_link_chan(l, channel);
+    if (c->if_state != TPP_LINK_IF_IDLE) {
+        return TPP_LINK_E_WOULD_BLOCK;
+    }
+    c->if_slot_or_call = (uint8_t)call_index;
+    c->if_sends = 1u;
+    tpp_link_chtx_begin(l, c);
+    c->flags = (uint8_t)(c->flags | TPP_LINK_CF_CANCEL_IN_FLIGHT);
+    return TPP_LINK_OK;
 }
 
 int32_t tpp_link_chtx_drop(tpp_link *l, uint32_t slot) {
-    /* TODO(core): Drops a message that is queued and not yet taken (a call cancelled before its REQUEST was sent) and... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(slot);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_chtx_build(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *len) {
-    /* TODO(core): Builds the next DATA packet of the lowest-numbered channel that has one ready (spec.md section 5.5... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(out);
-    TPP_LINK_UNUSED(cap);
-    TPP_LINK_UNUSED(len);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_chtx_on_ack(tpp_link *l, const tpp_link_pkt *ack, tpp_link_tx_done *done) {
-    /* TODO(core): Handles an ACK packet (spec.md section 6.3). */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(ack);
-    TPP_LINK_UNUSED(done);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_chtx_on_timer(tpp_link *l, uint32_t channel, tpp_link_tx_done *done) {
-    /* TODO(core): Runs the timer of channel if due: retransmit from the acked offset with a doubled timeout, resend... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(channel);
-    TPP_LINK_UNUSED(done);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_chtx_deadline(const tpp_link *l, uint32_t *when) {
-    /* TODO(core): The earliest retransmission or BUSY timer, in wrapping milliseconds; NOT_FOUND when none runs. */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(when);
-    return TPP_LINK_E_UNSUPPORTED;
+    tpp_link_tx_slot *s;
+    tpp_link_channel *c;
+    if (slot == 0u || slot > (uint32_t)l->kept.tx_slots || tpp_link_txs_c(l, slot)->state == TPP_LINK_TS_FREE) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    s = tpp_link_txs(l, slot);
+    c = tpp_link_chan(l, s->channel);
+    if ((s->kind_flags & 0x10u) != 0u) {
+        if (c->if_slot_or_call != slot || (s->state != TPP_LINK_TS_QUEUED && s->state != TPP_LINK_TS_BUSY_WAIT)) {
+            return TPP_LINK_E_BAD_STATE; /* a packet was taken: the message goes on until its final ACK */
+        }
+        if (s->state == TPP_LINK_TS_QUEUED) {
+            c->snd_next_ack = (uint8_t)(c->snd_next_ack - 1u); /* never taken: its seq goes back (spec.md section 5.2) */
+        } /* in BusyWait the BUSY consumed the old seq and the resend has none yet: nothing to give back */
+        c->if_state = (uint8_t)TPP_LINK_IF_IDLE;
+        c->flags = (uint8_t)(c->flags & (uint8_t)~(TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED | TPP_LINK_CF_RETX));
+    } else if (s->state != TPP_LINK_TS_QUEUED) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    memset(s, 0, sizeof *s);
+    return TPP_LINK_OK;
 }
 
 int32_t tpp_link_chtx_can_send(const tpp_link *l, uint32_t channel) {
-    /* TODO(core): True (OK) when the channel has no acknowledged message in flight and a slot is free; WOULD_BLOCK... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(channel);
-    return TPP_LINK_E_UNSUPPORTED;
+    if (channel >= l->kept.channels) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (tpp_link_chan_c(l, channel)->if_state != TPP_LINK_IF_IDLE || cancelling(l, channel) || free_slot(l, channel) < 0) {
+        return TPP_LINK_E_WOULD_BLOCK;
+    }
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_chtx_notify(tpp_link *l, uint32_t channel) {
+    TPP_LINK_UNUSED(channel); /* the flag is one for the whole link: any slot or in-flight position that became free ends the wait */
+    if (l->session.can_send != 0u) {
+        l->session.can_send = 0u;
+        (void)tpp_link_ev_raise(l, TPP_LINK_EV_CAN_SEND, 0); /* the event has no argument (spec.md section 6.7) */
+    }
+    return TPP_LINK_OK;
 }
 
 int32_t tpp_link_chtx_clear(tpp_link *l) {
-    /* TODO(core): Frees every slot and clears every sender state; reports nothing (the message layer fails its entries... */
-    TPP_LINK_UNUSED(l);
-    return TPP_LINK_E_UNSUPPORTED;
+    uint32_t i;
+    const uint8_t tx_bits = (uint8_t)(TPP_LINK_CF_CANCEL_IN_FLIGHT | TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED | TPP_LINK_CF_RETX);
+    for (i = 0u; i < l->kept.channels; i++) {
+        tpp_link_channel *c = tpp_link_chan(l, i);
+        c->timer = 0u;
+        c->acked_offset = 0u;
+        c->next_offset = 0u;
+        c->sent_end = 0u;
+        c->current_timeout = 0u;
+        c->snd_next_ack = 0u;
+        c->snd_next_be = 0u;
+        c->if_state = (uint8_t)TPP_LINK_IF_IDLE;
+        c->if_slot_or_call = 0u;
+        c->if_seq = 0u;
+        c->if_retries = 0u;
+        c->if_sends = 0u;
+        c->flags = (uint8_t)(c->flags & (uint8_t)~tx_bits);
+    }
+    for (i = 0u; i <= (uint32_t)l->kept.tx_slots; i++) {
+        memset(tpp_link_txs(l, i), 0, sizeof(tpp_link_tx_slot));
+    }
+    l->session.can_send = 0u;
+    return TPP_LINK_OK;
 }

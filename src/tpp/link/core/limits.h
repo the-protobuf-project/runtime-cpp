@@ -46,6 +46,9 @@ enum {
     TPP_LINK_HELLO_GAP_MS = 100        /* stray and session HELLO limit; also the idle gap of a stream frame */
 };
 
+/** Value of tpp_link_session.state after tpp_link_deinit (the public states are 0..3): every entry point answers BAD_STATE, and the state reads CLOSED. */
+enum { TPP_LINK_STATE_DEAD = 0xFF };
+
 /** Bits of tpp_link_session.flags. */
 enum {
     TPP_LINK_SF_HELLO_PENDING = 0x01,  /* a HELLO is to be sent */

@@ -1,51 +1,90 @@
 /**
  * @file messages.c
- * Stub of the messages module: every function returns TPP_LINK_E_UNSUPPORTED until the core is written (see messages.h).
+ * The send side of the message layer (spec.md sections 6.7, 7.3 and 7.5): the final ACK status to a call status, the checks and the
+ * queueing of a publish, the completion of an acknowledged publish, and its failure when the session is lost.
+ * The receive side (admission and delivery) is in messages_rx.c.
  */
 #include "tpp/link/core/messages.h"
 
+#include "tpp/link/core/calls_in.h"
+#include "tpp/link/core/calls_out.h"
+#include "tpp/link/core/events.h"
+#include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/packet.h"
 
 int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t *rpc) {
-    /* TODO(core): Maps a final ACK status (spec.md section 7.5) to the call status of the caller; *rpc is a... */
-    TPP_LINK_UNUSED(ack_status);
-    TPP_LINK_UNUSED(rpc);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_msg_admit(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *h, uint32_t *status) {
-    /* TODO(core): Admission of a first fragment or whole message (spec.md section 5.4 steps 2 to 8): ACKREQ rules... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(p);
-    TPP_LINK_UNUSED(h);
-    TPP_LINK_UNUSED(status);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_msg_deliver(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *status) {
-    /* TODO(core): Completion (spec.md section 7.3): delivers a PUBLISH to on_message, a REQUEST to the callee, a REPLY... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(m);
-    TPP_LINK_UNUSED(status);
-    return TPP_LINK_E_UNSUPPORTED;
+    uint32_t s;
+    if (rpc == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    switch (ack_status) {
+    case TPP_LINK_AS_OK: s = 0u; break;
+    case TPP_LINK_AS_BUSY: s = (uint32_t)TPP_LINK_STATUS_RESOURCE_EXHAUSTED; break;
+    case TPP_LINK_AS_TOO_LARGE:
+    case TPP_LINK_AS_MALFORMED: s = (uint32_t)TPP_LINK_STATUS_INVALID_ARGUMENT; break;
+    case TPP_LINK_AS_NOT_OPEN: s = (uint32_t)TPP_LINK_STATUS_FAILED_PRECONDITION; break;
+    case TPP_LINK_AS_UNKNOWN_ID:
+    case TPP_LINK_AS_NO_HANDLER:
+    case TPP_LINK_AS_UNSUPPORTED: s = (uint32_t)TPP_LINK_STATUS_UNIMPLEMENTED; break;
+    default: s = (uint32_t)TPP_LINK_STATUS_INTERNAL; break; /* 8..15 are reserved */
+    }
+    *rpc = s;
+    return ack_status > 15u ? TPP_LINK_E_INVALID_ARGUMENT : TPP_LINK_OK; /* a final ACK status is a nibble */
 }
 
 int32_t tpp_link_msg_publish(tpp_link *l, const tpp_link_publish_args *a) {
-    /* TODO(core): Checks and queues a publish (state, channel, flags, id, codec, size), then hands it to the transmit... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(a);
-    return TPP_LINK_E_UNSUPPORTED;
+    tpp_link_tx_req r;
+    uint32_t slot = 0u;
+    int32_t rc = tpp_link_msg_check(l, a->id, a->payload_len); /* NOT_OPEN, UNKNOWN_ID, TOO_LARGE, NO_CODEC (spec.md section 6.7) */
+    if (rc != TPP_LINK_OK) {
+        return rc;
+    }
+    memset(&r, 0, sizeof r);
+    r.payload = a->payload;
+    r.payload_len = a->payload_len;
+    r.id = (uint16_t)a->id; /* at most 12287: the agreed names */
+    r.channel = (uint8_t)a->channel;
+    r.kind = (uint8_t)TPP_LINK_KIND_PUBLISH;
+    r.ackreq = (uint8_t)((a->flags & (uint32_t)TPP_LINK_PUB_ACK) != 0u ? 1u : 0u);
+    if (r.ackreq != 0u) { /* only an acknowledged publish has a result */
+        r.user = a->user;
+        r.on_result = a->on_result;
+    }
+    return tpp_link_chtx_queue(l, &r, &slot); /* WOULD_BLOCK is counted there and sets the CAN_SEND flag */
 }
 
 int32_t tpp_link_msg_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
-    /* TODO(core): Reports a finished own message: on_result of a publish, the call tables for a REQUEST, REPLY or... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(d);
-    return TPP_LINK_E_UNSUPPORTED;
+    uint32_t rpc = 0u;
+    int32_t rc = TPP_LINK_OK;
+    if (d == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    switch (d->kind) {
+    case TPP_LINK_KIND_PUBLISH:
+        if (d->ackreq != 0u) { /* CAN_SEND follows from the report (report.c): the completion comes first */
+            (void)tpp_link_msg_status(d->status, &rpc);
+            (void)tpp_link_ev_result(l, d->on_result, d->user, 0u, rpc, NULL, 0u);
+        }
+        break;
+    case TPP_LINK_KIND_REQUEST:
+    case TPP_LINK_KIND_CANCEL: rc = tpp_link_caller_acked(l, d); break;
+    case TPP_LINK_KIND_REPLY: rc = tpp_link_callee_replied(l, d); break;
+    default: return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    (void)tpp_link_caller_flush(l); /* the channel may be free for the CANCEL of a call that waited for it (spec.md section 7.4) */
+    return rc;
 }
 
 int32_t tpp_link_msg_fail_all(tpp_link *l) {
-    /* TODO(core): A session loss: completes every own message in flight and every open call with UNAVAILABLE (no... */
-    TPP_LINK_UNUSED(l);
-    return TPP_LINK_E_UNSUPPORTED;
+    uint32_t i;
+    for (i = 1u; i <= (uint32_t)l->kept.tx_slots; i++) {
+        tpp_link_tx_slot *s = tpp_link_txs(l, i);
+        tpp_link_result_fn fn = s->on_result;
+        if (s->state != (uint8_t)TPP_LINK_TS_FREE && (s->kind_flags & 0x1Fu) == (0x10u | (uint32_t)TPP_LINK_KIND_PUBLISH) && fn != NULL) {
+            s->on_result = NULL; /* once */
+            (void)tpp_link_ev_result(l, fn, s->user, 0u, (uint32_t)TPP_LINK_STATUS_UNAVAILABLE, NULL, 0u);
+        }
+    }
+    return TPP_LINK_OK;
 }

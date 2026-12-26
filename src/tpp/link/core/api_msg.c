@@ -1,7 +1,7 @@
 /**
  * @file api_msg.c
  * Public entry points of messages and calls (publish, call, cancel, reply, ping): the argument and ABI checks are done here; the work
- * is delegated to the module that owns it, and until that module is written it answers TPP_LINK_E_UNSUPPORTED.
+ * is delegated to the module that owns it (messages.c for a publish, calls_out.c and calls_in.c for the calls, setup_ctl.c for a ping).
  * These may be called from inside a callback (api.md section 4, rule 5): they only queue.
  */
 #include <stddef.h>
@@ -23,7 +23,10 @@ int32_t tpp_link_publish(tpp_link *l, const tpp_link_publish_args *a, uint64_t n
     if (l == NULL || a == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    rc = tpp_link_head_check(a->struct_size, a->abi_version, TPP_LINK_SIZE(tpp_link_publish_args));
+    if (tpp_link_is_dead(l)) { /* before the arguments are checked against the kept configuration */
+        return TPP_LINK_E_BAD_STATE;
+    }
+    rc = tpp_link_head_check(a->struct_size, a->abi_version, (uint32_t)TPP_LINK_PUBLISH_ARGS_SIZE_1_0);
     if (rc != TPP_LINK_OK) {
         return rc;
     }
@@ -40,7 +43,10 @@ int32_t tpp_link_call(tpp_link *l, const tpp_link_call_args *a, uint32_t *call_i
     if (l == NULL || a == NULL || call_id == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    rc = tpp_link_head_check(a->struct_size, a->abi_version, TPP_LINK_SIZE(tpp_link_call_args));
+    if (tpp_link_is_dead(l)) { /* before the arguments are checked against the kept configuration */
+        return TPP_LINK_E_BAD_STATE;
+    }
+    rc = tpp_link_head_check(a->struct_size, a->abi_version, (uint32_t)TPP_LINK_CALL_ARGS_SIZE_1_0);
     if (rc != TPP_LINK_OK) {
         return rc;
     }

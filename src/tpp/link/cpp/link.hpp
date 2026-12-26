@@ -1,0 +1,61 @@
+/**
+ * @file link.hpp
+ * Link<Limits>: a link whose storage is inside the object, sized at compile time from its Limits (api.md sections 4 and 5.1).
+ * One owner thread; no locking. The object is not copyable and not movable: the C core keeps its address.
+ */
+#ifndef TPP_LINK_CPP_LINK_HPP_
+#define TPP_LINK_CPP_LINK_HPP_
+
+#include "tpp/link/cpp/pump.hpp"
+#include "tpp/link/cpp/sizes.hpp"
+
+namespace tpp::link {
+
+/**
+ * The bytes of a Link<L>, the documented formula: round_up(sizeof(LinkBase), 8)  (the base, then the state block aligned to 8)
+ * + round_up(state_bytes(L), 8) + L.handlers * sizeof(Entry) + pending_count(L) * sizeof(Pending) + scratch_bytes(L) + rx_bytes(L)
+ * + tx_bytes(L), the whole rounded up to 8. link.hpp has a static_assert of it for each Link<L>.
+ */
+constexpr std::size_t link_bytes(const Limits& l) {
+  return round_up(round_up(sizeof(LinkBase), TPP_LINK_ALIGN) + round_up(state_bytes(l), TPP_LINK_ALIGN) + l.handlers * sizeof(Entry) +
+                      pending_count(l) * sizeof(Pending) + scratch_bytes(l) + rx_bytes(l) + tx_bytes(l),
+                  TPP_LINK_ALIGN);
+}
+
+/** A link with room for L. Construct it with the Config and the transport's Facts; status() says whether the link was initialised. */
+template <Limits L>
+class Link final : public LinkBase {
+  static_assert(L.valid(), "Limits out of range: see Limits::valid()");
+
+ public:
+  /** The limits this link was built with. */
+  static constexpr Limits limits = L;
+  /** sizeof(Link<L>): link_bytes(L). */
+  static constexpr std::size_t kBytes = link_bytes(L);
+
+  /** Initialises the C core in the storage: names, schema, codecs, the facts of the transport. See status() for the result. */
+  Link(const Config& cfg, const Facts& facts) {
+    start(L, cfg, facts,
+          Buffers{state_, static_cast<std::uint32_t>(sizeof state_), table_, L.handlers, pend_, static_cast<std::uint32_t>(pending_count(L)),
+                  scratch_, static_cast<std::uint32_t>(sizeof scratch_), rx_, static_cast<std::uint32_t>(sizeof rx_), tx_,
+                  static_cast<std::uint32_t>(sizeof tx_)});
+  }
+  /** Gives the state back to the core; runs no callback; open calls are dropped. */
+  ~Link() { stop(); }
+  /** Not copyable. */
+  Link(const Link&) = delete;
+  /** Not assignable. */
+  Link& operator=(const Link&) = delete;
+
+ private:
+  alignas(TPP_LINK_ALIGN) std::byte state_[round_up(state_bytes(L), TPP_LINK_ALIGN)]{};  ///< The C state block.
+  Entry table_[L.handlers == 0 ? 1 : L.handlers]{};                                       ///< The handler table.
+  Pending pend_[pending_count(L)]{};                                                      ///< The results awaited.
+  std::byte scratch_[scratch_bytes(L)]{};                                                 ///< The encode buffer.
+  std::byte rx_[rx_bytes(L)]{};                                                           ///< The receive buffer of pump.
+  std::byte tx_[tx_bytes(L)]{};                                                           ///< The unit buffer of pump.
+};
+
+}  // namespace tpp::link
+
+#endif  // TPP_LINK_CPP_LINK_HPP_

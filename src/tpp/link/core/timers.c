@@ -1,36 +1,114 @@
 /**
  * @file timers.c
- * Stub of the timers module: every function returns TPP_LINK_E_UNSUPPORTED until the core is written (see timers.h).
+ * Timers (spec.md section 6.5): which timer is due, in what order, and when the next one is. Every module owns its timers and reports
+ * its earliest deadline; the loop here runs the owner of the earliest due one (ties in the order of the table of section 6.5) and
+ * settles a loss it asked for before the next one, because a timer whose owner was cleared by an earlier one does not run.
  */
 #include "tpp/link/core/timers.h"
 
+#include "tpp/link/core/calls_in.h"
+#include "tpp/link/core/calls_out.h"
+#include "tpp/link/core/chan_rx.h"
+#include "tpp/link/core/chan_tx.h"
+#include "tpp/link/core/chan_tx_int.h"
+#include "tpp/link/core/hello.h"
+#include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/receive.h"
+#include "tpp/link/core/report.h"
+
+/* The timer owners in the order of the table of spec.md section 6.5. */
+enum { OWNER_SESSION, OWNER_CHTX, OWNER_CHRX, OWNER_CALLER, OWNER_CALLEE, OWNER_N };
+
+/* Most timers run in one entry point; the rest is due again at the next one (a module that does not move its deadline cannot hang the loop). */
+enum { MAX_RUNS = 256 };
+
+/* The deadline of owner o; NOT_FOUND when it has none (a module that answers anything but OK has none). */
+static int32_t deadline_of(const tpp_link *l, uint32_t o, uint32_t *when) {
+    int32_t rc;
+    switch (o) {
+    case OWNER_SESSION: rc = tpp_link_session_deadline(l, when); break;
+    case OWNER_CHTX: rc = tpp_link_chtx_deadline(l, when); break;
+    case OWNER_CHRX: rc = tpp_link_chrx_deadline(l, when); break;
+    case OWNER_CALLER: rc = tpp_link_caller_deadline(l, when); break;
+    default: rc = tpp_link_callee_deadline(l, when); break;
+    }
+    return rc == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_NOT_FOUND;
+}
+
+/* The earliest deadline of all owners and its owner (the first of equal ones in table order); NOT_FOUND when none runs. */
+static int32_t earliest(const tpp_link *l, uint32_t *when, uint32_t *owner) {
+    int32_t found = TPP_LINK_E_NOT_FOUND;
+    uint32_t o;
+    for (o = 0u; o < (uint32_t)OWNER_N; o++) {
+        uint32_t t = 0u;
+        if (deadline_of(l, o, &t) == TPP_LINK_OK && (found != TPP_LINK_OK || (uint32_t)(*when - t) - 1u < 0x7FFFFFFFu)) {
+            *when = t; /* t is strictly before *when in wrapping time */
+            *owner = o;
+            found = TPP_LINK_OK;
+        }
+    }
+    return found;
+}
+
+/* The retransmission or BUSY timer of every channel that is due; a message that ended is reported to the message layer. */
+static void run_chtx(tpp_link *l) {
+    uint32_t c;
+    for (c = 0u; c < l->kept.channels; c++) {
+        tpp_link_tx_done done;
+        if (tpp_link_chtx_on_timer(l, c, &done) == TPP_LINK_OK) {
+            (void)tpp_link_tx_report(l, &done);
+        }
+    }
+}
+
+/* Runs the timers of owner o that are due. */
+static void run_owner(tpp_link *l, uint32_t o) {
+    switch (o) {
+    case OWNER_SESSION: (void)tpp_link_session_expire(l); break;
+    case OWNER_CHTX: run_chtx(l); break;
+    case OWNER_CHRX: (void)tpp_link_chrx_expire(l); break;
+    case OWNER_CALLER: (void)tpp_link_caller_expire(l); break;
+    default: (void)tpp_link_callee_expire(l); break;
+    }
+}
 
 int32_t tpp_link_timers_run(tpp_link *l) {
-    /* TODO(core): tpp_link_tick after the argument checks: runs every due timer in order (HELLO, retransmission, BUSY... */
-    TPP_LINK_UNUSED(l);
-    return TPP_LINK_E_UNSUPPORTED;
+    uint32_t runs;
+    for (runs = 0u; runs < (uint32_t)MAX_RUNS; runs++) {
+        uint32_t when = 0u;
+        uint32_t owner = 0u;
+        if (earliest(l, &when, &owner) != TPP_LINK_OK || !tpp_link_time_due(tpp_link_now(l), when)) {
+            break;
+        }
+        run_owner(l, owner);
+        (void)tpp_link_rx_settle(l);
+    }
+    return tpp_link_rx_settle(l);
 }
 
 int32_t tpp_link_timers_next(const tpp_link *l, uint32_t *when) {
-    /* TODO(core): The earliest deadline of every module, in wrapping milliseconds; NOT_FOUND when no timer runs. */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(when);
-    return TPP_LINK_E_UNSUPPORTED;
+    uint32_t owner = 0u;
+    if (when == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if ((l->session.flags2 & TPP_LINK_SF2_LOST_PENDING) != 0u) {
+        *when = tpp_link_now(l); /* a loss that tpp_link_set_mtu asked for is taken at the next entry point: that is due now */
+        return TPP_LINK_OK;
+    }
+    return earliest(l, when, &owner);
 }
 
 int32_t tpp_link_timers_ack_policy(const tpp_link *l, uint32_t *timeout_ms, uint32_t *retries, uint32_t *cap_ms) {
-    /* TODO(core): Resolves ack_timeout, retries and the cap: 400 ms, 5, 3200 ms with progress ACKs; 2000 ms, 2, 8000... */
-    TPP_LINK_UNUSED(l);
-    TPP_LINK_UNUSED(timeout_ms);
-    TPP_LINK_UNUSED(retries);
-    TPP_LINK_UNUSED(cap_ms);
-    return TPP_LINK_E_UNSUPPORTED;
+    if (timeout_ms == NULL || retries == NULL || cap_ms == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    return tpp_link_chtx_policy(l, timeout_ms, retries, cap_ms); /* the data layer owns the policy: it arms the timers */
 }
 
 int32_t tpp_link_timers_busy_delay(uint32_t sends, uint32_t *delay_ms) {
-    /* TODO(core): The BUSY resend delay before send number sends (1 = first send): 100 ms doubled each time, at most... */
-    TPP_LINK_UNUSED(sends);
-    TPP_LINK_UNUSED(delay_ms);
-    return TPP_LINK_E_UNSUPPORTED;
+    if (delay_ms == NULL || sends < 1u) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    return tpp_link_chtx_busy_delay(sends, delay_ms);
 }

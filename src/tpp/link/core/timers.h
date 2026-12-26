@@ -2,7 +2,7 @@
  * @file timers.h
  * Timers (spec.md section 6.5): which timer is due, in what order, and when the next one is. The modules own their timers; this module
  * asks each for its earliest deadline and runs the due ones in order of deadline, ties in the order of the table of section 6.5.
- * All times are wrapping uint32_t milliseconds. A stub returns TPP_LINK_E_UNSUPPORTED.
+ * All times are wrapping uint32_t milliseconds. An owner whose module is still a stub reports no deadline.
  */
 #ifndef TPP_LINK_CORE_TIMERS_H_
 #define TPP_LINK_CORE_TIMERS_H_
@@ -24,7 +24,7 @@ int32_t tpp_link_timers_next(const tpp_link *l, uint32_t *when);
 /** Resolves ack_timeout, retries and the cap: 400 ms, 5, 3200 ms with progress ACKs; 2000 ms, 2, 8000 ms when both sides are RELIABLE; config overrides. */
 int32_t tpp_link_timers_ack_policy(const tpp_link *l, uint32_t *timeout_ms, uint32_t *retries, uint32_t *cap_ms);
 
-/** The BUSY resend delay before send number sends (1 = first send): 100 ms doubled each time, at most 3200 ms. */
+/** The BUSY resend delay after the BUSY of send number sends (sends = the sends made so far, 1 after the first send): 100 ms, 200, 400 ... at most 3200 ms. */
 int32_t tpp_link_timers_busy_delay(uint32_t sends, uint32_t *delay_ms);
 
 #ifdef __cplusplus

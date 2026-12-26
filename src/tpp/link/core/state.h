@@ -26,21 +26,25 @@
 /** Completion callback of a call or an acknowledged message. */
 typedef void (*tpp_link_result_fn)(void *user, const tpp_link_result *r);
 
-/** The session (once): handshake, agreement and the clock. 68 bytes on 32 bits. */
+/** The session (once): handshake, agreement and the clock. 76 bytes on 32 bits (spec.md section 13 counted 68: frame_taken, 16-bit codec ids and can_send are the 8 more). */
 typedef struct tpp_link_session {
     void *ping_user;                   /* user pointer of the PING in flight */
     tpp_link_result_fn ping_on_result; /* on_result of the PING in flight, or NULL */
     uint32_t my_nonce, peer_nonce, incompatible_nonce;
     uint32_t hello_timer, hello_last_taken, setup_timer;
+                                       /* hello_timer: the HELLO repeat (state HELLO); hello_last_taken: the last HELLO taken (ESTABLISHED, OPEN) or the
+                                          last stray-caused one (HELLO), valid with TPP_LINK_SF2_HELLO_TAKEN; setup_timer: setup_timeout (ESTABLISHED) */
+    uint32_t frame_taken;              /* when the last stream frame was taken: the 100 ms rule of the extra 00 (spec.md section 4.4) */
     uint32_t now_lo, now_hi;           /* the last now_ms given by the caller (tpp_link_next_deadline has no now) */
     uint16_t peer_max_packet, peer_max_message, peer_names_count;
     uint16_t mtu, agreed_m, next_call_id;
     uint16_t hello_interval;
+    int16_t tx_codec, rx_codec;        /* the codec id of each direction (0..255, private ids 128..255 included), -1 for none */
     uint8_t state, flags, flags2;      /* TPP_LINK_STATE_*, TPP_LINK_SF_*, TPP_LINK_SF2_* */
     uint8_t close_reason, agreed_version, peer_frag_window, peer_capabilities;
-    int8_t tx_codec, rx_codec;         /* -1 for none */
-    uint8_t scheduler_pos, ping_state, loss_cause;
+    uint8_t hello_bits, ping_state, loss_cause;  /* hello_bits: TPP_LINK_HB_* (hello.h) */
     uint8_t absent_channel, absent_seq; /* the global answer for an absent channel (spec.md section 5.1) */
+    uint8_t can_send;                  /* the CAN_SEND flag of spec.md section 6.7: set by a send call that answered WOULD_BLOCK, cleared when the event is raised or the session is lost */
 } tpp_link_session;
 
 /** The configuration kept after init (once): 64 bytes on 32 bits. Zero fields are already replaced by defaults, except the timers. */
@@ -60,24 +64,27 @@ typedef struct tpp_link_kept {
     uint8_t spare[2];
 } tpp_link_kept;
 
-/** The stream decoder (once): 8 bytes. The frame bytes themselves are in the frame buffer. */
+/** The stream decoder (once): 8 bytes. The frame bytes themselves are in the frame buffer. Fmax can reach 65798, so frame_len is 32 bits. */
 typedef struct tpp_link_decoder {
-    uint16_t frame_len;                /* bytes in the frame buffer */
+    uint32_t frame_len;                /* bytes in the frame buffer */
     uint8_t cobs_code, bytes_left, flags;  /* flags: bit 0 overflow */
-    uint8_t spare[3];
+    uint8_t spare[1];
 } tpp_link_decoder;
 
 /** One channel (C): both sequence spaces, the acknowledged message in flight, pending ACKs. 28 bytes on 32 bits. */
 typedef struct tpp_link_channel {
-    uint32_t timer;                    /* retransmission or BUSY timer of the message in flight */
+    uint32_t timer;                    /* retransmission or BUSY timer of the message in flight; runs only with TPP_LINK_CF_TIMER */
     uint16_t acked_offset, next_offset, sent_end, current_timeout, pending_progress_offset;
     uint8_t snd_next_ack, snd_next_be; /* next seq of each sending space */
     uint8_t rcv_expected, rcv_last_status, rcv_last_be;
-    uint8_t flags;                     /* TPP_LINK_CF_* */
+    uint8_t flags;                     /* TPP_LINK_CF_* (limits.h) and TPP_LINK_CFX_* (below) */
     uint8_t if_state, if_slot_or_call, if_seq, if_retries, if_sends;  /* sends 1..9 */
-    uint8_t rx_slot_ack, rx_slot_be;   /* receive slot of each space, 0 = none on channels above 0 */
+    uint8_t spare[2];
     uint8_t pending_progress_seq;
 } tpp_link_channel;
+
+/** More bits of tpp_link_channel.flags, all of the sender: the timer runs, the message in flight is fragmented, it is being sent again from acked_offset. */
+enum { TPP_LINK_CF_TIMER = 0x20, TPP_LINK_CF_FRAGMENTED = 0x40, TPP_LINK_CF_RETX = 0x80 };
 
 /** One reassembly slot (R): 16 bytes on 32 bits. */
 typedef struct tpp_link_rx_slot {
@@ -87,13 +94,17 @@ typedef struct tpp_link_rx_slot {
     uint8_t progress, aux;             /* progress count; callee entry of a REQUEST, or status of a REPLY */
 } tpp_link_rx_slot;
 
-/** One transmit slot (T): the message kept for retransmission. 24 bytes on 32 bits. */
+/**
+ * One transmit slot (T): the message kept for retransmission. 24 bytes on 32 bits. next_offset is the progress of a best-effort message
+ * (the acknowledged one in flight has its offsets in the channel). A REQUEST keeps the deadline field of its first packet, so that a
+ * retransmission is the same bytes: its low 16 bits in next_offset and the high bits in status (chan_tx_int.h has the accessors).
+ */
 typedef struct tpp_link_tx_slot {
     void *user;                        /* on_result user pointer */
     tpp_link_result_fn on_result;      /* on_result of an acknowledged publish, or NULL */
     uint16_t length, next_offset, id, call_id;
-    uint8_t state, channel, kind_flags, seq, call_index, status;  /* kind_flags = kind | ACKREQ << 4 */
-    uint8_t spare[2];
+    uint8_t state, channel, kind_flags, seq, call_index, status;  /* kind_flags = kind | ACKREQ << 4; status: REPLY */
+    uint16_t packet_size;              /* the packet size S fixed when the first packet was taken; 0 before */
 } tpp_link_tx_slot;
 
 /** One issued call (I): 20 bytes on 32 bits. */
@@ -129,8 +140,8 @@ struct tpp_link {
 /** Bytes of n elements of type T. */
 #define TPP_LINK_ARR(n, T) ((uint32_t)(n) * (uint32_t)sizeof(T))
 
-/** Bytes of the arrays for channels CH, reassembly slots RX, transmit slots TX and calls CALLS (each slot array has one more for channel 0). */
-#define TPP_LINK_ARRAYS_BYTES(CH, RX, TX, CALLS) (TPP_LINK_ARR(CH, tpp_link_channel) + TPP_LINK_ARR((RX) + 1u, tpp_link_rx_slot) + TPP_LINK_ARR((TX) + 1u, tpp_link_tx_slot) + TPP_LINK_ARR(CALLS, tpp_link_call_out) + TPP_LINK_ARR(CALLS, tpp_link_call_in))
+/** Bytes of the arrays for channels CH, reassembly slots RX, transmit slots TX and calls CALLS (each slot array has one more for channel 0); each array is rounded up to the pointer size. */
+#define TPP_LINK_ARRAYS_BYTES(CH, RX, TX, CALLS) (TPP_LINK_PART(TPP_LINK_ARR(CH, tpp_link_channel)) + TPP_LINK_PART(TPP_LINK_ARR((RX) + 1u, tpp_link_rx_slot)) + TPP_LINK_PART(TPP_LINK_ARR((TX) + 1u, tpp_link_tx_slot)) + TPP_LINK_PART(TPP_LINK_ARR(CALLS, tpp_link_call_out)) + TPP_LINK_PART(TPP_LINK_ARR(CALLS, tpp_link_call_in)))
 
 /** Bytes of state without the slot and frame buffers: the fixed part and the arrays (the figure that spec.md section 13 budgets). */
 #define TPP_LINK_STATE_BYTES(CH, RX, TX, CALLS) (TPP_LINK_PART(sizeof(struct tpp_link)) + TPP_LINK_ARRAYS_BYTES(CH, RX, TX, CALLS))
@@ -142,7 +153,7 @@ enum { TPP_LINK_BUDGET = 512, TPP_LINK_BUDGET_WITH_COUNTERS = 652, TPP_LINK_BUDG
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot) == 16 && sizeof(tpp_link_tx_slot) == 24 &&
                            sizeof(tpp_link_call_out) == 20 && sizeof(tpp_link_call_in) == 8,
                        "an array element of the state changed its size on 32 bits");
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_session) == 68 && sizeof(tpp_link_kept) == 64 && sizeof(tpp_link_decoder) == 8,
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_session) == 76 && sizeof(tpp_link_kept) == 64 && sizeof(tpp_link_decoder) == 8,
                        "a fixed part of the state changed its size on 32 bits");
 #if TPP_LINK_COUNTERS
 TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET_WITH_COUNTERS,

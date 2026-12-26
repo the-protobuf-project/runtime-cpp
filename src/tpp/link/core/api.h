@@ -26,10 +26,34 @@ extern "C" {
 /** True when the struct of the caller covers field f of type T (api.md section 3, macro TPP_LINK_HAS): offset + size is inside struct_size. */
 #define TPP_LINK_HAS(s, T, f) ((uint32_t)(offsetof(T, f) + sizeof(((const T *)0)->f)) <= (s)->struct_size)
 
+/**
+ * The size of each public struct that a caller passes in, as of ABI 1.0 (api.md section 3, rules 5, 8 and 9), on 32-bit and on 64-bit targets. A struct_size
+ * at or above it is accepted, also when a later version appends fields and sizeof grows: the checks name these, never the current sizeof.
+ */
+#if UINTPTR_MAX == 0xFFFFFFFFu
+/** The 1.0 sizes of the caller's structs on 32-bit targets. */
+enum { TPP_LINK_CONFIG_SIZE_1_0 = 108, TPP_LINK_PUBLISH_ARGS_SIZE_1_0 = 36, TPP_LINK_CALL_ARGS_SIZE_1_0 = 36, TPP_LINK_PEER_INFO_SIZE_1_0 = 48, TPP_LINK_COUNTERS_SIZE_1_0 = 152 };
+#else
+/** The 1.0 sizes of the caller's structs on 64-bit targets. */
+enum { TPP_LINK_CONFIG_SIZE_1_0 = 136, TPP_LINK_PUBLISH_ARGS_SIZE_1_0 = 48, TPP_LINK_CALL_ARGS_SIZE_1_0 = 48, TPP_LINK_PEER_INFO_SIZE_1_0 = 48, TPP_LINK_COUNTERS_SIZE_1_0 = 152 };
+#endif
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) >= TPP_LINK_CONFIG_SIZE_1_0 && sizeof(tpp_link_publish_args) >= TPP_LINK_PUBLISH_ARGS_SIZE_1_0 &&
+                           sizeof(tpp_link_call_args) >= TPP_LINK_CALL_ARGS_SIZE_1_0 && sizeof(tpp_link_peer_info) >= TPP_LINK_PEER_INFO_SIZE_1_0 &&
+                           sizeof(tpp_link_counters) >= TPP_LINK_COUNTERS_SIZE_1_0,
+                       "a public struct got smaller than its 1.0 size");
+
+/** True after tpp_link_deinit: the block is the caller's again, so no entry point may write to it or trust what it holds (it answers BAD_STATE). */
+static inline int tpp_link_is_dead(const tpp_link *l) {
+    return l->session.state == (uint8_t)TPP_LINK_STATE_DEAD;
+}
+
 /** Checks the head of a caller struct: ABI_MISMATCH for another major version or a struct_size below min_size, else OK. */
 int32_t tpp_link_head_check(uint32_t struct_size, uint32_t abi_version, uint32_t min_size);
 
-/** Entry guard: INVALID_ARGUMENT for a NULL link, BAD_STATE inside a callback unless in_callback_ok, else records now_ms and returns OK. */
+/**
+ * Entry guard of every entry point that takes now_ms: INVALID_ARGUMENT for a NULL link, BAD_STATE inside a callback unless in_callback_ok, else
+ * records now_ms, runs the timers that are due (spec.md section 1; not from inside a callback, which only queues) and returns OK.
+ */
 int32_t tpp_link_api_enter(tpp_link *l, uint64_t now_ms, uint32_t in_callback_ok);
 
 /** Validates cfg (ABI, ranges, flags, reserved); writes the normalised kept configuration to *out and the start mtu to *mtu. Touches nothing else. */

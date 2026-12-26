@@ -1,7 +1,8 @@
 /**
  * @file crc32.h
  * CRC-32/ISO-HDLC (spec.md section 4.3): poly 0x04C11DB7 reflected, init and xorout 0xFFFFFFFF.
- * Linked only by stream and unordered bindings. Functions return TPP_LINK_OK, or TPP_LINK_E_* (a stub: UNSUPPORTED).
+ * Linked only by stream and unordered bindings. Bitwise, no table. Functions return TPP_LINK_OK, or
+ * TPP_LINK_E_INVALID_ARGUMENT for a NULL out or NULL data with len above 0.
  */
 #ifndef TPP_LINK_FRAME_CRC32_H_
 #define TPP_LINK_FRAME_CRC32_H_

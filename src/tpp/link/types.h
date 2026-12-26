@@ -34,7 +34,7 @@ typedef struct tpp_link_request {
     uint32_t channel, id, call_id, deadline_ms, payload_len, reserved;
 } tpp_link_request;
 
-/** The end of a call or acknowledged publish. payload only when status is 0; call_id is 0 for a publish. */
+/** The end of a call or acknowledged publish. payload is the response when status is 0, else the optional error detail of a REPLY (NULL when there is none); call_id is 0 for a publish. */
 typedef struct tpp_link_result {
     uint32_t struct_size, abi_version;  /* the library's sizeof and TPP_LINK_ABI_VERSION */
     tpp_link *link;                     /* the link the call ran on */
@@ -92,7 +92,7 @@ typedef struct tpp_link_call_args {
     uint32_t struct_size, abi_version;   /* sizeof and TPP_LINK_ABI_VERSION, written by the caller */
     const uint8_t *payload;              /* copied before the call returns */
     void *user;                          /* passed to on_result */
-    void (*on_result)(void *user, const tpp_link_result *r);  /* runs exactly once unless the call is cancelled */
+    void (*on_result)(void *user, const tpp_link_result *r);  /* runs exactly once for every accepted call (with the reply's status, DEADLINE_EXCEEDED, UNAVAILABLE, or CANCELLED inside tpp_link_cancel) */
     uint32_t channel, id;                /* channel 1..channels-1; id 32.. */
     uint32_t deadline_ms;                /* 1..2097151, mandatory, counted from this call */
     uint32_t payload_len;                /* bytes at payload */

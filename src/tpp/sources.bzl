@@ -1,0 +1,71 @@
+"""The source and header lists of the Link C core groups that have grown past what BUILD.bazel can hold (200 lines)."""
+
+_CORE = "link/core/"
+
+def _core(names, ext):
+    return [_CORE + n + ext for n in names]
+
+# Channels, messages and calls: one group, the modules call each other.
+LINK_DATA_SRCS = _core([
+    "calls_in",
+    "calls_in_end",
+    "calls_out",
+    "calls_out_end",
+    "calls_out_rx",
+    "calls_out_tab",
+    "chan_rx",
+    "chan_rx_frag",
+    "chan_rx_slot",
+    "chan_tx",
+    "chan_tx_ack",
+    "chan_tx_build",
+    "chan_tx_msg",
+    "chan_tx_util",
+    "messages",
+    "messages_rx",
+], ".c")
+
+LINK_DATA_HDRS = _core([
+    "calls_in",
+    "calls_out",
+    "calls_out_int",
+    "chan_rx",
+    "chan_rx_int",
+    "chan_tx",
+    "chan_tx_int",
+    "messages",
+], ".h")
+
+# The session: HELLO, SETUP, names, codecs, session lost.
+LINK_SESSION_SRCS = _core([
+    "hello",
+    "hello_rx",
+    "hello_tx",
+    "setup",
+    "setup_ctl",
+    "setup_rx",
+], ".c")
+
+LINK_SESSION_HDRS = _core([
+    "hello",
+    "setup",
+    "setup_int",
+], ".h")
+
+# The receive pipeline, the DATA admission, the report of ended messages, the send scheduler and the timers.
+LINK_IO_SRCS = _core([
+    "receive",
+    "report",
+    "rx_admit",
+    "rx_data",
+    "scheduler",
+    "timers",
+], ".c")
+
+LINK_IO_HDRS = _core([
+    "receive",
+    "report",
+    "rx_data",
+    "scheduler",
+    "timers",
+], ".h")

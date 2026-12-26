@@ -2,7 +2,11 @@
  * @file hello.h
  * The session layer, part one (spec.md sections 8.1 to 8.3, 8.7 and 14.1): the HELLO rules, the nonce, the transitions between
  * CLOSED, HELLO, ESTABLISHED and OPEN, and the session-lost procedure. It may call the data modules (to clear them) and events;
- * the data modules never call it and ask for a loss with tpp_link_ev_request_loss. A stub returns TPP_LINK_E_UNSUPPORTED.
+ * the data modules never call it and ask for a loss with tpp_link_ev_request_loss.
+ * Implemented in hello.c (transport and close, session loss), hello_rx.c (HELLO rules of section 8.2, timers) and hello_tx.c (the
+ * HELLO and CLOSE packets). HELLO schedule: hello_timer is the next timer-driven send and is due while that HELLO waits to be taken;
+ * taking a HELLO while the timer is due starts the next interval (500 ms doubled to 4000 ms), taking one for any other reason leaves it.
+ * hello_last_taken (with TPP_LINK_SF2_HELLO_TAKEN) is the last stray-caused HELLO in state HELLO and the last HELLO in ESTABLISHED or OPEN.
  */
 #ifndef TPP_LINK_CORE_HELLO_H_
 #define TPP_LINK_CORE_HELLO_H_
@@ -12,9 +16,23 @@
 #include "tpp/link.h"
 #include "tpp/link/core/packet.h"
 
+/** Bits of tpp_link_session.hello_bits. */
+enum {
+    TPP_LINK_HB_STRAY = 0x01           /* the pending HELLO was asked for by the stray rule */
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/** Enters state HELLO (spec.md section 8.2): peer nonce unknown, a HELLO now, the repeat schedule restarts at 500 ms. Does not draw a nonce. */
+void tpp_link_hello_enter(tpp_link *l);
+
+/** Replaces my_nonce by a fresh one from the nonce source (never 0, never my previous one or the peer's; a counter when the source is missing or gives a bad value). */
+void tpp_link_hello_renonce(tpp_link *l);
+
+/** The session timer that is due, if any: the HELLO repeat (a HELLO becomes pending) or the setup timeout (the session is lost, SETUP_TIMEOUT). OK if one ran, else NOT_FOUND. */
+int32_t tpp_link_session_expire(tpp_link *l);
 
 /** Transport up from CLOSED (anything else is ignored with OK): takes nonce as my_nonce, state HELLO, a HELLO pending, repeat timer started. */
 int32_t tpp_link_hello_up(tpp_link *l, uint32_t nonce);
@@ -31,7 +49,7 @@ int32_t tpp_link_hello_packet(tpp_link *l, const tpp_link_pkt *hello);
 /** A DATA or ACK packet arrived in state HELLO (the stray rule): a HELLO is pending, at most one per 100 ms. */
 int32_t tpp_link_hello_stray(tpp_link *l);
 
-/** The repeat timer of state HELLO: a HELLO is pending again and the interval doubles (500 ms to 4000 ms). */
+/** The repeat timer of state HELLO, if due and no HELLO waits: a HELLO is pending again (the interval doubles when it is taken). */
 int32_t tpp_link_hello_timer(tpp_link *l);
 
 /** True (OK) when a HELLO is pending and may be sent now, NOT_FOUND otherwise. */

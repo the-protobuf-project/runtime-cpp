@@ -1,81 +1,95 @@
 /**
  * @file packet.c
- * Stub of the packet module: every function returns TPP_LINK_E_UNSUPPORTED until the core is written (see packet.h).
+ * Varints and the message header (spec.md sections 1 and 7.1). Pure functions over bytes: no state, no allocation, every
+ * read checks the length first. The packet parser is in packet_parse.c, the builders in packet_put.c.
  */
 #include "tpp/link/core/packet.h"
 
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/packet_wire.h"
 
-int32_t tpp_link_varint_put(uint32_t value, uint8_t *out, uint32_t cap, uint32_t *used) {
-    /* TODO(core): Writes value as a minimal varint (7 bits per byte, low group first); *used is the byte count. */
-    TPP_LINK_UNUSED(value);
-    TPP_LINK_UNUSED(out);
-    TPP_LINK_UNUSED(cap);
-    TPP_LINK_UNUSED(used);
-    return TPP_LINK_E_UNSUPPORTED;
+int tpp_link_wire_varint(const uint8_t *in, uint32_t len, uint32_t max, uint32_t *value, uint32_t *used) {
+    uint32_t v = 0;
+    for (uint32_t i = 0; i < max && i < 5u; i++) {
+        uint32_t b;
+        if (i >= len) {
+            return TPP_LINK_VG_CUT;
+        }
+        b = in[i];
+        if (i == 4u && b > 0x0Fu) {
+            return TPP_LINK_VG_BAD; /* above 32 bits */
+        }
+        v |= (b & 0x7Fu) << (7u * i);
+        if ((b & 0x80u) == 0u) {
+            if (i > 0u && b == 0u) {
+                return TPP_LINK_VG_BAD; /* 80 00 and the like: not minimal */
+            }
+            *value = v;
+            *used = i + 1u;
+            return TPP_LINK_VG_OK;
+        }
+    }
+    return TPP_LINK_VG_BAD; /* a continuation bit after the last byte allowed */
+}
+
+int tpp_link_wire_hello_bad(const tpp_link_pkt *p) {
+    uint32_t hi = (uint32_t)p->versions >> 4;
+    uint32_t lo = (uint32_t)p->versions & 15u;
+    return lo < 1u || lo > hi || p->my_nonce == 0u || p->max_packet < TPP_LINK_MIN_PACKET || p->max_message < 1u ||
+           p->frag_window < 1u || p->names_count > TPP_LINK_MAX_NAMES;
 }
 
 int32_t tpp_link_varint_get(const uint8_t *in, uint32_t len, uint32_t max_bytes, uint32_t *value, uint32_t *used) {
-    /* TODO(core): Reads a varint of at most max_bytes bytes; INVALID_ARGUMENT when not minimal or cut off; *used is... */
-    TPP_LINK_UNUSED(in);
-    TPP_LINK_UNUSED(len);
-    TPP_LINK_UNUSED(max_bytes);
-    TPP_LINK_UNUSED(value);
-    TPP_LINK_UNUSED(used);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_pkt_parse(const uint8_t *buf, uint32_t len, tpp_link_pkt *out) {
-    /* TODO(core): Parses one packet (spec.md section 3.5 step 5): control byte, fields, ranges. */
-    TPP_LINK_UNUSED(buf);
-    TPP_LINK_UNUSED(len);
-    TPP_LINK_UNUSED(out);
-    return TPP_LINK_E_UNSUPPORTED;
+    if (value == NULL || used == NULL || (in == NULL && len != 0u)) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    return tpp_link_wire_varint(in, len, max_bytes, value, used) == TPP_LINK_VG_OK ? TPP_LINK_OK
+                                                                                   : TPP_LINK_E_INVALID_ARGUMENT;
 }
 
 int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_link_msg_head *out) {
-    /* TODO(core): Parses the message header of kind at the start of body (spec.md section 7.1); INVALID_ARGUMENT means... */
-    TPP_LINK_UNUSED(kind);
-    TPP_LINK_UNUSED(body);
-    TPP_LINK_UNUSED(len);
-    TPP_LINK_UNUSED(out);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_pkt_put_hello(const tpp_link_pkt *p, uint8_t *out, uint32_t cap, uint32_t *len) {
-    /* TODO(core): Writes an 18-byte HELLO from p (type, flags E, my_nonce, echo_nonce, max_packet, max_message... */
-    TPP_LINK_UNUSED(p);
-    TPP_LINK_UNUSED(out);
-    TPP_LINK_UNUSED(cap);
-    TPP_LINK_UNUSED(len);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_pkt_put_data(const tpp_link_pkt *p, const tpp_link_msg_head *h, uint8_t *out, uint32_t cap,
-                              uint32_t *len) {
-    /* TODO(core): Writes a DATA packet: control, channel and kind, seq, then offset (and total_len at offset 0) if... */
-    TPP_LINK_UNUSED(p);
-    TPP_LINK_UNUSED(h);
-    TPP_LINK_UNUSED(out);
-    TPP_LINK_UNUSED(cap);
-    TPP_LINK_UNUSED(len);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_pkt_put_ack(const tpp_link_pkt *p, uint8_t *out, uint32_t cap, uint32_t *len) {
-    /* TODO(core): Writes a final ACK (3 bytes) or, with PROGRESS, a progress ACK (3 bytes and the offset varint). */
-    TPP_LINK_UNUSED(p);
-    TPP_LINK_UNUSED(out);
-    TPP_LINK_UNUSED(cap);
-    TPP_LINK_UNUSED(len);
-    return TPP_LINK_E_UNSUPPORTED;
-}
-
-int32_t tpp_link_pkt_room(uint32_t packet_size, uint32_t offset, uint32_t head_size, uint32_t *room) {
-    /* TODO(core): Bytes of payload that fit in a DATA packet of size packet_size at offset, given the header bytes... */
-    TPP_LINK_UNUSED(packet_size);
-    TPP_LINK_UNUSED(offset);
-    TPP_LINK_UNUSED(head_size);
-    TPP_LINK_UNUSED(room);
-    return TPP_LINK_E_UNSUPPORTED;
+    uint32_t pos = 0;
+    uint32_t v = 0;
+    uint32_t used = 0;
+    if (out == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    memset(out, 0, sizeof *out);
+    if (kind > TPP_LINK_KIND_CANCEL) {
+        return TPP_LINK_E_UNSUPPORTED; /* the caller answers UNSUPPORTED before it looks for a header (spec.md section 5.4 step 4) */
+    }
+    if (body == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT; /* every kind has at least 2 header bytes */
+    }
+    out->kind = (uint8_t)kind;
+    if (kind == TPP_LINK_KIND_PUBLISH || kind == TPP_LINK_KIND_REQUEST) { /* id: 1..16383 */
+        if (tpp_link_wire_varint(body, len, 2u, &v, &used) != TPP_LINK_VG_OK || v == 0u) {
+            return TPP_LINK_E_INVALID_ARGUMENT;
+        }
+        out->id = (uint16_t)v;
+        pos = used;
+    }
+    if (kind != TPP_LINK_KIND_PUBLISH) { /* call_id: u16, 1..65535 */
+        if (len - pos < 2u || tpp_link_wire_r16(&body[pos]) == 0u) {
+            return TPP_LINK_E_INVALID_ARGUMENT;
+        }
+        out->call_id = (uint16_t)tpp_link_wire_r16(&body[pos]);
+        pos += 2u;
+    }
+    if (kind == TPP_LINK_KIND_REQUEST) { /* deadline_ms: varint of 1..3 bytes, 1..2097151 */
+        if (tpp_link_wire_varint(&body[pos], len - pos, 3u, &v, &used) != TPP_LINK_VG_OK || v == 0u) {
+            return TPP_LINK_E_INVALID_ARGUMENT;
+        }
+        out->deadline_ms = v;
+        pos += used;
+    } else if (kind == TPP_LINK_KIND_REPLY) { /* status: u8, kept as it is */
+        if (len - pos < 1u) {
+            return TPP_LINK_E_INVALID_ARGUMENT;
+        }
+        out->status = body[pos++];
+    } else if (kind == TPP_LINK_KIND_CANCEL && len != pos) {
+        return TPP_LINK_E_INVALID_ARGUMENT; /* CANCEL has no payload */
+    }
+    out->size = (uint8_t)pos;
+    return TPP_LINK_OK;
 }

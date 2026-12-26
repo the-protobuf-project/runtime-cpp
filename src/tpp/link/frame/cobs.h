@@ -2,7 +2,8 @@
  * @file cobs.h
  * COBS framing for stream bindings (spec.md section 4.4): the canonical encoder, a decoder that accepts any valid input,
  * and the byte-wise frame splitter that fills the stream frame buffer. Linked only by stream bindings.
- * Functions return TPP_LINK_OK, or TPP_LINK_E_* (a stub: UNSUPPORTED).
+ * Functions return TPP_LINK_OK, or TPP_LINK_E_*; a NULL pointer that is needed is INVALID_ARGUMENT. Input and output of the encoder
+ * must not overlap; the decoder may run in place.
  */
 #ifndef TPP_LINK_FRAME_COBS_H_
 #define TPP_LINK_FRAME_COBS_H_
@@ -26,20 +27,22 @@ static inline uint32_t tpp_link_cobs_fmax(uint32_t n) {
 
 /**
  * Encodes len bytes (the packet, then the CRC trailer when there is one) into out, canonical form, without the delimiter.
- * BUFFER_TOO_SMALL when cap is below the encoded size; *out_len is the encoded size.
+ * BUFFER_TOO_SMALL when cap is below the encoded size (*out_len is not set then); *out_len is the encoded size. len 0 gives the 1 byte 01.
  */
 int32_t tpp_link_cobs_encode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len);
 
 /**
  * Decodes one frame (no delimiter, len >= 1). in and out may be the same buffer (decoding in place). INVALID_ARGUMENT for a code
- * of 0 or a block that runs past the end (the caller counts drop_cobs); BUFFER_TOO_SMALL when cap is too small.
+ * of 0 or a block that runs past the end (the caller counts drop_cobs); BUFFER_TOO_SMALL when cap is too small (the output is never
+ * longer than len, so cap >= len cannot fail that way). len 0 decodes to the empty content. in == out is allowed; other overlap is not.
  */
 int32_t tpp_link_cobs_decode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len);
 
 /**
  * Feeds one byte of a stream (spec.md section 4.4). A byte other than 0 is appended to buf (capacity fmax; one more sets the
  * overflow flag and is dropped); a 0 ends the frame. *result is a TPP_LINK_STREAM_* value; on FRAME, d->frame_len bytes are in buf
- * and the decoder is ready for the next frame once the caller has read them.
+ * and the decoder is ready for the next frame once the caller has read them (the next push starts afresh). frame_len is 32 bits,
+ * so every fmax up to the largest frame is kept as it is. INVALID_ARGUMENT for NULL d or result, or NULL buf with fmax above 0.
  */
 int32_t tpp_link_cobs_stream_push(tpp_link_decoder *d, uint8_t *buf, uint32_t fmax, uint8_t byte, uint32_t *result);
 
