@@ -46,5 +46,5 @@ def cross_test(name, a, b, options, mode = "pass", **kwargs):
             ":peer",
         ],
         tags = tags,
-        **kwargs
+        **kwargs,
     )
