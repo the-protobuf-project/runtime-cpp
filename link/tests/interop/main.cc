@@ -1,5 +1,6 @@
 // The orchestrator: --a CMD --b CMD [--seeds N] [--first-seed S] [--messages M] [--profile mild|harsh|reorder-heavy|all] [--mtu N]
-// [--restarts 0|1] [--trace FILE] [--until K] [--udp [--rate N] [--bound MS] [--window N]]. See docs/interop.md sections 4 to 6.
+// [--restarts 0|1] [--trace FILE] [--until K] [--udp [--rate N] [--bound MS] [--window N]] | --scenario NAME|all | --streams [--items N] [--call-items N] [--stream-window A[,B]].
+// See docs/interop.md sections 4 to 6 and 8.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -7,13 +8,18 @@
 #include <string>
 
 #include "link/tests/interop/run.h"
+#include "link/tests/interop/script.h"
+#include "link/tests/interop/stream_run.h"
 
 namespace {
 /// Prints the usage and returns the exit code of a bad command line.
 int Usage() {
   std::fprintf(stderr,
                "usage: interop [--a CMD] [--b CMD] [--seeds N] [--first-seed S] [--messages M] [--profile mild|harsh|reorder-heavy|all] [--mtu N]\n"
-               "               [--restarts 0|1] [--trace FILE] [--until K] [--udp [--rate N] [--bound MS] [--window N]]\n  CMD is a peer command line (default: the peer next to this program)\n"
+               "               [--restarts 0|1] [--trace FILE] [--until K] [--udp [--rate N] [--bound MS] [--window N]]\n"
+               "       interop [--a CMD] [--b CMD] --scenario NAME|all [--first-seed S]      scripted streaming scenarios (docs/interop.md section 8.5)\n"
+               "       interop [--a CMD] [--b CMD] --streams [--seeds N] [--first-seed S] [--profile P] [--mtu N] [--items N] [--call-items N] [--stream-window A[,B]]\n"
+               "  CMD is a peer command line (default: the peer next to this program)\n"
                "  --udp: real time over UDP (the peers get \"--udp LOCAL PEER\" added; --profile none = no bad link, default mild; --rate = messages per second,\n"
                "         default 500; --bound = wall-clock ms for every command to end, default 120000; --window = commands per peer and channel\n"
                "         without an ending line, default 8)\n");
@@ -41,11 +47,17 @@ int main(int argc, char** argv) {
   base.cmd[0] = base.cmd[1] = Dir(argv[0]) + "peer";
   std::uint64_t seeds = 1, first = 1, messages = 2000, mtu = 0, until = 0, restarts = 0, rate = 500, bound = 0, window = 8;
   const char *profile = nullptr, *trace = nullptr;
-  bool udp = false;
+  bool udp = false, streams = false;
+  const char *scenario = nullptr, *windows = nullptr;
+  std::uint64_t items = 10000, call_items = 1000;
   for (int i = 1; i < argc; ++i) {
     const char* a = argv[i];
     if (std::strcmp(a, "--udp") == 0) {
       udp = true;
+      continue;
+    }
+    if (std::strcmp(a, "--streams") == 0) {
+      streams = true;
       continue;
     }
     const char* v = i + 1 < argc ? argv[++i] : nullptr;
@@ -63,6 +75,10 @@ int main(int argc, char** argv) {
     else if (std::strcmp(a, "--until") == 0) until = std::strtoull(v, nullptr, 10);
     else if (std::strcmp(a, "--profile") == 0) profile = v;
     else if (std::strcmp(a, "--trace") == 0) trace = v;
+    else if (std::strcmp(a, "--scenario") == 0) scenario = v;
+    else if (std::strcmp(a, "--items") == 0) items = std::strtoull(v, nullptr, 10);
+    else if (std::strcmp(a, "--call-items") == 0) call_items = std::strtoull(v, nullptr, 10);
+    else if (std::strcmp(a, "--stream-window") == 0) windows = v;
     else return Usage();
   }
   if (profile == nullptr) profile = udp ? "mild" : "all";  // real time is slow: one profile unless told otherwise
@@ -70,6 +86,9 @@ int main(int argc, char** argv) {
       (std::strcmp(profile, "all") != 0 && tpp_soak::FindProfile(profile) == nullptr && !(udp && std::strcmp(profile, "none") == 0))) {
     return Usage();
   }
+  if (items == 0U || items > 10000000U || call_items < 2U || call_items > 100000U || (streams && (udp || scenario != nullptr)) || (windows != nullptr && !tpp_interop::ParseWindows(windows, base.stream_window))) return Usage();
+  base.items = static_cast<std::uint32_t>(items);
+  base.call_items = static_cast<std::uint32_t>(call_items);
   base.messages = static_cast<std::uint32_t>(messages);
   base.mtu = static_cast<std::uint32_t>(mtu);
   base.until = static_cast<std::uint32_t>(until);
@@ -81,6 +100,14 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "interop: cannot write %s\n", trace);
     return 2;
   }
+  if (scenario != nullptr) {
+    base.scenario = scenario, base.seed = first, base.profile = tpp_interop::NoProfile();
+    std::printf("Interop scenarios (lockstep, virtual time): %s. Peers: A '%s', B '%s'.\n", scenario, base.cmd[0].c_str(), base.cmd[1].c_str());
+    const int failed = tpp_interop::RunScenarios(base);
+    std::printf("%s\n", failed == 0 ? "all checks passed" : "CHECKS FAILED");
+    return failed == 0 ? 0 : 1;
+  }
+  if (streams) return tpp_interop::RunStreamSeeds(base, seeds, first, profile, argv[0], trace);
   std::printf("Interop (%s): %llu seeds from %llu, %llu messages per run, restarts %llu. Peers: A '%s', B '%s'. Rates per mille: drop/repeat/reorder/delay/corrupt, delay range.\n",
               udp ? "UDP, real time" : "lockstep, virtual time", static_cast<unsigned long long>(seeds), static_cast<unsigned long long>(first),
               static_cast<unsigned long long>(messages), static_cast<unsigned long long>(restarts), base.cmd[0].c_str(), base.cmd[1].c_str());

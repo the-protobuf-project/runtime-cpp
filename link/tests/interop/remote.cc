@@ -53,7 +53,7 @@ bool RemotePeer::Do(std::uint64_t t, const std::string& line, Reply* r) {
     }
     if (w[0] == "rc" && w.size() == 2U && ParseI32(w[1], &r->rc)) continue;
     if (w[0] == "unit" || w[0] == "none" || w[0] == "deadline" || w[0] == "counters") r->answer = w;
-    else if (w[0] == "message" || w[0] == "request" || w[0] == "done" || w[0] == "result" || w[0] == "event") r->events.push_back(w);
+    else if (w[0] == "message" || w[0] == "request" || w[0] == "done" || w[0] == "result" || w[0] == "event" || w[0] == "item" || w[0] == "ritem") r->events.push_back(w);
     else {
       error_ = "peer " + std::string(1, name_) + " sent a line outside the grammar: " + in;
       return false;

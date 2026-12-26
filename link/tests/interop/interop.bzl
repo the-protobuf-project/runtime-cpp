@@ -1,4 +1,4 @@
-"""The tests of the interop orchestrator against two C peers."""
+"""The tests of the interop orchestrator against two C peers, and against the C and the Kotlin peer."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
@@ -21,4 +21,30 @@ def interop_test(name, options, expect = "pass", fault = "none", **kwargs):
             ":peer",
         ],
         **kwargs,
+    )
+
+def cross_test(name, a, b, options, mode = "pass", **kwargs):
+    """A test that runs the orchestrator with the C peer (c) or the Kotlin peer (k) on each side (run_cross.sh).
+
+    Args:
+        name: Target name.
+        a: "c" or "k": the peer on side A.
+        b: "c" or "k": the peer on side B.
+        options: The options of the orchestrator, one string.
+        mode: "pass" (every check must hold) or "equal" (the trace must be that of two C peers, byte for byte).
+        **kwargs: Passed to sh_test (size, tags).
+    """
+    tags = kwargs.pop("tags", [])
+    if "k" in a + b:
+        tags = tags + ["local", "kotlin_peer"]  # the Kotlin peer is a file of the other repository
+    sh_test(
+        name = name,
+        srcs = ["run_cross.sh"],
+        args = [mode, a, b, "$(rootpath :interop)", "$(rootpath :peer)"] + options.split(" "),
+        data = [
+            ":interop",
+            ":peer",
+        ],
+        tags = tags,
+        **kwargs
     )

@@ -33,6 +33,13 @@ struct RunOptions {
   /// Real time only: messages per second (the schedule is stretched or squeezed to that rate), the wall-clock bound in ms within which every
   /// command must have got its ending line (0 = 120 s), and the most commands per peer and channel that wait for an ending line (the window).
   std::uint32_t rate = 500, bound_ms = 0, window = 8;
+  /// Streaming runs (docs/interop.md section 8): the stream window word of peer A and of peer B, the items to carry in each direction (a run ends
+  /// when both directions carried at least that many), and the name of the scripted scenario ("all", or empty for the long run).
+  std::uint32_t stream_window[2] = {4, 4}, items = 10000;
+  /// The mean number of items in each stream of one call (a call has 0.7 to 1.3 times as many; a harsh link ends a long call with UNAVAILABLE).
+  std::uint32_t call_items = 1000;
+  /// The scenario to run (--scenario).
+  std::string scenario;
 };
 
 /// The profile of a real-time run without a bad link (a plain loopback socket): "--profile none".
