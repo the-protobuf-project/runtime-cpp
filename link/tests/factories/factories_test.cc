@@ -1,19 +1,18 @@
-// Two links made by the factories of a driver exchange an acknowledged publish and a call, and the one that closes tells the other: ONE test body
-// (Exchange) for udp, serial and memory, which differ only in the factory lines of their rig. Then what the factories do on failure and on release.
+// Two links made by the factories exchange an acknowledged publish and a call, and the one that closes tells the other: ONE body (Exchange) for udp,
+// serial and memory, which differ only in the factory lines of their rig. Then what the factories do on failure and on release.
 #include <fcntl.h>
 #include <unistd.h>
 
 #include <cerrno>
 #include <chrono>
-#include <cstdint>
 #include <cstring>
 #include <thread>
 #include <utility>
 
 #include "gtest/gtest.h"
 #include "link/tests/factories/rigs.hpp"
-#include "link/tests/support/host.h"
 #include "link/tests/support/features.h"
+#include "link/tests/support/host.h"
 
 namespace {
 
@@ -106,10 +105,7 @@ void Exchange() {
 }
 
 TEST(Factories, UdpExchangesAcknowledgedPublishAndCall) { Exchange<UdpRig>(); }
-TEST(Factories, SerialExchangesAcknowledgedPublishAndCall) {
-  TPP_SKIP_WITHOUT_STREAM();
-  Exchange<SerialRig>();
-}
+TEST(Factories, SerialExchangesAcknowledgedPublishAndCall) { TPP_SKIP_WITHOUT_STREAM(); Exchange<SerialRig>(); }
 TEST(Factories, MemoryExchangesAcknowledgedPublishAndCall) { Exchange<MemoryRig>(); }
 
 // A failure is a Status, leaves the storage empty and reusable, and leaks no descriptor.
