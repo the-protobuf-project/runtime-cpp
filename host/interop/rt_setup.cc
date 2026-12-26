@@ -12,6 +12,10 @@ bool RtPeer::Init(const std::vector<std::uint64_t>& n) {
     return false;
   }
   const LinkSetup s = SetupOf(n);
+  if (s.flags != TPP_LINK_T_BOUNDARIES) {  // Q229: a UDP socket has boundaries and nothing else
+    Print("err init failed: FLAGS must be 1 over UDP");
+    return false;
+  }
   const std::int32_t rc = link_.Init(s);
   if (rc != TPP_LINK_OK) {
     Print("err init refused with " + std::to_string(rc));
@@ -40,7 +44,7 @@ bool RtPeer::Init(const std::vector<std::uint64_t>& n) {
   bc.data_len = static_cast<std::uint32_t>(data_.size());
   bc.unit_max = s.unit;
   tx_.assign(2048, 0U);
-  rx_.assign(s.unit + 8U, 0U);
+  rx_.assign(s.unit, 0U);  // Q227: a datagram longer than UNIT does not fit, so the socket drops it
   if (tpp_host_bad_init(&bad_, &bc) != TPP_LINK_OK || tpp_host_bad_ops(&bad_, &ops_) != TPP_LINK_OK) {
     Print("err the bad link did not initialise");
     return false;

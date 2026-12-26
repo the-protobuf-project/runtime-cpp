@@ -18,7 +18,7 @@
 
 namespace tpp_interop {
 
-/// What "peer --udp LOCAL_PORT PEER_PORT [--bad PROFILE] [--fault F]" was given.
+/// What "peer [--fault F] --udp LOCAL_PORT PEER_PORT [--bad PROFILE]" was given.
 struct RtArgs {
   /// The port this peer binds and the port of the other peer (both on 127.0.0.1).
   std::uint32_t local = 0, peer = 0;
@@ -68,6 +68,8 @@ class RtPeer {
   void Drain();
   /// Offers one command; true when it is finished (taken, refused for good, or void).
   bool Take(const Waiting& w);
+  /// Q223: after close the link never opens again; ends w as a closed link does (see docs/interop.md section 6.2) and drops it.
+  void EndClosed(const Waiting& w) const;
   /// True when a publish, call or ping with this tag still waits.
   bool Queued(std::uint32_t tag) const;
   /// Waits for stdin, the socket or the next timer, reads commands; true after quit or the end of stdin.
@@ -83,6 +85,8 @@ class RtPeer {
   std::uint64_t now_ = 0;
   /// True after init succeeded, and after quit.
   bool ready_ = false, quit_ = false;
+  /// True after the close command: nothing opens again, every later publish, call and ping ends at once.
+  bool closed_ = false;
   /// Bytes of stdin that do not make a line yet.
   std::string in_;
   /// The socket, the bad link, the pump.

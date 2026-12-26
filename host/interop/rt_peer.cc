@@ -50,7 +50,12 @@ void RtPeer::OnLine(const std::string& line) {
   Waiting w;
   w.payload = p.b;
   if (c == "close") {
-    (void)link_.Close(now_);
+    (void)link_.Close(now_);  // the open results end UNAVAILABLE, in callbacks
+    closed_ = true;
+    for (std::deque<Waiting>& lane : lane_) {
+      for (const Waiting& q : lane) EndClosed(q);
+      lane.clear();
+    }
     return;
   }
   if (c == "counters") {
@@ -72,7 +77,15 @@ void RtPeer::OnLine(const std::string& line) {
   Add(std::move(w));
 }
 
+void RtPeer::EndClosed(const Waiting& w) const {
+  const std::string tag = std::to_string(w.tag);
+  if (w.op == Op::kCall) Print("result " + tag + " 14 -");  // UNAVAILABLE, as the open results of the close
+  else if (w.op == Op::kPing || (w.op == Op::kPublish && w.ack)) Print("done " + tag + " 14");
+  else if (w.op == Op::kPublish) Print("refused " + tag + " " + std::to_string(TPP_LINK_E_NOT_OPEN));  // a best-effort publish has no status ending
+}
+
 void RtPeer::Add(Waiting w) {
+  if (closed_) return EndClosed(w);
   lane_[LaneOf(w)].push_back(std::move(w));
   Drain();
 }
@@ -122,7 +135,7 @@ bool RtPeer::Wait() {
   }
   pollfd fds[2] = {{0, POLLIN, 0}, {ready_ ? udp_.fd : -1, POLLIN, 0}};
   bool eof = false;
-  if (poll(fds, 2, static_cast<int>(ms)) > 0 && (fds[0].revents & (POLLIN | POLLHUP | POLLERR)) != 0) {
+  if (poll(fds, 2, static_cast<int>(ms)) > 0 && (fds[0].revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)) != 0) {
     char b[65536];
     const ssize_t n = read(0, b, sizeof b);
     if (n > 0) in_.append(b, static_cast<std::size_t>(n));
@@ -150,6 +163,7 @@ int RtPeer::Run() {
   } while (!Wait());
   tpp_link_counters k;
   if (ready_ && link_.Counters(&k) == TPP_LINK_OK) Print(CountersLine(k));
+  else if (!ready_) Print("counters 0 0 0 0 0 0 0 0 0 0");  // Q231: no link to read them from
   Print("bye");
   return 0;
 }

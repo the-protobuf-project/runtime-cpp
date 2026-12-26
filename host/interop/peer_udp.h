@@ -1,4 +1,4 @@
-// The real-time mode of the peer: "peer --udp LOCAL_PORT PEER_PORT [--bad PROFILE] [--fault F]" (docs/interop.md section 6).
+// The real-time mode of the peer: "peer [--fault F] --udp LOCAL_PORT PEER_PORT [--bad PROFILE]" (docs/interop.md section 6).
 #ifndef TPP_HOST_INTEROP_PEER_UDP_H_
 #define TPP_HOST_INTEROP_PEER_UDP_H_
 

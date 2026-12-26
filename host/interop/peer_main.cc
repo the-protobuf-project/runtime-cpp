@@ -26,7 +26,7 @@ int main(int argc, char** argv) {
     if (std::strcmp(argv[i], "--fault") == 0 && i + 1 < argc && FaultOf(argv[i + 1]) != tpp_interop::Fault::kNone) {
       fault = FaultOf(argv[++i]);
     } else {
-      std::fprintf(stderr, "usage: peer [--fault dup-delivery|drop-done] | peer --udp LOCAL_PORT PEER_PORT [--bad PROFILE] [--fault F]\n");
+      std::fprintf(stderr, "usage: peer [--fault dup-delivery|drop-done] | peer [--fault F] --udp LOCAL_PORT PEER_PORT [--bad PROFILE]\n");
       return 2;
     }
   }
