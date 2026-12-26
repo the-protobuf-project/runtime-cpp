@@ -1,0 +1,61 @@
+# The Link runtime as a Zephyr module (api.md section 7.1). The board of Link is picked by the board of Zephyr: nRF52840 DK has its files in
+# link/platforms/boards/nrf52840dk; any other board builds only the core, the conn layer, the hand-over queue and the OS port (what needs no board.h).
+
+menuconfig TPP_LINK
+	bool "Link (The Protobuf Project)"
+	help
+	  The C core and its C++ layer, the OS port of Zephyr (k_uptime_get and a k_sem) and, on a board that has them, the drivers. Allocates nothing:
+	  every byte is the application's. Needs the C++ options of the application for tpp/link.hpp: CONFIG_CPP=y, CONFIG_STD_CPP20=y.
+
+if TPP_LINK
+
+config TPP_LINK_BOARD_NRF52840DK
+	def_bool BOARD_NRF52840DK
+	help
+	  Link's board nrf52840dk: its nonce over Zephyr's entropy driver, its UART table from the devicetree, UDP answering UNSUPPORTED.
+
+config TPP_LINK_SERIAL
+	bool "Serial driver over a Zephyr UART (interrupt-driven API)"
+	depends on TPP_LINK_BOARD_NRF52840DK && SERIAL
+	select UART_INTERRUPT_DRIVEN
+	help
+	  serial::Connect and serial::Use over stacks/uart/zephyr. A UART is named "uart<N>" and must be enabled in the devicetree (status "okay").
+
+config TPP_LINK_UART_RX_BUFFER
+	int "RX ring buffer of a UART (bytes)"
+	depends on TPP_LINK_SERIAL
+	range 32 65536
+	default 256
+
+config TPP_LINK_UART_TX_BUFFER
+	int "TX ring buffer of a UART (bytes)"
+	depends on TPP_LINK_SERIAL
+	range 32 65536
+	default 256
+	help
+	  Writes never block: a write takes what this buffer has room for.
+
+config TPP_LINK_BLUETOOTH
+	bool "Bluetooth driver over Zephyr's Bluetooth host (peripheral role)"
+	depends on TPP_LINK_BOARD_NRF52840DK && BT_PERIPHERAL
+	select BT_GATT_DYNAMIC_DB if BT_GATT_SERVICE_CHANGED
+	help
+	  bluetooth::Connect and bluetooth::Use over stacks/bluetooth/zephyr. Needs CONFIG_BT_GATT_DYNAMIC_DB=y (Link adds its service at run time, so
+	  that "encrypted" is a choice of the program), CONFIG_BT_MAX_CONN=1 and an L2CAP MTU of the largest unit + 3 (boards/nrf52840dk/bluetooth.conf).
+	  The largest unit is min(BT_L2CAP_TX_MTU, BT_L2CAP_RX_MTU) - 3, at most 514 (TPP_BT_PORT_MAX_UNIT). Without CONFIG_BT_SMP the encrypted option is UNSUPPORTED.
+
+comment "Core options: they change the size of the link state, so the C++ layer and the application see the same values"
+
+config TPP_LINK_COUNTERS
+	bool "Keep the event counters in the link state (spec.md section 13)"
+	default y
+
+config TPP_LINK_CALLS
+	bool "Keep calls (REQUEST, REPLY, CANCEL)"
+	default y
+
+config TPP_LINK_STREAM
+	bool "Keep the stream binding (COBS frame), which a serial line needs"
+	default y
+
+endif # TPP_LINK
