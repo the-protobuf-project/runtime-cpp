@@ -26,6 +26,11 @@ static inline void tpp_link_txs_set_deadline(tpp_link_tx_slot *s, uint32_t d) {
     s->status = (uint8_t)(d >> 16);
 }
 
+/** The kind of the message built from a call entry that channel c has in flight: END, GRANT or RGRANT, 0 for a CANCEL; always 0 with streaming built out. */
+static inline uint8_t tpp_link_chtx_entry_kind(const tpp_link_channel *c) {
+    return TPP_LINK_STREAMING ? c->spare[0] : (uint8_t)0u;
+}
+
 /** The message a channel is sending, as the packet builder needs it. */
 typedef struct tpp_link_chtx_msg {
     tpp_link_msg_head head;            /* the message header; used when has_head */

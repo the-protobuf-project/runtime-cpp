@@ -93,6 +93,32 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
     return TPP_LINK_OK;
 }
 
+#if !TPP_LINK_STREAMING
+static /* a build without streaming has only the CANCEL, which queue_cancel below passes: the kind folds away */
+#endif
+int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t call_index) {
+    tpp_link_channel *c;
+    if (channel == 0u || channel >= l->kept.channels || call_index >= (uint32_t)l->kept.max_calls) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    c = tpp_link_chan(l, channel);
+    if (c->if_state != TPP_LINK_IF_IDLE) {
+        return TPP_LINK_E_WOULD_BLOCK;
+    }
+    c->if_slot_or_call = (uint8_t)call_index;
+    c->if_sends = 1u;
+    tpp_link_chtx_begin(l, c);
+    c->flags = (uint8_t)(c->flags | TPP_LINK_CF_CANCEL_IN_FLIGHT);
+    if (TPP_LINK_STREAMING) {
+        c->spare[0] = kind == (uint32_t)TPP_LINK_KIND_CANCEL ? 0u : (uint8_t)kind; /* what is in flight: END, GRANT, RGRANT or a CANCEL (0) */
+    }
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_chtx_queue_cancel(tpp_link *l, uint32_t channel, uint32_t call_index) {
+    return tpp_link_chtx_queue_entry(l, channel, (uint32_t)TPP_LINK_KIND_CANCEL, call_index);
+}
+
 int32_t tpp_link_chtx_drop(tpp_link *l, uint32_t slot) {
     tpp_link_tx_slot *s;
     tpp_link_channel *c;
@@ -153,7 +179,9 @@ int32_t tpp_link_chtx_clear(tpp_link *l) {
         c->if_seq = 0u;
         c->if_retries = 0u;
         c->if_sends = 0u;
-        c->spare[0] = 0u; /* the kind of a message built from a call entry */
+        if (TPP_LINK_STREAMING) {
+            c->spare[0] = 0u; /* the kind of a message built from a call entry */
+        }
         c->flags = (uint8_t)(c->flags & (uint8_t)~tx_bits);
     }
     for (i = 0u; i <= (uint32_t)l->kept.tx_slots; i++) {

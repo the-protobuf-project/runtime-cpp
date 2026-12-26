@@ -20,12 +20,16 @@ uint32_t tpp_link_chtx_head_size(const tpp_link_msg_head *h) {
     case TPP_LINK_KIND_PUBLISH: return vlen(h->id);
     case TPP_LINK_KIND_REQUEST: return vlen(h->id) + 2u + vlen(h->deadline_ms);
     case TPP_LINK_KIND_REPLY: return 3u;
-    case TPP_LINK_KIND_CANCEL:
+#if TPP_LINK_STREAMING
     case TPP_LINK_KIND_ITEM:
     case TPP_LINK_KIND_END:
-    case TPP_LINK_KIND_RITEM: return 2u;
+    case TPP_LINK_KIND_RITEM:
+#endif
+    case TPP_LINK_KIND_CANCEL: return 2u;
+#if TPP_LINK_STREAMING
     case TPP_LINK_KIND_GRANT:
     case TPP_LINK_KIND_RGRANT: return 3u;
+#endif
     default: return 0u;
     }
 }
@@ -68,7 +72,7 @@ void tpp_link_chtx_load_slot(tpp_link *l, uint32_t idx, tpp_link_chtx_msg *m) {
 
 /* Fills m from the call entry of the message in flight that is built from one (spare[0] is its kind, 0 for a CANCEL). False when the entry is not there. */
 int tpp_link_chtx_load_entry(tpp_link *l, tpp_link_channel *c, tpp_link_chtx_msg *m) {
-    const uint8_t kind = c->spare[0] != 0u ? c->spare[0] : (uint8_t)TPP_LINK_KIND_CANCEL;
+    const uint8_t kind = tpp_link_chtx_entry_kind(c) != 0u ? tpp_link_chtx_entry_kind(c) : (uint8_t)TPP_LINK_KIND_CANCEL;
     if (c->if_slot_or_call >= l->kept.max_calls || (kind != (uint8_t)TPP_LINK_KIND_CANCEL && c->sent_end == 0u && !tpp_link_strm_snapshot(l, c))) {
         return 0;
     }
@@ -76,7 +80,9 @@ int tpp_link_chtx_load_entry(tpp_link *l, tpp_link_channel *c, tpp_link_chtx_msg
     m->kind = kind;
     m->has_head = 1u;
     m->head.kind = m->kind;
-    m->head.limit = c->spare[1];
+    if (TPP_LINK_STREAMING) {
+        m->head.limit = c->spare[1];
+    }
     m->head.call_id = kind == (uint8_t)TPP_LINK_KIND_CANCEL ? tpp_link_out_c(l, c->if_slot_or_call)->call_id : c->sent_end;
     m->head_size = tpp_link_chtx_head_size(&m->head);
     return 1;

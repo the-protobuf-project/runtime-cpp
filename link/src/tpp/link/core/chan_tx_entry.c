@@ -1,33 +1,14 @@
 /**
  * @file chan_tx_entry.c
- * Channel send, part six: the messages built from a call entry, which need no transmit slot and take the channel's in-flight position (spec.md
- * sections 7.4 and 7.7): the CANCEL of an issued call, the END and RGRANT of an issued call and the GRANT of a served call. The kind of the one in
- * flight is in spare[0] of the channel (0 for a CANCEL); a stream kind keeps its call id in sent_end and its limit in spare[1] from its first
- * packet on (strm_flush.c), so that a retransmission needs no entry and is the same bytes.
+ * Channel send, part six: dropping a message of streaming that is built from a call entry (the END and RGRANT of an issued call, the GRANT of a served call:
+ * they need no transmit slot and take the channel's in-flight position like a CANCEL, spec.md sections 7.4 and 7.7; chan_tx.c queues them, tpp_link_chtx_queue_entry).
+ * The kind of the one in flight is in spare[0] of the channel (0 for a CANCEL); a stream kind keeps its call id in sent_end and its limit in spare[1] from its
+ * first packet on (strm_flush.c), so that a retransmission needs no entry and is the same bytes. With TPP_LINK_STREAMING 0 this file is empty.
  */
 #include "tpp/link/core/chan_tx_int.h"
 #include "tpp/link/core/layout.h"
 
-int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t index) {
-    tpp_link_channel *c;
-    if (channel == 0u || channel >= l->kept.channels || index >= (uint32_t)l->kept.max_calls) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    c = tpp_link_chan(l, channel);
-    if (c->if_state != TPP_LINK_IF_IDLE) {
-        return TPP_LINK_E_WOULD_BLOCK;
-    }
-    c->if_slot_or_call = (uint8_t)index;
-    c->if_sends = 1u;
-    tpp_link_chtx_begin(l, c);
-    c->flags = (uint8_t)(c->flags | TPP_LINK_CF_CANCEL_IN_FLIGHT);
-    c->spare[0] = kind == (uint32_t)TPP_LINK_KIND_CANCEL ? 0u : (uint8_t)kind;
-    return TPP_LINK_OK;
-}
-
-int32_t tpp_link_chtx_queue_cancel(tpp_link *l, uint32_t channel, uint32_t call_index) {
-    return tpp_link_chtx_queue_entry(l, channel, (uint32_t)TPP_LINK_KIND_CANCEL, call_index);
-}
+#if TPP_LINK_STREAMING
 
 int32_t tpp_link_chtx_drop_entry(tpp_link *l, uint32_t channel) {
     tpp_link_channel *c;
@@ -52,3 +33,5 @@ int32_t tpp_link_chtx_drop_entry(tpp_link *l, uint32_t channel) {
     c->flags = (uint8_t)(c->flags & (uint8_t)~(TPP_LINK_CF_CANCEL_IN_FLIGHT | TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED | TPP_LINK_CF_RETX));
     return TPP_LINK_OK;
 }
+
+#endif /* TPP_LINK_STREAMING */

@@ -19,12 +19,15 @@ static void finish(tpp_link *l, uint32_t ch, uint32_t status, tpp_link_tx_done *
     done->ackreq = 1u;
     done->status = (uint8_t)status;
     if ((c->flags & TPP_LINK_CF_CANCEL_IN_FLIGHT) != 0u) { /* built from its call entry: no slot */
-        done->kind = c->spare[0] != 0u ? c->spare[0] : (uint8_t)TPP_LINK_KIND_CANCEL; /* spare[0]: END, GRANT or RGRANT; its call id is in sent_end */
+        const uint8_t kind = tpp_link_chtx_entry_kind(c); /* END, GRANT or RGRANT: its call id is in sent_end; 0 for a CANCEL */
+        done->kind = kind != 0u ? kind : (uint8_t)TPP_LINK_KIND_CANCEL;
         done->call_index = c->if_slot_or_call;
-        done->cancel = c->spare[0] == 0u ? 1u : 0u;
-        done->call_id = c->spare[0] != 0u ? c->sent_end : (c->if_slot_or_call < l->kept.max_calls ? tpp_link_out_c(l, c->if_slot_or_call)->call_id : 0u);
-        c->sent_end = 0u;
-        c->spare[0] = 0u;
+        done->cancel = kind == 0u ? 1u : 0u;
+        done->call_id = kind != 0u ? c->sent_end : (c->if_slot_or_call < l->kept.max_calls ? tpp_link_out_c(l, c->if_slot_or_call)->call_id : 0u);
+        if (TPP_LINK_STREAMING) {
+            c->sent_end = 0u;
+            c->spare[0] = 0u;
+        }
     } else {
         tpp_link_tx_slot *s = tpp_link_txs(l, c->if_slot_or_call);
         done->user = s->user;
