@@ -1,0 +1,57 @@
+"""The benchmark of the Link core on a clean pair: throughput and latency. Build it with -c opt: bazel run -c opt //host/bench:bench"""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS", "CXX_STD", "C_STD", "WARNINGS")
+
+package(default_visibility = ["//visibility:private"])
+
+# The flags the sources are built with, as text for the output (-Werror is on in this repository's .bazelrc).
+genrule(
+    name = "flags_h",
+    outs = ["flags.h"],
+    cmd = "\n".join([
+        "echo '#define TPP_BENCH_CXXFLAGS \"-std=%s -fno-exceptions -fno-rtti %s -Werror\"' > $@" % (
+            CXX_STD,
+            " ".join(WARNINGS),
+        ),
+        "echo '#define TPP_BENCH_CFLAGS \"-std=%s %s -Werror\"' >> $@" % (
+            C_STD,
+            " ".join(WARNINGS),
+        ),
+        "echo '#define TPP_BENCH_MODE \"$(COMPILATION_MODE)\"' >> $@",
+    ]),
+)
+
+cc_library(
+    name = "bench_lib",
+    srcs = ["bench.cc"],
+    hdrs = [
+        "bench.h",
+        "peer.h",
+    ],
+    cxxopts = CXX_OPTS,
+    deps = [
+        "//host/pair",
+        "//host/pump",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+cc_binary(
+    name = "bench",
+    srcs = [
+        "flags.h",
+        "main.cc",
+    ],
+    cxxopts = CXX_OPTS,
+    visibility = ["//visibility:public"],
+    deps = [":bench_lib"],
+)
+
+tpp_cc_test(
+    name = "bench_test",
+    size = "small",
+    srcs = ["bench_test.cc"],
+    deps = [":bench_lib"],
+)

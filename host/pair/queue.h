@@ -1,0 +1,49 @@
+/**
+ * @file queue.h
+ * Internal: a ring of fixed-size unit slots in caller memory, used by the in-memory pair (one queue per direction).
+ * Slot layout: a 4-byte length, then unit_max bytes. No allocation; every access is checked against the slot.
+ */
+#ifndef TPP_HOST_PAIR_QUEUE_H_
+#define TPP_HOST_PAIR_QUEUE_H_
+
+#include <stdint.h>
+
+#include "tpp/link.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Largest unit_max a queue accepts, in bytes. */
+#define TPP_HOST_QUEUE_UNIT_LIMIT 1048576u
+
+/** Bytes of caller memory for a queue of the given slots, each holding units up to unit_max bytes. */
+#define TPP_HOST_QUEUE_MEM(slots, unit_max) ((uint32_t)(slots) * (4u + (uint32_t)(unit_max)))
+
+/** One ring of unit slots over caller memory; head_off is how much of the head unit a stream read already took. */
+typedef struct tpp_host_queue {
+    uint8_t *mem;
+    uint32_t slots, stride, unit_max;
+    uint32_t head, count, head_off;
+} tpp_host_queue;
+
+/** Take mem (mem_len bytes) for units up to unit_max; slots = mem_len / (4 + unit_max). INVALID_ARGUMENT or BUFFER_TOO_SMALL. */
+int32_t tpp_host_queue_init(tpp_host_queue *q, uint8_t *mem, uint32_t mem_len, uint32_t unit_max);
+
+/** Append a copy of one unit (1..unit_max bytes). OK, WOULD_BLOCK when every slot is used, or INVALID_ARGUMENT. */
+int32_t tpp_host_queue_push(tpp_host_queue *q, const uint8_t *unit, uint32_t len);
+
+/** Take the head unit whole into buf. *len = 0 when empty; BUFFER_TOO_SMALL (unit kept) when cap is below its length. */
+int32_t tpp_host_queue_pop_unit(tpp_host_queue *q, uint8_t *buf, uint32_t cap, uint32_t *len);
+
+/** Take up to cap bytes across unit borders (a byte stream); a unit may be consumed in several calls. *len = 0 when empty. */
+int32_t tpp_host_queue_pop_bytes(tpp_host_queue *q, uint8_t *buf, uint32_t cap, uint32_t *len);
+
+/** Units waiting (a partly read unit counts). */
+uint32_t tpp_host_queue_count(const tpp_host_queue *q);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_HOST_PAIR_QUEUE_H_ */

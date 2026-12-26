@@ -1,0 +1,25 @@
+"""The UDP transport."""
+
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+tpp_c_library(
+    name = "udp",
+    srcs = ["udp.c"],
+    hdrs = ["udp.h"],
+    deps = ["//src/tpp:link"],
+)
+
+# Opens UDP sockets on 127.0.0.1. It also passes inside the macOS sandbox; "local" keeps it out of sandboxes that
+# hide the loopback interface (not tried on Linux).
+tpp_cc_test(
+    name = "udp_test",
+    size = "small",
+    srcs = ["udp_test.cc"],
+    tags = ["local"],
+    deps = [
+        ":udp",
+        "//host/testing:support",
+    ],
+)

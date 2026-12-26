@@ -1,0 +1,61 @@
+/**
+ * @file pair.h
+ * An in-memory pair of transport endpoints (api.md section 7) for tests: what end 0 sends, end 1 receives, and the
+ * other way. Queue memory is given by the caller; a full queue answers WOULD_BLOCK. The facts (mtu, flags) are set
+ * by the caller, so one pair can stand for BLE, UDP or a serial line:
+ *  - with TPP_LINK_T_BOUNDARIES a unit is received whole (or BUFFER_TOO_SMALL and kept); send accepts at most mtu bytes;
+ *  - without it the pair is a byte stream: receive returns any chunk, joined across units; send accepts at most
+ *    unit_max bytes (the framed size), and the queue still counts one slot per send.
+ * The pair claims exactly the flags it is given and loses nothing; combine it with badlink to make it lose.
+ */
+#ifndef TPP_HOST_PAIR_PAIR_H_
+#define TPP_HOST_PAIR_PAIR_H_
+
+#include <stdint.h>
+
+#include "host/pair/queue.h"
+#include "tpp/link/transport.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** What the caller gives: the facts, the largest send, and the memory of both queues (TPP_HOST_QUEUE_MEM bytes for n slots). */
+typedef struct tpp_host_pair_config {
+    uint32_t mtu, flags;               /* the facts, mtu >= 20; flags are TPP_LINK_T_* */
+    uint32_t unit_max;                 /* slot size; 0 = mtu; at least mtu; larger only matters for a stream */
+    uint8_t *mem_ab;                   /* queue end 0 -> end 1 */
+    uint32_t mem_ab_len;
+    uint8_t *mem_ba;                   /* queue end 1 -> end 0 */
+    uint32_t mem_ba_len;
+} tpp_host_pair_config;
+
+/** One end: the queue it sends into, the queue it reads, and the facts it states. */
+typedef struct tpp_host_pair_end {
+    tpp_host_queue *tx, *rx;
+    uint32_t mtu, flags;
+} tpp_host_pair_end;
+
+/** The pair; it lives in caller memory and must outlive the ops taken from it. */
+typedef struct tpp_host_pair {
+    tpp_host_queue q[2];
+    tpp_host_pair_end end[2];
+} tpp_host_pair;
+
+/** Set up both queues and ends. INVALID_ARGUMENT (bad facts or NULL) or BUFFER_TOO_SMALL (memory holds no unit). */
+int32_t tpp_host_pair_init(tpp_host_pair *p, const tpp_host_pair_config *cfg);
+
+/** Change the facts of both ends later (a larger mtu agreed, say); mtu must stay within the unit_max of init. */
+int32_t tpp_host_pair_set_facts(tpp_host_pair *p, uint32_t mtu, uint32_t flags);
+
+/** Fill out with the operations of end 0 or 1 (user = that end, mtu and flags = the facts now). */
+int32_t tpp_host_pair_ops(tpp_host_pair *p, uint32_t end, tpp_link_transport_ops *out);
+
+/** Units waiting to be received at end 0 or 1 (a partly read one counts). */
+uint32_t tpp_host_pair_queued(const tpp_host_pair *p, uint32_t end);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_HOST_PAIR_PAIR_H_ */

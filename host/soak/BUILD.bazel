@@ -1,0 +1,61 @@
+"""The soak: two links over a seeded bad link in virtual time, with the checks of spec.md section 7.6."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
+
+package(default_visibility = ["//visibility:private"])
+
+cc_library(
+    name = "soak_lib",
+    srcs = [
+        "ledger.cc",
+        "node.cc",
+        "node_send.cc",
+        "sim.cc",
+    ],
+    hdrs = [
+        "ledger.h",
+        "node.h",
+        "profile.h",
+        "report.h",
+        "rng.h",
+        "sim.h",
+        "traffic.h",
+    ],
+    cxxopts = CXX_OPTS,
+    deps = [
+        "//host/badlink",
+        "//host/pair",
+        "//host/pump",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+# bazel run -c opt //host/soak:soak -- --seeds 5 --messages 10000 --profile mild
+cc_binary(
+    name = "soak",
+    srcs = ["main.cc"],
+    cxxopts = CXX_OPTS,
+    visibility = ["//visibility:public"],
+    deps = [":soak_lib"],
+)
+
+# A reproduction of a finding (a CANCEL that is never sent): exits 1 while the core has the fault. Run: bazel run //host/soak:repro_cancel
+cc_binary(
+    name = "repro_cancel",
+    srcs = ["repro_cancel.cc"],
+    cxxopts = CXX_OPTS,
+    deps = [
+        "//host/pair",
+        "//host/pump",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+tpp_cc_test(
+    name = "soak_test",
+    size = "small",
+    srcs = ["soak_test.cc"],
+    deps = [":soak_lib"],
+)

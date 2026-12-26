@@ -1,0 +1,52 @@
+/**
+ * @file udp.h
+ * A non-blocking UDP socket to one peer (IPv4), as a transport (api.md section 7). Units are datagrams of at most
+ * TPP_HOST_UDP_MTU bytes. Facts stated: BOUNDARIES only. UDP loses, repeats and reorders, and its checksum is
+ * optional and weak, so INTEGRITY, ORDERED and RELIABLE are not claimed. The socket is connected to the peer, so
+ * the kernel drops datagrams from any other address. A datagram longer than the receive buffer is dropped and
+ * counted, never cut. No allocation; the struct lives in caller memory.
+ */
+#ifndef TPP_HOST_UDP_UDP_H_
+#define TPP_HOST_UDP_UDP_H_
+
+#include <stdint.h>
+
+#include "tpp/link/transport.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** The largest unit (datagram payload) in bytes: it fits one Ethernet frame without fragmentation. */
+#define TPP_HOST_UDP_MTU 1400u
+
+/** One UDP endpoint. The counters are for tests and diagnostics; last_errno is the errno of the last real failure. */
+typedef struct tpp_host_udp {
+    int fd;                      /* -1 when closed */
+    int connected;               /* non-zero once tpp_host_udp_connect succeeded */
+    uint32_t mtu;                /* the unit size stated, 20..TPP_HOST_UDP_MTU */
+    int last_errno;
+    uint32_t oversize_drops;     /* datagrams longer than the receive buffer, dropped */
+    uint32_t empty_drops;        /* zero-length datagrams, dropped */
+} tpp_host_udp;
+
+/** Open a non-blocking socket bound to bind_ip (NULL = 127.0.0.1) and port (0 = ephemeral). mtu 0 = TPP_HOST_UDP_MTU. */
+int32_t tpp_host_udp_open(tpp_host_udp *u, const char *bind_ip, uint16_t port, uint32_t mtu);
+
+/** The local port the socket is bound to (host order); 0 when closed. */
+uint16_t tpp_host_udp_port(const tpp_host_udp *u);
+
+/** Fix the one peer (IPv4 text and port). Send is BAD_STATE until this succeeded. */
+int32_t tpp_host_udp_connect(tpp_host_udp *u, const char *peer_ip, uint16_t peer_port);
+
+/** Close the socket (safe to call twice). */
+void tpp_host_udp_close(tpp_host_udp *u);
+
+/** Fill out with send, receive and the facts (user = u). BAD_STATE when the socket is not open. */
+int32_t tpp_host_udp_ops(tpp_host_udp *u, tpp_link_transport_ops *out);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_HOST_UDP_UDP_H_ */

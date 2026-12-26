@@ -1,0 +1,28 @@
+"""The in-memory transport pair."""
+
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+tpp_c_library(
+    name = "pair",
+    srcs = [
+        "pair.c",
+        "queue.c",
+    ],
+    hdrs = [
+        "pair.h",
+        "queue.h",
+    ],
+    deps = ["//src/tpp:link"],
+)
+
+tpp_cc_test(
+    name = "pair_test",
+    size = "small",
+    srcs = ["pair_test.cc"],
+    deps = [
+        ":pair",
+        "//host/testing:support",
+    ],
+)

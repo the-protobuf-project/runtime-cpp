@@ -1,0 +1,11 @@
+"""Helpers shared by the host transport tests."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//host:__subpackages__"])
+
+cc_library(
+    name = "support",
+    testonly = True,
+    hdrs = ["support.h"],
+)

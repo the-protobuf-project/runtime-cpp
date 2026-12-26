@@ -1,0 +1,68 @@
+// Helpers shared by the host transport tests: guarded buffers, test units and a small deterministic generator.
+#ifndef HOST_TESTING_SUPPORT_H_
+#define HOST_TESTING_SUPPORT_H_
+
+#include <cstddef>
+#include <cstdint>
+#include <vector>
+
+namespace host_test {
+
+using Bytes = std::vector<std::uint8_t>; ///< Byte vector.
+
+// A buffer with canary bytes on both sides: intact() is false when anything wrote outside the inner part.
+class Guarded { ///< A buffer with canary bytes around it.
+ public:
+  explicit Guarded(std::size_t n) : buf_(n + 2 * kPad, kCanary), n_(n) {} ///< Make a buffer of n usable bytes.
+  std::uint8_t* data() { return buf_.data() + kPad; } ///< The usable bytes.
+  std::size_t size() const { return n_; } ///< Their count.
+  Bytes Copy(std::size_t len) const { return Bytes(buf_.begin() + kPad, buf_.begin() + kPad + static_cast<std::ptrdiff_t>(len)); } ///< Copy the first len bytes.
+  bool intact() const { ///< False when a canary changed.
+    for (std::size_t i = 0; i < kPad; i++) {
+      if (buf_[i] != kCanary || buf_[kPad + n_ + i] != kCanary) return false;
+    }
+    return true;
+  }
+
+ private:
+  static constexpr std::size_t kPad = 16; ///< Canary width.
+  static constexpr std::uint8_t kCanary = 0xA5; ///< Canary value.
+  Bytes buf_; ///< Storage with canaries.
+  std::size_t n_; ///< Usable size.
+};
+
+// A unit of len >= 4 bytes: the id (little endian), then bytes that depend on the id and the position.
+inline Bytes MakeUnit(std::uint32_t id, std::size_t len) { ///< A test unit: id then derived bytes.
+  Bytes u(len);
+  for (std::size_t i = 0; i < len; i++) {
+    u[i] = i < 4 ? static_cast<std::uint8_t>(id >> (8 * i)) : static_cast<std::uint8_t>(id * 31U + i * 7U);
+  }
+  return u;
+}
+
+// The id of a unit made by MakeUnit (its first four bytes).
+inline std::uint32_t UnitId(const Bytes& u) { ///< The id of a unit.
+  std::uint32_t id = 0;
+  for (std::size_t i = 0; i < 4 && i < u.size(); i++) id |= static_cast<std::uint32_t>(u[i]) << (8 * i);
+  return id;
+}
+
+// xorshift64: the same numbers on every platform.
+class Rng { ///< Deterministic generator.
+ public:
+  explicit Rng(std::uint64_t seed) : s_(seed != 0 ? seed : 1) {} ///< Seed it.
+  std::uint32_t Next() { ///< Next 32 bits.
+    s_ ^= s_ << 13;
+    s_ ^= s_ >> 7;
+    s_ ^= s_ << 17;
+    return static_cast<std::uint32_t>(s_ >> 16);
+  }
+  std::uint32_t Below(std::uint32_t n) { return Next() % n; } ///< A value below n.
+
+ private:
+  std::uint64_t s_; ///< State.
+};
+
+}  // namespace host_test
+
+#endif  // HOST_TESTING_SUPPORT_H_

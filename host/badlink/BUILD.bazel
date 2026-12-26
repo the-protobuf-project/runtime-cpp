@@ -1,0 +1,55 @@
+"""The seeded bad link."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+tpp_c_library(
+    name = "badlink",
+    srcs = [
+        "badlink.c",
+        "fate.c",
+        "rng.c",
+        "store.c",
+    ],
+    hdrs = [
+        "badlink.h",
+        "impl.h",
+        "rng.h",
+    ],
+    deps = ["//src/tpp:link"],
+)
+
+# Fake inner transports and a fixture for the tests.
+cc_library(
+    name = "bad_support",
+    testonly = True,
+    hdrs = ["bad_support.h"],
+    visibility = ["//visibility:private"],
+    deps = [
+        ":badlink",
+        "//host/testing:support",
+    ],
+)
+
+tpp_cc_test(
+    name = "badlink_basic_test",
+    size = "small",
+    srcs = ["badlink_basic_test.cc"],
+    deps = [":bad_support"],
+)
+
+tpp_cc_test(
+    name = "badlink_rates_test",
+    size = "small",
+    srcs = ["badlink_rates_test.cc"],
+    deps = [":bad_support"],
+)
+
+tpp_cc_test(
+    name = "badlink_receive_test",
+    size = "small",
+    srcs = ["badlink_receive_test.cc"],
+    deps = [":bad_support"],
+)
