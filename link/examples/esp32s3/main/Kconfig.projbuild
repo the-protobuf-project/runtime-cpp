@@ -1,0 +1,49 @@
+menu "Thermometer example"
+
+    choice LINK_EXAMPLE_TRANSPORT
+        prompt "Transport"
+        default LINK_EXAMPLE_TRANSPORT_BLUETOOTH
+        help
+            What carries the link. The program is the same: only the line that calls the factory differs.
+
+        config LINK_EXAMPLE_TRANSPORT_BLUETOOTH
+            bool "Bluetooth (NimBLE, peripheral)"
+            depends on BT_NIMBLE_ENABLED
+
+        config LINK_EXAMPLE_TRANSPORT_UDP
+            bool "UDP over Wi-Fi (station)"
+    endchoice
+
+    config LINK_EXAMPLE_C
+        bool "Build the C twin of the program (main_c.c) instead of main.cpp"
+        default n
+
+    config LINK_EXAMPLE_NAME
+        string "Bluetooth: the name that the device advertises (1 to 29 bytes)"
+        depends on LINK_EXAMPLE_TRANSPORT_BLUETOOTH
+        default "tpp-thermometer"
+
+    config LINK_EXAMPLE_WIFI_SSID
+        string "Wi-Fi: SSID of the network to join (empty: the program does not start Wi-Fi)"
+        depends on LINK_EXAMPLE_TRANSPORT_UDP
+        default ""
+
+    config LINK_EXAMPLE_WIFI_PASSWORD
+        string "Wi-Fi: password (empty: an open network)"
+        depends on LINK_EXAMPLE_TRANSPORT_UDP
+        default ""
+        help
+            Kept in sdkconfig of your build directory: do not commit it.
+
+    config LINK_EXAMPLE_PEER
+        string "UDP: address of the app, \"a.b.c.d:port\""
+        depends on LINK_EXAMPLE_TRANSPORT_UDP
+        default "192.0.2.9:4001"
+
+    config LINK_EXAMPLE_PORT
+        int "UDP: the local port where the app finds the device"
+        depends on LINK_EXAMPLE_TRANSPORT_UDP
+        range 1 65535
+        default 4000
+
+endmenu

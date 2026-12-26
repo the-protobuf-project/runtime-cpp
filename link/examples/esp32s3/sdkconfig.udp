@@ -1,0 +1,4 @@
+# The UDP variant: Wi-Fi in place of Bluetooth. The entropy of the nonce is the Wi-Fi mode (tpp_board_nonce looks at it), which the program sets before it connects.
+CONFIG_LINK_EXAMPLE_TRANSPORT_UDP=y
+CONFIG_BT_ENABLED=n
+CONFIG_TPP_LINK_ENTROPY_WIFI=y
