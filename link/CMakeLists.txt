@@ -52,10 +52,15 @@ endif()
 # With -DTPP_LINK_COUNTERS=OFF the vector tests (vec_<file>, tests/vectors) are not registered: the vectors check the counters, so they could not pass
 # (Bazel skips them the same way with --//link:counters=false). The harness self-tests and link_vectors_test (it only opens the files) stay.
 option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md section 13)" ON)
-# With -DTPP_LINK_CALLS=OFF the code of calls (REQUEST, REPLY, CANCEL) is left out: see TPP_LINK_CALLS in include/tpp/link/core/state.h. The tests that need calls are not registered.
+# With -DTPP_LINK_CALLS=OFF the code of calls (REQUEST, REPLY, CANCEL) is left out: see TPP_LINK_CALLS in core/options.h. The tests that need calls are not registered.
 option(TPP_LINK_CALLS "Keep calls (REQUEST, REPLY, CANCEL)" ON)
-# With -DTPP_LINK_STREAM=OFF the code of the stream binding (COBS frame, frame splitter) is left out: see TPP_LINK_STREAM in state.h. The tests that need it are not registered.
+# With -DTPP_LINK_STREAM=OFF the code of the stream binding (COBS frame, frame splitter) is left out: see TPP_LINK_STREAM in core/options.h. The tests that need it are not registered.
 option(TPP_LINK_STREAM "Keep the stream binding (COBS frame)" ON)
+# With -DTPP_LINK_STREAMING=OFF streaming calls (ITEM, END, RITEM, GRANT, RGRANT) are left out: see core/options.h. It needs calls (OFF with CALLS=OFF).
+option(TPP_LINK_STREAMING "Keep streaming calls (ITEM, END, RITEM, GRANT, RGRANT; needs calls)" ON)
+if(NOT TPP_LINK_CALLS)
+  set(TPP_LINK_STREAMING OFF)
+endif()
 # The board of the build (api.md section 7.1): boards/<board>/board.cmake in link/platforms names the OS port and the sources. host (default) is a computer and
 # builds the posix OS port, the host board and the drivers udp, serial and memory. With any other value only what needs no OS is built: the core, the conn
 # layer, the hand-over queue and their tests (no drivers, no tests of the whole link, no benches, no examples, no fuzz targets: they run on a computer).
@@ -78,6 +83,10 @@ if(TPP_LINK_STREAM)
 else()
   set(tpp_stream_value 0)
 endif()
+set(tpp_streaming_value 0)
+if(TPP_LINK_STREAMING)
+  set(tpp_streaming_value 1)
+endif()
 
 # The public headers (api.md sections 2, 3 and 7) and the typed helpers; include "tpp/link.h".
 add_library(tpp_link_headers INTERFACE)
@@ -95,7 +104,7 @@ endfunction()
 # The internal state, its layout (the offsets and slot accessors are in layout.c) and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
 tpp_core_group(tpp_link_state SOURCES "${tpp_src}/link/core/layout.c" DEPS tpp_link_headers)
 target_include_directories(tpp_link_state PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value})
+target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value} TPP_LINK_STREAMING=${tpp_streaming_value})
 
 # The header-only C++20 layer (tpp/link.hpp). It reads tpp/link/core/state.h to size the state block at compile time, so it needs tpp_link_state.
 add_library(tpp_link_cpp INTERFACE)

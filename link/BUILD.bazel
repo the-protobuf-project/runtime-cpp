@@ -64,6 +64,7 @@ tpp_c_library(
     srcs = ["src/tpp/link/core/layout.c"],
     hdrs = [
         "include/tpp/link/core/limits.h",
+        "include/tpp/link/core/options.h",
         "include/tpp/link/core/state.h",
         "src/tpp/link/core/api.h",
         "src/tpp/link/core/layout.h",

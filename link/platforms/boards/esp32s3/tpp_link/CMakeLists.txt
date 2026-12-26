@@ -58,7 +58,7 @@ set_source_files_properties(${tpp_idf_srcs} PROPERTIES COMPILE_OPTIONS "-Wall;-W
 target_compile_definitions(${COMPONENT_LIB} PRIVATE "TPP_SOCKETS_H=\"link/platforms/stacks/sockets/lwip.h\"") # the UDP driver's sockets port: lwIP's
 
 # The core's options change the layout of the state that the C++ layer sizes at compile time, so every user sees the same values (they are public).
-foreach(opt COUNTERS CALLS STREAM)
+foreach(opt COUNTERS CALLS STREAM STREAMING)
     if(CONFIG_TPP_LINK_${opt})
         target_compile_definitions(${COMPONENT_LIB} PUBLIC TPP_LINK_${opt}=1)
     else()

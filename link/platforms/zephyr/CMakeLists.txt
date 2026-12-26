@@ -48,7 +48,7 @@ zephyr_include_directories("${tpp_root}" "${tpp_link_dir}/include" ${tpp_board_d
 zephyr_library_include_directories("${tpp_link_dir}/src")
 
 # The core's options change the layout of the state that the C++ layer sizes at compile time, so every user sees the same values.
-foreach(opt COUNTERS CALLS STREAM)
+foreach(opt COUNTERS CALLS STREAM STREAMING)
   if(CONFIG_TPP_LINK_${opt})
     zephyr_compile_definitions(TPP_LINK_${opt}=1)
   else()

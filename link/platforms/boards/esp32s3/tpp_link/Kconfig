@@ -138,4 +138,9 @@ menu "Link (The Protobuf Project)"
         bool "Keep the stream binding (COBS frame), which a serial line needs"
         default y
 
+    config TPP_LINK_STREAMING
+        bool "Keep streaming calls (ITEM, END, RITEM, GRANT, RGRANT); adds 8 bytes to each call entry"
+        depends on TPP_LINK_CALLS
+        default y
+
 endmenu

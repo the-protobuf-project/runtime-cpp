@@ -10,7 +10,7 @@
 # The project owns FreeRTOSConfig.h (see examples/config for one that fits), and lwipopts.h and btstack_config.h for the optional targets: set TPP_LINK_CONFIG_DIR to
 # the directory that holds them before the include (default: FREERTOS_CONFIG_FILE_DIRECTORY). The configuration needs a 32-bit tick count, task notifications,
 # INCLUDE_xTaskGetCurrentTaskHandle, and (for the optional targets) dynamic allocation, recursive mutexes, counting semaphores and timers.
-# Options (cache variables, set before the include): TPP_LINK_COUNTERS, TPP_LINK_CALLS, TPP_LINK_STREAM (as in link/CMakeLists.txt; public: every user sees the same
+# Options (cache variables, set before the include): TPP_LINK_COUNTERS, TPP_LINK_CALLS, TPP_LINK_STREAM, TPP_LINK_STREAMING (as in link/CMakeLists.txt; public: every user sees the same
 # values), TPP_LINK_BT_MAX_UNIT (the largest unit of the Bluetooth port, 20..514; HCI_ACL_PAYLOAD_SIZE of btstack_config.h must hold it + 7).
 # COMPILES ONLY: nothing of it has run on a board.
 if(TARGET tpp_link)
@@ -29,6 +29,10 @@ endif()
 option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md section 13)" ON)
 option(TPP_LINK_CALLS "Keep calls (REQUEST, REPLY, CANCEL)" ON)
 option(TPP_LINK_STREAM "Keep the stream binding (COBS frame), which a serial line needs" ON)
+option(TPP_LINK_STREAMING "Keep streaming calls (ITEM, END, RITEM, GRANT, RGRANT; needs calls)" ON)
+if(NOT TPP_LINK_CALLS)
+  set(TPP_LINK_STREAMING OFF) # streaming needs calls
+endif()
 set(TPP_LINK_BT_MAX_UNIT 244 CACHE STRING "The largest unit of the Bluetooth port, 20..514 (the ATT MTU offered is this + 3)")
 
 file(GLOB_RECURSE tpp_core_srcs CONFIGURE_DEPENDS "${tpp_link_dir}/src/tpp/*.c")
@@ -48,7 +52,7 @@ target_include_directories(tpp_link PUBLIC "${tpp_root}" "${tpp_link_dir}/includ
 target_link_libraries(tpp_link PUBLIC pico_stdlib FreeRTOS-Kernel PRIVATE pico_rand hardware_uart hardware_gpio hardware_irq)
 set_source_files_properties(${tpp_portable_srcs} PROPERTIES COMPILE_OPTIONS "-std=c11;-Wpedantic;${tpp_warn_opts}")
 set_source_files_properties(${tpp_pico_srcs} PROPERTIES COMPILE_OPTIONS "${tpp_warn_opts}")
-foreach(opt COUNTERS CALLS STREAM)
+foreach(opt COUNTERS CALLS STREAM STREAMING)
   target_compile_definitions(tpp_link PUBLIC TPP_LINK_${opt}=$<BOOL:${TPP_LINK_${opt}}>)
 endforeach()
 target_compile_definitions(tpp_link PUBLIC TPP_BT_PORT_MAX_UNIT=${TPP_LINK_BT_MAX_UNIT}u)

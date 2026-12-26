@@ -252,7 +252,8 @@ all of its memory, and its size is known at compile time.
 
 This misses the 8,192-byte goal of the specification, so the size check in CI fails
 until the goal or the code changes. Leave out what you don't use to make it smaller:
-`--//link:calls=false`, `--//link:stream=false` and `--//link:counters=false` in Bazel, or
+`--//link:calls=false`, `--//link:stream=false`, `--//link:streaming=false` (streaming calls: ITEM, END, RITEM,
+GRANT and RGRANT, 8 bytes more in each call entry; it needs calls) and `--//link:counters=false` in Bazel, or
 `-DTPP_LINK_CALLS=OFF` and so on in CMake.
 
 On a board, Link with its drivers, ports and board is part of an image that also holds ESP-IDF, FreeRTOS and the Bluetooth or Wi-Fi stack. The four images of the thermometer for the ESP32-S3:
