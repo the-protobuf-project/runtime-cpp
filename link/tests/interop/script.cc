@@ -1,0 +1,117 @@
+// Helpers of a scripted conversation; see script.h.
+#include "link/tests/interop/script.h"
+
+#include <climits>
+#include <utility>
+
+#include "link/tests/interop/lp.h"
+
+namespace tpp_interop {
+namespace {
+/// Joins the words of a line with single spaces.
+std::string Join(const std::vector<std::string>& w) {
+  std::string s;
+  for (const std::string& x : w) s += (s.empty() ? "" : " ") + x;
+  return s;
+}
+/// o with the stream windows of the two sides set from the caller's side.
+RunOptions WithWindows(RunOptions o, int caller, std::uint32_t window_caller, std::uint32_t window_callee) {
+  o.stream_window[caller] = window_caller;
+  o.stream_window[1 - caller] = window_callee;
+  return o;
+}
+}  // namespace
+
+std::string ItemHex(std::uint32_t n) {
+  const std::uint8_t b[2] = {static_cast<std::uint8_t>(n), static_cast<std::uint8_t>(3U * n)};
+  return ToHex(b, 2);
+}
+
+Script::Script(RunOptions o, std::uint32_t window_caller, std::uint32_t window_callee, int caller_side)
+    : caller(caller_side), callee(1 - caller_side), world(WithWindows(std::move(o), caller_side, window_caller, window_callee)) {}
+
+void Script::Absorb() {
+  if (world.dead()) Expect(false, world.error());
+}
+
+bool Script::Expect(bool cond, const std::string& what) {
+  if (!cond && fail_.empty()) fail_ = what;
+  return cond;
+}
+
+bool Script::Open() {
+  if (!world.Start()) return Absorb(), false;
+  return Expect(Until([this] { return world.open(0) && world.open(1); }), "the sessions did not open");
+}
+
+std::int32_t Script::Cmd(int side, const std::string& name, const std::string& rest) {
+  Reply r;
+  if (!world.Do(side, name + " " + std::to_string(world.now()) + (rest.empty() ? "" : " " + rest), &r)) return Absorb(), INT32_MIN;
+  return r.rc;
+}
+
+std::int32_t Script::Retry(int side, const std::string& name, const std::string& rest) {
+  std::int32_t rc = -1;
+  Until([&] { return (rc = Cmd(side, name, rest)) != -1; });
+  return rc;
+}
+
+bool Script::Until(const std::function<bool()>& pred, std::uint64_t ms) {
+  const std::uint64_t limit = world.now() + ms;
+  for (;;) {
+    if (!world.Settle(nullptr)) return Absorb(), false;
+    if (pred()) return true;
+    if (!world.Advance(limit)) return pred();
+  }
+}
+
+void Script::Quiet(std::uint64_t ms) {
+  const std::uint64_t limit = world.now() + ms;
+  do {
+    if (!world.Settle(nullptr)) return Absorb();
+  } while (world.Advance(limit));
+  if (!world.Settle(nullptr)) Absorb();
+}
+
+std::vector<std::string> Script::Lines(int side, const std::string& word) const {
+  std::vector<std::string> v;
+  for (const Seen& e : world.log()) {
+    if (e.side == side && e.w[0] == word) v.push_back(Join(e.w));
+  }
+  return v;
+}
+
+std::size_t Script::Count(int side, const std::string& prefix) const {
+  std::size_t n = 0;
+  for (const Seen& e : world.log()) n += e.side == side && Join(e.w).compare(0, prefix.size(), prefix) == 0 ? 1U : 0U;
+  return n;
+}
+
+std::uint64_t Script::When(int side, const std::string& prefix) const {
+  for (const Seen& e : world.log()) {
+    if (e.side == side && Join(e.w).compare(0, prefix.size(), prefix) == 0) return e.t;
+  }
+  return 0;
+}
+
+std::uint64_t Script::Counter(int side, unsigned v) {
+  Reply r;
+  std::uint64_t n = 0;
+  if (!world.Do(side, "counters", &r)) return Absorb(), 0;
+  if (r.answer.size() > v) (void)ParseU64(r.answer[v], &n);
+  return n;
+}
+
+std::uint32_t Script::Call(std::uint32_t tag, std::uint32_t deadline_ms, const std::string& hex) {
+  call_time = world.now();
+  const std::size_t before = Count(callee, "request ");
+  if (Cmd(caller, "call", "1 32 " + std::to_string(deadline_ms) + " " + std::to_string(tag) + " " + hex) != 0) return Expect(false, "the call was refused"), 0U;
+  if (!Until([&] { return Count(callee, "request ") > before; })) return Expect(false, "no request at the callee"), 0U;
+  const std::vector<std::string> lines = Lines(callee, "request");
+  const std::vector<std::string> w = Split(lines.back());
+  if (!Expect(w.size() == 6U && w[5] == hex && w[2] == "1" && w[3] == "32", "the request is not the call: " + lines.back())) return 0U;
+  std::uint64_t id = 0;
+  return ParseU64(w[1], &id) ? static_cast<std::uint32_t>(id) : 0U;
+}
+
+}  // namespace tpp_interop
