@@ -1,0 +1,213 @@
+# link
+
+The Link member of [runtime-cpp](../README.md): messages and calls between a device and
+anything else. This guide covers the transport factories, `Connect` and `Use`. The root README
+has the quick start; the headers are in [`include`](include), and
+[`functions.h`](include/tpp/link/functions.h) documents the C core.
+
+> **Status: draft.** The factories and the drivers are for a computer. They are tested on
+> macOS, and nothing has run on a real board. Nothing is published.
+
+## Connect and Use
+
+Every driver has two factories, and both return the same type: a `Connection` in C++ and a
+`tpp_link_conn` in C. Changing the transport changes one line.
+
+| | `Connect` | `Use` |
+| --- | --- | --- |
+| The transport | Opens what it needs and owns it: a socket, a tty device, or one end of a wire in memory. | Borrows what you already hold: a socket, an open descriptor, an end. |
+| Closing | Closes it. | Never closes it, and leaves it as it was. |
+| After a failure | Nothing stays open. | Nothing stays open. |
+
+The caller holds the storage, and nothing is allocated: a static `constinit Storage<L>` in C++,
+or a `tpp_link_conn` and aligned memory in C. After a failure, or a close, the storage is empty and
+can be used again.
+
+| Driver | C++ | C | The wire promises | Unit size |
+| --- | --- | --- | --- | --- |
+| UDP | `udp::Connect(storage, "ip:port", config, options)`, `udp::Use(storage, socket, config, options)` | `tpp_link_udp_connect`, `tpp_link_udp_use` | Whole units only | 1,400 bytes by default (`TPP_HOST_UDP_MTU`), 20 to 1,400 |
+| Serial | `serial::Connect(storage, "/dev/...", config, options)`, `serial::Use(storage, fd, config, options)` | `tpp_link_serial_connect`, `tpp_link_serial_use` | Order only; Link frames the stream | 128 bytes by default (`TPP_HOST_PTY_DEFAULT_MTU`), 20 to 65,535 |
+| Memory | `memory::Connect(storage, end, config, options)`, `memory::Use(storage, end, config, options)` | `tpp_link_memory_connect`, `tpp_link_memory_use` | What the wire is built to state; whole units by default | The unit size of the wire |
+
+The C++ factories are in `udp.hpp`, `serial.hpp` and `memory.hpp` under
+[`drivers`](drivers), and the C ones in the `connect.h` next to them. A serial link needs
+`Limits{... .stream = true}`; without it the factory answers `Unsupported`. In memory, `memory::Wire<Mtu>`
+holds the two queues, and `wire.a()` and `wire.b()` are its ends.
+
+### Options
+
+| Option | UDP | Serial | Memory | What it does |
+| --- | --- | --- | --- | --- |
+| `bind_address`, `bind_port` | yes | | | `Connect` only. The local IPv4 address (default 127.0.0.1) and port (default any). |
+| `mtu` | yes | yes | | The unit size the transport states. 0 is the default; out of range is `Unsupported`. |
+| `require` | yes | yes | yes | `TPP_LINK_T_ORDERED` and `TPP_LINK_T_RELIABLE` bits the link needs. A bit the transport lacks is `Unsupported`. |
+| `missing` | yes | yes | yes | Receives the bits that were required and are missing. |
+| `os_error` | yes | yes | | Receives `errno` when the result is `Io`. |
+
+In C the options are `tpp_link_{udp,serial,memory}_options`, written with
+`TPP_LINK_HEAD(...)` first; a null pointer takes the defaults.
+
+## Send, receive and pump
+
+The rest of the example works on the `Connection`: `->` reaches the link, and `pump(now)` moves
+bytes. This is the start of `Run` in [`examples/thermometer.cc`](examples/thermometer.cc), after
+a factory built `made_device` and `made_app`:
+
+```cpp
+int Run() {
+  Line line;
+  auto made_device = line.Device();
+  auto made_app = line.App();
+  if (!made_device || !made_app) return 1;
+  const Connection device = made_device.value(), app = made_app.value();
+
+  bool replied = false, read = false, acknowledged = false;
+  device->serve(kSetInterval, [](const Interval& want, Reply<Interval> reply) -> Status {
+    std::printf("device: interval is now %u ms\n", static_cast<unsigned>(want.ms));
+    return reply.ok(want) ? Status::Ok : Status::Busy;
+  });
+  app->on(kReading, [&read](const Reading& r) {
+    std::printf("app:    %.2f C\n", r.centi_c / 100.0);
+    read = true;
+  });
+```
+
+Each side gives its link time and bytes from one loop. Send only after `state() == State::Open`,
+and keep the `Call` that `call` returns: destroying it cancels the call. Here one loop drives both
+sides; on real hardware each side pumps its own link.
+
+```cpp
+const std::uint64_t now = NowMs();
+device.pump(now);
+app.pump(now);
+if (!sent && device->state() == State::Open && app->state() == State::Open) {
+  sent = true;
+  auto started = app->call(kSetInterval, Interval{500}, 1000, [&replied](const Outcome<Interval>& o) { replied = o.ok(); }, now);
+  if (!started) return 1;
+  call = std::move(started.value());
+  if (!device->publish(kReading, Reading{2150}, now, [&acknowledged](Rpc r) { acknowledged = r == Rpc::Ok; })) return 1;
+}
+```
+
+`pump` returns when to come back, in your milliseconds, and `UINT64_MAX` when only an event
+will wake the link.
+
+## In C
+
+`tpp_link_conn_memory_size(config)` is the number of bytes of memory a factory needs for
+a configuration, for any driver; it is 0 for an invalid configuration. Align the memory to
+`TPP_LINK_ALIGN` (8). A `tpp_link_conn` is 320 bytes on a 64-bit machine and 264 on a
+32-bit one.
+
+| Function | What it does |
+| --- | --- |
+| `tpp_link_conn_link(conn)` | The `tpp_link` of the connection, for every other `tpp_link_*` call. Null for an empty one. |
+| `tpp_link_conn_step(conn, now_ms, &next_ms)` | One step of the loop: the first step starts the handshake, then receive, tick and send. `next_ms` may be null. |
+| `tpp_link_conn_close(conn)` | Closes the link, then what `connect` opened, and zeroes the conn. Harmless on an empty conn and harmless twice. |
+
+Both ends step until the handshake is over, in `connect_test.cc` of the memory driver:
+
+```cpp
+bool Open(tpp_link_conn& a, tpp_link_conn& b, std::uint64_t& now) {
+  for (const std::uint64_t end = now + 200; now < end; now++) {
+    tpp_link_conn_step(&a, now, nullptr);
+    tpp_link_conn_step(&b, now, nullptr);
+    if (tpp_link_get_state(tpp_link_conn_link(&a)) == TPP_LINK_STATE_OPEN && tpp_link_get_state(tpp_link_conn_link(&b)) == TPP_LINK_STATE_OPEN) return true;
+  }
+  return false;
+}
+```
+
+## When it fails
+
+Nothing stays open, and the storage is empty. `tpp_link_*` returns the code, and the C++ factories
+return the `Status` of the same name.
+
+| `Status` | C code | When |
+| --- | --- | --- |
+| `InvalidArgument` | `TPP_LINK_E_INVALID_ARGUMENT` | A null or malformed address, a bad configuration, memory that is not aligned, a descriptor that is not of the right kind, an end above 1. |
+| | `TPP_LINK_E_ABI_MISMATCH` | An options or config structure with a wrong `struct_size` or `abi_version`. C only. |
+| | `TPP_LINK_E_BUFFER_TOO_SMALL` | The memory is smaller than `tpp_link_conn_memory_size`. C only. |
+| `Unsupported` | `TPP_LINK_E_UNSUPPORTED` | A required bit the transport lacks, a unit size out of range, or a byte stream without `Limits::stream`. |
+| `Io` | `TPP_LINK_E_IO` | The operating system refused to open the transport; `os_error` has `errno`. UDP and serial only. |
+| `BadState` | `TPP_LINK_E_BAD_STATE` | The storage is in use, or the end in memory is closed. |
+
+The tests that show each refusal are `factories_test.cc` in [`tests/factories`](tests/factories) and
+`connect_test.cc` in each driver. They also check that no descriptor leaks.
+
+## Closing
+
+`Connection::close()`, `Storage::release()`, the end of the storage and `tpp_link_conn_close` do the
+same: the link is asked to close, the CLOSE it hands out is offered to the transport once, and
+the transport is closed if `Connect` opened it. Nothing waits. If the transport refuses the
+unit, the CLOSE does not leave. Closing twice
+is harmless, and every copy of a `Connection` is closed with it. In
+`factories_test.cc`, the peer of a closing link over UDP, serial and memory sees the session end with
+`TPP_LINK_LOST_CLOSE`. There `a` is a `Connection` and `sa` its storage:
+
+```cpp
+a.close();  // asks the link to close and offers the CLOSE once: B hears it
+EXPECT_FALSE(a.open());
+EXPECT_FALSE(sa.in_use());
+```
+
+## Your own transport
+
+A transport needs `facts()`, `send(unit)` and `receive(buffer)`; `connected()` is optional. This one,
+from `open_test.cc` in [`tests/cpp`](tests/cpp), has no `connected()`, so the application calls `up` and
+`down` itself. `Port` is a transport of that test, in `rig.hpp`.
+
+```cpp
+struct Plain {  // a Transport without connected(): the application calls up and down
+  Port& p;
+  Facts facts() const { return p.facts(); }
+  Status send(std::span<const std::byte> u) { return p.send(u); }
+  Result<std::size_t> receive(std::span<std::byte> b) { return p.receive(b); }
+} ta{pa}, tb{pb};
+static_assert(Transport<Plain> && !ConnectionAware<Plain>);
+Link<kLimits> a(MakeConfig(), pa.facts()), b(MakeConfig(), pb.facts());
+EXPECT_ST(a.up(0x1111, 10), Ok);
+EXPECT_ST(b.up(0x2222, 10), Ok);
+for (std::uint64_t t = 10; t < 40; ++t) {
+  for (int i = 0; i < 20; ++i) a.pump(ta, t), b.pump(tb, t);
+}
+EXPECT_TRUE(a.state() == State::Open && b.state() == State::Open);
+```
+
+[`OpsTransport`](drivers/conn/conn.hpp) is the transport of every `Connection`: it wraps the
+operations that a driver bound in the storage. In C, a transport is a
+`tpp_link_transport_ops` ([`transport.h`](include/tpp/link/transport.h)); the parts a driver's
+factory is made of (`tpp_link_conn_begin`, `_bind`, `_finish` and `_fail`) are at the end of
+[`conn.h`](drivers/conn/conn.h).
+
+## Targets
+
+| What | Bazel | CMake |
+| --- | --- | --- |
+| The C core | `//link` | `tpp::link` |
+| The C++ API | `//link:cpp` | `tpp::link_cpp` |
+| The connection, in C | `//link/drivers/conn` | `tpp::link_conn` |
+| The connection, in C++ | `//link/drivers/conn:cpp` | `tpp::link_conn` with `tpp::link_cpp` |
+| UDP | `//link/drivers/udp` (C), `//link/drivers/udp:cpp` (C++) | `tpp::link_udp` |
+| Serial | `//link/drivers/serial` (C), `//link/drivers/serial:cpp` (C++) | `tpp::link_serial` |
+| Memory | `//link/drivers/memory` (C), `//link/drivers/memory:cpp` (C++) | `tpp::link_memory` |
+
+The example and its tests, one for each transport:
+
+```sh
+bazelisk run //link/examples:thermometer              # over UDP
+bazelisk run //link/examples:thermometer -- memory    # over a wire in memory
+bazelisk test //link/examples:thermometer_udp_test //link/examples:thermometer_memory_test
+ctest --test-dir build -R example_thermometer         # the same two in CMake
+```
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| [`include`](include) | The public headers. |
+| [`src`](src) | The C core. |
+| [`drivers`](drivers) | `udp`, `serial`, `memory`, and `conn` and `shared` that they build on. |
+| [`examples`](examples) | `thermometer.cc`, over UDP or in memory. |
+| [`tests`](tests) | The tests, including `factories`, which runs one body over the three drivers. |
+| [`benches`](benches), [`fuzz`](fuzz) | Benchmarks and fuzz checks. |
