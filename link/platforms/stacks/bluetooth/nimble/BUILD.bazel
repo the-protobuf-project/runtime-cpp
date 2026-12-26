@@ -28,3 +28,16 @@ tpp_cc_test(
     ],
 )
 
+# The sources that need ESP-IDF, for the component of a board to list (not built here).
+filegroup(
+    name = "idf_sources",
+    srcs = [
+        "events.c",
+        "notify.c",
+        "port.c",
+        "services.c",
+        "stack.h",
+        "start.c",
+        "state.h",
+    ],
+)
