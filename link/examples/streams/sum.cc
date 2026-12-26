@@ -23,6 +23,7 @@ int main() {
   // The device: adds every item, and replies when the caller closes the stream. The layer consumes each item that the handler returned Ok for.
   std::uint32_t total = 0;
   const Status served = device->serve(kSum, [&total](Incoming<Number>& in, Reply<Number> reply) -> Status {
+    if (in.step == Step::Start || in.step == Step::Ended) total = 0;  // the sum belongs to one call: a call that ended without a reply leaves none behind
     if (in.step == Step::Item) total += in.value->value;
     return in.step == Step::End ? reply.ok(Number{total}) : Status(Status::Ok);  // WouldBlock: the layer runs the end again when there is room
   });

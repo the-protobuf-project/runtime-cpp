@@ -210,7 +210,15 @@ constexpr BothStreamsMethod<Chunk, Row> kPipe{.id = 42, .channel = 3};          
 
 A send answers `WouldBlock` when there is no credit, and the `CanSend` event says when to try again. A handler that returns Ok for an item has taken it, and the layer
 gives the credit back; `in.keep()` holds it back until the application consumes. Streaming needs a window at both ends: with none, `serve` and `call` answer `Unsupported` and
-nothing is sent. One short program for each shape, over a wire in memory, with a test that runs it: [`link/examples/streams`](link/examples/streams) (`bazelisk run //link/examples:streams_sum`).
+nothing is sent.
+
+**A served call that ends without you.** The handler of a served stream (all three shapes) is also run with `Step::Ended` when the call ends and it did not end it: the caller cancelled
+(`in.status` is `Rpc::Cancelled`), the deadline passed (`Rpc::DeadlineExceeded`), or the session was lost or closed (`Rpc::Unavailable`). It is run once, it is the last step of the call,
+and it is never run after an accepted `finish()`, `fail()` or reply. Free what you kept for the call there (the `StreamReply`, an "active" flag, an item you hold with `keep()`):
+afterwards `send`, `finish` and `fail` of the `StreamReply` answer `NotFound`, and a `NotFound` from any of them also means the call is over. The caller needs nothing new: its done handler
+is always run once with the status that ended the call. Destroying the `Link` runs no handler.
+
+One short program for each shape, over a wire in memory, with a test that runs it: [`link/examples/streams`](link/examples/streams) (`bazelisk run //link/examples:streams_sum`).
 The API is in [api.md of the link repository](https://github.com/the-protobuf-project/link/blob/main/docs/api.md) (section 5.1).
 
 **Turning it off.** `Limits{.stream_window = 0}` turns it off for one link: no slot, and the peer is told it has no window. `--//link:streaming=false` in Bazel, or `-DTPP_LINK_STREAMING=OFF`

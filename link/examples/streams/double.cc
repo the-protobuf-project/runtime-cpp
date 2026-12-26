@@ -20,7 +20,7 @@ int main() {
   if (!wire.status() || !made_device || !made_app) return 1;
   Connection device = made_device.value(), app = made_app.value();
 
-  // The device answers each item with an item; Busy means "send it again" (no credit yet), and the end becomes the reply.
+  // The device keeps nothing per call, so it has nothing to free at Step::Ended (a call that was cancelled, expired or lost). It answers each item with an item; Busy means "send it again" (no credit yet), and the end becomes the reply.
   const Status served = device->serve(kDouble, [](Incoming<Number>& in, StreamReply<Number> out) -> Status {
     if (in.step == Step::Item) return out.send(Number{in.value->value * 2}).ok() ? Status(Status::Ok) : Status(Status::Busy);
     return in.step == Step::End ? out.finish() : Status(Status::Ok);

@@ -35,6 +35,7 @@ int main() {
   Serving serving;
   const Status served = device->serve(kCount, [&serving](Incoming<Number>& in, StreamReply<Number> out) -> Status {
     if (in.step == Step::Start) serving.out = out, serving.wanted = in.value->value;
+    if (in.step == Step::Ended) serving.out.reset();  // cancelled, expired or the session lost: the call is over, so Pump must not go on with it
     return Status::Ok;
   });
   if (!served) return 1;
