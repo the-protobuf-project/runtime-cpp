@@ -275,12 +275,12 @@ all of its memory, and its size is known at compile time.
 
 | Build of the core, GCC `-Os` | Code, streaming | Code, `--//link:streaming=false` |
 | --- | --- | --- |
-| Cortex-M4 | 21,439 bytes | 18,817 bytes |
-| Cortex-M4 with FPU | 21,431 bytes | 18,809 bytes |
-| RISC-V rv32imc | 28,511 bytes | 24,607 bytes |
+| Cortex-M4 | 21,447 bytes | 18,509 bytes |
+| Cortex-M4 with FPU | 21,439 bytes | 18,499 bytes |
+| RISC-V rv32imc | 28,517 bytes | 24,179 bytes |
 
-Streaming calls cost about 2,600 bytes of code on Cortex-M4 (3,900 on rv32imc) and no data or bss: the core has no static memory, and the counters of a stream live in the
-call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window.
+Streaming calls cost 2,938 bytes of code on Cortex-M4 (4,338 on rv32imc) and no data or bss: the core has no static memory, and the counters of a stream live in the
+call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window. A build without streaming still pays 72 bytes on Cortex-M4: 52 for the four public streaming functions that `functions.h` promises in every build (they answer `UNSUPPORTED`, and the linker drops each one that nothing calls) and about 20 for the configuration check that rejects a non-zero `stream_window`.
 
 These miss the 8,192-byte goal of the specification, so the size check in CI fails
 until the goal or the code changes. Leave out what you don't use to make it smaller:
