@@ -48,6 +48,7 @@ bool Sim<L>::Serve() {
       if (in.value->n != s->next) Fail("sum: item out of order or repeated", s->next, in.value->n);
       ++s->next, ++tally.req_items;
     }
+    if (in.step == Step::Ended) return s->used = false, Status(Status::Ok);  // cancelled, expired or lost: the call is over
     if (in.step == Step::Failed) return r.fail(in.status);
     if (in.step != Step::End) return Status::Ok;
     const Status st = r.ok(Item{s->next - 1});
@@ -61,6 +62,8 @@ bool Sim<L>::Serve() {
       s->out = out, s->wanted = in.value->n;
     } else if (in.step == Step::Failed) {
       return out.fail(in.status);
+    } else if (in.step == Step::Ended) {
+      if (Served* s = Find(in.call_id)) s->used = false;
     }
     return Status::Ok;
   });
@@ -68,6 +71,7 @@ bool Sim<L>::Serve() {
   const Status c = l.serve(kBoth, [this](Incoming<Item>& in, StreamReply<Item> out) -> Status {
     Served* s = in.step == Step::Start ? Make(in.call_id) : Find(in.call_id);
     if (s == nullptr) return Fail("both: a step of a call that never started", in.call_id, 0), Status(Status::Ok);
+    if (in.step == Step::Ended) return s->used = false, Status(Status::Ok);
     if (in.step == Step::Failed) return out.fail(in.status);
     if (in.step == Step::End) return out.finish();
     if (in.step != Step::Item) return Status::Ok;
