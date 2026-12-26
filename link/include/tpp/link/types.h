@@ -125,6 +125,9 @@ typedef struct tpp_link_peer_info {
     uint32_t schemas_equal;              /* 1 when the schema digests are equal */
     int32_t tx_codec, rx_codec;          /* codec id used in each direction, -1 for none */
     uint32_t reserved;                   /* zero; keeps the count of uint32_t members even */
+    /* appended in ABI 1.1; a caller whose struct_size ends before a field does not get it */
+    uint32_t stream_window;              /* the peer's W of spec.md section 3.4 (0 = it has no streaming); 0 until its HELLO was seen, and always 0 in a build without streaming */
+    uint32_t reserved2;                  /* zero; keeps the count of uint32_t members even */
 } tpp_link_peer_info;
 
 /** Event counts (spec.md section 3.6); uint32_t, wrap around, never reset by Link. */
@@ -161,7 +164,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_event) == 28, "event is 28 bytes on 32 bi
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_publish_args) == 36, "publish_args is 36 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_call_args) == 36, "call_args is 36 bytes on 32 bits");
 #endif
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_peer_info) == 48, "peer_info is 48 bytes on every target");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_peer_info) == 56, "peer_info is 56 bytes on every target (48 in ABI 1.0)");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_counters) == 152, "counters is 152 bytes on every target");
 
 #ifdef __cplusplus

@@ -111,6 +111,7 @@ int32_t tpp_link_get_peer_info(const tpp_link *l, tpp_link_peer_info *out) {
     p.schemas_equal = (l->session.flags & TPP_LINK_SF_SCHEMA_OK) != 0u ? 1u : 0u;
     p.tx_codec = l->session.tx_codec;
     p.rx_codec = l->session.rx_codec;
+    p.stream_window = TPP_LINK_STREAMING ? (uint32_t)l->session.peer_capabilities >> 4 : 0u;
     publish_out(out, out->struct_size, &p, TPP_LINK_SIZE(tpp_link_peer_info));
     return TPP_LINK_OK;
 }

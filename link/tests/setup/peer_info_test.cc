@@ -31,6 +31,7 @@ void ExpectCleared(Rig& r, std::uint32_t state) {
   EXPECT_EQ(i.schemas_equal, 0U);
   EXPECT_EQ(i.tx_codec, -1);
   EXPECT_EQ(i.rx_codec, -1);
+  EXPECT_EQ(i.stream_window, 0U);
 }
 
 // The sizes of a HELLO; nothing agreed by SETUP yet.
@@ -97,6 +98,34 @@ TEST(PeerInfo, OpenHasTheAgreementOfTheSetupExchange) {
   EXPECT_EQ(i.schemas_equal, 1U);
   EXPECT_EQ(i.tx_codec, TPP_LINK_CODEC_PROTOBUF);
   EXPECT_EQ(i.rx_codec, TPP_LINK_CODEC_PROTOBUF);
+}
+
+// ABI 1.1 appended the peer's stream_window; a build without streaming keeps no capability bits but RELIABLE, so it reads 0 there.
+TEST(PeerInfo, TheStreamWindowOfThePeerIsTheHighNibbleOfItsHello) {
+  RigConfig rc;
+  rc.peer_caps = 0x61;  // W = 6, RELIABLE
+  Rig r(rc);
+  EXPECT_EQ(Info(r).stream_window, 0U) << "no HELLO seen yet";
+  r.Open();
+  EXPECT_EQ(Info(r).stream_window, TPP_LINK_STREAMING ? 6U : 0U);
+  EXPECT_EQ(Info(r).reserved2, 0U);
+  EXPECT_EQ(r.Close(0), TPP_LINK_OK);
+  ExpectCleared(r, TPP_LINK_STATE_CLOSED);
+}
+
+// A caller of ABI 1.0 passes 48 bytes: it gets exactly those, and nothing after them is written.
+TEST(PeerInfo, ACallerOfAbi10GetsTheFirst48BytesOnly) {
+  Rig r;
+  r.Open();
+  tpp_link_peer_info i = {};
+  i.struct_size = 48;
+  i.abi_version = TPP_LINK_ABI_VERSION;
+  i.stream_window = i.reserved2 = 0xA5A5A5A5U;
+  ASSERT_EQ(tpp_link_get_peer_info(r.l(), &i), TPP_LINK_OK);
+  EXPECT_EQ(i.struct_size, 48U);
+  EXPECT_EQ(i.state, static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
+  EXPECT_EQ(i.stream_window, 0xA5A5A5A5U) << "outside the 48 bytes: not written";
+  EXPECT_EQ(i.reserved2, 0xA5A5A5A5U);
 }
 
 TEST(PeerInfo, ACloseClearsEverythingButTheState) {

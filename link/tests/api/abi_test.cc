@@ -23,7 +23,7 @@ TEST(Abi, SizesMatchApiSection3) {
   EXPECT_EQ(sizeof(tpp_link_event), k64 ? 32U : 28U);  // 1.0: 24 and 20; 1.1 appended arg2 and reserved
   EXPECT_EQ(sizeof(tpp_link_publish_args), k64 ? 48U : 36U);
   EXPECT_EQ(sizeof(tpp_link_call_args), k64 ? 48U : 36U);
-  EXPECT_EQ(sizeof(tpp_link_peer_info), 48U);
+  EXPECT_EQ(sizeof(tpp_link_peer_info), 56U);  // 1.0: 48; 1.1 appended stream_window and reserved2
   EXPECT_EQ(sizeof(tpp_link_counters), 152U);
   EXPECT_EQ(sizeof(tpp_link_transport_ops), k64 ? 40U : 28U);
   EXPECT_EQ(sizeof(tpp_link_codec), k64 ? 24U : 16U);
@@ -36,7 +36,8 @@ TEST(Abi, TheNamedSizesOf10AreTheSizesOfTodayAndAreTheMinimumsOfTheChecks) {
   EXPECT_EQ(offsetof(tpp_link_config, stream_window), static_cast<std::size_t>(TPP_LINK_CONFIG_SIZE_1_0));  // appended right after reserved
   EXPECT_EQ(sizeof(tpp_link_publish_args), static_cast<std::size_t>(TPP_LINK_PUBLISH_ARGS_SIZE_1_0));
   EXPECT_EQ(sizeof(tpp_link_call_args), static_cast<std::size_t>(TPP_LINK_CALL_ARGS_SIZE_1_0));
-  EXPECT_EQ(sizeof(tpp_link_peer_info), static_cast<std::size_t>(TPP_LINK_PEER_INFO_SIZE_1_0));
+  EXPECT_GT(sizeof(tpp_link_peer_info), static_cast<std::size_t>(TPP_LINK_PEER_INFO_SIZE_1_0));
+  EXPECT_EQ(offsetof(tpp_link_peer_info, stream_window), static_cast<std::size_t>(TPP_LINK_PEER_INFO_SIZE_1_0));  // appended right after reserved
   EXPECT_EQ(sizeof(tpp_link_counters), static_cast<std::size_t>(TPP_LINK_COUNTERS_SIZE_1_0));
   EXPECT_EQ(TPP_LINK_CONFIG_SIZE_1_0, k64 ? 136 : 108);
 }

@@ -115,7 +115,7 @@ int32_t tpp_link_ping(tpp_link *l, void *user, void (*on_result)(void *user, con
 /** The session state: TPP_LINK_STATE_*. A NULL link reads as CLOSED. */
 uint32_t tpp_link_get_state(const tpp_link *l);
 
-/** Fill out (the caller sets struct_size) with the agreed session facts; only the fields inside struct_size are written. */
+/** Fill out (the caller sets struct_size) with the agreed session facts, and since ABI 1.1 the peer's stream_window; only the fields inside struct_size are written. */
 int32_t tpp_link_get_peer_info(const tpp_link *l, tpp_link_peer_info *out);
 
 /** Fill out (the caller sets struct_size) with the counters; UNSUPPORTED with zeros when built with TPP_LINK_COUNTERS=0. */
