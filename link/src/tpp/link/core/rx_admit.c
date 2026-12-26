@@ -91,7 +91,7 @@ int tpp_link_rx_admit(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *h, 
     if (rc == TPP_LINK_E_INVALID_ARGUMENT) {
         return TPP_LINK_ADM_DROP;
     }
-    if (*status == (uint32_t)TPP_LINK_AS_ENDED) { /* step 8 of a stream message of a call that ended: answered OK, nothing delivered */
+    if (TPP_LINK_STREAMING && *status == (uint32_t)TPP_LINK_AS_ENDED) { /* step 8 of a stream message of a call that ended: answered OK, nothing delivered */
         *status = (uint32_t)TPP_LINK_AS_OK;
         return TPP_LINK_ADM_REFUSE; /* with status OK: refuse() consumes the seq and sends the final ACK OK, and counts nothing */
     }

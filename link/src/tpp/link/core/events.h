@@ -48,14 +48,18 @@ int32_t tpp_link_cnt_refused(tpp_link *l, uint32_t ack_status);
 /** Calls on_event(code, arg) if the application set one. Runs inside the in-callback guard. */
 int32_t tpp_link_ev_raise(tpp_link *l, uint32_t code, int32_t arg);
 
+#if TPP_LINK_STREAMING
+
 /** Like tpp_link_ev_raise with a second argument (tpp_link_event.arg2), for the events that need two values (STREAM_FAILED). */
 int32_t tpp_link_ev_raise2(tpp_link *l, uint32_t code, int32_t arg, int32_t arg2);
 
 /**
  * Runs the item handler of a direction (on_item when callee is 1, an ITEM at the callee; else on_ritem, an RITEM at the caller) inside the callback guard;
- * *result is its result, NO_HANDLER when there is none (or streaming is built out).
+ * *result is its result, NO_HANDLER when there is none.
  */
 int32_t tpp_link_ev_item(tpp_link *l, uint32_t callee, const tpp_link_item *it, int32_t *result);
+
+#endif
 
 /** Calls on_message for a delivered publish; *result is the handler's result (TPP_LINK_OK, E_BUSY, E_NO_HANDLER if none set, ...). */
 int32_t tpp_link_ev_message(tpp_link *l, const tpp_link_message *m, int32_t *result);

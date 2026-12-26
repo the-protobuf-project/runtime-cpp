@@ -50,7 +50,7 @@ int32_t tpp_link_hello_build(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *
     p.max_packet = l->kept.max_packet;
     p.max_message = l->kept.max_message;
     p.frag_window = l->kept.frag_window;
-    p.capabilities = (uint8_t)(((l->kept.transport_flags & TPP_LINK_T_RELIABLE) != 0u ? 1u : 0u) | ((uint32_t)l->kept.stream_window << 4));
+    p.capabilities = (uint8_t)(((l->kept.transport_flags & TPP_LINK_T_RELIABLE) != 0u ? 1u : 0u) | (TPP_LINK_STREAMING ? (uint32_t)l->kept.stream_window << 4 : 0u));
     p.names_count = l->kept.names_count;
     rc = tpp_link_pkt_put_hello(&p, out, cap, len);
     if (rc == TPP_LINK_OK) {

@@ -25,9 +25,9 @@ enum { TPP_LINK_AS_ENDED = 0x100 };
 /** Bits of tpp_link_stream.flags. END: the caller accepted its END, the callee received it. END_WAIT: the caller's END waits for the channel. GRANT_WAIT: a grant is pending. */
 enum { TPP_LINK_STF_END = 1, TPP_LINK_STF_END_WAIT = 2, TPP_LINK_STF_GRANT_WAIT = 4 };
 
-/** True for the five kinds of streaming, ITEM to RGRANT. */
+/** True for the five kinds of streaming, ITEM to RGRANT; always 0 with streaming built out, where the kinds 4 to 8 are as unknown as those above them. */
 static inline int tpp_link_strm_kind(uint32_t kind) {
-    return kind >= (uint32_t)TPP_LINK_KIND_ITEM && kind <= (uint32_t)TPP_LINK_KIND_RGRANT;
+    return TPP_LINK_STREAMING && kind >= (uint32_t)TPP_LINK_KIND_ITEM && kind <= (uint32_t)TPP_LINK_KIND_RGRANT;
 }
 
 #if TPP_LINK_STREAMING
