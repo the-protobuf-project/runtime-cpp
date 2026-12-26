@@ -87,6 +87,7 @@ LINK_CPP_HDRS = ["include/tpp/" + h for h in [
     "link/cpp/base.hpp",
     "link/cpp/base_core.hpp",
     "link/cpp/base_dispatch.hpp",
+    "link/cpp/base_stream.hpp",
     "link/cpp/call.hpp",
     "link/cpp/closure.hpp",
     "link/cpp/codec.hpp",

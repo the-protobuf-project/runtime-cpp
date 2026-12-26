@@ -13,6 +13,7 @@
 #include "tpp/link/cpp/base.hpp"
 #include "tpp/link/cpp/base_core.hpp"
 #include "tpp/link/cpp/base_dispatch.hpp"
+#include "tpp/link/cpp/base_stream.hpp"
 #include "tpp/link/cpp/call.hpp"
 #include "tpp/link/cpp/closure.hpp"
 #include "tpp/link/cpp/codec.hpp"

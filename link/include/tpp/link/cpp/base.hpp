@@ -97,6 +97,14 @@ class LinkBase {
   /** Answers a served call with status Ok or another status and the encoded v as its payload (the detail, when not Ok). */
   template <class T>
   Status reply(std::uint32_t call_id, Rpc status, const T& v);
+  /** Sends an item of the request stream of an issued call (tpp_link_send_item, spec.md section 7.7); the bytes are copied. WouldBlock: no credit or position; Ev::CanSend follows. */
+  Status send_item(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now);
+  /** Closes the request stream of an issued call with an END (tpp_link_end); it goes behind the last item. A second end is InvalidArgument. */
+  Status end(std::uint32_t call_id, std::uint64_t now);
+  /** Sends an item of the reply stream of a served call (tpp_link_send_ritem); the bytes are copied. Results as send_item. */
+  Status send_ritem(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now);
+  /** The application has taken n items of the incoming stream of a call (tpp_link_consume): the reply items at Side::Caller, the request items at Side::Callee. */
+  Status consume(Side side, std::uint32_t call_id, std::uint32_t n, std::uint64_t now);
   /**
    * Receive, tick, poll_send and send in one call (api.md section 5.1). Returns when to come back, in the caller's milliseconds
    * (UINT64_MAX: only an event). A unit the transport refuses (WouldBlock) is kept and sent first the next time. If the transport has

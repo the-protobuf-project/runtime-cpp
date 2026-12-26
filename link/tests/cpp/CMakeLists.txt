@@ -1,6 +1,6 @@
 # Tests of the C++20 layer (tpp/link.hpp). Added from link/tests/CMakeLists.txt.
 # With -DTPP_LINK_CALLS=OFF the two tests that are only about calls are not registered.
-set(tpp_cpp_tests flow_test limits_test open_test size_test stream_window_test topic_test)
+set(tpp_cpp_tests flow_test limits_test open_test size_test stream_raw_test stream_window_test topic_test)
 if(TPP_LINK_CALLS)
   list(APPEND tpp_cpp_tests call_cancel_test call_test)
 endif()
