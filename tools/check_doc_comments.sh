@@ -3,7 +3,7 @@
 # starts with /** , /*! , /// or //! and sits directly before the declaration,
 # or follows it on the same line with /**< or ///< . Function bodies, enum
 # bodies and include guards are skipped.
-# Usage: check_doc_comments.sh [headers...]   (default: every .h and .hpp)
+# Usage: check_doc_comments.sh [headers...]   (default: every .h and .hpp under src/, the library headers)
 set -euo pipefail
 
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -12,8 +12,8 @@ if [ "$#" -gt 0 ]; then
 else
   files=()
   while IFS= read -r f; do files+=("$f"); done < <(
-    cd "$root" && find . \( -name .git -o -name 'bazel-*' -o -name build -o -name third_party \) -prune -o \
-      -type f \( -name '*.h' -o -name '*.hpp' \) -print | sed 's|^\./||' | sort | sed "s|^|$root/|"
+    cd "$root" && find src \( -name .git -o -name 'bazel-*' -o -name build -o -name third_party \) -prune -o \
+      -type f \( -name '*.h' -o -name '*.hpp' \) -print | sort | sed "s|^|$root/|"
   )
 fi
 
@@ -42,7 +42,7 @@ check() {
       sub(/[ \t]*\/\/.*$/, "", line); sub(/[ \t]*\/\*.*\*\/$/, "", line)
       kind = kinds[sp]
       if (kind == "decl" && start) {
-        skip = (line ~ /^}/ || line ~ /^(public|private|protected):/ || line ~ /^using namespace/ || line ~ /^namespace[^{]*{$/ || line ~ /^extern "C" *{$/ || line ~ /^{/)
+        skip = (line ~ /^(TPP_LINK_STATIC_ASSERT|_Static_assert|static_assert)\(/ || line ~ /^}/ || line ~ /^(public|private|protected):/ || line ~ /^using namespace/ || line ~ /^namespace[^{]*{$/ || line ~ /^extern "C" *{$/ || line ~ /^{/)
         if (!skip && !doc && !trailing) printf("%s:%d: no doc comment: %s\n", FILENAME, NR, line)
         if (!skip) doc = 0
       }

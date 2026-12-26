@@ -1,0 +1,82 @@
+/**
+ * @file api_io.c
+ * Public entry points of the three loops (transport events, receive, tick, poll_send): the argument and ABI checks are done here;
+ * the work is delegated to the module that owns it, and until that module is written it answers TPP_LINK_E_UNSUPPORTED.
+ */
+#include <stddef.h>
+
+#include "tpp/link.h"
+#include "tpp/link/core/api.h"
+#include "tpp/link/core/hello.h"
+#include "tpp/link/core/layout.h"
+#include "tpp/link/core/receive.h"
+#include "tpp/link/core/scheduler.h"
+#include "tpp/link/core/timers.h"
+
+int32_t tpp_link_transport_up(tpp_link *l, uint32_t nonce, uint64_t now_ms) {
+    int32_t rc = tpp_link_api_enter(l, now_ms, 0u);
+    if (rc != TPP_LINK_OK) {
+        return rc;
+    }
+    return nonce == 0u ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_hello_up(l, nonce);
+}
+
+int32_t tpp_link_transport_down(tpp_link *l, uint64_t now_ms) {
+    int32_t rc = tpp_link_api_enter(l, now_ms, 0u);
+    return rc != TPP_LINK_OK ? rc : tpp_link_hello_down(l);
+}
+
+int32_t tpp_link_close(tpp_link *l, uint32_t reason, uint64_t now_ms) {
+    int32_t rc = tpp_link_api_enter(l, now_ms, 0u);
+    if (rc != TPP_LINK_OK) {
+        return rc;
+    }
+    return reason > 255u ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_hello_close(l, reason);
+}
+
+int32_t tpp_link_set_mtu(tpp_link *l, uint32_t mtu) {
+    if (l == NULL || tpp_link_cfg_mtu(&l->kept, mtu) != TPP_LINK_OK) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    return tpp_link_sched_set_mtu(l, mtu);
+}
+
+int32_t tpp_link_receive(tpp_link *l, const uint8_t *data, uint32_t len, uint64_t now_ms) {
+    int32_t rc = tpp_link_api_enter(l, now_ms, 0u);
+    if (rc != TPP_LINK_OK) {
+        return rc;
+    }
+    return (data == NULL && len > 0u) ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_rx_input(l, data, len);
+}
+
+int32_t tpp_link_tick(tpp_link *l, uint64_t now_ms) {
+    int32_t rc = tpp_link_api_enter(l, now_ms, 0u);
+    return rc != TPP_LINK_OK ? rc : tpp_link_timers_run(l);
+}
+
+uint64_t tpp_link_next_deadline(const tpp_link *l) {
+    uint32_t when;
+    if (l == NULL || tpp_link_timers_next(l, &when) != TPP_LINK_OK) {
+        return TPP_LINK_NO_DEADLINE;
+    }
+    return tpp_link_time_abs(l, when);
+}
+
+int32_t tpp_link_poll_send(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *out_len, uint64_t now_ms) {
+    int32_t rc;
+    if (out_len == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    *out_len = 0u;
+    rc = tpp_link_api_enter(l, now_ms, 0u);
+    if (rc != TPP_LINK_OK) {
+        return rc;
+    }
+    if (out == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (cap < tpp_link_cfg_wire_size(&l->kept, l->session.mtu)) {
+        return TPP_LINK_E_BUFFER_TOO_SMALL;
+    }
+    return tpp_link_sched_next(l, out, cap, out_len);
+}

@@ -1,0 +1,71 @@
+/**
+ * @file events.h
+ * Events and counters. This is the only module that calls an application callback (on_message, on_request, on_event and every
+ * on_result): it sets the in-callback flag around each call, so that receive, tick and the like answer BAD_STATE from inside one.
+ * It also holds the pending-loss mark by which a module below the session asks for a session loss.
+ * A stub returns TPP_LINK_E_UNSUPPORTED.
+ */
+#ifndef TPP_LINK_CORE_EVENTS_H_
+#define TPP_LINK_CORE_EVENTS_H_
+
+#include <stdint.h>
+
+#include "tpp/link.h"
+#include "tpp/link/core/state.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Counter ids: the index into the counters array, in the order of tpp_link_counters (spec.md sections 3.6 and 13). */
+enum {
+    TPP_LINK_C_PACKETS_IN = 0, TPP_LINK_C_PACKETS_OUT, TPP_LINK_C_RETRANSMITS, TPP_LINK_C_SESSIONS_OPENED,
+    TPP_LINK_C_SESSIONS_LOST, TPP_LINK_C_WOULD_BLOCK, TPP_LINK_C_CALLS_EXPIRED, TPP_LINK_C_HANDLER_BAD_RESULT,
+    TPP_LINK_C_BAD_FORMAT, TPP_LINK_C_BAD_TYPE, TPP_LINK_C_RESERVED_FLAG, TPP_LINK_C_TRUNCATED, TPP_LINK_C_BAD_VARINT,
+    TPP_LINK_C_BAD_FRAGMENT, TPP_LINK_C_BAD_HELLO, TPP_LINK_C_CRC, TPP_LINK_C_COBS, TPP_LINK_C_FRAME_TOO_LONG,
+    TPP_LINK_C_EMPTY_FRAME, TPP_LINK_C_OVERSIZE, TPP_LINK_C_NOT_ESTABLISHED, TPP_LINK_C_STALE_SEQ, TPP_LINK_C_GAP,
+    TPP_LINK_C_NO_SLOT, TPP_LINK_C_NO_CHANNEL, TPP_LINK_C_UNSOLICITED_ACK, TPP_LINK_C_BAD_ACK, TPP_LINK_C_PROTOCOL,
+    TPP_LINK_C_REFUSED_NOT_OPEN, TPP_LINK_C_REFUSED_UNKNOWN_ID, TPP_LINK_C_REFUSED_UNSUPPORTED, TPP_LINK_C_REFUSED_NO_HANDLER,
+    TPP_LINK_C_REFUSED_MALFORMED, TPP_LINK_C_REFUSED_TOO_LARGE, TPP_LINK_C_REFUSED_BUSY
+};
+TPP_LINK_STATIC_ASSERT((int)TPP_LINK_C_REFUSED_BUSY == (int)TPP_LINK_COUNTER_N - 1, "35 counters");
+
+/** Counts one occurrence of counter id (a TPP_LINK_C_* value); nothing when built with TPP_LINK_COUNTERS=0. */
+static inline void tpp_link_cnt_inc(tpp_link *l, uint32_t id) {
+#if TPP_LINK_COUNTERS
+    if (id < (uint32_t)TPP_LINK_COUNTER_N) {
+        l->counters[id] += 1u;
+    }
+#else
+    (void)l;
+    (void)id;
+#endif
+}
+
+/** Counts the refused status of a final ACK status 1..7 (BUSY, TOO_LARGE, UNKNOWN_ID, UNSUPPORTED, NOT_OPEN, NO_HANDLER, MALFORMED). */
+int32_t tpp_link_cnt_refused(tpp_link *l, uint32_t ack_status);
+
+/** Calls on_event(code, arg) if the application set one. Runs inside the in-callback guard. */
+int32_t tpp_link_ev_raise(tpp_link *l, uint32_t code, int32_t arg);
+
+/** Calls on_message for a delivered publish; *result is the handler's result (TPP_LINK_OK, E_BUSY, E_NO_HANDLER if none set, ...). */
+int32_t tpp_link_ev_message(tpp_link *l, const tpp_link_message *m, int32_t *result);
+
+/** Calls on_request for a delivered REQUEST; *result is the handler's result; NO_HANDLER if none is set. */
+int32_t tpp_link_ev_request(tpp_link *l, const tpp_link_request *r, int32_t *result);
+
+/** Calls an on_result (NULL is skipped) with a result built from the arguments; payload only when status is 0. */
+int32_t tpp_link_ev_result(tpp_link *l, tpp_link_result_fn on_result, void *user, uint32_t call_id, uint32_t status,
+                           const uint8_t *payload, uint32_t payload_len);
+
+/** Marks that the session must be lost with cause (a TPP_LINK_LOST_* value, or 0 for none). The entry point acts on it. */
+int32_t tpp_link_ev_request_loss(tpp_link *l, uint32_t cause);
+
+/** Reads and clears the pending-loss mark; *cause is the cause, NOT_FOUND when none is pending. */
+int32_t tpp_link_ev_take_loss(tpp_link *l, uint32_t *cause);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_LINK_CORE_EVENTS_H_ */

@@ -1,0 +1,87 @@
+/**
+ * @file chan_tx.h
+ * Channel send: transmit slots, the acknowledged message in flight (spec.md section 14.2), progress and final ACKs at the sender
+ * (section 6.3), retransmission timers (section 6.4), BUSY resends (section 6.6) and the packet that each channel offers next
+ * (section 6.1). It never calls upward: a finished message is reported through tpp_link_tx_done to the pipeline.
+ * A stub returns TPP_LINK_E_UNSUPPORTED.
+ */
+#ifndef TPP_LINK_CORE_CHAN_TX_H_
+#define TPP_LINK_CORE_CHAN_TX_H_
+
+#include <stdint.h>
+
+#include "tpp/link.h"
+#include "tpp/link/core/packet.h"
+#include "tpp/link/core/state.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** A message to be sent. payload is copied into a transmit slot (channel 0: its own 64-byte slot). */
+typedef struct tpp_link_tx_req {
+    const uint8_t *payload;            /* copied */
+    void *user;                        /* kept for on_result */
+    tpp_link_result_fn on_result;      /* kept; may be NULL */
+    uint32_t payload_len;              /* bytes at payload */
+    uint16_t id, call_id;              /* message header fields */
+    uint8_t channel, kind, ackreq;     /* kind: TPP_LINK_KIND_* or TPP_LINK_OP_* */
+    uint8_t status, call_index;        /* REPLY status; index of the issued call this REQUEST belongs to */
+} tpp_link_tx_req;
+
+/** The end of one own message: its final ACK status and what was kept with it, to be reported by the pipeline. */
+typedef struct tpp_link_tx_done {
+    void *user;                        /* from the request */
+    tpp_link_result_fn on_result;      /* from the request */
+    uint16_t id, call_id;              /* from the request */
+    uint8_t channel, kind, ackreq;     /* from the request */
+    uint8_t status, call_index;        /* final ACK status 0..15; call_index from the request */
+    uint8_t cancel;                    /* 1 when the message was a CANCEL built from a call entry */
+} tpp_link_tx_done;
+
+/**
+ * Accepts a message into a transmit slot and gives it the next seq of its space. WOULD_BLOCK (counted) when the channel has an
+ * acknowledged message in flight (a message in BusyWait or a call cancelled with its CANCEL not yet taken included) or no slot is
+ * free; TOO_LARGE above min(peer max_message, own slot size) or 64 on channel 0. *slot is the slot used.
+ */
+int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slot);
+
+/** Queues the CANCEL of issued call call_index on channel; it needs no slot and takes the in-flight position when free (spec.md section 7.4). */
+int32_t tpp_link_chtx_queue_cancel(tpp_link *l, uint32_t channel, uint32_t call_index);
+
+/** Drops a message that is queued and not yet taken (a call cancelled before its REQUEST was sent) and frees its slot. */
+int32_t tpp_link_chtx_drop(tpp_link *l, uint32_t slot);
+
+/**
+ * Builds the next DATA packet of the lowest-numbered channel that has one ready (spec.md section 5.5, item 4): a due retransmission,
+ * the best-effort message, then the first pass of the acknowledged one, within the fragment window. The packet is written before
+ * framing; arms the retransmission timer; frees a best-effort slot with its last packet. NOT_FOUND when nothing is ready.
+ */
+int32_t tpp_link_chtx_build(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *len);
+
+/**
+ * Handles an ACK packet (spec.md section 6.3). A final ACK that completes the message fills *done and returns OK; a progress ACK
+ * or a BUSY (the slot is kept, the BUSY timer started) returns NOT_FOUND with nothing to report. Drops are counted.
+ */
+int32_t tpp_link_chtx_on_ack(tpp_link *l, const tpp_link_pkt *ack, tpp_link_tx_done *done);
+
+/**
+ * Runs the timer of channel if due: retransmit from the acked offset with a doubled timeout, resend after BUSY as a new message, or
+ * (retries used up) ask for the session loss with TPP_LINK_LOST_RETRIES. A message that ended is reported in *done (else NOT_FOUND).
+ */
+int32_t tpp_link_chtx_on_timer(tpp_link *l, uint32_t channel, tpp_link_tx_done *done);
+
+/** The earliest retransmission or BUSY timer, in wrapping milliseconds; NOT_FOUND when none runs. */
+int32_t tpp_link_chtx_deadline(const tpp_link *l, uint32_t *when);
+
+/** True (OK) when the channel has no acknowledged message in flight and a slot is free; WOULD_BLOCK otherwise (for CAN_SEND events). */
+int32_t tpp_link_chtx_can_send(const tpp_link *l, uint32_t channel);
+
+/** Frees every slot and clears every sender state; reports nothing (the message layer fails its entries itself). */
+int32_t tpp_link_chtx_clear(tpp_link *l);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_LINK_CORE_CHAN_TX_H_ */

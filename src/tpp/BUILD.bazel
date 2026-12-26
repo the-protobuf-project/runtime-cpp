@@ -1,0 +1,191 @@
+"""The Link C core: one library per module group, so that a program links only what it needs.
+
+Layers, from the bottom: link (public headers), link_state (internal state and layout), link_events, link_frame,
+link_packet, link_data (channels, messages, calls), link_session (HELLO, SETUP, names), link_io (receive pipeline,
+scheduler, timers) and tpp_link (the public entry points; depend on this one). The data modules never call the
+session; the session and the pipeline call the data modules.
+"""
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//bazel:defs.bzl", "tpp_c_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# Counters of spec.md section 13: bazel build --//src/tpp:counters=false drops them from the state.
+bool_flag(
+    name = "counters",
+    build_setting_default = True,
+)
+
+config_setting(
+    name = "counters_off",
+    flag_values = {":counters": "False"},
+)
+
+_PUBLIC_HEADERS = [
+    "link.h",
+    "link/codes.h",
+    "link/functions.h",
+    "link/transport.h",
+    "link/types.h",
+    "link_transport.h",
+]
+
+# The public headers of api.md sections 2, 3 and 7. Include "tpp/link.h".
+tpp_c_library(
+    name = "link",
+    hdrs = _PUBLIC_HEADERS,
+    includes = [".."],
+)
+
+# The same files, for tests that read them as data (the header compile check).
+filegroup(
+    name = "public_headers",
+    srcs = _PUBLIC_HEADERS + ["link_typed.h"],
+)
+
+# api.md section 2.1: static inline helpers; not part of the core.
+tpp_c_library(
+    name = "link_typed",
+    hdrs = ["link_typed.h"],
+    includes = [".."],
+    deps = [":link"],
+)
+
+# The internal state, its layout and the shared limits. Header only. TPP_LINK_COUNTERS is set for every dependent.
+tpp_c_library(
+    name = "link_state",
+    hdrs = [
+        "link/core/api.h",
+        "link/core/layout.h",
+        "link/core/limits.h",
+        "link/core/mem.h",
+        "link/core/state.h",
+    ],
+    defines = select({
+        ":counters_off": ["TPP_LINK_COUNTERS=0"],
+        "//conditions:default": ["TPP_LINK_COUNTERS=1"],
+    }),
+    includes = [".."],
+    deps = [":link"],
+)
+
+# Events (the only callers of application callbacks) and counters.
+tpp_c_library(
+    name = "link_events",
+    srcs = ["link/core/events.c"],
+    hdrs = ["link/core/events.h"],
+    deps = [":link_state"],
+)
+
+# CRC-32 and COBS: needed by stream and unordered bindings.
+tpp_c_library(
+    name = "link_frame",
+    srcs = [
+        "link/frame/cobs.c",
+        "link/frame/crc32.c",
+    ],
+    hdrs = [
+        "link/frame/cobs.h",
+        "link/frame/crc32.h",
+    ],
+    deps = [":link_state"],
+)
+
+# Packet and message-header encode and decode; pure functions.
+tpp_c_library(
+    name = "link_packet",
+    srcs = ["link/core/packet.c"],
+    hdrs = ["link/core/packet.h"],
+    deps = [
+        ":link_events",
+        ":link_state",
+    ],
+)
+
+# Channels, messages and calls: one group, the modules call each other.
+tpp_c_library(
+    name = "link_data",
+    srcs = [
+        "link/core/calls_in.c",
+        "link/core/calls_out.c",
+        "link/core/chan_rx.c",
+        "link/core/chan_tx.c",
+        "link/core/messages.c",
+    ],
+    hdrs = [
+        "link/core/calls_in.h",
+        "link/core/calls_out.h",
+        "link/core/chan_rx.h",
+        "link/core/chan_tx.h",
+        "link/core/messages.h",
+    ],
+    deps = [
+        ":link_events",
+        ":link_packet",
+        ":link_state",
+    ],
+)
+
+# The session: HELLO, SETUP, names, codecs, session lost.
+tpp_c_library(
+    name = "link_session",
+    srcs = [
+        "link/core/hello.c",
+        "link/core/setup.c",
+    ],
+    hdrs = [
+        "link/core/hello.h",
+        "link/core/setup.h",
+    ],
+    deps = [
+        ":link_data",
+        ":link_events",
+        ":link_packet",
+        ":link_state",
+    ],
+)
+
+# The receive pipeline, the send scheduler and the timers.
+tpp_c_library(
+    name = "link_io",
+    srcs = [
+        "link/core/receive.c",
+        "link/core/scheduler.c",
+        "link/core/timers.c",
+    ],
+    hdrs = [
+        "link/core/receive.h",
+        "link/core/scheduler.h",
+        "link/core/timers.h",
+    ],
+    deps = [
+        ":link_data",
+        ":link_events",
+        ":link_frame",
+        ":link_packet",
+        ":link_session",
+        ":link_state",
+    ],
+)
+
+# The core: the public entry points. Link this one.
+tpp_c_library(
+    name = "tpp_link",
+    srcs = [
+        "link/core/api.c",
+        "link/core/api_cfg.c",
+        "link/core/api_io.c",
+        "link/core/api_msg.c",
+    ],
+    deps = [
+        ":link",
+        ":link_data",
+        ":link_events",
+        ":link_frame",
+        ":link_io",
+        ":link_packet",
+        ":link_session",
+        ":link_state",
+    ],
+)

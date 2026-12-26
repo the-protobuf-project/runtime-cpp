@@ -1,0 +1,50 @@
+/**
+ * @file cobs.h
+ * COBS framing for stream bindings (spec.md section 4.4): the canonical encoder, a decoder that accepts any valid input,
+ * and the byte-wise frame splitter that fills the stream frame buffer. Linked only by stream bindings.
+ * Functions return TPP_LINK_OK, or TPP_LINK_E_* (a stub: UNSUPPORTED).
+ */
+#ifndef TPP_LINK_FRAME_COBS_H_
+#define TPP_LINK_FRAME_COBS_H_
+
+#include <stdint.h>
+
+#include "tpp/link.h"
+#include "tpp/link/core/state.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Results of tpp_link_cobs_stream_push: nothing yet, a frame is in the buffer, an empty frame, a frame that overflowed. */
+enum { TPP_LINK_STREAM_MORE = 0, TPP_LINK_STREAM_FRAME = 1, TPP_LINK_STREAM_EMPTY = 2, TPP_LINK_STREAM_TOO_LONG = 3 };
+
+/** Fmax of spec.md section 4.4: the longest COBS frame (without the delimiter) of n content bytes, n + ceil(n/254). */
+static inline uint32_t tpp_link_cobs_fmax(uint32_t n) {
+    return n + (n + 253u) / 254u;
+}
+
+/**
+ * Encodes len bytes (the packet, then the CRC trailer when there is one) into out, canonical form, without the delimiter.
+ * BUFFER_TOO_SMALL when cap is below the encoded size; *out_len is the encoded size.
+ */
+int32_t tpp_link_cobs_encode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len);
+
+/**
+ * Decodes one frame (no delimiter, len >= 1). in and out may be the same buffer (decoding in place). INVALID_ARGUMENT for a code
+ * of 0 or a block that runs past the end (the caller counts drop_cobs); BUFFER_TOO_SMALL when cap is too small.
+ */
+int32_t tpp_link_cobs_decode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len);
+
+/**
+ * Feeds one byte of a stream (spec.md section 4.4). A byte other than 0 is appended to buf (capacity fmax; one more sets the
+ * overflow flag and is dropped); a 0 ends the frame. *result is a TPP_LINK_STREAM_* value; on FRAME, d->frame_len bytes are in buf
+ * and the decoder is ready for the next frame once the caller has read them.
+ */
+int32_t tpp_link_cobs_stream_push(tpp_link_decoder *d, uint8_t *buf, uint32_t fmax, uint8_t byte, uint32_t *result);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_LINK_FRAME_COBS_H_ */

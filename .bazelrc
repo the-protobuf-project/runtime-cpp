@@ -12,7 +12,7 @@ try-import %workspace%/user.bazelrc
 # Hermetic LLVM (sanitizers, libFuzzer, clang-tidy): bazel test --config=hermetic //...
 build:hermetic --extra_toolchains=@llvm_toolchain//:all
 
-# Embedded targets: bazel build --config=cortex_m4 //placeholder:core
+# Embedded targets: bazel build --config=cortex_m4 //src/tpp:tpp_link
 build:cortex_m4 --extra_toolchains=@arm_none_eabi//toolchain:all
 build:cortex_m4 --platforms=//platforms:cortex_m4
 build:cortex_m4f --extra_toolchains=@arm_none_eabi//toolchain:all
@@ -30,7 +30,7 @@ build:ubsan --features=ubsan
 build:ubsan --copt=-fno-sanitize-recover=undefined
 build:ubsan --strip=never
 
-# libFuzzer with ASan: bazel run --config=fuzz //placeholder:placeholder_fuzz_run
+# libFuzzer with ASan: bazel run --config=fuzz //path/to:a_fuzz_target_run (no fuzz target exists yet)
 build:fuzz --@rules_fuzzing//fuzzing:cc_engine=@rules_fuzzing//fuzzing/engines:libfuzzer
 build:fuzz --@rules_fuzzing//fuzzing:cc_engine_instrumentation=libfuzzer
 build:fuzz --@rules_fuzzing//fuzzing:cc_engine_sanitizer=asan

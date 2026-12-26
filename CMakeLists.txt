@@ -39,22 +39,94 @@ if(TPP_WERROR)
   target_compile_options(tpp_warnings INTERFACE -Werror)
 endif()
 
-# The C core: no allocation, no operating system calls.
-add_library(tpp_placeholder_core STATIC placeholder/placeholder.c)
-target_include_directories(tpp_placeholder_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(tpp_placeholder_core PRIVATE tpp_warnings)
+option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md section 13)" ON)
+set(TPP_LINK_VECTORS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../link/vectors" CACHE PATH "Directory of the tpp_link *.linkvec test vectors")
 
-# The header-only C++ API over the C ABI.
-add_library(tpp_placeholder_cpp INTERFACE)
-target_include_directories(tpp_placeholder_cpp INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(tpp_placeholder_cpp INTERFACE tpp_placeholder_core)
-target_compile_options(tpp_placeholder_cpp INTERFACE
-  $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
-  $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>)
+set(tpp_src "${CMAKE_CURRENT_SOURCE_DIR}/src/tpp")
+if(TPP_LINK_COUNTERS)
+  set(tpp_counters_value 1)
+else()
+  set(tpp_counters_value 0)
+endif()
+
+# The public headers (api.md sections 2, 3 and 7) and the typed helpers; include "tpp/link.h".
+add_library(tpp_link_headers INTERFACE)
+target_include_directories(tpp_link_headers INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+add_library(tpp_link_typed INTERFACE)
+target_link_libraries(tpp_link_typed INTERFACE tpp_link_headers)
+
+# One C library per module group, as in src/tpp/BUILD.bazel. The data modules never call the session.
+function(tpp_core_group name)
+  cmake_parse_arguments(G "" "" "SOURCES;DEPS" ${ARGN})
+  add_library(${name} STATIC ${G_SOURCES})
+  target_link_libraries(${name} PUBLIC ${G_DEPS} PRIVATE tpp_warnings)
+endfunction()
+
+# The internal state, its layout and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
+add_library(tpp_link_state INTERFACE)
+target_link_libraries(tpp_link_state INTERFACE tpp_link_headers)
+target_compile_definitions(tpp_link_state INTERFACE TPP_LINK_COUNTERS=${tpp_counters_value})
+
+tpp_core_group(tpp_link_events SOURCES "${tpp_src}/link/core/events.c" DEPS tpp_link_state)
+tpp_core_group(tpp_link_frame SOURCES "${tpp_src}/link/frame/cobs.c" "${tpp_src}/link/frame/crc32.c" DEPS tpp_link_state)
+tpp_core_group(tpp_link_packet SOURCES "${tpp_src}/link/core/packet.c" DEPS tpp_link_events tpp_link_state)
+tpp_core_group(tpp_link_data
+  SOURCES "${tpp_src}/link/core/calls_in.c" "${tpp_src}/link/core/calls_out.c" "${tpp_src}/link/core/chan_rx.c"
+          "${tpp_src}/link/core/chan_tx.c" "${tpp_src}/link/core/messages.c"
+  DEPS tpp_link_events tpp_link_packet tpp_link_state)
+tpp_core_group(tpp_link_session
+  SOURCES "${tpp_src}/link/core/hello.c" "${tpp_src}/link/core/setup.c"
+  DEPS tpp_link_data tpp_link_events tpp_link_packet tpp_link_state)
+tpp_core_group(tpp_link_io
+  SOURCES "${tpp_src}/link/core/receive.c" "${tpp_src}/link/core/scheduler.c" "${tpp_src}/link/core/timers.c"
+  DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_packet tpp_link_session tpp_link_state)
+
+# The core: the public entry points. Link this one.
+tpp_core_group(tpp_link
+  SOURCES "${tpp_src}/link/core/api.c" "${tpp_src}/link/core/api_cfg.c" "${tpp_src}/link/core/api_io.c"
+          "${tpp_src}/link/core/api_msg.c"
+  DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_io tpp_link_packet tpp_link_session tpp_link_state)
 
 if(TPP_BUILD_TESTS)
   enable_testing()
-  add_executable(placeholder_smoke_test placeholder/placeholder_smoke_test.cc)
-  target_link_libraries(placeholder_smoke_test PRIVATE tpp_placeholder_cpp tpp_warnings)
-  add_test(NAME placeholder_smoke_test COMMAND placeholder_smoke_test)
+
+  # googletest when it is installed; otherwise a small stand-in that runs the same tests.
+  find_package(GTest QUIET)
+  if(GTest_FOUND)
+    set(tpp_gtest GTest::gtest_main)
+    message(STATUS "tests: googletest")
+  else()
+    add_library(tpp_minigtest STATIC tests/minigtest/gtest_main.cc)
+    target_include_directories(tpp_minigtest PUBLIC tests/minigtest)
+    set(tpp_gtest tpp_minigtest)
+    message(STATUS "tests: googletest not found, using tests/minigtest")
+  endif()
+
+  foreach(t abi_test config_test validation_test lifecycle_test entry_test layout_test)
+    add_executable(${t} tests/${t}.cc)
+    target_include_directories(${t} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_compile_options(${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
+    target_link_libraries(${t} PRIVATE tpp_link tpp_link_typed ${tpp_gtest} tpp_warnings)
+    add_test(NAME ${t} COMMAND ${t})
+  endforeach()
+
+  # The tpp_link dependency: every vector file opens and is not empty.
+  file(GLOB tpp_vector_files "${TPP_LINK_VECTORS_DIR}/*.linkvec")
+  if(tpp_vector_files)
+    add_executable(link_vectors_test tests/link_vectors_test.cc)
+    target_link_libraries(link_vectors_test PRIVATE tpp_warnings)
+    add_test(NAME link_vectors_test COMMAND link_vectors_test ${tpp_vector_files})
+  else()
+    message(WARNING "no *.linkvec files in ${TPP_LINK_VECTORS_DIR}: link_vectors_test is not built")
+  endif()
+
+  # Repository checks (they need bash, a C compiler and nm).
+  set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")
+  add_test(NAME headers_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_headers.sh" "${CMAKE_CURRENT_SOURCE_DIR}")
+  set_tests_properties(headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")
+  add_test(NAME line_limit COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_line_limit.sh")
+  add_test(NAME doc_comments COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_doc_comments.sh")
+  add_test(NAME no_alloc COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_no_alloc.sh"
+    $<TARGET_FILE:tpp_link> $<TARGET_FILE:tpp_link_io> $<TARGET_FILE:tpp_link_session> $<TARGET_FILE:tpp_link_data>
+    $<TARGET_FILE:tpp_link_packet> $<TARGET_FILE:tpp_link_frame> $<TARGET_FILE:tpp_link_events>)
 endif()

@@ -1,0 +1,83 @@
+"""Tests of the Link core scaffold: googletest on the public ABI and on what is implemented."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
+
+package(default_visibility = ["//visibility:private"])
+
+cc_library(
+    name = "support",
+    testonly = True,
+    hdrs = ["support.h"],
+    deps = ["//src/tpp:link"],
+)
+
+tpp_cc_test(
+    name = "abi_test",
+    srcs = ["abi_test.cc"],
+    deps = [
+        ":support",
+        "//src/tpp:link_typed",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+tpp_cc_test(
+    name = "config_test",
+    srcs = ["config_test.cc"],
+    deps = [
+        ":support",
+        "//src/tpp:link_state",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+tpp_cc_test(
+    name = "validation_test",
+    srcs = ["validation_test.cc"],
+    deps = [
+        ":support",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+tpp_cc_test(
+    name = "lifecycle_test",
+    srcs = ["lifecycle_test.cc"],
+    deps = [
+        ":support",
+        "//src/tpp:link_events",
+        "//src/tpp:link_state",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+tpp_cc_test(
+    name = "entry_test",
+    srcs = ["entry_test.cc"],
+    deps = [
+        ":support",
+        "//src/tpp:link_state",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+tpp_cc_test(
+    name = "layout_test",
+    srcs = ["layout_test.cc"],
+    deps = [
+        ":support",
+        "//src/tpp:link_state",
+        "//src/tpp:tpp_link",
+    ],
+)
+
+# Proves the tpp_link dependency is wired: every file of @tpp_link//vectors:vectors opens and is not empty.
+cc_test(
+    name = "link_vectors_test",
+    srcs = ["link_vectors_test.cc"],
+    args = ["$(rootpaths @tpp_link//vectors:vectors)"],
+    cxxopts = CXX_OPTS,
+    data = ["@tpp_link//vectors"],
+)

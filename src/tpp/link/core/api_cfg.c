@@ -1,0 +1,144 @@
+/**
+ * @file api_cfg.c
+ * Implemented: the checks every entry point makes, the validation of a configuration and the arithmetic of the block layout.
+ */
+#include "tpp/link/core/api.h"
+
+#include "tpp/link/core/layout.h"
+#include "tpp/link/core/mem.h"
+#include "tpp/link/frame/cobs.h"
+
+/** Transport fact bits this version knows. */
+#define KNOWN_FLAGS (TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE)
+
+int32_t tpp_link_head_check(uint32_t struct_size, uint32_t abi_version, uint32_t min_size) {
+    if ((abi_version >> 16) != (TPP_LINK_ABI_VERSION >> 16) || struct_size < min_size) {
+        return TPP_LINK_E_ABI_MISMATCH;
+    }
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_api_enter(tpp_link *l, uint64_t now_ms, uint32_t in_callback_ok) {
+    if (l == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if ((l->session.flags & TPP_LINK_SF_IN_CALLBACK) != 0u && in_callback_ok == 0u) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    tpp_link_time_set(l, now_ms);
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_cfg_crc(const tpp_link_kept *k) {
+    return (k->transport_flags & (TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) != (TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED);
+}
+
+int32_t tpp_link_cfg_stream(const tpp_link_kept *k) {
+    return (k->transport_flags & TPP_LINK_T_BOUNDARIES) == 0u;
+}
+
+int32_t tpp_link_cfg_mtu(const tpp_link_kept *k, uint32_t mtu) {
+    uint32_t least = (uint32_t)TPP_LINK_MIN_PACKET;
+    if (tpp_link_cfg_crc(k) != 0 && tpp_link_cfg_stream(k) == 0) {
+        least += (uint32_t)TPP_LINK_CRC_BYTES; /* a datagram unit holds the packet and the trailer */
+    }
+    return (mtu >= least && mtu <= (uint32_t)TPP_LINK_MAX_PACKET) ? TPP_LINK_OK : TPP_LINK_E_INVALID_ARGUMENT;
+}
+
+uint32_t tpp_link_cfg_wire_size(const tpp_link_kept *k, uint32_t mtu) {
+    uint32_t n;
+    if (tpp_link_cfg_stream(k) == 0) {
+        return mtu;
+    }
+    n = mtu + (tpp_link_cfg_crc(k) != 0 ? (uint32_t)TPP_LINK_CRC_BYTES : 0u);
+    return 1u + tpp_link_cobs_fmax(n) + 1u; /* the extra 00, the frame, the delimiter */
+}
+
+uint32_t tpp_link_cfg_frame_cap(const tpp_link_kept *k) {
+    if (tpp_link_cfg_stream(k) == 0) {
+        return 0u;
+    }
+    return tpp_link_cobs_fmax((uint32_t)k->max_packet + (tpp_link_cfg_crc(k) != 0 ? (uint32_t)TPP_LINK_CRC_BYTES : 0u));
+}
+
+uint32_t tpp_link_cfg_block_size(const tpp_link_kept *k) {
+    /* no overflow: the offsets are below 2^16, the pools below 2 x 255 x 65535 */
+    return tpp_link_off_bufs(k) + 2u * (uint32_t)TPP_LINK_CH0_BYTES +
+           ((uint32_t)k->rx_slots + (uint32_t)k->tx_slots) * (uint32_t)k->max_message + tpp_link_cfg_frame_cap(k);
+}
+
+/** A zero field means its default; a field above max is an error. */
+static int32_t take(uint32_t value, uint32_t dflt, uint32_t max, uint32_t *out) {
+    uint32_t v = value == 0u ? dflt : value;
+    if (v > max) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    *out = v;
+    return TPP_LINK_OK;
+}
+
+/** Validates the sizes and counts of cfg into k; separate from the pointers so that each function stays short. */
+static int32_t check_sizes(const tpp_link_config *cfg, tpp_link_kept *k) {
+    uint32_t channels, message, rx, tx, calls, window, setup;
+    if (take(cfg->channels, (uint32_t)TPP_LINK_DEF_CHANNELS, (uint32_t)TPP_LINK_MAX_CHANNELS, &channels) != TPP_LINK_OK ||
+        take(cfg->max_message, (uint32_t)TPP_LINK_DEF_MESSAGE, (uint32_t)TPP_LINK_MAX_MESSAGE, &message) != TPP_LINK_OK ||
+        take(cfg->rx_slots, (uint32_t)TPP_LINK_DEF_SLOTS, (uint32_t)TPP_LINK_MAX_SLOTS, &rx) != TPP_LINK_OK ||
+        take(cfg->tx_slots, (uint32_t)TPP_LINK_DEF_SLOTS, (uint32_t)TPP_LINK_MAX_SLOTS, &tx) != TPP_LINK_OK ||
+        take(cfg->max_calls, (uint32_t)TPP_LINK_DEF_CALLS, (uint32_t)TPP_LINK_MAX_CALLS, &calls) != TPP_LINK_OK ||
+        take(cfg->frag_window, (uint32_t)TPP_LINK_DEF_FRAG_WINDOW, 255u, &window) != TPP_LINK_OK ||
+        take(cfg->setup_timeout_ms, (uint32_t)TPP_LINK_DEF_SETUP_MS, 0x7FFFFFFFu, &setup) != TPP_LINK_OK) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (cfg->max_packet < (uint32_t)TPP_LINK_MIN_PACKET || cfg->max_packet > (uint32_t)TPP_LINK_MAX_PACKET ||
+        cfg->names_count > (uint32_t)TPP_LINK_MAX_NAMES || cfg->ack_timeout_ms > 65535u || cfg->retries > 255u ||
+        cfg->reassembly_timeout_ms > 65535u || (cfg->transport_flags & ~(uint32_t)KNOWN_FLAGS) != 0u) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    k->channels = (uint8_t)channels;
+    k->max_message = (uint16_t)message;
+    k->rx_slots = (uint8_t)rx;
+    k->tx_slots = (uint8_t)tx;
+    k->max_calls = (uint8_t)calls;
+    k->frag_window = (uint8_t)window;
+    k->setup_timeout_ms = setup;
+    k->max_packet = (uint16_t)cfg->max_packet;
+    k->names_count = (uint16_t)cfg->names_count;
+    k->ack_timeout_ms = (uint16_t)cfg->ack_timeout_ms;
+    k->retries = (uint8_t)cfg->retries;
+    k->reassembly_timeout_ms = (uint16_t)cfg->reassembly_timeout_ms;
+    k->transport_flags = (uint8_t)cfg->transport_flags;
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint32_t *mtu) {
+    tpp_link_kept k;
+    int32_t rc;
+    if (cfg == NULL || out == NULL || mtu == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    rc = tpp_link_head_check(cfg->struct_size, cfg->abi_version, TPP_LINK_SIZE(tpp_link_config));
+    if (rc != TPP_LINK_OK) {
+        return rc;
+    }
+    if (cfg->reserved != 0u || cfg->codecs == NULL || cfg->codecs_len < 1u || cfg->codecs_len > (uint32_t)TPP_LINK_MAX_CODECS) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    memset(&k, 0, sizeof k);
+    rc = check_sizes(cfg, &k);
+    if (rc != TPP_LINK_OK || tpp_link_cfg_mtu(&k, cfg->mtu) != TPP_LINK_OK) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    k.names_prefix_digests = cfg->names_prefix_digests;
+    k.user = cfg->user;
+    k.on_message = cfg->on_message;
+    k.on_request = cfg->on_request;
+    k.on_event = cfg->on_event;
+    k.nonce = cfg->nonce;
+    k.names_digest = cfg->names_digest;
+    k.schema_digest = cfg->schema_digest;
+    k.codecs_len = (uint8_t)cfg->codecs_len;
+    memcpy(k.codecs, cfg->codecs, cfg->codecs_len);
+    *out = k;
+    *mtu = cfg->mtu;
+    return TPP_LINK_OK;
+}
