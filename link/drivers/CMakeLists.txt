@@ -12,9 +12,17 @@ tpp_link_driver(tpp_link_memory SOURCES memory/pair.c memory/queue.c)
 tpp_link_driver(tpp_link_udp SOURCES udp/udp.c)
 tpp_link_driver(tpp_link_serial SOURCES serial/pty.c serial/pty_io.c)
 tpp_link_driver(tpp_link_shared SOURCES shared/pump.c)
+tpp_link_driver(tpp_link_conn SOURCES conn/conn.c DEPS tpp_link_shared)
 add_library(tpp::link_memory ALIAS tpp_link_memory)
 add_library(tpp::link_udp ALIAS tpp_link_udp)
 add_library(tpp::link_serial ALIAS tpp_link_serial)
+add_library(tpp::link_conn ALIAS tpp_link_conn)
+
+# The tests of the connection and the factories use only what the stand-in offers (TEST and the EXPECT and ASSERT macros), so they always run.
+if(TPP_BUILD_TESTS)
+  tpp_link_host_test(conn_test conn/conn_test.cc tpp_link_conn tpp_link)
+  tpp_link_host_test(storage_test conn/storage_test.cc tpp_link_conn tpp_link_cpp tpp_link)
+endif()
 
 if(TPP_BUILD_TESTS AND GTest_FOUND)
   # Tests: name, source, libraries. The pump test supplies fake core entry points, so it links no core.

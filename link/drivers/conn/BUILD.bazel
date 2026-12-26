@@ -1,0 +1,51 @@
+"""The connection of a link to a transport: the same type for every driver (api.md section 1.4, Connect and Use)."""
+
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+
+package(default_visibility = ["//link:member"])
+
+# tpp_link_conn and the parts the factories of the drivers are made of. It needs the entry points of the core at link time (link //link);
+# the library itself depends on the public headers only.
+tpp_c_library(
+    name = "conn",
+    srcs = ["conn.c"],
+    hdrs = ["conn.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//link:headers",
+        "//link/drivers/shared",
+    ],
+)
+
+# Storage<Limits> and Connection (header-only C++20; link //link too).
+tpp_cc_library(
+    name = "cpp",
+    hdrs = ["conn.hpp"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":conn",
+        "//link:cpp",
+    ],
+)
+
+tpp_cc_test(
+    name = "conn_test",
+    size = "small",
+    srcs = ["conn_test.cc"],
+    deps = [
+        ":conn",
+        "//link",
+        "//link/tests/support:api",
+    ],
+)
+
+tpp_cc_test(
+    name = "storage_test",
+    size = "small",
+    srcs = ["storage_test.cc"],
+    deps = [
+        ":cpp",
+        "//link",
+        "//link/tests/support:api",
+    ],
+)
