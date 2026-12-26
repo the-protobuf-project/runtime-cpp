@@ -5,8 +5,8 @@ anything else. This guide covers the transport factories, `Connect` and `Use`. T
 has the quick start; the headers are in [`include`](include), and
 [`functions.h`](include/tpp/link/functions.h) documents the C core.
 
-> **Status: draft.** The factories and the drivers are for a computer. They are tested on
-> macOS, and nothing has run on a real board. Nothing is published.
+> **Status: draft.** The drivers are tested on macOS. Three boards compile and link, and nothing has
+> run on a real board. Nothing is published. [What was verified](#one-source-a-computer-and-three-boards).
 
 ## Connect and Use
 
@@ -15,7 +15,7 @@ Every driver has two factories, and both return the same type: a `Connection` in
 
 | | `Connect` | `Use` |
 | --- | --- | --- |
-| The transport | Opens what it needs and owns it: a socket, a tty device, or one end of a wire in memory. | Borrows what you already hold: a socket, an open descriptor, an end. |
+| The transport | Opens what it needs and owns it: a socket, a tty device, one end of a wire in memory, or the Bluetooth stack. | Borrows what you already hold: a socket, an open descriptor, an end, or a Bluetooth stack that you registered the service in and started. |
 | Closing | Closes it. | Never closes it, and leaves it as it was. |
 | After a failure | Nothing stays open. | Nothing stays open. |
 
@@ -28,8 +28,9 @@ can be used again.
 | UDP | `udp::Connect(storage, "ip:port", config, options)`, `udp::Use(storage, socket, config, options)` | `tpp_link_udp_connect`, `tpp_link_udp_use` | Whole units only | 1,400 bytes by default (`TPP_HOST_UDP_MTU`), 24 to 1,400 |
 | Serial | `serial::Connect(storage, "/dev/...", config, options)`, `serial::Use(storage, fd, config, options)` | `tpp_link_serial_connect`, `tpp_link_serial_use` | Order only; Link frames the stream | 128 bytes by default (`TPP_HOST_PTY_DEFAULT_MTU`), 20 to 65,535 |
 | Memory | `memory::Connect(storage, end, config, options)`, `memory::Use(storage, end, config, options)` | `tpp_link_memory_connect`, `tpp_link_memory_use` | What the wire is built to state; whole units by default | The unit size of the wire |
+| Bluetooth, peripheral role | `bluetooth::Connect(storage, memory, "name", config, options)`, `bluetooth::Use(storage, memory, stack, config, options)` | `tpp_link_bluetooth_connect`, `tpp_link_bluetooth_use` | Whole units, intact, in order, always | `min(ATT_MTU - 3, max_unit)`, at least 20; 244 bytes of `max_unit` by default |
 
-The C++ factories are in `udp.hpp`, `serial.hpp` and `memory.hpp` under
+The C++ factories are in `udp.hpp`, `serial.hpp`, `memory.hpp` and `bluetooth.hpp` under
 [`drivers`](drivers), and the C ones in the `connect.h` next to them. A serial link needs
 `Limits{... .stream = true}`; without it the factory answers `Unsupported`. In memory, `memory::Wire<Mtu>`
 holds the two queues, and `wire.a()` and `wire.b()` are its ends.
@@ -46,6 +47,10 @@ holds the two queues, and `wire.a()` and `wire.b()` are its ends.
 
 In C the options are `tpp_link_{udp,serial,memory}_options`, written with
 `TPP_LINK_HEAD(...)` first; a null pointer takes the defaults.
+
+Bluetooth has two options, `encrypted` (off by default) and `os_error`, which receives the stack's own code when the result is `Io`. The largest unit and the
+queue come with `bluetooth::Memory<MaxUnit, Slots>` (244 and 8 by default), the binding's bytes beyond the `Storage`; declare it before the `Storage`. On a computer there is
+no stack: the stub answers `Unsupported` to `Connect` and `Use`.
 
 ## Send, receive and pump
 
@@ -129,7 +134,7 @@ return the `Status` of the same name.
 | | `TPP_LINK_E_ABI_MISMATCH` | An options or config structure with a wrong `struct_size` or `abi_version`. C only. |
 | | `TPP_LINK_E_BUFFER_TOO_SMALL` | The memory is smaller than `tpp_link_conn_memory_size`. C only. |
 | `Unsupported` | `TPP_LINK_E_UNSUPPORTED` | A required bit the transport lacks, a unit size out of range, or a byte stream without `Limits::stream`. |
-| `Io` | `TPP_LINK_E_IO` | The operating system refused to open the transport; `os_error` has `errno`. UDP and serial only. |
+| `Io` | `TPP_LINK_E_IO` | The operating system refused to open the transport; `os_error` has `errno`. UDP and serial. For Bluetooth the stack refused, and `os_error` has the stack's code. |
 | `BadState` | `TPP_LINK_E_BAD_STATE` | The storage is in use, or the end in memory is closed. |
 
 The tests that show each refusal are `factories_test.cc` in [`tests/factories`](tests/factories) and
@@ -180,6 +185,49 @@ operations that a driver bound in the storage. In C, a transport is a
 factory is made of (`tpp_link_conn_begin`, `_bind`, `_finish` and `_fail`) are at the end of
 [`conn.h`](drivers/conn/conn.h).
 
+## One source, a computer and three boards
+
+The application of the thermometer, [`examples/thermometer/device.hpp`](examples/thermometer/device.hpp), knows no transport, no operating system and no board. The same
+source runs in the host program on a computer and on an ESP32-S3. Its loop pumps the link and waits until the time that `pump` gave back:
+
+```cpp
+  void Run(std::uint32_t readings = 0) {
+    while (c_.open() && (readings == 0 || acknowledged_ < readings)) c_.wait(Step(tpp_os_now_ms()));
+  }
+```
+
+From `examples/thermometer/device.hpp`. What differs is one line, the factory that names the transport. In the host program, [`examples/thermometer.cc`](examples/thermometer.cc):
+
+```cpp
+  Result<Connection> Device() { return udp::Connect(g_device, to_app, kConfig, udp::Options{.bind_port = device_port}); }
+```
+
+On the ESP32-S3, over Bluetooth, which is the default of [`examples/esp32s3/main/main.cpp`](examples/esp32s3/main/main.cpp):
+
+```cpp
+  auto made = tpp::link::bluetooth::Connect(g_storage, g_bluetooth, CONFIG_LINK_EXAMPLE_NAME, thermometer::kConfig);
+```
+
+The build chooses the board, never the application. Three boards have a folder next to the computer: an ESP32-S3 (ESP-IDF), a Raspberry Pi Pico 2 W (Pico SDK with
+FreeRTOS) and a Nordic nRF52840 DK (Zephyr). **Nothing has run on hardware.** What each transport got, on each board:
+
+| Board | UDP | Serial | Bluetooth |
+| --- | --- | --- | --- |
+| host (run on macOS only; Linux not run) | tests ran | tests ran (a pty) | not supported (the binding is tested with a fake stack) |
+| esp32s3 (ESP-IDF 6.1.0) | compiles only | compiles only | compiles only |
+| pico2w (Pico SDK 2.3.1, FreeRTOS-Kernel V11.3.3) | compiles only (optional target) | compiles only | compiles only (optional target) |
+| nrf52840dk (Zephyr 4.5.1) | not supported | compiles only | compiles only, without pairing |
+
+"Tests ran" means a test of the repository ran and passed. "Compiles only" means compiled and linked. The nRF52840 DK build has no SMP, so `encrypted` answers
+`UNSUPPORTED` there. The operating system ports: posix tests ran; freertos tests ran in QEMU (`mps2-an385`) and its ESP-IDF flavour compiles only; zephyr tests ran in QEMU (`qemu_cortex_m3`).
+Arduino on ESP32 and PlatformIO are not built.
+
+BTstack and the radio driver that the Pico SDK ships are not part of this repository and are never copied into it. Their targets are optional and nothing else depends on them.
+BTstack's own licence forbids commercial use without an agreement with its authors, and the Pico SDK's licence for the radio driver allows use on the Pico W family boards
+only. Whoever ships a product reads those licences.
+
+To port to a fourth board, see [How to add a board](platforms/README.md).
+
 ## Targets
 
 | What | Bazel | CMake |
@@ -191,6 +239,7 @@ factory is made of (`tpp_link_conn_begin`, `_bind`, `_finish` and `_fail`) are a
 | UDP | `//link/drivers/udp` (C), `//link/drivers/udp:cpp` (C++) | `tpp::link_udp` |
 | Serial | `//link/drivers/serial` (C), `//link/drivers/serial:cpp` (C++) | `tpp::link_serial` |
 | Memory | `//link/drivers/memory` (C), `//link/drivers/memory:cpp` (C++) | `tpp::link_memory` |
+| Bluetooth | `//link/drivers/bluetooth` (C), `//link/drivers/bluetooth:cpp` (C++) | `tpp::link_bluetooth`, and `tpp::link_bluetooth_stub` |
 
 The example and its tests, one for each transport:
 
@@ -207,7 +256,8 @@ ctest --test-dir build -R example_thermometer         # the same two in CMake
 | --- | --- |
 | [`include`](include) | The public headers. |
 | [`src`](src) | The C core. |
-| [`drivers`](drivers) | `udp`, `serial`, `memory`, and `conn` and `shared` that they build on. |
+| [`drivers`](drivers) | `udp`, `serial`, `memory` and `bluetooth`, and `conn` and `shared` that they build on. |
+| [`platforms`](platforms) | The OS ports, the stack ports and the boards. [How to add a board](platforms/README.md). |
 | [`examples`](examples) | `thermometer.cc`, over UDP or in memory. |
 | [`tests`](tests) | The tests, including `factories`, which runs one body over the three drivers. |
 | [`benches`](benches), [`fuzz`](fuzz) | Benchmarks and fuzz checks. |

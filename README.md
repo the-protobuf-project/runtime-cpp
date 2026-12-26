@@ -15,8 +15,9 @@ Your code calls the C++ or the C API; both use one C core, and a driver carries
 the bytes.
 
 > **Status: draft.** Nothing is released or published, and the API will change. It is
-> tested on macOS; the cross builds for Cortex-M4 and RISC-V compile, but **nothing has
-> run on a real board yet**.
+> tested on macOS; the cross builds for Cortex-M4 and RISC-V compile, and three boards
+> compile and link, but **nothing has run on a real board yet**. The
+> [table of what was verified](#one-source-a-computer-and-three-boards) says what each part got.
 
 ## What is here
 
@@ -24,7 +25,8 @@ the bytes.
 | --- | --- |
 | [`link`](link) | The Link protocol: acknowledged and best-effort messages, and calls with a deadline. [Guide to the factories](link/README.md). |
 | [`link/include`](link/include) | The public headers: `tpp/link.h` for C, `tpp/link.hpp` for C++. |
-| [`link/drivers`](link/drivers) | The transports for a computer: `udp`, `serial` and `memory`, each with a `Connect` and a `Use` factory. |
+| [`link/drivers`](link/drivers) | The transports: `udp`, `serial`, `memory` and `bluetooth` (the peripheral role; on a computer it is a stub that answers `UNSUPPORTED`), each with a `Connect` and a `Use` factory. |
+| [`link/platforms`](link/platforms) | The platform layer: OS ports, stack ports and boards. [How to add a board](link/platforms/README.md). |
 | [`link/drivers/conn`](link/drivers/conn) | The connection every factory fills: `tpp_link_conn` in C, `Storage` and `Connection` in C++. |
 | [`link/examples`](link/examples) | A program to run and copy from. |
 | [`tools`](tools) | Checks and build rules that every member shares. |
@@ -53,7 +55,7 @@ done:   the call was answered and the reading acknowledged
 
 The same program over a wire in memory, with no socket, is
 `bazelisk run //link/examples:thermometer -- memory`. It prints the same three lines, the
-first two in the other order.
+with the app line first. Over UDP the first two lines can come in either order.
 
 ## Add it to your project
 
@@ -93,8 +95,10 @@ Then depend on `@tpp_runtime_cpp//link`, `@tpp_runtime_cpp//link:cpp` and a driv
 `@tpp_runtime_cpp//link/drivers/udp` for the C ones. `serial` and `memory` are named
 the same way. Bazel 8 and 9 both work.
 
-There is no PlatformIO, ESP-IDF or Arduino package yet. The core is plain C11 with no
-operating system calls. The drivers are for a computer, not for a device.
+ESP-IDF has a component, [`link/platforms/boards/esp32s3/tpp_link`](link/platforms/boards/esp32s3/tpp_link), and PlatformIO has a manifest,
+[`link/library.json`](link/library.json), for the ESP32-S3 only. The PlatformIO build and Arduino on ESP32 are not built. The Pico SDK and Zephyr
+have files of their own: [how an application picks its board](link/platforms/README.md#how-an-application-picks-its-board). The core is plain C11 with no
+operating system calls; the clock and the signal are in the platform layer.
 
 ## Use it
 
@@ -192,6 +196,49 @@ A transport is a class with three functions, and an optional fourth:
 Link adds only what the facts leave out. [`OpsTransport`](link/drivers/conn/conn.hpp) is a
 complete one, and the [guide](link/README.md#your-own-transport) shows another from a test.
 
+## One source, a computer and three boards
+
+The application of the thermometer, [`link/examples/thermometer/device.hpp`](link/examples/thermometer/device.hpp), knows no transport, no operating system and no board. The same
+source runs in the host program on a computer and on an ESP32-S3. Its loop pumps the link and waits until the time that `pump` gave back:
+
+```cpp
+  void Run(std::uint32_t readings = 0) {
+    while (c_.open() && (readings == 0 || acknowledged_ < readings)) c_.wait(Step(tpp_os_now_ms()));
+  }
+```
+
+From `link/examples/thermometer/device.hpp`. What differs is one line, the factory that names the transport. In the host program, [`link/examples/thermometer.cc`](link/examples/thermometer.cc):
+
+```cpp
+  Result<Connection> Device() { return udp::Connect(g_device, to_app, kConfig, udp::Options{.bind_port = device_port}); }
+```
+
+On the ESP32-S3, over Bluetooth, which is the default of [`link/examples/esp32s3/main/main.cpp`](link/examples/esp32s3/main/main.cpp):
+
+```cpp
+  auto made = tpp::link::bluetooth::Connect(g_storage, g_bluetooth, CONFIG_LINK_EXAMPLE_NAME, thermometer::kConfig);
+```
+
+The build chooses the board, never the application. Three boards have a folder next to the computer: an ESP32-S3 (ESP-IDF), a Raspberry Pi Pico 2 W (Pico SDK with
+FreeRTOS) and a Nordic nRF52840 DK (Zephyr). **Nothing has run on hardware.** What each transport got, on each board:
+
+| Board | UDP | Serial | Bluetooth |
+| --- | --- | --- | --- |
+| host (run on macOS only; Linux not run) | tests ran | tests ran (a pty) | not supported (the binding is tested with a fake stack) |
+| esp32s3 (ESP-IDF 6.1.0) | compiles only | compiles only | compiles only |
+| pico2w (Pico SDK 2.3.1, FreeRTOS-Kernel V11.3.3) | compiles only (optional target) | compiles only | compiles only (optional target) |
+| nrf52840dk (Zephyr 4.5.1) | not supported | compiles only | compiles only, without pairing |
+
+"Tests ran" means a test of the repository ran and passed. "Compiles only" means compiled and linked. The nRF52840 DK build has no SMP, so `encrypted` answers
+`UNSUPPORTED` there. The operating system ports: posix tests ran; freertos tests ran in QEMU (`mps2-an385`) and its ESP-IDF flavour compiles only; zephyr tests ran in QEMU (`qemu_cortex_m3`).
+Arduino on ESP32 and PlatformIO are not built.
+
+BTstack and the radio driver that the Pico SDK ships are not part of this repository and are never copied into it. Their targets are optional and nothing else depends on them.
+BTstack's own licence forbids commercial use without an agreement with its authors, and the Pico SDK's licence for the radio driver allows use on the Pico W family boards
+only. Whoever ships a product reads those licences.
+
+To port to a fourth board, see [How to add a board](link/platforms/README.md).
+
 ## Memory and size
 
 The core allocates nothing, starts no thread and reads no clock. A `Link<Limits>` holds
@@ -207,6 +254,19 @@ This misses the 8,192-byte goal of the specification, so the size check in CI fa
 until the goal or the code changes. Leave out what you don't use to make it smaller:
 `--//link:calls=false`, `--//link:stream=false` and `--//link:counters=false` in Bazel, or
 `-DTPP_LINK_CALLS=OFF` and so on in CMake.
+
+On a board, Link with its drivers, ports and board is part of an image that also holds ESP-IDF, FreeRTOS and the Bluetooth or Wi-Fi stack. The four images of the thermometer for the ESP32-S3:
+
+| Image of the thermometer, ESP-IDF 6.1.0 | Code and constants | Initialised data | Static RAM | Of which Link |
+| --- | --- | --- | --- | --- |
+| Bluetooth (NimBLE), C++ | 357,483 bytes | 89,400 bytes | 26,684 bytes | 23,096 bytes |
+| Bluetooth (NimBLE), C | 356,551 bytes | 89,268 bytes | 26,028 bytes | 24,708 bytes |
+| UDP over Wi-Fi, C++ | 634,012 bytes | 124,664 bytes | 40,608 bytes | 19,517 bytes |
+| UDP over Wi-Fi, C | 633,000 bytes | 124,628 bytes | 42,736 bytes | 20,992 bytes |
+
+They are the projects of [`link/examples/esp32s3`](link/examples/esp32s3), built by [`build.sh`](link/platforms/boards/esp32s3/build.sh) of the ESP32-S3 board with ESP-IDF 6.1.0 and
+`xtensa-esp32s3-elf-gcc` 15.2.0, on macOS. They were compiled and linked and never flashed. "Static RAM" is data, bss and the reserved stacks and heap; "Of which Link" is the input
+sections of `libtpp_link*.a` in the map.
 
 ## Security
 

@@ -1,0 +1,266 @@
+# Add a board
+
+How to port the platform layer of Link to a board that is not here yet. It is for someone who has a fourth board and wants the application source of
+[`link/examples/thermometer`](../examples/thermometer/device.hpp) to run on it unchanged.
+
+> **Status: draft.** Four boards have a folder: `host` (a computer), `esp32s3`, `pico2w` and `nrf52840dk`. **Nothing has run on hardware.** The three boards
+> compile and link; what ran is on a computer and in QEMU. The [table](#what-was-verified) says which.
+
+## The three parts
+
+Each layer knows only the one below it. The platform layer is three independent parts, so a new board is mostly files. The core, the conn layer
+([`drivers/conn`](../drivers/conn)) and the drivers ([`udp`](../drivers/udp), [`serial`](../drivers/serial), [`bluetooth`](../drivers/bluetooth)) do not change.
+
+| Part | Folder | What it is |
+| --- | --- | --- |
+| OS port | [`os`](os) | A clock and a signal, nothing else. One source per OS, chosen by the build. |
+| Stack port | [`stacks`](stacks) | The one small interface between a driver and a vendor library: sockets, UART or Bluetooth. |
+| Board | [`boards`](boards) | Pins, the nonce source and the build files, nothing else. |
+
+Which ones a fourth board needs depends on what already exists:
+
+| Your board | You write |
+| --- | --- |
+| Runs an OS port that exists (posix, freertos, zephyr) and a stack port for each transport you want | A board folder only |
+| Has a serial HAL, a Bluetooth stack or a sockets library that no port covers | A stack port, and a board folder |
+| Runs an OS that has no port | An OS port, and the rest as above |
+
+The boards that exist, and the ports each one uses:
+
+| Board | OS port | Sockets | UART | Bluetooth |
+| --- | --- | --- | --- | --- |
+| `host` | [`posix`](os/posix) | [`posix.h`](stacks/sockets/posix.h) | [`termios`](stacks/uart/termios) | none: the stub answers `UNSUPPORTED` |
+| `esp32s3` | [`freertos`](os/freertos), ESP-IDF flavour | [`lwip.h`](stacks/sockets/lwip.h) | [`esp-idf`](stacks/uart/esp-idf) | [`nimble`](stacks/bluetooth/nimble) |
+| `pico2w` | [`freertos`](os/freertos), plain FreeRTOS | [`lwip.h`](stacks/sockets/lwip.h), optional | [`pico`](stacks/uart/pico) | [`btstack`](stacks/bluetooth/btstack), optional |
+| `nrf52840dk` | [`zephyr`](os/zephyr) | none: [`udp_stub.c`](boards/nrf52840dk/udp_stub.c) answers `UNSUPPORTED` | [`zephyr`](stacks/uart/zephyr) | [`zephyr`](stacks/bluetooth/zephyr) |
+
+A driver whose stack port a board lacks still builds there: its `Connect` and `Use` return `UNSUPPORTED`.
+
+### A board
+
+The contract is [`board.h`](boards/host/board.h). The drivers find it as `"board.h"` through the include path that your build files set.
+
+```c
+#define TPP_BOARD_NONCE tpp_board_nonce
+uint32_t tpp_board_nonce(void *user);
+extern const tpp_board_uart tpp_board_uarts[];
+extern const uint32_t tpp_board_uart_count;
+```
+
+From `boards/host/board.h`. You write:
+
+| What | Notes |
+| --- | --- |
+| `TPP_BOARD_NONCE` and `tpp_board_nonce` | Four fresh bytes from a real source, never 0. Returns 0 for "no value now". Define the macro as `NULL` when the board has no real source. |
+| `tpp_board_uarts` and `tpp_board_uart_count` | The UARTs by number, with their pins (-1: not used) and baud rate. The array has one unused entry after the real ones. 0 on `host`. |
+| Build files | In the protocol of the board's SDK: see [how an application picks its board](#how-an-application-picks-its-board). |
+| `board_config.h` | Optional. `esp32s3` and `pico2w` keep their settings there. |
+| An example and a `build.sh` | Every board has an `examples` folder and a script that builds it. |
+
+Copy from: [`esp32s3`](boards/esp32s3) (ESP-IDF), [`pico2w`](boards/pico2w) (Pico SDK) or [`nrf52840dk`](boards/nrf52840dk) (Zephyr), whichever has your SDK. Its
+`board.c` and the top of its `board.h` say what the nonce can and cannot know.
+
+The test that must pass is the build script of the board. `host` has unit tests of its nonce, [`board_test.cc`](boards/host/board_test.cc) and
+[`board_fail_test.cc`](boards/host/board_fail_test.cc); the other three have none, and their scripts compile and link their examples:
+
+```sh
+bazelisk test //link/platforms:board_test //link/platforms:board_fail_test
+link/platforms/boards/esp32s3/build.sh ../build-esp32s3
+```
+
+Run the second from the root of the repository; the argument is a directory outside it. Each script reads its tools from the environment, finds nothing by itself and
+downloads nothing. A missing tool ends it with status 3 and names it. The other statuses are 0 (all built), 1 (a project failed: the table it ends with says which) and 2 (bad arguments).
+
+| Script | Must be set | Optional, or found on `PATH` when unset |
+| --- | --- | --- |
+| [`boards/esp32s3/build.sh`](boards/esp32s3/build.sh) | `TPP_IDF_PATH`, `TPP_XTENSA_BIN` | `TPP_IDF_PYTHON` (the Python of ESP-IDF's environment), `TPP_CMAKE`, `TPP_NINJA`, `TPP_ESPTOOL_DIR`, `TPP_ESP_ROM_ELFS` |
+| [`boards/pico2w/build.sh`](boards/pico2w/build.sh) | `TPP_PICO_SDK`, `TPP_FREERTOS_KERNEL`, `TPP_ARM_GCC_BIN` | `TPP_CMAKE`, `TPP_NINJA`, `TPP_PYTHON` |
+| [`boards/nrf52840dk/build.sh`](boards/nrf52840dk/build.sh) | `TPP_ZEPHYR_BASE`, `TPP_ZEPHYR_SDK`, `TPP_ZEPHYR_MODULES` | `TPP_PYTHON`, `TPP_CMAKE`, `TPP_NINJA`, `TPP_DTC` |
+
+`TPP_IDF_PATH` is the ESP-IDF directory (it holds `tools/cmake/project.cmake`), `TPP_XTENSA_BIN` the directory of `xtensa-esp32s3-elf-gcc`, `TPP_PICO_SDK` the Pico SDK, `TPP_FREERTOS_KERNEL` the
+FreeRTOS-Kernel, `TPP_ARM_GCC_BIN` the directory of an Arm GNU compiler, `TPP_ZEPHYR_BASE` Zephyr, `TPP_ZEPHYR_SDK` its SDK and `TPP_ZEPHYR_MODULES` a
+`;`-separated list of module directories. The top of each script has the exact requirements. Each script ends with a table of what every image holds.
+
+### A stack port
+
+A driver uses nothing of the system but its port. A port is chosen by the build, not by a table of function pointers, and keeps all its state in
+caller storage.
+
+| Stack | Contract | You write | Copy from | Test |
+| --- | --- | --- | --- | --- |
+| Sockets, for UDP | [`stacks/sockets/posix.h`](stacks/sockets/posix.h) | The `tpp_sock_*` calls and the `TPP_SOCK_*` error names, as macros and one inline `tpp_sock_poll`. The build defines `TPP_SOCKETS_H` as the quoted path of your header. | [`lwip.h`](stacks/sockets/lwip.h) | The UDP tests run the driver over `posix.h`: `bazelisk test //link/drivers/udp/...`. A new header has no test of its own. |
+| UART, for serial | [`stacks/uart/uart.h`](stacks/uart/uart.h) | `tpp_uart_open`, `_adopt`, `_read`, `_write`, `_wait`, `_close`, `_handle` and `_error`. State fits `TPP_UART_BYTES` (32). | [`esp-idf`](stacks/uart/esp-idf), [`pico`](stacks/uart/pico) or [`zephyr`](stacks/uart/zephyr) | `bazelisk test //link/platforms:uart_test //link/drivers/serial/...` runs the termios port and the driver over a pty. |
+| Bluetooth, peripheral role | [`drivers/bluetooth/port.h`](../drivers/bluetooth/port.h) | `tpp_bt_port_register`, `_bind`, `_start`, `_stop`, `_notify`, `_disconnect` and `_error`; and the callbacks that call `tpp_bt_post`. State fits `TPP_BT_PORT_BYTES` (64). | [`nimble`](stacks/bluetooth/nimble), [`btstack`](stacks/bluetooth/btstack) or [`zephyr`](stacks/bluetooth/zephyr) | `bazelisk test //link/drivers/bluetooth/...` runs the binding against a fake stack. |
+
+The UART contract, from `stacks/uart/uart.h`:
+
+```c
+int32_t tpp_uart_open(tpp_uart *u, const char *name);
+int32_t tpp_uart_adopt(tpp_uart *u, int handle);
+int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len);
+int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t *taken);
+int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms);
+void tpp_uart_close(tpp_uart *u);
+int tpp_uart_handle(const tpp_uart *u);
+int tpp_uart_error(const tpp_uart *u);
+```
+
+The Bluetooth contract, from `drivers/bluetooth/port.h`:
+
+```c
+int32_t tpp_bt_post(tpp_bt_sink *sink, uint8_t kind, uint8_t generation, int32_t value, const uint8_t *bytes, uint16_t len);
+int32_t tpp_bt_port_register(tpp_bt_port *port, uint32_t encrypted);
+int32_t tpp_bt_port_bind(tpp_bt_port *port, tpp_bt_sink *sink);
+int32_t tpp_bt_port_start(tpp_bt_port *port, const char *name);
+void tpp_bt_port_stop(tpp_bt_port *port);
+int32_t tpp_bt_port_notify(tpp_bt_port *port, const uint8_t *unit, uint32_t len);
+int32_t tpp_bt_port_disconnect(tpp_bt_port *port);
+int32_t tpp_bt_port_error(const tpp_bt_port *port);
+```
+
+The fake stack is [`fake_port.cc`](../drivers/bluetooth/test/fake_port.cc): a port that a test drives as a central would. Read it next to your own port. The binding
+[`machine.c`](../drivers/bluetooth/machine.c) turns the records that `tpp_bt_post` queues into events and units, and its tests do not need your stack. The parts of the
+NimBLE and BTstack ports that need no stack are tested on a computer too: `//link/platforms/stacks/bluetooth/nimble:layout_test` and
+`//link/platforms/stacks/bluetooth/btstack:layout_test`. The port itself, on all three stacks, only compiles.
+
+### An OS port
+
+The contract is [`os/os.h`](os/os.h): a clock and a signal. A signal is how a task sleeps until bytes may be there or a time has come, and how another task or an
+interrupt wakes it. One source per OS; its state fits `TPP_OS_SIGNAL_BYTES` (64) and each port static-asserts it.
+
+```c
+uint64_t tpp_os_now_ms(void);
+int32_t tpp_os_signal_init(tpp_os_signal *s);
+void tpp_os_signal_deinit(tpp_os_signal *s);
+int32_t tpp_os_signal_wait(tpp_os_signal *s, uint64_t until_ms);
+void tpp_os_signal_wake(tpp_os_signal *s);
+void tpp_os_signal_wake_from_isr(tpp_os_signal *s);
+```
+
+From `os/os.h`. Write those six. A wake that finds nobody waiting is kept, so the next wait returns at once; wakes coalesce; a wait may return early, and the
+caller checks again. Copy from [`posix`](os/posix/os.c) (`CLOCK_MONOTONIC` and a self-pipe), [`freertos`](os/freertos/os.c) (a task notification; `flavour.h` holds
+what ESP-IDF does differently, `idf.cmake` is its build fragment) or [`zephyr`](os/zephyr/os.c) (`k_uptime_get` and a `k_sem`).
+
+The hand-over from a task or an interrupt to the application's task is not an OS function. It is [`drivers/shared/handover.h`](../drivers/shared/handover.h), a
+bounded queue in caller memory with C11 atomics and no lock, and it needs lock-free 32-bit compare-and-swap, which a compile-time check enforces. A CPU without it (Cortex-M0, RISC-V
+without the A extension) is not built.
+
+The tests that must pass:
+
+| Port | Test | Where it runs |
+| --- | --- | --- |
+| `posix` | `bazelisk test //link/platforms:os_test` ([`os_test.cc`](os/posix/os_test.cc)) | On a computer |
+| `freertos` | [`os/freertos/qemu/run.sh`](os/freertos/qemu/run.sh) | QEMU, machine `mps2-an385`, with the tick count started just below 2^32 and just below 2^31 |
+| `zephyr` | [`os/zephyr/qemu/run.sh`](os/zephyr/qemu/run.sh) | QEMU, board `qemu_cortex_m3`, at 1000 Hz and at 32768 Hz ticks |
+
+The QEMU scripts test the clock, the signal and the hand-over queue. They build the port with the kernel or the Zephyr tree that you name, find nothing by
+themselves and download nothing. A missing tool is status 3, a failed test status 1, a failed build status 2, and the time limit status 4.
+
+| Script | Must be set | Optional |
+| --- | --- | --- |
+| `os/freertos/qemu/run.sh` | `FREERTOS_KERNEL_PATH`, `CROSS_COMPILE`, `QEMU` | `TPP_QEMU_BUILD_DIR`, `TPP_TIME_LIMIT`, `TPP_HANDOVER_C`, `EXTRA_CFLAGS` |
+| `os/zephyr/qemu/run.sh` | `ZEPHYR_BASE`, `ZEPHYR_SDK_INSTALL_DIR`, `TPP_ZEPHYR_MODULES`, `QEMU` | `TPP_QEMU_BUILD_DIR`, `TPP_TIME_LIMIT`, `TPP_QEMU_BREAK` |
+
+`FREERTOS_KERNEL_PATH` is the FreeRTOS-Kernel (V11 or later, with `portable/GCC/ARM_CM3`), `CROSS_COMPILE` the prefix of the Arm GNU tools and `QEMU` the path
+of `qemu-system-arm`. Keep `TPP_QEMU_BUILD_DIR` outside the repository. No workflow of `.github/workflows` builds a board or runs QEMU.
+
+## The rules a port keeps
+
+| Rule | What it means |
+| --- | --- |
+| No Link call from a stack's callback | A callback runs on the stack's own task, thread or interrupt. It calls `tpp_bt_post`, which puts a record in the hand-over queue and wakes the application's task. For a queue of your own, put, then `tpp_os_signal_wake` (`tpp_os_signal_wake_from_isr` in an interrupt). A port whose callbacks run in an interrupt defines `TPP_BT_PORT_IN_ISR`. |
+| No heap | A port allocates nothing and keeps no global: its state is the caller's storage (`tpp_os_signal`, `tpp_uart`, `tpp_bt_port`). The libraries underneath may allocate their own memory. `tools/check_no_alloc.sh` checks the core archives, not the platform layer, so this is held by review. |
+| Entropy from a real source, else refuse | `tpp_board_nonce` reads the hardware generator or the operating system's, never returns 0 as a value, and returns 0 ("no value now") when it has none; the first step of a conn then answers `IO` and asks again. A board with no source defines `TPP_BOARD_NONCE` as `NULL`, and the step answers `INVALID_ARGUMENT`. No board makes a value up: a program with no source gives `config.nonce` a counter that survives a restart. |
+| One notification open at a time | `tpp_bt_port_notify` starts one notification and the binding offers the next only after the `TPP_BT_NOTIFIED` record of the first. Each notify that answers `OK` is followed by exactly one `TPP_BT_NOTIFIED`, unless the connection ends first. A buffer that the port cannot get is `NOTIFIED(WOULD_BLOCK)`, not a wait. |
+| `Use` never stops what the application started | `Use` borrows. It never stops the stack, its advertising or its connection, never closes the descriptor or the UART it was given (`tpp_uart_adopt`), and closing only unbinds. `Connect` owns what it opened. |
+
+Two more that the code relies on: a port's calls never block (a wait aside), and a link belongs to the task that made its signal, so make the link and run its loop in one task.
+
+## What was verified
+
+`host` was run on macOS only; Linux was not run. Four words are used, and they mean this:
+
+- **tests ran**: a test of the repository ran and passed.
+- **compiles only**: compiled and linked; nothing has run on hardware.
+- **not built**.
+- **not supported**: the code answers `UNSUPPORTED`.
+
+**Nothing has run on hardware.** Not on an ESP32-S3, a Pico 2 W or an nRF52840 DK.
+
+| Board | UDP | Serial | Bluetooth |
+| --- | --- | --- | --- |
+| `host` (macOS) | tests ran | tests ran (a pty) | not supported (the binding is tested with a fake stack) |
+| `esp32s3` (ESP-IDF 6.1.0) | compiles only | compiles only | compiles only |
+| `pico2w` (Pico SDK 2.3.1, FreeRTOS-Kernel V11.3.3) | compiles only (optional target) | compiles only | compiles only (optional target) |
+| `nrf52840dk` (Zephyr 4.5.1) | not supported | compiles only | compiles only, without pairing |
+
+On `nrf52840dk` the build has no SMP, so the option `encrypted` answers `UNSUPPORTED`.
+
+| OS port | State |
+| --- | --- |
+| `posix` | tests ran |
+| `freertos` | tests ran, in QEMU (`mps2-an385`) |
+| `freertos`, ESP-IDF flavour | compiles only |
+| `zephyr` | tests ran, in QEMU (`qemu_cortex_m3`) |
+
+| Build system | State |
+| --- | --- |
+| Arduino on ESP32 | not built |
+| PlatformIO | not built |
+
+## Licences
+
+Two parts of the Pico 2 W board are not part of this repository and are never copied into it: BTstack, and the radio driver that the Pico SDK ships. Their targets
+(`tpp_link_btstack` for Bluetooth, `tpp_link_udp` for UDP) are optional, and nothing else depends on them. BTstack's own licence forbids commercial use without an agreement with
+its authors. The Pico SDK's licence for the radio driver allows use on the Pico W family boards only. Whoever ships a product reads those licences.
+
+## How an application picks its board
+
+The application source is the same on every board; the build chooses. These are the lines of the examples in this repository.
+
+**ESP-IDF**, a component added before `project()`, from [`boards/esp32s3/examples/cpp/CMakeLists.txt`](boards/esp32s3/examples/cpp/CMakeLists.txt):
+
+```cmake
+list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../../tpp_link")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+```
+
+and the component that calls the factories asks for it, from [`boards/esp32s3/examples/cpp/main/CMakeLists.txt`](boards/esp32s3/examples/cpp/main/CMakeLists.txt):
+
+```cmake
+idf_component_register(SRCS "main.cpp" REQUIRES tpp_link freertos)
+```
+
+**Pico SDK**, after `pico_sdk_init()`, from [`boards/pico2w/examples/serial/CMakeLists.txt`](boards/pico2w/examples/serial/CMakeLists.txt):
+
+```cmake
+include("${CMAKE_CURRENT_LIST_DIR}/../../tpp_link.cmake")
+add_executable(link_pico2w_serial main.c)
+target_link_libraries(link_pico2w_serial tpp_link FreeRTOS-Kernel-Heap4 pico_stdlib)
+```
+
+**Zephyr**, a module and a configuration file, from [`boards/nrf52840dk/examples/serial/CMakeLists.txt`](boards/nrf52840dk/examples/serial/CMakeLists.txt):
+
+```cmake
+set(EXTRA_CONF_FILE "${CMAKE_CURRENT_LIST_DIR}/../../serial.conf") # the Link options of the board
+list(APPEND ZEPHYR_EXTRA_MODULES "${CMAKE_CURRENT_LIST_DIR}/../../../../zephyr") # the Zephyr module of Link: link/platforms/zephyr
+```
+
+`serial.conf` ([`boards/nrf52840dk/serial.conf`](boards/nrf52840dk/serial.conf)) switches Link on with `CONFIG_TPP_LINK=y`. The Zephyr board picks the Link board: `CONFIG_TPP_LINK_BOARD_NRF52840DK` is on when the Zephyr board is `nrf52840dk`, in
+[`zephyr/Kconfig`](zephyr/Kconfig). Any other Zephyr board builds the core, the conn layer, the hand-over queue and the OS port.
+
+**Bazel**, a flag; the default is `host`. [`BUILD.bazel`](BUILD.bazel) documents it, and this is the command that builds the thermometer for it:
+
+```sh
+bazelisk build --//link/platforms:board=host //link/examples:thermometer
+```
+
+**CMake**, an option; the default is `host`, which includes [`boards/host/board.cmake`](boards/host/board.cmake). From [`../CMakeLists.txt`](../CMakeLists.txt):
+
+```cmake
+set(TPP_LINK_BOARD "host" CACHE STRING "The board: host (a computer), or another folder of link/platforms/boards")
+```
+
+With a value that has no `board.cmake`, or a Bazel value other than `host`, only what needs no OS is built: the core, the conn layer and the hand-over queue. A new board
+is a new value of the Bazel flag, with a `config_setting` and a branch in the `select`s of `BUILD.bazel`, or a `board.cmake` in its folder. The other boards
+use the protocol of their SDK instead, because a file of Link's own cannot drive those builds.
