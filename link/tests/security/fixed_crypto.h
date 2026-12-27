@@ -47,6 +47,12 @@ public:
     bool dh_zero = false;
     /** When not 0, seal returns this code instead of calling the library. */
     int32_t seal_rc = 0;
+    /** When not 0, open returns this code instead of calling the library (not TPP_LINK_CRYPTO_E_AUTH: a fault of the library, spec.md section 10.3). */
+    int32_t open_rc = 0;
+    /** Operations (keypair, dh, hash, hmac, seal, open) done so far, failed ones included. */
+    unsigned ops = 0;
+    /** The operation with this number (1 is the first) fails once with TPP_LINK_CRYPTO_E_FAIL, whatever it is; 0 is never. */
+    unsigned fail_at = 0;
     /** Forgets the queued keys: the next keypair call fails, as a library without a random source does. */
     void clear_keys() {
         keys_.clear();
@@ -61,13 +67,15 @@ public:
     unsigned calls = 0;
 
 private:
+    /** Counts one operation; true when this is the one that fail_at names. */
+    bool due() { return ++ops == fail_at; }
     /** The object that an interface function was called for. */
     static FixedCrypto *me(void *u) { return static_cast<FixedCrypto *>(u); }
     /** The function of the interface that is called keypair; it forwards to the provider. */
     static int32_t keypair(void *u, uint8_t priv[32], uint8_t pub[32]) {
         FixedCrypto *f = me(u);
         f->asked++;
-        if (f->keys_.empty()) {
+        if (f->due() || f->keys_.empty()) {
             return TPP_LINK_CRYPTO_E_FAIL;
         }
         std::memcpy(priv, f->keys_.front().data(), 32);
@@ -83,6 +91,9 @@ private:
     /** The function of the interface that is called dh; it forwards to the provider. */
     static int32_t dh(void *u, const uint8_t *a, const uint8_t *b, uint8_t *o) {
         me(u)->calls++;
+        if (me(u)->due()) {
+            return TPP_LINK_CRYPTO_E_FAIL;
+        }
         if (me(u)->dh_zero) {
             std::memset(o, 0, 32);
             return TPP_LINK_CRYPTO_OK;
@@ -92,22 +103,34 @@ private:
     /** The function of the interface that is called hash; it forwards to the provider. */
     static int32_t hash(void *u, const uint8_t *a, uint32_t al, const uint8_t *b, uint32_t bl, uint8_t *o) {
         me(u)->calls++;
+        if (me(u)->due()) {
+            return TPP_LINK_CRYPTO_E_FAIL;
+        }
         return tpp_test_crypto()->hash(nullptr, a, al, b, bl, o);
     }
     /** The function of the interface that is called hmac; it forwards to the provider. */
     static int32_t hmac(void *u, const uint8_t *k, uint32_t kl, const uint8_t *a, uint32_t al, const uint8_t *b, uint32_t bl, uint8_t *o) {
         me(u)->calls++;
+        if (me(u)->due()) {
+            return TPP_LINK_CRYPTO_E_FAIL;
+        }
         return tpp_test_crypto()->hmac(nullptr, k, kl, a, al, b, bl, o);
     }
     /** The function of the interface that is called seal; it forwards to the provider. */
     static int32_t seal(void *u, const uint8_t *k, const uint8_t *n, const uint8_t *ad, uint32_t al, const uint8_t *in, uint32_t l, uint8_t *o) {
         me(u)->calls++;
+        if (me(u)->due()) {
+            return TPP_LINK_CRYPTO_E_FAIL;
+        }
         return me(u)->seal_rc != 0 ? me(u)->seal_rc : tpp_test_crypto()->seal(nullptr, k, n, ad, al, in, l, o);
     }
     /** The function of the interface that is called open; it forwards to the provider. */
     static int32_t open(void *u, const uint8_t *k, const uint8_t *n, const uint8_t *ad, uint32_t al, const uint8_t *in, uint32_t l, uint8_t *o) {
         me(u)->calls++;
-        return tpp_test_crypto()->open(nullptr, k, n, ad, al, in, l, o);
+        if (me(u)->due()) {
+            return TPP_LINK_CRYPTO_E_FAIL;
+        }
+        return me(u)->open_rc != 0 ? me(u)->open_rc : tpp_test_crypto()->open(nullptr, k, n, ad, al, in, l, o);
     }
     /** The function of the interface that is called equal; it forwards to the provider. */
     static int32_t equal(void *, const uint8_t *a, const uint8_t *b, uint32_t l) { return tpp_test_crypto()->equal(nullptr, a, b, l); }

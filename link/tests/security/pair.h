@@ -88,8 +88,8 @@ inline bool is_secure(const Unit &u) { return u.size() > 1 && ((u[0] >> 4) & 3) 
 /** Two sides, side 0 (A) and side 1 (B), and the wire between them. */
 class Pair {
 public:
-    /** Both sides are required with the same key, unit 244, nonces such that B is the initiator; changes are made through a and b before up(). */
-    Pair(bool a_secure = true, bool b_secure = true, uint32_t mtu_a = 244);
+    /** Both sides are required with the same key, unit 244 (mtu_a and mtu_b change it), nonces such that B is the initiator; changes are made through a and b before up(). */
+    Pair(bool a_secure = true, bool b_secure = true, uint32_t mtu_a = 244, uint32_t mtu_b = 244);
     /** A and B. */
     Side a, b;
     /** The clock in ms. */

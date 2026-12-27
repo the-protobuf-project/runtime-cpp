@@ -115,8 +115,8 @@ int32_t Side::publish(const Unit &payload, uint32_t ack, uint64_t now) {
     return tpp_link_publish(link, &a, now);
 }
 
-Pair::Pair(bool a_secure, bool b_secure, uint32_t mtu_a)
-    : a(0x11223344u, mtu_a, a_secure, seq(0, 1)), b(0xA1B2C3D4u, 244, b_secure, seq(0, 1)) {
+Pair::Pair(bool a_secure, bool b_secure, uint32_t mtu_a, uint32_t mtu_b)
+    : a(0x11223344u, mtu_a, a_secure, seq(0, 1)), b(0xA1B2C3D4u, mtu_b, b_secure, seq(0, 1)) {
     a.crypto.push(bob());
     b.crypto.push(alice());
 }

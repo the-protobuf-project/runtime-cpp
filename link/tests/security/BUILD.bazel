@@ -80,6 +80,24 @@ security_test(
     ]
 ]
 
+# The failure of the crypto interface (spec.md section 10.3): a fault of the library at the handshake, at a seal and at an open, and a sweep over every operation of the handshake.
+[
+    security_test(
+        name = name,
+        size = "small",
+        srcs = [
+            name + ".cc",
+            "neg_failure.h",
+        ],
+        security = True,
+        deps = [":pair"],
+    )
+    for name in [
+        "neg_failure_test",
+        "neg_fault_test",
+    ]
+]
+
 # The primitives through the interface against RFC 7748, RFC 8439, FIPS 180, RFC 4231 and RFC 5869. They need no option of the core.
 security_test(
     name = "primitives_test",
