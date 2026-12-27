@@ -1,6 +1,6 @@
 /**
  * @file pwm.c
- * tpp_hw_pwm_setup and tpp_hw_pwm_write for the ESP32-S3 over the LEDC driver of ESP-IDF 6.1 (esp_driver_ledc, driver/ledc.h). Compiled, never run on a board.
+ * tpp_hw_pwm_setup, tpp_hw_pwm_write and tpp_hw_pwm_stop for the ESP32-S3 over the LEDC driver of ESP-IDF 6.1 (esp_driver_ledc, driver/ledc.h). Compiled, never run on a board.
  *
  * Each PWM pin has a timer and a channel of its own (slot i is timer i and channel i), so every pin may have its own frequency: kSlots pins at most, the chip has four
  * timers. The timers share one clock, which is fixed here, and the resolution (10 to 13 bits) follows from the frequency: pwm_math.h has the reasons. The duty runs from 0 to
@@ -75,4 +75,16 @@ int32_t tpp_hw_pwm_write(uint32_t pin, uint32_t permille) {
     }
   }
   return TPP_LINK_E_BAD_STATE;
+}
+
+/** tpp_hw_pwm_stop on the ESP32-S3: see tpp/hw_analog.h. ledc_stop switches the output signal of the channel off; the pad is on the GPIO matrix's simple output or input by then. */
+int32_t tpp_hw_pwm_stop(uint32_t pin) {
+  if (!tpp_idf_pin_valid(pin)) return TPP_LINK_E_INVALID_ARGUMENT;
+  for (uint32_t i = 0; i < kSlots; ++i) {
+    if (!s_slot[i].used || s_slot[i].pin != pin) continue;
+    if (ledc_stop(LEDC_LOW_SPEED_MODE, (ledc_channel_t)i, 0) != ESP_OK) return TPP_LINK_E_IO;
+    s_slot[i].used = 0;
+    return TPP_LINK_OK;
+  }
+  return TPP_LINK_OK;
 }

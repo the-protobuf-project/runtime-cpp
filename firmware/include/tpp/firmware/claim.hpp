@@ -39,6 +39,8 @@ class Claim final : public ClaimGate {
   std::uint32_t failures() const { return store_.failures(); }
   /// Keeps another hold time in the store; InvalidArgument outside the range, else what the store said.
   link::Status set_hold_ms(std::uint32_t ms);
+  /// Forgets the stored hold time: the default of the build holds again. Ok, or what the store said.
+  link::Status forget_hold_ms() { return store_.erase(kKeyClaimHold); }
 
   bool claimed() override;                              ///< True when the device has an owner; the store is read once.
   Button& button() override { return button_; }         ///< The button.

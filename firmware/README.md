@@ -146,6 +146,7 @@ A method the application does not have is simply not bound, so Link answers `UNI
 | `tpp_hw_watchdog_feed()` | Feeds it. |
 | `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
 
+`tpp/hw_analog.h` has the analog functions: `tpp_hw_adc_read_mv`, `tpp_hw_pwm_setup`, `tpp_hw_pwm_write`, and `tpp_hw_pwm_stop`, which gives a channel back.
 `tpp/hw_store.h` has the store: `tpp_hw_store_get`, `tpp_hw_store_put`, `tpp_hw_store_erase`. A chip that has no store can leave it out: a program that uses no `Store` never calls it.
 
 Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, identity, update.
@@ -171,19 +172,27 @@ A part is one class on top of `tpp/hw.h`; it knows no runner and no Link. The pa
 `device_service: true` in `firmware.yaml`. Its sources are compiled **in the project** (CMake: `tpp::firmware_device`), because they need the project's nanopb messages and Link table;
 the parts with no message in them (pin rules, commanded pins, log ring, fault counters) are in the library and tested here. The whole is tested in `examples/bench` of the firmware repository.
 
-- **Answered:** `describe`, `supported`, `health`, `log_read`, `log_level`, `restart`, `pin_setup`, `pin_write`, `pin_read`, `pin_watch`, `batch`. Settings, analog and PWM answer
-  "not supported here" in their own reply. A command that the firmware has never heard of gets the reply `unknown`. To add a command: one row in `device/src/device_rules.hpp` and one line in `device_steps.hpp`.
+- **Answered:** `describe`, `supported`, `health`, `log_read`, `log_level`, `restart`, `pin_setup`, `pin_write`, `pin_read`, `pin_watch`, `analog_read`, `pwm_write`, `batch`,
+  and `setting_list`, `setting_read`, `setting_write`, `settings_reset` when the program has settings. A command that this device cannot do (no settings, a board with no ADC or PWM) answers
+  "not supported here" in its own reply, and `supported` says so. A command that the firmware has never heard of gets the reply `unknown`. To add a command: one row in `device/src/device_rules.hpp` and one line in `device_steps.hpp`.
 - **Published:** `started` once for each start, `pin_changed` for a watched pin, `fault` for a part whose last hardware call failed and for dropped posts. The topic is best effort: an event that finds no room waits, and only the newest level of a pin is kept.
 - **Pins:** a pin the chip does not have, one the board needs (`boards/NAME/pins.yaml`), one that a part uses, and every pin without `pins: open` is refused, on the device, for each command.
   A commanded output goes back to its safe level when its hold ends, when the link has been lost for `safe_after`, and before a restart by command.
+- **Analog and PWM:** `pin_setup` first, under the same pin rules, and only on a pin that the board's table gives an ADC or a PWM. `pwm_hz` is 10 to 40000, and 0 means 1000. A PWM output starts
+  at its safe level and goes back to it exactly when a digital output does; a crash is covered by the same note (`pin_memory.hpp`). The four PWM channels are shared with the dimmers: with none
+  free, `pin_setup` answers RESOURCE_EXHAUSTED and the pin stays as it was. A pin that is set up for something else gives its channel back.
+- **Settings** (`settings.hpp`): a table of rows, one for each field of the product's message `Settings`, over `Store`. OK means that the value is in the flash. An unknown number is NOT_FOUND, a
+  wrong type INVALID_ARGUMENT, a value outside its range OUT_OF_RANGE, a full store RESOURCE_EXHAUSTED, a store that fails INTERNAL; the old value then holds. A damaged record answers DATA_LOSS with
+  the default, until the next write or reset repairs it. A secret row can be written and is never told: no reply, no event, no log line. With the claim on, setting 19000 is the hold time of its button.
+  The owner flag is no setting, and a reset leaves it. Each change writes the flash: nothing limits how often a host may do that.
 - **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
-- **In Safe** the device still answers everything but the pin commands. With the claim on and no owner it answers only `claim`, in Safe too.
-- `health.store_failures` is the count of the store of the claim; without the claim it is 0.
+- **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too.
+- `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event.
 
 ## Not in build 1
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
-- Hold time and `max_hold`; the state Updating; the settings commands of the device service (the store is there).
+- Hold time and `max_hold`; the state Updating; a limit on how often settings are written.
 - A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not

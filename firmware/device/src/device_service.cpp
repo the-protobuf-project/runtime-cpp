@@ -72,6 +72,7 @@ void DeviceService::round(std::uint64_t now) {
     look_again_ = false;
     look_at_pins();
   }
+  look_at_store();
   publish(now);
 }
 
@@ -96,7 +97,8 @@ void DeviceService::guard(std::uint64_t now) {
 
 std::uint64_t DeviceService::next() const {
   const std::uint64_t now = runner_->now();
-  if (!began_ || look_again_ || faulty() != parts_told_ || runner_->dropped_posts() != drops_told_) return now;
+  if (!began_ || look_again_ || faulty() != parts_told_ || runner_->dropped_posts() != drops_told_ || store_failures() != store_told_) return now;
+  if (open_ && retry_at_ == UINT64_MAX && settings_ != nullptr && settings_->changed() != 0) return now;  // a change that was not told yet
   if (ping_at_ == UINT64_MAX && open_ && desk_.away_from_safe()) return now;  // a handler has just driven a pin: the next round starts the PING
   return std::min({desk_.next(), restart_at_, safe_at_, ping_at_, retry_at_});
 }

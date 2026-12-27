@@ -14,7 +14,7 @@ bool Changes(const DeviceService::Request& in) {
   return false;
 }
 /// supported: one flag for each command, from the rows.
-void Flags(tpp_firmware_v1_SupportedCommands& c) {
+void Flags(tpp_firmware_v1_SupportedCommands& c, const DeviceService::Able& able) {
   c.describe = d::Served(tpp_firmware_v1_SupportedCommands_describe_tag);
   c.supported = d::Served(tpp_firmware_v1_SupportedCommands_supported_tag);
   c.pin_setup = d::Served(tpp_firmware_v1_SupportedCommands_pin_setup_tag);
@@ -32,6 +32,12 @@ void Flags(tpp_firmware_v1_SupportedCommands& c) {
   c.log_level = d::Served(tpp_firmware_v1_SupportedCommands_log_level_tag);
   c.restart = d::Served(tpp_firmware_v1_SupportedCommands_restart_tag);
   c.batch = d::Served(tpp_firmware_v1_SupportedCommands_batch_tag);
+  c.analog_read = c.analog_read && able.adc;
+  c.pwm_write = c.pwm_write && able.pwm;
+  c.setting_list = c.setting_list && able.settings;
+  c.setting_read = c.setting_read && able.settings;
+  c.setting_write = c.setting_write && able.settings;
+  c.settings_reset = c.settings_reset && able.settings;
 }
 }  // namespace
 
@@ -59,11 +65,11 @@ void DeviceService::answer(const Request& in, Response& out) {
     case tpp_firmware_v1_ExecuteCommandRequest_describe_tag: return describe(r.describe);
     case tpp_firmware_v1_ExecuteCommandRequest_supported_tag:
       r.supported.has_commands = true;
-      Flags(r.supported.commands);
+      Flags(r.supported.commands, able());
       r.supported.commands.claim = claim_ != nullptr;
       return;
     case tpp_firmware_v1_ExecuteCommandRequest_claim_tag: return d::Finish(r.claim, take_claim());
-    case tpp_firmware_v1_ExecuteCommandRequest_setting_list_tag: return d::Finish(r.setting_list, d::kNotHere);
+    case tpp_firmware_v1_ExecuteCommandRequest_setting_list_tag: return d::Finish(r.setting_list, list(in.command.setting_list, r.setting_list));
     case tpp_firmware_v1_ExecuteCommandRequest_health_tag: return health(r.health);
     case tpp_firmware_v1_ExecuteCommandRequest_log_read_tag: return d::Finish(r.log_read, lines(in.command.log_read, r.log_read));
     case tpp_firmware_v1_ExecuteCommandRequest_batch_tag: return d::Finish(r.batch, batch(in.command.batch, r.batch));
@@ -117,7 +123,7 @@ void DeviceService::health(tpp_firmware_v1_HealthReply& out) const {
   out.restarts.wake = counts_.restarts(TPP_HW_RESET_WAKE);
   out.link_losses = counts_.link_losses();
   out.dropped_posts = d::Count(runner_->dropped_posts());
-  if (claim_ != nullptr) out.store_failures = d::Count(claim_->failures());  // the only store that the service knows
+  out.store_failures = d::Count(store_failures());
   const std::uint32_t bad = faulty();
   constexpr std::size_t kNames = sizeof out.faulty_parts / sizeof out.faulty_parts[0];
   for (std::size_t i = 0; i < info_.parts.size() && i < 32u && out.faulty_parts_count < kNames; ++i) {
