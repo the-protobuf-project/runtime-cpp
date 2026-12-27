@@ -1,0 +1,50 @@
+"""Tests of the hub that lets several generated services share one link (tpp/link_hub.h, generator.md section 12.13): attach, fill, routing, events, poll, and two real links."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//tools/bazel:defs.bzl", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+# Hand-written services that implement the operations of the hub and write down what it did to them.
+cc_library(
+    name = "rig",
+    testonly = True,
+    hdrs = ["rig.h"],
+    deps = [
+        "//link/hub",
+        "@googletest//:gtest",
+    ],
+)
+
+[
+    tpp_cc_test(
+        name = name,
+        srcs = [name + ".cc"],
+        deps = [
+            ":rig",
+            "//link/hub",
+        ],
+    )
+    for name in [
+        "attach_test",
+        "events_test",
+        "fill_test",
+        "route_test",
+    ]
+]
+
+# Two real links over a wire in memory, the device end with a hub of two services.
+tpp_cc_test(
+    name = "wire_test",
+    srcs = ["wire_test.cc"],
+    deps = [
+        ":rig",
+        "//link",
+        "//link:state",
+        "//link/drivers/memory",
+        "//link/hub",
+        "//link/tests/support:api",
+        "//link/tests/support:counters",
+        "//link/tests/support:features",
+    ],
+)
