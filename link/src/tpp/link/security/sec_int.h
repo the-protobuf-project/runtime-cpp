@@ -26,8 +26,8 @@ int32_t tpp_link_sec_queue(tpp_link *l, uint32_t key_id, const uint8_t msg[48]);
 /** The final ACK status that answers a failed Noise call (E_AUTH is AUTH, E_ARG is MALFORMED, E_CRYPTO is UNSUPPORTED: docs/security.md section 8). */
 uint32_t tpp_link_sec_status(int32_t noise_rc);
 
-/** Installs the two cipher keys of Split: wipes the handshake state, keeps k1 and k2 as the send and receive key by role, wipes the inputs, and marks the side keyed. */
-void tpp_link_sec_keys(tpp_link *l, uint8_t k1[32], uint8_t k2[32]);
+/** After Split, which wrote the two cipher keys into u.k: wipes the handshake hash, the last field of the Noise state that is left, starts the send counter at 0 and marks the side keyed. */
+void tpp_link_sec_keys(tpp_link *l);
 
 /** The initiator's start (spec.md section 10.3): the prologue, Noise start, the pre-shared key key, message 1 written and queued. A Noise status or a queue failure is returned as a negative code. */
 int32_t tpp_link_sec_start(tpp_link *l, const uint8_t key[32]);

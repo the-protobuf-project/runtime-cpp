@@ -32,10 +32,13 @@ enum {
     TPP_LINK_NOISE_E_AUTH = -3        /* a tag failed, or X25519 was rejected or gave 32 zero bytes: answer AUTH (spec.md section 10.3) */
 };
 
-/** The handshake state: hash, chaining key, cipher key, own ephemeral private key and the peer's ephemeral public key. 161 bytes. */
+/**
+ * The handshake state: hash, chaining key, cipher key, own ephemeral private key and the peer's ephemeral public key, 160 bytes in this order (the link keeps its two
+ * cipher keys in the place of e and re after Split: docs/security.md section 7). h is the handshake hash; after the last message it is the value of the Noise vectors.
+ * k holds a key from tpp_link_noise_psk on: nothing is encrypted before it, as in every pattern with the token psk first.
+ */
 typedef struct tpp_link_noise {
-    uint8_t h[32], ck[32], k[32], e[32], re[32];  /* h is the handshake hash; after the last message it is the value of the Noise vectors */
-    uint8_t has_k;                    /* 1 when k holds a key */
+    uint8_t h[32], ck[32], k[32], e[32], re[32];
 } tpp_link_noise;
 
 /** h = SHA-256 of the protocol name (36 bytes is more than 32, so it is hashed, not padded), ck = h, then MixHash(prologue). */
@@ -48,7 +51,7 @@ int32_t tpp_link_noise_psk(tpp_link_noise *n, const tpp_link_crypto *c, const ui
 int32_t tpp_link_noise_write1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
                               uint32_t *out_len);
 
-/** Message 1, responder: reads re (32 bytes), then DecryptAndHash of the rest into payload (cap bytes); *payload_len is its length. E_AUTH when the tag fails. */
+/** Message 1, responder: reads re (32 bytes), then DecryptAndHash of the rest into payload (cap bytes); *payload_len is its length. E_AUTH when the tag fails. After a failure the state is not to be used. */
 int32_t tpp_link_noise_read1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
                              uint32_t *payload_len);
 
@@ -60,7 +63,10 @@ int32_t tpp_link_noise_write2(tpp_link_noise *n, const tpp_link_crypto *c, const
 int32_t tpp_link_noise_read2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
                              uint32_t *payload_len);
 
-/** Split: k1, k2 = HKDF(ck, empty, 2); the initiator sends with k1 and receives with k2, the responder the reverse. The state is wiped except h. */
+/**
+ * Split: k1, k2 = HKDF(ck, empty, 2); the initiator sends with k1 and receives with k2, the responder the reverse. ck and k are wiped; h stays; e was wiped after the DH
+ * and re is the peer's public value. k1 and k2 may be the fields e and re of n (the link does that), and they must then be the whole of them.
+ */
 int32_t tpp_link_noise_split(tpp_link_noise *n, const tpp_link_crypto *c, uint8_t k1[32], uint8_t k2[32]);
 
 /** Wipes the whole state (h included) through the interface. */

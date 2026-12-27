@@ -152,7 +152,24 @@ TEST(NoiseNegative, NoRandomSourceIsACryptoErrorAndWritesNothing) {
     EXPECT_EQ(p.ci.asked, 1u);
 }
 
-TEST(NoiseNegative, SplitWipesEverythingButTheHash) {
+TEST(NoiseNegative, SplitIntoTheFieldsEAndReGivesTheSameKeys) {  // what the link does: the two keys take the place of e and re, no copy
+    Pair p, q;
+    seeded(p);
+    seeded(q);
+    for (Pair *x : {&p, &q}) {
+        ASSERT_EQ(x->step1(), 0);
+        ASSERT_EQ(x->read1(x->m1), 0);
+        ASSERT_EQ(x->write2(), 0);
+    }
+    uint8_t k1[32], k2[32];
+    ASSERT_EQ(tpp_link_noise_split(&p.nr, p.cr.crypto(), k1, k2), 0);
+    ASSERT_EQ(tpp_link_noise_split(&q.nr, q.cr.crypto(), q.nr.e, q.nr.re), 0);
+    EXPECT_EQ(0, std::memcmp(k1, q.nr.e, 32));
+    EXPECT_EQ(0, std::memcmp(k2, q.nr.re, 32));
+    EXPECT_EQ(0, std::memcmp(p.nr.h, q.nr.h, 32));
+}
+
+TEST(NoiseNegative, SplitWipesTheSecretsAndKeepsTheHash) {
     Pair p;
     seeded(p);
     ASSERT_EQ(p.step1(), 0);
@@ -163,9 +180,8 @@ TEST(NoiseNegative, SplitWipesEverythingButTheHash) {
     const uint8_t zero[32] = {0};
     EXPECT_EQ(0, std::memcmp(p.nr.ck, zero, 32));
     EXPECT_EQ(0, std::memcmp(p.nr.k, zero, 32));
-    EXPECT_EQ(0, std::memcmp(p.nr.e, zero, 32));
-    EXPECT_EQ(0, std::memcmp(p.nr.re, zero, 32));
-    EXPECT_EQ(p.nr.has_k, 0u);
+    EXPECT_EQ(0, std::memcmp(p.nr.e, zero, 32));  // the private key went after the DH; re is the peer's public value and stays
+    EXPECT_NE(0, std::memcmp(p.nr.h, zero, 32));
     EXPECT_NE(0, std::memcmp(k1, k2, 32));
 }
 

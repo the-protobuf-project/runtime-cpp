@@ -16,7 +16,7 @@ extern "C" {
 /** MixHash(data): h = HASH(h || data). */
 int32_t tpp_link_noise_mix_hash(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *data, uint32_t len);
 
-/** MixKey(ikm): ck, k = HKDF(ck, ikm, 2). */
+/** MixKey(ikm): ck, k = HKDF(ck, ikm, 2), in place; ikm may be k. */
 int32_t tpp_link_noise_mix_key(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *ikm, uint32_t len);
 
 /** EncryptAndHash with the nonce 0: out gets len + 16 bytes (len bytes before any key); *out_len is the count; in and out may be the same buffer. */

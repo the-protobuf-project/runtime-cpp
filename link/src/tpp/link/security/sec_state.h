@@ -27,13 +27,12 @@ enum {
     TPP_LINK_SECF_NOTE = 0x0080,       /* the last message that channel 0 finished was a SECURE message that arrived plain (spec.md section 3.7) */
     TPP_LINK_SECF_REPORTED = 0x0100,   /* SECURITY_REFUSED was raised in this session */
     TPP_LINK_SECF_NO_START = 0x0200,   /* the side did not start (unit floor, own key): it answers with start_status */
-    TPP_LINK_SECF_HS = 0x0400,         /* u.hs holds the handshake of the initiator (message 1 written) */
     TPP_LINK_SECF_SEEN = 0x0800,       /* the replay window has accepted a counter */
     TPP_LINK_SECF_RX_PLAIN = 0x1000,   /* the packet that is being processed arrived plain (set by the receive pipeline) */
     TPP_LINK_SECF_KEEP = 0x2000        /* the keys are kept after a local close until the CLOSE is taken (spec.md section 8.5) */
 };
 
-/** The protection state of one link: about 210 bytes on a 32-bit target. */
+/** The protection state of one link: about 210 bytes on a 32-bit target. The two cipher keys take the place of e and re of the Noise state (hs_msg.c asserts it). */
 typedef struct tpp_link_sec {
     const tpp_link_crypto *crypto;     /* the application's crypto interface; NULL until tpp_link_security_enable */
     int32_t (*key_for)(void *user, uint32_t key_id, uint8_t key[32]);  /* the application's key lookup */
@@ -49,7 +48,8 @@ typedef struct tpp_link_sec {
     union {
         tpp_link_noise hs;             /* the Noise state until Split */
         struct {
-            uint8_t send[32], recv[32];  /* the key of each direction after Split */
+            uint8_t pad[96];             /* h, ck and k of the Noise state: not used after Split */
+            uint8_t send[32], recv[32];  /* the key of each direction after Split, in the place of e and re */
         } k;
     } u;
 } tpp_link_sec;

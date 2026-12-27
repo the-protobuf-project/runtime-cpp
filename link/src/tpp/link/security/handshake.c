@@ -33,7 +33,7 @@ void tpp_link_sec_refuse(tpp_link *l, uint32_t status) {
     if (s->crypto != NULL) {
         s->crypto->wipe(s->crypto->user, &s->u, (uint32_t)sizeof s->u); /* a side with secure_refused is not keyed for the rest of the session (spec.md section 8.6) */
     }
-    s->flags = (uint16_t)((s->flags | TPP_LINK_SECF_REFUSED) & (uint16_t)~(TPP_LINK_SECF_KEYED | TPP_LINK_SECF_HS | TPP_LINK_SECF_KEEP));
+    s->flags = (uint16_t)((s->flags | TPP_LINK_SECF_REFUSED) & (uint16_t)~(TPP_LINK_SECF_KEYED | TPP_LINK_SECF_KEEP));
     if ((s->flags & TPP_LINK_SECF_REPORTED) == 0u) {
         s->flags = (uint16_t)(s->flags | TPP_LINK_SECF_REPORTED);
         (void)tpp_link_ev_raise(l, (uint32_t)TPP_LINK_EV_SECURITY_REFUSED, (int32_t)status); /* once in a session, at once */

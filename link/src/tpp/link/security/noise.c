@@ -1,7 +1,8 @@
 /**
  * @file noise.c
  * The Noise symmetric state (Noise sections 5.1 to 5.3: MixHash, MixKey, MixKeyAndHash, EncryptAndHash, DecryptAndHash, Split) and the HKDF of Noise section 4.3,
- * all through the crypto interface. Built only with TPP_LINK_SECURITY.
+ * all through the crypto interface. Built only with TPP_LINK_SECURITY. The HKDF writes into the state in place, so no function here holds a key on its stack but the
+ * 32-byte temporary key of the HKDF.
  */
 #include "tpp/link/core/options.h"
 #include "tpp/link/security/noise_int.h"
@@ -10,43 +11,35 @@
 
 #include "tpp/link/core/mem.h"
 
-/* The zero nonce of the handshake (counter 0). */
-static void nonce0(uint8_t nonce[12]) {
-    tpp_link_noise_nonce(0u, nonce);
-}
+/* The nonce of every handshake message: counter 0 (each EncryptAndHash follows a MixKey). */
+static const uint8_t NONCE0[12] = {0};
 
 /* h = HASH(h || data). */
 int32_t tpp_link_noise_mix_hash(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *data, uint32_t len) {
     return c->hash(c->user, n->h, 32u, data, len, n->h) == TPP_LINK_CRYPTO_OK ? TPP_LINK_NOISE_OK : TPP_LINK_NOISE_E_CRYPTO;
 }
 
-/* Noise HKDF (section 4.3) of ck and ikm into o1, o2 and, when o3 is not NULL, o3. */
-static int32_t hkdf(const tpp_link_crypto *c, const uint8_t ck[32], const uint8_t *ikm, uint32_t len, uint8_t o1[32], uint8_t o2[32], uint8_t o3[32]) {
-    static const uint8_t one = 1u, two = 2u, three = 3u;
+/* Noise HKDF (section 4.3) of ck and ikm into o1, o2 and, when o3 is not NULL, o3: t = HMAC(ck, ikm), then o1 = HMAC(t, 1), o2 = HMAC(t, o1 || 2), o3 = HMAC(t, o2 || 3).
+ * ck and ikm are read before anything is written, so o1 may be ck and o2 may be ikm; o1, o2 and o3 are three different buffers. */
+static int32_t hkdf(const tpp_link_crypto *c, const uint8_t *ck, const uint8_t *ikm, uint32_t len, uint8_t *o1, uint8_t *o2, uint8_t *o3) {
+    uint8_t *const out[3] = {o1, o2, o3};
     uint8_t t[32];
-    int32_t rc = TPP_LINK_NOISE_E_CRYPTO;
-    if (c->hmac(c->user, ck, 32u, ikm, len, NULL, 0u, t) == TPP_LINK_CRYPTO_OK &&
-        c->hmac(c->user, t, 32u, &one, 1u, NULL, 0u, o1) == TPP_LINK_CRYPTO_OK &&
-        c->hmac(c->user, t, 32u, o1, 32u, &two, 1u, o2) == TPP_LINK_CRYPTO_OK &&
-        (o3 == NULL || c->hmac(c->user, t, 32u, o2, 32u, &three, 1u, o3) == TPP_LINK_CRYPTO_OK)) {
-        rc = TPP_LINK_NOISE_OK;
+    uint8_t i = 0u;
+    uint8_t ctr;
+    const uint8_t *prev = NULL;
+    int32_t rc = c->hmac(c->user, ck, 32u, ikm, len, NULL, 0u, t) == TPP_LINK_CRYPTO_OK ? TPP_LINK_NOISE_OK : TPP_LINK_NOISE_E_CRYPTO;
+    while (rc == TPP_LINK_NOISE_OK && i < (o3 != NULL ? 3u : 2u)) {
+        ctr = (uint8_t)(i + 1u);
+        rc = c->hmac(c->user, t, 32u, prev, prev != NULL ? 32u : 0u, &ctr, 1u, out[i]) == TPP_LINK_CRYPTO_OK ? TPP_LINK_NOISE_OK : TPP_LINK_NOISE_E_CRYPTO;
+        prev = out[i++];
     }
     c->wipe(c->user, t, 32u);
     return rc;
 }
 
-/* MixKey(ikm): ck, k = HKDF(ck, ikm, 2); the cipher nonce is reset to 0. */
+/* MixKey(ikm): ck, k = HKDF(ck, ikm, 2). ikm may be k. */
 int32_t tpp_link_noise_mix_key(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *ikm, uint32_t len) {
-    uint8_t o1[32], o2[32];
-    int32_t rc = hkdf(c, n->ck, ikm, len, o1, o2, NULL);
-    if (rc == TPP_LINK_NOISE_OK) {
-        memcpy(n->ck, o1, 32u);
-        memcpy(n->k, o2, 32u);
-        n->has_k = 1u;
-    }
-    c->wipe(c->user, o1, 32u);
-    c->wipe(c->user, o2, 32u);
-    return rc;
+    return hkdf(c, n->ck, ikm, len, n->ck, n->k, NULL);
 }
 
 int32_t tpp_link_noise_start(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *prologue, uint32_t len) {
@@ -61,57 +54,34 @@ int32_t tpp_link_noise_start(tpp_link_noise *n, const tpp_link_crypto *c, const 
     return tpp_link_noise_mix_hash(n, c, prologue, len);
 }
 
+/* MixKeyAndHash(psk): ck, temp_h, temp_k = HKDF(ck, psk, 3); h = HASH(h || temp_h); k = temp_k. temp_h passes through e, which is not in use yet. */
 int32_t tpp_link_noise_psk(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t psk[32]) {
-    uint8_t o1[32], o2[32], o3[32];
-    int32_t rc = hkdf(c, n->ck, psk, 32u, o1, o2, o3); /* MixKeyAndHash: ck, temp_h, temp_k = HKDF(ck, ikm, 3) */
-    if (rc == TPP_LINK_NOISE_OK) {
-        memcpy(n->ck, o1, 32u);
-        rc = tpp_link_noise_mix_hash(n, c, o2, 32u);
-        memcpy(n->k, o3, 32u);
-        n->has_k = 1u;
-    }
-    c->wipe(c->user, o1, 32u);
-    c->wipe(c->user, o2, 32u);
-    c->wipe(c->user, o3, 32u);
+    int32_t rc = hkdf(c, n->ck, psk, 32u, n->ck, n->e, n->k);
+    rc = rc == TPP_LINK_NOISE_OK ? tpp_link_noise_mix_hash(n, c, n->e, 32u) : rc;
+    c->wipe(c->user, n->e, 32u);
     return rc;
 }
 
-/* EncryptAndHash(pt): out gets len + 16 bytes (len bytes when there is no key); returns the length written in *out_len. The nonce is 0. */
+/* EncryptAndHash(pt) with the key k and the nonce 0: out gets len + 16 bytes; *out_len is that count. pt and out may be one buffer. */
 int32_t tpp_link_noise_encrypt_hash(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *pt, uint32_t len, uint8_t *out, uint32_t *out_len) {
-    uint8_t nonce[12];
-    if (n->has_k == 0u) {
-        if (pt != out) {
-            memmove(out, pt, len);
-        }
-        *out_len = len;
-    } else {
-        nonce0(nonce);
-        if (c->seal(c->user, n->k, nonce, n->h, 32u, pt, len, out) != TPP_LINK_CRYPTO_OK) {
-            return TPP_LINK_NOISE_E_CRYPTO;
-        }
-        *out_len = len + 16u;
+    if (c->seal(c->user, n->k, NONCE0, n->h, 32u, pt, len, out) != TPP_LINK_CRYPTO_OK) {
+        return TPP_LINK_NOISE_E_CRYPTO;
     }
+    *out_len = len + 16u;
     return tpp_link_noise_mix_hash(n, c, out, *out_len);
 }
 
 /* DecryptAndHash(ct of len bytes): plaintext into out; *out_len is its length. A tag that fails is E_AUTH. */
 int32_t tpp_link_noise_decrypt_hash(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *ct, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
-    uint8_t nonce[12];
-    uint32_t pt = n->has_k != 0u ? len - 16u : len;
     int32_t rc;
-    if ((n->has_k != 0u && len < 16u) || pt > cap) {
-        return n->has_k != 0u && len < 16u ? TPP_LINK_NOISE_E_AUTH : TPP_LINK_NOISE_E_ARG;
+    if (len < 16u || len - 16u > cap) {
+        return len < 16u ? TPP_LINK_NOISE_E_AUTH : TPP_LINK_NOISE_E_ARG;
     }
-    if (n->has_k == 0u) {
-        memmove(out, ct, len);
-    } else {
-        nonce0(nonce);
-        rc = c->open(c->user, n->k, nonce, n->h, 32u, ct, pt, out);
-        if (rc != TPP_LINK_CRYPTO_OK) {
-            return rc == TPP_LINK_CRYPTO_E_AUTH ? TPP_LINK_NOISE_E_AUTH : TPP_LINK_NOISE_E_CRYPTO;
-        }
+    rc = c->open(c->user, n->k, NONCE0, n->h, 32u, ct, len - 16u, out);
+    if (rc != TPP_LINK_CRYPTO_OK) {
+        return rc == TPP_LINK_CRYPTO_E_AUTH ? TPP_LINK_NOISE_E_AUTH : TPP_LINK_NOISE_E_CRYPTO;
     }
-    *out_len = pt;
+    *out_len = len - 16u;
     return tpp_link_noise_mix_hash(n, c, ct, len);
 }
 
@@ -121,11 +91,7 @@ int32_t tpp_link_noise_split(tpp_link_noise *n, const tpp_link_crypto *c, uint8_
         return TPP_LINK_NOISE_E_ARG;
     }
     rc = hkdf(c, n->ck, NULL, 0u, k1, k2, NULL);
-    c->wipe(c->user, n->ck, 32u);
-    c->wipe(c->user, n->k, 32u);
-    c->wipe(c->user, n->e, 32u);
-    c->wipe(c->user, n->re, 32u);
-    n->has_k = 0u;
+    c->wipe(c->user, n->ck, 64u); /* ck and k, the two fields of the state that hold secrets: e was wiped after the DH, re is the peer's public value */
     return rc;
 }
 
