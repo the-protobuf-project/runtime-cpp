@@ -434,7 +434,7 @@ BUDGET_PERCENT=85 tools/size_report.sh link cortex_m4   # the negative control: 
 ```
 
 Streaming calls cost 2,940 bytes of code on Cortex-M4 (4,338 on rv32imc) and no data or bss: the core has no static memory, and the counters of a stream live in the
-call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window, and one entry of 12 bytes and `min(scratch, max_message)` rounded up to 4 for each of `Limits::parked` (1 by default, at most `max_calls`; 0 for none), the replies that the core refused and the layer keeps (above). A build without streaming still pays about 72 bytes on Cortex-M4 (measured before the figures above, not repeated): 52 for the four public streaming functions that `functions.h` promises in every build (they answer `UNSUPPORTED`, and the linker drops each one that nothing calls) and about 20 for the configuration check that rejects a non-zero `stream_window`.
+call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window, and one entry of 12 bytes and `min(scratch, max_message)` rounded up to 4 for each of `Limits::parked` (1 by default, at most `max_calls`; 0 for none), the replies that the core refused and the layer keeps (above). A build without streaming (the 18,555 bytes of Cortex-M4 above, measured) still holds the four public streaming functions that `functions.h` promises in every build (they answer `UNSUPPORTED`, and the linker drops each one that nothing calls) and the configuration check that rejects a non-zero `stream_window`; what they cost against a core with no streaming code at all was not measured (an earlier figure of about 72 bytes was not repeated and is withdrawn), and the size of a build without streaming has no budget or guard.
 
 Leave out what you don't use to make it smaller:
 `--//link:calls=false`, `--//link:stream=false`, `--//link:streaming=false` (streaming calls: ITEM, END, RITEM,
@@ -490,6 +490,14 @@ cmake -S . -B build && cmake --build build && ctest --test-dir build
 
 A new capability is a new folder at the root and one line in
 [`tools/members.txt`](tools/members.txt).
+
+### nanopb in CI
+
+The nanopb adapter and the starter devices need nanopb (zlib licence), which this repository does **not** vendor. CI checks out `nanopb/nanopb` at commit
+`93550bb52a6216a7396d0a168a42b3a88223d811` (0.4.9.3) beside the repository in the jobs that run the Bazel tests (`host-tests`, `sanitizers`) and in the cross build, writes
+`common --repo_env=TPP_NANOPB_DIR=$GITHUB_WORKSPACE/nanopb` into `user.bazelrc`, and runs [`tools/check_nanopb.sh`](tools/check_nanopb.sh). Without the variable those tests are
+skipped and pass; the script fails then: it queries `//link/adapters/nanopb:all` with the flags of the build (no compile) and requires `c_test` and no `skipped_test`. On your machine
+the same line in `user.bazelrc` points at your own checkout ([adapter README](link/adapters/nanopb/README.md)); `tools/check_nanopb.sh --repo_env=TPP_NANOPB_DIR=` must fail.
 
 ### Clean clone
 
