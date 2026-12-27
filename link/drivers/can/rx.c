@@ -167,6 +167,10 @@ void tpp_isotp_rx_frame(tpp_isotp_rx *rx, uint64_t now_ms, const uint8_t *d, uin
         start_reception(rx, d, len, l, at, room, out);
         return;
     }
+    if (!room) {  /* the buffer may hold a unit that is not taken yet: touch nothing */
+        rx->ctr->rx_full++;
+        return;
+    }
     memcpy(rx->buf, &d[at], l);
     deliver(rx, l, room, out);
 }
