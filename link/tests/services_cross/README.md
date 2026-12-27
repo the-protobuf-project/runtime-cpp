@@ -6,6 +6,8 @@ and the Kotlin runtime with the generated Kotlin service API agree on the table 
 protobuf bytes of every message, and on credit and status in a reply stream, whichever side calls and whichever side serves. Two cases run, both with two
 services on one link (the hub of `tpp/link_hub.h` on the C side), each in both directions:
 
+<p align="center"><img src="../../../docs/assets/services-cross.svg" alt="A C device and a Kotlin host, and a Kotlin device and a C host, talk over UDP on 127.0.0.1 from the generated services of one case." width="900"></p>
+
 | Test | C side | Kotlin side | Case of the plugin (`tests/cases`) | Services | Names |
 | --- | --- | --- | --- | --- | --- |
 | `one_package_mixed_test` | device | host (`host_one`) | `two_services_one_package` | `acme.thermo.v1.Thermometer` and `acme.thermo.v1.Device` | 4 |
