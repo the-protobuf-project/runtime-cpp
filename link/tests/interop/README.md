@@ -27,9 +27,9 @@ The jar is built by the other repository and is no input of Bazel: build it with
 
 | Peer | Built by | Found at | Skip |
 |---|---|---|---|
-| Go (`g` in `run_cross.sh`, tests `*_cg_test` and `*_gc_test`, `go_tests.bzl`, and in `stream_tests.bzl`) | `cd ../runtime-go/link && go build -o linkpeer ./cmd/linkpeer` | `TPP_INTEROP_GO`, or `../runtime-go/link/linkpeer`; the tests run with `--test_env=TPP_INTEROP_GO=PATH` | `--test_env=TPP_INTEROP_GO=skip`: SKIPPED, exit 0, counts for nothing |
+| Go (`g` in `run_cross.sh`, tests `*_cg_test` and `*_gc_test`, `go_tests.bzl`, and in `stream_tests.bzl`) | `cd ../runtime-go/link && go build -o linkpeer ./cmd/linkpeer` | `TPP_INTEROP_GO` only: `--test_env=TPP_INTEROP_GO=PATH` | Variable unset (the default) or `skip`: one SKIPPED line, exit 0, nothing run, counts for nothing |
 
-A missing binary fails the test and prints the go build command. A binary older than the newest non-test `.go` file of the packages it is built from (`go_packages` of `run_cross.sh`: `cmd/linkpeer`, `internal/peer`, `core`, `wire`)
+With the variable set, a missing binary fails the test and prints the go build command. A binary older than the newest non-test `.go` file of the packages it is built from (`go_packages` of `run_cross.sh`: `cmd/linkpeer`, `internal/peer`, `core`, `wire`)
 or than `go.mod` or `go.sum` fails it, naming that file; the Go module folder is `TPP_GO_SOURCES` (set, even empty, means exactly that folder), else the nearest parent folder of the binary with `go.mod` and `cmd/linkpeer`;
 with neither, one line says that freshness was not checked. A new dependency of the peer must be added to `go_packages` (the command to list them is in `run_cross.sh`). The Go peer has no `--bad`: its real-time tests run with `--profile none`.
 `run_cross_go_test.sh` tests these outcomes on temporary folders. The trace equality tests (`lockstep_equal_*`) run without restarts and not on the harsh link: the order of the completions of one session loss and of the

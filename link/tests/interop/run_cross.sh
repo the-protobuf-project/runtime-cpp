@@ -14,9 +14,9 @@
 # count. The command it prints builds the jar and then touches it, so a jar that Bazel found up to date after a source was only touched clears the
 # failure. With TPP_INTEROP_KOTLIN=skip a stale jar is SKIPPED like a missing one. Without any sources (a jar from elsewhere and no checkout) one line
 # says that freshness was not checked. Tests of this: run_cross_jar_test.sh.
-# The Go peer (runtime-go, link/cmd/linkpeer) is a binary of the other repository and no input of Bazel either. It is found at TPP_INTEROP_GO, or at
-# ../runtime-go/link/linkpeer next to this repository; TPP_INTEROP_GO=skip skips every test with a g in it (SKIPPED, exit 0, counts for nothing). A
-# missing binary FAILS and prints the go build command. The binary is stale, and the test FAILS with the newest source, the binary and the command,
+# The Go peer (runtime-go, link/cmd/linkpeer) is a binary of the other repository and no input of Bazel either. It is found at TPP_INTEROP_GO
+# (bazelisk test --test_env=TPP_INTEROP_GO=PATH). With the variable unset (or "skip") every test with a g in it prints one SKIPPED line and exits 0: it ran
+# nothing and counts for nothing. With the variable set, a missing binary FAILS and prints the go build command. The binary is stale, and the test FAILS with the newest source, the binary and the command,
 # when a non-test .go file of the packages it is built from (go_packages below, one folder each, no subfolders), or go.mod or go.sum, is newer. These
 # are looked for in the Go module folder (the "link" folder of runtime-go) named by TPP_GO_SOURCES (set, even empty, means exactly that folder), else
 # the nearest parent folder of the binary that holds go.mod and cmd/linkpeer (go build ./cmd/linkpeer in that folder writes linkpeer into it); with
@@ -34,7 +34,7 @@ sibling=$here/../../../../runtime-kotlin
 jar=${TPP_KOTLIN_PEER_JAR:-$sibling/bazel-bin/link/tests/interop/peer_deploy.jar}
 sibling_go=$here/../../../../runtime-go/link
 go_env=${TPP_INTEROP_GO:-}
-go_peer=${go_env:-$sibling_go/linkpeer}
+go_peer=$go_env
 build="(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar) && touch $jar"
 tmp=${TEST_TMPDIR:-/tmp}
 
@@ -119,14 +119,14 @@ newest_go_source() { # newest_go_source ROOT: the newest file the Go peer is bui
 }
 
 if [[ $kinds == *g* ]]; then
-  if [ "$go_env" = skip ]; then
-    echo "SKIPPED: TPP_INTEROP_GO=skip: the Go peer is not run, this test ran nothing"
+  if [ -z "$go_env" ] || [ "$go_env" = skip ]; then
+    echo "SKIPPED: TPP_INTEROP_GO is not set (bazelisk test --test_env=TPP_INTEROP_GO=PATH_OF_LINKPEER): the Go peer is not run, this test ran nothing"
     exit 0
   fi
   root=$(go_root)
   gobuild="(cd ${root:-$sibling_go} && go build -o $go_peer ./cmd/linkpeer)"
   if [ ! -x "$go_peer" ]; then
-    echo "TEST FAILED: no Go peer ($go_peer). Build it: $gobuild (or name it in TPP_INTEROP_GO, or set TPP_INTEROP_GO=skip)"
+    echo "TEST FAILED: no Go peer ($go_peer). Build it: $gobuild (or build it elsewhere and name that binary in TPP_INTEROP_GO)"
     exit 1
   fi
   newest=""

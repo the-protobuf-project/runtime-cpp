@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The check of run_cross.sh that the Go peer binary is not older than its sources, on temporary folders (never the real checkout next to this
 # repository): a fresh binary, a stale one in each package it is built from, go.mod, the false alarms (a test file, a package it is not built from),
-# a missing one, the switch TPP_INTEROP_GO=skip, a binary with no sources to compare with, and the sources named by TPP_GO_SOURCES.
+# a missing one, the switch TPP_INTEROP_GO=skip, the variable unset, a binary with no sources to compare with, and the sources named by TPP_GO_SOURCES.
 # Usage: run_cross_go_test.sh RUN_CROSS_SH
 set -u
 cross=$(realpath "$1")
@@ -74,6 +74,12 @@ cross TPP_INTEROP_GO=skip
 echo "$out" | grep -q '^SKIPPED' || fail "skip did not say SKIPPED"
 echo "$out" | grep -q 'TEST OK' && fail "skip ended with TEST OK"
 touch -t 202001010000 "$src/core/core.go"
+
+# The variable unset (or empty): one SKIPPED line, exit 0, nothing run, whether or not a binary exists next to the sources.
+out=$(env -u TPP_INTEROP_GO -u TPP_GO_SOURCES "$cross" pass g c "$tmp/interop" "$tmp/c_peer" 2>&1); rc=$?
+[ "$rc" -eq 0 ] || fail "unset: exit $rc"
+[ "$(echo "$out" | grep -c '^SKIPPED')" -eq 1 ] || fail "unset: not one SKIPPED line"
+echo "$out" | grep -q 'TEST OK\|TEST FAILED' && fail "unset: ran or failed"
 
 # Missing: one message with the build command.
 mv "$bin" "$bin.moved"
