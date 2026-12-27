@@ -141,7 +141,23 @@ void tpp_os_signal_wake_from_isr(tpp_os_signal *s);
 
 From `os/os.h`. Write those six. A wake that finds nobody waiting is kept, so the next wait returns at once; wakes coalesce; a wait may return early, and the
 caller checks again. Copy from [`posix`](os/posix/os.c) (`CLOCK_MONOTONIC` and a self-pipe), [`freertos`](os/freertos/os.c) (a task notification; `flavour.h` holds
-what ESP-IDF does differently, `idf.cmake` is its build fragment) or [`zephyr`](os/zephyr/os.c) (`k_uptime_get` and a `k_sem`).
+what ESP-IDF and the Pico SDK do differently, `idf.cmake` is the ESP-IDF build fragment) or [`zephyr`](os/zephyr/os.c) (`k_uptime_get` and a `k_sem`).
+
+#### The clock through sleep
+
+Every timer of Link counts in `tpp_os_now_ms`, so it must never go back and must count through every sleep that keeps RAM (tickless idle, light sleep). What each port
+reads, and whether that is shown: "proven by TEST" names a test that ran and passed, "expected, not measured" says what would measure it on a board. The design and the table of
+what Link's timers do after a jump forward are in api.md section 7.1 of the link repository (The clock through sleep).
+
+| Port | `tpp_os_now_ms` reads | Through sleep |
+| --- | --- | --- |
+| `posix` | `clock_gettime(CLOCK_MONOTONIC)` | expected, not measured (a suspend of a computer: print the clock and the wall clock around a suspend of 10 s) |
+| `zephyr` | `k_uptime_get` | expected, not measured (a tickless kernel on an nRF52840 DK: the clock before and after a sleep against an external timer) |
+| `freertos`, plain | the tick count widened to 64 bits (`ticks.h`) | the widening: proven by TEST (`bazelisk test //link/platforms/os/freertos:ticks_test`); through tickless idle: expected, not measured; the QEMU run with `configUSE_TICKLESS_IDLE 1` is written, not run |
+| `freertos`, ESP-IDF | `esp_timer_get_time() / 1000` | expected, not measured (an ESP32-S3 in automatic light sleep: the clock before and after 10 s against a pin edge on a logic analyser) |
+| `freertos`, Pico SDK | `time_us_64() / 1000` (the build defines `TPP_OS_FREERTOS_PICO`) | expected, not measured: the SDK does not say that the timer counts during a flash erase or write (a Pico 2 W: erase and program a sector between two reads of the clock and of `time_us_64`) |
+
+The Pico does not read the kernel's tick because a flash erase or write masks interrupts for tens of milliseconds and more, and a tick that is missed then may be lost for good.
 
 The hand-over from a task or an interrupt to the application's task is not an OS function. It is [`drivers/shared/handover.h`](../drivers/shared/handover.h), a
 bounded queue in caller memory. One interface has two implementations in one source, chosen at compile time from `__GCC_ATOMIC_INT_LOCK_FREE`
@@ -177,7 +193,7 @@ without atomics links one implementation; the table says who supplies it for eac
 The `os/critical` sources and `os/zephyr/critical.c` and `os/freertos/critical.c` are added to a build by hand, as the one line they are; the three boards of this repository have
 CPUs with atomics, so no board build lists them. Only `arm_m.c` and `riscv.c` are compiled and linked by the checks (`bazel build --config=cortex_m0plus //link/platforms:critical`); the FreeRTOS,
 ESP-IDF and Zephyr ones were compiled against stand-in headers only (no FreeRTOS kernel, Zephyr tree or ESP-IDF configuration is on that machine), and none ran on hardware.
-What still needs atomics: the stack ports of NimBLE, BTstack and Zephyr, the Pico UART and the tick widening of [`os/freertos/os.c`](os/freertos/os.c) use the compiler's atomics for
+What still needs atomics: the stack ports of NimBLE, BTstack and Zephyr, the Pico UART and the tick widening of [`os/freertos/ticks.h`](os/freertos/ticks.h) use the compiler's atomics for
 their own state (read-modify-write operations), so those are for the CPUs of the three boards, which have them. Only the queue and the flags of the sink are covered by the hook.
 
 Text bytes of the queue (`bazelisk build --config=CONFIG //link/drivers/shared:handover //link/drivers/shared:handover_locked //link/platforms:critical`, GCC 13.2 `-Os`, no data, no bss; `arm-none-eabi-size`
@@ -199,7 +215,8 @@ The tests that must pass:
 | Port | Test | Where it runs |
 | --- | --- | --- |
 | `posix` | `bazelisk test //link/platforms:os_test` ([`os_test.cc`](os/posix/os_test.cc)) | On a computer |
-| `freertos` | [`os/freertos/qemu/run.sh`](os/freertos/qemu/run.sh) | QEMU, machine `mps2-an385`, with the tick count started just below 2^32 and just below 2^31 |
+| `freertos` | [`os/freertos/qemu/run.sh`](os/freertos/qemu/run.sh) | QEMU, machine `mps2-an385`, with the tick count started just below 2^32 and just below 2^31, with the tick on and, written and not run, with `configUSE_TICKLESS_IDLE 1` (`test_tickless.c`: the clock against a free-running counter of the board) |
+| `freertos`, the widening | `bazelisk test //link/platforms/os/freertos:ticks_test` ([`ticks_test.cc`](os/freertos/ticks_test.cc)) | On a computer, over a fake tick source across the wrap of 32 bits |
 | `zephyr` | [`os/zephyr/qemu/run.sh`](os/zephyr/qemu/run.sh) | QEMU, board `qemu_cortex_m3`, at 1000 Hz and at 32768 Hz ticks |
 | hand-over queue, both variants | `bazelisk test //link/drivers/shared/... //link/drivers/bluetooth/...` (`handover_test`, `handover_put2_test`, `handover_stress_test`, each also as `_locked`; `handover_critical_test`; the Bluetooth tests also as `_locked`) | On a computer; `--//link/drivers/shared:lock=true` runs every target on the lock variant |
 
@@ -249,8 +266,10 @@ On `nrf52840dk` the build has no SMP, so the option `encrypted` answers `UNSUPPO
 | OS port | State |
 | --- | --- |
 | `posix` | tests ran |
-| `freertos` | tests ran, in QEMU (`mps2-an385`) |
+| `freertos` | tests ran, in QEMU (`mps2-an385`), with the tick on; the widening of the tick count: tests ran on a computer |
+| `freertos`, tickless idle | written, not run (QEMU, second configuration) |
 | `freertos`, ESP-IDF flavour | compiles only |
+| `freertos`, Pico flavour (`time_us_64`) | compiles only (checked as a syntax check with a stub of the SDK's timer header; the board build is not run here) |
 | `zephyr` | tests ran, in QEMU (`qemu_cortex_m3`) |
 
 | Build system | State |
