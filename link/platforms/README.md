@@ -93,6 +93,7 @@ caller storage.
 | Sockets, for UDP | [`stacks/sockets/posix.h`](stacks/sockets/posix.h) | The `tpp_sock_*` calls and the `TPP_SOCK_*` error names, as macros and the inline `tpp_sock_poll` and `tpp_sock_poll_wake` (a poll that the application's signal ends too: one poll on a computer, slices of `TPP_LWIP_WAKE_SLICE_MS` on lwIP). The build defines `TPP_SOCKETS_H` as the quoted path of your header. | [`lwip.h`](stacks/sockets/lwip.h) | The UDP tests run the driver over `posix.h`: `bazelisk test //link/drivers/udp/...`. A new header has no test of its own. |
 | UART, for serial | [`stacks/uart/uart.h`](stacks/uart/uart.h) | `tpp_uart_open`, `_adopt`, `_read`, `_write`, `_wait`, `_wake`, `_set_wake`, `_close`, `_handle` and `_error`. State fits `TPP_UART_BYTES` (32). | [`esp-idf`](stacks/uart/esp-idf), [`pico`](stacks/uart/pico) or [`zephyr`](stacks/uart/zephyr) | `bazelisk test //link/platforms:uart_test //link/drivers/serial/...` runs the termios port and the driver over a pty. |
 | Bluetooth, peripheral role | [`drivers/bluetooth/port.h`](../drivers/bluetooth/port.h) | `tpp_bt_port_register`, `_bind`, `_start`, `_stop`, `_notify`, `_disconnect` and `_error`; and the callbacks that call `tpp_bt_post`. State fits `TPP_BT_PORT_BYTES` (64). | [`nimble`](stacks/bluetooth/nimble), [`btstack`](stacks/bluetooth/btstack) or [`zephyr`](stacks/bluetooth/zephyr) | `bazelisk test //link/drivers/bluetooth/...` runs the binding against a fake stack. |
+| CAN, for the CAN driver | [`stacks/can/can.h`](stacks/can/can.h) | `tpp_can_open`, `_adopt`, `_filters`, `_write`, `_next`, `_abort`, `_recover`, `_wait`, `_caps`, `_now_ms` and `_close`. State fits `TPP_CAN_BYTES` (64). **Not run on any controller**: see [the CAN ports](#the-can-ports). | [`stacks/can/esp-idf`](stacks/can/esp-idf), [`zephyr`](stacks/can/zephyr) or [`socketcan`](stacks/can/socketcan) | `bazelisk test //link/drivers/can/...` runs the driver over the simulated bus [`stacks/can/sim`](stacks/can/sim) |
 
 The UART contract, from `stacks/uart/uart.h`:
 
@@ -222,6 +223,17 @@ The tests that must pass:
 | `freertos`, the widening | `bazelisk test //link/platforms/os/freertos:ticks_test` ([`ticks_test.cc`](os/freertos/ticks_test.cc)) | On a computer, over a fake tick source across the wrap of 32 bits |
 | `zephyr` | [`os/zephyr/qemu/run.sh`](os/zephyr/qemu/run.sh) | QEMU, board `qemu_cortex_m3`, at 1000 Hz and at 32768 Hz ticks |
 | hand-over queue, both variants | `bazelisk test //link/drivers/shared/... //link/drivers/bluetooth/...` (`handover_test`, `handover_put2_test`, `handover_stress_test`, each also as `_locked`; `handover_critical_test`; the Bluetooth tests also as `_locked`) | On a computer; `--//link/drivers/shared:lock=true` runs every target on the lock variant |
+
+### The CAN ports
+
+The CAN driver ([`drivers/can`](../drivers/can)) is tested over a simulated bus only. The three ports for a controller are **source only: not run**. Each has "NOT RUN" at the top
+of its file, and none was run against a transceiver, a bus or another node.
+
+| Port | File | What was checked | What it does not do |
+| --- | --- | --- | --- |
+| ESP32-S3, TWAI of ESP-IDF 6 | [`stacks/can/esp-idf/twai.c`](stacks/can/esp-idf/twai.c) | Syntax only: `xtensa-esp32s3-elf-gcc -fsyntax-only -Wall -Wextra` against the headers of `framework-espidf` in `~/.platformio`, with a hand-made `sdkconfig.h`: no warning. It was not linked, not flashed. | Classic frames only (the controller has no FD), no automatic bus-off recovery, `tpp_can_abort` is disable and enable (what it does to a queued frame is untested), no more than two exact filters. The board of the test has no known transceiver. |
+| Zephyr CAN | [`stacks/can/zephyr/can.c`](stacks/can/zephyr/can.c) | Never compiled: the Zephyr tree under `.toolchains` has no generated `autoconf.h` and no devicetree output for a board, so there is nothing to compile it against. Written by reading `zephyr/drivers/can.h`. | Only one RX filter; `tpp_can_abort` is stop and start. |
+| Linux SocketCAN | [`stacks/can/socketcan/socketcan.c`](stacks/can/socketcan/socketcan.c) | Never compiled: the machine that wrote it is not Linux and has no `linux/can.h`. Written from the documentation of SocketCAN. | A frame is reported sent when the kernel takes it; a loss in the receive queue is not seen; the interface needs `restart-ms` for bus-off recovery. |
 
 The QEMU scripts test the clock, the signal and the hand-over queue. They build the port with the kernel or the Zephyr tree that you name, find nothing by
 themselves and download nothing. A missing tool is status 3, a failed test status 1, a failed build status 2, and the time limit status 4.
