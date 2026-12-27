@@ -1,0 +1,38 @@
+# The clean-clone check: one job per Bazel version.
+# tools/check_clean_clone.sh clones this repository and link into a temporary folder, runs the set-up and the quick check
+# that README.md documents (read from it between marker comments), and removes everything. It guards the "../link" form.
+name: clean-clone
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: runtime-cpp
+
+jobs:
+  clean-clone:
+    name: bazel ${{ matrix.bazel }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        bazel: [8.9.0, 9.4.0]
+    env:
+      USE_BAZEL_VERSION: ${{ matrix.bazel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The checkout of link, beside the repository, that the script clones.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Clone, set up as the README says, run its quick check
+        run: tools/check_clean_clone.sh ../link

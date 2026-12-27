@@ -30,6 +30,7 @@ the bytes.
 | [`link/hub`](link/hub) | The hub that lets several generated services share one link, in C: [several services on one link](#several-services-on-one-link-c). |
 | [`link/drivers/conn`](link/drivers/conn) | The connection every factory fills: `tpp_link_conn` in C, `Storage` and `Connection` in C++. |
 | [`link/examples`](link/examples) | A program to run and copy from. |
+| [`firmware`](firmware) | The device side of an application: pins, the life states, safe values, the crash loop rule and the runner (build 1; on a computer only, no board yet). [README](firmware/README.md). |
 | [`tools`](tools) | Checks and build rules that every member shares. |
 
 The protocol, the test vectors and the code generator live in
@@ -221,7 +222,7 @@ service object: the hub hands the address of the node to the functions of the se
 
 Size. The hub is a library of its own, so a program with one service does not link it. On Cortex-M4 (GCC, `-Os`) its code is 572 bytes (464 with `--//link:streaming=false`, where the item paths are
 out), with no data and no bss; 716 bytes on rv32imc. The `tpp_link_hub` is 40 bytes on a 64-bit machine (24 on a 32-bit one) and each service adds a node of two pointers.
-Measure it with `TARGETS=//link/hub tools/size_report.sh link cortex_m4`; it is not in the 8,192-byte budget of the core.
+Measure it with `TARGETS=//link/hub tools/size_report.sh link cortex_m4`; it is not in the 24,576-byte budget of the core.
 
 ### The starter device (C)
 
@@ -401,17 +402,42 @@ To port to a fourth board, see [How to add a board](link/platforms/README.md).
 The core allocates nothing, starts no thread and reads no clock. A `Link<Limits>` holds
 all of its memory, and its size is known at compile time.
 
-| Build of the core, GCC `-Os` | Code, streaming | Code, `--//link:streaming=false` |
+The size of the C core is guarded: the budgets are in section 13 of the [Link specification](https://github.com/the-protobuf-project/link/blob/main/docs/spec.md) and in
+[`link/checks.conf`](link/checks.conf), and CI fails when the code is over them. Code means text (code and read-only data) from `size -B` of the libraries of the core, built by
+Bazel with GCC at `-Os -ffunction-sections` (arm-none-eabi-gcc 13.2.1 and riscv-none-elf-gcc 13.2.0), streaming and counters on, no data and no bss. Measured on 2026-12-27 at
+commit `ae96e81` of this repository:
+
+| Build of the core | Code, streaming | Code, `--//link:streaming=false` | Budget | Headroom |
+| --- | --- | --- | --- | --- |
+| Cortex-M4 | 21,495 bytes | 18,555 bytes | 24,576 bytes | 3,081 bytes |
+| Cortex-M4 with FPU | 21,487 bytes | 18,545 bytes | 24,576 bytes | 3,089 bytes |
+| Cortex-M33 | 21,489 bytes | 18,555 bytes | 24,576 bytes | 3,087 bytes |
+| Cortex-M0+ | 21,893 bytes | 18,931 bytes | 24,576 bytes | 2,683 bytes |
+| RISC-V rv32imc | 28,545 bytes | 24,207 bytes | 32,768 bytes (a proposal) | 4,223 bytes |
+| RISC-V rv32imac | 28,545 bytes | 24,207 bytes | 32,768 bytes (a proposal) | 4,223 bytes |
+
+The 24 KB budget is the decision for Cortex-M4 and is used for every Arm config. RISC-V is larger (33% more code than Cortex-M4, for the density of its instructions), so it has
+its own budget, which is a proposal of the specification. Security has no budget yet: it is not in any runtime. The stack of the deepest entry point (`tpp_link_receive`), summed
+along the call graph from `-fstack-usage` (the library's own frames; callbacks, interrupts and libc are not in it), against its budget:
+
+| Build of the core | Stack | Budget |
 | --- | --- | --- |
-| Cortex-M4 | 21,447 bytes | 18,509 bytes |
-| Cortex-M4 with FPU | 21,439 bytes | 18,499 bytes |
-| RISC-V rv32imc | 28,517 bytes | 24,179 bytes |
+| Cortex-M4, M4F, M33 | 532 bytes | 576 bytes |
+| Cortex-M0+ | 596 bytes | 640 bytes |
+| RISC-V rv32imc, rv32imac | 608 bytes | 640 bytes |
 
-Streaming calls cost 2,938 bytes of code on Cortex-M4 (4,338 on rv32imc) and no data or bss: the core has no static memory, and the counters of a stream live in the
-call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window, and one entry of 12 bytes and `min(scratch, max_message)` rounded up to 4 for each of `Limits::parked` (1 by default, at most `max_calls`; 0 for none), the replies that the core refused and the layer keeps (above). A build without streaming still pays 72 bytes on Cortex-M4: 52 for the four public streaming functions that `functions.h` promises in every build (they answer `UNSUPPORTED`, and the linker drops each one that nothing calls) and about 20 for the configuration check that rejects a non-zero `stream_window`.
+Run the guard on your machine (the first run on a machine fetches the GNU toolchain of the config into the Bazel cache; a machine that has it fetches nothing):
 
-These miss the 8,192-byte goal of the specification, so the size check in CI fails
-until the goal or the code changes. Leave out what you don't use to make it smaller:
+```sh
+tools/size_report.sh link cortex_m4        # text of the core against its budget; exit 1 when over
+tools/stack_report.sh --cross cortex_m4 link   # deepest stack against its budget; exit 1 when over
+BUDGET_PERCENT=85 tools/size_report.sh link cortex_m4   # the negative control: budgets at 85%, the run must fail
+```
+
+Streaming calls cost 2,940 bytes of code on Cortex-M4 (4,338 on rv32imc) and no data or bss: the core has no static memory, and the counters of a stream live in the
+call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window, and one entry of 12 bytes and `min(scratch, max_message)` rounded up to 4 for each of `Limits::parked` (1 by default, at most `max_calls`; 0 for none), the replies that the core refused and the layer keeps (above). A build without streaming still pays about 72 bytes on Cortex-M4 (measured before the figures above, not repeated): 52 for the four public streaming functions that `functions.h` promises in every build (they answer `UNSUPPORTED`, and the linker drops each one that nothing calls) and about 20 for the configuration check that rejects a non-zero `stream_window`.
+
+Leave out what you don't use to make it smaller:
 `--//link:calls=false`, `--//link:stream=false`, `--//link:streaming=false` (streaming calls: ITEM, END, RITEM,
 GRANT and RGRANT; it needs calls) and `--//link:counters=false` in Bazel, or
 `-DTPP_LINK_CALLS=OFF` and so on in CMake.
@@ -465,6 +491,26 @@ cmake -S . -B build && cmake --build build && ctest --test-dir build
 
 A new capability is a new folder at the root and one line in
 [`tools/members.txt`](tools/members.txt).
+
+### Clean clone
+
+To test against a checkout of `link` beside this one, and to check what a new user does first, there is
+[`tools/check_clean_clone.sh`](tools/check_clean_clone.sh): `tools/check_clean_clone.sh ../link [REV]` clones this
+repository and `link` into a temporary folder, runs the set-up lines and the quick check below (it reads them from this
+file, so they are the tested lines), and removes everything, the Bazel output base included. CI runs it with Bazel 8.9.0 and 9.4.0.
+The folder `link` must be beside the repository: Bazel resolves `../link` from the repository, not from the folder you stand in.
+
+<!-- clean-clone:setup -->
+```sh
+echo 'common --override_module=tpp_link=../link' > user.bazelrc
+```
+<!-- /clean-clone:setup -->
+
+<!-- clean-clone:check -->
+```sh
+bazelisk test //link/tests/vectors:vec_frame
+```
+<!-- /clean-clone:check -->
 
 ## License
 

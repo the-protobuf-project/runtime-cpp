@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Size of the C core of a member: text, data and bss per object and in total, as Markdown tables, and a budget check.
-# The budgets (SIZE_BUDGETS: a part, its text bytes and the objects that count), the libraries (SIZE_TARGETS) and the
+# The budgets (SIZE_BUDGETS: a part, its text bytes, a regex of the configs it holds for and a regex of the objects that count; the config regex has no "|"), the libraries (SIZE_TARGETS) and the
 # sources (CORE_SRC, CORE_INCLUDES, CORE_COUNTERS) are the member's: MEMBER/checks.conf.
 # The exit status is 1 when a budget is exceeded or nothing was measured; the tables are printed first.
 #
 # Usage: tools/size_report.sh MEMBER CONFIG...  CI toolchain: bazelisk build and size of each --config (cortex_m4,
-#                                          cortex_m4f, cortex_m0plus, cortex_m33, rv32imc, rv32imac). Downloads a toolchain: CI only.
+#                                          cortex_m4f, cortex_m0plus, cortex_m33, rv32imc, rv32imac). It builds with the GNU toolchain of the Bazel config: a machine
+#                                          that has not fetched it yet (CI, a fresh clone) downloads it once; one that has it in its Bazel cache downloads nothing.
 #        tools/size_report.sh MEMBER --host     host clang (not the CI toolchain): clang -target armv7m-none-eabi
 #                                          -ffreestanding -Os -c on every .c under CORE_SRC, then llvm-size.
 # Environment: BAZEL (default bazelisk), BAZEL_FLAGS (more build flags, e.g. "--//link:counters=false"), TARGETS (labels to measure), SIZE (size tool, overrides the toolchain's),
-#              CLANG (default clang), COUNTERS (the CORE_COUNTERS macro in host mode, default 1).
+#              CLANG (default clang), COUNTERS (the CORE_COUNTERS macro in host mode, default 1), BUDGET_PERCENT (default 100: scales every budget; 85 is the negative control,
+#              the run must then fail).
 set -euo pipefail
 
 member="${1:?usage: size_report.sh MEMBER --host | CONFIG...}"
@@ -36,12 +38,12 @@ parse() {
 check() {
   local verdict=ok
   if [ "$2" -gt "$3" ]; then verdict="OVER BUDGET"; status=1; fi
-  printf '| %s | %d | %d | %s |\n' "$1" "$2" "$3" "$verdict"
+  printf '| %s | %d | %d | %d | %s |\n' "$1" "$2" "$3" "$(($3 - $2))" "$verdict"
 }
 
-# report TITLE ROWS: the per-object table, the totals and the budget table.
+# report TITLE ROWS CONFIG: the per-object table, the totals and the budget table (the budgets whose config regex matches CONFIG).
 report() {
-  local data budget part bytes regex n
+  local data budget part bytes regex only n
   echo "### $1"
   echo
   if [ ! -s "$2" ]; then echo "Nothing was measured."; status=1; return; fi
@@ -51,12 +53,13 @@ report() {
     END { printf("| **total** | **%d** | **%d** | **%d** |\n", t, d, b) }'
   data=$(awk '{ d += $3 } END { print d + 0 }' "$2")
   echo
-  echo "| part | text | budget | |"
-  echo "| --- | ---: | ---: | --- |"
+  echo "| part | text | budget | headroom | |"
+  echo "| --- | ---: | ---: | ---: | --- |"
   for budget in "${SIZE_BUDGETS[@]}"; do
-    IFS='|' read -r part bytes regex <<< "$budget"
+    IFS='|' read -r part bytes only regex <<< "$budget"
+    [[ "$3" =~ $only ]] || continue
     n=$(awk -v re="$regex" '$1 ~ re { t += $2 } END { print t + 0 }' "$2")
-    check "$part" "$n" "$bytes"
+    check "$part" "$n" "$((bytes * ${BUDGET_PERCENT:-100} / 100))"
   done
   if [ "$data" -gt 0 ]; then echo; echo "Note: the core has $data bytes of .data; $SIZE_NOTE"; fi
   echo
@@ -105,13 +108,13 @@ bazel_rows() { # CONFIG OUT
 if [ "$#" -eq 0 ]; then echo "usage: size_report.sh MEMBER --host | CONFIG..." >&2; exit 2; fi
 if [ "$1" = "--host" ]; then
   host_rows "$work/host.rows"
-  echo "Host clang (clang -target armv7m-none-eabi -ffreestanding -Os), not the CI toolchain."
+  echo "Host clang (clang -target armv7m-none-eabi -ffreestanding -Os), not the CI toolchain: it is larger than GCC, so the budgets of the cores (checks.conf, per config) do not apply to it."
   echo
-  report "host clang armv7m, $CORE_COUNTERS=${COUNTERS:-1}" "$work/host.rows"
+  report "host clang armv7m, $CORE_COUNTERS=${COUNTERS:-1}" "$work/host.rows" host
 else
   for config in "$@"; do
     bazel_rows "$config" "$work/$config.rows"
-    report "$config" "$work/$config.rows"
+    report "$config" "$work/$config.rows" "$config"
   done
 fi
 exit "$status"

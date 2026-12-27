@@ -176,9 +176,9 @@ if(TPP_BUILD_TESTS)
     add_test(NAME host_${name} COMMAND host_${name})
   endfunction()
 endif()
-
 add_subdirectory(platforms)
 add_subdirectory(drivers)
+add_subdirectory(adapters/nanopb) # tpp::link_nanopb, only when TPP_NANOPB_DIR names a nanopb folder: the codecs of nanopb's messages, outside the core
 if(TARGET tpp_link_board) # a board with an OS port and drivers: everything below uses the drivers of a computer
   add_subdirectory(benches)
   add_subdirectory(examples)

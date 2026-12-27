@@ -1,0 +1,50 @@
+// The messages of the tests of the nanopb adapter: numbers of every width, a nested message, an enum, a bounded string, bytes and repeated fields.
+// The bounds of strings, bytes and repeated fields are in adapter_test.options, not here: this folder has no buf.validate, so the proto itself is unbounded.
+syntax = "proto3";
+
+package tpp.adapter_test;
+
+// A small message that Sample holds, alone and in a list.
+message Inner {
+  // A signed number that is small most of the time (zigzag).
+  sint32 delta = 1;
+  // A flag.
+  bool on = 2;
+}
+
+// The speed of something.
+enum Mode {
+  // Not set.
+  MODE_UNSPECIFIED = 0;
+  // Fast.
+  MODE_FAST = 1;
+  // Slow.
+  MODE_SLOW = 2;
+}
+
+// A message with one field of each kind that the adapter must handle.
+message Sample {
+  // An unsigned 32-bit number.
+  uint32 id = 1;
+  // A signed 64-bit number: a negative one takes ten bytes.
+  int64 stamp = 2;
+  // A zigzag number.
+  sint32 offset = 3;
+  // A fixed32 on the wire.
+  float ratio = 4;
+  // At most 16 bytes (the option max_size is 17: nanopb counts the NUL).
+  string name = 5;
+  // At most 8 bytes.
+  bytes data = 6;
+  // At most 5 numbers, packed.
+  repeated int32 values = 7;
+  // A nested message.
+  Inner inner = 8;
+  // At most 2 messages.
+  repeated Inner items = 9;
+  // An enum.
+  Mode mode = 10;
+}
+
+// A message with no fields: its size is 0.
+message Nothing {}

@@ -6,6 +6,7 @@ load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_c_library")
 load("//tools/bazel:language.bzl", "C_OPTS")
 load(":golden.bzl", "golden_copies")
+load(":nanopb.bzl", "starter_nanopb")
 
 # The C++ device of cpp/ runs the host and the scripts of this package in its tests, so it sees its targets and files.
 package(default_visibility = ["//link/examples/starter/cpp:__pkg__"])
@@ -33,17 +34,8 @@ golden_copies(
     files = _FILES,
 )
 
-# The hand-written messages of thermo.proto and their codec (nanopb's place).
-tpp_c_library(
-    name = "codec",
-    srcs = ["pbc.c"],
-    hdrs = [
-        "acme/thermo/v1/thermo.pb.h",
-        "pbc.h",
-    ],
-    includes = ["."],
-    deps = ["//link:headers"],
-)
+# The messages of thermo.proto that nanopb's generator wrote (copies, see README.md), their byte check, and the skip when no nanopb folder is given: nanopb.bzl.
+starter_nanopb(name = "nanopb_gen")
 
 # The generated service API of one role, compiled as it is. The streaming option must be on: the proto has a server stream.
 [
@@ -60,7 +52,7 @@ tpp_c_library(
         includes = [role + "_gen"],
         target_compatible_with = needs_features(["streaming"]),
         deps = [
-            ":codec",
+            ":payloads",
             "//link:headers",
             "//link:typed",
             "//link/hub",
@@ -82,12 +74,17 @@ tpp_c_library(
 # The portable device: no platform call (the clock, the temperature and the notes are hooks).
 tpp_c_library(
     name = "device",
-    srcs = ["device.c"],
+    srcs = [
+        "codecs.h",
+        "device.c",
+        "duration.h",
+    ],
     hdrs = ["device.h"],
     includes = ["."],
     deps = [
         ":device_generated",
         "//link",
+        "//link/adapters/nanopb:adapter",
         "//link/drivers/conn",
         "//link/hub",
     ],
@@ -133,6 +130,8 @@ cc_binary(
     name = "starter_host_test",
     testonly = True,
     srcs = [
+        "codecs.h",
+        "duration.h",
         "host.h",
         "host_link.c",
         "host_phases.c",
@@ -143,6 +142,7 @@ cc_binary(
         ":host_generated",
         ":ramp",
         "//link",
+        "//link/adapters/nanopb:adapter",
         "//link/drivers/udp",
         "//link/platforms:os",
     ],

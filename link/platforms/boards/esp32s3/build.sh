@@ -9,6 +9,9 @@
 #   TPP_XTENSA_BIN    the directory of xtensa-esp32s3-elf-gcc and its size tool
 #   TPP_CMAKE         cmake (default: cmake on PATH)        TPP_NINJA   ninja (default: ninja on PATH)
 #   TPP_ESPTOOL_DIR   optional: the directory of the esptool package, put on PYTHONPATH      TPP_ESP_ROM_ELFS   optional: ROM ELF files for gdb (silences a warning)
+#   TPP_NANOPB_DIR    the nanopb folder (pb.h and pb_encode.c in it; zlib licence, https://github.com/nanopb/nanopb, 0.4.9.3 tested), for the four starter rows only: they use nanopb,
+#                     which is not in this repository and is never downloaded. Default: the folder that user.bazelrc of this repository gives Bazel (common --repo_env=TPP_NANOPB_DIR=...),
+#                     so that one setting serves both builds. Without a folder those four rows fail with a message that says so; the other rows do not need it.
 # Exit status: 0 all projects built; 1 one or more failed (the table says which); 2 bad arguments; 3 a tool is missing.
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -47,12 +50,23 @@ build() {
   tpp_record "$name" "$dir/$elf" "$dir/${elf%.elf}.map" "$size" "" "" '^\.dram0\.(data|bss)$'
 }
 
+# find_nanopb: puts the nanopb folder in nanopb_dir (TPP_NANOPB_DIR, else the line of user.bazelrc); on stderr why and false when there is none.
+find_nanopb() {
+  local rc="$tpp_repo/user.bazelrc"
+  nanopb_dir=${TPP_NANOPB_DIR:-}
+  if [ -z "$nanopb_dir" ] && [ -f "$rc" ]; then nanopb_dir=$(sed -n 's/^[^#]*--repo_env=TPP_NANOPB_DIR=\([^ ]*\).*/\1/p' "$rc" | tail -1); fi
+  [ -n "$nanopb_dir" ] && [ -f "$nanopb_dir/pb_encode.c" ] && return 0
+  echo "build.sh: the starter rows need nanopb (zlib licence, https://github.com/nanopb/nanopb, 0.4.9.3 tested; never downloaded): set TPP_NANOPB_DIR to its folder (it holds pb_encode.c). Now: '${nanopb_dir}'" >&2
+  return 1
+}
+
 # shellcheck disable=SC2154 # tpp_repo is set by build_common.sh
 ex="$tpp_repo/link/examples/esp32s3" test_projects="$tpp_repo/link/platforms/boards/esp32s3/examples" starter="$tpp_repo/link/examples/starter/esp32s3" starter_cpp="$tpp_repo/link/examples/starter/cpp/esp32s3"
 # NAME|PROJECT_DIRECTORY|the defaults files of its configuration, in the order of the comment of that project's CMakeLists.txt (Bluetooth is the default; UDP and C are added).
 while IFS='|' read -r name proj defaults; do
+  if [ "${name#starter-}" != "$name" ] && ! find_nanopb; then tpp_fail_row "$name"; continue; fi   # the starter rows read the folder from TPP_NANOPB_DIR (nanopb.cmake)
   # shellcheck disable=SC2086 # the defaults are a short list of file names without spaces
-  build "$name" "$proj" $defaults || tpp_fail_row "$name"
+  TPP_NANOPB_DIR=${nanopb_dir:-} build "$name" "$proj" $defaults || tpp_fail_row "$name"
 done << EOF
 thermometer-bluetooth-cpp|$ex|sdkconfig.defaults
 thermometer-bluetooth-c|$ex|sdkconfig.defaults sdkconfig.c

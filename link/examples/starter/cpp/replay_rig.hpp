@@ -145,7 +145,7 @@ class Scene {
   }
   /// Calls ConfigureReporting(ms); Ok when the call was queued. configured() and refused() count how the calls ended.
   tpp::link::Status Configure(std::uint64_t ms) {
-    auto r = host_->call(starter::tl::kConfigureReporting, starter::ConfigureReportingRequest{.interval = starter::DurationOf(ms)}, 2000,
+    auto r = host_->call(starter::tl::kConfigureReporting, starter::ConfigureReportingRequest{.has_interval = true, .interval = starter::DurationOf(ms)}, 2000,
                          [this](const tpp::link::Outcome<starter::ConfigureReportingResponse>& o) { ++(o.ok() ? configured_ : refused_); }, now_);
     if (r) (void)r.value().detach();
     return r.status();

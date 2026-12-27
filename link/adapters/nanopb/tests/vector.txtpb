@@ -1,0 +1,12 @@
+# One Sample in text format; vectors.h holds the bytes that protoc --encode writes for it (regen.sh checks them).
+id: 300
+stamp: -2
+offset: -3
+ratio: 1.5
+name: "thermo"
+data: "\001\002\377"
+values: [1, 2, 3, -1]
+inner { delta: -7 on: true }
+items { delta: 1 }
+items { on: true }
+mode: MODE_SLOW

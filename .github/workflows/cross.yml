@@ -1,7 +1,9 @@
 # Cross builds of the C core of each member for the embedded platforms, and the size table with its budget check
 # (the budgets are in MEMBER/checks.conf). The members and their configs (CROSS_CONFIGS) come from tools/members.sh --cross;
 # the labels a member adds to the build (CROSS_BUILD, optional) are in its checks.conf.
-# The cross configs download the Arm and RISC-V GNU toolchains: CI only.
+# The cross configs fetch the Arm and RISC-V GNU toolchains on a runner that has none (a machine with them in its Bazel cache fetches nothing).
+# The size and stack steps below are the guard of spec.md section 13 of the link repository: tools/size_report.sh and tools/stack_report.sh read the budgets of
+# MEMBER/checks.conf (24,576 bytes of text on every Arm config, 32,768 on RISC-V, a proposal; the stack budget per config) and exit 1 over a budget.
 name: cross
 on:
   push:
@@ -71,8 +73,10 @@ jobs:
           bazelisk build "$tool"
           nm=$(bazelisk cquery --output=files "$tool" 2> /dev/null | head -n 1)
           NM="$(bazelisk info execution_root 2> /dev/null)/$nm" xargs tools/check_no_alloc.sh <<< "$archives"
-      - name: Stack per entry point
-        run: tools/stack_report.sh --cross "$CONFIG" "$MEMBER" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Stack per entry point (fails when the deepest entry point is over the budget)
+        run: |
+          set -o pipefail
+          tools/stack_report.sh --cross "$CONFIG" "$MEMBER" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Size report (fails when the text is over the budget)
         run: |
           set -o pipefail

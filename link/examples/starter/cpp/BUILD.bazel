@@ -22,25 +22,22 @@ golden_headers(
     files = _FILES,
 )
 
-# The hand-written messages of thermo.proto and their codec: CodecFor<T> of the C++ layer.
+# The messages of thermo.proto as nanopb wrote them (C structs, in ../golden/starter_nanopb), their aliases in the namespaces of the proto, the generated service header and the
+# codecs, CodecFor<T> over the nanopb adapter: payload.hpp. Without a nanopb folder the library is incompatible, and so is everything that depends on it.
 tpp_cc_library(
-    name = "codec",
+    name = "payload",
     hdrs = [
-        "acme/thermo/v1/thermo.pb.h",
-        "codec.hpp",
+        "payload.hpp",
+        ":device_gen",
     ],
-    includes = ["."],
-    deps = ["//link:cpp"],
-)
-
-# The generated service API, compiled as it is.
-tpp_cc_library(
-    name = "generated",
-    hdrs = [":device_gen"],
-    includes = ["device_gen"],
+    includes = [
+        ".",
+        "device_gen",
+    ],
     deps = [
-        ":codec",
         "//link:cpp",
+        "//link/adapters/nanopb:adapter_cpp",
+        "//link/examples/starter:payloads",
     ],
 )
 
@@ -53,10 +50,7 @@ tpp_cc_test(
     name = "codec_test",
     size = "small",
     srcs = ["codec_test.cc"],
-    deps = [
-        ":codec",
-        "//link:cpp",
-    ],
+    deps = [":payload"],
 )
 
 # The portable device: no platform call (the clock is an argument, the temperature and the notes are hooks).
@@ -65,7 +59,7 @@ tpp_cc_library(
     hdrs = ["device.hpp"],
     target_compatible_with = needs_features(["streaming"]),
     deps = [
-        ":generated",
+        ":payload",
         "//link",
         "//link:cpp",
         "//link/drivers/conn:cpp",

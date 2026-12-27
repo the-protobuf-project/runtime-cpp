@@ -4,24 +4,14 @@
 
 #include <string.h>
 
+#include "codecs.h"
+#include "duration.h"
 #include "link.table.h"
 
 #define CALL_SLACK_MS 20u   /* how soon to come back while a publish waits for room, or the transport is not ready */
 #define STREAM_WINDOW 2u
 #define SLOTS_RX_TX 2u
 #define MAX_CALLS 4u
-
-static const thermo_link_codecs g_codecs = {
-    .struct_size = sizeof(thermo_link_codecs),
-    .codec_id = TPP_LINK_CODEC_PROTOBUF,
-    .publish_reading_request = THERMO_LINK_PUBLISH_READING_REQUEST_CODEC(acme_thermo_v1_PublishReadingRequest_enc, acme_thermo_v1_PublishReadingRequest_dec),
-    .configure_reporting_request =
-        THERMO_LINK_CONFIGURE_REPORTING_REQUEST_CODEC(acme_thermo_v1_ConfigureReportingRequest_enc, acme_thermo_v1_ConfigureReportingRequest_dec),
-    .configure_reporting_response =
-        THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_CODEC(acme_thermo_v1_ConfigureReportingResponse_enc, acme_thermo_v1_ConfigureReportingResponse_dec),
-    .replay_readings_request = THERMO_LINK_REPLAY_READINGS_REQUEST_CODEC(acme_thermo_v1_ReplayReadingsRequest_enc, acme_thermo_v1_ReplayReadingsRequest_dec),
-    .replay_readings_response = THERMO_LINK_REPLAY_READINGS_RESPONSE_CODEC(acme_thermo_v1_ReplayReadingsResponse_enc, acme_thermo_v1_ReplayReadingsResponse_dec),
-};
 
 static uint64_t now_of(const device *d) { return d->cfg.now_ms(d->cfg.user); }
 
@@ -40,6 +30,7 @@ static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const ac
     acme_thermo_v1_ConfigureReportingResponse rep;
     int refused = asked == 0u || use > DEVICE_MAX_INTERVAL_MS;
     memset(&rep, 0, sizeof rep);
+    rep.has_interval = true;
     rep.interval = duration_of_ms(use);
     if (thermo_link_reply_configure_reporting(cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_ms) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
     if (refused) {
@@ -132,6 +123,7 @@ static void sample(device *d, uint64_t now) {
     if (now < d->next_ms) return;
     r = &d->ring[d->total % DEVICE_RING];
     r->centi_celsius = d->cfg.temperature(d->cfg.user);
+    r->has_uptime = true;
     r->uptime = duration_of_ms(now - d->started_ms);
     d->total++;
     d->next_ms = now + d->interval_ms;
@@ -143,6 +135,7 @@ static void publish(device *d, uint64_t now) {
     acme_thermo_v1_PublishReadingRequest pr;
     int32_t rc;
     if (!d->unsent) return;
+    pr.has_reading = true;
     pr.reading = d->ring[(d->total - 1u) % DEVICE_RING];
     rc = thermo_link_publish_reading(&d->svc, &pr, now);
     if (rc == TPP_LINK_E_WOULD_BLOCK) return;
@@ -155,6 +148,7 @@ static void replay_pump(device *d, uint64_t now) {
     int32_t rc = TPP_LINK_OK;
     while (d->replay.at < d->replay.end) {
         acme_thermo_v1_ReplayReadingsResponse item;
+        item.has_reading = true;
         item.reading = d->replay.items[d->replay.at];
         rc = thermo_link_send_replay_readings(&d->replay.cx, &item, now);
         if (rc != TPP_LINK_OK) break;

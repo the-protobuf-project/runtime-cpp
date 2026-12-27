@@ -1,0 +1,57 @@
+// life.hpp: the life states of a device and the moves between them, as one small state machine with no clock and no hw. The runner owns one.
+#ifndef TPP_FIRMWARE_LIFE_HPP_
+#define TPP_FIRMWARE_LIFE_HPP_
+
+#include <cstddef>
+#include <cstdint>
+
+#include "tpp/link.hpp"
+
+namespace tpp::fw {
+
+/// The life states that build 1 has. The numbers are the ones of the health byte of the design (Unclaimed is 2 and Updating is 6: later builds), so they never change.
+enum class Life : std::uint8_t {
+  Boot = 0,      ///< The first act: every output goes to its safe level, the reset reason and the crash count are read.
+  Check = 1,     ///< The parts are started; the application's started() runs when Check ends.
+  LinkWait = 3,  ///< Waiting for a peer. The application runs; outputs that need the link stay safe.
+  Running = 4,   ///< The session is open: the application serves commands.
+  LinkLost = 5,  ///< The session was lost: the application runs, and after safe_after the outputs that need the link are safe.
+  Safe = 7,      ///< The crash loop: every output safe, the application and the parts not started, the link still answers.
+};
+
+/// The name of a state, for logs and tests ("Boot", "Check", "LinkWait", "Running", "LinkLost", "Safe"); "?" for a number that is no state.
+const char* LifeName(Life state);
+
+/// True when the design has a move from one state to another: Boot to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to LinkLost,
+/// LinkLost to Running, and from every state to Boot (a restart). Nothing else, and no move to the same state.
+bool CanMove(Life from, Life to);
+
+/// One move that was made.
+struct Move {
+  Life from = Life::Boot;  ///< The state it left.
+  Life to = Life::Boot;    ///< The state it entered.
+};
+
+/// The state of the device and the last moves. No heap, no clock.
+class LifeMachine {
+ public:
+  static constexpr std::size_t kHistory = 16;  ///< Moves that are kept.
+
+  /// The state now; Boot before the first move.
+  Life state() const { return state_; }
+  /// Moves to another state: Ok, or BadState when CanMove says no (the state stays).
+  link::Status move(Life to);
+  /// How many moves were made since the machine was made, also those past kHistory.
+  std::uint32_t moves() const { return count_; }
+  /// The i-th move from the start (i below moves() and at most kHistory from the last one); a zero Move for any other i.
+  Move move_at(std::uint32_t i) const;
+
+ private:
+  Life state_ = Life::Boot;       ///< The state now.
+  std::uint32_t count_ = 0;       ///< Moves made.
+  Move history_[kHistory]{};      ///< The last moves, as a ring.
+};
+
+}  // namespace tpp::fw
+
+#endif  // TPP_FIRMWARE_LIFE_HPP_

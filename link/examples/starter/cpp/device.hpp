@@ -8,10 +8,9 @@
 #include <algorithm>
 #include <cstdint>
 
-#include "acme/thermo/v1/thermo.service.hpp"
-#include "codec.hpp"
 #include "link.table.hpp"
 #include "link/drivers/conn/conn.hpp"
+#include "payload.hpp"
 
 namespace starter {
 
@@ -122,7 +121,7 @@ class Device {
       Say(Note::Kind::ConfigureRefused, static_cast<std::int64_t>(asked));
       return tpp::link::Status::Ok;
     }
-    if (!reply.ok(ConfigureReportingResponse{.interval = DurationOf(use)})) return tpp::link::Status::Busy;
+    if (!reply.ok(ConfigureReportingResponse{.has_interval = true, .interval = DurationOf(use)})) return tpp::link::Status::Busy;
     interval_ms_ = use;
     next_ms_ = now_ + use;  // the new interval counts from the answer
     Say(Note::Kind::Configured, static_cast<std::int64_t>(asked), static_cast<std::int64_t>(use));
@@ -160,7 +159,7 @@ class Device {
   /// Takes a reading when one is due: into the ring, and marked to be published when the session is open.
   void Sample(std::uint64_t now) {
     if (now < next_ms_) return;
-    ring_[total_ % kRing] = Reading{.centi_celsius = hooks_.temperature(hooks_.user), .uptime = DurationOf(now - started_ms_)};
+    ring_[total_ % kRing] = Reading{.centi_celsius = hooks_.temperature(hooks_.user), .has_uptime = true, .uptime = DurationOf(now - started_ms_)};
     ++total_;
     next_ms_ = now + interval_ms_;
     unsent_ = conn_->state() == tpp::link::State::Open;
@@ -169,7 +168,7 @@ class Device {
   void Publish(std::uint64_t now) {
     if (!unsent_) return;
     const Reading& r = ring_[(total_ - 1) % kRing];
-    const tpp::link::Status sent = svc_.PublishReading().Send(PublishReadingRequest{.reading = r}, now);
+    const tpp::link::Status sent = svc_.PublishReading().Send(PublishReadingRequest{.has_reading = true, .reading = r}, now);
     if (sent == tpp::link::Status::WouldBlock) return;
     unsent_ = false;
     if (sent) Say(Note::Kind::Published, static_cast<std::int64_t>(total_) - 1, r.centi_celsius);
@@ -177,7 +176,7 @@ class Device {
   /// Sends the items of the replay until the host has no room (WouldBlock: Step::Ready goes on), then ends the call with Ok; a finish that finds no room is told by Step::Ready too. NotFound is the end of the call.
   void ReplayPump() {
     tpp::link::Status st;
-    while (replay_.at < replay_.end && (st = replay_.out.send(ReplayReadingsResponse{.reading = replay_.items[replay_.at]}))) ++replay_.at;
+    while (replay_.at < replay_.end && (st = replay_.out.send(ReplayReadingsResponse{.has_reading = true, .reading = replay_.items[replay_.at]}))) ++replay_.at;
     if (replay_.at == replay_.end) st = replay_.out.finish();
     if (st) Say(Note::Kind::ReplayFinished, replay_.end);
     if (st == tpp::link::Status::WouldBlock || st == tpp::link::Status::Busy) return;

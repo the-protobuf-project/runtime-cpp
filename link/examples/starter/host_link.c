@@ -3,21 +3,11 @@
 #include <stdio.h>
 
 #include "host.h"
+#include "codecs.h"   /* after host.h: it needs the generated header that host.h includes */
+#include "duration.h"
 #include "link.table.h"
 #include "link/platforms/os/os.h"
 #include "ramp.h"
-
-static const thermo_link_codecs g_codecs = {
-    .struct_size = sizeof(thermo_link_codecs),
-    .codec_id = TPP_LINK_CODEC_PROTOBUF,
-    .publish_reading_request = THERMO_LINK_PUBLISH_READING_REQUEST_CODEC(acme_thermo_v1_PublishReadingRequest_enc, acme_thermo_v1_PublishReadingRequest_dec),
-    .configure_reporting_request =
-        THERMO_LINK_CONFIGURE_REPORTING_REQUEST_CODEC(acme_thermo_v1_ConfigureReportingRequest_enc, acme_thermo_v1_ConfigureReportingRequest_dec),
-    .configure_reporting_response =
-        THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_CODEC(acme_thermo_v1_ConfigureReportingResponse_enc, acme_thermo_v1_ConfigureReportingResponse_dec),
-    .replay_readings_request = THERMO_LINK_REPLAY_READINGS_REQUEST_CODEC(acme_thermo_v1_ReplayReadingsRequest_enc, acme_thermo_v1_ReplayReadingsRequest_dec),
-    .replay_readings_response = THERMO_LINK_REPLAY_READINGS_RESPONSE_CODEC(acme_thermo_v1_ReplayReadingsResponse_enc, acme_thermo_v1_ReplayReadingsResponse_dec),
-};
 
 /* 1 when v is the reading after prev on the ramp of the device. */
 static int follows(int32_t prev, int32_t v) { return v == prev + 1 || (prev == RAMP_BASE + (int32_t)RAMP_SPAN - 1 && v == RAMP_BASE); }
@@ -102,6 +92,7 @@ int32_t host_start(host *h) {
 int host_configure(host *h, uint32_t ms, uint64_t now) {
     acme_thermo_v1_ConfigureReportingRequest req;
     if (h->cstate == 0) {   /* WOULD_BLOCK or the like: asked again next turn */
+        req.has_interval = true;
         req.interval = duration_of_ms(ms);
         if (thermo_link_configure_reporting(&h->svc, &req, on_configured, h, 0u, NULL, now) == TPP_LINK_OK) h->cstate = 1;   /* the default deadline of the method; the call id is not wanted */
         return PHASE_RUN;
