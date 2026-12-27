@@ -6,13 +6,13 @@
 It is **build 1**: what the first application, Blink, needs, with an interface that is meant to stay.
 
 > **Status: draft.** Everything here was compiled and tested **on a computer**, over a simulated chip and Link's memory transport. **Nothing has run on a board yet**,
-> and no implementation of `tpp/hw.h` for a real chip exists yet (it is the next piece of work). The times (safe after 5 s, watchdog 8 s, ...) are first values, not measured ones.
+> and the implementation of `tpp/hw.h` for the ESP32-S3 has been compiled and linked, never run. The times (safe after 5 s, watchdog 8 s, ...) are first values, not measured ones.
 
 ## Layers
 
 | Layer | What | Where |
 | --- | --- | --- |
-| 1 | A hw implementation for one chip or framework | `hw/sim` (here); ESP-IDF comes next |
+| 1 | A hw implementation for one chip or framework | `hw/sim` (computer); `hw/esp-idf` (ESP32-S3: compiled and linked, never run) |
 | 2 | `tpp/hw.h`: C, 9 functions, returns 0 or a Link code | `include/tpp/hw.h` |
 | 3 | Parts: `Led`, `Button`. They call hw and know no runner and no Link | `include/tpp/firmware/parts.hpp` |
 | 4 | The library `tpp::fw`: runner, life, alarms, crash loop, application base | `include/tpp/firmware/`, `src/` |
@@ -29,6 +29,8 @@ include/tpp/firmware.hpp       the one header an application includes
 include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, wiring, retained, hook
 src/                           the non-template code (7 files)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
+hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (compiled and linked, never run)
+boards/esp32s3/                the board: its pin table and the ESP-IDF component files
 tests/                         14 test programs, the rig, and tests/fixture (Link code of a small service)
 checks.conf                    what tools/check_headers.sh and check_no_alloc.sh read
 ```
@@ -112,7 +114,7 @@ Later groups, **named and not built**: analog (ADC, PWM), buses (I2C, SPI), slee
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
 - Hold time and `max_hold`; the states Unclaimed and Updating; the standard device service, settings, the store, the log ring and the fault counters.
-- A board: there is no implementation of `tpp/hw.h` for a real chip here yet.
+- A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not
 
