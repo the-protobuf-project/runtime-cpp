@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# One test of the interop orchestrator against the C peer and the Kotlin peer of runtime-kotlin, in any pairing.
+# One test of the interop orchestrator against the C peer and the Kotlin, Go and Rust peers, in any pairing.
 # Usage: run_cross.sh pass|equal A B INTEROP CPEER [interop options...]
-#   A and B say what peer runs on that side: c (the C peer), k (the Kotlin peer: java -jar peer_deploy.jar) or g (the Go peer: the binary linkpeer).
+#   A and B say what peer runs on that side: c (the C peer), k (the Kotlin peer: java -jar peer_deploy.jar), g (the Go peer) or r (the Rust peer): the binaries linkpeer.
 #   pass:  the run must end with "all checks passed".
 #   equal: the run with A and B and the run with two C peers, both with --trace, must write the same trace byte for byte (what the two runtimes
 #          do on the wire and in their answers is the same).
@@ -14,13 +14,15 @@
 # count. The command it prints builds the jar and then touches it, so a jar that Bazel found up to date after a source was only touched clears the
 # failure. With TPP_INTEROP_KOTLIN=skip a stale jar is SKIPPED like a missing one. Without any sources (a jar from elsewhere and no checkout) one line
 # says that freshness was not checked. Tests of this: run_cross_jar_test.sh.
-# The Go peer (runtime-go, link/cmd/linkpeer) is a binary of the other repository and no input of Bazel either. It is found at TPP_INTEROP_GO
-# (bazelisk test --test_env=TPP_INTEROP_GO=PATH). With the variable unset (or "skip") every test with a g in it prints one SKIPPED line and exits 0: it ran
-# nothing and counts for nothing. With the variable set, a missing binary FAILS and prints the go build command. The binary is stale, and the test FAILS with the newest source, the binary and the command,
-# when a non-test .go file of the packages it is built from (go_packages below, one folder each, no subfolders), or go.mod or go.sum, is newer. These
-# are looked for in the Go module folder (the "link" folder of runtime-go) named by TPP_GO_SOURCES (set, even empty, means exactly that folder), else
-# the nearest parent folder of the binary that holds go.mod and cmd/linkpeer (go build ./cmd/linkpeer in that folder writes linkpeer into it); with
-# neither, one line says that freshness was not checked. Tests of this: run_cross_go_test.sh.
+# The Go peer (runtime-go, link/cmd/linkpeer, TPP_INTEROP_GO) and the Rust peer (runtime-rs, link/src/bin/linkpeer, TPP_INTEROP_RUST) are binaries of other
+# repositories and no input of Bazel either. They are found at their variable only (bazelisk test --test_env=TPP_INTEROP_GO=PATH). With the variable unset (or
+# "skip") every test with that letter in it prints one SKIPPED line and exits 0: it ran nothing and counts for nothing. With the variable set, a missing binary
+# FAILS and prints the build command. The binary is stale, and the test FAILS with the newest source, the binary and the command, when a non-test source file
+# of the packages it is built from (go_packages and rust_dirs below, one folder each, no subfolders), or one of the files that name the dependencies (go.mod
+# and go.sum; Cargo.toml, Cargo.lock and link/Cargo.toml), is newer. These are looked for in the folder named by TPP_GO_SOURCES (the Go module folder, "link" of
+# runtime-go) or TPP_RUST_SOURCES (the Cargo workspace folder of runtime-rs); set, even empty, means exactly that folder. Else the nearest parent folder of the
+# binary that holds the marker (go.mod and cmd/linkpeer; Cargo.toml and link/src/bin/linkpeer); with neither, one line says that freshness was not checked.
+# Tests of this: run_cross_go_test.sh and run_cross_rust_test.sh.
 set -u
 mode=$1
 ka=$2
@@ -33,8 +35,9 @@ here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 sibling=$here/../../../../runtime-kotlin
 jar=${TPP_KOTLIN_PEER_JAR:-$sibling/bazel-bin/link/tests/interop/peer_deploy.jar}
 sibling_go=$here/../../../../runtime-go/link
-go_env=${TPP_INTEROP_GO:-}
-go_peer=$go_env
+sibling_rs=$here/../../../../runtime-rs
+go_peer=${TPP_INTEROP_GO:-}
+rust_peer=${TPP_INTEROP_RUST:-}
 build="(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar) && touch $jar"
 tmp=${TEST_TMPDIR:-/tmp}
 
@@ -48,6 +51,7 @@ peer() { # peer KIND: the command line of a peer
     c) echo "$cpeer" ;;
     k) echo "$java -jar $jar" ;;
     g) echo "$go_peer" ;;
+    r) echo "$rust_peer" ;;
   esac
 }
 
@@ -96,48 +100,71 @@ fi
 
 # The Go packages the peer binary is built from, relative to the Go module folder. Obtained once, there, with
 #   go list -deps ./cmd/linkpeer | sed -n 's|^github.com/the-protobuf-project/runtime-go/link/||p' | sort -u
-# A new dependency of the peer (another package in that list) MUST be added here, or a change in it will not make the binary count as stale.
+# A new dependency of the peer (another package in that list) MUST be added to go_packages, or a change in it will not make the binary count as stale.
 go_packages="cmd/linkpeer internal/peer core wire"
+# The Rust folders of the peer, relative to the Cargo workspace folder: the binary, the core, the wire and the files of the library itself (error.rs, lib.rs).
+# The peer uses link::core and link::error only. A new module it uses MUST be added here.
+rust_dirs="link/src/bin/linkpeer link/src/core link/src/wire link/src"
 
-go_root() { # go_root: the Go module folder of the peer binary ("" when none is known)
-  local d
-  if [ -n "${TPP_GO_SOURCES+x}" ]; then echo "$TPP_GO_SOURCES"; return; fi
-  d=$(cd "$(dirname "$go_peer")" 2> /dev/null && pwd -P) || return 0
+native_setup() { # native_setup KIND: n_name, n_var, n_srcvar, n_peer, n_dirs, n_ext, n_files, n_marker, n_build (ROOT stands for the source folder) of the Go or the Rust peer
+  if [ "$1" = g ]; then
+    n_name=Go n_var=TPP_INTEROP_GO n_peer=$go_peer n_dirs=$go_packages n_ext=go n_files="go.mod go.sum" n_marker="go.mod cmd/linkpeer" n_sibling=$sibling_go
+    n_srcvar=TPP_GO_SOURCES n_srcset=${TPP_GO_SOURCES+x} n_srcval=${TPP_GO_SOURCES-}
+    n_build="(cd ROOT && go build -o $go_peer ./cmd/linkpeer)"
+  else
+    n_name=Rust n_var=TPP_INTEROP_RUST n_peer=$rust_peer n_dirs=$rust_dirs n_ext=rs n_files="Cargo.toml Cargo.lock link/Cargo.toml" n_marker="Cargo.toml link/src/bin/linkpeer" n_sibling=$sibling_rs
+    n_srcvar=TPP_RUST_SOURCES n_srcset=${TPP_RUST_SOURCES+x} n_srcval=${TPP_RUST_SOURCES-}
+    n_build="(cd ROOT && CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 cargo build --offline -p tpp-link --all-features --bin linkpeer)"
+  fi
+}
+
+native_root() { # native_root: the source folder of the peer binary ("" when none is known)
+  local d m1 m2
+  if [ -n "$n_srcset" ]; then echo "$n_srcval"; return; fi
+  read -r m1 m2 <<< "$n_marker"
+  d=$(cd "$(dirname "$n_peer")" 2> /dev/null && pwd -P) || return 0
   while [ -n "$d" ] && [ "$d" != / ]; do
-    if [ -f "$d/go.mod" ] && [ -d "$d/cmd/linkpeer" ]; then echo "$d"; return; fi
+    if [ -f "$d/$m1" ] && [ -e "$d/$m2" ]; then echo "$d"; return; fi
     d=$(dirname "$d")
   done
 }
 
-newest_go_source() { # newest_go_source ROOT: the newest file the Go peer is built from (empty when ROOT has none)
+newest_native_source() { # newest_native_source ROOT: the newest file the peer is built from (empty when ROOT has none)
   local f p newest=""
   while IFS= read -r f; do
     if [ -z "$newest" ] || [ "$f" -nt "$newest" ]; then newest=$f; fi
-  done < <(for p in $go_packages; do find "$1/$p" -maxdepth 1 -type f -name '*.go' ! -name '*_test.go' 2> /dev/null; done
-           for f in go.mod go.sum; do [ -f "$1/$f" ] && echo "$1/$f"; done)
+  done < <(for p in $n_dirs; do find "$1/$p" -maxdepth 1 -type f -name "*.$n_ext" ! -name "*_test.$n_ext" ! -name "*_tests.$n_ext" 2> /dev/null; done
+           for f in $n_files; do [ -f "$1/$f" ] && echo "$1/$f"; done)
   echo "$newest"
 }
 
-if [[ $kinds == *g* ]]; then
-  if [ -z "$go_env" ] || [ "$go_env" = skip ]; then
-    echo "SKIPPED: TPP_INTEROP_GO is not set (bazelisk test --test_env=TPP_INTEROP_GO=PATH_OF_LINKPEER): the Go peer is not run, this test ran nothing"
+native_check() { # native_check KIND: skip, a missing binary and a stale binary of the Go (g) or the Rust (r) peer
+  local root build newest
+  native_setup "$1"
+  if [ -z "$n_peer" ] || [ "$n_peer" = skip ]; then
+    echo "SKIPPED: $n_var is not set (bazelisk test --test_env=$n_var=PATH_OF_LINKPEER): the $n_name peer is not run, this test ran nothing"
     exit 0
   fi
-  root=$(go_root)
-  gobuild="(cd ${root:-$sibling_go} && go build -o $go_peer ./cmd/linkpeer)"
-  if [ ! -x "$go_peer" ]; then
-    echo "TEST FAILED: no Go peer ($go_peer). Build it: $gobuild (or build it elsewhere and name that binary in TPP_INTEROP_GO)"
+  root=$(native_root)
+  build=${n_build//ROOT/${root:-$n_sibling}}
+  # A binary that is not where cargo writes it (the copy in a folder of its own) is copied from there after the build.
+  [ "$n_name" = Rust ] && [ "${root:-$n_sibling}/target/debug/linkpeer" != "$n_peer" ] && build="$build && cp ${root:-$n_sibling}/target/debug/linkpeer $n_peer"
+  if [ ! -x "$n_peer" ]; then
+    echo "TEST FAILED: no $n_name peer ($n_peer). Build it: $build (or build it elsewhere and name that binary in $n_var)"
     exit 1
   fi
   newest=""
-  [ -n "$root" ] && [ -d "$root" ] && newest=$(newest_go_source "$root")
+  [ -n "$root" ] && [ -d "$root" ] && newest=$(newest_native_source "$root")
   if [ -z "$newest" ]; then
-    echo "NOTE: freshness of the Go peer ($go_peer) was not checked: no Go sources found (TPP_GO_SOURCES, or a parent folder of the binary with go.mod)"
-  elif [ "$newest" -nt "$go_peer" ]; then
-    echo "TEST FAILED: the Go peer ($go_peer) is older than its newest source ($newest). Build it again: $gobuild"
+    echo "NOTE: freshness of the $n_name peer ($n_peer) was not checked: no $n_name sources found ($n_srcvar, or a parent folder of the binary)"
+  elif [ "$newest" -nt "$n_peer" ]; then
+    echo "TEST FAILED: the $n_name peer ($n_peer) is older than its newest source ($newest). Build it again: $build"
     exit 1
   fi
-fi
+}
+
+[[ $kinds == *g* ]] && native_check g
+[[ $kinds == *r* ]] && native_check r
 
 run() { # run A B [options]: the orchestrator with these peers; output on stdout
   local a=$1 b=$2
@@ -145,7 +172,7 @@ run() { # run A B [options]: the orchestrator with these peers; output on stdout
   "$interop" --a "$(peer "$a")" --b "$(peer "$b")" "$@" 2>&1
 }
 
-echo "peers: A=$ka B=$kb (c = C peer $cpeer, k = Kotlin peer $jar, g = Go peer $go_peer)"
+echo "peers: A=$ka B=$kb (c = C peer $cpeer, k = Kotlin peer $jar, g = Go peer $go_peer, r = Rust peer $rust_peer)"
 extra=()
 [ "$mode" = equal ] && extra=(--trace "$tmp/pair.trace")
 out=$(run "$ka" "$kb" "$@" "${extra[@]+"${extra[@]}"}")
