@@ -62,7 +62,12 @@ template <class F> bool Fields(std::span<const std::byte> in, const F& f) {
     if (fixed != 0) { if (fixed > in.size()) return false; in = in.subspan(fixed); continue; }
     if ((wire != 0 && wire != 2) || !varint(v)) return false;
     std::span<const std::byte> payload;
-    if (wire == 2) { if (v > in.size()) return false; payload = in.first(v); in = in.subspan(v); }
+    if (wire == 2) {
+      if (v > in.size()) return false;
+      const auto n = static_cast<std::size_t>(v);  // 32 bits on the board
+      payload = in.first(n);
+      in = in.subspan(n);
+    }
     if (!f(static_cast<unsigned>(key >> 3), wire, v, payload)) return false;
   }
   return true;
