@@ -16,9 +16,9 @@ inline constexpr std::uint32_t kButtonPin = 4;  ///< The pin of the part "button
 
 /// From firmware.yaml: which part is on which pin. The led is off when safe and does not need the link; the relay is off when safe and needs it.
 inline constexpr tpp::fw::Wire kWiring[] = {
-    {"led", kLedPin, tpp::fw::Role::Output, 0, false},
-    {"relay", kRelayPin, tpp::fw::Role::Output, 0, true},
-    {"button", kButtonPin, tpp::fw::Role::Input, 0, false},
+    {"led", kLedPin, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false},
+    {"relay", kRelayPin, tpp::fw::Role::Output, tpp::fw::Active::High, 0, true},
+    {"button", kButtonPin, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false},
 };
 
 /// The sizes of the link of the device, from the numbers that Link generated; the largest message is the table's.
@@ -38,7 +38,7 @@ inline tpp::link::Config LinkConfig() {
 struct Parts {
   tpp::fw::Led led{kWiring[0]};      ///< The LED.
   tpp::fw::Led relay{kWiring[1]};    ///< The relay (an output that needs the link).
-  tpp::fw::Button button{kWiring[2], tpp::fw::Button::Pull::Up, tpp::fw::Active::Low};  ///< The button, to ground with a pull-up.
+  tpp::fw::Button button{kWiring[2], tpp::fw::Button::Pull::Up};  ///< The button, to ground with a pull-up.
 };
 
 /// The base of the owner's App: it has the parts and binds each method of the service to the member function of App of the same name.
@@ -47,9 +47,18 @@ class LampApp : public tpp::fw::AppBase<App> {
  public:
   Parts parts;  ///< The parts, for the owner's methods.
 
-  /// Joins the app to the link of conn and to the runner: the wiring, the service, each method the App has, the parts. Ok, or why not.
-  tpp::link::Status bind(tpp::link::Connection conn, tpp::fw::Runner& runner) {
+  /// Gives the runner the wiring table and the parts. It needs no link, so a board calls it, then runner.boot(), before it opens the link. Ok, or why not.
+  tpp::link::Status wire(tpp::fw::Runner& runner) {
     tpp::link::Status st = runner.wire(kWiring);
+    for (tpp::fw::Part* part : {static_cast<tpp::fw::Part*>(&parts.led), static_cast<tpp::fw::Part*>(&parts.relay), static_cast<tpp::fw::Part*>(&parts.button)}) {
+      if (st) st = runner.add(*part);
+    }
+    return st;
+  }
+
+  /// Joins the app to the link of conn and to the runner: the service and each method the App has. Ok, or why not.
+  tpp::link::Status bind(tpp::link::Connection conn, tpp::fw::Runner& runner) {
+    tpp::link::Status st;
     const link::Lamp service = link::Lamp::Use(conn, link::Lamp::Codecs{});
     if (st && !service.status()) st = service.status();
     App* app = static_cast<App*>(this);
@@ -77,9 +86,6 @@ class LampApp : public tpp::fw::AppBase<App> {
         EchoRequest out;
         return app->answer(reply, out, [&](EchoRequest& s) { return app->Echo(q, s); });
       });
-    }
-    for (tpp::fw::Part* part : {static_cast<tpp::fw::Part*>(&parts.led), static_cast<tpp::fw::Part*>(&parts.relay), static_cast<tpp::fw::Part*>(&parts.button)}) {
-      if (st) st = runner.add(*part);
     }
     return st ? this->bind_runner(conn, runner) : st;
   }

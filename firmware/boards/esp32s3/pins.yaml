@@ -32,7 +32,7 @@ usable:
   pins: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 38, 39, 40, 41, 42, 47, 48]
   why: "A wiring may use these as input or output. The pins of the list are what is left when the rest are taken out."
   mark: assumed
-  note: "15 and 16 are Link's UART2 pins when TPP_LINK_UART2 is turned on: the build check reads the transports of firmware.yaml and refuses them then. 39 to 42 are the pins of the pad JTAG (MTCK, MTDO, MTDI, MTMS) [assumed, from memory]; they are free while JTAG is not used. 47 and 48 sit on the VDD_SPI supply (soc_caps: pads 26 to 48 are VDD3P3_CPU or VDD_SPI): on a module with octal parts that supply is 1.8 V [assumed]."
+  note: "15 and 16 are Link's UART2 pins when TPP_LINK_UART2 is turned on: the build check reads the transports of firmware.yaml and refuses them then. 39 to 42 are the pins of the pad JTAG (MTCK, MTDO, MTDI, MTMS) [assumed, from memory]; they are free while JTAG is not used. 47 and 48 sit on the VDD_SPI supply (soc_caps: pads 26 to 48 are VDD3P3_CPU or VDD_SPI): on a module with octal parts that supply is 1.8 V [assumed]. The addressable RGB LED (WS2812 type) of the usual ESP32-S3 dev boards has its data line on GPIO48 or GPIO38 [published, from the vendors' board pages, not read again]: both are usable as an output here, but the part must be kind ws2812 (tpp_hw_rgb_write), because a plain pin write cannot light that LED."
 input_only:
   pins: [0, 3, 45, 46]
   why: "Strapping pins: the chip reads them at reset for the boot mode (0, 46), the VDD_SPI voltage (45) and the JTAG source (3). A wiring may name one as an input (a button on GPIO0); no output, no PWM and no general pin command may reach it."

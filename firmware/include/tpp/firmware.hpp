@@ -5,6 +5,7 @@
 
 #include "tpp/firmware/api.h"
 #include "tpp/firmware/app.hpp"
+#include "tpp/firmware/rgb_led.hpp"
 #include "tpp/firmware/runner.hpp"
 
 #endif  // TPP_FIRMWARE_HPP_

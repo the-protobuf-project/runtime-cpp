@@ -12,10 +12,11 @@ using tpp::fw::Wire;
 namespace sim = tpp::fw::sim;
 
 namespace {
-constexpr Wire kLed{"led", 5, Role::Output, 0, false};
-constexpr Wire kLow{"lamp", 6, Role::Output, 1, false};  // active low: the safe level 1 is off
-constexpr Wire kBad{"ghost", 40, Role::Output, 0, false};
-constexpr Wire kButton{"button", 7, Role::Input, 0, false};
+constexpr Wire kLed{"led", 5, Role::Output, Active::High, 0, false};
+constexpr Wire kLow{"lamp", 6, Role::Output, Active::Low, 1, false};  // active low: the safe level 1 is off
+constexpr Wire kBad{"ghost", 40, Role::Output, Active::High, 0, false};
+constexpr Wire kButton{"button", 7, Role::Input, Active::High, 0, false};
+constexpr Wire kPressLow{"button", 7, Role::Input, Active::Low, 0, false};  // pressed at the low level
 
 /// What a button tells: how often and the last state.
 struct Told {
@@ -39,7 +40,7 @@ TEST(Led, StartsAtTheSafeLevelInOneAction) {
 TEST(Led, ActiveHighAndActiveLowLightAtOppositeLevels) {
   sim::reset();
   Led high(kLed);
-  Led low(kLow, Active::Low);
+  Led low(kLow);
   ASSERT_EQ(high.start(), 0);
   ASSERT_EQ(low.start(), 0);
   EXPECT_EQ(sim::level(6), 1);  // safe, and off
@@ -58,7 +59,7 @@ TEST(Led, ActiveHighAndActiveLowLightAtOppositeLevels) {
 
 TEST(Led, ASafeLevelMayBeOn) {
   sim::reset();
-  const Wire on_when_safe{"warning", 8, Role::Output, 1, false};
+  const Wire on_when_safe{"warning", 8, Role::Output, Active::High, 1, false};
   Led led(on_when_safe);
   ASSERT_EQ(led.start(), 0);
   EXPECT_TRUE(led.is_on());
@@ -79,24 +80,24 @@ TEST(Led, AnHwRefusalShowsInStatusAndLeavesThePin) {
 
 TEST(Button, StartsAsAnInputWithItsPullAndTakesTheLevel) {
   sim::reset();
-  Button up(kButton, Button::Pull::Up, Active::Low);
+  Button up(kPressLow, Button::Pull::Up);
   EXPECT_EQ(up.start(), 0);
   EXPECT_EQ(sim::mode(7), TPP_HW_PIN_INPUT_PULL_UP);
   EXPECT_FALSE(up.pressed());  // the pull-up reads high: not pressed
   sim::reset();
-  Button down(kButton, Button::Pull::Down, Active::High);
+  Button down(kButton, Button::Pull::Down);
   EXPECT_EQ(down.start(), 0);
   EXPECT_EQ(sim::mode(7), TPP_HW_PIN_INPUT_PULL_DOWN);
   EXPECT_FALSE(down.pressed());
   sim::reset();
-  Button none(kButton, Button::Pull::None, Active::High);
+  Button none(kButton, Button::Pull::None);
   EXPECT_EQ(none.start(), 0);
   EXPECT_EQ(sim::mode(7), TPP_HW_PIN_INPUT);
 }
 
 TEST(Button, ASettleSeesOnlyAChangeOfTheLevel) {
   sim::reset();
-  Button b(kButton, Button::Pull::Up, Active::Low, 20);
+  Button b(kPressLow, Button::Pull::Up, 20);
   ASSERT_EQ(b.start(), 0);
   EXPECT_EQ(b.edge(100), 120u);
   EXPECT_FALSE(b.settle());  // the pin did not change
@@ -112,7 +113,7 @@ TEST(Button, ASettleSeesOnlyAChangeOfTheLevel) {
 TEST(Button, TheRunnerDebouncesABouncingPressIntoOneCall) {
   sim::reset();
   Runner runner;
-  Button b(kButton, Button::Pull::Up, Active::Low, 30);
+  Button b(kPressLow, Button::Pull::Up, 30);
   ASSERT_TRUE(runner.add(b).ok());
   Told told;
   ASSERT_TRUE(runner.watch(b, [&told](bool pressed) { ++told.calls; told.pressed = pressed; }).ok());
@@ -144,7 +145,7 @@ TEST(Button, TheRunnerDebouncesABouncingPressIntoOneCall) {
 TEST(Button, AGlitchThatIsGoneBeforeTheSettlingTimeIsNoPress) {
   sim::reset();
   Runner runner;
-  Button b(kButton, Button::Pull::Up, Active::Low, 30);
+  Button b(kPressLow, Button::Pull::Up, 30);
   ASSERT_TRUE(runner.add(b).ok());
   Told told;
   ASSERT_TRUE(runner.watch(b, [&told](bool pressed) { ++told.calls; told.pressed = pressed; }).ok());
@@ -161,9 +162,9 @@ TEST(Button, AGlitchThatIsGoneBeforeTheSettlingTimeIsNoPress) {
 TEST(Button, FourWatchesAreTheMostAndAWatchedPinThatIsNotAnInputIsReported) {
   sim::reset();
   Runner runner;
-  const Wire w{"b", 9, Role::Input, 0, false};
-  Button b0(w, Button::Pull::Up, Active::Low), b1(w, Button::Pull::Up, Active::Low), b2(w, Button::Pull::Up, Active::Low), b3(w, Button::Pull::Up, Active::Low),
-      b4(w, Button::Pull::Up, Active::Low);
+  const Wire w{"b", 9, Role::Input, Active::Low, 0, false};
+  Button b0(w, Button::Pull::Up), b1(w, Button::Pull::Up), b2(w, Button::Pull::Up), b3(w, Button::Pull::Up),
+      b4(w, Button::Pull::Up);
   for (Button* b : {&b0, &b1, &b2, &b3}) EXPECT_TRUE(runner.watch(*b, [](bool) {}).ok());
   EXPECT_EQ(runner.watch(b4, [](bool) {}), tpp::link::Status::WouldBlock);
 }

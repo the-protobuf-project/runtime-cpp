@@ -20,6 +20,8 @@ struct State {
   std::uint32_t what[kPins] = {};           ///< What a watch posts.
   tpp_hw_post_fn post[kPins] = {};          ///< What a watch calls.
   void* ctx[kPins] = {};                    ///< Its argument.
+  bool rgb_set[kPins] = {};                 ///< An RGB colour was written to the pin since the chip started.
+  std::uint32_t rgb[kPins] = {};            ///< The last colour of the pin, 0xRRGGBB.
   Action log[kLogSize] = {};                ///< The first kLogSize actions.
   std::size_t count = 0;                    ///< All actions.
   std::size_t refused = 0;                  ///< Refused functions.

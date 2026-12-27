@@ -21,12 +21,15 @@ class AppBase {
     runner_ = &r;
     App* app = static_cast<App*>(this);
     r.on_start(Hook<std::uint64_t>([app](std::uint64_t) {
+      (void)app;  // unused when the App has no started(): no capture warning
       if constexpr (requires(App& a) { a.started(); }) app->started();
     }));
     r.on_link_up(Hook<std::uint64_t>([app](std::uint64_t) {
+      (void)app;  // unused when the App has no link_up()
       if constexpr (requires(App& a) { a.link_up(); }) app->link_up();
     }));
     r.on_link_lost(Hook<std::uint64_t>([app](std::uint64_t) {
+      (void)app;  // unused when the App has no link_lost()
       if constexpr (requires(App& a) { a.link_lost(); }) app->link_lost();
     }));
     return r.attach(conn);

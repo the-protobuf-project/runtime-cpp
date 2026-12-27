@@ -14,6 +14,8 @@ TEST(Boot, EveryOutputIsSetUpAtItsSafeLevelBeforeAnythingElse) {
   sim::reset();
   Rig<> r;
   ASSERT_TRUE(r.wire.status().ok());
+  ASSERT_TRUE(r.app.wire(r.runner).ok());
+  ASSERT_EQ(sim::action_count(), 0u);  // wiring touches no pin
   r.device = tpp::link::memory::Connect(r.store, r.wire.a(), fv::LinkConfig()).value();
   ASSERT_TRUE(r.app.bind(r.device, r.runner).ok());
   ASSERT_EQ(sim::action_count(), 0u);  // binding touches no pin
@@ -32,9 +34,24 @@ TEST(Boot, EveryOutputIsSetUpAtItsSafeLevelBeforeAnythingElse) {
   EXPECT_EQ(r.app.started_runs, 0);
 }
 
+TEST(Boot, TheOutputsAreSafeAlthoughTheLinkNeverOpens) {
+  sim::reset();
+  Rig<> r;
+  ASSERT_TRUE(r.StartWithoutLink());  // no Connection was made or bound: the order is wire, boot, start
+  ASSERT_GE(sim::action_count(), 2u);
+  EXPECT_EQ(sim::action_at(0).kind, sim::Kind::Setup);
+  EXPECT_EQ(sim::action_at(0).pin, fv::kLedPin);
+  EXPECT_EQ(sim::action_at(1).pin, fv::kRelayPin);
+  r.RunFor(10000);  // the link never comes: the device waits for it and touches no output
+  EXPECT_EQ(r.runner.life(), Life::LinkWait);
+  EXPECT_EQ(sim::mode(fv::kLedPin), TPP_HW_PIN_OUTPUT);
+  EXPECT_EQ(sim::level(fv::kLedPin), 0);
+  EXPECT_EQ(sim::level(fv::kRelayPin), 0);
+}
+
 TEST(Boot, ASafeLevelOfOneIsWrittenAsOne) {
   sim::reset();
-  static constexpr Wire kTable[] = {{"lamp", 4, Role::Output, 1, false}, {"valve", 5, Role::Output, 0, true}, {"button", 6, Role::Input, 0, false}};
+  static constexpr Wire kTable[] = {{"lamp", 4, Role::Output, Active::High, 1, false}, {"valve", 5, Role::Output, Active::High, 0, true}, {"button", 6, Role::Input, Active::High, 0, false}};
   Runner runner;
   ASSERT_TRUE(runner.wire(kTable).ok());
   ASSERT_TRUE(runner.boot(10).ok());
@@ -99,7 +116,7 @@ TEST(Boot, TheResetReasonAndTheCountAreRead) {
 
 TEST(Boot, APinTheChipRefusesIsReportedAndTheOthersAreStillSafe) {
   sim::reset();
-  static constexpr Wire kTable[] = {{"ghost", 40, Role::Output, 0, false}, {"led", 3, Role::Output, 1, false}};
+  static constexpr Wire kTable[] = {{"ghost", 40, Role::Output, Active::High, 0, false}, {"led", 3, Role::Output, Active::High, 1, false}};
   Runner runner;
   ASSERT_TRUE(runner.wire(kTable).ok());
   EXPECT_FALSE(runner.boot(1).ok());  // the first failure is returned
@@ -109,9 +126,9 @@ TEST(Boot, APinTheChipRefusesIsReportedAndTheOthersAreStillSafe) {
 
 TEST(Boot, AWiringTableThatIsWrongIsRefused) {
   Runner runner;
-  static constexpr Wire kTwice[] = {{"a", 4, Role::Output, 0, false}, {"b", 4, Role::Output, 0, false}};
+  static constexpr Wire kTwice[] = {{"a", 4, Role::Output, Active::High, 0, false}, {"b", 4, Role::Output, Active::High, 0, false}};
   EXPECT_EQ(runner.wire(kTwice), tpp::link::Status::InvalidArgument);
-  static constexpr Wire kBadSafe[] = {{"a", 4, Role::Output, 3, false}};
+  static constexpr Wire kBadSafe[] = {{"a", 4, Role::Output, Active::High, 3, false}};
   EXPECT_EQ(runner.wire(kBadSafe), tpp::link::Status::InvalidArgument);
 }
 

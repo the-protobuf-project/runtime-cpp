@@ -10,4 +10,13 @@ menu "Firmware (The Protobuf Project)"
             coprocessor also uses. The library needs 16 bytes today; the interface allows 64 to 512 and a multiple of 8
             (the build stops otherwise), so a smaller value gives memory back and a larger one is not possible.
 
+    config TPP_FW_ENTROPY_ADC
+        bool "Start the ADC entropy source at boot (for the Link nonce, a program with no radio)"
+        default y
+        help
+            Link refuses to make a nonce, and so never starts its handshake, unless Wi-Fi, Bluetooth or an entropy source is on. At boot the library
+            calls tpp_board_entropy_enable() (the entropy source of the SAR ADC). A program that starts Wi-Fi or Bluetooth, or uses the ADC or
+            I2S, must call tpp_board_entropy_disable() (board.h of tpp_link) before it does; turn this off for a program that does so from its first line,
+            or that sets TPP_LINK_ENTROPY_ASSERTED.
+
 endmenu

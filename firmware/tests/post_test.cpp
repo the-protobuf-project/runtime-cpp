@@ -177,7 +177,7 @@ TEST(Post, StopEndsARunnerThatIsAsleep) {
 TEST(Post, AWatchedPinPostsFromTheInterruptThreadAndTheButtonIsToldOnTheRunnersTask) {
   sim::reset();
   Runner runner;
-  tpp::fw::Button button(tpp::fw::Wire{"b", 9, tpp::fw::Role::Input, 0, false}, tpp::fw::Button::Pull::Up, tpp::fw::Active::Low, 20);
+  tpp::fw::Button button(tpp::fw::Wire{"b", 9, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}, tpp::fw::Button::Pull::Up, 20);
   ASSERT_TRUE(runner.add(button).ok());
   std::atomic<std::uint32_t> presses{0};
   std::atomic<std::thread::id> where{};

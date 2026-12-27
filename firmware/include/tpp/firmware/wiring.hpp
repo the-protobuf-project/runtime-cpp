@@ -25,6 +25,7 @@ struct Wire {
   const char* part;    ///< The name of the part, as firmware.yaml gives it.
   std::uint32_t pin;   ///< The pin of the chip.
   Role role;           ///< Output or input.
+  Active active = Active::High;  ///< The level that means "on" (output) or "pressed" (input); parts take it from here.
   std::uint8_t safe;   ///< The level (0 or 1) an output has at Boot, in Safe, and after the link was lost for safe_after. An input ignores it.
   bool needs_link;     ///< True for an output that must not stay away from its safe level when the link is lost (a relay, a heater). The LED of Blink is not.
 };

@@ -6,7 +6,7 @@ using tpp::fw::Role;
 using tpp::fw::Wire;
 
 TEST(Wiring, FindsAPartByNameAndNullOtherwise) {
-  const Wire table[] = {{"led", 2, Role::Output, 0, false}, {"button", 4, Role::Input, 0, false}};
+  const Wire table[] = {{"led", 2, Role::Output, tpp::fw::Active::High, 0, false}, {"button", 4, Role::Input, tpp::fw::Active::High, 0, false}};
   const Wire* led = tpp::fw::FindWire(table, "led");
   ASSERT_TRUE(led != nullptr);
   EXPECT_EQ(led->pin, 2u);
@@ -18,15 +18,15 @@ TEST(Wiring, FindsAPartByNameAndNullOtherwise) {
 }
 
 TEST(Wiring, ATableIsValidWhenSafeLevelsAndPinsAreRight) {
-  const Wire good[] = {{"led", 2, Role::Output, 1, false}, {"relay", 3, Role::Output, 0, true}, {"button", 4, Role::Input, 0, false}};
+  const Wire good[] = {{"led", 2, Role::Output, tpp::fw::Active::High, 1, false}, {"relay", 3, Role::Output, tpp::fw::Active::High, 0, true}, {"button", 4, Role::Input, tpp::fw::Active::High, 0, false}};
   EXPECT_TRUE(tpp::fw::WiringValid(good));
   EXPECT_TRUE(tpp::fw::WiringValid({}));
-  const Wire twice[] = {{"a", 2, Role::Output, 0, false}, {"b", 2, Role::Input, 0, false}};
+  const Wire twice[] = {{"a", 2, Role::Output, tpp::fw::Active::High, 0, false}, {"b", 2, Role::Input, tpp::fw::Active::High, 0, false}};
   EXPECT_FALSE(tpp::fw::WiringValid(twice));
-  const Wire level[] = {{"a", 2, Role::Output, 2, false}};
+  const Wire level[] = {{"a", 2, Role::Output, tpp::fw::Active::High, 2, false}};
   EXPECT_FALSE(tpp::fw::WiringValid(level));
-  const Wire noname[] = {{nullptr, 2, Role::Output, 0, false}};
+  const Wire noname[] = {{nullptr, 2, Role::Output, tpp::fw::Active::High, 0, false}};
   EXPECT_FALSE(tpp::fw::WiringValid(noname));
-  const Wire empty[] = {{"", 2, Role::Output, 0, false}};
+  const Wire empty[] = {{"", 2, Role::Output, tpp::fw::Active::High, 0, false}};
   EXPECT_FALSE(tpp::fw::WiringValid(empty));
 }

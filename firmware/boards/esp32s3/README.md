@@ -41,10 +41,9 @@ No `sdkconfig` setting is needed for the hw implementation: it uses no task watc
 
 ## Which UART Link uses, and where the console goes
 
-- **Link: UART1**, named `"uart1"` (`serial::Connect(storage, "uart1", config)`): **TX GPIO17, RX GPIO18**, 115200 bit/s. These are the defaults of `TPP_LINK_UART1_*` in the Kconfig of `tpp_link`;
-  ESP-IDF's own `soc/uart_pins.h` has the same pins for UART1. Change them with `idf.py menuconfig` ("Link"), and the pin table must change with them (`pins.yaml`, group `link_uart`).
-- **The console: UART0**, **TX GPIO43, RX GPIO44**, by ESP-IDF's default (`CONFIG_ESP_CONSOLE_UART_DEFAULT`, `esp_stdio/Kconfig`). The ROM and the bootloader log there too. Link's UART0 entry stays off
-  by default, so the two never share a UART. Link's UART1 therefore needs its own two wires to the host.
+- **Two choices, one per project (sdkconfig).** Default: Link on **UART1** (`"uart1"`, **TX GPIO17, RX GPIO18**, 115200 bit/s; `TPP_LINK_UART1_*` of `tpp_link`), console on UART0 (**TX GPIO43, RX GPIO44**,
+  `CONFIG_ESP_CONSOLE_UART_DEFAULT`); Link then needs its own two wires. The one-cable choice for a board with a USB-serial bridge on GPIO43/44: Link on **UART0** (`"uart0"`, enable the UART0 entry in the Kconfig of
+  `tpp_link`) and the console on USB Serial/JTAG (`CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG`), so the two never share a UART. Change pins with `idf.py menuconfig` ("Link"); the pin table follows (`pins.yaml`, group `link_uart`).
 - GPIO19 and 20 are the USB pins: refused, whichever console you choose.
 
 ## What each function does here

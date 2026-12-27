@@ -76,8 +76,12 @@ a power-on or reset-pin start clears the count; a damaged block is a clean start
 parts and the application do not start, every output is safe, and the link still opens and **answers** (every command gets `UNIMPLEMENTED`). After one hour in Safe, or
 on `restart()`, the device restarts once with one try left.
 
-**Parts.** `Led` (a GPIO, active high or low, safe level from the wiring) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
-**Wiring** is a table of `tpp::fw::Wire{part, pin, role, safe, needs_link}`.
+**Parts.** `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
+**Wiring** is a table of `tpp::fw::Wire{part, pin, role, active, safe, needs_link}` (`active` defaults to High; `Button{wire, pull, debounce_ms}`).
+
+**The order of an entry.** `app.wire(runner)` (wiring and parts, no link), `runner.boot(now)` (every output at its safe level), then the link is opened, `app.bind(conn, runner)`, `runner.start(now)`, `runner.run()`. `start()` boots by itself if `boot()` was not called, and never boots twice. If the link cannot be opened, the outputs stay safe.
+
+**Random numbers (ESP32-S3).** Link refuses a nonce unless a radio or an entropy source is on. The first `tpp_hw_reset_reason` call, which `boot()` makes, starts the ADC source (`tpp_board_entropy_enable`; Kconfig `TPP_FW_ENTROPY_ADC`, default on). An entry needs nothing for it. A program that later starts Wi-Fi or Bluetooth, or uses the ADC or I2S, calls `tpp_board_entropy_disable()` first.
 
 ## What an application base uses
 
@@ -86,8 +90,8 @@ A generated base is "tables and bindings only". The names it uses, all in `tpp::
 | Name | Use |
 | --- | --- |
 | `AppBase<App>` | The base of the base. `bind_runner(conn, runner)` calls the optional `started()`, `link_up()`, `link_lost()` of the owner's class; `answer(reply, rep, call)` answers a method, or `UNIMPLEMENTED` when the device does not serve. |
-| `Runner`, `RunnerOptions` | `wire`, `add`, `attach`, `watch`, `start`, `once`, `every`, `post`, `run`. |
-| `Wire`, `Role`, `Active` | The wiring table; `needs_link` has no default, so a generator cannot leave it out. |
+| `Runner`, `RunnerOptions` | `wire`, `add`, `attach`, `watch`, `boot`, `start`, `once`, `every`, `post`, `run`. |
+| `Wire`, `Role`, `Active` | The wiring table; `needs_link` and `safe` have no default, so a generator cannot leave it out. |
 | `Led`, `Button`, `Part` | The parts. |
 | `Hook<Arg>`, `Record` | A small callable kept in place (no heap), and what a post carries. |
 | `Life`, `LifeName` | The states. |
@@ -118,7 +122,7 @@ Later groups, **named and not built**: analog (ADC, PWM), buses (I2C, SPI), slee
 
 ## What the tests are, and are not
 
-14 programs run **on a computer**: alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
+16 programs run **on a computer**: alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
 a damaged block, the watchdog, the parts, and one end-to-end test over Link's memory transport with a small service (`tests/fixture`, made once by `protoc-gen-link` with
 `gen.sh`; refused: an unknown id, a payload too long, bad bytes, and a method the application lacks). They show the logic. They do not show timing on a chip, an interrupt
 on real silicon, or a real watchdog.

@@ -7,7 +7,7 @@
  * from Link. A chip or a framework that cannot do a function answers UNSUPPORTED. Time and the wait are not here: they are Link's os layer
  * (tpp_os_now_ms, tpp_os_signal_wait, tpp_os_signal_wake), used unchanged.
  *
- * Build 1 has these groups: pins, restart and reset reason, watchdog, retained block. LATER GROUPS, named and not designed here: analog
+ * Build 1 has these groups: pins, the RGB LED, restart and reset reason, watchdog, retained block. LATER GROUPS, named and not designed here: analog
  * (tpp_hw_adc_read_mv, tpp_hw_pwm_setup, tpp_hw_pwm_write), buses (tpp_hw_i2c_transfer, tpp_hw_spi_transfer), sleep (tpp_hw_sleep_allow,
  * tpp_hw_sleep_deep), the store (tpp_hw_store_get, _put, _erase), random bytes, the identity area and the update group.
  */
@@ -106,6 +106,15 @@ int32_t tpp_hw_watchdog_feed(void);
  * chip has none. Not from an interrupt.
  */
 int32_t tpp_hw_retained(void **block, uint32_t *size);
+
+/**
+ * Shows one colour on the addressable RGB LED (WS2812 type) whose data line is on pin, and returns when the colour is sent and the LED has latched it. The
+ * values are 0 (dark) to 255. The first call for a pin sets the transmitter up (the framework may allocate then; the library does not). The pin is the
+ * data line only: a plain tpp_hw_pin_write cannot light such an LED. INVALID_ARGUMENT for a pin the chip lacks; UNSUPPORTED when the chip has no such
+ * driver; IO when the transmitter cannot be set up or refuses; BUSY when no transmitter is left for one more pin; WOULD_BLOCK when the transfer does not end
+ * within a bounded time. Not from an interrupt.
+ */
+int32_t tpp_hw_rgb_write(uint8_t pin, uint8_t red, uint8_t green, uint8_t blue);
 
 #ifdef __cplusplus
 }

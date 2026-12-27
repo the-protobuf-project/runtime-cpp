@@ -20,6 +20,7 @@ inline constexpr std::int32_t kUnset = -1;        ///< The mode of a pin that wa
 enum class Kind : std::uint8_t {
   Setup,  ///< tpp_hw_pin_setup: the pin was made an input or an output.
   Write,  ///< tpp_hw_pin_write: an output was driven.
+  Rgb,    ///< tpp_hw_rgb_write: a colour was sent; Action::level holds it as 0xRRGGBB.
 };
 
 /// One action on a pin, as it was accepted.
@@ -53,6 +54,10 @@ std::int32_t level(std::uint32_t pin);
 bool set_input(std::uint32_t pin, std::int32_t level);
 /// True while a watch is set on pin.
 bool watching(std::uint32_t pin);
+/// The last colour written to pin with tpp_hw_rgb_write, as 0xRRGGBB (0 when none was).
+std::uint32_t rgb(std::uint32_t pin);
+/// True when a colour was written to pin since the chip started.
+bool rgb_written(std::uint32_t pin);
 /// How many actions were logged since the chip started (also those past kLogSize).
 std::size_t action_count();
 /// The i-th logged action; a zero Action for an i past the log.

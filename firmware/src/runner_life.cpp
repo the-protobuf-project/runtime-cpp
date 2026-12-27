@@ -16,6 +16,11 @@ int32_t Runner::drive_safe(bool all, bool setup) {
     const int32_t rc = setup ? tpp_hw_pin_setup(w.pin, TPP_HW_PIN_OUTPUT, w.safe) : tpp_hw_pin_write(w.pin, w.safe);
     first = first == TPP_LINK_OK ? rc : first;
   }
+  for (std::size_t i = 0; i < nparts_; ++i) {  // the parts whose safe state is more than a level
+    if (!all && !parts_[i]->needs_link()) continue;
+    const int32_t rc = parts_[i]->make_safe();
+    first = first == TPP_LINK_OK ? rc : first;
+  }
   return first;
 }
 
@@ -23,6 +28,9 @@ bool Runner::away_from_safe() const {
   for (const Wire& w : wiring_) {
     int32_t level = 0;
     if (w.role == Role::Output && w.needs_link && tpp_hw_pin_read(w.pin, &level) == TPP_LINK_OK && level != w.safe) return true;
+  }
+  for (std::size_t i = 0; i < nparts_; ++i) {
+    if (parts_[i]->away_from_safe()) return true;
   }
   return false;
 }

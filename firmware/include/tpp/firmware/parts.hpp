@@ -15,6 +15,13 @@ class Part {
  public:
   /// Sets the part up; 0 or a negative Link code. A part that fails is faulty and the device goes on (it must stay reachable to say so).
   virtual int32_t start() = 0;
+  /// Puts the part at its safe state now, before start() too. Only for a part whose safe state is more than the level of its pin (an RGB LED must be sent "dark");
+  /// for the others the runner sets the level of the wiring itself, so the default does nothing. 0 or a negative Link code.
+  virtual int32_t make_safe() { return 0; }
+  /// True when such a part must go to its safe state after a lost link and is not there now.
+  virtual bool away_from_safe() const { return false; }
+  /// True when such a part must go to its safe state after a lost link (needs_link of its line of the wiring).
+  virtual bool needs_link() const { return false; }
 
  protected:
   /// Parts are not deleted through this type.
@@ -24,9 +31,9 @@ class Part {
 /// An LED, or any output with two states, on one GPIO: active high or low, and a safe level that comes from its line of the wiring.
 class Led final : public Part {
  public:
-  /// A part on the pin of wire; on_level says which level lights it. The safe level is wire.safe: it may be on or off.
-  constexpr explicit Led(const Wire& wire, Active on_level = Active::High)
-      : pin_(wire.pin), safe_(wire.safe), on_level_(on_level == Active::High ? 1 : 0) {}
+  /// A part on the pin of wire; wire.active says which level lights it. The safe level is wire.safe: it may be on or off.
+  constexpr explicit Led(const Wire& wire)
+      : pin_(wire.pin), safe_(wire.safe), on_level_(wire.active == Active::High ? 1 : 0) {}
   /// Makes the pin an output at the safe level, in one action (tpp_hw_pin_setup).
   int32_t start() override;
   /// Switches the part on or off; 0 or the code of the hw. A refusal shows in status() and leaves the pin as it was.
@@ -51,9 +58,9 @@ class Button final : public Part {
  public:
   /// Which pull the pin has inside the chip.
   enum class Pull : std::uint8_t { None, Up, Down };
-  /// A button on the pin of wire; pressed_level says which level means pressed (a button to ground with a pull-up is Low); debounce_ms is the settling time.
-  constexpr Button(const Wire& wire, Pull pull, Active pressed_level, std::uint32_t debounce_ms = 30)
-      : pin_(wire.pin), pull_(pull), pressed_(pressed_level == Active::High ? 1 : 0), debounce_ms_(debounce_ms) {}
+  /// A button on the pin of wire; wire.active says which level means pressed (a button to ground with a pull-up is Low); debounce_ms is the settling time.
+  constexpr Button(const Wire& wire, Pull pull, std::uint32_t debounce_ms = 30)
+      : pin_(wire.pin), pull_(pull), pressed_(wire.active == Active::High ? 1 : 0), debounce_ms_(debounce_ms) {}
   /// Makes the pin an input with its pull and takes the level it has as the state.
   int32_t start() override;
   /// An edge was seen at time now: the settling time starts again. Returns when the pin must be looked at (now + debounce_ms).

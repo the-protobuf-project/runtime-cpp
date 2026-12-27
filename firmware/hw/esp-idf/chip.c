@@ -12,6 +12,9 @@
 #include <stdint.h>
 
 #include "esp_system.h"
+#include "sdkconfig.h"
+
+#include "board.h" /* tpp_board_entropy_enable: Link's board code (component tpp_link) */
 
 #include "tpp/hw.h"
 
@@ -59,11 +62,28 @@ static tpp_hw_reset map_reason(esp_reset_reason_t reason) {
   }
 }
 
-/** tpp_hw_reset_reason on the ESP32-S3: esp_reset_reason through map_reason. Any task. */
+/**
+ * Link's nonce on this chip: esp_random is true random only with a radio or a started entropy source, and Link's board code refuses a nonce otherwise (board.h).
+ * The runner's boot() reads the reset reason first thing, before any link is opened, from the runner's one task, so the source is started here, once: the SAR ADC source
+ * (tpp_board_entropy_enable) for a program with no radio. It is skipped with Kconfig TPP_FW_ENTROPY_ADC off. A program that later starts Wi-Fi or Bluetooth, or uses the
+ * ADC or I2S, must call tpp_board_entropy_disable() first (board.h); the radio then feeds the generator. Not from an interrupt.
+ */
+static void entropy_once(void) {
+#if CONFIG_TPP_FW_ENTROPY_ADC
+  static int done;
+  if (!done) {
+    done = 1;
+    tpp_board_entropy_enable();
+  }
+#endif
+}
+
+/** tpp_hw_reset_reason on the ESP32-S3: esp_reset_reason through map_reason, and the first call also starts the entropy source (entropy_once). Task of the runner. */
 int32_t tpp_hw_reset_reason(tpp_hw_reset *reason) {
   if (reason == NULL) {
     return TPP_LINK_E_INVALID_ARGUMENT;
   }
+  entropy_once();
   *reason = map_reason(esp_reset_reason()); /* the answer is made once at start (reset_reason.c: esp_reset_reason_init) and kept: any number of calls give the same */
   return TPP_LINK_OK;
 }

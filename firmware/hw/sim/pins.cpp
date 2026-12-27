@@ -12,7 +12,8 @@ std::int32_t refuse(std::int32_t code) {
 
 void clear_pins(State& s) {
   for (std::uint32_t i = 0; i < kPins; ++i) {
-    s.is_set[i] = s.has_outside[i] = false;
+    s.is_set[i] = s.has_outside[i] = s.rgb_set[i] = false;
+    s.rgb[i] = 0;
     s.mode[i] = s.drive[i] = s.outside[i] = 0;
     s.edge[i] = TPP_HW_EDGE_NONE;
     s.what[i] = 0;

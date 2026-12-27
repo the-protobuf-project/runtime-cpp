@@ -56,10 +56,12 @@ struct Rig {
 
   /// A rig whose runner has these times. The simulated chip is not reset: the test says what state it is in (tpp::fw::sim::reset or power_loss).
   explicit Rig(const tpp::fw::RunnerOptions& options = tpp::fw::RunnerOptions{}) : runner(options) {}
-  /// Opens the device's end, binds the app and starts the runner (Boot, Check, LinkWait): nothing is pumped yet. Also the host's end of the wire when with_host.
+  /// The order of every entry: wire, boot, open the device's end, bind, start (Check, LinkWait); nothing is pumped yet. Also the host's end of the wire when with_host.
   /// False when any of it failed, except a refusal of the hw, which shows in started.
   bool Start(bool with_host = true) {
     if (!wire.status()) return false;
+    if (!app.wire(runner)) return false;
+    if (!runner.boot(now)) return false;
     auto made = tpp::link::memory::Connect(store, wire.a(), fwtest::v1::LinkConfig());
     if (!made) return false;
     device = made.value();
@@ -67,6 +69,8 @@ struct Rig {
     started = runner.start(now);
     return !with_host || host.Start(wire.b());
   }
+  /// Wires, boots and starts with no link at all (it could not be opened): the outputs must stay at their safe levels.
+  bool StartWithoutLink() { return app.wire(runner) && runner.boot(now) && runner.start(now).ok(); }
   /// Runs the device's round and the host's pump one millisecond at a time until done() or ms have passed.
   template <class F>
   bool RunUntil(const F& done, std::uint32_t ms = 5000) {
