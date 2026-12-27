@@ -50,6 +50,7 @@ cc_library(
         "mtu_test",
         "now_test",
         "off_test",
+        "stream_cancel_resume_test",
         "timers_test",
         "twoway_test",
     ]

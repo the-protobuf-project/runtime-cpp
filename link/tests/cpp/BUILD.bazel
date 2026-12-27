@@ -58,6 +58,7 @@ cc_library(
         "ports_test",
         "size_test",
         "stream_call_test",
+        "stream_cancel_resume_test",
         "stream_done_test",
         "stream_edges_test",
         "stream_end_test",
