@@ -5,6 +5,8 @@ The codecs of nanopb's messages, for C and C++, in two headers: `tpp/link/nanopb
 messages are nanopb's. It is optional: the core, `link_typed.h` and the generated code include nothing of it, and a program that writes its codecs by hand
 (the starter's `pbc.c`) builds without it. Design: section 13 of `docs/generator.md` in the link repository.
 
+<p align="center"><img src="../../../docs/assets/nanopb-adapter.svg" alt="The generated service API takes a codec; the adapter makes one from nanopb's pb_encode and pb_decode, and nanopb stays outside the repository." width="900"></p>
+
 | | |
 | --- | --- |
 | nanopb | 0.4.9.3 tested (commit 93550bb52a62), licence zlib, https://github.com/nanopb/nanopb |
