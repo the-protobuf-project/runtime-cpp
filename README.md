@@ -27,6 +27,7 @@ the bytes.
 | [`link/include`](link/include) | The public headers: `tpp/link.h` for C, `tpp/link.hpp` for C++. |
 | [`link/drivers`](link/drivers) | The transports: `udp`, `serial`, `memory` and `bluetooth` (the peripheral role; on a computer it is a stub that answers `UNSUPPORTED`), each with a `Connect` and a `Use` factory. |
 | [`link/platforms`](link/platforms) | The platform layer: OS ports, stack ports and boards. [How to add a board](link/platforms/README.md). |
+| [`link/hub`](link/hub) | The hub that lets several generated services share one link, in C: [several services on one link](#several-services-on-one-link-c). |
 | [`link/drivers/conn`](link/drivers/conn) | The connection every factory fills: `tpp_link_conn` in C, `Storage` and `Connection` in C++. |
 | [`link/examples`](link/examples) | A program to run and copy from. |
 | [`tools`](tools) | Checks and build rules that every member shares. |
@@ -181,6 +182,46 @@ tpp_link_conn_close(&a);  // twice: harmless
 ```
 
 `tpp_link_conn_step` is the loop; [more in the guide](link/README.md#in-c).
+
+### Several services on one link (C)
+
+A link has one set of callbacks, so two generated services cannot both own it. The hub, `tpp/link_hub.h`, is their one owner: it keeps the services in a list, writes its own callbacks into the
+`tpp_link_config` and gives every message, call, item and event to the service that owns it. It is caller storage, with no heap, no static data and no limit on the number of services but memory.
+The design is section 12.13 of [generator.md](https://github.com/the-protobuf-project/link/blob/main/docs/generator.md); the generated `X_link_attach` of each service calls `tpp_link_hub_attach`.
+Link with `//link/hub` (CMake: `tpp::link_hub`); the header is in `//link:headers`. The tests in [`link/tests/hub`](link/tests/hub) write two and three services by hand
+([`rig.h`](link/tests/hub/rig.h)) and drive two real links over a wire in memory ([`wire_test.cc`](link/tests/hub/wire_test.cc)).
+
+```c
+static tpp_link_hub hub;                         /* zero is the start state */
+static thermo_link thermometer;                  /* the generated service objects: static, zero before attach, a tpp_link_hub_node first in each */
+static device_link device;
+
+tpp_link_hub_on_event(&hub, on_event, NULL);     /* 1. your own events, if you want them: the config's on_event is the hub's */
+thermo_link_attach(&hub, &thermometer);          /* 2. every service, in any order, before the link exists */
+device_link_attach(&hub, &device);
+tpp_link_hub_fill(&hub, &cfg);                   /* 3. the table, the callbacks and cfg.user go into cfg; the hub is frozen */
+/* connect with cfg; then thermo_link_use(&thermometer, link, &codecs) and device_link_use(...) */
+for (;;) {                                       /* 4. the loop: poll every service, and step again while a poll did something */
+    do { tpp_link_conn_step(&conn, now, &next_ms); } while (tpp_link_hub_poll(&hub, now) != 0);
+    tpp_link_conn_wait(&conn, next_ms);
+}
+```
+
+| Function | What it does | Refuses (`INVALID_ARGUMENT`, nothing changed) |
+| --- | --- | --- |
+| `tpp_link_hub_on_event(hub, fn, user)` | Stores your hook; the hub calls it last, once for every event, also those no service owns. | NULL, a frozen hub, a second hook. |
+| `tpp_link_hub_attach(hub, node, table, ops, window)` | Adds a service to the list, in the order of the calls. | NULL, a service already attached, a frozen hub, a table with other `names_count`, `names_digest` or `schema_digest` than the first service's. |
+| `tpp_link_hub_fill(hub, cfg)` | Writes the table, `on_message`, `on_request`, `on_item`, `on_ritem`, `on_event` and `user` into `cfg`, raises `stream_window` to the highest need of a service, and freezes the hub. It may run again and writes the same. | NULL, no service, a `cfg` that already has one of the callbacks or `user`. A `cfg` of another major version, or too short for the fields, is `ABI_MISMATCH`. |
+| `tpp_link_hub_poll(hub, now)` | Runs the poll of every service; non-zero when one consumed or retried something. | |
+
+Routing. A message or a request goes to each service in turn, and the first answer other than `UNKNOWN_ID` wins; an id that none takes is `UNKNOWN_ID` on the wire, so a removed id
+is refused as such. An item goes to the service that holds the call on that side, so the same call id can be open as caller in one service and as callee in another. A call event goes to the
+service that owns the call, a session event to every service in the order of attach. The hub, the services and the table must outlive the link, and the node must be the first member of the
+service object: the hub hands the address of the node to the functions of the service.
+
+Size. The hub is a library of its own, so a program with one service does not link it. On Cortex-M4 (GCC, `-Os`) its code is 572 bytes (464 with `--//link:streaming=false`, where the item paths are
+out), with no data and no bss; 716 bytes on rv32imc. The `tpp_link_hub` is 40 bytes on a 64-bit machine (24 on a 32-bit one) and each service adds a node of two pointers.
+Measure it with `TARGETS=//link/hub tools/size_report.sh link cortex_m4`; it is not in the 8,192-byte budget of the core.
 
 ### Your own transport
 

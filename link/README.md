@@ -241,6 +241,7 @@ To port to a fourth board, see [How to add a board](platforms/README.md).
 | Serial | `//link/drivers/serial` (C), `//link/drivers/serial:cpp` (C++) | `tpp::link_serial` |
 | Memory | `//link/drivers/memory` (C), `//link/drivers/memory:cpp` (C++) | `tpp::link_memory` |
 | Bluetooth | `//link/drivers/bluetooth` (C), `//link/drivers/bluetooth:cpp` (C++) | `tpp::link_bluetooth`, and `tpp::link_bluetooth_stub` |
+| Several services on one link, in C | `//link/hub` | `tpp::link_hub` |
 
 The example and its tests, one for each transport:
 
@@ -257,6 +258,7 @@ ctest --test-dir build -R example_thermometer         # the same two in CMake
 | --- | --- |
 | [`include`](include) | The public headers. |
 | [`src`](src) | The C core. |
+| [`hub`](hub) | The hub of `tpp/link_hub.h`: several generated services on one link ([in the README of the repository](../README.md#several-services-on-one-link-c)). |
 | [`drivers`](drivers) | `udp`, `serial`, `memory` and `bluetooth`, and `conn` and `shared` that they build on. |
 | [`platforms`](platforms) | The OS ports, the stack ports and the boards. [How to add a board](platforms/README.md). |
 | [`examples`](examples) | `thermometer.cc`, over UDP or in memory. |
