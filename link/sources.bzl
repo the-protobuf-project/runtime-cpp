@@ -81,6 +81,17 @@ LINK_IO_HDRS = _core([
     "timers",
 ], ".h")
 
+# Link's own protection (spec.md sections 3.7 and 10): built with --//link:security=true; every file is empty without it.
+LINK_SECURITY_SRCS = ["src/tpp/link/security/" + n + ".c" for n in [
+    "noise",
+    "noise_msg",
+]]
+
+LINK_SECURITY_HDRS = ["src/tpp/link/security/" + n + ".h" for n in [
+    "noise",
+    "noise_int",
+]]
+
 # The header-only C++20 layer: tpp/link.hpp and the headers it includes (all in include/).
 LINK_CPP_HDRS = ["include/tpp/" + h for h in [
     "link.hpp",

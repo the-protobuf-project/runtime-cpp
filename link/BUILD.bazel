@@ -11,20 +11,18 @@ modules. The public headers are in include/, the headers only the core includes 
 
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 load(":options.bzl", "tpp_option_defines", "tpp_options")
+load(":security.bzl", "tpp_security_library")
 load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS")
 
 # Every package of this member; the default visibility of its targets.
-package_group(
-    name = "member",
-    packages = ["//link/..."],
-)
+package_group(name = "member", packages = ["//link/..."])
 
 package(default_visibility = [":member"])
 
 # The list of checks that the generic engines in tools/ read (budgets, header list, entry points).
 exports_files(["checks.conf"])
 
-# The build options: --//link:counters, :calls and :stream (options.bzl).
+# The build options: --//link:counters, :calls, :stream, :streaming and :security (options.bzl).
 tpp_options(name = "options")
 
 _PUBLIC_HEADERS = [
@@ -159,6 +157,9 @@ tpp_c_library(
         ":state",
     ],
 )
+
+# Link's own protection (spec.md 3.7 and 10, docs/security.md); every file is empty without --//link:security=true.
+tpp_security_library("security_core", [":events", ":headers", ":state"])
 
 # The core: the public entry points. Link this one.
 tpp_c_library(
