@@ -39,12 +39,20 @@ class SettingsGate {
   virtual std::int32_t after(std::int32_t number) const = 0;
   /// True when the setting may be written and is never told: not in a reply, not in an event, not in the log.
   virtual bool secret(std::int32_t number) const = 0;
-  /// Reads the value that holds now. A secret one is PERMISSION_DENIED and leaves out alone. When the store is damaged or fails the answer says so, and out is the default.
+  /// The value that holds now, as far as it is known, a secret one too. A store that failed is not asked again, so an event that waits cannot cause the next failure.
+  virtual SettingValue value(std::int32_t number) = 0;
+  /// Reads the value that holds now, for a host. A secret one is PERMISSION_DENIED and leaves out alone. When the store is damaged, fails, or has a record of a newer firmware, the
+  /// answer says so and out is the default, or the last value that was known.
   virtual Ending read(std::int32_t number, SettingValue& out) = 0;
-  /// Checks a value and keeps it. OK means that it is in the store and survives a power cut; any other answer means that the old value holds.
+  /// Checks a value and keeps it. OK means that it is in the store and survives a power cut; any other answer means that the old value holds. A record of a newer firmware
+  /// is not overwritten: FAILED_PRECONDITION until a reset.
   virtual Ending write(std::int32_t number, const SettingValue& value) = 0;
-  /// Removes every stored value: each setting has its default again. The owner of the device is no setting and stays.
+  /// Removes every stored value: each setting has its default again. The owner of the device is no setting and stays. The settings of the
+  /// product and the hold time of the claim are two values in the store, which are erased one after the other: when the second one fails, or the power goes between them, the
+  /// product's settings have their defaults and the hold time stays. The answer is then an error that says "reset only in part"; another reset finishes it.
   virtual Ending reset() = 0;
+  /// The time now, in milliseconds since the start. A change may cost a flash write, and those are limited: RESOURCE_EXHAUSTED until time has passed.
+  virtual void clock(std::uint64_t now) = 0;
   /// The number of a setting that changed and whose event was not sent, or 0. Never a secret one.
   virtual std::int32_t changed() const = 0;
   /// The event of this setting was sent.

@@ -100,7 +100,10 @@ its power at every flash step. On the ESP32-S3 it is NVS; the library never eras
 
 **The claim** (`Claim`, `ServeClaim`; off unless the program calls `Runner::claim_by`). A device that nobody has claimed waits in `Unclaimed` with its outputs safe and serves only the
 command `claim`; every other method gets `FAILED_PRECONDITION`. In Safe it is the same: with no owner only the claim is answered, it is taken, and the device stays in Safe. A claim over any transport stores the owner flag and the device goes on to LinkWait; a second claim is
-answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) erases the flag and restarts; when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
+answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) is a **factory reset**: it erases the settings with their secrets, then the hold time, then the flag, and restarts. So a power loss
+leaves an owned device with default settings, and never a device with no owner and the secrets of the last one. If the settings cannot be erased, nothing changes and the device keeps its owner. No
+limit of writes applies. The keys of an application (from `kFirstAppKey` on) are not erased: they are its own to clear. "Erased" is what the store does: NVS marks a value as gone, and someone
+who reads the flash chip may still find the old bytes. For the hold: when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
 next restart and the reply says so. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
 calls later. Protection needs a secret and an encrypted link, which are not built.
 
@@ -184,17 +187,26 @@ the parts with no message in them (pin rules, commanded pins, log ring, fault co
   at its safe level and goes back to it exactly when a digital output does; a crash is covered by the same note (`pin_memory.hpp`). The four PWM channels are shared with the dimmers: with none
   free, `pin_setup` answers RESOURCE_EXHAUSTED and the pin stays as it was. A pin that is set up for something else gives its channel back.
 - **Settings** (`settings.hpp`): a table of rows, one for each field of the product's message `Settings`, over `Store`. OK means that the value is in the flash. An unknown number is NOT_FOUND, a
-  wrong type INVALID_ARGUMENT, a value outside its range OUT_OF_RANGE, a full store RESOURCE_EXHAUSTED, a store that fails INTERNAL; the old value then holds. A damaged record answers DATA_LOSS with
+  wrong type INVALID_ARGUMENT, a value outside its range OUT_OF_RANGE, a full store RESOURCE_EXHAUSTED, a store that fails INTERNAL; the old value then holds. A record of a newer firmware is kept: reads
+  give the defaults with FAILED_PRECONDITION, "kept by newer firmware", writes are refused with the same words, and only a reset replaces it. A damaged record answers DATA_LOSS with
   the default, until the next write or reset repairs it. A secret row can be written and is never told: no reply, no event, no log line. With the claim on, setting 19000 is the hold time of its button.
-  The owner flag is no setting, and a reset leaves it. Each change writes the flash: nothing limits how often a host may do that.
+  The owner flag is no setting, and a reset leaves it. A reset erases two values, the product's settings and the hold time: cut between them it answers "reset only in part", and the next one finishes it.
+  **Taking `INPUT_ONLY` off a field in an update makes the secret that is stored readable:** give the new field another number. An equal value writes nothing.
+- **How often settings are written** (`write_budget.hpp`): each write or reset takes one from an allowance for each stored value that it changes, before the flash is touched. There are 16, and one
+  comes back each minute. With none left the answer is RESOURCE_EXHAUSTED, "wait: one write a minute", and the old value holds. The claim and its button never need one. What is left is noted in bytes
+  64 to 71 of the retained block, so a restart by command or a crash hands out nothing; after a power loss there are 16 again. **A chip that gives fewer than 72 bytes cannot carry the note:** there a
+  start has none and gets one a minute, unless the power came on or the reset pin was pulled. Tried on the simulated chip only.
+- **`settings_allowed(next)`** of the application may refuse a combination that no range can say (`Settings::allow_by`): FAILED_PRECONDITION, and nothing is written. It is asked about a write, about
+  the defaults before a reset, and at the start about what the store holds; stored values that it refuses give every setting its default. It is not asked about setting 19000. It may run before
+  `started()`, and it may read the settings but not change them. **C++ only:** an application in C is not asked.
 - **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
 - **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too.
-- `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event.
+- `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event and a log line, at most one a minute; later failures are told together.
 
 ## Not in build 1
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
-- Hold time and `max_hold`; the state Updating; a limit on how often settings are written.
+- Hold time and `max_hold`; the state Updating.
 - A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not

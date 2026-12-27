@@ -11,6 +11,7 @@
 #include "tpp/firmware/hook.hpp"
 #include "tpp/firmware/settings_gate.hpp"
 #include "tpp/firmware/store.hpp"
+#include "tpp/firmware/write_budget.hpp"
 
 namespace tpp::fw {
 
@@ -28,6 +29,21 @@ struct SettingRow {
 /// kClaimHoldMinMs to kClaimHoldMaxMs). Protobuf keeps 19000 to 19999 for itself, so no field of a product can have it.
 inline constexpr std::int32_t kSettingClaimHold = 19000;
 
+/// All settings of the product as they would be: what the application is asked about before a change is kept.
+class NextSettings {
+ public:
+  /// The settings of rows with the values of record, the bytes of a message Settings. Both must outlive this.
+  constexpr NextSettings(std::span<const SettingRow> rows, std::span<const std::byte> record) : rows_(rows), record_(record) {}
+  /// The value that a setting would have, a secret one too. Kind None for a number that is no setting of the product.
+  SettingValue value(std::int32_t number) const;
+  /// The same of a number, an enum or a flag (0 or 1); 0 when it is none.
+  std::int64_t number(std::int32_t setting) const { return value(setting).number; }
+
+ private:
+  std::span<const SettingRow> rows_;   ///< The settings of the product.
+  std::span<const std::byte> record_;  ///< The fields that are not at their defaults.
+};
+
 /// The settings. One for a program, used by the runner's task only.
 class Settings final : public SettingsGate {
  public:
@@ -36,12 +52,22 @@ class Settings final : public SettingsGate {
   /// The settings of rows, in the order of their numbers, kept in store. Both must outlive the settings.
   explicit constexpr Settings(Store& store, std::span<const SettingRow> rows = {}) : store_(store), rows_(rows.first(rows.size() < kMaxRows ? rows.size() : kMaxRows)) {}
   /// Adds the hold time of claim as the setting kSettingClaimHold. The owner flag is no setting and is never reached from here.
-  void claim_by(Claim& claim) { claim_ = &claim; }
+  void claim_by(Claim& claim) {
+    claim_ = &claim;
+    claim.on_wipe([this](bool) { forget(); });
+  }
   /// Calls hook after each change that is in the store, with the number of the setting, or 0 after a reset.
   void on_change(const Hook<std::int32_t>& hook) { hook_ = hook; }
+  /// Calls ask(app, next) before a write or a reset is kept, and when the store is read: a "no" refuses the change, and stored values that are refused give every setting
+  /// its default. The hold time of the claim is not asked about. ask may read the settings, not change them. Before the first use of the settings.
+  void allow_by(bool (*ask)(void* app, const NextSettings& next), void* app) {
+    ask_ = ask;
+    app_ = app;
+    state_ = Record::Unread;
+  }
 
-  /// The value that holds now, a secret one too: for the application. Kind None for a number that is no setting. A store that fails gives the default.
-  SettingValue value(std::int32_t number);
+  /// The value that holds now, a secret one too: for the application. Kind None for a number that is no setting. A store that fails gives the last value that was known, or the default.
+  SettingValue value(std::int32_t number) override;
   /// The value of a setting that is a number, an enum or a flag (0 or 1); 0 when it is none.
   std::int64_t number(std::int32_t setting) { return value(setting).number; }
 
@@ -50,25 +76,30 @@ class Settings final : public SettingsGate {
   Ending read(std::int32_t number, SettingValue& out) override;           ///< The value for a host.
   Ending write(std::int32_t number, const SettingValue& value) override;  ///< Checks and keeps a value.
   Ending reset() override;                                                ///< Back to the defaults.
+  void clock(std::uint64_t now) override { budget_.clock(now); }          ///< The time, for the allowance of flash writes.
   std::int32_t changed() const override;                                  ///< A change that was not told.
   void told(std::int32_t number) override;                                ///< It was told now.
   std::uint32_t failures() const override { return store_.failures(); }   ///< The failures of the store.
 
  private:
   /// What is known of the record in the store.
-  enum class Record : std::uint8_t { Unread, Good, Damaged, Failed };
+  enum class Record : std::uint8_t { Unread, Good, Damaged, Failed, Newer };
   /// The place of number in the rows, or kNone.
   std::size_t find(std::int32_t number) const;
   /// Reads the record when it was not read, and again after a failure when retry is true.
   void load(bool retry);
-  /// The value of a row as the record has it. False when the record has no good one.
-  bool stored(const SettingRow& row, SettingValue& out) const;
-  /// The value of a row: the stored one or the default.
-  SettingValue effective(const SettingRow& row) const;
+  /// Asks the application, when it wants to be asked, whether it can run with this record.
+  bool allowed(std::span<const std::byte> record);
+  /// True when the value of row that holds now is in the flash, so that writing it again changes nothing. A default that nobody wrote is not: an update may change it.
+  bool settled(const SettingRow& row) const;
   /// What the state of the record means for the one who reads.
   Ending health() const;
-  /// Reads the hold time of the claim.
-  Ending read_hold(SettingValue& out);
+  /// Reads the hold time of the claim; with retry true a store that failed is asked again.
+  Ending read_hold(SettingValue& out, bool retry);
+  /// The stored values are gone: every setting has its default, and that is told.
+  void forget();
+  /// Checks and keeps the hold time of the claim.
+  Ending write_hold(const SettingValue& value);
   /// Makes the record of the rows with one new value in out. Its size, or 0 when it is too large.
   std::uint32_t build(std::size_t at, const SettingValue& value, std::span<std::byte> out) const;
   /// A setting has another value: the event waits, and the application hears of it.
@@ -80,6 +111,11 @@ class Settings final : public SettingsGate {
   std::span<const SettingRow> rows_;                ///< The settings of the product.
   Claim* claim_ = nullptr;                          ///< The claim whose hold time is a setting, or null.
   Hook<std::int32_t> hook_;                         ///< What the application does after a change.
+  bool (*ask_)(void*, const NextSettings&) = nullptr;  ///< What the application says before a change, or null.
+  void* app_ = nullptr;                             ///< Its first argument.
+  bool asking_ = false;                             ///< The application is asked now.
+  bool refused_ = false;                            ///< The application refused what the store holds: the defaults hold.
+  WriteBudget budget_;                              ///< The allowance of flash writes.
   std::uint64_t waiting_ = 0;                       ///< One bit for each row whose event waits.
   std::uint32_t size_ = 0;                          ///< The bytes of the record.
   Record state_ = Record::Unread;                   ///< What is known of it.

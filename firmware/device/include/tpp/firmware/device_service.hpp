@@ -46,6 +46,7 @@ class DeviceService final : private RunnerListener {
   using Event = firmware::v1::PublishEventRequest;        ///< One event.
   static constexpr std::uint32_t kRestartGraceMs = 100;   ///< The shortest time between the answer to restart and the restart, so that the answer leaves.
   static constexpr std::int32_t kDefaultPwmHz = 1000;     ///< The frequency of a PWM output when pin_setup says 0: the default of a dimmer.
+  static constexpr std::uint32_t kStoreQuietMs = 60'000;  ///< The time between two reports of a store that fails.
   /// What this board and this program can do of the commands that not every device has.
   struct Able {
     bool adc;       ///< A pin can read a voltage.
@@ -128,8 +129,8 @@ class DeviceService final : private RunnerListener {
   bool publish_settings(std::uint64_t now);
   /// How many times the store failed since the start; 0 when the program has none.
   std::uint32_t store_failures() const;
-  /// Notes a new failure of the store, for the log and the event.
-  void look_at_store();
+  /// Notes new failures of the store, for the log and the event: the first at once, later ones together, at most once each kStoreQuietMs.
+  void look_at_store(std::uint64_t now);
   /// Sends the change of a watched pin to level.
   bool send_pin(std::uint32_t pin, bool high, std::uint64_t now);
   /// A watched pin has this level now: sends the event, or keeps it.
@@ -161,6 +162,7 @@ class DeviceService final : private RunnerListener {
   std::uint32_t parts_waiting_ = 0;                         ///< Those whose event was not sent.
   std::uint32_t drops_told_ = 0;                            ///< The dropped posts that were seen.
   std::uint32_t store_told_ = 0;                            ///< The failures of the store that were seen.
+  std::uint64_t store_quiet_ = 0;                           ///< Until when failures of the store are only counted.
   bool store_waiting_ = false;                              ///< The event "store" was not sent yet.
   bool look_again_ = false;                                 ///< Posts were dropped in the last round: look at the watched pins once more.
   std::uint32_t refusals_ = 0;                              ///< Commands the radio rule refused.

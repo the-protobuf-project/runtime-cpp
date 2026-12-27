@@ -82,6 +82,7 @@ Ending DeviceService::setting(const tpp_firmware_v1_SettingReadCommand& in, tpp_
 
 Ending DeviceService::keep(const tpp_firmware_v1_SettingWriteCommand& in) {
   if (settings_ == nullptr) return d::kNotHere;
+  settings_->clock(runner_->now());
   const Ending e = settings_->write(in.number, in.has_value ? FromProto(in.value) : SettingValue{});
   if (e.ok()) log.add(LogLevel::Info, "setting written", in.number);
   return e;
@@ -89,6 +90,7 @@ Ending DeviceService::keep(const tpp_firmware_v1_SettingWriteCommand& in) {
 
 Ending DeviceService::defaults() {
   if (settings_ == nullptr) return d::kNotHere;
+  settings_->clock(runner_->now());
   const Ending e = settings_->reset();
   if (e.ok()) log.add(LogLevel::Info, "settings reset");
   return e;
@@ -96,10 +98,11 @@ Ending DeviceService::defaults() {
 
 std::uint32_t DeviceService::store_failures() const { return settings_ != nullptr ? settings_->failures() : claim_ != nullptr ? claim_->failures() : 0; }
 
-void DeviceService::look_at_store() {
+void DeviceService::look_at_store(std::uint64_t now) {
   const std::uint32_t failures = store_failures();
-  if (failures == store_told_) return;
+  if (failures == store_told_ || now < store_quiet_) return;
   store_told_ = failures;
+  store_quiet_ = now + kStoreQuietMs;  // a store that fails at each question of a host does not fill the log and the link
   store_waiting_ = true;
   log.add(LogLevel::Error, "store failures", d::Count(failures));
 }
@@ -107,8 +110,7 @@ void DeviceService::look_at_store() {
 bool DeviceService::publish_settings(std::uint64_t now) {
   while (settings_ != nullptr && settings_->changed() != 0) {
     const std::int32_t number = settings_->changed();
-    SettingValue v;
-    (void)settings_->read(number, v);  // the newest value: a change that found no room is told once
+    const SettingValue v = settings_->value(number);  // the newest value: a change that found no room is told once
     Event e = tpp_firmware_v1_PublishEventRequest_init_zero;
     e.which_event = tpp_firmware_v1_PublishEventRequest_setting_changed_tag;
     e.event.setting_changed.number = number;
