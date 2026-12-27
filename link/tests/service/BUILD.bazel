@@ -1,0 +1,58 @@
+"""The service API of generator.md 12 (C++): the header the generator will write for the starter and for Device, written by hand, and the programs of 12.11 as tests."""
+
+load("//link:options.bzl", "needs_features")
+load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+# What the generator will write for api=service, role=both: the table unit, the two service headers and the one-line payload headers, and the codec by hand (payload.hpp).
+tpp_cc_library(
+    name = "generated",
+    testonly = True,
+    hdrs = [
+        "acme.table.hpp",
+        "acme/device/v1/Device.link.hpp",
+        "acme/device/v1/device.pb.h",
+        "acme/thermo/v1/Thermometer.link.hpp",
+        "acme/thermo/v1/thermo.pb.h",
+        "payload.hpp",
+    ],
+    includes = ["."],
+    deps = ["//link:cpp"],
+)
+
+tpp_cc_library(
+    name = "programs",
+    testonly = True,
+    hdrs = [
+        "device_program.hpp",
+        "host_program.hpp",
+        "rig.hpp",
+    ],
+    deps = [
+        ":generated",
+        "//link",
+        "//link:cpp",
+        "//link/drivers/memory:cpp",
+    ],
+)
+
+[
+    tpp_cc_test(
+        name = name,
+        size = "small",
+        srcs = [name + ".cc"],
+        target_compatible_with = needs_features(["calls"]),
+        deps = [
+            ":programs",
+            "//link",
+            "//link:cpp",
+            "//link/tests/support:features",
+        ],
+    )
+    for name in [
+        "members_test",
+        "refusals_test",
+        "service_test",
+    ]
+]
