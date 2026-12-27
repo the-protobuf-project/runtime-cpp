@@ -24,7 +24,7 @@ def _sec_test(name, a, b, options, expect = "pass", **kwargs):
         args = [expect, a, b, "$(rootpath :interop)", "$(rootpath :peer)"] + options.split(" "),
         data = [":interop", ":peer"],
         target_compatible_with = needs_features(["security"]),
-        **kwargs
+        **kwargs,
     )
 
 def sec_tests():
