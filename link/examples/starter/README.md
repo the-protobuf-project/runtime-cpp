@@ -5,7 +5,7 @@ program on a computer and as an ESP32-S3 firmware. The device keeps a ring of it
 `ConfigureReporting` (a call that sets the interval) and serves `ReplayReadings` (a server stream that sends the ring, oldest first). It is C11, with no heap. The messages and their codecs are [nanopb](#nanopb)'s (zlib licence, not part of this repository). Copy this folder when
 you start a service of your own: [what to change](#your-own-service) is at the end.
 
-<p align="center"><img src="../../../docs/assets/starter-pipeline.svg" alt="One thermo.proto makes the service API with protoc-gen-link and the messages with nanopb; device.c joins them and runs on a computer or as ESP32-S3 firmware." width="900"></p>
+<p align="center"><img src="../../../docs/assets/starter-pipeline.svg" alt="One thermo.proto makes the service API with protoc-gen-link and the messages with nanopb; the C device and the C++ device join them, and each runs on a computer or as ESP32-S3 firmware." width="900"></p>
 
 ## C or C++
 

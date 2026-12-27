@@ -3,7 +3,7 @@
 import { box, boxWidth, INK, line, svg, zone } from "./kit/diagram.ts";
 
 const gap = 56;
-const gen = boxWidth("thermo.service.h", "generated, takes a codec");
+const gen = boxWidth("thermo.service.{h,hpp}", "generated, takes a codec");
 const adapters: [string, string][] = [
   ["tpp/link/nanopb.h", "C11: tpp_link_codec"],
   ["tpp/link/nanopb.hpp", "C++20: CodecFor<Msg>"],
@@ -21,7 +21,7 @@ export default svg(
   mid + 124,
   "The generated service API takes a codec; the adapter makes one from nanopb's pb_encode and pb_decode, and nanopb stays outside the repository.",
   zone(zx, 24, zw, 208, "not in this repository") +
-    box(20, mid - 28, gen, INK, "thermo.service.h", "generated, takes a codec") +
+    box(20, mid - 28, gen, INK, "thermo.service.{h,hpp}", "generated, takes a codec") +
     adapters.map(([n, o], i) =>
       line(20 + gen, mid, ax - 2, ay[i]) + box(ax, ay[i] - 28, aw, INK, n, o) + line(ax + aw, ay[i], zx + 18, mid)
     ).join("") +
