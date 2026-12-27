@@ -5,6 +5,10 @@
 # The device runs until this script stops it (SIGTERM, exit code 0) after the host ended; the host ends by itself within 60 s. The transcript of both is checked
 # line by line: the session, three readings, the new interval, the ring in order, a count of 61 refused, a cancelled replay and a replay past its deadline reaching the
 # ended step of the device, and a replay that works after each.
+# The device lines of the deadline phase are not the same in every run, and both are right. By spec.md 7.4 the caller counts the deadline from the moment it issues
+# the call and at expiry completes with DEADLINE_EXCEEDED and sends a CANCEL; the callee counts from the delivery of the REQUEST, with the remaining time the REQUEST
+# carried. The two clocks end within microseconds of each other, so the ended step of the device reports status 1 (cancelled: the CANCEL came first) or status 4
+# (deadline exceeded: its own clock came first); "Link cannot say which" (7.4 rule 4). This script accepts either there, once, and keeps the cancel phase strict (status 1).
 set -u
 device=$1
 host=$2
@@ -66,11 +70,17 @@ need "device: $svc.ReplayReadings finished: 10 readings sent"
 need "device: $svc.ReplayReadings served: 61 (refused)"
 need "device: $svc.ReplayReadings served: 0 (refused)"
 need "host: ReplayReadings: cancelled after the device offered an item, status 1"
-need "device: $svc.ReplayReadings ended: status 1 (cancelled)"
 need "host: ReplayReadings: after the cancel, 5 items in order"
 need "host: ReplayReadings: deadline passed after"
-need "device: $svc.ReplayReadings ended: status 4 (deadline exceeded)"
 need "host: ReplayReadings: after the deadline, 3 items in order"
+# Two ended lines in all, in this order: the cancel phase (status 1 only), then the deadline phase (status 1 or 4, see the header).
+ended=$(grep -F "device: $svc.ReplayReadings ended: " "$transcript" | sed 's/^device: [^ ]* ended: //')
+[ "$(printf '%s\n' "$ended" | wc -l)" -eq 2 ] || fail "the device must report exactly two ended steps of ReplayReadings (cancel, deadline), it reported: $ended"
+[ "$(printf '%s\n' "$ended" | sed -n 1p)" = "status 1 (cancelled)" ] || fail "the cancel phase must end as status 1 (cancelled), it ended: $(printf '%s\n' "$ended" | sed -n 1p)"
+case "$(printf '%s\n' "$ended" | sed -n 2p)" in
+  "status 1 (cancelled)" | "status 4 (deadline exceeded)") ;;
+  *) fail "the deadline phase must end as status 1 (cancelled) or status 4 (deadline exceeded), it ended: $(printf '%s\n' "$ended" | sed -n 2p)" ;;
+esac
 need "host: all 8 phases passed"
 need "device: stopped"
 echo "TEST OK: the device (C) and the host (C) agree on 3 names; readings, the interval, the ring, the refusals, the cancel and the deadline all behaved"

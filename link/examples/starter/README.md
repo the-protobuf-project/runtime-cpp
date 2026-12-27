@@ -135,7 +135,7 @@ bazelisk test //link/examples/starter:computer_test --test_output=all    # about
 agreed and equal schemas; 3 readings, in the order of the ramp; `ConfigureReporting` of 100 ms answered 100 ms and the readings then arriving every 100 ms; 50 ms answered 100 ms; 61 s refused; the
 10 readings of a replay, in order, taken by a consumer that takes one every 150 ms (the device must wait for credit); a count of 61 and of 0 refused with `INVALID_ARGUMENT`; a replay
 cancelled by the host after the device offered its first item, which reaches the `ended` step of the device with status 1, and a replay after it that works; a replay whose consumer is too slow to finish
-in the deadline that the host gives the call (1.5 s, the `deadline_ms` argument of `thermo_link_replay_readings`; the method's default is 10 s), which ends on both sides with status 4 (`DEADLINE_EXCEEDED`), and a replay after it that works. The transcript (shortened to a line for each phase):
+in the deadline that the host gives the call (1.5 s, the `deadline_ms` argument of `thermo_link_replay_readings`; the method's default is 10 s), which ends on the host with status 4 (`DEADLINE_EXCEEDED`) and on the device with status 4 or 1 (see below), and a replay after it that works. The transcript (shortened to a line for each phase):
 
 ```text
 host: session open: names agreed 3, schemas equal true
@@ -149,10 +149,14 @@ host: ReplayReadings: cancelled after the device offered an item, status 1 (CANC
 device: acme.thermo.v1.Thermometer.ReplayReadings ended: status 1 (cancelled)
 host: ReplayReadings: after the cancel, 5 items in order, 1039 to 1043, status 0
 host: ReplayReadings: deadline passed after 1500 ms, status 4 (DEADLINE_EXCEEDED), 3 items taken
-device: acme.thermo.v1.Thermometer.ReplayReadings ended: status 4 (deadline exceeded)
+device: acme.thermo.v1.Thermometer.ReplayReadings ended: status 4 (deadline exceeded)   <- or status 1 (cancelled), see below
 host: ReplayReadings: after the deadline, 3 items in order, 1056 to 1058, status 0
 host: all 8 phases passed
 ```
+
+#### What the device sees when the host's deadline passes
+
+The `ended` step of the device reports status 4 (deadline exceeded) in one run and status 1 (cancelled) in another, and both are right. By section 7.4 of `spec.md` (the Link specification) the caller counts the deadline from the moment it issues the call and, at expiry, completes the call with `DEADLINE_EXCEEDED` and sends a CANCEL; the callee counts from the delivery of the REQUEST, with the remaining time the REQUEST carried. The two clocks end within microseconds of each other, so the device sees its own expiry first (status 4) or the CANCEL first (status 1), and Link cannot say which (the same idea as rule 4 of 7.4, for the handler of a call that ended by its deadline). `run_computer_test.sh` therefore accepts either line there, still wants exactly one `ended` line for that call, and keeps the cancel phase strict: status 1 only.
 
 The tests open sockets on 127.0.0.1, hence the tag `local`. `computer_test` also passes with `--config=asan`. With `--//link:streaming=false` Bazel skips `computer_test` and `cross_test`
 (the proto has a server stream, and the targets that hold the generated files need streaming), and only the two golden tests run.
