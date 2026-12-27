@@ -83,6 +83,8 @@ class Side {
   std::uint64_t now = 0;
   /// The status that the handler's reply() returned, for each request.
   std::vector<std::int32_t> reply_codes;
+  /// What tpp_link_now_ms said inside the handler, for each request.
+  std::vector<std::uint64_t> clock_in_handler;
 
  private:
   /// Logs the end of a call.
@@ -91,6 +93,7 @@ class Side {
   static std::int32_t OnRequest(void* u, const tpp_link_request* r) {
     Side* s = static_cast<Side*>(u);
     s->served.push_back(r->call_id);
+    s->clock_in_handler.push_back(tpp_link_now_ms(s->link_));
     if (s->mode == Mode::kDefer) {
       s->held.push_back(r->call_id);
       return TPP_LINK_OK;

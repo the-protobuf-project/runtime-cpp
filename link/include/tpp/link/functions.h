@@ -115,6 +115,14 @@ int32_t tpp_link_ping(tpp_link *l, void *user, void (*on_result)(void *user, con
 /** The session state: TPP_LINK_STATE_*. A NULL link reads as CLOSED. */
 uint32_t tpp_link_get_state(const tpp_link *l);
 
+/**
+ * The now_ms of the entry point in progress, or of the last one when none is (ABI 1.2): the time that receive, tick, poll_send, publish, call, cancel, reply, send_item, end,
+ * send_ritem, consume, ping, close, set_mtu and transport_up/down gave, and that the callback running inside them is called at. It never goes back: an entry point that
+ * gave an earlier time than the one before reads as the one before (spec.md section 1). 0 for a NULL link, for one that was never entered and for a link after tpp_link_deinit.
+ * It reads one field: it may be called anywhere, a callback included, and it runs nothing.
+ */
+uint64_t tpp_link_now_ms(const tpp_link *l);
+
 /** Fill out (the caller sets struct_size) with the agreed session facts, and since ABI 1.1 the peer's stream_window; only the fields inside struct_size are written. */
 int32_t tpp_link_get_peer_info(const tpp_link *l, tpp_link_peer_info *out);
 

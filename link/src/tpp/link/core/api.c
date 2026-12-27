@@ -79,6 +79,13 @@ uint32_t tpp_link_get_state(const tpp_link *l) {
     return (l == NULL || l->session.state == (uint8_t)TPP_LINK_STATE_DEAD) ? (uint32_t)TPP_LINK_STATE_CLOSED : (uint32_t)l->session.state;
 }
 
+uint64_t tpp_link_now_ms(const tpp_link *l) {
+    if (l == NULL || tpp_link_is_dead(l)) {
+        return 0u;
+    }
+    return ((uint64_t)l->session.now_hi << 32) | l->session.now_lo; /* the time that tpp_link_api_enter recorded for the entry point in progress */
+}
+
 /** Copies the first min(caller size, library size) bytes of the filled struct and stamps the bytes written as its struct_size. */
 static void publish_out(void *out, uint32_t caller_size, void *filled, uint32_t lib_size) {
     uint32_t n = caller_size < lib_size ? caller_size : lib_size;

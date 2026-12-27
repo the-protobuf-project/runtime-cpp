@@ -48,6 +48,7 @@ cc_library(
         "lose_order_test",
         "loss_test",
         "mtu_test",
+        "now_test",
         "off_test",
         "timers_test",
         "twoway_test",
