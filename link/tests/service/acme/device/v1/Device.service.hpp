@@ -10,8 +10,6 @@
 namespace acme::device::v1::link {
 inline constexpr std::size_t kReportUptimeRequestMaxSize = 0;  ///< The largest ReportUptimeRequest, in bytes.
 inline constexpr std::size_t kReportUptimeResponseMaxSize = 24;  ///< The largest ReportUptimeResponse, in bytes.
-inline constexpr std::uint32_t kMaxMessage = 24;  ///< The largest payload of this service.
-inline constexpr std::uint32_t kStreamWindowNeeded = 0;  ///< Of this service: no method streams.
 
 /// Call ReportUptime: host to device, channel 2, acknowledged.
 /// Reports the time since the device started.
@@ -28,6 +26,10 @@ struct DeviceCodecs {
 class Device {
  public:
   using Codecs = DeviceCodecs;  ///< The payload codecs: the encoders are CodecFor<T>, chosen at compile time.
+  /// The largest payload of this service, in bytes. A member, so that two services of one namespace do not collide.
+  static constexpr std::uint32_t kMaxMessage = 24;
+  /// The stream window that this service needs: no method streams.
+  static constexpr std::uint32_t kStreamWindowNeeded = 0;
   /// Handler table entries this service takes on the link: role=both, 1 serve. The retired ids are counted once, in the table unit.
   static constexpr std::uint32_t kHandlersNeeded = 1;
   /// True when limits are enough for this service: channels, max_message and stream_window (the handlers: kHandlersNeeded of the table unit).

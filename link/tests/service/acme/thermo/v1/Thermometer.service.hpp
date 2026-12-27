@@ -13,8 +13,6 @@ inline constexpr std::size_t kConfigureReportingRequestMaxSize = 24;  ///< The l
 inline constexpr std::size_t kConfigureReportingResponseMaxSize = 24;  ///< The largest ConfigureReportingResponse, in bytes.
 inline constexpr std::size_t kReplayReadingsRequestMaxSize = 2;  ///< The largest ReplayReadingsRequest, in bytes.
 inline constexpr std::size_t kReplayReadingsResponseMaxSize = 30;  ///< The largest ReplayReadingsResponse, in bytes.
-inline constexpr std::uint32_t kMaxMessage = 30;  ///< The largest payload of this service.
-inline constexpr std::uint32_t kStreamWindowNeeded = 1;  ///< Of this service: 1, ReplayReadings streams.
 
 /// Topic PublishReading: device to host, channel 1, best effort.
 /// Publishes one temperature reading.
@@ -38,6 +36,10 @@ struct ThermometerCodecs {
 class Thermometer {
  public:
   using Codecs = ThermometerCodecs;  ///< The payload codecs: the encoders are CodecFor<T>, chosen at compile time.
+  /// The largest payload of this service, in bytes. A member, so that two services of one namespace do not collide.
+  static constexpr std::uint32_t kMaxMessage = 30;
+  /// The stream window that this service needs: 1, ReplayReadings streams.
+  static constexpr std::uint32_t kStreamWindowNeeded = 1;
   /// Handler table entries this service takes on the link: role=both, 1 subscribe + 2 serve. The retired ids are counted once, in the table unit.
   static constexpr std::uint32_t kHandlersNeeded = 3;
   /// True when limits are enough for this service: channels, max_message and stream_window (the handlers: kHandlersNeeded of the table unit).
