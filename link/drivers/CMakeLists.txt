@@ -72,3 +72,4 @@ elseif(TPP_BUILD_TESTS AND NOT GTest_FOUND)
   message(STATUS "host tests: googletest not found, only the host libraries are built")
 endif()
 add_subdirectory(bluetooth) # the Bluetooth driver and its tests (peripheral role), with a CMakeLists.txt of its own
+add_subdirectory(can) # the CAN binding (ISO-TP) and its tests over the simulated bus of link/platforms/stacks/can

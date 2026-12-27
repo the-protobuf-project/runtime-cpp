@@ -10,6 +10,8 @@ function(tpp_link_platform name)
   target_link_libraries(${name} PUBLIC tpp_link_headers PRIVATE tpp_link_warnings)
 endfunction()
 
+add_subdirectory(stacks/can) # the CAN port and its simulated bus: no OS, no board
+
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
   include("${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
