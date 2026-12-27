@@ -1,0 +1,171 @@
+# Starter device (C)
+
+The device side of the starter service [`acme.thermo.v1.Thermometer`](https://github.com/the-protobuf-project/link/tree/main/examples/starter): from the proto to a running device, as a
+program on a computer and as an ESP32-S3 firmware. The device keeps a ring of its last 60 readings, publishes one every interval (topic `PublishReading`), serves
+`ConfigureReporting` (a call that sets the interval) and serves `ReplayReadings` (a server stream that sends the ring, oldest first). It is C11, with no heap. Copy this folder when
+you start a service of your own: [what to change](#your-own-service) is at the end.
+
+## The files
+
+| File | What it is |
+| --- | --- |
+| `golden/starter_device/`, `golden/starter_host/` | The files that `protoc-gen-link` writes for the starter, one run for each role, as copies with the suffix `.golden`: the service API (`thermo.service.h` and `.c`), the flat layer under it (`thermo.link.h` and `.c`, which the programs do not use) and the table unit (`link.table.h` and `.c`). Not hand-written; the suffix keeps them out of the 200-line limit, and `golden.bzl` gives them their real names for the compiler |
+| `golden_test.sh` | The test that fails when a copy differs from the golden file of the plugin in the link checkout next to this repository (and prints the `cp` that fixes it) |
+| `pbc.h`, `pbc.c` | A small protobuf codec by hand: a message is a table of fields (number, kind, offset in the C struct); wire format of proto3, bounded, no heap |
+| `acme/thermo/v1/thermo.pb.h` | The messages of `thermo.proto` as C structs, with their tables and the `_enc` and `_dec` functions that the generated `*_CODEC` macros take. It is nanopb's place: the generated header includes it by this name |
+| `device.h`, `device.c` | The device: the ring, the publishing, the two served members. It calls no platform function: the clock, the temperature and the notes are hooks in `device_config` |
+| `ramp.h`, `ramp.c` | The temperature source of both builds: a deterministic ramp from 10.00 degrees upward |
+| `report.h`, `report.c` | The lines of the transcript (`device: ...`): the application's own event hook and the hook of the device's notes |
+| `main_posix.c` | `starter_device`, the device on a computer, over UDP on 127.0.0.1 |
+| `host.h`, `host_link.c`, `host_phases.c`, `host_test.c` | `starter_host_test`, a host in C (from the `starter_host` copies) that checks the device phase by phase |
+| `run_computer_test.sh` | `computer_test`: the device and the C host over UDP, no Kotlin |
+| `run_starter_cross.sh` | `cross_test`: the device and the Kotlin host of runtime-kotlin over UDP |
+| `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig and the two `sdkconfig` files |
+| `BUILD.bazel`, `golden.bzl` | The targets |
+
+## What the device does
+
+| Member | Behaviour |
+| --- | --- |
+| `PublishReading` (topic) | Takes a reading every interval (500 ms at the start), keeps it in the ring and publishes it while the session is open. The reading is the temperature in hundredths of a degree and the uptime. |
+| `ConfigureReporting` (call, 2 s) | Sets the interval and answers with the one in use. An interval below 100 ms is made 100 ms (the answer says so); none, or above 60 s, is `INVALID_ARGUMENT`. The new interval counts from the answer. |
+| `ReplayReadings` (server stream, 10 s) | Sends the last `count` readings, oldest first, then ends with OK. `count` must be 1 to 60, else `INVALID_ARGUMENT`; a ring that holds fewer readings sends what it holds. The readings are copied when the replay starts, so the ring may go on while a slow host takes its time. One replay at a time: a second request is answered BUSY and the host sends it again. When the host has no credit the send says `WOULD_BLOCK` and the device tries again at its next turn. The `ended` step (cancelled, deadline passed, session lost) frees the state. |
+
+The temperature source is the hook `device_config.temperature`. Both builds use the ramp of `ramp.h` (10.00, 10.01, ... up to 149.99, then 10.00 again): the ESP32-S3 board code of this
+repository has no hook for the chip's own temperature sensor, so the firmware does not read it either. Replace `ramp_temperature` in `main.c` for a real sensor.
+
+## Generate the files again
+
+The commands of the starter in the link repository ([`examples/starter/README.md`](https://github.com/the-protobuf-project/link/tree/main/examples/starter)) with `api=service`, the target `c`, and the role of each side. From a
+checkout of link next to this repository, with the plugin built (`cd plugin && cargo build --release`) and kiln on the PATH:
+
+```sh
+cd ../link/examples/starter
+for role in device host; do
+  PATH=<the plugin's target/release>:$PATH kiln --emit=link=/tmp/gen/$role -I proto \
+      -C link.target=c -C link.api=service -C link.role=$role -C link.config=link.yaml proto
+done
+```
+
+Copy each file of `/tmp/gen/ROLE` into `golden/starter_ROLE/` with the suffix `.golden` (the six C files: `link.table.c` and `.h`, and `acme/thermo/v1/thermo.service.c`, `.h`, `thermo.link.c` and `.h`).
+These are the files of the cases `starter_device` and `starter_host` of the plugin (`plugin/tests/cases`), and the copies here were checked equal to a fresh run of the commands above.
+`device_golden_test` and `host_golden_test` compare them with the golden files; without the link checkout they print a note and pass.
+
+## Build and run on a computer
+
+From the root of this repository:
+
+```sh
+bazelisk build //link/examples/starter:starter_device
+bazel-bin/link/examples/starter/starter_device 4000 4001 [SECONDS]
+```
+
+`starter_device LOCAL_PORT REMOTE_PORT [SECONDS]` binds UDP port LOCAL_PORT on 127.0.0.1, sends to REMOTE_PORT, and prints what it does in lines that begin with `device: `. It runs
+until SIGINT or SIGTERM, or for SECONDS, and exits with 0 (2 usage, 4 the port is taken, 1 anything else). Any host that speaks the table of the starter can use it: the Kotlin host
+(below), or the C host of the test, started with the two ports the other way round (`bazel-bin/link/examples/starter/starter_host_test 4001 4000`).
+
+The test that needs no Kotlin:
+
+```sh
+bazelisk test //link/examples/starter:computer_test --test_output=all    # about 17 s
+```
+
+`starter_host_test` has the phases below, and the script `run_computer_test.sh` then checks the lines of both programs. The host passes when it has seen: the session open with 3 names
+agreed and equal schemas; 3 readings, in the order of the ramp; `ConfigureReporting` of 100 ms answered 100 ms and the readings then arriving every 100 ms; 50 ms answered 100 ms; 61 s refused; the
+10 readings of a replay, in order, taken by a consumer that takes one every 150 ms (the device must wait for credit); a count of 61 and of 0 refused with `INVALID_ARGUMENT`; a replay
+cancelled by the host after the device offered its first item, which reaches the `ended` step of the device with status 1, and a replay after it that works; a replay whose consumer is too slow to finish
+in the deadline of 10 s, which ends on both sides with status 4 (`DEADLINE_EXCEEDED`), and a replay after it that works. The transcript (shortened to a line for each phase):
+
+```text
+host: session open: names agreed 3, schemas equal true
+device: session open: names agreed 3, schemas equal true
+host: PublishReading: 3 readings, 1001 to 1003 in order
+host: ConfigureReporting: asked 100 ms, answered 100 ms, status 0
+host: ConfigureReporting: readings now arrive every 101 ms (was 500 ms)
+host: ReplayReadings: 10 items in order, 1006 to 1015, consumer slower than the device (150 ms an item), status 0
+host: ReplayReadings: count 61 refused, status 3 (INVALID_ARGUMENT), 0 items
+host: ReplayReadings: cancelled after the device offered an item, status 1 (CANCELLED)
+device: acme.thermo.v1.Thermometer.ReplayReadings ended: status 1 (cancelled)
+host: ReplayReadings: after the cancel, 5 items in order, 1039 to 1043, status 0
+host: ReplayReadings: deadline passed after 10002 ms, status 4 (DEADLINE_EXCEEDED), 15 items taken
+device: acme.thermo.v1.Thermometer.ReplayReadings ended: status 4 (deadline exceeded)
+host: ReplayReadings: after the deadline, 3 items in order, 1140 to 1142, status 0
+host: all 8 phases passed
+```
+
+The tests open sockets on 127.0.0.1, hence the tag `local`. `computer_test` also passes with `--config=asan`. With `--//link:streaming=false` Bazel skips `computer_test` and `cross_test`
+(the proto has a server stream, and the targets that hold the generated files need streaming), and only the two golden tests run.
+
+### With the Kotlin host
+
+`cross_test` runs `starter_device` and the deploy jar of runtime-kotlin (`runtime-kotlin/bazel-bin/link/examples/starter/host_deploy.jar`, started as `java -jar JAR LOCAL_PORT REMOTE_PORT`).
+The jar is no input of Bazel: the test is tagged `external` and `kotlin_host`, is never cached, and takes the jar from `TPP_KOTLIN_HOST_JAR` or from the sibling repository. A missing jar, or one older than
+its sources, fails the test and prints the command that builds it:
+
+```sh
+(cd ../runtime-kotlin && bazelisk build //link/examples/starter:host_deploy.jar --repo_env=ANDROID_HOME=/opt/homebrew/share/android-commandlinetools) \
+    && touch ../runtime-kotlin/bazel-bin/link/examples/starter/host_deploy.jar
+bazelisk test //link/examples/starter:cross_test --test_output=all
+```
+
+On 2026-12-27 it passed against the jar that was built that day (5 s). `--test_env=TPP_CROSS_KOTLIN=skip` turns the failure into SKIPPED (exit 0, counts for nothing). The transcript of the host must have `host: session open: names agreed 3, schemas equal true`,
+`host: PublishReading: ...`, `host: ConfigureReporting: ...` and `host: ReplayReadings: ... items in order`, and both programs must end well (the device when the script stops it).
+
+## Build for the ESP32-S3
+
+The project is [`esp32s3/`](esp32s3), an ESP-IDF 6 project that uses the Link component of the board (`link/platforms/boards/esp32s3/tpp_link`) and the sources of this folder: `device.c`,
+`pbc.c`, `ramp.c`, `report.c` and the generated service and table files, which `esp32s3/CMakeLists.txt` copies from `golden/starter_device` under their real names into the build
+directory. Only `main.c` (and `wifi.c` for Wi-Fi) is written for the board. The transport is a Kconfig choice ("Starter device" in menuconfig), the same sources for both:
+
+| Transport | Configuration | Credentials and addresses |
+| --- | --- | --- |
+| Bluetooth (NimBLE, peripheral), the default | `sdkconfig.defaults` | `STARTER_NAME`, the name that the device advertises |
+| UDP over Wi-Fi (station) | `sdkconfig.defaults;sdkconfig.udp` | `STARTER_WIFI_SSID` and `STARTER_WIFI_PASSWORD` (kept in the `sdkconfig` of your build directory: do not commit it), `STARTER_PEER` (the host, `a.b.c.d:port`) and `STARTER_PORT` (the local port) |
+
+The repository's own build script builds both, offline, with no download (it needs the ESP-IDF, its Python, the Xtensa toolchain and cmake and ninja, named by the environment variables at the top of the script):
+
+```sh
+bash link/platforms/boards/esp32s3/build.sh OUTPUT_DIRECTORY    # outside the repository; rows starter-bluetooth-c and starter-udp-c, with the others
+```
+
+On your own machine, with ESP-IDF set up: `cd link/examples/starter/esp32s3 && idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" set-target esp32s3 build`, and `idf.py menuconfig` for the SSID.
+
+Size, built by `build.sh` with ESP-IDF 6.1.0 and `xtensa-esp32s3-elf-gcc` 15.2.0 (bytes; "static RAM" is data, bss and the reserved stacks and heap; "of which Link" is the input sections of `libtpp_link*.a`):
+
+| Project | text | data | Static RAM | Of which Link | Image (`elf2image`) |
+| --- | --- | --- | --- | --- | --- |
+| `starter-bluetooth-c` | 364,083 | 90,228 | 32,316 | 28,394 | 454,432 |
+| `starter-udp-c` | 640,616 | 125,588 | 49,040 | 24,640 | 751,024 |
+
+The images were compiled and linked and never flashed: no board was attached. The static RAM includes 8,192 bytes for the link (it needs 2,088 over UDP and 4,696 over Bluetooth, from
+`tpp_link_conn_memory_size` and `tpp_link_bluetooth_memory_size`) and 3,432 for the device. The main task has 8 KB of stack.
+
+## Your own service
+
+1. Write the proto and `link.yaml` as in the starter, lint them, and generate the C files for the role of the device and the role of the host (above).
+2. Copy the files to `golden/` with the suffix `.golden` (or drop the suffix and the golden test, if you keep generated files as they are). Change `_FILES` and the case names in `BUILD.bazel`.
+3. Write the payload header the generated header includes (`acme/thermo/v1/thermo.pb.h` here): the struct of each message and, for each, `NAME_enc` and `NAME_dec` in the form of `tpp_link_codec`.
+   With `pbc.h` that is one table of fields for each message (`PBC_MESSAGE_OF`); add a kind to `pbc.c` for a field type the starter does not have (bool, uint32, fixed32, a string). Or use nanopb's
+   output instead: the generated code only needs the types and the two functions.
+4. Rewrite `device.c`: the codecs struct, the handlers of the members your device serves (every handler answers with its `reply`, `send` and `finish` functions and returns OK, or BUSY when it did nothing),
+   and the topics it publishes. Keep the order of the setup: the hook, `attach`, `fill`, connect, `use`, `serve`. Keep the loop: step, poll while it did something, tick, step.
+5. Free what a served stream holds in its `ended` step, and treat `NOT_FOUND` from `send` or `finish` as the end of the call.
+6. Give the hooks of `device_config` in your `main`: the clock, the sensor, what to print.
+
+## Notes on the generated C API
+
+Things that were awkward while writing this, each with the function that causes it:
+
+- A handler gets no time: `thermo_link_reply_configure_reporting`, `thermo_link_send_replay_readings` and the others take `now_ms`, but `on_configure` and `on_replay_start` are not given the time of the turn. The
+  device needs a clock hook (`device_config.now_ms`) or a global just for that.
+- `thermo_link_replay_readings` (host) has no deadline argument and no cancel: the deadline is always `THERMO_LINK_REPLAY_READINGS_DEFAULT_DEADLINE_MS` (10 s), so a test of a passed deadline takes 10 s, and a
+  replay is cancelled with the lower layer (`tpp_link_cancel(link, call_id, now)`). `thermo_link_configure_reporting` has no call id at all, so a unary call cannot be cancelled by the service API.
+- The generated header includes `acme/thermo/v1/thermo.pb.h`, which the user must write by hand or generate with nanopb; nothing in the generator's output says the names of the `_enc` and `_dec` functions (they are
+  free: the `*_CODEC` macros take them).
+- `thermo_link_serve_*` refuses a second serve of one member, so a function that sets up a device twice in one program must start from a zeroed service object.
+- A send that says `WOULD_BLOCK` has no wake-up of its own: the credit arrives as a GRANT inside a step, and the loop only learns it by trying again. `device_turn` therefore asks the loop to
+  come back within 20 ms while a replay runs (`TPP_LINK_EV_CAN_SEND` reaches the application's hook, but the generated API offers no way to wait for it).
+- `thermo_link_fail_replay_readings` and the other `fail_` functions take a status where 0 means INVALID_ARGUMENT (the header says so); a handler that passes a status it got from another call (the `failed`
+  step) must not pass 0, so `on_replay_failed` changes it to INTERNAL.
+- The generated service files do not test `TPP_LINK_STREAMING`: they are for builds with streaming on, which is why the targets that hold them need the option (`needs_features`). A build with
+  `--//link:streaming=false` of a proto that has no stream is not covered by this example.

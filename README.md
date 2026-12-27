@@ -223,6 +223,13 @@ Size. The hub is a library of its own, so a program with one service does not li
 out), with no data and no bss; 716 bytes on rv32imc. The `tpp_link_hub` is 40 bytes on a 64-bit machine (24 on a 32-bit one) and each service adds a node of two pointers.
 Measure it with `TARGETS=//link/hub tools/size_report.sh link cortex_m4`; it is not in the 8,192-byte budget of the core.
 
+### The starter device (C)
+
+[`link/examples/starter`](link/examples/starter) takes the starter service of the link repository from its proto to a running device in C: the generated service API with a hand-written codec, a portable
+device (a ring of 60 readings, a topic, a call and a server stream) that calls no platform function, a program for a computer that talks UDP on 127.0.0.1 (`bazelisk run //link/examples/starter:starter_device`),
+a test with a host in C (`bazelisk test //link/examples/starter:computer_test`), a test against the Kotlin host, and an ESP-IDF project for the ESP32-S3 over Bluetooth or UDP over Wi-Fi that
+`link/platforms/boards/esp32s3/build.sh` builds. Its [README](link/examples/starter/README.md) says how to generate the files again and what to change for a service of your own.
+
 ### Your own transport
 
 A transport is a class with three functions, and an optional fourth:
