@@ -51,7 +51,7 @@ class DeviceService final : private RunnerListener {
   DeviceService& operator=(const DeviceService&) = delete;  ///< Not assignable.
   /// Serves ExecuteCommand over conn and listens to runner. After Runner::boot or before it, and before Runner::start. Ok, or why Link refused the service.
   link::Status bind(link::Connection conn, Runner& runner, Reach reach);
-  /// Answers the command claim with claim; while the device is Unclaimed every other command gets FAILED_PRECONDITION. Without it claim is "not supported here".
+  /// Answers the command claim with claim; while the device has no owner, in Safe too, every other command gets FAILED_PRECONDITION. Without it claim is "not supported here".
   /// Before Runner::start; claim must outlive the service. The runner needs Runner::claim_by as well.
   void claim_by(Claim& claim) {
     claim_ = &claim;
@@ -109,6 +109,10 @@ class DeviceService final : private RunnerListener {
   bool send(const Event& event, std::uint64_t now);
   /// Sends the change of a watched pin to level.
   bool send_pin(std::uint32_t pin, bool high, std::uint64_t now);
+  /// A watched pin has this level now: sends the event, or keeps it.
+  void take_level(std::uint32_t pin, bool high);
+  /// Reads each watched pin and tells the ones that differ from the last level that is known: a full queue may have dropped the change.
+  void look_at_pins();
   /// One bit for each part that is faulty now.
   std::uint32_t faulty() const;
 
@@ -128,10 +132,11 @@ class DeviceService final : private RunnerListener {
   std::uint64_t ping_at_ = UINT64_MAX;                      ///< When the next PING is due (only while a commanded pin is away from its safe level).
   std::uint64_t retry_at_ = UINT64_MAX;                     ///< When an event that found no room is tried again.
   std::uint64_t pins_waiting_ = 0;                          ///< The watched pins whose last change was not sent.
-  std::uint64_t pins_high_ = 0;                             ///< The level of each of them.
+  std::uint64_t pins_high_ = 0;                             ///< The last known level of each watched pin.
   std::uint32_t parts_told_ = 0;                            ///< The faulty parts that were seen.
   std::uint32_t parts_waiting_ = 0;                         ///< Those whose event was not sent.
   std::uint32_t drops_told_ = 0;                            ///< The dropped posts that were seen.
+  bool look_again_ = false;                                 ///< Posts were dropped in the last round: look at the watched pins once more.
   std::uint32_t refusals_ = 0;                              ///< Commands the radio rule refused.
   bool counted_ = false;                                    ///< This start is counted.
   bool began_ = false;                                      ///< The first round ran.

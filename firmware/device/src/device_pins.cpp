@@ -44,7 +44,12 @@ Ending DeviceService::read(const tpp_firmware_v1_PinReadCommand& in, tpp_firmwar
 Ending DeviceService::watch(const tpp_firmware_v1_PinWatchCommand& in) {
   if (const Ending e = ready(); !e.ok()) return e;
   const Ending e = desk_.watch(in.pin, in.enabled, kListenerRecord, &Runner::post_c, runner_);
-  if (e.ok() && in.enabled) runner_->expect_posts(true);
+  if (!e.ok() || !in.enabled) return e;
+  runner_->expect_posts(true);
+  std::int32_t level = 0;  // where the watch starts: after dropped posts the pin is compared with the last level that is known
+  const std::uint64_t bit = std::uint64_t{1} << in.pin;
+  pins_high_ = desk_.read(in.pin, level).ok() && level != 0 ? pins_high_ | bit : pins_high_ & ~bit;
+  pins_waiting_ &= ~bit;  // a change of an earlier watch
   return e;
 }
 

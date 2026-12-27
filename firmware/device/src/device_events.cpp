@@ -20,8 +20,19 @@ DeviceService::Event Fault(tpp_firmware_v1_FaultKind kind, const char* part, con
 void DeviceService::record(const Record& record) {
   const std::uint32_t pin = record.what & 63u;
   if (!desk_.watched(static_cast<std::int32_t>(pin))) return;  // the watch ended after the interrupt
+  take_level(pin, record.value != 0);
+}
+
+void DeviceService::look_at_pins() {
+  for (std::uint32_t pin = 0; pin < 64u; ++pin) {
+    std::int32_t level = 0;
+    if (!desk_.watched(static_cast<std::int32_t>(pin)) || !desk_.read(static_cast<std::int32_t>(pin), level).ok()) continue;
+    if ((level != 0) != ((pins_high_ >> pin & 1u) != 0)) take_level(pin, level != 0);
+  }
+}
+
+void DeviceService::take_level(std::uint32_t pin, bool high) {
   const std::uint64_t bit = std::uint64_t{1} << pin;
-  const bool high = record.value != 0;
   pins_high_ = high ? pins_high_ | bit : pins_high_ & ~bit;
   if (send_pin(pin, high, runner_->now())) pins_waiting_ &= ~bit;
   else pins_waiting_ |= bit;

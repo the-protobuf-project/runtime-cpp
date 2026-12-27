@@ -36,7 +36,7 @@ void Flags(tpp_firmware_v1_SupportedCommands& c) {
 }  // namespace
 
 link::Status DeviceService::execute(const Request& in, const link::Reply<Response>& reply) {
-  if (runner_->life() == Life::Unclaimed && in.which_command != tpp_firmware_v1_ExecuteCommandRequest_claim_tag) {
+  if ((runner_->life() == Life::Unclaimed || runner_->needs_owner()) && in.which_command != tpp_firmware_v1_ExecuteCommandRequest_claim_tag) {
     return reply.fail(link::Rpc::FailedPrecondition).ok() ? link::Status::Ok : link::Status::Busy;
   }
   if (reach_ == Reach::Radio && !info_.open_radio && Changes(in)) {
@@ -75,7 +75,7 @@ void DeviceService::answer(const Request& in, Response& out) {
 }
 
 Ending DeviceService::take_claim() {
-  if (claim_ == nullptr || runner_->life() == Life::Safe) return d::kNotHere;
+  if (claim_ == nullptr) return d::kNotHere;  // in Safe the claim is taken too, and the device stays in Safe
   const ClaimAnswer a = take_claim_(*claim_);
   return {static_cast<std::uint8_t>(a.status), a.text};
 }
@@ -117,6 +117,7 @@ void DeviceService::health(tpp_firmware_v1_HealthReply& out) const {
   out.restarts.wake = counts_.restarts(TPP_HW_RESET_WAKE);
   out.link_losses = counts_.link_losses();
   out.dropped_posts = d::Count(runner_->dropped_posts());
+  if (claim_ != nullptr) out.store_failures = d::Count(claim_->failures());  // the only store that the service knows
   const std::uint32_t bad = faulty();
   constexpr std::size_t kNames = sizeof out.faulty_parts / sizeof out.faulty_parts[0];
   for (std::size_t i = 0; i < info_.parts.size() && i < 32u && out.faulty_parts_count < kNames; ++i) {

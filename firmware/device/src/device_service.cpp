@@ -50,10 +50,6 @@ void DeviceService::link_event(const link::Event& event) {
 
 void DeviceService::round(std::uint64_t now) {
   if (!began_) begin(now);
-  if (open_ && !conn_.open()) {  // the program closed the link itself: Link says nothing then, and the pins must go safe as after a lost one
-    open_ = false;
-    safe_at_ = now + runner_->options().safe_after_ms;
-  }
   if (now >= restart_at_) {
     (void)runner_->restart(now);  // the pins go safe in stopping(); comes back only on the simulated chip
     return;
@@ -70,6 +66,11 @@ void DeviceService::round(std::uint64_t now) {
     drops_told_ = drops;
     overload_waiting_ = true;
     log.add(LogLevel::Warn, "posts dropped", static_cast<std::int32_t>(std::min<std::uint32_t>(drops, 0x7FFFFFFFu)));
+    look_again_ = true;
+    look_at_pins();
+  } else if (look_again_) {  // once more: older changes that were still in the queue have come by now
+    look_again_ = false;
+    look_at_pins();
   }
   publish(now);
 }
@@ -95,7 +96,7 @@ void DeviceService::guard(std::uint64_t now) {
 
 std::uint64_t DeviceService::next() const {
   const std::uint64_t now = runner_->now();
-  if (!began_ || faulty() != parts_told_ || runner_->dropped_posts() != drops_told_) return now;
+  if (!began_ || look_again_ || faulty() != parts_told_ || runner_->dropped_posts() != drops_told_) return now;
   if (ping_at_ == UINT64_MAX && open_ && desk_.away_from_safe()) return now;  // a handler has just driven a pin: the next round starts the PING
   return std::min({desk_.next(), restart_at_, safe_at_, ping_at_, retry_at_});
 }
