@@ -1,0 +1,63 @@
+"""The starter device in C++ and its tests: the Thermometer of examples/starter as a program for a computer (and, in esp32s3/, a firmware for the ESP32-S3)."""
+
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load(":golden.bzl", "golden_headers")
+
+package(default_visibility = ["//visibility:private"])
+
+# The C++ files that protoc-gen-link writes for api=service, role=device (copies, see ../README.md): the service header, the flat layer under it and the table unit.
+_FILES = [
+    "acme/thermo/v1/thermo.link.hpp",
+    "acme/thermo/v1/thermo.service.hpp",
+    "link.table.hpp",
+]
+
+golden_headers(
+    name = "device_gen",
+    case = "starter_device",
+    files = _FILES,
+)
+
+# The hand-written messages of thermo.proto and their codec: CodecFor<T> of the C++ layer.
+tpp_cc_library(
+    name = "codec",
+    hdrs = [
+        "acme/thermo/v1/thermo.pb.h",
+        "codec.hpp",
+    ],
+    includes = ["."],
+    deps = ["//link:cpp"],
+)
+
+# The generated service API, compiled as it is.
+tpp_cc_library(
+    name = "generated",
+    hdrs = [":device_gen"],
+    includes = ["device_gen"],
+    deps = [
+        ":codec",
+        "//link:cpp",
+    ],
+)
+
+tpp_cc_test(
+    name = "codec_test",
+    size = "small",
+    srcs = ["codec_test.cc"],
+    deps = [
+        ":codec",
+        "//link:cpp",
+    ],
+)
+
+# A copy that differs from the golden file of the plugin fails this test. The link checkout is no input of Bazel: "external" keeps the result from being cached.
+sh_test(
+    name = "device_golden_test",
+    size = "small",
+    srcs = ["golden_test.sh"],
+    args = ["starter_device"] + ["$(rootpath golden/starter_device/%s.golden)" % f for f in _FILES],
+    data = ["golden/starter_device/%s.golden" % f for f in _FILES],
+    tags = ["external"],
+)
+
