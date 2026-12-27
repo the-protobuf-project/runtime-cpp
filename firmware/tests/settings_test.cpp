@@ -79,7 +79,6 @@ TEST(Settings, ASecretIsKeptAndNeverTold) {
 
 TEST(Settings, TheHoldTimeIsTheClaimsAndTheOwnerIsNeverReached) {
   Rig r;
-  ASSERT_EQ(r.claim.claim(), tpp::fw::ClaimResult::Claimed);
   ASSERT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(1000)).ok());
   EXPECT_EQ(r.claim.hold_ms(), 1000u);
   EXPECT_EQ(r.settings.changed(), kSettingClaimHold);

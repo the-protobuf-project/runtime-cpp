@@ -49,13 +49,16 @@ class Store {
   /// behind it; of a longer one (newer firmware) the front is taken. Anything but Found::Value leaves out as it was.
   Loaded load(std::uint32_t key, std::span<std::byte> out);
   /// Keeps value under key. When it returns Ok the value is in flash; a value equal to the stored one is not written again. WouldBlock when the store is
-  /// full, TooLarge above kMaxValue, else the code of the chip; the old value then stays.
+  /// full, TooLarge above kMaxValue, else the code of the chip; the old value then stays. After an error of the chip the
+  /// store is read again: when the new value is there after all, the answer is Ok, and the failure is counted.
   link::Status save(std::uint32_t key, std::span<const std::byte> value);
-  /// Removes the value of key; Ok also when there was none.
+  /// Removes the value of key; Ok also when there was none, and when the chip gave an error but the value is gone.
   link::Status erase(std::uint32_t key);
 
+  /// Whether key has a value, without reading it: Value (good or not), Nothing, or Failed when the store cannot say. It counts no failure.
+  Found look(std::uint32_t key) const;
   /// True when key has a value, good or not, or when the store cannot say. It counts no failure.
-  bool holds(std::uint32_t key) const;
+  bool holds(std::uint32_t key) const { return look(key) != Found::Nothing; }
 
   /// Reads a number into value, which holds the default; anything but Found::Value leaves it as it was, and so does a value longer than 4 bytes.
   Found load_number(std::uint32_t key, std::uint32_t& value);

@@ -31,6 +31,12 @@ std::uint32_t MakeRecord(std::span<const std::byte> value, std::byte* out) {
   Put32(out + kHead + n, Crc32({out, kHead + n}));
   return kHead + n + kTail;
 }
+/// True when the chip has exactly this record under key.
+bool Has(std::uint32_t key, const std::byte* record, std::uint32_t size) {
+  std::byte now[TPP_HW_STORE_VALUE_MAX];
+  std::uint32_t len = sizeof now;
+  return tpp_hw_store_get(key, now, &len) == TPP_LINK_OK && len == size && std::memcmp(now, record, size) == 0;
+}
 }  // namespace
 
 std::uint32_t Crc32(std::span<const std::byte> bytes) {
@@ -74,24 +80,28 @@ Loaded Store::load(std::uint32_t key, std::span<std::byte> out) {
 
 link::Status Store::save(std::uint32_t key, std::span<const std::byte> value) {
   if (value.size() > kMaxValue) return link::Status::TooLarge;
-  std::byte now[TPP_HW_STORE_VALUE_MAX];
   std::byte next[TPP_HW_STORE_VALUE_MAX];
   const std::uint32_t size = MakeRecord(value, next);
-  std::uint32_t len = sizeof now;
-  if (tpp_hw_store_get(key, now, &len) == TPP_LINK_OK && len == size && std::memcmp(now, next, size) == 0) return link::Status();
+  if (Has(key, next, size)) return link::Status();
   const std::int32_t rc = tpp_hw_store_put(key, next, size);
-  return rc == TPP_LINK_OK ? link::Status() : fail(rc);
+  if (rc == TPP_LINK_OK) return link::Status();
+  const link::Status st = fail(rc);
+  return Has(key, next, size) ? link::Status() : st;  // the error may have come after the value
 }
 
 link::Status Store::erase(std::uint32_t key) {
   const std::int32_t rc = tpp_hw_store_erase(key);
-  return rc == TPP_LINK_OK ? link::Status() : fail(rc);
+  if (rc == TPP_LINK_OK) return link::Status();
+  const link::Status st = fail(rc);
+  return look(key) == Found::Nothing ? link::Status() : st;
 }
 
-bool Store::holds(std::uint32_t key) const {
+Found Store::look(std::uint32_t key) const {
   std::byte first;
   std::uint32_t len = sizeof first;  // too small for a record: the chip says so, and that is a yes
-  return tpp_hw_store_get(key, &first, &len) != TPP_LINK_E_NOT_FOUND;
+  const std::int32_t rc = tpp_hw_store_get(key, &first, &len);
+  if (rc == TPP_LINK_E_NOT_FOUND) return Found::Nothing;
+  return rc == TPP_LINK_OK || rc == TPP_LINK_E_BUFFER_TOO_SMALL ? Found::Value : Found::Failed;
 }
 
 Found Store::load_number(std::uint32_t key, std::uint32_t& value) {

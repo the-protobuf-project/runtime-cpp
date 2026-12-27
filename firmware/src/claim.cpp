@@ -6,45 +6,79 @@ namespace {
 constexpr std::byte kOwned{1};  ///< The value of the flag; any other value is no owner.
 }  // namespace
 
+Found Claim::read_flag() {
+  std::byte flag{0};
+  const Found found = store_.load(kKeyOwner, {&flag, 1}).found;
+  return found == Found::Value && flag != kOwned ? Found::Nothing : found;
+}
+
 bool Claim::claimed() {
   if (!read_) {
-    std::byte flag{0};
     read_ = true;
-    claimed_ = store_.load(kKeyOwner, {&flag, 1}).ok() && flag == kOwned;
+    claimed_ = kept_ = read_flag() == Found::Value;
   }
   return claimed_;
 }
 
+void Claim::keep() {
+  claimed_ = kept_ = true;
+  hold_read_ = false;
+  hold_ = 0;
+  wiped_(false);
+}
+
 ClaimResult Claim::claim() {
-  if (claimed()) return ClaimResult::Already;
+  if (kept()) return ClaimResult::Already;
+  const Found flag = read_flag();
+  if (flag == Found::Value) {  // it could not be read before
+    keep();
+    return ClaimResult::Already;
+  }
+  claimed_ = claimed_ || flag == Found::Failed;
+  if (flag == Found::Failed) return ClaimResult::NotKept;  // there may be an owner: nothing is erased, and the device runs with the defaults
+  for (const std::uint32_t key : {static_cast<std::uint32_t>(kKeySettings), static_cast<std::uint32_t>(kKeyClaimHold)}) {
+    if (store_.erase(key).ok()) continue;
+    const Found left = store_.look(key);
+    if (left == Found::Nothing) continue;
+    if (left == Found::Value) return ClaimResult::NotClean;
+    claimed_ = true;  // nobody can say what is there: no flag is written, so the next claim erases it
+    return ClaimResult::NotKept;
+  }
   claimed_ = true;
-  return store_.save(kKeyOwner, {&kOwned, 1}).ok() ? ClaimResult::Claimed : ClaimResult::NotKept;
+  if (!store_.save(kKeyOwner, {&kOwned, 1}).ok()) return ClaimResult::NotKept;
+  keep();
+  return ClaimResult::Claimed;
 }
 
 Found Claim::hold_found(bool retry) {
+  if (!kept()) return Found::Nothing;
   if (hold_read_ && !(retry && hold_found_ == Found::Failed)) return hold_found_;
   hold_read_ = true;
-  hold_found_ = store_.load_number(kKeyClaimHold, hold_);  // a store that fails leaves the time that was known
+  std::uint32_t ms = 0;
+  hold_found_ = store_.load_number(kKeyClaimHold, ms);
+  if (hold_found_ != Found::Failed) hold_ = ms;  // a store that fails leaves the time that was known
   return hold_found_;
 }
 
 std::uint32_t Claim::hold_ms() {
   (void)hold_found(false);
-  return HoldValid(hold_) ? hold_ : default_hold_;
+  return kept() && HoldValid(hold_) ? hold_ : default_hold_;
 }
 
 link::Status Claim::set_hold_ms(std::uint32_t ms) {
   if (!HoldValid(ms)) return link::Status::InvalidArgument;
   const link::Status st = store_.save_u32(kKeyClaimHold, ms);
-  hold_read_ = st.ok();
   if (st.ok()) hold_ = ms, hold_found_ = Found::Value;
+  else hold_found_ = Found::Failed;  // the time that was known holds until the store is read again
+  hold_read_ = true;
   return st;
 }
 
 link::Status Claim::forget_hold_ms() {
   const link::Status st = store_.erase(kKeyClaimHold);
-  hold_read_ = st.ok();
   if (st.ok()) hold_ = 0, hold_found_ = Found::Nothing;
+  else hold_found_ = Found::Failed;
+  hold_read_ = true;
   return st;
 }
 
@@ -55,9 +89,10 @@ bool Claim::give_up() {
   if (!store_.erase(kKeySettings).ok()) return false;
   if (!forget_hold_ms().ok() || !store_.erase(kKeyOwner).ok()) {
     wiped_(true);
+    kept_ = store_.look(kKeyOwner) == Found::Value;  // else a restart may find no owner: nothing may be written until a claim is kept
     return false;
   }
-  claimed_ = false;
+  claimed_ = kept_ = false;
   return true;
 }
 

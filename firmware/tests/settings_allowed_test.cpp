@@ -64,21 +64,39 @@ TEST(SettingsAllowed, IsNotAskedAboutABadAnEqualOrAnotherValueAndCostsNoWrite) {
   EXPECT_TRUE(r.settings.write(kLevel, Signed(8)).ok());
 }
 
-TEST(SettingsAllowed, ARefusedResetLeavesEveryValue) {
+TEST(SettingsAllowed, AResetIsNotAskedAboutAndAlwaysWorks) {
   Rig r;
   Owner o;
   o.join(r.settings);
   ASSERT_TRUE(r.settings.write(kLevel, Signed(3)).ok());
   ASSERT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());
-  const int changes = r.changes;
-  o.strict = true;
-  EXPECT_EQ(r.settings.reset().code, code::kFailedPrecondition);
-  EXPECT_EQ(r.settings.number(kLevel), 3);
-  EXPECT_EQ(r.settings.number(kSettingClaimHold), 2000);
-  EXPECT_EQ(r.changes, changes);
-  o.strict = false;
+  const int asked = o.asked;
+  o.strict = true;  // not even the defaults
   EXPECT_TRUE(r.settings.reset().ok());
+  EXPECT_EQ(o.asked, asked);
   EXPECT_EQ(r.settings.number(kLevel), -5);
+  EXPECT_EQ(r.settings.number(kSettingClaimHold), 5000);
+  EXPECT_FALSE(sim::store_has(tpp::fw::kKeySettings));
+  std::byte newer[8]{std::byte{2}, std::byte{1}, std::byte{0x66}, std::byte{0x77}};  // a record of a later format
+  const std::uint32_t crc = tpp::fw::Crc32({newer, 4});
+  for (int i = 0; i < 4; ++i) newer[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  ASSERT_EQ(tpp_hw_store_put(tpp::fw::kKeySettings, newer, sizeof newer), TPP_LINK_OK);
+  o.join(r.settings);
+  EXPECT_STREQ(r.settings.write(kLevel, Signed(3)).text, "kept by newer firmware");
+  EXPECT_TRUE(r.settings.reset().ok());
+  EXPECT_FALSE(sim::store_has(tpp::fw::kKeySettings));
+}
+
+TEST(SettingsAllowed, TwoLinkedSettingsNeedAnOrder) {
+  Rig r;
+  Owner o;
+  o.join(r.settings);  // the level must be below the limit, which is 10
+  EXPECT_STREQ(r.settings.write(kLevel, Signed(50)).text, "the device refuses it");
+  EXPECT_TRUE(r.settings.write(kLimit, Unsigned(60)).ok());
+  EXPECT_TRUE(r.settings.write(kLevel, Signed(50)).ok());
+  EXPECT_EQ(r.settings.write(kLimit, Unsigned(20)).code, code::kFailedPrecondition);  // and back: the level first
+  EXPECT_TRUE(r.settings.write(kLevel, Signed(3)).ok());
+  EXPECT_TRUE(r.settings.write(kLimit, Unsigned(20)).ok());
 }
 
 TEST(SettingsAllowed, ARefusedCombinationInTheStoreGivesAllDefaultsAtTheNextStart) {

@@ -6,7 +6,7 @@
 
 namespace tpp::fw {
 namespace {
-constexpr std::uint32_t kWritesSeed = 0x54505701u;  ///< "TPW" and the layout number 1, the start of the check value.
+constexpr std::uint32_t kWritesSeed = 0x54505702u;  ///< "TPW" and the layout number 2, the start of the check value.
 
 /// Where the note is in the retained memory of the chip; null when it has no room for it.
 unsigned char* Place() {
@@ -15,7 +15,7 @@ unsigned char* Place() {
   if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kWritesOffset + sizeof(RetainedWrites)) return nullptr;
   return static_cast<unsigned char*>(block) + kWritesOffset;
 }
-/// FNV-1a over the count, from the seed.
+/// FNV-1a over the word, from the seed.
 std::uint32_t Check(std::uint32_t left) {
   std::uint32_t h = (2166136261u ^ kWritesSeed) * 16777619u;
   for (int i = 0; i < 4; ++i) h = (h ^ ((left >> (8 * i)) & 0xFFu)) * 16777619u;
@@ -38,26 +38,32 @@ void WriteBudget::load() {
   }
   RetainedWrites note;
   std::memcpy(&note, where, sizeof note);
-  const bool good = note.check == Check(note.left) && note.left <= kWritesAtOnce;
-  left_ = good ? note.left : kWritesAtOnce;  // no good note: the power was off, or an older firmware ran, which wrote none
+  const std::uint32_t left = note.left & 0xFFu;
+  const std::uint32_t part = note.left >> 8;
+  const bool good = note.check == Check(note.left) && left <= kWritesAtOnce && part < kWriteEveryMs;
+  left_ = good ? left : kWritesAtOnce;  // no good note: the power was off, or an older firmware ran, which wrote none or another one
+  part_ = good ? part : 0;
 }
 
 void WriteBudget::store() const {
   unsigned char* where = Place();
   if (where == nullptr) return;
-  const RetainedWrites note{left_, Check(left_)};
+  const std::uint32_t word = left_ | part_ << 8;
+  const RetainedWrites note{word, Check(word)};
   std::memcpy(where, &note, sizeof note);
 }
 
 void WriteBudget::clock(std::uint64_t now) {
   load();
-  if (!timed_ || left_ >= kWritesAtOnce || now < now_) since_ = now;
+  const std::uint64_t passed = timed_ && now > now_ ? now - now_ : 0;
   timed_ = true;
   now_ = now;
-  const std::uint64_t more = (now - since_) / kWriteEveryMs;
-  if (more == 0) return;
-  since_ += more * kWriteEveryMs;
+  if (left_ >= kWritesAtOnce || passed == 0) return;
+  std::uint64_t more = passed / kWriteEveryMs;
+  part_ += static_cast<std::uint32_t>(passed % kWriteEveryMs);
+  if (part_ >= kWriteEveryMs) part_ -= kWriteEveryMs, ++more;
   left_ = static_cast<std::uint32_t>(std::min<std::uint64_t>(kWritesAtOnce, left_ + more));
+  if (left_ == kWritesAtOnce) part_ = 0;
   store();
 }
 
@@ -67,6 +73,12 @@ bool WriteBudget::take(std::uint32_t count) {
   left_ -= count;
   if (count != 0) store();
   return true;
+}
+
+void WriteBudget::give_back() {
+  if (left_ < kWritesAtOnce) ++left_;
+  if (left_ == kWritesAtOnce) part_ = 0;
+  store();
 }
 
 }  // namespace tpp::fw

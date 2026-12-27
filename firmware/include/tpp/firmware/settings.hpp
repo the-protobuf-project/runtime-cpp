@@ -51,15 +51,18 @@ class Settings final : public SettingsGate {
 
   /// The settings of rows, in the order of their numbers, kept in store. Both must outlive the settings.
   explicit constexpr Settings(Store& store, std::span<const SettingRow> rows = {}) : store_(store), rows_(rows.first(rows.size() < kMaxRows ? rows.size() : kMaxRows)) {}
-  /// Adds the hold time of claim as the setting kSettingClaimHold. The owner flag is no setting and is never reached from here.
+  /// Joins the claim. Until it is kept in the store every setting has its default and none can be changed, so no owner gets the values of another one. It also
+  /// adds the hold time as the setting kSettingClaimHold. The owner flag is no setting and is never reached from here.
   void claim_by(Claim& claim) {
     claim_ = &claim;
-    claim.on_wipe([this](bool) { forget(); });
+    claim.on_wipe([this](bool wiped) { wiped ? forget() : fresh(); });
   }
   /// Calls hook after each change that is in the store, with the number of the setting, or 0 after a reset.
   void on_change(const Hook<std::int32_t>& hook) { hook_ = hook; }
-  /// Calls ask(app, next) before a write or a reset is kept, and when the store is read: a "no" refuses the change, and stored values that are refused give every setting
-  /// its default. The hold time of the claim is not asked about. ask may read the settings, not change them. Before the first use of the settings.
+  /// Calls ask(app, next) before a write is kept, and when the store is read: a "no" refuses the write, and stored values that are refused give every setting
+  /// its default. A reset is not asked about, so ask must say yes to the defaults: else a reset leaves the application with settings that it refuses, and a write that
+  /// changes only one of them may be refused too. When two settings depend on each other, the order of the writes counts: each step must be one that ask allows.
+  /// The hold time of the claim is not asked about. ask may read the settings, not change them. Before the first use of the settings.
   void allow_by(bool (*ask)(void* app, const NextSettings& next), void* app) {
     ask_ = ask;
     app_ = app;
@@ -77,6 +80,7 @@ class Settings final : public SettingsGate {
   Ending write(std::int32_t number, const SettingValue& value) override;  ///< Checks and keeps a value.
   Ending reset() override;                                                ///< Back to the defaults.
   void clock(std::uint64_t now) override { budget_.clock(now); }          ///< The time, for the allowance of flash writes.
+  std::uint64_t clock_due() const override { return budget_.due(); }      ///< When it wants the time again.
   std::int32_t changed() const override;                                  ///< A change that was not told.
   void told(std::int32_t number) override;                                ///< It was told now.
   std::uint32_t failures() const override { return store_.failures(); }   ///< The failures of the store.
@@ -86,6 +90,14 @@ class Settings final : public SettingsGate {
   enum class Record : std::uint8_t { Unread, Good, Damaged, Failed, Newer };
   /// The place of number in the rows, or kNone.
   std::size_t find(std::int32_t number) const;
+  /// True when the settings in the store count: there is no claim, or it is kept.
+  bool open() { return claim_ == nullptr || claim_->kept(); }
+  /// Reads the record again after a failure. A value that is another one now is told as a change: a write that ended with an error may have reached the flash.
+  void again();
+  /// Tells what is different from the values of the record before, which has the size had.
+  void compare(std::span<const std::byte> before);
+  /// Another owner's time begins: what was known of the store does not count.
+  void fresh();
   /// Reads the record when it was not read, and again after a failure when retry is true.
   void load(bool retry);
   /// Asks the application, when it wants to be asked, whether it can run with this record.

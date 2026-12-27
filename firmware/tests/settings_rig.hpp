@@ -49,12 +49,13 @@ inline SettingValue Bytes(const char* text) {
   return v;
 }
 
-/// The settings of a device with a claim, on a new chip.
+/// The settings of a device that has an owner, on a new chip.
 struct Rig {
-  /// Resets the chip before the store is used.
+  /// Resets the chip before the store is used, and claims the device.
   Rig() {
     sim::reset();
     settings.claim_by(claim);
+    EXPECT_EQ(claim.claim(), tpp::fw::ClaimResult::Claimed);
     settings.on_change(tpp::fw::Hook<std::int32_t>([this](std::int32_t number) { ++changes, last = number; }));
   }
   tpp::fw::Store store;                                                                              ///< The store.

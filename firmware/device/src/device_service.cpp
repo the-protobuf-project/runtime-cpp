@@ -102,7 +102,8 @@ std::uint64_t DeviceService::next() const {
   const std::uint64_t store_at = store_failures() != store_told_ ? std::max(store_quiet_, now) : UINT64_MAX;
   if (open_ && retry_at_ == UINT64_MAX && settings_ != nullptr && settings_->changed() != 0) return now;  // a change that was not told yet
   if (ping_at_ == UINT64_MAX && open_ && desk_.away_from_safe()) return now;  // a handler has just driven a pin: the next round starts the PING
-  return std::min({store_at, desk_.next(), restart_at_, safe_at_, ping_at_, retry_at_});
+  const std::uint64_t clock_at = settings_ != nullptr ? settings_->clock_due() : UINT64_MAX;
+  return std::min({clock_at, store_at, desk_.next(), restart_at_, safe_at_, ping_at_, retry_at_});
 }
 
 std::uint32_t DeviceService::faulty() const {

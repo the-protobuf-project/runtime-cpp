@@ -19,12 +19,16 @@ inline constexpr std::uint32_t kClaimHoldMaxMs = 60000;  ///< The longest hold t
 /// How a claim ended.
 enum class ClaimResult : std::uint8_t {
   Claimed,  ///< The device is claimed, and the flag is in the store.
-  NotKept,  ///< The device is claimed and runs, but the store refused the flag: after a restart it is Unclaimed again. A broken store does not stop the board.
+  NotKept,  ///< The device is claimed and runs with the defaults, but the store failed: after a restart it is Unclaimed again, and no setting can be changed. Another
+            ///< claim tries it again. A broken store does not stop the board.
   Already,  ///< The device has an owner already; nothing changed.
+  NotClean,  ///< Refused: the store has settings of an earlier owner and does not erase them. The device has no owner.
 };
 
 /// The claim of the device: the owner flag in the store, and the button that gives it up. Give it to the runner with Runner::claim_by before start().
 /// A flag that is damaged or cannot be read counts as "no owner": the device starts Unclaimed and the store counts the failure.
+/// A claim always starts clean: what an earlier owner left in the settings is erased before the flag is written, and until the flag is in the store the settings
+/// give their defaults and take no change. So no new owner gets the values of another one, whatever fails and whenever the power goes.
 class Claim final : public ClaimGate {
  public:
   /// A claim whose flag is in store and which holding button gives up. hold_ms is the hold when the store has no other (set_hold_ms); one outside
@@ -32,7 +36,8 @@ class Claim final : public ClaimGate {
   constexpr Claim(Store& store, Button& button, std::uint32_t hold_ms = kClaimHoldMs)
       : store_(store), button_(button), default_hold_(HoldValid(hold_ms) ? hold_ms : kClaimHoldMs) {}
 
-  /// A host claims the device. The flag is in the store before this returns Claimed, so a power loss later cannot lose it.
+  /// A host claims the device. The flag is read again first: a device that turns out to have an owner keeps it (Already). Then the settings and the hold time are erased,
+  /// and then the flag is written. It is in the store before this returns Claimed, so a power loss later cannot lose it.
   ClaimResult claim();
   /// The hold time now, in milliseconds: the stored setting, or the default when there is none or it is out of range. The store is read once, so a value that is damaged
   /// is one failure and not one for each question.
@@ -47,7 +52,10 @@ class Claim final : public ClaimGate {
   bool hold_kept() const { return store_.holds(kKeyClaimHold); }
   /// Forgets the stored hold time: the default of the build holds again. Ok, or what the store said.
   link::Status forget_hold_ms();
-  /// Calls hook when the settings were erased and the claim could not be given up after that: the device runs on, with the defaults (settings.hpp).
+  /// True when the device has an owner and the flag is in the store: only then the stored settings count and can be changed.
+  bool kept() { return claimed() && kept_; }
+  /// Calls hook(true) when the settings were erased and the claim could not be given up after that: the device runs on, with the defaults (settings.hpp); and
+  /// hook(false) when the settings in the store count from now on, and what was known of them does not.
   void on_wipe(const Hook<bool>& hook) { wiped_ = hook; }
 
   bool claimed() override;                              ///< True when the device has an owner; the store is read once.
@@ -61,16 +69,21 @@ class Claim final : public ClaimGate {
  private:
   /// True for a hold time in the range.
   static constexpr bool HoldValid(std::uint32_t ms) { return ms >= kClaimHoldMinMs && ms <= kClaimHoldMaxMs; }
+  /// Reads the flag: Value when it says that the device has an owner.
+  Found read_flag();
+  /// The flag is in the store: the settings there count from now on.
+  void keep();
   Store& store_;                   ///< Where the flag is.
   Button& button_;                 ///< The button that gives it up.
   std::uint32_t default_hold_;     ///< The hold time of the build.
   std::uint64_t due_ = UINT64_MAX;  ///< When the hold ends.
-  Hook<bool> wiped_;               ///< Who hears that only the settings are gone.
+  Hook<bool> wiped_;               ///< Who hears what became of the settings.
   std::uint32_t hold_ = 0;         ///< The hold time as the store had it.
   Found hold_found_ = Found::Nothing;  ///< What the store had for it.
   bool hold_read_ = false;         ///< The store was asked for it.
   bool read_ = false;              ///< The flag was read.
   bool claimed_ = false;           ///< The device has an owner.
+  bool kept_ = false;              ///< The flag is in the store.
 };
 
 }  // namespace tpp::fw

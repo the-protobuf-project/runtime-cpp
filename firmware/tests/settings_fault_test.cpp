@@ -16,7 +16,6 @@ void Newer(std::uint32_t key) {
 }
 /// Fills a device with the settings of an owner.
 void Fill(Rig& r) {
-  ASSERT_EQ(r.claim.claim(), tpp::fw::ClaimResult::Claimed);
   ASSERT_TRUE(r.settings.write(kKey, Bytes("hunter2")).ok());
   ASSERT_TRUE(r.settings.write(kLevel, Signed(3)).ok());
   ASSERT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());
@@ -62,22 +61,25 @@ TEST(SettingsFault, ARecordOfANewerFirmwareIsKeptUntilAReset) {
   Rig r;
   Newer(kKeySettings);
   Newer(kKeyClaimHold);
+  tpp::fw::Claim claim(r.store, r.button);  // the next start, with an older program
+  Settings later(r.store, kRows);
+  later.claim_by(claim);
   const std::uint32_t steps = sim::store_steps();
   SettingValue v;
   for (const auto& [number, value] : {std::pair{kLevel, Signed(3)}, std::pair{kSettingClaimHold, Unsigned(2000)}}) {
-    const Ending e = r.settings.read(number, v);
+    const Ending e = later.read(number, v);
     EXPECT_EQ(e.code, code::kFailedPrecondition);
     EXPECT_STREQ(e.text, "kept by newer firmware");
-    EXPECT_EQ(r.settings.write(number, value).code, code::kFailedPrecondition);
-    EXPECT_EQ(r.settings.write(number, v).code, code::kFailedPrecondition);  // the default too
+    EXPECT_EQ(later.write(number, value).code, code::kFailedPrecondition);
+    EXPECT_EQ(later.write(number, v).code, code::kFailedPrecondition);  // the default too
   }
-  EXPECT_EQ(r.settings.number(kLevel), -5);
+  EXPECT_EQ(later.number(kLevel), -5);
   EXPECT_EQ(sim::store_steps(), steps);
   EXPECT_EQ(r.store.failures(), 0u);
-  ASSERT_TRUE(r.settings.reset().ok());
+  ASSERT_TRUE(later.reset().ok());
   EXPECT_FALSE(sim::store_has(kKeySettings) || sim::store_has(kKeyClaimHold));
-  EXPECT_TRUE(r.settings.write(kLevel, Signed(3)).ok());
-  EXPECT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());
+  EXPECT_TRUE(later.write(kLevel, Signed(3)).ok());
+  EXPECT_TRUE(later.write(kSettingClaimHold, Unsigned(2000)).ok());
 }
 
 TEST(SettingsFault, AResetThatIsCutBetweenItsTwoValuesSaysSoAndIsFinishedByTheNext) {
@@ -95,7 +97,7 @@ TEST(SettingsFault, AResetThatIsCutBetweenItsTwoValuesSaysSoAndIsFinishedByTheNe
   EXPECT_TRUE(r.settings.reset().ok());
   EXPECT_FALSE(sim::store_has(kKeyClaimHold));
   sim::store_refuse(TPP_LINK_E_IO);
-  EXPECT_STREQ(r.settings.reset().text, "the store failed");
+  EXPECT_STREQ(r.settings.reset().text, "maybe done: store failed");  // nobody can look
 }
 
 TEST(FactoryReset, APowerLossAtAnyStepNeverLeavesTheSecretsWithoutTheirOwner) {

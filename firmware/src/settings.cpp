@@ -1,6 +1,8 @@
 // settings.cpp: the values of the settings: the checks, the record in the store, and what is told of a change.
 #include "tpp/firmware/settings.hpp"
 
+#include <cstring>
+
 #include "settings_answers.hpp"
 #include "settings_wire.hpp"
 
@@ -65,6 +67,34 @@ void Settings::load(bool retry) {
   if (refused_) size_ = 0;                              // the application cannot run with these: every setting has its default
 }
 
+void Settings::again() {
+  if (state_ != Record::Failed) return load(false);
+  std::byte before[Store::kMaxValue];
+  const std::uint32_t had = size_;
+  std::memcpy(before, record_, sizeof before);
+  load(true);
+  if (state_ != Record::Failed) compare({before, had});
+}
+
+void Settings::compare(std::span<const std::byte> before) {
+  std::uint32_t changes = 0;
+  std::int32_t last = 0;
+  for (std::size_t i = 0; i < rows_.size(); ++i) {
+    if (Effective(before, rows_[i]) == Effective({record_, size_}, rows_[i])) continue;
+    if (!rows_[i].secret) waiting_ |= std::uint64_t{1} << i;
+    ++changes;
+    last = rows_[i].number;
+  }
+  if (changes != 0) hook_(changes == 1 ? last : 0);
+}
+
+void Settings::fresh() {
+  size_ = 0;
+  state_ = Record::Unread;
+  load(false);
+  if (size_ != 0) hook_(0);
+}
+
 bool Settings::allowed(std::span<const std::byte> record) {
   if (ask_ == nullptr) return true;
   asking_ = true;
@@ -86,7 +116,9 @@ Ending Settings::health() const {
 }
 
 Ending Settings::read_hold(SettingValue& out, bool retry) {
+  const std::uint32_t before = claim_->hold_ms();
   const Found found = claim_->hold_found(retry);
+  if (claim_->hold_ms() != before) note(kHoldBit, kSettingClaimHold);  // a write that ended with an error was kept
   out = SettingValue{};
   out.kind = SettingKind::Unsigned;
   out.number = claim_->hold_ms();
@@ -103,6 +135,7 @@ SettingValue Settings::value(std::int32_t number) {
   }
   const std::size_t at = find(number);
   if (at == kNone) return out;
+  if (!open()) return Default(rows_[at]);
   load(false);
   return Effective({record_, size_}, rows_[at]);
 }
@@ -125,7 +158,11 @@ Ending Settings::read(std::int32_t number, SettingValue& out) {
   const std::size_t at = find(number);
   if (at == kNone) return kNoSetting;
   if (rows_[at].secret) return {code::kPermissionDenied, "the setting is secret"};
-  load(true);
+  if (!open()) {
+    out = Default(rows_[at]);
+    return {};
+  }
+  again();
   out = Effective({record_, size_}, rows_[at]);
   return health();
 }

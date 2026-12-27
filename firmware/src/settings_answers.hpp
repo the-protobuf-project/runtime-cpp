@@ -13,6 +13,8 @@ inline constexpr Ending kNewer{code::kFailedPrecondition, "kept by newer firmwar
 inline constexpr Ending kRefused{code::kFailedPrecondition, "the device refuses it"};   ///< settings_allowed() of the application said no.
 inline constexpr Ending kAsking{code::kFailedPrecondition, "a change is under way"};    ///< settings_allowed() tried to change a setting.
 inline constexpr Ending kTooOften{code::kResourceExhausted, "wait: one write a minute"};  ///< The allowance of flash writes is used up.
+inline constexpr Ending kUnknown{code::kInternal, "maybe done: store failed"};           ///< The store failed in a write or a reset and cannot be read: the flash has the old value or the new one.
+inline constexpr Ending kNotKept{code::kFailedPrecondition, "the claim is not kept"};    ///< The device has no owner in its flash: a value that is written now could reach the next one.
 
 }  // namespace tpp::fw
 

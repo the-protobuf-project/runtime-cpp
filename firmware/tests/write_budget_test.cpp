@@ -51,23 +51,24 @@ TEST(WriteBudget, AnEqualValueARefusedOneAndAnEmptyResetCostNothing) {
     ASSERT_EQ(r.settings.write(kLevel, Signed(101)).code, code::kOutOfRange);
     ASSERT_EQ(r.settings.write(77, Signed(1)).code, code::kNotFound);
   }
-  ASSERT_TRUE(r.settings.reset().ok());  // two values: two writes
+  ASSERT_TRUE(r.settings.reset().ok());  // two values, one write
   for (int i = 0; i < 50; ++i) ASSERT_TRUE(r.settings.reset().ok());
-  EXPECT_EQ(Spend(r.settings), kWritesAtOnce - 4);
+  EXPECT_EQ(Spend(r.settings), kWritesAtOnce - 3);
   ASSERT_TRUE(r.settings.write(kLimit, Unsigned(r.settings.number(kLimit))).ok());  // equal: also with nothing left
 }
 
-TEST(WriteBudget, AResetThatNeedsMoreThanIsLeftChangesNothing) {
+TEST(WriteBudget, AResetCostsOneAlsoWithAHoldTime) {
   Rig r;
   r.settings.clock(0);
   ASSERT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());
   EXPECT_EQ(Spend(r.settings), kWritesAtOnce - 1);
-  r.settings.clock(kWriteEveryMs);  // one is left, and the reset removes two values
   EXPECT_EQ(r.settings.reset().code, code::kResourceExhausted);
   EXPECT_TRUE(sim::store_has(tpp::fw::kKeySettings) && sim::store_has(tpp::fw::kKeyClaimHold));
   EXPECT_EQ(r.settings.number(kSettingClaimHold), 2000);
-  r.settings.clock(2 * kWriteEveryMs);
+  r.settings.clock(kWriteEveryMs);  // one is left, and the reset removes two values
   EXPECT_TRUE(r.settings.reset().ok());
+  EXPECT_FALSE(sim::store_has(tpp::fw::kKeySettings) || sim::store_has(tpp::fw::kKeyClaimHold));
+  EXPECT_EQ(Spend(r.settings), 0u);
 }
 
 TEST(WriteBudget, ARestartOrACrashGivesNothingBackAndAPowerLossDoes) {
@@ -118,7 +119,7 @@ TEST(WriteBudget, ADamagedNoteIsNotTrusted) {
   sim::reset();
   WriteBudget first;
   ASSERT_TRUE(first.take(3));
-  sim::retained()[tpp::fw::kWritesOffset] = 200;  // more than there can be
+  sim::retained()[tpp::fw::kWritesOffset] = 9;  // the check value does not fit
   WriteBudget later;
   EXPECT_FALSE(later.take(kWritesAtOnce + 1));
   EXPECT_TRUE(later.take(kWritesAtOnce));
@@ -127,8 +128,8 @@ TEST(WriteBudget, ADamagedNoteIsNotTrusted) {
 TEST(WriteBudget, TheClaimIsNeverBlocked) {
   Rig r;
   EXPECT_EQ(Spend(r.settings), kWritesAtOnce);
-  EXPECT_EQ(r.claim.claim(), tpp::fw::ClaimResult::Claimed);
-  EXPECT_TRUE(sim::store_has(tpp::fw::kKeyOwner));
   EXPECT_TRUE(r.claim.give_up());
   EXPECT_FALSE(sim::store_has(tpp::fw::kKeyOwner));
+  EXPECT_EQ(r.claim.claim(), tpp::fw::ClaimResult::Claimed);
+  EXPECT_TRUE(sim::store_has(tpp::fw::kKeyOwner));
 }

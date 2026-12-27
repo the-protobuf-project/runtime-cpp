@@ -44,15 +44,19 @@ class SettingsGate {
   /// Reads the value that holds now, for a host. A secret one is PERMISSION_DENIED and leaves out alone. When the store is damaged, fails, or has a record of a newer firmware, the
   /// answer says so and out is the default, or the last value that was known.
   virtual Ending read(std::int32_t number, SettingValue& out) = 0;
-  /// Checks a value and keeps it. OK means that it is in the store and survives a power cut; any other answer means that the old value holds. A record of a newer firmware
-  /// is not overwritten: FAILED_PRECONDITION until a reset.
+  /// Checks a value and keeps it. OK means that it is in the store and survives a power cut. After any other answer the old value holds, but for one: INTERNAL,
+  /// "maybe done: store failed", when the store failed and cannot be read. The running program then goes on with the old value, and the flash has the old one or the new
+  /// one. The next read or write that reaches the store finds out, and tells a new value as a change. A record of a newer firmware is not overwritten:
+  /// FAILED_PRECONDITION until a reset.
   virtual Ending write(std::int32_t number, const SettingValue& value) = 0;
-  /// Removes every stored value: each setting has its default again. The owner of the device is no setting and stays. The settings of the
+  /// Removes every stored value, also one of a newer firmware: each setting has its default again. The application is not asked. The owner of the device is no setting and stays. The settings of the
   /// product and the hold time of the claim are two values in the store, which are erased one after the other: when the second one fails, or the power goes between them, the
   /// product's settings have their defaults and the hold time stays. The answer is then an error that says "reset only in part"; another reset finishes it.
   virtual Ending reset() = 0;
   /// The time now, in milliseconds since the start. A change may cost a flash write, and those are limited: RESOURCE_EXHAUSTED until time has passed.
   virtual void clock(std::uint64_t now) = 0;
+  /// When clock() wants to be called again, so that a restart that nobody announced loses little of the waiting time. UINT64_MAX: not needed.
+  virtual std::uint64_t clock_due() const = 0;
   /// The number of a setting that changed and whose event was not sent, or 0. Never a secret one.
   virtual std::int32_t changed() const = 0;
   /// The event of this setting was sent.

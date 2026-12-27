@@ -25,7 +25,7 @@ std::unique_ptr<tpp_fw_test::ClaimRig> Claimed() {
 TEST(ClaimStore, APowerLossAtEveryStepOfTheClaimLeavesItClaimedOrNot) {
   bool saw_claimed = false;
   bool saw_not = false;
-  for (std::uint32_t cut = 0; cut < 6; ++cut) {
+  for (std::uint32_t cut = 0; cut < 6; ++cut) {  // a new device: nothing to erase, so these are the steps of the flag
     sim::reset();
     auto r = Up();
     sim::store_cut_after(cut);
