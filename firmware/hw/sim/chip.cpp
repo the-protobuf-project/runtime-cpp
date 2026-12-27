@@ -9,6 +9,7 @@ void reset() {
   State& s = g_state;
   clear_pins(s);
   for (std::uint32_t i = 0; i < kPins; ++i) s.has_outside[i] = false;
+  clear_analog(true);
   s.reason = TPP_HW_RESET_POWER_ON;
   s.pending = TPP_HW_RESET_SOFTWARE;
   s.restarts = 0;

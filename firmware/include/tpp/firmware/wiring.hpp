@@ -12,6 +12,7 @@ namespace tpp::fw {
 enum class Role : std::uint8_t {
   Output,  ///< The firmware drives it: an LED, a relay. It has a safe level.
   Input,   ///< The firmware reads it: a button.
+  Sensor,  ///< The firmware measures it: an analog sensor on an ADC pin. It has no safe level.
 };
 
 /// Which level means "on" (for an output) or "pressed" (for an input).
