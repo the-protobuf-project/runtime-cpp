@@ -46,6 +46,11 @@ single_version_override(
     version = "1.0.0",
 )
 
+# nanopb for the adapter of link/adapters/nanopb: not vendored and not downloaded. The repository @nanopb is the folder that the repo environment
+# variable TPP_NANOPB_DIR names (user.bazelrc: common --repo_env=TPP_NANOPB_DIR=...), or an empty one, and the adapter's tests are then skipped.
+nanopb = use_extension("//link/adapters/nanopb:nanopb.bzl", "nanopb")
+use_repo(nanopb, "nanopb")
+
 # Hermetic toolchains are declared here but never registered: the default build
 # uses the host compiler. .bazelrc selects them with --extra_toolchains in
 # --config=hermetic (LLVM) and the cross configs (Arm, RISC-V). Nothing is
