@@ -19,6 +19,7 @@
       "+<drivers/shared/pump.c>",
       "+<drivers/shared/handover.c>",
       "+<drivers/udp/udp.c>",
+      "+<drivers/udp/wait.c>",
       "+<drivers/udp/connect.c>",
       "+<drivers/serial/pty.c>",
       "+<drivers/serial/pty_io.c>",

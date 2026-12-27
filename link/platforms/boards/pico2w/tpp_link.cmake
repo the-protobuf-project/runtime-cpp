@@ -67,10 +67,10 @@ set_source_files_properties("${tpp_link_dir}/drivers/bluetooth/stub.c" PROPERTIE
 
 # Optional: UDP over the radio. The sockets are lwIP's (stacks/sockets/lwip.h) on the SDK's lwIP with FreeRTOS; the radio is started by the application (cyw43_arch_init).
 if(TARGET pico_cyw43_arch_lwip_sys_freertos)
-add_library(tpp_link_udp STATIC "${tpp_link_dir}/drivers/udp/udp.c" "${tpp_link_dir}/drivers/udp/connect.c")
+add_library(tpp_link_udp STATIC "${tpp_link_dir}/drivers/udp/udp.c" "${tpp_link_dir}/drivers/udp/wait.c" "${tpp_link_dir}/drivers/udp/connect.c")
 target_link_libraries(tpp_link_udp PUBLIC tpp_link pico_cyw43_arch_lwip_sys_freertos)
 target_compile_definitions(tpp_link_udp PRIVATE "TPP_SOCKETS_H=\"link/platforms/stacks/sockets/lwip.h\"")
-set_source_files_properties("${tpp_link_dir}/drivers/udp/udp.c" "${tpp_link_dir}/drivers/udp/connect.c" PROPERTIES COMPILE_OPTIONS "${tpp_warn_opts}")
+set_source_files_properties("${tpp_link_dir}/drivers/udp/udp.c" "${tpp_link_dir}/drivers/udp/wait.c" "${tpp_link_dir}/drivers/udp/connect.c" PROPERTIES COMPILE_OPTIONS "${tpp_warn_opts}")
 if(TPP_LINK_CONFIG_DIR)
   target_include_directories(tpp_link_udp PRIVATE "${TPP_LINK_CONFIG_DIR}") # lwipopts.h
 endif()

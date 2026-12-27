@@ -13,18 +13,24 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_host_udp) <= TPP_LINK_CONN_SLOT_BYTES, "the st
 static const char kAnyAddress[] = "0.0.0.0";
 
 /* The defaults: what NULL options mean. */
-static const tpp_link_udp_options kDefaults = {sizeof(tpp_link_udp_options), TPP_LINK_ABI_VERSION, NULL, 0u, 0u, NULL, NULL};
+static const tpp_link_udp_options kDefaults = {sizeof(tpp_link_udp_options), TPP_LINK_ABI_VERSION, NULL, 0u, 0u, NULL, NULL, NULL};
 
-/* The options to use: the given ones or the defaults; ABI_MISMATCH for a struct that is too small, INVALID_ARGUMENT for a port that is no port. */
+/* The options to use: the given ones or the defaults; ABI_MISMATCH for a struct below the size of the release before wake_signal (a smaller one is taken, with no signal),
+   INVALID_ARGUMENT for a port that is no port. */
 static int32_t options_of(const tpp_link_udp_options *given, const tpp_link_udp_options **out) {
     *out = given != NULL ? given : &kDefaults;
-    if ((*out)->struct_size < sizeof **out) {
+    if ((*out)->struct_size < TPP_LINK_UDP_OPTIONS_SIZE_1_2) {
         return TPP_LINK_E_ABI_MISMATCH;
     }
     if ((*out)->missing != NULL) {
         *(*out)->missing = 0u; /* the bits that are missing: none, unless UNSUPPORTED says which */
     }
     return (*out)->bind_port > 65535u ? TPP_LINK_E_INVALID_ARGUMENT : TPP_LINK_OK;
+}
+
+/* The signal of the options: NULL when the struct given ends before wake_signal (ABI 1.2 and older callers). */
+static tpp_os_signal *wake_of(const tpp_link_udp_options *o) {
+    return o->struct_size >= sizeof *o ? o->wake_signal : NULL;
 }
 
 /* The unit size and the facts that UDP states; UNSUPPORTED for a unit size outside 24..TPP_HOST_UDP_MTU (spec.md section 4.5: a packet of 20 bytes and the CRC trailer). */
@@ -62,8 +68,13 @@ static int32_t wait_slot(void *state, uint64_t until_ms) {
     return tpp_host_udp_wait((tpp_host_udp *)state, until_ms);
 }
 
-/* The hooks of this driver: a wait, no events (the socket is up at the first step). */
-static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot, NULL};
+/* The wake hook: the signal of the socket is woken (UNSUPPORTED when the options gave none). */
+static int32_t wake_slot(void *state) {
+    return tpp_host_udp_wake((tpp_host_udp *)state);
+}
+
+/* The hooks of this driver: a wait and a wake, no events (the socket is up at the first step). */
+static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot, wake_slot};
 
 /* Open the socket in u and fix its peer; a refusal of the operating system is IO, with its errno in *os_error. */
 static int32_t open_and_connect(tpp_host_udp *u, const char *address, const tpp_link_udp_options *o, uint32_t mtu) {
@@ -120,6 +131,7 @@ int32_t tpp_link_udp_attach(tpp_link_conn *conn, const char *address, int socket
         rc = tpp_host_udp_ops(u, &ops);
         if (rc == TPP_LINK_OK) {
             tpp_link_conn_bind(conn, &ops, close_slot, address != NULL);
+            tpp_host_udp_set_wake(u, wake_of(o));
             tpp_link_conn_hook(conn, &kHooks);
         } else if (address != NULL) {
             tpp_host_udp_close(u);

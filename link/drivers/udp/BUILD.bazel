@@ -9,6 +9,7 @@ tpp_c_library(
     srcs = [
         "connect.c",
         "udp.c",
+        "wait.c",
     ],
     hdrs = [
         "connect.h",
@@ -61,6 +62,25 @@ tpp_cc_test(
         ":udp",
         "//link",
         "//link:cpp",
+        "//link/platforms:os",
+        "//link/tests/support",
+        "//link/tests/support:api",
+    ],
+)
+
+# The wake from outside over sockets on 127.0.0.1: before, during and between waits, one wake one wait, the lost-wake race (100,000 rounds), the options of the older size.
+tpp_cc_test(
+    name = "wake_test",
+    size = "medium",
+    srcs = ["wake_test.cc"],
+    linkopts = ["-pthread"],
+    tags = ["local"],
+    deps = [
+        ":cpp",
+        ":udp",
+        "//link",
+        "//link:cpp",
+        "//link/drivers/conn:wake_cases",
         "//link/platforms:os",
         "//link/tests/support",
         "//link/tests/support:api",

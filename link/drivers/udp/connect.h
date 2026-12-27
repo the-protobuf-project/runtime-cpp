@@ -6,6 +6,7 @@
  * (ORDERED, RELIABLE) is UNSUPPORTED, and so is an options->mtu outside 24..TPP_HOST_UDP_MTU (spec.md section 4.5: unit 24..1400 bytes, so packet 20..1396)
  * or a config->mtu above the unit size stated; a config->mtu below 24 is INVALID_ARGUMENT (the core: no room for the CRC trailer). The facts stated are
  * BOUNDARIES only.
+ * Options of the release before wake_signal (a struct_size below sizeof, from TPP_LINK_UDP_OPTIONS_SIZE_1_2 up) are taken and read wake_signal as NULL, so there is no wake.
  * The nonce source is config->nonce, or the board's source (TPP_BOARD_NONCE of its board.h: on a computer the operating system's generator) when the configuration gives none.
  */
 #ifndef TPP_LINK_UDP_CONNECT_H_
@@ -30,12 +31,16 @@ typedef struct tpp_link_udp_options {
     uint32_t bind_port, mtu;             /* connect: the local port, 0 = any (ignored by use); the unit size stated, 24..1400, 0 = TPP_HOST_UDP_MTU */
     uint32_t *missing;                   /* NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
     int *os_error;                       /* NULL, or receives errno when the result is TPP_LINK_E_IO */
+    tpp_os_signal *wake_signal;          /* ABI 1.3: NULL, or the application's initialised signal that tpp_link_conn_wake wakes and the wait sleeps on (api.md section 7.2); a struct_size below 1.3 reads NULL */
 } tpp_link_udp_options;
 
+/** The size of tpp_link_udp_options before ABI 1.3 (without wake_signal): a struct_size from here upwards is taken, and a field beyond the struct_size reads as zero. */
+#define TPP_LINK_UDP_OPTIONS_SIZE_1_2 (sizeof(void *) == 8u ? 40u : 28u)
+
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_udp_options) == 40, "udp options are 40 bytes on 64 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_udp_options) == 48, "udp options are 48 bytes on 64 bits");
 #elif UINTPTR_MAX == 0xFFFFFFFFu
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_udp_options) == 28, "udp options are 28 bytes on 32 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_udp_options) == 32, "udp options are 32 bytes on 32 bits");
 #endif
 
 /**
