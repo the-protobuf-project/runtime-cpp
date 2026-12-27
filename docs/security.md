@@ -16,9 +16,9 @@ Status: design of runtime-cpp#15 (spec side: link#18), written 2026-12-28. The c
 | Part | Where |
 |---|---|
 | Public header: crypto interface, security config, events, two calls | `link/include/tpp/link/security.h` |
-| Noise handshake object (symmetric state, 4 messages, Split) | `link/src/tpp/link/security/noise*.c`, `noise.h` |
+| Noise handshake object (symmetric state, 4 messages, Split) | `link/src/tpp/link/security/noise*.c`, `link/include/tpp/link/security/noise.h` (public: `state.h` includes it) |
 | Link's framing: prologue, SECURE messages, SEALED packet, replay window | `link/src/tpp/link/security/` (`prologue.c`, `handshake.c`, `seal.c`, `replay.c`) |
-| State | `struct tpp_link` gets one member `sec` under `#if` (state.h) |
+| State | `struct tpp_link` gets one member `sec` under `#if` (state.h); its type is in `link/include/tpp/link/security/sec_state.h` |
 | Hooks in the old files, each inside `#if TPP_LINK_SECURITY` | receive.c, scheduler.c, hello*.c, setup*.c, rx_*.c, chan_*.c, report.c, events.h |
 | Test provider (host only) | `link/tests/security/provider/` over Mbed TLS, found through `TPP_MBEDTLS_DIR` |
 

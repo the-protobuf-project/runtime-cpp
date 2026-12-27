@@ -96,17 +96,18 @@ LINK_SECURITY_SRCS = ["src/tpp/link/security/" + n + ".c" for n in [
 LINK_SECURITY_HDRS = ["src/tpp/link/security/sec_int.h"]
 
 # The headers of the state: what state.h includes (the security ones are read only when TPP_LINK_SECURITY is 1) and what every module includes.
+# A header that a public header (include/) includes is public too: it lives in include/, never in src/ (tools/check_headers.sh keeps it so).
 LINK_STATE_HDRS = [
     "include/tpp/link/core/limits.h",
     "include/tpp/link/core/options.h",
     "include/tpp/link/core/state.h",
+    "include/tpp/link/security/noise.h",
+    "include/tpp/link/security/sec_state.h",
     "src/tpp/link/core/api.h",
     "src/tpp/link/core/layout.h",
     "src/tpp/link/core/mem.h",
-    "src/tpp/link/security/noise.h",
     "src/tpp/link/security/noise_int.h",
     "src/tpp/link/security/sec.h",
-    "src/tpp/link/security/sec_state.h",
 ]
 
 # The header-only C++20 layer: tpp/link.hpp and the headers it includes (all in include/).

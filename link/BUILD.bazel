@@ -46,10 +46,10 @@ tpp_c_library(
     includes = ["include"],
 )
 
-# The same files, for tests that read them as data (the header compile check).
+# Every header under include/ (all are public: a header that a public header includes is public too), for tests that read them as data (the header compile check).
 filegroup(
     name = "public_headers",
-    srcs = _PUBLIC_HEADERS + ["include/tpp/link_typed.h"],
+    srcs = glob(["include/**/*.h*"]),
 )
 
 # api.md section 2.1: static inline helpers; not part of the core.
