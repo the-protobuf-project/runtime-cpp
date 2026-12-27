@@ -1,4 +1,4 @@
-// counters.cc: the 35 counters of spec.md section 3.6 and section 13, by their names in vectors.md.
+// counters.cc: the 35 counters of spec.md section 3.6 and section 13, and the four of a build with security, by their names in vectors.md.
 #include <iterator>
 
 #include "names.h"
@@ -28,10 +28,23 @@ const CounterRef kCounters[] = {
 };
 #undef LV_COUNTER
 
+// The four counters that a build with security adds (spec.md section 3.6): they are read with tpp_link_get_security_counters.
+const CounterRef kSecurityCounters[] = {
+    {"PLAIN", nullptr, &tpp_link_security_counters::plain},
+    {"NO_KEYS", nullptr, &tpp_link_security_counters::no_keys},
+    {"REPLAY", nullptr, &tpp_link_security_counters::replay},
+    {"AUTH", nullptr, &tpp_link_security_counters::auth},
+};
+
 }  // namespace
 
 const CounterRef* FindCounter(const std::string& name) {
   for (const CounterRef& c : kCounters) {
+    if (name == c.name) {
+      return &c;
+    }
+  }
+  for (const CounterRef& c : kSecurityCounters) {
     if (name == c.name) {
       return &c;
     }

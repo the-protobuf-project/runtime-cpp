@@ -4,7 +4,7 @@ load("@mbedtls//:defs.bzl", "AVAILABLE")
 load("@rules_cc//cc:defs.bzl", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "C_STD")
 
 SKIP_MESSAGE = """security tests: SKIPPED, no Mbed TLS folder was given. The tests need Mbed TLS 3.6 (Apache-2.0, https://github.com/Mbed-TLS/mbedtls, 3.6.5 tested) as a test-only \
@@ -40,6 +40,23 @@ def security_provider(name):
         copts = ["-w", "-std=" + C_STD, "-DMBEDTLS_CONFIG_FILE=\\\"tpp_mbedtls_config.h\\\""],
         includes = ["provider"],
         deps = [":mbedtls_config", ":mbedtls_lib", "//link:headers"],
+    )
+
+def security_vec(name):
+    """Declares the library that makes protected sessions available to the vector runner (vec_security.cc); only with the Mbed TLS folder.
+
+    Args:
+        name: The target name; tests link it with alwayslink so that its static initializer runs.
+    """
+    if not AVAILABLE:
+        return
+    tpp_cc_library(
+        name = name,
+        testonly = True,
+        srcs = ["vec_security.cc", "fixed_crypto.h"],
+        alwayslink = True,
+        visibility = ["//link/tests/vectors:__pkg__"],
+        deps = [":counter_hook", ":provider", "//link/tests/vectors:linkvec"],
     )
 
 def security_test(name, security = False, **kwargs):

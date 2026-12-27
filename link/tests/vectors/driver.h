@@ -30,8 +30,8 @@ std::vector<Outcome> RunCases(const File& file, const std::string& only, const F
 /** Prints "PASS name", or "FAIL name" with the failure below it, and flushes. */
 void Print(const Outcome& o, std::FILE* out);
 
-/** Prints the summary line "path: N cases, P passed, F failed" and returns failed. */
-int Summary(const std::string& path, int total, int failed, std::FILE* out);
+/** Prints the summary line "path: N cases, P passed, F failed, S skipped" (S of the N cases were not run: they need protected sessions) and returns failed. */
+int Summary(const std::string& path, int total, int failed, std::FILE* out, int skipped = 0);
 
 /** Prints every outcome, then the summary line. Returns the failures. */
 int Report(const std::string& path, const std::vector<Outcome>& outcomes, std::FILE* out);

@@ -25,7 +25,7 @@ set(tpp_vec_flags $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
 # Parser, runner and function cases; needs only the public headers.
 add_library(linkvec STATIC
   bytes.cc counters.cc driver.cc funcs.cc links.cc names.cc parser.cc parser_lines.cc record.cc runner.cc runner_cb.cc
-  runner_check.cc runner_do.cc runner_strm.cc step_parse.cc step_spec.cc)
+  runner_check.cc runner_do.cc runner_fail.cc runner_sec.cc runner_strm.cc sec_harness.cc step_parse.cc step_spec.cc)
 target_include_directories(linkvec PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_options(linkvec PRIVATE ${tpp_vec_flags})
 target_link_libraries(linkvec PUBLIC tpp_link_headers PRIVATE tpp_link_warnings)
@@ -63,7 +63,7 @@ endforeach()
 # does -DTPP_LINK_COUNTERS=OFF (the vectors check the counters; Bazel skips them with --//link:counters=false).
 # The files of needs.bzl (the same lists as Bazel) are also left out when the option they need is off.
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/needs.bzl" tpp_vec_needs)
-foreach(feature CALLS STREAM STREAMING)
+foreach(feature CALLS STREAM STREAMING SECURITY)
   set(tpp_vec_needs_${feature} "")
   if(tpp_vec_needs MATCHES "NEEDS_${feature} = \\[([^]]*)\\]")
     string(REGEX MATCHALL "[a-z0-9_]+\\.linkvec" tpp_vec_needs_${feature} "${CMAKE_MATCH_1}")
@@ -73,7 +73,7 @@ if(TPP_VEC_RUN_VECTORS AND TPP_LINK_COUNTERS)
   foreach(n IN LISTS tpp_vec_names)
     string(REPLACE ".linkvec" "" stem "${n}")
     if((n IN_LIST tpp_vec_needs_CALLS AND NOT TPP_LINK_CALLS) OR (n IN_LIST tpp_vec_needs_STREAM AND NOT TPP_LINK_STREAM) OR
-       (n IN_LIST tpp_vec_needs_STREAMING AND NOT TPP_LINK_STREAMING))
+       (n IN_LIST tpp_vec_needs_STREAMING AND NOT TPP_LINK_STREAMING) OR (n IN_LIST tpp_vec_needs_SECURITY AND NOT TPP_LINK_SECURITY))
       message(STATUS "vec_${stem}: not registered, it needs a feature that is built out")
     else()
       add_test(NAME vec_${stem} COMMAND linkvec_run "${TPP_LINK_VECTORS_DIR}/${n}")

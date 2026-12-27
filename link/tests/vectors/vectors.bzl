@@ -16,14 +16,13 @@ VECTOR_FILES = [
     "scheduler.linkvec",
     "sequence.linkvec",
     "session.linkvec",
+    "security.linkvec",
+    "security_streaming.linkvec",
     "setup.linkvec",
     "stream.linkvec",
     "streaming.linkvec",
 ]
 
-# Files of @tpp_link//vectors that this package does not run and the parser does not read: they need protected sessions (Link security, spec.md section 10),
-# which the core of this package does not have yet. The parser test knows them by this list; a file that is in neither list fails it.
-NOT_RUN = [
-    "security.linkvec",
-    "security_streaming.linkvec",
-]
+# Files of @tpp_link//vectors that this package does not run. None now: the cases that need protected sessions run with --//link:security=true and the host provider.
+# The parser test knows them by this list; a file that is in neither list fails it.
+NOT_RUN = []

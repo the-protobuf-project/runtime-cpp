@@ -2,17 +2,25 @@
 
 bazelisk run //link/tests/vectors:linkvec_run -- FILE [CASE]   prints PASS or FAIL per case, exit 1 on any failure.
 bazelisk test //link/tests/vectors:all                          the always-on tests: parser, runner and function self-tests.
-bazelisk test //link/tests/vectors:vec_frame                    one vector file against the core; //... runs all 13.
+bazelisk test //link/tests/vectors:vec_frame                    one vector file against the core; //... runs all 16.
+bazelisk test --//link:security=true //link/tests/vectors:vec_security   the protected sessions; they need TPP_MBEDTLS_DIR (without it the cases are skipped and counted so).
 """
 
+load("@mbedtls//:defs.bzl", "AVAILABLE")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
 load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
-load(":needs.bzl", "NEEDS_CALLS", "NEEDS_STREAM", "NEEDS_STREAMING")
+load(":needs.bzl", "NEEDS_CALLS", "NEEDS_SECURITY", "NEEDS_STREAM", "NEEDS_STREAMING")
 load(":vectors.bzl", "NOT_RUN", "VECTOR_FILES")
 
 package(default_visibility = ["//visibility:private"])
+
+# The test provider of protected sessions (link/tests/security) needs the runner's interface (sec_harness.h) and the model.
+package_group(
+    name = "security_tests",
+    packages = ["//link/tests/security"],
+)
 
 _ALL_VECTORS = "@tpp_link//vectors:vectors"
 
@@ -34,7 +42,10 @@ tpp_cc_library(
         "runner_cb.cc",
         "runner_check.cc",
         "runner_do.cc",
+        "runner_fail.cc",
+        "runner_sec.cc",
         "runner_strm.cc",
+        "sec_harness.cc",
         "step_parse.cc",
         "step_spec.cc",
     ],
@@ -49,9 +60,12 @@ tpp_cc_library(
         "parser_impl.h",
         "record.h",
         "runner.h",
+        "sec_harness.h",
         "step_parse.h",
         "step_spec.h",
     ],
+    includes = ["."],
+    visibility = [":security_tests"],
     deps = ["//link:headers"],
 )
 
@@ -146,13 +160,14 @@ tpp_cc_test(
             "//link:counters_off": ["@platforms//:incompatible"],
             "//conditions:default": [],
         }) + needs_features(
-            (["calls"] if f in NEEDS_CALLS else []) + (["stream"] if f in NEEDS_STREAM else []) + (["streaming"] if f in NEEDS_STREAMING else []),
+            (["calls"] if f in NEEDS_CALLS else []) + (["stream"] if f in NEEDS_STREAM else []) + (["streaming"] if f in NEEDS_STREAMING else []) +
+            (["security"] if f in NEEDS_SECURITY else []),
         ),
         deps = [
             ":linkvec",
             ":linkvec_real",
             "//link",
-        ],
+        ] + (["//link/tests/security:vec_security"] if AVAILABLE and f in NEEDS_SECURITY else []),
     )
     for f in VECTOR_FILES
 ]

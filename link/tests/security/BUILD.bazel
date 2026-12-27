@@ -5,7 +5,8 @@ core need the core built with --//link:security=true and are skipped (incompatib
 """
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
-load(":defs.bzl", "security_provider", "security_test")
+load("//tools/bazel:defs.bzl", "tpp_c_library")
+load(":defs.bzl", "security_provider", "security_test", "security_vec")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -19,9 +20,26 @@ cc_library(
 
 security_provider(name = "provider")
 
+# The test-only hook of the send counter (the vector step send_counter); it reads the state of the core, so it is not part of the product library.
+tpp_c_library(
+    name = "counter_hook",
+    testonly = True,
+    srcs = ["counter_hook.c"],
+    hdrs = ["counter_hook.h"],
+    deps = [
+        "//link:headers",
+        "//link:security_core",
+        "//link:state",
+    ],
+)
+
+# The security part of the vector runner: it registers itself in every test that links it (alwayslink); needs the provider, so it exists only with the Mbed TLS folder.
+security_vec(name = "vec_security")
+
 # The Noise object of the core against the Noise vectors of the link repository (data of another project, never edited). Needs --//link:security=true.
 security_test(
     name = "noise_test",
+    size = "small",
     srcs = [
         "fixed_crypto.h",
         "noise_test.cc",
@@ -29,25 +47,24 @@ security_test(
     data = ["@tpp_link//vectors:noise_json"],
     env = {"NOISE_VECTORS": "$(rootpath @tpp_link//vectors:noise_json)"},
     security = True,
-    size = "small",
     deps = ["//link:security_core"],
 )
 
 # The Noise object when something is wrong: wrong key, another prologue, every byte changed, zero points, a failing interface.
 security_test(
     name = "noise_neg_test",
+    size = "small",
     srcs = [
         "fixed_crypto.h",
         "noise_neg_test.cc",
     ],
     security = True,
-    size = "small",
     deps = ["//link:security_core"],
 )
 
 # The primitives through the interface against RFC 7748, RFC 8439, FIPS 180, RFC 4231 and RFC 5869. They need no option of the core.
 security_test(
     name = "primitives_test",
-    srcs = ["primitives_test.cc"],
     size = "small",
+    srcs = ["primitives_test.cc"],
 )

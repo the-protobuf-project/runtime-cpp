@@ -45,6 +45,8 @@ const Spec kSpecs[] = {
     {"on_item", nullptr, Op::kOnItem, Ty::kNone, Ty::kName, {kEnd}},
     {"got", "item", Op::kGotItem, Ty::kNone, Ty::kNone, {{"call", Ty::kDec32, false}, {"payload", Ty::kBytes, false}, kEnd}},
     {"got", "ritem", Op::kGotRitem, Ty::kNone, Ty::kNone, {{"call", Ty::kDec32, false}, {"payload", Ty::kBytes, false}, kEnd}},
+    {"ephemeral", nullptr, Op::kEphemeral, Ty::kBytes, Ty::kNone, {kEnd}},
+    {"send_counter", nullptr, Op::kSendCounter, Ty::kHex32, Ty::kNone, {kEnd}},
     {"state", nullptr, Op::kState, Ty::kName, Ty::kNone, {kEnd}},
     {"count", nullptr, Op::kCount, Ty::kNone, Ty::kNone, {kEnd}},
     {"deadline", nullptr, Op::kDeadline, Ty::kName, Ty::kNone, {kEnd}},

@@ -11,6 +11,9 @@ namespace linkvec {
 /** Applies one key=value of a "link" line to keys; false with a message in *error for an unknown key or a bad value. */
 bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error);
 
+/** The keys of protected sessions: security=off|required, key_id=N, keys=ID:KEY,...; false with a message in *error for another key or a bad value. */
+bool ApplySecurityKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error);
+
 /** Checks the keys of a finished "link" configuration that depend on each other (digests need names+1 entries). */
 bool CheckLinkKeys(const LinkKeys& keys, std::string* error);
 
