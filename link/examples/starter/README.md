@@ -32,13 +32,13 @@ and `ReplayReadings`, and the same bytes for every message (the C++ codec writes
   | Project | text | data | Static RAM | Of which Link | Image (`elf2image`) |
   | --- | --- | --- | --- | --- | --- |
   | `starter-bluetooth-c` | 364,943 | 90,228 | 32,652 | 28,422 | 455,280 |
-  | `starter-bluetooth-cpp` | 365,591 | 90,056 | 29,708 | 26,101 | 455,760 |
+  | `starter-bluetooth-cpp` | 365,779 | 90,056 | 29,708 | 26,101 | 455,760 |
   | `starter-udp-c` | 641,496 | 125,604 | 49,360 | 24,668 | 751,920 |
-  | `starter-udp-cpp` | 642,384 | 125,432 | 43,648 | 22,494 | 752,640 |
+  | `starter-udp-cpp` | 642,572 | 125,432 | 43,648 | 22,494 | 752,640 |
 
-  The C table under [Build for the ESP32-S3](#build-for-the-esp32-s3) is from an earlier run of the core and differs by a few hundred bytes. The Wi-Fi and Bluetooth stacks are most of every image.
+  The text of the two C++ rows is from a later run (the replay sent from `Step::Ready` instead of every turn added 188 bytes); their image column is from the first run and is about that much smaller than a new one. The C table under [Build for the ESP32-S3](#build-for-the-esp32-s3) is from an earlier run of the core and differs by a few hundred bytes. The Wi-Fi and Bluetooth stacks are most of every image.
 - *What the C++ layer adds.* Typed ports: the generated `Thermometer` gives `PublishReading().Send(T, now)`, `ConfigureReporting().Serve(handler)` and `ReplayReadings().Serve(handler)`, a handler has the types
-  of the proto, and the side that the role does not have is a compile error. One handler with a `Step` (`Start`, `Failed`, `Ended`) for a stream in place of a struct of three callbacks. No clock in the handlers and
+  of the proto, and the side that the role does not have is a compile error. One handler with a `Step` (`Start`, `Failed`, `Ended`, `Ready`) for a stream in place of a struct of callbacks; the C++ replay, like the C one, is sent from `Start` and `Ready` and no loop polls for it (a publish that found no room is still tried again at the next turn, within 20 ms: a topic has no credit and so no `Ready`). No clock in the handlers and
   sends: the link keeps the time of its latest entry point. Kept replies in the link (`Limits::parked`): a reply that the core refuses for the position of the channel is kept and sent at the next `CanSend`, where
   the C device answers `BUSY` and the host sends the request again after 100 ms. A `Storage<Limits>` that holds everything the link needs, checked by `static_assert`.
 - *What the C layer adds.* The hub: several services on one link, with an event hook of the application beside theirs (the C++ `on_event` is one handler). Slots and memory that you size yourself

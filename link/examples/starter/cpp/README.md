@@ -8,7 +8,7 @@ and how to build and run both are in the section [C or C++](../README.md#c-or-c)
 | `golden/starter_device/` | The three C++ headers that `protoc-gen-link` writes for the starter (target `cpp`, role `device`): `thermo.service.hpp` (the service object), `thermo.link.hpp` (the flat layer, unused) and `link.table.hpp`, as copies with the suffix `.golden`. `golden_test.sh` fails when a copy differs from the golden file of the plugin |
 | `acme/thermo/v1/thermo.pb.h` | The messages of `thermo.proto` as C++ structs: the header that the generated one includes |
 | `codec.hpp` | `CodecFor<T>` of each message: the protobuf wire format by hand, bounded, no heap; it writes the bytes of `../pbc.c` |
-| `device.hpp` | The device: the ring of 60 readings, the publishing, `ConfigureReporting` and `ReplayReadings`, through `Thermometer::Use` and its ports. No platform call |
+| `device.hpp` | The device: the ring of 60 readings, the publishing, `ConfigureReporting` and `ReplayReadings`, through `Thermometer::Use` and its ports. No platform call. The replay is sent from `Step::Start` and `Step::Ready` only: a send that finds no credit is told when it can go on, and no turn of the loop retries it. Only a publish that found no room is tried again at the next turn (within 20 ms): a topic has no credit and no `Step::Ready` |
 | `ramp.hpp`, `report.hpp` | The temperature source, and the `device: ...` lines of the transcript |
 | `main_posix.cpp` | `starter_device_cpp LOCAL_PORT REMOTE_PORT [SECONDS]`, the device over UDP on 127.0.0.1 |
 | `esp32s3/` | The ESP-IDF project of the firmware: `main/main.cpp`, Kconfig and the two `sdkconfig` files |

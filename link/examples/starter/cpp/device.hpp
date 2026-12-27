@@ -22,7 +22,7 @@ inline constexpr std::uint32_t kRing = 60;  ///< How many readings the ring keep
 inline constexpr std::uint64_t kMinIntervalMs = 100;  ///< The shortest interval, in ms (the lower bound of ConfigureReportingRequest.interval); a shorter one is made this long.
 inline constexpr std::uint64_t kMaxIntervalMs = 60000;  ///< The longest interval, in ms; a longer one is refused with InvalidArgument.
 inline constexpr std::uint64_t kDefaultIntervalMs = 500;  ///< The interval at the start, in ms.
-inline constexpr std::uint64_t kSlackMs = 20;  ///< How soon to come back while a send or a publish waits for room.
+inline constexpr std::uint64_t kSlackMs = 20;  ///< How soon to come back while a publish waits for room (the replay does not wait on a timer: see Step::Ready in OnReplay).
 inline constexpr std::uint32_t kUnit = 244;  ///< The packet and unit size of the link (244 is what a Bluetooth link carries).
 
 /// The sizes of the link of the starter: the table's channels, message size and handlers, a stream window of 2, and the one parked reply of the default.
@@ -80,7 +80,7 @@ class Device {
   }
 
   /**
-   * One turn of the loop at time now: the link receives (the handlers run), the reading that is due is taken and published, a replay sends what it can, the link sends.
+   * One turn of the loop at time now: the link receives (the handlers run, a replay among them), the reading that is due is taken and published, the link sends.
    * Returns when to come back, in the caller's milliseconds (give it to Connection::wait); UINT64_MAX once the connection is closed.
    */
   std::uint64_t Step(std::uint64_t now) {
@@ -89,10 +89,9 @@ class Device {
     (void)conn_.pump(now);
     Sample(now);
     Publish(now);
-    if (replay_.active) ReplayPump();
-    std::uint64_t wake = std::min(conn_.pump(now), next_ms_);
-    if ((replay_.active || unsent_) && wake > now + kSlackMs) wake = now + kSlackMs;
-    return wake;
+    const std::uint64_t wake = std::min(conn_.pump(now), next_ms_);
+    // A publish that found no room is tried again at the next turn: a topic has no credit and no Step::Ready, its room is a queue slot. A blocked replay is not: it waits for its Ready.
+    return unsent_ ? std::min(wake, now + kSlackMs) : wake;
   }
 
   /// Ok, or why the service refused the link (a table of another link, no room in the handler table).
@@ -129,7 +128,7 @@ class Device {
     Say(Note::Kind::Configured, static_cast<std::int64_t>(asked), static_cast<std::int64_t>(use));
     return tpp::link::Status::Ok;
   }
-  /// ReplayReadings, all the steps of the call: the start (count 1 to 60, one replay at a time, the readings copied oldest first), a reply item that failed, and the end of the call.
+  /// ReplayReadings, all the steps: Start (count 1 to 60, one at a time, copied oldest first, sends what the credit allows), Ready (the credit is back: the rest; no timer), Failed and Ended.
   tpp::link::Status OnReplay(tpp::link::Incoming<ReplayReadingsRequest>& in, tpp::link::StreamReply<ReplayReadingsResponse> out) {
     using tpp::link::Step;
     if (in.step == Step::Failed) {  // a reply item or a grant failed for the host: the call ends with that status
@@ -154,7 +153,8 @@ class Device {
       replay_.end = n;
       replay_.active = true;
       Say(Note::Kind::ReplayStarted, count, n);
-    }
+      ReplayPump();
+    } else if (in.step == Step::Ready && replay_.active) ReplayPump();
     return tpp::link::Status::Ok;
   }
   /// Takes a reading when one is due: into the ring, and marked to be published when the session is open.
@@ -174,7 +174,7 @@ class Device {
     unsent_ = false;
     if (sent) Say(Note::Kind::Published, static_cast<std::int64_t>(total_) - 1, r.centi_celsius);
   }
-  /// Sends the items of the replay until the host has no room (WouldBlock: the next turn goes on), then ends the call with Ok. NotFound from either is the end of the call.
+  /// Sends the items of the replay until the host has no room (WouldBlock: Step::Ready goes on), then ends the call with Ok. NotFound from either is the end of the call.
   void ReplayPump() {
     tpp::link::Status st;
     while (replay_.at < replay_.end && (st = replay_.out.send(ReplayReadingsResponse{.reading = replay_.items[replay_.at]}))) ++replay_.at;
