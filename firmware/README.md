@@ -95,7 +95,11 @@ on `restart()`, the device restarts once with one try left.
 
 **The store** (`tpp::fw::Store` over `tpp/hw_store.h`): small values (at most 234 bytes, by a number) that survive a restart. No heap. After a power loss a value is the old
 one or the new one. Each has a version and a check value: `load` says `Value`, `Nothing`, `Damaged`, `Newer` or `Failed`, the caller keeps its default for all but the first, and
-`failures()` counts what went wrong. A full or damaged store never stops the board. Keys 1 to 63 are the library's, 64 and up the application's. The simulated store can lose
+`failures()` counts what went wrong. A full or damaged store never stops the board. Keys 1 to 63 are the library's, 64 and up the application's.
+**The store keeps room for the owner record, the settings and the hold time.** A key of an application is refused (`WouldBlock`) before that room is used; a value that is there may still be changed when it
+does not grow. A device whose store an older firmware filled starts as before; its claim is "not kept" until its application erases a value. On NVS the rule is 24 free entries for each page
+(`hw/esp-idf/store_room.h`). That makes the room **likely and not guaranteed**: Wi-Fi, Bluetooth and code that calls NVS itself share the partition and are not asked. Only a partition of its own would
+guarantee it. The numbers come from reading the source of NVS and a test on a computer, not from a board. The simulated store can lose
 its power at every flash step. On the ESP32-S3 it is NVS; the library never erases the partition, which Wi-Fi and Bluetooth use too.
 
 **The claim** (`Claim`, `ServeClaim`; off unless the program calls `Runner::claim_by`). A device that nobody has claimed waits in `Unclaimed` with its outputs safe and serves only the
@@ -103,13 +107,21 @@ command `claim`; every other method gets `FAILED_PRECONDITION`. In Safe it is th
 answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) is a **factory reset**: it erases the settings with their secrets, then the hold time, then the flag, and restarts. So a power loss
 leaves an owned device with default settings, and never a device with no owner and the secrets of the last one. If the settings cannot be erased, nothing changes and the device keeps its owner.
 **A claim always starts clean**, because an owner can get lost in other ways too (a damaged flag). The claim first reads the flag again: a device whose store failed only at the start keeps its owner and
-answers ALREADY_EXISTS. Then it erases the settings and the hold time, and then it writes the flag. When old settings are there and cannot be erased, the claim is refused with INTERNAL, "old settings not
+answers ALREADY_EXISTS. When it cannot be read then either, nothing is erased and the claim is "not kept". Otherwise it erases the settings and the hold time, and then it writes the flag. When old settings are there and cannot be erased, the claim is refused with INTERNAL, "old settings not
 erased". Until the flag is in the store, every setting has its default, for the application too, and a write or a reset answers FAILED_PRECONDITION, "the claim is not kept". While Unclaimed the
 application does not run: no `started()`, alarm, posted record, button or `settings_changed()`. No
 limit of writes applies. The keys of an application (from `kFirstAppKey` on) are not erased: they are its own to clear. "Erased" is what the store does: NVS marks a value as gone, and someone
 who reads the flash chip may still find the old bytes. For the hold: when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
 next restart, the device runs with the defaults, and the reply says so; another `claim` tries again. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
 calls later. Protection needs a secret and an encrypted link, which are not built.
+
+**When the owner is not known.** A flag that could not be read at the start says nothing about an owner. The device waits in Unclaimed, outputs safe, and reads the flag again by itself: after 5 s, then after
+10, 20, 40 s and so on, at most every 10 minutes, for as long as it runs. The looks are not counted as failures and not logged. When there is an owner, it goes on as the owner's device with its settings. Until
+then the button does nothing, because nobody can say what a hold would give away; a button that is still down when the owner is found must be pressed again. A **damaged** flag is no owner, as said above.
+
+**An owner record of a newer firmware** is an owner. An older firmware refuses the claim with FAILED_PRECONDITION, "owner of newer firmware", erases nothing, and says so in the log once. The device stays in
+Unclaimed: outputs safe, no application, the settings give their defaults. With the standard service it also answers `describe` (the life is `UNCLAIMED`), `supported`, `health` and `log_read`, as any owned device does;
+every other command gets FAILED_PRECONDITION. Install the newer firmware again, or hold the button: that is the factory reset. In Safe the button does nothing, as on every device.
 
 **Parts.** `AnalogSensor` (one ADC pin, millivolts), `Dimmer` (one PWM pin, 0 to 1000 per mille, 10 Hz to 40 kHz; also a motor driver's enable pin), `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
 **Wiring** is a table of `tpp::fw::Wire{part, pin, role, active, safe, needs_link}` (`active` defaults to High; `Button{wire, pull, debounce_ms}`).
@@ -209,7 +221,7 @@ the parts with no message in them (pin rules, commanded pins, log ring, fault co
   are refused no single write may lead out. When two settings depend on each other, a host must write them in an order in which each step is allowed. It is not asked about setting 19000. It may run before
   `started()`, and it may read the settings but not change them. **C++ only:** an application in C is not asked.
 - **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
-- **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too.
+- **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too (and what only tells, when a newer firmware wrote the owner).
 - `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event and a log line, at most one a minute; later failures are told together.
 
 ## Not in build 1

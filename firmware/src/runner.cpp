@@ -81,8 +81,12 @@ void Runner::take_records() {
 void Runner::library_record(const Record& record) { edge(record.what & 0xFFFFu); }
 
 void Runner::edge(std::size_t i) {
-  if (i >= nwatches_ || !app_runs()) return;
+  if (i >= nwatches_) return;
   ButtonWatch& w = watches_[i];
+  if (!app_runs()) {  // no alarm runs, so the pin is looked at after each of its edges, and once more when the hold ends
+    if (life_.state() == Life::Unclaimed && gate_->locked() && gate_->button().pin() == w.button->pin()) settled(i);
+    return;
+  }
   const std::uint64_t at = w.button->edge(now_);
   if (w.alarm != 0) alarms_.cancel(w.alarm);
   const auto id = alarms_.set(at, 0, Hook<std::uint64_t>([this, i](std::uint64_t) { settled(i); }));
@@ -95,7 +99,7 @@ void Runner::settled(std::size_t i) {
   w.alarm = 0;
   if (!w.button->settle()) return;
   if (gate_ != nullptr && gate_->button().pin() == w.button->pin()) gate_->pressed(w.button->pressed(), now_);
-  w.hook(w.button->pressed());
+  if (app_runs()) w.hook(w.button->pressed());
 }
 
 void Runner::feed() { (void)tpp_hw_watchdog_feed(); }

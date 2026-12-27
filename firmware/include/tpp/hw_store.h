@@ -18,6 +18,10 @@ extern "C" {
 
 /** The largest value in bytes. */
 #define TPP_HW_STORE_VALUE_MAX 240u
+/** The first key of an application. The keys below it are the library's (tpp/firmware/store.hpp). */
+#define TPP_HW_STORE_APP_KEY 64u
+/** How many values the library keeps at most: the settings, the owner record and the hold time of the claim. The store keeps room for them. */
+#define TPP_HW_STORE_LIBRARY_VALUES 3u
 /** The largest key; keys are the numbers 1 to this one. A number has one meaning for ever: it is never used again for something else. */
 #define TPP_HW_STORE_KEY_MAX 65535u
 
@@ -32,6 +36,8 @@ int32_t tpp_hw_store_get(uint32_t key, void *buffer, uint32_t *len);
  * Writes len bytes as the value of key; when it returns 0 the value is in flash. When the power goes in the middle, a later get gives the old value (or
  * NOT_FOUND when there was none) or the new one, never a mix, and no other key changes. WOULD_BLOCK when the store is full (the old value stays); IO when
  * the flash refuses; TOO_LARGE above TPP_HW_STORE_VALUE_MAX; UNSUPPORTED when the chip has none; INVALID_ARGUMENT for a NULL, a len of 0 or a bad key.
+ * For a key from TPP_HW_STORE_APP_KEY on the store is full earlier: WOULD_BLOCK when the value would take the room that the library's own values need, so that an
+ * application cannot make a claim impossible. A value that is there already may still be changed when it does not grow, also in a store that is too full already.
  */
 int32_t tpp_hw_store_put(uint32_t key, const void *bytes, uint32_t len);
 

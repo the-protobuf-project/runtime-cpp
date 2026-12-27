@@ -19,6 +19,7 @@ inline constexpr std::uint32_t kClaimMember = 18;            ///< The number of 
 inline constexpr std::uint32_t kClaimHandlers = 1;           ///< Handler entries that ServeClaim takes on the link (Limits::handlers).
 inline constexpr std::uint32_t kClaimMaxMessage = 31;        ///< The largest claim reply, in bytes (Limits::max_message is at least this).
 inline constexpr std::uint32_t kStatusAlreadyExists = 6;     ///< google.rpc.Code ALREADY_EXISTS: the device has an owner.
+inline constexpr std::uint32_t kStatusFailedPrecondition = 9;  ///< google.rpc.Code FAILED_PRECONDITION: a newer firmware wrote who owns the device.
 inline constexpr std::uint32_t kStatusInternal = 13;         ///< google.rpc.Code INTERNAL: the settings of an earlier owner could not be erased.
 
 /// What is read of an ExecuteCommandRequest: which member is set.
@@ -28,7 +29,7 @@ struct CommandHead {
 
 /// A ClaimReply inside an ExecuteCommandResponse.
 struct ClaimAnswer {
-  std::uint32_t status = 0;  ///< A google.rpc.Code: 0, kStatusAlreadyExists or kStatusInternal.
+  std::uint32_t status = 0;  ///< A google.rpc.Code: 0, kStatusAlreadyExists, kStatusFailedPrecondition or kStatusInternal.
   const char* text = "";     ///< For a person, at most 24 bytes.
 };
 

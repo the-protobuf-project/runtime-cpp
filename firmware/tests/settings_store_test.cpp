@@ -44,6 +44,7 @@ TEST(SettingsStore, APowerCutAtAnyStepLeavesTheOldValuesOrTheNew) {
 TEST(SettingsStore, AFullStoreSaysSoAndTheOldValueHolds) {
   Rig r;
   std::byte one{1};
+  sim::store_keep_room(false);  // an older firmware filled it
   for (std::uint32_t key = tpp::fw::kFirstAppKey; r.store.save(key, {&one, 1}).ok(); ++key) {
   }
   const Ending e = r.settings.write(kLevel, Signed(1));

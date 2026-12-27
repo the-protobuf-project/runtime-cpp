@@ -60,7 +60,8 @@ class DeviceService final : private RunnerListener {
   DeviceService& operator=(const DeviceService&) = delete;  ///< Not assignable.
   /// Serves ExecuteCommand over conn and listens to runner. After Runner::boot or before it, and before Runner::start. Ok, or why Link refused the service.
   link::Status bind(link::Connection conn, Runner& runner, Reach reach);
-  /// Answers the command claim with claim; while the device has no owner, in Safe too, every other command gets FAILED_PRECONDITION. Without it claim is "not supported here".
+  /// Answers the command claim with claim; while the device has no owner, in Safe too, every other command gets FAILED_PRECONDITION
+  /// (when a newer firmware wrote the owner, describe, supported, health and log_read are answered too). Without it claim is "not supported here".
   /// Before Runner::start; claim must outlive the service. The runner needs Runner::claim_by as well.
   void claim_by(Claim& claim) {
     claim_ = &claim;
@@ -166,6 +167,7 @@ class DeviceService final : private RunnerListener {
   bool store_waiting_ = false;                              ///< The event "store" was not sent yet.
   bool look_again_ = false;                                 ///< Posts were dropped in the last round: look at the watched pins once more.
   std::uint32_t refusals_ = 0;                              ///< Commands the radio rule refused.
+  bool locked_told_ = false;                                ///< The log says that a newer firmware wrote the owner.
   bool counted_ = false;                                    ///< This start is counted.
   bool began_ = false;                                      ///< The first round ran.
   bool open_ = false;                                       ///< The session is open.
