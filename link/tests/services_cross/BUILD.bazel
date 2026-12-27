@@ -1,0 +1,142 @@
+"""The mixed-language test of generated services: a C device and a Kotlin host, both from the generated files of one case, over UDP on 127.0.0.1."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//tools/bazel:defs.bzl", "tpp_c_library")
+load("//tools/bazel:language.bzl", "C_OPTS")
+load(":cases.bzl", "mixed_case", "thermo_dev_variant")
+
+package(default_visibility = ["//visibility:private"])
+
+# The hand-written messages of the cases, and their codec (pb.h: a message is a table of fields).
+tpp_c_library(
+    name = "payload",
+    srcs = ["src/pb.c"],
+    hdrs = [
+        "src/payload.h",
+        "src/pb.h",
+    ],
+    includes = ["src"],
+    deps = ["//link:headers"],
+)
+
+# The loop of the device, the same for every case.
+tpp_c_library(
+    name = "device_run",
+    srcs = ["src/device_run.c"],
+    hdrs = ["src/device_run.h"],
+    includes = ["src"],
+    deps = [
+        "//link",
+        "//link/drivers/udp",
+        "//link/hub",
+        "//link/platforms:os",
+    ],
+)
+
+# The case two_services_one_package: the files that protoc-gen-link writes for api=service, role=device (copies, see README.md).
+mixed_case(
+    name = "one_package",
+    case = "two_services_one_package",
+    device = ":device_one",
+    files = [
+        "acme/thermo/v1/Device.service.c",
+        "acme/thermo/v1/Device.service.h",
+        "acme/thermo/v1/Thermometer.service.c",
+        "acme/thermo/v1/Thermometer.service.h",
+        "link.table.c",
+        "link.table.h",
+    ],
+    jar = "host_one_deploy.jar",
+    members = [
+        "topic=acme.thermo.v1.Thermometer.PublishReading",
+        "call=acme.thermo.v1.Thermometer.ConfigureReporting",
+        "call=acme.thermo.v1.Thermometer.ReplayReadings",
+        "call=acme.thermo.v1.Device.ReportUptime",
+    ],
+    names = 4,
+    payload_headers = [
+        "src/acme/thermo/v1/device.pb.h",
+        "src/acme/thermo/v1/thermo.pb.h",
+    ],
+    plugin_case = "two_services_one_package_device",
+)
+
+tpp_c_library(
+    name = "thermo_dev",
+    testonly = True,
+    srcs = ["src/thermo_dev.c"],
+    hdrs = ["src/thermo_dev.h"],
+    includes = ["src"],
+    deps = [
+        ":one_package_generated",
+        "//link/platforms:os",
+    ],
+)
+
+cc_binary(
+    name = "device_one",
+    testonly = True,
+    srcs = ["src/device_one.c"],
+    conlyopts = C_OPTS,
+    deps = [
+        ":device_run",
+        ":one_package_generated",
+        ":payload",
+        ":thermo_dev",
+    ],
+)
+
+# The case two_services_two_packages: a Thermometer in acme.a.v1 and one in acme.b.v1, with the same short name.
+mixed_case(
+    name = "two_packages",
+    case = "two_services_two_packages",
+    device = ":device_two",
+    files = [
+        "acme/thermo_a.service.c",
+        "acme/thermo_a.service.h",
+        "acme/thermo_b.service.c",
+        "acme/thermo_b.service.h",
+        "link.table.c",
+        "link.table.h",
+    ],
+    jar = "host_two_deploy.jar",
+    members = [
+        "topic=acme.a.v1.Thermometer.PublishReading",
+        "call=acme.a.v1.Thermometer.ConfigureReporting",
+        "call=acme.a.v1.Thermometer.ReplayReadings",
+        "topic=acme.b.v1.Thermometer.PublishReading",
+        "call=acme.b.v1.Thermometer.ConfigureReporting",
+        "call=acme.b.v1.Thermometer.ReplayReadings",
+    ],
+    names = 6,
+    payload_headers = [
+        "src/acme/a/v1/thermo.pb.h",
+        "src/acme/b/v1/thermo.pb.h",
+    ],
+    plugin_case = "two_services_two_packages_device",
+)
+
+thermo_dev_variant(
+    name = "a_thermo_dev",
+    generated = ":two_packages_generated",
+    prefix = "a",
+)
+
+thermo_dev_variant(
+    name = "b_thermo_dev",
+    generated = ":two_packages_generated",
+    prefix = "b",
+)
+
+cc_binary(
+    name = "device_two",
+    testonly = True,
+    srcs = ["src/device_two.c"],
+    conlyopts = C_OPTS,
+    deps = [
+        ":a_thermo_dev",
+        ":b_thermo_dev",
+        ":device_run",
+        ":two_packages_generated",
+    ],
+)

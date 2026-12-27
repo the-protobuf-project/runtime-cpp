@@ -1,0 +1,6 @@
+/* The payload types of thermo.proto (package acme.thermo.v1): the hand-written messages of payload.h stand in for nanopb. */
+#ifndef ACME_THERMO_V1_THERMO_PB_H
+#define ACME_THERMO_V1_THERMO_PB_H
+#include "payload.h"
+PAYLOAD_THERMOMETER(acme_thermo_v1)
+#endif
