@@ -35,10 +35,10 @@ link::Status ServeClaim(const link::Connection& conn, Claim& claim, const Runner
   if (!conn.open()) return link::Status::BadState;
   constexpr link::Method<CommandHead, ClaimAnswer> kMethod{.id = kExecuteCommandId, .channel = kExecuteCommandChannel};
   return conn->serve(kMethod, [&claim, &runner](const CommandHead& q, link::Reply<ClaimAnswer> reply) -> link::Status {
-    const Life life = runner.life();
+    const bool owned = runner.life() != Life::Unclaimed && claim.claimed();  // in Safe too
     link::Status st;
-    if (life != Life::Safe && q.member == kClaimMember) st = reply.ok(AnswerClaim(claim));
-    else st = reply.fail(life == Life::Unclaimed ? link::Rpc::FailedPrecondition : link::Rpc::Unimplemented);
+    if (q.member == kClaimMember) st = reply.ok(AnswerClaim(claim));
+    else st = reply.fail(owned ? link::Rpc::Unimplemented : link::Rpc::FailedPrecondition);
     return st.ok() ? st : link::Status(link::Status::Busy);
   });
 }

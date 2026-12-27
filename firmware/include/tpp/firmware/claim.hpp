@@ -35,6 +35,8 @@ class Claim final : public ClaimGate {
   ClaimResult claim();
   /// The hold time now, in milliseconds: the stored setting, or the default when there is none or it is out of range.
   std::uint32_t hold_ms();
+  /// How many times the store failed since the start (Store::failures), for the health reply.
+  std::uint32_t failures() const { return store_.failures(); }
   /// Keeps another hold time in the store; InvalidArgument outside the range, else what the store said.
   link::Status set_hold_ms(std::uint32_t ms);
 

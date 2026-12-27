@@ -121,7 +121,7 @@ TEST(Claim, AnUnclaimedDeviceSleepsAndRunsNothingOfTheApplication) {
   EXPECT_GT(r->runner.run_due(r->now), r->now);  // the alarm that is due does not keep it awake
 }
 
-TEST(Claim, SafeComesFirstAndRefusesTheClaim) {
+TEST(Claim, SafeWithNoOwnerAnswersOnlyTheClaimAndStaysSafe) {
   sim::reset();
   Up().reset();
   for (int i = 0; i < 3; ++i) {
@@ -130,9 +130,16 @@ TEST(Claim, SafeComesFirstAndRefusesTheClaim) {
   }
   auto r = Up();
   ASSERT_EQ(r->runner.life(), Life::Safe);
-  EXPECT_EQ(r->Ask({0x92, 0x01, 0x00}), Rpc::Unimplemented);
-  EXPECT_EQ(r->runner.life(), Life::Safe);
-  EXPECT_FALSE(sim::store_has(tpp::fw::kKeyOwner));
+  EXPECT_EQ(r->Ask({0x0A, 0x00}), Rpc::FailedPrecondition);
+  EXPECT_EQ(r->Switch(true), Rpc::FailedPrecondition);
+  EXPECT_EQ(r->Claim(), 0);
+  EXPECT_TRUE(sim::store_has(tpp::fw::kKeyOwner));
+  r->For(100);
+  EXPECT_EQ(r->runner.life(), Life::Safe);  // the claim is no way out of Safe
+  EXPECT_EQ(r->app.started_runs, 0);
+  EXPECT_EQ(r->Claim(), 6);
+  EXPECT_EQ(r->Ask({0x0A, 0x00}), Rpc::Unimplemented);
+  EXPECT_EQ(r->Switch(true), Rpc::Unimplemented);
 }
 
 TEST(Claim, ADeviceWithoutTheOptionIsAsInBuildOneAndNeverTouchesTheStore) {

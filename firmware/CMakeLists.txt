@@ -49,7 +49,7 @@ endif()
 # The library: C++20 without exceptions or RTTI, no heap. It calls tpp_hw_* and tpp_os_*, which the hw implementation and the OS port of the build define.
 add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/counts.cpp src/dimmer.cpp src/life.cpp src/log_ring.cpp src/parts.cpp src/pin_desk.cpp src/pin_rules.cpp src/retained.cpp src/rgb_led.cpp src/runner.cpp src/runner_life.cpp src/wiring.cpp)
 target_sources(tpp_firmware PRIVATE src/app_c.cpp) # the C interface, tpp/firmware/app.h
-target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/runner_claim.cpp src/store.cpp)
+target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/pin_memory.cpp src/runner_claim.cpp src/store.cpp)
 target_include_directories(tpp_firmware PUBLIC include "${TPP_REPO_ROOT}")
 target_compile_features(tpp_firmware PUBLIC cxx_std_20)
 target_compile_options(tpp_firmware PRIVATE -fno-exceptions -fno-rtti)

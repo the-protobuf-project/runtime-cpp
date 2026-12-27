@@ -33,8 +33,8 @@ struct ClaimAnswer {
 
 /// Runs a claim and gives the answer for the host.
 ClaimAnswer AnswerClaim(Claim& claim);
-/// Serves the claim on conn. Unclaimed: the claim is taken, any other command is FailedPrecondition. Later: a claim is answered ALREADY_EXISTS, any
-/// other command is Unimplemented. In Safe everything is Unimplemented. Ok, or why Link refused the handler. claim and runner must outlive the link.
+/// Serves the claim on conn. Without an owner the claim is taken and any other command is FailedPrecondition; later a claim is answered ALREADY_EXISTS and any
+/// other command is Unimplemented. In Safe it is the same, and the device stays in Safe after the claim. Ok, or why Link refused the handler. claim and runner must outlive the link.
 link::Status ServeClaim(const link::Connection& conn, Claim& claim, const Runner& runner);
 
 }  // namespace tpp::fw

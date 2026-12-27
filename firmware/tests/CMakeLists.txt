@@ -45,7 +45,11 @@ endforeach()
 tpp_firmware_test(app_c_test)
 target_sources(firmware_app_c_test PRIVATE app_c_owner.c)
 
-foreach(t store_test claim_test claim_store_test)  # the store and the claim
+foreach(t store_test claim_test claim_store_test claim_hold_test)  # the store and the claim
+  tpp_firmware_test(${t})
+endforeach()
+
+foreach(t close_test refused_wiring_test early_session_test drop_test pads_test pwm_range_test)  # what an independent review found
   tpp_firmware_test(${t})
 endforeach()
 

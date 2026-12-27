@@ -1,6 +1,7 @@
 // runner_life.cpp: the life of the device inside the runner: Boot (outputs first), Check, the moves on Link's events, the safe levels and the deadlines.
 #include <algorithm>
 
+#include "tpp/firmware/pin_memory.hpp"
 #include "tpp/firmware/runner.hpp"
 
 namespace tpp::fw {
@@ -38,7 +39,8 @@ bool Runner::away_from_safe() const {
 link::Status Runner::boot(std::uint64_t now) {
   if (booted_) return link::Status::BadState;
   now_ = now;
-  const int32_t first = drive_safe(true, true);  // before anything else: the pins are safe from here on
+  DriveRememberedPins(wiring_);                  // before anything else: a crash may have left a commanded pin driven
+  const int32_t first = drive_safe(true, true);  // and the outputs of the wiring: the pins are safe from here on
   tpp_hw_reset reason = TPP_HW_RESET_UNKNOWN;
   if (tpp_hw_reset_reason(&reason) != TPP_LINK_OK) reason = TPP_HW_RESET_UNKNOWN;
   boot_info_ = crash_.boot(reason);
@@ -80,14 +82,18 @@ link::Status Runner::restart(std::uint64_t now) {
   return link::Status::from_c(tpp_hw_restart());
 }
 
+void Runner::enter_running() {
+  safe_at_ = UINT64_MAX;
+  go(Life::Running);
+  up_(now_);
+}
+
 void Runner::link_event(const link::Event& event) {
   const Life life = life_.state();
   if (event.code == link::Ev::Open) session_ = true;
   if (event.code == link::Ev::Lost) session_ = false;
   if (event.code == link::Ev::Open && (life == Life::LinkWait || life == Life::LinkLost)) {
-    safe_at_ = UINT64_MAX;
-    go(Life::Running);
-    up_(now_);
+    enter_running();
   } else if (event.code == link::Ev::Lost && life == Life::Running) {
     go(Life::LinkLost);
     safe_at_ = now_ + opt_.safe_after_ms;

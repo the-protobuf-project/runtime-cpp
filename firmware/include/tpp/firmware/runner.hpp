@@ -17,21 +17,12 @@
 #include "tpp/firmware/hook.hpp"
 #include "tpp/firmware/life.hpp"
 #include "tpp/firmware/listener.hpp"
-#include "tpp/firmware/parts.hpp"
 #include "tpp/firmware/retained.hpp"
+#include "tpp/firmware/runner_types.hpp"
 #include "tpp/firmware/wiring.hpp"
 #include "tpp/link.hpp"
 
 namespace tpp::fw {
-
-/// The times of the runner, in milliseconds. The defaults are the first values of the design, [assumed] until a board has run them.
-struct RunnerOptions {
-  std::uint32_t safe_after_ms = 5000;        ///< After the link has been lost this long, outputs that need the link go to their safe level.
-  std::uint32_t watchdog_ms = 8000;          ///< The watchdog time of one pass; the watchdog is armed for the pass and stopped before the wait.
-  std::uint32_t latency_ms = 50;             ///< Longest wait on Link's own wait when records may be posted (Link's wait cannot be woken by a post). Development only.
-  std::uint32_t healthy_ms = kHealthyMs;     ///< Running this long without a crash clears the crash count.
-  std::uint32_t safe_retry_ms = 3600000;     ///< In Safe, after this long the device restarts once, with one more try allowed.
-};
 
 /// The runner: parts to start, a wiring table, alarms, posted records, the life of the device and the Connection to pump. Not copyable; one per program.
 class Runner {
@@ -48,10 +39,13 @@ class Runner {
   Runner& operator=(const Runner&) = delete;  ///< Not assignable.
 
   /// Says which part is on which pin and the safe level of each output; the table must outlive the runner. InvalidArgument for a table that WiringValid refuses. Before boot().
+  /// The table is kept also when it is refused. When wire() or add() fails, an entry must still call boot() and then stop (no link, no start()): boot() puts every output
+  /// of the table that the chip accepts at its safe level, so a mistake in the wiring leaves no output as it was.
   link::Status wire(std::span<const Wire> wiring);
   /// Adds a part that start() will start; WouldBlock when kMaxParts are added already.
   link::Status add(Part& part);
-  /// Sets the Connection that run_due pumps and run() waits on, and takes its events (the session opened or was lost). BadState for a closed one.
+  /// Sets the Connection that run_due pumps and run() waits on, and takes its events (the session opened or was lost). BadState for a closed one. A session of the
+  /// Connection before ends here, as lost. When the program closes the Connection itself, Link raises no event: the next round then treats the session as lost.
   link::Status attach(link::Connection conn);
   /// Sets what start() calls on leaving Check: the application's started().
   void on_start(Hook<std::uint64_t> hook) { start_ = hook; }
@@ -72,7 +66,7 @@ class Runner {
   /// The times this runner was made with.
   const RunnerOptions& options() const { return opt_; }
 
-  /// The first act of a device: every output of the wiring is set up at its safe level in one action, then the reset reason and the crash count are read, and
+  /// The first act of a device: the pins that commands drove before a crash (pin_memory.hpp) and every output of the wiring go to their safe level, each in one action and whatever happens to the others, then the reset reason and the crash count are read, and
   /// the state is Check, or Safe when the crash loop rule says so. A board calls it before anything else; start() calls it when it was not. The first failure of hw, or Ok.
   link::Status boot(std::uint64_t now);
   /// Check: starts every part (not in Safe), arms the watches, and leaves Check for LinkWait, where the application's started() runs (not in Safe). The first failure of a part, or Ok.
@@ -83,6 +77,8 @@ class Runner {
   const LifeMachine& machine() const { return life_; }
   /// True when commands may be served: the session is open and the device is Running. In Safe, and before the start, it is false.
   bool serving() const { return life_.state() == Life::Running; }
+  /// True when the claim is on and the device has no owner, in whatever state it is: then it answers only the claim, in Safe too.
+  bool needs_owner() const { return gate_ != nullptr && !gate_->claimed(); }
   /// What Boot learned: the reset reason and the crash count.
   const BootInfo& boot_info() const { return boot_info_; }
   /// Ends the program for a restart: the state is Boot and the chip restarts. In Safe one more try is allowed first (the count becomes kCrashLimit - 1).
@@ -122,29 +118,31 @@ class Runner {
   std::uint64_t rounds() const { return rounds_.load(std::memory_order_relaxed); }
 
  private:
-  /// One watched button: the part, what is told to, and the alarm that ends its settling time.
-  struct Watch {
-    Button* button = nullptr;  ///< The part.
-    Hook<bool> hook;           ///< Called with the debounced state when it changes.
-    AlarmId alarm = 0;         ///< The alarm of the settling time that runs now, or 0.
-  };
   /// Puts a record in the queue and wakes the signal.
   link::Status put(const Record& record, bool from_isr);
   /// Takes the records that wait and gives each to the watches or the application.
   void take_records();
   /// A record of the library: a change of a watched pin.
   void library_record(const Record& record);
+  /// The pin of watch i may have changed: starts its settling time again.
+  void edge(std::size_t i);
   /// The settling time of watch i is over.
   void settled(std::size_t i);
   /// The Connection raised an event: Open or Lost move the life machine.
   void link_event(const link::Event& event);
+  /// Tells an event of the link to the life and then to the listener.
+  void tell(const link::Event& event);
+  /// A session whose Connection the program closed is lost: Link itself says nothing then.
+  void check_link();
+  /// LinkWait or LinkLost ends: the session is open, the device is Running, and the application hears of it.
+  void enter_running();
   /// Moves the life machine and notes the state in the retained block.
   void go(Life to);
   /// Puts the outputs of the wiring at their safe level: all of them, or those that need the link; by a new setup (Boot) or by a write.
   int32_t drive_safe(bool all, bool setup);
   /// True when an output that needs the link is not at its safe level.
   bool away_from_safe() const;
-  /// Ends Check, or Unclaimed: LinkWait and the application's started(); or Unclaimed when the claim is on and the device has no owner.
+  /// Ends Check, or Unclaimed: LinkWait and the application's started(), and Running when the session is open already; or Unclaimed when the claim is on and the device has no owner.
   void enter_link_wait(std::uint64_t now);
   /// Leaves Unclaimed when a claim came, and gives the claim up when the button was held; when to come back.
   std::uint64_t service_claim(std::uint64_t now);
@@ -161,7 +159,7 @@ class Runner {
   std::span<const Wire> wiring_;            ///< The wiring table.
   Part* parts_[kMaxParts]{};                ///< The parts to start.
   std::size_t nparts_ = 0;                  ///< How many.
-  Watch watches_[kMaxWatches];              ///< The watched buttons.
+  ButtonWatch watches_[kMaxWatches];        ///< The watched buttons.
   std::size_t nwatches_ = 0;                ///< How many.
   AlarmTable alarms_;                       ///< The alarms.
   LifeMachine life_;                        ///< The life of the device.
@@ -179,11 +177,13 @@ class Runner {
   std::atomic<std::uint64_t> posted_{0};    ///< Records put.
   std::uint64_t taken_ = 0;                 ///< Records taken.
   std::atomic<std::uint32_t> dropped_{0};   ///< Records a full queue dropped.
+  std::uint32_t drops_seen_ = 0;            ///< The drops after which the buttons were looked at.
   tpp_os_signal signal_{};                  ///< What run() sleeps on when the transport has no wait.
   bool signal_ok_ = false;                  ///< The signal was made.
   std::atomic<bool> stop_{false};           ///< True asks run() to end.
   std::atomic<std::uint64_t> rounds_{0};    ///< Rounds done.
   std::uint64_t now_ = 0;                   ///< The time of the last round.
+  std::uint64_t gap_ = 0;                   ///< The time between the last two rounds.
   std::uint64_t healthy_at_ = UINT64_MAX;   ///< When the crash count is cleared.
   std::uint64_t safe_at_ = UINT64_MAX;      ///< When the outputs that need the link go safe after a lost link.
   std::uint64_t ping_at_ = UINT64_MAX;      ///< When the next PING is due (only while an output is away from safe).

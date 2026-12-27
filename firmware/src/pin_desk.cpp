@@ -1,6 +1,8 @@
 // pin_desk.cpp: the pin commands over tpp/hw.h, each after the pin rules.
 #include "tpp/firmware/pin_desk.hpp"
 
+#include "tpp/firmware/pin_memory.hpp"
+
 namespace tpp::fw {
 namespace {
 constexpr Ending kNotSetUp{code::kFailedPrecondition, "set the pin up first"};  ///< The pin has no row.
@@ -50,6 +52,7 @@ Ending PinDesk::setup(std::int32_t pin, tpp_hw_pin_mode mode, std::uint8_t safe)
   row->pin = static_cast<std::int8_t>(pin);
   row->output = mode == TPP_HW_PIN_OUTPUT || mode == TPP_HW_PIN_OUTPUT_OPEN_DRAIN;
   row->safe = row->level = safe;
+  RememberPin(p, row->output, safe);  // before a write can drive it away from its safe level: a crash must not leave it there
   return {};
 }
 

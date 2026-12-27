@@ -13,9 +13,8 @@ Runner::Runner(const RunnerOptions& options) : opt_(options) {
 Runner::~Runner() { tpp_os_signal_deinit(&signal_); }
 
 link::Status Runner::wire(std::span<const Wire> wiring) {
-  if (!WiringValid(wiring)) return link::Status::InvalidArgument;
-  wiring_ = wiring;
-  return link::Status();
+  wiring_ = wiring;  // also a table that is refused: boot() still puts its outputs safe
+  return WiringValid(wiring) ? link::Status() : link::Status(link::Status::InvalidArgument);
 }
 
 link::Status Runner::add(Part& part) {
@@ -26,16 +25,23 @@ link::Status Runner::add(Part& part) {
 
 link::Status Runner::attach(link::Connection conn) {
   if (!conn.open()) return link::Status::BadState;
+  if (session_) tell(link::Event{link::Ev::Lost, 0});  // the session of the connection before
   conn_ = conn;
-  return conn->on_event([this](const link::Event& event) {
-    link_event(event);
-    if (listener_ != nullptr) listener_->link_event(event);
-  });
+  return conn->on_event([this](const link::Event& event) { tell(event); });
+}
+
+void Runner::tell(const link::Event& event) {
+  link_event(event);
+  if (listener_ != nullptr) listener_->link_event(event);
+}
+
+void Runner::check_link() {
+  if (session_ && !conn_.open()) tell(link::Event{link::Ev::Lost, 0});  // Link has no reason code for a close of our own side
 }
 
 link::Status Runner::watch(Button& button, Hook<bool> hook) {
   if (nwatches_ >= kMaxWatches) return link::Status::WouldBlock;
-  watches_[nwatches_++] = Watch{&button, hook, 0};
+  watches_[nwatches_++] = ButtonWatch{&button, hook, 0};
   posts_expected_ = true;
   return link::Status();
 }
@@ -64,12 +70,19 @@ void Runner::take_records() {
     else if ((r.what & kLibraryRecord) != 0) library_record(r);
     else if (app_runs()) record_(r);  // the application is not started in Safe or while Unclaimed
   }
+  if (const std::uint32_t drops = dropped_posts(); drops != drops_seen_) {  // the newest change of a button may be among them: look at each pin again
+    drops_seen_ = drops;
+    for (std::size_t i = 0; i < nwatches_; ++i) {
+      if (watches_[i].alarm == 0) edge(i);  // one that settles now is looked at anyway, and a queue that stays full must not put it off
+    }
+  }
 }
 
-void Runner::library_record(const Record& record) {
-  const std::size_t i = record.what & 0xFFFFu;
+void Runner::library_record(const Record& record) { edge(record.what & 0xFFFFu); }
+
+void Runner::edge(std::size_t i) {
   if (i >= nwatches_ || !app_runs()) return;
-  Watch& w = watches_[i];
+  ButtonWatch& w = watches_[i];
   const std::uint64_t at = w.button->edge(now_);
   if (w.alarm != 0) alarms_.cancel(w.alarm);
   const auto id = alarms_.set(at, 0, Hook<std::uint64_t>([this, i](std::uint64_t) { settled(i); }));
@@ -78,7 +91,7 @@ void Runner::library_record(const Record& record) {
 }
 
 void Runner::settled(std::size_t i) {
-  Watch& w = watches_[i];
+  ButtonWatch& w = watches_[i];
   w.alarm = 0;
   if (!w.button->settle()) return;
   if (gate_ != nullptr && gate_->button().pin() == w.button->pin()) gate_->pressed(w.button->pressed(), now_);
@@ -89,9 +102,11 @@ void Runner::feed() { (void)tpp_hw_watchdog_feed(); }
 
 std::uint64_t Runner::run_due(std::uint64_t now) {
   if (restarting_) return UINT64_MAX;
+  gap_ = now > now_ ? now - now_ : 0;
   now_ = now;
   rounds_.fetch_add(1, std::memory_order_relaxed);
   const bool wd = booted_ && tpp_hw_watchdog_start(opt_.watchdog_ms) == TPP_LINK_OK;  // armed for this pass only
+  check_link();
   take_records();
   feed();
   service_deadlines(now);
@@ -105,7 +120,8 @@ std::uint64_t Runner::run_due(std::uint64_t now) {
   next = std::min({next, app_runs() ? alarms_.next() : UINT64_MAX, next_deadline()});
   if (listener_ != nullptr) next = std::min(next, listener_->next());
   if (wd_stuck_) next = std::min<std::uint64_t>(next, now + opt_.watchdog_ms / 2u);
-  return taken_ < posted_.load(std::memory_order_acquire) ? now : next;
+  const bool closed = session_ && !conn_.open();  // a handler or an alarm closed the link in this round: the next one says so
+  return closed || taken_ < posted_.load(std::memory_order_acquire) ? now : next;
 }
 
 void Runner::run() {
