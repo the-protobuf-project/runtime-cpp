@@ -23,6 +23,9 @@ enum class Life : std::uint8_t {
 /// The name of a state, for logs and tests ("Boot", "Check", "Unclaimed", "LinkWait", "Running", "LinkLost", "Safe"); "?" for a number that is no state.
 const char* LifeName(Life state);
 
+/// True in the states in which the application runs: from started() on, with a link or without one.
+constexpr bool AppRuns(Life state) { return state == Life::LinkWait || state == Life::Running || state == Life::LinkLost; }
+
 /// True when the design has a move from one state to another: Boot to Check or Safe, Check to Unclaimed, LinkWait or Safe, Unclaimed to LinkWait, LinkWait to Running, Running to LinkLost,
 /// LinkLost to Running, and from every state to Boot (a restart). Nothing else, and no move to the same state.
 bool CanMove(Life from, Life to);

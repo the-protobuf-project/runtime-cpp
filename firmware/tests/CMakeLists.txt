@@ -44,8 +44,16 @@ endforeach()
 # The C interface: the test and the owner's half of it, which is C.
 tpp_firmware_test(app_c_test)
 target_sources(firmware_app_c_test PRIVATE app_c_owner.c)
+tpp_firmware_test(app_c_parts_test)
+target_sources(firmware_app_c_parts_test PRIVATE app_c_parts_owner.c)
+tpp_firmware_test(app_c_settings_test)
+target_sources(firmware_app_c_settings_test PRIVATE app_c_settings_owner.c)
 
 foreach(t store_test claim_test claim_store_test claim_hold_test)  # the store and the claim
+  tpp_firmware_test(${t})
+endforeach()
+
+foreach(t pin_desk_analog_test settings_test settings_store_test settings_allowed_test settings_fault_test settings_doubt_test claim_clean_test write_budget_test write_time_test)  # the analog and PWM pins of commands, the settings
   tpp_firmware_test(${t})
 endforeach()
 

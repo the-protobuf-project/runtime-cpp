@@ -100,8 +100,15 @@ its power at every flash step. On the ESP32-S3 it is NVS; the library never eras
 
 **The claim** (`Claim`, `ServeClaim`; off unless the program calls `Runner::claim_by`). A device that nobody has claimed waits in `Unclaimed` with its outputs safe and serves only the
 command `claim`; every other method gets `FAILED_PRECONDITION`. In Safe it is the same: with no owner only the claim is answered, it is taken, and the device stays in Safe. A claim over any transport stores the owner flag and the device goes on to LinkWait; a second claim is
-answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) erases the flag and restarts; when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
-next restart and the reply says so. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
+answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) is a **factory reset**: it erases the settings with their secrets, then the hold time, then the flag, and restarts. So a power loss
+leaves an owned device with default settings, and never a device with no owner and the secrets of the last one. If the settings cannot be erased, nothing changes and the device keeps its owner.
+**A claim always starts clean**, because an owner can get lost in other ways too (a damaged flag). The claim first reads the flag again: a device whose store failed only at the start keeps its owner and
+answers ALREADY_EXISTS. Then it erases the settings and the hold time, and then it writes the flag. When old settings are there and cannot be erased, the claim is refused with INTERNAL, "old settings not
+erased". Until the flag is in the store, every setting has its default, for the application too, and a write or a reset answers FAILED_PRECONDITION, "the claim is not kept". While Unclaimed the
+application does not run: no `started()`, alarm, posted record, button or `settings_changed()`. No
+limit of writes applies. The keys of an application (from `kFirstAppKey` on) are not erased: they are its own to clear. "Erased" is what the store does: NVS marks a value as gone, and someone
+who reads the flash chip may still find the old bytes. For the hold: when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
+next restart, the device runs with the defaults, and the reply says so; another `claim` tries again. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
 calls later. Protection needs a secret and an encrypted link, which are not built.
 
 **Parts.** `AnalogSensor` (one ADC pin, millivolts), `Dimmer` (one PWM pin, 0 to 1000 per mille, 10 Hz to 40 kHz; also a motor driver's enable pin), `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
@@ -128,9 +135,11 @@ A method the application does not have is simply not bound, so Link answers `UNI
 
 ## An application in C
 
-`tpp/firmware/app.h` (C11) is a thin C interface over the same library: `tpp_fw_led_*` for both kinds of LED and `tpp_fw_runner_*` for alarms, posted records, the life and a
-restart. The C side has handles, never storage. A generated App in C++ passes the calls on, with `tpp/firmware/app_c.hpp`: a new part adds a `CHandle` there and its functions
-in `app.h`. The button has no C interface yet.
+`tpp/firmware/app.h` (C11) is a thin C interface over the same library: `tpp_fw_led_*` for both kinds of LED, `tpp_fw_button_*`, `tpp_fw_analog_*`, `tpp_fw_dimmer_*`, and
+`tpp_fw_runner_*` for alarms, posted records, the life and a restart. The C side has handles, never storage. A generated App in C++ passes the calls on, with
+`tpp/firmware/app_c.hpp`: a new part adds a `CHandle` there and its functions in `app.h`. The generated App calls the owner's `NAME_pressed` and `NAME_released` for each button NAME.
+Settings are read by name with `tpp_fw_number_setting_get`, `tpp_fw_flag_setting_get` and `tpp_fw_bytes_setting_get`, and the App calls the owner's `settings_changed`. A C application
+cannot refuse a setting (`settings_allowed`): that is for C++ only.
 
 ## hw.h
 
@@ -146,6 +155,7 @@ in `app.h`. The button has no C interface yet.
 | `tpp_hw_watchdog_feed()` | Feeds it. |
 | `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
 
+`tpp/hw_analog.h` has the analog functions: `tpp_hw_adc_read_mv`, `tpp_hw_pwm_setup`, `tpp_hw_pwm_write`, and `tpp_hw_pwm_stop`, which gives a channel back.
 `tpp/hw_store.h` has the store: `tpp_hw_store_get`, `tpp_hw_store_put`, `tpp_hw_store_erase`. A chip that has no store can leave it out: a program that uses no `Store` never calls it.
 
 Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, identity, update.
@@ -171,19 +181,41 @@ A part is one class on top of `tpp/hw.h`; it knows no runner and no Link. The pa
 `device_service: true` in `firmware.yaml`. Its sources are compiled **in the project** (CMake: `tpp::firmware_device`), because they need the project's nanopb messages and Link table;
 the parts with no message in them (pin rules, commanded pins, log ring, fault counters) are in the library and tested here. The whole is tested in `examples/bench` of the firmware repository.
 
-- **Answered:** `describe`, `supported`, `health`, `log_read`, `log_level`, `restart`, `pin_setup`, `pin_write`, `pin_read`, `pin_watch`, `batch`. Settings, analog and PWM answer
-  "not supported here" in their own reply. A command that the firmware has never heard of gets the reply `unknown`. To add a command: one row in `device/src/device_rules.hpp` and one line in `device_steps.hpp`.
+- **Answered:** `describe`, `supported`, `health`, `log_read`, `log_level`, `restart`, `pin_setup`, `pin_write`, `pin_read`, `pin_watch`, `analog_read`, `pwm_write`, `batch`,
+  and `setting_list`, `setting_read`, `setting_write`, `settings_reset` when the program has settings. A command that this device cannot do (no settings, a board with no ADC or PWM) answers
+  "not supported here" in its own reply, and `supported` says so. A command that the firmware has never heard of gets the reply `unknown`. To add a command: one row in `device/src/device_rules.hpp` and one line in `device_steps.hpp`.
 - **Published:** `started` once for each start, `pin_changed` for a watched pin, `fault` for a part whose last hardware call failed and for dropped posts. The topic is best effort: an event that finds no room waits, and only the newest level of a pin is kept.
 - **Pins:** a pin the chip does not have, one the board needs (`boards/NAME/pins.yaml`), one that a part uses, and every pin without `pins: open` is refused, on the device, for each command.
   A commanded output goes back to its safe level when its hold ends, when the link has been lost for `safe_after`, and before a restart by command.
+- **Analog and PWM:** `pin_setup` first, under the same pin rules, and only on a pin that the board's table gives an ADC or a PWM. `pwm_hz` is 10 to 40000, and 0 means 1000. A PWM output starts
+  at its safe level and goes back to it exactly when a digital output does; a crash is covered by the same note (`pin_memory.hpp`). The four PWM channels are shared with the dimmers: with none
+  free, `pin_setup` answers RESOURCE_EXHAUSTED and the pin stays as it was. A pin that is set up for something else gives its channel back.
+- **Settings** (`settings.hpp`): a table of rows, one for each field of the product's message `Settings`, over `Store`. OK means that the value is in the flash. An unknown number is NOT_FOUND, a
+  wrong type INVALID_ARGUMENT, a value outside its range OUT_OF_RANGE, a full store RESOURCE_EXHAUSTED, a store that fails INTERNAL. After an error of the chip the store is read again: a value that is there after all is a normal change with OK. With "the
+  store failed" the old value holds. With "maybe done: store failed" the store could not be read either: the program goes on with the old value, and the flash has the old one or the new one. The next
+  read or write that reaches the store finds out, and a new value is then told as a change. In every other case the old value holds. A record of a newer firmware is kept: reads
+  give the defaults with FAILED_PRECONDITION, "kept by newer firmware", writes are refused with the same words, and only a reset replaces it. A damaged record answers DATA_LOSS with
+  the default, until the next write or reset repairs it. A secret row can be written and is never told: no reply, no event, no log line. With the claim on, setting 19000 is the hold time of its button.
+  The owner flag is no setting, and a reset leaves it. A reset always works, also on a record of a newer firmware. It erases two values, the product's settings and the hold time: cut between them it answers "reset only in part", and the next one finishes it.
+  **Taking `INPUT_ONLY` off a field in an update makes the secret that is stored readable:** give the new field another number. An equal value writes nothing.
+- **How often settings are written** (`write_budget.hpp`): each write takes one from an allowance before the flash is touched, and so does a reset, also when there is a hold time. There are 16, and one
+  comes back each minute. With none left the answer is RESOURCE_EXHAUSTED, "wait: one write a minute", and the old value holds. The claim and its button never need one. What did not touch the flash
+  costs nothing: an equal value, a refused one, a full store, a store that does not answer. An error in the middle of a write is paid. What is left, and how much of the minute has passed, is noted in
+  bytes 64 to 71 of the retained block. So a restart by command or a crash hands out nothing, and the running time of a device that restarts or wakes often adds up (a restart without notice loses at
+  most 10 s of it; the time asleep does not count). After a power loss there are 16 again. **A chip that gives fewer than 72 bytes cannot carry the note:** there a
+  start has none and gets one a minute, unless the power came on or the reset pin was pulled. Tried on the simulated chip only.
+- **`settings_allowed(next)`** of the application may refuse a combination that no range can say (`Settings::allow_by`): FAILED_PRECONDITION, and nothing is written. It is asked about a write, and
+  at the start about what the store holds; stored values that it refuses give every setting its default. **It must allow the defaults:** a reset is not asked about and always works, and from defaults that
+  are refused no single write may lead out. When two settings depend on each other, a host must write them in an order in which each step is allowed. It is not asked about setting 19000. It may run before
+  `started()`, and it may read the settings but not change them. **C++ only:** an application in C is not asked.
 - **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
-- **In Safe** the device still answers everything but the pin commands. With the claim on and no owner it answers only `claim`, in Safe too.
-- `health.store_failures` is the count of the store of the claim; without the claim it is 0.
+- **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too.
+- `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event and a log line, at most one a minute; later failures are told together.
 
 ## Not in build 1
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
-- Hold time and `max_hold`; the state Updating; the settings commands of the device service (the store is there).
+- Hold time and `max_hold`; the state Updating.
 - A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not

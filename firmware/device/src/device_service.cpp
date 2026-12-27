@@ -50,6 +50,7 @@ void DeviceService::link_event(const link::Event& event) {
 
 void DeviceService::round(std::uint64_t now) {
   if (!began_) begin(now);
+  if (settings_ != nullptr) settings_->clock(now);  // gives flash writes back, before a restart notes how many are left
   if (now >= restart_at_) {
     (void)runner_->restart(now);  // the pins go safe in stopping(); comes back only on the simulated chip
     return;
@@ -72,6 +73,7 @@ void DeviceService::round(std::uint64_t now) {
     look_again_ = false;
     look_at_pins();
   }
+  look_at_store(now);
   publish(now);
 }
 
@@ -97,8 +99,11 @@ void DeviceService::guard(std::uint64_t now) {
 std::uint64_t DeviceService::next() const {
   const std::uint64_t now = runner_->now();
   if (!began_ || look_again_ || faulty() != parts_told_ || runner_->dropped_posts() != drops_told_) return now;
+  const std::uint64_t store_at = store_failures() != store_told_ ? std::max(store_quiet_, now) : UINT64_MAX;
+  if (open_ && retry_at_ == UINT64_MAX && settings_ != nullptr && settings_->changed() != 0) return now;  // a change that was not told yet
   if (ping_at_ == UINT64_MAX && open_ && desk_.away_from_safe()) return now;  // a handler has just driven a pin: the next round starts the PING
-  return std::min({desk_.next(), restart_at_, safe_at_, ping_at_, retry_at_});
+  const std::uint64_t clock_at = settings_ != nullptr ? settings_->clock_due() : UINT64_MAX;
+  return std::min({clock_at, store_at, desk_.next(), restart_at_, safe_at_, ping_at_, retry_at_});
 }
 
 std::uint32_t DeviceService::faulty() const {

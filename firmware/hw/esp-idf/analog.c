@@ -61,8 +61,14 @@ static adc_cali_handle_t make_cali(adc_unit_t unit, adc_channel_t chan) {
 /** The slot of pin, made at the first use; NULL with *err set when there is none. */
 static slot_t *slot_of(uint32_t pin, int32_t *err) {
   slot_t *free_slot = NULL;
+  const adc_oneshot_chan_cfg_t ccfg = {.atten = kAtten, .bitwidth = ADC_BITWIDTH_DEFAULT};
   for (uint32_t i = 0; i < kSlots; ++i) {
-    if (s_slot[i].used && s_slot[i].pin == pin) return &s_slot[i];
+    if (s_slot[i].used && s_slot[i].pin == pin) {
+      /* tpp_hw_pin_setup may have made the pad digital since the last read: the driver makes it analog again */
+      if (tpp_idf_pin_mode(pin) == TPP_IDF_PIN_UNSET || adc_oneshot_config_channel(s_unit[s_slot[i].unit], s_slot[i].chan, &ccfg) == ESP_OK) return &s_slot[i];
+      *err = TPP_LINK_E_IO;
+      return NULL;
+    }
     if (!s_slot[i].used && free_slot == NULL) free_slot = &s_slot[i];
   }
   adc_unit_t unit;
@@ -79,7 +85,6 @@ static slot_t *slot_of(uint32_t pin, int32_t *err) {
       return NULL;
     }
   }
-  const adc_oneshot_chan_cfg_t ccfg = {.atten = kAtten, .bitwidth = ADC_BITWIDTH_DEFAULT};
   if (adc_oneshot_config_channel(s_unit[unit], chan, &ccfg) != ESP_OK) {
     *err = TPP_LINK_E_IO;
     return NULL;

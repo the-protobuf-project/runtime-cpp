@@ -25,6 +25,11 @@ void store_power_on();
 std::uint32_t store_steps();
 /// Every function of the store answers this code (0: it works again).
 void store_refuse(std::int32_t code);
+/// Some calls of the store fail with IO, times of them, after this many more calls (0: from the next one on). With done true they do their work before, so the flash has the new
+/// state and the caller does not know it. UINT32_MAX: none fails.
+void store_fail_call(std::uint32_t calls, bool done, std::uint32_t times = 1);
+/// True when the first call of store_fail_call came.
+bool store_call_failed();
 /// Flips every bit of byte at of the value of key; false when there is no such byte.
 bool store_damage(std::uint32_t key, std::size_t at);
 /// True when key has a value.

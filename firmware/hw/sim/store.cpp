@@ -30,6 +30,10 @@ struct Flash {
   bool dead = false;                 ///< The power went.
   std::uint32_t steps = 0;           ///< Steps done.
   std::int32_t refuse = TPP_LINK_OK;  ///< What every function answers.
+  std::uint32_t good_calls = kNever;  ///< Calls until one fails.
+  std::uint32_t bad_calls = 0;        ///< Calls that fail then.
+  bool fail_done = false;             ///< The call that fails does its work first.
+  bool failed = false;                ///< That call came.
 };
 Flash g_flash;
 
@@ -69,6 +73,18 @@ std::int32_t check(std::uint32_t key) {
   return g_flash.dead ? TPP_LINK_E_IO : g_flash.refuse;
 }
 
+/// Does work, one call of the store, unless it is a call that a test lets fail.
+template <class F>
+std::int32_t call(const F& work) {
+  const bool fails = g_flash.good_calls == 0;
+  if (fails) g_flash.good_calls = --g_flash.bad_calls == 0 ? kNever : 0;
+  else if (g_flash.good_calls != kNever) --g_flash.good_calls;
+  g_flash.failed = g_flash.failed || fails;
+  if (fails && !g_flash.fail_done) return TPP_LINK_E_IO;
+  const std::int32_t rc = work();
+  return fails ? TPP_LINK_E_IO : rc;
+}
+
 }  // namespace
 
 void store_clear() { g_flash = Flash{}; }
@@ -80,6 +96,13 @@ void store_power_on() {
 }
 std::uint32_t store_steps() { return g_flash.steps; }
 void store_refuse(std::int32_t code) { g_flash.refuse = code; }
+void store_fail_call(std::uint32_t calls, bool done, std::uint32_t times) {
+  g_flash.good_calls = times != 0 ? calls : kNever;
+  g_flash.bad_calls = times;
+  g_flash.fail_done = done;
+  g_flash.failed = false;
+}
+bool store_call_failed() { return g_flash.failed; }
 bool store_damage(std::uint32_t key, std::size_t at) {
   Place* p = value_of(key);
   if (p == nullptr || at >= p->len) return false;
@@ -92,7 +115,9 @@ bool store_has(std::uint32_t key) { return value_of(key) != nullptr; }
 
 using namespace tpp::fw::sim;
 
-extern "C" int32_t tpp_hw_store_get(uint32_t key, void* buffer, uint32_t* len) {
+namespace {
+/// tpp_hw_store_get, without the call that fails.
+int32_t get(uint32_t key, void* buffer, uint32_t* len) {
   if (buffer == nullptr || len == nullptr) return TPP_LINK_E_INVALID_ARGUMENT;
   if (const int32_t rc = check(key); rc != TPP_LINK_OK) return rc;
   const Place* p = value_of(key);
@@ -104,7 +129,8 @@ extern "C" int32_t tpp_hw_store_get(uint32_t key, void* buffer, uint32_t* len) {
   return TPP_LINK_OK;
 }
 
-extern "C" int32_t tpp_hw_store_put(uint32_t key, const void* bytes, uint32_t len) {
+/// tpp_hw_store_put, without the call that fails.
+int32_t put(uint32_t key, const void* bytes, uint32_t len) {
   if (bytes == nullptr || len == 0) return TPP_LINK_E_INVALID_ARGUMENT;
   if (const int32_t rc = check(key); rc != TPP_LINK_OK) return rc;
   if (len > TPP_HW_STORE_VALUE_MAX) return TPP_LINK_E_TOO_LARGE;
@@ -135,7 +161,8 @@ extern "C" int32_t tpp_hw_store_put(uint32_t key, const void* bytes, uint32_t le
   return TPP_LINK_OK;
 }
 
-extern "C" int32_t tpp_hw_store_erase(uint32_t key) {
+/// tpp_hw_store_erase, without the call that fails.
+int32_t erase(uint32_t key) {
   if (const int32_t rc = check(key); rc != TPP_LINK_OK) return rc;
   if (!tidy()) return TPP_LINK_E_IO;  // first the older copies: else a power loss could bring one back
   Place* p = value_of(key);
@@ -143,4 +170,15 @@ extern "C" int32_t tpp_hw_store_erase(uint32_t key) {
   if (!step()) return TPP_LINK_E_IO;
   p->state = Slot::Free;
   return TPP_LINK_OK;
+}
+}  // namespace
+
+extern "C" int32_t tpp_hw_store_get(uint32_t key, void* buffer, uint32_t* len) {
+  return call([=] { return get(key, buffer, len); });
+}
+extern "C" int32_t tpp_hw_store_put(uint32_t key, const void* bytes, uint32_t len) {
+  return call([=] { return put(key, bytes, len); });
+}
+extern "C" int32_t tpp_hw_store_erase(uint32_t key) {
+  return call([=] { return erase(key); });
 }

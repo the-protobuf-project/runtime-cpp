@@ -50,6 +50,13 @@ int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz, uint32_t start_permille
  */
 int32_t tpp_hw_pwm_write(uint32_t pin, uint32_t permille);
 
+/**
+ * Ends the PWM of pin and gives its channel back, so that another pin can have it. Give the pin its new mode with tpp_hw_pin_setup first: that takes the pad away from
+ * the PWM, so the pad shows nothing of this call. Without it the pad is a steady low. OK also when pin is no PWM output. INVALID_ARGUMENT for a pin the chip lacks;
+ * IO when the framework refuses, and the channel then stays with the pin.
+ */
+int32_t tpp_hw_pwm_stop(uint32_t pin);
+
 #ifdef __cplusplus
 }
 #endif

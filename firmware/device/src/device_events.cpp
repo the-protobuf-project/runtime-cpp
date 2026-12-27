@@ -81,6 +81,11 @@ void DeviceService::publish(std::uint64_t now) {
     if (!send(Fault(tpp_firmware_v1_FaultKind_FAULT_KIND_OVERLOAD, "", "posts dropped"), now)) return;
     overload_waiting_ = false;
   }
+  if (store_waiting_) {
+    if (!send(Fault(tpp_firmware_v1_FaultKind_FAULT_KIND_STORE, "", "the store failed"), now)) return;
+    store_waiting_ = false;
+  }
+  if (!publish_settings(now)) return;
   for (std::uint32_t pin = 0; pins_waiting_ != 0 && pin < 64u; ++pin) {
     const std::uint64_t bit = std::uint64_t{1} << pin;
     if ((pins_waiting_ & bit) == 0) continue;
