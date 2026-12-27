@@ -6,7 +6,7 @@ The protocol is documented in the link repository, docs/interop.md.
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
-load(":interop.bzl", "interop_test")
+load(":interop.bzl", "cross_jar_test", "interop_test")
 load(":stream_tests.bzl", "stream_tests")
 
 package(default_visibility = ["//visibility:private"])
@@ -191,6 +191,9 @@ sh_test(
     data = [":peer"],
     tags = ["local"],
 )
+
+# The check of run_cross.sh that the Kotlin peer jar is not older than its sources (fresh, stale, missing), on temporary folders.
+cross_jar_test(name = "run_cross_jar_test")
 
 # Streaming calls (docs/interop.md section 8.5): the fault test, the scripted scenarios, the long runs and the trace equality, for every pairing of the C
 # peer and the Kotlin peer.

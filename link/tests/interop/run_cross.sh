@@ -8,6 +8,10 @@
 # The Kotlin peer is built by the other repository (bazelisk build //link/tests/interop:peer_deploy.jar there); it is found at
 # TPP_KOTLIN_PEER_JAR, or next to this repository (../runtime-kotlin/bazel-bin/...). When it is not there the test FAILS and says how to build it,
 # unless TPP_INTEROP_KOTLIN=skip is set (bazelisk test --test_env=TPP_INTEROP_KOTLIN=skip): then it prints SKIPPED and exits 0, and counts for nothing.
+# The jar is no input of Bazel, so the test also FAILS, naming the newest source, the jar and the build command, when the jar is older than the Kotlin
+# sources it is built from: the checkout next to this repository, or the folder TPP_KOTLIN_SOURCES (link/**/src/main/**/*.kt, link/tests/interop/** and
+# MODULE.bazel of it; bazel-* folders are skipped). With TPP_INTEROP_KOTLIN=skip a stale jar is SKIPPED like a missing one. Without any sources
+# (a jar from elsewhere and no checkout) one line says that freshness was not checked. Tests of this: run_cross_jar_test.sh.
 set -u
 mode=$1
 ka=$2
@@ -17,7 +21,9 @@ interop=$4
 cpeer=$5
 shift 5
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
-jar=${TPP_KOTLIN_PEER_JAR:-$here/../../../../runtime-kotlin/bazel-bin/link/tests/interop/peer_deploy.jar}
+sibling=$here/../../../../runtime-kotlin
+jar=${TPP_KOTLIN_PEER_JAR:-$sibling/bazel-bin/link/tests/interop/peer_deploy.jar}
+build="(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar)"
 tmp=${TEST_TMPDIR:-/tmp}
 
 java=""
@@ -32,13 +38,39 @@ peer() { # peer KIND: the command line of a peer
   esac
 }
 
-if [[ $kinds == *k* ]] && { [ ! -f "$jar" ] || [ -z "$java" ]; }; then
-  if [ "${TPP_INTEROP_KOTLIN:-}" = skip ]; then
-    echo "SKIPPED: the Kotlin peer is not there ($jar, java '$java'): this test ran nothing"
-    exit 0
+newest_source() { # newest_source ROOT: the newest file the Kotlin peer is built from (empty when ROOT has none)
+  local f newest=""
+  while IFS= read -r f; do
+    if [ -z "$newest" ] || [ "$f" -nt "$newest" ]; then newest=$f; fi
+  done < <(find "$1/link" -name 'bazel-*' -prune -o -type f \( \( -path '*/src/main/*' -name '*.kt' \) -o -path "$1/link/tests/interop/*" \) -print 2> /dev/null
+           [ -f "$1/MODULE.bazel" ] && echo "$1/MODULE.bazel")
+  echo "$newest"
+}
+
+if [[ $kinds == *k* ]]; then
+  skip=0
+  [ "${TPP_INTEROP_KOTLIN:-}" = skip ] && skip=1
+  if [ ! -f "$jar" ] || [ -z "$java" ]; then
+    if [ "$skip" = 1 ]; then
+      echo "SKIPPED: the Kotlin peer is not there ($jar, java '$java'): this test ran nothing"
+      exit 0
+    fi
+    echo "TEST FAILED: no Kotlin peer ($jar) or no java ('$java'). Build it: $build"
+    exit 1
   fi
-  echo "TEST FAILED: no Kotlin peer ($jar) or no java ('$java'). Build it: (cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar)"
-  exit 1
+  root=${TPP_KOTLIN_SOURCES-$sibling} # set (even empty) means exactly that folder
+  newest=""
+  [ -d "$root" ] && newest=$(newest_source "$root")
+  if [ -z "$newest" ]; then
+    echo "NOTE: freshness of the Kotlin peer jar ($jar) was not checked: no Kotlin sources found (checkout next to this repository, or TPP_KOTLIN_SOURCES)"
+  elif [ "$newest" -nt "$jar" ]; then
+    if [ "$skip" = 1 ]; then
+      echo "SKIPPED: the Kotlin peer jar ($jar) is older than its newest source ($newest): this test ran nothing"
+      exit 0
+    fi
+    echo "TEST FAILED: the Kotlin peer jar ($jar) is older than its newest source ($newest). Build it again: $build"
+    exit 1
+  fi
 fi
 
 run() { # run A B [options]: the orchestrator with these peers; output on stdout
@@ -53,7 +85,10 @@ extra=()
 out=$(run "$ka" "$kb" "$@" "${extra[@]+"${extra[@]}"}")
 rc=$?
 echo "$out" | cut -c1-600
-[ "$rc" -eq 0 ] && echo "$out" | grep -q '^all checks passed' || { echo "TEST FAILED: the run did not end with 'all checks passed' (exit $rc)"; exit 1; }
+if [ "$rc" -ne 0 ] || ! echo "$out" | grep -q '^all checks passed'; then
+  echo "TEST FAILED: the run did not end with 'all checks passed' (exit $rc)"
+  exit 1
+fi
 if [ "$mode" = equal ]; then
   ref=$(run c c "$@" --trace "$tmp/ref.trace")
   echo "$ref" | tail -1

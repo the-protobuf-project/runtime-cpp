@@ -1,0 +1,20 @@
+# Interop tests
+
+The orchestrator (`interop`) drives two peers through the `linkpeer 1` protocol (`docs/interop.md` of the link repository). The peer is
+the C peer (`peer`) or the Kotlin peer of runtime-kotlin; `run_interop.sh` runs two C peers, `run_cross.sh` runs any pairing (`cross_test`
+in `interop.bzl`).
+
+## The Kotlin peer jar
+
+The jar is built by the other repository and is no input of Bazel: build it with
+`(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar)`. `run_cross.sh` finds it at `TPP_KOTLIN_PEER_JAR`, or at
+`../runtime-kotlin/bazel-bin/link/tests/interop/peer_deploy.jar`, and the tests that use it are tagged `external`, so Bazel never caches their result.
+
+- Missing jar, or no java: the test fails and prints the build command.
+- Jar older than its sources: the test fails with one message that names the newest source file, the jar and the build command. The sources are
+  `link/**/src/main/**/*.kt`, `link/tests/interop/**` and `MODULE.bazel` of the checkout next to this repository (or of the folder
+  `TPP_KOTLIN_SOURCES`; `bazel-*` folders are skipped). The comparison is of modification times: a jar that Bazel found up to date after a
+  source was only touched stays older; `touch` it. Without any sources (a jar from elsewhere, no checkout) one line says that freshness was not checked.
+- `--test_env=TPP_INTEROP_KOTLIN=skip`: a missing or stale jar prints SKIPPED and exits 0; such a run counts for nothing.
+
+`run_cross_jar_test.sh` tests these outcomes (fresh, stale, missing, skip, no sources) on temporary folders, with a fake java and a fake orchestrator.

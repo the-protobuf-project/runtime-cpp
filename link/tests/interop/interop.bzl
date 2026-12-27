@@ -36,7 +36,9 @@ def cross_test(name, a, b, options, mode = "pass", **kwargs):
     """
     tags = kwargs.pop("tags", [])
     if "k" in a + b:
-        tags = tags + ["local", "kotlin_peer"]  # the Kotlin peer is a file of the other repository
+        # The Kotlin peer is a file of the other repository, and no input of Bazel: "external" keeps a result from being cached, so that the test
+        # looks at the jar (and whether it is older than its sources, run_cross.sh) every time.
+        tags = tags + ["local", "kotlin_peer", "external"]
     sh_test(
         name = name,
         srcs = ["run_cross.sh"],
@@ -47,4 +49,18 @@ def cross_test(name, a, b, options, mode = "pass", **kwargs):
         ],
         tags = tags,
         **kwargs,
+    )
+
+def cross_jar_test(name):
+    """The test of run_cross.sh's check that the Kotlin peer jar is not older than its sources (run_cross_jar_test.sh): temporary folders only.
+
+    Args:
+        name: Target name.
+    """
+    sh_test(
+        name = name,
+        size = "small",
+        srcs = ["run_cross_jar_test.sh"],
+        args = ["$(rootpath run_cross.sh)"],
+        data = ["run_cross.sh"],
     )
