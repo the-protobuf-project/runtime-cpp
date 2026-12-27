@@ -184,7 +184,14 @@ the parts with no message in them (pin rules, commanded pins, log ring, fault co
 - **Settings** (`settings.hpp`): a table of rows, one for each field of the product's message `Settings`, over `Store`. OK means that the value is in the flash. An unknown number is NOT_FOUND, a
   wrong type INVALID_ARGUMENT, a value outside its range OUT_OF_RANGE, a full store RESOURCE_EXHAUSTED, a store that fails INTERNAL; the old value then holds. A damaged record answers DATA_LOSS with
   the default, until the next write or reset repairs it. A secret row can be written and is never told: no reply, no event, no log line. With the claim on, setting 19000 is the hold time of its button.
-  The owner flag is no setting, and a reset leaves it. Each change writes the flash: nothing limits how often a host may do that.
+  The owner flag is no setting, and a reset leaves it. An equal value writes nothing.
+- **How often settings are written** (`write_budget.hpp`): each write or reset takes one from an allowance for each stored value that it changes, before the flash is touched. There are 16, and one
+  comes back each minute. With none left the answer is RESOURCE_EXHAUSTED, "wait: one write a minute", and the old value holds. The claim and its button never need one. What is left is noted in bytes
+  64 to 71 of the retained block, so a restart by command or a crash hands out nothing; after a power loss there are 16 again. **A chip that gives fewer than 72 bytes cannot carry the note:** there a
+  start has none and gets one a minute, unless the power came on or the reset pin was pulled. Tried on the simulated chip only.
+- **`settings_allowed(next)`** of the application may refuse a combination that no range can say (`Settings::allow_by`): FAILED_PRECONDITION, and nothing is written. It is asked about a write, about
+  the defaults before a reset, and at the start about what the store holds; stored values that it refuses give every setting its default. It is not asked about setting 19000. It may run before
+  `started()`, and it may read the settings but not change them. **C++ only:** an application in C is not asked.
 - **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
 - **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too.
 - `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event.
@@ -192,7 +199,7 @@ the parts with no message in them (pin rules, commanded pins, log ring, fault co
 ## Not in build 1
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
-- Hold time and `max_hold`; the state Updating; a limit on how often settings are written.
+- Hold time and `max_hold`; the state Updating.
 - A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not
