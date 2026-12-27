@@ -25,9 +25,9 @@ inline constexpr std::uint64_t kDefaultIntervalMs = 500;  ///< The interval at t
 inline constexpr std::uint64_t kSlackMs = 20;  ///< How soon to come back while a publish waits for room (the replay does not wait on a timer: see Step::Ready in OnReplay).
 inline constexpr std::uint32_t kUnit = 244;  ///< The packet and unit size of the link (244 is what a Bluetooth link carries).
 
-/// The sizes of the link of the starter: the table's channels, message size and handlers, a stream window of 2, and the one parked reply of the default.
+/// The sizes of the link of the starter: the table's channels, message size and handlers, a stream window of 2, and two kept replies (a unary reply and the end of a stream can wait together: 44 bytes more).
 inline constexpr tpp::link::Limits kLimits{.max_packet = kUnit, .mtu = kUnit, .channels = link_table::kChannelsNeeded, .max_message = link_table::kMaxMessage,
-                                           .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .handlers = link_table::kHandlersNeeded, .stream_window = 2};
+                                           .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .handlers = link_table::kHandlersNeeded, .stream_window = 2, .parked = 2};
 static_assert(link_table::Fits(kLimits) && tl::Thermometer::Fits(kLimits), "the limits hold the table and the service");
 
 /// The Config of the link: the numbers of the table unit and the protobuf codec.
@@ -174,7 +174,7 @@ class Device {
     unsent_ = false;
     if (sent) Say(Note::Kind::Published, static_cast<std::int64_t>(total_) - 1, r.centi_celsius);
   }
-  /// Sends the items of the replay until the host has no room (WouldBlock: Step::Ready goes on), then ends the call with Ok. NotFound from either is the end of the call.
+  /// Sends the items of the replay until the host has no room (WouldBlock: Step::Ready goes on), then ends the call with Ok; a finish that finds no room is told by Step::Ready too. NotFound is the end of the call.
   void ReplayPump() {
     tpp::link::Status st;
     while (replay_.at < replay_.end && (st = replay_.out.send(ReplayReadingsResponse{.reading = replay_.items[replay_.at]}))) ++replay_.at;
