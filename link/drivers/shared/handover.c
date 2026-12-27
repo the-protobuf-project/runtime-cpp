@@ -62,7 +62,7 @@ int32_t tpp_link_handover_init(tpp_link_handover *q, void *memory, uint32_t memo
     s->mem = (uint8_t *)memory;
     s->head = 0u;
     s->mask = slots - 1u;
-    s->stride = need / slots;
+    s->stride = SLOT_HEAD + ((record_bytes + 7u) & ~7u); /* what memory_size gave each slot: no division, so a CPU without a divide instruction needs no libgcc routine */
     s->record = record_bytes;
     s->tail = 0u;
     for (uint32_t i = 0u; i < slots; i++) {
