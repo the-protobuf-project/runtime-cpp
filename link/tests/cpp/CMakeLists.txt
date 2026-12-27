@@ -1,14 +1,14 @@
 # Tests of the C++20 layer (tpp/link.hpp). Added from link/tests/CMakeLists.txt.
-# With -DTPP_LINK_CALLS=OFF the two tests that are only about calls are not registered.
+# With -DTPP_LINK_CALLS=OFF the tests that are only about calls are not registered.
 set(tpp_cpp_tests flow_test limits_test nonce_test open_test ports_test size_test stream_call_test stream_done_test stream_edges_test stream_end_test stream_flow_test stream_raw_test stream_window_test table_test topic_test)
 if(TPP_LINK_CALLS)
-  list(APPEND tpp_cpp_tests call_cancel_test call_test)
+  list(APPEND tpp_cpp_tests call_cancel_test call_test twoway_memory_test twoway_test)
 endif()
 foreach(t IN LISTS tpp_cpp_tests)
   add_executable(cpp_${t} ${t}.cc)
   target_include_directories(cpp_${t} PRIVATE "${TPP_REPO_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}")
   target_compile_options(cpp_${t} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions -fno-rtti>)
-  target_link_libraries(cpp_${t} PRIVATE tpp_link_cpp tpp_link ${tpp_gtest} tpp_link_warnings)
+  target_link_libraries(cpp_${t} PRIVATE tpp_link_cpp tpp_link_memory tpp_link ${tpp_gtest} tpp_link_warnings)
   add_test(NAME cpp_${t} COMMAND cpp_${t})
 endforeach()
 

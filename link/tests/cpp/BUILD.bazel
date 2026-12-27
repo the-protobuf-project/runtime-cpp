@@ -20,12 +20,13 @@ cc_library(
     deps = [
         "//link",
         "//link:cpp",
+        "//link/drivers/memory:cpp",
         "//link/tests/support:features",
         "@googletest//:gtest",
     ],
 )
 
-# The two tests that are only about calls are left out when the build option TPP_LINK_CALLS is 0 (needs_features).
+# The tests that are only about calls are left out when the build option TPP_LINK_CALLS is 0 (needs_features).
 [
     tpp_cc_test(
         name = name,
@@ -33,6 +34,8 @@ cc_library(
         target_compatible_with = needs_features(["calls"]) if name in [
             "call_cancel_test",
             "call_test",
+            "twoway_memory_test",
+            "twoway_test",
         ] else [],
         deps = [
             ":rig",
@@ -58,6 +61,8 @@ cc_library(
         "stream_window_test",
         "table_test",
         "topic_test",
+        "twoway_memory_test",
+        "twoway_test",
     ]
 ]
 

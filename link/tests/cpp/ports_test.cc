@@ -96,7 +96,7 @@ TEST(Ports, AUnaryPortCallsAndServesInBothDirections) {
   const auto twice = [](const Interval& r, Reply<Interval> rep) -> Status { return rep.ok(Interval{r.ms * 2}) ? Status::Ok : Status::Busy; };
   EXPECT_PORT(Ok, a.Serve(twice));
   EXPECT_PORT(Ok, b.Serve(twice));
-  // one after the other: a REQUEST holds its channel until its reply, so two calls of one channel in opposite directions at once wait for each other's reply until a deadline
+  // one after the other, so that the replies inside the handlers are never refused: at the same turn each own REQUEST is queued and reply.ok says WouldBlock (twoway_test.cc)
   Result<Call> x = b.Call(Interval{4}, [&ab](const Outcome<Interval>& o) { ab = o.value.ms; }, p.now);
   ASSERT_TRUE(x);
   p.Settle();
