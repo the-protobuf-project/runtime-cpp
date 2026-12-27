@@ -50,21 +50,40 @@ int32_t tpp_link_noise_start(tpp_link_noise *n, const tpp_link_crypto *c, const 
 /** The token psk: MixKeyAndHash(psk) with the 32-byte pre-shared key. Both sides run it first. */
 int32_t tpp_link_noise_psk(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t psk[32]);
 
-/** Message 1, initiator ("e"): a key pair from the interface, out = e.public (32) then EncryptAndHash(payload); *out_len = 48 + payload_len with payload_len 0. */
-int32_t tpp_link_noise_write1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
-                              uint32_t *out_len);
+/**
+ * A message as the writer: a key pair from the interface, out = e.public (32), then, when dh is not 0 (message 2), MixKey(DH(e, re)) (E_AUTH when X25519 rejects or gives
+ * zeros), then EncryptAndHash(payload); *out_len = 48 + payload_len. After a failure the state is not to be used.
+ */
+int32_t tpp_link_noise_write(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
+                             uint32_t *out_len);
 
-/** Message 1, responder: reads re (32 bytes), then DecryptAndHash of the rest into payload (cap bytes); *payload_len is its length. E_AUTH when the tag fails. After a failure the state is not to be used. */
-int32_t tpp_link_noise_read1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
-                             uint32_t *payload_len);
+/** A message as the reader: reads re (32 bytes), then, when dh is not 0 (message 2), MixKey(DH(e, re)), then DecryptAndHash of the rest into payload (cap bytes); *payload_len is its length. E_AUTH when the tag fails. */
+int32_t tpp_link_noise_read(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
+                            uint32_t *payload_len);
 
-/** Message 2, responder ("e, ee"): a key pair, e.public, then MixKey(DH(e, re)) (E_AUTH when X25519 rejects or gives zeros), then EncryptAndHash(payload). */
-int32_t tpp_link_noise_write2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
-                              uint32_t *out_len);
+/** Message 1, initiator ("e"): tpp_link_noise_write without the DH. */
+static inline int32_t tpp_link_noise_write1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
+                                            uint32_t *out_len) {
+    return tpp_link_noise_write(n, c, 0, payload, payload_len, out, cap, out_len);
+}
 
-/** Message 2, initiator: reads re, MixKey(DH(e, re)) (E_AUTH when X25519 rejects or gives zeros), DecryptAndHash of the rest into payload. */
-int32_t tpp_link_noise_read2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
-                             uint32_t *payload_len);
+/** Message 1, responder: tpp_link_noise_read without the DH. */
+static inline int32_t tpp_link_noise_read1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
+                                           uint32_t *payload_len) {
+    return tpp_link_noise_read(n, c, 0, in, len, payload, cap, payload_len);
+}
+
+/** Message 2, responder ("e, ee"): tpp_link_noise_write with the DH. */
+static inline int32_t tpp_link_noise_write2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
+                                            uint32_t *out_len) {
+    return tpp_link_noise_write(n, c, 1, payload, payload_len, out, cap, out_len);
+}
+
+/** Message 2, initiator: tpp_link_noise_read with the DH. */
+static inline int32_t tpp_link_noise_read2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
+                                           uint32_t *payload_len) {
+    return tpp_link_noise_read(n, c, 1, in, len, payload, cap, payload_len);
+}
 
 /**
  * Split: k1, k2 = HKDF(ck, empty, 2); the initiator sends with k1 and receives with k2, the responder the reverse. ck and k are wiped; h stays; e was wiped after the DH

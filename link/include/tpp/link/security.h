@@ -50,9 +50,9 @@ typedef struct tpp_link_crypto {
     int32_t (*keypair)(void *user, uint8_t priv[32], uint8_t pub[32]);
     /** out = X25519(priv, pub) (RFC 7748). May return E_REJECTED for a value it refuses; may return the all-zero value, which Link rejects itself. */
     int32_t (*dh)(void *user, const uint8_t priv[32], const uint8_t pub[32], uint8_t out[32]);
-    /** out = SHA-256(a || b); either part may be empty (NULL with length 0). */
+    /** out = SHA-256(a || b); either part may be empty (NULL with length 0). out may be the buffer of a or of b: the input is read in full before out is written (MixHash writes h over itself). */
     int32_t (*hash)(void *user, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len, uint8_t out[32]);
-    /** out = HMAC-SHA-256(key, a || b) (RFC 2104); key_len is any length; either part may be empty. */
+    /** out = HMAC-SHA-256(key, a || b) (RFC 2104); key_len is any length; either part may be empty. out may be the buffer of key, of a or of b: the key and both parts are read in full before out is written (the HKDF of Link keeps its temporary key in the buffer of its last output). */
     int32_t (*hmac)(void *user, const uint8_t *key, uint32_t key_len, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len,
                     uint8_t out[32]);
     /** ChaCha20-Poly1305 encrypt (RFC 8439): out holds len + 16 bytes (ciphertext, then the tag). in and out may be the same buffer. */

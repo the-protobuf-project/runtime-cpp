@@ -134,6 +134,24 @@ TEST(Primitives, HkdfOfRfc5869CaseThreeFromTheTwoPartHmac) {
     EXPECT_EQ(t1 + t2.substr(0, 20), "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8");
 }
 
+// The core computes in place (MixHash writes h over its own input, the HKDF keeps its temporary key in an output): the output of hash and hmac may be the buffer of any input.
+TEST(Primitives, HashAndHmacMayWriteOverAnInput) {
+    const std::vector<uint8_t> key = hex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"), msg = bytes("Hi There");
+    std::vector<uint8_t> a(32, 7), b = bytes("0123456789abcdef0123456789abcdef");
+    uint8_t want[32];
+    ASSERT_EQ(C()->hash(C()->user, a.data(), 32, msg.data(), static_cast<uint32_t>(msg.size()), want), TPP_LINK_CRYPTO_OK);
+    ASSERT_EQ(C()->hash(C()->user, a.data(), 32, msg.data(), static_cast<uint32_t>(msg.size()), a.data()), TPP_LINK_CRYPTO_OK);
+    EXPECT_EQ(str(a.data(), 32), str(want, 32));
+    std::vector<uint8_t> k1(key.begin(), key.begin() + 32), k2 = k1, k3 = k1, m1(32, 5), m2(32, 5);
+    ASSERT_EQ(C()->hmac(C()->user, k1.data(), 32, m1.data(), 32, b.data(), 32, want), TPP_LINK_CRYPTO_OK);
+    ASSERT_EQ(C()->hmac(C()->user, k1.data(), 32, m1.data(), 32, b.data(), 32, k1.data()), TPP_LINK_CRYPTO_OK);  // out is the key
+    EXPECT_EQ(str(k1.data(), 32), str(want, 32));
+    ASSERT_EQ(C()->hmac(C()->user, k2.data(), 32, m1.data(), 32, b.data(), 32, m1.data()), TPP_LINK_CRYPTO_OK);  // out is the first part
+    EXPECT_EQ(str(m1.data(), 32), str(want, 32));
+    ASSERT_EQ(C()->hmac(C()->user, k3.data(), 32, m2.data(), 32, b.data(), 32, b.data()), TPP_LINK_CRYPTO_OK);  // out is the second part
+    EXPECT_EQ(str(b.data(), 32), str(want, 32));
+}
+
 TEST(Primitives, EqualAndWipe) {
     uint8_t a[4] = {1, 2, 3, 4}, b[4] = {1, 2, 3, 4};
     EXPECT_EQ(C()->equal(C()->user, a, b, 4), 1);

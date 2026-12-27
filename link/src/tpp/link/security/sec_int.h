@@ -20,8 +20,8 @@ extern "C" {
 /** Bytes of a SECURE message in suite 1: suite, key_id and a 48-byte Noise message (spec.md section 10.3). */
 #define TPP_LINK_SEC_MSG 50u
 
-/** Queues the SECURE message of key_id with the 48-byte Noise message msg on channel 0, kind 3, ACKREQ (seq of the next acknowledged message). */
-int32_t tpp_link_sec_queue(tpp_link *l, uint32_t key_id, const uint8_t msg[48]);
+/** Queues the 50-byte SECURE message msg (suite, key_id, the 48-byte Noise message) on channel 0, kind 3, ACKREQ (seq of the next acknowledged message). The payload is copied. */
+int32_t tpp_link_sec_queue(tpp_link *l, const uint8_t msg[50]);
 
 /** The final ACK status that answers a failed Noise call (E_AUTH is AUTH, E_ARG is MALFORMED, E_CRYPTO is UNSUPPORTED: docs/security.md section 8). */
 uint32_t tpp_link_sec_status(int32_t noise_rc);

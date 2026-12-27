@@ -75,11 +75,12 @@ static int32_t with_key(tpp_link *l, uint32_t key_id, uint32_t len) {
 
 int32_t tpp_link_sec_start(tpp_link *l) {
     tpp_link_sec *s = &l->sec;
-    uint8_t msg[48];
+    uint8_t msg[TPP_LINK_SEC_MSG] = {(uint8_t)TPP_LINK_SEC_SUITE, 0u};
     uint32_t n = 0u;
     int32_t rc = with_key(l, s->key_id, TPP_LINK_SEC_MSG);
-    rc = rc == TPP_LINK_NOISE_OK ? tpp_link_noise_write1(&s->u.hs, s->crypto, NULL, 0u, msg, (uint32_t)sizeof msg, &n) : rc;
-    return rc == TPP_LINK_NOISE_OK ? tpp_link_sec_queue(l, s->key_id, msg) : rc; /* a failure leaves the state to tpp_link_sec_refuse */
+    msg[1] = s->key_id;
+    rc = rc == TPP_LINK_NOISE_OK ? tpp_link_noise_write1(&s->u.hs, s->crypto, NULL, 0u, &msg[2], 48u, &n) : rc;
+    return rc == TPP_LINK_NOISE_OK ? tpp_link_sec_queue(l, msg) : rc; /* a failure leaves the state to tpp_link_sec_refuse */
 }
 
 /* The responder's first steps on message 1 (spec.md section 10.3 step 2): the key of key_id (UNKNOWN_ID), the length (MALFORMED), then Noise start and the key. */
@@ -91,17 +92,18 @@ static uint32_t resp_begin(tpp_link *l, uint32_t id, uint32_t len) {
 /* The responder, message 1: Noise read, then message 2 is built and the Split is done before the answer, so a bad point is AUTH and no message 2 exists; message 2 queued. */
 static uint32_t answer1(tpp_link *l, const uint8_t *p) {
     tpp_link_sec *s = &l->sec;
-    uint8_t out[48];
+    uint8_t out[TPP_LINK_SEC_MSG] = {(uint8_t)TPP_LINK_SEC_SUITE, 0u};
     uint8_t none[1];
     uint32_t n = 0u;
     int32_t rc = tpp_link_noise_read1(&s->u.hs, s->crypto, &p[2], 48u, none, 0u, &n);
-    rc = rc == TPP_LINK_NOISE_OK ? tpp_link_noise_write2(&s->u.hs, s->crypto, NULL, 0u, out, (uint32_t)sizeof out, &n) : rc;
+    out[1] = p[1];
+    rc = rc == TPP_LINK_NOISE_OK ? tpp_link_noise_write2(&s->u.hs, s->crypto, NULL, 0u, &out[2], 48u, &n) : rc;
     rc = rc == TPP_LINK_NOISE_OK ? split(l) : rc;
     if (rc != TPP_LINK_NOISE_OK) {
         return tpp_link_sec_status(rc);
     }
     tpp_link_sec_keys(l);
-    return tpp_link_sec_queue(l, p[1], out) == TPP_LINK_OK ? (uint32_t)TPP_LINK_AS_OK : (uint32_t)TPP_LINK_AS_UNSUPPORTED; /* channel 0 has its own slot: not expected, and never on without message 2 */
+    return tpp_link_sec_queue(l, out) == TPP_LINK_OK ? (uint32_t)TPP_LINK_AS_OK : (uint32_t)TPP_LINK_AS_UNSUPPORTED; /* channel 0 has its own slot: not expected, and never on without message 2 */
 }
 
 /* The initiator, message 2: Noise read, Split. */

@@ -12,15 +12,11 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 
-int32_t tpp_link_sec_queue(tpp_link *l, uint32_t key_id, const uint8_t msg[48]) {
-    uint8_t buf[TPP_LINK_SEC_MSG];
+int32_t tpp_link_sec_queue(tpp_link *l, const uint8_t msg[50]) {
     tpp_link_tx_req r;
     uint32_t slot = 0u;
-    buf[0] = (uint8_t)TPP_LINK_SEC_SUITE;
-    buf[1] = (uint8_t)key_id;
-    memcpy(&buf[2], msg, 48u);
     memset(&r, 0, sizeof r);
-    r.payload = buf;
+    r.payload = msg;
     r.payload_len = TPP_LINK_SEC_MSG;
     r.channel = 0u;
     r.kind = (uint8_t)TPP_LINK_OP_SECURE;

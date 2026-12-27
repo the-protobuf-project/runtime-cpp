@@ -30,8 +30,7 @@ static int32_t mix_pub(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_
     return rc == TPP_LINK_NOISE_OK ? tpp_link_noise_mix_key(n, c, pub, 32u) : rc;
 }
 
-/* Message 1 or 2 as the writer: a key pair, e.public to out, the DH of the second message (dh), then EncryptAndHash(payload). */
-static int32_t write_msg(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
+int32_t tpp_link_noise_write(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
     uint32_t used = 0u;
     int32_t rc;
     if (n == NULL || c == NULL || out == NULL || out_len == NULL || (payload == NULL && payload_len > 0u) || cap < 48u + payload_len) {
@@ -44,8 +43,7 @@ static int32_t write_msg(tpp_link_noise *n, const tpp_link_crypto *c, int dh, co
     return rc;
 }
 
-/* Message 1 or 2 as the reader: re from in, the DH of the second message (dh), then DecryptAndHash of the rest. */
-static int32_t read_msg(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap, uint32_t *payload_len) {
+int32_t tpp_link_noise_read(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap, uint32_t *payload_len) {
     int32_t rc;
     if (n == NULL || c == NULL || in == NULL || payload_len == NULL || (payload == NULL && cap > 0u) || len < 48u) {
         return TPP_LINK_NOISE_E_ARG;
@@ -54,22 +52,6 @@ static int32_t read_msg(tpp_link_noise *n, const tpp_link_crypto *c, int dh, con
     rc = mix_pub(n, c, n->re);
     rc = (rc == TPP_LINK_NOISE_OK && dh != 0) ? mix_dh(n, c) : rc;
     return rc == TPP_LINK_NOISE_OK ? tpp_link_noise_decrypt_hash(n, c, &in[32], len - 32u, payload, cap, payload_len) : rc;
-}
-
-int32_t tpp_link_noise_write1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
-    return write_msg(n, c, 0, payload, payload_len, out, cap, out_len);
-}
-
-int32_t tpp_link_noise_read1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap, uint32_t *payload_len) {
-    return read_msg(n, c, 0, in, len, payload, cap, payload_len);
-}
-
-int32_t tpp_link_noise_write2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
-    return write_msg(n, c, 1, payload, payload_len, out, cap, out_len);
-}
-
-int32_t tpp_link_noise_read2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap, uint32_t *payload_len) {
-    return read_msg(n, c, 1, in, len, payload, cap, payload_len);
 }
 
 #endif /* TPP_LINK_SECURITY */
