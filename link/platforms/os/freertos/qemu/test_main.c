@@ -53,6 +53,7 @@ static void main_test(void *arg) {
     test_clock();
     test_tickless();
     test_os();
+    test_wake();
 #ifdef TPP_TEST_HANDOVER
     test_handover();
 #else

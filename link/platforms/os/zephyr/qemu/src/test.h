@@ -30,6 +30,9 @@ void test_clock(void);
 /** wait, wake, wake from an interrupt, a wake that comes first, and the answers for bad arguments. */
 void test_os(void);
 
+/** tpp_link_conn_wake from kernel timers (interrupts), on a conn with the wake hooks of the memory driver: before the wait, during it, and at every point of an application loop. */
+void test_wake(void);
+
 /** The hand-over queue with two threads and an interrupt as producers and this thread as the consumer. */
 void test_handover(void);
 

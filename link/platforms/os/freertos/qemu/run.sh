@@ -12,6 +12,7 @@
 # Optional: TPP_QEMU_BUILD_DIR (default: a new directory of mktemp; keep it outside the repository), TPP_TIME_LIMIT (seconds per run, 60),
 #   TPP_HANDOVER_C (the source of the hand-over queue; default link/drivers/shared/handover.c; when it does not exist the queue is not tested),
 #   EXTRA_CFLAGS (more flags for the files of the test and of the port, not for the kernel).
+# test_wake.c also runs tpp_link_conn_wake from interrupts (hooks.c of the conn layer and wait.c of the memory driver are built with it; no link core is needed).
 # Exit status: 0 the test passed; 1 the test failed (its status, printed); 2 the build failed; 3 a tool is missing (said on stderr, never a
 # silent pass); 4 the time limit ended a run.
 set -u
@@ -42,7 +43,7 @@ machine=(-mcpu=cortex-m3 -mthumb -O1 -g -ffunction-sections -fdata-sections)
 # Our files: the repository's flags, warnings are errors. The kernel is upstream code: its own flags, no -Werror.
 ours=(-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror ${EXTRA_CFLAGS:-})
 inc=(-I"$here" -isystem "$k/include" -isystem "$k/portable/GCC/ARM_CM3" -I"$repo" -I"$repo/link/include")
-srcs=("$port/os.c" "$here"/test_*.c "$here/board.c" "$here/startup.c")
+srcs=("$port/os.c" "$here"/test_*.c "$here/board.c" "$here/startup.c" "$repo/link/drivers/conn/hooks.c" "$repo/link/drivers/memory/wait.c")
 defs=()
 if [ -f "$handover" ]; then srcs+=("$handover"); defs+=(-DTPP_TEST_HANDOVER); fi
 
