@@ -466,6 +466,26 @@ cmake -S . -B build && cmake --build build && ctest --test-dir build
 A new capability is a new folder at the root and one line in
 [`tools/members.txt`](tools/members.txt).
 
+### Clean clone
+
+To test against a checkout of `link` beside this one, and to check what a new user does first, there is
+[`tools/check_clean_clone.sh`](tools/check_clean_clone.sh): `tools/check_clean_clone.sh ../link [REV]` clones this
+repository and `link` into a temporary folder, runs the set-up lines and the quick check below (it reads them from this
+file, so they are the tested lines), and removes everything, the Bazel output base included. CI runs it with Bazel 8.9.0 and 9.4.0.
+The folder `link` must be beside the repository: Bazel resolves `../link` from the repository, not from the folder you stand in.
+
+<!-- clean-clone:setup -->
+```sh
+echo 'common --override_module=tpp_link=../link' > user.bazelrc
+```
+<!-- /clean-clone:setup -->
+
+<!-- clean-clone:check -->
+```sh
+bazelisk test //link/tests/vectors:vec_frame
+```
+<!-- /clean-clone:check -->
+
 ## License
 
 [Apache 2.0](LICENSE)
