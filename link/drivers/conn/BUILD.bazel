@@ -11,6 +11,7 @@ tpp_c_library(
     name = "conn",
     srcs = [
         "conn.c",
+        "hooks.c",
         "step.c",
     ],
     hdrs = ["conn.h"],

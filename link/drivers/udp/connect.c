@@ -63,7 +63,7 @@ static int32_t wait_slot(void *state, uint64_t until_ms) {
 }
 
 /* The hooks of this driver: a wait, no events (the socket is up at the first step). */
-static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot};
+static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot, NULL};
 
 /* Open the socket in u and fix its peer; a refusal of the operating system is IO, with its errno in *os_error. */
 static int32_t open_and_connect(tpp_host_udp *u, const char *address, const tpp_link_udp_options *o, uint32_t mtu) {

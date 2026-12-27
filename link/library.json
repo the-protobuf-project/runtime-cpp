@@ -14,6 +14,7 @@
       "+<src/tpp/>",
       "+<hub/hub.c>",
       "+<drivers/conn/conn.c>",
+      "+<drivers/conn/hooks.c>",
       "+<drivers/conn/step.c>",
       "+<drivers/shared/pump.c>",
       "+<drivers/shared/handover.c>",

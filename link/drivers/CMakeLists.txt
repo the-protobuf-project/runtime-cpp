@@ -10,7 +10,7 @@ function(tpp_link_driver name)
 endfunction()
 
 tpp_link_driver(tpp_link_shared SOURCES shared/pump.c)
-tpp_link_driver(tpp_link_conn SOURCES conn/conn.c conn/step.c DEPS tpp_link_shared)
+tpp_link_driver(tpp_link_conn SOURCES conn/conn.c conn/hooks.c conn/step.c DEPS tpp_link_shared)
 tpp_link_driver(tpp_link_handover SOURCES shared/handover.c) # no OS: a queue in caller memory, many producers, one consumer
 # On a CPU without lock-free 32-bit atomics (Cortex-M0 and M0+, RISC-V without A) shared/critical.h chooses the lock variant of this source by itself and the program must link
 # the platform's tpp_link_critical_enter and _leave (link/platforms/README.md); nothing else of this file changes.

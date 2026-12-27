@@ -40,7 +40,7 @@ static int32_t wait_slot(void *state, uint64_t until_ms) {
 }
 
 /* The hooks of this driver: a wait, no events (a line is up at the first step). */
-static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot};
+static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot, NULL};
 
 /* Open the device in p; the operating system's refusal is IO, with its errno in *os_error. */
 static int32_t open_device(tpp_host_pty *p, const tpp_host_pty_config *cfg, const char *path, int *os_error) {

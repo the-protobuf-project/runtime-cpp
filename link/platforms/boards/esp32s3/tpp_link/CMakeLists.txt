@@ -18,7 +18,7 @@ endif()
 file(GLOB_RECURSE tpp_core_srcs ${tpp_glob_flags} "${tpp_link_dir}/src/tpp/*.c")
 # The portable part of the drivers: no ESP-IDF header is included by these files, so they are held to -Wpedantic as well.
 set(tpp_portable_srcs ${tpp_core_srcs} "${tpp_link_dir}/hub/hub.c"
-    "${tpp_link_dir}/drivers/conn/conn.c" "${tpp_link_dir}/drivers/conn/step.c" "${tpp_link_dir}/drivers/shared/pump.c"
+    "${tpp_link_dir}/drivers/conn/conn.c" "${tpp_link_dir}/drivers/conn/hooks.c" "${tpp_link_dir}/drivers/conn/step.c" "${tpp_link_dir}/drivers/shared/pump.c"
     "${tpp_link_dir}/drivers/shared/handover.c" "${tpp_link_dir}/drivers/serial/pty.c" "${tpp_link_dir}/drivers/serial/pty_io.c"
     "${tpp_link_dir}/drivers/serial/connect.c" "${tpp_link_dir}/drivers/bluetooth/connect.c" "${tpp_link_dir}/drivers/bluetooth/hooks.c"
     "${tpp_link_dir}/drivers/bluetooth/machine.c" "${tpp_link_dir}/drivers/bluetooth/post.c" "${tpp_link_dir}/drivers/bluetooth/layout.c")

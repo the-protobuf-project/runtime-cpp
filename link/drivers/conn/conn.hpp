@@ -179,6 +179,13 @@ class Connection {
    * pump gave back: for (;;) { next = c.pump(tpp_os_now_ms()); c.wait(next); }.
    */
   Status wait(std::uint64_t until) const { return open() ? Status::from_c(tpp_link_conn_wait(&s_->conn(), until)) : Status(Status::BadState); }
+  /**
+   * Ends a wait that sleeps, or the next one, from outside (api.md section 7.2): from a task or from an interrupt handler, with no allocation and no lock beyond the OS
+   * port's critical section. The wait returns Ok, as when it returns early; a wake that finds nobody waiting is kept and the next wait returns at once; two wakes before a
+   * wait end one wait. Ok; Unsupported when the driver has no wake hook or was given no signal (wake_signal of udp, serial and memory; bare metal has none); BadState once
+   * closed. In a handler keep a pointer to this Connection, set before the interrupt is enabled; closing while it runs is a race of the application: stop the interrupt first.
+   */
+  Status wake() const { return open() ? Status::from_c(tpp_link_conn_wake(&s_->conn())) : Status(Status::BadState); }
   /** Ends the link and closes what Connect opened (never what Use was given). Harmless twice; every copy of the handle is then closed. */
   void close() const {
     if (s_ != nullptr) s_->release();

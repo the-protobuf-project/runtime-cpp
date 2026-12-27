@@ -97,14 +97,18 @@ TEST(Storage, AMissingFactIsUnsupportedNamesTheBitAndLeavesNothingOpen) {
 }
 
 // A wait hook that counts its calls; the driver's own state (a descriptor here) is not touched.
-int g_waits = 0;
+int g_waits = 0, g_wakes = 0;
 std::uint64_t g_until = 0;
 std::int32_t CountWait(void*, std::uint64_t until_ms) {
   ++g_waits;
   g_until = until_ms;
   return TPP_LINK_OK;
 }
-const tpp_link_conn_hooks kWaitHook = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, nullptr, CountWait};
+std::int32_t CountWake(void*) {
+  ++g_wakes;
+  return TPP_LINK_OK;
+}
+const tpp_link_conn_hooks kWaitHook = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, nullptr, CountWait, CountWake};
 
 TEST(Storage, ConnectionWaitUsesTheWaitHookOfTheDriverElseIsUnsupported) {
   using tpp::link::Status;
@@ -126,5 +130,22 @@ TEST(Storage, ConnectionWaitUsesTheWaitHookOfTheDriverElseIsUnsupported) {
   EXPECT_EQ(g_waits, 1);
 }
 
+TEST(Storage, ConnectionWakeUsesTheWakeHookElseIsUnsupportedAndBadStateOnceClosed) {
+  using tpp::link::Status;
+  tpp::link::Connection empty;
+  EXPECT_EQ(empty.wake().value(), static_cast<std::int32_t>(Status::BadState));  // nothing open
+  Storage<kLimits> s;
+  const int fd = dup(STDIN_FILENO);
+  auto made = Fake(s, fd, true);
+  ASSERT_TRUE(made);
+  g_wakes = 0;
+  EXPECT_EQ(made.value().wake().value(), static_cast<std::int32_t>(Status::Unsupported));  // no hook
+  tpp_link_conn_hook(&s.conn(), &kWaitHook);
+  EXPECT_TRUE(made.value().wake().ok());
+  EXPECT_EQ(g_wakes, 1);
+  made.value().close();
+  EXPECT_EQ(made.value().wake().value(), static_cast<std::int32_t>(Status::BadState));
+  EXPECT_EQ(g_wakes, 1);
+}
 
 }  // namespace
