@@ -17,10 +17,16 @@ build:cortex_m4 --extra_toolchains=@arm_none_eabi//toolchain:all
 build:cortex_m4 --platforms=//tools/platforms:cortex_m4
 build:cortex_m4f --extra_toolchains=@arm_none_eabi//toolchain:all
 build:cortex_m4f --platforms=//tools/platforms:cortex_m4f
+build:cortex_m0plus --extra_toolchains=@arm_none_eabi//toolchain:all
+build:cortex_m0plus --platforms=//tools/platforms:cortex_m0plus
+build:cortex_m33 --extra_toolchains=@arm_none_eabi//toolchain:all
+build:cortex_m33 --platforms=//tools/platforms:cortex_m33
 build:rv32imc --extra_toolchains=@riscv_none_elf//toolchain:all
 build:rv32imc --platforms=//tools/platforms:rv32imc
+build:rv32imac --extra_toolchains=@riscv_none_elf//toolchain:all
+build:rv32imac --platforms=//tools/platforms:rv32imac
 # The GNU toolchains pass no optimisation flag of their own, so fastbuild would be -O0 and the sizes meaningless.
-# All three embedded configs build the core as the budget in spec.md section 13 asks: -Os, one section per function.
+# Every embedded config builds the core as the budget in spec.md section 13 asks: -Os, one section per function.
 build:embedded --copt=-Os
 build:embedded --copt=-ffreestanding
 build:embedded --copt=-ffunction-sections
@@ -28,6 +34,9 @@ build:embedded --copt=-fdata-sections
 build:cortex_m4 --config=embedded
 build:cortex_m4f --config=embedded
 build:rv32imc --config=embedded
+build:cortex_m0plus --config=embedded
+build:cortex_m33 --config=embedded
+build:rv32imac --config=embedded
 
 # AddressSanitizer: bazel test --config=asan //...
 build:asan --features=asan

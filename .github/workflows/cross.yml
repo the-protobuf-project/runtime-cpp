@@ -55,8 +55,9 @@ jobs:
           path: link
       - name: Test against that checkout, not the pinned commit
         run: echo 'common --override_module=tpp_link=%workspace%/../link' > user.bazelrc
-      # A label that a CPU cannot have (the hand-over queue on rv32imc: no atomics) is marked incompatible with it in its BUILD file and is skipped, with the
-      # line "Target ... was skipped" (--show_result lists every label); a label that is compatible and fails still fails the job.
+      # A label that a CPU cannot have (the hooks of drivers/shared/critical.h for a CPU, an OS port that needs a computer) is marked incompatible with it in its BUILD file and is
+      # skipped, with the line "Target ... was skipped" (--show_result lists every label); a label that is compatible and fails still fails the job. The hand-over queue builds for
+      # every config: lock-free where the CPU has atomics, with the critical section of the platform (//link/platforms:critical) where it has not (cortex_m0plus, rv32imc).
       - name: Build the device libraries (//MEMBER and the CROSS_BUILD labels of its checks.conf, -Os, GCC; labels incompatible with the CPU are skipped)
         run: |
           CROSS_BUILD=()
@@ -66,7 +67,7 @@ jobs:
       - name: No allocator, only memcpy and memset undefined
         run: |
           archives=$(bazelisk cquery --config="$CONFIG" --output=files "//$MEMBER:all" 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
-          case "$CONFIG" in rv32imc) tool=@riscv_none_elf//:nm ;; *) tool=@arm_none_eabi//:nm ;; esac
+          case "$CONFIG" in rv32imc | rv32imac) tool=@riscv_none_elf//:nm ;; *) tool=@arm_none_eabi//:nm ;; esac
           bazelisk build "$tool"
           nm=$(bazelisk cquery --output=files "$tool" 2> /dev/null | head -n 1)
           NM="$(bazelisk info execution_root 2> /dev/null)/$nm" xargs tools/check_no_alloc.sh <<< "$archives"

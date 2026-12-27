@@ -5,7 +5,7 @@
 # The exit status is 1 when a budget is exceeded or nothing was measured; the tables are printed first.
 #
 # Usage: tools/size_report.sh MEMBER CONFIG...  CI toolchain: bazelisk build and size of each --config (cortex_m4,
-#                                          cortex_m4f, rv32imc). Downloads a toolchain: CI only.
+#                                          cortex_m4f, cortex_m0plus, cortex_m33, rv32imc, rv32imac). Downloads a toolchain: CI only.
 #        tools/size_report.sh MEMBER --host     host clang (not the CI toolchain): clang -target armv7m-none-eabi
 #                                          -ffreestanding -Os -c on every .c under CORE_SRC, then llvm-size.
 # Environment: BAZEL (default bazelisk), BAZEL_FLAGS (more build flags, e.g. "--//link:counters=false"), TARGETS (labels to measure), SIZE (size tool, overrides the toolchain's),
@@ -81,9 +81,9 @@ host_rows() { # OUT
 bazel_rows() { # CONFIG OUT
   local bz="${BAZEL:-bazelisk}" label archives size_bin root
   case "$1" in
-    cortex_m4 | cortex_m4f) label=@arm_none_eabi//:size ;;
-    rv32imc) label=@riscv_none_elf//:size ;;
-    *) echo "unknown config $1 (cortex_m4, cortex_m4f, rv32imc)" >&2; exit 2 ;;
+    cortex_m4 | cortex_m4f | cortex_m0plus | cortex_m33) label=@arm_none_eabi//:size ;;
+    rv32imc | rv32imac) label=@riscv_none_elf//:size ;;
+    *) echo "unknown config $1 (cortex_m4, cortex_m4f, cortex_m0plus, cortex_m33, rv32imc, rv32imac)" >&2; exit 2 ;;
   esac
   # shellcheck disable=SC2206
   local flags=(--config="$1" ${BAZEL_FLAGS:-})

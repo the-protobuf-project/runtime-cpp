@@ -20,12 +20,56 @@ platform(
     ],
 )
 
-# 32-bit RISC-V with the I, M and C extensions.
+# Cortex-M0+ (Armv6-M): no lock-free 32-bit atomics, so the hand-over queue is its lock variant (critical.h).
+platform(
+    name = "cortex_m0plus",
+    constraint_values = [
+        "@platforms//os:none",
+        "@platforms//cpu:armv6-m",
+    ],
+)
+
+# Cortex-M33 (Armv8-M Mainline) with software floating point: lock-free atomics.
+platform(
+    name = "cortex_m33",
+    constraint_values = [
+        "@platforms//os:none",
+        "@platforms//cpu:armv8-m",
+    ],
+)
+
+# Whether a 32-bit RISC-V CPU has the A extension (atomics). A platform that says nothing has none, as rv32imc.
+constraint_setting(
+    name = "riscv_atomics",
+    default_constraint_value = ":without_a",
+)
+
+constraint_value(
+    name = "without_a",
+    constraint_setting = ":riscv_atomics",
+)
+
+constraint_value(
+    name = "with_a",
+    constraint_setting = ":riscv_atomics",
+)
+
+# 32-bit RISC-V with the I, M and C extensions (no A: no lock-free atomics).
 platform(
     name = "rv32imc",
     constraint_values = [
         "@platforms//os:none",
         "@platforms//cpu:riscv32",
+    ],
+)
+
+# 32-bit RISC-V with the I, M, A and C extensions: lock-free atomics.
+platform(
+    name = "rv32imac",
+    constraint_values = [
+        "@platforms//os:none",
+        "@platforms//cpu:riscv32",
+        ":with_a",
     ],
 )
 
@@ -40,6 +84,27 @@ config_setting(
 )
 
 config_setting(
+    name = "is_cortex_m0plus",
+    constraint_values = ["@platforms//cpu:armv6-m"],
+)
+
+config_setting(
+    name = "is_cortex_m33",
+    constraint_values = ["@platforms//cpu:armv8-m"],
+)
+
+config_setting(
     name = "is_rv32imc",
-    constraint_values = ["@platforms//cpu:riscv32"],
+    constraint_values = [
+        "@platforms//cpu:riscv32",
+        ":without_a",
+    ],
+)
+
+config_setting(
+    name = "is_rv32imac",
+    constraint_values = [
+        "@platforms//cpu:riscv32",
+        ":with_a",
+    ],
 )

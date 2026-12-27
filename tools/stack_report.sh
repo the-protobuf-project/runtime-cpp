@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Deepest stack use of the C core per public entry point, as a Markdown table, from -fstack-usage (the frame of each
 # function, pushed registers and return address included) and the call graph read from the relocations of the objects.
-# With --cross CONFIG the compiler is the CI toolchain's GCC (arm-none-eabi-gcc for cortex_m4 and cortex_m4f, riscv-none-elf-gcc
-# for rv32imc) with the machine flags of tools/bazel/defs.bzl, -Os -ffreestanding -ffunction-sections as in .bazelrc.
+# With --cross CONFIG the compiler is the CI toolchain's GCC (arm-none-eabi-gcc for cortex_m4, cortex_m4f, cortex_m0plus and cortex_m33, riscv-none-elf-gcc
+# for rv32imc and rv32imac) with the machine flags of tools/bazel/defs.bzl, -Os -ffreestanding -ffunction-sections as in .bazelrc.
 # Every .c under CORE_SRC is compiled with -ffunction-sections, so each function is its own section and each call is a
 # relocation. A R_ARM_THM_CALL adds the frame of the caller; a tail call (R_ARM_THM_JUMP24 or JUMP19) does not: the caller's
 # frame is gone when it jumps (shown as "~" in the path). Calls through function pointers are not relocations: the
@@ -23,7 +23,7 @@ set -euo pipefail
 
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 cross=""
-if [ "${1:-}" = "--cross" ]; then cross="${2:?--cross needs a config (cortex_m4, cortex_m4f, rv32imc)}"; shift 2; fi
+if [ "${1:-}" = "--cross" ]; then cross="${2:?--cross needs a config (cortex_m4, cortex_m4f, cortex_m0plus, cortex_m33, rv32imc, rv32imac)}"; shift 2; fi
 member="${1:?usage: stack_report.sh [--cross CONFIG] MEMBER}"
 # shellcheck source=/dev/null
 . "$root/$member/checks.conf"
@@ -50,8 +50,11 @@ if [ -n "$cross" ]; then
   case "$cross" in
     cortex_m4) repo=arm_none_eabi; prefix=arm-none-eabi; target_flags=(-mcpu=cortex-m4 -mthumb -mfloat-abi=soft) ;;
     cortex_m4f) repo=arm_none_eabi; prefix=arm-none-eabi; target_flags=(-mcpu=cortex-m4 -mthumb -mfloat-abi=hard -mfpu=fpv4-sp-d16) ;;
+    cortex_m0plus) repo=arm_none_eabi; prefix=arm-none-eabi; target_flags=(-mcpu=cortex-m0plus -mthumb -mfloat-abi=soft) ;;
+    cortex_m33) repo=arm_none_eabi; prefix=arm-none-eabi; target_flags=(-mcpu=cortex-m33 -mthumb -mfloat-abi=soft) ;;
     rv32imc) repo=riscv_none_elf; prefix=riscv-none-elf; arch=riscv; target_flags=(-march=rv32imc -mabi=ilp32) ;;
-    *) echo "unknown config $cross (cortex_m4, cortex_m4f, rv32imc)" >&2; exit 2 ;;
+    rv32imac) repo=riscv_none_elf; prefix=riscv-none-elf; arch=riscv; target_flags=(-march=rv32imac -mabi=ilp32) ;;
+    *) echo "unknown config $cross (cortex_m4, cortex_m4f, cortex_m0plus, cortex_m33, rv32imc, rv32imac)" >&2; exit 2 ;;
   esac
   (cd "$root" && "$bz" build "@$repo//:gcc" >&2)
   base=$(cd "$root" && "$bz" info output_base 2> /dev/null)

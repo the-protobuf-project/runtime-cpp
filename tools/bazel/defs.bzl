@@ -13,7 +13,10 @@ _MACHINE_OPTS = select({
         "-mfloat-abi=hard",
         "-mfpu=fpv4-sp-d16",
     ],
+    "//tools/platforms:is_cortex_m0plus": ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
+    "//tools/platforms:is_cortex_m33": ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
     "//tools/platforms:is_rv32imc": ["-march=rv32imc", "-mabi=ilp32"],
+    "//tools/platforms:is_rv32imac": ["-march=rv32imac", "-mabi=ilp32"],
     "//conditions:default": [],
 })
 
