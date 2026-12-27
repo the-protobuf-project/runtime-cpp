@@ -1,0 +1,56 @@
+/* The C device on a wire in memory, for tests (c_rig.h). The state is static: one device at a time. */
+#include "c_rig.h"
+
+#include "device.h"
+#include "link/drivers/memory/connect.h"
+#include "ramp.h"
+
+#define MEMORY_BYTES 8192u
+
+static _Alignas(8) uint8_t g_memory[MEMORY_BYTES];
+static device g_device;
+static tpp_link_conn g_conn;
+static ramp g_ramp;
+static uint64_t g_now;
+static uint32_t g_finished;
+
+static uint64_t clock_ms(void *user) {
+    (void)user;
+    return g_now;
+}
+
+static void count_note(void *user, const device_note *n) {
+    (void)user;
+    if (n->kind == DEVICE_NOTE_REPLAY_FINISHED) g_finished++;
+}
+
+int32_t c_rig_open(void *pair, uint32_t end, uint64_t now) {
+    device_config cfg = {.user = &g_ramp, .now_ms = clock_ms, .temperature = ramp_temperature, .on_note = count_note};
+    tpp_link_config link_cfg;
+    int32_t rc;
+    c_rig_close();
+    g_now = now;
+    g_finished = 0u;
+    g_ramp = (ramp){0u};
+    rc = device_setup(&g_device, &cfg, &link_cfg);
+    if (rc != TPP_LINK_OK || tpp_link_conn_memory_size(&link_cfg) > sizeof g_memory) return rc != TPP_LINK_OK ? rc : TPP_LINK_E_BUFFER_TOO_SMALL;
+    rc = tpp_link_memory_connect(&g_conn, (tpp_host_pair *)pair, end, NULL, &link_cfg, g_memory, sizeof g_memory);
+    return rc != TPP_LINK_OK ? rc : device_start(&g_device, &g_conn);
+}
+
+void c_rig_turn(uint64_t now) {
+    uint64_t wake;
+    g_now = now;
+    (void)device_turn(&g_device, &wake);
+}
+
+uint32_t c_rig_readings(void) { return g_device.total; }
+
+uint32_t c_rig_finished(void) { return g_finished; }
+
+uint32_t c_rig_busy(void) {
+    tpp_link_counters c = {TPP_LINK_HEAD(tpp_link_counters)};
+    return tpp_link_get_counters(tpp_link_conn_link(&g_conn), &c) == TPP_LINK_OK ? c.refused_busy : 0u;
+}
+
+void c_rig_close(void) { tpp_link_conn_close(&g_conn); }

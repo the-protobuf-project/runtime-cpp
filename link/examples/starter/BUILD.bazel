@@ -93,6 +93,20 @@ tpp_c_library(
     ],
 )
 
+# The device on a wire in memory, for the tests that drive the C device and the C++ device the same way (cpp/replay_stall_test.cc).
+tpp_c_library(
+    name = "c_rig",
+    testonly = True,
+    srcs = ["c_rig.c"],
+    hdrs = ["c_rig.h"],
+    includes = ["."],
+    deps = [
+        ":device",
+        ":ramp",
+        "//link/drivers/memory",
+    ],
+)
+
 # What the programs say ("device: ..."); the device itself prints nothing.
 tpp_c_library(
     name = "report",
