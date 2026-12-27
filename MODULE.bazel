@@ -18,11 +18,11 @@ bazel_dep(name = "toolchains_riscv_gnu", version = "1.0.0")
 bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
 
 # The repository with the test vectors, for the tests of link/ only. To test against a checkout beside this one, put
-# "common --override_module=tpp_link=%workspace%/../link" in user.bazelrc.
+# "common --override_module=tpp_link=../link" in user.bazelrc.
 bazel_dep(name = "tpp_link", version = "0.0.0", dev_dependency = True)
 git_override(
     module_name = "tpp_link",
-    commit = "48f5e78341903e8c907144ce73ba8140e4de337f",
+    commit = "403cb231bc2ca2f0db3ac9a056b2b8dd1e18fdde",
     remote = "https://github.com/the-protobuf-project/link.git",
 )
 
