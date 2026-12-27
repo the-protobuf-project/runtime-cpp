@@ -82,7 +82,7 @@ The life without the claim: six states; Safe is left only by a restart. With the
 
 **Safe values.** `Runner::boot()` is the first act of a device: every output of the wiring table is set up **at its safe level, in one action**, before a part or the
 application runs, and one that the chip refuses does not stop the others. Safe does the same and keeps it. After the link has been lost for `safe_after` (5 s), the outputs that **need the link** go to their safe level and stay
-there until the application sets them again. A link that the program closes itself is a lost link too: LinkLost, `safe_after`, `link_lost()`, counted once.
+there until the application sets them again; one that it switches on while there is no link goes back after the same time. A link that the program closes itself is a lost link too: LinkLost, `safe_after`, `link_lost()`, counted once.
 
 **Commanded pins after a crash.** A panic can restart the processor and leave the pads as they are, so a pin that a command had driven would stay on. The commanded outputs and
 their safe levels are therefore noted in the retained block (bytes 44 to 63, with a check value), and `boot()` puts them safe before anything else. A damaged note means no pin.

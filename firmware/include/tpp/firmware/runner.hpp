@@ -150,7 +150,7 @@ class Runner {
   bool app_runs() const { return life_.state() != Life::Safe && life_.state() != Life::Unclaimed; }
   /// Runs the deadlines of the life that are due: the healthy time, safe_after, the PING, the retry in Safe.
   void service_deadlines(std::uint64_t now);
-  /// While an output that needs the link is away from its safe level and the session is open: a PING every safe_after / 2, so that a dead peer raises Lost. Returns the pump time after a PING left.
+  /// While an output that needs the link is away from its safe level: with no link it goes safe after safe_after; with an open session a PING every safe_after / 2, so that a dead peer raises Lost. Returns the pump time after a PING left.
   std::uint64_t service_ping(std::uint64_t now);
   /// The first of the deadlines of the life (UINT64_MAX: none).
   std::uint64_t next_deadline() const;

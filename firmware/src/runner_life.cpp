@@ -118,6 +118,9 @@ void Runner::service_deadlines(std::uint64_t now) {
 }
 
 std::uint64_t Runner::service_ping(std::uint64_t now) {
+  // With no link, an output that needs one may be switched on by the application, but never for longer than safe_after.
+  const bool no_link = life_.state() == Life::LinkLost || life_.state() == Life::LinkWait;
+  if (no_link && safe_at_ == UINT64_MAX && away_from_safe()) safe_at_ = now + opt_.safe_after_ms;
   const std::uint64_t period = std::max<std::uint32_t>(opt_.safe_after_ms / 2u, 1u);
   if (life_.state() != Life::Running || !away_from_safe()) {
     ping_at_ = UINT64_MAX;

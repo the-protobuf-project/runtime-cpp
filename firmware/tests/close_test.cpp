@@ -97,3 +97,21 @@ TEST(Close, AnotherConnectionIsANewSession) {
   r.host.Close();
   r.device.close();
 }
+
+TEST(Close, AnOutputSwitchedOnWhileThereIsNoLinkGoesSafeToo) {
+  sim::reset();
+  Rig<> r(Short());
+  Ear ear;
+  ASSERT_TRUE(LampOn(r, ear));
+  r.device.close();
+  r.RunFor(3000);
+  ASSERT_EQ(sim::level(fv::kRelayPin), 0);
+  ASSERT_EQ(r.runner.life(), Life::LinkLost);
+  for (int again = 0; again < 2; ++again) {  // the application does it by itself, for example from an alarm
+    r.app.parts.relay.set(true);
+    r.RunFor(1900);
+    EXPECT_EQ(sim::level(fv::kRelayPin), 1);
+    r.RunFor(200);
+    EXPECT_EQ(sim::level(fv::kRelayPin), 0);
+  }
+}
