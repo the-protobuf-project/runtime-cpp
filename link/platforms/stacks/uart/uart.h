@@ -10,6 +10,8 @@
 
 #include <stdint.h>
 
+#include "link/platforms/os/os.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -53,6 +55,20 @@ int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t 
  * returns early (a signal, a hang-up, an error to read); the caller reads and asks again. INVALID_ARGUMENT (NULL); BAD_STATE (closed); IO (the wait failed).
  */
 int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms);
+
+/**
+ * Gives the UART the application's signal (api.md section 7.2), for a port that has none of its own (termios, an adopted UART of ESP-IDF): tpp_uart_wake wakes it and
+ * tpp_uart_wait sleeps on it beside the line. NULL: none. Call it after open or adopt, before the first wait, never while one runs; the signal is initialised by the
+ * task that waits and outlives the UART. A port with a signal or a queue of its own (Pico, Zephyr, the UART that ESP-IDF opened) keeps using it and ignores this.
+ */
+void tpp_uart_set_wake(tpp_uart *u, tpp_os_signal *wake);
+
+/**
+ * Ends a tpp_uart_wait that sleeps, or the next one, from outside: any task and any interrupt handler; never blocks, allocates nothing. The wait then returns OK, with or
+ * without bytes. A wake that finds nobody waiting is kept, so the next wait returns at once; two wakes before a wait end one wait. OK; UNSUPPORTED when the UART has no signal
+ * or queue to wake (none given by tpp_uart_set_wake and none of the port's own); INVALID_ARGUMENT (NULL); BAD_STATE (closed).
+ */
+int32_t tpp_uart_wake(tpp_uart *u);
 
 /** Closes what tpp_uart_open opened (nothing of what tpp_uart_adopt was given); the UART is then closed. Harmless on a NULL, a closed or a zeroed one, and twice. */
 void tpp_uart_close(tpp_uart *u);

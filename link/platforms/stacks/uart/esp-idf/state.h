@@ -18,6 +18,8 @@ typedef struct tpp_esp_idf_state {
     int8_t port;          /* the UART number, while open */
     uint8_t open;         /* non-zero while a UART is in use */
     uint8_t owned;        /* non-zero when open installed the driver, so that close deletes it */
+    volatile uint8_t woken; /* non-zero from tpp_uart_wake to the wait it ends (a UART we installed: the flag is the proof, the marker event only wakes the sleeper) */
+    tpp_os_signal *wake;  /* the application's signal (tpp_uart_set_wake) for an adopted UART, which has no queue of ours, else NULL */
 } tpp_esp_idf_state;
 
 _Static_assert(sizeof(tpp_esp_idf_state) <= TPP_UART_BYTES, "the state of the esp-idf UART port fits a tpp_uart");

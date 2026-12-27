@@ -53,6 +53,19 @@ int32_t tpp_host_pty_wait(tpp_host_pty *p, uint64_t until_ms) {
     return TPP_LINK_OK;
 }
 
+void tpp_host_pty_set_wake(tpp_host_pty *p, tpp_os_signal *wake) {
+    if (p != NULL) {
+        tpp_uart_set_wake(&p->uart, wake);
+    }
+}
+
+int32_t tpp_host_pty_wake(tpp_host_pty *p) {
+    if (p == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    return p->fd < 0 ? TPP_LINK_E_BAD_STATE : tpp_uart_wake(&p->uart);
+}
+
 void tpp_host_pty_close(tpp_host_pty *p) {
     if (p == NULL) {
         return;

@@ -93,8 +93,29 @@ int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms) {
         if (!s->owned && stop - now > TPP_PICO_UART_POLL_MS) {
             stop = now + TPP_PICO_UART_POLL_MS; /* no interrupt of ours wakes an adopted UART: look again soon */
         }
-        if (tpp_os_signal_wait(&d->signal, stop) < 0) {
+        const int32_t woken = tpp_os_signal_wait(&d->signal, stop);
+        if (woken < 0) {
             return TPP_LINK_E_IO; /* not the task that owns the signal */
         }
+        if (woken == 1) {
+            return TPP_LINK_OK; /* the receive interrupt or tpp_uart_wake: OK, with or without bytes (the caller reads and asks again) */
+        }
     }
+}
+
+void tpp_uart_set_wake(tpp_uart *u, tpp_os_signal *wake) {
+    (void)u;
+    (void)wake; /* the device has a signal of its own: the one that wait sleeps on and the receive interrupt wakes */
+}
+
+int32_t tpp_uart_wake(tpp_uart *u) {
+    if (u == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    const tpp_pico_state *s = tpp_pico_of_const(u);
+    if (!s->open) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    tpp_os_signal_wake(&s->dev->signal); /* the FreeRTOS port tests for an interrupt: right in a task and in a handler */
+    return TPP_LINK_OK;
 }

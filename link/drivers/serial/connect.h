@@ -4,6 +4,7 @@
  * borrows an open descriptor of a tty (a pty master, a UART) and never closes it or changes its modes. The facts stated are ORDERED only, so Link
  * frames the byte stream (the Limits of a C++ link need stream = true). The unit size stated is options->mtu (default TPP_HOST_PTY_DEFAULT_MTU, which
  * is also the largest config->mtu): a unit size outside 20..65535, a config->mtu above it, or a required bit the line lacks (RELIABLE) is UNSUPPORTED.
+ * Options of the release before wake_signal (a struct_size from TPP_LINK_SERIAL_OPTIONS_SIZE_1_2 up) are taken and read wake_signal as NULL.
  * The nonce source is config->nonce, or the board's source (TPP_BOARD_NONCE of its board.h: on a computer the operating system's generator) when the configuration gives none.
  */
 #ifndef TPP_LINK_SERIAL_CONNECT_H_
@@ -24,12 +25,16 @@ typedef struct tpp_link_serial_options {
     uint32_t mtu, reserved;              /* the unit size stated, 0 = TPP_HOST_PTY_DEFAULT_MTU; zero */
     uint32_t *missing;                   /* NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
     int *os_error;                       /* NULL, or receives errno when the result is TPP_LINK_E_IO */
+    tpp_os_signal *wake_signal;          /* ABI 1.3: NULL, or the application's initialised signal that tpp_link_conn_wake wakes and the wait sleeps on, for a UART port with none of its own (api.md section 7.2); a struct_size below 1.3 reads NULL */
 } tpp_link_serial_options;
 
+/** The size of tpp_link_serial_options before ABI 1.3 (without wake_signal): a struct_size from here upwards is taken, and a field beyond the struct_size reads as zero. */
+#define TPP_LINK_SERIAL_OPTIONS_SIZE_1_2 (sizeof(void *) == 8u ? 32u : 24u)
+
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_serial_options) == 32, "serial options are 32 bytes on 64 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_serial_options) == 40, "serial options are 40 bytes on 64 bits");
 #elif UINTPTR_MAX == 0xFFFFFFFFu
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_serial_options) == 24, "serial options are 24 bytes on 32 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_serial_options) == 28, "serial options are 28 bytes on 32 bits");
 #endif
 
 /**
