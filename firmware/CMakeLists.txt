@@ -57,6 +57,15 @@ if(TARGET tpp_link_os)
 endif()
 add_library(tpp::firmware ALIAS tpp_firmware)
 
+# The standard device service (device/): sources that a project compiles itself, because they need the project's generated messages (gen/nanopb) and Link table (gen/link).
+add_library(tpp_firmware_device INTERFACE)
+foreach(tpp_file device_commands device_events device_pins device_service)
+  target_sources(tpp_firmware_device INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/device/src/${tpp_file}.cpp")
+endforeach()
+target_include_directories(tpp_firmware_device INTERFACE device/include)
+target_link_libraries(tpp_firmware_device INTERFACE tpp_firmware)
+add_library(tpp::firmware_device ALIAS tpp_firmware_device)
+
 # The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it.
 add_library(tpp_firmware_hw_sim STATIC hw/sim/pins.cpp hw/sim/chip.cpp hw/sim/rgb.cpp)
 target_include_directories(tpp_firmware_hw_sim PUBLIC hw/sim/include PRIVATE hw/sim)
