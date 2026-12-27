@@ -53,10 +53,12 @@ class JumpEnd {
     a.on_result = &OnResult, a.channel = 1, a.id = 33, a.deadline_ms = deadline_ms;
     return tpp_link_call(link_, &a, id, now);
   }
-  /// An acknowledged publish on channel 1 with no payload; its end is added to results.
-  std::int32_t PublishAcked() {
+  /// An acknowledged publish on channel 1 with this many zero bytes (up to 1000; one packet carries 244 bytes at most); its end is added to results.
+  std::int32_t PublishAcked(std::uint32_t payload_len = 0) {
+    static const std::uint8_t kZeros[1000] = {};
     tpp_link_publish_args a = {};
     a.struct_size = sizeof(a), a.abi_version = TPP_LINK_ABI_VERSION, a.channel = 1, a.id = 32, a.flags = TPP_LINK_PUB_ACK;
+    a.payload = payload_len != 0 ? kZeros : nullptr, a.payload_len = payload_len;
     a.user = this, a.on_result = &OnResult;
     return tpp_link_publish(link_, &a, now);
   }
@@ -122,11 +124,9 @@ class JumpPair {
     return tpp_link_get_state(a.l()) == TPP_LINK_STATE_OPEN && tpp_link_get_state(b.l()) == TPP_LINK_STATE_OPEN;
   }
   /// Takes one unit of side from and throws it away (a packet in flight that is lost); false when it had none.
-  static bool Drop(JumpEnd& from) {
-    std::uint8_t out[600];
-    std::uint32_t n = 0;
-    return tpp_link_poll_send(from.l(), out, sizeof out, &n, from.now) == TPP_LINK_OK && n != 0;
-  }
+  static bool Drop(JumpEnd& from) { return Carry(from, nullptr); }
+  /// Takes one unit of from and gives it to to (the others stay in from); false when it had none.
+  static bool Carry(JumpEnd& from, JumpEnd& to) { return Carry(from, &to); }
   /// The sleep of ms milliseconds: one clock step (both sides, or a with b running on its own deadlines and the wire cut), then one entry point of each and a settle.
   void Sleep(std::uint64_t ms, Sleeper who) {
     const std::uint64_t target = a.now + ms;
@@ -160,6 +160,14 @@ class JumpPair {
 
  private:
   bool keeping = false;  ///< True while the units of b are kept for a (kAKeeps).
+  /// Takes one unit of from and gives it to to unless that is null; false when from had none.
+  static bool Carry(JumpEnd& from, JumpEnd* to) {
+    std::uint8_t out[600];
+    std::uint32_t n = 0;
+    if (tpp_link_poll_send(from.l(), out, sizeof out, &n, from.now) != TPP_LINK_OK || n == 0) return false;
+    if (to != nullptr) (void)tpp_link_receive(to->l(), out, n, to->now);
+    return true;
+  }
   /// Takes every unit src has ready and gives it to dst unless the wire is cut (and, with keeping, keeps those of b); true when there was one.
   bool Move(JumpEnd& src, JumpEnd& dst) {
     if (&src == &a && cut && keeping) return false;  // a is asleep: it sends nothing
