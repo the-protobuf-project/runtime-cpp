@@ -141,7 +141,7 @@ tpp_core_group(tpp_link
   SOURCES "${tpp_src}/link/core/api.c" "${tpp_src}/link/core/api_cfg.c" "${tpp_src}/link/core/api_io.c"
           "${tpp_src}/link/core/api_msg.c" "${tpp_src}/link/core/api_strm.c"
   DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_io tpp_link_packet tpp_link_session tpp_link_state)
-
+add_subdirectory(hub) # tpp::link_hub: several services on one link, outside the core
 add_library(tpp::link ALIAS tpp_link) # the names an application uses, in the namespace of the runtime
 add_library(tpp::link_cpp ALIAS tpp_link_cpp)
 add_library(tpp::link_typed ALIAS tpp_link_typed)
@@ -196,5 +196,5 @@ if(TPP_BUILD_TESTS)
   set_tests_properties(headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")
   add_test(NAME no_alloc COMMAND bash "${TPP_REPO_ROOT}/tools/check_no_alloc.sh"
     $<TARGET_FILE:tpp_link> $<TARGET_FILE:tpp_link_io> $<TARGET_FILE:tpp_link_session> $<TARGET_FILE:tpp_link_data>
-    $<TARGET_FILE:tpp_link_packet> $<TARGET_FILE:tpp_link_frame> $<TARGET_FILE:tpp_link_events>)
+    $<TARGET_FILE:tpp_link_packet> $<TARGET_FILE:tpp_link_frame> $<TARGET_FILE:tpp_link_events> $<TARGET_FILE:tpp_link_hub>)
 endif()

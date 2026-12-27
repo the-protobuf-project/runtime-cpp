@@ -33,6 +33,7 @@ _PUBLIC_HEADERS = [
     "include/tpp/link/functions.h",
     "include/tpp/link/transport.h",
     "include/tpp/link/types.h",
+    "include/tpp/link_hub.h",
     "include/tpp/link_transport.h",
 ]
 
