@@ -23,7 +23,7 @@ endfunction()
 
 file(GLOB_RECURSE tpp_core_srcs CONFIGURE_DEPENDS "${tpp_link_dir}/src/tpp/*.c")
 # No Zephyr header is included by these: they are held to -Wpedantic as well.
-set(tpp_portable_srcs ${tpp_core_srcs} "${tpp_link_dir}/drivers/conn/conn.c" "${tpp_link_dir}/drivers/conn/step.c"
+set(tpp_portable_srcs ${tpp_core_srcs} "${tpp_link_dir}/hub/hub.c" "${tpp_link_dir}/drivers/conn/conn.c" "${tpp_link_dir}/drivers/conn/step.c"
     "${tpp_link_dir}/drivers/shared/pump.c" "${tpp_link_dir}/drivers/shared/handover.c")
 # What reaches a Zephyr header.
 set(tpp_zephyr_srcs "${tpp_platforms}/os/zephyr/os.c")
