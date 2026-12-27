@@ -11,6 +11,9 @@
 #define TIMER_CTRL 0x40000000u
 #define TIMER_RELOAD 0x40000008u
 #define TIMER_INTCLEAR 0x4000000Cu
+#define TIMER1_CTRL 0x40001000u
+#define TIMER1_VALUE 0x40001004u
+#define TIMER1_RELOAD 0x40001008u
 #define TIMER_IRQ 8u
 #define NVIC_ISER0 0xE000E100u
 #define NVIC_IPR 0xE000E400u
@@ -62,6 +65,16 @@ void board_timer_start(uint32_t ms, int periodic, board_isr_fn hook) {
 
 void board_timer_stop(void) {
     REG(TIMER_CTRL) = 0u;
+}
+
+void board_counter_start(void) {
+    REG(TIMER1_CTRL) = 0u;
+    REG(TIMER1_RELOAD) = 0xFFFFFFFFu; /* counts down from here; writing the reload value sets the counter too */
+    REG(TIMER1_CTRL) = 1u;            /* enable, no interrupt */
+}
+
+uint32_t board_counter_ticks(void) {
+    return 0xFFFFFFFFu - REG(TIMER1_VALUE);
 }
 
 /* Timer 0 interrupt: acknowledge, stop when it is a one-shot, run the hook. */

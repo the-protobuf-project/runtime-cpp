@@ -51,6 +51,7 @@ static void main_test(void *arg) {
     board_puts("\n");
     test_check(tpp_os_signal_init(&test_sig) == TPP_LINK_OK, "init in a task: OK", 0u);
     test_clock();
+    test_tickless();
     test_os();
 #ifdef TPP_TEST_HANDOVER
     test_handover();
