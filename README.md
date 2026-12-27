@@ -307,11 +307,24 @@ what `Limits::handlers` needs. One acknowledged message at a time on a channel i
 and a call in the other direction on one channel do not wait for each other's reply. `WouldBlock` from `Call` is normal: ask again later. Without a window (`streaming=false`, or `stream_window = 0`) the stream ports answer `Unsupported`.
 
 **Calls in both directions on one channel.** A `reply()` is an acknowledged message of the channel, and the channel's position (spec.md 6.7) is taken by this side's own REQUEST from the moment
-it is queued until its final ACK. So when both sides call at the same turn, a handler that replies inside itself gets `WouldBlock` from `reply.ok`. A handler that then returns `Busy` makes the caller send
-again after 100 ms (spec.md 6.6), and with both sides on the same schedule every resend meets the other side's resend in its slot: both calls end with `DeadlineExceeded`
-([`link/tests/cpp/twoway_test.cc`](link/tests/cpp/twoway_test.cc), the same with the C core alone in [`link/tests/calls/twoway_test.cc`](link/tests/calls/twoway_test.cc)). The core and the C++ layer
-follow the specification here; what a two-way service must do is one of these: keep the `Reply` and answer at the next turn, asking again when `ok` says `WouldBlock` (it works at once, and nothing is sent again);
-or put the two directions of a method on two channels; or accept that two calls issued at the very same turn may take one resend more. Two calls one turn apart never collide.
+it is queued until its final ACK. So when both sides call at the same turn, the core refuses the reply of each handler with `WouldBlock`. The layer keeps it for you: `reply.ok(...)` and `reply.fail(...)`
+(and `finish()` and `fail()` of a `StreamReply`) store the encoded reply in an entry of the link and answer `Ok`, which means "taken; it is sent unless the call ends first". At the next `Ev::CanSend`
+it is offered to the core again, oldest first; a reply given later on a channel that has one kept goes behind it, never ahead. The handler returns `Ok` and keeps nothing: both calls end `Ok` in the same turn,
+with no `Busy` on the wire ([`link/tests/cpp/park_test.cc`](link/tests/cpp/park_test.cc)).
+
+What it costs, and where it stops:
+
+- **Room.** `Limits::parked` entries (1 by default, cut to `max_calls`, 0 turns it off) inside `Link<Limits>`, no heap. Each is 12 bytes and the largest reply that can be refused, `min(scratch, max_message)` rounded up
+  to 4 (the core checks the size before it says `WouldBlock`, and the reply was encoded into the scratch buffer first): 268 bytes for a link of 256-byte messages. `parked_replies()` says how many are in use.
+  With no entry free `reply.ok` is `WouldBlock` as before and nothing was queued; the handler may answer `Busy` (the caller sends again after 100 ms, spec.md 6.6) or keep the `Reply` and ask again later.
+- **When the call ends first.** A cancel, a passed deadline, a lost, closed or downed session drops the kept reply: it is never sent, its entry is free at once, and a streaming handler that had answered is not told
+  `Step::Ended` ([`park_end_test.cc`](link/tests/cpp/park_end_test.cc)). So does a handler that returns `Busy` or another error after its reply was kept: it refused the request, so the reply is not sent. A second reply to a call whose reply is kept is `NotFound`, as for a call answered already.
+- **When the position never frees.** The kept reply waits until the call's deadline, and nothing spins: the core is asked again only after an `Ev::CanSend`, never for a reply that is still blocked.
+- **With `Limits{.parked = 0}`** every `WouldBlock` reaches the handler, as it did before. A handler that then returns `Busy` on both sides makes the callers send again after 100 ms, and with both sides on the same
+  schedule every resend meets the other side's resend in its slot: both calls end with `DeadlineExceeded` ([`link/tests/cpp/twoway_test.cc`](link/tests/cpp/twoway_test.cc), the same with the C core alone in
+  [`link/tests/calls/twoway_test.cc`](link/tests/calls/twoway_test.cc)). Then keep the `Reply` and answer at the next turn, put the two directions of a method on two channels, or accept one resend more.
+
+Two calls one turn apart never collide.
 
 ## One source, a computer and three boards
 
@@ -368,7 +381,7 @@ all of its memory, and its size is known at compile time.
 | RISC-V rv32imc | 28,517 bytes | 24,179 bytes |
 
 Streaming calls cost 2,938 bytes of code on Cortex-M4 (4,338 on rv32imc) and no data or bss: the core has no static memory, and the counters of a stream live in the
-call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window. A build without streaming still pays 72 bytes on Cortex-M4: 52 for the four public streaming functions that `functions.h` promises in every build (they answer `UNSUPPORTED`, and the linker drops each one that nothing calls) and about 20 for the configuration check that rejects a non-zero `stream_window`.
+call entries, 8 bytes more in each. The C++ layer is header-only and adds what you instantiate: 2 slots of 48 bytes (on a 64-bit machine) for each entry of `max_calls`, none without a window, and one entry of 12 bytes and `min(scratch, max_message)` rounded up to 4 for each of `Limits::parked` (1 by default, at most `max_calls`; 0 for none), the replies that the core refused and the layer keeps (above). A build without streaming still pays 72 bytes on Cortex-M4: 52 for the four public streaming functions that `functions.h` promises in every build (they answer `UNSUPPORTED`, and the linker drops each one that nothing calls) and about 20 for the configuration check that rejects a non-zero `stream_window`.
 
 These miss the 8,192-byte goal of the specification, so the size check in CI fails
 until the goal or the code changes. Leave out what you don't use to make it smaller:
@@ -399,7 +412,7 @@ On a board, Link with its drivers, ports and board is part of an image that also
 
 They are the projects of [`link/examples/esp32s3`](link/examples/esp32s3), built by [`build.sh`](link/platforms/boards/esp32s3/build.sh) of the ESP32-S3 board with ESP-IDF 6.1.0 and
 `xtensa-esp32s3-elf-gcc` 15.2.0, on macOS. They were compiled and linked and never flashed. "Static RAM" is data, bss and the reserved stacks and heap; "Of which Link" is the input
-sections of `libtpp_link*.a` in the map.
+sections of `libtpp_link*.a` in the map. The images were measured before `Limits::parked` existed: with its default of 1 the `Link<Limits>` of a C++ image (the application's own memory, so part of "Static RAM") is 12 bytes and `min(scratch, max_message)` rounded up to 4 larger than they say; `Limits{.parked = 0}` gives those bytes back.
 
 ## Security
 
