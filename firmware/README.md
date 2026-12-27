@@ -33,11 +33,12 @@ include/tpp/hw.h               layer 2 (C11)
 include/tpp/firmware/api.h     #define TPP_FW_API 1: the number of the interface
 include/tpp/firmware.hpp       the one header an application includes
 include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, wiring, retained, hook
-src/                           the non-template code (7 files)
+src/                           the non-template code
+device/                        the standard device service, compiled in a project (it needs the generated messages)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
 hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (compiled and linked, never run)
 boards/esp32s3/                the board: its pin table and the ESP-IDF component files
-tests/                         14 test programs, the rig, and tests/fixture (Link code of a small service)
+tests/                         the test programs, the rig, and tests/fixture (Link code of a small service)
 checks.conf                    what tools/check_headers.sh and check_no_alloc.sh read
 ```
 
@@ -85,7 +86,7 @@ there until the application sets them again.
 
 **The crash loop rule.** The reset reason and a 16-byte block with a check value live in the retained memory. A watchdog, brownout or crash restart adds one;
 a power-on or reset-pin start clears the count; a damaged block is a clean start. Three crashes with no 10 minutes of healthy running in between end in **Safe**: the
-parts and the application do not start, every output is safe, and the link still opens and **answers** (every command gets `UNIMPLEMENTED`). After one hour in Safe, or
+parts and the application do not start, every output is safe, and the link still opens and **answers** (every method of the application gets `UNIMPLEMENTED`). After one hour in Safe, or
 on `restart()`, the device restarts once with one try left.
 
 **Parts.** `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
@@ -126,15 +127,29 @@ A method the application does not have is simply not bound, so Link answers `UNI
 
 Later groups, **named and not built**: analog (ADC, PWM), buses (I2C, SPI), sleep, the store, random bytes, identity, update.
 
+## The standard device service
+
+`device/` answers `tpp.firmware.v1.Device` (the protos are in the firmware repository): one call, `ExecuteCommand`, and one topic, `PublishEvent`. A project gets it with
+`device_service: true` in `firmware.yaml`. Its sources are compiled **in the project** (CMake: `tpp::firmware_device`), because they need the project's nanopb messages and Link table;
+the parts with no message in them (pin rules, commanded pins, log ring, fault counters) are in the library and tested here. The whole is tested in `examples/bench` of the firmware repository.
+
+- **Answered:** `describe`, `supported`, `health`, `log_read`, `log_level`, `restart`, `pin_setup`, `pin_write`, `pin_read`, `pin_watch`, `batch`. Settings, analog and PWM answer
+  "not supported here" in their own reply. A command that the firmware has never heard of gets the reply `unknown`. To add a command: one row in `device/src/device_rules.hpp` and one line in `device_steps.hpp`.
+- **Published:** `started` once for each start, `pin_changed` for a watched pin, `fault` for a part whose last hardware call failed and for dropped posts. The topic is best effort: an event that finds no room waits, and only the newest level of a pin is kept.
+- **Pins:** a pin the chip does not have, one the board needs (`boards/NAME/pins.yaml`), one that a part uses, and every pin without `pins: open` is refused, on the device, for each command.
+  A commanded output goes back to its safe level when its hold ends, when the link has been lost for `safe_after`, and before a restart by command.
+- **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
+- **In Safe** the device still answers everything but the pin commands.
+
 ## Not in build 1
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
-- Hold time and `max_hold`; the states Unclaimed and Updating; the standard device service, settings, the store, the log ring and the fault counters.
+- Hold time and `max_hold`; the states Unclaimed and Updating; settings and the store.
 - A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not
 
-16 programs run **on a computer**: alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
+The programs run **on a computer**: alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
 a damaged block, the watchdog, the parts, and one end-to-end test over Link's memory transport with a small service (`tests/fixture`, made once by `protoc-gen-link` with
 `gen.sh`; refused: an unknown id, a payload too long, bad bytes, and a method the application lacks). They show the logic. They do not show timing on a chip, an interrupt
 on real silicon, or a real watchdog.

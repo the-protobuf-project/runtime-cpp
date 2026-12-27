@@ -50,6 +50,10 @@ void DeviceService::link_event(const link::Event& event) {
 
 void DeviceService::round(std::uint64_t now) {
   if (!began_) begin(now);
+  if (open_ && !conn_.open()) {  // the program closed the link itself: Link says nothing then, and the pins must go safe as after a lost one
+    open_ = false;
+    safe_at_ = now + runner_->options().safe_after_ms;
+  }
   if (now >= restart_at_) {
     desk_.make_safe();
     (void)runner_->restart(now);  // comes back only on the simulated chip
