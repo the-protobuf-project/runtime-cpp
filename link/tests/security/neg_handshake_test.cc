@@ -127,6 +127,12 @@ TEST(NegHandshake, AnAllZeroX25519ResultIsRefusedAtEitherSide) {
         expect_closed(p);
         EXPECT_GE(p.a.count(TPP_LINK_EV_SECURITY_REFUSED) + p.b.count(TPP_LINK_EV_SECURITY_REFUSED), 1) << zero_side;
     }
+    Pair both;  // both libraries give zero: the two sides would agree on the same keys if the core did not look at the result itself
+    both.a.crypto.dh_zero = both.b.crypto.dh_zero = true;
+    run(both);
+    expect_closed(both);
+    EXPECT_GE(both.a.count(TPP_LINK_EV_SECURITY_REFUSED), 1);
+    EXPECT_GE(both.b.count(TPP_LINK_EV_SECURITY_REFUSED), 1);
 }
 
 TEST(NegHandshake, ARejectedOrFailingLibraryNeverGivesAPlainSession) {
