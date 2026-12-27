@@ -38,6 +38,11 @@ sources it is built from (the Kotlin core, the UDP driver, the host and the prog
 checkout), the test FAILS and prints the build command above for that jar; the command ends with `touch`, so a jar that Bazel found up to date after a source
 was only touched clears the failure. `bazelisk test --test_env=TPP_CROSS_KOTLIN=skip` turns the failure into SKIPPED (exit 0, counts for nothing).
 
+The two mixed tests need the build option `streaming` (`needs_features(["streaming"])`): the Kotlin host always replays readings over a reply stream, and the jar is built
+in runtime-kotlin, so a device built with `--//link:streaming=false` would answer `StreamingUnsupported`. In such a build Bazel reports them SKIPPED and only the two golden
+tests run. A host that skipped the stream member when the device's window is 0 (the transcript would say `ReplayReadings: skipped, the device has no streaming`) needs a change
+in the Kotlin host of runtime-kotlin, which is another repository.
+
 ## The generated files
 
 `golden/CASE_device/` holds copies, byte for byte, of the C files that the plugin writes for `api=service,role=device` (the case `two_services_one_package_device`

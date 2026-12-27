@@ -1,6 +1,7 @@
 """What each case of the cross test has: the generated C files and their copies, the tests that check the copies and that run the mixed pair."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_c_library")
 load(":golden.bzl", "golden_copies")
 
@@ -49,13 +50,15 @@ def mixed_case(name, plugin_case, files, payload_headers, case, jar, names, memb
     )
 
     # The C device and the Kotlin host over UDP on 127.0.0.1. The jar is no input of Bazel, so the result is not cached (run_mixed.sh looks at the jar and
-    # at its sources every time); "local" keeps it out of sandboxes that hide the loopback interface.
+    # at its sources every time); "local" keeps it out of sandboxes that hide the loopback interface. The host always asks for a reply stream (ReplayReadings)
+    # and the jar is fixed, so a device built with --//link:streaming=false would fail with StreamingUnsupported: the test is left out of such a build.
     sh_test(
         name = name + "_mixed_test",
         size = "medium",
         srcs = ["run_mixed.sh"],
         args = ["$(rootpath %s)" % device, jar, str(names), case] + members,
         data = [device],
+        target_compatible_with = needs_features(["streaming"]),
         tags = [
             "external",
             "kotlin_host",
