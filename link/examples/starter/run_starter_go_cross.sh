@@ -6,7 +6,7 @@
 # Set to a file that is not there, or that is older than the sources it is built from, the test FAILS and prints the command that builds it:
 #   (cd ../runtime-go/link/examples && go build -o BINARY ./starter/cmd/starter_host)
 # The sources are the non-test .go files of the packages the binary is built from (go_packages below, one folder each, no subfolders) and the go.mod and go.sum of
-# the link module, of its examples and of examples/gen, in the folder of the Go module "link" of runtime-go: TPP_GO_SOURCES (set, even empty, means exactly that
+# the link module, of its examples and of examples/_gen, in the folder of the Go module "link" of runtime-go: TPP_GO_SOURCES (set, even empty, means exactly that
 # folder), else the nearest parent folder of the binary that holds go.mod and examples/starter/cmd/starter_host; with neither, one line says that freshness was not
 # checked. The host is started as "starter_host LOCAL_PORT REMOTE_PORT" and ends by itself within 60 s; the device runs until this script stops it (SIGTERM, exit 0).
 # The transcript is checked line by line, as for the C host (run_computer_test.sh), which the Go host says the same lines as: the session, three readings, the new
@@ -27,7 +27,7 @@ svc=acme.thermo.v1.Thermometer
 # The Go packages the host is built from, relative to the Go module folder "link". Obtained once, there, with
 #   (cd examples && go list -deps ./starter/cmd/starter_host) | sed -n 's|^github.com/the-protobuf-project/runtime-go/link/||p'
 # (and "." for the module itself).
-go_packages=". wire core transport codec/protobuf udp examples/starter/cmd/starter_host examples/starter/host examples/starter/generated/host/acme/thermo/v1/link examples/starter/generated/host/link examples/gen/acme/thermo/v1"
+go_packages=". wire core transport codec/protobuf udp examples/starter/cmd/starter_host examples/starter/host examples/starter/generated/host/acme/thermo/v1/link examples/starter/generated/host/link examples/_gen/acme/thermo/v1"
 
 fail() { echo "TEST FAILED: $*"; [ -f "$transcript" ] && cat "$transcript"; exit 1; }
 
@@ -46,7 +46,7 @@ newest_source() { # newest_source ROOT: the newest file the host is built from, 
   while IFS= read -r f; do
     if [ -z "$newest" ] || [ "$f" -nt "$newest" ]; then newest=$f; fi
   done < <(for p in $go_packages; do find "$1/$p" -maxdepth 1 -type f -name '*.go' ! -name '*_test.go' 2> /dev/null; done
-          for f in go.mod go.sum examples/go.mod examples/go.sum examples/gen/go.mod examples/gen/go.sum; do [ -f "$1/$f" ] && echo "$1/$f"; done)
+          for f in go.mod go.sum examples/go.mod examples/go.sum examples/_gen/go.mod examples/_gen/go.sum; do [ -f "$1/$f" ] && echo "$1/$f"; done)
   echo "$newest"
 }
 
