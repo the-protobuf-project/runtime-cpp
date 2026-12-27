@@ -261,8 +261,16 @@ On `nrf52840dk` the build has no SMP, so the option `encrypted` answers `UNSUPPO
 ## Licences
 
 Two parts of the Pico 2 W board are not part of this repository and are never copied into it: BTstack, and the radio driver that the Pico SDK ships. Their targets
-(`tpp_link_btstack` for Bluetooth, `tpp_link_udp` for UDP) are optional, and nothing else depends on them. BTstack's own licence forbids commercial use without an agreement with
-its authors. The Pico SDK's licence for the radio driver allows use on the Pico W family boards only. Whoever ships a product reads those licences.
+(`tpp_link_btstack` for Bluetooth, `tpp_link_udp` for UDP) are optional, and nothing else depends on them. What the licence files say, read on 2026-12-27 in Pico SDK 2.3.1 (the copy the Pico build tests use). The files are quoted by name and put in other words; nothing here
+is a legal reading of how they combine.
+
+| File (in the Pico SDK) | What it says |
+| --- | --- |
+| `lib/btstack/LICENSE` | BlueKitchen's licence, a three-clause BSD text with a fourth clause: any redistribution, use or modification is for personal benefit and not for a commercial purpose or monetary gain. It ends by asking whoever wants commercial licensing options to contact BlueKitchen at the address in the file. |
+| `src/rp2_common/pico_btstack/LICENSE.RP` | A licence from Raspberry Pi Ltd to a "Customer", any purchaser of a "Product" (Pico W, Pico WH, Pico 2 W, Pico 2 WH and RM2). It grants the right to use, copy, store, develop, modify and transmit BTstack to use it with or build it into Products or Customer Products, and to distribute it as part of them. All use by the Customer is limited to Products or Customer Products. BlueKitchen keeps its rights; no licence is implied. |
+| `lib/cyw43-driver/LICENSE.RP` | A licence from Raspberry Pi Ltd to use the software only with its RP2040 or another semiconductor device that it makes; redistribution and use are tied to such a device. It adds that the software is also available from its copyright owner under other terms (`lib/cyw43-driver/LICENSE`, whose clause 3 is the same personal-benefit clause as BTstack's). |
+
+The files do not say which of the two BTstack licences governs a given product. Whoever ships a product reads them.
 
 ## How an application picks its board
 
