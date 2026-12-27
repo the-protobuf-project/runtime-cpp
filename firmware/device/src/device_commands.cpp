@@ -39,10 +39,18 @@ void Flags(tpp_firmware_v1_SupportedCommands& c, const DeviceService::Able& able
   c.setting_write = c.setting_write && able.settings;
   c.settings_reset = c.settings_reset && able.settings;
 }
+
+/// True for a command that only tells what the device is and how it is doing.
+bool Tells(std::uint32_t tag) {
+  return tag == tpp_firmware_v1_ExecuteCommandRequest_describe_tag || tag == tpp_firmware_v1_ExecuteCommandRequest_supported_tag ||
+         tag == tpp_firmware_v1_ExecuteCommandRequest_health_tag || tag == tpp_firmware_v1_ExecuteCommandRequest_log_read_tag;
+}
 }  // namespace
 
 link::Status DeviceService::execute(const Request& in, const link::Reply<Response>& reply) {
-  if ((runner_->life() == Life::Unclaimed || runner_->needs_owner()) && in.which_command != tpp_firmware_v1_ExecuteCommandRequest_claim_tag) {
+  const bool unowned = runner_->life() == Life::Unclaimed || runner_->needs_owner();
+  const bool telling = claim_ != nullptr && claim_->locked() && Tells(in.which_command);  // its owner may ask why it does not run
+  if (unowned && !telling && in.which_command != tpp_firmware_v1_ExecuteCommandRequest_claim_tag) {
     return reply.fail(link::Rpc::FailedPrecondition).ok() ? link::Status::Ok : link::Status::Busy;
   }
   if (reach_ == Reach::Radio && !info_.open_radio && Changes(in)) {

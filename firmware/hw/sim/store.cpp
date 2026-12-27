@@ -34,6 +34,7 @@ struct Flash {
   std::uint32_t bad_calls = 0;        ///< Calls that fail then.
   bool fail_done = false;             ///< The call that fails does its work first.
   bool failed = false;                ///< That call came.
+  bool keep_room = true;              ///< An application cannot take the room of the library's values.
 };
 Flash g_flash;
 
@@ -67,6 +68,14 @@ bool tidy() {
   return true;
 }
 
+/// The room that a new value of key must leave: that of the library's values that are not there yet, when key is an application's.
+std::size_t room_for_library(std::uint32_t key) {
+  if (key < TPP_HW_STORE_APP_KEY || !g_flash.keep_room) return 0;
+  std::size_t missing = TPP_HW_STORE_LIBRARY_VALUES;
+  for (std::uint32_t k = 1; k < TPP_HW_STORE_APP_KEY && missing > 0; ++k) missing -= value_of(k) != nullptr ? 1u : 0u;
+  return missing;
+}
+
 /// The answer that comes before any work: a refusal the test set, a dead chip, or a bad key.
 std::int32_t check(std::uint32_t key) {
   if (key == 0 || key > TPP_HW_STORE_KEY_MAX) return TPP_LINK_E_INVALID_ARGUMENT;
@@ -94,6 +103,7 @@ void store_power_on() {
   g_flash.dead = false;
   g_flash.left = kNever;
 }
+void store_keep_room(bool on) { g_flash.keep_room = on; }
 std::uint32_t store_steps() { return g_flash.steps; }
 void store_refuse(std::int32_t code) { g_flash.refuse = code; }
 void store_fail_call(std::uint32_t calls, bool done, std::uint32_t times) {
@@ -142,7 +152,7 @@ int32_t put(uint32_t key, const void* bytes, uint32_t len) {
     if (p.state == Slot::Free) to = &p;
     else ++used;
   }
-  if (to == nullptr || (old == nullptr && used >= kStoreValues)) return TPP_LINK_E_WOULD_BLOCK;  // the last place is for the change of a value
+  if (to == nullptr || (old == nullptr && used + room_for_library(key) >= kStoreValues)) return TPP_LINK_E_WOULD_BLOCK;  // the last place is for the change of a value
   if (!step()) return TPP_LINK_E_IO;
   to->state = Slot::Writing;
   to->key = key;

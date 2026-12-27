@@ -107,6 +107,7 @@ TEST(Store, ADamagedValueGivesTheDefaultAndIsCountedAndTheNextSaveRepairsIt) {
 
 TEST(Store, AFullStoreRefusesANewKeyKeepsTheOldOnesAndStillChangesThem) {
   sim::reset();
+  sim::store_keep_room(false);
   Store s;
   for (std::uint32_t i = 0; i < sim::kStoreValues; ++i) ASSERT_TRUE(s.save_u32(100 + i, i).ok());
   EXPECT_EQ(s.save_u32(200, 1), Status::WouldBlock);

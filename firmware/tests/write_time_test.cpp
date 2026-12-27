@@ -87,6 +87,7 @@ TEST(WriteTime, AFullStoreCostsNothing) {
   Rig r;
   const std::byte one{1};
   std::uint32_t key = tpp::fw::kFirstAppKey;
+  sim::store_keep_room(false);  // an older firmware filled it
   while (r.store.save(key, {&one, 1}).ok()) ++key;
   for (int i = 0; i < 40; ++i) {
     ASSERT_STREQ(r.settings.write(kLevel, Signed(i)).text, "the store is full");

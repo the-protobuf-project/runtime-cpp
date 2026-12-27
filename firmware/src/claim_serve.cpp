@@ -26,6 +26,7 @@ ClaimAnswer AnswerClaim(Claim& claim) {
   switch (claim.claim()) {
     case ClaimResult::Claimed: return {};
     case ClaimResult::NotKept: return {0, "not kept: store failed"};
+    case ClaimResult::Foreign: return {kStatusFailedPrecondition, "owner of newer firmware"};
     case ClaimResult::NotClean: return {kStatusInternal, "old settings not erased"};
     case ClaimResult::Already: break;
   }

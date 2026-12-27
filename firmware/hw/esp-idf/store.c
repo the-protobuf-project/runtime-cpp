@@ -15,6 +15,7 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 
+#include "store_room.h"
 #include "tpp/hw_store.h"
 
 /** The namespace of the library in the partition "nvs". */
@@ -94,7 +95,26 @@ int32_t tpp_hw_store_get(uint32_t key, void *buffer, uint32_t *len) {
   return map_error(err);
 }
 
-/** tpp_hw_store_put on NVS: nvs_set_blob, then nvs_commit. */
+/** ESP_OK when an application may write len bytes under name; NOT_ENOUGH_SPACE when that would take the room of the library's values (store_room.h); else why NVS cannot say. */
+static esp_err_t room_for(nvs_handle_t handle, const char *name, uint32_t len) {
+  nvs_stats_t stats;
+  size_t old_len = 0;
+  esp_err_t err = nvs_get_blob(handle, name, NULL, &old_len);
+  if (err != ESP_OK && err != ESP_ERR_NVS_NOT_FOUND) {
+    return err;
+  }
+  if (err == ESP_ERR_NVS_NOT_FOUND) {
+    old_len = 0;
+  }
+  err = nvs_get_stats(NULL, &stats);
+  if (err != ESP_OK) {
+    return err;
+  }
+  const int fits = tpp_idf_store_room((uint32_t)stats.available_entries, (uint32_t)stats.total_entries, len, (uint32_t)old_len);
+  return fits ? ESP_OK : ESP_ERR_NVS_NOT_ENOUGH_SPACE;
+}
+
+/** tpp_hw_store_put on NVS: nvs_set_blob, then nvs_commit. A key of an application first asks for room. */
 int32_t tpp_hw_store_put(uint32_t key, const void *bytes, uint32_t len) {
   char name[TPP_IDF_STORE_NAME];
   nvs_handle_t handle;
@@ -108,7 +128,12 @@ int32_t tpp_hw_store_put(uint32_t key, const void *bytes, uint32_t len) {
   if (err != ESP_OK) {
     return map_error(err);
   }
-  err = nvs_set_blob(handle, name, bytes, len);
+  if (key >= TPP_HW_STORE_APP_KEY) {
+    err = room_for(handle, name, len);
+  }
+  if (err == ESP_OK) {
+    err = nvs_set_blob(handle, name, bytes, len);
+  }
   if (err == ESP_OK) {
     err = nvs_commit(handle);
   }

@@ -18,8 +18,9 @@ void Runner::enter_link_wait(std::uint64_t now) {
 
 std::uint64_t Runner::service_claim(std::uint64_t now) {
   if (gate_ == nullptr) return UINT64_MAX;
-  if (life_.state() == Life::Unclaimed) {
-    if (!gate_->claimed()) return UINT64_MAX;
+  const std::uint64_t again = gate_->look(now);
+  if (life_.state() == Life::Unclaimed && !gate_->locked()) {
+    if (!gate_->claimed()) return again;
     for (std::size_t i = 0; i < nwatches_; ++i) (void)watches_[i].button->settle();  // what the buttons did before the claim is no event
     enter_link_wait(now);
     return now;  // the application may have something to send
@@ -31,7 +32,7 @@ std::uint64_t Runner::service_claim(std::uint64_t now) {
     }
     if (now >= gate_->due() && gate_->give_up()) (void)restart(now);  // Boot, Check, Unclaimed: a clean start, not an application half stopped
   }
-  return gate_->due() == UINT64_MAX ? UINT64_MAX : std::min<std::uint64_t>(gate_->due(), now + kHoldGapMs / 2u);  // a hold needs rounds
+  return gate_->due() == UINT64_MAX ? again : std::min<std::uint64_t>({again, gate_->due(), now + kHoldGapMs / 2u});  // a hold needs rounds
 }
 
 }  // namespace tpp::fw

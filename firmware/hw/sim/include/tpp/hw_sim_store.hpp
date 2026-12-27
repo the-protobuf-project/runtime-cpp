@@ -10,7 +10,7 @@
 
 namespace tpp::fw::sim {
 
-inline constexpr std::size_t kStoreValues = 8;  ///< Values the simulated store can hold (as few as the smallest real one of the design).
+inline constexpr std::size_t kStoreValues = 8;  ///< Values the simulated store can hold (as few as the smallest real one of the design); an application has TPP_HW_STORE_LIBRARY_VALUES fewer.
 
 /// Empties the store and ends every fault below; sim::reset does it too.
 void store_clear();
@@ -23,6 +23,8 @@ bool store_cut();
 void store_power_on();
 /// How many flash steps were done since store_clear: writing a value of up to 240 bytes takes many, so a test can cut at each of them.
 std::uint32_t store_steps();
+/// False: the store takes the values of an application until it is full, as a firmware did that kept no room for the library's own. sim::reset makes it true again.
+void store_keep_room(bool on);
 /// Every function of the store answers this code (0: it works again).
 void store_refuse(std::int32_t code);
 /// Some calls of the store fail with IO, times of them, after this many more calls (0: from the next one on). With done true they do their work before, so the flash has the new

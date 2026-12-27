@@ -19,7 +19,7 @@ enum StoreKey : std::uint32_t {
   kKeySettings = 1,   ///< The message Settings of the product, one value.
   kKeyOwner = 2,      ///< The owner flag of the claim (claim.hpp).
   kKeyClaimHold = 3,  ///< How long the claim button must be held, in milliseconds, 4 bytes.
-  kFirstAppKey = 64,  ///< The first key of an application.
+  kFirstAppKey = TPP_HW_STORE_APP_KEY,  ///< The first key of an application. The store keeps room for the values above, so its keys are refused before that room is used.
 };
 
 /// What load() found.
@@ -49,7 +49,7 @@ class Store {
   /// behind it; of a longer one (newer firmware) the front is taken. Anything but Found::Value leaves out as it was.
   Loaded load(std::uint32_t key, std::span<std::byte> out);
   /// Keeps value under key. When it returns Ok the value is in flash; a value equal to the stored one is not written again. WouldBlock when the store is
-  /// full, TooLarge above kMaxValue, else the code of the chip; the old value then stays. After an error of the chip the
+  /// full (for the key of an application: when only the room for the library's own values is left), TooLarge above kMaxValue, else the code of the chip; the old value then stays. After an error of the chip the
   /// store is read again: when the new value is there after all, the answer is Ok, and the failure is counted.
   link::Status save(std::uint32_t key, std::span<const std::byte> value);
   /// Removes the value of key; Ok also when there was none, and when the chip gave an error but the value is gone.

@@ -1,6 +1,8 @@
 // claim.cpp: the owner flag and the hold of the button.
 #include "tpp/firmware/claim.hpp"
 
+#include <algorithm>
+
 namespace tpp::fw {
 namespace {
 constexpr std::byte kOwned{1};  ///< The value of the flag; any other value is no owner.
@@ -9,7 +11,8 @@ constexpr std::byte kOwned{1};  ///< The value of the flag; any other value is n
 Found Claim::read_flag() {
   std::byte flag{0};
   const Found found = store_.load(kKeyOwner, {&flag, 1}).found;
-  return found == Found::Value && flag != kOwned ? Found::Nothing : found;
+  owner_ = found == Found::Value && flag != kOwned ? Found::Nothing : found;
+  return owner_;
 }
 
 bool Claim::claimed() {
@@ -20,7 +23,20 @@ bool Claim::claimed() {
   return claimed_;
 }
 
+std::uint64_t Claim::look(std::uint64_t now) {
+  if (owner_ != Found::Failed || kept_) return UINT64_MAX;
+  if (look_at_ == UINT64_MAX) look_at_ = now + look_wait_;
+  if (now < look_at_) return look_at_;
+  look_wait_ = std::min(look_wait_ * 2, kOwnerLookMaxMs);
+  look_at_ = now + look_wait_;
+  if (store_.look(kKeyOwner) == Found::Failed) return look_at_;  // still silent: that is one failure, counted at the start, and not one for each look
+  const Found flag = read_flag();
+  if (flag == Found::Value) keep();
+  return flag == Found::Failed ? look_at_ : UINT64_MAX;
+}
+
 void Claim::keep() {
+  owner_ = Found::Value;
   claimed_ = kept_ = true;
   hold_read_ = false;
   hold_ = 0;
@@ -34,6 +50,7 @@ ClaimResult Claim::claim() {
     keep();
     return ClaimResult::Already;
   }
+  if (flag == Found::Newer) return ClaimResult::Foreign;
   claimed_ = claimed_ || flag == Found::Failed;
   if (flag == Found::Failed) return ClaimResult::NotKept;  // there may be an owner: nothing is erased, and the device runs with the defaults
   for (const std::uint32_t key : {static_cast<std::uint32_t>(kKeySettings), static_cast<std::uint32_t>(kKeyClaimHold)}) {
@@ -51,7 +68,7 @@ ClaimResult Claim::claim() {
 }
 
 Found Claim::hold_found(bool retry) {
-  if (!kept()) return Found::Nothing;
+  if (!kept() && !locked()) return Found::Nothing;
   if (hold_read_ && !(retry && hold_found_ == Found::Failed)) return hold_found_;
   hold_read_ = true;
   std::uint32_t ms = 0;
@@ -62,7 +79,7 @@ Found Claim::hold_found(bool retry) {
 
 std::uint32_t Claim::hold_ms() {
   (void)hold_found(false);
-  return kept() && HoldValid(hold_) ? hold_ : default_hold_;
+  return (kept() || locked()) && HoldValid(hold_) ? hold_ : default_hold_;
 }
 
 link::Status Claim::set_hold_ms(std::uint32_t ms) {
@@ -89,10 +106,11 @@ bool Claim::give_up() {
   if (!store_.erase(kKeySettings).ok()) return false;
   if (!forget_hold_ms().ok() || !store_.erase(kKeyOwner).ok()) {
     wiped_(true);
-    kept_ = store_.look(kKeyOwner) == Found::Value;  // else a restart may find no owner: nothing may be written until a claim is kept
+    kept_ = claimed_ && store_.look(kKeyOwner) == Found::Value;  // else a restart may find no owner: nothing may be written until a claim is kept
     return false;
   }
   claimed_ = kept_ = false;
+  owner_ = Found::Nothing;
   return true;
 }
 
