@@ -398,6 +398,16 @@ Whoever ships a product reads those licences; this is not legal advice.
 
 To port to a fourth board, see [How to add a board](link/platforms/README.md).
 
+
+### A wake from outside
+
+A device that sleeps sleeps in `Connection::wait`. A sensor interrupt, a button or an alarm ends that sleep with `Connection::wake()` (C: `tpp_link_conn_wake`), from a task or from an
+interrupt handler, over every transport. The wait then returns `Ok`, as when it returns early, and the loop reads its own flags; a wake that finds nobody waiting is kept, and one
+wake ends one wait. UDP, serial and memory take the application's signal in their options (`wake_signal`, initialised in the task that runs the loop); Bluetooth has its own. Built and
+tested on the host (`bazelisk test //link/drivers/...`): UDP, serial over a pty, memory and Bluetooth with the fake stack, with a test of the race between "I looked" and "I wait" over
+100,000 rounds. Written and not run: the interrupt tests on QEMU for FreeRTOS and Zephyr, and the UART ports of the three boards. On lwIP (the Pico and ESP-IDF UDP) a wake during a wait
+may end it up to 10 ms late (`TPP_LWIP_WAKE_SLICE_MS`). The design and the table per transport and per OS port are in api.md section 7.2 of the link repository.
+
 ## Memory and size
 
 The core allocates nothing, starts no thread and reads no clock. A `Link<Limits>` holds

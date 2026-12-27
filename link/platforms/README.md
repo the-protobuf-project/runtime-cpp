@@ -90,8 +90,8 @@ caller storage.
 
 | Stack | Contract | You write | Copy from | Test |
 | --- | --- | --- | --- | --- |
-| Sockets, for UDP | [`stacks/sockets/posix.h`](stacks/sockets/posix.h) | The `tpp_sock_*` calls and the `TPP_SOCK_*` error names, as macros and one inline `tpp_sock_poll`. The build defines `TPP_SOCKETS_H` as the quoted path of your header. | [`lwip.h`](stacks/sockets/lwip.h) | The UDP tests run the driver over `posix.h`: `bazelisk test //link/drivers/udp/...`. A new header has no test of its own. |
-| UART, for serial | [`stacks/uart/uart.h`](stacks/uart/uart.h) | `tpp_uart_open`, `_adopt`, `_read`, `_write`, `_wait`, `_close`, `_handle` and `_error`. State fits `TPP_UART_BYTES` (32). | [`esp-idf`](stacks/uart/esp-idf), [`pico`](stacks/uart/pico) or [`zephyr`](stacks/uart/zephyr) | `bazelisk test //link/platforms:uart_test //link/drivers/serial/...` runs the termios port and the driver over a pty. |
+| Sockets, for UDP | [`stacks/sockets/posix.h`](stacks/sockets/posix.h) | The `tpp_sock_*` calls and the `TPP_SOCK_*` error names, as macros and the inline `tpp_sock_poll` and `tpp_sock_poll_wake` (a poll that the application's signal ends too: one poll on a computer, slices of `TPP_LWIP_WAKE_SLICE_MS` on lwIP). The build defines `TPP_SOCKETS_H` as the quoted path of your header. | [`lwip.h`](stacks/sockets/lwip.h) | The UDP tests run the driver over `posix.h`: `bazelisk test //link/drivers/udp/...`. A new header has no test of its own. |
+| UART, for serial | [`stacks/uart/uart.h`](stacks/uart/uart.h) | `tpp_uart_open`, `_adopt`, `_read`, `_write`, `_wait`, `_wake`, `_set_wake`, `_close`, `_handle` and `_error`. State fits `TPP_UART_BYTES` (32). | [`esp-idf`](stacks/uart/esp-idf), [`pico`](stacks/uart/pico) or [`zephyr`](stacks/uart/zephyr) | `bazelisk test //link/platforms:uart_test //link/drivers/serial/...` runs the termios port and the driver over a pty. |
 | Bluetooth, peripheral role | [`drivers/bluetooth/port.h`](../drivers/bluetooth/port.h) | `tpp_bt_port_register`, `_bind`, `_start`, `_stop`, `_notify`, `_disconnect` and `_error`; and the callbacks that call `tpp_bt_post`. State fits `TPP_BT_PORT_BYTES` (64). | [`nimble`](stacks/bluetooth/nimble), [`btstack`](stacks/bluetooth/btstack) or [`zephyr`](stacks/bluetooth/zephyr) | `bazelisk test //link/drivers/bluetooth/...` runs the binding against a fake stack. |
 
 The UART contract, from `stacks/uart/uart.h`:
@@ -102,6 +102,8 @@ int32_t tpp_uart_adopt(tpp_uart *u, int handle);
 int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len);
 int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t *taken);
 int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms);
+int32_t tpp_uart_wake(tpp_uart *u);                          /* ends a wait that sleeps, or the next one: any task and interrupt (api.md section 7.2) */
+void tpp_uart_set_wake(tpp_uart *u, tpp_os_signal *wake);    /* the application's signal, for a port with none of its own; NULL: none */
 void tpp_uart_close(tpp_uart *u);
 int tpp_uart_handle(const tpp_uart *u);
 int tpp_uart_error(const tpp_uart *u);
@@ -140,7 +142,8 @@ void tpp_os_signal_wake_from_isr(tpp_os_signal *s);
 ```
 
 From `os/os.h`. Write those six. A wake that finds nobody waiting is kept, so the next wait returns at once; wakes coalesce; a wait may return early, and the
-caller checks again. Copy from [`posix`](os/posix/os.c) (`CLOCK_MONOTONIC` and a self-pipe), [`freertos`](os/freertos/os.c) (a task notification; `flavour.h` holds
+caller checks again. `tpp_os_signal_wake` must be right in a task and in an interrupt handler (it is what `tpp_link_conn_wake` calls, api.md section 7.2): the FreeRTOS port
+tests for an interrupt and takes the FromISR call, the Zephyr and posix ports need no test. A port with no signal (the bare-metal `critical` one) has no wake, and the drivers answer UNSUPPORTED. Copy from [`posix`](os/posix/os.c) (`CLOCK_MONOTONIC` and a self-pipe), [`freertos`](os/freertos/os.c) (a task notification; `flavour.h` holds
 what ESP-IDF and the Pico SDK do differently, `idf.cmake` is the ESP-IDF build fragment) or [`zephyr`](os/zephyr/os.c) (`k_uptime_get` and a `k_sem`).
 
 #### The clock through sleep
