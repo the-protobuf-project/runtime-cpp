@@ -88,7 +88,7 @@ a power-on or reset-pin start clears the count; a damaged block is a clean start
 parts and the application do not start, every output is safe, and the link still opens and **answers** (every command gets `UNIMPLEMENTED`). After one hour in Safe, or
 on `restart()`, the device restarts once with one try left.
 
-**Parts.** `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
+**Parts.** `AnalogSensor` (one ADC pin, millivolts), `Dimmer` (one PWM pin, 0 to 1000 per mille; also a motor driver's enable pin), `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
 **Wiring** is a table of `tpp::fw::Wire{part, pin, role, active, safe, needs_link}` (`active` defaults to High; `Button{wire, pull, debounce_ms}`).
 
 **The order of an entry.** `app.wire(runner)` (wiring and parts, no link), `runner.boot(now)` (every output at its safe level), then the link is opened, `app.bind(conn, runner)`, `runner.start(now)`, `runner.run()`. `start()` boots by itself if `boot()` was not called, and never boots twice. If the link cannot be opened, the outputs stay safe.
@@ -125,6 +125,21 @@ A method the application does not have is simply not bound, so Link answers `UNI
 | `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
 
 Later groups, **named and not built**: analog (ADC, PWM), buses (I2C, SPI), sleep, the store, random bytes, identity, update.
+
+## Adding a part
+
+A part is one class on top of `tpp/hw.h`; it knows no runner and no Link. The parts so far: `Led`, `RgbLed`, `Button`, `AnalogSensor`, `Dimmer`.
+1. **hw first.** If the part needs a chip function that does not exist, add it to a header of `include/tpp/` (`hw_analog.h` is the example), with a doc comment that says
+   every refusal. Write it in `hw/sim/` (a state a test can set, and a line in the action log) and in `hw/esp-idf/`; add the framework component to `REQUIRES` in
+   `boards/esp32s3/tpp_firmware/CMakeLists.txt`.
+2. **The part.** `include/tpp/firmware/NAME.hpp` and `src/NAME.cpp`, class `final : public Part`, built from a `Wire` (`constexpr explicit NAME(const Wire&)`). Give it
+   `start()`. If its safe state is more than a pin level, give it `make_safe()`, `away_from_safe()` and `needs_link()` as `Dimmer` does. A sensor has no safe state: say
+   what it shows when it cannot read. Add it to `firmware.hpp` and the `.cpp` to `add_library(tpp_firmware ...)`.
+3. **The wiring.** If it needs a new `Role`, add it to `wiring.hpp`. The generator (`protoc-gen-firmware`) maps the `part:` word of firmware.yaml to the class: that is
+   all an owner writes. Boards without the hw function answer `UNSUPPORTED` and the part is faulty, the device goes on.
+4. **Tests** in `tests/NAME_test.cpp` over the simulated chip: boot, the safe value, a refusal, and (with `tests/more_app.hpp`) a lost link. Add the name to the list in
+   `tests/CMakeLists.txt`. Files stay under 200 lines and every public name has a doc comment.
+5. **ESP-IDF**: compile it (`examples/blink/esp-idf`). Compiled is not tested, and tested on a computer is not run on a board.
 
 ## Not in build 1
 
