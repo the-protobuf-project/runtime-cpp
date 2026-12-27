@@ -30,7 +30,7 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Test against that checkout, not the pinned commit
-        run: echo 'common --override_module=tpp_link=%workspace%/../link' > user.bazelrc
+        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
       - id: query
         run: |
           json=$(tools/fuzz_targets.sh | jq -R -s -c 'split("\n") | map(select(length > 0))')
@@ -57,7 +57,7 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Test against that checkout, not the pinned commit
-        run: echo 'common --override_module=tpp_link=%workspace%/../link' > user.bazelrc
+        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
       - name: Fuzz
         env:
           SECONDS_INPUT: ${{ inputs.seconds }}
