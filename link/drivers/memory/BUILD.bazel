@@ -10,6 +10,8 @@ tpp_c_library(
         "connect.c",
         "pair.c",
         "queue.c",
+        "wait.c",
+        "wait.h",
     ],
     hdrs = [
         "connect.h",
@@ -21,6 +23,7 @@ tpp_c_library(
         "//link:headers",
         "//link/drivers/conn",
         "//link/platforms:current_board",
+        "//link/platforms:os",
     ],
 )
 
@@ -43,6 +46,24 @@ tpp_cc_test(
     deps = [
         ":memory",
         "//link/tests/support",
+    ],
+)
+
+# The wait and the wake of a memory conn with a wake_signal: before, during and between waits, one wake one wait, the lost-wake race (100,000 rounds), a wake from a signal handler,
+# the options of the older size.
+tpp_cc_test(
+    name = "wake_test",
+    size = "medium",
+    srcs = ["wake_test.cc"],
+    linkopts = ["-pthread"],
+    deps = [
+        ":cpp",
+        ":memory",
+        "//link",
+        "//link:cpp",
+        "//link/drivers/conn:wake_cases",
+        "//link/platforms:os",
+        "//link/tests/support:api",
     ],
 )
 
