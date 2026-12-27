@@ -40,6 +40,10 @@ foreach(t alarms_test wiring_test retained_test hw_sim_test parts_test rgb_test 
   endif()
 endforeach()
 
+# The C interface: the test and the owner's half of it, which is C.
+tpp_firmware_test(app_c_test)
+target_sources(firmware_app_c_test PRIVATE app_c_owner.c)
+
 # Every C++ header of the member compiles alone (check_headers.sh takes the C headers only: see checks.conf), with link's include root and the strict warnings.
 file(GLOB_RECURSE tpp_fw_hpp RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../include" "${CMAKE_CURRENT_SOURCE_DIR}/../include/*.hpp")
 set(tpp_fw_alone "")
