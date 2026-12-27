@@ -24,12 +24,12 @@ def interop_test(name, options, expect = "pass", fault = "none", **kwargs):
     )
 
 def cross_test(name, a, b, options, mode = "pass", **kwargs):
-    """A test that runs the orchestrator with the C peer (c) or the Kotlin peer (k) on each side (run_cross.sh).
+    """A test that runs the orchestrator with the C peer (c), the Kotlin peer (k) or the Go peer (g) on each side (run_cross.sh).
 
     Args:
         name: Target name.
-        a: "c" or "k": the peer on side A.
-        b: "c" or "k": the peer on side B.
+        a: "c", "k" or "g": the peer on side A.
+        b: "c", "k" or "g": the peer on side B.
         options: The options of the orchestrator, one string.
         mode: "pass" (every check must hold) or "equal" (the trace must be that of two C peers, byte for byte).
         **kwargs: Passed to sh_test (size, tags).
@@ -39,6 +39,9 @@ def cross_test(name, a, b, options, mode = "pass", **kwargs):
         # The Kotlin peer is a file of the other repository, and no input of Bazel: "external" keeps a result from being cached, so that the test
         # looks at the jar (and whether it is older than its sources, run_cross.sh) every time.
         tags = tags + ["local", "kotlin_peer", "external"]
+    if "g" in a + b:
+        # The same for the Go peer, a binary of runtime-go (TPP_INTEROP_GO, run_cross.sh): never cached, so that the freshness is looked at every time.
+        tags = tags + ["local", "go_peer", "external"]
     sh_test(
         name = name,
         srcs = ["run_cross.sh"],
@@ -61,6 +64,20 @@ def cross_jar_test(name):
         name = name,
         size = "small",
         srcs = ["run_cross_jar_test.sh"],
+        args = ["$(rootpath run_cross.sh)"],
+        data = ["run_cross.sh"],
+    )
+
+def cross_go_test(name):
+    """The test of run_cross.sh's check that the Go peer binary is not older than its sources (run_cross_go_test.sh): temporary folders only.
+
+    Args:
+        name: Target name.
+    """
+    sh_test(
+        name = name,
+        size = "small",
+        srcs = ["run_cross_go_test.sh"],
         args = ["$(rootpath run_cross.sh)"],
         data = ["run_cross.sh"],
     )

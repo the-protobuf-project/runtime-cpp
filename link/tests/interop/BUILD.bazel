@@ -6,6 +6,7 @@ The protocol is documented in the link repository, docs/interop.md.
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
+load(":go_tests.bzl", "go_tests")
 load(":interop.bzl", "cross_jar_test", "interop_test")
 load(":stream_tests.bzl", "stream_tests")
 
@@ -53,8 +54,7 @@ cc_binary(
     deps = [":peer_lib"],
 )
 
-# The orchestrator: starts two peer command lines, runs the traffic of link/tests/soak (in lockstep virtual time, or paced against the wall clock
-# with --udp) and checks it with the soak ledger.
+# The orchestrator: starts two peer command lines, runs the traffic of link/tests/soak (lockstep, or against the wall clock with --udp) and checks it with the ledger.
 cc_binary(
     name = "interop",
     srcs = [
@@ -153,8 +153,7 @@ interop_test(
     options = "--seeds 1 --messages 300 --profile mild",
 )
 
-# A peer that reports a delivery twice, or never reports a done line, in real time: the run must fail all the same (the bound is short,
-# so that the run does not wait a minute for the line that never comes).
+# A peer that reports a delivery twice, or never reports a done line, in real time: the run must fail all the same (the bound is short, so it does not wait a minute).
 interop_test(
     name = "udp_fault_dup_delivery_test",
     size = "small",
@@ -195,6 +194,7 @@ sh_test(
 # The check of run_cross.sh that the Kotlin peer jar is not older than its sources (fresh, stale, missing, a newer file that is no input), on temporary folders.
 cross_jar_test(name = "run_cross_jar_test")
 
-# Streaming calls (docs/interop.md section 8.5): the fault test, the scripted scenarios, the long runs and the trace equality, for every pairing of the C
-# peer and the Kotlin peer.
+# Streaming calls (docs/interop.md section 8.5) for every pairing of the C, Kotlin and Go peers, then the other runs of the Go peer (go_tests.bzl).
 stream_tests()
+
+go_tests()

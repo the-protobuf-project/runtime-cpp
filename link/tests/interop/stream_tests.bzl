@@ -9,6 +9,8 @@ PAIRS = {
     "ck": ("c", "k"),
     "kc": ("k", "c"),
     "kk": ("k", "k"),
+    "cg": ("c", "g"),
+    "gc": ("g", "c"),
 }
 
 def _cross(**kwargs):
@@ -24,7 +26,7 @@ def stream_tests():
 
     The scripted scenarios and the long runs over the bad link (at least 10,000 items in each direction per seed: mild with window 4, reorder-heavy with
     windows 1 and 15, harsh with windows 15 and 2 and short calls, because a harsh link loses the session of a long call) run for every pairing of the C peer
-    (c) and the Kotlin peer (k). The pairings with a k need the Kotlin peer (run_cross.sh). The equality tests run the same runs with a Kotlin peer on one
+    (c) and the Kotlin peer (k), and the pairings of the C peer with the Go peer (g) in both roles. The pairings with a k or a g need that peer (run_cross.sh). The equality tests run the same runs with a Kotlin or a Go peer on one
     side or both and require the trace of two C peers, byte for byte (every unit, every event line, every result code).
     """
 
