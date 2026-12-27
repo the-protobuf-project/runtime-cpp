@@ -21,6 +21,7 @@ enum class Kind : std::uint8_t {
   Setup,  ///< tpp_hw_pin_setup: the pin was made an input or an output.
   Write,  ///< tpp_hw_pin_write: an output was driven.
   Rgb,    ///< tpp_hw_rgb_write: a colour was sent; Action::level holds it as 0xRRGGBB.
+  Pwm,    ///< tpp_hw_pwm_setup or _write (tpp/hw_sim_analog.hpp): Action::level is the duty in parts per thousand; Action::mode is the frequency of a setup, 0 for a write.
 };
 
 /// One action on a pin, as it was accepted.

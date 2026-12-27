@@ -21,6 +21,7 @@ void clear_pins(State& s) {
     s.ctx[i] = nullptr;
   }
   s.count = s.refused = 0;
+  clear_analog(false);
 }
 
 namespace {

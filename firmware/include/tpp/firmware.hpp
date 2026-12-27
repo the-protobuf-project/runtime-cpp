@@ -4,7 +4,9 @@
 #define TPP_FIRMWARE_HPP_
 
 #include "tpp/firmware/api.h"
+#include "tpp/firmware/analog_sensor.hpp"
 #include "tpp/firmware/app.hpp"
+#include "tpp/firmware/dimmer.hpp"
 #include "tpp/firmware/rgb_led.hpp"
 #include "tpp/firmware/runner.hpp"
 

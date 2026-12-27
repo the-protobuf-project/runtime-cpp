@@ -1,0 +1,51 @@
+/**
+ * @file hw_analog.h
+ * The analog group of the hw functions (a later group of tpp/hw.h, in a header of its own): reading a voltage on one pin, and a PWM output on one pin. The rules of
+ * tpp/hw.h hold here too: every function returns 0 (TPP_LINK_OK) or a negative Link code, a chip that cannot do a function answers UNSUPPORTED, none may be called
+ * from an interrupt. The pin table of the board (boards/NAME/pins.yaml) says which pins have an ADC and which can carry a PWM; the build refuses a wiring that
+ * names another pin, so these functions refuse it too, but never as the only check.
+ */
+#ifndef TPP_HW_ANALOG_H_
+#define TPP_HW_ANALOG_H_
+
+#include <stdint.h>
+
+#include "tpp/link/codes.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** The duty of a PWM output is counted in parts per thousand: 0 is always low, this is always high. */
+#define TPP_HW_PWM_FULL 1000u
+
+/** The highest PWM frequency that every implementation accepts, in hertz. */
+#define TPP_HW_PWM_MAX_HZ 40000u
+
+/**
+ * Reads the voltage on pin into *mv, in millivolts, as one conversion that is ready when the function returns. The first call for a pin sets its ADC channel up
+ * (the framework may allocate then; the library does not). The range is what the chip's ADC measures (about 0 to 3100 mV on the ESP32-S3); a value outside it is
+ * not an error. INVALID_ARGUMENT for a pin the chip lacks or a NULL mv; UNSUPPORTED when the pin has no ADC; BUSY when the ADC is used by something else (Wi-Fi
+ * on ADC2); IO when the conversion fails. Not from an interrupt.
+ */
+int32_t tpp_hw_adc_read_mv(uint32_t pin, uint32_t *mv);
+
+/**
+ * Makes pin a PWM output of freq_hz, with the high level for start_permille parts per thousand of every period (0 to TPP_HW_PWM_FULL), in one action: from this
+ * call on the pin shows no other duty. 0 is a steady low and TPP_HW_PWM_FULL a steady high. A second call for the same pin sets the frequency and the duty again
+ * and keeps its channel. INVALID_ARGUMENT for a pin the chip lacks, a frequency of 0 or above TPP_HW_PWM_MAX_HZ, or a duty above TPP_HW_PWM_FULL; BUSY when no
+ * channel is left for one more pin (the ESP32-S3 has four timers, so four pins); UNSUPPORTED when the chip has no PWM; IO when the framework refuses.
+ */
+int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz, uint32_t start_permille);
+
+/**
+ * Sets the duty of a PWM pin: the high level for permille parts per thousand of every period. INVALID_ARGUMENT for a pin the chip lacks or a duty above
+ * TPP_HW_PWM_FULL; BAD_STATE when tpp_hw_pwm_setup has not made pin a PWM output; IO when the framework refuses.
+ */
+int32_t tpp_hw_pwm_write(uint32_t pin, uint32_t permille);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_HW_ANALOG_H_ */
