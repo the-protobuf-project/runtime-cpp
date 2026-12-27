@@ -300,8 +300,8 @@ smaller (below). A link that streams says W = 4 in byte 15 of its HELLO where an
 
 With `api=service` the generator writes one header for each proto service, and the runtime gives it the classes it needs: `Binding` (what `Use` checks on your link) and the ports of
 `tpp/link/cpp/ports.hpp`. You write the handlers and the calls; the ids, channels, deadlines and codecs are in the header. No heap, no exceptions, no RTTI. The design is section 12 of
-[generator.md](https://github.com/the-protobuf-project/link/blob/main/docs/generator.md). A hand-written header with the same shape, and the two programs of 12.11 over a wire in memory, are in
-[`link/tests/service`](link/tests/service) (the generator will replace the header by its golden file).
+[generator.md](https://github.com/the-protobuf-project/link/blob/main/docs/generator.md). The headers that the generator writes for the starter and for Device, and the two programs of 12.11 over a wire in memory, are in
+[`link/tests/service`](link/tests/service): the three headers there are copies, byte for byte, of golden files of the case `cpp_acme` of the plugin (a test of the plugin compares them), and are never edited by hand; only the payload headers and the codec beside them are written by hand.
 
 ```cpp
 Connection conn = memory::Connect(storage, wire.a(), config).value();   // config carries the names and the schema digest of acme.table.hpp
@@ -392,8 +392,9 @@ FreeRTOS) and a Nordic nRF52840 DK (Zephyr). **Nothing has run on hardware.** Wh
 Arduino on ESP32 and PlatformIO are not built.
 
 BTstack and the radio driver that the Pico SDK ships are not part of this repository and are never copied into it. Their targets are optional and nothing else depends on them.
-BTstack's own licence forbids commercial use without an agreement with its authors, and the Pico SDK's licence for the radio driver allows use on the Pico W family boards
-only. Whoever ships a product reads those licences.
+What their licence files say is in [Licences](link/platforms/README.md#licences), with the file names, as read in Pico SDK 2.3.1: BTstack's own `LICENSE` leaves out commercial purposes, a second file
+`pico_btstack/LICENSE.RP` grants BTstack to purchasers of the Pico W family boards and the RM2 module for use in their products, and the radio driver's `LICENSE.RP` ties it to Raspberry Pi chips.
+Whoever ships a product reads those licences; this is not legal advice.
 
 To port to a fourth board, see [How to add a board](link/platforms/README.md).
 
