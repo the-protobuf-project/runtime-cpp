@@ -12,10 +12,13 @@ modules. The public headers are in include/, the headers only the core includes 
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 load(":options.bzl", "tpp_option_defines", "tpp_options")
 load(":security.bzl", "tpp_security_library")
-load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS")
+load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS", "LINK_STATE_HDRS")
 
 # Every package of this member; the default visibility of its targets.
-package_group(name = "member", packages = ["//link/..."])
+package_group(
+    name = "member",
+    packages = ["//link/..."],
+)
 
 package(default_visibility = [":member"])
 
@@ -62,14 +65,7 @@ tpp_c_library(
 tpp_c_library(
     name = "state",
     srcs = ["src/tpp/link/core/layout.c"],
-    hdrs = [
-        "include/tpp/link/core/limits.h",
-        "include/tpp/link/core/options.h",
-        "include/tpp/link/core/state.h",
-        "src/tpp/link/core/api.h",
-        "src/tpp/link/core/layout.h",
-        "src/tpp/link/core/mem.h",
-    ],
+    hdrs = LINK_STATE_HDRS,
     defines = tpp_option_defines(),
     includes = [
         "include",
@@ -139,6 +135,7 @@ tpp_c_library(
         ":data",
         ":events",
         ":packet",
+        ":security_core",
         ":state",
     ],
 )
@@ -153,13 +150,14 @@ tpp_c_library(
         ":events",
         ":frame",
         ":packet",
+        ":security_core",
         ":session",
         ":state",
     ],
 )
 
 # Link's own protection (spec.md 3.7 and 10, docs/security.md); every file is empty without --//link:security=true.
-tpp_security_library("security_core", [":events", ":headers", ":state"])
+tpp_security_library("security_core")
 
 # The core: the public entry points. Link this one.
 tpp_c_library(
@@ -179,6 +177,7 @@ tpp_c_library(
         ":headers",
         ":io",
         ":packet",
+        ":security_core",
         ":session",
         ":state",
     ],

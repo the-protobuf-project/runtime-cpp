@@ -1,7 +1,7 @@
 /**
  * @file mem.h
- * The only libc surface of the core: memcpy, memset and memcmp. On a target with no C library (a bare-metal
- * syntax check, say) the three prototypes are declared here instead of included. Also two one-line helpers for the sources: TPP_LINK_NOINLINE and
+ * The only libc surface of the core: memcpy, memset and memcmp (and memmove, for the security library only). On a target with no C library (a bare-metal
+ * syntax check, say) the prototypes are declared here instead of included. Also two one-line helpers for the sources: TPP_LINK_NOINLINE and
  * TPP_LINK_UNUSED.
  */
 #ifndef TPP_LINK_CORE_MEM_H_
@@ -32,6 +32,8 @@ void *memcpy(void *dst, const void *src, size_t n);
 void *memset(void *dst, int c, size_t n);
 /** Compares n bytes; 0 when equal. */
 int memcmp(const void *a, const void *b, size_t n);
+/** Copies n bytes; the regions may overlap (only the security library uses it). */
+void *memmove(void *dst, const void *src, size_t n);
 #ifdef __cplusplus
 }
 #endif

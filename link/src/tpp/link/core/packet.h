@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /** Packet types (control byte bits 5-4). */
-enum { TPP_LINK_PT_HELLO = 0, TPP_LINK_PT_DATA = 1, TPP_LINK_PT_ACK = 2 };
+enum { TPP_LINK_PT_HELLO = 0, TPP_LINK_PT_DATA = 1, TPP_LINK_PT_ACK = 2, TPP_LINK_PT_SEALED = 3 /* only a required side of a build with security accepts it (spec.md section 3.7) */ };
 
 /** Flag bits of the control byte: FRAG and ACKREQ (DATA), PROGRESS (ACK), E (HELLO). */
 enum { TPP_LINK_PF_FRAG = 1, TPP_LINK_PF_ACKREQ = 2, TPP_LINK_PF_PROGRESS = 1, TPP_LINK_PF_E = 1 };
@@ -29,13 +29,15 @@ enum { TPP_LINK_PF_FRAG = 1, TPP_LINK_PF_ACKREQ = 2, TPP_LINK_PF_PROGRESS = 1, T
 enum {
     TPP_LINK_KIND_PUBLISH = 0, TPP_LINK_KIND_REQUEST = 1, TPP_LINK_KIND_REPLY = 2, TPP_LINK_KIND_CANCEL = 3,
     TPP_LINK_KIND_ITEM = 4, TPP_LINK_KIND_END = 5, TPP_LINK_KIND_RITEM = 6, TPP_LINK_KIND_GRANT = 7, TPP_LINK_KIND_RGRANT = 8,
-    TPP_LINK_OP_SETUP = 0, TPP_LINK_OP_PING = 1, TPP_LINK_OP_CLOSE = 2
+    TPP_LINK_OP_SETUP = 0, TPP_LINK_OP_PING = 1, TPP_LINK_OP_CLOSE = 2,
+    TPP_LINK_OP_SECURE = 3             /* the handshake message of a required side (spec.md section 10.3); an off side answers it UNSUPPORTED */
 };
 
 /** Final ACK statuses (spec.md section 3.3). 8..15 are reserved. */
 enum {
     TPP_LINK_AS_OK = 0, TPP_LINK_AS_BUSY = 1, TPP_LINK_AS_TOO_LARGE = 2, TPP_LINK_AS_UNKNOWN_ID = 3,
-    TPP_LINK_AS_UNSUPPORTED = 4, TPP_LINK_AS_NOT_OPEN = 5, TPP_LINK_AS_NO_HANDLER = 6, TPP_LINK_AS_MALFORMED = 7
+    TPP_LINK_AS_UNSUPPORTED = 4, TPP_LINK_AS_NOT_OPEN = 5, TPP_LINK_AS_NO_HANDLER = 6, TPP_LINK_AS_MALFORMED = 7,
+    TPP_LINK_AS_AUTH = 8               /* only the answer to a SECURE message of a build with security (spec.md section 10.3) */
 };
 
 /**

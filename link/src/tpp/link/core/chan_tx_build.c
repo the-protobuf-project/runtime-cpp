@@ -9,6 +9,7 @@
 #include "tpp/link/core/chan_tx_int.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/security/sec.h"
 
 /* True when the fragment window allows another packet (spec.md section 6.1): fewer than the peer's frag_window fragments outstanding. */
 static int window_ok(const tpp_link *l, const tpp_link_channel *c, uint32_t size, const tpp_link_chtx_msg *m) {
@@ -77,6 +78,9 @@ static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, 
         tpp_link_chtx_load_slot(l, c->if_slot_or_call, &m);
     }
     (void)tpp_link_chtx_packet_size(l, &size);
+#if TPP_LINK_SECURITY
+    size = tpp_link_sec_size(l, ch, m.kind, size); /* a message that travels sealed has 21 bytes less (spec.md section 4.2) */
+#endif
     if (s != NULL && s->packet_size != 0u) {
         size = s->packet_size; /* a message started keeps its packet size */
     } else if (m.has_head != 0u && m.kind == (uint8_t)TPP_LINK_KIND_REQUEST) { /* the deadline field is the time remaining when the first packet is taken */
@@ -121,6 +125,9 @@ TPP_LINK_NOINLINE static int32_t build_be(tpp_link *l, uint32_t ch, uint8_t *out
     s = tpp_link_txs(l, best);
     tpp_link_chtx_load_slot(l, best, &m);
     (void)tpp_link_chtx_packet_size(l, &size);
+#if TPP_LINK_SECURITY
+    size = tpp_link_sec_size(l, ch, m.kind, size);
+#endif
     size = s->packet_size != 0u ? s->packet_size : size;
     if (tpp_link_chtx_emit(&m, ch, s->seq, 0u, size, s->next_offset, out, cap, len, &n, &frag) != TPP_LINK_OK) {
         return TPP_LINK_E_NOT_FOUND;

@@ -7,9 +7,30 @@
 
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/security/sec.h"
 
 /** The one link version this core speaks, as the versions byte of a HELLO: highest 1 in bits 7-4, lowest 1 in bits 3-0. */
 #define HELLO_VERSIONS 0x11u
+
+/* The capabilities byte of this side's HELLO: bit 0 RELIABLE, bit 1 SECURE (a required side), bits 7-4 the stream window (spec.md section 3.4). */
+static uint32_t capabilities(const tpp_link *l) {
+    return ((l->kept.transport_flags & TPP_LINK_T_RELIABLE) != 0u ? 1u : 0u) | (TPP_LINK_STREAMING ? (uint32_t)l->kept.stream_window << 4 : 0u) |
+           (tpp_link_sec_required(l) ? 2u : 0u);
+}
+
+#if TPP_LINK_SECURITY
+void tpp_link_hello_own(const tpp_link *l, uint8_t out[9]) {
+    out[0] = (uint8_t)HELLO_VERSIONS;
+    out[1] = (uint8_t)(l->kept.max_packet & 0xFFu);
+    out[2] = (uint8_t)(l->kept.max_packet >> 8);
+    out[3] = (uint8_t)(l->kept.max_message & 0xFFu);
+    out[4] = (uint8_t)(l->kept.max_message >> 8);
+    out[5] = l->kept.frag_window;
+    out[6] = (uint8_t)capabilities(l);
+    out[7] = (uint8_t)(l->kept.names_count & 0xFFu);
+    out[8] = (uint8_t)(l->kept.names_count >> 8);
+}
+#endif
 
 int32_t tpp_link_hello_pending(const tpp_link *l) {
     const tpp_link_session *s = &l->session;
@@ -50,7 +71,7 @@ int32_t tpp_link_hello_build(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *
     p.max_packet = l->kept.max_packet;
     p.max_message = l->kept.max_message;
     p.frag_window = l->kept.frag_window;
-    p.capabilities = (uint8_t)(((l->kept.transport_flags & TPP_LINK_T_RELIABLE) != 0u ? 1u : 0u) | (TPP_LINK_STREAMING ? (uint32_t)l->kept.stream_window << 4 : 0u));
+    p.capabilities = (uint8_t)capabilities(l);
     p.names_count = l->kept.names_count;
     rc = tpp_link_pkt_put_hello(&p, out, cap, len);
     if (rc == TPP_LINK_OK) {

@@ -3,16 +3,17 @@
 load("//tools/bazel:defs.bzl", "tpp_c_library")
 load(":sources.bzl", "LINK_SECURITY_HDRS", "LINK_SECURITY_SRCS")
 
-def tpp_security_library(name, deps):
+def tpp_security_library(name):
     """The Noise handshake object, the SECURE messages, the SEALED packet and the replay window. Every file is empty unless --//link:security=true is set (options.bzl).
+
+    It depends on the data layer (it queues the SECURE messages), the events, the packets and the state, all of the package that calls this macro.
 
     Args:
         name: Target name.
-        deps: The libraries it depends on (events, headers, state, and the data layer for the handshake).
     """
     tpp_c_library(
         name = name,
         srcs = LINK_SECURITY_SRCS,
         hdrs = LINK_SECURITY_HDRS,
-        deps = deps,
+        deps = [":data", ":events", ":packet", ":state"],
     )

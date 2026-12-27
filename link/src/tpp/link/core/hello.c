@@ -13,6 +13,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/messages.h"
 #include "tpp/link/core/setup.h"
+#include "tpp/link/security/sec.h"
 
 /* True when a session exists: ESTABLISHED or OPEN. */
 static int has_session(const tpp_link *l) {
@@ -81,6 +82,9 @@ int32_t tpp_link_session_lose(tpp_link *l, uint32_t cause) {
         tpp_link_cnt_inc(l, TPP_LINK_C_SESSIONS_LOST);
     }
     forget(l);
+#if TPP_LINK_SECURITY
+    tpp_link_sec_clear(l, cause == 0u); /* the handshake, the keys, the counters and the replay window go (spec.md section 8.7); a local close keeps the send key for its CLOSE */
+#endif
     if ((l->session.flags2 & TPP_LINK_SF2_TRANSPORT_UP) != 0u) {
         tpp_link_hello_renonce(l);
         tpp_link_hello_enter(l);
@@ -102,6 +106,9 @@ int32_t tpp_link_hello_up(tpp_link *l, uint32_t nonce) {
         return TPP_LINK_OK;
     }
     forget(l);
+#if TPP_LINK_SECURITY
+    tpp_link_sec_clear(l, 0); /* a CLOSE that was not taken is discarded, and its key with it */
+#endif
     s->my_nonce = nonce;
     s->flags2 = (uint8_t)(s->flags2 | TPP_LINK_SF2_TRANSPORT_UP | TPP_LINK_SF2_LEAD_ZERO); /* the first frame after up gets the 00 */
     tpp_link_hello_enter(l);
@@ -115,6 +122,9 @@ int32_t tpp_link_hello_down(tpp_link *l) {
         (void)tpp_link_session_lose(l, TPP_LINK_LOST_TRANSPORT_DOWN); /* CLOSED: the transport is no longer up */
     } else {
         forget(l); /* HELLO or CLOSED: no session existed, nothing is reported */
+#if TPP_LINK_SECURITY
+        tpp_link_sec_clear(l, 0);
+#endif
         s->state = (uint8_t)TPP_LINK_STATE_CLOSED;
     }
     s->flags = (uint8_t)(s->flags & (uint8_t)~(TPP_LINK_SF_HELLO_PENDING | TPP_LINK_SF_CLOSE_PENDING)); /* no CLOSE is sent */
@@ -130,11 +140,19 @@ int32_t tpp_link_hello_close(tpp_link *l, uint32_t reason) {
         clear2(l, TPP_LINK_SF2_TRANSPORT_UP); /* the link is closed: it ends in CLOSED, not HELLO */
         (void)tpp_link_session_lose(l, 0u);
         s->close_reason = (uint8_t)reason;
+#if TPP_LINK_SECURITY
+        if (tpp_link_sec_required(l) && !tpp_link_sec_keyed(l)) {
+            return TPP_LINK_OK; /* a required side that is not keyed has no key to seal a CLOSE and sends none (spec.md section 8.5) */
+        }
+#endif
         s->flags = (uint8_t)((s->flags | TPP_LINK_SF_CLOSE_PENDING) & (uint8_t)~TPP_LINK_SF_HELLO_PENDING);
         return TPP_LINK_OK;
     }
     clear2(l, TPP_LINK_SF2_TRANSPORT_UP); /* HELLO: CLOSED at once, nothing sent, nothing reported */
     forget(l);
+#if TPP_LINK_SECURITY
+    tpp_link_sec_clear(l, 0);
+#endif
     s->flags = (uint8_t)(s->flags & (uint8_t)~TPP_LINK_SF_HELLO_PENDING);
     s->state = (uint8_t)TPP_LINK_STATE_CLOSED;
     return TPP_LINK_OK;
