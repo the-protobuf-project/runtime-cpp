@@ -16,6 +16,7 @@ cc_library(
         "stream_end_rig.hpp",
         "stream_rig.hpp",
         "thermo_codec.hpp",
+        "twoway_rig.hpp",
     ],
     deps = [
         "//link",

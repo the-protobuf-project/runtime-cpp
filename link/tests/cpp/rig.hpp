@@ -77,6 +77,10 @@ class Port {
 inline constexpr Limits kLimits{.max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256,
                                 .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4};
 
+/// The same limits with no parked replies (Limits::parked = 0): a reply that the core refuses is WouldBlock, as before the layer kept it.
+inline constexpr Limits kNoPark{.max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256,
+                                .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .parked = 0};
+
 /// The nonce source of the rigs: a counter shared by all links of the process, so no two links (and no two restarts) get the same value. Never 0.
 inline std::uint32_t CountingNonce() {
   static std::uint32_t n = 0x1000;
