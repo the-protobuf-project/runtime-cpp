@@ -1,6 +1,7 @@
 /**
  * @file base_stream.hpp
- * The members of LinkBase that are about streaming calls and are not templates: the four sends of the C core (spec.md section 7.7) with the time kept.
+ * The members of LinkBase that are about streaming calls and are not templates: the four sends of the C core (spec.md section 7.7) with the time kept, and
+ * the events of the core that end or free a served call, which also drop its parked reply, and Ev::CanSend, which offers the parked replies again.
  */
 #ifndef TPP_LINK_CPP_BASE_STREAM_HPP_
 #define TPP_LINK_CPP_BASE_STREAM_HPP_
@@ -25,6 +26,7 @@ inline Status LinkBase::end(std::uint32_t call_id, std::uint64_t now) {
 /** The definition of LinkBase::send_ritem (documented in base.hpp). */
 inline Status LinkBase::send_ritem(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now) {
   now_ = now;
+  if (parked_.find(call_id) != nullptr) return Status::NotFound;  // the handler answered the call (its reply is kept): no item goes after it
   return Status::from_c(tpp_link_send_ritem(c_, call_id, payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
                                             static_cast<std::uint32_t>(payload.size()), now));
 }
@@ -92,7 +94,7 @@ inline std::int32_t LinkBase::request_stream(const Entry& e, const tpp_link_requ
   const HandlerFn fn = e.fn;
   const Closure data = e.data;  // a copy: the handler may change the table
   const Status st = fn(*this, data, In{as_bytes_of(r.payload, r.payload_len), r.call_id, Step::Start});
-  if (!st.ok()) streams_.release(true, r.call_id);
+  if (!st.ok()) streams_.release(true, r.call_id), parked_.drop(r.call_id);  // refused: the call is not answered, a reply it had parked is not sent
   return handler_result(st);
 }
 
@@ -144,6 +146,7 @@ inline void LinkBase::stream_ended(std::uint32_t call_id, Rpc status) {
 
 /** The definition of LinkBase::end_served (documented in base.hpp). */
 inline void LinkBase::end_served(Rpc status) {
+  parked_.drop_all();  // the answers that were kept are not sent: the session is over (a handler of Step::Ended that answers meets NotFound or NotOpen)
   for (std::uint32_t i = 0; i < streams_.size(); ++i) {
     const StreamSlot& s = streams_.at(i);  // read again at each turn: a handler of Step::Ended may end other calls
     if (s.used && s.callee) stream_ended(s.call_id, status);
@@ -167,10 +170,10 @@ inline void LinkBase::stream_event(const tpp_link_event& e) {
   switch (e.code) {
     case TPP_LINK_EV_REQUEST_END: stream_step(static_cast<std::uint32_t>(e.arg), Step::End, Rpc::Ok); break;
     case TPP_LINK_EV_STREAM_FAILED: stream_step(static_cast<std::uint32_t>(e.arg), Step::Failed, static_cast<Rpc>(e.arg2)); break;
-    case TPP_LINK_EV_CALL_CANCELLED: stream_ended(static_cast<std::uint32_t>(e.arg), Rpc::Cancelled); break;         // the call is gone: the handler is told
-    case TPP_LINK_EV_CALL_EXPIRED: stream_ended(static_cast<std::uint32_t>(e.arg), Rpc::DeadlineExceeded); break;
+    case TPP_LINK_EV_CALL_CANCELLED: parked_.drop(static_cast<std::uint32_t>(e.arg)), stream_ended(static_cast<std::uint32_t>(e.arg), Rpc::Cancelled); break;  // the call is gone: its parked reply is dropped, the handler is told
+    case TPP_LINK_EV_CALL_EXPIRED: parked_.drop(static_cast<std::uint32_t>(e.arg)), stream_ended(static_cast<std::uint32_t>(e.arg), Rpc::DeadlineExceeded); break;
     case TPP_LINK_EV_LOST: end_served(Rpc::Unavailable); break;                                                       // so is every call
-    case TPP_LINK_EV_CAN_SEND: retry_steps(); break;                                                   // a step whose reply found no room
+    case TPP_LINK_EV_CAN_SEND: parked_.retry(c_, now_), retry_steps(); break;  // the parked replies first, oldest first; then a step whose reply found no room
     default: break;
   }
 }

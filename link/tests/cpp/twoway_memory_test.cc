@@ -10,12 +10,15 @@ namespace {
 using namespace tpp::link;
 
 constexpr Limits kWire{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 2, .max_calls = 3, .handlers = 4};
+/// The same limits with no parked replies: the reply that the core refuses is WouldBlock.
+constexpr Limits kWireNoPark{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 2, .max_calls = 3, .handlers = 4, .parked = 0};
 constexpr Method<Interval, Interval> kAskB{.id = 33, .channel = 2};  ///< Served by B, called by A.
 constexpr Method<Interval, Interval> kAskA{.id = 34, .channel = 2};  ///< Served by A, called by B: the same channel, the other direction.
 
 /// One side: a link on one end of the wire, what its handler does and what its call ended with.
+template <Limits L>
 struct Side {
-  Storage<kWire> storage;               ///< The memory of the link.
+  Storage<L> storage;               ///< The memory of the link.
   Connection conn;                      ///< The link.
   bool defer = false;                   ///< True: the handler keeps the Reply (one at a time) and the test answers it.
   int asked = 0;                        ///< Requests handled.
@@ -36,15 +39,16 @@ struct Side {
 
 /// The callback of a call.
 struct Done {
-  Side* s;  ///< The side.
+  std::vector<Rpc>* ended;  ///< Where the statuses go (Side::ended).
   /// Records the status.
-  void operator()(const Outcome<Interval>& o) const { s->ended.push_back(o.status); }
+  void operator()(const Outcome<Interval>& o) const { ended->push_back(o.status); }
 };
 
 /// The two sides on one wire in memory, a clock, and an open session.
+template <Limits L = kWire>
 struct Memory {
   memory::Wire<244> wire;  ///< The wire.
-  Side a, b;               ///< The two sides.
+  Side<L> a, b;            ///< The two sides.
   std::uint64_t now = 1000;  ///< The clock.
   /// Connects both and runs the handshake; true when both are open.
   bool Start() {
@@ -60,7 +64,7 @@ struct Memory {
   /// Runs ms milliseconds; a side that defers answers what it kept at the start of each.
   void Run(std::uint32_t ms) {
     for (std::uint32_t i = 0; i < ms; ++i, ++now) {
-      for (Side* s : {&a, &b}) {
+      for (Side<L>* s : {&a, &b}) {
         std::vector<Reply<Interval>> again;  // a refused reply (WouldBlock) is asked again at the next turn
         for (const Reply<Interval>& r : s->kept) {
           if (r.ok(Interval{1}) == Status::WouldBlock) again.push_back(r);
@@ -78,16 +82,17 @@ struct Memory {
 };
 
 /// Both sides call at the same turn, with the deadline of 500 ms, after the handlers were installed.
-void BothCall(Memory& m, Result<Call>& ca, Result<Call>& cb) {
+template <Limits L>
+void BothCall(Memory<L>& m, Result<Call>& ca, Result<Call>& cb) {
   ASSERT_TRUE(m.a.conn->serve(kAskA, m.a.Handler()).ok());
   ASSERT_TRUE(m.b.conn->serve(kAskB, m.b.Handler()).ok());
-  ca = m.a.conn->call(kAskB, Interval{1}, 500, Done{&m.a}, m.now);
-  cb = m.b.conn->call(kAskA, Interval{1}, 500, Done{&m.b}, m.now);
+  ca = m.a.conn->call(kAskB, Interval{1}, 500, Done{&m.a.ended}, m.now);
+  cb = m.b.conn->call(kAskA, Interval{1}, 500, Done{&m.b.ended}, m.now);
   ASSERT_TRUE(ca && cb);
 }
 
 TEST(TwoWayMemory, ReplyInsideAndBusyKeepsBothCallsWaitingUntilTheirDeadlines) {
-  Memory m;
+  Memory<kWireNoPark> m;  // a link that keeps no reply: WouldBlock, and Busy as the handler answers it
   ASSERT_TRUE(m.Start());
   Result<Call> ca = Status::Io, cb = Status::Io;
   BothCall(m, ca, cb);
@@ -101,7 +106,7 @@ TEST(TwoWayMemory, ReplyInsideAndBusyKeepsBothCallsWaitingUntilTheirDeadlines) {
 }
 
 TEST(TwoWayMemory, AKeptReplyAnswersBothAtOnce) {
-  Memory m;
+  Memory<> m;
   ASSERT_TRUE(m.Start());
   m.a.defer = m.b.defer = true;
   Result<Call> ca = Status::Io, cb = Status::Io;
@@ -111,6 +116,20 @@ TEST(TwoWayMemory, AKeptReplyAnswersBothAtOnce) {
   ASSERT_EQ(m.b.ended.size(), 1U);
   EXPECT_TRUE(m.a.ended[0] == Rpc::Ok && m.b.ended[0] == Rpc::Ok);
   EXPECT_EQ(m.a.asked + m.b.asked, 2);
+}
+
+TEST(TwoWayMemory, AReplyInsideIsKeptByTheLinkAndBothCallsEndOk) {
+  Memory<> m;  // Limits::parked is 1: the refused reply is kept, the handler answers Ok and keeps nothing
+  ASSERT_TRUE(m.Start());
+  Result<Call> ca = Status::Io, cb = Status::Io;
+  BothCall(m, ca, cb);
+  m.Run(5);
+  ASSERT_EQ(m.a.ended.size(), 1U);
+  ASSERT_EQ(m.b.ended.size(), 1U);
+  EXPECT_TRUE(m.a.ended[0] == Rpc::Ok && m.b.ended[0] == Rpc::Ok);
+  EXPECT_EQ(m.a.asked + m.b.asked, 2);  // no Busy, no resend
+  EXPECT_TRUE(m.a.replied[0] == Status::Ok && m.b.replied[0] == Status::Ok);
+  EXPECT_EQ(m.a.conn->parked_replies() + m.b.conn->parked_replies(), 0U);  // and nothing is left kept
 }
 
 }  // namespace

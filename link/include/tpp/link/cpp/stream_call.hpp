@@ -70,9 +70,9 @@ class StreamReply {
     const Result<std::span<const std::byte>> b = l_->encode(v);
     return b ? l_->send_ritem(id_, b.value(), l_->now_) : b.status();
   }
-  /** Ends the call: the REPLY with status Ok and no payload (the items sent before it arrive before it). NotFound: the call is over already. */
+  /** Ends the call: the REPLY with status Ok and no payload (the items sent before it arrive before it). WouldBlock from the core is kept and sent later when Limits::parked has an entry free, as Reply::ok does, and the result is Ok. NotFound: the call is over already, or its reply is kept. */
   Status finish() const { return l_->reply(id_, Rpc::Ok); }
-  /** Ends the call with a status other than Ok. NotFound: the call is over already. */
+  /** Ends the call with a status other than Ok. Taken or refused as finish is. NotFound: the call is over already, or its reply is kept. */
   Status fail(Rpc status) const { return l_->reply(id_, status); }
 
  private:

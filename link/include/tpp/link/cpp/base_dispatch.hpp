@@ -36,7 +36,9 @@ inline std::int32_t LinkBase::on_request_c(void* u, const tpp_link_request* r) {
   if (e->kind != Kind::Method) return TPP_LINK_E_UNSUPPORTED;
   const HandlerFn fn = e->fn;
   const Closure data = e->data;
-  return handler_result(fn(self, data, In{as_bytes_of(r->payload, r->payload_len), r->call_id}));
+  const Status st = fn(self, data, In{as_bytes_of(r->payload, r->payload_len), r->call_id});
+  if (!st.ok()) self.parked_.drop(r->call_id);  // a handler that refused the request has not answered it: a reply it had parked is not sent
+  return handler_result(st);
 }
 
 /** The definition of LinkBase::on_event_c (documented in base.hpp). */
@@ -95,10 +97,8 @@ inline Status LinkBase::call_bytes(std::uint32_t id, std::uint32_t channel, std:
 
 /** The definition of LinkBase::reply_bytes (documented in base.hpp). */
 inline Status LinkBase::reply_bytes(std::uint32_t call_id, Rpc status, std::span<const std::byte> b) {
-  const Status s = Status::from_c(tpp_link_reply(c_, call_id, static_cast<std::int32_t>(status),
-                                                 b.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(b.data()),
-                                                 static_cast<std::uint32_t>(b.size()), now_));
-  if (s.ok()) streams_.release(true, call_id);  // accepted: the request stream is over (spec.md section 7.3), and so is the slot
+  const Status s = parked_.answer(c_, call_id, status, b, now_);  // the core's answer, or Ok when it refused and the reply is kept (parked.hpp)
+  if (s.ok()) streams_.release(true, call_id);  // accepted or kept: the request stream is over (spec.md section 7.3), and so is the slot
   return s;
 }
 

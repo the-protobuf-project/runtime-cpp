@@ -35,6 +35,8 @@ cc_library(
         target_compatible_with = needs_features(["calls"]) if name in [
             "call_cancel_test",
             "call_test",
+            "park_end_test",
+            "park_test",
             "twoway_memory_test",
             "twoway_test",
         ] else [],
@@ -51,6 +53,8 @@ cc_library(
         "limits_test",
         "nonce_test",
         "open_test",
+        "park_end_test",
+        "park_test",
         "ports_test",
         "size_test",
         "stream_call_test",

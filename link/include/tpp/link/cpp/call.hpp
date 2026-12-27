@@ -85,9 +85,15 @@ class Reply {
   constexpr Reply(LinkBase* l, std::uint32_t call_id) : l_(l), id_(call_id) {}
   /** The call id. */
   constexpr std::uint32_t call_id() const { return id_; }
-  /** Answers with rep (status Ok). WouldBlock: nothing was queued (the channel holds this side's own acknowledged message); the handler may return Busy so that the caller sends again, or keep the Reply and ask again at the next turn (tests/cpp/twoway_test.cc). */
+  /**
+   * Answers with rep (status Ok). The core refuses a reply with WouldBlock while the channel's position holds this side's own acknowledged message (spec.md
+   * 6.7: its own REQUEST, until the final ACK). Then, with an entry free (Limits::parked, 1 by default), the layer keeps the encoded reply and returns Ok:
+   * "taken; it is sent at the next Ev::CanSend, oldest first on its channel, unless the call ends first" (cancelled, deadline passed or session lost: it is dropped,
+   * never sent, and no Step::Ended follows for a call the handler answered; the same when the handler returns an error after it). The handler returns Ok and keeps nothing. WouldBlock: no entry is free, or Limits::parked
+   * is 0, and nothing was queued: return Busy so that the caller sends again, or keep the Reply and ask again later. NotFound: answered already, or its reply is kept.
+   */
   Status ok(const Rep& rep) const { return l_->reply(id_, Rpc::Ok, rep); }
-  /** Answers with a status other than Ok and no detail. */
+  /** Answers with a status other than Ok and no detail. Taken or refused as ok is. */
   Status fail(Rpc status) const { return l_->reply(id_, status); }
 
  private:
