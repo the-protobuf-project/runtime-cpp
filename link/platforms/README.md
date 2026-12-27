@@ -17,6 +17,8 @@ Each layer knows only the one below it. The platform layer is three independent 
 | Stack port | [`stacks`](stacks) | The one small interface between a driver and a vendor library: sockets, UART or Bluetooth. |
 | Board | [`boards`](boards) | Pins, the nonce source and the build files, nothing else. |
 
+<p align="center"><img src="../../docs/assets/platform-parts.svg" alt="Your code, the core and the drivers are the same on every board; the build picks the OS port, the stack ports and the board." width="900"></p>
+
 Which ones a fourth board needs depends on what already exists:
 
 | Your board | You write |
