@@ -85,7 +85,7 @@ class Reply {
   constexpr Reply(LinkBase* l, std::uint32_t call_id) : l_(l), id_(call_id) {}
   /** The call id. */
   constexpr std::uint32_t call_id() const { return id_; }
-  /** Answers with rep (status Ok). WouldBlock: nothing was queued, the handler may return Busy so that the caller sends again. */
+  /** Answers with rep (status Ok). WouldBlock: nothing was queued (the channel holds this side's own acknowledged message); the handler may return Busy so that the caller sends again, or keep the Reply and ask again at the next turn (tests/cpp/twoway_test.cc). */
   Status ok(const Rep& rep) const { return l_->reply(id_, Rpc::Ok, rep); }
   /** Answers with a status other than Ok and no detail. */
   Status fail(Rpc status) const { return l_->reply(id_, status); }

@@ -303,8 +303,15 @@ header's) is `InvalidArgument`; a closed `Connection` is `BadState`. Every membe
 **A second serve.** `serve` of an id that is served already answers `InvalidArgument` and keeps the first handler; so does `on` over a method, or `serve` over a topic. Only a topic subscriber is replaced by another (12.12.29).
 
 **Limits.** `Service::Fits(limits)` is a `constexpr` check of the channels, the message size and the stream window of one service; `acme_table::Fits(limits)` is the same for the whole link, and `kHandlersNeeded` is
-what `Limits::handlers` needs. One call at a time on a channel: a REQUEST holds its channel until its reply, so two calls on one channel (also in opposite directions) wait for each other. `WouldBlock` from `Call` is
-normal: ask again later. Without a window (`streaming=false`, or `stream_window = 0`) the stream ports answer `Unsupported`.
+what `Limits::handlers` needs. One acknowledged message at a time on a channel in each direction (spec.md 6.1): a REQUEST holds its channel until its final ACK, one round trip, not until its reply, so a call
+and a call in the other direction on one channel do not wait for each other's reply. `WouldBlock` from `Call` is normal: ask again later. Without a window (`streaming=false`, or `stream_window = 0`) the stream ports answer `Unsupported`.
+
+**Calls in both directions on one channel.** A `reply()` is an acknowledged message of the channel, and the channel's position (spec.md 6.7) is taken by this side's own REQUEST from the moment
+it is queued until its final ACK. So when both sides call at the same turn, a handler that replies inside itself gets `WouldBlock` from `reply.ok`. A handler that then returns `Busy` makes the caller send
+again after 100 ms (spec.md 6.6), and with both sides on the same schedule every resend meets the other side's resend in its slot: both calls end with `DeadlineExceeded`
+([`link/tests/cpp/twoway_test.cc`](link/tests/cpp/twoway_test.cc), the same with the C core alone in [`link/tests/calls/twoway_test.cc`](link/tests/calls/twoway_test.cc)). The core and the C++ layer
+follow the specification here; what a two-way service must do is one of these: keep the `Reply` and answer at the next turn, asking again when `ok` says `WouldBlock` (it works at once, and nothing is sent again);
+or put the two directions of a method on two channels; or accept that two calls issued at the very same turn may take one resend more. Two calls one turn apart never collide.
 
 ## One source, a computer and three boards
 
