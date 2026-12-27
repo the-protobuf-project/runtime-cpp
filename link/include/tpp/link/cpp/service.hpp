@@ -9,6 +9,7 @@
 #include <array>
 #include <chrono>
 #include <concepts>
+#include <span>
 
 #include "tpp/link/cpp/base.hpp"
 
@@ -40,14 +41,20 @@ constexpr std::uint32_t deadline_ms(std::chrono::milliseconds d) {
  * table unit that were removed). BadState for a null link (a closed Connection), the status of the link when it was not initialised, InvalidArgument for another table,
  * and the result of reserve: BufferTooSmall for a handler table too small, InvalidArgument when another Use of a service of these ids came first.
  */
-template <std::size_t Handled, std::size_t Retired>
-Binding Bind(LinkBase* link, const Names& names, std::uint32_t schema_digest, const std::array<std::uint32_t, Handled>& handled,
-             const std::array<std::uint32_t, Retired>& retired) {
+inline Binding Bind(LinkBase* link, const Names& names, std::uint32_t schema_digest, std::span<const std::uint32_t> handled,
+                    std::span<const std::uint32_t> retired) {
   if (link == nullptr) return {nullptr, Status::BadState};
   if (!link->ok()) return {nullptr, link->status()};
   if (link->names_count() != names.count || link->names_digest() != names.digest || link->schema_digest() != schema_digest) return {nullptr, Status::InvalidArgument};
   const Status s = link->reserve(handled, retired);
   return {s.ok() ? link : nullptr, s};
+}
+
+/** Bind for the arrays of a generated header: one function for every service, so a service adds a call and its two arrays, not a copy of the check. */
+template <std::size_t Handled, std::size_t Retired>
+Binding Bind(LinkBase* link, const Names& names, std::uint32_t schema_digest, const std::array<std::uint32_t, Handled>& handled,
+             const std::array<std::uint32_t, Retired>& retired) {
+  return Bind(link, names, schema_digest, std::span<const std::uint32_t>(handled), std::span<const std::uint32_t>(retired));
 }
 
 }  // namespace tpp::link

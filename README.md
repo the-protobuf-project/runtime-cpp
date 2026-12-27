@@ -271,6 +271,41 @@ The API is in [api.md of the link repository](https://github.com/the-protobuf-pr
 in CMake, leaves it out of the build: the link has no slot table, HELLO says 0, and the four functions of the C core answer `UNSUPPORTED`. That is also the build that is
 smaller (below). A link that streams says W = 4 in byte 15 of its HELLO where an older C++ link said 0.
 
+### Generated services (C++)
+
+With `api=service` the generator writes one header for each proto service, and the runtime gives it the classes it needs: `Binding` (what `Use` checks on your link) and the ports of
+`tpp/link/cpp/ports.hpp`. You write the handlers and the calls; the ids, channels, deadlines and codecs are in the header. No heap, no exceptions, no RTTI. The design is section 12 of
+[generator.md](https://github.com/the-protobuf-project/link/blob/main/docs/generator.md). A hand-written header with the same shape, and the two programs of 12.11 over a wire in memory, are in
+[`link/tests/service`](link/tests/service) (the generator will replace the header by its golden file).
+
+```cpp
+Connection conn = memory::Connect(storage, wire.a(), config).value();   // config carries the names and the schema digest of acme.table.hpp
+auto thermometer = acme::thermo::v1::link::Thermometer::Use(conn, {});                    // the first service of the link
+auto device = acme::device::v1::link::Device::Use(conn, {});                              // another one, same link
+if (!thermometer.status().ok() || !device.status().ok()) return;                          // a link of another table, a full handler table, a second Use
+
+thermometer.ConfigureReporting().Serve([](const ConfigureReportingRequest& q, Reply<ConfigureReportingResponse> reply) -> Status {
+  return reply.ok({.interval = q.interval}) ? Status::Ok : Status::Busy;                  // on the device; the host has Call(request, done, now)
+});
+thermometer.PublishReading().Send(PublishReadingRequest{...}, now);                       // a topic: Send on one side, Subscribe on the other
+```
+
+**Ports.** Each member of a service is a small value (a `Binding`, the descriptor and the default deadline; copy it, keep it, it owns nothing): `TopicPort<T>`, `UnaryPort<Req, Rep>` and
+`ClientStreamPort`, `ServerStreamPort`, `BidiStreamPort`. Each is a publisher and a subscriber, or a caller and a callee; the generated class returns the whole port. For a role that uses one side only the generator can return the half class
+(`TopicPublisher`, `TopicSubscriber`, `UnaryCaller`, `UnaryCallee`, and the same pairs for the three stream shapes), so the wrong side is a compile error. The payload codec is not a parameter:
+it is `CodecFor<T>`, chosen at compile time.
+
+**What `status()` says.** `Use` reserves the handler entries of the service in the table of the link, so two services together that need more than `Limits::handlers` fail at `Use` (`BufferTooSmall`),
+and so does a second `Use` of the same service (`InvalidArgument`), even for a service that only subscribes. A link made with another table (the count, the digest of the names, or the schema digest differ from the
+header's) is `InvalidArgument`; a closed `Connection` is `BadState`. Every member of a service that failed answers that status and does nothing. A reserved id answers `Unimplemented` to the peer until `Serve` or `Subscribe` takes it.
+`LinkBase::names_count()`, `names_digest()` and `schema_digest()` tell the numbers the link was made with.
+
+**A second serve.** `serve` of an id that is served already answers `InvalidArgument` and keeps the first handler; so does `on` over a method, or `serve` over a topic. Only a topic subscriber is replaced by another (12.12.29).
+
+**Limits.** `Service::Fits(limits)` is a `constexpr` check of the channels, the message size and the stream window of one service; `acme_table::Fits(limits)` is the same for the whole link, and `kHandlersNeeded` is
+what `Limits::handlers` needs. One call at a time on a channel: a REQUEST holds its channel until its reply, so two calls on one channel (also in opposite directions) wait for each other. `WouldBlock` from `Call` is
+normal: ask again later. Without a window (`streaming=false`, or `stream_window = 0`) the stream ports answer `Unsupported`.
+
 ## One source, a computer and three boards
 
 The application of the thermometer, [`link/examples/thermometer/device.hpp`](link/examples/thermometer/device.hpp), knows no transport, no operating system and no board. The same
