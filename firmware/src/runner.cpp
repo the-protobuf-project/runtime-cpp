@@ -27,7 +27,10 @@ link::Status Runner::add(Part& part) {
 link::Status Runner::attach(link::Connection conn) {
   if (!conn.open()) return link::Status::BadState;
   conn_ = conn;
-  return conn->on_event([this](const link::Event& event) { link_event(event); });
+  return conn->on_event([this](const link::Event& event) {
+    link_event(event);
+    if (listener_ != nullptr) listener_->link_event(event);
+  });
 }
 
 link::Status Runner::watch(Button& button, Hook<bool> hook) {
@@ -57,7 +60,8 @@ void Runner::take_records() {
   std::uint32_t len = 0;
   while (queue_ok_ && tpp_link_handover_get(&queue_, &r, sizeof r, &len) == TPP_LINK_OK && len == sizeof r) {
     ++taken_;
-    if ((r.what & kLibraryRecord) != 0) library_record(r);
+    if (listener_ != nullptr && (r.what & kLibraryRecord) != 0 && (r.what & kListenerRecord) != 0) listener_->record(r);
+    else if ((r.what & kLibraryRecord) != 0) library_record(r);
     else if (life_.state() != Life::Safe) record_(r);  // the application is not started in Safe
   }
 }
@@ -90,11 +94,13 @@ std::uint64_t Runner::run_due(std::uint64_t now) {
   feed();
   service_deadlines(now);
   if (life_.state() != Life::Safe) alarms_.run(now);
+  if (listener_ != nullptr) listener_->round(now);
   feed();
   std::uint64_t next = conn_.pump(now);
   next = std::min(next, service_ping(now));
   if (wd && tpp_hw_watchdog_start(0) == TPP_LINK_E_UNSUPPORTED) wd_stuck_ = true;  // it cannot be stopped: never wait long
   next = std::min({next, alarms_.next(), next_deadline()});
+  if (listener_ != nullptr) next = std::min(next, listener_->next());
   if (wd_stuck_) next = std::min<std::uint64_t>(next, now + opt_.watchdog_ms / 2u);
   return taken_ < posted_.load(std::memory_order_acquire) ? now : next;
 }

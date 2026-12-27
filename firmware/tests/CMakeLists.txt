@@ -34,7 +34,8 @@ function(tpp_firmware_test name)
   add_test(NAME firmware_${name} COMMAND firmware_${name})
 endfunction()
 
-foreach(t alarms_test wiring_test retained_test hw_sim_test parts_test rgb_test life_test boot_test safe_test crash_test safe_mode_test watchdog_test post_test restart_test e2e_test refusals_test)
+foreach(t alarms_test wiring_test retained_test hw_sim_test parts_test rgb_test life_test boot_test safe_test crash_test safe_mode_test watchdog_test post_test restart_test e2e_test refusals_test
+          log_ring_test counts_test pin_desk_test listener_test)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${t}.cpp")
     tpp_firmware_test(${t})
   endif()

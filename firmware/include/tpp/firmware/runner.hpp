@@ -15,6 +15,7 @@
 #include "tpp/firmware/alarms.hpp"
 #include "tpp/firmware/hook.hpp"
 #include "tpp/firmware/life.hpp"
+#include "tpp/firmware/listener.hpp"
 #include "tpp/firmware/parts.hpp"
 #include "tpp/firmware/retained.hpp"
 #include "tpp/firmware/wiring.hpp"
@@ -63,6 +64,10 @@ class Runner {
   link::Status watch(Button& button, Hook<bool> hook);
   /// Says that records may be posted from outside the runner task, so that a wait on Link's own wait is bounded by latency_ms (watch() says it too).
   void expect_posts(bool on) { posts_expected_ = on; }
+  /// Sets the one service of the library that hears of its records, the link and each round (the standard device service); it must outlive the runner.
+  void listen(RunnerListener& listener) { listener_ = &listener; }
+  /// The times this runner was made with.
+  const RunnerOptions& options() const { return opt_; }
 
   /// The first act of a device: every output of the wiring is set up at its safe level in one action, then the reset reason and the crash count are read, and
   /// the state is Check, or Safe when the crash loop rule says so. A board calls it before anything else; start() calls it when it was not. The first failure of hw, or Ok.
@@ -156,6 +161,7 @@ class Runner {
   link::Connection conn_;                   ///< The link to pump.
   Hook<std::uint64_t> start_, up_, lost_;   ///< Called on leaving Check, and when the session opens or is lost.
   Hook<const Record&> record_;              ///< Called for each posted record of the application.
+  RunnerListener* listener_ = nullptr;      ///< The service of the library that listens, or null.
   tpp_link_handover queue_{};               ///< The queue of posted records: many producers, this task the consumer.
   alignas(8) unsigned char queue_mem_[kPostSlots * 32]{};  ///< Its memory (32 bytes a slot is more than the queue needs).
   bool queue_ok_ = false;                   ///< The queue was made.
