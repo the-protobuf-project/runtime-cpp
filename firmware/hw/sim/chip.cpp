@@ -2,10 +2,12 @@
 #include <cstring>
 
 #include "state.hpp"
+#include "tpp/hw_sim_store.hpp"
 
 namespace tpp::fw::sim {
 
-void reset() {
+/// Everything of a new chip but the store, which is flash.
+static void reset_chip() {
   State& s = g_state;
   clear_pins(s);
   for (std::uint32_t i = 0; i < kPins; ++i) s.has_outside[i] = false;
@@ -20,12 +22,18 @@ void reset() {
   s.retained_size = kRetainedSimSize;
 }
 
+void reset() {
+  reset_chip();
+  store_clear();
+}
+
 void power_loss() {
   State& s = g_state;
   const bool can_stop = s.wd_can_stop;
   const std::uint32_t size = s.retained_size;
   const std::uint32_t restarts = s.restarts;
-  reset();
+  reset_chip();
+  store_power_on();
   s.wd_can_stop = can_stop;
   s.retained_size = size;
   s.restarts = restarts;
@@ -39,6 +47,7 @@ void warm_restart() {
   s.pending = TPP_HW_RESET_SOFTWARE;
   s.wd_armed = false;
   s.wd_ms = s.wd_feeds = 0;
+  store_power_on();
 }
 
 void crash() { g_state.pending = TPP_HW_RESET_CRASH; }

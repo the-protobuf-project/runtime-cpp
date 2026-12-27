@@ -33,11 +33,11 @@ include/tpp/hw.h               layer 2 (C11)
 include/tpp/firmware/api.h     #define TPP_FW_API 1: the number of the interface
 include/tpp/firmware.hpp       the one header an application includes
 include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, wiring, retained, hook
-src/                           the non-template code (7 files)
+src/                           the non-template code (12 files)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
 hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (compiled and linked, never run)
 boards/esp32s3/                the board: its pin table and the ESP-IDF component files
-tests/                         14 test programs, the rig, and tests/fixture (Link code of a small service)
+tests/                         18 test programs, the rig, and tests/fixture (Link code of a small service)
 checks.conf                    what tools/check_headers.sh and check_no_alloc.sh read
 ```
 
@@ -69,15 +69,15 @@ A board links its own implementation of `tpp/hw.h` instead of `tpp::firmware_hw_
 connection if its transport has a wait, else on one os signal. `post()` (from a task) and `post_from_isr()` (from an interrupt) hand a record over and wake it;
 a full queue drops the record and counts it (`dropped_posts()`). `once()` and `every()` set alarms. No heap, no recursion, no global constructor with an effect.
 
-**The life** is one state machine: `Boot` (0), `Check` (1), `LinkWait` (3), `Running` (4), `LinkLost` (5), `Safe` (7). The numbers are the health byte of the design
-and do not change; 2 (Unclaimed) and 6 (Updating) are for later builds. Boot goes to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to
+**The life** is one state machine: `Boot` (0), `Check` (1), `Unclaimed` (2, only with the claim), `LinkWait` (3), `Running` (4), `LinkLost` (5), `Safe` (7). The numbers are the health byte of the design
+and do not change; 6 (Updating) is for a later build. Boot goes to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to
 LinkLost, LinkLost to Running, and every state to Boot by a restart. Safe leaves only by a restart.
 
 <p align="center">
   <img src="../docs/assets/firmware-life.svg" alt="The life states: Boot goes to Check, Check to LinkWait, LinkWait to Running; Running and LinkLost swap with the link; Boot or Check can end in Safe, which only a restart leaves." width="900">
 </p>
 
-The life has six states; Safe is left only by a restart.
+The life without the claim: six states; Safe is left only by a restart. With the claim, Unclaimed stands between Check and LinkWait.
 
 **Safe values.** `Runner::boot()` is the first act of a device: every output of the wiring table is set up **at its safe level, in one action**, before a part or the
 application runs. Safe does the same and keeps it. After the link has been lost for `safe_after` (5 s), the outputs that **need the link** go to their safe level and stay
@@ -87,6 +87,17 @@ there until the application sets them again.
 a power-on or reset-pin start clears the count; a damaged block is a clean start. Three crashes with no 10 minutes of healthy running in between end in **Safe**: the
 parts and the application do not start, every output is safe, and the link still opens and **answers** (every command gets `UNIMPLEMENTED`). After one hour in Safe, or
 on `restart()`, the device restarts once with one try left.
+
+**The store** (`tpp::fw::Store` over `tpp/hw_store.h`): small values (at most 234 bytes, by a number) that survive a restart. No heap. After a power loss a value is the old
+one or the new one. Each has a version and a check value: `load` says `Value`, `Nothing`, `Damaged`, `Newer` or `Failed`, the caller keeps its default for all but the first, and
+`failures()` counts what went wrong. A full or damaged store never stops the board. Keys 1 to 63 are the library's, 64 and up the application's. The simulated store can lose
+its power at every flash step. On the ESP32-S3 it is NVS; the library never erases the partition, which Wi-Fi and Bluetooth use too.
+
+**The claim** (`Claim`, `ServeClaim`; off unless the program calls `Runner::claim_by`). A device that nobody has claimed waits in `Unclaimed` with its outputs safe and serves only the
+command `claim`; every other method the application has gets `FAILED_PRECONDITION`. A claim over any transport stores the owner flag and the device goes on to LinkWait; a second claim is
+answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) erases the flag and restarts. If the flag cannot be stored, the claim holds until the
+next restart and the reply says so. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
+calls later. Protection needs a secret and an encrypted link, which are not built.
 
 **Parts.** `AnalogSensor` (one ADC pin, millivolts), `Dimmer` (one PWM pin, 0 to 1000 per mille; also a motor driver's enable pin), `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
 **Wiring** is a table of `tpp::fw::Wire{part, pin, role, active, safe, needs_link}` (`active` defaults to High; `Button{wire, pull, debounce_ms}`).
@@ -130,7 +141,9 @@ in `app.h`. The button has no C interface yet.
 | `tpp_hw_watchdog_feed()` | Feeds it. |
 | `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
 
-Later groups, **named and not built**: analog (ADC, PWM), buses (I2C, SPI), sleep, the store, random bytes, identity, update.
+`tpp/hw_store.h` has the store: `tpp_hw_store_get`, `tpp_hw_store_put`, `tpp_hw_store_erase`. A chip that has no store can leave it out: a program that uses no `Store` never calls it.
+
+Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, identity, update.
 
 ## Adding a part
 
@@ -150,12 +163,12 @@ A part is one class on top of `tpp/hw.h`; it knows no runner and no Link. The pa
 ## Not in build 1
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
-- Hold time and `max_hold`; the states Unclaimed and Updating; the standard device service, settings, the store, the log ring and the fault counters.
+- Hold time and `max_hold`; the state Updating; the standard device service but for `claim`, settings, the log ring and the fault counters.
 - A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not
 
-16 programs run **on a computer**: alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
+18 programs run **on a computer**: the store with a power loss at each flash step, the claim, alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
 a damaged block, the watchdog, the parts, and one end-to-end test over Link's memory transport with a small service (`tests/fixture`, made once by `protoc-gen-link` with
 `gen.sh`; refused: an unknown id, a payload too long, bad bytes, and a method the application lacks). They show the logic. They do not show timing on a chip, an interrupt
 on real silicon, or a real watchdog.

@@ -58,13 +58,13 @@ void Runner::take_records() {
   while (queue_ok_ && tpp_link_handover_get(&queue_, &r, sizeof r, &len) == TPP_LINK_OK && len == sizeof r) {
     ++taken_;
     if ((r.what & kLibraryRecord) != 0) library_record(r);
-    else if (life_.state() != Life::Safe) record_(r);  // the application is not started in Safe
+    else if (app_runs()) record_(r);  // the application is not started in Safe or while Unclaimed
   }
 }
 
 void Runner::library_record(const Record& record) {
   const std::size_t i = record.what & 0xFFFFu;
-  if (i >= nwatches_) return;
+  if (i >= nwatches_ || !app_runs()) return;
   Watch& w = watches_[i];
   const std::uint64_t at = w.button->edge(now_);
   if (w.alarm != 0) alarms_.cancel(w.alarm);
@@ -76,7 +76,9 @@ void Runner::library_record(const Record& record) {
 void Runner::settled(std::size_t i) {
   Watch& w = watches_[i];
   w.alarm = 0;
-  if (w.button->settle()) w.hook(w.button->pressed());
+  if (!w.button->settle()) return;
+  if (gate_ != nullptr && gate_->button().pin() == w.button->pin()) gate_->pressed(w.button->pressed(), now_);
+  w.hook(w.button->pressed());
 }
 
 void Runner::feed() { (void)tpp_hw_watchdog_feed(); }
@@ -89,12 +91,13 @@ std::uint64_t Runner::run_due(std::uint64_t now) {
   take_records();
   feed();
   service_deadlines(now);
-  if (life_.state() != Life::Safe) alarms_.run(now);
+  if (app_runs()) alarms_.run(now);
   feed();
   std::uint64_t next = conn_.pump(now);
   next = std::min(next, service_ping(now));
+  next = std::min(next, service_claim(now));
   if (wd && tpp_hw_watchdog_start(0) == TPP_LINK_E_UNSUPPORTED) wd_stuck_ = true;  // it cannot be stopped: never wait long
-  next = std::min({next, alarms_.next(), next_deadline()});
+  next = std::min({next, app_runs() ? alarms_.next() : UINT64_MAX, next_deadline()});
   if (wd_stuck_) next = std::min<std::uint64_t>(next, now + opt_.watchdog_ms / 2u);
   return taken_ < posted_.load(std::memory_order_acquire) ? now : next;
 }

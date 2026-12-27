@@ -23,7 +23,7 @@ idf_component_register(
     INCLUDE_DIRS "${tpp_fw_dir}/include"
     PRIV_INCLUDE_DIRS "${tpp_fw_dir}/hw/esp-idf"
     REQUIRES tpp_link
-    PRIV_REQUIRES esp_driver_gpio esp_driver_ledc esp_adc esp_driver_rmt esp_rom esp_system esp_hw_support esp_hal_wdt hal soc freertos esp_common)
+    PRIV_REQUIRES esp_driver_gpio esp_driver_ledc esp_adc esp_driver_rmt esp_rom esp_system esp_hw_support esp_hal_wdt hal soc freertos esp_common nvs_flash)
 
 # The warnings of the repository, as errors, on our sources only (never ESP-IDF's or the application's). The library reaches no ESP-IDF header, so it is held to
 # -Wpedantic as well, and to no exceptions and no RTTI (the C++ layer of Link is written for that). The hw files reach ESP-IDF headers, which are not clean under
