@@ -142,8 +142,55 @@ caller checks again. Copy from [`posix`](os/posix/os.c) (`CLOCK_MONOTONIC` and a
 what ESP-IDF does differently, `idf.cmake` is its build fragment) or [`zephyr`](os/zephyr/os.c) (`k_uptime_get` and a `k_sem`).
 
 The hand-over from a task or an interrupt to the application's task is not an OS function. It is [`drivers/shared/handover.h`](../drivers/shared/handover.h), a
-bounded queue in caller memory with C11 atomics and no lock, and it needs lock-free 32-bit compare-and-swap, which a compile-time check enforces. A CPU without it (Cortex-M0, RISC-V
-without the A extension) is not built.
+bounded queue in caller memory. One interface has two implementations in one source, chosen at compile time from `__GCC_ATOMIC_INT_LOCK_FREE`
+([`critical.h`](../drivers/shared/critical.h)): lock-free with C11 atomics where the CPU has lock-free 32-bit compare-and-swap, and, where it has not (Cortex-M0 and M0+,
+RISC-V without the A extension), the same algorithm with each shared word read, written or claimed inside a critical section that the platform supplies. The lock is held for one
+word at a time, never while a record is copied; the lock variant calls no `__atomic` function, so nothing comes from libatomic, and it allocates nothing. The flags of the
+Bluetooth sink (`tpp_bt_post`, `machine.c`) go through the same operations ([`word.h`](../drivers/shared/word.h)). The build can force the lock variant:
+`-DTPP_LINK_HANDOVER_LOCK=1` (0 forces the other), and in Bazel `--//link/drivers/shared:lock=true` does it on a computer for every target, with the host's double.
+
+#### The hook of the lock variant
+
+Two functions, declared in [`critical.h`](../drivers/shared/critical.h), and nothing else:
+
+```c
+uint32_t tpp_link_critical_enter(void);          /* no other task, interrupt or core runs guarded code until leave; returns the state to restore */
+void tpp_link_critical_leave(uint32_t saved);    /* gives back what enter changed */
+```
+
+They work in a task and in an interrupt handler, never block, and nest (the returned word is the old interrupt mask or key). The library never nests them itself. A program for a CPU
+without atomics links one implementation; the table says who supplies it for each platform folder. A CPU that has atomics never calls it, so nothing needs to be linked there.
+
+| Platform folder | CPU | Variant | The hook, if the lock variant is forced or the CPU needs it |
+| --- | --- | --- | --- |
+| [`os/posix`](os/posix), [`boards/host`](boards/host) | computer | lock-free | [`drivers/shared/critical_host.c`](../drivers/shared/critical_host.c): a mutex, the test double; it counts every enter and leave and sees an unbalanced or out-of-order one |
+| [`os/freertos`](os/freertos) with [`boards/esp32s3`](boards/esp32s3) | Xtensa LX7 | lock-free | [`os/freertos/critical.c`](os/freertos/critical.c), ESP-IDF flavour: `portENTER_CRITICAL_SAFE` on one spinlock (masks this core, excludes the other) |
+| [`os/freertos`](os/freertos) with [`boards/pico2w`](boards/pico2w) | Cortex-M33 or Hazard3 (rv32imac) | lock-free | [`os/freertos/critical.c`](os/freertos/critical.c), plain flavour: `taskENTER_CRITICAL_FROM_ISR` and `taskEXIT_CRITICAL_FROM_ISR`, the interrupt mask in a task and in a handler, and on the SMP kernel both cores |
+| [`os/zephyr`](os/zephyr), [`zephyr`](zephyr), [`boards/nrf52840dk`](boards/nrf52840dk) | Cortex-M4 | lock-free | [`os/zephyr/critical.c`](os/zephyr/critical.c): `irq_lock` and `irq_unlock`, or a `k_spinlock` when `CONFIG_SMP` is set |
+| No OS, Arm M-profile (M0, M0+, M3, M4, M33) | any of them | lock-free from M3 up, lock on M0 and M0+ | [`os/critical/arm_m.c`](os/critical/arm_m.c): PRIMASK (`mrs` and `cpsid i`, `msr`); Bazel target `//link/platforms:critical` |
+| No OS, RISC-V (single hart) | rv32imc, rv32imac | lock on rv32imc, lock-free with the A extension | [`os/critical/riscv.c`](os/critical/riscv.c): the MIE bit of mstatus (`csrrci`, `csrsi`); the same Bazel target |
+| Pico SDK without an RTOS | RP2040 (Cortex-M0+, two cores) | lock | [`os/critical/pico.c`](os/critical/pico.c): `spin_lock_blocking` on a striped hardware spinlock. **Not compiled: no Pico SDK on the machine that wrote it** |
+| [`stacks`](stacks) | | | none: a stack's callbacks call `tpp_bt_post`, which uses the hook of the platform they run on |
+
+The `os/critical` sources and `os/zephyr/critical.c` and `os/freertos/critical.c` are added to a build by hand, as the one line they are; the three boards of this repository have
+CPUs with atomics, so no board build lists them. Only `arm_m.c` and `riscv.c` are compiled and linked by the checks (`bazel build --config=cortex_m0plus //link/platforms:critical`); the FreeRTOS,
+ESP-IDF and Zephyr ones were compiled against stand-in headers only (no FreeRTOS kernel, Zephyr tree or ESP-IDF configuration is on that machine), and none ran on hardware.
+What still needs atomics: the stack ports of NimBLE, BTstack and Zephyr, the Pico UART and the tick widening of [`os/freertos/os.c`](os/freertos/os.c) use the compiler's atomics for
+their own state (read-modify-write operations), so those are for the CPUs of the three boards, which have them. Only the queue and the flags of the sink are covered by the hook.
+
+Text bytes of the queue (`bazelisk build --config=CONFIG //link/drivers/shared:handover //link/drivers/shared:handover_locked //link/platforms:critical`, GCC 13.2 `-Os`, no data, no bss; `arm-none-eabi-size`
+and `riscv-none-elf-size` of the archive). Where a CPU has no lock-free atomics, `:handover` is the lock variant already:
+
+| Config | Lock-free (`:handover`) | Lock variant (`:handover_locked`) | Hook (`//link/platforms:critical`) |
+| --- | --- | --- | --- |
+| Cortex-M4 | 472 | 532 | 14 |
+| Cortex-M33 | 464 | 532 | 14 |
+| Cortex-M0+ | not possible (the lock variant is chosen) | 514 | 14 |
+| rv32imac | 552 | 664 | 18 |
+| rv32imc | not possible (the lock variant is chosen) | 664 | 18 |
+| Xtensa LX7 (ESP32-S3, `xtensa-esp32s3-elf-gcc` 15.2, compiled by hand, not by Bazel) | 512 | 658 | |
+
+The lock variant costs 60 to 112 bytes more and takes three short critical sections for a put, two for a get and one for an empty get (`handover_critical_test`).
 
 The tests that must pass:
 
@@ -152,6 +199,7 @@ The tests that must pass:
 | `posix` | `bazelisk test //link/platforms:os_test` ([`os_test.cc`](os/posix/os_test.cc)) | On a computer |
 | `freertos` | [`os/freertos/qemu/run.sh`](os/freertos/qemu/run.sh) | QEMU, machine `mps2-an385`, with the tick count started just below 2^32 and just below 2^31 |
 | `zephyr` | [`os/zephyr/qemu/run.sh`](os/zephyr/qemu/run.sh) | QEMU, board `qemu_cortex_m3`, at 1000 Hz and at 32768 Hz ticks |
+| hand-over queue, both variants | `bazelisk test //link/drivers/shared/... //link/drivers/bluetooth/...` (`handover_test`, `handover_put2_test`, `handover_stress_test`, each also as `_locked`; `handover_critical_test`; the Bluetooth tests also as `_locked`) | On a computer; `--//link/drivers/shared:lock=true` runs every target on the lock variant |
 
 The QEMU scripts test the clock, the signal and the hand-over queue. They build the port with the kernel or the Zephyr tree that you name, find nothing by
 themselves and download nothing. A missing tool is status 3, a failed test status 1, a failed build status 2, and the time limit status 4.

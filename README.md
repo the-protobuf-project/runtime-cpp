@@ -334,6 +334,18 @@ until the goal or the code changes. Leave out what you don't use to make it smal
 GRANT and RGRANT; it needs calls) and `--//link:counters=false` in Bazel, or
 `-DTPP_LINK_CALLS=OFF` and so on in CMake.
 
+The hand-over queue that a Bluetooth stack's callbacks put into (`link/drivers/shared/handover.h`) has two implementations behind one interface. A CPU with lock-free 32-bit
+atomics gets the lock-free one; a CPU without them (Cortex-M0 and M0+, RISC-V without the A extension) gets the same queue with its shared words guarded by a critical section that
+the platform supplies in two functions (`tpp_link_critical_enter` and `_leave`; [who supplies them on each platform](link/platforms/README.md)). Text bytes of the queue, GCC `-Os`, no data or bss:
+
+| Queue | Cortex-M4 | Cortex-M33 | Cortex-M0+ | rv32imac | rv32imc |
+| --- | --- | --- | --- | --- | --- |
+| Lock-free | 472 | 464 | not possible | 552 | not possible |
+| Lock variant | 532 | 532 | 514 | 664 | 664 |
+| Hook (`//link/platforms:critical`, interrupt mask) | 14 | 14 | 14 | 18 | 18 |
+
+`bazelisk test //...` runs the queue tests and the Bluetooth tests on both variants on a computer, and `--//link/drivers/shared:lock=true` forces the lock variant for every target.
+
 On a board, Link with its drivers, ports and board is part of an image that also holds ESP-IDF, FreeRTOS and the Bluetooth or Wi-Fi stack. The four images of the thermometer for the ESP32-S3:
 
 | Image of the thermometer, ESP-IDF 6.1.0 | Code and constants | Initialised data | Static RAM | Of which Link |
