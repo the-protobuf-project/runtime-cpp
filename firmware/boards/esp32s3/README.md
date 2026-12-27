@@ -14,7 +14,7 @@
 | `tpp_firmware/Kconfig` | One option, `TPP_FW_RETAINED_BYTES` (64 to 512, 512 by default): the size of the retained block. |
 | `pins.yaml` | The pin table of the board (`safety-and-faults.md` part 9): which GPIO exist, which a wiring may use, which are refused and why, the reset pulls, ADC, PWM and wake. |
 
-The hw implementation is in `../../hw/esp-idf/` (six files, none over 200 lines): `pins.c`, `watch.c`, `chip.c`, `watchdog.c`, `retained.c` and `internal.h`.
+The hw implementation is in `../../hw/esp-idf/` (no file over 200 lines): `pins.c`, `watch.c`, `chip.c`, `watchdog.c`, `retained.c`, `rgb.c`, `analog.c`, `pwm.c`, `store.c`, `internal.h` and `pwm_math.h`.
 
 ## Use it in a project
 
@@ -56,6 +56,7 @@ No `sdkconfig` setting is needed for the hw implementation: it uses no task watc
 | `restart` | `esp_restart` | Never returns. |
 | `reset_reason` | `esp_reset_reason` | Every value of `esp_reset_reason_t` is mapped (`chip.c`). |
 | `watchdog_start`, `_feed` | the RTC watchdog (RWDT), `hal/wdt_hal.h` | Stage 0 resets the system. It can be stopped, so `UNSUPPORTED` is never answered. Why not the task watchdog: `watchdog.c`. |
+| `pwm_setup`, `pwm_write` | LEDC, one timer and one channel for each pin | Every timer runs from the APB clock, because the chip has one clock for all of them. 10 Hz to 40 kHz with 10 to 13 bits (`pwm_math.h`). |
 | `retained` | a `RTC_NOINIT_ATTR` array | 512 bytes of RTC memory, 8-aligned, never cleared by startup (`retained.c`). |
 
 ## To try on a board (nothing below is known yet)
@@ -65,4 +66,6 @@ No `sdkconfig` setting is needed for the hw implementation: it uses no task watc
 - **reset_reason:** after power-on, the EN pin (expected: reported as a power-on), `tpp_hw_restart`, a panic, an interrupt watchdog, the RWDT of this implementation (expected: WATCHDOG), a brown-out, a deep-sleep wake.
 - **watchdog:** how far 8000 ms is from 8 s (the RC oscillator); what one start, feed and stop cost (the runner does a start and a stop in every pass and a feed in each of its steps: RTC registers are slow to write); a hang of the runner task with interrupts off; the pads and the retained block after the restart; arm and stop many times a second.
 - **retained:** the block after each reset reason above, and after deep sleep; after a brown-out; the first 16 bytes after power-on (garbage: the library must call it a clean start).
+- **a panic while a command drives a pin:** does the pad stay driven through the restart, and does `boot()` put it at its safe level (bytes 44 to 63 of the retained block)? After a panic, an interrupt watchdog and the RWDT.
+- **pwm:** the frequency and the duty at 10 Hz, 1 kHz, 20 kHz and 40 kHz, two pins with different frequencies at once, and 0 and 1000 as steady levels.
 - **pins.yaml:** every row marked `published` or `assumed` against the datasheet of the module, and the reset pull of each pin.

@@ -61,6 +61,8 @@ class Button final : public Part {
   /// A button on the pin of wire; wire.active says which level means pressed (a button to ground with a pull-up is Low); debounce_ms is the settling time.
   constexpr Button(const Wire& wire, Pull pull, std::uint32_t debounce_ms = 30)
       : pin_(wire.pin), pull_(pull), pressed_(wire.active == Active::High ? 1 : 0), debounce_ms_(debounce_ms) {}
+  /// A button with the pull that holds the pin at the level of "not pressed": up for an active-low button (to ground), down for an active-high one.
+  constexpr explicit Button(const Wire& wire) : Button(wire, wire.active == Active::Low ? Pull::Up : Pull::Down) {}
   /// Makes the pin an input with its pull and takes the level it has as the state.
   int32_t start() override;
   /// An edge was seen at time now: the settling time starts again. Returns when the pin must be looked at (now + debounce_ms).

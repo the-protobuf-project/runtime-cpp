@@ -9,20 +9,21 @@
 
 namespace tpp::fw {
 
-/// The life states that build 1 has. The numbers are the ones of the health byte of the design (Unclaimed is 2 and Updating is 6: later builds), so they never change.
+/// The life states. The numbers are the ones of the health byte of the design (Updating is 6: a later build), so they never change.
 enum class Life : std::uint8_t {
   Boot = 0,      ///< The first act: every output goes to its safe level, the reset reason and the crash count are read.
   Check = 1,     ///< The parts are started; the application's started() runs when Check ends.
+  Unclaimed = 2, ///< Only with the claim (claim.hpp) and only without an owner: outputs safe, the application not started, only the claim is served.
   LinkWait = 3,  ///< Waiting for a peer. The application runs; outputs that need the link stay safe.
   Running = 4,   ///< The session is open: the application serves commands.
   LinkLost = 5,  ///< The session was lost: the application runs, and after safe_after the outputs that need the link are safe.
   Safe = 7,      ///< The crash loop: every output safe, the application and the parts not started, the link still answers.
 };
 
-/// The name of a state, for logs and tests ("Boot", "Check", "LinkWait", "Running", "LinkLost", "Safe"); "?" for a number that is no state.
+/// The name of a state, for logs and tests ("Boot", "Check", "Unclaimed", "LinkWait", "Running", "LinkLost", "Safe"); "?" for a number that is no state.
 const char* LifeName(Life state);
 
-/// True when the design has a move from one state to another: Boot to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to LinkLost,
+/// True when the design has a move from one state to another: Boot to Check or Safe, Check to Unclaimed, LinkWait or Safe, Unclaimed to LinkWait, LinkWait to Running, Running to LinkLost,
 /// LinkLost to Running, and from every state to Boot (a restart). Nothing else, and no move to the same state.
 bool CanMove(Life from, Life to);
 

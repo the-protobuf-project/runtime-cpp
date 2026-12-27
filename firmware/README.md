@@ -33,11 +33,12 @@ include/tpp/hw.h               layer 2 (C11)
 include/tpp/firmware/api.h     #define TPP_FW_API 1: the number of the interface
 include/tpp/firmware.hpp       the one header an application includes
 include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, wiring, retained, hook
-src/                           the non-template code (7 files)
+src/                           the non-template code
+device/                        the standard device service, compiled in a project (it needs the generated messages)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
 hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (compiled and linked, never run)
 boards/esp32s3/                the board: its pin table and the ESP-IDF component files
-tests/                         14 test programs, the rig, and tests/fixture (Link code of a small service)
+tests/                         the test programs, the rig, and tests/fixture (Link code of a small service)
 checks.conf                    what tools/check_headers.sh and check_no_alloc.sh read
 ```
 
@@ -67,31 +68,46 @@ A board links its own implementation of `tpp/hw.h` instead of `tpp::firmware_hw_
 
 **The runner** (`tpp::fw::Runner`) is one task. A round takes the posted records, runs the due alarms, pumps the Connection and then waits **once**, on the Link
 connection if its transport has a wait, else on one os signal. `post()` (from a task) and `post_from_isr()` (from an interrupt) hand a record over and wake it;
-a full queue drops the record and counts it (`dropped_posts()`). `once()` and `every()` set alarms. No heap, no recursion, no global constructor with an effect.
+a full queue drops the record and counts it (`dropped_posts()`); each watched button and pin is then read again, so the last event tells the true state. `once()` and `every()` set alarms. No heap, no recursion, no global constructor with an effect.
 
-**The life** is one state machine: `Boot` (0), `Check` (1), `LinkWait` (3), `Running` (4), `LinkLost` (5), `Safe` (7). The numbers are the health byte of the design
-and do not change; 2 (Unclaimed) and 6 (Updating) are for later builds. Boot goes to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to
+**The life** is one state machine: `Boot` (0), `Check` (1), `Unclaimed` (2, only with the claim), `LinkWait` (3), `Running` (4), `LinkLost` (5), `Safe` (7). The numbers are the health byte of the design
+and do not change; 6 (Updating) is for a later build. Boot goes to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to
 LinkLost, LinkLost to Running, and every state to Boot by a restart. Safe leaves only by a restart.
 
 <p align="center">
   <img src="../docs/assets/firmware-life.svg" alt="The life states: Boot goes to Check, Check to LinkWait, LinkWait to Running; Running and LinkLost swap with the link; Boot or Check can end in Safe, which only a restart leaves." width="900">
 </p>
 
-The life has six states; Safe is left only by a restart.
+The life without the claim: six states; Safe is left only by a restart. With the claim, Unclaimed stands between Check and LinkWait.
 
 **Safe values.** `Runner::boot()` is the first act of a device: every output of the wiring table is set up **at its safe level, in one action**, before a part or the
-application runs. Safe does the same and keeps it. After the link has been lost for `safe_after` (5 s), the outputs that **need the link** go to their safe level and stay
-there until the application sets them again.
+application runs, and one that the chip refuses does not stop the others. Safe does the same and keeps it. After the link has been lost for `safe_after` (5 s), the outputs that **need the link** go to their safe level and stay
+there until the application sets them again; one that it switches on while there is no link goes back after the same time. A link that the program closes itself is a lost link too: LinkLost, `safe_after`, `link_lost()`, counted once.
+
+**Commanded pins after a crash.** A panic can restart the processor and leave the pads as they are, so a pin that a command had driven would stay on. The commanded outputs and
+their safe levels are therefore noted in the retained block (bytes 44 to 63, with a check value), and `boot()` puts them safe before anything else. A damaged note means no pin.
+This was tried on the simulated chip (`sim::pads_survive`); it is **not confirmed on a board**, neither that the pads stay driven nor that the note survives. Until `boot()` runs, only a pull resistor helps.
 
 **The crash loop rule.** The reset reason and a 16-byte block with a check value live in the retained memory. A watchdog, brownout or crash restart adds one;
 a power-on or reset-pin start clears the count; a damaged block is a clean start. Three crashes with no 10 minutes of healthy running in between end in **Safe**: the
-parts and the application do not start, every output is safe, and the link still opens and **answers** (every command gets `UNIMPLEMENTED`). After one hour in Safe, or
+parts and the application do not start, every output is safe, and the link still opens and **answers** (every method of the application gets `UNIMPLEMENTED`). After one hour in Safe, or
 on `restart()`, the device restarts once with one try left.
 
-**Parts.** `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
+**The store** (`tpp::fw::Store` over `tpp/hw_store.h`): small values (at most 234 bytes, by a number) that survive a restart. No heap. After a power loss a value is the old
+one or the new one. Each has a version and a check value: `load` says `Value`, `Nothing`, `Damaged`, `Newer` or `Failed`, the caller keeps its default for all but the first, and
+`failures()` counts what went wrong. A full or damaged store never stops the board. Keys 1 to 63 are the library's, 64 and up the application's. The simulated store can lose
+its power at every flash step. On the ESP32-S3 it is NVS; the library never erases the partition, which Wi-Fi and Bluetooth use too.
+
+**The claim** (`Claim`, `ServeClaim`; off unless the program calls `Runner::claim_by`). A device that nobody has claimed waits in `Unclaimed` with its outputs safe and serves only the
+command `claim`; every other method gets `FAILED_PRECONDITION`. In Safe it is the same: with no owner only the claim is answered, it is taken, and the device stays in Safe. A claim over any transport stores the owner flag and the device goes on to LinkWait; a second claim is
+answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) erases the flag and restarts; when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
+next restart and the reply says so. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
+calls later. Protection needs a secret and an encrypted link, which are not built.
+
+**Parts.** `AnalogSensor` (one ADC pin, millivolts), `Dimmer` (one PWM pin, 0 to 1000 per mille, 10 Hz to 40 kHz; also a motor driver's enable pin), `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
 **Wiring** is a table of `tpp::fw::Wire{part, pin, role, active, safe, needs_link}` (`active` defaults to High; `Button{wire, pull, debounce_ms}`).
 
-**The order of an entry.** `app.wire(runner)` (wiring and parts, no link), `runner.boot(now)` (every output at its safe level), then the link is opened, `app.bind(conn, runner)`, `runner.start(now)`, `runner.run()`. `start()` boots by itself if `boot()` was not called, and never boots twice. If the link cannot be opened, the outputs stay safe.
+**The order of an entry.** `app.wire(runner)` (wiring and parts, no link), `runner.boot(now)` (every output at its safe level), then the link is opened, `app.bind(conn, runner)`, `runner.start(now)`, `runner.run()`. `start()` boots by itself if `boot()` was not called, and never boots twice. If the link cannot be opened, the outputs stay safe. **If `wire()` fails, call `runner.boot(now)` anyway and stop there**: it puts every output of the table at its safe level.
 
 **Random numbers (ESP32-S3).** Link refuses a nonce unless a radio or an entropy source is on. The first `tpp_hw_reset_reason` call, which `boot()` makes, starts the ADC source (`tpp_board_entropy_enable`; Kconfig `TPP_FW_ENTROPY_ADC`, default on). An entry needs nothing for it. A program that later starts Wi-Fi or Bluetooth, or uses the ADC or I2S, calls `tpp_board_entropy_disable()` first.
 
@@ -110,6 +126,12 @@ A generated base is "tables and bindings only". The names it uses, all in `tpp::
 
 A method the application does not have is simply not bound, so Link answers `UNIMPLEMENTED` itself.
 
+## An application in C
+
+`tpp/firmware/app.h` (C11) is a thin C interface over the same library: `tpp_fw_led_*` for both kinds of LED and `tpp_fw_runner_*` for alarms, posted records, the life and a
+restart. The C side has handles, never storage. A generated App in C++ passes the calls on, with `tpp/firmware/app_c.hpp`: a new part adds a `CHandle` there and its functions
+in `app.h`. The button has no C interface yet.
+
 ## hw.h
 
 | Function | What it does |
@@ -124,17 +146,49 @@ A method the application does not have is simply not bound, so Link answers `UNI
 | `tpp_hw_watchdog_feed()` | Feeds it. |
 | `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
 
-Later groups, **named and not built**: analog (ADC, PWM), buses (I2C, SPI), sleep, the store, random bytes, identity, update.
+`tpp/hw_store.h` has the store: `tpp_hw_store_get`, `tpp_hw_store_put`, `tpp_hw_store_erase`. A chip that has no store can leave it out: a program that uses no `Store` never calls it.
+
+Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, identity, update.
+
+## Adding a part
+
+A part is one class on top of `tpp/hw.h`; it knows no runner and no Link. The parts so far: `Led`, `RgbLed`, `Button`, `AnalogSensor`, `Dimmer`.
+1. **hw first.** If the part needs a chip function that does not exist, add it to a header of `include/tpp/` (`hw_analog.h` is the example), with a doc comment that says
+   every refusal. Write it in `hw/sim/` (a state a test can set, and a line in the action log) and in `hw/esp-idf/`; add the framework component to `REQUIRES` in
+   `boards/esp32s3/tpp_firmware/CMakeLists.txt`.
+2. **The part.** `include/tpp/firmware/NAME.hpp` and `src/NAME.cpp`, class `final : public Part`, built from a `Wire` (`constexpr explicit NAME(const Wire&)`). Give it
+   `start()`. If its safe state is more than a pin level, give it `make_safe()`, `away_from_safe()` and `needs_link()` as `Dimmer` does. A sensor has no safe state: say
+   what it shows when it cannot read. Add it to `firmware.hpp` and the `.cpp` to `add_library(tpp_firmware ...)`.
+3. **The wiring.** If it needs a new `Role`, add it to `wiring.hpp`. The generator (`protoc-gen-firmware`) maps the `part:` word of firmware.yaml to the class: that is
+   all an owner writes. Boards without the hw function answer `UNSUPPORTED` and the part is faulty, the device goes on.
+4. **Tests** in `tests/NAME_test.cpp` over the simulated chip: boot, the safe value, a refusal, and (with `tests/more_app.hpp`) a lost link. Add the name to the list in
+   `tests/CMakeLists.txt`. Files stay under 200 lines and every public name has a doc comment.
+5. **ESP-IDF**: compile it (`examples/blink/esp-idf`). Compiled is not tested, and tested on a computer is not run on a board.
+
+## The standard device service
+
+`device/` answers `tpp.firmware.v1.Device` (the protos are in the firmware repository): one call, `ExecuteCommand`, and one topic, `PublishEvent`. A project gets it with
+`device_service: true` in `firmware.yaml`. Its sources are compiled **in the project** (CMake: `tpp::firmware_device`), because they need the project's nanopb messages and Link table;
+the parts with no message in them (pin rules, commanded pins, log ring, fault counters) are in the library and tested here. The whole is tested in `examples/bench` of the firmware repository.
+
+- **Answered:** `describe`, `supported`, `health`, `log_read`, `log_level`, `restart`, `pin_setup`, `pin_write`, `pin_read`, `pin_watch`, `batch`. Settings, analog and PWM answer
+  "not supported here" in their own reply. A command that the firmware has never heard of gets the reply `unknown`. To add a command: one row in `device/src/device_rules.hpp` and one line in `device_steps.hpp`.
+- **Published:** `started` once for each start, `pin_changed` for a watched pin, `fault` for a part whose last hardware call failed and for dropped posts. The topic is best effort: an event that finds no room waits, and only the newest level of a pin is kept.
+- **Pins:** a pin the chip does not have, one the board needs (`boards/NAME/pins.yaml`), one that a part uses, and every pin without `pins: open` is refused, on the device, for each command.
+  A commanded output goes back to its safe level when its hold ends, when the link has been lost for `safe_after`, and before a restart by command.
+- **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
+- **In Safe** the device still answers everything but the pin commands. With the claim on and no owner it answers only `claim`, in Safe too.
+- `health.store_failures` is the count of the store of the claim; without the claim it is 0.
 
 ## Not in build 1
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
-- Hold time and `max_hold`; the states Unclaimed and Updating; the standard device service, settings, the store, the log ring and the fault counters.
+- Hold time and `max_hold`; the state Updating; the settings commands of the device service (the store is there).
 - A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not
 
-16 programs run **on a computer**: alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
+The programs run **on a computer**: the store with a power loss at each flash step, the claim, alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
 a damaged block, the watchdog, the parts, and one end-to-end test over Link's memory transport with a small service (`tests/fixture`, made once by `protoc-gen-link` with
 `gen.sh`; refused: an unknown id, a payload too long, bad bytes, and a method the application lacks). They show the logic. They do not show timing on a chip, an interrupt
 on real silicon, or a real watchdog.

@@ -12,7 +12,7 @@ std::int32_t refuse(std::int32_t code) {
 
 void clear_pins(State& s) {
   for (std::uint32_t i = 0; i < kPins; ++i) {
-    s.is_set[i] = s.has_outside[i] = s.rgb_set[i] = false;
+    s.is_set[i] = s.has_outside[i] = s.rgb_set[i] = s.held[i] = false;
     s.rgb[i] = 0;
     s.mode[i] = s.drive[i] = s.outside[i] = 0;
     s.edge[i] = TPP_HW_EDGE_NONE;
@@ -21,6 +21,7 @@ void clear_pins(State& s) {
     s.ctx[i] = nullptr;
   }
   s.count = s.refused = 0;
+  clear_analog(false);
 }
 
 namespace {
@@ -36,6 +37,7 @@ bool is_input(std::int32_t mode) { return mode == TPP_HW_PIN_INPUT || mode == TP
 
 std::int32_t level(std::uint32_t pin) {
   const State& s = g_state;
+  if (pin < kPins && s.held[pin]) return s.held_level[pin];
   if (pin >= kPins || !s.is_set[pin]) return pin < kPins && s.has_outside[pin] ? s.outside[pin] : 0;
   if (!is_input(s.mode[pin])) return s.drive[pin];
   if (s.has_outside[pin]) return s.outside[pin];
@@ -80,6 +82,7 @@ extern "C" int32_t tpp_hw_pin_setup(uint32_t pin, tpp_hw_pin_mode mode, int32_t 
     default: return refuse(TPP_LINK_E_INVALID_ARGUMENT);
   }
   s.is_set[pin] = true;
+  s.held[pin] = false;  // the new program drives the pad now
   s.mode[pin] = mode;
   s.drive[pin] = mode == TPP_HW_PIN_OUTPUT ? start_level : 0;
   s.edge[pin] = TPP_HW_EDGE_NONE;  // a new setup ends the watch of the old one

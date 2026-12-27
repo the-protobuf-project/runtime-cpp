@@ -1,0 +1,79 @@
+// store.hpp: values that survive a restart: the settings, the owner flag. It puts a version, a length and a check value around the bytes that tpp/hw_store.h
+// keeps, so a damaged value is seen and never used. Nothing here stops the board: a value that cannot be read leaves the caller's default in place, and the
+// answer says why. Fixed sizes, no heap. A build that uses no Store links none of this.
+#ifndef TPP_FIRMWARE_STORE_HPP_
+#define TPP_FIRMWARE_STORE_HPP_
+
+#include <cstddef>
+#include <cstdint>
+#include <span>
+
+#include "tpp/hw_store.h"
+#include "tpp/link.hpp"
+
+namespace tpp::fw {
+
+/// The keys of the library. A number is never used again for something else. An application takes its own from kFirstAppKey on; a key that this firmware
+/// does not know is left alone, so a value of another version is still there when that version comes back.
+enum StoreKey : std::uint32_t {
+  kKeySettings = 1,   ///< The message Settings of the product, one value.
+  kKeyOwner = 2,      ///< The owner flag of the claim (claim.hpp).
+  kKeyClaimHold = 3,  ///< How long the claim button must be held, in milliseconds, 4 bytes.
+  kFirstAppKey = 64,  ///< The first key of an application.
+};
+
+/// What load() found.
+enum class Found : std::uint8_t {
+  Value,    ///< A good value; it was copied.
+  Nothing,  ///< No value: normal on a new device.
+  Damaged,  ///< Bytes that fail their check: the default holds until the next save.
+  Newer,    ///< A record format this firmware does not know: ignored and kept, the default holds.
+  Failed,   ///< The store itself cannot be read (Store::last_error says why).
+};
+
+/// The answer of load(): what was found and how long the stored value is, which may be more or less than the room the caller gave.
+struct Loaded {
+  Found found = Found::Nothing;  ///< What was found.
+  std::uint32_t size = 0;        ///< The size of the stored value in bytes; 0 unless found is Value.
+  /// True when a value was copied.
+  bool ok() const { return found == Found::Value; }
+};
+
+/// The store of the device. One for a program, used by the runner's task only. It holds no copy of a value, only what went wrong.
+class Store {
+ public:
+  static constexpr std::uint32_t kMaxValue = 234;     ///< The largest value: what the chip keeps, less the 6 bytes of the record.
+  static constexpr std::uint8_t kRecordVersion = 1;   ///< The first byte of a record: version, length, the value, CRC-32.
+
+  /// Reads the value of key into out, which holds the caller's defaults. A shorter value (older firmware wrote it) fills the front and leaves the defaults
+  /// behind it; of a longer one (newer firmware) the front is taken. Anything but Found::Value leaves out as it was.
+  Loaded load(std::uint32_t key, std::span<std::byte> out);
+  /// Keeps value under key. When it returns Ok the value is in flash; a value equal to the stored one is not written again. WouldBlock when the store is
+  /// full, TooLarge above kMaxValue, else the code of the chip; the old value then stays.
+  link::Status save(std::uint32_t key, std::span<const std::byte> value);
+  /// Removes the value of key; Ok also when there was none.
+  link::Status erase(std::uint32_t key);
+
+  /// Reads a number, or gives fallback when there is none, or it is damaged, or longer than 4 bytes.
+  std::uint32_t load_u32(std::uint32_t key, std::uint32_t fallback);
+  /// Keeps a number, as 4 bytes, the low byte first.
+  link::Status save_u32(std::uint32_t key, std::uint32_t value);
+
+  /// How many times a value was damaged, or the chip refused to read, write or remove one, since the start (the health reply's store_failures).
+  std::uint32_t failures() const { return failures_; }
+  /// The last code that the chip refused with (Ok when it never did).
+  link::Status last_error() const { return last_; }
+
+ private:
+  /// Counts a failure of the chip and gives its code.
+  link::Status fail(std::int32_t code);
+  std::uint32_t failures_ = 0;  ///< Failures seen.
+  link::Status last_;           ///< The last code of the chip.
+};
+
+/// CRC-32 (the one of Ethernet and zlib) over bytes.
+std::uint32_t Crc32(std::span<const std::byte> bytes);
+
+}  // namespace tpp::fw
+
+#endif  // TPP_FIRMWARE_STORE_HPP_

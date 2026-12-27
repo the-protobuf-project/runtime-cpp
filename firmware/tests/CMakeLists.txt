@@ -34,10 +34,23 @@ function(tpp_firmware_test name)
   add_test(NAME firmware_${name} COMMAND firmware_${name})
 endfunction()
 
-foreach(t alarms_test wiring_test retained_test hw_sim_test parts_test rgb_test life_test boot_test safe_test crash_test safe_mode_test watchdog_test post_test restart_test e2e_test refusals_test)
+foreach(t alarms_test wiring_test retained_test hw_sim_test parts_test rgb_test life_test boot_test safe_test crash_test safe_mode_test watchdog_test post_test restart_test e2e_test refusals_test
+          log_ring_test counts_test pin_desk_test listener_test dimmer_test analog_test)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${t}.cpp")
     tpp_firmware_test(${t})
   endif()
+endforeach()
+
+# The C interface: the test and the owner's half of it, which is C.
+tpp_firmware_test(app_c_test)
+target_sources(firmware_app_c_test PRIVATE app_c_owner.c)
+
+foreach(t store_test claim_test claim_store_test claim_hold_test)  # the store and the claim
+  tpp_firmware_test(${t})
+endforeach()
+
+foreach(t close_test refused_wiring_test early_session_test drop_test pads_test pwm_range_test)  # what an independent review found
+  tpp_firmware_test(${t})
 endforeach()
 
 # Every C++ header of the member compiles alone (check_headers.sh takes the C headers only: see checks.conf), with link's include root and the strict warnings.

@@ -1,6 +1,7 @@
 // runner_life.cpp: the life of the device inside the runner: Boot (outputs first), Check, the moves on Link's events, the safe levels and the deadlines.
 #include <algorithm>
 
+#include "tpp/firmware/pin_memory.hpp"
 #include "tpp/firmware/runner.hpp"
 
 namespace tpp::fw {
@@ -38,7 +39,8 @@ bool Runner::away_from_safe() const {
 link::Status Runner::boot(std::uint64_t now) {
   if (booted_) return link::Status::BadState;
   now_ = now;
-  const int32_t first = drive_safe(true, true);  // before anything else: the pins are safe from here on
+  DriveRememberedPins(wiring_);                  // before anything else: a crash may have left a commanded pin driven
+  const int32_t first = drive_safe(true, true);  // and the outputs of the wiring: the pins are safe from here on
   tpp_hw_reset reason = TPP_HW_RESET_UNKNOWN;
   if (tpp_hw_reset_reason(&reason) != TPP_LINK_OK) reason = TPP_HW_RESET_UNKNOWN;
   boot_info_ = crash_.boot(reason);
@@ -58,31 +60,40 @@ link::Status Runner::start(std::uint64_t now) {
     const int32_t rc = parts_[i]->start();
     first = first == TPP_LINK_OK ? rc : first;
   }
+  bool watched = gate_ == nullptr;  // the claim needs its button watched; the application may do that already
+  for (std::size_t i = 0; i < nwatches_; ++i) watched = watched || watches_[i].button->pin() == gate_->button().pin();
+  if (!watched && !watch(gate_->button(), Hook<bool>()).ok() && first == TPP_LINK_OK) first = TPP_LINK_E_WOULD_BLOCK;
   for (std::size_t i = 0; i < nwatches_; ++i) {
     const int32_t rc = tpp_hw_pin_watch(watches_[i].button->pin(), TPP_HW_EDGE_BOTH, static_cast<std::uint32_t>(i), &Runner::post_c, this);
     first = first == TPP_LINK_OK ? rc : first;
   }
   if (boot_info_.crashes > 0) healthy_at_ = now + opt_.healthy_ms;
-  go(Life::LinkWait);
-  start_(now);
+  enter_link_wait(now);
   return link::Status::from_c(first);
 }
 
 link::Status Runner::restart(std::uint64_t now) {
   now_ = now;
   if (life_.state() == Life::Safe) crash_.allow_one_more();  // the one more try of Safe
+  if (listener_ != nullptr) listener_->stopping();
   (void)drive_safe(true, false);
   go(Life::Boot);
   restarting_ = true;
   return link::Status::from_c(tpp_hw_restart());
 }
 
+void Runner::enter_running() {
+  safe_at_ = UINT64_MAX;
+  go(Life::Running);
+  up_(now_);
+}
+
 void Runner::link_event(const link::Event& event) {
   const Life life = life_.state();
+  if (event.code == link::Ev::Open) session_ = true;
+  if (event.code == link::Ev::Lost) session_ = false;
   if (event.code == link::Ev::Open && (life == Life::LinkWait || life == Life::LinkLost)) {
-    safe_at_ = UINT64_MAX;
-    go(Life::Running);
-    up_(now_);
+    enter_running();
   } else if (event.code == link::Ev::Lost && life == Life::Running) {
     go(Life::LinkLost);
     safe_at_ = now_ + opt_.safe_after_ms;
@@ -107,6 +118,9 @@ void Runner::service_deadlines(std::uint64_t now) {
 }
 
 std::uint64_t Runner::service_ping(std::uint64_t now) {
+  // With no link, an output that needs one may be switched on by the application, but never for longer than safe_after.
+  const bool no_link = life_.state() == Life::LinkLost || life_.state() == Life::LinkWait;
+  if (no_link && safe_at_ == UINT64_MAX && away_from_safe()) safe_at_ = now + opt_.safe_after_ms;
   const std::uint64_t period = std::max<std::uint32_t>(opt_.safe_after_ms / 2u, 1u);
   if (life_.state() != Life::Running || !away_from_safe()) {
     ping_at_ = UINT64_MAX;

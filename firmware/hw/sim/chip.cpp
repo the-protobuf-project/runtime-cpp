@@ -2,16 +2,20 @@
 #include <cstring>
 
 #include "state.hpp"
+#include "tpp/hw_sim_store.hpp"
 
 namespace tpp::fw::sim {
 
-void reset() {
+/// Everything of a new chip but the store, which is flash.
+static void reset_chip() {
   State& s = g_state;
   clear_pins(s);
   for (std::uint32_t i = 0; i < kPins; ++i) s.has_outside[i] = false;
+  clear_analog(true);
   s.reason = TPP_HW_RESET_POWER_ON;
   s.pending = TPP_HW_RESET_SOFTWARE;
   s.restarts = 0;
+  s.pads_survive = false;
   s.wd_armed = false;
   s.wd_can_stop = true;
   s.wd_ms = s.wd_feeds = 0;
@@ -19,27 +23,47 @@ void reset() {
   s.retained_size = kRetainedSimSize;
 }
 
+void reset() {
+  reset_chip();
+  store_clear();
+}
+
 void power_loss() {
   State& s = g_state;
   const bool can_stop = s.wd_can_stop;
   const std::uint32_t size = s.retained_size;
   const std::uint32_t restarts = s.restarts;
-  reset();
+  const bool survive = s.pads_survive;
+  reset_chip();
+  store_power_on();
   s.wd_can_stop = can_stop;
   s.retained_size = size;
   s.restarts = restarts;
+  s.pads_survive = survive;
   std::memset(s.retained, 0xA5, sizeof s.retained);  // what RAM holds after the power was off: nothing that passes a check
 }
 
 void warm_restart() {
   State& s = g_state;
+  bool held[kPins];
+  std::int32_t was[kPins];
+  for (std::uint32_t i = 0; i < kPins; ++i) {
+    held[i] = s.pads_survive && (s.held[i] || is_output(i));
+    was[i] = level(i);
+  }
   clear_pins(s);
+  for (std::uint32_t i = 0; i < kPins; ++i) {
+    s.held[i] = held[i];
+    s.held_level[i] = was[i];
+  }
   s.reason = s.pending;
   s.pending = TPP_HW_RESET_SOFTWARE;
   s.wd_armed = false;
   s.wd_ms = s.wd_feeds = 0;
+  store_power_on();
 }
 
+void pads_survive(bool on) { g_state.pads_survive = on; }
 void crash() { g_state.pending = TPP_HW_RESET_CRASH; }
 
 void set_reset_reason(tpp_hw_reset reason) {
