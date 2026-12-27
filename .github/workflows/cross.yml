@@ -57,6 +57,16 @@ jobs:
           path: link
       - name: Test against that checkout, not the pinned commit
         run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
+      # nanopb 0.4.9.3 (zlib licence), beside the runtime and never vendored in it. Without it the tests of the nanopb adapter and of the starter are skipped.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: nanopb/nanopb
+          ref: 93550bb52a6216a7396d0a168a42b3a88223d811
+          path: nanopb
+      - name: Give Bazel the nanopb folder, and fail if the nanopb tests would be skipped
+        run: |
+          echo "common --repo_env=TPP_NANOPB_DIR=$GITHUB_WORKSPACE/nanopb" >> user.bazelrc
+          tools/check_nanopb.sh
       # A label that a CPU cannot have (the hooks of drivers/shared/critical.h for a CPU, an OS port that needs a computer) is marked incompatible with it in its BUILD file and is
       # skipped, with the line "Target ... was skipped" (--show_result lists every label); a label that is compatible and fails still fails the job. The hand-over queue builds for
       # every config: lock-free where the CPU has atomics, with the critical section of the platform (//link/platforms:critical) where it has not (cortex_m0plus, rv32imc).
