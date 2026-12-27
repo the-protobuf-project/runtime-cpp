@@ -2,5 +2,6 @@
 #ifndef ACME_THERMO_V1_DEVICE_PB_H
 #define ACME_THERMO_V1_DEVICE_PB_H
 #include "payload.h"
+/** The messages of the service Device of the package acme.thermo.v1, and their codecs. */
 PAYLOAD_DEVICE(acme_thermo_v1)
 #endif
