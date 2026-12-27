@@ -99,7 +99,7 @@ class LinkBase {
   /** Serves a method whose request is a stream: f(Incoming<Item>&, Reply<Rep>) is run for Step::Start, each Step::Item (Ok = taken) and Step::End, which it answers, or Step::Ended once if the call ends first. */
   template <class Item, class Rep, class F>
   Status serve(const RequestStreamMethod<Item, Rep>& m, const F& f);
-  /** Serves a method whose reply is a stream: f(Incoming<Req>&, StreamReply<Item>) is run for Step::Start (the request), Step::Failed, and Step::Ended once if the call ends without its finish() or fail(). */
+  /** Serves a method whose reply is a stream: f(Incoming<Req>&, StreamReply<Item>) is run for Step::Start (the request), Step::Failed, Step::Ready after a refused send, and Step::Ended once if it ends without finish() or fail(). */
   template <class Req, class Item, class F>
   Status serve(const ReplyStreamMethod<Req, Item>& m, const F& f);
   /** Serves a method with both streams: f(Incoming<ReqItem>&, StreamReply<RepItem>) is run for every Step; Step::Ended once if the call ends without its finish() or fail(). */
@@ -116,11 +116,11 @@ class LinkBase {
   template <class ReqItem, class RepItem, class FI, class FD>
   [[nodiscard]] Result<RequestStreamCall<ReqItem>> call(const BothStreamsMethod<ReqItem, RepItem>& m, std::uint32_t deadline_ms, const FI& items,
                                                         const FD& done, std::uint64_t now);
-  /** Sends an item of the request stream of an issued call (tpp_link_send_item, spec.md section 7.7); the bytes are copied. WouldBlock: no credit or position; Ev::CanSend follows. */
+  /** Sends an item of the request stream of an issued call (tpp_link_send_item, spec.md section 7.7); the bytes are copied. WouldBlock: no credit or position; Ev::CanSend follows, and RequestStreamCall::ready() says it. */
   Status send_item(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now);
   /** Closes the request stream of an issued call with an END (tpp_link_end); it goes behind the last item. A second end is InvalidArgument. */
   Status end(std::uint32_t call_id, std::uint64_t now);
-  /** Sends an item of the reply stream of a served call (tpp_link_send_ritem); the bytes are copied. Results as send_item. */
+  /** Sends an item of the reply stream of a served call (tpp_link_send_ritem); the bytes are copied. Results as send_item; WouldBlock is followed by Step::Ready. */
   Status send_ritem(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now);
   /** The application has taken n items of the incoming stream of a call (tpp_link_consume): the reply items at Side::Caller, the request items at Side::Callee. NotFound once the call is over (cancelled, expired, replied, lost): drop what was kept for it. */
   Status consume(Side side, std::uint32_t call_id, std::uint32_t n, std::uint64_t now);
@@ -174,7 +174,7 @@ class LinkBase {
   void stream_step(std::uint32_t call_id, Step step, Rpc status);                   ///< Runs the handler of a served streaming call for step.
   void stream_ended(std::uint32_t call_id, Rpc status);                             ///< The served call is over without the handler: frees its slot, then runs the handler once with Step::Ended.
   void end_served(Rpc status);                                                      ///< Every served call still open is over: stream_ended for each streaming one, and the parked replies are dropped.
-  void retry_steps();                                                               ///< At Ev::CanSend, after the parked replies are offered again: runs again the End or Failed steps that a handler answered Busy or WouldBlock.
+  void retry_steps();                                                               ///< At Ev::CanSend, after the parked replies: runs again the End or Failed steps that found no room, then Step::Ready for the refused senders (base_ready.hpp).
   void flush_consumes(std::uint64_t now);                                           ///< Consumes the items that handlers took while receive ran (consume cannot run before the core counts the item).
   Status stream_ready();                                                            ///< Ok when both sides have a window and the session is open, else why a streaming call is refused.
   template <class F> Status bind_stream(std::uint32_t id, HandlerFn fn, const F& f);  ///< Fills the handler table entry of a streaming method (serve).

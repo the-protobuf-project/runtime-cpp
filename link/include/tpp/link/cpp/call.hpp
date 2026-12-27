@@ -55,6 +55,10 @@ class Call {
   /** Lets go of the handle: the call stays open and its callback still runs. */
   void detach() { l_ = nullptr; }
 
+ protected:
+  /** The entry of the result awaited while the call is open, else null (RequestStreamCall::ready reads its marks). */
+  Pending* entry() const { return pending() ? slot_ : nullptr; }
+
  private:
   /** LinkBase makes the handle of a call it started. */
   friend class LinkBase;

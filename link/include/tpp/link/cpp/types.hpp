@@ -120,7 +120,7 @@ enum class Side : std::uint32_t {
 };
 
 /**
- * What a handler of a served streaming call is told, in the order it can happen. Ended is the last step of a call: after it the handler is run no more for that
+ * What a handler of a served streaming call is told, in the order it can happen (Ready, when a send was refused, can come between the others). Ended is the last step of a call: after it the handler is run no more for that
  * call, and a handler that kept state for the call (a StreamReply, a flag such as "a reply stream is active", an item held with keep()) frees it there.
  */
 enum class Step : std::uint8_t {
@@ -135,6 +135,14 @@ enum class Step : std::uint8_t {
    * From now on send, finish and fail of its StreamReply return NotFound.
    */
   Ended,
+  /**
+   * A send of this call's StreamReply answered WouldBlock (no credit, or the channel's position was held), and the link can take more now: the handler may send again.
+   * Run from Ev::CanSend, once for the refusals since the last Ready (the mark is one for each call, not one for each refused send), and never for a call whose send was not
+   * refused. Not run after Step::Ended, nor after the handler's own finish() or fail() was accepted or kept (the call has ended for the handler). A signal to try again and not
+   * a promise: a send in it can answer WouldBlock again, and Ready then runs again at the next Ev::CanSend. Incoming::value is null, and the result of the handler is ignored.
+   * A handler of a request stream with one Reply is never run with it (it sends no items).
+   */
+  Ready,
 };
 
 /** The session state (TPP_LINK_STATE_*). */

@@ -52,7 +52,7 @@ class Closure {
 struct In {
   std::span<const std::byte> payload;  ///< The payload bytes.
   std::uint32_t call_id = 0;           ///< The call id of a served call, else 0.
-  Step step = Step::Start;             ///< A streaming call: Start (the REQUEST), Item, End, Failed or Ended.
+  Step step = Step::Start;             ///< A streaming call: Start (the REQUEST), Item, End, Failed, Ended or Ready.
   Rpc status = Rpc::Ok;                ///< Step::Failed: the status of the failure; Step::Ended: Cancelled, DeadlineExceeded or Unavailable.
   bool* held = nullptr;                ///< Step::Item: where the thunk says that the handler kept the item (the layer then does not consume it); null otherwise.
 };
@@ -89,7 +89,16 @@ struct Pending {
   Closure data{};              ///< The callable.
   std::uint32_t call_id = 0;   ///< The call id, 0 for a publish or a ping.
   bool used = false;           ///< True from the call until the result (or a cancel).
+  bool blocked = false;        ///< A send or end of this call's request stream answered WouldBlock, and no Ev::CanSend has come since.
+  bool ready = false;          ///< Ev::CanSend came after such a refusal: RequestStreamCall::ready() says so once.
 };
+
+/** Marks the open call call_id among the n entries at p as blocked: its send or end was refused with WouldBlock (see Pending::blocked). */
+inline void mark_blocked(Pending* p, std::uint32_t n, std::uint32_t call_id) {
+  for (std::uint32_t i = 0; call_id != 0 && i < n; ++i) {
+    if (p[i].used && p[i].call_id == call_id) p[i].blocked = true;
+  }
+}
 
 }  // namespace tpp::link
 

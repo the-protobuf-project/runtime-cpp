@@ -22,6 +22,7 @@ struct StreamSlot {
   bool callee : 1 = false;      ///< True: the call is in the table of served calls, false: in the table of issued calls.
   bool used : 1 = false;        ///< False for a free slot.
   std::uint8_t retry : 2 = 0;   ///< 0, or the step that the handler refused with Busy or WouldBlock and that is run again at the next Ev::CanSend: 1 End, 2 Failed.
+  bool blocked : 1 = false;     ///< At the callee: a send of the reply stream answered WouldBlock and Step::Ready is owed at the next Ev::CanSend (one mark, however many sends).
 };
 
 /** The slots of a link, as a view on the array that Link<Limits> owns. */
@@ -49,6 +50,10 @@ class StreamTable {
       }
     }
     return nullptr;
+  }
+  /** Marks the slot of this call, if there is one, as blocked: a send of its reply stream was refused (StreamSlot::blocked). */
+  void mark_blocked(bool callee, std::uint32_t call_id) {
+    if (StreamSlot* s = find(callee, call_id)) s->blocked = true;
   }
   /** Frees the slot of this call, if there is one. */
   void release(bool callee, std::uint32_t call_id) {

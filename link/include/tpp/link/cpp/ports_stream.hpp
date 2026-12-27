@@ -19,7 +19,7 @@ class ClientStreamCaller {
  public:
   /** The caller of m on the link of b; deadline is the default of Call. */
   constexpr ClientStreamCaller(Binding b, const RequestStreamMethod<Item, Rep>& m, std::chrono::milliseconds deadline) : b_(b), m_(m), d_(deadline) {}
-  /** Starts the call with the default deadline; done(const Outcome<Rep>&) runs once. The handle sends the items with send and closes the stream with end. */
+  /** Starts the call with the default deadline; done(const Outcome<Rep>&) runs once. The handle sends the items with send, closes the stream with end, and ready() says when a refused send can be tried again. */
   template <class F>
   [[nodiscard]] Result<tpp::link::RequestStreamCall<Item>> Call(const F& done, std::uint64_t now) const {
     return Call(done, now, d_);
@@ -93,7 +93,7 @@ class ServerStreamCallee {
  public:
   /** The callee of m on the link of b. */
   constexpr ServerStreamCallee(Binding b, const ReplyStreamMethod<Req, Item>& m) : b_(b), m_(m) {}
-  /** Installs f(Incoming<Req>&, StreamReply<Item>), run for Step::Start (the request), Step::Failed and Step::Ended; InvalidArgument when the id is served already. */
+  /** Installs f(Incoming<Req>&, StreamReply<Item>), run for Step::Start (the request), Step::Failed, Step::Ended and, after a refused send, Step::Ready; InvalidArgument when the id is served already. */
   template <class F>
   Status Serve(const F& f) const {
     return b_.status ? b_.link->serve(m_, f) : b_.status;
@@ -143,7 +143,7 @@ class BidiStreamCallee {
  public:
   /** The callee of m on the link of b. */
   constexpr BidiStreamCallee(Binding b, const BothStreamsMethod<ReqItem, RepItem>& m) : b_(b), m_(m) {}
-  /** Installs f(Incoming<ReqItem>&, StreamReply<RepItem>), run for every Step; InvalidArgument when the id is served already. */
+  /** Installs f(Incoming<ReqItem>&, StreamReply<RepItem>), run for every Step (Step::Ready after a refused send); InvalidArgument when the id is served already. */
   template <class F>
   Status Serve(const F& f) const {
     return b_.status ? b_.link->serve(m_, f) : b_.status;

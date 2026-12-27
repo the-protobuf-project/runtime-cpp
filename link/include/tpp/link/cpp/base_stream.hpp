@@ -13,22 +13,28 @@ namespace tpp::link {
 /** The definition of LinkBase::send_item (documented in base.hpp). */
 inline Status LinkBase::send_item(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now) {
   now_ = now;
-  return Status::from_c(tpp_link_send_item(c_, call_id, payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
-                                           static_cast<std::uint32_t>(payload.size()), now));
+  const Status r = Status::from_c(tpp_link_send_item(c_, call_id, payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
+                                                     static_cast<std::uint32_t>(payload.size()), now));
+  if (r == Status::WouldBlock) mark_blocked(b_.pend, b_.pend_n, call_id);  // RequestStreamCall::ready() says when to try again
+  return r;
 }
 
 /** The definition of LinkBase::end (documented in base.hpp). */
 inline Status LinkBase::end(std::uint32_t call_id, std::uint64_t now) {
   now_ = now;
-  return Status::from_c(tpp_link_end(c_, call_id, now));
+  const Status r = Status::from_c(tpp_link_end(c_, call_id, now));
+  if (r == Status::WouldBlock) mark_blocked(b_.pend, b_.pend_n, call_id);
+  return r;
 }
 
 /** The definition of LinkBase::send_ritem (documented in base.hpp). */
 inline Status LinkBase::send_ritem(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now) {
   now_ = now;
   if (parked_.find(call_id) != nullptr) return Status::NotFound;  // the handler answered the call (its reply is kept): no item goes after it
-  return Status::from_c(tpp_link_send_ritem(c_, call_id, payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
-                                            static_cast<std::uint32_t>(payload.size()), now));
+  const Status r = Status::from_c(tpp_link_send_ritem(c_, call_id, payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
+                                                      static_cast<std::uint32_t>(payload.size()), now));
+  if (r == Status::WouldBlock) streams_.mark_blocked(true, call_id);  // Step::Ready is owed at the next Ev::CanSend
+  return r;
 }
 
 /** The definition of LinkBase::consume (documented in base.hpp). */
@@ -126,7 +132,7 @@ inline void LinkBase::stream_step(std::uint32_t call_id, Step step, Rpc status) 
   const Closure data = e->data;
   const Status r = fn(*this, data, In{{}, call_id, step, status, nullptr});  // an event has no answer: Ok, or "not yet" (below)
   StreamSlot* again = r.ok() ? nullptr : streams_.find(true, call_id);       // the handler may have answered the call, which frees the slot
-  if (again != nullptr && (r == Status::Busy || r == Status::WouldBlock)) {
+  if (again != nullptr && step != Step::Ready && (r == Status::Busy || r == Status::WouldBlock)) {
     again->retry = step == Step::End ? 1 : 2;  // its reply had no room: the application's send raised the flag of Ev::CanSend, and the step is run again then
     again->retry_status = static_cast<std::uint8_t>(status);
   }
@@ -150,18 +156,6 @@ inline void LinkBase::end_served(Rpc status) {
   for (std::uint32_t i = 0; i < streams_.size(); ++i) {
     const StreamSlot& s = streams_.at(i);  // read again at each turn: a handler of Step::Ended may end other calls
     if (s.used && s.callee) stream_ended(s.call_id, status);
-  }
-}
-
-/** The definition of LinkBase::retry_steps (documented in base.hpp). */
-inline void LinkBase::retry_steps() {
-  for (std::uint32_t i = 0; i < streams_.size(); ++i) {
-    StreamSlot& s = streams_.at(i);
-    if (!s.used || !s.callee || s.retry == 0) continue;
-    const Step step = s.retry == 1 ? Step::End : Step::Failed;
-    const auto status = static_cast<Rpc>(s.retry_status);
-    s.retry = 0;
-    stream_step(s.call_id, step, status);
   }
 }
 

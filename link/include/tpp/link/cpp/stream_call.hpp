@@ -53,12 +53,24 @@ class RequestStreamCall : public Call {
   Status end() { return pending() ? l_->end(id(), l_->now_) : Status(Status::NotFound); }
   /** Closes the request stream at time now. */
   Status end(std::uint64_t now) { return pending() ? l_->end(id(), now) : Status(Status::NotFound); }
+  /**
+   * True once after a send() or end() of this call answered WouldBlock and the link can take more (Ev::CanSend came): the caller's side of Step::Ready, and the same
+   * promise (a signal to try again, not a promise that the next send is taken: it can answer WouldBlock again, and ready() is then true once more after the next Ev::CanSend).
+   * Reading it clears it. False when no send was refused since it was last read, and false for a call that is over, so there is nothing to free. A mark for each call,
+   * however many sends were refused; it needs no callable and no heap (two flags in padding of the entry of the call, so no size changed). Ask it in the loop that pumps the link.
+   */
+  bool ready() {
+    Pending* e = entry();
+    if (e == nullptr || !e->ready) return false;
+    e->ready = false;
+    return true;
+  }
 
  private:
   LinkBase* l_ = nullptr;  ///< The link.
 };
 
-/** The right to answer one served call with a stream: send the reply items, then finish() (the REPLY, status Ok, no payload) or fail(). Copy it, keep it. */
+/** The right to answer one served call with a stream: send the reply items, then finish() (the REPLY, status Ok, no payload) or fail(). Copy it, keep it. A send that answers WouldBlock is followed by Step::Ready of the handler. */
 template <class Item>
 class StreamReply {
  public:
@@ -67,7 +79,7 @@ class StreamReply {
   /** The call id. */
   constexpr std::uint32_t call_id() const { return id_; }
   /**
-   * Sends v as the next reply item. WouldBlock: no credit, or the channel is held; try again after Ev::CanSend. NotFound: the call is over (the handler
+   * Sends v as the next reply item. WouldBlock: no credit, or the channel is held; the handler is run with Step::Ready at the next Ev::CanSend (once for all the refusals before it). NotFound: the call is over (the handler
    * is told by Step::Ended when it did not end it itself, and a copy of this right that lives outside the handler's state learns it from NotFound too).
    */
   Status send(const Item& v) const {
