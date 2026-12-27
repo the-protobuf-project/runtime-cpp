@@ -43,8 +43,16 @@ public:
     }
     /** When not 0, dh returns this code instead of calling the library (TPP_LINK_CRYPTO_E_FAIL or _E_REJECTED). */
     int32_t dh_rc = 0;
+    /** When true, dh answers OK with an all-zero result, as a library that does not check the point would for a low-order one. */
+    bool dh_zero = false;
     /** When not 0, seal returns this code instead of calling the library. */
     int32_t seal_rc = 0;
+    /** Forgets the queued keys: the next keypair call fails, as a library without a random source does. */
+    void clear_keys() {
+        keys_.clear();
+        pubs_.clear();
+        forced_.clear();
+    }
     /** Keys not yet used. */
     size_t left() const { return keys_.size(); }
     /** Calls of keypair so far, failed ones included. */
@@ -75,6 +83,10 @@ private:
     /** The function of the interface that is called dh; it forwards to the provider. */
     static int32_t dh(void *u, const uint8_t *a, const uint8_t *b, uint8_t *o) {
         me(u)->calls++;
+        if (me(u)->dh_zero) {
+            std::memset(o, 0, 32);
+            return TPP_LINK_CRYPTO_OK;
+        }
         return me(u)->dh_rc != 0 ? me(u)->dh_rc : tpp_test_crypto()->dh(nullptr, a, b, o);
     }
     /** The function of the interface that is called hash; it forwards to the provider. */

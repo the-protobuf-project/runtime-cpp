@@ -6,7 +6,7 @@ core need the core built with --//link:security=true and are skipped (incompatib
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//tools/bazel:defs.bzl", "tpp_c_library")
-load(":defs.bzl", "security_provider", "security_test", "security_vec")
+load(":defs.bzl", "security_pair", "security_provider", "security_test", "security_vec")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -36,6 +36,9 @@ tpp_c_library(
 # The security part of the vector runner: it registers itself in every test that links it (alwayslink); needs the provider, so it exists only with the Mbed TLS folder.
 security_vec(name = "vec_security")
 
+# Two links of the core on a wire that a test can read and change: the negative tests are written on it.
+security_pair(name = "pair")
+
 # The Noise object of the core against the Noise vectors of the link repository (data of another project, never edited). Needs --//link:security=true.
 security_test(
     name = "noise_test",
@@ -61,6 +64,21 @@ security_test(
     security = True,
     deps = ["//link:security_core"],
 )
+
+# The handshake of the core when something is wrong, and SEALED packets that are copied, reordered, changed or plain: two links on a wire that the test changes.
+[
+    security_test(
+        name = name,
+        size = "small",
+        srcs = [name + ".cc"],
+        security = True,
+        deps = [":pair"],
+    )
+    for name in [
+        "neg_handshake_test",
+        "neg_sealed_test",
+    ]
+]
 
 # The primitives through the interface against RFC 7748, RFC 8439, FIPS 180, RFC 4231 and RFC 5869. They need no option of the core.
 security_test(

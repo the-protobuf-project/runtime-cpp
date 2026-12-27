@@ -59,6 +59,22 @@ def security_vec(name):
         deps = [":counter_hook", ":provider", "//link/tests/vectors:linkvec"],
     )
 
+def security_pair(name):
+    """Declares the library of two links on a wire that a test can change (pair.h); only with the Mbed TLS folder.
+
+    Args:
+        name: The target name.
+    """
+    if not AVAILABLE:
+        return
+    tpp_cc_library(
+        name = name,
+        testonly = True,
+        srcs = ["pair.cc"],
+        hdrs = ["pair.h", "fixed_crypto.h"],
+        deps = [":provider", "//link"],
+    )
+
 def security_test(name, security = False, **kwargs):
     """A C++ test that needs the provider; defined only when the Mbed TLS folder is given.
 
