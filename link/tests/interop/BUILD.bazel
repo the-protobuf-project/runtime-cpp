@@ -192,7 +192,7 @@ sh_test(
     tags = ["local"],
 )
 
-# The check of run_cross.sh that the Kotlin peer jar is not older than its sources (fresh, stale, missing), on temporary folders.
+# The check of run_cross.sh that the Kotlin peer jar is not older than its sources (fresh, stale, missing, a newer file that is no input), on temporary folders.
 cross_jar_test(name = "run_cross_jar_test")
 
 # Streaming calls (docs/interop.md section 8.5): the fault test, the scripted scenarios, the long runs and the trace equality, for every pairing of the C

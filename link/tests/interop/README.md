@@ -7,14 +7,18 @@ in `interop.bzl`).
 ## The Kotlin peer jar
 
 The jar is built by the other repository and is no input of Bazel: build it with
-`(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar)`. `run_cross.sh` finds it at `TPP_KOTLIN_PEER_JAR`, or at
+`(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar) && touch <jar>` (the test prints the command with the jar's path). `run_cross.sh` finds it at `TPP_KOTLIN_PEER_JAR`, or at
 `../runtime-kotlin/bazel-bin/link/tests/interop/peer_deploy.jar`, and the tests that use it are tagged `external`, so Bazel never caches their result.
 
 - Missing jar, or no java: the test fails and prints the build command.
 - Jar older than its sources: the test fails with one message that names the newest source file, the jar and the build command. The sources are
-  `link/**/src/main/**/*.kt`, `link/tests/interop/**` and `MODULE.bazel` of the checkout next to this repository (or of the folder
-  `TPP_KOTLIN_SOURCES`; `bazel-*` folders are skipped). The comparison is of modification times: a jar that Bazel found up to date after a
-  source was only touched stays older; `touch` it. Without any sources (a jar from elsewhere, no checkout) one line says that freshness was not checked.
+  those the jar is built from, and only those: `src/main/**`, `BUILD.bazel` and `*.bzl` of the packages in `kotlin_packages` of `run_cross.sh`
+  (`link`, `link/core`, `link/drivers/udp`, `link/tests/interop`) and `MODULE.bazel`, of the checkout next to this repository (or of the
+  folder `TPP_KOTLIN_SOURCES`). A newer file anywhere else there (the service tests under `link/tests/services`, examples, `src/test`) is no
+  input of the jar and does not fail the test. The list comes from, in runtime-kotlin,
+  `bazelisk query 'kind("source file", deps(//link/tests/interop:peer_deploy.jar))' | grep '^//' | sed 's|:.*||' | sort -u`; a new dependency of the
+  peer must be added to `kotlin_packages`. The comparison is of modification times: a jar that Bazel found up to date after a
+  source was only touched stays older, which is why the printed command ends with `touch` of the jar. Without any sources (a jar from elsewhere, no checkout) one line says that freshness was not checked.
 - `--test_env=TPP_INTEROP_KOTLIN=skip`: a missing or stale jar prints SKIPPED and exits 0; such a run counts for nothing.
 
-`run_cross_jar_test.sh` tests these outcomes (fresh, stale, missing, skip, no sources) on temporary folders, with a fake java and a fake orchestrator.
+`run_cross_jar_test.sh` tests these outcomes (fresh, stale, a newer file that is no input, missing, skip, no sources) on temporary folders, with a fake java and a fake orchestrator.
