@@ -1,0 +1,13 @@
+menu "Firmware (The Protobuf Project)"
+
+    config TPP_FW_RETAINED_BYTES
+        int "Retained block (bytes of RTC memory that survive a restart)"
+        range 64 512
+        default 512
+        help
+            The block that tpp_hw_retained gives the firmware library: the crash count and, in later builds, the records that a device keeps through
+            a restart and through deep sleep. It is a variable with RTC_NOINIT_ATTR, so it takes this much of the 8 KiB of RTC memory, which the ULP
+            coprocessor also uses. The library needs 16 bytes today; the interface allows 64 to 512 and a multiple of 8
+            (the build stops otherwise), so a smaller value gives memory back and a larger one is not possible.
+
+endmenu
