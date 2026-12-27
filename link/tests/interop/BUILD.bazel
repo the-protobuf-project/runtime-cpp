@@ -1,12 +1,15 @@
 """The interoperability test of Link: a peer over the public C API that speaks "linkpeer 1" on stdin and stdout, and an orchestrator that
 drives two peers (any mix of languages) through the seeded bad link of link/tests/soak in lockstep virtual time, or in real time over UDP. The protocol is documented in the link repository, docs/interop.md."""
 
+load("@mbedtls//:defs.bzl", "AVAILABLE")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
 load(":go_tests.bzl", "go_tests")
-load(":interop.bzl", "cross_jar_test", "interop_test")
+load(":interop.bzl", "cross_jar_test")
+load(":plain_tests.bzl", "plain_tests")
 load(":rust_tests.bzl", "rust_tests")
+load(":sec_tests.bzl", "sec_tests")
 load(":stream_tests.bzl", "stream_tests")
 
 package(default_visibility = ["//visibility:private"])
@@ -19,6 +22,7 @@ cc_library(
         "peer_link.cc",
         "peer_ops.cc",
         "peer_parse.cc",
+        "peer_sec.cc",
         "peer_stream.cc",
         "peer_udp.cc",
         "rt_peer.cc",
@@ -30,6 +34,7 @@ cc_library(
         "peer_cmd.h",
         "peer_link.h",
         "peer_parse.h",
+        "peer_sec.h",
         "peer_udp.h",
         "rt_peer.h",
         "run.h",
@@ -45,12 +50,32 @@ cc_library(
     ],
 )
 
+# The crypto interface of the peer: the host test provider when the Mbed TLS folder is given and the core is built with --//link:security=true, else none
+# (the peer then refuses --key). The provider is testonly, so the peer is too.
+cc_library(
+    name = "peer_crypto",
+    testonly = True,
+    srcs = select({
+        "//link:security_off": ["peer_crypto_none.cc"],
+        "//conditions:default": ["peer_crypto_mbed.cc" if AVAILABLE else "peer_crypto_none.cc"],
+    }),
+    cxxopts = CXX_OPTS,
+    deps = [":peer_lib"] + (select({
+        "//link:security_off": [],
+        "//conditions:default": ["//link/tests/security:provider"],
+    }) if AVAILABLE else []),
+)
+
 cc_binary(
     name = "peer",
+    testonly = True,
     srcs = ["peer_main.cc"],
     cxxopts = CXX_OPTS,
     visibility = ["//link:member"],
-    deps = [":peer_lib"],
+    deps = [
+        ":peer_crypto",
+        ":peer_lib",
+    ],
 )
 
 # The orchestrator: starts two peer command lines, runs the traffic of link/tests/soak (lockstep, or against the wall clock with --udp) and checks it with the ledger.
@@ -73,6 +98,7 @@ cc_binary(
         "scenarios.cc",
         "scenarios_end.cc",
         "scenarios_flow.cc",
+        "scenarios_sec.cc",
         "scenarios_shapes.cc",
         "script.cc",
         "script.h",
@@ -90,85 +116,6 @@ cc_binary(
     deps = [
         ":peer_lib",
     ],
-)
-
-# Each test runs the orchestrator against C peers (interop.bzl, run_interop.sh).
-interop_test(
-    name = "lockstep_mild_test",
-    size = "small",
-    options = "--seeds 3 --messages 2000 --profile mild --restarts 1",
-)
-
-interop_test(
-    name = "lockstep_harsh_test",
-    size = "medium",
-    options = "--seeds 3 --messages 2000 --profile harsh --restarts 1",
-)
-
-interop_test(
-    name = "lockstep_mtu24_test",
-    size = "medium",
-    options = "--seeds 3 --messages 2000 --profile harsh --mtu 24 --restarts 1",
-)
-
-# Real UDP on 127.0.0.1 in real time, C against C: "local" keeps these out of sandboxes that hide the loopback interface.
-interop_test(
-    name = "udp_test",
-    size = "medium",
-    options = "--udp --seeds 1 --messages 500 --profile mild",
-    tags = ["local"],
-)
-
-# One peer killed (SIGKILL) and started again with a new SEED, half way through the traffic.
-interop_test(
-    name = "udp_restart_test",
-    size = "medium",
-    options = "--udp --seeds 1 --messages 500 --profile mild --restarts 1",
-    tags = ["local"],
-)
-
-# The smallest unit: 20-byte packets, every message fragmented.
-interop_test(
-    name = "udp_mtu24_test",
-    size = "medium",
-    options = "--udp --seeds 1 --messages 500 --profile mild --mtu 24",
-    tags = ["local"],
-)
-
-# A peer that reports one delivery twice, or never reports a done line: the orchestrator must fail and print the replay command.
-interop_test(
-    name = "fault_dup_delivery_test",
-    size = "small",
-    expect = "fail",
-    fault = "dup-delivery",
-    options = "--seeds 1 --messages 300 --profile mild",
-)
-
-interop_test(
-    name = "fault_drop_done_test",
-    size = "small",
-    expect = "fail",
-    fault = "drop-done",
-    options = "--seeds 1 --messages 300 --profile mild",
-)
-
-# A peer that reports a delivery twice, or never reports a done line, in real time: the run must fail all the same (the bound is short, so it does not wait a minute).
-interop_test(
-    name = "udp_fault_dup_delivery_test",
-    size = "small",
-    expect = "fail",
-    fault = "dup-delivery",
-    options = "--udp --seeds 1 --messages 300 --profile mild",
-    tags = ["local"],
-)
-
-interop_test(
-    name = "udp_fault_drop_done_test",
-    size = "small",
-    expect = "fail",
-    fault = "drop-done",
-    options = "--udp --seeds 1 --messages 300 --profile mild --bound 10000",
-    tags = ["local"],
 )
 
 # The grammar of linkpeer 1 as seen by a peer: the banner, the answers, the error line.
@@ -192,8 +139,14 @@ sh_test(
 
 cross_jar_test(name = "run_cross_jar_test")  # the check of run_cross.sh that the Kotlin peer jar is not older than its sources, on temporary folders
 
+# The lockstep, real-time and fault runs of two plain C peers (plain_tests.bzl).
+plain_tests()
+
 # Streaming calls (docs/interop.md section 8.5) for every pairing of the C, Kotlin, Go and Rust peers, then the other runs of the Go peer (go_tests.bzl) and of the Rust peer (rust_tests.bzl).
 stream_tests()
+
+# Two protected C peers, and the runs that must not open (sec_tests.bzl).
+sec_tests()
 
 go_tests()
 

@@ -46,3 +46,27 @@ and `link/src` itself) or than `Cargo.toml`, `Cargo.lock` or `link/Cargo.toml` f
 else the nearest parent folder of the binary with `Cargo.toml` and `link/src/bin/linkpeer` (the binary in `target/debug` of the workspace); a copy elsewhere, with no `TPP_RUST_SOURCES`, is not checked and one line says so.
 A new module that the peer uses must be added to `rust_dirs`. The Rust peer has no `--bad` either: the real-time tests run with `--profile none`. `run_cross_rust_test.sh` tests these outcomes on temporary folders.
 The tests of the Go peer with the Rust peer (`*_gr_test`, `*_rg_test`: lockstep mild, harsh and long, and the streaming runs) need both variables; with either unset they print SKIPPED.
+
+## Protected peers
+
+A peer is a required side (spec.md section 10.2) when it is started with a pre-shared key; the rest of the protocol (`linkpeer 1`) does not change. The options are on the command line of the peer, not lines of the protocol:
+
+| Option | Meaning |
+|---|---|
+| `--key HEX64` | The 32-byte pre-shared key, 64 hex digits. The peer then calls the core's `tpp_link_security_enable` (or its equivalent) after every `init` and every `restart`: a link that was asked to be protected and could not be is not built, and `init` answers `rc` with the error. |
+| `--key-id N` | The key_id of the key (0..255, default 0) and of the peer's own handshakes. The peer has no other key: it answers UNKNOWN_ID to any other key_id. |
+| `--wrong-key` | Flips the first bit of the key, to test a handshake that must be refused. Needs `--key`. |
+
+Further lines of a protected peer, in the grammar of the event lines: `event SECURITY_REFUSED STATUS` (event 13: STATUS is the final ACK status, 2 TOO_LARGE, 3 UNKNOWN_ID, 4 UNSUPPORTED, 7 MALFORMED or 8 AUTH), `event SECURITY_DIFFERS 0` (event 14) and `event LOST 7` (the cause SECURITY). A peer that is not protected never prints the first two. The orchestrator ignores a LOST with a cause above 5 in its counts.
+
+The C peer takes the key from the host test provider (Mbed TLS, `link/tests/security/provider`): it is built with it only when `TPP_MBEDTLS_DIR` is set and the core is built with `--//link:security=true`; otherwise `--key` is refused with exit code 2. Units must be at least 45 bytes with the CRC trailer (`--mtu 64` in the tests): the unit floor of a protected link is 41 (spec.md section 4.2), and the soak's sizes 24 and 40 are below it.
+
+The tests (`sec_tests.bzl`, `run_sec.sh`; the key of the tests is a fixed value that protects nothing, key_id 7):
+
+- `lockstep_mild_sec_test`, `lockstep_harsh_sec_test`, `lockstep_reorder_sec_test`: two protected C peers, the same checks as the plain runs, with restarts.
+- `stream_scenarios_sec_test`, `stream_mild_sec_test`: the scripted streaming scenarios and a long streaming run, protected.
+- `wrong_key_sec_test` (scenario `sec-wrong-key`): keys that differ; neither opens, both print `event SECURITY_REFUSED 8`. `one_side_off_sec_test` and `other_side_off_sec_test` (scenario `sec-one-side-off`): one side has no key; neither opens, the protected side prints `event SECURITY_DIFFERS 0` (and `SECURITY_REFUSED 4` when it started the handshake), the other prints no security line. The two scenarios run by name only: `--scenario all` leaves them out.
+- `lockstep_wrong_key_sec_test`, `lockstep_one_side_off_sec_test`: a lockstep run with a wrong key or one side off must fail the way a failed check does (nothing opens, the run hangs to its bound).
+- Without `TPP_MBEDTLS_DIR` one test (`sec_skipped_test`) prints one SKIPPED line; without the option the tests are incompatible and Bazel skips them.
+
+A Go, Rust or Kotlin peer follows by taking the three options, printing the event lines above, and passing the same runs (`run_sec.sh` takes the C peer only). The real-time profile (`--udp`) does not take the options. Not run: protected runs against the Go, Rust and Kotlin peers, and over UDP.

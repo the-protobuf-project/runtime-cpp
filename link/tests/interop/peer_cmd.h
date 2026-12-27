@@ -16,6 +16,8 @@ class Peer {
   /// Executes one command line and returns the whole answer: event lines, at most one answer line, "rc N" and "ok", each ending with an LF.
   /// A malformed command changes nothing and is answered by the single line "err REASON".
   std::string Handle(const std::string& line);
+  /// Makes every link of this peer a required side with the key of s (before init; docs/interop.md section 9).
+  void SetSecurity(const PeerSecurity& s) { link_.security = s; }
   /// True after the quit command.
   bool quit() const { return quit_; }
 

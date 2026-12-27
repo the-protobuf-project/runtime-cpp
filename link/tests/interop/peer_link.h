@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "link/tests/interop/peer_sec.h"
 #include "tpp/link.h"
 
 namespace tpp_interop {
@@ -89,6 +90,8 @@ class PeerLink {
   tpp_link* link() { return link_; }
   /// The fault to inject.
   Fault fault = Fault::kNone;
+  /// The protection of every link this peer builds (a restart builds it again); set before init. Off by default.
+  PeerSecurity security;
   /// Called inside on_request when set (UDP mode answers calls from it).
   void (*on_request)(void* ctx, const tpp_link_request* r) = nullptr;
   /// Sessions lost so far (UDP mode drops its waiting replies when this grows).
@@ -145,8 +148,8 @@ class PeerLink {
   tpp_link_config cfg_ = {};
   /// The codec list (raw only).
   std::uint8_t codec_ = TPP_LINK_CODEC_RAW;
-  /// Buffer of poll_send.
-  std::vector<std::uint8_t> tx_;
+  /// Buffer of poll_send, and the buffer that SEALED packets are opened into (a protected link).
+  std::vector<std::uint8_t> tx_, sec_scratch_;
   /// The references of results not yet reported, by tag (node addresses stay valid).
   std::map<std::uint32_t, Ref> refs_;
   /// Nonces handed out, deliveries reported and done lines seen (for the faults).
