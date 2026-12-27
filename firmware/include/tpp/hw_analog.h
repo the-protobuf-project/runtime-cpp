@@ -19,6 +19,12 @@ extern "C" {
 /** The duty of a PWM output is counted in parts per thousand: 0 is always low, this is always high. */
 #define TPP_HW_PWM_FULL 1000u
 
+/**
+ * The lowest PWM frequency, in hertz. The timers of the ESP32-S3 share one clock, and the clock that keeps 1000 steps of duty at TPP_HW_PWM_MAX_HZ does not divide down
+ * to less than this (hw/esp-idf/pwm_math.h). Something slower is a blink: use an alarm and an output.
+ */
+#define TPP_HW_PWM_MIN_HZ 10u
+
 /** The highest PWM frequency that every implementation accepts, in hertz. */
 #define TPP_HW_PWM_MAX_HZ 40000u
 
@@ -33,7 +39,7 @@ int32_t tpp_hw_adc_read_mv(uint32_t pin, uint32_t *mv);
 /**
  * Makes pin a PWM output of freq_hz, with the high level for start_permille parts per thousand of every period (0 to TPP_HW_PWM_FULL), in one action: from this
  * call on the pin shows no other duty. 0 is a steady low and TPP_HW_PWM_FULL a steady high. A second call for the same pin sets the frequency and the duty again
- * and keeps its channel. INVALID_ARGUMENT for a pin the chip lacks, a frequency of 0 or above TPP_HW_PWM_MAX_HZ, or a duty above TPP_HW_PWM_FULL; BUSY when no
+ * and keeps its channel; with another frequency the pin may show another duty for a moment. INVALID_ARGUMENT for a pin the chip lacks, a frequency outside TPP_HW_PWM_MIN_HZ to TPP_HW_PWM_MAX_HZ, or a duty above TPP_HW_PWM_FULL; BUSY when no
  * channel is left for one more pin (the ESP32-S3 has four timers, so four pins); UNSUPPORTED when the chip has no PWM; IO when the framework refuses.
  */
 int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz, uint32_t start_permille);

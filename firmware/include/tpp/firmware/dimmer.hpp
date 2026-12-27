@@ -28,7 +28,7 @@ class Dimmer final : public Part {
   bool away_from_safe() const override { return needs_link_ && value_ != safe_; }
   /// What its line of the wiring says.
   bool needs_link() const override { return needs_link_; }
-  /// Sets the value, 0 to kFull; 0 or the code of the hw. More than kFull is InvalidArgument and the value stays; so does a refusal of the hw.
+  /// Sets the value, 0 to kFull; 0 or the code of the hw. More than kFull is InvalidArgument, the value and status() stay; after a refusal of the hw the value stays and status() says it.
   int32_t set(std::uint32_t value);
   /// The value that was set last and worked (the safe value before that).
   std::uint32_t value() const { return value_; }

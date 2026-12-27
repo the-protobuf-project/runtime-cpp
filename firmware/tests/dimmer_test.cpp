@@ -51,7 +51,7 @@ TEST(Dimmer, SetGivesTheValueAndRefusesMoreThanFull) {
   EXPECT_EQ(dim.set(1000), 0);
   EXPECT_EQ(sim::pwm_permille(10), 1000u);  // a steady high
   EXPECT_EQ(dim.set(1001), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(dim.status(), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(dim.status(), 0);  // the caller's fault: the part is not faulty
   EXPECT_EQ(dim.value(), 1000u);  // as it was
   EXPECT_EQ(sim::pwm_permille(10), 1000u);
   EXPECT_EQ(dim.set(0), 0);

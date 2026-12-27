@@ -65,7 +65,7 @@ extern "C" int32_t tpp_hw_adc_read_mv(uint32_t pin, uint32_t* mv) {
 }
 
 extern "C" int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz, uint32_t start_permille) {
-  if (pin >= kPins || freq_hz == 0 || freq_hz > TPP_HW_PWM_MAX_HZ || start_permille > TPP_HW_PWM_FULL) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
+  if (pin >= kPins || freq_hz < TPP_HW_PWM_MIN_HZ || freq_hz > TPP_HW_PWM_MAX_HZ || start_permille > TPP_HW_PWM_FULL) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
   if (!g_analog.pwm[pin]) {
     if (g_analog.used >= kPwmChannels) return refuse(TPP_LINK_E_BUSY);
     ++g_analog.used;
