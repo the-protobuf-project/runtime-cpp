@@ -18,8 +18,14 @@
 #define DEVICE_LINK_REPORT_UPTIME_RESPONSE_MAX_SIZE 24u
 /** The deadline of ReportUptime, the whole call, in milliseconds. */
 #define DEVICE_LINK_REPORT_UPTIME_DEFAULT_DEADLINE_MS 5000u
+/** The largest encoded reply of a method this side serves with one reply (unary, request stream), in bytes: the storage of a kept reply. */
+#define DEVICE_LINK_REPLY_MAX_SIZE 24u
 /** The stream_window this service needs; tpp_link_hub_fill raises the config to it. */
 #define DEVICE_LINK_STREAM_WINDOW_NEEDED 0u
+/** The open calls of this side at once: issued calls, served streams, and the served calls whose reply is kept until the core takes it; define it before the include. */
+#ifndef DEVICE_LINK_SLOTS
+#define DEVICE_LINK_SLOTS 8u
+#endif
 
 /** The service object of acme.thermo.v1.Device. */
 typedef struct device_link device_link;
@@ -46,12 +52,27 @@ typedef struct device_link_call_ctx {
     device_link *svc;                          /**< private: the service that holds the call */
 } device_link_call_ctx;
 
+/** One open call of this side (private). side and call_id together name it: the two call tables number their calls apart. */
+typedef struct device_link_slot {
+    device_link *svc;
+    uint32_t call_id, deadline_ms, taken, id;   /**< taken: items the handler took, not yet consumed */
+    uint8_t used, side, retry, kept;   /**< kept: 0 none, 1 a reply, 2 the finish or fail of a served stream; the core refused it and it is sent later */
+    void *user;
+    uint8_t kept_status;                /**< the status of the kept answer */
+    uint16_t kept_len, kept_chan;       /**< its payload bytes, and the channel of its method */
+    uint32_t kept_order;                /**< the order number: the lower goes first */
+    uint8_t reply[DEVICE_LINK_REPLY_MAX_SIZE];   /**< the encoded payload of a kept reply */
+} device_link_slot;
+
 /** The service object: caller storage, zero before device_link_attach. Its fields are private; the hub node is the first member. */
 struct device_link {
     tpp_link_hub_node node;             /**< the node of the hub list; the first member */
     tpp_link *link;                     /**< the link, remembered by device_link_use */
     const device_link_codecs *codecs;          /**< the codecs, remembered by device_link_use */
+    uint32_t can_send;                  /**< TPP_LINK_EV_CAN_SEND came: the poll runs the kept replies and the END steps that were refused */
+    uint32_t kept_seq;                  /**< the order number of the latest kept reply */
     int32_t (*h_report_uptime)(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req); void *u_report_uptime;   /**< the handler of report_uptime and its user pointer */
+    device_link_slot slots[DEVICE_LINK_SLOTS];   /**< the open calls of this side */
 };
 
 /** Before the link exists: puts svc in the list of hub. INVALID_ARGUMENT for a NULL, for a service that is already attached, for a frozen hub and for a table other than the hub's. */
@@ -63,7 +84,7 @@ int32_t device_link_use(device_link *svc, tpp_link *link, const device_link_code
  * Reports the time since the device started. */
 int32_t device_link_serve_report_uptime(device_link *svc, int32_t (*fn)(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req), void *user);
 
-/** Call ReportUptime (host to device, channel 4): answers the call: status 0 sends rep, another status sends no payload. Returns TPP_LINK_OK or the code of the core.
+/** Call ReportUptime (host to device, channel 4): answers the call: status 0 sends rep, another status sends no payload. OK means the reply went out, or the core refused it for now (WOULD_BLOCK: the channel holds this side's own message) and the service kept it: it is sent when the core can, oldest first, unless the call ends first (then it is dropped). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its reply is kept already, else the code of the core.
  * Reports the time since the device started. */
 int32_t device_link_reply_report_uptime(const device_link_call_ctx *cx, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms);
 

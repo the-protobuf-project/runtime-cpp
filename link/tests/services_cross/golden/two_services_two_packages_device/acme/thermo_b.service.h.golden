@@ -30,9 +30,11 @@
 #define B_THERMO_LINK_CONFIGURE_REPORTING_DEFAULT_DEADLINE_MS 2000u
 /** The deadline of ReplayReadings, the whole call, in milliseconds. */
 #define B_THERMO_LINK_REPLAY_READINGS_DEFAULT_DEADLINE_MS 10000u
+/** The largest encoded reply of a method this side serves with one reply (unary, request stream), in bytes: the storage of a kept reply. */
+#define B_THERMO_LINK_REPLY_MAX_SIZE 24u
 /** The stream_window this service needs; tpp_link_hub_fill raises the config to it. */
 #define B_THERMO_LINK_STREAM_WINDOW_NEEDED 1u
-/** The open calls of this side at once: issued calls and served streams; define it before the include. */
+/** The open calls of this side at once: issued calls, served streams, and the served calls whose reply is kept until the core takes it; define it before the include. */
 #ifndef B_THERMO_LINK_SLOTS
 #define B_THERMO_LINK_SLOTS 8u
 #endif
@@ -85,8 +87,12 @@ typedef struct b_thermo_link_replay_readings_steps {
 typedef struct b_thermo_link_slot {
     b_thermo_link *svc;
     uint32_t call_id, deadline_ms, taken, id;   /**< taken: items the handler took, not yet consumed */
-    uint8_t used, side, retry, reserved;
+    uint8_t used, side, retry, kept;   /**< kept: 0 none, 1 a reply, 2 the finish or fail of a served stream; the core refused it and it is sent later */
     void *user;
+    uint8_t kept_status;                /**< the status of the kept answer */
+    uint16_t kept_len, kept_chan;       /**< its payload bytes, and the channel of its method */
+    uint32_t kept_order;                /**< the order number: the lower goes first */
+    uint8_t reply[B_THERMO_LINK_REPLY_MAX_SIZE];   /**< the encoded payload of a kept reply */
 } b_thermo_link_slot;
 
 /** The service object: caller storage, zero before b_thermo_link_attach. Its fields are private; the hub node is the first member. */
@@ -94,6 +100,8 @@ struct b_thermo_link {
     tpp_link_hub_node node;             /**< the node of the hub list; the first member */
     tpp_link *link;                     /**< the link, remembered by b_thermo_link_use */
     const b_thermo_link_codecs *codecs;          /**< the codecs, remembered by b_thermo_link_use */
+    uint32_t can_send;                  /**< TPP_LINK_EV_CAN_SEND came: the poll runs the kept replies and the END steps that were refused */
+    uint32_t kept_seq;                  /**< the order number of the latest kept reply */
     int32_t (*h_configure_reporting)(void *user, const b_thermo_link_call_ctx *cx, const acme_b_v1_ConfigureReportingRequest *req); void *u_configure_reporting;   /**< the handler of configure_reporting and its user pointer */
     const b_thermo_link_replay_readings_steps *h_replay_readings; void *u_replay_readings;   /**< the handler of replay_readings and its user pointer */
     b_thermo_link_slot slots[B_THERMO_LINK_SLOTS];   /**< the open calls of this side */
@@ -112,7 +120,7 @@ int32_t b_thermo_link_publish_reading(b_thermo_link *svc, const acme_b_v1_Publis
  * Sets how often the device publishes a reading. */
 int32_t b_thermo_link_serve_configure_reporting(b_thermo_link *svc, int32_t (*fn)(void *user, const b_thermo_link_call_ctx *cx, const acme_b_v1_ConfigureReportingRequest *req), void *user);
 
-/** Call ConfigureReporting (host to device, channel 2): answers the call: status 0 sends rep, another status sends no payload. Returns TPP_LINK_OK or the code of the core.
+/** Call ConfigureReporting (host to device, channel 2): answers the call: status 0 sends rep, another status sends no payload. OK means the reply went out, or the core refused it for now (WOULD_BLOCK: the channel holds this side's own message) and the service kept it: it is sent when the core can, oldest first, unless the call ends first (then it is dropped). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its reply is kept already, else the code of the core.
  * Sets how often the device publishes a reading. */
 int32_t b_thermo_link_reply_configure_reporting(const b_thermo_link_call_ctx *cx, int32_t status, const acme_b_v1_ConfigureReportingResponse *rep, uint64_t now_ms);
 
@@ -120,15 +128,15 @@ int32_t b_thermo_link_reply_configure_reporting(const b_thermo_link_call_ctx *cx
  * Sends the last stored readings, oldest first, one message each. */
 int32_t b_thermo_link_serve_replay_readings(b_thermo_link *svc, const b_thermo_link_replay_readings_steps *steps, void *user);
 
-/** Server stream ReplayReadings (host to device, channel 4): sends one reply item (copied); WOULD_BLOCK when the caller has no room, NOT_FOUND when the call is over (the handler treats it as the end of the call).
+/** Server stream ReplayReadings (host to device, channel 4): sends one reply item (copied); WOULD_BLOCK when the caller has no room, NOT_FOUND when the call is over or its finish or fail is kept (the handler treats it as the end of the call).
  * Sends the last stored readings, oldest first, one message each. */
 int32_t b_thermo_link_send_replay_readings(const b_thermo_link_call_ctx *cx, const acme_b_v1_ReplayReadingsResponse *item, uint64_t now_ms);
 
-/** Server stream ReplayReadings (host to device, channel 4): ends the call with status OK and no payload; NOT_FOUND when the call is over.
+/** Server stream ReplayReadings (host to device, channel 4): ends the call with status OK and no payload; kept and sent later when the core refuses it for now, as the reply function does (the ended step never runs for it). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its end is kept.
  * Sends the last stored readings, oldest first, one message each. */
 int32_t b_thermo_link_finish_replay_readings(const b_thermo_link_call_ctx *cx, uint64_t now_ms);
 
-/** Server stream ReplayReadings (host to device, channel 4): ends the call with a status other than OK (status 0 is INVALID_ARGUMENT); NOT_FOUND when the call is over.
+/** Server stream ReplayReadings (host to device, channel 4): ends the call with a status other than OK (status 0 is INVALID_ARGUMENT); kept and sent later when the core refuses it for now, as the reply function does (the ended step never runs for it). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its end is kept.
  * Sends the last stored readings, oldest first, one message each. */
 int32_t b_thermo_link_fail_replay_readings(const b_thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms);
 

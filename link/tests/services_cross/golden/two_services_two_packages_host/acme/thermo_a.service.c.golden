@@ -184,7 +184,7 @@ static int32_t a_thermo_link_on_ritem(void *p, const tpp_link_item *it) {
     }
 }
 
-/* The poll (hub): consumes the items that handlers took, which queues the GRANTs; non-zero when it did something, so the loop steps again. */
+/* The poll (hub): consumes the items that handlers took, which queues the GRANTs, and after CAN_SEND offers the kept replies and runs the END steps that were refused. Non-zero when it did something (the core took a reply, an item was consumed, an END step ran), so the loop steps again. */
 static int32_t a_thermo_link_poll(void *p, uint64_t now_ms) {
     a_thermo_link *svc = (a_thermo_link *)p;
     uint32_t i;

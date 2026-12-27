@@ -32,7 +32,7 @@
 #define THERMO_LINK_REPLAY_READINGS_DEFAULT_DEADLINE_MS 10000u
 /** The stream_window this service needs; tpp_link_hub_fill raises the config to it. */
 #define THERMO_LINK_STREAM_WINDOW_NEEDED 1u
-/** The open calls of this side at once: issued calls and served streams; define it before the include. */
+/** The open calls of this side at once: issued calls, served streams, and the served calls whose reply is kept until the core takes it; define it before the include. */
 #ifndef THERMO_LINK_SLOTS
 #define THERMO_LINK_SLOTS 8u
 #endif
@@ -70,7 +70,7 @@ typedef struct thermo_link_codecs {
 typedef struct thermo_link_slot {
     thermo_link *svc;
     uint32_t call_id, deadline_ms, taken, id;   /**< taken: items the handler took, not yet consumed */
-    uint8_t used, side, retry, reserved;
+    uint8_t used, side, retry, kept;   /**< kept: 0 none, 1 a reply, 2 the finish or fail of a served stream; the core refused it and it is sent later */
     void *user;
     union {
         struct { void (*done)(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep); } configure_reporting;
