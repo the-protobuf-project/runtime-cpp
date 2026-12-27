@@ -45,12 +45,12 @@ class JumpEnd {
     for (std::uint32_t c : events) n += c == code ? 1U : 0U;
     return n;
   }
-  /// A call with a body of one byte and this deadline; its end is added to results. Returns the code of tpp_link_call; the call id is in id.
-  std::int32_t Call(std::uint32_t deadline_ms, std::uint32_t* id) {
+  /// A call on a channel (1 unless given) with a body of one byte and this deadline; its end is added to results. Returns the code of tpp_link_call; the call id is in id.
+  std::int32_t Call(std::uint32_t deadline_ms, std::uint32_t* id, std::uint32_t channel = 1) {
     static const std::uint8_t kBody[1] = {0x08};
     tpp_link_call_args a = {};
     a.struct_size = sizeof(a), a.abi_version = TPP_LINK_ABI_VERSION, a.payload = kBody, a.payload_len = 1, a.user = this;
-    a.on_result = &OnResult, a.channel = 1, a.id = 33, a.deadline_ms = deadline_ms;
+    a.on_result = &OnResult, a.channel = channel, a.id = 33, a.deadline_ms = deadline_ms;
     return tpp_link_call(link_, &a, id, now);
   }
   /// An acknowledged publish on channel 1 with this many zero bytes (up to 1000; one packet carries 244 bytes at most); its end is added to results.

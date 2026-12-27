@@ -50,6 +50,46 @@ TEST(ForwardJump, ACallThatWaitsForItsReply) {
   }
 }
 
+// Three calls on three channels with deadlines of 10, 20 and 30 s, all kept by b: one sleep of 1 h ends all of them at its first entry point, each once, and every timer of
+// both sides that was due has run by then (spec.md section 1: an entry point first runs all the timers that are due).
+TEST(ForwardJump, SeveralCallsEndAtTheFirstEntryPoint) {
+  TPP_SKIP_WITHOUT_COUNTERS();
+  TPP_SKIP_WITHOUT_CALLS();
+  JumpPair p;
+  ASSERT_TRUE(p.Open());
+  std::uint32_t id = 0;
+  for (std::uint32_t ch = 1; ch <= 3; ++ch) {
+    ASSERT_EQ(p.a.Call(kCallMs * ch, &id, ch), TPP_LINK_OK);
+    p.Settle();
+  }
+  ASSERT_EQ(p.b.held.size(), 3U);
+  p.Sleep(3600000, tpp_test::Sleeper::kA);
+  const tpp_test::JumpCase c = {3600000, tpp_test::Sleeper::kA};
+  Row("calls", c, p);
+  EXPECT_EQ(p.a.results, std::vector<std::uint32_t>(3, TPP_LINK_STATUS_DEADLINE_EXCEEDED));
+  EXPECT_EQ(p.b.Events(TPP_LINK_EV_CALL_EXPIRED), 3U);
+  EXPECT_EQ(Lost(p), 0U);
+}
+
+// The handshake is half done: side a is ESTABLISHED (it has the HELLO of b), b is still in HELLO, and every packet in flight is lost. setup_timeout (10000 ms, spec.md 6.5) runs
+// at a: a sleep that passes it loses the session with SETUP_TIMEOUT at the first entry point (b had none), and the next handshake opens one; a shorter sleep costs a retry.
+TEST(ForwardJump, ASetupThatIsLost) {
+  TPP_SKIP_WITHOUT_COUNTERS();
+  for (const JumpCase& c : kJumpCases) {
+    JumpPair p;
+    (void)tpp_link_transport_up(p.a.l(), 0x11223344U, p.a.now), (void)tpp_link_transport_up(p.b.l(), 0xD4C3B2A1U, p.b.now);
+    ASSERT_TRUE(JumpPair::Carry(p.a, p.b));  // the HELLO of a, then the HELLO of b
+    ASSERT_TRUE(JumpPair::Carry(p.b, p.a));
+    while (JumpPair::Drop(p.a) || JumpPair::Drop(p.b)) {}  // the rest is lost
+    ASSERT_EQ(tpp_link_get_state(p.a.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED));
+    p.Sleep(c.ms, c.who);
+    Row("setup", c, p);
+    p.Run(60000);
+    EXPECT_EQ(tpp_link_get_state(p.a.l()), kOpen);
+    EXPECT_EQ(tpp_link_get_state(p.b.l()), kOpen);
+  }
+}
+
 // A stream call whose window of 2 is used and not consumed. The credit is a counter, not a timer: a sleep under the 33 minutes of the call leaves it as it was, b's
 // consume sends the grant, and a sends again. A sleep of 1 h ends the call by its deadline, as above.
 TEST(ForwardJump, AStreamWithItsCreditUsed) {
