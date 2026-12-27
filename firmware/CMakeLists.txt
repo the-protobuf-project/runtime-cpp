@@ -47,7 +47,7 @@ if(TPP_WERROR)
 endif()
 
 # The library: C++20 without exceptions or RTTI, no heap. It calls tpp_hw_* and tpp_os_*, which the hw implementation and the OS port of the build define.
-add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/dimmer.cpp src/life.cpp src/parts.cpp src/retained.cpp src/rgb_led.cpp src/runner.cpp src/runner_life.cpp src/wiring.cpp)
+add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/counts.cpp src/dimmer.cpp src/life.cpp src/log_ring.cpp src/parts.cpp src/pin_desk.cpp src/pin_rules.cpp src/retained.cpp src/rgb_led.cpp src/runner.cpp src/runner_life.cpp src/wiring.cpp)
 target_sources(tpp_firmware PRIVATE src/app_c.cpp) # the C interface, tpp/firmware/app.h
 target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/runner_claim.cpp src/store.cpp)
 target_include_directories(tpp_firmware PUBLIC include "${TPP_REPO_ROOT}")
@@ -58,6 +58,15 @@ if(TARGET tpp_link_os)
   target_link_libraries(tpp_firmware PUBLIC tpp_link_os) # the OS port of the board of the build (host: posix)
 endif()
 add_library(tpp::firmware ALIAS tpp_firmware)
+
+# The standard device service (device/): sources that a project compiles itself, because they need the project's generated messages (gen/nanopb) and Link table (gen/link).
+add_library(tpp_firmware_device INTERFACE)
+foreach(tpp_file device_commands device_events device_pins device_service)
+  target_sources(tpp_firmware_device INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/device/src/${tpp_file}.cpp")
+endforeach()
+target_include_directories(tpp_firmware_device INTERFACE device/include)
+target_link_libraries(tpp_firmware_device INTERFACE tpp_firmware)
+add_library(tpp::firmware_device ALIAS tpp_firmware_device)
 
 # The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it.
 add_library(tpp_firmware_hw_sim STATIC hw/sim/pins.cpp hw/sim/chip.cpp hw/sim/rgb.cpp hw/sim/analog.cpp)

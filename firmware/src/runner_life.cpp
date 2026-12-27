@@ -73,6 +73,7 @@ link::Status Runner::start(std::uint64_t now) {
 link::Status Runner::restart(std::uint64_t now) {
   now_ = now;
   if (life_.state() == Life::Safe) crash_.allow_one_more();  // the one more try of Safe
+  if (listener_ != nullptr) listener_->stopping();
   (void)drive_safe(true, false);
   go(Life::Boot);
   restarting_ = true;
