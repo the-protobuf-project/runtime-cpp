@@ -1,0 +1,184 @@
+"""The starter device and its tests: the Thermometer of examples/starter in C, as a program for a computer (and, in esp32s3/, a firmware for the ESP32-S3)."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//link:options.bzl", "needs_features")
+load("//tools/bazel:defs.bzl", "tpp_c_library")
+load("//tools/bazel:language.bzl", "C_OPTS")
+load(":golden.bzl", "golden_copies")
+
+package(default_visibility = ["//visibility:private"])
+
+# The files that protoc-gen-link writes for api=service, one run for each role (copies, see README.md): the service API and the flat layer under it for the
+# service, and the table unit of the whole link. The flat pair is in the copies and in the golden test, and the programs do not use it.
+_FILES = [
+    "acme/thermo/v1/thermo.link.c",
+    "acme/thermo/v1/thermo.link.h",
+    "acme/thermo/v1/thermo.service.c",
+    "acme/thermo/v1/thermo.service.h",
+    "link.table.c",
+    "link.table.h",
+]
+
+golden_copies(
+    name = "device_gen",
+    case = "starter_device",
+    files = _FILES,
+)
+
+golden_copies(
+    name = "host_gen",
+    case = "starter_host",
+    files = _FILES,
+)
+
+# The hand-written messages of thermo.proto and their codec (nanopb's place).
+tpp_c_library(
+    name = "codec",
+    srcs = ["pbc.c"],
+    hdrs = [
+        "acme/thermo/v1/thermo.pb.h",
+        "pbc.h",
+    ],
+    includes = ["."],
+    deps = ["//link:headers"],
+)
+
+# The generated service API of one role, compiled as it is. The streaming option must be on: the proto has a server stream.
+[
+    tpp_c_library(
+        name = role + "_generated",
+        srcs = [
+            role + "_gen/acme/thermo/v1/thermo.service.c",
+            role + "_gen/link.table.c",
+        ],
+        hdrs = [
+            role + "_gen/acme/thermo/v1/thermo.service.h",
+            role + "_gen/link.table.h",
+        ],
+        includes = [role + "_gen"],
+        target_compatible_with = needs_features(["streaming"]),
+        deps = [
+            ":codec",
+            "//link:headers",
+            "//link:typed",
+            "//link/hub",
+        ],
+    )
+    for role in [
+        "device",
+        "host",
+    ]
+]
+
+tpp_c_library(
+    name = "ramp",
+    srcs = ["ramp.c"],
+    hdrs = ["ramp.h"],
+    includes = ["."],
+)
+
+# The portable device: no platform call (the clock, the temperature and the notes are hooks).
+tpp_c_library(
+    name = "device",
+    srcs = ["device.c"],
+    hdrs = ["device.h"],
+    includes = ["."],
+    deps = [
+        ":device_generated",
+        "//link",
+        "//link/drivers/conn",
+        "//link/hub",
+    ],
+)
+
+# What the programs say ("device: ..."); the device itself prints nothing.
+tpp_c_library(
+    name = "report",
+    srcs = ["report.c"],
+    hdrs = ["report.h"],
+    includes = ["."],
+    deps = [":device"],
+)
+
+cc_binary(
+    name = "starter_device",
+    srcs = ["main_posix.c"],
+    conlyopts = C_OPTS,
+    deps = [
+        ":device",
+        ":ramp",
+        ":report",
+        "//link/drivers/udp",
+        "//link/platforms:os",
+    ],
+)
+
+cc_binary(
+    name = "starter_host_test",
+    testonly = True,
+    srcs = [
+        "host.h",
+        "host_link.c",
+        "host_phases.c",
+        "host_test.c",
+    ],
+    conlyopts = C_OPTS,
+    deps = [
+        ":host_generated",
+        ":ramp",
+        "//link",
+        "//link/drivers/udp",
+        "//link/platforms:os",
+    ],
+)
+
+# A copy that differs from the golden file of the plugin fails this test. The link checkout is no input of Bazel: "external" keeps the result from being cached.
+[
+    sh_test(
+        name = role + "_golden_test",
+        size = "small",
+        srcs = ["golden_test.sh"],
+        args = ["starter_" + role] + ["$(rootpath golden/starter_%s/%s.golden)" % (role, f) for f in _FILES],
+        data = ["golden/starter_%s/%s.golden" % (role, f) for f in _FILES],
+        tags = ["external"],
+    )
+    for role in [
+        "device",
+        "host",
+    ]
+]
+
+# The device and the host of the computer test over UDP on 127.0.0.1: no Kotlin. "local" keeps it out of sandboxes that hide the loopback interface. It runs about 30 s.
+sh_test(
+    name = "computer_test",
+    size = "medium",
+    srcs = ["run_computer_test.sh"],
+    args = [
+        "$(rootpath :starter_device)",
+        "$(rootpath :starter_host_test)",
+    ],
+    data = [
+        ":starter_device",
+        ":starter_host_test",
+    ],
+    tags = ["local"],
+    target_compatible_with = needs_features(["streaming"]),
+)
+
+# The device and the Kotlin host over UDP on 127.0.0.1. The jar is built by runtime-kotlin and is no input of Bazel, so the result is never cached ("external") and
+# the test needs the loopback ("local"); a missing or old jar fails it with the build command (run_starter_cross.sh). The host replays readings over a reply
+# stream and the jar is fixed, so a build with --//link:streaming=false leaves the test out.
+sh_test(
+    name = "cross_test",
+    size = "medium",
+    srcs = ["run_starter_cross.sh"],
+    args = ["$(rootpath :starter_device)"],
+    data = [":starter_device"],
+    tags = [
+        "external",
+        "kotlin_host",
+        "local",
+    ],
+    target_compatible_with = needs_features(["streaming"]),
+)
