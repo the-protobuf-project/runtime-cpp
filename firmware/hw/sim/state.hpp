@@ -20,6 +20,9 @@ struct State {
   std::uint32_t what[kPins] = {};           ///< What a watch posts.
   tpp_hw_post_fn post[kPins] = {};          ///< What a watch calls.
   void* ctx[kPins] = {};                    ///< Its argument.
+  bool held[kPins] = {};                    ///< The pad still drives what the program before the restart drove.
+  std::int32_t held_level[kPins] = {};      ///< The level it drives.
+  bool pads_survive = false;                ///< Pads keep driving over a warm restart.
   bool rgb_set[kPins] = {};                 ///< An RGB colour was written to the pin since the chip started.
   std::uint32_t rgb[kPins] = {};            ///< The last colour of the pin, 0xRRGGBB.
   Action log[kLogSize] = {};                ///< The first kLogSize actions.
