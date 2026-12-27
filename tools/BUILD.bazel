@@ -26,6 +26,12 @@ sh_binary(
     srcs = ["check_doc_comments.sh"],
 )
 
+# Fails when the tests that need nanopb would be skipped (no TPP_NANOPB_DIR): bazel run //tools:check_nanopb.
+sh_binary(
+    name = "check_nanopb",
+    srcs = ["check_nanopb.sh"],
+)
+
 sh_binary(
     name = "check_no_alloc",
     srcs = ["check_no_alloc.sh"],
