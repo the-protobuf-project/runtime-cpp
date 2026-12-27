@@ -1,0 +1,18 @@
+// settings_answers.hpp: what the settings answer to a host when something is wrong. Private to the settings.
+#ifndef TPP_FIRMWARE_SRC_SETTINGS_ANSWERS_HPP_
+#define TPP_FIRMWARE_SRC_SETTINGS_ANSWERS_HPP_
+
+#include "tpp/firmware/ending.hpp"
+
+namespace tpp::fw {
+
+inline constexpr Ending kNoSetting{code::kNotFound, "no such setting"};                 ///< The number is no setting.
+inline constexpr Ending kStoreFailed{code::kInternal, "the store failed"};              ///< The chip refused to read, write or remove a value.
+inline constexpr Ending kDamaged{code::kDataLoss, "the store is damaged"};              ///< Bytes that fail their check: the defaults hold until the next write.
+inline constexpr Ending kRefused{code::kFailedPrecondition, "the device refuses it"};   ///< settings_allowed() of the application said no.
+inline constexpr Ending kAsking{code::kFailedPrecondition, "a change is under way"};    ///< settings_allowed() tried to change a setting.
+inline constexpr Ending kTooOften{code::kResourceExhausted, "wait: one write a minute"};  ///< The allowance of flash writes is used up.
+
+}  // namespace tpp::fw
+
+#endif  // TPP_FIRMWARE_SRC_SETTINGS_ANSWERS_HPP_

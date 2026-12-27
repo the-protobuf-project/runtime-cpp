@@ -82,6 +82,7 @@ Ending DeviceService::setting(const tpp_firmware_v1_SettingReadCommand& in, tpp_
 
 Ending DeviceService::keep(const tpp_firmware_v1_SettingWriteCommand& in) {
   if (settings_ == nullptr) return d::kNotHere;
+  settings_->clock(runner_->now());
   const Ending e = settings_->write(in.number, in.has_value ? FromProto(in.value) : SettingValue{});
   if (e.ok()) log.add(LogLevel::Info, "setting written", in.number);
   return e;
@@ -89,6 +90,7 @@ Ending DeviceService::keep(const tpp_firmware_v1_SettingWriteCommand& in) {
 
 Ending DeviceService::defaults() {
   if (settings_ == nullptr) return d::kNotHere;
+  settings_->clock(runner_->now());
   const Ending e = settings_->reset();
   if (e.ok()) log.add(LogLevel::Info, "settings reset");
   return e;

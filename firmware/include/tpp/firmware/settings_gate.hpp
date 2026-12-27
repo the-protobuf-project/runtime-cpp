@@ -45,6 +45,8 @@ class SettingsGate {
   virtual Ending write(std::int32_t number, const SettingValue& value) = 0;
   /// Removes every stored value: each setting has its default again. The owner of the device is no setting and stays.
   virtual Ending reset() = 0;
+  /// The time now, in milliseconds since the start. A change may cost a flash write, and those are limited: RESOURCE_EXHAUSTED until time has passed.
+  virtual void clock(std::uint64_t now) = 0;
   /// The number of a setting that changed and whose event was not sent, or 0. Never a secret one.
   virtual std::int32_t changed() const = 0;
   /// The event of this setting was sent.

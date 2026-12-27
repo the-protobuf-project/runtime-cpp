@@ -19,7 +19,7 @@ namespace code {
 inline constexpr std::uint8_t kInvalidArgument = 3;     ///< The command makes no sense.
 inline constexpr std::uint8_t kNotFound = 5;            ///< No setting has that number.
 inline constexpr std::uint8_t kPermissionDenied = 7;    ///< The pin, or the way the command came, is not allowed.
-inline constexpr std::uint8_t kResourceExhausted = 8;   ///< No room for one more pin, no PWM channel, or a full store.
+inline constexpr std::uint8_t kResourceExhausted = 8;   ///< No room for one more pin, no PWM channel, a full store, or too many writes.
 inline constexpr std::uint8_t kFailedPrecondition = 9;  ///< The pin is not set up for that.
 inline constexpr std::uint8_t kOutOfRange = 11;         ///< The number is outside its range.
 inline constexpr std::uint8_t kUnimplemented = 12;      ///< The device cannot do it, or not in this state.

@@ -39,6 +39,8 @@ class Claim final : public ClaimGate {
   std::uint32_t failures() const { return store_.failures(); }
   /// Keeps another hold time in the store; InvalidArgument outside the range, else what the store said.
   link::Status set_hold_ms(std::uint32_t ms);
+  /// True when the store has a hold time.
+  bool hold_kept() const { return store_.holds(kKeyClaimHold); }
   /// Forgets the stored hold time: the default of the build holds again. Ok, or what the store said.
   link::Status forget_hold_ms() { return store_.erase(kKeyClaimHold); }
 

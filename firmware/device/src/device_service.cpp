@@ -50,6 +50,7 @@ void DeviceService::link_event(const link::Event& event) {
 
 void DeviceService::round(std::uint64_t now) {
   if (!began_) begin(now);
+  if (settings_ != nullptr) settings_->clock(now);  // gives flash writes back, before a restart notes how many are left
   if (now >= restart_at_) {
     (void)runner_->restart(now);  // the pins go safe in stopping(); comes back only on the simulated chip
     return;
