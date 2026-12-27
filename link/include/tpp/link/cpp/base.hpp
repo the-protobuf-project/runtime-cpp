@@ -99,7 +99,7 @@ class LinkBase {
   /** Serves a method whose request is a stream: f(Incoming<Item>&, Reply<Rep>) is run for Step::Start, each Step::Item (Ok = taken) and Step::End, which it answers, or Step::Ended once if the call ends first. */
   template <class Item, class Rep, class F>
   Status serve(const RequestStreamMethod<Item, Rep>& m, const F& f);
-  /** Serves a method whose reply is a stream: f(Incoming<Req>&, StreamReply<Item>) is run for Step::Start (the request), Step::Failed, Step::Ready after a refused send, and Step::Ended once if it ends without finish() or fail(). */
+  /** Serves a method whose reply is a stream: f(Incoming<Req>&, StreamReply<Item>) is run for Step::Start (the request), Step::Failed, Step::Ready after a refused send, finish or fail, and Step::Ended once if it ends without finish() or fail(). */
   template <class Req, class Item, class F>
   Status serve(const ReplyStreamMethod<Req, Item>& m, const F& f);
   /** Serves a method with both streams: f(Incoming<ReqItem>&, StreamReply<RepItem>) is run for every Step; Step::Ended once if the call ends without its finish() or fail(). */

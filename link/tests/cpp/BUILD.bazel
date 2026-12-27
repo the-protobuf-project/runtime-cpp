@@ -64,6 +64,7 @@ cc_library(
         "stream_done_test",
         "stream_edges_test",
         "stream_end_test",
+        "stream_finish_ready_test",
         "stream_flow_test",
         "stream_raw_test",
         "stream_ready_caller_test",

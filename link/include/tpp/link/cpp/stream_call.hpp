@@ -70,7 +70,7 @@ class RequestStreamCall : public Call {
   LinkBase* l_ = nullptr;  ///< The link.
 };
 
-/** The right to answer one served call with a stream: send the reply items, then finish() (the REPLY, status Ok, no payload) or fail(). Copy it, keep it. A send that answers WouldBlock is followed by Step::Ready of the handler. */
+/** The right to answer one served call with a stream: send the reply items, then finish() (the REPLY, status Ok, no payload) or fail(). Copy it, keep it. A send, a finish or a fail that answers WouldBlock is followed by Step::Ready of the handler. */
 template <class Item>
 class StreamReply {
  public:
@@ -86,15 +86,25 @@ class StreamReply {
     const Result<std::span<const std::byte>> b = l_->encode(v);
     return b ? l_->send_ritem(id_, b.value(), l_->now_) : b.status();
   }
-  /** Ends the call: the REPLY with status Ok and no payload (the items sent before it arrive before it). WouldBlock from the core is kept and sent later when Limits::parked has an entry free, as Reply::ok does, and the result is Ok. NotFound: the call is over already, or its reply is kept. */
-  Status finish() const { return l_->reply(id_, Rpc::Ok); }
   /**
-   * Ends the call with a status other than Ok. Taken or refused as finish is. Rpc::Ok is refused: nothing is sent and the result is InvalidArgument (a failure with Ok
-   * is a finish(); the call stays open, so the handler can still finish it). NotFound: the call is over already, or its reply is kept.
+   * Ends the call: the REPLY with status Ok and no payload (the items sent before it arrive before it). WouldBlock from the core is kept and sent later when Limits::parked has an entry free, as Reply::ok does,
+   * and the result is Ok. With no entry free the result is WouldBlock and nothing was kept: the handler is run with Step::Ready at the next Ev::CanSend, and finishes again there (the entry is the kept
+   * reply of another call, which that Ev::CanSend offers first). NotFound: the call is over already, or its reply is kept.
    */
-  Status fail(Rpc status) const { return status == Rpc::Ok ? Status(Status::InvalidArgument) : l_->reply(id_, status); }
+  Status finish() const { return answer(Rpc::Ok); }
+  /**
+   * Ends the call with a status other than Ok. Taken or refused as finish is, and a WouldBlock is followed by Step::Ready in the same way. Rpc::Ok is refused: nothing is sent and the result is
+   * InvalidArgument (a failure with Ok is a finish(); the call stays open, so the handler can still finish it). NotFound: the call is over already, or its reply is kept.
+   */
+  Status fail(Rpc status) const { return status == Rpc::Ok ? Status(Status::InvalidArgument) : answer(status); }
 
  private:
+  /** Answers the call with status; a WouldBlock (nothing was kept) marks the slot of the call, so that Step::Ready is owed at the next Ev::CanSend, which the core's refusal has asked for. */
+  Status answer(Rpc status) const {
+    const Status s = l_->reply(id_, status);
+    if (s == Status::WouldBlock) l_->streams_.mark_blocked(true, id_);
+    return s;
+  }
   LinkBase* l_;       ///< The link.
   std::uint32_t id_;  ///< The call id.
 };
