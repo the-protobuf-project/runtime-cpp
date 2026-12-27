@@ -110,6 +110,12 @@ A generated base is "tables and bindings only". The names it uses, all in `tpp::
 
 A method the application does not have is simply not bound, so Link answers `UNIMPLEMENTED` itself.
 
+## An application in C
+
+`tpp/firmware/app.h` (C11) is a thin C interface over the same library: `tpp_fw_led_*` for both kinds of LED and `tpp_fw_runner_*` for alarms, posted records, the life and a
+restart. The C side has handles, never storage. A generated App in C++ passes the calls on, with `tpp/firmware/app_c.hpp`: a new part adds a `CHandle` there and its functions
+in `app.h`. The button has no C interface yet.
+
 ## hw.h
 
 | Function | What it does |
