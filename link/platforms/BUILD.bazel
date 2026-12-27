@@ -44,6 +44,33 @@ tpp_c_library(
     deps = ["//link:headers"],
 )
 
+# The critical section of a device that runs without an OS (tpp_link_critical_enter and _leave of drivers/shared/critical.h): the interrupt mask of the core, PRIMASK on an
+# Arm M-profile core and MIE of mstatus on RISC-V. A program for a CPU without lock-free 32-bit atomics (Cortex-M0 and M0+, rv32imc) links it, or the hook of its OS (os/freertos/critical.c,
+# os/zephyr/critical.c, os/critical/pico.c). Not for a computer: that has drivers/shared:critical_host. bazel build --config=cortex_m0plus //link/platforms:critical.
+tpp_c_library(
+    name = "critical",
+    srcs = select({
+        "@platforms//cpu:armv6-m": ["os/critical/arm_m.c"],
+        "@platforms//cpu:armv7-m": ["os/critical/arm_m.c"],
+        "@platforms//cpu:armv7e-m": ["os/critical/arm_m.c"],
+        "@platforms//cpu:armv7e-mf": ["os/critical/arm_m.c"],
+        "@platforms//cpu:armv8-m": ["os/critical/arm_m.c"],
+        "@platforms//cpu:riscv32": ["os/critical/riscv.c"],
+        "//conditions:default": [],
+    }),
+    target_compatible_with = select({
+        "@platforms//cpu:armv6-m": [],
+        "@platforms//cpu:armv7-m": [],
+        "@platforms//cpu:armv7e-m": [],
+        "@platforms//cpu:armv7e-mf": [],
+        "@platforms//cpu:armv8-m": [],
+        "@platforms//cpu:riscv32": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    visibility = ["//visibility:public"],
+    deps = ["//link/drivers/shared:critical"],
+)
+
 # The board that the flag names: its nonce source and its UARTs (board.h, found as "board.h" through the include path of this target). Host: a computer.
 tpp_c_library(
     name = "current_board",
