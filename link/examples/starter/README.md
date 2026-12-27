@@ -5,6 +5,67 @@ program on a computer and as an ESP32-S3 firmware. The device keeps a ring of it
 `ConfigureReporting` (a call that sets the interval) and serves `ReplayReadings` (a server stream that sends the ring, oldest first). It is C11, with no heap. Copy this folder when
 you start a service of your own: [what to change](#your-own-service) is at the end.
 
+## C or C++
+
+The starter has two devices for the one proto: the C device of this folder (`device.c`) and the C++ device of [`cpp/`](cpp) (`cpp/device.hpp`). Both are the same program in the sense that matters
+to a host: the same service `acme.thermo.v1.Thermometer`, the same table (3 names, digest `0xf96d1da9`, schema digest `0x2dd3c53d`), the same ring of 60 readings, the same bounds and answers of `ConfigureReporting`
+and `ReplayReadings`, and the same bytes for every message (the C++ codec writes what `pbc.c` writes; `cpp/codec_test.cc` checks it against `protoc --encode`). One host serves both: the C host
+(`starter_host_test`) and the Kotlin host of runtime-kotlin pass against either, with the same script (`run_computer_test.sh`, `run_starter_cross.sh`) and the same `device: ...` lines.
+
+| | C device | C++ device |
+| --- | --- | --- |
+| Folder | this one | [`cpp/`](cpp) |
+| Language | C11, no heap | C++20, no heap, no exceptions, no RTTI |
+| Generated files (`api=service`) | `thermo.service.c` and `.h`, `link.table.c` and `.h` (target `c`) | `thermo.service.hpp`, `link.table.hpp` (target `cpp`), as copies with `.golden` |
+| Messages and codec | `acme/thermo/v1/thermo.pb.h`, `pbc.c`: tables of fields | `cpp/acme/thermo/v1/thermo.pb.h`, `cpp/codec.hpp`: `CodecFor<T>` |
+| The device | `device.c` over `thermo_link_*` functions | `cpp/device.hpp` over `Thermometer::Use(...)` and its ports |
+| Program on a computer | `starter_device` | `starter_device_cpp` |
+| Firmware | [`esp32s3/`](esp32s3) | [`cpp/esp32s3/`](cpp/esp32s3) |
+
+**How to choose.**
+
+- *Toolchain.* The C device needs a C11 compiler and nothing else. The C++ device needs C++20 (`<span>`, concepts, designated initialisers) with exceptions and RTTI off: the GCC 15 of ESP-IDF 6.1 builds it, an older
+  vendor toolchain may not. If your project has no C++ runtime or no C++ compiler, take C.
+- *Size.* Measured with `build.sh` (ESP-IDF 6.1.0, `xtensa-esp32s3-elf-gcc` 15.2.0, bytes, one run, same tree, never flashed): the code is the same size to within 0.2 percent, and the C++ device needs less static RAM,
+  because `Storage<kLimits>` is sized from the limits at compile time where the C device gives the link 8,192 bytes.
+
+  | Project | text | data | Static RAM | Of which Link | Image (`elf2image`) |
+  | --- | --- | --- | --- | --- | --- |
+  | `starter-bluetooth-c` | 364,943 | 90,228 | 32,652 | 28,422 | 455,280 |
+  | `starter-bluetooth-cpp` | 365,591 | 90,056 | 29,708 | 26,101 | 455,760 |
+  | `starter-udp-c` | 641,496 | 125,604 | 49,360 | 24,668 | 751,920 |
+  | `starter-udp-cpp` | 642,384 | 125,432 | 43,648 | 22,494 | 752,640 |
+
+  The C table under [Build for the ESP32-S3](#build-for-the-esp32-s3) is from an earlier run of the core and differs by a few hundred bytes. The Wi-Fi and Bluetooth stacks are most of every image.
+- *What the C++ layer adds.* Typed ports: the generated `Thermometer` gives `PublishReading().Send(T, now)`, `ConfigureReporting().Serve(handler)` and `ReplayReadings().Serve(handler)`, a handler has the types
+  of the proto, and the side that the role does not have is a compile error. One handler with a `Step` (`Start`, `Failed`, `Ended`) for a stream in place of a struct of three callbacks. No clock in the handlers and
+  sends: the link keeps the time of its latest entry point. Kept replies in the link (`Limits::parked`): a reply that the core refuses for the position of the channel is kept and sent at the next `CanSend`, where
+  the C device answers `BUSY` and the host sends the request again after 100 ms. A `Storage<Limits>` that holds everything the link needs, checked by `static_assert`.
+- *What the C layer adds.* The hub: several services on one link, with an event hook of the application beside theirs (the C++ `on_event` is one handler). Slots and memory that you size yourself
+  (`tpp_link_conn_memory_size`), and a plain C ABI for a toolchain or a language that cannot take C++.
+
+**Build and run, on a computer** (from the root of this repository; the C++ device takes the same arguments and prints the same lines):
+
+```sh
+bazelisk build //link/examples/starter:starter_device //link/examples/starter/cpp:starter_device_cpp
+bazel-bin/link/examples/starter/starter_device 4000 4001 [SECONDS]             # C
+bazel-bin/link/examples/starter/cpp/starter_device_cpp 4000 4001 [SECONDS]     # C++
+bazelisk test //link/examples/starter:computer_test //link/examples/starter/cpp:computer_test   # the C host against each device, about 17 s each
+bazelisk test //link/examples/starter:cross_test //link/examples/starter/cpp:cross_test         # the Kotlin host against each device (the jar: see below)
+```
+
+**Build and run, on the ESP32-S3** (ESP-IDF 6 set up; Bluetooth is the default, UDP over Wi-Fi is the second file, the SSID and the peer are set in `idf.py menuconfig`):
+
+```sh
+(cd link/examples/starter/esp32s3     && idf.py set-target esp32s3 build)    # C, Bluetooth; add -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" for UDP
+(cd link/examples/starter/cpp/esp32s3 && idf.py set-target esp32s3 build)    # C++, the same two choices
+bash link/platforms/boards/esp32s3/build.sh OUTPUT_DIRECTORY                  # all four, offline: starter-{bluetooth,udp}-{c,cpp}
+```
+
+**What a host can see of the difference.** Nothing that a host of the starter reads. The banner line says `starter_device_cpp (C++, runtime-cpp)`; the uptime of a reading counts from the start of the
+device in `Start`, a few milliseconds after the C device's `device_setup`; and the two answer a collision of simultaneous calls differently, as above (no test makes one). The refusals carry
+no payload in either device. The tests of both pass with the same expectations.
+
 ## The files
 
 | File | What it is |
