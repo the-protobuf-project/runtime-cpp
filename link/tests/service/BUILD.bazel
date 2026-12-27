@@ -1,19 +1,22 @@
-"""The service API of generator.md 12 (C++): the header the generator will write for the starter and for Device, written by hand, and the programs of 12.11 as tests."""
+"""The service API of generator.md 12 (C++): the headers that protoc-gen-link writes for the starter and for Device, and the programs of 12.11 as tests."""
 
 load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
-# What the generator will write for api=service, role=both: the table unit, the two service headers and the one-line payload headers, and the codec by hand (payload.hpp).
+# What protoc-gen-link writes for api=service, role=both: the table unit and the two service headers (acme.table.hpp, Thermometer.service.hpp, Device.service.hpp). They are NOT hand-written:
+# they are copies, byte for byte, of the golden files of the case plugin/tests/cases/cpp_acme in link/plugin (the starter and Device, table acme), and
+# plugin/tests/cpp_service.rs proves they are equal. Change the generator and bless the golden files, then copy them here; never edit these three.
+# The one-line payload headers (device.pb.h, thermo.pb.h) and the codec (payload.hpp) are by hand.
 tpp_cc_library(
     name = "generated",
     testonly = True,
     hdrs = [
         "acme.table.hpp",
-        "acme/device/v1/Device.link.hpp",
+        "acme/device/v1/Device.service.hpp",
         "acme/device/v1/device.pb.h",
-        "acme/thermo/v1/Thermometer.link.hpp",
+        "acme/thermo/v1/Thermometer.service.hpp",
         "acme/thermo/v1/thermo.pb.h",
         "payload.hpp",
     ],

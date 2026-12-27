@@ -1,4 +1,5 @@
-# The service API of generator.md section 12 (C++): the header the generator will write for the starter and Device, written by hand, and the programs of 12.11 as tests.
+# The service API of generator.md section 12 (C++): the headers that protoc-gen-link writes for the starter and Device (acme.table.hpp, Thermometer.service.hpp and Device.service.hpp,
+# copies of the golden files of plugin/tests/cases/cpp_acme in link/plugin, which plugin/tests/cpp_service.rs proves equal), and the programs of 12.11 as tests.
 # Added from link/tests/CMakeLists.txt. Needs the memory driver and calls; a build without calls has no test here.
 if(TPP_LINK_CALLS)
   foreach(t members_test refusals_test service_test)

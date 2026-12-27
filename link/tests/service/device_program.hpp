@@ -8,8 +8,8 @@
 #include <vector>
 
 #include "acme.table.hpp"
-#include "acme/device/v1/Device.link.hpp"
-#include "acme/thermo/v1/Thermometer.link.hpp"
+#include "acme/device/v1/Device.service.hpp"
+#include "acme/thermo/v1/Thermometer.service.hpp"
 #include "link/drivers/memory/memory.hpp"
 #include "payload.hpp"
 
