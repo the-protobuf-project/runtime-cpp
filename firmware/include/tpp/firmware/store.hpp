@@ -57,6 +57,8 @@ class Store {
   /// True when key has a value, good or not, or when the store cannot say. It counts no failure.
   bool holds(std::uint32_t key) const;
 
+  /// Reads a number into value, which holds the default; anything but Found::Value leaves it as it was, and so does a value longer than 4 bytes.
+  Found load_number(std::uint32_t key, std::uint32_t& value);
   /// Reads a number, or gives fallback when there is none, or it is damaged, or longer than 4 bytes.
   std::uint32_t load_u32(std::uint32_t key, std::uint32_t fallback);
   /// Keeps a number, as 4 bytes, the low byte first.

@@ -94,10 +94,16 @@ bool Store::holds(std::uint32_t key) const {
   return tpp_hw_store_get(key, &first, &len) != TPP_LINK_E_NOT_FOUND;
 }
 
-std::uint32_t Store::load_u32(std::uint32_t key, std::uint32_t fallback) {
+Found Store::load_number(std::uint32_t key, std::uint32_t& value) {
   std::byte b[4]{};
   const Loaded got = load(key, b);
-  return got.ok() && got.size <= sizeof b ? Get32(b) : fallback;
+  if (got.ok() && got.size <= sizeof b) value = Get32(b);
+  return got.found;
+}
+
+std::uint32_t Store::load_u32(std::uint32_t key, std::uint32_t fallback) {
+  (void)load_number(key, fallback);
+  return fallback;
 }
 
 link::Status Store::save_u32(std::uint32_t key, std::uint32_t value) {

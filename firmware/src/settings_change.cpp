@@ -33,6 +33,7 @@ Ending Settings::write(std::int32_t number, const SettingValue& value) {
   if (const Ending e = Check(rows_[at], value); !e.ok()) return e;
   load(true);
   if (state_ == Record::Failed) return kStoreFailed;  // what the store holds is not known: a write would lose the other settings
+  if (state_ == Record::Newer) return kNewer;
   const SettingValue before = this->value(number);
   if (value == before && settled(rows_[at])) return {};
   std::byte next[Store::kMaxValue];
@@ -55,7 +56,9 @@ Ending Settings::write(std::int32_t number, const SettingValue& value) {
 Ending Settings::write_hold(const SettingValue& value) {
   if (const Ending e = Check(kHoldRow, value); !e.ok()) return e;
   SettingValue before;
-  if (read_hold(before).ok() && value == before && claim_->hold_kept()) return {};
+  const Ending held = read_hold(before, true);
+  if (held.code == kNewer.code) return kNewer;
+  if (held.ok() && value == before && claim_->hold_kept()) return {};
   if (!budget_.take(1)) return kTooOften;
   if (const Ending e = OfStore(claim_->set_hold_ms(static_cast<std::uint32_t>(value.number))); !e.ok()) return e;
   if (!(this->value(kSettingClaimHold) == before)) note(kHoldBit, kSettingClaimHold);
@@ -69,27 +72,27 @@ Ending Settings::reset() {
   const bool record = store_.holds(kKeySettings);
   const bool hold = claim_ != nullptr && claim_->hold_kept();
   if (!budget_.take((record ? 1u : 0u) + (hold ? 1u : 0u))) return kTooOften;
-  std::uint64_t other = 0;  // the settings that do not have their defaults now, but the secret ones
-  const NextSettings fresh(rows_, {});
-  for (std::size_t i = 0; i < rows_.size(); ++i) {
-    if (!rows_[i].secret && !(value(rows_[i].number) == fresh.value(rows_[i].number))) other |= std::uint64_t{1} << i;
-  }
   const std::int64_t held = claim_ != nullptr ? number(kSettingClaimHold) : 0;
-  Ending e = record ? OfStore(store_.erase(kKeySettings)) : Ending{};
-  if (!e.ok()) {
+  if (const Ending e = record ? OfStore(store_.erase(kKeySettings)) : Ending{}; !e.ok()) {
     state_ = Record::Unread;
     return e;
+  }
+  Ending e = hold ? OfStore(claim_->forget_hold_ms()) : Ending{};
+  if (!e.ok() && record) e.text = "reset only in part";  // the product's settings are gone already
+  if (hold && e.ok() && number(kSettingClaimHold) != held) waiting_ |= std::uint64_t{1} << kHoldBit;
+  forget();
+  return e;
+}
+
+void Settings::forget() {
+  const NextSettings fresh(rows_, {});
+  for (std::size_t i = 0; i < rows_.size(); ++i) {  // the settings that do not have their defaults now, but the secret ones
+    if (!rows_[i].secret && !(value(rows_[i].number) == fresh.value(rows_[i].number))) waiting_ |= std::uint64_t{1} << i;
   }
   size_ = 0;
   state_ = Record::Good;
   refused_ = false;
-  if (hold) {
-    e = OfStore(claim_->forget_hold_ms());
-    if (e.ok() && number(kSettingClaimHold) != held) other |= std::uint64_t{1} << kHoldBit;
-  }
-  waiting_ |= other;
   hook_(0);
-  return e;
 }
 
 void Settings::note(std::size_t at, std::int32_t number) {

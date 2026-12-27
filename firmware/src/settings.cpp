@@ -47,8 +47,12 @@ std::size_t Settings::find(std::int32_t number) const {
 void Settings::load(bool retry) {
   if (state_ != Record::Unread && !(retry && state_ == Record::Failed)) return;
   const Loaded got = store_.load(kKeySettings, record_);
+  if (got.found == Found::Failed) {
+    state_ = Record::Failed;  // the values that were known still hold: the flash has them or the ones of a write that was cut
+    return;
+  }
   size_ = got.ok() ? got.size : 0;
-  state_ = got.found == Found::Damaged ? Record::Damaged : got.found == Found::Failed ? Record::Failed : Record::Good;
+  state_ = got.found == Found::Damaged ? Record::Damaged : got.found == Found::Newer ? Record::Newer : Record::Good;
   std::size_t at = 0;
   wire::Field field;
   wire::Step step = wire::Step::Field;
@@ -77,21 +81,24 @@ bool Settings::settled(const SettingRow& row) const {
 
 Ending Settings::health() const {
   if (state_ == Record::Failed) return kStoreFailed;
+  if (state_ == Record::Newer) return kNewer;
   return state_ == Record::Damaged ? kDamaged : Ending{};
 }
 
-Ending Settings::read_hold(SettingValue& out) {
-  const std::uint32_t before = store_.failures();
+Ending Settings::read_hold(SettingValue& out, bool retry) {
+  const Found found = claim_->hold_found(retry);
   out = SettingValue{};
   out.kind = SettingKind::Unsigned;
   out.number = claim_->hold_ms();
-  return store_.failures() == before ? Ending{} : kDamaged;
+  if (found == Found::Failed) return kStoreFailed;
+  if (found == Found::Newer) return kNewer;
+  return found == Found::Damaged ? kDamaged : Ending{};
 }
 
 SettingValue Settings::value(std::int32_t number) {
   SettingValue out;
   if (claim_ != nullptr && number == kSettingClaimHold) {
-    (void)read_hold(out);
+    (void)read_hold(out, false);
     return out;
   }
   const std::size_t at = find(number);
@@ -114,7 +121,7 @@ bool Settings::secret(std::int32_t number) const {
 }
 
 Ending Settings::read(std::int32_t number, SettingValue& out) {
-  if (claim_ != nullptr && number == kSettingClaimHold) return read_hold(out);
+  if (claim_ != nullptr && number == kSettingClaimHold) return read_hold(out, true);
   const std::size_t at = find(number);
   if (at == kNone) return kNoSetting;
   if (rows_[at].secret) return {code::kPermissionDenied, "the setting is secret"};

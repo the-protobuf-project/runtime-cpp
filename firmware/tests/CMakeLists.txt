@@ -49,7 +49,7 @@ foreach(t store_test claim_test claim_store_test claim_hold_test)  # the store a
   tpp_firmware_test(${t})
 endforeach()
 
-foreach(t pin_desk_analog_test settings_test settings_store_test settings_allowed_test write_budget_test)  # the analog and PWM pins of commands, the settings
+foreach(t pin_desk_analog_test settings_test settings_store_test settings_allowed_test settings_fault_test write_budget_test)  # the analog and PWM pins of commands, the settings
   tpp_firmware_test(${t})
 endforeach()
 

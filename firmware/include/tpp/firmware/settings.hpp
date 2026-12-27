@@ -52,7 +52,10 @@ class Settings final : public SettingsGate {
   /// The settings of rows, in the order of their numbers, kept in store. Both must outlive the settings.
   explicit constexpr Settings(Store& store, std::span<const SettingRow> rows = {}) : store_(store), rows_(rows.first(rows.size() < kMaxRows ? rows.size() : kMaxRows)) {}
   /// Adds the hold time of claim as the setting kSettingClaimHold. The owner flag is no setting and is never reached from here.
-  void claim_by(Claim& claim) { claim_ = &claim; }
+  void claim_by(Claim& claim) {
+    claim_ = &claim;
+    claim.on_wipe([this](bool) { forget(); });
+  }
   /// Calls hook after each change that is in the store, with the number of the setting, or 0 after a reset.
   void on_change(const Hook<std::int32_t>& hook) { hook_ = hook; }
   /// Calls ask(app, next) before a write or a reset is kept, and when the store is read: a "no" refuses the change, and stored values that are refused give every setting
@@ -63,8 +66,8 @@ class Settings final : public SettingsGate {
     state_ = Record::Unread;
   }
 
-  /// The value that holds now, a secret one too: for the application. Kind None for a number that is no setting. A store that fails gives the default.
-  SettingValue value(std::int32_t number);
+  /// The value that holds now, a secret one too: for the application. Kind None for a number that is no setting. A store that fails gives the last value that was known, or the default.
+  SettingValue value(std::int32_t number) override;
   /// The value of a setting that is a number, an enum or a flag (0 or 1); 0 when it is none.
   std::int64_t number(std::int32_t setting) { return value(setting).number; }
 
@@ -80,7 +83,7 @@ class Settings final : public SettingsGate {
 
  private:
   /// What is known of the record in the store.
-  enum class Record : std::uint8_t { Unread, Good, Damaged, Failed };
+  enum class Record : std::uint8_t { Unread, Good, Damaged, Failed, Newer };
   /// The place of number in the rows, or kNone.
   std::size_t find(std::int32_t number) const;
   /// Reads the record when it was not read, and again after a failure when retry is true.
@@ -91,8 +94,10 @@ class Settings final : public SettingsGate {
   bool settled(const SettingRow& row) const;
   /// What the state of the record means for the one who reads.
   Ending health() const;
-  /// Reads the hold time of the claim.
-  Ending read_hold(SettingValue& out);
+  /// Reads the hold time of the claim; with retry true a store that failed is asked again.
+  Ending read_hold(SettingValue& out, bool retry);
+  /// The stored values are gone: every setting has its default, and that is told.
+  void forget();
   /// Checks and keeps the hold time of the claim.
   Ending write_hold(const SettingValue& value);
   /// Makes the record of the rows with one new value in out. Its size, or 0 when it is too large.
