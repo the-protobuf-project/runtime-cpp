@@ -9,7 +9,7 @@ capability is C with a C ABI, so any language can call it; C++ sits on top and
 adds types, not behaviour. The first is [`link`](link): messages and calls
 between a device and anything else, over UDP, a serial line or your own transport.
 
-<p align="center"><img src="docs/assets/layers.svg" alt="Your code calls the C++ or the C API. Both sit on one C core, whose bytes go over the UDP, serial or memory driver." width="900"></p>
+<p align="center"><img src="docs/assets/layers.svg" alt="Your code calls the C++ or the C API. Both sit on one C core, whose bytes go over the UDP, serial, memory or Bluetooth driver." width="900"></p>
 
 Your code calls the C++ or the C API; both use one C core, and a driver carries
 the bytes.

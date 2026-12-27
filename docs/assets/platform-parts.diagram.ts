@@ -12,7 +12,7 @@ const gap = 50;
 const pw = Math.max(...parts.map(([n, o]) => boxWidth(n, o)));
 const app = boxWidth("your code", "knows no board");
 const core = boxWidth("link core", "and the conn layer");
-const drv = boxWidth("drivers", "udp, serial, bluetooth");
+const drv = boxWidth("drivers", "udp, serial, memory, bluetooth");
 const z1 = 20;
 const ax = z1 + 20;
 const cx = ax + app + gap;
@@ -34,6 +34,6 @@ export default svg(
     line(ax + app, mid, cx - 2, mid) +
     box(cx, mid - 28, core, SOURCE, "link core", "and the conn layer") +
     line(cx + core, mid, dx - 2, mid) +
-    box(dx, mid - 28, drv, INK, "drivers", "udp, serial, bluetooth") +
+    box(dx, mid - 28, drv, INK, "drivers", "udp, serial, memory, bluetooth") +
     parts.map(([n, o], i) => line(dx + drv, mid, px - 2, py[i]) + box(px, py[i] - 28, pw, INK, n, o)).join(""),
 );

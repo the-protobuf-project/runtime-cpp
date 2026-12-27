@@ -11,10 +11,11 @@ const drivers: Item[] = [
   ["udp", "one peer, IPv4"],
   ["serial", "a tty or a pty"],
   ["memory", "a pair, for tests"],
+  ["bluetooth", "peripheral, on a board"],
 ];
 
 const gap = 40;
-const mid = 128;
+const mid = 168;
 const widest = (items: Item[]) => Math.max(...items.map(([n, o]) => boxWidth(n, o)));
 const app = boxWidth("your code", "or generated code");
 const aw = widest(apis);
@@ -24,12 +25,12 @@ const ax = 20 + app + gap;
 const cx = ax + aw + gap;
 const dx = cx + core + gap;
 const ay = [mid - 50, mid + 50];
-const dy = [mid - 80, mid, mid + 80];
+const dy = [mid - 120, mid - 40, mid + 40, mid + 120];
 
 export default svg(
   dx + dw + 20,
-  256,
-  "Your code calls the C++ or the C API. Both sit on one C core, whose bytes go over the UDP, serial or memory driver.",
+  336,
+  "Your code calls the C++ or the C API. Both sit on one C core, whose bytes go over the UDP, serial, memory or Bluetooth driver.",
   box(20, mid - 28, app, INK, "your code", "or generated code") +
     apis.map(([n, o], i) =>
       line(20 + app, mid, ax - 2, ay[i]) + box(ax, ay[i] - 28, aw, INK, n, o) + line(ax + aw, ay[i], cx - 2, mid)
