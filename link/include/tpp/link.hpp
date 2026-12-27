@@ -2,8 +2,8 @@
  * @file link.hpp
  * Link v1, the C++20 API (api.md sections 1.2 and 5.1): a header-only layer over the C core. Include this one, and link tpp_link.
  * It adds types and convenience only: Link<Limits>, Topic<T>, Method<Req, Rep>, CodecFor<T>, on, serve, publish, call, reply,
- * cancel (Call), close, ping, retire, pump and a fixed handler table. All behaviour stays in C. No exceptions, no RTTI, no heap.
- * Standard headers used: cstddef, cstdint, concepts, initializer_list, new, span, type_traits, utility (span is the only one that
+ * cancel (Call), close, ping, retire, pump, a fixed handler table, and the ports of a generated service (ports.hpp). All behaviour stays in C. No exceptions, no RTTI, no heap.
+ * Standard headers used: array, chrono, cstddef, cstdint, concepts, initializer_list, new, span, type_traits, utility (span and chrono are the ones that
  * C++20 does not list as freestanding).
  */
 #ifndef TPP_LINK_HPP_
@@ -19,6 +19,7 @@
 #include "tpp/link/cpp/closure.hpp"
 #include "tpp/link/cpp/codec.hpp"
 #include "tpp/link/cpp/link.hpp"
+#include "tpp/link/cpp/ports.hpp"
 #include "tpp/link/cpp/pump.hpp"
 #include "tpp/link/cpp/sizes.hpp"
 #include "tpp/link/cpp/status.hpp"

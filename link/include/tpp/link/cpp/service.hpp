@@ -1,0 +1,55 @@
+/**
+ * @file service.hpp
+ * What a generated service is made of (generator.md 12.6): Binding, the borrowed link and the result of Use, which every port is made from, and Bind, the check that
+ * Use does on the link of a service: the table, then the handler entries. The generated header holds a Binding and calls Bind; it holds no protocol logic.
+ */
+#ifndef TPP_LINK_CPP_SERVICE_HPP_
+#define TPP_LINK_CPP_SERVICE_HPP_
+
+#include <array>
+#include <chrono>
+#include <concepts>
+
+#include "tpp/link/cpp/base.hpp"
+
+namespace tpp::link {
+
+/**
+ * The link a service borrowed and how Use went: a word for the link and a word for the status. The link is null when the status is not Ok. Every operation of a port
+ * answers the status when it is not Ok, so a service whose Use failed (another table, no room in the handler table, a second Use) does nothing and says why.
+ */
+struct Binding {
+  LinkBase* link = nullptr;  ///< The borrowed link; null when Use failed.
+  Status status{};           ///< Ok, or why Use failed.
+};
+
+/** A handle that gives its link with operator->, such as Connection. A Link<L> is not one: it goes to the overload that takes a LinkBase&. */
+template <class H>
+concept LinkHandle = requires(const H& h) {
+  { h.operator->() } -> std::convertible_to<LinkBase*>;
+};
+
+/** The deadline of a call in milliseconds for the C core: a negative one is 0, and one above 32 bits is cut to it. */
+constexpr std::uint32_t deadline_ms(std::chrono::milliseconds d) {
+  return d.count() < 0 ? 0u : d.count() > 0xFFFFFFFFll ? 0xFFFFFFFFu : static_cast<std::uint32_t>(d.count());
+}
+
+/**
+ * Use of a service on link: checks that the link was made with this table (names.count, names.digest and schema_digest, the numbers of the table unit), then
+ * LinkBase::reserve takes one handler entry for each id of handled (the topics it subscribes and the methods it serves) and retires each id of retired (the ids of the
+ * table unit that were removed). BadState for a null link (a closed Connection), the status of the link when it was not initialised, InvalidArgument for another table,
+ * and the result of reserve: BufferTooSmall for a handler table too small, InvalidArgument when another Use of a service of these ids came first.
+ */
+template <std::size_t Handled, std::size_t Retired>
+Binding Bind(LinkBase* link, const Names& names, std::uint32_t schema_digest, const std::array<std::uint32_t, Handled>& handled,
+             const std::array<std::uint32_t, Retired>& retired) {
+  if (link == nullptr) return {nullptr, Status::BadState};
+  if (!link->ok()) return {nullptr, link->status()};
+  if (link->names_count() != names.count || link->names_digest() != names.digest || link->schema_digest() != schema_digest) return {nullptr, Status::InvalidArgument};
+  const Status s = link->reserve(handled, retired);
+  return {s.ok() ? link : nullptr, s};
+}
+
+}  // namespace tpp::link
+
+#endif  // TPP_LINK_CPP_SERVICE_HPP_
