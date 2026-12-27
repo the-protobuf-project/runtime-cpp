@@ -56,10 +56,13 @@ typedef struct host {
 /** Asks ConfigureReporting(ms) once and waits for the answer: PHASE_RUN while it waits, PHASE_DONE when it came (h->cstatus, h->cinterval_ms). */
 int host_configure(host *h, uint32_t ms, uint64_t now);
 
-/** Asks ReplayReadings(count) once with a consumer of that pace and waits for the end of the call: PHASE_RUN meanwhile, PHASE_DONE when it ended (h->rp has the result). */
-int host_replay(host *h, int32_t count, uint32_t pace_ms, uint64_t now);
+/**
+ * Asks ReplayReadings(count) once with a consumer of that pace and waits for the end of the call: PHASE_RUN meanwhile, PHASE_DONE when it ended (h->rp has the result).
+ * deadline_ms is the deadline of the call in milliseconds; 0 is the default of the method.
+ */
+int host_replay(host *h, int32_t count, uint32_t pace_ms, uint32_t deadline_ms, uint64_t now);
 
-/** Cancels the replay that runs; its done function runs inside with CANCELLED. TPP_LINK_OK or a code of the link. */
+/** Cancels the replay that runs with the generated cancel function of the method; its done function runs inside with CANCELLED. TPP_LINK_OK or a code of the link. */
 int32_t host_cancel(host *h, uint64_t now);
 
 /** Before the link: the hook of events, the service in the hub, the numbers of the table into link_cfg. TPP_LINK_OK or a code of the hub. */

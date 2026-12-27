@@ -37,8 +37,9 @@ static void on_event(void *user, const tpp_link_event *e) {
 }
 
 /* The topic: a reading of the device. */
-static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest *m) {
+static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest *m, uint64_t now_ms) {
     host_readings *r = &((host *)user)->readings;
+    (void)now_ms;
     int32_t v = m->reading.centi_celsius;
     if (r->count == 0u) {
         r->first = v;
@@ -54,17 +55,18 @@ static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest
     return TPP_LINK_OK;
 }
 
-static void on_configured(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep) {
+static void on_configured(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep, uint64_t now_ms) {
     host *h = (host *)user;
+    (void)now_ms;
     h->cstatus = status;
     h->cinterval_ms = rep != NULL ? duration_ms(&rep->interval) : 0u;
     h->cstate = 2;
 }
 
 /* A reply item: taken when the consumer's pace allows, else BUSY (the device sends it again); it must be the next reading of the ramp, with a later uptime. */
-static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_ReplayReadingsResponse *item) {
+static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_ReplayReadingsResponse *item, uint64_t now) {
     host_replay_state *r = &((host *)user)->rp;
-    uint64_t now = tpp_os_now_ms(), up = duration_ms(&item->reading.uptime);
+    uint64_t up = duration_ms(&item->reading.uptime);
     int32_t v = item->reading.centi_celsius;
     (void)call_id;
     r->offered++;
@@ -78,8 +80,9 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     return TPP_LINK_OK;
 }
 
-static void on_replayed(void *user, int32_t status) {
+static void on_replayed(void *user, int32_t status, uint64_t now_ms) {
     host_replay_state *r = &((host *)user)->rp;
+    (void)now_ms;
     r->status = status;
     r->state = 2;
 }
@@ -100,7 +103,7 @@ int host_configure(host *h, uint32_t ms, uint64_t now) {
     acme_thermo_v1_ConfigureReportingRequest req;
     if (h->cstate == 0) {   /* WOULD_BLOCK or the like: asked again next turn */
         req.interval = duration_of_ms(ms);
-        if (thermo_link_configure_reporting(&h->svc, &req, on_configured, h, now) == TPP_LINK_OK) h->cstate = 1;
+        if (thermo_link_configure_reporting(&h->svc, &req, on_configured, h, 0u, NULL, now) == TPP_LINK_OK) h->cstate = 1;   /* the default deadline of the method; the call id is not wanted */
         return PHASE_RUN;
     }
     if (h->cstate != 2) return PHASE_RUN;
@@ -108,12 +111,12 @@ int host_configure(host *h, uint32_t ms, uint64_t now) {
     return PHASE_DONE;
 }
 
-int host_replay(host *h, int32_t count, uint32_t pace_ms, uint64_t now) {
+int host_replay(host *h, int32_t count, uint32_t pace_ms, uint32_t deadline_ms, uint64_t now) {
     acme_thermo_v1_ReplayReadingsRequest req;
     if (h->rp.state == 0) {
         h->rp = (host_replay_state){.count = count, .pace_ms = pace_ms, .ordered = 1};
         req.count = count;
-        if (thermo_link_replay_readings(&h->svc, &req, on_item, on_replayed, h, &h->rp.call_id, now) == TPP_LINK_OK) h->rp.state = 1;
+        if (thermo_link_replay_readings(&h->svc, &req, on_item, on_replayed, h, deadline_ms, &h->rp.call_id, now) == TPP_LINK_OK) h->rp.state = 1;
         return PHASE_RUN;
     }
     if (h->rp.state != 2) return PHASE_RUN;
@@ -124,5 +127,5 @@ int host_replay(host *h, int32_t count, uint32_t pace_ms, uint64_t now) {
 
 int32_t host_cancel(host *h, uint64_t now) {
     h->cancelled = 1;
-    return tpp_link_cancel(tpp_link_conn_link(&h->conn), h->rp.call_id, now);
+    return thermo_link_cancel_replay_readings(&h->svc, h->rp.call_id, now);
 }

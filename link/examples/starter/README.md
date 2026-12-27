@@ -29,7 +29,7 @@ you start a service of your own: [what to change](#your-own-service) is at the e
 | --- | --- |
 | `PublishReading` (topic) | Takes a reading every interval (500 ms at the start), keeps it in the ring and publishes it while the session is open. The reading is the temperature in hundredths of a degree and the uptime. |
 | `ConfigureReporting` (call, 2 s) | Sets the interval and answers with the one in use. An interval below 100 ms is made 100 ms (the answer says so); none, or above 60 s, is `INVALID_ARGUMENT`. The new interval counts from the answer. |
-| `ReplayReadings` (server stream, 10 s) | Sends the last `count` readings, oldest first, then ends with OK. `count` must be 1 to 60, else `INVALID_ARGUMENT`; a ring that holds fewer readings sends what it holds. The readings are copied when the replay starts, so the ring may go on while a slow host takes its time. One replay at a time: a second request is answered BUSY and the host sends it again. When the host has no credit the send says `WOULD_BLOCK` and the device tries again at its next turn. The `ended` step (cancelled, deadline passed, session lost) frees the state. |
+| `ReplayReadings` (server stream, 10 s) | Sends the last `count` readings, oldest first, then ends with OK. `count` must be 1 to 60, else `INVALID_ARGUMENT`; a ring that holds fewer readings sends what it holds. The readings are copied when the replay starts, so the ring may go on while a slow host takes its time. One replay at a time: a second request is answered BUSY and the host sends it again. When the host has no credit the send says `WOULD_BLOCK`; the generated `ready` step then runs once, after the credit has come back, and sends the rest: the device does not retry on a timer. The `ended` step (cancelled, deadline passed, session lost) frees the state. |
 
 The temperature source is the hook `device_config.temperature`. Both builds use the ramp of `ramp.h` (10.00, 10.01, ... up to 149.99, then 10.00 again): the ESP32-S3 board code of this
 repository has no hook for the chip's own temperature sensor, so the firmware does not read it either. Replace `ramp_temperature` in `main.c` for a real sensor.
@@ -67,14 +67,14 @@ until SIGINT or SIGTERM, or for SECONDS, and exits with 0 (2 usage, 4 the port i
 The test that needs no Kotlin:
 
 ```sh
-bazelisk test //link/examples/starter:computer_test --test_output=all    # about 17 s
+bazelisk test //link/examples/starter:computer_test --test_output=all    # about 8 s
 ```
 
 `starter_host_test` has the phases below, and the script `run_computer_test.sh` then checks the lines of both programs. The host passes when it has seen: the session open with 3 names
 agreed and equal schemas; 3 readings, in the order of the ramp; `ConfigureReporting` of 100 ms answered 100 ms and the readings then arriving every 100 ms; 50 ms answered 100 ms; 61 s refused; the
 10 readings of a replay, in order, taken by a consumer that takes one every 150 ms (the device must wait for credit); a count of 61 and of 0 refused with `INVALID_ARGUMENT`; a replay
 cancelled by the host after the device offered its first item, which reaches the `ended` step of the device with status 1, and a replay after it that works; a replay whose consumer is too slow to finish
-in the deadline of 10 s, which ends on both sides with status 4 (`DEADLINE_EXCEEDED`), and a replay after it that works. The transcript (shortened to a line for each phase):
+in the deadline that the host gives the call (1.5 s, the `deadline_ms` argument of `thermo_link_replay_readings`; the method's default is 10 s), which ends on both sides with status 4 (`DEADLINE_EXCEEDED`), and a replay after it that works. The transcript (shortened to a line for each phase):
 
 ```text
 host: session open: names agreed 3, schemas equal true
@@ -87,9 +87,9 @@ host: ReplayReadings: count 61 refused, status 3 (INVALID_ARGUMENT), 0 items
 host: ReplayReadings: cancelled after the device offered an item, status 1 (CANCELLED)
 device: acme.thermo.v1.Thermometer.ReplayReadings ended: status 1 (cancelled)
 host: ReplayReadings: after the cancel, 5 items in order, 1039 to 1043, status 0
-host: ReplayReadings: deadline passed after 10002 ms, status 4 (DEADLINE_EXCEEDED), 15 items taken
+host: ReplayReadings: deadline passed after 1500 ms, status 4 (DEADLINE_EXCEEDED), 3 items taken
 device: acme.thermo.v1.Thermometer.ReplayReadings ended: status 4 (deadline exceeded)
-host: ReplayReadings: after the deadline, 3 items in order, 1140 to 1142, status 0
+host: ReplayReadings: after the deadline, 3 items in order, 1056 to 1058, status 0
 host: all 8 phases passed
 ```
 
@@ -156,16 +156,16 @@ The images were compiled and linked and never flashed: no board was attached. Th
 
 Things that were awkward while writing this, each with the function that causes it:
 
-- A handler gets no time: `thermo_link_reply_configure_reporting`, `thermo_link_send_replay_readings` and the others take `now_ms`, but `on_configure` and `on_replay_start` are not given the time of the turn. The
-  device needs a clock hook (`device_config.now_ms`) or a global just for that.
-- `thermo_link_replay_readings` (host) has no deadline argument and no cancel: the deadline is always `THERMO_LINK_REPLAY_READINGS_DEFAULT_DEADLINE_MS` (10 s), so a test of a passed deadline takes 10 s, and a
-  replay is cancelled with the lower layer (`tpp_link_cancel(link, call_id, now)`). `thermo_link_configure_reporting` has no call id at all, so a unary call cannot be cancelled by the service API.
+- Every handler and every callback of the service is given the time: `on_configure`, `on_replay_start`, the steps and the done and item functions of a caller end with `uint64_t now_ms`, the
+  time of the call into the runtime that led to it (`tpp_link_now_ms`, ABI 1.2). The device keeps the clock hook `device_config.now_ms` only to sample the temperature and to start its uptime.
+- The calls of a host take `deadline_ms` (0 is the default of the method) and give the call id (`uint32_t *call_id`, NULL when not wanted); each method has `thermo_link_cancel_replay_readings(svc, call_id, now_ms)`
+  (and `_configure_reporting`), which runs the done function with CANCELLED inside the call. The deadline phase of the host test uses a 1.5 s deadline, not the 10 s of the method.
 - The generated header includes `acme/thermo/v1/thermo.pb.h`, which the user must write by hand or generate with nanopb; nothing in the generator's output says the names of the `_enc` and `_dec` functions (they are
   free: the `*_CODEC` macros take them).
 - `thermo_link_serve_*` refuses a second serve of one member, so a function that sets up a device twice in one program must start from a zeroed service object.
-- A send that says `WOULD_BLOCK` has no wake-up of its own: the credit arrives as a GRANT inside a step, and the loop only learns it by trying again. `device_turn` therefore asks the loop to
-  come back within 20 ms while a replay runs (`TPP_LINK_EV_CAN_SEND` reaches the application's hook, but the generated API offers no way to wait for it).
-- `thermo_link_fail_replay_readings` and the other `fail_` functions take a status where 0 means INVALID_ARGUMENT (the header says so); a handler that passes a status it got from another call (the `failed`
-  step) must not pass 0, so `on_replay_failed` changes it to INTERNAL.
+- A send that says `WOULD_BLOCK` is told when it can send again: the `ready` step of a served stream (and the `ready` callback of a caller's request stream) runs once from `thermo_link_poll`
+  after `TPP_LINK_EV_CAN_SEND`, and never when no send was refused. A publish that finds no room has no ready step (a topic has no credit; its room is a queue slot), so `device_turn` still comes back within 20 ms while a reading is unsent.
+- `thermo_link_fail_replay_readings` and the other `fail_` functions refuse a status of 0: nothing is sent and the result is `TPP_LINK_E_INVALID_ARGUMENT` (the call stays open, so a handler cannot end a call with OK through `fail_`).
+  A handler that passes a status it got from another call (the `failed` step) must not pass 0, so `on_replay_failed` changes it to INTERNAL.
 - The generated service files do not test `TPP_LINK_STREAMING`: they are for builds with streaming on, which is why the targets that hold them need the option (`needs_features`). A build with
   `--//link:streaming=false` of a proto that has no stream is not covered by this example.

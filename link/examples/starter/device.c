@@ -1,11 +1,12 @@
-/* The device of device.h. No platform call: the clock, the temperature and the notes are the hooks of device_config. */
+/* The device of device.h. No platform call: the clock, the temperature and the notes are the hooks of device_config. The handlers of the service are given the time (now_ms); the
+   replay is sent from its start step and from its ready step, which the service runs after a send that found no room: no turn retries it. */
 #include "device.h"
 
 #include <string.h>
 
 #include "link.table.h"
 
-#define CALL_SLACK_MS 20u   /* how soon to come back while a send or a publish waits for room */
+#define CALL_SLACK_MS 20u   /* how soon to come back while a publish waits for room, or the transport is not ready */
 #define STREAM_WINDOW 2u
 #define SLOTS_RX_TX 2u
 #define MAX_CALLS 4u
@@ -33,30 +34,31 @@ static void note(const device *d, uint32_t kind, int64_t a, int64_t b) {
 }
 
 /* ConfigureReporting: the interval in use is the one asked for, 100 ms at least; none or more than 60 s is INVALID_ARGUMENT. A reply that cannot be queued is BUSY: sent again. */
-static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ConfigureReportingRequest *req) {
+static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ConfigureReportingRequest *req, uint64_t now_ms) {
     device *d = (device *)user;
     uint64_t asked = duration_ms(&req->interval), use = asked < DEVICE_MIN_INTERVAL_MS ? DEVICE_MIN_INTERVAL_MS : asked;
     acme_thermo_v1_ConfigureReportingResponse rep;
     int refused = asked == 0u || use > DEVICE_MAX_INTERVAL_MS;
     memset(&rep, 0, sizeof rep);
     rep.interval = duration_of_ms(use);
-    if (thermo_link_reply_configure_reporting(cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_of(d)) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
+    if (thermo_link_reply_configure_reporting(cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_ms) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
     if (refused) {
         note(d, DEVICE_NOTE_CONFIGURE_REFUSED, (int64_t)asked, 0);
         return TPP_LINK_OK;
     }
     d->interval_ms = (uint32_t)use;
-    d->next_ms = now_of(d) + use;   /* the new interval counts from the answer */
+    d->next_ms = now_ms + use;   /* the new interval counts from the answer */
     note(d, DEVICE_NOTE_CONFIGURED, (int64_t)asked, (int64_t)use);
     return TPP_LINK_OK;
 }
 
 /* ReplayReadings, start: the count must be 1..60; one replay at a time (BUSY: the host sends the request again). The readings are copied, oldest first. */
-static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req) {
+static void replay_pump(device *d, uint64_t now);
+static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req, uint64_t now_ms) {
     device *d = (device *)user;
     uint32_t held = d->total < DEVICE_RING ? d->total : DEVICE_RING, n;
     if (req->count < 1 || req->count > (int32_t)DEVICE_RING) {   /* the proto says 1..60: refused from inside the start step */
-        if (thermo_link_fail_replay_readings(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, now_of(d)) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
+        if (thermo_link_fail_replay_readings(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, now_ms) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
         note(d, DEVICE_NOTE_REPLAY_REFUSED, req->count, 0);
         return TPP_LINK_OK;
     }
@@ -68,26 +70,35 @@ static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const
     d->replay.end = n;
     d->replay.active = 1;
     note(d, DEVICE_NOTE_REPLAY_STARTED, req->count, n);
+    replay_pump(d, now_ms);   /* as many items as the credit allows; the ready step sends the rest */
     return TPP_LINK_OK;
 }
 
 /* A reply item or a grant failed for the host: the call is ended with that status, and the state is free. */
-static void on_replay_failed(void *user, const thermo_link_call_ctx *cx, int32_t status) {
+static void on_replay_failed(void *user, const thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     device *d = (device *)user;
-    (void)thermo_link_fail_replay_readings(cx, status == 0 ? TPP_LINK_STATUS_INTERNAL : status, now_of(d));
+    (void)thermo_link_fail_replay_readings(cx, status == 0 ? TPP_LINK_STATUS_INTERNAL : status, now_ms);
     d->replay.active = 0;
     note(d, DEVICE_NOTE_REPLAY_ENDED, status, 0);
 }
 
 /* The call ended without the device (cancelled, deadline passed, session lost): free the state, or every later request is BUSY. */
-static void on_replay_ended(void *user, const thermo_link_call_ctx *cx, int32_t status) {
+static void on_replay_ended(void *user, const thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     device *d = (device *)user;
     (void)cx;
+    (void)now_ms;
     d->replay.active = 0;
     note(d, DEVICE_NOTE_REPLAY_ENDED, status, 0);
 }
 
-static const thermo_link_replay_readings_steps g_steps = {.start = on_replay_start, .failed = on_replay_failed, .ended = on_replay_ended};
+/* The host has room again after a send that found none: goes on with the replay. */
+static void on_replay_ready(void *user, const thermo_link_call_ctx *cx, uint64_t now_ms) {
+    device *d = (device *)user;
+    (void)cx;
+    if (d->replay.active) replay_pump(d, now_ms);
+}
+
+static const thermo_link_replay_readings_steps g_steps = {.start = on_replay_start, .failed = on_replay_failed, .ended = on_replay_ended, .ready = on_replay_ready};
 
 int32_t device_setup(device *d, const device_config *cfg, tpp_link_config *link_cfg) {
     int32_t rc;
@@ -139,7 +150,7 @@ static void publish(device *d, uint64_t now) {
     if (rc == TPP_LINK_OK) note(d, DEVICE_NOTE_PUBLISHED, (int64_t)d->total - 1, pr.reading.centi_celsius);
 }
 
-/* Sends the items of the replay until the host has no room (WOULD_BLOCK: the next turn goes on), then ends the call with OK. NOT_FOUND from either is the end of the call. */
+/* Sends the items of the replay until the host has no room (WOULD_BLOCK: the ready step goes on), then ends the call with OK. NOT_FOUND from either is the end of the call. */
 static void replay_pump(device *d, uint64_t now) {
     int32_t rc = TPP_LINK_OK;
     while (d->replay.at < d->replay.end) {
@@ -170,10 +181,9 @@ int32_t device_turn(device *d, uint64_t *wake_ms) {
     now = now_of(d);
     sample(d, now);
     publish(d, now);
-    if (d->replay.active) replay_pump(d, now);
     rc = tpp_link_conn_step(d->conn, now_of(d), &next);
     wake = next < d->next_ms ? next : d->next_ms;
-    if ((d->replay.active || d->unsent) && wake > now + CALL_SLACK_MS) wake = now + CALL_SLACK_MS;
+    if (d->unsent && wake > now + CALL_SLACK_MS) wake = now + CALL_SLACK_MS;
     *wake_ms = wake;
     return rc;
 }
