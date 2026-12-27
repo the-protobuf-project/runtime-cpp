@@ -26,17 +26,17 @@ and `ReplayReadings`, and the same bytes for every message (the C++ codec writes
 
 - *Toolchain.* The C device needs a C11 compiler and nothing else. The C++ device needs C++20 (`<span>`, concepts, designated initialisers) with exceptions and RTTI off: the GCC 15 of ESP-IDF 6.1 builds it, an older
   vendor toolchain may not. If your project has no C++ runtime or no C++ compiler, take C.
-- *Size.* Measured with `build.sh` (ESP-IDF 6.1.0, `xtensa-esp32s3-elf-gcc` 15.2.0, bytes, one run, same tree, never flashed): the code is the same size to within 0.2 percent, and the C++ device needs less static RAM,
+- *Size.* Measured with `build.sh` (ESP-IDF 6.1.0, `xtensa-esp32s3-elf-gcc` 15.2.0, bytes, one run of 2026-12-27 on runtime-cpp commit 9c2d259, never flashed): the code is the same size to within 0.3 percent, and the C++ device needs less static RAM,
   because `Storage<kLimits>` is sized from the limits at compile time where the C device gives the link 8,192 bytes.
 
   | Project | text | data | Static RAM | Of which Link | Image (`elf2image`) |
   | --- | --- | --- | --- | --- | --- |
   | `starter-bluetooth-c` | 364,943 | 90,228 | 32,652 | 28,422 | 455,280 |
-  | `starter-bluetooth-cpp` | 365,779 | 90,056 | 29,708 | 26,101 | 455,760 |
+  | `starter-bluetooth-cpp` | 365,831 | 90,056 | 29,756 | 26,101 | 456,000 |
   | `starter-udp-c` | 641,496 | 125,604 | 49,360 | 24,668 | 751,920 |
-  | `starter-udp-cpp` | 642,572 | 125,432 | 43,648 | 22,494 | 752,640 |
+  | `starter-udp-cpp` | 642,628 | 125,432 | 43,696 | 22,494 | 752,880 |
 
-  The text of the two C++ rows is from a later run (the replay sent from `Step::Ready` instead of every turn added 188 bytes); their image column is from the first run and is about that much smaller than a new one. The C table under [Build for the ESP32-S3](#build-for-the-esp32-s3) is from an earlier run of the core and differs by a few hundred bytes. The Wi-Fi and Bluetooth stacks are most of every image.
+  The Wi-Fi and Bluetooth stacks are most of every image. The size table under [Build for the ESP32-S3](#build-for-the-esp32-s3) has the C rows of the same run.
 - *What the C++ layer adds.* Typed ports: the generated `Thermometer` gives `PublishReading().Send(T, now)`, `ConfigureReporting().Serve(handler)` and `ReplayReadings().Serve(handler)`, a handler has the types
   of the proto, and the side that the role does not have is a compile error. One handler with a `Step` (`Start`, `Failed`, `Ended`, `Ready`) for a stream in place of a struct of callbacks; the C++ replay, like the C one, is sent from `Start` and `Ready` and no loop polls for it (a publish that found no room is still tried again at the next turn, within 20 ms: a topic has no credit and so no `Ready`). No clock in the handlers and
   sends: the link keeps the time of its latest entry point. Kept replies in the link (`Limits::parked`, 2 for the starter: 44 bytes each on a 32-bit target, so that a unary reply and the end of the replay can wait together): a reply that the core refuses for the position of the channel is kept and sent at the next `CanSend`, where
@@ -195,12 +195,12 @@ bash link/platforms/boards/esp32s3/build.sh OUTPUT_DIRECTORY    # outside the re
 
 On your own machine, with ESP-IDF set up: `cd link/examples/starter/esp32s3 && idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" set-target esp32s3 build`, and `idf.py menuconfig` for the SSID.
 
-Size, built by `build.sh` with ESP-IDF 6.1.0 and `xtensa-esp32s3-elf-gcc` 15.2.0 (bytes; "static RAM" is data, bss and the reserved stacks and heap; "of which Link" is the input sections of `libtpp_link*.a`):
+Size, built by `build.sh` on 2026-12-27 from runtime-cpp commit 9c2d259 with ESP-IDF 6.1.0 and `xtensa-esp32s3-elf-gcc` 15.2.0 (bytes; "static RAM" is data, bss and the reserved stacks and heap; "of which Link" is the input sections of `libtpp_link*.a`):
 
 | Project | text | data | Static RAM | Of which Link | Image (`elf2image`) |
 | --- | --- | --- | --- | --- | --- |
-| `starter-bluetooth-c` | 364,083 | 90,228 | 32,316 | 28,394 | 454,432 |
-| `starter-udp-c` | 640,616 | 125,588 | 49,040 | 24,640 | 751,024 |
+| `starter-bluetooth-c` | 364,943 | 90,228 | 32,652 | 28,422 | 455,280 |
+| `starter-udp-c` | 641,496 | 125,604 | 49,360 | 24,668 | 751,920 |
 
 The images were compiled and linked and never flashed: no board was attached. The static RAM includes 8,192 bytes for the link (it needs 2,088 over UDP and 4,696 over Bluetooth, from
 `tpp_link_conn_memory_size` and `tpp_link_bluetooth_memory_size`) and 3,432 for the device. The main task has 8 KB of stack.
