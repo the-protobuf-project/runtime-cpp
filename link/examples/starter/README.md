@@ -2,14 +2,14 @@
 
 The device side of the starter service [`acme.thermo.v1.Thermometer`](https://github.com/the-protobuf-project/link/tree/main/examples/starter): from the proto to a running device, as a
 program on a computer and as an ESP32-S3 firmware. The device keeps a ring of its last 60 readings, publishes one every interval (topic `PublishReading`), serves
-`ConfigureReporting` (a call that sets the interval) and serves `ReplayReadings` (a server stream that sends the ring, oldest first). It is C11, with no heap. Copy this folder when
+`ConfigureReporting` (a call that sets the interval) and serves `ReplayReadings` (a server stream that sends the ring, oldest first). It is C11, with no heap. The messages and their codecs are [nanopb](#nanopb)'s (zlib licence, not part of this repository). Copy this folder when
 you start a service of your own: [what to change](#your-own-service) is at the end.
 
 ## C or C++
 
 The starter has two devices for the one proto: the C device of this folder (`device.c`) and the C++ device of [`cpp/`](cpp) (`cpp/device.hpp`). Both are the same program in the sense that matters
 to a host: the same service `acme.thermo.v1.Thermometer`, the same table (3 names, digest `0xf96d1da9`, schema digest `0x2dd3c53d`), the same ring of 60 readings, the same bounds and answers of `ConfigureReporting`
-and `ReplayReadings`, and the same bytes for every message (the C++ codec writes what `pbc.c` writes; `cpp/codec_test.cc` checks it against `protoc --encode`). One host serves both: the C host
+and `ReplayReadings`, and the same bytes for every message (both devices use nanopb's messages and the adapter's codecs; `cpp/codec_test.cc` checks the bytes against what `protoc --encode` writes). One host serves both: the C host
 (`starter_host_test`) and the Kotlin host of runtime-kotlin pass against either, with the same script (`run_computer_test.sh`, `run_starter_cross.sh`) and the same `device: ...` lines.
 
 | | C device | C++ device |
@@ -17,7 +17,7 @@ and `ReplayReadings`, and the same bytes for every message (the C++ codec writes
 | Folder | this one | [`cpp/`](cpp) |
 | Language | C11, no heap | C++20, no heap, no exceptions, no RTTI |
 | Generated files (`api=service`) | `thermo.service.c` and `.h`, `link.table.c` and `.h` (target `c`) | `thermo.service.hpp`, `link.table.hpp` (target `cpp`), as copies with `.golden` |
-| Messages and codec | `acme/thermo/v1/thermo.pb.h`, `pbc.c`: tables of fields | `cpp/acme/thermo/v1/thermo.pb.h`, `cpp/codec.hpp`: `CodecFor<T>` |
+| Messages and codec | nanopb's `thermo.pb.h` (copy in `golden/starter_nanopb/`), `codecs.h`: `TPP_LINK_NANOPB_DEFINE` | the same messages, `cpp/payload.hpp`: aliases and `TPP_LINK_NANOPB_CODEC_FOR` (`CodecFor<T>`) |
 | The device | `device.c` over `thermo_link_*` functions | `cpp/device.hpp` over `Thermometer::Use(...)` and its ports |
 | Program on a computer | `starter_device` | `starter_device_cpp` |
 | Firmware | [`esp32s3/`](esp32s3) | [`cpp/esp32s3/`](cpp/esp32s3) |
@@ -26,17 +26,25 @@ and `ReplayReadings`, and the same bytes for every message (the C++ codec writes
 
 - *Toolchain.* The C device needs a C11 compiler and nothing else. The C++ device needs C++20 (`<span>`, concepts, designated initialisers) with exceptions and RTTI off: the GCC 15 of ESP-IDF 6.1 builds it, an older
   vendor toolchain may not. If your project has no C++ runtime or no C++ compiler, take C.
-- *Size.* Measured with `build.sh` (ESP-IDF 6.1.0, `xtensa-esp32s3-elf-gcc` 15.2.0, bytes, one run of 2026-12-27 on runtime-cpp commit 9c2d259, never flashed): the code is the same size to within 0.3 percent, and the C++ device needs less static RAM,
-  because `Storage<kLimits>` is sized from the limits at compile time where the C device gives the link 8,192 bytes.
+- *Size.* Measured with `build.sh` (ESP-IDF 6.1.0, `xtensa-esp32s3-elf-gcc` 15.2.0, bytes, never flashed, images by `esptool elf2image`): the code is the same size to within 0.2 percent, and the C++ device needs less static RAM,
+  because `Storage<kLimits>` is sized from the limits at compile time where the C device gives the link 8,192 bytes. Each project is in two rows: the codec by hand (`pbc.c` and `codec.hpp`, runtime-cpp commit 9c2d259, measured on
+  2026-12-27) and nanopb (commit f3e7203, the same day, `verify-boards.sh` as above):
 
-  | Project | text | data | Static RAM | Of which Link | Image (`elf2image`) |
-  | --- | --- | --- | --- | --- | --- |
-  | `starter-bluetooth-c` | 364,943 | 90,228 | 32,652 | 28,422 | 455,280 |
-  | `starter-bluetooth-cpp` | 365,831 | 90,056 | 29,756 | 26,101 | 456,000 |
-  | `starter-udp-c` | 641,496 | 125,604 | 49,360 | 24,668 | 751,920 |
-  | `starter-udp-cpp` | 642,628 | 125,432 | 43,696 | 22,494 | 752,880 |
+  | Project | Codec | text | data | Static RAM | Of which Link | Image (`elf2image`) |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | `starter-bluetooth-c` | by hand | 364,943 | 90,228 | 32,652 | 28,422 | 455,280 |
+  | | nanopb | 370,799 | 90,956 | 32,652 | 28,422 | 461,872 |
+  | `starter-bluetooth-cpp` | by hand | 365,831 | 90,056 | 29,756 | 26,101 | 456,000 |
+  | | nanopb | 371,439 | 90,912 | 29,756 | 26,101 | 462,464 |
+  | `starter-udp-c` | by hand | 641,496 | 125,604 | 49,360 | 24,668 | 751,920 |
+  | | nanopb | 647,232 | 126,324 | 49,360 | 24,668 | 758,368 |
+  | `starter-udp-cpp` | by hand | 642,628 | 125,432 | 43,696 | 22,494 | 752,880 |
+  | | nanopb | 648,132 | 126,280 | 43,696 | 22,494 | 759,232 |
 
-  The Wi-Fi and Bluetooth stacks are most of every image. The size table under [Build for the ESP32-S3](#build-for-the-esp32-s3) has the C rows of the same run.
+  nanopb adds 6,352 to 6,592 bytes to an image. Of that, **nanopb's own library** (`pb_common`, `pb_encode`, `pb_decode`, what the linker kept) is 6,074 bytes over Bluetooth and 6,070 over UDP, 92 to 96 percent of the growth; its two generated
+  message files (`thermo.pb.c`, `duration.pb.c`) are 300; what is left of text plus data, between -18 and +210 bytes, is the adapter's code and the `has_` flags, less the 759 bytes of the hand-written `pbc.c` (as an object file, before the linker dropped what was unused).
+  Static RAM does not change: nanopb has none of its own, and the `has_` flag of a nested message fits in the padding of the struct (a `Reading` is 24 bytes on the ESP32-S3 either way). "Of which Link" counts only `libtpp_link*.a`, so it does not move.
+  The stack that `pb_encode` and `pb_decode` use was not measured. The Wi-Fi and Bluetooth stacks are most of every image. The size table under [Build for the ESP32-S3](#build-for-the-esp32-s3) has the C rows of the same run.
 - *What the C++ layer adds.* Typed ports: the generated `Thermometer` gives `PublishReading().Send(T, now)`, `ConfigureReporting().Serve(handler)` and `ReplayReadings().Serve(handler)`, a handler has the types
   of the proto, and the side that the role does not have is a compile error. One handler with a `Step` (`Start`, `Failed`, `Ended`, `Ready`) for a stream in place of a struct of callbacks; the C++ replay, like the C one, is sent from `Start` and `Ready` and no loop polls for it (a publish that found no room is still tried again at the next turn, within 20 ms: a topic has no credit and so no `Ready`). No clock in the handlers and
   sends: the link keeps the time of its latest entry point. Kept replies in the link (`Limits::parked`, 2 for the starter: 44 bytes each on a 32-bit target, so that a unary reply and the end of the replay can wait together): a reply that the core refuses for the position of the channel is kept and sent at the next `CanSend`, where
@@ -54,17 +62,40 @@ bazelisk test //link/examples/starter:computer_test //link/examples/starter/cpp:
 bazelisk test //link/examples/starter:cross_test //link/examples/starter/cpp:cross_test         # the Kotlin host against each device (the jar: see below)
 ```
 
-**Build and run, on the ESP32-S3** (ESP-IDF 6 set up; Bluetooth is the default, UDP over Wi-Fi is the second file, the SSID and the peer are set in `idf.py menuconfig`):
+**Build and run, on the ESP32-S3** (ESP-IDF 6 set up and the folder of nanopb in `TPP_NANOPB_DIR`; Bluetooth is the default, UDP over Wi-Fi is the second file, the SSID and the peer are set in `idf.py menuconfig`):
 
 ```sh
-(cd link/examples/starter/esp32s3     && idf.py set-target esp32s3 build)    # C, Bluetooth; add -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" for UDP
-(cd link/examples/starter/cpp/esp32s3 && idf.py set-target esp32s3 build)    # C++, the same two choices
-bash link/platforms/boards/esp32s3/build.sh OUTPUT_DIRECTORY                  # all four, offline: starter-{bluetooth,udp}-{c,cpp}
+(cd link/examples/starter/esp32s3     && idf.py -DTPP_NANOPB_DIR=/path/to/nanopb set-target esp32s3 build)    # C, Bluetooth; add -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" for UDP
+(cd link/examples/starter/cpp/esp32s3 && idf.py -DTPP_NANOPB_DIR=/path/to/nanopb set-target esp32s3 build)    # C++, the same two choices
+TPP_NANOPB_DIR=/path/to/nanopb bash link/platforms/boards/esp32s3/build.sh OUTPUT_DIRECTORY   # all four, offline: starter-{bluetooth,udp}-{c,cpp}
 ```
 
 **What a host can see of the difference.** Nothing that a host of the starter reads. The banner line says `starter_device_cpp (C++, runtime-cpp)`; the uptime of a reading counts from the start of the
 device in `Start`, a few milliseconds after the C device's `device_setup`; and the two answer a collision of simultaneous calls differently, as above (no test makes one). The refusals carry
 no payload in either device. The tests of both pass with the same expectations.
+
+## nanopb
+
+The two devices and the C host use [nanopb](https://github.com/nanopb/nanopb) for the messages and the wire format, through the nanopb adapter of this repository (`link/adapters/nanopb`, which turns nanopb's `pb_encode` and `pb_decode` into the
+`tpp_link_codec` of C and the `CodecFor<T>` of C++).
+
+| | |
+| --- | --- |
+| Version | 0.4.9.3 tested (commit 93550bb52a62) |
+| Licence | zlib |
+| In this repository? | No. It is not vendored, no file of nanopb is copied here, and nothing is downloaded: each build is given the folder of a checkout. What is here is what nanopb's generator wrote for `thermo.proto` (`golden/starter_nanopb/`), which is generated code, not the library |
+| Bazel | the line `common --repo_env=TPP_NANOPB_DIR=/path/to/nanopb` in the ignored `user.bazelrc` of this checkout (or `--repo_env=TPP_NANOPB_DIR=...` on the command line) |
+| ESP-IDF | `TPP_NANOPB_DIR`, as an environment variable or as `idf.py -DTPP_NANOPB_DIR=/path/to/nanopb`; `build.sh` takes the variable, or else the folder that `user.bazelrc` gives Bazel, so one setting serves both |
+| Not given | Bazel skips the targets that need it and says so (below); a project of the board fails at CMake with a message that names nanopb, its licence and its source |
+
+**Without a nanopb folder** `bazelisk test //...` still passes, with the message "starter: nanopb SKIPPED, no nanopb folder was given ...". These do not run: `//link/examples/starter:computer_test` and `:cross_test`, `//link/examples/starter/cpp:computer_test`,
+`:cross_test`, `:codec_test` and `:replay_stall_test`, and the programs, the host and the libraries under them. These still run: `device_golden_test` and `host_golden_test` of the two folders (the generated service files) and `nanopb_golden_test` (the copies of
+nanopb's files against the golden files of the adapter, and the options file against the plugin's), and `nanopb_skipped_test`, which prints what was skipped. The adapter's own tests are skipped the same way (`//link/adapters/nanopb:skipped_test`).
+
+**What the code does with nanopb's structs.** nanopb makes a C struct for each message, with C names (`acme_thermo_v1_Reading`). A nested message of proto3 has a flag `has_NAME`: the encoder writes the field only when the flag is true, and the decoder sets it. The
+devices and the host set it on every nested message they send (`has_reading`, `has_interval`, `has_uptime`), so the bytes are those of the codec by hand, which always wrote a nested message. `codecs.h` holds the lines that fill the generated `thermo_link_codecs` with the
+adapter's codecs, `duration.h` the `Duration` helpers, and `cpp/payload.hpp` the C++ aliases (`acme::thermo::v1::Reading` for `acme_thermo_v1_Reading`) and the `CodecFor<T>` lines. The steps from the proto to these files, with every command, are in
+[`docs/nanopb.md`](https://github.com/the-protobuf-project/link/blob/main/docs/nanopb.md) of the link repository.
 
 ## The files
 
@@ -72,8 +103,12 @@ no payload in either device. The tests of both pass with the same expectations.
 | --- | --- |
 | `golden/starter_device/`, `golden/starter_host/` | The files that `protoc-gen-link` writes for the starter, one run for each role, as copies with the suffix `.golden`: the service API (`thermo.service.h` and `.c`), the flat layer under it (`thermo.link.h` and `.c`, which the programs do not use) and the table unit (`link.table.h` and `.c`). Not hand-written; the suffix keeps them out of the 200-line limit, and `golden.bzl` gives them their real names for the compiler |
 | `golden_test.sh` | The test that fails when a copy differs from the golden file of the plugin in the link checkout next to this repository (and prints the `cp` that fixes it) |
-| `pbc.h`, `pbc.c` | A small protobuf codec by hand: a message is a table of fields (number, kind, offset in the C struct); wire format of proto3, bounded, no heap |
-| `acme/thermo/v1/thermo.pb.h` | The messages of `thermo.proto` as C structs, with their tables and the `_enc` and `_dec` functions that the generated `*_CODEC` macros take. It is nanopb's place: the generated header includes it by this name |
+| `golden/starter_nanopb/` | What nanopb's generator writes for the starter, as copies with the suffix `.golden`: `acme/thermo/v1/thermo.pb.h` and `.c` (the messages), `google/protobuf/duration.pb.h` and `.c`, and `acme/thermo/v1/thermo.options` (the options file that `protoc-gen-link` writes with `target=nanopb`; it has only comments, because no message of the starter has a string, bytes or repeated field). The generated service header includes `acme/thermo/v1/thermo.pb.h` by this name; `nanopb.bzl` gives the copies their real names. Shared by the C and the C++ device |
+| `nanopb_golden_test.sh` | The test that fails when a copy of nanopb's files differs from the golden file of the same name in `link/adapters/nanopb/tests/golden/starter`, or the options copy from the plugin's golden file in the link checkout |
+| `regen_nanopb.sh` | Runs nanopb's generator again and compares its files with the copies, byte for byte: `regen_nanopb.sh NANOPB_DIR PYTHON` (`--update` replaces the copies; without the folder and the python it says SKIPPED and compares nothing) |
+| `nanopb.bzl`, `nanopb_skipped.sh` | The Bazel side: the copies, the library `:payloads`, `nanopb_golden_test`, and the skip when no nanopb folder is given |
+| `codecs.h` | The lines that join the generated service API to nanopb: `TPP_LINK_NANOPB_DEFINE` for each of the five payload types and the `thermo_link_codecs` struct, for `device.c` and `host_link.c` |
+| `duration.h` | `duration_ms` and `duration_of_ms` over nanopb's `google_protobuf_Duration` |
 | `device.h`, `device.c` | The device: the ring, the publishing, the two served members. It calls no platform function: the clock, the temperature and the notes are hooks in `device_config` |
 | `ramp.h`, `ramp.c` | The temperature source of both builds: a deterministic ramp from 10.00 degrees upward |
 | `report.h`, `report.c` | The lines of the transcript (`device: ...`): the application's own event hook and the hook of the device's notes |
@@ -81,7 +116,7 @@ no payload in either device. The tests of both pass with the same expectations.
 | `host.h`, `host_link.c`, `host_phases.c`, `host_test.c` | `starter_host_test`, a host in C (from the `starter_host` copies) that checks the device phase by phase |
 | `run_computer_test.sh` | `computer_test`: the device and the C host over UDP, no Kotlin |
 | `run_starter_cross.sh` | `cross_test`: the device and the Kotlin host of runtime-kotlin over UDP |
-| `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig and the two `sdkconfig` files |
+| `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig, the two `sdkconfig` files and `nanopb.cmake` (the nanopb folder, for this project and for `cpp/esp32s3`) |
 | `BUILD.bazel`, `golden.bzl` | The targets |
 
 ## What the device does
@@ -112,9 +147,16 @@ Copy each file of `/tmp/gen/ROLE` into `golden/starter_ROLE/` with the suffix `.
 These are the files of the cases `starter_device` and `starter_host` of the plugin (`plugin/tests/cases`), and the copies here were checked equal to a fresh run of the commands above.
 `device_golden_test` and `host_golden_test` compare them with the golden files; without the link checkout they print a note and pass.
 
+The nanopb files are made from the same proto, with the plugin's options file, by `regen_nanopb.sh` (it needs the nanopb folder and a python with the `protobuf` package; `docs/nanopb.md` of link has the commands one by one):
+
+```sh
+regen_nanopb=link/examples/starter/regen_nanopb.sh
+TPP_LINK_PLUGIN=<the plugin's target/release>/protoc-gen-link $regen_nanopb NANOPB_DIR PYTHON   # PASS: the 4 files of nanopb and the options file equal their copies
+```
+
 ## Build and run on a computer
 
-From the root of this repository:
+Needs nanopb: put `common --repo_env=TPP_NANOPB_DIR=/path/to/nanopb` in `user.bazelrc` ([nanopb](#nanopb) above; without it the targets below are skipped). From the root of this repository:
 
 ```sh
 bazelisk build //link/examples/starter:starter_device
@@ -178,8 +220,9 @@ On 2026-12-27 it passed against the jar that was built that day (5 s). `--test_e
 
 ## Build for the ESP32-S3
 
-The project is [`esp32s3/`](esp32s3), an ESP-IDF 6 project that uses the Link component of the board (`link/platforms/boards/esp32s3/tpp_link`) and the sources of this folder: `device.c`,
-`pbc.c`, `ramp.c`, `report.c` and the generated service and table files, which `esp32s3/CMakeLists.txt` copies from `golden/starter_device` under their real names into the build
+The project is [`esp32s3/`](esp32s3), an ESP-IDF 6 project that uses the Link component of the board (`link/platforms/boards/esp32s3/tpp_link`), the nanopb component of the adapter (`link/adapters/nanopb`, which compiles nanopb's three
+files from the folder `TPP_NANOPB_DIR` names) and the sources of this folder: `device.c`, `ramp.c`, `report.c` and the generated service and table files, which `esp32s3/CMakeLists.txt` copies from `golden/starter_device`, and nanopb's `thermo.pb.c` and
+`duration.pb.c`, copied from `golden/starter_nanopb`, under their real names into the build
 directory. Only `main.c` (and `wifi.c` for Wi-Fi) is written for the board. The transport is a Kconfig choice ("Starter device" in menuconfig), the same sources for both:
 
 | Transport | Configuration | Credentials and addresses |
@@ -187,20 +230,20 @@ directory. Only `main.c` (and `wifi.c` for Wi-Fi) is written for the board. The 
 | Bluetooth (NimBLE, peripheral), the default | `sdkconfig.defaults` | `STARTER_NAME`, the name that the device advertises |
 | UDP over Wi-Fi (station) | `sdkconfig.defaults;sdkconfig.udp` | `STARTER_WIFI_SSID` and `STARTER_WIFI_PASSWORD` (kept in the `sdkconfig` of your build directory: do not commit it), `STARTER_PEER` (the host, `a.b.c.d:port`) and `STARTER_PORT` (the local port) |
 
-The repository's own build script builds both, offline, with no download (it needs the ESP-IDF, its Python, the Xtensa toolchain and cmake and ninja, named by the environment variables at the top of the script):
+The repository's own build script builds both, offline, with no download (it needs the ESP-IDF, its Python, the Xtensa toolchain and cmake and ninja, named by the environment variables at the top of the script, and the nanopb folder, `TPP_NANOPB_DIR`, or else the line of `user.bazelrc`; a missing folder fails the four starter rows with a message that says so):
 
 ```sh
-bash link/platforms/boards/esp32s3/build.sh OUTPUT_DIRECTORY    # outside the repository; rows starter-bluetooth-c and starter-udp-c, with the others
+TPP_NANOPB_DIR=/path/to/nanopb bash link/platforms/boards/esp32s3/build.sh OUTPUT_DIRECTORY    # outside the repository; rows starter-bluetooth-c and starter-udp-c, with the others
 ```
 
-On your own machine, with ESP-IDF set up: `cd link/examples/starter/esp32s3 && idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" set-target esp32s3 build`, and `idf.py menuconfig` for the SSID.
+On your own machine, with ESP-IDF set up: `cd link/examples/starter/esp32s3 && idf.py -DTPP_NANOPB_DIR=/path/to/nanopb -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" set-target esp32s3 build`, and `idf.py menuconfig` for the SSID (`idf.py` itself was not run: the script runs the same CMake files).
 
-Size, built by `build.sh` on 2026-12-27 from runtime-cpp commit 9c2d259 with ESP-IDF 6.1.0 and `xtensa-esp32s3-elf-gcc` 15.2.0 (bytes; "static RAM" is data, bss and the reserved stacks and heap; "of which Link" is the input sections of `libtpp_link*.a`):
+Size, built by `build.sh` on 2026-12-27 from runtime-cpp commit f3e7203 with ESP-IDF 6.1.0, `xtensa-esp32s3-elf-gcc` 15.2.0 and nanopb 0.4.9.3 (bytes; the rows of the codec by hand, and what nanopb adds, are under [C or C++](#c-or-c);  "static RAM" is data, bss and the reserved stacks and heap; "of which Link" is the input sections of `libtpp_link*.a`):
 
 | Project | text | data | Static RAM | Of which Link | Image (`elf2image`) |
 | --- | --- | --- | --- | --- | --- |
-| `starter-bluetooth-c` | 364,943 | 90,228 | 32,652 | 28,422 | 455,280 |
-| `starter-udp-c` | 641,496 | 125,604 | 49,360 | 24,668 | 751,920 |
+| `starter-bluetooth-c` | 370,799 | 90,956 | 32,652 | 28,422 | 461,872 |
+| `starter-udp-c` | 647,232 | 126,324 | 49,360 | 24,668 | 758,368 |
 
 The images were compiled and linked and never flashed: no board was attached. The static RAM includes 8,192 bytes for the link (it needs 2,088 over UDP and 4,696 over Bluetooth, from
 `tpp_link_conn_memory_size` and `tpp_link_bluetooth_memory_size`) and 3,432 for the device. The main task has 8 KB of stack.
@@ -209,9 +252,9 @@ The images were compiled and linked and never flashed: no board was attached. Th
 
 1. Write the proto and `link.yaml` as in the starter, lint them, and generate the C files for the role of the device and the role of the host (above).
 2. Copy the files to `golden/` with the suffix `.golden` (or drop the suffix and the golden test, if you keep generated files as they are). Change `_FILES` and the case names in `BUILD.bazel`.
-3. Write the payload header the generated header includes (`acme/thermo/v1/thermo.pb.h` here): the struct of each message and, for each, `NAME_enc` and `NAME_dec` in the form of `tpp_link_codec`.
-   With `pbc.h` that is one table of fields for each message (`PBC_MESSAGE_OF`); add a kind to `pbc.c` for a field type the starter does not have (bool, uint32, fixed32, a string). Or use nanopb's
-   output instead: the generated code only needs the types and the two functions.
+3. Make the payload header the generated header includes (`acme/thermo/v1/thermo.pb.h` here) with nanopb, from the proto and the options file that `protoc-gen-link` writes with `target=nanopb` (a string, bytes or repeated field needs a bound in
+   the proto for it): `docs/nanopb.md` of the link repository has the commands. Copy the files as `golden/starter_nanopb/PATH.golden` and fill the generated codecs struct with `TPP_LINK_NANOPB_DEFINE` and `TPP_LINK_NANOPB_CODEC` (`codecs.h`). The
+   generated code only needs the types and the two functions of each message, so a codec by hand (a table of fields, say) works as well, which is how this starter was written before.
 4. Rewrite `device.c`: the codecs struct, the handlers of the members your device serves (every handler answers with its `reply`, `send` and `finish` functions and returns OK, or BUSY when it did nothing),
    and the topics it publishes. Keep the order of the setup: the hook, `attach`, `fill`, connect, `use`, `serve`. Keep the loop: step, poll while it did something, tick, step.
 5. Free what a served stream holds in its `ended` step, and treat `NOT_FOUND` from `send` or `finish` as the end of the call.
@@ -225,8 +268,8 @@ Things that were awkward while writing this, each with the function that causes 
   time of the call into the runtime that led to it (`tpp_link_now_ms`, ABI 1.2). The device keeps the clock hook `device_config.now_ms` only to sample the temperature and to start its uptime.
 - The calls of a host take `deadline_ms` (0 is the default of the method) and give the call id (`uint32_t *call_id`, NULL when not wanted); each method has `thermo_link_cancel_replay_readings(svc, call_id, now_ms)`
   (and `_configure_reporting`), which runs the done function with CANCELLED inside the call. The deadline phase of the host test uses a 1.5 s deadline, not the 10 s of the method.
-- The generated header includes `acme/thermo/v1/thermo.pb.h`, which the user must write by hand or generate with nanopb; nothing in the generator's output says the names of the `_enc` and `_dec` functions (they are
-  free: the `*_CODEC` macros take them).
+- The generated header includes `acme/thermo/v1/thermo.pb.h`, which the user must write by hand or generate with nanopb (this starter does: `golden/starter_nanopb`). The generator's output does not name the encode and decode functions; the `*_CODEC` macros take
+  them, and the adapter's `TPP_LINK_NANOPB_DEFINE` makes them. A nested message of nanopb has a `has_` flag that the sender must set (see [nanopb](#nanopb)).
 - `thermo_link_serve_*` refuses a second serve of one member, so a function that sets up a device twice in one program must start from a zeroed service object.
 - A send that says `WOULD_BLOCK` is told when it can send again: the `ready` step of a served stream (and the `ready` callback of a caller's request stream) runs once from `thermo_link_poll`
   after `TPP_LINK_EV_CAN_SEND`, and never when no send was refused. A publish that finds no room has no ready step (a topic has no credit; its room is a queue slot), so `device_turn` still comes back within 20 ms while a reading is unsent.
