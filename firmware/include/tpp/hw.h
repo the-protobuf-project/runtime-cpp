@@ -1,0 +1,114 @@
+/**
+ * @file hw.h
+ * The hardware functions that a framework or the simulated chip gives to the firmware library (layer 2 of the firmware design: one C header, the same
+ * on every board). A hw implementation (hw/esp-idf, hw/sim, later hw/arduino, hw/pico, hw/zephyr) defines them; nothing above it names a framework.
+ *
+ * Every function returns 0 (TPP_LINK_OK) or one of Link's negative codes (TPP_LINK_E_*, tpp/link/codes.h): that header is the one thing hw takes
+ * from Link. A chip or a framework that cannot do a function answers UNSUPPORTED. Time and the wait are not here: they are Link's os layer
+ * (tpp_os_now_ms, tpp_os_signal_wait, tpp_os_signal_wake), used unchanged.
+ *
+ * Build 1 has these groups: pins, restart and reset reason, watchdog, retained block. LATER GROUPS, named and not designed here: analog
+ * (tpp_hw_adc_read_mv, tpp_hw_pwm_setup, tpp_hw_pwm_write), buses (tpp_hw_i2c_transfer, tpp_hw_spi_transfer), sleep (tpp_hw_sleep_allow,
+ * tpp_hw_sleep_deep), the store (tpp_hw_store_get, _put, _erase), random bytes, the identity area and the update group.
+ */
+#ifndef TPP_HW_H_
+#define TPP_HW_H_
+
+#include <stdint.h>
+
+#include "tpp/link/codes.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** The most bytes that tpp_hw_retained gives. */
+#define TPP_HW_RETAINED_MAX 512u
+
+/** How a pin is set up. */
+typedef enum tpp_hw_pin_mode {
+  TPP_HW_PIN_INPUT,             /**< An input with nothing pulling it. */
+  TPP_HW_PIN_INPUT_PULL_UP,     /**< An input pulled to high when nothing drives it. */
+  TPP_HW_PIN_INPUT_PULL_DOWN,   /**< An input pulled to low when nothing drives it. */
+  TPP_HW_PIN_OUTPUT,            /**< An output that drives high and low. */
+  TPP_HW_PIN_OUTPUT_OPEN_DRAIN  /**< An output that pulls low and lets go for high. */
+} tpp_hw_pin_mode;
+
+/** Which change of an input tpp_hw_pin_watch reports. */
+typedef enum tpp_hw_edge {
+  TPP_HW_EDGE_NONE,     /**< No change: stops the watch of the pin. */
+  TPP_HW_EDGE_RISING,   /**< From low to high. */
+  TPP_HW_EDGE_FALLING,  /**< From high to low. */
+  TPP_HW_EDGE_BOTH      /**< Either. */
+} tpp_hw_edge;
+
+/** Why the chip started, as the chip's own register says. */
+typedef enum tpp_hw_reset {
+  TPP_HW_RESET_POWER_ON,    /**< Power came on. */
+  TPP_HW_RESET_PIN,         /**< The reset pin was pulled. */
+  TPP_HW_RESET_SOFTWARE,    /**< tpp_hw_restart, or the framework's own restart. */
+  TPP_HW_RESET_WATCHDOG,    /**< A watchdog expired. */
+  TPP_HW_RESET_BROWNOUT,    /**< The supply fell too low. */
+  TPP_HW_RESET_WAKE,        /**< A wake from deep sleep. */
+  TPP_HW_RESET_CRASH,       /**< A panic or a fault. */
+  TPP_HW_RESET_UNKNOWN      /**< The chip does not say. */
+} tpp_hw_reset;
+
+/**
+ * What an interrupt calls to hand a record to the runner: the hw implementation passes back the ctx that tpp_hw_pin_watch was given, the what of the
+ * watch and one number (for a pin, the level it has now). It must be safe in an interrupt and never blocks. OK, or WOULD_BLOCK when the queue is full.
+ */
+typedef int32_t (*tpp_hw_post_fn)(void *ctx, uint32_t what, uint32_t value);
+
+/**
+ * Sets pin up in mode in one action. For an output, start_level (0 low, 1 high) is the level from this action on, so the pin never shows another
+ * level; an input ignores start_level. INVALID_ARGUMENT when the chip has no such pin, the mode is not one of tpp_hw_pin_mode, or an output gets a
+ * level that is neither 0 nor 1. UNSUPPORTED when the hardware cannot do the mode. Not from an interrupt.
+ */
+int32_t tpp_hw_pin_setup(uint32_t pin, tpp_hw_pin_mode mode, int32_t start_level);
+
+/** Drives an output pin to level (0 or 1). INVALID_ARGUMENT for a pin the chip lacks or another level; BAD_STATE when it is not an output yet. Interrupt-safe. */
+int32_t tpp_hw_pin_write(uint32_t pin, int32_t level);
+
+/** Reads the level of pin into *level (0 or 1; an output reads back what it drives). INVALID_ARGUMENT for a pin the chip lacks or a NULL level. Interrupt-safe. */
+int32_t tpp_hw_pin_read(uint32_t pin, int32_t *level);
+
+/**
+ * Makes each change of the input pin that edge names call post(ctx, what, level) from the interrupt, where level is the level read at the change. One watch
+ * for each pin; a second call replaces it, and TPP_HW_EDGE_NONE stops it. The interrupt never calls application code. BAD_STATE when pin is not an
+ * input yet; INVALID_ARGUMENT for a pin the chip lacks, an edge that is not listed, or a NULL post with an edge. Not from an interrupt.
+ */
+int32_t tpp_hw_pin_watch(uint32_t pin, tpp_hw_edge edge, uint32_t what, tpp_hw_post_fn post, void *ctx);
+
+/**
+ * Restarts the chip: the next start has the reason TPP_HW_RESET_SOFTWARE. It does not return when it works. UNSUPPORTED when the chip cannot. Only the
+ * simulated chip returns 0, after it has noted the request. Not from an interrupt.
+ */
+int32_t tpp_hw_restart(void);
+
+/** Writes into *reason why the chip started this time. INVALID_ARGUMENT for a NULL. Not from an interrupt. */
+int32_t tpp_hw_reset_reason(tpp_hw_reset *reason);
+
+/**
+ * Arms the watchdog, or arms it again with the new time: if tpp_hw_watchdog_feed is not called within timeout_ms the chip restarts with the reason
+ * TPP_HW_RESET_WATCHDOG. timeout_ms 0 stops it. UNSUPPORTED when the chip cannot stop it (the runner then never waits long) or when it has none.
+ * INVALID_ARGUMENT for a time the chip cannot count. Not from an interrupt.
+ */
+int32_t tpp_hw_watchdog_start(uint32_t timeout_ms);
+
+/** Starts the count again. BAD_STATE when the watchdog is not armed. Not from an interrupt. */
+int32_t tpp_hw_watchdog_feed(void);
+
+/**
+ * Gives the retained block: *block points to *size bytes (at least 64, at most TPP_HW_RETAINED_MAX, aligned to 8) of memory that keeps its bytes through
+ * a restart of any kind that the chip can, and through deep sleep. Its content after power on is undefined, and after a reset that the chip does not
+ * say it keeps, undefined too: the library puts a check value in it and trusts only a block that passes. The same memory every time. UNSUPPORTED when the
+ * chip has none. Not from an interrupt.
+ */
+int32_t tpp_hw_retained(void **block, uint32_t *size);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* TPP_HW_H_ */

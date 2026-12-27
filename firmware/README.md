@@ -1,0 +1,122 @@
+# firmware
+
+**The device side of an application: pins, a life of a few states, a safe value for every output, a crash loop rule, and one task that waits on the link.**
+
+`firmware` is a member of runtime-cpp. It sits on top of [`link`](../link) and is built for devices that run an application that a generator wrote. Link never includes it.
+It is **build 1**: what the first application, Blink, needs, with an interface that is meant to stay.
+
+> **Status: draft.** Everything here was compiled and tested **on a computer**, over a simulated chip and Link's memory transport. **Nothing has run on a board yet**,
+> and no implementation of `tpp/hw.h` for a real chip exists yet (it is the next piece of work). The times (safe after 5 s, watchdog 8 s, ...) are first values, not measured ones.
+
+## Layers
+
+| Layer | What | Where |
+| --- | --- | --- |
+| 1 | A hw implementation for one chip or framework | `hw/sim` (here); ESP-IDF comes next |
+| 2 | `tpp/hw.h`: C, 9 functions, returns 0 or a Link code | `include/tpp/hw.h` |
+| 3 | Parts: `Led`, `Button`. They call hw and know no runner and no Link | `include/tpp/firmware/parts.hpp` |
+| 4 | The library `tpp::fw`: runner, life, alarms, crash loop, application base | `include/tpp/firmware/`, `src/` |
+| 5 | The application (generated base, owner's class) | not here; `tests/lamp_app.hpp` shows the shape |
+
+Link stands beside: the runner owns a `tpp::link::Connection`, pumps it and waits on it. Time and the wait are Link's os layer and are used unchanged.
+
+## Layout
+
+```text
+include/tpp/hw.h               layer 2 (C11)
+include/tpp/firmware/api.h     #define TPP_FW_API 1: the number of the interface
+include/tpp/firmware.hpp       the one header an application includes
+include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, wiring, retained, hook
+src/                           the non-template code (7 files)
+hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
+tests/                         14 test programs, the rig, and tests/fixture (Link code of a small service)
+checks.conf                    what tools/check_headers.sh and check_no_alloc.sh read
+```
+
+## Build and test
+
+You need CMake 3.20 or newer, a C11 and a C++20 compiler. From the root of the repository:
+
+```sh
+cmake -S . -B build -DTPP_BUILD_TESTS=ON -DTPP_LINK_VECTORS_DIR=/path/to/link/vectors
+cmake --build build -j8
+ctest --test-dir build -R 'firmware|line_limit|doc_comments|members'
+```
+
+`TPP_LINK_VECTORS_DIR` is Link's own test vectors; without it Link prints a warning and skips those tests. The tests use googletest when it is installed, and else
+Link's small stand-in (`link/tests/minigtest`). The firmware tests need Link's host board (the posix os layer and the memory transport).
+
+With the sanitizers (the CMake build has no switch for them; `-fsanitize` goes into the flags):
+
+```sh
+cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS='-fsanitize=address,undefined' -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined'
+```
+
+Using it from another CMake project: `add_subdirectory(firmware)`, then link `tpp::firmware` and, for a test on a computer, `tpp::firmware_hw_sim`.
+A board links its own implementation of `tpp/hw.h` instead of `tpp::firmware_hw_sim`.
+
+## What it does
+
+**The runner** (`tpp::fw::Runner`) is one task. A round takes the posted records, runs the due alarms, pumps the Connection and then waits **once**, on the Link
+connection if its transport has a wait, else on one os signal. `post()` (from a task) and `post_from_isr()` (from an interrupt) hand a record over and wake it;
+a full queue drops the record and counts it (`dropped_posts()`). `once()` and `every()` set alarms. No heap, no recursion, no global constructor with an effect.
+
+**The life** is one state machine: `Boot` (0), `Check` (1), `LinkWait` (3), `Running` (4), `LinkLost` (5), `Safe` (7). The numbers are the health byte of the design
+and do not change; 2 (Unclaimed) and 6 (Updating) are for later builds. Boot goes to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to
+LinkLost, LinkLost to Running, and every state to Boot by a restart. Safe leaves only by a restart.
+
+**Safe values.** `Runner::boot()` is the first act of a device: every output of the wiring table is set up **at its safe level, in one action**, before a part or the
+application runs. Safe does the same and keeps it. After the link has been lost for `safe_after` (5 s), the outputs that **need the link** go to their safe level and stay
+there until the application sets them again.
+
+**The crash loop rule.** The reset reason and a 16-byte block with a check value live in the retained memory. A watchdog, brownout or crash restart adds one;
+a power-on or reset-pin start clears the count; a damaged block is a clean start. Three crashes with no 10 minutes of healthy running in between end in **Safe**: the
+parts and the application do not start, every output is safe, and the link still opens and **answers** (every command gets `UNIMPLEMENTED`). After one hour in Safe, or
+on `restart()`, the device restarts once with one try left.
+
+**Parts.** `Led` (a GPIO, active high or low, safe level from the wiring) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
+**Wiring** is a table of `tpp::fw::Wire{part, pin, role, safe, needs_link}`.
+
+## What an application base uses
+
+A generated base is "tables and bindings only". The names it uses, all in `tpp::fw` (see `tests/lamp_app.hpp`, written by hand as a generator would):
+
+| Name | Use |
+| --- | --- |
+| `AppBase<App>` | The base of the base. `bind_runner(conn, runner)` calls the optional `started()`, `link_up()`, `link_lost()` of the owner's class; `answer(reply, rep, call)` answers a method, or `UNIMPLEMENTED` when the device does not serve. |
+| `Runner`, `RunnerOptions` | `wire`, `add`, `attach`, `watch`, `start`, `once`, `every`, `post`, `run`. |
+| `Wire`, `Role`, `Active` | The wiring table; `needs_link` has no default, so a generator cannot leave it out. |
+| `Led`, `Button`, `Part` | The parts. |
+| `Hook<Arg>`, `Record` | A small callable kept in place (no heap), and what a post carries. |
+| `Life`, `LifeName` | The states. |
+
+A method the application does not have is simply not bound, so Link answers `UNIMPLEMENTED` itself.
+
+## hw.h
+
+| Function | What it does |
+| --- | --- |
+| `tpp_hw_pin_setup(pin, mode, start_level)` | Makes a pin an input (with or without a pull) or an output at `start_level`, in one action. |
+| `tpp_hw_pin_write(pin, level)` | Drives an output; safe from an interrupt. |
+| `tpp_hw_pin_read(pin, &level)` | Reads a pin; safe from an interrupt. |
+| `tpp_hw_pin_watch(pin, edge, what, post, ctx)` | An interrupt calls `post(ctx, what, level)` on the edge; `EDGE_NONE` stops it. |
+| `tpp_hw_restart()` | Restarts the chip; only the simulator returns. |
+| `tpp_hw_reset_reason(&reason)` | Why the chip started: power-on, pin, software, watchdog, brownout, wake, crash. |
+| `tpp_hw_watchdog_start(ms)` | Arms or re-arms the watchdog; 0 stops it (`UNSUPPORTED` when it cannot be stopped). |
+| `tpp_hw_watchdog_feed()` | Feeds it. |
+| `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
+
+Later groups, **named and not built**: analog (ADC, PWM), buses (I2C, SPI), sleep, the store, random bytes, identity, update.
+
+## Not in build 1
+
+- `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
+- Hold time and `max_hold`; the states Unclaimed and Updating; the standard device service, settings, the store, the log ring and the fault counters.
+- A board: there is no implementation of `tpp/hw.h` for a real chip here yet.
+
+## What the tests are, and are not
+
+14 programs run **on a computer**: alarms, post from another thread, every life move, safe values (Boot, Safe, `safe_after`), a restart in each state, the crash loop,
+a damaged block, the watchdog, the parts, and one end-to-end test over Link's memory transport with a small service (`tests/fixture`, made once by `protoc-gen-link` with
+`gen.sh`; refused: an unknown id, a payload too long, bad bytes, and a method the application lacks). They show the logic. They do not show timing on a chip, an interrupt
+on real silicon, or a real watchdog.

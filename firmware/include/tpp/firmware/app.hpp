@@ -1,0 +1,54 @@
+// app.hpp: what every application base has in common, written once, so that the base a generator writes for a product is tables and bindings only: the runner,
+// the optional member functions of the application that the base calls only if they exist, and the answer to a call that checks the life state first.
+#ifndef TPP_FIRMWARE_APP_HPP_
+#define TPP_FIRMWARE_APP_HPP_
+
+#include "tpp/firmware/runner.hpp"
+
+namespace tpp::fw {
+
+/// The base of a generated application base (BlinkApp, ...). App is the owner's class. It may have started(), link_up() and link_lost(); each is called if it exists.
+template <class App>
+class AppBase {
+ public:
+  /// The runner of this program, for alarms and posts; valid after bind_runner.
+  Runner& runner() { return *runner_; }
+
+ protected:
+  /// Joins the application to the runner and to the Connection: started() runs from Runner::start when Check ends, link_up() and link_lost() from the pump when the
+  /// session opens and when it is lost. Ok, or why the Connection could not be attached.
+  link::Status bind_runner(link::Connection conn, Runner& r) {
+    runner_ = &r;
+    App* app = static_cast<App*>(this);
+    r.on_start(Hook<std::uint64_t>([app](std::uint64_t) {
+      if constexpr (requires(App& a) { a.started(); }) app->started();
+    }));
+    r.on_link_up(Hook<std::uint64_t>([app](std::uint64_t) {
+      if constexpr (requires(App& a) { a.link_up(); }) app->link_up();
+    }));
+    r.on_link_lost(Hook<std::uint64_t>([app](std::uint64_t) {
+      if constexpr (requires(App& a) { a.link_lost(); }) app->link_lost();
+    }));
+    return r.attach(conn);
+  }
+
+  /// True when commands may be served now (the runner is Running). In Safe, and before the start, it is false.
+  bool serving() const { return runner_ != nullptr && runner_->serving(); }
+
+  /// The handler of one method, for a generated binding: runs call(rep), which fills rep and returns the Rpc of the call, and answers it. In a state that serves no
+  /// commands (Boot, Check, LinkWait, Safe) the method is not run and the answer is Unimplemented. The method has already run when Link refuses the reply, so
+  /// Link keeps it (Limits::parked); Busy comes back only when every place is full, and then the host sends the request again.
+  template <class Rep, class F>
+  link::Status answer(const link::Reply<Rep>& reply, Rep& rep, const F& call) {
+    const link::Rpc rc = serving() ? call(rep) : link::Rpc::Unimplemented;
+    const bool taken = rc == link::Rpc::Ok ? reply.ok(rep).ok() : reply.fail(rc).ok();
+    return taken ? link::Status(link::Status::Ok) : link::Status(link::Status::Busy);
+  }
+
+ private:
+  Runner* runner_ = nullptr;  ///< Set by bind_runner.
+};
+
+}  // namespace tpp::fw
+
+#endif  // TPP_FIRMWARE_APP_HPP_

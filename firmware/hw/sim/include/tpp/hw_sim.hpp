@@ -1,0 +1,85 @@
+// hw_sim.hpp: the simulated chip behind tpp/hw.h, for tests on a computer: pins with their levels and a log of every action, a reset reason and a retained block that
+// the test sets, a watchdog that the test can let expire, and a restart that the test sees. The functions of tpp/hw.h are defined in hw/sim; this header is how a test
+// looks at the chip and acts as the world around it. No heap, no clock (time belongs to the test), one chip per program, no thread safety except that
+// set_input may run on another thread than the code under test only when the test says so.
+#ifndef TPP_HW_SIM_HPP_
+#define TPP_HW_SIM_HPP_
+
+#include <cstddef>
+#include <cstdint>
+
+#include "tpp/hw.h"
+
+namespace tpp::fw::sim {
+
+inline constexpr std::uint32_t kPins = 32;        ///< Pins the simulated chip has: 0 to 31. Any other pin is refused.
+inline constexpr std::size_t kLogSize = 128;      ///< Actions the log holds; later ones are counted but not kept.
+inline constexpr std::int32_t kUnset = -1;        ///< The mode of a pin that was not set up since the chip started.
+
+/// What an action of the log was.
+enum class Kind : std::uint8_t {
+  Setup,  ///< tpp_hw_pin_setup: the pin was made an input or an output.
+  Write,  ///< tpp_hw_pin_write: an output was driven.
+};
+
+/// One action on a pin, as it was accepted.
+struct Action {
+  std::uint32_t pin = 0;   ///< The pin.
+  std::int32_t level = 0;  ///< The level an output was given; the level an input had when it was set up.
+  std::int32_t mode = 0;   ///< For a setup, the tpp_hw_pin_mode.
+  Kind kind = Kind::Setup; ///< Setup or write.
+};
+
+/// A new chip: no pin set up, an empty log, the reset reason POWER_ON, no restart asked, the watchdog off, a zero retained block of kRetainedSimSize bytes.
+void reset();
+/// The power goes and comes back: pins are at their reset state, the log is empty, the reason is POWER_ON, the watchdog is off, and the retained block holds garbage.
+void power_loss();
+/// The chip starts again with its power on: pins are at their reset state, the log is empty, the retained block is kept, the reason is the one that the last
+/// restart, crash or watchdog expiry gave (SOFTWARE when nothing did), and the watchdog is off.
+void warm_restart();
+/// A panic: the next warm_restart has the reason CRASH.
+void crash();
+/// Sets the reason of the next start, and of the current one too (what tpp_hw_reset_reason answers now).
+void set_reset_reason(tpp_hw_reset reason);
+
+/// The mode pin was set up in (a tpp_hw_pin_mode), or kUnset.
+std::int32_t mode(std::uint32_t pin);
+/// True when pin is an output.
+bool is_output(std::uint32_t pin);
+/// The level of pin now, as tpp_hw_pin_read would say it (0 for a pin outside the chip).
+std::int32_t level(std::uint32_t pin);
+/// The world drives an input to level (0 or 1) from outside: a button is pressed. A watch on the pin with a matching edge calls its post function, as the
+/// interrupt would. An output ignores it. False for a pin outside the chip.
+bool set_input(std::uint32_t pin, std::int32_t level);
+/// True while a watch is set on pin.
+bool watching(std::uint32_t pin);
+/// How many actions were logged since the chip started (also those past kLogSize).
+std::size_t action_count();
+/// The i-th logged action; a zero Action for an i past the log.
+Action action_at(std::size_t i);
+/// How many hw functions were refused since the chip started.
+std::size_t refusals();
+
+/// How many times the code asked for a restart (tpp_hw_restart) since the simulator was reset; the chip does not restart by itself.
+std::uint32_t restart_requests();
+/// True while the watchdog is armed.
+bool watchdog_armed();
+/// The time the watchdog was armed with (0 when it is not armed).
+std::uint32_t watchdog_ms();
+/// How many times the watchdog was fed since it was last armed.
+std::uint32_t watchdog_feeds();
+/// The time passes with no feed: when the watchdog is armed it expires, which asks for a restart with the reason WATCHDOG and disarms it. True when it expired.
+bool watchdog_expire();
+/// Says whether the watchdog can be stopped (default true). When false, tpp_hw_watchdog_start(0) answers UNSUPPORTED, as some frameworks do.
+void watchdog_can_stop(bool can);
+
+/// Bytes the retained block of the simulated chip has.
+inline constexpr std::uint32_t kRetainedSimSize = 128;
+/// The retained block itself, kRetainedSimSize bytes, for a test to read or to damage.
+unsigned char* retained();
+/// Says how many bytes tpp_hw_retained gives (0: the chip has none and the function answers UNSUPPORTED); at most kRetainedSimSize.
+void set_retained_size(std::uint32_t size);
+
+}  // namespace tpp::fw::sim
+
+#endif  // TPP_HW_SIM_HPP_

@@ -1,0 +1,183 @@
+// runner.hpp: the runner owns the one wait of the program and calls the application. One task: it takes posted records, runs the alarms, pumps Link's
+// Connection and waits once. It also owns the life of the device (life.hpp): Boot puts every output at its safe level first, and Safe, a lost link and the
+// crash loop keep them there. It keeps no clock: run_due(now) takes the time and only run() reads it. Fixed arrays, no heap.
+#ifndef TPP_FIRMWARE_RUNNER_HPP_
+#define TPP_FIRMWARE_RUNNER_HPP_
+
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+
+#include "link/drivers/conn/conn.hpp"
+#include "link/drivers/shared/handover.h"
+#include "link/platforms/os/os.h"
+#include "tpp/firmware/alarms.hpp"
+#include "tpp/firmware/hook.hpp"
+#include "tpp/firmware/life.hpp"
+#include "tpp/firmware/parts.hpp"
+#include "tpp/firmware/retained.hpp"
+#include "tpp/firmware/wiring.hpp"
+#include "tpp/link.hpp"
+
+namespace tpp::fw {
+
+/// The times of the runner, in milliseconds. The defaults are the first values of the design, [assumed] until a board has run them.
+struct RunnerOptions {
+  std::uint32_t safe_after_ms = 5000;        ///< After the link has been lost this long, outputs that need the link go to their safe level.
+  std::uint32_t watchdog_ms = 8000;          ///< The watchdog time of one pass; the watchdog is armed for the pass and stopped before the wait.
+  std::uint32_t latency_ms = 50;             ///< Longest wait on Link's own wait when records may be posted (Link's wait cannot be woken by a post). Development only.
+  std::uint32_t healthy_ms = kHealthyMs;     ///< Running this long without a crash clears the crash count.
+  std::uint32_t safe_retry_ms = 3600000;     ///< In Safe, after this long the device restarts once, with one more try allowed.
+};
+
+/// The runner: parts to start, a wiring table, alarms, posted records, the life of the device and the Connection to pump. Not copyable; one per program.
+class Runner {
+ public:
+  static constexpr std::size_t kMaxParts = 8;       ///< Parts that can be added.
+  static constexpr std::size_t kMaxWatches = 4;     ///< Buttons that can be watched.
+  static constexpr std::uint32_t kPostSlots = 8;    ///< Records that can wait in the queue (a power of two).
+
+  /// Makes the signal that run() sleeps on and the queue of posted records.
+  explicit Runner(const RunnerOptions& options = RunnerOptions{});
+  /// Releases the signal. Not while run() is running.
+  ~Runner();
+  Runner(const Runner&) = delete;             ///< Not copyable.
+  Runner& operator=(const Runner&) = delete;  ///< Not assignable.
+
+  /// Says which part is on which pin and the safe level of each output; the table must outlive the runner. InvalidArgument for a table that WiringValid refuses. Before boot().
+  link::Status wire(std::span<const Wire> wiring);
+  /// Adds a part that start() will start; WouldBlock when kMaxParts are added already.
+  link::Status add(Part& part);
+  /// Sets the Connection that run_due pumps and run() waits on, and takes its events (the session opened or was lost). BadState for a closed one.
+  link::Status attach(link::Connection conn);
+  /// Sets what start() calls on leaving Check: the application's started().
+  void on_start(Hook<std::uint64_t> hook) { start_ = hook; }
+  /// Sets what is called when the session opens (the application's link_up()), with the time.
+  void on_link_up(Hook<std::uint64_t> hook) { up_ = hook; }
+  /// Sets what is called when the session is lost (the application's link_lost()), with the time.
+  void on_link_lost(Hook<std::uint64_t> hook) { lost_ = hook; }
+  /// Sets what is called for each posted record that is not the library's own.
+  void on_record(Hook<const Record&> hook) { record_ = hook; }
+  /// Watches the button: its pin posts each change, and the debounced state is given to hook(pressed). WouldBlock when kMaxWatches are watched. Before start().
+  link::Status watch(Button& button, Hook<bool> hook);
+  /// Says that records may be posted from outside the runner task, so that a wait on Link's own wait is bounded by latency_ms (watch() says it too).
+  void expect_posts(bool on) { posts_expected_ = on; }
+
+  /// The first act of a device: every output of the wiring is set up at its safe level in one action, then the reset reason and the crash count are read, and
+  /// the state is Check, or Safe when the crash loop rule says so. A board calls it before anything else; start() calls it when it was not. The first failure of hw, or Ok.
+  link::Status boot(std::uint64_t now);
+  /// Check: starts every part (not in Safe), arms the watches, and leaves Check for LinkWait, where the application's started() runs (not in Safe). The first failure of a part, or Ok.
+  link::Status start(std::uint64_t now);
+  /// The life state now.
+  Life life() const { return life_.state(); }
+  /// The life machine, for its history.
+  const LifeMachine& machine() const { return life_; }
+  /// True when commands may be served: the session is open and the device is Running. In Safe, and before the start, it is false.
+  bool serving() const { return life_.state() == Life::Running; }
+  /// What Boot learned: the reset reason and the crash count.
+  const BootInfo& boot_info() const { return boot_info_; }
+  /// Ends the program for a restart: the state is Boot and the chip restarts. In Safe one more try is allowed first (the count becomes kCrashLimit - 1).
+  link::Status restart(std::uint64_t now);
+  /// Feeds the watchdog; a handler that takes long calls it between its pieces.
+  void feed();
+
+  /// Asks to be called once at time when (the runner's milliseconds). WouldBlock when AlarmTable::kMax are set.
+  template <class F>
+  link::Result<AlarmId> once(std::uint64_t when, const F& f) { return alarms_.set(when, 0, f); }
+  /// Asks to be called every period milliseconds, the first time period after now(). InvalidArgument for 0.
+  template <class F>
+  link::Result<AlarmId> every(std::uint64_t period, const F& f) {
+    return period == 0 ? link::Result<AlarmId>(link::Status::InvalidArgument) : alarms_.set(now_ + period, period, f);
+  }
+  /// Cancels an alarm; NotFound when it is gone already (an alarm of kind once is gone after it ran).
+  link::Status cancel(AlarmId id) { return alarms_.cancel(id); }
+  /// The time of the last run_due or start; what every() counts from.
+  std::uint64_t now() const { return now_; }
+
+  /// Hands a record over from another task and wakes run(); WouldBlock when the queue is full (the record is dropped and counted).
+  link::Status post(const Record& record) { return put(record, false); }
+  /// The same from an interrupt: it wakes with the interrupt's call of the os layer.
+  link::Status post_from_isr(const Record& record) { return put(record, true); }
+  /// The function that a watched pin's interrupt calls (tpp_hw_post_fn); ctx is the runner.
+  static int32_t post_c(void* ctx, std::uint32_t what, std::uint32_t value);
+  /// How many records a full queue has dropped.
+  std::uint32_t dropped_posts() const { return dropped_.load(std::memory_order_relaxed); }
+
+  /// One round at time now: takes the posted records, runs the due deadlines and alarms, pumps the Connection. Returns when to come back (UINT64_MAX: only something from outside).
+  std::uint64_t run_due(std::uint64_t now);
+  /// The only place that reads the clock and sleeps: run_due(tpp_os_now_ms()), then one wait until the time it gives, until stop(). Link's wait when the transport has one.
+  void run();
+  /// Ends run() from another task and wakes it.
+  void stop();
+  /// How many rounds run_due has done: a task that sleeps does not count.
+  std::uint64_t rounds() const { return rounds_.load(std::memory_order_relaxed); }
+
+ private:
+  /// One watched button: the part, what is told to, and the alarm that ends its settling time.
+  struct Watch {
+    Button* button = nullptr;  ///< The part.
+    Hook<bool> hook;           ///< Called with the debounced state when it changes.
+    AlarmId alarm = 0;         ///< The alarm of the settling time that runs now, or 0.
+  };
+  /// Puts a record in the queue and wakes the signal.
+  link::Status put(const Record& record, bool from_isr);
+  /// Takes the records that wait and gives each to the watches or the application.
+  void take_records();
+  /// A record of the library: a change of a watched pin.
+  void library_record(const Record& record);
+  /// The settling time of watch i is over.
+  void settled(std::size_t i);
+  /// The Connection raised an event: Open or Lost move the life machine.
+  void link_event(const link::Event& event);
+  /// Moves the life machine and notes the state in the retained block.
+  void go(Life to);
+  /// Puts the outputs of the wiring at their safe level: all of them, or those that need the link; by a new setup (Boot) or by a write.
+  int32_t drive_safe(bool all, bool setup);
+  /// True when an output that needs the link is not at its safe level.
+  bool away_from_safe() const;
+  /// Runs the deadlines of the life that are due: the healthy time, safe_after, the PING, the retry in Safe.
+  void service_deadlines(std::uint64_t now);
+  /// While an output that needs the link is away from its safe level and the session is open: a PING every safe_after / 2, so that a dead peer raises Lost. Returns the pump time after a PING left.
+  std::uint64_t service_ping(std::uint64_t now);
+  /// The first of the deadlines of the life (UINT64_MAX: none).
+  std::uint64_t next_deadline() const;
+
+  RunnerOptions opt_;                       ///< The times.
+  std::span<const Wire> wiring_;            ///< The wiring table.
+  Part* parts_[kMaxParts]{};                ///< The parts to start.
+  std::size_t nparts_ = 0;                  ///< How many.
+  Watch watches_[kMaxWatches];              ///< The watched buttons.
+  std::size_t nwatches_ = 0;                ///< How many.
+  AlarmTable alarms_;                       ///< The alarms.
+  LifeMachine life_;                        ///< The life of the device.
+  CrashLoop crash_;                         ///< The crash loop rule over the retained block.
+  BootInfo boot_info_;                      ///< What Boot learned.
+  link::Connection conn_;                   ///< The link to pump.
+  Hook<std::uint64_t> start_, up_, lost_;   ///< Called on leaving Check, and when the session opens or is lost.
+  Hook<const Record&> record_;              ///< Called for each posted record of the application.
+  tpp_link_handover queue_{};               ///< The queue of posted records: many producers, this task the consumer.
+  alignas(8) unsigned char queue_mem_[kPostSlots * 32]{};  ///< Its memory (32 bytes a slot is more than the queue needs).
+  bool queue_ok_ = false;                   ///< The queue was made.
+  std::atomic<std::uint64_t> posted_{0};    ///< Records put.
+  std::uint64_t taken_ = 0;                 ///< Records taken.
+  std::atomic<std::uint32_t> dropped_{0};   ///< Records a full queue dropped.
+  tpp_os_signal signal_{};                  ///< What run() sleeps on when the transport has no wait.
+  bool signal_ok_ = false;                  ///< The signal was made.
+  std::atomic<bool> stop_{false};           ///< True asks run() to end.
+  std::atomic<std::uint64_t> rounds_{0};    ///< Rounds done.
+  std::uint64_t now_ = 0;                   ///< The time of the last round.
+  std::uint64_t healthy_at_ = UINT64_MAX;   ///< When the crash count is cleared.
+  std::uint64_t safe_at_ = UINT64_MAX;      ///< When the outputs that need the link go safe after a lost link.
+  std::uint64_t ping_at_ = UINT64_MAX;      ///< When the next PING is due (only while an output is away from safe).
+  std::uint64_t retry_at_ = UINT64_MAX;     ///< When Safe tries one restart.
+  bool booted_ = false;                     ///< boot() ran.
+  bool restarting_ = false;                 ///< restart() was called: nothing runs any more.
+  bool posts_expected_ = false;             ///< Records may come from outside.
+  bool wd_stuck_ = false;                   ///< The watchdog cannot be stopped: waits are cut short.
+  bool ping_busy_ = false;                  ///< A PING is in flight.
+};
+
+}  // namespace tpp::fw
+
+#endif  // TPP_FIRMWARE_RUNNER_HPP_
