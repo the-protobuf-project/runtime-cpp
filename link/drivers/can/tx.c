@@ -73,23 +73,38 @@ int tpp_isotp_tx_sent(tpp_isotp_tx *tx, uint64_t now_ms) {
     return 0;
 }
 
+tpp_isotp_fc_kind tpp_isotp_fc_step(uint8_t *waits, const uint8_t *d, uint32_t len, uint8_t *bs, uint8_t *st, tpp_isotp_counters *ctr) {
+    const tpp_isotp_fc_kind k = tpp_isotp_fc_parse(d, len, bs, st);
+    if (k == TPP_ISOTP_FC_BAD) {
+        ctr->bad_frame++;
+    } else if (k == TPP_ISOTP_FC_CTS) {
+        *waits = 0;
+    } else if (k == TPP_ISOTP_FC_WAIT && *waits < TPP_ISOTP_WFT_MAX) {
+        (*waits)++;
+    } else {
+        ctr->fc_abort++;  /* OVFLW, a flow status of 3 to 15, or the WAIT after WFTmax */
+        return TPP_ISOTP_FC_ABORT;
+    }
+    return k;
+}
+
 void tpp_isotp_tx_fc(tpp_isotp_tx *tx, uint64_t now_ms, const uint8_t *d, uint32_t len) {
     uint8_t bs = 0, st = 0;
-    const tpp_isotp_fc_kind k = tpp_isotp_fc_parse(d, len, &bs, &st);
-    if (k == TPP_ISOTP_FC_BAD) {
-        tx->ctr->bad_frame++;
-    } else if (tx->state != kWaitFc) {
-        tx->ctr->unexpected++;
-    } else if (k == TPP_ISOTP_FC_CTS) {
-        tx->waits = 0;
-        tx->bs = bs;
-        tx->stmin = st;
-        tx->cfs_left_in_block = bs;
-        tx->state = kReady;
-    } else if (k == TPP_ISOTP_FC_WAIT && ++tx->waits <= TPP_ISOTP_WFT_MAX) {
-        tx->t_ms = now_ms;
-    } else {
-        tpp_isotp_tx_abort(tx);  /* OVFLW, a flow status of 3 to 15, or the WAIT after WFTmax */
+    if (tx->state != kWaitFc) {
+        if (tpp_isotp_fc_parse(d, len, &bs, &st) == TPP_ISOTP_FC_BAD) tx->ctr->bad_frame++;
+        else tx->ctr->unexpected++;
+        return;
+    }
+    switch (tpp_isotp_fc_step(&tx->waits, d, len, &bs, &st, tx->ctr)) {
+        case TPP_ISOTP_FC_CTS:
+            tx->bs = bs;
+            tx->stmin = st;
+            tx->cfs_left_in_block = bs;
+            tx->state = kReady;
+            break;
+        case TPP_ISOTP_FC_WAIT: tx->t_ms = now_ms; break;
+        case TPP_ISOTP_FC_BAD: break;
+        default: tpp_isotp_tx_abort(tx);
     }
 }
 

@@ -51,4 +51,42 @@ TEST(CanSession, ReceiverAnnouncesBlockSizeAndStmin) {
   EXPECT_EQ(a.ctr().n_bs + a.ctr().n_as, 0u);
 }
 
+TEST(CanSession, FixedAddressesOpenASession) {
+  std::uint32_t atx = 0, arx = 0, btx = 0, brx = 0;
+  ASSERT_EQ(tpp_link_can_fixed_ids(0x12, 0x34, 6, 3, &atx, &arx), 0);
+  ASSERT_EQ(tpp_link_can_fixed_ids(0x34, 0x12, 3, 6, &btx, &brx), 0);
+  EXPECT_EQ(atx, 0x18DA3412u);
+  EXPECT_EQ(arx, 0x0CDA1234u);
+  EXPECT_EQ(btx, arx);
+  EXPECT_EQ(brx, atx);
+  Rig rig;
+  auto& a = rig.Add(atx, arx, TPP_CAN_F_EXT);
+  auto& b = rig.Add(btx, brx, TPP_CAN_F_EXT);
+  ASSERT_TRUE(rig.Until([&] { return a.open() && b.open(); }, 5000));
+  ASSERT_EQ(a.Publish(Bytes(40, 2), rig.now, true), 0);
+  ASSERT_TRUE(rig.Until([&] { return !b.messages.empty(); }, 5000));
+  EXPECT_EQ(tpp_link_can_fixed_ids(5, 5, 0, 0, &atx, &arx), TPP_LINK_E_INVALID_ARGUMENT);
+}
+
+// A setting out of its range is refused at the start with INVALID_ARGUMENT and no transport comes up (spec.md 4.8, What a deployment configures).
+TEST(CanSession, SettingsOutOfRangeAreRefused) {
+  struct Case { std::uint32_t tx, rx, flags, unit, bs, stmin; };
+  const Case cases[] = {
+      {0x100, 0x100, 0, 244, 0, 0},         // equal identifiers
+      {0x800, 0x101, 0, 244, 0, 0},         // an identifier above 11 bits
+      {0x100, 0x20000000, TPP_CAN_F_EXT, 244, 0, 0},  // above 29 bits
+      {0x100, 0x101, 0, 23, 0, 0},          // a unit below 24
+      {0x100, 0x101, 0, 65536, 0, 0},       // a unit above 65535
+      {0x100, 0x101, 0, 244, 256, 0},       // BS above 255
+      {0x100, 0x101, 0, 244, 0, 128},       // STmin above 127
+  };
+  for (const Case& c : cases) {
+    Rig rig;
+    auto& a = rig.Add(c.tx, c.rx, c.flags, c.unit, c.bs, c.stmin);
+    EXPECT_EQ(a.rc, TPP_LINK_E_INVALID_ARGUMENT) << "tx " << c.tx << " rx " << c.rx << " unit " << c.unit << " bs " << c.bs << " stmin " << c.stmin;
+    rig.Run(100);
+    EXPECT_FALSE(a.open());
+  }
+}
+
 }  // namespace

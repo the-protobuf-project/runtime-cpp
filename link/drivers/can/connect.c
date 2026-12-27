@@ -72,9 +72,9 @@ static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK
 /** Checks the options against spec.md 4.8: identifiers (they differ, 11 or 29 bits), the unit size, TX_DL, BS and STmin, the buffer. */
 static int32_t check(const tpp_link_can_options *o) {
     const uint32_t unit = o != NULL && o->unit != 0u ? o->unit : TPP_LINK_CAN_DEFAULT_UNIT;
-    if (o == NULL || o->port == NULL || o->state == NULL || o->buffer == NULL || o->tx_id == o->rx_id) return TPP_LINK_E_INVALID_ARGUMENT;
-    if (o->struct_size < sizeof *o || o->buffer_len < TPP_LINK_CAN_BUFFER(unit) || unit < 24u || unit > 65535u || o->bs > 255u || o->stmin > 127u) return TPP_LINK_E_INVALID_ARGUMENT;
-    if (o->tx_id > ((o->flags & TPP_CAN_F_EXT) != 0u ? 0x1FFFFFFFu : 0x7FFu) || o->rx_id > ((o->flags & TPP_CAN_F_EXT) != 0u ? 0x1FFFFFFFu : 0x7FFu)) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (o == NULL || o->port == NULL || o->state == NULL || o->buffer == NULL || o->struct_size < sizeof *o) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (o->buffer_len < TPP_LINK_CAN_BUFFER(unit) || tpp_isotp_check_unit(unit) != TPP_LINK_OK || tpp_isotp_check_fc(o->bs, o->stmin) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (tpp_isotp_check_explicit(o->tx_id, o->rx_id, (o->flags & TPP_CAN_F_EXT) != 0u ? 29 : 11) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
     if ((o->flags & TPP_CAN_F_FD) == 0u && ((o->flags & TPP_CAN_F_BRS) != 0u || (o->txdl != 0u && o->txdl != 8u))) return TPP_LINK_E_INVALID_ARGUMENT;
     return TPP_LINK_OK;
 }
@@ -114,6 +114,13 @@ int32_t tpp_link_can_connect(tpp_link_conn *conn, const char *name, const tpp_li
 }
 
 int32_t tpp_link_can_use(tpp_link_conn *conn, const tpp_link_can_options *o, const tpp_link_config *c, void *m, uint32_t n) { return make(conn, NULL, o, c, m, n); }
+
+int32_t tpp_link_can_fixed_ids(uint32_t own, uint32_t peer, uint32_t p, uint32_t q, uint32_t *tx_id, uint32_t *rx_id) {
+    if (tx_id == NULL || rx_id == NULL || tpp_isotp_check_pair(own, peer, p, q) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
+    *tx_id = tpp_isotp_id_fixed(p, peer, own);
+    *rx_id = tpp_isotp_id_fixed(q, own, peer);
+    return TPP_LINK_OK;
+}
 
 const tpp_isotp_counters *tpp_link_can_counters(const tpp_link_conn *conn) {
     return conn == NULL || conn->hooks != &kHooks ? NULL : &state_of((void *)conn->slot.bytes)->ctr;

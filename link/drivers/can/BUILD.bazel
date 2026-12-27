@@ -11,6 +11,7 @@ package(default_visibility = ["//link:member"])
 tpp_c_library(
     name = "isotp",
     srcs = [
+        "config.c",
         "frames.c",
         "rx.c",
         "tx.c",
@@ -42,7 +43,11 @@ tpp_c_library(
 cc_binary(
     name = "vec_run",
     testonly = True,
-    srcs = ["vec_run.cc"],
+    srcs = [
+        "vec_flow.cc",
+        "vec_run.cc",
+        "vec_util.hpp",
+    ],
     cxxopts = CXX_OPTS,
     deps = [
         ":isotp",

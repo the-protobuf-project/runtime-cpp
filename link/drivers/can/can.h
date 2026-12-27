@@ -57,6 +57,12 @@ int32_t tpp_link_can_connect(tpp_link_conn *conn, const char *name, const tpp_li
 /** Joins a link to a port the caller opened (options->port); closing the conn leaves it open. */
 int32_t tpp_link_can_use(tpp_link_conn *conn, const tpp_link_can_options *options, const tpp_link_config *config, void *memory, uint32_t memory_len);
 
+/**
+ * The identifier pair of the fixed 29-bit form (spec.md 4.8 Addressing) for a node with address own and a peer with address peer: *tx_id is the identifier of this node's frames
+ * with its priority p, *rx_id the peer's with priority q. Use them with TPP_CAN_F_EXT. INVALID_ARGUMENT for a priority above 7, an address above 255, or two equal addresses.
+ */
+int32_t tpp_link_can_fixed_ids(uint32_t own, uint32_t peer, uint32_t p, uint32_t q, uint32_t *tx_id, uint32_t *rx_id);
+
 /** The counters of the binding of a conn made by this driver; NULL for another conn. */
 const tpp_isotp_counters *tpp_link_can_counters(const tpp_link_conn *conn);
 

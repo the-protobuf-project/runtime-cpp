@@ -29,6 +29,7 @@ typedef struct tpp_isotp_counters {
     uint32_t bad_frame, unexpected, seq, rx_full;  /* CAN_BAD_FRAME, CAN_UNEXPECTED, CAN_SEQ, CAN_RX_FULL */
     uint32_t n_as, n_ar, n_bs, n_cr;               /* the four timeouts */
     uint32_t rx_overrun, passive, bus_off;         /* the port's events */
+    uint32_t fc_abort;                             /* CAN_FC_ABORT: the sender aborted on an FC (OVFLW, a status of 3 to 15, the 4th WAIT in a row) */
 } tpp_isotp_counters;
 
 /** One frame as the engine makes it and takes it: the data bytes and how many (0 to 64). */
@@ -83,6 +84,27 @@ typedef enum tpp_isotp_fc_kind {
 
 /** Reads an FC (spec.md 4.8 Sender): the kind; for CTS the BS and the STmin in ms (0..127 as it is, 241..249 are 1, any other is 127). Bytes after the third are padding. */
 tpp_isotp_fc_kind tpp_isotp_fc_parse(const uint8_t *data, uint32_t len, uint8_t *bs, uint8_t *stmin_ms);
+
+/** The range checks of 4.8 (What a deployment configures): OK, or INVALID_ARGUMENT for BS above 255 or STmin above 127. */
+int32_t tpp_isotp_check_fc(uint32_t bs, uint32_t stmin);
+
+/** OK, or INVALID_ARGUMENT for a priority above 7 or an address above 255. */
+int32_t tpp_isotp_check_fixed(uint32_t p, uint32_t ta, uint32_t sa);
+
+/** OK, or INVALID_ARGUMENT for own equal to peer, or a number that tpp_isotp_check_fixed refuses (p of this node, q of the peer). */
+int32_t tpp_isotp_check_pair(uint32_t own, uint32_t peer, uint32_t p, uint32_t q);
+
+/** OK, or INVALID_ARGUMENT for a unit size below 24 or above 65535. */
+int32_t tpp_isotp_check_unit(uint32_t u);
+
+/** OK, or INVALID_ARGUMENT for an explicit pair: bits not 11 or 29, an identifier above its format, or the two equal. */
+int32_t tpp_isotp_check_explicit(uint32_t tx_id, uint32_t rx_id, int bits);
+
+/**
+ * One FC of a series that a sender waits on (can_fc_seq); *waits counts the WAITs in a row for this block (zero it at its start). Returns BAD for a frame under 3 bytes (counted
+ * CAN_BAD_FRAME, nothing else changes); CTS (*waits is 0, bs and stmin_ms set); WAIT (the 1st to the 3rd in a row); ABORT for an OVFLW, a status of 3 to 15 or the 4th WAIT (CAN_FC_ABORT).
+ */
+tpp_isotp_fc_kind tpp_isotp_fc_step(uint8_t *waits, const uint8_t *data, uint32_t len, uint8_t *bs, uint8_t *stmin_ms, tpp_isotp_counters *ctr);
 
 /** The identifier of a frame of the fixed 29-bit form from node sa to node ta with priority p (0..7): (p << 26) | 0xDA0000 | (ta << 8) | sa. */
 uint32_t tpp_isotp_id_fixed(uint32_t p, uint32_t ta, uint32_t sa);

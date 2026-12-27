@@ -14,37 +14,12 @@
 #include <vector>
 
 #include "link/drivers/can/isotp.h"
+#include "link/drivers/can/vec_util.hpp"
 #include "tpp/link/codes.h"
 
 namespace {
 
-using Args = std::map<std::string, std::string>;
-
-/** The bytes of a hex string; "-" is none. */
-std::vector<uint8_t> unhex(const std::string &s) {
-    std::vector<uint8_t> out;
-    if (s == "-") return out;
-    for (size_t i = 0; i + 1 < s.size(); i += 2) out.push_back(static_cast<uint8_t>(std::strtoul(s.substr(i, 2).c_str(), nullptr, 16)));
-    return out;
-}
-
-std::string hex(const uint8_t *d, size_t n) {
-    std::string s;
-    char b[3];
-    for (size_t i = 0; i < n; i++) {
-        std::snprintf(b, sizeof b, "%02X", d[i]);
-        s += b;
-    }
-    return s.empty() ? "-" : s;
-}
-
-std::string id8(uint32_t id) {
-    char b[16];
-    std::snprintf(b, sizeof b, "%08X", id);
-    return b;
-}
-
-uint32_t num(const Args &a, const char *k) { return static_cast<uint32_t>(std::strtoul(a.at(k).c_str(), nullptr, 0)); }
+using namespace vec;
 
 std::string can_split(const Args &a) {
     const std::vector<uint8_t> unit = unhex(a.at("unit"));
@@ -65,40 +40,11 @@ std::string can_shape(const Args &a) {
     return (o << int(s.last_seq) << " lastf=" << int(s.last_f), o.str());
 }
 
-std::string can_fc_parse(const Args &a) {
-    const std::vector<uint8_t> fr = unhex(a.at("frame"));
-    uint8_t bs = 0, st = 0;
-    switch (tpp_isotp_fc_parse(fr.data(), static_cast<uint32_t>(fr.size()), &bs, &st)) {
-        case TPP_ISOTP_FC_CTS: return "cts bs=" + std::to_string(bs) + " stmin=" + std::to_string(st);
-        case TPP_ISOTP_FC_WAIT: return "wait";
-        case TPP_ISOTP_FC_OVFLW: return "ovflw";
-        case TPP_ISOTP_FC_ABORT: return "abort";
-        default: return "bad_frame";
-    }
-}
-
-/** can_rx: the items (fc:, unit:) in order, then ctr= with the names of the counters that went up. A line with no ctr= in the expected result does not check the counters. */
-std::string can_rx(const Args &a, bool with_ctr) {
-    std::vector<uint8_t> buf(70000);
-    tpp_isotp_counters c{};
-    tpp_isotp_rx rx;
-    tpp_isotp_rx_out out;
-    std::string items;
-    tpp_isotp_rx_init(&rx, buf.data(), static_cast<uint32_t>(buf.size()), num(a, "max_packet"), static_cast<uint8_t>(num(a, "bs")), static_cast<uint8_t>(num(a, "stmin")), &c);
-    std::stringstream fs(a.at("frames"));
-    for (std::string fr; std::getline(fs, fr, ',');) {
-        const std::vector<uint8_t> d = unhex(fr);
-        tpp_isotp_rx_frame(&rx, 0, d.data(), static_cast<uint32_t>(d.size()), num(a, "room") != 0, &out);
-        if (out.has_fc) items += " fc:" + hex(out.fc, 3);
-        if (out.unit != nullptr) items += " unit:" + hex(out.unit, out.unit_len);
-    }
-    std::vector<std::string> names;
-    const std::pair<const char *, uint32_t> all[] = {{"CAN_BAD_FRAME", c.bad_frame}, {"CAN_UNEXPECTED", c.unexpected}, {"CAN_SEQ", c.seq}, {"CAN_RX_FULL", c.rx_full}};
-    for (const auto &p : all) names.insert(names.end(), p.second, p.first);
-    std::string ctr;
-    for (const auto &n : names) ctr += (ctr.empty() ? "" : ",") + n;
-    if (!with_ctr) return items.empty() ? "-" : items.substr(1);
-    return (items.empty() ? std::string() : items.substr(1) + " ") + "ctr=" + (ctr.empty() ? "-" : ctr);
+/** The word of a status: OK is the value computed by the caller, an error is its name. */
+bool refused(int32_t rc, std::string *out) {
+    if (rc == TPP_LINK_OK) return false;
+    *out = "INVALID_ARGUMENT";
+    return true;
 }
 
 /** Runs one function line; returns the result in the words of the file. */
@@ -108,18 +54,23 @@ std::string run(const std::string &fn, const Args &a, bool with_ctr) {
     if (fn == "can_shape") return can_shape(a);
     if (fn == "can_rx") return can_rx(a, with_ctr);
     if (fn == "can_fc_parse") return can_fc_parse(a);
+    std::string r;
+    if (fn == "can_fc_seq") return can_fc_seq(a);
+    if (fn == "can_id_explicit") return tpp_isotp_check_explicit(hexnum(a, "tx"), hexnum(a, "rx"), static_cast<int>(num(a, "bits"))) == TPP_LINK_OK ? "ok" : "INVALID_ARGUMENT";
     if (fn == "can_fc") {
+        if (refused(tpp_isotp_check_fc(num(a, "bs"), num(a, "stmin")), &r)) return r;
         uint8_t o[3];
         tpp_isotp_fc_make(o, static_cast<uint8_t>(num(a, "bs")), static_cast<uint8_t>(num(a, "stmin")));
         return hex(o, 3);
     }
-    if (fn == "can_id_fixed") return id8(tpp_isotp_id_fixed(num(a, "p"), num(a, "ta"), num(a, "sa")));
+    if (fn == "can_id_fixed") return refused(tpp_isotp_check_fixed(num(a, "p"), num(a, "ta"), num(a, "sa")), &r) ? r : id8(tpp_isotp_id_fixed(num(a, "p"), num(a, "ta"), num(a, "sa")));
     if (fn == "can_id_pair") {
+        if (refused(tpp_isotp_check_pair(num(a, "own"), num(a, "peer"), num(a, "p"), num(a, "q")), &r)) return r;
         return "tx=" + id8(tpp_isotp_id_fixed(num(a, "p"), num(a, "peer"), num(a, "own"))) + " rx=" + id8(tpp_isotp_id_fixed(num(a, "q"), num(a, "own"), num(a, "peer")));
     }
-    if (fn == "can_id_accept") return tpp_isotp_id_accept(num(a, "own"), num(a, "peer"), static_cast<uint32_t>(std::strtoul(a.at("id").c_str(), nullptr, 16))) ? "yes" : "no";
-    if (fn == "can_max_packet") return std::to_string(num(a, "u") - 4u);
-    if (fn == "can_unit_size") return std::to_string(tpp_isotp_unit_size(num(a, "u"), num(a, "peer")));
+    if (fn == "can_id_accept") return refused(tpp_isotp_check_pair(num(a, "own"), num(a, "peer"), 0, 0), &r) ? r : tpp_isotp_id_accept(num(a, "own"), num(a, "peer"), static_cast<uint32_t>(std::strtoul(a.at("id").c_str(), nullptr, 16))) ? "yes" : "no";
+    if (fn == "can_max_packet") return refused(tpp_isotp_check_unit(num(a, "u")), &r) ? r : std::to_string(num(a, "u") - 4u);
+    if (fn == "can_unit_size") return refused(tpp_isotp_check_unit(num(a, "u")), &r) ? r : std::to_string(tpp_isotp_unit_size(num(a, "u"), num(a, "peer")));
     return "UNKNOWN FUNCTION";
 }
 
