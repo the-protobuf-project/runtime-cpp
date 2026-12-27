@@ -22,7 +22,7 @@ bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = T
 bazel_dep(name = "tpp_link", version = "0.0.0", dev_dependency = True)
 git_override(
     module_name = "tpp_link",
-    commit = "403cb231bc2ca2f0db3ac9a056b2b8dd1e18fdde",
+    commit = "f4f2e2534c6f1ff58a2911ac92a4e2ca10096f0b",
     remote = "https://github.com/the-protobuf-project/link.git",
 )
 
