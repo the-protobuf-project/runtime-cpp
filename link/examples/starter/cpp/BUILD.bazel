@@ -134,3 +134,19 @@ sh_test(
     ],
     target_compatible_with = needs_features(["streaming"]),
 )
+
+# The replay of both devices when its reply cannot go out at the moment of the finish: the C device, the C++ device with one entry for kept replies and with the starter's own limits.
+tpp_cc_test(
+    name = "replay_stall_test",
+    size = "small",
+    srcs = [
+        "replay_rig.hpp",
+        "replay_stall_test.cc",
+    ],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":device",
+        "//link/drivers/memory:cpp",
+        "//link/examples/starter:c_rig",
+    ],
+)
