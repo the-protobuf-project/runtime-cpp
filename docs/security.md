@@ -74,7 +74,7 @@ CLOSE: sealed when keyed. Local close keeps the send key until the CLOSE is take
 
 `tpp_link_sec`, 32-bit target: crypto, key_for and user pointers (12), scratch pointer (4), key_id, flags, role and status bytes, the two raw HELLO bytes (8), send counter and replay hi (8), replay map (8), then one union: the Noise state (h, ck, k, e, re, 160 bytes) or the two cipher keys, which take the place of e and re (Split writes them there; hs_msg.c asserts it). Measured (GCC 13.2, Cortex-M4, 2026-12-28): `tpp_link_sec` is 208 bytes and the state of a link with counters is 224 bytes larger with the option (296 to 520 for the test shape in the size probe); spec.md 10.9 says about 230 plus 16 for the counters. The scratch buffer (max_packet - 21) is the application's.
 
-Code and stack, Cortex-M4, GCC 13.2 at -Os, streaming and counters on (`tools/size_report.sh link cortex_m4`, `CFLAGS=-DTPP_LINK_SECURITY=1 tools/stack_report.sh --cross cortex_m4 link`), before and after the size and stack work of runtime-cpp#15 step 2:
+Code and stack, GCC 13.2 at -Os, streaming and counters on (`tools/size_report.sh link cortex_m4 rv32imac`, with `BAZEL_FLAGS=--//link:security=true` for the option on; `tools/stack_report.sh --cross CONFIG link`, with `CFLAGS=-DTPP_LINK_SECURITY=1` for the option on). The "after" column and both rv32imac rows were measured again on 2026-12-28 and are the numbers of the README; "before" is the state before the size and stack work of runtime-cpp#15 step 2:
 
 | | before | after |
 |---|---:|---:|
