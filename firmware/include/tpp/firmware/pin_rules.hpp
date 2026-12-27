@@ -14,6 +14,8 @@ namespace tpp::fw {
 struct BoardPins {
   std::uint64_t exist = 0;    ///< The pins that the chip has.
   std::uint64_t refused = 0;  ///< The pins that the board needs for itself (flash, USB, Link's own line, the console, boot pins): no command reaches them.
+  std::uint64_t adc = 0;      ///< The pins that can read a voltage (tpp/hw_analog.h); none when a table does not say.
+  std::uint64_t pwm = 0;      ///< The pins that can carry a PWM; none when a table does not say.
 };
 
 /// What the rules say about one pin.
@@ -34,6 +36,10 @@ class PinRules {
   PinRules(const BoardPins& board, std::span<const Wire> wiring, bool open);
   /// What the rules say about pin; any number may be asked.
   PinVerdict check(std::int32_t pin) const;
+  /// True when pin can read a voltage, by the table of the board. Ask check first.
+  bool has_adc(std::int32_t pin) const { return pin >= 0 && pin < 64 && (board_.adc >> pin & 1u) != 0; }
+  /// True when pin can carry a PWM, by the table of the board. Ask check first.
+  bool has_pwm(std::int32_t pin) const { return pin >= 0 && pin < 64 && (board_.pwm >> pin & 1u) != 0; }
 
  private:
   BoardPins board_;           ///< The board's table.

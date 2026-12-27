@@ -10,10 +10,10 @@
 
 namespace tpp::fw::device {
 
-/// What the service knows of one command. To add a command that says "not supported here" today: set served, and write its line in device_steps.cpp.
+/// What the service knows of one command. To add a command: a row here, and its line in device_steps.hpp.
 struct CommandRow {
   std::uint32_t tag;  ///< The number of the member in ExecuteCommandRequest, BatchStep and SupportedCommands.
-  bool served;        ///< The device does it. False: the answer is "not supported here", and supported says no.
+  bool served;        ///< This firmware does it. False: the answer is "not supported here", and supported says no. DeviceService::able has what depends on the board and the program.
   bool writes;        ///< It changes something, so a radio may not ask for it (updates-and-security.md 13.3).
 };
 
@@ -25,12 +25,12 @@ inline constexpr CommandRow kCommands[] = {
     {tpp_firmware_v1_ExecuteCommandRequest_pin_write_tag, true, true},
     {tpp_firmware_v1_ExecuteCommandRequest_pin_read_tag, true, false},
     {tpp_firmware_v1_ExecuteCommandRequest_pin_watch_tag, true, true},
-    {tpp_firmware_v1_ExecuteCommandRequest_analog_read_tag, false, false},
-    {tpp_firmware_v1_ExecuteCommandRequest_pwm_write_tag, false, true},
-    {tpp_firmware_v1_ExecuteCommandRequest_setting_list_tag, false, false},
-    {tpp_firmware_v1_ExecuteCommandRequest_setting_read_tag, false, false},
-    {tpp_firmware_v1_ExecuteCommandRequest_setting_write_tag, false, true},
-    {tpp_firmware_v1_ExecuteCommandRequest_settings_reset_tag, false, true},
+    {tpp_firmware_v1_ExecuteCommandRequest_analog_read_tag, true, false},
+    {tpp_firmware_v1_ExecuteCommandRequest_pwm_write_tag, true, true},
+    {tpp_firmware_v1_ExecuteCommandRequest_setting_list_tag, true, false},
+    {tpp_firmware_v1_ExecuteCommandRequest_setting_read_tag, true, false},
+    {tpp_firmware_v1_ExecuteCommandRequest_setting_write_tag, true, true},
+    {tpp_firmware_v1_ExecuteCommandRequest_settings_reset_tag, true, true},
     {tpp_firmware_v1_ExecuteCommandRequest_health_tag, true, false},
     {tpp_firmware_v1_ExecuteCommandRequest_log_read_tag, true, false},
     {tpp_firmware_v1_ExecuteCommandRequest_log_level_tag, true, true},

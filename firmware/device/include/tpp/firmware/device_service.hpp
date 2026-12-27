@@ -14,6 +14,7 @@
 #include "tpp/firmware/pin_desk.hpp"
 #include "tpp/firmware/probe.hpp"
 #include "tpp/firmware/runner.hpp"
+#include "tpp/firmware/settings_gate.hpp"
 
 namespace tpp::fw {
 
@@ -44,6 +45,13 @@ class DeviceService final : private RunnerListener {
   using Response = firmware::v1::ExecuteCommandResponse;  ///< Its result.
   using Event = firmware::v1::PublishEventRequest;        ///< One event.
   static constexpr std::uint32_t kRestartGraceMs = 100;   ///< The shortest time between the answer to restart and the restart, so that the answer leaves.
+  static constexpr std::int32_t kDefaultPwmHz = 1000;     ///< The frequency of a PWM output when pin_setup says 0: the default of a dimmer.
+  /// What this board and this program can do of the commands that not every device has.
+  struct Able {
+    bool adc;       ///< A pin can read a voltage.
+    bool pwm;       ///< A pin can carry a PWM.
+    bool settings;  ///< The program has settings.
+  };
 
   /// A service of the device that info describes; what info points to must outlive it.
   explicit DeviceService(const DeviceInfo& info);
@@ -57,6 +65,8 @@ class DeviceService final : private RunnerListener {
     claim_ = &claim;
     take_claim_ = &AnswerClaim;  // named only here, so that a device with no claim links neither the claim nor the store
   }
+  /// Answers the setting commands with settings, which must outlive the service. Without it they are "not supported here". Before Runner::start.
+  void settings_by(SettingsGate& settings) { settings_ = &settings; }
   /// How many commands the radio rule has refused since the start.
   std::uint32_t refusals() const { return refusals_; }
 
@@ -90,6 +100,13 @@ class DeviceService final : private RunnerListener {
   Ending write(const tpp_firmware_v1_PinWriteCommand& in);                                           ///< pin_write.
   Ending read(const tpp_firmware_v1_PinReadCommand& in, tpp_firmware_v1_PinReadReply& out) const;    ///< pin_read.
   Ending watch(const tpp_firmware_v1_PinWatchCommand& in);                                           ///< pin_watch.
+  Ending analog(const tpp_firmware_v1_AnalogReadCommand& in, tpp_firmware_v1_AnalogReadReply& out) const;  ///< analog_read.
+  Ending pwm(const tpp_firmware_v1_PwmWriteCommand& in);                                             ///< pwm_write.
+  Ending list(const tpp_firmware_v1_SettingListCommand& in, tpp_firmware_v1_SettingListReply& out);  ///< setting_list.
+  Ending setting(const tpp_firmware_v1_SettingReadCommand& in, tpp_firmware_v1_SettingReadReply& out);  ///< setting_read.
+  Ending keep(const tpp_firmware_v1_SettingWriteCommand& in);                                        ///< setting_write.
+  Ending defaults();                                                                                 ///< settings_reset.
+  Able able() const;                                                                                 ///< What the board and the program can do.
   Ending level(const tpp_firmware_v1_LogLevelCommand& in);                                           ///< log_level.
   Ending restart(const tpp_firmware_v1_RestartCommand& in);                                          ///< restart: notes the time; the round does it.
   void describe(tpp_firmware_v1_DescribeReply& out) const;                                           ///< describe.
@@ -107,6 +124,12 @@ class DeviceService final : private RunnerListener {
   void publish(std::uint64_t now);
   /// Sends one event. False when it must be tried again.
   bool send(const Event& event, std::uint64_t now);
+  /// Sends the settings that changed. False when it must be tried again.
+  bool publish_settings(std::uint64_t now);
+  /// How many times the store failed since the start; 0 when the program has none.
+  std::uint32_t store_failures() const;
+  /// Notes a new failure of the store, for the log and the event.
+  void look_at_store();
   /// Sends the change of a watched pin to level.
   bool send_pin(std::uint32_t pin, bool high, std::uint64_t now);
   /// A watched pin has this level now: sends the event, or keeps it.
@@ -122,6 +145,7 @@ class DeviceService final : private RunnerListener {
   std::optional<firmware::v1::link::Device> service_;       ///< The service on the link.
   Claim* claim_ = nullptr;                                  ///< The claim, or null when it is off.
   ClaimAnswer (*take_claim_)(Claim&) = nullptr;             ///< AnswerClaim, when the claim is on.
+  SettingsGate* settings_ = nullptr;                        ///< The settings, or null when the program has none.
   Reach reach_ = Reach::Radio;                              ///< How the peer reaches us.
   PinDesk desk_;                                            ///< The pins that commands set up.
   CountBook counts_;                                        ///< The fault counters.
@@ -136,6 +160,8 @@ class DeviceService final : private RunnerListener {
   std::uint32_t parts_told_ = 0;                            ///< The faulty parts that were seen.
   std::uint32_t parts_waiting_ = 0;                         ///< Those whose event was not sent.
   std::uint32_t drops_told_ = 0;                            ///< The dropped posts that were seen.
+  std::uint32_t store_told_ = 0;                            ///< The failures of the store that were seen.
+  bool store_waiting_ = false;                              ///< The event "store" was not sent yet.
   bool look_again_ = false;                                 ///< Posts were dropped in the last round: look at the watched pins once more.
   std::uint32_t refusals_ = 0;                              ///< Commands the radio rule refused.
   bool counted_ = false;                                    ///< This start is counted.

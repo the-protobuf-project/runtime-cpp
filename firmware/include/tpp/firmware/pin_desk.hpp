@@ -6,29 +6,12 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "tpp/firmware/ending.hpp"
 #include "tpp/firmware/pin_rules.hpp"
 #include "tpp/hw.h"
+#include "tpp/hw_analog.h"
 
 namespace tpp::fw {
-
-/// How a command ended: a number of google.rpc.Code and, when it is not 0, a reason of at most 24 bytes for a person.
-struct Ending {
-  std::uint8_t code = 0;   ///< 0 is OK.
-  const char* text = "";   ///< Why not, a constant of the program.
-  /// True when the command did its job.
-  constexpr bool ok() const { return code == 0; }
-};
-
-/// The numbers of google.rpc.Code that the commands use.
-namespace code {
-inline constexpr std::uint8_t kInvalidArgument = 3;     ///< The command makes no sense.
-inline constexpr std::uint8_t kPermissionDenied = 7;    ///< The pin, or the way the command came, is not allowed.
-inline constexpr std::uint8_t kResourceExhausted = 8;   ///< No room for one more pin.
-inline constexpr std::uint8_t kFailedPrecondition = 9;  ///< The pin is not set up for that.
-inline constexpr std::uint8_t kOutOfRange = 11;         ///< The number is outside its range.
-inline constexpr std::uint8_t kUnimplemented = 12;      ///< The device cannot do it, or not in this state.
-inline constexpr std::uint8_t kInternal = 13;           ///< The hardware failed.
-}  // namespace code
 
 /// The pins that commands use.
 class PinDesk {
@@ -38,8 +21,17 @@ class PinDesk {
 
   /// Says which pins may be used. Before the first command.
   void set_rules(const PinRules& rules) { rules_ = rules; }
-  /// Sets pin up. An output starts at its safe level (0 or 1). A pin that was set up before is set up again and its watch ends.
+  /// Sets pin up. An output starts at its safe level (0 or 1). A pin that was set up before is set up again and its watch ends; its PWM channel is free again.
   Ending setup(std::int32_t pin, tpp_hw_pin_mode mode, std::uint8_t safe);
+  /// Makes pin an analog input, when the board's table gives it an ADC.
+  Ending setup_analog(std::int32_t pin);
+  /// Makes pin a PWM output of hz, steady at its safe level (0 or 1), when the board's table gives it a PWM. It takes a channel, which the dimmers of the wiring
+  /// share: with none free the answer says so and the pin stays as it was.
+  Ending setup_pwm(std::int32_t pin, std::int32_t hz, std::uint8_t safe);
+  /// Reads the voltage on an analog input into mv, 0 to 65535.
+  Ending read_mv(std::int32_t pin, std::int32_t& mv) const;
+  /// Sets how much of the period a PWM output is high, 0 to 1000 parts per thousand; it stays until the next write.
+  Ending write_pwm(std::int32_t pin, std::int32_t permille);
   /// Drives an output to level (0 or 1). After hold_ms it goes back to its safe level (expire does it); kUntilNextWrite keeps it there.
   Ending write(std::int32_t pin, std::int32_t level, std::uint64_t hold_ms, std::uint64_t now);
   /// Reads the level of a pin that is set up into level.
@@ -58,19 +50,29 @@ class PinDesk {
   std::uint64_t next() const;
 
  private:
+  /// What a pin that is set up does.
+  enum class Use : std::uint8_t { Input, Output, Analog, Pwm };
   /// One pin that is set up.
   struct Row {
     std::int8_t pin = -1;          ///< The pin; -1 for a free row.
-    bool output = false;           ///< An output, else an input.
+    Use use = Use::Input;          ///< What it does.
     bool watched = false;          ///< A watch is on.
-    std::uint8_t safe = 0;         ///< The safe level of an output.
-    std::uint8_t level = 0;        ///< The level an output was driven to last.
+    std::uint8_t safe = 0;         ///< The safe level of an output, a PWM output too.
+    std::uint16_t level = 0;       ///< What it was driven to last: the level of an output, the parts per thousand of a PWM output.
     std::uint64_t until = UINT64_MAX;  ///< When the hold ends.
+    /// True when the pin drives something: it has a safe level to go back to.
+    bool drives() const { return pin >= 0 && (use == Use::Output || use == Use::Pwm); }
+    /// The value of level when the pin is safe.
+    std::uint16_t home() const { return static_cast<std::uint16_t>(use == Use::Pwm && safe != 0 ? TPP_HW_PWM_FULL : safe); }
   };
   /// The row of pin, or null.
   const Row* find(std::int32_t pin) const;
   /// The row of pin, or null, to change.
   Row* find(std::int32_t pin) { return const_cast<Row*>(static_cast<const PinDesk*>(this)->find(pin)); }
+  /// The row of pin, else a free one, else null.
+  Row* place(std::int32_t pin);
+  /// Gives the chip a digital mode for pin and frees what the pin had: its watch and its PWM channel. A refusal leaves an output safe, and another pin not set up.
+  static Ending change(Row& row, std::int32_t pin, tpp_hw_pin_mode mode, std::uint8_t safe);
   /// Drives an output to its safe level.
   static void safe(Row& row);
   PinRules rules_;      ///< Which pins may be used.

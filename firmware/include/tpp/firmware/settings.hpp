@@ -1,0 +1,91 @@
+// settings.hpp: the settings of a product: a table of rows that a generator writes from the proto message Settings, and their values in the store. The values are one
+// record under one key, the bytes of the message itself, with only the fields that somebody wrote: a setting that nobody wrote has the default of the running program.
+#ifndef TPP_FIRMWARE_SETTINGS_HPP_
+#define TPP_FIRMWARE_SETTINGS_HPP_
+
+#include <cstddef>
+#include <cstdint>
+#include <span>
+
+#include "tpp/firmware/claim.hpp"
+#include "tpp/firmware/hook.hpp"
+#include "tpp/firmware/settings_gate.hpp"
+#include "tpp/firmware/store.hpp"
+
+namespace tpp::fw {
+
+/// One setting: a field of the message Settings.
+struct SettingRow {
+  std::int32_t number = 0;               ///< The field number.
+  SettingKind kind = SettingKind::None;  ///< Its type.
+  bool secret = false;                   ///< It may be written and is never told.
+  std::int64_t min = 0;                  ///< The smallest value; for bytes the shortest length.
+  std::int64_t max = 0;                  ///< The largest value; for bytes the longest length, at most 16.
+  std::int64_t fallback = 0;             ///< The default. Bytes have none: they are empty until somebody writes them.
+};
+
+/// The number of the library's own setting, there when the device has a claim: how long the claim button is held to give the claim up, in milliseconds (unsigned_value,
+/// kClaimHoldMinMs to kClaimHoldMaxMs). Protobuf keeps 19000 to 19999 for itself, so no field of a product can have it.
+inline constexpr std::int32_t kSettingClaimHold = 19000;
+
+/// The settings. One for a program, used by the runner's task only.
+class Settings final : public SettingsGate {
+ public:
+  static constexpr std::size_t kMaxRows = 63;  ///< The most settings of a product; rows after them are left out.
+
+  /// The settings of rows, in the order of their numbers, kept in store. Both must outlive the settings.
+  explicit constexpr Settings(Store& store, std::span<const SettingRow> rows = {}) : store_(store), rows_(rows.first(rows.size() < kMaxRows ? rows.size() : kMaxRows)) {}
+  /// Adds the hold time of claim as the setting kSettingClaimHold. The owner flag is no setting and is never reached from here.
+  void claim_by(Claim& claim) { claim_ = &claim; }
+  /// Calls hook after each change that is in the store, with the number of the setting, or 0 after a reset.
+  void on_change(const Hook<std::int32_t>& hook) { hook_ = hook; }
+
+  /// The value that holds now, a secret one too: for the application. Kind None for a number that is no setting. A store that fails gives the default.
+  SettingValue value(std::int32_t number);
+  /// The value of a setting that is a number, an enum or a flag (0 or 1); 0 when it is none.
+  std::int64_t number(std::int32_t setting) { return value(setting).number; }
+
+  std::int32_t after(std::int32_t number) const override;                 ///< The next setting.
+  bool secret(std::int32_t number) const override;                        ///< May its value be told?
+  Ending read(std::int32_t number, SettingValue& out) override;           ///< The value for a host.
+  Ending write(std::int32_t number, const SettingValue& value) override;  ///< Checks and keeps a value.
+  Ending reset() override;                                                ///< Back to the defaults.
+  std::int32_t changed() const override;                                  ///< A change that was not told.
+  void told(std::int32_t number) override;                                ///< It was told now.
+  std::uint32_t failures() const override { return store_.failures(); }   ///< The failures of the store.
+
+ private:
+  /// What is known of the record in the store.
+  enum class Record : std::uint8_t { Unread, Good, Damaged, Failed };
+  /// The place of number in the rows, or kNone.
+  std::size_t find(std::int32_t number) const;
+  /// Reads the record when it was not read, and again after a failure when retry is true.
+  void load(bool retry);
+  /// The value of a row as the record has it. False when the record has no good one.
+  bool stored(const SettingRow& row, SettingValue& out) const;
+  /// The value of a row: the stored one or the default.
+  SettingValue effective(const SettingRow& row) const;
+  /// What the state of the record means for the one who reads.
+  Ending health() const;
+  /// Reads the hold time of the claim.
+  Ending read_hold(SettingValue& out);
+  /// Makes the record of the rows with one new value in out. Its size, or 0 when it is too large.
+  std::uint32_t build(std::size_t at, const SettingValue& value, std::span<std::byte> out) const;
+  /// A setting has another value: the event waits, and the application hears of it.
+  void note(std::size_t at, std::int32_t number);
+
+  static constexpr std::size_t kNone = SIZE_MAX;    ///< No row.
+  static constexpr std::size_t kHoldBit = kMaxRows;  ///< The bit of the hold time in waiting_.
+  Store& store_;                                    ///< Where the values are.
+  std::span<const SettingRow> rows_;                ///< The settings of the product.
+  Claim* claim_ = nullptr;                          ///< The claim whose hold time is a setting, or null.
+  Hook<std::int32_t> hook_;                         ///< What the application does after a change.
+  std::uint64_t waiting_ = 0;                       ///< One bit for each row whose event waits.
+  std::uint32_t size_ = 0;                          ///< The bytes of the record.
+  Record state_ = Record::Unread;                   ///< What is known of it.
+  std::byte record_[Store::kMaxValue]{};            ///< The record: the bytes of the message Settings.
+};
+
+}  // namespace tpp::fw
+
+#endif  // TPP_FIRMWARE_SETTINGS_HPP_

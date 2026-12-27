@@ -18,8 +18,9 @@ Ending DeviceService::setup(const tpp_firmware_v1_PinSetupCommand& in) {
     case tpp_firmware_v1_PinMode_PIN_MODE_INPUT_PULL_UP: return to(TPP_HW_PIN_INPUT_PULL_UP);
     case tpp_firmware_v1_PinMode_PIN_MODE_INPUT_PULL_DOWN: return to(TPP_HW_PIN_INPUT_PULL_DOWN);
     case tpp_firmware_v1_PinMode_PIN_MODE_OUTPUT: return to(TPP_HW_PIN_OUTPUT);
-    case tpp_firmware_v1_PinMode_PIN_MODE_ANALOG_INPUT:
-    case tpp_firmware_v1_PinMode_PIN_MODE_PWM_OUTPUT: return d::kNotHere;
+    case tpp_firmware_v1_PinMode_PIN_MODE_ANALOG_INPUT: return able().adc ? desk_.setup_analog(in.pin) : d::kNotHere;
+    case tpp_firmware_v1_PinMode_PIN_MODE_PWM_OUTPUT:
+      return able().pwm ? desk_.setup_pwm(in.pin, in.pwm_hz == 0 ? kDefaultPwmHz : in.pwm_hz, safe == tpp_firmware_v1_Level_LEVEL_HIGH ? 1 : 0) : d::kNotHere;
     default: return {code::kInvalidArgument, "no such mode"};
   }
 }
@@ -39,6 +40,23 @@ Ending DeviceService::read(const tpp_firmware_v1_PinReadCommand& in, tpp_firmwar
   const Ending e = desk_.read(in.pin, level);
   if (e.ok()) out.level = level != 0 ? tpp_firmware_v1_Level_LEVEL_HIGH : tpp_firmware_v1_Level_LEVEL_LOW;
   return e;
+}
+
+Ending DeviceService::analog(const tpp_firmware_v1_AnalogReadCommand& in, tpp_firmware_v1_AnalogReadReply& out) const {
+  if (!able().adc) return d::kNotHere;
+  if (const Ending e = ready(); !e.ok()) return e;
+  return desk_.read_mv(in.pin, out.millivolts);
+}
+
+Ending DeviceService::pwm(const tpp_firmware_v1_PwmWriteCommand& in) {
+  if (!able().pwm) return d::kNotHere;
+  if (const Ending e = ready(); !e.ok()) return e;
+  return desk_.write_pwm(in.pin, in.ratio_permille);
+}
+
+DeviceService::Able DeviceService::able() const {
+  const std::uint64_t free = info_.pins.exist & ~info_.pins.refused;
+  return {(info_.pins.adc & free) != 0, (info_.pins.pwm & free) != 0, settings_ != nullptr};
 }
 
 Ending DeviceService::watch(const tpp_firmware_v1_PinWatchCommand& in) {

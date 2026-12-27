@@ -1,0 +1,62 @@
+// settings_gate.hpp: what the standard service asks of the settings (settings.hpp). The service knows only this, so a program with no settings links neither them nor the store.
+#ifndef TPP_FIRMWARE_SETTINGS_GATE_HPP_
+#define TPP_FIRMWARE_SETTINGS_GATE_HPP_
+
+#include <cstdint>
+
+#include "tpp/firmware/ending.hpp"
+
+namespace tpp::fw {
+
+/// The type of a setting: the member of the proto's SettingValue that carries it.
+enum class SettingKind : std::uint8_t {
+  None,      ///< No value.
+  Flag,      ///< flag: yes or no.
+  Unsigned,  ///< unsigned_value: 0 to 4294967295.
+  Signed,    ///< signed_value: a number of 32 bits, or an enum.
+  Bytes,     ///< bytes_value: at most 16 bytes.
+};
+
+/// One value of a setting.
+struct SettingValue {
+  static constexpr std::uint8_t kMaxBytes = 16;  ///< The most bytes of a value.
+  SettingKind kind = SettingKind::None;          ///< Which of the members below counts.
+  std::int64_t number = 0;                       ///< The number; 0 or 1 for a flag.
+  std::uint8_t size = 0;                         ///< The bytes that count.
+  std::uint8_t bytes[kMaxBytes]{};               ///< The bytes.
+  /// True when both are the same value.
+  bool operator==(const SettingValue& other) const {
+    bool same = kind == other.kind && number == other.number && size == other.size;
+    for (std::uint8_t i = 0; same && i < size && i < kMaxBytes; ++i) same = bytes[i] == other.bytes[i];
+    return same;
+  }
+};
+
+/// The settings, by number. Every call comes on the runner's task. A value is never logged by who answers these calls.
+class SettingsGate {
+ public:
+  /// The number of the first setting after this one, or 0 when there is none: 0 gives the first setting.
+  virtual std::int32_t after(std::int32_t number) const = 0;
+  /// True when the setting may be written and is never told: not in a reply, not in an event, not in the log.
+  virtual bool secret(std::int32_t number) const = 0;
+  /// Reads the value that holds now. A secret one is PERMISSION_DENIED and leaves out alone. When the store is damaged or fails the answer says so, and out is the default.
+  virtual Ending read(std::int32_t number, SettingValue& out) = 0;
+  /// Checks a value and keeps it. OK means that it is in the store and survives a power cut; any other answer means that the old value holds.
+  virtual Ending write(std::int32_t number, const SettingValue& value) = 0;
+  /// Removes every stored value: each setting has its default again. The owner of the device is no setting and stays.
+  virtual Ending reset() = 0;
+  /// The number of a setting that changed and whose event was not sent, or 0. Never a secret one.
+  virtual std::int32_t changed() const = 0;
+  /// The event of this setting was sent.
+  virtual void told(std::int32_t number) = 0;
+  /// How many times the store failed since the start.
+  virtual std::uint32_t failures() const = 0;
+
+ protected:
+  /// The settings are not deleted through this type.
+  ~SettingsGate() = default;
+};
+
+}  // namespace tpp::fw
+
+#endif  // TPP_FIRMWARE_SETTINGS_GATE_HPP_

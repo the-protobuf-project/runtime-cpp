@@ -86,3 +86,12 @@ extern "C" int32_t tpp_hw_pwm_write(uint32_t pin, uint32_t permille) {
   note(pin, permille, 0);
   return TPP_LINK_OK;
 }
+
+extern "C" int32_t tpp_hw_pwm_stop(uint32_t pin) {
+  if (pin >= kPins) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
+  if (!g_analog.pwm[pin]) return TPP_LINK_OK;
+  g_analog.pwm[pin] = false;
+  g_analog.duty[pin] = g_analog.hz[pin] = 0;
+  --g_analog.used;
+  return TPP_LINK_OK;
+}
