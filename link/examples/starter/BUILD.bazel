@@ -11,6 +11,8 @@ load(":nanopb.bzl", "starter_nanopb")
 # The C++ device of cpp/ runs the host and the scripts of this package in its tests, so it sees its targets and files.
 package(default_visibility = ["//link/examples/starter/cpp:__pkg__"])
 
+exports_files(["run_starter_go_cross.sh"])
+
 # The files that protoc-gen-link writes for api=service, one run for each role (copies, see README.md): the service API and the flat layer under it for the
 # service, and the table unit of the whole link. The flat pair is in the copies and in the golden test, and the programs do not use it.
 _FILES = [
@@ -181,9 +183,8 @@ sh_test(
     target_compatible_with = needs_features(["streaming"]),
 )
 
-# The device and the Kotlin host over UDP on 127.0.0.1. The jar is built by runtime-kotlin and is no input of Bazel, so the result is never cached ("external") and
-# the test needs the loopback ("local"); a missing or old jar fails it with the build command (run_starter_cross.sh). The host replays readings over a reply
-# stream and the jar is fixed, so a build with --//link:streaming=false leaves the test out.
+# The device and the Kotlin host over UDP on 127.0.0.1. The jar of runtime-kotlin is no input of Bazel: the result is never cached ("external"), the test needs the loopback ("local"),
+# and a missing or old jar fails it with the build command (run_starter_cross.sh). The host replays over a reply stream: --//link:streaming=false leaves the test out.
 sh_test(
     name = "cross_test",
     size = "medium",
