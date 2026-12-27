@@ -2,7 +2,7 @@
 # Builds every build-test project and example of the ESP32-S3 board with ESP-IDF, offline, and ends with a table of what each image holds.
 #   usage: build.sh OUTPUT_DIRECTORY        (outside the repository; one folder per project, each with its own sdkconfig and log)
 # Projects: the thermometer of link/examples/esp32s3 over Bluetooth (NimBLE) and over UDP (Wi-Fi), each in C++ and in C, and the build-test projects of this board
-# (examples/cpp, examples/c). They compile and link; none of them was flashed or run. Nothing is downloaded, installed or written outside OUTPUT_DIRECTORY.
+# (examples/cpp, examples/c) and the starter device of link/examples/starter/esp32s3 (the C device of the starter over Bluetooth and over UDP). They compile and link; none of them was flashed or run. Nothing is downloaded, installed or written outside OUTPUT_DIRECTORY.
 # Environment (no default is a path of a machine; a missing tool ends the script with status 3 and its name):
 #   TPP_IDF_PATH      the ESP-IDF directory (v6; it holds tools/cmake/project.cmake); read only, IDF_PATH is set to it
 #   TPP_IDF_PYTHON    the python of ESP-IDF's environment (kconfgen, idf_component_manager and the rest of its requirements)
@@ -48,7 +48,7 @@ build() {
 }
 
 # shellcheck disable=SC2154 # tpp_repo is set by build_common.sh
-ex="$tpp_repo/link/examples/esp32s3" test_projects="$tpp_repo/link/platforms/boards/esp32s3/examples"
+ex="$tpp_repo/link/examples/esp32s3" test_projects="$tpp_repo/link/platforms/boards/esp32s3/examples" starter="$tpp_repo/link/examples/starter/esp32s3"
 # NAME|PROJECT_DIRECTORY|the defaults files of its configuration, in the order of the comment of that project's CMakeLists.txt (Bluetooth is the default; UDP and C are added).
 while IFS='|' read -r name proj defaults; do
   # shellcheck disable=SC2086 # the defaults are a short list of file names without spaces
@@ -60,5 +60,7 @@ thermometer-udp-cpp|$ex|sdkconfig.defaults sdkconfig.udp
 thermometer-udp-c|$ex|sdkconfig.defaults sdkconfig.udp sdkconfig.c
 build-test-cpp|$test_projects/cpp|sdkconfig.defaults
 build-test-c|$test_projects/c|sdkconfig.defaults
+starter-bluetooth-c|$starter|sdkconfig.defaults
+starter-udp-c|$starter|sdkconfig.defaults sdkconfig.udp
 EOF
 tpp_finish
