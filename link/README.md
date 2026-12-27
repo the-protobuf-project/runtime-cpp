@@ -10,6 +10,8 @@ has the quick start; the headers are in [`include`](include), and
 
 ## Connect and Use
 
+<p align="center"><img src="../docs/assets/link-factories.svg" alt="Connect opens a transport and owns it, Use borrows one you hold, and both return the same Connection, which your loop pumps." width="900"></p>
+
 Every driver has two factories, and both return the same type: a `Connection` in C++ and a
 `tpp_link_conn` in C. Changing the transport changes one line.
 
