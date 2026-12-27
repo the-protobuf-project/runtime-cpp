@@ -73,6 +73,16 @@ tpp_cc_test(
 )
 
 tpp_cc_test(
+    name = "now_ms_test",
+    srcs = ["now_ms_test.cc"],
+    deps = [
+        "//link",
+        "//link/tests/support:api",
+        "//link/tests/support:features",
+    ],
+)
+
+tpp_cc_test(
     name = "mtu_range_test",
     srcs = ["mtu_range_test.cc"],
     deps = [
