@@ -1,0 +1,121 @@
+// runner.cpp: the round of the runner (records, alarms, pump, the one wait), the post queue and the setup calls. The life of the device is in runner_life.cpp.
+#include <algorithm>
+
+#include "tpp/firmware/runner.hpp"
+
+namespace tpp::fw {
+
+Runner::Runner(const RunnerOptions& options) : opt_(options) {
+  signal_ok_ = tpp_os_signal_init(&signal_) == TPP_LINK_OK;
+  queue_ok_ = tpp_link_handover_init(&queue_, queue_mem_, sizeof queue_mem_, kPostSlots, sizeof(Record)) == TPP_LINK_OK;
+}
+
+Runner::~Runner() { tpp_os_signal_deinit(&signal_); }
+
+link::Status Runner::wire(std::span<const Wire> wiring) {
+  if (!WiringValid(wiring)) return link::Status::InvalidArgument;
+  wiring_ = wiring;
+  return link::Status();
+}
+
+link::Status Runner::add(Part& part) {
+  if (nparts_ >= kMaxParts) return link::Status::WouldBlock;
+  parts_[nparts_++] = &part;
+  return link::Status();
+}
+
+link::Status Runner::attach(link::Connection conn) {
+  if (!conn.open()) return link::Status::BadState;
+  conn_ = conn;
+  return conn->on_event([this](const link::Event& event) { link_event(event); });
+}
+
+link::Status Runner::watch(Button& button, Hook<bool> hook) {
+  if (nwatches_ >= kMaxWatches) return link::Status::WouldBlock;
+  watches_[nwatches_++] = Watch{&button, hook, 0};
+  posts_expected_ = true;
+  return link::Status();
+}
+
+link::Status Runner::put(const Record& record, bool from_isr) {
+  if (!queue_ok_) return link::Status::BadState;
+  const int32_t rc = tpp_link_handover_put(&queue_, &record, sizeof record);
+  if (rc == TPP_LINK_E_WOULD_BLOCK) dropped_.fetch_add(1, std::memory_order_relaxed);
+  if (rc != TPP_LINK_OK) return link::Status::from_c(rc);
+  posted_.fetch_add(1, std::memory_order_release);
+  if (from_isr) tpp_os_signal_wake_from_isr(&signal_);
+  else tpp_os_signal_wake(&signal_);
+  return link::Status();
+}
+
+int32_t Runner::post_c(void* ctx, std::uint32_t what, std::uint32_t value) {
+  return static_cast<Runner*>(ctx)->post_from_isr(Record{kLibraryRecord | what, value}).value();
+}
+
+void Runner::take_records() {
+  Record r;
+  std::uint32_t len = 0;
+  while (queue_ok_ && tpp_link_handover_get(&queue_, &r, sizeof r, &len) == TPP_LINK_OK && len == sizeof r) {
+    ++taken_;
+    if ((r.what & kLibraryRecord) != 0) library_record(r);
+    else if (life_.state() != Life::Safe) record_(r);  // the application is not started in Safe
+  }
+}
+
+void Runner::library_record(const Record& record) {
+  const std::size_t i = record.what & 0xFFFFu;
+  if (i >= nwatches_) return;
+  Watch& w = watches_[i];
+  const std::uint64_t at = w.button->edge(now_);
+  if (w.alarm != 0) alarms_.cancel(w.alarm);
+  const auto id = alarms_.set(at, 0, Hook<std::uint64_t>([this, i](std::uint64_t) { settled(i); }));
+  w.alarm = id.ok() ? id.value() : 0;
+  if (!id.ok()) settled(i);  // no alarm free: look at the pin at once rather than lose the change
+}
+
+void Runner::settled(std::size_t i) {
+  Watch& w = watches_[i];
+  w.alarm = 0;
+  if (w.button->settle()) w.hook(w.button->pressed());
+}
+
+void Runner::feed() { (void)tpp_hw_watchdog_feed(); }
+
+std::uint64_t Runner::run_due(std::uint64_t now) {
+  if (restarting_) return UINT64_MAX;
+  now_ = now;
+  rounds_.fetch_add(1, std::memory_order_relaxed);
+  const bool wd = booted_ && tpp_hw_watchdog_start(opt_.watchdog_ms) == TPP_LINK_OK;  // armed for this pass only
+  take_records();
+  feed();
+  service_deadlines(now);
+  if (life_.state() != Life::Safe) alarms_.run(now);
+  feed();
+  std::uint64_t next = conn_.pump(now);
+  next = std::min(next, service_ping(now));
+  if (wd && tpp_hw_watchdog_start(0) == TPP_LINK_E_UNSUPPORTED) wd_stuck_ = true;  // it cannot be stopped: never wait long
+  next = std::min({next, alarms_.next(), next_deadline()});
+  if (wd_stuck_) next = std::min<std::uint64_t>(next, now + opt_.watchdog_ms / 2u);
+  return taken_ < posted_.load(std::memory_order_acquire) ? now : next;
+}
+
+void Runner::run() {
+  if (!signal_ok_) return;  // the OS refused the signal: nothing can sleep
+  while (!stop_.load(std::memory_order_acquire) && !restarting_) {
+    const std::uint64_t now = tpp_os_now_ms();
+    const std::uint64_t next = run_due(now);
+    if (stop_.load(std::memory_order_acquire) || restarting_) break;
+    if (taken_ < posted_.load(std::memory_order_acquire)) continue;
+    // Link's wait cannot be woken by a post, so while records may come it is cut short; the signal is woken by a post.
+    const std::uint64_t until = posts_expected_ ? std::min<std::uint64_t>(next, now + opt_.latency_ms) : next;
+    if (!conn_.wait(until).ok()) tpp_os_signal_wait(&signal_, next);  // Unsupported (memory) or closed: sleep on the signal
+  }
+  stop_.store(false);
+}
+
+void Runner::stop() {
+  stop_.store(true, std::memory_order_release);
+  tpp_os_signal_wake(&signal_);
+}
+
+}  // namespace tpp::fw

@@ -1,0 +1,102 @@
+# pins.yaml: the pin table of the board esp32s3 (an ESP32-S3 with ESP-IDF), as safety-and-faults.md part 9 describes it. It says which pins exist, which a wiring may use,
+# which are refused and why, what each pin does at reset, and which can do ADC, PWM and wake. fw check reads it; the tool writes it into the device as a table.
+# Plain YAML of the subset firmware.yaml uses: maps by indentation, scalars, one-line lists. Every pin number 0 to 48 is in exactly one of: absent, usable, input_only, refused.
+# Every fact has a mark, as in the design: checked (read in a file of ESP-IDF 6.1.0 or of this repository; the source says which), published (a vendor page or datasheet fact
+# that safety-and-faults.md part 9 gives and this file did not read again), assumed (not read anywhere). Nothing here was measured on a board. Status: draft.
+pin_table: v1
+board: esp32s3
+chip: ESP32-S3
+framework: esp-idf
+sources:
+  soc_caps: "ESP-IDF 6.1.0, components/soc/esp32s3/include/soc/soc_caps.h"
+  spi_pins: "ESP-IDF 6.1.0, components/esp_hal_gpspi/esp32s3/include/soc/spi_pins.h (the MSPI pins, lines 5 to 17)"
+  usb_pins: "ESP-IDF 6.1.0, components/soc/esp32s3/include/soc/usb_pins.h (USBPHY_DM_NUM 19, USBPHY_DP_NUM 20)"
+  uart_pins: "ESP-IDF 6.1.0, components/soc/esp32s3/include/soc/uart_pins.h (U0TXD 43, U0RXD 44, U1TXD 17, U1RXD 18)"
+  console: "ESP-IDF 6.1.0, components/esp_stdio/Kconfig:8 and :89 (the default console is UART0 on the pre-defined pins)"
+  link_uart: "link/platforms/boards/esp32s3/tpp_link/Kconfig (TPP_LINK_UART1 on by default, TX 17, RX 18; UART2 off, TX 15, RX 16; UART0 off, TX 43, RX 44)"
+  adc: "ESP-IDF 6.1.0, components/soc/esp32s3/include/soc/adc_channel.h (ADC1 channel 0 to 9 on GPIO1 to 10, ADC2 channel 0 to 9 on GPIO11 to 20)"
+  rtcio: "ESP-IDF 6.1.0, components/soc/esp32s3/include/soc/rtc_io_channel.h (RTC pads on GPIO0 to 21)"
+  hdg: "Espressif Hardware Design Guidelines, ESP32-S3 schematic checklist, as read in safety-and-faults.md part 9 (not read again)"
+  idf_gpio: "ESP-IDF v6.1 api-reference/peripherals/gpio.html, as read in safety-and-faults.md part 9 (not read again)"
+exist:
+  pins: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]
+  mark: checked
+  source: soc_caps
+  note: "SOC_GPIO_PIN_COUNT 49 and SOC_GPIO_VALID_GPIO_MASK leave out 22, 23, 24 and 25. No pin is input only (SOC_GPIO_VALID_OUTPUT_GPIO_MASK is the same mask)."
+absent:
+  pins: [22, 23, 24, 25]
+  why: "The chip has no such GPIO."
+  mark: checked
+  source: soc_caps
+usable:
+  pins: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 38, 39, 40, 41, 42, 47, 48]
+  why: "A wiring may use these as input or output. The pins of the list are what is left when the rest are taken out."
+  mark: assumed
+  note: "15 and 16 are Link's UART2 pins when TPP_LINK_UART2 is turned on: the build check reads the transports of firmware.yaml and refuses them then. 39 to 42 are the pins of the pad JTAG (MTCK, MTDO, MTDI, MTMS) [assumed, from memory]; they are free while JTAG is not used. 47 and 48 sit on the VDD_SPI supply (soc_caps: pads 26 to 48 are VDD3P3_CPU or VDD_SPI): on a module with octal parts that supply is 1.8 V [assumed]. The addressable RGB LED (WS2812 type) of the usual ESP32-S3 dev boards has its data line on GPIO48 or GPIO38 [published, from the vendors' board pages, not read again]: both are usable as an output here, but the part must be kind ws2812 (tpp_hw_rgb_write), because a plain pin write cannot light that LED."
+input_only:
+  pins: [0, 3, 45, 46]
+  why: "Strapping pins: the chip reads them at reset for the boot mode (0, 46), the VDD_SPI voltage (45) and the JTAG source (3). A wiring may name one as an input (a button on GPIO0); no output, no PWM and no general pin command may reach it."
+  mark: published
+  source: hdg
+  note: "GPIO3 is named a strapping pin by safety-and-faults.md and its meaning is [assumed, from memory of the datasheet]. The eFuse register text of ESP-IDF (components/soc/esp32s3/register/soc/efuse_reg.h:503) names gpio10 as the strap that selects USB or pad JTAG: that disagrees with the datasheet fact above and is not settled here; the datasheet was not read."
+refused:
+  flash_psram_quad:
+    pins: [26, 27, 28, 29, 30, 31, 32]
+    why: "The SPI flash and, on a module with quad PSRAM, the PSRAM (CS1 26, HD 27, WP 28, CS0 29, CLK 30, MISO 31, MOSI 32)."
+    mark: checked
+    source: spi_pins
+  flash_psram_octal:
+    pins: [33, 34, 35, 36, 37]
+    why: "The upper data lines D4 to D7 and the strobe DQS of octal flash or octal PSRAM. Free on a module with quad flash and no octal PSRAM; this table keeps them refused, and a board's own table may narrow it."
+    mark: checked
+    source: spi_pins
+  usb:
+    pins: [19, 20]
+    why: "The USB pins (D-, D+). Used as GPIO they switch off USB and the USB-JTAG."
+    mark: checked
+    source: usb_pins
+    note: "The second sentence of the reason is published (idf_gpio), not read again."
+  link_uart:
+    pins: [17, 18]
+    why: "Link's UART1, TX 17 and RX 18, which Link opens by default (name uart1)."
+    mark: checked
+    source: link_uart
+    note: "These are Kconfig defaults (TPP_LINK_UART1_TX, TPP_LINK_UART1_RX): a project that changes them changes this row. The build check takes the real pins from firmware.yaml (transports), not from this file."
+  console:
+    pins: [43, 44]
+    why: "The console UART0, TX 43 and RX 44: the ROM log, the bootloader log and the log of the application."
+    mark: checked
+    source: console
+reset_pull:
+  up: [0, 26, 27, 28, 29, 30, 31, 32, 43, 44]
+  down: [45, 46]
+  none_input_on: [1, 2, 3]
+  none_listed: "every other pin: the datasheet table lists nothing, which is read as no pull"
+  mark: published
+  source: hdg
+  note: "GPIO0 weak pull-up, GPIO45 and 46 weak pull-down, GPIO43 and 44 (UART0) weak pull-up, the flash pins weak pull-up, GPIO1 to 3 input enabled with no pull. That 'the flash pins' are 26 to 32, and that a blank is no pull, are assumed. The strength of a weak pull was not found."
+power_up_glitch:
+  low_60us: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17, 18]
+  high_2x60us: [19, 20]
+  mark: published
+  source: hdg
+  note: "At power-up only, not at a restart. A load that is on when LOW needs a filter or an interlock on a pin of the first list (safety-and-faults.md part 9, 'Before our code runs')."
+after_restart:
+  note: "esp_restart resets the two CPUs and a few blocks, not the digital system, so a driven pad is not stated to change before the ROM and the bootloader run [assumed from esp_system/port/soc/esp32s3/system_internal.c, see hw/esp-idf/chip.c]. A restart by the watchdog of hw/esp-idf resets the main system, so the pads are at the reset states above. Never depend on the pad hold across a restart."
+  mark: assumed
+adc:
+  adc1: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  adc2: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  mark: checked
+  source: adc
+  note: "ADC2 is shared with Wi-Fi and cannot be read while Wi-Fi runs [assumed, from memory]. 17 to 20 are refused above, so a wiring has ADC1 on 1 to 10 and ADC2 on 11 to 16."
+pwm:
+  pins: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 21, 38, 39, 40, 41, 42, 47, 48]
+  mark: assumed
+  note: "The LEDC block has 8 channels and 4 timers (soc_caps: SOC_LEDC_CHANNEL_NUM, SOC_LEDC_TIMER_NUM) and its outputs have signals in the GPIO matrix (gpio_sig_map.h: LEDC_LS_SIG_OUT0_IDX), so any usable output pin can carry one [assumed from that, not read in the LEDC driver]. No PWM function exists in build 1."
+wake:
+  deep_sleep: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+  rtc_pad: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+  mark: checked
+  source: soc_caps
+  note: "SOC_GPIO_HP_PERIPH_PD_SLEEP_WAKEABLE_MASK is GPIO0 to 21 (soc_caps.h:210) and the RTC pads are GPIO0 to 21 (rtcio). No sleep function exists in build 1."

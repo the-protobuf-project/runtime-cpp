@@ -1,0 +1,31 @@
+# link.lock: generated, commit it, do not edit, do not merge textually.
+version: 1
+entries:
+  - id: 32
+    kind: call
+    name: fwtest.v1.Lamp.Dim
+    input: fwtest.v1.DimRequest
+    output: fwtest.v1.State
+    hash: acddbb36
+    digest: 5a24818b
+  - id: 33
+    kind: call
+    name: fwtest.v1.Lamp.Echo
+    input: fwtest.v1.EchoRequest
+    output: fwtest.v1.EchoRequest
+    hash: 3fec4515
+    digest: 7f75f875
+  - id: 34
+    kind: call
+    name: fwtest.v1.Lamp.Get
+    input: fwtest.v1.GetRequest
+    output: fwtest.v1.State
+    hash: d5693f02
+    digest: f8fe8cc7
+  - id: 35
+    kind: call
+    name: fwtest.v1.Lamp.Switch
+    input: fwtest.v1.SwitchRequest
+    output: fwtest.v1.State
+    hash: 03dd335d
+    digest: 208a9087

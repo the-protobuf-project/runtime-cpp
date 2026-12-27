@@ -1,0 +1,83 @@
+cmake_minimum_required(VERSION 3.20)
+
+# The language standards live in tools/bazel/language.bzl, the one place to change them (as in link/CMakeLists.txt).
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../tools/bazel/language.bzl" tpp_language)
+string(REGEX MATCH "C_STD = \"c([0-9]+)\"" _ "${tpp_language}")
+set(TPP_C_STANDARD "${CMAKE_MATCH_1}")
+string(REGEX MATCH "CXX_STD = \"c\\+\\+([0-9]+)\"" _ "${tpp_language}")
+set(TPP_CXX_STANDARD "${CMAKE_MATCH_1}")
+if(NOT TPP_C_STANDARD OR NOT TPP_CXX_STANDARD)
+  message(FATAL_ERROR "cannot read C_STD and CXX_STD from tools/bazel/language.bzl")
+endif()
+
+# The firmware member: a CMake project of its own (cmake -S firmware) that the root CMakeLists.txt also adds, after link. Its public target is tpp::firmware
+# (the runner, the life states, the parts, the wiring table and the application base support, C++20). It needs the link member and the hw functions of tpp/hw.h,
+# which an implementation gives: tpp::firmware_hw_sim on a computer; hw/esp-idf is another worker's. link never includes this member.
+project(tpp_firmware VERSION 0.0.0 LANGUAGES C CXX)
+get_filename_component(TPP_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+set(CMAKE_C_STANDARD "${TPP_C_STANDARD}")
+set(CMAKE_CXX_STANDARD "${TPP_CXX_STANDARD}")
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(TPP_BUILD_TESTS "Build and register the tests" ON)
+# The tests use googletest when it is installed or when link built one (TPP_GOOGLETEST_DIR of link); else the stand-in of link/tests/minigtest.
+# -Werror only when this is the top-level project, so a newer compiler in a user's project cannot break their build.
+if(PROJECT_IS_TOP_LEVEL)
+  set(tpp_werror_default ON)
+else()
+  set(tpp_werror_default OFF)
+endif()
+option(TPP_WERROR "Treat warnings as errors" ${tpp_werror_default})
+
+# Built alone, the member brings link in (its own tests stay off: they are link's). Sanitizers, as for link: -DCMAKE_CXX_FLAGS=-fsanitize=address,undefined (Bazel: --config=asan).
+if(NOT TARGET tpp_link)
+  set(tpp_fw_tests ${TPP_BUILD_TESTS})
+  set(TPP_BUILD_TESTS OFF)
+  add_subdirectory("${TPP_REPO_ROOT}/link" link)
+  set(TPP_BUILD_TESTS ${tpp_fw_tests})
+endif()
+
+add_library(tpp_firmware_warnings INTERFACE)
+target_compile_options(tpp_firmware_warnings INTERFACE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+if(TPP_WERROR)
+  target_compile_options(tpp_firmware_warnings INTERFACE -Werror)
+endif()
+
+# The library: C++20 without exceptions or RTTI, no heap. It calls tpp_hw_* and tpp_os_*, which the hw implementation and the OS port of the build define.
+add_library(tpp_firmware STATIC src/alarms.cpp src/life.cpp src/parts.cpp src/retained.cpp src/rgb_led.cpp src/runner.cpp src/runner_life.cpp src/wiring.cpp)
+target_include_directories(tpp_firmware PUBLIC include "${TPP_REPO_ROOT}")
+target_compile_features(tpp_firmware PUBLIC cxx_std_20)
+target_compile_options(tpp_firmware PRIVATE -fno-exceptions -fno-rtti)
+target_link_libraries(tpp_firmware PUBLIC tpp_link_cpp tpp_link_conn tpp_link_handover tpp_link PRIVATE tpp_firmware_warnings)
+if(TARGET tpp_link_os)
+  target_link_libraries(tpp_firmware PUBLIC tpp_link_os) # the OS port of the board of the build (host: posix)
+endif()
+add_library(tpp::firmware ALIAS tpp_firmware)
+
+# The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it.
+add_library(tpp_firmware_hw_sim STATIC hw/sim/pins.cpp hw/sim/chip.cpp hw/sim/rgb.cpp)
+target_include_directories(tpp_firmware_hw_sim PUBLIC hw/sim/include PRIVATE hw/sim)
+target_include_directories(tpp_firmware_hw_sim PUBLIC include)
+target_link_libraries(tpp_firmware_hw_sim PUBLIC tpp_link_headers PRIVATE tpp_firmware_warnings)
+target_compile_options(tpp_firmware_hw_sim PRIVATE -fno-exceptions -fno-rtti)
+add_library(tpp::firmware_hw_sim ALIAS tpp_firmware_hw_sim)
+
+if(TPP_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+  # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root. The C++ headers include link's drivers, whose root
+  # is the repository, so check_headers.sh (which has one include root) takes the C headers; tests/CMakeLists.txt compiles each C++ header alone.
+  # hw.h includes link's tpp/link/codes.h, in link/include: check_headers.sh takes one include root, so the compilers it is given are two small wrappers that add this one.
+  foreach(tpp_lang C CXX)
+    set(tpp_wrapper "${CMAKE_CURRENT_BINARY_DIR}/check_${tpp_lang}.sh")
+    file(WRITE "${tpp_wrapper}" "#!/bin/sh\nexec \"${CMAKE_${tpp_lang}_COMPILER}\" -I\"${TPP_REPO_ROOT}/link/include\" \"$@\"\n")
+    file(CHMOD "${tpp_wrapper}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+  endforeach()
+  set(tpp_check_env "CC=${CMAKE_CURRENT_BINARY_DIR}/check_C.sh" "CXX=${CMAKE_CURRENT_BINARY_DIR}/check_CXX.sh")
+  add_test(NAME firmware_headers_test COMMAND bash "${TPP_REPO_ROOT}/tools/check_headers.sh" firmware "${TPP_REPO_ROOT}")
+  set_tests_properties(firmware_headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")
+  add_test(NAME firmware_no_alloc COMMAND bash "${TPP_REPO_ROOT}/tools/check_no_alloc.sh" $<TARGET_FILE:tpp_firmware> $<TARGET_FILE:tpp_firmware_hw_sim>)
+endif()

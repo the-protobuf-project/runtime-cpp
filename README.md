@@ -30,6 +30,7 @@ the bytes.
 | [`link/hub`](link/hub) | The hub that lets several generated services share one link, in C: [several services on one link](#several-services-on-one-link-c). |
 | [`link/drivers/conn`](link/drivers/conn) | The connection every factory fills: `tpp_link_conn` in C, `Storage` and `Connection` in C++. |
 | [`link/examples`](link/examples) | A program to run and copy from. |
+| [`firmware`](firmware) | The device side of an application: pins, the life states, safe values, the crash loop rule and the runner (build 1; on a computer only, no board yet). [README](firmware/README.md). |
 | [`tools`](tools) | Checks and build rules that every member shares. |
 
 The protocol, the test vectors and the code generator live in
