@@ -122,6 +122,7 @@ tpp_cc_library(
         "queue_test",
         "report_test",
         "send_test",
+        "wake_test",
         "write_test",
     ]
     for suffix in [
