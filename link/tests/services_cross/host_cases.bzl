@@ -5,8 +5,12 @@ load("//tools/bazel:defs.bzl", "tpp_c_library")
 load("//tools/bazel:language.bzl", "C_OPTS")
 load(":cases.bzl", "mixed_case", "thermo_variant")
 
-def host_cases():
-    """The C host of each case and its two tests (NAME_golden_test and NAME_mixed_test), in the package of the BUILD file that calls it."""
+def host_cases(name):
+    """The C host of each case and its two tests (CASE_golden_test and CASE_mixed_test), in the package of the BUILD file that calls it.
+
+    Args:
+        name: The name of the group, for tooling; the targets keep the names of their cases (one_package_host, two_packages_host).
+    """
 
     # The reverse pairing: a C host (the files that protoc-gen-link writes for role=host) against the Kotlin device of runtime-kotlin.
     mixed_case(
