@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "link/drivers/bluetooth/binding.h"
+#include "link/drivers/shared/word.h"
 
 /* Hand out event kind with the unit size next; at most one waits, and none is made while one does. */
 static void raise(tpp_bt_binding *b, uint32_t kind, uint32_t unit) {
@@ -165,12 +166,12 @@ int tpp_bt_next(tpp_bt_binding *b) {
             }
             b->pend = b->pend_unit = 0u; /* the connection ended under a unit that waited: it does not pass the DOWN */
         } else {
-            const unsigned flag = __atomic_load_n(&b->sink.lost, __ATOMIC_ACQUIRE); /* before the read: what is queued now is "before" */
+            const unsigned flag = tpp_link_word_load(&b->sink.lost); /* before the read: what is queued now is "before" */
             if (fill(b) != 0) {
                 continue;
             }
             if (flag != 0u) {
-                __atomic_store_n(&b->sink.lost, 0u, __ATOMIC_RELEASE);
+                tpp_link_word_store(&b->sink.lost, 0u);
                 lost(b);
             } else if (b->reup == 0u || !again(b)) {
                 return TPP_BT_NONE;
@@ -180,5 +181,5 @@ int tpp_bt_next(tpp_bt_binding *b) {
 }
 
 int tpp_bt_ready(tpp_bt_binding *b) {
-    return b->ev_kind != 0u || b->pend != 0u || __atomic_load_n(&b->sink.lost, __ATOMIC_ACQUIRE) != 0u || fill(b) != 0;
+    return b->ev_kind != 0u || b->pend != 0u || tpp_link_word_load(&b->sink.lost) != 0u || fill(b) != 0;
 }

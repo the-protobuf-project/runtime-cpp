@@ -2,8 +2,7 @@
 #include <stddef.h>
 
 #include "link/drivers/bluetooth/binding.h"
-
-_Static_assert(__GCC_ATOMIC_INT_LOCK_FREE == 2 && sizeof(uint32_t) == sizeof(int), "the flags of the sink are lock-free 32-bit words");
+#include "link/drivers/shared/word.h" /* the flags of the sink are shared words: atomic where the CPU has them, else in the critical section of critical.h */
 
 /* The latest generation is stored as 0x100 | generation, so that 0 means "no connection yet". */
 #define VALID 0x100u
@@ -17,17 +16,17 @@ int32_t tpp_bt_post(tpp_bt_sink *sink, uint8_t kind, uint8_t generation, int32_t
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (kind == TPP_BT_CONNECTED) {
-        __atomic_store_n(&sink->latest, VALID | generation, __ATOMIC_RELEASE);
-    } else if (__atomic_load_n(&sink->latest, __ATOMIC_ACQUIRE) != (VALID | generation)) {
+        tpp_link_word_store(&sink->latest, VALID | generation);
+    } else if (tpp_link_word_load(&sink->latest) != (VALID | generation)) {
         return TPP_LINK_OK; /* a record of an old connection (or of none): dropped */
     }
     int32_t rc = TPP_LINK_E_WOULD_BLOCK;
-    if (__atomic_load_n(&sink->lost, __ATOMIC_ACQUIRE) == 0u) { /* after a refusal nothing is queued until the binding has seen it */
+    if (tpp_link_word_load(&sink->lost) == 0u) { /* after a refusal nothing is queued until the binding has seen it */
         const tpp_bt_record r = {kind, generation, len, value};
         const uint32_t kept = len < sink->cap ? len : sink->cap;   /* the header and the kept bytes are copied into the slot one after the other: no buffer here */
         rc = tpp_link_handover_put2(&sink->queue, &r, sizeof r, bytes, kept);
         if (rc == TPP_LINK_E_WOULD_BLOCK) {
-            __atomic_store_n(&sink->lost, 1u, __ATOMIC_RELEASE);
+            tpp_link_word_store(&sink->lost, 1u);
         }
     }
 #ifdef TPP_BT_PORT_IN_ISR

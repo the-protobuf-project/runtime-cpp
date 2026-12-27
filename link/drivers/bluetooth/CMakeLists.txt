@@ -42,4 +42,13 @@ if(TPP_BUILD_TESTS AND GTest_FOUND)
   target_link_libraries(tpp_link_bluetooth_small PUBLIC tpp_link_headers tpp_link_conn tpp_link_handover tpp_link_board tpp_link_os PRIVATE tpp_link_warnings)
   tpp_link_bluetooth_fake(tpp_link_bluetooth_small_fake tpp_link_bluetooth_small)
   tpp_link_host_test(bluetooth_limit_test test/limit_test.cc tpp_link_bluetooth_small_fake tpp_link_bluetooth_small tpp_link_conn tpp_link tpp_link_board tpp_link_os Threads::Threads)
+
+  # The binding on the lock variant of the hand-over queue and of the flags of the sink (the CPUs without lock-free 32-bit atomics), with its own copy of the fake.
+  add_library(tpp_link_bluetooth_locked STATIC connect.c hooks.c machine.c post.c)
+  target_include_directories(tpp_link_bluetooth_locked PUBLIC "${TPP_REPO_ROOT}")
+  target_link_libraries(tpp_link_bluetooth_locked PUBLIC tpp_link_headers tpp_link_conn tpp_link_handover_locked tpp_link_board tpp_link_os PRIVATE tpp_link_warnings)
+  tpp_link_bluetooth_fake(tpp_link_bluetooth_locked_fake tpp_link_bluetooth_locked)
+  foreach(name central close e2e factory machine queue report send write)
+    tpp_link_host_test(bluetooth_locked_${name}_test test/${name}_test.cc tpp_link_bluetooth_locked_fake tpp_link_bluetooth_locked tpp_link_conn tpp_link tpp_link_board tpp_link_os Threads::Threads)
+  endforeach()
 endif()

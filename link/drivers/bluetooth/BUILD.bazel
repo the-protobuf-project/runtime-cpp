@@ -2,6 +2,7 @@
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load(":rig.bzl", "tpp_bt_rig")
 
 package(default_visibility = ["//link:member"])
 
@@ -93,55 +94,24 @@ tpp_cc_library(
     ],
 )
 
-_RIG_HDRS = [
-    "test/app.h",
-    "test/duo.h",
-    "test/rig.h",
-]
-
-# The fake stack of the tests: a port (port.h) that a test drives as a central would, posting from a task of its own; and the rig that the tests share. Each is made for
-# the binding in two builds: "" and "_small" (bluetooth_small below).
+# The fake stack of the tests and the rig that they share (rig.bzl), each made for the binding in three builds: "" , "_small" (bluetooth_small below) and "_locked".
 [
-    [
-        tpp_cc_library(
-            name = "fake" + s,
-            testonly = True,
-            srcs = [
-                "test/fake.cc",
-                "test/fake_port.cc",
-            ],
-            hdrs = ["test/fake.h"],
-            linkopts = ["-pthread"],
-            deps = [":bluetooth" + s],
-        ),
-        tpp_cc_library(
-            name = "rig" + s,
-            testonly = True,
-            hdrs = _RIG_HDRS,
-            deps = [
-                ":fake" + s,
-                "//link",
-                "//link/drivers/conn",
-                "//link/platforms:current_board",
-                "//link/platforms:os",
-                "//link/tests/support",
-                "//link/tests/support:api",
-                "@googletest//:gtest",
-            ],
-        ),
-    ]
+    tpp_bt_rig(s)
     for s in [
         "",
         "_small",
+        "_locked",
     ]
 ]
 
+# Each test against the binding of the host's CPU ("") and against the binding built on the lock variant of the queue and of the sink's flags (_locked, with the double of
+# critical_host.h), so that both variants of tpp_bt_post run on a computer.
 [
     tpp_cc_test(
-        name = name,
+        name = name + suffix,
         size = "small",
         srcs = ["test/" + name + ".cc"],
-        deps = [":rig"],
+        deps = [":rig" + suffix],
     )
     for name in [
         "central_test",
@@ -153,6 +123,10 @@ _RIG_HDRS = [
         "report_test",
         "send_test",
         "write_test",
+    ]
+    for suffix in [
+        "",
+        "_locked",
     ]
 ]
 
@@ -190,6 +164,18 @@ tpp_c_library(
     hdrs = _HDRS,
     defines = ["TPP_BT_PORT_MAX_UNIT=100u"],
     deps = _DEPS,
+)
+
+# The binding on the lock variant of the hand-over queue and of the flags of the sink (the CPUs without lock-free 32-bit atomics), run on a computer.
+tpp_c_library(
+    name = "bluetooth_locked",
+    srcs = _SRCS,
+    hdrs = _HDRS,
+    defines = ["TPP_LINK_HANDOVER_LOCK=1"],
+    deps = [d for d in _DEPS if d != "//link/drivers/shared:handover"] + [
+        "//link/drivers/shared:critical_host",
+        "//link/drivers/shared:handover_locked",
+    ],
 )
 
 tpp_cc_test(

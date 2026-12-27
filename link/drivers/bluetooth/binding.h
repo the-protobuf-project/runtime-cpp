@@ -1,7 +1,7 @@
 /**
  * @file binding.h
  * The inside of the Bluetooth binding, for its own sources and no one else (C only: the words that the stack's task and the application share are
- * read and written with the compiler's atomic builtins, as handover.c does). A binding lives in caller memory: this struct, then the record being read, then the memory of the hand-over queue. The producers (the stack's callbacks) touch only
+ * read and written with tpp_link_word_load and _store of shared/word.h: the compiler's atomic builtins, or the critical section of shared/critical.h on a CPU without lock-free 32-bit atomics, as handover.c does). A binding lives in caller memory: this struct, then the record being read, then the memory of the hand-over queue. The producers (the stack's callbacks) touch only
  * the sink, through tpp_bt_post; everything else belongs to the application's task.
  */
 #ifndef TPP_LINK_DRIVERS_BLUETOOTH_BINDING_H_
