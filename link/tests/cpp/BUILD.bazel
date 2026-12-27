@@ -49,6 +49,7 @@ cc_library(
     for name in [
         "call_cancel_test",
         "call_test",
+        "fail_ok_test",
         "flow_test",
         "limits_test",
         "nonce_test",

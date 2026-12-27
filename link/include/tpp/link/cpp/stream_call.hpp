@@ -76,8 +76,11 @@ class StreamReply {
   }
   /** Ends the call: the REPLY with status Ok and no payload (the items sent before it arrive before it). WouldBlock from the core is kept and sent later when Limits::parked has an entry free, as Reply::ok does, and the result is Ok. NotFound: the call is over already, or its reply is kept. */
   Status finish() const { return l_->reply(id_, Rpc::Ok); }
-  /** Ends the call with a status other than Ok. Taken or refused as finish is. NotFound: the call is over already, or its reply is kept. */
-  Status fail(Rpc status) const { return l_->reply(id_, status); }
+  /**
+   * Ends the call with a status other than Ok. Taken or refused as finish is. Rpc::Ok is refused: nothing is sent and the result is InvalidArgument (a failure with Ok
+   * is a finish(); the call stays open, so the handler can still finish it). NotFound: the call is over already, or its reply is kept.
+   */
+  Status fail(Rpc status) const { return status == Rpc::Ok ? Status(Status::InvalidArgument) : l_->reply(id_, status); }
 
  private:
   LinkBase* l_;       ///< The link.

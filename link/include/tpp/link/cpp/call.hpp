@@ -93,8 +93,11 @@ class Reply {
    * is 0, and nothing was queued: return Busy so that the caller sends again, or keep the Reply and ask again later. NotFound: answered already, or its reply is kept.
    */
   Status ok(const Rep& rep) const { return l_->reply(id_, Rpc::Ok, rep); }
-  /** Answers with a status other than Ok and no detail. Taken or refused as ok is. */
-  Status fail(Rpc status) const { return l_->reply(id_, status); }
+  /**
+   * Answers with a status other than Ok and no detail. Taken or refused as ok is. Rpc::Ok is refused: nothing is sent and the result is InvalidArgument, because a
+   * failure with Ok would be an answer with no payload (the REPLY of a success is ok(rep), and of a stream finish()). The call stays open, so the handler can still answer it.
+   */
+  Status fail(Rpc status) const { return status == Rpc::Ok ? Status(Status::InvalidArgument) : l_->reply(id_, status); }
 
  private:
   LinkBase* l_;       ///< The link.
