@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One test of the interop orchestrator against the C peer and the Kotlin peer of runtime-kotlin, in any pairing.
 # Usage: run_cross.sh pass|equal A B INTEROP CPEER [interop options...]
-#   A and B say what peer runs on that side: c (the C peer) or k (the Kotlin peer: java -jar peer_deploy.jar).
+#   A and B say what peer runs on that side: c (the C peer), k (the Kotlin peer: java -jar peer_deploy.jar) or g (the Go peer: the binary linkpeer).
 #   pass:  the run must end with "all checks passed".
 #   equal: the run with A and B and the run with two C peers, both with --trace, must write the same trace byte for byte (what the two runtimes
 #          do on the wire and in their answers is the same).
@@ -14,6 +14,13 @@
 # count. The command it prints builds the jar and then touches it, so a jar that Bazel found up to date after a source was only touched clears the
 # failure. With TPP_INTEROP_KOTLIN=skip a stale jar is SKIPPED like a missing one. Without any sources (a jar from elsewhere and no checkout) one line
 # says that freshness was not checked. Tests of this: run_cross_jar_test.sh.
+# The Go peer (runtime-go, link/cmd/linkpeer) is a binary of the other repository and no input of Bazel either. It is found at TPP_INTEROP_GO, or at
+# ../runtime-go/link/linkpeer next to this repository; TPP_INTEROP_GO=skip skips every test with a g in it (SKIPPED, exit 0, counts for nothing). A
+# missing binary FAILS and prints the go build command. The binary is stale, and the test FAILS with the newest source, the binary and the command,
+# when a non-test .go file of the packages it is built from (go_packages below, one folder each, no subfolders), or go.mod or go.sum, is newer. These
+# are looked for in the Go module folder (the "link" folder of runtime-go) named by TPP_GO_SOURCES (set, even empty, means exactly that folder), else
+# the nearest parent folder of the binary that holds go.mod and cmd/linkpeer (go build ./cmd/linkpeer in that folder writes linkpeer into it); with
+# neither, one line says that freshness was not checked. Tests of this: run_cross_go_test.sh.
 set -u
 mode=$1
 ka=$2
@@ -25,6 +32,9 @@ shift 5
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 sibling=$here/../../../../runtime-kotlin
 jar=${TPP_KOTLIN_PEER_JAR:-$sibling/bazel-bin/link/tests/interop/peer_deploy.jar}
+sibling_go=$here/../../../../runtime-go/link
+go_env=${TPP_INTEROP_GO:-}
+go_peer=${go_env:-$sibling_go/linkpeer}
 build="(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar) && touch $jar"
 tmp=${TEST_TMPDIR:-/tmp}
 
@@ -37,6 +47,7 @@ peer() { # peer KIND: the command line of a peer
   case $1 in
     c) echo "$cpeer" ;;
     k) echo "$java -jar $jar" ;;
+    g) echo "$go_peer" ;;
   esac
 }
 
@@ -83,13 +94,58 @@ if [[ $kinds == *k* ]]; then
   fi
 fi
 
+# The Go packages the peer binary is built from, relative to the Go module folder. Obtained once, there, with
+#   go list -deps ./cmd/linkpeer | sed -n 's|^github.com/the-protobuf-project/runtime-go/link/||p' | sort -u
+# A new dependency of the peer (another package in that list) MUST be added here, or a change in it will not make the binary count as stale.
+go_packages="cmd/linkpeer internal/peer core wire"
+
+go_root() { # go_root: the Go module folder of the peer binary ("" when none is known)
+  local d
+  if [ -n "${TPP_GO_SOURCES+x}" ]; then echo "$TPP_GO_SOURCES"; return; fi
+  d=$(cd "$(dirname "$go_peer")" 2> /dev/null && pwd -P) || return 0
+  while [ -n "$d" ] && [ "$d" != / ]; do
+    if [ -f "$d/go.mod" ] && [ -d "$d/cmd/linkpeer" ]; then echo "$d"; return; fi
+    d=$(dirname "$d")
+  done
+}
+
+newest_go_source() { # newest_go_source ROOT: the newest file the Go peer is built from (empty when ROOT has none)
+  local f p newest=""
+  while IFS= read -r f; do
+    if [ -z "$newest" ] || [ "$f" -nt "$newest" ]; then newest=$f; fi
+  done < <(for p in $go_packages; do find "$1/$p" -maxdepth 1 -type f -name '*.go' ! -name '*_test.go' 2> /dev/null; done
+           for f in go.mod go.sum; do [ -f "$1/$f" ] && echo "$1/$f"; done)
+  echo "$newest"
+}
+
+if [[ $kinds == *g* ]]; then
+  if [ "$go_env" = skip ]; then
+    echo "SKIPPED: TPP_INTEROP_GO=skip: the Go peer is not run, this test ran nothing"
+    exit 0
+  fi
+  root=$(go_root)
+  gobuild="(cd ${root:-$sibling_go} && go build -o $go_peer ./cmd/linkpeer)"
+  if [ ! -x "$go_peer" ]; then
+    echo "TEST FAILED: no Go peer ($go_peer). Build it: $gobuild (or name it in TPP_INTEROP_GO, or set TPP_INTEROP_GO=skip)"
+    exit 1
+  fi
+  newest=""
+  [ -n "$root" ] && [ -d "$root" ] && newest=$(newest_go_source "$root")
+  if [ -z "$newest" ]; then
+    echo "NOTE: freshness of the Go peer ($go_peer) was not checked: no Go sources found (TPP_GO_SOURCES, or a parent folder of the binary with go.mod)"
+  elif [ "$newest" -nt "$go_peer" ]; then
+    echo "TEST FAILED: the Go peer ($go_peer) is older than its newest source ($newest). Build it again: $gobuild"
+    exit 1
+  fi
+fi
+
 run() { # run A B [options]: the orchestrator with these peers; output on stdout
   local a=$1 b=$2
   shift 2
   "$interop" --a "$(peer "$a")" --b "$(peer "$b")" "$@" 2>&1
 }
 
-echo "peers: A=$ka B=$kb (c = C peer $cpeer, k = Kotlin peer $jar)"
+echo "peers: A=$ka B=$kb (c = C peer $cpeer, k = Kotlin peer $jar, g = Go peer $go_peer)"
 extra=()
 [ "$mode" = equal ] && extra=(--trace "$tmp/pair.trace")
 out=$(run "$ka" "$kb" "$@" "${extra[@]+"${extra[@]}"}")
