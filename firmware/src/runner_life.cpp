@@ -58,13 +58,15 @@ link::Status Runner::start(std::uint64_t now) {
     const int32_t rc = parts_[i]->start();
     first = first == TPP_LINK_OK ? rc : first;
   }
+  bool watched = gate_ == nullptr;  // the claim needs its button watched; the application may do that already
+  for (std::size_t i = 0; i < nwatches_; ++i) watched = watched || watches_[i].button->pin() == gate_->button().pin();
+  if (!watched && !watch(gate_->button(), Hook<bool>()).ok() && first == TPP_LINK_OK) first = TPP_LINK_E_WOULD_BLOCK;
   for (std::size_t i = 0; i < nwatches_; ++i) {
     const int32_t rc = tpp_hw_pin_watch(watches_[i].button->pin(), TPP_HW_EDGE_BOTH, static_cast<std::uint32_t>(i), &Runner::post_c, this);
     first = first == TPP_LINK_OK ? rc : first;
   }
   if (boot_info_.crashes > 0) healthy_at_ = now + opt_.healthy_ms;
-  go(Life::LinkWait);
-  start_(now);
+  enter_link_wait(now);
   return link::Status::from_c(first);
 }
 
@@ -79,6 +81,8 @@ link::Status Runner::restart(std::uint64_t now) {
 
 void Runner::link_event(const link::Event& event) {
   const Life life = life_.state();
+  if (event.code == link::Ev::Open) session_ = true;
+  if (event.code == link::Ev::Lost) session_ = false;
   if (event.code == link::Ev::Open && (life == Life::LinkWait || life == Life::LinkLost)) {
     safe_at_ = UINT64_MAX;
     go(Life::Running);

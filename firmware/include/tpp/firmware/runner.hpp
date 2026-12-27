@@ -13,6 +13,7 @@
 #include "link/drivers/shared/handover.h"
 #include "link/platforms/os/os.h"
 #include "tpp/firmware/alarms.hpp"
+#include "tpp/firmware/claim_gate.hpp"
 #include "tpp/firmware/hook.hpp"
 #include "tpp/firmware/life.hpp"
 #include "tpp/firmware/parts.hpp"
@@ -61,6 +62,8 @@ class Runner {
   void on_record(Hook<const Record&> hook) { record_ = hook; }
   /// Watches the button: its pin posts each change, and the debounced state is given to hook(pressed). WouldBlock when kMaxWatches are watched. Before start().
   link::Status watch(Button& button, Hook<bool> hook);
+  /// Turns the claim on: without an owner the device stays Unclaimed after Check, and holding the button of gate gives the owner up. Before start(); gate must outlive the runner.
+  void claim_by(ClaimGate& gate) { gate_ = &gate; }
   /// Says that records may be posted from outside the runner task, so that a wait on Link's own wait is bounded by latency_ms (watch() says it too).
   void expect_posts(bool on) { posts_expected_ = on; }
 
@@ -136,6 +139,12 @@ class Runner {
   int32_t drive_safe(bool all, bool setup);
   /// True when an output that needs the link is not at its safe level.
   bool away_from_safe() const;
+  /// Ends Check, or Unclaimed: LinkWait and the application's started(); or Unclaimed when the claim is on and the device has no owner.
+  void enter_link_wait(std::uint64_t now);
+  /// Leaves Unclaimed when a claim came, and gives the claim up when the button was held; when to come back.
+  std::uint64_t service_claim(std::uint64_t now);
+  /// True when the application was started: not in Safe and not while Unclaimed.
+  bool app_runs() const { return life_.state() != Life::Safe && life_.state() != Life::Unclaimed; }
   /// Runs the deadlines of the life that are due: the healthy time, safe_after, the PING, the retry in Safe.
   void service_deadlines(std::uint64_t now);
   /// While an output that needs the link is away from its safe level and the session is open: a PING every safe_after / 2, so that a dead peer raises Lost. Returns the pump time after a PING left.
@@ -156,6 +165,8 @@ class Runner {
   link::Connection conn_;                   ///< The link to pump.
   Hook<std::uint64_t> start_, up_, lost_;   ///< Called on leaving Check, and when the session opens or is lost.
   Hook<const Record&> record_;              ///< Called for each posted record of the application.
+  ClaimGate* gate_ = nullptr;               ///< The claim, or null when it is off.
+  bool session_ = false;                    ///< The session is open, in whatever state the device is.
   tpp_link_handover queue_{};               ///< The queue of posted records: many producers, this task the consumer.
   alignas(8) unsigned char queue_mem_[kPostSlots * 32]{};  ///< Its memory (32 bytes a slot is more than the queue needs).
   bool queue_ok_ = false;                   ///< The queue was made.

@@ -39,11 +39,11 @@ class AppBase {
   bool serving() const { return runner_ != nullptr && runner_->serving(); }
 
   /// The handler of one method, for a generated binding: runs call(rep), which fills rep and returns the Rpc of the call, and answers it. In a state that serves no
-  /// commands (Boot, Check, LinkWait, Safe) the method is not run and the answer is Unimplemented. The method has already run when Link refuses the reply, so
+  /// commands (Boot, Check, LinkWait, Safe) the method is not run and the answer is Unimplemented, or FailedPrecondition while Unclaimed: claim it first. The method has already run when Link refuses the reply, so
   /// Link keeps it (Limits::parked); Busy comes back only when every place is full, and then the host sends the request again.
   template <class Rep, class F>
   link::Status answer(const link::Reply<Rep>& reply, Rep& rep, const F& call) {
-    const link::Rpc rc = serving() ? call(rep) : link::Rpc::Unimplemented;
+    const link::Rpc rc = serving() ? call(rep) : runner_ != nullptr && runner_->life() == Life::Unclaimed ? link::Rpc::FailedPrecondition : link::Rpc::Unimplemented;
     const bool taken = rc == link::Rpc::Ok ? reply.ok(rep).ok() : reply.fail(rc).ok();
     return taken ? link::Status(link::Status::Ok) : link::Status(link::Status::Busy);
   }

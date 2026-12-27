@@ -40,7 +40,7 @@ foreach(t alarms_test wiring_test retained_test hw_sim_test parts_test rgb_test 
   endif()
 endforeach()
 
-foreach(t store_test)  # the store and the claim
+foreach(t store_test claim_test claim_store_test)  # the store and the claim
   tpp_firmware_test(${t})
 endforeach()
 
