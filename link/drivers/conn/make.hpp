@@ -14,8 +14,8 @@ namespace tpp::link::detail {
  * The part of every factory after its driver bound the transport in storage.conn(): checks the facts (the required ORDERED and RELIABLE bits; Link adds framing and
  * checksum, so those are never required, but without Limits::stream there is no frame buffer for a byte stream) and builds the link. The missing bits go to *missing
  * when it is not null. The link gets config.nonce as it is, or fallback, the default of the driver (a driver gives BoardNonce of link/drivers/shared/board_nonce.hpp: the board's source, or null), when
- * that is null; with neither, LinkBase::pump uses its own mix of the address and the clock (it sets bit 0 of the first nonce itself: an even value of a source is odd
- * in the first HELLO; restarts take the source's value as it is). A driver with an events hook never uses that mix: Connection::pump refuses an UP without a source. On any failure the transport is closed again and the storage is empty.
+ * that is null; with neither, nothing is made up: LinkBase::pump starts no handshake (nonce_status() is InvalidArgument) and neither does the events hook of
+ * Connection::pump, which keeps the UP. On any failure the transport is closed again and the storage is empty.
  */
 template <Limits L>
 Result<Connection> Adopt(Storage<L>& storage, const Config& config, std::uint32_t (*fallback)(), std::uint32_t required, std::uint32_t* missing) {

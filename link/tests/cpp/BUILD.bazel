@@ -45,6 +45,7 @@ cc_library(
         "call_test",
         "flow_test",
         "limits_test",
+        "nonce_test",
         "open_test",
         "size_test",
         "stream_call_test",

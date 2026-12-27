@@ -77,9 +77,16 @@ class Port {
 inline constexpr Limits kLimits{.max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256,
                                 .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4};
 
-/// The configuration of both ends: four names (ids 32..35), one codec.
+/// The nonce source of the rigs: a counter shared by all links of the process, so no two links (and no two restarts) get the same value. Never 0.
+inline std::uint32_t CountingNonce() {
+  static std::uint32_t n = 0x1000;
+  n += 0x10;
+  return n;
+}
+
+/// The configuration of both ends: four names (ids 32..35), one codec, and CountingNonce (pump never makes a nonce up).
 inline Config MakeConfig(std::uint32_t names = 4, std::uint32_t digest = 0xBEEF, Timers timers = {}) {
-  return Config{.names = {.count = names, .digest = digest}, .schema_digest = 0x1234, .codecs = {Codec::Protobuf}, .timers = timers};
+  return Config{.names = {.count = names, .digest = digest}, .schema_digest = 0x1234, .codecs = {Codec::Protobuf}, .timers = timers, .nonce = CountingNonce};
 }
 
 /// Two links, a Wire between them and a clock. a is the link on port 0, b on port 1.

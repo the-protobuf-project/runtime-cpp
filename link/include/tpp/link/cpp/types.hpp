@@ -86,7 +86,7 @@ struct Config {
   std::uint32_t schema_digest = 0;              ///< Digest of this side's payload schemas.
   CodecList codecs{Codec::Protobuf};            ///< The codecs of this side.
   Timers timers{};                              ///< Timers; all zero is the defaults.
-  std::uint32_t (*nonce)() = nullptr;           ///< Null, or a fresh non-zero nonce for each handshake restart (and for pump's first one).
+  std::uint32_t (*nonce)() = nullptr;           ///< A fresh non-zero nonce for each handshake restart and for pump's first one. Null, or a source that gives 0, means pump starts no handshake (nonce_status()).
 };
 
 /** The facts a transport promises (api.md section 7); claim less when unsure. */

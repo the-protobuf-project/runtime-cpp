@@ -193,6 +193,11 @@ A transport is a class with three functions, and an optional fourth:
 | `receive(buffer)` | Returns the bytes that arrived, 0 for none. |
 | `connected()` | Optional. `pump` then starts and ends the session for you. |
 
+The session starts with the nonce of `Config::nonce`, used as it is. `pump` never makes one up: without a
+source, or with one that gives 0 (a platform whose random source failed), it starts nothing, `nonce_status()` says
+`InvalidArgument` or `Io` as the C connection layer does, and `pump` asks again after 100 ms. The factories of the
+drivers hand in the nonce source of their board.
+
 Link adds only what the facts leave out. [`OpsTransport`](link/drivers/conn/conn.hpp) is a
 complete one, and the [guide](link/README.md#your-own-transport) shows another from a test.
 

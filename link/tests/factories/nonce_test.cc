@@ -1,6 +1,6 @@
 // The nonce of a link made by a C++ factory: without Config::nonce the operating system's, in the first handshake and (through the configuration
-// handed to the core) in every restart; a source the application gave is used as it is. LinkBase::pump has a fallback for a link with no source, and
-// the factories never leave it a link without one: kept.nonce of the core is set exactly when pump has a source.
+// handed to the core) in every restart; a source the application gave is used as it is. LinkBase::pump makes no nonce up for a link with no
+// source (it starts no handshake), and the factories never leave it a link without one: kept.nonce of the core is set exactly when pump has a source.
 #include <unistd.h>
 
 #include "gtest/gtest.h"
@@ -15,7 +15,7 @@ namespace {
 const Config kPlain{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::Raw}};  // no nonce source
 
 int g_calls = 0;
-// A source of the application; odd, because LinkBase::pump sets bit 0 of the first nonce.
+// A source of the application: pump uses its value as it is.
 std::uint32_t Given() {
   ++g_calls;
   return 0x0BADF00DU;
@@ -24,7 +24,7 @@ std::uint32_t Given() {
 // What the link in s starts its handshake with, after the first pump at a clock value that is the same every time.
 std::uint32_t FirstNonce(Storage<kLimits>& s) {
   const tpp_link* l = s.link()->handle();
-  EXPECT_NE(l->kept.nonce, nullptr);  // pump has a source: its own fallback cannot be reached
+  EXPECT_NE(l->kept.nonce, nullptr);  // pump has a source: a link without one starts nothing
   return l->session.my_nonce;
 }
 

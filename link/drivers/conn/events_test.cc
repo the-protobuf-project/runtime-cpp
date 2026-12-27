@@ -165,7 +165,7 @@ TEST(ConnEvents, WithoutTheEventsHookEverythingStaysAsItWas) {
     EXPECT_TRUE(rig.State() == State::Hello);
     EXPECT_EQ(rig.script.event_calls, 0);
     ASSERT_FALSE(rig.script.sent.empty());
-    EXPECT_EQ(HelloNonce(rig.script.sent[0]), 1001U);  // LinkBase::pump sets bit 0 of the first nonce itself
+    EXPECT_EQ(HelloNonce(rig.script.sent[0]), 1000U);  // the source's first value, as it is
     EXPECT_EQ(rig.Mtu(), 244U);                         // the unit size of the facts
     const std::size_t sent = rig.script.sent.size();
     rig.conn.pump(501);

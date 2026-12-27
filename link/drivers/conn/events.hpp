@@ -15,9 +15,6 @@ namespace tpp::link::detail {
 
 /** Rounds (events handled, each followed by one pump) of one call; then the next time is now, as in the C step. */
 inline constexpr std::uint32_t kMaxEventRounds = 16;
-/** When to come back after an UP whose nonce source has no value, in milliseconds (as in the C step). */
-inline constexpr std::uint64_t kNonceRetryMs = 100;
-
 /** A transport seen without its connected(): LinkBase::pump then starts and ends no handshake of its own, the events do. */
 template <class T>
 class Unwatched {

@@ -35,10 +35,10 @@ class LinkBase {
 
   /** Ok when the link was initialised, else why not; every other call then returns InvalidArgument. */
   Status status() const { return init_; }
-  /** True when the link was initialised. */
-  bool ok() const { return init_.ok(); }
+  bool ok() const { return init_.ok(); }  ///< True when the link was initialised.
   /** The C handle, for the functions of tpp/link.h that this class does not wrap. */
   tpp_link* handle() const { return c_; }
+  Status nonce_status() const { return nonce_refused_; }  ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0), else Ok.
   /** The session state. */
   State state() const { return static_cast<State>(tpp_link_get_state(c_)); }
 
@@ -125,7 +125,7 @@ class LinkBase {
   /**
    * Receive, tick, poll_send and send in one call (api.md section 5.1). Returns when to come back, in the caller's milliseconds
    * (UINT64_MAX: only an event). A unit the transport refuses (WouldBlock) is kept and sent first the next time. If the transport has
-   * connected(), a change of it calls up and down.
+   * connected(), a change of it calls up and down; up takes Config::nonce as it is and never makes one up: with none, or a 0, nothing starts (nonce_status()), retried in 100 ms.
    */
   template <class Transport>
   std::uint64_t pump(Transport& t, std::uint64_t now);
@@ -183,7 +183,7 @@ class LinkBase {
   tpp_link* c_ = nullptr;                    ///< The C link; null until a successful start.
   Status init_{Status::InvalidArgument};     ///< The result of start.
   bool connected_ = false;                   ///< What pump last saw of Transport::connected().
-  std::uint32_t restarts_ = 0;               ///< How many handshakes pump started (nonce source).
+  Status nonce_refused_{};                   ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0); else Ok.
   std::uint32_t held_ = 0;                   ///< Bytes of the unit in tx_ that the transport refused.
   std::uint32_t max_mtu_ = 0;                ///< Limits::mtu.
   std::uint64_t now_ = 0;                    ///< The time of the latest entry point.

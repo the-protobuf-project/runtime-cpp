@@ -158,7 +158,8 @@ EXPECT_FALSE(sa.in_use());
 
 ## Your own transport
 
-A transport needs `facts()`, `send(unit)` and `receive(buffer)`; `connected()` is optional. This one,
+A transport needs `facts()`, `send(unit)` and `receive(buffer)`; `connected()` is optional (with it, `pump` starts the
+session from `Config::nonce`, and without a source that gives a value it starts nothing: `nonce_status()`). This one,
 from `open_test.cc` in [`tests/cpp`](tests/cpp), has no `connected()`, so the application calls `up` and
 `down` itself. `Port` is a transport of that test, in `rig.hpp`.
 

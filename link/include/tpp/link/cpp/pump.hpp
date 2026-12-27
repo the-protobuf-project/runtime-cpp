@@ -7,11 +7,18 @@
 #ifndef TPP_LINK_CPP_PUMP_HPP_
 #define TPP_LINK_CPP_PUMP_HPP_
 
+#include <algorithm>
 #include <concepts>
+#include <cstdint>
 
 #include "tpp/link/cpp/typed.hpp"
 
 namespace tpp::link {
+
+namespace detail {
+/** When pump comes back after it refused to start a handshake for want of a nonce, in milliseconds (the wait of the conn layer's step, too). */
+inline constexpr std::uint64_t kNonceRetryMs = 100;
+}  // namespace detail
 
 /** What a transport offers: facts(), send(unit) -> Status (Ok or WouldBlock: the refused unit is kept), receive(buffer) -> Result<size_t>. */
 template <class T>
@@ -42,18 +49,28 @@ bool LinkBase::flush(Transport& t, std::uint64_t now) {
   }
 }
 
-/** The definition of LinkBase::pump (documented where it is declared). */
+/**
+ * The definition of LinkBase::pump (documented where it is declared). The nonce of a handshake that pump starts is the application's:
+ * Config::nonce, asked once for each rising edge of connected(), and used as it is. Nothing is made up. With no source the start is refused with
+ * InvalidArgument, and with a source that gives 0 with Io, as the conn layer does (spec.md section 8.1: unpredictable, never 0). A refused start
+ * leaves the link in Closed and untouched, remembers the status (nonce_status()), and pump asks again after kNonceRetryMs.
+ */
 template <class Transport>
 std::uint64_t LinkBase::pump(Transport& t, std::uint64_t now) {
   static_assert(tpp::link::Transport<Transport>, "a Transport has facts(), send(span) -> Status and receive(span) -> Result<size_t>");
   now_ = now;
+  std::uint64_t retry = UINT64_MAX;  // when to ask a source that had no value again
   if constexpr (ConnectionAware<Transport>) {
-    const bool up_now = t.connected();
+    bool up_now = t.connected();
     if (up_now && !connected_) {
-      // Without Config::nonce this is weak (the address, a counter and the clock): give a random or persistent counter where there is one.
-      const std::uint32_t mix = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(this) >> 3) * 0x9E3779B1u;
-      const std::uint32_t n = nonce_ != nullptr ? nonce_() : mix ^ (++restarts_ * 0x85EBCA6Bu) ^ static_cast<std::uint32_t>(now);
-      (void)up(n | 1u, now);
+      const std::uint32_t n = nonce_ != nullptr ? nonce_() : 0u;
+      nonce_refused_ = nonce_ == nullptr ? Status::InvalidArgument : n == 0 ? Status::Io : Status::Ok;
+      if (nonce_refused_.ok()) {
+        (void)up(n, now);
+      } else {
+        up_now = false;  // not started: the next pump sees the rising edge again
+        retry = now + detail::kNonceRetryMs;
+      }
     } else if (!up_now && connected_) {
       (void)down(now);
     }
@@ -68,7 +85,7 @@ std::uint64_t LinkBase::pump(Transport& t, std::uint64_t now) {
   }
   (void)tick(now);
   clear = flush(t, now) && clear;
-  return clear ? next_deadline() : now + 1;
+  return clear ? std::min(next_deadline(), retry) : now + 1;
 }
 
 }  // namespace tpp::link
