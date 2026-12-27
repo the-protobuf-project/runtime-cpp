@@ -93,6 +93,8 @@ int32_t tpp_link_reply(tpp_link *l, uint32_t call_id, int32_t status, const uint
  * Send an ITEM of the request stream of an issued call (ABI 1.1, spec.md section 7.7); the payload is copied. Local results, in this order: INVALID_ARGUMENT (a
  * payload that is NULL with a length, or an item after the END of the call), NOT_FOUND (the call is not open at this side), NOT_OPEN, UNSUPPORTED (the
  * stream_window of either side is 0), TOO_LARGE, NO_CODEC, WOULD_BLOCK (no credit, the channel's position is held, or no slot; CAN_SEND follows).
+ * WOULD_BLOCK goes away only by what the PEER answers (its ACK of the item in flight, its grant, after a cancel its ACK of the CANCEL, spec.md section 7.4): between
+ * the WOULD_BLOCK and the next try, run tpp_link_poll_send and tpp_link_receive for this link and have the peer run its own; a loop that never lets the peer answer waits for ever.
  */
 int32_t tpp_link_send_item(tpp_link *l, uint32_t call_id, const uint8_t *payload, uint32_t len, uint64_t now_ms);
 
@@ -105,7 +107,8 @@ int32_t tpp_link_send_ritem(tpp_link *l, uint32_t call_id, const uint8_t *payloa
 /**
  * The application takes n items of the incoming stream of a call (ABI 1.1): the RITEMs at the caller (side TPP_LINK_SIDE_CALLER), the ITEMs at the callee. Delivery
  * never consumes. INVALID_ARGUMENT for n 0, NOT_FOUND when the call is not open at that side, INVALID_ARGUMENT when n is more than the items delivered and not
- * yet consumed; else OK, and a grant to the sender is built when enough credit is free.
+ * yet consumed; else OK, and a grant to the sender is built when enough credit is free. A call that was cancelled, expired, replied or lost is not open: its items that
+ * the application kept are no longer owed, and a count that still includes them makes the consume of the next call INVALID_ARGUMENT, so no grant goes out.
  */
 int32_t tpp_link_consume(tpp_link *l, uint32_t side, uint32_t call_id, uint32_t n, uint64_t now_ms);
 

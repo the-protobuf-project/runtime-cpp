@@ -22,13 +22,17 @@ struct Incoming {
   const T* value = nullptr;        ///< The decoded item or request, valid until the handler returns; null at the other steps.
   Rpc status = Rpc::Ok;            ///< Step::Failed: the status of spec.md section 7.5 that ended the stream message; Step::Ended: how the call ended (Cancelled, DeadlineExceeded, Unavailable).
   bool held = false;               ///< True once keep() was called.
-  /** Keeps the item: the layer does not consume it, and the application does, when it is done with it, by LinkBase::consume (Side::Callee, or Side::Caller for reply items). */
+  /**
+   * Keeps the item: the layer does not consume it, and the application does, when it is done with it, by LinkBase::consume (Side::Callee, or Side::Caller for reply items).
+   * It is owed only while the call is open: after Step::Ended or an accepted reply, consume answers NotFound, so drop the count there (a count that keeps it makes the next call's consume InvalidArgument).
+   */
   void keep() { held = true; }
 };
 
 /**
  * The handle of a call whose request is a stream: a Call (pending, id, cancel, detach, and a destructor that cancels), and the sends of its items.
- * send() returns WouldBlock when there is no credit or the channel's position is held; Ev::CanSend says when to try again (spec.md section 6.7).
+ * send() returns WouldBlock when there is no credit or the channel's position is held; Ev::CanSend says when to try again (spec.md section 6.7). What clears it is the peer's
+ * answer (its ACK, its grant, after a cancel its ACK of the CANCEL): pump the peer too between a WouldBlock and the next try.
  */
 template <class Item>
 class RequestStreamCall : public Call {

@@ -271,6 +271,17 @@ and it is never run after an accepted `finish()`, `fail()` or reply. Free what y
 afterwards `send`, `finish` and `fail` of the `StreamReply` answer `NotFound`, and a `NotFound` from any of them also means the call is over. The caller needs nothing new: its done handler
 is always run once with the status that ended the call. Destroying the `Link` runs no handler.
 
+**An item you keep is owed only while its call is open.** `consume` answers `NotFound` for a call that was cancelled, expired, lost or answered (`Step::Ended`, or your own accepted
+reply): spec section 7.7, rule 2. So drop what you kept for a call at `Step::Ended` and when you answer it, and count only the items of calls that are still open. A count that
+goes on holding one item of a cancelled call makes every `consume` of the next call `InvalidArgument` (it counts one more than that call delivered), no grant goes out, and the sender
+stops at its window for ever: `send` is `WouldBlock` and no event comes. It looks like a link that does not recover from a cancel, but it is the count (the C core and the C++ and
+Kotlin layers all agree: tests/calls and tests/cpp `stream_cancel_resume_test`).
+
+**The loop around a `WouldBlock`.** `WouldBlock` from `send`, `end`, `call` or `publish` is cleared by what the peer answers: its ACK of the item in flight, its grant, and after a cancel
+its ACK of the CANCEL (the channel's position is held until then, spec section 7.4, and a call, a publish or an item on that channel is `WouldBlock` for those few turns). So between a
+`WouldBlock` and the next try the loop must step the link (`pump`, with the real clock or one that moves) and the peer must be stepped too: two links in one process pump both, and a loop that
+pumps only its own end waits for ever, with or without a cancel. A clock that stands still is no hindrance when both ends are pumped; it matters only when a packet is lost (the resend timer).
+
 One short program for each shape, over a wire in memory, with a test that runs it: [`link/examples/streams`](link/examples/streams) (`bazelisk run //link/examples:streams_sum`).
 The API is in [api.md of the link repository](https://github.com/the-protobuf-project/link/blob/main/docs/api.md) (section 5.1).
 
