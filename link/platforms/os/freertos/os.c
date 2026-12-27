@@ -91,16 +91,23 @@ int32_t tpp_os_signal_wait(tpp_os_signal *s, uint64_t until_ms) {
     }
 }
 
-void tpp_os_signal_wake(tpp_os_signal *s) {
-    if (s != NULL && s->align_ptr_ != NULL) {
-        (void)xTaskNotifyIndexed((TaskHandle_t)s->align_ptr_, TPP_OS_NOTIFY_INDEX, 1u, eSetBits); /* bit set: wakes coalesce */
-    }
-}
-
 void tpp_os_signal_wake_from_isr(tpp_os_signal *s) {
     if (s != NULL && s->align_ptr_ != NULL) {
         BaseType_t woken = pdFALSE;
         (void)xTaskNotifyIndexedFromISR((TaskHandle_t)s->align_ptr_, TPP_OS_NOTIFY_INDEX, 1u, eSetBits, &woken);
         TPP_OS_YIELD_FROM_ISR(woken);
     }
+}
+
+/* One call that is right in a task and in an interrupt handler (api.md section 7.2): the kernel asserts on the plain call in a handler, so a handler takes the FromISR
+   call and the yield, and a task the plain one. A signal that was never initialised holds no task: the wake does nothing. */
+void tpp_os_signal_wake(tpp_os_signal *s) {
+    if (s == NULL || s->align_ptr_ == NULL) {
+        return;
+    }
+    if (TPP_OS_IN_ISR()) {
+        tpp_os_signal_wake_from_isr(s);
+        return;
+    }
+    (void)xTaskNotifyIndexed((TaskHandle_t)s->align_ptr_, TPP_OS_NOTIFY_INDEX, 1u, eSetBits); /* bit set: wakes coalesce */
 }
