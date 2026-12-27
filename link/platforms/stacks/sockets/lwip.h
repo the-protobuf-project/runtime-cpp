@@ -11,6 +11,7 @@
 #include <errno.h>
 #include <stdint.h>
 
+#include "link/platforms/os/os.h"
 #include "lwip/sockets.h"
 
 #ifdef __cplusplus
@@ -89,6 +90,38 @@ static inline int tpp_sock_poll(int fd, int timeout_ms) {
     p.revents = 0;
     int n = lwip_poll(&p, 1, timeout_ms);
     return n > 0 ? 1 : n;
+}
+
+/** The longest sleep, in milliseconds, of one look at the socket while a wake signal is given (-DTPP_LWIP_WAKE_SLICE_MS=...): a wake that comes during a wait ends it up to this late. */
+#ifndef TPP_LWIP_WAKE_SLICE_MS
+#define TPP_LWIP_WAKE_SLICE_MS 10
+#endif
+
+/**
+ * As tpp_sock_poll, and a wake of the application's signal (a tpp_os_signal of the task that calls this, or NULL for none) ends the wait too (api.md section 7.2). lwIP has no
+ * call that waits on a socket and a signal together (no select of a socket and an eventfd was tried), so with a signal the wait is made of slices of TPP_LWIP_WAKE_SLICE_MS:
+ * the signal is looked at before each, so a wake that came before is met at once and a wake that comes during a slice ends the wait up to one slice late. Without a signal it
+ * is one poll for the whole time. Returns 1 when the socket is ready or the signal was woken (it is then taken out), 0 when the time came, -1 on a failure (errno).
+ */
+static inline int tpp_sock_poll_wake(int fd, tpp_os_signal *wake, int timeout_ms) {
+    if (wake == NULL) {
+        return tpp_sock_poll(fd, timeout_ms);
+    }
+    const uint64_t end = tpp_os_now_ms() + (uint64_t)(timeout_ms < 0 ? 0 : timeout_ms);
+    for (;;) {
+        if (tpp_os_signal_wait(wake, 0u) == 1) {
+            return 1;
+        }
+        const uint64_t now = tpp_os_now_ms();
+        const uint64_t left = now < end ? end - now : 0u;
+        const int n = tpp_sock_poll(fd, (timeout_ms < 0 || left > TPP_LWIP_WAKE_SLICE_MS) ? TPP_LWIP_WAKE_SLICE_MS : (int)left);
+        if (n != 0) {
+            return n;
+        }
+        if (timeout_ms >= 0 && tpp_os_now_ms() >= end) {
+            return 0;
+        }
+    }
 }
 
 #ifdef __cplusplus

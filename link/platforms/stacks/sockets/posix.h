@@ -24,6 +24,9 @@
 #include <sys/uio.h>
 #include <unistd.h>
 
+#include "link/platforms/os/os.h"
+#include "link/platforms/os/posix/posix.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -100,6 +103,12 @@ static inline int tpp_sock_poll(int fd, int timeout_ms) {
     int n = poll(&p, 1, timeout_ms);
     return n > 0 ? 1 : n;
 }
+
+/**
+ * As tpp_sock_poll, and the wake of the application's signal (a tpp_os_signal, or NULL for none) ends the wait too: one poll on both descriptors, so a wake is met at
+ * once (api.md section 7.2). Returns 1 when the socket is ready or the signal was woken (it is then taken out), 0 when the time came, -1 on a failure (the error in tpp_sock_errno()).
+ */
+#define tpp_sock_poll_wake(fd, wake, timeout_ms) tpp_os_posix_poll(fd, wake, timeout_ms)
 
 #ifdef __cplusplus
 }

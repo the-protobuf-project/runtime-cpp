@@ -37,6 +37,19 @@ tpp_cc_library(
     ],
 )
 
+# The cases of api.md section 7.2 that every transport must pass (a wake before, during and between waits, one wake one wait, the lost-wake race), as templates over a wait and a wake.
+cc_library(
+    name = "wake_cases",
+    testonly = True,
+    hdrs = ["wake_cases.h"],
+    visibility = ["//link:member"],
+    deps = [
+        "//link:headers",
+        "//link/platforms:os",
+        "@googletest//:gtest",
+    ],
+)
+
 tpp_cc_test(
     name = "conn_test",
     size = "small",
