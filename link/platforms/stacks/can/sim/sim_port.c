@@ -47,7 +47,10 @@ int32_t tpp_can_write(tpp_can *c, const tpp_can_frame *f, uint32_t tag) {
     if (n->txn >= TPP_CAN_SIM_TXQ) return TPP_LINK_E_WOULD_BLOCK;
     n->txq[n->txn] = *f;
     n->txtag[n->txn] = tag;
-    n->txat[n->txn++] = bus->bus_us > bus->now_ms * 1000u ? bus->bus_us : bus->now_ms * 1000u;
+    {  /* a frame written in millisecond now is ready at the start of it: the frames that fit before its end are carried by the next run */
+        const uint64_t start = bus->now_ms > 0u ? (bus->now_ms - 1u) * 1000u : 0u;
+        n->txat[n->txn++] = bus->bus_us > start ? bus->bus_us : start;
+    }
     return TPP_LINK_OK;
 }
 

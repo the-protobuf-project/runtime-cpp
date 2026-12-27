@@ -66,8 +66,25 @@ tpp_cc_test(
     name = "session_test",
     size = "small",
     srcs = [
+        "can_node.hpp",
         "can_rig.hpp",
         "session_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# Faults on the simulated bus: a stream, lost frames, bus-off and its recovery, two links on one bus, 2,000 messages over a lossy bus.
+tpp_cc_test(
+    name = "fault_test",
+    size = "medium",
+    srcs = [
+        "can_node.hpp",
+        "can_rig.hpp",
+        "fault_test.cc",
     ],
     deps = [
         ":can",
