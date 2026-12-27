@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "link/platforms/os/freertos/flavour.h"
+#include "link/platforms/os/freertos/ticks.h"
 #include "tpp/link/codes.h"
 
 /* The state of a signal is one pointer, the task that waits (the one that called init): a task notification keeps a wake that came early. */
@@ -14,21 +15,12 @@ TPP_LINK_STATIC_ASSERT(sizeof(TickType_t) == 4u, "the clock widens a 32-bit tick
 TPP_LINK_STATIC_ASSERT(configTICK_RATE_HZ >= 1u, "a tick rate");
 
 #ifndef TPP_OS_FLAVOUR_NOW_MS
-/* Half-periods of the tick counter seen so far (2^31 ticks each): the only state outside caller storage. Its parity follows the top tick bit. */
-static atomic_uint half_periods;
+/* The widening of the tick count (ticks.h): its one word is the only state outside caller storage. A call is needed once per 2^31 ticks; wait makes one at least that often. */
+static tpp_os_ticks tick_state;
 
-/* The tick count as 64 bits. The word is read before the tick, so it is never ahead of it: a parity that differs from the top tick bit means a
-   half-period began since the last call, and the call that sees it publishes it (a lost race means that another call did). A call is needed
-   once per 2^31 ticks; os.c wait makes one at least that often. */
-static uint64_t ticks64(void) {
-    unsigned h = atomic_load_explicit(&half_periods, memory_order_acquire);
-    const uint32_t t = (uint32_t)TPP_OS_TICKS();
-    if (((h ^ (t >> 31)) & 1u) != 0u) {
-        unsigned seen = h;
-        h++;
-        (void)atomic_compare_exchange_strong_explicit(&half_periods, &seen, h, memory_order_acq_rel, memory_order_acquire);
-    }
-    return ((uint64_t)h << 31) | (uint64_t)(t & 0x7FFFFFFFu);
+/* The tick count of the kernel, for a task or for an interrupt handler. */
+static uint32_t read_ticks(void) {
+    return (uint32_t)TPP_OS_TICKS();
 }
 #endif
 
@@ -36,8 +28,7 @@ uint64_t tpp_os_now_ms(void) {
 #ifdef TPP_OS_FLAVOUR_NOW_MS
     return TPP_OS_FLAVOUR_NOW_MS();
 #else
-    const uint64_t ticks = ticks64();
-    return ticks / configTICK_RATE_HZ * 1000u + ticks % configTICK_RATE_HZ * 1000u / configTICK_RATE_HZ;
+    return tpp_os_ticks_to_ms(tpp_os_ticks_widen(&tick_state, read_ticks), configTICK_RATE_HZ);
 #endif
 }
 

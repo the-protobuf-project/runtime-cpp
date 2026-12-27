@@ -198,3 +198,20 @@ tpp_cc_test(
         ":board_fail_zeros",
     ],
 )
+
+# The widening of the tick count of plain FreeRTOS (os/freertos/ticks.h) over a fake tick source: exact across the wrap of the 32 bits, with no kernel.
+tpp_c_library(
+    name = "ticks_probe",
+    testonly = True,
+    srcs = ["os/freertos/ticks_probe.c"],
+    hdrs = ["os/freertos/ticks.h"],
+    target_compatible_with = _HOST_ONLY,
+    deps = ["//link:headers"],
+)
+
+tpp_cc_test(
+    name = "ticks_test",
+    size = "small",
+    srcs = ["os/freertos/ticks_test.cc"],
+    deps = [":ticks_probe"],
+)
