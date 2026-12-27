@@ -13,11 +13,14 @@
 # counters macro (CORE_SRC, CORE_INCLUDES, CORE_COUNTERS) are the member's: MEMBER/checks.conf.
 # On RISC-V a call and a tail call have the same relocation (R_RISCV_CALL); the script reads the instruction before it:
 # auipc t1 (or a jal x0) is a tail call, auipc ra is a call.
-# Usage: tools/stack_report.sh [--cross CONFIG] MEMBER;   bazel run //tools:stack_report -- MEMBER. --cross runs bazelisk once to fetch the toolchain (CI only: it downloads it).
+# Usage: tools/stack_report.sh [--cross CONFIG] MEMBER;   bazel run //tools:stack_report -- MEMBER. --cross runs bazelisk once to get the toolchain: a machine that has not fetched it
+# (CI, a fresh clone) downloads it, one that has it in its Bazel cache does not.
 # Environment: CLANG (default clang; the compiler of --host mode), BAZEL (default bazelisk), OBJDUMP and NM (default: xcrun
 #              llvm-objdump and llvm-nm, else the same on the path; with --cross, the toolchain's own),
 #              OPT (default -Os), CFLAGS (more compile flags, e.g. -DTPP_LINK_COUNTERS=0), COUNTERS (the CORE_COUNTERS macro, default 1).
-# The exit status is 1 when the graph has a cycle or nothing was measured. Without --cross it is the host clang for armv7m,
+# The deepest entry point is held to the budget of STACK_BUDGETS (checks.conf, spec.md section 13) for CONFIG; the host run has none. BUDGET_PERCENT (default 100) scales it:
+# 85 is the negative control, the run must then fail.
+# The exit status is 1 when the graph has a cycle, nothing was measured or the stack is over the budget. Without --cross it is the host clang for armv7m,
 # not the CI toolchain: the figures change with the compiler.
 set -euo pipefail
 
@@ -150,4 +153,20 @@ echo
 echo '| entry point | bytes | deepest path ("~" is a tail call: that frame does not add) |'
 echo "| --- | ---: | --- |"
 cat "$work/rows.txt"
+# The budget of this config: the deepest figure against the first STACK_BUDGETS entry whose regex matches.
+budgets=()
+if [[ -n "${STACK_BUDGETS+x}" ]]; then budgets=("${STACK_BUDGETS[@]}"); fi
+deepest=$(awk -F'|' '$2 ~ /^ *deepest *$/ { print $3 + 0 }' "$work/rows.txt")
+for b in ${budgets[@]+"${budgets[@]}"}; do
+  IFS='|' read -r bytes re <<< "$b"
+  [[ "${cross:-host}" =~ $re ]] || continue
+  bytes=$((bytes * ${BUDGET_PERCENT:-100} / 100))
+  verdict=ok
+  if [ "$deepest" -gt "$bytes" ]; then verdict="OVER BUDGET"; status=1; fi
+  echo
+  echo "| stack | deepest | budget | headroom | |"
+  echo "| --- | ---: | ---: | ---: | --- |"
+  echo "| ${cross:-host} | $deepest | $bytes | $((bytes - deepest)) | $verdict |"
+  break
+done
 exit "$status"
