@@ -6,6 +6,7 @@
 #define TPP_LINK_CPP_BASE_CORE_HPP_
 
 #include "tpp/link/cpp/base.hpp"
+#include "tpp/link/cpp/sizes.hpp"
 
 namespace tpp::link {
 
@@ -54,6 +55,7 @@ inline void LinkBase::start(const Limits& l, const Config& cfg, const Facts& f, 
   c.on_item = &LinkBase::on_item_c;
   c.on_ritem = &LinkBase::on_ritem_c;
   streams_.bind(b.streams, b.streams_n);
+  parked_.bind(b.parked, b.parked_n, static_cast<std::uint32_t>(park_bytes(l)));
   c.names_count = cfg.names.count;
   c.names_digest = cfg.names.digest;
   c.schema_digest = cfg.schema_digest;

@@ -11,6 +11,7 @@
 #include <cstdint>
 
 #include "tpp/link/core/state.h"
+#include "tpp/link/cpp/parked.hpp"
 #include "tpp/link/cpp/types.hpp"
 
 namespace tpp::link {
@@ -42,6 +43,16 @@ constexpr std::size_t tx_bytes(const Limits& l) { return l.stream ? 2u + cobs_fm
 
 /** The slots of streaming calls (stream_table.hpp): one for each call that can be open, in each of the two tables, when the link streams (a window above 0 in a build with streaming), else none. */
 constexpr std::size_t stream_slots(const Limits& l) { return l.window() != 0 ? 2u * l.max_calls : 0u; }
+
+/**
+ * The payload bytes of each parked reply (Limits::parked): min(scratch, max_message). The least that is always enough: a reply is parked only after the core
+ * answered WouldBlock, and the core checks the size against its slot (max_message) first and answers TooLarge, and the payload was encoded into the
+ * encode buffer (scratch) before that, so a reply that is parked is at most the smaller of the two.
+ */
+constexpr std::size_t park_bytes(const Limits& l) { return scratch_bytes(l) < l.max_message ? scratch_bytes(l) : l.max_message; }
+
+/** The bytes of each entry for parked replies: the 12-byte header and park_bytes, rounded up to 4. Link<L> has L.park_count() of them. */
+constexpr std::size_t park_slot_bytes(const Limits& l) { return park_stride(park_bytes(l)); }
 
 /** The entries of the table of results awaited: one per call that can be open and one per acknowledged publish in flight. */
 constexpr std::size_t pending_count(const Limits& l) { return static_cast<std::size_t>(l.max_calls) + l.tx_slots; }

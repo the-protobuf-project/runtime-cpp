@@ -1,8 +1,8 @@
 /**
  * @file base.hpp
  * LinkBase: everything of a link that does not depend on its Limits. Link<Limits> (link.hpp) owns the storage and hands LinkBase its addresses. All behaviour
- * is in the C core; this class converts types, keeps the handler table, the results awaited, the streaming calls, the encode buffer and the unit the transport
- * refused. No exceptions, no heap, no RTTI (api.md section 5.1).
+ * is in the C core; this class converts types, keeps the handler table, the results awaited, the streaming calls, the replies the core refused, the encode buffer
+ * and the unit the transport refused. No exceptions, no heap, no RTTI (api.md section 5.1).
  */
 #ifndef TPP_LINK_CPP_BASE_HPP_
 #define TPP_LINK_CPP_BASE_HPP_
@@ -15,6 +15,7 @@
 #include "tpp/link/cpp/closure.hpp"
 #include "tpp/link/cpp/codec.hpp"
 #include "tpp/link/cpp/forward.hpp"
+#include "tpp/link/cpp/parked.hpp"
 #include "tpp/link/cpp/status.hpp"
 #include "tpp/link/cpp/stream_table.hpp"
 #include "tpp/link/cpp/types.hpp"
@@ -24,8 +25,7 @@ namespace tpp::link {
 /** The link without its storage: use it through Link<Limits>. Not copyable, not movable (the C core keeps its address). */
 class LinkBase {
  public:
-  LinkBase(const LinkBase&) = delete;             ///< Not copyable.
-  LinkBase& operator=(const LinkBase&) = delete;  ///< Not assignable.
+  LinkBase(const LinkBase&) = delete; LinkBase& operator=(const LinkBase&) = delete;  ///< Not copyable, not assignable.
   /** Ok when the link was initialised, else why not; every other call then returns InvalidArgument. */
   Status status() const { return init_; }
   bool ok() const { return init_.ok(); }  ///< True when the link was initialised.
@@ -34,6 +34,8 @@ class LinkBase {
   std::uint32_t names_count() const { return names_count_; }      ///< The count of the name table of the Config the link was made with (a service checks it against its table).
   std::uint32_t names_digest() const { return names_digest_; }    ///< The digest of that name table.
   std::uint32_t schema_digest() const { return schema_digest_; }  ///< The schema digest of that Config.
+  /** How many replies the link keeps for the core now (Limits::parked): taken from a handler with Ok and not yet accepted by the core. */
+  std::uint32_t parked_replies() const { return parked_.count(); }
   Status nonce_status() const { return nonce_refused_; }  ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0), else Ok.
   /** The session state. */
   State state() const { return static_cast<State>(tpp_link_get_state(c_)); }
@@ -88,9 +90,10 @@ class LinkBase {
   /** Calls m with req; done(const Outcome<Rep>&) runs once, also for an explicit Call::cancel (Cancelled), but not when the Call is destroyed first. */
   template <class Req, class Rep, class F>
   [[nodiscard]] Result<Call> call(const Method<Req, Rep>& m, const Req& req, std::uint32_t deadline_ms, const F& done, std::uint64_t now);
-  /** Answers a served call with a status and no payload; call_id is the one the handler was given. */
+  /** Answers a served call with a status and no payload; call_id is the one the handler was given. Ok also when the core refused it and the link keeps it to send later, see reply with a payload. */
   Status reply(std::uint32_t call_id, Rpc status);
-  /** Answers a served call with status Ok or another status and the encoded v as its payload (the detail, when not Ok). */
+  /** Answers a served call with status Ok or another status and the encoded v as its payload (the detail, when not Ok). The core refuses it with WouldBlock while the channel holds this side's own
+   *  acknowledged message: with a parked entry free (Limits::parked) the reply is kept and the result is Ok, sent at the next Ev::CanSend, oldest first, unless the call ends first. NotFound for a second reply. */
   template <class T>
   Status reply(std::uint32_t call_id, Rpc status, const T& v);
   /** Serves a method whose request is a stream: f(Incoming<Item>&, Reply<Rep>) is run for Step::Start, each Step::Item (Ok = taken) and Step::End, which it answers, or Step::Ended once if the call ends first. */
@@ -139,6 +142,7 @@ class LinkBase {
     std::byte* rx; std::uint32_t rx_n;        ///< The receive buffer of pump.
     std::byte* tx; std::uint32_t tx_n;        ///< The unit buffer of pump.
     StreamSlot* streams; std::uint32_t streams_n;  ///< The slots of streaming calls (none when the link does not stream).
+    void* parked; std::uint32_t parked_n;     ///< The entries of parked replies, ParkSlots<parked_n, park_bytes> (none when Limits::parked is 0).
   };
   LinkBase() = default;  ///< Unset until start.
   void start(const Limits& l, const Config& cfg, const Facts& f, const Buffers& b);  ///< Validates, sizes and initialises the C link in b.state; the result is status(). Called once by Link's constructor.
@@ -169,8 +173,8 @@ class LinkBase {
   void stream_event(const tpp_link_event& e);                                       ///< Steers REQUEST_END and STREAM_FAILED to the handler, and tells it Step::Ended for calls that ended.
   void stream_step(std::uint32_t call_id, Step step, Rpc status);                   ///< Runs the handler of a served streaming call for step.
   void stream_ended(std::uint32_t call_id, Rpc status);                             ///< The served call is over without the handler: frees its slot, then runs the handler once with Step::Ended.
-  void end_served(Rpc status);                                                      ///< Every served streaming call still open is over: stream_ended for each.
-  void retry_steps();                                                               ///< At Ev::CanSend: runs again the End or Failed steps that a handler answered Busy or WouldBlock.
+  void end_served(Rpc status);                                                      ///< Every served call still open is over: stream_ended for each streaming one, and the parked replies are dropped.
+  void retry_steps();                                                               ///< At Ev::CanSend, after the parked replies are offered again: runs again the End or Failed steps that a handler answered Busy or WouldBlock.
   void flush_consumes(std::uint64_t now);                                           ///< Consumes the items that handlers took while receive ran (consume cannot run before the core counts the item).
   Status stream_ready();                                                            ///< Ok when both sides have a window and the session is open, else why a streaming call is refused.
   template <class F> Status bind_stream(std::uint32_t id, HandlerFn fn, const F& f);  ///< Fills the handler table entry of a streaming method (serve).
@@ -179,20 +183,16 @@ class LinkBase {
   Status stream_started(Status r, Pending* p, StreamSlot* s, std::uint32_t call_id);  ///< After call_bytes: on failure frees p and s, else gives both the call id.
   template <class Transport> bool flush(Transport& t, std::uint64_t now);          ///< Sends what poll_send gives, to t, until it is empty or t refuses; false when a unit is held back.
 
-  tpp_link* c_ = nullptr;                    ///< The C link; null until a successful start.
-  Status init_{Status::InvalidArgument};     ///< The result of start.
+  tpp_link* c_ = nullptr; Status init_{Status::InvalidArgument};  ///< The C link, null until a successful start; the result of start.
   bool connected_ = false;                   ///< What pump last saw of Transport::connected().
   Status nonce_refused_{};                   ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0); else Ok.
-  std::uint32_t held_ = 0;                   ///< Bytes of the unit in tx_ that the transport refused.
-  std::uint32_t max_mtu_ = 0;                ///< Limits::mtu.
+  std::uint32_t held_ = 0, max_mtu_ = 0;     ///< Bytes of the unit in tx_ that the transport refused; Limits::mtu.
   std::uint32_t names_count_ = 0, names_digest_ = 0, schema_digest_ = 0;  ///< The numbers of the Config: the name table and the schema.
   std::uint64_t now_ = 0;                    ///< The time of the latest entry point.
-  Buffers b_{};                              ///< The storage.
-  std::uint32_t (*nonce_)() = nullptr;       ///< Config::nonce.
-  EventFn ev_fn_ = nullptr;                  ///< The event thunk.
-  Closure ev_data_{};                        ///< The event handler.
+  Buffers b_{}; std::uint32_t (*nonce_)() = nullptr;  ///< The storage; Config::nonce.
+  EventFn ev_fn_ = nullptr; Closure ev_data_{};  ///< The event thunk and the event handler.
   Pending ping_{};                           ///< The PING in flight.
-  StreamTable streams_{};                    ///< The open streaming calls.
+  StreamTable streams_{}; ParkTable parked_{};  ///< The open streaming calls; the replies that the core refused with WouldBlock and the link keeps (parked.hpp).
 };
 
 }  // namespace tpp::link

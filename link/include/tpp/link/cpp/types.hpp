@@ -1,6 +1,6 @@
 /**
  * @file types.hpp
- * The plain types of the C++ layer: Limits (the compile-time sizes), Config (what the application decides), Facts (what the transport
+ * The plain types of the C++ layer: Config (what the application decides), Facts (what the transport
  * promises), Topic and Method (an id, a channel and a type), the session State and the Event of the link (api.md sections 1.2, 5.1, 7).
  */
 #ifndef TPP_LINK_CPP_TYPES_HPP_
@@ -10,35 +10,9 @@
 #include <initializer_list>
 
 #include "tpp/link.h"
-#include "tpp/link/core/options.h"
+#include "tpp/link/cpp/limits.hpp"
 
 namespace tpp::link {
-
-/**
- * The sizes of one link, fixed at compile time (a structural class, so it is a template argument of Link). All fields are the values
- * of tpp_link_config and have no zero default here: write the number. Link<Limits> sizes its storage from them (see sizes.hpp).
- */
-struct Limits {
-  std::uint32_t max_packet = 244;  ///< Largest packet this side receives, 20..65535 (advertised in HELLO).
-  std::uint32_t mtu = 20;          ///< Largest transport unit the link will be given, 20..65535; Facts::mtu must not exceed it.
-  std::uint32_t channels = 4;      ///< Channels 0..channels-1, 1..16.
-  std::uint32_t max_message = 1024;  ///< Largest payload received and sent, 1..65535; also the size of each slot.
-  std::uint32_t rx_slots = 2;      ///< Reassembly slots, 1..255.
-  std::uint32_t tx_slots = 2;      ///< Transmit slots, 1..255.
-  std::uint32_t max_calls = 4;     ///< Entries of each call table (calls issued, calls served), 1..255.
-  std::uint32_t handlers = 8;      ///< Entries of the handler table (on, serve and retire), 0..255.
-  bool stream = false;             ///< True reserves the frame buffer of a byte-stream transport (Facts::boundaries false).
-  std::uint32_t scratch = 0;       ///< Bytes of the encode buffer, 0 = max_message. A payload that does not encode into it is TooLarge.
-  std::uint32_t stream_window = 4; ///< The window W of streaming calls (spec.md section 7.7), 0..15; above TPP_LINK_STREAM_WINDOW_MAX it is that; 0 turns streaming off.
-  /** The window the link asks for: stream_window cut to TPP_LINK_STREAM_WINDOW_MAX, which is 0 in a build without streaming (TPP_LINK_STREAMING 0). */
-  constexpr std::uint32_t window() const { return stream_window < TPP_LINK_STREAM_WINDOW_MAX ? stream_window : TPP_LINK_STREAM_WINDOW_MAX; }
-  /** True when every field is in the range the C core accepts. */
-  constexpr bool valid() const {
-    return max_packet >= 20 && max_packet <= 65535 && mtu >= 20 && mtu <= 65535 && channels >= 1 && channels <= 16 &&
-           max_message >= 1 && max_message <= 65535 && rx_slots >= 1 && rx_slots <= 255 && tx_slots >= 1 && tx_slots <= 255 &&
-           max_calls >= 1 && max_calls <= 255 && handlers <= 255 && scratch <= 65535;
-  }
-};
 
 /** A payload codec id (spec.md section 9); 128..255 are private and can be written as static_cast<Codec>(130). */
 enum class Codec : std::uint8_t {
