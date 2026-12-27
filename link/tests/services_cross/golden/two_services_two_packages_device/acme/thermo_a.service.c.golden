@@ -144,9 +144,9 @@ int32_t a_thermo_link_publish_reading(a_thermo_link *svc, const acme_a_v1_Publis
     return tpp_link_publish_msg(svc->link, 1u, A_THERMO_LINK_ID_PUBLISH_READING, 0u, &svc->codecs->publish_reading_request, m, scratch, sizeof scratch, now_ms);
 }
 
-/** Call ConfigureReporting (host to device, channel 2): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later, and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
+/** Call ConfigureReporting (host to device, channel 2): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later (now_ms is the time of the receive that delivered the request), and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
  * Sets how often the device publishes a reading. */
-int32_t a_thermo_link_serve_configure_reporting(a_thermo_link *svc, int32_t (*fn)(void *user, const a_thermo_link_call_ctx *cx, const acme_a_v1_ConfigureReportingRequest *req), void *user) {
+int32_t a_thermo_link_serve_configure_reporting(a_thermo_link *svc, int32_t (*fn)(void *user, const a_thermo_link_call_ctx *cx, const acme_a_v1_ConfigureReportingRequest *req, uint64_t now_ms), void *user) {
     if (svc == NULL || fn == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
     if (svc->h_configure_reporting != NULL) return TPP_LINK_E_INVALID_ARGUMENT;   /* a second serve keeps the first handler */
     svc->h_configure_reporting = fn;
@@ -154,7 +154,7 @@ int32_t a_thermo_link_serve_configure_reporting(a_thermo_link *svc, int32_t (*fn
     return TPP_LINK_OK;
 }
 
-/** Call ConfigureReporting (host to device, channel 2): answers the call: status 0 sends rep, another status sends no payload. OK means the reply went out, or the core refused it for now (WOULD_BLOCK: the channel holds this side's own message) and the service kept it: it is sent when the core can, oldest first, unless the call ends first (then it is dropped). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its reply is kept already, else the code of the core.
+/** Call ConfigureReporting (host to device, channel 2): answers the call: status 0 sends rep (NULL sends the empty payload, the message with every field at its default), another status sends no payload and ignores rep; a status below 0 or above 16 sends nothing and returns INVALID_ARGUMENT. OK means the reply went out, or the core refused it for now (WOULD_BLOCK: the channel holds this side's own message) and the service kept it: it is sent when the core can, oldest first, unless the call ends first (then it is dropped). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its reply is kept already, else the code of the core.
  * Sets how often the device publishes a reading. */
 int32_t a_thermo_link_reply_configure_reporting(const a_thermo_link_call_ctx *cx, int32_t status, const acme_a_v1_ConfigureReportingResponse *rep, uint64_t now_ms) {
     uint8_t scratch[A_THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_MAX_SIZE];
@@ -168,7 +168,7 @@ int32_t a_thermo_link_reply_configure_reporting(const a_thermo_link_call_ctx *cx
     return a_thermo_link_answer(cx, A_THERMO_LINK_ID_CONFIGURE_REPORTING, 2u, 0u, 1u, status, len != 0u ? scratch : NULL, len, now_ms);
 }
 
-/** Server stream ReplayReadings (host to device, channel 3): sets the steps of the call (start, failed, ended); start is required. A second serve is refused (INVALID_ARGUMENT) and keeps the first.
+/** Server stream ReplayReadings (host to device, channel 3): sets the steps of the call (start, failed, ended, ready); start is required. A second serve is refused (INVALID_ARGUMENT) and keeps the first. Every step gets now_ms, the time of the call into the runtime that led to it; ready runs once after a send that answered WOULD_BLOCK, when the core says that sending can go on.
  * Sends the last stored readings, oldest first, one message each. */
 int32_t a_thermo_link_serve_replay_readings(a_thermo_link *svc, const a_thermo_link_replay_readings_steps *steps, void *user) {
     if (svc == NULL || steps == NULL || steps->start == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
@@ -178,7 +178,7 @@ int32_t a_thermo_link_serve_replay_readings(a_thermo_link *svc, const a_thermo_l
     return TPP_LINK_OK;
 }
 
-/** Server stream ReplayReadings (host to device, channel 3): sends one reply item (copied); WOULD_BLOCK when the caller has no room, NOT_FOUND when the call is over or its finish or fail is kept (the handler treats it as the end of the call).
+/** Server stream ReplayReadings (host to device, channel 3): sends one reply item (copied); WOULD_BLOCK when the caller has no room: the ready step of the call says when to try again. NOT_FOUND when the call is over or its finish or fail is kept (the handler treats it as the end of the call).
  * Sends the last stored readings, oldest first, one message each. */
 int32_t a_thermo_link_send_replay_readings(const a_thermo_link_call_ctx *cx, const acme_a_v1_ReplayReadingsResponse *item, uint64_t now_ms) {
     uint8_t scratch[A_THERMO_LINK_REPLAY_READINGS_RESPONSE_MAX_SIZE];
@@ -190,7 +190,9 @@ int32_t a_thermo_link_send_replay_readings(const a_thermo_link_call_ctx *cx, con
     if (s == NULL || s->kept != 0u) return TPP_LINK_E_NOT_FOUND;   /* over, or its finish or fail is kept */
     rc = a_thermo_link_encode(&cx->codecs->replay_readings_response, item, scratch, sizeof scratch, &len);
     if (rc != TPP_LINK_OK) return rc;
-    return tpp_link_send_ritem(cx->link, cx->call_id, scratch, len, now_ms);
+    rc = tpp_link_send_ritem(cx->link, cx->call_id, scratch, len, now_ms);
+    if (rc == TPP_LINK_E_WOULD_BLOCK || rc == TPP_LINK_OK) s->blocked = (uint8_t)(rc == TPP_LINK_OK ? 0u : 1u);   /* 1: the ready step runs after CAN_SEND */
+    return rc;
 }
 
 /** Server stream ReplayReadings (host to device, channel 3): ends the call with status OK and no payload; kept and sent later when the core refuses it for now, as the reply function does (the ended step never runs for it). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its end is kept.
@@ -200,7 +202,7 @@ int32_t a_thermo_link_finish_replay_readings(const a_thermo_link_call_ctx *cx, u
     return a_thermo_link_answer(cx, A_THERMO_LINK_ID_REPLAY_READINGS, 3u, 1u, 2u, 0, NULL, 0u, now_ms);
 }
 
-/** Server stream ReplayReadings (host to device, channel 3): ends the call with a status other than OK (status 0 is INVALID_ARGUMENT); kept and sent later when the core refuses it for now, as the reply function does (the ended step never runs for it). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its end is kept.
+/** Server stream ReplayReadings (host to device, channel 3): ends the call with a status other than OK. Status OK (0) sends nothing and returns INVALID_ARGUMENT, as does a status above 16: a fail with OK would be a finish, which is the function for it. Kept and sent later when the core refuses it for now, as the reply function does (the ended step never runs for it). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its end is kept.
  * Sends the last stored readings, oldest first, one message each. */
 int32_t a_thermo_link_fail_replay_readings(const a_thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     if (cx == NULL || cx->svc == NULL || status == 0) return TPP_LINK_E_INVALID_ARGUMENT;
@@ -244,7 +246,7 @@ static int32_t a_thermo_link_on_request(void *p, const tpp_link_request *r) {
         cx.call_id = r->call_id;
         cx.deadline_ms = r->deadline_ms;
         cx.svc = svc;
-        return svc->h_configure_reporting(svc->u_configure_reporting, &cx, &req);
+        return svc->h_configure_reporting(svc->u_configure_reporting, &cx, &req, tpp_link_now_ms(r->link));
     }
     case A_THERMO_LINK_ID_REPLAY_READINGS: {
         a_thermo_link_call_ctx cx;
@@ -262,7 +264,7 @@ static int32_t a_thermo_link_on_request(void *p, const tpp_link_request *r) {
         s->call_id = r->call_id;
         s->deadline_ms = r->deadline_ms;
         a_thermo_link_ctx(svc, s, r->link, &cx);
-        rc = svc->h_replay_readings->start(svc->u_replay_readings, &cx, &req);
+        rc = svc->h_replay_readings->start(svc->u_replay_readings, &cx, &req, tpp_link_now_ms(r->link));
         if (rc != TPP_LINK_OK) s->used = 0u;
         return rc;
     }
@@ -271,26 +273,43 @@ static int32_t a_thermo_link_on_request(void *p, const tpp_link_request *r) {
     }
 }
 
+/* Runs the ready step of the member that holds the slot s: the poll calls it once for a sender that was refused and whose CAN_SEND came. 1 when a step ran. */
+static int32_t a_thermo_link_ready(a_thermo_link *svc, a_thermo_link_slot *s, uint64_t now_ms) {
+    a_thermo_link_call_ctx cx;
+    if (s->side == TPP_LINK_SIDE_CALLEE) {
+        switch (s->id) {
+        case A_THERMO_LINK_ID_REPLAY_READINGS:
+            if (svc->h_replay_readings == NULL || svc->h_replay_readings->ready == NULL) return 0;
+            a_thermo_link_ctx(svc, s, svc->link, &cx);
+            svc->h_replay_readings->ready(svc->u_replay_readings, &cx, now_ms);
+            return 1;
+        default:
+            return 0;
+        }
+    }
+    return 0;
+}
+
 #define A_THERMO_LINK_STEP_END 1u
 #define A_THERMO_LINK_STEP_FAILED 2u
 #define A_THERMO_LINK_STEP_ENDED 3u
 
 /* Runs one step of the served call of replay_readings; the result matters for the END step only. */
-static int32_t a_thermo_link_step_replay_readings(a_thermo_link *svc, const a_thermo_link_call_ctx *cx, uint32_t step, int32_t status) {
+static int32_t a_thermo_link_step_replay_readings(a_thermo_link *svc, const a_thermo_link_call_ctx *cx, uint32_t step, int32_t status, uint64_t now_ms) {
     const a_thermo_link_replay_readings_steps *st = svc->h_replay_readings;
     if (st == NULL) return TPP_LINK_OK;
     if (step == A_THERMO_LINK_STEP_END) return TPP_LINK_OK;
     if (step == A_THERMO_LINK_STEP_FAILED) {
-        if (st->failed != NULL) st->failed(svc->u_replay_readings, cx, status);
+        if (st->failed != NULL) st->failed(svc->u_replay_readings, cx, status, now_ms);
     } else if (st->ended != NULL) {
-        st->ended(svc->u_replay_readings, cx, status);
+        st->ended(svc->u_replay_readings, cx, status, now_ms);
     }
     return TPP_LINK_OK;
 }
 
 /* Runs a step of the served call call_id, if this service holds it. ENDED frees the slot first, so nothing the handler does runs the step twice.
    A call whose finish, fail or reply is kept has ended for its handler: no step runs for it, and ENDED only frees it. */
-static void a_thermo_link_step(a_thermo_link *svc, tpp_link *link, uint32_t call_id, uint32_t step, int32_t status) {
+static void a_thermo_link_step(a_thermo_link *svc, tpp_link *link, uint32_t call_id, uint32_t step, int32_t status, uint64_t now_ms) {
     a_thermo_link_slot *s = a_thermo_link_find(svc, TPP_LINK_SIDE_CALLEE, call_id, 0u);
     a_thermo_link_call_ctx cx;
     uint32_t id;
@@ -305,7 +324,7 @@ static void a_thermo_link_step(a_thermo_link *svc, tpp_link *link, uint32_t call
     if (step == A_THERMO_LINK_STEP_ENDED) s->used = 0u;
     switch (id) {
     case A_THERMO_LINK_ID_REPLAY_READINGS:
-        rc = a_thermo_link_step_replay_readings(svc, &cx, step, status);
+        rc = a_thermo_link_step_replay_readings(svc, &cx, step, status, now_ms);
         break;
     default:
         break;
@@ -316,31 +335,36 @@ static void a_thermo_link_step(a_thermo_link *svc, tpp_link *link, uint32_t call
     }
 }
 
-/* A session or call event (hub): the steps of a served stream, the end of every served call when the session is lost, and CAN_SEND, which wakes the poll. */
+/* A session or call event (hub): the steps of a served stream, the end of every served call when the session is lost, and CAN_SEND, which wakes the poll and marks the senders that wait for it. */
 static void a_thermo_link_on_event(void *p, const tpp_link_event *e) {
     a_thermo_link *svc = (a_thermo_link *)p;
     uint32_t i;
+    (void)svc;
+    (void)i;
     switch (e->code) {
     case TPP_LINK_EV_REQUEST_END:
-        a_thermo_link_step(svc, e->link, (uint32_t)e->arg, A_THERMO_LINK_STEP_END, 0);
+        a_thermo_link_step(svc, e->link, (uint32_t)e->arg, A_THERMO_LINK_STEP_END, 0, tpp_link_now_ms(e->link));
         break;
     case TPP_LINK_EV_STREAM_FAILED:
-        a_thermo_link_step(svc, e->link, (uint32_t)e->arg, A_THERMO_LINK_STEP_FAILED, e->arg2);
+        a_thermo_link_step(svc, e->link, (uint32_t)e->arg, A_THERMO_LINK_STEP_FAILED, e->arg2, tpp_link_now_ms(e->link));
         break;
     case TPP_LINK_EV_CALL_CANCELLED:
-        a_thermo_link_step(svc, e->link, (uint32_t)e->arg, A_THERMO_LINK_STEP_ENDED, TPP_LINK_STATUS_CANCELLED);
+        a_thermo_link_step(svc, e->link, (uint32_t)e->arg, A_THERMO_LINK_STEP_ENDED, TPP_LINK_STATUS_CANCELLED, tpp_link_now_ms(e->link));
         break;
     case TPP_LINK_EV_CALL_EXPIRED:
-        a_thermo_link_step(svc, e->link, (uint32_t)e->arg, A_THERMO_LINK_STEP_ENDED, TPP_LINK_STATUS_DEADLINE_EXCEEDED);
-        break;
-    case TPP_LINK_EV_CAN_SEND:
-        svc->can_send = 1u;
+        a_thermo_link_step(svc, e->link, (uint32_t)e->arg, A_THERMO_LINK_STEP_ENDED, TPP_LINK_STATUS_DEADLINE_EXCEEDED, tpp_link_now_ms(e->link));
         break;
     case TPP_LINK_EV_LOST:
         for (i = 0u; i < A_THERMO_LINK_SLOTS; i++) {   /* read again at each turn: a step may end other calls */
             if (svc->slots[i].used != 0u && svc->slots[i].side == TPP_LINK_SIDE_CALLEE) {
-                a_thermo_link_step(svc, e->link, svc->slots[i].call_id, A_THERMO_LINK_STEP_ENDED, TPP_LINK_STATUS_UNAVAILABLE);
+                a_thermo_link_step(svc, e->link, svc->slots[i].call_id, A_THERMO_LINK_STEP_ENDED, TPP_LINK_STATUS_UNAVAILABLE, tpp_link_now_ms(e->link));
             }
+        }
+        break;
+    case TPP_LINK_EV_CAN_SEND:   /* the senders that were refused wait for the poll to tell them */
+        svc->can_send = 1u;
+        for (i = 0u; i < A_THERMO_LINK_SLOTS; i++) {
+            if (svc->slots[i].used != 0u && svc->slots[i].blocked == 1u) svc->slots[i].blocked = 2u;
         }
         break;
     default:
@@ -371,6 +395,13 @@ static int32_t a_thermo_link_poll(void *p, uint64_t now_ms) {
     if (svc->can_send != 0u) {
         svc->can_send = 0u;
         if (a_thermo_link_offer(svc, now_ms) != 0) any = 1;   /* only a reply that the core took counts: the loop cannot spin */
+        for (i = 0u; i < A_THERMO_LINK_SLOTS; i++) {   /* once for each sender that was refused; it may refuse itself again and wait for the next CAN_SEND */
+            a_thermo_link_slot *s = &svc->slots[i];
+            if (s->used != 0u && s->blocked == 2u && s->kept == 0u) {
+                s->blocked = 0u;
+                if (a_thermo_link_ready(svc, s, now_ms) != 0) any = 1;
+            }
+        }
     }
     return any;
 }

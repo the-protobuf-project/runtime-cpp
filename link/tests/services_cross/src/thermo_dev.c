@@ -32,24 +32,24 @@ static acme_thermo_v1_Reading reading_of(int32_t base, uint32_t number) {
     return r;
 }
 
-static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ConfigureReportingRequest *req) {
+static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ConfigureReportingRequest *req, uint64_t now_ms) {
     thermo_dev *d = (thermo_dev *)user;
     uint64_t asked = millis(&req->interval);
     uint32_t use = asked < MIN_INTERVAL_MS ? MIN_INTERVAL_MS : (uint32_t)asked;
     acme_thermo_v1_ConfigureReportingResponse rep;
     rep.interval = from_ms(use);
-    if (thermo_link_reply_configure_reporting(cx, 0, &rep, tpp_os_now_ms()) != TPP_LINK_OK) return TPP_LINK_E_BUSY;   /* nothing done: sent again */
+    if (thermo_link_reply_configure_reporting(cx, 0, &rep, now_ms) != TPP_LINK_OK) return TPP_LINK_E_BUSY;   /* nothing done: sent again */
     d->interval_ms = use;
     d->configured++;
     printf("device: %s.ConfigureReporting served: %" PRIu64 " ms, now %" PRIu32 " ms\n", d->name, asked, use);
     return TPP_LINK_OK;
 }
 
-static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req) {
+static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req, uint64_t now_ms) {
     thermo_dev *d = (thermo_dev *)user;
     uint32_t count;
     if (req->count > MAX_REPLAY) {   /* the proto says 1..60: refused from inside the start step */
-        if (thermo_link_fail_replay_readings(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, tpp_os_now_ms()) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
+        if (thermo_link_fail_replay_readings(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, now_ms) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
         d->refused++;
         printf("device: %s.ReplayReadings served: %" PRId32 " (refused)\n", d->name, req->count);
         return TPP_LINK_OK;
@@ -65,8 +65,9 @@ static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const
     return TPP_LINK_OK;
 }
 
-static void on_replay_ended(void *user, const thermo_link_call_ctx *cx, int32_t status) {
+static void on_replay_ended(void *user, const thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     thermo_dev *d = (thermo_dev *)user;
+    (void)now_ms;
     (void)cx;
     (void)status;
     d->replay.active = 0;   /* cancelled, expired or lost: free the state, or every later request is BUSY */

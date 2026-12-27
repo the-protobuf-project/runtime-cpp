@@ -46,10 +46,10 @@ typedef struct device_link_codecs {
 typedef struct device_link_slot {
     device_link *svc;
     uint32_t call_id, deadline_ms, taken, id;   /**< taken: items the handler took, not yet consumed */
-    uint8_t used, side, retry, kept;   /**< kept: 0 none, 1 a reply, 2 the finish or fail of a served stream; the core refused it and it is sent later */
+    uint8_t used, side, retry, kept, blocked;   /**< kept: 0 none, 1 a reply, 2 the finish or fail of a served stream; the core refused it and it is sent later. blocked: 0, 1 a send, put or end was refused for lack of room, 2 CAN_SEND came and the poll runs the ready step */
     void *user;
     union {
-        struct { void (*done)(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep); } report_uptime;
+        struct { void (*done)(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms); } report_uptime;
     } fn;
 } device_link_slot;
 
@@ -66,8 +66,12 @@ int32_t device_link_attach(tpp_link_hub *hub, device_link *svc);
 /** After connect: remembers the link and the codecs; nothing is sent. INVALID_ARGUMENT for a NULL, a service that is not attached, a short struct or a codec_id other than TPP_LINK_CODEC_PROTOBUF. */
 int32_t device_link_use(device_link *svc, tpp_link *link, const device_link_codecs *codecs);
 
-/** Call ReportUptime (host to device, channel 4): starts the call with the default deadline. done runs once with the status (TPP_LINK_STATUS_*, 0 is OK) and the decoded reply, valid until it returns and NULL unless the status is 0; INTERNAL when the reply cannot be decoded. WOULD_BLOCK when no slot is free. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
+/** Call ReportUptime (host to device, channel 4): starts the call: deadline_ms is the deadline of the whole call in milliseconds, 0 for the default of the method (the macro of its deadline); call_id (may be NULL) gets the id of the call, for the cancel function and the put and end functions. A deadline above 2097151 ms is INVALID_ARGUMENT. done runs once with the status (TPP_LINK_STATUS_*, 0 is OK) and the decoded reply, valid until it returns and NULL unless the status is 0; INTERNAL when the reply cannot be decoded. WOULD_BLOCK when no slot is free. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
  * Reports the time since the device started. */
-int32_t device_link_report_uptime(device_link *svc, const acme_thermo_v1_ReportUptimeRequest *req, void (*done)(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep), void *user, uint64_t now_ms);
+int32_t device_link_report_uptime(device_link *svc, const acme_thermo_v1_ReportUptimeRequest *req, void (*done)(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms), void *user, uint32_t deadline_ms, uint32_t *call_id, uint64_t now_ms);
+
+/** Call ReportUptime (host to device, channel 4): cancels the open call call_id of this method that this side issued: done runs inside with TPP_LINK_STATUS_CANCELLED, and the callee's ended step follows. NOT_FOUND when call_id is not an open call of this method (it ended, it was never issued, or it is a call of another method), NOT_OPEN before use.
+ * Reports the time since the device started. */
+int32_t device_link_cancel_report_uptime(device_link *svc, uint32_t call_id, uint64_t now_ms);
 
 #endif

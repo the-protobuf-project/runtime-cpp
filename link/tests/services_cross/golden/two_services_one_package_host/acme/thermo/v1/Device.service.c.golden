@@ -20,42 +20,67 @@ static device_link_slot *device_link_take(device_link *svc, uint32_t side, uint3
     return NULL;
 }
 
+/* The slot of a call of this side, or NULL; id 0 matches any method. */
+static device_link_slot *device_link_find(device_link *svc, uint32_t side, uint32_t call_id, uint32_t id) {
+    uint32_t i;
+    for (i = 0u; i < DEVICE_LINK_SLOTS; i++) {
+        device_link_slot *s = &svc->slots[i];
+        if (s->used != 0u && s->side == side && s->call_id == call_id && (id == 0u || s->id == id)) return s;
+    }
+    return NULL;
+}
+
 /* The end of a call of report_uptime: frees the slot, decodes the reply, runs done. */
 static void device_link_done_report_uptime(void *user, const tpp_link_result *r) {
     device_link_slot *s = (device_link_slot *)user;
-    void (*done)(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep) = s->fn.report_uptime.done;
+    void (*done)(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms) = s->fn.report_uptime.done;
     void *u = s->user;
     const device_link_codecs *c = s->svc->codecs;
     acme_thermo_v1_ReportUptimeResponse rep;
     int32_t status = (int32_t)r->status;
+    uint64_t now_ms = tpp_link_now_ms(r->link);
     s->used = 0u;
     if (status != 0) {
-        done(u, status, NULL);
+        done(u, status, NULL, now_ms);
         return;
     }
     memset(&rep, 0, sizeof rep);
     if (c == NULL || c->report_uptime_response.decode == NULL || c->report_uptime_response.decode(r->payload, r->payload_len, &rep) != TPP_LINK_OK) {
-        done(u, TPP_LINK_STATUS_INTERNAL, NULL);
+        done(u, TPP_LINK_STATUS_INTERNAL, NULL, now_ms);
         return;
     }
-    done(u, 0, &rep);
+    done(u, 0, &rep, now_ms);
 }
 
-/** Call ReportUptime (host to device, channel 4): starts the call with the default deadline. done runs once with the status (TPP_LINK_STATUS_*, 0 is OK) and the decoded reply, valid until it returns and NULL unless the status is 0; INTERNAL when the reply cannot be decoded. WOULD_BLOCK when no slot is free. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
+/** Call ReportUptime (host to device, channel 4): starts the call: deadline_ms is the deadline of the whole call in milliseconds, 0 for the default of the method (the macro of its deadline); call_id (may be NULL) gets the id of the call, for the cancel function and the put and end functions. A deadline above 2097151 ms is INVALID_ARGUMENT. done runs once with the status (TPP_LINK_STATUS_*, 0 is OK) and the decoded reply, valid until it returns and NULL unless the status is 0; INTERNAL when the reply cannot be decoded. WOULD_BLOCK when no slot is free. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
  * Reports the time since the device started. */
-int32_t device_link_report_uptime(device_link *svc, const acme_thermo_v1_ReportUptimeRequest *req, void (*done)(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep), void *user, uint64_t now_ms) {
+int32_t device_link_report_uptime(device_link *svc, const acme_thermo_v1_ReportUptimeRequest *req, void (*done)(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms), void *user, uint32_t deadline_ms, uint32_t *call_id, uint64_t now_ms) {
     uint8_t scratch[1];                          /* the size is 0: C has no zero-length array */
     device_link_slot *s;
     int32_t rc;
+    uint32_t dl = deadline_ms != 0u ? deadline_ms : DEVICE_LINK_REPORT_UPTIME_DEFAULT_DEADLINE_MS;   /* 0: the default of the method */
     if (svc == NULL || req == NULL || done == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
     if (svc->link == NULL || svc->codecs == NULL) return TPP_LINK_E_NOT_OPEN;
     s = device_link_take(svc, TPP_LINK_SIDE_CALLER, DEVICE_LINK_ID_REPORT_UPTIME);
     if (s == NULL) return TPP_LINK_E_WOULD_BLOCK;
     s->user = user;
     s->fn.report_uptime.done = done;
-    rc = tpp_link_call_msg(svc->link, 4u, DEVICE_LINK_ID_REPORT_UPTIME, DEVICE_LINK_REPORT_UPTIME_DEFAULT_DEADLINE_MS, &svc->codecs->report_uptime_request, req, scratch, sizeof scratch, device_link_done_report_uptime, s, &s->call_id, now_ms);
-    if (rc != TPP_LINK_OK) s->used = 0u;
-    return rc;
+    rc = tpp_link_call_msg(svc->link, 4u, DEVICE_LINK_ID_REPORT_UPTIME, dl, &svc->codecs->report_uptime_request, req, scratch, sizeof scratch, device_link_done_report_uptime, s, &s->call_id, now_ms);
+    if (rc != TPP_LINK_OK) {
+        s->used = 0u;
+        return rc;
+    }
+    if (call_id != NULL) *call_id = s->call_id;
+    return TPP_LINK_OK;
+}
+
+/** Call ReportUptime (host to device, channel 4): cancels the open call call_id of this method that this side issued: done runs inside with TPP_LINK_STATUS_CANCELLED, and the callee's ended step follows. NOT_FOUND when call_id is not an open call of this method (it ended, it was never issued, or it is a call of another method), NOT_OPEN before use.
+ * Reports the time since the device started. */
+int32_t device_link_cancel_report_uptime(device_link *svc, uint32_t call_id, uint64_t now_ms) {
+    if (svc == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (svc->link == NULL) return TPP_LINK_E_NOT_OPEN;
+    if (device_link_find(svc, TPP_LINK_SIDE_CALLER, call_id, DEVICE_LINK_ID_REPORT_UPTIME) == NULL) return TPP_LINK_E_NOT_FOUND;   /* not an open call of this method */
+    return tpp_link_cancel(svc->link, call_id, now_ms);
 }
 
 /* A publish arrived (hub): the handler of this service's topic, or UNKNOWN_ID when the id is not this service's. */

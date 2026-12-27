@@ -32,8 +32,9 @@ static const thermo_link_codecs g_codecs = {
 };
 
 /* A reading of the topic: the temperature and the uptime follow its number, which counts from 1. Takes the first three readings after the topic phase began. */
-static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest *m) {
+static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest *m, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
+    (void)now_ms;
     int32_t seq = m->reading.centi_celsius - TOPIC_BASE - h->tag;
     if (h->phase != PH_TOPIC || h->readings >= TOPIC_READINGS) return TPP_LINK_OK;
     if (seq < 1 || millis(&m->reading.uptime) != (uint64_t)seq * STEP_MS || (h->readings > 0u && seq <= h->seqs[h->readings - 1u])) {
@@ -45,16 +46,18 @@ static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest
     return TPP_LINK_OK;
 }
 
-static void on_configure(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep) {
+static void on_configure(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
+    (void)now_ms;
     h->status = status;
     h->reply_ms = rep != NULL ? (uint32_t)millis(&rep->interval) : 0u;   /* rep is NULL unless status is 0 */
     h->done = 1;
 }
 
 /* An item of the replay: the stored reading number STORE_SIZE - REPLAYED + items, with the numbers of Script.kt. centi[0] and centi[1] keep the first and the last. */
-static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_ReplayReadingsResponse *item) {
+static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_ReplayReadingsResponse *item, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
+    (void)now_ms;
     int32_t index = STORE_SIZE - REPLAYED + (int32_t)h->items;
     (void)call_id;
     if (h->phase != PH_REPLAY || item->reading.centi_celsius != STORE_BASE + h->tag + index || millis(&item->reading.uptime) != (uint64_t)index * STEP_MS) {
@@ -67,8 +70,9 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     return TPP_LINK_OK;   /* taken: the poll of the service consumes it, and the GRANT goes out with the next step */
 }
 
-static void on_replay_done(void *user, int32_t status) {
+static void on_replay_done(void *user, int32_t status, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
+    (void)now_ms;
     h->status = status;
     h->done = 1;
 }
@@ -101,7 +105,7 @@ static void step_config(thermo_host *h, uint64_t now) {
     acme_thermo_v1_ConfigureReportingRequest req;
     if (!h->issued) {
         req.interval = from_ms(k_asked[h->turn]);
-        h->issued = issued(h, "ConfigureReporting", thermo_link_configure_reporting(&h->svc, &req, on_configure, h, now));
+        h->issued = issued(h, "ConfigureReporting", thermo_link_configure_reporting(&h->svc, &req, on_configure, h, 0u, NULL, now));
         return;
     }
     if (!h->done) return;
@@ -125,7 +129,7 @@ static void step_replay(thermo_host *h, uint64_t now) {
         req.count = refused ? MAX_REPLAY + 1 : REPLAYED;
         h->items = 0u;
         h->began_ms = now;
-        h->issued = issued(h, "ReplayReadings", thermo_link_replay_readings(&h->svc, &req, on_item, on_replay_done, h, NULL, now));
+        h->issued = issued(h, "ReplayReadings", thermo_link_replay_readings(&h->svc, &req, on_item, on_replay_done, h, 0u, NULL, now));
         return;
     }
     if (!h->done) return;

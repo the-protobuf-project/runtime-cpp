@@ -23,8 +23,9 @@ static int g_turn, g_issued, g_done;
 static int32_t g_status;
 static uint64_t g_uptime_ms[2];
 
-static void on_uptime(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep) {
+static void on_uptime(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms) {
     (void)user;
+    (void)now_ms;
     g_status = status;
     g_uptime_ms[g_turn] = rep != NULL ? millis(&rep->uptime) : 0u;   /* rep is NULL unless status is 0 */
     g_done = 1;
@@ -45,7 +46,7 @@ static int step_uptime(uint64_t now) {
     acme_thermo_v1_ReportUptimeRequest req = {0};
     int32_t rc;
     if (!g_issued) {
-        rc = device_link_report_uptime(&g_device, &req, on_uptime, NULL, now);
+        rc = device_link_report_uptime(&g_device, &req, on_uptime, NULL, 0u, NULL, now);
         if (rc != TPP_LINK_OK && rc != TPP_LINK_E_WOULD_BLOCK) host_run_mismatch("acme.thermo.v1.Device.ReportUptime: refused here with %" PRId32, rc);
         g_issued = rc == TPP_LINK_OK;
         return 0;

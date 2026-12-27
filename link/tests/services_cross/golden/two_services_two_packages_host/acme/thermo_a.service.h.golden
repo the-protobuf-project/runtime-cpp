@@ -70,11 +70,11 @@ typedef struct a_thermo_link_codecs {
 typedef struct a_thermo_link_slot {
     a_thermo_link *svc;
     uint32_t call_id, deadline_ms, taken, id;   /**< taken: items the handler took, not yet consumed */
-    uint8_t used, side, retry, kept;   /**< kept: 0 none, 1 a reply, 2 the finish or fail of a served stream; the core refused it and it is sent later */
+    uint8_t used, side, retry, kept, blocked;   /**< kept: 0 none, 1 a reply, 2 the finish or fail of a served stream; the core refused it and it is sent later. blocked: 0, 1 a send, put or end was refused for lack of room, 2 CAN_SEND came and the poll runs the ready step */
     void *user;
     union {
-        struct { void (*done)(void *user, int32_t status, const acme_a_v1_ConfigureReportingResponse *rep); } configure_reporting;
-        struct { int32_t (*item)(void *user, uint32_t call_id, const acme_a_v1_ReplayReadingsResponse *item); void (*done)(void *user, int32_t status); } replay_readings;
+        struct { void (*done)(void *user, int32_t status, const acme_a_v1_ConfigureReportingResponse *rep, uint64_t now_ms); } configure_reporting;
+        struct { int32_t (*item)(void *user, uint32_t call_id, const acme_a_v1_ReplayReadingsResponse *item, uint64_t now_ms); void (*done)(void *user, int32_t status, uint64_t now_ms); } replay_readings;
     } fn;
 } a_thermo_link_slot;
 
@@ -83,7 +83,7 @@ struct a_thermo_link {
     tpp_link_hub_node node;             /**< the node of the hub list; the first member */
     tpp_link *link;                     /**< the link, remembered by a_thermo_link_use */
     const a_thermo_link_codecs *codecs;          /**< the codecs, remembered by a_thermo_link_use */
-    int32_t (*h_publish_reading)(void *user, const acme_a_v1_PublishReadingRequest *m); void *u_publish_reading;   /**< the handler of publish_reading and its user pointer */
+    int32_t (*h_publish_reading)(void *user, const acme_a_v1_PublishReadingRequest *m, uint64_t now_ms); void *u_publish_reading;   /**< the handler of publish_reading and its user pointer */
     a_thermo_link_slot slots[A_THERMO_LINK_SLOTS];   /**< the open calls of this side */
 };
 
@@ -92,16 +92,24 @@ int32_t a_thermo_link_attach(tpp_link_hub *hub, a_thermo_link *svc);
 /** After connect: remembers the link and the codecs; nothing is sent. INVALID_ARGUMENT for a NULL, a service that is not attached, a short struct or a codec_id other than TPP_LINK_CODEC_PROTOBUF. */
 int32_t a_thermo_link_use(a_thermo_link *svc, tpp_link *link, const a_thermo_link_codecs *codecs);
 
-/** Topic PublishReading (device to host, channel 1): sets the handler of the messages: it returns TPP_LINK_OK for a message it has taken, TPP_LINK_E_BUSY to have it sent again. A second call replaces the handler.
+/** Topic PublishReading (device to host, channel 1): sets the handler of the messages (now_ms is the time of the receive that delivered the message): it returns TPP_LINK_OK for a message it has taken, TPP_LINK_E_BUSY to have it sent again. A second call replaces the handler.
  * Publishes one temperature reading. */
-int32_t a_thermo_link_on_publish_reading(a_thermo_link *svc, int32_t (*fn)(void *user, const acme_a_v1_PublishReadingRequest *m), void *user);
+int32_t a_thermo_link_on_publish_reading(a_thermo_link *svc, int32_t (*fn)(void *user, const acme_a_v1_PublishReadingRequest *m, uint64_t now_ms), void *user);
 
-/** Call ConfigureReporting (host to device, channel 2): starts the call with the default deadline. done runs once with the status (TPP_LINK_STATUS_*, 0 is OK) and the decoded reply, valid until it returns and NULL unless the status is 0; INTERNAL when the reply cannot be decoded. WOULD_BLOCK when no slot is free. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
+/** Call ConfigureReporting (host to device, channel 2): starts the call: deadline_ms is the deadline of the whole call in milliseconds, 0 for the default of the method (the macro of its deadline); call_id (may be NULL) gets the id of the call, for the cancel function and the put and end functions. A deadline above 2097151 ms is INVALID_ARGUMENT. done runs once with the status (TPP_LINK_STATUS_*, 0 is OK) and the decoded reply, valid until it returns and NULL unless the status is 0; INTERNAL when the reply cannot be decoded. WOULD_BLOCK when no slot is free. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
  * Sets how often the device publishes a reading. */
-int32_t a_thermo_link_configure_reporting(a_thermo_link *svc, const acme_a_v1_ConfigureReportingRequest *req, void (*done)(void *user, int32_t status, const acme_a_v1_ConfigureReportingResponse *rep), void *user, uint64_t now_ms);
+int32_t a_thermo_link_configure_reporting(a_thermo_link *svc, const acme_a_v1_ConfigureReportingRequest *req, void (*done)(void *user, int32_t status, const acme_a_v1_ConfigureReportingResponse *rep, uint64_t now_ms), void *user, uint32_t deadline_ms, uint32_t *call_id, uint64_t now_ms);
 
-/** Server stream ReplayReadings (host to device, channel 3): starts the call; call_id (may be NULL) gets its id. UNSUPPORTED before the REQUEST when the peer has no stream window, WOULD_BLOCK when no slot is free. on_item gets each reply item (TPP_LINK_OK takes it, TPP_LINK_E_BUSY has it sent again); done runs once with the final status. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
+/** Call ConfigureReporting (host to device, channel 2): cancels the open call call_id of this method that this side issued: done runs inside with TPP_LINK_STATUS_CANCELLED, and the callee's ended step follows. NOT_FOUND when call_id is not an open call of this method (it ended, it was never issued, or it is a call of another method), NOT_OPEN before use.
+ * Sets how often the device publishes a reading. */
+int32_t a_thermo_link_cancel_configure_reporting(a_thermo_link *svc, uint32_t call_id, uint64_t now_ms);
+
+/** Server stream ReplayReadings (host to device, channel 3): starts the call: deadline_ms is the deadline of the whole call in milliseconds, 0 for the default of the method (the macro of its deadline); call_id (may be NULL) gets the id of the call, for the cancel function and the put and end functions. A deadline above 2097151 ms is INVALID_ARGUMENT. on_item gets each reply item (TPP_LINK_OK takes it, TPP_LINK_E_BUSY has it sent again); done runs once with the final status. UNSUPPORTED before the REQUEST when the peer has no stream window, WOULD_BLOCK when no slot is free. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
  * Sends the last stored readings, oldest first, one message each. */
-int32_t a_thermo_link_replay_readings(a_thermo_link *svc, const acme_a_v1_ReplayReadingsRequest *req, int32_t (*on_item)(void *user, uint32_t call_id, const acme_a_v1_ReplayReadingsResponse *item), void (*done)(void *user, int32_t status), void *user, uint32_t *call_id, uint64_t now_ms);
+int32_t a_thermo_link_replay_readings(a_thermo_link *svc, const acme_a_v1_ReplayReadingsRequest *req, int32_t (*on_item)(void *user, uint32_t call_id, const acme_a_v1_ReplayReadingsResponse *item, uint64_t now_ms), void (*done)(void *user, int32_t status, uint64_t now_ms), void *user, uint32_t deadline_ms, uint32_t *call_id, uint64_t now_ms);
+
+/** Server stream ReplayReadings (host to device, channel 3): cancels the open call call_id of this method that this side issued: done runs inside with TPP_LINK_STATUS_CANCELLED, and the callee's ended step follows. NOT_FOUND when call_id is not an open call of this method (it ended, it was never issued, or it is a call of another method), NOT_OPEN before use.
+ * Sends the last stored readings, oldest first, one message each. */
+int32_t a_thermo_link_cancel_replay_readings(a_thermo_link *svc, uint32_t call_id, uint64_t now_ms);
 
 #endif

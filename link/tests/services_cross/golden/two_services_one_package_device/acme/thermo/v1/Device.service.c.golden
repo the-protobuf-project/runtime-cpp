@@ -126,9 +126,9 @@ static int32_t device_link_answer(const device_link_call_ctx *cx, uint32_t id, u
     return device_link_keep(svc, s, cx, id, chan, state, status, bytes, len);
 }
 
-/** Call ReportUptime (host to device, channel 4): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later, and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
+/** Call ReportUptime (host to device, channel 4): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later (now_ms is the time of the receive that delivered the request), and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
  * Reports the time since the device started. */
-int32_t device_link_serve_report_uptime(device_link *svc, int32_t (*fn)(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req), void *user) {
+int32_t device_link_serve_report_uptime(device_link *svc, int32_t (*fn)(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req, uint64_t now_ms), void *user) {
     if (svc == NULL || fn == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
     if (svc->h_report_uptime != NULL) return TPP_LINK_E_INVALID_ARGUMENT;   /* a second serve keeps the first handler */
     svc->h_report_uptime = fn;
@@ -136,7 +136,7 @@ int32_t device_link_serve_report_uptime(device_link *svc, int32_t (*fn)(void *us
     return TPP_LINK_OK;
 }
 
-/** Call ReportUptime (host to device, channel 4): answers the call: status 0 sends rep, another status sends no payload. OK means the reply went out, or the core refused it for now (WOULD_BLOCK: the channel holds this side's own message) and the service kept it: it is sent when the core can, oldest first, unless the call ends first (then it is dropped). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its reply is kept already, else the code of the core.
+/** Call ReportUptime (host to device, channel 4): answers the call: status 0 sends rep (NULL sends the empty payload, the message with every field at its default), another status sends no payload and ignores rep; a status below 0 or above 16 sends nothing and returns INVALID_ARGUMENT. OK means the reply went out, or the core refused it for now (WOULD_BLOCK: the channel holds this side's own message) and the service kept it: it is sent when the core can, oldest first, unless the call ends first (then it is dropped). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its reply is kept already, else the code of the core.
  * Reports the time since the device started. */
 int32_t device_link_reply_report_uptime(const device_link_call_ctx *cx, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms) {
     uint8_t scratch[DEVICE_LINK_REPORT_UPTIME_RESPONSE_MAX_SIZE];
@@ -181,7 +181,7 @@ static int32_t device_link_on_request(void *p, const tpp_link_request *r) {
         cx.call_id = r->call_id;
         cx.deadline_ms = r->deadline_ms;
         cx.svc = svc;
-        return svc->h_report_uptime(svc->u_report_uptime, &cx, &req);
+        return svc->h_report_uptime(svc->u_report_uptime, &cx, &req, tpp_link_now_ms(r->link));
     }
     default:
         return TPP_LINK_E_UNKNOWN_ID;           /* removed, or not an id of this service */
@@ -193,38 +193,44 @@ static int32_t device_link_on_request(void *p, const tpp_link_request *r) {
 #define DEVICE_LINK_STEP_ENDED 3u
 
 /* ENDED: the call is over, so a reply that is kept for it is dropped (a unary handler learns it from NOT_FOUND). */
-static void device_link_step(device_link *svc, tpp_link *link, uint32_t call_id, uint32_t step, int32_t status) {
+static void device_link_step(device_link *svc, tpp_link *link, uint32_t call_id, uint32_t step, int32_t status, uint64_t now_ms) {
     device_link_slot *s = device_link_find(svc, TPP_LINK_SIDE_CALLEE, call_id, 0u);
     (void)link;
     (void)status;
+    (void)now_ms;
     if (s != NULL && step == DEVICE_LINK_STEP_ENDED) s->used = 0u;
 }
 
-/* A session or call event (hub): the steps of a served stream, the end of every served call when the session is lost, and CAN_SEND, which wakes the poll. */
+/* A session or call event (hub): the steps of a served stream, the end of every served call when the session is lost, and CAN_SEND, which wakes the poll and marks the senders that wait for it. */
 static void device_link_on_event(void *p, const tpp_link_event *e) {
     device_link *svc = (device_link *)p;
     uint32_t i;
+    (void)svc;
+    (void)i;
     switch (e->code) {
     case TPP_LINK_EV_REQUEST_END:
-        device_link_step(svc, e->link, (uint32_t)e->arg, DEVICE_LINK_STEP_END, 0);
+        device_link_step(svc, e->link, (uint32_t)e->arg, DEVICE_LINK_STEP_END, 0, tpp_link_now_ms(e->link));
         break;
     case TPP_LINK_EV_STREAM_FAILED:
-        device_link_step(svc, e->link, (uint32_t)e->arg, DEVICE_LINK_STEP_FAILED, e->arg2);
+        device_link_step(svc, e->link, (uint32_t)e->arg, DEVICE_LINK_STEP_FAILED, e->arg2, tpp_link_now_ms(e->link));
         break;
     case TPP_LINK_EV_CALL_CANCELLED:
-        device_link_step(svc, e->link, (uint32_t)e->arg, DEVICE_LINK_STEP_ENDED, TPP_LINK_STATUS_CANCELLED);
+        device_link_step(svc, e->link, (uint32_t)e->arg, DEVICE_LINK_STEP_ENDED, TPP_LINK_STATUS_CANCELLED, tpp_link_now_ms(e->link));
         break;
     case TPP_LINK_EV_CALL_EXPIRED:
-        device_link_step(svc, e->link, (uint32_t)e->arg, DEVICE_LINK_STEP_ENDED, TPP_LINK_STATUS_DEADLINE_EXCEEDED);
-        break;
-    case TPP_LINK_EV_CAN_SEND:
-        svc->can_send = 1u;
+        device_link_step(svc, e->link, (uint32_t)e->arg, DEVICE_LINK_STEP_ENDED, TPP_LINK_STATUS_DEADLINE_EXCEEDED, tpp_link_now_ms(e->link));
         break;
     case TPP_LINK_EV_LOST:
         for (i = 0u; i < DEVICE_LINK_SLOTS; i++) {   /* read again at each turn: a step may end other calls */
             if (svc->slots[i].used != 0u && svc->slots[i].side == TPP_LINK_SIDE_CALLEE) {
-                device_link_step(svc, e->link, svc->slots[i].call_id, DEVICE_LINK_STEP_ENDED, TPP_LINK_STATUS_UNAVAILABLE);
+                device_link_step(svc, e->link, svc->slots[i].call_id, DEVICE_LINK_STEP_ENDED, TPP_LINK_STATUS_UNAVAILABLE, tpp_link_now_ms(e->link));
             }
+        }
+        break;
+    case TPP_LINK_EV_CAN_SEND:   /* the senders that were refused wait for the poll to tell them */
+        svc->can_send = 1u;
+        for (i = 0u; i < DEVICE_LINK_SLOTS; i++) {
+            if (svc->slots[i].used != 0u && svc->slots[i].blocked == 1u) svc->slots[i].blocked = 2u;
         }
         break;
     default:

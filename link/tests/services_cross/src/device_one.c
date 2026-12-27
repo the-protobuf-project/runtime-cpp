@@ -22,9 +22,8 @@ static thermo_dev g_thermo;
 static device_link g_device;
 static uint32_t g_uptime_calls;
 
-static int32_t on_report_uptime(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req) {
+static int32_t on_report_uptime(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req, uint64_t now) {
     acme_thermo_v1_ReportUptimeResponse rep;
-    uint64_t now = tpp_os_now_ms();
     (void)user;
     (void)req;
     rep.uptime = from_ms(now - device_run_started());
