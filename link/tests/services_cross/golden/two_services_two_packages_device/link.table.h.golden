@@ -2,12 +2,20 @@
 #ifndef LINK_TABLE_H
 #define LINK_TABLE_H
 #include <tpp/link_hub.h>
-#define LINK_TABLE_N 6u                          /* table entries of all services, removed included */
+/** The number of table entries of all services, removed ones included. */
+#define LINK_TABLE_N 6u
+/** The channels the link needs: the highest channel of all services plus one. */
 #define LINK_TABLE_CHANNELS_NEEDED 5u
-#define LINK_TABLE_STREAM_WINDOW_NEEDED 1u       /* 0 when no live method streams */
-#define LINK_TABLE_MAX_MESSAGE 30u               /* the largest payload of the table */
-#define LINK_TABLE_NAMES_DIGEST 0x6ecc0a4eu      /* d(6) */
+/** The stream_window the table needs: 0 when no live method streams, else 1. */
+#define LINK_TABLE_STREAM_WINDOW_NEEDED 1u
+/** The largest payload of the table, in bytes. */
+#define LINK_TABLE_MAX_MESSAGE 30u
+/** The names digest of the table: d(6), the digest of all 6 names. */
+#define LINK_TABLE_NAMES_DIGEST 0x6ecc0a4eu
+/** The digest of the payload schemas of all services. */
 #define LINK_TABLE_SCHEMA_DIGEST 0x329f137bu
-extern const uint32_t link_table_prefix_digests[LINK_TABLE_N + 1u];   /* d(0)..d(6) */
-extern const tpp_link_table link_table;          /* the numbers above and the codec ids as one value */
+/** The digests of the table prefixes, d(0)..d(6). */
+extern const uint32_t link_table_prefix_digests[LINK_TABLE_N + 1u];
+/** The numbers above and the codec ids as one value. */
+extern const tpp_link_table link_table;
 #endif

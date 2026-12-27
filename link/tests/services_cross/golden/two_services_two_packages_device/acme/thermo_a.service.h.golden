@@ -10,113 +10,125 @@
 #include <tpp/link_hub.h>
 #include <tpp/link_typed.h>
 #include "acme/a/v1/thermo.pb.h"
-#define A_THERMO_LINK_ID_PUBLISH_READING 33u                 /* the id of PublishReading */
-#define A_THERMO_LINK_ID_CONFIGURE_REPORTING 32u                 /* the id of ConfigureReporting */
-#define A_THERMO_LINK_ID_REPLAY_READINGS 34u                 /* the id of ReplayReadings */
-#define A_THERMO_LINK_PUBLISH_READING_REQUEST_MAX_SIZE 30u   /* the largest encoded acme.a.v1.PublishReadingRequest */
-#define A_THERMO_LINK_CONFIGURE_REPORTING_REQUEST_MAX_SIZE 24u   /* the largest encoded acme.a.v1.ConfigureReportingRequest */
-#define A_THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_MAX_SIZE 24u   /* the largest encoded acme.a.v1.ConfigureReportingResponse */
-#define A_THERMO_LINK_REPLAY_READINGS_REQUEST_MAX_SIZE 2u   /* the largest encoded acme.a.v1.ReplayReadingsRequest */
-#define A_THERMO_LINK_REPLAY_READINGS_RESPONSE_MAX_SIZE 30u   /* the largest encoded acme.a.v1.ReplayReadingsResponse */
-#define A_THERMO_LINK_CONFIGURE_REPORTING_DEFAULT_DEADLINE_MS 2000u   /* the deadline of ConfigureReporting, the whole call */
-#define A_THERMO_LINK_REPLAY_READINGS_DEFAULT_DEADLINE_MS 10000u   /* the deadline of ReplayReadings, the whole call */
-#define A_THERMO_LINK_STREAM_WINDOW_NEEDED 1u   /* the stream_window this service needs; tpp_link_hub_fill raises the config to it */
+/** The id of PublishReading. */
+#define A_THERMO_LINK_ID_PUBLISH_READING 33u
+/** The id of ConfigureReporting. */
+#define A_THERMO_LINK_ID_CONFIGURE_REPORTING 32u
+/** The id of ReplayReadings. */
+#define A_THERMO_LINK_ID_REPLAY_READINGS 34u
+/** The largest encoded acme.a.v1.PublishReadingRequest, in bytes. */
+#define A_THERMO_LINK_PUBLISH_READING_REQUEST_MAX_SIZE 30u
+/** The largest encoded acme.a.v1.ConfigureReportingRequest, in bytes. */
+#define A_THERMO_LINK_CONFIGURE_REPORTING_REQUEST_MAX_SIZE 24u
+/** The largest encoded acme.a.v1.ConfigureReportingResponse, in bytes. */
+#define A_THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_MAX_SIZE 24u
+/** The largest encoded acme.a.v1.ReplayReadingsRequest, in bytes. */
+#define A_THERMO_LINK_REPLAY_READINGS_REQUEST_MAX_SIZE 2u
+/** The largest encoded acme.a.v1.ReplayReadingsResponse, in bytes. */
+#define A_THERMO_LINK_REPLAY_READINGS_RESPONSE_MAX_SIZE 30u
+/** The deadline of ConfigureReporting, the whole call, in milliseconds. */
+#define A_THERMO_LINK_CONFIGURE_REPORTING_DEFAULT_DEADLINE_MS 2000u
+/** The deadline of ReplayReadings, the whole call, in milliseconds. */
+#define A_THERMO_LINK_REPLAY_READINGS_DEFAULT_DEADLINE_MS 10000u
+/** The stream_window this service needs; tpp_link_hub_fill raises the config to it. */
+#define A_THERMO_LINK_STREAM_WINDOW_NEEDED 1u
+/** The open calls of this side at once: issued calls and served streams; define it before the include. */
 #ifndef A_THERMO_LINK_SLOTS
-#define A_THERMO_LINK_SLOTS 8u   /* open calls of this side at once: issued calls and served streams; define it before the include */
+#define A_THERMO_LINK_SLOTS 8u
 #endif
 
-/* The service object of acme.a.v1.Thermometer. */
+/** The service object of acme.a.v1.Thermometer. */
 typedef struct a_thermo_link a_thermo_link;
 
-/* Codec hooks, one for each payload type of the service; the macros below set max_size. codec_id is the wire format of SETUP. */
+/** Codec hooks, one for each payload type of the service; the macros below set max_size. codec_id is the wire format of SETUP. */
 typedef struct a_thermo_link_codecs {
-    uint32_t struct_size;               /* sizeof(a_thermo_link_codecs) */
-    uint32_t codec_id;                  /* TPP_LINK_CODEC_PROTOBUF */
-    tpp_link_codec publish_reading_request; /* acme.a.v1.PublishReadingRequest */
-    tpp_link_codec configure_reporting_request; /* acme.a.v1.ConfigureReportingRequest */
-    tpp_link_codec configure_reporting_response; /* acme.a.v1.ConfigureReportingResponse */
-    tpp_link_codec replay_readings_request; /* acme.a.v1.ReplayReadingsRequest */
-    tpp_link_codec replay_readings_response; /* acme.a.v1.ReplayReadingsResponse */
+    uint32_t struct_size;               /**< sizeof(a_thermo_link_codecs) */
+    uint32_t codec_id;                  /**< TPP_LINK_CODEC_PROTOBUF */
+    tpp_link_codec publish_reading_request; /**< acme.a.v1.PublishReadingRequest */
+    tpp_link_codec configure_reporting_request; /**< acme.a.v1.ConfigureReportingRequest */
+    tpp_link_codec configure_reporting_response; /**< acme.a.v1.ConfigureReportingResponse */
+    tpp_link_codec replay_readings_request; /**< acme.a.v1.ReplayReadingsRequest */
+    tpp_link_codec replay_readings_response; /**< acme.a.v1.ReplayReadingsResponse */
 } a_thermo_link_codecs;
-/* The initialiser of the codec of acme.a.v1.PublishReadingRequest. */
+/** The initialiser of the codec of acme.a.v1.PublishReadingRequest. */
 #define A_THERMO_LINK_PUBLISH_READING_REQUEST_CODEC(enc, dec) \
     { .encode = (enc), .decode = (dec), .max_size = A_THERMO_LINK_PUBLISH_READING_REQUEST_MAX_SIZE }
-/* The initialiser of the codec of acme.a.v1.ConfigureReportingRequest. */
+/** The initialiser of the codec of acme.a.v1.ConfigureReportingRequest. */
 #define A_THERMO_LINK_CONFIGURE_REPORTING_REQUEST_CODEC(enc, dec) \
     { .encode = (enc), .decode = (dec), .max_size = A_THERMO_LINK_CONFIGURE_REPORTING_REQUEST_MAX_SIZE }
-/* The initialiser of the codec of acme.a.v1.ConfigureReportingResponse. */
+/** The initialiser of the codec of acme.a.v1.ConfigureReportingResponse. */
 #define A_THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_CODEC(enc, dec) \
     { .encode = (enc), .decode = (dec), .max_size = A_THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_MAX_SIZE }
-/* The initialiser of the codec of acme.a.v1.ReplayReadingsRequest. */
+/** The initialiser of the codec of acme.a.v1.ReplayReadingsRequest. */
 #define A_THERMO_LINK_REPLAY_READINGS_REQUEST_CODEC(enc, dec) \
     { .encode = (enc), .decode = (dec), .max_size = A_THERMO_LINK_REPLAY_READINGS_REQUEST_MAX_SIZE }
-/* The initialiser of the codec of acme.a.v1.ReplayReadingsResponse. */
+/** The initialiser of the codec of acme.a.v1.ReplayReadingsResponse. */
 #define A_THERMO_LINK_REPLAY_READINGS_RESPONSE_CODEC(enc, dec) \
     { .encode = (enc), .decode = (dec), .max_size = A_THERMO_LINK_REPLAY_READINGS_RESPONSE_MAX_SIZE }
 
-/* A call being served: what its handler needs to answer, now or later. The service fills it; a handler may copy it. */
+/** A call being served: what its handler needs to answer, now or later. The service fills it; a handler may copy it. */
 typedef struct a_thermo_link_call_ctx {
-    tpp_link *link;
-    const a_thermo_link_codecs *codecs;
-    uint32_t call_id, deadline_ms;       /* deadline_ms: what was left at delivery of the REQUEST */
-    a_thermo_link *svc;                          /* private: the service that holds the call */
+    tpp_link *link;                     /**< the link of the service */
+    const a_thermo_link_codecs *codecs;          /**< the codecs of the service */
+    uint32_t call_id, deadline_ms;       /**< the id of the call; deadline_ms: what was left at delivery of the REQUEST */
+    a_thermo_link *svc;                          /**< private: the service that holds the call */
 } a_thermo_link_call_ctx;
-/* Server stream ReplayReadings (host to device, channel 3): the steps of a served call, all run in the callbacks of the link (api.md section 2). A step that returns int32_t answers TPP_LINK_OK (taken) or TPP_LINK_E_BUSY (have it sent again). ended runs once, last, with CANCELLED, DEADLINE_EXCEEDED or UNAVAILABLE, only for a call the handler did not end itself; after it send and finish return NOT_FOUND.
+/** Server stream ReplayReadings (host to device, channel 3): the steps of a served call, all run in the callbacks of the link (api.md section 2). A step that returns int32_t answers TPP_LINK_OK (taken) or TPP_LINK_E_BUSY (have it sent again). ended runs once, last, with CANCELLED, DEADLINE_EXCEEDED or UNAVAILABLE, only for a call the handler did not end itself; after it send and finish return NOT_FOUND.
  * Sends the last stored readings, oldest first, one message each. */
 typedef struct a_thermo_link_replay_readings_steps {
-    int32_t (*start)(void *user, const a_thermo_link_call_ctx *cx, const acme_a_v1_ReplayReadingsRequest *req);                        /* the REQUEST arrived */
-    void (*failed)(void *user, const a_thermo_link_call_ctx *cx, int32_t status);   /* a reply item or grant failed for the caller; optional */
-    void (*ended)(void *user, const a_thermo_link_call_ctx *cx, int32_t status);    /* the call ended without the handler; optional */
+    int32_t (*start)(void *user, const a_thermo_link_call_ctx *cx, const acme_a_v1_ReplayReadingsRequest *req);                        /**< the REQUEST arrived */
+    void (*failed)(void *user, const a_thermo_link_call_ctx *cx, int32_t status);   /**< a reply item or grant failed for the caller; optional */
+    void (*ended)(void *user, const a_thermo_link_call_ctx *cx, int32_t status);    /**< the call ended without the handler; optional */
 } a_thermo_link_replay_readings_steps;
 
-/* One open call of this side (private). side and call_id together name it: the two call tables number their calls apart. */
+/** One open call of this side (private). side and call_id together name it: the two call tables number their calls apart. */
 typedef struct a_thermo_link_slot {
     a_thermo_link *svc;
-    uint32_t call_id, deadline_ms, taken, id;   /* taken: items the handler took, not yet consumed */
+    uint32_t call_id, deadline_ms, taken, id;   /**< taken: items the handler took, not yet consumed */
     uint8_t used, side, retry, reserved;
     void *user;
 } a_thermo_link_slot;
 
-/* The service object: caller storage, zero before a_thermo_link_attach. Its fields are private; the hub node is the first member. */
+/** The service object: caller storage, zero before a_thermo_link_attach. Its fields are private; the hub node is the first member. */
 struct a_thermo_link {
-    tpp_link_hub_node node;
-    tpp_link *link;
-    const a_thermo_link_codecs *codecs;
-    int32_t (*h_configure_reporting)(void *user, const a_thermo_link_call_ctx *cx, const acme_a_v1_ConfigureReportingRequest *req); void *u_configure_reporting;
-    const a_thermo_link_replay_readings_steps *h_replay_readings; void *u_replay_readings;
-    a_thermo_link_slot slots[A_THERMO_LINK_SLOTS];
+    tpp_link_hub_node node;             /**< the node of the hub list; the first member */
+    tpp_link *link;                     /**< the link, remembered by a_thermo_link_use */
+    const a_thermo_link_codecs *codecs;          /**< the codecs, remembered by a_thermo_link_use */
+    int32_t (*h_configure_reporting)(void *user, const a_thermo_link_call_ctx *cx, const acme_a_v1_ConfigureReportingRequest *req); void *u_configure_reporting;   /**< the handler of configure_reporting and its user pointer */
+    const a_thermo_link_replay_readings_steps *h_replay_readings; void *u_replay_readings;   /**< the handler of replay_readings and its user pointer */
+    a_thermo_link_slot slots[A_THERMO_LINK_SLOTS];   /**< the open calls of this side */
 };
 
-/* Before the link exists: puts svc in the list of hub. INVALID_ARGUMENT for a NULL, for a service that is already attached, for a frozen hub and for a table other than the hub's. */
+/** Before the link exists: puts svc in the list of hub. INVALID_ARGUMENT for a NULL, for a service that is already attached, for a frozen hub and for a table other than the hub's. */
 int32_t a_thermo_link_attach(tpp_link_hub *hub, a_thermo_link *svc);
-/* After connect: remembers the link and the codecs; nothing is sent. INVALID_ARGUMENT for a NULL, a service that is not attached, a short struct or a codec_id other than TPP_LINK_CODEC_PROTOBUF. */
+/** After connect: remembers the link and the codecs; nothing is sent. INVALID_ARGUMENT for a NULL, a service that is not attached, a short struct or a codec_id other than TPP_LINK_CODEC_PROTOBUF. */
 int32_t a_thermo_link_use(a_thermo_link *svc, tpp_link *link, const a_thermo_link_codecs *codecs);
 
-/* Topic PublishReading (device to host, channel 1): publishes one message (the payload is copied). Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
+/** Topic PublishReading (device to host, channel 1): publishes one message (the payload is copied). Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
  * Publishes one temperature reading. */
 int32_t a_thermo_link_publish_reading(a_thermo_link *svc, const acme_a_v1_PublishReadingRequest *m, uint64_t now_ms);
 
-/* Call ConfigureReporting (host to device, channel 2): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later, and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
+/** Call ConfigureReporting (host to device, channel 2): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later, and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
  * Sets how often the device publishes a reading. */
 int32_t a_thermo_link_serve_configure_reporting(a_thermo_link *svc, int32_t (*fn)(void *user, const a_thermo_link_call_ctx *cx, const acme_a_v1_ConfigureReportingRequest *req), void *user);
 
-/* Call ConfigureReporting (host to device, channel 2): answers the call: status 0 sends rep, another status sends no payload. Returns TPP_LINK_OK or the code of the core.
+/** Call ConfigureReporting (host to device, channel 2): answers the call: status 0 sends rep, another status sends no payload. Returns TPP_LINK_OK or the code of the core.
  * Sets how often the device publishes a reading. */
 int32_t a_thermo_link_reply_configure_reporting(const a_thermo_link_call_ctx *cx, int32_t status, const acme_a_v1_ConfigureReportingResponse *rep, uint64_t now_ms);
 
-/* Server stream ReplayReadings (host to device, channel 3): sets the steps of the call (start, failed, ended); start is required. A second serve is refused (INVALID_ARGUMENT) and keeps the first.
+/** Server stream ReplayReadings (host to device, channel 3): sets the steps of the call (start, failed, ended); start is required. A second serve is refused (INVALID_ARGUMENT) and keeps the first.
  * Sends the last stored readings, oldest first, one message each. */
 int32_t a_thermo_link_serve_replay_readings(a_thermo_link *svc, const a_thermo_link_replay_readings_steps *steps, void *user);
 
-/* Server stream ReplayReadings (host to device, channel 3): sends one reply item (copied); WOULD_BLOCK when the caller has no room, NOT_FOUND when the call is over (the handler treats it as the end of the call).
+/** Server stream ReplayReadings (host to device, channel 3): sends one reply item (copied); WOULD_BLOCK when the caller has no room, NOT_FOUND when the call is over (the handler treats it as the end of the call).
  * Sends the last stored readings, oldest first, one message each. */
 int32_t a_thermo_link_send_replay_readings(const a_thermo_link_call_ctx *cx, const acme_a_v1_ReplayReadingsResponse *item, uint64_t now_ms);
 
-/* Server stream ReplayReadings (host to device, channel 3): ends the call with status OK and no payload; NOT_FOUND when the call is over.
+/** Server stream ReplayReadings (host to device, channel 3): ends the call with status OK and no payload; NOT_FOUND when the call is over.
  * Sends the last stored readings, oldest first, one message each. */
 int32_t a_thermo_link_finish_replay_readings(const a_thermo_link_call_ctx *cx, uint64_t now_ms);
 
-/* Server stream ReplayReadings (host to device, channel 3): ends the call with a status other than OK (status 0 is INVALID_ARGUMENT); NOT_FOUND when the call is over.
+/** Server stream ReplayReadings (host to device, channel 3): ends the call with a status other than OK (status 0 is INVALID_ARGUMENT); NOT_FOUND when the call is over.
  * Sends the last stored readings, oldest first, one message each. */
 int32_t a_thermo_link_fail_replay_readings(const a_thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms);
 

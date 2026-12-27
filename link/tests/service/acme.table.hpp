@@ -5,18 +5,28 @@
 #include <cstdint>
 #include <tpp/link.hpp>
 namespace acme_table {
+/** The number of table entries of all services, removed ones included. */
 inline constexpr std::size_t kTableSize = 4;
+/** The names digest of the table: d(n), the digest of all n names. */
 inline constexpr std::uint32_t kNamesDigest = 0xe9f70a35u;
+/** The digest of the payload schemas of all services. */
 inline constexpr std::uint32_t kSchemaDigest = 0x8addc968u;
+/** The digests of the table prefixes, d(0)..d(n). */
 inline constexpr std::array<std::uint32_t, 5> kPrefixDigests{0x00000000u, 0xdff62635u, 0x6114f203u, 0xf96d1da9u, 0xe9f70a35u};
+/** The names of the table as the link takes them: count, names digest and prefix digests. */
 inline constexpr tpp::link::Names kNames{.count = kTableSize, .digest = kNamesDigest, .prefix_digests = kPrefixDigests.data()};
-inline constexpr std::array<std::uint32_t, 0> kRetired{};   // removed ids: every Use passes each to link.retire
+/** The ids of the removed entries: every Use passes each to link.retire. */
+inline constexpr std::array<std::uint32_t, 0> kRetired{};
+/** The channels the link needs: the highest channel of all services plus one. */
 inline constexpr std::uint32_t kChannelsNeeded = 4;
+/** The largest payload of the table, in bytes. */
 inline constexpr std::uint32_t kMaxMessage = 30;
+/** The stream_window the table needs: 1 when a live method of any service streams, else 0. */
 inline constexpr std::uint32_t kStreamWindowNeeded = 1;
-inline constexpr std::uint32_t kHandlersNeeded = 4;   // role=both: Device 1 + Thermometer 3
+/** The handlers the role needs, in all services together (role=both: Device 1 + Thermometer 3). */
+inline constexpr std::uint32_t kHandlersNeeded = 4;
 
-// True when limits are enough for the whole link: channels, max_message, handlers and stream_window.
+/** True when limits are enough for the whole link: channels, max_message, handlers and stream_window. */
 constexpr bool Fits(const tpp::link::Limits& limits) {
   return limits.channels >= kChannelsNeeded && limits.max_message >= kMaxMessage && limits.handlers >= kHandlersNeeded &&
          limits.stream_window >= kStreamWindowNeeded;

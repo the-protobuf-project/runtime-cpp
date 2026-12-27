@@ -3,7 +3,7 @@
 #include "link.table.h"
 #include <string.h>
 
-/* Call ReportUptime (host to device, channel 4): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later, and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
+/** Call ReportUptime (host to device, channel 4): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later, and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
  * Reports the time since the device started. */
 int32_t device_link_serve_report_uptime(device_link *svc, int32_t (*fn)(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req), void *user) {
     if (svc == NULL || fn == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
@@ -13,7 +13,7 @@ int32_t device_link_serve_report_uptime(device_link *svc, int32_t (*fn)(void *us
     return TPP_LINK_OK;
 }
 
-/* Call ReportUptime (host to device, channel 4): answers the call: status 0 sends rep, another status sends no payload. Returns TPP_LINK_OK or the code of the core.
+/** Call ReportUptime (host to device, channel 4): answers the call: status 0 sends rep, another status sends no payload. Returns TPP_LINK_OK or the code of the core.
  * Reports the time since the device started. */
 int32_t device_link_reply_report_uptime(const device_link_call_ctx *cx, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms) {
     uint8_t scratch[DEVICE_LINK_REPORT_UPTIME_RESPONSE_MAX_SIZE];

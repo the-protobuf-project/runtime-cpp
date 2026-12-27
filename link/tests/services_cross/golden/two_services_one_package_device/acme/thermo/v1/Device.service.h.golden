@@ -10,55 +10,60 @@
 #include <tpp/link_hub.h>
 #include <tpp/link_typed.h>
 #include "acme/thermo/v1/device.pb.h"
-#define DEVICE_LINK_ID_REPORT_UPTIME 32u                 /* the id of ReportUptime */
-#define DEVICE_LINK_REPORT_UPTIME_REQUEST_MAX_SIZE 0u   /* the largest encoded acme.thermo.v1.ReportUptimeRequest */
-#define DEVICE_LINK_REPORT_UPTIME_RESPONSE_MAX_SIZE 24u   /* the largest encoded acme.thermo.v1.ReportUptimeResponse */
-#define DEVICE_LINK_REPORT_UPTIME_DEFAULT_DEADLINE_MS 5000u   /* the deadline of ReportUptime, the whole call */
-#define DEVICE_LINK_STREAM_WINDOW_NEEDED 0u   /* the stream_window this service needs; tpp_link_hub_fill raises the config to it */
+/** The id of ReportUptime. */
+#define DEVICE_LINK_ID_REPORT_UPTIME 32u
+/** The largest encoded acme.thermo.v1.ReportUptimeRequest, in bytes. */
+#define DEVICE_LINK_REPORT_UPTIME_REQUEST_MAX_SIZE 0u
+/** The largest encoded acme.thermo.v1.ReportUptimeResponse, in bytes. */
+#define DEVICE_LINK_REPORT_UPTIME_RESPONSE_MAX_SIZE 24u
+/** The deadline of ReportUptime, the whole call, in milliseconds. */
+#define DEVICE_LINK_REPORT_UPTIME_DEFAULT_DEADLINE_MS 5000u
+/** The stream_window this service needs; tpp_link_hub_fill raises the config to it. */
+#define DEVICE_LINK_STREAM_WINDOW_NEEDED 0u
 
-/* The service object of acme.thermo.v1.Device. */
+/** The service object of acme.thermo.v1.Device. */
 typedef struct device_link device_link;
 
-/* Codec hooks, one for each payload type of the service; the macros below set max_size. codec_id is the wire format of SETUP. */
+/** Codec hooks, one for each payload type of the service; the macros below set max_size. codec_id is the wire format of SETUP. */
 typedef struct device_link_codecs {
-    uint32_t struct_size;               /* sizeof(device_link_codecs) */
-    uint32_t codec_id;                  /* TPP_LINK_CODEC_PROTOBUF */
-    tpp_link_codec report_uptime_request; /* acme.thermo.v1.ReportUptimeRequest */
-    tpp_link_codec report_uptime_response; /* acme.thermo.v1.ReportUptimeResponse */
+    uint32_t struct_size;               /**< sizeof(device_link_codecs) */
+    uint32_t codec_id;                  /**< TPP_LINK_CODEC_PROTOBUF */
+    tpp_link_codec report_uptime_request; /**< acme.thermo.v1.ReportUptimeRequest */
+    tpp_link_codec report_uptime_response; /**< acme.thermo.v1.ReportUptimeResponse */
 } device_link_codecs;
-/* The initialiser of the codec of acme.thermo.v1.ReportUptimeRequest. */
+/** The initialiser of the codec of acme.thermo.v1.ReportUptimeRequest. */
 #define DEVICE_LINK_REPORT_UPTIME_REQUEST_CODEC(enc, dec) \
     { .encode = (enc), .decode = (dec), .max_size = DEVICE_LINK_REPORT_UPTIME_REQUEST_MAX_SIZE }
-/* The initialiser of the codec of acme.thermo.v1.ReportUptimeResponse. */
+/** The initialiser of the codec of acme.thermo.v1.ReportUptimeResponse. */
 #define DEVICE_LINK_REPORT_UPTIME_RESPONSE_CODEC(enc, dec) \
     { .encode = (enc), .decode = (dec), .max_size = DEVICE_LINK_REPORT_UPTIME_RESPONSE_MAX_SIZE }
 
-/* A call being served: what its handler needs to answer, now or later. The service fills it; a handler may copy it. */
+/** A call being served: what its handler needs to answer, now or later. The service fills it; a handler may copy it. */
 typedef struct device_link_call_ctx {
-    tpp_link *link;
-    const device_link_codecs *codecs;
-    uint32_t call_id, deadline_ms;       /* deadline_ms: what was left at delivery of the REQUEST */
-    device_link *svc;                          /* private: the service that holds the call */
+    tpp_link *link;                     /**< the link of the service */
+    const device_link_codecs *codecs;          /**< the codecs of the service */
+    uint32_t call_id, deadline_ms;       /**< the id of the call; deadline_ms: what was left at delivery of the REQUEST */
+    device_link *svc;                          /**< private: the service that holds the call */
 } device_link_call_ctx;
 
-/* The service object: caller storage, zero before device_link_attach. Its fields are private; the hub node is the first member. */
+/** The service object: caller storage, zero before device_link_attach. Its fields are private; the hub node is the first member. */
 struct device_link {
-    tpp_link_hub_node node;
-    tpp_link *link;
-    const device_link_codecs *codecs;
-    int32_t (*h_report_uptime)(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req); void *u_report_uptime;
+    tpp_link_hub_node node;             /**< the node of the hub list; the first member */
+    tpp_link *link;                     /**< the link, remembered by device_link_use */
+    const device_link_codecs *codecs;          /**< the codecs, remembered by device_link_use */
+    int32_t (*h_report_uptime)(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req); void *u_report_uptime;   /**< the handler of report_uptime and its user pointer */
 };
 
-/* Before the link exists: puts svc in the list of hub. INVALID_ARGUMENT for a NULL, for a service that is already attached, for a frozen hub and for a table other than the hub's. */
+/** Before the link exists: puts svc in the list of hub. INVALID_ARGUMENT for a NULL, for a service that is already attached, for a frozen hub and for a table other than the hub's. */
 int32_t device_link_attach(tpp_link_hub *hub, device_link *svc);
-/* After connect: remembers the link and the codecs; nothing is sent. INVALID_ARGUMENT for a NULL, a service that is not attached, a short struct or a codec_id other than TPP_LINK_CODEC_PROTOBUF. */
+/** After connect: remembers the link and the codecs; nothing is sent. INVALID_ARGUMENT for a NULL, a service that is not attached, a short struct or a codec_id other than TPP_LINK_CODEC_PROTOBUF. */
 int32_t device_link_use(device_link *svc, tpp_link *link, const device_link_codecs *codecs);
 
-/* Call ReportUptime (host to device, channel 4): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later, and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
+/** Call ReportUptime (host to device, channel 4): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later, and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
  * Reports the time since the device started. */
 int32_t device_link_serve_report_uptime(device_link *svc, int32_t (*fn)(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req), void *user);
 
-/* Call ReportUptime (host to device, channel 4): answers the call: status 0 sends rep, another status sends no payload. Returns TPP_LINK_OK or the code of the core.
+/** Call ReportUptime (host to device, channel 4): answers the call: status 0 sends rep, another status sends no payload. Returns TPP_LINK_OK or the code of the core.
  * Reports the time since the device started. */
 int32_t device_link_reply_report_uptime(const device_link_call_ctx *cx, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms);
 
