@@ -9,7 +9,10 @@ package(default_visibility = ["//visibility:private"])
 cc_library(
     name = "rig",
     testonly = True,
-    hdrs = ["rig.h"],
+    hdrs = [
+        "rig.h",
+        "two_links.h",
+    ],
     deps = [
         "//link",
         "//link/tests/support:counters",
@@ -47,5 +50,6 @@ cc_library(
         "mtu_test",
         "off_test",
         "timers_test",
+        "twoway_test",
     ]
 ]
