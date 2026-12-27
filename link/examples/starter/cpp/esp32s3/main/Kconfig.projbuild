@@ -1,0 +1,45 @@
+menu "Starter device (C++)"
+
+    choice STARTER_TRANSPORT
+        prompt "Transport"
+        default STARTER_TRANSPORT_BLUETOOTH
+        help
+            What carries the link. The program is the same: only the line that calls the factory differs.
+
+        config STARTER_TRANSPORT_BLUETOOTH
+            bool "Bluetooth (NimBLE, peripheral)"
+            depends on BT_NIMBLE_ENABLED
+
+        config STARTER_TRANSPORT_UDP
+            bool "UDP over Wi-Fi (station)"
+    endchoice
+
+    config STARTER_NAME
+        string "Bluetooth: the name that the device advertises (1 to 29 bytes)"
+        depends on STARTER_TRANSPORT_BLUETOOTH
+        default "tpp-starter"
+
+    config STARTER_WIFI_SSID
+        string "Wi-Fi: SSID of the network to join (empty: the program does not start Wi-Fi)"
+        depends on STARTER_TRANSPORT_UDP
+        default ""
+
+    config STARTER_WIFI_PASSWORD
+        string "Wi-Fi: password (empty: an open network)"
+        depends on STARTER_TRANSPORT_UDP
+        default ""
+        help
+            Kept in sdkconfig of your build directory: do not commit it.
+
+    config STARTER_PEER
+        string "UDP: address of the host, \"a.b.c.d:port\""
+        depends on STARTER_TRANSPORT_UDP
+        default "192.0.2.9:4001"
+
+    config STARTER_PORT
+        int "UDP: the local port where the host finds the device"
+        depends on STARTER_TRANSPORT_UDP
+        range 1 65535
+        default 4000
+
+endmenu
