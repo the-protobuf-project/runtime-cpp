@@ -15,8 +15,7 @@ and how to build and run both are in the section [C or C++](../README.md#c-or-c)
 | `codec_test.cc` | The codecs against the bytes that `protoc --encode` writes, and what they read and refuse |
 
 The tests run the host and the two scripts of the C starter (`../run_computer_test.sh`, `../run_starter_cross.sh`), which take the device as an argument; the `BUILD.bazel` of the folder above makes its targets
-visible to this package for that. `cross_test` needs the Kotlin jar, as the one of the C device does. `computer_test` is marked `flaky`: the deadline phase of the C host (1.5 s for the call) ends on the device as cancelled
-or as expired by the toss of a few microseconds, the script wants expired, and the C device fails the same way about one run in four (see the comment in `BUILD.bazel`).
+visible to this package for that. `cross_test` needs the Kotlin jar, as the one of the C device does.
 
 ```sh
 bazelisk test //link/examples/starter/cpp/...   # codec, golden copies, the C host (about 17 s) and the Kotlin host against this device

@@ -104,9 +104,6 @@ sh_test(
 )
 
 # The C++ device and the host of the C starter (../host_test.c) over UDP on 127.0.0.1, with the script of the C starter: it takes the device and the host as arguments.
-# "flaky": the deadline phase of that host gives its call 1.5 s, and the caller's expiry sends a CANCEL (spec.md 7.4) at the moment the callee's own deadline passes, so the
-# device ends the call as cancelled (status 1) or as expired (status 4) by the toss of a few microseconds, and the script of the C starter wants 4. The C device fails the same
-# way about one run in four. Remove "flaky" when that script accepts both.
 sh_test(
     name = "computer_test",
     size = "medium",
@@ -119,7 +116,6 @@ sh_test(
         ":starter_device_cpp",
         "//link/examples/starter:starter_host_test",
     ],
-    flaky = True,
     tags = ["local"],
     target_compatible_with = needs_features(["streaming"]),
 )
