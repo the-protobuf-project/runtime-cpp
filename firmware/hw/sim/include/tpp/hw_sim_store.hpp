@@ -1,0 +1,35 @@
+// hw_sim_store.hpp: how a test looks at the simulated store behind tpp/hw_store.h and breaks it: the power can go at any single flash step, a value can be damaged,
+// and the whole store can refuse. The store is flash: it keeps its values over sim::warm_restart and sim::power_loss, and sim::reset (a new chip) empties it.
+#ifndef TPP_HW_SIM_STORE_HPP_
+#define TPP_HW_SIM_STORE_HPP_
+
+#include <cstddef>
+#include <cstdint>
+
+#include "tpp/hw_store.h"
+
+namespace tpp::fw::sim {
+
+inline constexpr std::size_t kStoreValues = 8;  ///< Values the simulated store can hold (as few as the smallest real one of the design).
+
+/// Empties the store and ends every fault below; sim::reset does it too.
+void store_clear();
+/// The power goes after this many more flash steps (0: at the next one). The call in progress and every later one answer IO, until sim::power_loss or
+/// sim::warm_restart starts the chip again; what the flash held at that step stays.
+void store_cut_after(std::uint32_t steps);
+/// True when the power went in the store and the chip was not started again.
+bool store_cut();
+/// The chip starts again: the store works (its content stays). sim::power_loss and sim::warm_restart call it.
+void store_power_on();
+/// How many flash steps were done since store_clear: writing a value of up to 240 bytes takes many, so a test can cut at each of them.
+std::uint32_t store_steps();
+/// Every function of the store answers this code (0: it works again).
+void store_refuse(std::int32_t code);
+/// Flips every bit of byte at of the value of key; false when there is no such byte.
+bool store_damage(std::uint32_t key, std::size_t at);
+/// True when key has a value.
+bool store_has(std::uint32_t key);
+
+}  // namespace tpp::fw::sim
+
+#endif  // TPP_HW_SIM_STORE_HPP_

@@ -40,6 +40,10 @@ foreach(t alarms_test wiring_test retained_test hw_sim_test parts_test rgb_test 
   endif()
 endforeach()
 
+foreach(t store_test)  # the store and the claim
+  tpp_firmware_test(${t})
+endforeach()
+
 # Every C++ header of the member compiles alone (check_headers.sh takes the C headers only: see checks.conf), with link's include root and the strict warnings.
 file(GLOB_RECURSE tpp_fw_hpp RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../include" "${CMAKE_CURRENT_SOURCE_DIR}/../include/*.hpp")
 set(tpp_fw_alone "")
