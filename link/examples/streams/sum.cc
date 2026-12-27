@@ -29,7 +29,7 @@ int main() {
   });
   if (!served) return 1;
 
-  // The app: once the session is open, starts the call, then sends what the credit allows each millisecond.
+  // The app: once the session is open, starts the call, then sends an item each millisecond until a send is refused and waits for ready() to say that it can try again.
   std::uint64_t now = 1000;
   if (!Drive(device, app, now, [&app] { return app->state() == State::Open; })) return 1;
   std::uint32_t answer = 0;
@@ -37,10 +37,19 @@ int main() {
   Result<RequestStreamCall<Number>> call = app->call(kSum, 5000, [&answer, &done](const Outcome<Number>& o) { answer = o.ok() ? o.value.value : 0, done = true; }, now);
   if (!call) return 1;
   std::uint32_t next = 1;
-  bool ended = false;
+  bool ended = false, waiting = false;
   const bool finished = Drive(device, app, now, [&] {
-    if (next <= 100 && call.value().send(Number{next}, now)) ++next;  // WouldBlock: no credit yet, or the channel is busy: try again
-    if (next > 100 && !ended) ended = call.value().end(now).ok();
+    if (waiting && call.value().ready()) waiting = false;  // a refused send is tried again only when the link says so
+    if (waiting) return done;
+    if (next <= 100) {
+      const Status sent = call.value().send(Number{next}, now);
+      if (sent.ok()) ++next;
+      waiting = sent == Status::WouldBlock;  // no credit yet, or the channel is busy
+    } else if (!ended) {
+      const Status closed = call.value().end(now);
+      ended = closed.ok();
+      waiting = closed == Status::WouldBlock;
+    }
     return done;
   });
   std::printf("sum of 1..100: %u\n", static_cast<unsigned>(answer));

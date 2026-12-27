@@ -261,9 +261,15 @@ constexpr ReplyStreamMethod<Query, Row> kSelect{.id = 41, .channel = 3};        
 constexpr BothStreamsMethod<Chunk, Row> kPipe{.id = 42, .channel = 3};           // many each way
 ```
 
-A send answers `WouldBlock` when there is no credit, and the `CanSend` event says when to try again. A handler that returns Ok for an item has taken it, and the layer
+A send answers `WouldBlock` when there is no credit, and the `CanSend` event says when to try again for all senders of the link; each sender that was refused is also told for itself (next paragraph). A handler that returns Ok for an item has taken it, and the layer
 gives the credit back; `in.keep()` holds it back until the application consumes. Streaming needs a window at both ends: with none, `serve` and `call` answer `Unsupported` and
 nothing is sent.
+
+**A sender that was refused is told when it can send again.** The handler of a served reply stream (a reply stream, or both streams) is run with `Step::Ready` at the next `Ev::CanSend` after a send of its
+`StreamReply` answered `WouldBlock`: once for all the refusals before it, never when no send was refused, never after `Step::Ended` or after its own `finish()` or `fail()` was accepted or kept. A caller of a request stream or both
+streams asks its handle: `RequestStreamCall::ready()` is true once after a `send` or `end` answered `WouldBlock` and the link can take more (reading it clears it; false for a call that is over). Both are a signal to try again and not a promise: a
+send can answer `WouldBlock` again, and the next `Ev::CanSend` tells again. They need no heap and no stored callable (two flag bits of an entry that is there anyway), and the loop that polled for a send now waits for them ([`count.cc`](link/examples/streams/count.cc) sends from `Start` and `Ready`,
+[`sum.cc`](link/examples/streams/sum.cc) sends again when `ready()` says so). Tests: [`stream_ready_test.cc`](link/tests/cpp/stream_ready_test.cc) and [`stream_ready_caller_test.cc`](link/tests/cpp/stream_ready_caller_test.cc).
 
 **A served call that ends without you.** The handler of a served stream (all three shapes) is also run with `Step::Ended` when the call ends and it did not end it: the caller cancelled
 (`in.status` is `Rpc::Cancelled`), the deadline passed (`Rpc::DeadlineExceeded`), or the session was lost or closed (`Rpc::Unavailable`). It is run once, it is the last step of the call,
@@ -317,6 +323,9 @@ it is `CodecFor<T>`, chosen at compile time.
 and so does a second `Use` of the same service (`InvalidArgument`), even for a service that only subscribes. A link made with another table (the count, the digest of the names, or the schema digest differ from the
 header's) is `InvalidArgument`; a closed `Connection` is `BadState`. Every member of a service that failed answers that status and does nothing. A reserved id answers `Unimplemented` to the peer until `Serve` or `Subscribe` takes it.
 `LinkBase::names_count()`, `names_digest()` and `schema_digest()` tell the numbers the link was made with.
+
+**Failing with Ok.** `Reply::fail` and `StreamReply::fail` take a status other than `Rpc::Ok`: `fail(Rpc::Ok)` sends nothing and answers `Status::InvalidArgument`, and the call stays open (a success is `reply.ok(rep)` or `finish()`; the generated C service function is refused the same way).
+The handler of a stream served through a port (`ServerStreamCallee::Serve`, `BidiStreamCallee::Serve`) also gets `Step::Ready`, and the `RequestStreamCall` that a caller port returns has `ready()`.
 
 **A second serve.** `serve` of an id that is served already answers `InvalidArgument` and keeps the first handler; so does `on` over a method, or `serve` over a topic. Only a topic subscriber is replaced by another (12.12.29).
 

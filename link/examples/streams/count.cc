@@ -16,7 +16,7 @@ constinit Storage<kLimits> g_device, g_app;
 struct Serving {
   std::optional<StreamReply<Number>> out;  // set when the request arrives
   std::uint32_t wanted = 0, sent = 0;
-  // Sends what the credit allows, then the reply; WouldBlock means "later", so it is called again on the next tick.
+  // Sends what the credit allows, then the reply. A send that answers WouldBlock is followed by Step::Ready, which calls this again: no polling.
   void Pump() {
     while (out && sent < wanted && out->send(Number{sent + 1}).ok()) ++sent;
     if (out && sent == wanted && out->finish().ok()) out.reset();
@@ -35,7 +35,8 @@ int main() {
   Serving serving;
   const Status served = device->serve(kCount, [&serving](Incoming<Number>& in, StreamReply<Number> out) -> Status {
     if (in.step == Step::Start) serving.out = out, serving.wanted = in.value->value;
-    if (in.step == Step::Ended) serving.out.reset();  // cancelled, expired or the session lost: the call is over, so Pump must not go on with it
+    if (in.step == Step::Start || in.step == Step::Ready) serving.Pump();  // the first items now; the rest each time that a refused send can be tried again
+    if (in.step == Step::Ended) serving.out.reset();  // cancelled, expired or the session lost: the call is over, and no Ready follows
     return Status::Ok;
   });
   if (!served) return 1;
@@ -50,7 +51,7 @@ int main() {
       kCount, Number{50}, 5000, [&received, &in_order](Incoming<Number>& in) { in_order += in.value->value == ++received ? 1 : 0; },
       [&end, &done](Rpc r) { end = r, done = true; }, now);
   if (!call) return 1;
-  const bool finished = Drive(device, app, now, [&] { return serving.Pump(), done; });
+  const bool finished = Drive(device, app, now, [&done] { return done; });
   std::printf("received %u numbers, %u in order\n", static_cast<unsigned>(received), static_cast<unsigned>(in_order));
   app.close();  // before the wire goes: a Storage that is still in use at exit would say goodbye over it
   device.close();
