@@ -46,6 +46,8 @@ tpp_firmware_test(app_c_test)
 target_sources(firmware_app_c_test PRIVATE app_c_owner.c)
 tpp_firmware_test(app_c_parts_test)
 target_sources(firmware_app_c_parts_test PRIVATE app_c_parts_owner.c)
+tpp_firmware_test(app_c_settings_test)
+target_sources(firmware_app_c_settings_test PRIVATE app_c_settings_owner.c)
 
 foreach(t store_test claim_test claim_store_test claim_hold_test)  # the store and the claim
   tpp_firmware_test(${t})

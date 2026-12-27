@@ -86,6 +86,37 @@ uint32_t tpp_fw_dimmer_safe_value(const tpp_fw_dimmer *dimmer);
 /** The result of the last hw call of the dimmer: 0 or a negative Link code. INVALID_ARGUMENT for a NULL or an empty handle. */
 int32_t tpp_fw_dimmer_status(const tpp_fw_dimmer *dimmer);
 
+/** A handle on a setting that is a number or an enum. The generated application has one for each such field of the message Settings, by name. */
+typedef struct tpp_fw_number_setting {
+  void *settings; /**< Private: the settings of the device. */
+  int32_t number; /**< Private: the number of the field. */
+} tpp_fw_number_setting;
+/** The value that holds now, inside its range: what a host wrote, else the default. 0 for a NULL or an empty handle. */
+int64_t tpp_fw_number_setting_get(const tpp_fw_number_setting *setting);
+
+/** A handle on a setting that is yes or no. */
+typedef struct tpp_fw_flag_setting {
+  void *settings; /**< Private: the settings of the device. */
+  int32_t number; /**< Private: the number of the field. */
+} tpp_fw_flag_setting;
+/** The value that holds now; false for a NULL or an empty handle. */
+bool tpp_fw_flag_setting_get(const tpp_fw_flag_setting *setting);
+
+/** The most bytes of a setting. */
+#define TPP_FW_SETTING_MAX_BYTES 16
+/** The value of a setting that is bytes. The bytes after size are 0. */
+typedef struct tpp_fw_setting_bytes {
+  uint32_t size;                           /**< How many bytes count. */
+  uint8_t bytes[TPP_FW_SETTING_MAX_BYTES]; /**< The bytes; text has no 0 at its end. */
+} tpp_fw_setting_bytes;
+/** A handle on a setting that is bytes. */
+typedef struct tpp_fw_bytes_setting {
+  void *settings; /**< Private: the settings of the device. */
+  int32_t number; /**< Private: the number of the field. */
+} tpp_fw_bytes_setting;
+/** The value that holds now, a secret one too; no bytes when nobody wrote it, and for a NULL or an empty handle. */
+tpp_fw_setting_bytes tpp_fw_bytes_setting_get(const tpp_fw_bytes_setting *setting);
+
 /** The runner of the program: the one task that runs the alarms, the posted records and the link. The application gets a pointer to it. */
 typedef struct tpp_fw_runner tpp_fw_runner;
 
