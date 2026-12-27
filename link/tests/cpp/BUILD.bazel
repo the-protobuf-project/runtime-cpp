@@ -55,6 +55,7 @@ cc_library(
         "stream_flow_test",
         "stream_raw_test",
         "stream_window_test",
+        "table_test",
         "topic_test",
     ]
 ]

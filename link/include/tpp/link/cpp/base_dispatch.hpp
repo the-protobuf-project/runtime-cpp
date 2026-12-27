@@ -7,6 +7,7 @@
 #define TPP_LINK_CPP_BASE_DISPATCH_HPP_
 
 #include "tpp/link/cpp/base_core.hpp"
+#include "tpp/link/cpp/base_table.hpp"
 
 namespace tpp::link {
 
@@ -17,7 +18,7 @@ inline std::int32_t handler_result(Status s) { return s == Status::WouldBlock ? 
 inline std::int32_t LinkBase::on_message_c(void* u, const tpp_link_message* m) {
   LinkBase& self = *static_cast<LinkBase*>(u);
   const Entry* e = self.find(m->id);
-  if (e == nullptr) return TPP_LINK_E_NO_HANDLER;
+  if (e == nullptr || e->kind == Kind::Reserved) return TPP_LINK_E_NO_HANDLER;
   if (e->kind == Kind::Retired) return TPP_LINK_E_UNKNOWN_ID;
   if (e->kind != Kind::Topic) return TPP_LINK_E_UNSUPPORTED;
   const HandlerFn fn = e->fn;
@@ -29,7 +30,7 @@ inline std::int32_t LinkBase::on_message_c(void* u, const tpp_link_message* m) {
 inline std::int32_t LinkBase::on_request_c(void* u, const tpp_link_request* r) {
   LinkBase& self = *static_cast<LinkBase*>(u);
   const Entry* e = self.find(r->id);
-  if (e == nullptr) return TPP_LINK_E_NO_HANDLER;
+  if (e == nullptr || e->kind == Kind::Reserved) return TPP_LINK_E_NO_HANDLER;
   if (e->kind == Kind::Retired) return TPP_LINK_E_UNKNOWN_ID;
   if (e->kind == Kind::Stream) return self.request_stream(*e, *r);
   if (e->kind != Kind::Method) return TPP_LINK_E_UNSUPPORTED;

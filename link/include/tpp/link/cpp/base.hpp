@@ -14,30 +14,26 @@
 #include "tpp/link.h"
 #include "tpp/link/cpp/closure.hpp"
 #include "tpp/link/cpp/codec.hpp"
+#include "tpp/link/cpp/forward.hpp"
 #include "tpp/link/cpp/status.hpp"
 #include "tpp/link/cpp/stream_table.hpp"
 #include "tpp/link/cpp/types.hpp"
 
 namespace tpp::link {
 
-class Call;                                        ///< A call in flight (call.hpp).
-template <class Rep> class Reply;                  ///< The right to answer one served call (call.hpp).
-template <class Rep> struct Outcome;               ///< The end of a call (call.hpp).
-template <class Item> class RequestStreamCall;     ///< A call in flight whose request is a stream (stream_call.hpp).
-template <class Item> class StreamReply;           ///< The right to answer one served call with a stream (stream_call.hpp).
-template <class T> struct Incoming;                ///< What a handler of a streaming call is told (stream_call.hpp).
-
 /** The link without its storage: use it through Link<Limits>. Not copyable, not movable (the C core keeps its address). */
 class LinkBase {
  public:
   LinkBase(const LinkBase&) = delete;             ///< Not copyable.
   LinkBase& operator=(const LinkBase&) = delete;  ///< Not assignable.
-
   /** Ok when the link was initialised, else why not; every other call then returns InvalidArgument. */
   Status status() const { return init_; }
   bool ok() const { return init_.ok(); }  ///< True when the link was initialised.
   /** The C handle, for the functions of tpp/link.h that this class does not wrap. */
   tpp_link* handle() const { return c_; }
+  std::uint32_t names_count() const { return names_count_; }      ///< The count of the name table of the Config the link was made with (a service checks it against its table).
+  std::uint32_t names_digest() const { return names_digest_; }    ///< The digest of that name table.
+  std::uint32_t schema_digest() const { return schema_digest_; }  ///< The schema digest of that Config.
   Status nonce_status() const { return nonce_refused_; }  ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0), else Ok.
   /** The session state. */
   State state() const { return static_cast<State>(tpp_link_get_state(c_)); }
@@ -72,12 +68,15 @@ class LinkBase {
   /** PING on channel 0; f(Rpc) runs once with the final status. WouldBlock while an earlier PING is in flight. */
   template <class F>
   Status ping(const F& f, std::uint64_t now);
-  /** Handles publishes of topic t: f(const T&) returns Status (or void). An id with no entry is answered NoHandler. */
+  /** Handles publishes of topic t: f(const T&) returns Status (or void). Replaces the handler of t; InvalidArgument when the id has another kind of handler. An id with no entry is answered NoHandler. */
   template <class T, class F>
   Status on(const Topic<T>& t, const F& f);
-  /** Serves method m: f(const Req&, Reply<Rep>) returns Status; Status::Busy asks the caller to send it again. */
+  /** Serves method m: f(const Req&, Reply<Rep>) returns Status; Status::Busy asks the caller to send it again. InvalidArgument, and the first handler kept, when the id has a handler already. */
   template <class Req, class Rep, class F>
   Status serve(const Method<Req, Rep>& m, const F& f);
+  /** Retires each id of retired (one retired already costs no entry) and reserves one entry for each of ids (distinct), which a later on or serve takes; until then it answers NoHandler.
+   *  All or nothing: BufferTooSmall for lack of room, InvalidArgument when an id is reserved or has a handler (a second Use of a service), UnknownId when an id of ids is retired. */
+  Status reserve(std::span<const std::uint32_t> ids, std::span<const std::uint32_t> retired = {});
   /** Marks id retired, a local mark: a send of it returns UnknownId and an arriving one is answered UnknownId. Uses a table entry. */
   Status retire(std::uint32_t id);
   /** Encodes v and publishes it on t (best effort, or acknowledged when t says so). WouldBlock is a normal result. */
@@ -186,6 +185,7 @@ class LinkBase {
   Status nonce_refused_{};                   ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0); else Ok.
   std::uint32_t held_ = 0;                   ///< Bytes of the unit in tx_ that the transport refused.
   std::uint32_t max_mtu_ = 0;                ///< Limits::mtu.
+  std::uint32_t names_count_ = 0, names_digest_ = 0, schema_digest_ = 0;  ///< The numbers of the Config: the name table and the schema.
   std::uint64_t now_ = 0;                    ///< The time of the latest entry point.
   Buffers b_{};                              ///< The storage.
   std::uint32_t (*nonce_)() = nullptr;       ///< Config::nonce.

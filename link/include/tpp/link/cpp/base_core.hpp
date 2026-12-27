@@ -23,6 +23,7 @@ inline void LinkBase::start(const Limits& l, const Config& cfg, const Facts& f, 
   b_ = b;
   max_mtu_ = l.mtu;
   nonce_ = cfg.nonce;
+  names_count_ = cfg.names.count, names_digest_ = cfg.names.digest, schema_digest_ = cfg.schema_digest;
   init_ = Status::InvalidArgument;
   if (!l.valid() || f.mtu > l.mtu || cfg.codecs.len < 1 || cfg.codecs.len > 8) return;
   std::uint8_t ids[8]{};
@@ -138,50 +139,6 @@ inline Status LinkBase::peer_info(tpp_link_peer_info& out) const {
 inline Status LinkBase::counters(tpp_link_counters& out) const {
   out = c_head<tpp_link_counters>();
   return Status::from_c(tpp_link_get_counters(c_, &out));
-}
-
-/** The definition of LinkBase::find (documented in base.hpp). */
-inline Entry* LinkBase::find(std::uint32_t id) {
-  for (std::uint32_t i = 0; i < b_.table_n; ++i) {
-    if (b_.table[i].kind != Kind::Free && b_.table[i].id == id) return &b_.table[i];
-  }
-  return nullptr;
-}
-
-/** The definition of LinkBase::claim (documented in base.hpp). */
-inline Status LinkBase::claim(std::uint32_t id, Kind kind, Entry*& out) {
-  if (id < TPP_LINK_FIRST_ID || id > 16383) return Status::InvalidArgument;
-  Entry* e = find(id);
-  if (e != nullptr && e->kind == Kind::Retired) return Status::UnknownId;
-  for (std::uint32_t i = 0; e == nullptr && i < b_.table_n; ++i) {
-    if (b_.table[i].kind == Kind::Free) e = &b_.table[i];
-  }
-  if (e == nullptr) return Status::BufferTooSmall;
-  e->id = id;
-  e->kind = kind;
-  out = e;
-  return Status::Ok;
-}
-
-/** The definition of LinkBase::retire (documented in base.hpp). */
-inline Status LinkBase::retire(std::uint32_t id) {
-  Entry* e = nullptr;
-  Status s = claim(id, Kind::Retired, e);
-  if (s.ok()) e->fn = nullptr;
-  return s.value() == Status::UnknownId ? Status(Status::Ok) : s;
-}
-
-/** The definition of LinkBase::take_pending (documented in base.hpp). */
-inline Pending* LinkBase::take_pending() {
-  for (std::uint32_t i = 0; i < b_.pend_n; ++i) {
-    if (!b_.pend[i].used) {
-      b_.pend[i] = Pending{};
-      b_.pend[i].used = true;
-      b_.pend[i].owner = this;
-      return &b_.pend[i];
-    }
-  }
-  return nullptr;
 }
 
 }  // namespace tpp::link

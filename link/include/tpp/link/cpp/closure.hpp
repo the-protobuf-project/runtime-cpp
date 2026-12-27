@@ -71,6 +71,7 @@ enum class Kind : std::uint8_t {
   Method,   ///< A handler of calls (serve).
   Stream,   ///< A handler of a streaming method (serve): it is also told the items, the end and the failure of its calls.
   Retired,  ///< The id is retired: a local mark (spec.md section 9.3).
+  Reserved, ///< Held for a service that has not installed its handler yet (reserve): the id answers NoHandler, and on or serve takes the entry.
 };
 
 /** One entry of the handler table. */
