@@ -14,7 +14,7 @@ namespace sim = tpp::fw::sim;
 namespace {
 constexpr Wire kLed{"led", 5, Role::Output, Active::High, 0, false};
 constexpr Wire kLow{"lamp", 6, Role::Output, Active::Low, 1, false};  // active low: the safe level 1 is off
-constexpr Wire kBad{"ghost", 40, Role::Output, Active::High, 0, false};
+constexpr Wire kBad{"ghost", 64, Role::Output, Active::High, 0, false};
 constexpr Wire kButton{"button", 7, Role::Input, Active::High, 0, false};
 constexpr Wire kPressLow{"button", 7, Role::Input, Active::Low, 0, false};  // pressed at the low level
 

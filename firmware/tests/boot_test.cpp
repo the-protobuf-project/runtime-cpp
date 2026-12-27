@@ -116,7 +116,7 @@ TEST(Boot, TheResetReasonAndTheCountAreRead) {
 
 TEST(Boot, APinTheChipRefusesIsReportedAndTheOthersAreStillSafe) {
   sim::reset();
-  static constexpr Wire kTable[] = {{"ghost", 40, Role::Output, Active::High, 0, false}, {"led", 3, Role::Output, Active::High, 1, false}};
+  static constexpr Wire kTable[] = {{"ghost", 64, Role::Output, Active::High, 0, false}, {"led", 3, Role::Output, Active::High, 1, false}};
   Runner runner;
   ASSERT_TRUE(runner.wire(kTable).ok());
   EXPECT_FALSE(runner.boot(1).ok());  // the first failure is returned

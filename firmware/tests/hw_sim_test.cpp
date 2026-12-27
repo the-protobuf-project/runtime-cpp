@@ -41,7 +41,7 @@ TEST(HwSim, AnOutputKeepsItsLevelAndEveryActionIsLogged) {
 
 TEST(HwSim, BadCallsAreRefusedWithALinkCodeAndCounted) {
   sim::reset();
-  EXPECT_EQ(tpp_hw_pin_setup(32, TPP_HW_PIN_OUTPUT, 0), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_hw_pin_setup(64, TPP_HW_PIN_OUTPUT, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_hw_pin_setup(1, TPP_HW_PIN_OUTPUT, 2), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_hw_pin_setup(1, TPP_HW_PIN_OUTPUT_OPEN_DRAIN, 0), TPP_LINK_E_UNSUPPORTED);
   EXPECT_EQ(tpp_hw_pin_write(1, 1), TPP_LINK_E_BAD_STATE);  // never set up
@@ -74,7 +74,7 @@ TEST(HwSim, AWatchPostsOnTheEdgesItWasAskedFor) {
   EXPECT_FALSE(sim::watching(4));
   sim::set_input(4, 1);
   EXPECT_EQ(seen.calls, 2);
-  EXPECT_FALSE(sim::set_input(40, 1));
+  EXPECT_FALSE(sim::set_input(64, 1));
 }
 
 TEST(HwSim, AnInputReadsItsPullUntilTheWorldDrivesIt) {

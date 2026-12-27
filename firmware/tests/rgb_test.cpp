@@ -12,7 +12,7 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr Wire kRgb{"led", 8, Role::Output, Active::High, 0, false};
-constexpr Wire kBad{"ghost", 40, Role::Output, Active::High, 0, false};  // the simulated chip has pins 0 to 31
+constexpr Wire kBad{"ghost", 64, Role::Output, Active::High, 0, false};  // the simulated chip has pins 0 to 63
 constexpr std::uint32_t kWhite = 0x101010;
 }  // namespace
 
@@ -82,7 +82,7 @@ TEST(RgbLed, AColourOnAPinTheChipLacksIsRefusedAndStateStays) {
   EXPECT_FALSE(led.is_on());
   EXPECT_LT(led.set(true), 0);
   EXPECT_FALSE(led.is_on());
-  EXPECT_FALSE(sim::rgb_written(40));
+  EXPECT_FALSE(sim::rgb_written(64));
 }
 
 TEST(RgbLed, TheSafeLevelOfTheWireDecidesTheFirstColour) {

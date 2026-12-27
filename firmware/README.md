@@ -13,10 +13,16 @@ It is **build 1**: what the first application, Blink, needs, with an interface t
 | Layer | What | Where |
 | --- | --- | --- |
 | 1 | A hw implementation for one chip or framework | `hw/sim` (computer); `hw/esp-idf` (ESP32-S3: compiled and linked, never run) |
-| 2 | `tpp/hw.h`: C, 9 functions, returns 0 or a Link code | `include/tpp/hw.h` |
+| 2 | `tpp/hw.h`: C, 10 functions, returns 0 or a Link code | `include/tpp/hw.h` |
 | 3 | Parts: `Led`, `Button`. They call hw and know no runner and no Link | `include/tpp/firmware/parts.hpp` |
 | 4 | The library `tpp::fw`: runner, life, alarms, crash loop, application base | `include/tpp/firmware/`, `src/` |
 | 5 | The application (generated base, owner's class) | not here; `tests/lamp_app.hpp` shows the shape |
+
+<p align="center">
+  <img src="../docs/assets/firmware-layers.svg" alt="The layers of the firmware library: the application calls tpp::fw, which uses parts and Link; parts call tpp/hw.h, which hw/sim or hw/esp-idf implements." width="900">
+</p>
+
+Each layer calls only the one below it; Link stands beside the library.
 
 Link stands beside: the runner owns a `tpp::link::Connection`, pumps it and waits on it. Time and the wait are Link's os layer and are used unchanged.
 
@@ -66,6 +72,12 @@ a full queue drops the record and counts it (`dropped_posts()`). `once()` and `e
 **The life** is one state machine: `Boot` (0), `Check` (1), `LinkWait` (3), `Running` (4), `LinkLost` (5), `Safe` (7). The numbers are the health byte of the design
 and do not change; 2 (Unclaimed) and 6 (Updating) are for later builds. Boot goes to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to
 LinkLost, LinkLost to Running, and every state to Boot by a restart. Safe leaves only by a restart.
+
+<p align="center">
+  <img src="../docs/assets/firmware-life.svg" alt="The life states: Boot goes to Check, Check to LinkWait, LinkWait to Running; Running and LinkLost swap with the link; Boot or Check can end in Safe, which only a restart leaves." width="900">
+</p>
+
+The life has six states; Safe is left only by a restart.
 
 **Safe values.** `Runner::boot()` is the first act of a device: every output of the wiring table is set up **at its safe level, in one action**, before a part or the
 application runs. Safe does the same and keeps it. After the link has been lost for `safe_after` (5 s), the outputs that **need the link** go to their safe level and stay

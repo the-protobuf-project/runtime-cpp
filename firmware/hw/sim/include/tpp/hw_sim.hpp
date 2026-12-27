@@ -12,7 +12,7 @@
 
 namespace tpp::fw::sim {
 
-inline constexpr std::uint32_t kPins = 32;        ///< Pins the simulated chip has: 0 to 31. Any other pin is refused.
+inline constexpr std::uint32_t kPins = 64;        ///< Pins the simulated chip has: 0 to 63, so that the wiring of any board fits. Any other pin is refused.
 inline constexpr std::size_t kLogSize = 128;      ///< Actions the log holds; later ones are counted but not kept.
 inline constexpr std::int32_t kUnset = -1;        ///< The mode of a pin that was not set up since the chip started.
 
