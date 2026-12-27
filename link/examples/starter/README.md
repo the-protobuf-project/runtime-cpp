@@ -118,6 +118,7 @@ adapter's codecs, `duration.h` the `Duration` helpers, and `cpp/payload.hpp` the
 | `host.h`, `host_link.c`, `host_phases.c`, `host_test.c` | `starter_host_test`, a host in C (from the `starter_host` copies) that checks the device phase by phase |
 | `run_computer_test.sh` | `computer_test`: the device and the C host over UDP, no Kotlin |
 | `run_starter_cross.sh` | `cross_test`: the device and the Kotlin host of runtime-kotlin over UDP |
+| `run_starter_go_cross.sh`, `cross_go.bzl` | `cpp:cross_go_c_test` and `cpp:cross_go_test`: the C device and the C++ device against the Go host `starter_host` of runtime-go over UDP, the same lines as the C host; the binary is named by `TPP_STARTER_GO_HOST` (`--test_env`), unset it prints SKIPPED, stale it fails with the `go build` command |
 | `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig, the two `sdkconfig` files and `nanopb.cmake` (the nanopb folder, for this project and for `cpp/esp32s3`) |
 | `BUILD.bazel`, `golden.bzl` | The targets |
 
