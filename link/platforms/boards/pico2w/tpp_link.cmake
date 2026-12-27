@@ -49,7 +49,9 @@ set(tpp_warn_opts -Wall -Wextra -Wconversion -Wshadow -Werror)
 
 add_library(tpp_link STATIC ${tpp_portable_srcs} ${tpp_pico_srcs})
 target_include_directories(tpp_link PUBLIC "${tpp_root}" "${tpp_link_dir}/include" "${tpp_board_dir}" PRIVATE "${tpp_link_dir}/src")
-target_link_libraries(tpp_link PUBLIC pico_stdlib FreeRTOS-Kernel PRIVATE pico_rand hardware_uart hardware_gpio hardware_irq)
+target_link_libraries(tpp_link PUBLIC pico_stdlib FreeRTOS-Kernel PRIVATE pico_rand hardware_uart hardware_gpio hardware_irq hardware_timer)
+# The clock is time_us_64 of the hardware timer, not the kernel's tick count (os/freertos/flavour.h, api.md section 7.1).
+set_source_files_properties("${tpp_platforms}/os/freertos/os.c" PROPERTIES COMPILE_DEFINITIONS TPP_OS_FREERTOS_PICO)
 set_source_files_properties(${tpp_portable_srcs} PROPERTIES COMPILE_OPTIONS "-std=c11;-Wpedantic;${tpp_warn_opts}")
 set_source_files_properties(${tpp_pico_srcs} PROPERTIES COMPILE_OPTIONS "${tpp_warn_opts}")
 foreach(opt COUNTERS CALLS STREAM STREAMING)
