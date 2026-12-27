@@ -41,7 +41,10 @@ typedef struct tpp_link_noise {
     uint8_t h[32], ck[32], k[32], e[32], re[32];
 } tpp_link_noise;
 
-/** h = SHA-256 of the protocol name (36 bytes is more than 32, so it is hashed, not padded), ck = h, then MixHash(prologue). */
+/**
+ * h = SHA-256 of the protocol name (36 bytes is more than 32, so it is hashed, not padded), ck = h, then MixHash(prologue). It sets only h and ck: the other fields are
+ * as the caller left them (zero for a new state), so that the link can put the pre-shared key in e before it starts (tpp_link_noise_psk reads it from there and wipes it).
+ */
 int32_t tpp_link_noise_start(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *prologue, uint32_t len);
 
 /** The token psk: MixKeyAndHash(psk) with the 32-byte pre-shared key. Both sides run it first. */

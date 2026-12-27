@@ -46,7 +46,6 @@ int32_t tpp_link_noise_start(tpp_link_noise *n, const tpp_link_crypto *c, const 
     if (n == NULL || c == NULL || (prologue == NULL && len > 0u)) {
         return TPP_LINK_NOISE_E_ARG;
     }
-    memset(n, 0, sizeof *n);
     if (c->hash(c->user, (const uint8_t *)TPP_LINK_NOISE_NAME, TPP_LINK_NOISE_NAME_LEN, NULL, 0u, n->h) != TPP_LINK_CRYPTO_OK) {
         return TPP_LINK_NOISE_E_CRYPTO;
     }

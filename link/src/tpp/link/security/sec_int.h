@@ -29,8 +29,8 @@ uint32_t tpp_link_sec_status(int32_t noise_rc);
 /** After Split, which wrote the two cipher keys into u.k: wipes the handshake hash, the last field of the Noise state that is left, starts the send counter at 0 and marks the side keyed. */
 void tpp_link_sec_keys(tpp_link *l);
 
-/** The initiator's start (spec.md section 10.3): the prologue, Noise start, the pre-shared key key, message 1 written and queued. A Noise status or a queue failure is returned as a negative code. */
-int32_t tpp_link_sec_start(tpp_link *l, const uint8_t key[32]);
+/** The initiator's start (spec.md section 10.3): the pre-shared key of its own key_id (E_NOT_FOUND when the application has none, before any cryptography), the prologue, Noise start, the key, message 1 written and queued. Another negative code is a Noise status or a queue failure. */
+int32_t tpp_link_sec_start(tpp_link *l);
 
 #ifdef __cplusplus
 }

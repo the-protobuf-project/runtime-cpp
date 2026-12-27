@@ -50,7 +50,6 @@ static void no_start(tpp_link *l, uint32_t status) {
 void tpp_link_sec_established(tpp_link *l) {
     tpp_link_sec *s = &l->sec;
     uint32_t usable = 0u;
-    uint8_t key[32];
     int32_t rc;
     if ((s->peer[6] & 2u) == 0u) { /* the hint of spec.md section 8.2 step 3: the peer's SECURE bit is 0 */
         (void)tpp_link_ev_raise(l, (uint32_t)TPP_LINK_EV_SECURITY_DIFFERS, 0);
@@ -66,14 +65,9 @@ void tpp_link_sec_established(tpp_link *l) {
     if ((s->flags & TPP_LINK_SECF_INITIATOR) == 0u) {
         return; /* the responder waits for message 1 */
     }
-    if (s->key_for(s->user, s->key_id, key) != TPP_LINK_OK) {
-        no_start(l, (uint32_t)TPP_LINK_AS_UNKNOWN_ID);
-        return;
-    }
-    rc = tpp_link_sec_start(l, key);
-    s->crypto->wipe(s->crypto->user, key, (uint32_t)sizeof key);
-    if (rc != TPP_LINK_OK) {
-        no_start(l, (uint32_t)TPP_LINK_AS_UNSUPPORTED); /* the library failed (no random source): this side cannot do the suite; nothing goes out plain */
+    rc = tpp_link_sec_start(l); /* the own key comes first, before the key pair is asked for */
+    if (rc != TPP_LINK_OK) { /* no key: UNKNOWN_ID; the library failed (no random source): this side cannot do the suite, UNSUPPORTED; nothing goes out plain */
+        no_start(l, (uint32_t)(rc == TPP_LINK_E_NOT_FOUND ? TPP_LINK_AS_UNKNOWN_ID : TPP_LINK_AS_UNSUPPORTED));
     }
 }
 

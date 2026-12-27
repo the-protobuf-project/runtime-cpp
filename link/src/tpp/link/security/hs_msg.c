@@ -54,34 +54,38 @@ static int32_t split(tpp_link *l) {
     return tpp_link_noise_split(&s->u.hs, s->crypto, init ? s->u.k.send : s->u.k.recv, init ? s->u.k.recv : s->u.k.send);
 }
 
-/* The start of both sides: the prologue, the Noise start and the pre-shared key. Out of line, so that the 36 bytes of the prologue are not in the frame of the callers. */
-TPP_LINK_NOINLINE static int32_t begin(tpp_link *l, uint32_t key_id, const uint8_t key[32]) {
+/* The Noise start of both sides: the prologue (out of line, so that its 36 bytes are in no frame below) and the hash of the protocol name. */
+TPP_LINK_NOINLINE static int32_t begin(tpp_link *l, uint32_t key_id) {
     uint8_t pro[36];
-    int32_t rc;
     tpp_link_sec_prologue(l, key_id, pro);
-    rc = tpp_link_noise_start(&l->sec.u.hs, l->sec.crypto, pro, 36u);
-    return rc == TPP_LINK_NOISE_OK ? tpp_link_noise_psk(&l->sec.u.hs, l->sec.crypto, key) : rc;
+    return tpp_link_noise_start(&l->sec.u.hs, l->sec.crypto, pro, 36u);
 }
 
-int32_t tpp_link_sec_start(tpp_link *l, const uint8_t key[32]) {
+/* The pre-shared key of key_id goes into the field e, which no step uses before the psk token, and from there into the Noise state (tpp_link_noise_psk wipes e): E_NOT_FOUND
+ * when the application has none (checked first), E_ARG when len is not the length of a SECURE message, else the result of the Noise start and psk. */
+static int32_t with_key(tpp_link *l, uint32_t key_id, uint32_t len) {
+    tpp_link_sec *s = &l->sec;
+    int32_t rc = TPP_LINK_E_NOT_FOUND;
+    if (s->key_for(s->user, key_id, s->u.hs.e) == TPP_LINK_OK) {
+        rc = len != TPP_LINK_SEC_MSG ? (int32_t)TPP_LINK_NOISE_E_ARG : begin(l, key_id);
+        rc = rc == TPP_LINK_NOISE_OK ? tpp_link_noise_psk(&s->u.hs, s->crypto, s->u.hs.e) : rc;
+    }
+    return rc;
+}
+
+int32_t tpp_link_sec_start(tpp_link *l) {
     tpp_link_sec *s = &l->sec;
     uint8_t msg[48];
     uint32_t n = 0u;
-    int32_t rc = begin(l, s->key_id, key);
+    int32_t rc = with_key(l, s->key_id, TPP_LINK_SEC_MSG);
     rc = rc == TPP_LINK_NOISE_OK ? tpp_link_noise_write1(&s->u.hs, s->crypto, NULL, 0u, msg, (uint32_t)sizeof msg, &n) : rc;
     return rc == TPP_LINK_NOISE_OK ? tpp_link_sec_queue(l, s->key_id, msg) : rc; /* a failure leaves the state to tpp_link_sec_refuse */
 }
 
-/* The responder's first steps on message 1 (spec.md section 10.3 step 2): the key of key_id (UNKNOWN_ID), the length (MALFORMED), then Noise start and the key. The key is wiped here. */
-TPP_LINK_NOINLINE static uint32_t resp_begin(tpp_link *l, uint32_t id, uint32_t len) {
-    uint8_t key[32];
-    int32_t rc = TPP_LINK_NOISE_E_ARG;
-    const int found = l->sec.key_for(l->sec.user, id, key) == TPP_LINK_OK;
-    if (found && len == TPP_LINK_SEC_MSG) {
-        rc = begin(l, id, key);
-    }
-    l->sec.crypto->wipe(l->sec.crypto->user, key, (uint32_t)sizeof key);
-    return !found ? (uint32_t)TPP_LINK_AS_UNKNOWN_ID : (rc == TPP_LINK_NOISE_OK ? (uint32_t)TPP_LINK_AS_OK : tpp_link_sec_status(rc));
+/* The responder's first steps on message 1 (spec.md section 10.3 step 2): the key of key_id (UNKNOWN_ID), the length (MALFORMED), then Noise start and the key. */
+static uint32_t resp_begin(tpp_link *l, uint32_t id, uint32_t len) {
+    const int32_t rc = with_key(l, id, len);
+    return rc == TPP_LINK_E_NOT_FOUND ? (uint32_t)TPP_LINK_AS_UNKNOWN_ID : (rc == TPP_LINK_NOISE_OK ? (uint32_t)TPP_LINK_AS_OK : tpp_link_sec_status(rc));
 }
 
 /* The responder, message 1: Noise read, then message 2 is built and the Split is done before the answer, so a bad point is AUTH and no message 2 exists; message 2 queued. */
