@@ -46,12 +46,14 @@ for candidate in "${TPP_JAVA:-}" "${JAVA_HOME:-/nonexistent}/bin/java" /opt/home
   if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" -version >/dev/null 2>&1; then java=$candidate; break; fi
 done
 
-peer() { # peer KIND: the command line of a peer
+peer() { # peer KIND SIDE: the command line of a peer, with the options TPP_PEER_ARGS_A or _B of its side (sec_cross_tests.bzl: --key, --key-id, --wrong-key)
+  local opts=${TPP_PEER_ARGS_A:-}
+  [ "$2" = b ] && opts=${TPP_PEER_ARGS_B:-}
   case $1 in
-    c) echo "$cpeer" ;;
-    k) echo "$java -jar $jar" ;;
-    g) echo "$go_peer" ;;
-    r) echo "$rust_peer" ;;
+    c) echo "$cpeer $opts" ;;
+    k) echo "$java -jar $jar $opts" ;;
+    g) echo "$go_peer $opts" ;;
+    r) echo "$rust_peer $opts" ;;
   esac
 }
 
@@ -169,10 +171,10 @@ native_check() { # native_check KIND: skip, a missing binary and a stale binary 
 run() { # run A B [options]: the orchestrator with these peers; output on stdout
   local a=$1 b=$2
   shift 2
-  "$interop" --a "$(peer "$a")" --b "$(peer "$b")" "$@" 2>&1
+  "$interop" --a "$(peer "$a" a)" --b "$(peer "$b" b)" "$@" 2>&1
 }
 
-echo "peers: A=$ka B=$kb (c = C peer $cpeer, k = Kotlin peer $jar, g = Go peer $go_peer, r = Rust peer $rust_peer)"
+echo "peers: A=$ka B=$kb (c = C peer $cpeer, k = Kotlin peer $jar, g = Go peer $go_peer, r = Rust peer $rust_peer); A: $(peer "$ka" a) B: $(peer "$kb" b)"
 extra=()
 [ "$mode" = equal ] && extra=(--trace "$tmp/pair.trace")
 out=$(run "$ka" "$kb" "$@" "${extra[@]+"${extra[@]}"}")

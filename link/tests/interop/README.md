@@ -69,4 +69,14 @@ The tests (`sec_tests.bzl`, `run_sec.sh`; the key of the tests is a fixed value 
 - `lockstep_wrong_key_sec_test`, `lockstep_one_side_off_sec_test`: a lockstep run with a wrong key or one side off must fail the way a failed check does (nothing opens, the run hangs to its bound).
 - Without `TPP_MBEDTLS_DIR` one test (`sec_skipped_test`) prints one SKIPPED line; without the option the tests are incompatible and Bazel skips them.
 
-A Go, Rust or Kotlin peer follows by taking the three options, printing the event lines above, and passing the same runs (`run_sec.sh` takes the C peer only). The real-time profile (`--udp`) does not take the options. Not run: protected runs against the Go, Rust and Kotlin peers, and over UDP.
+A Go, Rust or Kotlin peer follows by taking the three options, printing the event lines above, and passing the same runs. The real-time profile (`--udp`) does not take the options.
+
+### Protected peers of different languages
+
+`sec_cross_tests.bzl` runs seven tests for each of the twelve pairings of the C (`c`), Go (`g`), Rust (`r`) and Kotlin (`k`) peers, both roles of each (`cg`, `gc`, `cr`, `rc`, `gr`, `rg`, `ck`, `kc`, `gk`, `kg`, `rk`, `kr`), with the key and key_id of the C tests, through `run_cross.sh`
+(the options of a side come from `TPP_PEER_ARGS_A` and `TPP_PEER_ARGS_B`, set by the `env` of the test): `lockstep_mild_sec_PAIR_test` and `lockstep_harsh_sec_PAIR_test` (3 seeds, 2000 messages, one restart, `--mtu 64`), `stream_scenarios_sec_PAIR_test` and
+`stream_mild_sec_PAIR_test`, `wrong_key_sec_PAIR_test` (A with the key, B with `--wrong-key`), `one_side_off_sec_PAIR_test` (B without a key) and `other_side_off_sec_PAIR_test` (A without a key). The tests are left out like those of the C peers (needs the core built with
+`--//link:security=true` and the Mbed TLS folder), and the peers are found as for the plain runs: a test with a `g` or an `r` and its variable (`TPP_INTEROP_GO`, `TPP_INTEROP_RUST`) unset prints one SKIPPED line and passes
+(a missing Kotlin jar fails, as before; `TPP_INTEROP_KOTLIN=skip` skips); a missing or stale binary fails and prints its build command. The Kotlin peer takes the options since runtime-kotlin commit 59a2bb5: the pairings with it run only with a jar built after that.
+Not run: protected runs over UDP, trace equality of protected peers (the keys of each handshake are drawn at random), the runs of `lockstep_*_wrong_key` and `lockstep_*_one_side_off` (they must fail) with a peer of another language, and the Kotlin peer with itself.
+

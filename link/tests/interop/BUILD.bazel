@@ -9,6 +9,7 @@ load(":go_tests.bzl", "go_tests")
 load(":interop.bzl", "cross_jar_test")
 load(":plain_tests.bzl", "plain_tests")
 load(":rust_tests.bzl", "rust_tests")
+load(":sec_cross_tests.bzl", "sec_cross_tests")
 load(":sec_tests.bzl", "sec_tests")
 load(":stream_tests.bzl", "stream_tests")
 
@@ -147,6 +148,9 @@ stream_tests()
 
 # Two protected C peers, and the runs that must not open (sec_tests.bzl).
 sec_tests()
+
+# The same runs between the C, the Go and the Rust peer (sec_cross_tests.bzl).
+sec_cross_tests()
 
 go_tests()
 
