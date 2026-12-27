@@ -119,6 +119,8 @@ adapter's codecs, `duration.h` the `Duration` helpers, and `cpp/payload.hpp` the
 | `run_computer_test.sh` | `computer_test`: the device and the C host over UDP, no Kotlin |
 | `run_starter_cross.sh` | `cross_test`: the device and the Kotlin host of runtime-kotlin over UDP |
 | `run_starter_go_cross.sh`, `cross_go.bzl` | `cpp:cross_go_c_test` and `cpp:cross_go_test`: the C device and the C++ device against the Go host `starter_host` of runtime-go over UDP, the same lines as the C host; the binary is named by `TPP_STARTER_GO_HOST` (`--test_env`), unset it prints SKIPPED, stale it fails with the `go build` command |
+| `run_starter_rust_cross.sh`, `cross_rust.bzl` | `cpp:cross_rust_c_test` and `cpp:cross_rust_test`: the C device and the C++ device against the Rust host (the example `starter_host` of runtime-rs) over UDP, the same lines; the binary is named by `TPP_STARTER_RUST_HOST` (`--test_env`), the sources for its freshness by `TPP_RUST_SOURCES` (the Cargo workspace folder); unset it prints SKIPPED, missing or stale it fails with the `cargo build` command |
+| `run_starter_cross_common.sh` | What the two scripts above share: the run of the device and the host on two ports and the check of the transcript, line by line |
 | `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig, the two `sdkconfig` files and `nanopb.cmake` (the nanopb folder, for this project and for `cpp/esp32s3`) |
 | `BUILD.bazel`, `golden.bzl` | The targets |
 

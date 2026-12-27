@@ -20,7 +20,10 @@ def cross_go_test(name, device):
         size = "medium",
         srcs = ["//link/examples/starter:run_starter_go_cross.sh"],
         args = ["$(rootpath %s)" % device],
-        data = [device],
+        data = [
+            device,
+            "//link/examples/starter:run_starter_cross_common.sh",
+        ],
         tags = [
             "external",
             "go_host",
