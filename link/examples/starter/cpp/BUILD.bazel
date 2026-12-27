@@ -1,7 +1,10 @@
 """The starter device in C++ and its tests: the Thermometer of examples/starter as a program for a computer (and, in esp32s3/, a firmware for the ESP32-S3)."""
 
+load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//tools/bazel:language.bzl", "CXX_OPTS")
 load(":golden.bzl", "golden_headers")
 
 package(default_visibility = ["//visibility:private"])
@@ -41,6 +44,11 @@ tpp_cc_library(
     ],
 )
 
+tpp_cc_library(
+    name = "ramp",
+    hdrs = ["ramp.hpp"],
+)
+
 tpp_cc_test(
     name = "codec_test",
     size = "small",
@@ -48,6 +56,40 @@ tpp_cc_test(
     deps = [
         ":codec",
         "//link:cpp",
+    ],
+)
+
+# The portable device: no platform call (the clock is an argument, the temperature and the notes are hooks).
+tpp_cc_library(
+    name = "device",
+    hdrs = ["device.hpp"],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":generated",
+        "//link",
+        "//link:cpp",
+        "//link/drivers/conn:cpp",
+    ],
+)
+
+# What the programs say ("device: ..."); the device itself prints nothing.
+tpp_cc_library(
+    name = "report",
+    hdrs = ["report.hpp"],
+    deps = [":device"],
+)
+
+cc_binary(
+    name = "starter_device_cpp",
+    srcs = ["main_posix.cpp"],
+    cxxopts = CXX_OPTS,
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":device",
+        ":ramp",
+        ":report",
+        "//link/drivers/udp:cpp",
+        "//link/platforms:os",
     ],
 )
 
@@ -61,3 +103,34 @@ sh_test(
     tags = ["external"],
 )
 
+# The C++ device and the host of the C starter (../host_test.c) over UDP on 127.0.0.1, with the script of the C starter: it takes the device and the host as arguments.
+sh_test(
+    name = "computer_test",
+    size = "medium",
+    srcs = ["//link/examples/starter:run_computer_test.sh"],
+    args = [
+        "$(rootpath :starter_device_cpp)",
+        "$(rootpath //link/examples/starter:starter_host_test)",
+    ],
+    data = [
+        ":starter_device_cpp",
+        "//link/examples/starter:starter_host_test",
+    ],
+    tags = ["local"],
+    target_compatible_with = needs_features(["streaming"]),
+)
+
+# The C++ device and the Kotlin host over UDP on 127.0.0.1, with the script of the C starter (it takes the device as its argument); see ../README.md for the jar.
+sh_test(
+    name = "cross_test",
+    size = "medium",
+    srcs = ["//link/examples/starter:run_starter_cross.sh"],
+    args = ["$(rootpath :starter_device_cpp)"],
+    data = [":starter_device_cpp"],
+    tags = [
+        "external",
+        "kotlin_host",
+        "local",
+    ],
+    target_compatible_with = needs_features(["streaming"]),
+)
