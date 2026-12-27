@@ -12,6 +12,8 @@ endfunction()
 tpp_link_driver(tpp_link_shared SOURCES shared/pump.c)
 tpp_link_driver(tpp_link_conn SOURCES conn/conn.c conn/step.c DEPS tpp_link_shared)
 tpp_link_driver(tpp_link_handover SOURCES shared/handover.c) # no OS: a queue in caller memory, many producers, one consumer
+# On a CPU without lock-free 32-bit atomics (Cortex-M0 and M0+, RISC-V without A) shared/critical.h chooses the lock variant of this source by itself and the program must link
+# the platform's tpp_link_critical_enter and _leave (link/platforms/README.md); nothing else of this file changes.
 add_library(tpp::link_conn ALIAS tpp_link_conn)
 if(TARGET tpp_link_board)
   tpp_link_driver(tpp_link_memory SOURCES memory/pair.c memory/queue.c memory/connect.c DEPS tpp_link_conn tpp_link_board)
@@ -31,6 +33,13 @@ if(TPP_BUILD_TESTS)
   find_package(Threads REQUIRED)
   tpp_link_host_test(handover_test shared/handover_test.cc tpp_link_handover Threads::Threads)
   tpp_link_host_test(handover_put2_test shared/handover_put2_test.cc tpp_link_handover Threads::Threads)
+  tpp_link_host_test(handover_stress_test shared/handover_stress_test.cc tpp_link_handover Threads::Threads)
+  # The lock variant on a computer, as Bazel's :handover_locked: the same source with TPP_LINK_HANDOVER_LOCK=1 and the double of shared/critical_host.c.
+  tpp_link_driver(tpp_link_handover_locked SOURCES shared/handover.c shared/critical_host.c DEPS Threads::Threads)
+  target_compile_definitions(tpp_link_handover_locked PUBLIC TPP_LINK_HANDOVER_LOCK=1)
+  foreach(name handover_test handover_put2_test handover_stress_test handover_critical_test)
+    tpp_link_host_test(locked_${name} shared/${name}.cc tpp_link_handover_locked Threads::Threads)
+  endforeach()
   tpp_link_host_test(conn_test conn/conn_test.cc tpp_link_conn tpp_link)
   tpp_link_host_test(conn_hooks_test conn/hooks_test.cc tpp_link_conn tpp_link)
   tpp_link_host_test(conn_step_events_test conn/step_events_test.cc tpp_link_conn tpp_link)

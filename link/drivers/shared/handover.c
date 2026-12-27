@@ -4,14 +4,16 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "link/drivers/shared/word.h"
 #include "tpp/link.h"
 
-/* The C11 atomic operations on plain 32-bit words, as the compiler's builtins (GCC and clang: the C11 memory model, no header). <stdatomic.h> is not
-   used because the include path of the arm-none-eabi toolchain of this repository reaches libstdc++'s stdatomic.h first, which is empty in C. */
-_Static_assert(__GCC_ATOMIC_INT_LOCK_FREE == 2 && sizeof(uint32_t) == sizeof(int), "the hand-over queue needs lock-free 32-bit atomics");
-#define LOAD_ACQUIRE(p) __atomic_load_n((p), __ATOMIC_ACQUIRE)
-#define STORE_RELEASE(p, v) __atomic_store_n((p), (v), __ATOMIC_RELEASE)
-#define CLAIM(p, expected, v) __atomic_compare_exchange_n((p), (expected), (v), 1, __ATOMIC_RELAXED, __ATOMIC_RELAXED)
+/* The operations on the shared 32-bit words are those of word.h: the compiler's C11 atomic builtins where the CPU has lock-free 32-bit atomics, and
+   a critical section that the platform supplies (critical.h) where it has not. The algorithm below is the same for both; the lock is held only for
+   one word, never while a record is copied. <stdatomic.h> is not used because the include path of the arm-none-eabi toolchain of this repository
+   reaches libstdc++'s stdatomic.h first, which is empty in C. */
+#define LOAD_ACQUIRE(p) tpp_link_word_load(p)
+#define STORE_RELEASE(p, v) tpp_link_word_store((p), (v))
+#define CLAIM(p, expected, v) tpp_link_word_claim((p), (expected), (v))
 
 #define MAX_SLOTS 1024u
 #define MAX_RECORD 65535u
@@ -20,7 +22,7 @@ _Static_assert(__GCC_ATOMIC_INT_LOCK_FREE == 2 && sizeof(uint32_t) == sizeof(int
 /* The state, in the bytes of the caller's union. mem is NULL for a queue that was never made. */
 typedef struct state {
     uint8_t *mem;
-    uint32_t tail;    /* atomic: next position to claim: every producer */
+    uint32_t tail;    /* shared word: next position to claim: every producer */
     uint32_t head;    /* next position to read: the consumer only */
     uint32_t mask, stride, record;
 } state;
@@ -66,13 +68,13 @@ int32_t tpp_link_handover_init(tpp_link_handover *q, void *memory, uint32_t memo
     for (uint32_t i = 0u; i < slots; i++) {
         *seq_of(s, i) = i; /* slot i is free for the producer that claims position i */
     }
-    __atomic_thread_fence(__ATOMIC_RELEASE);
+    tpp_link_word_publish();
     return TPP_LINK_OK;
 }
 
 /* Claims the next slot and copies head and then body into it; see tpp_link_handover_put2. */
 static int32_t put_parts(state *s, const void *head, uint32_t head_len, const void *body, uint32_t body_len) {
-    uint32_t pos = __atomic_load_n(&s->tail, __ATOMIC_RELAXED);
+    uint32_t pos = tpp_link_word_peek(&s->tail);
     for (;;) {
         uint32_t *seq = seq_of(s, pos);
         const int32_t diff = (int32_t)(LOAD_ACQUIRE(seq) - pos);
@@ -89,7 +91,7 @@ static int32_t put_parts(state *s, const void *head, uint32_t head_len, const vo
         } else if (diff < 0) { /* the consumer has not freed this slot since the last lap: full */
             return TPP_LINK_E_WOULD_BLOCK;
         } else { /* another producer claimed the position: look at the new tail */
-            pos = __atomic_load_n(&s->tail, __ATOMIC_RELAXED);
+            pos = tpp_link_word_peek(&s->tail);
         }
     }
 }

@@ -1,10 +1,13 @@
 /**
  * @file handover.h
  * Hand-over from another task or an interrupt to the application's task (api.md section 7.1): a bounded queue of fixed-size records,
- * many producers and one consumer, lock-free (C11 atomics), in caller memory. It is not an OS function and holds no lock: a producer
+ * many producers and one consumer, in caller memory. It is not an OS function and never waits for another producer: a producer
  * puts a record and then wakes the consumer (tpp_os_signal_wake). A slot that a preempted producer has claimed and not yet published
- * reads as empty to the consumer, so every producer must wake it after its put. It needs lock-free 32-bit compare-and-swap (checked
- * at compile time); Cortex-M4 and M33, Xtensa LX7 and posix have it. No allocation, no globals.
+ * reads as empty to the consumer, so every producer must wake it after its put. There are two implementations behind this one interface,
+ * chosen at compile time (critical.h): lock-free with C11 atomics where the CPU has lock-free 32-bit compare-and-swap (Cortex-M3 and up,
+ * M23, RISC-V with the A extension, Xtensa LX7, posix), and, where it has not (Cortex-M0 and M0+, RISC-V without A), the same queue whose
+ * few shared words are guarded by the critical section that the platform supplies (tpp_link_critical_enter and _leave). The lock is never
+ * held while a record is copied. No allocation, no globals, no libatomic.
  */
 #ifndef TPP_LINK_DRIVERS_SHARED_HANDOVER_H_
 #define TPP_LINK_DRIVERS_SHARED_HANDOVER_H_

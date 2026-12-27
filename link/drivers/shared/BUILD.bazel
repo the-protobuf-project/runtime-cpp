@@ -1,5 +1,6 @@
 """The application-loop step."""
 
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
@@ -12,38 +13,106 @@ tpp_c_library(
     deps = ["//link:headers"],
 )
 
-# The hand-over queue of api.md section 7.1: many producers, one consumer, lock-free (C11 atomics), in caller memory. No OS, so it also
-# builds for the device configs (bazel build --config=cortex_m4 //link/drivers/shared:handover). Not for rv32imc: that CPU has no A extension, so
-# no lock-free 32-bit atomics (the _Static_assert in handover.c says so), and api.md section 7.1 asks such a CPU for a lock that is not written. The
-# target is incompatible with it, and so is everything that depends on it (the Bluetooth binding): bazel skips them there and says so.
+# The hand-over queue of api.md section 7.1: many producers, one consumer, in caller memory, no OS. Two implementations behind one interface, chosen at
+# compile time from __GCC_ATOMIC_INT_LOCK_FREE (critical.h): lock-free C11 atomics where the CPU has lock-free 32-bit compare-and-swap, and, where it has not
+# (Cortex-M0 and M0+, rv32imc), a critical section that the platform supplies (tpp_link_critical_enter and _leave; link/platforms/README.md says who).
+# It builds for every device config (bazel build --config=cortex_m0plus //link/drivers/shared:handover) and a program links the hook of its platform.
+# The setting --//link/drivers/shared:lock=true forces the lock variant on a computer, for every target of this build, with the double of critical_host.h.
+bool_flag(
+    name = "lock",
+    build_setting_default = False,
+)
+
+config_setting(
+    name = "lock_forced",
+    flag_values = {":lock": "True"},
+)
+
+# critical.h (the hook the lock variant needs) and word.h (the shared 32-bit words, atomic or guarded): headers only, so that a device builds them with no source.
 tpp_c_library(
-    name = "handover",
-    srcs = ["handover.c"],
-    hdrs = ["handover.h"],
-    target_compatible_with = select({
-        "//tools/platforms:is_rv32imc": ["@platforms//:incompatible"],
-        "//conditions:default": [],
-    }),
+    name = "critical",
+    hdrs = [
+        "critical.h",
+        "word.h",
+    ],
     visibility = ["//visibility:public"],
     deps = ["//link:headers"],
 )
 
-# Order per producer, full, bad arguments, and four producer threads against one consumer (also under --config=asan and --config=ubsan).
-tpp_cc_test(
-    name = "handover_test",
-    size = "small",
-    srcs = ["handover_test.cc"],
+# The critical section of a computer, and the test double: a mutex that counts and checks every enter and leave (critical_host.h). Not for a device.
+tpp_c_library(
+    name = "critical_host",
+    srcs = ["critical_host.c"],
+    hdrs = ["critical_host.h"],
     linkopts = ["-pthread"],
-    deps = [":handover"],
+    visibility = ["//visibility:public"],
+    deps = [":critical"],
 )
 
-# The two-part put (a header and a body, one record): the rules of put, and four producer threads against one consumer (also under --config=asan and --config=ubsan).
+# The queue; the variant is the one that the CPU needs, or the lock one when --//link/drivers/shared:lock=true (then the define reaches every dependent).
+tpp_c_library(
+    name = "handover",
+    srcs = ["handover.c"],
+    hdrs = ["handover.h"],
+    defines = select({
+        ":lock_forced": ["TPP_LINK_HANDOVER_LOCK=1"],
+        "//conditions:default": [],
+    }),
+    visibility = ["//visibility:public"],
+    deps = [
+        ":critical",
+        "//link:headers",
+    ] + select({
+        ":lock_forced": [":critical_host"],
+        "//conditions:default": [],
+    }),
+)
+
+# The same queue, always the lock variant, on any CPU: the tests of the lock variant run on a computer by default (with :critical_host), and its size is measured on a
+# device with it (arm-none-eabi-size). A program for a device links the hook of its platform, as it does for :handover on a CPU without atomics.
+tpp_c_library(
+    name = "handover_locked",
+    srcs = ["handover.c"],
+    hdrs = ["handover.h"],
+    defines = ["TPP_LINK_HANDOVER_LOCK=1"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":critical",
+        "//link:headers",
+    ],
+)
+
+# The tests of the queue, once against :handover (lock-free, or the lock variant when the setting is on) and once against :handover_locked with the double.
+# Order per producer, full, bad arguments, the two-part put, and producer threads against one consumer (also under --config=asan and --config=ubsan).
+[
+    tpp_cc_test(
+        name = name + suffix,
+        size = "small",
+        srcs = [name + ".cc"],
+        linkopts = ["-pthread"],
+        deps = [":handover" + suffix] + ([":critical_host"] if suffix else []),
+    )
+    for name in [
+        "handover_test",
+        "handover_put2_test",
+        "handover_stress_test",
+    ]
+    for suffix in [
+        "",
+        "_locked",
+    ]
+]
+
+# What only the lock variant has: every call of the queue leaves the section it entered, none nests, a section is a few words long, and the double sees a wrong leave.
 tpp_cc_test(
-    name = "handover_put2_test",
+    name = "handover_critical_test",
     size = "small",
-    srcs = ["handover_put2_test.cc"],
+    srcs = ["handover_critical_test.cc"],
     linkopts = ["-pthread"],
-    deps = [":handover"],
+    deps = [
+        ":critical_host",
+        ":handover_locked",
+    ],
 )
 
 # The nonce source of the board for the C++ factories (the C ones include board.h themselves). The conn layer never depends on it.
