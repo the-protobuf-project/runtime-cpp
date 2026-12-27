@@ -130,6 +130,7 @@ LINK_CPP_HDRS = ["include/tpp/" + h for h in [
     "link/cpp/ports_topic.hpp",
     "link/cpp/ports_unary.hpp",
     "link/cpp/pump.hpp",
+    "link/cpp/security.hpp",
     "link/cpp/service.hpp",
     "link/cpp/sizes.hpp",
     "link/cpp/status.hpp",

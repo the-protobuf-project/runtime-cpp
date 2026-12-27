@@ -1,5 +1,6 @@
 """Tests of the C++20 layer (tpp/link.hpp, api.md sections 1.2 and 5.1): two links over an in-memory queue, and the static checks."""
 
+load("@mbedtls//:defs.bzl", "AVAILABLE")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_cc_test")
@@ -76,6 +77,20 @@ cc_library(
         "twoway_test",
     ]
 ]
+
+# Link security in the C++ layer (Config::security, Limits::secure): two protected links over the memory pair and the host test provider. It needs the Mbed TLS folder (link/tests/security)
+# and the core built with --//link:security=true; without the folder the target does not exist, without the option it is skipped as incompatible.
+tpp_cc_test(
+    name = "security_test",
+    srcs = ["security_test.cc"],
+    target_compatible_with = needs_features(["security"]),
+    deps = [
+        ":rig",
+        "//link",
+        "//link:cpp",
+        "//link/tests/security:provider",
+    ],
+) if AVAILABLE else None
 
 # The device of api.md section 1.2. It never returns, so it is built and not run.
 cc_binary(

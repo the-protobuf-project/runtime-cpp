@@ -41,6 +41,22 @@ constexpr std::size_t rx_bytes(const Limits& l) { return static_cast<std::size_t
 /** The bytes of the unit buffer of pump (tpp_link_wire_unit_size): the mtu, or 1 + Fmax(mtu + 4) + 1 on a stream. */
 constexpr std::size_t tx_bytes(const Limits& l) { return l.stream ? 2u + cobs_fmax(l.mtu + 4u) : l.mtu; }
 
+/** The bytes of the buffer that a SEALED packet is opened into (Limits::secure, docs/security.md section 4): max_packet - 21; none when the link is not protected or the build has no security. */
+constexpr std::size_t sec_scratch_bytes(const Limits& l) { return (TPP_LINK_SECURITY != 0 && l.secure && l.max_packet > 21u) ? l.max_packet - 21u : 0u; }
+
+/** N bytes of storage; none (and no byte) for N = 0. */
+template <std::size_t N>
+struct SecBytes {
+  std::byte v[N]{};                          ///< The bytes.
+  std::byte* data() { return v; }            ///< The first.
+};
+
+/** No bytes: an empty member, which takes no bytes in a Link. */
+template <>
+struct SecBytes<0> {
+  std::byte* data() { return nullptr; }      ///< None.
+};
+
 /** The slots of streaming calls (stream_table.hpp): one for each call that can be open, in each of the two tables, when the link streams (a window above 0 in a build with streaming), else none. */
 constexpr std::size_t stream_slots(const Limits& l) { return l.window() != 0 ? 2u * l.max_calls : 0u; }
 
