@@ -1,0 +1,27 @@
+"""Tests of Link security: the crypto interface against the RFC vectors through a host provider (Mbed TLS), the Noise object against the Noise vectors, and the negative tests of the core.
+
+The provider needs an Mbed TLS folder (user.bazelrc: common --repo_env=TPP_MBEDTLS_DIR=...); without it every test here is replaced by one that says so. The tests of the Noise object and of the
+core need the core built with --//link:security=true and are skipped (incompatible) without it. docs/security.md section 9 is the test plan.
+"""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load(":defs.bzl", "security_provider", "security_test")
+
+package(default_visibility = ["//visibility:private"])
+
+exports_files(["skipped.sh"])
+
+cc_library(
+    name = "hex",
+    testonly = True,
+    hdrs = ["hex.h"],
+)
+
+security_provider(name = "provider")
+
+# The primitives through the interface against RFC 7748, RFC 8439, FIPS 180, RFC 4231 and RFC 5869. They need no option of the core.
+security_test(
+    name = "primitives_test",
+    srcs = ["primitives_test.cc"],
+    size = "small",
+)

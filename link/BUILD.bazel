@@ -31,6 +31,7 @@ _PUBLIC_HEADERS = [
     "include/tpp/link.h",
     "include/tpp/link/codes.h",
     "include/tpp/link/functions.h",
+    "include/tpp/link/security.h",
     "include/tpp/link/transport.h",
     "include/tpp/link/types.h",
     "include/tpp/link_hub.h",

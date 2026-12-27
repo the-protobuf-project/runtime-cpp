@@ -51,6 +51,11 @@ single_version_override(
 nanopb = use_extension("//link/adapters/nanopb:nanopb.bzl", "nanopb")
 use_repo(nanopb, "nanopb")
 
+# Mbed TLS for the host provider of the security tests (link/tests/security): not vendored and not downloaded. The repository @mbedtls is the folder that the repo environment
+# variable TPP_MBEDTLS_DIR names (user.bazelrc: common --repo_env=TPP_MBEDTLS_DIR=...), or an empty one, and the tests that need it are then replaced by one that says so.
+mbedtls = use_extension("//link/tests/security:mbedtls.bzl", "mbedtls")
+use_repo(mbedtls, "mbedtls")
+
 # Hermetic toolchains are declared here but never registered: the default build
 # uses the host compiler. .bazelrc selects them with --extra_toolchains in
 # --config=hermetic (LLVM) and the cross configs (Arm, RISC-V). Nothing is
