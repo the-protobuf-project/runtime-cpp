@@ -110,6 +110,7 @@ tpp_cc_test(
     )
     for name in [
         "driver",
+        "driver_codes",
         "driver_down",
         "driver_host",
     ]

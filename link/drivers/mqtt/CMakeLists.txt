@@ -19,7 +19,7 @@ endif()
 
 if(TPP_BUILD_TESTS AND GTest_FOUND AND TARGET tpp_link_mqtt)
   # The driver over a scripted client port, and the C++ face; no broker.
-  foreach(name driver driver_down driver_host)
+  foreach(name driver driver_codes driver_down driver_host)
     tpp_link_host_test(mqtt_${name}_test ${name}_test.cc tpp_link_mqtt tpp_link)
   endforeach()
   tpp_link_host_test(mqtt_cpp_test cpp_test.cc tpp_link_mqtt tpp_link_cpp tpp_link)

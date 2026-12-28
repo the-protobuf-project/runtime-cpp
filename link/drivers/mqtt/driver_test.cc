@@ -46,12 +46,12 @@ TEST(MqttDriver, ASmallMaximumPacketSizeShrinksTheUnit) {
 }
 
 TEST(MqttDriver, WhatKeepsTheTransportDown) {
-  struct Case { std::int32_t rm; std::uint32_t max_packet, suback, reason, said; };
+  struct Case { std::int32_t rm; std::uint32_t max_packet, suback, reason, said; };  // said: the reason code of the DISCONNECT on the wire when not 0 (0x00 for a unit below 20: driver_codes_test)
   const Case cases[] = {
       {0, 0, 1, 0, 0x82},       // Receive Maximum 0
       {10, 0, 0x80, 0, 0},      // a SUBACK that refuses
       {10, 0, 1, 0x87, 0},      // a CONNACK that refuses
-      {10, 30, 1, 0, 0x95},     // a Maximum Packet Size that leaves a unit below 20 bytes
+      {10, 30, 1, 0, 0},        // a Maximum Packet Size that leaves a unit below 20 bytes: DISCONNECT 0x00, the application is told 0x95
   };
   for (const Case& c : cases) {
     Dev d;

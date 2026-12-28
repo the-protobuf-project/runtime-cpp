@@ -34,15 +34,20 @@ void tpp_link_mqtt_net_down(tpp_link_mqtt_net *net) {
     net->head = net->count = net->n_out = 0u;
 }
 
-/* The connection ended or must end: close it (with a DISCONNECT when a reason is said), tell the links, and try again or stop. */
-static void fail(tpp_link_mqtt_net *net, uint32_t reason, int say, uint64_t now) {
+/* The connection ended or must end: close it (with a DISCONNECT of reason code wire when say), tell the application the reason code told, tell the links, and try again.
+   The two differ where 4.7 says so: a DISCONNECT of 0x00 and a told 0x95 (a unit below 20), a told code of the SUBACK. */
+static void fail_told(tpp_link_mqtt_net *net, uint32_t wire, uint32_t told, int say, uint64_t now) {
     const tpp_mqtt_ops *p = net->port;
-    if (say) p->disconnect(p->user, reason);
+    if (say) p->disconnect(p->user, wire);
     else p->close(p->user);
     if (net->state == TPP_MQTT_NET_UP) net->stats.downs++;
-    net->stats.last_lost = reason;
+    net->stats.last_lost = told;
     tpp_link_mqtt_net_down(net);
     retry(net, now);
+}
+
+static void fail(tpp_link_mqtt_net *net, uint32_t reason, int say, uint64_t now) {
+    fail_told(net, reason, reason, say, now);
 }
 
 static void stop(tpp_link_mqtt_net *net, uint32_t reason) {
@@ -73,7 +78,7 @@ static void go_up(tpp_link_mqtt_net *net, uint64_t now) {
     for (uint32_t i = 0u; i < net->max_links; i++) {
         if (net->links[i] == NULL || tpp_link_mqtt_net_link_up(net, net->links[i]) == TPP_LINK_OK) continue;
         if (net->device) {
-            fail(net, REASON_TOO_LARGE, 1, now); /* a unit below 20 bytes: not up, told, tried again */
+            fail_told(net, 0u, REASON_TOO_LARGE, 1, now); /* a unit below 20 bytes: DISCONNECT 0x00, the application told 0x95, tried again */
             return;
         }
     }
@@ -121,8 +126,8 @@ static void on_event(tpp_link_mqtt_net *net, const tpp_mqtt_event *ev, uint64_t 
         }
         if (ev->reason != 1u) {
             net->stats.last_suback = ev->reason;
-            if (net->no_list) stop(net, ev->reason);
-            else fail(net, 0u, 1, now);
+            if (net->no_list && ev->reason >= 0x80u) stop(net, ev->reason); /* the wildcard refused: DISCONNECT 0x00, told the SUBACK's own code, for good */
+            else fail_told(net, 0u, ev->reason, 1, now);                      /* DISCONNECT 0x00, told the SUBACK's own code, tried again */
             return;
         }
         if (++net->subs_acked == total) go_up(net, now);
