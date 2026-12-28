@@ -32,6 +32,13 @@ enum {
  */
 int32_t tpp_nimble_notified(int rc);
 
+/**
+ * A short name for the reason of a disconnect or the status of a connection attempt, as NimBLE gives it: its host codes are below 0x100 and an HCI code of the Bluetooth
+ * Core Specification (Vol 1, Part F) is 0x200 plus that code (BLE_HS_HCI_ERR). The ones that explain most failed links have a phrase ("supervision timeout", "remote user
+ * terminated", "pin or key missing", "mic failure"); 0 is "none"; any other is "other". Never NULL: the result is a string literal, for a log line.
+ */
+const char *tpp_nimble_reason_name(int reason);
+
 /** What ble_gap_terminate's code means for tpp_bt_port_disconnect: OK for 0 and EALREADY (it ends already), BAD_STATE for ENOTCONN, else IO. */
 int32_t tpp_nimble_terminated(int rc);
 

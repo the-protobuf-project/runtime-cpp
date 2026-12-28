@@ -72,3 +72,30 @@ What the header says is byte 3 of the image at address 0, high nibble: 1 is 2 MB
 - **By hand.** Set the size in the build instead: `CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y` in `sdkconfig.defaults` (menuconfig: Serial flasher config, Flash size). The header
   then says 8 MB, and the partition table is checked against 8 MB. Use it for a product whose size is known, and for a merged image.
 - To see the result, the first lines of the boot log: `SPI Flash Size : 8MB`, and no `Detected size` warning.
+
+## The log of the port
+
+Before, the NimBLE port logged nothing of its own: the first run's log shows NimBLE's own "GAP procedure initiated" lines and the example's, but no reason for a disconnect.
+`CONFIG_TPP_LINK_BT_LOG` (Kconfig of the board's component, "Link"; off by default, on in `sdkconfig.defaults` here) builds `stacks/bluetooth/nimble/log.c`, which writes one
+info line (tag `tpp-bt`) for each of these events of the port:
+
+```
+tpp-bt: advertising: started                        (or: already running, failed rc=N, ended reason=N)
+tpp-bt: connect: handle=1 peer_addr_type=1 status=0   (peer_addr_type: 0 public, 1 random, 255 unknown; status 0 is a link)
+tpp-bt: mtu: handle=1 channel=4 value=247
+tpp-bt: subscribe: handle=1 attribute=18 (from device) notify=1 indicate=0 reason=write   (reason: write, terminated, restored)
+tpp-bt: encryption: handle=1 status=0 encrypted=1 authenticated=0 bonded=1 key_size=16
+tpp-bt: pairing: handle=1 status=0
+tpp-bt: disconnect: handle=1 peer_addr_type=1 reason=0x213 (remote user terminated)
+```
+
+The values above show the shape of the lines; they are not from a run. A disconnect reason is NimBLE's: 0x200 plus the HCI code of the Bluetooth Core Specification (so 0x208 is
+a supervision timeout, 0x216 is the board ending the link, 0x23e is a link that never came up). `tpp_nimble_reason_name` (`layout.c`, tested on a computer) names fourteen of them
+and says "other" for the rest. Which events the port sees: connect, disconnect, MTU, subscribe, advertising complete, encryption change and pairing complete reach its GAP
+listener; NimBLE sends a passkey request or a repeat pairing only to the callback of a connection, which the port does not have, so those two are not logged.
+
+What it costs, measured on this example (Bluetooth, C++, `-Os`, ESP-IDF 6.1.0, `xtensa-esp32s3-elf-size` of the linked ELF): with the option off the ELF is byte for byte
+the size it was before (text 371,095, data 90,240, bss 856,021); with it on, text grows by 708 bytes and data (read-only strings and the table of names) by 1,072, bss by 0:
+1,780 bytes in all. The stack it uses was not measured. The lines are written by the task that raised the event, mostly NimBLE's host task, with `ESP_LOGI`: no allocation of
+the port's own, and no wait of the port's own; the console of ESP-IDF can wait for its lock and for its transmit buffer, as it does for NimBLE's own lines in that task.
+The host task's stack is 5,120 bytes (`CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE`), which the write callback already uses for a 244-byte copy.
