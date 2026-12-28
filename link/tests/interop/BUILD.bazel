@@ -15,6 +15,15 @@ load(":stream_tests.bzl", "stream_tests")
 
 package(default_visibility = ["//visibility:private"])
 
+# The check that a Kotlin jar is built from the sources there now (a library the cross tests source), and the one command that builds the jars and writes the stamps.
+exports_files(
+    [
+        "build_kotlin_jars.sh",
+        "kotlin_jar.sh",
+    ],
+    visibility = ["//link:__subpackages__"],
+)
+
 # The link of a peer, its command interpreter and its real-time (UDP) profile: only the public C API (tpp/link.h) touches the link.
 cc_library(
     name = "peer_lib",

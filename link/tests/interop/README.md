@@ -6,22 +6,29 @@ in `interop.bzl`).
 
 ## The Kotlin peer jar
 
-The jar is built by the other repository and is no input of Bazel: build it with
-`(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar) && touch <jar>` (the test prints the command with the jar's path). `run_cross.sh` finds it at `TPP_KOTLIN_PEER_JAR`, or at
-`../runtime-kotlin/bazel-bin/link/tests/interop/peer_deploy.jar`, and the tests that use it are tagged `external`, so Bazel never caches their result.
+The jars are built by the other repository and are no input of Bazel. One command builds them all (the peer, the starter host and the four jars of the mixed tests) in
+`../runtime-kotlin`, copies them into `.kotlin-jars` of this repository (git-ignored; `TPP_KOTLIN_JARS` names another folder) and writes beside each jar a stamp, `JAR.sources`:
+a digest of the Kotlin sources it was built from, with one SHA-256 line for each source file.
 
-- Missing jar, or no java: the test fails and prints the build command.
-- Jar older than its sources: the test fails with one message that names the newest source file, the jar and the build command. The sources are
-  those the jar is built from, and only those: `src/main/**`, `BUILD.bazel` and `*.bzl` of the packages in `kotlin_packages` of `run_cross.sh`
+```sh
+link/tests/interop/build_kotlin_jars.sh
+```
+
+`run_cross.sh` finds the jar at `TPP_KOTLIN_PEER_JAR`, or at `.kotlin-jars/peer_deploy.jar`, and the tests that use it are tagged `external`, so Bazel never caches their result.
+The check is of content, never of time stamps (`kotlin_jar.sh`, which the three cross scripts source): the test lists the source files again, computes the digest and compares it
+with the stamp. A build with a warm Bazel cache that leaves an old jar is fresh when its sources are the ones there now, and a copy that keeps time stamps is stale when one byte changed.
+
+- Missing jar, or no java: the test fails and prints the command above.
+- No stamp, or a stamp with another digest: the test fails with one message that names the first file that differs (changed, added or removed), the jar and the command. The sources are
+  those the jar is built from, and only those: `src/main/**`, `BUILD.bazel` and `*.bzl` of the packages in `kj_files` of `kotlin_jar.sh`
   (`link`, `link/core`, `link/drivers/udp`, `link/tests/interop`) and `MODULE.bazel`, of the checkout next to this repository (or of the
-  folder `TPP_KOTLIN_SOURCES`). A newer file anywhere else there (the service tests under `link/tests/services`, examples, `src/test`) is no
-  input of the jar and does not fail the test. The list comes from, in runtime-kotlin,
+  folder `TPP_KOTLIN_SOURCES`). A file anywhere else there (the service tests under `link/tests/services`, examples, `src/test`) is no
+  input of the jar and does not count. The list comes from, in runtime-kotlin,
   `bazelisk query 'kind("source file", deps(//link/tests/interop:peer_deploy.jar))' | grep '^//' | sed 's|:.*||' | sort -u`; a new dependency of the
-  peer must be added to `kotlin_packages`. The comparison is of modification times: a jar that Bazel found up to date after a
-  source was only touched stays older, which is why the printed command ends with `touch` of the jar. Without any sources (a jar from elsewhere, no checkout) one line says that freshness was not checked.
-- `--test_env=TPP_INTEROP_KOTLIN=skip`: a missing or stale jar prints SKIPPED and exits 0; such a run counts for nothing.
+  peer must be added to `kj_files`. The sources are read as they are in the working tree, committed or not: an uncommitted change that was built into the jar is fresh. Without any sources (a jar from elsewhere, no checkout) one line says that freshness was not checked.
+- `--test_env=TPP_INTEROP_KOTLIN=skip`: a missing, stamp-less or stale jar prints SKIPPED and exits 0; such a run counts for nothing.
 
-`run_cross_jar_test.sh` tests these outcomes (fresh, stale, a newer file that is no input, missing, skip, no sources) on temporary folders, with a fake java and a fake orchestrator.
+`run_cross_jar_test.sh` tests these outcomes (fresh, newer time stamps with the same content, one byte changed under an old time stamp in each folder, a file that is no input, an added and a removed source, no stamp, missing, skip, no sources) on temporary folders, with a fake java and a fake orchestrator.
 
 ## The Go peer binary
 

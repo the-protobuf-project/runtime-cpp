@@ -5,15 +5,13 @@
 #   pass:  the run must end with "all checks passed".
 #   equal: the run with A and B and the run with two C peers, both with --trace, must write the same trace byte for byte (what the two runtimes
 #          do on the wire and in their answers is the same).
-# The Kotlin peer is built by the other repository (bazelisk build //link/tests/interop:peer_deploy.jar there); it is found at
-# TPP_KOTLIN_PEER_JAR, or next to this repository (../runtime-kotlin/bazel-bin/...). When it is not there the test FAILS and says how to build it,
-# unless TPP_INTEROP_KOTLIN=skip is set (bazelisk test --test_env=TPP_INTEROP_KOTLIN=skip): then it prints SKIPPED and exits 0, and counts for nothing.
-# The jar is no input of Bazel, so the test also FAILS, naming the newest source, the jar and the command, when the jar is older than the Kotlin
-# sources it is built from: only the folders of kotlin_packages below (src/main/**, BUILD.bazel, *.bzl of each) and MODULE.bazel, in the checkout next
-# to this repository or in the folder TPP_KOTLIN_SOURCES. Other folders of that checkout (tests, services, examples) are no input of the jar and never
-# count. The command it prints builds the jar and then touches it, so a jar that Bazel found up to date after a source was only touched clears the
-# failure. With TPP_INTEROP_KOTLIN=skip a stale jar is SKIPPED like a missing one. Without any sources (a jar from elsewhere and no checkout) one line
-# says that freshness was not checked. Tests of this: run_cross_jar_test.sh.
+# The Kotlin peer is built in the other repository by build_kotlin_jars.sh (one command, here), which copies the jar into .kotlin-jars of this repository
+# (TPP_KOTLIN_JARS) and writes beside it a stamp with a digest of the Kotlin sources it was built from (kotlin_jar.sh). The jar is found at TPP_KOTLIN_PEER_JAR, or
+# there. It is no input of Bazel, so the test compares the stamp with the digest of the sources now (the folders of kj_files "peer": src/main, BUILD.bazel and *.bzl
+# of the packages, and MODULE.bazel, in the checkout next to this repository or in the folder TPP_KOTLIN_SOURCES; tests, services and examples of that checkout
+# are no input). A time stamp is not looked at. Missing jar, no java, no stamp or another digest: the test FAILS and prints the command (build_kotlin_jars.sh), or,
+# with TPP_INTEROP_KOTLIN=skip (bazelisk test --test_env=TPP_INTEROP_KOTLIN=skip), prints SKIPPED and exits 0 and counts for nothing. A jar of the same sources
+# runs. Without any sources (a jar from elsewhere and no checkout) one line says that freshness was not checked. Tests of this: run_cross_jar_test.sh.
 # The Go peer (runtime-go, link/cmd/linkpeer, TPP_INTEROP_GO) and the Rust peer (runtime-rs, link/src/bin/linkpeer, TPP_INTEROP_RUST) are binaries of other
 # repositories and no input of Bazel either. They are found at their variable only (bazelisk test --test_env=TPP_INTEROP_GO=PATH). With the variable unset (or
 # "skip") every test with that letter in it prints one SKIPPED line and exits 0: it ran nothing and counts for nothing. With the variable set, a missing binary
@@ -32,13 +30,15 @@ interop=$4
 cpeer=$5
 shift 5
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
+# shellcheck source=/dev/null
+. "$here/kotlin_jar.sh"
 sibling=$here/../../../../runtime-kotlin
-jar=${TPP_KOTLIN_PEER_JAR:-$sibling/bazel-bin/link/tests/interop/peer_deploy.jar}
+linkrepo=$here/../../../../link
+jar=${TPP_KOTLIN_PEER_JAR:-$(kj_jars)/peer_deploy.jar}
 sibling_go=$here/../../../../runtime-go/link
 sibling_rs=$here/../../../../runtime-rs
 go_peer=${TPP_INTEROP_GO:-}
 rust_peer=${TPP_INTEROP_RUST:-}
-build="(cd ../runtime-kotlin && bazelisk build //link/tests/interop:peer_deploy.jar) && touch $jar"
 tmp=${TEST_TMPDIR:-/tmp}
 
 java=""
@@ -57,47 +57,10 @@ peer() { # peer KIND SIDE: the command line of a peer, with the options TPP_PEER
   esac
 }
 
-# The Kotlin packages the peer jar is built from, relative to the checkout of runtime-kotlin. Obtained once, in that checkout, with
-#   bazelisk query 'kind("source file", deps(//link/tests/interop:peer_deploy.jar))' --repo_env=ANDROID_HOME=... | grep '^//' | sed 's|:.*||' | sort -u
-# A new dependency of the peer (another package in that list) MUST be added here, or a change in it will not make the jar count as stale.
-kotlin_packages="link link/core link/drivers/udp link/tests/interop"
-
-newest_source() { # newest_source ROOT: the newest file the Kotlin peer is built from (empty when ROOT has none)
-  local f p newest=""
-  while IFS= read -r f; do
-    if [ -z "$newest" ] || [ "$f" -nt "$newest" ]; then newest=$f; fi
-  done < <(for p in $kotlin_packages; do
-             find "$1/$p/src/main" -type f 2> /dev/null
-             find "$1/$p" -maxdepth 1 -type f \( -name 'BUILD.bazel' -o -name '*.bzl' \) 2> /dev/null
-           done
-           [ -f "$1/MODULE.bazel" ] && echo "$1/MODULE.bazel")
-  echo "$newest"
-}
-
 if [[ $kinds == *k* ]]; then
   skip=0
   [ "${TPP_INTEROP_KOTLIN:-}" = skip ] && skip=1
-  if [ ! -f "$jar" ] || [ -z "$java" ]; then
-    if [ "$skip" = 1 ]; then
-      echo "SKIPPED: the Kotlin peer is not there ($jar, java '$java'): this test ran nothing"
-      exit 0
-    fi
-    echo "TEST FAILED: no Kotlin peer ($jar) or no java ('$java'). Build it: $build"
-    exit 1
-  fi
-  root=${TPP_KOTLIN_SOURCES-$sibling} # set (even empty) means exactly that folder
-  newest=""
-  [ -d "$root" ] && newest=$(newest_source "$root")
-  if [ -z "$newest" ]; then
-    echo "NOTE: freshness of the Kotlin peer jar ($jar) was not checked: no Kotlin sources found (checkout next to this repository, or TPP_KOTLIN_SOURCES)"
-  elif [ "$newest" -nt "$jar" ]; then
-    if [ "$skip" = 1 ]; then
-      echo "SKIPPED: the Kotlin peer jar ($jar) is older than its newest source ($newest): this test ran nothing"
-      exit 0
-    fi
-    echo "TEST FAILED: the Kotlin peer jar ($jar) is older than its newest source ($newest). Build it again: $build"
-    exit 1
-  fi
+  kj_check "$jar" "$java" "$skip" peer peer "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo" # set (even empty) means exactly that folder
 fi
 
 # The Go packages the peer binary is built from, relative to the Go module folder. Obtained once, there, with

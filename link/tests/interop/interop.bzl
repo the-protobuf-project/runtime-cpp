@@ -37,7 +37,7 @@ def cross_test(name, a, b, options, mode = "pass", **kwargs):
     tags = kwargs.pop("tags", [])
     if "k" in a + b:
         # The Kotlin peer is a file of the other repository, and no input of Bazel: "external" keeps a result from being cached, so that the test
-        # looks at the jar (and whether it is older than its sources, run_cross.sh) every time.
+        # looks at the jar (and whether its stamp is the digest of the sources now, run_cross.sh) every time.
         tags = tags + ["local", "kotlin_peer", "external"]
     if "g" in a + b:
         # The same for the Go peer, a binary of runtime-go (TPP_INTEROP_GO, run_cross.sh): never cached, so that the freshness is looked at every time.
@@ -52,13 +52,14 @@ def cross_test(name, a, b, options, mode = "pass", **kwargs):
         data = [
             ":interop",
             ":peer",
+            "kotlin_jar.sh",
         ],
         tags = tags,
         **kwargs,
     )
 
 def cross_jar_test(name):
-    """The test of run_cross.sh's check that the Kotlin peer jar is not older than its sources (run_cross_jar_test.sh): temporary folders only.
+    """The test of run_cross.sh's check that the Kotlin peer jar was built from the sources there now (the stamp of kotlin_jar.sh; run_cross_jar_test.sh): temporary folders only.
 
     Args:
         name: Target name.
@@ -68,7 +69,10 @@ def cross_jar_test(name):
         size = "small",
         srcs = ["run_cross_jar_test.sh"],
         args = ["$(rootpath run_cross.sh)"],
-        data = ["run_cross.sh"],
+        data = [
+            "kotlin_jar.sh",
+            "run_cross.sh",
+        ],
     )
 
 def cross_go_test(name):

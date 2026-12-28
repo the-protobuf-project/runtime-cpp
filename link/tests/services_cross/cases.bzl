@@ -58,7 +58,10 @@ def mixed_case(name, plugin_case, files, payload_headers, case, jar, names, memb
         size = "medium",
         srcs = ["run_mixed.sh"],
         args = [c_side, "$(rootpath %s)" % program, jar, str(names), case] + members,
-        data = [program],
+        data = [
+            program,
+            "//link/tests/interop:kotlin_jar.sh",
+        ],
         target_compatible_with = needs_features(["streaming"]),
         tags = [
             "external",

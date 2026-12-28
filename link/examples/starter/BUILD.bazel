@@ -182,7 +182,7 @@ sh_test(
     target_compatible_with = needs_features(["streaming"]),
 )
 
-# The device and the Kotlin host over UDP on 127.0.0.1. The jar of runtime-kotlin is no input of Bazel: the result is never cached ("external"), the test needs the loopback ("local"), and a missing or old jar fails it with the build command (run_starter_cross.sh). The host replays over a reply stream: --//link:streaming=false leaves the test out.
+# The device and the Kotlin host over UDP on 127.0.0.1. The jar of runtime-kotlin is no input of Bazel: the result is never cached ("external"), the test needs the loopback ("local"), and a missing jar, or one built from other sources than those there now, fails it with the build command (run_starter_cross.sh, which sources link/tests/interop/kotlin_jar.sh from the source tree). The host replays over a reply stream: --//link:streaming=false leaves the test out.
 sh_test(
     name = "cross_test",
     size = "medium",

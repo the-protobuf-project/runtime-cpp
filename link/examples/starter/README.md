@@ -210,13 +210,11 @@ The tests open sockets on 127.0.0.1, hence the tag `local`. `computer_test` also
 
 ### With the Kotlin host
 
-`cross_test` runs `starter_device` and the deploy jar of runtime-kotlin (`runtime-kotlin/bazel-bin/link/examples/starter/host_deploy.jar`, started as `java -jar JAR LOCAL_PORT REMOTE_PORT`).
-The jar is no input of Bazel: the test is tagged `external` and `kotlin_host`, is never cached, and takes the jar from `TPP_KOTLIN_HOST_JAR` or from the sibling repository. A missing jar, or one older than
-its sources, fails the test and prints the command that builds it:
+`cross_test` runs `starter_device` and the deploy jar of runtime-kotlin (`.kotlin-jars/host_deploy.jar`, started as `java -jar JAR LOCAL_PORT REMOTE_PORT`).
+The jar is no input of Bazel: the test is tagged `external` and `kotlin_host`, is never cached, and takes the jar from `TPP_KOTLIN_HOST_JAR` or from `.kotlin-jars`. A missing jar, or one whose stamp is not the digest of the sources there now (content, not time stamps; the README of `link/tests/interop`), fails the test and prints the command that builds it:
 
 ```sh
-(cd ../runtime-kotlin && bazelisk build //link/examples/starter:host_deploy.jar --repo_env=ANDROID_HOME=/opt/homebrew/share/android-commandlinetools) \
-    && touch ../runtime-kotlin/bazel-bin/link/examples/starter/host_deploy.jar
+link/tests/interop/build_kotlin_jars.sh
 bazelisk test //link/examples/starter:cross_test --test_output=all
 ```
 
