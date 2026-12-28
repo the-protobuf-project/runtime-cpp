@@ -75,6 +75,7 @@ security_test(
         deps = [":pair"],
     )
     for name in [
+        "hello_caps_test",
         "neg_handshake_test",
         "neg_sealed_test",
     ]
