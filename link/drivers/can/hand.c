@@ -23,16 +23,17 @@ void tpp_can_hand_prepare(tpp_link_can_state *st) {
 void tpp_can_hand_put(tpp_link_can_state *st, uint32_t len) {
     memcpy(len_at(st, (st->head + st->count) % st->hand), &len, sizeof len);
     st->count++;
+    if (st->count >= st->hand) st->fresh = 1;  /* full: Link is given the chance to take it before the next frame is looked at (tpp_can_drv_pass) */
 }
 
 void tpp_can_hand_clear(tpp_link_can_state *st) {
-    st->head = st->count = 0;
+    st->head = st->count = st->fresh = 0;
     st->rx.buf = st->rxbuf;
 }
 
 int32_t tpp_can_drv_take(tpp_link_can_state *st, uint8_t *buf, uint32_t cap, uint32_t *len) {
     uint32_t n;
-    tpp_can_drv_pass(st);
+    if (st->count == 0u) tpp_can_drv_pass_inner(st);  /* a unit that waits is handed over first: a pass would look at the next frame, and the room is not yet free */
     *len = 0;
     if (st->count == 0u) return TPP_LINK_OK;
     memcpy(&n, len_at(st, st->head), sizeof n);
@@ -41,5 +42,6 @@ int32_t tpp_can_drv_take(tpp_link_can_state *st, uint8_t *buf, uint32_t cap, uin
     *len = n;
     st->head = (st->head + 1u) % st->hand;
     st->count--;
+    st->fresh = 0;
     return TPP_LINK_OK;
 }

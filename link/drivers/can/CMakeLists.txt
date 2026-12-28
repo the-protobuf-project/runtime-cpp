@@ -31,6 +31,7 @@ if(TPP_BUILD_TESTS)
   # A write that the port refuses: a scripted port for each case (refused_test.cc and refused_fc_test.cc define the port functions themselves, so they link no simulated bus), and
   # the simulated bus with a transmit queue that stays full.
   tpp_link_host_test(can_refused_test refused_test.cc tpp_link_can tpp_link)
+  tpp_link_host_test(can_handover_order_test handover_order_test.cc tpp_link_can tpp_link)
   tpp_link_host_test(can_refused_fc_test refused_fc_test.cc tpp_link_can tpp_link)
   tpp_link_host_test(can_refused_bus_test refused_bus_test.cc tpp_link_can tpp_link_can_sim tpp_link)
   tpp_link_host_test(can_handover_measure_test handover_measure_test.cc tpp_link_can tpp_link_can_sim tpp_link)

@@ -21,6 +21,8 @@ int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o);
 
 /** One pass at the time of the port: takes the port's events, runs the timers and hands the port the next frame when it has none. */
 void tpp_can_drv_pass(tpp_link_can_state *st);
+/** The pass of offer and take: as tpp_can_drv_pass, but it never gives up waiting for Link to take a unit that filled the hand-over (hand.c). */
+void tpp_can_drv_pass_inner(tpp_link_can_state *st);
 
 /** The time the driver next needs a pass (a timer, STmin, a recovery), UINT64_MAX when none. */
 uint64_t tpp_can_drv_due(const tpp_link_can_state *st);

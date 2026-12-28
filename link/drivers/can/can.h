@@ -2,7 +2,9 @@
  * @file can.h
  * The CAN driver (spec.md section 4.8, api.md section 7.4): one link between two nodes of one CAN bus over a CAN port (link/platforms/stacks/can/can.h). Connect opens the
  * port by name and owns it; Use borrows a port the caller opened. The unit is one packet and its CRC trailer, one ISO-TP message; the facts are BOUNDARIES and ORDERED.
- * Not run on a real controller: only on the simulated bus. The caller gives the state (tpp_link_can_state), a buffer of TPP_LINK_CAN_BUFFER_H(unit, H) bytes and the two identifiers.
+ * A unit that fills the hand-over is taken by Link before the binding looks at the next frame (the step of the conn: events, pump, events); a Link that does not take it is waited for two passes,
+ * then the next first frame is answered with OVFLW (CAN_RX_FULL). A write that the port refuses is offered again for WOULD_BLOCK (N_As and N_Ar run from the first offer), ends the transfer for IO and for
+ * UNSUPPORTED (counted CAN_N_AS or CAN_N_AR). Not run on a real controller: only on the simulated bus and over the test-only UDP frame port (link/platforms/stacks/can/udp). The caller gives the state (tpp_link_can_state), a buffer of TPP_LINK_CAN_BUFFER_H(unit, H) bytes and the two identifiers.
  */
 #ifndef TPP_LINK_DRIVERS_CAN_CAN_H_
 #define TPP_LINK_DRIVERS_CAN_CAN_H_
@@ -40,6 +42,7 @@ typedef struct tpp_link_can_state {
     uint8_t flags, up, up_event, down_event;  /* TPP_CAN_F_* of the frames; the transport is up; an UP or a DOWN to report */
     uint8_t inflight, fc_pending, fc_wait, peer_seen;  /* a frame is with the port; an FC to send; the FC is with the port; a frame of the peer came since bus-off */
     uint8_t fc[3], bus_off, passive, has_held;  /* the FC to send; the port is in bus-off; error passive; a data frame is held (below) */
+    uint8_t fresh;                     /* 1: a unit filled the hand-over and Link was not asked yet; 2, 3: passes that waited for it (two at most); 0: none */
     tpp_isotp_frame held;              /* the data frame that the port refused with WOULD_BLOCK: offered again at every pass until it is taken or the transfer ends */
 } tpp_link_can_state;
 

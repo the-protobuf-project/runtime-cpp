@@ -7,7 +7,7 @@
 #include "link/drivers/can/engine.h"
 #include "tpp/link/codes.h"
 
-enum { kRecoverMinMs = 1000, kRecoverMaxMs = 60000 };
+enum { kRecoverMinMs = 1000, kRecoverMaxMs = 60000, kLooks = 2 };
 
 int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) {
     const int fd = (o->flags & TPP_CAN_F_FD) != 0u;
@@ -117,27 +117,44 @@ static void timers(tpp_link_can_state *st, uint64_t now) {
     }
 }
 
-void tpp_can_drv_pass(tpp_link_can_state *st) {
+/**
+ * What a pass does: the events of the port, the timers and the next frame. A unit that filled the hand-over (fresh) is waited for: no frame is looked at until Link has taken
+ * it (tpp_can_drv_take), so that the next first frame finds the room (spec.md 4.8, Receiver: where Link takes each unit before the binding handles the next frame, H is 1).
+ * look is 1 for the pass of the events hook (the step's own looks): it waits for kLooks passes only, the two of a step (events, pump, events), and then gives up, so that a
+ * Link that does not take is answered as the room says (an FF with OVFLW). The passes inside offer and take do not count and never read while a unit waits.
+ */
+static void pass(tpp_link_can_state *st, int look) {
     const uint64_t now = tpp_can_now_ms(st->port);
     tpp_can_event e;
-    while (tpp_can_next(st->port, &e) == 1) {
+    int hold = st->fresh != 0u;
+    if (hold && look) {
+        if (st->fresh > kLooks) st->fresh = 0u;
+        else st->fresh++;
+        hold = st->fresh != 0u;
+    }
+    while (!hold && tpp_can_next(st->port, &e) == 1) {
         if (e.kind == TPP_CAN_EV_FRAME) on_frame(st, now, &e.frame);
         else if (e.kind == TPP_CAN_EV_SENT) on_sent(st, now, &e);
         else if (e.kind == TPP_CAN_EV_STATE) on_state(st, now, e.state);
         else if (e.kind == TPP_CAN_EV_OVERRUN) st->ctr.rx_overrun += e.count != 0u ? e.count : 1u;
+        if (st->fresh == 1u) break;  /* a unit just filled the hand-over: Link takes it before the next frame is looked at */
     }
     timers(st, now);
     tpp_can_drv_out(st, now);
 }
 
+void tpp_can_drv_pass(tpp_link_can_state *st) { pass(st, 1); }
+
+void tpp_can_drv_pass_inner(tpp_link_can_state *st) { pass(st, 0); }
+
 int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t len) {
-    tpp_can_drv_pass(st);
+    tpp_can_drv_pass_inner(st);
     if (len == 0u || len > st->unit) return TPP_LINK_E_INVALID_ARGUMENT;
     if (!st->up) return TPP_LINK_E_BAD_STATE;
     if (!tpp_isotp_tx_idle(&st->tx)) return TPP_LINK_E_WOULD_BLOCK;
     memcpy(st->txbuf, unit, len);
     const int32_t rc = tpp_isotp_tx_start(&st->tx, st->txbuf, len);
-    tpp_can_drv_pass(st);
+    tpp_can_drv_pass_inner(st);
     return rc;
 }
 

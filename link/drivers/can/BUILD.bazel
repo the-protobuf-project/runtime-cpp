@@ -123,6 +123,7 @@ tpp_cc_test(
         ],
     )
     for name in [
+        "handover_order_test",
         "refused_fc_test",
         "refused_test",
     ]
