@@ -12,10 +12,16 @@ menu "Thermometer example"
 
         config LINK_EXAMPLE_TRANSPORT_UDP
             bool "UDP over Wi-Fi (station)"
+
+        config LINK_EXAMPLE_TRANSPORT_USB
+            bool "Serial over the chip's USB socket"
+            help
+                The computer sees a serial port. The console must be elsewhere (sdkconfig.usb): its text would be mixed with the frames.
     endchoice
 
     config LINK_EXAMPLE_C
         bool "Build the C twin of the program (main_c.c) instead of main.cpp"
+        depends on !LINK_EXAMPLE_TRANSPORT_USB
         default n
 
     config LINK_EXAMPLE_NAME

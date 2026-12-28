@@ -1,5 +1,5 @@
 // The thermometer device on an ESP32-S3: the application of examples/thermometer/device.hpp, the same source that the host program runs, over the transport that
-// Kconfig picked (menu "Thermometer example"): Bluetooth by default, advertising a name, or UDP over Wi-Fi. The line that calls the factory is the only
+// Kconfig picked (menu "Thermometer example"): Bluetooth by default, advertising a name, UDP over Wi-Fi, or serial over the chip's USB socket. The line that calls the factory is the only
 // one that names a transport. It compiles and links for the ESP32-S3 and has never run on a device. The memory is static and constant-initialised.
 #include <cstdint>
 #include <cstdio>
@@ -9,6 +9,9 @@
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
 #include "link/drivers/udp/udp.hpp"
 #include "wifi.h"
+#elif CONFIG_LINK_EXAMPLE_TRANSPORT_USB
+#include "board.h"
+#include "link/drivers/serial/serial.hpp"
 #else
 #include "link/drivers/bluetooth/bluetooth.hpp"
 #endif
@@ -20,7 +23,11 @@ namespace {
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_BLUETOOTH
 constinit tpp::link::bluetooth::Memory<> g_bluetooth;  // the binding's bytes: before the Storage, which ends first
 #endif
+#if CONFIG_LINK_EXAMPLE_TRANSPORT_USB
+constinit tpp::link::Storage<thermometer::kLineLimits> g_storage;
+#else
 constinit tpp::link::Storage<thermometer::kLimits> g_storage;
+#endif
 
 }  // namespace
 
@@ -29,6 +36,9 @@ extern "C" void app_main(void) {
   if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000)) return;
   auto made = tpp::link::udp::Connect(g_storage, CONFIG_LINK_EXAMPLE_PEER, thermometer::kConfig,
                                       tpp::link::udp::Options{.bind_port = static_cast<std::uint16_t>(CONFIG_LINK_EXAMPLE_PORT)});
+#elif CONFIG_LINK_EXAMPLE_TRANSPORT_USB
+  tpp_board_entropy_enable();  // no radio here: the nonce needs another source
+  auto made = tpp::link::serial::Connect(g_storage, "usb", thermometer::kConfig);
 #else
   auto made = tpp::link::bluetooth::Connect(g_storage, g_bluetooth, CONFIG_LINK_EXAMPLE_NAME, thermometer::kConfig);
 #endif

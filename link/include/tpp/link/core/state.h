@@ -175,7 +175,7 @@ enum { TPP_LINK_BUDGET = 576, TPP_LINK_BUDGET_WITH_COUNTERS = 716, TPP_LINK_BUDG
 /** The same budgets for a build without streaming (spec.md section 13). */
 enum { TPP_LINK_BUDGET = 512, TPP_LINK_BUDGET_WITH_COUNTERS = 652, TPP_LINK_BUDGET_SMALL = 352, TPP_LINK_BUDGET_SMALL_WITH_COUNTERS = 492 };
 #endif
-/** What security adds to the budgets. */ enum { TPP_LINK_BUDGET_SECURITY = TPP_LINK_SECURITY ? 256 : 0 }; /**< added by security: spec.md 10.9 says about 230, docs/security.md section 7 counts */
+/** What security adds to the budgets (the sums below go through 0u: C++26 refuses arithmetic between two enumeration types). */ enum { TPP_LINK_BUDGET_SECURITY = TPP_LINK_SECURITY ? 256 : 0 }; /**< added by security: spec.md 10.9 says about 230, docs/security.md section 7 counts */
 
 #if UINTPTR_MAX == 0xFFFFFFFFu
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot) == 16 && sizeof(tpp_link_tx_slot) == 24 &&
@@ -184,14 +184,14 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_session) == 76 && sizeof(tpp_link_kept) == (TPP_LINK_STREAMING ? 72 : 64) && sizeof(tpp_link_decoder) == 8,
                        "a fixed part of the state changed its size on 32 bits");
 #if TPP_LINK_COUNTERS
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET_WITH_COUNTERS + TPP_LINK_BUDGET_SECURITY,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET_WITH_COUNTERS + 0u + TPP_LINK_BUDGET_SECURITY,
                        "the default state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_WITH_COUNTERS)");
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL_WITH_COUNTERS + TPP_LINK_BUDGET_SECURITY,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL_WITH_COUNTERS + 0u + TPP_LINK_BUDGET_SECURITY,
                        "the small-device state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_SMALL_WITH_COUNTERS)");
 #else
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET + TPP_LINK_BUDGET_SECURITY,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET + 0u + TPP_LINK_BUDGET_SECURITY,
                        "the default state is over the budget of spec.md section 13 (TPP_LINK_BUDGET)");
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL + TPP_LINK_BUDGET_SECURITY,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL + 0u + TPP_LINK_BUDGET_SECURITY,
                        "the small-device state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_SMALL)");
 #endif
 #endif

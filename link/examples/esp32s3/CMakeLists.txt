@@ -3,6 +3,7 @@ cmake_minimum_required(VERSION 3.16)
 # Link component of the board, which these lines add before project(). It compiles and links; it has never run on a device.
 # Defaults: Bluetooth (NimBLE, the peripheral advertises LINK_EXAMPLE_NAME). The alternatives are chosen by Kconfig ("Thermometer example" in menuconfig):
 #   UDP over Wi-Fi: idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" set-target esp32s3 build   (set the SSID, the password and the peer in menuconfig)
+#   serial over the chip's USB socket: the same with "sdkconfig.defaults;sdkconfig.usb"
 #   the C twin of main.cpp (main_c.c): add sdkconfig.c to that list; it takes the same transport choice.
 get_filename_component(tpp_root "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE) # the repository: runtime-cpp
 list(APPEND EXTRA_COMPONENT_DIRS "${tpp_root}/link/platforms/boards/esp32s3/tpp_link")

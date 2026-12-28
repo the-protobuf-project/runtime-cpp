@@ -28,7 +28,7 @@ menu "Link (The Protobuf Project)"
             bootloader_random_enable itself. The board then never refuses. The promise is yours, not the board's.
             Without a radio, call tpp_board_entropy_enable() instead and leave this off.
 
-    comment "UARTs of the board (tpp_board_uarts, opened by name \"uart<N>\"); a pin of -1 is not used"
+    comment "UARTs of the board (tpp_board_uarts, opened by name \"uart<N>\"); a pin of -1 is not used. The chip's USB socket is \"usb\""
 
     config TPP_LINK_UART0
         bool "List UART0 (the console's by default: only if the console is elsewhere)"
@@ -123,6 +123,7 @@ menu "Link (The Protobuf Project)"
         default 5
         help
             An adopted UART's event queue belongs to the application, so tpp_uart_wait sleeps in slices of this length (rounded up to a tick).
+            The USB line ("usb") looks for a wake at the same interval; a byte that arrives ends its sleep at once.
 
     comment "Core options: they change the size of the link state, so the C++ layer and the application see the same values"
 
