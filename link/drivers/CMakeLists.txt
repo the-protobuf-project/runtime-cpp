@@ -73,3 +73,4 @@ elseif(TPP_BUILD_TESTS AND NOT GTest_FOUND)
 endif()
 add_subdirectory(bluetooth) # the Bluetooth driver and its tests (peripheral role), with a CMakeLists.txt of its own
 add_subdirectory(can) # the CAN binding (ISO-TP) and its tests over the simulated bus of link/platforms/stacks/can
+add_subdirectory(mqtt) # the MQTT 5 binding, its rules and its tests (a scripted client port, and a broker program when TPP_MQTT_BROKER names one)
