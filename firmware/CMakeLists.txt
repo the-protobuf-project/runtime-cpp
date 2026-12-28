@@ -51,7 +51,7 @@ add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/counts.
 target_sources(tpp_firmware PRIVATE src/app_c.cpp src/app_c_parts.cpp src/app_c_settings.cpp) # the C interface, tpp/firmware/app.h
 target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/pin_memory.cpp src/runner_claim.cpp src/store.cpp)
 target_sources(tpp_firmware PRIVATE src/pin_desk_analog.cpp src/settings.cpp src/settings_change.cpp src/settings_wire.cpp src/write_budget.cpp) # the analog and PWM pins of commands, the settings
-target_sources(tpp_firmware PRIVATE src/fade.cpp src/kept.cpp src/transport.cpp) # smooth colours, values that come back after a power cut, USB or Bluetooth
+target_sources(tpp_firmware PRIVATE src/fade.cpp src/holds.cpp src/kept.cpp src/transport.cpp) # smooth colours, hold times, values that come back after a power cut, USB or Bluetooth
 target_include_directories(tpp_firmware PUBLIC include "${TPP_REPO_ROOT}")
 target_compile_features(tpp_firmware PUBLIC cxx_std_20)
 target_compile_options(tpp_firmware PRIVATE -fno-exceptions -fno-rtti)
@@ -60,6 +60,12 @@ if(TARGET tpp_link_os)
   target_link_libraries(tpp_firmware PUBLIC tpp_link_os) # the OS port of the board of the build (host: posix)
 endif()
 add_library(tpp::firmware ALIAS tpp_firmware)
+if(TPP_LINK_SECURITY) # Link's own protection: the crypto interface over Mbed TLS (crypto/), and the key of the project when it has one
+  add_subdirectory(crypto)
+  if(TARGET tpp_firmware_crypto)
+    target_link_libraries(tpp_firmware PUBLIC tpp_firmware_crypto)
+  endif()
+endif()
 
 # The standard device service (device/): sources that a project compiles itself, because they need the project's generated messages (gen/nanopb) and Link table (gen/link).
 add_library(tpp_firmware_device INTERFACE)

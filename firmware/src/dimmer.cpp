@@ -5,7 +5,9 @@ namespace tpp::fw {
 
 int32_t Dimmer::set(std::uint32_t value) {
   if (value > kFull) return TPP_LINK_E_INVALID_ARGUMENT;  // the caller's mistake: status() stays, the part is not faulty
-  return apply(value);
+  const int32_t rc = apply(value);
+  if (rc == TPP_LINK_OK) ++writes_;
+  return rc;
 }
 
 int32_t Dimmer::apply(std::uint32_t value) {

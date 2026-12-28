@@ -29,6 +29,7 @@ struct Wire {
   Active active = Active::High;  ///< The level that means "on" (output) or "pressed" (input); parts take it from here.
   std::uint8_t safe;   ///< The level (0 or 1) an output has at Boot, in Safe, and after the link was lost for safe_after. An input ignores it.
   bool needs_link;     ///< True for an output that must not stay away from its safe level when the link is lost (a relay, a heater). The LED of Blink is not.
+  std::uint32_t max_hold_ms = 0;  ///< The longest time in ms that an output may be away from its safe level without a new write of the application; then it goes there (holds.hpp). 0: no limit.
 };
 
 /// The line of the part called name, or null (an empty or unknown name, a null table).
