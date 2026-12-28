@@ -1,12 +1,17 @@
 # The thermometer on an ESP32-S3
 
 The device of [`examples/thermometer/device.hpp`](../thermometer/device.hpp) as an ESP-IDF project: the C++ program `main/main.cpp`, its C twin `main_c.c`, and the
-UDP variant's Wi-Fi bring-up `wifi.c`. The board's component is [`tpp_link`](../../platforms/boards/esp32s3/tpp_link). Bluetooth (NimBLE, peripheral) is the default;
+UDP variant's Wi-Fi bring-up `wifi.c`. The serial variant over the chip's own USB socket has no C twin. The board's component is [`tpp_link`](../../platforms/boards/esp32s3/tpp_link). Bluetooth (NimBLE, peripheral) is the default;
 the name it advertises is `CONFIG_LINK_EXAMPLE_NAME` (`tpp-thermometer`).
 
-**What has run.** The Bluetooth variant of the C++ program ran once on a board: an ESP32-S3 (8 MB of flash) with ESP-IDF 6.1.0 and a Pixel 9 Pro on Android 17,
-on 2026-12-28. It connected, published readings and answered the interval call. What was not run: the C twin, the UDP variant, a run of minutes, a restart with a bond,
-and anything on iOS. This file says what that first run changed.
+**What has run.** As of 2026-12-28, two variants have run on an ESP32-S3:
+
+- **Bluetooth**, the C++ program, once: an ESP32-S3 (8 MB of flash) with ESP-IDF 6.1.0 and a Pixel 9 Pro on Android 17. It connected, published readings and answered
+  the interval call.
+- **Serial over the chip's USB socket**, the C++ program with `thermometer_app` as the program of the computer. The commit that added it (49c7cab) says: "run on an
+  ESP32-S3 rev v0.2 on 2026-12-28: 4 runs, 203 calls each, 2.7 ms on average and 9 ms at most, 138 readings, no gap".
+
+What has **not** run: UDP over Wi-Fi, the C twin, a run of minutes, a restart with a bond, and anything on iOS. This file says what the first Bluetooth run changed.
 
 ## Build
 
@@ -17,9 +22,11 @@ cd link/examples/esp32s3
 idf.py set-target esp32s3 build                        # Bluetooth, C++
 idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.c" set-target esp32s3 build      # Bluetooth, C
 idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" set-target esp32s3 build    # UDP over Wi-Fi (set the SSID in menuconfig)
+idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.usb" set-target esp32s3 build    # serial over the chip's USB socket (C++ only; the console stays on UART0)
 ```
 
-`link/platforms/boards/esp32s3/build.sh` builds these four, offline, into a folder outside the repository.
+`link/platforms/boards/esp32s3/build.sh` builds these five (the ELF files), offline, into a folder outside the repository. It makes no image: the image step of ESP-IDF 6.1
+needs the Python module `esptool` of version 5 in the Python of ESP-IDF's environment, and this machine's has none (`build.sh` does not call it).
 
 ## Storage (NVS)
 

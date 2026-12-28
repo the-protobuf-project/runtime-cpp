@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 # The thermometer device on an ESP32-S3: the application of link/examples/thermometer/device.hpp (the source that the host program runs too) over the
-# Link component of the board, which these lines add before project(). It compiles and links, and ran once on a board; README.md of this folder says what is known.
+# Link component of the board, which these lines add before project(). It compiles and links; Bluetooth and USB serial have run on a board, UDP over Wi-Fi has not yet (README.md of this folder).
 # Defaults: Bluetooth (NimBLE, the peripheral advertises LINK_EXAMPLE_NAME). The alternatives are chosen by Kconfig ("Thermometer example" in menuconfig):
 #   UDP over Wi-Fi: idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" set-target esp32s3 build   (set the SSID, the password and the peer in menuconfig)
 #   serial over the chip's USB socket: the same with "sdkconfig.defaults;sdkconfig.usb"

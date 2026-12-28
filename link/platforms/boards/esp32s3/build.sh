@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds every build-test project and example of the ESP32-S3 board with ESP-IDF, offline, and ends with a table of what each image holds.
 #   usage: build.sh OUTPUT_DIRECTORY        (outside the repository; one folder per project, each with its own sdkconfig and log)
-# Projects: the thermometer of link/examples/esp32s3 over Bluetooth (NimBLE) and over UDP (Wi-Fi), each in C++ and in C, and the build-test projects of this board
-# (examples/cpp, examples/c) and the starter device in C (link/examples/starter/esp32s3) and in C++ (link/examples/starter/cpp/esp32s3), each over Bluetooth and over UDP. They compile and link; none of them was flashed or run. Nothing is downloaded, installed or written outside OUTPUT_DIRECTORY.
+# Projects: the thermometer of link/examples/esp32s3 over Bluetooth (NimBLE) and over UDP (Wi-Fi), each in C++ and in C, and over the chip's USB socket (serial, C++ only), and the build-test projects of this board
+# (examples/cpp, examples/c) and the starter device in C (link/examples/starter/esp32s3) and in C++ (link/examples/starter/cpp/esp32s3), each over Bluetooth and over UDP. They compile and link; this script flashes and runs nothing (what has run on a board is in link/examples/esp32s3/README.md). Nothing is downloaded, installed or written outside OUTPUT_DIRECTORY.
 # Environment (no default is a path of a machine; a missing tool ends the script with status 3 and its name):
 #   TPP_IDF_PATH      the ESP-IDF directory (v6; it holds tools/cmake/project.cmake); read only, IDF_PATH is set to it
 #   TPP_IDF_PYTHON    the python of ESP-IDF's environment (kconfgen, idf_component_manager and the rest of its requirements)
@@ -62,7 +62,7 @@ find_nanopb() {
 
 # shellcheck disable=SC2154 # tpp_repo is set by build_common.sh
 ex="$tpp_repo/link/examples/esp32s3" test_projects="$tpp_repo/link/platforms/boards/esp32s3/examples" starter="$tpp_repo/link/examples/starter/esp32s3" starter_cpp="$tpp_repo/link/examples/starter/cpp/esp32s3"
-# NAME|PROJECT_DIRECTORY|the defaults files of its configuration, in the order of the comment of that project's CMakeLists.txt (Bluetooth is the default; UDP and C are added).
+# NAME|PROJECT_DIRECTORY|the defaults files of its configuration, in the order of the comment of that project's CMakeLists.txt (Bluetooth is the default; UDP, USB and C are added; the C twin has no USB variant).
 while IFS='|' read -r name proj defaults; do
   if [ "${name#starter-}" != "$name" ] && ! find_nanopb; then tpp_fail_row "$name"; continue; fi   # the starter rows read the folder from TPP_NANOPB_DIR (nanopb.cmake)
   # shellcheck disable=SC2086 # the defaults are a short list of file names without spaces
@@ -72,6 +72,7 @@ thermometer-bluetooth-cpp|$ex|sdkconfig.defaults
 thermometer-bluetooth-c|$ex|sdkconfig.defaults sdkconfig.c
 thermometer-udp-cpp|$ex|sdkconfig.defaults sdkconfig.udp
 thermometer-udp-c|$ex|sdkconfig.defaults sdkconfig.udp sdkconfig.c
+thermometer-usb-cpp|$ex|sdkconfig.defaults sdkconfig.usb
 build-test-cpp|$test_projects/cpp|sdkconfig.defaults
 build-test-c|$test_projects/c|sdkconfig.defaults
 starter-bluetooth-c|$starter|sdkconfig.defaults

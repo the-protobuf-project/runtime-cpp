@@ -3,8 +3,8 @@
 How to port the platform layer of Link to a board that is not here yet. It is for someone who has a fourth board and wants the application source of
 [`link/examples/thermometer`](../examples/thermometer/device.hpp) to run on it unchanged.
 
-> **Status: draft.** Four boards have a folder: `host` (a computer), `esp32s3`, `pico2w` and `nrf52840dk`. **Nothing has run on hardware.** The three boards
-> compile and link; what ran is on a computer and in QEMU. The [table](#what-was-verified) says which.
+> **Status: draft.** Four boards have a folder: `host` (a computer), `esp32s3`, `pico2w` and `nrf52840dk`. Only the `esp32s3` has run anything on hardware: Bluetooth and serial over its USB socket. The other
+> two boards compile and link; what else ran is on a computer and in QEMU. The [table](#what-was-verified) says which.
 
 ## The three parts
 
@@ -284,16 +284,17 @@ Two more that the code relies on: a port's calls never block (a wait aside), and
 `host` was run on macOS only; Linux was not run. Four words are used, and they mean this:
 
 - **tests ran**: a test of the repository ran and passed.
+- **ran on a board**: the thermometer of `examples/esp32s3` ran on an ESP32-S3 with that transport (`examples/esp32s3/README.md` holds the record).
 - **compiles only**: compiled and linked; nothing has run on hardware.
 - **not built**.
 - **not supported**: the code answers `UNSUPPORTED`.
 
-**Nothing has run on hardware.** Not on an ESP32-S3, a Pico 2 W or an nRF52840 DK.
+On hardware, Bluetooth (with a Pixel 9 Pro on Android 17) and serial over the chip's USB socket have run on an ESP32-S3. UDP over Wi-Fi has not yet, and nothing has run on a Pico 2 W or an nRF52840 DK.
 
 | Board | UDP | Serial | Bluetooth |
 | --- | --- | --- | --- |
 | `host` (macOS) | tests ran | tests ran (a pty) | not supported (the binding is tested with a fake stack) |
-| `esp32s3` (ESP-IDF 6.1.0) | compiles only | compiles only | compiles only |
+| `esp32s3` (ESP-IDF 6.1.0) | compiles only (not yet run on a board) | USB socket: ran on a board; UART pins: compiles only | ran on a board (Pixel 9 Pro, Android 17) |
 | `pico2w` (Pico SDK 2.3.1, FreeRTOS-Kernel V11.3.3) | compiles only (optional target) | compiles only | compiles only (optional target) |
 | `nrf52840dk` (Zephyr 4.5.1) | not supported | compiles only | compiles only, without pairing |
 

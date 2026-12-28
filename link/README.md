@@ -212,16 +212,16 @@ On the ESP32-S3, over Bluetooth, which is the default of [`examples/esp32s3/main
 ```
 
 The build chooses the board, never the application. Three boards have a folder next to the computer: an ESP32-S3 (ESP-IDF), a Raspberry Pi Pico 2 W (Pico SDK with
-FreeRTOS) and a Nordic nRF52840 DK (Zephyr). **Nothing has run on hardware.** What each transport got, on each board:
+FreeRTOS) and a Nordic nRF52840 DK (Zephyr). Only the ESP32-S3 has run anything on hardware: Bluetooth (with a Pixel 9 Pro on Android 17) and serial over the chip's USB socket; UDP over Wi-Fi has not yet, and nothing has run on a Pico 2 W or an nRF52840 DK. What each transport got, on each board:
 
 | Board | UDP | Serial | Bluetooth |
 | --- | --- | --- | --- |
 | host (run on macOS only; Linux not run) | tests ran | tests ran (a pty) | not supported (the binding is tested with a fake stack) |
-| esp32s3 (ESP-IDF 6.1.0) | compiles only | compiles only | compiles only |
+| esp32s3 (ESP-IDF 6.1.0) | compiles only (not yet run on a board) | USB socket: ran on a board; UART pins: compiles only | ran on a board (Pixel 9 Pro, Android 17) |
 | pico2w (Pico SDK 2.3.1, FreeRTOS-Kernel V11.3.3) | compiles only (optional target) | compiles only | compiles only (optional target) |
 | nrf52840dk (Zephyr 4.5.1) | not supported | compiles only | compiles only, without pairing |
 
-"Tests ran" means a test of the repository ran and passed. "Compiles only" means compiled and linked. The nRF52840 DK build has no SMP, so `encrypted` answers
+"Tests ran" means a test of the repository ran and passed. "Ran on a board" means the thermometer of `examples/esp32s3` ran on an ESP32-S3 with that transport (the record is in that folder's README.md). "Compiles only" means compiled and linked. The nRF52840 DK build has no SMP, so `encrypted` answers
 `UNSUPPORTED` there. The operating system ports: posix tests ran; freertos tests ran in QEMU (`mps2-an385`) and its ESP-IDF flavour compiles only; zephyr tests ran in QEMU (`qemu_cortex_m3`).
 Arduino on ESP32 and PlatformIO are not built.
 
