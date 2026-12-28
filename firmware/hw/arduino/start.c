@@ -13,8 +13,9 @@
  * NEW_VERSION_FOUND reads answer IO as well. A person who gives the values up erases the partition with the flash tool.
  *
  * The line. The libraries of this core are built with the console of ESP-IDF on UART0. Three things write there: the messages of ESP-IDF (esp_log), the ROM's own print
- * and printf. The first two go to the second channel of the ROM's print only, which is the USB port when there is one; printf goes nowhere: use Serial, which is the USB
- * port in this build. What this cannot stop: the lines of the ROM and the bootloader before the program, and the report of a panic, after which the chip restarts.
+ * and printf. The first two now go only to the second channel of the ROM's print, which is closed until a sketch calls Serial.setDebugOutput(true): then it is the USB
+ * port. printf goes nowhere: use Serial, which is the USB port in this build. What this cannot stop: the lines of the ROM and the bootloader before the program, and the
+ * report of a panic, after which the chip restarts.
  */
 #include <stdbool.h>
 #include <stdio.h>
