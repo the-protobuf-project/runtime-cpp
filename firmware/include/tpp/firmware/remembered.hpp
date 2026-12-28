@@ -28,8 +28,19 @@ class Remembered final {
   Remembered& operator=(const Remembered&) = delete;  ///< Not assignable.
 
   /// Reads the flash, once, before the application starts: the generated base calls it. Damaged bytes, another size and another shape are no value.
-  void load(Runner& runner) {
+  /// counts is false on a device with a claim and no kept owner: what the flash has is then nobody's (follow).
+  void load(Runner& runner, bool counts = true) {
     runner_ = &runner;
+    follow(counts);
+  }
+  /// The claim changed (Claim::on_remembered): lets go of the value and of a write that waits. With counts the flash is read again. Without, get() is false until the next
+  /// keep(), which holds in memory only: nothing goes to the flash until the device has a kept owner.
+  void follow(bool counts) {
+    if (runner_ == nullptr) return;
+    kept_.drop(*runner_);
+    counts_ = counts;
+    there_ = false;
+    if (!counts) return;
     Bytes found{};
     std::uint32_t shape = 0;
     there_ = kept_.load(found);
@@ -57,16 +68,16 @@ class Remembered final {
     Bytes bytes{};
     std::memcpy(bytes.data(), &shape_, kHead);
     std::memcpy(bytes.data() + kHead, &value_, sizeof(T));
-    kept_.keep(*runner_, bytes);
+    if (counts_) kept_.keep(*runner_, bytes);
   }
   /// Forgets it: get() says false at once, and there is none after the next start. Written by the same rule.
   void forget() {
     if (runner_ == nullptr) return;
     there_ = false;
-    kept_.forget(*runner_);
+    if (counts_) kept_.forget(*runner_);
   }
   /// True while the newest change is not in the flash yet: a power cut now brings back what was there before it.
-  bool waiting() const { return kept_.waiting(); }
+  bool waiting() const { return kept_.waiting() || (!counts_ && there_); }
 
  private:
   Kept<Bytes> kept_;           ///< The flash.
@@ -74,6 +85,7 @@ class Remembered final {
   Runner* runner_ = nullptr;   ///< The runner, from load() on.
   T value_{};                  ///< The newest value.
   bool there_ = false;         ///< There is one.
+  bool counts_ = true;         ///< The flash is this owner's.
 };
 
 }  // namespace tpp::fw

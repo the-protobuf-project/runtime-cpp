@@ -51,6 +51,8 @@ target_sources(firmware_app_c_settings_test PRIVATE app_c_settings_owner.c)
 
 tpp_firmware_test(remembered_test)  # the message Remembered of a product, with an owner in C
 target_sources(firmware_remembered_test PRIVATE app_c_remembered_owner.c)
+tpp_firmware_test(claim_remembered_test)  # and the claim: a factory reset erases them
+target_sources(firmware_claim_remembered_test PRIVATE app_c_remembered_owner.c)
 
 foreach(t store_test claim_test claim_store_test claim_hold_test)  # the store and the claim
   tpp_firmware_test(${t})

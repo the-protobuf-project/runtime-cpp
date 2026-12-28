@@ -2,6 +2,7 @@
 // values of other versions give the defaults and say so.
 #include <array>
 #include <cstring>
+#include <utility>
 
 #include "gtest/gtest.h"
 #include "tpp/firmware/store.hpp"
@@ -159,6 +160,24 @@ TEST(Store, AnUnknownRecordFormatIsIgnoredAndKept) {
   EXPECT_EQ(s.load(300, out).found, Found::Newer);
   EXPECT_EQ(s.failures(), 0u);
   EXPECT_TRUE(sim::store_has(300));
+}
+
+TEST(Store, ARangeOfKeysIsFoundAndErasedAndItsNeighboursStay) {
+  sim::reset();
+  Store s;
+  for (const std::uint32_t key : {999u, 1000u, 1999u, 2000u}) ASSERT_TRUE(s.save_u32(key, key).ok());
+  std::uint32_t key = 0;
+  EXPECT_EQ(tpp_hw_store_next(1001, 1999, &key), TPP_LINK_OK);
+  EXPECT_EQ(key, 1999u);
+  EXPECT_EQ(tpp_hw_store_next(1001, 1998, &key), TPP_LINK_E_NOT_FOUND);
+  for (const auto& [first, last] : {std::pair{0u, 5u}, std::pair{6u, 5u}, std::pair{1u, 65536u}}) EXPECT_EQ(tpp_hw_store_next(first, last, &key), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(s.look_range(1000, 1999), Found::Value);
+  EXPECT_TRUE(s.erase_range(1000, 1999).ok() && s.erase_range(1000, 1999).ok());
+  EXPECT_EQ(s.look_range(1000, 1999), Found::Nothing);
+  EXPECT_TRUE(sim::store_has(999) && sim::store_has(2000));
+  sim::store_refuse(TPP_LINK_E_IO);
+  EXPECT_EQ(s.look_range(1000, 1999), Found::Failed);
+  EXPECT_FALSE(s.erase_range(1000, 1999).ok());
 }
 
 TEST(Store, AnEqualValueIsNotWrittenAndALargeOneIsRefused) {

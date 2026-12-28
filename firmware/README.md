@@ -113,17 +113,20 @@ its power at every flash step. On the ESP32-S3 it is NVS; the library never eras
 project's proto and loads it before `started()`. `get(value)` is false when there is none, `keep(value)` holds from now on, `forget()` erases. It is a `Kept<T>`, so the flash is written once the
 value stood still for 2 s and at most once in 10 s: **a power cut in the first seconds after `keep()` can lose the change.** In front of the value stands a number for the shape of its type. A stored value of
 another shape or size, or a damaged one, is ignored: `get()` is false. At most 230 bytes, no heap. The value is stored as it lies in memory, so it belongs to one chip and one compiler, as every
-value in that flash does. The rules of a field (`buf.validate`) are not checked by `keep()`. A factory reset does not erase these values: like every key of an application they are its own to clear.
+value in that flash does. The rules of a field (`buf.validate`) are not checked by `keep()`. **With the claim they belong to the owner:** a factory reset
+and a new claim erase them (below). Without the claim nothing erases them but `forget()`.
 
 **The claim** (`Claim`, `ServeClaim`; off unless the program calls `Runner::claim_by`). A device that nobody has claimed waits in `Unclaimed` with its outputs safe and serves only the
 command `claim`; every other method gets `FAILED_PRECONDITION`. In Safe it is the same: with no owner only the claim is answered, it is taken, and the device stays in Safe. A claim over any transport stores the owner flag and the device goes on to LinkWait; a second claim is
-answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) is a **factory reset**: it erases the settings with their secrets, then the hold time, then the flag, and restarts. So a power loss
-leaves an owned device with default settings, and never a device with no owner and the secrets of the last one. If the settings cannot be erased, nothing changes and the device keeps its owner.
+answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) is a **factory reset**: it erases the settings with their secrets, then every remembered value, then the hold time, then the flag, and restarts.
+So a power loss leaves an owned device with default settings, and never a device with no owner and the secrets of the last one. "Every remembered value" is every key from 1000 to 1999 that the store
+has, so those of fields that this firmware does not know any more go too. A value that waited for its write is dropped and `get()` is false. If the settings cannot be erased, nothing changes and the device keeps its owner.
 **A claim always starts clean**, because an owner can get lost in other ways too (a damaged flag). The claim first reads the flag again: a device whose store failed only at the start keeps its owner and
-answers ALREADY_EXISTS. When it cannot be read then either, nothing is erased and the claim is "not kept". Otherwise it erases the settings and the hold time, and then it writes the flag. When old settings are there and cannot be erased, the claim is refused with INTERNAL, "old settings not
-erased". Until the flag is in the store, every setting has its default, for the application too, and a write or a reset answers FAILED_PRECONDITION, "the claim is not kept". While Unclaimed the
+answers ALREADY_EXISTS. When it cannot be read then either, nothing is erased and the claim is "not kept". Otherwise it erases the settings, the hold time and the remembered values, and then it writes the flag. When some of them are there and cannot be erased, the claim is refused with INTERNAL, "old settings not
+erased". Until the flag is in the store, every setting has its default, for the application too, and a write or a reset answers FAILED_PRECONDITION, "the claim is not kept". A remembered value holds in memory only until then,
+and a claim that is kept starts with none. While Unclaimed the
 application does not run: no `started()`, alarm, posted record, button or `settings_changed()`. No
-limit of writes applies. The keys of an application (from `kFirstAppKey` on) are not erased: they are its own to clear. "Erased" is what the store does: NVS marks a value as gone, and someone
+limit of writes applies. The other keys of an application (from `kFirstAppKey` on, without 1000 to 1999) are not erased: they are its own to clear. "Erased" is what the store does: NVS marks a value as gone, and someone
 who reads the flash chip may still find the old bytes. For the hold: when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
 next restart, the device runs with the defaults, and the reply says so; another `claim` tries again. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
 calls later. Protection needs a secret and an encrypted link: see "Encryption". It is off unless a project turns it on.
@@ -205,7 +208,7 @@ Its test is `examples/kinds` of the firmware repository, over a pseudo-terminal.
 | `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
 
 `tpp/hw_analog.h` has the analog functions: `tpp_hw_adc_read_mv`, `tpp_hw_pwm_setup`, `tpp_hw_pwm_write`, and `tpp_hw_pwm_stop`, which gives a channel back.
-`tpp/hw_store.h` has the store: `tpp_hw_store_get`, `tpp_hw_store_put`, `tpp_hw_store_erase`. A chip that has no store can leave it out: a program that uses no `Store` never calls it.
+`tpp/hw_store.h` has the store: `tpp_hw_store_get`, `tpp_hw_store_put`, `tpp_hw_store_erase`, and `tpp_hw_store_next`, which finds the keys that have a value. A chip that has no store can leave it out: a program that uses no `Store` never calls it.
 
 Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, identity, update.
 

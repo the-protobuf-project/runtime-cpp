@@ -41,6 +41,16 @@ void Claim::keep() {
   hold_read_ = false;
   hold_ = 0;
   wiped_(false);
+  remembered_(true);
+}
+
+Found Claim::clean() {
+  for (const std::uint32_t key : {static_cast<std::uint32_t>(kKeySettings), static_cast<std::uint32_t>(kKeyClaimHold)}) {
+    if (store_.erase(key).ok()) continue;
+    if (const Found left = store_.look(key); left != Found::Nothing) return left;
+  }
+  if (store_.erase_range(kFirstRememberedKey, kLastRememberedKey).ok()) return Found::Nothing;
+  return store_.look_range(kFirstRememberedKey, kLastRememberedKey);
 }
 
 ClaimResult Claim::claim() {
@@ -53,15 +63,10 @@ ClaimResult Claim::claim() {
   if (flag == Found::Newer) return ClaimResult::Foreign;
   claimed_ = claimed_ || flag == Found::Failed;
   if (flag == Found::Failed) return ClaimResult::NotKept;  // there may be an owner: nothing is erased, and the device runs with the defaults
-  for (const std::uint32_t key : {static_cast<std::uint32_t>(kKeySettings), static_cast<std::uint32_t>(kKeyClaimHold)}) {
-    if (store_.erase(key).ok()) continue;
-    const Found left = store_.look(key);
-    if (left == Found::Nothing) continue;
-    if (left == Found::Value) return ClaimResult::NotClean;
-    claimed_ = true;  // nobody can say what is there: no flag is written, so the next claim erases it
-    return ClaimResult::NotKept;
-  }
+  const Found left = clean();
+  if (left == Found::Value) return ClaimResult::NotClean;
   claimed_ = true;
+  if (left != Found::Nothing) return ClaimResult::NotKept;  // nobody can say what is there: no flag is written, so the next claim erases it
   if (!store_.save(kKeyOwner, {&kOwned, 1}).ok()) return ClaimResult::NotKept;
   keep();
   return ClaimResult::Claimed;
@@ -104,13 +109,15 @@ void Claim::pressed(bool down, std::uint64_t now) { due_ = down ? now + hold_ms(
 bool Claim::give_up() {
   due_ = UINT64_MAX;
   if (!store_.erase(kKeySettings).ok()) return false;
-  if (!forget_hold_ms().ok() || !store_.erase(kKeyOwner).ok()) {
+  if (!store_.erase_range(kFirstRememberedKey, kLastRememberedKey).ok() || !forget_hold_ms().ok() || !store_.erase(kKeyOwner).ok()) {
     wiped_(true);
     kept_ = claimed_ && store_.look(kKeyOwner) == Found::Value;  // else a restart may find no owner: nothing may be written until a claim is kept
+    remembered_(kept_);
     return false;
   }
   claimed_ = kept_ = false;
   owner_ = Found::Nothing;
+  remembered_(false);  // a value that waited is not written any more
   return true;
 }
 

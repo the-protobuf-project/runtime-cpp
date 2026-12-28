@@ -26,6 +26,12 @@ void KeptBytes::forget(Runner& runner) {
   later(runner);
 }
 
+void KeptBytes::drop(Runner& runner) {
+  if (alarm_ != 0) (void)runner.cancel(alarm_);
+  alarm_ = 0;
+  there_ = waiting_ = false;
+}
+
 void KeptBytes::later(Runner& runner) {
   waiting_ = true;
   if (alarm_ != 0) (void)runner.cancel(alarm_);

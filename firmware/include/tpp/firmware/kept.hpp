@@ -25,6 +25,8 @@ class KeptBytes {
 
   /// Forgets the value: after the next start there is none. Written by the same rule.
   void forget(Runner& runner);
+  /// Lets go of the value and of a write that waits, and leaves the flash alone: somebody else erased it, or it does not count any more.
+  void drop(Runner& runner);
   /// True while the newest change is not in the flash yet: a power loss now brings back the value before it.
   bool waiting() const { return waiting_; }
 
