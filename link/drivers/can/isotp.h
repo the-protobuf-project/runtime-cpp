@@ -160,7 +160,7 @@ int tpp_isotp_rx_busy(const tpp_isotp_rx *rx);
 typedef struct tpp_isotp_tx {
     tpp_isotp_split sp;                /* the split of the unit under way */
     tpp_isotp_counters *ctr;           /* the counters (shared with the receiver) */
-    uint64_t t_ms;                     /* when the timer N_As or N_Bs runs from; or, in the state SEND_CF, the time the next CF may go */
+    uint64_t t_ms, cf_at_ms;           /* when N_As or N_Bs runs from, or the time the next CF may go; when the last CF was confirmed (UINT64_MAX: none): STmin counts from it, across a block */
     uint32_t cfs_left_in_block;        /* the CFs the FC announced and that are not yet sent (0 with bs 0: all) */
     uint8_t state, bs, stmin, waits;   /* idle, ready, sending, waiting for the port or for an FC; the FC's BS and STmin; the consecutive WAITs */
     uint8_t last, first, fd, txdl;     /* the frame at the port is the last of the unit, is the first; the format and TX_DL of this link */

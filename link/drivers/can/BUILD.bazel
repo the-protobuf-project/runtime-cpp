@@ -66,6 +66,22 @@ sh_test(
     tags = ["external"],
 )
 
+# The rules of spec.md 4.8 that need time or a port, on the engine of the driver with no Link above it (can_raw.hpp): STmin across a block boundary.
+tpp_cc_test(
+    name = "stmin_test",
+    size = "small",
+    srcs = [
+        "can_raw.hpp",
+        "engine.h",
+        "stmin_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link:headers",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
 # Two links over the simulated bus: a session, a publish, a call and a long message, as classic and as FD frames.
 tpp_cc_test(
     name = "session_test",

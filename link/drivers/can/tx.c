@@ -23,7 +23,7 @@ int32_t tpp_isotp_tx_init(tpp_isotp_tx *tx, int fd, uint32_t txdl, tpp_isotp_cou
     tx->ctr = ctr;
     tx->fd = fd ? 1u : 0u;
     tx->txdl = (uint8_t)txdl;
-    tx->t_ms = UINT64_MAX;
+    tx->t_ms = tx->cf_at_ms = UINT64_MAX;
     return TPP_LINK_OK;
 }
 
@@ -42,6 +42,7 @@ int32_t tpp_isotp_tx_start(tpp_isotp_tx *tx, const uint8_t *unit, uint32_t len) 
     tx->state = kReady;
     tx->waits = tx->bs = tx->stmin = 0;
     tx->cfs_left_in_block = 0;
+    tx->cf_at_ms = UINT64_MAX;
     return TPP_LINK_OK;
 }
 
@@ -62,6 +63,7 @@ int tpp_isotp_tx_sent(tpp_isotp_tx *tx, uint64_t now_ms) {
         tpp_isotp_tx_abort(tx);
         return 1;
     }
+    if (!tx->first) tx->cf_at_ms = now_ms;
     if (tx->first || (tx->bs != 0u && --tx->cfs_left_in_block == 0u)) {  /* after the FF, or the last CF of a block: the next FC decides */
         tx->first = 0;
         tx->state = kWaitFc;
@@ -101,6 +103,10 @@ void tpp_isotp_tx_fc(tpp_isotp_tx *tx, uint64_t now_ms, const uint8_t *d, uint32
             tx->stmin = st;
             tx->cfs_left_in_block = bs;
             tx->state = kReady;
+            if (tx->cf_at_ms != UINT64_MAX && now_ms < tx->cf_at_ms + st) {  /* STmin holds across a block: from the last CF, and at once when it has passed */
+                tx->state = kPause;
+                tx->t_ms = tx->cf_at_ms + st;
+            }
             break;
         case TPP_ISOTP_FC_WAIT: tx->t_ms = now_ms; break;
         case TPP_ISOTP_FC_BAD: break;
