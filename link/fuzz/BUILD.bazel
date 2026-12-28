@@ -8,6 +8,7 @@ the *_driver_test targets run each for a few seconds as ordinary tests, also und
 
 load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_fuzz_test")
 load(":drivers.bzl", "fuzz_driver")
+load(":mqtt.bzl", "mqtt_fuzz")
 load(":reassembly.bzl", "REASSEMBLY_HDRS", "REASSEMBLY_SRCS")
 
 package(default_visibility = ["//visibility:private"])
@@ -144,3 +145,6 @@ fuzz_driver(
         ":reassembly_checks",
     ],
 )
+
+# The MQTT 5 codec of the minimal client: the checks, the libFuzzer target and the standalone driver with its corpus (mqtt.bzl).
+mqtt_fuzz()
