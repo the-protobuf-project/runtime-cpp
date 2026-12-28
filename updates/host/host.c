@@ -40,7 +40,7 @@ int32_t tpp_updates_host_use(tpp_updates_host *h, struct tpp_link *link, const t
     if (rc == TPP_LINK_OK) rc = updates_link_on_publish_update_event(&h->svc, on_event, h);
     if (rc != TPP_LINK_OK) return rc;
     h->link = link, h->io = *io, h->used = 1u;
-    return TPP_UPDATES_OK;
+    return io->step(io->user, &h->now); /* the first step takes the clock: every wait is a time from now */
 }
 
 tpp_updates_host_notes tpp_updates_host_notes_get(const tpp_updates_host *h) { return h->notes; }
