@@ -10,6 +10,8 @@
 #include <Arduino.h>
 
 #include <cstdint>
+#include <cstring>
+#include <type_traits>
 
 extern "C" {
 #include "internal.h"
@@ -60,8 +62,10 @@ void tpp_idf_watch_stop(uint32_t pin) {
 
 /** tpp_hw_pin_watch over attachInterruptArg: see tpp/hw.h. */
 int32_t tpp_hw_pin_watch(uint32_t pin, tpp_hw_edge edge, uint32_t what, tpp_hw_post_fn post, void *ctx) {
-  const int when = edge == TPP_HW_EDGE_RISING ? RISING : edge == TPP_HW_EDGE_FALLING ? FALLING : edge == TPP_HW_EDGE_BOTH ? CHANGE : DISABLED;
-  if (!tpp_idf_pin_valid(pin) || (when == DISABLED && edge != TPP_HW_EDGE_NONE) || (when != DISABLED && post == nullptr)) return TPP_LINK_E_INVALID_ARGUMENT;
+  std::underlying_type_t<tpp_hw_edge> asked = 0;  // a caller in C can pass any number, and C++ may not read such an enum
+  std::memcpy(&asked, &edge, sizeof asked);
+  const int when = asked == TPP_HW_EDGE_RISING ? RISING : asked == TPP_HW_EDGE_FALLING ? FALLING : asked == TPP_HW_EDGE_BOTH ? CHANGE : DISABLED;
+  if (!tpp_idf_pin_valid(pin) || (when == DISABLED && asked != TPP_HW_EDGE_NONE) || (when != DISABLED && post == nullptr)) return TPP_LINK_E_INVALID_ARGUMENT;
   if (!tpp_idf_pin_is_input(pin)) return TPP_LINK_E_BAD_STATE;
   tpp_idf_watch_stop(pin);  // no interrupt while the new watch is put together
   if (when == DISABLED) return TPP_LINK_OK;
