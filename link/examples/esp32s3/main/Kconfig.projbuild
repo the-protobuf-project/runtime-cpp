@@ -30,7 +30,7 @@ menu "Thermometer example"
         default "tpp-thermometer"
 
     config LINK_EXAMPLE_WIFI_OWN
-        bool "Wi-Fi: the device makes the network itself (no router; set the peer to 192.168.4.2:4001)"
+        bool "Wi-Fi: the device makes the network itself (no router; the app is its first client, on port 4001)"
         depends on LINK_EXAMPLE_TRANSPORT_UDP && !LINK_EXAMPLE_C
         default n
 

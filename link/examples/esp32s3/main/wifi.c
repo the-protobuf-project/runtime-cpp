@@ -6,6 +6,7 @@
 
 #include "esp_event.h"
 #include "esp_netif.h"
+#include "esp_system.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
@@ -43,23 +44,31 @@ static esp_err_t start_storage(void) {
     return err;
 }
 
-/* Prints the address that the network of the device gave to its client: the app is expected at the peer address of the configuration. */
+static _Atomic uint32_t g_client; /* the address of the first client, in network order; 0: none yet */
+
+/* Keeps the address that the network of the device gave to its first client: the app runs there. */
 static void on_client(void *arg, esp_event_base_t base, int32_t id, void *data) {
     (void)arg;
     (void)base;
     if (id == IP_EVENT_ASSIGNED_IP_TO_CLIENT) {
         const ip_event_assigned_ip_to_client_t *client = (const ip_event_assigned_ip_to_client_t *)data;
         printf("wifi: a client joined and has the address " IPSTR "\n", IP2STR(&client->ip));
+        if (g_client == 0u) {
+            g_client = client->ip.addr;
+        } else if (g_client != client->ip.addr) {
+            printf("wifi: another address than the first client had: starting again\n"); /* the peer of the link is fixed when it is made */
+            esp_restart();
+        }
     }
 }
 
-bool example_wifi_own(const char *ssid, const char *password) {
+bool example_wifi_own(const char *ssid, const char *password, char *address, size_t size) {
     wifi_config_t cfg;
     memset(&cfg, 0, sizeof cfg);
     strlcpy((char *)cfg.ap.ssid, ssid, sizeof cfg.ap.ssid);
     strlcpy((char *)cfg.ap.password, password, sizeof cfg.ap.password);
     cfg.ap.channel = 6;
-    cfg.ap.max_connection = 1; /* the first client gets 192.168.4.2 */
+    cfg.ap.max_connection = 1;
     cfg.ap.authmode = WIFI_AUTH_WPA2_PSK;
     if (ssid[0] == '\0' || strlen(password) < 8u) {
         printf("wifi: a network of its own needs a name and a password of at least 8 characters\n");
@@ -76,7 +85,10 @@ bool example_wifi_own(const char *ssid, const char *password) {
     if (err == ESP_OK) err = esp_wifi_set_config(WIFI_IF_AP, &cfg);
     if (err == ESP_OK) err = esp_wifi_start();
     printf("wifi: own network \"%s\": %s\n", ssid, esp_err_to_name(err));
-    return err == ESP_OK;
+    if (err != ESP_OK) return false;
+    while (g_client == 0u) vTaskDelay(pdMS_TO_TICKS(50)); /* the link needs the address of the app */
+    const esp_ip4_addr_t client = {.addr = g_client};
+    return esp_ip4addr_ntoa(&client, address, (int)size) != NULL;
 }
 
 /* Every step of the bring-up, in order; the first failure ends it. */

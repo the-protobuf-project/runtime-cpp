@@ -6,6 +6,7 @@
 #define TPP_LINK_EXAMPLES_ESP32S3_MAIN_WIFI_H_
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -19,10 +20,11 @@ extern "C" {
 bool example_wifi_start(const char *ssid, const char *password, uint32_t timeout_ms);
 
 /**
- * Starts a Wi-Fi network of the device's own (WPA2, one client, no router needed): the device is 192.168.4.1 and the client gets 192.168.4.2. False for an
- * empty name, a password below 8 characters and a refusal of ESP-IDF. Call it once, in place of example_wifi_start.
+ * Starts a Wi-Fi network of the device's own (WPA2, one client, no router needed; the device is 192.168.4.1), waits for the first client and writes its
+ * address ("a.b.c.d", at least 16 bytes) to address: the app runs there. A later client with another address restarts the device. False for an empty name, a
+ * password below 8 characters and a refusal of ESP-IDF. Call it once, in place of example_wifi_start.
  */
-bool example_wifi_own(const char *ssid, const char *password);
+bool example_wifi_own(const char *ssid, const char *password, char *address, size_t size);
 
 #ifdef __cplusplus
 }
