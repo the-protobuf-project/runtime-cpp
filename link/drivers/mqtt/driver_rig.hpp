@@ -62,6 +62,8 @@ struct Dev : Wire {
     mem.assign((tpp_link_conn_memory_size(&app.cfg) + 7U) / 8U + 1U, 0U);
     rc = tpp_link_mqtt_device_connect(&conn, &link, id, &opt, &app.cfg, mem.data(), static_cast<std::uint32_t>(mem.size() * 8));
   }
+  /// Closes the conn while the port still exists: the close sends the DISCONNECT through it, and the base class would close it after the port was destroyed.
+  ~Dev() { tpp_link_conn_close(&conn); }
   /// Runs passes until the device is up: CONNACK with the Receive Maximum rm, the SUBACK; true when the UP event came.
   bool BringUp(std::int32_t rm = 10, std::uint32_t max_packet = 0) {
     tpp_link_conn_event e;

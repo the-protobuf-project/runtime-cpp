@@ -130,6 +130,22 @@ static int32_t check_stream(const tpp_link_config *cfg, tpp_link_kept *out) {
     return TPP_LINK_OK;
 }
 
+#if TPP_LINK_TRACE
+/** The fields ABI 1.4 appended, read only when the struct of the caller covers them: the hook, its context and the mask (the groups that exist), reserved3 (zero). */
+static int32_t check_trace(const tpp_link_config *cfg, tpp_link_kept *out) {
+    if (!TPP_LINK_HAS(cfg, tpp_link_config, reserved3)) {
+        return TPP_LINK_OK;
+    }
+    if (cfg->reserved3 != 0u || (cfg->trace_mask & ~(uint32_t)TPP_LINK_TRACE_ALL) != 0u) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    out->on_trace = cfg->on_trace;
+    out->trace_user = cfg->trace_user;
+    out->trace_mask = (uint8_t)cfg->trace_mask;
+    return TPP_LINK_OK;
+}
+#endif
+
 int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint32_t *mtu) {
     int32_t rc;
     if (cfg == NULL || out == NULL || mtu == NULL) {
@@ -150,6 +166,11 @@ int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint3
     if (rc == TPP_LINK_OK) {
         rc = check_stream(cfg, out);
     }
+#if TPP_LINK_TRACE
+    if (rc == TPP_LINK_OK) {
+        rc = check_trace(cfg, out);
+    }
+#endif
     if (rc != TPP_LINK_OK || tpp_link_cfg_mtu(out, cfg->mtu) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }

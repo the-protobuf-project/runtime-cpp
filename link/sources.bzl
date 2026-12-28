@@ -82,6 +82,11 @@ LINK_IO_HDRS = _core([
     "timers",
 ], ".h")
 
+# Events (the callbacks) and call tracing (trace.c is empty without --//link:trace=true).
+LINK_EVENTS_SRCS = ["src/tpp/link/core/" + n + ".c" for n in ["events", "trace"]]
+
+LINK_EVENTS_HDRS = ["src/tpp/link/core/" + n + ".h" for n in ["events", "trace"]]
+
 # Link's own protection (spec.md sections 3.7 and 10): built with --//link:security=true; every file is empty without it.
 LINK_SECURITY_SRCS = ["src/tpp/link/security/" + n + ".c" for n in [
     "handshake",
