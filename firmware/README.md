@@ -32,7 +32,7 @@ Link stands beside: the runner owns a `tpp::link::Connection`, pumps it and wait
 include/tpp/hw.h               layer 2 (C11)
 include/tpp/firmware/api.h     #define TPP_FW_API 1: the number of the interface
 include/tpp/firmware.hpp       the one header an application includes
-include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, wiring, retained, hook
+include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, holds, wiring, retained, hook
 src/                           the non-template code
 device/                        the standard device service, compiled in a project (it needs the generated messages)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
@@ -83,7 +83,11 @@ The life without the claim: six states; Safe is left only by a restart. With the
 
 **Safe values.** `Runner::boot()` is the first act of a device: every output of the wiring table is set up **at its safe level, in one action**, before a part or the
 application runs, and one that the chip refuses does not stop the others. Safe does the same and keeps it. After the link has been lost for `safe_after` (5 s), the outputs that **need the link** go to their safe level and stay
-there until the application sets them again; one that it switches on while there is no link goes back after the same time. A link that the program closes itself is a lost link too: LinkLost, `safe_after`, `link_lost()`, counted once.
+there until the application sets them again; one that it switches on while there is no link goes back after the same time.
+**The hold time** (`max_hold_ms` in the wiring, `holds.hpp`): an output that is away from its safe level goes there when the application has not written it for that long. The link does not matter, nor the
+life state, nor a full alarm table. A repeated write of the same value starts the time again; a refused write does not. When the chip refuses the safe level, the runner tries again every second. For an
+`RgbLed` that a `Glow` moves, the write is the call of `to()` or `breathe()`; the frames are none, so a breath that nobody asks for again ends. The end can come late by the longest handler, and early
+by the handler that wrote. A handler that never returns is ended by the watchdog (8 s), and `boot()` then makes the outputs safe. So a hold time under 1 s is no safety bound. A link that the program closes itself is a lost link too: LinkLost, `safe_after`, `link_lost()`, counted once.
 
 **Commanded pins after a crash.** A panic can restart the processor and leave the pads as they are, so a pin that a command had driven would stay on. The commanded outputs and
 their safe levels are therefore noted in the retained block (bytes 44 to 63, with a check value), and `boot()` puts them safe before anything else. A damaged note means no pin.
@@ -125,7 +129,7 @@ Unclaimed: outputs safe, no application, the settings give their defaults. With 
 every other command gets FAILED_PRECONDITION. Install the newer firmware again, or hold the button: that is the factory reset. In Safe the button does nothing, as on every device.
 
 **Parts.** `AnalogSensor` (one ADC pin, millivolts), `Dimmer` (one PWM pin, 0 to 1000 per mille, 10 Hz to 40 kHz; also a motor driver's enable pin), `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
-**Wiring** is a table of `tpp::fw::Wire{part, pin, role, active, safe, needs_link}` (`active` defaults to High; `Button{wire, pull, debounce_ms}`).
+**Wiring** is a table of `tpp::fw::Wire{part, pin, role, active, safe, needs_link, max_hold_ms}` (`active` defaults to High, `max_hold_ms` to 0, no limit; `Button{wire, pull, debounce_ms}`).
 
 **The order of an entry.** `app.wire(runner)` (wiring and parts, no link), `runner.boot(now)` (every output at its safe level), then the link is opened, `app.bind(conn, runner)`, `runner.start(now)`, `runner.run()`. `start()` boots by itself if `boot()` was not called, and never boots twice. If the link cannot be opened, the outputs stay safe. **If `wire()` fails, call `runner.boot(now)` anyway and stop there**: it puts every output of the table at its safe level.
 
@@ -177,7 +181,7 @@ Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, id
 ## Smooth colours
 
 `RgbLed::show(Colour)` shows a colour. `FromHsv(hue, saturation, brightness, full)` makes one from the numbers of a colour wheel. `Glow` (`tpp/firmware/fade.hpp`) makes it change smoothly: `glow.to(runner, colour, ms)` and `glow.breathe(runner, low, high, period, ms)`.
-It sends 40 frames a second while the colour changes and none when it stands still. A program that shows what a peer told it calls `runner().check_peer(true)` in `started()`: then
+It sends 40 frames a second while the colour changes and none when it stands still. After the library made the LED safe (the hold time, a lost link with `needs_link`) it sends none until the next call. A program that shows what a peer told it calls `runner().check_peer(true)` in `started()`: then
 `link_lost()` also comes when the peer is gone without a word.
 
 ## Adding a part
@@ -187,7 +191,8 @@ A part is one class on top of `tpp/hw.h`; it knows no runner and no Link. The pa
    every refusal. Write it in `hw/sim/` (a state a test can set, and a line in the action log) and in `hw/esp-idf/`; add the framework component to `REQUIRES` in
    `boards/esp32s3/tpp_firmware/CMakeLists.txt`.
 2. **The part.** `include/tpp/firmware/NAME.hpp` and `src/NAME.cpp`, class `final : public Part`, built from a `Wire` (`constexpr explicit NAME(const Wire&)`). Give it
-   `start()`. If its safe state is more than a pin level, give it `make_safe()`, `away_from_safe()` and `needs_link()` as `Dimmer` does. A sensor has no safe state: say
+   `start()`. If its safe state is more than a pin level, give it `make_safe()`, `away_from_safe()` and `needs_link()` as `Dimmer` does.
+   Every output gives `max_hold_ms()`, `writes()` (only the application's writes that worked) and `at_safe()`: the runner enforces the hold time with them. A sensor has no safe state: say
    what it shows when it cannot read. Add it to `firmware.hpp` and the `.cpp` to `add_library(tpp_firmware ...)`.
 3. **The wiring.** If it needs a new `Role`, add it to `wiring.hpp`. The generator (`protoc-gen-firmware`) maps the `part:` word of firmware.yaml to the class: that is
    all an owner writes. Boards without the hw function answer `UNSUPPORTED` and the part is faulty, the device goes on.
@@ -256,7 +261,7 @@ What a sketch must know:
 ## Not in build 1
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
-- Hold time and `max_hold`; the state Updating.
+- A hold time for each write (`hold_ms` in a command); the state Updating.
 - A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
 
 ## What the tests are, and are not

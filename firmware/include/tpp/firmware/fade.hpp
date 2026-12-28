@@ -41,7 +41,8 @@ class Fade {
 
 /// Shows a Fade on an RgbLed: 40 frames a second while the colour changes, one alarm of the runner, and no alarm when it stands still. A frame that has the colour
 /// of the one before is not sent. Call it on the runner's task, after the start (in started(), a handler, an alarm).
-/// With needs_link, stop a breath in link_lost(): the next frame would light the LED again after the runner made it safe.
+/// For max_hold_ms the new write of the application is the call of to() or breathe(), also with the same colours. The frames are none: a breath that nobody asks for again ends
+/// at the safe colour. After the library made the LED safe (the hold time, a lost link with needs_link) no frame is sent until the next call, which starts from that colour.
 class Glow {
  public:
   static constexpr std::uint32_t kFrameMs = 25;    ///< Between two frames.
@@ -55,6 +56,8 @@ class Glow {
   void breathe(Runner& runner, Colour low, Colour high, std::uint32_t period, std::uint32_t ms);
 
  private:
+  /// What every new change does first: it is a new write for the hold time.
+  void begin(Runner& runner);
   /// Shows the colour of now and sets the alarm for the next frame if there is one. With no alarm free it shows the goal and stands still.
   void frame(Runner& runner);
 
