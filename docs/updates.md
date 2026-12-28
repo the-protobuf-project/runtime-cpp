@@ -29,7 +29,7 @@ with `TPP_MBEDTLS_DIR`. Without the variable the tests that need it are replaced
 | provider checks | RFC 8032 and FIPS 180 vectors through the crypto table | published values in the test |
 | service glue (`service_test`) | the generated device service over the core, through a memory pair with a seeded bad link | the calls of docs/updates/service.md |
 | host (`host_test`) | the C host against the device over the rig (loss, blackout, restart, cut session, slow core); every run ends with host and device in agreement | tests.md section 4 |
-| two processes (`examples/two_process_test.sh`) | a device program and a host program over UDP on 127.0.0.1: a host killed in the upload, a resume, a trial boot, a confirm, a revert | the public test key only |
+| two processes (`examples/two_process_test.sh`) | a device program and a host program over UDP on 127.0.0.1: a host killed in the upload, a resume, a trial boot, a confirm, a revert, then the device itself killed with SIGKILL (in an upload, and after ApplyUpdate) and started again | the public test key only |
 | C++ face (`face_test`) | scenarios 1, 6, 9 and 11 through `tpp::updates::Updates` and through the C updater, with a recorder of the calls to the platform | the same sequence of calls |
 | key check (`adaptors/check_keys_test`) | a table with a test key id (4294967280 and up) fails | the script's own cases |
 
