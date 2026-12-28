@@ -48,8 +48,10 @@ cc_binary(
     target_compatible_with = needs_features(["calls"]),
     deps = [
         ":thermometer_device",
+        "//link/drivers/mqtt:cpp",
         "//link/drivers/serial:cpp",
         "//link/drivers/udp:cpp",
+        "//link/platforms/stacks/mqtt/client",
     ],
 )
 

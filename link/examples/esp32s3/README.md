@@ -1,17 +1,25 @@
 # The thermometer on an ESP32-S3
 
 The device of [`examples/thermometer/device.hpp`](../thermometer/device.hpp) as an ESP-IDF project: the C++ program `main/main.cpp`, its C twin `main_c.c`, and the
-UDP variant's Wi-Fi bring-up `wifi.c`. The serial variant over the chip's own USB socket has no C twin. The board's component is [`tpp_link`](../../platforms/boards/esp32s3/tpp_link). Bluetooth (NimBLE, peripheral) is the default;
+Wi-Fi bring-up `wifi.c` of the UDP and MQTT variants (a station, or a network of the board's own). The serial variant over the chip's own USB socket and the MQTT variant have no C twin. The board's component is [`tpp_link`](../../platforms/boards/esp32s3/tpp_link). Bluetooth (NimBLE, peripheral) is the default;
 the name it advertises is `CONFIG_LINK_EXAMPLE_NAME` (`tpp-thermometer`).
 
-**What has run.** As of 2026-12-28, two variants have run on an ESP32-S3:
+**What has run.** As of 2026-12-28, three variants have run on an ESP32-S3 (quoted from the messages of the commits that say so):
 
 - **Bluetooth**, the C++ program, once: an ESP32-S3 (8 MB of flash) with ESP-IDF 6.1.0 and a Pixel 9 Pro on Android 17. It connected, published readings and answered
   the interval call.
 - **Serial over the chip's USB socket**, the C++ program with `thermometer_app` as the program of the computer. The commit that added it (49c7cab) says: "run on an
   ESP32-S3 rev v0.2 on 2026-12-28: 4 runs, 203 calls each, 2.7 ms on average and 9 ms at most, 138 readings, no gap".
 
-What has **not** run: UDP over Wi-Fi, the C twin, a run of minutes, a restart with a bond, and anything on iOS. This file says what the first Bluetooth run changed.
+- **UDP over Wi-Fi**, the C++ program with the board's own network (`LINK_EXAMPLE_WIFI_OWN`) and `thermometer_app` as the program of the computer. The commit that added it (6f80445)
+  says: "ESP32-S3 rev v0.2, 2026-12-28, by the board's log: 201 calls taken at 250 ms, one at 1000 ms, no reset. The output of the app was not kept." Before it, the peer was a fixed
+  192.168.4.2 and the Mac got .3, so no session opened; now the board takes the address of its first client as the peer. UDP through a router (the station) has not run.
+
+**MQTT** (`sdkconfig.mqtt`, Link's own small client over lwIP) is built, and it ran on the board far enough for the commit 15c49d3 to say: "on an ESP32-S3 every attempt sent too early
+and ended (seen on the board; a probe there showed getpeername 0 and send EINPROGRESS)". The client asks `tpp_sock_poll_out` now. No message says that a call over MQTT has completed on the board since,
+so none is claimed.
+
+What has **not** run: UDP through a router, MQTT calls, the C twin, a run of minutes, a restart with a bond, and anything on iOS. This file says what the first Bluetooth run changed.
 
 ## Build
 
@@ -25,7 +33,8 @@ idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.udp" set-target esp32
 idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.usb" set-target esp32s3 build    # serial over the chip's USB socket (C++ only; the console stays on UART0)
 ```
 
-`link/platforms/boards/esp32s3/build.sh` builds these five (the ELF files), offline, into a folder outside the repository. It makes no image: the image step of ESP-IDF 6.1
+`idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.mqtt" set-target esp32s3 build` is MQTT over Wi-Fi (C++ only; the broker is at the first client of the board's own network, or at `LINK_EXAMPLE_BROKER`).
+`LINK_EXAMPLE_WIFI_OWN` makes the board's network in the UDP and MQTT variants. `link/platforms/boards/esp32s3/build.sh` builds six of them (the ELF files), offline, into a folder outside the repository. It makes no image: the image step of ESP-IDF 6.1
 needs the Python module `esptool` of version 5 in the Python of ESP-IDF's environment, and this machine's has none (`build.sh` does not call it).
 
 ## Storage (NVS)

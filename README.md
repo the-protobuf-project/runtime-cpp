@@ -16,7 +16,7 @@ the bytes.
 
 > **Status: draft.** Nothing is released or published, and the API will change. It is
 > tested on macOS; the cross builds for Cortex-M4 and RISC-V compile, and three boards
-> compile and link, but **nothing has run on a real board yet**. The
+> compile and link; **only the ESP32-S3 has run anything on a real board** (Bluetooth, USB serial, UDP over Wi-Fi: see the table below). The
 > [table of what was verified](#one-source-a-computer-and-three-boards) says what each part got.
 
 ## What is here
@@ -378,12 +378,12 @@ On the ESP32-S3, over Bluetooth, which is the default of [`link/examples/esp32s3
 ```
 
 The build chooses the board, never the application. Three boards have a folder next to the computer: an ESP32-S3 (ESP-IDF), a Raspberry Pi Pico 2 W (Pico SDK with
-FreeRTOS) and a Nordic nRF52840 DK (Zephyr). Only the ESP32-S3 has run anything on hardware: Bluetooth (with a Pixel 9 Pro on Android 17) and serial over the chip's USB socket; UDP over Wi-Fi has not yet, and nothing has run on a Pico 2 W or an nRF52840 DK. What each transport got, on each board:
+FreeRTOS) and a Nordic nRF52840 DK (Zephyr). Only the ESP32-S3 has run anything on hardware: Bluetooth (with a Pixel 9 Pro on Android 17), serial over the chip's USB socket and UDP over Wi-Fi (the board's own network, a Mac as its client: "201 calls taken at 250 ms, one at 1000 ms, no reset", ESP32-S3 rev v0.2, 2026-12-28, by the board's log; the output of the app was not kept). The MQTT variant has started its connections on the board, but no call over it is recorded; nothing has run on a Pico 2 W or an nRF52840 DK. What each transport got, on each board:
 
 | Board | UDP | Serial | Bluetooth |
 | --- | --- | --- | --- |
 | host (run on macOS only; Linux not run) | tests ran | tests ran (a pty) | not supported (the binding is tested with a fake stack) |
-| esp32s3 (ESP-IDF 6.1.0) | compiles only (not yet run on a board) | USB socket: ran on a board; UART pins: compiles only | ran on a board (Pixel 9 Pro, Android 17) |
+| esp32s3 (ESP-IDF 6.1.0) | ran on a board (the board's own network) | USB socket: ran on a board; UART pins: compiles only | ran on a board (Pixel 9 Pro, Android 17) |
 | pico2w (Pico SDK 2.3.1, FreeRTOS-Kernel V11.3.3) | compiles only (optional target) | compiles only | compiles only (optional target) |
 | nrf52840dk (Zephyr 4.5.1) | not supported | compiles only | compiles only, without pairing |
 
@@ -467,14 +467,15 @@ the platform supplies in two functions (`tpp_link_critical_enter` and `_leave`; 
 
 `bazelisk test //...` runs the queue tests and the Bluetooth tests on both variants on a computer, and `--//link/drivers/shared:lock=true` forces the lock variant for every target.
 
-On a board, Link with its drivers, ports and board is part of an image that also holds ESP-IDF, FreeRTOS and the Bluetooth or Wi-Fi stack. The five images of the thermometer for the ESP32-S3 (measured on 2026-12-28 with the code of that day; the rows of the earlier measurement were smaller):
+On a board, Link with its drivers, ports and board is part of an image that also holds ESP-IDF, FreeRTOS and the Bluetooth or Wi-Fi stack. The six images of the thermometer for the ESP32-S3 (measured on 2026-12-28 with the code of that day, after the merge of the board's own Wi-Fi network and the MQTT variant; the rows of the earlier measurement were smaller):
 
 | Image of the thermometer, ESP-IDF 6.1.0 | Code and constants | Initialised data | Static RAM | Of which Link |
 | --- | --- | --- | --- | --- |
 | Bluetooth (NimBLE), C++ | 371,803 bytes | 91,312 bytes | 27,324 bytes | 26,610 bytes |
 | Bluetooth (NimBLE), C | 368,483 bytes | 91,196 bytes | 26,252 bytes | 28,071 bytes |
-| UDP over Wi-Fi, C++ | 640,044 bytes | 124,808 bytes | 41,040 bytes | 22,546 bytes |
-| UDP over Wi-Fi, C | 636,456 bytes | 124,708 bytes | 42,736 bytes | 23,860 bytes |
+| UDP over Wi-Fi, C++ | 640,052 bytes | 124,936 bytes | 41,040 bytes | 22,546 bytes |
+| UDP over Wi-Fi, C | 636,464 bytes | 124,836 bytes | 42,736 bytes | 23,860 bytes |
+| MQTT over Wi-Fi (Link's own client), C++ | 647,820 bytes | 125,160 bytes | 44,032 bytes | 29,632 bytes |
 | Serial over the USB socket, C++ | 160,783 bytes | 54,520 bytes | 19,152 bytes | 23,363 bytes |
 
 They are the projects of [`link/examples/esp32s3`](link/examples/esp32s3), built by [`build.sh`](link/platforms/boards/esp32s3/build.sh) of the ESP32-S3 board with ESP-IDF 6.1.0 and

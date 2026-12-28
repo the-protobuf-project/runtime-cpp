@@ -47,13 +47,11 @@ int tpp_mqtt_io_dial(const char *broker) {
 }
 
 int tpp_mqtt_io_done(int fd) {
-    char peer[128];
-    socklen_t n = (socklen_t)sizeof peer;
     int err = 0;
     socklen_t en = (socklen_t)sizeof err;
-    if (tpp_sock_getpeername(fd, (struct sockaddr *)peer, &n) == 0) return 1;
-    if (tpp_sock_getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &en) != 0 || err != 0) return -1;
-    return 0;
+    const int over = tpp_sock_poll_out(fd);
+    if (over == 0) return 0;
+    return over < 0 || tpp_sock_getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &en) != 0 || err != 0 ? -1 : 1;
 }
 
 int32_t tpp_mqtt_io_write(tpp_mqtt_client *c) {

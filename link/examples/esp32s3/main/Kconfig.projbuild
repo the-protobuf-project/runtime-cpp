@@ -11,7 +11,12 @@ menu "Thermometer example"
             depends on BT_NIMBLE_ENABLED
 
         config LINK_EXAMPLE_TRANSPORT_UDP
-            bool "UDP over Wi-Fi (station)"
+            bool "UDP over Wi-Fi"
+
+        config LINK_EXAMPLE_TRANSPORT_MQTT
+            bool "MQTT over Wi-Fi (Link's own small client)"
+            help
+                The broker runs at the first client of the device's own network, port 1883, or where LINK_EXAMPLE_BROKER says.
 
         config LINK_EXAMPLE_TRANSPORT_USB
             bool "Serial over the chip's USB socket"
@@ -21,7 +26,7 @@ menu "Thermometer example"
 
     config LINK_EXAMPLE_C
         bool "Build the C twin of the program (main_c.c) instead of main.cpp"
-        depends on !LINK_EXAMPLE_TRANSPORT_USB
+        depends on !LINK_EXAMPLE_TRANSPORT_USB && !LINK_EXAMPLE_TRANSPORT_MQTT
         default n
 
     config LINK_EXAMPLE_NAME
@@ -29,14 +34,24 @@ menu "Thermometer example"
         depends on LINK_EXAMPLE_TRANSPORT_BLUETOOTH
         default "tpp-thermometer"
 
+    config LINK_EXAMPLE_WIFI_OWN
+        bool "Wi-Fi: the device makes the network itself (no router; the app is its first client, on port 4001)"
+        depends on (LINK_EXAMPLE_TRANSPORT_UDP || LINK_EXAMPLE_TRANSPORT_MQTT) && !LINK_EXAMPLE_C
+        default n
+
+    config LINK_EXAMPLE_BROKER
+        string "MQTT: the broker, \"a.b.c.d:port\""
+        depends on LINK_EXAMPLE_TRANSPORT_MQTT && !LINK_EXAMPLE_WIFI_OWN
+        default "192.0.2.9:1883"
+
     config LINK_EXAMPLE_WIFI_SSID
-        string "Wi-Fi: SSID of the network to join (empty: the program does not start Wi-Fi)"
-        depends on LINK_EXAMPLE_TRANSPORT_UDP
+        string "Wi-Fi: SSID of the network to join or make (empty: the program does not start Wi-Fi)"
+        depends on LINK_EXAMPLE_TRANSPORT_UDP || LINK_EXAMPLE_TRANSPORT_MQTT
         default ""
 
     config LINK_EXAMPLE_WIFI_PASSWORD
         string "Wi-Fi: password (empty: an open network)"
-        depends on LINK_EXAMPLE_TRANSPORT_UDP
+        depends on LINK_EXAMPLE_TRANSPORT_UDP || LINK_EXAMPLE_TRANSPORT_MQTT
         default ""
         help
             Kept in sdkconfig of your build directory: do not commit it.

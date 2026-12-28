@@ -109,6 +109,19 @@ static inline int tpp_sock_poll(int fd, int timeout_ms) {
 }
 
 /**
+ * True (1) when fd can be written, or has an error to report; 0 when not yet; -1 when the call failed. It never waits. On a TCP socket whose non-blocking connect was
+ * started it says that the attempt is over: SO_ERROR then tells how. (getpeername does not: lwIP names the peer while the connection is still opening.)
+ */
+static inline int tpp_sock_poll_out(int fd) {
+    struct pollfd p;
+    p.fd = fd;
+    p.events = POLLOUT;
+    p.revents = 0;
+    const int n = poll(&p, 1, 0);
+    return n > 0 ? 1 : n;
+}
+
+/**
  * As tpp_sock_poll, and the wake of the application's signal (a tpp_os_signal, or NULL for none) ends the wait too: one poll on both descriptors, so a wake is met at
  * once (api.md section 7.2). Returns 1 when the socket is ready or the signal was woken (it is then taken out), 0 when the time came, -1 on a failure (the error in tpp_sock_errno()).
  */
