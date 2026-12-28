@@ -20,6 +20,8 @@ extern "C" {
 
 /** Result: done. Same number as TPP_LINK_OK. */
 #define TPP_UPDATES_OK 0
+/** Result: nothing can be taken now (no staging buffer is free); ask again after the next poll. As TPP_LINK_E_WOULD_BLOCK. */
+#define TPP_UPDATES_E_WOULD_BLOCK -1
 /** Result: an argument or a configuration is not valid. As TPP_LINK_E_INVALID_ARGUMENT. */
 #define TPP_UPDATES_E_INVALID_ARGUMENT -2
 /** Result: the call does not fit the state of the core, the slot or the boot. As TPP_LINK_E_BAD_STATE. */

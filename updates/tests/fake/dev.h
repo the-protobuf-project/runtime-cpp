@@ -16,6 +16,8 @@ extern "C" {
 
 /** The key_id of the RFC 8032 section 7.1 TEST 1 key in the key table of a fake device (a test key id: from 4294967280 up). */
 #define FAKE_KEY_ID 4294967280u
+/** A reason for fake_dev_restart that is no reset: the core and the fakes lose their RAM and the bootloader does not run (the program restarts itself, states.md section 4 rows 2, 8 and 14). */
+#define FAKE_RESTART_CORE_ONLY 0xFFu
 /** The most records that the hooks remember. */
 #define FAKE_MAX_RECORDS 128u
 

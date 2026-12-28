@@ -8,7 +8,10 @@ load(":defs.bzl", "updates_library", "updates_test")
 
 package(default_visibility = ["//updates:member"])
 
-exports_files(["skipped.sh"])
+exports_files([
+    "check.h",
+    "skipped.sh",
+])
 
 # The reader of the line format of updates/vectors, and the names of the reasons.
 updates_library(

@@ -32,6 +32,11 @@ The vector files are read from the link repository through the module `tpp_link`
 no label for them, so `tests/vectors.bzl` makes `@updates_vectors` with a symlink to each file; a module without the files makes those tests say SKIPPED. The pinned commit of `MODULE.bazel` is
 older than the folder `updates/vectors`, so a build without the override says SKIPPED until the pin is moved.
 
+## Size and stack
+
+`tools/size_report.sh updates cortex_m4` (the CI toolchain, GCC 13.2.1) gives 6,811 bytes of text for the whole core, 7,455 on cortex_m0plus and 8,615 on rv32imc; `tools/stack_report.sh --cross cortex_m4 updates` gives
+788 bytes for the deepest entry point (`tpp_updates_offer`), callbacks of the platform excluded. The budgets are in `updates/checks.conf` (8,192 and 10,240 bytes of text; 1,024 bytes of stack).
+
 ## Status
 
 See the table of work packages in [updates/README.md](../updates/README.md); each commit of the member says which acceptance line of plan.md section 2 it meets.

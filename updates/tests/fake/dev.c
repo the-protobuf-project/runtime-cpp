@@ -84,5 +84,5 @@ void fake_dev_restart(fake_dev *d, uint32_t reason) {
     fake_cut_restart(&d->cut);
     fake_slot_reset(&d->slot);
     d->h.awake = 0u;
-    fake_boot_reset(&d->boot, reason);
+    if (reason != FAKE_RESTART_CORE_ONLY) fake_boot_reset(&d->boot, reason);
 }

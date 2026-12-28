@@ -27,7 +27,7 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `crypto.h` | The function table of SHA-256 and the signature check, supplied by the application | yes |
 | `platform.h` | The function tables: boot, slot, store | yes |
 | `app.h` | Clock, hooks (precheck, health, keep awake, before reboot, on record), the confirm settings | yes |
-| `core.h` | The device core: memory size, init, start, poll, and the calls of the service | not yet |
+| `core.h` | The device core: memory size, init, start, poll, and the calls of the service (offer, upload, apply, confirm, revert, cancel, status, history) | yes; the generated service glue (`tpp_updates_attach`) is not built |
 
 ## Targets
 
@@ -42,6 +42,8 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `//updates/tests:fake`, `:fake_dev` | The fake flash, the power cut that numbers its operations, the fake store over them; the fake device: boot (three profiles), slot, clock, hooks. |
 | `//updates/tests:fake_test` | The three boot profiles through a trial (confirm, and a reset that reverts), the slot's rules, the flags that make mark_trial fail, a cut at a boot call. |
 | `//updates/tests:crypto_test` | The provider through the table: FIPS 180 SHA-256 (also in pieces of 1 KiB), RFC 8032 section 7.1 TEST 1 and 2, the answers of verify. |
+| `//updates/tests/scen:scen`, `:core_test`, `:calls_test` | The updater, the invariants of tests.md section 2 and the scenarios; every scenario on the ESP-IDF and MCUboot profiles; the calls one by one (repeats, refusals, history, floor). |
+| `//updates/tests/scen:powercut_test` | The power-cut suite of tests.md section 3: a cut at every durable operation in BEFORE, three TORN forms and AFTER, a restore and the invariants after each, the run to its end. |
 | `//updates/tests:openssl_crypto`, `:vec` | The test provider (SHA-256, Ed25519), and the reader of the vector files. |
 
 ## Status by work package (docs/updates/plan.md section 2)
@@ -52,5 +54,5 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | 2 | The manifest codec and the runner of manifest.vec | done: 314 of 314 cases (offer 306, fields 5, verify 3), none skipped |
 | 3 | The journal record, the fake flash and store, the cell tests, the runner of journal.vec | done: 271 of 271 cases (crc 8, read 215, effective 12, newer 16, newest 20); cell tests pass |
 | 4 | The fake slot, boot, clock, hooks; the OpenSSL test provider | done: fake slot, boot in three profiles (ESP-IDF rollback, MCUboot test swap, no trial), clock, hooks; SHA-256 (FIPS 180) and Ed25519 (RFC 8032 TEST 1 and 2) through the table |
-| 5 | The device core, the power-cut suite, size and stack | not yet |
+| 5 | The device core, the power-cut suite, size and stack | done for the core: states.md table, staging and credit, verification, apply, trial, confirm, history, restore table; 24,086 power-cut runs (32,520 cuts, 32,520 restores, 0 invariant failures); text 6,811 bytes on cortex_m4, deepest stack 788 bytes (offer); not built: scenario 12 (no resume capability in the slot table), the service glue |
 | 6 to 10 | The C host, the C++ face, Kotlin interop, the adaptors, Go and Rust | not started |
