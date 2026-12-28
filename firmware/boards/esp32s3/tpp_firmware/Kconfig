@@ -15,8 +15,9 @@ menu "Firmware (The Protobuf Project)"
         default y
         help
             Link refuses to make a nonce, and so never starts its handshake, unless Wi-Fi, Bluetooth or an entropy source is on. At boot the library
-            calls tpp_board_entropy_enable() (the entropy source of the SAR ADC). A program that starts Wi-Fi or Bluetooth, or uses the ADC or
-            I2S, must call tpp_board_entropy_disable() (board.h of tpp_link) before it does; turn this off for a program that does so from its first line,
+            calls tpp_board_entropy_enable() (the entropy source of the SAR ADC). A program that starts Wi-Fi or Bluetooth must call
+            tpp_hw_radio_starts() (tpp/hw_radio.h) just before; the generated entry for Bluetooth does. One that uses the ADC or I2S by itself must call
+            tpp_board_entropy_disable() (board.h of tpp_link) before it does. Turn this off for a program that does so from its first line,
             or that sets TPP_LINK_ENTROPY_ASSERTED.
 
 endmenu
