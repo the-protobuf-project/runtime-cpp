@@ -8,7 +8,7 @@
 #include "updates/tests/scen/runs.h"
 
 static scen S;
-static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only, max_steps, max_asked, stopped;
+static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only, max_steps, max_asked, stopped, rb_total, rb_ok;
 /** A run that reaches the bound on steps or on restarts counts as an invariant failure. After this many failures the suite stops: a broken core fails every run. */
 #define STOP_AFTER 100u
 
@@ -106,6 +106,38 @@ static void core_only_family(const run_def *r, uint32_t profile) {
     (void)printf("  %s, profile %u, restart without a reset: %u operations\n", r->name, profile, total);
 }
 
+/* A cut at every step of the read-back of ApplyUpdate (states.md section 2, row 9): the poll count of an uncut run is N; for each k from 1 to N the power goes before the k-th poll.
+   The core must be READY again, with no trial pending, and the new apply must read the whole image again: the polls after the cut are N, whatever k. */
+static void readback_family(const run_def *r, uint32_t profile) {
+    uint32_t n = 0u, ok = 0u;
+    if (run_setup(&S, r, profile, 1024u) != 0) {
+        scen_fail(__FILE__, __LINE__, "setup");
+        return;
+    }
+    SCEN_CHECK(scen_host(&S) == SCEN_ENDED);
+    n = S.readback_polls;
+    scen_free(&S);
+    SCEN_CHECK(n >= 1u); /* the image of one byte is one block */
+    for (uint32_t k = 1u; k <= n; k++) {
+        const uint32_t before = scen_failures;
+        if (run_setup(&S, r, profile, 1024u) != 0) {
+            scen_fail(__FILE__, __LINE__, "setup");
+            return;
+        }
+        S.cut_after = k;
+        n_runs++;
+        SCEN_CHECK(scen_host(&S) == SCEN_ENDED && S.cut_done == 1u);
+        SCEN_CHECK(S.readback_polls == n); /* the read-back began again at the start */
+        scen_invariants(&S, "read-back end");
+        run_check_end(&S, r, 0);
+        if (scen_failures == before) ok++;
+        else (void)printf("  read-back cut %u of %u failed in %s p%u\n", k, n, r->name, profile);
+        scen_free(&S);
+    }
+    n_cuts_fired += n, n_restores += n;
+    rb_total += n, rb_ok += ok;
+}
+
 int main(void) {
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) {
         for (uint32_t i = 0u; i < kRunCount; i++) sweep(&kRuns[i], p, 1024u);
@@ -114,7 +146,10 @@ int main(void) {
         sweep(&kRuns[1], p, 131072u);
         second(p);
         for (uint32_t i = 0u; i < kRunCount; i++) core_only_family(&kRuns[i], p);
+        for (uint32_t i = 0u; i < kRunCount; i++)
+            if (kRuns[i].end == END_CONFIRMED && !kRuns[i].mark_fail) readback_family(&kRuns[i], p);
     }
+    (void)printf("powercut: read-back family: %u cuts, %u ended CONFIRMED with the read-back from the start\n", rb_total, rb_ok);
     (void)printf("  largest run: %u steps (bound %u), %u restarts asked by the core (bound %u)%s\n", max_steps, SCEN_MAX_STEPS, max_asked, SCEN_MAX_ASKED, stopped ? "; STOPPED EARLY after the failures above" : "");
     (void)printf("powercut: %u runs, cuts tried %u, restores %u, invariant failures %u\n", n_runs, n_cuts_fired, n_restores, scen_failures);
     check_failures += (int)scen_failures;

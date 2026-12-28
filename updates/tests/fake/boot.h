@@ -49,6 +49,8 @@ typedef struct fake_boot {
     uint32_t fail_mark_after;        /**< mark_trial applies its effect and then fails with IO (the power stays on) */
     uint32_t reject_mark;            /**< mark_trial answers REJECTED without effect */
     uint32_t stuck_trial;            /**< the bootloader never reverts a trial: an unconfirmed image stays after a reset (a faulty platform; the core must not restart for ever) */
+    uint32_t lose_mark;              /**< mark_trial answers OK and does nothing: the boot mark is lost (a faulty platform; the new image never runs) */
+    uint32_t no_reboot;              /**< reboot answers IO and the device stays up: the platform cannot restart (a faulty platform; the core tries again every second) */
     uint32_t no_tag;                 /**< the platform has no image tag (0 everywhere) */
     fake_image image[2];             /**< what is registered for each region */
     fake_flash *flash;               /**< the slots: region r starts at r * region_bytes */

@@ -41,6 +41,7 @@ static int32_t mark_trial(void *user, uint8_t slot) {
     if (b->unconfirmed) return TPP_UPDATES_E_BAD_STATE;
     if (slot != other(b->running)) return TPP_UPDATES_E_INVALID_ARGUMENT;
     if (b->reject_mark) return TPP_UPDATES_E_REJECTED;
+    if (b->lose_mark) return TPP_UPDATES_OK;
     if ((rc = begin_op(b)) != 0) return rc;
     if (b->profile == FAKE_BOOT_ESP) b->ota[fake_boot_region(b, slot)] = FAKE_OTA_NEW;
     else b->pending = 1u;
@@ -80,7 +81,7 @@ static int32_t cancel_trial(void *user) {
 
 static int32_t reboot(void *user) {
     fake_boot *b = (fake_boot *)user;
-    if (b->cut->dead) return TPP_UPDATES_E_IO;
+    if (b->cut->dead || b->no_reboot) return TPP_UPDATES_E_IO;
     b->reboots++;
     b->cut->dead = 1u; /* the device is gone: nothing more happens until the test starts it again */
     return TPP_UPDATES_OK;

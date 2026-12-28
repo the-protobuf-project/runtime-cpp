@@ -37,7 +37,8 @@ typedef enum scen_result {
     SCEN_ENDED = 1,    /**< the attempt reached an end state */
     SCEN_CUT = 2,      /**< the power was cut; the test restores and goes on */
     SCEN_REFUSED = 3,  /**< the offer was refused; the reason is in refused */
-    SCEN_STUCK = 4     /**< no end after the bound on steps: a failed test */
+    SCEN_STUCK = 4,    /**< no end after the bound on steps: a failed test */
+    SCEN_READY = 5     /**< stop_ready was set and the attempt is READY: the updater did not apply */
 } scen_result;
 
 /** One scenario: the device, the core, the images, the manifest and what the updater does. */
@@ -61,6 +62,10 @@ typedef struct scen {
     uint32_t reset_done;                 /**< reset_in_trial was done */
     uint32_t steps;                      /**< iterations of scen_host in this run, over all its calls; a run that reaches SCEN_MAX_STEPS is stuck */
     uint32_t asked;                      /**< restarts that the core asked for in this run (no power cut); a run that reaches SCEN_MAX_ASKED is stuck */
+    uint32_t readback_polls;             /**< polls that the updater made in READY since the last apply that started the read-back (ApplyUpdate); a restart sets it to 0 */
+    uint32_t cut_after;                  /**< k above 0: the power is cut once, before the k-th poll of the read-back (k = 1 is before the first block); 0: never */
+    uint32_t cut_done;                   /**< the cut of cut_after was made */
+    uint32_t stop_ready;                 /**< 1: scen_host returns SCEN_READY when the attempt is READY, before any apply */
 } scen;
 
 /** Builds the scenario: the device with the profile and the erase unit, the old image running, the new image of new_size bytes registered, the manifest signed with the RFC 8032 TEST 1 key. 0, or -1. */

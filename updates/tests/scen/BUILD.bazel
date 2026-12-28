@@ -55,6 +55,29 @@ updates_test(
     deps = [":scen"],
 )
 
+# The read-back of ApplyUpdate in the polls: the call is cheap, a repeat is ALREADY_ACCEPTED, a cancel clears it, a changed slot ends the attempt in the polls.
+updates_test(
+    name = "readback_test",
+    srcs = [
+        "readback_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = [
+        ":scen",
+        "//updates/tests/rec",
+    ],
+)
+
+# The bounds of invariant I10 report a bootloader that loses the mark, and one that cannot restart (the test passes when the suite says I10), without a change of the core.
+updates_test(
+    name = "bound_test",
+    srcs = [
+        "bound_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = [":scen"],
+)
+
 # The calls one by one: repeats (invariant I9), refusals, errors, the history and the floor after a restart.
 updates_test(
     name = "calls_test",
