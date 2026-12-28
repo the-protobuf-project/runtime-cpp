@@ -101,12 +101,18 @@ on `restart()`, the device restarts once with one try left.
 
 **The store** (`tpp::fw::Store` over `tpp/hw_store.h`): small values (at most 234 bytes, by a number) that survive a restart. No heap. After a power loss a value is the old
 one or the new one. Each has a version and a check value: `load` says `Value`, `Nothing`, `Damaged`, `Newer` or `Failed`, the caller keeps its default for all but the first, and
-`failures()` counts what went wrong. A full or damaged store never stops the board. Keys 1 to 63 are the library's, 64 and up the application's.
+`failures()` counts what went wrong. A full or damaged store never stops the board. Keys 1 to 63 are the library's, 64 and up the application's; of these, 1000 to 1999 are for the generated remembered values.
 **The store keeps room for the owner record, the settings, the hold time, and USB or Bluetooth.** A key of an application is refused (`WouldBlock`) before that room is used; a value that is there may still be changed when it
 does not grow. A device whose store an older firmware filled starts as before; its claim is "not kept" until its application erases a value. On NVS the rule is 24 free entries for each page
 (`hw/esp-idf/store_room.h`). That makes the room **likely and not guaranteed**: Wi-Fi, Bluetooth and code that calls NVS itself share the partition and are not asked. Only a partition of its own would
 guarantee it. The numbers come from reading the source of NVS and a test on a computer, not from a board. The simulated store can lose
 its power at every flash step. On the ESP32-S3 it is NVS; the library never erases the partition, which Wi-Fi and Bluetooth use too.
+
+**Remembered values** (`Remembered<T>`, `remembered.hpp`): one value that an application keeps over a power cut. The generator makes one for each field of the message `Remembered` in the
+project's proto and loads it before `started()`. `get(value)` is false when there is none, `keep(value)` holds from now on, `forget()` erases. It is a `Kept<T>`, so the flash is written once the
+value stood still for 2 s and at most once in 10 s: **a power cut in the first seconds after `keep()` can lose the change.** In front of the value stands a number for the shape of its type. A stored value of
+another shape or size, or a damaged one, is ignored: `get()` is false. At most 230 bytes, no heap. The value is stored as it lies in memory, so it belongs to one chip and one compiler, as every
+value in that flash does. The rules of a field (`buf.validate`) are not checked by `keep()`. A factory reset does not erase these values: like every key of an application they are its own to clear.
 
 **The claim** (`Claim`, `ServeClaim`; off unless the program calls `Runner::claim_by`). A device that nobody has claimed waits in `Unclaimed` with its outputs safe and serves only the
 command `claim`; every other method gets `FAILED_PRECONDITION`. In Safe it is the same: with no owner only the claim is answered, it is taken, and the device stays in Safe. A claim over any transport stores the owner flag and the device goes on to LinkWait; a second claim is
@@ -161,7 +167,8 @@ A method the application does not have is simply not bound, so Link answers `UNI
 `tpp/firmware/app.h` (C11) is a thin C interface over the same library: `tpp_fw_led_*` for both kinds of LED, `tpp_fw_button_*`, `tpp_fw_analog_*`, `tpp_fw_dimmer_*`, and
 `tpp_fw_runner_*` for alarms, posted records, the life and a restart. The C side has handles, never storage. A generated App in C++ passes the calls on, with
 `tpp/firmware/app_c.hpp`: a new part adds a `CHandle` there and its functions in `app.h`. The generated App calls the owner's `NAME_pressed` and `NAME_released` for each button NAME.
-Settings are read by name with `tpp_fw_number_setting_get`, `tpp_fw_flag_setting_get` and `tpp_fw_bytes_setting_get`, and the App calls the owner's `settings_changed`. A C application
+Settings are read by name with `tpp_fw_number_setting_get`, `tpp_fw_flag_setting_get` and `tpp_fw_bytes_setting_get`, and the App calls the owner's `settings_changed`.
+Remembered values have typed functions in the generated `NAME.app.h`, `NAME_remembered_FIELD_get`, `_keep` and `_forget`, over `tpp/firmware/remembered.h`. A C application
 cannot refuse a setting (`settings_allowed`): that is for C++ only.
 
 ## hw.h

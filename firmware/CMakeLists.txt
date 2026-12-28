@@ -48,7 +48,7 @@ endif()
 
 # The library: C++20 without exceptions or RTTI, no heap. It calls tpp_hw_* and tpp_os_*, which the hw implementation and the OS port of the build define.
 add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/counts.cpp src/dimmer.cpp src/life.cpp src/log_ring.cpp src/parts.cpp src/pin_desk.cpp src/pin_rules.cpp src/retained.cpp src/rgb_led.cpp src/runner.cpp src/runner_life.cpp src/wiring.cpp)
-target_sources(tpp_firmware PRIVATE src/app_c.cpp src/app_c_parts.cpp src/app_c_settings.cpp) # the C interface, tpp/firmware/app.h
+target_sources(tpp_firmware PRIVATE src/app_c.cpp src/app_c_parts.cpp src/app_c_remembered.cpp src/app_c_settings.cpp) # the C interface, tpp/firmware/app.h
 target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/pin_memory.cpp src/runner_claim.cpp src/store.cpp)
 target_sources(tpp_firmware PRIVATE src/pin_desk_analog.cpp src/settings.cpp src/settings_change.cpp src/settings_wire.cpp src/write_budget.cpp) # the analog and PWM pins of commands, the settings
 target_sources(tpp_firmware PRIVATE src/fade.cpp src/holds.cpp src/kept.cpp src/transport.cpp) # smooth colours, hold times, values that come back after a power cut, USB or Bluetooth
