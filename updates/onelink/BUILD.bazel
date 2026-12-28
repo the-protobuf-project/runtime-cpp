@@ -1,0 +1,161 @@
+"""The updates library on ONE link with a product's service: the generated files of a combined run (the starter's Thermometer and Updates, 13 names), a device and a host of the Thermometer,
+and the tests and programs that run both services on one link. The copies are the golden files of the cases starter_updates_device, starter_updates_host and starter_updates_nanopb of the link checkout."""
+
+load("@nanopb//:defs.bzl", "AVAILABLE")
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//link:options.bzl", "needs_features")
+load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("//updates/golden:gen.bzl", "golden_copies")
+load("//updates/tests:defs.bzl", "updates_library", "updates_test")
+
+package(default_visibility = ["//updates:member"])
+
+exports_files(glob(["golden/**/*.golden"]))
+
+_SERVICES = [
+    "acme/thermo/v1/Thermometer.service.c",
+    "acme/thermo/v1/Thermometer.service.h",
+    "tpp/updates/v1/updates.service.c",
+    "tpp/updates/v1/updates.service.h",
+]
+
+_TABLE = [
+    "link.table.c",
+    "link.table.h",
+]
+
+_PB = [
+    "acme/thermo/v1/thermo.pb.c",
+    "acme/thermo/v1/thermo.pb.h",
+]
+
+golden_copies(name = "table_gen", case = "golden/starter_updates_device", files = _TABLE)
+
+golden_copies(name = "device_gen", case = "golden/starter_updates_device", files = _SERVICES)
+
+golden_copies(name = "host_gen", case = "golden/starter_updates_host", files = _SERVICES)
+
+golden_copies(name = "thermo_pb", case = "golden/starter_updates_nanopb", files = _PB)
+
+# The messages of thermo.proto; the updates messages and google.protobuf.Duration are in //updates/golden:payloads. Without a nanopb folder nothing here builds.
+cc_library(
+    name = "payloads",
+    srcs = [":thermo_pb_srcs"] if AVAILABLE else [],
+    hdrs = [":thermo_pb_hdrs"] if AVAILABLE else [],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    includes = ["thermo_pb"],
+    target_compatible_with = [] if AVAILABLE else ["@platforms//:incompatible"],
+    deps = ["//updates/golden:payloads"] if AVAILABLE else [],
+)
+
+# The table unit of the combined run: the same for both roles.
+cc_library(
+    name = "table",
+    srcs = [":table_gen_srcs"],
+    hdrs = [":table_gen_hdrs"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    includes = ["table_gen"],
+    deps = ["//link:typed"],
+)
+
+# The generated services of the device role, as the plugin wrote them. The streaming option must be on.
+cc_library(
+    name = "device_generated",
+    srcs = [":device_gen_srcs"],
+    hdrs = [":device_gen_hdrs"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    includes = ["device_gen"],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":payloads",
+        ":table",
+        "//link:typed",
+        "//link/hub",
+        "//updates/golden:payloads",
+    ],
+)
+
+# The generated services of the host role. The names that both roles write are renamed for the host, so that both run in one test process (as in //updates/golden:host_generated).
+cc_library(
+    name = "host_generated",
+    srcs = [":host_gen_srcs"],
+    hdrs = [":host_gen_hdrs"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    defines = [
+        "updates_link_attach=updates_host_link_attach",
+        "updates_link_use=updates_host_link_use",
+        "thermo_link_attach=thermo_host_link_attach",
+        "thermo_link_use=thermo_host_link_use",
+    ],
+    includes = ["host_gen"],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":payloads",
+        ":table",
+        "//link:typed",
+        "//link/hub",
+        "//updates/golden:payloads",
+    ],
+)
+
+# The Thermometer of the device and of the host, over nanopb (the headers name no generated type).
+cc_library(
+    name = "thermo",
+    srcs = [
+        "thermo.c",
+        "thermo_codecs.h",
+    ],
+    hdrs = ["thermo.h"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    deps = [
+        ":device_generated",
+        "//link/adapters/nanopb:adapter",
+        "//updates:headers",
+    ],
+)
+
+cc_library(
+    name = "thermo_host",
+    srcs = [
+        "thermo_codecs.h",
+        "thermo_host.c",
+    ],
+    hdrs = ["thermo_host.h"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    deps = [
+        ":host_generated",
+        "//link/adapters/nanopb:adapter",
+    ],
+)
+
+# Both ends of the combined link over a wire in memory, with the fake device. The glue and the host are the targets of the updates-only run.
+updates_library(
+    name = "rig",
+    srcs = ["rig.c"],
+    hdrs = ["rig.h"],
+    deps = [
+        "//updates/service",
+        "//updates/host",
+        ":thermo",
+        ":thermo_host",
+        "//link",
+        "//link/drivers/memory",
+        "//updates/tests/scen",
+    ],
+)
+
+updates_test(
+    name = "onelink_test",
+    srcs = [
+        "onelink_test.c",
+        "//updates/tests:check.h",
+    ],
+    tags = ["manual"],
+    deps = [":rig"],
+)
