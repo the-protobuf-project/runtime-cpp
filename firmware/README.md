@@ -252,7 +252,7 @@ with no key, another key or another number gets nothing.
 > **What it does not give.** Whoever can read the flash can read the key: nothing here turns on flash encryption. The image, the build folder and a saved copy of the flash hold it too. The design of
 > Link's protection **has had no independent review**. Use one key for one device: with a shared key, one opened device opens them all.
 
-A project turns it on in its firmware.yaml, with `encryption:` and `key_id: N` (0 to 255), and `fw key new` makes the key. The generator writes `encryption.cmake` beside the entry, and
+A project turns it on in its firmware.yaml, with `encryption:` and `key_id: N` (0 to 255), or, when it has the folder `config/`, in `config/encryption.ini`. `fw key new` makes the key. The generator writes `encryption.cmake` beside the entry, and
 `tpp_fw_encryption()` of `crypto/encryption.cmake` reads it: it sets `TPP_LINK_SECURITY=1` for the whole build, because that changes the size of Link's state, and puts the key in the image through
 `link_key.c` in the build folder. A build without the key file stops and names the command. Arduino is refused.
 

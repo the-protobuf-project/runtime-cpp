@@ -2,13 +2,14 @@
 #   include("${TPP_RUNTIME_CPP}/firmware/crypto/encryption.cmake")
 #   tpp_fw_encryption(<the folder gen> <the project folder>)
 # before add_subdirectory(firmware) or, with ESP-IDF, between include(project.cmake) and project(). Whether encryption is on is not decided here: the generator writes
-# <gen>/firmware/encryption.cmake when firmware.yaml has the block "encryption:", and no file when it has none. The key is in <project>/link-key.local ("fw key new"). It goes
+# <gen>/firmware/encryption.cmake when firmware.yaml has the block "encryption:", and no file when it has none.
+# In a project with config/ the file is always there and follows config/encryption.ini. The key is in <project>/link-key.local ("fw key new"). It goes
 # into one C file below the build folder, readable by its owner only, and from there into the image. It is never printed and never on a command line.
 
 # Reads the key file and writes the C file with tpp_fw_link_key.
 function(tpp_fw_link_key_source key_file out project)
   if(NOT EXISTS "${key_file}")
-    message(FATAL_ERROR "firmware.yaml has encryption on, and there is no key: ${key_file} is missing. Make one with: fw key new --project ${project}")
+    message(FATAL_ERROR "Encryption is on, and there is no key: ${key_file} is missing. Make one with: fw key new --project ${project}")
   endif()
   set_property(DIRECTORY "${CMAKE_SOURCE_DIR}" APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${key_file}")
   file(READ "${key_file}" text)
