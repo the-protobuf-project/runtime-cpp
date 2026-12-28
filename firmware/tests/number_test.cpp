@@ -1,0 +1,19 @@
+// number_test.cpp: NumberOf: an enum field with a number that the enum does not have can be looked at (the sanitizers watch).
+#include <cstring>
+
+#include "gtest/gtest.h"
+#include "tpp/firmware.hpp"
+
+namespace {
+/// An enum as nanopb writes one: no fixed type, few values.
+enum Phase { kNone = 0, kThree = 3 };
+}  // namespace
+
+TEST(NumberOf, AnyNumberOfTheWireCanBeRead) {
+  Phase phase = kThree;
+  EXPECT_EQ(tpp::fw::NumberOf(phase), 3);
+  const int far = 99;
+  static_assert(sizeof far == sizeof phase, "nanopb writes an int into the field");
+  std::memcpy(&phase, &far, sizeof phase);
+  EXPECT_EQ(tpp::fw::NumberOf(phase), 99);
+}

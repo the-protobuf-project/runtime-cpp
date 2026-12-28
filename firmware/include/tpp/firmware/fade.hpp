@@ -16,7 +16,7 @@ Colour Mix(Colour from, Colour to, std::uint32_t way);
 /// A change of colour over time. Every change starts at the colour of that moment, so a new one in the middle of another makes no jump. It starts and ends slowly.
 ///
 /// An LED has only 256 levels, and the lowest are far apart: 2 is twice the light of 1. Nothing here alternates two levels to make one between them, because at 40
-/// frames a second that flickers. So keep the low colour of a breath at about 10 or more in its strongest channel: then no step shows.
+/// frames a second that flickers. So keep the low colour of a breath at 20 or more in every channel that it uses: a step is then at most 5 % of the light.
 class Fade {
  public:
   /// Goes to a colour in ms and stays there. 0: at once.

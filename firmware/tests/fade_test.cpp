@@ -61,22 +61,22 @@ TEST(Fade, ANewChangeInTheMiddleOfAnotherMakesNoJump) {
   }
 }
 
-TEST(Fade, ABreathOf40FramesASecondHasNoStepThatShows) {
+TEST(Fade, ABreathFrom20At40FramesASecondHasNoStepOverFivePercent) {
   Fade f;
-  const Colour low{0, 4, 12};
-  const Colour high{0, 12, 48};
+  const Colour low{0, 0, 20};
+  const Colour high{0, 0, 90};
   f.breathe(low, high, 4000, 800, 0);
   int least = 255;
   int most = 0;
   for (std::uint64_t t = 800; t < 20800; t += 25) {
     const Colour a = f.at(t);
     const Colour b = f.at(t + 25);
-    EXPECT_LE(Jump(a, b), 1);  // one level at a time
+    EXPECT_LE(Jump(a, b) * 20, std::min(a.blue, b.blue));
     least = std::min<int>(least, a.blue);
     most = std::max<int>(most, a.blue);
   }
-  EXPECT_EQ(least, 12);
-  EXPECT_EQ(most, 48);
+  EXPECT_EQ(least, 20);
+  EXPECT_EQ(most, 90);
   EXPECT_TRUE(f.at(800) == low);
   EXPECT_TRUE(f.at(2800) == high);
   EXPECT_TRUE(f.at(4800) == low);

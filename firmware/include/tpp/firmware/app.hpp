@@ -3,9 +3,22 @@
 #ifndef TPP_FIRMWARE_APP_HPP_
 #define TPP_FIRMWARE_APP_HPP_
 
+#include <cstring>
+#include <type_traits>
+
 #include "tpp/firmware/runner.hpp"
 
 namespace tpp::fw {
+
+/// The number of an enum field as it came from the peer. nanopb accepts every number, also one that the enum does not have, and C++ lets nobody read such an enum: so
+/// look at the number first, and use the field only when the number is a known one.
+template <class E>
+std::int32_t NumberOf(const E& field) {
+  static_assert(std::is_enum_v<E> && std::is_trivially_copyable_v<E>, "NumberOf is for an enum field of a message");
+  std::underlying_type_t<E> number;
+  std::memcpy(&number, &field, sizeof number);
+  return static_cast<std::int32_t>(number);
+}
 
 /// The base of a generated application base (BlinkApp, ...). App is the owner's class. It may have started(), link_up() and link_lost(); each is called if it exists.
 template <class App>
