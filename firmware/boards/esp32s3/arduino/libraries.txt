@@ -18,6 +18,10 @@ copy link/src/tpp/link/core/*.h tpp/link/core/
 copy link/src/tpp/link/core/*.c tpp/link/core/
 copy link/src/tpp/link/frame/*.h tpp/link/frame/
 copy link/src/tpp/link/frame/*.c tpp/link/frame/
+# Link's own protection: every source is empty unless TPP_LINK_SECURITY is 1, and no flag below sets it. Its headers are included by the core.
+copy link/include/tpp/link/security/*.h tpp/link/security/
+copy link/src/tpp/link/security/*.h tpp/link/security/
+copy link/src/tpp/link/security/*.c tpp/link/security/
 copy link/hub/hub.c link/hub/hub.c
 # The adapter of nanopb: two headers.
 copy link/adapters/nanopb/include/tpp/link/nanopb.h tpp/link/nanopb.h
@@ -71,6 +75,7 @@ copy firmware/hw/arduino/*.cpp hw/
 copy firmware/hw/arduino/*.c hw/
 copy firmware/hw/esp-idf/*.h hw/
 copy firmware/hw/esp-idf/chip.c hw/chip.c
+copy firmware/hw/esp-idf/entropy.c hw/entropy.c
 copy firmware/hw/esp-idf/retained.c hw/retained.c
 copy firmware/hw/esp-idf/rgb.c hw/rgb.c
 copy firmware/hw/esp-idf/store.c hw/store.c

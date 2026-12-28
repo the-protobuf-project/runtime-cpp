@@ -65,6 +65,11 @@ foreach(t colour_test fade_test glow_test number_test peer_test)  # colours, smo
   tpp_firmware_test(${t})
 endforeach()
 
+if(TARGET tpp_link_bluetooth_fake)  # Link's own tests are built too, with googletest: the runner over their fake Bluetooth stack
+  tpp_firmware_test(bluetooth_test)
+  target_link_libraries(firmware_bluetooth_test PRIVATE tpp_link_bluetooth_fake)
+endif()
+
 add_subdirectory(arduino)  # hw/arduino over a fake Arduino core
 
 # Every C++ header of the member compiles alone (check_headers.sh takes the C headers only: see checks.conf), with link's include root and the strict warnings.
