@@ -269,7 +269,7 @@ static void updates_link_done_apply_update(void *user, const tpp_link_result *r)
 }
 
 /** Call ApplyUpdate (host to device, channel 1): starts the call: deadline_ms is the deadline of the whole call in milliseconds, 0 for the default of the method (the macro of its deadline); call_id (may be NULL) gets the id of the call, for the cancel function and the put and end functions. A deadline above 2097151 ms is INVALID_ARGUMENT. done runs once with the status (TPP_LINK_STATUS_*, 0 is OK) and the decoded reply, valid until it returns and NULL unless the status is 0; INTERNAL when the reply cannot be decoded. WOULD_BLOCK when no slot is free. Local refusals are negative codes of the core: NOT_OPEN before use, UNKNOWN_ID, TOO_LARGE, NO_CODEC, WOULD_BLOCK (retry after TPP_LINK_EV_CAN_SEND), or the code of the codec.
- * Verifies again, marks the slot for one trial boot, replies and restarts. */
+ * Checks the stored manifest and its signature again and replies accepted with the state ready. */
 int32_t updates_link_apply_update(updates_link *svc, const tpp_updates_v1_ApplyUpdateRequest *req, void (*done)(void *user, int32_t status, const tpp_updates_v1_ApplyUpdateResponse *rep, uint64_t now_ms), void *user, uint32_t deadline_ms, uint32_t *call_id, uint64_t now_ms) {
     uint8_t scratch[UPDATES_LINK_APPLY_UPDATE_REQUEST_MAX_SIZE];
     updates_link_slot *s;
@@ -291,7 +291,7 @@ int32_t updates_link_apply_update(updates_link *svc, const tpp_updates_v1_ApplyU
 }
 
 /** Call ApplyUpdate (host to device, channel 1): cancels the open call call_id of this method that this side issued: done runs inside with TPP_LINK_STATUS_CANCELLED, and the callee's ended step follows. NOT_FOUND when call_id is not an open call of this method (it ended, it was never issued, or it is a call of another method), NOT_OPEN before use.
- * Verifies again, marks the slot for one trial boot, replies and restarts. */
+ * Checks the stored manifest and its signature again and replies accepted with the state ready. */
 int32_t updates_link_cancel_apply_update(updates_link *svc, uint32_t call_id, uint64_t now_ms) {
     if (svc == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
     if (svc->link == NULL) return TPP_LINK_E_NOT_OPEN;

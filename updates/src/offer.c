@@ -34,7 +34,7 @@ static int facts(tpp_updates *u, tpp_updates_offer_facts *f, tpp_updates_boot_in
     return 0;
 }
 
-/* The same attempt and the same manifest as the latest attempt: the answer is the same as then plus the live state. */
+/* The same attempt_id and the same manifest as the latest attempt, in any state: a repeat (service.md section 5), answered with the state the attempt has now. */
 static int same_offer(tpp_updates *u, uint32_t attempt_id, const uint8_t *body, uint32_t body_len, uint32_t key_id, const uint8_t *sig, uint32_t sig_len) {
     uint8_t keyb[4];
     if (!u_active(u) || u->rec.attempt_id != attempt_id || body_len != 108u || sig_len != 64u || u_load_manifest(u, attempt_id) != TPP_UPDATES_OK) return 0;

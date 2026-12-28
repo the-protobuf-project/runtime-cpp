@@ -226,7 +226,7 @@ int32_t updates_link_reply_upload_image(const updates_link_call_ctx *cx, int32_t
 }
 
 /** Call ApplyUpdate (host to device, channel 1): sets the handler of the call; a second serve is refused (INVALID_ARGUMENT) and keeps the first. The handler answers with the reply function, now or later (now_ms is the time of the receive that delivered the request), and returns TPP_LINK_OK, or TPP_LINK_E_BUSY when it did nothing (the caller sends the request again).
- * Verifies again, marks the slot for one trial boot, replies and restarts. */
+ * Checks the stored manifest and its signature again and replies accepted with the state ready. */
 int32_t updates_link_serve_apply_update(updates_link *svc, int32_t (*fn)(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_ApplyUpdateRequest *req, uint64_t now_ms), void *user) {
     if (svc == NULL || fn == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
     if (svc->h_apply_update != NULL) return TPP_LINK_E_INVALID_ARGUMENT;   /* a second serve keeps the first handler */
@@ -236,7 +236,7 @@ int32_t updates_link_serve_apply_update(updates_link *svc, int32_t (*fn)(void *u
 }
 
 /** Call ApplyUpdate (host to device, channel 1): answers the call: status 0 sends rep (NULL sends the empty payload, the message with every field at its default), another status sends no payload and ignores rep; a status below 0 or above 16 sends nothing and returns INVALID_ARGUMENT. OK means the reply went out, or the core refused it for now (WOULD_BLOCK: the channel holds this side's own message) and the service kept it: it is sent when the core can, oldest first, unless the call ends first (then it is dropped). WOULD_BLOCK when no slot is free to keep it, NOT_FOUND when the call is over or its reply is kept already, else the code of the core.
- * Verifies again, marks the slot for one trial boot, replies and restarts. */
+ * Checks the stored manifest and its signature again and replies accepted with the state ready. */
 int32_t updates_link_reply_apply_update(const updates_link_call_ctx *cx, int32_t status, const tpp_updates_v1_ApplyUpdateResponse *rep, uint64_t now_ms) {
     uint8_t scratch[UPDATES_LINK_APPLY_UPDATE_RESPONSE_MAX_SIZE];
     uint32_t len = 0u;
