@@ -1,7 +1,7 @@
 /* The thermometer device on an ESP32-S3 in C: the twin of main.cpp and of examples/thermometer/device.hpp, with the same behaviour through the C factories
    (tpp_link_bluetooth_connect or tpp_link_udp_connect, by Kconfig), tpp_link_conn_step and tpp_link_conn_wait. It serves SetInterval, publishes a reading with an
    acknowledgement every interval, and loops: step, then wait until the time that step gave back. The payloads are four bytes, as in thermometer/contract.hpp.
-   It compiles and links for the ESP32-S3 and has never run on a device. The memory is static; Link allocates nothing. */
+   It compiles and links for the ESP32-S3 (its C++ twin ran on a board once: README.md). The memory is static; Link allocates nothing. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -9,6 +9,7 @@
 #include "link/drivers/conn/conn.h"
 #include "link/platforms/os/os.h"
 #include "sdkconfig.h"
+#include "storage.h"
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
 #include "link/drivers/udp/connect.h"
 #include "wifi.h"
@@ -90,6 +91,9 @@ static int step(uint64_t now, uint64_t *next) {
 }
 
 void app_main(void) {
+    if (!example_storage_start()) { /* NVS first, for every configuration: the radio keeps its calibration there */
+        return;
+    }
     const tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .codecs = g_codecs, .on_request = on_request, .max_packet = 244, .mtu = 244, .channels = 4,
                                  .max_message = 64, .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .names_count = 2, .names_digest = 0x7E31u, .codecs_len = 1};
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP

@@ -1,11 +1,12 @@
 // The thermometer device on an ESP32-S3: the application of examples/thermometer/device.hpp, the same source that the host program runs, over the transport that
 // Kconfig picked (menu "Thermometer example"): Bluetooth by default, advertising a name, or UDP over Wi-Fi. The line that calls the factory is the only
-// one that names a transport. It compiles and links for the ESP32-S3 and has never run on a device. The memory is static and constant-initialised.
+// one that names a transport. It compiles and links for the ESP32-S3 and ran on a board once (README.md). The memory is static and constant-initialised.
 #include <cstdint>
 #include <cstdio>
 
 #include "link/examples/thermometer/device.hpp"
 #include "sdkconfig.h"
+#include "storage.h"
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
 #include "link/drivers/udp/udp.hpp"
 #include "wifi.h"
@@ -25,6 +26,7 @@ constinit tpp::link::Storage<thermometer::kLimits> g_storage;
 }  // namespace
 
 extern "C" void app_main(void) {
+  if (!example_storage_start()) return;  // NVS first, for every configuration: the radio keeps its calibration there
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
   if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000)) return;
   auto made = tpp::link::udp::Connect(g_storage, CONFIG_LINK_EXAMPLE_PEER, thermometer::kConfig,

@@ -9,7 +9,6 @@
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
-#include "nvs_flash.h"
 
 #define GOT_IP_BIT 1u
 
@@ -27,18 +26,6 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     }
 }
 
-/* The non-volatile storage that the Wi-Fi driver keeps its calibration in; erased once if it is full or of a newer version. */
-static esp_err_t start_storage(void) {
-    esp_err_t err = nvs_flash_init();
-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        err = nvs_flash_erase();
-        if (err == ESP_OK) {
-            err = nvs_flash_init();
-        }
-    }
-    return err;
-}
-
 /* Every step of the bring-up, in order; the first failure ends it. */
 static esp_err_t start_station(const char *ssid, const char *password) {
     wifi_config_t cfg;
@@ -46,8 +33,7 @@ static esp_err_t start_station(const char *ssid, const char *password) {
     strlcpy((char *)cfg.sta.ssid, ssid, sizeof cfg.sta.ssid);
     strlcpy((char *)cfg.sta.password, password, sizeof cfg.sta.password);
     cfg.sta.threshold.authmode = password[0] == '\0' ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
-    esp_err_t err = start_storage();
-    if (err == ESP_OK) err = esp_netif_init();
+    esp_err_t err = esp_netif_init();
     if (err == ESP_OK) err = esp_event_loop_create_default();
     if (err == ESP_OK && esp_netif_create_default_wifi_sta() == NULL) err = ESP_FAIL;
     wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
