@@ -5,6 +5,9 @@ tpp_link_platform(tpp_link_board SOURCES boards/host/board.c INCLUDES "${CMAKE_C
 # The stack ports of a computer (api.md section 7.1): its sockets, which the UDP driver reaches through the header that this define names, and its termios UARTs.
 add_library(tpp_link_sockets INTERFACE)
 target_compile_definitions(tpp_link_sockets INTERFACE "TPP_SOCKETS_H=\"link/platforms/stacks/sockets/posix.h\"")
+# The CAN port over UDP datagrams on 127.0.0.1 (test only): a frame in each datagram, so that a C link and a Go link can share a session over CAN frames.
+tpp_link_platform(tpp_link_can_udp SOURCES stacks/can/udp/codec.c stacks/can/udp/port.c)
+target_link_libraries(tpp_link_can_udp PUBLIC tpp_link_can_port tpp_link_sockets tpp_link_os)
 tpp_link_platform(tpp_link_uart SOURCES stacks/uart/termios/termios.c stacks/uart/termios/wait.c stacks/uart/termios/pty.c)
 target_link_libraries(tpp_link_uart PUBLIC tpp_link_os)
 

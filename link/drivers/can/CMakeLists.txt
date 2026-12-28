@@ -19,6 +19,10 @@ if(TPP_BUILD_TESTS)
   # recovery, two links on one bus, 2,000 messages over a lossy bus).
   tpp_link_host_test(can_session_test session_test.cc tpp_link_can tpp_link_can_sim tpp_link)
   tpp_link_host_test(can_fault_test fault_test.cc tpp_link_can tpp_link_can_sim tpp_link)
+  if(TARGET tpp_link_can_udp) # the test-only port over UDP on 127.0.0.1 (a computer's board only)
+    tpp_link_host_test(can_udp_codec_test ../../platforms/stacks/can/udp/codec_test.cc tpp_link_can_udp)
+    tpp_link_host_test(can_udp_port_test ../../platforms/stacks/can/udp/port_test.cc tpp_link_can_udp)
+  endif()
 
   # The rules of 4.8 that need time or a port (STmin across a block boundary, the hand-over H), on the engine with no Link above it (can_raw.hpp) and on two links; the cost of H
   # for a link that is busy in both directions prints a table.

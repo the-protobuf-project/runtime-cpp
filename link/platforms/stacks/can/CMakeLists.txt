@@ -4,6 +4,7 @@ add_library(tpp_link_can_port INTERFACE) # the interface of the port: a header; 
 target_include_directories(tpp_link_can_port INTERFACE "${TPP_REPO_ROOT}")
 target_link_libraries(tpp_link_can_port INTERFACE tpp_link_headers)
 
+# The UDP port (udp/): the same port functions over two UDP sockets on 127.0.0.1, test only. Needs the sockets of the board (host), so it is added from the board's file.
 # The simulated bus and the port functions over it: several nodes, arbitration, ACK, error states, loss, corruption, overrun, bus-off. Tests only.
 if(TPP_BUILD_TESTS)
   add_library(tpp_link_can_sim STATIC sim/sim.c sim/sim_port.c)
