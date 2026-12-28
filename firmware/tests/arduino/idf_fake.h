@@ -1,6 +1,6 @@
 /**
  * @file idf_fake.h
- * The few names of ESP-IDF that hw/arduino/start.c uses, for a test on a computer. CMake writes esp_err.h, nvs_flash.h and the others as one line that includes this.
+ * The few names of ESP-IDF that hw/arduino/start.c and hw/esp-idf/store.c use, for a test on a computer. CMake writes esp_err.h, nvs_flash.h and the others as one line that includes this.
  * start_test.cpp gives the functions. The numbers of the errors are those of ESP-IDF 6.1.
  */
 #ifndef TPP_TESTS_ARDUINO_IDF_FAKE_H_
@@ -8,6 +8,7 @@
 
 #include <stdarg.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -48,6 +49,43 @@ int esp_rom_vprintf(const char *format, va_list args);
 typedef int (*vprintf_like_t)(const char *, va_list);
 /** Sets what prints the messages of ESP-IDF; returns the one before. */
 vprintf_like_t esp_log_set_vprintf(vprintf_like_t func);
+
+/** Any other error. */
+#define ESP_FAIL (-1)
+/** There is no such partition. */
+#define ESP_ERR_NOT_FOUND 0x105
+/** The key has no value. */
+#define ESP_ERR_NVS_NOT_FOUND 0x1102
+/** The store has no room. */
+#define ESP_ERR_NVS_NOT_ENOUGH_SPACE 0x1105
+/** The buffer is too small. */
+#define ESP_ERR_NVS_INVALID_LENGTH 0x110C
+/** The value is too long. */
+#define ESP_ERR_NVS_VALUE_TOO_LONG 0x110E
+/** An open namespace. */
+typedef uint32_t nvs_handle_t;
+/** How a namespace is opened. */
+typedef enum { NVS_READONLY, NVS_READWRITE } nvs_open_mode_t;
+/** How full the store is, with the fields that store.c reads. */
+typedef struct {
+  size_t available_entries; /**< Entries that can be written. */
+  size_t total_entries;     /**< All entries. */
+} nvs_stats_t;
+
+/** Opens a namespace. */
+esp_err_t nvs_open(const char *name, nvs_open_mode_t mode, nvs_handle_t *handle);
+/** Closes it. */
+void nvs_close(nvs_handle_t handle);
+/** Reads a value. */
+esp_err_t nvs_get_blob(nvs_handle_t handle, const char *key, void *out, size_t *length);
+/** Writes a value. */
+esp_err_t nvs_set_blob(nvs_handle_t handle, const char *key, const void *value, size_t length);
+/** Erases a value. */
+esp_err_t nvs_erase_key(nvs_handle_t handle, const char *key);
+/** Makes the changes last. */
+esp_err_t nvs_commit(nvs_handle_t handle);
+/** Says how full the store is. */
+esp_err_t nvs_get_stats(const char *part, nvs_stats_t *stats);
 
 #ifdef __cplusplus
 }

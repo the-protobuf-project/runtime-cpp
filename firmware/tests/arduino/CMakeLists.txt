@@ -2,16 +2,16 @@
 # linked. Added from firmware/tests/CMakeLists.txt.
 set(tpp_ard "${CMAKE_CURRENT_SOURCE_DIR}/../../hw/arduino")
 set(tpp_ard_idf "${CMAKE_CURRENT_BINARY_DIR}/idf") # headers of ESP-IDF by name, each one line
-foreach(h esp_err esp_log esp_partition esp_rom_sys nvs_flash sdkconfig)
+foreach(h esp_err esp_log esp_partition esp_rom_sys nvs nvs_flash sdkconfig)
   file(GENERATE OUTPUT "${tpp_ard_idf}/${h}.h" CONTENT "#include \"idf_fake.h\"\n")
 endforeach()
 
 add_executable(firmware_arduino_pins_test pins_test.cpp fake.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp")
 add_executable(firmware_arduino_analog_test analog_test.cpp fake.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp" "${tpp_ard}/adc.cpp")
 target_compile_definitions(firmware_arduino_analog_test PRIVATE CONFIG_TPP_FW_ENTROPY_ADC=1)
-add_executable(firmware_arduino_start_test start_test.cpp "${tpp_ard}/start.c")
+add_executable(firmware_arduino_start_test start_test.cpp "${tpp_ard}/start.c" "${tpp_ard}/../esp-idf/store.c")
 target_include_directories(firmware_arduino_start_test PRIVATE "${tpp_ard_idf}")
-target_compile_definitions(firmware_arduino_start_test PRIVATE CONFIG_TPP_LINK_UART0=1 ARDUINO_USB_CDC_ON_BOOT=1)
+target_compile_definitions(firmware_arduino_start_test PRIVATE CONFIG_TPP_LINK_UART0=1 ARDUINO_USB_CDC_ON_BOOT=1 TPP_HW_ARDUINO=1)
 set_source_files_properties("${tpp_ard}/start.c" PROPERTIES COMPILE_DEFINITIONS "freopen=tpp_test_freopen") # the test keeps its own output
 foreach(t pins_test analog_test start_test)
   # board.h is the one of the ESP32-S3: two declarations are used, and fake.cpp gives them.

@@ -110,6 +110,8 @@ flag -DCONFIG_TPP_LINK_UART1=0
 flag -DCONFIG_TPP_LINK_ENTROPY_BT=0
 # The device library: the ADC feeds the random numbers of Link's nonce, as there is no radio (Kconfig TPP_FW_ENTROPY_ADC of the component for ESP-IDF).
 flag -DCONFIG_TPP_FW_ENTROPY_ADC=1
+# store.c asks hw/arduino/start.c whether the store started cleanly.
+flag -DTPP_HW_ARDUINO=1
 
 # UART0 is Link's line: the core's Serial is the USB port of the chip, and the core writes no log. An upload never erases the store.
 board USBMode=hwcdc
