@@ -60,6 +60,12 @@ if(TARGET tpp_link_os)
   target_link_libraries(tpp_firmware PUBLIC tpp_link_os) # the OS port of the board of the build (host: posix)
 endif()
 add_library(tpp::firmware ALIAS tpp_firmware)
+if(TPP_LINK_SECURITY) # Link's own protection: the crypto interface over Mbed TLS (crypto/), and the key of the project when it has one
+  add_subdirectory(crypto)
+  if(TARGET tpp_firmware_crypto)
+    target_link_libraries(tpp_firmware PUBLIC tpp_firmware_crypto)
+  endif()
+endif()
 
 # The standard device service (device/): sources that a project compiles itself, because they need the project's generated messages (gen/nanopb) and Link table (gen/link).
 add_library(tpp_firmware_device INTERFACE)

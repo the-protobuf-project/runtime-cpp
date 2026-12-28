@@ -1,0 +1,2 @@
+# What a build with encryption adds to the settings of ESP-IDF (firmware/crypto/encryption.cmake passes this file).
+CONFIG_TPP_FW_ENCRYPTION=y

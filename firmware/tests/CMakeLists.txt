@@ -71,6 +71,12 @@ if(TARGET tpp_link_bluetooth_fake)  # Link's own tests are built too, with googl
   set_tests_properties(firmware_bluetooth_test PROPERTIES TIMEOUT 60)  # real time: about 2 s
 endif()
 
+if(TARGET tpp_firmware_crypto)  # -DTPP_LINK_SECURITY=ON and an Mbed TLS 4 (crypto/CMakeLists.txt): Link's own protection
+  tpp_firmware_test(secure_test)
+  tpp_firmware_test(crypto_test)
+  target_link_libraries(firmware_crypto_test PRIVATE tpp_firmware_mbedtls)
+endif()
+
 add_subdirectory(arduino)  # hw/arduino over a fake Arduino core
 
 # Every C++ header of the member compiles alone (check_headers.sh takes the C headers only: see checks.conf), with link's include root and the strict warnings.

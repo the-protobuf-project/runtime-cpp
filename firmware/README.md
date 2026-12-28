@@ -37,6 +37,7 @@ src/                           the non-template code
 device/                        the standard device service, compiled in a project (it needs the generated messages)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
 hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (compiled and linked, never run)
+crypto/                        the cryptography of an encrypted link, and what turns it on in a build (see "Encryption")
 hw/arduino/                    pins, watch, ADC and PWM over the Arduino API of the ESP32-S3 (compiled and linked, never run)
 boards/esp32s3/                the board: its pin table and the ESP-IDF component files
 tests/                         the test programs, the rig, and tests/fixture (Link code of a small service)
@@ -118,7 +119,7 @@ application does not run: no `started()`, alarm, posted record, button or `setti
 limit of writes applies. The keys of an application (from `kFirstAppKey` on) are not erased: they are its own to clear. "Erased" is what the store does: NVS marks a value as gone, and someone
 who reads the flash chip may still find the old bytes. For the hold: when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
 next restart, the device runs with the defaults, and the reply says so; another `claim` tries again. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
-calls later. Protection needs a secret and an encrypted link, which are not built.
+calls later. Protection needs a secret and an encrypted link: see "Encryption". It is off unless a project turns it on.
 
 **When the owner is not known.** A flag that could not be read at the start says nothing about an owner. The device waits in Unclaimed, outputs safe, and reads the flag again by itself: after 5 s, then after
 10, 20, 40 s and so on, at most every 10 minutes, for as long as it runs. The looks are not counted as failures and not logged. When there is an owner, it goes on as the owner's device with its settings. Until
@@ -236,6 +237,36 @@ the parts with no message in them (pin rules, commanded pins, log ring, fault co
 - **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
 - **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too (and what only tells, when a newer firmware wrote the owner).
 - `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event and a log line, at most one a minute; later failures are told together.
+
+## Encryption
+
+Link can protect a connection itself (Noise with a pre-shared key): both sides prove that they have the same 32 bytes, and every unit after that is encrypted. It is **off by default**.
+`crypto/psa.c` gives Link the cryptography, from the Mbed TLS that ESP-IDF 6.1 ships, through PSA Crypto. None of it is ours. A device with a key **never falls back to a plain session**: a peer
+with no key, another key or another number gets nothing.
+
+> **What it does not give.** Whoever can read the flash can read the key: nothing here turns on flash encryption. The image, the build folder and a saved copy of the flash hold it too. The design of
+> Link's protection **has had no independent review**. Use one key for one device: with a shared key, one opened device opens them all.
+
+A project turns it on in its firmware.yaml, with `encryption:` and `key_id: N` (0 to 255), and `fw key new` makes the key. The generator writes `encryption.cmake` beside the entry, and
+`tpp_fw_encryption()` of `crypto/encryption.cmake` reads it: it sets `TPP_LINK_SECURITY=1` for the whole build, because that changes the size of Link's state, and puts the key in the image through
+`link_key.c` in the build folder. A build without the key file stops and names the command. Arduino is refused.
+
+- **Random numbers.** Private keys come from the chip's generator, and only while something feeds it (see "Random numbers"). When nothing does, the handshake fails.
+- **Heap.** The code here takes none after the start. PSA does, for each packet and handshake, and gives it back before the call returns. Most at once, **measured on a 64-bit computer**: 32 bytes for a packet,
+  1528 for a step of the handshake. The chip will differ. An empty heap ends the session; nothing is sent plain.
+- **Stack.** The task that runs the link computes the handshake. Added up from the frames in the ESP32-S3 image of `examples/build-light`: at most about 4400 bytes for the deepest path found.
+  Calls through pointers are followed by hand, so this is an estimate. Keep 8192 bytes for the main task, and measure on a board before you go lower.
+- **Size.** The same example over Bluetooth: the image grows from 495,936 to 584,880 bytes, and the static memory by 976 bytes.
+- **Bluetooth.** A protected link needs units of at least 41 bytes, more than Bluetooth's first 23, so the phone must agree on a larger size first. Not tried over a real radio.
+- **What a radio may do** does not change: `dev_open_radio` still decides whether the device service takes commands over a radio.
+
+**State:** tested on a computer; compiled for the ESP32-S3; **never run on a board or against a phone**. The tests need the sources of Mbed TLS 4: `TPP_IDF_PATH` in the environment, or `-DTPP_MBEDTLS4_DIR`
+(`TPP_MBEDTLS_DIR` is Link's own and means 3.6).
+
+```sh
+cmake -S firmware -B build-secure -DTPP_BUILD_TESTS=ON -DTPP_NANOPB_DIR=<nanopb> -DTPP_LINK_SECURITY=ON
+cmake --build build-secure -j5 && ctest --test-dir build-secure -R 'crypto|secure' --output-on-failure
+```
 
 ## Arduino
 
