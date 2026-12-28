@@ -22,7 +22,7 @@ static uint32_t group_of(uint32_t code, uint32_t kind) {
 void tpp_link_trace_keep(tpp_link *l, uint32_t on) {
     l->kept.trace_my = on != 0u ? l->session.my_nonce : 0u;
     l->kept.trace_peer = on != 0u ? l->session.peer_nonce : 0u;
-    l->kept.trace_flags = (uint8_t)(on != 0u ? 1u : 0u);
+    l->kept.trace_flags = (uint8_t)((l->kept.trace_flags & TPP_LINK_TRF_IN_HOOK) | (on != 0u ? TPP_LINK_TRF_KEEP : 0u));
 }
 
 void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a) {
@@ -38,8 +38,8 @@ void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a) 
     e.now_ms = ((uint64_t)l->session.now_hi << 32) | l->session.now_lo;
     e.n = ++l->kept.trace_n;
     e.code = code;
-    e.my_nonce = (l->kept.trace_flags & 1u) != 0u ? l->kept.trace_my : l->session.my_nonce;
-    e.peer_nonce = (l->kept.trace_flags & 1u) != 0u ? l->kept.trace_peer : l->session.peer_nonce;
+    e.my_nonce = (l->kept.trace_flags & TPP_LINK_TRF_KEEP) != 0u ? l->kept.trace_my : l->session.my_nonce;
+    e.peer_nonce = (l->kept.trace_flags & TPP_LINK_TRF_KEEP) != 0u ? l->kept.trace_peer : l->session.peer_nonce;
     e.side = a->side;
     e.channel = a->channel;
     e.kind = a->kind;
@@ -54,7 +54,9 @@ void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a) 
     e.pflags = a->pflags;
     prev = (uint8_t)(l->session.flags & TPP_LINK_SF_IN_CALLBACK);
     l->session.flags = (uint8_t)(l->session.flags | TPP_LINK_SF_IN_CALLBACK);
+    l->kept.trace_flags = (uint8_t)(l->kept.trace_flags | TPP_LINK_TRF_IN_HOOK);
     l->kept.on_trace(l->kept.trace_user, &e);
+    l->kept.trace_flags = (uint8_t)(l->kept.trace_flags & (uint8_t)~TPP_LINK_TRF_IN_HOOK);
     l->session.flags = (uint8_t)((l->session.flags & (uint8_t)~TPP_LINK_SF_IN_CALLBACK) | prev);
 }
 

@@ -7,6 +7,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/timers.h"
+#include "tpp/link/core/trace.h"
 #include "tpp/link/frame/cobs.h"
 
 /** Transport fact bits this version knows. */
@@ -23,6 +24,11 @@ int32_t tpp_link_api_enter(tpp_link *l, uint64_t now_ms, uint32_t in_callback_ok
     if (l == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
+#if TPP_LINK_TRACE
+    if ((l->kept.trace_flags & TPP_LINK_TRF_IN_HOOK) != 0u) { /* a trace hook runs at a point that no callback sees: nothing re-enters, not even what a callback may call (docs/tracing-hooks.md rule 2) */
+        return TPP_LINK_E_BAD_STATE;
+    }
+#endif
     if (tpp_link_is_dead(l)) { /* after tpp_link_deinit: nothing is written into the block */
         return TPP_LINK_E_BAD_STATE;
     }

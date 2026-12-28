@@ -17,6 +17,12 @@ extern "C" {
 #endif
 
 #if TPP_LINK_TRACE
+/** Bits of tpp_link_kept.trace_flags. */
+enum {
+    TPP_LINK_TRF_KEEP = 1,     /**< the nonces of the session that ends are kept for the events of its loss */
+    TPP_LINK_TRF_IN_HOOK = 2   /**< the hook is running: every entry point answers BAD_STATE, even those a callback may call (api_cfg.c) */
+};
+
 /** The fields of one event that a site knows; a field it does not name is 0. The code is the argument of the macro; the time, the nonces and the number are the core's. */
 typedef struct tpp_link_tr_args {
     uint32_t side, channel, kind, id, call_id, seq, ackreq, status, size, aux, ptype, pflags;
