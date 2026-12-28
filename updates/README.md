@@ -72,4 +72,6 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | 5 | The device core, the power-cut suite, size and stack | done for the core: states.md table, staging and credit, verification, apply, trial, confirm, history, restore table; 27,118 power-cut runs (35,546 cuts, 35,546 restores, 0 invariant failures; every run bounded: 20,000 steps and 8 restarts of the core, a run that reaches either counts as a failure); text 6,811 bytes on cortex_m4, deepest stack 788 bytes (offer); scenario 12 (a platform that cannot resume) through the capability bit of the slot table (the findings note c-01); row 13 of the restore table restarts once and then leaves the image to the platform (a bootloader that never reverts made the core restart for ever); not built: the service glue |
 | 6 | The C host | done: calls, the procedure with the sink, `host_test` (98 runs, 0 disagreements); over UDP: `examples/` (two processes, a cut and a resume, a trial boot, a confirm, a revert) |
 | 7 | The C++ face | done: `cpp/` headers and `face_test` (the four scenarios, the same calls to the platform as the C updater) |
-| 8 to 10 | Kotlin interop, the adaptors, Go and Rust | not started |
+| 8 | Kotlin interop | not started |
+| 9 | The ESP-IDF and Zephyr adaptors, the key table check | source only, NOT RUN: `adaptors/` (both syntax-checked, not linked or run; the key check runs under Bazel and CMake; see `adaptors/README.md`) |
+| 10 | Go and Rust | not started |

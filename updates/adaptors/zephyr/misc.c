@@ -1,0 +1,47 @@
+/**
+ * @file misc.c
+ * The clock and the incremental SHA-256 (PSA Crypto) of the Zephyr adaptor. NOT RUN (see tpp_updates_zephyr.h).
+ */
+#include <string.h>
+
+#include <psa/crypto.h>
+#include <zephyr/kernel.h>
+
+#include "zephyr_map.h"
+
+static uint64_t now_ms(void *u) {
+    (void)u;
+    return (uint64_t)k_uptime_get();
+}
+
+void tpp_updates_zephyr_clock(tpp_updates_clock_ops *out) {
+    memset(out, 0, sizeof *out);
+    out->struct_size = (uint32_t)sizeof *out, out->abi_version = TPP_UPDATES_ABI_VERSION, out->now_ms = now_ms;
+}
+
+static uint32_t ctx_size(void *u) {
+    (void)u;
+    return (uint32_t)sizeof(psa_hash_operation_t); /* the core refuses a context above TPP_UPDATES_SHA256_CTX_MAX: sizeof must be checked on the target */
+}
+
+static int32_t start(void *u, void *ctx) {
+    (void)u;
+    *(psa_hash_operation_t *)ctx = psa_hash_operation_init();
+    return psa_hash_setup((psa_hash_operation_t *)ctx, PSA_ALG_SHA_256) == PSA_SUCCESS ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
+}
+
+static int32_t update(void *u, void *ctx, const uint8_t *data, uint32_t len) {
+    (void)u;
+    return psa_hash_update((psa_hash_operation_t *)ctx, data, len) == PSA_SUCCESS ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
+}
+
+static int32_t finish(void *u, void *ctx, uint8_t out[32]) {
+    size_t n = 0u;
+    (void)u;
+    return psa_hash_finish((psa_hash_operation_t *)ctx, out, 32u, &n) == PSA_SUCCESS && n == 32u ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
+}
+
+void tpp_updates_zephyr_sha256(tpp_updates_crypto_ops *out) {
+    out->struct_size = (uint32_t)sizeof *out, out->abi_version = TPP_UPDATES_ABI_VERSION;
+    out->sha256_ctx_size = ctx_size, out->sha256_start = start, out->sha256_update = update, out->sha256_finish = finish;
+}
