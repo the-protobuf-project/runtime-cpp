@@ -16,7 +16,7 @@ the bytes.
 
 > **Status: draft.** Nothing is released or published, and the API will change. It is
 > tested on macOS; the cross builds for Cortex-M4 and RISC-V compile, and three boards
-> compile and link, but **nothing has run on a real board yet**. The
+> compile and link. Of these only the ESP32-S3 has run: serial over USB, and Bluetooth up to advertising. The
 > [table of what was verified](#one-source-a-computer-and-three-boards) says what each part got.
 
 ## What is here
@@ -378,12 +378,13 @@ On the ESP32-S3, over Bluetooth, which is the default of [`link/examples/esp32s3
 ```
 
 The build chooses the board, never the application. Three boards have a folder next to the computer: an ESP32-S3 (ESP-IDF), a Raspberry Pi Pico 2 W (Pico SDK with
-FreeRTOS) and a Nordic nRF52840 DK (Zephyr). **Nothing has run on hardware.** What each transport got, on each board:
+FreeRTOS) and a Nordic nRF52840 DK (Zephyr). **Only the ESP32-S3 has run on hardware**, with the examples of the firmware layer: serial over its USB
+socket; Bluetooth started and advertised, and no phone has connected. What each transport got, on each board:
 
 | Board | UDP | Serial | Bluetooth |
 | --- | --- | --- | --- |
 | host (run on macOS only; Linux not run) | tests ran | tests ran (a pty) | not supported (the binding is tested with a fake stack) |
-| esp32s3 (ESP-IDF 6.1.0) | compiles only | compiles only | compiles only |
+| esp32s3 (ESP-IDF 6.1.0) | compiles only | ran over USB; the UARTs compile only | started and advertised; no phone connected |
 | pico2w (Pico SDK 2.3.1, FreeRTOS-Kernel V11.3.3) | compiles only (optional target) | compiles only | compiles only (optional target) |
 | nrf52840dk (Zephyr 4.5.1) | not supported | compiles only | compiles only, without pairing |
 

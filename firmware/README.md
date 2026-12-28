@@ -5,14 +5,14 @@
 `firmware` is a member of runtime-cpp. It sits on top of [`link`](../link) and is built for devices that run an application that a generator wrote. Link never includes it.
 It is **build 1**: what the first application, Blink, needs, with an interface that is meant to stay.
 
-> **Status: draft.** Everything here was compiled and tested **on a computer**, over a simulated chip and Link's memory transport. **Nothing has run on a board yet**,
-> and the implementation of `tpp/hw.h` for the ESP32-S3 has been compiled and linked, never run. The times (safe after 5 s, watchdog 8 s, ...) are first values, not measured ones.
+> **Status: draft.** Everything here was compiled and tested **on a computer**, over a simulated chip and Link's memory transport. A part of it
+> **ran on one ESP32-S3** with ESP-IDF, on 28 December 2026 (see "What ran on a board"). The times (safe after 5 s, watchdog 8 s, ...) are first values.
 
 ## Layers
 
 | Layer | What | Where |
 | --- | --- | --- |
-| 1 | A hw implementation for one chip or framework | `hw/sim` (computer); `hw/esp-idf` (ESP32-S3: compiled and linked, never run) |
+| 1 | A hw implementation for one chip or framework | `hw/sim` (computer); `hw/esp-idf` (ESP32-S3: a part ran on a board) |
 | 2 | `tpp/hw.h`: C, 10 functions, returns 0 or a Link code | `include/tpp/hw.h` |
 | 3 | Parts: `Led`, `Button`. They call hw and know no runner and no Link | `include/tpp/firmware/parts.hpp` |
 | 4 | The library `tpp::fw`: runner, life, alarms, crash loop, application base | `include/tpp/firmware/`, `src/` |
@@ -36,7 +36,7 @@ include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, holds, wiring, 
 src/                           the non-template code
 device/                        the standard device service, compiled in a project (it needs the generated messages)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
-hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (compiled and linked, never run)
+hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (a part ran on a board, see below)
 ctl/                           the command-line client of a service, for a computer
 crypto/                        the cryptography of an encrypted link, and what turns it on in a build (see "Encryption")
 hw/arduino/                    pins, watch, ADC and PWM over the Arduino API of the ESP32-S3 (compiled and linked, never run)
@@ -294,7 +294,7 @@ A project turns it on in its firmware.yaml, with `encryption:` and `key_id: N` (
 - **Bluetooth.** A protected link needs units of at least 41 bytes, more than Bluetooth's first 23, so the phone must agree on a larger size first. Not tried over a real radio.
 - **What a radio may do** does not change: `dev_open_radio` still decides whether the device service takes commands over a radio.
 
-**State:** tested on a computer; compiled for the ESP32-S3; **never run on a board or against a phone**. The tests need the sources of Mbed TLS 4: `TPP_IDF_PATH` in the environment, or `-DTPP_MBEDTLS4_DIR`
+**State:** tested on a computer, and run on an ESP32-S3 over USB (see "What ran on a board"). **Never run over Bluetooth or against a phone.** The tests need the sources of Mbed TLS 4: `TPP_IDF_PATH` in the environment, or `-DTPP_MBEDTLS4_DIR`
 (`TPP_MBEDTLS_DIR` is Link's own and means 3.6).
 
 ```sh
@@ -327,7 +327,18 @@ What a sketch must know:
 
 - `kept` (values that survive a restart), the restore after deep sleep, and `want_link()` (a link only on demand): these are the **battery build's**.
 - A hold time for each write (`hold_ms` in a command); the state Updating.
-- A board: the ESP32-S3 implementation of `tpp/hw.h` has never run on a chip.
+
+## What ran on a board
+
+One ESP32-S3 with ESP-IDF, over its USB socket, on 28 December 2026, with the examples of the firmware repository:
+
+- **A button, an analog sensor and a dimmer** (`parts` in C++, `parts-c` in C): 17 of 17 checks each.
+- **The hold time:** `max_hold_ms` 5000 switched the dimmer off after 5003 and 5005 ms. Writes every 2 s kept it on for 9 s.
+- **Encryption over USB** (`build-light`): the right key opens a session, and a colour was set and read back; 20 sessions in a row. A wrong key, a wrong number and no key get no session.
+- **The store:** a colour that the application kept by hand came back after a restart by reset.
+
+**Not run on a board:** a power cut, encryption over Bluetooth, the generated `Remembered`, the switch between USB and Bluetooth, and a project from `fw new`.
+No run is recorded for the claim and its factory reset, for `tpp_hw_store_next` and for Arduino.
 
 ## What the tests are, and are not
 
