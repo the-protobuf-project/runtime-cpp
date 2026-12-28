@@ -1,0 +1,168 @@
+/* The connection to the broker: the attempts, the CONNACK, the SUBSCRIBEs, transport up and down (spec.md 4.7 "Transport up and down"); see net.h and docs/mqtt.md section 3. */
+#include <stddef.h>
+#include <string.h>
+
+#include "link/drivers/mqtt/net.h"
+#include "tpp/link/codes.h"
+
+#define REASON_PROTOCOL 0x82u
+#define REASON_TOO_LARGE 0x95u
+#define REASON_QOS 0x9Bu
+#define REASON_TAKEN_OVER 0x8Eu
+#define REASON_NO_WILDCARD 0xA2u
+
+/* Schedules the next attempt: the wait now, then twice as long up to the longest. A borrowed client is not asked again. */
+static void retry(tpp_link_mqtt_net *net, uint64_t now) {
+    if (!net->owned) {
+        net->state = TPP_MQTT_NET_STOPPED;
+        return;
+    }
+    net->retry_at_ms = now + net->wait_ms;
+    net->wait_ms = net->wait_ms * 2u > net->wait_max ? net->wait_max : net->wait_ms * 2u;
+    net->state = TPP_MQTT_NET_WAIT;
+}
+
+void tpp_link_mqtt_net_down(tpp_link_mqtt_net *net) {
+    for (uint32_t i = 0u; i < net->max_links; i++) {
+        tpp_link_mqtt_link *l = net->links[i];
+        if (l == NULL) continue;
+        if (l->up_event != 0u) l->up_event = 0u; /* it never reached the link */
+        else if (l->up != 0u) l->down_event = 1u;
+        l->up = 0u;
+        if (l->refused != 0u) l->stale = 1u; /* the pump holds a unit of the connection that ended */
+    }
+    net->head = net->count = net->n_out = 0u;
+}
+
+/* The connection ended or must end: close it (with a DISCONNECT when a reason is said), tell the links, and try again or stop. */
+static void fail(tpp_link_mqtt_net *net, uint32_t reason, int say, uint64_t now) {
+    const tpp_mqtt_ops *p = net->port;
+    if (say) p->disconnect(p->user, reason);
+    else p->close(p->user);
+    if (net->state == TPP_MQTT_NET_UP) net->stats.downs++;
+    net->stats.last_lost = reason;
+    tpp_link_mqtt_net_down(net);
+    retry(net, now);
+}
+
+static void stop(tpp_link_mqtt_net *net, uint32_t reason) {
+    const tpp_mqtt_ops *p = net->port;
+    p->disconnect(p->user, 0u);
+    if (net->state == TPP_MQTT_NET_UP) net->stats.downs++;
+    net->stats.stopped = reason != 0u ? reason : 1u;
+    tpp_link_mqtt_net_down(net);
+    net->state = TPP_MQTT_NET_STOPPED;
+}
+
+int32_t tpp_link_mqtt_net_link_up(tpp_link_mqtt_net *net, tpp_link_mqtt_link *link) {
+    uint32_t u = 0u;
+    const int32_t rc = tpp_link_mqtt_unit_size(net->unit, net->has_max_packet != 0u, net->max_packet, link->topic_len, 1u, &u);
+    if (rc != TPP_LINK_OK) {
+        net->stats.unit_down++;
+        return rc;
+    }
+    link->unit = u;
+    link->up = link->up_event = 1u;
+    return TPP_LINK_OK;
+}
+
+static void go_up(tpp_link_mqtt_net *net, uint64_t now) {
+    net->state = TPP_MQTT_NET_UP;
+    net->stats.connects++;
+    net->wait_ms = net->wait_min;
+    for (uint32_t i = 0u; i < net->max_links; i++) {
+        if (net->links[i] == NULL || tpp_link_mqtt_net_link_up(net, net->links[i]) == TPP_LINK_OK) continue;
+        if (net->device) {
+            fail(net, REASON_TOO_LARGE, 1, now); /* a unit below 20 bytes: not up, told, tried again */
+            return;
+        }
+    }
+}
+
+/* The CONNACK: a success with what 4.7 needs, else the connection ends. */
+static void on_connack(tpp_link_mqtt_net *net, const tpp_mqtt_connack *c, uint64_t now) {
+    uint32_t n = 0u;
+    net->stats.last_connack = c->reason;
+    if (c->reason != 0u) {
+        fail(net, c->reason, 0, now);
+        return;
+    }
+    if (tpp_link_mqtt_inflight((c->present & TPP_MQTT_HAS_RECEIVE_MAX) != 0u, c->receive_max, &n) != TPP_LINK_OK) {
+        fail(net, REASON_PROTOCOL, 1, now);
+        return;
+    }
+    if ((c->present & TPP_MQTT_HAS_MAX_QOS) != 0u && c->max_qos == 0u) {
+        fail(net, REASON_QOS, 1, now);
+        return;
+    }
+    if (net->no_list && (c->present & TPP_MQTT_HAS_WILDCARD) != 0u && c->wildcard == 0u) {
+        stop(net, REASON_NO_WILDCARD);
+        return;
+    }
+    net->n_limit = n < net->inflight_cfg ? n : net->inflight_cfg;
+    net->has_max_packet = (c->present & TPP_MQTT_HAS_MAX_PACKET) != 0u;
+    net->max_packet = c->max_packet;
+    net->subs_sent = net->subs_acked = net->n_out = 0u;
+    net->state = TPP_MQTT_NET_SUBSCRIBING;
+}
+
+static void on_event(tpp_link_mqtt_net *net, const tpp_mqtt_event *ev, uint64_t now) {
+    const uint32_t total = net->device || net->no_list ? 1u : net->n_devices;
+    uint32_t r;
+    switch (ev->kind) {
+    case TPP_MQTT_EV_CONNACK:
+        if (net->state != TPP_MQTT_NET_CONNECTING) fail(net, REASON_PROTOCOL, 1, now); /* a second CONNACK */
+        else on_connack(net, &ev->connack, now);
+        return;
+    case TPP_MQTT_EV_SUBACK:
+        if (net->state != TPP_MQTT_NET_SUBSCRIBING) { /* a SUBACK nobody asked for */
+            fail(net, REASON_PROTOCOL, 1, now);
+            return;
+        }
+        if (ev->reason != 1u) {
+            net->stats.last_suback = ev->reason;
+            if (net->no_list) stop(net, ev->reason);
+            else fail(net, 0u, 1, now);
+            return;
+        }
+        if (++net->subs_acked == total) go_up(net, now);
+        return;
+    case TPP_MQTT_EV_PUBACK:
+        if (net->n_out > 0u) net->n_out--;
+        if (ev->reason >= 0x80u) net->stats.puback_failed++, net->stats.last_puback = ev->reason;
+        return;
+    case TPP_MQTT_EV_MESSAGE:
+        if ((r = tpp_link_mqtt_route(net, ev)) != 0u) fail(net, r, 1, now);
+        return;
+    default: /* LOST */
+        net->stats.last_lost = ev->reason;
+        if (net->state == TPP_MQTT_NET_UP) net->stats.downs++;
+        tpp_link_mqtt_net_down(net);
+        if (ev->reason == REASON_TAKEN_OVER) { /* two holders of one identifier would take it from each other for ever */
+            net->stats.stopped = ev->reason;
+            net->state = TPP_MQTT_NET_STOPPED;
+        } else {
+            retry(net, now);
+        }
+    }
+}
+
+void tpp_link_mqtt_net_pass(tpp_link_mqtt_net *net) {
+    const tpp_mqtt_ops *p = net->port;
+    tpp_mqtt_event ev;
+    const uint64_t now = p->now_ms(p->user);
+    if (net->state == TPP_MQTT_NET_WAIT && now >= net->retry_at_ms) net->state = TPP_MQTT_NET_IDLE;
+    if (net->state == TPP_MQTT_NET_IDLE) {
+        const tpp_mqtt_params prm = {sizeof prm, TPP_LINK_ABI_VERSION, net->broker, net->client_id, net->user, net->password, net->password_len, net->keep_alive_s, net->slots};
+        if (p->connect(p->user, &prm) == TPP_LINK_OK) net->state = TPP_MQTT_NET_CONNECTING;
+        else retry(net, now);
+    }
+    while (net->state >= TPP_MQTT_NET_CONNECTING && net->state <= TPP_MQTT_NET_UP && p->next(p->user, &ev) == 1) on_event(net, &ev, now);
+    if (net->state == TPP_MQTT_NET_SUBSCRIBING && tpp_link_mqtt_subscribe_all(net) != TPP_LINK_OK) fail(net, 0u, 0, now);
+    if (net->state == TPP_MQTT_NET_UP) tpp_link_mqtt_ack_advance(net);
+}
+
+void tpp_link_mqtt_net_borrowed(tpp_link_mqtt_net *net, const tpp_mqtt_connack *c) {
+    net->state = TPP_MQTT_NET_CONNECTING;
+    on_connack(net, c, net->port->now_ms(net->port->user));
+}
