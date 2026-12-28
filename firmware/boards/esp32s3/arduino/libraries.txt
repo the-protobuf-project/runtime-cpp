@@ -4,7 +4,7 @@
 # FROM is relative to the root (a library starts with runtime), TO to the library's src/; FROM may end in /*.c, /*.cpp, /*.h or /*.hpp, and TO is then a folder.
 # Arduino finds a library by the header src/NAME.h, which the sketch includes first. fw writes an empty one where this file copies none.
 # The sources are those of link/platforms/boards/esp32s3/tpp_link/CMakeLists.txt and firmware/boards/esp32s3/tpp_firmware/CMakeLists.txt, with hw/arduino for the pins,
-# the watch, the ADC and the PWM. A source file that is new there needs a line here when no pattern takes it. firmware/tests/arduino_manifest.sh checks this file.
+# the watch, the ADC and the PWM. A source file that is new there needs a line here when no pattern takes it. firmware/tests/arduino/manifest.sh checks this file.
 
 library tpp_link
 copy firmware/boards/esp32s3/arduino/tpp_link.h tpp_link.h
@@ -48,6 +48,7 @@ copy link/drivers/bluetooth/*.c link/drivers/bluetooth/
 copy link/platforms/os/os.h link/platforms/os/os.h
 copy link/platforms/os/freertos/flavour.h link/platforms/os/freertos/flavour.h
 copy link/platforms/os/freertos/os.c link/platforms/os/freertos/os.c
+copy link/platforms/os/freertos/critical.c link/platforms/os/freertos/critical.c
 copy link/platforms/stacks/sockets/lwip.h link/platforms/stacks/sockets/lwip.h
 copy link/platforms/stacks/uart/uart.h link/platforms/stacks/uart/uart.h
 copy link/platforms/stacks/uart/esp-idf/*.h link/platforms/stacks/uart/esp-idf/
@@ -64,11 +65,10 @@ copy firmware/include/tpp/firmware/*.h tpp/firmware/
 copy firmware/include/tpp/firmware/*.hpp tpp/firmware/
 copy firmware/src/*.hpp lib/
 copy firmware/src/*.cpp lib/
-# tpp/hw.h, hw_analog.h and hw_store.h: the implementation for ESP-IDF, which this core contains.
-copy firmware/hw/esp-idf/pins.c hw/pins.c
-copy firmware/hw/esp-idf/watch.c hw/watch.c
-copy firmware/hw/esp-idf/analog.c hw/analog.c
-copy firmware/hw/esp-idf/pwm.c hw/pwm.c
+# tpp/hw.h, hw_analog.h and hw_store.h: pins, watch, ADC and PWM over the Arduino API; the rest is the implementation for ESP-IDF, unchanged.
+copy firmware/hw/arduino/*.h hw/
+copy firmware/hw/arduino/*.cpp hw/
+copy firmware/hw/arduino/*.c hw/
 copy firmware/hw/esp-idf/*.h hw/
 copy firmware/hw/esp-idf/chip.c hw/chip.c
 copy firmware/hw/esp-idf/retained.c hw/retained.c
@@ -97,6 +97,9 @@ copy pb_encode.c pb_encode.c
 # Arduino does not read: board_config.h gives the defaults. Link's line is UART0, on GPIO 43 and 44. Bluetooth is no source of entropy: the stub never starts it.
 flag -DTPP_OS_FREERTOS_IDF=1
 flag -DTPP_SOCKETS_H=\"link/platforms/stacks/sockets/lwip.h\"
+# This core compiles with -mdisable-hardware-atomics, so the words that Link's queue shares are guarded by its critical section (critical.c: a spinlock with the interrupts
+# off, for both cores, in a task and in an interrupt). The choice is said here so that every file makes the same one.
+flag -DTPP_LINK_HANDOVER_LOCK=1
 flag -DTPP_LINK_NO_KCONFIG=1
 flag -DTPP_LINK_COUNTERS=1
 flag -DTPP_LINK_CALLS=1

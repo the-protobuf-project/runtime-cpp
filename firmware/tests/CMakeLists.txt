@@ -61,6 +61,8 @@ foreach(t close_test refused_wiring_test early_session_test drop_test pads_test 
   tpp_firmware_test(${t})
 endforeach()
 
+add_subdirectory(arduino)  # hw/arduino over a fake Arduino core
+
 # Every C++ header of the member compiles alone (check_headers.sh takes the C headers only: see checks.conf), with link's include root and the strict warnings.
 file(GLOB_RECURSE tpp_fw_hpp RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../include" "${CMAKE_CURRENT_SOURCE_DIR}/../include/*.hpp")
 set(tpp_fw_alone "")
