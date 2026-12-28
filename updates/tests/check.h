@@ -7,14 +7,14 @@
 /** The failed checks so far. */
 static int check_failures;
 
+/** Prints a failed condition with its place and counts it. */
+static inline void check_fail(const char *file, int line, const char *text) {
+    printf("FAIL %s line %d: %s\n", file, line, text);
+    check_failures++;
+}
+
 /** Counts and prints a failed condition with its line. */
-#define CHECK(c)                                                       \
-    do {                                                               \
-        if (!(c)) {                                                    \
-            printf("FAIL %s line %d: %s\n", __FILE__, __LINE__, #c);   \
-            check_failures++;                                          \
-        }                                                              \
-    } while (0)
+#define CHECK(c) ((c) ? (void)0 : check_fail(__FILE__, __LINE__, #c))
 
 /** Prints the verdict of a test named name and gives the exit status. */
 #define CHECK_RESULT(name) (printf("%s: %s\n", name, check_failures == 0 ? "PASS" : "FAIL"), check_failures == 0 ? 0 : 1)
