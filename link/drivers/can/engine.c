@@ -14,6 +14,7 @@ int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) 
     const uint32_t txdl = o->txdl != 0u ? o->txdl : (fd ? 64u : 8u);
     int32_t rc;
     st->unit = o->unit != 0u ? o->unit : TPP_LINK_CAN_DEFAULT_UNIT;
+    st->hand = o->hand_over != 0u ? o->hand_over : 1u;
     st->txbuf = o->buffer;
     st->rxbuf = o->buffer + st->unit;
     rc = tpp_isotp_tx_init(&st->tx, fd, txdl, &st->ctr);
@@ -32,7 +33,7 @@ int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) 
 static void go_down(tpp_link_can_state *st) {
     tpp_isotp_tx_abort(&st->tx);
     tpp_isotp_rx_abort(&st->rx);
-    st->pend_len = 0;
+    tpp_can_hand_clear(st);
     st->fc_pending = 0;
     st->fc_at_ms = UINT64_MAX;
     (void)tpp_can_abort(st->port);
@@ -79,12 +80,13 @@ static void on_frame(tpp_link_can_state *st, uint64_t now, const tpp_can_frame *
         tpp_isotp_tx_fc(&st->tx, now, f->data, f->len);
         return;
     }
-    tpp_isotp_rx_frame(&st->rx, now, f->data, f->len, st->pend_len == 0u, &out);
+    tpp_can_hand_prepare(st);
+    tpp_isotp_rx_frame(&st->rx, now, f->data, f->len, tpp_can_hand_room(st), &out);
     if (out.has_fc) {
         memcpy(st->fc, out.fc, 3);
         st->fc_pending = 1;
     }
-    if (out.unit != NULL) st->pend_len = out.unit_len;
+    if (out.unit != NULL) tpp_can_hand_put(st, out.unit_len);
 }
 
 static void on_sent(tpp_link_can_state *st, uint64_t now, const tpp_can_event *e) {
@@ -162,17 +164,6 @@ int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t 
     const int32_t rc = tpp_isotp_tx_start(&st->tx, st->txbuf, len);
     tpp_can_drv_pass(st);
     return rc;
-}
-
-int32_t tpp_can_drv_take(tpp_link_can_state *st, uint8_t *buf, uint32_t cap, uint32_t *len) {
-    tpp_can_drv_pass(st);
-    *len = 0;
-    if (st->pend_len == 0u) return TPP_LINK_OK;
-    if (cap < st->pend_len) return TPP_LINK_E_BUFFER_TOO_SMALL;
-    memcpy(buf, st->rxbuf, st->pend_len);
-    *len = st->pend_len;
-    st->pend_len = 0;
-    return TPP_LINK_OK;
 }
 
 uint64_t tpp_can_drv_due(const tpp_link_can_state *st) {

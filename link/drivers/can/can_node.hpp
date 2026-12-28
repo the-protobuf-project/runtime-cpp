@@ -15,9 +15,11 @@ namespace can_test {
 /// One node: a port on the bus, a link over the driver, and what the application saw.
 class Node {
  public:
-  /// Builds node number idx on bus: its ports ids tx and rx, the format flags (TPP_CAN_F_*), the unit size and the packet size of the configuration.
-  Node(tpp_can_sim* bus, std::uint32_t idx, std::uint32_t tx, std::uint32_t rx, std::uint32_t flags, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0)
-      : idx_(idx), buffer_(2 * unit) {
+  /// Builds node number idx on bus: its ports ids tx and rx, the format flags (TPP_CAN_F_*), the unit size, the BS and STmin it announces and the hand-over H (0 gives the default); a buffer
+  /// short_by bytes too small is for the test of the refusal.
+  Node(tpp_can_sim* bus, std::uint32_t idx, std::uint32_t tx, std::uint32_t rx, std::uint32_t flags, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0,
+       std::uint32_t hand = 1, std::uint32_t short_by = 0)
+      : idx_(idx), buffer_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 && hand <= 64 ? hand : 1U) - short_by) {
     static const std::uint8_t kCodec[1] = {TPP_LINK_CODEC_PROTOBUF};
     static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
     tpp_can_sim_attach(bus, idx, &port_);
@@ -52,6 +54,7 @@ class Node {
     opt_.unit = unit;
     opt_.bs = bs;
     opt_.stmin = stmin;
+    opt_.hand_over = hand;
     opt_.txdl = (flags & TPP_CAN_F_FD) != 0 ? 64 : 8;
     mem_.assign((tpp_link_conn_memory_size(&cfg_) + 7U) / 8U + 1U, 0U);
     rc = tpp_link_can_use(&conn_, &opt_, &cfg_, mem_.data(), static_cast<std::uint32_t>(mem_.size() * 8));

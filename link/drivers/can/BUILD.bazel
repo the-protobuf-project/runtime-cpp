@@ -28,6 +28,7 @@ tpp_c_library(
         "connect.c",
         "engine.c",
         "engine.h",
+        "hand.c",
     ],
     hdrs = ["can.h"],
     visibility = ["//visibility:public"],
@@ -78,6 +79,40 @@ tpp_cc_test(
     deps = [
         ":can",
         "//link:headers",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# The hand-over H of spec.md 4.8: H units held, the first frame beyond them, the setting checked at the start.
+tpp_cc_test(
+    name = "handover_test",
+    size = "small",
+    srcs = [
+        "can_node.hpp",
+        "can_raw.hpp",
+        "can_rig.hpp",
+        "engine.h",
+        "handover_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# What H costs a link that is busy in both directions (150 acknowledged publishes each way, H of 1, 2 and 4, classic and FD): prints a table; run it with --test_output=all.
+tpp_cc_test(
+    name = "handover_measure_test",
+    size = "medium",
+    srcs = [
+        "can_node.hpp",
+        "can_rig.hpp",
+        "handover_measure_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link",
         "//link/platforms/stacks/can:sim",
     ],
 )

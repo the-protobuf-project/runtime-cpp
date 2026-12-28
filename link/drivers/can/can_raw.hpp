@@ -15,14 +15,17 @@ namespace can_test {
 /// One raw node: the engine of the driver (tpp_can_drv_*) over a port, a unit offered and units taken by hand.
 class Raw {
  public:
-  /// Joins the port to the driver with the identifiers tx and rx, the frame flags (TPP_CAN_F_*), the unit size and the BS and STmin this node announces.
-  Raw(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags = 0, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0) : buffer_(2 * unit) {
+  /// Joins the port to the driver with the identifiers tx and rx, the frame flags (TPP_CAN_F_*), the unit size, the BS and STmin this node announces and the hand-over H. The buffer has
+  /// 16 bytes of canary after the size that the driver asks for (Canary).
+  Raw(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags = 0, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0, std::uint32_t hand = 1)
+      : buffer_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U) + 16, 0xA5), size_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U)) {
     opt_.struct_size = sizeof(opt_);
     opt_.abi_version = TPP_LINK_ABI_VERSION;
     opt_.port = &port;
     opt_.state = &st;
     opt_.buffer = buffer_.data();
-    opt_.buffer_len = static_cast<std::uint32_t>(buffer_.size());
+    opt_.buffer_len = size_;
+    opt_.hand_over = hand;
     opt_.tx_id = tx;
     opt_.rx_id = rx;
     opt_.flags = flags;
@@ -49,6 +52,13 @@ class Raw {
     u->assign(b.begin(), b.begin() + n);
     return true;
   }
+  /// True while the bytes after the buffer that the driver asked for are untouched.
+  bool Canary() const {
+    for (std::size_t i = size_; i < buffer_.size(); i++) {
+      if (buffer_[i] != 0xA5) return false;
+    }
+    return true;
+  }
   /// True when no unit is on its way.
   bool Idle() const { return tpp_isotp_tx_idle(&st.tx) != 0; }
   /// The counters of the binding.
@@ -63,8 +73,10 @@ class Raw {
  private:
   /// The options and the buffer of the driver.
   tpp_link_can_options opt_ = {};
-  /// The buffer of the driver.
+  /// The buffer of the driver, and the size it asked for.
   std::vector<std::uint8_t> buffer_;
+  /// The size of the buffer that the driver asked for.
+  std::uint32_t size_;
 };
 
 /// A frame that a tap saw: when (ms), and its identifier and data.

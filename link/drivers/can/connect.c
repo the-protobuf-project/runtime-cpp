@@ -52,8 +52,10 @@ static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK
 /** Checks the options against spec.md 4.8: identifiers (they differ, 11 or 29 bits), the unit size, TX_DL, BS and STmin, the buffer. */
 static int32_t check(const tpp_link_can_options *o) {
     const uint32_t unit = o != NULL && o->unit != 0u ? o->unit : TPP_LINK_CAN_DEFAULT_UNIT;
+    const uint32_t hand = o != NULL && o->hand_over != 0u ? o->hand_over : 1u;
     if (o == NULL || o->port == NULL || o->state == NULL || o->buffer == NULL || o->struct_size < sizeof *o) return TPP_LINK_E_INVALID_ARGUMENT;
-    if (o->buffer_len < TPP_LINK_CAN_BUFFER(unit) || tpp_isotp_check_unit(unit) != TPP_LINK_OK || tpp_isotp_check_fc(o->bs, o->stmin) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (hand > TPP_LINK_CAN_MAX_HAND_OVER) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (o->buffer_len < TPP_LINK_CAN_BUFFER_H(unit, hand) || tpp_isotp_check_unit(unit) != TPP_LINK_OK || tpp_isotp_check_fc(o->bs, o->stmin) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
     if (tpp_isotp_check_explicit(o->tx_id, o->rx_id, (o->flags & TPP_CAN_F_EXT) != 0u ? 29 : 11) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
     if ((o->flags & TPP_CAN_F_FD) == 0u && ((o->flags & TPP_CAN_F_BRS) != 0u || (o->txdl != 0u && o->txdl != 8u))) return TPP_LINK_E_INVALID_ARGUMENT;
     return TPP_LINK_OK;

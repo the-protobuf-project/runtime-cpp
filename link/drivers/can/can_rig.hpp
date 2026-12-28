@@ -16,8 +16,8 @@ class Rig {
   /// A bus at bit_rate bits per second.
   explicit Rig(std::uint32_t bit_rate = 500000) { tpp_can_sim_init(&bus, bit_rate); }
   /// Adds a node (see Node) and returns it.
-  Node& Add(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0) {
-    nodes.push_back(std::make_unique<Node>(&bus, static_cast<std::uint32_t>(nodes.size()), tx, rx, flags, unit, bs, stmin));
+  Node& Add(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0, std::uint32_t hand = 1, std::uint32_t short_by = 0) {
+    nodes.push_back(std::make_unique<Node>(&bus, static_cast<std::uint32_t>(nodes.size()), tx, rx, flags, unit, bs, stmin, hand, short_by));
     return *nodes.back();
   }
   /// Runs ms milliseconds, one at a time: the bus, then every node's step.

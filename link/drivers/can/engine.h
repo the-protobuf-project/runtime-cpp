@@ -23,8 +23,20 @@ uint64_t tpp_can_drv_due(const tpp_link_can_state *st);
 /** Starts sending a unit of 1 to U bytes (copied): a pass, then OK; INVALID_ARGUMENT for a bad length, BAD_STATE while the transport is down, WOULD_BLOCK while a unit is on its way. */
 int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t len);
 
-/** A pass, then the oldest complete unit that waits for Link into buf: *len is its length, 0 for none; BUFFER_TOO_SMALL (the unit stays) when cap is below it. */
+/** A pass, then the oldest complete unit that waits for Link into buf: *len is its length, 0 for none; BUFFER_TOO_SMALL (the unit stays) when cap is below it (hand.c). */
 int32_t tpp_can_drv_take(tpp_link_can_state *st, uint8_t *buf, uint32_t cap, uint32_t *len);
+
+/** 1 when the hand-over has room for one more complete unit (fewer than H wait). */
+int tpp_can_hand_room(const tpp_link_can_state *st);
+
+/** Before a frame goes to the receiver: when it is idle and there is room, it will assemble in the next free slot. */
+void tpp_can_hand_prepare(tpp_link_can_state *st);
+
+/** The receiver completed a unit of len bytes in the slot it was given: it now waits for Link. */
+void tpp_can_hand_put(tpp_link_can_state *st, uint32_t len);
+
+/** A transport down: every unit that waited is dropped. */
+void tpp_can_hand_clear(tpp_link_can_state *st);
 
 #ifdef __cplusplus
 }

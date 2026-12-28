@@ -2,7 +2,7 @@
 # (link/platforms/stacks/can/sim). Added from link/drivers/CMakeLists.txt, which defines tpp_link_driver and tpp_link_conn. The binding needs no OS and no board. A build links
 # the port of its stack (a controller, source only: link/platforms/README.md); the tests link the simulated bus.
 tpp_link_driver(tpp_link_isotp SOURCES config.c frames.c rx.c tx.c) # the engine: split, reassembly, flow control, the timers; pure, no allocation, no port
-tpp_link_driver(tpp_link_can SOURCES connect.c engine.c DEPS tpp_link_isotp tpp_link_conn tpp_link_can_port)
+tpp_link_driver(tpp_link_can SOURCES connect.c engine.c hand.c DEPS tpp_link_isotp tpp_link_conn tpp_link_can_port)
 add_library(tpp::link_can ALIAS tpp_link_can)
 
 if(TPP_BUILD_TESTS)
@@ -19,4 +19,10 @@ if(TPP_BUILD_TESTS)
   # recovery, two links on one bus, 2,000 messages over a lossy bus).
   tpp_link_host_test(can_session_test session_test.cc tpp_link_can tpp_link_can_sim tpp_link)
   tpp_link_host_test(can_fault_test fault_test.cc tpp_link_can tpp_link_can_sim tpp_link)
+
+  # The rules of 4.8 that need time or a port (STmin across a block boundary, the hand-over H), on the engine with no Link above it (can_raw.hpp) and on two links; the cost of H
+  # for a link that is busy in both directions prints a table.
+  tpp_link_host_test(can_stmin_test stmin_test.cc tpp_link_can tpp_link_can_sim tpp_link)
+  tpp_link_host_test(can_handover_test handover_test.cc tpp_link_can tpp_link_can_sim tpp_link)
+  tpp_link_host_test(can_handover_measure_test handover_measure_test.cc tpp_link_can tpp_link_can_sim tpp_link)
 endif()
