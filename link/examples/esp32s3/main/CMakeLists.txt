@@ -1,8 +1,8 @@
 # The application: the C++ program and the C twin, one of them by Kconfig, and the Wi-Fi bring-up of the UDP variant. The component of the board is tpp_link.
 # The headers of the shared device (examples/thermometer/*.hpp) are found through the include path that tpp_link gives (the root of the repository).
 set(tpp_main_srcs)
-if(CONFIG_LINK_EXAMPLE_TRANSPORT_UDP)
-    list(APPEND tpp_main_srcs "wifi.c") # the Wi-Fi bring-up is the UDP variant's only
+if(CONFIG_LINK_EXAMPLE_TRANSPORT_UDP OR CONFIG_LINK_EXAMPLE_TRANSPORT_MQTT)
+    list(APPEND tpp_main_srcs "wifi.c") # the Wi-Fi bring-up of the UDP and MQTT variants
 endif()
 if(CONFIG_LINK_EXAMPLE_C)
     list(APPEND tpp_main_srcs "main_c.c")

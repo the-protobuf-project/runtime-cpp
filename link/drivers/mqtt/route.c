@@ -53,7 +53,7 @@ uint32_t tpp_link_mqtt_route(tpp_link_mqtt_net *net, const tpp_mqtt_event *ev) {
     e->len = keep ? ev->payload_len : 0u;
     e->link = keep ? at_link : 0u;
     e->id = (uint16_t)ev->id;
-    e->done = keep ? 0u : 1u;
+    e->done = (uint8_t)(keep ? 0u : 1u);
     if (keep && ev->payload_len > 0u) memcpy((uint8_t *)e + sizeof *e, ev->payload, ev->payload_len);
     net->count++;
     tpp_link_mqtt_ack_advance(net);

@@ -2,6 +2,8 @@
 // device answers: interval 250 is taken, interval 0 is refused, then 200 calls one after the other are timed. It prints one line for each check.
 //   thermometer_app serial /dev/cu.usbmodem2101 [SECONDS]
 //   thermometer_app udp DEVICE_ADDRESS:4000 [SECONDS]        (binds port 4001, the default peer of the board's program)
+//   thermometer_app mqtt BROKER_ADDRESS:1883 [SECONDS]       (the device "thermometer" of the board's program, through the broker)
+//   thermometer_app mqtt-device BROKER_ADDRESS:1883 [SECONDS]  (that device on this computer, to try the line above without a board)
 // Exit status 0: the session opened, every check passed and no reading was missing.
 #include <algorithm>
 #include <cstdint>
@@ -10,17 +12,45 @@
 #include <cstring>
 #include <utility>
 
+#include "link/drivers/mqtt/mqtt.hpp"
 #include "link/drivers/serial/serial.hpp"
 #include "link/drivers/udp/udp.hpp"
-#include "link/examples/thermometer/contract.hpp"
+#include "link/examples/thermometer/device.hpp"
 #include "link/platforms/os/os.h"
+#include "link/platforms/stacks/mqtt/client/client.h"
 
 namespace {
 
 using namespace tpp::link;
 using namespace thermometer;
 
-constinit Storage<kLineLimits> g_app;  // either transport
+constinit Storage<kLineLimits> g_app;  // every transport
+
+// MQTT: the client of the broker, and the two ends that a program can be.
+constexpr const char* kDeviceId = "thermometer";
+constinit tpp_mqtt_client g_client = {};
+constinit std::uint8_t g_client_buffer[TPP_MQTT_CLIENT_BUFFER(kLimits.mtu)] = {};
+constinit mqtt::Host<1, kLimits.mtu> g_host;
+constinit mqtt::Device<kLimits.mtu> g_mqtt_device;
+
+// The app's end over MQTT: a host with one link. The connection to the broker is made by the pump, so Connect does not say that the broker is away.
+Result<Connection> OverMqtt(const char* broker, bool device) {
+  static tpp_mqtt_ops ops = {};
+  if (tpp_mqtt_client_init(&g_client, g_client_buffer, sizeof g_client_buffer, nullptr, &ops) != TPP_LINK_OK) return Status::BadState;
+  if (device) return mqtt::Connect(g_app, g_mqtt_device, ops, kDeviceId, kConfig, {.broker = broker});
+  static const char* const devices[] = {kDeviceId};
+  const Status started = mqtt::Start(g_host, ops, {.broker = broker, .client_id = "thermometer-app"}, devices, 1);
+  return started == Status::Ok ? mqtt::Link(g_app, g_host, kDeviceId, kConfig) : Result<Connection>(started);
+}
+
+// The transport that the first argument names.
+Result<Connection> Open(const char* how, const char* where, int* os_error) {
+  if (std::strcmp(how, "serial") == 0) return serial::Connect(g_app, where, kConfig, serial::Options{.os_error = os_error});
+  if (std::strcmp(how, "udp") == 0) return udp::Connect(g_app, where, kConfig, udp::Options{.bind_port = 4001});
+  if (std::strcmp(how, "mqtt") == 0) return OverMqtt(where, false);
+  if (std::strcmp(how, "mqtt-device") == 0) return OverMqtt(where, true);
+  return Status::Unsupported;
+}
 
 constexpr std::uint32_t kTimedCalls = 200;
 
@@ -93,21 +123,26 @@ class App {
 }  // namespace
 
 int main(int argc, char** argv) {
-  if (argc < 3 || (std::strcmp(argv[1], "serial") != 0 && std::strcmp(argv[1], "udp") != 0)) {
-    std::puts("usage: thermometer_app serial PATH [SECONDS] | udp ADDRESS:PORT [SECONDS]");
+  if (argc < 3) {
+    std::puts("usage: thermometer_app serial PATH | udp ADDRESS:PORT | mqtt BROKER:PORT | mqtt-device BROKER:PORT, then [SECONDS]");
     return 2;
   }
   const std::uint64_t seconds = argc > 3 ? std::strtoull(argv[3], nullptr, 10) : 20;
   int os_error = 0;
-  auto made = std::strcmp(argv[1], "serial") == 0 ? serial::Connect(g_app, argv[2], kConfig, serial::Options{.os_error = &os_error})
-                                                  : udp::Connect(g_app, argv[2], kConfig, udp::Options{.bind_port = 4001});
+  auto made = Open(argv[1], argv[2], &os_error);
   if (!made) {
     std::printf("connect failed: %d (errno %d)\n", static_cast<int>(made.status().value()), os_error);
     return 1;
   }
+  const std::uint64_t end = tpp_os_now_ms() + seconds * 1000;
+  if (std::strcmp(argv[1], "mqtt-device") == 0) {
+    Device device(made.value());
+    if (!device.Start()) return 1;
+    for (std::uint64_t now = tpp_os_now_ms(); now < end; now = tpp_os_now_ms()) made.value().wait(std::min(device.Step(now), end));
+    return 0;
+  }
   App app(std::move(made.value()));
   if (!app.Start()) return 1;
-  const std::uint64_t end = tpp_os_now_ms() + seconds * 1000;
   for (std::uint64_t now = tpp_os_now_ms(); now < end; now = tpp_os_now_ms()) {
     if (!app.Step(now)) return 1;
     app.Wait(end);

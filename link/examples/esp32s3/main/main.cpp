@@ -11,6 +11,12 @@
 #include <cstring>
 
 #include "wifi.h"
+#elif CONFIG_LINK_EXAMPLE_TRANSPORT_MQTT
+#include <cstring>
+
+#include "link/drivers/mqtt/mqtt.hpp"
+#include "link/platforms/stacks/mqtt/client/client.h"
+#include "wifi.h"
 #elif CONFIG_LINK_EXAMPLE_TRANSPORT_USB
 #include "board.h"
 #include "link/drivers/serial/serial.hpp"
@@ -24,6 +30,13 @@ namespace {
 
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_BLUETOOTH
 constinit tpp::link::bluetooth::Memory<> g_bluetooth;  // the binding's bytes: before the Storage, which ends first
+#endif
+#if CONFIG_LINK_EXAMPLE_TRANSPORT_MQTT
+constinit tpp_mqtt_client g_client = {};  // the client of the broker, its buffer, its calls, and the device end
+constinit std::uint8_t g_client_buffer[TPP_MQTT_CLIENT_BUFFER(thermometer::kLimits.mtu)] = {};
+constinit tpp_mqtt_ops g_client_ops = {};
+constinit tpp::link::mqtt::Device<thermometer::kLimits.mtu> g_mqtt;
+constinit char g_broker[32] = {};  // "a.b.c.d:port", which the driver keeps the address of
 #endif
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_USB
 constinit tpp::link::Storage<thermometer::kLineLimits> g_storage;
@@ -46,6 +59,16 @@ extern "C" void app_main(void) {
 #endif
   auto made = tpp::link::udp::Connect(g_storage, EXAMPLE_PEER, thermometer::kConfig,
                                       tpp::link::udp::Options{.bind_port = static_cast<std::uint16_t>(CONFIG_LINK_EXAMPLE_PORT)});
+#elif CONFIG_LINK_EXAMPLE_TRANSPORT_MQTT
+#if CONFIG_LINK_EXAMPLE_WIFI_OWN
+  if (!example_wifi_own(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, g_broker, 16)) return;
+  std::strcat(g_broker, ":1883");
+#else
+  if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000)) return;
+  std::snprintf(g_broker, sizeof g_broker, "%s", CONFIG_LINK_EXAMPLE_BROKER);
+#endif
+  if (tpp_mqtt_client_init(&g_client, g_client_buffer, sizeof g_client_buffer, nullptr, &g_client_ops) != TPP_LINK_OK) return;
+  auto made = tpp::link::mqtt::Connect(g_storage, g_mqtt, g_client_ops, "thermometer", thermometer::kConfig, {.broker = g_broker});
 #elif CONFIG_LINK_EXAMPLE_TRANSPORT_USB
   tpp_board_entropy_enable();  // no radio here: the nonce needs another source
   auto made = tpp::link::serial::Connect(g_storage, "usb", thermometer::kConfig);
