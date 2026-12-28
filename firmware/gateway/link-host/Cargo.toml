@@ -1,0 +1,29 @@
+[package]
+name = "tpp-link-host"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Link's C core for a Rust program on a computer: one device on a serial line, calls that carry bytes"
+
+[dependencies]
+# The one-shot channel that carries an answer from the thread of the link to an async caller.
+tokio = { version = "1", features = ["sync"] }
+
+[build-dependencies]
+# Compiles the C sources of ../../../link.
+cc = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[lints.rust]
+missing_docs = "deny"
+# unsafe is allowed in the binding only: src/sys.rs, src/line.rs and src/notes.rs.
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+# A workspace of its own, also when the runtime lies inside another one.
+[workspace]

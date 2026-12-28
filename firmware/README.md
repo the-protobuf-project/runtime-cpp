@@ -38,6 +38,7 @@ device/                        the standard device service, compiled in a projec
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
 hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (a part ran on a board, see below)
 ctl/                           the command-line client of a service, for a computer
+gateway/link-host/             the Rust library under the gateway of a project: Link's C core on a serial line, for a computer
 crypto/                        the cryptography of an encrypted link, and what turns it on in a build (see "Encryption")
 hw/arduino/                    pins, watch, ADC and PWM over the Arduino API of the ESP32-S3 (compiled and linked, never run)
 boards/esp32s3/                the board: its pin table and the ESP-IDF component files
