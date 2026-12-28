@@ -333,6 +333,7 @@ What a sketch must know:
 One ESP32-S3 with ESP-IDF, over its USB socket, on 28 December 2026, with the examples of the firmware repository:
 
 - **A button, an analog sensor and a dimmer** (`parts` in C++, `parts-c` in C): 17 of 17 checks each.
+- **An RGB LED** (copies of `blink` and `blink-c`, with Link on USB): `blink` switched it, `blink-c` answered get, on and off.
 - **The hold time:** `max_hold_ms` 5000 switched the dimmer off after 5003 and 5005 ms. Writes every 2 s kept it on for 9 s.
 - **Encryption over USB** (`build-light`): the right key opens a session, and a colour was set and read back; 20 sessions in a row. A wrong key, a wrong number and no key get no session.
 - **The store:** a colour that the application kept by hand came back after a restart by reset.
