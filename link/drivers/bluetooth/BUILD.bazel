@@ -141,6 +141,17 @@ tpp_cc_test(
     ],
 )
 
+# Connection::pump over the fake stack with a unit of the central arriving before each events call (link#22).
+tpp_cc_test(
+    name = "pump_test",
+    size = "small",
+    srcs = ["test/pump_test.cc"],
+    deps = [
+        ":cpp",
+        ":rig",
+    ],
+)
+
 # A build with the stub port: both factories are UNSUPPORTED in C and C++ and nothing is left behind.
 tpp_cc_test(
     name = "stub_test",
