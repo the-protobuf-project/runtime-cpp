@@ -12,6 +12,7 @@
 #include "tpp/link.h"
 #include "tpp/link/cpp/limits.hpp"
 #include "tpp/link/cpp/security.hpp"
+#include "tpp/link/cpp/trace.hpp"
 
 namespace tpp::link {
 
@@ -63,6 +64,9 @@ struct Config {
   Timers timers{};                              ///< Timers; all zero is the defaults.
   std::uint32_t (*nonce)() = nullptr;           ///< A fresh non-zero nonce for each handshake restart and for pump's first one. Null, or a source that gives 0, means pump starts no handshake (nonce_status()).
   Security security{};                          ///< Link's own protection; empty means none (Limits::secure must then be false).
+  TraceFn trace = nullptr;                      ///< The trace hook (trace.hpp); ignored when TPP_LINK_TRACE is 0.
+  void* trace_ctx = nullptr;                    ///< The context the hook gets.
+  TraceMask trace_mask = TraceMask::Default;    ///< The groups the hook gets; None gives no event.
 };
 
 /** The facts a transport promises (api.md section 7); claim less when unsure. */

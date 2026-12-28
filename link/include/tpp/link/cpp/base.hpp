@@ -191,7 +191,7 @@ class LinkBase {
   std::uint64_t now_ = 0;                    ///< The time of the latest entry point.
   Buffers b_{}; std::uint32_t (*nonce_)() = nullptr;  ///< The storage; Config::nonce.
   EventFn ev_fn_ = nullptr; Closure ev_data_{};  ///< The event thunk and the event handler.
-  Pending ping_{};                           ///< The PING in flight.
+  Pending ping_{}; [[no_unique_address]] TraceHook trace_{};  ///< The PING in flight; the trace hook (empty without TPP_LINK_TRACE).
   StreamTable streams_{}; ParkTable parked_{};  ///< The open streaming calls; the replies that the core refused with WouldBlock and the link keeps (parked.hpp).
 };
 
