@@ -62,3 +62,57 @@ updates_test(
     openssl = False,
     deps = ["//updates"],
 )
+
+# Every case of journal.vec through the record functions (journal_run.c prints cases, passed and failed for each verb).
+updates_test(
+    name = "journal_vec_test",
+    srcs = ["vec/journal_run.c"],
+    args = ["$(rootpath @updates_vectors//:journal.vec)"],
+    data = ["@updates_vectors//:journal.vec"],
+    openssl = False,
+    deps = [
+        ":vec",
+        "//updates",
+    ],
+)
+
+# The fake flash with its strict rules, the power cut that numbers its operations, and the fake store over it.
+updates_library(
+    name = "fake",
+    srcs = [
+        "fake/cut.c",
+        "fake/flash.c",
+        "fake/store.c",
+    ],
+    hdrs = [
+        "fake/cut.h",
+        "fake/flash.h",
+        "fake/store.h",
+    ],
+    deps = ["//updates"],
+)
+
+# The cell tests of tests.md section 7: the record (every byte flipped, a cut at every length, later layouts, the CRC check value).
+updates_test(
+    name = "journal_test",
+    srcs = [
+        "check.h",
+        "journal_test.c",
+    ],
+    openssl = False,
+    deps = ["//updates"],
+)
+
+# The fake flash and store: the strict rules, a ring wrapped twice with a cut at every operation of every append, the history of 8, 4 and 32, the blob.
+updates_test(
+    name = "store_test",
+    srcs = [
+        "check.h",
+        "store_test.c",
+    ],
+    openssl = False,
+    deps = [
+        ":fake",
+        "//updates",
+    ],
+)

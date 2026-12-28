@@ -23,9 +23,10 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | --- | --- | --- |
 | `codes.h` | ABI version, results, the enumerations of the proto (state, reason, decision) | yes |
 | `manifest.h` | The 108-byte manifest body, its reading and writing, the version order, the checks of manifest.md section 3 (`tpp_updates_manifest_check`) | yes |
-| `journal.h` | The 96-byte record, CRC-32, newer-than and newest of a log | not yet |
+| `journal.h` | The 96-byte record, its CRC-32, newer-than, the newest valid record of a log, the effective state | yes |
 | `crypto.h` | The function table of SHA-256 and the signature check, supplied by the application | yes |
-| `platform.h`, `app.h` | The function tables: boot, slot, store; clock, hooks, the confirm settings | not yet |
+| `platform.h` | The function tables: boot, slot, store | yes |
+| `app.h` | Clock, hooks, the confirm settings | not yet |
 | `core.h` | The device core: memory size, init, start, poll, and the calls of the service | not yet |
 
 ## Targets
@@ -35,6 +36,10 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `//updates` | The C core (`src/*.c`); `//updates:headers` the public headers alone. |
 | `//updates/tests:manifest_vec_test` | Every case of `manifest.vec` through the codec and the OpenSSL provider; prints cases, passed and failed for each verb. |
 | `//updates/tests:manifest_test`, `:codes_test` | The codec beyond the vectors (exactly 108 bytes, the order of versions); the numbers against Link's codes. |
+| `//updates/tests:journal_vec_test` | Every case of `journal.vec` through the record functions. |
+| `//updates/tests:journal_test` | The cell tests for the record: every byte flipped, a cut at every length 0 to 96, a later layout, an unknown state, the CRC check value. |
+| `//updates/tests:store_test` | The strict rules of the fake flash; a ring wrapped twice with a cut at every operation of every append; the history of 8, 4 and 32; the blob. |
+| `//updates/tests:fake` | The fake flash, the power cut that numbers its operations, the fake store over them. |
 | `//updates/tests:openssl_crypto`, `:vec` | The test provider (SHA-256, Ed25519), and the reader of the vector files. |
 
 ## Status by work package (docs/updates/plan.md section 2)
@@ -43,7 +48,7 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | --- | --- | --- |
 | 1 | The map (this file) | done |
 | 2 | The manifest codec and the runner of manifest.vec | done: 314 of 314 cases (offer 306, fields 5, verify 3), none skipped |
-| 3 | The journal record, the fake flash and store, the cell tests, the runner of journal.vec | not yet |
+| 3 | The journal record, the fake flash and store, the cell tests, the runner of journal.vec | done: 271 of 271 cases (crc 8, read 215, effective 12, newer 16, newest 20); cell tests pass |
 | 4 | The fake slot, boot, clock, hooks; the OpenSSL test provider | not yet |
 | 5 | The device core, the power-cut suite, size and stack | not yet |
 | 6 to 10 | The C host, the C++ face, Kotlin interop, the adaptors, Go and Rust | not started |
