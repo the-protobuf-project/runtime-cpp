@@ -51,6 +51,7 @@ add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/counts.
 target_sources(tpp_firmware PRIVATE src/app_c.cpp src/app_c_parts.cpp src/app_c_settings.cpp) # the C interface, tpp/firmware/app.h
 target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/pin_memory.cpp src/runner_claim.cpp src/store.cpp)
 target_sources(tpp_firmware PRIVATE src/pin_desk_analog.cpp src/settings.cpp src/settings_change.cpp src/settings_wire.cpp src/write_budget.cpp) # the analog and PWM pins of commands, the settings
+target_sources(tpp_firmware PRIVATE src/fade.cpp) # smooth colours
 target_include_directories(tpp_firmware PUBLIC include "${TPP_REPO_ROOT}")
 target_compile_features(tpp_firmware PUBLIC cxx_std_20)
 target_compile_options(tpp_firmware PRIVATE -fno-exceptions -fno-rtti)

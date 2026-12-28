@@ -34,6 +34,11 @@ typedef struct tpp_fw_led {
 
 /** Switches the LED on or off; 0 or a negative Link code (the LED is then as it was). INVALID_ARGUMENT for a NULL or an empty handle. */
 int32_t tpp_fw_led_set(const tpp_fw_led *led, bool on);
+/**
+ * Shows a colour on an addressable LED: the light of red, green and blue, 0 (dark) to 255; 20 to 60 is comfortable on a desk. 0 or a negative Link code (the LED is then
+ * as it was). UNSUPPORTED for a plain LED, which has no colour; INVALID_ARGUMENT for a NULL or an empty handle.
+ */
+int32_t tpp_fw_led_show(const tpp_fw_led *led, uint8_t red, uint8_t green, uint8_t blue);
 /** True when the LED is on now; false for a NULL or an empty handle, and when the pin cannot be read. */
 bool tpp_fw_led_is_on(const tpp_fw_led *led);
 /** The result of the last hw call of the LED: 0 or a negative Link code. INVALID_ARGUMENT for a NULL or an empty handle. */

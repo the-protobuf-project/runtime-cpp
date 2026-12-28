@@ -166,12 +166,19 @@ cannot refuse a setting (`settings_allowed`): that is for C++ only.
 | `tpp_hw_reset_reason(&reason)` | Why the chip started: power-on, pin, software, watchdog, brownout, wake, crash. |
 | `tpp_hw_watchdog_start(ms)` | Arms or re-arms the watchdog; 0 stops it (`UNSUPPORTED` when it cannot be stopped). |
 | `tpp_hw_watchdog_feed()` | Feeds it. |
+| `tpp_hw_rgb_write(pin, r, g, b)` | Shows a colour on an addressable LED (WS2812); on the ESP32-S3 it keeps the task about 0.33 ms (calculated, not measured). |
 | `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
 
 `tpp/hw_analog.h` has the analog functions: `tpp_hw_adc_read_mv`, `tpp_hw_pwm_setup`, `tpp_hw_pwm_write`, and `tpp_hw_pwm_stop`, which gives a channel back.
 `tpp/hw_store.h` has the store: `tpp_hw_store_get`, `tpp_hw_store_put`, `tpp_hw_store_erase`. A chip that has no store can leave it out: a program that uses no `Store` never calls it.
 
 Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, identity, update.
+
+## Smooth colours
+
+`RgbLed::show(Colour)` shows a colour. `Glow` (`tpp/firmware/fade.hpp`) makes it change smoothly: `glow.to(runner, colour, ms)` and `glow.breathe(runner, low, high, period, ms)`.
+It sends 40 frames a second while the colour changes and none when it stands still. A program that shows what a peer told it calls `runner().check_peer(true)` in `started()`: then
+`link_lost()` also comes when the peer is gone without a word.
 
 ## Adding a part
 

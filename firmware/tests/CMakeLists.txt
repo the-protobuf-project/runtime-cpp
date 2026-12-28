@@ -61,6 +61,10 @@ foreach(t close_test refused_wiring_test early_session_test drop_test pads_test 
   tpp_firmware_test(${t})
 endforeach()
 
+foreach(t colour_test fade_test glow_test peer_test)  # colours, smooth changes of them, and a peer that goes silent
+  tpp_firmware_test(${t})
+endforeach()
+
 add_subdirectory(arduino)  # hw/arduino over a fake Arduino core
 
 # Every C++ header of the member compiles alone (check_headers.sh takes the C headers only: see checks.conf), with link's include root and the strict warnings.

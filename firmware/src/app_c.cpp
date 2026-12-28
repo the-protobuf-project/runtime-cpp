@@ -6,10 +6,16 @@ struct tpp_fw_led_ops {
   int32_t (*set)(void* part, bool on);     ///< Switches it.
   bool (*is_on)(const void* part);         ///< Reads it back.
   int32_t (*status)(const void* part);     ///< The last hw result.
+  int32_t (*show)(void* part, tpp::fw::Colour colour);  ///< Shows a colour.
 };
 
 namespace tpp::fw {
 namespace {
+
+/// Shows a colour on an addressable LED.
+int32_t Show(RgbLed& led, Colour colour) { return led.show(colour); }
+/// A plain LED has no colour.
+int32_t Show(Led&, Colour) { return TPP_LINK_E_UNSUPPORTED; }
 
 /// The functions of the LED class L (Led or RgbLed).
 template <class L>
@@ -17,6 +23,7 @@ constexpr tpp_fw_led_ops kLedOps{
     [](void* part, bool on) -> int32_t { return static_cast<L*>(part)->set(on); },
     [](const void* part) { return static_cast<const L*>(part)->is_on(); },
     [](const void* part) -> int32_t { return static_cast<const L*>(part)->status(); },
+    [](void* part, Colour colour) -> int32_t { return Show(*static_cast<L*>(part), colour); },
 };
 
 /// The runner behind a C handle.
@@ -51,6 +58,10 @@ link::Rpc RpcOf(std::int32_t result) { return result >= 0 && result <= 16 ? stat
 using tpp::fw::Of;
 
 int32_t tpp_fw_led_set(const tpp_fw_led* led, bool on) { return tpp::fw::Good(led) ? led->ops->set(led->part, on) : TPP_LINK_E_INVALID_ARGUMENT; }
+int32_t tpp_fw_led_show(const tpp_fw_led* led, uint8_t red, uint8_t green, uint8_t blue) {
+  return tpp::fw::Good(led) ? led->ops->show(led->part, {red, green, blue}) : TPP_LINK_E_INVALID_ARGUMENT;
+}
+
 bool tpp_fw_led_is_on(const tpp_fw_led* led) { return tpp::fw::Good(led) && led->ops->is_on(led->part); }
 int32_t tpp_fw_led_status(const tpp_fw_led* led) { return tpp::fw::Good(led) ? led->ops->status(led->part) : TPP_LINK_E_INVALID_ARGUMENT; }
 
