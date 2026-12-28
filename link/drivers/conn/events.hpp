@@ -73,8 +73,10 @@ inline bool ApplyEvent(tpp_link_conn& c, LinkBase& l, const tpp_link_conn_event&
 
 /**
  * One call of Connection::pump for a driver with an events hook: the events that are there, then LinkBase::pump (receive, tick, send) over t, then events
- * again; each further event starts another round, at most kMaxEventRounds (then the result is now). An UP without a nonce ends the call at once, the link
- * untouched, and the result is now + kNonceRetryMs. Otherwise the result is the one of the last pump: when to come back, now + 1 while a unit is held back.
+ * again; each further event starts another round, at most kMaxEventRounds (then the result is now). A pump is the last call: an events call that gave no event
+ * is followed by one more pump before the call returns, because the hook may have read its port into a hand-over that only a pump gives to the link (api.md
+ * section 7.1). An UP without a nonce ends the call at once, the link untouched, and the result is now + kNonceRetryMs. Otherwise the result is the one of the
+ * last pump: when to come back, now + 1 while a unit is held back.
  */
 template <class T>
 std::uint64_t PumpEvents(tpp_link_conn& c, LinkBase& l, T& t, std::uint64_t now) {
@@ -83,9 +85,9 @@ std::uint64_t PumpEvents(tpp_link_conn& c, LinkBase& l, T& t, std::uint64_t now)
   for (std::uint32_t rounds = 0;;) {
     tpp_link_conn_event ev;
     const bool have = NextEvent(c, ev);
-    if (!have && rounds > 0) break;  // the pump has run since the last event, and none is left
     if (have && !ApplyEvent(c, l, ev, now)) return now + kNonceRetryMs;
     next = l.pump(io, now);
+    if (!have && rounds > 0) break;  // the pump has run since the last event, none is left, and this pump was the last call
     if (++rounds >= kMaxEventRounds) return now;  // another event may wait
   }
   return next;

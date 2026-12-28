@@ -162,7 +162,7 @@ class Connection {
   /**
    * Moves the bytes between the link and the transport: receive, tick, send. Returns when to come back, in the caller's milliseconds (UINT64_MAX: only an event).
    * A driver with an events hook (Bluetooth) is followed as tpp_link_conn_step does (api.md section 7.1; events.hpp): its events first, UP starting the handshake with
-   * the unit size it gives, DOWN ending the session, UNIT changing the unit size, then the pump and the events again, at most 16 rounds (then the result is now);
+   * the unit size it gives, DOWN ending the session, UNIT changing the unit size, then the pump and the events again, at most 16 rounds (then the result is now), and one more pump after the last events call that gave no event, so that a pump is the last call;
    * the first call starts nothing. A driver without the hook is up from the first call, as it was.
    */
   std::uint64_t pump(std::uint64_t now) const {

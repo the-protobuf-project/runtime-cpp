@@ -102,6 +102,17 @@ tpp_cc_test(
     ],
 )
 
+# Connection::pump over the same port, the PUBLISH arriving before each call that it makes (the C++ twin of step_cross_test).
+tpp_cc_test(
+    name = "pump_cross_test",
+    srcs = ["pump_cross_test.cc"],
+    deps = [
+        ":cpp",
+        ":fake_rig",
+        "//link:cpp",
+    ],
+)
+
 # The driver over a scripted port, without a broker.
 [
     tpp_cc_test(

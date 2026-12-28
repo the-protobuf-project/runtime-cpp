@@ -1,0 +1,99 @@
+// Connection::pump over the MQTT driver, with the broker's PUBLISH arriving before each call that the pump makes to the port: the C++ twin of step_cross_test.cc
+// (api.md section 7.1, link#22). A unit that an events call read is handed to the link, and its PUBACK sent, before pump returns; the wait never sleeps while a unit waits.
+#include <cstdint>
+#include <vector>
+
+#include "gtest/gtest.h"
+#include "link/drivers/mqtt/fake_port.hpp"
+#include "link/drivers/mqtt/mqtt.hpp"
+
+namespace {
+
+using namespace tpp::link;  // NOLINT: a test file
+using mqtt_test::FakePort;
+
+constexpr Limits kLimits{.max_packet = 996, .mtu = 1000, .max_message = 64};
+const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::Raw}};
+constexpr std::uint32_t kPid = 7;  ///< The packet identifier of the broker's PUBLISH.
+
+/// One run: a device over the scripted port, whose events hook and port calls are watched.
+struct Crossing {
+  FakePort port;                      ///< The scripted port.
+  tpp_mqtt_ops orig = {};             ///< Its table before the wrappers.
+  mqtt::Device<1000, 4> memory;       ///< The memory of the device end.
+  Storage<kLimits> storage;           ///< The storage of the link.
+  int calls = 0;                      ///< The calls of next since the pump began.
+  int at = 0;                         ///< The call that the PUBLISH arrives before (0: none).
+  bool by_events = false;             ///< An events call of the conn read it.
+  std::int32_t (*driver_events)(void*, tpp_link_conn_event*) = nullptr;  ///< The events hook of the driver.
+  bool in_events = false;             ///< Inside the events hook now.
+};
+Crossing* g = nullptr;
+tpp_link_conn_hooks g_hooks;  ///< The hooks of the driver with the events hook watched.
+
+std::int32_t Next(void* u, tpp_mqtt_event* e) {
+  if (++g->calls == g->at) {
+    g->port.Message("tpp/link/dev-1/to-device", std::vector<std::uint8_t>(20, 0), kPid);
+    g->by_events = g->in_events;
+  }
+  return g->orig.next(u, e);
+}
+
+std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
+  g->in_events = true;
+  const std::int32_t rc = g->driver_events(slot, ev);
+  g->in_events = false;
+  return rc;
+}
+
+/// What a run left.
+struct Left {
+  int calls;                         ///< The calls of next in the measured pump.
+  bool by_events;                    ///< An events call read the PUBLISH.
+  std::vector<std::uint32_t> acked;  ///< The PUBACKs sent when pump returned.
+  std::uint32_t held;                ///< The entries in the ring then.
+};
+
+/// Plays the script to the pump of stage (2: the SUBACK, the UP, the first HELLO; 3: the HELLO timer) with the PUBLISH before call at of it.
+Left Play(int stage, int at) {
+  Crossing c;
+  g = &c;
+  c.orig = c.port.ops;
+  c.port.ops.next = Next;
+  auto made = mqtt::Connect(c.storage, c.memory, c.port.ops, "dev-1", kConfig, {.broker = "x"});
+  EXPECT_TRUE(made);
+  Connection conn = made.value();
+  tpp_link_conn& raw = c.storage.conn();
+  g_hooks = *raw.hooks;
+  c.driver_events = g_hooks.events;
+  g_hooks.events = Events;
+  raw.hooks = &g_hooks;
+  c.port.Connack(10);
+  (void)conn.pump(1000);  // connect, CONNACK, SUBSCRIBE
+  c.port.Event(TPP_MQTT_EV_SUBACK, 1);
+  if (stage == 3) (void)conn.pump(1000);  // SUBACK, UP, the first HELLO
+  c.calls = 0;
+  c.at = at;
+  (void)conn.pump(stage == 3 ? 1500 : 1000);
+  const Left left = {c.calls, c.by_events, c.port.acked, c.memory.net.count};
+  g = nullptr;
+  return left;
+}
+
+TEST(MqttPumpCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforePumpReturns) {
+  int by_events = 0;
+  for (int stage : {2, 3}) {
+    const int k = Play(stage, 0).calls;
+    ASSERT_GE(k, 3) << "stage " << stage;
+    for (int at = 1; at <= k; at++) {
+      const Left l = Play(stage, at);
+      if (!l.by_events) continue;
+      by_events++;
+      EXPECT_EQ(l.acked, std::vector<std::uint32_t>{kPid}) << "stage " << stage << ", the PUBLISH before call " << at << " of " << k << ": its PUBACK is not out";
+      EXPECT_EQ(l.held, 0u) << "stage " << stage << ", call " << at;
+    }
+  }
+  EXPECT_GE(by_events, 4);
+}
+
+}  // namespace
