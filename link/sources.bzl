@@ -67,6 +67,7 @@ LINK_IO_SRCS = _core([
     "report",
     "rx_admit",
     "rx_data",
+    "rx_sealed",
     "rx_stream",
     "sched_stream",
     "scheduler",
@@ -80,6 +81,34 @@ LINK_IO_HDRS = _core([
     "scheduler",
     "timers",
 ], ".h")
+
+# Link's own protection (spec.md sections 3.7 and 10): built with --//link:security=true; every file is empty without it.
+LINK_SECURITY_SRCS = ["src/tpp/link/security/" + n + ".c" for n in [
+    "handshake",
+    "hs_msg",
+    "noise",
+    "noise_msg",
+    "sec_enable",
+    "sec_rx",
+    "sec_tx",
+]]
+
+LINK_SECURITY_HDRS = ["src/tpp/link/security/sec_int.h"]
+
+# The headers of the state: what state.h includes (the security ones are read only when TPP_LINK_SECURITY is 1) and what every module includes.
+# A header that a public header (include/) includes is public too: it lives in include/, never in src/ (tools/check_headers.sh keeps it so).
+LINK_STATE_HDRS = [
+    "include/tpp/link/core/limits.h",
+    "include/tpp/link/core/options.h",
+    "include/tpp/link/core/state.h",
+    "include/tpp/link/security/noise.h",
+    "include/tpp/link/security/sec_state.h",
+    "src/tpp/link/core/api.h",
+    "src/tpp/link/core/layout.h",
+    "src/tpp/link/core/mem.h",
+    "src/tpp/link/security/noise_int.h",
+    "src/tpp/link/security/sec.h",
+]
 
 # The header-only C++20 layer: tpp/link.hpp and the headers it includes (all in include/).
 LINK_CPP_HDRS = ["include/tpp/" + h for h in [
@@ -102,6 +131,7 @@ LINK_CPP_HDRS = ["include/tpp/" + h for h in [
     "link/cpp/ports_topic.hpp",
     "link/cpp/ports_unary.hpp",
     "link/cpp/pump.hpp",
+    "link/cpp/security.hpp",
     "link/cpp/service.hpp",
     "link/cpp/sizes.hpp",
     "link/cpp/status.hpp",

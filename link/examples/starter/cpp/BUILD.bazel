@@ -3,6 +3,8 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
+load("//link/examples/starter:cross_go.bzl", "cross_go_test")
+load("//link/examples/starter:cross_rust.bzl", "cross_rust_test")
 load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
 load(":golden.bzl", "golden_headers")
@@ -127,6 +129,28 @@ sh_test(
         "local",
     ],
     target_compatible_with = needs_features(["streaming"]),
+)
+
+# The C++ device and the C device against the Go host (runtime-go) over UDP on 127.0.0.1, with the script of the C starter; see ../cross_go.bzl for the binary.
+cross_go_test(
+    name = "cross_go_test",
+    device = ":starter_device_cpp",
+)
+
+cross_go_test(
+    name = "cross_go_c_test",
+    device = "//link/examples/starter:starter_device",
+)
+
+# The same devices against the Rust host (runtime-rs, the example starter_host); see ../cross_rust.bzl for the binary.
+cross_rust_test(
+    name = "cross_rust_test",
+    device = ":starter_device_cpp",
+)
+
+cross_rust_test(
+    name = "cross_rust_c_test",
+    device = "//link/examples/starter:starter_device",
 )
 
 # The replay of both devices when its reply cannot go out at the moment of the finish: the C device, the C++ device with one entry for kept replies and with the starter's own limits.

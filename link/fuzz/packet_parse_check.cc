@@ -108,9 +108,9 @@ void CheckAck(const Bytes& in, const tpp_link_pkt& p) {
   Bytes out;
   const std::int32_t rc =
       BuildExact([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_ack(&p, o, cap, n); }, want, &out);
-  const bool reserved_status = p.status > TPP_LINK_AS_MALFORMED;  // 8..15 parse, the builder never writes them
-  TPP_FUZZ_CHECK(rc == TPP_LINK_OK ? std::equal(out.begin(), out.end(), in.begin())
-                                    : (rc == TPP_LINK_E_INVALID_ARGUMENT && reserved_status));
+  const bool reserved_status = p.status > MaxAckStatus();  // 8..15 parse; the builder writes 8 (AUTH) only with security, never 9..15
+  TPP_FUZZ_CHECK(reserved_status ? rc == TPP_LINK_E_INVALID_ARGUMENT
+                                 : (rc == TPP_LINK_OK && std::equal(out.begin(), out.end(), in.begin())));
 }
 
 void CheckHello(const Bytes& in, const tpp_link_pkt& p) {
@@ -123,9 +123,9 @@ void CheckHello(const Bytes& in, const tpp_link_pkt& p) {
   const u32 lo = p.versions & 15u;  // section 3.4 ranges
   TPP_FUZZ_CHECK(lo >= 1u && lo <= hi && p.my_nonce != 0 && p.max_packet >= 20u && p.max_message >= 1u);
   TPP_FUZZ_CHECK(p.frag_window >= 1u && p.names_count <= TPP_LINK_MAX_NAMES);
-  Bytes want(b, b + 18);  // the builder sends flag bits 3..1 as 0, and capability bits 3..1 (also 7..4 without streaming)
+  Bytes want(b, b + 18);  // the builder sends flag bits 3..1 as 0, and the capability bits outside HelloCapabilityMask as 0
   want[0] = static_cast<std::uint8_t>(want[0] & 1u);
-  want[15] = static_cast<std::uint8_t>(want[15] & (TPP_LINK_STREAMING ? 0xF1u : 1u));
+  want[15] = static_cast<std::uint8_t>(want[15] & HelloCapabilityMask());
   Bytes out;
   TPP_FUZZ_CHECK(BuildExact([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_hello(&p, o, cap, n); }, 18,
                             &out) == TPP_LINK_OK);

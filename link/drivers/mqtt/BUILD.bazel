@@ -1,0 +1,183 @@
+"""The MQTT 5 binding (spec.md section 4.7): the pure rules, the driver over an MQTT client port, and their tests. See docs/mqtt.md."""
+
+load("@mbedtls//:defs.bzl", "AVAILABLE")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//tools/bazel:language.bzl", "CXX_OPTS")
+
+package(default_visibility = ["//link:member"])
+
+# The rules: the topic name, the parse of a topic name, the unit size and the in-flight limit; pure, no allocation, no port.
+tpp_c_library(
+    name = "rules",
+    srcs = ["rules.c"],
+    hdrs = ["rules.h"],
+    visibility = ["//visibility:public"],
+    deps = ["//link:headers"],
+)
+
+# The driver: the connection to the broker over a client port, the hand-over ring, the device end and the host end, as tpp_link_conn (the build links a client of the port).
+tpp_c_library(
+    name = "mqtt",
+    srcs = [
+        "connect.c",
+        "link.c",
+        "net.c",
+        "net.h",
+        "route.c",
+        "setup.c",
+        "subscribe.c",
+    ],
+    hdrs = ["mqtt.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":rules",
+        "//link:headers",
+        "//link/drivers/conn",
+        "//link/platforms:current_board",
+        "//link/platforms/stacks/mqtt",
+    ],
+)
+
+# vec_run FILE: runs the function lines of a linkvec file of the MQTT binding against the rules.
+cc_binary(
+    name = "vec_run",
+    testonly = True,
+    srcs = ["vec_run.cc"],
+    cxxopts = CXX_OPTS,
+    deps = [
+        ":rules",
+        "//link:headers",
+    ],
+)
+
+# The cases of vectors/pending/mqtt.linkvec in the link checkout next to this repository (no input of Bazel: "external" keeps the result from being cached). Without
+# the file the test prints a note and passes; TPP_MQTT_VECTORS names another file, and TPP_LINK_REQUIRE=1 makes a missing file a failure.
+sh_test(
+    name = "vec_mqtt_test",
+    size = "small",
+    srcs = ["vec_mqtt_test.sh"],
+    args = ["$(rootpath :vec_run)"],
+    data = [":vec_run"],
+    tags = ["external"],
+)
+
+cc_library(
+    name = "fake_rig",
+    testonly = True,
+    hdrs = [
+        "driver_rig.hpp",
+        "fake_port.hpp",
+        "mqtt_app.hpp",
+    ],
+    cxxopts = CXX_OPTS,
+    deps = [
+        ":mqtt",
+        "//link",
+        "@googletest//:gtest",
+    ],
+)
+
+# mqtt.hpp for the C++ layer: mqtt::Connect, mqtt::Use, mqtt::Start and mqtt::Link over a Storage (header-only C++20; link //link too).
+tpp_cc_library(
+    name = "cpp",
+    hdrs = ["mqtt.hpp"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":mqtt",
+        "//link/drivers/conn:cpp",
+        "//link/drivers/shared:board_nonce",
+    ],
+)
+
+tpp_cc_test(
+    name = "cpp_test",
+    srcs = ["cpp_test.cc"],
+    deps = [
+        ":cpp",
+        ":fake_rig",
+        "//link:cpp",
+    ],
+)
+
+# The driver over a scripted port, without a broker.
+[
+    tpp_cc_test(
+        name = name + "_test",
+        srcs = [name + "_test.cc"],
+        deps = [":fake_rig"],
+    )
+    for name in [
+        "driver",
+        "driver_codes",
+        "driver_down",
+        "driver_host",
+    ]
+]
+
+cc_library(
+    name = "rig",
+    testonly = True,
+    hdrs = [
+        "mqtt_env.hpp",
+        "mqtt_host.hpp",
+        "mqtt_proc.hpp",
+        "mqtt_rig.hpp",
+    ],
+    cxxopts = CXX_OPTS,
+    deps = [
+        ":fake_rig",
+        "//link/platforms:os",
+        "//link/platforms/stacks/mqtt/client",
+    ],
+)
+
+# The tests against a real broker on 127.0.0.1 (the program named by TPP_MQTT_BROKER: docs/mqtt.md section 6). Unset: one SKIPPED line and a pass. The tag "external" keeps
+# the environment out of Bazel's cache; "local" keeps them out of sandboxes that hide the loopback interface.
+[
+    tpp_cc_test(
+        name = name + "_test",
+        size = "medium",
+        srcs = [name + "_test.cc"],
+        linkopts = ["-pthread"],
+        tags = [
+            "external",
+            "local",
+        ],
+        deps = [":rig"],
+    )
+    for name in [
+        "broker_host",
+        "broker_limits",
+        "broker_load",
+        "broker_session",
+    ]
+]
+
+# The protected session: needs the host test provider (the Mbed TLS folder of user.bazelrc) and the core built with --//link:security=true; without them it runs the control only.
+tpp_cc_test(
+    name = "broker_secure_test",
+    size = "medium",
+    srcs = ["broker_secure_test.cc"],
+    linkopts = ["-pthread"],
+    local_defines = ["TPP_MQTT_PROVIDER=1"] if AVAILABLE else [],
+    tags = [
+        "external",
+        "local",
+    ],
+    deps = [":rig"] + (select({
+        "//link:security_off": [],
+        "//conditions:default": ["//link/tests/security:provider"],
+    }) if AVAILABLE else []),
+)
+
+# A peer for a run against the Go (or another) runtime through a broker: mqtt_peer device|host BROKER ID (docs/mqtt.md section 7).
+cc_binary(
+    name = "mqtt_peer",
+    testonly = True,
+    srcs = ["mqtt_peer.cc"],
+    copts = CXX_OPTS,
+    linkopts = ["-pthread"],
+    deps = [":rig"],
+)

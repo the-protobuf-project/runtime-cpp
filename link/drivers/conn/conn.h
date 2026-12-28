@@ -41,13 +41,19 @@ typedef struct tpp_link_conn_event {
     uint32_t kind, unit; /* TPP_LINK_CONN_UP, _DOWN or _UNIT; the unit size in bytes (UP, UNIT) */
 } tpp_link_conn_event;
 
-/** The two optional hooks of a driver (api.md section 7.1): portable, no OS. A driver keeps the table static const; state is the slot of the conn, as for close. */
+/** The three optional hooks of a driver (api.md sections 7.1 and 7.2): portable, no OS. A driver keeps the table static const; state is the slot of the conn, as for close. */
 typedef struct tpp_link_conn_hooks {
     uint32_t struct_size, abi_version; /* sizeof and TPP_LINK_ABI_VERSION */
     /** 1: *event is filled; 0: none now; below 0: an error. Called by the application's task, from tpp_link_conn_step, never from another. */
     int32_t (*events)(void *state, tpp_link_conn_event *event);
     /** Sleeps until bytes may be there or until_ms (UINT64_MAX: for ever); OK, also when it returns early, never late. */
     int32_t (*wait)(void *state, uint64_t until_ms);
+    /**
+     * Ends a sleep of this driver's wait, or the next one, from outside (api.md section 7.2): the application's task, another task or an interrupt handler. OK; UNSUPPORTED
+     * when the driver has no signal to wake (the application gave none). It allocates nothing and takes no lock beyond the OS port's critical section. A table that ends before
+     * this member (struct_size below sizeof) is taken, with no wake.
+     */
+    int32_t (*wake)(void *state);
 } tpp_link_conn_hooks;
 
 /** A link joined to a transport; caller storage. A zeroed conn is empty. Fields are set by the functions below, never by hand. */
@@ -118,11 +124,22 @@ void tpp_link_conn_close(tpp_link_conn *conn);
 int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, uint32_t mtu, uint32_t flags, uint32_t (*fallback)(void *user),
                             uint32_t *missing, void *memory, uint32_t memory_len);
 
-/** What a driver's attach function does after the bind: gives the conn its hooks (static const, kept by pointer until close). A NULL, a table that is too small or of another major version leaves the conn without hooks. Empty conn: nothing. */
+/**
+ * What a driver's attach function does after the bind: gives the conn its hooks (static const, kept by pointer until close). A NULL, a table that ends before wait
+ * (a table without wake is taken: wake is then NULL) or of another major version leaves the conn without hooks. Empty conn: nothing.
+ */
 void tpp_link_conn_hook(tpp_link_conn *conn, const tpp_link_conn_hooks *hooks);
 
 /** Sleeps until bytes may be there or until_ms (UINT64_MAX: for ever); OK, also when it returns early, never late. UNSUPPORTED, and nothing slept, without a wait hook; INVALID_ARGUMENT for an empty conn. */
 int32_t tpp_link_conn_wait(tpp_link_conn *conn, uint64_t until_ms);
+
+/**
+ * Ends a tpp_link_conn_wait that sleeps, or the next one, from outside: any task and any interrupt handler (api.md section 7.2). The wait then returns OK, as when it
+ * returns early. A wake that finds nobody waiting is kept and ends the next wait at once; two wakes before a wait end one wait; a wake during a wait ends only that wait.
+ * No allocation, no lock beyond the OS port's critical section. OK; UNSUPPORTED without a wake hook, or when no signal was given to the driver (bare metal, memory
+ * without wake_signal); INVALID_ARGUMENT for a NULL or an empty conn. Closing the conn while this runs is a race of the application: stop the interrupt first.
+ */
+int32_t tpp_link_conn_wake(tpp_link_conn *conn);
 
 /** Last part of a factory, after the driver bound its transport: starts the pump over conn->ops. On failure the conn is closed and zeroed. */
 int32_t tpp_link_conn_finish(tpp_link_conn *conn);

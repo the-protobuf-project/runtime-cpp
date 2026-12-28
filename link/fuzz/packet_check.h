@@ -10,8 +10,20 @@
 #include <cstdint>
 
 #include "link/fuzz/fuzz_util.h"
+#include "tpp/link/core/options.h"
 
 namespace tpp_fuzz {
+
+/**
+ * The bits of the HELLO capabilities byte that the builder sends as given (spec.md section 3.4): RELIABLE (bit 0), SECURE (bit 1, only in a build
+ * with security: a build without it is an off side) and the stream window (bits 7-4, only in a build with streaming). Bits 3 and 2 are always sent as 0.
+ */
+constexpr std::uint32_t HelloCapabilityMask() {
+  return 0x01u | (TPP_LINK_SECURITY ? 0x02u : 0u) | (TPP_LINK_STREAMING ? 0xF0u : 0u);
+}
+
+/** The highest final ACK status that the builder writes (spec.md section 3.3): 7 MALFORMED, or 8 AUTH in a build with security; 9 to 15 are never sent. */
+constexpr std::uint32_t MaxAckStatus() { return TPP_LINK_SECURITY ? 8u : 7u; }
 
 /**
  * Parses in as a packet. A packet that parses has its fields and its body inside the input, and rebuilt with the builders

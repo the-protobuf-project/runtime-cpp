@@ -107,11 +107,7 @@ tpp_c_library(
 tpp_c_library(
     name = "current_uart",
     srcs = select({
-        ":is_host": [
-            "stacks/uart/termios/pty.c",
-            "stacks/uart/termios/state.h",
-            "stacks/uart/termios/termios.c",
-        ],
+        ":is_host": glob(["stacks/uart/termios/*.c"]) + ["stacks/uart/termios/state.h"],
         "//conditions:default": [],
     }),
     hdrs = ["stacks/uart/uart.h"] + select({

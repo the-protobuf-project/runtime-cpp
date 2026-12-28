@@ -59,6 +59,25 @@ int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms) {
             const uint64_t ticks = k_ms_to_ticks_ceil64(until_ms - now);
             block = K_TICKS(ticks > (uint64_t)BLOCK_TICKS ? (k_ticks_t)BLOCK_TICKS : (k_ticks_t)ticks);
         }
-        (void)k_sem_take(&s->rx_sem, block); /* the interrupt gives it for the bytes it stored: the loop looks at the ring again (a stale give is no proof) */
+        if (k_sem_take(&s->rx_sem, block) == 0) {
+            return TPP_LINK_OK; /* given for the bytes the interrupt stored, or by tpp_uart_wake: OK with or without bytes, the caller reads and asks again */
+        }
     }
+}
+
+void tpp_uart_set_wake(tpp_uart *u, tpp_os_signal *wake) {
+    (void)u;
+    (void)wake; /* the slot has a semaphore of its own: the one that wait takes and the receive interrupt gives */
+}
+
+int32_t tpp_uart_wake(tpp_uart *u) {
+    if (u == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    tpp_zuart_slot *s = tpp_zuart_of(u)->slot;
+    if (s == NULL) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    k_sem_give(&s->rx_sem); /* limit 1: a wake with nobody waiting is kept, two end one wait; valid in an interrupt */
+    return TPP_LINK_OK;
 }

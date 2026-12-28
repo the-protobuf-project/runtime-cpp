@@ -11,6 +11,7 @@
 #include "tpp/link/core/receive.h"
 #include "tpp/link/core/rx_data.h"
 #include "tpp/link/core/setup.h"
+#include "tpp/link/security/sec.h"
 
 enum { NO_KIND = 0xFF }; /* a kind no opcode has: see refuse */
 
@@ -24,8 +25,19 @@ static void refuse(tpp_link *l, const tpp_link_pkt *p, uint32_t status, uint32_t
         if (idx >= 0) {
             (void)tpp_link_chrx_free(l, (uint32_t)idx);
         }
+#if TPP_LINK_SECURITY
+        if (p->channel == 0u && tpp_link_sec_required(l)) {
+            tpp_link_sec_finished(l, kind); /* the note of spec.md section 3.7 */
+        }
+#endif
         (void)tpp_link_chrx_done(l, p->channel, status);
     }
+#if TPP_LINK_SECURITY
+    if (p->channel == 0u && kind == (uint32_t)TPP_LINK_OP_SECURE && tpp_link_sec_required(l) &&
+        (status == (uint32_t)TPP_LINK_AS_TOO_LARGE || status == (uint32_t)TPP_LINK_AS_MALFORMED)) {
+        tpp_link_sec_refuse(l, status); /* refused at admission: handled by spec.md section 8.6, not like a refused SETUP */
+    }
+#endif
     if (p->channel == 0u && kind == (uint32_t)TPP_LINK_OP_SETUP) {
         (void)tpp_link_setup_refused(l, status); /* a refused SETUP stops setup_timeout (spec.md section 8.6) */
     }
@@ -50,6 +62,11 @@ static void deliver(tpp_link *l, const tpp_link_pkt *p, const tpp_link_rx_msg *m
     if (status != (uint32_t)TPP_LINK_AS_OK) {
         refuse(l, p, status, m->head.kind);
     } else if ((p->flags & TPP_LINK_PF_ACKREQ) != 0u) {
+#if TPP_LINK_SECURITY
+        if (p->channel == 0u && tpp_link_sec_required(l)) {
+            tpp_link_sec_finished(l, m->head.kind);
+        }
+#endif
         (void)tpp_link_chrx_done(l, p->channel, status);
     }
 }

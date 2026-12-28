@@ -1,0 +1,57 @@
+"""The updates capability (firmware updates above Link), device side in C: the public headers, the core and the fakes of its tests. See README.md and docs/updates.md.
+
+bazelisk test //updates/...       every test of the member; the ones that need OpenSSL 3 say SKIPPED without TPP_OPENSSL_DIR (user.bazelrc).
+"""
+
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
+
+# Every package of this member; the default visibility of its targets.
+package_group(
+    name = "member",
+    packages = ["//updates/..."],
+)
+
+package(default_visibility = [":member"])
+
+# The list of checks that the generic engines in tools/ read (header list, entry points).
+exports_files([
+    "checks.conf",
+    "golden_test.sh",
+])
+
+# The core: every .c of src/ (none allocates: tools/check_no_alloc.sh).
+tpp_c_library(
+    name = "updates",
+    srcs = glob(
+        [
+            "src/*.c",
+            "src/*.h",
+        ],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+    deps = [":headers"],
+)
+
+# The public headers (include "tpp/updates/...h"); every header under include/ is public.
+tpp_c_library(
+    name = "headers",
+    hdrs = glob(["include/**/*.h"]),
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+)
+
+# The C++ face (include "tpp/updates/cpp/updates.hpp"): header-only, over the C core; link //updates for the core. No exceptions, no RTTI.
+tpp_cc_library(
+    name = "cpp",
+    hdrs = glob(["include/tpp/updates/cpp/*.hpp"]),
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+    deps = [":headers"],
+)
+
+# Every header under include/ as data, for tests that read them (the header compile check).
+filegroup(
+    name = "public_headers",
+    srcs = glob(["include/**/*.h"]),
+)

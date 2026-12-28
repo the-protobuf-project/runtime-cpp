@@ -61,6 +61,16 @@ foreach(t close_test refused_wiring_test early_session_test drop_test pads_test 
   tpp_firmware_test(${t})
 endforeach()
 
+foreach(t colour_test colour_wheel_test fade_test glow_test number_test peer_test)  # colours, smooth changes of them, and a peer that goes silent
+  tpp_firmware_test(${t})
+endforeach()
+
+if(TARGET tpp_link_bluetooth_fake)  # Link's own tests are built too, with googletest: the runner over their fake Bluetooth stack
+  tpp_firmware_test(bluetooth_test)
+  target_link_libraries(firmware_bluetooth_test PRIVATE tpp_link_bluetooth_fake)
+  set_tests_properties(firmware_bluetooth_test PROPERTIES TIMEOUT 60)  # real time: about 2 s
+endif()
+
 add_subdirectory(arduino)  # hw/arduino over a fake Arduino core
 
 # Every C++ header of the member compiles alone (check_headers.sh takes the C headers only: see checks.conf), with link's include root and the strict warnings.

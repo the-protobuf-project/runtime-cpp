@@ -38,18 +38,15 @@ the device program is `DeviceProgram.kt` in Kotlin and `thermo_dev.c` in C, the 
 ## Run
 
 ```sh
-(cd ../runtime-kotlin && bazelisk build //link/tests/cross:host_one_deploy.jar //link/tests/cross:host_two_deploy.jar \
-    //link/tests/cross:device_one_deploy.jar //link/tests/cross:device_two_deploy.jar \
-    --repo_env=ANDROID_HOME=/opt/homebrew/share/android-commandlinetools) && touch ../runtime-kotlin/bazel-bin/link/tests/cross/*_deploy.jar
+link/tests/interop/build_kotlin_jars.sh   # builds the four jars (and the other Kotlin jars) in ../runtime-kotlin, copies them to .kotlin-jars with a stamp each
 bazelisk test //link/tests/services_cross/...
 ```
 
 The Kotlin host and the Kotlin device are deploy jars of the repository runtime-kotlin, built there (`link/tests/cross`); the C programs are built here. The jar is no input of
 Bazel, so the mixed tests are tagged `external` (their result is never cached) and `local` (loopback). `run_mixed.sh C_SIDE PROGRAM JAR NAMES CASE MEMBER...` (C_SIDE is `device` or `host`) finds the jar at `TPP_KOTLIN_HOST_JAR`
-or at `../runtime-kotlin/bazel-bin/link/tests/cross/`, and java at `TPP_JAVA`, `JAVA_HOME` or Homebrew's openjdk@21. When the jar is missing, or older than the
-sources it is built from (the Kotlin core, the UDP driver, the main and the program of its side, the shared codec files, and the Kotlin golden files of the case in the
-link checkout), the test FAILS and prints the build command above for that jar; the command ends with `touch`, so a jar that Bazel found up to date after a source
-was only touched clears the failure. `bazelisk test --test_env=TPP_CROSS_KOTLIN=skip` turns the failure into SKIPPED (exit 0, counts for nothing).
+or at `.kotlin-jars/` of this repository (`TPP_KOTLIN_JARS`), and java at `TPP_JAVA`, `JAVA_HOME` or Homebrew's openjdk@21. When the jar is missing, has no stamp, or was built from other sources than those there now
+(the Kotlin core, the UDP driver, the main and the program of its side, the shared codec files, and the Kotlin golden files of the case in the
+link checkout; a digest of their content, never their time stamps: see the README of `link/tests/interop`), the test FAILS and prints the command above. `bazelisk test --test_env=TPP_CROSS_KOTLIN=skip` turns the failure into SKIPPED (exit 0, counts for nothing).
 
 The four mixed tests need the build option `streaming` (`needs_features(["streaming"])`): the host always replays readings over a reply stream, and the other
 program is fixed (a jar built in runtime-kotlin, or the C program of the other direction), so a C side built with `--//link:streaming=false` would answer or get

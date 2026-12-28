@@ -27,6 +27,12 @@ inline void LinkBase::start(const Limits& l, const Config& cfg, const Facts& f, 
   names_count_ = cfg.names.count, names_digest_ = cfg.names.digest, schema_digest_ = cfg.schema_digest;
   init_ = Status::InvalidArgument;
   if (!l.valid() || f.mtu > l.mtu || cfg.codecs.len < 1 || cfg.codecs.len > 8) return;
+  const bool protect = cfg.security.crypto != nullptr;
+  if (protect && TPP_LINK_SECURITY == 0) {  // asked for protection that this build cannot give: never a plain link instead
+    init_ = Status::Unsupported;
+    return;
+  }
+  if (protect != l.secure) return;  // a Config that asks for protection needs Limits::secure (the buffer), and Limits::secure needs a Config that asks
   std::uint8_t ids[8]{};
   for (std::uint32_t i = 0; i < cfg.codecs.len; ++i) ids[i] = static_cast<std::uint8_t>(cfg.codecs.ids[i]);
   tpp_link_config c = c_head<tpp_link_config>();
@@ -66,6 +72,24 @@ inline void LinkBase::start(const Limits& l, const Config& cfg, const Facts& f, 
     return;
   }
   init_ = Status::from_c(tpp_link_init(b.state, b.state_n, &c, &c_));
+#if TPP_LINK_SECURITY
+  if (init_.ok() && protect) {
+    tpp_link_security s{};
+    s.struct_size = static_cast<std::uint32_t>(sizeof s);
+    s.abi_version = TPP_LINK_SECURITY_ABI_VERSION;
+    s.crypto = cfg.security.crypto;
+    s.user = cfg.security.user;
+    s.key_for = cfg.security.key_for;
+    s.scratch = reinterpret_cast<std::uint8_t*>(b.sec);
+    s.scratch_len = b.sec_n;
+    s.key_id = cfg.security.key_id;
+    init_ = Status::from_c(tpp_link_security_enable(c_, &s));
+    if (!init_.ok()) {  // never a link that was asked to protect and does not
+      (void)tpp_link_deinit(c_);
+      c_ = nullptr;
+    }
+  }
+#endif
 }
 
 /** The definition of LinkBase::stop (documented in base.hpp). */

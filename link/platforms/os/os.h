@@ -23,7 +23,11 @@ typedef union tpp_os_signal {
     uint8_t bytes[TPP_OS_SIGNAL_BYTES];  /* the port's state */
 } tpp_os_signal;
 
-/** Milliseconds from an unspecified start, monotonic. Any task or interrupt; never blocks. */
+/**
+ * Milliseconds from an unspecified start, monotonic. Any task or interrupt; never blocks. It counts through a sleep that keeps RAM (tickless idle, light sleep) and
+ * does not fall behind while interrupts are masked; a sleep that loses RAM starts it again, which is a restart. What each port reads, and what shows that it keeps
+ * this, is in api.md section 7.1 (The clock through sleep) and in link/platforms/README.md.
+ */
 uint64_t tpp_os_now_ms(void);
 
 /** Makes a signal that nobody has woken. One task, before any other call on s. OK, or IO when the OS refuses (nothing is left open). */
@@ -40,10 +44,14 @@ void tpp_os_signal_deinit(tpp_os_signal *s);
  */
 int32_t tpp_os_signal_wait(tpp_os_signal *s, uint64_t until_ms);
 
-/** Wakes the waiter, or the next wait. Any task; never blocks; harmless on a NULL or an uninitialised signal. */
+/**
+ * Wakes the waiter, or the next wait. Any task and any interrupt handler (api.md section 7.2: the call that tpp_link_conn_wake makes); never blocks, allocates
+ * nothing and takes no lock beyond the kernel's own critical section; harmless on a NULL or an uninitialised signal. The FreeRTOS port tests for an interrupt and
+ * takes the FromISR call and the yield then; the posix port writes one byte to a pipe, which is also safe in a signal handler; the Zephyr port gives a semaphore.
+ */
 void tpp_os_signal_wake(tpp_os_signal *s);
 
-/** The wake for an interrupt handler. Where the OS has no such call it is tpp_os_signal_wake. */
+/** The wake for an interrupt handler: the same as tpp_os_signal_wake, which is right in a handler too, and kept for code that says where it runs. */
 void tpp_os_signal_wake_from_isr(tpp_os_signal *s);
 
 #ifdef __cplusplus

@@ -24,12 +24,13 @@ struct Options {
   std::uint32_t require = 0;           ///< TPP_LINK_T_* bits the link needs of the transport (ORDERED, RELIABLE): UDP has neither, so any is Unsupported.
   std::uint32_t* missing = nullptr;    ///< Null, or receives the bits that were required and are missing (0 otherwise).
   int* os_error = nullptr;             ///< Null, or receives errno when the status is Io.
+  tpp_os_signal* wake_signal = nullptr;  ///< Null, or the application's initialised signal (in the task that runs the loop) that Connection::wake wakes and wait sleeps on; null: wake is Unsupported.
 };
 
 /** The options as the C driver takes them. */
 inline tpp_link_udp_options ToC(const Options& o) {
   return {.struct_size = sizeof(tpp_link_udp_options), .abi_version = TPP_LINK_ABI_VERSION, .bind_ip = o.bind_address, .bind_port = o.bind_port,
-          .mtu = o.mtu, .missing = nullptr, .os_error = o.os_error};
+          .mtu = o.mtu, .missing = nullptr, .os_error = o.os_error, .wake_signal = o.wake_signal};
 }
 
 /**

@@ -90,9 +90,11 @@ caller storage.
 
 | Stack | Contract | You write | Copy from | Test |
 | --- | --- | --- | --- | --- |
-| Sockets, for UDP | [`stacks/sockets/posix.h`](stacks/sockets/posix.h) | The `tpp_sock_*` calls and the `TPP_SOCK_*` error names, as macros and one inline `tpp_sock_poll`. The build defines `TPP_SOCKETS_H` as the quoted path of your header. | [`lwip.h`](stacks/sockets/lwip.h) | The UDP tests run the driver over `posix.h`: `bazelisk test //link/drivers/udp/...`. A new header has no test of its own. |
-| UART, for serial | [`stacks/uart/uart.h`](stacks/uart/uart.h) | `tpp_uart_open`, `_adopt`, `_read`, `_write`, `_wait`, `_close`, `_handle` and `_error`. State fits `TPP_UART_BYTES` (32). | [`esp-idf`](stacks/uart/esp-idf), [`pico`](stacks/uart/pico) or [`zephyr`](stacks/uart/zephyr) | `bazelisk test //link/platforms:uart_test //link/drivers/serial/...` runs the termios port and the driver over a pty. |
+| Sockets, for UDP | [`stacks/sockets/posix.h`](stacks/sockets/posix.h) | The `tpp_sock_*` calls and the `TPP_SOCK_*` error names, as macros and the inline `tpp_sock_poll` and `tpp_sock_poll_wake` (a poll that the application's signal ends too: one poll on a computer, slices of `TPP_LWIP_WAKE_SLICE_MS` on lwIP). The build defines `TPP_SOCKETS_H` as the quoted path of your header. | [`lwip.h`](stacks/sockets/lwip.h) | The UDP tests run the driver over `posix.h`: `bazelisk test //link/drivers/udp/...`. A new header has no test of its own. |
+| UART, for serial | [`stacks/uart/uart.h`](stacks/uart/uart.h) | `tpp_uart_open`, `_adopt`, `_read`, `_write`, `_wait`, `_wake`, `_set_wake`, `_close`, `_handle` and `_error`. State fits `TPP_UART_BYTES` (32). | [`esp-idf`](stacks/uart/esp-idf), [`pico`](stacks/uart/pico) or [`zephyr`](stacks/uart/zephyr) | `bazelisk test //link/platforms:uart_test //link/drivers/serial/...` runs the termios port and the driver over a pty. |
 | Bluetooth, peripheral role | [`drivers/bluetooth/port.h`](../drivers/bluetooth/port.h) | `tpp_bt_port_register`, `_bind`, `_start`, `_stop`, `_notify`, `_disconnect` and `_error`; and the callbacks that call `tpp_bt_post`. State fits `TPP_BT_PORT_BYTES` (64). | [`nimble`](stacks/bluetooth/nimble), [`btstack`](stacks/bluetooth/btstack) or [`zephyr`](stacks/bluetooth/zephyr) | `bazelisk test //link/drivers/bluetooth/...` runs the binding against a fake stack. |
+| CAN, for the CAN driver | [`stacks/can/can.h`](stacks/can/can.h) | `tpp_can_open`, `_adopt`, `_filters`, `_write`, `_next`, `_abort`, `_recover`, `_wait`, `_caps`, `_now_ms` and `_close`. State fits `TPP_CAN_BYTES` (64). **Not run on any controller**: see [the CAN ports](#the-can-ports). | [`stacks/can/esp-idf`](stacks/can/esp-idf), [`zephyr`](stacks/can/zephyr) or [`socketcan`](stacks/can/socketcan) | `bazelisk test //link/drivers/can/...` runs the driver over the simulated bus [`stacks/can/sim`](stacks/can/sim) |
+| MQTT, for the MQTT driver | [`stacks/mqtt/mqtt.h`](stacks/mqtt/mqtt.h) | The table `tpp_mqtt_ops` (`struct_size` and `abi_version` first): `connect`, `subscribe`, `publish`, `ack`, `next`, `wait`, `wake`, `disconnect`, `close`, `now_ms`; events as `tpp_mqtt_event`. A client that keeps no outbox and no offline queue, and sends the PUBACK only when `ack` says. The client of our own, [`stacks/mqtt/client`](stacks/mqtt/client), is the one that was run (plain TCP over the sockets port). **The ports for esp-mqtt and Zephyr were not run**: see [the MQTT ports](#the-mqtt-ports). | [`esp-idf`](stacks/mqtt/esp-idf) or [`zephyr`](stacks/mqtt/zephyr) | `bazelisk test //link/drivers/mqtt/...` runs the driver over a scripted port and, with `--test_env=TPP_MQTT_BROKER=PATH`, against a broker process on 127.0.0.1 (docs/mqtt.md section 6) |
 
 The UART contract, from `stacks/uart/uart.h`:
 
@@ -102,6 +104,8 @@ int32_t tpp_uart_adopt(tpp_uart *u, int handle);
 int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len);
 int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t *taken);
 int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms);
+int32_t tpp_uart_wake(tpp_uart *u);                          /* ends a wait that sleeps, or the next one: any task and interrupt (api.md section 7.2) */
+void tpp_uart_set_wake(tpp_uart *u, tpp_os_signal *wake);    /* the application's signal, for a port with none of its own; NULL: none */
 void tpp_uart_close(tpp_uart *u);
 int tpp_uart_handle(const tpp_uart *u);
 int tpp_uart_error(const tpp_uart *u);
@@ -140,8 +144,25 @@ void tpp_os_signal_wake_from_isr(tpp_os_signal *s);
 ```
 
 From `os/os.h`. Write those six. A wake that finds nobody waiting is kept, so the next wait returns at once; wakes coalesce; a wait may return early, and the
-caller checks again. Copy from [`posix`](os/posix/os.c) (`CLOCK_MONOTONIC` and a self-pipe), [`freertos`](os/freertos/os.c) (a task notification; `flavour.h` holds
-what ESP-IDF does differently, `idf.cmake` is its build fragment) or [`zephyr`](os/zephyr/os.c) (`k_uptime_get` and a `k_sem`).
+caller checks again. `tpp_os_signal_wake` must be right in a task and in an interrupt handler (it is what `tpp_link_conn_wake` calls, api.md section 7.2): the FreeRTOS port
+tests for an interrupt and takes the FromISR call, the Zephyr and posix ports need no test. A port with no signal (the bare-metal `critical` one) has no wake, and the drivers answer UNSUPPORTED. Copy from [`posix`](os/posix/os.c) (`CLOCK_MONOTONIC` and a self-pipe), [`freertos`](os/freertos/os.c) (a task notification; `flavour.h` holds
+what ESP-IDF and the Pico SDK do differently, `idf.cmake` is the ESP-IDF build fragment) or [`zephyr`](os/zephyr/os.c) (`k_uptime_get` and a `k_sem`).
+
+#### The clock through sleep
+
+Every timer of Link counts in `tpp_os_now_ms`, so it must never go back and must count through every sleep that keeps RAM (tickless idle, light sleep). What each port
+reads, and whether that is shown: "proven by TEST" names a test that ran and passed, "expected, not measured" says what would measure it on a board. The design and the table of
+what Link's timers do after a jump forward are in api.md section 7.1 of the link repository (The clock through sleep).
+
+| Port | `tpp_os_now_ms` reads | Through sleep |
+| --- | --- | --- |
+| `posix` | `clock_gettime(CLOCK_MONOTONIC)` | expected, not measured (a suspend of a computer: print the clock and the wall clock around a suspend of 10 s) |
+| `zephyr` | `k_uptime_get` | expected, not measured (a tickless kernel on an nRF52840 DK: the clock before and after a sleep against an external timer) |
+| `freertos`, plain | the tick count widened to 64 bits (`ticks.h`) | the widening: proven by TEST (`bazelisk test //link/platforms/os/freertos:ticks_test`); through tickless idle: expected, not measured; the QEMU run with `configUSE_TICKLESS_IDLE 1` is written, not run |
+| `freertos`, ESP-IDF | `esp_timer_get_time() / 1000` | expected, not measured (an ESP32-S3 in automatic light sleep: the clock before and after 10 s against a pin edge on a logic analyser) |
+| `freertos`, Pico SDK | `time_us_64() / 1000` (the build defines `TPP_OS_FREERTOS_PICO`) | expected, not measured: the SDK does not say that the timer counts during a flash erase or write (a Pico 2 W: erase and program a sector between two reads of the clock and of `time_us_64`) |
+
+The Pico does not read the kernel's tick because a flash erase or write masks interrupts for tens of milliseconds and more, and a tick that is missed then may be lost for good.
 
 The hand-over from a task or an interrupt to the application's task is not an OS function. It is [`drivers/shared/handover.h`](../drivers/shared/handover.h), a
 bounded queue in caller memory. One interface has two implementations in one source, chosen at compile time from `__GCC_ATOMIC_INT_LOCK_FREE`
@@ -177,7 +198,7 @@ without atomics links one implementation; the table says who supplies it for eac
 The `os/critical` sources and `os/zephyr/critical.c` and `os/freertos/critical.c` are added to a build by hand, as the one line they are; the three boards of this repository have
 CPUs with atomics, so no board build lists them. Only `arm_m.c` and `riscv.c` are compiled and linked by the checks (`bazel build --config=cortex_m0plus //link/platforms:critical`); the FreeRTOS,
 ESP-IDF and Zephyr ones were compiled against stand-in headers only (no FreeRTOS kernel, Zephyr tree or ESP-IDF configuration is on that machine), and none ran on hardware.
-What still needs atomics: the stack ports of NimBLE, BTstack and Zephyr, the Pico UART and the tick widening of [`os/freertos/os.c`](os/freertos/os.c) use the compiler's atomics for
+What still needs atomics: the stack ports of NimBLE, BTstack and Zephyr, the Pico UART and the tick widening of [`os/freertos/ticks.h`](os/freertos/ticks.h) use the compiler's atomics for
 their own state (read-modify-write operations), so those are for the CPUs of the three boards, which have them. Only the queue and the flags of the sink are covered by the hook.
 
 Text bytes of the queue (`bazelisk build --config=CONFIG //link/drivers/shared:handover //link/drivers/shared:handover_locked //link/platforms:critical`, GCC 13.2 `-Os`, no data, no bss; `arm-none-eabi-size`
@@ -199,9 +220,41 @@ The tests that must pass:
 | Port | Test | Where it runs |
 | --- | --- | --- |
 | `posix` | `bazelisk test //link/platforms:os_test` ([`os_test.cc`](os/posix/os_test.cc)) | On a computer |
-| `freertos` | [`os/freertos/qemu/run.sh`](os/freertos/qemu/run.sh) | QEMU, machine `mps2-an385`, with the tick count started just below 2^32 and just below 2^31 |
+| `freertos` | [`os/freertos/qemu/run.sh`](os/freertos/qemu/run.sh) | QEMU, machine `mps2-an385`, with the tick count started just below 2^32 and just below 2^31, with the tick on and, written and not run, with `configUSE_TICKLESS_IDLE 1` (`test_tickless.c`: the clock against a free-running counter of the board) |
+| `freertos`, the widening | `bazelisk test //link/platforms/os/freertos:ticks_test` ([`ticks_test.cc`](os/freertos/ticks_test.cc)) | On a computer, over a fake tick source across the wrap of 32 bits |
 | `zephyr` | [`os/zephyr/qemu/run.sh`](os/zephyr/qemu/run.sh) | QEMU, board `qemu_cortex_m3`, at 1000 Hz and at 32768 Hz ticks |
 | hand-over queue, both variants | `bazelisk test //link/drivers/shared/... //link/drivers/bluetooth/...` (`handover_test`, `handover_put2_test`, `handover_stress_test`, each also as `_locked`; `handover_critical_test`; the Bluetooth tests also as `_locked`) | On a computer; `--//link/drivers/shared:lock=true` runs every target on the lock variant |
+
+### The CAN ports
+
+The CAN driver ([`drivers/can`](../drivers/can)) is tested over a simulated bus only. The three ports for a controller are **source only: not run**. Each has "NOT RUN" at the top
+of its file, and none was run against a transceiver, a bus or another node.
+
+| Port | File | What was checked | What it does not do |
+| --- | --- | --- | --- |
+| ESP32-S3, TWAI of ESP-IDF 6 | [`stacks/can/esp-idf/twai.c`](stacks/can/esp-idf/twai.c) | Syntax only: `xtensa-esp32s3-elf-gcc -fsyntax-only -Wall -Wextra` against the headers of `framework-espidf` in `~/.platformio`, with a hand-made `sdkconfig.h`: no warning. It was not linked, not flashed. | Classic frames only (the controller has no FD), no automatic bus-off recovery, `tpp_can_abort` is disable and enable (what it does to a queued frame is untested), no more than two exact filters. The board of the test has no known transceiver. |
+| Zephyr CAN | [`stacks/can/zephyr/can.c`](stacks/can/zephyr/can.c) | Never compiled: the Zephyr tree under `.toolchains` has no generated `autoconf.h` and no devicetree output for a board, so there is nothing to compile it against. Written by reading `zephyr/drivers/can.h`. | Only one RX filter; `tpp_can_abort` is stop and start. |
+| Linux SocketCAN | [`stacks/can/socketcan/socketcan.c`](stacks/can/socketcan/socketcan.c) | Never compiled: the machine that wrote it is not Linux and has no `linux/can.h`. Written from the documentation of SocketCAN. | A frame is reported sent when the kernel takes it; a loss in the receive queue is not seen; the interface needs `restart-ms` for bus-off recovery. |
+
+#### The UDP frame port (test only)
+
+[`stacks/can/udp`](stacks/can/udp) is a fourth port, and it is **run**: each CAN frame in one UDP datagram between two sockets on 127.0.0.1, so that two programs, a C link and a Go link, can share a session over CAN
+frames with no bus (the same port as `link/can` UDP of runtime-go; the bytes are in [`udp.h`](stacks/can/udp/udp.h)). It says "test only" and no device speaks it. A datagram is the 4-byte big-endian identifier, a flags byte
+(EXT, FD, BRS), the length and the data (6 + n bytes); a datagram that is no frame is dropped without a word and is not counted as CAN_BAD_FRAME. There is no arbitration, no ACK and no error state: the port is always
+error-active and its caps are FD and FIFO; a frame is sent when its datagram is written; the socket buffers are 1 MiB. The name is `127.0.0.1:L,127.0.0.1:P` (an optional `udp:` before it). The loopback can lose a datagram under
+load: the binding repairs it as it does a lost frame, so a test over this port does not ask for a run with no repair (`link/tests/interop/README.md`, "CAN frames"). `bazelisk test //link/platforms/stacks/can/udp/...` runs its codec and port tests.
+
+### The MQTT ports
+
+The MQTT driver ([`drivers/mqtt`](../drivers/mqtt), [`docs/mqtt.md`](../../docs/mqtt.md)) runs over the minimal client of [`stacks/mqtt/client`](stacks/mqtt/client) (plain TCP, no TLS, an IPv4 address) against a broker program on 127.0.0.1; that is
+the only port that was run, and it never ran on a board. The two ports for a library of a target are **source only: not run**. Each has "NOT RUN" at the top of its file.
+
+| Port | File | What was checked | What it does not do, and what to check first |
+| --- | --- | --- | --- |
+| Zephyr `net/mqtt` (CONFIG_MQTT_VERSION_5_0) | [`stacks/mqtt/zephyr/mqtt.c`](stacks/mqtt/zephyr/mqtt.c), [`mqtt_zephyr.h`](stacks/mqtt/zephyr/mqtt_zephyr.h) | Syntax only: `arm-zephyr-eabi-gcc -fsyntax-only -Wall -Wextra` against the real `zephyr/net/mqtt.h` and `socket.h` of the tree under `.toolchains`, with a hand-made `autoconf.h` and empty stand-ins for the kernel, devicetree and syscall headers that the tree does not generate: no diagnostic from the two files (a field that does not exist, added on purpose, was reported). Not linked. | The library does not acknowledge a QoS 1 PUBLISH by itself (`mqtt_publish_qos1_ack`, per its header), so `ack` maps one to one. `mqtt_connect` is assumed to block for the TCP connect (from memory). One server, plain TCP, no wake signal (`wake` is UNSUPPORTED). |
+| ESP32-S3, esp-mqtt of ESP-IDF | [`stacks/mqtt/esp-idf/mqtt_esp.c`](stacks/mqtt/esp-idf/mqtt_esp.c), [`mqtt_esp.h`](stacks/mqtt/esp-idf/mqtt_esp.h) | Nothing: the headers of esp-mqtt are not on this machine (ESP-IDF 6 of `~/.platformio` has no mqtt component), so every name of its API is from memory. | esp-mqtt acknowledges a received QoS 1 PUBLISH itself (from memory): then `ack` is a no-op and "the PUBACK follows the hand-over" of spec.md 4.7 does not hold with this port until a manual acknowledgement is used. Its outbox may send a PUBLISH again after a reconnect: the port never lets it reconnect and destroys the client at each loss. A reason code of a DISCONNECT of the broker is not given. |
+
+Size of the driver on Cortex-M4 (`arm-zephyr-eabi-gcc -mcpu=cortex-m4 -mthumb -Os`, text, no data, no bss, 2026-12-28): the driver (connect, link, net, route, setup, subscribe) and the rules 4,592 bytes; the codec of the client (wire, encode, decode) 2,021 bytes; the client over the sockets port was not measured (it needs the sockets port of a target, lwIP for example, which is not on this machine). RAM in the caller's storage: the net 320 bytes, a link 296, the client 216, plus the ring (`TPP_LINK_MQTT_RING(unit, slots)`, 4,480 bytes at 1,100 and 4) and the buffer of the client (`TPP_MQTT_CLIENT_BUFFER(unit)`, 2,712 bytes at 1,100).
 
 The QEMU scripts test the clock, the signal and the hand-over queue. They build the port with the kernel or the Zephyr tree that you name, find nothing by
 themselves and download nothing. A missing tool is status 3, a failed test status 1, a failed build status 2, and the time limit status 4.
@@ -249,8 +302,10 @@ On `nrf52840dk` the build has no SMP, so the option `encrypted` answers `UNSUPPO
 | OS port | State |
 | --- | --- |
 | `posix` | tests ran |
-| `freertos` | tests ran, in QEMU (`mps2-an385`) |
+| `freertos` | tests ran, in QEMU (`mps2-an385`), with the tick on; the widening of the tick count: tests ran on a computer |
+| `freertos`, tickless idle | written, not run (QEMU, second configuration) |
 | `freertos`, ESP-IDF flavour | compiles only |
+| `freertos`, Pico flavour (`time_us_64`) | compiles only (checked as a syntax check with a stub of the SDK's timer header; the board build is not run here) |
 | `zephyr` | tests ran, in QEMU (`qemu_cortex_m3`) |
 
 | Build system | State |
@@ -261,8 +316,16 @@ On `nrf52840dk` the build has no SMP, so the option `encrypted` answers `UNSUPPO
 ## Licences
 
 Two parts of the Pico 2 W board are not part of this repository and are never copied into it: BTstack, and the radio driver that the Pico SDK ships. Their targets
-(`tpp_link_btstack` for Bluetooth, `tpp_link_udp` for UDP) are optional, and nothing else depends on them. BTstack's own licence forbids commercial use without an agreement with
-its authors. The Pico SDK's licence for the radio driver allows use on the Pico W family boards only. Whoever ships a product reads those licences.
+(`tpp_link_btstack` for Bluetooth, `tpp_link_udp` for UDP) are optional, and nothing else depends on them. What the licence files say, read on 2026-12-27 in Pico SDK 2.3.1 (the copy the Pico build tests use). The files are quoted by name and put in other words; nothing here
+is a legal reading of how they combine.
+
+| File (in the Pico SDK) | What it says |
+| --- | --- |
+| `lib/btstack/LICENSE` | BlueKitchen's licence, a three-clause BSD text with a fourth clause: any redistribution, use or modification is for personal benefit and not for a commercial purpose or monetary gain. It ends by asking whoever wants commercial licensing options to contact BlueKitchen at the address in the file. |
+| `src/rp2_common/pico_btstack/LICENSE.RP` | A licence from Raspberry Pi Ltd to a "Customer", any purchaser of a "Product" (Pico W, Pico WH, Pico 2 W, Pico 2 WH and RM2). It grants the right to use, copy, store, develop, modify and transmit BTstack to use it with or build it into Products or Customer Products, and to distribute it as part of them. All use by the Customer is limited to Products or Customer Products. BlueKitchen keeps its rights; no licence is implied. |
+| `lib/cyw43-driver/LICENSE.RP` | A licence from Raspberry Pi Ltd to use the software only with its RP2040 or another semiconductor device that it makes; redistribution and use are tied to such a device. It adds that the software is also available from its copyright owner under other terms (`lib/cyw43-driver/LICENSE`, whose clause 3 is the same personal-benefit clause as BTstack's). |
+
+The files do not say which of the two BTstack licences governs a given product. Whoever ships a product reads them.
 
 ## How an application picks its board
 

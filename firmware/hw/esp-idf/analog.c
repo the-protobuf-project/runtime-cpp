@@ -5,7 +5,7 @@
  * A unit (ADC1 or ADC2) and a calibration are made at the first read of a pin and kept; the driver allocates then, our code does not. The attenuation is 12 dB (about
  * 150 to 3100 mV), 12 bits. The calibration is the curve fitting of the chip; when the eFuse has no calibration data the result is an estimate (raw * 3100 / 4095).
  * The SAR ADC is also the entropy source that Link's nonce needs on a board with no radio (tpp_hw_reset_reason starts it, chip.c): ESP-IDF requires it stopped while
- * the ADC is used, so a read stops it, reads, and starts it again when Kconfig TPP_FW_ENTROPY_ADC says it was on. ADC2 cannot be read while Wi-Fi runs [assumed].
+ * the ADC is used, so a read pauses it, reads, and lets it go on, unless a radio feeds the random numbers by now (entropy.c). ADC2 cannot be read while Wi-Fi runs [assumed].
  */
 #include <stdint.h>
 
@@ -15,7 +15,6 @@
 #include "esp_err.h"
 #include "sdkconfig.h"
 
-#include "board.h" /* tpp_board_entropy_enable and _disable: Link's board code (component tpp_link) */
 #include "internal.h"
 #include "tpp/hw_analog.h"
 
@@ -100,7 +99,7 @@ static slot_t *slot_of(uint32_t pin, int32_t *err) {
 /** tpp_hw_adc_read_mv on the ESP32-S3: see tpp/hw_analog.h. */
 int32_t tpp_hw_adc_read_mv(uint32_t pin, uint32_t *mv) {
   if (!tpp_idf_pin_valid(pin) || mv == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
-  tpp_board_entropy_disable(); /* ESP-IDF: the ADC source must be off while the ADC is used; does nothing when it was not on */
+  tpp_idf_entropy_pause(); /* ESP-IDF: the ADC source must be off while the ADC is used */
   int32_t err = TPP_LINK_OK;
   slot_t *s = slot_of(pin, &err);
   int raw = 0;
@@ -112,9 +111,7 @@ int32_t tpp_hw_adc_read_mv(uint32_t pin, uint32_t *mv) {
       if (s->cali != NULL) err = code_of(adc_cali_raw_to_voltage(s->cali, raw, &value));
     }
   }
-#if CONFIG_TPP_FW_ENTROPY_ADC
-  tpp_board_entropy_enable(); /* as chip.c started it */
-#endif
+  tpp_idf_entropy_resume();
   if (err == TPP_LINK_OK) *mv = value > 0 ? (uint32_t)value : 0u;
   return err;
 }

@@ -1,8 +1,10 @@
 /**
  * @file flavour.h
- * Everything in which ESP-IDF's FreeRTOS differs from plain FreeRTOS, for os.c (api.md section 7.1): the include paths, the test for "in an
- * interrupt", the yield call at the end of an interrupt and the clock. os.c has no other conditional. The build chooses the flavour: it defines
- * TPP_OS_FREERTOS_IDF for ESP-IDF and defines nothing for plain FreeRTOS, where it must put FreeRTOSConfig.h and the port's directory on the include path.
+ * Everything in which the flavours of FreeRTOS differ, for os.c (api.md section 7.1): the include paths, the test for "in an interrupt", the yield
+ * call at the end of an interrupt and the clock. os.c has no other conditional. The build chooses the flavour: it defines TPP_OS_FREERTOS_IDF for
+ * ESP-IDF, TPP_OS_FREERTOS_PICO for the Raspberry Pi Pico SDK, and nothing for plain FreeRTOS, where it must put FreeRTOSConfig.h and the port's directory
+ * on the include path. The clock of plain FreeRTOS is the tick count widened to 64 bits (os.c); the other two read a hardware counter that does not
+ * depend on the kernel's tick, so that neither tickless idle nor a masked interrupt changes it.
  * Nothing here needs SMP calls: the task notifications that os.c uses take the kernel's own critical section (a spinlock with two cores), and the
  * clock of ESP-IDF is esp_timer, which both cores read.
  */
@@ -33,8 +35,19 @@
 #define TPP_OS_IN_ISR() (xPortIsInsideInterrupt() != 0)
 #endif
 
+#ifdef TPP_OS_FREERTOS_PICO
+#include "hardware/timer.h"
+
+/**
+ * The clock of the Pico SDK: the 64-bit microsecond counter of the timer peripheral, in milliseconds. It counts from power up, never wraps, and is read
+ * with no interrupt and no lock, so a task, an interrupt handler and the other core may all call it. It is not the kernel's tick count, which
+ * falls behind while interrupts are masked (a flash erase or write masks them for tens of milliseconds and more).
+ */
+#define TPP_OS_FLAVOUR_NOW_MS() (time_us_64() / 1000u)
+#else
 /** The tick count: the call for an interrupt handler or for a task. The generic clock widens it to 64 bits (os.c). */
 #define TPP_OS_TICKS() (TPP_OS_IN_ISR() ? xTaskGetTickCountFromISR() : xTaskGetTickCount())
+#endif
 #endif
 
 /** At the end of an interrupt handler: switch to the task that the handler woke, when it has a higher priority (the argument is the flag the FromISR call set). */

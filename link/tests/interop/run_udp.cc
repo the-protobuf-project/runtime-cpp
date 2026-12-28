@@ -9,9 +9,7 @@
 #include "link/drivers/udp/udp.h"
 
 namespace tpp_interop {
-namespace {
-/// A free port: bind an ephemeral one and let go of it.
-std::uint32_t FreePort() {
+std::uint32_t FreeUdpPort() {
   tpp_host_udp u;
   if (tpp_host_udp_open(&u, "127.0.0.1", 0, 0) != TPP_LINK_OK) return 0;
   const std::uint32_t p = tpp_host_udp_port(&u);
@@ -19,6 +17,12 @@ std::uint32_t FreePort() {
   return p;
 }
 
+std::string RtInitLine(int role, std::uint32_t unit, std::uint32_t flags, std::uint32_t max_message, std::uint64_t seed) {
+  return std::string("init ") + (role == 0 ? "A " : "B ") + std::to_string(unit) + " " + std::to_string(flags) + " " + std::to_string(tpp_soak::kChannels + 1U) + " " +
+         std::to_string(max_message) + " 2 3 4 " + std::to_string(tpp_soak::kNames) + " " + std::to_string(seed);
+}
+
+namespace {
 /// The schedule of o, stretched or squeezed in time so that its messages come at o.rate per second (bursts and quiet moments keep their shape).
 std::vector<tpp_soak::Item> Schedule(const RunOptions& o) {
   std::vector<tpp_soak::Item> v = tpp_soak::MakeSchedule(o.seed, o.messages, kStart, true);
@@ -29,11 +33,6 @@ std::vector<tpp_soak::Item> Schedule(const RunOptions& o) {
   return v;
 }
 
-/// The init line of a peer: the config of docs/interop.md section 2 with the datagram facts.
-std::string InitLine(int role, std::uint32_t unit, std::uint64_t seed) {
-  return std::string("init ") + (role == 0 ? "A " : "B ") + std::to_string(unit) + " 1 " + std::to_string(tpp_soak::kChannels + 1U) + " " +
-         std::to_string(tpp_soak::kMaxMessage) + " 2 3 4 " + std::to_string(tpp_soak::kNames) + " " + std::to_string(seed);
-}
 }  // namespace
 
 RtRun::RtRun(const RunOptions& o) : o_(o), ledger_(o.seed), sink_(ledger_), feed_(Schedule(o), -1), t0_(std::chrono::steady_clock::now()) {
@@ -53,15 +52,16 @@ bool RtRun::Launch(int s) {
   me.banner = me.down = false;
   me.open.clear();
   sink_.Rebase(s, me.incarnation * 1000000U);
-  std::string cmd = o_.cmd[s] + " --udp " + std::to_string(port_[s]) + " " + std::to_string(port_[1 - s]);
-  if (o_.profile != NoProfile()) cmd += std::string(" --bad ") + o_.profile->name;
+  std::string cmd = o_.cmd[s] + (o_.can ? " --can-udp " : " --udp ") + std::to_string(port_[s]) + " " + std::to_string(port_[1 - s]);
+  if (o_.can) cmd += o_.fd ? " --fd" : "";
+  else if (o_.profile != NoProfile()) cmd += std::string(" --bad ") + o_.profile->name;  // over CAN frames the peers have no bad link
   me.live = me.proc.Spawn(SplitCommand(cmd));
   if (!me.live) {
     ledger_.Fail("cannot start '%s'", cmd.c_str());
     return false;
   }
   // A restarted process gets a new SEED word, so that its nonces differ from those of the incarnation that died.
-  const std::string init = InitLine(s, UnitSize(o_), me.incarnation == 0U ? o_.seed : tpp_soak::Mix(o_.seed + me.incarnation));
+  const std::string init = RtInitLine(s, UnitSize(o_), o_.can ? 5U : 1U, tpp_soak::kMaxMessage, me.incarnation == 0U ? o_.seed : tpp_soak::Mix(o_.seed + me.incarnation));
   Trace(s, '>', init);
   (void)me.proc.WriteLine(init);
   return true;
@@ -87,8 +87,8 @@ tpp_soak::Report RtRun::Run() {
   rep_.profile = o_.profile->name;
   rep_.mtu = UnitSize(o_);
   rep_.scheduled = o_.until != 0U && o_.until < o_.messages ? o_.until : o_.messages;
-  port_[0] = FreePort();
-  port_[1] = FreePort();
+  port_[0] = FreeUdpPort();
+  port_[1] = FreeUdpPort();
   if (port_[0] == 0U || port_[1] == 0U || port_[0] == port_[1]) ledger_.Fail("no free UDP port on 127.0.0.1");
   for (int s = 0; s < 2 && !ledger_.failed(); ++s) (void)Launch(s);
   const int victim = static_cast<int>(tpp_soak::Mix(o_.seed) & 1U);

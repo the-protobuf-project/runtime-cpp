@@ -33,10 +33,13 @@ inline constexpr tpp::link::Topic<Reading> kReading{.id = 32, .channel = 1, .ack
 inline constexpr tpp::link::Method<Interval, Interval> kSetInterval{.id = 33, .channel = 2};
 
 /**
- * The limits of the link of either side, the same for every transport: packets of 244 bytes at most, messages of 64. A transport whose unit is larger
+ * The limits of the link of either side, the same for every transport that keeps message boundaries: packets of 244 bytes at most, messages of 64. A transport whose unit is larger
  * (UDP: 1400) carries them whole; Bluetooth's default unit is 244, so no configuration asks for more than any transport gives.
  */
 inline constexpr tpp::link::Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
+
+/** The same limits for a serial line, which is a stream of bytes: they also reserve the buffer of one frame. They serve the other transports too. */
+inline constexpr tpp::link::Limits kLineLimits{.max_packet = 244, .mtu = 244, .max_message = 64, .stream = true};
 
 /** The configuration of either side: two names, raw payloads. The nonce is the driver's, so the board's on a device. */
 inline constexpr tpp::link::Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {tpp::link::Codec::Raw}};

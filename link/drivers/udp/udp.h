@@ -13,6 +13,7 @@
 
 #include <stdint.h>
 
+#include "link/platforms/os/os.h"
 #include "tpp/link/transport.h"
 
 #ifdef __cplusplus
@@ -31,6 +32,7 @@ typedef struct tpp_host_udp {
     uint32_t oversize_drops;     /* datagrams longer than the receive buffer, dropped */
     uint32_t empty_drops;        /* zero-length datagrams, dropped */
     uint8_t spare;               /* the byte that receive reads past the room to see a cut datagram; never looked at */
+    tpp_os_signal *wake;         /* the application's signal that tpp_host_udp_wake wakes and the wait sleeps on, or NULL (api.md section 7.2) */
 } tpp_host_udp;
 
 /** Open a non-blocking socket bound to bind_ip (NULL = 127.0.0.1) and port (0 = ephemeral). mtu 0 = TPP_HOST_UDP_MTU. */
@@ -47,9 +49,17 @@ void tpp_host_udp_close(tpp_host_udp *u);
 
 /**
  * Sleep until a datagram may be there (or an error of the socket is pending) or until_ms of tpp_os_now_ms() (UINT64_MAX: for ever; a time already past:
- * return at once). OK, also when it returns early. INVALID_ARGUMENT for a NULL, BAD_STATE for a closed socket or a poll that failed (last_errno).
+ * return at once), or, with a signal given by tpp_host_udp_set_wake, until it is woken (a wake that came before ends this at once and is taken out). OK, also when it
+ * returns early. INVALID_ARGUMENT for a NULL, BAD_STATE for a closed socket or a poll that failed (last_errno). On lwIP a wake that comes during the wait ends it up to
+ * TPP_LWIP_WAKE_SLICE_MS late (stacks/sockets/lwip.h); on a computer at once.
  */
 int32_t tpp_host_udp_wait(tpp_host_udp *u, uint64_t until_ms);
+
+/** Gives the socket the application's signal (initialised by the task that runs the loop, kept alive while the socket is open), or NULL for none. Before the first wait; never while one runs. */
+void tpp_host_udp_set_wake(tpp_host_udp *u, tpp_os_signal *wake);
+
+/** Ends a tpp_host_udp_wait that sleeps, or the next one: any task and any interrupt handler. OK; UNSUPPORTED when no signal was given; INVALID_ARGUMENT for a NULL. Allocates nothing. */
+int32_t tpp_host_udp_wake(tpp_host_udp *u);
 
 /** Fill out with send, receive and the facts (user = u). BAD_STATE when the socket is not open. */
 int32_t tpp_host_udp_ops(tpp_host_udp *u, tpp_link_transport_ops *out);

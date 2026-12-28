@@ -6,11 +6,11 @@
 #   PROGRAM the C program; JAR the file name of the Kotlin one in runtime-kotlin/bazel-bin/link/tests/cross (host_one_deploy.jar, device_one_deploy.jar);
 #   NAMES   the number of names both sides must agree on; CASE the name of the case in the plugin's tests/cases;
 #   topic=M and call=M name the members each side must show in the transcript, as acme.thermo.v1.Thermometer.PublishReading.
-# The jar is found at TPP_KOTLIN_HOST_JAR, or next to this repository (../runtime-kotlin/bazel-bin/link/tests/cross/JAR). When it is not there, or older than
-# the sources it is built from, the test FAILS and prints the command that builds it, unless TPP_CROSS_KOTLIN=skip is set: then it prints SKIPPED, exits 0
-# and counts for nothing. The sources are: link, link/core and link/drivers/udp (src/main, BUILD.bazel, *.bzl), link/tests/cross, the programs and the case
-# files of link/tests/twoservices (HostProgram.kt for the host, DeviceProgram.kt for the device), the three shared files of link/tests/services, MODULE.bazel,
-# and the Kotlin golden files of the case in the link checkout.
+# The jar is found at TPP_KOTLIN_HOST_JAR, or in .kotlin-jars of this repository (TPP_KOTLIN_JARS: JAR). link/tests/interop/build_kotlin_jars.sh builds it in
+# runtime-kotlin and writes beside it a stamp with a digest of its sources; this test computes the digest again (kotlin_jar.sh, kj_files "host" or "device": link, link/core
+# and link/drivers/udp, link/tests/cross (src/main, BUILD.bazel, *.bzl, the main and the program of its side), the programs and case files of link/tests/twoservices, the
+# three shared files of link/tests/services, MODULE.bazel, and the Kotlin golden files of the case in the link checkout). When the jar is missing, has no stamp or was
+# built from other sources the test FAILS and prints the command, unless TPP_CROSS_KOTLIN=skip is set: then it prints SKIPPED, exits 0 and counts for nothing.
 set -u
 c_side=$1
 program=$2
@@ -19,17 +19,18 @@ names=$4
 case_name=$5
 shift 5
 if [ "$c_side" = device ]; then
-  kt_side=host; kt_main=HostMain.kt; other_main=DeviceMain.kt; kt_program=HostProgram.kt
+  kt_side=host
   c_banner="services_cross_device (C, runtime-cpp)"; kt_banner="ServicesCrossHost (Kotlin, runtime-kotlin)"
 else
-  kt_side=device; kt_main=DeviceMain.kt; other_main=HostMain.kt; kt_program=DeviceProgram.kt
+  kt_side=device
   c_banner="services_cross_host (C, runtime-cpp)"; kt_banner="ServicesCrossDevice (Kotlin, runtime-kotlin)"
 fi
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 sibling=$(cd "$here/../../../../runtime-kotlin" 2>/dev/null && pwd || echo "$here/../../../../runtime-kotlin")
 linkrepo=$(cd "$here/../../../../link" 2>/dev/null && pwd || echo "$here/../../../../link")
-jar=${TPP_KOTLIN_HOST_JAR:-$sibling/bazel-bin/link/tests/cross/$jarname}
-build="(cd ../runtime-kotlin && bazelisk build //link/tests/cross:${jarname} --repo_env=ANDROID_HOME=/opt/homebrew/share/android-commandlinetools) && touch $jar"
+# shellcheck source=/dev/null
+. "$here/../interop/kotlin_jar.sh"
+jar=${TPP_KOTLIN_HOST_JAR:-$(kj_jars)/$jarname}
 tmp=${TEST_TMPDIR:-/tmp}/services_cross.$$
 mkdir -p "$tmp"
 transcript=$tmp/transcript.txt
@@ -42,39 +43,9 @@ for candidate in "${TPP_JAVA:-}" "${JAVA_HOME:-/nonexistent}/bin/java" /opt/home
   if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" -version >/dev/null 2>&1; then java=$candidate; break; fi
 done
 
-newest_source() { # the newest file the Kotlin host is built from, or nothing
-  local f newest=""
-  while IFS= read -r f; do
-    if [ -z "$newest" ] || [ "$f" -nt "$newest" ]; then newest=$f; fi
-  done < <(
-    for p in link link/core link/drivers/udp link/tests/cross; do
-      find "$sibling/$p/src/main" "$sibling/$p/src/$kt_side" -type f ! -name "$other_main" 2>/dev/null
-      find "$sibling/$p" -maxdepth 1 -type f \( -name 'BUILD.bazel' -o -name '*.bzl' \) 2>/dev/null
-    done
-    find "$sibling/link/tests/twoservices" -type f \( -name BUILD.bazel -o -path '*/src/one/*' -o -path '*/src/two/*' -o -name Case.kt -o -name "$kt_program" -o -name Script.kt \) 2>/dev/null
-    for w in Codecs Messages Wire; do find "$sibling/link/tests/services/src/test" -name "$w.kt"; done
-    find "$sibling/link/tests/services" -maxdepth 1 -name BUILD.bazel
-    [ -f "$sibling/MODULE.bazel" ] && echo "$sibling/MODULE.bazel"
-    find "$linkrepo/plugin/tests/cases/$case_name/golden" -name '*.kt' 2>/dev/null
-  )
-  echo "$newest"
-}
-
 skip=0
 [ "${TPP_CROSS_KOTLIN:-}" = skip ] && skip=1
-if [ ! -f "$jar" ] || [ -z "$java" ]; then
-  if [ "$skip" = 1 ]; then echo "SKIPPED: the Kotlin $kt_side is not there ($jar, java '$java'): this test ran nothing"; exit 0; fi
-  echo "TEST FAILED: no Kotlin $kt_side ($jar) or no java ('$java'). Build it: $build"
-  exit 1
-fi
-newest=$(newest_source)
-if [ -z "$newest" ]; then
-  echo "NOTE: freshness of the Kotlin $kt_side jar ($jar) was not checked: no sources found next to this repository"
-elif [ "$newest" -nt "$jar" ]; then
-  if [ "$skip" = 1 ]; then echo "SKIPPED: the Kotlin $kt_side jar ($jar) is older than its newest source ($newest): this test ran nothing"; exit 0; fi
-  echo "TEST FAILED: the Kotlin $kt_side jar ($jar) is older than its newest source ($newest). Build it again: $build"
-  exit 1
-fi
+kj_check "$jar" "$java" "$skip" "$kt_side" "$kt_side" "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo" "$case_name"
 
 # The commands of the device and of the host, whichever is C: each gets its own port first and the peer's second, and prints to the transcript.
 if [ "$c_side" = device ]; then dev_cmd=("$program"); host_cmd=("$java" -jar "$jar"); else dev_cmd=("$java" -jar "$jar"); host_cmd=("$program"); fi

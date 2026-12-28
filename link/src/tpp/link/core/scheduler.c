@@ -16,6 +16,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet.h"
 #include "tpp/link/frame/crc32.h"
+#include "tpp/link/security/sec.h"
 
 /* The most content bytes (packet and trailer) whose frame, 00 delimiter and extra 00 fit cap: n + ceil(n / 254) + 2 <= cap. */
 static uint32_t content_cap(uint32_t cap) {
@@ -113,6 +114,17 @@ int32_t tpp_link_sched_next(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *o
     if (pick(l, stage, room, &len) != TPP_LINK_OK) {
         return TPP_LINK_OK; /* nothing to send */
     }
+#if TPP_LINK_SECURITY
+    if (tpp_link_sec_required(l)) { /* a keyed side seals every packet but a HELLO and the handshake (spec.md section 3.7); a required side never sends another one plain */
+        rc = tpp_link_sec_out(l, stage, room, &len);
+        if (rc == TPP_LINK_E_BAD_STATE) { /* the counter FFFFFFFF, or a failed seal: the session is lost inside this call, with no packet */
+            (void)tpp_link_session_lose(l, (uint32_t)TPP_LINK_LOST_SECURITY);
+        }
+        if (rc != TPP_LINK_OK) {
+            return TPP_LINK_OK;
+        }
+    }
+#endif
     rc = tpp_link_sched_frame(l, stage, len, out, cap, out_len);
     if (rc != TPP_LINK_OK) {
         *out_len = 0u;
@@ -131,9 +143,19 @@ int32_t tpp_link_sched_set_mtu(tpp_link *l, uint32_t mtu) {
     uint32_t i;
     l->session.mtu = (uint16_t)mtu; /* the caller checked 20..65535 (24 with the CRC trailer on a datagram binding) */
     (void)tpp_link_chtx_packet_size(l, &usable);
+#if TPP_LINK_SECURITY
+    if (tpp_link_sec_below_floor(l, usable)) { /* a protected session cannot make a packet below 41, even with nothing in flight (spec.md section 4.2) */
+        (void)tpp_link_ev_request_loss(l, (uint32_t)TPP_LINK_LOST_MTU);
+        return TPP_LINK_OK;
+    }
+#endif
     for (i = 0u; i <= (uint32_t)l->kept.tx_slots; i++) { /* a message in flight keeps its packet size: a smaller unit cannot carry it any more */
         const tpp_link_tx_slot *s = tpp_link_txs_c(l, i);
-        if ((s->state == (uint8_t)TPP_LINK_TS_SENDING || s->state == (uint8_t)TPP_LINK_TS_WAIT_ACK) && (uint32_t)s->packet_size > usable) {
+        uint32_t room = usable;
+#if TPP_LINK_SECURITY
+        room = tpp_link_sec_room(l, s->channel, (uint32_t)(s->kind_flags & 0x0Fu), usable); /* both sides of the comparison minus 21 for a sealed message */
+#endif
+        if ((s->state == (uint8_t)TPP_LINK_TS_SENDING || s->state == (uint8_t)TPP_LINK_TS_WAIT_ACK) && (uint32_t)s->packet_size > room) {
             (void)tpp_link_ev_request_loss(l, (uint32_t)TPP_LINK_LOST_MTU); /* tpp_link_set_mtu settles it before it returns */
             break;
         }

@@ -1,0 +1,39 @@
+"""The test-only CAN port over UDP datagrams on 127.0.0.1 (udp.h): one CAN frame in each datagram, for a C link and a Go link that share a session over CAN frames. No device speaks this."""
+
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+
+package(default_visibility = ["//link:member"])
+
+# The port functions of can.h over two UDP sockets, and the datagram codec. Tests only; a build that links this links no simulated bus.
+tpp_c_library(
+    name = "udp",
+    testonly = True,
+    srcs = [
+        "codec.c",
+        "port.c",
+    ],
+    hdrs = ["udp.h"],
+    deps = [
+        "//link:headers",
+        "//link/platforms:current_sockets",
+        "//link/platforms:os",
+        "//link/platforms/stacks/can",
+    ],
+)
+
+# The datagram: the bytes of the example of the design note, every format, every rule that drops one.
+tpp_cc_test(
+    name = "codec_test",
+    size = "small",
+    srcs = ["codec_test.cc"],
+    deps = [":udp"],
+)
+
+# The port between two sockets: frames both ways, SENT events at the write, FD, a datagram that is no frame, a peer that does not listen, the name, the wait.
+tpp_cc_test(
+    name = "port_test",
+    size = "small",
+    srcs = ["port_test.cc"],
+    tags = ["local"],
+    deps = [":udp"],
+)

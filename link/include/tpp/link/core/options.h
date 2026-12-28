@@ -1,7 +1,7 @@
 /**
  * @file options.h
  * The build options of the core (0 or 1, set by the build description: Bazel flags, CMake options, Kconfig) and the build constants: TPP_LINK_COUNTERS,
- * TPP_LINK_CALLS, TPP_LINK_STREAM, TPP_LINK_STREAMING and TPP_LINK_STREAM_WINDOW_MAX. state.h includes it.
+ * TPP_LINK_CALLS, TPP_LINK_STREAM, TPP_LINK_STREAMING, TPP_LINK_SECURITY and TPP_LINK_STREAM_WINDOW_MAX. state.h includes it.
  */
 #ifndef TPP_LINK_CORE_OPTIONS_H_
 #define TPP_LINK_CORE_OPTIONS_H_
@@ -44,6 +44,15 @@
 #undef TPP_LINK_STREAMING
 /** Streaming is 0 whenever calls are built out. */
 #define TPP_LINK_STREAMING 0
+#endif
+
+#ifndef TPP_LINK_SECURITY
+/**
+ * Build option: 0 (the default) leaves Link's own protection (spec.md sections 3.7 and 10) out and the core is what it was before the option existed; 1 adds the Noise
+ * handshake, the SEALED packet and the replay window, which call the crypto interface of tpp/link/security.h. The option only adds: a link of such a build is still an
+ * off side until tpp_link_security_enable makes it required. Needs no other option. WARNING: the design needs an independent review before a product relies on it.
+ */
+#define TPP_LINK_SECURITY 0
 #endif
 
 #ifndef TPP_LINK_STREAM_WINDOW_MAX

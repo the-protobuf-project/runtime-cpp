@@ -16,6 +16,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/report.h"
 #include "tpp/link/frame/crc32.h"
+#include "tpp/link/security/sec.h"
 
 int32_t tpp_link_rx_input(tpp_link *l, const uint8_t *data, uint32_t len) {
     if (tpp_link_cfg_stream(&l->kept) != 0) {
@@ -67,9 +68,32 @@ static int check_crc(tpp_link *l, const uint8_t *unit, uint32_t len, uint32_t ty
     return 1;
 }
 
-/* Steps 6 and 7 for a parsed packet. */
-static void dispatch(tpp_link *l, const tpp_link_pkt *p) {
+#if TPP_LINK_SECURITY
+/* The PLAIN rule of spec.md section 3.7: a required side processes only some plain DATA and ACK packets in ESTABLISHED and OPEN. False (PLAIN counted) when it drops this one.
+ * A packet that came out of a SEALED packet (sealed) is not plain: the rule does not apply, and the handshake note is told so. */
+static int plain_gate(tpp_link *l, const tpp_link_pkt *p, int sealed) {
+    if (sealed) {
+        tpp_link_sec_rx_plain(l, 0);
+        return 1;
+    }
+    if (!tpp_link_sec_required(l)) {
+        return 1; /* an off side processes plain packets as everywhere else in the specification */
+    }
+    if (!tpp_link_sec_plain_ok(l, p)) {
+        tpp_link_cnt_inc(l, TPP_LINK_C_PLAIN);
+        return 0;
+    }
+    tpp_link_sec_rx_plain(l, 1);
+    return 1;
+}
+#endif
+
+/* Steps 6 and 7 for a parsed packet; sealed is 1 for the inner packet of a SEALED packet (a build without security has none). */
+static void dispatch(tpp_link *l, const tpp_link_pkt *p, int sealed) {
     uint32_t state = l->session.state;
+#if !TPP_LINK_SECURITY
+    (void)sealed;
+#endif
     if (state == TPP_LINK_STATE_CLOSED) { /* everything is dropped; nothing is ever sent */
         tpp_link_cnt_inc(l, TPP_LINK_C_NOT_ESTABLISHED);
     } else if (p->type == (uint8_t)TPP_LINK_PT_HELLO) {
@@ -77,17 +101,25 @@ static void dispatch(tpp_link *l, const tpp_link_pkt *p) {
     } else if (state == TPP_LINK_STATE_HELLO) {
         tpp_link_cnt_inc(l, TPP_LINK_C_NOT_ESTABLISHED);
         (void)tpp_link_hello_stray(l);
-    } else if (p->type == (uint8_t)TPP_LINK_PT_DATA) {
+    }
+#if TPP_LINK_SECURITY
+    else if (!plain_gate(l, p, sealed)) {
+        return; /* dropped by the PLAIN rule: nothing is sent */
+    }
+#endif
+    else if (p->type == (uint8_t)TPP_LINK_PT_DATA) {
         (void)tpp_link_rx_data(l, p);
     } else {
         (void)tpp_link_rx_ack(l, p);
     }
 }
 
+
 int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len) {
     tpp_link_pkt p;
     uint32_t n = len;
     uint32_t type;
+    int sealed = 0;
     if (len == 0u || unit == NULL) { /* step 1 */
         tpp_link_cnt_inc(l, TPP_LINK_C_EMPTY_FRAME);
         return TPP_LINK_OK;
@@ -98,7 +130,7 @@ int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len) {
         tpp_link_cnt_inc(l, TPP_LINK_C_BAD_FORMAT);
         return TPP_LINK_OK;
     }
-    if (type == 3u) {
+    if (type == 3u && !tpp_link_sec_required(l)) { /* an off side, and a build without security, never look at a SEALED packet again */
         tpp_link_cnt_inc(l, TPP_LINK_C_BAD_TYPE);
         return TPP_LINK_OK;
     }
@@ -109,11 +141,19 @@ int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len) {
         tpp_link_cnt_inc(l, TPP_LINK_C_OVERSIZE);
         return TPP_LINK_OK;
     }
+#if TPP_LINK_SECURITY
+    if (type == 3u) { /* a required side: the packet is checked and opened by section 3.7, and its inner packet goes on from step 5 */
+        if (!tpp_link_rx_sealed(l, unit, n, &unit, &n)) {
+            return TPP_LINK_OK;
+        }
+        sealed = 1;
+    }
+#endif
     if (tpp_link_pkt_parse(unit, n, &p) != TPP_LINK_OK) { /* step 5: never answered, never a stray HELLO */
         tpp_link_cnt_inc(l, p.drop);
         return TPP_LINK_OK;
     }
-    dispatch(l, &p);
+    dispatch(l, &p, sealed);
     return TPP_LINK_OK;
 }
 

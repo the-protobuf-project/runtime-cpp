@@ -31,6 +31,7 @@ def tpp_bt_rig(suffix):
             ":fake" + suffix,
             "//link",
             "//link/drivers/conn",
+            "//link/drivers/conn:wake_cases",
             "//link/platforms:current_board",
             "//link/platforms:os",
             "//link/tests/support",

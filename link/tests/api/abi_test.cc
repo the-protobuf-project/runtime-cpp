@@ -31,7 +31,7 @@ TEST(Abi, SizesMatchApiSection3) {
 
 // The struct_size checks name the 1.0 sizes, not the current sizeof: a library of a later 1.x, whose structs are larger, still takes what 1.0 callers pass.
 TEST(Abi, TheNamedSizesOf10AreTheSizesOfTodayAndAreTheMinimumsOfTheChecks) {
-  EXPECT_EQ(TPP_LINK_ABI_VERSION, 0x00010002u) << "1.1 appended fields to the config, 1.2 added a function and no field: the 1.0 constants stay";
+  EXPECT_EQ(TPP_LINK_ABI_VERSION, 0x00010003u) << "1.1 appended fields to the config, 1.2 added a function and no field, 1.3 a function and fields of the driver structs: the 1.0 constants stay";
   EXPECT_GT(sizeof(tpp_link_config), static_cast<std::size_t>(TPP_LINK_CONFIG_SIZE_1_0));
   EXPECT_EQ(offsetof(tpp_link_config, stream_window), static_cast<std::size_t>(TPP_LINK_CONFIG_SIZE_1_0));  // appended right after reserved
   EXPECT_EQ(sizeof(tpp_link_publish_args), static_cast<std::size_t>(TPP_LINK_PUBLISH_ARGS_SIZE_1_0));
@@ -92,7 +92,7 @@ TEST(Abi, HeadMacroFillsSizeAndVersion) {
   const tpp_link_call_args a = {TPP_LINK_HEAD(tpp_link_call_args)};
   EXPECT_EQ(a.struct_size, sizeof(tpp_link_call_args));
   EXPECT_EQ(a.abi_version, TPP_LINK_ABI_VERSION);
-  EXPECT_EQ(tpp_link_abi_version(), 0x00010002U);
+  EXPECT_EQ(tpp_link_abi_version(), 0x00010003U);
 }
 
 TEST(Abi, ResultCodesNeverChange) {

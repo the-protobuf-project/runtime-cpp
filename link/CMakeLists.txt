@@ -61,6 +61,7 @@ option(TPP_LINK_STREAMING "Keep streaming calls (ITEM, END, RITEM, GRANT, RGRANT
 if(NOT TPP_LINK_CALLS)
   set(TPP_LINK_STREAMING OFF)
 endif()
+option(TPP_LINK_SECURITY "Add Link's own protection (spec.md 3.7, 10; docs/security.md): Noise handshake, SEALED packets, replay window. Independent review needed." OFF)
 # The board of the build (api.md section 7.1): boards/<board>/board.cmake in link/platforms names the OS port and the sources. host (default) is a computer and
 # builds the posix OS port, the host board and the drivers udp, serial and memory. With any other value only what needs no OS is built: the core, the conn
 # layer, the hand-over queue and their tests (no drivers, no tests of the whole link, no benches, no examples, no fuzz targets: they run on a computer).
@@ -104,7 +105,7 @@ endfunction()
 # The internal state, its layout (the offsets and slot accessors are in layout.c) and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
 tpp_core_group(tpp_link_state SOURCES "${tpp_src}/link/core/layout.c" DEPS tpp_link_headers)
 target_include_directories(tpp_link_state PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value} TPP_LINK_STREAMING=${tpp_streaming_value})
+target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value} TPP_LINK_STREAMING=${tpp_streaming_value} TPP_LINK_SECURITY=$<BOOL:${TPP_LINK_SECURITY}>)
 
 # The header-only C++20 layer (tpp/link.hpp): it reads core/state.h to size the state block at compile time, so it needs tpp_link_state.
 add_library(tpp_link_cpp INTERFACE)
@@ -126,14 +127,13 @@ tpp_core_group(tpp_link_data
           "${tpp_src}/link/core/messages_rx.c" "${tpp_src}/link/core/strm_done.c" "${tpp_src}/link/core/strm_flush.c"
           "${tpp_src}/link/core/strm_rx.c" "${tpp_src}/link/core/strm_send.c" "${tpp_src}/link/core/strm_tab.c"
   DEPS tpp_link_events tpp_link_packet tpp_link_state)
-tpp_core_group(tpp_link_session
-  SOURCES "${tpp_src}/link/core/hello.c" "${tpp_src}/link/core/hello_rx.c" "${tpp_src}/link/core/hello_tx.c"
-          "${tpp_src}/link/core/setup.c" "${tpp_src}/link/core/setup_ctl.c" "${tpp_src}/link/core/setup_rx.c"
+tpp_core_group(tpp_link_session # with the files of Link's own protection (security/), which are empty unless TPP_LINK_SECURITY is ON
+  SOURCES "${tpp_src}/link/security/handshake.c" "${tpp_src}/link/security/hs_msg.c" "${tpp_src}/link/security/noise.c" "${tpp_src}/link/security/noise_msg.c"
+          "${tpp_src}/link/security/sec_enable.c" "${tpp_src}/link/security/sec_rx.c" "${tpp_src}/link/security/sec_tx.c" "${tpp_src}/link/core/hello.c" "${tpp_src}/link/core/hello_rx.c" "${tpp_src}/link/core/hello_tx.c" "${tpp_src}/link/core/setup.c" "${tpp_src}/link/core/setup_ctl.c" "${tpp_src}/link/core/setup_rx.c"
   DEPS tpp_link_data tpp_link_events tpp_link_packet tpp_link_state)
 tpp_core_group(tpp_link_io
   SOURCES "${tpp_src}/link/core/receive.c" "${tpp_src}/link/core/report.c" "${tpp_src}/link/core/rx_admit.c"
-          "${tpp_src}/link/core/rx_data.c" "${tpp_src}/link/core/rx_stream.c" "${tpp_src}/link/core/sched_stream.c"
-          "${tpp_src}/link/core/scheduler.c" "${tpp_src}/link/core/timers.c"
+          "${tpp_src}/link/core/rx_data.c" "${tpp_src}/link/core/rx_sealed.c" "${tpp_src}/link/core/rx_stream.c" "${tpp_src}/link/core/sched_stream.c" "${tpp_src}/link/core/scheduler.c" "${tpp_src}/link/core/timers.c"
   DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_packet tpp_link_session tpp_link_state)
 
 # The core: the public entry points. Link this one.

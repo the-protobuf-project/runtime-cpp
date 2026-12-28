@@ -48,6 +48,18 @@ TEST(AppC, CCodeBlinksAPlainLed) { Blinks<tpp::fw::Led>(); }
 
 TEST(AppC, TheSameCCodeBlinksAnRgbLed) { Blinks<tpp::fw::RgbLed>(); }
 
+TEST(AppC, AColourReachesAnRgbLedAndAPlainLedSaysItHasNone) {
+  sim::reset();
+  tpp::fw::RgbLed rgb{kWire};
+  tpp::fw::Led plain{kWire};
+  const tpp_fw_led colour = CHandle(rgb);
+  const tpp_fw_led one = CHandle(plain);
+  EXPECT_EQ(tpp_fw_led_show(&colour, 1, 2, 3), TPP_LINK_OK);
+  EXPECT_EQ(sim::rgb(5), 0x010203u);
+  EXPECT_TRUE(tpp_fw_led_is_on(&colour));
+  EXPECT_EQ(tpp_fw_led_show(&one, 1, 2, 3), TPP_LINK_E_UNSUPPORTED);
+}
+
 TEST(AppC, RecordsReachTheCFunctionAndTheLibrarysBitIsRefused) {
   sim::reset();
   Runner runner;
@@ -93,6 +105,7 @@ TEST(AppC, NullsAreRefused) {
   const tpp_fw_led empty{};
   for (const tpp_fw_led* led : {static_cast<const tpp_fw_led*>(nullptr), &empty}) {
     EXPECT_EQ(tpp_fw_led_set(led, true), TPP_LINK_E_INVALID_ARGUMENT);
+    EXPECT_EQ(tpp_fw_led_show(led, 1, 1, 1), TPP_LINK_E_INVALID_ARGUMENT);
     EXPECT_FALSE(tpp_fw_led_is_on(led));
     EXPECT_EQ(tpp_fw_led_status(led), TPP_LINK_E_INVALID_ARGUMENT);
   }

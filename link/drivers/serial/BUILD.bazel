@@ -71,6 +71,24 @@ tpp_cc_test(
     ],
 )
 
+# The wake from outside over a pty: before, during and between waits, one wake one wait, the lost-wake race (100,000 rounds), the options of the older size.
+tpp_cc_test(
+    name = "wake_test",
+    size = "medium",
+    srcs = ["wake_test.cc"],
+    linkopts = ["-pthread"],
+    tags = ["local"],
+    deps = [
+        ":cpp",
+        ":serial",
+        "//link",
+        "//link:cpp",
+        "//link/drivers/conn:wake_cases",
+        "//link/platforms:os",
+        "//link/tests/support:api",
+    ],
+)
+
 # The factories over a pty and the devices around it.
 tpp_cc_test(
     name = "connect_test",

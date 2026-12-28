@@ -1,0 +1,89 @@
+"""The example programs of the updates capability: a device and a host over UDP on 127.0.0.1 with the fake platform, and a tool that signs a manifest with the public TEST key (README.md)."""
+
+load("@openssl//:defs.bzl", OPENSSL = "AVAILABLE")
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+
+package(default_visibility = ["//updates:member"])
+
+_OK = OPENSSL
+
+# The fake platform with its state in a file.
+cc_library(
+    name = "plat",
+    testonly = True,
+    srcs = ["plat.c"] if _OK else [],
+    hdrs = ["plat.h"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    deps = ["//updates/tests:fake_dev"],
+)
+
+cc_binary(
+    name = "updates_sign",
+    testonly = True,
+    srcs = ["sign_main.c"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    deps = [
+        "//updates",
+        "//updates/tests:fake_dev",
+        "//updates/tests:openssl_crypto",
+    ],
+)
+
+cc_binary(
+    name = "updates_device",
+    testonly = True,
+    srcs = ["device_main.c"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    deps = [
+        ":plat",
+        "//link",
+        "//link/drivers/udp",
+        "//link/platforms:os",
+        "//updates",
+        "//updates/golden:table",
+        "//updates/service",
+        "//updates/tests:openssl_crypto",
+    ],
+)
+
+cc_binary(
+    name = "updates_host",
+    testonly = True,
+    srcs = ["host_main.c"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    deps = [
+        "//link",
+        "//link/drivers/udp",
+        "//link/platforms:os",
+        "//updates",
+        "//updates/golden:table",
+        "//updates/host",
+    ],
+)
+
+# The two programs against each other over UDP on 127.0.0.1: a cut in the middle and a resume, a restart into the trial, a confirm, and a revert. It needs the loopback and takes some seconds.
+sh_test(
+    name = "two_process_test",
+    size = "medium",
+    srcs = ["two_process_test.sh"],
+    args = [
+        "$(rootpath :updates_device)",
+        "$(rootpath :updates_host)",
+        "$(rootpath :updates_sign)",
+    ],
+    data = [
+        ":updates_device",
+        ":updates_host",
+        ":updates_sign",
+    ],
+    tags = [
+        "exclusive",
+        "local",
+    ],
+)

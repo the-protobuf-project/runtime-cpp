@@ -12,12 +12,21 @@ NEEDS_CALLS = [
     "examples.linkvec",
     "reliability.linkvec",
     "scheduler.linkvec",
+    "security.linkvec",
+    "security_streaming.linkvec",
     "session.linkvec",
     "setup.linkvec",
 ]
 
 NEEDS_STREAMING = [
+    "security_streaming.linkvec",
     "streaming.linkvec",
+]
+
+# The files that hold cases with "link security=required": they run only with --//link:security=true (a build with the option off has no handshake).
+NEEDS_SECURITY = [
+    "security.linkvec",
+    "security_streaming.linkvec",
 ]
 
 NEEDS_STREAM = [

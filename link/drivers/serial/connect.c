@@ -8,18 +8,23 @@
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_host_pty) <= TPP_LINK_CONN_SLOT_BYTES, "the state of the serial driver fits the slot of a conn");
 
 /* The defaults: what NULL options mean. */
-static const tpp_link_serial_options kDefaults = {sizeof(tpp_link_serial_options), TPP_LINK_ABI_VERSION, 0u, 0u, NULL, NULL};
+static const tpp_link_serial_options kDefaults = {sizeof(tpp_link_serial_options), TPP_LINK_ABI_VERSION, 0u, 0u, NULL, NULL, NULL};
 
-/* The options to use: the given ones or the defaults; ABI_MISMATCH for a struct that is too small. */
+/* The options to use: the given ones or the defaults; ABI_MISMATCH for a struct below the size of the release before wake_signal (a smaller one is taken, with no signal). */
 static int32_t options_of(const tpp_link_serial_options *given, const tpp_link_serial_options **out) {
     *out = given != NULL ? given : &kDefaults;
-    if ((*out)->struct_size < sizeof **out) {
+    if ((*out)->struct_size < TPP_LINK_SERIAL_OPTIONS_SIZE_1_2) {
         return TPP_LINK_E_ABI_MISMATCH;
     }
     if ((*out)->missing != NULL) {
         *(*out)->missing = 0u; /* the bits that are missing: none, unless UNSUPPORTED says which */
     }
     return TPP_LINK_OK;
+}
+
+/* The signal of the options: NULL when the struct given ends before wake_signal (callers of the release before ABI 1.3). */
+static tpp_os_signal *wake_of(const tpp_link_serial_options *o) {
+    return o->struct_size >= sizeof *o ? o->wake_signal : NULL;
 }
 
 /* The unit size and the facts that a serial line states; UNSUPPORTED for a unit size outside 20..65535. */
@@ -39,8 +44,13 @@ static int32_t wait_slot(void *state, uint64_t until_ms) {
     return tpp_host_pty_wait((tpp_host_pty *)state, until_ms);
 }
 
-/* The hooks of this driver: a wait, no events (a line is up at the first step). */
-static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot};
+/* The wake hook: the UART in the slot is woken (UNSUPPORTED when it has no signal or queue). */
+static int32_t wake_slot(void *state) {
+    return tpp_host_pty_wake((tpp_host_pty *)state);
+}
+
+/* The hooks of this driver: a wait and a wake, no events (a line is up at the first step). */
+static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot, wake_slot};
 
 /* Open the device in p; the operating system's refusal is IO, with its errno in *os_error. */
 static int32_t open_device(tpp_host_pty *p, const tpp_host_pty_config *cfg, const char *path, int *os_error) {
@@ -74,6 +84,7 @@ int32_t tpp_link_serial_attach(tpp_link_conn *conn, const char *path, int fd, co
         rc = tpp_host_pty_ops(p, &ops);
         if (rc == TPP_LINK_OK) {
             tpp_link_conn_bind(conn, &ops, close_slot, path != NULL);
+            tpp_host_pty_set_wake(p, wake_of(o));
             tpp_link_conn_hook(conn, &kHooks);
         } else if (path != NULL) {
             tpp_host_pty_close(p);

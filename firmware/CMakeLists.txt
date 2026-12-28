@@ -51,6 +51,7 @@ add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/counts.
 target_sources(tpp_firmware PRIVATE src/app_c.cpp src/app_c_parts.cpp src/app_c_settings.cpp) # the C interface, tpp/firmware/app.h
 target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/pin_memory.cpp src/runner_claim.cpp src/store.cpp)
 target_sources(tpp_firmware PRIVATE src/pin_desk_analog.cpp src/settings.cpp src/settings_change.cpp src/settings_wire.cpp src/write_budget.cpp) # the analog and PWM pins of commands, the settings
+target_sources(tpp_firmware PRIVATE src/fade.cpp) # smooth colours
 target_include_directories(tpp_firmware PUBLIC include "${TPP_REPO_ROOT}")
 target_compile_features(tpp_firmware PUBLIC cxx_std_20)
 target_compile_options(tpp_firmware PRIVATE -fno-exceptions -fno-rtti)
@@ -83,10 +84,11 @@ if(TPP_BUILD_TESTS)
   add_subdirectory(tests)
   # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root. The C++ headers include link's drivers, whose root
   # is the repository, so check_headers.sh (which has one include root) takes the C headers; tests/CMakeLists.txt compiles each C++ header alone.
-  # hw.h includes link's tpp/link/codes.h, in link/include: check_headers.sh takes one include root, so the compilers it is given are two small wrappers that add this one.
+  # hw.h includes link's tpp/link/codes.h, in link/include, and runner.hpp "link/drivers/conn/conn.hpp", from the root of the repository: check_headers.sh takes one
+  # include root, so the compilers it is given are two small wrappers that add these two.
   foreach(tpp_lang C CXX)
     set(tpp_wrapper "${CMAKE_CURRENT_BINARY_DIR}/check_${tpp_lang}.sh")
-    file(WRITE "${tpp_wrapper}" "#!/bin/sh\nexec \"${CMAKE_${tpp_lang}_COMPILER}\" -I\"${TPP_REPO_ROOT}/link/include\" \"$@\"\n")
+    file(WRITE "${tpp_wrapper}" "#!/bin/sh\nexec \"${CMAKE_${tpp_lang}_COMPILER}\" -I\"${TPP_REPO_ROOT}/link/include\" -I\"${TPP_REPO_ROOT}\" \"$@\"\n")
     file(CHMOD "${tpp_wrapper}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
   endforeach()
   set(tpp_check_env "CC=${CMAKE_CURRENT_BINARY_DIR}/check_C.sh" "CXX=${CMAKE_CURRENT_BINARY_DIR}/check_CXX.sh")

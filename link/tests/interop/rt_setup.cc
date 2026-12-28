@@ -12,6 +12,7 @@ bool RtPeer::Init(const std::vector<std::uint64_t>& n) {
     return false;
   }
   const LinkSetup s = SetupOf(n);
+  if (a_.can) return InitCan(s);
   if (s.flags != TPP_LINK_T_BOUNDARIES) {  // Q229: a UDP socket has boundaries and nothing else
     Print("err init failed: FLAGS must be 1 over UDP");
     return false;

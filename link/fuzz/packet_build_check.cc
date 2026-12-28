@@ -71,20 +71,20 @@ void BuildHello(Fields& f) {
   TPP_FUZZ_CHECK(out.size() == 18u && tpp_link_pkt_parse(out.data(), 18, &q) == TPP_LINK_OK && q.type == TPP_LINK_PT_HELLO);
   TPP_FUZZ_CHECK(q.flags == p.flags && q.versions == p.versions && q.my_nonce == p.my_nonce && q.echo_nonce == p.echo_nonce);
   TPP_FUZZ_CHECK(q.max_packet == p.max_packet && q.max_message == p.max_message && q.frag_window == p.frag_window);
-  TPP_FUZZ_CHECK(q.capabilities == (p.capabilities & (TPP_LINK_STREAMING ? 0xF1u : 1u)) && q.names_count == p.names_count);
+  TPP_FUZZ_CHECK(q.capabilities == (p.capabilities & HelloCapabilityMask()) && q.names_count == p.names_count);
 }
 
 void BuildAck(Fields& f) {
   tpp_link_pkt p = {};
   p.flags = static_cast<std::uint8_t>(f.Raw(1) & 1u);
   p.channel = static_cast<std::uint8_t>(f.Ranged(1, 15u));
-  p.status = static_cast<std::uint8_t>(f.Ranged(1, 7u));
+  p.status = static_cast<std::uint8_t>(f.Ranged(1, 15u));  // 8 is built only with security, 9 to 15 never
   p.seq = static_cast<std::uint8_t>(f.Raw(1));
   p.offset = f.Ranged(3, 0xFFFFu);
   Bytes out;
   const std::int32_t rc = Built([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_ack(&p, o, cap, n); }, &out);
   const bool progress = (p.flags & TPP_LINK_PF_PROGRESS) != 0;
-  const bool valid = p.channel <= 15u && p.status <= 7u && (!progress || (p.status == 0 && p.offset >= 1u && p.offset <= 65534u));
+  const bool valid = p.channel <= 15u && p.status <= MaxAckStatus() && (!progress || (p.status == 0 && p.offset >= 1u && p.offset <= 65534u));
   TPP_FUZZ_CHECK((rc == TPP_LINK_OK) == valid);
   if (rc != TPP_LINK_OK) return;
   tpp_link_pkt q;

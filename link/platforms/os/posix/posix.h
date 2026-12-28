@@ -18,6 +18,14 @@ extern "C" {
  */
 int tpp_os_posix_signal_fd(const tpp_os_signal *s);
 
+/**
+ * Sleeps in one poll on fd and on the signal: until fd is readable (or has an error to report), or the signal is woken, or timeout_ms passed (below 0: for ever; 0: do
+ * not wait). 1 when fd is ready or the signal was woken (a wake that ended the wait is taken out, as tpp_os_signal_wait does; one that came before the call is met at once),
+ * 0 when the time came, -1 on a failure of poll (errno; EINTR is a failure like another). A NULL, zeroed or deinitialised signal is no signal: only fd is polled.
+ * The signal is the application's and its owner is the caller's task; any other task or a signal handler may wake it.
+ */
+int tpp_os_posix_poll(int fd, tpp_os_signal *s, int timeout_ms);
+
 #ifdef __cplusplus
 }
 #endif

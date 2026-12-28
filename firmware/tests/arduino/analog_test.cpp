@@ -8,6 +8,10 @@
 #include "tpp/hw.h"
 #include "tpp/hw_analog.h"
 
+extern "C" {
+#include "internal.h"
+}
+
 namespace {
 
 using fake::chip;
@@ -144,7 +148,8 @@ TEST(ArduinoPwm, AFailureLeavesTheSafeLevelAndNoFrozenPad) {
 
 TEST(ArduinoAdc, ReadsAndTellsAFailureFromZero) {
   fake::reset();
-  chip.entropy = 1;
+  tpp_idf_entropy_start();
+  EXPECT_EQ(chip.entropy, 1);
   std::uint32_t mv = 5;
   chip.millivolts = 1234;
   EXPECT_EQ(tpp_hw_adc_read_mv(4, &mv), TPP_LINK_OK);

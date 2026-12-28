@@ -44,6 +44,11 @@ bool Script::Open() {
   return Expect(Until([this] { return world.open(0) && world.open(1); }), "the sessions did not open");
 }
 
+bool Script::Start() {
+  if (!world.Start()) return Absorb(), false;
+  return true;
+}
+
 std::int32_t Script::Cmd(int side, const std::string& name, const std::string& rest) {
   Reply r;
   if (!world.Do(side, name + " " + std::to_string(world.now()) + (rest.empty() ? "" : " " + rest), &r)) return Absorb(), INT32_MIN;

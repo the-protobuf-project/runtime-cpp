@@ -11,7 +11,8 @@ modules. The public headers are in include/, the headers only the core includes 
 
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 load(":options.bzl", "tpp_option_defines", "tpp_options")
-load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS")
+load(":security.bzl", "tpp_security_library")
+load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS", "LINK_STATE_HDRS")
 
 # Every package of this member; the default visibility of its targets.
 package_group(
@@ -24,13 +25,14 @@ package(default_visibility = [":member"])
 # The list of checks that the generic engines in tools/ read (budgets, header list, entry points).
 exports_files(["checks.conf"])
 
-# The build options: --//link:counters, :calls and :stream (options.bzl).
+# The build options: --//link:counters, :calls, :stream, :streaming and :security (options.bzl).
 tpp_options(name = "options")
 
 _PUBLIC_HEADERS = [
     "include/tpp/link.h",
     "include/tpp/link/codes.h",
     "include/tpp/link/functions.h",
+    "include/tpp/link/security.h",
     "include/tpp/link/transport.h",
     "include/tpp/link/types.h",
     "include/tpp/link_hub.h",
@@ -44,10 +46,10 @@ tpp_c_library(
     includes = ["include"],
 )
 
-# The same files, for tests that read them as data (the header compile check).
+# Every header under include/ (all are public: a header that a public header includes is public too), for tests that read them as data (the header compile check).
 filegroup(
     name = "public_headers",
-    srcs = _PUBLIC_HEADERS + ["include/tpp/link_typed.h"],
+    srcs = glob(["include/**/*.h*"]),
 )
 
 # api.md section 2.1: static inline helpers; not part of the core.
@@ -63,14 +65,7 @@ tpp_c_library(
 tpp_c_library(
     name = "state",
     srcs = ["src/tpp/link/core/layout.c"],
-    hdrs = [
-        "include/tpp/link/core/limits.h",
-        "include/tpp/link/core/options.h",
-        "include/tpp/link/core/state.h",
-        "src/tpp/link/core/api.h",
-        "src/tpp/link/core/layout.h",
-        "src/tpp/link/core/mem.h",
-    ],
+    hdrs = LINK_STATE_HDRS,
     defines = tpp_option_defines(),
     includes = [
         "include",
@@ -140,6 +135,7 @@ tpp_c_library(
         ":data",
         ":events",
         ":packet",
+        ":security_core",
         ":state",
     ],
 )
@@ -154,10 +150,14 @@ tpp_c_library(
         ":events",
         ":frame",
         ":packet",
+        ":security_core",
         ":session",
         ":state",
     ],
 )
+
+# Link's own protection (spec.md 3.7 and 10, docs/security.md); every file is empty without --//link:security=true.
+tpp_security_library("security_core")
 
 # The core: the public entry points. Link this one.
 tpp_c_library(
@@ -177,6 +177,7 @@ tpp_c_library(
         ":headers",
         ":io",
         ":packet",
+        ":security_core",
         ":session",
         ":state",
     ],

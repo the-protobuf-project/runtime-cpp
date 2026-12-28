@@ -10,6 +10,7 @@
 #include "tpp/link/core/rx_data.h"
 #include "tpp/link/core/setup.h"
 #include "tpp/link/core/strm.h"
+#include "tpp/link/security/sec.h"
 
 int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p) {
     int ackreq = (p->flags & TPP_LINK_PF_ACKREQ) != 0u;
@@ -20,8 +21,8 @@ int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p) {
         if (p->kind == (uint8_t)TPP_LINK_OP_CLOSE) {
             return ackreq; /* CLOSE is best effort */
         }
-        if (p->kind == (uint8_t)TPP_LINK_OP_SETUP || p->kind == (uint8_t)TPP_LINK_OP_PING) {
-            return !ackreq; /* SETUP and PING need ACKREQ */
+        if (p->kind == (uint8_t)TPP_LINK_OP_SETUP || p->kind == (uint8_t)TPP_LINK_OP_PING || (p->kind == (uint8_t)TPP_LINK_OP_SECURE && tpp_link_sec_required(l))) {
+            return !ackreq; /* SETUP, PING and (a required side) SECURE need ACKREQ */
         }
         return !ackreq && (p->flags & TPP_LINK_PF_FRAG) != 0u; /* a best-effort fragment is not allowed on channel 0 */
     }
@@ -48,7 +49,7 @@ int tpp_link_rx_precheck(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *
         return TPP_LINK_ADM_REFUSE;
     }
     if (p->channel == 0u) { /* step 4 */
-        if (p->kind > (uint8_t)TPP_LINK_OP_CLOSE ||
+        if ((p->kind > (uint8_t)TPP_LINK_OP_CLOSE && !(p->kind == (uint8_t)TPP_LINK_OP_SECURE && tpp_link_sec_required(l))) ||
             (p->kind == (uint8_t)TPP_LINK_OP_SETUP && tpp_link_setup_seen(l))) {
             *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;
             return TPP_LINK_ADM_REFUSE;

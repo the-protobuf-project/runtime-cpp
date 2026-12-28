@@ -8,8 +8,9 @@
 
 #include <stdint.h>
 
-/** ABI version of this header, (major << 16) | minor. 1.1 appended the streaming fields to tpp_link_config and tpp_link_event and the streaming functions; 1.2 added tpp_link_now_ms. */
-#define TPP_LINK_ABI_VERSION 0x00010002u
+/** ABI version of this header, (major << 16) | minor. 1.1 appended the streaming fields to tpp_link_config and tpp_link_event and the streaming functions; 1.2 added tpp_link_now_ms; 1.3 added
+ *  tpp_link_conn_wake, the wake member of tpp_link_conn_hooks and the wake_signal member of the options of the UDP, serial and memory drivers (drivers/conn/conn.h). */
+#define TPP_LINK_ABI_VERSION 0x00010003u
 /** The memory given to tpp_link_init must be aligned to this many bytes. */
 #define TPP_LINK_ALIGN 8u
 /** Designated initialisers of struct_size and abi_version for a public struct T. */

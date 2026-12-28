@@ -8,6 +8,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/setup.h"
+#include "tpp/link/security/sec.h"
 
 /* True when a session exists: ESTABLISHED or OPEN. */
 static int has_session(const tpp_link *l) {
@@ -40,7 +41,14 @@ static void establish(tpp_link *l) {
     s->flags2 = (uint8_t)(s->flags2 & (uint8_t)~TPP_LINK_SF2_HELLO_TAKEN); /* the limit counts from the HELLO taken in ESTABLISHED */
     s->hello_bits = 0u;
     s->setup_timer = tpp_link_now(l) + l->kept.setup_timeout_ms;
-    (void)tpp_link_setup_queue(l);
+#if TPP_LINK_SECURITY
+    if (tpp_link_sec_required(l)) {
+        tpp_link_sec_established(l); /* the handshake of spec.md section 10.3 replaces "queue my SETUP" (section 8.2 step 3) */
+    } else
+#endif
+    {
+        (void)tpp_link_setup_queue(l);
+    }
     want_hello(l);
 }
 
@@ -63,6 +71,11 @@ static void in_hello(tpp_link *l, const tpp_link_pkt *h) {
     s->peer_frag_window = h->frag_window;
     s->peer_capabilities = (uint8_t)(h->capabilities & (TPP_LINK_STREAMING ? 0xF1u : 1u)); /* RELIABLE, and the peer's stream_window in bits 7-4 */
     s->peer_names_count = h->names_count;
+#if TPP_LINK_SECURITY
+    if (tpp_link_sec_required(l)) {
+        tpp_link_sec_peer(l, h); /* the prologue binds the HELLO fields as received */
+    }
+#endif
     s->flags2 = (uint8_t)((s->flags2 & (uint8_t)~TPP_LINK_SF2_PEER_RELIABLE) | ((h->capabilities & 1u) != 0u ? TPP_LINK_SF2_PEER_RELIABLE : 0u));
     if (h->echo_nonce == s->my_nonce) {
         establish(l);

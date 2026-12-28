@@ -118,6 +118,9 @@ adapter's codecs, `duration.h` the `Duration` helpers, and `cpp/payload.hpp` the
 | `host.h`, `host_link.c`, `host_phases.c`, `host_test.c` | `starter_host_test`, a host in C (from the `starter_host` copies) that checks the device phase by phase |
 | `run_computer_test.sh` | `computer_test`: the device and the C host over UDP, no Kotlin |
 | `run_starter_cross.sh` | `cross_test`: the device and the Kotlin host of runtime-kotlin over UDP |
+| `run_starter_go_cross.sh`, `cross_go.bzl` | `cpp:cross_go_c_test` and `cpp:cross_go_test`: the C device and the C++ device against the Go host `starter_host` of runtime-go over UDP, the same lines as the C host; the binary is named by `TPP_STARTER_GO_HOST` (`--test_env`), unset it prints SKIPPED, stale it fails with the `go build` command |
+| `run_starter_rust_cross.sh`, `cross_rust.bzl` | `cpp:cross_rust_c_test` and `cpp:cross_rust_test`: the C device and the C++ device against the Rust host (the example `starter_host` of runtime-rs) over UDP, the same lines; the binary is named by `TPP_STARTER_RUST_HOST` (`--test_env`), the sources for its freshness by `TPP_RUST_SOURCES` (the Cargo workspace folder); unset it prints SKIPPED, missing or stale it fails with the `cargo build` command |
+| `run_starter_cross_common.sh` | What the two scripts above share: the run of the device and the host on two ports and the check of the transcript, line by line |
 | `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig, the two `sdkconfig` files and `nanopb.cmake` (the nanopb folder, for this project and for `cpp/esp32s3`) |
 | `BUILD.bazel`, `golden.bzl` | The targets |
 
@@ -207,13 +210,11 @@ The tests open sockets on 127.0.0.1, hence the tag `local`. `computer_test` also
 
 ### With the Kotlin host
 
-`cross_test` runs `starter_device` and the deploy jar of runtime-kotlin (`runtime-kotlin/bazel-bin/link/examples/starter/host_deploy.jar`, started as `java -jar JAR LOCAL_PORT REMOTE_PORT`).
-The jar is no input of Bazel: the test is tagged `external` and `kotlin_host`, is never cached, and takes the jar from `TPP_KOTLIN_HOST_JAR` or from the sibling repository. A missing jar, or one older than
-its sources, fails the test and prints the command that builds it:
+`cross_test` runs `starter_device` and the deploy jar of runtime-kotlin (`.kotlin-jars/host_deploy.jar`, started as `java -jar JAR LOCAL_PORT REMOTE_PORT`).
+The jar is no input of Bazel: the test is tagged `external` and `kotlin_host`, is never cached, and takes the jar from `TPP_KOTLIN_HOST_JAR` or from `.kotlin-jars`. A missing jar, or one whose stamp is not the digest of the sources there now (content, not time stamps; the README of `link/tests/interop`), fails the test and prints the command that builds it:
 
 ```sh
-(cd ../runtime-kotlin && bazelisk build //link/examples/starter:host_deploy.jar --repo_env=ANDROID_HOME=/opt/homebrew/share/android-commandlinetools) \
-    && touch ../runtime-kotlin/bazel-bin/link/examples/starter/host_deploy.jar
+link/tests/interop/build_kotlin_jars.sh
 bazelisk test //link/examples/starter:cross_test --test_output=all
 ```
 

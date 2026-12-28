@@ -3,7 +3,7 @@
  * The internal state of one link: one block of caller memory, laid out as
  *   [struct tpp_link][channels][rx slots][tx slots][issued calls][served calls]
  *   [ch0 rx buffer, 64][ch0 tx buffer, 64][rx buffers][tx buffers][stream frame buffer]
- * struct tpp_link holds the session, the kept configuration, the stream decoder and (TPP_LINK_COUNTERS) the counters.
+ * struct tpp_link holds the session, the kept configuration, the stream decoder, (TPP_LINK_COUNTERS) the counters and (TPP_LINK_SECURITY) the state of Link's own protection.
  * Slot 0 of the rx and tx slot arrays belongs to channel 0; slots 1..n are the pool of channels 1..15 (spec.md section 6.2).
  * Timers are uint32_t milliseconds (wrapping; every timer is below 2^31 ms). Offsets of the arrays: layout.h.
  */
@@ -17,6 +17,7 @@
 
 #include "tpp/link/core/options.h"
 
+#include "tpp/link/security/sec_state.h" /* empty without TPP_LINK_SECURITY */
 /** Size of a type as uint32_t. */
 #define TPP_LINK_SIZE(T) ((uint32_t)sizeof(T))
 
@@ -148,7 +149,10 @@ struct tpp_link {
     tpp_link_session session;          /**< handshake and clock */
     tpp_link_decoder decoder;          /**< stream frame decoder */
 #if TPP_LINK_COUNTERS
-    uint32_t counters[TPP_LINK_COUNTER_N];  /**< in the order of tpp_link_counters, from packets_in */
+    uint32_t counters[TPP_LINK_COUNTER_N + (TPP_LINK_SECURITY ? 4 : 0)];  /**< in the order of tpp_link_counters, from packets_in; a build with security has PLAIN, NO_KEYS, REPLAY and AUTH after them */
+#endif
+#if TPP_LINK_SECURITY
+    tpp_link_sec sec;                  /**< Link's own protection (security/sec_state.h); last, so that nothing else moves */
 #endif
 };
 
@@ -171,6 +175,7 @@ enum { TPP_LINK_BUDGET = 576, TPP_LINK_BUDGET_WITH_COUNTERS = 716, TPP_LINK_BUDG
 /** The same budgets for a build without streaming (spec.md section 13). */
 enum { TPP_LINK_BUDGET = 512, TPP_LINK_BUDGET_WITH_COUNTERS = 652, TPP_LINK_BUDGET_SMALL = 352, TPP_LINK_BUDGET_SMALL_WITH_COUNTERS = 492 };
 #endif
+/** What security adds to the budgets (the sums below go through 0u: C++26 refuses arithmetic between two enumeration types). */ enum { TPP_LINK_BUDGET_SECURITY = TPP_LINK_SECURITY ? 256 : 0 }; /**< added by security: spec.md 10.9 says about 230, docs/security.md section 7 counts */
 
 #if UINTPTR_MAX == 0xFFFFFFFFu
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot) == 16 && sizeof(tpp_link_tx_slot) == 24 &&
@@ -179,14 +184,14 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_session) == 76 && sizeof(tpp_link_kept) == (TPP_LINK_STREAMING ? 72 : 64) && sizeof(tpp_link_decoder) == 8,
                        "a fixed part of the state changed its size on 32 bits");
 #if TPP_LINK_COUNTERS
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET_WITH_COUNTERS,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET_WITH_COUNTERS + 0u + TPP_LINK_BUDGET_SECURITY,
                        "the default state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_WITH_COUNTERS)");
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL_WITH_COUNTERS,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL_WITH_COUNTERS + 0u + TPP_LINK_BUDGET_SECURITY,
                        "the small-device state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_SMALL_WITH_COUNTERS)");
 #else
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET + 0u + TPP_LINK_BUDGET_SECURITY,
                        "the default state is over the budget of spec.md section 13 (TPP_LINK_BUDGET)");
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL + 0u + TPP_LINK_BUDGET_SECURITY,
                        "the small-device state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_SMALL)");
 #endif
 #endif

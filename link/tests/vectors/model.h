@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "bytes.h"
@@ -54,6 +55,12 @@ struct LinkKeys {
   std::vector<std::uint8_t> codecs = {1};
   /** Own W of HELLO (streaming calls, vectors.md section 2); 0 is a side that does not stream. */
   std::uint32_t stream_window = 0;
+  /** "security=required" (vectors.md "Protected sessions"); false is a side that is off. */
+  bool secure = false;
+  /** The key_id of this side's own handshakes, 0 to 255. */
+  std::uint32_t key_id = 0;
+  /** The pre-shared keys ("keys=ID:KEY,..."): id and 32 bytes each. */
+  std::vector<std::pair<std::uint32_t, Bytes>> keys;
 };
 
 /** The operation of one step: those that do something, kClock (sets the time, enters nothing), those that check, and the function cases. */
@@ -62,6 +69,7 @@ enum class Op {
   kClock, kNow, kUp, kDown, kSetMtu, kNonce, kRx, kTx, kPublish, kCall, kCancel, kReply, kPing, kClose, kOnMessage, kOnRequest,
   kGotMessage, kGotRequest, kGotResult, kGotEvent, kState, kCount, kDeadline,
   kItem, kEnd, kRitem, kConsume, kOnItem, kGotItem, kGotRitem,  ///< streaming calls
+  kEphemeral, kSendCounter,  ///< protected sessions: set the next fixed key, set the next send counter (nothing enters the core)
   kCrc, kCobsEncode, kCobsDecode  ///< the function cases: Parser::Close tells them by op >= kCrc
 };
 

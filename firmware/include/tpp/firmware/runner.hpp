@@ -63,6 +63,8 @@ class Runner {
   void expect_posts(bool on) { posts_expected_ = on; }
   /// Sets the one service of the library that hears of its records, the link and each round (the standard device service); it must outlive the runner.
   void listen(RunnerListener& listener) { listener_ = &listener; }
+  /// Asks for the PING also when no output needs the link: for a program that shows what a peer told it, and must hear (link_lost()) when that peer is gone without a word.
+  void check_peer(bool on) { check_peer_ = on; }
   /// The times this runner was made with.
   const RunnerOptions& options() const { return opt_; }
 
@@ -85,7 +87,6 @@ class Runner {
   link::Status restart(std::uint64_t now);
   /// Feeds the watchdog; a handler that takes long calls it between its pieces.
   void feed();
-
   /// Asks to be called once at time when (the runner's milliseconds). WouldBlock when AlarmTable::kMax are set.
   template <class F>
   link::Result<AlarmId> once(std::uint64_t when, const F& f) { return alarms_.set(when, 0, f); }
@@ -188,11 +189,10 @@ class Runner {
   std::uint64_t safe_at_ = UINT64_MAX;      ///< When the outputs that need the link go safe after a lost link.
   std::uint64_t ping_at_ = UINT64_MAX;      ///< When the next PING is due (only while an output is away from safe).
   std::uint64_t retry_at_ = UINT64_MAX;     ///< When Safe tries one restart.
-  bool booted_ = false;                     ///< boot() ran.
-  bool restarting_ = false;                 ///< restart() was called: nothing runs any more.
+  bool booted_ = false, restarting_ = false;  ///< boot() ran; restart() was called: nothing runs any more.
   bool posts_expected_ = false;             ///< Records may come from outside.
   bool wd_stuck_ = false;                   ///< The watchdog cannot be stopped: waits are cut short.
-  bool ping_busy_ = false;                  ///< A PING is in flight.
+  bool ping_busy_ = false, check_peer_ = false;  ///< A PING is in flight; PING whenever a session is open.
 };
 
 }  // namespace tpp::fw

@@ -12,7 +12,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_bt_binding *) <= TPP_LINK_CONN_SLOT_BYTES, "th
 #define FACTS (TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE)
 
 static const tpp_link_bluetooth_options kDefaults = {sizeof(tpp_link_bluetooth_options), TPP_LINK_ABI_VERSION, 0u, 0u, 0u, NULL};
-static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, tpp_bt_events, tpp_bt_wait};
+static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, tpp_bt_events, tpp_bt_wait, tpp_bt_wake};
 
 static uint32_t up8(uint32_t n) {
     return (n + 7u) & ~7u;

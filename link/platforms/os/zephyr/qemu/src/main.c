@@ -78,6 +78,7 @@ int main(void) {
     test_check(tpp_os_signal_init(&test_sig) == TPP_LINK_OK, "init in a thread: OK", 0u);
     test_clock();
     test_os();
+    test_wake();
     test_handover();
     tpp_os_signal_deinit(&test_sig);
     printk("%s checks=%u failures=%u\n", failures == 0u ? "RESULT PASS" : "RESULT FAIL", (unsigned)checks, (unsigned)failures);

@@ -13,8 +13,9 @@ device=$1
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 sibling=$(cd "$here/../../../../runtime-kotlin" 2> /dev/null && pwd || echo "$here/../../../../runtime-kotlin")
 linkrepo=$(cd "$here/../../../../link" 2> /dev/null && pwd || echo "$here/../../../../link")
-jar=${TPP_KOTLIN_HOST_JAR:-$sibling/bazel-bin/link/examples/starter/host_deploy.jar}
-build="(cd ../runtime-kotlin && bazelisk build //link/examples/starter:host_deploy.jar --repo_env=ANDROID_HOME=/opt/homebrew/share/android-commandlinetools) && touch $jar"
+# shellcheck source=/dev/null
+. "$here/../../tests/interop/kotlin_jar.sh"
+jar=${TPP_KOTLIN_HOST_JAR:-$(kj_jars)/host_deploy.jar}
 tmp=${TEST_TMPDIR:-/tmp}/starter_cross.$$
 mkdir -p "$tmp"
 transcript=$tmp/transcript.txt
@@ -28,38 +29,9 @@ for candidate in "${TPP_JAVA:-}" "${JAVA_HOME:-/nonexistent}/bin/java" /opt/home
   if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" -version > /dev/null 2>&1; then java=$candidate; break; fi
 done
 
-newest_source() { # the newest file the Kotlin host is built from, or nothing
-  local f newest=""
-  while IFS= read -r f; do
-    if [ -z "$newest" ] || [ "$f" -nt "$newest" ]; then newest=$f; fi
-  done < <(
-    for p in link link/core link/drivers/udp; do
-      find "$sibling/$p/src/main" -type f 2> /dev/null
-      find "$sibling/$p" -maxdepth 1 -type f \( -name 'BUILD.bazel' -o -name '*.bzl' \) 2> /dev/null
-    done
-    find "$sibling/link/examples/starter" -type f ! -name '*.md' 2> /dev/null
-    [ -f "$sibling/MODULE.bazel" ] && echo "$sibling/MODULE.bazel"
-    find "$linkrepo/examples/starter" -type f \( -name '*.proto' -o -name link.yaml \) 2> /dev/null
-    find "$linkrepo/plugin/tests/cases/starter/golden" -name '*.kt' 2> /dev/null
-  )
-  echo "$newest"
-}
-
 skip=0
 [ "${TPP_CROSS_KOTLIN:-}" = skip ] && skip=1
-if [ ! -f "$jar" ] || [ -z "$java" ]; then
-  if [ "$skip" = 1 ]; then echo "SKIPPED: the Kotlin host is not there ($jar, java '$java'): this test ran nothing"; exit 0; fi
-  echo "TEST FAILED: no Kotlin host ($jar) or no java ('$java'). Build it: $build"
-  exit 1
-fi
-newest=$(newest_source)
-if [ -z "$newest" ]; then
-  echo "NOTE: freshness of the Kotlin host jar ($jar) was not checked: no sources found next to this repository"
-elif [ "$newest" -nt "$jar" ]; then
-  if [ "$skip" = 1 ]; then echo "SKIPPED: the Kotlin host jar ($jar) is older than its newest source ($newest): this test ran nothing"; exit 0; fi
-  echo "TEST FAILED: the Kotlin host jar ($jar) is older than its newest source ($newest). Build it again: $build"
-  exit 1
-fi
+kj_check "$jar" "$java" "$skip" host starter "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo"
 
 # One attempt: the device first (it prints "listening" when its socket is bound), then the host. Exit 4 of either means that its port is taken.
 attempt() {

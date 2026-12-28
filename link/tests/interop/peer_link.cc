@@ -6,9 +6,9 @@
 
 namespace tpp_interop {
 namespace {
-/// Names of the event codes 1..10 as the peer reports them.
+/// Names of the event codes 1..14 as the peer reports them (13 and 14 only from a protected link, the README of this folder, "Protected peers").
 const char* const kEventNames[] = {"",          "OPEN",   "LOST",     "CAN_SEND",       "NAMES_DIFFER",   "SCHEMAS_DIFFER", "INCOMPATIBLE",
-                                    "NO_CODEC",  "NOT_OPEN", "CALL_CANCELLED", "CALL_EXPIRED", "REQUEST_END", "STREAM_FAILED"};
+                                    "NO_CODEC",  "NOT_OPEN", "CALL_CANCELLED", "CALL_EXPIRED", "REQUEST_END", "STREAM_FAILED", "SECURITY_REFUSED", "SECURITY_DIFFERS"};
 /// Digests both sides share (the name table and the schemas are the same on both).
 constexpr std::uint32_t kNamesDigest = 0x50A4C0DEU, kSchemaDigest = 0x5EEDU;
 }  // namespace
@@ -29,8 +29,14 @@ std::string CountersLine(const tpp_link_counters& k) {
   return out;
 }
 
-PeerLink::~PeerLink() {
-  if (link_ != nullptr) (void)tpp_link_deinit(link_);
+PeerLink::~PeerLink() { Release(); }
+
+void PeerLink::Release() {
+  if (link_ != nullptr) {
+    if (factory_.release) factory_.release();
+    else (void)tpp_link_deinit(link_);
+  }
+  link_ = nullptr;
 }
 
 void PeerLink::Fill(const LinkSetup& s, tpp_link_config* cfg) {
@@ -84,8 +90,7 @@ std::int32_t PeerLink::Init(const LinkSetup& s) {
 }
 
 std::int32_t PeerLink::Build() {
-  if (link_ != nullptr) (void)tpp_link_deinit(link_);
-  link_ = nullptr;
+  Release();
   refs_.clear();
   Fill(setup_, &cfg_);
   const std::uint32_t size = tpp_link_state_size(&cfg_);
@@ -93,7 +98,10 @@ std::int32_t PeerLink::Build() {
   mem_.assign(size / 8U + 2U, 0U);
   const std::uint32_t wire = tpp_link_wire_unit_size(&cfg_);
   tx_.assign(wire > 2048U ? wire : 2048U, 0U);
-  return tpp_link_init(mem_.data(), size, &cfg_, &link_);
+  std::int32_t rc = factory_.make ? factory_.make(cfg_, &link_) : tpp_link_init(mem_.data(), size, &cfg_, &link_);
+  if (rc == TPP_LINK_OK && security.on) rc = EnableSecurity(link_, security, cfg_.max_packet, &sec_scratch_);
+  if (rc != TPP_LINK_OK && link_ != nullptr) Release();  // a link that was asked to be protected and is not never runs
+  return rc;
 }
 
 std::int32_t PeerLink::Up(std::uint64_t now) { return tpp_link_transport_up(link_, Nonce(this), now); }
@@ -141,7 +149,7 @@ std::int32_t PeerLink::OnRequest(void* u, const tpp_link_request* r) {
 void PeerLink::OnEvent(void* u, const tpp_link_event* e) {
   PeerLink* p = static_cast<PeerLink*>(u);
   if (e->code == TPP_LINK_EV_LOST) ++p->lost;
-  const std::string name = e->code >= 1U && e->code <= 12U ? kEventNames[e->code] : "EV" + std::to_string(e->code);
+  const std::string name = e->code >= 1U && e->code <= 14U ? kEventNames[e->code] : "EV" + std::to_string(e->code);
   p->Out("event " + name + " " + std::to_string(e->arg) + (e->code == TPP_LINK_EV_STREAM_FAILED ? " " + std::to_string(e->arg2) : ""));
 }
 

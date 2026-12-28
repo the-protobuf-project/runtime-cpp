@@ -3,8 +3,17 @@
 
 #include "parser.h"
 #include "runner.h"
+#include "sec_harness.h"
 
 namespace linkvec {
+namespace {
+
+// A case with "link security=required" cannot run in a binary that has no security harness.
+bool NeedsMissingSecurity(const Case& c) {
+  return !c.function && c.link.secure && Security() == nullptr;
+}
+
+}  // namespace
 
 bool RunCase(const std::string& path, const Case& c, const FrameApi& frame, Failure* failure) {
   if (!c.function) {
@@ -53,8 +62,8 @@ void Print(const Outcome& o, std::FILE* out) {
   std::fflush(out);
 }
 
-int Summary(const std::string& path, int total, int failed, std::FILE* out) {
-  std::fprintf(out, "%s: %d cases, %d passed, %d failed\n", path.c_str(), total, total - failed, failed);
+int Summary(const std::string& path, int total, int failed, std::FILE* out, int skipped) {
+  std::fprintf(out, "%s: %d cases, %d passed, %d failed, %d skipped\n", path.c_str(), total, total - failed - skipped, failed, skipped);
   std::fflush(out);
   return failed;
 }
@@ -84,6 +93,7 @@ int RunMain(int argc, char** argv, const FrameApi& frame) {
   const bool trace = std::getenv("LINKVEC_TRACE") != nullptr;  // names each case on stderr before it runs: finds a crash
   int total = 0;
   int failed = 0;
+  int skipped = 0;
   for (const Case& c : file.cases) {
     if (!only.empty() && c.name != only) {
       continue;
@@ -91,16 +101,21 @@ int RunMain(int argc, char** argv, const FrameApi& frame) {
     if (trace) {
       std::fprintf(stderr, "RUN %s\n", c.name.c_str());
     }
+    ++total;
+    if (NeedsMissingSecurity(c)) {  // a protected session in a binary without the option or the provider: said, not passed
+      std::fprintf(stdout, "SKIP %s (needs protected sessions: build with --//link:security=true and give TPP_MBEDTLS_DIR)\n", c.name.c_str());
+      ++skipped;
+      continue;
+    }
     const Outcome o = RunOne(file, c, frame);  // printed at once, so that a crash of the core keeps the lines before it
     Print(o, stdout);
-    ++total;
     failed += o.passed ? 0 : 1;
   }
   if (total == 0) {
     std::fprintf(stderr, "%s: no case named '%s'\n", path.c_str(), only.c_str());
     return 1;
   }
-  return Summary(path, total, failed, stdout) == 0 ? 0 : 1;
+  return Summary(path, total, failed, stdout, skipped) == 0 ? 0 : 1;
 }
 
 }  // namespace linkvec

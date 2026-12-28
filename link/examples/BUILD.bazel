@@ -40,6 +40,21 @@ cc_binary(
     deps = _DEPS,
 )
 
+# The app for a board on a serial port or a UDP address (thermometer_app.cc says how to call it): a program only, it needs the board.
+cc_binary(
+    name = "thermometer_app",
+    srcs = ["thermometer_app.cc"],
+    cxxopts = CXX_OPTS,
+    target_compatible_with = needs_features(["calls"]),
+    deps = [
+        ":thermometer_device",
+        "//link/drivers/mqtt:cpp",
+        "//link/drivers/serial:cpp",
+        "//link/drivers/udp:cpp",
+        "//link/platforms/stacks/mqtt/client",
+    ],
+)
+
 # One test per transport, and one for the loop of the device on a thread over UDP. The UDP ones open sockets on 127.0.0.1, hence "local".
 [
     cc_test(

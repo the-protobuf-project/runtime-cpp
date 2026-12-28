@@ -25,8 +25,14 @@ void test_helper_run(void (*job)(void));
 /** The clock across the wrap of the tick counter, and the timeouts around it. */
 void test_clock(void);
 
+/** The clock through the sleeps of tickless idle, against a counter that does not depend on the kernel's tick (it runs in both configurations). */
+void test_tickless(void);
+
 /** wait, wake, wake from an interrupt and a wake that comes first. */
 void test_os(void);
+
+/** tpp_link_conn_wake from interrupts of timer 0, on a conn with the wake hooks of the memory driver: before the wait, during it, and at every point of an application loop. */
+void test_wake(void);
 
 /** The hand-over queue with two tasks and an interrupt as producers and this task as the consumer. */
 void test_handover(void);

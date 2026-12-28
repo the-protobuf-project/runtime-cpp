@@ -243,7 +243,10 @@ To port to a fourth board, see [How to add a board](platforms/README.md).
 | Serial | `//link/drivers/serial` (C), `//link/drivers/serial:cpp` (C++) | `tpp::link_serial` |
 | Memory | `//link/drivers/memory` (C), `//link/drivers/memory:cpp` (C++) | `tpp::link_memory` |
 | Bluetooth | `//link/drivers/bluetooth` (C), `//link/drivers/bluetooth:cpp` (C++) | `tpp::link_bluetooth`, and `tpp::link_bluetooth_stub` |
+| MQTT 5 through a broker | `//link/drivers/mqtt` (C), `//link/drivers/mqtt:cpp` (C++), with a client of [`platforms/stacks/mqtt`](platforms/stacks/mqtt) | `tpp::link_mqtt` (needs googletest for its tests) |
 | Several services on one link, in C | `//link/hub` | `tpp::link_hub` |
+
+The MQTT driver ([`docs/mqtt.md`](../docs/mqtt.md)) has tests against a broker program on 127.0.0.1: build the Go test broker (`cd link/mqtt/internal/broker` in runtime-go, then `GOWORK=off GOPROXY=off go build -o /tmp/mqbroker/broker .`) and run `bazelisk test //link/drivers/mqtt/... --test_env=TPP_MQTT_BROKER=/tmp/mqbroker/broker`; with the variable unset each of them prints one SKIPPED line and passes, and with a name that is not a program they fail and print the build command. `--//link:security=true` adds a protected session whose payloads the test relay must not read.
 
 The example and its tests, one for each transport:
 

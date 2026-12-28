@@ -129,7 +129,7 @@ every other command gets FAILED_PRECONDITION. Install the newer firmware again, 
 
 **The order of an entry.** `app.wire(runner)` (wiring and parts, no link), `runner.boot(now)` (every output at its safe level), then the link is opened, `app.bind(conn, runner)`, `runner.start(now)`, `runner.run()`. `start()` boots by itself if `boot()` was not called, and never boots twice. If the link cannot be opened, the outputs stay safe. **If `wire()` fails, call `runner.boot(now)` anyway and stop there**: it puts every output of the table at its safe level.
 
-**Random numbers (ESP32-S3).** Link refuses a nonce unless a radio or an entropy source is on. The first `tpp_hw_reset_reason` call, which `boot()` makes, starts the ADC source (`tpp_board_entropy_enable`; Kconfig `TPP_FW_ENTROPY_ADC`, default on). An entry needs nothing for it. A program that later starts Wi-Fi or Bluetooth, or uses the ADC or I2S, calls `tpp_board_entropy_disable()` first.
+**Random numbers (ESP32-S3).** Link refuses a nonce unless a radio or an entropy source is on. The first `tpp_hw_reset_reason` call, which `boot()` makes, starts the ADC source (`tpp_board_entropy_enable`; Kconfig `TPP_FW_ENTROPY_ADC`, default on). An entry needs nothing for it, and the library's own readings of an analog pin pause the source. A program that starts Wi-Fi or Bluetooth calls `tpp_hw_radio_starts()` (`tpp/hw_radio.h`) after `boot()` and just before: the radio feeds the numbers from then on. The generated entry for `transports: [bluetooth]` does it. A program that uses the ADC or I2S by itself calls `tpp_board_entropy_disable()` first.
 
 ## What an application base uses
 
@@ -166,12 +166,19 @@ cannot refuse a setting (`settings_allowed`): that is for C++ only.
 | `tpp_hw_reset_reason(&reason)` | Why the chip started: power-on, pin, software, watchdog, brownout, wake, crash. |
 | `tpp_hw_watchdog_start(ms)` | Arms or re-arms the watchdog; 0 stops it (`UNSUPPORTED` when it cannot be stopped). |
 | `tpp_hw_watchdog_feed()` | Feeds it. |
+| `tpp_hw_rgb_write(pin, r, g, b)` | Shows a colour on an addressable LED (WS2812); on the ESP32-S3 it keeps the task about 0.33 ms (calculated, not measured). |
 | `tpp_hw_retained(&block, &size)` | A block of 64 to 512 bytes, 8-aligned, that survives a restart. |
 
 `tpp/hw_analog.h` has the analog functions: `tpp_hw_adc_read_mv`, `tpp_hw_pwm_setup`, `tpp_hw_pwm_write`, and `tpp_hw_pwm_stop`, which gives a channel back.
 `tpp/hw_store.h` has the store: `tpp_hw_store_get`, `tpp_hw_store_put`, `tpp_hw_store_erase`. A chip that has no store can leave it out: a program that uses no `Store` never calls it.
 
 Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, identity, update.
+
+## Smooth colours
+
+`RgbLed::show(Colour)` shows a colour. `FromHsv(hue, saturation, brightness, full)` makes one from the numbers of a colour wheel. `Glow` (`tpp/firmware/fade.hpp`) makes it change smoothly: `glow.to(runner, colour, ms)` and `glow.breathe(runner, low, high, period, ms)`.
+It sends 40 frames a second while the colour changes and none when it stands still. A program that shows what a peer told it calls `runner().check_peer(true)` in `started()`: then
+`link_lost()` also comes when the peer is gone without a word.
 
 ## Adding a part
 

@@ -11,6 +11,7 @@
 
 #include "tpp/link.h"
 #include "tpp/link/cpp/limits.hpp"
+#include "tpp/link/cpp/security.hpp"
 
 namespace tpp::link {
 
@@ -54,13 +55,14 @@ struct Timers {
   std::uint32_t frag_window = 0;            ///< Fragments the peer may have outstanding, 1..255.
 };
 
-/** What the application decides: names, schema, codecs, optional timers and nonce source. */
+/** What the application decides: names, schema, codecs, optional timers and nonce source, and the protection of the session. */
 struct Config {
   Names names{};                                ///< The name table.
   std::uint32_t schema_digest = 0;              ///< Digest of this side's payload schemas.
   CodecList codecs{Codec::Protobuf};            ///< The codecs of this side.
   Timers timers{};                              ///< Timers; all zero is the defaults.
   std::uint32_t (*nonce)() = nullptr;           ///< A fresh non-zero nonce for each handshake restart and for pump's first one. Null, or a source that gives 0, means pump starts no handshake (nonce_status()).
+  Security security{};                          ///< Link's own protection; empty means none (Limits::secure must then be false).
 };
 
 /** The facts a transport promises (api.md section 7); claim less when unsure. */
@@ -167,13 +169,20 @@ enum class Ev : std::uint32_t {
   CallExpired = TPP_LINK_EV_CALL_EXPIRED,       ///< The deadline of a call being served passed; arg = call id.
   RequestEnd = TPP_LINK_EV_REQUEST_END,         ///< The caller closed the request stream of a call being served; arg = call id.
   StreamFailed = TPP_LINK_EV_STREAM_FAILED,     ///< An item or a grant of a call being served failed; arg = call id, arg2 = the status (Rpc).
+  SecurityRefused = TPP_LINK_EV_SECURITY_REFUSED,  ///< A handshake was refused, once in a session; arg = the final ACK status (Event::refusal). The session stays ESTABLISHED and is never OPEN.
+  SecurityDiffers = TPP_LINK_EV_SECURITY_DIFFERS,  ///< This side is protected and the peer's HELLO says it is not: a hint, nothing else changes; once in a session.
 };
+
 
 /** What on_event receives. */
 struct Event {
   Ev code;                  ///< Which event.
   std::int32_t arg;         ///< Its argument (see Ev).
   std::int32_t arg2 = 0;    ///< Its second argument, 0 unless Ev says (Ev::StreamFailed).
+  /** The cause of Ev::Lost. */
+  constexpr Lost lost() const { return static_cast<Lost>(arg); }
+  /** The reason of Ev::SecurityRefused. */
+  constexpr Refusal refusal() const { return static_cast<Refusal>(arg); }
 };
 
 }  // namespace tpp::link

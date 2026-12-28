@@ -24,6 +24,9 @@
 #include <sys/uio.h>
 #include <unistd.h>
 
+#include "link/platforms/os/os.h"
+#include "link/platforms/os/posix/posix.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -55,6 +58,8 @@ extern "C" {
 #define tpp_sock_getpeername(fd, address, length) getpeername(fd, address, length)
 /** getsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). */
 #define tpp_sock_getsockopt(fd, level, name, value, length) getsockopt(fd, level, name, value, length)
+/** setsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). The MQTT client sets TCP_NODELAY and, where the system has it, SO_NOSIGPIPE. */
+#define tpp_sock_setsockopt(fd, level, name, value, length) setsockopt(fd, level, name, value, length)
 /** inet_pton(family, text, destination): 1 when text is an address of the family, else 0 or -1. */
 #define tpp_sock_inet_pton(family, text, destination) inet_pton(family, text, destination)
 /** htons(value): a 16-bit value in network byte order. */
@@ -71,6 +76,8 @@ extern "C" {
 /** The flag of a descriptor that makes its calls return at once. */
 #define TPP_SOCK_O_NONBLOCK O_NONBLOCK
 
+/** Error: a non-blocking connect has started and is not done (the MQTT client's TCP connection). */
+#define TPP_SOCK_EINPROGRESS EINPROGRESS
 /** Error: try again later. */
 #define TPP_SOCK_EAGAIN EAGAIN
 /** Error: would block (the same number as EAGAIN on most systems). */
@@ -100,6 +107,25 @@ static inline int tpp_sock_poll(int fd, int timeout_ms) {
     int n = poll(&p, 1, timeout_ms);
     return n > 0 ? 1 : n;
 }
+
+/**
+ * True (1) when fd can be written, or has an error to report; 0 when not yet; -1 when the call failed. It never waits. On a TCP socket whose non-blocking connect was
+ * started it says that the attempt is over: SO_ERROR then tells how. (getpeername does not: lwIP names the peer while the connection is still opening.)
+ */
+static inline int tpp_sock_poll_out(int fd) {
+    struct pollfd p;
+    p.fd = fd;
+    p.events = POLLOUT;
+    p.revents = 0;
+    const int n = poll(&p, 1, 0);
+    return n > 0 ? 1 : n;
+}
+
+/**
+ * As tpp_sock_poll, and the wake of the application's signal (a tpp_os_signal, or NULL for none) ends the wait too: one poll on both descriptors, so a wake is met at
+ * once (api.md section 7.2). Returns 1 when the socket is ready or the signal was woken (it is then taken out), 0 when the time came, -1 on a failure (the error in tpp_sock_errno()).
+ */
+#define tpp_sock_poll_wake(fd, wake, timeout_ms) tpp_os_posix_poll(fd, wake, timeout_ms)
 
 #ifdef __cplusplus
 }

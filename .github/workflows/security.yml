@@ -1,0 +1,154 @@
+# The encrypted configuration (--//link:security=true, spec.md sections 3.7 and 10) on every change: the whole test tree with the Mbed TLS provider, the same tree
+# without it (the skip path must say so and pass), the sanitizers over the packet, fuzz, security and vector trees, and the size and stack budgets of the core with the
+# option off (it must not move). --config=hermetic downloads LLVM: CI only. The Kotlin peers are no part of CI (their jars are built in runtime-kotlin), so their tests are
+# skipped by TPP_INTEROP_KOTLIN=skip and TPP_CROSS_KOTLIN=skip, as the README of link/tests/interop says; Go and Rust peers are skipped when their variable is unset.
+name: security
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: runtime-cpp
+
+env:
+  USE_BAZEL_VERSION: 9.4.0
+
+jobs:
+  encrypted:
+    name: encrypted tests on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      # nanopb 0.4.9.3 (zlib licence), beside the runtime and never vendored in it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: nanopb/nanopb
+          ref: 93550bb52a6216a7396d0a168a42b3a88223d811
+          path: nanopb
+      # Mbed TLS 3.6.5 (tag mbedtls-3.6.5, Apache-2.0 or GPL-2.0-or-later, used under Apache-2.0), beside the runtime and never vendored in it: the test-only provider of the
+      # crypto interface (link/tests/security/provider). Without it the security tests are replaced by one that says SKIPPED.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Mbed-TLS/mbedtls
+          ref: mbedtls-3.6.5
+          path: mbedtls
+      - name: Give Bazel the linked checkout, nanopb and Mbed TLS, and fail if the security tests would be skipped
+        run: |
+          {
+            echo 'common --override_module=tpp_link=../link'
+            echo "common --repo_env=TPP_NANOPB_DIR=$GITHUB_WORKSPACE/nanopb"
+            echo "common --repo_env=TPP_MBEDTLS_DIR=$GITHUB_WORKSPACE/mbedtls"
+          } > user.bazelrc
+          tools/check_nanopb.sh
+          tools/check_mbedtls.sh
+      - name: The whole test tree with the option on
+        run: bazelisk test --config=hermetic --//link:security=true --test_env=TPP_INTEROP_KOTLIN=skip --test_env=TPP_CROSS_KOTLIN=skip //...
+
+  encrypted-without-provider:
+    name: encrypted, no Mbed TLS (the skip path)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Give Bazel the linked checkout only, and check that the security tests are replaced
+        run: |
+          echo 'common --override_module=tpp_link=../link' > user.bazelrc
+          tools/check_mbedtls.sh --expect-skipped
+      - name: The security tree says SKIPPED and passes; the core still builds with the option on
+        run: |
+          set -o pipefail
+          bazelisk test --config=hermetic --//link:security=true --test_output=all //link/tests/security/... | tee "$RUNNER_TEMP/security.log"
+          grep -q 'security tests: SKIPPED' "$RUNNER_TEMP/security.log"
+          bazelisk build --config=hermetic --//link:security=true //link:security_core
+
+  sanitizers-encrypted:
+    name: ${{ matrix.config }} with the option on
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [asan, ubsan]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      # Mbed TLS 3.6.5 (tag mbedtls-3.6.5, Apache-2.0 or GPL-2.0-or-later, used under Apache-2.0), beside the runtime and never vendored in it: the test-only provider of the
+      # crypto interface (link/tests/security/provider). Without it the security tests are replaced by one that says SKIPPED.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Mbed-TLS/mbedtls
+          ref: mbedtls-3.6.5
+          path: mbedtls
+      - name: Give Bazel the linked checkout and Mbed TLS, and fail if the security tests would be skipped
+        run: |
+          {
+            echo 'common --override_module=tpp_link=../link'
+            echo "common --repo_env=TPP_MBEDTLS_DIR=$GITHUB_WORKSPACE/mbedtls"
+          } > user.bazelrc
+          tools/check_mbedtls.sh
+      - name: Packet, fuzz (the drivers replay the seed corpus), security and vector tests under the sanitizer
+        env:
+          CONFIG: ${{ matrix.config }}
+        run: |
+          bazelisk test --config=hermetic --config="$CONFIG" --//link:security=true \
+            //link/tests/packet/... //link/fuzz/... //link/tests/security/... //link/tests/vectors/...
+
+  budgets-option-off:
+    name: size and stack, option off, ${{ matrix.config }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [cortex_m4, rv32imac]
+    env:
+      CONFIG: ${{ matrix.config }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      # The Bazel module and CMake read the test vectors from the sibling repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Give Bazel the linked checkout
+        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
+      # The guards of link/checks.conf: with the option off the core is 21,495 bytes of text and 532 bytes of stack on Cortex-M4, and must not move. The rest of the
+      # configs are in cross.yml; this job names the option, so a change of its default shows here.
+      - name: Size of the core (text over the budget fails)
+        env:
+          BAZEL_FLAGS: --//link:security=false
+        run: |
+          set -o pipefail
+          tools/size_report.sh link "$CONFIG" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Stack per entry point (the deepest one over the budget fails)
+        run: |
+          set -o pipefail
+          tools/stack_report.sh --cross "$CONFIG" link | tee -a "$GITHUB_STEP_SUMMARY"

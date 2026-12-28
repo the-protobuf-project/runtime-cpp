@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "link/platforms/os/freertos/flavour.h"
+#include "link/platforms/os/freertos/ticks.h"
 #include "tpp/link/codes.h"
 
 /* The state of a signal is one pointer, the task that waits (the one that called init): a task notification keeps a wake that came early. */
@@ -14,21 +15,12 @@ TPP_LINK_STATIC_ASSERT(sizeof(TickType_t) == 4u, "the clock widens a 32-bit tick
 TPP_LINK_STATIC_ASSERT(configTICK_RATE_HZ >= 1u, "a tick rate");
 
 #ifndef TPP_OS_FLAVOUR_NOW_MS
-/* Half-periods of the tick counter seen so far (2^31 ticks each): the only state outside caller storage. Its parity follows the top tick bit. */
-static atomic_uint half_periods;
+/* The widening of the tick count (ticks.h): its one word is the only state outside caller storage. A call is needed once per 2^31 ticks; wait makes one at least that often. */
+static tpp_os_ticks tick_state;
 
-/* The tick count as 64 bits. The word is read before the tick, so it is never ahead of it: a parity that differs from the top tick bit means a
-   half-period began since the last call, and the call that sees it publishes it (a lost race means that another call did). A call is needed
-   once per 2^31 ticks; os.c wait makes one at least that often. */
-static uint64_t ticks64(void) {
-    unsigned h = atomic_load_explicit(&half_periods, memory_order_acquire);
-    const uint32_t t = (uint32_t)TPP_OS_TICKS();
-    if (((h ^ (t >> 31)) & 1u) != 0u) {
-        unsigned seen = h;
-        h++;
-        (void)atomic_compare_exchange_strong_explicit(&half_periods, &seen, h, memory_order_acq_rel, memory_order_acquire);
-    }
-    return ((uint64_t)h << 31) | (uint64_t)(t & 0x7FFFFFFFu);
+/* The tick count of the kernel, for a task or for an interrupt handler. */
+static uint32_t read_ticks(void) {
+    return (uint32_t)TPP_OS_TICKS();
 }
 #endif
 
@@ -36,8 +28,7 @@ uint64_t tpp_os_now_ms(void) {
 #ifdef TPP_OS_FLAVOUR_NOW_MS
     return TPP_OS_FLAVOUR_NOW_MS();
 #else
-    const uint64_t ticks = ticks64();
-    return ticks / configTICK_RATE_HZ * 1000u + ticks % configTICK_RATE_HZ * 1000u / configTICK_RATE_HZ;
+    return tpp_os_ticks_to_ms(tpp_os_ticks_widen(&tick_state, read_ticks), configTICK_RATE_HZ);
 #endif
 }
 
@@ -91,16 +82,23 @@ int32_t tpp_os_signal_wait(tpp_os_signal *s, uint64_t until_ms) {
     }
 }
 
-void tpp_os_signal_wake(tpp_os_signal *s) {
-    if (s != NULL && s->align_ptr_ != NULL) {
-        (void)xTaskNotifyIndexed((TaskHandle_t)s->align_ptr_, TPP_OS_NOTIFY_INDEX, 1u, eSetBits); /* bit set: wakes coalesce */
-    }
-}
-
 void tpp_os_signal_wake_from_isr(tpp_os_signal *s) {
     if (s != NULL && s->align_ptr_ != NULL) {
         BaseType_t woken = pdFALSE;
         (void)xTaskNotifyIndexedFromISR((TaskHandle_t)s->align_ptr_, TPP_OS_NOTIFY_INDEX, 1u, eSetBits, &woken);
         TPP_OS_YIELD_FROM_ISR(woken);
     }
+}
+
+/* One call that is right in a task and in an interrupt handler (api.md section 7.2): the kernel asserts on the plain call in a handler, so a handler takes the FromISR
+   call and the yield, and a task the plain one. A signal that was never initialised holds no task: the wake does nothing. */
+void tpp_os_signal_wake(tpp_os_signal *s) {
+    if (s == NULL || s->align_ptr_ == NULL) {
+        return;
+    }
+    if (TPP_OS_IN_ISR()) {
+        tpp_os_signal_wake_from_isr(s);
+        return;
+    }
+    (void)xTaskNotifyIndexed((TaskHandle_t)s->align_ptr_, TPP_OS_NOTIFY_INDEX, 1u, eSetBits); /* bit set: wakes coalesce */
 }

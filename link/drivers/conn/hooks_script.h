@@ -32,9 +32,10 @@ struct Script {
   std::deque<Rec> queue;               ///< What the driver has, in order.
   std::vector<Unit> sent;              ///< The units the conn sent.
   std::vector<std::string> log;        ///< "up", "down", "unit" (events) and "rx" (a unit received), in the order they happened.
-  int event_calls = 0, wait_calls = 0; ///< How often the hooks were called.
+  int event_calls = 0, wait_calls = 0, wake_calls = 0; ///< How often the hooks were called.
   std::uint64_t last_wait = 0;         ///< The time of the latest wait.
   std::int32_t wait_result = TPP_LINK_OK, event_error = 0;  ///< What wait answers; an error that events answers (0: none).
+  std::int32_t wake_result = TPP_LINK_OK;                   ///< What wake answers.
   std::uint32_t nonce_value = 1000, nonce_calls = 0;        ///< The source gives nonce_value + the number of calls so far, or 0 while nonce_value is 0.
   /// Queues an event.
   void Event(std::uint32_t kind, std::uint32_t unit = 0) { queue.push_back({true, {kind, unit}, {}}); }
@@ -88,6 +89,13 @@ inline std::int32_t Wait(void* state, std::uint64_t until_ms) {
   return s.wait_result;
 }
 
+/// The wake hook: counts the call and answers wake_result.
+inline std::int32_t Wake(void* state) {
+  Script& s = Of(state);
+  ++s.wake_calls;
+  return s.wake_result;
+}
+
 /// The nonce source of the configuration; its user is the script.
 inline std::uint32_t Source(void* user) {
   Script& s = *static_cast<Script*>(user);
@@ -95,9 +103,11 @@ inline std::uint32_t Source(void* user) {
 }
 
 /// A table with both hooks.
-inline const tpp_link_conn_hooks kBoth = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, Events, Wait};
+inline const tpp_link_conn_hooks kBoth = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, Events, Wait, nullptr};
+/// A table with the three hooks.
+inline const tpp_link_conn_hooks kAll = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, Events, Wait, Wake};
 /// A table with a wait hook only.
-inline const tpp_link_conn_hooks kWaitOnly = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, nullptr, Wait};
+inline const tpp_link_conn_hooks kWaitOnly = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, nullptr, Wait, nullptr};
 
 /// The configuration of every conn here: no requirement, unit 244, the script's source.
 inline tpp_link_config Cfg(Script& s) {

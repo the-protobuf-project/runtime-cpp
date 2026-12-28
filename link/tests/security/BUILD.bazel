@@ -1,0 +1,107 @@
+"""Tests of Link security: the crypto interface against the RFC vectors through a host provider (Mbed TLS), the Noise object against the Noise vectors, and the negative tests of the core.
+
+The provider needs an Mbed TLS folder (user.bazelrc: common --repo_env=TPP_MBEDTLS_DIR=...); without it every test here is replaced by one that says so. The tests of the Noise object and of the
+core need the core built with --//link:security=true and are skipped (incompatible) without it. docs/security.md section 9 is the test plan.
+"""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//tools/bazel:defs.bzl", "tpp_c_library")
+load(":defs.bzl", "security_pair", "security_provider", "security_test", "security_vec")
+
+package(default_visibility = ["//visibility:private"])
+
+exports_files(["skipped.sh"])
+
+cc_library(
+    name = "hex",
+    testonly = True,
+    hdrs = ["hex.h"],
+)
+
+security_provider(name = "provider")
+
+# The test-only hook of the send counter (the vector step send_counter); it reads the state of the core, so it is not part of the product library.
+tpp_c_library(
+    name = "counter_hook",
+    testonly = True,
+    srcs = ["counter_hook.c"],
+    hdrs = ["counter_hook.h"],
+    deps = [
+        "//link:headers",
+        "//link:security_core",
+        "//link:state",
+    ],
+)
+
+# The security part of the vector runner: it registers itself in every test that links it (alwayslink); needs the provider, so it exists only with the Mbed TLS folder.
+security_vec(name = "vec_security")
+
+# Two links of the core on a wire that a test can read and change: the negative tests are written on it.
+security_pair(name = "pair")
+
+# The Noise object of the core against the Noise vectors of the link repository (data of another project, never edited). Needs --//link:security=true.
+security_test(
+    name = "noise_test",
+    size = "small",
+    srcs = [
+        "fixed_crypto.h",
+        "noise_test.cc",
+    ],
+    data = ["@tpp_link//vectors:noise_json"],
+    env = {"NOISE_VECTORS": "$(rootpath @tpp_link//vectors:noise_json)"},
+    security = True,
+    deps = ["//link:security_core"],
+)
+
+# The Noise object when something is wrong: wrong key, another prologue, every byte changed, zero points, a failing interface.
+security_test(
+    name = "noise_neg_test",
+    size = "small",
+    srcs = [
+        "fixed_crypto.h",
+        "noise_neg_test.cc",
+    ],
+    security = True,
+    deps = ["//link:security_core"],
+)
+
+# The handshake of the core when something is wrong, and SEALED packets that are copied, reordered, changed or plain: two links on a wire that the test changes.
+[
+    security_test(
+        name = name,
+        size = "small",
+        srcs = [name + ".cc"],
+        security = True,
+        deps = [":pair"],
+    )
+    for name in [
+        "hello_caps_test",
+        "neg_handshake_test",
+        "neg_sealed_test",
+    ]
+]
+
+# The failure of the crypto interface (spec.md section 10.3): a fault of the library at the handshake, at a seal and at an open, and a sweep over every operation of the handshake.
+[
+    security_test(
+        name = name,
+        size = "small",
+        srcs = [
+            name + ".cc",
+            "neg_failure.h",
+        ],
+        security = True,
+        deps = [":pair"],
+    )
+    for name in [
+        "neg_failure_test",
+        "neg_fault_test",
+    ]
+]
+
+# The primitives through the interface against RFC 7748, RFC 8439, FIPS 180, RFC 4231 and RFC 5869. They need no option of the core.
+security_test(
+    name = "primitives_test",
+    size = "small",
+    srcs = ["primitives_test.cc"],
+)

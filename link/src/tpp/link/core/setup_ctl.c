@@ -9,12 +9,22 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet.h"
 #include "tpp/link/core/setup.h"
+#include "tpp/link/security/sec.h"
 
 int32_t tpp_link_ctl_deliver(tpp_link *l, uint32_t opcode, const uint8_t *payload, uint32_t len, uint32_t *status) {
     if (status == NULL || (payload == NULL && len > 0u)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     *status = (uint32_t)TPP_LINK_AS_OK;
+#if TPP_LINK_SECURITY
+    if (opcode == (uint32_t)TPP_LINK_OP_SECURE && tpp_link_sec_required(l)) { /* the handshake message (spec.md section 10.3) */
+        (void)tpp_link_sec_deliver(l, payload, len, status);
+        if (tpp_link_sec_want_setup(l)) {
+            (void)tpp_link_setup_queue(l); /* the initiator is keyed now and its message 1 is acknowledged */
+        }
+        return TPP_LINK_OK;
+    }
+#endif
     if (opcode == (uint32_t)TPP_LINK_OP_SETUP) {
         return tpp_link_setup_receive(l, payload != NULL ? payload : (const uint8_t *)"", len, status);
     }
