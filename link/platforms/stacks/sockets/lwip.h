@@ -46,6 +46,8 @@ extern "C" {
 #define tpp_sock_getpeername(fd, address, length) lwip_getpeername(fd, address, length)
 /** lwip_getsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). */
 #define tpp_sock_getsockopt(fd, level, name, value, length) lwip_getsockopt(fd, level, name, value, length)
+/** lwip_setsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). The MQTT client sets TCP_NODELAY. */
+#define tpp_sock_setsockopt(fd, level, name, value, length) lwip_setsockopt(fd, level, name, value, length)
 /** lwip_inet_pton(family, text, destination): 1 when text is an address of the family, else 0 or -1. */
 #define tpp_sock_inet_pton(family, text, destination) lwip_inet_pton(family, text, destination)
 /** lwip_htons(value): a 16-bit value in network byte order. */
@@ -62,6 +64,8 @@ extern "C" {
 /** The flag of a descriptor that makes its calls return at once. */
 #define TPP_SOCK_O_NONBLOCK O_NONBLOCK
 
+/** Error: a non-blocking connect has started and is not done (the MQTT client's TCP connection). */
+#define TPP_SOCK_EINPROGRESS EINPROGRESS
 /** Error: try again later. */
 #define TPP_SOCK_EAGAIN EAGAIN
 /** Error: would block (what lwIP answers for ERR_WOULDBLOCK and ERR_TIMEOUT). */

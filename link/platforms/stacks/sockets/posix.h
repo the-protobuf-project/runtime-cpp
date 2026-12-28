@@ -58,6 +58,8 @@ extern "C" {
 #define tpp_sock_getpeername(fd, address, length) getpeername(fd, address, length)
 /** getsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). */
 #define tpp_sock_getsockopt(fd, level, name, value, length) getsockopt(fd, level, name, value, length)
+/** setsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). The MQTT client sets TCP_NODELAY and, where the system has it, SO_NOSIGPIPE. */
+#define tpp_sock_setsockopt(fd, level, name, value, length) setsockopt(fd, level, name, value, length)
 /** inet_pton(family, text, destination): 1 when text is an address of the family, else 0 or -1. */
 #define tpp_sock_inet_pton(family, text, destination) inet_pton(family, text, destination)
 /** htons(value): a 16-bit value in network byte order. */
@@ -74,6 +76,8 @@ extern "C" {
 /** The flag of a descriptor that makes its calls return at once. */
 #define TPP_SOCK_O_NONBLOCK O_NONBLOCK
 
+/** Error: a non-blocking connect has started and is not done (the MQTT client's TCP connection). */
+#define TPP_SOCK_EINPROGRESS EINPROGRESS
 /** Error: try again later. */
 #define TPP_SOCK_EAGAIN EAGAIN
 /** Error: would block (the same number as EAGAIN on most systems). */

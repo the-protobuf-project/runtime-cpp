@@ -54,3 +54,55 @@ tpp_cc_test(
         ":peer",
     ],
 )
+
+# The client over the sockets port of the board (TPP_SOCKETS_H): the table of mqtt.h with plain TCP and an IPv4 address.
+tpp_c_library(
+    name = "client",
+    srcs = [
+        "client.c",
+        "io.c",
+        "io.h",
+        "receive.c",
+        "state.h",
+    ],
+    hdrs = ["client.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":codec",
+        "//link:headers",
+        "//link/platforms:current_sockets",
+        "//link/platforms:os",
+        "//link/platforms/stacks/mqtt",
+    ],
+)
+
+# The client against a broker of the test that speaks through the broker side of the codec, over 127.0.0.1: the connect, the subscribe, a publish and its PUBACK, the keep-alive,
+# a packet above the buffer, a broken packet, a PUBACK for nothing, a DISCONNECT and a closed connection.
+tpp_cc_test(
+    name = "client_test",
+    size = "small",
+    srcs = [
+        "client_rig.hpp",
+        "client_test.cc",
+    ],
+    tags = ["local"],
+    deps = [
+        ":client",
+        ":peer",
+    ],
+)
+
+# The faults: a PUBACK for nothing, a DISCONNECT, a closed connection, a packet above the buffer, a broken one, the keep-alive and the missing PINGRESP.
+tpp_cc_test(
+    name = "client_fault_test",
+    size = "small",
+    srcs = [
+        "client_fault_test.cc",
+        "client_rig.hpp",
+    ],
+    tags = ["local"],
+    deps = [
+        ":client",
+        ":peer",
+    ],
+)
