@@ -114,6 +114,7 @@ tpp_cc_test(
         "driver_codes",
         "driver_down",
         "driver_host",
+        "step_cross",
     ]
 ]
 

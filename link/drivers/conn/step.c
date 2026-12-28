@@ -84,8 +84,10 @@ static int32_t step_up(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms) 
 
 /*
  * With an events hook, as api.md section 7.1 orders it: the events that are there first, then the pump (receive, tick, send), then events again; each
- * further event starts another round, at most MAX_ROUNDS per step. A driver that keeps events and units in one queue gives no event while a unit is first
- * in line, and the pump then receives it: a unit queued before an event is received before it.
+ * further event starts another round, at most MAX_ROUNDS per step. A pump is the last call of a step: an events call that gave no event is followed by
+ * one more pump, and only then does the step return, because an events hook may have read its port (the MQTT hook reads the socket, the CAN hook the bus)
+ * and put a unit in its hand-over, which only a pump gives to the link and acknowledges. A driver that keeps events and units in one queue gives no event
+ * while a unit is first in line, and the pump then receives it: a unit queued before an event is received before it.
  */
 static int32_t step_events(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms) {
     int32_t first = TPP_LINK_OK;
@@ -95,9 +97,7 @@ static int32_t step_events(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_
         tpp_link_conn_event ev;
         const int32_t have = next_event(conn, &ev);
         note(&first, have); /* the hook failed: no event, and the pump still runs once */
-        if (have <= 0 && rounds > 0u) {
-            break; /* the pump has run since the last event, and none is left */
-        }
+        const int last = have <= 0 && rounds > 0u; /* the pump has run since the last event and none is left: this pump is the last call */
         if (have > 0) {
             const int32_t rc = apply(conn, &ev, now_ms);
             if (conn->pending_unit != 0u) { /* an UP without a nonce: the link is not touched and the UP stays for the next step */
@@ -109,6 +109,9 @@ static int32_t step_events(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_
             note(&first, rc);
         }
         note(&first, tpp_host_pump_step(&conn->pump, now_ms));
+        if (last != 0) {
+            break; /* what the last events call read is given to the link now */
+        }
         rounds++;
         if (rounds >= MAX_ROUNDS) {
             limit = 1; /* another event may wait: come back at once */
