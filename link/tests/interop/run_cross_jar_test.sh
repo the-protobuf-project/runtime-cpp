@@ -37,7 +37,7 @@ stamp
 
 # cross [VAR=value...]: run_cross.sh as the test of a pairing of the Kotlin peer (A) and the C peer (B); out and rc are the result.
 cross() {
-  out=$(env TPP_JAVA="$tmp/java" TPP_KOTLIN_PEER_JAR="$jar" TPP_KOTLIN_SOURCES="$src" "$@" "$cross" pass k c "$tmp/interop" "$tmp/c_peer" 2>&1)
+  out=$(env -u TPP_INTEROP_KOTLIN -u TPP_KOTLIN_JARS TPP_JAVA="$tmp/java" TPP_KOTLIN_PEER_JAR="$jar" TPP_KOTLIN_SOURCES="$src" "$@" "$cross" pass k c "$tmp/interop" "$tmp/c_peer" 2>&1)
   rc=$?
 }
 # changed FILE: one byte of FILE changes and its time stamp stays as it was (a copy that keeps time stamps, or a build that finds nothing to do).

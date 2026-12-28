@@ -491,6 +491,7 @@ not stop an attacker. Use a transport that has both when you need them.
 bazelisk test //...                                 # everything, with the shared test vectors
 bazelisk test //... --//link:streaming=false         # without streaming calls
 bazelisk test --config=asan //...                   # with AddressSanitizer
+tools/check_both.sh                                  # the plain and the encrypted (--//link:security=true) suite, one PASS or FAIL line each
 node docs/assets/kit/render.ts docs/assets --check  # diagrams match their sources
 ```
 
@@ -512,6 +513,16 @@ The nanopb adapter and the starter devices need nanopb (zlib licence), which thi
 `common --repo_env=TPP_NANOPB_DIR=$GITHUB_WORKSPACE/nanopb` into `user.bazelrc`, and runs [`tools/check_nanopb.sh`](tools/check_nanopb.sh). Without the variable those tests are
 skipped and pass; the script fails then: it queries `//link/adapters/nanopb:all` with the flags of the build (no compile) and requires `c_test` and no `skipped_test`. On your machine
 the same line in `user.bazelrc` points at your own checkout ([adapter README](link/adapters/nanopb/README.md)); `tools/check_nanopb.sh --repo_env=TPP_NANOPB_DIR=` must fail.
+
+### The encrypted configuration in CI
+
+[`.github/workflows/security.yml`](.github/workflows/security.yml) builds and tests `--//link:security=true` on every change: the whole test tree on Linux and macOS with the Mbed TLS
+provider; the same tree's security package without it, which must say SKIPPED and pass (`tools/check_mbedtls.sh --expect-skipped`); ASan and UBSan over the packet, fuzz, security and
+vector trees; and the size and stack budgets of the core with the option off (21,495 bytes of text and 532 of stack on Cortex-M4 must not move). The provider is Mbed TLS 3.6.5
+(tag `mbedtls-3.6.5`, Apache-2.0 or GPL-2.0-or-later, used under Apache-2.0), checked out beside the repository at CI time and never vendored; `user.bazelrc` gets
+`common --repo_env=TPP_MBEDTLS_DIR=$GITHUB_WORKSPACE/mbedtls`, and [`tools/check_mbedtls.sh`](tools/check_mbedtls.sh) fails when the security tests would be skipped
+(`tools/check_mbedtls.sh --repo_env=TPP_MBEDTLS_DIR=` must fail). Locally, [`tools/check_both.sh`](tools/check_both.sh) runs `bazelisk test //...` and the same with the option on,
+one after the other, and prints one `PASS` or `FAIL` line for each. The tag has not been fetched from a machine that could run these jobs; actionlint passes, the jobs themselves have not run.
 
 ### Clean clone
 
