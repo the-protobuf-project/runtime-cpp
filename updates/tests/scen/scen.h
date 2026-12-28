@@ -20,6 +20,9 @@ void scen_fail(const char *file, int line, const char *text);
 /** Counts and prints a failed condition. */
 #define SCEN_CHECK(c) ((c) ? (void)0 : scen_fail(__FILE__, __LINE__, #c))
 
+/** NULL, or called with the configuration of every start before the core is made: it may replace the tables (see rec.h). */
+extern void (*scen_wrap)(tpp_updates_config *c);
+
 /** The most bytes of the new image. */
 #define SCEN_MAX_IMAGE 20000u
 /** The most iterations of scen_host in one run, over all its calls: a run that reaches it ends as SCEN_STUCK, which every suite counts as an invariant failure. */
@@ -64,6 +67,8 @@ typedef struct scen {
 int scen_setup(scen *s, uint32_t profile, uint32_t erase_size, uint32_t new_size);
 /** Frees the flash. */
 void scen_free(scen *s);
+/** The part of scen_restart that does not touch the core: the fakes restart and *out is the configuration to make the core with (the memory is mem). */
+void scen_prepare(scen *s, uint32_t reason, int first, tpp_updates_config *out);
 /** The first start (reason POWER_ON) or a restart for reason (a tpp_updates_reset): the fakes lose their RAM, a new core is made over the same flash and started. 0, or -1. */
 int scen_restart(scen *s, uint32_t reason, int first);
 /** One poll of the core; the clock moves to the time it asks for when that is in the future. 1 when the core had something to do now. */

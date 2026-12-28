@@ -39,7 +39,9 @@ extern const run_def kRuns[];
 extern const uint32_t kRunCount;
 /** Bytes of the image of a scenario for an erase unit: sizes of 0 mean the unit itself. */
 uint32_t run_size(const run_def *r, uint32_t erase);
-/** Sets up s for the run r with the profile and the erase unit and the hooks it needs: 0, or -1. */
+/** Sets up s for the run r with the profile and the erase unit and the hooks it needs, without starting the core: 0, or -1. */
+int run_configure(scen *s, const run_def *r, uint32_t profile, uint32_t erase);
+/** As run_configure, then the first start of the core (scen_restart): 0, or -1. */
 int run_setup(scen *s, const run_def *r, uint32_t profile, uint32_t erase);
 /** Checks the end of a run: the state, the reason where fixed, the version that runs, the bytes of the slot. cut is 1 when a cut may explain another end. */
 void run_check_end(scen *s, const run_def *r, int cut);

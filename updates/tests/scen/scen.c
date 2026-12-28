@@ -10,6 +10,7 @@ static const uint8_t kSeed[32] = {0x9d, 0x61, 0xb1, 0x9d, 0xef, 0xfd, 0x5a, 0x60
                                   0x44, 0x49, 0xc5, 0x69, 0x7b, 0x32, 0x69, 0x19, 0x70, 0x3b, 0xac, 0x03, 0x1c, 0xae, 0x7f, 0x60}; /* RFC 8032 section 7.1, TEST 1: a published test key */
 
 uint32_t scen_failures;
+void (*scen_wrap)(tpp_updates_config *c);
 
 void scen_fail(const char *file, int line, const char *text) {
     if (scen_failures < 20u) (void)printf("FAIL %s line %d: %s\n", file, line, text); /* the first twenty only: a broken core fails every run */
@@ -40,17 +41,23 @@ int scen_setup(scen *s, uint32_t profile, uint32_t erase_size, uint32_t new_size
 
 void scen_free(scen *s) { fake_dev_free(&s->d); }
 
-int scen_restart(scen *s, uint32_t reason, int first) {
-    tpp_updates_config c;
-    memset(&c, 0, sizeof c);
-    c.struct_size = (uint32_t)sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION;
-    c.boot = &s->d.boot.ops, c.slot = &s->d.slot.ops, c.store = &s->d.store.ops, c.crypto = &s->d.crypto, c.clock = &s->d.clock, c.hooks = &s->d.hooks;
-    memset(c.product_id, 0x50, 16);
-    c.staging_count = 2u, c.max_chunk = 192u;
-    c.confirm.mode = TPP_UPDATES_CONFIRM_HOST_OR_SELF, c.confirm.healthy_ms = 600000u, c.confirm.trial_timeout_ms = 1800000u;
+void scen_prepare(scen *s, uint32_t reason, int first, tpp_updates_config *out) {
+    tpp_updates_config *c = out;
+    memset(c, 0, sizeof *c);
+    c->struct_size = (uint32_t)sizeof *c, c->abi_version = TPP_UPDATES_ABI_VERSION;
+    c->boot = &s->d.boot.ops, c->slot = &s->d.slot.ops, c->store = &s->d.store.ops, c->crypto = &s->d.crypto, c->clock = &s->d.clock, c->hooks = &s->d.hooks;
+    memset(c->product_id, 0x50, 16);
+    c->staging_count = 2u, c->max_chunk = 192u;
+    c->confirm.mode = TPP_UPDATES_CONFIRM_HOST_OR_SELF, c->confirm.healthy_ms = 600000u, c->confirm.trial_timeout_ms = 1800000u;
     if (first) fake_dev_start(&s->d);
     else fake_dev_restart(&s->d, reason);
     s->restores++;
+    if (scen_wrap != NULL) scen_wrap(c); /* a test that watches the calls of the core to the platform */
+}
+
+int scen_restart(scen *s, uint32_t reason, int first) {
+    tpp_updates_config c;
+    scen_prepare(s, reason, first, &c);
     if ((uint32_t)tpp_updates_memory_size(&c) > sizeof s->mem) return -1;
     if (tpp_updates_init(s->mem, (uint32_t)sizeof s->mem, &c, &s->u) != 0) return -1;
     return tpp_updates_start(s->u) == 0 ? 0 : -1;

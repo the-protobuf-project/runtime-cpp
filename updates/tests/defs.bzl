@@ -4,6 +4,7 @@ load("@openssl//:defs.bzl", "AVAILABLE")
 load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("@updates_vectors//:defs.bzl", VECTORS = "AVAILABLE")
+load("//tools/bazel:defs.bzl", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "C_OPTS")
 
 SKIP_MESSAGE = """updates tests: SKIPPED, no OpenSSL folder was given. The tests need OpenSSL 3 (Apache-2.0, https://github.com/openssl/openssl) as a test-only provider of SHA-256 and \
@@ -28,6 +29,20 @@ def updates_test(name, srcs, deps = [], data = [], args = [], openssl = True, **
         sh_test(name = name, srcs = ["//updates/tests:skipped.sh"], args = ["updates tests: SKIPPED, the module tpp_link has no updates/vectors (docs/updates.md)."], size = "small")
         return
     cc_test(name = name, srcs = srcs, deps = deps + (["//updates/tests:openssl_crypto"] if openssl else []), data = data, args = args, conlyopts = C_OPTS, **kwargs)
+
+def updates_cc_test(name, srcs, deps = [], **kwargs):
+    """A googletest C++ test of the updates member; replaced by one that says SKIPPED when no OpenSSL folder was given.
+
+    Args:
+        name: Target name.
+        srcs: The C++ sources of the test.
+        deps: Libraries.
+        **kwargs: Passed to tpp_cc_test.
+    """
+    if not AVAILABLE:
+        sh_test(name = name, srcs = ["//updates/tests:skipped.sh"], args = [SKIP_MESSAGE], size = "small")
+        return
+    tpp_cc_test(name = name, srcs = srcs, deps = deps + ["//updates/tests:openssl_crypto"], **kwargs)
 
 def updates_library(name, srcs, hdrs, deps = [], **kwargs):
     """A C library of test code (the fakes, the readers of vector files), with the repository C flags.

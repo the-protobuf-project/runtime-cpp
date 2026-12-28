@@ -25,14 +25,16 @@ const uint32_t kRunCount = (uint32_t)(sizeof kRuns / sizeof kRuns[0]);
 
 uint32_t run_size(const run_def *r, uint32_t erase) { return r->size != 0u ? r->size : erase; }
 
-int run_setup(scen *s, const run_def *r, uint32_t profile, uint32_t erase) {
+int run_configure(scen *s, const run_def *r, uint32_t profile, uint32_t erase) {
     if (scen_setup(s, profile, erase, run_size(r, erase)) != 0) return -1;
     s->drop_every = r->drop_every, s->cancel_at = r->cancel_at, s->corrupt = r->corrupt, s->no_confirm = r->no_confirm, s->reset_in_trial = r->reset_in_trial;
     s->d.h.health = r->health;
     s->d.boot.fail_mark_after = r->mark_fail;
     s->d.slot.no_resume = r->no_resume;
-    return scen_restart(s, TPP_UPDATES_RESET_POWER_ON, 1);
+    return 0;
 }
+
+int run_setup(scen *s, const run_def *r, uint32_t profile, uint32_t erase) { return run_configure(s, r, profile, erase) != 0 ? -1 : scen_restart(s, TPP_UPDATES_RESET_POWER_ON, 1); }
 
 void run_check_end(scen *s, const run_def *r, int cut) {
     const tpp_updates_status st = scen_status(s);
