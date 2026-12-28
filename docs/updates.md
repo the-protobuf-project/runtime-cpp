@@ -28,7 +28,9 @@ with `TPP_MBEDTLS_DIR`. Without the variable the tests that need it are replaced
 | power-cut suite | the device core over the fakes, a cut at every durable operation | tests.md sections 2 and 3 |
 | provider checks | RFC 8032 and FIPS 180 vectors through the crypto table | published values in the test |
 
-The vector files are read from the link repository through the module `tpp_link` (the override in `user.bazelrc`, or the pinned commit of `MODULE.bazel`).
+The vector files are read from the link repository through the module `tpp_link` (the override in `user.bazelrc`, or the pinned commit of `MODULE.bazel`): the link repository exports
+no label for them, so `tests/vectors.bzl` makes `@updates_vectors` with a symlink to each file; a module without the files makes those tests say SKIPPED. The pinned commit of `MODULE.bazel` is
+older than the folder `updates/vectors`, so a build without the override says SKIPPED until the pin is moved.
 
 ## Status
 

@@ -1,0 +1,64 @@
+"""Tests of the updates member: the readers of vector files, the OpenSSL test provider, the runners of the vectors.
+
+bazelisk test //updates/...    Tests that need OpenSSL 3 say SKIPPED without TPP_OPENSSL_DIR (docs/updates.md).
+"""
+
+load("@openssl//:defs.bzl", "AVAILABLE")
+load(":defs.bzl", "updates_library", "updates_test")
+
+package(default_visibility = ["//updates:member"])
+
+exports_files(["skipped.sh"])
+
+# The reader of the line format of updates/vectors, and the names of the reasons.
+updates_library(
+    name = "vec",
+    srcs = [
+        "vec/reason_names.c",
+        "vec/vec.c",
+    ],
+    hdrs = [
+        "vec/reason_names.h",
+        "vec/vec.h",
+    ],
+    deps = ["//updates:headers"],
+)
+
+# The test provider: SHA-256 and Ed25519 from libcrypto of OpenSSL 3 behind tpp_updates_crypto_ops (only with the OpenSSL folder).
+updates_library(
+    name = "openssl_crypto",
+    srcs = ["crypto/openssl_crypto.c"] if AVAILABLE else [],
+    hdrs = ["crypto/openssl_crypto.h"],
+    deps = ["//updates:headers"] + (["@openssl//:crypto"] if AVAILABLE else []),
+)
+
+# Every case of manifest.vec through the codec (manifest_run.c prints cases, passed and failed for each verb).
+updates_test(
+    name = "manifest_vec_test",
+    srcs = ["vec/manifest_run.c"],
+    args = ["$(rootpath @updates_vectors//:manifest.vec)"],
+    data = ["@updates_vectors//:manifest.vec"],
+    deps = [
+        ":vec",
+        "//updates",
+    ],
+)
+
+# The numbers of codes.h against those of Link (updates depends on link).
+updates_test(
+    name = "codes_test",
+    srcs = ["codes_test.c"],
+    openssl = False,
+    deps = [
+        "//link",
+        "//updates:headers",
+    ],
+)
+
+# The codec beyond the vectors: the reading and writing are inverse, exactly 108 bytes, the order of versions.
+updates_test(
+    name = "manifest_test",
+    srcs = ["manifest_test.c"],
+    openssl = False,
+    deps = ["//updates"],
+)

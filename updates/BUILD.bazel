@@ -16,6 +16,20 @@ package(default_visibility = [":member"])
 # The list of checks that the generic engines in tools/ read (header list, entry points).
 exports_files(["checks.conf"])
 
+# The core: every .c of src/ (none allocates: tools/check_no_alloc.sh).
+tpp_c_library(
+    name = "updates",
+    srcs = glob(
+        [
+            "src/*.c",
+            "src/*.h",
+        ],
+        allow_empty = True,
+    ),
+    visibility = ["//visibility:public"],
+    deps = [":headers"],
+)
+
 # The public headers (include "tpp/updates/...h"); every header under include/ is public.
 tpp_c_library(
     name = "headers",

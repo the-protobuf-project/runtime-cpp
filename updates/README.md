@@ -22,17 +22,27 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | Header | What it declares | Built |
 | --- | --- | --- |
 | `codes.h` | ABI version, results, the enumerations of the proto (state, reason, decision) | yes |
-| `manifest.h` | The 108-byte manifest body, its reading, the version order, the checks of manifest.md section 3 | not yet |
+| `manifest.h` | The 108-byte manifest body, its reading and writing, the version order, the checks of manifest.md section 3 (`tpp_updates_manifest_check`) | yes |
 | `journal.h` | The 96-byte record, CRC-32, newer-than and newest of a log | not yet |
-| `platform.h`, `crypto.h`, `app.h` | The function tables: boot, slot, store; digest and signature; clock, hooks, the confirm settings | not yet |
+| `crypto.h` | The function table of SHA-256 and the signature check, supplied by the application | yes |
+| `platform.h`, `app.h` | The function tables: boot, slot, store; clock, hooks, the confirm settings | not yet |
 | `core.h` | The device core: memory size, init, start, poll, and the calls of the service | not yet |
+
+## Targets
+
+| Target | What |
+| --- | --- |
+| `//updates` | The C core (`src/*.c`); `//updates:headers` the public headers alone. |
+| `//updates/tests:manifest_vec_test` | Every case of `manifest.vec` through the codec and the OpenSSL provider; prints cases, passed and failed for each verb. |
+| `//updates/tests:manifest_test`, `:codes_test` | The codec beyond the vectors (exactly 108 bytes, the order of versions); the numbers against Link's codes. |
+| `//updates/tests:openssl_crypto`, `:vec` | The test provider (SHA-256, Ed25519), and the reader of the vector files. |
 
 ## Status by work package (docs/updates/plan.md section 2)
 
 | WP | What | Status |
 | --- | --- | --- |
 | 1 | The map (this file) | done |
-| 2 | The manifest codec and the runner of manifest.vec | not yet |
+| 2 | The manifest codec and the runner of manifest.vec | done: 314 of 314 cases (offer 306, fields 5, verify 3), none skipped |
 | 3 | The journal record, the fake flash and store, the cell tests, the runner of journal.vec | not yet |
 | 4 | The fake slot, boot, clock, hooks; the OpenSSL test provider | not yet |
 | 5 | The device core, the power-cut suite, size and stack | not yet |
