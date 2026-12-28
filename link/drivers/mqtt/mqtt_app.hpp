@@ -9,6 +9,9 @@
 
 namespace mqtt_test {
 
+/// The codec id that new links of the tests give (the protobuf codec; a peer that talks to another runtime sets the raw codec, 0).
+inline std::uint8_t g_codec = TPP_LINK_CODEC_PROTOBUF;
+
 /// A byte string.
 using Bytes = std::vector<std::uint8_t>;
 
@@ -17,11 +20,11 @@ class App {
  public:
   /// Fills the configuration for a link with unit packets of at most max_packet bytes; nonce is a seed that makes the nonces of the ends differ.
   explicit App(std::uint32_t max_packet = 1000, std::uint32_t nonce = 1, std::uint32_t ack_ms = 400) : nonce_(nonce * 0x1000u) {
-    static const std::uint8_t kCodec[1] = {TPP_LINK_CODEC_PROTOBUF};
+    codec_[0] = g_codec;
     static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
     cfg.struct_size = sizeof(cfg);
     cfg.abi_version = TPP_LINK_ABI_VERSION;
-    cfg.codecs = kCodec;
+    cfg.codecs = codec_;
     cfg.codecs_len = 1;
     cfg.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED;
     cfg.max_packet = max_packet;
@@ -136,6 +139,8 @@ class App {
   }
   /// The nonces given.
   std::uint32_t nonce_;
+  /// The codec of the configuration (the configuration points at it).
+  std::uint8_t codec_[1] = {0};
 };
 
 }  // namespace mqtt_test

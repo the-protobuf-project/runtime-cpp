@@ -170,3 +170,13 @@ tpp_cc_test(
         "//conditions:default": ["//link/tests/security:provider"],
     }) if AVAILABLE else []),
 )
+
+# A peer for a run against the Go (or another) runtime through a broker: mqtt_peer device|host BROKER ID (docs/mqtt.md section 7).
+cc_binary(
+    name = "mqtt_peer",
+    testonly = True,
+    srcs = ["mqtt_peer.cc"],
+    copts = CXX_OPTS,
+    linkopts = ["-pthread"],
+    deps = [":rig"],
+)
