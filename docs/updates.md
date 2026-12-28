@@ -27,6 +27,13 @@ with `TPP_MBEDTLS_DIR`. Without the variable the tests that need it are replaced
 | cell tests | the fake flash and store | docs/updates/tests.md section 7 |
 | power-cut suite | the device core over the fakes, a cut at every durable operation; every run has a bound on steps and on restarts (a device that restarts for ever fails it) | tests.md sections 2 and 3 |
 | provider checks | RFC 8032 and FIPS 180 vectors through the crypto table | published values in the test |
+| service glue (`service_test`) | the generated device service over the core, through a memory pair with a seeded bad link | the calls of docs/updates/service.md |
+| host (`host_test`) | the C host against the device over the rig (loss, blackout, restart, cut session, slow core); every run ends with host and device in agreement | tests.md section 4 |
+| two processes (`examples/two_process_test.sh`) | a device program and a host program over UDP on 127.0.0.1: a host killed in the upload, a resume, a trial boot, a confirm, a revert | the public test key only |
+| C++ face (`face_test`) | scenarios 1, 6, 9 and 11 through `tpp::updates::Updates` and through the C updater, with a recorder of the calls to the platform | the same sequence of calls |
+| key check (`adaptors/check_keys_test`) | a table with a test key id (4294967280 and up) fails | the script's own cases |
+
+The adaptors for ESP-IDF and Zephyr (`updates/adaptors`) are source only: they were syntax-checked, never linked or run, and the README there says what each call is and what is not known.
 
 The vector files are read from the link repository through the module `tpp_link` (the override in `user.bazelrc`, or the pinned commit of `MODULE.bazel`): the link repository exports
 no label for them, so `tests/vectors.bzl` makes `@updates_vectors` with a symlink to each file; a module without the files makes those tests say SKIPPED. The pinned commit of `MODULE.bazel` is
@@ -34,8 +41,10 @@ older than the folder `updates/vectors`, so a build without the override says SK
 
 ## Size and stack
 
-`tools/size_report.sh updates cortex_m4` (the CI toolchain, GCC 13.2.1) gives 6,811 bytes of text for the whole core, 7,455 on cortex_m0plus and 8,615 on rv32imc; `tools/stack_report.sh --cross cortex_m4 updates` gives
-788 bytes for the deepest entry point (`tpp_updates_offer`), callbacks of the platform excluded. The budgets are in `updates/checks.conf` (8,192 and 10,240 bytes of text; 1,024 bytes of stack).
+`tools/size_report.sh updates cortex_m4` (the CI toolchain, GCC 13.2.1) gives 7,021 bytes of text for the whole core on cortex_m4; `tools/stack_report.sh --cross cortex_m4 updates` gives
+820 bytes for the deepest entry point (`tpp_updates_offer`), callbacks of the platform excluded. The service glue (`//updates/service`) is 5,046 bytes of text on cortex_m4 and its deepest entry point is 240 bytes;
+the host (`//updates/host`) is 5,622 bytes and its procedure `tpp_updates_host_run` is 1,584 bytes of stack (the calls alone, 296 at most). These last figures leave out nanopb, Link and the generated service
+(their own size), and the stack figures leave out what the glue calls in other libraries. The budgets are in `updates/checks.conf` (8,192 and 10,240 bytes of text; 1,024 bytes of stack).
 
 ## Status
 

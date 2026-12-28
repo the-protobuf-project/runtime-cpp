@@ -84,8 +84,9 @@ static void active(run_ctx *c, const tpp_updates_status *st) {
         if (!c->cfg->apply) return run_end(c, TPP_UPDATES_OUTCOME_READY, 0u);
         apply_step(c);
         break;
-    case TPP_UPDATES_STATE_TRIAL: trial_step(c); /* fall through to the pause */
-    default: (void)run_pause(c, c->cfg->poll_ms != 0u ? c->cfg->poll_ms : 500u);
+    default:
+        if (st->state == TPP_UPDATES_STATE_TRIAL) trial_step(c);
+        (void)run_pause(c, c->cfg->poll_ms != 0u ? c->cfg->poll_ms : 500u); /* the trial also waits for the next look */
     }
 }
 
