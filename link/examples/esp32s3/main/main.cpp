@@ -33,7 +33,11 @@ constinit tpp::link::Storage<thermometer::kLimits> g_storage;
 
 extern "C" void app_main(void) {
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
+#if CONFIG_LINK_EXAMPLE_WIFI_OWN
+  if (!example_wifi_own(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD)) return;
+#else
   if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000)) return;
+#endif
   auto made = tpp::link::udp::Connect(g_storage, CONFIG_LINK_EXAMPLE_PEER, thermometer::kConfig,
                                       tpp::link::udp::Options{.bind_port = static_cast<std::uint16_t>(CONFIG_LINK_EXAMPLE_PORT)});
 #elif CONFIG_LINK_EXAMPLE_TRANSPORT_USB

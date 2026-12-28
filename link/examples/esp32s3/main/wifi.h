@@ -18,6 +18,12 @@ extern "C" {
  */
 bool example_wifi_start(const char *ssid, const char *password, uint32_t timeout_ms);
 
+/**
+ * Starts a Wi-Fi network of the device's own (WPA2, one client, no router needed): the device is 192.168.4.1 and the client gets 192.168.4.2. False for an
+ * empty name, a password below 8 characters and a refusal of ESP-IDF. Call it once, in place of example_wifi_start.
+ */
+bool example_wifi_own(const char *ssid, const char *password);
+
 #ifdef __cplusplus
 }
 #endif
