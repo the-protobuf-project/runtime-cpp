@@ -9,6 +9,7 @@
 #include "freertos/task.h"
 #include "link/platforms/os/os.h"
 #include "link/platforms/stacks/uart/esp-idf/state.h"
+#include "link/platforms/stacks/uart/esp-idf/usb.h"
 #include "link/platforms/stacks/uart/uart.h"
 #include "board_config.h"
 #include "tpp/link/codes.h"
@@ -23,6 +24,9 @@ int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_esp_idf_state *s = tpp_esp_idf_of(u);
     if (!s->open) {
         return TPP_LINK_E_BAD_STATE;
+    }
+    if (s->usb != 0u) {
+        return tpp_esp_idf_usb_read(s, buf, cap, len);
     }
     size_t have = 0u;
     if (!uart_is_driver_installed((uart_port_t)s->port) || uart_get_buffered_data_len((uart_port_t)s->port, &have) != ESP_OK) {
@@ -46,6 +50,9 @@ int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t 
     tpp_esp_idf_state *s = tpp_esp_idf_of(u);
     if (!s->open) {
         return TPP_LINK_E_BAD_STATE;
+    }
+    if (s->usb != 0u) {
+        return tpp_esp_idf_usb_write(s, data, len, taken);
     }
     size_t room = 0u;
     if (!uart_is_driver_installed((uart_port_t)s->port) || uart_get_tx_buffer_free_size((uart_port_t)s->port, &room) != ESP_OK) {
@@ -103,6 +110,9 @@ int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms) {
     if (!s->open) {
         return TPP_LINK_E_BAD_STATE;
     }
+    if (s->usb != 0u) {
+        return tpp_esp_idf_usb_wait(s, until_ms);
+    }
     for (;;) {
         size_t have = 0u;
         if (!uart_is_driver_installed((uart_port_t)s->port) || uart_get_buffered_data_len((uart_port_t)s->port, &have) != ESP_OK) {
@@ -136,6 +146,10 @@ int32_t tpp_uart_wake(tpp_uart *u) {
     tpp_esp_idf_state *s = tpp_esp_idf_of(u);
     if (!s->open) {
         return TPP_LINK_E_BAD_STATE;
+    }
+    if (s->usb != 0u) {
+        s->woken = 1u; /* the wait looks at it every CONFIG_TPP_LINK_UART_POLL_MS */
+        return TPP_LINK_OK;
     }
     if (s->events == NULL) { /* adopted: the application's signal, if it gave one */
         if (s->wake == NULL) {
