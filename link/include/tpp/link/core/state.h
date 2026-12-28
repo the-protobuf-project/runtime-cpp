@@ -184,14 +184,14 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_session) == 76 && sizeof(tpp_link_kept) == (TPP_LINK_STREAMING ? 72 : 64) && sizeof(tpp_link_decoder) == 8,
                        "a fixed part of the state changed its size on 32 bits");
 #if TPP_LINK_COUNTERS
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET_WITH_COUNTERS + TPP_LINK_BUDGET_SECURITY,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= (unsigned)TPP_LINK_BUDGET_WITH_COUNTERS + (unsigned)TPP_LINK_BUDGET_SECURITY,
                        "the default state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_WITH_COUNTERS)");
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL_WITH_COUNTERS + TPP_LINK_BUDGET_SECURITY,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= (unsigned)TPP_LINK_BUDGET_SMALL_WITH_COUNTERS + (unsigned)TPP_LINK_BUDGET_SECURITY,
                        "the small-device state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_SMALL_WITH_COUNTERS)");
 #else
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= TPP_LINK_BUDGET + TPP_LINK_BUDGET_SECURITY,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(4, 2, 2, 4) <= (unsigned)TPP_LINK_BUDGET + (unsigned)TPP_LINK_BUDGET_SECURITY,
                        "the default state is over the budget of spec.md section 13 (TPP_LINK_BUDGET)");
-TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= TPP_LINK_BUDGET_SMALL + TPP_LINK_BUDGET_SECURITY,
+TPP_LINK_STATIC_ASSERT(TPP_LINK_STATE_BYTES(2, 1, 1, 2) <= (unsigned)TPP_LINK_BUDGET_SMALL + (unsigned)TPP_LINK_BUDGET_SECURITY,
                        "the small-device state is over the budget of spec.md section 13 (TPP_LINK_BUDGET_SMALL)");
 #endif
 #endif
