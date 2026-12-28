@@ -179,6 +179,11 @@ int tpp_can_udp_fd(const tpp_can *c) {
     return s == NULL ? -1 : s->fd;
 }
 
+uint32_t tpp_can_udp_pending(const tpp_can *c) {
+    const state *s = c == NULL ? NULL : st_of(c);
+    return s == NULL ? 0u : s->count;
+}
+
 uint16_t tpp_can_udp_port(const tpp_can *c) {
     struct sockaddr_in a;
     socklen_t n = (socklen_t)sizeof a;

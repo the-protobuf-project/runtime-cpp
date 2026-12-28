@@ -66,7 +66,7 @@ fi
 # The Go packages the peer binary is built from, relative to the Go module folder. Obtained once, there, with
 #   go list -deps ./cmd/linkpeer | sed -n 's|^github.com/the-protobuf-project/runtime-go/link/||p' | sort -u
 # A new dependency of the peer (another package in that list) MUST be added to go_packages, or a change in it will not make the binary count as stale.
-go_packages="cmd/linkpeer internal/peer core wire"
+go_packages="cmd/linkpeer internal/peer core wire can can/isotp"
 # The Rust folders of the peer, relative to the Cargo workspace folder: the binary, the core, the wire and the files of the library itself (error.rs, lib.rs).
 # The peer uses link::core and link::error only. A new module it uses MUST be added here.
 rust_dirs="link/src/bin/linkpeer link/src/core link/src/wire link/src"
@@ -145,6 +145,13 @@ rc=$?
 echo "$out" | cut -c1-600
 if [ "$rc" -ne 0 ] || ! echo "$out" | grep -q '^all checks passed'; then
   echo "TEST FAILED: the run did not end with 'all checks passed' (exit $rc)"
+  exit 1
+fi
+# Over CAN frames (--can, --can-script) every C peer prints its counters of the binding on stderr; a bad frame, an N_As or an N_Ar is no loss of a datagram, so none may be there.
+# (The other counters can move with a lost datagram: N_Bs, N_Cr, CAN_RX_FULL after a repeat, FC_ABORT. The Go peer prints none.)
+bad=$(echo "$out" | grep '^can-counters ' | grep -v ' bad_frame 0 .* n_as 0 n_ar 0 ' || true)
+if [ -n "$bad" ]; then
+  echo "TEST FAILED: a C peer counted a bad frame, an N_As or an N_Ar over CAN frames: $bad"
   exit 1
 fi
 if [ "$mode" = equal ]; then

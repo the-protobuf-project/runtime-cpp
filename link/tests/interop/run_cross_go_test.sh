@@ -16,7 +16,7 @@ chmod +x "$tmp/interop"
 
 src="$tmp/runtime-go/link" # the Go module folder the peer is built from
 bin="$src/linkpeer"
-inputs="go.mod go.sum cmd/linkpeer/main.go internal/peer/peer.go core/core.go wire/wire.go"
+inputs="go.mod go.sum cmd/linkpeer/main.go internal/peer/peer.go core/core.go wire/wire.go can/can.go can/isotp/isotp.go"
 # Not inputs of the binary: a test file, a package the peer does not import (the program layer and the transports), a file in a subfolder of an input.
 not_input="core/core_test.go link.go transport/transport.go udp/udp.go internal/vec/vec.go core/testdata/gen.go"
 mkdir -p "$src"

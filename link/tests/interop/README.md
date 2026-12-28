@@ -36,7 +36,7 @@ with the stamp. A build with a warm Bazel cache that leaves an old jar is fresh 
 |---|---|---|---|
 | Go (`g` in `run_cross.sh`, tests `*_cg_test` and `*_gc_test`, `go_tests.bzl`, and in `stream_tests.bzl`) | `cd ../runtime-go/link && go build -o linkpeer ./cmd/linkpeer` | `TPP_INTEROP_GO` only: `--test_env=TPP_INTEROP_GO=PATH` | Variable unset (the default) or `skip`: one SKIPPED line, exit 0, nothing run, counts for nothing |
 
-With the variable set, a missing binary fails the test and prints the go build command. A binary older than the newest non-test `.go` file of the packages it is built from (`go_packages` of `run_cross.sh`: `cmd/linkpeer`, `internal/peer`, `core`, `wire`)
+With the variable set, a missing binary fails the test and prints the go build command. A binary older than the newest non-test `.go` file of the packages it is built from (`go_packages` of `run_cross.sh`: `cmd/linkpeer`, `internal/peer`, `core`, `wire`, and `can` and `can/isotp` for the CAN mode)
 or than `go.mod` or `go.sum` fails it, naming that file; the Go module folder is `TPP_GO_SOURCES` (set, even empty, means exactly that folder), else the nearest parent folder of the binary with `go.mod` and `cmd/linkpeer`;
 with neither, one line says that freshness was not checked. A new dependency of the peer must be added to `go_packages` (the command to list them is in `run_cross.sh`). The Go peer has no `--bad`: its real-time tests run with `--profile none`.
 `run_cross_go_test.sh` tests these outcomes on temporary folders. The trace equality tests (`lockstep_equal_*`) run without restarts and not on the harsh link: the order of the completions of one session loss and of the
@@ -76,7 +76,7 @@ The tests (`sec_tests.bzl`, `run_sec.sh`; the key of the tests is a fixed value 
 - `lockstep_wrong_key_sec_test`, `lockstep_one_side_off_sec_test`: a lockstep run with a wrong key or one side off must fail the way a failed check does (nothing opens, the run hangs to its bound).
 - Without `TPP_MBEDTLS_DIR` one test (`sec_skipped_test`) prints one SKIPPED line; without the option the tests are incompatible and Bazel skips them.
 
-A Go, Rust or Kotlin peer follows by taking the three options, printing the event lines above, and passing the same runs. The real-time profile (`--udp`) does not take the options.
+A Go, Rust or Kotlin peer follows by taking the three options, printing the event lines above, and passing the same runs. The real-time profile (`--udp`, `--can-udp`) of the C peer takes `--key` and `--key-id` (before `--udp` or `--can-udp`; not `--wrong-key`); the Go peer's real-time profile does not, so the protected runs over CAN frames are two C peers.
 
 ### Protected peers of different languages
 
@@ -87,3 +87,17 @@ A Go, Rust or Kotlin peer follows by taking the three options, printing the even
 (a missing Kotlin jar fails, as before; `TPP_INTEROP_KOTLIN=skip` skips); a missing or stale binary fails and prints its build command. The Kotlin peer takes the options since runtime-kotlin commit 59a2bb5: the pairings with it run only with a jar built after that.
 Not run: protected runs over UDP, trace equality of protected peers (the keys of each handshake are drawn at random), the runs of `lockstep_*_wrong_key` and `lockstep_*_one_side_off` (they must fail) with a peer of another language, and the Kotlin peer with itself.
 
+## CAN frames
+
+The CAN binding (spec.md 4.8, `link/drivers/can`) runs between peers over the test-only UDP frame port (`link/platforms/stacks/can/udp`): one CAN frame in each datagram on 127.0.0.1. Nothing here touches a bus or a controller.
+
+| Where | What |
+|---|---|
+| Peer | `peer [--key HEX64 [--key-id N]] --can-udp LOCAL PEER [--fd]`, as `linkpeer --can-udp` of the Go peer. The init line takes FLAGS 5 (anything else: `err init failed: FLAGS must be 5 over CAN frames`); UNIT is the unit size U (24 to 65535) and max_packet is U - 4. Role A sends on 0x100 and receives on 0x101, role B the other way round. Classic frames carry 8 bytes; `--fd` is CAN FD with 64 bytes and the bit rate switch. BS 0, STmin 0, hand-over H 1. There is no `--bad`: the link is the plain loopback. The C peer makes its link with `tpp_link_can_connect` and steps the conn. |
+| Counters | The C peer prints its counters of the binding on **stderr** at quit: `can-counters bad_frame N unexpected N seq N rx_full N n_as N n_ar N n_bs N n_cr N rx_overrun N fc_abort N`. They are not lines of the protocol (the orchestrator fails on a line outside the grammar). The Go peer prints none. |
+| Orchestrator | `interop --can [--fd] [--seeds N] [--messages M] [--mtu N]`: the soak traffic in real time, FLAGS 5, unit 244 unless `--mtu`, `--profile none`. `interop --can-script [--fd]`: a scripted run, a session, an acknowledged publish each way, a best-effort publish (checked as sent), a call, a ping, a message of 4,500 bytes each way and a call of 4,500 bytes each way with a reply of 4,500 bytes (`run_can.cc`). |
+| Tests | `can_tests.bzl`: `can_script_{classic,fd}_{cc,cg,gc}_test`, `can_soak_{classic,fd}_{cc,cg,gc}_test` and, with `--//link:security=true` and the Mbed TLS folder, `can_script_sec_cc_test` and `can_soak_sec_cc_test`; `peer_can_grammar_test`. The Go peer is found as for the other runs (`TPP_INTEROP_GO`: unset prints one SKIPPED line and passes; missing or stale fails and names the build command). |
+
+What a test may assert: a UDP datagram can be lost under load (Link repairs the unit, as it does a lost frame), so a run may show `n_bs`, `n_cr`, `fc_abort` or `rx_full` counts and Link retransmits, and the tests do not ask for none. `run_cross.sh` asks that every C peer's `bad_frame`, `n_as` and `n_ar` are 0
+(a bad frame is a frame that was on the bus and was wrong, and an N_As or N_Ar is a port that did not take or confirm a frame: none of these is the loss of a datagram), and the orchestrator asks for the ledger of the soak (every message once, in order) and for each step of the script within 20 s.
+A stream of items (`--streams`) is lockstep only, in the C and the Go peer: the stream of the CAN runs is the soak traffic. The Go peer's real-time profile has no `--key`, so the protected pair is C with C.

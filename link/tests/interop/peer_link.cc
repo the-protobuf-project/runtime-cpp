@@ -29,8 +29,14 @@ std::string CountersLine(const tpp_link_counters& k) {
   return out;
 }
 
-PeerLink::~PeerLink() {
-  if (link_ != nullptr) (void)tpp_link_deinit(link_);
+PeerLink::~PeerLink() { Release(); }
+
+void PeerLink::Release() {
+  if (link_ != nullptr) {
+    if (factory_.release) factory_.release();
+    else (void)tpp_link_deinit(link_);
+  }
+  link_ = nullptr;
 }
 
 void PeerLink::Fill(const LinkSetup& s, tpp_link_config* cfg) {
@@ -84,8 +90,7 @@ std::int32_t PeerLink::Init(const LinkSetup& s) {
 }
 
 std::int32_t PeerLink::Build() {
-  if (link_ != nullptr) (void)tpp_link_deinit(link_);
-  link_ = nullptr;
+  Release();
   refs_.clear();
   Fill(setup_, &cfg_);
   const std::uint32_t size = tpp_link_state_size(&cfg_);
@@ -93,9 +98,9 @@ std::int32_t PeerLink::Build() {
   mem_.assign(size / 8U + 2U, 0U);
   const std::uint32_t wire = tpp_link_wire_unit_size(&cfg_);
   tx_.assign(wire > 2048U ? wire : 2048U, 0U);
-  std::int32_t rc = tpp_link_init(mem_.data(), size, &cfg_, &link_);
+  std::int32_t rc = factory_.make ? factory_.make(cfg_, &link_) : tpp_link_init(mem_.data(), size, &cfg_, &link_);
   if (rc == TPP_LINK_OK && security.on) rc = EnableSecurity(link_, security, cfg_.max_packet, &sec_scratch_);
-  if (rc != TPP_LINK_OK && link_ != nullptr) (void)tpp_link_deinit(link_), link_ = nullptr;  // a link that was asked to be protected and is not never runs
+  if (rc != TPP_LINK_OK && link_ != nullptr) Release();  // a link that was asked to be protected and is not never runs
   return rc;
 }
 

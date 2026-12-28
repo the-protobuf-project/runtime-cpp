@@ -24,6 +24,9 @@ extern "C" {
 /** The descriptor of the socket of an open port (to poll it); -1 for a closed one. */
 int tpp_can_udp_fd(const tpp_can *c);
 
+/** The number of SENT events that wait for tpp_can_next (frames written whose event was not taken): a loop that has some can go on at once, with no wait. 0 for a closed port. */
+uint32_t tpp_can_udp_pending(const tpp_can *c);
+
 /** The local UDP port of an open port (useful when it was opened with port 0); 0 for a closed one. */
 uint16_t tpp_can_udp_port(const tpp_can *c);
 

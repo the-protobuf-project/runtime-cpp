@@ -236,6 +236,14 @@ of its file, and none was run against a transceiver, a bus or another node.
 | Zephyr CAN | [`stacks/can/zephyr/can.c`](stacks/can/zephyr/can.c) | Never compiled: the Zephyr tree under `.toolchains` has no generated `autoconf.h` and no devicetree output for a board, so there is nothing to compile it against. Written by reading `zephyr/drivers/can.h`. | Only one RX filter; `tpp_can_abort` is stop and start. |
 | Linux SocketCAN | [`stacks/can/socketcan/socketcan.c`](stacks/can/socketcan/socketcan.c) | Never compiled: the machine that wrote it is not Linux and has no `linux/can.h`. Written from the documentation of SocketCAN. | A frame is reported sent when the kernel takes it; a loss in the receive queue is not seen; the interface needs `restart-ms` for bus-off recovery. |
 
+#### The UDP frame port (test only)
+
+[`stacks/can/udp`](stacks/can/udp) is a fourth port, and it is **run**: each CAN frame in one UDP datagram between two sockets on 127.0.0.1, so that two programs, a C link and a Go link, can share a session over CAN
+frames with no bus (the same port as `link/can` UDP of runtime-go; the bytes are in [`udp.h`](stacks/can/udp/udp.h)). It says "test only" and no device speaks it. A datagram is the 4-byte big-endian identifier, a flags byte
+(EXT, FD, BRS), the length and the data (6 + n bytes); a datagram that is no frame is dropped without a word and is not counted as CAN_BAD_FRAME. There is no arbitration, no ACK and no error state: the port is always
+error-active and its caps are FD and FIFO; a frame is sent when its datagram is written; the socket buffers are 1 MiB. The name is `127.0.0.1:L,127.0.0.1:P` (an optional `udp:` before it). The loopback can lose a datagram under
+load: the binding repairs it as it does a lost frame, so a test over this port does not ask for a run with no repair (`link/tests/interop/README.md`, "CAN frames"). `bazelisk test //link/platforms/stacks/can/udp/...` runs its codec and port tests.
+
 ### The MQTT ports
 
 The MQTT driver ([`drivers/mqtt`](../drivers/mqtt), [`docs/mqtt.md`](../../docs/mqtt.md)) runs over the minimal client of [`stacks/mqtt/client`](stacks/mqtt/client) (plain TCP, no TLS, an IPv4 address) against a broker program on 127.0.0.1; that is

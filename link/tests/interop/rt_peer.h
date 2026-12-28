@@ -14,11 +14,13 @@
 #include "link/tests/interop/peer_parse.h"
 #include "link/drivers/shared/pump.h"
 #include "link/tests/soak/profile.h"
+#include "link/drivers/can/can.h"
 #include "link/drivers/udp/udp.h"
+#include "link/platforms/stacks/can/udp/udp.h"
 
 namespace tpp_interop {
 
-/// What "peer [--fault F] --udp LOCAL_PORT PEER_PORT [--bad PROFILE]" was given.
+/// What "peer [--fault F] [--key HEX64 [--key-id N]] --udp LOCAL_PORT PEER_PORT [--bad PROFILE]" or "... --can-udp LOCAL_PORT PEER_PORT [--fd]" was given.
 struct RtArgs {
   /// The port this peer binds and the port of the other peer (both on 127.0.0.1).
   std::uint32_t local = 0, peer = 0;
@@ -26,6 +28,10 @@ struct RtArgs {
   const tpp_soak::Profile* bad = nullptr;
   /// The fault to inject (the tests that must fail).
   Fault fault = Fault::kNone;
+  /// True with --can-udp: the units cross as CAN frames, one in each datagram (the CAN binding over the test-only UDP frame port); fd: --fd, CAN FD frames of 64 bytes with the bit rate switch.
+  bool can = false, fd = false;
+  /// The protection (--key, --key-id): a required side with that pre-shared key.
+  PeerSecurity sec;
 };
 
 /// What a waiting command is.
@@ -74,6 +80,14 @@ class RtPeer {
   bool Queued(std::uint32_t tag) const;
   /// Waits for stdin, the socket or the next timer, reads commands; true after quit or the end of stdin.
   bool Wait();
+  /// The CAN mode (rt_can.cc): checks FLAGS (5), then makes the link with the CAN driver's factory over the UDP frame port; false with a message on stdout.
+  bool InitCan(const LinkSetup& s);
+  /// One round of the application loop in the CAN mode: steps the conn while the port still has frames to confirm (a frame goes out in each step); true when it stopped before it was done.
+  bool StepCan();
+  /// The descriptor that a wait watches: the UDP socket, or the socket of the frame port; -1 before init.
+  int Fd() const;
+  /// Prints the counters of the CAN binding on stderr (not on stdout: the grammar of the lines there has no place for them).
+  void PrintCanCounters() const;
 
   /// The arguments.
   RtArgs a_;
@@ -104,6 +118,18 @@ class RtPeer {
   /// The commands that wait for the link, first come first served: one queue per channel (0 = ping, 1..6 = the channel, 7 = cancel and
   /// reply, which do not hold up one another).
   std::deque<Waiting> lane_[8];
+  /// The CAN mode: the conn of the driver, the frame port, the state of the link and its buffer, and the memory of the conn.
+  tpp_link_conn conn_ = {};
+  /// The frame port (UDP, test only).
+  tpp_can port_ = {};
+  /// The state of the CAN link.
+  tpp_link_can_state can_ = {};
+  /// The buffer of the CAN link, and the memory of the conn (8-byte units).
+  std::vector<std::uint8_t> can_buf_;
+  /// The memory of the conn.
+  std::vector<std::uint64_t> conn_mem_;
+  /// True when the last round of the CAN mode did not finish: the next wait does not sleep.
+  bool more_ = false;
   /// Sessions lost at the last round (the replies that wait are void when it grows).
   std::uint32_t lost_seen_ = 0;
 };

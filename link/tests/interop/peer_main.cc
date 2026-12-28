@@ -41,7 +41,7 @@ bool SecOption(int argc, char** argv, int* i, SecOptions* o) {
 
 int main(int argc, char** argv) {
   for (int i = 1; i < argc; ++i) {
-    if (std::strcmp(argv[i], "--udp") == 0) return tpp_interop::RunUdpPeer(argc, argv);
+    if (std::strcmp(argv[i], "--udp") == 0 || std::strcmp(argv[i], "--can-udp") == 0) return tpp_interop::RunUdpPeer(argc, argv);
   }
   tpp_interop::Fault fault = tpp_interop::Fault::kNone;
   SecOptions so;
