@@ -104,6 +104,8 @@ std::uint64_t DeviceService::next() const {
   const std::uint64_t now = runner_->now();
   if (!began_ || look_again_ || faulty() != parts_told_ || runner_->dropped_posts() != drops_told_) return now;
   const std::uint64_t store_at = store_failures() != store_told_ ? std::max(store_quiet_, now) : UINT64_MAX;
+  const bool waiting = started_waiting_ || parts_waiting_ != 0 || overload_waiting_ || store_waiting_ || pins_waiting_ != 0;
+  if (open_ && retry_at_ == UINT64_MAX && waiting) return now;  // the session opened, or has room again, after this round: an event must not wait for the host to speak
   if (open_ && retry_at_ == UINT64_MAX && settings_ != nullptr && settings_->changed() != 0) return now;  // a change that was not told yet
   if (ping_at_ == UINT64_MAX && open_ && desk_.away_from_safe()) return now;  // a handler has just driven a pin: the next round starts the PING
   const std::uint64_t clock_at = settings_ != nullptr ? settings_->clock_due() : UINT64_MAX;
