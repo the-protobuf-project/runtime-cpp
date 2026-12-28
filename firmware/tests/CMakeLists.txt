@@ -61,7 +61,7 @@ foreach(t close_test refused_wiring_test early_session_test drop_test pads_test 
   tpp_firmware_test(${t})
 endforeach()
 
-foreach(t colour_test fade_test glow_test number_test peer_test)  # colours, smooth changes of them, and a peer that goes silent
+foreach(t colour_test colour_wheel_test fade_test glow_test number_test peer_test)  # colours, smooth changes of them, and a peer that goes silent
   tpp_firmware_test(${t})
 endforeach()
 
