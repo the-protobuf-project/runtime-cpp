@@ -111,6 +111,12 @@ int32_t tpp_link_mqtt_host_start(const tpp_link_mqtt_options *options);
 /** The link of a host to one device (in its list when it has one); closing the conn ends this link and keeps the connection. INVALID_ARGUMENT, WOULD_BLOCK (the table is full), BAD_STATE (the device has a link). */
 int32_t tpp_link_mqtt_host_link(tpp_link_conn *conn, tpp_link_mqtt_link *link, tpp_link_mqtt_net *net, const char *device_id, const tpp_link_config *config, void *memory, uint32_t memory_len);
 
+/** One pass of the host's connection (the attempts, the events, the PUBACKs): the loop of a host calls it when the host has no link yet (a host without a list waits for the first unit of a device, which only this pass reads); the links pass it too, so it is harmless with them. */
+void tpp_link_mqtt_host_pump(tpp_link_mqtt_net *net);
+
+/** Sleeps until the port may have an event, the time of the next attempt, or until_ms (UINT64_MAX: for ever), as the wait of a conn does, for a host with no link; the code of the port. */
+int32_t tpp_link_mqtt_host_wait(tpp_link_mqtt_net *net, uint64_t until_ms);
+
 /** Ends the connection of a host with a DISCONNECT of reason 0; its links go down and stay down. */
 void tpp_link_mqtt_host_stop(tpp_link_mqtt_net *net);
 

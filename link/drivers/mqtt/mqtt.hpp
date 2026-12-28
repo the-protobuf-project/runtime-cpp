@@ -115,6 +115,12 @@ Status Start(Host<Links, Unit, Slots>& memory, const tpp_mqtt_ops& port, const O
   return Status::from_c(tpp_link_mqtt_host_start(&c));
 }
 
+/** One pass of the connection of a host: call it from the loop of a host that has no link yet (mqtt::Link makes them; with links their pumps do it). */
+template <std::uint32_t Links, std::uint32_t Unit, std::uint32_t Slots>
+void Pump(Host<Links, Unit, Slots>& memory) {
+  tpp_link_mqtt_host_pump(&memory.net);
+}
+
 /** The link of a started host to one device; closing the Connection ends the link and keeps the connection. InvalidArgument, WouldBlock (the table is full) or BadState. */
 template <Limits L, std::uint32_t Links, std::uint32_t Unit, std::uint32_t Slots>
 Result<Connection> Link(Storage<L>& storage, Host<Links, Unit, Slots>& memory, const char* device_id, const Config& config) {

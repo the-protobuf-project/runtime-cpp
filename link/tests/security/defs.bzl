@@ -39,7 +39,7 @@ def security_provider(name):
         hdrs = ["provider/provider.h"],
         copts = ["-w", "-std=" + C_STD, "-DMBEDTLS_CONFIG_FILE=\\\"tpp_mbedtls_config.h\\\""],
         includes = ["provider"],
-        visibility = ["//link/tests/cpp:__pkg__", "//link/tests/interop:__pkg__"],
+        visibility = ["//link/drivers/mqtt:__pkg__", "//link/tests/cpp:__pkg__", "//link/tests/interop:__pkg__"],
         deps = [":mbedtls_config", ":mbedtls_lib", "//link:headers"],
     )
 

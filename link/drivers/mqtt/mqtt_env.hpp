@@ -15,6 +15,9 @@
 
 namespace mqtt_test {
 
+/// The address of the broker, or of a relay, on a port.
+inline std::string Addr(int p) { return "127.0.0.1:" + std::to_string(p); }
+
 /// A test with a broker on 127.0.0.1: the test starts it with the switches it wants.
 class Mq : public ::testing::Test {
  protected:
@@ -31,8 +34,6 @@ class Mq : public ::testing::Test {
   }
   /// Starts the broker with the switches; true when it listens.
   bool StartBroker(const std::vector<std::string>& flags = {}) { return broker.Start(port, flags); }
-  /// The address of the broker, or of a relay.
-  static std::string Addr(int p) { return "127.0.0.1:" + std::to_string(p); }
   /// The port of the broker, and the broker.
   int port = 0;
   /// The broker program.

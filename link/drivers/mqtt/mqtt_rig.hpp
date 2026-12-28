@@ -31,8 +31,8 @@ struct ClientBox {
 
 /// What the tests change in the options: the sizes and the waits of a node.
 struct Settings {
-  /// C, the in-flight limit asked, the entries of the ring and the shortest and longest wait between attempts.
-  std::uint32_t unit = 1000, inflight = 16, slots = 8, wait_min = 50, wait_max = 400;
+  /// C, the in-flight limit asked, the entries of the ring (the test broker does not hold back what a client's Receive Maximum forbids, so the ring holds more than the peer's in-flight limit) and the shortest and longest wait between attempts.
+  std::uint32_t unit = 1000, inflight = 16, slots = 32, wait_min = 50, wait_max = 400;
   /// The prefix of the topics (null: the default).
   const char* prefix = nullptr;
 };

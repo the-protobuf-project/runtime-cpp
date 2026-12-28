@@ -66,14 +66,16 @@ static int32_t events(void *slot, tpp_link_conn_event *ev) {
     return 0;
 }
 
-static int32_t wait_hook(void *slot, uint64_t until_ms) {
-    tpp_link_mqtt_net *net = link_of(slot)->net;
-    const tpp_mqtt_ops *p;
-    if (net == NULL) return TPP_LINK_E_BAD_STATE;
-    p = net->port;
+int32_t tpp_link_mqtt_net_wait(tpp_link_mqtt_net *net, uint64_t until_ms) {
+    const tpp_mqtt_ops *p = net->port;
     if (net->state == TPP_MQTT_NET_IDLE) until_ms = 0u; /* an attempt is due now */
     if (net->state == TPP_MQTT_NET_WAIT && net->retry_at_ms < until_ms) until_ms = net->retry_at_ms;
     return p->wait(p->user, until_ms);
+}
+
+static int32_t wait_hook(void *slot, uint64_t until_ms) {
+    tpp_link_mqtt_net *net = link_of(slot)->net;
+    return net == NULL ? TPP_LINK_E_BAD_STATE : tpp_link_mqtt_net_wait(net, until_ms);
 }
 
 static int32_t wake_hook(void *slot) {

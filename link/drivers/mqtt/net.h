@@ -29,6 +29,9 @@ extern "C" {
 /** Checks the options and fills net: for a device (device_id not NULL, which is also the default client identifier) with its table of one link, else for a host. Connect (options->connack NULL) waits for the first pass. INVALID_ARGUMENT, BUFFER_TOO_SMALL. */
 int32_t tpp_link_mqtt_net_init(tpp_link_mqtt_net *net, const tpp_link_mqtt_options *o, const char *device_id);
 
+/** The wait of the net: until until_ms, or the time of the next attempt, or at once when an attempt is due; the code of the port. */
+int32_t tpp_link_mqtt_net_wait(tpp_link_mqtt_net *net, uint64_t until_ms);
+
 /** Sends the SUBSCRIBEs that are not sent: a device's to-device topic, a listed device's from-device topic for each device of a host's list, or the wildcard. OK (also when the port said WOULD_BLOCK), or the port's error. */
 int32_t tpp_link_mqtt_subscribe_all(tpp_link_mqtt_net *net);
 

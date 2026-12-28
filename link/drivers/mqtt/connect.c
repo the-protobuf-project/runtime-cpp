@@ -75,6 +75,14 @@ int32_t tpp_link_mqtt_host_link(tpp_link_conn *conn, tpp_link_mqtt_link *link, t
     return net == NULL ? TPP_LINK_E_INVALID_ARGUMENT : make(conn, NULL, net, link, id, c, m, n);
 }
 
+void tpp_link_mqtt_host_pump(tpp_link_mqtt_net *net) {
+    if (net != NULL && !net->device) tpp_link_mqtt_net_pass(net);
+}
+
+int32_t tpp_link_mqtt_host_wait(tpp_link_mqtt_net *net, uint64_t until_ms) {
+    return net == NULL || net->device ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_mqtt_net_wait(net, until_ms);
+}
+
 void tpp_link_mqtt_host_stop(tpp_link_mqtt_net *net) {
     if (net == NULL || net->device || net->state == TPP_MQTT_NET_STOPPED) return;
     if (net->state != TPP_MQTT_NET_IDLE && net->state != TPP_MQTT_NET_WAIT) net->port->disconnect(net->port->user, 0u);

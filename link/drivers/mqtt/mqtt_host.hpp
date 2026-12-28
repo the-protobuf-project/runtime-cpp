@@ -66,6 +66,7 @@ class Host {
   bool auto_start = true;
   /// Steps every link; links made during the step wait for the next.
   void Step() {
+    tpp_link_mqtt_host_pump(&net);  // a host with no link yet is passed by nobody else
     for (size_t i = 0; i < peers.size(); i++) peers[i]->Step();
   }
   /// Ends the connection with a DISCONNECT 0x00 and closes the links.

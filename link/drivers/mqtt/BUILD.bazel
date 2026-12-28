@@ -1,5 +1,6 @@
 """The MQTT 5 binding (spec.md section 4.7): the pure rules, the driver over an MQTT client port, and their tests. See docs/mqtt.md."""
 
+load("@mbedtls//:defs.bzl", "AVAILABLE")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
@@ -145,5 +146,27 @@ cc_library(
         ],
         deps = [":rig"],
     )
-    for name in ["broker_session"]
+    for name in [
+        "broker_host",
+        "broker_limits",
+        "broker_load",
+        "broker_session",
+    ]
 ]
+
+# The protected session: needs the host test provider (the Mbed TLS folder of user.bazelrc) and the core built with --//link:security=true; without them it runs the control only.
+tpp_cc_test(
+    name = "broker_secure_test",
+    size = "medium",
+    srcs = ["broker_secure_test.cc"],
+    linkopts = ["-pthread"],
+    local_defines = ["TPP_MQTT_PROVIDER=1"] if AVAILABLE else [],
+    tags = [
+        "external",
+        "local",
+    ],
+    deps = [":rig"] + (select({
+        "//link:security_off": [],
+        "//conditions:default": ["//link/tests/security:provider"],
+    }) if AVAILABLE else []),
+)
