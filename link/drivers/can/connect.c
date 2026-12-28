@@ -17,29 +17,9 @@ static tpp_link_can_state *state_of(void *slot) {
     return st;
 }
 
-static int32_t send_unit(void *user, const uint8_t *unit, uint32_t len) {
-    tpp_link_can_state *st = state_of(user);
-    tpp_can_drv_pass(st);
-    if (len == 0u || len > st->unit) return TPP_LINK_E_INVALID_ARGUMENT;
-    if (!st->up) return TPP_LINK_E_BAD_STATE;
-    if (!tpp_isotp_tx_idle(&st->tx)) return TPP_LINK_E_WOULD_BLOCK;
-    memcpy(st->txbuf, unit, len);
-    const int32_t rc = tpp_isotp_tx_start(&st->tx, st->txbuf, len);
-    tpp_can_drv_pass(st);
-    return rc;
-}
+static int32_t send_unit(void *user, const uint8_t *unit, uint32_t len) { return tpp_can_drv_offer(state_of(user), unit, len); }
 
-static int32_t receive_unit(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
-    tpp_link_can_state *st = state_of(user);
-    tpp_can_drv_pass(st);
-    *len = 0;
-    if (st->pend_len == 0u) return TPP_LINK_OK;
-    if (cap < st->pend_len) return TPP_LINK_E_BUFFER_TOO_SMALL;
-    memcpy(buf, st->rxbuf, st->pend_len);
-    *len = st->pend_len;
-    st->pend_len = 0;
-    return TPP_LINK_OK;
-}
+static int32_t receive_unit(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) { return tpp_can_drv_take(state_of(user), buf, cap, len); }
 
 static int32_t events(void *slot, tpp_link_conn_event *ev) {
     tpp_link_can_state *st = state_of(slot);

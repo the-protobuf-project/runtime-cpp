@@ -153,6 +153,28 @@ void tpp_can_drv_pass(tpp_link_can_state *st) {
     to_port(st, now);
 }
 
+int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t len) {
+    tpp_can_drv_pass(st);
+    if (len == 0u || len > st->unit) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (!st->up) return TPP_LINK_E_BAD_STATE;
+    if (!tpp_isotp_tx_idle(&st->tx)) return TPP_LINK_E_WOULD_BLOCK;
+    memcpy(st->txbuf, unit, len);
+    const int32_t rc = tpp_isotp_tx_start(&st->tx, st->txbuf, len);
+    tpp_can_drv_pass(st);
+    return rc;
+}
+
+int32_t tpp_can_drv_take(tpp_link_can_state *st, uint8_t *buf, uint32_t cap, uint32_t *len) {
+    tpp_can_drv_pass(st);
+    *len = 0;
+    if (st->pend_len == 0u) return TPP_LINK_OK;
+    if (cap < st->pend_len) return TPP_LINK_E_BUFFER_TOO_SMALL;
+    memcpy(buf, st->rxbuf, st->pend_len);
+    *len = st->pend_len;
+    st->pend_len = 0;
+    return TPP_LINK_OK;
+}
+
 uint64_t tpp_can_drv_due(const tpp_link_can_state *st) {
     uint64_t t = tpp_isotp_tx_due(&st->tx);
     if (st->recover_at_ms < t) t = st->recover_at_ms;
