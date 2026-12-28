@@ -13,17 +13,32 @@ pub struct Table {
     pub max_message: u32,
 }
 
+/// What of a method is a stream.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// One request, one answer.
+    Unary,
+    /// One request, a stream of answers.
+    ReplyStream,
+    /// A stream of requests, one answer.
+    RequestStream,
+    /// Streams in both directions.
+    BothStreams,
+}
+
 /// One method of the device.
 #[derive(Debug, Clone, Copy)]
 pub struct Method {
     /// The full name in the proto, such as `led.v1.LedService.SwitchLed`.
     pub name: &'static str,
+    /// What of it is a stream.
+    pub kind: Kind,
     /// Its id on the link.
     pub id: u32,
     /// Its channel.
     pub channel: u32,
-    /// The longest time in milliseconds that the device may take.
+    /// The longest time in milliseconds that the device may take for one answer. A stream may last as long as Link allows, 34 minutes.
     pub deadline_ms: u32,
-    /// The most bytes that a request has.
+    /// The most bytes that a request has, or one item of a stream of requests.
     pub max_request: usize,
 }

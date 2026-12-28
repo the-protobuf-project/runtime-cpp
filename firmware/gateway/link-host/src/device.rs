@@ -6,9 +6,11 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{Builder, JoinHandle};
 use std::time::{Duration, Instant};
 
-use tokio::sync::oneshot;
+use tokio::sync::mpsc;
 
+use crate::answers::Answers;
 use crate::failure::Failure;
+use crate::flight::Push;
 use crate::port::Port;
 use crate::table::{Method, Table};
 use crate::thread::{Ask, Job, run};
@@ -45,15 +47,37 @@ impl Device {
     /// # Errors
     /// The failure of the device as it is, or `UNAVAILABLE` when the device is not there.
     pub async fn call(&self, method: &'static Method, request: Vec<u8>, patience: Option<Duration>) -> Result<Vec<u8>, Failure> {
+        self.start(method, request, None, patience)?.last().await
+    }
+
+    /// Starts a call with a stream of answers and one encoded request. What `call` says holds here too, but the time is that of the whole stream: 34 minutes without patience.
+    /// The device sends as fast as the answers are taken, and at most five are kept here. Dropping the answers cancels the call.
+    ///
+    /// # Errors
+    /// When the request is too long. Every other failure is the last thing that the answers give.
+    pub fn answers(&self, method: &'static Method, request: Vec<u8>, patience: Option<Duration>) -> Result<Answers, Failure> {
+        self.start(method, request, None, patience)
+    }
+
+    /// Starts a call with a stream of requests. They are taken from the channel as fast as the device takes them; `Push::End` ends them. The answers are those of
+    /// `answers`, or one, which `Answers::last` waits for.
+    ///
+    /// # Errors
+    /// When the device was closed.
+    pub fn requests(&self, method: &'static Method, items: mpsc::Receiver<Push>, patience: Option<Duration>) -> Result<Answers, Failure> {
+        self.start(method, Vec::new(), Some(items), patience)
+    }
+
+    /// Hands a call to the thread.
+    fn start(&self, method: &'static Method, request: Vec<u8>, items: Option<mpsc::Receiver<Push>>, patience: Option<Duration>) -> Result<Answers, Failure> {
         if request.len() > method.max_request {
-            let message = format!("the request has {} bytes; {} takes at most {}", request.len(), method.name, method.max_request);
-            return Err(Failure::new(Failure::INVALID_ARGUMENT, message));
+            return Err(Failure::too_long(method));
         }
-        let (answer, answered) = oneshot::channel();
+        let (answer, answers) = mpsc::channel(1);
         let arrived = Instant::now();
         let until = patience.and_then(|time| arrived.checked_add(time));
-        self.inner.asks.send(Ask::Call(Job { method, request, arrived, until, answer })).map_err(|_| Failure::gone())?;
-        answered.await.unwrap_or_else(|_| Err(Failure::gone()))
+        self.inner.asks.send(Ask::Call(Job { method, request, items, arrived, until, answer })).map_err(|_| Failure::gone())?;
+        Ok(Answers::new(answers))
     }
 
     /// Says goodbye to the device, closes the port and waits until that is done. Calls that are still open end with `UNAVAILABLE`.

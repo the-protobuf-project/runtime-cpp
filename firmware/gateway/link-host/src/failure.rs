@@ -1,6 +1,8 @@
 //! How a call failed.
 use std::fmt;
 
+use crate::table::Method;
+
 /// A failed call: the number of `google.rpc.Code`, which gRPC and Link share, and a sentence for a person.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Failure {
@@ -36,6 +38,16 @@ impl Failure {
     /// The device that is not there.
     pub(crate) fn gone() -> Failure {
         Failure::new(Failure::UNAVAILABLE, "the device is not there")
+    }
+
+    /// A request, or an item of a stream of requests, that has more bytes than the method takes.
+    pub(crate) fn too_long(method: &Method) -> Failure {
+        Failure::new(Failure::INVALID_ARGUMENT, format!("{} takes at most {} bytes in a request", method.name, method.max_request))
+    }
+
+    /// What Link did not take, for a reason that should not happen.
+    pub(crate) fn unsent(code: i32) -> Failure {
+        Failure::new(Failure::INTERNAL, format!("the call could not be sent: Link says {code}"))
     }
 
     /// What the device or the link ended a call with; the number stays as it is.

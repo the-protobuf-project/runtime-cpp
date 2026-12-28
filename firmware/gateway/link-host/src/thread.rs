@@ -1,22 +1,24 @@
-//! The thread that owns the link: Link has no locks, so nobody else touches it. It takes the calls from a channel and makes them one after the other.
+//! The thread that owns the link: Link has no locks, so nobody else touches it. It takes the calls from a channel and makes them.
 use std::collections::VecDeque;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
-use tokio::sync::oneshot;
+use tokio::sync::mpsc;
 
 use crate::failure::Failure;
+use crate::flight::{Flight, Part, Push};
+use crate::line::Line;
 use crate::port::{LOOK_MS, Port};
 use crate::sys;
-use crate::table::Method;
+use crate::table::{Kind, Method};
 
 /// How long a call waits for a session, in milliseconds.
 const SESSION_WAIT_MS: u64 = 3000;
 /// The most calls that wait for their turn.
 const MOST_WAITING: usize = 64;
 
-/// How a call ends: the bytes of the answer or a failure.
-pub(crate) type Answer = Result<Vec<u8>, Failure>;
+/// The most streams at a time. A device with room for fewer calls says so itself.
+const MOST_STREAMS: usize = 3;
 
 /// What the thread is asked for.
 pub(crate) enum Ask {
@@ -29,24 +31,26 @@ pub(crate) enum Ask {
 /// A call that somebody waits for. Whoever drops the other end of answer has given it up.
 pub(crate) struct Job {
     pub(crate) method: &'static Method,
+    /// The request; empty when the requests are a stream.
     pub(crate) request: Vec<u8>,
+    pub(crate) items: Option<mpsc::Receiver<Push>>,
     pub(crate) arrived: Instant,
     pub(crate) until: Option<Instant>,
-    pub(crate) answer: oneshot::Sender<Answer>,
+    pub(crate) answer: mpsc::Sender<Part>,
 }
 
-/// The call that the device has now: it was sent once and is never sent again.
-struct Flight {
-    call: u32,
-    opening: Option<u64>,
-    answer: oneshot::Sender<Answer>,
+impl Job {
+    /// Ends a call that was not sent.
+    fn refuse(self, failure: Failure) {
+        drop(self.answer.try_send(Part::End(Err(failure)))); // there is room: nothing was put in before
+    }
 }
 
 /// Runs until it is asked to close or nobody can ask any more.
 pub(crate) fn run(mut port: Port, inbox: &Receiver<Ask>) {
     let start = Instant::now();
     let mut waiting: VecDeque<Job> = VecDeque::new();
-    let mut flight: Option<Flight> = None;
+    let mut flights: Vec<Flight> = Vec::new();
     let mut look_at = 0;
     loop {
         let now = millis(start.elapsed());
@@ -55,19 +59,25 @@ pub(crate) fn run(mut port: Port, inbox: &Receiver<Ask>) {
             look_at = now + LOOK_MS;
         }
         port.step(now);
-        flight = flight.and_then(|flying| settle(&mut port, flying, now));
-        refuse(&mut port, &mut waiting);
-        if flight.is_none() {
-            flight = send(&mut port, &mut waiting, now);
+        for (call, heard) in port.line().map(Line::heard).unwrap_or_default() {
+            if let Some(flight) = flights.iter_mut().find(|flight| flight.is(call)) {
+                flight.hear(heard); // else it was given up
+            }
         }
-        let pause = match (&flight, port.opening()) {
-            (Some(_), _) => 1,
-            (None, Some(_)) => 2,
-            (None, None) => look_at.saturating_sub(now).clamp(1, 50),
+        let opening = port.opening();
+        flights.retain_mut(|flight| flight.go_on(port.line(), opening, now));
+        refuse(&mut port, &mut waiting);
+        while let Some(flight) = send(&mut port, &mut waiting, &flights, now) {
+            flights.push(flight);
+        }
+        let pause = match (flights.is_empty(), port.opening()) {
+            (false, _) => 1,
+            (true, Some(_)) => 2,
+            (true, None) => look_at.saturating_sub(now).clamp(1, 50),
         };
         match inbox.recv_timeout(Duration::from_millis(pause)) {
             Ok(Ask::Call(job)) if waiting.len() < MOST_WAITING => waiting.push_back(job),
-            Ok(Ask::Call(job)) => drop(job.answer.send(Err(Failure::new(Failure::RESOURCE_EXHAUSTED, "too many calls wait for the device")))),
+            Ok(Ask::Call(job)) => job.refuse(Failure::new(Failure::RESOURCE_EXHAUSTED, "too many calls wait for the device")),
             Err(RecvTimeoutError::Timeout) => {}
             Ok(Ask::Close) | Err(RecvTimeoutError::Disconnected) => break,
         }
@@ -78,24 +88,6 @@ pub(crate) fn run(mut port: Port, inbox: &Receiver<Ask>) {
 /// Milliseconds as Link counts them.
 fn millis(time: Duration) -> u64 {
     u64::try_from(time.as_millis()).unwrap_or(u64::MAX)
-}
-
-/// Looks whether the call is over. A call whose port was closed is gone with that link.
-fn settle(port: &mut Port, flight: Flight, now: u64) -> Option<Flight> {
-    let same = flight.opening == port.opening();
-    let Some(line) = port.line().filter(|_| same) else {
-        drop(flight.answer.send(Err(Failure::from_status(Failure::UNAVAILABLE))));
-        return None;
-    };
-    if let Some(ended) = line.ended().into_iter().find(|ended| ended.call == flight.call) {
-        drop(flight.answer.send(if ended.status == 0 { Ok(ended.bytes) } else { Err(Failure::from_status(ended.status)) }));
-        return None;
-    }
-    if flight.answer.is_closed() {
-        line.cancel(flight.call, now);
-        return None;
-    }
-    Some(flight)
 }
 
 /// Ends the waiting calls that nobody wants any more, that are late, or that have waited long enough for a session. None of them was sent.
@@ -118,28 +110,42 @@ fn refuse(port: &mut Port, waiting: &mut VecDeque<Job>) {
             waiting.push_back(job);
             continue;
         };
-        drop(job.answer.send(Err(failure)));
+        job.refuse(failure);
     }
 }
 
-/// Sends the next call, when there is one and a session is open.
-fn send(port: &mut Port, waiting: &mut VecDeque<Job>, now: u64) -> Option<Flight> {
+/// Sends the next call that may go, when there is one and a session is open. Calls with one answer go one after the other; streams run beside them.
+fn send(port: &mut Port, waiting: &mut VecDeque<Job>, flights: &[Flight], now: u64) -> Option<Flight> {
     let opening = port.opening();
     let line = port.ready()?;
-    let job = waiting.pop_front()?;
-    let left = job.until.map_or(u64::MAX, |until| millis(until.saturating_duration_since(Instant::now())));
-    let deadline = u32::try_from(left).unwrap_or(u32::MAX).clamp(1, job.method.deadline_ms.max(1));
-    match line.start(job.method, &job.request, deadline, now) {
-        Ok(call) => return Some(Flight { call, opening, answer: job.answer }),
-        Err(sys::E_WOULD_BLOCK | sys::E_NOT_OPEN) => waiting.push_front(job), // nothing was sent, so it may wait on
-        Err(code) => {
-            let failure = match code {
-                sys::E_TOO_LARGE => Failure::new(Failure::INVALID_ARGUMENT, "the request is longer than the device takes"),
-                sys::E_UNKNOWN_ID => Failure::new(Failure::UNIMPLEMENTED, format!("the device does not know {}", job.method.name)),
-                _ => Failure::new(Failure::INTERNAL, format!("the call could not be sent: Link says {code}")),
-            };
-            drop(job.answer.send(Err(failure)));
+    let busy = flights.iter().any(Flight::is_unary);
+    let streams = flights.iter().filter(|flight| !flight.is_unary()).count();
+    loop {
+        let next = waiting.iter().position(|job| !busy || job.method.kind != Kind::Unary)?;
+        let job = waiting.remove(next)?;
+        let is_stream = job.method.kind != Kind::Unary;
+        if is_stream && streams >= MOST_STREAMS {
+            job.refuse(Failure::new(Failure::RESOURCE_EXHAUSTED, "too many streams run at once"));
+            continue;
+        }
+        let left = job.until.map_or(u64::MAX, |until| millis(until.saturating_duration_since(Instant::now())));
+        let most = if is_stream { sys::MAX_DEADLINE_MS } else { job.method.deadline_ms.max(1) };
+        let deadline = u32::try_from(left).unwrap_or(u32::MAX).clamp(1, most);
+        match line.start(job.method, &job.request, deadline, now) {
+            Ok(call) => return Some(Flight::new(call, opening, job.method, job.items, job.answer)),
+            Err(sys::E_WOULD_BLOCK | sys::E_NOT_OPEN) => {
+                waiting.insert(next, job); // nothing was sent, so it may wait on
+                return None;
+            }
+            Err(sys::E_TOO_LARGE) => {
+                let failure = Failure::too_long(job.method);
+                job.refuse(failure);
+            }
+            Err(sys::E_UNKNOWN_ID) => {
+                let failure = Failure::new(Failure::UNIMPLEMENTED, format!("the device does not know {}", job.method.name));
+                job.refuse(failure);
+            }
+            Err(code) => job.refuse(Failure::unsent(code)),
         }
     }
-    None
 }

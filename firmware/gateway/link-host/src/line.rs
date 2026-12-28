@@ -8,7 +8,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 use std::ptr;
 
-use crate::notes::{Ended, Notes, on_event, on_result};
+use crate::notes::{Heard, Notes, on_event, on_result, on_ritem};
 use crate::sys;
 use crate::table::{Method, Table};
 
@@ -16,6 +16,8 @@ use crate::table::{Method, Table};
 const PACKET: u32 = 244;
 /// What the peer may encode: protobuf only.
 const CODECS: [u8; 1] = [sys::CODEC_PROTOBUF];
+/// How many items of a stream may be on their way before somebody took one.
+const WINDOW: u32 = 4;
 
 /// An open port with a link on it. It holds raw pointers, so it stays on the thread that made it.
 pub(crate) struct Line {
@@ -104,6 +106,25 @@ impl Line {
         if code == sys::OK { Ok(call) } else { Err(code) }
     }
 
+    /// Sends an item of the requests of a call. Link copies the bytes.
+    pub(crate) fn item(&mut self, call: u32, bytes: &[u8], now: u64) -> i32 {
+        let Ok(len) = u32::try_from(bytes.len()) else { return sys::E_TOO_LARGE };
+        // SAFETY: the link is valid, and bytes has len bytes that live through the call.
+        unsafe { sys::tpp_link_send_item(self.link(), call, bytes.as_ptr(), len, now) }
+    }
+
+    /// Says that no more requests come.
+    pub(crate) fn end(&mut self, call: u32, now: u64) -> i32 {
+        // SAFETY: the link is valid; an id that is over is refused by Link.
+        unsafe { sys::tpp_link_end(self.link(), call, now) }
+    }
+
+    /// Says that one item of the answers was taken, so that the device may send another.
+    pub(crate) fn taken(&mut self, call: u32, now: u64) {
+        // SAFETY: as in end.
+        unsafe { sys::tpp_link_consume(self.link(), sys::SIDE_CALLER, call, 1, now) };
+    }
+
     /// Gives a call up and tells the device.
     pub(crate) fn cancel(&mut self, call: u32, now: u64) {
         // SAFETY: the link is valid; an id that is over is refused by Link.
@@ -125,10 +146,10 @@ impl Line {
         unsafe { (*self.notes).events() }
     }
 
-    /// The calls that ended since the last look.
-    pub(crate) fn ended(&mut self) -> Vec<Ended> {
+    /// What was heard of the calls since the last look.
+    pub(crate) fn heard(&mut self) -> Vec<(u32, Heard)> {
         // SAFETY: as in events.
-        unsafe { (*self.notes).ended() }
+        unsafe { (*self.notes).heard() }
     }
 }
 
@@ -156,6 +177,8 @@ fn config(table: &'static Table, user: *mut c_void) -> sys::Config {
         codecs: CODECS.as_ptr(),
         user,
         on_event: Some(on_event),
+        on_ritem: Some(on_ritem),
+        stream_window: WINDOW,
         transport_flags: sys::T_ORDERED,
         max_packet: PACKET,
         mtu: PACKET,
@@ -163,7 +186,7 @@ fn config(table: &'static Table, user: *mut c_void) -> sys::Config {
         max_message: table.max_message,
         rx_slots: 1,
         tx_slots: 1,
-        max_calls: 2,
+        max_calls: 4,
         names_count: table.digests.len().saturating_sub(1) as u32,
         names_digest: table.digests.last().copied().unwrap_or(0),
         schema_digest: table.schema,

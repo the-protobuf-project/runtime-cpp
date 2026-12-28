@@ -2,8 +2,10 @@
 //!
 //! The gateway that `fw` makes from a proto is the user of this crate; see the README beside it.
 
+mod answers;
 mod device;
 mod failure;
+mod flight;
 mod line;
 mod notes;
 mod port;
@@ -13,6 +15,8 @@ pub mod sys;
 mod table;
 mod thread;
 
+pub use answers::Answers;
 pub use device::Device;
 pub use failure::Failure;
-pub use table::{Method, Table};
+pub use flight::Push;
+pub use table::{Kind, Method, Table};

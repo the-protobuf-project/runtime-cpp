@@ -19,6 +19,8 @@ pub const E_NOT_OPEN: i32 = -6;
 pub const E_UNKNOWN_ID: i32 = -7;
 /// `TPP_LINK_E_TOO_LARGE`.
 pub const E_TOO_LARGE: i32 = -8;
+/// `TPP_LINK_E_NOT_FOUND`.
+pub const E_NOT_FOUND: i32 = -10;
 /// `TPP_LINK_E_IO`.
 pub const E_IO: i32 = -14;
 /// `TPP_LINK_T_ORDERED`.
@@ -27,6 +29,10 @@ pub const T_ORDERED: u32 = 4;
 pub const STATE_OPEN: u32 = 3;
 /// `TPP_LINK_CODEC_PROTOBUF`.
 pub const CODEC_PROTOBUF: u8 = 1;
+/// `TPP_LINK_SIDE_CALLER`.
+pub const SIDE_CALLER: u32 = 0;
+/// `TPP_LINK_MAX_DEADLINE_MS`.
+pub const MAX_DEADLINE_MS: u32 = 2_097_151;
 /// `TPP_LINK_EV_NAMES_DIFFER`.
 pub const EV_NAMES_DIFFER: u32 = 4;
 /// `TPP_LINK_EV_SCHEMAS_DIFFER`.
@@ -54,6 +60,19 @@ pub struct CallResult {
     pub payload: *const u8,
     pub call_id: u32,
     pub status: u32,
+    pub payload_len: u32,
+    pub reserved: u32,
+}
+
+/// `tpp_link_item`: an item of a stream arrived.
+#[repr(C)]
+pub struct Item {
+    pub struct_size: u32,
+    pub abi_version: u32,
+    pub link: *mut Link,
+    pub payload: *const u8,
+    pub channel: u32,
+    pub call_id: u32,
     pub payload_len: u32,
     pub reserved: u32,
 }
@@ -103,7 +122,7 @@ pub struct Config {
     pub stream_window: u32,
     pub reserved2: u32,
     pub on_item: *const c_void,
-    pub on_ritem: *const c_void,
+    pub on_ritem: Option<extern "C" fn(*mut c_void, *const Item) -> i32>,
 }
 
 /// `tpp_link_call_args`: what a call is started with.
@@ -160,6 +179,9 @@ unsafe extern "C" {
     ) -> i32;
     pub fn tpp_link_call(l: *mut Link, a: *const CallArgs, call_id: *mut u32, now_ms: u64) -> i32;
     pub fn tpp_link_cancel(l: *mut Link, call_id: u32, now_ms: u64) -> i32;
+    pub fn tpp_link_send_item(l: *mut Link, call_id: u32, payload: *const u8, len: u32, now_ms: u64) -> i32;
+    pub fn tpp_link_end(l: *mut Link, call_id: u32, now_ms: u64) -> i32;
+    pub fn tpp_link_consume(l: *mut Link, side: u32, call_id: u32, n: u32, now_ms: u64) -> i32;
     pub fn tpp_link_ping(l: *mut Link, user: *mut c_void, on_result: Option<extern "C" fn(*mut c_void, *const CallResult)>, now_ms: u64) -> i32;
     pub fn tpp_link_get_state(l: *const Link) -> u32;
     pub fn tpp_link_get_counters(l: *const Link, out: *mut Counters) -> i32;

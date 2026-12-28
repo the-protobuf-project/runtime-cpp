@@ -8,10 +8,11 @@ use std::process::{Command, Stdio};
 const BINDING: &str = include_str!("../src/sys.rs");
 
 /// The names that differ between Rust and C.
-const STRUCTS: [(&str, &str); 7] = [
+const STRUCTS: [(&str, &str); 8] = [
     ("Link", "tpp_link"),
     ("Conn", "tpp_link_conn"),
     ("CallResult", "tpp_link_result"),
+    ("Item", "tpp_link_item"),
     ("Event", "tpp_link_event"),
     ("Config", "tpp_link_config"),
     ("CallArgs", "tpp_link_call_args"),
@@ -91,10 +92,16 @@ macro_rules! offsets {
 
 #[test]
 fn the_binding_is_what_the_headers_say() {
-    let mut out = vec!["#include <stddef.h>".to_owned(), "#include <tpp/link.h>".to_owned(), "#include \"link/drivers/serial/connect.h\"".to_owned()];
+    let mut out = vec![
+        "#include <stddef.h>".to_owned(),
+        "#include <tpp/link.h>".to_owned(),
+        "#include <tpp/link/core/limits.h>".to_owned(),
+        "#include \"link/drivers/serial/connect.h\"".to_owned(),
+    ];
     constants(&mut out);
     offsets!(out, Conn as "tpp_link_conn":);
     offsets!(out, CallResult as "tpp_link_result": struct_size abi_version link payload call_id status payload_len reserved);
+    offsets!(out, Item as "tpp_link_item": struct_size abi_version link payload channel call_id payload_len reserved);
     offsets!(out, Event as "tpp_link_event": struct_size abi_version link code arg arg2 reserved);
     offsets!(out, Config as "tpp_link_config": struct_size abi_version names_prefix_digests codecs user on_message on_request on_event nonce transport_flags max_packet mtu
         channels max_message rx_slots tx_slots max_calls frag_window ack_timeout_ms retries reassembly_timeout_ms setup_timeout_ms names_count names_digest schema_digest
@@ -110,7 +117,7 @@ fn the_binding_is_what_the_headers_say() {
         .filter(|f| f.starts_with("pub fn "))
         .map(|f| function(&f))
         .collect();
-    assert_eq!(functions.len(), 11, "a function was not read");
+    assert_eq!(functions.len(), 14, "a function was not read");
     out.extend(functions);
     let text = out.join("\n") + "\n";
     assert!(compiles(&text, Stdio::inherit()), "src/sys.rs and the headers of Link differ, see above:\n{text}");
