@@ -91,6 +91,39 @@ static void thermometer_and_status(void) {
     CHECK(s.replay_status == 0 && s.items == 10u && s.ordered == 1u && s.first == THERMO_BASE + 50 && s.last == THERMO_BASE + 59);
 }
 
+/* A table other than the hub's is refused, in either order: the numbers of the updates-only run (10 names) against the combined table, with a clear INVALID_ARGUMENT from the attach. */
+static void other_table_refused(void) {
+    static const tpp_link_hub_ops no_ops;
+    static _Alignas(8) uint8_t svc_mem[16384], host_mem[16384];
+    tpp_link_table old = link_table;
+    tpp_link_hub hub;
+    tpp_link_hub_node node;
+    tpp_updates_service *svc = NULL;
+    tpp_updates_host *hs = NULL;
+    old.names_count = 10u, old.names_digest = 0xbe4b1e22u, old.schema_digest = 0xc1d5d4cfu;
+    memset(&hub, 0, sizeof hub), memset(&node, 0, sizeof node);
+    CHECK(tpp_link_hub_attach(&hub, &node, &old, &no_ops, 0u) == TPP_LINK_OK); /* the hub holds the updates-only table first */
+    CHECK(tpp_updates_attach(&hub, svc_mem, (uint32_t)sizeof svc_mem, R.s.u, 2u, &svc) == TPP_UPDATES_E_INVALID_ARGUMENT && svc == NULL);
+    CHECK(tpp_updates_host_attach(&hub, host_mem, (uint32_t)sizeof host_mem, &hs) == TPP_UPDATES_E_INVALID_ARGUMENT && hs == NULL);
+    memset(&hub, 0, sizeof hub), memset(&node, 0, sizeof node);
+    CHECK(tpp_updates_host_attach(&hub, host_mem, (uint32_t)sizeof host_mem, &hs) == TPP_UPDATES_OK); /* the combined table first */
+    CHECK(tpp_link_hub_attach(&hub, &node, &old, &no_ops, 0u) == TPP_LINK_E_INVALID_ARGUMENT);
+}
+
+/* A link with fewer channels than the table needs opens, the Thermometer on channels 1 to 3 answers, and an Updates call on channel 4 says INVALID_ARGUMENT: the glue cannot see the channels. */
+static void fewer_channels(void) {
+    tpp_updates_status st;
+    ol_close(&R);
+    R.channels = 4u;
+    CHECK(ol_open(&R, IMAGE, 0, NULL) == 0 && ol_wait_open(&R, 5000u));
+    CHECK(thermo_host_configure(R.thh, 500u, R.now) == TPP_LINK_OK);
+    until(configured);
+    CHECK(thermo_host_seen_get(R.thh).configure_status == 0);
+    memset(&st, 0, sizeof st);
+    CHECK(tpp_updates_host_inspect(R.hs, 0u, &st) == TPP_UPDATES_E_INVALID_ARGUMENT);
+    R.channels = 0u;
+}
+
 /* The overlap: the replay is open when the first chunk of the image is written and ends before the last one, and the update goes on to CONFIRMED. */
 static void stream_during_upload(void) {
     thermo_seen s;
@@ -119,8 +152,10 @@ static void stream_during_upload(void) {
 
 int main(void) {
     table_agrees();
+    other_table_refused();
     thermometer_and_status();
     stream_during_upload();
+    fewer_channels();
     ol_close(&R);
     (void)printf("onelink: %u checks failed, %u scenario checks failed\n", (uint32_t)check_failures, scen_failures);
     return CHECK_RESULT("onelink_test") || scen_failures != 0u;

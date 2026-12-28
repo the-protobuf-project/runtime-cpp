@@ -31,7 +31,8 @@ uint32_t tpp_updates_service_size(void);
  * Before the link exists: puts the service on hub (the generated tpp_link_hub_node of the glue, then the one of Updates), so that tpp_link_hub_fill and tpp_link_hub_poll know it.
  * core is a started core (tpp_updates_start has run); stream_window is the stream_window of the link configuration, which must not be above the staging_count of the core
  * (transfer.md section 3). The link needs TPP_UPDATES_SERVICE_CHANNELS channels, max_message of the generated table and a stream_window of at least 1. INVALID_ARGUMENT for a
- * NULL, a short or misaligned memory, a stream_window of 0 or above staging_count, a core that is not started, a frozen hub; else the code of the hub.
+ * NULL, a short or misaligned memory, a stream_window of 0 or above staging_count, a core that is not started, a frozen hub, a hub that already holds another table than the one the glue
+ * was built for (the table of the application's run: a service of the updates-only run on the hub of a combined application, or the other way round); else the code of the hub.
  */
 int32_t tpp_updates_attach(struct tpp_link_hub *hub, void *memory, uint32_t memory_len, tpp_updates *core, uint32_t stream_window, tpp_updates_service **out);
 /** After the link is connected: gives the link and the codecs to the service and registers the handlers. INVALID_ARGUMENT for a NULL or a service that is already in use. */

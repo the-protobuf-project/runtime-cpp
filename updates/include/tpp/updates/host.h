@@ -64,7 +64,7 @@ typedef struct tpp_updates_host_upload_reply {
 
 /** Bytes of memory that tpp_updates_host_attach needs, aligned to TPP_UPDATES_ALIGN. */
 uint32_t tpp_updates_host_size(void);
-/** Before the link exists: puts the host service on hub. The link needs TPP_UPDATES_SERVICE_CHANNELS channels and a stream_window of at least 1. INVALID_ARGUMENT for a NULL, a short or misaligned memory; else the code of the hub. */
+/** Before the link exists: puts the host service on hub. The link needs TPP_UPDATES_SERVICE_CHANNELS channels and a stream_window of at least 1. INVALID_ARGUMENT for a NULL, a short or misaligned memory, a hub that holds another table than the one the host was built for (the table of the application's run); else the code of the hub. */
 int32_t tpp_updates_host_attach(struct tpp_link_hub *hub, void *memory, uint32_t memory_len, tpp_updates_host **out);
 /** After the link is connected: gives the link and the io to the host, takes the two topics and makes the first step of the io (it gives the clock). INVALID_ARGUMENT for a NULL or a host that is in use. */
 int32_t tpp_updates_host_use(tpp_updates_host *h, struct tpp_link *link, const tpp_updates_host_io *io);
