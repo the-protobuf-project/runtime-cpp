@@ -26,7 +26,8 @@ sh_test(
 )
 
 # Every public header compiles as C11, C17, C23 and C++20 with the strict warning set (host compiler), and every header under include/
-# compiles alone with ONLY include/ on the include path, with the build options of checks.conf at 0 and at 1 (a header that a public header includes is not in src/).
+# compiles alone with ONLY include/ on the include path, with the build options of checks.conf at 0 and at 1 (a header that a public header includes is not in src/),
+# also as C++26 (clang++ -std=c++2c, and g++ -std=gnu++26 when one of version 14 or later is on the path or TPP_GXX names it).
 sh_test(
     name = "headers_test",
     srcs = ["//tools:check_headers.sh"],

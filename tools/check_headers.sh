@@ -5,6 +5,9 @@
 # Then the sweep: EVERY header under MEMBER/include (found, not listed: a header that a public header includes must be there, not in src/),
 # compiled with ONLY MEMBER/include on the include path, as C11 and C++20 (.hpp as C++20 only), once for each of the 0/1 build options
 # of HEADER_OPTIONS in checks.conf set to 0 and to 1. A consumer with only include/ on its path (CMake, ESP-IDF, PlatformIO, a generator) builds that way.
+# Then the same sweep as C++26 (clang++ -std=c++2c; g++ -std=gnu++26 as well when a g++ of version 14 or later is found, or TPP_GXX names one): C++26 refuses what C++20 only
+# deprecates (arithmetic between two enumeration types), and ESP-IDF 6.1 builds as gnu++26. CXX26 names the clang++ (default clang++, which must exist). Only g++ saw that
+# break (Apple clang 21 accepts it); a TPP_GXX that is no program fails the check, so that CI can insist on g++-14.
 # Usage: check_headers.sh MEMBER [ROOT]   (ROOT holds MEMBER; default: the repository)
 set -euo pipefail
 
@@ -53,5 +56,33 @@ for combo in "${combos[@]}"; do
     fi
   done
 done
-[ "$status" -eq 0 ] && echo "PASS: ${#all[@]} headers of include/ compile alone with only include/ on the path (${runs} runs, each build option at 0 and 1)"
+
+# The C++26 sweep: each header alone, as above, with every compiler that can do it.
+gxx="${TPP_GXX:-}"
+if [ -z "$gxx" ]; then
+  for c in g++-15 g++-14 g++; do
+    command -v "$c" > /dev/null 2>&1 || continue
+    grep -qi clang <<< "$("$c" --version 2> /dev/null)" && continue   # the g++ of macOS is clang
+    [ "$("$c" -dumpversion 2> /dev/null | cut -d. -f1)" -ge 14 ] 2> /dev/null && { gxx=$c; break; }
+  done
+fi
+[ -z "${TPP_GXX:-}" ] || command -v "$TPP_GXX" > /dev/null 2>&1 || { echo "FAIL: TPP_GXX=$TPP_GXX is not a program"; exit 1; }
+clang26="${CXX26:-clang++}"
+command -v "$clang26" > /dev/null 2>&1 || { echo "FAIL: no $clang26 for the C++26 sweep (set CXX26)"; exit 1; }
+compilers=("$clang26|-std=c++2c"); [ -z "$gxx" ] || compilers+=("$gxx|-std=gnu++26")
+names=(); for entry in "${compilers[@]}"; do names+=("${entry%%|*} ${entry##*|}"); done; names=("${names[@]##*/}")
+runs26=0
+for combo in "${combos[@]}"; do
+  def=(); [ -n "$combo" ] && def=("-D$combo")
+  for h in "${all[@]}"; do
+    for entry in "${compilers[@]}"; do
+      runs26=$((runs26 + 1))
+      if ! printf '#include "%s"\ntypedef int tpp_unit_;\n' "$h" | "${entry%%|*}" -x c++ "${entry##*|}" -I"$root/$member/include" ${def[@]+"${def[@]}"} "${warn[@]}" -fsyntax-only - 2>&1; then
+        echo "FAIL: $h alone, only include/ on the path, ${entry##*|} with ${entry%%|*}, ${combo:-no option}"; status=1
+      fi
+    done
+  done
+done
+[ -n "$gxx" ] || echo "NOTE: no g++ of version 14 or later found: gnu++26 was not checked (only clang++ -std=c++2c)"
+[ "$status" -eq 0 ] && echo "PASS: ${#all[@]} headers of include/ compile alone with only include/ on the path (${runs} runs as C11 and C++20, ${runs26} as C++26 with ${names[0]}${names[1]:+ and ${names[1]}})"
 exit "$status"
