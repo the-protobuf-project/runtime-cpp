@@ -86,6 +86,26 @@ tpp_cc_test(
 )
 
 # The hand-over H of spec.md 4.8: H units held, the first frame beyond them, the setting checked at the start.
+# The conn step over a scripted port with a frame arriving before each events call, and the wait with a unit in the hand-over (link#22).
+tpp_cc_test(
+    name = "pump_test",
+    size = "small",
+    srcs = [
+        "can_raw.hpp",
+        "engine.h",
+        "pump_test.cc",
+        "scripted_port.hpp",
+    ],
+    deps = [
+        ":can",
+        "//link",
+        "//link:headers",
+        "//link/platforms/stacks/can",
+        "//link/tests/support:api",
+        "@googletest//:gtest",
+    ],
+)
+
 tpp_cc_test(
     name = "handover_test",
     size = "small",

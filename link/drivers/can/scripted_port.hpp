@@ -29,8 +29,8 @@ struct Scripted {
   std::deque<tpp_can_event> evs;
   /// The time of the port in ms, and how often the driver asked it to abort its queue.
   std::uint64_t now = 0;
-  /// The number of aborts.
-  int aborts = 0;
+  /// The number of aborts, and of the calls of the port's wait.
+  int aborts = 0, waits = 0;
   /// Tells the driver that the last accepted frame is on the bus.
   void Confirm() {
     tpp_can_event e = {};
@@ -125,8 +125,8 @@ int32_t tpp_can_next(tpp_can* c, tpp_can_event* e) {
 int32_t tpp_can_abort(tpp_can* c) { return can_test::Of(c)->aborts++, 0; }
 /** Not used by a test. */
 int32_t tpp_can_recover(tpp_can*) { return TPP_LINK_OK; }
-/** Virtual time: the test moves it. */
-int32_t tpp_can_wait(tpp_can*, uint64_t) { return TPP_LINK_OK; }
+/** Virtual time: the test moves it; the calls are counted. */
+int32_t tpp_can_wait(tpp_can* c, uint64_t) { return can_test::Of(c)->waits++, TPP_LINK_OK; }
 /** FD frames and frames in order. */
 uint32_t tpp_can_caps(const tpp_can*) { return TPP_CAN_CAP_FD | TPP_CAN_CAP_FIFO; }
 /** The time that the test set. */
