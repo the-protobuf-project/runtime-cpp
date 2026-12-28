@@ -1,0 +1,108 @@
+"""The minimal MQTT 5 client: the codec of the packets that spec.md 4.7 needs, and the client over the sockets port (docs/mqtt.md section 4)."""
+
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+
+package(default_visibility = ["//link:member"])
+
+# The codec: the variable byte integer, the framing, the properties, the packets a client writes and the ones a broker sends. Pure, no socket, no allocation.
+tpp_c_library(
+    name = "codec",
+    srcs = [
+        "decode.c",
+        "encode.c",
+        "wire.c",
+        "wire.h",
+    ],
+    hdrs = ["packet.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//link:headers",
+        "//link/platforms/stacks/mqtt",
+    ],
+)
+
+# The side of a broker in the codec, to test the codec both ways and to write a scripted broker. Tests and the fuzz driver only.
+tpp_c_library(
+    name = "peer",
+    testonly = True,
+    srcs = ["peer.c"] + ["peer_enc.c"],
+    hdrs = [
+        "peer.h",
+        "wire.h",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [":codec"],
+)
+
+# Every packet both ways, the properties, the refusals, every cut and every changed byte.
+tpp_cc_test(
+    name = "codec_test",
+    size = "small",
+    srcs = ["codec_test.cc"],
+    deps = [
+        ":codec",
+        ":peer",
+    ],
+)
+
+tpp_cc_test(
+    name = "codec_broker_test",
+    size = "small",
+    srcs = ["codec_broker_test.cc"],
+    deps = [
+        ":codec",
+        ":peer",
+    ],
+)
+
+# The client over the sockets port of the board (TPP_SOCKETS_H): the table of mqtt.h with plain TCP and an IPv4 address.
+tpp_c_library(
+    name = "client",
+    srcs = [
+        "client.c",
+        "io.c",
+        "io.h",
+        "receive.c",
+        "state.h",
+    ],
+    hdrs = ["client.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":codec",
+        "//link:headers",
+        "//link/platforms:current_sockets",
+        "//link/platforms:os",
+        "//link/platforms/stacks/mqtt",
+    ],
+)
+
+# The client against a broker of the test that speaks through the broker side of the codec, over 127.0.0.1: the connect, the subscribe, a publish and its PUBACK, the keep-alive,
+# a packet above the buffer, a broken packet, a PUBACK for nothing, a DISCONNECT and a closed connection.
+tpp_cc_test(
+    name = "client_test",
+    size = "small",
+    srcs = [
+        "client_rig.hpp",
+        "client_test.cc",
+    ],
+    tags = ["local"],
+    deps = [
+        ":client",
+        ":peer",
+    ],
+)
+
+# The faults: a PUBACK for nothing, a DISCONNECT, a closed connection, a packet above the buffer, a broken one, the keep-alive and the missing PINGRESP.
+tpp_cc_test(
+    name = "client_fault_test",
+    size = "small",
+    srcs = [
+        "client_fault_test.cc",
+        "client_rig.hpp",
+    ],
+    tags = ["local"],
+    deps = [
+        ":client",
+        ":peer",
+    ],
+)

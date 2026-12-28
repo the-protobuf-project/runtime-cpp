@@ -51,8 +51,14 @@ int32_t tpp_host_pty_init(tpp_host_pty *p, const tpp_host_pty_config *cfg);
 /** Use a line the caller opened (the handle that tpp_uart_adopt takes), which close leaves open. INVALID_ARGUMENT for a bad configuration or a handle the port refuses. */
 int32_t tpp_host_pty_use(tpp_host_pty *p, const tpp_host_pty_config *cfg, int handle);
 
-/** Sleep until bytes may be readable or until_ms of tpp_os_now_ms() (UINT64_MAX: for ever): the wait of the UART. OK, also when early; BAD_STATE when closed or the wait failed. */
+/** Sleep until bytes may be readable, or until_ms of tpp_os_now_ms() (UINT64_MAX: for ever), or a wake (tpp_host_pty_wake): the wait of the UART. OK, also when early; BAD_STATE when closed or the wait failed. */
 int32_t tpp_host_pty_wait(tpp_host_pty *p, uint64_t until_ms);
+
+/** Gives the line the application's signal for a wake (tpp_uart_set_wake), or none: NULL. After open or use, before the first wait. */
+void tpp_host_pty_set_wake(tpp_host_pty *p, tpp_os_signal *wake);
+
+/** Ends a tpp_host_pty_wait that sleeps, or the next one (tpp_uart_wake): any task and any interrupt handler. OK; UNSUPPORTED without a signal; INVALID_ARGUMENT (NULL); BAD_STATE (closed). */
+int32_t tpp_host_pty_wake(tpp_host_pty *p);
 
 /** Create a pty (the termios port only), make it raw, and copy the slave device path into name (name_cap bytes, NUL included). */
 int32_t tpp_host_pty_open_master(tpp_host_pty *p, const tpp_host_pty_config *cfg, char *name, uint32_t name_cap);

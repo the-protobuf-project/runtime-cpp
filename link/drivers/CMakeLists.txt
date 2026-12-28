@@ -10,14 +10,14 @@ function(tpp_link_driver name)
 endfunction()
 
 tpp_link_driver(tpp_link_shared SOURCES shared/pump.c)
-tpp_link_driver(tpp_link_conn SOURCES conn/conn.c conn/step.c DEPS tpp_link_shared)
+tpp_link_driver(tpp_link_conn SOURCES conn/conn.c conn/hooks.c conn/step.c DEPS tpp_link_shared)
 tpp_link_driver(tpp_link_handover SOURCES shared/handover.c) # no OS: a queue in caller memory, many producers, one consumer
 # On a CPU without lock-free 32-bit atomics (Cortex-M0 and M0+, RISC-V without A) shared/critical.h chooses the lock variant of this source by itself and the program must link
 # the platform's tpp_link_critical_enter and _leave (link/platforms/README.md); nothing else of this file changes.
 add_library(tpp::link_conn ALIAS tpp_link_conn)
 if(TARGET tpp_link_board)
-  tpp_link_driver(tpp_link_memory SOURCES memory/pair.c memory/queue.c memory/connect.c DEPS tpp_link_conn tpp_link_board)
-  tpp_link_driver(tpp_link_udp SOURCES udp/udp.c udp/connect.c DEPS tpp_link_conn tpp_link_board tpp_link_sockets tpp_link_os)
+  tpp_link_driver(tpp_link_memory SOURCES memory/pair.c memory/queue.c memory/wait.c memory/connect.c DEPS tpp_link_conn tpp_link_board tpp_link_os)
+  tpp_link_driver(tpp_link_udp SOURCES udp/udp.c udp/wait.c udp/connect.c DEPS tpp_link_conn tpp_link_board tpp_link_sockets tpp_link_os)
   # pty_master.c is the pty of the tests: the master side of a termios line, so only a computer has it.
   tpp_link_driver(tpp_link_serial SOURCES serial/pty.c serial/pty_io.c serial/connect.c DEPS tpp_link_conn tpp_link_board tpp_link_uart)
   if(TPP_LINK_BOARD STREQUAL "host")
@@ -63,8 +63,14 @@ if(TPP_BUILD_TESTS AND GTest_FOUND AND TARGET tpp_link_board)
   tpp_link_host_test(pair_test memory/pair_test.cc tpp_link_memory)
   tpp_link_host_test(udp_test udp/udp_test.cc tpp_link_udp)
   tpp_link_host_test(pty_test serial/pty_test.cc tpp_link_serial)
+  # The wake from outside (api.md section 7.2): the cases of conn/wake_cases.h over each transport; they use more of googletest than the stand-in has.
+  tpp_link_host_test(udp_wake_test udp/wake_test.cc tpp_link_udp tpp_link_cpp tpp_link Threads::Threads)
+  tpp_link_host_test(serial_wake_test serial/wake_test.cc tpp_link_serial tpp_link_cpp tpp_link Threads::Threads)
+  tpp_link_host_test(memory_wake_test memory/wake_test.cc tpp_link_memory tpp_link_cpp tpp_link Threads::Threads)
   tpp_link_host_test(pump_test shared/pump_test.cc tpp_link_shared tpp_link_memory)
 elseif(TPP_BUILD_TESTS AND NOT GTest_FOUND)
   message(STATUS "host tests: googletest not found, only the host libraries are built")
 endif()
 add_subdirectory(bluetooth) # the Bluetooth driver and its tests (peripheral role), with a CMakeLists.txt of its own
+add_subdirectory(can) # the CAN binding (ISO-TP) and its tests over the simulated bus of link/platforms/stacks/can
+add_subdirectory(mqtt) # the MQTT 5 binding, its rules and its tests (a scripted client port, and a broker program when TPP_MQTT_BROKER names one)

@@ -23,6 +23,8 @@ class Script {
   ~Script() { world.Stop(); }
   /// Starts the peers and runs until both sessions are open; false (with the failure recorded) when that did not happen.
   bool Open();
+  /// Starts the peers (init and up) and does nothing else; false (with the failure recorded) when that failed.
+  bool Start();
   /// Sends "NAME T REST" to side and returns the rc line; a failed peer is a failure and gives INT32_MIN.
   std::int32_t Cmd(int side, const std::string& name, const std::string& rest = "");
   /// Like Cmd, again after every instant the world moves on, while the answer is WOULD_BLOCK (-1), for at most 60 s of virtual time.
@@ -70,6 +72,8 @@ struct Scenario {
   bool latency;
   /// The steps; failures are recorded in the script.
   void (*run)(Script& s);
+  /// True for a scenario of protected peers that must not open (scenarios_sec.cc): the peers are only started, and "all" does not run it.
+  bool closed = false;
 };
 
 /// The tag that every scenario gives its call.
@@ -93,6 +97,8 @@ void AddShapeScenarios(std::vector<Scenario>* out);
 void AddFlowScenarios(std::vector<Scenario>* out);
 /// See AddShapeScenarios.
 void AddEndScenarios(std::vector<Scenario>* out);
+/// See AddShapeScenarios; the scenarios of protected peers that must not open (scenarios_sec.cc), which "all" leaves out.
+void AddSecurityScenarios(std::vector<Scenario>* out);
 
 /// The scenarios of the shapes (scenarios_shapes.cc), of flow control (scenarios_flow.cc) and of ending a call (scenarios_end.cc).
 const std::vector<Scenario>& AllScenarios();

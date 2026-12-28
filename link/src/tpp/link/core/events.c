@@ -1,7 +1,7 @@
 /**
  * @file events.c
- * Events and counters: the only place that calls an application callback. Each call runs inside the in-callback guard
- * (the SF_IN_CALLBACK flag), so receive, tick and the like answer BAD_STATE from inside one. Also the pending-loss mark.
+ * Events and counters: the only place that calls an application callback, each inside the in-callback guard (the SF_IN_CALLBACK flag), so receive,
+ * tick and the like answer BAD_STATE from inside one. Also the pending-loss mark.
  */
 #include "tpp/link/core/events.h"
 
@@ -20,10 +20,10 @@ static void guard_leave(tpp_link *l, uint8_t prev) {
 }
 
 int32_t tpp_link_cnt_refused(tpp_link *l, uint32_t ack_status) {
-    /* the counter of status s (1..7) in the order of spec.md section 3.3 */
     static const uint8_t ids[8] = {0u, TPP_LINK_C_REFUSED_BUSY, TPP_LINK_C_REFUSED_TOO_LARGE, TPP_LINK_C_REFUSED_UNKNOWN_ID,
                                    TPP_LINK_C_REFUSED_UNSUPPORTED, TPP_LINK_C_REFUSED_NOT_OPEN, TPP_LINK_C_REFUSED_NO_HANDLER,
                                    TPP_LINK_C_REFUSED_MALFORMED};
+    if (TPP_LINK_SECURITY && ack_status == 8u) { tpp_link_cnt_inc(l, TPP_LINK_C_AUTH); return TPP_LINK_OK; } /* AUTH: counted by that name (3.6) */
     if (ack_status < 1u || ack_status > 7u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }

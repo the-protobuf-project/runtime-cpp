@@ -35,6 +35,11 @@ struct Limits {
    * WouldBlock as before. 0 turns the feature off: every WouldBlock reaches the handler, which answers Busy or keeps the Reply itself.
    */
   std::uint32_t parked = 1;
+  /**
+   * True makes the link protected (spec.md section 10): it reserves the buffer that a SEALED packet is opened into, max_packet - 21 bytes (sec_scratch_bytes), and Config::security
+   * must be set. It needs a build with --//link:security=true: in another build a link with this limit does not compile. False (the default) costs nothing.
+   */
+  bool secure = false;
   /** The window the link asks for: stream_window cut to TPP_LINK_STREAM_WINDOW_MAX, which is 0 in a build without streaming (TPP_LINK_STREAMING 0). */
   constexpr std::uint32_t window() const { return stream_window < TPP_LINK_STREAM_WINDOW_MAX ? stream_window : TPP_LINK_STREAM_WINDOW_MAX; }
   /** The entries for parked replies the link has: parked cut to max_calls, because no more calls than that can be served at once. */

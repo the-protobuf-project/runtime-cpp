@@ -1,28 +1,10 @@
-/* One step of the application loop, the two conn hooks and the wait; see conn.h. */
+/* One step of the application loop; see conn.h. The hooks, the wait and the wake are in hooks.c. */
 #include <stddef.h>
 
 #include "link/drivers/conn/conn.h"
 
 #define MAX_ROUNDS 16u  /* events handled by one step, each followed by one pump */
 #define RETRY_MS 100u   /* when to come back after a nonce source that has no value (events hook only) */
-
-void tpp_link_conn_hook(tpp_link_conn *conn, const tpp_link_conn_hooks *hooks) {
-    if (conn == NULL || conn->struct_size == 0u) {
-        return;
-    }
-    const int usable = hooks != NULL && hooks->struct_size >= sizeof *hooks && (hooks->abi_version >> 16) == (TPP_LINK_ABI_VERSION >> 16);
-    conn->hooks = usable ? hooks : NULL;
-}
-
-int32_t tpp_link_conn_wait(tpp_link_conn *conn, uint64_t until_ms) {
-    if (conn == NULL || conn->struct_size == 0u) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    if (conn->hooks == NULL || conn->hooks->wait == NULL) {
-        return TPP_LINK_E_UNSUPPORTED;
-    }
-    return conn->hooks->wait(conn->slot.bytes, until_ms);
-}
 
 /* The nonce of a new attempt: INVALID_ARGUMENT when the conn has no source, IO when the source has no value (then *nonce is 0). */
 static int32_t nonce_of(const tpp_link_conn *conn, uint32_t *nonce) {

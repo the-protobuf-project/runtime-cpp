@@ -20,7 +20,10 @@ std::size_t LaneOf(const Waiting& w) {
 }
 }  // namespace
 
-RtPeer::RtPeer(const RtArgs& a) : a_(a), link_(&RtPeer::Emit, this), t0_(std::chrono::steady_clock::now()) { link_.fault = a.fault; }
+RtPeer::RtPeer(const RtArgs& a) : a_(a), link_(&RtPeer::Emit, this), t0_(std::chrono::steady_clock::now()) {
+  link_.fault = a.fault;
+  link_.security = a.sec;
+}
 
 std::uint64_t RtPeer::Now() const {
   return 1000U + static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0_).count());
@@ -130,10 +133,10 @@ void RtPeer::Drain() {
 bool RtPeer::Wait() {
   std::uint64_t ms = kMaxSleepMs;
   if (ready_) {
-    const std::uint64_t d = std::min(link_.Deadline(), tpp_host_bad_next_deadline(&bad_));
-    ms = d <= now_ ? 1U : std::min(d - now_, kMaxSleepMs);
+    const std::uint64_t d = std::min(link_.Deadline(), a_.can ? UINT64_MAX : tpp_host_bad_next_deadline(&bad_));
+    ms = more_ ? 0U : (d <= now_ ? 1U : std::min(d - now_, kMaxSleepMs));
   }
-  pollfd fds[2] = {{0, POLLIN, 0}, {ready_ ? udp_.fd : -1, POLLIN, 0}};
+  pollfd fds[2] = {{0, POLLIN, 0}, {Fd(), POLLIN, 0}};
   bool eof = false;
   if (poll(fds, 2, static_cast<int>(ms)) > 0 && (fds[0].revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)) != 0) {
     char b[65536];
@@ -155,7 +158,10 @@ int RtPeer::Run() {
   std::fflush(stdout);
   do {
     now_ = Now();
-    if (ready_) {
+    if (ready_ && a_.can) {
+      more_ = StepCan();
+      Drain();
+    } else if (ready_) {
       (void)tpp_host_bad_advance(&bad_, now_);
       (void)tpp_host_pump_step(&pump_, now_);
       Drain();
@@ -164,6 +170,7 @@ int RtPeer::Run() {
   tpp_link_counters k;
   if (ready_ && link_.Counters(&k) == TPP_LINK_OK) Print(CountersLine(k));
   else if (!ready_) Print("counters 0 0 0 0 0 0 0 0 0 0");  // Q231: no link to read them from
+  if (a_.can) PrintCanCounters();
   Print("bye");
   return 0;
 }

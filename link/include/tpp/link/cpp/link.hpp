@@ -15,13 +15,13 @@ namespace tpp::link {
 /**
  * The bytes of a Link<L>, the documented formula: round_up(sizeof(LinkBase), 8)  (the base, then the state block aligned to 8)
  * + round_up(state_bytes(L), 8) + L.handlers * sizeof(Entry) + pending_count(L) * sizeof(Pending) + stream_slots(L) * sizeof(StreamSlot)
- * + L.park_count() * park_slot_bytes(L) + scratch_bytes(L) + rx_bytes(L) + tx_bytes(L), the whole rounded up to 8. Each parked reply (Limits::parked) is
+ * + L.park_count() * park_slot_bytes(L) + scratch_bytes(L) + rx_bytes(L) + tx_bytes(L) + sec_scratch_bytes(L), the whole rounded up to 8. Each parked reply (Limits::parked) is
  * 12 + park_bytes(L), rounded up to 4. The size test of the layer checks the formula for each Link<L>.
  */
 constexpr std::size_t link_bytes(const Limits& l) {
   return round_up(round_up(sizeof(LinkBase), TPP_LINK_ALIGN) + round_up(state_bytes(l), TPP_LINK_ALIGN) + l.handlers * sizeof(Entry) +
                       pending_count(l) * sizeof(Pending) + stream_slots(l) * sizeof(StreamSlot) + l.park_count() * park_slot_bytes(l) +
-                      scratch_bytes(l) + rx_bytes(l) + tx_bytes(l),
+                      scratch_bytes(l) + rx_bytes(l) + tx_bytes(l) + sec_scratch_bytes(l),
                   TPP_LINK_ALIGN);
 }
 
@@ -29,6 +29,7 @@ constexpr std::size_t link_bytes(const Limits& l) {
 template <Limits L>
 class Link final : public LinkBase {
   static_assert(L.valid(), "Limits out of range: see Limits::valid()");
+  static_assert(!L.secure || TPP_LINK_SECURITY != 0, "Limits::secure needs a build with --//link:security=true (TPP_LINK_SECURITY 1): a protected link is never built without it");
 
  public:
   /** The limits this link was built with. */
@@ -41,7 +42,8 @@ class Link final : public LinkBase {
     start(L, cfg, facts,
           Buffers{state_, static_cast<std::uint32_t>(sizeof state_), table_, L.handlers, pend_, static_cast<std::uint32_t>(pending_count(L)),
                   scratch_, static_cast<std::uint32_t>(sizeof scratch_), rx_, static_cast<std::uint32_t>(sizeof rx_), tx_,
-                  static_cast<std::uint32_t>(sizeof tx_), slots_.data(), static_cast<std::uint32_t>(stream_slots(L)), park_.data(), L.park_count()});
+                  static_cast<std::uint32_t>(sizeof tx_), slots_.data(), static_cast<std::uint32_t>(stream_slots(L)), park_.data(), L.park_count(), sec_.data(),
+                  static_cast<std::uint32_t>(sec_scratch_bytes(L))});
   }
   /** Gives the state back to the core; runs no callback; open calls are dropped. */
   ~Link() { stop(); }
@@ -59,6 +61,7 @@ class Link final : public LinkBase {
   std::byte scratch_[scratch_bytes(L)]{};                                                 ///< The encode buffer.
   std::byte rx_[rx_bytes(L)]{};                                                           ///< The receive buffer of pump.
   std::byte tx_[tx_bytes(L)]{};                                                           ///< The unit buffer of pump.
+  [[no_unique_address]] SecBytes<sec_scratch_bytes(L)> sec_{};                            ///< The buffer that a SEALED packet is opened into: none, and no byte, unless Limits::secure.
 };
 
 }  // namespace tpp::link

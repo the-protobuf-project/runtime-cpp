@@ -300,8 +300,8 @@ smaller (below). A link that streams says W = 4 in byte 15 of its HELLO where an
 
 With `api=service` the generator writes one header for each proto service, and the runtime gives it the classes it needs: `Binding` (what `Use` checks on your link) and the ports of
 `tpp/link/cpp/ports.hpp`. You write the handlers and the calls; the ids, channels, deadlines and codecs are in the header. No heap, no exceptions, no RTTI. The design is section 12 of
-[generator.md](https://github.com/the-protobuf-project/link/blob/main/docs/generator.md). A hand-written header with the same shape, and the two programs of 12.11 over a wire in memory, are in
-[`link/tests/service`](link/tests/service) (the generator will replace the header by its golden file).
+[generator.md](https://github.com/the-protobuf-project/link/blob/main/docs/generator.md). The headers that the generator writes for the starter and for Device, and the two programs of 12.11 over a wire in memory, are in
+[`link/tests/service`](link/tests/service): the three headers there are copies, byte for byte, of golden files of the case `cpp_acme` of the plugin (a test of the plugin compares them), and are never edited by hand; only the payload headers and the codec beside them are written by hand.
 
 ```cpp
 Connection conn = memory::Connect(storage, wire.a(), config).value();   // config carries the names and the schema digest of acme.table.hpp
@@ -392,10 +392,21 @@ FreeRTOS) and a Nordic nRF52840 DK (Zephyr). **Nothing has run on hardware.** Wh
 Arduino on ESP32 and PlatformIO are not built.
 
 BTstack and the radio driver that the Pico SDK ships are not part of this repository and are never copied into it. Their targets are optional and nothing else depends on them.
-BTstack's own licence forbids commercial use without an agreement with its authors, and the Pico SDK's licence for the radio driver allows use on the Pico W family boards
-only. Whoever ships a product reads those licences.
+What their licence files say is in [Licences](link/platforms/README.md#licences), with the file names, as read in Pico SDK 2.3.1: BTstack's own `LICENSE` leaves out commercial purposes, a second file
+`pico_btstack/LICENSE.RP` grants BTstack to purchasers of the Pico W family boards and the RM2 module for use in their products, and the radio driver's `LICENSE.RP` ties it to Raspberry Pi chips.
+Whoever ships a product reads those licences; this is not legal advice.
 
 To port to a fourth board, see [How to add a board](link/platforms/README.md).
+
+
+### A wake from outside
+
+A device that sleeps sleeps in `Connection::wait`. A sensor interrupt, a button or an alarm ends that sleep with `Connection::wake()` (C: `tpp_link_conn_wake`), from a task or from an
+interrupt handler, over every transport. The wait then returns `Ok`, as when it returns early, and the loop reads its own flags; a wake that finds nobody waiting is kept, and one
+wake ends one wait. UDP, serial and memory take the application's signal in their options (`wake_signal`, initialised in the task that runs the loop); Bluetooth has its own. Built and
+tested on the host (`bazelisk test //link/drivers/...`): UDP, serial over a pty, memory and Bluetooth with the fake stack, with a test of the race between "I looked" and "I wait" over
+100,000 rounds. Written and not run: the interrupt tests on QEMU for FreeRTOS and Zephyr, and the UART ports of the three boards. On lwIP (the Pico and ESP-IDF UDP) a wake during a wait
+may end it up to 10 ms late (`TPP_LWIP_WAKE_SLICE_MS`). The design and the table per transport and per OS port are in api.md section 7.2 of the link repository.
 
 ## Memory and size
 
@@ -442,6 +453,8 @@ Leave out what you don't use to make it smaller:
 GRANT and RGRANT; it needs calls) and `--//link:counters=false` in Bazel, or
 `-DTPP_LINK_CALLS=OFF` and so on in CMake.
 
+**Link's own protection (off by default).** `--//link:security=true` in Bazel (`-DTPP_LINK_SECURITY=ON` in CMake) adds the Noise handshake and the SEALED packet of spec.md sections 3.7 and 10 to the C core; `tpp_link_security_enable` (`tpp/link/security.h`) makes a link a required side. Every primitive (X25519, ChaCha20-Poly1305, SHA-256, HMAC, random bytes, the constant-time compare, wiping) comes from the application through the `tpp_link_crypto` table; the core has none of its own and never falls back to a plain session. The core without the option is what it was (21,495 bytes on Cortex-M4); with it, 25,705 bytes, 224 more bytes of state per link and a receive path of 576 bytes of stack (532 without), the same pair on rv32imac 33,829 against 28,549 bytes and 624 against 608 bytes of stack, all measured again on 2026-12-28 and set out in [docs/security.md](docs/security.md) section 7. **WARNING: this design has not had an independent review (spec.md section 10) and nothing here says it is secure; it needs one before a product relies on it.** The tests that use a library need an Mbed TLS 3.6 folder in `TPP_MBEDTLS_DIR` (not vendored; without it they are skipped with a message).
+
 The hand-over queue that a Bluetooth stack's callbacks put into (`link/drivers/shared/handover.h`) has two implementations behind one interface. A CPU with lock-free 32-bit
 atomics gets the lock-free one; a CPU without them (Cortex-M0 and M0+, RISC-V without the A extension) gets the same queue with its shared words guarded by a critical section that
 the platform supplies in two functions (`tpp_link_critical_enter` and `_leave`; [who supplies them on each platform](link/platforms/README.md)). Text bytes of the queue, GCC `-Os`, no data or bss:
@@ -478,6 +491,7 @@ not stop an attacker. Use a transport that has both when you need them.
 bazelisk test //...                                 # everything, with the shared test vectors
 bazelisk test //... --//link:streaming=false         # without streaming calls
 bazelisk test --config=asan //...                   # with AddressSanitizer
+tools/check_both.sh                                  # the plain and the encrypted (--//link:security=true) suite, one PASS or FAIL line each
 node docs/assets/kit/render.ts docs/assets --check  # diagrams match their sources
 ```
 
@@ -499,6 +513,16 @@ The nanopb adapter and the starter devices need nanopb (zlib licence), which thi
 `common --repo_env=TPP_NANOPB_DIR=$GITHUB_WORKSPACE/nanopb` into `user.bazelrc`, and runs [`tools/check_nanopb.sh`](tools/check_nanopb.sh). Without the variable those tests are
 skipped and pass; the script fails then: it queries `//link/adapters/nanopb:all` with the flags of the build (no compile) and requires `c_test` and no `skipped_test`. On your machine
 the same line in `user.bazelrc` points at your own checkout ([adapter README](link/adapters/nanopb/README.md)); `tools/check_nanopb.sh --repo_env=TPP_NANOPB_DIR=` must fail.
+
+### The encrypted configuration in CI
+
+[`.github/workflows/security.yml`](.github/workflows/security.yml) builds and tests `--//link:security=true` on every change: the whole test tree on Linux and macOS with the Mbed TLS
+provider; the same tree's security package without it, which must say SKIPPED and pass (`tools/check_mbedtls.sh --expect-skipped`); ASan and UBSan over the packet, fuzz, security and
+vector trees; and the size and stack budgets of the core with the option off (21,495 bytes of text and 532 of stack on Cortex-M4 must not move). The provider is Mbed TLS 3.6.5
+(tag `mbedtls-3.6.5`, Apache-2.0 or GPL-2.0-or-later, used under Apache-2.0), checked out beside the repository at CI time and never vendored; `user.bazelrc` gets
+`common --repo_env=TPP_MBEDTLS_DIR=$GITHUB_WORKSPACE/mbedtls`, and [`tools/check_mbedtls.sh`](tools/check_mbedtls.sh) fails when the security tests would be skipped
+(`tools/check_mbedtls.sh --repo_env=TPP_MBEDTLS_DIR=` must fail). Locally, [`tools/check_both.sh`](tools/check_both.sh) runs `bazelisk test //...` and the same with the option on,
+one after the other, and prints one `PASS` or `FAIL` line for each. The tag has not been fetched from a machine that could run these jobs; actionlint passes, the jobs themselves have not run.
 
 ### Clean clone
 

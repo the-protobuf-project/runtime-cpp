@@ -14,7 +14,7 @@ bool RunOne(const RunOptions& base, const Scenario& sc, int caller) {
   RunOptions o = base;
   o.profile = sc.latency ? &kLatency : NoProfile();
   Script s(o, sc.window_caller, sc.window_callee, caller);
-  if (s.Open()) {
+  if (sc.closed ? s.Start() : s.Open()) {
     sc.run(s);
     s.Quiet(1000);  // whatever is still in flight arrives: a stray line or a dead peer shows
   }
@@ -31,6 +31,7 @@ const std::vector<Scenario>& AllScenarios() {
     AddShapeScenarios(&v);
     AddFlowScenarios(&v);
     AddEndScenarios(&v);
+    AddSecurityScenarios(&v);
     return v;
   }();
   return kAll;
@@ -39,7 +40,7 @@ const std::vector<Scenario>& AllScenarios() {
 int RunScenarios(const RunOptions& o) {
   int failed = 0, run = 0;
   for (const Scenario& sc : AllScenarios()) {
-    if (o.scenario != "all" && o.scenario != sc.name) continue;
+    if (o.scenario == "all" ? sc.closed : o.scenario != sc.name) continue;  // the scenarios of peers that must not open run by name only
     for (int caller = 0; caller < 2; ++caller) {
       ++run;
       failed += RunOne(o, sc, caller) ? 0 : 1;

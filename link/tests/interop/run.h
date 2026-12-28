@@ -40,6 +40,8 @@ struct RunOptions {
   std::uint32_t call_items = 1000;
   /// The scenario to run (--scenario).
   std::string scenario;
+  /// Real time over CAN frames (--can [--fd]): the peers get "--can-udp LOCAL PEER [--fd]" and FLAGS 5 in the init line, the unit is 244 unless --mtu says another, there is no bad link.
+  bool can = false, fd = false;
 };
 
 /// The profile of a real-time run without a bad link (a plain loopback socket): "--profile none".
@@ -48,11 +50,21 @@ inline const tpp_soak::Profile* NoProfile() {
   return &kNone;
 }
 
-/// The unit size of a run: mtu, or the soak's choice by seed.
+/// The unit size of a run: mtu, or the soak's choice by seed (over CAN frames the default of the binding, 244).
 inline std::uint32_t UnitSize(const RunOptions& o) {
   static const std::uint32_t kMtus[4] = {24, 40, 64, 128};
-  return o.mtu != 0U ? o.mtu : kMtus[o.seed % 4U];
+  return o.mtu != 0U ? o.mtu : (o.can ? 244U : kMtus[o.seed % 4U]);
 }
+
+/// A free UDP port on 127.0.0.1 (bind an ephemeral one and let go of it); 0 when there is none.
+std::uint32_t FreeUdpPort();
+
+/// The init line of a real-time peer: role (0 = A), unit size, transport FLAGS (1 over UDP, 5 over CAN frames), max_message and the seed.
+std::string RtInitLine(int role, std::uint32_t unit, std::uint32_t flags, std::uint32_t max_message, std::uint64_t seed);
+
+/// Runs the scripted real-time run over CAN frames (--can-script): a session, publishes, calls and a ping, and messages of 4,500 bytes in both directions, with the checks
+/// of what arrived; 0 when every check held (it prints a line for each).
+int RunCanScript(const RunOptions& o);
 
 /// Runs one seed in lockstep virtual time against two peer processes and checks it with the soak ledger.
 tpp_soak::Report RunLockstep(const RunOptions& o);

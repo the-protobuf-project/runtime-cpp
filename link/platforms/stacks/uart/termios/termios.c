@@ -2,13 +2,10 @@
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>
 #include <fcntl.h>
-#include <limits.h>
-#include <poll.h>
 #include <string.h>
 #include <termios.h>
 #include <unistd.h>
 
-#include "link/platforms/os/os.h"
 #include "link/platforms/stacks/uart/termios/state.h"
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_termios_state) <= sizeof(tpp_uart), "the state of the termios port fits a tpp_uart");
@@ -135,34 +132,6 @@ int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t 
     return TPP_LINK_OK;
 }
 
-/* Milliseconds from now to until_ms, for a poll: 0 when it has come, -1 for ever (UINT64_MAX), at most INT_MAX (a wait may return early). */
-static int timeout_of(uint64_t until_ms) {
-    if (until_ms == UINT64_MAX) {
-        return -1;
-    }
-    const uint64_t now = tpp_os_now_ms();
-    if (until_ms <= now) {
-        return 0;
-    }
-    return until_ms - now > (uint64_t)INT_MAX ? INT_MAX : (int)(until_ms - now);
-}
-
-int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms) {
-    if (u == NULL) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    tpp_termios_state *s = tpp_termios_of(u);
-    if (!s->open) {
-        return TPP_LINK_E_BAD_STATE;
-    }
-    struct pollfd p = {s->fd, POLLIN, 0};
-    if (poll(&p, 1, timeout_of(until_ms)) < 0 && errno != EINTR) { /* a signal ends a wait early, which is allowed */
-        s->last_errno = errno;
-        return TPP_LINK_E_IO;
-    }
-    return TPP_LINK_OK;
-}
-
 void tpp_uart_close(tpp_uart *u) {
     if (u == NULL) {
         return;
@@ -180,6 +149,7 @@ void tpp_uart_close(tpp_uart *u) {
     s->fd = -1;
     s->slave_fd = -1;
     s->owned = 0;
+    s->wake = NULL;
 }
 
 int tpp_uart_handle(const tpp_uart *u) {

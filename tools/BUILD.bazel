@@ -32,6 +32,12 @@ sh_binary(
     srcs = ["check_nanopb.sh"],
 )
 
+# Fails when the tests that need Mbed TLS would be skipped (no TPP_MBEDTLS_DIR): bazel run //tools:check_mbedtls; --expect-skipped turns it round.
+sh_binary(
+    name = "check_mbedtls",
+    srcs = ["check_mbedtls.sh"],
+)
+
 sh_binary(
     name = "check_no_alloc",
     srcs = ["check_no_alloc.sh"],

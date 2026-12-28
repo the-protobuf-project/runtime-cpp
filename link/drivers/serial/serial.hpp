@@ -22,12 +22,13 @@ struct Options {
   std::uint32_t require = 0;         ///< TPP_LINK_T_* bits the link needs of the transport: a line is ORDERED and nothing more, so RELIABLE is Unsupported.
   std::uint32_t* missing = nullptr;  ///< Null, or receives the bits that were required and are missing (0 otherwise).
   int* os_error = nullptr;           ///< Null, or receives errno when the status is Io.
+  tpp_os_signal* wake_signal = nullptr;  ///< Null, or the application's initialised signal (in the task that runs the loop) that Connection::wake wakes and wait sleeps on, for a UART port with none of its own; null there: wake is Unsupported.
 };
 
 /** The options as the C driver takes them. */
 inline tpp_link_serial_options ToC(const Options& o) {
   return {.struct_size = sizeof(tpp_link_serial_options), .abi_version = TPP_LINK_ABI_VERSION, .mtu = o.mtu, .reserved = 0, .missing = nullptr,
-          .os_error = o.os_error};
+          .os_error = o.os_error, .wake_signal = o.wake_signal};
 }
 
 /**

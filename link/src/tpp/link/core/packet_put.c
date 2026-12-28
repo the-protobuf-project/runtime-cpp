@@ -117,7 +117,7 @@ int32_t tpp_link_pkt_put_hello(const tpp_link_pkt *p, uint8_t *out, uint32_t cap
     w16(&w, p->max_packet);
     w16(&w, p->max_message);
     w8(&w, p->frag_window);
-    w8(&w, p->capabilities & (TPP_LINK_STREAMING ? 0xF1u : 1u)); /* RELIABLE (bit 0) and, with streaming, stream_window (bits 7-4); the other bits are sent as 0 */
+    w8(&w, p->capabilities & ((TPP_LINK_STREAMING ? 0xF1u : 1u) | (TPP_LINK_SECURITY ? 2u : 0u))); /* RELIABLE (bit 0), SECURE (bit 1, a required side) and, with streaming, stream_window (bits 7-4); the other bits are sent as 0 */
     w16(&w, p->names_count);
     return w_end(&w, len);
 }
@@ -162,7 +162,7 @@ int32_t tpp_link_pkt_put_ack(const tpp_link_pkt *p, uint8_t *out, uint32_t cap, 
     wr_t w;
     uint32_t progress;
     if (w_begin(&w, p, out, cap, len) != TPP_LINK_OK || (p->flags & ~(unsigned)TPP_LINK_PF_PROGRESS) != 0u ||
-        p->channel > 15u || p->status > TPP_LINK_AS_MALFORMED) {
+        p->channel > 15u || p->status > (uint32_t)(TPP_LINK_SECURITY ? TPP_LINK_AS_AUTH : TPP_LINK_AS_MALFORMED)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     progress = p->flags & TPP_LINK_PF_PROGRESS;

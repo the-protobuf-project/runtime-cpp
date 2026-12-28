@@ -1,4 +1,4 @@
-// runner.cc: building the link from the "link" keys, the step loop and the failure bookkeeping of a link case.
+// runner.cc: building the link from the "link" keys and the step loop of a link case (the failure bookkeeping is in runner_fail.cc).
 #include "runner.h"
 
 #include "names.h"
@@ -103,7 +103,7 @@ bool Runner::Setup() {
     FailAt(case_.line, "tpp_link_init: expected OK, actual " + Result(rc));
     return false;
   }
-  return true;
+  return SetupSecurity();  // a required side: the crypto interface and the keys of the case
 }
 
 bool Runner::Run(Failure* failure) {
@@ -130,6 +130,9 @@ bool Runner::Run(Failure* failure) {
 
 void Runner::Exec(const Step& s) {
   switch (s.op) {
+    case Op::kEphemeral: case Op::kSendCounter:
+      DoSecurity(s);  // they only set something for the next call that needs it: nothing enters the core
+      return;
     case Op::kClock:
       DoClock(s);  // not a doing step: it enters nothing, so the record is not checked here but before the next step that does something
       return;
@@ -143,57 +146,6 @@ void Runner::Exec(const Step& s) {
         Do(s);
       }
   }
-}
-
-void Runner::FailAt(int line, const std::string& message) {
-  if (failed_) {
-    return;
-  }
-  failed_ = true;
-  failure_.file = path_;
-  failure_.name = case_.name;
-  failure_.line = line;
-  failure_.message = message;
-  if (current_ != nullptr) {
-    failure_.step = current_->text;
-    failure_.via = current_->macro.empty() ? "" : "macro " + current_->macro + " run at line " + std::to_string(current_->run_line);
-  }
-}
-
-void Runner::Fail(const std::string& message) {
-  FailAt(current_ != nullptr ? current_->line : case_.end_line, message);
-}
-
-bool Runner::Expect(std::int32_t actual, std::int32_t expected, const char* what) {
-  if (actual == expected) {
-    return true;
-  }
-  Fail(std::string(what) + ": expected " + Result(expected) + ", actual " + Result(actual));
-  return false;
-}
-
-bool Runner::CopyPayload(const std::uint8_t* p, std::uint32_t len, const char* what, Bytes* out) {
-  out->clear();
-  if (len == 0) {
-    return true;
-  }
-  if (p == nullptr || len > (1u << 20)) {
-    Fail(std::string(what) + ": payload_len " + std::to_string(len) + (p == nullptr ? " with a NULL payload" : " is not plausible"));
-    return false;
-  }
-  out->assign(p, p + len);
-  return true;
-}
-
-void Runner::CheckEmpty(int line, const std::string& before) {
-  if (records_.empty() || failed_) {
-    return;
-  }
-  std::string list;
-  for (const Record& r : records_) {
-    list += (list.empty() ? "" : "; ") + r.Describe();
-  }
-  FailAt(line, "callbacks not consumed by a 'got' before " + (before == "end" ? std::string("end") : "'" + before + "'") + ": " + list);
 }
 
 }  // namespace linkvec

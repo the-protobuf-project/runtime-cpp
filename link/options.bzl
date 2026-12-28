@@ -4,7 +4,8 @@ bazel build --//link:counters=false   leaves the 35 counters (spec.md section 13
 bazel build --//link:calls=false      leaves calls (REQUEST, REPLY, CANCEL) out; calls_off.c stands in.
 bazel build --//link:stream=false     leaves the stream binding (COBS frame, frame splitter) out.
 bazel build --//link:streaming=false  leaves streaming calls (ITEM, END, RITEM, GRANT, RGRANT, spec.md section 7.7) out; it needs calls (with calls=false it is out whatever is asked).
-All four are on by default. What the core does with an option off is in link/include/tpp/link/core/options.h; tests that need an option are marked with needs_features
+bazel build --//link:security=true    adds Link's own protection (spec.md sections 3.7 and 10; docs/security.md): the Noise handshake, the SEALED packet and the replay window.
+The first four are on by default; security is OFF by default, and the core without it is what it was before the option existed. What the core does with an option off is in link/include/tpp/link/core/options.h; tests that need an option are marked with needs_features
 in link/options.bzl.
 
 The board of the build is a flag of its own, defined in link/platforms/BUILD.bazel:
@@ -14,10 +15,13 @@ bazel build --//link/platforms:board=host   picks the OS port and the board of a
 
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 
-OPTIONS = ["counters", "calls", "stream", "streaming"]
+OPTIONS = ["counters", "calls", "stream", "streaming", "security"]
+
+# The options that are off unless asked for.
+OFF_BY_DEFAULT = ["security"]
 
 def tpp_options(name):
-    """Declares the flags //link:counters, :calls, :stream and :streaming (true by default) and the settings :counters_off, :calls_off, :stream_off and :streaming_off.
+    """Declares the flags //link:counters, :calls, :stream, :streaming (true by default) and :security (false by default) and the settings :counters_off, :calls_off, :stream_off, :streaming_off and :security_off.
 
     Args:
         name: Unused; a macro has one by convention. The targets have the fixed names above.
@@ -25,7 +29,7 @@ def tpp_options(name):
     for option in OPTIONS:
         bool_flag(
             name = option,
-            build_setting_default = True,
+            build_setting_default = option not in OFF_BY_DEFAULT,
         )
         native.config_setting(
             name = option + "_off",
@@ -33,7 +37,7 @@ def tpp_options(name):
         )
 
 def tpp_option_defines():
-    """The defines TPP_LINK_COUNTERS, TPP_LINK_CALLS, TPP_LINK_STREAM and TPP_LINK_STREAMING (0 or 1) that follow the flags.
+    """The defines TPP_LINK_COUNTERS, TPP_LINK_CALLS, TPP_LINK_STREAM, TPP_LINK_STREAMING and TPP_LINK_SECURITY (0 or 1) that follow the flags.
 
     Returns:
         A list for the defines of a cc_library.
@@ -53,7 +57,7 @@ def needs_features(features):
     Bazel then skips the test and says so ("Target ... is incompatible and cannot be built"); it never passes without running.
 
     Args:
-        features: list of the names of the options of //link that the test needs: "calls", "stream", "streaming".
+        features: list of the names of the options of //link that the test needs: "calls", "stream", "streaming", "security".
 
     Returns:
         A list for target_compatible_with.

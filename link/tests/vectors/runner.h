@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <deque>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
@@ -11,6 +12,7 @@
 #include "funcs.h"
 #include "model.h"
 #include "record.h"
+#include "sec_harness.h"
 #include "tpp/link.h"
 
 namespace linkvec {
@@ -67,6 +69,10 @@ class Runner {
   bool SetClock(const char* verb, std::uint64_t ms);
   /** Every other step that does something: now, up, down, set_mtu, nonce, rx, cancel, reply, ping, close, handlers. */
   void DoSimple(const Step& s);
+  /** Protected sessions (runner_sec.cc): when the case is a required side, makes the harness and enables security; false (and a failure) when it cannot. */
+  bool SetupSecurity();
+  /** The steps ephemeral and send_counter (runner_sec.cc). */
+  void DoSecurity(const Step& s);
   /** The steps of streaming calls: item, end, ritem, consume, on_item (runner_strm.cc). */
   void DoStream(const Step& s);
   /** Runs a step that checks: got, state, count, deadline. */
@@ -100,6 +106,8 @@ class Runner {
   std::vector<std::uint64_t> block_;
   /** The link, or null before init. */
   tpp_link* link_ = nullptr;
+  /** The security part of a required side, or null for an off side. */
+  std::unique_ptr<SecHarness> sec_;
   /** The callbacks not yet consumed by a "got" step, oldest first. */
   std::deque<Record> records_;
   /** The nonces queued by "nonce" steps. */

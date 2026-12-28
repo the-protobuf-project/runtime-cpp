@@ -36,6 +36,15 @@ int32_t tpp_bt_wait(void *state, uint64_t until_ms) {
     return TPP_LINK_OK;
 }
 
+int32_t tpp_bt_wake(void *state) {
+    tpp_bt_binding *b = tpp_bt_of(state);
+    if (b == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    tpp_os_signal_wake(&b->sink.signal); /* the signal that a post wakes too: a post and a wake that both come before the wait end one wait */
+    return TPP_LINK_OK;
+}
+
 /* One unit that Link took, to the stack: a notification is opened, and the unit is refused (WOULD_BLOCK) until the stack reported it; the pump offers it
    again and it is then taken. A connection that is down takes every unit and sends none: the DOWN tells Link. */
 static int32_t send(void *user, const uint8_t *unit, uint32_t len) {

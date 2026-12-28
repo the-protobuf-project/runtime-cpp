@@ -1,0 +1,19 @@
+// sec_harness.cc: the registry of the security harness of a test binary.
+#include "sec_harness.h"
+
+namespace linkvec {
+namespace {
+
+SecFactory g_factory = nullptr;
+
+}  // namespace
+
+void RegisterSecurity(SecFactory factory) {
+  g_factory = factory;
+}
+
+SecFactory Security() {
+  return g_factory;
+}
+
+}  // namespace linkvec

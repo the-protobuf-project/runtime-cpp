@@ -44,6 +44,42 @@ std::vector<std::string> Split(const std::string& text) {
 
 }  // namespace
 
+bool ApplySecurityKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error) {
+  std::uint32_t n = 0;
+  if (key == "security") {
+    if (value != "off" && value != "required") {
+      *error = "link key security: expected off or required, got '" + value + "'";
+      return false;
+    }
+    keys->secure = value == "required";
+    return true;
+  }
+  if (key == "key_id") {
+    if (!ParseDec32(value, &n) || n > 255) {
+      *error = "link key key_id: expected a decimal number 0 to 255, got '" + value + "'";
+      return false;
+    }
+    keys->key_id = n;
+    return true;
+  }
+  if (key == "keys") {
+    keys->keys.clear();
+    for (const std::string& part : Split(value)) {
+      const std::size_t colon = part.find(':');
+      Bytes b;
+      if (colon == std::string::npos || !ParseDec32(part.substr(0, colon), &n) || n > 255 || part.size() - colon - 1 != 64 ||
+          !ParseBytes(part.substr(colon + 1), &b) || b.size() != 32) {
+        *error = "link key keys: expected ID:KEY (ID 0 to 255, KEY 64 hex digits) joined by commas, got '" + value + "'";
+        return false;
+      }
+      keys->keys.emplace_back(n, b);
+    }
+    return true;
+  }
+  *error = "unknown link key '" + key + "'";
+  return false;
+}
+
 bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error) {
   for (const U32Key& k : kNumbers) {
     if (key == k.name) {
@@ -98,8 +134,7 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
     }
     return true;
   }
-  *error = "unknown link key '" + key + "'";
-  return false;
+  return ApplySecurityKey(key, value, keys, error);
 }
 
 bool CheckLinkKeys(const LinkKeys& keys, std::string* error) {

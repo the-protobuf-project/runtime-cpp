@@ -1,0 +1,194 @@
+"""The CAN binding (spec.md section 4.8): the ISO-TP engine, and the runner of the function cases of can.linkvec."""
+
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//tools/bazel:language.bzl", "CXX_OPTS")
+
+package(default_visibility = ["//link:member"])
+
+# The engine: split, reassembly, flow control, the timers; pure, no allocation, no port.
+tpp_c_library(
+    name = "isotp",
+    srcs = [
+        "config.c",
+        "frames.c",
+        "rx.c",
+        "tx.c",
+    ],
+    hdrs = ["isotp.h"],
+    visibility = ["//visibility:public"],
+    deps = ["//link:headers"],
+)
+
+# The driver: the engine over a CAN port (the build links the port of its stack; the tests link the simulated bus), as a tpp_link_conn.
+tpp_c_library(
+    name = "can",
+    srcs = [
+        "connect.c",
+        "engine.c",
+        "engine.h",
+        "hand.c",
+        "out.c",
+    ],
+    hdrs = ["can.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":isotp",
+        "//link:headers",
+        "//link/drivers/conn",
+        "//link/platforms/stacks/can",
+    ],
+)
+
+# vec_run FILE: runs the function lines of a linkvec file of the CAN binding against the engine.
+cc_binary(
+    name = "vec_run",
+    testonly = True,
+    srcs = [
+        "vec_flow.cc",
+        "vec_run.cc",
+        "vec_util.hpp",
+    ],
+    cxxopts = CXX_OPTS,
+    deps = [
+        ":isotp",
+        "//link:headers",
+    ],
+)
+
+# The cases of vectors/pending/can.linkvec in the link checkout next to this repository (no input of Bazel: "external" keeps the result from being cached). Without
+# the file the test prints a note and passes; TPP_CAN_VECTORS names another file, and TPP_LINK_REQUIRE=1 makes a missing file a failure.
+sh_test(
+    name = "vec_can_test",
+    size = "small",
+    srcs = ["vec_can_test.sh"],
+    args = ["$(rootpath :vec_run)"],
+    data = [":vec_run"],
+    tags = ["external"],
+)
+
+# The rules of spec.md 4.8 that need time or a port, on the engine of the driver with no Link above it (can_raw.hpp): STmin across a block boundary.
+tpp_cc_test(
+    name = "stmin_test",
+    size = "small",
+    srcs = [
+        "can_raw.hpp",
+        "can_rawbus.hpp",
+        "engine.h",
+        "stmin_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link:headers",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# The hand-over H of spec.md 4.8: H units held, the first frame beyond them, the setting checked at the start.
+tpp_cc_test(
+    name = "handover_test",
+    size = "small",
+    srcs = [
+        "can_node.hpp",
+        "can_raw.hpp",
+        "can_rawbus.hpp",
+        "can_rig.hpp",
+        "engine.h",
+        "handover_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# A write that the port refuses (spec.md 4.8): a scripted port for each case (it defines the port functions, so each of the two tests links no simulated bus), and the simulated
+# bus with a transmit queue that stays full.
+[
+    tpp_cc_test(
+        name = name,
+        size = "small",
+        srcs = [
+            "can_raw.hpp",
+            "engine.h",
+            "scripted_port.hpp",
+            name + ".cc",
+        ],
+        deps = [
+            ":can",
+            "//link:headers",
+            "//link/platforms/stacks/can",
+        ],
+    )
+    for name in [
+        "handover_order_test",
+        "refused_fc_test",
+        "refused_test",
+    ]
+]
+
+tpp_cc_test(
+    name = "refused_bus_test",
+    size = "small",
+    srcs = [
+        "can_raw.hpp",
+        "can_rawbus.hpp",
+        "engine.h",
+        "refused_bus_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link:headers",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# What H costs a link that is busy in both directions (150 acknowledged publishes each way, H of 1, 2 and 4, classic and FD): prints a table; run it with --test_output=all.
+tpp_cc_test(
+    name = "handover_measure_test",
+    size = "medium",
+    srcs = [
+        "can_node.hpp",
+        "can_rig.hpp",
+        "handover_measure_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# Two links over the simulated bus: a session, a publish, a call and a long message, as classic and as FD frames.
+tpp_cc_test(
+    name = "session_test",
+    size = "small",
+    srcs = [
+        "can_node.hpp",
+        "can_rig.hpp",
+        "session_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# Faults on the simulated bus: a stream, lost frames, bus-off and its recovery, two links on one bus, 2,000 messages over a lossy bus.
+tpp_cc_test(
+    name = "fault_test",
+    size = "medium",
+    srcs = [
+        "can_node.hpp",
+        "can_rig.hpp",
+        "fault_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link",
+        "//link/platforms/stacks/can:sim",
+    ],
+)

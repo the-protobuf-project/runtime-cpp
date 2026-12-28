@@ -8,6 +8,7 @@
 #include "esp_err.h"
 #include "freertos/FreeRTOS.h"
 #include "link/platforms/stacks/uart/esp-idf/state.h"
+#include "link/platforms/stacks/uart/esp-idf/usb.h"
 #include "link/platforms/stacks/uart/uart.h"
 #include "board_config.h"
 #include "tpp/link/codes.h"
@@ -55,6 +56,17 @@ int32_t tpp_uart_open(tpp_uart *u, const char *name) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     memset(u, 0, sizeof *u);
+    if (strcmp(name, TPP_ESP_IDF_USB_NAME) == 0) {
+        tpp_esp_idf_state *usb = tpp_esp_idf_of(u);
+        const int32_t got = tpp_esp_idf_usb_open(usb);
+        if (got == TPP_LINK_OK) {
+            usb->port = TPP_ESP_IDF_USB_HANDLE;
+            usb->usb = 1u;
+            usb->open = 1u;
+            usb->owned = 1u;
+        }
+        return got;
+    }
     const int port = port_of(name);
     const tpp_board_uart *row = port < 0 ? NULL : row_of(port);
     if (row == NULL) {
@@ -97,7 +109,9 @@ void tpp_uart_close(tpp_uart *u) {
         return;
     }
     tpp_esp_idf_state *s = tpp_esp_idf_of(u);
-    if (s->open && s->owned && uart_is_driver_installed((uart_port_t)s->port)) {
+    if (s->open && s->usb != 0u) {
+        tpp_esp_idf_usb_close(s);
+    } else if (s->open && s->owned && uart_is_driver_installed((uart_port_t)s->port)) {
         const esp_err_t err = uart_driver_delete((uart_port_t)s->port); /* only what open installed; deleting also frees the event queue */
         if (err != ESP_OK) {
             s->error = (int32_t)err;

@@ -1,0 +1,122 @@
+/* The reader of the vector files; see vec.h. */
+#include "updates/tests/vec/vec.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int vec_open(vec_file *f, const char *path) {
+    FILE *fp = fopen(path, "rb");
+    long n;
+    memset(f, 0, sizeof *f);
+    if (fp == NULL) return -1;
+    if (fseek(fp, 0, SEEK_END) != 0 || (n = ftell(fp)) < 0 || fseek(fp, 0, SEEK_SET) != 0) {
+        fclose(fp);
+        return -1;
+    }
+    f->text = (char *)malloc((size_t)n + 1u);
+    if (f->text == NULL || fread(f->text, 1, (size_t)n, fp) != (size_t)n) {
+        fclose(fp);
+        vec_close(f);
+        return -1;
+    }
+    fclose(fp);
+    f->text[n] = '\0';
+    f->len = (size_t)n;
+    return 0;
+}
+
+void vec_close(vec_file *f) {
+    free(f->text);
+    memset(f, 0, sizeof *f);
+}
+
+int vec_next(vec_file *f, vec_line *l) {
+    while (f->pos < f->len) {
+        char *s = f->text + f->pos, *e = s;
+        char *p;
+        while (*e != '\n' && *e != '\0') e++;
+        f->pos = (size_t)(e - f->text) + 1u;
+        f->line_no++;
+        *e = '\0';
+        if (e > s && e[-1] == '\r') e[-1] = '\0';
+        if (*s == '#' || *s == '\0') continue;
+        l->n = 0;
+        l->line_no = f->line_no;
+        for (p = s; *p != '\0';) {
+            if (l->n >= VEC_MAX_WORDS) return -1;
+            l->w[l->n++] = p;
+            while (*p != ' ' && *p != '\0') p++;
+            if (*p == ' ') *p++ = '\0';
+        }
+        for (l->arrow = 0; l->arrow < l->n && strcmp(l->w[l->arrow], "->") != 0; l->arrow++) {}
+        return 1;
+    }
+    return 0;
+}
+
+const char *vec_kv(const vec_line *l, int from, int to, const char *key) {
+    const size_t k = strlen(key);
+    for (int i = from; i < to && i < l->n; i++)
+        if (strncmp(l->w[i], key, k) == 0 && l->w[i][k] == '=') return l->w[i] + k + 1;
+    return NULL;
+}
+
+static int nibble(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return -1;
+}
+
+int vec_hex(const char *s, uint8_t *out, uint32_t cap) {
+    const size_t n = strlen(s);
+    if (strcmp(s, "-") == 0) return 0;
+    if (n % 2u != 0u || n / 2u > cap) return -1;
+    for (size_t i = 0u; i < n / 2u; i++) {
+        const int a = nibble(s[2u * i]), b = nibble(s[2u * i + 1u]);
+        if (a < 0 || b < 0) return -1;
+        out[i] = (uint8_t)(a * 16 + b);
+    }
+    return (int)(n / 2u);
+}
+
+int vec_u32(const char *s, uint32_t *out) {
+    char *end;
+    unsigned long long v;
+    if (*s < '0' || *s > '9') return -1;
+    v = strtoull(s, &end, 10);
+    if (*end != '\0' || v > 0xFFFFFFFFull) return -1;
+    *out = (uint32_t)v;
+    return 0;
+}
+
+int vec_version(const char *s, tpp_updates_version *v) {
+    uint32_t n[4];
+    char buf[40];
+    char *p = buf;
+    if (strlen(s) >= sizeof buf) return -1;
+    strcpy(buf, s);
+    for (int i = 0; i < 4; i++) {
+        char *dot = strchr(p, '.');
+        if (i < 3 ? dot == NULL : dot != NULL) return -1;
+        if (dot != NULL) *dot = '\0';
+        if (vec_u32(p, &n[i]) != 0) return -1;
+        if (dot != NULL) p = dot + 1;
+    }
+    if (n[0] > 255u || n[1] > 255u || n[2] > 65535u) return -1;
+    v->major = (uint8_t)n[0];
+    v->minor = (uint8_t)n[1];
+    v->revision = (uint16_t)n[2];
+    v->build = n[3];
+    return 0;
+}
+
+void vec_to_hex(const uint8_t *b, uint32_t n, char *out) {
+    static const char d[] = "0123456789ABCDEF";
+    for (uint32_t i = 0u; i < n; i++) {
+        out[2u * i] = d[b[i] >> 4];
+        out[2u * i + 1u] = d[b[i] & 15u];
+    }
+    out[2u * n] = '\0';
+}

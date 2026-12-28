@@ -30,6 +30,7 @@ pattern='^_?(malloc|calloc|realloc|free|aligned_alloc|posix_memalign)$|^_?_Zn[wa
 
 status=0
 for archive in "$@"; do
+  [ -f "$archive" ] || { echo "FAIL: $archive is not a file (a member name checks nothing: give bazel-bin/MEMBER/libMEMBER.a, or no argument)"; status=1; continue; }
   refs=$("$nm_tool" -u "$archive" 2>/dev/null | awk 'NF { print $NF }' | grep -E "$pattern" || true)
   if [ -n "$refs" ]; then
     echo "FAIL: $archive references allocation: $(echo "$refs" | sort -u | tr '\n' ' ')"

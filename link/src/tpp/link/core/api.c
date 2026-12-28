@@ -8,6 +8,7 @@
 #include "tpp/link/core/api.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/security/sec.h"
 
 uint32_t tpp_link_abi_version(void) {
     return TPP_LINK_ABI_VERSION;
@@ -70,6 +71,9 @@ int32_t tpp_link_deinit(tpp_link *l) {
     if ((l->session.flags & TPP_LINK_SF_IN_CALLBACK) != 0u || tpp_link_is_dead(l)) {
         return TPP_LINK_E_BAD_STATE;
     }
+#if TPP_LINK_SECURITY
+    tpp_link_sec_clear(l, 0); /* the keys are wiped through the application's library before the block is the caller's again */
+#endif
     memset(l, 0, tpp_link_cfg_block_size(&l->kept)); /* the memory is the caller's again; a stale pointer reads CLOSED and every entry point refuses it */
     l->session.state = (uint8_t)TPP_LINK_STATE_DEAD;
     return TPP_LINK_OK;

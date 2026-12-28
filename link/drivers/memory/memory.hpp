@@ -26,6 +26,7 @@ struct End {
 struct Options {
   std::uint32_t require = 0;         ///< TPP_LINK_T_* bits the link needs of the transport; those the wire does not state are Unsupported.
   std::uint32_t* missing = nullptr;  ///< Null, or receives the bits that were required and are missing (0 otherwise).
+  tpp_os_signal* wake_signal = nullptr;  ///< Null, or the application's initialised signal (in the task that runs the loop): the Connection then has a wait that sleeps on it and a wake that wakes it; null: both are Unsupported.
 };
 
 /** A wire with two ends and room for Slots units of Mtu bytes in each direction; it states the facts it is given (BOUNDARIES by default) and loses nothing. */
@@ -65,14 +66,14 @@ class Wire {
 template <Limits L>
 Result<Connection> Connect(Storage<L>& storage, End end, const Config& config, const Options& options = {}) {
   return detail::Make(storage, config, detail::BoardNonce, options.require, options.missing,
-                      [&](tpp_link_conn& conn) { return tpp_link_memory_attach(&conn, end.pair, end.index, 1); });
+                      [&](tpp_link_conn& conn) { return tpp_link_memory_attach_signal(&conn, end.pair, end.index, 1, options.wake_signal); });
 }
 
 /** Builds the link over end, which the storage only borrows: closing the Connection leaves the end open and usable. */
 template <Limits L>
 Result<Connection> Use(Storage<L>& storage, End end, const Config& config, const Options& options = {}) {
   return detail::Make(storage, config, detail::BoardNonce, options.require, options.missing,
-                      [&](tpp_link_conn& conn) { return tpp_link_memory_attach(&conn, end.pair, end.index, 0); });
+                      [&](tpp_link_conn& conn) { return tpp_link_memory_attach_signal(&conn, end.pair, end.index, 0, options.wake_signal); });
 }
 
 }  // namespace tpp::link::memory

@@ -19,6 +19,10 @@ tpp_c_library(
         "impl.h",
         "rng.h",
     ],
+    visibility = [
+        "//link:member",
+        "//updates:member",  # the update tests of runtime-cpp/updates run the host and the device over it
+    ],
     deps = ["//link:headers"],
 )
 

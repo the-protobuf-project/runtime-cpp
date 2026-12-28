@@ -47,6 +47,14 @@ int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len);
  */
 int32_t tpp_link_rx_data(tpp_link *l, const tpp_link_pkt *p);
 
+#if TPP_LINK_SECURITY
+/**
+ * A SEALED packet of n bytes at a required side (type 3, after the CRC and the size check): the checks 1 to 8 of spec.md section 3.7 (rx_sealed.c). 1 when the packet is
+ * opened: *inner and *inner_len are the inner packet, which the caller parses (check 9) and processes as a plain one without the PLAIN rule. 0 when it was dropped and counted.
+ */
+int tpp_link_rx_sealed(tpp_link *l, const uint8_t *unit, uint32_t n, const uint8_t **inner, uint32_t *inner_len);
+#endif
+
 /** A parsed ACK packet: absent channel (drop NO_CHANNEL), then tpp_link_chtx_on_ack and the report of a finished message (report.h). */
 int32_t tpp_link_rx_ack(tpp_link *l, const tpp_link_pkt *p);
 

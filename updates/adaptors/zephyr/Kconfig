@@ -1,0 +1,19 @@
+# The options of the updates adaptor for Zephyr (NOT RUN: written from the names in the headers read; a name that Zephyr has renamed is found by the first build).
+config TPP_UPDATES
+	bool "Firmware updates above Link (the adaptor for MCUboot)"
+	depends on BOOTLOADER_MCUBOOT
+	select IMG_MANAGER
+	select STREAM_FLASH
+	select STREAM_FLASH_ERASE
+	select NVS
+	select HWINFO
+	select FLASH_MAP
+	help
+	  The platform tables of the updates core over mcuboot.h, flash_img.h and NVS. This adaptor cannot resume an upload. The signature check is the application's.
+
+config TPP_UPDATES_TRIAL
+	bool "MCUboot is built in swap mode, or in direct-XIP mode with revert"
+	depends on TPP_UPDATES
+	help
+	  The application cannot read the mode of the bootloader. Say yes only when it is known: the adaptor then reports a trial boot. Without it every offer is refused
+	  (UNSUPPORTED_PLATFORM), which is the safe default.

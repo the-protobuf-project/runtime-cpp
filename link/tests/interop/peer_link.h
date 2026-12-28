@@ -3,10 +3,12 @@
 #define TPP_HOST_INTEROP_PEER_LINK_H_
 
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
 
+#include "link/tests/interop/peer_sec.h"
 #include "tpp/link.h"
 
 namespace tpp_interop {
@@ -87,8 +89,20 @@ class PeerLink {
   std::int32_t Counters(tpp_link_counters* c) const;
   /// The link, for a pump (UDP mode).
   tpp_link* link() { return link_; }
+  /// A way to build the link other than tpp_link_init on this peer's own memory (the CAN mode makes it with a driver's factory, which owns the memory): make
+  /// gives the link for cfg (the C result, and the link in *out); release ends it, as tpp_link_deinit ends the other. Set before init; a restart builds again.
+  struct Factory {
+    /// Builds the link of cfg.
+    std::function<std::int32_t(const tpp_link_config& cfg, tpp_link** out)> make;
+    /// Ends the link that make built.
+    std::function<void()> release;
+  };
+  /// Takes the factory (see Factory); the default is none.
+  void SetFactory(Factory f) { factory_ = std::move(f); }
   /// The fault to inject.
   Fault fault = Fault::kNone;
+  /// The protection of every link this peer builds (a restart builds it again); set before init. Off by default.
+  PeerSecurity security;
   /// Called inside on_request when set (UDP mode answers calls from it).
   void (*on_request)(void* ctx, const tpp_link_request* r) = nullptr;
   /// Sessions lost so far (UDP mode drops its waiting replies when this grows).
@@ -135,6 +149,10 @@ class PeerLink {
   EmitFn emit_;
   /// Its context.
   void* ctx_;
+  /// Ends the link, with the factory's release when there is one.
+  void Release();
+  /// The factory, when the link is not made by tpp_link_init.
+  Factory factory_;
   /// The setup, kept for a restart.
   LinkSetup setup_;
   /// The link and its caller memory.
@@ -145,8 +163,8 @@ class PeerLink {
   tpp_link_config cfg_ = {};
   /// The codec list (raw only).
   std::uint8_t codec_ = TPP_LINK_CODEC_RAW;
-  /// Buffer of poll_send.
-  std::vector<std::uint8_t> tx_;
+  /// Buffer of poll_send, and the buffer that SEALED packets are opened into (a protected link).
+  std::vector<std::uint8_t> tx_, sec_scratch_;
   /// The references of results not yet reported, by tag (node addresses stay valid).
   std::map<std::uint32_t, Ref> refs_;
   /// Nonces handed out, deliveries reported and done lines seen (for the faults).

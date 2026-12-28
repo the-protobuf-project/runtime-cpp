@@ -1,0 +1,66 @@
+"""The scenarios of the device tests: the updater, the invariants, the thirteen scenarios, and the tests that run them (core, calls, power cut)."""
+
+load("@openssl//:defs.bzl", "AVAILABLE")
+load("//updates/tests:defs.bzl", "updates_library", "updates_test")
+
+package(default_visibility = ["//updates:member"])
+
+# The scenarios: the updater, the invariants of tests.md section 2 and the twelve scenarios (a thirteenth for a mark that fails after it took effect) over the fake device and the core.
+updates_library(
+    name = "scen",
+    srcs = [
+        "host.c",
+        "invariants.c",
+        "runs.c",
+        "scen.c",
+    ] if AVAILABLE else [],
+    hdrs = [
+        "runs.h",
+        "scen.h",
+    ],
+    deps = [
+        "//updates",
+        "//updates/tests:fake_dev",
+    ],
+)
+
+# The device core without a cut: every scenario on the ESP-IDF and MCUboot profiles, with the invariants checked at the end.
+updates_test(
+    name = "core_test",
+    srcs = [
+        "core_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = [":scen"],
+)
+
+# The exhaustive power-cut suite of tests.md section 3 (about 25,000 runs; seconds).
+updates_test(
+    name = "powercut_test",
+    size = "medium",
+    srcs = [
+        "powercut_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = [":scen"],
+)
+
+# A bootloader that never reverts a trial: the core makes at most one restart of its own, then leaves the image to the platform's rule (states.md section 4, rows 2 and 13).
+updates_test(
+    name = "loop_test",
+    srcs = [
+        "loop_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = [":scen"],
+)
+
+# The calls one by one: repeats (invariant I9), refusals, errors, the history and the floor after a restart.
+updates_test(
+    name = "calls_test",
+    srcs = [
+        "calls_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = [":scen"],
+)

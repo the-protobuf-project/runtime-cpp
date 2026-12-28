@@ -28,6 +28,10 @@ bool CheckNames(const Spec& spec, Step* st, std::string* error) {
       }
       return true;
     }
+    case Op::kEphemeral: {
+      Bytes key;
+      return (ParseBytes(st->pos, &key) && key.size() == 32) || (*error = "ephemeral: expected 64 hex digits", false);
+    }
     case Op::kState:
       if (!LookupState(st->pos, &u)) {
         *error = "unknown state '" + st->pos + "'";

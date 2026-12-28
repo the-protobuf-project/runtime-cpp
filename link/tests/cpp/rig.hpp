@@ -42,6 +42,7 @@ class Port {
     }
     if (budget > 0) --budget;
     const auto* p = reinterpret_cast<const std::uint8_t*>(u.data());
+    if (log != nullptr) log->emplace_back(p, p + u.size());
     if (!drop_all) w_.q[1 - me_].emplace_back(p, p + u.size());
     ++sent;
     return Status::Ok;
@@ -65,6 +66,8 @@ class Port {
   bool up = true;
   /// Units accepted and units refused.
   int sent = 0, refused = 0;
+  /// When set, every unit that send accepts is also appended here (the security tests read the wire).
+  std::vector<std::vector<std::uint8_t>>* log = nullptr;
 
  private:
   Wire& w_;            ///< The wire.
@@ -97,8 +100,8 @@ inline Config MakeConfig(std::uint32_t names = 4, std::uint32_t digest = 0xBEEF,
 template <Limits LA = kLimits, Limits LB = LA>
 struct Pair {
   /// Builds the links with the configurations ca and cb.
-  explicit Pair(Config ca = MakeConfig(), Config cb = MakeConfig())
-      : pa(wire, 0, 20, LA.stream), pb(wire, 1, 20, LB.stream), a(ca, pa.facts()), b(cb, pb.facts()) {}
+  explicit Pair(Config ca = MakeConfig(), Config cb = MakeConfig(), std::uint32_t mtu = 20)
+      : pa(wire, 0, mtu, LA.stream), pb(wire, 1, mtu, LB.stream), a(ca, pa.facts()), b(cb, pb.facts()) {}
   /// Pumps both links once at the current time.
   void Step() {
     a.pump(pa, now);

@@ -15,6 +15,7 @@ typedef struct tpp_termios_state {
     int slave_fd;   /* the other end that a master keeps open, else -1 */
     int owned;      /* non-zero when the port opened the descriptor, so that close ends it */
     int last_errno; /* the errno of the last IO result */
+    tpp_os_signal *wake; /* the application's signal (tpp_uart_set_wake), or NULL */
 } tpp_termios_state;
 
 /** The state of u. */

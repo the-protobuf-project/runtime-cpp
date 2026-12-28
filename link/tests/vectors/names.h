@@ -7,6 +7,7 @@
 #include <string>
 
 #include "tpp/link.h"
+#include "tpp/link/security.h"
 
 namespace linkvec {
 
@@ -16,6 +17,8 @@ struct CounterRef {
   const char* name;
   /** The member of tpp_link_counters with this counter. */
   std::uint32_t tpp_link_counters::*field;
+  /** For the four counters of a build with security (PLAIN, NO_KEYS, REPLAY, AUTH): the member of tpp_link_security_counters; then field is null. */
+  std::uint32_t tpp_link_security_counters::*sec_field = nullptr;
 };
 
 /** Maps a RESULT name (OK, WOULD_BLOCK, ... UNSUPPORTED) to its TPP_LINK_OK or TPP_LINK_E_* value; false if unknown. */
@@ -51,7 +54,7 @@ bool LookupState(const std::string& name, std::uint32_t* value);
 /** The state name of a value, or the number in decimal when it has none. */
 std::string StateName(std::uint32_t value);
 
-/** Finds a counter by name; null if there is none. */
+/** Finds a counter by name, one of the 35 or one of the four of a build with security; null if there is none. */
 const CounterRef* FindCounter(const std::string& name);
 
 /** The table of all 35 counters of spec.md section 3.6, and its length in *count. */

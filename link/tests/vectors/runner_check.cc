@@ -53,12 +53,25 @@ void Runner::CheckCount(const Step& s) {
   if (!Expect(tpp_link_get_counters(link_, &c), TPP_LINK_OK, "tpp_link_get_counters")) {
     return;
   }
+  tpp_link_security_counters sc = {};
   std::vector<std::string> diffs;
   for (const Arg& a : s.args) {
     const CounterRef* ref = FindCounter(a.key);
     std::uint64_t want = 0;
     (void)ParseDec(a.value, &want);
-    if (ref != nullptr && c.*(ref->field) != want) {
+    if (ref != nullptr && ref->field == nullptr) {  // one of the four of a build with security
+      SecCounters read;  // an off side counts none of the four: they read 0
+      if (sec_ != nullptr && !sec_->Counters(link_, &read)) {
+        diffs.push_back("count " + a.key + ": this build has no such counter");
+        continue;
+      }
+      sc.plain = read.plain, sc.no_keys = read.no_keys, sc.replay = read.replay, sc.auth = read.auth;
+      const std::uint32_t got = ref->sec_field == &tpp_link_security_counters::plain ? sc.plain : ref->sec_field == &tpp_link_security_counters::no_keys ? sc.no_keys
+                                : ref->sec_field == &tpp_link_security_counters::replay ? sc.replay : sc.auth;
+      if (got != want) {
+        diffs.push_back(Diff(("count " + a.key).c_str(), a.value, Num(got)));
+      }
+    } else if (ref != nullptr && c.*(ref->field) != want) {
       diffs.push_back(Diff(("count " + a.key).c_str(), a.value, Num(c.*(ref->field))));
     }
   }

@@ -10,6 +10,8 @@ function(tpp_link_platform name)
   target_link_libraries(${name} PUBLIC tpp_link_headers PRIVATE tpp_link_warnings)
 endfunction()
 
+add_subdirectory(stacks/can) # the CAN port and its simulated bus: no OS, no board
+
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
   include("${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
@@ -19,3 +21,4 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/boards/${TPP_LINK_BOARD}/board.cmake")
 else()
   message(STATUS "board ${TPP_LINK_BOARD}: no boards/${TPP_LINK_BOARD}/board.cmake, so only what needs no OS is built")
 endif()
+add_subdirectory(stacks/mqtt) # the MQTT client port and the minimal client (after the board, whose sockets port the client needs; the port and the codec need no OS)

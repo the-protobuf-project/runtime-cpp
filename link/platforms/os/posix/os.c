@@ -118,6 +118,16 @@ int32_t tpp_os_signal_wait(tpp_os_signal *s, uint64_t until_ms) {
     }
 }
 
+int tpp_os_posix_poll(int fd, tpp_os_signal *s, int timeout_ms) {
+    const int wake_fd = tpp_os_posix_signal_fd(s); /* -1 for no signal: poll skips an entry with a negative descriptor */
+    struct pollfd pfd[2] = {{fd, POLLIN, 0}, {wake_fd, POLLIN, 0}};
+    const int n = poll(pfd, 2, timeout_ms);
+    if (n > 0 && (pfd[1].revents & POLLIN) != 0) {
+        drain(wake_fd); /* the wake ends this wait: it is taken, and a wake that comes after the drain is kept for the next one */
+    }
+    return n > 0 ? 1 : n;
+}
+
 void tpp_os_signal_wake(tpp_os_signal *s) {
     posix_signal *p = s == NULL ? NULL : open_state(s);
     if (p == NULL) {

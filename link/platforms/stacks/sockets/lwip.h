@@ -11,6 +11,7 @@
 #include <errno.h>
 #include <stdint.h>
 
+#include "link/platforms/os/os.h"
 #include "lwip/sockets.h"
 
 #ifdef __cplusplus
@@ -45,6 +46,8 @@ extern "C" {
 #define tpp_sock_getpeername(fd, address, length) lwip_getpeername(fd, address, length)
 /** lwip_getsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). */
 #define tpp_sock_getsockopt(fd, level, name, value, length) lwip_getsockopt(fd, level, name, value, length)
+/** lwip_setsockopt(fd, level, name, value, length): 0, or -1 with the error in tpp_sock_errno(). The MQTT client sets TCP_NODELAY. */
+#define tpp_sock_setsockopt(fd, level, name, value, length) lwip_setsockopt(fd, level, name, value, length)
 /** lwip_inet_pton(family, text, destination): 1 when text is an address of the family, else 0 or -1. */
 #define tpp_sock_inet_pton(family, text, destination) lwip_inet_pton(family, text, destination)
 /** lwip_htons(value): a 16-bit value in network byte order. */
@@ -61,6 +64,8 @@ extern "C" {
 /** The flag of a descriptor that makes its calls return at once. */
 #define TPP_SOCK_O_NONBLOCK O_NONBLOCK
 
+/** Error: a non-blocking connect has started and is not done (the MQTT client's TCP connection). */
+#define TPP_SOCK_EINPROGRESS EINPROGRESS
 /** Error: try again later. */
 #define TPP_SOCK_EAGAIN EAGAIN
 /** Error: would block (what lwIP answers for ERR_WOULDBLOCK and ERR_TIMEOUT). */
@@ -89,6 +94,51 @@ static inline int tpp_sock_poll(int fd, int timeout_ms) {
     p.revents = 0;
     int n = lwip_poll(&p, 1, timeout_ms);
     return n > 0 ? 1 : n;
+}
+
+/**
+ * True (1) when fd can be written, or has an error to report; 0 when not yet; -1 when the call failed. It never waits. On a TCP socket whose non-blocking connect was
+ * started it says that the attempt is over: SO_ERROR then tells how. (getpeername does not: lwIP names the peer while the connection is still opening.)
+ */
+static inline int tpp_sock_poll_out(int fd) {
+    struct pollfd p;
+    p.fd = fd;
+    p.events = POLLOUT;
+    p.revents = 0;
+    const int n = lwip_poll(&p, 1, 0);
+    return n > 0 ? 1 : n;
+}
+
+/** The longest sleep, in milliseconds, of one look at the socket while a wake signal is given (-DTPP_LWIP_WAKE_SLICE_MS=...): a wake that comes during a wait ends it up to this late. */
+#ifndef TPP_LWIP_WAKE_SLICE_MS
+#define TPP_LWIP_WAKE_SLICE_MS 10
+#endif
+
+/**
+ * As tpp_sock_poll, and a wake of the application's signal (a tpp_os_signal of the task that calls this, or NULL for none) ends the wait too (api.md section 7.2). lwIP has no
+ * call that waits on a socket and a signal together (no select of a socket and an eventfd was tried), so with a signal the wait is made of slices of TPP_LWIP_WAKE_SLICE_MS:
+ * the signal is looked at before each, so a wake that came before is met at once and a wake that comes during a slice ends the wait up to one slice late. Without a signal it
+ * is one poll for the whole time. Returns 1 when the socket is ready or the signal was woken (it is then taken out), 0 when the time came, -1 on a failure (errno).
+ */
+static inline int tpp_sock_poll_wake(int fd, tpp_os_signal *wake, int timeout_ms) {
+    if (wake == NULL) {
+        return tpp_sock_poll(fd, timeout_ms);
+    }
+    const uint64_t end = tpp_os_now_ms() + (uint64_t)(timeout_ms < 0 ? 0 : timeout_ms);
+    for (;;) {
+        if (tpp_os_signal_wait(wake, 0u) == 1) {
+            return 1;
+        }
+        const uint64_t now = tpp_os_now_ms();
+        const uint64_t left = now < end ? end - now : 0u;
+        const int n = tpp_sock_poll(fd, (timeout_ms < 0 || left > TPP_LWIP_WAKE_SLICE_MS) ? TPP_LWIP_WAKE_SLICE_MS : (int)left);
+        if (n != 0) {
+            return n;
+        }
+        if (timeout_ms >= 0 && tpp_os_now_ms() >= end) {
+            return 0;
+        }
+    }
 }
 
 #ifdef __cplusplus

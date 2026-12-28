@@ -1,0 +1,16 @@
+"""The adaptors of the updates capability: the build check of a product's key table. The ESP-IDF and Zephyr sources here are not built by Bazel (they need those SDKs): see README.md."""
+
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(["check_keys.sh"])
+
+# The check of the check: a clean table passes, a test id (4294967280 and up), an unreadable id and an empty table fail.
+sh_test(
+    name = "check_keys_test",
+    size = "small",
+    srcs = ["check_keys_test.sh"],
+    args = ["$(rootpath check_keys.sh)"],
+    data = ["check_keys.sh"],
+)

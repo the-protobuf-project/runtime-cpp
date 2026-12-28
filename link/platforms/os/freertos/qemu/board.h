@@ -32,6 +32,12 @@ void board_timer_start(uint32_t ms, int periodic, board_isr_fn hook);
 /** Stops timer 0 (also from its hook). No more interrupts. */
 void board_timer_stop(void);
 
+/** Starts timer 1 as a free-running counter of the clock of the CPU (25 MHz): no interrupt, no use of the kernel's tick. It wraps after 2^32 counts, about 171 s. */
+void board_counter_start(void);
+
+/** The counts that timer 1 has made since board_counter_start, modulo 2^32: an independent clock for the checks of the kernel's. Any context. */
+uint32_t board_counter_ticks(void);
+
 #ifdef __cplusplus
 }
 #endif

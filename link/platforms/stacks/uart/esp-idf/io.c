@@ -9,6 +9,7 @@
 #include "freertos/task.h"
 #include "link/platforms/os/os.h"
 #include "link/platforms/stacks/uart/esp-idf/state.h"
+#include "link/platforms/stacks/uart/esp-idf/usb.h"
 #include "link/platforms/stacks/uart/uart.h"
 #include "board_config.h"
 #include "tpp/link/codes.h"
@@ -23,6 +24,9 @@ int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_esp_idf_state *s = tpp_esp_idf_of(u);
     if (!s->open) {
         return TPP_LINK_E_BAD_STATE;
+    }
+    if (s->usb != 0u) {
+        return tpp_esp_idf_usb_read(s, buf, cap, len);
     }
     size_t have = 0u;
     if (!uart_is_driver_installed((uart_port_t)s->port) || uart_get_buffered_data_len((uart_port_t)s->port, &have) != ESP_OK) {
@@ -46,6 +50,9 @@ int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t 
     tpp_esp_idf_state *s = tpp_esp_idf_of(u);
     if (!s->open) {
         return TPP_LINK_E_BAD_STATE;
+    }
+    if (s->usb != 0u) {
+        return tpp_esp_idf_usb_write(s, data, len, taken);
     }
     size_t room = 0u;
     if (!uart_is_driver_installed((uart_port_t)s->port) || uart_get_tx_buffer_free_size((uart_port_t)s->port, &room) != ESP_OK) {
@@ -74,17 +81,25 @@ static TickType_t ticks_for(uint64_t ms) {
     return ticks == 0u ? 1u : ticks;
 }
 
+/* The kind of the marker event that tpp_uart_wake posts: above every kind of the driver, so that it is none of theirs. */
+#define WAKE_EVENT_TYPE UART_EVENT_MAX
+
 /* Sleep one block of at most rem_ms. A UART we installed sleeps on its driver's event queue, which the driver's interrupt feeds with an event for every
    chunk of received bytes (and for a break, an overflow, a parity or framing error): the task wakes when bytes arrive and not before. An adopted UART
-   has no queue of ours (the application owns the queue its install made), so it sleeps CONFIG_TPP_LINK_UART_POLL_MS at a time and looks. */
-static void sleep_block(const tpp_esp_idf_state *s, uint64_t rem_ms) {
+   has no queue of ours (the application owns the queue its install made), so it sleeps CONFIG_TPP_LINK_UART_POLL_MS at a time and looks, on the application's signal when it
+   gave one (tpp_uart_set_wake: a wake then ends the sleep at once, the return value 1). */
+static int sleep_block(const tpp_esp_idf_state *s, uint64_t rem_ms) {
     if (s->events != NULL) {
         uart_event_t event;
-        (void)xQueueReceive(s->events, &event, ticks_for(rem_ms)); /* the event is only a reason to look at the ring buffer again */
-        return;
+        (void)xQueueReceive(s->events, &event, ticks_for(rem_ms)); /* the event is only a reason to look at the ring buffer and the flag again */
+        return 0;
     }
     const uint64_t slice = rem_ms < CONFIG_TPP_LINK_UART_POLL_MS ? rem_ms : (uint64_t)CONFIG_TPP_LINK_UART_POLL_MS;
+    if (s->wake != NULL) {
+        return tpp_os_signal_wait(s->wake, tpp_os_now_ms() + slice) == 1;
+    }
     vTaskDelay(ticks_for(slice));
+    return 0;
 }
 
 int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms) {
@@ -95,6 +110,9 @@ int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms) {
     if (!s->open) {
         return TPP_LINK_E_BAD_STATE;
     }
+    if (s->usb != 0u) {
+        return tpp_esp_idf_usb_wait(s, until_ms);
+    }
     for (;;) {
         size_t have = 0u;
         if (!uart_is_driver_installed((uart_port_t)s->port) || uart_get_buffered_data_len((uart_port_t)s->port, &have) != ESP_OK) {
@@ -102,10 +120,53 @@ int32_t tpp_uart_wait(tpp_uart *u, uint64_t until_ms) {
             return TPP_LINK_E_IO;
         }
         const uint64_t now = tpp_os_now_ms();
+        if (s->woken != 0u) {
+            s->woken = 0u; /* a wake ends this wait, or came before it and is kept: one wake, one wait */
+            return TPP_LINK_OK;
+        }
         if (have > 0u || now >= until_ms) {
             return TPP_LINK_OK;
         }
-        sleep_block(s, until_ms - now); /* an event is not proof of bytes (stale, or an error): the loop looks at the buffer again */
+        if (sleep_block(s, until_ms - now) != 0) { /* an event is not proof of bytes (stale, or an error): the loop looks at the buffer again */
+            return TPP_LINK_OK;
+        }
     }
+}
+
+void tpp_uart_set_wake(tpp_uart *u, tpp_os_signal *wake) {
+    if (u != NULL) {
+        tpp_esp_idf_of(u)->wake = wake;
+    }
+}
+
+int32_t tpp_uart_wake(tpp_uart *u) {
+    if (u == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    tpp_esp_idf_state *s = tpp_esp_idf_of(u);
+    if (!s->open) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    if (s->usb != 0u) {
+        s->woken = 1u; /* the wait looks at it every CONFIG_TPP_LINK_UART_POLL_MS */
+        return TPP_LINK_OK;
+    }
+    if (s->events == NULL) { /* adopted: the application's signal, if it gave one */
+        if (s->wake == NULL) {
+            return TPP_LINK_E_UNSUPPORTED;
+        }
+        tpp_os_signal_wake(s->wake);
+        return TPP_LINK_OK;
+    }
+    s->woken = 1u; /* the proof: it stays even when the queue is full and the marker below is lost */
+    const uart_event_t marker = {.type = WAKE_EVENT_TYPE};
+    if (xPortInIsrContext() != 0) {
+        BaseType_t higher = pdFALSE;
+        (void)xQueueSendFromISR(s->events, &marker, &higher);
+        portYIELD_FROM_ISR(higher);
+    } else {
+        (void)xQueueSend(s->events, &marker, 0); /* a full queue holds events already: the sleeper wakes at one of them and sees the flag */
+    }
+    return TPP_LINK_OK;
 }
 

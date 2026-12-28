@@ -65,13 +65,19 @@ TEST(Build, HelloFieldsOutsideSection34AreRefused) {
   }
 }
 
-TEST(Build, HelloSendsReservedBitsAsZero) {  // bits 7-4 are the stream window: sent as given only in a build with streaming
+// Spec 3.4: bit 0 RELIABLE; bit 1 SECURE, 1 when the side is required (a build without security is an off side: 0); bits 3-2 reserved, sent as 0;
+// bits 7-4 the stream window (0 in a build without streaming). The builder sends what it is given inside that set; which link sets SECURE is
+// tests/security/hello_caps_test.cc.
+TEST(Build, HelloSendsReservedBitsAsZero) {
   tpp_link_pkt p = HelloA();
   p.flags = 0x0F;
   p.capabilities = 0xFF;
   const Bytes out = BuildHello(p);
   EXPECT_EQ(out[0], 0x01);  // only E
-  EXPECT_EQ(out[15], TPP_LINK_STREAMING ? 0xF1 : 0x01);  // RELIABLE and the window; bits 3-1 are 0
+  EXPECT_EQ(out[15], (TPP_LINK_STREAMING ? 0xF0 : 0x00) | 0x01 | (TPP_LINK_SECURITY ? 0x02 : 0x00));
+  EXPECT_EQ(out[15] & 0x0C, 0);  // bits 3-2, in every build
+  p.capabilities = 0xFD;  // SECURE not asked for: the builder does not add it
+  EXPECT_EQ(BuildHello(p)[15], TPP_LINK_STREAMING ? 0xF1 : 0x01);
 }
 
 TEST(Build, DataFieldsWithNoWireFormAreRefused) {
@@ -123,7 +129,15 @@ TEST(Build, AckFieldsWithNoWireFormAreRefused) {
     EXPECT_TRUE(BuildAck(p, &rc).empty());
     EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);
   };
-  p.status = 8; refused();                                   // 8..15 are never sent
+  for (std::uint8_t s = 9; s <= 15; ++s) { p = {}; p.status = s; refused(); }  // 9..15 are never sent (spec 3.3)
+  p = {}; p.status = 8;                                      // 8 AUTH is the answer to a SECURE message: built only with security
+  if (TPP_LINK_SECURITY) {
+    EXPECT_EQ(BuildAck(p), Hex("20 08 00"));
+  } else {
+    refused();
+  }
+  p = {}; p.status = 8; p.flags = TPP_LINK_PF_PROGRESS; p.offset = 5; refused();  // a progress ACK has status 0, in every build
+  p = {}; p.status = 16; refused();                          // not a nibble
   p = {}; p.channel = 16; refused();
   p = {}; p.flags = 2; refused();                            // a reserved flag
   p = {}; p.flags = TPP_LINK_PF_PROGRESS; refused();         // offset 0

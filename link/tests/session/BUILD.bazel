@@ -18,12 +18,27 @@ cc_library(
     ],
 )
 
+cc_library(
+    name = "jump_rig",
+    testonly = True,
+    hdrs = [
+        "jump_cases.h",
+        "jump_rig.h",
+    ],
+    deps = [
+        "//link",
+        "//link/tests/support:counters",
+        "//link/tests/support:features",
+    ],
+)
+
 [
     tpp_cc_test(
         name = name,
         srcs = [name + ".cc"],
         target_compatible_with = needs_features(["stream"]) if name == "stream_test" else [],
         deps = [
+            ":jump_rig",
             ":rig",
             "//link",
             "//link:events",
@@ -39,6 +54,8 @@ cc_library(
         "hello_state_test",
         "hello_test",
         "edge_test",
+        "forward_jump_calls_test",
+        "forward_jump_test",
         "nonce_test",
         "order_test",
         "restart_test",
