@@ -76,7 +76,13 @@ struct Device {
   }
 };
 
-TEST(Bluetooth, APhoneThatGoesIsLostAtOnceAndAnotherCanCome) {
+/// Ends the task of the fake stack after each test, when the device of the test is gone.
+class Bluetooth : public testing::Test {
+ protected:
+  void TearDown() override { btfake::Stack::Get().Reset(); }
+};
+
+TEST_F(Bluetooth, APhoneThatGoesIsLostAtOnceAndAnotherCanCome) {
   Device d;
   ASSERT_TRUE(d.Start());
   EXPECT_EQ(d.stack.name, "relay");
@@ -92,7 +98,27 @@ TEST(Bluetooth, APhoneThatGoesIsLostAtOnceAndAnotherCanCome) {
   EXPECT_EQ(d.stack.stops, 0);
 }
 
-TEST(Bluetooth, AConnectionWithoutASubscriptionIsNoSession) {
+TEST_F(Bluetooth, StopEndsARunnerThatSleepsInTheWaitOfTheTransport) {
+  tpp::link::bluetooth::Memory<> memory;
+  tpp::link::Storage<kLimits> store;
+  btfake::Stack::Get().Reset();
+  tpp::fw::Runner runner;
+  auto made = tpp::link::bluetooth::Connect(store, memory, "x", kConfig);
+  ASSERT_TRUE(made && runner.attach(made.value()));
+  std::atomic<bool> ended{false};
+  std::thread task([&] {
+    runner.run();
+    ended = true;
+  });
+  std::this_thread::sleep_for(std::chrono::milliseconds(50));  // nothing is due and no phone is there: it sleeps with no end
+  runner.stop();
+  for (int i = 0; i < 2000 && !ended; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  EXPECT_TRUE(ended);
+  if (!ended) (void)made.value().wake();  // so that a failure is a failure and not a hang
+  task.join();
+}
+
+TEST_F(Bluetooth, AConnectionWithoutASubscriptionIsNoSession) {
   Device d;
   ASSERT_TRUE(d.Start());
   d.stack.Connect();

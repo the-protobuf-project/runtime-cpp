@@ -145,6 +145,7 @@ void Runner::run() {
 void Runner::stop() {
   stop_.store(true, std::memory_order_release);
   tpp_os_signal_wake(&signal_);
+  (void)conn_.wake();  // run() may sleep in the wait of the transport instead, for ever when nothing is due; Link keeps a wake that comes before the wait
 }
 
 }  // namespace tpp::fw

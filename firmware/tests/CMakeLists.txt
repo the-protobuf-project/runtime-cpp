@@ -68,6 +68,7 @@ endforeach()
 if(TARGET tpp_link_bluetooth_fake)  # Link's own tests are built too, with googletest: the runner over their fake Bluetooth stack
   tpp_firmware_test(bluetooth_test)
   target_link_libraries(firmware_bluetooth_test PRIVATE tpp_link_bluetooth_fake)
+  set_tests_properties(firmware_bluetooth_test PROPERTIES TIMEOUT 60)  # real time: about 2 s
 endif()
 
 add_subdirectory(arduino)  # hw/arduino over a fake Arduino core
