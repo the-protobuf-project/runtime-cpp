@@ -42,6 +42,8 @@ extern "C" {
 #define TPP_UPDATES_E_UNKNOWN_KEY -67
 /** Result of a read: the content failed a check of the platform (a flash read error, an ECC failure). */
 #define TPP_UPDATES_E_CORRUPT -68
+/** Result of an offer: the attempt_id is the latest attempt's or is in the history, with another manifest (service.md section 5); the glue answers the status ALREADY_EXISTS. */
+#define TPP_UPDATES_E_ALREADY_EXISTS -69
 
 /** The states of an attempt (UpdateState). 2 to 10 are the ones a record can hold. */
 typedef enum tpp_updates_state {

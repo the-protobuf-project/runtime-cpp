@@ -78,6 +78,16 @@ updates_test(
     deps = [":scen"],
 )
 
+# The repeated offer (service.md section 5): after CONFIRMED, ROLLED_BACK and FAILED, with another manifest, and a new attempt_id for an image that was rolled back.
+updates_test(
+    name = "offer_test",
+    srcs = [
+        "offer_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = [":scen"],
+)
+
 # The calls one by one: repeats (invariant I9), refusals, errors, the history and the floor after a restart.
 updates_test(
     name = "calls_test",

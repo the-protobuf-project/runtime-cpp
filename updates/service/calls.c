@@ -48,6 +48,7 @@ int32_t svc_status_of(tpp_updates_service *s, int32_t rc, uint32_t attempt_id) {
     if (rc == TPP_UPDATES_E_BAD_STATE) return TPP_LINK_STATUS_FAILED_PRECONDITION;
     if (rc == TPP_UPDATES_E_INVALID_ARGUMENT) return TPP_LINK_STATUS_INVALID_ARGUMENT;
     if (rc == TPP_UPDATES_E_NOT_FOUND) return SVC_NOT_FOUND;
+    if (rc == TPP_UPDATES_E_ALREADY_EXISTS) return SVC_ALREADY_EXISTS;
     if (rc == TPP_UPDATES_E_IO || rc == TPP_UPDATES_E_CORRUPT) return SVC_DATA_LOSS;
     return rc == TPP_UPDATES_E_NO_SPACE ? TPP_LINK_STATUS_RESOURCE_EXHAUSTED : TPP_LINK_STATUS_INTERNAL;
 }

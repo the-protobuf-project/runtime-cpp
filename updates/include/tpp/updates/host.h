@@ -28,6 +28,8 @@ typedef struct tpp_updates_host tpp_updates_host;
 #define TPP_UPDATES_HOST_DEADLINE_EXCEEDED 4
 /** A status of a call: the attempt is not known to the device. */
 #define TPP_UPDATES_HOST_NOT_FOUND 5
+/** A status of an offer: the attempt_id exists on the device with another manifest (service.md section 5). */
+#define TPP_UPDATES_HOST_ALREADY_EXISTS 6
 /** A status of a call: the state of the attempt does not allow the call. */
 #define TPP_UPDATES_HOST_FAILED_PRECONDITION 9
 /** A status of a call: a chunk started beyond the stored offset. */

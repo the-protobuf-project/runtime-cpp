@@ -9,6 +9,8 @@
 
 /** Statuses of google.rpc.Code that Link names no constant for (service.md section 3). */
 #define SVC_NOT_FOUND 5
+/** An offer whose attempt_id exists with another manifest. */
+#define SVC_ALREADY_EXISTS 6
 /** The attempt ended while the call ran. */
 #define SVC_ABORTED 10
 /** A chunk that starts beyond the stored offset. */

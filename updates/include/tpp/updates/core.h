@@ -92,7 +92,11 @@ uint64_t tpp_updates_poll(tpp_updates *u);
 int32_t tpp_updates_status_get(tpp_updates *u, tpp_updates_status *out);
 /** ReplayUpdateAttempts: the index-th valid record of the history, newest first. OK, NOT_FOUND past the last. */
 int32_t tpp_updates_history_get(tpp_updates *u, uint32_t index, tpp_updates_record *out);
-/** OfferUpdate: the checks of manifest.md section 3, then the manifest and an OFFERED record (states.md row 1). A refusal is OK with decision REFUSED. INVALID_ARGUMENT for a bad attempt_id or preferred_chunk. */
+/**
+ * OfferUpdate: the checks of manifest.md section 3, then the manifest and an OFFERED record (states.md row 1). A refusal is OK with decision REFUSED. INVALID_ARGUMENT for a bad attempt_id or preferred_chunk.
+ * An attempt_id that is the latest attempt's or is in the history, in any state, is answered first, before the precheck and the checks of the manifest (service.md section 5): the same manifest is a repeat,
+ * ALREADY_ACCEPTED with the state the attempt has now (an ended one: chunk_size 0, the offset of its record, current_attempt_id 0) and nothing starts; another manifest is E_ALREADY_EXISTS.
+ */
 int32_t tpp_updates_offer(tpp_updates *u, uint32_t attempt_id, const uint8_t *body, uint32_t body_len, uint32_t key_id, const uint8_t *sig, uint32_t sig_len,
                           uint32_t preferred_chunk, tpp_updates_reply *out);
 /** The start of an UploadImage call: the precheck (REFUSED with BUSY or BATTERY_LOW), then OFFERED becomes DOWNLOADING (row 2). reply->offset is where the updater sends from. BAD_STATE when no upload is possible. */

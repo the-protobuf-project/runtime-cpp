@@ -5,7 +5,7 @@
 | Folder | What |
 | --- | --- |
 | `fake/` | The fake platform: flash, slot, boot (profiles ESP and MCUboot, and knobs for faulty platforms), store, crypto, the power cut. |
-| `scen/` | The updater of the scenarios, the invariants, the thirteen scenarios, and the tests that run them: `core_test`, `powercut_test`, `loop_test`, `calls_test`, `readback_test`, `bound_test`. |
+| `scen/` | The updater of the scenarios, the invariants, the thirteen scenarios, and the tests that run them: `core_test`, `powercut_test`, `loop_test`, `calls_test`, `offer_test`, `readback_test`, `bound_test`. |
 | `rec/` | The recorder of the calls of the core to the platform. |
 | `cpp/` | The C++ face against the C core. |
 
