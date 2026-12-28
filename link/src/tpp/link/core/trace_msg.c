@@ -45,6 +45,11 @@ void tpp_link_trace_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t
 #endif
 }
 
+/* The bytes of the body of the packet that carries n payload bytes of m from offset: the message head too in the first fragment (what the Go, Kotlin and Rust cores report as size). */
+static uint32_t body_size(uint32_t offset, const tpp_link_chtx_msg *m, uint32_t n) {
+    return n + (offset == 0u && m->has_head != 0u ? (uint32_t)m->head_size : 0u);
+}
+
 void tpp_link_trace_taken(tpp_link *l, uint32_t ch, const tpp_link_channel *c, const tpp_link_chtx_msg *m, uint32_t n) {
     uint32_t code = (uint32_t)TPP_LINK_TR_FIRST_OUT;
     uint32_t aux = 0u;
@@ -70,7 +75,7 @@ void tpp_link_trace_taken(tpp_link *l, uint32_t ch, const tpp_link_channel *c, c
     }
 #endif
     TPP_LINK_TR(l, code, .side = sent(m->kind), .channel = ch, .kind = m->kind, .id = named(m->kind, m->head.id), .call_id = m->head.call_id, .ackreq = 1u,
-                .seq = c->if_seq, .size = n, .aux = aux);
+                .seq = c->if_seq, .size = body_size(c->next_offset, m, n), .aux = aux);
 }
 
 void tpp_link_trace_be(tpp_link *l, uint32_t ch, const tpp_link_tx_slot *s, const tpp_link_chtx_msg *m, uint32_t n) {
@@ -78,7 +83,7 @@ void tpp_link_trace_be(tpp_link *l, uint32_t ch, const tpp_link_tx_slot *s, cons
         return;
     }
     if (s->next_offset == 0u) {
-        TPP_LINK_TR(l, TPP_LINK_TR_FIRST_OUT, .channel = ch, .kind = m->kind, .id = named(m->kind, m->head.id), .seq = s->seq, .size = n);
+        TPP_LINK_TR(l, TPP_LINK_TR_FIRST_OUT, .channel = ch, .kind = m->kind, .id = named(m->kind, m->head.id), .seq = s->seq, .size = body_size(0u, m, n));
     }
     if (s->next_offset + n >= s->length) { /* nothing is kept after the last packet: a best-effort message is done when it is taken */
         TPP_LINK_TR(l, TPP_LINK_TR_DONE, .channel = ch, .kind = m->kind, .id = named(m->kind, m->head.id), .seq = s->seq);

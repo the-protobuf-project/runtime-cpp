@@ -44,7 +44,6 @@ int32_t tpp_link_callee_replied(tpp_link *l, const tpp_link_tx_done *d) {
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
         tpp_link_call_in *e = tpp_link_in(l, i);
         if (e->state == (uint8_t)TPP_LINK_CI_REPLYING && e->call_id == d->call_id) {
-            TPP_LINK_TR_DONE(l, d);
             memset(e, 0, sizeof *e); /* any final status; BUSY only after its 9th send, chan_tx resends the rest */
             return TPP_LINK_OK;
         }

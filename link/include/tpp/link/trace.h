@@ -22,8 +22,8 @@ enum {
     TPP_LINK_TR_SESSION_OPEN = 1,   /**< the state became OPEN; aux: agreed ids */
     TPP_LINK_TR_SESSION_LOST = 2,   /**< after the completions of everything in flight; aux: the cause (spec 8.7); not for a local close */
     TPP_LINK_TR_START = 3,          /**< a call, a publish or a stream message was accepted; size: payload; aux: deadline_ms of a REQUEST */
-    TPP_LINK_TR_FIRST_OUT = 4,      /**< the first packet of the message was taken; seq is known; size: bytes of the message in that packet */
-    TPP_LINK_TR_RETX = 5,           /**< a packet of the message was taken again; aux: the number of the retry; size: bytes of the message in the packet */
+    TPP_LINK_TR_FIRST_OUT = 4,      /**< the first packet of the message was taken; seq is known; size: bytes of the body of that packet (the message head and payload in a first fragment) */
+    TPP_LINK_TR_RETX = 5,           /**< a packet of the message was taken again; aux: the number of the retry; size: bytes of the body of the packet, as FIRST_OUT */
     TPP_LINK_TR_ACKED = 6,          /**< the final ACK of an own message arrived; status: the ACK status */
     TPP_LINK_TR_IN = 7,             /**< a whole message arrived and was admitted, before it is delivered; size: payload; status: of a REPLY, its call status */
     TPP_LINK_TR_HANDLER_BEGIN = 8,  /**< the handler of a REQUEST, PUBLISH or item starts */
