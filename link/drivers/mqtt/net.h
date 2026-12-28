@@ -29,7 +29,7 @@ extern "C" {
 /** Checks the options and fills net: for a device (device_id not NULL, which is also the default client identifier) with its table of one link, else for a host. Connect (options->connack NULL) waits for the first pass. INVALID_ARGUMENT, BUFFER_TOO_SMALL. */
 int32_t tpp_link_mqtt_net_init(tpp_link_mqtt_net *net, const tpp_link_mqtt_options *o, const char *device_id);
 
-/** The wait of the net: until until_ms, or the time of the next attempt, or at once when an attempt is due; the code of the port. */
+/** The wait of the net: until until_ms, or the time of the next attempt, or at once when an attempt is due or tpp_link_mqtt_pending is true; the code of the port. */
 int32_t tpp_link_mqtt_net_wait(tpp_link_mqtt_net *net, uint64_t until_ms);
 
 /** Sends the SUBSCRIBEs that are not sent: a device's to-device topic, a listed device's from-device topic for each device of a host's list, or the wildcard. OK (also when the port said WOULD_BLOCK), or the port's error. */
@@ -49,6 +49,9 @@ int32_t tpp_link_mqtt_net_link_up(tpp_link_mqtt_net *net, tpp_link_mqtt_link *li
 
 /** A message of the port: parse, find the link, keep it in the ring or ignore it (and count it). Returns 0, or a reason code when the connection must end with it. */
 uint32_t tpp_link_mqtt_route(tpp_link_mqtt_net *net, const tpp_mqtt_event *ev);
+
+/** True while the driver holds what only the application's next step takes: a unit that waits in the ring, or an UP or a DOWN to report (api.md section 7.1: a wait must not sleep then). */
+int tpp_link_mqtt_pending(const tpp_link_mqtt_net *net);
 
 /** Hands the oldest unit of link out of the ring into buf; *len is 0 when there is none; BUFFER_TOO_SMALL. The unit's PUBACK is sent when it and every older unit were handed out. */
 int32_t tpp_link_mqtt_take(tpp_link_mqtt_net *net, tpp_link_mqtt_link *link, uint8_t *buf, uint32_t cap, uint32_t *len);

@@ -68,6 +68,7 @@ static int32_t events(void *slot, tpp_link_conn_event *ev) {
 
 int32_t tpp_link_mqtt_net_wait(tpp_link_mqtt_net *net, uint64_t until_ms) {
     const tpp_mqtt_ops *p = net->port;
+    if (tpp_link_mqtt_pending(net) != 0) return TPP_LINK_OK; /* a unit in hand, or an UP or a DOWN to report: the next step takes it, nothing is to be waited for (api.md section 7.1) */
     if (net->state == TPP_MQTT_NET_IDLE) until_ms = 0u; /* an attempt is due now */
     if (net->state == TPP_MQTT_NET_WAIT && net->retry_at_ms < until_ms) until_ms = net->retry_at_ms;
     return p->wait(p->user, until_ms);

@@ -27,6 +27,7 @@ struct Crossing {
   bool by_events = false;             ///< An events call of the conn read it.
   std::int32_t (*driver_events)(void*, tpp_link_conn_event*) = nullptr;  ///< The events hook of the driver.
   bool in_events = false;             ///< Inside the events hook now.
+  int slept_on_unit = 0;              ///< Calls of the port's wait that came while the ring held an entry.
 };
 Crossing* g = nullptr;
 tpp_link_conn_hooks g_hooks;  ///< The hooks of the driver with the events hook watched.
@@ -46,12 +47,19 @@ std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
   return rc;
 }
 
+std::int32_t Wait(void*, std::uint64_t) {
+  g->slept_on_unit += g->memory.net.count != 0 ? 1 : 0;
+  return 0;
+}
+
 /// What a run left.
 struct Left {
   int calls;                         ///< The calls of next in the measured pump.
   bool by_events;                    ///< An events call read the PUBLISH.
   std::vector<std::uint32_t> acked;  ///< The PUBACKs sent when pump returned.
   std::uint32_t held;                ///< The entries in the ring then.
+  int slept_on_unit;                 ///< The sleeps of the wait with a unit in the ring.
+  std::vector<std::uint32_t> acked_later;  ///< The PUBACKs sent after one more pump.
 };
 
 /// Plays the script to the pump of stage (2: the SUBACK, the UP, the first HELLO; 3: the HELLO timer) with the PUBLISH before call at of it.
@@ -60,6 +68,7 @@ Left Play(int stage, int at) {
   g = &c;
   c.orig = c.port.ops;
   c.port.ops.next = Next;
+  c.port.ops.wait = Wait;
   auto made = mqtt::Connect(c.storage, c.memory, c.port.ops, "dev-1", kConfig, {.broker = "x"});
   EXPECT_TRUE(made);
   Connection conn = made.value();
@@ -74,8 +83,12 @@ Left Play(int stage, int at) {
   if (stage == 3) (void)conn.pump(1000);  // SUBACK, UP, the first HELLO
   c.calls = 0;
   c.at = at;
-  (void)conn.pump(stage == 3 ? 1500 : 1000);
-  const Left left = {c.calls, c.by_events, c.port.acked, c.memory.net.count};
+  const std::uint64_t next = conn.pump(stage == 3 ? 1500 : 1000);
+  Left left = {c.calls, c.by_events, c.port.acked, c.memory.net.count, 0, {}};
+  (void)conn.wait(next);
+  left.slept_on_unit = c.slept_on_unit;
+  (void)conn.pump(stage == 3 ? 1501 : 1001);
+  left.acked_later = c.port.acked;
   g = nullptr;
   return left;
 }
@@ -94,6 +107,40 @@ TEST(MqttPumpCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforePumpRe
     }
   }
   EXPECT_GE(by_events, 4);
+}
+
+TEST(MqttPumpCross, AWaitNeverSleepsWhileAUnitWaitsInTheRingAndOneMorePumpAcknowledgesIt) {
+  for (int stage : {2, 3}) {
+    const int k = Play(stage, 0).calls;
+    for (int at = 1; at <= k; at++) {
+      const Left l = Play(stage, at);
+      EXPECT_EQ(l.slept_on_unit, 0) << "stage " << stage << ", the PUBLISH before call " << at << " of " << k << ": the wait slept with a unit in the ring";
+      EXPECT_EQ(l.acked_later, std::vector<std::uint32_t>{kPid}) << "stage " << stage << ", call " << at;
+    }
+  }
+}
+
+TEST(MqttPumpCross, TheWaitReturnsAtOnceWhileTheEventsHookHasReadAUnitIntoTheRing) {
+  Crossing c;
+  g = &c;
+  c.port.ops.wait = Wait;
+  auto made = mqtt::Connect(c.storage, c.memory, c.port.ops, "dev-1", kConfig, {.broker = "x"});
+  ASSERT_TRUE(made);
+  Connection conn = made.value();
+  c.port.Connack(10);
+  (void)conn.pump(1000);
+  c.port.Event(TPP_MQTT_EV_SUBACK, 1);
+  (void)conn.pump(1000);  // up
+  c.port.Message("tpp/link/dev-1/to-device", std::vector<std::uint8_t>(20, 0), kPid);
+  tpp_link_conn& raw = c.storage.conn();
+  tpp_link_conn_event ev;
+  EXPECT_EQ(raw.hooks->events(raw.slot.bytes, &ev), 0);  // the hook reads the port into the ring and gives no event
+  ASSERT_EQ(c.memory.net.count, 1u);
+  EXPECT_TRUE(conn.wait(9000).ok());
+  EXPECT_EQ(c.slept_on_unit, 0);
+  (void)conn.pump(1001);
+  EXPECT_EQ(c.port.acked, std::vector<std::uint32_t>{kPid});
+  g = nullptr;
 }
 
 }  // namespace
