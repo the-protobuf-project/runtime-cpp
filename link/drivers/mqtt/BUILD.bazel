@@ -102,29 +102,23 @@ tpp_cc_test(
     ],
 )
 
-# Connection::pump over the same port, the PUBLISH arriving before each call that it makes (the C++ twin of step_cross_test).
-tpp_cc_test(
-    name = "pump_cross_test",
-    srcs = ["pump_cross_test.cc"],
-    deps = [
-        ":cpp",
-        ":fake_rig",
-        "//link:cpp",
-    ],
-)
-
-# The driver over a scripted port, without a broker.
+# The driver over a scripted port, without a broker; step_cross and pump_cross (link#22) put the broker's PUBLISH before each call of a step and of Connection::pump.
 [
     tpp_cc_test(
         name = name + "_test",
         srcs = [name + "_test.cc"],
-        deps = [":fake_rig"],
+        deps = [
+            ":cpp",
+            ":fake_rig",
+            "//link:cpp",
+        ],
     )
     for name in [
         "driver",
         "driver_codes",
         "driver_down",
         "driver_host",
+        "pump_cross",
         "step_cross",
     ]
 ]
