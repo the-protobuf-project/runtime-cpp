@@ -39,6 +39,12 @@ int tpp_hw_arduino_interrupts(void);
 /** 1 when pin is read by ADC2 and Wi-Fi is on, which takes ADC2 away. It does not bring Wi-Fi into a program that has none. Not from an interrupt. */
 int tpp_hw_arduino_adc_taken(uint32_t pin);
 
+/**
+ * 1 when the readings of pin, which has an ADC, can be turned into millivolts: the chip has calibration data and ESP-IDF finds the memory for them. It makes a calibration
+ * as the core does and gives it back (ESP-IDF allocates; this library does not). Not from an interrupt.
+ */
+int tpp_hw_arduino_adc_calibrated(uint32_t pin);
+
 #ifdef __cplusplus
 }
 #endif

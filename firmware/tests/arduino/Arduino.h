@@ -52,6 +52,8 @@ std::int8_t digitalPinToAnalogChannel(std::uint8_t pin);
 std::int32_t analogReadMilliVolts(std::uint8_t pin);
 /// Reads the raw number of the ADC.
 std::uint16_t analogRead(std::uint8_t pin);
+/// Sets the bits that analogRead scales its number to, 1 to 16.
+void analogReadResolution(std::uint8_t bits);
 
 /// The clocks of the LEDC that matter here.
 enum ledc_clk_cfg_t { LEDC_USE_APB_CLK = 4, LEDC_USE_XTAL_CLK = 10 };

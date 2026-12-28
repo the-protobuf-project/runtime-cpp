@@ -238,11 +238,13 @@ What a sketch must know:
 - **Includes.** `tpp_link.h` and `tpp_firmware.h` come before every other header of Link or of this library: `Arduino.h` has a macro `F`, and they set it aside.
 - **The line.** UART0 (GPIO 43 and 44) is Link's. `Serial` is the USB port (option USB CDC On Boot, else the build stops), and `printf` goes nowhere. The lines of the ROM and the bootloader, and the
   report of a panic, still go to UART0.
-- **The store.** The core erases the store at the start when NVS finds no free page or a newer format, and the owner would be lost. `hw/arduino/start.c` prevents it: the store is then read-only until the
-  next start. For this it defines `verifyRollbackLater`, so a sketch cannot.
+- **The store.** The core erases the store at the start when NVS finds no free page or a newer format, and the owner would be lost. `hw/arduino/start.c` prevents it. When the store does not start cleanly,
+  nothing erases it, and every read and write answers IO until the next start: the owner is "unread", never "none". A store that stays full needs a person with the flash tool. To do this the file
+  defines `verifyRollbackLater`, so a sketch cannot.
 - **The loop.** `loop()` calls `runner.run()`, which does not return. Do not call `enableLoopWDT()`: nothing would feed it. The watchdog of this library is another one, in the RTC part of the chip.
 - **The ADC.** It also feeds the random numbers of Link. Around an `analogRead` of your own call `tpp_board_entropy_disable()` and `tpp_board_entropy_enable()`.
-- **PWM.** Up to 4 pins. A setup waits for the first period, up to 100 ms at 10 Hz. A sketch that starts its own PWM first makes the steps of duty coarser from 39 kHz on.
+- **PWM.** Up to 4 pins. A setup waits for the first period, up to 100 ms at 10 Hz. Another frequency for a running PWM pauses the output at its safe level for that time. A sketch that starts its own
+  PWM first makes the steps of duty coarser from 39 kHz on.
 
 ## Not in build 1
 

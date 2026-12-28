@@ -11,6 +11,7 @@
 
 #include "driver/gpio.h"
 #include "esp32-hal-periman.h" /* the core's peripheral manager: which peripheral has a pad */
+#include "esp_adc/adc_cali_scheme.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_err.h"
 #include "soc/soc_caps.h"
@@ -66,4 +67,19 @@ int tpp_hw_arduino_adc_taken(uint32_t pin) {
   }
   wifi_mode_t mode = WIFI_MODE_NULL;
   return esp_wifi_get_mode(&mode) == ESP_OK && mode != WIFI_MODE_NULL;
+}
+
+int tpp_hw_arduino_adc_calibrated(uint32_t pin) {
+  adc_unit_t unit;
+  adc_channel_t channel;
+  if (adc_oneshot_io_to_channel((int)pin, &unit, &channel) != ESP_OK) {
+    return 0;
+  }
+  const adc_cali_curve_fitting_config_t want = {.unit_id = unit, .chan = channel, .atten = ADC_ATTEN_DB_12, .bitwidth = ADC_BITWIDTH_DEFAULT};
+  adc_cali_handle_t made = NULL;
+  if (adc_cali_create_scheme_curve_fitting(&want, &made) != ESP_OK) {
+    return 0;
+  }
+  (void)adc_cali_delete_scheme_curve_fitting(made);
+  return 1;
 }

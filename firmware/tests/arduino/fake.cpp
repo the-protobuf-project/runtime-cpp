@@ -97,10 +97,14 @@ std::int32_t analogReadMilliVolts(std::uint8_t pin) {
   chip.pads[pin].use = TPP_HW_ARDUINO_ADC;
   chip.pads[pin].drives = false;
   look();
-  return chip.wifi && pin > 10 ? 0 : chip.millivolts;
+  return (chip.wifi && pin > 10) || !chip.calibrated ? 0 : chip.millivolts;
 }
 
-std::uint16_t analogRead(std::uint8_t) { return static_cast<std::uint16_t>(chip.raw); }
+std::uint16_t analogRead(std::uint8_t) { return static_cast<std::uint16_t>(chip.bits < 12 ? chip.raw >> (12 - chip.bits) : chip.raw << (chip.bits - 12)); }
+
+void analogReadResolution(std::uint8_t bits) {
+  if (bits != 0 && bits <= 16) chip.bits = bits;
+}
 
 static int users(int channel) {
   int n = 0;
@@ -167,9 +171,16 @@ extern "C" {
 int tpp_idf_pin_valid(uint32_t pin) { return pin < TPP_IDF_PINS && (pin < 22 || pin > 25); }
 tpp_hw_arduino_use tpp_hw_arduino_pin_use(uint32_t pin) { return chip.pads[pin].use; }
 void tpp_hw_arduino_level(uint32_t pin, int32_t level) { chip.pads[pin].out = level, look(); }
-int tpp_hw_arduino_hold(uint32_t pin) { return (chip.pads[pin].held = !chip.hold_fails) ? 1 : 0; }
+int tpp_hw_arduino_hold(uint32_t pin) {
+  Pad& p = chip.pads[pin];
+  if (chip.hold_fails) return 0;
+  p.held = true;  // a PWM stops where it is in its period: at worst at the high level, whatever its duty is
+  if (p.use == TPP_HW_ARDUINO_PWM) p.shown.push_back(chip.live[p.channel] != 0 ? 1 : 0);
+  return 1;
+}
 void tpp_hw_arduino_release(uint32_t pin) { chip.pads[pin].held = false, look(); }
 int tpp_hw_arduino_interrupts(void) { return (chip.service = !chip.service_fails) ? 1 : 0; }
+int tpp_hw_arduino_adc_calibrated(uint32_t) { return chip.calibrated ? 1 : 0; }
 int tpp_hw_arduino_adc_taken(uint32_t pin) { return chip.wifi && pin > 10 ? 1 : 0; }
 void tpp_board_entropy_enable(void) { chip.entropy = 1; }
 void tpp_board_entropy_disable(void) { chip.entropy = 0; }

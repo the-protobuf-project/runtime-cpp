@@ -4,7 +4,8 @@
  *
  * The interrupt runs on the core that made the interrupt service, which need not be the core of the runner: the watch of a pin is changed and copied inside a critical
  * section, as in hw/esp-idf/watch.c. The argument of the interrupt is the address of the watch and never the number of the pin: the core calls the handler with no
- * argument when the argument is NULL, and pin 0 would be that. The service allocates once, at the first watch; this file does not allocate.
+ * argument when the argument is NULL, and pin 0 would be that. The core also clears its handler and then the argument without a lock, so an interrupt on the other core
+ * can still arrive with no argument, which is whatever the register held: on_edge takes only the address of a watch. The service allocates once, at the first watch; this file does not allocate.
  */
 #include <Arduino.h>
 
@@ -29,6 +30,8 @@ portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 
 /// The interrupt of a watched pin: reads the level at the edge and calls post, outside the critical section.
 void ARDUINO_ISR_ATTR on_edge(void* arg) {
+  const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(arg) - reinterpret_cast<std::uintptr_t>(s_watch);  // below the array it wraps to a large number
+  if (at >= sizeof s_watch || at % sizeof(Watch) != 0u) return;
   const Watch* const w = static_cast<const Watch*>(arg);
   portENTER_CRITICAL_ISR(&s_lock);
   const Watch copy = *w;

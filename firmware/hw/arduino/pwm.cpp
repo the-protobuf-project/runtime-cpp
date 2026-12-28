@@ -7,6 +7,10 @@
  * pad is frozen first (gpio_hold_en), the PWM is set up behind it, and the pad is let go when the timer says that the duty has arrived: one period, 100 ms at 10 Hz. Until
  * then the pad shows its safe level, from tpp_hw_pin_setup. A restart in between leaves the pad frozen at that level, and tpp_hw_pin_setup lets it go.
  *
+ * Another frequency for a running PWM is the same again: the PWM is taken off, the pad shows its safe level (never a piece of the old period, which could be a full high),
+ * and the new PWM comes after its first period. So the output pauses for up to 100 ms at 10 Hz. When the new frequency is refused the old one comes back in the same way,
+ * with the old duty; should that fail too, the pad stays at its safe level and tpp_hw_pwm_write answers BAD_STATE.
+ *
  * The clock is APB, for 1000 steps of duty at every frequency (hw/esp-idf/pwm_math.h). When the sketch has a PWM running already, the core refuses the change and its clock
  * is the crystal at 40 MHz: from 39 kHz on the duty then has 512 steps. A sketch that sets the CPU below 80 MHz changes APB, and with it the frequency of a PWM.
  */
@@ -29,6 +33,7 @@ struct Slot {
   std::uint8_t pin;    ///< Its pin.
   std::uint32_t freq;  ///< Its frequency in hertz.
   std::uint32_t bits;  ///< The resolution of its timer.
+  std::uint32_t duty;  ///< The last duty that was asked for, in parts per thousand.
 };
 
 /// The PWM pins at the same time: one for each timer of the chip, so that each may have a frequency of its own.
@@ -68,11 +73,13 @@ bool arrived(std::uint8_t pin, std::uint32_t freq, std::uint32_t duty) {
   return true;
 }
 
-/// Attaches the frozen pad of s with its frequency, at permille.
-std::int32_t attach(const Slot& s, std::uint32_t permille) {
-  const std::uint32_t duty = tpp_idf_pwm_duty(permille, s.bits);
+/// Attaches the frozen pad of s with its frequency and its duty. When that fails the pad is on its output register: the safe level.
+std::int32_t attach(const Slot& s) {
+  const std::uint32_t duty = tpp_idf_pwm_duty(s.duty, s.bits);
   if (!ledcAttach(s.pin, s.freq, static_cast<std::uint8_t>(s.bits))) return TPP_LINK_E_BUSY;  // the sketch has the timers or the channels
-  return ledcWrite(s.pin, duty) && arrived(s.pin, s.freq, duty) ? TPP_LINK_OK : TPP_LINK_E_IO;
+  if (ledcWrite(s.pin, duty) && arrived(s.pin, s.freq, duty)) return TPP_LINK_OK;
+  (void)ledcDetach(s.pin);
+  return TPP_LINK_E_IO;
 }
 
 /// Takes a PWM off its pad, which is then a steady low.
@@ -92,20 +99,16 @@ int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz, uint32_t start_permille
   if (had != nullptr && running(pin) && had->freq == freq_hz) return tpp_hw_pwm_write(pin, start_permille);
   Slot* const s = had != nullptr ? had : free_slot();
   if (s == nullptr) return TPP_LINK_E_BUSY;
-  if (!tpp_hw_arduino_hold(pin)) return TPP_LINK_E_IO;
-  const Slot old = *s;
+  // Another frequency is a new attach: ledcChangeFrequency would change every pin that shares the timer. The detach comes before the freeze: the pad is then at its safe level.
   const bool changing = had != nullptr && running(pin);
-  // Another frequency is a new attach: ledcChangeFrequency would change every pin that shares the timer.
-  std::int32_t rc = changing && !ledcDetach(s->pin) ? TPP_LINK_E_IO : TPP_LINK_OK;
+  if (changing && !ledcDetach(s->pin)) return TPP_LINK_E_IO;
+  std::int32_t rc = tpp_hw_arduino_hold(pin) ? TPP_LINK_OK : TPP_LINK_E_IO;
   if (rc == TPP_LINK_OK) {
-    *s = Slot{true, static_cast<std::uint8_t>(pin), freq_hz, bits_for(freq_hz)};
-    rc = attach(*s, start_permille);
-    if (rc != TPP_LINK_OK) {
-      if (running(pin)) (void)ledcDetach(s->pin);  // the pad is back at the level of its output register: the safe level
-      *s = old;
-      if (changing) (void)attach(old, start_permille);  // a pin that had a PWM keeps it, at the frequency it had
-    }
+    const Slot next{true, static_cast<std::uint8_t>(pin), freq_hz, bits_for(freq_hz), start_permille};
+    rc = attach(next);
+    if (rc == TPP_LINK_OK) *s = next;
   }
+  if (rc != TPP_LINK_OK && changing) (void)attach(*s);  // a pin that had a PWM keeps it, with the frequency and the duty it had
   tpp_hw_arduino_release(pin);
   return rc;
 }
@@ -113,9 +116,11 @@ int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz, uint32_t start_permille
 /** tpp_hw_pwm_write over ledcWrite: see tpp/hw_analog.h. */
 int32_t tpp_hw_pwm_write(uint32_t pin, uint32_t permille) {
   if (!tpp_idf_pin_valid(pin) || permille > TPP_HW_PWM_FULL) return TPP_LINK_E_INVALID_ARGUMENT;
-  const Slot* const s = slot_of(pin);
+  Slot* const s = slot_of(pin);
   if (s == nullptr || !running(pin)) return TPP_LINK_E_BAD_STATE;
-  return ledcWrite(s->pin, tpp_idf_pwm_duty(permille, s->bits)) ? TPP_LINK_OK : TPP_LINK_E_IO;
+  if (!ledcWrite(s->pin, tpp_idf_pwm_duty(permille, s->bits))) return TPP_LINK_E_IO;
+  s->duty = permille;
+  return TPP_LINK_OK;
 }
 
 /** tpp_hw_pwm_stop over ledcDetach: see tpp/hw_analog.h. After tpp_hw_pin_setup the core has detached the pad already, and only the slot is left to free. */

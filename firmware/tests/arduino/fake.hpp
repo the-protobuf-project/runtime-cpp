@@ -46,7 +46,9 @@ struct Chip {
   std::uint32_t slept = 0;         ///< The milliseconds of all delays.
   // Switches of a test.
   int millivolts = 0;              ///< What a pin has.
-  int raw = 0;                     ///< Its raw value.
+  int raw = 0;                     ///< Its raw value, of 4095.
+  bool calibrated = true;          ///< The chip has calibration data; without it the core reads 0 mV everywhere.
+  int bits = 12;                   ///< What analogReadResolution set: analogRead scales to it.
   bool adc_fails = false;          ///< The core cannot make the pin an ADC input.
   bool wifi = false;               ///< Wi-Fi has ADC2.
   bool pin_fails = false;          ///< pinMode does nothing.
