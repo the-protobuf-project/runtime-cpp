@@ -123,11 +123,15 @@ inline Status LinkBase::close(std::uint32_t reason, std::uint64_t now) {
 /** The definition of LinkBase::mtu_changed (documented in base.hpp). */
 inline Status LinkBase::mtu_changed(std::uint32_t mtu, std::uint64_t now) {
   now_ = now;
+  Status s;
   if (mtu > max_mtu_) {  // like the C core, enter first (the due timers run, BAD_STATE inside a callback), then refuse the size
-    const Status s = Status::from_c(tpp_link_tick(c_, now));
-    return s.ok() ? Status(Status::InvalidArgument) : s;
+    s = Status::from_c(tpp_link_tick(c_, now));
+    if (s.ok()) s = Status(Status::InvalidArgument);
+  } else {
+    s = Status::from_c(tpp_link_set_mtu(c_, mtu, now));
   }
-  return Status::from_c(tpp_link_set_mtu(c_, mtu, now));
+  unit_refused_ = s;  // kept for unit_status(): the next size that the link takes clears it
+  return s;
 }
 
 /** The definition of LinkBase::receive (documented in base.hpp). */

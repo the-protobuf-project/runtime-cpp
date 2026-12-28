@@ -37,9 +37,10 @@ class LinkBase {
   /** How many replies the link keeps for the core now (Limits::parked): taken from a handler with Ok and not yet accepted by the core. */
   std::uint32_t parked_replies() const { return parked_.count(); }
   Status nonce_status() const { return nonce_refused_; }  ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0), else Ok.
+  /** Why the latest unit size was refused (mtu_changed, so an UP or UNIT event of the driver): InvalidArgument for 0 or above Limits::mtu, else Ok. Connection::status() says it. */
+  Status unit_status() const { return unit_refused_; }
   /** The session state. */
   State state() const { return static_cast<State>(tpp_link_get_state(c_)); }
-
   /** The transport is connected: start the handshake from Closed (tpp_link_transport_up). nonce is not 0 and differs from the last one. */
   Status up(std::uint32_t nonce, std::uint64_t now);
   /** The transport is disconnected: lose the session (tpp_link_transport_down); open calls end Unavailable. */
@@ -48,7 +49,7 @@ class LinkBase {
   Status close(std::uint32_t reason, std::uint64_t now);
   /**
    * The transport's unit size changed (tpp_link_set_mtu): runs the due timers like every entry point; a size below the packet size kept for a
-   * message in flight loses the session inside the call (Ev::Lost with arg TPP_LINK_LOST_MTU, after the completions). InvalidArgument above Limits::mtu.
+   * message in flight loses the session inside the call (Ev::Lost with arg TPP_LINK_LOST_MTU, after the completions). InvalidArgument for 0 and above Limits::mtu, and then unit_status() says so.
    */
   Status mtu_changed(std::uint32_t mtu, std::uint64_t now);
   /** Bytes arrived: one unit or any chunk of a stream (tpp_link_receive). May run handlers and callbacks. */
@@ -182,10 +183,9 @@ class LinkBase {
   Status take_stream_call(bool want_slot, Pending*& p, StreamSlot*& s);             ///< Checks stream_ready, then takes a Pending entry and, when wanted, a caller slot.
   Status stream_started(Status r, Pending* p, StreamSlot* s, std::uint32_t call_id);  ///< After call_bytes: on failure frees p and s, else gives both the call id.
   template <class Transport> bool flush(Transport& t, std::uint64_t now);          ///< Sends what poll_send gives, to t, until it is empty or t refuses; false when a unit is held back.
-
   tpp_link* c_ = nullptr; Status init_{Status::InvalidArgument};  ///< The C link, null until a successful start; the result of start.
   bool connected_ = false;                   ///< What pump last saw of Transport::connected().
-  Status nonce_refused_{};                   ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0); else Ok.
+  Status nonce_refused_{}, unit_refused_{};  ///< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0), else Ok; why the latest unit size was refused.
   std::uint32_t held_ = 0, max_mtu_ = 0;     ///< Bytes of the unit in tx_ that the transport refused; Limits::mtu.
   std::uint32_t names_count_ = 0, names_digest_ = 0, schema_digest_ = 0;  ///< The numbers of the Config: the name table and the schema.
   std::uint64_t now_ = 0;                    ///< The time of the latest entry point.

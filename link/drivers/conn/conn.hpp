@@ -157,8 +157,8 @@ class Connection {
   LinkBase& operator*() const { return *s_->link(); }
   /** True while the link lives. */
   bool open() const { return s_ != nullptr && s_->in_use(); }
-  /** Ok while the link lives and was initialised; BadState once closed. */
-  Status status() const { return open() ? s_->link()->status() : Status(Status::BadState); }
+  /** Ok while the link lives, was initialised and took the latest unit size of its driver; InvalidArgument when it refused one (LinkBase::unit_status); BadState once closed. */
+  Status status() const { return !open() ? Status(Status::BadState) : s_->link()->ok() ? s_->link()->unit_status() : s_->link()->status(); }
   /**
    * Moves the bytes between the link and the transport: receive, tick, send. Returns when to come back, in the caller's milliseconds (UINT64_MAX: only an event).
    * A driver with an events hook (Bluetooth) is followed as tpp_link_conn_step does (api.md section 7.1; events.hpp): its events first, UP starting the handshake with

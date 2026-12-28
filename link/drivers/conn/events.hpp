@@ -44,13 +44,17 @@ inline bool NextEvent(tpp_link_conn& c, tpp_link_conn_event& ev) {
 
 /**
  * Applies one event to l. UP: the nonce of c.nonce (the configuration's or the driver's; none, or 0, keeps the UP in c.pending_unit and returns false, with
- * the link untouched), then mtu_changed(unit), then up. DOWN: down. UNIT: mtu_changed. A kind that is none of these, an UP without a unit size and a
- * size the link refuses change nothing; the Status of the link has no way out of pump, as no result has.
+ * the link untouched), then mtu_changed(unit), then up. DOWN: down. UNIT: mtu_changed. A kind that is none of these changes nothing. A unit size that the link refuses (0, or
+ * above Limits::mtu: InvalidArgument, as tpp_link_set_mtu answers in the C step) is never ignored silently: the UP is consumed, up is not called, the link stays down, and the refusal
+ * is in LinkBase::unit_status(), which Connection::status() returns; pump has no result to carry it, as it returns a time.
  */
 inline bool ApplyEvent(tpp_link_conn& c, LinkBase& l, const tpp_link_conn_event& ev, std::uint64_t now) {
   switch (ev.kind) {
     case TPP_LINK_CONN_UP: {
-      if (ev.unit == 0) return true;
+      if (ev.unit == 0) {  // no unit size: refused as the C step does, and unit_status() says so
+        (void)l.mtu_changed(0, now);
+        return true;
+      }
       const std::uint32_t nonce = c.nonce == nullptr ? 0u : c.nonce(c.nonce_user);
       if (nonce == 0) {
         c.pending_unit = ev.unit;
