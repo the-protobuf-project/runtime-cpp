@@ -101,6 +101,7 @@ int main(void) {
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) {
         for (uint32_t i = 0u; i < kRunCount; i++) sweep(&kRuns[i], p, 1024u);
         sweep(&kRuns[0], p, 256u);
+        sweep(&kRuns[0], p, 131072u);
         sweep(&kRuns[1], p, 131072u);
         second(p);
         for (uint32_t i = 0u; i < kRunCount; i++) core_only_family(&kRuns[i], p);

@@ -34,7 +34,7 @@ updates_test(
     deps = [":scen"],
 )
 
-# The exhaustive power-cut suite of tests.md section 3 (about 24,000 runs; seconds).
+# The exhaustive power-cut suite of tests.md section 3 (about 25,000 runs; seconds).
 updates_test(
     name = "powercut_test",
     size = "medium",
