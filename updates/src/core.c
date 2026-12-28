@@ -109,7 +109,7 @@ uint64_t tpp_updates_poll(tpp_updates *u) {
         return UINT64_MAX;
     }
     if (u->rec.state == TPP_UPDATES_STATE_TRIAL) return u_trial_step(u) ? 0u : u_trial_wake(u);
-    if (u_upload_step(u)) return 0u;
+    if (u_upload_step(u) || u_apply_step(u)) return 0u;
     if (u->rec.state == TPP_UPDATES_STATE_VERIFYING && u->phase == 2u) {
         const uint32_t r = u_verify_step(u);
         if (r == 0u) return 0u;

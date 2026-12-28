@@ -97,6 +97,7 @@ static int32_t on_offer(void *user, const updates_link_call_ctx *cx, const tpp_u
     return updates_link_reply_offer_update(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
+/* ApplyUpdate: the core answers after the precheck and the signature (ACCEPTED, state READY); the read-back runs in the polls of the glue and its end is published as an event. */
 static int32_t on_apply(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_ApplyUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_ApplyUpdateResponse rep;

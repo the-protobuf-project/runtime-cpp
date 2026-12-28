@@ -33,6 +33,8 @@ struct tpp_updates {
     uint32_t phase;                /**< what poll does next after the last byte: 0 nothing, 1 sync and finish, 2 verify */
     uint32_t ckpt;                 /**< a checkpoint of the durable offset is due */
     uint32_t vpos, vstarted;       /**< the read-back of the digest: bytes read, and the hash is started */
+    uint32_t applying;             /**< RAM only: ApplyUpdate took the cheap checks and the read-back of the slot runs in the polls (states.md section 2, row 9); a restart clears it */
+    uint32_t apply_delay_ms;       /**< the delay before the restart that the apply asked for (0: the default); valid while applying */
     uint64_t trial_start_ms, healthy_since_ms, next_health_ms; /**< the trial: its start, since when the health is OK, the next health call */
     uint32_t healthy, host_ok;     /**< the health hook says OK now; the updater confirmed */
     uint64_t reboot_at_ms;         /**< when the restart after apply is due (valid when reboot_wait) */
@@ -70,6 +72,8 @@ int32_t u_load_manifest(tpp_updates *u, uint32_t attempt_id);
 uint32_t u_recheck_signature(tpp_updates *u);
 /** Hashes the slot from 0 to size and compares with the manifest, one block per call: 0 while it goes on, 1 equal at the end, 2 different, 3 a read failed. */
 uint32_t u_verify_step(tpp_updates *u);
+/** One step of the read-back that ApplyUpdate started: one block; after the last, the SWITCHING record, the boot mark and the date of the restart (rows 9 to 11). 1 when it did something. */
+int u_apply_step(tpp_updates *u);
 /** One step of the upload path: a staged write, a checkpoint, the end of the image. 1 when it did something. */
 int u_upload_step(tpp_updates *u);
 /** Releases the slot and the staging of the attempt (a begin that is open is closed). */

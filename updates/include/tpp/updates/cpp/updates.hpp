@@ -60,7 +60,7 @@ class Updates {
   std::int32_t Upload(std::uint32_t attempt, std::uint32_t offset, const std::uint8_t* data, std::uint32_t len) { return tpp_updates_upload(u_, attempt, offset, data, len); }
   /** tpp_updates_credit: the staging buffers that are free. */
   std::uint32_t Credit() const { return tpp_updates_credit(u_); }
-  /** tpp_updates_apply. */
+  /** tpp_updates_apply: ACCEPTED leaves the state READY; the read-back runs in Poll and the outcome is read from Status. A repeat is ALREADY_ACCEPTED. */
   std::int32_t Apply(std::uint32_t attempt, std::uint32_t reboot_delay_ms, Reply* out) { return tpp_updates_apply(u_, attempt, reboot_delay_ms, out); }
   /** tpp_updates_confirm_trial. */
   std::int32_t Confirm(std::uint32_t attempt) { return tpp_updates_confirm_trial(u_, attempt); }

@@ -41,9 +41,9 @@ older than the folder `updates/vectors`, so a build without the override says SK
 
 ## Size and stack
 
-`tools/size_report.sh updates cortex_m4` (the CI toolchain, GCC 13.2.1) gives 7,021 bytes of text for the whole core on cortex_m4; `tools/stack_report.sh --cross cortex_m4 updates` gives
+`tools/size_report.sh updates cortex_m4` (the CI toolchain, GCC 13.2.1) gives 7,089 bytes of text for the whole core on cortex_m4 (the read-back of ApplyUpdate in the polls added 68); `tools/stack_report.sh --cross cortex_m4 updates` gives
 820 bytes for the deepest entry point (`tpp_updates_offer`), callbacks of the platform excluded. The service glue (`//updates/service`) is 5,046 bytes of text on cortex_m4 and its deepest entry point is 240 bytes;
-the host (`//updates/host`) is 5,622 bytes and its procedure `tpp_updates_host_run` is 1,584 bytes of stack (the calls alone, 296 at most). These last figures leave out nanopb, Link and the generated service
+the host (`//updates/host`) is 5,626 bytes and its procedure `tpp_updates_host_run` is 1,584 bytes of stack (the calls alone, 296 at most). These last figures leave out nanopb, Link and the generated service
 (their own size), and the stack figures leave out what the glue calls in other libraries. The budgets are in `updates/checks.conf` (8,192 and 10,240 bytes of text; 1,024 bytes of stack).
 
 ## Status

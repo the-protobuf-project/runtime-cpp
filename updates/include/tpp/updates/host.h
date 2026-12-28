@@ -75,7 +75,8 @@ uint64_t tpp_updates_host_now(const tpp_updates_host *h);
 int32_t tpp_updates_host_inspect(tpp_updates_host *h, uint32_t attempt_id, tpp_updates_status *out);
 /** OfferUpdate with the 108-byte body, the key id, the 64-byte signature and a hint of the chunk size (0: none). out has the decision, the reason, the state, the offset and the chunk size. */
 int32_t tpp_updates_host_offer(tpp_updates_host *h, uint32_t attempt_id, const uint8_t *body, uint32_t key_id, const uint8_t *sig, uint32_t preferred_chunk, tpp_updates_reply *out);
-/** ApplyUpdate; reboot_delay_ms 0 leaves the device's default. out has the decision, the reason and the state. */
+/** ApplyUpdate; reboot_delay_ms 0 leaves the device's default. out has the decision, the reason and the state. ACCEPTED and ALREADY_ACCEPTED leave the state READY: the device reads the slot back
+ *  in its polls and the outcome (SWITCHING, then TRIAL, or FAILED) comes by status or event, so a caller waits on those and repeats the call after a restart of the device. */
 int32_t tpp_updates_host_apply(tpp_updates_host *h, uint32_t attempt_id, uint32_t reboot_delay_ms, tpp_updates_reply *out);
 /** ConfirmUpdate; *state is the state of the attempt in the reply. */
 int32_t tpp_updates_host_confirm(tpp_updates_host *h, uint32_t attempt_id, uint32_t *state);

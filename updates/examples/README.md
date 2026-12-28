@@ -21,7 +21,7 @@ updates_device --port N --peer M --image-slot-size BYTES --state FILE [--profile
 updates_host --port N --device M --image FILE --manifest FILE [--attempt N] [--in-trial confirm|revert|wait] [--no-apply] [--chunk N] [--timeout-s S]
 ```
 
-The state file holds the flash, the journal and the bootloader's state: stop the device and start it again with the same file and it finds them as it left them. When the core asks for a restart (after ApplyUpdate) the device saves the state and exits with 75; whoever runs it starts it again, as the test does.
+The state file holds the flash, the journal and the bootloader's state: stop the device and start it again with the same file and it finds them as it left them. ApplyUpdate answers at once with the state READY and the device reads the slot back in its polls before it marks the trial; the host waits on the status and repeats the call (a repeat is ALREADY_ACCEPTED). When the core asks for a restart (after the read-back) the device saves the state and exits with 75; whoever runs it starts it again, as the test does.
 
 ## Lines and exit codes
 

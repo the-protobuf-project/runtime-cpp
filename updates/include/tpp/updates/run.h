@@ -95,7 +95,7 @@ typedef struct tpp_updates_run {
     uint32_t key_id;                    /**< the key of the device's table */
     uint32_t preferred_chunk;           /**< 0, or the chunk size to ask for (a multiple of 16) */
     tpp_updates_image image;            /**< the image of the manifest */
-    uint32_t apply;                     /**< 1: ApplyUpdate when the device is READY; 0: stop with READY */
+    uint32_t apply;                     /**< 1: ApplyUpdate when the device is READY (repeated while it stays READY, with a pause: the read-back runs on the device); 0: stop with READY */
     uint32_t in_trial;                  /**< a tpp_updates_in_trial */
     uint32_t poll_ms;                   /**< the pause between two reads while the device works (default 500) */
     uint32_t connect_ms;                /**< how long to wait for the session before the outcome UNREACHABLE (default 60000) */
