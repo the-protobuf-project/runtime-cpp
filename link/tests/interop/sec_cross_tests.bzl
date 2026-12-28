@@ -54,7 +54,7 @@ def _sec_cross_test(name, kinds, a, b, options, **kwargs):
         options = options,
         env = {"TPP_PEER_ARGS_A": _PROTECTION[a], "TPP_PEER_ARGS_B": _PROTECTION[b]},
         target_compatible_with = needs_features(["security"]),
-        **kwargs
+        **kwargs,
     )
 
 def sec_cross_tests():
