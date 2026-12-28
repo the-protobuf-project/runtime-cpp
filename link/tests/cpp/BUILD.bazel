@@ -34,7 +34,10 @@ cc_library(
     tpp_cc_test(
         name = name,
         srcs = [name + ".cc"],
-        target_compatible_with = needs_features(["calls", "trace"]) if name == "trace_test" else needs_features(["calls"]) if name in [
+        target_compatible_with = needs_features([
+            "calls",
+            "trace",
+        ]) if name == "trace_test" else needs_features(["calls"]) if name in [
             "call_cancel_test",
             "call_test",
             "park_end_test",

@@ -23,7 +23,10 @@ cc_library(
     tpp_cc_test(
         name = name,
         srcs = [name + ".cc"],
-        target_compatible_with = needs_features(["calls", "trace"]),
+        target_compatible_with = needs_features([
+            "calls",
+            "trace",
+        ]),
         deps = [
             ":rig",
             "//link",
