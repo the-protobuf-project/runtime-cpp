@@ -23,10 +23,10 @@ def updates_test(name, srcs, deps = [], data = [], args = [], openssl = True, **
         **kwargs: Passed to cc_test.
     """
     if openssl and not AVAILABLE:
-        sh_test(name = name, srcs = ["//updates/tests:skipped.sh"], args = [SKIP_MESSAGE], size = "small")
+        sh_test(name = name, srcs = ["//updates/tests:skipped.sh"], args = [SKIP_MESSAGE], size = "small", target_compatible_with = ["@platforms//:incompatible"])
         return
     if data and not VECTORS:
-        sh_test(name = name, srcs = ["//updates/tests:skipped.sh"], args = ["updates tests: SKIPPED, the module tpp_link has no updates/vectors (docs/updates.md)."], size = "small")
+        sh_test(name = name, srcs = ["//updates/tests:skipped.sh"], args = ["updates tests: SKIPPED, the module tpp_link has no updates/vectors (docs/updates.md)."], size = "small", target_compatible_with = ["@platforms//:incompatible"])
         return
     cc_test(name = name, srcs = srcs, deps = deps + (["//updates/tests:openssl_crypto"] if openssl else []), data = data, args = args, conlyopts = C_OPTS, **kwargs)
 
@@ -40,7 +40,7 @@ def updates_cc_test(name, srcs, deps = [], **kwargs):
         **kwargs: Passed to tpp_cc_test.
     """
     if not AVAILABLE:
-        sh_test(name = name, srcs = ["//updates/tests:skipped.sh"], args = [SKIP_MESSAGE], size = "small")
+        sh_test(name = name, srcs = ["//updates/tests:skipped.sh"], args = [SKIP_MESSAGE], size = "small", target_compatible_with = ["@platforms//:incompatible"])
         return
     tpp_cc_test(name = name, srcs = srcs, deps = deps + ["//updates/tests:openssl_crypto"], **kwargs)
 

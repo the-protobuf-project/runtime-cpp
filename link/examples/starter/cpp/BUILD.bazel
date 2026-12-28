@@ -4,6 +4,7 @@ load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
 load("//link/examples/starter:cross_go.bzl", "cross_go_test")
+load("//link/examples/starter:cross_kotlin.bzl", "cross_kotlin_test")
 load("//link/examples/starter:cross_rust.bzl", "cross_rust_test")
 load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
@@ -116,19 +117,10 @@ sh_test(
     target_compatible_with = needs_features(["streaming"]),
 )
 
-# The C++ device and the Kotlin host over UDP on 127.0.0.1, with the script of the C starter (it takes the device as its argument); see ../README.md for the jar.
-sh_test(
+# The C++ device and the Kotlin host over UDP on 127.0.0.1, with the script of the C starter; see ../cross_kotlin.bzl and ../README.md for the jar.
+cross_kotlin_test(
     name = "cross_test",
-    size = "medium",
-    srcs = ["//link/examples/starter:run_starter_cross.sh"],
-    args = ["$(rootpath :starter_device_cpp)"],
-    data = [":starter_device_cpp"],
-    tags = [
-        "external",
-        "kotlin_host",
-        "local",
-    ],
-    target_compatible_with = needs_features(["streaming"]),
+    device = ":starter_device_cpp",
 )
 
 # The C++ device and the C device against the Go host (runtime-go) over UDP on 127.0.0.1, with the script of the C starter; see ../cross_go.bzl for the binary.

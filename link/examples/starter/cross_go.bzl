@@ -2,13 +2,13 @@
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
+load("//tools/external:external.bzl", "external")
 
 def cross_go_test(name, device):
     """Declares a test that runs a device and the Go host over UDP on 127.0.0.1.
 
     The host is the binary starter_host of runtime-go, which is no input of Bazel: the test is tagged "external" (its result is never cached) and "local" (it needs the
-    loopback), and it takes the binary from TPP_STARTER_GO_HOST (`--test_env=TPP_STARTER_GO_HOST=PATH`). With the variable unset it prints SKIPPED and passes, counting for
-    nothing; a missing or old binary fails it with the go build command. The host replays readings over a reply stream, so a build with --//link:streaming=false leaves
+    loopback), and it takes the binary from the flag below (Bazel passes it as TPP_STARTER_GO_HOST). The binary is the flag //tools/external:starter_go_host: while it is empty the test is skipped (incompatible); a missing or old binary fails it with the build command. The host replays readings over a reply stream, so a build with --//link:streaming=false leaves
     the test out.
 
     Args:
@@ -29,5 +29,5 @@ def cross_go_test(name, device):
             "go_host",
             "local",
         ],
-        target_compatible_with = needs_features(["streaming"]),
+        **external(["starter_go_host"], target_compatible_with = needs_features(["streaming"])),
     )

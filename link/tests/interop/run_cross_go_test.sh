@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The check of run_cross.sh that the Go peer binary is not older than its sources, on temporary folders (never the real checkout next to this
 # repository): a fresh binary, a stale one in each package it is built from, go.mod, the false alarms (a test file, a package it is not built from),
-# a missing one, the switch TPP_INTEROP_GO=skip, the variable unset, a binary with no sources to compare with, and the sources named by TPP_GO_SOURCES.
+# a missing one, the variable unset (a failure that names the flag), a binary with no sources to compare with, and the sources named by TPP_GO_SOURCES.
 # Usage: run_cross_go_test.sh RUN_CROSS_SH
 set -u
 cross=$(realpath "$1")
@@ -67,19 +67,11 @@ cross
 touch -t 202001010000 "$src/core/core.go" "$src/internal/peer/peer.go"
 touch -t 202001020000 "$bin"
 
-# The switch: skipped, a missing or stale binary included, and it counts for nothing.
-touch -t 202001030000 "$src/core/core.go"
-cross TPP_INTEROP_GO=skip
-[ "$rc" -eq 0 ] || fail "skip: exit $rc"
-echo "$out" | grep -q '^SKIPPED' || fail "skip did not say SKIPPED"
-echo "$out" | grep -q 'TEST OK' && fail "skip ended with TEST OK"
-touch -t 202001010000 "$src/core/core.go"
-
-# The variable unset (or empty): one SKIPPED line, exit 0, nothing run, whether or not a binary exists next to the sources.
-out=$(env -u TPP_INTEROP_GO -u TPP_GO_SOURCES "$cross" pass g c "$tmp/interop" "$tmp/c_peer" 2>&1); rc=$?
-[ "$rc" -eq 0 ] || fail "unset: exit $rc"
-[ "$(echo "$out" | grep -c '^SKIPPED')" -eq 1 ] || fail "unset: not one SKIPPED line"
-echo "$out" | grep -q 'TEST OK\|TEST FAILED' && fail "unset: ran or failed"
+# The variable unset (or empty): a failure of one line that names the flag, and nothing is run. (Under Bazel the empty flag skips the test and this script does not start.)
+cross TPP_INTEROP_GO=
+[ "$rc" -eq 1 ] || fail "unset: exit $rc, not 1"
+[ "$(echo "$out" | grep -c '^TEST FAILED.*//tools/external:go_peer')" -eq 1 ] || fail "unset: not one failure line that names the flag"
+echo "$out" | grep -q 'SKIPPED\|TEST OK' && fail "unset: skipped or ran"
 
 # Missing: one message with the build command.
 mv "$bin" "$bin.moved"

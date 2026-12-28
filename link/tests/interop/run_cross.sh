@@ -6,16 +6,15 @@
 #   equal: the run with A and B and the run with two C peers, both with --trace, must write the same trace byte for byte (what the two runtimes
 #          do on the wire and in their answers is the same).
 # The Kotlin peer is built in the other repository by build_kotlin_jars.sh (one command, here), which copies the jar into .kotlin-jars of this repository
-# (TPP_KOTLIN_JARS) and writes beside it a stamp with a digest of the Kotlin sources it was built from (kotlin_jar.sh). The jar is found at TPP_KOTLIN_PEER_JAR, or
+# (the flag //tools/external:kotlin_jars is that folder, and gives it to the test as TPP_KOTLIN_JARS) and writes beside it a stamp with a digest of the Kotlin sources it was built from (kotlin_jar.sh). The jar is found at TPP_KOTLIN_PEER_JAR, or
 # there. It is no input of Bazel, so the test compares the stamp with the digest of the sources now (the folders of kj_files "peer": src/main, BUILD.bazel and *.bzl
 # of the packages, and MODULE.bazel, in the checkout next to this repository or in the folder TPP_KOTLIN_SOURCES; tests, services and examples of that checkout
-# are no input). A time stamp is not looked at. Missing jar, no java, no stamp or another digest: the test FAILS and prints the command (build_kotlin_jars.sh), or,
-# with TPP_INTEROP_KOTLIN=skip (bazelisk test --test_env=TPP_INTEROP_KOTLIN=skip), prints SKIPPED and exits 0 and counts for nothing. A jar of the same sources
+# are no input). A time stamp is not looked at. Missing jar, no java, no stamp or another digest: the test FAILS and prints the command (build_kotlin_jars.sh); nothing skips it. A jar of the same sources
 # runs. Without any sources (a jar from elsewhere and no checkout) one line says that freshness was not checked. Tests of this: run_cross_jar_test.sh.
 # The Go peer (runtime-go, link/cmd/linkpeer, TPP_INTEROP_GO) and the Rust peer (runtime-rs, link/src/bin/linkpeer, TPP_INTEROP_RUST) are binaries of other
-# repositories and no input of Bazel either. They are found at their variable only (bazelisk test --test_env=TPP_INTEROP_GO=PATH). With the variable unset (or
-# "skip") every test with that letter in it prints one SKIPPED line and exits 0: it ran nothing and counts for nothing. With the variable set, a missing binary
-# FAILS and prints the build command. The binary is stale, and the test FAILS with the newest source, the binary and the command, when a non-test source file
+# repositories and no input of Bazel either. They are found at the flag //tools/external:go_peer or :rust_peer (bazelisk test --//tools/external:go_peer=PATH), which Bazel gives to the test as
+# TPP_INTEROP_GO or TPP_INTEROP_RUST. While the flag is empty Bazel skips every test with that letter in it (it shows as SKIPPED in the summary); run by hand with the variable unset the test
+# FAILS with one line that names the flag. With the variable set, a missing binary FAILS and prints the build command. The binary is stale, and the test FAILS with the newest source, the binary and the command, when a non-test source file
 # of the packages it is built from (go_packages and rust_dirs below, one folder each, no subfolders), or one of the files that name the dependencies (go.mod
 # and go.sum; Cargo.toml, Cargo.lock and link/Cargo.toml), is newer. These are looked for in the folder named by TPP_GO_SOURCES (the Go module folder, "link" of
 # runtime-go) or TPP_RUST_SOURCES (the Cargo workspace folder of runtime-rs); set, even empty, means exactly that folder. Else the nearest parent folder of the
@@ -58,9 +57,7 @@ peer() { # peer KIND SIDE: the command line of a peer, with the options TPP_PEER
 }
 
 if [[ $kinds == *k* ]]; then
-  skip=0
-  [ "${TPP_INTEROP_KOTLIN:-}" = skip ] && skip=1
-  kj_check "$jar" "$java" "$skip" peer peer "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo" # set (even empty) means exactly that folder
+  kj_check "$jar" "$java" peer peer "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo" # set (even empty) means exactly that folder
 fi
 
 # The Go packages the peer binary is built from, relative to the Go module folder. Obtained once, there, with
@@ -74,11 +71,11 @@ rust_dirs="link/src/bin/linkpeer link/src/core link/src/wire link/src"
 native_setup() { # native_setup KIND: n_name, n_var, n_srcvar, n_peer, n_dirs, n_ext, n_files, n_marker, n_build (ROOT stands for the source folder) of the Go or the Rust peer
   if [ "$1" = g ]; then
     n_name=Go n_var=TPP_INTEROP_GO n_peer=$go_peer n_dirs=$go_packages n_ext=go n_files="go.mod go.sum" n_marker="go.mod cmd/linkpeer" n_sibling=$sibling_go
-    n_srcvar=TPP_GO_SOURCES n_srcset=${TPP_GO_SOURCES+x} n_srcval=${TPP_GO_SOURCES-}
+    n_flag=go_peer n_srcvar=TPP_GO_SOURCES n_srcset=${TPP_GO_SOURCES+x} n_srcval=${TPP_GO_SOURCES-}
     n_build="(cd ROOT && go build -o $go_peer ./cmd/linkpeer)"
   else
     n_name=Rust n_var=TPP_INTEROP_RUST n_peer=$rust_peer n_dirs=$rust_dirs n_ext=rs n_files="Cargo.toml Cargo.lock link/Cargo.toml" n_marker="Cargo.toml link/src/bin/linkpeer" n_sibling=$sibling_rs
-    n_srcvar=TPP_RUST_SOURCES n_srcset=${TPP_RUST_SOURCES+x} n_srcval=${TPP_RUST_SOURCES-}
+    n_flag=rust_peer n_srcvar=TPP_RUST_SOURCES n_srcset=${TPP_RUST_SOURCES+x} n_srcval=${TPP_RUST_SOURCES-}
     n_build="(cd ROOT && CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 cargo build --offline -p tpp-link --all-features --bin linkpeer)"
   fi
 }
@@ -106,9 +103,9 @@ newest_native_source() { # newest_native_source ROOT: the newest file the peer i
 native_check() { # native_check KIND: skip, a missing binary and a stale binary of the Go (g) or the Rust (r) peer
   local root build newest
   native_setup "$1"
-  if [ -z "$n_peer" ] || [ "$n_peer" = skip ]; then
-    echo "SKIPPED: $n_var is not set (bazelisk test --test_env=$n_var=PATH_OF_LINKPEER): the $n_name peer is not run, this test ran nothing"
-    exit 0
+  if [ -z "$n_peer" ]; then
+    echo "TEST FAILED: $n_var is not set: $n_name peer not run. Set it with bazelisk test --//tools/external:$n_flag=PATH_OF_LINKPEER (under Bazel an empty flag skips the test, so this is a direct run)"
+    exit 1
   fi
   root=$(native_root)
   build=${n_build//ROOT/${root:-$n_sibling}}

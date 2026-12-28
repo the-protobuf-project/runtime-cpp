@@ -19,7 +19,7 @@ def security_provider(name):
         name: The target of the provider library.
     """
     if not AVAILABLE:
-        sh_test(name = "skipped_test", srcs = ["skipped.sh"], args = [SKIP_MESSAGE], size = "small")
+        sh_test(name = "skipped_test", srcs = ["skipped.sh"], args = [SKIP_MESSAGE], size = "small", target_compatible_with = ["@platforms//:incompatible"])
         return
     cc_library(
         name = "mbedtls_config",

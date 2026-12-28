@@ -21,14 +21,16 @@ cc_library(
 )
 
 # Every test here is about calls but clock_test and off_test (what happens when calls are left out): with the build option TPP_LINK_CALLS=0 the others are left out (needs_features).
+# off_test is about the calls being left out, and all its tests skip themselves otherwise: with calls on (the default) it is incompatible, so Bazel reports it as SKIPPED
+# instead of passing with nothing run; bazelisk test --//link:calls=false //link/tests/calls:off_test runs it.
 [
     tpp_cc_test(
         name = name,
         srcs = [name + ".cc"],
-        target_compatible_with = [] if name in [
-            "clock_test",
-            "off_test",
-        ] else needs_features(["calls"]),
+        target_compatible_with = select({
+            "//link:calls_off": [],
+            "//conditions:default": ["@platforms//:incompatible"],
+        }) if name == "off_test" else [] if name == "clock_test" else needs_features(["calls"]),
         deps = [
             ":rig",
             "//link",

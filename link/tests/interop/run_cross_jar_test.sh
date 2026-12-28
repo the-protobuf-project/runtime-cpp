@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The check of run_cross.sh that the Kotlin peer jar was built from the sources there now (kotlin_jar.sh), on temporary folders (never the real checkout next to this
 # repository): a fresh jar, one whose sources have newer time stamps but the same content, one whose source changed by a byte under an old time stamp, a file that is
-# no input of the jar, an added and a removed source, a missing jar and a jar without a stamp, the switch TPP_INTEROP_KOTLIN=skip, and a jar with no sources to compare with.
+# no input of the jar, an added and a removed source, a missing jar and a jar without a stamp, and a jar with no sources to compare with.
 # Usage: run_cross_jar_test.sh RUN_CROSS_SH
 set -u
 cross=$(realpath "$1")
@@ -96,32 +96,27 @@ cross
 failed_naming "a removed source" link/link.bzl
 echo "x link/link.bzl" > "$src/link/link.bzl"
 
-# The switch: a stale jar is skipped, and counts for nothing.
+# A stale jar fails, and the old switch TPP_INTEROP_KOTLIN=skip no longer skips it.
 changed link/BUILD.bazel
 cross TPP_INTEROP_KOTLIN=skip
-[ "$rc" -eq 0 ] || fail "skip with a stale jar: exit $rc"
-echo "$out" | grep -q '^SKIPPED' || fail "skip with a stale jar did not say SKIPPED"
+[ "$rc" -eq 1 ] || fail "a stale jar with the old switch: exit $rc, not 1"
+echo "$out" | grep -q '^SKIPPED' && fail "the old switch still skips"
 stamp
 cross
 [ "$rc" -eq 0 ] || fail "the rebuilt jar: exit $rc"
 
-# No stamp: not proved fresh, so it fails (or is skipped) like a stale one.
+# No stamp: not proved fresh, so it fails like a stale one.
 mv "$jar.sources" "$tmp/stamp.saved"
 cross
 [ "$rc" -eq 1 ] || fail "a jar without a stamp: exit $rc, not 1"
 echo "$out" | grep 'TEST FAILED' | grep -q 'has no stamp' || fail "a jar without a stamp: the reason is not named"
-cross TPP_INTEROP_KOTLIN=skip
-echo "$out" | grep -q '^SKIPPED' || fail "skip with no stamp did not say SKIPPED"
 mv "$tmp/stamp.saved" "$jar.sources"
 
-# Missing: one message with the build command; the switch skips it.
+# Missing: one message with the build command.
 rm "$jar"
 cross
 [ "$rc" -eq 1 ] || fail "a missing jar: exit $rc, not 1"
 echo "$out" | grep 'TEST FAILED' | grep -q "Build it: $kj_builder" || fail "missing: the build command is not named"
-cross TPP_INTEROP_KOTLIN=skip
-[ "$rc" -eq 0 ] || fail "skip with a missing jar: exit $rc"
-echo "$out" | grep -q '^SKIPPED' || fail "skip with a missing jar did not say SKIPPED"
 
 # A jar from elsewhere and no sources: runs, and says once that freshness was not checked.
 mkdir -p "$tmp/elsewhere" "$tmp/nosources"

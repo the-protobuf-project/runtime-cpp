@@ -1,0 +1,7 @@
+"""The flags for the programs and folders that tests need from outside this repository (external.bzl; README.md)."""
+
+load(":external.bzl", "external_flags")
+
+package(default_visibility = ["//visibility:public"])
+
+external_flags(name = "flags")

@@ -42,7 +42,7 @@ def starter_nanopb(name):
     else:
         print(SKIP_MESSAGE)  # buildifier: disable=print
         cc_library(name = "payloads", target_compatible_with = ["@platforms//:incompatible"])
-        sh_test(name = "nanopb_skipped_test", srcs = ["nanopb_skipped.sh"], args = [SKIP_MESSAGE], size = "small")
+        sh_test(name = "nanopb_skipped_test", srcs = ["nanopb_skipped.sh"], args = [SKIP_MESSAGE], size = "small", target_compatible_with = ["@platforms//:incompatible"])
 
     # The copies equal what nanopb writes (the adapter's golden files) and the options file equals the plugin's. Both are found by the script from its real place, and no inputs of
     # Bazel: "external" keeps the result from being cached.

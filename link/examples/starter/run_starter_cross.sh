@@ -3,8 +3,8 @@
 # and gives to both. See README.md.
 # Usage: run_starter_cross.sh DEVICE
 # The jar is found at TPP_KOTLIN_HOST_JAR, or next to this repository (../runtime-kotlin/bazel-bin/link/examples/starter/host_deploy.jar), and is started as
-# "java -jar JAR LOCAL_PORT REMOTE_PORT". When it is not there, or older than the sources it is built from, the test FAILS and prints the command that builds it,
-# unless TPP_CROSS_KOTLIN=skip is set: then it prints SKIPPED, exits 0 and counts for nothing. The sources are: link, link/core and link/drivers/udp of runtime-kotlin
+# "java -jar JAR LOCAL_PORT REMOTE_PORT". When it is not there, or older than the sources it is built from, the test FAILS and prints the command that builds it;
+# nothing skips that (a run without the jars is skipped by Bazel: the flag //tools/external:kotlin_jars is empty, and gives the folder to the test as TPP_KOTLIN_JARS). The sources are: link, link/core and link/drivers/udp of runtime-kotlin
 # (src/main, BUILD.bazel, *.bzl), its link/examples/starter, MODULE.bazel, and the proto, link.yaml and Kotlin golden files of the starter in the link checkout.
 # The transcript must have the lines of the host ("host: session open: names agreed 3, schemas equal true", "host: PublishReading: ...", "host: ConfigureReporting: ...",
 # "host: ReplayReadings: ... items in order") and of the device, and both programs must end well (the device when this script stops it).
@@ -29,9 +29,7 @@ for candidate in "${TPP_JAVA:-}" "${JAVA_HOME:-/nonexistent}/bin/java" /opt/home
   if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" -version > /dev/null 2>&1; then java=$candidate; break; fi
 done
 
-skip=0
-[ "${TPP_CROSS_KOTLIN:-}" = skip ] && skip=1
-kj_check "$jar" "$java" "$skip" host starter "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo"
+kj_check "$jar" "$java" host starter "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo"
 
 # One attempt: the device first (it prints "listening" when its socket is bound), then the host. Exit 4 of either means that its port is taken.
 attempt() {
