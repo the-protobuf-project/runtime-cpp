@@ -38,6 +38,13 @@ namespace starter {
 constexpr std::uint64_t DurationMs(const google_protobuf_Duration& d) {
   return d.seconds < 0 || d.nanos < 0 ? 0u : static_cast<std::uint64_t>(d.seconds) * 1000u + static_cast<std::uint64_t>(d.nanos) / 1000000u;
 }
+/// True when d is a Duration from min_ms to max_ms, the limits included, counted to the nanosecond. False when it is below, above, negative in either field, a nanos field of one
+/// second or more, or missing (all fields zero): nothing is rounded.
+constexpr bool DurationWithin(const google_protobuf_Duration& d, std::uint64_t min_ms, std::uint64_t max_ms) {
+  if (d.seconds < 0 || d.nanos < 0 || d.nanos >= 1000000000 || static_cast<std::uint64_t>(d.seconds) > max_ms / 1000u + 1u) return false;
+  const std::uint64_t ns = static_cast<std::uint64_t>(d.seconds) * 1000000000u + static_cast<std::uint64_t>(d.nanos);
+  return ns >= min_ms * 1000000u && ns <= max_ms * 1000000u;
+}
 /// The Duration of some milliseconds.
 constexpr google_protobuf_Duration DurationOf(std::uint64_t ms) {
   return {.seconds = static_cast<std::int64_t>(ms / 1000u), .nanos = static_cast<std::int32_t>(ms % 1000u * 1000000u)};

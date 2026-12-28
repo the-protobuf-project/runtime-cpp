@@ -29,16 +29,16 @@ void report_note(void *user, const device_note *n) {
         printf("device: %s.PublishReading: reading %" PRId64 " is %" PRId64 " centi-celsius\n", service, n->a, n->b);
         break;
     case DEVICE_NOTE_CONFIGURED:
-        printf("device: %s.ConfigureReporting served: %" PRId64 " ms asked, now %" PRId64 " ms\n", service, n->a, n->b);
+        printf("device: interval %" PRId64 " ms\n", n->b);
         break;
     case DEVICE_NOTE_CONFIGURE_REFUSED:
-        printf("device: %s.ConfigureReporting served: %" PRId64 " ms asked (refused)\n", service, n->a);
+        printf("device: refused ConfigureReporting\n");
         break;
     case DEVICE_NOTE_REPLAY_STARTED:
         printf("device: %s.ReplayReadings served: %" PRId64 " asked, %" PRId64 " in the ring\n", service, n->a, n->b);
         break;
     case DEVICE_NOTE_REPLAY_REFUSED:
-        printf("device: %s.ReplayReadings served: %" PRId64 " (refused)\n", service, n->a);
+        printf("device: refused ReplayReadings\n");
         break;
     case DEVICE_NOTE_REPLAY_FINISHED:
         printf("device: %s.ReplayReadings finished: %" PRId64 " readings sent\n", service, n->a);

@@ -19,6 +19,8 @@
 
 #define ID_READING 32u      /* table position 1, channel 1: the readings, acknowledged */
 #define ID_SET_INTERVAL 33u /* table position 2, channel 2: the call that sets the interval */
+#define MIN_INTERVAL_MS 100u   /* the shortest interval accepted; a shorter one is refused with INVALID_ARGUMENT, not raised (kMinIntervalMs of contract.hpp) */
+#define MAX_INTERVAL_MS 60000u /* the longest interval accepted; a longer one is refused, not lowered (kMaxIntervalMs of contract.hpp) */
 #define MEMORY_BYTES 5120u  /* the link (2144 bytes here) and, for Bluetooth, its binding (4752 in all, as tpp_link_bluetooth_memory_size says on a computer) */
 
 static _Alignas(8) uint8_t g_memory[MEMORY_BYTES];
@@ -42,7 +44,7 @@ static int32_t on_request(void *user, const tpp_link_request *rq) {
     }
     memcpy(&ms, rq->payload, sizeof ms);
     const uint64_t now = tpp_os_now_ms();
-    if (ms == 0u) { /* a reading every 0 ms is no interval */
+    if (ms < MIN_INTERVAL_MS || ms > MAX_INTERVAL_MS) { /* outside the contract (100 ms to 60 s, as thermometer/contract.hpp): refused, nothing changes */
         return tpp_link_reply(rq->link, rq->call_id, TPP_LINK_STATUS_INVALID_ARGUMENT, NULL, 0u, now) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
     }
     if (tpp_link_reply(rq->link, rq->call_id, 0, rq->payload, rq->payload_len, now) != TPP_LINK_OK) {

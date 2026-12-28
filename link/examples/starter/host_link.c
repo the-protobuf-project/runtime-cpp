@@ -89,11 +89,13 @@ int32_t host_start(host *h) {
     return rc != TPP_LINK_OK ? rc : thermo_link_on_publish_reading(&h->svc, on_reading, h);
 }
 
-int host_configure(host *h, uint32_t ms, uint64_t now) {
+int host_configure(host *h, uint32_t ms, uint64_t now) { return host_configure_raw(h, 1, duration_of_ms(ms), now); }
+
+int host_configure_raw(host *h, int has_interval, google_protobuf_Duration interval, uint64_t now) {
     acme_thermo_v1_ConfigureReportingRequest req;
     if (h->cstate == 0) {   /* WOULD_BLOCK or the like: asked again next turn */
-        req.has_interval = true;
-        req.interval = duration_of_ms(ms);
+        req.has_interval = has_interval != 0;
+        req.interval = interval;
         if (thermo_link_configure_reporting(&h->svc, &req, on_configured, h, 0u, NULL, now) == TPP_LINK_OK) h->cstate = 1;   /* the default deadline of the method; the call id is not wanted */
         return PHASE_RUN;
     }

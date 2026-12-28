@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The starter device (C or C++, built by Bazel) and the starter host in Go (the binary starter_host of runtime-go) talk over UDP on 127.0.0.1, on ports that this script
 # chooses and gives to both. See README.md.
-# Usage: run_starter_go_cross.sh DEVICE
+# Usage: run_starter_go_cross.sh DEVICE [bounds]   (bounds: the case of the starter README, the host is started with -case bounds)
 # The Go host is a binary of the other repository and no input of Bazel: it is found at TPP_STARTER_GO_HOST. It is the flag //tools/external:starter_go_host (bazelisk test --//tools/external:starter_go_host=PATH), which Bazel gives to the test as TPP_STARTER_GO_HOST; while the flag is empty Bazel skips the test. Run by hand with the variable unset, the test FAILS with one line that names the flag.
 # Set to a file that is not there, or that is older than the sources it is built from, the test FAILS and prints the command that builds it:
 #   (cd ../runtime-go/link/examples && go build -o BINARY ./starter/cmd/starter_host)
@@ -12,6 +12,8 @@
 set -u
 # shellcheck disable=SC2034 # device and label are read by run_starter_cross_common.sh
 device=$1
+# shellcheck disable=SC2034 # case_name is read by run_starter_cross_common.sh
+case_name=${2:-phases}
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 host=${TPP_STARTER_GO_HOST:-}
 if [ -z "$host" ]; then

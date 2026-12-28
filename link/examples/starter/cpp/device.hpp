@@ -18,7 +18,7 @@ namespace tl = acme::thermo::v1::link;  ///< The generated service Thermometer, 
 using namespace acme::thermo::v1;  // the messages of thermo.proto
 
 inline constexpr std::uint32_t kRing = 60;  ///< How many readings the ring keeps, and the most that a replay may ask for (the bound of ReplayReadingsRequest.count).
-inline constexpr std::uint64_t kMinIntervalMs = 100;  ///< The shortest interval, in ms (the lower bound of ConfigureReportingRequest.interval); a shorter one is made this long.
+inline constexpr std::uint64_t kMinIntervalMs = 100;  ///< The shortest interval, in ms (the lower bound of ConfigureReportingRequest.interval); a shorter one is refused with InvalidArgument, never raised to this.
 inline constexpr std::uint64_t kMaxIntervalMs = 60000;  ///< The longest interval, in ms; a longer one is refused with InvalidArgument.
 inline constexpr std::uint64_t kDefaultIntervalMs = 500;  ///< The interval at the start, in ms.
 inline constexpr std::uint64_t kSlackMs = 20;  ///< How soon to come back while a publish waits for room (the replay does not wait on a timer: see Step::Ready in OnReplay).
@@ -37,7 +37,7 @@ struct Note {
   /// The kinds of Note; a and b are what each says.
   enum class Kind : std::uint8_t {
     Published = 1,     ///< A reading went out: a is its number (from 0), b its value.
-    Configured,        ///< ConfigureReporting served: a is the interval asked for in ms, b the one in use.
+    Configured,        ///< ConfigureReporting served: a is the interval asked for in ms, b the one in use (the same: the device never changes a value).
     ConfigureRefused,  ///< ConfigureReporting answered InvalidArgument: a is the interval asked for in ms.
     ReplayStarted,     ///< ReplayReadings accepted: a is the count asked for, b the number of readings that will be sent.
     ReplayRefused,     ///< ReplayReadings answered InvalidArgument: a is the count asked for.
@@ -113,18 +113,19 @@ class Device {
   void Say(Note::Kind kind, std::int64_t a = 0, std::int64_t b = 0) const {
     if (hooks_.note != nullptr) hooks_.note(hooks_.user, Note{kind, a, b});
   }
-  /// ConfigureReporting: the interval in use is the one asked for, 100 ms at least; none or more than 60 s is InvalidArgument. A reply that cannot be taken is Busy: sent again.
+  /// ConfigureReporting: an interval from 100 ms to 60 s, the limits included, is the one in use and is answered as asked, to the nanosecond. Any other, or none, is InvalidArgument
+  /// with no response, and nothing changes: the interval in use stays (decided 2026-12-28). A reply that cannot be taken is Busy: sent again.
   tpp::link::Status OnConfigure(const ConfigureReportingRequest& req, tpp::link::Reply<ConfigureReportingResponse> reply) {
-    const std::uint64_t asked = DurationMs(req.interval), use = std::max(asked, kMinIntervalMs);
-    if (asked == 0 || use > kMaxIntervalMs) {
+    const std::uint64_t asked = DurationMs(req.interval);
+    if (!req.has_interval || !DurationWithin(req.interval, kMinIntervalMs, kMaxIntervalMs)) {
       if (!reply.fail(tpp::link::Rpc::InvalidArgument)) return tpp::link::Status::Busy;
       Say(Note::Kind::ConfigureRefused, static_cast<std::int64_t>(asked));
       return tpp::link::Status::Ok;
     }
-    if (!reply.ok(ConfigureReportingResponse{.has_interval = true, .interval = DurationOf(use)})) return tpp::link::Status::Busy;
-    interval_ms_ = use;
-    next_ms_ = now_ + use;  // the new interval counts from the answer
-    Say(Note::Kind::Configured, static_cast<std::int64_t>(asked), static_cast<std::int64_t>(use));
+    if (!reply.ok(ConfigureReportingResponse{.has_interval = true, .interval = req.interval})) return tpp::link::Status::Busy;
+    interval_ms_ = asked;
+    next_ms_ = now_ + asked;  // the new interval counts from the answer
+    Say(Note::Kind::Configured, static_cast<std::int64_t>(asked), static_cast<std::int64_t>(asked));
     return tpp::link::Status::Ok;
   }
   /// ReplayReadings, all the steps: Start (count 1 to 60, one at a time, copied oldest first, sends what the credit allows), Ready (the credit is back: the rest; no timer), Failed and Ended.

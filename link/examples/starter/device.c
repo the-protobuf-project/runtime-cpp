@@ -23,23 +23,26 @@ static void note(const device *d, uint32_t kind, int64_t a, int64_t b) {
     if (d->cfg.on_note != NULL) d->cfg.on_note(d->cfg.user, &n);
 }
 
-/* ConfigureReporting: the interval in use is the one asked for, 100 ms at least; none or more than 60 s is INVALID_ARGUMENT. A reply that cannot be queued is BUSY: sent again. */
+/* ConfigureReporting: an interval from 100 ms to 60 s, the limits included, is the one in use and is answered as asked, to the nanosecond. Any other, or none, is INVALID_ARGUMENT
+   with no response, and nothing changes: the interval in use stays (decided 2026-12-28). A reply that cannot be queued is BUSY: sent again. */
 static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ConfigureReportingRequest *req, uint64_t now_ms) {
     device *d = (device *)user;
-    uint64_t asked = duration_ms(&req->interval), use = asked < DEVICE_MIN_INTERVAL_MS ? DEVICE_MIN_INTERVAL_MS : asked;
+    uint64_t asked = duration_ms(&req->interval);
     acme_thermo_v1_ConfigureReportingResponse rep;
-    int refused = asked == 0u || use > DEVICE_MAX_INTERVAL_MS;
+    int refused = !req->has_interval || !duration_within_ms(&req->interval, DEVICE_MIN_INTERVAL_MS, DEVICE_MAX_INTERVAL_MS);
     memset(&rep, 0, sizeof rep);
-    rep.has_interval = true;
-    rep.interval = duration_of_ms(use);
+    if (!refused) {
+        rep.has_interval = true;
+        rep.interval = req->interval;
+    }
     if (thermo_link_reply_configure_reporting(cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_ms) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
     if (refused) {
         note(d, DEVICE_NOTE_CONFIGURE_REFUSED, (int64_t)asked, 0);
         return TPP_LINK_OK;
     }
-    d->interval_ms = (uint32_t)use;
-    d->next_ms = now_ms + use;   /* the new interval counts from the answer */
-    note(d, DEVICE_NOTE_CONFIGURED, (int64_t)asked, (int64_t)use);
+    d->interval_ms = (uint32_t)asked;
+    d->next_ms = now_ms + asked;   /* the new interval counts from the answer */
+    note(d, DEVICE_NOTE_CONFIGURED, (int64_t)asked, (int64_t)asked);
     return TPP_LINK_OK;
 }
 

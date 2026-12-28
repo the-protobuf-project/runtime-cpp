@@ -1,9 +1,11 @@
 /* The host of the computer test: a C program with the generated files of the case starter_host. It opens a session with the device of the starter over UDP on
    127.0.0.1 and runs the phases of host_phases.c: readings, ConfigureReporting, ReplayReadings (in order, refused, cancelled, past its deadline).
-   Usage: starter_host_test LOCAL_PORT REMOTE_PORT.   Exit code: 0 every check passed; 1 a check failed or a time ran out; 2 usage; 4 the port is taken. */
+   With -case bounds it runs the case of the starter README instead (host_bounds.c): the session, then twelve steps over the limits of the contract.
+   Usage: starter_host_test [-case bounds] LOCAL_PORT REMOTE_PORT.   Exit code: 0 every check passed; 1 a check failed or a time ran out; 2 usage; 4 the port is taken. */
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "host.h"
 #include "link.table.h"
@@ -61,8 +63,13 @@ int main(int argc, char **argv) {
     uint64_t start, next_ms = 0;
     int rc;
     (void)setvbuf(stdout, NULL, _IOLBF, 0);
+    if (argc == 5 && strcmp(argv[1], "-case") == 0 && strcmp(argv[2], "bounds") == 0) {   /* -case bounds, before the two ports */
+        g_host.bounds = 1;
+        argv += 2;
+        argc -= 2;
+    }
     if (argc != 3 || !port_of(argv[1], &local) || !port_of(argv[2], &remote)) {
-        (void)fprintf(stderr, "usage: %s LOCAL_PORT REMOTE_PORT\n", argv[0]);
+        (void)fprintf(stderr, "usage: %s [-case bounds] LOCAL_PORT REMOTE_PORT\n", argv[0]);
         return EXIT_USAGE;
     }
     printf("host: starter_host_test (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32 " to 127.0.0.1:%" PRIu32 "\n", local, remote);
@@ -79,10 +86,15 @@ int main(int argc, char **argv) {
     } while (rc == PHASE_RUN && tpp_os_now_ms() - start < LIMIT_MS);
     tpp_link_conn_close(&g_host.conn);
     if (rc == PHASE_RUN) (void)snprintf(g_host.why, sizeof g_host.why, "not done within %u ms (phase %d)", LIMIT_MS, g_host.phase);
+    if (rc != PHASE_DONE && g_host.bounds && g_host.phase == 1) {
+        printf("host: FAILED in bounds step %d: %s\n", g_host.step + 1, g_host.why);
+        return 1;
+    }
     if (rc != PHASE_DONE) {
         printf("host: FAILED in phase %d: %s\n", g_host.phase, g_host.why);
         return 1;
     }
-    printf("host: all %d phases passed\n", HOST_PHASES);
+    if (g_host.bounds) printf("host: bounds passed\n");
+    else printf("host: all %d phases passed\n", HOST_PHASES);
     return 0;
 }

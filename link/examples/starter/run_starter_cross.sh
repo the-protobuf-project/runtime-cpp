@@ -73,7 +73,7 @@ htable=$(grep '^host: table:' "$transcript" | sed 's/^host: //')
 need "host: PublishReading: "
 need "host: ConfigureReporting: "
 needre '^host: ReplayReadings: .* items in order'
-need "device: $svc.ConfigureReporting served"
+need "device: interval "
 need "device: $svc.ReplayReadings served"
 need "device: $svc.PublishReading: reading "
 echo "TEST OK: the device (C) and the host (Kotlin) agree on 3 names; a reading, ConfigureReporting and ReplayReadings answered"

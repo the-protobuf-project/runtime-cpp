@@ -51,12 +51,11 @@ static int phase_configure(host *h, uint64_t now) {
     return PHASE_DONE;
 }
 
-/* An interval shorter than the least is made that long; one longer than the most is refused. */
+/* An interval shorter than the least and one longer than the most are both refused with INVALID_ARGUMENT and no response. */
 static int phase_configure_edges(host *h, uint64_t now) {
     uint32_t ask = h->step == 0 ? 50u : 61000u;
     if (host_configure(h, ask, now) != PHASE_DONE) return late(h, now, TIMEOUT_MS) ? FAILF(h, "no answer to ConfigureReporting") : PHASE_RUN;
-    if (h->step == 0 && (h->cstatus != 0 || h->cinterval_ms != HOST_MIN_INTERVAL_MS)) return FAILF(h, "50 ms: status %d, interval %u", (int)h->cstatus, (unsigned)h->cinterval_ms);
-    if (h->step == 1 && h->cstatus != TPP_LINK_STATUS_INVALID_ARGUMENT) return FAILF(h, "61000 ms: status %d", (int)h->cstatus);
+    if (h->cstatus != TPP_LINK_STATUS_INVALID_ARGUMENT || h->cinterval_ms != 0u) return FAILF(h, "%u ms: status %d, interval %u", (unsigned)ask, (int)h->cstatus, (unsigned)h->cinterval_ms);
     printf("host: ConfigureReporting: asked %u ms, status %d, answered %u ms\n", (unsigned)ask, (int)h->cstatus, (unsigned)h->cinterval_ms);
     return h->step++ == 0 ? PHASE_RUN : PHASE_DONE;
 }
@@ -122,16 +121,17 @@ static int phase_deadline(host *h, uint64_t now) {
 int host_phase(host *h, uint64_t now) {
     static int (*const phases[HOST_PHASES])(host *, uint64_t) = {phase_open,   phase_readings, phase_configure, phase_configure_edges,
                                                                  phase_replay, phase_refused,  phase_cancel,    phase_deadline};
+    const int total = h->bounds ? 2 : HOST_PHASES;   /* the case bounds: the session, then its twelve steps */
     int rc;
-    if (h->phase >= HOST_PHASES) return PHASE_DONE;
+    if (h->phase >= total) return PHASE_DONE;
     if (h->phase_at == 0u) h->phase_at = now;
-    rc = phases[h->phase](h, now);
+    rc = h->bounds ? (h->phase == 0 ? phase_open(h, now) : host_bounds_phase(h, now)) : phases[h->phase](h, now);
     if (rc == PHASE_DONE) {
         h->phase++;
         h->step = 0;
         h->mark = 0u;
         h->phase_at = now;
-        return h->phase >= HOST_PHASES ? PHASE_DONE : PHASE_RUN;
+        return h->phase >= total ? PHASE_DONE : PHASE_RUN;
     }
     return rc;
 }

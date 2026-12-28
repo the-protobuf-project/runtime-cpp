@@ -144,9 +144,11 @@ class Scene {
     }
   }
   /// Calls ConfigureReporting(ms); Ok when the call was queued. configured() and refused() count how the calls ended.
-  tpp::link::Status Configure(std::uint64_t ms) {
-    auto r = host_->call(starter::tl::kConfigureReporting, starter::ConfigureReportingRequest{.has_interval = true, .interval = starter::DurationOf(ms)}, 2000,
-                         [this](const tpp::link::Outcome<starter::ConfigureReportingResponse>& o) { ++(o.ok() ? configured_ : refused_); }, now_);
+  tpp::link::Status Configure(std::uint64_t ms) { return Configure(starter::ConfigureReportingRequest{.has_interval = true, .interval = starter::DurationOf(ms)}); }
+  /// The same with the request as it is (no interval, a negative one): last_status() and last_response() say how the call ended.
+  tpp::link::Status Configure(const starter::ConfigureReportingRequest& req) {
+    auto r = host_->call(starter::tl::kConfigureReporting, req, 2000,
+                         [this](const tpp::link::Outcome<starter::ConfigureReportingResponse>& o) { ++(o.ok() ? configured_ : refused_), last_status_ = o.status, last_response_ = o.value; }, now_);
     if (r) (void)r.value().detach();
     return r.status();
   }
@@ -163,6 +165,10 @@ class Scene {
   int configured() const { return configured_; }
   /// The ConfigureReporting calls that ended with another status.
   int refused() const { return refused_; }
+  /// The status that ended the last ConfigureReporting call (Unavailable until one ended), and its response (all zero when it had none).
+  tpp::link::Rpc last_status() const { return last_status_; }
+  /// See last_status.
+  const starter::ConfigureReportingResponse& last_response() const { return last_response_; }
   /// The reply items that the host took.
   int items() const { return items_; }
   /// True once the replay call ended.
@@ -184,6 +190,8 @@ class Scene {
   std::uint64_t now_ = 1000;                      ///< The clock, in milliseconds.
   int turns_ = 0, configured_ = 0, refused_ = 0, items_ = 0, done_turn_ = -1;  ///< Turns taken; calls that ended Ok and otherwise; items taken; when the replay ended.
   bool replay_done_ = false;                      ///< The replay call ended.
+  tpp::link::Rpc last_status_ = tpp::link::Rpc::Unavailable;  ///< How the last ConfigureReporting ended.
+  starter::ConfigureReportingResponse last_response_{};       ///< Its response.
   tpp::link::Rpc replay_status_ = tpp::link::Rpc::Unavailable;  ///< How it ended.
 };
 

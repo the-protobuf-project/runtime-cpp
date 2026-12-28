@@ -49,12 +49,21 @@ typedef struct host {
     int phase, step;              /* the phase being run, and where it is */
     uint64_t phase_at;            /* when the phase began */
     uint64_t mark;                /* a time or a number that a phase keeps */
+    int bounds;                   /* 1 when the case bounds runs in place of the eight phases (host_phase then runs the session phase and host_bounds_phase) */
+    int sub;                      /* the part of a step of the case bounds that is being asked (a step may ask more than once) */
+    uint64_t since, base, at3;    /* the case bounds: when the step began, the readings counted at its start, the readings counted when step 3 ended */
     uint32_t cancelled;           /* the replay that runs was cancelled by the host */
     char why[96];                 /* the reason of a PHASE_FAIL */
 } host;
 
 /** Asks ConfigureReporting(ms) once and waits for the answer: PHASE_RUN while it waits, PHASE_DONE when it came (h->cstatus, h->cinterval_ms). */
 int host_configure(host *h, uint32_t ms, uint64_t now);
+
+/** As host_configure, with the request as it is: has_interval or not (a missing interval) and any Duration, a negative one too. */
+int host_configure_raw(host *h, int has_interval, google_protobuf_Duration interval, uint64_t now);
+
+/** The phase of the case bounds (host_bounds.c, the table of the starter README): twelve steps over the limits of the contract; PHASE_DONE after "host: bounds passed". */
+int host_bounds_phase(host *h, uint64_t now);
 
 /**
  * Asks ReplayReadings(count) once with a consumer of that pace and waits for the end of the call: PHASE_RUN meanwhile, PHASE_DONE when it ended (h->rp has the result).
@@ -74,9 +83,11 @@ int32_t host_start(host *h);
 /** Runs the phase h->phase for one turn at the time now: PHASE_RUN, PHASE_DONE (h->phase moves on) or PHASE_FAIL. After the last phase it returns PHASE_DONE with h->phase == HOST_PHASES. */
 int host_phase(host *h, uint64_t now);
 
-/** The shortest interval that the device makes (the lower bound of the proto), in milliseconds. */
+/** The shortest interval that the device accepts (the lower bound of the proto), in milliseconds. */
 #define HOST_MIN_INTERVAL_MS 100u
 
-/** The number of phases. */
+/** The number of phases of the eight-phase run; the case bounds has two (the session and its twelve steps). */
 #define HOST_PHASES 8
+/** The number of steps of the case bounds. */
+#define HOST_BOUNDS_STEPS 12
 #endif
