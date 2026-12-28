@@ -2,7 +2,7 @@
 // finds H waiting is answered FC OVFLW (CAN_RX_FULL at the receiver, CAN_FC_ABORT at the sender). H is 1 to 64 and checked at the start. On the simulated bus, in virtual time.
 #include <gtest/gtest.h>
 
-#include "link/drivers/can/can_raw.hpp"
+#include "link/drivers/can/can_rawbus.hpp"
 #include "link/drivers/can/can_rig.hpp"
 
 namespace {

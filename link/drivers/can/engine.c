@@ -7,7 +7,7 @@
 #include "link/drivers/can/engine.h"
 #include "tpp/link/codes.h"
 
-enum { kTagData = 1, kTagFc = 2, kRecoverMinMs = 1000, kRecoverMaxMs = 60000 };
+enum { kRecoverMinMs = 1000, kRecoverMaxMs = 60000 };
 
 int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) {
     const int fd = (o->flags & TPP_CAN_F_FD) != 0u;
@@ -24,7 +24,7 @@ int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) 
     st->rx_id = o->rx_id;
     st->flags = (uint8_t)o->flags;
     st->up = st->up_event = 1;
-    st->fc_at_ms = st->recover_at_ms = UINT64_MAX;
+    st->fc_at_ms = st->recover_at_ms = st->retry_at_ms = UINT64_MAX;
     st->backoff_ms = kRecoverMinMs;
     return rc;
 }
@@ -34,7 +34,7 @@ static void go_down(tpp_link_can_state *st) {
     tpp_isotp_tx_abort(&st->tx);
     tpp_isotp_rx_abort(&st->rx);
     tpp_can_hand_clear(st);
-    st->fc_pending = 0;
+    st->fc_pending = st->fc_wait = st->has_held = 0;
     st->fc_at_ms = UINT64_MAX;
     (void)tpp_can_abort(st->port);
     if (st->up) {
@@ -91,7 +91,7 @@ static void on_frame(tpp_link_can_state *st, uint64_t now, const tpp_can_frame *
 
 static void on_sent(tpp_link_can_state *st, uint64_t now, const tpp_can_event *e) {
     st->inflight = 0;
-    if (e->tag == kTagFc) {
+    if (e->tag == TPP_CAN_TAG_FC) {
         st->fc_wait = 0;
         st->fc_at_ms = UINT64_MAX;
         if (e->ok && st->up) tpp_isotp_rx_fc_sent(&st->rx, now);
@@ -106,7 +106,7 @@ static void timers(tpp_link_can_state *st, uint64_t now) {
     if (st->fc_wait && st->fc_at_ms != UINT64_MAX && now - st->fc_at_ms >= TPP_ISOTP_TIMEOUT_MS) {  /* N_Ar */
         st->ctr.n_ar++;
         tpp_isotp_rx_abort(&st->rx);
-        st->fc_wait = 0;
+        st->fc_wait = st->fc_pending = 0;  /* a pending FC is dropped when N_Ar expires */
         st->fc_at_ms = UINT64_MAX;
         expired = 1;
     }
@@ -114,31 +114,6 @@ static void timers(tpp_link_can_state *st, uint64_t now) {
     if (!st->up && st->bus_off && st->recover_at_ms != UINT64_MAX && now >= st->recover_at_ms) {
         st->recover_at_ms = UINT64_MAX;
         (void)tpp_can_recover(st->port);
-    }
-}
-
-/** Gives the port the next frame: the FC first, then the next frame of the unit; one frame of the identifier at a time (no TPP_CAN_CAP_FIFO use). */
-static void to_port(tpp_link_can_state *st, uint64_t now) {
-    tpp_can_frame f;
-    tpp_isotp_frame d;
-    if (!st->up || st->inflight) return;
-    if (st->fc_pending || tpp_isotp_tx_next(&st->tx, now, &d)) {
-        const int fc = st->fc_pending;
-        memset(&f, 0, sizeof f);
-        f.id = st->tx_id;
-        f.flags = st->flags;
-        f.len = fc ? 3u : d.len;
-        memcpy(f.data, fc ? st->fc : d.data, f.len);
-        if (tpp_can_write(st->port, &f, fc ? kTagFc : kTagData) == TPP_LINK_OK) {
-            st->inflight = 1;
-            st->fc_pending = 0;
-            if (fc) {
-                st->fc_wait = 1;
-                st->fc_at_ms = now;
-            }
-        } else if (!fc) {
-            tpp_isotp_tx_abort(&st->tx);  /* the port refused: this unit is lost, as on any binding that is not reliable */
-        }
     }
 }
 
@@ -152,7 +127,7 @@ void tpp_can_drv_pass(tpp_link_can_state *st) {
         else if (e.kind == TPP_CAN_EV_OVERRUN) st->ctr.rx_overrun += e.count != 0u ? e.count : 1u;
     }
     timers(st, now);
-    to_port(st, now);
+    tpp_can_drv_out(st, now);
 }
 
 int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t len) {
@@ -169,6 +144,7 @@ int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t 
 uint64_t tpp_can_drv_due(const tpp_link_can_state *st) {
     uint64_t t = tpp_isotp_tx_due(&st->tx);
     if (st->recover_at_ms < t) t = st->recover_at_ms;
+    if (st->retry_at_ms < t) t = st->retry_at_ms;
     if (st->fc_at_ms != UINT64_MAX && st->fc_at_ms + TPP_ISOTP_TIMEOUT_MS < t) t = st->fc_at_ms + TPP_ISOTP_TIMEOUT_MS;
     if (st->rx.t_ms != UINT64_MAX && st->rx.t_ms + TPP_ISOTP_TIMEOUT_MS < t) t = st->rx.t_ms + TPP_ISOTP_TIMEOUT_MS;
     return t;

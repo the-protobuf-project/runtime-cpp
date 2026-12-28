@@ -11,6 +11,11 @@
 extern "C" {
 #endif
 
+/** The tag of a data frame (a SF, an FF or a CF) in the port's SENT event. */
+#define TPP_CAN_TAG_DATA 1u
+/** The tag of an FC frame in the port's SENT event. */
+#define TPP_CAN_TAG_FC 2u
+
 /** Sets up the engines and the state of a link from valid options (no check here); the transport is up at the first pass. */
 int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o);
 
@@ -37,6 +42,13 @@ void tpp_can_hand_put(tpp_link_can_state *st, uint32_t len);
 
 /** A transport down: every unit that waited is dropped. */
 void tpp_can_hand_clear(tpp_link_can_state *st);
+
+/**
+ * Gives the port the next frame, when it has none: the FC first, then the data frame that the port refused last time, then the next frame of the unit (out.c). A write that the
+ * port refuses is answered as spec.md 4.8 says ("A frame that the port refuses"): WOULD_BLOCK keeps the frame to offer again at the next ms, with N_As (N_Ar) running from the
+ * first offer; UNSUPPORTED ends the transfer (the reception, for an FC) and counts CAN_N_AS (CAN_N_AR); any other error (IO) ends it and counts nothing.
+ */
+void tpp_can_drv_out(tpp_link_can_state *st, uint64_t now);
 
 #ifdef __cplusplus
 }

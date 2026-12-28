@@ -3,7 +3,7 @@
 // simulated bus.
 #include <gtest/gtest.h>
 
-#include "link/drivers/can/can_raw.hpp"
+#include "link/drivers/can/can_rawbus.hpp"
 
 namespace {
 

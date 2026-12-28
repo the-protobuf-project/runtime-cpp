@@ -34,11 +34,13 @@ typedef struct tpp_link_can_state {
     tpp_can *port;                     /* the port, which the caller owns (Use) or the factory opened (Connect) */
     uint8_t *txbuf, *rxbuf;            /* the unit being sent; the H slots of units being received or complete and not yet taken, then the length of each */
     uint64_t fc_at_ms, recover_at_ms;  /* N_Ar runs from here (UINT64_MAX: not running); when to ask the port to leave bus-off */
+    uint64_t retry_at_ms;              /* when to offer a frame that the port refused for room again (UINT64_MAX: none) */
     uint32_t tx_id, rx_id, unit;       /* the identifiers of this node's frames and of the peer's; the unit size */
     uint32_t hand, head, count, backoff_ms;  /* H; the slot of the oldest complete unit; how many complete units wait; the wait before the next recovery */
     uint8_t flags, up, up_event, down_event;  /* TPP_CAN_F_* of the frames; the transport is up; an UP or a DOWN to report */
     uint8_t inflight, fc_pending, fc_wait, peer_seen;  /* a frame is with the port; an FC to send; the FC is with the port; a frame of the peer came since bus-off */
-    uint8_t fc[3], bus_off, passive, pad_;  /* the FC to send; the port is in bus-off; error passive */
+    uint8_t fc[3], bus_off, passive, has_held;  /* the FC to send; the port is in bus-off; error passive; a data frame is held (below) */
+    tpp_isotp_frame held;              /* the data frame that the port refused with WOULD_BLOCK: offered again at every pass until it is taken or the transfer ends */
 } tpp_link_can_state;
 
 /** The options of a CAN link. Zero is not valid: the port, the state, the buffer and the two identifiers are required. */

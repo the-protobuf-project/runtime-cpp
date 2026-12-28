@@ -29,6 +29,7 @@ tpp_c_library(
         "engine.c",
         "engine.h",
         "hand.c",
+        "out.c",
     ],
     hdrs = ["can.h"],
     visibility = ["//visibility:public"],
@@ -73,6 +74,7 @@ tpp_cc_test(
     size = "small",
     srcs = [
         "can_raw.hpp",
+        "can_rawbus.hpp",
         "engine.h",
         "stmin_test.cc",
     ],
@@ -90,6 +92,7 @@ tpp_cc_test(
     srcs = [
         "can_node.hpp",
         "can_raw.hpp",
+        "can_rawbus.hpp",
         "can_rig.hpp",
         "engine.h",
         "handover_test.cc",
@@ -97,6 +100,46 @@ tpp_cc_test(
     deps = [
         ":can",
         "//link",
+        "//link/platforms/stacks/can:sim",
+    ],
+)
+
+# A write that the port refuses (spec.md 4.8): a scripted port for each case (it defines the port functions, so each of the two tests links no simulated bus), and the simulated
+# bus with a transmit queue that stays full.
+[
+    tpp_cc_test(
+        name = name,
+        size = "small",
+        srcs = [
+            "can_raw.hpp",
+            "engine.h",
+            "scripted_port.hpp",
+            name + ".cc",
+        ],
+        deps = [
+            ":can",
+            "//link:headers",
+            "//link/platforms/stacks/can",
+        ],
+    )
+    for name in [
+        "refused_fc_test",
+        "refused_test",
+    ]
+]
+
+tpp_cc_test(
+    name = "refused_bus_test",
+    size = "small",
+    srcs = [
+        "can_raw.hpp",
+        "can_rawbus.hpp",
+        "engine.h",
+        "refused_bus_test.cc",
+    ],
+    deps = [
+        ":can",
+        "//link:headers",
         "//link/platforms/stacks/can:sim",
     ],
 )

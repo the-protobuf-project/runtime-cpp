@@ -2,7 +2,7 @@
 # (link/platforms/stacks/can/sim). Added from link/drivers/CMakeLists.txt, which defines tpp_link_driver and tpp_link_conn. The binding needs no OS and no board. A build links
 # the port of its stack (a controller, source only: link/platforms/README.md); the tests link the simulated bus.
 tpp_link_driver(tpp_link_isotp SOURCES config.c frames.c rx.c tx.c) # the engine: split, reassembly, flow control, the timers; pure, no allocation, no port
-tpp_link_driver(tpp_link_can SOURCES connect.c engine.c hand.c DEPS tpp_link_isotp tpp_link_conn tpp_link_can_port)
+tpp_link_driver(tpp_link_can SOURCES connect.c engine.c hand.c out.c DEPS tpp_link_isotp tpp_link_conn tpp_link_can_port)
 add_library(tpp::link_can ALIAS tpp_link_can)
 
 if(TPP_BUILD_TESTS)
@@ -24,5 +24,10 @@ if(TPP_BUILD_TESTS)
   # for a link that is busy in both directions prints a table.
   tpp_link_host_test(can_stmin_test stmin_test.cc tpp_link_can tpp_link_can_sim tpp_link)
   tpp_link_host_test(can_handover_test handover_test.cc tpp_link_can tpp_link_can_sim tpp_link)
+  # A write that the port refuses: a scripted port for each case (refused_test.cc and refused_fc_test.cc define the port functions themselves, so they link no simulated bus), and
+  # the simulated bus with a transmit queue that stays full.
+  tpp_link_host_test(can_refused_test refused_test.cc tpp_link_can tpp_link)
+  tpp_link_host_test(can_refused_fc_test refused_fc_test.cc tpp_link_can tpp_link)
+  tpp_link_host_test(can_refused_bus_test refused_bus_test.cc tpp_link_can tpp_link_can_sim tpp_link)
   tpp_link_host_test(can_handover_measure_test handover_measure_test.cc tpp_link_can tpp_link_can_sim tpp_link)
 endif()
