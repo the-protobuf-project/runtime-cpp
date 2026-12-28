@@ -8,7 +8,7 @@
 static rig R;
 
 static int setup(uint32_t period) {
-    const int rc = (fprintf(stderr, "service %u host %u\n", tpp_updates_service_size(), tpp_updates_host_size()), 0) + rig_open(&R, 1u, 4096u, 8192u, 2u);
+    const int rc = (fprintf(stderr, "service %u host %u\n", tpp_updates_service_size(), tpp_updates_host_size()), 0) + rig_open(&R, 1u, 4096u, 8192u, 2u, RIG_UNIT);
     if (rc != 0) return fprintf(stderr, "rig_open: %d\n", rc), 0;
     R.core_period = period;
     return rig_wait_open(&R, 5000u);

@@ -19,6 +19,7 @@ int32_t tpp_updates_host_upload_open(tpp_updates_host *h) {
     int32_t rc;
     if (h == NULL || !h->used || h->up_open) return TPP_UPDATES_E_BAD_STATE;
     h->up_done = 0u;
+    h->notes.calls++;
     rc = updates_link_upload_image(&h->svc, upload_done, NULL, h, UPDATES_LINK_UPLOAD_IMAGE_DEFAULT_DEADLINE_MS, &h->up_call, h->now);
     if (rc == TPP_LINK_OK) h->up_open = 1u;
     return rc;
@@ -66,6 +67,7 @@ int32_t tpp_updates_host_history(tpp_updates_host *h, uint32_t max_count, tpp_up
     if (h == NULL || !h->used || out == NULL || count == NULL || max_count == 0u || max_count > cap) return TPP_UPDATES_E_INVALID_ARGUMENT;
     memset(&req, 0, sizeof req);
     req.max_count = (int32_t)max_count;
+    h->notes.calls++;
     h->rp_out = out, h->rp_cap = cap, h->rp_count = h->rp_done = 0u;
     rc = updates_link_replay_update_attempts(&h->svc, &req, replay_item, replay_done, h, UPDATES_LINK_REPLAY_UPDATE_ATTEMPTS_DEFAULT_DEADLINE_MS, &id, h->now);
     if (rc == TPP_LINK_OK) rc = host_wait(h, &h->rp_done, UPDATES_LINK_REPLAY_UPDATE_ATTEMPTS_DEFAULT_DEADLINE_MS);

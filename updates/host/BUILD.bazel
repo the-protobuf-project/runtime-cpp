@@ -3,6 +3,7 @@ files (//updates/golden) and nanopb; without the nanopb folder everything here i
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("//updates/tests:defs.bzl", "updates_test")
 
 package(default_visibility = ["//updates:member"])
 
@@ -12,6 +13,10 @@ cc_library(
         "calls.c",
         "host.c",
         "hostp.h",
+        "record.c",
+        "run.c",
+        "runp.h",
+        "segment.c",
         "stream.c",
     ],
     conlyopts = OWN_OPTS,
@@ -24,4 +29,15 @@ cc_library(
         "//updates/golden:codecs",
         "//updates/golden:host_generated",
     ],
+)
+
+# The host against the device over the rig: tests.md section 4. It prints one line that says how many runs ended with the host and the device in agreement.
+updates_test(
+    name = "host_test",
+    size = "medium",
+    srcs = [
+        "host_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = ["//updates/tests/rig"],
 )

@@ -13,7 +13,7 @@
 #include "tpp/updates/service.h"
 #include "updates/tests/scen/scen.h"
 
-/** The unit of the wire, in bytes. */
+/** The largest unit of the wire, in bytes. */
 #define RIG_UNIT 244u
 /** The memory of each link, in bytes. */
 #define RIG_LINK_MEM 16384u
@@ -45,15 +45,17 @@ typedef struct rig {
     tpp_updates_host *hs;
     _Alignas(8) uint8_t svc_mem[16384], host_mem[16384];
     uint64_t now;
-    uint32_t stream_window, ok;
+    uint32_t stream_window, ok, unit;     /**< the stream window of the links, the rig is built, the unit of the wire in use (at most RIG_UNIT) */
+    uint32_t fault_call, fault_end, fault_ms;  /**< from the call number fault_call of the host on (0: none), the end whose units are dropped (0 device: a lost reply, 1 host: a lost request), for fault_ms */
+    uint32_t cut_after, cut_end;          /**< the session is cut when this end has sent cut_after units (0: never) */
     uint32_t core_period;                 /**< 0, or the milliseconds between two turns of the core (a flash that takes that long for a write) */
     uint64_t next_core;                   /**< when the core runs next */
     uint64_t restart_at;                  /**< when an off device comes back (0: not off for a restart) */
     uint32_t restart_reason;              /**< the reason of that restart */
 } rig;
 
-/** Builds the scenario (scen_setup), starts the core, the wire, both links and both services. 0, or a negative number that names the step. */
-int rig_open(rig *r, uint32_t profile, uint32_t erase_size, uint32_t image_size, uint32_t stream_window);
+/** Builds the scenario (scen_setup), starts the core, the wire (units of unit bytes, 64 to RIG_UNIT), both links and both services. 0, or a negative number that names the step. */
+int rig_open(rig *r, uint32_t profile, uint32_t erase_size, uint32_t image_size, uint32_t stream_window, uint32_t unit);
 /** Stops both links and frees the flash. */
 void rig_close(rig *r);
 /** The host's io step: one round of both ends and the clock. */

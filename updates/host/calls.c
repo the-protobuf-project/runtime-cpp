@@ -21,6 +21,7 @@ DONE(cancel, tpp_updates_v1_CancelUpdateResponse, cancel)
 static int32_t begin(tpp_updates_host *h) {
     if (h == NULL || !h->used) return TPP_UPDATES_E_INVALID_ARGUMENT;
     memset(&h->p, 0, sizeof h->p);
+    h->notes.calls++;
     return TPP_UPDATES_OK;
 }
 

@@ -3,6 +3,7 @@
  * The host of the updates capability, the updater's side, in C: the generated host-side service tpp.updates.v1.Updates on a Link, as calls that wait for their answer (this header)
  * and the update procedure above them (tpp_updates_host_run, see run.h). The calls are what service.md describes, one function each; they run the link through an io that the
  * application gives, so the same code runs over the memory pair of a test, over UDP and over any other driver. The header names no type of Link. One thread of control.
+ * The procedure above the calls (run.h) is what an updater uses; the calls are for a test or a tool that does one step.
  */
 #ifndef TPP_UPDATES_HOST_H_
 #define TPP_UPDATES_HOST_H_
@@ -47,6 +48,7 @@ typedef struct tpp_updates_host_notes {
     uint32_t progress, events;                 /**< messages of PublishUpdateProgress and of PublishUpdateEvent received */
     uint32_t event_attempt, event_state, event_reason; /**< the latest event: the attempt, a tpp_updates_state, a tpp_updates_reason */
     uint32_t progress_offset;                  /**< the offset of the latest progress */
+    uint32_t calls;                            /**< calls issued in all: the unary ones, each UploadImage and each replay */
 } tpp_updates_host_notes;
 
 /** What the end of an UploadImage call says. */

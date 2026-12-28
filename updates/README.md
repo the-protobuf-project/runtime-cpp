@@ -33,6 +33,7 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `core.h` | The device core: memory size, init, start, poll, and the calls of the service (offer, upload, apply, confirm, revert, cancel, status, history) | yes |
 | `service.h` | The glue: attach before the link, use after connect, the turn of the loop; names no type of Link | yes (nanopb) |
 | `host.h` | The host: attach, use, one call each for inspect, offer, apply, confirm, revert, cancel, history, and the upload by chunks | yes (nanopb) |
+| `run.h` | The update procedure above the calls: status first, offer, upload from the offset the device reports, apply, confirm or revert; the record of the attempt and its sink | yes (nanopb) |
 
 ## Targets
 
@@ -51,6 +52,7 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `//updates/tests/scen:loop_test` | A bootloader that never reverts a trial (the core restarts once, not for ever) and scenario 12 (a cut in the download: offset 0 after the restart on a slot that cannot resume, more on one that can). |
 | `//updates/tests/scen:powercut_test` | The power-cut suite of tests.md section 3: a cut at every durable operation in BEFORE, three TORN forms and AFTER, a restore and the invariants after each, the run to its end; each run is bounded in steps and in restarts and the suite stops after 100 failures. |
 | `//updates/service:service_test` | The glue over the rig (the fake device, a Link on each end, a wire in memory): the unary calls, a repeated offer, a gap (OUT_OF_RANGE), a repeated chunk, the precheck as an answer, a flash that takes 50 ms (credit follows the write, no BUSY), UNAVAILABLE while chunks are staged, the history, the topics. |
+| `//updates/host:host_test` | Tests.md section 4 over the rig: a whole update (trial, confirm), a lost reply and a lost request at every call (a 0.6 s and a 7 s loss), the session cut after every third unit of each side with units of 128 bytes (inside a chunk too), a reset in the trial while nobody is connected, a revert; after each run the host's outcome and the device's state must say the same; one count line. |
 | `//updates/tests/rig:rig` | The rig: both ends over a memory pair with a seeded bad link, a blackout of one direction, a restart of the device, a cut of the session, a slow core. |
 | `//updates/golden:*_golden_test` | The copies of the generated files equal the golden files of the plugin in the link checkout (a note, not a failure, without the checkout). |
 | `//updates/tests:openssl_crypto`, `:vec` | The test provider (SHA-256, Ed25519), and the reader of the vector files. |
@@ -64,4 +66,5 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | 3 | The journal record, the fake flash and store, the cell tests, the runner of journal.vec | done: 271 of 271 cases (crc 8, read 215, effective 12, newer 16, newest 20); cell tests pass |
 | 4 | The fake slot, boot, clock, hooks; the OpenSSL test provider | done: fake slot, boot in three profiles (ESP-IDF rollback, MCUboot test swap, no trial), clock, hooks; SHA-256 (FIPS 180) and Ed25519 (RFC 8032 TEST 1 and 2) through the table |
 | 5 | The device core, the power-cut suite, size and stack | done for the core: states.md table, staging and credit, verification, apply, trial, confirm, history, restore table; 27,118 power-cut runs (35,546 cuts, 35,546 restores, 0 invariant failures; every run bounded: 20,000 steps and 8 restarts of the core, a run that reaches either counts as a failure); text 6,811 bytes on cortex_m4, deepest stack 788 bytes (offer); scenario 12 (a platform that cannot resume) through the capability bit of the slot table (the findings note c-01); row 13 of the restore table restarts once and then leaves the image to the platform (a bootloader that never reverts made the core restart for ever); not built: the service glue |
-| 6 to 10 | The C host, the C++ face, Kotlin interop, the adaptors, Go and Rust | not started |
+| 6 | The C host | done: calls, the procedure with the sink, `host_test` (98 runs, 0 disagreements); over UDP: see WP 6 programs when they exist |
+| 7 to 10 | The C++ face, Kotlin interop, the adaptors, Go and Rust | not started |
