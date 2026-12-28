@@ -14,6 +14,9 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | --- | --- |
 | `include/tpp/updates/` | The public C headers (below). Every header there is public. |
 | `src/` | The C sources of the core; none allocates (`tools/check_no_alloc.sh`). |
+| `service/` | The glue that serves the generated service on a Link over the core (`tpp_updates_attach`); needs nanopb. |
+| `host/` | The host (the updater's side) in C: the calls that wait for their answer; needs nanopb. |
+| `golden/` | Copies of the files that the Link plugin and nanopb generate for the service (`.golden`), and the libraries built from them; `regen_nanopb.sh` and `golden_test.sh` keep them equal to their sources. |
 | `tests/` | The fakes (flash, store, slot, boot, clock, hooks), the OpenSSL test provider, the vector runners, the cell tests and the power-cut suite. Not shipped. |
 | `BUILD.bazel`, `CMakeLists.txt`, `checks.conf` | The build, and what the checks of `tools/` read. |
 
@@ -27,7 +30,9 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `crypto.h` | The function table of SHA-256 and the signature check, supplied by the application | yes |
 | `platform.h` | The function tables: boot, slot, store | yes |
 | `app.h` | Clock, hooks (precheck, health, keep awake, before reboot, on record), the confirm settings | yes |
-| `core.h` | The device core: memory size, init, start, poll, and the calls of the service (offer, upload, apply, confirm, revert, cancel, status, history) | yes; the generated service glue (`tpp_updates_attach`) is not built |
+| `core.h` | The device core: memory size, init, start, poll, and the calls of the service (offer, upload, apply, confirm, revert, cancel, status, history) | yes |
+| `service.h` | The glue: attach before the link, use after connect, the turn of the loop; names no type of Link | yes (nanopb) |
+| `host.h` | The host: attach, use, one call each for inspect, offer, apply, confirm, revert, cancel, history, and the upload by chunks | yes (nanopb) |
 
 ## Targets
 
@@ -45,6 +50,9 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `//updates/tests/scen:scen`, `:core_test`, `:calls_test` | The updater, the invariants of tests.md section 2 and the scenarios; every scenario on the ESP-IDF and MCUboot profiles; the calls one by one (repeats, refusals, history, floor). |
 | `//updates/tests/scen:loop_test` | A bootloader that never reverts a trial (the core restarts once, not for ever) and scenario 12 (a cut in the download: offset 0 after the restart on a slot that cannot resume, more on one that can). |
 | `//updates/tests/scen:powercut_test` | The power-cut suite of tests.md section 3: a cut at every durable operation in BEFORE, three TORN forms and AFTER, a restore and the invariants after each, the run to its end; each run is bounded in steps and in restarts and the suite stops after 100 failures. |
+| `//updates/service:service_test` | The glue over the rig (the fake device, a Link on each end, a wire in memory): the unary calls, a repeated offer, a gap (OUT_OF_RANGE), a repeated chunk, the precheck as an answer, a flash that takes 50 ms (credit follows the write, no BUSY), UNAVAILABLE while chunks are staged, the history, the topics. |
+| `//updates/tests/rig:rig` | The rig: both ends over a memory pair with a seeded bad link, a blackout of one direction, a restart of the device, a cut of the session, a slow core. |
+| `//updates/golden:*_golden_test` | The copies of the generated files equal the golden files of the plugin in the link checkout (a note, not a failure, without the checkout). |
 | `//updates/tests:openssl_crypto`, `:vec` | The test provider (SHA-256, Ed25519), and the reader of the vector files. |
 
 ## Status by work package (docs/updates/plan.md section 2)

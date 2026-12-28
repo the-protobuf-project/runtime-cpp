@@ -14,7 +14,10 @@ package_group(
 package(default_visibility = [":member"])
 
 # The list of checks that the generic engines in tools/ read (header list, entry points).
-exports_files(["checks.conf"])
+exports_files([
+    "checks.conf",
+    "golden_test.sh",
+])
 
 # The core: every .c of src/ (none allocates: tools/check_no_alloc.sh).
 tpp_c_library(

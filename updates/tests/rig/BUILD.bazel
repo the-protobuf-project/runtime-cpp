@@ -1,0 +1,20 @@
+"""The rig of the host and device tests: both ends of the updates service over a wire in memory with faults."""
+
+load("//updates/tests:defs.bzl", "updates_library")
+
+package(default_visibility = ["//updates:member"])
+
+updates_library(
+    name = "rig",
+    srcs = ["rig.c"],
+    hdrs = ["rig.h"],
+    deps = [
+        "//link",
+        "//link/drivers/memory",
+        "//link/tests/badlink",
+        "//updates/golden:table",
+        "//updates/host",
+        "//updates/service",
+        "//updates/tests/scen",
+    ],
+)

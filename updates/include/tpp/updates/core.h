@@ -72,6 +72,11 @@ typedef struct tpp_updates_status {
     uint32_t erase_size;                 /**< the erase unit of the target slot */
     uint32_t hw_rev;                     /**< the hardware revision of this board */
     uint8_t product_id[16];              /**< the build family of this device */
+    tpp_updates_version from_version;    /**< the version that ran when the latest attempt began */
+    uint32_t security_version;           /**< of the latest attempt */
+    uint32_t reset_reason;               /**< the tpp_updates_reset that a ROLLED_BACK record holds, else 0 */
+    uint32_t staging_count;              /**< S: the staging buffers of the core, the most chunks that wait to be written */
+    uint8_t image_digest[32];            /**< SHA-256 of the image of the latest attempt */
 } tpp_updates_status;
 
 /** Bytes of memory that tpp_updates_init needs for cfg: the state, the staging buffers and the hash context. A negative result for a bad cfg. */
@@ -99,7 +104,7 @@ uint32_t tpp_updates_credit(const tpp_updates *u);
 /** ApplyUpdate: verifies again (journal.md section 5), writes SWITCHING, marks the slot for one trial boot, and restarts after reboot_delay_ms (0: 1000). A repeat is ALREADY_ACCEPTED. BAD_STATE unless READY or SWITCHING. */
 int32_t tpp_updates_apply(tpp_updates *u, uint32_t attempt_id, uint32_t reboot_delay_ms, tpp_updates_reply *out);
 /** ConfirmUpdate: the updater's part of the confirm of a trial. BAD_STATE unless TRIAL (or already CONFIRMED). */
-int32_t tpp_updates_host_confirm(tpp_updates *u, uint32_t attempt_id);
+int32_t tpp_updates_confirm_trial(tpp_updates *u, uint32_t attempt_id);
 /** RevertUpdate: gives up a trial and restarts on the old image. BAD_STATE unless TRIAL. */
 int32_t tpp_updates_revert(tpp_updates *u, uint32_t attempt_id);
 /** CancelUpdate: ends an attempt before the switch with FAILED (CANCELLED). BAD_STATE from SWITCHING on and when none is active. */

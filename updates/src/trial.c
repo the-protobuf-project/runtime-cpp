@@ -54,7 +54,7 @@ int u_trial_step(tpp_updates *u) {
     return now >= u->next_health_ms;
 }
 
-int32_t tpp_updates_host_confirm(tpp_updates *u, uint32_t attempt_id) {
+int32_t tpp_updates_confirm_trial(tpp_updates *u, uint32_t attempt_id) {
     if (u == NULL || !u->started) return TPP_UPDATES_E_INVALID_ARGUMENT;
     if (!u->have_rec || u->rec.attempt_id != attempt_id) return TPP_UPDATES_E_BAD_STATE;
     if (u->rec.state == TPP_UPDATES_STATE_CONFIRMED) return TPP_UPDATES_OK;

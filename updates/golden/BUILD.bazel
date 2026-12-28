@@ -1,0 +1,149 @@
+"""The generated files of the updates service, as copies of the plugin's golden files and of nanopb's output (README.md of updates/): the messages (nanopb), the table unit, and the service of each role."""
+
+load("@nanopb//:defs.bzl", "AVAILABLE")
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//link:options.bzl", "needs_features")
+load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load(":gen.bzl", "golden_copies")
+
+package(default_visibility = ["//updates:member"])
+
+exports_files(glob(["**/*.golden"]))
+
+_PB = [
+    "tpp/updates/v1/types.pb.c",
+    "tpp/updates/v1/types.pb.h",
+    "tpp/updates/v1/calls.pb.c",
+    "tpp/updates/v1/calls.pb.h",
+    "tpp/updates/v1/transfer.pb.c",
+    "tpp/updates/v1/transfer.pb.h",
+    "tpp/updates/v1/enums.pb.c",
+    "tpp/updates/v1/enums.pb.h",
+    "google/protobuf/duration.pb.c",
+    "google/protobuf/duration.pb.h",
+]
+
+_OPTIONS = [
+    "tpp/updates/v1/calls.options",
+    "tpp/updates/v1/transfer.options",
+    "tpp/updates/v1/types.options",
+]
+
+_SERVICE = [
+    "tpp/updates/v1/updates.service.c",
+    "tpp/updates/v1/updates.service.h",
+]
+
+_TABLE = [
+    "link.table.c",
+    "link.table.h",
+]
+
+golden_copies(
+    name = "nanopb_gen",
+    case = "updates_nanopb",
+    files = _PB,
+)
+
+golden_copies(
+    name = "table_gen",
+    case = "updates_device",
+    files = _TABLE,
+)
+
+[golden_copies(
+    name = role + "_gen",
+    case = "updates_" + role,
+    files = _SERVICE,
+) for role in [
+    "device",
+    "host",
+]]
+
+# The messages of the service as nanopb writes them. Without a nanopb folder (user.bazelrc, TPP_NANOPB_DIR) nothing that needs them builds, as in the starter.
+cc_library(
+    name = "payloads",
+    srcs = [":nanopb_gen_srcs"] if AVAILABLE else [],
+    hdrs = [":nanopb_gen_hdrs"] if AVAILABLE else [],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    includes = ["nanopb_gen"],
+    target_compatible_with = [] if AVAILABLE else ["@platforms//:incompatible"],
+    deps = ["//link/adapters/nanopb:nanopb"] if AVAILABLE else [],
+)
+
+# The table unit of the whole link: the same for both roles.
+cc_library(
+    name = "table",
+    srcs = [":table_gen_srcs"],
+    hdrs = [":table_gen_hdrs"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    includes = ["table_gen"],
+    deps = ["//link:typed"],
+)
+
+# The codecs of the eighteen messages over nanopb, in one header that the glue and the host include once after the generated header of their role.
+cc_library(
+    name = "codecs",
+    hdrs = ["codecs.inc"],
+    includes = ["."],
+    deps = ["//link/adapters/nanopb:adapter"],
+)
+
+# The generated service of the device role, as the plugin wrote it. The streaming option must be on: UploadImage and ReplayUpdateAttempts stream.
+cc_library(
+    name = "device_generated",
+    srcs = [":device_gen_srcs"],
+    hdrs = [":device_gen_hdrs"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    includes = ["device_gen"],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":payloads",
+        ":table",
+        "//link:typed",
+        "//link/hub",
+    ],
+)
+
+# The generated service of the host role. Both roles write the same names: the two that a program holding both would define twice are renamed for the host, so that the device and the
+# host run in one test process (the memory pair). The names are renamed in this library and in every library that includes this header, which sets the same defines.
+cc_library(
+    name = "host_generated",
+    srcs = [":host_gen_srcs"],
+    hdrs = [":host_gen_hdrs"],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    defines = [
+        "updates_link_attach=updates_host_link_attach",
+        "updates_link_use=updates_host_link_use",
+    ],
+    includes = ["host_gen"],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":payloads",
+        ":table",
+        "//link:typed",
+        "//link/hub",
+    ],
+)
+
+# A copy that differs from the golden file of the plugin fails this test. The link checkout is no input of Bazel: "external" keeps the result from being cached.
+[
+    sh_test(
+        name = case + "_golden_test",
+        size = "small",
+        srcs = ["//updates:golden_test.sh"],
+        args = [case] + ["$(rootpath %s/%s.golden)" % (case, f) for f in files],
+        data = ["%s/%s.golden" % (case, f) for f in files],
+        tags = ["external"],
+    )
+    for case, files in {
+        "updates_device": _SERVICE + _TABLE,
+        "updates_host": _SERVICE + _TABLE,
+        "updates_nanopb": _OPTIONS,
+    }.items()
+]

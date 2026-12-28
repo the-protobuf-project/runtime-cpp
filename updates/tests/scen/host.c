@@ -35,7 +35,7 @@ static void in_trial(scen *s) {
         scen_restart(s, TPP_UPDATES_RESET_WATCHDOG, 0);
         return;
     }
-    if (!s->no_confirm) tpp_updates_host_confirm(s->u, s->attempt);
+    if (!s->no_confirm) tpp_updates_confirm_trial(s->u, s->attempt);
     scen_step(s);
 }
 

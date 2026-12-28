@@ -50,10 +50,10 @@ static void repeats(void) {
     CHECK(tpp_updates_apply(S.u, 6u, 0u, &a) == TPP_UPDATES_E_INVALID_ARGUMENT);
     CHECK(tpp_updates_apply(S.u, 7u, 5u, &a) == 0 && a.decision == TPP_UPDATES_DECISION_ACCEPTED && a.state == TPP_UPDATES_STATE_SWITCHING);
     CHECK(tpp_updates_apply(S.u, 7u, 5u, &b) == 0 && b.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && b.state == TPP_UPDATES_STATE_SWITCHING);
-    CHECK(tpp_updates_cancel(S.u, 7u) == TPP_UPDATES_E_BAD_STATE && tpp_updates_host_confirm(S.u, 7u) == TPP_UPDATES_E_BAD_STATE && tpp_updates_revert(S.u, 7u) == TPP_UPDATES_E_BAD_STATE);
+    CHECK(tpp_updates_cancel(S.u, 7u) == TPP_UPDATES_E_BAD_STATE && tpp_updates_confirm_trial(S.u, 7u) == TPP_UPDATES_E_BAD_STATE && tpp_updates_revert(S.u, 7u) == TPP_UPDATES_E_BAD_STATE);
     CHECK(memcmp(before, S.d.slots.mem + S.d.region_bytes, sizeof before) == 0);   /* a repeat changed no byte */
     CHECK(scen_host(&S) == SCEN_ENDED && scen_status(&S).state == TPP_UPDATES_STATE_CONFIRMED);
-    CHECK(tpp_updates_host_confirm(S.u, 7u) == 0 && tpp_updates_cancel(S.u, 7u) == TPP_UPDATES_E_BAD_STATE);
+    CHECK(tpp_updates_confirm_trial(S.u, 7u) == 0 && tpp_updates_cancel(S.u, 7u) == TPP_UPDATES_E_BAD_STATE);
     scen_free(&S);
 }
 

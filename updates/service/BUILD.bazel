@@ -1,0 +1,39 @@
+"""The service glue of the updates capability: the generated device-side service over the device core (include/tpp/updates/service.h). It needs the generated files (//updates/golden) and nanopb,
+which is a folder of the machine (TPP_NANOPB_DIR in user.bazelrc); without it everything here is incompatible and skipped, as the starter is."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("//updates/tests:defs.bzl", "updates_test")
+
+package(default_visibility = ["//updates:member"])
+
+cc_library(
+    name = "service",
+    srcs = [
+        "calls.c",
+        "replay.c",
+        "service.c",
+        "svc.h",
+        "upload.c",
+    ],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//link/adapters/nanopb:adapter",
+        "//link/hub",
+        "//updates",
+        "//updates/golden:codecs",
+        "//updates/golden:device_generated",
+    ],
+)
+
+# The glue over the rig: a scripted caller against the device service, over a wire in memory with the fake device.
+updates_test(
+    name = "service_test",
+    srcs = [
+        "service_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = ["//updates/tests/rig"],
+)

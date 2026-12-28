@@ -1,0 +1,27 @@
+"""The host of the updates capability (include/tpp/updates/host.h): the generated host-side service, as calls that wait for their answer, and the update procedure above them. It needs the generated
+files (//updates/golden) and nanopb; without the nanopb folder everything here is skipped."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+
+package(default_visibility = ["//updates:member"])
+
+cc_library(
+    name = "host",
+    srcs = [
+        "calls.c",
+        "host.c",
+        "hostp.h",
+        "stream.c",
+    ],
+    conlyopts = OWN_OPTS,
+    copts = MACHINE_OPTS,
+    visibility = ["//visibility:public"],
+    deps = [
+        "//link/adapters/nanopb:adapter",
+        "//link/hub",
+        "//updates",
+        "//updates/golden:codecs",
+        "//updates/golden:host_generated",
+    ],
+)

@@ -78,6 +78,11 @@ int32_t tpp_updates_status_get(tpp_updates *u, tpp_updates_status *out) {
     out->offset = u->rec.state == TPP_UPDATES_STATE_DOWNLOADING || u->rec.state == TPP_UPDATES_STATE_OFFERED ? u->live : u->rec.offset;
     out->size = u->rec.size;
     out->to_version = u->rec.to_version;
+    out->from_version = u->rec.from_version;
+    out->security_version = u->rec.security_version;
+    out->reset_reason = u->rec.state == TPP_UPDATES_STATE_ROLLED_BACK ? u->rec.flags & TPP_UPDATES_FLAG_RESET_MASK : 0u;
+    out->staging_count = u->cfg.staging_count;
+    memcpy(out->image_digest, u->rec.image_digest, 32);
     out->failures = u->failures;
     out->logs_damaged = u->damaged;
     return TPP_UPDATES_OK;
