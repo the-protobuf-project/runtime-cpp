@@ -7,6 +7,7 @@
 #include <type_traits>
 
 #include "tpp/firmware/runner.hpp"
+#include "tpp/firmware/transport.hpp"
 
 namespace tpp::fw {
 
@@ -26,6 +27,9 @@ class AppBase {
  public:
   /// The runner of this program, for alarms and posts; valid after bind_runner.
   Runner& runner() { return *runner_; }
+  /// For a firmware with both USB and Bluetooth (config/bluetooth.ini: enabled = switchable): which one the device uses from its next start on; runner().restart(runner().now())
+  /// makes that now. Ok: it is kept in the flash. Unsupported when the firmware does not have both.
+  link::Status use_bluetooth(bool on) { return UseBluetooth(on); }
 
  protected:
   /// Joins the application to the runner and to the Connection: started() runs from Runner::start when Check ends, link_up() and link_lost() from the pump when the

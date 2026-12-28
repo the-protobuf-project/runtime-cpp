@@ -164,6 +164,14 @@ void tpp_fw_runner_feed(tpp_fw_runner *runner);
 /** Restarts the chip. It returns only when that failed (or on the simulated chip). */
 int32_t tpp_fw_runner_restart(tpp_fw_runner *runner);
 
+/**
+ * For a firmware with both USB and Bluetooth (config/bluetooth.ini: enabled = switchable): which one the device uses from its next start on; tpp_fw_runner_restart makes
+ * that now. 0: it is kept in the flash. UNSUPPORTED when the firmware does not have both.
+ */
+int32_t tpp_fw_use_bluetooth(bool on);
+/** True when the link of such a firmware runs over Bluetooth now; false over USB, and when the firmware does not have both. */
+bool tpp_fw_on_bluetooth(void);
+
 #ifdef __cplusplus
 }
 #endif

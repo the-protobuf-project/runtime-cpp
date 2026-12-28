@@ -11,5 +11,6 @@
 #include "tpp/firmware/kept.hpp"
 #include "tpp/firmware/rgb_led.hpp"
 #include "tpp/firmware/runner.hpp"
+#include "tpp/firmware/transport.hpp"
 
 #endif  // TPP_FIRMWARE_HPP_

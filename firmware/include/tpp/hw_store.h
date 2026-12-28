@@ -20,8 +20,8 @@ extern "C" {
 #define TPP_HW_STORE_VALUE_MAX 240u
 /** The first key of an application. The keys below it are the library's (tpp/firmware/store.hpp). */
 #define TPP_HW_STORE_APP_KEY 64u
-/** How many values the library keeps at most: the settings, the owner record and the hold time of the claim. The store keeps room for them. */
-#define TPP_HW_STORE_LIBRARY_VALUES 3u
+/** How many values the library keeps at most: the settings, the owner record, the hold time of the claim, and USB or Bluetooth. The store keeps room for them. */
+#define TPP_HW_STORE_LIBRARY_VALUES 4u
 /** The largest key; keys are the numbers 1 to this one. A number has one meaning for ever: it is never used again for something else. */
 #define TPP_HW_STORE_KEY_MAX 65535u
 

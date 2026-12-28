@@ -65,6 +65,8 @@ foreach(t colour_test colour_wheel_test fade_test glow_test kept_test number_tes
   tpp_firmware_test(${t})
 endforeach()
 
+tpp_firmware_test(transport_test)  # USB or Bluetooth, kept in the store
+
 if(TARGET tpp_link_bluetooth_fake)  # Link's own tests are built too, with googletest: the runner over their fake Bluetooth stack
   tpp_firmware_test(bluetooth_test)
   target_link_libraries(firmware_bluetooth_test PRIVATE tpp_link_bluetooth_fake)

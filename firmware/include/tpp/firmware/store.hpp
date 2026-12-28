@@ -19,6 +19,7 @@ enum StoreKey : std::uint32_t {
   kKeySettings = 1,   ///< The message Settings of the product, one value.
   kKeyOwner = 2,      ///< The owner flag of the claim (claim.hpp).
   kKeyClaimHold = 3,  ///< How long the claim button must be held, in milliseconds, 4 bytes.
+  kKeyTransport = 4,  ///< Whether Link runs over a wire or over Bluetooth in a firmware that has both (transport.hpp), 4 bytes.
   kFirstAppKey = TPP_HW_STORE_APP_KEY,  ///< The first key of an application. The store keeps room for the values above, so its keys are refused before that room is used.
 };
 

@@ -1,0 +1,13 @@
+{
+  "name": "runtime-cpp",
+  "version": "0.0.0",
+  "description": "The C and C++ runtime of The Protobuf Project: Link and the firmware library. A project made by fw names this one package in platformio.ini; the ESP-IDF components inside it are built by the project's CMakeLists.txt, and never by PlatformIO's own library builder.",
+  "keywords": "protobuf, link, firmware, esp32",
+  "license": "Apache-2.0",
+  "frameworks": "espidf",
+  "platforms": "espressif32",
+  "build": {
+    "srcFilter": ["-<*>"],
+    "libLDFMode": "off"
+  }
+}

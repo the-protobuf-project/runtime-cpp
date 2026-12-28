@@ -97,7 +97,7 @@ on `restart()`, the device restarts once with one try left.
 **The store** (`tpp::fw::Store` over `tpp/hw_store.h`): small values (at most 234 bytes, by a number) that survive a restart. No heap. After a power loss a value is the old
 one or the new one. Each has a version and a check value: `load` says `Value`, `Nothing`, `Damaged`, `Newer` or `Failed`, the caller keeps its default for all but the first, and
 `failures()` counts what went wrong. A full or damaged store never stops the board. Keys 1 to 63 are the library's, 64 and up the application's.
-**The store keeps room for the owner record, the settings and the hold time.** A key of an application is refused (`WouldBlock`) before that room is used; a value that is there may still be changed when it
+**The store keeps room for the owner record, the settings, the hold time, and USB or Bluetooth.** A key of an application is refused (`WouldBlock`) before that room is used; a value that is there may still be changed when it
 does not grow. A device whose store an older firmware filled starts as before; its claim is "not kept" until its application erases a value. On NVS the rule is 24 free entries for each page
 (`hw/esp-idf/store_room.h`). That makes the room **likely and not guaranteed**: Wi-Fi, Bluetooth and code that calls NVS itself share the partition and are not asked. Only a partition of its own would
 guarantee it. The numbers come from reading the source of NVS and a test on a computer, not from a board. The simulated store can lose
@@ -130,6 +130,11 @@ every other command gets FAILED_PRECONDITION. Install the newer firmware again, 
 **The order of an entry.** `app.wire(runner)` (wiring and parts, no link), `runner.boot(now)` (every output at its safe level), then the link is opened, `app.bind(conn, runner)`, `runner.start(now)`, `runner.run()`. `start()` boots by itself if `boot()` was not called, and never boots twice. If the link cannot be opened, the outputs stay safe. **If `wire()` fails, call `runner.boot(now)` anyway and stop there**: it puts every output of the table at its safe level.
 
 **Random numbers (ESP32-S3).** Link refuses a nonce unless a radio or an entropy source is on. The first `tpp_hw_reset_reason` call, which `boot()` makes, starts the ADC source (`tpp_board_entropy_enable`; Kconfig `TPP_FW_ENTROPY_ADC`, default on). An entry needs nothing for it, and the library's own readings of an analog pin pause the source. A program that starts Wi-Fi or Bluetooth calls `tpp_hw_radio_starts()` (`tpp/hw_radio.h`) after `boot()` and just before: the radio feeds the numbers from then on. The generated entry for `transports: [bluetooth]` does it. A program that uses the ADC or I2S by itself calls `tpp_board_entropy_disable()` first.
+
+**USB or Bluetooth in one firmware** (`TransportChoice`, `tpp/firmware/transport.hpp`). Both are in the program and a number in the store says which one the next start opens; the program's
+first choice holds until somebody chooses. `use_bluetooth(bool)` of the application base (C: `tpp_fw_use_bluetooth`) writes it, and a restart makes it count. Exactly one is open at a time.
+When the chosen one cannot start the other is opened, and in the crash loop the wire comes first. A radio that failed gives the random numbers back to the ADC with
+`tpp_hw_radio_failed()`. Tested over the simulated chip with two wires in memory; the drivers of a board are only compiled.
 
 ## What an application base uses
 
