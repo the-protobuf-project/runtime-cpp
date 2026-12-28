@@ -40,14 +40,15 @@ for dir in "${CORE_INCLUDES[@]}"; do includes+=(-I "$dir"); done
 
 # compile TREE CONFIG_DEFS OUTDIR [extra args]: every .c under CORE_SRC, compiled from the root of TREE with the same relative paths in both trees (the object holds the file name).
 compile() {
-  local tree=$1 defs=$2 out=$3 file
+  local tree=$1 defs=$2 out=$3 file failed=0
   shift 3
   mkdir -p "$out"
   while IFS= read -r file; do
     # shellcheck disable=SC2086
-    (cd "$tree" && "$clang" -target armv7m-none-eabi -ffreestanding -std=c11 -Os -g0 -c $defs "$@" "${includes[@]}" "$file" -o "$out/$(echo "$file" | tr / _).o")
+    (cd "$tree" && "$clang" -target armv7m-none-eabi -ffreestanding -std=c11 -Os -g0 -c $defs "$@" "${includes[@]}" "$file" -o "$out/$(echo "$file" | tr / _).o") || failed=1
     echo "$(echo "$file" | tr / _).o $file" >> "$out/map"
   done < <(cd "$tree" && find "$CORE_SRC" -name '*.c' | sort)
+  return "$failed"
 }
 
 status=0
@@ -90,7 +91,13 @@ for cfg in "defaults|" "reduced|-DTPP_LINK_COUNTERS=0 -DTPP_LINK_STREAMING=0 -DT
   done
 done
 
-# the control: with the option on, the objects must differ
+# the control: with the option on, the objects must differ, and the files must compile without a warning in each configuration
+for cfg in "defaults|" "reduced|-DTPP_LINK_COUNTERS=0 -DTPP_LINK_STREAMING=0 -DTPP_LINK_SECURITY=1" "no calls|-DTPP_LINK_CALLS=0 -DTPP_LINK_STREAMING=0" "no stream binding|-DTPP_LINK_STREAM=0"; do
+  if ! compile "$work/new" "-D$option=1 ${cfg#*|}" "$work/w" -Wall -Wextra -Werror; then
+    echo "FAIL (${cfg%%|*}): a file does not compile cleanly with $option on"
+    status=1
+  fi
+done
 compile "$work/new" "-D$option=1" "$work/on"
 differs=0
 for obj in "$work/on"/*.o; do

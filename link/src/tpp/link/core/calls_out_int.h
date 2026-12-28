@@ -12,6 +12,7 @@
 #include "tpp/link/core/calls_out.h"
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/layout.h"
+#include "tpp/link/core/trace_msg.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,8 +21,8 @@ extern "C" {
 /** Private state of an entry while a session loss completes the open calls: it keeps the entry taken, so that a callback cannot issue a call. */
 enum { TPP_LINK_CO_FAILED = 5 };
 
-/** Bits of tpp_link_call_out.spare[1]: the REQUEST ended with final ACK OK (the CANCEL may go); the CANCEL was given to the channel. */
-enum { TPP_LINK_COF_REQ_DONE = 1, TPP_LINK_COF_CANCEL_QUEUED = 2 };
+/** Bits of tpp_link_call_out.spare[1]: the REQUEST ended with final ACK OK (the CANCEL may go); the CANCEL was given to the channel; from bit 2 up (with TPP_LINK_TRACE) the retransmissions of the REQUEST. */
+enum { TPP_LINK_COF_REQ_DONE = 1, TPP_LINK_COF_CANCEL_QUEUED = 2, TPP_LINK_COF_RETX_SHIFT = 2 };
 
 /** The index of the entry that holds call_id (any state but free); NOT_FOUND when there is none. */
 int32_t tpp_link_co_find(const tpp_link *l, uint32_t call_id);
@@ -37,6 +38,9 @@ typedef struct tpp_link_co_cb {
     void *user;                        /* user pointer of the call */
     tpp_link_result_fn on_result;      /* on_result of the call, or NULL */
     uint32_t call_id;                  /* the call's id */
+#if TPP_LINK_TRACE
+    uint8_t channel, retx;             /* for the DONE event: the channel of the call, the retransmissions of its REQUEST */
+#endif
 } tpp_link_co_cb;
 
 /** Takes the callback out of entry index (the entry keeps none). */
@@ -47,6 +51,7 @@ void tpp_link_co_take(tpp_link *l, uint32_t index, tpp_link_co_cb *cb);
  * REPLY). Inline: a frame of its own on the deepest paths cost more than the call saved.
  */
 static inline void tpp_link_co_fire(tpp_link *l, const tpp_link_co_cb *cb, uint32_t status, const uint8_t *payload, uint32_t len) {
+    TPP_LINK_TR_CALLED(l, cb, status);
     (void)tpp_link_ev_result(l, cb->on_result, cb->user, cb->call_id, status, payload, len);
 }
 

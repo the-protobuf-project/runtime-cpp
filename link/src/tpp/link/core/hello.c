@@ -13,6 +13,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/messages.h"
 #include "tpp/link/core/setup.h"
+#include "tpp/link/core/trace.h"
 #include "tpp/link/security/sec.h"
 
 /* True when a session exists: ESTABLISHED or OPEN. */
@@ -71,6 +72,7 @@ static void forget(tpp_link *l) {
 
 int32_t tpp_link_session_lose(tpp_link *l, uint32_t cause) {
     int existed = has_session(l);
+    TPP_LINK_TR_KEEP(l, 1); /* the events of the completions below carry the key of the session that ends, though the nonces are renewed on the way */
     if (existed) { /* the session is over before the first completion runs: a send from a callback answers NOT_OPEN, and is not wiped below */
         l->session.state = (uint8_t)((l->session.flags2 & TPP_LINK_SF2_TRANSPORT_UP) != 0u ? TPP_LINK_STATE_HELLO : TPP_LINK_STATE_CLOSED);
     }
@@ -95,8 +97,10 @@ int32_t tpp_link_session_lose(tpp_link *l, uint32_t cause) {
     (void)tpp_link_caller_fail(l);
     (void)tpp_link_ctl_ping_done(l, 0u, 1);
     if (existed && cause != 0u) {
+        TPP_LINK_TR(l, TPP_LINK_TR_SESSION_LOST, .aux = cause);
         (void)tpp_link_ev_raise(l, TPP_LINK_EV_LOST, (int32_t)cause);
     }
+    TPP_LINK_TR_KEEP(l, 0);
     return TPP_LINK_OK;
 }
 

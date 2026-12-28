@@ -66,9 +66,10 @@
 #if TPP_LINK_TRACE
 /**
  * The members that call tracing adds to tpp_link_kept (state.h): the hook and its context, the number of the last event, the nonces of a session that is being lost (session_lose renews
- * them before the completions run, and the events of those completions carry the old key), the mask, and whether the nonces are held. 24 bytes on 32 bits; nothing off.
+ * them before the completions run, and the events of those completions carry the old key), the size of the unit being received (for PKT_DROP), the mask, the flags (bit 0: the nonces are held)
+ * and the control byte of that unit. 28 bytes on 32 bits; nothing off.
  */
-#define TPP_LINK_KEPT_TRACE void (*on_trace)(void *user, const tpp_link_trace *e); void *trace_user; uint32_t trace_n, trace_my, trace_peer; uint8_t trace_mask, trace_kept;
+#define TPP_LINK_KEPT_TRACE void (*on_trace)(void *user, const tpp_link_trace *e); void *trace_user; uint32_t trace_n, trace_my, trace_peer; uint16_t trace_unit; uint8_t trace_mask, trace_flags, trace_ctl;
 #else
 /** Call tracing is off: no member. */
 #define TPP_LINK_KEPT_TRACE

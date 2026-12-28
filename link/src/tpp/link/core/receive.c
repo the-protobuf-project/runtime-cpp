@@ -15,10 +15,12 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/report.h"
+#include "tpp/link/core/trace_pkt.h"
 #include "tpp/link/frame/crc32.h"
 #include "tpp/link/security/sec.h"
 
 int32_t tpp_link_rx_input(tpp_link *l, const uint8_t *data, uint32_t len) {
+    TPP_LINK_TR_UNIT(l, data, 0u); /* no unit yet: a drop of the framing has no size */
     if (tpp_link_cfg_stream(&l->kept) != 0) {
         tpp_link_rx_feed(l, data, len);
     } else {
@@ -125,6 +127,7 @@ int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len) {
         return TPP_LINK_OK;
     }
     tpp_link_cnt_inc(l, TPP_LINK_C_PACKETS_IN);
+    TPP_LINK_TR_UNIT(l, unit, len);
     type = (uint32_t)((unit[0] >> 4) & 3u);
     if ((unit[0] & 0xC0u) != 0u) { /* step 2: the format first, then the type, before the CRC */
         tpp_link_cnt_inc(l, TPP_LINK_C_BAD_FORMAT);
@@ -143,6 +146,7 @@ int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len) {
     }
 #if TPP_LINK_SECURITY
     if (type == 3u) { /* a required side: the packet is checked and opened by section 3.7, and its inner packet goes on from step 5 */
+        TPP_LINK_TR_PKT_IN(l, NULL, unit[0], len);
         if (!tpp_link_rx_sealed(l, unit, n, &unit, &n)) {
             return TPP_LINK_OK;
         }
@@ -152,6 +156,9 @@ int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len) {
     if (tpp_link_pkt_parse(unit, n, &p) != TPP_LINK_OK) { /* step 5: never answered, never a stray HELLO */
         tpp_link_cnt_inc(l, p.drop);
         return TPP_LINK_OK;
+    }
+    if (!sealed) {
+        TPP_LINK_TR_PKT_IN(l, &p, unit[0], len);
     }
     dispatch(l, &p, sealed);
     return TPP_LINK_OK;

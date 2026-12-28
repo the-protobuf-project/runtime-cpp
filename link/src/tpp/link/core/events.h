@@ -31,6 +31,10 @@ enum {
 };
 TPP_LINK_STATIC_ASSERT((int)TPP_LINK_C_REFUSED_BUSY == (int)TPP_LINK_COUNTER_N - 1 && (int)TPP_LINK_C_AUTH == (int)TPP_LINK_COUNTER_N + 3, "35 counters, 4 more with security");
 
+#if TPP_LINK_TRACE
+/** Counts one occurrence of counter id (a TPP_LINK_C_* value; nothing when built with TPP_LINK_COUNTERS=0) and, for a counter that counts a dropped unit, tells the trace hook (PKT_DROP). Out of line with call tracing: see trace.c. */
+void tpp_link_cnt_inc(tpp_link *l, uint32_t id);
+#else
 /** Counts one occurrence of counter id (a TPP_LINK_C_* value); nothing when built with TPP_LINK_COUNTERS=0. */
 static inline void tpp_link_cnt_inc(tpp_link *l, uint32_t id) {
 #if TPP_LINK_COUNTERS
@@ -42,6 +46,7 @@ static inline void tpp_link_cnt_inc(tpp_link *l, uint32_t id) {
     (void)id;
 #endif
 }
+#endif /* TPP_LINK_TRACE */
 
 /** Counts the refused status of a final ACK status 1..7 (BUSY, TOO_LARGE, UNKNOWN_ID, UNSUPPORTED, NOT_OPEN, NO_HANDLER, MALFORMED). */
 int32_t tpp_link_cnt_refused(tpp_link *l, uint32_t ack_status);

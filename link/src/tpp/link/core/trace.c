@@ -4,6 +4,7 @@
  */
 #include "tpp/link/core/trace.h"
 
+#include "tpp/link/core/events.h"
 #include "tpp/link/core/mem.h"
 
 #if TPP_LINK_TRACE
@@ -21,7 +22,7 @@ static uint32_t group_of(uint32_t code, uint32_t kind) {
 void tpp_link_trace_keep(tpp_link *l, uint32_t on) {
     l->kept.trace_my = on != 0u ? l->session.my_nonce : 0u;
     l->kept.trace_peer = on != 0u ? l->session.peer_nonce : 0u;
-    l->kept.trace_kept = (uint8_t)(on != 0u ? 1u : 0u);
+    l->kept.trace_flags = (uint8_t)(on != 0u ? 1u : 0u);
 }
 
 void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a) {
@@ -37,8 +38,8 @@ void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a) 
     e.now_ms = ((uint64_t)l->session.now_hi << 32) | l->session.now_lo;
     e.n = ++l->kept.trace_n;
     e.code = code;
-    e.my_nonce = l->kept.trace_kept != 0u ? l->kept.trace_my : l->session.my_nonce;
-    e.peer_nonce = l->kept.trace_kept != 0u ? l->kept.trace_peer : l->session.peer_nonce;
+    e.my_nonce = (l->kept.trace_flags & 1u) != 0u ? l->kept.trace_my : l->session.my_nonce;
+    e.peer_nonce = (l->kept.trace_flags & 1u) != 0u ? l->kept.trace_peer : l->session.peer_nonce;
     e.side = a->side;
     e.channel = a->channel;
     e.kind = a->kind;
@@ -55,6 +56,22 @@ void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a) 
     l->session.flags = (uint8_t)(l->session.flags | TPP_LINK_SF_IN_CALLBACK);
     l->kept.on_trace(l->kept.trace_user, &e);
     l->session.flags = (uint8_t)((l->session.flags & (uint8_t)~TPP_LINK_SF_IN_CALLBACK) | prev);
+}
+
+/* The counters that count a dropped unit: BAD_FORMAT to PROTOCOL (spec.md section 3.6), and with security PLAIN, NO_KEYS, REPLAY and AUTH. */
+static int is_drop(uint32_t id) {
+    return (id >= (uint32_t)TPP_LINK_C_BAD_FORMAT && id <= (uint32_t)TPP_LINK_C_PROTOCOL) || (id >= (uint32_t)TPP_LINK_C_PLAIN && id <= (uint32_t)TPP_LINK_C_AUTH);
+}
+
+void tpp_link_cnt_inc(tpp_link *l, uint32_t id) {
+#if TPP_LINK_COUNTERS
+    if (id < (uint32_t)TPP_LINK_COUNTER_N + (TPP_LINK_SECURITY ? 4u : 0u)) {
+        l->counters[id] += 1u;
+    }
+#endif
+    if (l->kept.on_trace != NULL && is_drop(id)) {
+        TPP_LINK_TR(l, TPP_LINK_TR_PKT_DROP, .size = l->kept.trace_unit, .aux = id, .ptype = (l->kept.trace_ctl >> 4) & 3u, .pflags = l->kept.trace_ctl & 15u);
+    }
 }
 #else
 /** An empty translation unit is not allowed by the compilers' pedantic mode: this declaration stands in for the file when the option is off. */

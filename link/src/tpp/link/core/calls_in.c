@@ -9,6 +9,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/strm.h"
+#include "tpp/link/core/trace_msg.h"
 
 #if TPP_LINK_CALLS
 
@@ -68,7 +69,9 @@ int32_t tpp_link_callee_deliver(tpp_link *l, uint32_t entry, const tpp_link_rx_m
     r.id = m->head.id;
     r.call_id = call_id;
     r.deadline_ms = m->head.deadline_ms;
+    TPP_LINK_TR_HDL(l, TPP_LINK_TR_HANDLER_BEGIN, r.channel, TPP_LINK_KIND_REQUEST, r.id, call_id, 0);
     (void)tpp_link_ev_request(l, &r, &result);
+    TPP_LINK_TR_HDL(l, TPP_LINK_TR_HANDLER_END, r.channel, TPP_LINK_KIND_REQUEST, r.id, call_id, result);
     if (e->state == (uint8_t)TPP_LINK_CI_REPLYING && e->call_id == call_id) { /* reply() was accepted inside the handler: its result is ignored */
         if (result != TPP_LINK_OK) {
             tpp_link_cnt_inc(l, TPP_LINK_C_HANDLER_BAD_RESULT);
@@ -140,6 +143,7 @@ int32_t tpp_link_callee_reply(tpp_link *l, uint32_t call_id, int32_t status, con
     rc = tpp_link_chtx_queue(l, &r, &slot); /* WOULD_BLOCK is counted there; the entry stays Handling */
     if (rc == TPP_LINK_OK) {
         tpp_link_in(l, i)->state = (uint8_t)TPP_LINK_CI_REPLYING;
+        TPP_LINK_TR(l, TPP_LINK_TR_REPLY_QUEUED, .side = 1u, .channel = r.channel, .kind = TPP_LINK_KIND_REPLY, .call_id = call_id, .ackreq = 1u, .status = (uint32_t)status, .size = len);
     }
     return rc;
 }

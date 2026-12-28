@@ -11,6 +11,7 @@
 #include "tpp/link/core/messages.h"
 #include "tpp/link/core/packet.h"
 #include "tpp/link/core/strm.h"
+#include "tpp/link/core/trace_msg.h"
 
 int32_t tpp_link_msg_admit(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *h, uint32_t *status) {
     uint32_t entry = 0u;
@@ -56,7 +57,9 @@ static int32_t deliver_publish(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *
     msg.channel = m->channel;
     msg.id = m->head.id;
     msg.acknowledged = m->ackreq;
+    TPP_LINK_TR_HDL(l, TPP_LINK_TR_HANDLER_BEGIN, m->channel, TPP_LINK_KIND_PUBLISH, m->head.id, 0u, 0);
     (void)tpp_link_ev_message(l, &msg, &result);
+    TPP_LINK_TR_HDL(l, TPP_LINK_TR_HANDLER_END, m->channel, TPP_LINK_KIND_PUBLISH, m->head.id, 0u, result);
     return tpp_link_ev_answer(l, result, status);
 }
 
@@ -66,6 +69,7 @@ int32_t tpp_link_msg_deliver(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *st
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     *status = (uint32_t)TPP_LINK_AS_OK;
+    TPP_LINK_TR_IN(l, m);
     switch (m->head.kind) {
     case TPP_LINK_KIND_PUBLISH: return deliver_publish(l, m, status);
     case TPP_LINK_KIND_REQUEST:

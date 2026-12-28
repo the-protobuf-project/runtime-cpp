@@ -28,11 +28,16 @@ void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a);
 /** With on 1, keeps the nonces of the session so that the events of its loss carry them (session_lose renews them before the completions run); with 0 forgets them. */
 void tpp_link_trace_keep(tpp_link *l, uint32_t on);
 
+/** Remembers the size and the control byte of the unit that is being received, for the PKT_DROP of a counter that counts its drop. */
+#define TPP_LINK_TR_UNIT(l, unit, len) ((void)((l)->kept.trace_unit = (uint16_t)(len), (l)->kept.trace_ctl = (uint8_t)((len) > 0u ? (unit)[0] & 0x3Fu : 0u)))
+
 /** One site: the event code with the fields named in the rest of the arguments (at least one). */
 #define TPP_LINK_TR(l, code, ...) tpp_link_trace_emit((l), (code), &(const tpp_link_tr_args){__VA_ARGS__})
 /** The nonces of the session are kept (on 1) or let go (on 0) around the completions of a loss. */
 #define TPP_LINK_TR_KEEP(l, on) tpp_link_trace_keep((l), (on))
 #else
+/** Off: not code. */
+#define TPP_LINK_TR_UNIT(l, unit, len) ((void)0)
 /** Off: the site is not code. Its arguments are not evaluated and not compiled. */
 #define TPP_LINK_TR(l, code, ...) ((void)0)
 /** Off: not code. */

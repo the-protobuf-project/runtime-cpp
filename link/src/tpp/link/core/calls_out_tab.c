@@ -48,6 +48,10 @@ void tpp_link_co_take(tpp_link *l, uint32_t index, tpp_link_co_cb *cb) {
     cb->user = e->user;
     cb->on_result = e->on_result;
     cb->call_id = e->call_id;
+#if TPP_LINK_TRACE
+    cb->channel = e->channel;
+    cb->retx = (uint8_t)(e->spare[1] >> TPP_LINK_COF_RETX_SHIFT);
+#endif
     e->user = NULL;
     e->on_result = NULL;
 }

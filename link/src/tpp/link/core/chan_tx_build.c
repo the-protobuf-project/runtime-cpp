@@ -9,6 +9,7 @@
 #include "tpp/link/core/chan_tx_int.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/trace_msg.h"
 #include "tpp/link/security/sec.h"
 
 /* True when the fragment window allows another packet (spec.md section 6.1): fewer than the peer's frag_window fragments outstanding. */
@@ -96,6 +97,7 @@ static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, 
         return TPP_LINK_E_NOT_FOUND;
     }
     keep = c->sent_end;
+    TPP_LINK_TR_TAKEN(l, ch, c, &m, n);
     taken(l, c, s, size, m.length, n, frag);
     if (cancel && tpp_link_chtx_entry_kind(c) != 0u) {
         c->sent_end = keep; /* the call id of the message built from an entry */
@@ -132,6 +134,7 @@ TPP_LINK_NOINLINE static int32_t build_be(tpp_link *l, uint32_t ch, uint8_t *out
     if (tpp_link_chtx_emit(&m, ch, s->seq, 0u, size, s->next_offset, out, cap, len, &n, &frag) != TPP_LINK_OK) {
         return TPP_LINK_E_NOT_FOUND;
     }
+    TPP_LINK_TR_BE(l, ch, s, &m, n);
     s->packet_size = (uint16_t)size;
     s->next_offset = (uint16_t)(s->next_offset + n);
     if (s->next_offset >= s->length) { /* nothing is kept after the last packet */

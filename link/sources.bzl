@@ -30,6 +30,7 @@ LINK_DATA_SRCS = _core([
     "strm_rx",
     "strm_send",
     "strm_tab",
+    "trace_msg",
 ], ".c")
 
 LINK_DATA_HDRS = _core([
@@ -43,6 +44,7 @@ LINK_DATA_HDRS = _core([
     "messages",
     "strm",
     "strm_int",
+    "trace_msg",
 ], ".h")
 
 # The session: HELLO, SETUP, names, codecs, session lost.
@@ -72,6 +74,7 @@ LINK_IO_SRCS = _core([
     "sched_stream",
     "scheduler",
     "timers",
+    "trace_pkt",
 ], ".c")
 
 LINK_IO_HDRS = _core([
@@ -80,6 +83,7 @@ LINK_IO_HDRS = _core([
     "rx_data",
     "scheduler",
     "timers",
+    "trace_pkt",
 ], ".h")
 
 # Events (the callbacks) and call tracing (trace.c is empty without --//link:trace=true).
