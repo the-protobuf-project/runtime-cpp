@@ -17,6 +17,27 @@ if(tpp_updates_sources)
   add_library(tpp::updates ALIAS tpp_updates)
 endif()
 
+# The glue and the host include the generated service of Updates and the table of the run that wrote it, so they are built for that run: tpp_updates_add_service(<target> GENERATED <library>
+# [TABLE <library>]) and tpp_updates_add_host(...) build them against the application's generated files (GENERATED: the library of updates.service.c of the role with the messages and
+# Link; TABLE: the library of link.table.c). An application with a product service generates both services in ONE run and gives that run's libraries; the targets below are the same
+# functions applied to the updates-only run of golden/. The library holds no generated symbol of its own.
+function(tpp_updates_glue_ target folder)
+  cmake_parse_arguments(PARSE_ARGV 2 arg "" "" "GENERATED;TABLE")
+  file(GLOB sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/${folder}/*.c")
+  list(FILTER sources EXCLUDE REGEX "_test\\.c$")
+  add_library(${target} STATIC ${sources})
+  target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/golden") # codecs.inc
+  target_link_libraries(${target} PUBLIC tpp_updates ${arg_GENERATED} ${arg_TABLE})
+endfunction()
+
+function(tpp_updates_add_service target)
+  tpp_updates_glue_(${target} service ${ARGN})
+endfunction()
+
+function(tpp_updates_add_host target)
+  tpp_updates_glue_(${target} host ${ARGN})
+endfunction()
+
 # The service glue and the host over Link (include/tpp/updates/service.h, host.h): they need the generated files of golden/ and nanopb (never downloaded: -DTPP_NANOPB_DIR=<folder>), and
 # a Link built with streaming. Off by default. Targets: tpp::updates_service (the device glue) and tpp::updates_host (the host in C). The two roles of the generated service write the same
 # names, so the host's copy is built with two renamed (as the Bazel target does) and each role has an include folder of its own for tpp/updates/v1/updates.service.h.
@@ -43,14 +64,8 @@ if(TPP_UPDATES_SERVICE AND TARGET tpp_link_nanopb AND TARGET tpp_link_hub)
     target_link_libraries(tpp_updates_${role}_generated PUBLIC tpp_updates_payloads tpp_updates_table tpp_link_hub)
   endforeach()
   target_compile_definitions(tpp_updates_host_generated PUBLIC updates_link_attach=updates_host_link_attach updates_link_use=updates_host_link_use)
-  file(GLOB tpp_service_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/service/*.c")
-  file(GLOB tpp_host_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/host/*.c")
-  list(FILTER tpp_service_sources EXCLUDE REGEX "_test\\.c$")
-  list(FILTER tpp_host_sources EXCLUDE REGEX "_test\\.c$")
-  add_library(tpp_updates_service STATIC ${tpp_service_sources})
-  target_link_libraries(tpp_updates_service PUBLIC tpp_updates tpp_updates_device_generated)
-  add_library(tpp_updates_host STATIC ${tpp_host_sources})
-  target_link_libraries(tpp_updates_host PUBLIC tpp_updates tpp_updates_host_generated)
+  tpp_updates_add_service(tpp_updates_service GENERATED tpp_updates_device_generated TABLE tpp_updates_table)
+  tpp_updates_add_host(tpp_updates_host GENERATED tpp_updates_host_generated TABLE tpp_updates_table)
   add_library(tpp::updates_service ALIAS tpp_updates_service)
   add_library(tpp::updates_host ALIAS tpp_updates_host)
 elseif(TPP_UPDATES_SERVICE)

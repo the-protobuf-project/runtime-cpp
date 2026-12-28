@@ -1,14 +1,14 @@
 """The host of the updates capability (include/tpp/updates/host.h): the generated host-side service, as calls that wait for their answer, and the update procedure above them. It needs the generated
 files (//updates/golden) and nanopb; without the nanopb folder everything here is skipped."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("//updates:updates.bzl", "tpp_updates_host")
 load("//updates/tests:defs.bzl", "updates_test")
 
 package(default_visibility = ["//updates:member"])
 
-cc_library(
-    name = "host",
+# The sources of the host, for tpp_updates_host (updates.bzl): an application builds them against the files of its own run.
+filegroup(
+    name = "sources",
     srcs = [
         "calls.c",
         "host.c",
@@ -19,16 +19,15 @@ cc_library(
         "segment.c",
         "stream.c",
     ],
-    conlyopts = OWN_OPTS,
-    copts = MACHINE_OPTS,
     visibility = ["//visibility:public"],
-    deps = [
-        "//link/adapters/nanopb:adapter",
-        "//link/hub",
-        "//updates",
-        "//updates/golden:codecs",
-        "//updates/golden:host_generated",
-    ],
+)
+
+# The host for an application with updates alone: the macro applied to the updates-only run.
+tpp_updates_host(
+    name = "host",
+    generated = "//updates/golden:host_generated",
+    table = "//updates/golden:table",
+    visibility = ["//visibility:public"],
 )
 
 # The host against the device over the rig: tests.md section 4. It prints one line that says how many runs ended with the host and the device in agreement.

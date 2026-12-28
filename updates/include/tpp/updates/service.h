@@ -3,7 +3,8 @@
  * The service glue of the updates capability: the generated device-side service tpp.updates.v1.Updates on a Link, over the device core (core.h). It serves the six unary calls,
  * the client stream UploadImage (the credit of the stream follows the flash write: an item is consumed when its chunk was written), the server stream ReplayUpdateAttempts,
  * and publishes the two topics (progress, event). The header names no type of Link: the hub and the link are passed as they are. The glue needs the generated files and
- * nanopb (docs/updates.md); the core does not. Everything is called from one thread of control, as the core and the link.
+ * nanopb (docs/updates.md); the core does not. The glue is compiled against the generated files of the application's run (tpp_updates_service in updates/updates.bzl): with a product
+ * service on the same link both services are generated in one run and the glue uses that run's table and ids. Everything is called from one thread of control, as the core and the link.
  */
 #ifndef TPP_UPDATES_SERVICE_H_
 #define TPP_UPDATES_SERVICE_H_
@@ -42,7 +43,8 @@ int32_t tpp_updates_use(tpp_updates_service *s, struct tpp_link *link);
  */
 int32_t tpp_updates_service_turn(tpp_updates_service *s, uint64_t now_ms, uint64_t *wake_ms);
 
-/** The channels the service uses: control 1, transfer 2, history 3, so a link needs one more than the highest (4 with the channel 0 of Link). */
+/** The channels the service uses in the updates-only run: control 1, transfer 2, history 3, so a link needs one more than the highest (4 with the channel 0 of Link). With a product service in
+ *  the same run the channels are the product's choice (the starter's run uses 4 to 6): a link needs LINK_TABLE_CHANNELS_NEEDED of the application's own table. */
 #define TPP_UPDATES_SERVICE_CHANNELS 4u
 
 #ifdef __cplusplus

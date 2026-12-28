@@ -3,8 +3,10 @@ and the tests and programs that run both services on one link. The copies are th
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
 load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
 load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("//updates:updates.bzl", "tpp_updates_host", "tpp_updates_service")
 load("//updates/golden:gen.bzl", "golden_copies")
 load("//updates/tests:defs.bzl", "updates_library", "updates_test")
 
@@ -29,13 +31,47 @@ _PB = [
     "acme/thermo/v1/thermo.pb.h",
 ]
 
-golden_copies(name = "table_gen", case = "golden/starter_updates_device", files = _TABLE)
+golden_copies(
+    name = "table_gen",
+    case = "golden/starter_updates_device",
+    files = _TABLE,
+)
 
-golden_copies(name = "device_gen", case = "golden/starter_updates_device", files = _SERVICES)
+golden_copies(
+    name = "device_gen",
+    case = "golden/starter_updates_device",
+    files = _SERVICES,
+)
 
-golden_copies(name = "host_gen", case = "golden/starter_updates_host", files = _SERVICES)
+golden_copies(
+    name = "host_gen",
+    case = "golden/starter_updates_host",
+    files = _SERVICES,
+)
 
-golden_copies(name = "thermo_pb", case = "golden/starter_updates_nanopb", files = _PB)
+golden_copies(
+    name = "thermo_pb",
+    case = "golden/starter_updates_nanopb",
+    files = _PB,
+)
+
+# A copy that differs from the golden file of the plugin fails this test (see //updates/golden). thermo.pb.c and thermo.pb.h are nanopb's output for thermo.proto and equal the copies of
+# //link/examples/starter (its nanopb_golden_test checks them); the options file is the plugin's.
+[
+    sh_test(
+        name = case + "_golden_test",
+        size = "small",
+        srcs = ["//updates:golden_test.sh"],
+        args = [case] + ["$(rootpath golden/%s/%s.golden)" % (case, f) for f in files],
+        data = ["golden/%s/%s.golden" % (case, f) for f in files],
+        tags = ["external"],
+    )
+    for case, files in {
+        "starter_updates_device": _SERVICES + _TABLE,
+        "starter_updates_host": _SERVICES + _TABLE,
+        "starter_updates_nanopb": ["acme/thermo/v1/thermo.options"],
+    }.items()
+]
 
 # The messages of thermo.proto; the updates messages and google.protobuf.Duration are in //updates/golden:payloads. Without a nanopb folder nothing here builds.
 cc_library(
@@ -134,16 +170,29 @@ cc_library(
     ],
 )
 
-# Both ends of the combined link over a wire in memory, with the fake device. The glue and the host are the targets of the updates-only run.
+# The updates glue and the updates host, built against the generated files of the combined run (updates.bzl): what an application with a product service lists.
+tpp_updates_service(
+    name = "updates_service",
+    generated = ":device_generated",
+    table = ":table",
+)
+
+tpp_updates_host(
+    name = "updates_host",
+    generated = ":host_generated",
+    table = ":table",
+)
+
+# Both ends of the combined link over a wire in memory, with the fake device.
 updates_library(
     name = "rig",
     srcs = ["rig.c"],
     hdrs = ["rig.h"],
     deps = [
-        "//updates/service",
-        "//updates/host",
         ":thermo",
         ":thermo_host",
+        ":updates_host",
+        ":updates_service",
         "//link",
         "//link/drivers/memory",
         "//updates/tests/scen",
@@ -156,6 +205,5 @@ updates_test(
         "onelink_test.c",
         "//updates/tests:check.h",
     ],
-    tags = ["manual"],
     deps = [":rig"],
 )

@@ -1,14 +1,14 @@
 """The service glue of the updates capability: the generated device-side service over the device core (include/tpp/updates/service.h). It needs the generated files (//updates/golden) and nanopb,
 which is a folder of the machine (TPP_NANOPB_DIR in user.bazelrc); without it everything here is incompatible and skipped, as the starter is."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("//updates:updates.bzl", "tpp_updates_service")
 load("//updates/tests:defs.bzl", "updates_test")
 
 package(default_visibility = ["//updates:member"])
 
-cc_library(
-    name = "service",
+# The sources of the glue, for tpp_updates_service (updates.bzl): an application builds them against the files of its own run.
+filegroup(
+    name = "sources",
     srcs = [
         "calls.c",
         "replay.c",
@@ -16,16 +16,15 @@ cc_library(
         "svc.h",
         "upload.c",
     ],
-    conlyopts = OWN_OPTS,
-    copts = MACHINE_OPTS,
     visibility = ["//visibility:public"],
-    deps = [
-        "//link/adapters/nanopb:adapter",
-        "//link/hub",
-        "//updates",
-        "//updates/golden:codecs",
-        "//updates/golden:device_generated",
-    ],
+)
+
+# The glue for an application with updates alone: the macro applied to the updates-only run.
+tpp_updates_service(
+    name = "service",
+    generated = "//updates/golden:device_generated",
+    table = "//updates/golden:table",
+    visibility = ["//visibility:public"],
 )
 
 # The glue over the rig: a scripted caller against the device service, over a wire in memory with the fake device.
