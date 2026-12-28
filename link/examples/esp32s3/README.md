@@ -54,3 +54,21 @@ What was read in ESP-IDF 6.1.0 (the Kconfig and the sources of NimBLE), and what
 
 To keep bonds across restarts, add `CONFIG_BT_NIMBLE_NVS_PERSIST=y` to `sdkconfig.defaults`. It works now that NVS is started; it was not turned on here because it stores
 the long-term keys of the peers in flash, which is a security decision for the owner of the product, not a fix. It has not been tried.
+
+## Flash size
+
+The first run's boot log said `SPI Flash Size : 2MB` and, a little later, `Detected size(8192k) larger than the size in the binary image header(2048k). Using the size in
+the binary image header.` The board has 8 MB; the bootloader header of the merged image said 2 MB, because the build's default is `CONFIG_ESPTOOLPY_FLASHSIZE_2MB` and
+the image was made with `--flash_size 2MB`. With a 2 MB header the program sees 2 MB of flash, whatever the chip has.
+
+What the header says is byte 3 of the image at address 0, high nibble: 1 is 2 MB, 3 is 8 MB (`e9 03 02 1f` at the start of the first run's file: 2 MB, 80 MHz).
+
+- **The build lets the flasher decide.** `sdkconfig.defaults` sets `CONFIG_ESPTOOLPY_HEADER_FLASHSIZE_UPDATE=y` (Kconfig of `esptool_py`, "Detect flash size when flashing
+  bootloader"). The build then puts `--flash-size detect` in `flash_args` and `flasher_args.json` (seen in a build of this folder), and `idf.py flash` asks the chip and
+  writes its size into the header before it flashes the bootloader. The image the build makes still says 2 MB, and its Kconfig help warns that the option turns off the
+  SHA-256 digest protection of the bootloader image, because the header is changed after the digest was made.
+- **A merged image or another flasher does not get this.** `esptool merge_bin` has no chip to ask, and `esptool write_flash` keeps the header of the file unless it is given
+  `--flash_size detect`. Say the size where the image is made: `merge_bin --flash_size 8MB`, or flash with `write_flash --flash_size detect 0x0 image.bin`. Neither was run.
+- **By hand.** Set the size in the build instead: `CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y` in `sdkconfig.defaults` (menuconfig: Serial flasher config, Flash size). The header
+  then says 8 MB, and the partition table is checked against 8 MB. Use it for a product whose size is known, and for a merged image.
+- To see the result, the first lines of the boot log: `SPI Flash Size : 8MB`, and no `Detected size` warning.
