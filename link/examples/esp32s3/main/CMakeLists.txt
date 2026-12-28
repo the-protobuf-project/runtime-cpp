@@ -9,7 +9,7 @@ if(CONFIG_LINK_EXAMPLE_C)
 else()
     list(APPEND tpp_main_srcs "main.cpp")
 endif()
-idf_component_register(SRCS ${tpp_main_srcs} INCLUDE_DIRS "." REQUIRES tpp_link freertos esp_event esp_netif esp_wifi nvs_flash)
+idf_component_register(SRCS ${tpp_main_srcs} INCLUDE_DIRS "." REQUIRES tpp_link freertos esp_event esp_netif esp_timer esp_wifi nvs_flash)
 # The warnings of the repository, as errors, on our files; no RTTI (ESP-IDF leaves it on by default), as the C++ layer is written for.
 set_source_files_properties("main.cpp" PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wconversion;-Wshadow;-Werror;-fno-rtti")
 set_source_files_properties("main_c.c" "wifi.c" PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wconversion;-Wshadow;-Werror")

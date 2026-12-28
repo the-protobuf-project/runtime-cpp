@@ -14,6 +14,7 @@
 #elif CONFIG_LINK_EXAMPLE_TRANSPORT_MQTT
 #include <cstring>
 
+#include "esp_timer.h"
 #include "link/drivers/mqtt/mqtt.hpp"
 #include "link/platforms/stacks/mqtt/client/client.h"
 #include "wifi.h"
@@ -37,6 +38,16 @@ constinit std::uint8_t g_client_buffer[TPP_MQTT_CLIENT_BUFFER(thermometer::kLimi
 constinit tpp_mqtt_ops g_client_ops = {};
 constinit tpp::link::mqtt::Device<thermometer::kLimits.mtu> g_mqtt;
 constinit char g_broker[32] = {};  // "a.b.c.d:port", which the driver keeps the address of
+
+// Every 2 s, from the timer task: a line when a connection to the broker began or ended (the counters are single words, written by the link's task).
+void Report(void*) {
+  static std::uint32_t seen = 0;
+  const tpp_link_mqtt_stats& s = g_mqtt.net.stats;
+  if (s.connects + s.downs == seen) return;
+  seen = s.connects + s.downs;
+  std::printf("mqtt: broker %s: %u connected, %u ended (connack %u, suback %u, lost %u)\n", g_broker, static_cast<unsigned>(s.connects), static_cast<unsigned>(s.downs),
+              static_cast<unsigned>(s.last_connack), static_cast<unsigned>(s.last_suback), static_cast<unsigned>(s.last_lost));
+}
 #endif
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_USB
 constinit tpp::link::Storage<thermometer::kLineLimits> g_storage;
@@ -69,6 +80,9 @@ extern "C" void app_main(void) {
 #endif
   if (tpp_mqtt_client_init(&g_client, g_client_buffer, sizeof g_client_buffer, nullptr, &g_client_ops) != TPP_LINK_OK) return;
   auto made = tpp::link::mqtt::Connect(g_storage, g_mqtt, g_client_ops, "thermometer", thermometer::kConfig, {.broker = g_broker});
+  static constexpr esp_timer_create_args_t kReport = {.callback = &Report, .arg = nullptr, .dispatch_method = ESP_TIMER_TASK, .name = "mqtt", .skip_unhandled_events = true};
+  esp_timer_handle_t timer = nullptr;
+  if (esp_timer_create(&kReport, &timer) == ESP_OK) esp_timer_start_periodic(timer, 2000000);
 #elif CONFIG_LINK_EXAMPLE_TRANSPORT_USB
   tpp_board_entropy_enable();  // no radio here: the nonce needs another source
   auto made = tpp::link::serial::Connect(g_storage, "usb", thermometer::kConfig);

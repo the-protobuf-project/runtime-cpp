@@ -96,6 +96,19 @@ static inline int tpp_sock_poll(int fd, int timeout_ms) {
     return n > 0 ? 1 : n;
 }
 
+/**
+ * True (1) when fd can be written, or has an error to report; 0 when not yet; -1 when the call failed. It never waits. On a TCP socket whose non-blocking connect was
+ * started it says that the attempt is over: SO_ERROR then tells how. (getpeername does not: lwIP names the peer while the connection is still opening.)
+ */
+static inline int tpp_sock_poll_out(int fd) {
+    struct pollfd p;
+    p.fd = fd;
+    p.events = POLLOUT;
+    p.revents = 0;
+    const int n = lwip_poll(&p, 1, 0);
+    return n > 0 ? 1 : n;
+}
+
 /** The longest sleep, in milliseconds, of one look at the socket while a wake signal is given (-DTPP_LWIP_WAKE_SLICE_MS=...): a wake that comes during a wait ends it up to this late. */
 #ifndef TPP_LWIP_WAKE_SLICE_MS
 #define TPP_LWIP_WAKE_SLICE_MS 10
