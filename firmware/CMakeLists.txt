@@ -76,6 +76,15 @@ target_include_directories(tpp_firmware_device INTERFACE device/include)
 target_link_libraries(tpp_firmware_device INTERFACE tpp_firmware)
 add_library(tpp::firmware_device ALIAS tpp_firmware_device)
 
+# The command-line client of a service (ctl/): what the generated gen/host/NAME.ctl.cpp of a project calls. For a computer only: it uses the heap and Link's serial driver.
+if(TARGET tpp_link_serial AND TARGET tpp_link_nanopb)
+  add_library(tpp_firmware_ctl STATIC ctl/src/help.cpp ctl/src/json.cpp ctl/src/run.cpp ctl/src/set.cpp ctl/src/words.cpp)
+  target_include_directories(tpp_firmware_ctl PUBLIC ctl/include "${TPP_REPO_ROOT}")
+  target_compile_features(tpp_firmware_ctl PUBLIC cxx_std_20)
+  target_link_libraries(tpp_firmware_ctl PUBLIC tpp_link_cpp tpp_link_conn tpp_link_serial tpp_link_nanopb tpp_link PRIVATE tpp_firmware_warnings)
+  add_library(tpp::firmware_ctl ALIAS tpp_firmware_ctl)
+endif()
+
 # The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it.
 add_library(tpp_firmware_hw_sim STATIC hw/sim/pins.cpp hw/sim/chip.cpp hw/sim/rgb.cpp hw/sim/analog.cpp)
 target_sources(tpp_firmware_hw_sim PRIVATE hw/sim/store.cpp)

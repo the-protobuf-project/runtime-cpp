@@ -37,6 +37,7 @@ src/                           the non-template code
 device/                        the standard device service, compiled in a project (it needs the generated messages)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
 hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (compiled and linked, never run)
+ctl/                           the command-line client of a service, for a computer
 crypto/                        the cryptography of an encrypted link, and what turns it on in a build (see "Encryption")
 hw/arduino/                    pins, watch, ADC and PWM over the Arduino API of the ESP32-S3 (compiled and linked, never run)
 boards/esp32s3/                the board: its pin table and the ESP-IDF component files
@@ -170,6 +171,23 @@ A method the application does not have is simply not bound, so Link answers `UNI
 Settings are read by name with `tpp_fw_number_setting_get`, `tpp_fw_flag_setting_get` and `tpp_fw_bytes_setting_get`, and the App calls the owner's `settings_changed`.
 Remembered values have typed functions in the generated `NAME.app.h`, `NAME_remembered_FIELD_get`, `_keep` and `_forget`, over `tpp/firmware/remembered.h`. A C application
 cannot refuse a setting (`settings_allowed`): that is for C++ only.
+
+## The command-line client
+
+`ctl/` (`tpp::ctl`, target `tpp::firmware_ctl`) is the library behind the program `NAME_ctl` of a project: `NAME_ctl PORT COMMAND --field value`. The generator writes only a table of the methods, the
+fields and the enum values (`gen/host/NAME.ctl.cpp`); nanopb's descriptors say where each field is in memory. **It is for a computer and not for a device**: it uses the heap. A build has the target
+when it has nanopb and Link's serial driver.
+
+- **Fields:** `--on`, `--phase PASSED`, `--color.hue_degrees 200`; a list grows with each `--numbers 4`; a message in a list has its place, `--points.0.x 1`; bytes are hex digits; `{}` is a message
+  that is there and empty. `-` and `_` in a name are the same. A text or a number that does not fit is refused before the port is opened. The rules of the proto (`gte`, `lte`) are the device's to check.
+- **The answer** is one line of JSON for each reply, with the names of the proto. 64-bit numbers are in quotes, bytes are hex digits: that differs from proto3's JSON, which has base64.
+- **Streams:** answers are printed as they come. Requests come from the command line (one item) or from standard input, one line of `--field value` for each item.
+- **Options** stand before PORT: `--timeout SECONDS` for the call, `--stay SECONDS` to stay connected after the answer, or to end a stream of answers. Without them a call has the time of Link's
+  rules, and a stream up to 34 minutes.
+- **Exit code:** 0; 1 with one sentence when the port, the device or the call failed; 2 for a wrong command line.
+- **No key:** the program opens a plain link only. A device with encryption refuses it.
+
+Its test is `examples/kinds` of the firmware repository, over a pseudo-terminal. No board has met it.
 
 ## hw.h
 
