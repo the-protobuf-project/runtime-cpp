@@ -20,8 +20,7 @@ static int facts(tpp_updates *u, tpp_updates_offer_facts *f, tpp_updates_boot_in
     memset(f, 0, sizeof *f);
     memset(bi, 0, sizeof *bi);
     bi->struct_size = (uint32_t)sizeof *bi, bi->abi_version = TPP_UPDATES_ABI_VERSION;
-    si.struct_size = (uint32_t)sizeof si, si.abi_version = TPP_UPDATES_ABI_VERSION;
-    if (u->cfg.boot->info(u->cfg.boot->user, bi) != TPP_UPDATES_OK || u->cfg.slot->info(u->cfg.slot->user, &si) != TPP_UPDATES_OK) return -1;
+    if (u->cfg.boot->info(u->cfg.boot->user, bi) != TPP_UPDATES_OK || u_slot_info(u, &si) != TPP_UPDATES_OK) return -1;
     f->struct_size = (uint32_t)sizeof *f, f->abi_version = TPP_UPDATES_ABI_VERSION;
     memcpy(f->product_id, u->cfg.product_id, 16);
     memcpy(f->audience_id, u->cfg.audience_id, 16);

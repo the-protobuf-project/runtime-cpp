@@ -44,10 +44,14 @@ struct tpp_updates {
     uint8_t *ctx;                  /**< the context of the SHA-256 */
 };
 
+/** Zeroes si, sets its struct_size and abi_version and calls the slot's info, so that a member an adaptor does not know stays 0. The slot's result. */
+int32_t u_slot_info(const tpp_updates *u, tpp_updates_slot_info *si);
 /** Reads the clock. */
 uint64_t u_now(const tpp_updates *u);
 /** Appends the record of the active attempt with state, reason, offset and flags to the journal, and to the history for an end state. OK; the store's error (rec is then not changed). */
 int32_t u_put(tpp_updates *u, uint32_t state, uint32_t reason, uint32_t offset, uint32_t flags);
+/** Appends the newest record again with TPP_UPDATES_FLAG_RESTART_TRIED set, to the journal only: the restart that its state asks for is being made now (states.md section 4, rows 2 and 13). */
+int32_t u_mark_tried(tpp_updates *u);
 /** Appends the record r to the history with the next history seq. OK, or the store's error. */
 int32_t u_hist_put(tpp_updates *u, const tpp_updates_record *r);
 /** Ends the active attempt in an end state: the record, and the slot and staging are released. */

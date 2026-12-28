@@ -45,6 +45,16 @@ updates_test(
     deps = [":scen"],
 )
 
+# A bootloader that never reverts a trial: the core makes at most one restart of its own, then leaves the image to the platform's rule (states.md section 4, rows 2 and 13).
+updates_test(
+    name = "loop_test",
+    srcs = [
+        "loop_test.c",
+        "//updates/tests:check.h",
+    ],
+    deps = [":scen"],
+)
+
 # The calls one by one: repeats (invariant I9), refusals, errors, the history and the floor after a restart.
 updates_test(
     name = "calls_test",

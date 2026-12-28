@@ -8,7 +8,9 @@
 #include "updates/tests/scen/runs.h"
 
 static scen S;
-static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only;
+static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only, max_steps, max_asked, stopped;
+/** A run that reaches the bound on steps or on restarts counts as an invariant failure. After this many failures the suite stops: a broken core fails every run. */
+#define STOP_AFTER 100u
 
 typedef struct plan { uint32_t at, mode, variant; } plan;
 static const plan kNone = {0u, FAKE_CUT_NONE, 0u};
@@ -23,6 +25,10 @@ static void run_plan(const run_def *r, uint32_t profile, uint32_t erase, plan p1
     uint32_t res, guard = 0u, before = scen_failures;
     char where[96];
     where[0] = '\0';
+    if (scen_failures >= STOP_AFTER) {
+        stopped = 1u;
+        return;
+    }
     if (run_setup(&S, r, profile, erase) != 0) {
         scen_fail(__FILE__, __LINE__, "setup");
         return;
@@ -41,7 +47,10 @@ static void run_plan(const run_def *r, uint32_t profile, uint32_t erase, plan p1
         res = scen_host(&S);
     }
     if (ops != NULL) *ops = S.d.cut.count;
-    if (res != SCEN_ENDED) (void)printf("  result %u at %s\n", res, where), scen_fail(__FILE__, __LINE__, "the run did not end");
+    if (S.steps > max_steps) max_steps = S.steps;
+    if (S.asked > max_asked) max_asked = S.asked;
+    if (res != SCEN_ENDED && scen_failures < 20u) (void)printf("  result %u at %s (steps %u, restarts asked %u)\n", res, where, S.steps, S.asked);
+    if (res != SCEN_ENDED) scen_fail(__FILE__, __LINE__, res == SCEN_STUCK ? "the run reached its bound on steps or restarts: invariant I10" : "the run did not end");
     for (uint32_t tries = 0u; res == SCEN_ENDED && r->end == END_CONFIRMED && tries < 4u; tries++) { /* an end that the cut explains: the updater offers again */
         const tpp_updates_status st = scen_status(&S);
         if (st.state == TPP_UPDATES_STATE_CONFIRMED) break;
@@ -72,7 +81,7 @@ static void sweep(const run_def *r, uint32_t profile, uint32_t erase) {
 
 /* A second cut inside the recovery of the first: the first 12 operations after it, over the update of 4 KiB. */
 static void second(uint32_t profile) {
-    static const run_def kSmall = {"two cuts, 4 KiB", 4096u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u};
+    static const run_def kSmall = {"two cuts, 4 KiB", 4096u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u};
     static const uint32_t kModes[3] = {FAKE_CUT_BEFORE, FAKE_CUT_TORN, FAKE_CUT_AFTER};
     uint32_t total = 0u;
     run_plan(&kSmall, profile, 1024u, kNone, kNone, &total);
@@ -106,6 +115,7 @@ int main(void) {
         second(p);
         for (uint32_t i = 0u; i < kRunCount; i++) core_only_family(&kRuns[i], p);
     }
+    (void)printf("  largest run: %u steps (bound %u), %u restarts asked by the core (bound %u)%s\n", max_steps, SCEN_MAX_STEPS, max_asked, SCEN_MAX_ASKED, stopped ? "; STOPPED EARLY after the failures above" : "");
     (void)printf("powercut: %u runs, cuts tried %u, restores %u, invariant failures %u\n", n_runs, n_cuts_fired, n_restores, scen_failures);
     check_failures += (int)scen_failures;
     return CHECK_RESULT("powercut_test");

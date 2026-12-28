@@ -30,6 +30,7 @@ typedef struct run_def {
     uint32_t end;            /**< a run_end */
     uint32_t want;           /**< the reason of the end where it is fixed, else 0 */
     uint32_t mark_fail;      /**< 1: the platform's mark_trial takes effect and then fails */
+    uint32_t no_resume;      /**< 1: the slot cannot resume (scenario 12): no checkpoint, every restart begins at 0 */
 } run_def;
 
 /** The scenarios; the size of 0 for the erase unit is filled by run_size. */

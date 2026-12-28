@@ -109,6 +109,10 @@ static void check_boot(fake_boot *b) {
 void fake_boot_reset(fake_boot *b, uint32_t reason) {
     const uint32_t run = b->running, oth = other(run);
     b->reset_reason = reason;
+    if (b->stuck_trial && b->unconfirmed) {
+        check_boot(b);
+        return;
+    }
     if (b->profile == FAKE_BOOT_ESP) {
         if (b->ota[run] == FAKE_OTA_ABORTED || b->unconfirmed) { /* a rollback was asked for, or a reset in the trial */
             b->ota[run] = FAKE_OTA_ABORTED;

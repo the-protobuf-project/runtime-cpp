@@ -40,11 +40,12 @@ static void in_trial(scen *s) {
 }
 
 uint32_t scen_host(scen *s) {
-    for (uint32_t it = 0u; it < 200000u; it++) {
+    while (s->steps++ < SCEN_MAX_STEPS) {
         tpp_updates_status st;
         tpp_updates_reply rp;
         if (s->d.cut.fired && s->d.cut.dead) return SCEN_CUT;
-        if (s->d.cut.dead) { /* a restart that the core asked for, not a cut */
+        if (s->d.cut.dead) { /* a restart that the core asked for, not a cut: bounded, so that a device that restarts for ever fails the run (invariant I10) */
+            if (++s->asked > SCEN_MAX_ASKED) return SCEN_STUCK;
             scen_restart(s, TPP_UPDATES_RESET_SOFTWARE, 0);
             continue;
         }

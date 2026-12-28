@@ -67,6 +67,11 @@ typedef struct tpp_updates_status {
     tpp_updates_version to_version;      /**< the version offered */
     uint32_t failures;                   /**< failed attempts since the last restart */
     uint32_t logs_damaged;               /**< bit 0 the journal, bit 1 the history: every offer is refused with STORE_ERROR while one is set */
+    uint32_t running_confirmed;          /**< 1 when the running image is confirmed, 0 in a trial boot */
+    uint32_t capabilities;               /**< the bits of DeviceInfo.capabilities: 0 resume, 1 trial boot, 2 rollback, 3 Ed25519, 4 ECDSA P-256, 5 host confirm, 6 self confirm */
+    uint32_t erase_size;                 /**< the erase unit of the target slot */
+    uint32_t hw_rev;                     /**< the hardware revision of this board */
+    uint8_t product_id[16];              /**< the build family of this device */
 } tpp_updates_status;
 
 /** Bytes of memory that tpp_updates_init needs for cfg: the state, the staging buffers and the hash context. A negative result for a bad cfg. */

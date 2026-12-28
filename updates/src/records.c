@@ -38,7 +38,8 @@ void u_new_attempt(tpp_updates *u, uint32_t attempt_id, uint32_t target_slot, co
     u->have_rec = 1u;
 }
 
-int32_t u_put(tpp_updates *u, uint32_t state, uint32_t reason, uint32_t offset, uint32_t flags) {
+/* Appends the record to the journal and, for an end state when hist is set, to the history. */
+static int32_t put(tpp_updates *u, uint32_t state, uint32_t reason, uint32_t offset, uint32_t flags, int hist) {
     tpp_updates_record r = u->rec;
     uint8_t cell[96];
     int32_t rc;
@@ -56,12 +57,16 @@ int32_t u_put(tpp_updates *u, uint32_t state, uint32_t reason, uint32_t offset, 
     u->jseq = r.seq;
     u->have_rec = 1u;
     u->cfg.hooks->on_record(u->cfg.hooks->user, cell);
-    if (state >= TPP_UPDATES_STATE_CONFIRMED) { /* an end state is appended to the history too, which has its own seq */
+    if (hist && state >= TPP_UPDATES_STATE_CONFIRMED) { /* an end state is appended to the history too, which has its own seq */
         if (state != TPP_UPDATES_STATE_CONFIRMED) u->failures++;
         return u_hist_put(u, &r);
     }
     return TPP_UPDATES_OK;
 }
+
+int32_t u_put(tpp_updates *u, uint32_t state, uint32_t reason, uint32_t offset, uint32_t flags) { return put(u, state, reason, offset, flags, 1); }
+
+int32_t u_mark_tried(tpp_updates *u) { return put(u, u->rec.state, u->rec.reason, u->rec.offset, u->rec.flags | TPP_UPDATES_FLAG_RESTART_TRIED, 0); }
 
 int32_t u_hist_put(tpp_updates *u, const tpp_updates_record *rec) {
     tpp_updates_record r = *rec;

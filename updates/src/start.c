@@ -77,9 +77,12 @@ static void restore_switch(tpp_updates *u, const tpp_updates_boot_info *bi) {
         u_put(u, TPP_UPDATES_STATE_CONFIRMED, 0u, u->rec.offset, 0u);
     } else if (s == TPP_UPDATES_STATE_TRIAL && unconf) { /* row 8: a restart of the core without a reset */
         u_trial_begin(u);
-    } else if ((s == TPP_UPDATES_STATE_ROLLED_BACK || s == TPP_UPDATES_STATE_FAILED) && unconf && mine) { /* row 13 */
-        u->cfg.boot->request_rollback(u->cfg.boot->user);
-        u->reboot_wait = 1u, u->reboot_at_ms = u_now(u), u->counted++;
+    } else if ((s == TPP_UPDATES_STATE_ROLLED_BACK || s == TPP_UPDATES_STATE_FAILED) && unconf && mine) { /* row 13: one restart, never a loop (the flag, as in row 2) */
+        u->counted++;
+        if ((u->rec.flags & TPP_UPDATES_FLAG_RESTART_TRIED) == 0u && u_mark_tried(u) == TPP_UPDATES_OK) {
+            u->cfg.boot->request_rollback(u->cfg.boot->user);
+            u->reboot_wait = 1u, u->reboot_at_ms = u_now(u);
+        } /* tried before and the image still runs on trial: the platform's own rule reverts it at the next reset; the application decides, as in row 15 */
     } else if ((ended || s == TPP_UPDATES_STATE_CONFIRMED) && t == TPP_UPDATES_TRIAL_PENDING) { /* row 14 (none, CONFIRMED, ROLLED_BACK, FAILED) */
         u->cfg.boot->cancel_trial(u->cfg.boot->user), u->counted++;
     } else if (ended && unconf) { /* row 15: an unknown image, nothing is confirmed here */

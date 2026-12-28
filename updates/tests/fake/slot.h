@@ -22,6 +22,7 @@ typedef struct fake_slot {
     uint32_t erased_to;           /**< the end of the part of the region that is erased or kept: the next unit is erased when the writes reach it (RAM) */
     uint32_t nbuf;                /**< bytes of a partial program unit waiting in buf (RAM) */
     uint8_t buf[16];              /**< the partial unit */
+    uint32_t no_resume;           /**< the platform cannot resume: info clears the resume bit and begin refuses a resume_at above 0 (scenario 12) */
     uint32_t reject_finish;       /**< finish answers REJECTED (the platform's own check refuses the image) */
     tpp_updates_slot_ops ops;     /**< the table to give the core; user is this struct */
 } fake_slot;

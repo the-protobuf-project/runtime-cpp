@@ -6,20 +6,21 @@
 
 #define D TPP_UPDATES_STATE_DOWNLOADING
 const run_def kRuns[] = {
-    {"plain update of 16 KiB", 16384u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u},
-    {"an image of one byte", 1u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u},
-    {"exactly the erase unit", 0u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u},
-    {"ends inside a 16-byte unit", 5000u + 7u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u},
-    {"not a multiple of the chunk", 3 * 192u + 100u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u},
-    {"a session lost at each fifth chunk", 16384u, 5u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u},
-    {"rollback by health failure", 4096u, 0u, 0u, 0u, TPP_UPDATES_HEALTH_FAILED, 0u, 0u, END_ROLLED_BACK, TPP_UPDATES_REASON_HEALTH_FAILED, 0u},
-    {"rollback by timeout", 4096u, 0u, 0u, 0u, TPP_UPDATES_HEALTH_NOT_YET, 1u, 0u, END_ROLLED_BACK, TPP_UPDATES_REASON_CONFIRM_TIMEOUT, 0u},
-    {"rollback by a reset in the trial", 4096u, 0u, 0u, 0u, 0u, 1u, 1u, END_ROLLED_BACK, TPP_UPDATES_REASON_TRIAL_RESET, 0u},
-    {"cancel in OFFERED", 4096u, 0u, TPP_UPDATES_STATE_OFFERED, 0u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_CANCELLED, 0u},
-    {"cancel in DOWNLOADING", 4096u, 0u, D, 0u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_CANCELLED, 0u},
-    {"cancel in READY", 4096u, 0u, TPP_UPDATES_STATE_READY, 0u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_CANCELLED, 0u},
-    {"a digest mismatch", 4096u, 0u, 0u, 1u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_DIGEST_MISMATCH, 0u},
-    {"a mark that fails after it took effect", 4096u, 0u, 0u, 0u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_BOOT_ERROR, 1u}};
+    {"plain update of 16 KiB", 16384u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u},
+    {"an image of one byte", 1u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u},
+    {"exactly the erase unit", 0u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u},
+    {"ends inside a 16-byte unit", 5000u + 7u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u},
+    {"not a multiple of the chunk", 3 * 192u + 100u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u},
+    {"a session lost at each fifth chunk", 16384u, 5u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u},
+    {"rollback by health failure", 4096u, 0u, 0u, 0u, TPP_UPDATES_HEALTH_FAILED, 0u, 0u, END_ROLLED_BACK, TPP_UPDATES_REASON_HEALTH_FAILED, 0u, 0u},
+    {"rollback by timeout", 4096u, 0u, 0u, 0u, TPP_UPDATES_HEALTH_NOT_YET, 1u, 0u, END_ROLLED_BACK, TPP_UPDATES_REASON_CONFIRM_TIMEOUT, 0u, 0u},
+    {"rollback by a reset in the trial", 4096u, 0u, 0u, 0u, 0u, 1u, 1u, END_ROLLED_BACK, TPP_UPDATES_REASON_TRIAL_RESET, 0u, 0u},
+    {"cancel in OFFERED", 4096u, 0u, TPP_UPDATES_STATE_OFFERED, 0u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_CANCELLED, 0u, 0u},
+    {"cancel in DOWNLOADING", 4096u, 0u, D, 0u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_CANCELLED, 0u, 0u},
+    {"cancel in READY", 4096u, 0u, TPP_UPDATES_STATE_READY, 0u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_CANCELLED, 0u, 0u},
+    {"a digest mismatch", 4096u, 0u, 0u, 1u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_DIGEST_MISMATCH, 0u, 0u},
+    {"a mark that fails after it took effect", 4096u, 0u, 0u, 0u, 0u, 0u, 0u, END_FAILED, TPP_UPDATES_REASON_BOOT_ERROR, 1u, 0u},
+    {"a platform that cannot resume (restart at 0)", 16384u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 1u}};
 const uint32_t kRunCount = (uint32_t)(sizeof kRuns / sizeof kRuns[0]);
 
 uint32_t run_size(const run_def *r, uint32_t erase) { return r->size != 0u ? r->size : erase; }
@@ -29,6 +30,7 @@ int run_setup(scen *s, const run_def *r, uint32_t profile, uint32_t erase) {
     s->drop_every = r->drop_every, s->cancel_at = r->cancel_at, s->corrupt = r->corrupt, s->no_confirm = r->no_confirm, s->reset_in_trial = r->reset_in_trial;
     s->d.h.health = r->health;
     s->d.boot.fail_mark_after = r->mark_fail;
+    s->d.slot.no_resume = r->no_resume;
     return scen_restart(s, TPP_UPDATES_RESET_POWER_ON, 1);
 }
 

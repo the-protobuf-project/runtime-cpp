@@ -25,7 +25,7 @@ with `TPP_MBEDTLS_DIR`. Without the variable the tests that need it are replaced
 | manifest runner | `updates/vectors/manifest.vec` of the link repository (314 cases) | the file; never recomputed |
 | journal runner | `journal.vec` (271 cases) | the file |
 | cell tests | the fake flash and store | docs/updates/tests.md section 7 |
-| power-cut suite | the device core over the fakes, a cut at every durable operation | tests.md sections 2 and 3 |
+| power-cut suite | the device core over the fakes, a cut at every durable operation; every run has a bound on steps and on restarts (a device that restarts for ever fails it) | tests.md sections 2 and 3 |
 | provider checks | RFC 8032 and FIPS 180 vectors through the crypto table | published values in the test |
 
 The vector files are read from the link repository through the module `tpp_link` (the override in `user.bazelrc`, or the pinned commit of `MODULE.bazel`): the link repository exports

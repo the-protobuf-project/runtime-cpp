@@ -14,6 +14,7 @@ static int32_t info(void *user, tpp_updates_slot_info *out) {
     out->erase_size = s->flash->erase_size;
     out->write_unit = 16u;
     out->slot = (uint8_t)(1u - s->boot->running);
+    out->capabilities = s->no_resume ? 0u : TPP_UPDATES_SLOT_CAP_RESUME;
     return TPP_UPDATES_OK;
 }
 
@@ -21,6 +22,7 @@ static int32_t begin(void *user, uint32_t size, uint32_t resume_at) {
     fake_slot *s = (fake_slot *)user;
     if (s->open) return TPP_UPDATES_E_BAD_STATE;
     if (size > s->region_bytes) return TPP_UPDATES_E_NO_SPACE;
+    if (s->no_resume && resume_at != 0u) return TPP_UPDATES_E_INVALID_ARGUMENT;
     if (size == 0u || resume_at > size || resume_at % s->flash->erase_size != 0u) return TPP_UPDATES_E_INVALID_ARGUMENT;
     s->open = 1u;
     s->size = size;

@@ -36,6 +36,21 @@ int32_t tpp_updates_init(void *memory, uint32_t memory_len, const tpp_updates_co
     return TPP_UPDATES_OK;
 }
 
+int32_t u_slot_info(const tpp_updates *u, tpp_updates_slot_info *si) {
+    memset(si, 0, sizeof *si);
+    si->struct_size = (uint32_t)sizeof *si, si->abi_version = TPP_UPDATES_ABI_VERSION;
+    return u->cfg.slot->info(u->cfg.slot->user, si);
+}
+
+/* The bits of messages.md section 1 (DeviceInfo.capabilities) from the tables and the settings. */
+static uint32_t capabilities(const tpp_updates *u, const tpp_updates_boot_info *bi, const tpp_updates_slot_info *si) {
+    const uint32_t cm = u->cfg.confirm.mode;
+    return ((si->capabilities & TPP_UPDATES_SLOT_CAP_RESUME) != 0u ? 1u : 0u) | ((bi->capabilities & TPP_UPDATES_CAP_TRIAL) != 0u ? 2u : 0u) |
+           ((bi->capabilities & TPP_UPDATES_CAP_ROLLBACK) != 0u ? 4u : 0u) | ((u->cfg.crypto->sig_algs & (1u << TPP_UPDATES_SIG_ED25519)) != 0u ? 8u : 0u) |
+           ((u->cfg.crypto->sig_algs & (1u << TPP_UPDATES_SIG_ECDSA_P256)) != 0u ? 16u : 0u) | ((cm & TPP_UPDATES_CONFIRM_HOST) != 0u ? 32u : 0u) |
+           ((cm & TPP_UPDATES_CONFIRM_SELF) != 0u ? 64u : 0u);
+}
+
 uint32_t tpp_updates_credit(const tpp_updates *u) { return u->cfg.staging_count - u->count; }
 
 int32_t tpp_updates_status_get(tpp_updates *u, tpp_updates_status *out) {
@@ -46,9 +61,15 @@ int32_t tpp_updates_status_get(tpp_updates *u, tpp_updates_status *out) {
     out->abi_version = TPP_UPDATES_ABI_VERSION;
     memset(&bi, 0, sizeof bi);
     bi.struct_size = (uint32_t)sizeof bi, bi.abi_version = TPP_UPDATES_ABI_VERSION;
-    si.struct_size = (uint32_t)sizeof si, si.abi_version = TPP_UPDATES_ABI_VERSION;
-    if (u->cfg.boot->info(u->cfg.boot->user, &bi) == TPP_UPDATES_OK) out->running = tpp_updates_version_read(bi.running_version);
-    if (u->cfg.slot->info(u->cfg.slot->user, &si) == TPP_UPDATES_OK) out->slot_capacity = si.capacity;
+    memset(&si, 0, sizeof si);
+    if (u->cfg.boot->info(u->cfg.boot->user, &bi) == TPP_UPDATES_OK) {
+        out->running = tpp_updates_version_read(bi.running_version);
+        out->running_confirmed = bi.confirmed;
+    }
+    if (u_slot_info(u, &si) == TPP_UPDATES_OK) out->slot_capacity = si.capacity, out->erase_size = si.erase_size;
+    out->capabilities = capabilities(u, &bi, &si);
+    out->hw_rev = u->cfg.hw_rev;
+    memcpy(out->product_id, u->cfg.product_id, 16);
     out->security_floor = u->floor;
     out->max_chunk = u->cfg.max_chunk;
     out->state = u->have_rec ? u->rec.state : (uint32_t)TPP_UPDATES_STATE_IDLE;

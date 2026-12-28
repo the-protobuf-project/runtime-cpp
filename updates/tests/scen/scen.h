@@ -22,6 +22,10 @@ void scen_fail(const char *file, int line, const char *text);
 
 /** The most bytes of the new image. */
 #define SCEN_MAX_IMAGE 20000u
+/** The most iterations of scen_host in one run, over all its calls: a run that reaches it ends as SCEN_STUCK, which every suite counts as an invariant failure. */
+#define SCEN_MAX_STEPS 20000u
+/** The most restarts that the core may ask for in one run (states.md section 4, row 2: one restart after the switch, then the attempt ends; the longest run asks for one); a device that restarts for ever reaches it. */
+#define SCEN_MAX_ASKED 8u
 /** The size of the old image. */
 #define SCEN_OLD_SIZE 3000u
 
@@ -52,6 +56,8 @@ typedef struct scen {
     uint32_t floor_seen;                 /**< the highest security floor seen so far */
     uint32_t restores;                   /**< starts of the core */
     uint32_t reset_done;                 /**< reset_in_trial was done */
+    uint32_t steps;                      /**< iterations of scen_host in this run, over all its calls; a run that reaches SCEN_MAX_STEPS is stuck */
+    uint32_t asked;                      /**< restarts that the core asked for in this run (no power cut); a run that reaches SCEN_MAX_ASKED is stuck */
 } scen;
 
 /** Builds the scenario: the device with the profile and the erase unit, the old image running, the new image of new_size bytes registered, the manifest signed with the RFC 8032 TEST 1 key. 0, or -1. */

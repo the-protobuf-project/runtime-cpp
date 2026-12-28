@@ -12,7 +12,7 @@ static const uint8_t kSeed[32] = {0x9d, 0x61, 0xb1, 0x9d, 0xef, 0xfd, 0x5a, 0x60
 uint32_t scen_failures;
 
 void scen_fail(const char *file, int line, const char *text) {
-    (void)printf("FAIL %s line %d: %s\n", file, line, text);
+    if (scen_failures < 20u) (void)printf("FAIL %s line %d: %s\n", file, line, text); /* the first twenty only: a broken core fails every run */
     scen_failures++;
 }
 

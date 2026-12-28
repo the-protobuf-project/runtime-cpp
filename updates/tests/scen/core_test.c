@@ -14,7 +14,7 @@ static void one(const run_def *r, uint32_t profile, uint32_t erase) {
     }
     res = scen_host(&S);
     if (res != SCEN_ENDED) printf("  %s (profile %u, erase %u): result %u\n", r->name, profile, erase, res);
-    CHECK(res == SCEN_ENDED);
+    CHECK(res == SCEN_ENDED); /* SCEN_STUCK: the run reached its bound on steps or restarts */
     scen_invariants(&S, r->name);
     run_check_end(&S, r, 0);
     if (scen_failures != before) printf("  in %s (profile %u)\n", r->name, profile);

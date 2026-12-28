@@ -60,8 +60,7 @@ static int checkpoint(tpp_updates *u) {
     tpp_updates_slot_info si;
     uint32_t durable = 0u, at;
     u->ckpt = 0u;
-    si.struct_size = (uint32_t)sizeof si, si.abi_version = TPP_UPDATES_ABI_VERSION;
-    if (u->cfg.slot->info(u->cfg.slot->user, &si) != TPP_UPDATES_OK || u->cfg.slot->sync(u->cfg.slot->user, &durable) != TPP_UPDATES_OK) return u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_SLOT_ERROR, 0u), 1;
+    if (u_slot_info(u, &si) != TPP_UPDATES_OK || u->cfg.slot->sync(u->cfg.slot->user, &durable) != TPP_UPDATES_OK) return u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_SLOT_ERROR, 0u), 1;
     if (durable > u->live) durable = u->live;
     at = durable / si.erase_size * si.erase_size;
     if (at > u->rec.offset && u_put(u, TPP_UPDATES_STATE_DOWNLOADING, 0u, at, 0u) != TPP_UPDATES_OK) u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_STORE_ERROR, 0u);
@@ -72,8 +71,8 @@ static int write_one(tpp_updates *u) {
     tpp_updates_slot_info si;
     const uint32_t n = u->stage_len[u->head];
     if (u->cfg.slot->write(u->cfg.slot->user, u->live, u->stage + u->head * u->cfg.max_chunk, n) != TPP_UPDATES_OK) return u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_SLOT_ERROR, 0u), 1;
-    si.struct_size = (uint32_t)sizeof si, si.abi_version = TPP_UPDATES_ABI_VERSION;
-    if (u->cfg.slot->info(u->cfg.slot->user, &si) == TPP_UPDATES_OK && (u->live + n) / si.erase_size > u->live / si.erase_size) u->ckpt = 1u; /* crossed an erase boundary */
+    if (u_slot_info(u, &si) == TPP_UPDATES_OK && (si.capabilities & TPP_UPDATES_SLOT_CAP_RESUME) != 0u && (u->live + n) / si.erase_size > u->live / si.erase_size)
+        u->ckpt = 1u; /* crossed an erase boundary; a slot that cannot resume gets no checkpoint, so every restart begins at 0 (journal.md section 3) */
     u->live += n, u->staged -= n, u->head = (u->head + 1u) % u->cfg.staging_count, u->count--;
     if (u->live == u->rec.size) u->phase = 1u;
     return 1;
