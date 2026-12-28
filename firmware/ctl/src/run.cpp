@@ -2,7 +2,6 @@
 #include <unistd.h>
 
 #include <algorithm>
-#include <charconv>
 #include <cstdio>
 #include <cstring>
 #include <thread>
@@ -15,7 +14,6 @@ namespace {
 using Clock = std::chrono::steady_clock;
 
 constexpr std::uint64_t kOpenWaitMs = 8000;  ///< How long the handshake may take: a board that restarts when the port opens needs a few seconds.
-constexpr long kMostSeconds = 86400;         ///< The longest time that an option takes: a day.
 
 /// Milliseconds on a clock that only goes forward.
 std::uint64_t Now() { return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count()); }
@@ -34,44 +32,6 @@ struct Seen {
   bool lost = false;          ///< It was open and is gone.
   const char* why = nullptr;  ///< Why it will not open, or null.
 };
-
-/// The command line, read.
-struct Wish {
-  long timeout = 0;                   ///< Seconds for the call; 0: the method's own.
-  long stay = -1;                     ///< Seconds to stay; -1: not given.
-  const char* port = nullptr;         ///< The port.
-  const MethodRow* method = nullptr;  ///< The command.
-  std::vector<std::string> fields;    ///< The words after it.
-  std::string wrong;                  ///< What is wrong, or "".
-};
-
-/// The method of a word: switch-led, or SwitchLed.
-const MethodRow* Find(const Program& program, const char* word) {
-  const auto is = [word](const MethodRow& m) { return std::strcmp(m.command, word) == 0 || std::strcmp(m.name, word) == 0; };
-  const auto found = std::find_if(program.methods.begin(), program.methods.end(), is);
-  return found == program.methods.end() ? nullptr : &*found;
-}
-
-/// Reads the command line.
-Wish ReadWish(int argc, char** argv, const Program& program) {
-  Wish wish;
-  int at = 1;
-  for (; at < argc && std::strncmp(argv[at], "--", 2) == 0; at += 2) {
-    const std::string option = argv[at];
-    long* to = option == "--timeout" ? &wish.timeout : option == "--stay" ? &wish.stay : nullptr;
-    if (to == nullptr) return wish.wrong = "there is no option " + option + " (the fields of a command stand behind it)", wish;
-    const char* text = at + 1 < argc ? argv[at + 1] : "";
-    const char* last = text + std::strlen(text);
-    const auto [end, error] = std::from_chars(text, last, *to);
-    if (*text == 0 || error != std::errc() || end != last || *to < 0 || *to > kMostSeconds) return wish.wrong = option + " takes seconds, 0 to 86400", wish;
-  }
-  if (argc - at < 2) return wish.wrong = argc - at == 1 ? "a COMMAND is missing" : "PORT and COMMAND are missing", wish;
-  wish.port = argv[at];
-  wish.method = Find(program, argv[at + 1]);
-  if (wish.method == nullptr) wish.wrong = "there is no command " + std::string(argv[at + 1]);
-  wish.fields.assign(argv + at + 2, argv + argc);
-  return wish;
-}
 
 /// Pumps the link until done() or for ms; what done() said.
 template <class F>
@@ -147,20 +107,21 @@ int Run(int argc, char** argv, const Program& program, const Reach& reach) {
     return 2;
   }
   int os_error = 0;
-  auto made = reach.open(wish.port, os_error);
+  auto made = reach.open(wish.port, wish.key, os_error);
   if (!made) return fail("cannot open the port " + std::string(wish.port) + " (" + (os_error != 0 ? std::strerror(os_error) : "see the port's name and rights") + ")");
   const link::Connection line = made.value();
   if (!reach.use(line)) return fail("cannot use the service on the link");
   Seen seen;
-  (void)line->on_event([&seen](const link::Event& e) {
+  (void)line->on_event([&seen, &wish](const link::Event& e) {
     if (e.code == link::Ev::Open) seen.open = true;
     if (e.code == link::Ev::Lost) seen.lost = seen.open;
     if (e.code == link::Ev::NamesDiffer || e.code == link::Ev::SchemasDiffer) seen.why = "the device has another version of the proto: build this program and the firmware from the same one";
-    if (e.code == link::Ev::SecurityRefused) seen.why = "the device has encryption, and this program has no key";
+    if (e.code == link::Ev::SecurityRefused) seen.why = wish.key.given ? "the device and this program do not have the same key and key number: no session" : "the device has encryption: give its key with --key-file PATH";
+    if (e.code == link::Ev::SecurityDiffers) seen.why = "a key was given and the device has no encryption: no session";
   });
   PumpUntil(line, kOpenWaitMs, [&seen] { return seen.open || seen.why != nullptr; });
   if (seen.why != nullptr) return fail(seen.why);
-  if (!seen.open) return fail("nothing answered on the port: no Link handshake (is the device on, is this its Link port, and does it have encryption? This program has no key)");
+  if (!seen.open) return fail("nothing answered on the port: no Link handshake (is the device on, is this its Link port, and does it have encryption? Then it needs --key-file PATH)");
 
   Flight flight(*wish.method, std::move(request), std::chrono::seconds(wish.timeout), [](const std::string& text) {
     std::puts(text.c_str());

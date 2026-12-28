@@ -185,10 +185,11 @@ when it has nanopb and Link's serial driver.
   that is there and empty. `-` and `_` in a name are the same. A text or a number that does not fit is refused before the port is opened. The rules of the proto (`gte`, `lte`) are the device's to check.
 - **The answer** is one line of JSON for each reply, with the names of the proto. 64-bit numbers are in quotes, bytes are hex digits: that differs from proto3's JSON, which has base64.
 - **Streams:** answers are printed as they come. Requests come from the command line (one item) or from standard input, one line of `--field value` for each item.
-- **Options** stand before PORT: `--timeout SECONDS` for the call, `--stay SECONDS` to stay connected after the answer, or to end a stream of answers. Without them a call has the time of Link's
+- **Options** stand before PORT: `--timeout SECONDS` for the call, `--stay SECONDS` to stay connected after the answer, or to end a stream of answers. Without these two a call has the time of Link's
   rules, and a stream up to 34 minutes.
 - **Exit code:** 0; 1 with one sentence when the port, the device or the call failed; 2 for a wrong command line.
-- **No key:** the program opens a plain link only. A device with encryption refuses it.
+- **Encryption:** `--key-file PATH` and `--key-id N` (1 when not given), before PORT, for a device with a key. PATH is the file that `fw key new` wrote. The key is never on the command line and never
+  printed; with a key the program never opens a plain link. Only a build with encryption has this (`enabled = yes` in `config/encryption.ini`, or `TPP_LINK_SECURITY=ON`); another one says so.
 
 Its test is `examples/kinds` of the firmware repository, over a pseudo-terminal. No board has met it.
 

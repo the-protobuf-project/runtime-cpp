@@ -1,4 +1,4 @@
-// words.hpp: what the source files of the client share: the words of a line, the lines of standard input, the help texts. Not for a program that uses the client.
+// words.hpp: what the source files of the client share: the command line, the words of a line, the lines of standard input, the help texts. Not for a program that uses the client.
 #ifndef TPP_CTL_SRC_WORDS_HPP_
 #define TPP_CTL_SRC_WORDS_HPP_
 
@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "tpp/ctl/key.hpp"
 #include "tpp/ctl/table.hpp"
 
 namespace tpp::ctl {
@@ -28,6 +29,23 @@ class Lines {
   std::string text_;    ///< What was read and not taken yet.
   bool ended_ = false;  ///< Nothing more comes.
 };
+
+/// The command line, read.
+struct Wish {
+  Key key;                            ///< The key of the device, when one is given.
+  long timeout = 0;                   ///< Seconds for the call; 0: the method's own.
+  long stay = -1;                     ///< Seconds to stay; -1: not given.
+  const char* port = nullptr;         ///< The port.
+  const MethodRow* method = nullptr;  ///< The command.
+  std::vector<std::string> fields;    ///< The words after it.
+  std::string wrong;                  ///< What is wrong, or "".
+};
+
+/// The method of a word: switch-led, or SwitchLed. Null when there is none.
+const MethodRow* Find(const Program& program, const char* word);
+
+/// Reads the command line.
+Wish ReadWish(int argc, char** argv, const Program& program);
 
 /// Prints how the program is called, and its commands.
 void PrintUsage(std::FILE* to, const Program& program);

@@ -51,7 +51,7 @@ void PrintFields(std::FILE* to, const MessageRow& row, const std::string& before
 }  // namespace
 
 void PrintUsage(std::FILE* to, const Program& program) {
-  std::fprintf(to, "usage: %s [--timeout SECONDS] [--stay SECONDS] PORT COMMAND [--field value ...]\n       %s help COMMAND\n", program.name, program.name);
+  std::fprintf(to, "usage: %s [--timeout SECONDS] [--stay SECONDS] [--key-file PATH [--key-id N]] PORT COMMAND [--field value ...]\n       %s help COMMAND\n", program.name, program.name);
   if (*program.help != 0) std::fprintf(to, "%s\n", program.help);
   std::size_t width = 0;
   for (const MethodRow& m : program.methods) width = std::max(width, std::string(m.command).size());
@@ -59,7 +59,8 @@ void PrintUsage(std::FILE* to, const Program& program) {
   for (const MethodRow& m : program.methods) std::fprintf(to, "  %-*s  %s\n", static_cast<int>(width), m.command, m.help);
   std::fputs("\nPORT is the serial port of the device. The answer is one line of JSON; a stream gives one line for each item.\n"
              "--timeout  how long the call may take\n"
-             "--stay     how long to stay connected after the answer, 0 when not given; for a stream of answers: stop it after this time\n", to);
+             "--stay     how long to stay connected after the answer, 0 when not given; for a stream of answers: stop it after this time\n"
+             "--key-file for a device with encryption: the file that \"fw key new\" wrote; --key-id is the number of the key, 1 when not given\n", to);
 }
 
 void PrintCommand(std::FILE* to, const Program& program, const MethodRow& method) {
