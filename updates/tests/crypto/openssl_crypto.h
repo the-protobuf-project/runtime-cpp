@@ -26,6 +26,8 @@ typedef struct tpp_test_keys {
 int32_t tpp_test_keys_add(tpp_test_keys *keys, uint32_t id, uint32_t alg, const uint8_t pub[32]);
 /** Fills ops with SHA-256 and Ed25519 (sig_algs bit 1) over libcrypto; keys is the table that verify looks keys up in and must outlive ops. */
 void tpp_test_crypto(tpp_updates_crypto_ops *ops, tpp_test_keys *keys);
+/** Signs msg with the Ed25519 private key of the 32-byte seed (RFC 8032): 0, or -1. For the TEST keys of the vector files only; no key of a product is ever given to it. */
+int32_t tpp_test_ed25519_sign(const uint8_t seed[32], const uint8_t *msg, uint32_t msg_len, uint8_t sig[64]);
 /** Verifies an Ed25519 signature over msg with the public key pub, with no table: 1 when it verifies, else 0. A signature of any length but 64 does not verify. */
 int32_t tpp_test_ed25519_verify(const uint8_t pub[32], const uint8_t *msg, uint32_t msg_len, const uint8_t *sig, uint32_t sig_len);
 

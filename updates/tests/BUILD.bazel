@@ -76,7 +76,7 @@ updates_test(
     ],
 )
 
-# The fake flash with its strict rules, the power cut that numbers its operations, and the fake store over it.
+# The fake flash with its strict rules, the power cut that numbers its operations, and the fake store over it (no crypto: the fake device is in :fake_dev).
 updates_library(
     name = "fake",
     srcs = [
@@ -115,4 +115,44 @@ updates_test(
         ":fake",
         "//updates",
     ],
+)
+
+# The fake device: the boot in three profiles, the slot, the clock and the hooks, over the fakes above and the OpenSSL provider (only with the OpenSSL folder).
+updates_library(
+    name = "fake_dev",
+    srcs = [
+        "fake/boot.c",
+        "fake/dev.c",
+        "fake/slot.c",
+    ] if AVAILABLE else [],
+    hdrs = [
+        "fake/boot.h",
+        "fake/dev.h",
+        "fake/slot.h",
+    ],
+    deps = [
+        ":fake",
+        ":openssl_crypto",
+        "//updates",
+    ],
+)
+
+# The provider through tpp_updates_crypto_ops: the FIPS 180 SHA-256 vectors and the RFC 8032 section 7.1 Ed25519 vectors.
+updates_test(
+    name = "crypto_test",
+    srcs = [
+        "check.h",
+        "crypto_test.c",
+    ],
+    deps = [":vec"],
+)
+
+# The fake platform: the three boot profiles through a trial (confirm and revert), the slot's rules, the hooks and the clock, a cut at a boot call.
+updates_test(
+    name = "fake_test",
+    srcs = [
+        "check.h",
+        "fake_test.c",
+    ],
+    deps = [":fake_dev"],
 )

@@ -50,6 +50,17 @@ int32_t tpp_test_ed25519_verify(const uint8_t pub[32], const uint8_t *msg, uint3
     return ok;
 }
 
+int32_t tpp_test_ed25519_sign(const uint8_t seed[32], const uint8_t *msg, uint32_t msg_len, uint8_t sig[64]) {
+    int32_t rc = -1;
+    size_t n = 64u;
+    EVP_PKEY *pkey = EVP_PKEY_new_raw_private_key(EVP_PKEY_ED25519, NULL, seed, 32);
+    EVP_MD_CTX *md = EVP_MD_CTX_new();
+    if (pkey != NULL && md != NULL && EVP_DigestSignInit(md, NULL, NULL, NULL, pkey) == 1 && EVP_DigestSign(md, sig, &n, msg, msg_len) == 1 && n == 64u) rc = 0;
+    EVP_MD_CTX_free(md);
+    EVP_PKEY_free(pkey);
+    return rc;
+}
+
 static int32_t verify(void *user, uint32_t alg, uint32_t key_id, const uint8_t *msg, uint32_t msg_len, const uint8_t *sig, uint32_t sig_len) {
     const tpp_test_keys *k = (const tpp_test_keys *)user;
     if (alg != TPP_UPDATES_SIG_ED25519) return TPP_UPDATES_E_UNSUPPORTED;

@@ -26,7 +26,7 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `journal.h` | The 96-byte record, its CRC-32, newer-than, the newest valid record of a log, the effective state | yes |
 | `crypto.h` | The function table of SHA-256 and the signature check, supplied by the application | yes |
 | `platform.h` | The function tables: boot, slot, store | yes |
-| `app.h` | Clock, hooks, the confirm settings | not yet |
+| `app.h` | Clock, hooks (precheck, health, keep awake, before reboot, on record), the confirm settings | yes |
 | `core.h` | The device core: memory size, init, start, poll, and the calls of the service | not yet |
 
 ## Targets
@@ -39,7 +39,9 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `//updates/tests:journal_vec_test` | Every case of `journal.vec` through the record functions. |
 | `//updates/tests:journal_test` | The cell tests for the record: every byte flipped, a cut at every length 0 to 96, a later layout, an unknown state, the CRC check value. |
 | `//updates/tests:store_test` | The strict rules of the fake flash; a ring wrapped twice with a cut at every operation of every append; the history of 8, 4 and 32; the blob. |
-| `//updates/tests:fake` | The fake flash, the power cut that numbers its operations, the fake store over them. |
+| `//updates/tests:fake`, `:fake_dev` | The fake flash, the power cut that numbers its operations, the fake store over them; the fake device: boot (three profiles), slot, clock, hooks. |
+| `//updates/tests:fake_test` | The three boot profiles through a trial (confirm, and a reset that reverts), the slot's rules, the flags that make mark_trial fail, a cut at a boot call. |
+| `//updates/tests:crypto_test` | The provider through the table: FIPS 180 SHA-256 (also in pieces of 1 KiB), RFC 8032 section 7.1 TEST 1 and 2, the answers of verify. |
 | `//updates/tests:openssl_crypto`, `:vec` | The test provider (SHA-256, Ed25519), and the reader of the vector files. |
 
 ## Status by work package (docs/updates/plan.md section 2)
@@ -49,6 +51,6 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | 1 | The map (this file) | done |
 | 2 | The manifest codec and the runner of manifest.vec | done: 314 of 314 cases (offer 306, fields 5, verify 3), none skipped |
 | 3 | The journal record, the fake flash and store, the cell tests, the runner of journal.vec | done: 271 of 271 cases (crc 8, read 215, effective 12, newer 16, newest 20); cell tests pass |
-| 4 | The fake slot, boot, clock, hooks; the OpenSSL test provider | not yet |
+| 4 | The fake slot, boot, clock, hooks; the OpenSSL test provider | done: fake slot, boot in three profiles (ESP-IDF rollback, MCUboot test swap, no trial), clock, hooks; SHA-256 (FIPS 180) and Ed25519 (RFC 8032 TEST 1 and 2) through the table |
 | 5 | The device core, the power-cut suite, size and stack | not yet |
 | 6 to 10 | The C host, the C++ face, Kotlin interop, the adaptors, Go and Rust | not started |
