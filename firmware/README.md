@@ -37,6 +37,7 @@ src/                           the non-template code
 device/                        the standard device service, compiled in a project (it needs the generated messages)
 hw/sim/                        the simulated chip: pins, reset reason, retained block, watchdog, restart
 hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (compiled and linked, never run)
+hw/arduino/                    pins, watch, ADC and PWM over the Arduino API of the ESP32-S3 (compiled and linked, never run)
 boards/esp32s3/                the board: its pin table and the ESP-IDF component files
 tests/                         the test programs, the rig, and tests/fixture (Link code of a small service)
 checks.conf                    what tools/check_headers.sh and check_no_alloc.sh read
@@ -223,6 +224,27 @@ the parts with no message in them (pin rules, commanded pins, log ring, fault co
 - **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
 - **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too (and what only tells, when a newer firmware wrote the owner).
 - `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event and a log line, at most one a minute; later failures are told together.
+
+## Arduino
+
+For the ESP32-S3 with arduino-esp32 4.0.0. It **compiles and links with arduino-cli; it has never run on a board.** The unchanged files of Link, this library and nanopb become Arduino libraries:
+`boards/esp32s3/arduino/libraries.txt` says which file goes where, with the compiler flags, the board options and the stack of the loop task. `tests/arduino/manifest.sh` checks that file.
+
+`hw/arduino/` holds the pins, the watch, the ADC and the PWM over the Arduino API, so a sketch can use `digitalWrite`, `analogRead` and `ledcAttach` for pins of its own. Where that API cannot keep a
+promise of `tpp/hw.h`, `esp32.c` calls the chip. The store, the watchdog, the reset reason, the restart, the retained block and the RGB LED are the files of `hw/esp-idf/`, unchanged.
+
+What a sketch must know:
+
+- **Includes.** `tpp_link.h` and `tpp_firmware.h` come before every other header of Link or of this library: `Arduino.h` has a macro `F`, and they set it aside.
+- **The line.** UART0 (GPIO 43 and 44) is Link's. `Serial` is the USB port (option USB CDC On Boot, else the build stops), and `printf` goes nowhere. The lines of the ROM and the bootloader, and the
+  report of a panic, still go to UART0.
+- **The store.** The core erases the store at the start when NVS finds no free page or a newer format, and the owner would be lost. `hw/arduino/start.c` prevents it. When the store does not start cleanly,
+  nothing erases it, and every read and write answers IO until the next start: the owner is "unread", never "none". A store that stays full needs a person with the flash tool. To do this the file
+  defines `verifyRollbackLater`, so a sketch cannot.
+- **The loop.** `loop()` calls `runner.run()`, which does not return. Do not call `enableLoopWDT()`: nothing would feed it. The watchdog of this library is another one, in the RTC part of the chip.
+- **The ADC.** It also feeds the random numbers of Link. Around an `analogRead` of your own call `tpp_board_entropy_disable()` and `tpp_board_entropy_enable()`.
+- **PWM.** Up to 4 pins. A setup waits for the first period, up to 100 ms at 10 Hz. Another frequency for a running PWM pauses the output at its safe level for that time. A sketch that starts its own
+  PWM first makes the steps of duty coarser from 39 kHz on.
 
 ## Not in build 1
 

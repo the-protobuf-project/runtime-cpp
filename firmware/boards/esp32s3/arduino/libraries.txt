@@ -1,0 +1,123 @@
+# The Arduino libraries of a firmware for the ESP32-S3 with arduino-esp32 4.0.0: which files of this repository and of nanopb go where. The tool fw reads this file and
+# lays the libraries out; nothing here is a copy of code. The format: one item a line, "#" starts a comment, fields are separated by spaces, no quoting.
+#   library NAME | root runtime|nanopb | copy FROM TO | flag WORD | board KEY=VALUE | stack BYTES
+# FROM is relative to the root (a library starts with runtime), TO to the library's src/; FROM may end in /*.c, /*.cpp, /*.h or /*.hpp, and TO is then a folder.
+# Arduino finds a library by the header src/NAME.h, which the sketch includes first. fw writes an empty one where this file copies none.
+# The sources are those of link/platforms/boards/esp32s3/tpp_link/CMakeLists.txt and firmware/boards/esp32s3/tpp_firmware/CMakeLists.txt, with hw/arduino for the pins,
+# the watch, the ADC and the PWM. A source file that is new there needs a line here when no pattern takes it. firmware/tests/arduino/manifest.sh checks this file.
+
+library tpp_link
+copy firmware/boards/esp32s3/arduino/tpp_link.h tpp_link.h
+# The core, with its private headers: they share the folder tpp/link/ with the public ones, and no two have the same name.
+copy link/include/tpp/*.h tpp/
+copy link/include/tpp/*.hpp tpp/
+copy link/include/tpp/link/*.h tpp/link/
+copy link/include/tpp/link/core/*.h tpp/link/core/
+copy link/include/tpp/link/cpp/*.hpp tpp/link/cpp/
+copy link/src/tpp/link/core/*.h tpp/link/core/
+copy link/src/tpp/link/core/*.c tpp/link/core/
+copy link/src/tpp/link/frame/*.h tpp/link/frame/
+copy link/src/tpp/link/frame/*.c tpp/link/frame/
+copy link/hub/hub.c link/hub/hub.c
+# The adapter of nanopb: two headers.
+copy link/adapters/nanopb/include/tpp/link/nanopb.h tpp/link/nanopb.h
+copy link/adapters/nanopb/include/tpp/link/nanopb.hpp tpp/link/nanopb.hpp
+# The drivers. Bluetooth is the stub, which answers UNSUPPORTED, so the core gives the memory of the Bluetooth controller back at the start.
+copy link/drivers/conn/conn.h link/drivers/conn/conn.h
+copy link/drivers/conn/*.hpp link/drivers/conn/
+copy link/drivers/conn/*.c link/drivers/conn/
+copy link/drivers/shared/board_nonce.hpp link/drivers/shared/board_nonce.hpp
+copy link/drivers/shared/critical.h link/drivers/shared/critical.h
+copy link/drivers/shared/handover.h link/drivers/shared/handover.h
+copy link/drivers/shared/pump.h link/drivers/shared/pump.h
+copy link/drivers/shared/word.h link/drivers/shared/word.h
+copy link/drivers/shared/handover.c link/drivers/shared/handover.c
+copy link/drivers/shared/pump.c link/drivers/shared/pump.c
+copy link/drivers/serial/*.h link/drivers/serial/
+copy link/drivers/serial/*.hpp link/drivers/serial/
+copy link/drivers/serial/connect.c link/drivers/serial/connect.c
+copy link/drivers/serial/pty.c link/drivers/serial/pty.c
+copy link/drivers/serial/pty_io.c link/drivers/serial/pty_io.c
+copy link/drivers/udp/*.h link/drivers/udp/
+copy link/drivers/udp/*.hpp link/drivers/udp/
+copy link/drivers/udp/*.c link/drivers/udp/
+copy link/drivers/bluetooth/*.h link/drivers/bluetooth/
+copy link/drivers/bluetooth/*.hpp link/drivers/bluetooth/
+copy link/drivers/bluetooth/*.c link/drivers/bluetooth/
+# The ports: FreeRTOS in the flavour of ESP-IDF, lwIP's sockets, the UART driver of ESP-IDF, and the board (its headers are found as "board.h").
+copy link/platforms/os/os.h link/platforms/os/os.h
+copy link/platforms/os/freertos/flavour.h link/platforms/os/freertos/flavour.h
+copy link/platforms/os/freertos/os.c link/platforms/os/freertos/os.c
+copy link/platforms/os/freertos/critical.c link/platforms/os/freertos/critical.c
+copy link/platforms/stacks/sockets/lwip.h link/platforms/stacks/sockets/lwip.h
+copy link/platforms/stacks/uart/uart.h link/platforms/stacks/uart/uart.h
+copy link/platforms/stacks/uart/esp-idf/*.h link/platforms/stacks/uart/esp-idf/
+copy link/platforms/stacks/uart/esp-idf/*.c link/platforms/stacks/uart/esp-idf/
+copy link/platforms/boards/esp32s3/board.h board.h
+copy link/platforms/boards/esp32s3/board_config.h board_config.h
+copy link/platforms/boards/esp32s3/board.c board.c
+
+library tpp_firmware
+copy firmware/boards/esp32s3/arduino/tpp_firmware.h tpp_firmware.h
+copy firmware/include/tpp/*.h tpp/
+copy firmware/include/tpp/*.hpp tpp/
+copy firmware/include/tpp/firmware/*.h tpp/firmware/
+copy firmware/include/tpp/firmware/*.hpp tpp/firmware/
+copy firmware/src/*.hpp lib/
+copy firmware/src/*.cpp lib/
+# tpp/hw.h, hw_analog.h and hw_store.h: pins, watch, ADC and PWM over the Arduino API; the rest is the implementation for ESP-IDF, unchanged.
+copy firmware/hw/arduino/*.h hw/
+copy firmware/hw/arduino/*.cpp hw/
+copy firmware/hw/arduino/*.c hw/
+copy firmware/hw/esp-idf/*.h hw/
+copy firmware/hw/esp-idf/chip.c hw/chip.c
+copy firmware/hw/esp-idf/retained.c hw/retained.c
+copy firmware/hw/esp-idf/rgb.c hw/rgb.c
+copy firmware/hw/esp-idf/store.c hw/store.c
+copy firmware/hw/esp-idf/watchdog.c hw/watchdog.c
+
+# The standard device service. Its sources include the project's own messages and Link table (tpp/firmware/v1/device.pb.h, tpp/firmware/v1/Device.service.hpp), so they
+# compile only beside the project's library NAME_messages. fw lays this library out only for a project with device_service: true.
+library tpp_device
+copy firmware/device/include/tpp/firmware/*.hpp tpp/firmware/
+copy firmware/device/src/*.hpp device/
+copy firmware/device/src/*.cpp device/
+
+library nanopb
+root nanopb
+copy pb.h pb.h
+copy pb_common.h pb_common.h
+copy pb_decode.h pb_decode.h
+copy pb_encode.h pb_encode.h
+copy pb_common.c pb_common.c
+copy pb_decode.c pb_decode.c
+copy pb_encode.c pb_encode.c
+
+# Link: the flavour of the OS port, the sockets header (the backslashes are for the compiler, which reads the flags from a file), and the options of its Kconfig, which
+# Arduino does not read: board_config.h gives the defaults. Link's line is UART0, on GPIO 43 and 44. Bluetooth is no source of entropy: the stub never starts it.
+flag -DTPP_OS_FREERTOS_IDF=1
+flag -DTPP_SOCKETS_H=\"link/platforms/stacks/sockets/lwip.h\"
+# This core compiles with -mdisable-hardware-atomics, so the words that Link's queue shares are guarded by its critical section (critical.c: a spinlock with the interrupts
+# off, for both cores, in a task and in an interrupt). The choice is said here so that every file makes the same one.
+flag -DTPP_LINK_HANDOVER_LOCK=1
+flag -DTPP_LINK_NO_KCONFIG=1
+flag -DTPP_LINK_COUNTERS=1
+flag -DTPP_LINK_CALLS=1
+flag -DTPP_LINK_STREAM=1
+flag -DTPP_LINK_STREAMING=1
+flag -DCONFIG_TPP_LINK_UART0=1
+flag -DCONFIG_TPP_LINK_UART1=0
+flag -DCONFIG_TPP_LINK_ENTROPY_BT=0
+# The device library: the ADC feeds the random numbers of Link's nonce, as there is no radio (Kconfig TPP_FW_ENTROPY_ADC of the component for ESP-IDF).
+flag -DCONFIG_TPP_FW_ENTROPY_ADC=1
+# store.c asks hw/arduino/start.c whether the store started cleanly.
+flag -DTPP_HW_ARDUINO=1
+
+# UART0 is Link's line: the core's Serial is the USB port of the chip, and the core writes no log. An upload never erases the store.
+board USBMode=hwcdc
+board CDCOnBoot=cdc
+board DebugLevel=none
+board EraseFlash=none
+
+# The runner runs in the loop task. The figure of examples/blink/esp-idf is 6144, an estimate that was never measured; this is the core's default, said here so that it stays.
+stack 8192

@@ -15,6 +15,7 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 
+#include "internal.h"
 #include "store_room.h"
 #include "tpp/hw_store.h"
 
@@ -65,6 +66,11 @@ static int make_name(uint32_t key, char name[TPP_IDF_STORE_NAME]) {
 /** Starts NVS (again and again until it works: a second nvs_flash_init of a good partition does nothing) and opens the namespace. ESP_OK, or why not. */
 static esp_err_t open_store(nvs_open_mode_t mode, nvs_handle_t *handle) {
   static int ready;
+#ifdef TPP_HW_ARDUINO
+  if (tpp_hw_arduino_store_refused()) {
+    return ESP_FAIL; /* NVS may work by now and miss values: NOT_FOUND would say "no owner" */
+  }
+#endif
   if (!ready) {
     const esp_err_t err = nvs_flash_init();
     if (err != ESP_OK) {

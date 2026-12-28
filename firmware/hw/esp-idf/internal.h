@@ -34,4 +34,9 @@ int tpp_idf_pin_is_output(uint32_t pin);
 /** Ends the watch of pin, if it has one: no interrupt, no call of post. Does nothing for a pin with no watch, and needs no interrupt service then. Not from an interrupt. */
 void tpp_idf_watch_stop(uint32_t pin);
 
+#ifdef TPP_HW_ARDUINO
+/** 1 when the store did not start cleanly before the Arduino core had it: store.c then answers IO until a restart. Only the Arduino build has it (hw/arduino/start.c). Any task. */
+int tpp_hw_arduino_store_refused(void);
+#endif
+
 #endif /* TPP_HW_ESP_IDF_INTERNAL_H_ */
