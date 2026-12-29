@@ -79,7 +79,7 @@ int32_t tpp_link_mqtt_net_init(tpp_link_mqtt_net *net, const tpp_link_mqtt_optio
 int32_t tpp_link_mqtt_attach(tpp_link_mqtt_net *net, tpp_link_mqtt_link *link, const char *device_id) {
     const uint32_t n = device_id == NULL ? 0u : (uint32_t)strlen(device_id);
     uint32_t topic_len = 0u, slot = net->max_links;
-    if (link == NULL || n > TPP_LINK_MQTT_DEVICE_MAX || tpp_link_mqtt_check_device((const uint8_t *)device_id, n) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (link == NULL || device_id == NULL || n > TPP_LINK_MQTT_DEVICE_MAX || tpp_link_mqtt_check_device((const uint8_t *)device_id, n) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
     if (!net->device && !net->no_list) {
         uint32_t i = 0u;
         while (i < net->n_devices && (strlen(net->devices[i]) != n || memcmp(net->devices[i], device_id, n) != 0)) i++;

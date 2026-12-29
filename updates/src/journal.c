@@ -30,7 +30,8 @@ uint32_t tpp_updates_crc32(const uint8_t *data, uint32_t len) {
 }
 
 void tpp_updates_record_encode(const tpp_updates_record *r, uint8_t cell[96]) {
-    memcpy(cell, "UPJR", 4);
+    static const uint8_t magic[4] = {'U', 'P', 'J', 'R'}; /* bytes, not text: no zero byte at the end */
+    memcpy(cell, magic, sizeof magic);
     put32(cell + 4, r->seq);
     put32(cell + 8, r->attempt_id);
     cell[12] = r->layout;

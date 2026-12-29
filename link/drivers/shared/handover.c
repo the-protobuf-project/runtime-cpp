@@ -132,7 +132,7 @@ int32_t tpp_link_handover_get(tpp_link_handover *q, void *record, uint32_t cap, 
         *len = n;
         return TPP_LINK_E_BUFFER_TOO_SMALL;
     }
-    memcpy(record, data_of(seq), n);
+    if (n > 0u) memcpy(record, data_of(seq), n); /* record may be NULL when there is no byte */
     *len = n;
     STORE_RELEASE(seq, s->head + s->mask + 1u); /* free for the producer of the next lap */
     s->head++;

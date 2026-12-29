@@ -71,7 +71,7 @@ int32_t tpp_host_queue_pop_unit(tpp_host_queue *q, uint8_t *buf, uint32_t cap, u
     if (n > cap) {
         return TPP_LINK_E_BUFFER_TOO_SMALL;
     }
-    memcpy(buf, slot_data(q, q->head) + q->head_off, n);
+    if (n > 0u) memcpy(buf, slot_data(q, q->head) + q->head_off, n); /* buf may be NULL when there is no byte */
     pop_head(q);
     *len = n;
     return TPP_LINK_OK;
