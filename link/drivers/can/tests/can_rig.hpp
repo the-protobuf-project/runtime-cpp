@@ -1,4 +1,4 @@
-// A rig for the CAN driver tests: nodes on a simulated bus, each a link over the driver, and a clock that moves one millisecond at a time. Not shipped.
+/** @file link/drivers/can/tests/can_rig.hpp A rig for the CAN driver tests: nodes on a simulated bus, each a link over the driver, and a clock that moves one millisecond at a time. Not shipped. @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_CAN_RIG_HPP_
 #define TPP_LINK_DRIVERS_CAN_CAN_RIG_HPP_
 

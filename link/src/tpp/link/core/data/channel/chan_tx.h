@@ -1,9 +1,8 @@
-/**
- * @file chan_tx.h
+/** @file link/src/tpp/link/core/data/channel/chan_tx.h
  * Channel send: transmit slots, the acknowledged message in flight (spec.md section 14.2), progress and final ACKs at the sender
  * (section 6.3), retransmission timers (section 6.4), BUSY resends (section 6.6) and the packet that each channel offers next
  * (section 6.1). It never calls upward: a finished message is reported through tpp_link_tx_done to the pipeline (report.h).
- */
+ * @ingroup link_channel */
 #ifndef TPP_LINK_CORE_CHAN_TX_H_
 #define TPP_LINK_CORE_CHAN_TX_H_
 

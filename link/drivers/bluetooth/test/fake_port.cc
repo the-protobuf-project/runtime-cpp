@@ -1,4 +1,4 @@
-// The port functions of port.h over the fake stack.
+/** @file link/drivers/bluetooth/test/fake_port.cc The port functions of port.h over the fake stack. @ingroup link_bluetooth */
 #include <string>
 
 #include "link/drivers/bluetooth/test/fake.h"

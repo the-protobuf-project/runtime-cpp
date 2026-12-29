@@ -1,8 +1,7 @@
-/**
- * @file events.c
+/** @file link/src/tpp/link/core/events/events.c
  * Events and counters: the only place that calls an application callback, each inside the in-callback guard (the SF_IN_CALLBACK flag), so receive,
  * tick and the like answer BAD_STATE from inside one. Also the pending-loss mark.
- */
+ * @ingroup link_events */
 #include "tpp/link/core/events/events.h"
 
 #include "tpp/link/core/mem.h"

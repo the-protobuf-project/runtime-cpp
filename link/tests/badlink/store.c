@@ -1,4 +1,4 @@
-/* Slot store of the bad link; see impl.h. */
+/** @file link/tests/badlink/store.c Slot store of the bad link; see impl.h. @ingroup link_tests */
 #include <stddef.h>
 
 #include "link/tests/badlink/impl.h"

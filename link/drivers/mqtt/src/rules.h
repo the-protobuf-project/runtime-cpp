@@ -1,8 +1,7 @@
-/**
- * @file rules.h
+/** @file link/drivers/mqtt/src/rules.h
  * The pure rules of the MQTT 5 binding (spec.md section 4.7 of the link repository): the topic name of a PUBLISH, the parse of a received topic name, the unit size U and the
  * in-flight limit N. No state, no port, no allocation; the 117 cases of vectors/pending/mqtt.linkvec run against these functions (vec_run). Results are TPP_LINK_OK or a negative code.
- */
+ * @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_RULES_H_
 #define TPP_LINK_DRIVERS_MQTT_RULES_H_
 

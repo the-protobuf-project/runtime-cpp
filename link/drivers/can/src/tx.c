@@ -1,7 +1,6 @@
-/**
- * @file tx.c
+/** @file link/drivers/can/src/tx.c
  * The sender of the ISO-TP engine (spec.md 4.8 Sender): an SF, or an FF and the CFs as the receiver's FC allows, with N_As, N_Bs, STmin, BS and WFTmax.
- */
+ * @ingroup link_can */
 #include <string.h>
 
 #include "link/drivers/can/isotp.h"

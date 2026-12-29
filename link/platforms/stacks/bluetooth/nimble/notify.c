@@ -1,4 +1,4 @@
-/* tpp_bt_port_notify and tpp_bt_port_disconnect: the application's task asks, the host does. */
+/** @file link/platforms/stacks/bluetooth/nimble/notify.c tpp_bt_port_notify and tpp_bt_port_disconnect: the application's task asks, the host does. @ingroup link_stacks */
 #include "link/platforms/stacks/bluetooth/nimble/state.h"
 
 int32_t tpp_bt_port_notify(tpp_bt_port *port, const uint8_t *unit, uint32_t len) {

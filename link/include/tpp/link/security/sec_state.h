@@ -1,10 +1,9 @@
-/**
- * @file sec_state.h
+/** @file link/include/tpp/link/security/sec_state.h
  * The state of Link's own protection in one link (docs/security.md section 7): what struct tpp_link holds in a build with TPP_LINK_SECURITY. Only state.h includes it.
  * One struct, no allocation: the application's pointers, the flags of the handshake, the counters and the replay window, and one union that holds the Noise
  * handshake until Split and the two cipher keys after it. The state block is the caller's memory (state.h), so the keys sit in it and are wiped by tpp_link_sec_clear.
  * WARNING: independent review needed (spec.md section 10).
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_SECURITY_SEC_STATE_H_
 #define TPP_LINK_SECURITY_SEC_STATE_H_
 

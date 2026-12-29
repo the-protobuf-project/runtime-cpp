@@ -1,4 +1,4 @@
-// The ledger of a soak run: everything the senders started and everything the receivers saw, and the checks of spec.md section 7.6.
+/** @file link/tests/soak/ledger.h The ledger of a soak run: everything the senders started and everything the receivers saw, and the checks of spec.md section 7.6. @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_LEDGER_H_
 #define TPP_HOST_SOAK_LEDGER_H_
 

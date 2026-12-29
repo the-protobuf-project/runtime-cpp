@@ -1,9 +1,8 @@
-/**
- * @file calls_in.h
+/** @file link/src/tpp/link/core/data/call/calls_in.h
  * Callee side of a call (spec.md sections 7.3 and 7.4, state machine 14.5): the table of served calls, handler delivery, reply, cancel and the
  * callee deadline. An entry is Reserved (REQUEST admitted, not delivered), Handling (delivered, the deadline runs) or Replying (a REPLY was
  * accepted into a transmit slot; the entry stays until its final ACK).
- */
+ * @ingroup link_call */
 #ifndef TPP_LINK_CORE_CALLS_IN_H_
 #define TPP_LINK_CORE_CALLS_IN_H_
 

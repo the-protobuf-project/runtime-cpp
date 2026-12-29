@@ -1,6 +1,6 @@
-/* The pico2w board, serial: tpp_link_serial_connect over "uart1" (GP4 transmit, GP5 receive: boards/pico2w/board_config.h) and the application loop of api.md section 7.1
+/** @file link/platforms/boards/pico2w/examples/serial/main.c The pico2w board, serial: tpp_link_serial_connect over "uart1" (GP4 transmit, GP5 receive: boards/pico2w/board_config.h) and the application loop of api.md section 7.1
    (step, then wait until the time that step gave back), in a FreeRTOS task of its own, because a link belongs to the task that waits for it. A build test: it compiles and
-   links for the Pico 2 W and has never run on a board. The memory is static; Link allocates nothing. */
+   links for the Pico 2 W and has never run on a board. The memory is static; Link allocates nothing. @ingroup link_boards */
 #include <stdint.h>
 #include <stdio.h>
 

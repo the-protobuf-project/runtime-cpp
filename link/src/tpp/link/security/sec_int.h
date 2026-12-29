@@ -1,7 +1,6 @@
-/**
- * @file sec_int.h
+/** @file link/src/tpp/link/security/sec_int.h
  * What the files of the security library share: the SECURE message queue, the Noise status mapping and the keys. Nothing outside security/ includes it.
- */
+ * @ingroup link_security */
 #ifndef TPP_LINK_SECURITY_SEC_INT_H_
 #define TPP_LINK_SECURITY_SEC_INT_H_
 

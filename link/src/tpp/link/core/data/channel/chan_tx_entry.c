@@ -1,10 +1,9 @@
-/**
- * @file chan_tx_entry.c
+/** @file link/src/tpp/link/core/data/channel/chan_tx_entry.c
  * Channel send, part six: dropping a message of streaming that is built from a call entry (the END and RGRANT of an issued call, the GRANT of a served call:
  * they need no transmit slot and take the channel's in-flight position like a CANCEL, spec.md sections 7.4 and 7.7; chan_tx.c queues them, tpp_link_chtx_queue_entry).
  * The kind of the one in flight is in spare[0] of the channel (0 for a CANCEL); a stream kind keeps its call id in sent_end and its limit in spare[1] from its
  * first packet on (strm_flush.c), so that a retransmission needs no entry and is the same bytes. With TPP_LINK_STREAMING 0 this file is empty.
- */
+ * @ingroup link_channel */
 #include "tpp/link/core/data/channel/chan_tx_int.h"
 #include "tpp/link/core/layout.h"
 

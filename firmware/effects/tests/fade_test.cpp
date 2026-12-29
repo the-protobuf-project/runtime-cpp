@@ -1,4 +1,4 @@
-// fade_test.cpp: the colours of a Fade at every millisecond: exact ends, no jump, a breath with no step that shows, and odd times.
+/** @file firmware/effects/tests/fade_test.cpp fade_test.cpp: the colours of a Fade at every millisecond: exact ends, no jump, a breath with no step that shows, and odd times. @ingroup fw_effects */
 #include <algorithm>
 #include <cstdlib>
 

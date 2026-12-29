@@ -1,11 +1,10 @@
-/**
- * @file strm.h
+/** @file link/src/tpp/link/core/data/stream/strm.h
  * Streaming calls (spec.md section 7.7), internal to the core: what the call tables, the channel sender, the receive path and the public
  * functions of streaming share. With TPP_LINK_STREAMING 0 every function here is an inline stand-in that does nothing, so the callers need no
  * #if and no code or byte of streaming is built. Implemented in strm_tab.c (the entries and their credit), strm_send.c (the sends and
  * consume), strm_rx.c (admission and delivery), strm_done.c (the end of a stream message, cancel, deadline, REPLY) and strm_flush.c (the messages
  * built from a call entry). The window of this side is kept.stream_window, the peer's is in session.peer_capabilities bits 7-4.
- */
+ * @ingroup link_stream */
 #ifndef TPP_LINK_CORE_STRM_H_
 #define TPP_LINK_CORE_STRM_H_
 

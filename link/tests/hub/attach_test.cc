@@ -1,4 +1,4 @@
-// Attaching services to the hub: the order does not matter, and every refusal is INVALID_ARGUMENT and changes nothing (generator.md section 12.13.3).
+/** @file link/tests/hub/attach_test.cc Attaching services to the hub: the order does not matter, and every refusal is INVALID_ARGUMENT and changes nothing (generator.md section 12.13.3). @ingroup link_tests */
 #include <algorithm>
 #include <cstddef>
 #include <cstring>

@@ -1,8 +1,7 @@
-/**
- * @file transport.h
+/** @file link/include/tpp/link/transport.h
  * The C transport description (api.md section 7): what a binding hands to the application loop.
  * Link never calls a transport; the application moves bytes between the two.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_LINK_TRANSPORT_H_
 #define TPP_LINK_LINK_TRANSPORT_H_
 

@@ -1,5 +1,5 @@
-// The real-time peer: "linkpeer 1, real-time profile" (docs/interop.md section 6). It owns its UDP socket, its monotonic clock and its send
-// loop; the orchestrator owns the traffic. Commands arrive on stdin, every event is printed at once on stdout.
+/** @file link/tests/interop/peer/rt/rt_peer.h The real-time peer: "linkpeer 1, real-time profile" (docs/interop.md section 6). It owns its UDP socket, its monotonic clock and its send
+ * loop; the orchestrator owns the traffic. Commands arrive on stdin, every event is printed at once on stdout. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_RT_PEER_H_
 #define TPP_HOST_INTEROP_RT_PEER_H_
 

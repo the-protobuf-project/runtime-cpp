@@ -1,7 +1,7 @@
-// One run of streaming calls over the bad link: a device that serves the three methods and an app that calls them, round after round, on a virtual clock,
-// until each direction has carried the target number of items. Every item is checked where it arrives: it must be the next one of its call, so a repeat, a
-// gap or a swap fails the run on the spot. A call that does not end with Ok must end with a status that the test names (Unavailable, DeadlineExceeded,
-// ResourceExhausted); none may be left open.
+/** @file link/tests/badlink/stream_sim.hpp One run of streaming calls over the bad link: a device that serves the three methods and an app that calls them, round after round, on a virtual clock,
+ * until each direction has carried the target number of items. Every item is checked where it arrives: it must be the next one of its call, so a repeat, a
+ * gap or a swap fails the run on the spot. A call that does not end with Ok must end with a status that the test names (Unavailable, DeadlineExceeded,
+ * ResourceExhausted); none may be left open. @ingroup link_tests */
 #ifndef TPP_TESTS_BADLINK_STREAM_SIM_HPP_
 #define TPP_TESTS_BADLINK_STREAM_SIM_HPP_
 

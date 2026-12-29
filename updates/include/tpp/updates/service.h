@@ -1,11 +1,10 @@
-/**
- * @file service.h
+/** @file updates/include/tpp/updates/service.h
  * The service glue of the updates capability: the generated device-side service tpp.updates.v1.Updates on a Link, over the device core (core.h). It serves the six unary calls,
  * the client stream UploadImage (the credit of the stream follows the flash write: an item is consumed when its chunk was written), the server stream ReplayUpdateAttempts,
  * and publishes the two topics (progress, event). The header names no type of Link: the hub and the link are passed as they are. The glue needs the generated files and
  * nanopb (docs/updates.md); the core does not. The glue is compiled against the generated files of the application's run (tpp_updates_service in updates/updates.bzl): with a product
  * service on the same link both services are generated in one run and the glue uses that run's table and ids. Everything is called from one thread of control, as the core and the link.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_SERVICE_H_
 #define TPP_UPDATES_SERVICE_H_
 

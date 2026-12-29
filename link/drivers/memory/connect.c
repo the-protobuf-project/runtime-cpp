@@ -1,4 +1,4 @@
-/* The factories of the memory driver; see connect.h. */
+/** @file link/drivers/memory/connect.c The factories of the memory driver; see connect.h. @ingroup link_memory */
 #include "link/drivers/memory/connect.h"
 
 #include <string.h>

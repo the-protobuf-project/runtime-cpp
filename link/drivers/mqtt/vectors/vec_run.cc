@@ -1,9 +1,8 @@
-/**
- * @file vec_run.cc
+/** @file link/drivers/mqtt/vectors/vec_run.cc
  * The runner of the function cases of mqtt.linkvec (docs/vectors.md of the link repository, "Function cases of the MQTT 5 binding"): reads the file given as the argument,
  * runs every function line against the rules of rules.h and prints FAIL lines and a total. Exit 0 when all pass, 1 when one fails, 2 for a usage or a file error.
  * Usage: vec_run FILE
- */
+ * @ingroup link_mqtt */
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

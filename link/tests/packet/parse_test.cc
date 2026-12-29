@@ -1,4 +1,4 @@
-// Parse of valid packets in their odd forms, the fragment room of section 6.1 (X6) and the 1024-byte transfer.
+/** @file link/tests/packet/parse_test.cc Parse of valid packets in their odd forms, the fragment room of section 6.1 (X6) and the 1024-byte transfer. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>
 #include <vector>

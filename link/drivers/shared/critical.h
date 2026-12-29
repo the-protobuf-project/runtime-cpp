@@ -1,5 +1,4 @@
-/**
- * @file critical.h
+/** @file link/drivers/shared/critical.h
  * The critical section of the hand-over queue (api.md section 7.1), for a CPU that has no lock-free 32-bit compare-and-swap (Cortex-M0 and M0+,
  * RISC-V without the A extension). On such a CPU handover.c and the flags of the Bluetooth sink guard their words with this section instead of
  * atomic instructions; on a CPU that has them nothing here is called and nothing needs to be supplied.
@@ -11,7 +10,7 @@
  *
  * The variant is chosen at compile time: TPP_LINK_LOCKED is 1 when __GCC_ATOMIC_INT_LOCK_FREE is not 2, and the build can force it with
  * -DTPP_LINK_HANDOVER_LOCK=1 (the Bazel setting //link/drivers/shared:lock does that on a computer, for the tests), or force the other with 0.
- */
+ * @ingroup link_shared */
 #ifndef TPP_LINK_DRIVERS_SHARED_CRITICAL_H_
 #define TPP_LINK_DRIVERS_SHARED_CRITICAL_H_
 

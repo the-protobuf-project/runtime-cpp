@@ -1,8 +1,7 @@
-/**
- * @file queue.h
+/** @file link/drivers/memory/queue.h
  * Internal: a ring of fixed-size unit slots in caller memory, used by the in-memory pair (one queue per direction).
  * Slot layout: a 4-byte length, then unit_max bytes. No allocation; every access is checked against the slot.
- */
+ * @ingroup link_memory */
 #ifndef TPP_HOST_PAIR_QUEUE_H_
 #define TPP_HOST_PAIR_QUEUE_H_
 

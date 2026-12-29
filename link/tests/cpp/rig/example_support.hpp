@@ -1,5 +1,5 @@
-// What api.md section 1.2 leaves out so that the example compiles: a board (the clock, the sleep) and a Ble transport. Nothing here is
-// part of the library; a real device writes its own.
+/** @file link/tests/cpp/rig/example_support.hpp What api.md section 1.2 leaves out so that the example compiles: a board (the clock, the sleep) and a Ble transport. Nothing here is
+ * part of the library; a real device writes its own. @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_EXAMPLE_SUPPORT_HPP_
 #define TPP_TESTS_CPP_EXAMPLE_SUPPORT_HPP_
 

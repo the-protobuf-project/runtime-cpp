@@ -1,4 +1,4 @@
-// PING and CLOSE on channel 0 (spec.md sections 5.5, 8.5, 8.7): my PING and its results, the answer to the peer's PING, CLOSE both ways.
+/** @file link/tests/setup/ping_test.cc PING and CLOSE on channel 0 (spec.md sections 5.5, 8.5, 8.7): my PING and its results, the answer to the peer's PING, CLOSE both ways. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 

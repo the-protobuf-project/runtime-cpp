@@ -1,5 +1,4 @@
-/**
- * @file driver.cc
+/** @file link/fuzz/common/driver.cc
  * Standalone driver for the fuzz targets, built with the host compiler and no libFuzzer. It calls the same
  * LLVMFuzzerTestOneInput entry point that libFuzzer calls, with seeded pseudo-random inputs (lengths 0..300) and with mutations
  * of the worked examples of spec.md section 16, for a number of seconds or iterations.
@@ -13,7 +12,7 @@
  * --hex runs one input (to replay a failure); --write-corpus writes the seed corpus of this target as files; with neither
  * --seconds nor --iterations it runs 10000 iterations. Built with TPP_FUZZ_STREAM it drives the stream target, with
  * TPP_FUZZ_REASSEMBLY the reassembly target (random bytes and mutated seeds are inputs of that target too), else the packet one.
- */
+ * @ingroup link_fuzz */
 #include <chrono>
 #include <dlfcn.h>
 

@@ -1,4 +1,4 @@
-/*
+/** @file link/platforms/stacks/bluetooth/zephyr/port.c
  * The Bluetooth port of Zephyr's host (api.md section 7.1; link/drivers/bluetooth/port.h): register, bind, error and the state shared by the other sources of this
  * folder. COMPILES ONLY (nRF52840 DK, Zephyr 4.5.1 headers): nothing of it has run on a radio or in QEMU. What only a radio can confirm (the hardware phase tests each):
  *  1. bt_gatt_notify_cb returns 0 when the host took the notification and calls func once when it was sent, from a thread (att.c: att_on_sent_cb); on an error it
@@ -19,7 +19,7 @@
  *     answers EALREADY, taken as success).
  *  8. encrypted: the permissions BT_GATT_PERM_*_ENCRYPT are set in services.c and compile, but pairing needs CONFIG_BT_SMP, which needs PSA crypto (mbedtls, not in
  *     this build): without it register answers UNSUPPORTED for encrypted. The SMP path was never configured, built or run.
- */
+ * @ingroup link_stacks */
 #include <errno.h>
 #include <stddef.h>
 

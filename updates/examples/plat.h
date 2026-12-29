@@ -1,7 +1,7 @@
-/* The fake platform of the example programs: the fakes of the tests (flash, store, boot, slot, crypto) with their state in a file, so that the device program can be stopped and started again
+/** @file updates/examples/plat.h The fake platform of the example programs: the fakes of the tests (flash, store, boot, slot, crypto) with their state in a file, so that the device program can be stopped and started again
    and find its flash, its journal and its bootloader as it left them. The file is kept as the device goes: the flash is a mapping of it and the state of the bootloader is committed after
    each call that changes it, so a program killed with SIGKILL at any moment leaves what a power cut at that moment would (the RAM of the core, the slot and the fakes is lost). It survives the
-   death of the process, not that of the computer. A fake: no real flash, no real bootloader, nothing is flashed. Test-only, like the fakes it holds. */
+   death of the process, not that of the computer. A fake: no real flash, no real bootloader, nothing is flashed. Test-only, like the fakes it holds. @ingroup updates_examples */
 #ifndef TPP_UPDATES_EXAMPLES_PLAT_H_
 #define TPP_UPDATES_EXAMPLES_PLAT_H_
 

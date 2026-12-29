@@ -1,10 +1,9 @@
-/**
- * @file events.h
+/** @file link/src/tpp/link/core/events/events.h
  * Events and counters. This is the only module that calls an application callback (on_message, on_request, on_event and every
  * on_result): it sets the in-callback flag around each call, so that receive, tick and the like answer BAD_STATE from inside one.
  * It also holds the pending-loss mark by which a module below the session asks for a session loss.
  * Every function returns TPP_LINK_OK (or a documented negative code); none looks at the state of the session.
- */
+ * @ingroup link_events */
 #ifndef TPP_LINK_CORE_EVENTS_H_
 #define TPP_LINK_CORE_EVENTS_H_
 

@@ -1,10 +1,9 @@
-/**
- * @file FreeRTOSConfig.h
+/** @file link/platforms/boards/pico2w/examples/config/FreeRTOSConfig.h
  * The kernel configuration of the build tests of the board pico2w (api.md section 7.1): upstream FreeRTOS-Kernel V11.3.3 with its RP2350_ARM_NTZ port (Cortex-M33,
  * no TrustZone), on ONE core: FreeRTOS runs on core 0, so the SDK's async context of the radio (async_context_freertos) needs no core affinity. A project may use both
  * cores (configNUMBER_OF_CORES 2 with configUSE_CORE_AFFINITY 1); Link needs only what the OS port needs (os.c): a 32-bit tick count, task notifications and
  * xTaskGetCurrentTaskHandle. Dynamic allocation (heap_4) is for the radio's tasks, queues and timers; Link allocates nothing. COMPILES ONLY.
- */
+ * @ingroup link_boards */
 #ifndef TPP_PICO2W_FREERTOSCONFIG_H_
 #define TPP_PICO2W_FREERTOSCONFIG_H_
 

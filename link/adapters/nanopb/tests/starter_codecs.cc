@@ -1,5 +1,5 @@
-// The C++ codec of one starter message over the adapter, as two functions that the application's code calls: the code that the size table of README.md measures
-// for C++ (-Os, no exceptions, no RTTI). With the generated Use the same CodecFor is instantiated by the service class instead.
+/** @file link/adapters/nanopb/tests/starter_codecs.cc The C++ codec of one starter message over the adapter, as two functions that the application's code calls: the code that the size table of README.md measures
+ * for C++ (-Os, no exceptions, no RTTI). With the generated Use the same CodecFor is instantiated by the service class instead. @ingroup link_nanopb */
 #include "acme/thermo/v1/thermo.pb.h"
 #include "tpp/link/nanopb.hpp"
 #include "vectors.h"

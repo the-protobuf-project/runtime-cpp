@@ -1,6 +1,6 @@
-// A clock that jumps forward, continued (forward_jump_test.cc): a call that waits for its reply, a stream whose credit is used, and a HELLO that waits for the peer.
-// The deadline of a call is a timer of both sides (spec.md section 7.4): a sleep shorter than it changes nothing, a longer one ends the call at the first entry
-// point after it, once, and the session stays open. Run with --test_output=all to read the table.
+/** @file link/tests/session/forward_jump_calls_test.cc A clock that jumps forward, continued (forward_jump_test.cc): a call that waits for its reply, a stream whose credit is used, and a HELLO that waits for the peer.
+ * The deadline of a call is a timer of both sides (spec.md section 7.4): a sleep shorter than it changes nothing, a longer one ends the call at the first entry
+ * point after it, once, and the session stays open. Run with --test_output=all to read the table. @ingroup link_tests */
 #include <cstdint>
 #include <vector>
 

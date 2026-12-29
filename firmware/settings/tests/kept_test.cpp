@@ -1,4 +1,4 @@
-// kept_test.cpp: a kept value over a power loss, a finger on a slider, a host that never stops, a value that is forgotten, and a flash that refuses.
+/** @file firmware/settings/tests/kept_test.cpp kept_test.cpp: a kept value over a power loss, a finger on a slider, a host that never stops, a value that is forgotten, and a flash that refuses. @ingroup fw_settings */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"

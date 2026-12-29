@@ -1,4 +1,4 @@
-// rgb.cpp: tpp_hw_rgb_write on the simulated chip: it remembers the last colour of each pin and logs every write in the order of the actions.
+/** @file firmware/hw/sim/src/rgb.cpp rgb.cpp: tpp_hw_rgb_write on the simulated chip: it remembers the last colour of each pin and logs every write in the order of the actions. @ingroup fw_hw */
 #include "state.hpp"
 
 namespace tpp::fw::sim {

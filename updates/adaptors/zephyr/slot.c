@@ -1,8 +1,7 @@
-/**
- * @file slot.c
+/** @file updates/adaptors/zephyr/slot.c
  * The slot table over flash_img.h and flash_map.h. NOT RUN (see tpp_updates_zephyr.h). The slot cannot resume. The slot that receives the image is the one that does not run
  * (the other of slot0_partition and slot1_partition); its trailer (MCUboot's status and swap info) is not part of the capacity.
- */
+ * @ingroup updates_adaptors */
 #include <errno.h>
 #include <string.h>
 

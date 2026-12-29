@@ -1,5 +1,4 @@
-/**
- * @file connect.h
+/** @file link/drivers/bluetooth/connect.h
  * The factories of the Bluetooth driver, peripheral role (api.md sections 1.4 and 7.1): connect starts the stack and advertises and owns the stack,
  * so closing the conn stops it; use borrows a stack that the application registered Link's service in (tpp_link_bluetooth_register) before it
  * started it, and never stops it, its advertising or its connection. Both fill a tpp_link_conn, the same type for every transport. The facts
@@ -11,7 +10,7 @@
  * connection: it reports DOWN and, when it has read the queue and the subscription still stands, UP again, so that Link starts a new session with a new nonce
  * and the central's Link follows (any other failure leaves use down until the central subscribes again). The nonce source is config->nonce, or the
  * board's (TPP_BOARD_NONCE). With the stub port (stub.c) both factories answer UNSUPPORTED and leave nothing behind.
- */
+ * @ingroup link_bluetooth */
 #ifndef TPP_LINK_BLUETOOTH_CONNECT_H_
 #define TPP_LINK_BLUETOOTH_CONNECT_H_
 

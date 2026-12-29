@@ -1,8 +1,7 @@
-/**
- * @file chan_tx_int.h
+/** @file link/src/tpp/link/core/data/channel/chan_tx_int.h
  * Internal to the channel send module: what chan_tx.c, chan_tx_build.c and chan_tx_ack.c share (starting a transfer, the retransmission
  * policy, how a message is cut into packets, the deadline field a REQUEST keeps). Nothing outside chan_tx*.c includes it.
- */
+ * @ingroup link_channel */
 #ifndef TPP_LINK_CORE_CHAN_TX_INT_H_
 #define TPP_LINK_CORE_CHAN_TX_INT_H_
 

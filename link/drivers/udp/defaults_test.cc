@@ -1,5 +1,5 @@
-// What the UDP factories do when the application says nothing: the nonce of the first handshake is the operating system's (and a source the
-// application gave is used as it is), and the local address is the wildcard, which the kernel resolves by the route to the peer.
+/** @file link/drivers/udp/defaults_test.cc What the UDP factories do when the application says nothing: the nonce of the first handshake is the operating system's (and a source the
+ * application gave is used as it is), and the local address is the wildcard, which the kernel resolves by the route to the peer. @ingroup link_udp */
 #include <unistd.h>
 
 #include <algorithm>

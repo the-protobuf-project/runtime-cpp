@@ -1,8 +1,8 @@
-// The thermometer app as an MQTT host for the measurement of link#22 (the Go harness of runtime-go, mqtt/stall_test.go, starts it as STALL_CHOST): it makes N calls of
-// SetInterval one after the other to the device "dev-001" over Link's own MQTT client, times each, and prints one line:
-//   ROW c++-host calls=N ok=1 p50=..ms p90=..ms p99=..ms max=..ms over100ms=K readings=R
-//   stall_host host BROKER:PORT N       (a further argument, as the harness gives for a trace, is ignored)
-// The device is the program of the harness (it publishes an acknowledged reading on a period and echoes the call). Exit status 0 when all N calls were answered.
+/** @file link/examples/stall/stall_host.cc The thermometer app as an MQTT host for the measurement of link#22 (the Go harness of runtime-go, mqtt/stall_test.go, starts it as STALL_CHOST): it makes N calls of
+ * SetInterval one after the other to the device "dev-001" over Link's own MQTT client, times each, and prints one line:
+ *   ROW c++-host calls=N ok=1 p50=..ms p90=..ms p99=..ms max=..ms over100ms=K readings=R
+ *   stall_host host BROKER:PORT N       (a further argument, as the harness gives for a trace, is ignored)
+ * The device is the program of the harness (it publishes an acknowledged reading on a period and echoes the call). Exit status 0 when all N calls were answered. @ingroup link_examples */
 #include <algorithm>
 #include <chrono>
 #include <cstdint>

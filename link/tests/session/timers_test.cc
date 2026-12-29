@@ -1,4 +1,4 @@
-// Timers, ack policy, busy delay and event helpers (spec.md sections 6.5, 7.3, 8.6, 14.1) as far as the core modules reach them.
+/** @file link/tests/session/timers_test.cc Timers, ack policy, busy delay and event helpers (spec.md sections 6.5, 7.3, 8.6, 14.1) as far as the core modules reach them. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

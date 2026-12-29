@@ -1,4 +1,4 @@
-// runner_check.cc: the steps that check: got, state, count, deadline. They read the core and never change it.
+/** @file link/tests/vectors/runner/runner_check.cc runner_check.cc: the steps that check: got, state, count, deadline. They read the core and never change it. @ingroup link_tests */
 #include <string>
 
 #include "link/tests/vectors/parser/bytes.h"

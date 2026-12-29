@@ -1,4 +1,4 @@
-// wiring.cpp: lookup and check of the wiring table.
+/** @file firmware/parts/src/wiring.cpp wiring.cpp: lookup and check of the wiring table. @ingroup fw_parts */
 #include "tpp/firmware/parts/wiring.hpp"
 
 #include <cstring>

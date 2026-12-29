@@ -1,5 +1,5 @@
-// The board nrf52840dk, Bluetooth, C++: bluetooth::Connect and the application loop of api.md section 7.1 (pump, then wait), and udp::Connect, which builds on this board
-// and answers Unsupported (it has no sockets port). It is a build test: it compiles and links for the nRF52840 DK and has never run on a board.
+/** @file link/platforms/boards/nrf52840dk/examples/bluetooth/src/main.cpp The board nrf52840dk, Bluetooth, C++: bluetooth::Connect and the application loop of api.md section 7.1 (pump, then wait), and udp::Connect, which builds on this board
+ * and answers Unsupported (it has no sockets port). It is a build test: it compiles and links for the nRF52840 DK and has never run on a board. @ingroup link_boards */
 #include <cstdint>
 
 #include <zephyr/kernel.h>

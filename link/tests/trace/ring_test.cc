@@ -1,5 +1,5 @@
-// The ring of tpp/link/trace_ring.h as the one consumer the C core ships (docs/tracing-hooks.md section 1, docs/tracing-tests.md T7 and T9): a full ring never waits for the consumer, it drops and
-// counts, the events carry numbers without a gap when nothing is lost, and what the ring dropped is the gap in the numbers of what it delivers.
+/** @file link/tests/trace/ring_test.cc The ring of tpp/link/trace_ring.h as the one consumer the C core ships (docs/tracing-hooks.md section 1, docs/tracing-tests.md T7 and T9): a full ring never waits for the consumer, it drops and
+ * counts, the events carry numbers without a gap when nothing is lost, and what the ring dropped is the gap in the numbers of what it delivers. @ingroup link_tests */
 #include <vector>
 
 #include "gtest/gtest.h"

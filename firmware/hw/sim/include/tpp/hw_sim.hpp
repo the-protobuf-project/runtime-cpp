@@ -1,7 +1,7 @@
-// hw_sim.hpp: the simulated chip behind tpp/hw.h, for tests on a computer: pins with their levels and a log of every action, a reset reason and a retained block that
-// the test sets, a watchdog that the test can let expire, and a restart that the test sees. The functions of tpp/hw.h are defined in hw/sim; this header is how a test
-// looks at the chip and acts as the world around it. No heap, no clock (time belongs to the test), one chip per program, no thread safety except that
-// set_input may run on another thread than the code under test only when the test says so.
+/** @file firmware/hw/sim/include/tpp/hw_sim.hpp hw_sim.hpp: the simulated chip behind tpp/hw.h, for tests on a computer: pins with their levels and a log of every action, a reset reason and a retained block that
+ * the test sets, a watchdog that the test can let expire, and a restart that the test sees. The functions of tpp/hw.h are defined in hw/sim; this header is how a test
+ * looks at the chip and acts as the world around it. No heap, no clock (time belongs to the test), one chip per program, no thread safety except that
+ * set_input may run on another thread than the code under test only when the test says so. @ingroup fw_hw */
 #ifndef TPP_HW_SIM_HPP_
 #define TPP_HW_SIM_HPP_
 

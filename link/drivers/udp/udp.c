@@ -1,5 +1,5 @@
-/* Non-blocking UDP transport to one peer; see udp.h. One source for every stack: the build names the header of the sockets port (TPP_SOCKETS_H, api.md
-   section 7.1: stacks/sockets/posix.h or lwip.h), which gives the tpp_sock_* calls and the TPP_SOCK_* errno names, and this file uses nothing else of the system. */
+/** @file link/drivers/udp/udp.c Non-blocking UDP transport to one peer; see udp.h. One source for every stack: the build names the header of the sockets port (TPP_SOCKETS_H, api.md
+   section 7.1: stacks/sockets/posix.h or lwip.h), which gives the tpp_sock_* calls and the TPP_SOCK_* errno names, and this file uses nothing else of the system. @ingroup link_udp */
 #include TPP_SOCKETS_H
 
 #include <string.h>

@@ -1,4 +1,4 @@
-// parser_lines.cc: the lines inside a block (ref, link, ignore, steps), the tokens of a line and reading a file.
+/** @file link/tests/vectors/parser/parser_lines.cc parser_lines.cc: the lines inside a block (ref, link, ignore, steps), the tokens of a line and reading a file. @ingroup link_tests */
 #include <cstdio>
 
 #include "link/tests/vectors/harness/links.h"

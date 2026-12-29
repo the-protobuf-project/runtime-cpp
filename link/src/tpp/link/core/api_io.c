@@ -1,9 +1,8 @@
-/**
- * @file api_io.c
+/** @file link/src/tpp/link/core/api_io.c
  * Public entry points of the three loops (transport events, set_mtu, receive, tick, poll_send): the argument and ABI checks are done here;
  * the work is delegated to the module that owns it. Every one of them first runs the timers that are due (spec.md section 1): that is done once,
  * by tpp_link_api_enter (api_cfg.c), for these and for the entry points of api_msg.c.
- */
+ * @ingroup link_core */
 #include <stddef.h>
 
 #include "tpp/link.h"

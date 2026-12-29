@@ -1,4 +1,4 @@
-// settings_wire.cpp: reading and writing the fields of the record of the settings. Every length is checked: the bytes come from flash.
+/** @file firmware/settings/src/settings_wire.cpp settings_wire.cpp: reading and writing the fields of the record of the settings. Every length is checked: the bytes come from flash. @ingroup fw_settings */
 #include "settings_wire.hpp"
 
 #include <cstring>

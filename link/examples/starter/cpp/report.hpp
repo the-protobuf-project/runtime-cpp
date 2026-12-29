@@ -1,5 +1,5 @@
-// What the starter's programs say, as the lines of the transcript that the tests read ("device: ..."), the same lines as ../report.c: the hook of the device's notes and the
-// application's own event hook. They print with printf, so they are for a computer and for a board with a console; the device itself prints nothing.
+/** @file link/examples/starter/cpp/report.hpp What the starter's programs say, as the lines of the transcript that the tests read ("device: ..."), the same lines as ../report.c: the hook of the device's notes and the
+ * application's own event hook. They print with printf, so they are for a computer and for a board with a console; the device itself prints nothing. @ingroup link_examples */
 #ifndef STARTER_CPP_REPORT_HPP_
 #define STARTER_CPP_REPORT_HPP_
 

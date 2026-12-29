@@ -1,9 +1,8 @@
-/**
- * @file hooks.h
+/** @file link/drivers/bluetooth/hooks.h
  * The three hooks that the Bluetooth binding gives to the conn layer (link/drivers/conn/conn.h, tpp_link_conn_hooks): events, wait and wake. The
  * functions are public so that a test can call them on the slot of a conn; an application never does, tpp_link_conn_step does.
  * The binding's transport operations (send, receive) are in the conn's ops.
- */
+ * @ingroup link_bluetooth */
 #ifndef TPP_LINK_DRIVERS_BLUETOOTH_HOOKS_H_
 #define TPP_LINK_DRIVERS_BLUETOOTH_HOOKS_H_
 

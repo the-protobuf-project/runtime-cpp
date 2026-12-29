@@ -1,8 +1,7 @@
-/**
- * @file hand.c
+/** @file link/drivers/can/src/hand.c
  * The hand-over of the CAN driver (spec.md 4.8, Receiver): H slots of one unit each hold the complete units that wait for Link, oldest first; a reception is assembled in
  * the next free slot, so a unit is never copied before Link takes it. The length of each slot follows the slots in the caller's buffer. No allocation.
- */
+ * @ingroup link_can */
 #include <string.h>
 
 #include "link/drivers/can/src/engine.h"

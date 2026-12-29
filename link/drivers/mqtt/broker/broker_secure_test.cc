@@ -1,6 +1,6 @@
-// A protected session through a real broker (docs/security.md, spec.md 10): the payload of every PUBLISH on the device's leg is sealed, so that the relay between the device and the
-// broker, which keeps every byte that crosses it, never sees a byte of the secret; a session that is not protected, run first as the control, shows it. A build without
-// --//link:security=true runs the control only and says so.
+/** @file link/drivers/mqtt/broker/broker_secure_test.cc A protected session through a real broker (docs/security.md, spec.md 10): the payload of every PUBLISH on the device's leg is sealed, so that the relay between the device and the
+ * broker, which keeps every byte that crosses it, never sees a byte of the secret; a session that is not protected, run first as the control, shows it. A build without
+ * --//link:security=true runs the control only and says so. @ingroup link_mqtt */
 #include <cstring>
 #include <string>
 

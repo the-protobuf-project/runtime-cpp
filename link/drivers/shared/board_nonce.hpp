@@ -1,8 +1,7 @@
-/**
- * @file board_nonce.hpp
+/** @file link/drivers/shared/board_nonce.hpp
  * The nonce source of the board for the C++ factories (udp.hpp, serial.hpp, memory.hpp): TPP_BOARD_NONCE of the board's board.h, with
  * the type of detail::Make's fallback. A board whose TPP_BOARD_NONCE is NULL gives no fallback. The conn layer never names it.
- */
+ * @ingroup link_shared */
 #ifndef TPP_LINK_DRIVERS_SHARED_BOARD_NONCE_HPP_
 #define TPP_LINK_DRIVERS_SHARED_BOARD_NONCE_HPP_
 

@@ -1,7 +1,6 @@
-/**
- * @file base_core.hpp
+/** @file link/include/tpp/link/cpp/base_core.hpp
  * The members of LinkBase that are not templates: start, the entry points, the handler table and the C callbacks (api.md section 5.1).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_CORE_HPP_
 #define TPP_LINK_CPP_BASE_CORE_HPP_
 

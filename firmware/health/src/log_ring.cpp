@@ -1,4 +1,4 @@
-// log_ring.cpp: the ring of log lines.
+/** @file firmware/health/src/log_ring.cpp log_ring.cpp: the ring of log lines. @ingroup fw_health */
 #include "tpp/firmware/health/log_ring.hpp"
 
 namespace tpp::fw {

@@ -1,4 +1,4 @@
-// alarms_test.cpp: the alarm table and the alarms of the runner: once, every, cancel, a full table, a handler that sets or cancels, and the time the round says to come back.
+/** @file firmware/core/tests/alarms_test.cpp alarms_test.cpp: the alarm table and the alarms of the runner: once, every, cancel, a full table, a handler that sets or cancels, and the time the round says to come back. @ingroup fw_core */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"

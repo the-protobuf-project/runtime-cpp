@@ -1,4 +1,4 @@
-/* The lines of report.h. */
+/** @file link/examples/starter/report.c The lines of report.h. @ingroup link_examples */
 #include "report.h"
 
 #include <inttypes.h>

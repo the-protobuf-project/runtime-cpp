@@ -1,4 +1,4 @@
-// CheckFrame and CheckContent: the COBS decoder, the canonical encoder and the CRC against reference versions.
+/** @file link/fuzz/stream/cobs_check.cc CheckFrame and CheckContent: the COBS decoder, the canonical encoder and the CRC against reference versions. @ingroup link_fuzz */
 #include <algorithm>
 #include <cstring>
 

@@ -1,4 +1,4 @@
-// colour_wheel_test.cpp: FromHsv over the whole circle: the six corners, smooth ways between them, the same strength everywhere, white, the lowest levels, and numbers out of range.
+/** @file firmware/parts/tests/colour_wheel_test.cpp colour_wheel_test.cpp: FromHsv over the whole circle: the six corners, smooth ways between them, the same strength everywhere, white, the lowest levels, and numbers out of range. @ingroup fw_parts */
 #include <algorithm>
 #include <cstdlib>
 

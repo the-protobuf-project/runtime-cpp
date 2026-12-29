@@ -1,4 +1,4 @@
-/* The minimal MQTT 5 client over the sockets port: the table of the client port (mqtt.h) and the state behind it; see client.h and docs/mqtt.md section 4. */
+/** @file link/platforms/stacks/mqtt/client/client.c The minimal MQTT 5 client over the sockets port: the table of the client port (mqtt.h) and the state behind it; see client.h and docs/mqtt.md section 4. @ingroup link_stacks */
 #include <limits.h>
 #include <stddef.h>
 #include <string.h>

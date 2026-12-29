@@ -1,4 +1,4 @@
-// The seed inputs of the MQTT target: every packet the codec knows, each behind the byte that chooses its check.
+/** @file link/fuzz/mqtt/mqtt_seeds.cc The seed inputs of the MQTT target: every packet the codec knows, each behind the byte that chooses its check. @ingroup link_fuzz */
 #include <algorithm>
 
 #include "link/fuzz/mqtt/mqtt_check.h"

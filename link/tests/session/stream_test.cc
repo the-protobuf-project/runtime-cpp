@@ -1,4 +1,4 @@
-// The stream binding (spec.md section 4.4): deframing in any chunking, frame limits, the extra 00, and the in-place framing of sent units.
+/** @file link/tests/session/stream_test.cc The stream binding (spec.md section 4.4): deframing in any chunking, frame limits, the extra 00, and the in-place framing of sent units. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>
 #include <cstring>

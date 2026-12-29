@@ -1,11 +1,10 @@
-/**
- * @file mqtt.h
+/** @file link/platforms/stacks/mqtt/mqtt.h
  * The MQTT client port (api.md section 7.3; spec.md section 4.7 of the link repository; docs/mqtt.md): the one small interface between the MQTT driver and a client of MQTT 5.0.
  * It is a table of functions that the application gives to the driver, so that it can wire the client it has: stacks/mqtt/client is a minimal client of our own over the sockets
  * port, stacks/mqtt/esp-idf and stacks/mqtt/zephyr are source only (NOT RUN). The calls never block (wait aside), never call into Link and keep no global. Results are
  * TPP_LINK_OK or a negative TPP_LINK_E_*. What 4.7 fixes is not a parameter: Clean Start 1, no Session Expiry Interval, no will, Topic Alias Maximum 0, QoS 1, RETAIN 0, no
  * properties in a PUBLISH, subscriptions with No Local 1, Retain As Published 0 and Retain Handling 2 and no identifier, no outbox, no offline queue.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_MQTT_MQTT_H_
 #define TPP_LINK_PLATFORMS_STACKS_MQTT_MQTT_H_
 

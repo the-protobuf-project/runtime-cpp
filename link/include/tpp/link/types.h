@@ -1,9 +1,8 @@
-/**
- * @file types.h
+/** @file link/include/tpp/link/types.h
  * Link public structs (api.md sections 2 and 3). Every struct starts with struct_size and abi_version,
  * has no implicit padding on 32-bit and 64-bit targets, and only ever grows by appended pairs of uint32_t.
  * Included by tpp/link.h.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_LINK_TYPES_H_
 #define TPP_LINK_LINK_TYPES_H_
 

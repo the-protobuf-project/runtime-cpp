@@ -1,9 +1,8 @@
-/**
- * @file crypto.h
+/** @file updates/include/tpp/updates/crypto.h
  * The digest and the signature check of the updates capability, through the application's crypto (docs/updates/platform-app.md section 2).
  * The core writes no cryptography and holds no key: a key belongs to the application, which gives the key_id of the manifest a meaning. Link's own interface
  * (tpp_link_crypto) has a one-shot SHA-256 and no signature, and a 1 MiB image cannot be hashed in one call, so this table is the capability's own.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_CRYPTO_H_
 #define TPP_UPDATES_CRYPTO_H_
 

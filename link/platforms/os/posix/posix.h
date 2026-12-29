@@ -1,8 +1,7 @@
-/**
- * @file posix.h
+/** @file link/platforms/os/posix/posix.h
  * What the posix port offers beyond os.h: the descriptor of a signal, so that a loop can poll it together with its own descriptors
  * (sockets, a tty). Only for code that is built for a posix system, such as the drivers of a computer.
- */
+ * @ingroup link_os */
 #ifndef TPP_LINK_PLATFORMS_OS_POSIX_POSIX_H_
 #define TPP_LINK_PLATFORMS_OS_POSIX_POSIX_H_
 

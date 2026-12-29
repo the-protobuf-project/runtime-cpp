@@ -1,4 +1,4 @@
-/** @file app_c_parts_owner.h The C half of app_c_parts_test: a lamp whose knob sets the brightness and whose button switches it, as an owner writes it in C11. */
+/** @file firmware/app/tests/app_c_parts_owner.h The C half of app_c_parts_test: a lamp whose knob sets the brightness and whose button switches it, as an owner writes it in C11. @ingroup fw_app */
 #ifndef TPP_FIRMWARE_TESTS_APP_C_PARTS_OWNER_H_
 #define TPP_FIRMWARE_TESTS_APP_C_PARTS_OWNER_H_
 

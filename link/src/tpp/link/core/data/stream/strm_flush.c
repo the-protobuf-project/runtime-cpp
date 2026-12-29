@@ -1,8 +1,7 @@
-/**
- * @file strm_flush.c
+/** @file link/src/tpp/link/core/data/stream/strm_flush.c
  * Streaming calls, part five: the messages built from a call entry (spec.md sections 7.4 and 7.7). A grant that is pending and an END that waits take
  * the channel's in-flight position when it is free: the grants first, then the END (a CANCEL has had its turn). The first packet of one reads the entry.
- */
+ * @ingroup link_stream */
 #include "tpp/link/core/data/stream/strm_int.h"
 
 #if TPP_LINK_STREAMING

@@ -1,4 +1,4 @@
-/* Connect only: start the host and advertise, and stop. A port that is only bound (Use) never calls these: the application owns the host and its advertising. */
+/** @file link/platforms/stacks/bluetooth/zephyr/start.c Connect only: start the host and advertise, and stop. A port that is only bound (Use) never calls these: the application owns the host and its advertising. @ingroup link_stacks */
 #include <errno.h>
 #include <string.h>
 

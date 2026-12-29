@@ -1,8 +1,7 @@
-/**
- * @file closure.hpp
+/** @file link/include/tpp/link/cpp/closure.hpp
  * Closure: a fixed-size store for a trivially copyable callable (a lambda that captures a few pointers, or a function pointer), and the
  * fixed table entries built from it (api.md section 5.1: no std::function, no heap; the size is checked at compile time).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_CLOSURE_HPP_
 #define TPP_LINK_CPP_CLOSURE_HPP_
 

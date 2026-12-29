@@ -1,10 +1,9 @@
-/**
- * @file run.h
+/** @file updates/include/tpp/updates/run.h
  * The update procedure of the host, above the calls of host.h: tracking.md section 4 as code. Every pass of the loop begins with the two reads of the device (the status, and the
  * history when the latest attempt is not the updater's), then does the one step that the device's state asks for: offer, upload from the offset THE DEVICE reports, apply, confirm,
  * revert. A step that lost its answer is simply done again after the next read (service.md section 5), so a lost request, a lost reply, a session cut at any unit and a restart of
  * the device all lead to the same end. Every change of the record of the attempt goes to the sink of the application (tracking.md section 2). The first code has no store of its own.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_RUN_H_
 #define TPP_UPDATES_RUN_H_
 

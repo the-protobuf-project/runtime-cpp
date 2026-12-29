@@ -1,4 +1,4 @@
-// What a trace hook saw: the events as they came, and a way to read each as the line of the Go and Kotlin tests (code, side, channel, kind, call id, seq, status, size, aux).
+/** @file link/tests/trace/log.h What a trace hook saw: the events as they came, and a way to read each as the line of the Go and Kotlin tests (code, side, channel, kind, call id, seq, status, size, aux). @ingroup link_tests */
 #ifndef TPP_TESTS_TRACE_LOG_H_
 #define TPP_TESTS_TRACE_LOG_H_
 

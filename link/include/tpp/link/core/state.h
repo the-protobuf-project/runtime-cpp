@@ -1,12 +1,11 @@
-/**
- * @file state.h
+/** @file link/include/tpp/link/core/state.h
  * The internal state of one link: one block of caller memory, laid out as
  *   [struct tpp_link][channels][rx slots][tx slots][issued calls][served calls]
  *   [ch0 rx buffer, 64][ch0 tx buffer, 64][rx buffers][tx buffers][stream frame buffer]
  * struct tpp_link holds the session, the kept configuration, the stream decoder, (TPP_LINK_COUNTERS) the counters and (TPP_LINK_SECURITY) the state of Link's own protection.
  * Slot 0 of the rx and tx slot arrays belongs to channel 0; slots 1..n are the pool of channels 1..15 (spec.md section 6.2).
  * Timers are uint32_t milliseconds (wrapping; every timer is below 2^31 ms). Offsets of the arrays: layout.h.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_CORE_STATE_H_
 #define TPP_LINK_CORE_STATE_H_
 

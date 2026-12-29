@@ -1,4 +1,4 @@
-/* The UART port over the Pico SDK's UART (hardware_uart); the interface is stacks/uart/uart.h, the decisions are noted where they are taken. See io.c and dev.c.
+/** @file link/platforms/stacks/uart/pico/pico_uart.c The UART port over the Pico SDK's UART (hardware_uart); the interface is stacks/uart/uart.h, the decisions are noted where they are taken. See io.c and dev.c.
  *
  * COMPILES ONLY: nothing of this port has run on a board. What only a board can confirm:
  *  1. uart_init, then uart_set_irqs_enabled with RX on, gives an interrupt for four bytes in the FIFO or for the receive timeout (32 bit periods of silence), as the
@@ -11,7 +11,7 @@
  *  4. wait belongs to the task that called open or adopt (its task notification is the signal, as in os.c); another task gets IO. An adopted UART has no
  *     interrupt of ours, so wait looks at its FIFO every TPP_PICO_UART_POLL_MS: with a 32-byte FIFO the application must keep the line slow enough or read often.
  *  5. The application's own stdio on uart0 is the application's business: the default table lists uart1 only, and open refuses a UART that is enabled already.
- */
+ * @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 

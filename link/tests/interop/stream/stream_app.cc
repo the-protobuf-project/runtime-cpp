@@ -1,4 +1,4 @@
-// The application of the streaming run; see stream_app.h and docs/interop.md section 8.5.
+/** @file link/tests/interop/stream/stream_app.cc The application of the streaming run; see stream_app.h and docs/interop.md section 8.5. @ingroup link_tests */
 #include "link/tests/interop/stream/stream_app.h"
 
 #include "link/tests/interop/peer/lp.h"

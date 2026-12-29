@@ -1,4 +1,4 @@
-// Peers that must not open (the README of this folder, "Protected peers"): protected peers with different keys, and a protected peer against one that is not; see script.h.
+/** @file link/tests/interop/scenarios/scenarios_sec.cc Peers that must not open (the README of this folder, "Protected peers"): protected peers with different keys, and a protected peer against one that is not; see script.h. @ingroup link_tests */
 #include <string>
 
 #include "link/tests/interop/rig/script.h"

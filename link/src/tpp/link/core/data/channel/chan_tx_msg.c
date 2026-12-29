@@ -1,9 +1,8 @@
-/**
- * @file chan_tx_msg.c
+/** @file link/src/tpp/link/core/data/channel/chan_tx_msg.c
  * Channel send, part four: the message a channel is sending as the packet builder sees it, and how it is cut into packets (spec.md
  * section 6.1): the header size, the payload of a packet at an offset, loading a message from its transmit slot or call entry, and
  * writing one packet.
- */
+ * @ingroup link_channel */
 #include "tpp/link/core/data/call/calls_out.h"
 #include "tpp/link/core/data/channel/chan_tx_int.h"
 #include "tpp/link/core/layout.h"

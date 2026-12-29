@@ -1,4 +1,4 @@
-/* The pure rules of the MQTT 5 binding; see rules.h. */
+/** @file link/drivers/mqtt/src/rules.c The pure rules of the MQTT 5 binding; see rules.h. @ingroup link_mqtt */
 #include "link/drivers/mqtt/src/rules.h"
 
 #include <stddef.h>

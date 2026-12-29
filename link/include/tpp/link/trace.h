@@ -1,10 +1,9 @@
-/**
- * @file trace.h
+/** @file link/include/tpp/link/trace.h
  * Call tracing (docs/tracing.md, tracing-events.md, tracing-hooks.md): the event that the core gives to config.on_trace, its codes and the groups of the mask. Nothing in an
  * event is a pointer to data of the core, a payload byte or a key. The numbers are those of the Kotlin and Go runtimes (TraceCode, trace.Code) and never change.
  * The core calls the hook only when it was built with TPP_LINK_TRACE 1 (--//link:trace=true, -DTPP_LINK_TRACE=ON); otherwise the fields of the config are ignored.
  * Included by tpp/link/types.h.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_LINK_TRACE_H_
 #define TPP_LINK_LINK_TRACE_H_
 

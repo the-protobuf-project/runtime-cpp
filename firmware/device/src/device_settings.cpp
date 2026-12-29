@@ -1,4 +1,4 @@
-// device_settings.cpp: the commands on settings, and the events of a change and of a store that fails. A value is never written to the log: it could be a secret, or become one.
+/** @file firmware/device/src/device_settings.cpp device_settings.cpp: the commands on settings, and the events of a change and of a store that fails. A value is never written to the log: it could be a secret, or become one. @ingroup fw_device */
 #include <algorithm>
 
 #include "device_rules.hpp"

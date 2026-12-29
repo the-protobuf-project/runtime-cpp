@@ -1,5 +1,5 @@
-// The handler table of LinkBase (generator.md 12.13.3): a second serve of an id is refused and keeps the first, a second subscriber of a topic replaces the first,
-// retire costs one entry once, reserve is all or nothing and an id it holds answers NoHandler until a handler takes it, and the link knows the numbers of its Config.
+/** @file link/tests/cpp/api/table_test.cc The handler table of LinkBase (generator.md 12.13.3): a second serve of an id is refused and keeps the first, a second subscriber of a topic replaces the first,
+ * retire costs one entry once, reserve is all or nothing and an id it holds answers NoHandler until a handler takes it, and the link knows the numbers of its Config. @ingroup link_tests */
 #include "link/tests/support/features.h"
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/cpp/rig/stream_rig.hpp"

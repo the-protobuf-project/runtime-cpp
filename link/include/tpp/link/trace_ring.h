@@ -1,11 +1,10 @@
-/**
- * @file trace_ring.h
+/** @file link/include/tpp/link/trace_ring.h
  * A fixed ring of trace events (docs/tracing-hooks.md section 1): the one consumer that the C core ships, for a device that sends its events out later (to a phone, over a topic).
  * The storage is the caller's, the ring never allocates and has no lock, and the hook of a link is tpp_link_trace_ring_put with the ring as trace_user.
  * The ring is for one thread: the hook that puts and the code that takes run in the thread that owns the link, one after the other (a call of take from inside an entry point is a
  * call from the hook's own thread and is fine; a take from another thread is not). The ring never waits: when it is full it drops, and it counts what it dropped.
  * Include after "tpp/link.h". Every function is static inline; nothing is linked.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_LINK_TRACE_RING_H_
 #define TPP_LINK_LINK_TRACE_RING_H_
 

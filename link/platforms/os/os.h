@@ -1,9 +1,8 @@
-/**
- * @file os.h
+/** @file link/platforms/os/os.h
  * The operating system port of the platform layer (api.md section 7.1): a clock and a signal, nothing else. One source per OS
  * (os/posix/os.c, os/freertos/os.c), chosen by the build; there is no table of function pointers. The signal is how a task sleeps
  * until bytes may be there or a time has come, and how another task or an interrupt wakes it. All state is caller storage.
- */
+ * @ingroup link_os */
 #ifndef TPP_LINK_PLATFORMS_OS_OS_H_
 #define TPP_LINK_PLATFORMS_OS_OS_H_
 

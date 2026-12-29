@@ -1,4 +1,4 @@
-// app_c.cpp: tpp/firmware/app/app.h over the C++ library. Each function checks its pointers and calls the library; no behaviour is added here.
+/** @file firmware/app/src/app_c.cpp app_c.cpp: tpp/firmware/app/app.h over the C++ library. Each function checks its pointers and calls the library; no behaviour is added here. @ingroup fw_app */
 #include "tpp/firmware/app/app_c.hpp"
 
 /// The functions of one kind of LED, called with the part.

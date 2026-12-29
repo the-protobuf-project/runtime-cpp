@@ -1,4 +1,4 @@
-/* The connection to the broker: the attempts, the CONNACK, the SUBSCRIBEs, transport up and down (spec.md 4.7 "Transport up and down"); see net.h and docs/mqtt.md section 3. */
+/** @file link/drivers/mqtt/src/net.c The connection to the broker: the attempts, the CONNACK, the SUBSCRIBEs, transport up and down (spec.md 4.7 "Transport up and down"); see net.h and docs/mqtt.md section 3. @ingroup link_mqtt */
 #include <stddef.h>
 #include <string.h>
 

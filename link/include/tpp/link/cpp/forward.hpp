@@ -1,7 +1,6 @@
-/**
- * @file forward.hpp
+/** @file link/include/tpp/link/cpp/forward.hpp
  * Forward declarations of the classes and templates of the C++ layer that LinkBase names before they are defined (call.hpp, stream_call.hpp), so base.hpp stays short.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_FORWARD_HPP_
 #define TPP_LINK_CPP_FORWARD_HPP_
 

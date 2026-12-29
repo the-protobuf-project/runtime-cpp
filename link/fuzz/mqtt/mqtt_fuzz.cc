@@ -1,4 +1,4 @@
-// The libFuzzer entry point of the MQTT 5 codec (see mqtt_check.h).
+/** @file link/fuzz/mqtt/mqtt_fuzz.cc The libFuzzer entry point of the MQTT 5 codec (see mqtt_check.h). @ingroup link_fuzz */
 #include <cstddef>
 #include <cstdint>
 

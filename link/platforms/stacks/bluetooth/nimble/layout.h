@@ -1,9 +1,8 @@
-/**
- * @file layout.h
+/** @file link/platforms/stacks/bluetooth/nimble/layout.h
  * The parts of the NimBLE port that need no NimBLE (api.md section 7.1), so that a computer can test them: the meaning of the codes that NimBLE's calls return.
  * The bytes of the advertising data, the UUIDs and the arithmetic of the MTU are the Bluetooth driver's (link/drivers/bluetooth/layout.h), which this header includes.
  * Plain functions of their arguments: no state, no allocation, no call into the stack.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_BLUETOOTH_NIMBLE_LAYOUT_H_
 #define TPP_LINK_PLATFORMS_STACKS_BLUETOOTH_NIMBLE_LAYOUT_H_
 

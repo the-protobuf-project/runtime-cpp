@@ -1,4 +1,4 @@
-/* The wait and the wake of the memory driver (api.md section 7.2); see wait.h. The only file of the driver that needs an OS port. */
+/** @file link/drivers/memory/wait.c The wait and the wake of the memory driver (api.md section 7.2); see wait.h. The only file of the driver that needs an OS port. @ingroup link_memory */
 #include "link/drivers/memory/wait.h"
 
 #include <stddef.h>

@@ -1,4 +1,4 @@
-/* The machine mps2-an385: UART0 (CMSDK), timer 0 (CMSDK, interrupt 8), the NVIC and semihosting. See board.h. */
+/** @file link/platforms/os/freertos/qemu/board.c The machine mps2-an385: UART0 (CMSDK), timer 0 (CMSDK, interrupt 8), the NVIC and semihosting. See board.h. @ingroup link_os */
 #include "board.h"
 
 #include "FreeRTOS.h"

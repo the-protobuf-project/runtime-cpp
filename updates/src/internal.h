@@ -1,4 +1,4 @@
-/* Internal to the core: the state of the device and the functions that its source files share. Not a public interface. */
+/** @file updates/src/internal.h Internal to the core: the state of the device and the functions that its source files share. Not a public interface. @ingroup updates_core */
 #ifndef TPP_UPDATES_SRC_INTERNAL_H_
 #define TPP_UPDATES_SRC_INTERNAL_H_
 

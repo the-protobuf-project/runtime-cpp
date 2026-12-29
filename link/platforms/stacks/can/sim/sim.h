@@ -1,10 +1,9 @@
-/**
- * @file sim.h
+/** @file link/platforms/stacks/can/sim/sim.h
  * The simulated CAN bus (api.md section 7.4, "The simulated bus"): for tests only, nothing of the system. Several nodes, each a tpp_can port (sim_port.c implements the port
  * functions of can.h over it), arbitration by identifier, the ACK slot, the error counts and states, a receive queue of q frames that overruns, loss, corruption, bus-off with
  * automatic or manual recovery. The time is virtual: the test calls tpp_can_sim_run with the time of the step it is about to run. A bus has bits (an estimate, no stuff bits) and
  * the ids of the frames it carried, so a test can compare the time of a unit with the table of spec.md 4.8. Not for a product; no allocation, no global.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_CAN_SIM_SIM_H_
 #define TPP_LINK_PLATFORMS_STACKS_CAN_SIM_SIM_H_
 

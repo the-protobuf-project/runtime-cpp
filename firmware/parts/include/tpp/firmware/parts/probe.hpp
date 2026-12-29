@@ -1,4 +1,4 @@
-// probe.hpp: a name and a way to ask one part whether its last hardware call worked, for a service that reports faulty parts. The parts themselves know nothing of it.
+/** @file firmware/parts/include/tpp/firmware/parts/probe.hpp probe.hpp: a name and a way to ask one part whether its last hardware call worked, for a service that reports faulty parts. The parts themselves know nothing of it. @ingroup fw_parts */
 #ifndef TPP_FIRMWARE_PROBE_HPP_
 #define TPP_FIRMWARE_PROBE_HPP_
 

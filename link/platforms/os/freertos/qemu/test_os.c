@@ -1,4 +1,4 @@
-/* The OS port on the kernel: a wait ends at its tick, a wake from a task or an interrupt ends it, a wake that came first is kept. */
+/** @file link/platforms/os/freertos/qemu/test_os.c The OS port on the kernel: a wait ends at its tick, a wake from a task or an interrupt ends it, a wake that came first is kept. @ingroup link_os */
 #include "FreeRTOS.h"
 #include "board.h"
 #include "task.h"

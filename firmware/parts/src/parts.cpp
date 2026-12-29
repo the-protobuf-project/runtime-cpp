@@ -1,4 +1,4 @@
-// parts.cpp: the LED and the button. They call tpp/hw.h and nothing else.
+/** @file firmware/parts/src/parts.cpp parts.cpp: the LED and the button. They call tpp/hw.h and nothing else. @ingroup fw_parts */
 #include "tpp/firmware/parts/parts.hpp"
 
 namespace tpp::fw {

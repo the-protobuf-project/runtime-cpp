@@ -1,4 +1,4 @@
-/* The device core: configuration, memory, status, history, and the poll that picks the next step (docs/updates/platform-app.md section 4). */
+/** @file updates/src/core.c The device core: configuration, memory, status, history, and the poll that picks the next step (docs/updates/platform-app.md section 4). @ingroup updates_core */
 #include <string.h>
 
 #include "internal.h"

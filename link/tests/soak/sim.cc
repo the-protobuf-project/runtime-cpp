@@ -1,4 +1,4 @@
-// One soak run; see sim.h.
+/** @file link/tests/soak/sim.cc One soak run; see sim.h. @ingroup link_tests */
 #include "link/tests/soak/sim.h"
 
 #include <chrono>

@@ -1,11 +1,10 @@
-/**
- * @file noise.h
+/** @file link/include/tpp/link/security/noise.h
  * The Noise handshake object of Link (spec.md section 10.1): the symmetric state and the four messages of Noise_NNpsk0_25519_ChaChaPoly_SHA256, written from the
  * Noise Protocol Framework, revision 34, sections 5 and 9. It holds no cryptography: every primitive is called through the tpp_link_crypto of the application
  * (tpp/link/security.h). It knows nothing of the link, so the Noise test vectors run against it alone (vectors/noise of the link repository).
  * The cipher state of this pattern never counts above 0: each EncryptAndHash and DecryptAndHash follows a MixKey, so the handshake nonce is always 0.
  * WARNING: independent review needed (spec.md section 10).
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_SECURITY_NOISE_H_
 #define TPP_LINK_SECURITY_NOISE_H_
 

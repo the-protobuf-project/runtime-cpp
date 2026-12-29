@@ -1,7 +1,6 @@
-/**
- * @file engine.h
+/** @file link/drivers/can/src/engine.h
  * What the CAN driver does between the port and the ISO-TP engine, in one pass (spec.md 4.8): the port's events, the timers, the next frame to the port. Internal to the driver.
- */
+ * @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_ENGINE_H_
 #define TPP_LINK_DRIVERS_CAN_ENGINE_H_
 

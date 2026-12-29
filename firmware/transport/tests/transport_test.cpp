@@ -1,5 +1,5 @@
-// transport_test.cpp: USB or Bluetooth on the simulated chip: the first choice, a new one after a restart and after a power loss, one that cannot start, a flash that refuses
-// or is damaged, and the crash loop. Two wires in memory stand for the two transports; the real drivers are opened only by the entry of a board.
+/** @file firmware/transport/tests/transport_test.cpp transport_test.cpp: USB or Bluetooth on the simulated chip: the first choice, a new one after a restart and after a power loss, one that cannot start, a flash that refuses
+ * or is damaged, and the crash loop. Two wires in memory stand for the two transports; the real drivers are opened only by the entry of a board. @ingroup fw_transport */
 #include <optional>
 
 #include "crash_rig.hpp"

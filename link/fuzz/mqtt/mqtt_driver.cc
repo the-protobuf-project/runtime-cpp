@@ -1,9 +1,8 @@
-/**
- * @file mqtt_driver.cc
+/** @file link/fuzz/mqtt/mqtt_driver.cc
  * Standalone driver of the MQTT 5 codec target, built with the host compiler and no libFuzzer: it replays every file of a corpus folder, then runs seeded mutations of the seeds and of
  * the corpus (flips, cuts, insertions, overwrites). A weaker substitute for libFuzzer (no coverage feedback); run it under --config=asan and --config=ubsan.
  * Usage: mqtt_driver [--corpus=DIR] [--seed=N] [--iterations=N] [--hex=BYTES] [--write-corpus=DIR]. On a failure the input is printed in hex.
- */
+ * @ingroup link_fuzz */
 #include <dirent.h>
 
 #include <csignal>

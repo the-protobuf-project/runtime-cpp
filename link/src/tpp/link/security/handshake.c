@@ -1,8 +1,7 @@
-/**
- * @file handshake.c
+/** @file link/src/tpp/link/security/handshake.c
  * The handshake of spec.md section 10.3 at the level of the session: what happens at ESTABLISHED (the SECURE bit hint, the roles, the unit floor, the own key, message 1),
  * a refusal (section 8.6) and when the SETUP is due. The Noise steps of the two SECURE messages are in hs_msg.c, the Noise object itself in noise*.c.
- */
+ * @ingroup link_security */
 #include "tpp/link/security/sec_int.h"
 
 #if TPP_LINK_SECURITY

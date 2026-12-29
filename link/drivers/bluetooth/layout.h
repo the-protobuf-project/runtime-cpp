@@ -1,11 +1,10 @@
-/**
- * @file layout.h
+/** @file link/drivers/bluetooth/layout.h
  * The parts of a Bluetooth port that need no Bluetooth stack (api.md section 7.1), written once for NimBLE, BTstack and Zephyr, so that a computer can test them:
  * the bytes of the advertising data and of the scan response with the 128-bit service UUID, the UUIDs in both byte orders, the arithmetic of the ATT MTU and
  * the unit size, the decoding of a Client Characteristic Configuration write, the cut of a write to what a record keeps, and the mapping of a stack's result
  * of a notification to the value of a TPP_BT_NOTIFIED record. Plain functions of their arguments: no state, no allocation, no call into a stack. What a stack
  * alone decides (which of its codes mean "no buffer now") is a table that its port gives to tpp_bt_notified.
- */
+ * @ingroup link_bluetooth */
 #ifndef TPP_LINK_DRIVERS_BLUETOOTH_LAYOUT_H_
 #define TPP_LINK_DRIVERS_BLUETOOTH_LAYOUT_H_
 

@@ -1,12 +1,11 @@
-/**
- * @file connect.h
+/** @file link/drivers/memory/connect.h
  * The factories of the memory driver (api.md section 1.4): the transport is one end of a tpp_host_pair that the caller holds. connect takes the end
  * over, so closing the conn closes the end (tpp_host_pair_close: its send and receive then answer BAD_STATE); use borrows it and leaves it exactly as it
  * was, so the caller can use it again. The facts stated are those of the end (pair.h): a required bit the end lacks (ORDERED, RELIABLE) is UNSUPPORTED,
  * and so is a config->mtu above the unit size of the end. There is nothing to open, so IO never comes back. The nonce source is config->nonce, or the
  * board's source (TPP_BOARD_NONCE of its board.h: on a computer the operating system's generator) when the configuration gives none. Options of the release before
  * wake_signal (a struct_size from TPP_LINK_MEMORY_OPTIONS_SIZE_1_2 up) are taken and read wake_signal as NULL.
- */
+ * @ingroup link_memory */
 #ifndef TPP_LINK_MEMORY_CONNECT_H_
 #define TPP_LINK_MEMORY_CONNECT_H_
 

@@ -1,12 +1,11 @@
-/**
- * @file stream_check.h
+/** @file link/fuzz/stream/stream_check.h
  * The checks of the stream fuzz target (cobs.h and crc32.h of the core): arbitrary chunks into the COBS stream splitter, then
  * the decoder and the canonical encoder on every frame that comes out.
  *
  * Input format of CheckStream: byte 0 selects Fmax (FmaxFor), byte 1 seeds the chunk sizes and, with kStructured set, says that
  * the rest is a list of (length byte, content) pieces that the target COBS-encodes and delimits itself, so that the splitter
  * sees valid frames; otherwise the rest is the stream as it is.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_STREAM_CHECK_H_
 #define TPP_FUZZ_STREAM_CHECK_H_
 

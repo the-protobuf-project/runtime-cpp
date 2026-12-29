@@ -1,4 +1,4 @@
-// colour.hpp: one colour of an RGB LED, as the three numbers that are sent to it.
+/** @file firmware/parts/include/tpp/firmware/parts/colour.hpp colour.hpp: one colour of an RGB LED, as the three numbers that are sent to it. @ingroup fw_parts */
 #ifndef TPP_FIRMWARE_COLOUR_HPP_
 #define TPP_FIRMWARE_COLOUR_HPP_
 

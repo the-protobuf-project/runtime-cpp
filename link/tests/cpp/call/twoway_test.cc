@@ -1,5 +1,5 @@
-// Two calls in opposite directions on one channel, with the typed API, and a trace of every unit on the wire (a Port of rig.hpp, tapped). The first two tests
-// are about a link that keeps no reply (kNoPark); park_test.cc is about the same calls with the reply kept by the layer.
+/** @file link/tests/cpp/call/twoway_test.cc Two calls in opposite directions on one channel, with the typed API, and a trace of every unit on the wire (a Port of rig.hpp, tapped). The first two tests
+ * are about a link that keeps no reply (kNoPark); park_test.cc is about the same calls with the reply kept by the layer. @ingroup link_tests */
 #include "link/tests/cpp/rig/twoway_rig.hpp"
 
 namespace tpp_test {

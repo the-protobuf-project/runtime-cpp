@@ -1,4 +1,4 @@
-// What the Kotlin central expects of the peripheral (runtime-kotlin android/bluetooth/gatt and link, api.md section 7.1), one test each.
+/** @file link/drivers/bluetooth/test/central_test.cc What the Kotlin central expects of the peripheral (runtime-kotlin android/bluetooth/gatt and link, api.md section 7.1), one test each. @ingroup link_bluetooth */
 #include <string>
 
 #include "link/drivers/bluetooth/test/rig.h"

@@ -1,5 +1,5 @@
-// No stack is asked to flag a cut datagram: receive reads one byte more than the room it has and drops a datagram that fills that. A datagram of exactly
-// the room is handed on whole; one byte more is dropped and counted, whatever the size of the buffer, and the next datagram is not harmed.
+/** @file link/drivers/udp/cut_test.cc No stack is asked to flag a cut datagram: receive reads one byte more than the room it has and drops a datagram that fills that. A datagram of exactly
+ * the room is handed on whole; one byte more is dropped and counted, whatever the size of the buffer, and the next datagram is not harmed. @ingroup link_udp */
 #include <sys/socket.h>
 #include <unistd.h>
 

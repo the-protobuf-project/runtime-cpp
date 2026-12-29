@@ -1,4 +1,4 @@
-// init, deinit, get_state, get_peer_info and get_counters: what is implemented in this scaffold.
+/** @file link/tests/api/lifecycle_test.cc init, deinit, get_state, get_peer_info and get_counters: what is implemented in this scaffold. @ingroup link_tests */
 #include <cstdint>
 #include <cstddef>
 #include <cstring>

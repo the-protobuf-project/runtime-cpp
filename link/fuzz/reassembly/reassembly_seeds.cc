@@ -1,4 +1,4 @@
-// The seed corpus of the reassembly target (see reassembly_seeds.h and the input format of reassembly_script.h).
+/** @file link/fuzz/reassembly/reassembly_seeds.cc The seed corpus of the reassembly target (see reassembly_seeds.h and the input format of reassembly_script.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_seeds.h"
 
 namespace tpp_fuzz {

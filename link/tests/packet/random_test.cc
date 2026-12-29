@@ -1,4 +1,4 @@
-// Random round trips with a fixed seed, every cut of every packet, and garbage: no input reads or writes outside its buffer.
+/** @file link/tests/packet/random_test.cc Random round trips with a fixed seed, every cut of every packet, and garbage: no input reads or writes outside its buffer. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

@@ -1,12 +1,11 @@
-/**
- * @file connect.h
+/** @file link/drivers/serial/connect.h
  * The factories of the serial driver (api.md section 1.4): connect opens a tty device by its path, makes it raw and non-blocking, and owns it; use
  * borrows an open descriptor of a tty (a pty master, a UART) and never closes it or changes its modes. The facts stated are ORDERED only, so Link
  * frames the byte stream (the Limits of a C++ link need stream = true). The unit size stated is options->mtu (default TPP_HOST_PTY_DEFAULT_MTU, which
  * is also the largest config->mtu): a unit size outside 20..65535, a config->mtu above it, or a required bit the line lacks (RELIABLE) is UNSUPPORTED.
  * Options of the release before wake_signal (a struct_size from TPP_LINK_SERIAL_OPTIONS_SIZE_1_2 up) are taken and read wake_signal as NULL.
  * The nonce source is config->nonce, or the board's source (TPP_BOARD_NONCE of its board.h: on a computer the operating system's generator) when the configuration gives none.
- */
+ * @ingroup link_serial */
 #ifndef TPP_LINK_SERIAL_CONNECT_H_
 #define TPP_LINK_SERIAL_CONNECT_H_
 

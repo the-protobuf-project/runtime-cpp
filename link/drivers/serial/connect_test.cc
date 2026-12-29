@@ -1,5 +1,5 @@
-// The factories of the serial driver: connect owns the descriptor of the device and closing the conn closes it, use leaves the caller's descriptor
-// open, usable and in the modes the caller gave it; every refusal names its code and the errno and leaks no descriptor.
+/** @file link/drivers/serial/connect_test.cc The factories of the serial driver: connect owns the descriptor of the device and closing the conn closes it, use leaves the caller's descriptor
+ * open, usable and in the modes the caller gave it; every refusal names its code and the errno and leaks no descriptor. @ingroup link_serial */
 #include <fcntl.h>
 #include <termios.h>
 #include <unistd.h>

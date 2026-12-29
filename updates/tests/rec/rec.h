@@ -1,6 +1,6 @@
-/* The recorder of the port calls: it puts itself between the core and the six tables of the platform and writes down every call (which function, its two main arguments) into a hash and a
+/** @file updates/tests/rec/rec.h The recorder of the port calls: it puts itself between the core and the six tables of the platform and writes down every call (which function, its two main arguments) into a hash and a
    list, then calls the real table. Two runs that make the same calls to the platform in the same order give the same hash. One recorder at a time (the tables carry no state of the
-   caller's). Not shipped. */
+   caller's). Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_REC_H_
 #define TPP_UPDATES_TESTS_REC_H_
 

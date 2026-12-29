@@ -1,4 +1,4 @@
-/* The streams of the host: UploadImage (a client stream: the chunks go out as Link gives credit, the reply ends the call) and ReplayUpdateAttempts (a server stream). */
+/** @file updates/host/stream.c The streams of the host: UploadImage (a client stream: the chunks go out as Link gives credit, the reply ends the call) and ReplayUpdateAttempts (a server stream). @ingroup updates_host */
 #include <string.h>
 
 #include "hostp.h"

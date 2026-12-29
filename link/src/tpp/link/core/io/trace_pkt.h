@@ -1,8 +1,7 @@
-/**
- * @file trace_pkt.h
+/** @file link/src/tpp/link/core/io/trace_pkt.h
  * The packet sites of call tracing (docs/tracing-events.md): PKT_OUT for a unit handed to the transport and PKT_IN for a unit received and parsed. ((void)0) with TPP_LINK_TRACE 0.
  * PKT_DROP is raised by the drop counters (trace.c, tpp_link_cnt_inc).
- */
+ * @ingroup link_io */
 #ifndef TPP_LINK_CORE_TRACE_PKT_H_
 #define TPP_LINK_CORE_TRACE_PKT_H_
 

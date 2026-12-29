@@ -1,4 +1,4 @@
-// sec_harness.cc: the registry of the security harness of a test binary.
+/** @file link/tests/vectors/harness/sec_harness.cc sec_harness.cc: the registry of the security harness of a test binary. @ingroup link_tests */
 #include "link/tests/vectors/harness/sec_harness.h"
 
 namespace linkvec {

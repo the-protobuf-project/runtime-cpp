@@ -1,5 +1,5 @@
-// write_budget.hpp: how often settings may be written to the flash. A flash wears out with each write, and a host could write for ever. So there is an allowance: some
-// writes at once, for a person who sets up a new device, and then one more a minute. What is left, and how much of the minute has passed, is noted in the retained block: a restart gives nothing back and takes nothing away.
+/** @file firmware/settings/include/tpp/firmware/settings/write_budget.hpp write_budget.hpp: how often settings may be written to the flash. A flash wears out with each write, and a host could write for ever. So there is an allowance: some
+ * writes at once, for a person who sets up a new device, and then one more a minute. What is left, and how much of the minute has passed, is noted in the retained block: a restart gives nothing back and takes nothing away. @ingroup fw_settings */
 #ifndef TPP_FIRMWARE_WRITE_BUDGET_HPP_
 #define TPP_FIRMWARE_WRITE_BUDGET_HPP_
 

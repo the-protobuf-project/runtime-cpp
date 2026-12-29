@@ -1,4 +1,4 @@
-/* The connection of a link to a transport; see conn.h. */
+/** @file link/drivers/conn/conn.c The connection of a link to a transport; see conn.h. @ingroup link_conn */
 #include "link/drivers/conn/conn.h"
 
 #include <stddef.h>

@@ -1,5 +1,5 @@
-// tpp_os_posix_poll: one sleep on a descriptor and on a signal. A wake that came before is met at once and taken out, a descriptor that is ready does not take
-// a wake that is kept, the time ends it, and no signal is no signal.
+/** @file link/platforms/os/test/poll_test.cc tpp_os_posix_poll: one sleep on a descriptor and on a signal. A wake that came before is met at once and taken out, a descriptor that is ready does not take
+ * a wake that is kept, the time ends it, and no signal is no signal. @ingroup link_os */
 #include <poll.h>
 #include <unistd.h>
 

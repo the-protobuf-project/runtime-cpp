@@ -1,10 +1,9 @@
-/**
- * @file hw_store.h
+/** @file firmware/include/tpp/hw_store.h
  * The store of the chip: small named values in flash that survive a restart and a power loss. Four C functions beside tpp/hw.h, with the same rules: each
  * returns 0 or a negative Link code (tpp/link/codes.h), and none may be called from an interrupt. Only the task of the runner calls them. A flash write can
  * stop the processor for a time that the chip gives, so write only what changed. The library puts a version and a check value around every value
  * (tpp/firmware/store/store.hpp); an application uses that and not these functions.
- */
+ * @ingroup fw_api */
 #ifndef TPP_HW_STORE_H_
 #define TPP_HW_STORE_H_
 

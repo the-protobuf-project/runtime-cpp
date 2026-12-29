@@ -1,4 +1,4 @@
-/* app_c_remembered_owner.c: an owner's C code over tpp/firmware/settings/remembered.h only. It is compiled as C11. */
+/** @file firmware/app/tests/app_c_remembered_owner.c app_c_remembered_owner.c: an owner's C code over tpp/firmware/settings/remembered.h only. It is compiled as C11. @ingroup fw_app */
 #include "app_c_remembered_owner.h"
 
 int32_t keeper_keep(const keeper *k, int32_t speed, const char *label) {

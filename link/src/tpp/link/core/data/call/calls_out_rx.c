@@ -1,8 +1,7 @@
-/**
- * @file calls_out_rx.c
+/** @file link/src/tpp/link/core/data/call/calls_out_rx.c
  * The caller side of a call, part three: what arrives for an issued call: a REPLY (spec.md section 7.3) and the final ACK of its REQUEST or
  * CANCEL (section 14.4, the table of events), with the mapping of a refusal to a call status (section 7.5).
- */
+ * @ingroup link_call */
 #include "tpp/link/core/data/call/calls_out.h"
 
 #include "tpp/link/core/data/call/calls_out_int.h"

@@ -1,4 +1,4 @@
-// dimmer.cpp: the PWM output part. It calls tpp/hw_analog.h and nothing else.
+/** @file firmware/parts/src/dimmer.cpp dimmer.cpp: the PWM output part. It calls tpp/hw_analog.h and nothing else. @ingroup fw_parts */
 #include "tpp/firmware/parts/dimmer.hpp"
 
 namespace tpp::fw {

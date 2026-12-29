@@ -1,5 +1,5 @@
-// The hand-over H of spec.md 4.8 (Receiver): H complete units wait for Link, 1 by default; a unit that is complete when H wait is dropped (CAN_RX_FULL), and a first frame that
-// finds H waiting is answered FC OVFLW (CAN_RX_FULL at the receiver, CAN_FC_ABORT at the sender). H is 1 to 64 and checked at the start. On the simulated bus, in virtual time.
+/** @file link/drivers/can/tests/handover_test.cc The hand-over H of spec.md 4.8 (Receiver): H complete units wait for Link, 1 by default; a unit that is complete when H wait is dropped (CAN_RX_FULL), and a first frame that
+ * finds H waiting is answered FC OVFLW (CAN_RX_FULL at the receiver, CAN_FC_ABORT at the sender). H is 1 to 64 and checked at the start. On the simulated bus, in virtual time. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/can_rawbus.hpp"

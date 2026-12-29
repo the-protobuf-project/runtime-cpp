@@ -1,4 +1,4 @@
-// app_c_settings.cpp: the settings of tpp/firmware/app/app.h over tpp::fw::Settings. Each function checks its pointers and reads the value; no behaviour is added here.
+/** @file firmware/app/src/app_c_settings.cpp app_c_settings.cpp: the settings of tpp/firmware/app/app.h over tpp::fw::Settings. Each function checks its pointers and reads the value; no behaviour is added here. @ingroup fw_app */
 #include <cstring>
 
 #include "tpp/firmware/app/app_c.hpp"

@@ -1,9 +1,8 @@
-/**
- * @file client.h
+/** @file link/platforms/stacks/mqtt/client/client.h
  * The minimal MQTT 5 client (docs/mqtt.md section 4): the client port of mqtt.h over the sockets port (TPP_SOCKETS_H), plain TCP, an IPv4 address, no TLS, no name resolution. It sends
  * CONNECT, SUBSCRIBE, PUBLISH QoS 1, PUBACK, PINGREQ and DISCONNECT and reads CONNACK, SUBACK, PUBLISH, PUBACK, PINGRESP and DISCONNECT; it keeps one packet being written and one being
  * read, no queue of its own and no allocation. The wait of a connecting or a blocked writer is a short poll (the sockets port waits for reading only). One task uses it.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_MQTT_CLIENT_CLIENT_H_
 #define TPP_LINK_PLATFORMS_STACKS_MQTT_CLIENT_CLIENT_H_
 

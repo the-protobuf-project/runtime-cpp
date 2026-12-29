@@ -1,5 +1,5 @@
-/* The manifest of the active attempt in the store: the blob of 184 bytes (attempt_id, the SignedManifest of 176 bytes, a CRC-32), written before the OFFERED record
-   that names it (journal.md section 1), read back at a restart and at apply, where the signature is checked again (journal.md section 5). */
+/** @file updates/src/blob.c The manifest of the active attempt in the store: the blob of 184 bytes (attempt_id, the SignedManifest of 176 bytes, a CRC-32), written before the OFFERED record
+   that names it (journal.md section 1), read back at a restart and at apply, where the signature is checked again (journal.md section 5). @ingroup updates_core */
 #include <string.h>
 
 #include "internal.h"

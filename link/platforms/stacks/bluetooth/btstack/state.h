@@ -1,10 +1,9 @@
-/**
- * @file state.h
+/** @file link/platforms/stacks/bluetooth/btstack/state.h
  * Optional: BTstack's own licence forbids commercial use without an agreement with its authors and the Pico SDK's licence for the radio allows it on Pico W family boards only; nothing of either is copied here.
  * The inside of the BTstack port, for its own sources only: the one static state of the port (BTstack's callbacks get no argument, and 64 bytes of tpp_bt_port could not
  * hold the attribute handlers and the copy of a unit, so the state is static: the port is the singleton of its stack and Link allocates nothing). Everything in it is touched
  * only with the lock of the async context held, which is also the context BTstack's callbacks run in; see port.c for how the lock is taken.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_BLUETOOTH_BTSTACK_STATE_H_
 #define TPP_LINK_PLATFORMS_STACKS_BLUETOOTH_BTSTACK_STATE_H_
 

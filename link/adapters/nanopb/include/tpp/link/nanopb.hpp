@@ -1,5 +1,4 @@
-/**
- * @file nanopb.hpp
+/** @file link/adapters/nanopb/include/tpp/link/nanopb.hpp
  * The CodecFor<Msg> of a message that nanopb's generator wrote, for C++20: encode and decode over pb_encode and pb_decode, through the two functions of
  * nanopb.h. Optional, and outside the core and the generated code (README.md of this folder: how a build gets nanopb, and the size rule).
  *
@@ -7,7 +6,7 @@
  *   TPP_LINK_NANOPB_CODEC_FOR(acme_thermo_v1_Reading, acme_thermo_v1_Reading, acme::thermo::v1::link::kReadingMaxSize);
  * No heap, no exceptions, no callback fields. The encoder writes at most MaxSize bytes (the generated bound): a message outside the bounds of the
  * proto is BufferTooSmall. The decoder starts from a zeroed Msg and gives InvalidArgument for bad bytes.
- */
+ * @ingroup link_nanopb */
 #ifndef TPP_LINK_NANOPB_HPP_
 #define TPP_LINK_NANOPB_HPP_
 

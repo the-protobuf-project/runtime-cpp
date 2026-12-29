@@ -1,4 +1,4 @@
-// dimmer_test.cpp: the Dimmer over the simulated chip: safe at Boot, the value, the active level, and the safe value after a lost link (with the runner and a host).
+/** @file firmware/parts/tests/dimmer_test.cpp dimmer_test.cpp: the Dimmer over the simulated chip: safe at Boot, the value, the active level, and the safe value after a lost link (with the runner and a host). @ingroup fw_parts */
 #include "more_app.hpp"
 #include "rig.hpp"
 #include "tpp/hw_sim_analog.hpp"

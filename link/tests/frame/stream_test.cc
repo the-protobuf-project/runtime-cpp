@@ -1,4 +1,4 @@
-// The stream frame splitter (spec.md section 4.4): frames, the empty frame, Fmax, overflow and resynchronisation.
+/** @file link/tests/frame/stream_test.cc The stream frame splitter (spec.md section 4.4): frames, the empty frame, Fmax, overflow and resynchronisation. @ingroup link_tests */
 #include <cstdint>
 #include <vector>
 

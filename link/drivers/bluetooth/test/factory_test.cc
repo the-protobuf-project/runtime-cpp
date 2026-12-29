@@ -1,4 +1,4 @@
-// The C factories over the fake stack: what connect starts and owns, what use borrows, and every refusal.
+/** @file link/drivers/bluetooth/test/factory_test.cc The C factories over the fake stack: what connect starts and owns, what use borrows, and every refusal. @ingroup link_bluetooth */
 #include <algorithm>
 
 #include "link/drivers/bluetooth/test/rig.h"

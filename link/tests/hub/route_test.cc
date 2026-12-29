@@ -1,4 +1,4 @@
-// Routing of messages, requests and items (generator.md section 12.13.3): the first answer other than UNKNOWN_ID wins, an item goes to the service that holds the call.
+/** @file link/tests/hub/route_test.cc Routing of messages, requests and items (generator.md section 12.13.3): the first answer other than UNKNOWN_ID wins, an item goes to the service that holds the call. @ingroup link_tests */
 #include "link/tests/hub/rig.h"
 #include "tpp/link/core/options.h"
 

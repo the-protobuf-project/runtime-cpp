@@ -1,5 +1,4 @@
-/**
- * @file badlink.h
+/** @file link/tests/badlink/badlink.h
  * A seeded bad link: wraps ONE direction of any transport (send or receive) and, from a seed and per-mille rates,
  * drops, repeats, reorders, delays and corrupts units. Wrap each direction you want to spoil with its own badlink.
  * The other direction passes straight through. The facts of the wrapper are the inner ones: lower the flags in the
@@ -16,7 +15,7 @@
  * every slot is used send answers WOULD_BLOCK. On the send side a unit the inner transport refuses stays stored and
  * goes first on the next advance or send; on the receive side units are pulled from the inner transport only while a
  * slot is free. No allocation, no globals.
- */
+ * @ingroup link_tests */
 #ifndef TPP_HOST_BADLINK_BADLINK_H_
 #define TPP_HOST_BADLINK_BADLINK_H_
 

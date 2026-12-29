@@ -1,5 +1,5 @@
-// A served streaming call that ends without its handler's own answer is told so: Step::Ended, once, with Cancelled, DeadlineExceeded or Unavailable, for each of
-// the three shapes and each cause; after an accepted finish, fail or reply it is not. Two links over the pair of rig.hpp. The caller's side: stream_done_test.cc.
+/** @file link/tests/cpp/stream/stream_end_test.cc A served streaming call that ends without its handler's own answer is told so: Step::Ended, once, with Cancelled, DeadlineExceeded or Unavailable, for each of
+ * the three shapes and each cause; after an accepted finish, fail or reply it is not. Two links over the pair of rig.hpp. The caller's side: stream_done_test.cc. @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_end_rig.hpp"
 
 namespace tpp_test {

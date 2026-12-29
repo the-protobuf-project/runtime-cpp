@@ -1,8 +1,7 @@
-/**
- * @file trace.hpp
+/** @file link/include/tpp/link/cpp/trace.hpp
  * Call tracing in C++ (docs/tracing-hooks.md section 2): the codes and groups as enums, the event, and the hook as a plain function with a context. Without TPP_LINK_TRACE the
  * Config fields are ignored and the link keeps no state for them.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_TRACE_HPP_
 #define TPP_LINK_CPP_TRACE_HPP_
 

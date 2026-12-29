@@ -1,4 +1,4 @@
-// log_ring_test.cpp: the log ring: numbers, reading on, what a full ring drops, the level, the wrap of the number, and the text of a line.
+/** @file firmware/health/tests/log_ring_test.cpp log_ring_test.cpp: the log ring: numbers, reading on, what a full ring drops, the level, the wrap of the number, and the text of a line. @ingroup fw_health */
 #include "gtest/gtest.h"
 #include "tpp/firmware/health/log_ring.hpp"
 

@@ -1,4 +1,4 @@
-// fade.cpp: smooth changes of colour in whole numbers: gamma 2 (the light is the square of what the eye sees), so the way back is a square root.
+/** @file firmware/effects/src/fade.cpp fade.cpp: smooth changes of colour in whole numbers: gamma 2 (the light is the square of what the eye sees), so the way back is a square root. @ingroup fw_effects */
 #include "tpp/firmware/effects/fade.hpp"
 
 #include <algorithm>

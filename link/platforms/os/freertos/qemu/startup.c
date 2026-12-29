@@ -1,4 +1,4 @@
-/* Start-up of the QEMU test (Cortex-M3): the vector table, the reset handler and the handlers of faults. */
+/** @file link/platforms/os/freertos/qemu/startup.c Start-up of the QEMU test (Cortex-M3): the vector table, the reset handler and the handlers of faults. @ingroup link_os */
 #include <stdint.h>
 
 #include "board.h"

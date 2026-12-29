@@ -1,8 +1,7 @@
-/**
- * @file packet_parse.c
+/** @file link/src/tpp/link/core/packet/packet_parse.c
  * Parse of DATA, ACK and HELLO (spec.md sections 3.1 to 3.5), with the drop reason of section 3.6 for every bad input. The
  * checks run in the order of section 3.5 steps 2 and 5; nothing is read before its length is checked.
- */
+ * @ingroup link_packet */
 #include "tpp/link/core/events/events.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet/packet.h"

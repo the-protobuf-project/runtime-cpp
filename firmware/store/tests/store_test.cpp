@@ -1,5 +1,5 @@
-// store_test.cpp: the store alone: a value comes back after a restart, a power loss at every flash step leaves the old or the new value, and damage, a full store and
-// values of other versions give the defaults and say so.
+/** @file firmware/store/tests/store_test.cpp store_test.cpp: the store alone: a value comes back after a restart, a power loss at every flash step leaves the old or the new value, and damage, a full store and
+ * values of other versions give the defaults and say so. @ingroup fw_store */
 #include <array>
 #include <cstring>
 #include <utility>

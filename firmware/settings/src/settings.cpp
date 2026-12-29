@@ -1,4 +1,4 @@
-// settings.cpp: the values of the settings: the checks, the record in the store, and what is told of a change.
+/** @file firmware/settings/src/settings.cpp settings.cpp: the values of the settings: the checks, the record in the store, and what is told of a change. @ingroup fw_settings */
 #include "tpp/firmware/settings/settings.hpp"
 
 #include <cstring>

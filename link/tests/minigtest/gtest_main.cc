@@ -1,4 +1,4 @@
-// main() for the CMake build without googletest.
+/** @file link/tests/minigtest/gtest_main.cc main() for the CMake build without googletest. @ingroup link_tests */
 #include "gtest/gtest.h"
 
 int main(int argc, char** argv) {

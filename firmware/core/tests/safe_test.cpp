@@ -1,5 +1,5 @@
-// safe_test.cpp: outputs go to their safe level after the link has been lost for safe_after, not before; an output that does not need the link is left alone;
-// a silent peer is found by the PING that the runner sends while an output is away from safe.
+/** @file firmware/core/tests/safe_test.cpp safe_test.cpp: outputs go to their safe level after the link has been lost for safe_after, not before; an output that does not need the link is left alone;
+ * a silent peer is found by the PING that the runner sends while an output is away from safe. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Life;

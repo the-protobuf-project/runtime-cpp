@@ -1,5 +1,5 @@
-// The hook runs in the in-callback state (docs/tracing-hooks.md rule 2, docs/tracing-tests.md T3): every call into the link from it answers BAD_STATE, the core is not damaged, and the
-// next event still comes. A hook that does nothing is also what the rule of no payload (T5) reads: see payload_test.cc.
+/** @file link/tests/trace/guard_test.cc The hook runs in the in-callback state (docs/tracing-hooks.md rule 2, docs/tracing-tests.md T3): every call into the link from it answers BAD_STATE, the core is not damaged, and the
+ * next event still comes. A hook that does nothing is also what the rule of no payload (T5) reads: see payload_test.cc. @ingroup link_tests */
 #include <vector>
 
 #include "gtest/gtest.h"

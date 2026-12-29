@@ -1,4 +1,4 @@
-// Progress ACKs, duplicates and gaps at the receiver (spec.md section 6.2): when they are sent, what they carry, when they are not.
+/** @file link/tests/channel/progress_test.cc Progress ACKs, duplicates and gaps at the receiver (spec.md section 6.2): when they are sent, what they carry, when they are not. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

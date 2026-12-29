@@ -1,6 +1,6 @@
-// transport.hpp: USB or Bluetooth, chosen by the device itself: for a firmware that has both. The choice is a number in the store, read at the start; a new choice counts
-// from the next start. Exactly one of the two is open at a time. Nobody can lock themselves out: when the chosen one cannot start the other one is used, and in the crash
-// loop (Life::Safe) the wire comes first, so a radio that crashes the program does not take the device away. A firmware with only one of the two needs none of this.
+/** @file firmware/transport/include/tpp/firmware/transport/transport.hpp transport.hpp: USB or Bluetooth, chosen by the device itself: for a firmware that has both. The choice is a number in the store, read at the start; a new choice counts
+ * from the next start. Exactly one of the two is open at a time. Nobody can lock themselves out: when the chosen one cannot start the other one is used, and in the crash
+ * loop (Life::Safe) the wire comes first, so a radio that crashes the program does not take the device away. A firmware with only one of the two needs none of this. @ingroup fw_transport */
 #ifndef TPP_FIRMWARE_TRANSPORT_HPP_
 #define TPP_FIRMWARE_TRANSPORT_HPP_
 

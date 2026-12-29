@@ -1,5 +1,5 @@
-// app_c_test.cpp: the C interface (tpp/firmware/app/app.h) over the real library on the simulated chip: C code blinks both kinds of LED from an alarm, gets the posted
-// records, and every wrong pointer is refused.
+/** @file firmware/app/tests/app_c_test.cpp app_c_test.cpp: the C interface (tpp/firmware/app/app.h) over the real library on the simulated chip: C code blinks both kinds of LED from an alarm, gets the posted
+ * records, and every wrong pointer is refused. @ingroup fw_app */
 #include "app_c_owner.h"
 #include "gtest/gtest.h"
 #include "tpp/firmware/app/app_c.hpp"

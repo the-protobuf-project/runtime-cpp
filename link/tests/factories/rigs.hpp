@@ -1,8 +1,7 @@
-/**
- * @file rigs.hpp
+/** @file link/tests/factories/rigs.hpp
  * The three transports of the factory tests, each as a rig: two storages are filled by the factory of its driver (MakeA and MakeB are the only lines
  * that name a transport) and a test body that takes a rig works for all of them.
- */
+ * @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_FACTORIES_RIGS_HPP_
 #define TPP_LINK_TESTS_FACTORIES_RIGS_HPP_
 

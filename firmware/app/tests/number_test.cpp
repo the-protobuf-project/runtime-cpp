@@ -1,4 +1,4 @@
-// number_test.cpp: NumberOf: an enum field with a number that the enum does not have can be looked at (the sanitizers watch).
+/** @file firmware/app/tests/number_test.cpp number_test.cpp: NumberOf: an enum field with a number that the enum does not have can be looked at (the sanitizers watch). @ingroup fw_app */
 #include <cstring>
 
 #include "gtest/gtest.h"

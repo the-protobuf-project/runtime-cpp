@@ -1,4 +1,4 @@
-/* One Thermometer service of the C device of the cross test (thermo_dev.h). The numbers are those of Script.kt in runtime-kotlin. */
+/** @file link/tests/services_cross/src/thermo_dev.c One Thermometer service of the C device of the cross test (thermo_dev.h). The numbers are those of Script.kt in runtime-kotlin. @ingroup link_tests */
 #include "thermo_dev.h"
 
 #include <inttypes.h>

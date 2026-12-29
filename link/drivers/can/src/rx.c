@@ -1,7 +1,6 @@
-/**
- * @file rx.c
+/** @file link/drivers/can/src/rx.c
  * The receiver of the ISO-TP engine (spec.md 4.8 Receiver): SF, FF, CF and the frames that do not belong, one reception at a time.
- */
+ * @ingroup link_can */
 #include <string.h>
 
 #include "link/drivers/can/isotp.h"

@@ -1,4 +1,4 @@
-// Typed topics: a publish (best effort and acknowledged) arrives through a codec; what the publisher learns when the peer cannot take it.
+/** @file link/tests/cpp/api/topic_test.cc Typed topics: a publish (best effort and acknowledged) arrives through a codec; what the publisher learns when the peer cannot take it. @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/support/features.h"
 #include "link/tests/cpp/rig/thermo_codec.hpp"

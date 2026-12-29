@@ -1,8 +1,7 @@
-/**
- * @file peer.h
+/** @file link/platforms/stacks/mqtt/client/peer.h
  * The side of a broker in the codec of the minimal MQTT client, for tests and the fuzz driver only (never linked into a client): it reads what a client writes (CONNECT, SUBSCRIBE,
  * PUBLISH, PUBACK, PINGREQ, DISCONNECT) and writes what a broker sends, so that every packet can be tested both ways. Written from memory of MQTT 5.0 sections 3.1 to 3.15.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_MQTT_CLIENT_PEER_H_
 #define TPP_LINK_PLATFORMS_STACKS_MQTT_CLIENT_PEER_H_
 

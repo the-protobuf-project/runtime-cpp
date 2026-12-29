@@ -1,7 +1,6 @@
-/**
- * @file api.h
+/** @file firmware/app/include/tpp/firmware/app/api.h
  * The API number of the firmware library: the one number that ties the code a generator writes to this library.
- */
+ * @ingroup fw_app */
 #ifndef TPP_FIRMWARE_API_H_
 #define TPP_FIRMWARE_API_H_
 

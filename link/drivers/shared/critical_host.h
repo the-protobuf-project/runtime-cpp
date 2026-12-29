@@ -1,10 +1,9 @@
-/**
- * @file critical_host.h
+/** @file link/drivers/shared/critical_host.h
  * The critical section of a computer (posix threads), and the test double of the hand-over tests: a mutex that is held from enter to leave, which counts
  * every call and checks that they are balanced. It supplies tpp_link_critical_enter and _leave of critical.h for a build that forces the lock variant
  * on a computer (-DTPP_LINK_HANDOVER_LOCK=1, the Bazel setting //link/drivers/shared:lock); it is not for a device. The token that enter returns is the
  * nesting depth before it, so a leave that is out of order or has no enter is seen.
- */
+ * @ingroup link_shared */
 #ifndef TPP_LINK_DRIVERS_SHARED_CRITICAL_HOST_H_
 #define TPP_LINK_DRIVERS_SHARED_CRITICAL_HOST_H_
 

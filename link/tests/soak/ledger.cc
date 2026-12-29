@@ -1,4 +1,4 @@
-// The checks of the soak; see ledger.h.
+/** @file link/tests/soak/ledger.cc The checks of the soak; see ledger.h. @ingroup link_tests */
 #include "link/tests/soak/ledger.h"
 
 #include <cstdarg>

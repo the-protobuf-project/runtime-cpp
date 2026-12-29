@@ -1,4 +1,4 @@
-/* What a broker writes, for tests of the minimal MQTT client; see peer.h. */
+/** @file link/platforms/stacks/mqtt/client/peer_enc.c What a broker writes, for tests of the minimal MQTT client; see peer.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 

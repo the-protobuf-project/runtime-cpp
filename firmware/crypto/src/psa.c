@@ -1,5 +1,4 @@
-/**
- * @file psa.c
+/** @file firmware/crypto/src/psa.c
  * The crypto interface of Link's own protection (tpp/link/security.h) over the PSA Crypto API: X25519, ChaCha20-Poly1305, SHA-256 and HMAC-SHA-256 all come from the
  * library, and nothing here is cryptography of ours. The same file serves the ESP32-S3 (the Mbed TLS 4 of ESP-IDF 6.1) and a computer (the same sources, built by
  * CMakeLists.txt); only the source of the private keys differs (random.h). Empty unless the build has TPP_LINK_SECURITY=1.
@@ -7,7 +6,7 @@
  * Memory: this file has no state and takes no heap, but PSA does. Each hmac, seal, open, dh and keypair imports its key, for which PSA takes a block of the key's size,
  * and dh and keypair take the numbers of the curve. All of it is wiped and given back before the function returns, also after an error. hash takes none.
  * When the heap is empty the function returns E_FAIL: a handshake then fails and a session ends (Lost::Security). Nothing is ever sent plain instead.
- */
+ * @ingroup fw_crypto */
 #include "tpp/firmware/crypto/crypto.h"
 
 #if defined(TPP_LINK_SECURITY) && TPP_LINK_SECURITY

@@ -1,4 +1,4 @@
-// One seed in lockstep virtual time against two peer processes; see run.h and docs/interop.md section 4.
+/** @file link/tests/interop/runs/run_lockstep.cc One seed in lockstep virtual time against two peer processes; see run.h and docs/interop.md section 4. @ingroup link_tests */
 #include <chrono>
 
 #include "link/tests/interop/rig/rig.h"

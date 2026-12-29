@@ -1,8 +1,7 @@
-/**
- * @file base_dispatch.hpp
+/** @file link/include/tpp/link/cpp/base_dispatch.hpp
  * The C callbacks of LinkBase (the handler table lookup, events, nonces, results) and the sends that take already encoded bytes.
  * The payload a handler is given is valid only until it returns (api.md section 4); handlers decode it into a value at once.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_DISPATCH_HPP_
 #define TPP_LINK_CPP_BASE_DISPATCH_HPP_
 

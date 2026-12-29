@@ -1,4 +1,4 @@
-// The long run of streaming calls: rounds of three calls over the bad link until each direction carried the target number of items (docs/interop.md section 8.5).
+/** @file link/tests/interop/stream/stream_run.h The long run of streaming calls: rounds of three calls over the bad link until each direction carried the target number of items (docs/interop.md section 8.5). @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_STREAM_RUN_H_
 #define TPP_HOST_INTEROP_STREAM_RUN_H_
 

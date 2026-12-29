@@ -1,4 +1,4 @@
-// step_spec.cc: the table of steps (vectors.md section 2) and the value checks.
+/** @file link/tests/vectors/parser/step_spec.cc step_spec.cc: the table of steps (vectors.md section 2) and the value checks. @ingroup link_tests */
 #include "link/tests/vectors/parser/step_spec.h"
 
 #include "link/tests/vectors/parser/bytes.h"

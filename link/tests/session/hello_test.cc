@@ -1,4 +1,4 @@
-// The HELLO rules of spec.md section 8.2 in states CLOSED and HELLO: sends, schedule, replies, stray rule, incompatible versions.
+/** @file link/tests/session/hello_test.cc The HELLO rules of spec.md section 8.2 in states CLOSED and HELLO: sends, schedule, replies, stray rule, incompatible versions. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

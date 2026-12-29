@@ -1,4 +1,4 @@
-/* The record of an attempt: its time stamps, the sink, the link errors, the waits of the run. */
+/** @file updates/host/record.c The record of an attempt: its time stamps, the sink, the link errors, the waits of the run. @ingroup updates_host */
 #include <string.h>
 
 #include "runp.h"

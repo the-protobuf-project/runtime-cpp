@@ -1,4 +1,4 @@
-/* The fates of one unit in the bad link: drop, corrupt, repeat, reorder, delay; see badlink.h. */
+/** @file link/tests/badlink/fate.c The fates of one unit in the bad link: drop, corrupt, repeat, reorder, delay; see badlink.h. @ingroup link_tests */
 #include <string.h>
 
 #include "link/tests/badlink/impl.h"

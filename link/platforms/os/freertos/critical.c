@@ -1,4 +1,4 @@
-/* The critical section of the FreeRTOS port, plain and ESP-IDF (critical.h); the flavours are those of flavour.h. Add it to a build of a CPU without lock-free atomics. */
+/** @file link/platforms/os/freertos/critical.c The critical section of the FreeRTOS port, plain and ESP-IDF (critical.h); the flavours are those of flavour.h. Add it to a build of a CPU without lock-free atomics. @ingroup link_os */
 #include <stdint.h>
 
 #include "link/drivers/shared/critical.h"

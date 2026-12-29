@@ -1,5 +1,5 @@
-// A continuation fragment (offset > 0) is not admitted again (spec.md sections 3.2 rule 5 and 5.4): its kind nibble is not looked at, it is
-// matched to its slot, and with no slot it is answered BUSY (acknowledged) or dropped (NO_SLOT) whatever the nibble says.
+/** @file link/tests/channel/continuation_test.cc A continuation fragment (offset > 0) is not admitted again (spec.md sections 3.2 rule 5 and 5.4): its kind nibble is not looked at, it is
+ * matched to its slot, and with no slot it is answered BUSY (acknowledged) or dropped (NO_SLOT) whatever the nibble says. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

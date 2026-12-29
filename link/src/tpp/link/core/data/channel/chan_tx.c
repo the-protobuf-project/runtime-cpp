@@ -1,9 +1,8 @@
-/**
- * @file chan_tx.c
+/** @file link/src/tpp/link/core/data/channel/chan_tx.c
  * Channel send, part one: accepting a message into a transmit slot, the CANCEL that takes the in-flight position without a slot, dropping a
  * queued message and backpressure (spec.md sections 6.7 and 5.2). Packets are built in chan_tx_build.c, ACKs and
  * timers are handled in chan_tx_ack.c.
- */
+ * @ingroup link_channel */
 #include "tpp/link/core/data/channel/chan_tx.h"
 
 #include "tpp/link/core/api.h"

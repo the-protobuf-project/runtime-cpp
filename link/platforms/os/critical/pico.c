@@ -1,4 +1,4 @@
-/* The critical section of the Raspberry Pi Pico SDK without an RTOS (critical.h): one hardware spinlock, which also masks the interrupts of the calling core. NOT COMPILED yet: no Pico SDK on this machine. */
+/** @file link/platforms/os/critical/pico.c The critical section of the Raspberry Pi Pico SDK without an RTOS (critical.h): one hardware spinlock, which also masks the interrupts of the calling core. NOT COMPILED yet: no Pico SDK on this machine. @ingroup link_os */
 #include <stdint.h>
 
 #include "hardware/sync.h"

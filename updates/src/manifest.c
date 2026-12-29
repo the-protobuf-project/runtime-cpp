@@ -1,4 +1,4 @@
-/* The manifest body: its reading and writing by the table of manifest.md section 1, and the order of versions (section 4). The checks are in check.c. */
+/** @file updates/src/manifest.c The manifest body: its reading and writing by the table of manifest.md section 1, and the order of versions (section 4). The checks are in check.c. @ingroup updates_core */
 #include <string.h>
 
 #include "tpp/updates/manifest.h"

@@ -1,4 +1,4 @@
-/* The side of a broker in the codec of the minimal MQTT client, for tests; see peer.h. */
+/** @file link/platforms/stacks/mqtt/client/peer.c The side of a broker in the codec of the minimal MQTT client, for tests; see peer.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 

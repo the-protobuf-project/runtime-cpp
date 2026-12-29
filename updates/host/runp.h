@@ -1,4 +1,4 @@
-/* The private state of the update procedure (run.h) and what its source files share. Not a public interface. */
+/** @file updates/host/runp.h The private state of the update procedure (run.h) and what its source files share. Not a public interface. @ingroup updates_host */
 #ifndef TPP_UPDATES_HOST_RUNP_H_
 #define TPP_UPDATES_HOST_RUNP_H_
 

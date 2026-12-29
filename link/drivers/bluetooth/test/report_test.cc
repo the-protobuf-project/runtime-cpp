@@ -1,4 +1,4 @@
-// The reports of the stack that do not fit: one without an open notification, one of an old connection, and a unit that the size left behind.
+/** @file link/drivers/bluetooth/test/report_test.cc The reports of the stack that do not fit: one without an open notification, one of an old connection, and a unit that the size left behind. @ingroup link_bluetooth */
 #include <chrono>
 #include <thread>
 

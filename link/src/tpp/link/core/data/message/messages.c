@@ -1,9 +1,8 @@
-/**
- * @file messages.c
+/** @file link/src/tpp/link/core/data/message/messages.c
  * The send side of the message layer (spec.md sections 6.7, 7.3 and 7.5): the final ACK status to a call status, the checks and the
  * queueing of a publish, the completion of an acknowledged publish, and its failure when the session is lost.
  * The receive side (admission and delivery) is in messages_rx.c.
- */
+ * @ingroup link_message */
 #include "tpp/link/core/data/message/messages.h"
 
 #include "tpp/link/core/data/call/calls_in.h"

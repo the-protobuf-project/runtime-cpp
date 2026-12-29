@@ -1,5 +1,5 @@
-// kept.hpp: a value that a device remembers when its power is cut: the last colour of a lamp, the last speed of a fan. A finger on a slider changes it many times a second
-// and a flash wears out with each write, so it is written once it has stood still, and never often.
+/** @file firmware/settings/include/tpp/firmware/settings/kept.hpp kept.hpp: a value that a device remembers when its power is cut: the last colour of a lamp, the last speed of a fan. A finger on a slider changes it many times a second
+ * and a flash wears out with each write, so it is written once it has stood still, and never often. @ingroup fw_settings */
 #ifndef TPP_FIRMWARE_KEPT_HPP_
 #define TPP_FIRMWARE_KEPT_HPP_
 

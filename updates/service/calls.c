@@ -1,5 +1,5 @@
-/* The six unary calls of the service (service.md sections 3 to 5): each makes one call of the core and answers with the status of the table, and the attempt that the
-   call names must be one the device knows (NOT_FOUND otherwise). A repeat after a lost reply is answered by the core as service.md section 5 says. */
+/** @file updates/service/calls.c The six unary calls of the service (service.md sections 3 to 5): each makes one call of the core and answers with the status of the table, and the attempt that the
+   call names must be one the device knows (NOT_FOUND otherwise). A repeat after a lost reply is answered by the core as service.md section 5 says. @ingroup updates_service */
 #include <string.h>
 
 #include "svc.h"

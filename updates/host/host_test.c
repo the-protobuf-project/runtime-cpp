@@ -1,5 +1,5 @@
-/* The host against the device over the rig (tests.md section 4): a whole update, a lost reply and a lost request at each call, the session cut after each unit (also inside a chunk),
-   a device that restarts into the trial, and a rollback while nobody was connected. After each run the host and the device must agree. */
+/** @file updates/host/host_test.c The host against the device over the rig (tests.md section 4): a whole update, a lost reply and a lost request at each call, the session cut after each unit (also inside a chunk),
+   a device that restarts into the trial, and a rollback while nobody was connected. After each run the host and the device must agree. @ingroup updates_host */
 #include <stdio.h>
 #include <string.h>
 

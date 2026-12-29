@@ -1,5 +1,5 @@
-// The tables of the message layer (spec.md sections 7.3 and 7.5): the final ACK status of a call status, the final status of a handler
-// result, and the report of an own message that ended.
+/** @file link/tests/messages/status_test.cc The tables of the message layer (spec.md sections 7.3 and 7.5): the final ACK status of a call status, the final status of a handler
+ * result, and the report of an own message that ended. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 #include <vector>

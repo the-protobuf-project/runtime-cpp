@@ -1,5 +1,4 @@
-/**
- * @file connect.h
+/** @file link/drivers/udp/connect.h
  * The factories of the UDP driver (api.md section 1.4): connect opens a socket, binds it and fixes the peer, and owns it, so closing the conn
  * closes the socket; use borrows a socket the caller made and never closes it. Both fill a tpp_link_conn (link/drivers/conn/conn.h), the same
  * type for every transport. The unit size stated is options->mtu (default TPP_HOST_UDP_MTU); a facts bit the configuration requires and UDP lacks
@@ -8,7 +7,7 @@
  * BOUNDARIES only.
  * Options of the release before wake_signal (a struct_size below sizeof, from TPP_LINK_UDP_OPTIONS_SIZE_1_2 up) are taken and read wake_signal as NULL, so there is no wake.
  * The nonce source is config->nonce, or the board's source (TPP_BOARD_NONCE of its board.h: on a computer the operating system's generator) when the configuration gives none.
- */
+ * @ingroup link_udp */
 #ifndef TPP_LINK_UDP_CONNECT_H_
 #define TPP_LINK_UDP_CONNECT_H_
 

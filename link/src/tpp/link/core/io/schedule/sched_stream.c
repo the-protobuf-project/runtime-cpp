@@ -1,9 +1,8 @@
-/**
- * @file sched_stream.c
+/** @file link/src/tpp/link/core/io/schedule/sched_stream.c
  * The stream binding of the send scheduler (spec.md section 4.4): the packet, with its CRC trailer when the binding has one, is COBS-encoded forward
  * from the tail of the unit buffer into its head, then the 00 delimiter and, where section 4.4 asks for it, the extra 00 in front. Left out (a stub
  * that is never called) when the build option TPP_LINK_STREAM is 0.
- */
+ * @ingroup link_schedule */
 #include "tpp/link/core/io/schedule/scheduler.h"
 
 #include "tpp/link/core/layout.h"

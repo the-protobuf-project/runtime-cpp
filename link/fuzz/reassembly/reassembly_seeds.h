@@ -1,8 +1,7 @@
-/**
- * @file reassembly_seeds.h
+/** @file link/fuzz/reassembly/reassembly_seeds.h
  * The seed corpus of the reassembly target: inputs (reassembly_script.h) made of valid fragment sequences, whole and fragmented,
  * acknowledged and best effort, on every binding, and a few of the things that the input may break.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_REASSEMBLY_SEEDS_H_
 #define TPP_FUZZ_REASSEMBLY_SEEDS_H_
 

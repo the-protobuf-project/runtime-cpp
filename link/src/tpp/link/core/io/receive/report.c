@@ -1,7 +1,6 @@
-/**
- * @file report.c
+/** @file link/src/tpp/link/core/io/receive/report.c
  * Routes the end of an own message to its owner (spec.md sections 6.3 and 7.5): see report.h.
- */
+ * @ingroup link_receive */
 #include "tpp/link/core/io/receive/report.h"
 
 #include "tpp/link/core/data/message/messages.h"

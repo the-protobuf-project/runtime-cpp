@@ -1,5 +1,5 @@
-// The lock variant of the hand-over queue (a computer, with the test double of critical_host.h): every call of the queue leaves the critical section
-// as often as it enters it, never nests one section in another, and holds a section for a few words only.
+/** @file link/drivers/shared/handover_critical_test.cc The lock variant of the hand-over queue (a computer, with the test double of critical_host.h): every call of the queue leaves the critical section
+ * as often as it enters it, never nests one section in another, and holds a section for a few words only. @ingroup link_shared */
 #include <atomic>
 #include <cstdint>
 #include <thread>

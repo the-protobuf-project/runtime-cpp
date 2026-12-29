@@ -1,7 +1,6 @@
-/**
- * @file sim.c
+/** @file link/platforms/stacks/can/sim/sim.c
  * The bus of the simulated CAN: arbitration, the ACK slot, error counts, delivery with the faults a test asks for. See sim.h.
- */
+ * @ingroup link_stacks */
 #include <string.h>
 
 #include "link/platforms/stacks/can/sim/sim_node.h"

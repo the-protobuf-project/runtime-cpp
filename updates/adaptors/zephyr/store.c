@@ -1,10 +1,9 @@
-/**
- * @file store.c
+/** @file updates/adaptors/zephyr/store.c
  * The store table over NVS of Zephyr (fs/nvs.h). NOT RUN (see tpp_updates_zephyr.h). A ring is 8 cells for the journal and 16 for the history; the id of the cell with
  * sequence number q is TPP_UPDATES_ZEPHYR_NVS_BASE (journal) or the base plus 0x20 (history), plus q modulo the ring size; its value is q (4 bytes, little endian) and the 96
  * bytes of the cell. One nvs_write is one append: NVS writes an entry whole or it is not there after a cut (the NVS documentation, not run here). The manifest is the entry
  * base plus 0x40. The ids are 16 bit: the application keeps this range free.
- */
+ * @ingroup updates_adaptors */
 #include <errno.h>
 #include <string.h>
 

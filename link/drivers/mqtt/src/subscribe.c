@@ -1,4 +1,4 @@
-/* The SUBSCRIBEs of a connection: the filters of 4.7 "Subscriptions"; see net.h. */
+/** @file link/drivers/mqtt/src/subscribe.c The SUBSCRIBEs of a connection: the filters of 4.7 "Subscriptions"; see net.h. @ingroup link_mqtt */
 #include <string.h>
 
 #include "link/drivers/mqtt/src/net.h"

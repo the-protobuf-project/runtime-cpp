@@ -1,4 +1,4 @@
-// The receive pipeline of spec.md section 3.5 on a datagram binding with and without integrity: check order and counters.
+/** @file link/tests/session/receive_test.cc The receive pipeline of spec.md section 3.5 on a datagram binding with and without integrity: check order and counters. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

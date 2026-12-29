@@ -1,5 +1,5 @@
-// Every member of both services against its direction too, with the services of the two programs of generator.md 12.11 (both generated with role=both): after the host has called
-// the device, the host serves and publishes and the device subscribes and calls. One call at a time: a REQUEST holds its channel until its reply.
+/** @file link/tests/service/members_test.cc Every member of both services against its direction too, with the services of the two programs of generator.md 12.11 (both generated with role=both): after the host has called
+ * the device, the host serves and publishes and the device subscribes and calls. One call at a time: a REQUEST holds its channel until its reply. @ingroup link_tests */
 #include "link/tests/support/features.h"
 #include "rig.hpp"
 

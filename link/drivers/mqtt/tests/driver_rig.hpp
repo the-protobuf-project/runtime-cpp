@@ -1,4 +1,4 @@
-// A device end and a host over the scripted port, for the tests of the MQTT driver without a broker. Not shipped.
+/** @file link/drivers/mqtt/tests/driver_rig.hpp A device end and a host over the scripted port, for the tests of the MQTT driver without a broker. Not shipped. @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_DRIVER_RIG_HPP_
 #define TPP_LINK_DRIVERS_MQTT_DRIVER_RIG_HPP_
 

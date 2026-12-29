@@ -1,7 +1,7 @@
-/* The device of the tests, on Link's C core: "device" makes a pseudo-terminal, prints its path, and answers on it until its input ends. A line of input changes it: "mute"
+/** @file firmware/gateway/link-host/tests/device.c The device of the tests, on Link's C core: "device" makes a pseudo-terminal, prints its path, and answers on it until its input ends. A line of input changes it: "mute"
  * stops it (as a board that hangs), "talk" lets it go on. Its methods: 32 sends the bytes back, 33 never answers, 34 says how often 33 was asked, 35 refuses with status 9.
  * Streams: 36 counts up to the byte of its request, without end for 0; 37 adds up the first byte of each item; 38 sends each item back; 39 says how many items 36 sent and how many
- * calls were cancelled. */
+ * calls were cancelled. @ingroup fw_gateway */
 #define _XOPEN_SOURCE 700
 #define _DARWIN_C_SOURCE 1 /* cfmakeraw on macOS */
 #define _DEFAULT_SOURCE 1  /* and on glibc */

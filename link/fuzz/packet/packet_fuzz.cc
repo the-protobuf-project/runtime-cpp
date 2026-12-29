@@ -1,4 +1,4 @@
-// The libFuzzer entry point of the packet decoder (see packet_check.h).
+/** @file link/fuzz/packet/packet_fuzz.cc The libFuzzer entry point of the packet decoder (see packet_check.h). @ingroup link_fuzz */
 #include <cstddef>
 #include <cstdint>
 

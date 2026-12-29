@@ -1,4 +1,4 @@
-// holds.cpp: the hold times of the outputs.
+/** @file firmware/core/src/holds.cpp holds.cpp: the hold times of the outputs. @ingroup fw_core */
 #include "tpp/firmware/core/holds.hpp"
 
 #include <algorithm>

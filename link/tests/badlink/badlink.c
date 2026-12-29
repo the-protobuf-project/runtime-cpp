@@ -1,4 +1,4 @@
-/* The bad link: init, ops, advance; see badlink.h. */
+/** @file link/tests/badlink/badlink.c The bad link: init, ops, advance; see badlink.h. @ingroup link_tests */
 #include <string.h>
 
 #include "link/tests/badlink/impl.h"

@@ -1,4 +1,4 @@
-// wiring_test.cpp: the wiring table: lookup by name and the check of a table.
+/** @file firmware/parts/tests/wiring_test.cpp wiring_test.cpp: the wiring table: lookup by name and the check of a table. @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware/parts/wiring.hpp"
 

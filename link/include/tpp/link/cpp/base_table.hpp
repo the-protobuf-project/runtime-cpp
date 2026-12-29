@@ -1,8 +1,7 @@
-/**
- * @file base_table.hpp
+/** @file link/include/tpp/link/cpp/base_table.hpp
  * The handler table of LinkBase: find, claim, retire, reserve, and the table of results awaited (api.md section 5.1). A second serve of an id that has a handler is refused
  * (InvalidArgument) and keeps the first; a topic's subscriber is replaced by a later one of the same topic (generator.md 12.12.29).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_TABLE_HPP_
 #define TPP_LINK_CPP_BASE_TABLE_HPP_
 

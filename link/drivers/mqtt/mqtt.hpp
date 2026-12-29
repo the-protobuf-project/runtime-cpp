@@ -1,10 +1,9 @@
-/**
- * @file mqtt.hpp
+/** @file link/drivers/mqtt/mqtt.hpp
  * The MQTT driver for the C++ layer (spec.md 4.7): mqtt::Connect makes a device end that connects to the broker itself, mqtt::Use a device end over a client the caller
  * connected, mqtt::Start and mqtt::Link a host and its links, as udp.hpp and can.hpp do for their transports. The memory of the connection to the broker (Device, Host)
  * is the caller's, static or on a stack, and must outlive the storage. The facts stated are BOUNDARIES, INTEGRITY and ORDERED (never RELIABLE: the broker may take a
  * unit and lose it). The nonce source is Config::nonce or the board's.
- */
+ * @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_HPP_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_HPP_
 

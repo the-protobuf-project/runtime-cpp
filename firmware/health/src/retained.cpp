@@ -1,4 +1,4 @@
-// retained.cpp: the check value of the retained block and the crash loop rule over it.
+/** @file firmware/health/src/retained.cpp retained.cpp: the check value of the retained block and the crash loop rule over it. @ingroup fw_health */
 #include "tpp/firmware/health/retained.hpp"
 
 #include <cstring>

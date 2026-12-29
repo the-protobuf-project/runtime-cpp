@@ -1,4 +1,4 @@
-/* The Wi-Fi bring-up of the UDP variant (wifi.h): the standard station of ESP-IDF, with its event group in static memory. */
+/** @file link/examples/starter/esp32s3/main/wifi.c The Wi-Fi bring-up of the UDP variant (wifi.h): the standard station of ESP-IDF, with its event group in static memory. @ingroup link_examples */
 #include "wifi.h"
 
 #include <stdio.h>

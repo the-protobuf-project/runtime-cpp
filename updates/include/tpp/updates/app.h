@@ -1,8 +1,7 @@
-/**
- * @file app.h
+/** @file updates/include/tpp/updates/app.h
  * What the application supplies to the core besides the platform: the hooks (what "works" means, whether an update may start, what to do before a restart), the clock, and the
  * settings of the confirm (docs/updates/platform-app.md sections 1 and 3, states.md section 5). A hook never calls the core or Link; every table must outlive the core.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_APP_H_
 #define TPP_UPDATES_APP_H_
 

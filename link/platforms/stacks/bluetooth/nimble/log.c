@@ -1,4 +1,4 @@
-/* The log of the NimBLE port (log.h): built only with CONFIG_TPP_LINK_BT_LOG. Every line is one ESP_LOGI of values that the event or one call of the host gives. */
+/** @file link/platforms/stacks/bluetooth/nimble/log.c The log of the NimBLE port (log.h): built only with CONFIG_TPP_LINK_BT_LOG. Every line is one ESP_LOGI of values that the event or one call of the host gives. @ingroup link_stacks */
 #include "link/platforms/stacks/bluetooth/nimble/log.h"
 
 #if TPP_NIMBLE_LOG

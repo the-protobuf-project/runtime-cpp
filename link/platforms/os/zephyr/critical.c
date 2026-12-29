@@ -1,4 +1,4 @@
-/* The critical section of the Zephyr port (critical.h): irq_lock on one core, a spinlock on SMP. Add it to a build of a CPU without lock-free atomics. */
+/** @file link/platforms/os/zephyr/critical.c The critical section of the Zephyr port (critical.h): irq_lock on one core, a spinlock on SMP. Add it to a build of a CPU without lock-free atomics. @ingroup link_os */
 #include <stdint.h>
 #include <zephyr/kernel.h>
 

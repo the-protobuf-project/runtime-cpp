@@ -1,6 +1,6 @@
-// The handshake of the core when something is wrong (spec.md sections 10.3, 10.6 and 10.2): a wrong key, an altered HELLO, a clear SECURE bit, a missing SECURE message, an all-zero
-// X25519 result, a failing library, a missing key, the unit floor and a required side against an off side. In every case the session does not open, and a required side
-// sends nothing plain but HELLOs and the handshake. These are tests of the code; they do not show that the design is secure.
+/** @file link/tests/security/neg_handshake_test.cc The handshake of the core when something is wrong (spec.md sections 10.3, 10.6 and 10.2): a wrong key, an altered HELLO, a clear SECURE bit, a missing SECURE message, an all-zero
+ * X25519 result, a failing library, a missing key, the unit floor and a required side against an off side. In every case the session does not open, and a required side
+ * sends nothing plain but HELLOs and the handshake. These are tests of the code; they do not show that the design is secure. @ingroup link_tests */
 #include <gtest/gtest.h>
 
 #include "pair.h"

@@ -1,7 +1,6 @@
-/**
- * @file limits.hpp
+/** @file link/include/tpp/link/cpp/limits.hpp
  * Limits: the compile-time sizes of one link (api.md section 5.1). Link<Limits> (link.hpp) sizes its storage from them (sizes.hpp).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_LIMITS_HPP_
 #define TPP_LINK_CPP_LIMITS_HPP_
 

@@ -1,6 +1,6 @@
-/* The esp32s3 board, C: the C twins of the C++ example (tpp_link_udp_connect and tpp_link_serial_connect) and the application loop of api.md section 7.1 (step,
+/** @file link/platforms/boards/esp32s3/examples/c/main/main.c The esp32s3 board, C: the C twins of the C++ example (tpp_link_udp_connect and tpp_link_serial_connect) and the application loop of api.md section 7.1 (step,
    then wait until the time step gave back). A build test: it compiles and links for the ESP32-S3 and has never run on a device. The UDP link runs in app_main, the
-   serial link in a task of its own, because a link belongs to the task that waits for it. The memory is static; Link allocates nothing. */
+   serial link in a task of its own, because a link belongs to the task that waits for it. The memory is static; Link allocates nothing. @ingroup link_boards */
 #include <stdint.h>
 #include <stdio.h>
 

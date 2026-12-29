@@ -1,4 +1,4 @@
-/* splitmix64 generator; see rng.h. */
+/** @file link/tests/badlink/rng.c splitmix64 generator; see rng.h. @ingroup link_tests */
 #include "link/tests/badlink/rng.h"
 
 uint32_t tpp_host_rng_next(uint64_t *state) {

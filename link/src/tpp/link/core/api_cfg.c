@@ -1,7 +1,6 @@
-/**
- * @file api_cfg.c
+/** @file link/src/tpp/link/core/api_cfg.c
  * Implemented: the checks every entry point makes, the validation of a configuration and the arithmetic of the block layout.
- */
+ * @ingroup link_core */
 #include "tpp/link/core/api.h"
 
 #include "tpp/link/core/layout.h"

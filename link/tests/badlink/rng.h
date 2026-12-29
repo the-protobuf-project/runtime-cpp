@@ -1,8 +1,7 @@
-/**
- * @file rng.h
+/** @file link/tests/badlink/rng.h
  * Internal: a small seeded generator (splitmix64) with the same output on every platform, so a bad-link run depends
  * only on its seed and its inputs.
- */
+ * @ingroup link_tests */
 #ifndef TPP_HOST_BADLINK_RNG_H_
 #define TPP_HOST_BADLINK_RNG_H_
 

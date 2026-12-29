@@ -1,6 +1,6 @@
-/* The device of the starter: the Thermometer service of acme.thermo.v1 as a program that has no idea what it runs on. It keeps a ring of the last 60 readings,
+/** @file link/examples/starter/device.h The device of the starter: the Thermometer service of acme.thermo.v1 as a program that has no idea what it runs on. It keeps a ring of the last 60 readings,
    publishes one every interval, serves ConfigureReporting and serves ReplayReadings from the ring. It calls no platform function: the clock, the temperature and
-   what it says come in through device_config, and the link (UDP, Bluetooth, a wire in memory) is made by the caller before device_start. */
+   what it says come in through device_config, and the link (UDP, Bluetooth, a wire in memory) is made by the caller before device_start. @ingroup link_examples */
 #ifndef STARTER_DEVICE_H
 #define STARTER_DEVICE_H
 #include <stdint.h>

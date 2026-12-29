@@ -1,4 +1,4 @@
-/* The recorder: see rec.h. A wrapper for each function of each table: it records the call and calls the real one. */
+/** @file updates/tests/rec/rec.c The recorder: see rec.h. A wrapper for each function of each table: it records the call and calls the real one. @ingroup updates_tests */
 #include "updates/tests/rec/rec.h"
 
 #include <string.h>

@@ -1,7 +1,7 @@
-// What the hand-over H costs a link that is busy in both directions (spec.md 4.8, Receiver; link#23): two nodes on the simulated bus, each with N acknowledged publishes of 200 bytes
-// for the other, all offered as fast as the link takes them, for H of 1, 2 and 4, as classic and as FD frames, with an application that looks at its port every millisecond and one
-// that looks every 5 ms. The table is printed; the test asserts only that every message was acknowledged and delivered once. Link's ack_timeout is its default, 400 ms; the time is
-// virtual (the clock of the rig).
+/** @file link/drivers/can/tests/handover_measure_test.cc What the hand-over H costs a link that is busy in both directions (spec.md 4.8, Receiver; link#23): two nodes on the simulated bus, each with N acknowledged publishes of 200 bytes
+ * for the other, all offered as fast as the link takes them, for H of 1, 2 and 4, as classic and as FD frames, with an application that looks at its port every millisecond and one
+ * that looks every 5 ms. The table is printed; the test asserts only that every message was acknowledged and delivered once. Link's ack_timeout is its default, 400 ms; the time is
+ * virtual (the clock of the rig). @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include <cstdio>

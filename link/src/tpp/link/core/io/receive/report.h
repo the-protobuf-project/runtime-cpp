@@ -1,8 +1,7 @@
-/**
- * @file report.h
+/** @file link/src/tpp/link/core/io/receive/report.h
  * What happens when a message of this side ends (spec.md sections 6.3, 6.4 and 7.5): the final ACK (or a loss) is routed to the owner of
  * the message, then CAN_SEND is raised when something became free. The link_io layer owns it: it calls the session and the data modules.
- */
+ * @ingroup link_receive */
 #ifndef TPP_LINK_CORE_REPORT_H_
 #define TPP_LINK_CORE_REPORT_H_
 

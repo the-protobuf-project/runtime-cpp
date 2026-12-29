@@ -1,8 +1,7 @@
-/**
- * @file typed.hpp
+/** @file link/include/tpp/link/cpp/typed.hpp
  * The templates of LinkBase: on, serve, publish, call, reply, on_event and ping, with the thunks that decode a payload into a value
  * and run the stored callable. The callables are checked at compile time: small, trivially copyable, with the right signature.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_TYPED_HPP_
 #define TPP_LINK_CPP_TYPED_HPP_
 

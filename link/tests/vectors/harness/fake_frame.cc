@@ -1,4 +1,4 @@
-// fake_frame.cc: CRC-32/ISO-HDLC and canonical COBS written from spec.md 4.3 and 4.4, independent of the C core.
+/** @file link/tests/vectors/harness/fake_frame.cc fake_frame.cc: CRC-32/ISO-HDLC and canonical COBS written from spec.md 4.3 and 4.4, independent of the C core. @ingroup link_tests */
 #include <algorithm>
 
 #include "link/tests/vectors/harness/fake_core.h"

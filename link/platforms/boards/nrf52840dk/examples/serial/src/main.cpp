@@ -1,5 +1,5 @@
-// The board nrf52840dk, serial, C++: serial::Connect over uart1 and the application loop of api.md section 7.1 (pump, then wait until the time pump gave back).
-// It is a build test: it compiles and links for the nRF52840 DK and has never run on a board. The memory is static and constant-initialised; Link allocates nothing.
+/** @file link/platforms/boards/nrf52840dk/examples/serial/src/main.cpp The board nrf52840dk, serial, C++: serial::Connect over uart1 and the application loop of api.md section 7.1 (pump, then wait until the time pump gave back).
+ * It is a build test: it compiles and links for the nRF52840 DK and has never run on a board. The memory is static and constant-initialised; Link allocates nothing. @ingroup link_boards */
 #include <cstdint>
 
 #include <zephyr/kernel.h>

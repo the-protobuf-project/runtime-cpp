@@ -1,4 +1,4 @@
-// claim.cpp: the owner flag and the hold of the button.
+/** @file firmware/claim/src/claim.cpp claim.cpp: the owner flag and the hold of the button. @ingroup fw_claim */
 #include "tpp/firmware/claim/claim.hpp"
 
 #include <algorithm>

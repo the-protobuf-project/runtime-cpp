@@ -1,5 +1,5 @@
-// No payload, no key (docs/tracing.md section 4, docs/tracing-tests.md T5): the event is a fixed list of numbers; payloads of a recognisable pattern, sent whole and in fragments, in
-// calls, publishes and streams, leave no byte of the pattern in any event.
+/** @file link/tests/trace/payload_test.cc No payload, no key (docs/tracing.md section 4, docs/tracing-tests.md T5): the event is a fixed list of numbers; payloads of a recognisable pattern, sent whole and in fragments, in
+ * calls, publishes and streams, leave no byte of the pattern in any event. @ingroup link_tests */
 #include <cstring>
 #include <vector>
 

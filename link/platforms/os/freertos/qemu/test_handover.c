@@ -1,4 +1,4 @@
-/* The hand-over queue: records from two tasks and from an interrupt reach this task once each, in the order of their producer; it sleeps on its signal. */
+/** @file link/platforms/os/freertos/qemu/test_handover.c The hand-over queue: records from two tasks and from an interrupt reach this task once each, in the order of their producer; it sleeps on its signal. @ingroup link_os */
 #include <stddef.h>
 
 #include "FreeRTOS.h"

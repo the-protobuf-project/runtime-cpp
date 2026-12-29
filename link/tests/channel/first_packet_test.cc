@@ -1,5 +1,5 @@
-// A final ACK matches only when a packet of the message in flight was taken (spec.md section 6.3, the row "final ACK"): a message that waits
-// for its first packet, a resend after BUSY included, matches nothing (UNSOLICITED_ACK), a progress ACK neither.
+/** @file link/tests/channel/first_packet_test.cc A final ACK matches only when a packet of the message in flight was taken (spec.md section 6.3, the row "final ACK"): a message that waits
+ * for its first packet, a resend after BUSY included, matches nothing (UNSOLICITED_ACK), a progress ACK neither. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

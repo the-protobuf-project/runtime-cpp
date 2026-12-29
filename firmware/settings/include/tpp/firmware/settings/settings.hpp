@@ -1,5 +1,5 @@
-// settings.hpp: the settings of a product: a table of rows that a generator writes from the proto message Settings, and their values in the store. The values are one
-// record under one key, the bytes of the message itself, with only the fields that somebody wrote: a setting that nobody wrote has the default of the running program.
+/** @file firmware/settings/include/tpp/firmware/settings/settings.hpp settings.hpp: the settings of a product: a table of rows that a generator writes from the proto message Settings, and their values in the store. The values are one
+ * record under one key, the bytes of the message itself, with only the fields that somebody wrote: a setting that nobody wrote has the default of the running program. @ingroup fw_settings */
 #ifndef TPP_FIRMWARE_SETTINGS_HPP_
 #define TPP_FIRMWARE_SETTINGS_HPP_
 

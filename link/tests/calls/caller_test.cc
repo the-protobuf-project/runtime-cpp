@@ -1,5 +1,5 @@
-// The caller side of calls (spec.md sections 6.7, 7.3 to 7.5 and 14.4): numbering, the local results and their order, the mapping of every
-// refusal, REPLY, cancel and the deadline, and what a callback may call.
+/** @file link/tests/calls/caller_test.cc The caller side of calls (spec.md sections 6.7, 7.3 to 7.5 and 14.4): numbering, the local results and their order, the mapping of every
+ * refusal, REPLY, cancel and the deadline, and what a callback may call. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 

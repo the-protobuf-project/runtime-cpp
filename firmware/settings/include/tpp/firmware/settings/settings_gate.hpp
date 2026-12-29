@@ -1,4 +1,4 @@
-// settings_gate.hpp: what the standard service asks of the settings (settings.hpp). The service knows only this, so a program with no settings links neither them nor the store.
+/** @file firmware/settings/include/tpp/firmware/settings/settings_gate.hpp settings_gate.hpp: what the standard service asks of the settings (settings.hpp). The service knows only this, so a program with no settings links neither them nor the store. @ingroup fw_settings */
 #ifndef TPP_FIRMWARE_SETTINGS_GATE_HPP_
 #define TPP_FIRMWARE_SETTINGS_GATE_HPP_
 

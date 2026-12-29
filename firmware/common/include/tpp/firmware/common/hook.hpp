@@ -1,4 +1,4 @@
-// hook.hpp: the two small things the runner hands around: a callable kept in place, and the record that an interrupt posts. No heap.
+/** @file firmware/common/include/tpp/firmware/common/hook.hpp hook.hpp: the two small things the runner hands around: a callable kept in place, and the record that an interrupt posts. No heap. @ingroup fw_common */
 #ifndef TPP_FIRMWARE_HOOK_HPP_
 #define TPP_FIRMWARE_HOOK_HPP_
 

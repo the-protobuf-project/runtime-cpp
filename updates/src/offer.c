@@ -1,4 +1,4 @@
-/* OfferUpdate (states.md row 1) and the facts that the checks of manifest.md section 3 need. */
+/** @file updates/src/offer.c OfferUpdate (states.md row 1) and the facts that the checks of manifest.md section 3 need. @ingroup updates_core */
 #include <string.h>
 
 #include "internal.h"

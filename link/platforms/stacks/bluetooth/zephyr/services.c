@@ -1,4 +1,4 @@
-/* The attribute table of Link's service (spec.md section 4.6) for Zephyr's host, and its methods: the writes of the central and the subscription (the CCC). */
+/** @file link/platforms/stacks/bluetooth/zephyr/services.c The attribute table of Link's service (spec.md section 4.6) for Zephyr's host, and its methods: the writes of the central and the subscription (the CCC). @ingroup link_stacks */
 #include <errno.h>
 
 #include "link/platforms/stacks/bluetooth/zephyr/state.h"

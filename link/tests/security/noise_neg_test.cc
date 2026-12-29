@@ -1,5 +1,5 @@
-// The Noise object when something is wrong: a wrong key, another prologue, a changed byte, a bad point, an interface that fails. The answers are the ones of spec.md section 10.3:
-// a failed tag, a rejected X25519 value and an all-zero X25519 result are E_AUTH (the SECURE message is answered AUTH); a failing interface is E_CRYPTO and never plain.
+/** @file link/tests/security/noise_neg_test.cc The Noise object when something is wrong: a wrong key, another prologue, a changed byte, a bad point, an interface that fails. The answers are the ones of spec.md section 10.3:
+ * a failed tag, a rejected X25519 value and an all-zero X25519 result are E_AUTH (the SECURE message is answered AUTH); a failing interface is E_CRYPTO and never plain. @ingroup link_tests */
 #include <array>
 #include <cstring>
 #include <vector>

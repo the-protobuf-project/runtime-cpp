@@ -1,4 +1,4 @@
-// device_service.cpp: the standard service on the runner: binding, the rounds, and what keeps the pins that commands drove safe.
+/** @file firmware/device/src/device_service.cpp device_service.cpp: the standard service on the runner: binding, the rounds, and what keeps the pins that commands drove safe. @ingroup fw_device */
 #include "tpp/firmware/device_service.hpp"
 
 #include <algorithm>

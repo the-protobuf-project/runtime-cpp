@@ -1,4 +1,4 @@
-/* One UploadImage call of the run: the chunks from the device's offset, as the credit allows, then END and the reply (transfer.md section 1). */
+/** @file updates/host/segment.c One UploadImage call of the run: the chunks from the device's offset, as the credit allows, then END and the reply (transfer.md section 1). @ingroup updates_host */
 #include <string.h>
 
 #include "runp.h"

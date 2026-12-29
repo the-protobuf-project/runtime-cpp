@@ -1,4 +1,4 @@
-// A device and a host of the MQTT driver over the minimal client, stepped by a test against a broker on 127.0.0.1. Not shipped.
+/** @file link/drivers/mqtt/broker/mqtt_rig.hpp A device and a host of the MQTT driver over the minimal client, stepped by a test against a broker on 127.0.0.1. Not shipped. @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_RIG_HPP_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_RIG_HPP_
 

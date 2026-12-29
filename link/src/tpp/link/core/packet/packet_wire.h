@@ -1,8 +1,7 @@
-/**
- * @file packet_wire.h
+/** @file link/src/tpp/link/core/packet/packet_wire.h
  * Internal to the packet module (packet.c, packet_parse.c, packet_put.c): the constants and byte readers they share.
  * Other modules include packet.h only.
- */
+ * @ingroup link_packet */
 #ifndef TPP_LINK_CORE_PACKET_WIRE_H_
 #define TPP_LINK_CORE_PACKET_WIRE_H_
 

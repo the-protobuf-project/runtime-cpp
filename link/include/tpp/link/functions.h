@@ -1,8 +1,7 @@
-/**
- * @file functions.h
+/** @file link/include/tpp/link/functions.h
  * Link public functions (api.md section 2). All times are uint64_t milliseconds from a monotonic caller clock.
  * No function allocates, blocks, or calls the operating system. Included by tpp/link.h.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_LINK_FUNCTIONS_H_
 #define TPP_LINK_LINK_FUNCTIONS_H_
 

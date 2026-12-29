@@ -1,4 +1,4 @@
-// app_c_remembered.cpp: tpp/firmware/settings/remembered.h over tpp::fw::Remembered. Each function checks its pointers and the size; no behaviour is added here.
+/** @file firmware/app/src/app_c_remembered.cpp app_c_remembered.cpp: tpp/firmware/settings/remembered.h over tpp::fw::Remembered. Each function checks its pointers and the size; no behaviour is added here. @ingroup fw_app */
 #include <array>
 #include <cstddef>
 #include <cstring>

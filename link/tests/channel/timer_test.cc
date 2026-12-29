@@ -1,5 +1,5 @@
-// The retransmission timer of the channel layer (spec.md section 6.4): both modes, the retries, the loss of the session, and the effect of
-// progress ACKs (section 6.3).
+/** @file link/tests/channel/timer_test.cc The retransmission timer of the channel layer (spec.md section 6.4): both modes, the retries, the loss of the session, and the effect of
+ * progress ACKs (section 6.3). @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

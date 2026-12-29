@@ -1,4 +1,4 @@
-// The validation of a configuration (api.md section 2, tpp_link_config) and its ABI head (section 3).
+/** @file link/tests/api/validation_test.cc The validation of a configuration (api.md section 2, tpp_link_config) and its ABI head (section 3). @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

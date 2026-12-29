@@ -1,5 +1,4 @@
-/**
- * @file security.h
+/** @file link/include/tpp/link/security.h
  * Link's own protection of a session (spec.md sections 3.7 and 10), built only with the option TPP_LINK_SECURITY (Bazel: --//link:security=true; off by default).
  * This header declares what the application supplies (the crypto interface and the keys) and the few calls that exist only in such a build. Link
  * writes no cryptography: X25519, ChaCha20-Poly1305, SHA-256 and HMAC-SHA-256 come from a library through tpp_link_crypto; the core holds only the Noise
@@ -8,7 +7,7 @@
  * WARNING: this design needs an independent review before a product relies on it (spec.md section 10). Nothing here has had one.
  *
  * Without the option the functions below are not defined, so a program that calls one fails to link; nothing falls back to a plain session.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_LINK_SECURITY_H_
 #define TPP_LINK_LINK_SECURITY_H_
 

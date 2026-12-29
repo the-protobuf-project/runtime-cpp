@@ -1,5 +1,5 @@
-// A flow control frame that the port refuses (spec.md 4.8, "A frame that the port refuses"), with a scripted port: WOULD_BLOCK holds the FC and offers it again under N_Ar, IO and
-// UNSUPPORTED end the reception (UNSUPPORTED counts CAN_N_AR); and the FC goes before a data frame that is held.
+/** @file link/drivers/can/tests/refused_fc_test.cc A flow control frame that the port refuses (spec.md 4.8, "A frame that the port refuses"), with a scripted port: WOULD_BLOCK holds the FC and offers it again under N_Ar, IO and
+ * UNSUPPORTED end the reception (UNSUPPORTED counts CAN_N_AR); and the FC goes before a data frame that is held. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/scripted_port.hpp"

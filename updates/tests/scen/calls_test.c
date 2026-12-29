@@ -1,5 +1,5 @@
-/* The calls of the core one by one (service.md section 5, invariant I9): a repeat leaves the state and the stored bytes as the first call did; the refusals and the errors of
-   the calls; the history; a damaged log. */
+/** @file updates/tests/scen/calls_test.c The calls of the core one by one (service.md section 5, invariant I9): a repeat leaves the state and the stored bytes as the first call did; the refusals and the errors of
+   the calls; the history; a damaged log. @ingroup updates_tests */
 #include <string.h>
 
 #include "updates/tests/check.h"

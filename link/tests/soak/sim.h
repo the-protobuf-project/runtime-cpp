@@ -1,4 +1,4 @@
-// One soak run: two links over a pair, each direction through its own bad link, a virtual clock and the traffic of a seed.
+/** @file link/tests/soak/sim.h One soak run: two links over a pair, each direction through its own bad link, a virtual clock and the traffic of a seed. @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_SIM_H_
 #define TPP_HOST_SOAK_SIM_H_
 

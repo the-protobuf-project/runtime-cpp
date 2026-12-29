@@ -1,4 +1,4 @@
-/* The device side of the Thermometer (thermo.h): the handlers of the generated service of the role device, over the codecs of thermo_codecs.h. */
+/** @file updates/onelink/thermo.c The device side of the Thermometer (thermo.h): the handlers of the generated service of the role device, over the codecs of thermo_codecs.h. @ingroup updates_onelink */
 #include "thermo.h"
 
 #include <string.h>

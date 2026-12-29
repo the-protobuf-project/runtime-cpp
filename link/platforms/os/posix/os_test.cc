@@ -1,4 +1,4 @@
-// The posix OS port: the clock and the signal of link/platforms/os/os.h, with real threads and real descriptors.
+/** @file link/platforms/os/posix/os_test.cc The posix OS port: the clock and the signal of link/platforms/os/os.h, with real threads and real descriptors. @ingroup link_os */
 #include <fcntl.h>
 #include <poll.h>
 #include <unistd.h>

@@ -1,4 +1,4 @@
-// CheckHead and CheckPacket: message headers, the varint reader and writer, and the fragment room, on arbitrary bytes.
+/** @file link/fuzz/packet/packet_head_check.cc CheckHead and CheckPacket: message headers, the varint reader and writer, and the fragment room, on arbitrary bytes. @ingroup link_fuzz */
 #include <algorithm>
 
 #include "link/fuzz/packet/packet_check.h"

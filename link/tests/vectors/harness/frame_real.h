@@ -1,4 +1,4 @@
-// frame_real.h: the frame functions of the C core (tpp/link/frame/*.h) as a FrameApi table.
+/** @file link/tests/vectors/harness/frame_real.h frame_real.h: the frame functions of the C core (the headers of tpp/link/frame) as a FrameApi table. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_FRAME_REAL_H_
 #define TPP_TESTS_VEC_FRAME_REAL_H_
 

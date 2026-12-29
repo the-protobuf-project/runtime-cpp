@@ -1,8 +1,7 @@
-/**
- * @file setup_rx.c
+/** @file link/src/tpp/link/core/session/setup_rx.c
  * The session layer, part two (b): the peer's SETUP (spec.md section 8.5): the TLV scan, where the first failure decides, then the
  * agreement of section 9 and the events in the order NAMES_DIFFER, SCHEMAS_DIFFER, NO_COMMON_CODEC, OPEN.
- */
+ * @ingroup link_session */
 #include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"

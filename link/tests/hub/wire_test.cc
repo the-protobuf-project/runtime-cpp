@@ -1,6 +1,6 @@
-// Two real links over a wire in memory: the device end has a hub with two services, the host end is a plain link. An id that no attached service takes is answered
-// UNKNOWN_ID on the wire (the status UNIMPLEMENTED at the caller), messages and requests reach their owners whatever the order of attach, and the events of the core
-// reach every service and the hook of the application once each, the hook last.
+/** @file link/tests/hub/wire_test.cc Two real links over a wire in memory: the device end has a hub with two services, the host end is a plain link. An id that no attached service takes is answered
+ * UNKNOWN_ID on the wire (the status UNIMPLEMENTED at the caller), messages and requests reach their owners whatever the order of attach, and the events of the core
+ * reach every service and the hook of the application once each, the hook last. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>
 #include <string>

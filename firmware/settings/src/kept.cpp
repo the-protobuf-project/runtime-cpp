@@ -1,4 +1,4 @@
-// kept.cpp: when a kept value is written to the flash.
+/** @file firmware/settings/src/kept.cpp kept.cpp: when a kept value is written to the flash. @ingroup fw_settings */
 #include "tpp/firmware/settings/kept.hpp"
 
 #include <algorithm>

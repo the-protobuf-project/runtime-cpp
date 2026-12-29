@@ -1,10 +1,9 @@
-/**
- * @file scheduler.c
+/** @file link/src/tpp/link/core/io/schedule/scheduler.c
  * The send scheduler (spec.md section 5.5): which packet is returned next in each state, the packet size of a new message and the
  * unit size. Then the unit of one packet for each binding (sections 4.2 to 4.4): the packet alone, plus the CRC trailer, plus the COBS
  * frame with its 00 delimiter and, where section 4.4 asks for it, the extra 00 in front (that last part is sched_stream.c). The packet sits in the unit buffer itself, so no
  * second buffer is needed: on a stream binding it is staged at the tail of the buffer and encoded forward into the head.
- */
+ * @ingroup link_schedule */
 #include "tpp/link/core/io/schedule/scheduler.h"
 
 #include "tpp/link/core/api.h"

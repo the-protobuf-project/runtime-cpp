@@ -1,8 +1,7 @@
-/**
- * @file fuzz_util.h
+/** @file link/fuzz/common/fuzz_util.h
  * Shared helpers of the fuzz targets and the standalone driver: a byte vector, hex text, and the failure report. Test code:
  * it uses the standard library and is never part of the core.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_FUZZ_UTIL_H_
 #define TPP_FUZZ_FUZZ_UTIL_H_
 

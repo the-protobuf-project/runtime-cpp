@@ -1,4 +1,4 @@
-// settings_rig.hpp: a small table of settings over the simulated store, with a claim, for the tests of the settings.
+/** @file firmware/testing/settings_rig.hpp settings_rig.hpp: a small table of settings over the simulated store, with a claim, for the tests of the settings. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_SETTINGS_RIG_HPP_
 #define TPP_FIRMWARE_TESTS_SETTINGS_RIG_HPP_
 

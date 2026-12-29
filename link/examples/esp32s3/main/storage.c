@@ -1,4 +1,4 @@
-/* The non-volatile storage of the example (storage.h): the one place that starts NVS, for Bluetooth, for Wi-Fi and for no radio at all. */
+/** @file link/examples/esp32s3/main/storage.c The non-volatile storage of the example (storage.h): the one place that starts NVS, for Bluetooth, for Wi-Fi and for no radio at all. @ingroup link_examples */
 #include "storage.h"
 
 #include <stdio.h>

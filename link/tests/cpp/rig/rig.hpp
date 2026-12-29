@@ -1,5 +1,5 @@
-// A rig for the C++ layer tests: two Link objects joined by an in-memory queue (a Port is each one's Transport), a clock the test moves,
-// and a Blob message whose payload size the test chooses. The handshake is real: HELLO, SETUP, OPEN.
+/** @file link/tests/cpp/rig/rig.hpp A rig for the C++ layer tests: two Link objects joined by an in-memory queue (a Port is each one's Transport), a clock the test moves,
+ * and a Blob message whose payload size the test chooses. The handshake is real: HELLO, SETUP, OPEN. @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_RIG_HPP_
 #define TPP_TESTS_CPP_RIG_HPP_
 

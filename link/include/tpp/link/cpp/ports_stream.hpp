@@ -1,10 +1,9 @@
-/**
- * @file ports_stream.hpp
+/** @file link/include/tpp/link/cpp/ports_stream.hpp
  * The ports of the three streaming shapes (generator.md 12.6): ClientStreamCaller, ClientStreamCallee and ClientStreamPort (a request stream, one reply),
  * ServerStreamCaller, ServerStreamCallee and ServerStreamPort (one request, a reply stream), BidiStreamCaller, BidiStreamCallee and BidiStreamPort (both).
  * Each is a call of LinkBase with the descriptor filled in; where a link has no stream window (Limits::stream_window 0, or a build without streaming) Call and Serve
  * answer Unsupported, as LinkBase does. The deadline of a stream call covers the whole call, the stream included.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_PORTS_STREAM_HPP_
 #define TPP_LINK_CPP_PORTS_STREAM_HPP_
 

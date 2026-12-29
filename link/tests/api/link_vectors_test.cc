@@ -1,5 +1,5 @@
-// Proves the tpp_link dependency is wired: every file of
-// @tpp_link//vectors:vectors given on the command line opens and is not empty.
+/** @file link/tests/api/link_vectors_test.cc Proves the tpp_link dependency is wired: every file of
+ * @tpp_link//vectors:vectors given on the command line opens and is not empty. @ingroup link_tests */
 #include <cstdio>
 
 // NOLINTNEXTLINE(misc-const-correctness): main's argv must stay char** for the C runtime.

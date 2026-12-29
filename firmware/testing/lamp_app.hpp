@@ -1,5 +1,5 @@
-// lamp_app.hpp: what a generator would write for the test service of testing/fixture (lamp.proto), by hand: the wiring table, the sizes of the link, the parts, and the binding of
-// each method to the member function of the application that has the same name. It is "tables and bindings only": the rest is tpp::fw::AppBase and the runner.
+/** @file firmware/testing/lamp_app.hpp lamp_app.hpp: what a generator would write for the test service of testing/fixture (lamp.proto), by hand: the wiring table, the sizes of the link, the parts, and the binding of
+ * each method to the member function of the application that has the same name. It is "tables and bindings only": the rest is tpp::fw::AppBase and the runner. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_LAMP_APP_HPP_
 #define TPP_FIRMWARE_TESTS_LAMP_APP_HPP_
 

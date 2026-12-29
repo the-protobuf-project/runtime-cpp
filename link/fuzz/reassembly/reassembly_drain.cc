@@ -1,4 +1,4 @@
-// What the link sends and the checks after every step (see reassembly_link.h).
+/** @file link/fuzz/reassembly/reassembly_drain.cc What the link sends and the checks after every step (see reassembly_link.h). @ingroup link_fuzz */
 #include <cstring>
 
 #include "link/fuzz/reassembly/reassembly_link.h"

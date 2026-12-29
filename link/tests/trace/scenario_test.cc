@@ -1,5 +1,5 @@
-// The scenarios of docs/tracing-events.md section 3 with the C core: the order and the fields of the events of both ends, in the text of the Go and Kotlin tests
-// (code, side, channel, kind, call id, seq, status, size, aux). Each runs over two links in memory with a fake clock and a script of lost units.
+/** @file link/tests/trace/scenario_test.cc The scenarios of docs/tracing-events.md section 3 with the C core: the order and the fields of the events of both ends, in the text of the Go and Kotlin tests
+ * (code, side, channel, kind, call id, seq, status, size, aux). Each runs over two links in memory with a fake clock and a script of lost units. @ingroup link_tests */
 #include <string>
 #include <vector>
 

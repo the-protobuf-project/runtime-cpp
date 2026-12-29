@@ -1,4 +1,4 @@
-// Helpers of the frame and packet tests: bytes from hex text, a seeded generator, a buffer with guard bytes.
+/** @file link/tests/frame/hex.h Helpers of the frame and packet tests: bytes from hex text, a seeded generator, a buffer with guard bytes. @ingroup link_tests */
 #ifndef TPP_TESTS_FRAME_HEX_H_
 #define TPP_TESTS_FRAME_HEX_H_
 

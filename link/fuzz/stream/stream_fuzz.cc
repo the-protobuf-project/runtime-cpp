@@ -1,4 +1,4 @@
-// The libFuzzer entry point of the stream frame decoder (see stream_check.h).
+/** @file link/fuzz/stream/stream_fuzz.cc The libFuzzer entry point of the stream frame decoder (see stream_check.h). @ingroup link_fuzz */
 #include <cstddef>
 #include <cstdint>
 

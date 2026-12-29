@@ -1,4 +1,4 @@
-// life_test.cpp: the life machine alone (every move allowed or refused) and each move of a device over a real session in memory.
+/** @file firmware/health/tests/life_test.cpp life_test.cpp: the life machine alone (every move allowed or refused) and each move of a device over a real session in memory. @ingroup fw_health */
 #include "rig.hpp"
 
 using tpp::fw::CanMove;

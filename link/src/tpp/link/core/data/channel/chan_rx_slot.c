@@ -1,8 +1,7 @@
-/**
- * @file chan_rx_slot.c
+/** @file link/src/tpp/link/core/data/channel/chan_rx_slot.c
  * Channel receive, part two: the reassembly slots of spec.md section 6.2: finding the slot of a packet, taking one from the pool, freeing
  * it, the reassembly timeout and its deadline. A slot that is freed while its REQUEST is still only Reserved gives the callee entry back.
- */
+ * @ingroup link_channel */
 #include "tpp/link/core/data/call/calls_in.h"
 #include "tpp/link/core/data/channel/chan_rx.h"
 #include "tpp/link/core/data/channel/chan_rx_int.h"

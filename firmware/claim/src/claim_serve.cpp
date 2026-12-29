@@ -1,4 +1,4 @@
-// claim_serve.cpp: the bytes of the claim command and its handler.
+/** @file firmware/claim/src/claim_serve.cpp claim_serve.cpp: the bytes of the claim command and its handler. @ingroup fw_claim */
 #include "tpp/firmware/claim/claim_serve.hpp"
 
 #include <cstring>

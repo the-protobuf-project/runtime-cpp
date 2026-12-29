@@ -1,5 +1,5 @@
-// The rig of the tests of the end of a streaming call: a served call of each shape (0 sum, 1 count, 2 echo) whose handler writes down every step, a caller of
-// each shape that writes down how its call ended, and the ways a call can end.
+/** @file link/tests/cpp/rig/stream_end_rig.hpp The rig of the tests of the end of a streaming call: a served call of each shape (0 sum, 1 count, 2 echo) whose handler writes down every step, a caller of
+ * each shape that writes down how its call ended, and the ways a call can end. @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_STREAM_END_RIG_HPP_
 #define TPP_TESTS_CPP_STREAM_END_RIG_HPP_
 

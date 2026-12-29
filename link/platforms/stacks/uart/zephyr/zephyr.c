@@ -1,4 +1,4 @@
-/*
+/** @file link/platforms/stacks/uart/zephyr/zephyr.c
  * The UART port over Zephyr's interrupt-driven UART API (uart_irq_callback_user_data_set, uart_irq_rx_enable, uart_irq_tx_enable, uart_fifo_read, uart_fifo_fill);
  * the interface is stacks/uart/uart.h. Why that API: the port must never block and must not lose bytes while the application is busy elsewhere, so each UART has
  * a receive ring that the interrupt fills and a transmit ring that it drains, both static and sized by Kconfig (no heap); polling (uart_poll_in) would lose bytes at
@@ -11,7 +11,7 @@
  *     but its console output and Link's bytes then share the line; open uart1 (enabled in the overlay of the example) instead.
  *  4. Receive overruns, framing and parity errors are counted or kept (tpp_uart_error) and not reported as IO: the bytes are lost and the link above recovers (CRC, COBS).
  *  5. uart_configure (8N1 at the board's baud) is only called with CONFIG_UART_USE_RUNTIME_CONFIGURE; else the devicetree's settings stand, which the board's table follows.
- */
+ * @ingroup link_stacks */
 #include <errno.h>
 #include <stddef.h>
 #include <stdint.h>

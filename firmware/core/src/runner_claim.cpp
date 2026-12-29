@@ -1,4 +1,4 @@
-// runner_claim.cpp: the state Unclaimed inside the runner: when it is entered and left, and the held button that gives up the claim.
+/** @file firmware/core/src/runner_claim.cpp runner_claim.cpp: the state Unclaimed inside the runner: when it is entered and left, and the held button that gives up the claim. @ingroup fw_core */
 #include <algorithm>
 
 #include "tpp/firmware/core/runner.hpp"

@@ -1,5 +1,5 @@
-// device_service.hpp: the standard service of a device, tpp.firmware.v1.Device: it answers ExecuteCommand and publishes events. A generated application base owns one when
-// firmware.yaml says "device_service: true". Everything runs on the runner's task; no heap. It is compiled in a project (see device_codec.hpp).
+/** @file firmware/device/include/tpp/firmware/device_service.hpp device_service.hpp: the standard service of a device, tpp.firmware.v1.Device: it answers ExecuteCommand and publishes events. A generated application base owns one when
+ * firmware.yaml says "device_service: true". Everything runs on the runner's task; no heap. It is compiled in a project (see device_codec.hpp). @ingroup fw_device */
 #ifndef TPP_FIRMWARE_DEVICE_SERVICE_HPP_
 #define TPP_FIRMWARE_DEVICE_SERVICE_HPP_
 

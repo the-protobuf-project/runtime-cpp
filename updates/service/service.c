@@ -1,4 +1,4 @@
-/* The service glue: the attach before the link exists, the use after connect, the turn of the loop, and the node that takes the credit of an upload from the generated poll. */
+/** @file updates/service/service.c The service glue: the attach before the link exists, the use after connect, the turn of the loop, and the node that takes the credit of an upload from the generated poll. @ingroup updates_service */
 #include <string.h>
 
 #include "link.table.h"

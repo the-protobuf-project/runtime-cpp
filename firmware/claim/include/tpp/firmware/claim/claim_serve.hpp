@@ -1,6 +1,6 @@
-// claim_serve.hpp: answers the command "claim" of tpp.firmware.v1.Device.ExecuteCommand (id 32 of every device) for a device that has the claim and not the whole
-// device service. It reads and writes the few bytes of that one command itself, so no protobuf code is linked for it. A device that serves the whole
-// service does not use this file: its handler of the command calls AnswerClaim. The claim is a flag and no protection (claim.hpp).
+/** @file firmware/claim/include/tpp/firmware/claim/claim_serve.hpp claim_serve.hpp: answers the command "claim" of tpp.firmware.v1.Device.ExecuteCommand (id 32 of every device) for a device that has the claim and not the whole
+ * device service. It reads and writes the few bytes of that one command itself, so no protobuf code is linked for it. A device that serves the whole
+ * service does not use this file: its handler of the command calls AnswerClaim. The claim is a flag and no protection (claim.hpp). @ingroup fw_claim */
 #ifndef TPP_FIRMWARE_CLAIM_SERVE_HPP_
 #define TPP_FIRMWARE_CLAIM_SERVE_HPP_
 

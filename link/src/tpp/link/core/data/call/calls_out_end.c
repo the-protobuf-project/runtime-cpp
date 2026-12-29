@@ -1,8 +1,7 @@
-/**
- * @file calls_out_end.c
+/** @file link/src/tpp/link/core/data/call/calls_out_end.c
  * The caller side of a call, part two: how a call ends without a REPLY (spec.md sections 7.4, 7.5 and 8.7): cancel, the deadline, the CANCEL
  * that follows the REQUEST, and the session loss.
- */
+ * @ingroup link_call */
 #include "tpp/link/core/data/call/calls_out.h"
 
 #include "tpp/link/core/data/call/calls_out_int.h"

@@ -1,6 +1,6 @@
-/* The pico2w board, UDP over the radio (optional target tpp_link_udp; the Pico SDK's licence for the radio allows it on Pico W family boards only): the radio and the
+/** @file link/platforms/boards/pico2w/examples/udp/main.c The pico2w board, UDP over the radio (optional target tpp_link_udp; the Pico SDK's licence for the radio allows it on Pico W family boards only): the radio and the
    Wi-Fi network are brought up by the application, then tpp_link_udp_connect and the loop of api.md section 7.1, in a FreeRTOS task. A build test: it compiles and links
-   for the Pico 2 W and has never run on a board. The memory is static; Link allocates nothing. */
+   for the Pico 2 W and has never run on a board. The memory is static; Link allocates nothing. @ingroup link_boards */
 #include <stdint.h>
 #include <stdio.h>
 

@@ -1,4 +1,4 @@
-// app_c_transport.cpp: the two C functions of tpp/firmware/app/app.h for the transport, over tpp::fw::UseBluetooth and tpp::fw::OnBluetooth (transport.hpp).
+/** @file firmware/app/src/app_c_transport.cpp app_c_transport.cpp: the two C functions of tpp/firmware/app/app.h for the transport, over tpp::fw::UseBluetooth and tpp::fw::OnBluetooth (transport.hpp). @ingroup fw_app */
 #include "tpp/firmware/app/app.h"
 #include "tpp/firmware/transport/transport.hpp"
 

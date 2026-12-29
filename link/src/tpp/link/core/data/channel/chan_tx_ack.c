@@ -1,9 +1,8 @@
-/**
- * @file chan_tx_ack.c
+/** @file link/src/tpp/link/core/data/channel/chan_tx_ack.c
  * Channel send, part three: ACKs at the sender (every row of spec.md section 6.3), BUSY (section 6.6) and the timers of section 6.4:
  * the retransmission timer with its two modes (progress ACKs in use, both sides RELIABLE; they differ only in the policy values and in
  * acked_offset staying 0), the retries, the loss of the session, and the resend as a new message after BUSY.
- */
+ * @ingroup link_channel */
 #include "tpp/link/core/data/channel/chan_tx.h"
 
 #include "tpp/link/core/data/channel/chan_tx_int.h"

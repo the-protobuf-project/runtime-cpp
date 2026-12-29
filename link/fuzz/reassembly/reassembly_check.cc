@@ -1,4 +1,4 @@
-// CheckReassembly: a link brought to OPEN by a scripted peer, then driven by the input (see reassembly_check.h).
+/** @file link/fuzz/reassembly/reassembly_check.cc CheckReassembly: a link brought to OPEN by a scripted peer, then driven by the input (see reassembly_check.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_check.h"
 
 #include <cstdio>

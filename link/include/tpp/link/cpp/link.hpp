@@ -1,8 +1,7 @@
-/**
- * @file link.hpp
+/** @file link/include/tpp/link/cpp/link.hpp
  * Link<Limits>: a link whose storage is inside the object, sized at compile time from its Limits (api.md sections 4 and 5.1).
  * One owner thread; no locking. The object is not copyable and not movable: the C core keeps its address.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_LINK_HPP_
 #define TPP_LINK_CPP_LINK_HPP_
 

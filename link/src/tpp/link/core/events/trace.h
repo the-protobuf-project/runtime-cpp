@@ -1,9 +1,8 @@
-/**
- * @file trace.h
+/** @file link/src/tpp/link/core/events/trace.h
  * Call tracing inside the core (docs/tracing.md; the public event is tpp/link/trace.h). A site is TPP_LINK_TR(l, code, .field = value, ...): with TPP_LINK_TRACE 0 it is
  * ((void)0), so no argument is evaluated or compiled, and nothing exists only for a site (the build is -Werror: a variable made for a site would be unused with the option off).
  * With the option on it builds the event on the stack and calls config.on_trace if the group of the event is in the mask, inside the in-callback guard.
- */
+ * @ingroup link_events */
 #ifndef TPP_LINK_CORE_TRACE_H_
 #define TPP_LINK_CORE_TRACE_H_
 

@@ -1,4 +1,4 @@
-/* The service glue over the rig: a scripted caller (the host's own calls, one by one) against the device service of the fake device. */
+/** @file updates/service/service_test.c The service glue over the rig: a scripted caller (the host's own calls, one by one) against the device service of the fake device. @ingroup updates_service */
 #include <stdio.h>
 #include <string.h>
 

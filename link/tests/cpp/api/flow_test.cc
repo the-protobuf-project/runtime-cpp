@@ -1,4 +1,4 @@
-// Flow: WOULD_BLOCK and the can-send event, a unit the transport refuses, ping, close, and the session lost (every way the tests can reach).
+/** @file link/tests/cpp/api/flow_test.cc Flow: WOULD_BLOCK and the can-send event, a unit the transport refuses, ping, close, and the session lost (every way the tests can reach). @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/support/features.h"
 #include "link/tests/cpp/rig/thermo_codec.hpp"

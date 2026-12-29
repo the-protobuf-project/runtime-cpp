@@ -1,4 +1,4 @@
-// The termios port of the UART port: open, adopt, read, write, wait and close over a pseudo-terminal; wait returns early when bytes arrive and at the time otherwise.
+/** @file link/platforms/stacks/uart/termios/uart_test.cc The termios port of the UART port: open, adopt, read, write, wait and close over a pseudo-terminal; wait returns early when bytes arrive and at the time otherwise. @ingroup link_stacks */
 #include <fcntl.h>
 #include <unistd.h>
 

@@ -1,5 +1,5 @@
-// Two links end to end through the fake stack: a publish with acknowledgement and a call both ways, with the stack's report immediate, delayed, refused
-// once or often (WOULD_BLOCK) and failing; the unit size that grows during a message and one that shrinks below it.
+/** @file link/drivers/bluetooth/test/e2e_test.cc Two links end to end through the fake stack: a publish with acknowledgement and a call both ways, with the stack's report immediate, delayed, refused
+ * once or often (WOULD_BLOCK) and failing; the unit size that grows during a message and one that shrinks below it. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/duo.h"
 
 namespace {

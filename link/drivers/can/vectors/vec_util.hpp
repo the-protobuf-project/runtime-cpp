@@ -1,4 +1,4 @@
-// Helpers of the runner of can.linkvec (vec_run.cc, vec_flow.cc): hex, numbers, and the functions of the engine that need a state (can_rx, can_fc_seq, can_fc_parse). Tests only.
+/** @file link/drivers/can/vectors/vec_util.hpp Helpers of the runner of can.linkvec (vec_run.cc, vec_flow.cc): hex, numbers, and the functions of the engine that need a state (can_rx, can_fc_seq, can_fc_parse). Tests only. @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_VEC_UTIL_HPP_
 #define TPP_LINK_DRIVERS_CAN_VEC_UTIL_HPP_
 

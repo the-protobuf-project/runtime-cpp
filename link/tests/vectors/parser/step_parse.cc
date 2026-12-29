@@ -1,4 +1,4 @@
-// step_parse.cc: the grammar of vectors.md section 2 as a table: for each verb its positional token, its keys, its arrow.
+/** @file link/tests/vectors/parser/step_parse.cc step_parse.cc: the grammar of vectors.md section 2 as a table: for each verb its positional token, its keys, its arrow. @ingroup link_tests */
 #include "link/tests/vectors/parser/step_parse.h"
 
 #include "link/tests/vectors/parser/names.h"

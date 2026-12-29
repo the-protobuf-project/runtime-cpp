@@ -1,5 +1,5 @@
-// A sender that was refused is told when it can send again (Step::Ready): once for the refusals before an Ev::CanSend, never without a refusal, never after the call ended.
-// A slow consumer holds its items (keep), so the credit comes back only when it consumes. The caller's side is in stream_ready_caller_test.cc.
+/** @file link/tests/cpp/stream/stream_ready_test.cc A sender that was refused is told when it can send again (Step::Ready): once for the refusals before an Ev::CanSend, never without a refusal, never after the call ended.
+ * A slow consumer holds its items (keep), so the credit comes back only when it consumes. The caller's side is in stream_ready_caller_test.cc. @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_ready_rig.hpp"
 
 namespace tpp_test {

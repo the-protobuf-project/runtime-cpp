@@ -1,5 +1,5 @@
-// pin_rules.hpp: which pins a command from outside may reach. Three lists decide: the pin table of the board, the wiring of the project, and the switch "pins: open".
-// It is checked on the device for every pin command, because the build check can be skipped and Link does not say who the peer is.
+/** @file firmware/pins/include/tpp/firmware/pins/pin_rules.hpp pin_rules.hpp: which pins a command from outside may reach. Three lists decide: the pin table of the board, the wiring of the project, and the switch "pins: open".
+ * It is checked on the device for every pin command, because the build check can be skipped and Link does not say who the peer is. @ingroup fw_pins */
 #ifndef TPP_FIRMWARE_PIN_RULES_HPP_
 #define TPP_FIRMWARE_PIN_RULES_HPP_
 

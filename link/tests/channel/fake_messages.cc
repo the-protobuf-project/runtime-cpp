@@ -1,5 +1,5 @@
-// The fake message layer of the channel tests (see fake_messages.h). It defines every function of messages.h, so the linker never takes
-// messages.o from the library.
+/** @file link/tests/channel/fake_messages.cc The fake message layer of the channel tests (see fake_messages.h). It defines every function of messages.h, so the linker never takes
+ * messages.o from the library. @ingroup link_tests */
 #include "link/tests/channel/fake_messages.h"
 
 #include <cstring>

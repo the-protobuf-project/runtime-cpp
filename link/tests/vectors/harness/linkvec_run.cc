@@ -1,4 +1,4 @@
-// linkvec_run.cc: main of the command-line runner: linkvec_run FILE [CASE].
+/** @file link/tests/vectors/harness/linkvec_run.cc linkvec_run.cc: main of the command-line runner: linkvec_run FILE [CASE]. @ingroup link_tests */
 #include "link/tests/vectors/harness/driver.h"
 #include "link/tests/vectors/harness/frame_real.h"
 

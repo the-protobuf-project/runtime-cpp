@@ -1,4 +1,4 @@
-// The event lines of the peers as ledger entries; see sink.h.
+/** @file link/tests/interop/rig/sink.cc The event lines of the peers as ledger entries; see sink.h. @ingroup link_tests */
 #include "link/tests/interop/rig/sink.h"
 
 #include "link/tests/interop/peer/lp.h"

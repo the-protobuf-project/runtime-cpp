@@ -1,5 +1,4 @@
-/**
- * @file chip.c
+/** @file firmware/hw/esp-idf/chip.c
  * tpp_hw_restart and tpp_hw_reset_reason for the ESP32-S3: esp_restart and esp_reset_reason of ESP-IDF 6.1 (esp_system.h).
  *
  * What a restart does to the pads (read in esp_system/port/soc/esp32s3/system_internal.c, esp_restart_noos): after the shutdown handlers, it stops the other core,
@@ -8,7 +7,7 @@
  * a board] a pad that drives a level keeps driving it until the ROM, the bootloader or the application changes it. esp_system.h:76 says the same in words: "Peripherals
  * (except for Wi-Fi, BT, UART0, SPI1, and legacy timers) are not reset". A watchdog restart of this implementation (watchdog.c) is a different one: its stage action is
  * "reset the main system ... all peripherals" (hal/wdt_types.h), so the pads go back to the reset state of the chip, and only the pull resistor of the board holds them.
- */
+ * @ingroup fw_hw */
 #include <stdint.h>
 
 #include "esp_system.h"

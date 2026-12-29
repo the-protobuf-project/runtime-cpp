@@ -1,5 +1,5 @@
-/* The fake platform: the three boot profiles through a whole trial (new image, reset, confirm, revert), the slot's sequential writes and strict rules, the hooks and the clock,
-   and the power cut at a boot call. The device core is not here; the test drives the platform tables as the core will. */
+/** @file updates/tests/fake_test.c The fake platform: the three boot profiles through a whole trial (new image, reset, confirm, revert), the slot's sequential writes and strict rules, the hooks and the clock,
+   and the power cut at a boot call. The device core is not here; the test drives the platform tables as the core will. @ingroup updates_tests */
 #include <string.h>
 
 #include "updates/tests/check.h"

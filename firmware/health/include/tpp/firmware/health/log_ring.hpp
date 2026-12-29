@@ -1,5 +1,5 @@
-// log_ring.hpp: the last lines of the device's log, in RAM. A line is a constant text and, when it helps, one number; the text is put together only when a line is read,
-// so writing a line is a few stores and never blocks. No heap, no clock. A restart empties it.
+/** @file firmware/health/include/tpp/firmware/health/log_ring.hpp log_ring.hpp: the last lines of the device's log, in RAM. A line is a constant text and, when it helps, one number; the text is put together only when a line is read,
+ * so writing a line is a few stores and never blocks. No heap, no clock. A restart empties it. @ingroup fw_health */
 #ifndef TPP_FIRMWARE_LOG_RING_HPP_
 #define TPP_FIRMWARE_LOG_RING_HPP_
 

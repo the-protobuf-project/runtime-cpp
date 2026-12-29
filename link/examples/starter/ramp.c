@@ -1,4 +1,4 @@
-/* The ramp of ramp.h. */
+/** @file link/examples/starter/ramp.c The ramp of ramp.h. @ingroup link_examples */
 #include "ramp.h"
 
 int32_t ramp_temperature(void *user) {

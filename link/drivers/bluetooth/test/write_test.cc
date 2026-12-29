@@ -1,4 +1,4 @@
-// Received units: handed to Link only while up, never past a DOWN, in order; a write that is too long ends the connection.
+/** @file link/drivers/bluetooth/test/write_test.cc Received units: handed to Link only while up, never past a DOWN, in order; a write that is too long ends the connection. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/rig.h"
 
 namespace {

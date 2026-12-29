@@ -1,9 +1,8 @@
-/**
- * @file reassembly_wire.h
+/** @file link/fuzz/reassembly/reassembly_wire.h
  * The wire side of the reassembly fuzz target, written from spec.md and independent of the core: CRC-32 and COBS (sections 4.3 and
  * 4.4), varints, the data pattern, the builders of the packets that the scripted peer sends, and a reader of the packets that the
  * link sends. Test code: it uses the standard library and is never part of the core.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_REASSEMBLY_WIRE_H_
 #define TPP_FUZZ_REASSEMBLY_WIRE_H_
 

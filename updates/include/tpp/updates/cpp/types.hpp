@@ -1,8 +1,7 @@
-/**
- * @file types.hpp
+/** @file updates/include/tpp/updates/cpp/types.hpp
  * The plain types of the C++ face of the updates capability: the states, the decisions, the configuration. The platform tables are the C ones of platform.h, app.h and crypto.h (an
  * adaptor for ESP-IDF or Zephyr is C, and so is the function table of the application's crypto): the C++ face has no platform and no behaviour of its own, it calls the C core.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_CPP_TYPES_HPP_
 #define TPP_UPDATES_CPP_TYPES_HPP_
 

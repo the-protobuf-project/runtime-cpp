@@ -1,4 +1,4 @@
-// The model of the reassembly fuzz target (see reassembly_model.h).
+/** @file link/fuzz/reassembly/reassembly_model.cc The model of the reassembly fuzz target (see reassembly_model.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_model.h"
 
 #include <algorithm>

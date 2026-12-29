@@ -1,9 +1,8 @@
-/**
- * @file sizes.hpp
+/** @file link/include/tpp/link/cpp/sizes.hpp
  * The compile-time sizes of Link<Limits> (api.md sections 4 and 5.1). state_bytes is the arithmetic of the C core's
  * tpp_link_cfg_block_size, written with the core's own TPP_LINK_STATE_BYTES; Link checks it against tpp_link_state_size at init.
  * The bytes of a whole link are link_bytes in link.hpp: the formula is documented there and checked by static_assert.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_SIZES_HPP_
 #define TPP_LINK_CPP_SIZES_HPP_
 

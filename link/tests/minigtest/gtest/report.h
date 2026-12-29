@@ -1,4 +1,4 @@
-// Where a failed assertion goes: the state of the running test, the helper behind the macros, and SCOPED_TRACE.
+/** @file link/tests/minigtest/gtest/report.h Where a failed assertion goes: the state of the running test, the helper behind the macros, and SCOPED_TRACE. @ingroup link_tests */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_REPORT_H_
 #define TPP_TESTS_MINIGTEST_GTEST_REPORT_H_
 

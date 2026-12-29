@@ -1,5 +1,4 @@
-/**
- * @file start.c
+/** @file firmware/hw/arduino/start.c
  * What must be done before the core of arduino-esp32 4.0.0 starts a sketch: nothing may erase the store, and nothing but Link may write to UART0.
  *
  * Both are done in verifyRollbackLater, a weak function that the core gives to a sketch and calls first in initArduino (cores/esp32/esp32-hal-misc.c), before it touches
@@ -19,7 +18,7 @@
  * and printf. The first two now go only to the second channel of the ROM's print, which is closed until a sketch calls Serial.setDebugOutput(true): then it is the USB
  * port. printf goes nowhere: use Serial, which is the USB port in this build. What this cannot stop: the lines of the ROM and the bootloader before the program, and the
  * report of a panic, after which the chip restarts.
- */
+ * @ingroup fw_hw */
 #include <stdbool.h>
 #include <stdio.h>
 

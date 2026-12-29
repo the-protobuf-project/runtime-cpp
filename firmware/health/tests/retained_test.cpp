@@ -1,4 +1,4 @@
-// retained_test.cpp: the block that keeps the crash count, its check value, and the crash loop rule over each reset reason.
+/** @file firmware/health/tests/retained_test.cpp retained_test.cpp: the block that keeps the crash count, its check value, and the crash loop rule over each reset reason. @ingroup fw_health */
 #include <cstring>
 
 #include "gtest/gtest.h"

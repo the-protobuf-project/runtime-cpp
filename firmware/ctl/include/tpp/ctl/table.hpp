@@ -1,5 +1,5 @@
-// table.hpp: what a generated command-line client knows of its service: the names of the methods, fields and enum values. nanopb's own descriptors say where a field is in
-// memory and how large it is, so nothing of that is here. The rows are written by protoc-gen-firmware (gen/host/NAME.ctl.cpp) and never by hand.
+/** @file firmware/ctl/include/tpp/ctl/table.hpp table.hpp: what a generated command-line client knows of its service: the names of the methods, fields and enum values. nanopb's own descriptors say where a field is in
+ * memory and how large it is, so nothing of that is here. The rows are written by protoc-gen-firmware (gen/host/NAME.ctl.cpp) and never by hand. @ingroup fw_ctl */
 #ifndef TPP_CTL_TABLE_HPP_
 #define TPP_CTL_TABLE_HPP_
 

@@ -1,9 +1,8 @@
-/**
- * @file contract.hpp
+/** @file link/examples/thermometer/contract.hpp
  * What the device and the app of the thermometer agree on: an id, a channel and a type for each message, the names table and the limits of the link.
  * protoc-gen-link would write this from a .proto; here the payload of both messages is four bytes, copied as they are, which is good for two machines
  * of one byte order and nothing more (a real payload is protobuf). Nothing in this file names a transport, an operating system or a board.
- */
+ * @ingroup link_examples */
 #ifndef TPP_LINK_EXAMPLES_THERMOMETER_CONTRACT_HPP_
 #define TPP_LINK_EXAMPLES_THERMOMETER_CONTRACT_HPP_
 

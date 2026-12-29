@@ -1,4 +1,4 @@
-// The C++ face of the MQTT driver (mqtt.hpp): Connect and Use over a Storage, a host with its links, the refusals, the memory given back by release.
+/** @file link/drivers/mqtt/tests/cpp_test.cc The C++ face of the MQTT driver (mqtt.hpp): Connect and Use over a Storage, a host with its links, the refusals, the memory given back by release. @ingroup link_mqtt */
 #include <cstdint>
 
 #include "gtest/gtest.h"

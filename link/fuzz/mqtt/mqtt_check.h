@@ -1,8 +1,7 @@
-/**
- * @file mqtt_check.h
+/** @file link/fuzz/mqtt/mqtt_check.h
  * The checks of the fuzz target of the MQTT 5 codec (link/platforms/stacks/mqtt/client): what a broker sends, what a client sends, the variable byte integer and a stream cut at
  * any place. The first byte of an input chooses the check. Test code.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_MQTT_CHECK_H_
 #define TPP_FUZZ_MQTT_CHECK_H_
 

@@ -1,4 +1,4 @@
-// post_test.cpp: records posted from another thread and from an "interrupt" reach the application on the runner's task; the runner sleeps when idle and a post wakes it.
+/** @file firmware/core/tests/post_test.cpp post_test.cpp: records posted from another thread and from an "interrupt" reach the application on the runner's task; the runner sleeps when idle and a post wakes it. @ingroup fw_core */
 #include <atomic>
 #include <chrono>
 #include <thread>

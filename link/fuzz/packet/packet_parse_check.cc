@@ -1,4 +1,4 @@
-// CheckParse: tpp_link_pkt_parse on arbitrary bytes, the fields it reports, and the rebuild with the builders.
+/** @file link/fuzz/packet/packet_parse_check.cc CheckParse: tpp_link_pkt_parse on arbitrary bytes, the fields it reports, and the rebuild with the builders. @ingroup link_fuzz */
 #include <algorithm>
 #include <cstring>
 

@@ -1,5 +1,5 @@
-// The application of the streaming run: three calls at a time (the shapes of spec.md section 7.7 that have a stream), driven through the commands of
-// docs/interop.md section 8 and checked on every line that comes back.
+/** @file link/tests/interop/stream/stream_app.h The application of the streaming run: three calls at a time (the shapes of spec.md section 7.7 that have a stream), driven through the commands of
+ * docs/interop.md section 8 and checked on every line that comes back. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_STREAM_APP_H_
 #define TPP_HOST_INTEROP_STREAM_APP_H_
 

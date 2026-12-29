@@ -1,4 +1,4 @@
-// The pump against fake link entry points (no core): receive order, tick, refused unit kept and sent first.
+/** @file link/drivers/shared/pump_test.cc The pump against fake link entry points (no core): receive order, tick, refused unit kept and sent first. @ingroup link_shared */
 #include <cstdint>
 #include <cstring>
 #include <deque>

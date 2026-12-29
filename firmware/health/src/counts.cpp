@@ -1,4 +1,4 @@
-// counts.cpp: the fault counters in the retained block.
+/** @file firmware/health/src/counts.cpp counts.cpp: the fault counters in the retained block. @ingroup fw_health */
 #include "tpp/firmware/health/counts.hpp"
 
 #include <cstring>

@@ -1,4 +1,4 @@
-// One node of the CAN driver tests: a port on a simulated bus, a link over the driver, and what the application saw. Not shipped.
+/** @file link/drivers/can/tests/can_node.hpp One node of the CAN driver tests: a port on a simulated bus, a link over the driver, and what the application saw. Not shipped. @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_CAN_NODE_HPP_
 #define TPP_LINK_DRIVERS_CAN_CAN_NODE_HPP_
 

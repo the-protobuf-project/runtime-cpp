@@ -1,8 +1,7 @@
-/**
- * @file stream_call.hpp
+/** @file link/include/tpp/link/cpp/stream_call.hpp
  * Incoming<T> (what a handler of a streaming call is told), RequestStreamCall<Item> (the handle of a call whose request is a stream) and
  * StreamReply<Item> (the right to answer a served call with a stream of items): the typed side of spec.md section 7.7.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_STREAM_CALL_HPP_
 #define TPP_LINK_CPP_STREAM_CALL_HPP_
 

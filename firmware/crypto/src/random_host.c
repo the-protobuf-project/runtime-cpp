@@ -1,7 +1,6 @@
-/**
- * @file random_host.c
+/** @file firmware/crypto/src/random_host.c
  * The random bytes of a computer: the operating system's generator (getentropy), for the private keys and for the blinding inside Mbed TLS.
- */
+ * @ingroup fw_crypto */
 #include <sys/random.h>
 #include <unistd.h>
 

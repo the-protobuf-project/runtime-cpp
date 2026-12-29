@@ -1,4 +1,4 @@
-// A peer process as the orchestrator sees it; see remote.h.
+/** @file link/tests/interop/rig/remote.cc A peer process as the orchestrator sees it; see remote.h. @ingroup link_tests */
 #include "link/tests/interop/rig/remote.h"
 
 #include <cinttypes>

@@ -1,7 +1,7 @@
-/* The fake boot of the updates tests, in three profiles (docs/updates/tests.md section 1): ESP-IDF's bootloader with the rollback option (a new slot is NEW, then
+/** @file updates/tests/fake/boot.h The fake boot of the updates tests, in three profiles (docs/updates/tests.md section 1): ESP-IDF's bootloader with the rollback option (a new slot is NEW, then
    PENDING_VERIFY at its boot, ABORTED at the next reset; the slot index says which image runs), MCUboot's test swap (the new image runs from the primary slot after the swap and
    reverts at the next reset unless confirmed: no slot index ever names the target), and a platform that cannot try a slot once. Its state is the bootloader's, so it survives a restart.
-   It "boots" an image by checking the content of the slot against the image that the test registered for that slot: booting anything else is a failed test (bad_boots). Not shipped. */
+   It "boots" an image by checking the content of the slot against the image that the test registered for that slot: booting anything else is a failed test (bad_boots). Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_FAKE_BOOT_H_
 #define TPP_UPDATES_TESTS_FAKE_BOOT_H_
 

@@ -1,4 +1,4 @@
-/* ApplyUpdate (states.md rows 9 to 11), CancelUpdate (row 8), and the restart that follows an apply or a rollback. */
+/** @file updates/src/apply.c ApplyUpdate (states.md rows 9 to 11), CancelUpdate (row 8), and the restart that follows an apply or a rollback. @ingroup updates_core */
 #include <string.h>
 
 #include "internal.h"

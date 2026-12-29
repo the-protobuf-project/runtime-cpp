@@ -1,4 +1,4 @@
-// The bad link on the receive side: identity, drop, delay in virtual time, small buffer.
+/** @file link/tests/badlink/badlink_receive_test.cc The bad link on the receive side: identity, drop, delay in virtual time, small buffer. @ingroup link_tests */
 #include <cstdint>
 
 #include "link/tests/badlink/bad_support.h"

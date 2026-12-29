@@ -1,10 +1,9 @@
-/**
- * @file uart.h
+/** @file link/platforms/stacks/uart/uart.h
  * The UART port (api.md section 7.1): the one small interface between the serial driver and the vendor's serial HAL. The serial driver uses nothing else of the
  * system, so a port for another HAL (esp-idf, pico, zephyr) replaces stacks/uart/termios without a change to the driver. A port is chosen by the build, as
  * the sockets port is. The calls never block (wait aside), allocate or keep a global; all state is in the caller's tpp_uart. Results are TPP_LINK_OK or a
  * negative TPP_LINK_E_* of tpp/link/codes.h; a port that has an error number of its own (errno on a computer) keeps the last one for tpp_uart_error.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_UART_UART_H_
 #define TPP_LINK_PLATFORMS_STACKS_UART_UART_H_
 

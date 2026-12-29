@@ -1,7 +1,7 @@
-// The thermometer device over MQTT for the measurement of link#22 (the Go harness of runtime-go, mqtt/stall_test.go, starts it as STALL_CDEV): the application of
-// examples/thermometer/device.hpp, the very source of the board, over Link's own MQTT client, in the loop of a board: wait until the time that the step gave back.
-//   stall_device device BROKER:PORT DEVICE_ID [SECONDS [ignored...]]      (SECONDS defaults to 300; the harness also passes the period, which the app's call sets)
-// It prints "device: interval is now N ms" for each call served, and ends after SECONDS.
+/** @file link/examples/stall/stall_device.cc The thermometer device over MQTT for the measurement of link#22 (the Go harness of runtime-go, mqtt/stall_test.go, starts it as STALL_CDEV): the application of
+ * examples/thermometer/device.hpp, the very source of the board, over Link's own MQTT client, in the loop of a board: wait until the time that the step gave back.
+ *   stall_device device BROKER:PORT DEVICE_ID [SECONDS [ignored...]]      (SECONDS defaults to 300; the harness also passes the period, which the app's call sets)
+ * It prints "device: interval is now N ms" for each call served, and ends after SECONDS. @ingroup link_examples */
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>

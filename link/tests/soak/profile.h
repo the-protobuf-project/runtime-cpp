@@ -1,4 +1,4 @@
-// The three bad-link profiles of the soak: what each direction of the link does to a unit.
+/** @file link/tests/soak/profile.h The three bad-link profiles of the soak: what each direction of the link does to a unit. @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_PROFILE_H_
 #define TPP_HOST_SOAK_PROFILE_H_
 

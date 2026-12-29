@@ -1,5 +1,4 @@
-/**
- * @file app.h
+/** @file firmware/app/include/tpp/firmware/app/app.h
  * The C interface of the firmware library, for an application written in plain C (firmware.yaml: "language: c"). It is thin: every function calls the C++ library
  * (tpp/firmware.hpp), which holds the parts, the runner and all behaviour. The generated NAME.app.h gives the owner the application (its parts and its runner) and
  * the table of handlers; the owner writes the handlers.
@@ -10,7 +9,7 @@
  *
  * Results are int32_t: 0 (TPP_LINK_OK) or a negative Link code (TPP_LINK_E_*, tpp/link/codes.h). What a handler returns is the status of the call: 0, or a status of
  * the same header (TPP_LINK_STATUS_INVALID_ARGUMENT, ...; 1 to 16). A negative code or any other number reaches the caller as TPP_LINK_STATUS_INTERNAL.
- */
+ * @ingroup fw_app */
 #ifndef TPP_FIRMWARE_APP_H_
 #define TPP_FIRMWARE_APP_H_
 

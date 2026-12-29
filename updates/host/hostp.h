@@ -1,4 +1,4 @@
-/* The private state of the host (host.h) and what its source files share. Not a public interface. */
+/** @file updates/host/hostp.h The private state of the host (host.h) and what its source files share. Not a public interface. @ingroup updates_host */
 #ifndef TPP_UPDATES_HOST_HOSTP_H_
 #define TPP_UPDATES_HOST_HOSTP_H_
 

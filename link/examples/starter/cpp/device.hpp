@@ -1,7 +1,7 @@
-// The device of the starter in C++: the Thermometer service of acme.thermo.v1 as a program that has no idea what it runs on. It keeps a ring of the last 60 readings,
-// publishes one every interval, serves ConfigureReporting and serves ReplayReadings from the ring: the behaviour of ../device.c, through the generated service object
-// (Thermometer::Use) and its typed ports. It calls no platform function: the clock is the argument of Step, the temperature and what it says are the hooks of Device::Hooks,
-// and the link (UDP, Bluetooth, a wire in memory) is made by the caller and handed in as a Connection.
+/** @file link/examples/starter/cpp/device.hpp The device of the starter in C++: the Thermometer service of acme.thermo.v1 as a program that has no idea what it runs on. It keeps a ring of the last 60 readings,
+ * publishes one every interval, serves ConfigureReporting and serves ReplayReadings from the ring: the behaviour of ../device.c, through the generated service object
+ * (Thermometer::Use) and its typed ports. It calls no platform function: the clock is the argument of Step, the temperature and what it says are the hooks of Device::Hooks,
+ * and the link (UDP, Bluetooth, a wire in memory) is made by the caller and handed in as a Connection. @ingroup link_examples */
 #ifndef STARTER_CPP_DEVICE_HPP_
 #define STARTER_CPP_DEVICE_HPP_
 

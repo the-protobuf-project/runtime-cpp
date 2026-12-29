@@ -1,7 +1,6 @@
-/**
- * @file misc.c
+/** @file updates/adaptors/zephyr/misc.c
  * The clock and the incremental SHA-256 (PSA Crypto) of the Zephyr adaptor. NOT RUN (see tpp_updates_zephyr.h).
- */
+ * @ingroup updates_adaptors */
 #include <string.h>
 
 #include <psa/crypto.h>

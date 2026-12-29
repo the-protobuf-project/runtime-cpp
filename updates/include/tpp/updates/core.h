@@ -1,10 +1,9 @@
-/**
- * @file core.h
+/** @file updates/include/tpp/updates/core.h
  * The device core of the updates capability: the state machine of docs/updates/states.md over the platform tables, the journal and the manifest checks. The application gives the
  * memory and the tables; the core allocates nothing and holds no global. The calls below are what the generated service handlers (OfferUpdate, UploadImage, ApplyUpdate,
  * ConfirmUpdate, RevertUpdate, CancelUpdate, InspectUpdateStatus, ReplayUpdateAttempts) make; the application calls tpp_updates_init, tpp_updates_start and tpp_updates_poll.
  * Everything is called from one thread of control. The device writes a record before every step that cannot be undone and reads it after a restart (states.md).
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_CORE_H_
 #define TPP_UPDATES_CORE_H_
 

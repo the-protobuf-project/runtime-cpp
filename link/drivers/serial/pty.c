@@ -1,4 +1,4 @@
-/* The serial line over a UART port: taking the configuration, opening, waiting and closing; the byte moving is in pty_io.c. */
+/** @file link/drivers/serial/pty.c The serial line over a UART port: taking the configuration, opening, waiting and closing; the byte moving is in pty_io.c. @ingroup link_serial */
 #include <string.h>
 
 #include "link/drivers/serial/pty.h"

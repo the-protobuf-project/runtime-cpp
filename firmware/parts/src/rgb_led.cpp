@@ -1,4 +1,4 @@
-// rgb_led.cpp: the RGB LED part. It calls tpp/hw.h and nothing else.
+/** @file firmware/parts/src/rgb_led.cpp rgb_led.cpp: the RGB LED part. It calls tpp/hw.h and nothing else. @ingroup fw_parts */
 #include "tpp/firmware/parts/rgb_led.hpp"
 
 namespace tpp::fw {

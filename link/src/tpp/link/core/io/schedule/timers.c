@@ -1,9 +1,8 @@
-/**
- * @file timers.c
+/** @file link/src/tpp/link/core/io/schedule/timers.c
  * Timers (spec.md section 6.5): which timer is due, in what order, and when the next one is. Every module owns its timers and reports
  * its earliest deadline; the loop here runs the owner of the earliest due one (ties in the order of the table of section 6.5) and
  * settles a loss it asked for before the next one, because a timer whose owner was cleared by an earlier one does not run.
- */
+ * @ingroup link_schedule */
 #include "tpp/link/core/io/schedule/timers.h"
 
 #include "tpp/link/core/data/call/calls_in.h"

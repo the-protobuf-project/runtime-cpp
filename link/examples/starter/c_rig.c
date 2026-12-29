@@ -1,4 +1,4 @@
-/* The C device on a wire in memory, for tests (c_rig.h). The state is static: one device at a time. */
+/** @file link/examples/starter/c_rig.c The C device on a wire in memory, for tests (c_rig.h). The state is static: one device at a time. @ingroup link_examples */
 #include "c_rig.h"
 
 #include "device.h"

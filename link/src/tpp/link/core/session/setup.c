@@ -1,8 +1,7 @@
-/**
- * @file setup.c
+/** @file link/src/tpp/link/core/session/setup.c
  * The session layer, part two (a): my SETUP (spec.md section 8.5), the step to OPEN (section 8.6), and the agreement of section 9: the
  * names table and its prefix digests, the codec of each direction. The peer's SETUP is read in setup_rx.c, the control opcodes in setup_ctl.c.
- */
+ * @ingroup link_session */
 #include "tpp/link/core/session/setup.h"
 
 #include "tpp/link/core/data/channel/chan_tx.h"

@@ -1,4 +1,4 @@
-// rgb_test.cpp: the RgbLed over the simulated chip: boot first, then the colours, in the order of the actions.
+/** @file firmware/parts/tests/rgb_test.cpp rgb_test.cpp: the RgbLed over the simulated chip: boot first, then the colours, in the order of the actions. @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"

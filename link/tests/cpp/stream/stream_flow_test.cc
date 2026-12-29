@@ -1,5 +1,5 @@
-// Credit, failure and the end of a streaming call through the typed layer: the window and consume, keep(), STREAM_FAILED at the handler, a cancel, a lost
-// session and the slots that must come back, items that do not decode. Two links over the pair of rig.hpp.
+/** @file link/tests/cpp/stream/stream_flow_test.cc Credit, failure and the end of a streaming call through the typed layer: the window and consume, keep(), STREAM_FAILED at the handler, a cancel, a lost
+ * session and the slots that must come back, items that do not decode. Two links over the pair of rig.hpp. @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_rig.hpp"
 
 namespace tpp_test {

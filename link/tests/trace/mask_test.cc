@@ -1,5 +1,5 @@
-// The groups of the mask (docs/tracing-tests.md T6): mask 0 and no hook give no event, the default has no packet or item event, each group alone gives its codes, the packet events
-// are in step with the counters PACKETS_OUT and PACKETS_IN, and every dropped unit has one PKT_DROP.
+/** @file link/tests/trace/mask_test.cc The groups of the mask (docs/tracing-tests.md T6): mask 0 and no hook give no event, the default has no packet or item event, each group alone gives its codes, the packet events
+ * are in step with the counters PACKETS_OUT and PACKETS_IN, and every dropped unit has one PKT_DROP. @ingroup link_tests */
 #include <string>
 #include <vector>
 

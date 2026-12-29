@@ -1,7 +1,7 @@
-/* The test tool of the examples: makes a test image and signs its manifest with the RFC 8032 section 7.1 TEST 1 key. THAT KEY IS PUBLIC, printed in the RFC, and is for tests only:
+/** @file updates/examples/sign_main.c The test tool of the examples: makes a test image and signs its manifest with the RFC 8032 section 7.1 TEST 1 key. THAT KEY IS PUBLIC, printed in the RFC, and is for tests only:
    whoever holds this file can sign for the fake device. No product key is made or kept here.
    Usage: updates_sign image OUT SIZE SEED                     writes SIZE bytes that depend on SEED
-          updates_sign manifest IMAGE OUT VERSION [SECURITY]   writes the key id (4 bytes, little endian), the 108-byte body and the 64-byte signature; VERSION is a.b.c.d */
+          updates_sign manifest IMAGE OUT VERSION [SECURITY]   writes the key id (4 bytes, little endian), the 108-byte body and the 64-byte signature; VERSION is a.b.c.d @ingroup updates_examples */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,8 +1,7 @@
-/**
- * @file chan_tx_util.c
+/** @file link/src/tpp/link/core/data/channel/chan_tx_util.c
  * Channel send, part five: the retransmission policy and the BUSY delay (spec.md sections 6.4 and 6.6), the packet size of a new message,
  * the start of a transfer, and the earliest sender timer.
- */
+ * @ingroup link_channel */
 #include "tpp/link/core/data/channel/chan_tx_int.h"
 #include "tpp/link/core/layout.h"
 

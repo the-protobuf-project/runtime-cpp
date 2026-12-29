@@ -1,4 +1,4 @@
-// funcs.cc: the function cases (no link): crc, cobs_encode and cobs_decode against the frame functions.
+/** @file link/tests/vectors/harness/funcs.cc funcs.cc: the function cases (no link): crc, cobs_encode and cobs_decode against the frame functions. @ingroup link_tests */
 #include <algorithm>
 #include <string>
 #include <vector>

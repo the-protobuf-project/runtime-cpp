@@ -1,9 +1,8 @@
-/**
- * @file noise.c
+/** @file link/src/tpp/link/security/noise.c
  * The Noise symmetric state (Noise sections 5.1 to 5.3: MixHash, MixKey, MixKeyAndHash, EncryptAndHash, DecryptAndHash, Split) and the HKDF of Noise section 4.3,
  * all through the crypto interface. Built only with TPP_LINK_SECURITY. The HKDF writes into the state in place, so no function here holds a key on its stack but the
  * 32-byte temporary key of the HKDF.
- */
+ * @ingroup link_security */
 #include "tpp/link/core/options.h"
 #include "tpp/link/security/noise_int.h"
 

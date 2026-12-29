@@ -1,8 +1,7 @@
-/**
- * @file codes.h
+/** @file link/include/tpp/link/codes.h
  * Link public constants: ABI version, result codes, transport facts, states, codec ids, statuses, event codes.
  * A value never changes and is never reused (api.md section 3, rule 3). Included by tpp/link.h.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_LINK_CODES_H_
 #define TPP_LINK_LINK_CODES_H_
 

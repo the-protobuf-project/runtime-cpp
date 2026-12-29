@@ -1,4 +1,4 @@
-// The checks of the fuzz target of the MQTT 5 codec; see mqtt_check.h.
+/** @file link/fuzz/mqtt/mqtt_check.cc The checks of the fuzz target of the MQTT 5 codec; see mqtt_check.h. @ingroup link_fuzz */
 #include "link/fuzz/mqtt/mqtt_check.h"
 
 #include <algorithm>

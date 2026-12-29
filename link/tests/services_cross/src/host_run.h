@@ -1,4 +1,4 @@
-/* The loop of the C host of the cross test, the same for every case: arguments, the link over UDP on 127.0.0.1, the hub, the transcript and the script. */
+/** @file link/tests/services_cross/src/host_run.h The loop of the C host of the cross test, the same for every case: arguments, the link over UDP on 127.0.0.1, the hub, the transcript and the script. @ingroup link_tests */
 #ifndef HOST_RUN_H
 #define HOST_RUN_H
 #include <stdint.h>

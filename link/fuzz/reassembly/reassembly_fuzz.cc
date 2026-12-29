@@ -1,4 +1,4 @@
-// The libFuzzer entry point of the message reassembly target (see reassembly_check.h).
+/** @file link/fuzz/reassembly/reassembly_fuzz.cc The libFuzzer entry point of the message reassembly target (see reassembly_check.h). @ingroup link_fuzz */
 #include <cstddef>
 #include <cstdint>
 

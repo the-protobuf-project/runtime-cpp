@@ -1,10 +1,9 @@
-/**
- * @file udp.hpp
+/** @file link/drivers/udp/udp.hpp
  * The UDP driver for the C++ layer (api.md section 1.4): udp::Connect opens a socket and owns it, udp::Use borrows one and never closes it; both fill a
  * Storage<L> and return the Connection, the same type for every transport. A failure comes back as a Status and leaves the storage empty and reusable.
  * The facts stated are BOUNDARIES only. Without a Limits::stream the link has no frame buffer, which UDP does not need. The nonce source is Config::nonce, or
  * the operating system's generator when the Config gives none, so the first handshake and every restart start from a random value.
- */
+ * @ingroup link_udp */
 #ifndef TPP_LINK_DRIVERS_UDP_UDP_HPP_
 #define TPP_LINK_DRIVERS_UDP_UDP_HPP_
 

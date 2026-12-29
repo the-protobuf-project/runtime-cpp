@@ -1,10 +1,9 @@
-/**
- * @file receive.c
+/** @file link/src/tpp/link/core/io/receive/receive.c
  * The receive pipeline: tpp_link_receive after the argument checks. A datagram unit is handled as it is; a stream chunk goes byte by
  * byte through the frame splitter of spec.md section 4.4 and each frame is COBS-decoded in place (rx_stream.c). What a receiver does with one unit
  * (section 3.5: the empty unit, the control byte, the CRC trailer with the nonce-pair prefix of section 4.3, the size limit, the
  * parse and the dispatch by type and state) is tpp_link_rx_unit. The DATA entry point is in rx_data.c; the ACK entry point is here.
- */
+ * @ingroup link_receive */
 #include "tpp/link/core/io/receive/receive.h"
 
 #include "tpp/link/core/api.h"

@@ -1,4 +1,4 @@
-// key.cpp: a key file.
+/** @file firmware/ctl/src/key.cpp key.cpp: a key file. @ingroup fw_ctl */
 #include "tpp/ctl/key.hpp"
 
 #include <cstdio>

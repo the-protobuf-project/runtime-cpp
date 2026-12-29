@@ -1,4 +1,4 @@
-/* One step of the application loop; see pump.h. */
+/** @file link/drivers/shared/pump.c One step of the application loop; see pump.h. @ingroup link_shared */
 #include "link/drivers/shared/pump.h"
 
 #include <stddef.h>

@@ -1,4 +1,4 @@
-// fake_core.cc: the tpp_link_* functions that the runner calls, over the state of fake_core.h.
+/** @file link/tests/vectors/harness/fake_core.cc fake_core.cc: the tpp_link_* functions that the runner calls, over the state of fake_core.h. @ingroup link_tests */
 #include "link/tests/vectors/harness/fake_core.h"
 
 namespace linkvec {

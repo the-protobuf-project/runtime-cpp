@@ -1,4 +1,4 @@
-// The public ABI of api.md section 3: struct sizes and layout, constants that never change, the typed helpers.
+/** @file link/tests/api/abi_test.cc The public ABI of api.md section 3: struct sizes and layout, constants that never change, the typed helpers. @ingroup link_tests */
 #include <cstddef>
 #include <cstdint>
 

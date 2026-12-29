@@ -1,4 +1,4 @@
-// Helpers shared by the host transport tests: guarded buffers, test units and a small deterministic generator.
+/** @file link/tests/support/host.h Helpers shared by the host transport tests: guarded buffers, test units and a small deterministic generator. @ingroup link_tests */
 #ifndef HOST_TESTING_SUPPORT_H_
 #define HOST_TESTING_SUPPORT_H_
 

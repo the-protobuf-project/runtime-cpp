@@ -1,4 +1,4 @@
-/* The rig: see rig.h. */
+/** @file updates/tests/rig/rig.c The rig: see rig.h. @ingroup updates_tests */
 #include "updates/tests/rig/rig.h"
 
 #include <string.h>

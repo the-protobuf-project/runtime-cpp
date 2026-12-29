@@ -1,8 +1,7 @@
-/**
- * @file strm_rx.c
+/** @file link/src/tpp/link/core/data/stream/strm_rx.c
  * Streaming calls, part three: what arrives. Admission (spec.md section 5.4 step 8) of the kinds ITEM, END, RITEM, GRANT and RGRANT, and their
  * delivery (section 7.3): an item goes to the item handler of its direction, an END is the event REQUEST_END, a grant raises a limit.
- */
+ * @ingroup link_stream */
 #include "tpp/link/core/data/stream/strm_int.h"
 
 #include "tpp/link/core/events/events.h"

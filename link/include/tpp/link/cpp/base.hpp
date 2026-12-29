@@ -1,9 +1,8 @@
-/**
- * @file base.hpp
+/** @file link/include/tpp/link/cpp/base.hpp
  * LinkBase: everything of a link that does not depend on its Limits. Link<Limits> (link.hpp) owns the storage and hands LinkBase its addresses. All behaviour
  * is in the C core; this class converts types, keeps the handler table, the results awaited, the streaming calls, the replies the core refused, the encode buffer
  * and the unit the transport refused. No exceptions, no heap, no RTTI (api.md section 5.1).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_HPP_
 #define TPP_LINK_CPP_BASE_HPP_
 

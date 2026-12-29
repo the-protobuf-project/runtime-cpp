@@ -1,7 +1,6 @@
-/**
- * @file random.h
+/** @file firmware/crypto/src/random.h
  * Where the private keys of Link's protection come from: one function that each platform gives (random_esp32s3.c, random_host.c). Private to crypto/.
- */
+ * @ingroup fw_crypto */
 #ifndef TPP_FIRMWARE_CRYPTO_RANDOM_H_
 #define TPP_FIRMWARE_CRYPTO_RANDOM_H_
 

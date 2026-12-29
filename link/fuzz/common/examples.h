@@ -1,8 +1,7 @@
-/**
- * @file examples.h
+/** @file link/fuzz/common/examples.h
  * The worked examples of spec.md section 16 as hex text: the packets (X1 to X4 and X7) and the serial frames on the wire (X1, X5).
  * The standalone driver mutates them and writes them as the seed corpus; they are test data, not a copy of the spec's vectors.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_EXAMPLES_H_
 #define TPP_FUZZ_EXAMPLES_H_
 

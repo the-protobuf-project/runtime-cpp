@@ -1,4 +1,4 @@
-// Smoke test of the benchmark: a small cell of each mode delivers every message intact.
+/** @file link/benches/bench_test.cc Smoke test of the benchmark: a small cell of each mode delivers every message intact. @ingroup link_benches */
 #include "gtest/gtest.h"
 #include "link/benches/bench.h"
 

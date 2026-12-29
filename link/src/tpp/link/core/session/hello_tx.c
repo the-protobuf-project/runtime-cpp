@@ -1,8 +1,7 @@
-/**
- * @file hello_tx.c
+/** @file link/src/tpp/link/core/session/hello_tx.c
  * The packets of the session layer that the scheduler takes: the pending HELLO (built at the moment it is taken, spec.md section 8.2)
  * and the queued local CLOSE (section 8.5).
- */
+ * @ingroup link_session */
 #include "tpp/link/core/session/hello.h"
 
 #include "tpp/link/core/layout.h"

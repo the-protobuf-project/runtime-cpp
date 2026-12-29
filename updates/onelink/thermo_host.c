@@ -1,4 +1,4 @@
-/* The host side of the Thermometer (thermo_host.h): the generated service of the role host over the codecs of thermo_codecs.h. */
+/** @file updates/onelink/thermo_host.c The host side of the Thermometer (thermo_host.h): the generated service of the role host over the codecs of thermo_codecs.h. @ingroup updates_onelink */
 #include "thermo_host.h"
 
 #include <string.h>

@@ -1,4 +1,4 @@
-// owner_record_test.cpp: an owner record that cannot be read at the start, and one of a newer firmware: the device waits safe, looks again by itself, and nobody can take it.
+/** @file firmware/claim/tests/owner_record_test.cpp owner_record_test.cpp: an owner record that cannot be read at the start, and one of a newer firmware: the device waits safe, looks again by itself, and nobody can take it. @ingroup fw_claim */
 #include "claim_rig.hpp"
 
 using tpp::fw::Found;

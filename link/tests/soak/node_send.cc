@@ -1,4 +1,4 @@
-// Starting a message from a node; see node.h.
+/** @file link/tests/soak/node_send.cc Starting a message from a node; see node.h. @ingroup link_tests */
 #include "link/tests/soak/node.h"
 
 namespace tpp_soak {

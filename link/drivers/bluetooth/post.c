@@ -1,4 +1,4 @@
-/* tpp_bt_post: what a stack's callbacks call; see port.h. */
+/** @file link/drivers/bluetooth/post.c tpp_bt_post: what a stack's callbacks call; see port.h. @ingroup link_bluetooth */
 #include <stddef.h>
 
 #include "link/drivers/bluetooth/binding.h"

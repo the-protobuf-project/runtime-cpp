@@ -1,4 +1,4 @@
-/* The hand-over ring and the order of the PUBACKs (spec.md 4.7 "One unit per PUBLISH"); see net.h. The PUBACK of a unit is sent after the unit was handed to the link, in the order of arrival. */
+/** @file link/drivers/mqtt/src/route.c The hand-over ring and the order of the PUBACKs (spec.md 4.7 "One unit per PUBLISH"); see net.h. The PUBACK of a unit is sent after the unit was handed to the link, in the order of arrival. @ingroup link_mqtt */
 #include <stddef.h>
 #include <string.h>
 

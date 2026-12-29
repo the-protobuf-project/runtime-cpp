@@ -1,4 +1,4 @@
-// Flow control (spec.md section 7.7, Credit): a consumer that does not take its items holds the sender; see script.h.
+/** @file link/tests/interop/scenarios/scenarios_flow.cc Flow control (spec.md section 7.7, Credit): a consumer that does not take its items holds the sender; see script.h. @ingroup link_tests */
 #include <string>
 #include <vector>
 

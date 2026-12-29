@@ -1,7 +1,6 @@
-/**
- * @file provider.c
+/** @file link/tests/security/provider/provider.c
  * The host test provider of tpp_link_crypto over Mbed TLS 3.6 (provider.h). Test only; every call goes straight to the library.
- */
+ * @ingroup link_tests */
 #include "provider.h"
 
 #include <stdio.h>

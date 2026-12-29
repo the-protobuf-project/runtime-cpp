@@ -1,8 +1,7 @@
-/**
- * @file trace_msg.h
+/** @file link/src/tpp/link/core/data/trace_msg.h
  * The trace sites that read the state of the channels and of the call tables (docs/tracing-events.md, section 4): each macro is ((void)0) with TPP_LINK_TRACE 0 and a call of
  * a function of trace_msg.c with it on. The functions only read; they build the event from what the module has at hand and give it to tpp_link_trace_emit (trace.h).
- */
+ * @ingroup link_data */
 #ifndef TPP_LINK_CORE_TRACE_MSG_H_
 #define TPP_LINK_CORE_TRACE_MSG_H_
 

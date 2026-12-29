@@ -1,4 +1,4 @@
-/* The reader of the vector files; see vec.h. */
+/** @file updates/tests/vec/vec.c The reader of the vector files; see vec.h. @ingroup updates_tests */
 #include "updates/tests/vec/vec.h"
 
 #include <stdio.h>

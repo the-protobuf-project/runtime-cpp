@@ -1,4 +1,4 @@
-// The MQTT driver over a scripted client port, with no broker: the conditions of 4.7 "Transport up and down", the unit size, the in-flight limit, the order of the PUBACKs.
+/** @file link/drivers/mqtt/tests/driver_test.cc The MQTT driver over a scripted client port, with no broker: the conditions of 4.7 "Transport up and down", the unit size, the in-flight limit, the order of the PUBACKs. @ingroup link_mqtt */
 #include <gtest/gtest.h>
 
 #include "link/drivers/mqtt/tests/driver_rig.hpp"

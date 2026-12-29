@@ -1,6 +1,6 @@
-// ctl.hpp: the command-line client of a service: PROGRAM PORT COMMAND --field value. A generated file has the table of the service and a main() that calls Main.
-// This is a program for a computer: it uses the heap and never runs on a device. The link is plain without a key,
-// and never plain with one.
+/** @file firmware/ctl/include/tpp/ctl/ctl.hpp ctl.hpp: the command-line client of a service: PROGRAM PORT COMMAND --field value. A generated file has the table of the service and a main() that calls Main.
+ * This is a program for a computer: it uses the heap and never runs on a device. The link is plain without a key,
+ * and never plain with one. @ingroup fw_ctl */
 #ifndef TPP_CTL_CTL_HPP_
 #define TPP_CTL_CTL_HPP_
 

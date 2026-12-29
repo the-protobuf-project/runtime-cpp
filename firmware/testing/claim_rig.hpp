@@ -1,5 +1,5 @@
-// claim_rig.hpp: a device with the claim on, and a host that sends ExecuteCommand as bytes, on one wire in memory. The table of the fixture has no device service: its row 32 is
-// Dim, which the application of the tests does not have, so the claim takes that handler; only the id and the bytes are looked at. The real table is tried by the Blink test.
+/** @file firmware/testing/claim_rig.hpp claim_rig.hpp: a device with the claim on, and a host that sends ExecuteCommand as bytes, on one wire in memory. The table of the fixture has no device service: its row 32 is
+ * Dim, which the application of the tests does not have, so the claim takes that handler; only the id and the bytes are looked at. The real table is tried by the Blink test. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_CLAIM_RIG_HPP_
 #define TPP_FIRMWARE_TESTS_CLAIM_RIG_HPP_
 

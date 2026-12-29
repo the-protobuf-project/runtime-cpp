@@ -1,4 +1,4 @@
-// Helpers shared by the tests: a valid configuration, aligned memory, and a link that is initialised or not.
+/** @file link/tests/support/support.h Helpers shared by the tests: a valid configuration, aligned memory, and a link that is initialised or not. @ingroup link_tests */
 #ifndef TPP_TESTS_SUPPORT_H_
 #define TPP_TESTS_SUPPORT_H_
 

@@ -1,4 +1,4 @@
-// The CAN mode of the real-time peer: the link is made by the CAN driver's factory over the test-only UDP frame port (one CAN frame in each datagram); see rt_peer.h.
+/** @file link/tests/interop/peer/rt/rt_can.cc The CAN mode of the real-time peer: the link is made by the CAN driver's factory over the test-only UDP frame port (one CAN frame in each datagram); see rt_peer.h. @ingroup link_tests */
 #include <cstdio>
 
 #include "link/tests/interop/peer/rt/rt_peer.h"

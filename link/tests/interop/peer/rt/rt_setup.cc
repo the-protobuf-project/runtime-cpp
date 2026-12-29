@@ -1,4 +1,4 @@
-// Setting up the real-time peer on its init command: link, socket, bad link and pump; see rt_peer.h.
+/** @file link/tests/interop/peer/rt/rt_setup.cc Setting up the real-time peer on its init command: link, socket, bad link and pump; see rt_peer.h. @ingroup link_tests */
 #include <cstdio>
 
 #include "link/tests/interop/peer/rt/rt_peer.h"

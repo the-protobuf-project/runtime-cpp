@@ -1,4 +1,4 @@
-// The fake stack: its task, the central's side and the port functions of port.h.
+/** @file link/drivers/bluetooth/test/fake.cc The fake stack: its task, the central's side and the port functions of port.h. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/fake.h"
 
 #include <memory>

@@ -1,4 +1,4 @@
-// glow_test.cpp: a Glow on an RgbLed over the simulated chip: the frames, silence when nothing changes, a refused colour and a full table of alarms.
+/** @file firmware/effects/tests/glow_test.cpp glow_test.cpp: a Glow on an RgbLed over the simulated chip: the frames, silence when nothing changes, a refused colour and a full table of alarms. @ingroup fw_effects */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"

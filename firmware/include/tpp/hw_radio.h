@@ -1,8 +1,7 @@
-/**
- * @file hw_radio.h
+/** @file firmware/include/tpp/hw_radio.h
  * Two calls for a program that starts a radio (Wi-Fi or Bluetooth) by itself or through Link. Only the implementation for the ESP32-S3 has it (hw/esp-idf/entropy.c, also
  * in the Arduino build); the simulated chip has no radio.
- */
+ * @ingroup fw_api */
 #ifndef TPP_HW_RADIO_H_
 #define TPP_HW_RADIO_H_
 

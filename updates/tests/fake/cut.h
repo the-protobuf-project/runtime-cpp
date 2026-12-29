@@ -1,6 +1,6 @@
-/* The power cut of the fakes (docs/updates/tests.md section 3): every durable operation of the fakes is numbered; the cut fires at the one that was chosen, in one of three modes.
+/** @file updates/tests/fake/cut.h The power cut of the fakes (docs/updates/tests.md section 3): every durable operation of the fakes is numbered; the cut fires at the one that was chosen, in one of three modes.
    BEFORE: the operation does not happen. TORN: it happens in part. AFTER: it is complete and the power goes before it returns. After a cut every fake refuses every
-   operation without effect until the test restarts the device (fake_cut_restart). Not shipped. */
+   operation without effect until the test restarts the device (fake_cut_restart). Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_FAKE_CUT_H_
 #define TPP_UPDATES_TESTS_FAKE_CUT_H_
 

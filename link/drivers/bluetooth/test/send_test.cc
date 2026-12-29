@@ -1,4 +1,4 @@
-// send: one notification at a time, WOULD_BLOCK until the stack's report was read, and what ends a connection.
+/** @file link/drivers/bluetooth/test/send_test.cc send: one notification at a time, WOULD_BLOCK until the stack's report was read, and what ends a connection. @ingroup link_bluetooth */
 #include <chrono>
 #include <thread>
 

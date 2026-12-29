@@ -1,4 +1,4 @@
-/* The twelve scenarios as data and the check of their ends. */
+/** @file updates/tests/scen/runs.c The twelve scenarios as data and the check of their ends. @ingroup updates_tests */
 #include "updates/tests/scen/runs.h"
 
 #include <string.h>

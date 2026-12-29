@@ -1,9 +1,8 @@
-/**
- * @file ports_unary.hpp
+/** @file link/include/tpp/link/cpp/ports_unary.hpp
  * The ports of a unary method (generator.md 12.6): UnaryCaller, UnaryCallee and UnaryPort, which has both. Made by a generated service from its Binding and the
  * descriptor and deadline of the flat layer. The return types are written with their namespace: a member function named Call that returns Result<Call> changes the
  * meaning of Call, and GCC rejects it.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_PORTS_UNARY_HPP_
 #define TPP_LINK_CPP_PORTS_UNARY_HPP_
 

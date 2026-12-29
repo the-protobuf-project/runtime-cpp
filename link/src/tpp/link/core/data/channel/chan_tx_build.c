@@ -1,9 +1,8 @@
-/**
- * @file chan_tx_build.c
+/** @file link/src/tpp/link/core/data/channel/chan_tx_build.c
  * Channel send, part two: which DATA packet a channel offers next (spec.md sections 5.5 and 6.1): a due retransmission
  * of the acknowledged message in flight, the next packet of the best-effort message, then the first pass of the acknowledged message,
  * inside the fragment window. Taking a packet arms the retransmission timer (section 6.4).
- */
+ * @ingroup link_channel */
 #include "tpp/link/core/data/call/calls_out.h"
 #include "tpp/link/core/data/channel/chan_tx.h"
 #include "tpp/link/core/data/channel/chan_tx_int.h"

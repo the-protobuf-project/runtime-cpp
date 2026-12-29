@@ -1,5 +1,5 @@
-// The scripted driver of the C++ events tests (events_test.cc, events_pair_test.cc): the Script of hooks_script.h behind a Storage, filled as a driver's
-// attach function and factory do (the transport bound, the hooks given, then detail::Adopt), and a wire that hands every unit sent to the peer's queue.
+/** @file link/drivers/conn/cpp_script.h The scripted driver of the C++ events tests (events_test.cc, events_pair_test.cc): the Script of hooks_script.h behind a Storage, filled as a driver's
+ * attach function and factory do (the transport bound, the hooks given, then detail::Adopt), and a wire that hands every unit sent to the peer's queue. @ingroup link_conn */
 #ifndef TPP_LINK_DRIVERS_CONN_CPP_SCRIPT_H_
 #define TPP_LINK_DRIVERS_CONN_CPP_SCRIPT_H_
 

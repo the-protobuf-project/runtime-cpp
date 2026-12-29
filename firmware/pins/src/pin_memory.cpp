@@ -1,4 +1,4 @@
-// pin_memory.cpp: the note of the commanded outputs in the retained block. It keeps no copy: every call reads the note, changes it and writes it back with a new check value.
+/** @file firmware/pins/src/pin_memory.cpp pin_memory.cpp: the note of the commanded outputs in the retained block. It keeps no copy: every call reads the note, changes it and writes it back with a new check value. @ingroup fw_pins */
 #include "tpp/firmware/pins/pin_memory.hpp"
 
 #include <cstddef>

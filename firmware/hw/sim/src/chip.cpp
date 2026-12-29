@@ -1,4 +1,4 @@
-// chip.cpp: the rest of the simulated chip: reset reason, restart, watchdog, retained block, and the functions a test uses to start the chip again.
+/** @file firmware/hw/sim/src/chip.cpp chip.cpp: the rest of the simulated chip: reset reason, restart, watchdog, retained block, and the functions a test uses to start the chip again. @ingroup fw_hw */
 #include <cstring>
 
 #include "state.hpp"

@@ -1,9 +1,8 @@
-/**
- * @file ports_topic.hpp
+/** @file link/include/tpp/link/cpp/ports_topic.hpp
  * The ports of a topic (generator.md 12.6): TopicPublisher, TopicSubscriber and TopicPort, which has both. A generated service makes one from its Binding and the
  * descriptor of the flat layer each time its member is called, so the ports hold no state of their own and nothing is allocated. A port of a service whose Use failed
  * answers the status of Use from every operation.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_PORTS_TOPIC_HPP_
 #define TPP_LINK_CPP_PORTS_TOPIC_HPP_
 

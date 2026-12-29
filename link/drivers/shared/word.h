@@ -1,10 +1,9 @@
-/**
- * @file word.h
+/** @file link/drivers/shared/word.h
  * The 32-bit words that tasks and interrupts share in the drivers (the sequence words and the tail of the hand-over queue, the flags of the
  * Bluetooth sink), for the sources of the drivers only. Each operation is the compiler's C11 atomic builtin where the CPU has lock-free 32-bit
  * atomics, and a short critical section (critical.h) where it has not; critical.h says how the variant is chosen. The lock variant uses no
  * __atomic builtin, so nothing is taken from libatomic. A word must be a uint32_t that is aligned to 4.
- */
+ * @ingroup link_shared */
 #ifndef TPP_LINK_DRIVERS_SHARED_WORD_H_
 #define TPP_LINK_DRIVERS_SHARED_WORD_H_
 

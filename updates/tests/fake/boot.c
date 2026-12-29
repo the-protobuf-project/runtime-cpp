@@ -1,4 +1,4 @@
-/* The fake boot; see boot.h. */
+/** @file updates/tests/fake/boot.c The fake boot; see boot.h. @ingroup updates_tests */
 #include "updates/tests/fake/boot.h"
 
 #include <string.h>

@@ -1,4 +1,4 @@
-/* The GAP events of NimBLE turned into records, and connectable advertising (connect). Host task; nothing here blocks or calls Link but tpp_bt_post. */
+/** @file link/platforms/stacks/bluetooth/nimble/events.c The GAP events of NimBLE turned into records, and connectable advertising (connect). Host task; nothing here blocks or calls Link but tpp_bt_post. @ingroup link_stacks */
 #include <string.h>
 
 #include "link/platforms/stacks/bluetooth/nimble/log.h"

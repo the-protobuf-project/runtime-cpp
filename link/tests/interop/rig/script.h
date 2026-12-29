@@ -1,4 +1,4 @@
-// A scripted conversation of two peers on a lossless link: what each scenario of docs/interop.md section 8.5 is written with.
+/** @file link/tests/interop/rig/script.h A scripted conversation of two peers on a lossless link: what each scenario of docs/interop.md section 8.5 is written with. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_SCRIPT_H_
 #define TPP_HOST_INTEROP_SCRIPT_H_
 

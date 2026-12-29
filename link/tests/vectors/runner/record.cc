@@ -1,4 +1,4 @@
-// record.cc: the text of records and failures.
+/** @file link/tests/vectors/runner/record.cc record.cc: the text of records and failures. @ingroup link_tests */
 #include "link/tests/vectors/runner/record.h"
 
 #include "link/tests/vectors/parser/names.h"

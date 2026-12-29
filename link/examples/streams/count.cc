@@ -1,5 +1,5 @@
-// One request and a reply stream (spec.md section 7.7): the app asks for 50 numbers, the device sends the numbers 1 to 50 as reply items as its credit allows,
-// then finishes the call. Two links over a wire in memory, on a clock that the program moves. Run it: bazelisk run //link/examples:streams_count.
+/** @file link/examples/streams/count.cc One request and a reply stream (spec.md section 7.7): the app asks for 50 numbers, the device sends the numbers 1 to 50 as reply items as its credit allows,
+ * then finishes the call. Two links over a wire in memory, on a clock that the program moves. Run it: bazelisk run //link/examples:streams_count. @ingroup link_examples */
 #include <cstdio>
 #include <optional>
 

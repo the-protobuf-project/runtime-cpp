@@ -1,4 +1,4 @@
-// boot_test.cpp: Boot is the first act: every output at its safe level before any part or the application runs; then Check starts the parts.
+/** @file firmware/core/tests/boot_test.cpp boot_test.cpp: Boot is the first act: every output at its safe level before any part or the application runs; then Check starts the parts. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Active;

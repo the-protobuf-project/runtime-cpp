@@ -1,8 +1,7 @@
-/**
- * @file setup.h
+/** @file link/src/tpp/link/core/session/setup.h
  * The session layer, part two (spec.md sections 8.5, 8.6 and 9): channel 0 control opcodes (SETUP, PING, CLOSE), the SETUP TLVs, the
  * agreement on names, schemas and codecs, and the step to OPEN. Calls the data modules (to queue SETUP and PING) and events.
- */
+ * @ingroup link_session */
 #ifndef TPP_LINK_CORE_SETUP_H_
 #define TPP_LINK_CORE_SETUP_H_
 

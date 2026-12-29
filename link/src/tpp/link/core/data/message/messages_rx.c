@@ -1,8 +1,7 @@
-/**
- * @file messages_rx.c
+/** @file link/src/tpp/link/core/data/message/messages_rx.c
  * The receive side of the message layer (spec.md sections 5.4 and 7.3): step 8 of the admission (the id, the callee entry of a REQUEST)
  * and the delivery of a complete message by kind, with the final ACK status that the application's own answer gives.
- */
+ * @ingroup link_message */
 #include "tpp/link/core/data/call/calls_in.h"
 #include "tpp/link/core/data/call/calls_out.h"
 #include "tpp/link/core/events/events.h"

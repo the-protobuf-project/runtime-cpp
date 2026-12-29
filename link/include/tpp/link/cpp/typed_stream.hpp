@@ -1,9 +1,8 @@
-/**
- * @file typed_stream.hpp
+/** @file link/include/tpp/link/cpp/typed_stream.hpp
  * The three streaming method shapes (spec.md section 7.7, the table of conventions): the thunks that decode an item and run the stored callable, and the
  * definitions of LinkBase::serve and LinkBase::call for RequestStreamMethod, ReplyStreamMethod and BothStreamsMethod. consume is the layer's: an item that a
  * handler answers Ok with is consumed when the core has counted it (LinkBase::receive), unless the handler called Incoming::keep.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_TYPED_STREAM_HPP_
 #define TPP_LINK_CPP_TYPED_STREAM_HPP_
 

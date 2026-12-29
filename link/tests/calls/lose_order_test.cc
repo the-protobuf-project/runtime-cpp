@@ -1,7 +1,7 @@
-// Session loss (spec.md section 8.7, api.md section 4 rule 5): every table is cleared before the first completion or event of the loss is
-// reported. From any callback of a loss, for each of the seven causes: reply() answers NOT_FOUND (the served call is gone), a publish, a call and
-// a ping answer NOT_OPEN, and the state has left OPEN. After the entry point returns no timer of the old session runs: the only deadlines are
-// those of the new state (the HELLO repeat of 500, 1000, 2000, 4000, 4000 ms in HELLO, none in CLOSED).
+/** @file link/tests/calls/lose_order_test.cc Session loss (spec.md section 8.7, api.md section 4 rule 5): every table is cleared before the first completion or event of the loss is
+ * reported. From any callback of a loss, for each of the seven causes: reply() answers NOT_FOUND (the served call is gone), a publish, a call and
+ * a ping answer NOT_OPEN, and the state has left OPEN. After the entry point returns no timer of the old session runs: the only deadlines are
+ * those of the new state (the HELLO repeat of 500, 1000, 2000, 4000, 4000 ms in HELLO, none in CLOSED). @ingroup link_tests */
 #include <cstdint>
 #include <string>
 #include <vector>

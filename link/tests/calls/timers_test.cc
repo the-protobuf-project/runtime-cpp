@@ -1,6 +1,6 @@
-// Every entry point that takes now_ms first runs the timers that are due at that now_ms (spec.md section 1), and a BUSY final ACK settles
-// the REQUEST of a call that already ended (spec.md section 7.4) when it is processed. The clock of the rig moves without a tick, so that
-// only the entry point under test can have run the timers.
+/** @file link/tests/calls/timers_test.cc Every entry point that takes now_ms first runs the timers that are due at that now_ms (spec.md section 1), and a BUSY final ACK settles
+ * the REQUEST of a call that already ended (spec.md section 7.4) when it is processed. The clock of the rig moves without a tick, so that
+ * only the entry point under test can have run the timers. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 

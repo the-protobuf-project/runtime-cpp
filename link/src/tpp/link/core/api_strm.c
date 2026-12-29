@@ -1,9 +1,8 @@
-/**
- * @file api_strm.c
+/** @file link/src/tpp/link/core/api_strm.c
  * Public entry points of streaming calls (spec.md section 7.7): send an item, end the request stream, send an RITEM, consume. The handle and the due
  * timers are handled here (api.md section 4, rule 5); the work is strm_send.c. With TPP_LINK_STREAMING 0 the four functions stay, as the header promises,
  * and answer UNSUPPORTED. These may be called from inside a callback: they only queue.
- */
+ * @ingroup link_core */
 #include "tpp/link.h"
 #include "tpp/link/core/api.h"
 #include "tpp/link/core/data/stream/strm.h"

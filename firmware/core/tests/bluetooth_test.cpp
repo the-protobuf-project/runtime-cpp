@@ -1,5 +1,5 @@
-// bluetooth_test.cpp: the runner on Link's Bluetooth transport, over the fake stack of Link's own tests (no radio). A phone that goes away is lost at once, not after a
-// PING; the relay, an output that needs the link, goes safe; and the phone, or another one, can come back any number of times with no restart of the device.
+/** @file firmware/core/tests/bluetooth_test.cpp bluetooth_test.cpp: the runner on Link's Bluetooth transport, over the fake stack of Link's own tests (no radio). A phone that goes away is lost at once, not after a
+ * PING; the relay, an output that needs the link, goes safe; and the phone, or another one, can come back any number of times with no restart of the device. @ingroup fw_core */
 #include <atomic>
 #include <thread>
 

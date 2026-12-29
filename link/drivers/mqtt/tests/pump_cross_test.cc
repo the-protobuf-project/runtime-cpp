@@ -1,5 +1,5 @@
-// Connection::pump over the MQTT driver, with the broker's PUBLISH arriving before each call that the pump makes to the port: the C++ twin of step_cross_test.cc
-// (api.md section 7.1, link#22). A unit that an events call read is handed to the link, and its PUBACK sent, before pump returns; the wait never sleeps while a unit waits.
+/** @file link/drivers/mqtt/tests/pump_cross_test.cc Connection::pump over the MQTT driver, with the broker's PUBLISH arriving before each call that the pump makes to the port: the C++ twin of step_cross_test.cc
+ * (api.md section 7.1, link#22). A unit that an events call read is handed to the link, and its PUBACK sent, before pump returns; the wait never sleeps while a unit waits. @ingroup link_mqtt */
 #include <cstdint>
 #include <vector>
 

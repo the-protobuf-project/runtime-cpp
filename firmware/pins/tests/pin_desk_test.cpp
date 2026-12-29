@@ -1,4 +1,4 @@
-// pin_desk_test.cpp: the pins of the pin commands: the four rules, setup, write with and without a hold, read, watch, and going back to the safe level.
+/** @file firmware/pins/tests/pin_desk_test.cpp pin_desk_test.cpp: the pins of the pin commands: the four rules, setup, write with and without a hold, read, watch, and going back to the safe level. @ingroup fw_pins */
 #include "gtest/gtest.h"
 #include "tpp/firmware/pins/pin_desk.hpp"
 #include "tpp/hw_sim.hpp"

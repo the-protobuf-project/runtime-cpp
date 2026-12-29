@@ -1,10 +1,9 @@
-/**
- * @file FreeRTOSConfig.h
+/** @file link/platforms/os/freertos/qemu/FreeRTOSConfig.h
  * The kernel configuration of the QEMU test of the FreeRTOS OS port: the upstream kernel with the ARM_CM3 port on the machine mps2-an385
  * (Cortex-M3, 25 MHz). Static allocation only, so there is no heap, and no timer task. TPP_TEST_INITIAL_TICK (set by run.sh) is the tick
  * count at boot, close below a wrap of the 32-bit counter, so that the test sees the tick count wrap. TPP_TEST_TICKLESS (set by run.sh, 0 or 1)
  * is configUSE_TICKLESS_IDLE: the second configuration, in which the idle task stops the tick and sleeps (api.md section 7.1, test_tickless.c).
- */
+ * @ingroup link_os */
 #ifndef TPP_FREERTOS_QEMU_FREERTOSCONFIG_H_
 #define TPP_FREERTOS_QEMU_FREERTOSCONFIG_H_
 

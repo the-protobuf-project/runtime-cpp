@@ -1,4 +1,4 @@
-/* The unary calls of the host and the replay of the history: each issues the call, steps the io until the reply (or Link's deadline) and returns 0 or the status. */
+/** @file updates/host/calls.c The unary calls of the host and the replay of the history: each issues the call, steps the io until the reply (or Link's deadline) and returns 0 or the status. @ingroup updates_host */
 #include <string.h>
 
 #include "hostp.h"

@@ -1,5 +1,5 @@
-// What the thermometer device (thermometer/device.hpp) does with an interval outside its contract (kMinIntervalMs to kMaxIntervalMs, decided 2026-12-28): SetInterval below,
-// above, or 0 ends with InvalidArgument and no response and changes nothing; just below, at and just above each limit are tested. A wire in memory, the time given by hand.
+/** @file link/examples/limits_test.cc What the thermometer device (thermometer/device.hpp) does with an interval outside its contract (kMinIntervalMs to kMaxIntervalMs, decided 2026-12-28): SetInterval below,
+ * above, or 0 ends with InvalidArgument and no response and changes nothing; just below, at and just above each limit are tested. A wire in memory, the time given by hand. @ingroup link_examples */
 #include <cstdint>
 #include <optional>
 

@@ -1,7 +1,6 @@
-/**
- * @file setup_int.h
+/** @file link/src/tpp/link/core/session/setup_int.h
  * Internal to the session layer part two: what setup.c, setup_rx.c and setup_ctl.c share. Nothing outside setup*.c includes it.
- */
+ * @ingroup link_session */
 #ifndef TPP_LINK_CORE_SETUP_INT_H_
 #define TPP_LINK_CORE_SETUP_INT_H_
 

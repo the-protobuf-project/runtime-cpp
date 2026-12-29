@@ -1,9 +1,9 @@
-/* The updates host with a product's service on ONE link, on a computer: the procedure of tpp_updates (run.h) and the Thermometer of acme.thermo.v1 (thermo_host.h) on a Link over UDP on
+/** @file updates/onelink/host_main.c The updates host with a product's service on ONE link, on a computer: the procedure of tpp_updates (run.h) and the Thermometer of acme.thermo.v1 (thermo_host.h) on a Link over UDP on
    127.0.0.1, against updates_onelink_device. It says what it does in lines that begin with "host: ". Usage: updates_onelink_host --port N --device M --image FILE --manifest FILE
    [--attempt N] [--in-trial confirm|revert|wait] [--no-apply] [--chunk N] [--timeout-s S] [--configure MS] [--replay COUNT]. --configure calls ConfigureReporting first; --replay starts
    ReplayReadings(COUNT) before the update, so that the stream is open while UploadImage runs, and waits for its end after it. Exit code as updates_host: 0 confirmed; 20 rolled back;
    21 failed; 22 cancelled; 23 stalled; 24 unreachable; 25 refused; 26 unknown; 27 foreign; 28 ready; 29 trial; 2 usage; 4 the port is taken; 1 anything else; and 30 when the device
-   was made with another table (the names agreed are not all 13), 31 when the Thermometer's calls did not end as they must. */
+   was made with another table (the names agreed are not all 13), 31 when the Thermometer's calls did not end as they must. @ingroup updates_onelink */
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>

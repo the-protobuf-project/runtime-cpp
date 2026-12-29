@@ -1,4 +1,4 @@
-// The pty serial line: bytes both ways with split writes, raw bytes, backpressure without loss, bad arguments, and many processes opening a pty at once.
+/** @file link/drivers/serial/pty_test.cc The pty serial line: bytes both ways with split writes, raw bytes, backpressure without loss, bad arguments, and many processes opening a pty at once. @ingroup link_serial */
 #include <sys/wait.h>
 #include <unistd.h>
 

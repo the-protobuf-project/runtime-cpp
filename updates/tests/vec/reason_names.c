@@ -1,4 +1,4 @@
-/* The names of the reasons; see reason_names.h. */
+/** @file updates/tests/vec/reason_names.c The names of the reasons; see reason_names.h. @ingroup updates_tests */
 #include "updates/tests/vec/reason_names.h"
 
 #include <stddef.h>

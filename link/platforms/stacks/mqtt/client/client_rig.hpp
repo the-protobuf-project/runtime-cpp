@@ -1,4 +1,4 @@
-// The rig of the tests of the minimal MQTT client: a listener on 127.0.0.1, the client, and the broker's side of one connection. Tests only.
+/** @file link/platforms/stacks/mqtt/client/client_rig.hpp The rig of the tests of the minimal MQTT client: a listener on 127.0.0.1, the client, and the broker's side of one connection. Tests only. @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_MQTT_CLIENT_CLIENT_RIG_HPP_
 #define TPP_LINK_PLATFORMS_STACKS_MQTT_CLIENT_CLIENT_RIG_HPP_
 

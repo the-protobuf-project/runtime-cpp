@@ -1,4 +1,4 @@
-// bytes.cc: hex and number parsing and formatting. Every access is checked against the text or the buffer length.
+/** @file link/tests/vectors/parser/bytes.cc bytes.cc: hex and number parsing and formatting. Every access is checked against the text or the buffer length. @ingroup link_tests */
 #include "link/tests/vectors/parser/bytes.h"
 
 #include <algorithm>

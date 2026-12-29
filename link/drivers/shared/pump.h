@@ -1,12 +1,11 @@
-/**
- * @file pump.h
+/** @file link/drivers/shared/pump.h
  * The application loop of api.md sections 2 and 7 as one step: Link never calls a transport, so this moves the bytes
  * between a link and a transport's operations. One step: receive everything the transport has (each unit to
  * tpp_link_receive), tick, then send units from tpp_link_poll_send until it gives none. A unit the transport
  * refuses with WOULD_BLOCK is kept in the tx buffer and sent first on the next step, and poll_send is not asked for
  * another before it went out (a taken unit is never dropped on a refusal). A hard send error drops the unit and is
  * counted. now_ms is the caller's clock, real or virtual. No allocation, no globals; the buffers are the caller's.
- */
+ * @ingroup link_shared */
 #ifndef TPP_HOST_PUMP_PUMP_H_
 #define TPP_HOST_PUMP_PUMP_H_
 

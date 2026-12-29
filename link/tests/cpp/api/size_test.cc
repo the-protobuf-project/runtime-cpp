@@ -1,4 +1,4 @@
-// Static checks: the header compiles and works with -fno-exceptions -fno-rtti, and sizeof(Link<Limits>) is the documented formula.
+/** @file link/tests/cpp/api/size_test.cc Static checks: the header compiles and works with -fno-exceptions -fno-rtti, and sizeof(Link<Limits>) is the documented formula. @ingroup link_tests */
 #if defined(__cpp_exceptions) || defined(__cpp_rtti) || defined(__GXX_RTTI) || defined(__EXCEPTIONS)
 #error "this test must be built with -fno-exceptions -fno-rtti"
 #endif

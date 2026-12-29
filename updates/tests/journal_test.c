@@ -1,4 +1,4 @@
-/* The cell tests of tests.md section 7 for the record: every byte flipped, a cell cut at every length, a later layout and an unknown state, the CRC check value. */
+/** @file updates/tests/journal_test.c The cell tests of tests.md section 7 for the record: every byte flipped, a cell cut at every length, a later layout and an unknown state, the CRC check value. @ingroup updates_tests */
 #include <string.h>
 
 #include "tpp/updates/journal.h"

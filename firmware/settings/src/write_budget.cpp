@@ -1,4 +1,4 @@
-// write_budget.cpp: the allowance of flash writes and its note in the retained block.
+/** @file firmware/settings/src/write_budget.cpp write_budget.cpp: the allowance of flash writes and its note in the retained block. @ingroup fw_settings */
 #include "tpp/firmware/settings/write_budget.hpp"
 
 #include <algorithm>

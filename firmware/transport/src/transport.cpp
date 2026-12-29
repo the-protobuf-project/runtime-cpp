@@ -1,4 +1,4 @@
-// transport.cpp: the choice between the wire and Bluetooth in the store. The two C functions of tpp/firmware/app/app.h for it are in app/src/app_c_transport.cpp.
+/** @file firmware/transport/src/transport.cpp transport.cpp: the choice between the wire and Bluetooth in the store. The two C functions of tpp/firmware/app/app.h for it are in app/src/app_c_transport.cpp. @ingroup fw_transport */
 #include "tpp/firmware/transport/transport.hpp"
 
 namespace tpp::fw {

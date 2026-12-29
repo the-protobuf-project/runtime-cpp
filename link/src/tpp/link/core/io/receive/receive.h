@@ -1,10 +1,9 @@
-/**
- * @file receive.h
+/** @file link/src/tpp/link/core/io/receive/receive.h
  * The receive pipeline (spec.md section 3.5): deframing, CRC, parse, dispatch by type and state, and for DATA the orchestration of
  * channel receive, admission, delivery and the final answer. It is the only module that calls both the session and the data groups.
  * receive.c holds deframing, the settle step, section 3.5 for one unit and the ACK entry point; rx_data.c and rx_admit.c hold the DATA
  * entry point and the admission checks of section 5.4 that belong to the channel layer (the id and the call entry are messages.h).
- */
+ * @ingroup link_receive */
 #ifndef TPP_LINK_CORE_RECEIVE_H_
 #define TPP_LINK_CORE_RECEIVE_H_
 

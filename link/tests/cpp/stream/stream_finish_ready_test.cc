@@ -1,7 +1,7 @@
-// A finish() or fail() that the core refuses while no entry is free for it (Limits::parked) keeps nothing, so the handler of the reply stream is told by Step::Ready when it can try again,
-// as it is after a refused send. Without it a handler that ends its call from Start and Ready waits for the deadline of the call. A finish that is kept is not followed by Ready.
-// The scene: A (the device) serves a unary method and a reply stream. B calls the unary method; B's acknowledgement of A's reply is lost, so A's reply holds the channel and a transmit slot
-// until it is sent again. B calls the unary method again: A's second reply is refused and kept (the only entry). B calls the stream: A sends an item, and its finish is refused.
+/** @file link/tests/cpp/stream/stream_finish_ready_test.cc A finish() or fail() that the core refuses while no entry is free for it (Limits::parked) keeps nothing, so the handler of the reply stream is told by Step::Ready when it can try again,
+ * as it is after a refused send. Without it a handler that ends its call from Start and Ready waits for the deadline of the call. A finish that is kept is not followed by Ready.
+ * The scene: A (the device) serves a unary method and a reply stream. B calls the unary method; B's acknowledgement of A's reply is lost, so A's reply holds the channel and a transmit slot
+ * until it is sent again. B calls the unary method again: A's second reply is refused and kept (the only entry). B calls the stream: A sends an item, and its finish is refused. @ingroup link_tests */
 #include <optional>
 
 #include "link/tests/cpp/rig/stream_rig.hpp"

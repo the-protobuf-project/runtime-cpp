@@ -1,4 +1,4 @@
-// crash_rig.hpp: helpers of the crash loop tests: a run of the device after a restart of the chip, a crash, the retained block as the library keeps it, and a device in Safe.
+/** @file firmware/testing/crash_rig.hpp crash_rig.hpp: helpers of the crash loop tests: a run of the device after a restart of the chip, a crash, the retained block as the library keeps it, and a device in Safe. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_CRASH_RIG_HPP_
 #define TPP_FIRMWARE_TESTS_CRASH_RIG_HPP_
 

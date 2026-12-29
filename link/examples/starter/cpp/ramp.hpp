@@ -1,4 +1,4 @@
-// The temperature source of both programs of the starter: a deterministic ramp, so that a test knows every reading. The same values as ../ramp.c.
+/** @file link/examples/starter/cpp/ramp.hpp The temperature source of both programs of the starter: a deterministic ramp, so that a test knows every reading. The same values as ../ramp.c. @ingroup link_examples */
 #ifndef STARTER_CPP_RAMP_HPP_
 #define STARTER_CPP_RAMP_HPP_
 

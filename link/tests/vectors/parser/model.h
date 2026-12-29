@@ -1,4 +1,4 @@
-// model.h: what a parsed linkvec file is made of: cases with their link configuration and steps.
+/** @file link/tests/vectors/parser/model.h model.h: what a parsed linkvec file is made of: cases with their link configuration and steps. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_MODEL_H_
 #define TPP_TESTS_VEC_MODEL_H_
 

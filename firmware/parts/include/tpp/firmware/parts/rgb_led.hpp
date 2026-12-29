@@ -1,5 +1,5 @@
-// rgb_led.hpp: the addressable RGB LED (WS2812 type) that many ESP32-S3 boards have in place of a plain LED, on one data pin. It has the calls of Led, so the
-// application code does not change: set(bool) and is_on(). On is a soft white, off is dark; show(Colour) shows any other colour. It talks to the chip only through tpp_hw_rgb_write (tpp/hw.h).
+/** @file firmware/parts/include/tpp/firmware/parts/rgb_led.hpp rgb_led.hpp: the addressable RGB LED (WS2812 type) that many ESP32-S3 boards have in place of a plain LED, on one data pin. It has the calls of Led, so the
+ * application code does not change: set(bool) and is_on(). On is a soft white, off is dark; show(Colour) shows any other colour. It talks to the chip only through tpp_hw_rgb_write (tpp/hw.h). @ingroup fw_parts */
 #ifndef TPP_FIRMWARE_RGB_LED_HPP_
 #define TPP_FIRMWARE_RGB_LED_HPP_
 

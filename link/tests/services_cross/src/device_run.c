@@ -1,4 +1,4 @@
-/* The loop of the C device of the cross test (device_run.h). */
+/** @file link/tests/services_cross/src/device_run.c The loop of the C device of the cross test (device_run.h). @ingroup link_tests */
 #include "device_run.h"
 
 #include <inttypes.h>

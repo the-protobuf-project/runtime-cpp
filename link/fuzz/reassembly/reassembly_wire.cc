@@ -1,4 +1,4 @@
-// The wire side of the reassembly fuzz target (see reassembly_wire.h).
+/** @file link/fuzz/reassembly/reassembly_wire.cc The wire side of the reassembly fuzz target (see reassembly_wire.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_wire.h"
 
 #include <algorithm>

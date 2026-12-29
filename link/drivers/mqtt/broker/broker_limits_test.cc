@@ -1,4 +1,4 @@
-// The MQTT driver against a real broker that limits or refuses: Receive Maximum 2, a small Maximum Packet Size, one too small to carry a unit, a refused subscription, Maximum QoS 0, no wildcards.
+/** @file link/drivers/mqtt/broker/broker_limits_test.cc The MQTT driver against a real broker that limits or refuses: Receive Maximum 2, a small Maximum Packet Size, one too small to carry a unit, a refused subscription, Maximum QoS 0, no wildcards. @ingroup link_mqtt */
 #include "link/drivers/mqtt/broker/mqtt_env.hpp"
 
 namespace {

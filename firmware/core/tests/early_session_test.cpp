@@ -1,4 +1,4 @@
-// early_session_test.cpp: the session opens before Runner::start(): the device must still go LinkWait and Running, and the application hears of it once.
+/** @file firmware/core/tests/early_session_test.cpp early_session_test.cpp: the session opens before Runner::start(): the device must still go LinkWait and Running, and the application hears of it once. @ingroup fw_core */
 #include "claim_rig.hpp"
 
 using tpp::fw::Life;

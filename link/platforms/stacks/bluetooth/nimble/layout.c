@@ -1,4 +1,4 @@
-/* The codes of NimBLE as the port reads them; see layout.h. The bytes and the arithmetic are the Bluetooth driver's (link/drivers/bluetooth/layout.c). */
+/** @file link/platforms/stacks/bluetooth/nimble/layout.c The codes of NimBLE as the port reads them; see layout.h. The bytes and the arithmetic are the Bluetooth driver's (link/drivers/bluetooth/layout.c). @ingroup link_stacks */
 #include "link/platforms/stacks/bluetooth/nimble/layout.h"
 
 #include "tpp/link/codes.h"

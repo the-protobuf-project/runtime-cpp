@@ -1,4 +1,4 @@
-// The soak binary: --seeds N [--first-seed S] [--messages N] [--profile mild|harsh|reorder-heavy|all] [--mtu N] [--calls 0|1].
+/** @file link/tests/soak/main.cc The soak binary: --seeds N [--first-seed S] [--messages N] [--profile mild|harsh|reorder-heavy|all] [--mtu N] [--calls 0|1]. @ingroup link_tests */
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

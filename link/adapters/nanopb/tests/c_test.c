@@ -1,4 +1,4 @@
-/* The C side of the adapter: tpp_link_codec over nanopb, with the messages of adapter_test.proto and of the starter. Exit 0 when every check holds. */
+/** @file link/adapters/nanopb/tests/c_test.c The C side of the adapter: tpp_link_codec over nanopb, with the messages of adapter_test.proto and of the starter. Exit 0 when every check holds. @ingroup link_nanopb */
 #include <stdio.h>
 #include <string.h>
 

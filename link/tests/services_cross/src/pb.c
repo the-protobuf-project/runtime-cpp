@@ -1,4 +1,4 @@
-/* The protobuf codec of pb.h. */
+/** @file link/tests/services_cross/src/pb.c The protobuf codec of pb.h. @ingroup link_tests */
 #include "pb.h"
 
 #include <string.h>

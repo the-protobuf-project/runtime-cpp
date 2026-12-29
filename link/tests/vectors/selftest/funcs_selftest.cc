@@ -1,5 +1,5 @@
-// Self-tests of the function cases (crc, cobs_encode, cobs_decode) against an independent implementation of the frame layer,
-// and the frame vectors run against it: the vectors, the parser and the function runner agree with spec.md 4.3 and 4.4.
+/** @file link/tests/vectors/selftest/funcs_selftest.cc Self-tests of the function cases (crc, cobs_encode, cobs_decode) against an independent implementation of the frame layer,
+ * and the frame vectors run against it: the vectors, the parser and the function runner agree with spec.md 4.3 and 4.4. @ingroup link_tests */
 #include <cstdlib>
 #include <sstream>
 

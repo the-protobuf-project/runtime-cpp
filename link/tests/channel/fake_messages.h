@@ -1,5 +1,5 @@
-// A stand-in for the message layer (messages.c is another module's work): it admits every id, records what is delivered and what an own
-// message ended with, and sends a publish through the channel layer. The channel tests link it in place of messages.c.
+/** @file link/tests/channel/fake_messages.h A stand-in for the message layer (messages.c is another module's work): it admits every id, records what is delivered and what an own
+ * message ended with, and sends a publish through the channel layer. The channel tests link it in place of messages.c. @ingroup link_tests */
 #ifndef TPP_TESTS_CHANNEL_FAKE_MESSAGES_H_
 #define TPP_TESTS_CHANNEL_FAKE_MESSAGES_H_
 

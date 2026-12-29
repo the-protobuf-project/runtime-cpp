@@ -1,4 +1,4 @@
-// The fixture of the tests against a real broker: TPP_MQTT_BROKER names the program (docs/mqtt.md section 6); Bazel gives it from the flag //tools/external:mqtt_broker, and while that is empty it skips the test; unset in a direct run is a failure that names the flag, a name that is not there fails too.
+/** @file link/drivers/mqtt/broker/mqtt_env.hpp The fixture of the tests against a real broker: TPP_MQTT_BROKER names the program (docs/mqtt.md section 6); Bazel gives it from the flag //tools/external:mqtt_broker, and while that is empty it skips the test; unset in a direct run is a failure that names the flag, a name that is not there fails too. @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_ENV_HPP_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_ENV_HPP_
 

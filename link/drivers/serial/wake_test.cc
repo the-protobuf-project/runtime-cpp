@@ -1,5 +1,5 @@
-// The wake of the serial driver (api.md section 7.2): tpp_link_conn_wake and Connection::wake end the wait that sleeps in poll on the tty and on the signal of the
-// application, over a pty; the cases are those every transport passes (conn/wake_cases.h).
+/** @file link/drivers/serial/wake_test.cc The wake of the serial driver (api.md section 7.2): tpp_link_conn_wake and Connection::wake end the wait that sleeps in poll on the tty and on the signal of the
+ * application, over a pty; the cases are those every transport passes (conn/wake_cases.h). @ingroup link_serial */
 #include <cstdint>
 
 #include "gtest/gtest.h"

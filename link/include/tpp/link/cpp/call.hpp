@@ -1,7 +1,6 @@
-/**
- * @file call.hpp
+/** @file link/include/tpp/link/cpp/call.hpp
  * Call (a scoped handle of an open call), Reply<Rep> (the way to answer a served call) and Outcome<Rep> (what a caller's callback gets).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_CALL_HPP_
 #define TPP_LINK_CPP_CALL_HPP_
 

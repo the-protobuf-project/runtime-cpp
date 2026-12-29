@@ -1,8 +1,7 @@
-/**
- * @file events.hpp
+/** @file link/drivers/conn/events.hpp
  * The events hook in the C++ pump (api.md section 7.1), the same rule as tpp_link_conn_step in step.c: events, then receive, tick and send, then events
  * again, at most 16 rounds per call. Only for Connection::pump (conn.hpp); an application never includes it.
- */
+ * @ingroup link_conn */
 #ifndef TPP_LINK_DRIVERS_CONN_EVENTS_HPP_
 #define TPP_LINK_DRIVERS_CONN_EVENTS_HPP_
 

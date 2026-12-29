@@ -1,7 +1,6 @@
-/**
- * @file connect.c
+/** @file link/drivers/can/src/connect.c
  * The factories of the CAN driver (tpp_link_can_connect and tpp_link_can_use), the transport operations and the hooks of the conn. See can.h.
- */
+ * @ingroup link_can */
 #include <string.h>
 
 #include "link/drivers/can/can.h"

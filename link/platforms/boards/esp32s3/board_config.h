@@ -1,10 +1,9 @@
-/**
- * @file board_config.h
+/** @file link/platforms/boards/esp32s3/board_config.h
  * The settings of the board esp32s3 as the C sources read them: the CONFIG_TPP_LINK_* symbols of tpp_link/Kconfig. Under ESP-IDF's own CMake the Kconfig of the
  * component fills sdkconfig.h and nothing here changes it. Under PlatformIO the Kconfig of a library is not read, so its build script defines
  * TPP_LINK_NO_KCONFIG and this header gives each symbol the default of the Kconfig file; a build flag such as -DCONFIG_TPP_LINK_UART2=1 or
  * -DCONFIG_TPP_LINK_UART1=0 comes first. Test a switch with #if (an undefined symbol is 0), never with #ifdef.
- */
+ * @ingroup link_boards */
 #ifndef TPP_LINK_PLATFORMS_BOARDS_ESP32S3_BOARD_CONFIG_H_
 #define TPP_LINK_PLATFORMS_BOARDS_ESP32S3_BOARD_CONFIG_H_
 

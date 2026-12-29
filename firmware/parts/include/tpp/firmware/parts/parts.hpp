@@ -1,5 +1,5 @@
-// parts.hpp: the parts the owner can wire to a chip. A part is the code for one thing on a pin: an LED, a button. A part talks to the chip only through
-// tpp/hw.h and knows no runner and no Link: the runner starts it and, for a button, gives it the times of the edges.
+/** @file firmware/parts/include/tpp/firmware/parts/parts.hpp parts.hpp: the parts the owner can wire to a chip. A part is the code for one thing on a pin: an LED, a button. A part talks to the chip only through
+ * tpp/hw.h and knows no runner and no Link: the runner starts it and, for a button, gives it the times of the edges. @ingroup fw_parts */
 #ifndef TPP_FIRMWARE_PARTS_HPP_
 #define TPP_FIRMWARE_PARTS_HPP_
 

@@ -1,5 +1,5 @@
-// app.hpp: what every application base has in common, written once, so that the base a generator writes for a product is tables and bindings only: the runner,
-// the optional member functions of the application that the base calls only if they exist, and the answer to a call that checks the life state first.
+/** @file firmware/app/include/tpp/firmware/app/app.hpp app.hpp: what every application base has in common, written once, so that the base a generator writes for a product is tables and bindings only: the runner,
+ * the optional member functions of the application that the base calls only if they exist, and the answer to a call that checks the life state first. @ingroup fw_app */
 #ifndef TPP_FIRMWARE_APP_HPP_
 #define TPP_FIRMWARE_APP_HPP_
 

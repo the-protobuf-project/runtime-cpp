@@ -1,5 +1,5 @@
-// What udp::Connect does with the defaults of its Options (the wildcard as the local address, so that the route to the peer picks it) and what unit sizes
-// the UDP factories carry.
+/** @file link/tests/factories/udp_test.cc What udp::Connect does with the defaults of its Options (the wildcard as the local address, so that the route to the peer picks it) and what unit sizes
+ * the UDP factories carry. @ingroup link_tests */
 #include <unistd.h>
 
 #include <string>

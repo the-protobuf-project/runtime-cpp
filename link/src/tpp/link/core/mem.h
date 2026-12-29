@@ -1,9 +1,8 @@
-/**
- * @file mem.h
+/** @file link/src/tpp/link/core/mem.h
  * The only libc surface of the core: memcpy, memset and memcmp (and memmove, for the security library only). On a target with no C library (a bare-metal
  * syntax check, say) the prototypes are declared here instead of included. Also two one-line helpers for the sources: TPP_LINK_NOINLINE and
  * TPP_LINK_UNUSED.
- */
+ * @ingroup link_core */
 #ifndef TPP_LINK_CORE_MEM_H_
 #define TPP_LINK_CORE_MEM_H_
 

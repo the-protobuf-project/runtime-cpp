@@ -1,8 +1,7 @@
-/**
- * @file idf_fake.h
+/** @file firmware/hw/arduino/tests/idf_fake.h
  * The few names of ESP-IDF that hw/arduino/start.c and hw/esp-idf/store.c use, for a test on a computer. CMake writes esp_err.h, nvs_flash.h and the others as one line that includes this.
  * start_test.cpp gives the functions. The numbers of the errors are those of ESP-IDF 6.1.
- */
+ * @ingroup fw_hw */
 #ifndef TPP_TESTS_ARDUINO_IDF_FAKE_H_
 #define TPP_TESTS_ARDUINO_IDF_FAKE_H_
 

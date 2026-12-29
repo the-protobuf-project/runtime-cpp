@@ -1,5 +1,4 @@
-/**
- * @file link_hub.h
+/** @file link/include/tpp/link_hub.h
  * The hub: several generated services on one link (generator.md section 12.13.3). The core has one set of callbacks, so the application cannot
  * give each service its own; the hub is the one owner of them. It keeps the services in a list, writes its own callbacks into the tpp_link_config
  * (tpp_link_hub_fill) and routes every message, call, item and event to the service that owns it. Everything is caller storage: no heap, no static
@@ -27,7 +26,7 @@
  * The hub, its services and the table must outlive the link: the core calls the hub for every callback until tpp_link_deinit. Nothing is locked: one
  * task runs attach, fill, the steps and the poll, as for every entry point of the core.
  * What each function refuses is INVALID_ARGUMENT unless it says otherwise, and a refusal changes nothing.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_HUB_H
 #define TPP_LINK_HUB_H
 

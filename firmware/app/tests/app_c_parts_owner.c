@@ -1,4 +1,4 @@
-/* app_c_parts_owner.c: an owner's C code over tpp/firmware/app/app.h only: a button, a knob and a light. It is compiled as C11. */
+/** @file firmware/app/tests/app_c_parts_owner.c app_c_parts_owner.c: an owner's C code over tpp/firmware/app/app.h only: a button, a knob and a light. It is compiled as C11. @ingroup fw_app */
 #include "app_c_parts_owner.h"
 
 /* The brightness that the knob asks for, or a negative code in *rc. */

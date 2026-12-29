@@ -1,5 +1,5 @@
-// The wait hook of the serial driver (api.md section 7.1): the application loop "step, then wait until the time step gave back" sleeps in tpp_uart_wait. It returns
-// early when bytes arrive and at the time otherwise, through the driver's function, through the conn, and through C++ Connection::wait.
+/** @file link/drivers/serial/wait_test.cc The wait hook of the serial driver (api.md section 7.1): the application loop "step, then wait until the time step gave back" sleeps in tpp_uart_wait. It returns
+ * early when bytes arrive and at the time otherwise, through the driver's function, through the conn, and through C++ Connection::wait. @ingroup link_serial */
 #include <chrono>
 #include <cstdint>
 #include <thread>

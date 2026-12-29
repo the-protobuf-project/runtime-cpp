@@ -1,9 +1,8 @@
-/**
- * @file reassembly_link.h
+/** @file link/fuzz/reassembly/reassembly_link.h
  * The link under test and its scripted peer, for the reassembly fuzz target. The link is built from the public API only
  * (tpp/link.h), in a block with guard bytes on both sides; the peer's packets are wrapped for the binding (CRC trailer, COBS
  * frame) and the link's units are unwrapped and read back. Every unit the link sends and every call into it is checked.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_REASSEMBLY_LINK_H_
 #define TPP_FUZZ_REASSEMBLY_LINK_H_
 

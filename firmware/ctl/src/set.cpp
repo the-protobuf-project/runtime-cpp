@@ -1,4 +1,4 @@
-// set.cpp: one field of a nanopb message from a text of the command line.
+/** @file firmware/ctl/src/set.cpp set.cpp: one field of a nanopb message from a text of the command line. @ingroup fw_ctl */
 #include <algorithm>
 #include <cerrno>
 #include <charconv>

@@ -1,9 +1,8 @@
-/**
- * @file rx_sealed.c
+/** @file link/src/tpp/link/core/io/receive/rx_sealed.c
  * A SEALED packet at a required side (spec.md sections 3.5 and 3.7), after the CRC and the size check of receive.c: the checks 1 to 8 in their order. The inner packet that
  * comes out goes on in tpp_link_rx_unit as if it had arrived plain from step 5 on (check 9 is that step), without the PLAIN rule. The checks 3 to 7 are in the security
  * library (sec_rx.c). The parse of the inner packet is not here: one packet structure on the stack serves both kinds of packet.
- */
+ * @ingroup link_receive */
 #include "tpp/link/core/io/receive/receive.h"
 
 #include "tpp/link/core/events/events.h"

@@ -1,4 +1,4 @@
-// parser.cc: blocks (case, macro, end), the lines before the steps (ref, link, ignore) and the expansion of "run".
+/** @file link/tests/vectors/parser/parser.cc parser.cc: blocks (case, macro, end), the lines before the steps (ref, link, ignore) and the expansion of "run". @ingroup link_tests */
 #include "link/tests/vectors/parser/parser.h"
 
 #include "link/tests/vectors/harness/links.h"

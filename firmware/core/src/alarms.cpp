@@ -1,4 +1,4 @@
-// alarms.cpp: the alarm table. No heap; a handler may set or cancel alarms, also its own.
+/** @file firmware/core/src/alarms.cpp alarms.cpp: the alarm table. No heap; a handler may set or cancel alarms, also its own. @ingroup fw_core */
 #include "tpp/firmware/core/alarms.hpp"
 
 namespace tpp::fw {

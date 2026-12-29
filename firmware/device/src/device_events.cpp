@@ -1,5 +1,5 @@
-// device_events.cpp: what the device publishes: started, a change of a watched pin, and faults. The topic is best effort: Link may have no room (WouldBlock), and then the
-// event waits here, the newest level of a pin and one of each fault, and is tried again.
+/** @file firmware/device/src/device_events.cpp device_events.cpp: what the device publishes: started, a change of a watched pin, and faults. The topic is best effort: Link may have no room (WouldBlock), and then the
+ * event waits here, the newest level of a pin and one of each fault, and is tried again. @ingroup fw_device */
 #include "device_rules.hpp"
 
 namespace tpp::fw {

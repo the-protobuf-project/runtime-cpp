@@ -1,9 +1,8 @@
-/**
- * @file calls_out.c
+/** @file link/src/tpp/link/core/data/call/calls_out.c
  * The caller side of a call, part one: issuing a call (spec.md sections 6.7 and 7.4) and what the REQUEST and the timers ask of the table:
  * the time remaining for the deadline field and the earliest deadline. Cancel, expiry and session loss are in calls_out_end.c, REPLY and the
  * final ACKs in calls_out_rx.c, the table helpers in calls_out_tab.c.
- */
+ * @ingroup link_call */
 #include "tpp/link/core/data/call/calls_out.h"
 
 #include "tpp/link/core/data/call/calls_out_int.h"

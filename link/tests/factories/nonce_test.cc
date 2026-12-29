@@ -1,6 +1,6 @@
-// The nonce of a link made by a C++ factory: without Config::nonce the operating system's, in the first handshake and (through the configuration
-// handed to the core) in every restart; a source the application gave is used as it is. LinkBase::pump makes no nonce up for a link with no
-// source (it starts no handshake), and the factories never leave it a link without one: kept.nonce of the core is set exactly when pump has a source.
+/** @file link/tests/factories/nonce_test.cc The nonce of a link made by a C++ factory: without Config::nonce the operating system's, in the first handshake and (through the configuration
+ * handed to the core) in every restart; a source the application gave is used as it is. LinkBase::pump makes no nonce up for a link with no
+ * source (it starts no handshake), and the factories never leave it a link without one: kept.nonce of the core is set exactly when pump has a source. @ingroup link_tests */
 #include <unistd.h>
 
 #include "gtest/gtest.h"

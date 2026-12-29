@@ -1,6 +1,6 @@
-// Call::cancel and the handle: an explicit cancel (both overloads) runs the done callback with Cancelled, as in C; the destructor (and an assignment
-// over an open handle) cancels without running it, because what the callback captured may be gone; a handle destroyed after its call ended, a
-// moved-from handle, and detach.
+/** @file link/tests/cpp/call/call_cancel_test.cc Call::cancel and the handle: an explicit cancel (both overloads) runs the done callback with Cancelled, as in C; the destructor (and an assignment
+ * over an open handle) cancels without running it, because what the callback captured may be gone; a handle destroyed after its call ended, a
+ * moved-from handle, and detach. @ingroup link_tests */
 #include <utility>
 
 #include "link/tests/cpp/rig/rig.hpp"

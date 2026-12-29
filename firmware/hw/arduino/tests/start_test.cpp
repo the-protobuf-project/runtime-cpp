@@ -1,6 +1,6 @@
-// hw/arduino/start.c with hw/esp-idf/store.c: the core of arduino-esp32 erases a store that NVS refuses, and it must not get to do that; and a store that did not start
-// cleanly must never say "no value", which the library takes as "no owner". The start of the core is played here as initArduino of cores/esp32/esp32-hal-misc.c does it.
-// The answers of NVS are set by hand, among them the ones that the real sources of ESP-IDF 6.1.0 gave over a full partition after a power cut.
+/** @file firmware/hw/arduino/tests/start_test.cpp hw/arduino/start.c with hw/esp-idf/store.c: the core of arduino-esp32 erases a store that NVS refuses, and it must not get to do that; and a store that did not start
+ * cleanly must never say "no value", which the library takes as "no owner". The start of the core is played here as initArduino of cores/esp32/esp32-hal-misc.c does it.
+ * The answers of NVS are set by hand, among them the ones that the real sources of ESP-IDF 6.1.0 gave over a full partition after a power cut. @ingroup fw_hw */
 #include <cstdio>
 #include <cstring>
 #include <iterator>

@@ -1,7 +1,6 @@
-/**
- * @file codec.c
+/** @file link/platforms/stacks/can/udp/codec.c
  * TEST ONLY: the datagram of the UDP CAN port (udp.h): a frame to bytes and bytes to a frame, with the rules that a receiver drops what is not a frame.
- */
+ * @ingroup link_stacks */
 #include <string.h>
 
 #include "link/platforms/stacks/can/udp/udp.h"

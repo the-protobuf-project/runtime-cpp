@@ -1,4 +1,4 @@
-// colour_test.cpp: show(Colour) of the RgbLed over the simulated chip: what is sent, what is_on() and the safe state make of it, and a refusal.
+/** @file firmware/parts/tests/colour_test.cpp colour_test.cpp: show(Colour) of the RgbLed over the simulated chip: what is sent, what is_on() and the safe state make of it, and a refusal. @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"

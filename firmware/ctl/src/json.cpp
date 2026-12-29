@@ -1,4 +1,4 @@
-// json.cpp: a nanopb message as one line of JSON.
+/** @file firmware/ctl/src/json.cpp json.cpp: a nanopb message as one line of JSON. @ingroup fw_ctl */
 #include <cinttypes>
 #include <cmath>
 #include <cstdio>

@@ -1,4 +1,4 @@
-/* The rig: see rig.h. */
+/** @file updates/onelink/rig.c The rig: see rig.h. @ingroup updates_onelink */
 #include "rig.h"
 
 #include <string.h>

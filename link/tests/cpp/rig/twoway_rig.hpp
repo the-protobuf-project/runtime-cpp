@@ -1,5 +1,5 @@
-// The rig of the tests of calls in both directions on one channel: two links of rig.hpp with tapped ports (every unit sent is written to a log), a handler
-// with a way of answering, and a clock that steps both links at each millisecond. Used by twoway_test.cc and park_test.cc.
+/** @file link/tests/cpp/rig/twoway_rig.hpp The rig of the tests of calls in both directions on one channel: two links of rig.hpp with tapped ports (every unit sent is written to a log), a handler
+ * with a way of answering, and a clock that steps both links at each millisecond. Used by twoway_test.cc and park_test.cc. @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_TWOWAY_RIG_HPP_
 #define TPP_TESTS_CPP_TWOWAY_RIG_HPP_
 

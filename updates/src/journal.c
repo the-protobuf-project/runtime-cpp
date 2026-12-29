@@ -1,4 +1,4 @@
-/* The record of the journal: the cell of 96 bytes, its CRC-32, and the order of records (journal.md section 2). */
+/** @file updates/src/journal.c The record of the journal: the cell of 96 bytes, its CRC-32, and the order of records (journal.md section 2). @ingroup updates_core */
 #include <string.h>
 
 #include "tpp/updates/journal.h"

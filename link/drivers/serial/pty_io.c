@@ -1,4 +1,4 @@
-/* Serial line over a UART port: send, receive, flush and the ops; see pty.h. */
+/** @file link/drivers/serial/pty_io.c Serial line over a UART port: send, receive, flush and the ops; see pty.h. @ingroup link_serial */
 #include <string.h>
 
 #include "link/drivers/serial/pty.h"

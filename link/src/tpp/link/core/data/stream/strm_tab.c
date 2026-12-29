@@ -1,8 +1,7 @@
-/**
- * @file strm_tab.c
+/** @file link/src/tpp/link/core/data/stream/strm_tab.c
  * Streaming calls, part one: the counters in the call entries, the lookups of the open calls, the credit arithmetic and what the channel sender
  * asks of them (spec.md section 7.7).
- */
+ * @ingroup link_stream */
 #include "tpp/link/core/data/stream/strm_int.h"
 
 #include "tpp/link/core/events/events.h"

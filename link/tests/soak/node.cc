@@ -1,4 +1,4 @@
-// One end of the soak; see node.h.
+/** @file link/tests/soak/node.cc One end of the soak; see node.h. @ingroup link_tests */
 #include "link/tests/soak/node.h"
 
 #include <cstring>

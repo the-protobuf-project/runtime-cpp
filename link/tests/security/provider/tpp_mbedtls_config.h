@@ -1,8 +1,7 @@
-/**
- * @file tpp_mbedtls_config.h
+/** @file link/tests/security/provider/tpp_mbedtls_config.h
  * The Mbed TLS configuration of the host test provider: SHA-256, HMAC (md), ChaCha20-Poly1305 and the platform helpers, nothing else. X25519 is the Everest
  * scalar multiplication, called directly (it needs no bignum). Test only.
- */
+ * @ingroup link_tests */
 #ifndef TPP_TEST_MBEDTLS_CONFIG_H_
 #define TPP_TEST_MBEDTLS_CONFIG_H_
 

@@ -1,5 +1,5 @@
-// The benchmark binary: prints a Markdown table for packet sizes 20, 244, 1400 and message sizes 16, 200, 1024, acknowledged and best effort.
-// Options: --messages N (per cell, default 20000).
+/** @file link/benches/main.cc The benchmark binary: prints a Markdown table for packet sizes 20, 244, 1400 and message sizes 16, 200, 1024, acknowledged and best effort.
+ * Options: --messages N (per cell, default 20000). @ingroup link_benches */
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

@@ -1,4 +1,4 @@
-/* The transport operations and the hooks of a link of the MQTT driver (spec.md 4.7 "One unit per PUBLISH", "Duplicates"); see mqtt.h and net.h. */
+/** @file link/drivers/mqtt/src/link.c The transport operations and the hooks of a link of the MQTT driver (spec.md 4.7 "One unit per PUBLISH", "Duplicates"); see mqtt.h and net.h. @ingroup link_mqtt */
 #include <stddef.h>
 #include <string.h>
 

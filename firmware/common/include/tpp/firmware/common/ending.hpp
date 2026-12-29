@@ -1,4 +1,4 @@
-// ending.hpp: how a command from outside ended, in the words of google.rpc.Code. The pin desk and the settings answer with it.
+/** @file firmware/common/include/tpp/firmware/common/ending.hpp ending.hpp: how a command from outside ended, in the words of google.rpc.Code. The pin desk and the settings answer with it. @ingroup fw_common */
 #ifndef TPP_FIRMWARE_ENDING_HPP_
 #define TPP_FIRMWARE_ENDING_HPP_
 

@@ -1,4 +1,4 @@
-// links.h: the "link" line of a case: key=value pairs that fill a LinkKeys.
+/** @file link/tests/vectors/harness/links.h links.h: the "link" line of a case: key=value pairs that fill a LinkKeys. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_LINKS_H_
 #define TPP_TESTS_VEC_LINKS_H_
 

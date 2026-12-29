@@ -1,4 +1,4 @@
-// parts_test.cpp: the Led and the Button over the simulated chip, with the runner for the button's debounce (alarm, record from the "interrupt").
+/** @file firmware/parts/tests/parts_test.cpp parts_test.cpp: the Led and the Button over the simulated chip, with the runner for the button's debounce (alarm, record from the "interrupt"). @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"

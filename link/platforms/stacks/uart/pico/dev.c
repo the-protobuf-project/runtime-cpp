@@ -1,4 +1,4 @@
-/* The interrupt side of the pico UART port: the two static devices, their handlers, and the pump that moves the transmit ring into the FIFO; see state.h. */
+/** @file link/platforms/stacks/uart/pico/dev.c The interrupt side of the pico UART port: the two static devices, their handlers, and the pump that moves the transmit ring into the FIFO; see state.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 

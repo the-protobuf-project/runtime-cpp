@@ -1,10 +1,9 @@
-/**
- * @file host.h
+/** @file updates/include/tpp/updates/host.h
  * The host of the updates capability, the updater's side, in C: the generated host-side service tpp.updates.v1.Updates on a Link, as calls that wait for their answer (this header)
  * and the update procedure above them (tpp_updates_host_run, see run.h). The calls are what service.md describes, one function each; they run the link through an io that the
  * application gives, so the same code runs over the memory pair of a test, over UDP and over any other driver. The header names no type of Link. One thread of control.
  * The procedure above the calls (run.h) is what an updater uses; the calls are for a test or a tool that does one step.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_HOST_H_
 #define TPP_UPDATES_HOST_H_
 

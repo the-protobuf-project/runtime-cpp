@@ -1,4 +1,4 @@
-// One end of the benchmark: a link, its pump and buffers, and the wall clock they run on.
+/** @file link/benches/peer.h One end of the benchmark: a link, its pump and buffers, and the wall clock they run on. @ingroup link_benches */
 #ifndef TPP_HOST_BENCH_PEER_H_
 #define TPP_HOST_BENCH_PEER_H_
 

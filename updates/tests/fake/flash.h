@@ -1,6 +1,6 @@
-/* The fake flash, strict because the safety of the design rests on it (docs/updates/tests.md section 1). An erase unit is erased as a whole (an erase that is cut leaves half of the
+/** @file updates/tests/fake/flash.h The fake flash, strict because the safety of the design rests on it (docs/updates/tests.md section 1). An erase unit is erased as a whole (an erase that is cut leaves half of the
    unit cleared and the rest random). A program may only clear bits. A byte is programmed once between erases (a second program of the same byte is an error). A program is
-   aligned to write_unit and a multiple of it. A read of erased flash gives 0xFF. Every rule that is broken is counted in violations and the call fails without effect. Not shipped. */
+   aligned to write_unit and a multiple of it. A read of erased flash gives 0xFF. Every rule that is broken is counted in violations and the call fails without effect. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_FAKE_FLASH_H_
 #define TPP_UPDATES_TESTS_FAKE_FLASH_H_
 

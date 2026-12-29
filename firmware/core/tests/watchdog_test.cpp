@@ -1,5 +1,5 @@
-// watchdog_test: the watchdog is armed for one pass of the runner and stopped before the wait, a pass that stalls ends in a restart with the reason WATCHDOG,
-// and a chip whose watchdog cannot be stopped makes the runner keep its waits short.
+/** @file firmware/core/tests/watchdog_test.cpp watchdog_test: the watchdog is armed for one pass of the runner and stopped before the wait, a pass that stalls ends in a restart with the reason WATCHDOG,
+ * and a chip whose watchdog cannot be stopped makes the runner keep its waits short. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Life;

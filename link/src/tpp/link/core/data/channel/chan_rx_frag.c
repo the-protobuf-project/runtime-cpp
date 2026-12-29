@@ -1,9 +1,8 @@
-/**
- * @file chan_rx_frag.c
+/** @file link/src/tpp/link/core/data/channel/chan_rx_frag.c
  * Channel receive, part three: the fragments of spec.md section 6.2, row by row (slot or none; offset 0, at next_offset, below it, above
  * it), the progress ACK marks and the description of a finished message. The tables of sections 14.3 and 6.8 for acknowledged and
  * best-effort messages are the comments of the functions.
- */
+ * @ingroup link_channel */
 #include "tpp/link/core/data/channel/chan_rx.h"
 #include "tpp/link/core/data/channel/chan_rx_int.h"
 #include "tpp/link/core/layout.h"

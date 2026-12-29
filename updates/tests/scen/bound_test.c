@@ -1,8 +1,8 @@
-/* The bounds of invariant I10 (tests.md section 2) work, without a change of the core: platforms that are faulty in a way that makes a correct core restart without end, or never succeed in
+/** @file updates/tests/scen/bound_test.c The bounds of invariant I10 (tests.md section 2) work, without a change of the core: platforms that are faulty in a way that makes a correct core restart without end, or never succeed in
    restarting, make the suite report the failure at once (SCEN_STUCK, which every suite counts as "invariant I10") and never hang. The test passes when the failure is reported.
    (1) The boot mark is lost (mark_trial answers OK and does nothing) and the updater offers again at every end: each attempt asks one restart and ends NOT_SWITCHED, and the bound on the
    restarts of the core (SCEN_MAX_ASKED) stops the run. (2) The platform cannot restart: the core asks again every second and the bound on steps (SCEN_MAX_STEPS) stops the run.
-   (3) A bootloader that never reverts a trial: the core makes at most two restarts and ends the attempt, so there is no loop to report; the run ends cleanly and this is checked too. */
+   (3) A bootloader that never reverts a trial: the core makes at most two restarts and ends the attempt, so there is no loop to report; the run ends cleanly and this is checked too. @ingroup updates_tests */
 #include <string.h>
 
 #include "updates/tests/check.h"

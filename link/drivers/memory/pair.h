@@ -1,5 +1,4 @@
-/**
- * @file pair.h
+/** @file link/drivers/memory/pair.h
  * An in-memory pair of transport endpoints (api.md section 7) for tests: what end 0 sends, end 1 receives, and the
  * other way. Queue memory is given by the caller; a full queue answers WOULD_BLOCK. The facts (mtu, flags) are set
  * by the caller, so one pair can stand for BLE, UDP or a serial line:
@@ -7,7 +6,7 @@
  *  - without it the pair is a byte stream: receive returns any chunk, joined across units; send accepts at most
  *    unit_max bytes (the framed size), and the queue still counts one slot per send.
  * The pair claims exactly the flags it is given and loses nothing; combine it with badlink to make it lose.
- */
+ * @ingroup link_memory */
 #ifndef TPP_HOST_PAIR_PAIR_H_
 #define TPP_HOST_PAIR_PAIR_H_
 

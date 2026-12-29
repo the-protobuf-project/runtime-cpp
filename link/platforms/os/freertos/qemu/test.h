@@ -1,7 +1,6 @@
-/**
- * @file test.h
+/** @file link/platforms/os/freertos/qemu/test.h
  * What the parts of the QEMU test share: the check that counts and prints, the main task's signal and the helper task.
- */
+ * @ingroup link_os */
 #ifndef TPP_FREERTOS_QEMU_TEST_H_
 #define TPP_FREERTOS_QEMU_TEST_H_
 

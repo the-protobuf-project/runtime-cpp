@@ -1,4 +1,4 @@
-// device_pins.cpp: the commands on pins, the log level and restart. Each value from the wire is checked here: nanopb checks no range.
+/** @file firmware/device/src/device_pins.cpp device_pins.cpp: the commands on pins, the log level and restart. Each value from the wire is checked here: nanopb checks no range. @ingroup fw_device */
 #include "device_rules.hpp"
 
 namespace tpp::fw {

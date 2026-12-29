@@ -1,4 +1,4 @@
-// Tests of the linkvec parser: the grammar of vectors.md and the errors named by file and line (the real files: parser_files_test.cc).
+/** @file link/tests/vectors/parser/parser_test.cc Tests of the linkvec parser: the grammar of vectors.md and the errors named by file and line (the real files: parser_files_test.cc). @ingroup link_tests */
 #include <cstdio>
 
 #include "gtest/gtest.h"

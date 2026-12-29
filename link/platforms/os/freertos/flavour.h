@@ -1,5 +1,4 @@
-/**
- * @file flavour.h
+/** @file link/platforms/os/freertos/flavour.h
  * Everything in which the flavours of FreeRTOS differ, for os.c (api.md section 7.1): the include paths, the test for "in an interrupt", the yield
  * call at the end of an interrupt and the clock. os.c has no other conditional. The build chooses the flavour: it defines TPP_OS_FREERTOS_IDF for
  * ESP-IDF, TPP_OS_FREERTOS_PICO for the Raspberry Pi Pico SDK, and nothing for plain FreeRTOS, where it must put FreeRTOSConfig.h and the port's directory
@@ -7,7 +6,7 @@
  * depend on the kernel's tick, so that neither tickless idle nor a masked interrupt changes it.
  * Nothing here needs SMP calls: the task notifications that os.c uses take the kernel's own critical section (a spinlock with two cores), and the
  * clock of ESP-IDF is esp_timer, which both cores read.
- */
+ * @ingroup link_os */
 #ifndef TPP_PLATFORMS_OS_FREERTOS_FLAVOUR_H_
 #define TPP_PLATFORMS_OS_FREERTOS_FLAVOUR_H_
 

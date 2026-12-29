@@ -1,7 +1,6 @@
-/**
- * @file state.h
+/** @file link/platforms/stacks/uart/termios/state.h
  * The state of the termios port, shared by termios.c and pty.c (not for the driver).
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_UART_TERMIOS_STATE_H_
 #define TPP_LINK_PLATFORMS_STACKS_UART_TERMIOS_STATE_H_
 

@@ -1,4 +1,4 @@
-// The text helpers of "linkpeer 1" (docs/interop.md in the link repository): words, numbers and hex, shared by the peer and the orchestrator.
+/** @file link/tests/interop/peer/lp.h The text helpers of "linkpeer 1" (docs/interop.md in the link repository): words, numbers and hex, shared by the peer and the orchestrator. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_LP_H_
 #define TPP_HOST_INTEROP_LP_H_
 

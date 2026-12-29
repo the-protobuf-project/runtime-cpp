@@ -1,4 +1,4 @@
-/* The clock and the timed waits: k_uptime_get is monotonic, never jumps, and a wait that nobody wakes ends at its time (within the tick of the kernel). */
+/** @file link/platforms/os/zephyr/qemu/src/test_clock.c The clock and the timed waits: k_uptime_get is monotonic, never jumps, and a wait that nobody wakes ends at its time (within the tick of the kernel). @ingroup link_os */
 #include <zephyr/kernel.h>
 
 #include "test.h"

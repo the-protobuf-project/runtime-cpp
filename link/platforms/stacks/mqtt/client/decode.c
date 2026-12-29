@@ -1,4 +1,4 @@
-/* The packets that a broker sends to the minimal MQTT client; see packet.h. */
+/** @file link/platforms/stacks/mqtt/client/decode.c The packets that a broker sends to the minimal MQTT client; see packet.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 

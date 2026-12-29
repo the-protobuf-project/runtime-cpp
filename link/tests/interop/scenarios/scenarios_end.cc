@@ -1,4 +1,4 @@
-// Ending a call early (spec.md sections 7.4 and 7.7): cancel from either side, the deadline, and a peer with stream window 0; see script.h.
+/** @file link/tests/interop/scenarios/scenarios_end.cc Ending a call early (spec.md sections 7.4 and 7.7): cancel from either side, the deadline, and a peer with stream window 0; see script.h. @ingroup link_tests */
 #include <string>
 #include <vector>
 

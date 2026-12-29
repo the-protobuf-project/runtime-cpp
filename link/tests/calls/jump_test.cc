@@ -1,8 +1,8 @@
-// A clock step of 2^31 ms (24.9 days) or more between two entry points makes every running timer due at the first entry point after it
-// (spec.md section 1): the 32-bit timers are stored as wrapping milliseconds, and one overdue by that much (or by a whole number of 2^32 ms
-// and a little) would read as not yet due. The steps are 25, 50 and 75 days and 2^32 + 50 ms. Checked: the HELLO repeat, the retransmission
-// and the loss after its retries, the deadline of an issued call and of a served one, and the reassembly timeout; and that
-// tpp_link_next_deadline never answers "no deadline" while a timer runs and never names a time before the entry point's.
+/** @file link/tests/calls/jump_test.cc A clock step of 2^31 ms (24.9 days) or more between two entry points makes every running timer due at the first entry point after it
+ * (spec.md section 1): the 32-bit timers are stored as wrapping milliseconds, and one overdue by that much (or by a whole number of 2^32 ms
+ * and a little) would read as not yet due. The steps are 25, 50 and 75 days and 2^32 + 50 ms. Checked: the HELLO repeat, the retransmission
+ * and the loss after its retries, the deadline of an issued call and of a served one, and the reassembly timeout; and that
+ * tpp_link_next_deadline never answers "no deadline" while a timer runs and never names a time before the entry point's. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 #include <vector>

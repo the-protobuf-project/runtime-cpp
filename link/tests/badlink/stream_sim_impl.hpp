@@ -1,4 +1,4 @@
-// The members of Sim (stream_sim.hpp): the three handlers of the device, the calls of the app, and the loop.
+/** @file link/tests/badlink/stream_sim_impl.hpp The members of Sim (stream_sim.hpp): the three handlers of the device, the calls of the app, and the loop. @ingroup link_tests */
 #ifndef TPP_TESTS_BADLINK_STREAM_SIM_IMPL_HPP_
 #define TPP_TESTS_BADLINK_STREAM_SIM_IMPL_HPP_
 

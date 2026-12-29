@@ -1,4 +1,4 @@
-// runner.cpp: the round of the runner (records, alarms, pump, the one wait), the post queue and the setup calls. The life of the device is in runner_life.cpp.
+/** @file firmware/core/src/runner.cpp runner.cpp: the round of the runner (records, alarms, pump, the one wait), the post queue and the setup calls. The life of the device is in runner_life.cpp. @ingroup fw_core */
 #include <algorithm>
 
 #include "tpp/firmware/core/runner.hpp"

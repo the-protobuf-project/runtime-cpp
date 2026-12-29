@@ -1,9 +1,8 @@
-/**
- * @file chan_rx.h
+/** @file link/src/tpp/link/core/data/channel/chan_rx.h
  * Channel receive: the sequence rules of spec.md section 5.2, the receive slots and reassembly of section 6.2, and the pending
  * ACKs of section 5.3. It never calls the message layer: the receive pipeline (receive.h) asks it for a verdict, then runs
  * admission and delivery (messages.h) and tells it the final status.
- */
+ * @ingroup link_channel */
 #ifndef TPP_LINK_CORE_CHAN_RX_H_
 #define TPP_LINK_CORE_CHAN_RX_H_
 

@@ -1,4 +1,4 @@
-// alarms.hpp: the alarm table of the runner: a fixed set of alarms, each a time the application asked to be called at, once or every period.
+/** @file firmware/core/include/tpp/firmware/core/alarms.hpp alarms.hpp: the alarm table of the runner: a fixed set of alarms, each a time the application asked to be called at, once or every period. @ingroup fw_core */
 #ifndef TPP_FIRMWARE_ALARMS_HPP_
 #define TPP_FIRMWARE_ALARMS_HPP_
 

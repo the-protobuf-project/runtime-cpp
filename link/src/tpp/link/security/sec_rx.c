@@ -1,8 +1,7 @@
-/**
- * @file sec_rx.c
+/** @file link/src/tpp/link/security/sec_rx.c
  * The receiver of spec.md section 3.7: checks 3 to 7 of a SEALED packet (keys, length, the replay window, the tag, the mark) and the PLAIN rule for a packet that arrived plain.
  * The replay window is RFC 4303 section 3.4.3 with a 64-bit map: the state changes only after the tag was verified.
- */
+ * @ingroup link_security */
 #include "tpp/link/security/sec_int.h"
 
 #if TPP_LINK_SECURITY

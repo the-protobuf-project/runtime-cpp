@@ -1,8 +1,7 @@
-/**
- * @file rx_data.c
+/** @file link/src/tpp/link/core/io/receive/rx_data.c
  * The DATA entry point of the receive pipeline (spec.md sections 5.1 to 5.4 and 6.2): the absent channel, the ACKREQ rules, the
  * sequence verdict, the reassembly and the delivery of a complete message with its final ACK. The admission checks are in rx_admit.c.
- */
+ * @ingroup link_receive */
 #include "tpp/link/core/data/channel/chan_rx.h"
 #include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"

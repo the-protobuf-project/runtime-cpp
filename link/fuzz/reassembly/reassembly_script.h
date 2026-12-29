@@ -1,5 +1,4 @@
-/**
- * @file reassembly_script.h
+/** @file link/fuzz/reassembly/reassembly_script.h
  * The scripted peer and the steps of the reassembly fuzz target, and the input format.
  *
  * Input: three parameter bytes, then steps until the input ends (at most 160). Past the end every read gives 0.
@@ -11,7 +10,7 @@
  *   0-3, 14, 15 DATA: sel, act, twist, size, extra (channel, ACKREQ, kind, which fragment, what to break; see Script::Data)
  *   4 ACK: sel, mode, val.   5 raw packet: n, n bytes, chunk.   6 raw wire bytes: n, n bytes, chunk.   7, 8 clock: sel (kClock table).
  *   9 poll_send once.   10, 11 publish: sel, size, id.   12 HELLO of the peer: mode.   13 nothing.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_REASSEMBLY_SCRIPT_H_
 #define TPP_FUZZ_REASSEMBLY_SCRIPT_H_
 

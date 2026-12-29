@@ -1,7 +1,7 @@
-/* The thermometer device on an ESP32-S3 in C: the twin of main.cpp and of examples/thermometer/device.hpp, with the same behaviour through the C factories
+/** @file link/examples/esp32s3/main/main_c.c The thermometer device on an ESP32-S3 in C: the twin of main.cpp and of examples/thermometer/device.hpp, with the same behaviour through the C factories
    (tpp_link_bluetooth_connect or tpp_link_udp_connect, by Kconfig), tpp_link_conn_step and tpp_link_conn_wait. It serves SetInterval, publishes a reading with an
    acknowledgement every interval, and loops: step, then wait until the time that step gave back. The payloads are four bytes, as in thermometer/contract.hpp.
-   It compiles and links for the ESP32-S3 (its C++ twin ran on a board over Bluetooth; the C twin has not run: README.md). The memory is static; Link allocates nothing. */
+   It compiles and links for the ESP32-S3 (its C++ twin ran on a board over Bluetooth; the C twin has not run: README.md). The memory is static; Link allocates nothing. @ingroup link_examples */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

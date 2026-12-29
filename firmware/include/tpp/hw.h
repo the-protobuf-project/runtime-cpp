@@ -1,5 +1,4 @@
-/**
- * @file hw.h
+/** @file firmware/include/tpp/hw.h
  * The hardware functions that a framework or the simulated chip gives to the firmware library (layer 2 of the firmware design: one C header, the same
  * on every board). A hw implementation (hw/esp-idf, hw/sim, later hw/arduino, hw/pico, hw/zephyr) defines them; nothing above it names a framework.
  *
@@ -11,7 +10,7 @@
  *
  * Build 1 has these groups: pins, the RGB LED, restart and reset reason, watchdog, retained block. LATER GROUPS, named and not designed here: buses (tpp_hw_i2c_transfer, tpp_hw_spi_transfer), sleep (tpp_hw_sleep_allow,
  * tpp_hw_sleep_deep), the store (tpp_hw_store_get, _put, _erase), random bytes, the identity area and the update group.
- */
+ * @ingroup fw_api */
 #ifndef TPP_HW_H_
 #define TPP_HW_H_
 

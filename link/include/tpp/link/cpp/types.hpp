@@ -1,8 +1,7 @@
-/**
- * @file types.hpp
+/** @file link/include/tpp/link/cpp/types.hpp
  * The plain types of the C++ layer: Config (what the application decides), Facts (what the transport
  * promises), Topic and Method (an id, a channel and a type), the session State and the Event of the link (api.md sections 1.2, 5.1, 7).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_TYPES_HPP_
 #define TPP_LINK_CPP_TYPES_HPP_
 

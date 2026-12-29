@@ -1,4 +1,4 @@
-// runner_life.cpp: the life of the device inside the runner: Boot (outputs first), Check, the moves on Link's events, the safe levels and the deadlines.
+/** @file firmware/core/src/runner_life.cpp runner_life.cpp: the life of the device inside the runner: Boot (outputs first), Check, the moves on Link's events, the safe levels and the deadlines. @ingroup fw_core */
 #include <algorithm>
 
 #include "tpp/firmware/pins/pin_memory.hpp"

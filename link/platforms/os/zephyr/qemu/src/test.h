@@ -1,7 +1,6 @@
-/**
- * @file test.h
+/** @file link/platforms/os/zephyr/qemu/src/test.h
  * What the parts of the QEMU test of the Zephyr OS port share: the check that counts and prints, the main thread's signal, the helper thread and the end of the run.
- */
+ * @ingroup link_os */
 #ifndef TPP_ZEPHYR_QEMU_TEST_H_
 #define TPP_ZEPHYR_QEMU_TEST_H_
 

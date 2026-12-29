@@ -1,4 +1,4 @@
-// The reassembly slots of the channel layer (spec.md section 6.2): a missing slot, the pool, the timeout, the application's answer.
+/** @file link/tests/channel/slot_test.cc The reassembly slots of the channel layer (spec.md section 6.2): a missing slot, the pool, the timeout, the application's answer. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

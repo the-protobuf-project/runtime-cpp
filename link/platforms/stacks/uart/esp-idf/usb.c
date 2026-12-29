@@ -1,5 +1,5 @@
-/* The USB Serial/JTAG line of the esp-idf UART port (component esp_driver_usb_serial_jtag); see usb.h. The driver has no event queue and no public call that
-   says how many bytes wait, so a wait takes one byte with a time limit and keeps it (peek) for the next read. */
+/** @file link/platforms/stacks/uart/esp-idf/usb.c The USB Serial/JTAG line of the esp-idf UART port (component esp_driver_usb_serial_jtag); see usb.h. The driver has no event queue and no public call that
+   says how many bytes wait, so a wait takes one byte with a time limit and keeps it (peek) for the next read. @ingroup link_stacks */
 #include "link/platforms/stacks/uart/esp-idf/usb.h"
 
 #include <stddef.h>

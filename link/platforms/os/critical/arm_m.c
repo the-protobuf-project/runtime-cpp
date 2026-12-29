@@ -1,4 +1,4 @@
-/* The critical section of an Arm M-profile core (Armv6-M, Armv7-M, Armv8-M; Cortex-M0, M0+, M3, M4, M33...) for bare metal: PRIMASK (critical.h). */
+/** @file link/platforms/os/critical/arm_m.c The critical section of an Arm M-profile core (Armv6-M, Armv7-M, Armv8-M; Cortex-M0, M0+, M3, M4, M33...) for bare metal: PRIMASK (critical.h). @ingroup link_os */
 #include <stdint.h>
 
 #include "link/drivers/shared/critical.h"

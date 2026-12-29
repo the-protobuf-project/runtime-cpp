@@ -1,4 +1,4 @@
-/* One step of the application loop; see conn.h. The hooks, the wait and the wake are in hooks.c. */
+/** @file link/drivers/conn/step.c One step of the application loop; see conn.h. The hooks, the wait and the wake are in hooks.c. @ingroup link_conn */
 #include <stddef.h>
 
 #include "link/drivers/conn/conn.h"

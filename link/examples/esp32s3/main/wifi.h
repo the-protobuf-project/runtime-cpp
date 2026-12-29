@@ -1,7 +1,6 @@
-/**
- * @file wifi.h
+/** @file link/examples/esp32s3/main/wifi.h
  * The Wi-Fi bring-up of the UDP variant: the application's own code, not Link's. It joins a network as a station and returns when the device has an address.
- */
+ * @ingroup link_examples */
 #ifndef TPP_LINK_EXAMPLES_ESP32S3_MAIN_WIFI_H_
 #define TPP_LINK_EXAMPLES_ESP32S3_MAIN_WIFI_H_
 

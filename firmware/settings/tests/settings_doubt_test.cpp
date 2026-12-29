@@ -1,4 +1,4 @@
-// settings_doubt_test.cpp: a store that gives an error, and what the flash has then: the answer never says more than is known, and a value that landed is told.
+/** @file firmware/settings/tests/settings_doubt_test.cpp settings_doubt_test.cpp: a store that gives an error, and what the flash has then: the answer never says more than is known, and a value that landed is told. @ingroup fw_settings */
 #include <string>
 
 #include "settings_rig.hpp"

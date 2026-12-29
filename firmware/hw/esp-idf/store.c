@@ -1,5 +1,4 @@
-/**
- * @file store.c
+/** @file firmware/hw/esp-idf/store.c
  * tpp/hw_store.h for the ESP32-S3 on NVS, the key-value store of ESP-IDF: partition "nvs", namespace "tpp", the key N as a blob named "kN".
  *
  * What nvs.h and nvs_flash.h of ESP-IDF 6.1 say (read here): nvs_commit must be called after setting a value "to ensure changes are written to non-volatile storage"; nvs_flash_init
@@ -8,7 +7,7 @@
  * This file never erases the partition. The usual recovery (nvs_flash_erase) would also take the values of Wi-Fi and Bluetooth, which are not ours: a partition that NVS refuses
  * answers IO, the library goes on with its defaults and counts the failure, and a person erases the partition.
  * NVS keeps its own tables on the heap; the library does not allocate.
- */
+ * @ingroup fw_hw */
 #include <stddef.h>
 #include <stdint.h>
 

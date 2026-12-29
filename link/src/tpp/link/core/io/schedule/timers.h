@@ -1,9 +1,8 @@
-/**
- * @file timers.h
+/** @file link/src/tpp/link/core/io/schedule/timers.h
  * Timers (spec.md section 6.5): which timer is due, in what order, and when the next one is. The modules own their timers; this module
  * asks each for its earliest deadline and runs the due ones in order of deadline, ties in the order of the table of section 6.5.
  * All times are wrapping uint32_t milliseconds. An owner whose module is still a stub reports no deadline.
- */
+ * @ingroup link_schedule */
 #ifndef TPP_LINK_CORE_TIMERS_H_
 #define TPP_LINK_CORE_TIMERS_H_
 

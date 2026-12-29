@@ -1,4 +1,4 @@
-/* The port of a build without a Bluetooth stack: every function says UNSUPPORTED, so that Connect and Use of the same application source build on a computer and refuse at run time. */
+/** @file link/drivers/bluetooth/stub.c The port of a build without a Bluetooth stack: every function says UNSUPPORTED, so that Connect and Use of the same application source build on a computer and refuse at run time. @ingroup link_bluetooth */
 #include <stddef.h>
 
 #include "link/drivers/bluetooth/port.h"

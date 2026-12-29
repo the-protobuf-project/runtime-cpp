@@ -1,5 +1,5 @@
-/* Optional: BTstack's own licence forbids commercial use without an agreement with its authors and the Pico SDK's licence for the radio allows it on Pico W family boards only; nothing of either is copied here.
-   The callbacks of the BTstack port and the lookup of the table: they run on the task of BTstack's async context with its lock held, and call no Link function but tpp_bt_post. */
+/** @file link/platforms/stacks/bluetooth/btstack/events.c Optional: BTstack's own licence forbids commercial use without an agreement with its authors and the Pico SDK's licence for the radio allows it on Pico W family boards only; nothing of either is copied here.
+   The callbacks of the BTstack port and the lookup of the table: they run on the task of BTstack's async context with its lock held, and call no Link function but tpp_bt_post. @ingroup link_stacks */
 #include <string.h>
 
 #include "link/platforms/stacks/bluetooth/btstack/state.h"

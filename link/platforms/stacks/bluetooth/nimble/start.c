@@ -1,4 +1,4 @@
-/* Connect: the port starts, owns and stops NimBLE (tpp_bt_port_start, tpp_bt_port_stop). Application task; they may block for the milliseconds that the host takes. */
+/** @file link/platforms/stacks/bluetooth/nimble/start.c Connect: the port starts, owns and stops NimBLE (tpp_bt_port_start, tpp_bt_port_stop). Application task; they may block for the milliseconds that the host takes. @ingroup link_stacks */
 #include <string.h>
 
 #include "link/platforms/os/os.h"

@@ -1,5 +1,4 @@
-/**
- * @file hello.h
+/** @file link/src/tpp/link/core/session/hello.h
  * The session layer, part one (spec.md sections 8.1 to 8.3, 8.7 and 14.1): the HELLO rules, the nonce, the transitions between
  * CLOSED, HELLO, ESTABLISHED and OPEN, and the session-lost procedure. It may call the data modules (to clear them) and events;
  * the data modules never call it and ask for a loss with tpp_link_ev_request_loss.
@@ -7,7 +6,7 @@
  * HELLO and CLOSE packets). HELLO schedule: hello_timer is the next timer-driven send and is due while that HELLO waits to be taken;
  * taking a HELLO while the timer is due starts the next interval (500 ms doubled to 4000 ms), taking one for any other reason leaves it.
  * hello_last_taken (with TPP_LINK_SF2_HELLO_TAKEN) is the last stray-caused HELLO in state HELLO and the last HELLO in ESTABLISHED or OPEN.
- */
+ * @ingroup link_session */
 #ifndef TPP_LINK_CORE_HELLO_H_
 #define TPP_LINK_CORE_HELLO_H_
 

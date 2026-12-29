@@ -1,9 +1,8 @@
-/**
- * @file parked.hpp
+/** @file link/include/tpp/link/cpp/parked.hpp
  * ParkTable: where the layer keeps a reply that the core refused with WouldBlock until the core takes it (Limits::parked). The entries are an array inside
  * Link<Limits> (ParkSlots, sized at compile time, no heap); the encoded payload is stored whole next to its header. The core refuses a reply because the
  * channel's position holds this side's own acknowledged message, or no transmit slot is free (spec.md section 6.7); both end with an event, Ev::CanSend.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_PARKED_HPP_
 #define TPP_LINK_CPP_PARKED_HPP_
 

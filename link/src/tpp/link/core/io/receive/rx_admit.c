@@ -1,8 +1,7 @@
-/**
- * @file rx_admit.c
+/** @file link/src/tpp/link/core/io/receive/rx_admit.c
  * The admission checks of spec.md section 5.4 for DATA that belong to the channel layer: the ACKREQ column of the table of channel 0 and of
  * the message kinds, the state, the kind or opcode, the message header and its size. The id and the call entry are the message layer's.
- */
+ * @ingroup link_receive */
 #include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"

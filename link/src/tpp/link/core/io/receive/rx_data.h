@@ -1,8 +1,7 @@
-/**
- * @file rx_data.h
+/** @file link/src/tpp/link/core/io/receive/rx_data.h
  * Internal to the receive pipeline (rx_data.c, rx_admit.c): the admission checks of spec.md section 5.4 that belong to the channel layer.
  * Nothing outside these two files includes it.
- */
+ * @ingroup link_receive */
 #ifndef TPP_LINK_CORE_RX_DATA_H_
 #define TPP_LINK_CORE_RX_DATA_H_
 

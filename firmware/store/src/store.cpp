@@ -1,4 +1,4 @@
-// store.cpp: the record around a stored value, and what happens when it cannot be read.
+/** @file firmware/store/src/store.cpp store.cpp: the record around a stored value, and what happens when it cannot be read. @ingroup fw_store */
 #include "tpp/firmware/store/store.hpp"
 
 #include <algorithm>

@@ -1,4 +1,4 @@
-// parser.h: reads a linkvec 1 file (vectors.md section 2) into cases, macros expanded, every error named by file and line.
+/** @file link/tests/vectors/parser/parser.h parser.h: reads a linkvec 1 file (vectors.md section 2) into cases, macros expanded, every error named by file and line. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_PARSER_H_
 #define TPP_TESTS_VEC_PARSER_H_
 

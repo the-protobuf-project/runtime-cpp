@@ -1,4 +1,4 @@
-// What the application of one of two links does: counts what it sees, keeps the messages, answers the calls (the reply is the request reversed).
+/** @file link/drivers/bluetooth/test/app.h What the application of one of two links does: counts what it sees, keeps the messages, answers the calls (the reply is the request reversed). @ingroup link_bluetooth */
 #ifndef TPP_LINK_BLUETOOTH_TEST_APP_H_
 #define TPP_LINK_BLUETOOTH_TEST_APP_H_
 

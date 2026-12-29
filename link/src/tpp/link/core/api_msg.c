@@ -1,9 +1,8 @@
-/**
- * @file api_msg.c
+/** @file link/src/tpp/link/core/api_msg.c
  * Public entry points of messages and calls (publish, call, cancel, reply, ping): the argument and ABI checks are done here; the work
  * is delegated to the module that owns it (messages.c for a publish, calls_out.c and calls_in.c for the calls, setup_ctl.c for a ping).
  * These may be called from inside a callback (api.md section 4, rule 5): they only queue.
- */
+ * @ingroup link_core */
 #include <stddef.h>
 
 #include "tpp/link.h"

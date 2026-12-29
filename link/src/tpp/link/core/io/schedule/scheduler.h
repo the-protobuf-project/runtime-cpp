@@ -1,10 +1,9 @@
-/**
- * @file scheduler.h
+/** @file link/src/tpp/link/core/io/schedule/scheduler.h
  * The send scheduler (spec.md section 5.5) and the wire framing of what it picks: CLOSE, HELLO, pending ACKs, then DATA of the
  * lowest channel; the CRC trailer and the COBS stream frame (with the extra 00 in front where section 4.4 asks for it).
  * All in scheduler.c. Nothing is staged on the stack: a packet is built in the unit buffer itself, at the place tpp_link_sched_stage
  * names, and framed in place.
- */
+ * @ingroup link_schedule */
 #ifndef TPP_LINK_CORE_SCHEDULER_H_
 #define TPP_LINK_CORE_SCHEDULER_H_
 

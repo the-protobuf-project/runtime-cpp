@@ -1,4 +1,4 @@
-/* The fake device; see dev.h. */
+/** @file updates/tests/fake/dev.c The fake device; see dev.h. @ingroup updates_tests */
 #include "updates/tests/fake/dev.h"
 
 #include <string.h>

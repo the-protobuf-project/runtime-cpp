@@ -1,4 +1,4 @@
-// Tests of the vector files of the shared repository: every file that is run parses, and every file is listed in vectors.bzl (VECTOR_FILES or NOT_RUN).
+/** @file link/tests/vectors/parser/parser_files_test.cc Tests of the vector files of the shared repository: every file that is run parses, and every file is listed in vectors.bzl (VECTOR_FILES or NOT_RUN). @ingroup link_tests */
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>

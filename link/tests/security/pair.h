@@ -1,8 +1,7 @@
-/**
- * @file pair.h
+/** @file link/tests/security/pair.h
  * Two links of the core joined by a wire that a test can read and change: each side has its own crypto interface (fixed ephemeral keys over the host provider), its key table and
  * its scratch buffer; Pump carries every unit from one side to the other and shows it to a hook first (it may change or drop it). The negative tests of the core use it.
- */
+ * @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_SECURITY_PAIR_H_
 #define TPP_LINK_TESTS_SECURITY_PAIR_H_
 

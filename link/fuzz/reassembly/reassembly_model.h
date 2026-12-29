@@ -1,8 +1,7 @@
-/**
- * @file reassembly_model.h
+/** @file link/fuzz/reassembly/reassembly_model.h
  * The model of the reassembly fuzz target: what the scripted peer sent for each message (channel, ACKREQ, seq), and the checks that
  * every payload delivered to the application matches it, and that no acknowledged seq is delivered twice.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_REASSEMBLY_MODEL_H_
 #define TPP_FUZZ_REASSEMBLY_MODEL_H_
 

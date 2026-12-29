@@ -1,4 +1,4 @@
-// Limits and refusals: a full handler table, a retired id, a payload that is too large, ids and channels out of range.
+/** @file link/tests/cpp/api/limits_test.cc Limits and refusals: a full handler table, a retired id, a payload that is too large, ids and channels out of range. @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/cpp/rig/thermo_codec.hpp"
 

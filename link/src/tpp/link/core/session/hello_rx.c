@@ -1,8 +1,7 @@
-/**
- * @file hello_rx.c
+/** @file link/src/tpp/link/core/session/hello_rx.c
  * The HELLO rules of spec.md section 8.2, step by step (symmetric: there is no initiator), the stray rule, the HELLO repeat timer and
  * the setup timeout, and the earliest session timer.
- */
+ * @ingroup link_session */
 #include "tpp/link/core/session/hello.h"
 
 #include "tpp/link/core/layout.h"

@@ -1,4 +1,4 @@
-/* The invariants of tests.md section 2 that can be read from outside the core. I1 to I7 and I10 are here; I8 is that the test runs to its end; I9 has its own test. */
+/** @file updates/tests/scen/invariants.c The invariants of tests.md section 2 that can be read from outside the core. I1 to I7 and I10 are here; I8 is that the test runs to its end; I9 has its own test. @ingroup updates_tests */
 #include <stdio.h>
 #include <string.h>
 

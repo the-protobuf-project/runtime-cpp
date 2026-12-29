@@ -1,4 +1,4 @@
-// settings_test.cpp: the settings over the simulated store: defaults, checks, the record, secrets, the hold time of the claim, and reset.
+/** @file firmware/settings/tests/settings_test.cpp settings_test.cpp: the settings over the simulated store: defaults, checks, the record, secrets, the hold time of the claim, and reset. @ingroup fw_settings */
 #include <cstring>
 
 #include "settings_rig.hpp"

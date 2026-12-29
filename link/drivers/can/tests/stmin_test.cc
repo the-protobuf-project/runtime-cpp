@@ -1,6 +1,6 @@
-// STmin holds across a block boundary (spec.md 4.8, Sender): the first CF after the FC that follows a block goes when the STmin of that FC has passed since the
-// confirmation of the last CF of the block, and at once when it has passed already; the first CF after the FF is not delayed. In virtual time, on the sender alone and on the
-// simulated bus.
+/** @file link/drivers/can/tests/stmin_test.cc STmin holds across a block boundary (spec.md 4.8, Sender): the first CF after the FC that follows a block goes when the STmin of that FC has passed since the
+ * confirmation of the last CF of the block, and at once when it has passed already; the first CF after the FF is not delayed. In virtual time, on the sender alone and on the
+ * simulated bus. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/can_rawbus.hpp"

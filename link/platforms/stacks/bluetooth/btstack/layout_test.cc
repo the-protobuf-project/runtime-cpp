@@ -1,5 +1,5 @@
-// The status codes of BTstack as the port reads them (layout.h), against the numbers of BTstack's bluetooth.h. The bytes of the advertising data, the UUIDs, the MTU
-// arithmetic and the CCC decoding are tested once, in link/drivers/bluetooth/test/layout_test.cc. No expected value is made by the code under test.
+/** @file link/platforms/stacks/bluetooth/btstack/layout_test.cc The status codes of BTstack as the port reads them (layout.h), against the numbers of BTstack's bluetooth.h. The bytes of the advertising data, the UUIDs, the MTU
+ * arithmetic and the CCC decoding are tested once, in link/drivers/bluetooth/test/layout_test.cc. No expected value is made by the code under test. @ingroup link_stacks */
 #include <cstdint>
 
 #include "gtest/gtest.h"

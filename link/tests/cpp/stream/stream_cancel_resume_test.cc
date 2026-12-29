@@ -1,12 +1,12 @@
-// After a streaming call is cancelled, what comes next goes through: the items of a new call, a unary call and a publish on the same channel, within a few
-// turns, whatever the cancel caught (spec.md sections 6.7, 7.4, 7.7: a REQUEST in flight, an ITEM queued or in flight, no credit, an END in flight).
-// Two rules for the loop that drives it, which this file pins. (1) The caller's loop pumps BOTH ends between a WouldBlock and the next try: the position of
-// the channel is freed by the peer's ACK of the item and of the CANCEL, so a loop that pumps only its own link waits for ever, with or without a cancel;
-// the clock may stand still. (2) The callee's application drops what it kept (keep) of a call when its handler is told Step::Ended or when it
-// answers the call: consume of a call that is over answers NotFound (spec.md 7.7 rule 2), and a count that still holds such an item makes every consume of
-// the next call InvalidArgument, so no grant goes out and the sender waits at its window for ever. That count, not the link, was the stall of the run-time test of
-// the generated Push.
-// Two links over the memory wire (the Connection of the factories), window 2, one channel for all.
+/** @file link/tests/cpp/stream/stream_cancel_resume_test.cc After a streaming call is cancelled, what comes next goes through: the items of a new call, a unary call and a publish on the same channel, within a few
+ * turns, whatever the cancel caught (spec.md sections 6.7, 7.4, 7.7: a REQUEST in flight, an ITEM queued or in flight, no credit, an END in flight).
+ * Two rules for the loop that drives it, which this file pins. (1) The caller's loop pumps BOTH ends between a WouldBlock and the next try: the position of
+ * the channel is freed by the peer's ACK of the item and of the CANCEL, so a loop that pumps only its own link waits for ever, with or without a cancel;
+ * the clock may stand still. (2) The callee's application drops what it kept (keep) of a call when its handler is told Step::Ended or when it
+ * answers the call: consume of a call that is over answers NotFound (spec.md 7.7 rule 2), and a count that still holds such an item makes every consume of
+ * the next call InvalidArgument, so no grant goes out and the sender waits at its window for ever. That count, not the link, was the stall of the run-time test of
+ * the generated Push.
+ * Two links over the memory wire (the Connection of the factories), window 2, one channel for all. @ingroup link_tests */
 #include <cstdint>
 #include <functional>
 #include <optional>

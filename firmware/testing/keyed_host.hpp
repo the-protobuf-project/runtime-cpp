@@ -1,4 +1,4 @@
-// keyed_host.hpp: a host whose link is protected with a key (tpp/firmware/crypto/encryption.hpp), for the tests of a protected device.
+/** @file firmware/testing/keyed_host.hpp keyed_host.hpp: a host whose link is protected with a key (tpp/firmware/crypto/encryption.hpp), for the tests of a protected device. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_KEYED_HOST_HPP_
 #define TPP_FIRMWARE_TESTS_KEYED_HOST_HPP_
 

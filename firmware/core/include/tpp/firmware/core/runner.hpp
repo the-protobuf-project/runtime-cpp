@@ -1,6 +1,6 @@
-// runner.hpp: the runner owns the one wait of the program and calls the application. One task: it takes posted records, runs the alarms, pumps Link's
-// Connection and waits once. It also owns the life of the device (life.hpp): Boot puts every output at its safe level first, and Safe, a lost link and the
-// crash loop keep them there. It keeps no clock: run_due(now) takes the time and only run() reads it. Fixed arrays, no heap.
+/** @file firmware/core/include/tpp/firmware/core/runner.hpp runner.hpp: the runner owns the one wait of the program and calls the application. One task: it takes posted records, runs the alarms, pumps Link's
+ * Connection and waits once. It also owns the life of the device (life.hpp): Boot puts every output at its safe level first, and Safe, a lost link and the
+ * crash loop keep them there. It keeps no clock: run_due(now) takes the time and only run() reads it. Fixed arrays, no heap. @ingroup fw_core */
 #ifndef TPP_FIRMWARE_RUNNER_HPP_
 #define TPP_FIRMWARE_RUNNER_HPP_
 

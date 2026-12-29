@@ -1,5 +1,5 @@
-// Ten thousand acknowledged publishes from a device to a host through a real broker on 127.0.0.1 while the device's leg is cut again and again: how many were acknowledged, how
-// many ended UNAVAILABLE, how many reached the host twice, how many that were acknowledged never arrived.
+/** @file link/drivers/mqtt/broker/broker_load_test.cc Ten thousand acknowledged publishes from a device to a host through a real broker on 127.0.0.1 while the device's leg is cut again and again: how many were acknowledged, how
+ * many ended UNAVAILABLE, how many reached the host twice, how many that were acknowledged never arrived. @ingroup link_mqtt */
 #include <set>
 
 #include "link/drivers/mqtt/broker/mqtt_env.hpp"

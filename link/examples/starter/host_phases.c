@@ -1,5 +1,5 @@
-/* The phases of the host of the computer test (host.h): each one is a function that is called every turn until it says it is done. A phase asks the device for
-   something and checks the answer; the lines it prints are the transcript of the test ("host: ..."). */
+/** @file link/examples/starter/host_phases.c The phases of the host of the computer test (host.h): each one is a function that is called every turn until it says it is done. A phase asks the device for
+   something and checks the answer; the lines it prints are the transcript of the test ("host: ..."). @ingroup link_examples */
 #include <inttypes.h>
 #include <stdio.h>
 

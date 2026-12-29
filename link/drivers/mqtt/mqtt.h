@@ -1,10 +1,9 @@
-/**
- * @file mqtt.h
+/** @file link/drivers/mqtt/mqtt.h
  * The MQTT 5 driver (spec.md section 4.7 of the link repository, api.md section 7.3, docs/mqtt.md): the device end, and the host end with one link for each device, over an MQTT
  * client port (link/platforms/stacks/mqtt/mqtt.h). A device is one link on one connection to the broker; a host is one connection and a link for each device it serves. Connect dials
  * and owns the connection, Use borrows a client that the caller connected. The unit is one packet in one PUBLISH of QoS 1; the facts are BOUNDARIES, INTEGRITY and ORDERED, not RELIABLE.
  * Not run on a board: only on a computer, against a broker on 127.0.0.1. Every conn of one net is stepped by one task; the caller gives all the storage (no allocation).
- */
+ * @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_H_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_H_
 

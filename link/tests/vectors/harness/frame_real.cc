@@ -1,4 +1,4 @@
-// frame_real.cc: binds FrameApi to the real frame functions. The only file of the harness that needs the frame library.
+/** @file link/tests/vectors/harness/frame_real.cc frame_real.cc: binds FrameApi to the real frame functions. The only file of the harness that needs the frame library. @ingroup link_tests */
 #include "link/tests/vectors/harness/frame_real.h"
 
 #include "tpp/link/frame/cobs.h"

@@ -1,4 +1,4 @@
-// host.cpp: the host of the tests.
+/** @file firmware/testing/host.cpp host.cpp: the host of the tests. @ingroup fw_testing */
 #include "host.hpp"
 
 namespace tpp_fw_test {

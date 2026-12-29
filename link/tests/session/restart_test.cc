@@ -1,4 +1,4 @@
-// ESTABLISHED: the restart test, the HELLO rate, frozen sizes, setup timeout, session loss, transport down and local close (spec.md 8.2, 8.5-8.7).
+/** @file link/tests/session/restart_test.cc ESTABLISHED: the restart test, the HELLO rate, frozen sizes, setup timeout, session loss, transport down and local close (spec.md 8.2, 8.5-8.7). @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

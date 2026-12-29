@@ -1,4 +1,4 @@
-// claim_clean_test.cpp: a claim starts clean: no device without a kept owner uses settings, and no new owner gets the settings of an earlier one, whatever fails.
+/** @file firmware/claim/tests/claim_clean_test.cpp claim_clean_test.cpp: a claim starts clean: no device without a kept owner uses settings, and no new owner gets the settings of an earlier one, whatever fails. @ingroup fw_claim */
 #include <optional>
 #include <string>
 

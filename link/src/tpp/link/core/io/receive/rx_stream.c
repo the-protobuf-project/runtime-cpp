@@ -1,8 +1,7 @@
-/**
- * @file rx_stream.c
+/** @file link/src/tpp/link/core/io/receive/rx_stream.c
  * The stream binding of the receive pipeline (spec.md section 4.4): a chunk of bytes goes byte by byte through the frame splitter, and each frame is
  * COBS-decoded in place and handed on as one unit. Left out (a stub that is never called) when the build option TPP_LINK_STREAM is 0.
- */
+ * @ingroup link_receive */
 #include "tpp/link/core/io/receive/receive.h"
 
 #include "tpp/link/core/api.h"

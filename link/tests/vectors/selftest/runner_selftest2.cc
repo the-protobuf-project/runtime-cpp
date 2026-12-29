@@ -1,4 +1,4 @@
-// More self-tests of the runner: results, call ids, handlers, nonces, ignored events, the clock, macros, bounds, function cases.
+/** @file link/tests/vectors/selftest/runner_selftest2.cc More self-tests of the runner: results, call ids, handlers, nonces, ignored events, the clock, macros, bounds, function cases. @ingroup link_tests */
 #include "gtest/gtest.h"
 #include "link/tests/vectors/selftest/selftest_util.h"
 

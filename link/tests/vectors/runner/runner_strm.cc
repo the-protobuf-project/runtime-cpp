@@ -1,4 +1,4 @@
-// runner_strm.cc: the steps of streaming calls (vectors.md section 2, "Streaming calls"): each maps to one call of the C API.
+/** @file link/tests/vectors/runner/runner_strm.cc runner_strm.cc: the steps of streaming calls (vectors.md section 2, "Streaming calls"): each maps to one call of the C API. @ingroup link_tests */
 #include "link/tests/vectors/parser/bytes.h"
 #include "link/tests/vectors/parser/names.h"
 #include "link/tests/vectors/runner/runner.h"

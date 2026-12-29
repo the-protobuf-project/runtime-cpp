@@ -1,4 +1,4 @@
-// counters.cc: the 35 counters of spec.md section 3.6 and section 13, and the four of a build with security, by their names in vectors.md.
+/** @file link/tests/vectors/runner/counters.cc counters.cc: the 35 counters of spec.md section 3.6 and section 13, and the four of a build with security, by their names in vectors.md. @ingroup link_tests */
 #include <iterator>
 
 #include "link/tests/vectors/parser/names.h"

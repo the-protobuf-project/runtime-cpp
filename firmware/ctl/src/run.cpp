@@ -1,4 +1,4 @@
-// run.cpp: one command line from the words to the exit code.
+/** @file firmware/ctl/src/run.cpp run.cpp: one command line from the words to the exit code. @ingroup fw_ctl */
 #include <unistd.h>
 
 #include <algorithm>

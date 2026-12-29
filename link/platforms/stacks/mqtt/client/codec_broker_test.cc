@@ -1,5 +1,5 @@
-// The codec of the minimal MQTT client, what a broker sends: the CONNACK with every property, the properties of every type that a broker may add (skipped by their type), the
-// refusals (a property twice, an unknown one, a Topic Alias, QoS 2, a wildcard in a topic name), and every cut and every changed byte of every packet.
+/** @file link/platforms/stacks/mqtt/client/codec_broker_test.cc The codec of the minimal MQTT client, what a broker sends: the CONNACK with every property, the properties of every type that a broker may add (skipped by their type), the
+ * refusals (a property twice, an unknown one, a Topic Alias, QoS 2, a wildcard in a topic name), and every cut and every changed byte of every packet. @ingroup link_stacks */
 #include <cstdint>
 #include <cstring>
 #include <string>

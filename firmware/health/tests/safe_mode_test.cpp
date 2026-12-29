@@ -1,4 +1,4 @@
-// safe_mode_test.cpp: the state Safe after a crash loop: every output safe, the application and the parts not started, the link still answers, and the way out.
+/** @file firmware/health/tests/safe_mode_test.cpp safe_mode_test.cpp: the state Safe after a crash loop: every output safe, the application and the parts not started, the link still answers, and the way out. @ingroup fw_health */
 #include "crash_rig.hpp"
 
 using tpp::fw::Life;

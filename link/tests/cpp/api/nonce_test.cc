@@ -1,6 +1,6 @@
-// The nonce of the handshake that LinkBase::pump starts (spec.md section 8.1: unpredictable, never 0): the application's source, used as it is.
-// With no source, or one that gives 0, pump refuses as the conn layer of the C core does (InvalidArgument, Io): the link stays Closed, nothing is
-// sent, nonce_status() says why, and pump asks again after 100 ms. Nothing is made up from the address or the clock.
+/** @file link/tests/cpp/api/nonce_test.cc The nonce of the handshake that LinkBase::pump starts (spec.md section 8.1: unpredictable, never 0): the application's source, used as it is.
+ * With no source, or one that gives 0, pump refuses as the conn layer of the C core does (InvalidArgument, Io): the link stays Closed, nothing is
+ * sent, nonce_status() says why, and pump asks again after 100 ms. Nothing is made up from the address or the clock. @ingroup link_tests */
 #include <cstdint>
 
 #include "link/tests/cpp/rig/rig.hpp"

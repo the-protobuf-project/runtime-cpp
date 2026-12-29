@@ -1,5 +1,5 @@
-// State HELLO and transport up (spec.md section 8.2 and 8.5): the incompatible nonce is forgotten at every entry into HELLO; the repeat timer has no
-// deadline while its HELLO is pending; one taken HELLO counts for every cause that asked for it; transport up discards a queued CLOSE.
+/** @file link/tests/session/hello_state_test.cc State HELLO and transport up (spec.md section 8.2 and 8.5): the incompatible nonce is forgotten at every entry into HELLO; the repeat timer has no
+ * deadline while its HELLO is pending; one taken HELLO counts for every cause that asked for it; transport up discards a queued CLOSE. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

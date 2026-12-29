@@ -1,4 +1,4 @@
-// The binding under faults on the simulated bus (spec.md 4.8): a stream, frame loss, a bus-off and its recovery, two links on one bus, and the interop workload.
+/** @file link/drivers/can/tests/fault_test.cc The binding under faults on the simulated bus (spec.md 4.8): a stream, frame loss, a bus-off and its recovery, two links on one bus, and the interop workload. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/can_rig.hpp"

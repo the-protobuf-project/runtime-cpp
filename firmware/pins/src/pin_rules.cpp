@@ -1,4 +1,4 @@
-// pin_rules.cpp: the order of the pin rules: the chip, the board, the wiring, the switch.
+/** @file firmware/pins/src/pin_rules.cpp pin_rules.cpp: the order of the pin rules: the chip, the board, the wiring, the switch. @ingroup fw_pins */
 #include "tpp/firmware/pins/pin_rules.hpp"
 
 namespace tpp::fw {

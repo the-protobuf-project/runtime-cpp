@@ -1,6 +1,6 @@
-/* The updates library on ONE link with a product's service: the device holds the Thermometer and the updates service of a combined run (13 names, Updates on ids 35 to 44, channels
+/** @file updates/onelink/onelink_test.c The updates library on ONE link with a product's service: the device holds the Thermometer and the updates service of a combined run (13 names, Updates on ids 35 to 44, channels
    4 to 6), the host calls the Thermometer and runs an update to the end, and a ReplayReadings stream runs WHILE UploadImage runs. The overlap is made by a gate on the device's
-   progress (thermo_gate_update), not by a delay: item k of the replay leaves only after the device holds k/6 of the image, so every item arrives inside the upload. */
+   progress (thermo_gate_update), not by a delay: item k of the replay leaves only after the device holds k/6 of the image, so every item arrives inside the upload. @ingroup updates_onelink */
 #include <stdio.h>
 #include <string.h>
 

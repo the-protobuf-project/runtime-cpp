@@ -1,4 +1,4 @@
-// life.cpp: the moves of the life machine.
+/** @file firmware/health/src/life.cpp life.cpp: the moves of the life machine. @ingroup fw_health */
 #include "tpp/firmware/health/life.hpp"
 
 namespace tpp::fw {

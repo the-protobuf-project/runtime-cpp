@@ -1,4 +1,4 @@
-// listener_test.cpp: what a service of the library hears from the runner: its own records, the events of the link, a round in every state, and the time it asks for.
+/** @file firmware/core/tests/listener_test.cpp listener_test.cpp: what a service of the library hears from the runner: its own records, the events of the link, a round in every state, and the time it asks for. @ingroup fw_core */
 #include "rig.hpp"
 #include "tpp/firmware/parts/probe.hpp"
 

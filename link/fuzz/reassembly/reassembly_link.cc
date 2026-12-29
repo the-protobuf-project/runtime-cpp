@@ -1,4 +1,4 @@
-// The link under test and its scripted peer (see reassembly_link.h): construction, callbacks, and what goes in.
+/** @file link/fuzz/reassembly/reassembly_link.cc The link under test and its scripted peer (see reassembly_link.h): construction, callbacks, and what goes in. @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_link.h"
 
 #include <algorithm>

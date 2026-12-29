@@ -1,4 +1,4 @@
-// Typed calls: a reply through the codecs, a deadline, a call that is not served, the table of calls. Cancels and the Call handle: call_cancel_test.cc.
+/** @file link/tests/cpp/call/call_test.cc Typed calls: a reply through the codecs, a deadline, a call that is not served, the table of calls. Cancels and the Call handle: call_cancel_test.cc. @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/cpp/rig/thermo_codec.hpp"
 

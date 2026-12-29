@@ -1,10 +1,9 @@
-/**
- * @file posix.h
+/** @file link/platforms/stacks/sockets/posix.h
  * The sockets port for a computer (api.md section 7.1): BSD sockets under the names the UDP driver uses, the tpp_sock_* calls and the TPP_SOCK_* errno
  * names. stacks/sockets/lwip.h gives the same names over lwIP; the driver source is one, and the build says which header it includes by defining
  * TPP_SOCKETS_H as the quoted path of one of the two. Include this header before any other: it asks the C library for POSIX.1-2008.
  * Only macros and one inline function; no state, no allocation.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_SOCKETS_POSIX_H_
 #define TPP_LINK_PLATFORMS_STACKS_SOCKETS_POSIX_H_
 

@@ -1,11 +1,10 @@
-/**
- * @file isotp.h
+/** @file link/drivers/can/isotp.h
  * The ISO-TP engine of the CAN binding (spec.md section 4.8): Link's own, one sender and one receiver for each link, no allocation, no clock of its own (every call that
  * depends on time is given now_ms), no port: frames go in and out as bytes. The functions that need no state (the frame data lengths, the split of a unit, the flow
  * control frame, the identifiers) are the function cases of can.linkvec (docs/vectors.md); the sender and the receiver are state machines that the driver runs.
  * Where spec.md does not say (the WAIT that exceeds WFTmax: the fourth aborts; a frame too short for its PCI in the middle of a reception: counted CAN_BAD_FRAME, the
  * reception goes on), the choice is written at the function.
- */
+ * @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_ISOTP_H_
 #define TPP_LINK_DRIVERS_CAN_ISOTP_H_
 

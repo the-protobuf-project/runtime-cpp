@@ -1,9 +1,8 @@
-/**
- * @file vec_run.cc
+/** @file link/drivers/can/vectors/vec_run.cc
  * The runner of the function cases of can.linkvec (docs/vectors.md, "Function cases of the CAN binding"): reads the file given as the argument, runs every function line against
  * the ISO-TP engine and prints FAIL lines and a total. Exit 0 when all pass, 1 when one fails, 2 for a usage or a file error.
  * Usage: vec_run FILE
- */
+ * @ingroup link_can */
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>

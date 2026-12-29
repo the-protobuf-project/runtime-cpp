@@ -1,5 +1,5 @@
-// The events hook in tpp_link_conn_step (api.md section 7.1), with the scripted driver of hooks_script.h: UP, DOWN, UNIT, their order with units,
-// the nonce, at most 16 rounds per step.
+/** @file link/drivers/conn/step_events_test.cc The events hook in tpp_link_conn_step (api.md section 7.1), with the scripted driver of hooks_script.h: UP, DOWN, UNIT, their order with units,
+ * the nonce, at most 16 rounds per step. @ingroup link_conn */
 #include "gtest/gtest.h"
 #include "link/drivers/conn/hooks_script.h"
 

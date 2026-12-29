@@ -1,10 +1,9 @@
-/**
- * @file layout.h
+/** @file link/platforms/stacks/bluetooth/btstack/layout.h
  * The parts of the BTstack port that need no BTstack (api.md section 7.1), so that a computer can test them: the meaning of the status codes that BTstack's calls
  * return. The bytes of the advertising data, the UUIDs (BTstack's lookups take them most significant byte first: tpp_bt_uuid_*_be), the arithmetic of the MTU and
  * the decoding of a Client Characteristic Configuration write are the Bluetooth driver's (link/drivers/bluetooth/layout.h), which this header includes. Plain
  * functions of their arguments: no state, no allocation, no call into the stack.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_BLUETOOTH_BTSTACK_LAYOUT_H_
 #define TPP_LINK_PLATFORMS_STACKS_BLUETOOTH_BTSTACK_LAYOUT_H_
 

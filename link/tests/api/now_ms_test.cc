@@ -1,4 +1,4 @@
-// functions.h (ABI 1.2): tpp_link_now_ms reads the last time given, and 0 after deinit; the rest of its tests is tests/calls/now_test.cc.
+/** @file link/tests/api/now_ms_test.cc functions.h (ABI 1.2): tpp_link_now_ms reads the last time given, and 0 after deinit; the rest of its tests is tests/calls/now_test.cc. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

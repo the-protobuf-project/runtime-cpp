@@ -1,9 +1,8 @@
-/**
- * @file messages.h
+/** @file link/src/tpp/link/core/data/message/messages.h
  * Messages (spec.md section 7): step 8 of the admission of section 5.4, the delivery of each kind (7.3), the sending of publishes,
  * and the report of finished own messages. Calls proper are in calls_out.h (caller) and calls_in.h (callee); REQUEST, REPLY and CANCEL
  * are handed to them. Implemented in messages.c (sending) and messages_rx.c (receiving). The channel tests replace both with a fake.
- */
+ * @ingroup link_message */
 #ifndef TPP_LINK_CORE_MESSAGES_H_
 #define TPP_LINK_CORE_MESSAGES_H_
 

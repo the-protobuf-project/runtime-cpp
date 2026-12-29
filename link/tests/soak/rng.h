@@ -1,5 +1,5 @@
-// Deterministic numbers and payloads of the soak: one generator, and message bodies that carry their own counter so that
-// the receiver can name the message and check every byte without any state shared with the sender.
+/** @file link/tests/soak/rng.h Deterministic numbers and payloads of the soak: one generator, and message bodies that carry their own counter so that
+ * the receiver can name the message and check every byte without any state shared with the sender. @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_RNG_H_
 #define TPP_HOST_SOAK_RNG_H_
 

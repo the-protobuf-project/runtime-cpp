@@ -1,4 +1,4 @@
-// runner_cb.cc: the callbacks of the link under test. Each records what it was given (copied, never kept by pointer).
+/** @file link/tests/vectors/runner/runner_cb.cc runner_cb.cc: the callbacks of the link under test. Each records what it was given (copied, never kept by pointer). @ingroup link_tests */
 #include "link/tests/vectors/runner/runner.h"
 
 namespace linkvec {

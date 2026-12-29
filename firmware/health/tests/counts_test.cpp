@@ -1,4 +1,4 @@
-// counts_test.cpp: the fault counters in the retained block: kept over a restart, cleared by a power on, not trusted when damaged, and harmless to the crash loop rule.
+/** @file firmware/health/tests/counts_test.cpp counts_test.cpp: the fault counters in the retained block: kept over a restart, cleared by a power on, not trusted when damaged, and harmless to the crash loop rule. @ingroup fw_health */
 #include "gtest/gtest.h"
 #include "tpp/firmware/health/counts.hpp"
 #include "tpp/hw_sim.hpp"

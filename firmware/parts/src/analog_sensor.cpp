@@ -1,4 +1,4 @@
-// analog_sensor.cpp: the analog sensor part. It calls tpp/hw_analog.h and nothing else.
+/** @file firmware/parts/src/analog_sensor.cpp analog_sensor.cpp: the analog sensor part. It calls tpp/hw_analog.h and nothing else. @ingroup fw_parts */
 #include "tpp/firmware/parts/analog_sensor.hpp"
 
 namespace tpp::fw {

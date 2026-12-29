@@ -1,11 +1,10 @@
-/**
- * @file conn.h
+/** @file link/drivers/conn/conn.h
  * The connection of a link to a transport, the same for every driver (api.md section 7). A tpp_link_conn is caller storage:
  * the link, the transport's operations, the driver's own state in a fixed slot and the pump state of link/drivers/shared.
  * A driver's connect function opens a transport it then owns, its use function borrows one the caller keeps; both fill a conn
  * and return the same type, so changing the transport changes one line (the model is runtime-go, streams: Connect and Use).
  * On any failure everything a factory opened is closed again and the conn is left zeroed. No allocation, no globals.
- */
+ * @ingroup link_conn */
 #ifndef TPP_HOST_CONN_CONN_H_
 #define TPP_HOST_CONN_CONN_H_
 

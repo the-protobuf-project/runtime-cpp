@@ -1,4 +1,4 @@
-/* The private state of the service glue (service.h) and the functions its source files share. Not a public interface. */
+/** @file updates/service/svc.h The private state of the service glue (service.h) and the functions its source files share. Not a public interface. @ingroup updates_service */
 #ifndef TPP_UPDATES_SERVICE_SVC_H_
 #define TPP_UPDATES_SERVICE_SVC_H_
 

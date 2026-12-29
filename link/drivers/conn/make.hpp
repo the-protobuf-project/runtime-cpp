@@ -1,8 +1,7 @@
-/**
- * @file make.hpp
+/** @file link/drivers/conn/make.hpp
  * What every C++ factory of a driver (udp.hpp, serial.hpp, memory.hpp) is made of: the driver binds its transport in the storage (its attach function in
  * C), then the facts are checked and the Link is built in the storage. Not for applications: call the factory of the driver.
- */
+ * @ingroup link_conn */
 #ifndef TPP_LINK_DRIVERS_CONN_MAKE_HPP_
 #define TPP_LINK_DRIVERS_CONN_MAKE_HPP_
 

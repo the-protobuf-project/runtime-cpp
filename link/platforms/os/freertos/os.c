@@ -1,4 +1,4 @@
-/* The OS port of FreeRTOS: a clock and a signal (link/platforms/os/os.h; the flavours are in flavour.h). One source, no heap, no table. */
+/** @file link/platforms/os/freertos/os.c The OS port of FreeRTOS: a clock and a signal (link/platforms/os/os.h; the flavours are in flavour.h). One source, no heap, no table. @ingroup link_os */
 #include "link/platforms/os/os.h"
 
 #include <stdatomic.h>

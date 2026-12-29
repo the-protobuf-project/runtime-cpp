@@ -1,4 +1,4 @@
-/* The byte moving of the pico UART port: read, write and wait; opening, closing and the interrupt are in pico_uart.c and dev.c. */
+/** @file link/platforms/stacks/uart/pico/io.c The byte moving of the pico UART port: read, write and wait; opening, closing and the interrupt are in pico_uart.c and dev.c. @ingroup link_stacks */
 #include <stddef.h>
 #include <stdint.h>
 

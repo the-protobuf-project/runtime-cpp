@@ -1,4 +1,4 @@
-// driver.h: runs the cases of a parsed file and prints the PASS and FAIL lines of the command-line runner.
+/** @file link/tests/vectors/harness/driver.h driver.h: runs the cases of a parsed file and prints the PASS and FAIL lines of the command-line runner. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_DRIVER_H_
 #define TPP_TESTS_VEC_DRIVER_H_
 

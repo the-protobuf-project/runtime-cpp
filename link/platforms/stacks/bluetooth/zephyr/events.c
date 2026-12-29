@@ -1,4 +1,4 @@
-/* The host's callbacks of the connection and of the ATT MTU: each posts one record (tpp_bt_post through tpp_zbt_post) and calls nothing else of Link. */
+/** @file link/platforms/stacks/bluetooth/zephyr/events.c The host's callbacks of the connection and of the ATT MTU: each posts one record (tpp_bt_post through tpp_zbt_post) and calls nothing else of Link. @ingroup link_stacks */
 #include <errno.h>
 
 #include "link/platforms/stacks/bluetooth/zephyr/state.h"

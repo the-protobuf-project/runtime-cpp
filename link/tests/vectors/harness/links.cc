@@ -1,4 +1,4 @@
-// links.cc: "link" keys of vectors.md section 2, with their value checks.
+/** @file link/tests/vectors/harness/links.cc links.cc: "link" keys of vectors.md section 2, with their value checks. @ingroup link_tests */
 #include "link/tests/vectors/harness/links.h"
 
 namespace linkvec {

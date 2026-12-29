@@ -1,7 +1,6 @@
-/**
- * @file trace_msg.c
+/** @file link/src/tpp/link/core/data/trace_msg.c
  * The trace sites that read the channels and the call tables (trace_msg.h). Empty without TPP_LINK_TRACE.
- */
+ * @ingroup link_data */
 #include "tpp/link/core/data/trace_msg.h"
 
 #include "tpp/link/core/data/call/calls_out_int.h"

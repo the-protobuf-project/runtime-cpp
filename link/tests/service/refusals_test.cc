@@ -1,5 +1,5 @@
-// What a service refuses (generator.md 12.6 and 12.13.3): a second Use, a second Serve of an id, a link made with another table, a handler table that is too small,
-// a closed Connection. status() says why, and every member of a service that failed answers it. Two links over a wire in memory, as in the programs of 12.11.
+/** @file link/tests/service/refusals_test.cc What a service refuses (generator.md 12.6 and 12.13.3): a second Use, a second Serve of an id, a link made with another table, a handler table that is too small,
+ * a closed Connection. status() says why, and every member of a service that failed answers it. Two links over a wire in memory, as in the programs of 12.11. @ingroup link_tests */
 #include "link/tests/support/features.h"
 #include "rig.hpp"
 

@@ -1,4 +1,4 @@
-/* The fake store; see store.h. Unit header: "UPST", the unit number (rises by 1 along the ring), CRC-32 of those 8 bytes, 4 zero bytes. */
+/** @file updates/tests/fake/store.c The fake store; see store.h. Unit header: "UPST", the unit number (rises by 1 along the ring), CRC-32 of those 8 bytes, 4 zero bytes. @ingroup updates_tests */
 #include "updates/tests/fake/store.h"
 
 #include <string.h>

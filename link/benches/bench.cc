@@ -1,4 +1,4 @@
-// The benchmark of one cell; see bench.h.
+/** @file link/benches/bench.cc The benchmark of one cell; see bench.h. @ingroup link_benches */
 #include "link/benches/bench.h"
 
 #include <algorithm>

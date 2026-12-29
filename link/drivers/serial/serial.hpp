@@ -1,10 +1,9 @@
-/**
- * @file serial.hpp
+/** @file link/drivers/serial/serial.hpp
  * The serial driver for the C++ layer (api.md section 1.4): serial::Connect opens a tty device by its path and owns it, serial::Use borrows an open
  * descriptor and never closes it; both fill a Storage<L> and return the Connection, the same type for every transport. The facts stated are ORDERED only:
  * Link frames the byte stream, so the Limits need stream = true (else Unsupported, naming BOUNDARIES). The nonce source is Config::nonce, or the operating
  * system's generator when the Config gives none.
- */
+ * @ingroup link_serial */
 #ifndef TPP_LINK_DRIVERS_SERIAL_SERIAL_HPP_
 #define TPP_LINK_DRIVERS_SERIAL_SERIAL_HPP_
 

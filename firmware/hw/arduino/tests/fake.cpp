@@ -1,4 +1,4 @@
-// The fake Arduino core: see Arduino.h and fake.hpp. Each function does what cores/esp32 of arduino-esp32 4.0.0 does, as far as hw/arduino can notice.
+/** @file firmware/hw/arduino/tests/fake.cpp The fake Arduino core: see Arduino.h and fake.hpp. Each function does what cores/esp32 of arduino-esp32 4.0.0 does, as far as hw/arduino can notice. @ingroup fw_hw */
 #include "fake.hpp"
 
 #include "Arduino.h"

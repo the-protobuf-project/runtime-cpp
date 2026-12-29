@@ -1,8 +1,7 @@
-/**
- * @file strm_done.c
+/** @file link/src/tpp/link/core/data/stream/strm_done.c
  * Streaming calls, part four: the end of a stream message (spec.md section 7.7, "failure of a stream message at its sender", and the rows of 14.4
  * and 14.5), and what a cancel, a deadline or a REPLY does to the stream messages of a call that are not in flight.
- */
+ * @ingroup link_stream */
 #include "tpp/link/core/data/call/calls_in.h"
 #include "tpp/link/core/data/call/calls_out_int.h"
 #include "tpp/link/core/data/message/messages.h"

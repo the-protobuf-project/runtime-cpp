@@ -1,4 +1,4 @@
-// The public entry points (api.md sections 2 and 6): the loop, publish, ping, call, cancel and reply; more in tests/messages, tests/setup and tests/calls.
+/** @file link/tests/api/entry_test.cc The public entry points (api.md sections 2 and 6): the loop, publish, ping, call, cancel and reply; more in tests/messages, tests/setup and tests/calls. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

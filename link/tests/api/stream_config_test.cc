@@ -1,4 +1,4 @@
-// The streaming fields of tpp_link_config (ABI 1.1, spec.md sections 3.4 and 13): stream_window 0..the build's maximum, reserved2 zero, and a 1.0 caller.
+/** @file link/tests/api/stream_config_test.cc The streaming fields of tpp_link_config (ABI 1.1, spec.md sections 3.4 and 13): stream_window 0..the build's maximum, reserved2 zero, and a 1.0 caller. @ingroup link_tests */
 #include <cstddef>
 #include <cstdint>
 

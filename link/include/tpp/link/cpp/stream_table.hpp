@@ -1,9 +1,8 @@
-/**
- * @file stream_table.hpp
+/** @file link/include/tpp/link/cpp/stream_table.hpp
  * StreamSlot and StreamTable: where the layer remembers the open streaming calls of one link (spec.md section 7.7). The C core hands an item to a
  * callback that only knows the call id, so the layer keeps, per call, who handles its items and how many it has taken but not yet consumed.
  * The slots are an array inside Link<Limits>, sized at compile time (sizes.hpp); no heap.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_STREAM_TABLE_HPP_
 #define TPP_LINK_CPP_STREAM_TABLE_HPP_
 

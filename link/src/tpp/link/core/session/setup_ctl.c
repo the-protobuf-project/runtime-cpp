@@ -1,8 +1,7 @@
-/**
- * @file setup_ctl.c
+/** @file link/src/tpp/link/core/session/setup_ctl.c
  * The session layer, part two (c): the channel 0 control opcodes (spec.md section 5.5 and 8.5): delivery of SETUP, PING and CLOSE at
  * completion, and the local PING with its call 0 result (section 7.5).
- */
+ * @ingroup link_session */
 #include "tpp/link/core/data/channel/chan_tx.h"
 #include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"

@@ -1,8 +1,7 @@
-/**
- * @file trace_pkt.c
+/** @file link/src/tpp/link/core/io/trace_pkt.c
  * PKT_IN and PKT_OUT (trace_pkt.h). A SEALED packet, and a unit that does not parse, has only its type, flags and size: no counter, tag or key byte is ever traced.
  * Empty without TPP_LINK_TRACE.
- */
+ * @ingroup link_io */
 #include "tpp/link/core/io/trace_pkt.h"
 
 #include "tpp/link/core/api.h"

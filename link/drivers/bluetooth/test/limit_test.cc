@@ -1,4 +1,4 @@
-// A port that carries less than the binding's default: the build of the binding with TPP_BT_PORT_MAX_UNIT=100 (the port's own limit, port.h).
+/** @file link/drivers/bluetooth/test/limit_test.cc A port that carries less than the binding's default: the build of the binding with TPP_BT_PORT_MAX_UNIT=100 (the port's own limit, port.h). @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/rig.h"
 
 namespace {

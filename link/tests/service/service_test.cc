@@ -1,5 +1,5 @@
-// The two programs of generator.md 12.11 (C++) over a wire in memory: a device with two services (Thermometer, Device) and a host that uses them, every member of both
-// services in both directions (the programs run once with the device on end 0 and once on end 1), the reply stream with a slow consumer, Step::Ended after a cancel.
+/** @file link/tests/service/service_test.cc The two programs of generator.md 12.11 (C++) over a wire in memory: a device with two services (Thermometer, Device) and a host that uses them, every member of both
+ * services in both directions (the programs run once with the device on end 0 and once on end 1), the reply stream with a slow consumer, Step::Ended after a cancel. @ingroup link_tests */
 #include "rig.hpp"
 #include "link/tests/support/features.h"
 #include "gtest/gtest.h"

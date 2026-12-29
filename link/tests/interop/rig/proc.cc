@@ -1,4 +1,4 @@
-// The child process of the orchestrator; see proc.h.
+/** @file link/tests/interop/rig/proc.cc The child process of the orchestrator; see proc.h. @ingroup link_tests */
 #include "link/tests/interop/rig/proc.h"
 
 #include <fcntl.h>

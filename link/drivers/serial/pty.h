@@ -1,5 +1,4 @@
-/**
- * @file pty.h
+/** @file link/drivers/serial/pty.h
  * A serial line over a UART, as a transport (api.md section 7). The line is a tpp_uart of the UART port that the build names (stacks/uart/uart.h: termios
  * on a computer, a vendor HAL on a board); this driver uses nothing else of the system. On a computer one end of a test line is the master side of a
  * pseudo-terminal (tpp_host_pty_open_master, which also gives the device path; defined by pty_master.c, only where the port is termios); the other end opens that
@@ -9,7 +8,7 @@
  * send is all or nothing: the unit is copied into the caller's tx buffer (WOULD_BLOCK when it does not fit) and
  * written as the line takes it; receive and flush keep writing. The master keeps the slave open, so it never sees a
  * hang-up before the peer attaches. No allocation; caller memory only.
- */
+ * @ingroup link_serial */
 #ifndef TPP_HOST_PTY_PTY_H_
 #define TPP_HOST_PTY_PTY_H_
 

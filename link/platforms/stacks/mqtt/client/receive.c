@@ -1,4 +1,4 @@
-/* What the minimal MQTT client reads: the packets of the broker as events, the faults as LOST with their reason, and the keep-alive; see client.h and state.h. */
+/** @file link/platforms/stacks/mqtt/client/receive.c What the minimal MQTT client reads: the packets of the broker as events, the faults as LOST with their reason, and the keep-alive; see client.h and state.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 

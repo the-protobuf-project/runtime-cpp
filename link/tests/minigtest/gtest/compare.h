@@ -1,4 +1,4 @@
-// The checks behind EXPECT_EQ, EXPECT_LT, EXPECT_TRUE and the others: each returns an AssertionResult that says what was found.
+/** @file link/tests/minigtest/gtest/compare.h The checks behind EXPECT_EQ, EXPECT_LT, EXPECT_TRUE and the others: each returns an AssertionResult that says what was found. @ingroup link_tests */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_COMPARE_H_
 #define TPP_TESTS_MINIGTEST_GTEST_COMPARE_H_
 

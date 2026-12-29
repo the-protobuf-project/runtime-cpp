@@ -1,7 +1,7 @@
-// The starter device on a computer, in C++: the device of device.hpp over UDP on 127.0.0.1, the temperature of the ramp and the clock of the OS port.
-// Usage: starter_device_cpp LOCAL_PORT REMOTE_PORT [SECONDS]
-// It runs until SIGINT or SIGTERM, or for SECONDS when given, and says what it does in lines that begin with "device: ", the lines of ../main_posix.c. Exit code: 0 it ran
-// and stopped; 2 usage; 4 the port is taken; 1 anything else.
+/** @file link/examples/starter/cpp/main_posix.cpp The starter device on a computer, in C++: the device of device.hpp over UDP on 127.0.0.1, the temperature of the ramp and the clock of the OS port.
+ * Usage: starter_device_cpp LOCAL_PORT REMOTE_PORT [SECONDS]
+ * It runs until SIGINT or SIGTERM, or for SECONDS when given, and says what it does in lines that begin with "device: ", the lines of ../main_posix.c. Exit code: 0 it ran
+ * and stopped; 2 usage; 4 the port is taken; 1 anything else. @ingroup link_examples */
 #include <csignal>
 #include <cstdint>
 #include <cstdio>

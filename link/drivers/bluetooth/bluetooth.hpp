@@ -1,12 +1,11 @@
-/**
- * @file bluetooth.hpp
+/** @file link/drivers/bluetooth/bluetooth.hpp
  * The Bluetooth driver for the C++ layer, peripheral role (api.md sections 1.4 and 7.1): bluetooth::Connect starts the stack, advertises and owns the stack,
  * bluetooth::Use borrows one that the application registered (bluetooth::Register) before it started it and never stops it; both fill a Storage<L> and
  * return the Connection, the same type for every transport. The binding's own bytes (state, queue) are a bluetooth::Memory, which may be a constinit static.
  * A failure comes back as a Status and leaves the storage empty and reusable. The facts stated are BOUNDARIES, INTEGRITY, ORDERED and RELIABLE; see connect.h
  * for the unit size, for what a full queue does (Connect disconnects, Use reports DOWN and UP again) and for the nonce source (Config::nonce, else the board's).
  * Without a stack (the stub port) both factories return Unsupported.
- */
+ * @ingroup link_bluetooth */
 #ifndef TPP_LINK_DRIVERS_BLUETOOTH_BLUETOOTH_HPP_
 #define TPP_LINK_DRIVERS_BLUETOOTH_BLUETOOTH_HPP_
 

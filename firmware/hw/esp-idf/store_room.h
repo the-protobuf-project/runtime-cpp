@@ -1,5 +1,4 @@
-/**
- * @file store_room.h
+/** @file firmware/hw/esp-idf/store_room.h
  * How much room of NVS the application's values leave for the library's own (store.c). Numbers only, no framework header, so a test on a computer checks them.
  *
  * What ESP-IDF 6.1.0 says (read in nvs_flash/src on a computer, not seen on a board): a page has 126 entries of 32 bytes. A blob takes one entry for its index, one for the
@@ -9,7 +8,7 @@
  * So free entries help only when enough of them come together in one page. The rule keeps 24 for each page of the partition: then at least one page has 24 or more unused, and a
  * full record (11) finds place with its copy. That is true for what goes through this file. THE PARTITION IS SHARED: Wi-Fi, Bluetooth and an application that calls NVS itself
  * are not asked, and they can still fill it. So the room is likely and not guaranteed. Only a partition that nobody else writes would guarantee it.
- */
+ * @ingroup fw_hw */
 #ifndef TPP_HW_ESP_IDF_STORE_ROOM_H_
 #define TPP_HW_ESP_IDF_STORE_ROOM_H_
 

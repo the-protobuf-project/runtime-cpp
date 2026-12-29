@@ -1,4 +1,4 @@
-// The stub port: nothing is supported, nothing is left behind (C and C++).
+/** @file link/drivers/bluetooth/test/stub_test.cc The stub port: nothing is supported, nothing is left behind (C and C++). @ingroup link_bluetooth */
 #include <algorithm>
 #include <cstring>
 

@@ -1,4 +1,4 @@
-// The other steps of the scripted peer: ACKs, raw bytes, the clock, poll, publish, HELLO (see reassembly_script.h).
+/** @file link/fuzz/reassembly/reassembly_steps.cc The other steps of the scripted peer: ACKs, raw bytes, the clock, poll, publish, HELLO (see reassembly_script.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_script.h"
 
 namespace tpp_fuzz {

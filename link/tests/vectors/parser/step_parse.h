@@ -1,4 +1,4 @@
-// step_parse.h: one line of a case (or macro) body into a Step, with every key and value checked.
+/** @file link/tests/vectors/parser/step_parse.h step_parse.h: one line of a case (or macro) body into a Step, with every key and value checked. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_STEP_PARSE_H_
 #define TPP_TESTS_VEC_STEP_PARSE_H_
 

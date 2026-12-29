@@ -1,4 +1,4 @@
-/* The clock across the wrap of the 32-bit tick counter: the kernel starts a little below a wrap (configINITIAL_TICK_COUNT), the test waits across it. */
+/** @file link/platforms/os/freertos/qemu/test_clock.c The clock across the wrap of the 32-bit tick counter: the kernel starts a little below a wrap (configINITIAL_TICK_COUNT), the test waits across it. @ingroup link_os */
 #include "FreeRTOS.h"
 #include "task.h"
 #include "test.h"

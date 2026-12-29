@@ -1,4 +1,4 @@
-// entropy_test.cpp: hw/esp-idf/entropy.c on a computer: who feeds the random numbers, over a fake of Link's two board calls that notes each one.
+/** @file firmware/hw/arduino/tests/entropy_test.cpp entropy_test.cpp: hw/esp-idf/entropy.c on a computer: who feeds the random numbers, over a fake of Link's two board calls that notes each one. @ingroup fw_hw */
 #include <string>
 
 #include "gtest/gtest.h"

@@ -1,4 +1,4 @@
-// The builders: fields with no wire form are refused, nothing is written past cap, and *len is the size needed.
+/** @file link/tests/packet/build_test.cc The builders: fields with no wire form are refused, nothing is written past cap, and *len is the size needed. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

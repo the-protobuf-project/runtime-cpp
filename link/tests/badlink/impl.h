@@ -1,7 +1,6 @@
-/**
- * @file impl.h
+/** @file link/tests/badlink/impl.h
  * Internal: the slot store and the fate engine of the bad link, shared by its source files.
- */
+ * @ingroup link_tests */
 #ifndef TPP_HOST_BADLINK_IMPL_H_
 #define TPP_HOST_BADLINK_IMPL_H_
 

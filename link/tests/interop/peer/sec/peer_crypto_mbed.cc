@@ -1,4 +1,4 @@
-// The crypto interface of a peer built with the host test provider (link/tests/security/provider): a test provider, not a product one.
+/** @file link/tests/interop/peer/sec/peer_crypto_mbed.cc The crypto interface of a peer built with the host test provider (link/tests/security/provider): a test provider, not a product one. @ingroup link_tests */
 #include "link/tests/interop/peer/sec/peer_sec.h"
 #include "provider.h"
 

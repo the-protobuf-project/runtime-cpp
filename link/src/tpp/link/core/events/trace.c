@@ -1,7 +1,6 @@
-/**
- * @file trace.c
+/** @file link/src/tpp/link/core/events/trace.c
  * The hook of call tracing (trace.h): the event on the stack, the mask, the number, the in-callback guard. Empty without TPP_LINK_TRACE.
- */
+ * @ingroup link_events */
 #include "tpp/link/core/events/trace.h"
 
 #include "tpp/link/core/events/events.h"

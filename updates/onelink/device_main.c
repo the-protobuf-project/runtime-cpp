@@ -1,9 +1,9 @@
-/* The updates device with a product's service on ONE link, on a computer: the Thermometer of acme.thermo.v1 (thermo.h) and the updates service (the core of tpp_updates over the fake platform,
+/** @file updates/onelink/device_main.c The updates device with a product's service on ONE link, on a computer: the Thermometer of acme.thermo.v1 (thermo.h) and the updates service (the core of tpp_updates over the fake platform,
    plat.h) on a Link over UDP on 127.0.0.1, both generated in one run (13 names, Updates on ids 35 to 44, channels 4 to 6). It says what it does in lines that begin with "device: "
    (README.md of this folder). Usage: updates_onelink_device --port N --peer M --image-slot-size BYTES --state FILE [--profile esp|mcuboot] [--health ok|failed] [--healthy-ms N]
    [--trial-timeout-ms N] [--replay-gate none|update] [--seconds S]. With --replay-gate update a ReplayReadings call is held until an update downloads and is let go as the image is
    written, so the stream is open while UploadImage runs (thermo_gate_update); none (the default) sends at once. Exit codes as updates_device: 0 stopped, 75 restart asked (state
-   saved), 2 usage, 4 the port is taken, 1 anything else. */
+   saved), 2 usage, 4 the port is taken, 1 anything else. @ingroup updates_onelink */
 #include <inttypes.h>
 #include <signal.h>
 #include <stdio.h>

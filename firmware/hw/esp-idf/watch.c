@@ -1,5 +1,4 @@
-/**
- * @file watch.c
+/** @file firmware/hw/esp-idf/watch.c
  * tpp_hw_pin_watch for the ESP32-S3: one edge interrupt of the GPIO driver (the shared interrupt service of driver/gpio.h) for each watched pin.
  *
  * The interrupt does one thing: it reads the level of the pin and calls the post function that tpp_hw_pin_watch was given. It calls no application code and
@@ -12,7 +11,7 @@
  *
  * Heap: ESP-IDF allocates the table of the service once, at the first watch (gpio_install_isr_service, gpio.c:566, heap_caps_calloc), and the interrupt handle with
  * it. Nothing in this file allocates, and nothing is allocated again.
- */
+ * @ingroup fw_hw */
 #include <stddef.h>
 #include <stdint.h>
 

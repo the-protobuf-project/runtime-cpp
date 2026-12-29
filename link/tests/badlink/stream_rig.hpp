@@ -1,5 +1,5 @@
-// The rig of the bad-link run of streaming calls: the items and the three methods, a link at each end of a memory pair with its sending direction spoiled
-// by the bad link, and the numbers a run reports. The items check themselves: the length and the bytes follow from the number.
+/** @file link/tests/badlink/stream_rig.hpp The rig of the bad-link run of streaming calls: the items and the three methods, a link at each end of a memory pair with its sending direction spoiled
+ * by the bad link, and the numbers a run reports. The items check themselves: the length and the bytes follow from the number. @ingroup link_tests */
 #ifndef TPP_TESTS_BADLINK_STREAM_RIG_HPP_
 #define TPP_TESTS_BADLINK_STREAM_RIG_HPP_
 

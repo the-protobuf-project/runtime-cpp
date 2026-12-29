@@ -1,8 +1,7 @@
-/**
- * @file Arduino.h
+/** @file firmware/hw/arduino/tests/Arduino.h
  * A small stand-in for the Arduino core of the ESP32-S3 on a computer: only what hw/arduino calls, with the numbers and the types of arduino-esp32 4.0.0. fake.cpp does
  * what the core's own source does, the surprises too, and fake.hpp lets a test look. It is not the core: it shows what our files ask for, not what a chip does.
- */
+ * @ingroup fw_hw */
 #ifndef TPP_TESTS_ARDUINO_H_
 #define TPP_TESTS_ARDUINO_H_
 

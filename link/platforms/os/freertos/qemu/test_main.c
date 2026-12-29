@@ -1,4 +1,4 @@
-/* The QEMU test of the FreeRTOS OS port: the tasks, the check and the end of the run. The tests are in test_os.c, test_clock.c, test_handover.c. */
+/** @file link/platforms/os/freertos/qemu/test_main.c The QEMU test of the FreeRTOS OS port: the tasks, the check and the end of the run. The tests are in test_os.c, test_clock.c, test_handover.c. @ingroup link_os */
 #include <stddef.h>
 
 #include "FreeRTOS.h"

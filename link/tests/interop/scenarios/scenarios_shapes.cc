@@ -1,4 +1,4 @@
-// The four method shapes of spec.md section 7.7, one scenario each; see script.h.
+/** @file link/tests/interop/scenarios/scenarios_shapes.cc The four method shapes of spec.md section 7.7, one scenario each; see script.h. @ingroup link_tests */
 #include <string>
 #include <vector>
 

@@ -1,10 +1,10 @@
-/*
+/** @file link/platforms/stacks/mqtt/zephyr/mqtt.c
  * NOT RUN. The MQTT client port (link/platforms/stacks/mqtt/mqtt.h) over the MQTT library of Zephyr (zephyr/net/mqtt.h, CONFIG_MQTT_LIB and CONFIG_MQTT_VERSION_5_0), plain TCP
  * (MQTT_TRANSPORT_NON_SECURE), IPv4 "a.b.c.d:port". Written from zephyr/include/zephyr/net/mqtt.h of the tree under .toolchains; never linked, never run on a board. Syntax only:
  * see link/platforms/README.md, "The MQTT ports". The header says that a QoS 1 PUBLISH is acknowledged by the application with mqtt_publish_qos1_ack (the sample
  * secure_mqtt_sensor_actuator does so in its event handler), so tpp_mqtt_ops.ack maps one to one and the PUBACK follows the hand-over. It mentions no outbox and no offline queue.
  * Read in subsys/net/lib/mqtt/mqtt_transport_socket_tcp.c of the tree: mqtt_connect does a plain zsock_connect on a blocking socket, so it returns when the TCP connection is up (the CONNACK is an event of mqtt_input); it also means that it waits for the TCP timeout if the broker does not answer.
- */
+ * @ingroup link_stacks */
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>

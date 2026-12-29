@@ -1,4 +1,4 @@
-// Input generation of the standalone driver (see inputs.h).
+/** @file link/fuzz/common/inputs.cc Input generation of the standalone driver (see inputs.h). @ingroup link_fuzz */
 #include "link/fuzz/common/inputs.h"
 
 #include <algorithm>

@@ -1,4 +1,4 @@
-// claim_gate.hpp: what the runner asks of the claim (claim.hpp). The runner knows only this, so a program with no claim links neither the claim nor the store.
+/** @file firmware/core/include/tpp/firmware/core/claim_gate.hpp claim_gate.hpp: what the runner asks of the claim (claim.hpp). The runner knows only this, so a program with no claim links neither the claim nor the store. @ingroup fw_core */
 #ifndef TPP_FIRMWARE_CLAIM_GATE_HPP_
 #define TPP_FIRMWARE_CLAIM_GATE_HPP_
 

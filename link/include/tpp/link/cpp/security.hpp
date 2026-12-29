@@ -1,8 +1,7 @@
-/**
- * @file security.hpp
+/** @file link/include/tpp/link/cpp/security.hpp
  * The protection of a link in the C++ layer: Security (what Config carries), Lost (why a session ended) and Refusal (why a handshake was refused).
  * Spec section 10 and docs/security.md. Config::security needs a build with --//link:security=true; the types themselves are always there.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_SECURITY_HPP_
 #define TPP_LINK_CPP_SECURITY_HPP_
 

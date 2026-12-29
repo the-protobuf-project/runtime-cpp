@@ -1,8 +1,7 @@
-/**
- * @file calls_in.c
+/** @file link/src/tpp/link/core/data/call/calls_in.c
  * The callee side of a call, part one (spec.md sections 5.4 step 8, 7.3 and 14.5): the entry of a REQUEST from its admission to its delivery
  * to the handler, and the answer of the application (reply). Cancel, expiry, the end of the REPLY and the session loss are in calls_in_end.c.
- */
+ * @ingroup link_call */
 #include "tpp/link/core/data/call/calls_in.h"
 
 #include "tpp/link/core/events/events.h"

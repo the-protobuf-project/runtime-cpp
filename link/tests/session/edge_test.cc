@@ -1,4 +1,4 @@
-// The HELLO rules of spec.md section 8.2 in states CLOSED and HELLO: own nonce, incompatible versions, the stray rule, down and close.
+/** @file link/tests/session/edge_test.cc The HELLO rules of spec.md section 8.2 in states CLOSED and HELLO: own nonce, incompatible versions, the stray rule, down and close. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

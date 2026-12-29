@@ -1,8 +1,7 @@
-/**
- * @file service.hpp
+/** @file link/include/tpp/link/cpp/service.hpp
  * What a generated service is made of (generator.md 12.6): Binding, the borrowed link and the result of Use, which every port is made from, and Bind, the check that
  * Use does on the link of a service: the table, then the handler entries. The generated header holds a Binding and calls Bind; it holds no protocol logic.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_SERVICE_HPP_
 #define TPP_LINK_CPP_SERVICE_HPP_
 

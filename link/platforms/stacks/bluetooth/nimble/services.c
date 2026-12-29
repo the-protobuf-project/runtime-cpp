@@ -1,4 +1,4 @@
-/* The attribute table of Link's service (spec.md section 4.6) for NimBLE, and its access callback: the writes of the central. */
+/** @file link/platforms/stacks/bluetooth/nimble/services.c The attribute table of Link's service (spec.md section 4.6) for NimBLE, and its access callback: the writes of the central. @ingroup link_stacks */
 #include "link/platforms/stacks/bluetooth/nimble/state.h"
 
 /*

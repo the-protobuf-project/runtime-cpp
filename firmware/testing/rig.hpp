@@ -1,4 +1,4 @@
-// rig.hpp: the device (the owner's app on a runner, over the simulated chip) and the host on one wire in memory, and a clock that a test moves.
+/** @file firmware/testing/rig.hpp rig.hpp: the device (the owner's app on a runner, over the simulated chip) and the host on one wire in memory, and a clock that a test moves. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_RIG_HPP_
 #define TPP_FIRMWARE_TESTS_RIG_HPP_
 

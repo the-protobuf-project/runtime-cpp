@@ -1,5 +1,5 @@
-/* The fake platform with its state in a file; see plat.h. The file is mapped, so a store of the program reaches it at once: the flash of the slots and of the store are the mapping, and the
-   bootloader's state is committed after every call that changes it, in two copies with a number and a CRC (the older is written, so a kill inside a commit leaves the other whole). */
+/** @file updates/examples/plat.c The fake platform with its state in a file; see plat.h. The file is mapped, so a store of the program reaches it at once: the flash of the slots and of the store are the mapping, and the
+   bootloader's state is committed after every call that changes it, in two copies with a number and a CRC (the older is written, so a kill inside a commit leaves the other whole). @ingroup updates_examples */
 #include "plat.h"
 
 #include <fcntl.h>

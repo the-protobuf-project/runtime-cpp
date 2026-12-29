@@ -1,5 +1,5 @@
-/* The codecs of the five payload types of thermo.proto over nanopb's messages (as the starter's codecs.h): include it once in a .c file, after the generated
-   Thermometer.service.h of the role (the sizes are the generated bounds). The device and the host of this folder both do. Not shipped. */
+/** @file updates/onelink/thermo_codecs.h The codecs of the five payload types of thermo.proto over nanopb's messages (as the starter's codecs.h): include it once in a .c file, after the generated
+   Thermometer.service.h of the role (the sizes are the generated bounds). The device and the host of this folder both do. Not shipped. @ingroup updates_onelink */
 #ifndef TPP_UPDATES_ONELINK_THERMO_CODECS_H_
 #define TPP_UPDATES_ONELINK_THERMO_CODECS_H_
 #include "tpp/link/nanopb.h"

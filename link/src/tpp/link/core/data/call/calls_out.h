@@ -1,10 +1,9 @@
-/**
- * @file calls_out.h
+/** @file link/src/tpp/link/core/data/call/calls_out.h
  * Caller side of a call (spec.md sections 7.4 and 7.5, state machine 14.4): the table of issued calls, REPLY matching, deadlines,
  * cancel. An entry is Issued (REQUEST queued or in flight), Waiting (REQUEST has its final ACK OK), Replied (REPLY arrived first, the
  * REQUEST's own ACK still awaited) or Cancelling (completed by cancel or deadline, the CANCEL not yet acknowledged). Neither Replied nor
  * Cancelling is visible to the application. Internals shared by calls_out*.c are in calls_out_int.h.
- */
+ * @ingroup link_call */
 #ifndef TPP_LINK_CORE_CALLS_OUT_H_
 #define TPP_LINK_CORE_CALLS_OUT_H_
 

@@ -1,4 +1,4 @@
-/* The factories of the Bluetooth driver; see connect.h. */
+/** @file link/drivers/bluetooth/connect.c The factories of the Bluetooth driver; see connect.h. @ingroup link_bluetooth */
 #include <string.h>
 
 #include "board.h"

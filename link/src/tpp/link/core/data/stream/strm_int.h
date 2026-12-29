@@ -1,8 +1,7 @@
-/**
- * @file strm_int.h
+/** @file link/src/tpp/link/core/data/stream/strm_int.h
  * Internal to the streaming modules (strm_*.c): the windows, the table lookups of the open calls and the credit arithmetic of spec.md section 7.7.
  * Nothing else includes it.
- */
+ * @ingroup link_stream */
 #ifndef TPP_LINK_CORE_STRM_INT_H_
 #define TPP_LINK_CORE_STRM_INT_H_
 

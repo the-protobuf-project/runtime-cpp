@@ -1,4 +1,4 @@
-// driver.cc: running a file's cases, printing PASS or FAIL per case, and the command line.
+/** @file link/tests/vectors/harness/driver.cc driver.cc: running a file's cases, printing PASS or FAIL per case, and the command line. @ingroup link_tests */
 #include "link/tests/vectors/harness/driver.h"
 
 #include <cstdio>

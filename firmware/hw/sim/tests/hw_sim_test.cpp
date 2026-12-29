@@ -1,4 +1,4 @@
-// hw_sim_test.cpp: the simulated chip itself: what a test can trust of it (pins, the log, edges, resets, the watchdog, the retained block).
+/** @file firmware/hw/sim/tests/hw_sim_test.cpp hw_sim_test.cpp: the simulated chip itself: what a test can trust of it (pins, the log, edges, resets, the watchdog, the retained block). @ingroup fw_hw */
 #include "gtest/gtest.h"
 #include "tpp/hw.h"
 #include "tpp/hw_sim.hpp"

@@ -1,4 +1,4 @@
-/* In-memory unit queue over caller memory; see queue.h. */
+/** @file link/drivers/memory/queue.c In-memory unit queue over caller memory; see queue.h. @ingroup link_memory */
 #include "link/drivers/memory/queue.h"
 
 #include <stddef.h>

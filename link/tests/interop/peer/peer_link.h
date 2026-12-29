@@ -1,4 +1,4 @@
-// One link of a peer and the lines its callbacks produce, over the public C API only (tpp/link.h); see docs/interop.md section 3.
+/** @file link/tests/interop/peer/peer_link.h One link of a peer and the lines its callbacks produce, over the public C API only (tpp/link.h); see docs/interop.md section 3. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_PEER_LINK_H_
 #define TPP_HOST_INTEROP_PEER_LINK_H_
 

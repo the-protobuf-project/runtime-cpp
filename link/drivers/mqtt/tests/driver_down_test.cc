@@ -1,4 +1,4 @@
-// The MQTT driver over a scripted client port: a connection that ends, a takeover, the attempts, the options that are refused.
+/** @file link/drivers/mqtt/tests/driver_down_test.cc The MQTT driver over a scripted client port: a connection that ends, a takeover, the attempts, the options that are refused. @ingroup link_mqtt */
 #include <gtest/gtest.h>
 
 #include "link/drivers/mqtt/tests/driver_rig.hpp"

@@ -1,4 +1,4 @@
-/* The OS port on the kernel: a wait ends at its time, a wake from a thread or an interrupt ends it, a wake that came first is kept, wakes coalesce. */
+/** @file link/platforms/os/zephyr/qemu/src/test_os.c The OS port on the kernel: a wait ends at its time, a wake from a thread or an interrupt ends it, a wake that came first is kept, wakes coalesce. @ingroup link_os */
 #include <zephyr/kernel.h>
 
 #include "test.h"

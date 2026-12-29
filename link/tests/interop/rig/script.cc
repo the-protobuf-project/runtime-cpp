@@ -1,4 +1,4 @@
-// Helpers of a scripted conversation; see script.h.
+/** @file link/tests/interop/rig/script.cc Helpers of a scripted conversation; see script.h. @ingroup link_tests */
 #include "link/tests/interop/rig/script.h"
 
 #include <climits>

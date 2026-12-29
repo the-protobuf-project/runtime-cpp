@@ -1,4 +1,4 @@
-/* The fake slot; see slot.h. */
+/** @file updates/tests/fake/slot.c The fake slot; see slot.h. @ingroup updates_tests */
 #include "updates/tests/fake/slot.h"
 
 #include <string.h>

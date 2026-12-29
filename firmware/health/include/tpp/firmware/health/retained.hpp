@@ -1,5 +1,5 @@
-// retained.hpp: the part of the retained block that the crash loop rule keeps: how many crash restarts in a row, with a check value. A plain struct, no heap,
-// no pointers. The hw implementation puts the block in memory that survives a restart (tpp_hw_retained); a block that fails its check is a clean start.
+/** @file firmware/health/include/tpp/firmware/health/retained.hpp retained.hpp: the part of the retained block that the crash loop rule keeps: how many crash restarts in a row, with a check value. A plain struct, no heap,
+ * no pointers. The hw implementation puts the block in memory that survives a restart (tpp_hw_retained); a block that fails its check is a clean start. @ingroup fw_health */
 #ifndef TPP_FIRMWARE_RETAINED_HPP_
 #define TPP_FIRMWARE_RETAINED_HPP_
 

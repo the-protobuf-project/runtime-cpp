@@ -1,7 +1,6 @@
-/**
- * @file wait.h
+/** @file link/drivers/memory/wait.h
  * Internal to the memory driver: what its slot holds, and the hooks that a conn gets when the application gave a signal (wait.c). Only for connect.c, wait.c and tests.
- */
+ * @ingroup link_memory */
 #ifndef TPP_LINK_MEMORY_WAIT_H_
 #define TPP_LINK_MEMORY_WAIT_H_
 

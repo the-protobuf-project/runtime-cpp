@@ -1,5 +1,5 @@
-// A fake Bluetooth stack for the tests: a port (the functions of port.h) that a test drives as a central would, and that posts its records from
-// a task of its own, as a real stack does. One stack per program (a port is a singleton); Reset() between tests.
+/** @file link/drivers/bluetooth/test/fake.h A fake Bluetooth stack for the tests: a port (the functions of port.h) that a test drives as a central would, and that posts its records from
+ * a task of its own, as a real stack does. One stack per program (a port is a singleton); Reset() between tests. @ingroup link_bluetooth */
 #ifndef TPP_LINK_BLUETOOTH_TEST_FAKE_H_
 #define TPP_LINK_BLUETOOTH_TEST_FAKE_H_
 

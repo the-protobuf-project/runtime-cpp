@@ -1,4 +1,4 @@
-// pins.cpp: the pins of the simulated chip: tpp_hw_pin_setup, _write, _read and _watch over arrays of levels, a log of every action, and the world's side.
+/** @file firmware/hw/sim/src/pins.cpp pins.cpp: the pins of the simulated chip: tpp_hw_pin_setup, _write, _read and _watch over arrays of levels, a log of every action, and the world's side. @ingroup fw_hw */
 #include "state.hpp"
 
 namespace tpp::fw::sim {

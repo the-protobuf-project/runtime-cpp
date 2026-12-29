@@ -1,4 +1,4 @@
-/* The transport operations and the two hooks of the Bluetooth binding; see binding.h. Application task only. */
+/** @file link/drivers/bluetooth/hooks.c The transport operations and the two hooks of the Bluetooth binding; see binding.h. Application task only. @ingroup link_bluetooth */
 #include <string.h>
 
 #include "link/drivers/bluetooth/hooks.h"

@@ -1,4 +1,4 @@
-// The rig of the tests of streaming calls: the three methods, an open pair, and helpers that move time until something happens.
+/** @file link/tests/cpp/rig/stream_rig.hpp The rig of the tests of streaming calls: the three methods, an open pair, and helpers that move time until something happens. @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_STREAM_RIG_HPP_
 #define TPP_TESTS_CPP_STREAM_RIG_HPP_
 

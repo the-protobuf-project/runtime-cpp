@@ -1,5 +1,5 @@
-// The refusals of a SETUP (spec.md sections 8.5, 8.6): the TLV scan failures, a second SETUP, a SETUP that is too large, the refusal of mine,
-// and setup_timeout.
+/** @file link/tests/setup/refuse_test.cc The refusals of a SETUP (spec.md sections 8.5, 8.6): the TLV scan failures, a second SETUP, a SETUP that is too large, the refusal of mine,
+ * and setup_timeout. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>

@@ -1,9 +1,8 @@
-/**
- * @file hs_msg.c
+/** @file link/src/tpp/link/security/hs_msg.c
  * The two SECURE messages (spec.md section 10.3): the prologue, the start of the initiator, and the checks and Noise steps that answer a SECURE message of the peer.
  * The status that comes back is the final ACK status. The refusals are raised here, so that every refusal is one call of tpp_link_sec_refuse, which also wipes the
  * state of a handshake that failed. Split writes the two cipher keys where they stay (the fields e and re of the Noise state), so no key is copied or held on a stack.
- */
+ * @ingroup link_security */
 #include "tpp/link/security/sec_int.h"
 
 #if TPP_LINK_SECURITY

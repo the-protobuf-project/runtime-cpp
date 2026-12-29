@@ -1,4 +1,4 @@
-// A child process with a pipe to its stdin and one from its stdout (posix_spawn); the orchestrator drives peers through it.
+/** @file link/tests/interop/rig/proc.h A child process with a pipe to its stdin and one from its stdout (posix_spawn); the orchestrator drives peers through it. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_PROC_H_
 #define TPP_HOST_INTEROP_PROC_H_
 

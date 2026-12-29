@@ -1,4 +1,4 @@
-// bytes.h: hex and number parsing for the linkvec text format, and hex formatting for failure messages.
+/** @file link/tests/vectors/parser/bytes.h bytes.h: hex and number parsing for the linkvec text format, and hex formatting for failure messages. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_BYTES_H_
 #define TPP_TESTS_VEC_BYTES_H_
 

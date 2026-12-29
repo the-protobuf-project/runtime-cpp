@@ -1,4 +1,4 @@
-// wish.cpp: the command line, read: the options, the port, the command and its fields.
+/** @file firmware/ctl/src/wish.cpp wish.cpp: the command line, read: the options, the port, the command and its fields. @ingroup fw_ctl */
 #include <algorithm>
 #include <charconv>
 #include <cstring>

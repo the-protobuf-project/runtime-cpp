@@ -1,4 +1,4 @@
-/* The checks of the C tests of updates: a failed check prints its line and counts; the test returns the count. Not shipped. */
+/** @file updates/tests/check.h The checks of the C tests of updates: a failed check prints its line and counts; the test returns the count. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_CHECK_H_
 #define TPP_UPDATES_TESTS_CHECK_H_
 

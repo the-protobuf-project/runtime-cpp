@@ -1,4 +1,4 @@
-// The command interpreter of a peer; see peer_cmd.h and docs/interop.md section 3.
+/** @file link/tests/interop/peer/peer_cmd.cc The command interpreter of a peer; see peer_cmd.h and docs/interop.md section 3. @ingroup link_tests */
 #include "link/tests/interop/peer/peer_cmd.h"
 
 #include "link/tests/interop/peer/lp.h"

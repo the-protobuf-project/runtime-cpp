@@ -1,4 +1,4 @@
-/* counter_hook.c: the test-only hook of the send counter (counter_hook.h). */
+/** @file link/tests/security/counter_hook.c counter_hook.c: the test-only hook of the send counter (counter_hook.h). @ingroup link_tests */
 #include "counter_hook.h"
 
 #include <stddef.h>

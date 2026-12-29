@@ -1,4 +1,4 @@
-// The lockstep run: two peer processes, a bad link in each direction, a virtual clock owned here, and the ledger of the soak.
+/** @file link/tests/interop/rig/rig.h The lockstep run: two peer processes, a bad link in each direction, a virtual clock owned here, and the ledger of the soak. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_RIG_H_
 #define TPP_HOST_INTEROP_RIG_H_
 

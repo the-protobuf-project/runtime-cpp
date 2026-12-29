@@ -1,7 +1,7 @@
-// A call that needs a CANCEL (spec.md section 7.4): the CANCEL is queued, and takes or reserves the channel position, before the completion
-// is reported. So an acknowledged publish or a call on that channel made inside the CANCELLED or DEADLINE_EXCEEDED completion callback answers
-// WOULD_BLOCK, for a cancel() and for a deadline, whether the REQUEST is still in flight or has its final ACK; a call that needs no CANCEL (its
-// REQUEST was never sent) frees the position first, and another channel is never touched.
+/** @file link/tests/calls/cancel_order_test.cc A call that needs a CANCEL (spec.md section 7.4): the CANCEL is queued, and takes or reserves the channel position, before the completion
+ * is reported. So an acknowledged publish or a call on that channel made inside the CANCELLED or DEADLINE_EXCEEDED completion callback answers
+ * WOULD_BLOCK, for a cancel() and for a deadline, whether the REQUEST is still in flight or has its final ACK; a call that needs no CANCEL (its
+ * REQUEST was never sent) frees the position first, and another channel is never touched. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 

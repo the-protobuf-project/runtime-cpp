@@ -1,5 +1,4 @@
-/**
- * @file adc.cpp
+/** @file firmware/hw/arduino/adc.cpp
  * tpp_hw_adc_read_mv over analogReadMilliVolts. Compiled for the ESP32-S3, never run on a board.
  *
  * The sketch may read other pins with analogRead: the core shares its ADC units, and so this file goes through it and not through hw/esp-idf/analog.c, which would want a
@@ -10,7 +9,7 @@
  * 3100 mV) is the core's default: a sketch that calls analogSetAttenuation changes it here too.
  * The ADC is also the source of the random numbers of Link's nonce (hw/esp-idf/entropy.c), which ESP-IDF wants stopped while the ADC is used. A sketch that calls analogRead
  * itself must do the same: tpp_board_entropy_disable() before, tpp_board_entropy_enable() after (board.h of Link).
- */
+ * @ingroup fw_hw */
 #include <Arduino.h>
 
 #include <cstdint>

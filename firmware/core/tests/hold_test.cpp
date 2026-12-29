@@ -1,5 +1,5 @@
-// hold_test.cpp: max_hold_ms on the device: an output that is away from its safe level goes there when the application does not write it for that long. For each kind of
-// part, by C++ and by C, with a full alarm table, with and without a link, in every life state, and for a Glow, whose frames are no write.
+/** @file firmware/core/tests/hold_test.cpp hold_test.cpp: max_hold_ms on the device: an output that is away from its safe level goes there when the application does not write it for that long. For each kind of
+ * part, by C++ and by C, with a full alarm table, with and without a link, in every life state, and for a Glow, whose frames are no write. @ingroup fw_core */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/firmware/app/app_c.hpp"

@@ -1,4 +1,4 @@
-// The lines of the real-time peers and what the orchestrator does with them: grammar, ledger, replies; see rt_run.h.
+/** @file link/tests/interop/runs/rt_lines.cc The lines of the real-time peers and what the orchestrator does with them: grammar, ledger, replies; see rt_run.h. @ingroup link_tests */
 #include <poll.h>
 
 #include <chrono>

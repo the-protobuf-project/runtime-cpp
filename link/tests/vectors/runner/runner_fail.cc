@@ -1,4 +1,4 @@
-// runner_fail.cc: the failure bookkeeping of a link case: the first failure, the check of a C result, the copy of a callback payload and the unconsumed callbacks.
+/** @file link/tests/vectors/runner/runner_fail.cc runner_fail.cc: the failure bookkeeping of a link case: the first failure, the check of a C result, the copy of a callback payload and the unconsumed callbacks. @ingroup link_tests */
 #include "link/tests/vectors/parser/names.h"
 #include "link/tests/vectors/runner/runner.h"
 

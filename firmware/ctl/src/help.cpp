@@ -1,4 +1,4 @@
-// help.cpp: the help texts, from the table.
+/** @file firmware/ctl/src/help.cpp help.cpp: the help texts, from the table. @ingroup fw_ctl */
 #include <algorithm>
 
 #include <pb_common.h>

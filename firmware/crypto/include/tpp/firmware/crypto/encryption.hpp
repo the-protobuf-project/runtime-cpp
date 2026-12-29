@@ -1,8 +1,7 @@
-/**
- * @file encryption.hpp
+/** @file firmware/crypto/include/tpp/firmware/crypto/encryption.hpp
  * Turns Link's own protection on for a device with one pre-shared key: `Config::security = Encrypted(key)`, with `Limits::secure = true`. The design of that protection
  * has had no independent review (docs/security.md). Without TPP_LINK_SECURITY=1 for the whole build, Link refuses to build the link.
- */
+ * @ingroup fw_crypto */
 #ifndef TPP_FIRMWARE_ENCRYPTION_HPP_
 #define TPP_FIRMWARE_ENCRYPTION_HPP_
 

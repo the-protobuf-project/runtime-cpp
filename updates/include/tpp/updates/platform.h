@@ -1,10 +1,9 @@
-/**
- * @file platform.h
+/** @file updates/include/tpp/updates/platform.h
  * The platform interfaces of the updates capability: boot (which image runs, how to try one, how to keep it), slot (the area that receives the new image) and store (the
  * journal, the history and the manifest), as C function tables in the style of Link's ports (docs/updates/platform.md). The application or an adaptor fills a table and
  * it must outlive the core. Rules for every port: called only from the core's own entry points, one at a time; a port never calls back into the core and never calls
  * Link; results are the numbers of codes.h and never a vendor code.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_PLATFORM_H_
 #define TPP_UPDATES_PLATFORM_H_
 

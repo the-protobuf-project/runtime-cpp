@@ -1,5 +1,5 @@
-// app_c_settings_test.cpp: the settings of the C interface (tpp/firmware/app/app.h) over the real settings and the simulated store: the defaults, a new value, every type,
-// a secret, the longest bytes, and NULL and empty handles.
+/** @file firmware/app/tests/app_c_settings_test.cpp app_c_settings_test.cpp: the settings of the C interface (tpp/firmware/app/app.h) over the real settings and the simulated store: the defaults, a new value, every type,
+ * a secret, the longest bytes, and NULL and empty handles. @ingroup fw_app */
 #include "app_c_settings_owner.h"
 #include "settings_rig.hpp"
 #include "tpp/firmware/app/app_c.hpp"

@@ -1,6 +1,6 @@
-/* tpp_link_conn_wake from an interrupt (api.md section 7.2): a conn with the wake hooks of the memory driver over test_sig, woken by kernel timers (their handlers run in the
+/** @file link/platforms/os/zephyr/qemu/src/test_wake.c tpp_link_conn_wake from an interrupt (api.md section 7.2): a conn with the wake hooks of the memory driver over test_sig, woken by kernel timers (their handlers run in the
    interrupt of the system clock). WRITTEN FOR QEMU, NOT RUN (the lead runs verify-boards.sh): the lines to look for are "wake isr" and "wake loop" in the output of run.sh, in
-   each of its two runs (1000 and 32768 ticks per second). A kernel assertion in a handler ends the run with status 97 (assert_post_action in main.c). */
+   each of its two runs (1000 and 32768 ticks per second). A kernel assertion in a handler ends the run with status 97 (assert_post_action in main.c). @ingroup link_os */
 #include <zephyr/kernel.h>
 
 #include "link/drivers/conn/conn.h"

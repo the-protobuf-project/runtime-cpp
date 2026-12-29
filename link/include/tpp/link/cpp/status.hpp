@@ -1,9 +1,8 @@
-/**
- * @file status.hpp
+/** @file link/include/tpp/link/cpp/status.hpp
  * Status, Rpc and Result<T>: how the C++ layer reports every outcome, in place of exceptions (api.md section 5.1).
  * A Status is the int32_t result code of the C core (TPP_LINK_OK, TPP_LINK_E_*); WOULD_BLOCK is an ordinary Status.
  * An Rpc is the final status of a call or an acknowledged publish (TPP_LINK_STATUS_*, 0..16 as in google.rpc.Code).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_STATUS_HPP_
 #define TPP_LINK_CPP_STATUS_HPP_
 

@@ -1,8 +1,7 @@
-/**
- * @file sec_enable.c
+/** @file link/src/tpp/link/security/sec_enable.c
  * The calls of the application (spec.md section 10.2 and 10.4: tpp_link_security_enable and the counters), the wiping of the state, and the small notes of the
  * receive pipeline that the handshake needs. Every file of the security library is empty unless TPP_LINK_SECURITY is 1.
- */
+ * @ingroup link_security */
 #include "tpp/link/security/sec.h"
 
 #include "tpp/link/core/mem.h"

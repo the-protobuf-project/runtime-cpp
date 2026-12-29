@@ -1,6 +1,6 @@
-// What the core does when calls are built out (TPP_LINK_CALLS=0, link/include/tpp/link/core/state.h): the public functions answer UNSUPPORTED, a REQUEST that
-// arrives is answered UNSUPPORTED (the rule of spec.md section 5.4 step 4 for an unimplemented kind; not specified for this case), a REPLY and a CANCEL
-// find no call and are answered OK (section 7.1). With calls built in every case here is skipped, with a message.
+/** @file link/tests/calls/off_test.cc What the core does when calls are built out (TPP_LINK_CALLS=0, link/include/tpp/link/core/state.h): the public functions answer UNSUPPORTED, a REQUEST that
+ * arrives is answered UNSUPPORTED (the rule of spec.md section 5.4 step 4 for an unimplemented kind; not specified for this case), a REPLY and a CANCEL
+ * find no call and are answered OK (section 7.1). With calls built in every case here is skipped, with a message. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 

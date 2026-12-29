@@ -1,8 +1,7 @@
-/**
- * @file link_typed.h
+/** @file link/include/tpp/link_typed.h
  * Typed helpers for C (api.md section 2.1): static inline functions over tpp/link.h that encode a message into
  * caller scratch and make the plain call. Optional; not part of the core or its ABI; the core never includes it.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_TYPED_H
 #define TPP_LINK_TYPED_H
 

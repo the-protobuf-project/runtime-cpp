@@ -1,4 +1,4 @@
-// The list of scenarios and their runner; see script.h and docs/interop.md section 8.5.
+/** @file link/tests/interop/scenarios/scenarios.cc The list of scenarios and their runner; see script.h and docs/interop.md section 8.5. @ingroup link_tests */
 #include <cstdio>
 #include <cstring>
 

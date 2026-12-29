@@ -1,5 +1,5 @@
-// app_c.hpp: the C++ side of tpp/firmware/app/app.h, for the code a generator writes for an application in C: handles on the parts and the runner, and the status of a
-// handler. An application does not include it.
+/** @file firmware/app/include/tpp/firmware/app/app_c.hpp app_c.hpp: the C++ side of tpp/firmware/app/app.h, for the code a generator writes for an application in C: handles on the parts and the runner, and the status of a
+ * handler. An application does not include it. @ingroup fw_app */
 #ifndef TPP_FIRMWARE_APP_C_HPP_
 #define TPP_FIRMWARE_APP_C_HPP_
 

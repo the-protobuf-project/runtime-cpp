@@ -1,4 +1,4 @@
-/* The fake flash; see flash.h. */
+/** @file updates/tests/fake/flash.c The fake flash; see flash.h. @ingroup updates_tests */
 #include "updates/tests/fake/flash.h"
 
 #include <stdlib.h>

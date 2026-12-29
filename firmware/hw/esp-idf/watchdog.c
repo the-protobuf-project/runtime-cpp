@@ -1,5 +1,4 @@
-/**
- * @file watchdog.c
+/** @file firmware/hw/esp-idf/watchdog.c
  * tpp_hw_watchdog_start and tpp_hw_watchdog_feed for the ESP32-S3: the RTC watchdog (RWDT), driven through the watchdog HAL of ESP-IDF 6.1 (hal/wdt_hal.h).
  *
  * Why the RWDT and not the task watchdog (esp_task_wdt.h). The runner arms the watchdog for each pass and stops it before each wait (safety-and-faults.md part 11), so
@@ -21,7 +20,7 @@
  * oscillator in the header, SOC_CLK_RC_SLOW_FREQ_APPROX 136000 in clk_tree_defs.h:40, which is what the S3 uses), so a time is only as exact as that oscillator, which was
  * not measured: a board test says how far 8000 ms is from 8 s. Stage 0 has an eFuse multiplier (rwdt_ll.h:105: WDT_DELAY_SEL); it is read and undone here.
  * One thread (the runner's task) calls start and feed; neither is for an interrupt.
- */
+ * @ingroup fw_hw */
 #include <stdbool.h>
 #include <stdint.h>
 

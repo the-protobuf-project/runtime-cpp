@@ -1,4 +1,4 @@
-// CRC-32/ISO-HDLC (spec.md section 4.3): the check value, the worked examples X1 and X5, and the packet prefix.
+/** @file link/tests/frame/crc32_test.cc CRC-32/ISO-HDLC (spec.md section 4.3): the check value, the worked examples X1 and X5, and the packet prefix. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

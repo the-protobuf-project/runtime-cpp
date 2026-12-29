@@ -1,7 +1,6 @@
-/**
- * @file hex.h
+/** @file link/tests/security/hex.h
  * Hex strings for the security tests: a byte vector from hex text (spaces and newlines ignored) and the other way.
- */
+ * @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_SECURITY_HEX_H_
 #define TPP_LINK_TESTS_SECURITY_HEX_H_
 

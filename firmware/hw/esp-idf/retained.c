@@ -1,5 +1,4 @@
-/**
- * @file retained.c
+/** @file firmware/hw/esp-idf/retained.c
  * tpp_hw_retained for the ESP32-S3: a block of RTC memory that ESP-IDF's startup does not clear.
  *
  * What the headers and the linker script of ESP-IDF 6.1 say (read here):
@@ -15,7 +14,7 @@
  * Not known from the headers, and left for a board: whether the silicon keeps the bytes through the reset that a brownout or the "reset RTC" stage action (the panic path)
  * gives. The design note (safety-and-faults.md part 11) cites reports of ESP-IDF users that say they do survive software, panic and watchdog resets; that was not read.
  * The size is CONFIG_TPP_FW_RETAINED_BYTES (Kconfig of the component, 64 to 512, a multiple of 8, 512 by default); with no Kconfig it is 512.
- */
+ * @ingroup fw_hw */
 #include <stdint.h>
 
 #include "esp_attr.h"

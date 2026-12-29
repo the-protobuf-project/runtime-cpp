@@ -1,4 +1,4 @@
-// Starting and ending a lockstep run: the peers, the bad links, reboots and counters; see rig.h.
+/** @file link/tests/interop/rig/rig_setup.cc Starting and ending a lockstep run: the peers, the bad links, reboots and counters; see rig.h. @ingroup link_tests */
 #include "link/tests/interop/rig/rig.h"
 
 #include "link/tests/interop/peer/lp.h"

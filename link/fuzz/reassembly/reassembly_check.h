@@ -1,9 +1,8 @@
-/**
- * @file reassembly_check.h
+/** @file link/fuzz/reassembly/reassembly_check.h
  * The checks of the reassembly fuzz target (the public API of the core, tpp/link.h): a link brought to OPEN by a scripted peer,
  * then driven by the steps of the input (reassembly_script.h): hostile DATA and ACK packets, the clock, poll_send and publish.
  * Every check aborts through TPP_FUZZ_CHECK on a violated invariant.
- */
+ * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_REASSEMBLY_CHECK_H_
 #define TPP_FUZZ_REASSEMBLY_CHECK_H_
 

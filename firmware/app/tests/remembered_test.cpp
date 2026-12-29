@@ -1,4 +1,4 @@
-// remembered_test.cpp: a field of the message Remembered over a power loss: a number, a message and a text; another shape, another size and damaged bytes; the wear rule; C.
+/** @file firmware/app/tests/remembered_test.cpp remembered_test.cpp: a field of the message Remembered over a power loss: a number, a message and a text; another shape, another size and damaged bytes; the wear rule; C. @ingroup fw_app */
 #include "app_c_remembered_owner.h"
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"

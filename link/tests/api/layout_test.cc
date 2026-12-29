@@ -1,4 +1,4 @@
-// The block of one link: every array and buffer lies inside the block, aligned, and none overlaps another.
+/** @file link/tests/api/layout_test.cc The block of one link: every array and buffer lies inside the block, aligned, and none overlaps another. @ingroup link_tests */
 #include <cstdint>
 #include <cstring>
 

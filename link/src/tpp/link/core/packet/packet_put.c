@@ -1,8 +1,7 @@
-/**
- * @file packet_put.c
+/** @file link/src/tpp/link/core/packet/packet_put.c
  * Builders of HELLO, DATA and ACK, the varint writer and the fragment room (spec.md sections 3, 6.1 and 7.1). Nothing is
  * written past cap: a counting writer stores a byte only below cap and counts every byte asked for.
- */
+ * @ingroup link_packet */
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet/packet.h"
 #include "tpp/link/core/packet/packet_wire.h"

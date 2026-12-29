@@ -1,10 +1,9 @@
-/**
- * @file hw_analog.h
+/** @file firmware/include/tpp/hw_analog.h
  * The analog group of the hw functions (a later group of tpp/hw.h, in a header of its own): reading a voltage on one pin, and a PWM output on one pin. The rules of
  * tpp/hw.h hold here too: every function returns 0 (TPP_LINK_OK) or a negative Link code, a chip that cannot do a function answers UNSUPPORTED, none may be called
  * from an interrupt. The pin table of the board (boards/NAME/pins.yaml) says which pins have an ADC and which can carry a PWM; the build refuses a wiring that
  * names another pin, so these functions refuse it too, but never as the only check.
- */
+ * @ingroup fw_api */
 #ifndef TPP_HW_ANALOG_H_
 #define TPP_HW_ANALOG_H_
 

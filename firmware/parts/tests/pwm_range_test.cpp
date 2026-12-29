@@ -1,5 +1,5 @@
-// pwm_range_test.cpp: the PWM frequencies: what the simulated chip refuses, and that the clock and the resolution of the ESP32-S3 code (hw/esp-idf/pwm_math.h) fit the
-// divider of its driver at every frequency that is accepted. This checks numbers on a computer; no board made a wave.
+/** @file firmware/parts/tests/pwm_range_test.cpp pwm_range_test.cpp: the PWM frequencies: what the simulated chip refuses, and that the clock and the resolution of the ESP32-S3 code (hw/esp-idf/pwm_math.h) fit the
+ * divider of its driver at every frequency that is accepted. This checks numbers on a computer; no board made a wave. @ingroup fw_parts */
 #include "../hw/esp-idf/pwm_math.h"
 
 #include "gtest/gtest.h"

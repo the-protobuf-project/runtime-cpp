@@ -1,8 +1,7 @@
-/**
- * @file strm_send.c
+/** @file link/src/tpp/link/core/data/stream/strm_send.c
  * Streaming calls, part two: the send calls of the application (item, end, ritem) and consume, with the local results in the order of spec.md
  * section 6.7 (invalid argument; no such call; NOT_OPEN; UNSUPPORTED; TOO_LARGE; NO_CODEC; WOULD_BLOCK) and the credit rules 1 to 3 of section 7.7.
- */
+ * @ingroup link_stream */
 #include "tpp/link/core/data/stream/strm_int.h"
 
 #include "tpp/link/core/events/events.h"

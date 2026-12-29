@@ -1,7 +1,6 @@
-/**
- * @file net.h
+/** @file link/drivers/mqtt/src/net.h
  * Internal to the MQTT driver: the states of the connection to the broker and the functions that net.c, route.c, link.c and connect.c share. Not a public interface.
- */
+ * @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_NET_H_
 #define TPP_LINK_DRIVERS_MQTT_NET_H_
 

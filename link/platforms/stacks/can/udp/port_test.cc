@@ -1,5 +1,5 @@
-// The UDP CAN port (test only), two ports on 127.0.0.1: frames both ways, the SENT event at the write, FD, a datagram that is no frame, a peer that does not listen, the name
-// and the life of a port, and the wait.
+/** @file link/platforms/stacks/can/udp/port_test.cc The UDP CAN port (test only), two ports on 127.0.0.1: frames both ways, the SENT event at the write, FD, a datagram that is no frame, a peer that does not listen, the name
+ * and the life of a port, and the wait. @ingroup link_stacks */
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 

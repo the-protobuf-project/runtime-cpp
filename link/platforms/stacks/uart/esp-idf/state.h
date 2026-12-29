@@ -1,7 +1,6 @@
-/**
- * @file state.h
+/** @file link/platforms/stacks/uart/esp-idf/state.h
  * The state of the esp-idf port of the UART port, shared by esp_idf.c and io.c (not for the driver).
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_UART_ESP_IDF_STATE_H_
 #define TPP_LINK_PLATFORMS_STACKS_UART_ESP_IDF_STATE_H_
 

@@ -1,4 +1,4 @@
-/* The records of the core: the journal and the history are appended here, the newest record of a log is read here (journal.md sections 2, 6 and 7). */
+/** @file updates/src/records.c The records of the core: the journal and the history are appended here, the newest record of a log is read here (journal.md sections 2, 6 and 7). @ingroup updates_core */
 #include <string.h>
 
 #include "internal.h"

@@ -1,7 +1,7 @@
-// Reproduction of a finding of the soak (seeds 129, 1249, 1004, 1220, 1368 of the harsh profile, calls on): a call whose deadline passed
-// while its REQUEST had its final ACK OK leaves a CANCEL waiting for the channel's in-flight position; when the next call of the same
-// channel, held in BusyWait by the callee's full call table, then expires and is dropped, the CANCEL is never sent and the channel
-// answers WOULD_BLOCK for ever, with no timer left (spec.md sections 6.6 and 7.4). Exit 0: fixed; 1: the channel stayed blocked.
+/** @file link/tests/soak/repro_cancel.cc Reproduction of a finding of the soak (seeds 129, 1249, 1004, 1220, 1368 of the harsh profile, calls on): a call whose deadline passed
+ * while its REQUEST had its final ACK OK leaves a CANCEL waiting for the channel's in-flight position; when the next call of the same
+ * channel, held in BusyWait by the callee's full call table, then expires and is dropped, the CANCEL is never sent and the channel
+ * answers WOULD_BLOCK for ever, with no timer left (spec.md sections 6.6 and 7.4). Exit 0: fixed; 1: the channel stayed blocked. @ingroup link_tests */
 #include <cstdint>
 #include <cstdio>
 #include <vector>

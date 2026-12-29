@@ -1,4 +1,4 @@
-// refused_wiring_test.cpp: a wiring or a part that the runner refuses still leaves every output it can at its safe level when boot() is called.
+/** @file firmware/core/tests/refused_wiring_test.cpp refused_wiring_test.cpp: a wiring or a part that the runner refuses still leaves every output it can at its safe level when boot() is called. @ingroup fw_core */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"

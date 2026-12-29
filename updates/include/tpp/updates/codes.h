@@ -1,9 +1,8 @@
-/**
- * @file codes.h
+/** @file updates/include/tpp/updates/codes.h
  * The numbers of the updates capability: the ABI version, the results of its functions, and the enumerations that its records and its service share
  * (docs/updates/messages.md section 2 of the link repository). The values of the enumerations are those of the proto tpp.updates.v1 and never change.
  * Results are the numbers of tpp/link/codes.h where the meaning is the same; this header repeats them so that it stands alone (a test compares them).
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_CODES_H_
 #define TPP_UPDATES_CODES_H_
 

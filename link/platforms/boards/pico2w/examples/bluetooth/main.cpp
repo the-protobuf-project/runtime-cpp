@@ -1,7 +1,7 @@
-// The pico2w board, Bluetooth: the thermometer device of link/examples/thermometer (the source that the host program and the ESP32-S3 example run too) over
-// bluetooth::Connect, which starts BTstack and the radio and advertises a name, and the loop of api.md section 7.1 (pump, then wait until the time that pump gave
-// back) in a FreeRTOS task. Optional target tpp_link_btstack: BTstack's own licence forbids commercial use without an agreement with its authors, and the Pico SDK's
-// licence for the radio allows it on Pico W family boards only. A build test: it compiles and links for the Pico 2 W and has never run on a board.
+/** @file link/platforms/boards/pico2w/examples/bluetooth/main.cpp The pico2w board, Bluetooth: the thermometer device of link/examples/thermometer (the source that the host program and the ESP32-S3 example run too) over
+ * bluetooth::Connect, which starts BTstack and the radio and advertises a name, and the loop of api.md section 7.1 (pump, then wait until the time that pump gave
+ * back) in a FreeRTOS task. Optional target tpp_link_btstack: BTstack's own licence forbids commercial use without an agreement with its authors, and the Pico SDK's
+ * licence for the radio allows it on Pico W family boards only. A build test: it compiles and links for the Pico 2 W and has never run on a board. @ingroup link_boards */
 #include <cstdint>
 #include <cstdio>
 

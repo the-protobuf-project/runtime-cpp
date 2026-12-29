@@ -1,5 +1,4 @@
-/**
- * @file pwm.cpp
+/** @file firmware/hw/arduino/pwm.cpp
  * tpp_hw_pwm_setup, tpp_hw_pwm_write and tpp_hw_pwm_stop over ledcAttach, ledcWrite and ledcDetach, so that a sketch may use those for pins of its own: the core shares
  * the timers and channels out. Compiled for the ESP32-S3, never run on a board.
  *
@@ -13,7 +12,7 @@
  *
  * The clock is APB, for 1000 steps of duty at every frequency (hw/esp-idf/pwm_math.h). When the sketch has a PWM running already, the core refuses the change and its clock
  * is the crystal at 40 MHz: from 39 kHz on the duty then has 512 steps. A sketch that sets the CPU below 80 MHz changes APB, and with it the frequency of a PWM.
- */
+ * @ingroup fw_hw */
 #include <Arduino.h>
 
 #include <cstdint>

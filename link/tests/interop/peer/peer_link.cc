@@ -1,4 +1,4 @@
-// The link of a peer: build, session control and the callbacks; see peer_link.h.
+/** @file link/tests/interop/peer/peer_link.cc The link of a peer: build, session control and the callbacks; see peer_link.h. @ingroup link_tests */
 #include "link/tests/interop/peer/peer_link.h"
 
 #include "link/tests/interop/peer/lp.h"

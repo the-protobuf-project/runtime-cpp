@@ -1,5 +1,4 @@
-/**
- * @file port.h
+/** @file link/drivers/bluetooth/port.h
  * The port of the Bluetooth driver (api.md section 7.1): what the portable binding of link/drivers/bluetooth asks of a Bluetooth stack in
  * the role of a peripheral (spec.md section 4.6), and what a stack's callbacks hand to the binding. One source per stack (NimBLE, BTstack,
  * Zephyr) implements the functions below; a build without a stack links stub.c, which makes every function UNSUPPORTED, so the same
@@ -9,7 +8,7 @@
  * The callbacks of a stack run on the stack's own tasks, threads or interrupts. They call no Link function: they call tpp_bt_post, which
  * puts a record into the hand-over queue of the binding and wakes the application's task. A port whose callbacks run in an interrupt
  * defines TPP_BT_PORT_IN_ISR (before this header or on the command line); post then wakes with tpp_os_signal_wake_from_isr.
- */
+ * @ingroup link_bluetooth */
 #ifndef TPP_LINK_DRIVERS_BLUETOOTH_PORT_H_
 #define TPP_LINK_DRIVERS_BLUETOOTH_PORT_H_
 
