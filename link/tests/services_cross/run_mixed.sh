@@ -6,7 +6,7 @@
 #   PROGRAM the C program; JAR the file name of the Kotlin one in runtime-kotlin/bazel-bin/link/tests/cross (host_one_deploy.jar, device_one_deploy.jar);
 #   NAMES   the number of names both sides must agree on; CASE the name of the case in the plugin's tests/cases;
 #   topic=M and call=M name the members each side must show in the transcript, as acme.thermo.v1.Thermometer.PublishReading.
-# The jar is found at TPP_KOTLIN_HOST_JAR, or in .kotlin-jars of this repository (TPP_KOTLIN_JARS: JAR). link/tests/interop/build_kotlin_jars.sh builds it in
+# The jar is found at TPP_KOTLIN_HOST_JAR, or in .kotlin-jars of this repository (TPP_KOTLIN_JARS: JAR). link/tests/interop/scripts/build_kotlin_jars.sh builds it in
 # runtime-kotlin and writes beside it a stamp with a digest of its sources; this test computes the digest again (kotlin_jar.sh, kj_files "host" or "device": link, link/core
 # and link/drivers/udp, link/tests/cross (src/main, BUILD.bazel, *.bzl, the main and the program of its side), the programs and case files of link/tests/twoservices, the
 # three shared files of link/tests/services, MODULE.bazel, and the Kotlin golden files of the case in the link checkout). When the jar is missing, has no stamp or was

@@ -1,9 +1,9 @@
 """The tests of the CAN binding between peers, over CAN frames in UDP datagrams on 127.0.0.1 (the test-only port link/platforms/stacks/can/udp): the C peer (c) with the C peer and
 with the Go peer (g) in both roles, classic and FD frames, and one protected pair of C peers.
 
-The Go peer is a file of the other repository (run_cross.sh: TPP_INTEROP_GO): with the variable unset a test with a g in it prints one SKIPPED line and passes, with a missing or stale
+The Go peer is a file of the other repository (scripts/run_cross.sh: TPP_INTEROP_GO): with the variable unset a test with a g in it prints one SKIPPED line and passes, with a missing or stale
 binary it fails and names the build command. A UDP datagram can be lost under load, which the binding repairs (a unit that is lost is sent again by Link, as on a bus that drops a
-frame), so these tests do not ask for a run with no repair; run_cross.sh asks of every C peer that its counters CAN_BAD_FRAME, CAN_N_AS and CAN_N_AR stayed 0, as the Go tests do.
+frame), so these tests do not ask for a run with no repair; scripts/run_cross.sh asks of every C peer that its counters CAN_BAD_FRAME, CAN_N_AS and CAN_N_AR stayed 0, as the Go tests do.
 """
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")

@@ -38,7 +38,7 @@ the device program is `DeviceProgram.kt` in Kotlin and `thermo_dev.c` in C, the 
 ## Run
 
 ```sh
-link/tests/interop/build_kotlin_jars.sh   # builds the four jars (and the other Kotlin jars) in ../runtime-kotlin, copies them to .kotlin-jars with a stamp each
+link/tests/interop/scripts/build_kotlin_jars.sh   # builds the four jars (and the other Kotlin jars) in ../runtime-kotlin, copies them to .kotlin-jars with a stamp each
 bazelisk test //link/tests/services_cross/...
 ```
 

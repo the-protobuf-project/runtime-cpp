@@ -215,7 +215,7 @@ The tests open sockets on 127.0.0.1, hence the tag `local`. `computer_test` also
 The jar is no input of Bazel: the test is tagged `external` and `kotlin_host`, is never cached, and takes the jar from `TPP_KOTLIN_HOST_JAR` or from `.kotlin-jars`. A missing jar, or one whose stamp is not the digest of the sources there now (content, not time stamps; the README of `link/tests/interop`), fails the test and prints the command that builds it:
 
 ```sh
-link/tests/interop/build_kotlin_jars.sh
+link/tests/interop/scripts/build_kotlin_jars.sh
 bazelisk test //link/examples/starter:cross_test --test_output=all
 ```
 

@@ -61,7 +61,7 @@ def mixed_case(name, plugin_case, files, payload_headers, case, jar, names, memb
         args = [c_side, "$(rootpath %s)" % program, jar, str(names), case] + members,
         data = [
             program,
-            "//link/tests/interop:kotlin_jar.sh",
+            "//link/tests/interop:scripts/kotlin_jar.sh",
         ],
         tags = [
             "external",
