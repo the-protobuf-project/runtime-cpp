@@ -20,6 +20,9 @@ struct State {
   std::uint32_t what[kPins] = {};           ///< What a watch posts.
   tpp_hw_post_fn post[kPins] = {};          ///< What a watch calls.
   void* ctx[kPins] = {};                    ///< Its argument.
+  bool held[kPins] = {};                    ///< The pad still drives what the program before the restart drove.
+  std::int32_t held_level[kPins] = {};      ///< The level it drives.
+  bool pads_survive = false;                ///< Pads keep driving over a warm restart.
   bool rgb_set[kPins] = {};                 ///< An RGB colour was written to the pin since the chip started.
   std::uint32_t rgb[kPins] = {};            ///< The last colour of the pin, 0xRRGGBB.
   Action log[kLogSize] = {};                ///< The first kLogSize actions.
@@ -40,6 +43,8 @@ struct State {
 extern State g_state;
 /// Puts every pin back to its reset state (no mode, low, nothing watched) and empties the log; the world's levels stay.
 void clear_pins(State& s);
+/// Puts the PWM pins back to nothing; with world, the voltages and the count of conversions go too (hw/sim/analog.cpp).
+void clear_analog(bool world);
 /// Counts a refusal and gives its code.
 std::int32_t refuse(std::int32_t code);
 

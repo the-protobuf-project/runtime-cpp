@@ -7,6 +7,7 @@ load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
 
 package(default_visibility = ["//updates:member"])
 
+# Without an OpenSSL folder the test provider has no code (updates/tests), so the programs that call it cannot link: they are incompatible, and Bazel skips them and their test.
 _OK = OPENSSL
 
 # The fake platform with its state in a file.
@@ -26,6 +27,7 @@ cc_binary(
     srcs = ["sign_main.c"],
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
+    target_compatible_with = [] if _OK else ["@platforms//:incompatible"],
     deps = [
         "//updates",
         "//updates/tests:fake_dev",
@@ -39,6 +41,7 @@ cc_binary(
     srcs = ["device_main.c"],
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
+    target_compatible_with = [] if _OK else ["@platforms//:incompatible"],
     deps = [
         ":plat",
         "//link",

@@ -7,6 +7,7 @@ const char* LifeName(Life state) {
   switch (state) {
     case Life::Boot: return "Boot";
     case Life::Check: return "Check";
+    case Life::Unclaimed: return "Unclaimed";
     case Life::LinkWait: return "LinkWait";
     case Life::Running: return "Running";
     case Life::LinkLost: return "LinkLost";
@@ -20,7 +21,8 @@ bool CanMove(Life from, Life to) {
   if (to == Life::Boot) return true;  // a restart, from anywhere
   switch (from) {
     case Life::Boot: return to == Life::Check || to == Life::Safe;
-    case Life::Check: return to == Life::LinkWait || to == Life::Safe;
+    case Life::Check: return to == Life::Unclaimed || to == Life::LinkWait || to == Life::Safe;
+    case Life::Unclaimed: return to == Life::LinkWait;
     case Life::LinkWait: return to == Life::Running;
     case Life::Running: return to == Life::LinkLost;
     case Life::LinkLost: return to == Life::Running;

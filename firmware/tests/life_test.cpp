@@ -8,14 +8,15 @@ using tpp_fw_test::Rig;
 namespace sim = tpp::fw::sim;
 
 namespace {
-constexpr Life kAll[] = {Life::Boot, Life::Check, Life::LinkWait, Life::Running, Life::LinkLost, Life::Safe};
+constexpr Life kAll[] = {Life::Boot, Life::Check, Life::Unclaimed, Life::LinkWait, Life::Running, Life::LinkLost, Life::Safe};
 /// True for the moves of the design.
 bool Designed(Life from, Life to) {
   if (from == to) return false;
   if (to == Life::Boot) return true;  // a restart, from anywhere
   switch (from) {
     case Life::Boot: return to == Life::Check || to == Life::Safe;
-    case Life::Check: return to == Life::LinkWait || to == Life::Safe;
+    case Life::Check: return to == Life::Unclaimed || to == Life::LinkWait || to == Life::Safe;
+    case Life::Unclaimed: return to == Life::LinkWait;
     case Life::LinkWait: return to == Life::Running;
     case Life::Running: return to == Life::LinkLost;
     case Life::LinkLost: return to == Life::Running;
@@ -33,14 +34,16 @@ TEST(Life, EveryPairOfStatesIsAllowedOrRefusedAsTheDesignSays) {
 TEST(Life, TheNumbersAreTheHealthByteAndTheNamesAreRead) {
   EXPECT_EQ(static_cast<int>(Life::Boot), 0);
   EXPECT_EQ(static_cast<int>(Life::Check), 1);
+  EXPECT_EQ(static_cast<int>(Life::Unclaimed), 2);
   EXPECT_EQ(static_cast<int>(Life::LinkWait), 3);
   EXPECT_EQ(static_cast<int>(Life::Running), 4);
   EXPECT_EQ(static_cast<int>(Life::LinkLost), 5);
   EXPECT_EQ(static_cast<int>(Life::Safe), 7);
   EXPECT_STREQ(tpp::fw::LifeName(Life::LinkWait), "LinkWait");
   EXPECT_STREQ(tpp::fw::LifeName(Life::Safe), "Safe");
-  EXPECT_STREQ(tpp::fw::LifeName(static_cast<Life>(2)), "?");
-  EXPECT_FALSE(CanMove(static_cast<Life>(2), Life::Boot) && CanMove(static_cast<Life>(2), Life::Check));
+  EXPECT_STREQ(tpp::fw::LifeName(Life::Unclaimed), "Unclaimed");
+  EXPECT_STREQ(tpp::fw::LifeName(static_cast<Life>(6)), "?");
+  EXPECT_FALSE(CanMove(static_cast<Life>(6), Life::Boot) && CanMove(static_cast<Life>(6), Life::Check));
 }
 
 TEST(Life, TheMachineRefusesABadMoveAndKeepsItsState) {

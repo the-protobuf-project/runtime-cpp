@@ -21,6 +21,7 @@ enum class Kind : std::uint8_t {
   Setup,  ///< tpp_hw_pin_setup: the pin was made an input or an output.
   Write,  ///< tpp_hw_pin_write: an output was driven.
   Rgb,    ///< tpp_hw_rgb_write: a colour was sent; Action::level holds it as 0xRRGGBB.
+  Pwm,    ///< tpp_hw_pwm_setup or _write (tpp/hw_sim_analog.hpp): Action::level is the duty in parts per thousand; Action::mode is the frequency of a setup, 0 for a write.
 };
 
 /// One action on a pin, as it was accepted.
@@ -38,6 +39,9 @@ void power_loss();
 /// The chip starts again with its power on: pins are at their reset state, the log is empty, the retained block is kept, the reason is the one that the last
 /// restart, crash or watchdog expiry gave (SOFTWARE when nothing did), and the watchdog is off.
 void warm_restart();
+/// Says whether the pads keep driving over a warm_restart (default false: they go back to their reset state). When true, a pin that was an output shows its last level
+/// until the new program sets it up, as on a chip whose panic restarts the processor and not the pins. The new program finds the pin not set up (mode is kUnset).
+void pads_survive(bool on);
 /// A panic: the next warm_restart has the reason CRASH.
 void crash();
 /// Sets the reason of the next start, and of the current one too (what tpp_hw_reset_reason answers now).

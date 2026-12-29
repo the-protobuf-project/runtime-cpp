@@ -47,7 +47,11 @@ if(TPP_WERROR)
 endif()
 
 # The library: C++20 without exceptions or RTTI, no heap. It calls tpp_hw_* and tpp_os_*, which the hw implementation and the OS port of the build define.
-add_library(tpp_firmware STATIC src/alarms.cpp src/life.cpp src/parts.cpp src/retained.cpp src/rgb_led.cpp src/runner.cpp src/runner_life.cpp src/wiring.cpp)
+add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/counts.cpp src/dimmer.cpp src/life.cpp src/log_ring.cpp src/parts.cpp src/pin_desk.cpp src/pin_rules.cpp src/retained.cpp src/rgb_led.cpp src/runner.cpp src/runner_life.cpp src/wiring.cpp)
+target_sources(tpp_firmware PRIVATE src/app_c.cpp src/app_c_parts.cpp src/app_c_remembered.cpp src/app_c_settings.cpp) # the C interface, tpp/firmware/app.h
+target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/pin_memory.cpp src/runner_claim.cpp src/store.cpp)
+target_sources(tpp_firmware PRIVATE src/pin_desk_analog.cpp src/settings.cpp src/settings_change.cpp src/settings_wire.cpp src/write_budget.cpp) # the analog and PWM pins of commands, the settings
+target_sources(tpp_firmware PRIVATE src/fade.cpp src/holds.cpp src/kept.cpp src/transport.cpp) # smooth colours, hold times, values that come back after a power cut, USB or Bluetooth
 target_include_directories(tpp_firmware PUBLIC include "${TPP_REPO_ROOT}")
 target_compile_features(tpp_firmware PUBLIC cxx_std_20)
 target_compile_options(tpp_firmware PRIVATE -fno-exceptions -fno-rtti)
@@ -56,9 +60,38 @@ if(TARGET tpp_link_os)
   target_link_libraries(tpp_firmware PUBLIC tpp_link_os) # the OS port of the board of the build (host: posix)
 endif()
 add_library(tpp::firmware ALIAS tpp_firmware)
+if(TPP_LINK_SECURITY) # Link's own protection: the crypto interface over Mbed TLS (crypto/), and the key of the project when it has one
+  add_subdirectory(crypto)
+  if(TARGET tpp_firmware_crypto)
+    target_link_libraries(tpp_firmware PUBLIC tpp_firmware_crypto)
+  endif()
+endif()
+
+# The standard device service (device/): sources that a project compiles itself, because they need the project's generated messages (gen/nanopb) and Link table (gen/link).
+add_library(tpp_firmware_device INTERFACE)
+foreach(tpp_file device_commands device_events device_pins device_service device_settings)
+  target_sources(tpp_firmware_device INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/device/src/${tpp_file}.cpp")
+endforeach()
+target_include_directories(tpp_firmware_device INTERFACE device/include)
+target_link_libraries(tpp_firmware_device INTERFACE tpp_firmware)
+add_library(tpp::firmware_device ALIAS tpp_firmware_device)
+
+# The command-line client of a service (ctl/): what the generated gen/host/NAME.ctl.cpp of a project calls. For a computer only: it uses the heap and Link's serial driver.
+if(TARGET tpp_link_serial AND TARGET tpp_link_nanopb)
+  add_library(tpp_firmware_ctl STATIC ctl/src/help.cpp ctl/src/json.cpp ctl/src/key.cpp ctl/src/run.cpp ctl/src/set.cpp ctl/src/wish.cpp ctl/src/words.cpp)
+  target_include_directories(tpp_firmware_ctl PUBLIC ctl/include "${TPP_REPO_ROOT}")
+  target_compile_features(tpp_firmware_ctl PUBLIC cxx_std_20)
+  target_link_libraries(tpp_firmware_ctl PUBLIC tpp_link_cpp tpp_link_conn tpp_link_serial tpp_link_nanopb tpp_link PRIVATE tpp_firmware_warnings)
+  add_library(tpp::firmware_ctl ALIAS tpp_firmware_ctl)
+  if(TARGET tpp_firmware_crypto) # a build with Link's protection: the client takes --key-file
+    target_link_libraries(tpp_firmware_ctl PUBLIC tpp_firmware_crypto)
+    target_compile_definitions(tpp_firmware_ctl PUBLIC TPP_CTL_ENCRYPTION=1)
+  endif()
+endif()
 
 # The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it.
-add_library(tpp_firmware_hw_sim STATIC hw/sim/pins.cpp hw/sim/chip.cpp hw/sim/rgb.cpp)
+add_library(tpp_firmware_hw_sim STATIC hw/sim/pins.cpp hw/sim/chip.cpp hw/sim/rgb.cpp hw/sim/analog.cpp)
+target_sources(tpp_firmware_hw_sim PRIVATE hw/sim/store.cpp)
 target_include_directories(tpp_firmware_hw_sim PUBLIC hw/sim/include PRIVATE hw/sim)
 target_include_directories(tpp_firmware_hw_sim PUBLIC include)
 target_link_libraries(tpp_firmware_hw_sim PUBLIC tpp_link_headers PRIVATE tpp_firmware_warnings)
@@ -70,10 +103,11 @@ if(TPP_BUILD_TESTS)
   add_subdirectory(tests)
   # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root. The C++ headers include link's drivers, whose root
   # is the repository, so check_headers.sh (which has one include root) takes the C headers; tests/CMakeLists.txt compiles each C++ header alone.
-  # hw.h includes link's tpp/link/codes.h, in link/include: check_headers.sh takes one include root, so the compilers it is given are two small wrappers that add this one.
+  # hw.h includes link's tpp/link/codes.h, in link/include, and runner.hpp "link/drivers/conn/conn.hpp", from the root of the repository: check_headers.sh takes one
+  # include root, so the compilers it is given are two small wrappers that add these two.
   foreach(tpp_lang C CXX)
     set(tpp_wrapper "${CMAKE_CURRENT_BINARY_DIR}/check_${tpp_lang}.sh")
-    file(WRITE "${tpp_wrapper}" "#!/bin/sh\nexec \"${CMAKE_${tpp_lang}_COMPILER}\" -I\"${TPP_REPO_ROOT}/link/include\" \"$@\"\n")
+    file(WRITE "${tpp_wrapper}" "#!/bin/sh\nexec \"${CMAKE_${tpp_lang}_COMPILER}\" -I\"${TPP_REPO_ROOT}/link/include\" -I\"${TPP_REPO_ROOT}\" \"$@\"\n")
     file(CHMOD "${tpp_wrapper}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
   endforeach()
   set(tpp_check_env "CC=${CMAKE_CURRENT_BINARY_DIR}/check_C.sh" "CXX=${CMAKE_CURRENT_BINARY_DIR}/check_CXX.sh")

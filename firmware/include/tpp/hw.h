@@ -7,8 +7,9 @@
  * from Link. A chip or a framework that cannot do a function answers UNSUPPORTED. Time and the wait are not here: they are Link's os layer
  * (tpp_os_now_ms, tpp_os_signal_wait, tpp_os_signal_wake), used unchanged.
  *
- * Build 1 has these groups: pins, the RGB LED, restart and reset reason, watchdog, retained block. LATER GROUPS, named and not designed here: analog
- * (tpp_hw_adc_read_mv, tpp_hw_pwm_setup, tpp_hw_pwm_write), buses (tpp_hw_i2c_transfer, tpp_hw_spi_transfer), sleep (tpp_hw_sleep_allow,
+ * The analog group (tpp_hw_adc_read_mv, tpp_hw_pwm_setup, tpp_hw_pwm_write) is in tpp/hw_analog.h.
+ *
+ * Build 1 has these groups: pins, the RGB LED, restart and reset reason, watchdog, retained block. LATER GROUPS, named and not designed here: buses (tpp_hw_i2c_transfer, tpp_hw_spi_transfer), sleep (tpp_hw_sleep_allow,
  * tpp_hw_sleep_deep), the store (tpp_hw_store_get, _put, _erase), random bytes, the identity area and the update group.
  */
 #ifndef TPP_HW_H_

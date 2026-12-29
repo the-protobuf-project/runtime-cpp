@@ -1,7 +1,7 @@
 /**
  * @file internal.h
- * What the files of the ESP-IDF hw implementation share with each other: the pin numbers of the chip, the mode that a pin was set up in, and the end of a pin
- * watch. It is not an interface of the library: only the files of hw/esp-idf include it, and no framework header is included here, so it compiles as plain C11.
+ * What the files of the ESP-IDF hw implementation share with each other: the pin numbers of the chip, the mode that a pin was set up in, the end of a pin
+ * watch, and the source of the random numbers. It is not an interface of the library: only the files of hw/esp-idf include it, and no framework header is included here, so it compiles as plain C11.
  */
 #ifndef TPP_HW_ESP_IDF_INTERNAL_H_
 #define TPP_HW_ESP_IDF_INTERNAL_H_
@@ -33,5 +33,19 @@ int tpp_idf_pin_is_output(uint32_t pin);
 
 /** Ends the watch of pin, if it has one: no interrupt, no call of post. Does nothing for a pin with no watch, and needs no interrupt service then. Not from an interrupt. */
 void tpp_idf_watch_stop(uint32_t pin);
+
+/** Lets the ADC feed the random numbers from now on. The first call counts; nothing happens after tpp_hw_radio_starts. Task of the runner, as for the next two. */
+void tpp_idf_entropy_start(void);
+
+/** Before a reading of the ADC: the ADC feeds nothing until tpp_idf_entropy_resume. */
+void tpp_idf_entropy_pause(void);
+
+/** After the reading: the ADC feeds the random numbers again, if it did and no radio has taken over. */
+void tpp_idf_entropy_resume(void);
+
+#ifdef TPP_HW_ARDUINO
+/** 1 when the store did not start cleanly before the Arduino core had it: store.c then answers IO until a restart. Only the Arduino build has it (hw/arduino/start.c). Any task. */
+int tpp_hw_arduino_store_refused(void);
+#endif
 
 #endif /* TPP_HW_ESP_IDF_INTERNAL_H_ */

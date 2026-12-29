@@ -11,8 +11,16 @@ int32_t Led::start() {
 int32_t Led::set(bool on) {
   const int32_t level = on ? on_level_ : 1 - on_level_;
   last_ = tpp_hw_pin_write(pin_, level);
+  if (last_ == TPP_LINK_OK) ++writes_;
   return last_;
 }
+
+bool Led::at_safe() const {
+  int32_t level = 0;
+  return tpp_hw_pin_read(pin_, &level) == TPP_LINK_OK && level == safe_;
+}
+
+int32_t Led::end_hold() { return last_ = tpp_hw_pin_write(pin_, safe_); }
 
 bool Led::is_on() const {
   int32_t level = 0;

@@ -1,6 +1,7 @@
 """The updates library on ONE link with a product's service: the Thermometer of the device and of the host, the updates glue and host built against the combined run (golden/), the rig of both
 ends on a wire in memory, and the tests that run both services on one link."""
 
+load("@openssl//:defs.bzl", OPENSSL = "AVAILABLE")
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
@@ -86,6 +87,7 @@ cc_binary(
     srcs = ["device_main.c"],
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
+    target_compatible_with = [] if OPENSSL else ["@platforms//:incompatible"],  # its crypto is the test provider, which needs OpenSSL
     deps = [
         ":thermo",
         ":updates_service",

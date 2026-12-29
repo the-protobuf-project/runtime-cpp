@@ -22,6 +22,14 @@ class Part {
   virtual bool away_from_safe() const { return false; }
   /// True when such a part must go to its safe state after a lost link (needs_link of its line of the wiring).
   virtual bool needs_link() const { return false; }
+  /// The longest time in ms that the part may be away from its safe level without a new write of the application (its line of the wiring); 0: no limit.
+  virtual std::uint32_t max_hold_ms() const { return 0; }
+  /// How many writes of the application worked. A write of the same value counts; a refused one does not, and neither does what the library writes by itself.
+  virtual std::uint32_t writes() const { return 0; }
+  /// True when the part is known to be at its safe level now, whether it needs the link or not.
+  virtual bool at_safe() const { return true; }
+  /// The hold time is over: puts the part at its safe level; 0 or a negative Link code.
+  virtual int32_t end_hold() { return make_safe(); }
 
  protected:
   /// Parts are not deleted through this type.
@@ -33,11 +41,19 @@ class Led final : public Part {
  public:
   /// A part on the pin of wire; wire.active says which level lights it. The safe level is wire.safe: it may be on or off.
   constexpr explicit Led(const Wire& wire)
-      : pin_(wire.pin), safe_(wire.safe), on_level_(wire.active == Active::High ? 1 : 0) {}
+      : pin_(wire.pin), max_hold_ms_(wire.max_hold_ms), safe_(wire.safe), on_level_(wire.active == Active::High ? 1 : 0) {}
   /// Makes the pin an output at the safe level, in one action (tpp_hw_pin_setup).
   int32_t start() override;
   /// Switches the part on or off; 0 or the code of the hw. A refusal shows in status() and leaves the pin as it was.
   int32_t set(bool on);
+  /// What its line of the wiring says.
+  std::uint32_t max_hold_ms() const override { return max_hold_ms_; }
+  /// The calls of set() that worked.
+  std::uint32_t writes() const override { return writes_; }
+  /// True when the pin is at the safe level (read back from the chip; false when it cannot be read).
+  bool at_safe() const override;
+  /// Writes the safe level; 0 or the code of the hw.
+  int32_t end_hold() override;
   /// True when the pin is at the on level now (read back from the chip; false when it cannot be read).
   bool is_on() const;
   /// The result of the last hw call of this part: 0 or a negative Link code.
@@ -47,6 +63,8 @@ class Led final : public Part {
 
  private:
   std::uint32_t pin_;   ///< The pin.
+  std::uint32_t max_hold_ms_;  ///< The hold time, 0 for no limit.
+  std::uint32_t writes_ = 0;   ///< Writes of the application that worked.
   std::uint8_t safe_;   ///< The level at start.
   std::int32_t on_level_;  ///< The level that lights the part.
   int32_t last_ = 0;    ///< The last hw result.
@@ -61,6 +79,8 @@ class Button final : public Part {
   /// A button on the pin of wire; wire.active says which level means pressed (a button to ground with a pull-up is Low); debounce_ms is the settling time.
   constexpr Button(const Wire& wire, Pull pull, std::uint32_t debounce_ms = 30)
       : pin_(wire.pin), pull_(pull), pressed_(wire.active == Active::High ? 1 : 0), debounce_ms_(debounce_ms) {}
+  /// A button with the pull that holds the pin at the level of "not pressed": up for an active-low button (to ground), down for an active-high one.
+  constexpr explicit Button(const Wire& wire) : Button(wire, wire.active == Active::Low ? Pull::Up : Pull::Down) {}
   /// Makes the pin an input with its pull and takes the level it has as the state.
   int32_t start() override;
   /// An edge was seen at time now: the settling time starts again. Returns when the pin must be looked at (now + debounce_ms).
