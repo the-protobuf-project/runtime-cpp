@@ -2,7 +2,7 @@
 // while is no failure, and a port that lacks FD under an FD link ends it at once.
 #include <gtest/gtest.h>
 
-#include "link/drivers/can/can_rawbus.hpp"
+#include "link/drivers/can/tests/can_rawbus.hpp"
 
 namespace {
 

@@ -6,7 +6,7 @@
 #include <memory>
 #include <vector>
 
-#include "link/drivers/can/can_node.hpp"
+#include "link/drivers/can/tests/can_node.hpp"
 
 namespace can_test {
 

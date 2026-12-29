@@ -2,7 +2,7 @@
 // UNSUPPORTED end the reception (UNSUPPORTED counts CAN_N_AR); and the FC goes before a data frame that is held.
 #include <gtest/gtest.h>
 
-#include "link/drivers/can/scripted_port.hpp"
+#include "link/drivers/can/tests/scripted_port.hpp"
 
 namespace {
 

@@ -5,7 +5,7 @@
 #include <string.h>
 
 #include "link/drivers/can/can.h"
-#include "link/drivers/can/engine.h"
+#include "link/drivers/can/src/engine.h"
 #include "tpp/link/codes.h"
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_can_state *) <= TPP_LINK_CONN_SLOT_BYTES, "the pointer to the state of the CAN driver fits the slot of a conn");

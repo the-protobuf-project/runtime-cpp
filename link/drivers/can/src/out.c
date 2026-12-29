@@ -4,7 +4,7 @@
  */
 #include <string.h>
 
-#include "link/drivers/can/engine.h"
+#include "link/drivers/can/src/engine.h"
 #include "tpp/link/codes.h"
 
 /** The wait before a frame that the port refused for room is offered again. */

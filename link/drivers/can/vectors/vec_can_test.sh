@@ -4,7 +4,7 @@
 set -u
 runner=$1
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
-file=${TPP_CAN_VECTORS:-$here/../../../../link/vectors/pending/can.linkvec}
+file=${TPP_CAN_VECTORS:-$here/../../../../../link/vectors/pending/can.linkvec}
 if [ ! -f "$file" ]; then
   echo "NOTE: no can.linkvec ($file): the engine was compared with nothing"
   [ "${TPP_LINK_REQUIRE:-0}" = 1 ] && exit 1

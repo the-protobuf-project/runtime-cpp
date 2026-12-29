@@ -6,7 +6,7 @@
 
 #include <cstdio>
 
-#include "link/drivers/can/can_rig.hpp"
+#include "link/drivers/can/tests/can_rig.hpp"
 
 namespace {
 

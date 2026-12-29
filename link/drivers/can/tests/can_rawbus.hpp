@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "link/drivers/can/can_raw.hpp"
+#include "link/drivers/can/tests/can_raw.hpp"
 #include "link/platforms/stacks/can/sim/sim.h"
 
 namespace can_test {

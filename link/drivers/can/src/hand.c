@@ -5,7 +5,7 @@
  */
 #include <string.h>
 
-#include "link/drivers/can/engine.h"
+#include "link/drivers/can/src/engine.h"
 #include "tpp/link/codes.h"
 
 /** The slot number i (0 to H - 1). */

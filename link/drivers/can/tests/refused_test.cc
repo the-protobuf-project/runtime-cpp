@@ -2,7 +2,7 @@
 // until N_As (N_Ar for an FC), IO ends the transfer and leaves the transport to the state event of the port, UNSUPPORTED ends it and counts CAN_N_AS (CAN_N_AR).
 #include <gtest/gtest.h>
 
-#include "link/drivers/can/scripted_port.hpp"
+#include "link/drivers/can/tests/scripted_port.hpp"
 
 namespace {
 

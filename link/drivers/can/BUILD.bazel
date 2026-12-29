@@ -11,10 +11,10 @@ package(default_visibility = ["//link:member"])
 tpp_c_library(
     name = "isotp",
     srcs = [
-        "config.c",
-        "frames.c",
-        "rx.c",
-        "tx.c",
+        "src/config.c",
+        "src/frames.c",
+        "src/rx.c",
+        "src/tx.c",
     ],
     hdrs = ["isotp.h"],
     visibility = ["//visibility:public"],
@@ -25,11 +25,11 @@ tpp_c_library(
 tpp_c_library(
     name = "can",
     srcs = [
-        "connect.c",
-        "engine.c",
-        "engine.h",
-        "hand.c",
-        "out.c",
+        "src/connect.c",
+        "src/engine.c",
+        "src/engine.h",
+        "src/hand.c",
+        "src/out.c",
     ],
     hdrs = ["can.h"],
     visibility = ["//visibility:public"],
@@ -46,9 +46,9 @@ cc_binary(
     name = "vec_run",
     testonly = True,
     srcs = [
-        "vec_flow.cc",
-        "vec_run.cc",
-        "vec_util.hpp",
+        "vectors/vec_flow.cc",
+        "vectors/vec_run.cc",
+        "vectors/vec_util.hpp",
     ],
     cxxopts = CXX_OPTS,
     deps = [
@@ -62,21 +62,21 @@ cc_binary(
 sh_test(
     name = "vec_can_test",
     size = "small",
-    srcs = ["vec_can_test.sh"],
+    srcs = ["vectors/vec_can_test.sh"],
     args = ["$(rootpath :vec_run)"],
     data = [":vec_run"],
     tags = ["external"],
 )
 
-# The rules of spec.md 4.8 that need time or a port, on the engine of the driver with no Link above it (can_raw.hpp): STmin across a block boundary.
+# The rules of spec.md 4.8 that need time or a port, on the engine of the driver with no Link above it (tests/can_raw.hpp): STmin across a block boundary.
 tpp_cc_test(
     name = "stmin_test",
     size = "small",
     srcs = [
-        "can_raw.hpp",
-        "can_rawbus.hpp",
-        "engine.h",
-        "stmin_test.cc",
+        "src/engine.h",
+        "tests/can_raw.hpp",
+        "tests/can_rawbus.hpp",
+        "tests/stmin_test.cc",
     ],
     deps = [
         ":can",
@@ -90,12 +90,12 @@ tpp_cc_test(
     name = "handover_test",
     size = "small",
     srcs = [
-        "can_node.hpp",
-        "can_raw.hpp",
-        "can_rawbus.hpp",
-        "can_rig.hpp",
-        "engine.h",
-        "handover_test.cc",
+        "src/engine.h",
+        "tests/can_node.hpp",
+        "tests/can_raw.hpp",
+        "tests/can_rawbus.hpp",
+        "tests/can_rig.hpp",
+        "tests/handover_test.cc",
     ],
     deps = [
         ":can",
@@ -111,10 +111,10 @@ tpp_cc_test(
         name = name,
         size = "small",
         srcs = [
-            "can_raw.hpp",
-            "engine.h",
-            "scripted_port.hpp",
-            name + ".cc",
+            "src/engine.h",
+            "tests/can_raw.hpp",
+            "tests/scripted_port.hpp",
+            "tests/" + name + ".cc",
         ],
         deps = [
             ":can",
@@ -137,10 +137,10 @@ tpp_cc_test(
     name = "refused_bus_test",
     size = "small",
     srcs = [
-        "can_raw.hpp",
-        "can_rawbus.hpp",
-        "engine.h",
-        "refused_bus_test.cc",
+        "src/engine.h",
+        "tests/can_raw.hpp",
+        "tests/can_rawbus.hpp",
+        "tests/refused_bus_test.cc",
     ],
     deps = [
         ":can",
@@ -154,9 +154,9 @@ tpp_cc_test(
     name = "handover_measure_test",
     size = "medium",
     srcs = [
-        "can_node.hpp",
-        "can_rig.hpp",
-        "handover_measure_test.cc",
+        "tests/can_node.hpp",
+        "tests/can_rig.hpp",
+        "tests/handover_measure_test.cc",
     ],
     deps = [
         ":can",
@@ -170,9 +170,9 @@ tpp_cc_test(
     name = "session_test",
     size = "small",
     srcs = [
-        "can_node.hpp",
-        "can_rig.hpp",
-        "session_test.cc",
+        "tests/can_node.hpp",
+        "tests/can_rig.hpp",
+        "tests/session_test.cc",
     ],
     deps = [
         ":can",
@@ -186,9 +186,9 @@ tpp_cc_test(
     name = "fault_test",
     size = "medium",
     srcs = [
-        "can_node.hpp",
-        "can_rig.hpp",
-        "fault_test.cc",
+        "tests/can_node.hpp",
+        "tests/can_rig.hpp",
+        "tests/fault_test.cc",
     ],
     deps = [
         ":can",

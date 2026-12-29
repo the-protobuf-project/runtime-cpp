@@ -2,7 +2,7 @@
 // not take it is not waited for again, and the next frame is answered as the room says. With a scripted port that has the frames of two units queued.
 #include <gtest/gtest.h>
 
-#include "link/drivers/can/scripted_port.hpp"
+#include "link/drivers/can/tests/scripted_port.hpp"
 
 namespace {
 

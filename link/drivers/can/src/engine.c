@@ -4,7 +4,7 @@
  */
 #include <string.h>
 
-#include "link/drivers/can/engine.h"
+#include "link/drivers/can/src/engine.h"
 #include "tpp/link/codes.h"
 
 enum { kRecoverMinMs = 1000, kRecoverMaxMs = 60000, kLooks = 2 };

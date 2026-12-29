@@ -5,7 +5,7 @@
 
 #include <vector>
 
-#include "link/drivers/can/scripted_port.hpp"
+#include "link/drivers/can/tests/scripted_port.hpp"
 #include "link/tests/support/support.h"
 
 namespace {

@@ -14,7 +14,7 @@
 #include <vector>
 
 #include "link/drivers/can/isotp.h"
-#include "link/drivers/can/vec_util.hpp"
+#include "link/drivers/can/vectors/vec_util.hpp"
 #include "tpp/link/codes.h"
 
 namespace {

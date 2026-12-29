@@ -1,7 +1,7 @@
 // Two links over the simulated CAN bus (spec.md 4.8): a session opens, and a publish, a call and a long message cross it, as classic frames and as CAN FD frames.
 #include <gtest/gtest.h>
 
-#include "link/drivers/can/can_rig.hpp"
+#include "link/drivers/can/tests/can_rig.hpp"
 
 namespace {
 

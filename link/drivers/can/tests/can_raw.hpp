@@ -6,7 +6,7 @@
 #include <cstring>
 #include <vector>
 
-#include "link/drivers/can/engine.h"
+#include "link/drivers/can/src/engine.h"
 
 namespace can_test {
 
