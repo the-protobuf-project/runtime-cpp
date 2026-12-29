@@ -40,7 +40,7 @@ class Flight {
   template <class Req, class Item>
   link::Status Start(const link::ServerStreamCaller<Req, Item>& caller) {
     Flight* self = this;
-    const auto ended = [self](link::Rpc status) { self->End(status, nullptr); };
+    const auto ended = [self](link::Rpc result) { self->End(result, nullptr); };
     return Keep(caller.Call(Request<Req>(), Items<Item>(), ended, now, StreamTime()));
   }
   /// Starts a call with a stream of requests and one reply.
@@ -54,7 +54,7 @@ class Flight {
   template <class ReqItem, class RepItem>
   link::Status Start(const link::BidiStreamCaller<ReqItem, RepItem>& caller) {
     Flight* self = this;
-    const auto ended = [self](link::Rpc status) { self->End(status, nullptr); };
+    const auto ended = [self](link::Rpc result) { self->End(result, nullptr); };
     return KeepStream<ReqItem>(caller.Call(Items<RepItem>(), ended, now, StreamTime()));
   }
 
