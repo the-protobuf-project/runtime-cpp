@@ -24,35 +24,35 @@ set(tpp_vec_flags $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
 
 # Parser, runner and function cases; needs only the public headers.
 add_library(linkvec STATIC
-  bytes.cc counters.cc driver.cc funcs.cc links.cc names.cc parser.cc parser_lines.cc record.cc runner.cc runner_cb.cc
-  runner_check.cc runner_do.cc runner_fail.cc runner_sec.cc runner_strm.cc sec_harness.cc step_parse.cc step_spec.cc)
-target_include_directories(linkvec PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+  parser/bytes.cc runner/counters.cc harness/driver.cc harness/funcs.cc harness/links.cc parser/names.cc parser/parser.cc parser/parser_lines.cc runner/record.cc runner/runner.cc runner/runner_cb.cc
+  runner/runner_check.cc runner/runner_do.cc runner/runner_fail.cc runner/runner_sec.cc runner/runner_strm.cc harness/sec_harness.cc parser/step_parse.cc parser/step_spec.cc)
+target_include_directories(linkvec PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${TPP_REPO_ROOT}") # the sources include each other from the root (link/tests/vectors/...)
 target_compile_options(linkvec PRIVATE ${tpp_vec_flags})
 target_link_libraries(linkvec PUBLIC tpp_link_headers PRIVATE tpp_link_warnings)
 
 # The frame functions of the core as a FrameApi table.
-add_library(linkvec_real STATIC frame_real.cc)
+add_library(linkvec_real STATIC harness/frame_real.cc)
 target_compile_options(linkvec_real PRIVATE ${tpp_vec_flags})
 target_link_libraries(linkvec_real PUBLIC linkvec tpp_link_frame PRIVATE tpp_link_warnings)
 
 # linkvec_run FILE [CASE]: PASS or FAIL per case, exit 1 on any failure.
-add_executable(linkvec_run linkvec_run.cc)
+add_executable(linkvec_run harness/linkvec_run.cc)
 target_compile_options(linkvec_run PRIVATE ${tpp_vec_flags})
 target_link_libraries(linkvec_run PRIVATE linkvec linkvec_real tpp_link tpp_link_warnings)
 
 # A scriptable stand-in for the C API and an independent CRC and COBS, for the self-tests of the runner. Objects and not an archive: linkvec calls the C API, so an archive
 # before it would be read too early by the linker of GNU.
-add_library(linkvec_fake OBJECT fake_core.cc fake_frame.cc)
+add_library(linkvec_fake OBJECT harness/fake_core.cc harness/fake_frame.cc)
 target_compile_options(linkvec_fake PRIVATE ${tpp_vec_flags})
 target_link_libraries(linkvec_fake PUBLIC linkvec PRIVATE tpp_link_warnings)
 
 foreach(t parser_test runner_selftest funcs_selftest)
   if(t STREQUAL "runner_selftest")
-    add_executable(${t} runner_selftest.cc runner_selftest2.cc)
+    add_executable(${t} selftest/runner_selftest.cc selftest/runner_selftest2.cc)
   elseif(t STREQUAL "parser_test")
-    add_executable(${t} parser_test.cc parser_files_test.cc)
+    add_executable(${t} parser/parser_test.cc parser/parser_files_test.cc)
   else()
-    add_executable(${t} ${t}.cc)
+    add_executable(${t} selftest/${t}.cc)
   endif()
   target_compile_options(${t} PRIVATE ${tpp_vec_flags})
   target_link_libraries(${t} PRIVATE linkvec_fake ${tpp_gtest} tpp_link_warnings)
