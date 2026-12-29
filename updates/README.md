@@ -64,17 +64,14 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | `//updates/golden:*_golden_test` | The copies of the generated files equal the golden files of the plugin in the link checkout (a note, not a failure, without the checkout). |
 | `//updates/tests:openssl_crypto`, `:vec` | The test provider (SHA-256, Ed25519), and the reader of the vector files. |
 
-## Status by work package (docs/updates/plan.md section 2)
+## Status
 
-| WP | What | Status |
-| --- | --- | --- |
-| 1 | The map (this file) | done |
-| 2 | The manifest codec and the runner of manifest.vec | done: 314 of 314 cases (offer 306, fields 5, verify 3), none skipped |
-| 3 | The journal record, the fake flash and store, the cell tests, the runner of journal.vec | done: 271 of 271 cases (crc 8, read 215, effective 12, newer 16, newest 20); cell tests pass |
-| 4 | The fake slot, boot, clock, hooks; the OpenSSL test provider | done: fake slot, boot in three profiles (ESP-IDF rollback, MCUboot test swap, no trial), clock, hooks; SHA-256 (FIPS 180) and Ed25519 (RFC 8032 TEST 1 and 2) through the table |
-| 5 | The device core, the power-cut suite, size and stack | done for the core: states.md table, staging and credit, verification, apply (the read-back of the slot in the polls, one block each: ApplyUpdate answers ACCEPTED with the state READY, a repeat is ALREADY_ACCEPTED, a cancel clears it, a restart or a cut leaves READY and the next apply reads from the start), trial, confirm, history, restore table; 27,558 power-cut runs (35,986 cuts, 35,986 restores, 0 invariant failures; 440 of the cuts are in the read-back, one before each poll of it; every run bounded: 20,000 steps and 8 restarts of the core, a run that reaches either counts as a failure); text 7,089 bytes on cortex_m4, deepest stack 820 bytes (offer); scenario 12 (a platform that cannot resume) through the capability bit of the slot table (the findings note c-01); row 13 of the restore table restarts once and then leaves the image to the platform (a bootloader that never reverts made the core restart for ever) |
-| 6 | The C host | done: calls, the procedure with the sink, `host_test` (98 runs, 0 disagreements); over UDP: `examples/` (two processes, a cut and a resume, a trial boot, a confirm, a revert) |
-| 7 | The C++ face | done: `cpp/` headers and `face_test` (the four scenarios, the same calls to the platform as the C updater) |
-| 8 | Kotlin interop | not started |
-| 9 | The ESP-IDF and Zephyr adaptors, the key table check | source only, NOT RUN: `adaptors/` (both syntax-checked, not linked or run; the key check runs under Bazel and CMake; see `adaptors/README.md`) |
-| 10 | Go and Rust | not started |
+| Part | Status |
+| --- | --- |
+| The manifest and the journal | Every case of `manifest.vec` (314) and `journal.vec` (271) passes |
+| The device core | Built. The power-cut suite cuts the power at every durable operation and finds no broken invariant |
+| The host in C | Built. An update, a killed host, a killed device, a confirm and a revert run between two programs over UDP |
+| The C++ face | Built. The same scenarios give the same calls as the C core |
+| Hosts in other languages | Kotlin, Swift, [Go](https://github.com/the-protobuf-project/runtime-go) and [Rust](https://github.com/the-protobuf-project/runtime-rs), each in the folder `updates` of its runtime |
+| The adaptors for ESP-IDF and Zephyr | Source only: syntax-checked, not linked or run ([README](adaptors/README.md)) |
+| A board | Not tried |

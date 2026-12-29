@@ -5,7 +5,7 @@
  * incremental SHA-256 over PSA. NOT RUN: this code never ran on a board. It was written from the headers of ESP-IDF 6.1.0 and from app_update/esp_ota_ops.c as they are
  * on the machine that wrote it; README.md has the table of the call behind each function and says what a syntax check covered.
  *
- * A trial boot needs CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE in the sdkconfig of the BOOTLOADER (plan.md, Q14, default n). The adaptor reads it from the sdkconfig of the
+ * A trial boot needs CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE in the sdkconfig of the BOOTLOADER (default n). The adaptor reads it from the sdkconfig of the
  * application, which is right only when the bootloader was built from the same one. Until that option is known to be on, build with TPP_UPDATES_ESP_TRIAL=0 (the default
  * when the option is off): the boot table then reports no trial boot and the device refuses every offer.
  *

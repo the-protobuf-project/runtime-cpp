@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-# The build check of plan.md WP9: a product's key table must hold no test key id. Reads each file that is given, finds every TPP_UPDATES_KEY( row (keys.h) also across
+# The build check of a key table: a product's key table must hold no test key id. Reads each file that is given, finds every TPP_UPDATES_KEY( row (keys.h) also across
 # lines, and fails when the id is 4294967280 (0xFFFFFFF0) or above, or is not a number written out. Prints one line per file and the status: 0 clean, 1 a test id or an
 # unreadable id, 2 a file that is not there or that has no row at all (an empty table is a mistake: a product without keys takes no update, but says so elsewhere).
 # Usage: check_keys.sh <file>...    The first line that fails is named with the file and the text of the id.

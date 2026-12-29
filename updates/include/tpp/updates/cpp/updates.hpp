@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file updates/include/tpp/updates/cpp/updates.hpp
- * The device core of the updates capability for C++: a handle over the C core, one member function for each function of core.h. It has no behaviour of its own (plan.md WP7): each
+ * The device core of the updates capability for C++: a handle over the C core, one member function for each function of core.h. It has no behaviour of its own: each
  * member calls the C function with the same arguments and gives back its result. The memory is the caller's; nothing is allocated; no exceptions. One thread of control.
  * @ingroup updates_api */
 #ifndef TPP_UPDATES_CPP_UPDATES_HPP_

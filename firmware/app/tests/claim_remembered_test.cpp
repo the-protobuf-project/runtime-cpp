@@ -100,7 +100,8 @@ TEST(ClaimRemembered, APowerCutAtEachStepOfTheResetNeverLeavesThemWithoutTheirOw
     Owned(false);
     std::optional<Device> d(std::in_place);
     sim::store_cut_after(cut);
-    EXPECT_EQ(d->claim.give_up(), !sim::store_cut());
+    const bool given = d->claim.give_up();  // before the next line looks at the store: a compiler may evaluate the arguments of a call in any order
+    EXPECT_EQ(given, !sim::store_cut());
     whole = !sim::store_cut();
     d.reset();
     sim::power_loss();

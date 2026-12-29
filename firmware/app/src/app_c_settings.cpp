@@ -13,7 +13,7 @@ static_assert(TPP_FW_SETTING_MAX_BYTES == SettingValue::kMaxBytes, "the C size o
 /// The value behind a C handle; kind None for a NULL or an empty handle.
 template <class H>
 SettingValue ValueOf(const H* h) {
-  return h != nullptr && h->settings != nullptr ? static_cast<Settings*>(h->settings)->value(h->number) : SettingValue{};
+  return h != nullptr && h->settings != nullptr ? static_cast<Settings*>(h->settings)->value(static_cast<std::int32_t>(h->number)) : SettingValue{};
 }
 
 }  // namespace
