@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "link/drivers/mqtt/net.h"
+#include "link/drivers/mqtt/src/net.h"
 #include "tpp/link/codes.h"
 
 #define REASON_PROTOCOL 0x82u

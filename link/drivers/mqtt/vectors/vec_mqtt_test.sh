@@ -4,7 +4,7 @@
 set -u
 runner=$1
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
-file=${TPP_MQTT_VECTORS:-$here/../../../../link/vectors/pending/mqtt.linkvec}
+file=${TPP_MQTT_VECTORS:-$here/../../../../../link/vectors/pending/mqtt.linkvec}
 if [ ! -f "$file" ]; then
   echo "NOTE: no mqtt.linkvec ($file): the rules were compared with nothing"
   [ "${TPP_LINK_REQUIRE:-0}" = 1 ] && exit 1

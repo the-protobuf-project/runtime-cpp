@@ -1,7 +1,7 @@
 // The MQTT driver over a scripted client port: a connection that ends, a takeover, the attempts, the options that are refused.
 #include <gtest/gtest.h>
 
-#include "link/drivers/mqtt/driver_rig.hpp"
+#include "link/drivers/mqtt/tests/driver_rig.hpp"
 
 namespace {
 

@@ -8,7 +8,7 @@ Three layers, as for the CAN binding.
 
 | Layer | Where | What it is |
 |---|---|---|
-| Rules | `link/drivers/mqtt/rules.[ch]` | Pure functions: the topic name, the parse of a topic name, the unit size U, the in-flight limit N. No state, no port. The 117 cases of `vectors/pending/mqtt.linkvec` run against them (`vec_run`, `vec_mqtt_test`). |
+| Rules | `link/drivers/mqtt/src/rules.[ch]` | Pure functions: the topic name, the parse of a topic name, the unit size U, the in-flight limit N. No state, no port. The 117 cases of `vectors/pending/mqtt.linkvec` run against them (`vec_run`, `vec_mqtt_test`). |
 | Driver | `link/drivers/mqtt` | The connection to the broker (`net`: the state of the connection, the hand-over ring, the in-flight count, the reconnection) and the links over it (one for a device, one per device for a host); both ends are `tpp_link_conn` like every driver. C ABI in `mqtt.h`, a C++ face in `mqtt.hpp`. |
 | Port | `link/platforms/stacks/mqtt/mqtt.h` | The MQTT client as a table of functions with `struct_size` and `abi_version` first (api.md 7.3, "an MQTT client with ..."): connect, subscribe, publish QoS 1, ack, next event, wait, wake, disconnect, close. |
 

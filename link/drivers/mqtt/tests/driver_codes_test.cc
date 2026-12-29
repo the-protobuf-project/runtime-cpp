@@ -2,7 +2,7 @@
 // does not allow (no SUBSCRIBE, DISCONNECT 0x00, told 0xA2), a SUBACK that refuses (DISCONNECT 0x00, told its own code), a unit size below 20 (DISCONNECT 0x00, told 0x95).
 #include <gtest/gtest.h>
 
-#include "link/drivers/mqtt/driver_rig.hpp"
+#include "link/drivers/mqtt/tests/driver_rig.hpp"
 
 namespace {
 

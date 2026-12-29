@@ -1,5 +1,5 @@
 // The MQTT driver against a real broker on 127.0.0.1: a session with publish, call and streams both ways, a cut leg, a restarted broker, a takeover. See mqtt_env.hpp.
-#include "link/drivers/mqtt/mqtt_env.hpp"
+#include "link/drivers/mqtt/broker/mqtt_env.hpp"
 
 namespace {
 

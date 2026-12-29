@@ -11,7 +11,7 @@
 #include <stdint.h>
 
 #include "link/drivers/conn/conn.h"
-#include "link/drivers/mqtt/rules.h"
+#include "link/drivers/mqtt/src/rules.h"
 #include "link/platforms/stacks/mqtt/mqtt.h"
 
 #ifdef __cplusplus

@@ -1,5 +1,5 @@
 /* The pure rules of the MQTT 5 binding; see rules.h. */
-#include "link/drivers/mqtt/rules.h"
+#include "link/drivers/mqtt/src/rules.h"
 
 #include <stddef.h>
 #include <string.h>

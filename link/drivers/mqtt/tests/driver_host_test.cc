@@ -1,7 +1,7 @@
 // The MQTT driver as a host over a scripted client port: the subscriptions, the links of several devices, the order of the PUBACKs across them.
 #include <gtest/gtest.h>
 
-#include "link/drivers/mqtt/driver_rig.hpp"
+#include "link/drivers/mqtt/tests/driver_rig.hpp"
 
 namespace {
 

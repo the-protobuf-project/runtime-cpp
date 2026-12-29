@@ -9,9 +9,9 @@
 
 #include <gtest/gtest.h>
 
-#include "link/drivers/mqtt/mqtt_host.hpp"
-#include "link/drivers/mqtt/mqtt_proc.hpp"
-#include "link/drivers/mqtt/mqtt_rig.hpp"
+#include "link/drivers/mqtt/broker/mqtt_host.hpp"
+#include "link/drivers/mqtt/broker/mqtt_proc.hpp"
+#include "link/drivers/mqtt/broker/mqtt_rig.hpp"
 
 namespace mqtt_test {
 

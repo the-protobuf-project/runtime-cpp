@@ -1,5 +1,5 @@
 // One host with several devices through a real broker on 127.0.0.1: a list of three, and a host without a list that starts a link for each device it hears.
-#include "link/drivers/mqtt/mqtt_env.hpp"
+#include "link/drivers/mqtt/broker/mqtt_env.hpp"
 
 namespace {
 

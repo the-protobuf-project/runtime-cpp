@@ -2,7 +2,7 @@
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_HOST_HPP_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_HOST_HPP_
 
-#include "link/drivers/mqtt/mqtt_rig.hpp"
+#include "link/drivers/mqtt/broker/mqtt_rig.hpp"
 
 namespace mqtt_test {
 

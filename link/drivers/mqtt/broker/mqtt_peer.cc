@@ -5,7 +5,7 @@
 #include <cstdlib>
 #include <string>
 
-#include "link/drivers/mqtt/mqtt_host.hpp"
+#include "link/drivers/mqtt/broker/mqtt_host.hpp"
 
 namespace {
 

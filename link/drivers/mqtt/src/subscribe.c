@@ -1,7 +1,7 @@
 /* The SUBSCRIBEs of a connection: the filters of 4.7 "Subscriptions"; see net.h. */
 #include <string.h>
 
-#include "link/drivers/mqtt/net.h"
+#include "link/drivers/mqtt/src/net.h"
 #include "tpp/link/codes.h"
 
 /* The filter of the i-th SUBSCRIBE into out: a device's to-device topic, a listed device's from-device topic, or the wildcard. Its length. */

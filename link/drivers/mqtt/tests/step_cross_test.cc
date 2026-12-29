@@ -5,7 +5,7 @@
 
 #include <vector>
 
-#include "link/drivers/mqtt/driver_rig.hpp"
+#include "link/drivers/mqtt/tests/driver_rig.hpp"
 
 namespace {
 

@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "link/drivers/mqtt/mqtt.h"
-#include "link/drivers/mqtt/mqtt_app.hpp"
+#include "link/drivers/mqtt/tests/mqtt_app.hpp"
 #include "link/platforms/stacks/mqtt/client/client.h"
 
 namespace mqtt_test {

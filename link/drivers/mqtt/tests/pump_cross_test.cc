@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
-#include "link/drivers/mqtt/fake_port.hpp"
+#include "link/drivers/mqtt/tests/fake_port.hpp"
 #include "link/drivers/mqtt/mqtt.hpp"
 
 namespace {

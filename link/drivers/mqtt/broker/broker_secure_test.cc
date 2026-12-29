@@ -4,7 +4,7 @@
 #include <cstring>
 #include <string>
 
-#include "link/drivers/mqtt/mqtt_env.hpp"
+#include "link/drivers/mqtt/broker/mqtt_env.hpp"
 #include "tpp/link/security.h"
 #if TPP_LINK_SECURITY && defined(TPP_MQTT_PROVIDER)
 #include "provider.h"

@@ -2,7 +2,7 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "link/drivers/mqtt/net.h"
+#include "link/drivers/mqtt/src/net.h"
 #include "tpp/link/codes.h"
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_mqtt_link *) <= TPP_LINK_CONN_SLOT_BYTES, "the pointer to the link of the MQTT driver fits the slot of a conn");

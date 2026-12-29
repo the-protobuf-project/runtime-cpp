@@ -6,9 +6,9 @@
 #include <string>
 #include <vector>
 
-#include "link/drivers/mqtt/fake_port.hpp"
+#include "link/drivers/mqtt/tests/fake_port.hpp"
 #include "link/drivers/mqtt/mqtt.h"
-#include "link/drivers/mqtt/mqtt_app.hpp"
+#include "link/drivers/mqtt/tests/mqtt_app.hpp"
 
 namespace mqtt_test {
 

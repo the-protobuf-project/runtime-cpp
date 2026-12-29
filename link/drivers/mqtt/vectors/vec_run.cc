@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include "link/drivers/mqtt/rules.h"
+#include "link/drivers/mqtt/src/rules.h"
 #include "tpp/link/codes.h"
 
 namespace {
