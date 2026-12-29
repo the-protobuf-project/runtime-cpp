@@ -44,7 +44,9 @@ option(TPP_WERROR "Treat warnings as errors" ${tpp_werror_default})
 # The warning set of tools/bazel/language.bzl.
 add_library(tpp_link_warnings INTERFACE)
 target_compile_options(tpp_link_warnings INTERFACE
-  -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+  -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+  # A designated initializer that leaves out optional fields is how the options are written (tools/bazel/language.bzl).
+  $<$<COMPILE_LANGUAGE:CXX>:-Wno-missing-field-initializers>)
 if(TPP_WERROR)
   target_compile_options(tpp_link_warnings INTERFACE -Werror)
 endif()
