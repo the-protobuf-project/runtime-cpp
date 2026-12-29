@@ -9,7 +9,7 @@
 
 #include "counter_hook.h"
 #include "fixed_crypto.h"
-#include "sec_harness.h"
+#include "link/tests/vectors/harness/sec_harness.h"
 
 namespace {
 
