@@ -41,4 +41,12 @@ if(TPP_BUILD_TESTS)
   add_test(NAME layers COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_layers.sh" "${CMAKE_CURRENT_SOURCE_DIR}") # rule 4: no include points up
   add_test(NAME layers_self_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_layers.sh" --self-test)
   add_test(NAME folder_size COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_folder_size.sh" "${CMAKE_CURRENT_SOURCE_DIR}") # rule 3: a warning, never a failure
+  # The API reference, with warnings as errors; without Doxygen the two tests are left out, with a note.
+  find_program(TPP_DOXYGEN doxygen)
+  if(TPP_DOXYGEN)
+    add_test(NAME doxygen COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_doxygen.sh" "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/docs")
+    add_test(NAME doxygen_self_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_doxygen.sh" --self-test "${CMAKE_CURRENT_SOURCE_DIR}")
+  else()
+    message(STATUS "No Doxygen: the tests doxygen and doxygen_self_test are left out")
+  endif()
 endif()

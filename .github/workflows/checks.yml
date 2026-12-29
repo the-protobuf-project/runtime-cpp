@@ -48,6 +48,10 @@ jobs:
         run: tools/check_layers.sh && tools/check_layers.sh --self-test
       - name: Folders of more than 15 files of code (a warning)
         run: tools/check_folder_size.sh
+      - name: The API reference, Doxygen with warnings as errors
+        run: |
+          sudo apt-get install -y --no-install-recommends doxygen
+          tools/check_doxygen.sh && tools/check_doxygen.sh --self-test
       - name: State size inside the 32-bit budget, with and without counters
         run: |
           for member in $(tools/members.sh); do

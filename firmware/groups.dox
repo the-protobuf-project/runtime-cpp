@@ -1,0 +1,62 @@
+/** @file firmware/groups.dox The Doxygen groups of firmware: one per module (docs/layout.md). Every file of a module names its group (the ingroup
+ * command of its file block); tools/check_doxygen.sh fails on a group that a file names and that is not defined here. */
+
+/** @defgroup fw Firmware
+ * The firmware library: parts, runner, settings and transport over Link and Updates. */
+/** @defgroup fw_api API
+ * The umbrella header tpp/firmware.hpp and the hw interface tpp/hw.h.
+ * @ingroup fw */
+/** @defgroup fw_common Common
+ * A callable kept in place and a posted record.
+ * @ingroup fw */
+/** @defgroup fw_parts Parts
+ * The parts on pins: LED, RGB LED, dimmer, button, analog sensor, the wiring table.
+ * @ingroup fw */
+/** @defgroup fw_health Health
+ * The life states, the retained block, the crash-loop rule, the fault counts, the log ring.
+ * @ingroup fw */
+/** @defgroup fw_pins Pins
+ * The pins that commands set up, their rules, the pins remembered over a restart.
+ * @ingroup fw */
+/** @defgroup fw_store Store
+ * Values that survive a restart, with a version, a length and a check value.
+ * @ingroup fw */
+/** @defgroup fw_core Core
+ * The runner: its one wait, the alarms, the hold times, the listener of a library service.
+ * @ingroup fw */
+/** @defgroup fw_claim Claim
+ * The claim of a device and the answer to the command claim.
+ * @ingroup fw */
+/** @defgroup fw_settings Settings
+ * The settings of a product, the write budget of the flash, the kept values.
+ * @ingroup fw */
+/** @defgroup fw_effects Effects
+ * Colours that change in time on the runner's alarms.
+ * @ingroup fw */
+/** @defgroup fw_transport Transport
+ * USB or Bluetooth, chosen by the device.
+ * @ingroup fw */
+/** @defgroup fw_app Application
+ * What every application base has in common, and the C interface.
+ * @ingroup fw */
+/** @defgroup fw_crypto Crypto
+ * Link's protection over Mbed TLS (PSA) and the random source of each chip.
+ * @ingroup fw */
+/** @defgroup fw_device Device service
+ * The standard tpp.firmware.v1.Device service.
+ * @ingroup fw */
+/** @defgroup fw_ctl Control client
+ * The command-line client of a service, for a computer.
+ * @ingroup fw */
+/** @defgroup fw_hw Hardware
+ * The hw implementations: a computer, ESP-IDF, Arduino.
+ * @ingroup fw */
+/** @defgroup fw_boards Boards
+ * What one board needs: the ESP-IDF component, the Arduino library.
+ * @ingroup fw */
+/** @defgroup fw_gateway Gateway
+ * link-host, the binding of a host.
+ * @ingroup fw */
+/** @defgroup fw_testing Testing
+ * What the tests of every module share.
+ * @ingroup fw */

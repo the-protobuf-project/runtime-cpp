@@ -95,6 +95,38 @@ sh_test(
     ],
 )
 
+# Doxygen on docs/Doxyfile with warnings as errors (Phase 2 of #33), on the real tree like layers_test; the pages go to the test's folder. Doxygen is not a Bazel
+# tool: a machine without it skips (CMake and the CI step require it).
+sh_test(
+    name = "doxygen_test",
+    srcs = ["check_doxygen.sh"],
+    args = ["$(rootpath //:MODULE.bazel)"],
+    data = ["//:MODULE.bazel"],
+    env = {"TPP_DOXYGEN_OPTIONAL": "1"},
+    tags = [
+        "checks",
+        "external",
+        "local",
+    ],
+)
+
+# The negative control: an undocumented parameter, an unknown group and an include/ left out of the Doxyfile each fail, in a copy.
+sh_test(
+    name = "doxygen_self_test",
+    srcs = ["check_doxygen.sh"],
+    args = [
+        "--self-test",
+        "$(rootpath //:MODULE.bazel)",
+    ],
+    data = ["//:MODULE.bazel"],
+    env = {"TPP_DOXYGEN_OPTIONAL": "1"},
+    tags = [
+        "checks",
+        "external",
+        "local",
+    ],
+)
+
 # Text, data and bss per object against the budgets of the member: bazel run //tools:size_report -- MEMBER --host.
 sh_binary(
     name = "size_report",
