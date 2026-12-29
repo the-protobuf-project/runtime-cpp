@@ -46,6 +46,8 @@ jobs:
         run: tools/check_members.sh
       - name: No include points up (link < updates < firmware, and the firmware modules in order)
         run: tools/check_layers.sh && tools/check_layers.sh --self-test
+      - name: Folders of more than 15 files of code (a warning)
+        run: tools/check_folder_size.sh
       - name: State size inside the 32-bit budget, with and without counters
         run: |
           for member in $(tools/members.sh); do
