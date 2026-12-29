@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The Bluetooth driver (peripheral role): the portable binding, a stub port, and with googletest the fake stack and the tests. Added from link/drivers/CMakeLists.txt.
 # A stack's own port (NimBLE, BTstack, Zephyr) is a library with the functions of port.h that a device's program links instead of the stub. The binding needs the
 # OS port and the board of the build, so a board without them builds none of this.

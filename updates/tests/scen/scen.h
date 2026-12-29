@@ -1,6 +1,8 @@
-/* The scenarios of the device tests (docs/updates/tests.md sections 3 and 5 to 6): one fake device, one core over it, an updater that does what tracking.md section 4 says
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/scen/scen.h The scenarios of the device tests (docs/updates/tests.md sections 3 and 5 to 6): one fake device, one core over it, an updater that does what tracking.md section 4 says
    (read the status, resume from the device's offset, apply, confirm), and the invariants of tests.md section 2. A restart throws the RAM of the core and of the fakes away; the
-   flash and the bootloader stay. Not shipped. */
+   flash and the bootloader stay. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_SCEN_H_
 #define TPP_UPDATES_TESTS_SCEN_H_
 

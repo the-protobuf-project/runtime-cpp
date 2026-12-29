@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # updates: the map
 
 The member `updates` (folder `updates/`, issue runtime-cpp#17) is the device side of firmware updates above Link, written in C. This file says what is built, how it is

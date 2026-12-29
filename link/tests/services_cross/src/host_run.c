@@ -1,4 +1,6 @@
-/* The loop of the C host of the cross test (host_run.h). */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/services_cross/src/host_run.c The loop of the C host of the cross test (host_run.h). @ingroup link_tests */
 #include "host_run.h"
 
 #include <inttypes.h>

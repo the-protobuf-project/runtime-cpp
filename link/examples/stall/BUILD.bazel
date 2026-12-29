@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The two programs of the measurement of link#22: the thermometer device and the thermometer app over MQTT, started by the Go harness of runtime-go (mqtt/stall_test.go) against a broker."""
 
 load("@rules_cc//cc:defs.bzl", "cc_binary")

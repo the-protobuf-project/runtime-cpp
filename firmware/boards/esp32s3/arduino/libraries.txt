@@ -1,10 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The Arduino libraries of a firmware for the ESP32-S3 with arduino-esp32 4.0.0: which files of this repository and of nanopb go where. The tool fw reads this file and
 # lays the libraries out; nothing here is a copy of code. The format: one item a line, "#" starts a comment, fields are separated by spaces, no quoting.
 #   library NAME | root runtime|nanopb | copy FROM TO | flag WORD | board KEY=VALUE | stack BYTES
 # FROM is relative to the root (a library starts with runtime), TO to the library's src/; FROM may end in /*.c, /*.cpp, /*.h or /*.hpp, and TO is then a folder.
 # Arduino finds a library by the header src/NAME.h, which the sketch includes first. fw writes an empty one where this file copies none.
 # The sources are those of link/platforms/boards/esp32s3/tpp_link/CMakeLists.txt and firmware/boards/esp32s3/tpp_firmware/CMakeLists.txt, with hw/arduino for the pins,
-# the watch, the ADC and the PWM. A source file that is new there needs a line here when no pattern takes it. firmware/tests/arduino/manifest.sh checks this file.
+# the watch, the ADC and the PWM. A source file that is new there needs a line here when no pattern takes it. firmware/hw/arduino/tests/manifest.sh checks this file.
 
 library tpp_link
 copy firmware/boards/esp32s3/arduino/tpp_link.h tpp_link.h
@@ -16,6 +18,28 @@ copy link/include/tpp/link/core/*.h tpp/link/core/
 copy link/include/tpp/link/cpp/*.hpp tpp/link/cpp/
 copy link/src/tpp/link/core/*.h tpp/link/core/
 copy link/src/tpp/link/core/*.c tpp/link/core/
+copy link/src/tpp/link/core/events/*.h tpp/link/core/events/
+copy link/src/tpp/link/core/events/*.c tpp/link/core/events/
+copy link/src/tpp/link/core/packet/*.h tpp/link/core/packet/
+copy link/src/tpp/link/core/packet/*.c tpp/link/core/packet/
+copy link/src/tpp/link/core/data/*.h tpp/link/core/data/
+copy link/src/tpp/link/core/data/*.c tpp/link/core/data/
+copy link/src/tpp/link/core/data/channel/*.h tpp/link/core/data/channel/
+copy link/src/tpp/link/core/data/channel/*.c tpp/link/core/data/channel/
+copy link/src/tpp/link/core/data/call/*.h tpp/link/core/data/call/
+copy link/src/tpp/link/core/data/call/*.c tpp/link/core/data/call/
+copy link/src/tpp/link/core/data/message/*.h tpp/link/core/data/message/
+copy link/src/tpp/link/core/data/message/*.c tpp/link/core/data/message/
+copy link/src/tpp/link/core/data/stream/*.h tpp/link/core/data/stream/
+copy link/src/tpp/link/core/data/stream/*.c tpp/link/core/data/stream/
+copy link/src/tpp/link/core/session/*.h tpp/link/core/session/
+copy link/src/tpp/link/core/session/*.c tpp/link/core/session/
+copy link/src/tpp/link/core/io/*.h tpp/link/core/io/
+copy link/src/tpp/link/core/io/*.c tpp/link/core/io/
+copy link/src/tpp/link/core/io/receive/*.h tpp/link/core/io/receive/
+copy link/src/tpp/link/core/io/receive/*.c tpp/link/core/io/receive/
+copy link/src/tpp/link/core/io/schedule/*.h tpp/link/core/io/schedule/
+copy link/src/tpp/link/core/io/schedule/*.c tpp/link/core/io/schedule/
 copy link/src/tpp/link/frame/*.h tpp/link/frame/
 copy link/src/tpp/link/frame/*.c tpp/link/frame/
 # Link's own protection: every source is empty unless TPP_LINK_SECURITY is 1, and no flag below sets it. Its headers are included by the core.
@@ -66,10 +90,34 @@ library tpp_firmware
 copy firmware/boards/esp32s3/arduino/tpp_firmware.h tpp_firmware.h
 copy firmware/include/tpp/*.h tpp/
 copy firmware/include/tpp/*.hpp tpp/
-copy firmware/include/tpp/firmware/*.h tpp/firmware/
-copy firmware/include/tpp/firmware/*.hpp tpp/firmware/
-copy firmware/src/*.hpp lib/
-copy firmware/src/*.cpp lib/
+# One line for each kind of file of each module (firmware/modules.cmake, and crypto's headers): the headers keep their folder, the sources all go to lib/ (no two share a name).
+copy firmware/common/include/tpp/firmware/common/*.hpp tpp/firmware/common/
+copy firmware/parts/include/tpp/firmware/parts/*.hpp tpp/firmware/parts/
+copy firmware/health/include/tpp/firmware/health/*.hpp tpp/firmware/health/
+copy firmware/pins/include/tpp/firmware/pins/*.hpp tpp/firmware/pins/
+copy firmware/store/include/tpp/firmware/store/*.hpp tpp/firmware/store/
+copy firmware/core/include/tpp/firmware/core/*.hpp tpp/firmware/core/
+copy firmware/claim/include/tpp/firmware/claim/*.hpp tpp/firmware/claim/
+copy firmware/settings/include/tpp/firmware/settings/*.h tpp/firmware/settings/
+copy firmware/settings/include/tpp/firmware/settings/*.hpp tpp/firmware/settings/
+copy firmware/effects/include/tpp/firmware/effects/*.hpp tpp/firmware/effects/
+copy firmware/transport/include/tpp/firmware/transport/*.hpp tpp/firmware/transport/
+copy firmware/app/include/tpp/firmware/app/*.h tpp/firmware/app/
+copy firmware/app/include/tpp/firmware/app/*.hpp tpp/firmware/app/
+copy firmware/crypto/include/tpp/firmware/crypto/*.h tpp/firmware/crypto/
+copy firmware/crypto/include/tpp/firmware/crypto/*.hpp tpp/firmware/crypto/
+copy firmware/parts/src/*.cpp lib/
+copy firmware/health/src/*.cpp lib/
+copy firmware/pins/src/*.hpp lib/
+copy firmware/pins/src/*.cpp lib/
+copy firmware/store/src/*.cpp lib/
+copy firmware/core/src/*.cpp lib/
+copy firmware/claim/src/*.cpp lib/
+copy firmware/settings/src/*.hpp lib/
+copy firmware/settings/src/*.cpp lib/
+copy firmware/effects/src/*.cpp lib/
+copy firmware/transport/src/*.cpp lib/
+copy firmware/app/src/*.cpp lib/
 # tpp/hw.h, hw_analog.h and hw_store.h: pins, watch, ADC and PWM over the Arduino API; the rest is the implementation for ESP-IDF, unchanged.
 copy firmware/hw/arduino/*.h hw/
 copy firmware/hw/arduino/*.cpp hw/

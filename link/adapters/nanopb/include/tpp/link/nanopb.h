@@ -1,5 +1,6 @@
-/**
- * @file nanopb.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/adapters/nanopb/include/tpp/link/nanopb.h
  * The tpp_link_codec of a message that nanopb's generator wrote: encode and decode over pb_encode and pb_decode, for C (and for the C++ header
  * nanopb.hpp, which uses the two functions below). Optional, and outside the core: nothing of the core, of link_typed.h or of the generated code includes it.
  * nanopb is not part of this repository (zlib licence, https://github.com/nanopb/nanopb); README.md of this folder says how a build is given its folder.
@@ -15,7 +16,7 @@
  *  - the compile-time check is TYPE_size >= MAX_SIZE: a struct that cannot hold every message the proto allows (an .options file that is too small) does
  *    not compile. Equal or larger passes; the check is about the struct, not the other way round.
  * A message with a callback field has no TYPE_size, so it does not compile either: no callbacks, no heap (PB_ENABLE_MALLOC is not used).
- */
+ * @ingroup link_nanopb */
 #ifndef TPP_LINK_NANOPB_H
 #define TPP_LINK_NANOPB_H
 

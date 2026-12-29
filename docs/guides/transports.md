@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Transports in C++
 
 Every driver has two factories, `Connect` and `Use`, and both return the same type: a `Connection` in C++ and a `tpp_link_conn` in C. Changing the wire changes one line.
@@ -102,7 +104,7 @@ On a computer the binding is a stub and answers `Unsupported`.
 
 ## CAN
 
-C only, over a port of your controller ([how to write one](../../link/platforms/README.md#the-can-ports)). The options and the identifiers are in [`can.h`](../../link/drivers/can/can.h). `tpp_link_can_fixed_ids` makes the 29-bit pair of the fixed form. The shape of a call:
+C only, over a port of your controller ([how to write one](../../link/platforms/ports.md#the-can-ports)). The options and the identifiers are in [`can.h`](../../link/drivers/can/can.h). `tpp_link_can_fixed_ids` makes the 29-bit pair of the fixed form. The shape of a call:
 
 ```cpp
 tpp_link_can_options opt = {};
@@ -139,4 +141,4 @@ A transport is a class with three functions, and an optional fourth:
 
 The session starts with the nonce of `Config::nonce`, used as it is. `pump` never makes one up: without a source, or with one that gives 0, it starts nothing, `nonce_status()` says `InvalidArgument` or `Io`, and `pump` asks again after 100 ms. The factories of the drivers hand in the nonce source of their board.
 
-[`OpsTransport`](../../link/drivers/conn/conn.hpp) is a complete transport. A minimal one without `connected()`, so that the application calls `up` and `down` itself, is the `Plain` struct of [`open_test.cc`](../../link/tests/cpp/open_test.cc). In C a transport is a `tpp_link_transport_ops` ([`transport.h`](../../link/include/tpp/link/transport.h)). The parts that a driver's factory is made of (`tpp_link_conn_begin`, `_bind`, `_finish`, `_fail`) are at the end of [`conn.h`](../../link/drivers/conn/conn.h).
+[`OpsTransport`](../../link/drivers/conn/conn.hpp) is a complete transport. A minimal one without `connected()`, so that the application calls `up` and `down` itself, is the `Plain` struct of [`open_test.cc`](../../link/tests/cpp/api/open_test.cc). In C a transport is a `tpp_link_transport_ops` ([`transport.h`](../../link/include/tpp/link/transport.h)). The parts that a driver's factory is made of (`tpp_link_conn_begin`, `_bind`, `_finish`, `_fail`) are at the end of [`conn.h`](../../link/drivers/conn/conn.h).

@@ -1,6 +1,8 @@
-// The codecs of the starter's messages over nanopb and the adapter: the bytes protoc writes for them (the vectors below are what protoc --encode wrote for the same messages
-// with every field set, and what the hand-written codec of earlier versions of the starter wrote too), the bytes of a message with zero fields and of a nested message that
-// is present or absent (proto3 in nanopb: the has_ flag), what is read and what is refused, and the bound of the proto. The vectors are literals: no second codec is compiled.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/starter/cpp/codec_test.cc The codecs of the starter's messages over nanopb and the adapter: the bytes protoc writes for them (the vectors below are what protoc --encode wrote for the same messages
+ * with every field set, and what the hand-written codec of earlier versions of the starter wrote too), the bytes of a message with zero fields and of a nested message that
+ * is present or absent (proto3 in nanopb: the has_ flag), what is read and what is refused, and the bound of the proto. The vectors are literals: no second codec is compiled. @ingroup link_examples */
 #include <array>
 #include <cstddef>
 #include <cstdint>

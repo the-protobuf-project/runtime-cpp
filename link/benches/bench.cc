@@ -1,4 +1,6 @@
-// The benchmark of one cell; see bench.h.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/benches/bench.cc The benchmark of one cell; see bench.h. @ingroup link_benches */
 #include "link/benches/bench.h"
 
 #include <algorithm>

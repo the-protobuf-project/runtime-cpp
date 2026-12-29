@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Test of check_keys.sh: a clean table passes; the first test id (4294967280), a hex test id, the last id, an id over two lines and a name each fail; a table of ids just
 # below the limit passes. Usage: check_keys_test.sh <path of check_keys.sh>
 CK="$1"

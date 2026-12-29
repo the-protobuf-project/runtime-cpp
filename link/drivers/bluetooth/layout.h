@@ -1,11 +1,12 @@
-/**
- * @file layout.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/bluetooth/layout.h
  * The parts of a Bluetooth port that need no Bluetooth stack (api.md section 7.1), written once for NimBLE, BTstack and Zephyr, so that a computer can test them:
  * the bytes of the advertising data and of the scan response with the 128-bit service UUID, the UUIDs in both byte orders, the arithmetic of the ATT MTU and
  * the unit size, the decoding of a Client Characteristic Configuration write, the cut of a write to what a record keeps, and the mapping of a stack's result
  * of a notification to the value of a TPP_BT_NOTIFIED record. Plain functions of their arguments: no state, no allocation, no call into a stack. What a stack
  * alone decides (which of its codes mean "no buffer now") is a table that its port gives to tpp_bt_notified.
- */
+ * @ingroup link_bluetooth */
 #ifndef TPP_LINK_DRIVERS_BLUETOOTH_LAYOUT_H_
 #define TPP_LINK_DRIVERS_BLUETOOTH_LAYOUT_H_
 
@@ -45,37 +46,37 @@ extern const uint8_t tpp_bt_uuid_from_device_be[TPP_BT_UUID_BYTES];
 /**
  * Writes the advertising data into out: the Flags structure (LE General Discoverable Mode, BR/EDR not supported: 0x06) and the Complete List of 128-bit
  * Service Class UUIDs with the service of Link, 21 bytes. Returns the number of bytes written.
- */
+ @param out receives the advertising data @return the bytes written */
 uint32_t tpp_bt_adv_data(uint8_t out[TPP_BT_ADV_MAX]);
 
 /**
  * Writes the scan response into out: the Complete Local Name structure for the len bytes of name. Returns the bytes written (len + 2), or 0 and
  * nothing written when name is NULL or len is 0 or above TPP_BT_NAME_MAX.
- */
+ @param name the local name @param len its length @param out receives the scan response @return the bytes written (len + 2), or 0 and nothing written when name is NULL or len is 0 or above TPP_BT_NAME_MAX */
 uint32_t tpp_bt_scan_response(const char *name, uint32_t len, uint8_t out[TPP_BT_ADV_MAX]);
 
-/** The ATT MTU to offer for a largest unit: max_unit + 3 (the header of a notification), at least 23 (the default MTU) and at most 517 (514 + 3). */
+/** The ATT MTU to offer for a largest unit: max_unit + 3 (the header of a notification), at least 23 (the default MTU) and at most 517 (514 + 3). @param max_unit the largest unit @return the ATT MTU to offer for a largest unit */
 uint16_t tpp_bt_preferred_mtu(uint32_t max_unit);
 
-/** The unit size for an ATT MTU: att_mtu - 3, at most max_unit, at least 20 (spec.md section 4.6). */
+/** The unit size for an ATT MTU: att_mtu - 3, at most max_unit, at least 20 (spec.md section 4.6). @param att_mtu the ATT MTU of the connection @param max_unit the largest unit @return the unit size for an ATT MTU */
 uint32_t tpp_bt_unit(uint32_t att_mtu, uint32_t max_unit);
 
 /**
  * Whether a write of size bytes to a Client Characteristic Configuration enables notifications: 0 for a size of 0, the first byte for one byte, the
  * little-endian value of the first two bytes for more; bit 0 is "notifications". Returns 1 or 0 (indications, bit 1, are not used by Link).
- */
+ @param value the bytes written @param size their count @return non-zero when the write enables notifications */
 uint32_t tpp_bt_notifications_on(const uint8_t *value, uint32_t size);
 
 /**
  * Splits a write of pktlen bytes for a record that keeps cap bytes at most: returns the len of the record (the true length, at most 65535, never cut) and sets
  * *copy to the bytes to copy (at most cap). A write longer than cap is posted with its true len, and the binding ends such a connection.
- */
+ @param pktlen the length of the write @param cap the most bytes the record keeps @param copy receives the bytes to copy @return the length to record */
 uint16_t tpp_bt_write_split(uint32_t pktlen, uint32_t cap, uint32_t *copy);
 
 /**
  * The value of a TPP_BT_NOTIFIED record for the result rc of a stack's call that starts a notification: 0 for 0; TPP_LINK_E_WOULD_BLOCK when rc is one
  * of the count codes of busy (the stack's codes for "no buffer now"); else TPP_LINK_E_IO. busy may be NULL when count is 0.
- */
+ @param rc the result of the stack's call @param busy the stack's codes that mean busy @param count their number @return the value of a TPP_BT_NOTIFIED record for the result rc of a stack's call that starts a notification */
 int32_t tpp_bt_notified(int32_t rc, const int32_t *busy, uint32_t count);
 
 #ifdef __cplusplus

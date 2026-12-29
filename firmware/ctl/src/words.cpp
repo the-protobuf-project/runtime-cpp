@@ -1,4 +1,6 @@
-// words.cpp: words, lines and the fields that they give.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/ctl/src/words.cpp words.cpp: words, lines and the fields that they give. @ingroup fw_ctl */
 #include <poll.h>
 #include <unistd.h>
 

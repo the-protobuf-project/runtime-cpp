@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The application: main.c, the device from the folder above (the sources that the computer build runs), the generated files and nanopb's that ../CMakeLists.txt copied
 # into the build directory, and the Wi-Fi bring-up of the UDP variant. The component of the board is tpp_link.
 get_filename_component(starter "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)

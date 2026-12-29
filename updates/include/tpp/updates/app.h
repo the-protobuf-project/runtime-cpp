@@ -1,8 +1,9 @@
-/**
- * @file app.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/include/tpp/updates/app.h
  * What the application supplies to the core besides the platform: the hooks (what "works" means, whether an update may start, what to do before a restart), the clock, and the
  * settings of the confirm (docs/updates/platform-app.md sections 1 and 3, states.md section 5). A hook never calls the core or Link; every table must outlive the core.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_APP_H_
 #define TPP_UPDATES_APP_H_
 
@@ -30,7 +31,7 @@ typedef enum tpp_updates_gate {
 
 /** What the application decides. Every member is required. */
 typedef struct tpp_updates_hooks {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to every function */
     /** Called at an offer, at the first chunk of an upload call and at apply. Returns a tpp_updates_gate and sets *retry_after_s (0 when unknown). Must not block for more than a few ms. */
     int32_t (*precheck)(void *user, uint32_t *retry_after_s);
@@ -60,7 +61,7 @@ typedef struct tpp_updates_confirm {
 
 /** The clock of the core. */
 typedef struct tpp_updates_clock_ops {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to every function */
     /** Milliseconds from a monotonic clock that starts at boot and never goes back. It may be the clock that is given to Link. It is not a wall clock; the device has none. After a deep sleep that loses the RAM it starts again, which is a restart. */
     uint64_t (*now_ms)(void *user);

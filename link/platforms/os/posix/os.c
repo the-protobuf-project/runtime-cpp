@@ -1,4 +1,6 @@
-/* The posix OS port: CLOCK_MONOTONIC and a self-pipe; see os.h and posix.h. It uses no call that QNX lacks. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/os/posix/os.c The posix OS port: CLOCK_MONOTONIC and a self-pipe; see os.h and posix.h. It uses no call that QNX lacks. @ingroup link_os */
 #define _POSIX_C_SOURCE 200809L /* clock_gettime, poll, fcntl: the file is built as strict C11. NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include <errno.h>
 #include <fcntl.h>

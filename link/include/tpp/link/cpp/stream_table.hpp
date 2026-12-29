@@ -1,9 +1,10 @@
-/**
- * @file stream_table.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/stream_table.hpp
  * StreamSlot and StreamTable: where the layer remembers the open streaming calls of one link (spec.md section 7.7). The C core hands an item to a
  * callback that only knows the call id, so the layer keeps, per call, who handles its items and how many it has taken but not yet consumed.
  * The slots are an array inside Link<Limits>, sized at compile time (sizes.hpp); no heap.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_STREAM_TABLE_HPP_
 #define TPP_LINK_CPP_STREAM_TABLE_HPP_
 
@@ -28,20 +29,20 @@ struct StreamSlot {
 /** The slots of a link, as a view on the array that Link<Limits> owns. */
 class StreamTable {
  public:
-  /** Uses the n slots at s. */
+  /** Uses the n slots at s. @param s the slots @param n the number of slots */
   void bind(StreamSlot* s, std::uint32_t n) { s_ = s, n_ = n; }
-  /** How many slots there are; 0 when this link does not stream. */
+  /** How many slots there are; 0 when this link does not stream. @return how many slots there are */
   std::uint32_t size() const { return n_; }
-  /** The slot at index i, i < size(). */
+  /** The slot at index i, i < size(). @param i the index @return the slot at index i, i < size() */
   StreamSlot& at(std::uint32_t i) { return s_[i]; }
-  /** The used slot of this call in the table of served calls (callee) or of issued calls, or null. */
+  /** The used slot of this call in the table of served calls (callee) or of issued calls, or null. @param callee true for the table of served calls, false for issued calls @param call_id the call @return the used slot of this call in the table of served calls (callee) or of issued calls, or null */
   StreamSlot* find(bool callee, std::uint32_t call_id) {
     for (std::uint32_t i = 0; i < n_; ++i) {
       if (s_[i].used && s_[i].callee == callee && s_[i].call_id == call_id) return &s_[i];
     }
     return nullptr;
   }
-  /** A free slot, cleared and marked used for this call (0: not known yet), or null when all are used. */
+  /** A free slot, cleared and marked used for this call (0: not known yet), or null when all are used. @param callee true for the table of served calls, false for issued calls @param call_id the call, 0 when not known yet @return a free slot, cleared and marked used for this call */
   StreamSlot* take(bool callee, std::uint32_t call_id) {
     for (std::uint32_t i = 0; i < n_; ++i) {
       if (!s_[i].used) {
@@ -51,15 +52,15 @@ class StreamTable {
     }
     return nullptr;
   }
-  /** Marks the slot of this call, if there is one, as blocked: a send of its reply stream was refused (StreamSlot::blocked). */
+  /** Marks the slot of this call, if there is one, as blocked: a send of its reply stream was refused (StreamSlot::blocked). @param callee true for the table of served calls, false for issued calls @param call_id the call */
   void mark_blocked(bool callee, std::uint32_t call_id) {
     if (StreamSlot* s = find(callee, call_id)) s->blocked = true;
   }
-  /** Frees the slot of this call, if there is one. */
+  /** Frees the slot of this call, if there is one. @param callee true for the table of served calls, false for issued calls @param call_id the call */
   void release(bool callee, std::uint32_t call_id) {
     if (StreamSlot* s = find(callee, call_id)) s->used = false;
   }
-  /** Frees every slot of the callee table or of the caller table. */
+  /** Frees every slot of the callee table or of the caller table. @param callee true for the table of served calls, false for issued calls */
   void release_all(bool callee) {
     for (std::uint32_t i = 0; i < n_; ++i) {
       if (s_[i].callee == callee) s_[i].used = false;
@@ -75,13 +76,13 @@ class StreamTable {
 template <std::size_t N>
 struct StreamSlots {
   StreamSlot v[N]{};                         ///< The slots.
-  StreamSlot* data() { return v; }           ///< The first.
+  StreamSlot* data() { return v; }           ///< The first. @return the first slot of the storage
 };
 
 /** No slots: an empty member, which takes no bytes in a Link. */
 template <>
 struct StreamSlots<0> {
-  StreamSlot* data() { return nullptr; }     ///< None.
+  StreamSlot* data() { return nullptr; }     ///< None. @return null
 };
 
 }  // namespace tpp::link

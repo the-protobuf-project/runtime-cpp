@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The host form of a fuzz target: the standalone driver (library, binary) and its test."""
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
@@ -20,14 +22,14 @@ def fuzz_driver(name, fuzz_src, deps, define = None, iterations = 20000, needs =
         name: Target stem (packet, stream, reassembly).
         fuzz_src: The file with LLVMFuzzerTestOneInput.
         deps: Libraries of the target (the inputs and the checks).
-        define: Preprocessor definition that selects the target in driver.cc, or None for the packet target.
+        define: Preprocessor definition that selects the target in common/driver.cc, or None for the packet target.
         iterations: Iterations of the test.
         needs: Build options of //link that the test needs (needs_features); with one off the test is skipped.
     """
     cc_library(
         name = name + "_driver_lib",
         testonly = True,
-        srcs = ["driver.cc", fuzz_src],
+        srcs = ["common/driver.cc", fuzz_src],
         cxxopts = CXX_OPTS,
         linkopts = _DL,
         local_defines = [define] if define else [],

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when the tests that need nanopb would be skipped: without TPP_NANOPB_DIR (link/adapters/nanopb/nanopb.bzl) the adapter's package holds
 # only skipped_test, and CI would go green without running the adapter, the starter's codecs and their tests.
 # How: it asks Bazel, with the flags of .bazelrc and user.bazelrc, which targets the package link/adapters/nanopb has. A query only loads the

@@ -1,10 +1,11 @@
-/**
- * @file device.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/thermometer/device.hpp
  * The application of the thermometer device, the same source on a computer and on a board: it serves SetInterval, publishes a reading with an
  * acknowledgement every interval, and runs the loop of api.md section 7.1 (pump, then wait until the time that pump gave back) over a Connection.
  * It knows no transport, no operating system and no board: the Connection comes from a factory in the program's main, and the only call into the
  * platform layer is the clock, tpp_os_now_ms.
- */
+ * @ingroup link_examples */
 #ifndef TPP_LINK_EXAMPLES_THERMOMETER_DEVICE_HPP_
 #define TPP_LINK_EXAMPLES_THERMOMETER_DEVICE_HPP_
 

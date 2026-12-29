@@ -1,17 +1,18 @@
-/**
- * @file sec.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/security/sec.h
  * Link's own protection as the rest of the core sees it (docs/security.md): the helpers that every module may call, and the calls of the security library
  * (spec.md sections 3.7, 8.6 and 10). A build without TPP_LINK_SECURITY sees only tpp_link_sec_required, which is the constant 0, so every hook folds away.
  * The security library depends on the data layer (it queues the SECURE messages), events and packets; the session and the io layer call it and queue the SETUP.
  * WARNING: independent review needed (spec.md section 10).
- */
+ * @ingroup link_security */
 #ifndef TPP_LINK_SECURITY_SEC_H_
 #define TPP_LINK_SECURITY_SEC_H_
 
 #include <stdint.h>
 
 #include "tpp/link.h"
-#include "tpp/link/core/packet.h"
+#include "tpp/link/core/packet/packet.h"
 #include "tpp/link/core/state.h"
 
 #if TPP_LINK_SECURITY

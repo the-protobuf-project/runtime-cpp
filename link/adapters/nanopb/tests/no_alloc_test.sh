@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The nanopb library of the adapter references no allocation function (PB_ENABLE_MALLOC is not set): the same test as tools/check_no_alloc.sh, on the
 # archives given as arguments (set NM to use a cross nm).
 set -u

@@ -1,6 +1,8 @@
-/* The repeated offer (service.md section 5, messages.md section 1): the same attempt_id with the same manifest is a repeat whatever state the first attempt reached, answered
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/scen/offer_test.c The repeated offer (service.md section 5, messages.md section 1): the same attempt_id with the same manifest is a repeat whatever state the first attempt reached, answered
    ALREADY_ACCEPTED with the state it has now before the precheck and the checks of the manifest, and nothing starts; the same id with another manifest is ALREADY_EXISTS; a new
-   attempt_id runs an image again, a rolled-back one for example. The latest attempt and one of the history (older, compared by the digest, the size and the versions). */
+   attempt_id runs an image again, a rolled-back one for example. The latest attempt and one of the history (older, compared by the digest, the size and the versions). @ingroup updates_tests */
 #include <string.h>
 
 #include "updates/tests/check.h"

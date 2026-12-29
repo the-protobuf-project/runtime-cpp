@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Mixed-language test of generated services
 
 A C program and a Kotlin program, both from the generated files of one case of protoc-gen-link, talk over UDP on 127.0.0.1, in both directions: a C device
@@ -38,7 +40,7 @@ the device program is `DeviceProgram.kt` in Kotlin and `thermo_dev.c` in C, the 
 ## Run
 
 ```sh
-link/tests/interop/build_kotlin_jars.sh   # builds the four jars (and the other Kotlin jars) in ../runtime-kotlin, copies them to .kotlin-jars with a stamp each
+link/tests/interop/scripts/build_kotlin_jars.sh   # builds the four jars (and the other Kotlin jars) in ../runtime-kotlin, copies them to .kotlin-jars with a stamp each
 bazelisk test //link/tests/services_cross/...
 ```
 

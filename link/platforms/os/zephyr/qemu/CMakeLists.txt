@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The QEMU test of the Zephyr OS port (link/platforms/os/zephyr/os.c) and of the hand-over queue, for the board qemu_cortex_m3 (a Cortex-M3, machine lm3s6965evb).
 # run.sh configures, builds and runs it; the module of Link is named below, the two lines that an application adds (see link/platforms/zephyr/zephyr/module.yml).
 cmake_minimum_required(VERSION 3.20.0)

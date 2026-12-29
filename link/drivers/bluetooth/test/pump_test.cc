@@ -1,6 +1,8 @@
-// Connection::pump over the Bluetooth binding with a unit of the central arriving before each events call of one pump (api.md section 7.1, link#22): the events hook
-// gives no event while a unit is first in the queue and keeps it in its hand-over, so the last call of a pump must not be an events call, or the unit waits for the next
-// timer. The wait of the binding already returns at once for a unit in hand (tpp_bt_ready); the pump after the last events call is what this test needs.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/bluetooth/test/pump_test.cc Connection::pump over the Bluetooth binding with a unit of the central arriving before each events call of one pump (api.md section 7.1, link#22): the events hook
+ * gives no event while a unit is first in the queue and keeps it in its hand-over, so the last call of a pump must not be an events call, or the unit waits for the next
+ * timer. The wait of the binding already returns at once for a unit in hand (tpp_bt_ready); the pump after the last events call is what this test needs. @ingroup link_bluetooth */
 #include <cstdint>
 #include <cstring>
 

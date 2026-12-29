@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Interop tests
 
 The orchestrator (`interop`) drives two peers through the `linkpeer 1` protocol (`docs/interop.md` of the link repository). The peer is
@@ -11,7 +13,7 @@ The jars are built by the other repository and are no input of Bazel. One comman
 a digest of the Kotlin sources it was built from, with one SHA-256 line for each source file.
 
 ```sh
-link/tests/interop/build_kotlin_jars.sh
+link/tests/interop/scripts/build_kotlin_jars.sh
 ```
 
 `run_cross.sh` finds the jar at `TPP_KOTLIN_PEER_JAR`, or at `.kotlin-jars/peer_deploy.jar`, and the tests that use it are tagged `external`, so Bazel never caches their result.

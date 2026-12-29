@@ -1,5 +1,7 @@
-// Two real links of the C core on a wire in memory, for the tests of a clock that jumps forward (forward_jump_test.cc): each side has its own clock, the wire can be
-// cut, and a side can sleep (its clock jumps in one step, as after a tickless idle or a light sleep) while the other one runs on its timers. api.md section 7.1.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/session/jump_rig.h Two real links of the C core on a wire in memory, for the tests of a clock that jumps forward (forward_jump_test.cc): each side has its own clock, the wire can be
+ * cut, and a side can sleep (its clock jumps in one step, as after a tickless idle or a light sleep) while the other one runs on its timers. api.md section 7.1. @ingroup link_tests */
 #ifndef TPP_TESTS_SESSION_JUMP_RIG_H_
 #define TPP_TESTS_SESSION_JUMP_RIG_H_
 

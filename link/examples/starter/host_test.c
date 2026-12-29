@@ -1,7 +1,9 @@
-/* The host of the computer test: a C program with the generated files of the case starter_host. It opens a session with the device of the starter over UDP on
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/starter/host_test.c The host of the computer test: a C program with the generated files of the case starter_host. It opens a session with the device of the starter over UDP on
    127.0.0.1 and runs the phases of host_phases.c: readings, ConfigureReporting, ReplayReadings (in order, refused, cancelled, past its deadline).
    With -case bounds it runs the case of the starter README instead (host_bounds.c): the session, then twelve steps over the limits of the contract.
-   Usage: starter_host_test [-case bounds] LOCAL_PORT REMOTE_PORT.   Exit code: 0 every check passed; 1 a check failed or a time ran out; 2 usage; 4 the port is taken. */
+   Usage: starter_host_test [-case bounds] LOCAL_PORT REMOTE_PORT.   Exit code: 0 every check passed; 1 a check failed or a time ran out; 2 usage; 4 the port is taken. @ingroup link_examples */
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>

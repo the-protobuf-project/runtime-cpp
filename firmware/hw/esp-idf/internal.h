@@ -1,8 +1,9 @@
-/**
- * @file internal.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/esp-idf/internal.h
  * What the files of the ESP-IDF hw implementation share with each other: the pin numbers of the chip, the mode that a pin was set up in, the end of a pin
  * watch, and the source of the random numbers. It is not an interface of the library: only the files of hw/esp-idf include it, and no framework header is included here, so it compiles as plain C11.
- */
+ * @ingroup fw_hw */
 #ifndef TPP_HW_ESP_IDF_INTERNAL_H_
 #define TPP_HW_ESP_IDF_INTERNAL_H_
 

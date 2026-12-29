@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the channel layer of the Link core (spec.md sections 5.1 to 5.4 and 6.1 to 6.8): sequence rules, admission, reassembly, ACKs, timers.
 
 They link a fake message layer (fake_messages.cc) in place of messages.c, so that publishes can be sent and received.
@@ -14,7 +16,7 @@ package(default_visibility = ["//visibility:private"])
             name + ".cc",
             "fake_messages.cc",
             "fake_messages.h",
-        ],
+        ] + (["timer_rig.h"] if name == "timer_test" else []),
         deps = [
             "//link",
             "//link:data",

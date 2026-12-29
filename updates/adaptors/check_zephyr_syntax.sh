@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Syntax check of the Zephyr adaptor: arm-zephyr-eabi-gcc -fsyntax-only -Wall -Wextra for Cortex-M4 against the REAL headers of the Zephyr tree for mcuboot.h, flash_img.h,
 # flash_map.h, kvss/nvs.h, drivers/hwinfo.h, sys/reboot.h and psa/crypto.h. The tree has no generated files (autoconf.h, devicetree, syscalls), so a hand-made autoconf.h and
 # small stand-ins for zephyr/kernel.h, device.h, devicetree.h, drivers/flash.h and the generated syscall wrappers are made in a temporary folder: what they stand in for

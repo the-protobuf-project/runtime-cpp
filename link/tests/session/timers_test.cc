@@ -1,12 +1,14 @@
-// Timers, ack policy, busy delay and event helpers (spec.md sections 6.5, 7.3, 8.6, 14.1) as far as the core modules reach them.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/session/timers_test.cc Timers, ack policy, busy delay and event helpers (spec.md sections 6.5, 7.3, 8.6, 14.1) as far as the core modules reach them. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
 #include "link/tests/session/rig.h"
-#include "tpp/link/core/events.h"
-#include "tpp/link/core/hello.h"
+#include "tpp/link/core/events/events.h"
+#include "tpp/link/core/session/hello.h"
 #include "tpp/link/core/state.h"
-#include "tpp/link/core/timers.h"
+#include "tpp/link/core/io/schedule/timers.h"
 
 namespace {
 

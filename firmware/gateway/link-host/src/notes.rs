@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 //! What Link's callbacks write down for the owner of the line. They only push to a list: nothing of the program runs inside Link.
 #![allow(unsafe_code)]
 use std::cell::RefCell;

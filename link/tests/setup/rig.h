@@ -1,5 +1,7 @@
-// A rig for the channel and setup tests: one link with a clock, recorded events and results, hex packet helpers, and the handshake of
-// the vectors (names=3, schema BCA9AFE5, one codec, a BLE binding with 20-byte units) so that a test starts at ESTABLISHED or OPEN.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/setup/rig.h A rig for the channel and setup tests: one link with a clock, recorded events and results, hex packet helpers, and the handshake of
+ * the vectors (names=3, schema BCA9AFE5, one codec, a BLE binding with 20-byte units) so that a test starts at ESTABLISHED or OPEN. @ingroup link_tests */
 #ifndef TPP_TESTS_SETUP_RIG_H_
 #define TPP_TESTS_SETUP_RIG_H_
 

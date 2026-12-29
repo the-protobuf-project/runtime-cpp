@@ -1,5 +1,7 @@
-// The wake of the Bluetooth binding (api.md section 7.2): tpp_link_conn_wake wakes the signal that tpp_bt_post wakes, so the wait that sleeps ends, and one that comes next
-// returns at once; the cases are those every transport passes (conn/wake_cases.h), over the fake stack.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/bluetooth/test/wake_test.cc The wake of the Bluetooth binding (api.md section 7.2): tpp_link_conn_wake wakes the signal that tpp_bt_post wakes, so the wait that sleeps ends, and one that comes next
+ * returns at once; the cases are those every transport passes (conn/wake_cases.h), over the fake stack. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/rig.h"
 #include "link/drivers/conn/wake_cases.h"
 

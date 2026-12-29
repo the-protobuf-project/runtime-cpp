@@ -1,4 +1,6 @@
-/* The parts of a Bluetooth port that need no stack; see layout.h. Bytes follow the Bluetooth Core Specification 5.4, Vol 3, Part C, section 11 (Advertising and Scan Response Data format). */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/bluetooth/layout.c The parts of a Bluetooth port that need no stack; see layout.h. Bytes follow the Bluetooth Core Specification 5.4, Vol 3, Part C, section 11 (Advertising and Scan Response Data format). @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/layout.h"
 
 #include <stddef.h>

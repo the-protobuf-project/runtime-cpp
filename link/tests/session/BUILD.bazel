@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the receive pipeline, the handshake, the send scheduler and the timers of the Link core (spec.md sections 3.5, 4, 8)."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The case bounds of the starter README, the host in C against a device of this repository (run_starter_bounds.sh)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

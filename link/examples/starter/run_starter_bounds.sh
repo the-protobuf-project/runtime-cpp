@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The case bounds of the starter README for the host in C (starter_host_test) against a device of this repository (C or C++), over UDP on 127.0.0.1 on ports that
 # run_starter_cross_common.sh chooses. The same script and checks run the Go host through run_starter_go_cross.sh (the second argument bounds).
 # Usage: run_starter_bounds.sh DEVICE HOST

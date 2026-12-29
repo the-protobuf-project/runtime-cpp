@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Two links made by the factories of udp, serial and memory (api.md section 1.4): one test body, three transports."""
 
 load("//tools/bazel:defs.bzl", "tpp_cc_test")

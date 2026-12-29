@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.16)
 # The starter device in C++ on an ESP32-S3: the device of ../device.hpp (the source that the computer build runs too) over the Link component of the board, which these lines add
 # before project(). It compiles and links; it has never run on a device (no board was flashed). The generated headers are copies of the golden files of the plugin

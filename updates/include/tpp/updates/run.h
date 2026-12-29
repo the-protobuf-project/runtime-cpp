@@ -1,10 +1,11 @@
-/**
- * @file run.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/include/tpp/updates/run.h
  * The update procedure of the host, above the calls of host.h: tracking.md section 4 as code. Every pass of the loop begins with the two reads of the device (the status, and the
  * history when the latest attempt is not the updater's), then does the one step that the device's state asks for: offer, upload from the offset THE DEVICE reports, apply, confirm,
  * revert. A step that lost its answer is simply done again after the next read (service.md section 5), so a lost request, a lost reply, a session cut at any unit and a restart of
  * the device all lead to the same end. Every change of the record of the attempt goes to the sink of the application (tracking.md section 2). The first code has no store of its own.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_RUN_H_
 #define TPP_UPDATES_RUN_H_
 
@@ -72,14 +73,14 @@ typedef struct tpp_updates_link_error {
 
 /** The record that the host keeps of one attempt and gives to the sink at each change (tracking.md section 2). */
 typedef struct tpp_updates_attempt {
-    uint32_t attempt_id, release_id;                         /**< the attempt, and the release of the updater's catalog it came from */
-    uint32_t state, reason;                                  /**< the latest state and reason read from the device (tpp_updates_state, tpp_updates_reason) */
-    uint32_t offset, size;                                   /**< the device's offset at the latest read, and the size of the image */
-    tpp_updates_version from_version, to_version, running;   /**< the version at the start, the offered one, the one that ran at the latest read */
-    uint32_t bytes_sent, segments, resends;                  /**< bytes given to UploadImage, calls of UploadImage, bytes sent that the device already had */
-    uint32_t outcome, outcome_reason;                        /**< a tpp_updates_outcome (NONE while the run goes on) and the reason that goes with it */
+    /** @{ */ uint32_t attempt_id, release_id;                         /**< the attempt, and the release of the updater's catalog it came from */ /** @} */
+    /** @{ */ uint32_t state, reason;                                  /**< the latest state and reason read from the device (tpp_updates_state, tpp_updates_reason) */ /** @} */
+    /** @{ */ uint32_t offset, size;                                   /**< the device's offset at the latest read, and the size of the image */ /** @} */
+    /** @{ */ tpp_updates_version from_version, to_version, running;   /**< the version at the start, the offered one, the one that ran at the latest read */ /** @} */
+    /** @{ */ uint32_t bytes_sent, segments, resends;                  /**< bytes given to UploadImage, calls of UploadImage, bytes sent that the device already had */ /** @} */
+    /** @{ */ uint32_t outcome, outcome_reason;                        /**< a tpp_updates_outcome (NONE while the run goes on) and the reason that goes with it */ /** @} */
     uint32_t reserved;                                       /**< zero; keeps the count of uint32_t members even (no padding on 64 bits) */
-    uint64_t planned_ms, offered_ms, first_byte_ms, last_byte_ms, verified_ms, applied_ms, trial_ms, ended_ms, last_event_ms; /**< times of the clock of the record; 0: not yet */
+    /** @{ */ uint64_t planned_ms, offered_ms, first_byte_ms, last_byte_ms, verified_ms, applied_ms, trial_ms, ended_ms, last_event_ms; /**< times of the clock of the record; 0: not yet */ /** @} */
     tpp_updates_link_error errors[TPP_UPDATES_RECORD_ERRORS]; /**< the latest link errors, oldest first once full */
     uint32_t error_count;                                    /**< errors seen in all, also those that no longer fit */
     uint32_t calls;                                          /**< calls made in all */
@@ -90,8 +91,8 @@ typedef void (*tpp_updates_sink)(void *user, const tpp_updates_attempt *rec);
 
 /** What a run is asked to do. Zero the struct, set struct_size and abi_version, and the fields below; a zero limit takes the default. */
 typedef struct tpp_updates_run {
-    uint32_t struct_size, abi_version;  /**< sizeof and TPP_UPDATES_ABI_VERSION */
-    uint32_t attempt_id, release_id;    /**< the attempt (not 0) and the release of the catalog it comes from */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
+    /** @{ */ uint32_t attempt_id, release_id;    /**< the attempt (not 0) and the release of the catalog it comes from */ /** @} */
     const uint8_t *body;                /**< the 108-byte manifest body */
     const uint8_t *signature;           /**< the 64-byte signature */
     uint32_t key_id;                    /**< the key of the device's table */
@@ -108,7 +109,7 @@ typedef struct tpp_updates_run {
     uint64_t (*wall_ms)(void *user);    /**< NULL, or the wall clock in UTC milliseconds for the times of the record (the clock of the io otherwise) */
 } tpp_updates_run;
 
-/** Runs the procedure until the attempt has an outcome (rec->outcome, not NONE). OK; INVALID_ARGUMENT for a bad run. Blocks, stepping the io of the host. */
+/** Runs the procedure until the attempt has an outcome (rec->outcome, not NONE). OK; INVALID_ARGUMENT for a bad run. Blocks, stepping the io of the host. @param h the host @param run the run @param rec receives the record of the attempt @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_host_run(tpp_updates_host *h, const tpp_updates_run *run, tpp_updates_attempt *rec);
 
 #ifdef __cplusplus

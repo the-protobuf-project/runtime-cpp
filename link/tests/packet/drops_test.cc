@@ -1,4 +1,6 @@
-// Every drop reason of spec.md section 3.6 that the parser names, and the order of section 3.5 steps 2 and 5.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/packet/drops_test.cc Every drop reason of spec.md section 3.6 that the parser names, and the order of section 3.5 steps 2 and 5. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

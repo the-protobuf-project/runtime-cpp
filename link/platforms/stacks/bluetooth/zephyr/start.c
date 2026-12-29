@@ -1,4 +1,6 @@
-/* Connect only: start the host and advertise, and stop. A port that is only bound (Use) never calls these: the application owns the host and its advertising. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/bluetooth/zephyr/start.c Connect only: start the host and advertise, and stop. A port that is only bound (Use) never calls these: the application owns the host and its advertising. @ingroup link_stacks */
 #include <errno.h>
 #include <string.h>
 

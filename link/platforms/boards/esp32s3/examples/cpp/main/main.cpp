@@ -1,6 +1,8 @@
-// The esp32s3 board, C++: udp::Connect and serial::Connect, and the application loop of api.md section 7.1 (pump, then wait until the time pump gave back).
-// It is a build test: it compiles and links for the ESP32-S3 and has never run on a device. The UDP link runs in app_main, the serial link in a task of its own,
-// because a link belongs to the task that waits for it. The memory is static and constant-initialised; Link allocates nothing.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/boards/esp32s3/examples/cpp/main/main.cpp The esp32s3 board, C++: udp::Connect and serial::Connect, and the application loop of api.md section 7.1 (pump, then wait until the time pump gave back).
+ * It is a build test: it compiles and links for the ESP32-S3 and has never run on a device. The UDP link runs in app_main, the serial link in a task of its own,
+ * because a link belongs to the task that waits for it. The memory is static and constant-initialised; Link allocates nothing. @ingroup link_boards */
 #include <cstdint>
 #include <cstdio>
 

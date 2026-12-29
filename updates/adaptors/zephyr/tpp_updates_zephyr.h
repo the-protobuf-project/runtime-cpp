@@ -1,5 +1,6 @@
-/**
- * @file tpp_updates_zephyr.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/adaptors/zephyr/tpp_updates_zephyr.h
  * The platform of the updates capability on Zephyr with MCUboot: the boot, slot, store and clock tables of the core over mcuboot.h, flash_img.h, flash_map.h and NVS, and
  * the incremental SHA-256 over PSA Crypto. NOT RUN: this code never ran on a board or in QEMU. It was written from the headers of the Zephyr tree on the machine that wrote
  * it (include/zephyr/dfu/mcuboot.h, dfu/flash_img.h, storage/flash_map.h, fs/nvs.h, drivers/hwinfo.h); MCUboot itself is not on that machine, so what it does at boot is from
@@ -12,7 +13,7 @@
  *
  * The signature check is the application's: fill verify, equal and sig_algs of the crypto table yourself, and call tpp_updates_zephyr_sha256 for the SHA-256 members. No key is
  * created or stored here, and no test key may be in a product's key table (keys.h, check_keys.sh).
- */
+ * @ingroup updates_adaptors */
 #ifndef TPP_UPDATES_ZEPHYR_H_
 #define TPP_UPDATES_ZEPHYR_H_
 

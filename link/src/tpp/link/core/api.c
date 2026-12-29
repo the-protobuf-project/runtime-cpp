@@ -1,7 +1,8 @@
-/**
- * @file api.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/core/api.c
  * Implemented public entry points: version, sizes, init, deinit and the three inspection functions.
- */
+ * @ingroup link_core */
 #include <stddef.h>
 
 #include "tpp/link.h"

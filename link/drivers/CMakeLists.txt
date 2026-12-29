@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The transports: memory (a pair in one process), udp and serial (a pty) for a computer, and what they share (the pump, the conn that the
 # factories fill, the hand-over queue). Each driver library holds its factories (connect.c). Added from link/CMakeLists.txt after link/platforms. The libraries see only the
 # public headers; the tests need googletest (the minigtest stand-in lacks some macros they use), so without it only the libraries are built.
@@ -14,7 +16,7 @@ tpp_link_driver(tpp_link_shared SOURCES shared/pump.c DEPS tpp_link)
 tpp_link_driver(tpp_link_conn SOURCES conn/conn.c conn/hooks.c conn/step.c DEPS tpp_link_shared tpp_link)
 tpp_link_driver(tpp_link_handover SOURCES shared/handover.c) # no OS: a queue in caller memory, many producers, one consumer
 # On a CPU without lock-free 32-bit atomics (Cortex-M0 and M0+, RISC-V without A) shared/critical.h chooses the lock variant of this source by itself and the program must link
-# the platform's tpp_link_critical_enter and _leave (link/platforms/README.md); nothing else of this file changes.
+# the platform's tpp_link_critical_enter and _leave (link/platforms/ports.md); nothing else of this file changes.
 add_library(tpp::link_conn ALIAS tpp_link_conn)
 if(TARGET tpp_link_board)
   tpp_link_driver(tpp_link_memory SOURCES memory/pair.c memory/queue.c memory/wait.c memory/connect.c DEPS tpp_link_conn tpp_link_board tpp_link_os)

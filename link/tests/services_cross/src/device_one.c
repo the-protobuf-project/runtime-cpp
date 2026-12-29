@@ -1,6 +1,8 @@
-/* The C device of the case two_services_one_package, for the cross test: the Thermometer and the Device service of acme.thermo.v1 on one link over
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/services_cross/src/device_one.c The C device of the case two_services_one_package, for the cross test: the Thermometer and the Device service of acme.thermo.v1 on one link over
    UDP on 127.0.0.1, from the files that protoc-gen-link writes for role=device (copied in golden/one_package). It does what Script.kt in runtime-kotlin says.
-   Usage: device_one LOCAL_PORT PEER_PORT. Exit code: 0 the host used the services and closed the link; 3 no end within 30 s; 4 the port is taken; 2 usage. */
+   Usage: device_one LOCAL_PORT PEER_PORT. Exit code: 0 the host used the services and closed the link; 3 no end within 30 s; 4 the port is taken; 2 usage. @ingroup link_tests */
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>

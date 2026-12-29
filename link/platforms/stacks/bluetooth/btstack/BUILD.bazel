@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The BTstack port of the Bluetooth driver (api.md section 7.1): for the BTstack that the Pico SDK ships, over the CYW43439 of the Raspberry Pi Pico 2 W. Only its pure parts
 (layout.h) are built here, and tested, on a computer; the sources that call BTstack (port.c, events.c, start.c, the two database files) need the Pico SDK's build, which
 boards/pico2w/tpp_link.cmake does. Licence: BTstack's own licence forbids commercial use without an agreement with its authors, so that target is optional and nothing here

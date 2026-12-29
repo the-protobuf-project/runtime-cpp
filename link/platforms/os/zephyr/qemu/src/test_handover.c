@@ -1,4 +1,6 @@
-/* The hand-over queue: records from two threads and from an interrupt reach this thread once each, in the order of their producer; it sleeps on its signal. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/os/zephyr/qemu/src/test_handover.c The hand-over queue: records from two threads and from an interrupt reach this thread once each, in the order of their producer; it sleeps on its signal. @ingroup link_os */
 #include <stddef.h>
 
 #include <zephyr/kernel.h>

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Host tests on Bazel 8.x and 9.x. //... includes the vector tests (//link/tests/vectors:vec_*). --config=hermetic downloads LLVM: CI only.
 name: host-tests
 on:

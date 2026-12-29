@@ -1,4 +1,6 @@
-// The datagram of the UDP CAN port (test only): the bytes of the example of the design note, every format round trip, and every rule that drops a datagram without a word.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/can/udp/codec_test.cc The datagram of the UDP CAN port (test only): the bytes of the example of the design note, every format round trip, and every rule that drops a datagram without a word. @ingroup link_stacks */
 #include <gtest/gtest.h>
 
 #include <algorithm>

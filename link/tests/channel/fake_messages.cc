@@ -1,15 +1,17 @@
-// The fake message layer of the channel tests (see fake_messages.h). It defines every function of messages.h, so the linker never takes
-// messages.o from the library.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/channel/fake_messages.cc The fake message layer of the channel tests (see fake_messages.h). It defines every function of messages.h, so the linker never takes
+ * messages.o from the library. @ingroup link_tests */
 #include "link/tests/channel/fake_messages.h"
 
 #include <cstring>
 
 extern "C" {
-#include "tpp/link/core/chan_tx.h"
-#include "tpp/link/core/events.h"
+#include "tpp/link/core/data/channel/chan_tx.h"
+#include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"
-#include "tpp/link/core/messages.h"
-#include "tpp/link/core/setup.h"
+#include "tpp/link/core/data/message/messages.h"
+#include "tpp/link/core/session/setup.h"
 }
 
 namespace tpp_test {

@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Encryption in C++
 
 Link's own protection is off by default. It is a Noise handshake with a pre-shared key and a SEALED packet ([spec.md](https://github.com/the-protobuf-project/link/blob/main/docs/spec.md), sections 3.7 and 10). A protected link never falls back to a plain session. The general guide is [link's Encryption](https://github.com/the-protobuf-project/link/blob/main/docs/guides/encryption.md).

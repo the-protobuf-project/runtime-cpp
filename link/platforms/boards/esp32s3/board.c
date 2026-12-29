@@ -1,4 +1,6 @@
-/* The board "esp32s3": the nonce source over esp_random, with a refusal where ESP-IDF lets it be known, and the UART table of Kconfig; see board.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/boards/esp32s3/board.c The board "esp32s3": the nonce source over esp_random, with a refusal where ESP-IDF lets it be known, and the UART table of Kconfig; see board.h. @ingroup link_boards */
 #include "board.h"
 #include "board_config.h"
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The starter device (C or C++, built by Bazel) and the starter host in Rust (the example starter_host of runtime-rs) talk over UDP on 127.0.0.1, on ports that this script
 # chooses and gives to both. See README.md.
 # Usage: run_starter_rust_cross.sh DEVICE

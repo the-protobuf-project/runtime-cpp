@@ -1,9 +1,10 @@
-/**
- * @file state.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/uart/pico/state.h
  * The state of the pico port of the UART port, shared by pico_uart.c, dev.c and io.c (not for the driver). A tpp_uart holds only a small state; the rings
  * of a UART that open set up (interrupt driven) and the signal that wait sleeps on live in one static device per UART of the chip, because 32 bytes of
  * caller storage cannot hold them and Link allocates nothing. A UART that adopt was given is polled and uses only the device's signal.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_UART_PICO_STATE_H_
 #define TPP_LINK_PLATFORMS_STACKS_UART_PICO_STATE_H_
 

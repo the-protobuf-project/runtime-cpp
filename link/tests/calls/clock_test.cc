@@ -1,5 +1,7 @@
-// A stored time (the time the last HELLO was taken) is compared with the clock by its age: one 2^31 ms (24.9 days) or more old counts as long
-// past, not as in the future (spec.md sections 8.2 and 1). An OPEN session that sat idle for 25, 50 or 75 days still answers a restarted peer.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/calls/clock_test.cc A stored time (the time the last HELLO was taken) is compared with the clock by its age: one 2^31 ms (24.9 days) or more old counts as long
+ * past, not as in the future (spec.md sections 8.2 and 1). An OPEN session that sat idle for 25, 50 or 75 days still answers a restarted peer. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 

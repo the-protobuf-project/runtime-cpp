@@ -1,10 +1,11 @@
-/**
- * @file board.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/boards/host/board.h
  * The board "host" (api.md section 7.1): a computer. A board is pins, the nonce source and the build files, nothing else; this one has no
  * pins and its nonce source is the operating system's generator, read through /dev/urandom (getentropy is not used: QNX lacks it).
  * The drivers find this header as "board.h" through the include path that the board's build files set, and hand TPP_BOARD_NONCE to
  * tpp_link_conn_begin as the fallback of the nonce source (spec.md section 8.1). No allocation, no globals, no state.
- */
+ * @ingroup link_boards */
 #ifndef TPP_LINK_PLATFORMS_BOARDS_HOST_BOARD_H_
 #define TPP_LINK_PLATFORMS_BOARDS_HOST_BOARD_H_
 

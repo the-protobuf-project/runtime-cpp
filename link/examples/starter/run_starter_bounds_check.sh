@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # shellcheck disable=SC2154 # transcript, label and the functions come from run_starter_cross_common.sh, which sources this file and ends here
 # The transcript of the case bounds (starter README, "The one cross-language case"): the host says "host: bounds N: ok" for N = 1 to 12 and "host: bounds passed"; the device
 # says "device: interval N ms" for the three accepted intervals only (steps 1 to 3: 1000, 60000, 100 ms, in this order) and "device: refused CALL" for every refusal: four of

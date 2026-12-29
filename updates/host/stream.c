@@ -1,4 +1,6 @@
-/* The streams of the host: UploadImage (a client stream: the chunks go out as Link gives credit, the reply ends the call) and ReplayUpdateAttempts (a server stream). */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/host/stream.c The streams of the host: UploadImage (a client stream: the chunks go out as Link gives credit, the reply ends the call) and ReplayUpdateAttempts (a server stream). @ingroup updates_host */
 #include <string.h>
 
 #include "hostp.h"

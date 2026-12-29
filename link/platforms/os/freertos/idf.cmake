@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The ESP-IDF flavour of the FreeRTOS OS port (api.md section 7.1), as a fragment for a component of a project: this directory is not
 # a component itself, because its name would be that of IDF's own "freertos". In the CMakeLists.txt of a component of the project:
 #   include(<repository>/link/platforms/os/freertos/idf.cmake)

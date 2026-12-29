@@ -1,6 +1,8 @@
-// The messages of thermo.proto as nanopb's generator wrote them (C structs with C names), under the names that the generated service header uses, the generated service header
-// itself, and the codecs of the messages as CodecFor<T> of the C++ layer over the nanopb adapter (docs/nanopb.md of the link repository). The aliases come first: thermo.service.hpp
-// names the types as acme::thermo::v1::Reading and includes nanopb's thermo.pb.h itself. No heap, no exceptions.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/starter/cpp/payload.hpp The messages of thermo.proto as nanopb's generator wrote them (C structs with C names), under the names that the generated service header uses, the generated service header
+ * itself, and the codecs of the messages as CodecFor<T> of the C++ layer over the nanopb adapter (docs/nanopb.md of the link repository). The aliases come first: thermo.service.hpp
+ * names the types as acme::thermo::v1::Reading and includes nanopb's thermo.pb.h itself. No heap, no exceptions. @ingroup link_examples */
 #ifndef STARTER_CPP_PAYLOAD_HPP_
 #define STARTER_CPP_PAYLOAD_HPP_
 

@@ -1,19 +1,16 @@
-// The retransmission timer of the channel layer (spec.md section 6.4): both modes, the retries, the loss of the session, and the effect of
-// progress ACKs (section 6.3).
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/channel/timer_test.cc The retransmission timer of the channel layer (spec.md section 6.4): both modes, the retries, the loss of the session, and the effect of
+ * progress ACKs (section 6.3). @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
 #include "link/tests/channel/fake_messages.h"
+#include "link/tests/channel/timer_rig.h"
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
 namespace {
-// 20 payload bytes: two fragments at 20-byte packets, the first with 14 of them.
-Bytes Twenty() {
-  Bytes b;
-  for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);
-  return b;
-}
 
 TEST(Timer, ProgressAckModeBacksOffFrom400msToTheCapAndLosesTheSessionAfterFiveRetries) {
   ResetApp();

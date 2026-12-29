@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # HAND-WRITTEN for now: nanopb needs max_size and max_count to make its structs static, and nothing writes this file yet.
 # When Buffers derives the file from the bounds of the proto (proposal 0029), this one goes away. Until then it must match the bounds that
 # the sizes of docs/generator.md section 8 are computed from; the tests fail to compile when a struct is too small for them.

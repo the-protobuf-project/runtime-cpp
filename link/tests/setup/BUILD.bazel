@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the SETUP exchange, the agreement of names, schemas and codecs, and the channel 0 opcodes of the Link core (spec.md sections 5.5, 8.5 to 8.7, 9)."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")

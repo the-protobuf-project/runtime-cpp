@@ -1,10 +1,11 @@
-/**
- * @file lwip.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/sockets/lwip.h
  * The sockets port for lwIP (api.md section 7.1), written against the lwIP sockets API as ESP-IDF 6.1.0 ships it (LWIP_COMPAT_SOCKETS 0, so the calls
  * are lwip_*, and LWIP_POSIX_SOCKETS_IO_NAMES 0, so close and fcntl are lwip_close and lwip_fcntl): the same tpp_sock_* calls and TPP_SOCK_* errno names as
  * stacks/sockets/posix.h, so that the UDP driver is one source. The build says which header the driver includes by defining TPP_SOCKETS_H as the
  * quoted path of this one. lwIP reports errors through errno, which ESP-IDF keeps per task. Only macros and one inline function; no state, no allocation.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_SOCKETS_LWIP_H_
 #define TPP_LINK_PLATFORMS_STACKS_SOCKETS_LWIP_H_
 

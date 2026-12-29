@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Tests of the hub (tpp/link_hub.h, generator.md section 12.13 of the link repository). Added from link/tests/CMakeLists.txt. The wire test needs the memory driver,
 # so it is built only when a board with drivers is (the caller adds this directory inside that case).
 foreach(t attach_test events_test fill_test route_test wire_test)

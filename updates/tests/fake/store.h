@@ -1,7 +1,9 @@
-/* The fake store over the fake flash: the journal and the history as rings of cells of 96 bytes, and the manifest blob (docs/updates/journal.md section 1, platform.md section 5).
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/fake/store.h The fake store over the fake flash: the journal and the history as rings of cells of 96 bytes, and the manifest blob (docs/updates/journal.md section 1, platform.md section 5).
    It keeps the rule by construction: each ring is made of erase units that start with a header (magic, a unit number, a CRC); a unit is erased only after the newest cell sits
    in another one, and its header is written after the erase and before its first cell, so a cut leaves the older units whole and the newest complete cell readable. All its state is in
-   the flash: a new fake_store over the same flash after a cut sees what the flash holds. Not shipped. */
+   the flash: a new fake_store over the same flash after a cut sees what the flash holds. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_FAKE_STORE_H_
 #define TPP_UPDATES_TESTS_FAKE_STORE_H_
 

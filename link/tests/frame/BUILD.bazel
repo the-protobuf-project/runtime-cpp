@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the frame layer: CRC-32 and COBS (spec.md sections 4.3 and 4.4)."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")

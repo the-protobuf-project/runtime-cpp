@@ -1,10 +1,11 @@
-/**
- * @file cobs.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/frame/cobs.h
  * COBS framing for stream bindings (spec.md section 4.4): the canonical encoder, a decoder that accepts any valid input,
  * and the byte-wise frame splitter that fills the stream frame buffer. Linked only by stream bindings.
  * Functions return TPP_LINK_OK, or TPP_LINK_E_*; a NULL pointer that is needed is INVALID_ARGUMENT. Input and output of the encoder
  * must not overlap; the decoder may run in place.
- */
+ * @ingroup link_frame */
 #ifndef TPP_LINK_FRAME_COBS_H_
 #define TPP_LINK_FRAME_COBS_H_
 

@@ -1,5 +1,7 @@
-// The factories of the memory driver: connect owns an end of a wire and closing the conn closes it, use leaves it open and usable; every refusal
-// names its code, reports the missing bits and leaves conn zeroed; and the CLOSE of a closing conn reaches the peer.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/memory/connect_test.cc The factories of the memory driver: connect owns an end of a wire and closing the conn closes it, use leaves it open and usable; every refusal
+ * names its code, reports the missing bits and leaves conn zeroed; and the CLOSE of a closing conn reaches the peer. @ingroup link_memory */
 #include <algorithm>
 #include <cstdint>
 #include <cstring>

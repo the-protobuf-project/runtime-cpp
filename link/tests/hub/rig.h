@@ -1,4 +1,6 @@
-// The rig of the hub tests: hand-written services that implement tpp_link_hub_ops, and write down what the hub did to them.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/hub/rig.h The rig of the hub tests: hand-written services that implement tpp_link_hub_ops, and write down what the hub did to them. @ingroup link_tests */
 #ifndef TPP_TESTS_HUB_RIG_H_
 #define TPP_TESTS_HUB_RIG_H_
 

@@ -1,4 +1,6 @@
-// device_commands.cpp: ExecuteCommand: the radio rule, the commands that only read, the batch, and the answer to a command nobody knows.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/device/src/device_commands.cpp device_commands.cpp: ExecuteCommand: the radio rule, the commands that only read, the batch, and the answer to a command nobody knows. @ingroup fw_device */
 #include "device_rules.hpp"
 #include "device_steps.hpp"
 

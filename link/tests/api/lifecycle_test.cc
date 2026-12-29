@@ -1,4 +1,6 @@
-// init, deinit, get_state, get_peer_info and get_counters: what is implemented in this scaffold.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/api/lifecycle_test.cc init, deinit, get_state, get_peer_info and get_counters: what is implemented in this scaffold. @ingroup link_tests */
 #include <cstdint>
 #include <cstddef>
 #include <cstring>
@@ -6,7 +8,7 @@
 #include "gtest/gtest.h"
 #include "link/tests/support/support.h"
 #include "tpp/link.h"
-#include "tpp/link/core/events.h"
+#include "tpp/link/core/events/events.h"
 #include "tpp/link/core/state.h"
 
 namespace {

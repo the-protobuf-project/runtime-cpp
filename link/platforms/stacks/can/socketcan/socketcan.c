@@ -1,11 +1,12 @@
-/**
- * @file socketcan.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/can/socketcan/socketcan.c
  * The CAN port on Linux SocketCAN (a raw socket on an interface such as can0 or vcan0): tpp_can_* over socket(PF_CAN, SOCK_RAW, CAN_RAW).
  * NOT RUN: this file has never been compiled or run (the machine that wrote it is not Linux and has no linux/can.h; it was written from the documentation of SocketCAN).
  * See ../../../README.md. What it does and does not do: a frame the kernel accepts is reported SENT at once (the kernel queue does not say when it is on the bus); a loss
  * in the receive queue is not seen (SO_RXQ_OVFL is not read); bus-off recovery is the kernel's, so the interface must be set up with "ip link set can0 type can restart-ms 100"
  * and the port claims TPP_CAN_CAP_AUTO_RECOVER; FD frames when the socket takes CAN_RAW_FD_FRAMES (the interface needs "fd on"). The bit rate is set outside, with ip link.
- */
+ * @ingroup link_stacks */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <net/if.h>

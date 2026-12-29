@@ -1,6 +1,8 @@
-// A clock that jumps forward (api.md section 7.1, "The clock through sleep"): two real links on a wire in memory, one of them or both asleep for 100 ms, 5 s, 60 s or 1 h
-// (a single step of the clock, as after FreeRTOS tickless idle or a light sleep) and, for both together, for 2^31 - 1 ms up to 2^40 ms (the stored times are 32 bits wide, layout.h);
-// with nothing going on, with an acknowledged publish in flight from either side, and with half a message at the receiver. What the core does is read against the timer rules (spec.md sections 6.4 and 6.5, 8.7). Each case prints one line: run with --test_output=all to read the table.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/session/forward_jump_test.cc A clock that jumps forward (api.md section 7.1, "The clock through sleep"): two real links on a wire in memory, one of them or both asleep for 100 ms, 5 s, 60 s or 1 h
+ * (a single step of the clock, as after FreeRTOS tickless idle or a light sleep) and, for both together, for 2^31 - 1 ms up to 2^40 ms (the stored times are 32 bits wide, layout.h);
+ * with nothing going on, with an acknowledged publish in flight from either side, and with half a message at the receiver. What the core does is read against the timer rules (spec.md sections 6.4 and 6.5, 8.7). Each case prints one line: run with --test_output=all to read the table. @ingroup link_tests */
 #include <cstdint>
 #include <vector>
 

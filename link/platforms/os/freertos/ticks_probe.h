@@ -1,7 +1,8 @@
-/**
- * @file ticks_probe.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/os/freertos/ticks_probe.h
  * The widening of ticks.h over a fake tick source, for ticks_test.cc only.
- */
+ * @ingroup link_os */
 #ifndef TPP_LINK_PLATFORMS_OS_FREERTOS_TICKS_PROBE_H_
 #define TPP_LINK_PLATFORMS_OS_FREERTOS_TICKS_PROBE_H_
 

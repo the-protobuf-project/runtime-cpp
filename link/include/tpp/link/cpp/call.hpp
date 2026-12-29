@@ -1,7 +1,8 @@
-/**
- * @file call.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/call.hpp
  * Call (a scoped handle of an open call), Reply<Rep> (the way to answer a served call) and Outcome<Rep> (what a caller's callback gets).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_CALL_HPP_
 #define TPP_LINK_CPP_CALL_HPP_
 
@@ -14,7 +15,7 @@ template <class Rep>
 struct Outcome {
   Rpc status = Rpc::Unavailable;  ///< How the call ended.
   Rep value{};                    ///< The reply; meaningful only when ok().
-  /** True when the callee answered with status Ok and the reply decoded. */
+  /** True when the callee answered with status Ok and the reply decoded. @return true when the callee answered with status Ok and the reply decoded */
   bool ok() const { return status == Rpc::Ok; }
 };
 
@@ -26,9 +27,9 @@ class Call {
  public:
   /** An empty handle: nothing to cancel. */
   Call() = default;
-  /** Takes over the call of o. */
+  /** Takes over the call of o. @param o the call to take over */
   Call(Call&& o) noexcept : l_(o.l_), slot_(o.slot_), id_(o.id_) { o.l_ = nullptr; }
-  /** Cancels this call as the destructor does (no done callback), then takes over the call of o. */
+  /** Cancels this call as the destructor does (no done callback), then takes over the call of o. @param o the call to take over @return this handle */
   Call& operator=(Call&& o) noexcept {
     if (this != &o) {
       (void)end(false);
@@ -42,21 +43,21 @@ class Call {
   Call& operator=(const Call&) = delete;
   /** Cancels the call if it is still open; its done callback does not run. */
   ~Call() { (void)end(false); }
-  /** True while the call is open: issued, no result yet, not cancelled. */
+  /** True while the call is open: issued, no result yet, not cancelled. @return true while the call is open */
   bool pending() const { return l_ != nullptr && slot_->used && slot_->call_id == id_ && slot_->owner == l_; }
-  /** The call id the C core gave it. */
+  /** The call id the C core gave it. @return the call id the C core gave it */
   std::uint32_t id() const { return id_; }
   /** Cancels at the time of the latest entry point of the link (tpp_link_cancel); the done callback runs inside with Rpc::Cancelled.
-   *  NotFound when there is nothing open to cancel. */
+   *  NotFound when there is nothing open to cancel. @return Status::Ok, or the error as above */
   Status cancel() { return pending() ? cancel(l_->now_) : Status(Status::NotFound); }
   /** Cancels at time now, as in C: the done callback runs inside this call with Rpc::Cancelled, and the callee is told with Ev::CallCancelled.
-   *  NotFound when there is nothing open to cancel. */
+   *  NotFound when there is nothing open to cancel. @param now the time now, in the caller's ms @return Status::Ok, or the error as above */
   Status cancel(std::uint64_t now) { return pending() ? end(true, now) : Status(Status::NotFound); }
   /** Lets go of the handle: the call stays open and its callback still runs. */
   void detach() { l_ = nullptr; }
 
  protected:
-  /** The entry of the result awaited while the call is open, else null (RequestStreamCall::ready reads its marks). */
+  /** The entry of the result awaited while the call is open, else null (RequestStreamCall::ready reads its marks). @return the entry of the result awaited while the call is open, else null (RequestStreamCall::ready reads its marks) */
   Pending* entry() const { return pending() ? slot_ : nullptr; }
 
  private:
@@ -85,9 +86,9 @@ class Call {
 template <class Rep>
 class Reply {
  public:
-  /** The reply of call id on link l. */
+  /** The reply of call id on link l. @param l the link @param call_id the call id */
   constexpr Reply(LinkBase* l, std::uint32_t call_id) : l_(l), id_(call_id) {}
-  /** The call id. */
+  /** The call id. @return the call id */
   constexpr std::uint32_t call_id() const { return id_; }
   /**
    * Answers with rep (status Ok). The core refuses a reply with WouldBlock while the channel's position holds this side's own acknowledged message (spec.md
@@ -95,12 +96,12 @@ class Reply {
    * "taken; it is sent at the next Ev::CanSend, oldest first on its channel, unless the call ends first" (cancelled, deadline passed or session lost: it is dropped,
    * never sent, and no Step::Ended follows for a call the handler answered; the same when the handler returns an error after it). The handler returns Ok and keeps nothing. WouldBlock: no entry is free, or Limits::parked
    * is 0, and nothing was queued: return Busy so that the caller sends again, or keep the Reply and ask again later. NotFound: answered already, or its reply is kept.
-   */
+ @param rep the reply message @return Status::Ok, or the error as above */
   Status ok(const Rep& rep) const { return l_->reply(id_, Rpc::Ok, rep); }
   /**
    * Answers with a status other than Ok and no detail. Taken or refused as ok is. Rpc::Ok is refused: nothing is sent and the result is InvalidArgument, because a
    * failure with Ok would be an answer with no payload (the REPLY of a success is ok(rep), and of a stream finish()). The call stays open, so the handler can still answer it.
-   */
+ @param status the status of the answer, not Ok @return Status::Ok, or the error as above */
   Status fail(Rpc status) const { return status == Rpc::Ok ? Status(Status::InvalidArgument) : l_->reply(id_, status); }
 
  private:

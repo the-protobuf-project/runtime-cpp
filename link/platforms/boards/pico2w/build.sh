@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Builds every build-test project and example of the Raspberry Pi Pico 2 W board (RP2350, FreeRTOS, Pico SDK) and ends with a table of what each image holds.
 #   usage: build.sh OUTPUT_DIRECTORY        (outside the repository; one folder per project)
 # Projects: examples/serial (UART), examples/udp (lwIP over the radio) and examples/bluetooth (BTstack over the radio) of this board. They compile and link (picotool is

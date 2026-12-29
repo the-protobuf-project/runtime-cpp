@@ -1,5 +1,7 @@
-// The codec of the minimal MQTT client: every packet both ways (the client's encoders against the broker side of peer.h and the reverse), the variable byte integer, the framing,
-// the properties, and every cut and every changed byte of every packet (an error or a result, never a read past the end: the buffers are exact).
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/mqtt/client/codec_test.cc The codec of the minimal MQTT client: every packet both ways (the client's encoders against the broker side of peer.h and the reverse), the variable byte integer, the framing,
+ * the properties, and every cut and every changed byte of every packet (an error or a result, never a read past the end: the buffers are exact). @ingroup link_stacks */
 #include <cstdint>
 #include <cstring>
 #include <functional>

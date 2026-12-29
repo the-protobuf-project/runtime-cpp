@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of Link security: the crypto interface against the RFC vectors through a host provider (Mbed TLS), the Noise object against the Noise vectors, and the negative tests of the core.
 
 The provider needs an Mbed TLS folder (user.bazelrc: common --repo_env=TPP_MBEDTLS_DIR=...); without it every test here is replaced by one that says so. The tests of the Noise object and of the

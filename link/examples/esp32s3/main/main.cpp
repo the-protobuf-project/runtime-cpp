@@ -1,7 +1,9 @@
-// The thermometer device on an ESP32-S3: the application of examples/thermometer/device.hpp, the same source that the host program runs, over the transport that
-// Kconfig picked (menu "Thermometer example"): Bluetooth by default, advertising a name, UDP over Wi-Fi, MQTT over Wi-Fi, or serial over the chip's USB socket. The line that calls the factory is the only
-// one that names a transport. On a board (ESP32-S3 rev v0.2, 2026-12-28) Bluetooth (with a Pixel 9 Pro on Android 17), USB serial and UDP over Wi-Fi have run (README.md); MQTT
-// has been seen to start its connections there but no call over it is recorded. The memory is static and constant-initialised.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/esp32s3/main/main.cpp The thermometer device on an ESP32-S3: the application of examples/thermometer/device.hpp, the same source that the host program runs, over the transport that
+ * Kconfig picked (menu "Thermometer example"): Bluetooth by default, advertising a name, UDP over Wi-Fi, MQTT over Wi-Fi, or serial over the chip's USB socket. The line that calls the factory is the only
+ * one that names a transport. On a board (ESP32-S3 rev v0.2, 2026-12-28) Bluetooth (with a Pixel 9 Pro on Android 17), USB serial and UDP over Wi-Fi have run (README.md); MQTT
+ * has been seen to start its connections there but no call over it is recorded. The memory is static and constant-initialised. @ingroup link_examples */
 #include <cstdint>
 #include <cstdio>
 

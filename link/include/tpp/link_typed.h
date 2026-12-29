@@ -1,8 +1,9 @@
-/**
- * @file link_typed.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link_typed.h
  * Typed helpers for C (api.md section 2.1): static inline functions over tpp/link.h that encode a message into
  * caller scratch and make the plain call. Optional; not part of the core or its ABI; the core never includes it.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_TYPED_H
 #define TPP_LINK_TYPED_H
 
@@ -17,10 +18,10 @@ extern "C" {
 
 /** A codec for one message type. Initialise with designated initialisers in the order .encode, .decode, .max_size. */
 typedef struct tpp_link_codec {
-    int32_t (*encode)(const void *msg, uint8_t *out, uint32_t cap, uint32_t *len);  /* TPP_LINK_OK or a negative code */
-    int32_t (*decode)(const uint8_t *in, uint32_t len, void *msg);                  /* TPP_LINK_OK or a negative code */
-    uint32_t max_size;                                                              /* largest encoded size in bytes */
-    uint32_t reserved;                                                              /* zero */
+    int32_t (*encode)(const void *msg, uint8_t *out, uint32_t cap, uint32_t *len);  /**< TPP_LINK_OK or a negative code */
+    int32_t (*decode)(const uint8_t *in, uint32_t len, void *msg);                  /**< TPP_LINK_OK or a negative code */
+    uint32_t max_size;                                                              /**< largest encoded size in bytes */
+    uint32_t reserved;                                                              /**< zero */
 } tpp_link_codec;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu

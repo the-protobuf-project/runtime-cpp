@@ -1,6 +1,8 @@
-// The unit size at its extremes (spec.md section 4.2, api.md section 2): a unit far above 65535 is refused by init and by tpp_link_set_mtu before any
-// size is computed, so nothing wraps (the unit is kept in 16 bits, wire_unit_size and the frame buffer in 32); the largest unit, 65535, gives the
-// sizes that the formulas give, with no wrap, and the usable packet size is the unit (minus the CRC trailer of a datagram binding).
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/api/mtu_range_test.cc The unit size at its extremes (spec.md section 4.2, api.md section 2): a unit far above 65535 is refused by init and by tpp_link_set_mtu before any
+ * size is computed, so nothing wraps (the unit is kept in 16 bits, wire_unit_size and the frame buffer in 32); the largest unit, 65535, gives the
+ * sizes that the formulas give, with no wrap, and the usable packet size is the unit (minus the CRC trailer of a datagram binding). @ingroup link_tests */
 #include <cstdint>
 #include <vector>
 
@@ -8,7 +10,7 @@
 #include "link/tests/support/features.h"
 #include "link/tests/support/support.h"
 #include "tpp/link.h"
-#include "tpp/link/core/chan_tx.h"
+#include "tpp/link/core/data/channel/chan_tx.h"
 
 namespace {
 

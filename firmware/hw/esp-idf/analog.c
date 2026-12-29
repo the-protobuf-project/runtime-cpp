@@ -1,12 +1,13 @@
-/**
- * @file analog.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/esp-idf/analog.c
  * tpp_hw_adc_read_mv for the ESP32-S3 over the one-shot ADC driver of ESP-IDF 6.1 (esp_adc: adc_oneshot.h, adc_cali.h). Ran on a board with examples/parts; no measurement at the pin is recorded.
  *
  * A unit (ADC1 or ADC2) and a calibration are made at the first read of a pin and kept; the driver allocates then, our code does not. The attenuation is 12 dB (about
  * 150 to 3100 mV), 12 bits. The calibration is the curve fitting of the chip; when the eFuse has no calibration data the result is an estimate (raw * 3100 / 4095).
  * The SAR ADC is also the entropy source that Link's nonce needs on a board with no radio (tpp_hw_reset_reason starts it, chip.c): ESP-IDF requires it stopped while
  * the ADC is used, so a read pauses it, reads, and lets it go on, unless a radio feeds the random numbers by now (entropy.c). ADC2 cannot be read while Wi-Fi runs [assumed].
- */
+ * @ingroup fw_hw */
 #include <stdint.h>
 
 #include "esp_adc/adc_cali.h"

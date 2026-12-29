@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # updates: firmware updates above Link, the device in C
 
 A generic updater for a device: a signed release is offered, downloaded into the slot that is not running, checked, tried once, and kept only when it is confirmed.

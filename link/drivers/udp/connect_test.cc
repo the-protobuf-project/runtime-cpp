@@ -1,5 +1,7 @@
-// The factories of the UDP driver: connect owns the socket and closing the conn closes it, use leaves the caller's socket open and usable; every
-// refusal names its code, reports the missing bits and the errno, leaves conn zeroed and leaks no descriptor.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/udp/connect_test.cc The factories of the UDP driver: connect owns the socket and closing the conn closes it, use leaves the caller's socket open and usable; every
+ * refusal names its code, reports the missing bits and the errno, leaves conn zeroed and leaks no descriptor. @ingroup link_udp */
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <netinet/in.h>

@@ -1,5 +1,6 @@
-/**
- * @file api.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/core/api.h
  * The api module: the checks every public entry point makes (null, ABI, ranges, callback guard), the validation of a configuration, and
  * the arithmetic of the block layout. These are implemented; they are the only part of the core that is not a stub.
  *
@@ -9,7 +10,7 @@
  *  - "nothing there" (no pending ACK, no timer, no packet ready) is TPP_LINK_E_NOT_FOUND;
  *  - a wire check that fails is TPP_LINK_E_INVALID_ARGUMENT and the reason is counted by the caller or named in a drop field;
  *  - only events.c calls an application callback; a module below the session never loses the session itself.
- */
+ * @ingroup link_core */
 #ifndef TPP_LINK_CORE_API_H_
 #define TPP_LINK_CORE_API_H_
 

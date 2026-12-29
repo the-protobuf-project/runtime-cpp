@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the hub that lets several generated services share one link (tpp/link_hub.h, generator.md section 12.13): attach, fill, routing, events, poll, and two real links."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
@@ -9,7 +11,10 @@ package(default_visibility = ["//visibility:private"])
 cc_library(
     name = "rig",
     testonly = True,
-    hdrs = ["rig.h"],
+    hdrs = [
+        "rig.h",
+        "wire_rig.h",
+    ],
     deps = [
         "//link/hub",
         "@googletest//:gtest",

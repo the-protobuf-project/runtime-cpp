@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The updates capability (firmware updates above Link), device side in C: the public headers, the core and the fakes of its tests. See README.md and docs/updates.md.
 
 bazelisk test //updates/...       every test of the member; the ones that need OpenSSL 3 say SKIPPED without TPP_OPENSSL_DIR (user.bazelrc).

@@ -1,5 +1,6 @@
-/**
- * @file store.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/esp-idf/store.c
  * tpp/hw_store.h for the ESP32-S3 on NVS, the key-value store of ESP-IDF: partition "nvs", namespace "tpp", the key N as a blob named "kN".
  *
  * What nvs.h and nvs_flash.h of ESP-IDF 6.1 say (read here): nvs_commit must be called after setting a value "to ensure changes are written to non-volatile storage"; nvs_flash_init
@@ -8,7 +9,7 @@
  * This file never erases the partition. The usual recovery (nvs_flash_erase) would also take the values of Wi-Fi and Bluetooth, which are not ours: a partition that NVS refuses
  * answers IO, the library goes on with its defaults and counts the failure, and a person erases the partition.
  * NVS keeps its own tables on the heap; the library does not allocate.
- */
+ * @ingroup fw_hw */
 #include <stddef.h>
 #include <stdint.h>
 
@@ -16,14 +17,12 @@
 #include "nvs_flash.h"
 
 #include "internal.h"
+#include "store_name.h"
 #include "store_room.h"
 #include "tpp/hw_store.h"
 
 /** The namespace of the library in the partition "nvs". */
 #define TPP_IDF_STORE_NAMESPACE "tpp"
-
-/** Room for "k", five digits and the end. */
-#define TPP_IDF_STORE_NAME 7u
 
 /** The Link code of an NVS error. */
 static int32_t map_error(esp_err_t err) {
@@ -43,24 +42,6 @@ static int32_t map_error(esp_err_t err) {
     default:
       return TPP_LINK_E_IO;
   }
-}
-
-/** Writes "kN" for key into name; 0 when key is not 1 to TPP_HW_STORE_KEY_MAX. */
-static int make_name(uint32_t key, char name[TPP_IDF_STORE_NAME]) {
-  if (key == 0u || key > TPP_HW_STORE_KEY_MAX) {
-    return 0;
-  }
-  uint32_t scale = 10000u;
-  size_t at = 0;
-  name[at++] = 'k';
-  while (scale > key) {
-    scale /= 10u;
-  }
-  for (; scale != 0u; scale /= 10u) {
-    name[at++] = (char)('0' + (int)((key / scale) % 10u));
-  }
-  name[at] = '\0';
-  return 1;
 }
 
 /** Starts NVS (again and again until it works: a second nvs_flash_init of a good partition does nothing) and opens the namespace. ESP_OK, or why not. */
@@ -164,16 +145,6 @@ int32_t tpp_hw_store_erase(uint32_t key) {
   }
   nvs_close(handle);
   return err == ESP_ERR_NVS_NOT_FOUND ? TPP_LINK_OK : map_error(err);
-}
-
-/** The number N of a name "kN"; 0 for any other name. */
-static uint32_t read_name(const char *name) {
-  uint32_t key = 0u;
-  size_t at = 1u;
-  for (; name[0] == 'k' && name[at] >= '0' && name[at] <= '9' && key <= TPP_HW_STORE_KEY_MAX; ++at) {
-    key = key * 10u + (uint32_t)(name[at] - '0');
-  }
-  return name[0] == 'k' && name[at] == '\0' ? key : 0u;
 }
 
 /** tpp_hw_store_next on NVS, which lists its names in no order (and takes a few bytes of heap for the time of the list). */

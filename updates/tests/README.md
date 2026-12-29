@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # updates tests: what is here and how to run it
 
 `bazelisk test //updates/...` runs everything (tests that need OpenSSL 3 say SKIPPED without the OpenSSL folder of `user.bazelrc`; docs/updates.md). The scenarios, the invariants (I1 to I10) and the power-cut suite are described in docs/updates/tests.md.

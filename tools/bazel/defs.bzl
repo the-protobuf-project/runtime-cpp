@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Target macros that apply the repository language flags in one place."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")

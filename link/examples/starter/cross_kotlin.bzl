@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The test of a device of the starter against the Kotlin host of runtime-kotlin (run_starter_cross.sh)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
@@ -9,7 +11,7 @@ def cross_kotlin_test(name, device):
 
     The jar is no input of Bazel: the test is tagged "external" (its result is never cached) and "local" (it needs the loopback). The jars are the folder of the flag
     //tools/external:kotlin_jars, and while it is empty the test is skipped; a missing jar, or one built from other sources than those there now, fails the test with the
-    build command (run_starter_cross.sh, which sources link/tests/interop/kotlin_jar.sh). The host replays over a reply stream, so --//link:streaming=false leaves the test out.
+    build command (run_starter_cross.sh, which sources link/tests/interop/scripts/kotlin_jar.sh). The host replays over a reply stream, so --//link:streaming=false leaves the test out.
 
     Args:
         name: Target name.

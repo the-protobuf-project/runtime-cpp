@@ -1,4 +1,6 @@
-/*
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/bluetooth/btstack/port.c
  * The Bluetooth port of BTstack as the Pico SDK 2.3.1 ships it, over the CYW43439 of the Pico 2 W (api.md section 7.1; link/drivers/bluetooth/port.h): register,
  * bind, error, notify, disconnect and the lock. Licence: BTstack's own licence forbids commercial use without an agreement with its authors and the Pico SDK's
  * licence for the radio allows it on Pico W family boards only, so this target is optional, nothing else of Link depends on it, and none of their lines are copied here.
@@ -20,7 +22,7 @@
  *     port cannot read it and answers OK.
  *  9. Stop then start again: cyw43_arch_deinit and cyw43_arch_init bring BTstack back (its handler lists keep our entries).
  * 10. Waiting for the lock for one unit of work of the context (a Wi-Fi packet, a flash write of the bonding store) is short enough for the application's task.
- */
+ * @ingroup link_stacks */
 #include "link/platforms/stacks/bluetooth/btstack/state.h"
 
 #include <string.h>

@@ -1,5 +1,7 @@
-// One end of the soak: a link with its caller memory, its pump, the spoiled direction it sends into, and the application callbacks that
-// feed the ledger. The pair and the clock belong to the run (sim.h).
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/soak/node.h One end of the soak: a link with its caller memory, its pump, the spoiled direction it sends into, and the application callbacks that
+ * feed the ledger. The pair and the clock belong to the run (sim.h). @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_NODE_H_
 #define TPP_HOST_SOAK_NODE_H_
 

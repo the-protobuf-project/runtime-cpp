@@ -1,7 +1,8 @@
-/**
- * @file wait.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/memory/wait.h
  * Internal to the memory driver: what its slot holds, and the hooks that a conn gets when the application gave a signal (wait.c). Only for connect.c, wait.c and tests.
- */
+ * @ingroup link_memory */
 #ifndef TPP_LINK_MEMORY_WAIT_H_
 #define TPP_LINK_MEMORY_WAIT_H_
 
@@ -17,9 +18,9 @@ extern "C" {
 
 /** What the slot of a memory conn holds: the wire, the end, and the application's signal (NULL: no wait and no wake). */
 typedef struct tpp_memory_state {
-    tpp_host_pair *pair;
-    uint32_t end;
-    tpp_os_signal *wake;
+    tpp_host_pair *pair;  /**< the wire */
+    uint32_t end;  /**< this end of the pair: 0 or 1 */
+    tpp_os_signal *wake;  /**< the application's signal, or NULL for no wait and no wake */
 } tpp_memory_state;
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_memory_state) <= TPP_LINK_CONN_SLOT_BYTES, "the state of the memory driver fits the slot of a conn");

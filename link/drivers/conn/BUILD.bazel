@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The connection of a link to a transport: the same type for every driver (api.md section 1.4, Connect and Use)."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
@@ -29,6 +31,7 @@ tpp_cc_library(
         "conn.hpp",
         "events.hpp",
         "make.hpp",
+        "ops_transport.hpp",
     ],
     visibility = ["//visibility:public"],
     deps = [

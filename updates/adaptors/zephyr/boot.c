@@ -1,8 +1,9 @@
-/**
- * @file boot.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/adaptors/zephyr/boot.c
  * The boot table over mcuboot.h. NOT RUN (see tpp_updates_zephyr.h). MCUboot reverts an unconfirmed image by itself at the next reset (mcuboot.h), so request_rollback
  * does nothing and returns OK, and a failed trial is never REVERTED here (platform-map.md section 1: the core reads NONE with the old slot running).
- */
+ * @ingroup updates_adaptors */
 #include <string.h>
 
 #include <zephyr/drivers/hwinfo.h>

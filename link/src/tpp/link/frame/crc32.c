@@ -1,8 +1,9 @@
-/**
- * @file crc32.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/frame/crc32.c
  * CRC-32/ISO-HDLC (spec.md section 4.3), bitwise: no table, so no flash for one. Eight shift steps per byte; speed is
  * traded for size on purpose.
- */
+ * @ingroup link_frame */
 #include "tpp/link/frame/crc32.h"
 
 #include <stddef.h>

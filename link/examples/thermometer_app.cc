@@ -1,10 +1,12 @@
-// The app of the thermometer for a board: a program of the computer that opens a serial port or a UDP socket, reads the temperatures, and checks what the
-// device answers: interval 250 is taken, interval 0 is refused, then 200 calls one after the other are timed. It prints one line for each check.
-//   thermometer_app serial /dev/cu.usbmodem2101 [SECONDS]
-//   thermometer_app udp DEVICE_ADDRESS:4000 [SECONDS]        (binds port 4001, the default peer of the board's program)
-//   thermometer_app mqtt BROKER_ADDRESS:1883 [SECONDS]       (the device "thermometer" of the board's program, through the broker)
-//   thermometer_app mqtt-device BROKER_ADDRESS:1883 [SECONDS]  (that device on this computer, to try the line above without a board)
-// Exit status 0: the session opened, every check passed and no reading was missing.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/thermometer_app.cc The app of the thermometer for a board: a program of the computer that opens a serial port or a UDP socket, reads the temperatures, and checks what the
+ * device answers: interval 250 is taken, interval 0 is refused, then 200 calls one after the other are timed. It prints one line for each check.
+ *   thermometer_app serial /dev/cu.usbmodem2101 [SECONDS]
+ *   thermometer_app udp DEVICE_ADDRESS:4000 [SECONDS]        (binds port 4001, the default peer of the board's program)
+ *   thermometer_app mqtt BROKER_ADDRESS:1883 [SECONDS]       (the device "thermometer" of the board's program, through the broker)
+ *   thermometer_app mqtt-device BROKER_ADDRESS:1883 [SECONDS]  (that device on this computer, to try the line above without a board)
+ * Exit status 0: the session opened, every check passed and no reading was missing. @ingroup link_examples */
 #include <algorithm>
 #include <chrono>
 #include <cstdint>

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The options of the updates adaptor for Zephyr (NOT RUN: written from the names in the headers read; a name that Zephyr has renamed is found by the first build).
 config TPP_UPDATES
 	bool "Firmware updates above Link (the adaptor for MCUboot)"

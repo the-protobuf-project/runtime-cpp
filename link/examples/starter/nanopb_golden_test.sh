@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when a copy of a file that nanopb's generator writes (golden/starter_nanopb/PATH.golden) differs from the golden file of the nanopb adapter of this repository
 # (link/adapters/nanopb/tests/golden/starter/PATH.golden), or when the copy of the options file differs from the golden file of the plugin in the link checkout next to this
 # repository (link/plugin/tests/cases/starter_nanopb/golden/PATH). The adapter's files are checked against a fresh nanopb run by its tests/regen.sh; regen_nanopb.sh of this

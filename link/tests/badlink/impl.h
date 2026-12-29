@@ -1,7 +1,8 @@
-/**
- * @file impl.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/badlink/impl.h
  * Internal: the slot store and the fate engine of the bad link, shared by its source files.
- */
+ * @ingroup link_tests */
 #ifndef TPP_HOST_BADLINK_IMPL_H_
 #define TPP_HOST_BADLINK_IMPL_H_
 

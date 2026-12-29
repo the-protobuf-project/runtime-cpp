@@ -1,10 +1,11 @@
-/**
- * @file core.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/include/tpp/updates/core.h
  * The device core of the updates capability: the state machine of docs/updates/states.md over the platform tables, the journal and the manifest checks. The application gives the
  * memory and the tables; the core allocates nothing and holds no global. The calls below are what the generated service handlers (OfferUpdate, UploadImage, ApplyUpdate,
  * ConfirmUpdate, RevertUpdate, CancelUpdate, InspectUpdateStatus, ReplayUpdateAttempts) make; the application calls tpp_updates_init, tpp_updates_start and tpp_updates_poll.
  * Everything is called from one thread of control. The device writes a record before every step that cannot be undone and reads it after a restart (states.md).
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_CORE_H_
 #define TPP_UPDATES_CORE_H_
 
@@ -26,7 +27,7 @@ typedef struct tpp_updates tpp_updates;
 
 /** Everything the core needs, in one struct. Every pointer must outlive the core; none is copied. */
 typedef struct tpp_updates_config {
-    uint32_t struct_size, abi_version;      /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;      /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     const tpp_updates_boot_ops *boot;       /**< which image runs, trial, confirm (platform.h) */
     const tpp_updates_slot_ops *slot;       /**< the slot that receives the image (platform.h) */
     const tpp_updates_store_ops *store;     /**< the journal, the history and the manifest (platform.h) */
@@ -54,7 +55,7 @@ typedef struct tpp_updates_reply {
 
 /** What InspectUpdateStatus reports: the device's facts and the latest attempt. */
 typedef struct tpp_updates_status {
-    uint32_t struct_size, abi_version;   /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;   /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     tpp_updates_version running;         /**< the running version */
     uint32_t security_floor;             /**< the lowest security_version accepted */
     uint32_t slot_capacity;              /**< the largest image */
@@ -79,31 +80,31 @@ typedef struct tpp_updates_status {
     uint8_t image_digest[32];            /**< SHA-256 of the image of the latest attempt */
 } tpp_updates_status;
 
-/** Bytes of memory that tpp_updates_init needs for cfg: the state, the staging buffers and the hash context. A negative result for a bad cfg. */
+/** Bytes of memory that tpp_updates_init needs for cfg: the state, the staging buffers and the hash context. A negative result for a bad cfg. @param cfg the configuration @return the bytes, or a negative result for a bad cfg */
 int32_t tpp_updates_memory_size(const tpp_updates_config *cfg);
-/** Builds the core in memory (aligned to TPP_UPDATES_ALIGN, memory_len at least the size above) and gives it in *out. Does not touch the platform. */
+/** Builds the core in memory (aligned to TPP_UPDATES_ALIGN, memory_len at least the size above) and gives it in *out. Does not touch the platform. @param memory the caller memory, aligned to TPP_UPDATES_ALIGN @param memory_len its bytes @param cfg the configuration @param out receives the core @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_init(void *memory, uint32_t memory_len, const tpp_updates_config *cfg, tpp_updates **out);
-/** Reads the journal and the boot info and applies the restore table of states.md section 4. Call it once, before the first poll and before the link opens. May block. */
+/** Reads the journal and the boot info and applies the restore table of states.md section 4. Call it once, before the first poll and before the link opens. May block. @param u the core @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_start(tpp_updates *u);
-/** Does at most one step (a write, a checkpoint, a block of the digest, a hook, a record, the restart) and returns the time (now_ms scale) at which it wants to run again: 0 at once, UINT64_MAX never. */
+/** Does at most one step (a write, a checkpoint, a block of the digest, a hook, a record, the restart) and returns the time (now_ms scale) at which it wants to run again: 0 at once, UINT64_MAX never. @param u the core @return the time, on the now_ms scale, to run again: 0 at once, UINT64_MAX never */
 uint64_t tpp_updates_poll(tpp_updates *u);
 
-/** InspectUpdateStatus. OK. */
+/** InspectUpdateStatus. OK. @param u the core @param out receives the status @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_status_get(tpp_updates *u, tpp_updates_status *out);
-/** ReplayUpdateAttempts: the index-th valid record of the history, newest first. OK, NOT_FOUND past the last. */
+/** ReplayUpdateAttempts: the index-th valid record of the history, newest first. OK, NOT_FOUND past the last. @param u the core @param index the place in the history, 0 for the newest @param out receives the record @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_history_get(tpp_updates *u, uint32_t index, tpp_updates_record *out);
 /**
  * OfferUpdate: the checks of manifest.md section 3, then the manifest and an OFFERED record (states.md row 1). A refusal is OK with decision REFUSED. INVALID_ARGUMENT for a bad attempt_id or preferred_chunk.
  * An attempt_id that is the latest attempt's or is in the history, in any state, is answered first, before the precheck and the checks of the manifest (service.md section 5): the same manifest is a repeat,
  * ALREADY_ACCEPTED with the state the attempt has now (an ended one: chunk_size 0, the offset of its record, current_attempt_id 0) and nothing starts; another manifest is E_ALREADY_EXISTS.
- */
+ @param u the core @param attempt_id the attempt @param body the manifest body @param body_len its length @param key_id the key the signature is checked with @param sig the signature @param sig_len its length @param preferred_chunk the updater's chunk size, 0 for none @param out receives the reply @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_offer(tpp_updates *u, uint32_t attempt_id, const uint8_t *body, uint32_t body_len, uint32_t key_id, const uint8_t *sig, uint32_t sig_len,
                           uint32_t preferred_chunk, tpp_updates_reply *out);
-/** The start of an UploadImage call: the precheck (REFUSED with BUSY or BATTERY_LOW), then OFFERED becomes DOWNLOADING (row 2). reply->offset is where the updater sends from. BAD_STATE when no upload is possible. */
+/** The start of an UploadImage call: the precheck (REFUSED with BUSY or BATTERY_LOW), then OFFERED becomes DOWNLOADING (row 2). reply->offset is where the updater sends from. BAD_STATE when no upload is possible. @param u the core @param attempt_id the attempt @param out receives the reply, with the offset to send from @return the start of an UploadImage call */
 int32_t tpp_updates_upload_open(tpp_updates *u, uint32_t attempt_id, tpp_updates_reply *out);
-/** One chunk of an UploadImage call. It must start at the next expected offset, hold 1 to chunk_size bytes, a multiple of 16 unless it ends the image. WOULD_BLOCK when no staging buffer is free, INVALID_ARGUMENT, BAD_STATE. */
+/** One chunk of an UploadImage call. It must start at the next expected offset, hold 1 to chunk_size bytes, a multiple of 16 unless it ends the image. WOULD_BLOCK when no staging buffer is free, INVALID_ARGUMENT, BAD_STATE. @param u the core @param attempt_id the attempt @param offset the offset of the chunk @param data the chunk @param len its length @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_upload(tpp_updates *u, uint32_t attempt_id, uint32_t offset, const uint8_t *data, uint32_t len);
-/** The staging buffers that are free: the credit that the service gives the updater. */
+/** The staging buffers that are free: the credit that the service gives the updater. @param u the core @return the free staging buffers */
 uint32_t tpp_updates_credit(const tpp_updates *u);
 /**
  * ApplyUpdate (states.md section 2, rows 9 to 11): the precheck, the manifest of the store and its signature again (journal.md section 5, steps 1 and 2), then ACCEPTED with the state
@@ -112,13 +113,13 @@ uint32_t tpp_updates_credit(const tpp_updates *u);
  * from the reply. A refusal of the precheck is REFUSED with BUSY or BATTERY_LOW; a store or signature failure in the call is REFUSED with the reason and the attempt FAILED.
  * A repeat is ALREADY_ACCEPTED with the state: while the read-back runs, and in SWITCHING, TRIAL or CONFIRMED of this attempt. A power cut or a restart clears the read-back (RAM only):
  * the attempt is READY and a new apply starts it from the start. tpp_updates_cancel ends it. INVALID_ARGUMENT for another attempt; BAD_STATE in any other state.
- */
+ @param u the core @param attempt_id the attempt @param reboot_delay_ms the wait before the restart, 0 for the default @param out receives the reply @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_apply(tpp_updates *u, uint32_t attempt_id, uint32_t reboot_delay_ms, tpp_updates_reply *out);
-/** ConfirmUpdate: the updater's part of the confirm of a trial. BAD_STATE unless TRIAL (or already CONFIRMED). */
+/** ConfirmUpdate: the updater's part of the confirm of a trial. BAD_STATE unless TRIAL (or already CONFIRMED). @param u the core @param attempt_id the attempt @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_confirm_trial(tpp_updates *u, uint32_t attempt_id);
-/** RevertUpdate: gives up a trial and restarts on the old image. BAD_STATE unless TRIAL. */
+/** RevertUpdate: gives up a trial and restarts on the old image. BAD_STATE unless TRIAL. @param u the core @param attempt_id the attempt @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_revert(tpp_updates *u, uint32_t attempt_id);
-/** CancelUpdate: ends an attempt before the switch with FAILED (CANCELLED). BAD_STATE from SWITCHING on and when none is active. */
+/** CancelUpdate: ends an attempt before the switch with FAILED (CANCELLED). BAD_STATE from SWITCHING on and when none is active. @param u the core @param attempt_id the attempt @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_cancel(tpp_updates *u, uint32_t attempt_id);
 
 #ifdef __cplusplus

@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # link
 
 The Link runtime: a C11 core with a C ABI and no heap, a C++20 layer that adds types and no behaviour, the drivers for each wire, and the boards.

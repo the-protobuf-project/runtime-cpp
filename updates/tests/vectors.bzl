@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Gives the tests of updates the vector files of the link repository: updates/vectors/*.vec of the module tpp_link (user.bazelrc: common --override_module=tpp_link=PATH, or the pinned commit).
 
 The link repository exports no label for them (its updates/ package exports only the descriptor set), so this repository rule makes @updates_vectors with a symlink to each file and an

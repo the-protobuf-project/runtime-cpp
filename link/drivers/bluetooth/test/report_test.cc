@@ -1,4 +1,6 @@
-// The reports of the stack that do not fit: one without an open notification, one of an old connection, and a unit that the size left behind.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/bluetooth/test/report_test.cc The reports of the stack that do not fit: one without an open notification, one of an old connection, and a unit that the size left behind. @ingroup link_bluetooth */
 #include <chrono>
 #include <thread>
 

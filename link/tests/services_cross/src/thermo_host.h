@@ -1,4 +1,6 @@
-/* One Thermometer service of the C host of the cross test: what //link/tests/twoservices (Script.kt, HostProgram.kt) says a host does, written against the generated host API. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/services_cross/src/thermo_host.h One Thermometer service of the C host of the cross test: what //link/tests/twoservices (Script.kt, HostProgram.kt) says a host does, written against the generated host API. @ingroup link_tests */
 #ifndef THERMO_HOST_H
 #define THERMO_HOST_H
 #include "acme/thermo/v1/Thermometer.service.h"

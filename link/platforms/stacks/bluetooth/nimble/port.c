@@ -1,4 +1,6 @@
-/*
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/bluetooth/nimble/port.c
  * The Bluetooth port of NimBLE as ESP-IDF 6.1.0 ships it (api.md section 7.1; link/drivers/bluetooth/port.h): register, bind, error and the state shared by
  * the other sources of this folder. COMPILES ONLY: nothing of it has run on a radio. What only a radio can confirm (the hardware phase tests each):
  *  1. ble_gatts_notify_custom raises BLE_GAP_EVENT_NOTIFY_TX inside the call, on the caller's task, with the status it returns; the port posts NOTIFIED once, from the
@@ -21,7 +23,7 @@
  * 11. The mbuf pool of the host holds a notification of the largest unit, and ble_att_set_preferred_mtu(max_unit + 3) is within what its L2CAP buffers take.
  * 12. nimble_port_stop ends every connection, so that DISCONNECTED is posted before it returns; nimble_port_deinit then frees the host so that a later start works.
  * 13. A listener that is unregistered while the host task walks the list does no harm (the entry stays valid: it is in the caller's tpp_bt_port).
- */
+ * @ingroup link_stacks */
 #include "link/platforms/stacks/bluetooth/nimble/state.h"
 
 _Static_assert(sizeof(tpp_nimble_state) <= TPP_BT_PORT_BYTES, "the state of the NimBLE port fits a tpp_bt_port");

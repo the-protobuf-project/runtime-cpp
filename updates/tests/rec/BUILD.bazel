@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The recorder of the calls that the core makes to the platform tables."""
 
 load("//updates/tests:defs.bzl", "updates_library")

@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Syntax check of the ESP-IDF adaptor: the compiler of ESP-IDF with -fsyntax-only -Wall -Wextra against the headers of the framework-espidf package, with a hand-made
 # sdkconfig.h (only CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE). It does not compile for a target, does not link and does not run. Status 3: no compiler or no headers.
 # Usage: check_esp_syntax.sh [framework-espidf folder] [compiler folder]

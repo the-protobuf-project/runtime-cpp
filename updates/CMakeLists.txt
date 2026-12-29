@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
 
 # The updates member (firmware updates above Link), device side in C: a CMake project of its own (cmake -S updates) that the root CMakeLists.txt also adds.

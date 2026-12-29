@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # updates examples: a device and a host over UDP, with the fake platform
 
 Two programs and a tool, built with Bazel (`bazelisk build //updates/examples:all`; they need the OpenSSL folder and the nanopb folder of `user.bazelrc`, as the tests do):

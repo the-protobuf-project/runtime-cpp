@@ -1,4 +1,6 @@
-/* One Thermometer service of the C device of the cross test: what //link/tests/twoservices (Script.kt) says a device does, written against the generated device API. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/services_cross/src/thermo_dev.h One Thermometer service of the C device of the cross test: what //link/tests/twoservices (Script.kt) says a device does, written against the generated device API. @ingroup link_tests */
 #ifndef THERMO_DEV_H
 #define THERMO_DEV_H
 #include "acme/thermo/v1/Thermometer.service.h"

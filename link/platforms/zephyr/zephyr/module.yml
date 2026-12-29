@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The Link runtime as a Zephyr module (api.md section 7.1): the folder of this file's parent is the module's root. An application names it with
 #   list(APPEND ZEPHYR_EXTRA_MODULES "<repository>/link/platforms/zephyr")   (before find_package(Zephyr)), or west build -- -DZEPHYR_EXTRA_MODULES=<that folder>
 # and switches it on with CONFIG_TPP_LINK=y; the symbols are in Kconfig, the sources in CMakeLists.txt. Nothing of Link is in the repository's root.

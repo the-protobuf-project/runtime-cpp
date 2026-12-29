@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the packet module: varints, parse, builders and the worked examples of spec.md section 16."""
 
 load("@rules_cc//cc:defs.bzl", "cc_library")
@@ -28,6 +30,7 @@ _DEPS = [":pkt"]
     for name in [
         "varint_test",
         "parse_test",
+        "room_test",
         "drops_test",
         "head_test",
         "build_test",

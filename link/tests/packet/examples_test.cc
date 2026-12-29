@@ -1,4 +1,6 @@
-// The worked examples X1 to X5 and X7 of spec.md section 16: every packet parses to its fields and is built again byte for byte.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/packet/examples_test.cc The worked examples X1 to X5 and X7 of spec.md section 16: every packet parses to its fields and is built again byte for byte. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

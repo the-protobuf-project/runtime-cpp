@@ -1,5 +1,7 @@
-// The assertion macros: EXPECT_* records a failure and goes on, ASSERT_* also returns from the test function, and both take a streamed
-// message (ASSERT_EQ(a, b) << "text"). Also ADD_FAILURE, FAIL, SUCCEED, GTEST_SKIP and SCOPED_TRACE.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/minigtest/gtest/assert.h The assertion macros: EXPECT_* records a failure and goes on, ASSERT_* also returns from the test function, and both take a streamed
+ * message (ASSERT_EQ(a, b) << "text"). Also ADD_FAILURE, FAIL, SUCCEED, GTEST_SKIP and SCOPED_TRACE. @ingroup link_tests */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_ASSERT_H_
 #define TPP_TESTS_MINIGTEST_GTEST_ASSERT_H_
 

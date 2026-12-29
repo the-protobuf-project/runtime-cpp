@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The platform layer (api.md section 7.1): the OS port and the board of the build, chosen by -DTPP_LINK_BOARD=<board> (default host).
 # boards/<board>/board.cmake names the OS port and the sources, as a function call each, and registers the tests of the board. With a value that has
 # no such file only what needs no OS is built: no tpp_link_os and no tpp_link_board target, so the drivers udp, serial and memory (and what uses them) are left out.

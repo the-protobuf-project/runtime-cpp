@@ -1,11 +1,12 @@
-/**
- * @file pins.cpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/arduino/pins.cpp
  * tpp_hw_pin_setup, tpp_hw_pin_write and tpp_hw_pin_read over the Arduino API: pinMode, digitalWrite, digitalRead. Compiled for the ESP32-S3, never run on a board.
  *
  * The first level of an output is not digitalWrite's to give on this core: esp32.c has the reason. So the level goes into the output register, then pinMode makes the pad
  * an output, and from its first moment the pad shows that level. When a PWM had the pad, pinMode takes it away in the same way: straight to the level of the register.
  * What a pad shows between the reset and the first setup is said in hw/esp-idf/pins.c and is the same here: the resistor of the board decides it.
- */
+ * @ingroup fw_hw */
 #include <Arduino.h>
 
 #include <cstdint>

@@ -1,4 +1,6 @@
-// The records of a stack turned into events and units: the rules of api.md section 7.1, one test each, for connect and for use where it matters.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/bluetooth/test/machine_test.cc The records of a stack turned into events and units: the rules of api.md section 7.1, one test each, for connect and for use where it matters. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/rig.h"
 
 namespace {

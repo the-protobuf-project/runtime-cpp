@@ -1,5 +1,6 @@
-/**
- * @file tpp_updates_esp.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/adaptors/esp-idf/tpp_updates_esp.h
  * The platform of the updates capability on ESP-IDF 6 (ESP32-S3): the boot, slot, store and clock tables of the core over esp_ota_*, esp_partition_* and NVS, and the
  * incremental SHA-256 over PSA. NOT RUN: this code never ran on a board. It was written from the headers of ESP-IDF 6.1.0 and from app_update/esp_ota_ops.c as they are
  * on the machine that wrote it; README.md has the table of the call behind each function and says what a syntax check covered.
@@ -10,7 +11,7 @@
  *
  * The signature check is the application's: fill verify, equal and sig_algs of the crypto table yourself, and call tpp_updates_esp_sha256 for the four SHA-256 members. No
  * key is created or stored here, and no test key may be in a product's key table (keys.h, check_keys.sh).
- */
+ * @ingroup updates_adaptors */
 #ifndef TPP_UPDATES_ESP_H_
 #define TPP_UPDATES_ESP_H_
 

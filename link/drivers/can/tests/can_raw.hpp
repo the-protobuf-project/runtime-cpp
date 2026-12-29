@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/can/tests/can_raw.hpp A raw node of the CAN driver tests: the engine of the driver over a port, with no Link above it, for the rules of spec.md 4.8 that need time or a port. Not shipped. @ingroup link_can */
+#ifndef TPP_LINK_DRIVERS_CAN_CAN_RAW_HPP_
+#define TPP_LINK_DRIVERS_CAN_CAN_RAW_HPP_
+
+#include <cstdint>
+#include <cstring>
+#include <vector>
+
+#include "link/drivers/can/src/engine.h"
+
+namespace can_test {
+
+/// One raw node: the engine of the driver (tpp_can_drv_*) over a port, a unit offered and units taken by hand.
+class Raw {
+ public:
+  /// Joins the port to the driver with the identifiers tx and rx, the frame flags (TPP_CAN_F_*), the unit size, the BS and STmin this node announces and the hand-over H. The buffer has
+  /// 16 bytes of canary after the size that the driver asks for (Canary).
+  Raw(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags = 0, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0, std::uint32_t hand = 1)
+      : buffer_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U) + 16, 0xA5), size_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U)) {
+    opt_.struct_size = sizeof(opt_);
+    opt_.abi_version = TPP_LINK_ABI_VERSION;
+    opt_.port = &port;
+    opt_.state = &st;
+    opt_.buffer = buffer_.data();
+    opt_.buffer_len = size_;
+    opt_.hand_over = hand;
+    opt_.tx_id = tx;
+    opt_.rx_id = rx;
+    opt_.flags = flags;
+    opt_.unit = unit;
+    opt_.bs = bs;
+    opt_.stmin = stmin;
+    opt_.txdl = (flags & TPP_CAN_F_FD) != 0 ? 64 : 8;
+  }
+  /// Not copyable: the options point into the node.
+  Raw(const Raw&) = delete;
+  /// Not assignable.
+  Raw& operator=(const Raw&) = delete;
+  /// Starts the driver; call it after the port is attached to a bus. The code of tpp_can_drv_init.
+  std::int32_t Start() { return tpp_can_drv_init(&st, &opt_); }
+  /// One pass of the driver at the time of the port.
+  void Pass() { tpp_can_drv_pass(&st); }
+  /// Offers a unit (the code of tpp_can_drv_offer).
+  std::int32_t Offer(const std::vector<std::uint8_t>& u) { return tpp_can_drv_offer(&st, u.data(), static_cast<std::uint32_t>(u.size())); }
+  /// Takes the oldest complete unit into *u; false when none waits.
+  bool Take(std::vector<std::uint8_t>* u) {
+    std::vector<std::uint8_t> b(opt_.unit);
+    std::uint32_t n = 0;
+    if (tpp_can_drv_take(&st, b.data(), static_cast<std::uint32_t>(b.size()), &n) != 0 || n == 0) return false;
+    u->assign(b.begin(), b.begin() + n);
+    return true;
+  }
+  /// True while the bytes after the buffer that the driver asked for are untouched.
+  bool Canary() const {
+    for (std::size_t i = size_; i < buffer_.size(); i++) {
+      if (buffer_[i] != 0xA5) return false;
+    }
+    return true;
+  }
+  /// True when no unit is on its way.
+  bool Idle() const { return tpp_isotp_tx_idle(&st.tx) != 0; }
+  /// The counters of the binding.
+  const tpp_isotp_counters& ctr() const { return st.ctr; }
+  /// The node runs only every period milliseconds (a slow application).
+  std::uint32_t period = 1;
+  /// The port, and the state of the driver.
+  tpp_can port = {};
+  /// The state of the driver (caller storage).
+  tpp_link_can_state st = {};
+
+ private:
+  /// The options and the buffer of the driver.
+  tpp_link_can_options opt_ = {};
+  /// The buffer of the driver, and the size it asked for.
+  std::vector<std::uint8_t> buffer_;
+  /// The size of the buffer that the driver asked for.
+  std::uint32_t size_;
+};
+
+}  // namespace can_test
+
+#endif  // TPP_LINK_DRIVERS_CAN_CAN_RAW_HPP_

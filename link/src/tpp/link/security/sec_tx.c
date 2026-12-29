@@ -1,8 +1,9 @@
-/**
- * @file sec_tx.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/security/sec_tx.c
  * The sender of spec.md section 3.7: which packets stay plain (a HELLO and the packets of the handshake) and the sealing of every other packet of a keyed side,
  * in place, with the next counter. A required side never sends anything else plain.
- */
+ * @ingroup link_security */
 #include "tpp/link/security/sec_int.h"
 
 #if TPP_LINK_SECURITY

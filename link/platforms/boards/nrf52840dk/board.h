@@ -1,10 +1,11 @@
-/**
- * @file board.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/boards/nrf52840dk/board.h
  * The board "nrf52840dk" (api.md section 7.1, board C): the Nordic nRF52840 DK, a Cortex-M4F, with Zephyr. A board is pins, the nonce source and the build files,
  * nothing else. The drivers find this header as "board.h" through the include path of the Zephyr module (link/platforms/zephyr), and hand TPP_BOARD_NONCE to
  * tpp_link_conn_begin as the fallback of the nonce source (spec.md section 8.1). No allocation, no state; this header includes nothing of Zephyr.
  * COMPILES ONLY: nothing of this board has run on a DK. What only a board can confirm is at the top of board.c.
- */
+ * @ingroup link_boards */
 #ifndef TPP_LINK_PLATFORMS_BOARDS_NRF52840DK_BOARD_H_
 #define TPP_LINK_PLATFORMS_BOARDS_NRF52840DK_BOARD_H_
 

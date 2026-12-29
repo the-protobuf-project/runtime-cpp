@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Checks that the state of a member's C core stays inside its budget on 32 bits. The _Static_assert lines of the state
 # header (STATE_HEADER in MEMBER/checks.conf) fire when it does not, so this compiles that header with
 # "clang -target armv7m-none-eabi -fsyntax-only" for the counters macro (CORE_COUNTERS) 0 and 1, each with every 0/1 combination of the

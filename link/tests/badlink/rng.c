@@ -1,4 +1,6 @@
-/* splitmix64 generator; see rng.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/badlink/rng.c splitmix64 generator; see rng.h. @ingroup link_tests */
 #include "link/tests/badlink/rng.h"
 
 uint32_t tpp_host_rng_next(uint64_t *state) {

@@ -1,5 +1,6 @@
-/**
- * @file rgb.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/esp-idf/rgb.c
  * tpp_hw_rgb_write for the ESP32-S3 over the RMT driver of ESP-IDF 6.1 (esp_driver_rmt): one WS2812 pixel on one data pin, sent with a bytes encoder.
  *
  * Timing as in ESP-IDF's own example examples/peripherals/rmt/led_strip_simple_encoder, at 10 MHz (one tick 0.1 us): a 0 is high 0.3 us then low 0.9 us, a 1 is high
@@ -7,7 +8,7 @@
  * low for 280 us, so the function waits 300 us after the end of the transfer and the next colour can follow at once. A channel and an encoder are made at the first
  * write for a pin (the driver allocates then, our code does not) and kept; the chip has few transmitters (SOC_RMT_TX_CANDIDATES_PER_GROUP), kChannels pins at most.
  * The wait for the end of the transfer is bounded by kWaitMs.
- */
+ * @ingroup fw_hw */
 #include <stdbool.h>
 #include <stdint.h>
 

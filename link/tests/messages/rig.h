@@ -1,6 +1,8 @@
-// A rig for the message layer tests: one link with a clock, an on_message handler whose result a test sets, and one ordered log of
-// everything the application sees (messages, results, events), so that the order of spec.md sections 6.7 and 8.7 can be asserted.
-// The handshake is that of the vectors: three names, one codec, a BLE binding with 20-byte units, a peer with max_message 256.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/messages/rig.h A rig for the message layer tests: one link with a clock, an on_message handler whose result a test sets, and one ordered log of
+ * everything the application sees (messages, results, events), so that the order of spec.md sections 6.7 and 8.7 can be asserted.
+ * The handshake is that of the vectors: three names, one codec, a BLE binding with 20-byte units, a peer with max_message 256. @ingroup link_tests */
 #ifndef TPP_TESTS_MESSAGES_RIG_H_
 #define TPP_TESTS_MESSAGES_RIG_H_
 

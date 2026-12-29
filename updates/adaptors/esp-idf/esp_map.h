@@ -1,7 +1,8 @@
-/**
- * @file esp_map.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/adaptors/esp-idf/esp_map.h
  * Inside the ESP-IDF adaptor: the numbers of codes.h for the esp_err_t of the calls. A vendor code never leaves the adaptor (platform.h).
- */
+ * @ingroup updates_adaptors */
 #ifndef TPP_UPDATES_ESP_MAP_H_
 #define TPP_UPDATES_ESP_MAP_H_
 

@@ -1,6 +1,8 @@
-/* The fake slot over the fake flash: the target slot of the fake boot, written sequentially as the platform interface says (docs/updates/platform.md section 4). It erases a unit when the
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/fake/slot.h The fake slot over the fake flash: the target slot of the fake boot, written sequentially as the platform interface says (docs/updates/platform.md section 4). It erases a unit when the
    writes reach it (so no byte is programmed twice without an erase), buffers a partial program unit in RAM until the next write or finish, and runs the platform's check
-   at finish (it refuses when reject_finish is set). Its RAM state is lost at a restart; the flash and the registered images are not. Not shipped. */
+   at finish (it refuses when reject_finish is set). Its RAM state is lost at a restart; the flash and the registered images are not. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_FAKE_SLOT_H_
 #define TPP_UPDATES_TESTS_FAKE_SLOT_H_
 

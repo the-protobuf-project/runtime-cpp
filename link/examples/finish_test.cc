@@ -1,7 +1,9 @@
-// The loop of the thermometer device must not end on the acknowledgement alone. The app calls SetInterval once the session is open, and its acknowledgement of
-// the first reading may reach the device before that call does: a loop that waits for one acknowledged reading then ends with the call unanswered, and the
-// app times out (the flake of thermometer_loop_test: the loop ended with one reading acknowledged and no call served). Here the order is fixed: a wire
-// in memory, the time given by hand, and the app makes its call only when the test says so.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/finish_test.cc The loop of the thermometer device must not end on the acknowledgement alone. The app calls SetInterval once the session is open, and its acknowledgement of
+ * the first reading may reach the device before that call does: a loop that waits for one acknowledged reading then ends with the call unanswered, and the
+ * app times out (the flake of thermometer_loop_test: the loop ended with one reading acknowledged and no call served). Here the order is fixed: a wire
+ * in memory, the time given by hand, and the app makes its call only when the test says so. @ingroup link_examples */
 #include <cstdint>
 #include <optional>
 #include <utility>

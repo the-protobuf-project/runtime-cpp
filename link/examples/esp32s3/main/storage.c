@@ -1,4 +1,6 @@
-/* The non-volatile storage of the example (storage.h): the one place that starts NVS, for Bluetooth, for Wi-Fi and for no radio at all. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/esp32s3/main/storage.c The non-volatile storage of the example (storage.h): the one place that starts NVS, for Bluetooth, for Wi-Fi and for no radio at all. @ingroup link_examples */
 #include "storage.h"
 
 #include <stdio.h>

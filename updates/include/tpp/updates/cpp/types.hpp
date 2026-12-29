@@ -1,8 +1,9 @@
-/**
- * @file types.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/include/tpp/updates/cpp/types.hpp
  * The plain types of the C++ face of the updates capability: the states, the decisions, the configuration. The platform tables are the C ones of platform.h, app.h and crypto.h (an
  * adaptor for ESP-IDF or Zephyr is C, and so is the function table of the application's crypto): the C++ face has no platform and no behaviour of its own, it calls the C core.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_CPP_TYPES_HPP_
 #define TPP_UPDATES_CPP_TYPES_HPP_
 
@@ -33,7 +34,7 @@ enum class Decision : std::uint8_t {
   Refused = TPP_UPDATES_DECISION_REFUSED,                  ///< A policy refusal; the reason says which.
 };
 
-/** True for the states that end an attempt. */
+/** True for the states that end an attempt. @param s the state @return true for the states that end an attempt */
 constexpr bool IsEnd(State s) { return s == State::Confirmed || s == State::RolledBack || s == State::Failed; }
 
 /** The version of an image. */
@@ -60,7 +61,7 @@ struct Config {
   std::uint32_t max_chunk = 192;                   ///< The largest chunk: a multiple of 16, 16 to 240.
   tpp_updates_confirm confirm = {};                ///< The settings of the confirm.
 
-  /** The same as the C configuration that tpp_updates_init takes. */
+  /** The same as the C configuration that tpp_updates_init takes. @return the C configuration */
   tpp_updates_config ToC() const {
     tpp_updates_config c = {};
     c.struct_size = sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION;

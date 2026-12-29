@@ -1,12 +1,13 @@
-/**
- * @file watch.cpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/arduino/watch.cpp
  * tpp_hw_pin_watch over attachInterruptArg and detachInterrupt. Compiled for the ESP32-S3, never run on a board.
  *
  * The interrupt runs on the core that made the interrupt service, which need not be the core of the runner: the watch of a pin is changed and copied inside a critical
  * section, as in hw/esp-idf/watch.c. The argument of the interrupt is the address of the watch and never the number of the pin: the core calls the handler with no
  * argument when the argument is NULL, and pin 0 would be that. The core also clears its handler and then the argument without a lock, so an interrupt on the other core
  * can still arrive with no argument, which is whatever the register held: on_edge takes only the address of a watch. The service allocates once, at the first watch; this file does not allocate.
- */
+ * @ingroup fw_hw */
 #include <Arduino.h>
 
 #include <cstdint>

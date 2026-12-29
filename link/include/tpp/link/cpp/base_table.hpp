@@ -1,8 +1,9 @@
-/**
- * @file base_table.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/base_table.hpp
  * The handler table of LinkBase: find, claim, retire, reserve, and the table of results awaited (api.md section 5.1). A second serve of an id that has a handler is refused
  * (InvalidArgument) and keeps the first; a topic's subscriber is replaced by a later one of the same topic (generator.md 12.12.29).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_TABLE_HPP_
 #define TPP_LINK_CPP_BASE_TABLE_HPP_
 
@@ -18,7 +19,7 @@ inline Entry* LinkBase::find(std::uint32_t id) {
   return nullptr;
 }
 
-/** True when an entry of kind old may become kind next: a reserved one is taken by a handler, a topic by another subscriber, any by retire; nothing else is replaced. */
+/** True when an entry of kind old may become kind next: a reserved one is taken by a handler, a topic by another subscriber, any by retire; nothing else is replaced. @param old the kind of the entry now @param next the kind it would take @return true when an entry of kind old may become kind next */
 inline bool may_become(Kind old, Kind next) {
   if (old == Kind::Reserved) return next != Kind::Reserved;
   return next == Kind::Retired || (old == Kind::Topic && next == Kind::Topic);

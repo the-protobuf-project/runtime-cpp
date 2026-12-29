@@ -1,9 +1,10 @@
-/**
- * @file contract.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/streams/contract.hpp
  * What the three streaming examples share: a Number (four bytes copied as they are, good for two machines of one byte order and nothing more), the limits and
  * the configuration of both links, one method of each shape of spec.md section 7.7 (protoc-gen-link would write the methods from a .proto), and Drive,
  * which runs both links on a clock that the program moves by hand, a millisecond at a time. Nothing in this file names an operating system or a board.
- */
+ * @ingroup link_examples */
 #ifndef TPP_LINK_EXAMPLES_STREAMS_CONTRACT_HPP_
 #define TPP_LINK_EXAMPLES_STREAMS_CONTRACT_HPP_
 

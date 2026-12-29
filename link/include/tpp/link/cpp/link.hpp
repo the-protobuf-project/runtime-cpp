@@ -1,8 +1,9 @@
-/**
- * @file link.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/link.hpp
  * Link<Limits>: a link whose storage is inside the object, sized at compile time from its Limits (api.md sections 4 and 5.1).
  * One owner thread; no locking. The object is not copyable and not movable: the C core keeps its address.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_LINK_HPP_
 #define TPP_LINK_CPP_LINK_HPP_
 
@@ -17,7 +18,7 @@ namespace tpp::link {
  * + round_up(state_bytes(L), 8) + L.handlers * sizeof(Entry) + pending_count(L) * sizeof(Pending) + stream_slots(L) * sizeof(StreamSlot)
  * + L.park_count() * park_slot_bytes(L) + scratch_bytes(L) + rx_bytes(L) + tx_bytes(L) + sec_scratch_bytes(L), the whole rounded up to 8. Each parked reply (Limits::parked) is
  * 12 + park_bytes(L), rounded up to 4. The size test of the layer checks the formula for each Link<L>.
- */
+ @param l the limits of the link @return the bytes of a Link of these limits */
 constexpr std::size_t link_bytes(const Limits& l) {
   return round_up(round_up(sizeof(LinkBase), TPP_LINK_ALIGN) + round_up(state_bytes(l), TPP_LINK_ALIGN) + l.handlers * sizeof(Entry) +
                       pending_count(l) * sizeof(Pending) + stream_slots(l) * sizeof(StreamSlot) + l.park_count() * park_slot_bytes(l) +
@@ -37,7 +38,7 @@ class Link final : public LinkBase {
   /** sizeof(Link<L>): link_bytes(L). */
   static constexpr std::size_t kBytes = link_bytes(L);
 
-  /** Initialises the C core in the storage: names, schema, codecs, the facts of the transport. See status() for the result. */
+  /** Initialises the C core in the storage: names, schema, codecs, the facts of the transport. See status() for the result. @param cfg the configuration @param facts the facts of the transport */
   Link(const Config& cfg, const Facts& facts) {
     start(L, cfg, facts,
           Buffers{state_, static_cast<std::uint32_t>(sizeof state_), table_, L.handlers, pend_, static_cast<std::uint32_t>(pending_count(L)),

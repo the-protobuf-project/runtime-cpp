@@ -1,5 +1,6 @@
-/**
- * @file pwm.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/esp-idf/pwm.c
  * tpp_hw_pwm_setup, tpp_hw_pwm_write and tpp_hw_pwm_stop for the ESP32-S3 over the LEDC driver of ESP-IDF 6.1 (esp_driver_ledc, driver/ledc.h). Ran on a board with examples/parts; no measurement at the pin is recorded.
  *
  * Each PWM pin has a timer and a channel of its own (slot i is timer i and channel i), so every pin may have its own frequency: kSlots pins at most, the chip has four
@@ -7,7 +8,7 @@
  * 2**resolution, which ledc.h says is a steady high, so 0 and 1000 parts per thousand are exact. A second setup of a pin with another frequency changes the timer first and the
  * duty after it, so for a moment the pad may show another duty (not at 0). The first channel setup for a pin gets the start duty, so the pad shows no other duty
  * from the moment the LEDC drives it; the level of the GPIO output register that tpp_hw_pin_setup wrote (the safe level) is what the pad shows before that.
- */
+ * @ingroup fw_hw */
 #include <stdint.h>
 
 #include "driver/ledc.h"

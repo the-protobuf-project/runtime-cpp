@@ -1,12 +1,14 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Starter device (C++)
 
 The C++ twin of the starter device: the same proto (`acme.thermo.v1.Thermometer`), the same behaviour, the same host. What it is, how to choose between it and the C device,
-and how to build and run both are in the section [C or C++](../README.md#c-or-c) of the README of the folder above. This file only says what is here.
+and how to build and run both are in the section [C or C++](../c-and-nanopb.md#c-or-c) of the README of the folder above. This file only says what is here.
 
 | File | What it is |
 | --- | --- |
 | `golden/starter_device/` | The three C++ headers that `protoc-gen-link` writes for the starter (target `cpp`, role `device`): `thermo.service.hpp` (the service object), `thermo.link.hpp` (the flat layer, unused) and `link.table.hpp`, as copies with the suffix `.golden`. `golden_test.sh` fails when a copy differs from the golden file of the plugin |
-| `payload.hpp` | The messages of `thermo.proto` as nanopb wrote them (`../golden/starter_nanopb`, C structs with C names), the aliases that give them the names of the proto (`acme::thermo::v1::Reading` for `acme_thermo_v1_Reading`), the generated `thermo.service.hpp`, and `CodecFor<T>` of each message over the nanopb adapter (`TPP_LINK_NANOPB_CODEC_FOR`, bounded by the generated `k...MaxSize`). nanopb is not in this repository: [the starter README](../README.md#nanopb) says how a build gets it |
+| `payload.hpp` | The messages of `thermo.proto` as nanopb wrote them (`../golden/starter_nanopb`, C structs with C names), the aliases that give them the names of the proto (`acme::thermo::v1::Reading` for `acme_thermo_v1_Reading`), the generated `thermo.service.hpp`, and `CodecFor<T>` of each message over the nanopb adapter (`TPP_LINK_NANOPB_CODEC_FOR`, bounded by the generated `k...MaxSize`). nanopb is not in this repository: [the starter README](../c-and-nanopb.md#nanopb) says how a build gets it |
 | `device.hpp` | The device: the ring of 60 readings, the publishing, `ConfigureReporting` and `ReplayReadings`, through `Thermometer::Use` and its ports. No platform call. The replay is sent from `Step::Start` and `Step::Ready` only: a send that finds no credit, and a `finish()` that finds no room, are told when they can go on, and no turn of the loop retries them. Only a publish that found no room is tried again at the next turn (within 20 ms): a topic has no credit and no `Step::Ready` |
 | `ramp.hpp`, `report.hpp` | The temperature source, and the `device: ...` lines of the transcript |
 | `main_posix.cpp` | `starter_device_cpp LOCAL_PORT REMOTE_PORT [SECONDS]`, the device over UDP on 127.0.0.1 |

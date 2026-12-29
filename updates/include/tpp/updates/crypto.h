@@ -1,9 +1,10 @@
-/**
- * @file crypto.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/include/tpp/updates/crypto.h
  * The digest and the signature check of the updates capability, through the application's crypto (docs/updates/platform-app.md section 2).
  * The core writes no cryptography and holds no key: a key belongs to the application, which gives the key_id of the manifest a meaning. Link's own interface
  * (tpp_link_crypto) has a one-shot SHA-256 and no signature, and a 1 MiB image cannot be hashed in one call, so this table is the capability's own.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_CRYPTO_H_
 #define TPP_UPDATES_CRYPTO_H_
 
@@ -26,7 +27,7 @@ extern "C" {
 
 /** The crypto the core uses. Every member is required. */
 typedef struct tpp_updates_crypto_ops {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to every function */
     uint32_t sig_algs;                  /**< bit n set: signature algorithm n (TPP_UPDATES_SIG_*) is available here; the core refuses a manifest of another with UNSUPPORTED_ALG before it checks anything else of the signature */
     uint32_t reserved;                  /**< zero */

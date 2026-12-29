@@ -1,5 +1,7 @@
-/* The OpenSSL test provider through tpp_updates_crypto_ops: the FIPS 180 SHA-256 vectors (also fed in pieces of 1 KiB) and the RFC 8032 section 7.1 Ed25519 vectors TEST 1 and
-   TEST 2, with the answers of verify that the interface promises (UNKNOWN_KEY for a key of another algorithm, BAD_SIGNATURE for a length the algorithm does not take). */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/crypto_test.c The OpenSSL test provider through tpp_updates_crypto_ops: the FIPS 180 SHA-256 vectors (also fed in pieces of 1 KiB) and the RFC 8032 section 7.1 Ed25519 vectors TEST 1 and
+   TEST 2, with the answers of verify that the interface promises (UNKNOWN_KEY for a key of another algorithm, BAD_SIGNATURE for a length the algorithm does not take). @ingroup updates_tests */
 #include <string.h>
 
 #include "updates/tests/check.h"

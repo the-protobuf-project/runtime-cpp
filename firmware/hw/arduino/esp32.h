@@ -1,9 +1,10 @@
-/**
- * @file esp32.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/arduino/esp32.h
  * What the Arduino implementation of tpp/hw.h needs and the Arduino API of arduino-esp32 4.0.0 cannot say: a few calls of the chip's framework, in esp32.c and nowhere
  * else, so that pins.cpp, watch.cpp, adc.cpp and pwm.cpp use only the Arduino API. Not an interface of the library: only the files of hw/arduino include it. It includes
- * no framework header, so a test on a computer gives these functions itself (firmware/tests/arduino).
- */
+ * no framework header, so a test on a computer gives these functions itself (firmware/hw/arduino/tests).
+ * @ingroup fw_hw */
 #ifndef TPP_HW_ARDUINO_ESP32_H_
 #define TPP_HW_ARDUINO_ESP32_H_
 

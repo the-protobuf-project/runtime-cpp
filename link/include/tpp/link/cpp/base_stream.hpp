@@ -1,8 +1,9 @@
-/**
- * @file base_stream.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/base_stream.hpp
  * The members of LinkBase that are about streaming calls and are not templates: the four sends of the C core (spec.md section 7.7) with the time kept, and
  * the events of the core that end or free a served call, which also drop its parked reply, and Ev::CanSend, which offers the parked replies again.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_STREAM_HPP_
 #define TPP_LINK_CPP_BASE_STREAM_HPP_
 

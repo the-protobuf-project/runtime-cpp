@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.16)
 # The thermometer device on an ESP32-S3: the application of link/examples/thermometer/device.hpp (the source that the host program runs too) over the
 # Link component of the board, which these lines add before project(). It compiles and links; Bluetooth, USB serial and UDP over Wi-Fi have run on a board; MQTT has not been recorded to complete a call (README.md of this folder).

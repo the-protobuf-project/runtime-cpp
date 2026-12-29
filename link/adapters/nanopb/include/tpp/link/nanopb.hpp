@@ -1,5 +1,6 @@
-/**
- * @file nanopb.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/adapters/nanopb/include/tpp/link/nanopb.hpp
  * The CodecFor<Msg> of a message that nanopb's generator wrote, for C++20: encode and decode over pb_encode and pb_decode, through the two functions of
  * nanopb.h. Optional, and outside the core and the generated code (README.md of this folder: how a build gets nanopb, and the size rule).
  *
@@ -7,7 +8,7 @@
  *   TPP_LINK_NANOPB_CODEC_FOR(acme_thermo_v1_Reading, acme_thermo_v1_Reading, acme::thermo::v1::link::kReadingMaxSize);
  * No heap, no exceptions, no callback fields. The encoder writes at most MaxSize bytes (the generated bound): a message outside the bounds of the
  * proto is BufferTooSmall. The decoder starts from a zeroed Msg and gives InvalidArgument for bad bytes.
- */
+ * @ingroup link_nanopb */
 #ifndef TPP_LINK_NANOPB_HPP_
 #define TPP_LINK_NANOPB_HPP_
 
@@ -35,7 +36,7 @@ struct Codec {
   /** The generated bound of the encoded size, in bytes; kUnbounded when none was given. */
   static constexpr std::size_t kMaxSize = MaxSize;
 
-  /** The size written into out (at most min(out.size(), MaxSize)); BufferTooSmall when it does not fit, else InvalidArgument for a message nanopb cannot encode. */
+  /** The size written into out (at most min(out.size(), MaxSize)); BufferTooSmall when it does not fit, else InvalidArgument for a message nanopb cannot encode. @param v the message @param out receives the bytes @return the size written, or the error as above */
   static Result<std::size_t> encode(const Msg& v, std::span<std::byte> out) {
     constexpr std::uint32_t kMax = std::numeric_limits<std::uint32_t>::max();
     const auto cap = static_cast<std::uint32_t>(out.size() < kMax ? out.size() : kMax);
@@ -46,7 +47,7 @@ struct Codec {
     return static_cast<std::size_t>(n);
   }
 
-  /** The message decoded from in; InvalidArgument for bytes that are not one (a cut varint, a length past the end, a string or a count above its array). */
+  /** The message decoded from in; InvalidArgument for bytes that are not one (a cut varint, a length past the end, a string or a count above its array). @param in the bytes @return the message, or the error as above */
   static Result<Msg> decode(std::span<const std::byte> in) {
     constexpr std::uint32_t kMax = std::numeric_limits<std::uint32_t>::max();
     Msg m{};

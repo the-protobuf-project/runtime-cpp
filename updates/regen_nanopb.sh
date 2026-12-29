@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Writes the nanopb files of the updates messages again with nanopb's generator and compares them byte for byte with the copies in golden/updates_nanopb (PATH.golden).
 # The options files are the plugin's (golden/updates_nanopb/.../NAME.options.golden) and are what nanopb reads. With --update the copies are replaced.
 # Usage: regen_nanopb.sh [--update] [NANOPB_DIR [PYTHON [DESCRIPTOR]]]

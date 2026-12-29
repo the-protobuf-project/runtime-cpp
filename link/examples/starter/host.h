@@ -1,5 +1,7 @@
-/* The host of the computer test: a C program with the generated files of the case starter_host that talks to the device of the starter over UDP on 127.0.0.1 and
-   checks what the device does, step by step (host_phases.c). The state it keeps is in struct host; the loop and the link are in host_test.c. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/starter/host.h The host of the computer test: a C program with the generated files of the case starter_host that talks to the device of the starter over UDP on 127.0.0.1 and
+   checks what the device does, step by step (host_phases.c). The state it keeps is in struct host; the loop and the link are in host_test.c. @ingroup link_examples */
 #ifndef STARTER_HOST_H
 #define STARTER_HOST_H
 #include <stdint.h>

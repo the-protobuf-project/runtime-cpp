@@ -1,4 +1,6 @@
-// Value-parameterised tests: TestWithParam, TEST_P, INSTANTIATE_TEST_SUITE_P and Values.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/minigtest/gtest/param.h Value-parameterised tests: TestWithParam, TEST_P, INSTANTIATE_TEST_SUITE_P and Values. @ingroup link_tests */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_PARAM_H_
 #define TPP_TESTS_MINIGTEST_GTEST_PARAM_H_
 

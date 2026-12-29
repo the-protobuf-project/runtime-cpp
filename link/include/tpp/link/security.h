@@ -1,5 +1,6 @@
-/**
- * @file security.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/security.h
  * Link's own protection of a session (spec.md sections 3.7 and 10), built only with the option TPP_LINK_SECURITY (Bazel: --//link:security=true; off by default).
  * This header declares what the application supplies (the crypto interface and the keys) and the few calls that exist only in such a build. Link
  * writes no cryptography: X25519, ChaCha20-Poly1305, SHA-256 and HMAC-SHA-256 come from a library through tpp_link_crypto; the core holds only the Noise
@@ -8,7 +9,7 @@
  * WARNING: this design needs an independent review before a product relies on it (spec.md section 10). Nothing here has had one.
  *
  * Without the option the functions below are not defined, so a program that calls one fails to link; nothing falls back to a plain session.
- */
+ * @ingroup link_abi */
 #ifndef TPP_LINK_LINK_SECURITY_H_
 #define TPP_LINK_LINK_SECURITY_H_
 
@@ -44,7 +45,7 @@ extern "C" {
  * The functions are called from inside the entry points of the link, one at a time, and must not call back into the link.
  */
 typedef struct tpp_link_crypto {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to every function */
     /** A fresh X25519 key pair (RFC 7748): priv from the platform's cryptographic random generator, pub = X25519(priv, 9). Asked for once per handshake (spec.md section 10.4). */
     int32_t (*keypair)(void *user, uint8_t priv[32], uint8_t pub[32]);
@@ -69,7 +70,7 @@ typedef struct tpp_link_crypto {
 
 /** What a required side needs besides the crypto interface (spec.md section 10.4): the pre-shared keys by key_id and the key_id of its own handshakes. */
 typedef struct tpp_link_security {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */ /** @} */
     const tpp_link_crypto *crypto;      /**< the crypto interface; it must outlive the link; the struct is not copied */
     void *user;                         /**< passed to key_for */
     /** Writes the 32-byte pre-shared key of key_id (0..255) to key and returns TPP_LINK_OK, or returns TPP_LINK_E_NOT_FOUND when there is none. Link never stores or logs the key. */
@@ -90,19 +91,19 @@ typedef struct tpp_link_security {
 
 /** The four counters that a build with security adds to those of spec.md section 3.6, in the order of section 13. */
 typedef struct tpp_link_security_counters {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof on input, the bytes filled on output */
-    uint32_t plain, no_keys, replay, auth;  /**< PLAIN, NO_KEYS, REPLAY and AUTH (spec.md section 3.6) */
-    uint32_t reserved, reserved2;       /**< zero; keep the count of uint32_t members even */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof on input, the bytes filled on output */ /** @} */
+    /** @{ */ uint32_t plain, no_keys, replay, auth;  /**< PLAIN, NO_KEYS, REPLAY and AUTH (spec.md section 3.6) */ /** @} */
+    /** @{ */ uint32_t reserved, reserved2;       /**< zero; keep the count of uint32_t members even */ /** @} */
 } tpp_link_security_counters;
 
 /**
  * Makes this link a required side (spec.md section 10.2). Call it once, after tpp_link_init and before the first tpp_link_transport_up, while the state is CLOSED.
  * INVALID_ARGUMENT for a NULL link, struct, crypto member, key_for or scratch, a scratch_len that is too small or a key_id above 255; ABI_MISMATCH for a bad head; BAD_STATE when the link is not CLOSED or
  * is already required. The struct is copied (the crypto interface and the scratch buffer are not). Nothing is changed when it fails, and the link stays a side that is off.
- */
+ @param l the link @param cfg the security configuration @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_security_enable(tpp_link *l, const tpp_link_security *cfg);
 
-/** Reads the four counters of a build with security; UNSUPPORTED when the counters are built out; INVALID_ARGUMENT for NULL; ABI_MISMATCH for a bad head. */
+/** Reads the four counters of a build with security; UNSUPPORTED when the counters are built out; INVALID_ARGUMENT for NULL; ABI_MISMATCH for a bad head. @param l the link @param out receives the counters @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_get_security_counters(const tpp_link *l, tpp_link_security_counters *out);
 
 #ifdef __cplusplus

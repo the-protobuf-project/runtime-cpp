@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Shared by the build scripts of the boards (link/platforms/boards/<board>/build.sh): sourced, never run on its own. It holds what the three scripts do alike: find a tool
 # or fail with status 3 naming it, make the output directory, run one build and keep its log, and count what an image holds into the table that every script ends with.
 # Nothing here knows a path of a machine: every location comes from the environment of the caller, and nothing is downloaded.

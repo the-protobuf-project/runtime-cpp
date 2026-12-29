@@ -1,4 +1,6 @@
-// One soak run; see sim.h.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/soak/sim.cc One soak run; see sim.h. @ingroup link_tests */
 #include "link/tests/soak/sim.h"
 
 #include <chrono>

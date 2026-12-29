@@ -1,4 +1,6 @@
-/* The protobuf codec of pb.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/services_cross/src/pb.c The protobuf codec of pb.h. @ingroup link_tests */
 #include "pb.h"
 
 #include <string.h>

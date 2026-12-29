@@ -1,5 +1,7 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 #pragma once
-// payload.hpp: the messages of the example and their protobuf codecs, by hand, as 12.11 of generator.md lists them (doc comments added). The interface is CodecFor<T> of 13.1; no nanopb.
+/** @file link/tests/service/payload.hpp payload.hpp: the messages of the example and their protobuf codecs, by hand, as 12.11 of generator.md lists them (doc comments added). The interface is CodecFor<T> of 13.1; no nanopb. @ingroup link_tests */
 #include <cstddef>
 #include <cstdint>
 #include <span>

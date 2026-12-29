@@ -1,8 +1,9 @@
-/**
- * @file types.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/types.hpp
  * The plain types of the C++ layer: Config (what the application decides), Facts (what the transport
  * promises), Topic and Method (an id, a channel and a type), the session State and the Event of the link (api.md sections 1.2, 5.1, 7).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_TYPES_HPP_
 #define TPP_LINK_CPP_TYPES_HPP_
 
@@ -32,7 +33,7 @@ struct CodecList {
   std::uint32_t len = 0;   ///< How many of them are set.
   /** An empty list (invalid for a link). */
   constexpr CodecList() = default;
-  /** The listed codecs; those after the eighth are dropped. */
+  /** The listed codecs; those after the eighth are dropped. @param l the codecs */
   constexpr CodecList(std::initializer_list<Codec> l) {
     for (const Codec c : l) {
       if (len < 8) ids[len++] = c;
@@ -76,7 +77,7 @@ struct Facts {
   bool integrity = false;     ///< Corrupt units are not delivered.
   bool ordered = false;       ///< No unit arrives after one sent later.
   bool reliable = false;      ///< While connected, every unit arrives.
-  /** The TPP_LINK_T_* bits of these facts. */
+  /** The TPP_LINK_T_* bits of these facts. @return the TPP_LINK_T_* bits of these facts */
   constexpr std::uint32_t flags() const {
     return (boundaries ? TPP_LINK_T_BOUNDARIES : 0u) | (integrity ? TPP_LINK_T_INTEGRITY : 0u) |
            (ordered ? TPP_LINK_T_ORDERED : 0u) | (reliable ? TPP_LINK_T_RELIABLE : 0u);
@@ -183,9 +184,9 @@ struct Event {
   Ev code;                  ///< Which event.
   std::int32_t arg;         ///< Its argument (see Ev).
   std::int32_t arg2 = 0;    ///< Its second argument, 0 unless Ev says (Ev::StreamFailed).
-  /** The cause of Ev::Lost. */
+  /** The cause of Ev::Lost. @return the cause of Ev::Lost */
   constexpr Lost lost() const { return static_cast<Lost>(arg); }
-  /** The reason of Ev::SecurityRefused. */
+  /** The reason of Ev::SecurityRefused. @return the reason of Ev::SecurityRefused */
   constexpr Refusal refusal() const { return static_cast<Refusal>(arg); }
 };
 

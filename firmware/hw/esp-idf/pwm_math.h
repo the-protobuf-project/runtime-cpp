@@ -1,5 +1,6 @@
-/**
- * @file pwm_math.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/esp-idf/pwm_math.h
  * The numbers of the PWM of the ESP32-S3 (pwm.c): one clock for all timers and the resolution for a frequency. It includes no framework header, so a test on a computer
  * checks it against the rule of the driver.
  *
@@ -11,7 +12,7 @@
  *  - The clocks are APB (80 MHz), XTAL (40 MHz) and RC_FAST (about 17.5 MHz, not exact).
  * With 13 bits APB reaches down to 9.54 Hz and XTAL to 4.77 Hz: no clock serves 1 Hz. APB is the one that still has 10 bits at 40 kHz, so every part per thousand is a duty
  * of its own over the whole range; XTAL has 9 bits there. So the range is TPP_HW_PWM_MIN_HZ (10) to TPP_HW_PWM_MAX_HZ (40000).
- */
+ * @ingroup fw_hw */
 #ifndef TPP_HW_ESP_IDF_PWM_MATH_H_
 #define TPP_HW_ESP_IDF_PWM_MATH_H_
 

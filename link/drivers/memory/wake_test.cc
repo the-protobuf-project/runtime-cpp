@@ -1,5 +1,7 @@
-// The wait and the wake of the memory driver (api.md section 7.2): with a wake_signal the Connection sleeps on it until its time or a wake, the cases are those every
-// transport passes (conn/wake_cases.h); without one wait and wake stay Unsupported. Also a wake from a signal handler, the host's interrupt.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/memory/wake_test.cc The wait and the wake of the memory driver (api.md section 7.2): with a wake_signal the Connection sleeps on it until its time or a wake, the cases are those every
+ * transport passes (conn/wake_cases.h); without one wait and wake stay Unsupported. Also a wake from a signal handler, the host's interrupt. @ingroup link_memory */
 #include <chrono>
 #include <csignal>
 #include <cstdint>

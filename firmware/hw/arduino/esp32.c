@@ -1,11 +1,12 @@
-/**
- * @file esp32.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/arduino/esp32.c
  * The calls of the chip's framework that the Arduino implementation of tpp/hw.h needs (esp32.h says which and why). Read in arduino-esp32 4.0.0 and in the sources of
  * ESP-IDF 6.1.0; compiled for the ESP32-S3, never run on a board.
  *
  * Why the level goes through gpio_set_level: digitalWrite of this core (cores/esp32/esp32-hal-gpio.c) does nothing for a pad that pinMode has not made a GPIO, and
  * pinMode(OUTPUT) drives whatever the output register holds. So "digitalWrite, then pinMode", which is right on other cores, would show a wrong level here.
- */
+ * @ingroup fw_hw */
 #include <stddef.h>
 #include <stdint.h>
 

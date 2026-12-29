@@ -1,5 +1,7 @@
-// The nonce source of the board "host" (it was tpp_host_nonce): the operating system's generator, never 0, a different value from call to call,
-// no state kept and no descriptor left open.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/boards/host/board_test.cc The nonce source of the board "host" (it was tpp_host_nonce): the operating system's generator, never 0, a different value from call to call,
+ * no state kept and no descriptor left open. @ingroup link_boards */
 #include <fcntl.h>
 
 #include <cstdint>

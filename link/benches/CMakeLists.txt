@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The benchmark of the core on a clean pair (BUILD.bazel). Its main.cc includes link/benches/flags.h, which Bazel makes with
 # the genrule flags_h: the flags the sources are built with, as text. Here it is written into the build tree at configure time.
 set(tpp_bench_warnings "-Wall -Wextra -Wpedantic -Wconversion -Wshadow")

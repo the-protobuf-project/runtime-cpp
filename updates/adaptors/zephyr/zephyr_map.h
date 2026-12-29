@@ -1,8 +1,9 @@
-/**
- * @file zephyr_map.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/adaptors/zephyr/zephyr_map.h
  * Inside the Zephyr adaptor: the id of the flash area of a slot. The default is the devicetree labels slot0_partition and slot1_partition, as MCUboot uses; a board whose
  * images have other labels sets TPP_UPDATES_ZEPHYR_SLOT0_ID and TPP_UPDATES_ZEPHYR_SLOT1_ID.
- */
+ * @ingroup updates_adaptors */
 #ifndef TPP_UPDATES_ZEPHYR_MAP_H_
 #define TPP_UPDATES_ZEPHYR_MAP_H_
 

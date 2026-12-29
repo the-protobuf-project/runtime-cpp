@@ -1,4 +1,6 @@
-// Helpers shared by the host transport tests: guarded buffers, test units and a small deterministic generator.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/support/host.h Helpers shared by the host transport tests: guarded buffers, test units and a small deterministic generator. @ingroup link_tests */
 #ifndef HOST_TESTING_SUPPORT_H_
 #define HOST_TESTING_SUPPORT_H_
 

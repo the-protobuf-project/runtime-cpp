@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """PlatformIO build script of the library tpp-link for framework espidf on platform espressif32 (the board esp32s3); named by build.extraScript in link/library.json.
 
 NOT RUN: PlatformIO is not built or changed in the environment where this was written, so this file follows PlatformIO's documentation only.

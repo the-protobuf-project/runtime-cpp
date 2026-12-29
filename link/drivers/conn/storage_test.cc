@@ -1,5 +1,7 @@
-// Storage and Connection with a fake transport that owns or borrows a descriptor: a constinit static, owned and borrowed descriptors, close
-// twice, a storage used again, a missing fact. The factories of the drivers have their own tests.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/conn/storage_test.cc Storage and Connection with a fake transport that owns or borrows a descriptor: a constinit static, owned and borrowed descriptors, close
+ * twice, a storage used again, a missing fact. The factories of the drivers have their own tests. @ingroup link_conn */
 #include <fcntl.h>
 #include <unistd.h>
 

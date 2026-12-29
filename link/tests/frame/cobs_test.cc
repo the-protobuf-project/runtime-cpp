@@ -1,4 +1,6 @@
-// COBS (spec.md section 4.4): the encoder table, the decoder, round trips, cut inputs and the bounds of both.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/frame/cobs_test.cc COBS (spec.md section 4.4): the encoder table, the decoder, round trips, cut inputs and the bounds of both. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

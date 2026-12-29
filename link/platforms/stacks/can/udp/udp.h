@@ -1,12 +1,13 @@
-/**
- * @file udp.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/can/udp/udp.h
  * TEST ONLY: a CAN port (can.h) that carries each CAN frame in one UDP datagram between two sockets on 127.0.0.1, so that two programs, a C link and a Go link, can share a session
  * over CAN frames with no bus and no controller. No real device speaks this. The datagram is a 4-byte big-endian identifier, a flags byte (bit 0 EXT, bit 1 FD, bit 2 BRS), a length
  * byte n and n data bytes: exactly 6 + n bytes. A datagram that is not a valid frame is dropped without a word and not counted. There is no arbitration, no ACK and no error state: the
  * port is always error-active, a frame is "sent" when its datagram is written, and a datagram that the system drops is lost for good (the binding repairs it as it does a lost frame).
  * Capabilities: FD and in-order writes. It is the same port as the Go one (link/can UDP) and the bytes are those of its design note. Name for tpp_can_open: "LOCAL,PEER", each
  * "127.0.0.1:PORT" (an optional "udp:" before it). Only this file's own functions are public; the port functions are those of can.h.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_CAN_UDP_UDP_H_
 #define TPP_LINK_PLATFORMS_STACKS_CAN_UDP_UDP_H_
 

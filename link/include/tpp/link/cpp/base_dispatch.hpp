@@ -1,8 +1,9 @@
-/**
- * @file base_dispatch.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/base_dispatch.hpp
  * The C callbacks of LinkBase (the handler table lookup, events, nonces, results) and the sends that take already encoded bytes.
  * The payload a handler is given is valid only until it returns (api.md section 4); handlers decode it into a value at once.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_DISPATCH_HPP_
 #define TPP_LINK_CPP_BASE_DISPATCH_HPP_
 
@@ -11,7 +12,7 @@
 
 namespace tpp::link {
 
-/** The result to give the C core for a handler's Status: WouldBlock is a refusal for now, so it becomes Busy. */
+/** The result to give the C core for a handler's Status: WouldBlock is a refusal for now, so it becomes Busy. @param s the handler's status @return the C result: TPP_LINK_E_BUSY for WouldBlock, else the value of s */
 inline std::int32_t handler_result(Status s) { return s == Status::WouldBlock ? TPP_LINK_E_BUSY : s.value(); }
 
 /** The definition of LinkBase::on_message_c (documented in base.hpp). */

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Prints the Cortex-M4 -Os text (bytes) of what the adapter adds for the starter's messages, next to nanopb's own: one C message, five C messages, one C++ message, the
 # three files of nanopb and the generated messages. It needs an Arm GNU toolchain (the prefix of gcc, for example .../bin/arm-none-eabi) and the nanopb folder.
 # Usage: size.sh NANOPB_DIR ARM_GCC_PREFIX      (nothing is written outside a temporary folder)

@@ -1,4 +1,6 @@
-/* The manifest codec beyond the vector file: the reading and writing are inverse, a body is exactly 108 bytes, the version order is four unsigned fields. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/manifest_test.c The manifest codec beyond the vector file: the reading and writing are inverse, a body is exactly 108 bytes, the version order is four unsigned fields. @ingroup updates_tests */
 #include <stdio.h>
 #include <string.h>
 

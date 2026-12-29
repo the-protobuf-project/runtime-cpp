@@ -1,0 +1,112 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/groups.dox The Doxygen groups of link: one per module (docs/layout.md). Every file of a module names its group (the ingroup
+ * command of its file block); tools/check_doxygen.sh fails on a group that a file names and that is not defined here. */
+
+/** @defgroup link Link
+ * The Link runtime: a C11 core with no heap, its C++20 layer, drivers, platforms and tests. */
+/** @defgroup link_abi C ABI
+ * The public C ABI: tpp/link.h and the headers of tpp/link, with the state layout of the core.
+ * @ingroup link */
+/** @defgroup link_cpp C++ layer
+ * The C++20 layer over the C ABI: tpp/link.hpp and tpp/link/cpp.
+ * @ingroup link */
+/** @defgroup link_core Core
+ * The C core: the public entry points, the state layout, the memory of a link.
+ * @ingroup link */
+/** @defgroup link_events Events
+ * The only callers of the application callbacks, the counters and the trace events.
+ * @ingroup link_core */
+/** @defgroup link_packet Packet codec
+ * Packet and message-header encode and decode; pure functions.
+ * @ingroup link_core */
+/** @defgroup link_data Data
+ * Channels, messages, calls and streams.
+ * @ingroup link_core */
+/** @defgroup link_channel Channels
+ * The send and receive channels: acknowledgements, fragments, retransmission.
+ * @ingroup link_data */
+/** @defgroup link_call Calls
+ * Calls in and out: REQUEST, REPLY, CANCEL, the call tables.
+ * @ingroup link_data */
+/** @defgroup link_message Messages
+ * Published messages and their delivery.
+ * @ingroup link_data */
+/** @defgroup link_stream Streams
+ * Streaming calls: ITEM, END, grants.
+ * @ingroup link_data */
+/** @defgroup link_session Session
+ * HELLO and SETUP: names, codecs, a lost session.
+ * @ingroup link_core */
+/** @defgroup link_io I/O
+ * The receive pipeline and the send scheduler, with the packet trace.
+ * @ingroup link_core */
+/** @defgroup link_receive Receive
+ * The receive pipeline, DATA admission, sealed packets.
+ * @ingroup link_io */
+/** @defgroup link_schedule Schedule
+ * The send scheduler and the timers.
+ * @ingroup link_io */
+/** @defgroup link_frame Frame
+ * CRC-32 and COBS.
+ * @ingroup link */
+/** @defgroup link_security Security
+ * Link's own protection: the Noise handshake and SEALED packets.
+ * @ingroup link */
+/** @defgroup link_hub Hub
+ * Several services on one link, outside the core.
+ * @ingroup link */
+/** @defgroup link_drivers Drivers
+ * One driver per wire, on the shared connection layer.
+ * @ingroup link */
+/** @defgroup link_conn Connection
+ * The layer every driver is built on: the connection and its events.
+ * @ingroup link_drivers */
+/** @defgroup link_shared Shared driver parts
+ * The hand-over queue, the critical section and the pump.
+ * @ingroup link_drivers */
+/** @defgroup link_memory Memory driver
+ * Two links in one process.
+ * @ingroup link_drivers */
+/** @defgroup link_serial Serial driver
+ * A link over a byte stream.
+ * @ingroup link_drivers */
+/** @defgroup link_udp UDP driver
+ * A link over UDP.
+ * @ingroup link_drivers */
+/** @defgroup link_bluetooth Bluetooth driver
+ * A link over Bluetooth LE.
+ * @ingroup link_drivers */
+/** @defgroup link_mqtt MQTT driver
+ * A link over an MQTT broker.
+ * @ingroup link_drivers */
+/** @defgroup link_can CAN driver
+ * A link over CAN with ISO-TP.
+ * @ingroup link_drivers */
+/** @defgroup link_nanopb nanopb adapter
+ * The codecs of nanopb messages.
+ * @ingroup link */
+/** @defgroup link_platforms Platforms
+ * OS ports, network stacks and boards.
+ * @ingroup link */
+/** @defgroup link_os OS ports
+ * POSIX, FreeRTOS and Zephyr: the clock, the critical section, the wake.
+ * @ingroup link_platforms */
+/** @defgroup link_stacks Stacks
+ * The stacks under the drivers: Bluetooth, CAN, MQTT, UART, sockets.
+ * @ingroup link_platforms */
+/** @defgroup link_boards Boards
+ * What one board needs.
+ * @ingroup link_platforms */
+/** @defgroup link_tests Tests
+ * The tests of the core, one folder per subject.
+ * @ingroup link */
+/** @defgroup link_fuzz Fuzz targets
+ * The fuzz targets of the decoders.
+ * @ingroup link */
+/** @defgroup link_benches Benchmarks
+ * The benchmarks.
+ * @ingroup link */
+/** @defgroup link_examples Examples
+ * The example programs.
+ * @ingroup link */

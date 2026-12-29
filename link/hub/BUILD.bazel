@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The hub: several generated services on one link (generator.md section 12.13.3 of the link repository). Its header is tpp/link_hub.h, in //link:headers."""
 
 load("//tools/bazel:defs.bzl", "tpp_c_library")

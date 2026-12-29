@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The programs and folders that some tests need from outside this repository (a Go or Rust peer, a broker, the Kotlin jars), as build settings.
 
 Each is a string flag of //tools/external that is empty by default: bazelisk test --//tools/external:go_peer=/path/to/linkpeer //... . A test that needs one is
@@ -11,7 +13,7 @@ load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo", "string_fla
 # The flags, each with the environment variable of the test that receives its value, and what it is.
 FLAGS = {
     "go_peer": ("TPP_INTEROP_GO", "the linkpeer binary of runtime-go (link/cmd/linkpeer)"),
-    "kotlin_jars": ("TPP_KOTLIN_JARS", "the folder of the Kotlin jars that link/tests/interop/build_kotlin_jars.sh writes"),
+    "kotlin_jars": ("TPP_KOTLIN_JARS", "the folder of the Kotlin jars that link/tests/interop/scripts/build_kotlin_jars.sh writes"),
     "mqtt_broker": ("TPP_MQTT_BROKER", "the MQTT broker program of docs/mqtt.md section 6"),
     "rust_peer": ("TPP_INTEROP_RUST", "the linkpeer binary of runtime-rs (link/src/bin/linkpeer)"),
     "starter_go_host": ("TPP_STARTER_GO_HOST", "the starter_host binary of runtime-go"),

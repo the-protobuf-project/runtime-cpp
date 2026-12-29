@@ -1,9 +1,11 @@
-// Varints (spec.md section 1): minimal form only, every length, the limits, and the bounds of both directions.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/packet/varint_test.cc Varints (spec.md section 1): minimal form only, every length, the limits, and the bounds of both directions. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
 #include "link/tests/frame/hex.h"
-#include "tpp/link/core/packet.h"
+#include "tpp/link/core/packet/packet.h"
 
 namespace {
 

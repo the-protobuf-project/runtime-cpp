@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The tick widening of the FreeRTOS OS port (ticks.h), tested on a computer over a fake tick source. os.c itself is built by the board (api.md section 7.1)."""
 
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")

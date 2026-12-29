@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The nanopb adapter: tpp_link_codec and CodecFor<T> over pb_encode and pb_decode. Optional, outside the core; README.md says how a build gets nanopb."""
 
 load(":defs.bzl", "nanopb_adapter")

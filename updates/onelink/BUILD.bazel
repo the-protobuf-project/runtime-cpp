@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The updates library on ONE link with a product's service: the Thermometer of the device and of the host, the updates glue and host built against the combined run (golden/), the rig of both
 ends on a wire in memory, and the tests that run both services on one link."""
 

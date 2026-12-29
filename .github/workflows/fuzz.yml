@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fuzz every launcher of every member (tools/members.txt) for at least ten minutes each. The targets come from a query
 # (tools/fuzz_targets.sh), so a member without fuzz tests adds none. --config=fuzz downloads LLVM: CI only.
 name: fuzz

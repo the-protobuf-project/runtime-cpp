@@ -1,5 +1,7 @@
-// The traffic of a run: a schedule drawn from the seed (the first N items are the same whatever N is, so a failure can be cut down by
-// lowering --messages) and the per-channel queues that hold an item until its send call accepts it.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/soak/traffic.h The traffic of a run: a schedule drawn from the seed (the first N items are the same whatever N is, so a failure can be cut down by
+ * lowering --messages) and the per-channel queues that hold an item until its send call accepts it. @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_TRAFFIC_H_
 #define TPP_HOST_SOAK_TRAFFIC_H_
 

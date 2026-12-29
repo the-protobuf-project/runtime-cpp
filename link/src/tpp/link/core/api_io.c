@@ -1,19 +1,20 @@
-/**
- * @file api_io.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/core/api_io.c
  * Public entry points of the three loops (transport events, set_mtu, receive, tick, poll_send): the argument and ABI checks are done here;
  * the work is delegated to the module that owns it. Every one of them first runs the timers that are due (spec.md section 1): that is done once,
  * by tpp_link_api_enter (api_cfg.c), for these and for the entry points of api_msg.c.
- */
+ * @ingroup link_core */
 #include <stddef.h>
 
 #include "tpp/link.h"
 #include "tpp/link/core/api.h"
-#include "tpp/link/core/hello.h"
+#include "tpp/link/core/session/hello.h"
 #include "tpp/link/core/layout.h"
-#include "tpp/link/core/receive.h"
-#include "tpp/link/core/scheduler.h"
-#include "tpp/link/core/timers.h"
-#include "tpp/link/core/trace_pkt.h"
+#include "tpp/link/core/io/receive/receive.h"
+#include "tpp/link/core/io/schedule/scheduler.h"
+#include "tpp/link/core/io/schedule/timers.h"
+#include "tpp/link/core/io/trace_pkt.h"
 
 int32_t tpp_link_transport_up(tpp_link *l, uint32_t nonce, uint64_t now_ms) {
     int32_t rc = tpp_link_api_enter(l, now_ms, 0u);

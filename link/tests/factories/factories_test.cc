@@ -1,5 +1,7 @@
-// Two links made by the factories exchange an acknowledged publish and a call, and the one that closes tells the other: ONE body (Exchange) for udp,
-// serial and memory, which differ only in the factory lines of their rig. Then what the factories do on failure and on release.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/factories/factories_test.cc Two links made by the factories exchange an acknowledged publish and a call, and the one that closes tells the other: ONE body (Exchange) for udp,
+ * serial and memory, which differ only in the factory lines of their rig. Then what the factories do on failure and on release. @ingroup link_tests */
 #include <fcntl.h>
 #include <unistd.h>
 

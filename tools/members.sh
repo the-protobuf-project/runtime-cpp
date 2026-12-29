@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The members of this repository, from tools/members.txt (one name per line; blank lines and # lines are skipped).
 # Usage: tools/members.sh            the names, one per line
 #        tools/members.sh --json     a JSON array of the names

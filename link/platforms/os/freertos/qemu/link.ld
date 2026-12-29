@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 The Protobuf Project authors */
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Memory map of the QEMU machine mps2-an385: code and the vector table at 0, 4 MB of RAM at 0x20000000 (here 256 KB are used). */
 ENTRY(Reset_Handler)
 MEMORY

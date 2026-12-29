@@ -1,4 +1,6 @@
-/* The critical section of the Raspberry Pi Pico SDK without an RTOS (critical.h): one hardware spinlock, which also masks the interrupts of the calling core. NOT COMPILED yet: no Pico SDK on this machine. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/os/critical/pico.c The critical section of the Raspberry Pi Pico SDK without an RTOS (critical.h): one hardware spinlock, which also masks the interrupts of the calling core. NOT COMPILED yet: no Pico SDK on this machine. @ingroup link_os */
 #include <stdint.h>
 
 #include "hardware/sync.h"

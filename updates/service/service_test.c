@@ -1,4 +1,6 @@
-/* The service glue over the rig: a scripted caller (the host's own calls, one by one) against the device service of the fake device. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/service/service_test.c The service glue over the rig: a scripted caller (the host's own calls, one by one) against the device service of the fake device. @ingroup updates_service */
 #include <stdio.h>
 #include <string.h>
 

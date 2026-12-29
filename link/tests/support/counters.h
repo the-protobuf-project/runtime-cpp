@@ -1,5 +1,7 @@
-// Counter assertions that follow the build option TPP_LINK_COUNTERS: with 0 the core keeps no counters and tpp_link_get_counters
-// returns TPP_LINK_E_UNSUPPORTED (api.md), so a test cannot read them. Every other assertion of a test stays active.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/support/counters.h Counter assertions that follow the build option TPP_LINK_COUNTERS: with 0 the core keeps no counters and tpp_link_get_counters
+ * returns TPP_LINK_E_UNSUPPORTED (api.md), so a test cannot read them. Every other assertion of a test stays active. @ingroup link_tests */
 #ifndef TPP_TESTS_COUNTERS_H_
 #define TPP_TESTS_COUNTERS_H_
 

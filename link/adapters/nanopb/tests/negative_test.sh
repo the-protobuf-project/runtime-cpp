@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The compile-time check of the adapter fires: a struct that cannot hold every message of the proto does not compile, in C and in C++.
 # A message of adapter_test.proto has the bound 140 (docs/generator.md section 8) and nanopb's Sample_size is 143. Cases: a bound up to 143 compiles; 144 fails;
 # an .options file with max_size and max_count below the bounds (the "small" copy, Sample_size 98) fails; a proto without an .options file (the "bare" copy,

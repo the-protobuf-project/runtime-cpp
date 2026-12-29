@@ -1,7 +1,8 @@
-/**
- * @file limits.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/limits.hpp
  * Limits: the compile-time sizes of one link (api.md section 5.1). Link<Limits> (link.hpp) sizes its storage from them (sizes.hpp).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_LIMITS_HPP_
 #define TPP_LINK_CPP_LIMITS_HPP_
 
@@ -40,11 +41,11 @@ struct Limits {
    * must be set. It needs a build with --//link:security=true: in another build a link with this limit does not compile. False (the default) costs nothing.
    */
   bool secure = false;
-  /** The window the link asks for: stream_window cut to TPP_LINK_STREAM_WINDOW_MAX, which is 0 in a build without streaming (TPP_LINK_STREAMING 0). */
+  /** The window the link asks for: stream_window cut to TPP_LINK_STREAM_WINDOW_MAX, which is 0 in a build without streaming (TPP_LINK_STREAMING 0). @return the window the link asks for */
   constexpr std::uint32_t window() const { return stream_window < TPP_LINK_STREAM_WINDOW_MAX ? stream_window : TPP_LINK_STREAM_WINDOW_MAX; }
-  /** The entries for parked replies the link has: parked cut to max_calls, because no more calls than that can be served at once. */
+  /** The entries for parked replies the link has: parked cut to max_calls, because no more calls than that can be served at once. @return the entries for parked replies the link has */
   constexpr std::uint32_t park_count() const { return parked < max_calls ? parked : max_calls; }
-  /** True when every field is in the range the C core accepts. */
+  /** True when every field is in the range the C core accepts. @return true when every field is in the range the C core accepts */
   constexpr bool valid() const {
     return max_packet >= 20 && max_packet <= 65535 && mtu >= 20 && mtu <= 65535 && channels >= 1 && channels <= 16 &&
            max_message >= 1 && max_message <= 65535 && rx_slots >= 1 && rx_slots <= 255 && tx_slots >= 1 && tx_slots <= 255 &&

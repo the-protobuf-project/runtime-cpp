@@ -1,17 +1,18 @@
-/**
- * @file api_msg.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/core/api_msg.c
  * Public entry points of messages and calls (publish, call, cancel, reply, ping): the argument and ABI checks are done here; the work
  * is delegated to the module that owns it (messages.c for a publish, calls_out.c and calls_in.c for the calls, setup_ctl.c for a ping).
  * These may be called from inside a callback (api.md section 4, rule 5): they only queue.
- */
+ * @ingroup link_core */
 #include <stddef.h>
 
 #include "tpp/link.h"
 #include "tpp/link/core/api.h"
-#include "tpp/link/core/calls_in.h"
-#include "tpp/link/core/calls_out.h"
-#include "tpp/link/core/messages.h"
-#include "tpp/link/core/setup.h"
+#include "tpp/link/core/data/call/calls_in.h"
+#include "tpp/link/core/data/call/calls_out.h"
+#include "tpp/link/core/data/message/messages.h"
+#include "tpp/link/core/session/setup.h"
 
 /** A channel the application may send on: 1..channels-1. */
 static int32_t app_channel(const tpp_link *l, uint32_t channel) {

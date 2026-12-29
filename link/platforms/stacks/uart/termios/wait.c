@@ -1,4 +1,6 @@
-/* The wait of the UART port for a computer and the wake from outside (api.md sections 7.1 and 7.2); see stacks/uart/uart.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/uart/termios/wait.c The wait of the UART port for a computer and the wake from outside (api.md sections 7.1 and 7.2); see stacks/uart/uart.h. @ingroup link_stacks */
 #define _POSIX_C_SOURCE 200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include <errno.h>
 #include <limits.h>

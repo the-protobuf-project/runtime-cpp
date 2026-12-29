@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The Link runtime for the Raspberry Pi Pico 2 W (RP2350) as libraries of a Pico SDK project (api.md section 7.1, board B): the C core, the conn layer, the hand-over
 # queue, the serial driver and the Bluetooth binding with their C++ headers, the FreeRTOS OS port (upstream FreeRTOS-Kernel, RP2350_ARM_NTZ port), the UART port over
 # the Pico SDK and the board pico2w. Optional targets, off the default: tpp_link_udp (UDP over lwIP and the radio) and tpp_link_btstack (the Bluetooth port over BTstack

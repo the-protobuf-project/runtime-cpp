@@ -1,4 +1,6 @@
-// The posix OS port: the clock and the signal of link/platforms/os/os.h, with real threads and real descriptors.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/os/posix/os_test.cc The posix OS port: the clock and the signal of link/platforms/os/os.h, with real threads and real descriptors. @ingroup link_os */
 #include <fcntl.h>
 #include <poll.h>
 #include <unistd.h>

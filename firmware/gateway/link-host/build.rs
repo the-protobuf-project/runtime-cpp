@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 //! Compiles Link's C core, its connection layer and its serial driver for a computer: the sources that link/CMakeLists.txt builds with TPP_LINK_BOARD=host. Nothing is
 //! copied: the files are read where they lie, in link/ of the same checkout.
 use std::fs;
@@ -45,11 +47,17 @@ fn main() {
     }
 }
 
-/// The C files of a folder, in the order of their names.
+/// The C files of a folder and of its subfolders (the core has one per submodule, docs/layout.md), in the order of their paths.
 fn c_files(folder: &Path) -> Vec<PathBuf> {
     let entries = fs::read_dir(folder).unwrap_or_else(|e| panic!("{}: {e}", folder.display()));
-    let mut found: Vec<PathBuf> =
-        entries.map(|entry| entry.expect("a file of link").path()).filter(|path| path.extension().is_some_and(|x| x == "c")).collect();
+    let mut found = Vec::new();
+    for path in entries.map(|entry| entry.expect("a file of link").path()) {
+        if path.is_dir() {
+            found.extend(c_files(&path));
+        } else if path.extension().is_some_and(|x| x == "c") {
+            found.push(path);
+        }
+    }
     found.sort();
     found
 }

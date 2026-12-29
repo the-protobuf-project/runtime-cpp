@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when a copy of a generated file in this folder differs from the golden file of the plugin in the link checkout next to this repository.
 # Usage: golden_test.sh CASE FILE...   (FILE: the copies, as golden/CASE/PATH.golden; the file to compare with is link/plugin/tests/cases/CASE/golden/PATH).
 # Without that checkout the test prints a note and passes: the copies are then compared with nothing. The checkout is no input of Bazel, so the test is tagged

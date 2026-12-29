@@ -1,4 +1,6 @@
-/* The records of a stack turned into events and units; see binding.h and the rules of api.md section 7.1. Application task only. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/bluetooth/machine.c The records of a stack turned into events and units; see binding.h and the rules of api.md section 7.1. Application task only. @ingroup link_bluetooth */
 #include <string.h>
 
 #include "link/drivers/bluetooth/binding.h"

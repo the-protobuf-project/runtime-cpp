@@ -1,0 +1,103 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# The API reference of runtime-cpp (runtime-cpp #33, phase 2). Run it from the root of the repository with tools/check_doxygen.sh, which adds the main page.
+# It is the public API: the include/ folder of every module of link, updates and firmware, and the headers at the top of each driver of link (their public paths).
+# Sources, tests, fuzz targets, examples and generated copies are not in it: each of their files has an @file block and an @ingroup (tools/check_doc_comments.sh),
+# and Doxygen documents only what a program can include. A warning is an error: an undocumented declaration, parameter or return value fails the run.
+# Only the settings that differ from Doxygen's defaults are here (doxygen -x docs/Doxyfile shows them against the defaults).
+
+PROJECT_NAME           = runtime-cpp
+PROJECT_BRIEF          = "The C and C++ runtime of Link, for the device"
+OUTPUT_DIRECTORY       = build/docs
+STRIP_FROM_PATH        = .
+JAVADOC_AUTOBRIEF      = YES
+DISTRIBUTE_GROUP_DOC   = YES
+OPTIMIZE_OUTPUT_FOR_C  = NO
+EXTENSION_MAPPING      = h=C++
+MARKDOWN_ID_STYLE      = GITHUB
+TOC_INCLUDE_HEADINGS   = 0
+
+# What is documented: only what has a doc comment; an undocumented member of a documented file, class or group is a warning.
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+EXTRACT_LOCAL_CLASSES  = NO
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+HIDE_FRIEND_COMPOUNDS  = YES
+INTERNAL_DOCS          = NO
+CASE_SENSE_NAMES       = YES
+SORT_MEMBER_DOCS       = NO
+
+# Warnings: every one fails the run.
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_IF_INCOMPLETE_DOC = YES
+WARN_NO_PARAMDOC       = YES
+WARN_IF_UNDOC_ENUM_VAL = YES
+WARN_AS_ERROR          = YES
+WARN_FORMAT            = "$file:$line: $text"
+WARN_LOGFILE           =
+
+# The input. A new include/ folder is added here; tools/check_doxygen.sh fails when a member has one that is missing.
+INPUT                  = link/groups.dox \
+                         updates/groups.dox \
+                         firmware/groups.dox \
+                         link/include \
+                         link/adapters/nanopb/include \
+                         link/drivers \
+                         updates/include \
+                         firmware/include \
+                         firmware/common/include \
+                         firmware/parts/include \
+                         firmware/health/include \
+                         firmware/pins/include \
+                         firmware/store/include \
+                         firmware/core/include \
+                         firmware/claim/include \
+                         firmware/settings/include \
+                         firmware/effects/include \
+                         firmware/transport/include \
+                         firmware/app/include \
+                         firmware/crypto/include \
+                         firmware/device/include \
+                         firmware/ctl/include \
+                         firmware/hw/sim/include
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.h \
+                         *.hpp \
+                         *.dox
+RECURSIVE              = YES
+# Below link/drivers only the headers at the top of each driver: its sources, tests and vectors are left out.
+EXCLUDE_PATTERNS       = */drivers/*/src/* \
+                         */drivers/*/tests/* \
+                         */drivers/*/test/* \
+                         */drivers/*/broker/* \
+                         */drivers/*/vectors/* \
+                         *_test.h \
+                         */golden/*
+# The main page is the README with its links made links to GitHub: tools/check_doxygen.sh writes that copy and adds it here.
+USE_MDFILE_AS_MAINPAGE =
+IMAGE_PATH             = docs/assets
+
+# The preprocessor: the declarations as a C++ program sees them, with the optional parts of the API (encryption, the trace) included.
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+SEARCH_INCLUDES        = YES
+INCLUDE_PATH           = link/include \
+                         updates/include \
+                         firmware/include
+PREDEFINED             = __cplusplus=202002L \
+                         TPP_LINK_SECURITY=1 \
+                         TPP_LINK_TRACE=1 \
+                         "TPP_LINK_STATIC_ASSERT(c,m)="
+
+# Output: HTML only, with the source of each header.
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+SOURCE_BROWSER         = YES
+HAVE_DOT               = NO

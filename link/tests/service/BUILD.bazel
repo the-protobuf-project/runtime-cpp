@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The service API of generator.md 12 (C++): the headers that protoc-gen-link writes for the starter and for Device, and the programs of 12.11 as tests."""
 
 load("//link:options.bzl", "needs_features")

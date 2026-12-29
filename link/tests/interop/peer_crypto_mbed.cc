@@ -1,9 +1,0 @@
-// The crypto interface of a peer built with the host test provider (link/tests/security/provider): a test provider, not a product one.
-#include "link/tests/interop/peer_sec.h"
-#include "provider.h"
-
-namespace tpp_interop {
-
-const tpp_link_crypto* ProviderCrypto() { return tpp_test_crypto(); }
-
-}  // namespace tpp_interop

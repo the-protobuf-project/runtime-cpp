@@ -1,6 +1,8 @@
-// What the two starter devices (C and C++) do with a value outside the contract of the Thermometer (starter README, decided 2026-12-28): ConfigureReporting below 100 ms or above
-// 60 s, with no interval or a negative one, and ReplayReadings outside 1 to 60 end with INVALID_ARGUMENT, no response, no item, and change nothing; the limits themselves are accepted,
-// and an interval is answered as asked, to the nanosecond. Each case runs on a wire in memory with a clock that the test moves, against both devices.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/starter/cpp/limits_test.cc What the two starter devices (C and C++) do with a value outside the contract of the Thermometer (starter README, decided 2026-12-28): ConfigureReporting below 100 ms or above
+ * 60 s, with no interval or a negative one, and ReplayReadings outside 1 to 60 end with INVALID_ARGUMENT, no response, no item, and change nothing; the limits themselves are accepted,
+ * and an interval is answered as asked, to the nanosecond. Each case runs on a wire in memory with a clock that the test moves, against both devices. @ingroup link_examples */
 #include <gtest/gtest.h>
 
 #include "replay_rig.hpp"

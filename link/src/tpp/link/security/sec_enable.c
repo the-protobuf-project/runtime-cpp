@@ -1,15 +1,16 @@
-/**
- * @file sec_enable.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/security/sec_enable.c
  * The calls of the application (spec.md section 10.2 and 10.4: tpp_link_security_enable and the counters), the wiping of the state, and the small notes of the
  * receive pipeline that the handshake needs. Every file of the security library is empty unless TPP_LINK_SECURITY is 1.
- */
+ * @ingroup link_security */
 #include "tpp/link/security/sec.h"
 
 #include "tpp/link/core/mem.h"
 
 #if TPP_LINK_SECURITY
 
-#include "tpp/link/core/events.h"
+#include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"
 
 int32_t tpp_link_security_enable(tpp_link *l, const tpp_link_security *cfg) {

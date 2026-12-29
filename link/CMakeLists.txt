@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
 
 # The language standards live in tools/bazel/language.bzl, the one place to change
@@ -49,45 +51,8 @@ if(TPP_WERROR)
   target_compile_options(tpp_link_warnings INTERFACE -Werror)
 endif()
 
-# With -DTPP_LINK_COUNTERS=OFF the vector tests (vec_<file>, tests/vectors) are not registered: the vectors check the counters, so they could not pass
-# (Bazel skips them the same way with --//link:counters=false); the harness self-tests and link_vectors_test stay.
-option(TPP_LINK_COUNTERS "Keep the event counters in the link state (spec.md section 13)" ON)
-# With -DTPP_LINK_CALLS=OFF the code of calls (REQUEST, REPLY, CANCEL) is left out: see TPP_LINK_CALLS in core/options.h. The tests that need calls are not registered.
-option(TPP_LINK_CALLS "Keep calls (REQUEST, REPLY, CANCEL)" ON)
-# With -DTPP_LINK_STREAM=OFF the stream binding (COBS frame, frame splitter) is left out (core/options.h); the tests that need it are not registered.
-option(TPP_LINK_STREAM "Keep the stream binding (COBS frame)" ON)
-# With -DTPP_LINK_STREAMING=OFF streaming calls (ITEM, END, RITEM, GRANT, RGRANT) are left out: see core/options.h. It needs calls (OFF with CALLS=OFF).
-option(TPP_LINK_STREAMING "Keep streaming calls (ITEM, END, RITEM, GRANT, RGRANT; needs calls)" ON)
-if(NOT TPP_LINK_CALLS)
-  set(TPP_LINK_STREAMING OFF)
-endif()
-option(TPP_LINK_SECURITY "Add Link's own protection (spec.md 3.7, 10; docs/security.md): Noise handshake, SEALED packets, replay window. Independent review needed." OFF)
-option(TPP_LINK_TRACE "Call tracing (docs/tracing.md): the core calls config.on_trace at each moment of a call, publish or stream message; off, no site is compiled (tools/check_trace_off.sh)" OFF)
-# The board of the build (api.md section 7.1): boards/<board>/board.cmake in link/platforms names the OS port and the sources. host (default) is a computer and
-# builds the posix OS port, the host board and the drivers udp, serial and memory. With any other value only what needs no OS is built: the core, the conn
-# layer, the hand-over queue and their tests (no drivers, no tests of the whole link, no benches, no examples, no fuzz targets: they run on a computer).
-set(TPP_LINK_BOARD "host" CACHE STRING "The board: host (a computer), or another folder of link/platforms/boards")
-set(TPP_LINK_VECTORS_DIR "${TPP_REPO_ROOT}/../link/vectors" CACHE PATH "Directory of the tpp_link *.linkvec test vectors")
-set(tpp_src "${CMAKE_CURRENT_SOURCE_DIR}/src/tpp")
-if(TPP_LINK_COUNTERS)
-  set(tpp_counters_value 1)
-else()
-  set(tpp_counters_value 0)
-endif()
-if(TPP_LINK_CALLS)
-  set(tpp_calls_value 1)
-else()
-  set(tpp_calls_value 0)
-endif()
-if(TPP_LINK_STREAM)
-  set(tpp_stream_value 1)
-else()
-  set(tpp_stream_value 0)
-endif()
-set(tpp_streaming_value 0)
-if(TPP_LINK_STREAMING)
-  set(tpp_streaming_value 1)
-endif()
+# The build options (TPP_LINK_COUNTERS, _CALLS, _STREAM, _STREAMING, _SECURITY, _TRACE), the board and the vectors: options.cmake, as options.bzl for Bazel.
+include("${CMAKE_CURRENT_SOURCE_DIR}/options.cmake")
 
 # The public headers (api.md sections 2, 3 and 7) and the typed helpers; include "tpp/link.h".
 add_library(tpp_link_headers INTERFACE)
@@ -112,28 +77,28 @@ add_library(tpp_link_cpp INTERFACE)
 target_compile_features(tpp_link_cpp INTERFACE cxx_std_20)
 target_link_libraries(tpp_link_cpp INTERFACE tpp_link_headers tpp_link_state)
 
-tpp_core_group(tpp_link_events SOURCES "${tpp_src}/link/core/events.c" "${tpp_src}/link/core/trace.c" DEPS tpp_link_state)
+tpp_core_group(tpp_link_events SOURCES "${tpp_src}/link/core/events/events.c" "${tpp_src}/link/core/events/trace.c" DEPS tpp_link_state)
 tpp_core_group(tpp_link_frame SOURCES "${tpp_src}/link/frame/cobs.c" "${tpp_src}/link/frame/crc32.c" DEPS tpp_link_state)
 tpp_core_group(tpp_link_packet
-  SOURCES "${tpp_src}/link/core/packet.c" "${tpp_src}/link/core/packet_parse.c" "${tpp_src}/link/core/packet_put.c"
+  SOURCES "${tpp_src}/link/core/packet/packet.c" "${tpp_src}/link/core/packet/packet_parse.c" "${tpp_src}/link/core/packet/packet_put.c"
   DEPS tpp_link_events tpp_link_state)
 tpp_core_group(tpp_link_data
-  SOURCES "${tpp_src}/link/core/calls_in.c" "${tpp_src}/link/core/calls_in_end.c" "${tpp_src}/link/core/calls_off.c" "${tpp_src}/link/core/calls_out.c"
-          "${tpp_src}/link/core/calls_out_end.c" "${tpp_src}/link/core/calls_out_rx.c" "${tpp_src}/link/core/calls_out_tab.c"
-          "${tpp_src}/link/core/chan_rx.c"
-          "${tpp_src}/link/core/chan_rx_frag.c" "${tpp_src}/link/core/chan_rx_slot.c" "${tpp_src}/link/core/chan_tx.c"
-          "${tpp_src}/link/core/chan_tx_ack.c" "${tpp_src}/link/core/chan_tx_build.c" "${tpp_src}/link/core/chan_tx_entry.c"
-          "${tpp_src}/link/core/chan_tx_msg.c" "${tpp_src}/link/core/chan_tx_util.c" "${tpp_src}/link/core/messages.c"
-          "${tpp_src}/link/core/messages_rx.c" "${tpp_src}/link/core/strm_done.c" "${tpp_src}/link/core/strm_flush.c"
-          "${tpp_src}/link/core/strm_rx.c" "${tpp_src}/link/core/strm_send.c" "${tpp_src}/link/core/strm_tab.c"
+  SOURCES "${tpp_src}/link/core/data/call/calls_in.c" "${tpp_src}/link/core/data/call/calls_in_end.c" "${tpp_src}/link/core/data/call/calls_off.c" "${tpp_src}/link/core/data/call/calls_out.c"
+          "${tpp_src}/link/core/data/call/calls_out_end.c" "${tpp_src}/link/core/data/call/calls_out_rx.c" "${tpp_src}/link/core/data/call/calls_out_tab.c"
+          "${tpp_src}/link/core/data/channel/chan_rx.c"
+          "${tpp_src}/link/core/data/channel/chan_rx_frag.c" "${tpp_src}/link/core/data/channel/chan_rx_slot.c" "${tpp_src}/link/core/data/channel/chan_tx.c"
+          "${tpp_src}/link/core/data/channel/chan_tx_ack.c" "${tpp_src}/link/core/data/channel/chan_tx_build.c" "${tpp_src}/link/core/data/channel/chan_tx_entry.c"
+          "${tpp_src}/link/core/data/channel/chan_tx_msg.c" "${tpp_src}/link/core/data/channel/chan_tx_util.c" "${tpp_src}/link/core/data/message/messages.c"
+          "${tpp_src}/link/core/data/message/messages_rx.c" "${tpp_src}/link/core/data/stream/strm_done.c" "${tpp_src}/link/core/data/stream/strm_flush.c"
+          "${tpp_src}/link/core/data/stream/strm_rx.c" "${tpp_src}/link/core/data/stream/strm_send.c" "${tpp_src}/link/core/data/stream/strm_tab.c" "${tpp_src}/link/core/data/trace_msg.c"
   DEPS tpp_link_events tpp_link_packet tpp_link_state)
 tpp_core_group(tpp_link_session # with the files of Link's own protection (security/), which are empty unless TPP_LINK_SECURITY is ON
   SOURCES "${tpp_src}/link/security/handshake.c" "${tpp_src}/link/security/hs_msg.c" "${tpp_src}/link/security/noise.c" "${tpp_src}/link/security/noise_msg.c"
-          "${tpp_src}/link/security/sec_enable.c" "${tpp_src}/link/security/sec_rx.c" "${tpp_src}/link/security/sec_tx.c" "${tpp_src}/link/core/hello.c" "${tpp_src}/link/core/hello_rx.c" "${tpp_src}/link/core/hello_tx.c" "${tpp_src}/link/core/setup.c" "${tpp_src}/link/core/setup_ctl.c" "${tpp_src}/link/core/setup_rx.c"
+          "${tpp_src}/link/security/sec_enable.c" "${tpp_src}/link/security/sec_rx.c" "${tpp_src}/link/security/sec_tx.c" "${tpp_src}/link/core/session/hello.c" "${tpp_src}/link/core/session/hello_rx.c" "${tpp_src}/link/core/session/hello_tx.c" "${tpp_src}/link/core/session/setup.c" "${tpp_src}/link/core/session/setup_ctl.c" "${tpp_src}/link/core/session/setup_rx.c"
   DEPS tpp_link_data tpp_link_events tpp_link_packet tpp_link_state)
 tpp_core_group(tpp_link_io
-  SOURCES "${tpp_src}/link/core/receive.c" "${tpp_src}/link/core/report.c" "${tpp_src}/link/core/rx_admit.c"
-          "${tpp_src}/link/core/rx_data.c" "${tpp_src}/link/core/rx_sealed.c" "${tpp_src}/link/core/rx_stream.c" "${tpp_src}/link/core/sched_stream.c" "${tpp_src}/link/core/scheduler.c" "${tpp_src}/link/core/timers.c"
+  SOURCES "${tpp_src}/link/core/io/receive/receive.c" "${tpp_src}/link/core/io/receive/report.c" "${tpp_src}/link/core/io/receive/rx_admit.c"
+          "${tpp_src}/link/core/io/receive/rx_data.c" "${tpp_src}/link/core/io/receive/rx_sealed.c" "${tpp_src}/link/core/io/receive/rx_stream.c" "${tpp_src}/link/core/io/schedule/sched_stream.c" "${tpp_src}/link/core/io/schedule/scheduler.c" "${tpp_src}/link/core/io/schedule/timers.c" "${tpp_src}/link/core/io/trace_pkt.c"
   DEPS tpp_link_data tpp_link_events tpp_link_frame tpp_link_packet tpp_link_session tpp_link_state)
 
 # The core: the public entry points. Link this one.

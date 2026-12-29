@@ -1,10 +1,11 @@
-/**
- * @file can.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/can/zephyr/can.c
  * The CAN port on a Zephyr CAN controller (zephyr/drivers/can.h): tpp_can_* over can_send, can_add_rx_filter and can_add_state_change_callback.
  * NOT RUN: this file has never been compiled or run (no Zephyr build of it exists; it was written from the header zephyr/drivers/can.h of the Zephyr tree under
  * .toolchains/zephyr, which has no board configuration here). See ../../../README.md. Open by the name of the device ("can0" or the label of the node), with the bit rate
  * from CONFIG_TPP_CAN_BITRATE (default 500000) or the one in the devicetree. FD when the controller has CAN_MODE_FD. One controller, so the state is static.
- */
+ * @ingroup link_stacks */
 #include <errno.h>
 #include <string.h>
 #include <zephyr/device.h>

@@ -1,4 +1,6 @@
-// The bad link on the receive side: identity, drop, delay in virtual time, small buffer.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/badlink/badlink_receive_test.cc The bad link on the receive side: identity, drop, delay in virtual time, small buffer. @ingroup link_tests */
 #include <cstdint>
 
 #include "link/tests/badlink/bad_support.h"

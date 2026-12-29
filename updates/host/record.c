@@ -1,4 +1,6 @@
-/* The record of an attempt: its time stamps, the sink, the link errors, the waits of the run. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/host/record.c The record of an attempt: its time stamps, the sink, the link errors, the waits of the run. @ingroup updates_host */
 #include <string.h>
 
 #include "runp.h"

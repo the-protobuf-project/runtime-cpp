@@ -1,6 +1,8 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The tests of the interop orchestrator against the Go peer of runtime-go (docs/interop.md): the C peer (c) and the Go peer (g) in both roles.
 
-The Go peer is a binary of the other repository (run_cross.sh: TPP_INTEROP_GO, TPP_GO_SOURCES), so these tests are tagged external and local, like the Kotlin ones.
+The Go peer is a binary of the other repository (scripts/run_cross.sh: TPP_INTEROP_GO, TPP_GO_SOURCES), so these tests are tagged external and local, like the Kotlin ones.
 The lockstep and real-time runs of one pairing (pair_tests) are also those of the Rust peer (rust_tests.bzl).
 The streaming scripts of the pairings cg and gc are in stream_tests.bzl.
 """
@@ -15,7 +17,7 @@ GO_PAIRS = {
 def go_tests():
     """Declares the lockstep runs, the long run, the trace equality and the real-time runs of the pairings with the Go peer, and the freshness test."""
 
-    # The check of run_cross.sh that the Go peer binary is not older than its sources (fresh, stale, a newer file that is no input, missing, skip).
+    # The check of scripts/run_cross.sh that the Go peer binary is not older than its sources (fresh, stale, a newer file that is no input, missing, skip).
     cross_go_test(name = "run_cross_go_test")
     for pair, kinds in GO_PAIRS.items():
         pair_tests(pair, kinds)

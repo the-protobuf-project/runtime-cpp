@@ -1,4 +1,6 @@
-/* One step of the application loop; see pump.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/shared/pump.c One step of the application loop; see pump.h. @ingroup link_shared */
 #include "link/drivers/shared/pump.h"
 
 #include <stddef.h>

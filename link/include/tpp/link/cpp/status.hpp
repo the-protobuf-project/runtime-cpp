@@ -1,9 +1,10 @@
-/**
- * @file status.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/status.hpp
  * Status, Rpc and Result<T>: how the C++ layer reports every outcome, in place of exceptions (api.md section 5.1).
  * A Status is the int32_t result code of the C core (TPP_LINK_OK, TPP_LINK_E_*); WOULD_BLOCK is an ordinary Status.
  * An Rpc is the final status of a call or an acknowledged publish (TPP_LINK_STATUS_*, 0..16 as in google.rpc.Code).
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_STATUS_HPP_
 #define TPP_LINK_CPP_STATUS_HPP_
 
@@ -40,19 +41,19 @@ class Status {
 
   /** Ok. */
   constexpr Status() = default;
-  /** From a code; implicit, so that a handler can return Status::Busy. */
+  /** From a code; implicit, so that a handler can return Status::Busy. @param c the code */
   constexpr Status(Code c) : v_(c) {}  // NOLINT(misc-explicit-constructor): implicit on purpose
-  /** From the int32_t of a C call; any value is kept as it is. */
+  /** From the int32_t of a C call; any value is kept as it is. @param rc the result of a C call @return the status of that value */
   static constexpr Status from_c(std::int32_t rc) { return Status(rc, 0); }
-  /** True when the call did its job. */
+  /** True when the call did its job. @return true when the call did its job */
   constexpr bool ok() const { return v_ == 0; }
-  /** True when the call did its job: if (link.publish(...)). */
+  /** True when the call did its job: if (link.publish(...)). @return true when ok() */
   explicit constexpr operator bool() const { return v_ == 0; }
-  /** The int32_t of the C contract: 0 or a negative TPP_LINK_E_* value. */
+  /** The int32_t of the C contract: 0 or a negative TPP_LINK_E_* value. @return 0 or a negative TPP_LINK_E_* value */
   constexpr std::int32_t value() const { return v_; }
   /** Equality of the codes. */
   friend constexpr bool operator==(Status a, Status b) { return a.v_ == b.v_; }
-  /** The name of the code, "Unknown" for a value this version does not know. */
+  /** The name of the code, "Unknown" for a value this version does not know. @return the name of the code, "Unknown" for a value this version does not know */
   constexpr const char* name() const {
     switch (v_) {
       case Ok: return "Ok";
@@ -101,27 +102,27 @@ class Result {
   static_assert(std::is_default_constructible_v<T>, "Result<T> needs a default constructible T");
 
  public:
-  /** Holds v. */
+  /** Holds v. @param v the value */
   constexpr Result(T v) : v_(std::move(v)) {}  // NOLINT(misc-explicit-constructor): implicit on purpose
-  /** Holds an error; an Ok status is stored as InvalidArgument, since there is no value. */
+  /** Holds an error; an Ok status is stored as InvalidArgument, since there is no value. @param err the error */
   constexpr Result(Status err) : s_(err.ok() ? Status(Status::InvalidArgument) : err) {}  // NOLINT(misc-explicit-constructor): implicit on purpose
-  /** Holds an error given as a code (an exact match, so that a code never converts to an integral T). */
+  /** Holds an error given as a code (an exact match, so that a code never converts to an integral T). @param c the code */
   constexpr Result(Status::Code c) : Result(Status(c)) {}  // NOLINT(misc-explicit-constructor): implicit on purpose
-  /** True when a value is held. */
+  /** True when a value is held. @return true when a value is held */
   explicit constexpr operator bool() const { return s_.ok(); }
-  /** True when a value is held. */
+  /** True when a value is held. @return true when a value is held */
   constexpr bool ok() const { return s_.ok(); }
-  /** Ok when a value is held, else the error. */
+  /** Ok when a value is held, else the error. @return Status::Ok, or the error as above */
   constexpr Status status() const { return s_; }
-  /** The value; only when ok(). */
+  /** The value; only when ok(). @return the value */
   constexpr T& value() & { return v_; }
-  /** The value; only when ok(). */
+  /** The value; only when ok(). @return the value */
   constexpr const T& value() const& { return v_; }
-  /** The value, moved out; only when ok(). */
+  /** The value, moved out; only when ok(). @return the value */
   constexpr T&& value() && { return std::move(v_); }
-  /** The value; only when ok(). */
+  /** The value; only when ok(). @return the value */
   constexpr const T& operator*() const& { return v_; }
-  /** The value if held, else alt. */
+  /** The value if held, else alt. @param alt the value when none is held @return the value if held, else alt */
   constexpr T value_or(T alt) const { return s_.ok() ? v_ : alt; }
 
  private:

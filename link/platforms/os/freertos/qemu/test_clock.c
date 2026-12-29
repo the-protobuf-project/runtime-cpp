@@ -1,4 +1,6 @@
-/* The clock across the wrap of the 32-bit tick counter: the kernel starts a little below a wrap (configINITIAL_TICK_COUNT), the test waits across it. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/os/freertos/qemu/test_clock.c The clock across the wrap of the 32-bit tick counter: the kernel starts a little below a wrap (configINITIAL_TICK_COUNT), the test waits across it. @ingroup link_os */
 #include "FreeRTOS.h"
 #include "task.h"
 #include "test.h"

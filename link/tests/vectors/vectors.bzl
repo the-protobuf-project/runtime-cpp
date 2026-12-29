@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The vector files of @tpp_link//vectors that get a test each: one list, no glob.
 
 The always-on parser test fails when a file of @tpp_link//vectors:vectors is missing here or in NOT_RUN, so a new file cannot be forgotten.

@@ -1,9 +1,10 @@
-/**
- * @file os.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/os/os.h
  * The operating system port of the platform layer (api.md section 7.1): a clock and a signal, nothing else. One source per OS
  * (os/posix/os.c, os/freertos/os.c), chosen by the build; there is no table of function pointers. The signal is how a task sleeps
  * until bytes may be there or a time has come, and how another task or an interrupt wakes it. All state is caller storage.
- */
+ * @ingroup link_os */
 #ifndef TPP_LINK_PLATFORMS_OS_OS_H_
 #define TPP_LINK_PLATFORMS_OS_OS_H_
 
@@ -26,7 +27,7 @@ typedef union tpp_os_signal {
 /**
  * Milliseconds from an unspecified start, monotonic. Any task or interrupt; never blocks. It counts through a sleep that keeps RAM (tickless idle, light sleep) and
  * does not fall behind while interrupts are masked; a sleep that loses RAM starts it again, which is a restart. What each port reads, and what shows that it keeps
- * this, is in api.md section 7.1 (The clock through sleep) and in link/platforms/README.md.
+ * this, is in api.md section 7.1 (The clock through sleep) and in link/platforms/ports.md.
  */
 uint64_t tpp_os_now_ms(void);
 

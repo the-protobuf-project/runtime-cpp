@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The MQTT 5 binding (spec.md section 4.7): the pure rules, the driver over an MQTT client port, and their tests. See docs/mqtt.md."""
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
@@ -12,8 +14,8 @@ package(default_visibility = ["//link:member"])
 # The rules: the topic name, the parse of a topic name, the unit size and the in-flight limit; pure, no allocation, no port.
 tpp_c_library(
     name = "rules",
-    srcs = ["rules.c"],
-    hdrs = ["rules.h"],
+    srcs = ["src/rules.c"],
+    hdrs = ["src/rules.h"],
     visibility = ["//visibility:public"],
     deps = ["//link:headers"],
 )
@@ -22,13 +24,13 @@ tpp_c_library(
 tpp_c_library(
     name = "mqtt",
     srcs = [
-        "connect.c",
-        "link.c",
-        "net.c",
-        "net.h",
-        "route.c",
-        "setup.c",
-        "subscribe.c",
+        "src/connect.c",
+        "src/link.c",
+        "src/net.c",
+        "src/net.h",
+        "src/route.c",
+        "src/setup.c",
+        "src/subscribe.c",
     ],
     hdrs = ["mqtt.h"],
     visibility = ["//visibility:public"],
@@ -45,7 +47,7 @@ tpp_c_library(
 cc_binary(
     name = "vec_run",
     testonly = True,
-    srcs = ["vec_run.cc"],
+    srcs = ["vectors/vec_run.cc"],
     cxxopts = CXX_OPTS,
     deps = [
         ":rules",
@@ -58,7 +60,7 @@ cc_binary(
 sh_test(
     name = "vec_mqtt_test",
     size = "small",
-    srcs = ["vec_mqtt_test.sh"],
+    srcs = ["vectors/vec_mqtt_test.sh"],
     args = ["$(rootpath :vec_run)"],
     data = [":vec_run"],
     tags = ["external"],
@@ -68,9 +70,9 @@ cc_library(
     name = "fake_rig",
     testonly = True,
     hdrs = [
-        "driver_rig.hpp",
-        "fake_port.hpp",
-        "mqtt_app.hpp",
+        "tests/driver_rig.hpp",
+        "tests/fake_port.hpp",
+        "tests/mqtt_app.hpp",
     ],
     cxxopts = CXX_OPTS,
     deps = [
@@ -94,7 +96,7 @@ tpp_cc_library(
 
 tpp_cc_test(
     name = "cpp_test",
-    srcs = ["cpp_test.cc"],
+    srcs = ["tests/cpp_test.cc"],
     deps = [
         ":cpp",
         ":fake_rig",
@@ -106,7 +108,7 @@ tpp_cc_test(
 [
     tpp_cc_test(
         name = name + "_test",
-        srcs = [name + "_test.cc"],
+        srcs = ["tests/" + name + "_test.cc"],
         deps = [
             ":cpp",
             ":fake_rig",
@@ -127,10 +129,11 @@ cc_library(
     name = "rig",
     testonly = True,
     hdrs = [
-        "mqtt_env.hpp",
-        "mqtt_host.hpp",
-        "mqtt_proc.hpp",
-        "mqtt_rig.hpp",
+        "broker/mqtt_env.hpp",
+        "broker/mqtt_host.hpp",
+        "broker/mqtt_proc.hpp",
+        "broker/mqtt_relay.hpp",
+        "broker/mqtt_rig.hpp",
     ],
     cxxopts = CXX_OPTS,
     deps = [
@@ -146,7 +149,7 @@ cc_library(
     tpp_cc_test(
         name = name + "_test",
         size = "medium",
-        srcs = [name + "_test.cc"],
+        srcs = ["broker/" + name + "_test.cc"],
         env = external_env(["mqtt_broker"]),
         linkopts = ["-pthread"],
         tags = [
@@ -169,7 +172,7 @@ cc_library(
 tpp_cc_test(
     name = "broker_secure_test",
     size = "medium",
-    srcs = ["broker_secure_test.cc"],
+    srcs = ["broker/broker_secure_test.cc"],
     env = external_env(["mqtt_broker"]),
     linkopts = ["-pthread"],
     local_defines = ["TPP_MQTT_PROVIDER=1"] if AVAILABLE else [],
@@ -189,7 +192,7 @@ tpp_cc_test(
 cc_binary(
     name = "mqtt_peer",
     testonly = True,
-    srcs = ["mqtt_peer.cc"],
+    srcs = ["broker/mqtt_peer.cc"],
     copts = CXX_OPTS,
     linkopts = ["-pthread"],
     deps = [":rig"],

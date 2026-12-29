@@ -1,4 +1,6 @@
-/*
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/mqtt/esp-idf/mqtt_esp.c
  * NOT RUN, NOT COMPILED. The MQTT client port (link/platforms/stacks/mqtt/mqtt.h) over esp-mqtt (mqtt_client.h of ESP-IDF, protocol 5). Every name of esp-mqtt below is from
  * memory: the headers are not on this machine, so nothing here was checked against them. What the port needs of esp-mqtt, to check first on a board:
  *  1. A QoS 1 PUBLISH must be acknowledged after the hand-over, not at once. esp-mqtt acknowledges a received QoS 1 PUBLISH itself after the event MQTT_EVENT_DATA (from memory),
@@ -7,7 +9,7 @@
  *  2. esp-mqtt keeps a QoS 1 PUBLISH in its outbox until the PUBACK and may send it again after a reconnect (from memory). 4.7 forbids a unit outliving its connection: the port
  *     never lets esp-mqtt reconnect (disable_auto_reconnect, a fresh client for each connect), and destroys the client at each LOST, which empties the outbox.
  *  3. A message above the buffer of esp-mqtt arrives in pieces (current_data_offset, total_data_len); the port assembles it and drops one above TPP_EMQ_UNIT_MAX as LOST 0x95.
- */
+ * @ingroup link_stacks */
 #include <stdio.h>
 #include <string.h>
 

@@ -1,4 +1,6 @@
-// json.cpp: a nanopb message as one line of JSON.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/ctl/src/json.cpp json.cpp: a nanopb message as one line of JSON. @ingroup fw_ctl */
 #include <cinttypes>
 #include <cmath>
 #include <cstdio>

@@ -1,9 +1,10 @@
-/**
- * @file crc32.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/src/tpp/link/frame/crc32.h
  * CRC-32/ISO-HDLC (spec.md section 4.3): poly 0x04C11DB7 reflected, init and xorout 0xFFFFFFFF.
  * Linked only by stream and unordered bindings. Bitwise, no table. Functions return TPP_LINK_OK, or
  * TPP_LINK_E_INVALID_ARGUMENT for a NULL out or NULL data with len above 0.
- */
+ * @ingroup link_frame */
 #ifndef TPP_LINK_FRAME_CRC32_H_
 #define TPP_LINK_FRAME_CRC32_H_
 

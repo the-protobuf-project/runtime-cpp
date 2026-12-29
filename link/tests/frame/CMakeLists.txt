@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Tests of the frame layer (CRC-32 and COBS). Added from link/tests/CMakeLists.txt when TPP_BUILD_TESTS is on.
 # With -DTPP_LINK_STREAM=OFF cobs_test, cobs_zero_test and stream_test (COBS and the frame splitter) are not registered.
 set(tpp_frame_tests crc32_test)

@@ -1,5 +1,0 @@
-# Link rules for the test service of the firmware library, written by hand (Link's own key set; see link/docs/generator.md 2.4).
-version: v1
-max_message: 32
-table:
-  name: fwtest

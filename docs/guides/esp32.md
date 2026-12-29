@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # ESP32-S3
 
 The device of this runtime on an ESP32-S3: the thermometer of [`examples/esp32s3`](../../link/examples/esp32s3). The application knows no wire, no operating system and no board. The build chooses the board. The general guide is [link's ESP32-S3](https://github.com/the-protobuf-project/link/blob/main/docs/guides/esp32.md).

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # updates_onelink_device and updates_onelink_host against each other over UDP on 127.0.0.1, with the FAKE platform: the Thermometer and Updates on ONE link (13 names). The device holds
 # the replay of the Thermometer until the update downloads, so the host's ReplayReadings(5) is open while UploadImage sends 400000 bytes. The checks: the 13 names agreed on both ends,
 # ConfigureReporting answered, the five items taken in order with status 0, the device sent them while it was downloading (offset above 0 and below the size), the update ends confirmed

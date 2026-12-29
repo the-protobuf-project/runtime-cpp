@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The test of a device of the starter against the Go host of runtime-go (run_starter_go_cross.sh)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

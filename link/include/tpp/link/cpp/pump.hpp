@@ -1,9 +1,10 @@
-/**
- * @file pump.hpp
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/include/tpp/link/cpp/pump.hpp
  * The Transport concept (api.md section 7) and LinkBase::pump: receive, tick, poll_send and send in one call.
  * The transport's own side is three calls: facts() (once, at construction), send(unit) and receive(buffer); and, when it can tell,
  * connected(), which pump turns into up and down. A transport that reports events instead calls link.up, link.down and link.mtu_changed.
- */
+ * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_PUMP_HPP_
 #define TPP_LINK_CPP_PUMP_HPP_
 

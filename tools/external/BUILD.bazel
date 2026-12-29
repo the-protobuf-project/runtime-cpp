@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The flags for the programs and folders that tests need from outside this repository (external.bzl; README.md)."""
 
 load(":external.bzl", "external_flags")

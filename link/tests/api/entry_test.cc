@@ -1,7 +1,10 @@
-// The public entry points (api.md sections 2 and 6): the loop, publish, ping, call, cancel and reply; more in tests/messages, tests/setup and tests/calls.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/api/entry_test.cc The public entry points (api.md sections 2 and 6): the loop, publish, ping, call, cancel and reply; more in tests/messages, tests/setup and tests/calls. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
+#include "link/tests/api/entry_rig.h"
 #include "link/tests/support/features.h"
 #include "link/tests/support/support.h"
 #include "tpp/link.h"
@@ -9,31 +12,6 @@
 
 namespace {
 
-using tpp_test::Link;
-
-constexpr std::uint32_t kClosed = TPP_LINK_STATE_CLOSED;
-constexpr std::uint32_t kHello = TPP_LINK_STATE_HELLO;
-
-tpp_link_publish_args Publish() {
-  tpp_link_publish_args a = {};
-  a.struct_size = sizeof(a);
-  a.abi_version = TPP_LINK_ABI_VERSION;
-  a.channel = 1;
-  a.id = 32;
-  return a;
-}
-
-tpp_link_call_args Call() {
-  tpp_link_call_args a = {};
-  a.struct_size = sizeof(a);
-  a.abi_version = TPP_LINK_ABI_VERSION;
-  a.channel = 2;
-  a.id = 33;
-  a.deadline_ms = 1000;
-  return a;
-}
-
-// api.md section 2 and functions.h: the loop functions are implemented. A CLOSED link receives and drops, ticks, and sends nothing.
 TEST(Entry, LoopCallsGiveTheDocumentedResults) {
   Link link;
   ASSERT_TRUE(link.ok());

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 // The mark of Link: two lanes side by side. A request goes one way, and the reply comes back.
 
 import { AGENTS, bar, DATA, logo, MESSAGING, SOURCE } from "./kit/diagram.ts";

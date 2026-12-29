@@ -1,4 +1,6 @@
-/* The factories of the serial driver; see connect.h. The line is a UART of the port that the build names (stacks/uart/uart.h); nothing of the system is used here. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/serial/connect.c The factories of the serial driver; see connect.h. The line is a UART of the port that the build names (stacks/uart/uart.h); nothing of the system is used here. @ingroup link_serial */
 #include "link/drivers/serial/connect.h"
 
 #include <string.h>

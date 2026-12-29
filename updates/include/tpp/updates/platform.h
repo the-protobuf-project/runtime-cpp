@@ -1,10 +1,11 @@
-/**
- * @file platform.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/include/tpp/updates/platform.h
  * The platform interfaces of the updates capability: boot (which image runs, how to try one, how to keep it), slot (the area that receives the new image) and store (the
  * journal, the history and the manifest), as C function tables in the style of Link's ports (docs/updates/platform.md). The application or an adaptor fills a table and
  * it must outlive the core. Rules for every port: called only from the core's own entry points, one at a time; a port never calls back into the core and never calls
  * Link; results are the numbers of codes.h and never a vendor code.
- */
+ * @ingroup updates_api */
 #ifndef TPP_UPDATES_PLATFORM_H_
 #define TPP_UPDATES_PLATFORM_H_
 
@@ -43,7 +44,7 @@ typedef enum tpp_updates_reset {
 
 /** What the boot interface reports. The caller sets struct_size and abi_version. */
 typedef struct tpp_updates_boot_info {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     uint8_t running_slot;               /**< index of the slot that runs now */
     uint8_t target_slot;                /**< index of the slot that an update writes (never the running one) */
     uint8_t trial;                      /**< a tpp_updates_trial */
@@ -57,7 +58,7 @@ typedef struct tpp_updates_boot_info {
 
 /** The boot interface: which slot runs, trying a slot once, confirming, rolling back. */
 typedef struct tpp_updates_boot_ops {
-    uint32_t struct_size, abi_version;  /**< the adaptor's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the adaptor's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to every function */
     /** Fills out. Never changes anything. UNSUPPORTED when the platform has no second slot. */
     int32_t (*info)(void *user, tpp_updates_boot_info *out);
@@ -78,7 +79,7 @@ typedef struct tpp_updates_boot_ops {
 
 /** The geometry of the slot that receives the image. */
 typedef struct tpp_updates_slot_info {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     uint32_t capacity;                  /**< the most bytes an image may have: the slot size without the platform's trailer */
     uint32_t erase_size;                /**< bytes of the smallest erase unit; a multiple of 16 */
     uint32_t write_unit;                /**< bytes of the smallest program unit that sync can make durable; at least 16 */
@@ -89,7 +90,7 @@ typedef struct tpp_updates_slot_info {
 
 /** The slot that receives the new image. Writes are sequential: each starts where the last ended. */
 typedef struct tpp_updates_slot_ops {
-    uint32_t struct_size, abi_version;  /**< the adaptor's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the adaptor's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to every function */
     /** Fills out. Never changes anything. */
     int32_t (*info)(void *user, tpp_updates_slot_info *out);
@@ -120,7 +121,7 @@ typedef enum tpp_updates_log {
 
 /** The journal, the history and the manifest of the active attempt. The store keeps cells of 96 bytes that it knows nothing about; the core owns the format and the CRC. */
 typedef struct tpp_updates_store_ops {
-    uint32_t struct_size, abi_version;  /**< the adaptor's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the adaptor's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to every function */
     /** Appends one cell of 96 bytes after the newest. The oldest cell may be overwritten when the ring is full; the newest cell survives a power cut inside this call. May block. NO_SPACE only when the store has no usable unit. */
     int32_t (*log_append)(void *user, uint32_t log, const uint8_t cell[96]);

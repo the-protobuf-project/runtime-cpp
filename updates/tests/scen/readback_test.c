@@ -1,5 +1,7 @@
-/* The read-back of ApplyUpdate in the polls (states.md section 2, rows 9 to 11; journal.md section 5): the call answers ACCEPTED with the state READY after the cheap checks only,
-   a repeat is ALREADY_ACCEPTED while the read-back runs, a cancel clears it, a slot that changed ends the attempt in the polls, and a refusal of the gate leaves READY alone. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/scen/readback_test.c The read-back of ApplyUpdate in the polls (states.md section 2, rows 9 to 11; journal.md section 5): the call answers ACCEPTED with the state READY after the cheap checks only,
+   a repeat is ALREADY_ACCEPTED while the read-back runs, a cancel clears it, a slot that changed ends the attempt in the polls, and a refusal of the gate leaves READY alone. @ingroup updates_tests */
 #include <string.h>
 
 #include "updates/tests/check.h"

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """A clang-tidy aspect over the C and C++ sources of this repository.
 
 Run it with: bazel build --config=tidy //...

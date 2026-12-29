@@ -1,4 +1,6 @@
-/* The power cut of the fakes; see cut.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/fake/cut.c The power cut of the fakes; see cut.h. @ingroup updates_tests */
 #include "updates/tests/fake/cut.h"
 
 #include <string.h>

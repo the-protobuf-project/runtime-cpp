@@ -1,4 +1,6 @@
-// device_pins.cpp: the commands on pins, the log level and restart. Each value from the wire is checked here: nanopb checks no range.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/device/src/device_pins.cpp device_pins.cpp: the commands on pins, the log level and restart. Each value from the wire is checked here: nanopb checks no range. @ingroup fw_device */
 #include "device_rules.hpp"
 
 namespace tpp::fw {

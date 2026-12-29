@@ -1,8 +1,9 @@
-/**
- * @file storage.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/esp32s3/main/storage.h
  * The non-volatile storage of the example, started once for every configuration: the application's own code, not Link's. ESP-IDF's radio drivers keep their
  * calibration data in it (the PHY of Bluetooth and of Wi-Fi), so it must be running before the radio starts; without it the calibration is redone at every start.
- */
+ * @ingroup link_examples */
 #ifndef TPP_LINK_EXAMPLES_ESP32S3_MAIN_STORAGE_H_
 #define TPP_LINK_EXAMPLES_ESP32S3_MAIN_STORAGE_H_
 

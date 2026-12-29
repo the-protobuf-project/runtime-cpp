@@ -1,4 +1,6 @@
-// Progress ACKs, duplicates and gaps at the receiver (spec.md section 6.2): when they are sent, what they carry, when they are not.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/channel/progress_test.cc Progress ACKs, duplicates and gaps at the receiver (spec.md section 6.2): when they are sent, what they carry, when they are not. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

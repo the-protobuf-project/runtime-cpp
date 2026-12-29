@@ -1,5 +1,7 @@
-// The capabilities byte of the HELLO of a link in a build with security (spec.md sections 3.4 and 10.2): bit 1 SECURE is 1 on a required side and 0 on an off side, every other
-// reserved bit is 0, and the byte is the same in every HELLO of one side. The packet builder alone (tests/packet/build_test.cc) sends the bit as given; which link gives it is decided here.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/security/hello_caps_test.cc The capabilities byte of the HELLO of a link in a build with security (spec.md sections 3.4 and 10.2): bit 1 SECURE is 1 on a required side and 0 on an off side, every other
+ * reserved bit is 0, and the byte is the same in every HELLO of one side. The packet builder alone (tests/packet/build_test.cc) sends the bit as given; which link gives it is decided here. @ingroup link_tests */
 #include <gtest/gtest.h>
 
 #include "pair.h"

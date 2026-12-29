@@ -1,7 +1,9 @@
-// The device of the starter in C++: the Thermometer service of acme.thermo.v1 as a program that has no idea what it runs on. It keeps a ring of the last 60 readings,
-// publishes one every interval, serves ConfigureReporting and serves ReplayReadings from the ring: the behaviour of ../device.c, through the generated service object
-// (Thermometer::Use) and its typed ports. It calls no platform function: the clock is the argument of Step, the temperature and what it says are the hooks of Device::Hooks,
-// and the link (UDP, Bluetooth, a wire in memory) is made by the caller and handed in as a Connection.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/starter/cpp/device.hpp The device of the starter in C++: the Thermometer service of acme.thermo.v1 as a program that has no idea what it runs on. It keeps a ring of the last 60 readings,
+ * publishes one every interval, serves ConfigureReporting and serves ReplayReadings from the ring: the behaviour of ../device.c, through the generated service object
+ * (Thermometer::Use) and its typed ports. It calls no platform function: the clock is the argument of Step, the temperature and what it says are the hooks of Device::Hooks,
+ * and the link (UDP, Bluetooth, a wire in memory) is made by the caller and handed in as a Connection. @ingroup link_examples */
 #ifndef STARTER_CPP_DEVICE_HPP_
 #define STARTER_CPP_DEVICE_HPP_
 
@@ -10,6 +12,7 @@
 
 #include "link.table.hpp"
 #include "link/drivers/conn/conn.hpp"
+#include "note.hpp"
 #include "payload.hpp"
 
 namespace starter {
@@ -31,23 +34,6 @@ static_assert(link_table::Fits(kLimits) && tl::Thermometer::Fits(kLimits), "the 
 
 /// The Config of the link: the numbers of the table unit and the protobuf codec.
 inline constexpr tpp::link::Config kConfig{.names = link_table::kNames, .schema_digest = link_table::kSchemaDigest, .codecs = {tpp::link::Codec::Protobuf}};
-
-/// Something the device did, for the application to print or count.
-struct Note {
-  /// The kinds of Note; a and b are what each says.
-  enum class Kind : std::uint8_t {
-    Published = 1,     ///< A reading went out: a is its number (from 0), b its value.
-    Configured,        ///< ConfigureReporting served: a is the interval asked for in ms, b the one in use (the same: the device never changes a value).
-    ConfigureRefused,  ///< ConfigureReporting answered InvalidArgument: a is the interval asked for in ms.
-    ReplayStarted,     ///< ReplayReadings accepted: a is the count asked for, b the number of readings that will be sent.
-    ReplayRefused,     ///< ReplayReadings answered InvalidArgument: a is the count asked for.
-    ReplayFinished,    ///< Every reading was sent and the call ended with Ok: a is the number of readings.
-    ReplayEnded,       ///< The call ended without the device: a is the status (the number of tpp::link::Rpc).
-  };
-  Kind kind = Kind::Published;  ///< Which note.
-  std::int64_t a = 0;           ///< What the kind says.
-  std::int64_t b = 0;           ///< What the kind says.
-};
 
 /// The device: one for each Connection, which it serves and publishes on. Not copyable and not movable (the handlers keep its address); keep it where it is.
 class Device {

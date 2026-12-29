@@ -1,4 +1,6 @@
-/* The recorder: see rec.h. A wrapper for each function of each table: it records the call and calls the real one. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/rec/rec.c The recorder: see rec.h. A wrapper for each function of each table: it records the call and calls the real one. @ingroup updates_tests */
 #include "updates/tests/rec/rec.h"
 
 #include <string.h>

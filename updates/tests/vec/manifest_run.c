@@ -1,5 +1,7 @@
-/* Runs every case of updates/vectors/manifest.vec through the manifest codec and the crypto table: per verb the cases, the passed and the failed; none is skipped.
-   Usage: manifest_run FILE.   A case that disagrees with the document is a failure here and a finding in .scratch/lead/updates. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/vec/manifest_run.c Runs every case of updates/vectors/manifest.vec through the manifest codec and the crypto table: per verb the cases, the passed and the failed; none is skipped.
+   Usage: manifest_run FILE.   A case that disagrees with the document is a failure here and a finding in .scratch/lead/updates. @ingroup updates_tests */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,8 @@
-// The primitives of the crypto interface (tpp/link/security.h) against the published vectors, through the function pointers and nothing else: the provider is
-// the host provider over Mbed TLS 3.6 (provider/provider.h). RFC 7748 section 5.2 and 6.1, RFC 8439 section 2.8.2, FIPS 180 (the SHA-256 examples of the library's
-// suites), RFC 4231 test cases 1, 2, 3 and 6, RFC 5869 test case 3 (the HKDF of Noise has no info).
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/security/primitives_test.cc The primitives of the crypto interface (tpp/link/security.h) against the published vectors, through the function pointers and nothing else: the provider is
+ * the host provider over Mbed TLS 3.6 (provider/provider.h). RFC 7748 section 5.2 and 6.1, RFC 8439 section 2.8.2, FIPS 180 (the SHA-256 examples of the library's
+ * suites), RFC 4231 test cases 1, 2, 3 and 6, RFC 5869 test case 3 (the HKDF of Noise has no info). @ingroup link_tests */
 #include <cstring>
 #include <string>
 #include <vector>

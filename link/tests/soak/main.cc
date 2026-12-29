@@ -1,4 +1,6 @@
-// The soak binary: --seeds N [--first-seed S] [--messages N] [--profile mild|harsh|reorder-heavy|all] [--mtu N] [--calls 0|1].
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/soak/main.cc The soak binary: --seeds N [--first-seed S] [--messages N] [--profile mild|harsh|reorder-heavy|all] [--mtu N] [--calls 0|1]. @ingroup link_tests */
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

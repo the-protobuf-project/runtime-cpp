@@ -1,4 +1,6 @@
-// The receive side of the channel layer (spec.md sections 5.1 to 5.4, 6.2): sequence rules, admission, reassembly, progress ACKs.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/channel/receive_test.cc The receive side of the channel layer (spec.md sections 5.1 to 5.4, 6.2): sequence rules, admission, reassembly, progress ACKs. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"

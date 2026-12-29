@@ -1,11 +1,13 @@
-"""The lockstep, real-time and fault tests of the interop orchestrator against two plain C peers (interop.bzl, run_interop.sh)."""
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The lockstep, real-time and fault tests of the interop orchestrator against two plain C peers (interop.bzl, scripts/run_interop.sh)."""
 
 load(":interop.bzl", "interop_test")
 
 def plain_tests():
     """Declares the lockstep runs (mild, harsh, the smallest unit), the real-time runs over UDP, and the faults the orchestrator must notice."""
 
-    # Each test runs the orchestrator against C peers (interop.bzl, run_interop.sh).
+    # Each test runs the orchestrator against C peers (interop.bzl, scripts/run_interop.sh).
     interop_test(
         name = "lockstep_mild_test",
         size = "small",

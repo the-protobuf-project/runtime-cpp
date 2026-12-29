@@ -1,4 +1,6 @@
-/* The interrupt side of the pico UART port: the two static devices, their handlers, and the pump that moves the transmit ring into the FIFO; see state.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/uart/pico/dev.c The interrupt side of the pico UART port: the two static devices, their handlers, and the pump that moves the transmit ring into the FIFO; see state.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 

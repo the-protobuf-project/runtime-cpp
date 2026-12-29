@@ -1,4 +1,6 @@
-// The bad link on the send side: identity, drop, corruption, backpressure, errors, bounds.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/badlink/badlink_basic_test.cc The bad link on the send side: identity, drop, corruption, backpressure, errors, bounds. @ingroup link_tests */
 #include <cstdint>
 
 #include "link/tests/badlink/bad_support.h"

@@ -1,4 +1,6 @@
-/* The board "host": the nonce source over /dev/urandom, and no UARTs; see board.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/boards/host/board.c The board "host": the nonce source over /dev/urandom, and no UARTs; see board.h. @ingroup link_boards */
 #define _POSIX_C_SOURCE 200809L /* open flags and read: the file is built as strict C11. NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include "board.h"
 

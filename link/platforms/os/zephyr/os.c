@@ -1,4 +1,6 @@
-/*
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/os/zephyr/os.c
  * The OS port of Zephyr: a clock and a signal (link/platforms/os/os.h). One source, no heap, no table. The clock is k_uptime_get (milliseconds, 64 bits, never
  * wraps); the signal is a k_sem with a limit of one in the caller's storage, so that a wake that came first is kept and wakes coalesce, as in the posix and
  * FreeRTOS ports. k_sem_give is callable from an interrupt, so the wake from an interrupt is the wake of a thread.
@@ -8,7 +10,7 @@
  *     system timer of QEMU, not the RTC), so the rounding is shown; the RTC itself, and the cost of waking from its interrupt, are not.
  *  2. A k_sem in memory that the caller owns is fine without CONFIG_USERSPACE (a thread in user mode would need a kernel object); the port does not support it.
  *  3. With CONFIG_OBJ_CORE_SEM the init links the semaphore into a list and deinit unlinks it (k_obj_core_unlink); that option has not been built.
- */
+ * @ingroup link_os */
 #include <stddef.h>
 #include <stdint.h>
 

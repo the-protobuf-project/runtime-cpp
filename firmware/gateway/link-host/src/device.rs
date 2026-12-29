@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 //! The handle that a program has of its device.
 use std::io;
 use std::path::PathBuf;

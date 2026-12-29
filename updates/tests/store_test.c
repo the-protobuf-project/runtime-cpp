@@ -1,5 +1,7 @@
-/* The cell tests of tests.md section 7 for the fake flash and the fake store: the strict rules of section 1, a ring wrapped more than twice with a cut at every operation of every append
-   (the three modes, the three torn variants of a program), the history with 8, 4 and 32 records, and the blob. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/store_test.c The cell tests of tests.md section 7 for the fake flash and the fake store: the strict rules of section 1, a ring wrapped more than twice with a cut at every operation of every append
+   (the three modes, the three torn variants of a program), the history with 8, 4 and 32 records, and the blob. @ingroup updates_tests */
 #include <string.h>
 
 #include "tpp/updates/journal.h"

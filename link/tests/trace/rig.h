@@ -1,5 +1,7 @@
-// Two real links of the C core with a trace hook each, joined by a wire in memory (docs/tracing-events.md section 3). The wire moves each unit at once, records it
-// and drops the units a test names. What a hook saw is in log.h.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/trace/rig.h Two real links of the C core with a trace hook each, joined by a wire in memory (docs/tracing-events.md section 3). The wire moves each unit at once, records it
+ * and drops the units a test names. What a hook saw is in log.h. @ingroup link_tests */
 #ifndef TPP_TESTS_TRACE_RIG_H_
 #define TPP_TESTS_TRACE_RIG_H_
 

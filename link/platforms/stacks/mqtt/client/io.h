@@ -1,7 +1,8 @@
-/**
- * @file io.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/mqtt/client/io.h
  * Internal to the minimal MQTT client: the calls to the sockets port (a dial, the end of a connect, one write of the pending packet, one read). Not a public interface.
- */
+ * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_MQTT_CLIENT_IO_H_
 #define TPP_LINK_PLATFORMS_STACKS_MQTT_CLIENT_IO_H_
 

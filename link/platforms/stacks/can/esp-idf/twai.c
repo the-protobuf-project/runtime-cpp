@@ -1,11 +1,12 @@
-/**
- * @file twai.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/stacks/can/esp-idf/twai.c
  * The CAN port on the TWAI controller of the ESP32-S3 (ESP-IDF 6, components/esp_driver_twai): tpp_can_* over twai_new_node_onchip.
  * NOT RUN: this file has never run on a board (no transceiver is known to be on the board of the test). It was written from the headers esp_twai.h, esp_twai_types.h,
  * esp_twai_onchip.h and hal/twai_types.h of ESP-IDF 6.1.0 (see ../../../README.md for what a syntax check covered). Classic CAN only (the controller has no FD flag), one
  * controller, one frame at a time in the port (no TPP_CAN_CAP_FIFO), no automatic recovery. Static state: one controller, so one ring; the callbacks run in an interrupt.
  * Open "twai0"; the pins and the bit rate are TPP_CAN_TWAI_TX_GPIO, TPP_CAN_TWAI_RX_GPIO and TPP_CAN_TWAI_BITRATE (defaults 4, 5 and 500000).
- */
+ * @ingroup link_stacks */
 #include <string.h>
 
 #include "esp_timer.h"

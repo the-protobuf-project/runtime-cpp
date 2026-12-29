@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 // The platform README's picture: the same application and driver source on every board; the build picks three parts.
 
 import { box, boxWidth, INK, line, SOURCE, svg, zone } from "./kit/diagram.ts";

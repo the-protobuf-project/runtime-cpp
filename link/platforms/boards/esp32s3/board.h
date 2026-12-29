@@ -1,5 +1,6 @@
-/**
- * @file board.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/boards/esp32s3/board.h
  * The board "esp32s3" (api.md section 7.1, board A): an ESP32-S3 with ESP-IDF. A board is pins, the nonce source and the build files, nothing else.
  * The drivers find this header as "board.h" through the include path of the component (boards/esp32s3/tpp_link), and hand TPP_BOARD_NONCE to
  * tpp_link_conn_begin as the fallback of the nonce source (spec.md section 8.1). No allocation; the only state is one flag (tpp_board_entropy_enable).
@@ -15,7 +16,7 @@
  * Not known to this board: whether the radio is still on after the answer (it is looked at when the nonce is asked, once per link start), whether a
  * source that the application started by calling bootloader_random_enable itself is on (say so with TPP_LINK_ENTROPY_ASSERTED), and the quality of the
  * generator beyond what Espressif documents. esp_random busy-waits for the generator (on the S3 one byte every 1778 APB cycles, about 90 us a word), so ask from a task, not an interrupt.
- */
+ * @ingroup link_boards */
 #ifndef TPP_LINK_PLATFORMS_BOARDS_ESP32S3_BOARD_H_
 #define TPP_LINK_PLATFORMS_BOARDS_ESP32S3_BOARD_H_
 

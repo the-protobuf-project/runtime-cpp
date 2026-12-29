@@ -1,5 +1,6 @@
-/**
- * @file board.h
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/platforms/boards/pico2w/board.h
  * The board "pico2w" (api.md section 7.1, board B): a Raspberry Pi Pico 2 W (RP2350, Cortex-M33) with the Pico SDK. A board is pins, the nonce source and
  * the build files, nothing else. The drivers find this header as "board.h" through the include path of the target tpp_link (tpp_link.cmake), and hand
  * TPP_BOARD_NONCE to tpp_link_conn_begin as the fallback of the nonce source (spec.md section 8.1). No allocation, no state, no call into Link.
@@ -12,7 +13,7 @@
  *     a hash of RAM and the board identifier. Whether those raw TRNG samples are good entropy is the chip's claim, not checked here.
  *  2. The first call takes about a millisecond (the seed), later ones 10 to 20 microseconds, and pico_rand may be called from either core or an interrupt;
  *     the call takes the SDK's rand spin lock briefly. The nonce is asked from the application's task, once per link start.
- */
+ * @ingroup link_boards */
 #ifndef TPP_LINK_PLATFORMS_BOARDS_PICO2W_BOARD_H_
 #define TPP_LINK_PLATFORMS_BOARDS_PICO2W_BOARD_H_
 

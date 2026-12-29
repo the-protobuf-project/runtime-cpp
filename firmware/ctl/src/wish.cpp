@@ -1,4 +1,6 @@
-// wish.cpp: the command line, read: the options, the port, the command and its fields.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/ctl/src/wish.cpp wish.cpp: the command line, read: the options, the port, the command and its fields. @ingroup fw_ctl */
 #include <algorithm>
 #include <charconv>
 #include <cstring>

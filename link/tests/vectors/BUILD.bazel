@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The harness that runs the shared linkvec vectors against the C core: parser, runner, command line, self-tests.
 
 bazelisk run //link/tests/vectors:linkvec_run -- FILE [CASE]   prints PASS or FAIL per case, exit 1 on any failure.
@@ -16,7 +18,7 @@ load(":vectors.bzl", "NOT_RUN", "VECTOR_FILES")
 
 package(default_visibility = ["//visibility:private"])
 
-# The test provider of protected sessions (link/tests/security) needs the runner's interface (sec_harness.h) and the model.
+# The test provider of protected sessions (link/tests/security) needs the runner's interface (harness/sec_harness.h) and the model.
 package_group(
     name = "security_tests",
     packages = ["//link/tests/security"],
@@ -29,40 +31,40 @@ tpp_cc_library(
     name = "linkvec",
     testonly = True,
     srcs = [
-        "bytes.cc",
-        "counters.cc",
-        "driver.cc",
-        "funcs.cc",
-        "links.cc",
-        "names.cc",
-        "parser.cc",
-        "parser_lines.cc",
-        "record.cc",
-        "runner.cc",
-        "runner_cb.cc",
-        "runner_check.cc",
-        "runner_do.cc",
-        "runner_fail.cc",
-        "runner_sec.cc",
-        "runner_strm.cc",
-        "sec_harness.cc",
-        "step_parse.cc",
-        "step_spec.cc",
+        "harness/driver.cc",
+        "harness/funcs.cc",
+        "harness/links.cc",
+        "harness/sec_harness.cc",
+        "parser/bytes.cc",
+        "parser/names.cc",
+        "parser/parser.cc",
+        "parser/parser_lines.cc",
+        "parser/step_parse.cc",
+        "parser/step_spec.cc",
+        "runner/counters.cc",
+        "runner/record.cc",
+        "runner/runner.cc",
+        "runner/runner_cb.cc",
+        "runner/runner_check.cc",
+        "runner/runner_do.cc",
+        "runner/runner_fail.cc",
+        "runner/runner_sec.cc",
+        "runner/runner_strm.cc",
     ],
     hdrs = [
-        "bytes.h",
-        "driver.h",
-        "funcs.h",
-        "links.h",
-        "model.h",
-        "names.h",
-        "parser.h",
-        "parser_impl.h",
-        "record.h",
-        "runner.h",
-        "sec_harness.h",
-        "step_parse.h",
-        "step_spec.h",
+        "harness/driver.h",
+        "harness/funcs.h",
+        "harness/links.h",
+        "harness/sec_harness.h",
+        "parser/bytes.h",
+        "parser/model.h",
+        "parser/names.h",
+        "parser/parser.h",
+        "parser/parser_impl.h",
+        "parser/step_parse.h",
+        "parser/step_spec.h",
+        "runner/record.h",
+        "runner/runner.h",
     ],
     includes = ["."],
     visibility = [":security_tests"],
@@ -73,8 +75,8 @@ tpp_cc_library(
 tpp_cc_library(
     name = "linkvec_real",
     testonly = True,
-    srcs = ["frame_real.cc"],
-    hdrs = ["frame_real.h"],
+    srcs = ["harness/frame_real.cc"],
+    hdrs = ["harness/frame_real.h"],
     deps = [
         ":linkvec",
         "//link:frame",
@@ -85,7 +87,7 @@ tpp_cc_library(
 cc_binary(
     name = "linkvec_run",
     testonly = True,
-    srcs = ["linkvec_run.cc"],
+    srcs = ["harness/linkvec_run.cc"],
     cxxopts = CXX_OPTS,
     deps = [
         ":linkvec",
@@ -99,22 +101,22 @@ tpp_cc_library(
     name = "fake",
     testonly = True,
     srcs = [
-        "fake_core.cc",
-        "fake_frame.cc",
+        "harness/fake_core.cc",
+        "harness/fake_frame.cc",
     ],
     hdrs = [
-        "fake_core.h",
-        "selftest_util.h",
+        "harness/fake_core.h",
+        "selftest/selftest_util.h",
     ],
     deps = [":linkvec"],
 )
 
-# Always on: the grammar, its errors, and (parser_files_test.cc) that every vector file parses and is listed in vectors.bzl.
+# Always on: the grammar, its errors, and (parser/parser_files_test.cc) that every vector file parses and is listed in vectors.bzl.
 tpp_cc_test(
     name = "parser_test",
     srcs = [
-        "parser_files_test.cc",
-        "parser_test.cc",
+        "parser/parser_files_test.cc",
+        "parser/parser_test.cc",
     ],
     data = [_ALL_VECTORS],
     env = {
@@ -129,8 +131,9 @@ tpp_cc_test(
 tpp_cc_test(
     name = "runner_selftest",
     srcs = [
-        "runner_selftest.cc",
-        "runner_selftest2.cc",
+        "selftest/runner_selftest.cc",
+        "selftest/runner_selftest2.cc",
+        "selftest/runner_selftest3.cc",
     ],
     deps = [":fake"],
 )
@@ -138,7 +141,7 @@ tpp_cc_test(
 # Always on: the function cases, and frame.linkvec against an independent CRC and COBS.
 tpp_cc_test(
     name = "funcs_selftest",
-    srcs = ["funcs_selftest.cc"],
+    srcs = ["selftest/funcs_selftest.cc"],
     data = [_ALL_VECTORS],
     env = {"LINKVEC_FILES": "$(rootpaths %s)" % _ALL_VECTORS},
     deps = [":fake"],
@@ -152,7 +155,7 @@ tpp_cc_test(
     cc_test(
         name = "vec_" + f[:-len(".linkvec")],
         testonly = True,
-        srcs = ["linkvec_run.cc"],
+        srcs = ["harness/linkvec_run.cc"],
         args = ["$(rootpath @tpp_link//vectors:%s)" % f],
         cxxopts = CXX_OPTS,
         data = ["@tpp_link//vectors:%s" % f],

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The generated C++ headers of a case of the plugin, copied into this folder with the suffix .golden and used under their own names."""
 
 def golden_headers(name, case, files):

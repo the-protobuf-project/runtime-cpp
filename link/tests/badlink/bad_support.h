@@ -1,4 +1,6 @@
-// Test support of the bad link: fake inner transports and a fixture that owns the caller memory.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/tests/badlink/bad_support.h Test support of the bad link: fake inner transports and a fixture that owns the caller memory. @ingroup link_tests */
 #ifndef HOST_BADLINK_BAD_SUPPORT_H_
 #define HOST_BADLINK_BAD_SUPPORT_H_
 

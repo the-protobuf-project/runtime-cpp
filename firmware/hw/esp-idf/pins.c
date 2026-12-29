@@ -1,5 +1,6 @@
-/**
- * @file pins.c
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file firmware/hw/esp-idf/pins.c
  * tpp_hw_pin_setup, tpp_hw_pin_write and tpp_hw_pin_read for the ESP32-S3 over the GPIO driver of ESP-IDF 6.1 (esp_driver_gpio, driver/gpio.h).
  *
  * What the chip does between reset and tpp_hw_pin_setup (the library calls it in Boot, the first act of a device): nothing of ours runs, so a pad has the state
@@ -12,7 +13,7 @@
  * drives nothing while the pad is not an output), and only then gpio_set_direction routes the simple GPIO output to the pad, enables the output and selects the
  * GPIO function of the pad (gpio_output_enable, gpio.c:226). The pull resistors are removed last, when the pad already drives. Whether the first level on the pin
  * is clean is a fact of the pad that only a scope shows.
- */
+ * @ingroup fw_hw */
 #include <stdbool.h>
 #include <stdint.h>
 

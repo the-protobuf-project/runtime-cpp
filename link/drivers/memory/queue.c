@@ -1,4 +1,6 @@
-/* In-memory unit queue over caller memory; see queue.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/memory/queue.c In-memory unit queue over caller memory; see queue.h. @ingroup link_memory */
 #include "link/drivers/memory/queue.h"
 
 #include <stddef.h>

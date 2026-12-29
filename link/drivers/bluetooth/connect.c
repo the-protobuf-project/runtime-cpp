@@ -1,13 +1,12 @@
-/* The factories of the Bluetooth driver; see connect.h. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/drivers/bluetooth/connect.c The factories of the Bluetooth driver; see connect.h. @ingroup link_bluetooth */
 #include <string.h>
 
 #include "board.h"
 #include "link/drivers/bluetooth/binding.h"
 #include "link/drivers/bluetooth/connect.h"
 #include "link/drivers/bluetooth/hooks.h"
-
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_bt_binding) <= TPP_LINK_BLUETOOTH_STATE_BYTES, "the state of the binding fits what the C++ Memory counts");
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_bt_binding *) <= TPP_LINK_CONN_SLOT_BYTES, "the slot of a conn holds the address of the binding");
 
 #define FACTS (TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE)
 

@@ -1,4 +1,6 @@
-/* What a start does (states.md section 4): read the two logs, read what the platform says, and follow the first row of the restore table that matches. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/src/start.c What a start does (states.md section 4): read the two logs, read what the platform says, and follow the first row of the restore table that matches. @ingroup updates_core */
 #include <string.h>
 
 #include "internal.h"

@@ -1,5 +1,7 @@
-// The benchmark of the Link core on a clean pair: messages per second, payload megabytes per second and the time from the publish call
-// to the delivery callback, for one packet size, one message size and one mode.
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/benches/bench.h The benchmark of the Link core on a clean pair: messages per second, payload megabytes per second and the time from the publish call
+ * to the delivery callback, for one packet size, one message size and one mode. @ingroup link_benches */
 #ifndef TPP_HOST_BENCH_BENCH_H_
 #define TPP_HOST_BENCH_BENCH_H_
 

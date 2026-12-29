@@ -1,5 +1,7 @@
-/* The temperature source of the computer: a deterministic ramp, so that a test knows every reading. The board build uses it too (the ESP32-S3 board code has no
-   hook for the chip's temperature sensor). Write your own function of the type device_config.temperature to read a real sensor. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file link/examples/starter/ramp.h The temperature source of the computer: a deterministic ramp, so that a test knows every reading. The board build uses it too (the ESP32-S3 board code has no
+   hook for the chip's temperature sensor). Write your own function of the type device_config.temperature to read a real sensor. @ingroup link_examples */
 #ifndef STARTER_RAMP_H
 #define STARTER_RAMP_H
 #include <stdint.h>

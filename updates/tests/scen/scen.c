@@ -1,4 +1,6 @@
-/* The scenarios: setup, restart and the steps of the core; the updater is in host.c, the invariants in invariants.c. */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/tests/scen/scen.c The scenarios: setup, restart and the steps of the core; the updater is in host.c, the invariants in invariants.c. @ingroup updates_tests */
 #include "updates/tests/scen/scen.h"
 
 #include <stdio.h>

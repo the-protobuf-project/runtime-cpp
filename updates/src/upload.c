@@ -1,5 +1,7 @@
-/* The upload path: the opening of a call (states.md row 2), the staging of chunks (transfer.md sections 3 and 5) and the poll steps that write them, make the checkpoints
-   (journal.md section 3) and end the image (rows 3, 4 and 7). */
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
+/** @file updates/src/upload.c The upload path: the opening of a call (states.md row 2), the staging of chunks (transfer.md sections 3 and 5) and the poll steps that write them, make the checkpoints
+   (journal.md section 3) and end the image (rows 3, 4 and 7). @ingroup updates_core */
 #include <string.h>
 
 #include "internal.h"
