@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/isotp_tx.h
  * The sender of the ISO-TP engine (spec.md section 4.8 Sender): one unit on its way at a time, its frames, the FC it takes, its timers N_As and N_Bs.
- * isotp.h includes it at its end, and it includes isotp.h.
+ * It includes isotp.h: a file that sends includes this header, one that only receives isotp.h.
  * @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_ISOTP_TX_H_
 #define TPP_LINK_DRIVERS_CAN_ISOTP_TX_H_
