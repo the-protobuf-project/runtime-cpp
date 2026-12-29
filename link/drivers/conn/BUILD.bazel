@@ -29,6 +29,7 @@ tpp_cc_library(
         "conn.hpp",
         "events.hpp",
         "make.hpp",
+        "ops_transport.hpp",
     ],
     visibility = ["//visibility:public"],
     deps = [

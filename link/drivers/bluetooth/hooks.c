@@ -1,8 +1,13 @@
 /** @file link/drivers/bluetooth/hooks.c The transport operations and the two hooks of the Bluetooth binding; see binding.h. Application task only. @ingroup link_bluetooth */
 #include <string.h>
 
-#include "link/drivers/bluetooth/hooks.h"
 #include "link/drivers/bluetooth/binding.h"
+#include "link/drivers/bluetooth/connect.h"
+#include "link/drivers/bluetooth/hooks.h"
+
+/* The binding lives in the caller's memory that connect.c counts, and a conn's slot holds its address (tpp_bt_of). */
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_bt_binding) <= TPP_LINK_BLUETOOTH_STATE_BYTES, "the state of the binding fits what the C++ Memory counts");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_bt_binding *) <= TPP_LINK_CONN_SLOT_BYTES, "the slot of a conn holds the address of the binding");
 
 tpp_bt_binding *tpp_bt_of(void *slot) {
     tpp_bt_binding *b = NULL;

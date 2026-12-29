@@ -41,6 +41,7 @@ LINK_DATA_HDRS = _core([
     "data/channel/chan_rx_int",
     "data/channel/chan_tx",
     "data/channel/chan_tx_int",
+    "data/channel/chan_tx_slot",
     "data/message/messages",
     "data/stream/strm",
     "data/stream/strm_int",
@@ -104,12 +105,27 @@ LINK_SECURITY_SRCS = ["src/tpp/link/security/" + n + ".c" for n in [
 
 LINK_SECURITY_HDRS = ["src/tpp/link/security/sec_int.h"]
 
+# The public headers of api.md sections 2, 3 and 7 (the target :headers). Include "tpp/link.h".
+LINK_PUBLIC_HDRS = [
+    "include/tpp/link.h",
+    "include/tpp/link/codes.h",
+    "include/tpp/link/functions.h",
+    "include/tpp/link/security.h",
+    "include/tpp/link/trace.h",
+    "include/tpp/link/trace_ring.h",
+    "include/tpp/link/transport.h",
+    "include/tpp/link/types.h",
+    "include/tpp/link_hub.h",
+    "include/tpp/link_transport.h",
+]
+
 # The headers of the state: what state.h includes (the security ones are read only when TPP_LINK_SECURITY is 1) and what every module includes.
 # A header that a public header (include/) includes is public too: it lives in include/, never in src/ (tools/check_headers.sh keeps it so).
 LINK_STATE_HDRS = [
     "include/tpp/link/core/limits.h",
     "include/tpp/link/core/options.h",
     "include/tpp/link/core/state.h",
+    "include/tpp/link/core/state_size.h",
     "include/tpp/link/security/noise.h",
     "include/tpp/link/security/sec_state.h",
     "src/tpp/link/core/api.h",
@@ -123,6 +139,7 @@ LINK_STATE_HDRS = [
 LINK_CPP_HDRS = ["include/tpp/" + h for h in [
     "link.hpp",
     "link/cpp/base.hpp",
+    "link/cpp/buffers.hpp",
     "link/cpp/base_core.hpp",
     "link/cpp/base_dispatch.hpp",
     "link/cpp/base_ready.hpp",

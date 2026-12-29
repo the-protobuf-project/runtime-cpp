@@ -15,6 +15,7 @@
 
 #include "link/drivers/conn/conn.h"
 #include "link/drivers/conn/events.hpp"
+#include "link/drivers/conn/ops_transport.hpp"
 #include "tpp/link.hpp"
 
 namespace tpp::link {
@@ -74,34 +75,6 @@ class StorageBase {
   LinkBase* link_ = nullptr;                 ///< The link built in the storage, or null.
   void (*destroy_)(StorageBase&) = nullptr;  ///< Ends the link; set with link_.
   std::uint32_t (*nonce_fn_)() = nullptr;    ///< The nonce source of the link, behind conn_.nonce.
-};
-
-/** What a transport offers to LinkBase::pump: the operations of a conn. Always connected: the first pump starts the handshake (not with an events hook: events.hpp). */
-class OpsTransport {
- public:
-  /** Over the operations of a conn, which must outlive it. @param ops the operations of the conn */
-  explicit OpsTransport(const tpp_link_transport_ops& ops) : ops_(ops) {}
-  /** What the transport promises. @return what the transport promises */
-  Facts facts() const {
-    return {.mtu = ops_.mtu, .boundaries = (ops_.flags & TPP_LINK_T_BOUNDARIES) != 0, .integrity = (ops_.flags & TPP_LINK_T_INTEGRITY) != 0,
-            .ordered = (ops_.flags & TPP_LINK_T_ORDERED) != 0, .reliable = (ops_.flags & TPP_LINK_T_RELIABLE) != 0};
-  }
-  /** Sends one unit: Ok or WouldBlock. @param unit the payload bytes @return Status::Ok, or the error as above */
-  Status send(std::span<const std::byte> unit) {
-    return Status::from_c(ops_.send(ops_.user, reinterpret_cast<const std::uint8_t*>(unit.data()), static_cast<std::uint32_t>(unit.size())));
-  }
-  /** Receives one unit or chunk; 0 bytes when none waits. @param buf the buffer @return the bytes received, 0 when none waits, or the error */
-  Result<std::size_t> receive(std::span<std::byte> buf) {
-    std::uint32_t n = 0;
-    const std::int32_t rc = ops_.receive(ops_.user, reinterpret_cast<std::uint8_t*>(buf.data()), static_cast<std::uint32_t>(buf.size()), &n);
-    if (rc != TPP_LINK_OK) return Status::from_c(rc);
-    return std::size_t{n};
-  }
-  /** Always true while the conn exists. @return true */
-  bool connected() const { return true; }
-
- private:
-  const tpp_link_transport_ops& ops_;  ///< The operations.
 };
 
 /** Raw aligned bytes for a Link<L> and the connection to its transport; give it to a factory. Constant-initialised: it may be a constinit static. */

@@ -60,7 +60,10 @@ tpp_cc_test(
 # The portable device: no platform call (the clock is an argument, the temperature and the notes are hooks).
 tpp_cc_library(
     name = "device",
-    hdrs = ["device.hpp"],
+    hdrs = [
+        "device.hpp",
+        "note.hpp",
+    ],
     target_compatible_with = needs_features(["streaming"]),
     deps = [
         ":payload",
@@ -159,6 +162,7 @@ tpp_cc_test(
     srcs = [
         "limits_test.cc",
         "replay_rig.hpp",
+        "under_test.hpp",
     ],
     target_compatible_with = needs_features(["streaming"]),
     deps = [
@@ -175,6 +179,7 @@ tpp_cc_test(
     srcs = [
         "replay_rig.hpp",
         "replay_stall_test.cc",
+        "under_test.hpp",
     ],
     target_compatible_with = needs_features(["streaming"]),
     deps = [

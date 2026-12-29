@@ -16,7 +16,7 @@ tpp_c_library(
         "src/rx.c",
         "src/tx.c",
     ],
-    hdrs = ["isotp.h"],
+    hdrs = glob(["isotp*.h"]),  # isotp.h and isotp_tx.h, its sender
     visibility = ["//visibility:public"],
     deps = ["//link:headers"],
 )

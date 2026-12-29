@@ -130,6 +130,7 @@ cc_library(
         "broker/mqtt_env.hpp",
         "broker/mqtt_host.hpp",
         "broker/mqtt_proc.hpp",
+        "broker/mqtt_relay.hpp",
         "broker/mqtt_rig.hpp",
     ],
     cxxopts = CXX_OPTS,

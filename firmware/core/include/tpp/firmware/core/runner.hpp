@@ -184,12 +184,9 @@ class Runner {
   bool signal_ok_ = false, queue_ok_ = false;  ///< The signal, and the queue, was made.
   std::atomic<bool> stop_{false};           ///< True asks run() to end.
   std::atomic<std::uint64_t> rounds_{0};    ///< Rounds done.
-  std::uint64_t now_ = 0;                   ///< The time of the last round.
-  std::uint64_t gap_ = 0;                   ///< The time between the last two rounds.
-  std::uint64_t healthy_at_ = UINT64_MAX;   ///< When the crash count is cleared.
-  std::uint64_t safe_at_ = UINT64_MAX;      ///< When the outputs that need the link go safe after a lost link.
-  std::uint64_t ping_at_ = UINT64_MAX;      ///< When the next PING is due (only while an output is away from safe).
-  std::uint64_t retry_at_ = UINT64_MAX;     ///< When Safe tries one restart.
+  std::uint64_t now_ = 0, gap_ = 0;         ///< The time of the last round; the time between the last two rounds.
+  std::uint64_t healthy_at_ = UINT64_MAX, safe_at_ = UINT64_MAX;  ///< When the crash count is cleared; when the outputs that need the link go safe after a lost link.
+  std::uint64_t ping_at_ = UINT64_MAX, retry_at_ = UINT64_MAX;  ///< When the next PING is due (only while an output is away from safe); when Safe tries one restart.
   bool booted_ = false, restarting_ = false;  ///< boot() ran; restart() was called: nothing runs any more.
   bool posts_expected_ = false, wd_stuck_ = false;  ///< Records may come from outside; the watchdog cannot be stopped, so waits are cut short.
   bool ping_busy_ = false, check_peer_ = false;  ///< A PING is in flight; PING whenever a session is open.
