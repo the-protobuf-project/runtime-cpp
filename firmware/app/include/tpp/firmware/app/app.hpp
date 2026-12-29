@@ -8,6 +8,7 @@
 #include <cstring>
 #include <type_traits>
 
+#include "tpp/firmware/app/call_check.hpp"
 #include "tpp/firmware/core/runner.hpp"
 #include "tpp/firmware/transport/transport.hpp"
 
@@ -62,7 +63,8 @@ class AppBase {
   /// Link keeps it (Limits::parked); Busy comes back only when every place is full, and then the host sends the request again. @param reply the reply of the call @param rep the reply message call fills @param call fills rep and returns the Rpc of the call @return the status of the answer
   template <class Rep, class F>
   link::Status answer(const link::Reply<Rep>& reply, Rep& rep, const F& call) {
-    const link::Rpc rc = serving() ? call(rep) : runner_ != nullptr && (runner_->life() == Life::Unclaimed || runner_->needs_owner()) ? link::Rpc::FailedPrecondition : link::Rpc::Unimplemented;
+    const link::Rpc life = runner_ == nullptr ? link::Rpc::Unimplemented : LifeAnswer(runner_->life(), runner_->needs_owner());  // the rule of LifeCheck (call_check.hpp)
+    const link::Rpc rc = life == link::Rpc::Ok ? call(rep) : life;
     const bool taken = rc == link::Rpc::Ok ? reply.ok(rep).ok() : reply.fail(rc).ok();
     return taken ? link::Status(link::Status::Ok) : link::Status(link::Status::Busy);
   }
