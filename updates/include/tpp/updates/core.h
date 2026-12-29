@@ -25,7 +25,7 @@ typedef struct tpp_updates tpp_updates;
 
 /** Everything the core needs, in one struct. Every pointer must outlive the core; none is copied. */
 typedef struct tpp_updates_config {
-    uint32_t struct_size, abi_version;      /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;      /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     const tpp_updates_boot_ops *boot;       /**< which image runs, trial, confirm (platform.h) */
     const tpp_updates_slot_ops *slot;       /**< the slot that receives the image (platform.h) */
     const tpp_updates_store_ops *store;     /**< the journal, the history and the manifest (platform.h) */
@@ -53,7 +53,7 @@ typedef struct tpp_updates_reply {
 
 /** What InspectUpdateStatus reports: the device's facts and the latest attempt. */
 typedef struct tpp_updates_status {
-    uint32_t struct_size, abi_version;   /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;   /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     tpp_updates_version running;         /**< the running version */
     uint32_t security_floor;             /**< the lowest security_version accepted */
     uint32_t slot_capacity;              /**< the largest image */

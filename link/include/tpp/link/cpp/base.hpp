@@ -135,14 +135,14 @@ class LinkBase {
  protected:
   /** The addresses of the storage that Link<Limits> owns, and their sizes. */
   struct Buffers {  // NOLINT(clang-analyzer-optin.performance.Padding): each address beside its size
-    void* state;  std::uint32_t state_n;      ///< The state block, aligned to TPP_LINK_ALIGN.
-    Entry* table; std::uint32_t table_n;      ///< The handler table.
-    Pending* pend; std::uint32_t pend_n;      ///< The table of results awaited.
-    std::byte* scratch; std::uint32_t scratch_n;  ///< The encode buffer.
-    std::byte* rx; std::uint32_t rx_n; std::byte* tx; std::uint32_t tx_n;  ///< The receive buffer and the unit buffer of pump.
-    StreamSlot* streams; std::uint32_t streams_n;  ///< The slots of streaming calls (none when the link does not stream).
-    void* parked; std::uint32_t parked_n;     ///< The entries of parked replies, ParkSlots<parked_n, park_bytes> (none when Limits::parked is 0).
-    std::byte* sec; std::uint32_t sec_n;      ///< The buffer SEALED packets are opened into (none unless Limits::secure).
+    /** @{ */ void* state;  std::uint32_t state_n;      /**< The state block, aligned to TPP_LINK_ALIGN. */ /** @} */
+    /** @{ */ Entry* table; std::uint32_t table_n;      /**< The handler table. */ /** @} */
+    /** @{ */ Pending* pend; std::uint32_t pend_n;      /**< The table of results awaited. */ /** @} */
+    /** @{ */ std::byte* scratch; std::uint32_t scratch_n;  /**< The encode buffer. */ /** @} */
+    /** @{ */ std::byte* rx; std::uint32_t rx_n; std::byte* tx; std::uint32_t tx_n;  /**< The receive buffer and the unit buffer of pump. */ /** @} */
+    /** @{ */ StreamSlot* streams; std::uint32_t streams_n;  /**< The slots of streaming calls (none when the link does not stream). */ /** @} */
+    /** @{ */ void* parked; std::uint32_t parked_n;     /**< The entries of parked replies, ParkSlots<parked_n, park_bytes> (none when Limits::parked is 0). */ /** @} */
+    /** @{ */ std::byte* sec; std::uint32_t sec_n;      /**< The buffer SEALED packets are opened into (none unless Limits::secure). */ /** @} */
   };
   LinkBase() = default;  ///< Unset until start.
   void start(const Limits& l, const Config& cfg, const Facts& f, const Buffers& b);  ///< Validates, sizes and initialises the C link in b.state; the result is status(). Called once by Link's constructor.

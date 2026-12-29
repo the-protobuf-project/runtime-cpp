@@ -21,9 +21,9 @@ extern "C" {
 
 /** One ring of unit slots over caller memory; head_off is how much of the head unit a stream read already took. */
 typedef struct tpp_host_queue {
-    uint8_t *mem;
-    uint32_t slots, stride, unit_max;
-    uint32_t head, count, head_off;
+    uint8_t *mem;  /**< the caller memory of the slots */
+    /** @{ */ uint32_t slots, stride, unit_max;  /**< the number of slots, the bytes of one (4 + unit_max), and the largest unit */ /** @} */
+    /** @{ */ uint32_t head, count, head_off;  /**< the oldest slot, the units queued, and the bytes of the head unit a stream read already took */ /** @} */
 } tpp_host_queue;
 
 /** Take mem (mem_len bytes) for units up to unit_max; slots = mem_len / (4 + unit_max). INVALID_ARGUMENT or BUFFER_TOO_SMALL. */

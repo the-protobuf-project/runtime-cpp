@@ -78,7 +78,7 @@ inline tpp_link_mqtt_options ToC(const Options& o, const tpp_mqtt_ops& port, tpp
 }
 
 /**
- * A device end: connects to the broker over port, subscribes to <prefix>/<device_id>/to-device and builds the link in storage; the link is up when the broker has
+ * A device end: connects to the broker over port, subscribes to `<prefix>/<device_id>/to-device` and builds the link in storage; the link is up when the broker has
  * said that it will take it (docs/mqtt.md). InvalidArgument (the id, the prefix, a unit below 20, options->connack set), Unsupported or BadState (the storage is in use).
  */
 template <Limits L, std::uint32_t Unit, std::uint32_t Slots>

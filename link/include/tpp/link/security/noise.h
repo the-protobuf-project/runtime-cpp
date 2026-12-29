@@ -25,10 +25,10 @@ extern "C" {
 
 /** Results of the Noise functions. */
 enum {
-    TPP_LINK_NOISE_OK = 0,            /* done */
-    TPP_LINK_NOISE_E_ARG = -1,        /* a length or a buffer that cannot be right */
-    TPP_LINK_NOISE_E_CRYPTO = -2,     /* the crypto interface failed (not a tag failure): answer as a side that cannot do the suite */
-    TPP_LINK_NOISE_E_AUTH = -3        /* a tag failed, or X25519 was rejected or gave 32 zero bytes: answer AUTH (spec.md section 10.3) */
+    TPP_LINK_NOISE_OK = 0,            /**< done */
+    TPP_LINK_NOISE_E_ARG = -1,        /**< a length or a buffer that cannot be right */
+    TPP_LINK_NOISE_E_CRYPTO = -2,     /**< the crypto interface failed (not a tag failure): answer as a side that cannot do the suite */
+    TPP_LINK_NOISE_E_AUTH = -3        /**< a tag failed, or X25519 was rejected or gave 32 zero bytes: answer AUTH (spec.md section 10.3) */
 };
 
 /**
@@ -37,7 +37,7 @@ enum {
  * k holds a key from tpp_link_noise_psk on: nothing is encrypted before it, as in every pattern with the token psk first.
  */
 typedef struct tpp_link_noise {
-    uint8_t h[32], ck[32], k[32], e[32], re[32];
+    /** @{ */ uint8_t h[32], ck[32], k[32], e[32], re[32];  /**< the handshake hash, the chaining key, the cipher key, the own ephemeral private key and the peer's ephemeral public key, in this order */ /** @} */
 } tpp_link_noise;
 
 /**

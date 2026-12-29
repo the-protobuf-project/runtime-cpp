@@ -52,16 +52,16 @@ struct tpp_link;
  * the event, in the in-callback state: a call into the link from it answers BAD_STATE. It must not block.
  */
 typedef struct tpp_link_trace {
-    uint32_t struct_size, abi_version;   /* the library's sizeof and TPP_LINK_ABI_VERSION */
-    struct tpp_link *link;               /* the link it belongs to */
-    uint64_t now_ms;                     /* the time given to the entry point; the hook reads a finer clock itself */
-    uint32_t n, code;                    /* the number of the event on this link (from 1, +1 for each event that passed the mask), and TPP_LINK_TR_* */
-    uint32_t my_nonce, peer_nonce;       /* the session key; peer_nonce is 0 before it is known */
-    uint32_t side;                       /* 0: this end issued the call or message, 1: the peer did */
-    uint32_t channel, kind, id;          /* the channel; the kind nibble (spec 7.1: 0 PUBLISH, 1 REQUEST, 2 REPLY, 3 CANCEL, 4 ITEM .. 8 RGRANT); the method or topic id */
-    uint32_t call_id, seq, ackreq;       /* 0 for a publish; the sequence number once the first packet is taken; 1 in the acknowledged sequence space */
-    uint32_t status, size, aux;          /* by code, see TPP_LINK_TR_* */
-    uint32_t ptype, pflags;              /* packet events: the packet type (0 HELLO, 1 DATA, 2 ACK, 3 SEALED) and the flag nibble of the control byte */
+    /** @{ */ uint32_t struct_size, abi_version;   /**< the library's sizeof and TPP_LINK_ABI_VERSION */ /** @} */
+    struct tpp_link *link;               /**< the link it belongs to */
+    uint64_t now_ms;                     /**< the time given to the entry point; the hook reads a finer clock itself */
+    /** @{ */ uint32_t n, code;                    /**< the number of the event on this link (from 1, +1 for each event that passed the mask), and TPP_LINK_TR_* */ /** @} */
+    /** @{ */ uint32_t my_nonce, peer_nonce;       /**< the session key; peer_nonce is 0 before it is known */ /** @} */
+    uint32_t side;                       /**< 0: this end issued the call or message, 1: the peer did */
+    /** @{ */ uint32_t channel, kind, id;          /**< the channel; the kind nibble (spec 7.1: 0 PUBLISH, 1 REQUEST, 2 REPLY, 3 CANCEL, 4 ITEM .. 8 RGRANT); the method or topic id */ /** @} */
+    /** @{ */ uint32_t call_id, seq, ackreq;       /**< 0 for a publish; the sequence number once the first packet is taken; 1 in the acknowledged sequence space */ /** @} */
+    /** @{ */ uint32_t status, size, aux;          /**< by code, see TPP_LINK_TR_* */ /** @} */
+    /** @{ */ uint32_t ptype, pflags;              /**< packet events: the packet type (0 HELLO, 1 DATA, 2 ACK, 3 SEALED) and the flag nibble of the control byte */ /** @} */
 } tpp_link_trace;
 
 #ifdef __cplusplus

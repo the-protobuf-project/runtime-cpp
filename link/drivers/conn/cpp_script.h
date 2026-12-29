@@ -32,7 +32,7 @@ inline std::int32_t SendTo(void* user, const std::uint8_t* unit, std::uint32_t l
 
 /// The state of a nonce source of the tests (Config::nonce has no user): it gives value + the calls so far, or 0 while value is 0.
 struct Counter {
-  std::uint32_t value, calls;  ///< What the source gives, and how often it was asked.
+  /** @{ */ std::uint32_t value, calls;  /**< What the source gives, and how often it was asked. */ /** @} */
 };
 /// The state of the two sources, Next<0> and Next<1>; a Device resets its own.
 inline Counter g_source[2] = {{1000, 0}, {5000, 0}};

@@ -34,7 +34,7 @@ typedef enum tpp_updates_cell {
 typedef struct tpp_updates_record {
     uint32_t seq;                     /**< rises by 1 with every record of a log; compared modulo 2^32 (tpp_updates_seq_newer) */
     uint32_t attempt_id;              /**< of the attempt */
-    uint8_t layout, state, reason, slot;  /**< 1; a tpp_updates_state (2 to 10); a tpp_updates_reason; the slot that this attempt writes */
+    /** @{ */ uint8_t layout, state, reason, slot;  /**< 1; a tpp_updates_state (2 to 10); a tpp_updates_reason; the slot that this attempt writes */ /** @} */
     uint32_t offset;                  /**< durable bytes of the image: a multiple of the erase unit, or the size */
     uint32_t size;                    /**< image_size of the manifest */
     uint8_t image_digest[32];         /**< from the manifest */

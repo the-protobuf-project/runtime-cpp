@@ -34,11 +34,11 @@ extern "C" {
 
 /** What the application chooses for Bluetooth. NULL options are the defaults. Write TPP_LINK_HEAD(tpp_link_bluetooth_options) first. */
 typedef struct tpp_link_bluetooth_options {
-    uint32_t struct_size, abi_version;   /* sizeof and TPP_LINK_ABI_VERSION, written by the caller */
-    uint32_t max_unit;                   /* the largest unit, 20..514, 0 = 244; connect makes the port offer the ATT MTU max_unit + 3 (tpp_bt_sink_max_unit). TPP_BT_PORT_MAX_UNIT, if smaller, counts */
-    uint32_t queue_slots;                /* a power of two, 2..64, 0 = 8; a slot holds a record of 8 + max_unit bytes at most */
-    uint32_t encrypted;                  /* non-zero: an encrypted link is required (register and connect; use ignores it) */
-    int *os_error;                       /* NULL, or receives the stack's own code (tpp_bt_port_error) when the result is IO */
+    /** @{ */ uint32_t struct_size, abi_version;   /**< sizeof and TPP_LINK_ABI_VERSION, written by the caller */ /** @} */
+    uint32_t max_unit;                   /**< the largest unit, 20..514, 0 = 244; connect makes the port offer the ATT MTU max_unit + 3 (tpp_bt_sink_max_unit). TPP_BT_PORT_MAX_UNIT, if smaller, counts */
+    uint32_t queue_slots;                /**< a power of two, 2..64, 0 = 8; a slot holds a record of 8 + max_unit bytes at most */
+    uint32_t encrypted;                  /**< non-zero: an encrypted link is required (register and connect; use ignores it) */
+    int *os_error;                       /**< NULL, or receives the stack's own code (tpp_bt_port_error) when the result is IO */
 } tpp_link_bluetooth_options;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu

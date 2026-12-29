@@ -32,11 +32,11 @@ struct Script {
   std::deque<Rec> queue;               ///< What the driver has, in order.
   std::vector<Unit> sent;              ///< The units the conn sent.
   std::vector<std::string> log;        ///< "up", "down", "unit" (events) and "rx" (a unit received), in the order they happened.
-  int event_calls = 0, wait_calls = 0, wake_calls = 0; ///< How often the hooks were called.
+  /** @{ */ int event_calls = 0, wait_calls = 0, wake_calls = 0; /**< How often the hooks were called. */ /** @} */
   std::uint64_t last_wait = 0;         ///< The time of the latest wait.
-  std::int32_t wait_result = TPP_LINK_OK, event_error = 0;  ///< What wait answers; an error that events answers (0: none).
+  /** @{ */ std::int32_t wait_result = TPP_LINK_OK, event_error = 0;  /**< What wait answers; an error that events answers (0: none). */ /** @} */
   std::int32_t wake_result = TPP_LINK_OK;                   ///< What wake answers.
-  std::uint32_t nonce_value = 1000, nonce_calls = 0;        ///< The source gives nonce_value + the number of calls so far, or 0 while nonce_value is 0.
+  /** @{ */ std::uint32_t nonce_value = 1000, nonce_calls = 0;        /**< The source gives nonce_value + the number of calls so far, or 0 while nonce_value is 0. */ /** @} */
   /// Queues an event.
   void Event(std::uint32_t kind, std::uint32_t unit = 0) { queue.push_back({true, {kind, unit}, {}}); }
   /// Queues a received unit.

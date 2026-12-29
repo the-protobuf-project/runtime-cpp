@@ -19,9 +19,9 @@ extern "C" {
 
 /** The state of one queue: caller storage, aligned for a 64-bit integer or a pointer. A zeroed one is an unmade queue. */
 typedef union tpp_link_handover {
-    uint64_t align_;       /* only for the alignment */
-    void *align_ptr_;      /* only for the alignment */
-    uint8_t bytes[32];     /* the queue's state; the records are in the memory given to init */
+    uint64_t align_;       /**< only for the alignment */
+    void *align_ptr_;      /**< only for the alignment */
+    uint8_t bytes[32];     /**< the queue's state; the records are in the memory given to init */
 } tpp_link_handover;
 
 /**

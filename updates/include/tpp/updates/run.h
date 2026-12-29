@@ -71,14 +71,14 @@ typedef struct tpp_updates_link_error {
 
 /** The record that the host keeps of one attempt and gives to the sink at each change (tracking.md section 2). */
 typedef struct tpp_updates_attempt {
-    uint32_t attempt_id, release_id;                         /**< the attempt, and the release of the updater's catalog it came from */
-    uint32_t state, reason;                                  /**< the latest state and reason read from the device (tpp_updates_state, tpp_updates_reason) */
-    uint32_t offset, size;                                   /**< the device's offset at the latest read, and the size of the image */
-    tpp_updates_version from_version, to_version, running;   /**< the version at the start, the offered one, the one that ran at the latest read */
-    uint32_t bytes_sent, segments, resends;                  /**< bytes given to UploadImage, calls of UploadImage, bytes sent that the device already had */
-    uint32_t outcome, outcome_reason;                        /**< a tpp_updates_outcome (NONE while the run goes on) and the reason that goes with it */
+    /** @{ */ uint32_t attempt_id, release_id;                         /**< the attempt, and the release of the updater's catalog it came from */ /** @} */
+    /** @{ */ uint32_t state, reason;                                  /**< the latest state and reason read from the device (tpp_updates_state, tpp_updates_reason) */ /** @} */
+    /** @{ */ uint32_t offset, size;                                   /**< the device's offset at the latest read, and the size of the image */ /** @} */
+    /** @{ */ tpp_updates_version from_version, to_version, running;   /**< the version at the start, the offered one, the one that ran at the latest read */ /** @} */
+    /** @{ */ uint32_t bytes_sent, segments, resends;                  /**< bytes given to UploadImage, calls of UploadImage, bytes sent that the device already had */ /** @} */
+    /** @{ */ uint32_t outcome, outcome_reason;                        /**< a tpp_updates_outcome (NONE while the run goes on) and the reason that goes with it */ /** @} */
     uint32_t reserved;                                       /**< zero; keeps the count of uint32_t members even (no padding on 64 bits) */
-    uint64_t planned_ms, offered_ms, first_byte_ms, last_byte_ms, verified_ms, applied_ms, trial_ms, ended_ms, last_event_ms; /**< times of the clock of the record; 0: not yet */
+    /** @{ */ uint64_t planned_ms, offered_ms, first_byte_ms, last_byte_ms, verified_ms, applied_ms, trial_ms, ended_ms, last_event_ms; /**< times of the clock of the record; 0: not yet */ /** @} */
     tpp_updates_link_error errors[TPP_UPDATES_RECORD_ERRORS]; /**< the latest link errors, oldest first once full */
     uint32_t error_count;                                    /**< errors seen in all, also those that no longer fit */
     uint32_t calls;                                          /**< calls made in all */
@@ -89,8 +89,8 @@ typedef void (*tpp_updates_sink)(void *user, const tpp_updates_attempt *rec);
 
 /** What a run is asked to do. Zero the struct, set struct_size and abi_version, and the fields below; a zero limit takes the default. */
 typedef struct tpp_updates_run {
-    uint32_t struct_size, abi_version;  /**< sizeof and TPP_UPDATES_ABI_VERSION */
-    uint32_t attempt_id, release_id;    /**< the attempt (not 0) and the release of the catalog it comes from */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
+    /** @{ */ uint32_t attempt_id, release_id;    /**< the attempt (not 0) and the release of the catalog it comes from */ /** @} */
     const uint8_t *body;                /**< the 108-byte manifest body */
     const uint8_t *signature;           /**< the 64-byte signature */
     uint32_t key_id;                    /**< the key of the device's table */

@@ -75,7 +75,7 @@ class Led final : public Part {
 class Button final : public Part {
  public:
   /// Which pull the pin has inside the chip.
-  enum class Pull : std::uint8_t { None, Up, Down };
+  enum class Pull : std::uint8_t { None, /**< no pull */ Up, /**< a pull-up */ Down /**< a pull-down */ };
   /// A button on the pin of wire; wire.active says which level means pressed (a button to ground with a pull-up is Low); debounce_ms is the settling time.
   constexpr Button(const Wire& wire, Pull pull, std::uint32_t debounce_ms = 30)
       : pin_(wire.pin), pull_(pull), pressed_(wire.active == Active::High ? 1 : 0), debounce_ms_(debounce_ms) {}

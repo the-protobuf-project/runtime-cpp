@@ -25,15 +25,15 @@ extern "C" {
 
 /** A version as MCUboot holds it: the four fields, major first, compared field by field. Never one 64-bit integer. */
 typedef struct tpp_updates_version {
-    uint8_t major, minor;  /**< the first two fields */
+    /** @{ */ uint8_t major, minor;  /**< the first two fields */ /** @} */
     uint16_t revision;     /**< the third field */
     uint32_t build;        /**< the fourth field, compared like the others */
 } tpp_updates_version;
 
 /** The body of a manifest read by its fields. */
 typedef struct tpp_updates_manifest {
-    uint32_t struct_size, abi_version;       /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
-    uint8_t layout, digest_alg, sig_alg, target;  /**< layout 1; 1 is SHA-256; the signature algorithm; the image index, 0 in v1 */
+    /** @{ */ uint32_t struct_size, abi_version;       /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
+    /** @{ */ uint8_t layout, digest_alg, sig_alg, target;  /**< layout 1; 1 is SHA-256; the signature algorithm; the image index, 0 in v1 */ /** @} */
     uint32_t image_size;                     /**< bytes of the image, 1 to the capacity of the slot */
     uint8_t image_digest[32];                /**< SHA-256 over image_size bytes as they are on the slot from offset 0 */
     tpp_updates_version version;             /**< the version of the image */
@@ -47,7 +47,7 @@ typedef struct tpp_updates_manifest {
 
 /** What the device knows when it checks an offer. The core fills it from its configuration, the platform and the store. */
 typedef struct tpp_updates_offer_facts {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     uint8_t product_id[16];             /**< the build family */
     uint8_t audience_id[16];            /**< this device's audience id, or zeros */
     uint32_t hw_rev;                    /**< hardware revision of this board, 0 to 31 */

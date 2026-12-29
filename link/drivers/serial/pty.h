@@ -26,9 +26,9 @@ extern "C" {
 
 /** What the caller gives: the packet size stated and the memory for bytes accepted but not yet written. */
 typedef struct tpp_host_pty_config {
-    uint32_t mtu;                /* 0 = TPP_HOST_PTY_DEFAULT_MTU, else at least 20 */
-    uint8_t *tx_buf;             /* holds accepted bytes; send takes at most tx_cap bytes at a time */
-    uint32_t tx_cap;             /* at least the largest framed unit (tpp_link_wire_unit_size) */
+    uint32_t mtu;                /**< 0 = TPP_HOST_PTY_DEFAULT_MTU, else at least 20 */
+    uint8_t *tx_buf;             /**< holds accepted bytes; send takes at most tx_cap bytes at a time */
+    uint32_t tx_cap;             /**< at least the largest framed unit (tpp_link_wire_unit_size) */
 } tpp_host_pty_config;
 
 /**
@@ -36,12 +36,12 @@ typedef struct tpp_host_pty_config {
  * closed, kept here so that an end can be told open at a glance; last_errno is the error number of the last real failure (tpp_uart_error). It fits the slot of a conn.
  */
 typedef struct tpp_host_pty {
-    tpp_uart uart;               /* the line */
-    uint8_t *tx;
-    uint32_t mtu;
-    uint32_t tx_cap, tx_off, tx_len;
-    int fd;                      /* the port's handle; -1 when closed */
-    int last_errno;
+    tpp_uart uart;               /**< the line */
+    uint8_t *tx;  /**< the tx buffer: a unit and its framing */
+    uint32_t mtu;  /**< the unit size stated to Link */
+    /** @{ */ uint32_t tx_cap, tx_off, tx_len;  /**< the size of the tx buffer, the bytes of it already written to the line, and the bytes in it */ /** @} */
+    int fd;                      /**< the port's handle; -1 when closed */
+    int last_errno;  /**< the error number of the last real failure (tpp_uart_error), 0 when none */
 } tpp_host_pty;
 
 /** Reset p and take the configuration; the line is closed until a function below opens it. INVALID_ARGUMENT for a NULL, a missing tx buffer or an mtu below 20. */

@@ -49,9 +49,9 @@ TPP_LINK_STATIC_ASSERT(TPP_BT_PORT_MAX_UNIT >= 20u && TPP_BT_PORT_MAX_UNIT <= 51
 
 /** The header of a record in the hand-over queue (8 bytes, then len bytes). */
 typedef struct tpp_bt_record {
-    uint8_t kind, generation;   /* TPP_BT_*, and the generation of the connection (the one of its CONNECTED) */
-    uint16_t len;               /* bytes that follow: TPP_BT_WRITE only, else 0 */
-    int32_t value;              /* see the kinds */
+    /** @{ */ uint8_t kind, generation;   /**< TPP_BT_*, and the generation of the connection (the one of its CONNECTED) */ /** @} */
+    uint16_t len;               /**< bytes that follow: TPP_BT_WRITE only, else 0 */
+    int32_t value;              /**< see the kinds */
 } tpp_bt_record;
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_bt_record) == 8, "a record header is 8 bytes");
@@ -85,9 +85,9 @@ uint32_t tpp_bt_sink_max_unit(const tpp_bt_sink *sink);
 
 /** The state of a port: caller storage (the binding keeps it in its memory), aligned for a 64-bit integer or a pointer. */
 typedef union tpp_bt_port {
-    uint64_t align_;                    /* only for the alignment */
-    void *align_ptr_;                   /* only for the alignment */
-    uint8_t bytes[TPP_BT_PORT_BYTES];   /* the port's state */
+    uint64_t align_;                    /**< only for the alignment */
+    void *align_ptr_;                   /**< only for the alignment */
+    uint8_t bytes[TPP_BT_PORT_BYTES];   /**< the port's state */
 } tpp_bt_port;
 
 /**

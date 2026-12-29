@@ -43,7 +43,7 @@ extern "C" {
  * The functions are called from inside the entry points of the link, one at a time, and must not call back into the link.
  */
 typedef struct tpp_link_crypto {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to every function */
     /** A fresh X25519 key pair (RFC 7748): priv from the platform's cryptographic random generator, pub = X25519(priv, 9). Asked for once per handshake (spec.md section 10.4). */
     int32_t (*keypair)(void *user, uint8_t priv[32], uint8_t pub[32]);
@@ -68,7 +68,7 @@ typedef struct tpp_link_crypto {
 
 /** What a required side needs besides the crypto interface (spec.md section 10.4): the pre-shared keys by key_id and the key_id of its own handshakes. */
 typedef struct tpp_link_security {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */ /** @} */
     const tpp_link_crypto *crypto;      /**< the crypto interface; it must outlive the link; the struct is not copied */
     void *user;                         /**< passed to key_for */
     /** Writes the 32-byte pre-shared key of key_id (0..255) to key and returns TPP_LINK_OK, or returns TPP_LINK_E_NOT_FOUND when there is none. Link never stores or logs the key. */
@@ -89,9 +89,9 @@ typedef struct tpp_link_security {
 
 /** The four counters that a build with security adds to those of spec.md section 3.6, in the order of section 13. */
 typedef struct tpp_link_security_counters {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof on input, the bytes filled on output */
-    uint32_t plain, no_keys, replay, auth;  /**< PLAIN, NO_KEYS, REPLAY and AUTH (spec.md section 3.6) */
-    uint32_t reserved, reserved2;       /**< zero; keep the count of uint32_t members even */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof on input, the bytes filled on output */ /** @} */
+    /** @{ */ uint32_t plain, no_keys, replay, auth;  /**< PLAIN, NO_KEYS, REPLAY and AUTH (spec.md section 3.6) */ /** @} */
+    /** @{ */ uint32_t reserved, reserved2;       /**< zero; keep the count of uint32_t members even */ /** @} */
 } tpp_link_security_counters;
 
 /**

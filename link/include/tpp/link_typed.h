@@ -16,10 +16,10 @@ extern "C" {
 
 /** A codec for one message type. Initialise with designated initialisers in the order .encode, .decode, .max_size. */
 typedef struct tpp_link_codec {
-    int32_t (*encode)(const void *msg, uint8_t *out, uint32_t cap, uint32_t *len);  /* TPP_LINK_OK or a negative code */
-    int32_t (*decode)(const uint8_t *in, uint32_t len, void *msg);                  /* TPP_LINK_OK or a negative code */
-    uint32_t max_size;                                                              /* largest encoded size in bytes */
-    uint32_t reserved;                                                              /* zero */
+    int32_t (*encode)(const void *msg, uint8_t *out, uint32_t cap, uint32_t *len);  /**< TPP_LINK_OK or a negative code */
+    int32_t (*decode)(const uint8_t *in, uint32_t len, void *msg);                  /**< TPP_LINK_OK or a negative code */
+    uint32_t max_size;                                                              /**< largest encoded size in bytes */
+    uint32_t reserved;                                                              /**< zero */
 } tpp_link_codec;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu

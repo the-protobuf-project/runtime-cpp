@@ -38,7 +38,7 @@ typedef struct tpp_updates_host tpp_updates_host;
 
 /** How the host runs the link: one step of everything that must move while a call waits (the host's own link; in a test the device's too). */
 typedef struct tpp_updates_host_io {
-    uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */
+    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
     void *user;                         /**< passed to step */
     /** Runs the link once and sets *now_ms to the clock after the step (it never goes back). OK, or an error that ends the wait. */
     int32_t (*step)(void *user, uint64_t *now_ms);
@@ -46,8 +46,8 @@ typedef struct tpp_updates_host_io {
 
 /** What the device told by itself since the host was used: the two topics. */
 typedef struct tpp_updates_host_notes {
-    uint32_t progress, events;                 /**< messages of PublishUpdateProgress and of PublishUpdateEvent received */
-    uint32_t event_attempt, event_state, event_reason; /**< the latest event: the attempt, a tpp_updates_state, a tpp_updates_reason */
+    /** @{ */ uint32_t progress, events;                 /**< messages of PublishUpdateProgress and of PublishUpdateEvent received */ /** @} */
+    /** @{ */ uint32_t event_attempt, event_state, event_reason; /**< the latest event: the attempt, a tpp_updates_state, a tpp_updates_reason */ /** @} */
     uint32_t progress_offset;                  /**< the offset of the latest progress */
     uint32_t calls;                            /**< calls issued in all: the unary ones, each UploadImage and each replay */
 } tpp_updates_host_notes;
