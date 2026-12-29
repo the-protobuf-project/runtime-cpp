@@ -59,7 +59,7 @@ Report RunSeed(const Options& o) {
   static const std::uint32_t kMtus[4] = {24, 40, 64, 128};
   rep.mtu = o.mtu != 0U ? o.mtu : kMtus[o.seed % 4U];
   rep.scheduled = o.messages;
-  std::vector<std::uint8_t> ab(TPP_HOST_QUEUE_MEM(kQueue, rep.mtu)), ba(ab.size());
+  std::vector<std::uint8_t> ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(kQueue, rep.mtu))), ba(ab.size());
   tpp_host_pair pair = {};
   tpp_host_pair_config pc = {};
   pc.mtu = rep.mtu;
@@ -118,7 +118,7 @@ Report RunSeed(const Options& o) {
   rep.skipped_calls = rig.traffic.skipped_calls;
   rep.t = rig.ledger.Count();
   Node* nodes[2] = {&rig.a, &rig.b};
-  for (Node* n : nodes) {
+  for (const Node* n : nodes) {
     const tpp_link_counters c = n->Counters();
     rep.retransmits += c.retransmits;
     rep.busy += c.refused_busy;

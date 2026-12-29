@@ -11,7 +11,7 @@ constexpr std::uint32_t kBadSlots = 256;
 }  // namespace
 
 std::int32_t Rig::Deliver(void* user, const std::uint8_t* unit, std::uint32_t len) {
-  Side* me = static_cast<Side*>(user);
+  const Side* me = static_cast<Side*>(user);
   Reply r;
   ++me->rig->activity_;
   (void)me->rig->Cmd(1 - me->index, "rx " + std::to_string(me->rig->now_) + " " + ToHex(unit, len), &r);

@@ -62,8 +62,12 @@ int32_t tpp_can_open(tpp_can *c, const char *name) {
     state *s;
     if (c == NULL || name == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
     if (strncmp(name, "udp:", 4) == 0) name += 4;
-    if ((t = parse_addr(name, &lp)) == NULL || *t != ',' || (t = parse_addr(t + 1, &pp)) == NULL || *t != '\0' || pp == 0u) return TPP_LINK_E_INVALID_ARGUMENT;
-    if ((fd = tpp_sock_socket(AF_INET, SOCK_DGRAM, 0)) < 0) return TPP_LINK_E_IO;
+    t = parse_addr(name, &lp);
+    if (t == NULL || *t != ',') return TPP_LINK_E_INVALID_ARGUMENT;
+    t = parse_addr(t + 1, &pp);
+    if (t == NULL || *t != '\0' || pp == 0u) return TPP_LINK_E_INVALID_ARGUMENT;
+    fd = tpp_sock_socket(AF_INET, SOCK_DGRAM, 0);
+    if (fd < 0) return TPP_LINK_E_IO;
     make_addr(&a, lp);
     flags = tpp_sock_fcntl(fd, TPP_SOCK_F_GETFL, 0);
     (void)tpp_sock_setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &big, sizeof big);
@@ -102,7 +106,8 @@ int32_t tpp_can_write(tpp_can *c, const tpp_can_frame *f, uint32_t tag) {
     state *s = st_of(c);
     uint32_t n;
     if (s == NULL) return TPP_LINK_E_IO;
-    if ((n = tpp_can_udp_encode(f, d)) == 0u) return TPP_LINK_E_UNSUPPORTED;
+    n = tpp_can_udp_encode(f, d);
+    if (n == 0u) return TPP_LINK_E_UNSUPPORTED;
     if (s->count >= TAGS) return TPP_LINK_E_WOULD_BLOCK;
     if (tpp_sock_send(s->fd, d, n, 0) < 0) {
         const int e = tpp_sock_errno();

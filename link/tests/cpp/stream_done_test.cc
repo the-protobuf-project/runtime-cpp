@@ -63,7 +63,7 @@ void CheckAnswerReaches(int shape) {
   ASSERT_TRUE(ServeShape(p, shape, g));
   ASSERT_TRUE(BeginShape(p, shape, k, 5000));
   p.Settle();
-  if (shape == 0) EXPECT_ST(k.rc->end(p.now), Ok);
+  if (shape == 0) EXPECT_ST(k.rc.value().end(p.now), Ok);
   ASSERT_TRUE(RunUntil(p, [&] { return !k.done.empty(); }));
   p.Run(100);
   ASSERT_EQ(k.done.size(), 1U);

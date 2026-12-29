@@ -108,9 +108,10 @@ bool ParseFile(const std::string& path, File* out, ParseError* error) {
   std::string text;
   char buf[4096];
   std::size_t n = 0;
-  while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) {
+  do {
+    n = std::fread(buf, 1, sizeof buf, f);
     text.append(buf, n);
-  }
+  } while (n == sizeof buf);
   std::fclose(f);
   return ParseText(text, path, out, error);
 }

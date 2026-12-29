@@ -4,19 +4,17 @@
  */
 #include <string.h>
 
-#include "link/platforms/stacks/can/sim/sim.h"
+#include "link/platforms/stacks/can/sim/sim_node.h"
 #include "tpp/link/codes.h"
 
-void tpp_can_sim_push(tpp_can_sim_node *n, const tpp_can_event *e);
-void tpp_can_sim_flush(tpp_can_sim_node *n);
 
 /** The bus and the node of a port; NULL for a closed one. */
 static tpp_can_sim_node *node_of(const tpp_can *c, tpp_can_sim **bus) {
-    void *ptr[2];
-    memcpy(ptr, c->bytes, sizeof ptr);
-    if (ptr[0] == NULL) return NULL;
-    *bus = (tpp_can_sim *)ptr[0];
-    return &(*bus)->node[(uintptr_t)ptr[1]];
+    tpp_can_sim_ref ref;
+    memcpy(&ref, c->bytes, sizeof ref);
+    if (ref.bus == NULL) return NULL;
+    *bus = ref.bus;
+    return &ref.bus->node[ref.node];
 }
 
 int32_t tpp_can_open(tpp_can *c, const char *name) {

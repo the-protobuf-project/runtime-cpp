@@ -89,7 +89,7 @@ Left Play(int stage, int at) {
 
 TEST(MqttStepCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforeTheStepReturns) {
   int by_events = 0;
-  for (int stage : {2, 3}) {
+  for (const int stage : {2, 3}) {
     const int k = Play(stage, 0).calls;
     ASSERT_GE(k, 3) << "stage " << stage;
     for (int at = 1; at <= k; at++) {
@@ -104,7 +104,7 @@ TEST(MqttStepCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforeTheSte
 }
 
 TEST(MqttStepCross, AWaitNeverSleepsWhileAUnitWaitsInTheRingAndOneMoreStepAcknowledgesIt) {
-  for (int stage : {2, 3}) {
+  for (const int stage : {2, 3}) {
     const int k = Play(stage, 0).calls;
     for (int at = 1; at <= k; at++) {
       const Left l = Play(stage, at);

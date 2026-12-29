@@ -104,11 +104,13 @@ int32_t tpp_updates_offer(tpp_updates *u, uint32_t attempt_id, const uint8_t *bo
         return TPP_UPDATES_OK;
     }
     u->man = m;
-    if ((rc = u_store_manifest(u, attempt_id, body, sig, key_id)) != TPP_UPDATES_OK) return rc;
+    rc = u_store_manifest(u, attempt_id, body, sig, key_id);
+    if (rc != TPP_UPDATES_OK) return rc;
     u_new_attempt(u, attempt_id, bi.target_slot, &f.running);
     u->chunk = preferred_chunk != 0u && preferred_chunk < u->cfg.max_chunk ? preferred_chunk : u->cfg.max_chunk;
     u->live = u->staged = u->head = u->count = u->phase = u->ckpt = u->vpos = u->vstarted = u->slot_open = u->applying = 0u;
-    if ((rc = u_put(u, TPP_UPDATES_STATE_OFFERED, 0u, 0u, 0u)) != TPP_UPDATES_OK) return rc;
+    rc = u_put(u, TPP_UPDATES_STATE_OFFERED, 0u, 0u, 0u);
+    if (rc != TPP_UPDATES_OK) return rc;
     u_load_manifest(u, attempt_id); /* u->blob holds the manifest of the attempt for the repeats of the offer */
     fill(u, out, TPP_UPDATES_DECISION_ACCEPTED, 0u);
     return TPP_UPDATES_OK;

@@ -102,7 +102,7 @@ TEST(CanHandOver, ATakeDuringAReceptionKeepsTheOrder) {
 TEST(CanHandOver, SettingIsCheckedAtTheStart) {
   for (std::uint32_t h : {0u, 1u, 2u, 64u}) {
     can_test::Rig rig;
-    auto& a = rig.Add(0x100, 0x101, 0, 244, 0, 0, h);
+    auto const& a = rig.Add(0x100, 0x101, 0, 244, 0, 0, h);
     EXPECT_EQ(a.rc, 0) << "H " << h;
   }
   for (std::uint32_t h : {65u, 1000u}) {

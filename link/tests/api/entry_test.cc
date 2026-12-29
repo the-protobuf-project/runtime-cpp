@@ -66,7 +66,7 @@ TEST(Entry, LoopCallsGiveTheDocumentedResults) {
 TEST(Entry, PublishAndPingAnswerNotOpenOnAClosedLink) {
   Link link;
   ASSERT_TRUE(link.ok());
-  tpp_link_publish_args pub = Publish();
+  const tpp_link_publish_args pub = Publish();
   EXPECT_EQ(tpp_link_publish(link.get(), &pub, 0), TPP_LINK_E_NOT_OPEN);
   EXPECT_EQ(tpp_link_ping(link.get(), nullptr, nullptr, 0), TPP_LINK_E_NOT_OPEN);
 }

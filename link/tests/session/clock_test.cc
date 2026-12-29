@@ -35,6 +35,7 @@ TEST_P(Silence, TheNextFrameHasItsExtraZero) {
   EXPECT_EQ(r.Take(), Frame(WithCrc(Hello(kMine, kPeer), 0, 0))) << "99 ms after the last frame: no extra 00";
 }
 
+// NOLINTNEXTLINE(misc-const-correctness): a variable inside the macro
 INSTANTIATE_TEST_SUITE_P(Ms, Silence, ::testing::Values(25 * kDay, 50 * kDay, 75 * kDay, kWrapped));
 
 }  // namespace

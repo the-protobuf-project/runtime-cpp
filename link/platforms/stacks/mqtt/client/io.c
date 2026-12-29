@@ -16,7 +16,9 @@ static int split(const char *s, struct sockaddr_in *a) {
     memcpy(ip, s, (size_t)(colon - s));
     ip[colon - s] = '\0';
     for (const char *p = colon + 1; *p != '\0'; p++) {
-        if (*p < '0' || *p > '9' || (port = port * 10ul + (unsigned long)(*p - '0')) > 65535ul) return -1;
+        if (*p < '0' || *p > '9') return -1;
+        port = port * 10ul + (unsigned long)(*p - '0');
+        if (port > 65535ul) return -1;
     }
     memset(a, 0, sizeof *a);
     a->sin_family = AF_INET;

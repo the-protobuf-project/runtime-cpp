@@ -48,7 +48,7 @@ void Stack::Loop() {
     } else if (jobs_.begin()->first.first > Clock::now()) {
       cv_.wait_until(lock, jobs_.begin()->first.first);
     } else {
-      std::function<void()> job = std::move(jobs_.begin()->second);
+      const std::function<void()> job = std::move(jobs_.begin()->second);
       jobs_.erase(jobs_.begin());
       lock.unlock();
       job();

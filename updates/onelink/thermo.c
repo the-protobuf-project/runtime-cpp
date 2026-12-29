@@ -47,7 +47,7 @@ static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const ac
     acme_thermo_v1_ConfigureReportingResponse rep;
     const google_protobuf_Duration *d = &req->interval;
     const uint64_t ns = d->seconds < 0 || d->nanos < 0 ? 0u : (uint64_t)d->seconds * 1000000000u + (uint64_t)d->nanos;
-    const int refused = !req->has_interval || d->seconds > 61 || ns < MIN_INTERVAL_MS * 1000000u || ns > MAX_INTERVAL_MS * 1000000u;
+    const int refused = !req->has_interval || d->seconds > 61 || ns < (uint64_t)MIN_INTERVAL_MS * 1000000u || ns > (uint64_t)MAX_INTERVAL_MS * 1000000u;
     (void)user;
     memset(&rep, 0, sizeof rep);
     rep.has_interval = !refused, rep.interval = req->interval;

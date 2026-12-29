@@ -59,7 +59,7 @@ struct SlowCall {
     std::uint32_t n = 0;
     for (; n < 10; ++n) {
       p.Settle();
-      if (!d.out->send(Interval{d.next}).ok()) break;
+      if (!d.out.value().send(Interval{d.next}).ok()) break;
       ++d.next;
     }
     return n;

@@ -2,6 +2,7 @@
 // application gave is used as it is), and the local address is the wildcard, which the kernel resolves by the route to the peer.
 #include <unistd.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -36,8 +37,8 @@ struct Peer {
 };
 
 bool IsZero(const tpp_link_conn& c) {
-  static const tpp_link_conn zero = {};
-  return std::memcmp(&c, &zero, sizeof c) == 0;
+  const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
+  return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
 // The socket of an open conn.

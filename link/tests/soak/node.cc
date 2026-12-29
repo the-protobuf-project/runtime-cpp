@@ -133,7 +133,7 @@ std::int32_t Node::OnRequest(void* u, const tpp_link_request* r) {
   ++n->events_;
   const std::int64_t c = n->ledger_.OnDelivery(1U - n->s_.index, r->channel, Kind::kCall, r->id, r->payload, r->payload_len, n->session_);
   if (c >= 0) {
-    PendingReply p{r->call_id, Key(1U - n->s_.index, r->channel, false), static_cast<std::uint32_t>(c)};
+    const PendingReply p{r->call_id, Key(1U - n->s_.index, r->channel, false), static_cast<std::uint32_t>(c)};
     if (!n->TryReply(p)) n->replies_.push_back(p);
   }
   return TPP_LINK_OK;
@@ -157,7 +157,7 @@ std::uint32_t Node::Nonce(void* u) {
 }
 
 void Node::OnResult(void* u, const tpp_link_result* r) {
-  Ref* ref = static_cast<Ref*>(u);
+  const Ref* ref = static_cast<Ref*>(u);
   ++ref->node->events_;
   ref->node->ledger_.OnResult(ref->key, ref->counter, static_cast<std::int32_t>(r->status), r->payload, r->payload_len);
 }

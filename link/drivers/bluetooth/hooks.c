@@ -6,7 +6,7 @@
 
 tpp_bt_binding *tpp_bt_of(void *slot) {
     tpp_bt_binding *b = NULL;
-    memcpy(&b, slot, sizeof b);
+    memcpy((void *)&b, slot, sizeof(tpp_bt_binding *));
     return b;
 }
 

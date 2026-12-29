@@ -3,6 +3,7 @@
 #ifndef TPP_TESTS_CPP_TWOWAY_RIG_HPP_
 #define TPP_TESTS_CPP_TWOWAY_RIG_HPP_
 
+#include <cstdint>
 #include <cstdio>
 #include <string>
 
@@ -45,7 +46,7 @@ struct Tap {
 };
 
 /// What a handler does when it is given a request.
-enum class How {
+enum class How : std::uint8_t {
   GiveUp,  ///< Replies inside the handler and returns Ok whatever the reply returned.
   Busy,    ///< Replies inside the handler and returns Busy when the reply says WouldBlock (what Reply::ok documents).
   Defer,   ///< Keeps the Reply and answers later, at the next turn.

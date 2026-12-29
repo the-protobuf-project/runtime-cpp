@@ -11,8 +11,8 @@ TEST(ServiceMembers, EveryMemberWorksAgainstItsDirectionToo) {
   Rig r;
   ASSERT_TRUE(r.Start(0));
   ASSERT_TRUE(r.RunUntil([&r] { return r.host.Done(); }));
-  tl::Thermometer& dev_thermo = r.device.thermometer();
-  tl::Thermometer& host_thermo = r.host.thermometer();
+  tl::Thermometer const& dev_thermo = r.device.thermometer();
+  tl::Thermometer const& host_thermo = r.host.thermometer();
 
   // PublishReading: the host publishes, the device subscribes.
   std::int32_t heard = 0;

@@ -1,6 +1,7 @@
 // The datagram of the UDP CAN port (test only): the bytes of the example of the design note, every format round trip, and every rule that drops a datagram without a word.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstring>
 #include <vector>
 
@@ -36,7 +37,7 @@ TEST(CanUdpCodec, TheExampleOfTheNote) {
 TEST(CanUdpCodec, EveryFormatRoundTrips) {
   std::uint8_t d[TPP_CAN_UDP_MAX];
   for (std::uint32_t len : {0u, 1u, 8u, 12u, 16u, 20u, 24u, 32u, 48u, 64u}) {
-    for (int flags : {0, 1, 2, 3, 6, 7}) {
+    for (const int flags : {0, 1, 2, 3, 6, 7}) {
       const bool fd = (flags & 2) != 0;
       tpp_can_frame f = Frame((flags & 1) ? 0x1FFFFFFFu : 0x7FFu, static_cast<std::uint8_t>(flags), Bytes(len, 0x5A));
       const std::uint32_t n = tpp_can_udp_encode(&f, d);
@@ -47,7 +48,8 @@ TEST(CanUdpCodec, EveryFormatRoundTrips) {
       ASSERT_EQ(n, 6 + len);
       tpp_can_frame g;
       ASSERT_EQ(tpp_can_udp_decode(d, n, &g), 1);
-      EXPECT_EQ(std::memcmp(&f, &g, sizeof f), 0);
+      const auto* sent = reinterpret_cast<const std::uint8_t*>(&f);
+      EXPECT_TRUE(std::equal(sent, sent + sizeof f, reinterpret_cast<const std::uint8_t*>(&g)));
     }
   }
 }
@@ -62,7 +64,7 @@ TEST(CanUdpCodec, WhatIsDropped) {
   Bytes longer = ok;
   longer.push_back(9);
   EXPECT_EQ(Dec(longer, &f), 0) << "longer than 6 + n";
-  for (int flags : {8, 16, 32, 64, 128, 4, 5}) {  // a reserved bit; BRS without FD
+  for (const int flags : {8, 16, 32, 64, 128, 4, 5}) {  // a reserved bit; BRS without FD
     Bytes b = ok;
     b[4] = static_cast<std::uint8_t>(flags);
     EXPECT_EQ(Dec(b, &f), 0) << int(flags);
@@ -73,7 +75,7 @@ TEST(CanUdpCodec, WhatIsDropped) {
   EXPECT_EQ(Dec(big, &f), 0);
   big = {0x1F, 0xFF, 0xFF, 0xFF, 1, 0};
   EXPECT_EQ(Dec(big, &f), 1);
-  Bytes nine = {0, 0, 0, 1, 0, 9, 1, 2, 3, 4, 5, 6, 7, 8, 9};  // 9 bytes without FD
+  const Bytes nine = {0, 0, 0, 1, 0, 9, 1, 2, 3, 4, 5, 6, 7, 8, 9};  // 9 bytes without FD
   EXPECT_EQ(Dec(nine, &f), 0);
   Bytes ten = {0, 0, 0, 1, 2, 10};
   ten.resize(16, 0);  // 10 bytes with FD: not in the list

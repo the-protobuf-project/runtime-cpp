@@ -6,12 +6,12 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
+namespace {
 
 // A message of 7 payload bytes in fragments of 2, 2, 2 and 1 bytes (seq 0, channel 1, id 32).
 static const char* const kFrag[4] = {"1310000007" "20AABB", "13100002CCDD", "13100004EEFF", "13100006" "11"};
 
-static RigConfig Lossy(std::uint32_t window) {
+RigConfig Lossy(std::uint32_t window) {
   RigConfig c;
   c.flags = kLossy;
   c.frag_window = window;
@@ -142,5 +142,5 @@ TEST(Progress, ABestEffortMessageIsReassembledWithoutAnyAck) {
   ASSERT_EQ(App().delivered.size(), 1U);
   EXPECT_EQ(App().delivered[0].ackreq, 0U);
 }
-
+}  // namespace
 }  // namespace tpp_test

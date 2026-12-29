@@ -1,6 +1,6 @@
 /* The pseudo-terminal of the termios port: a master side that the port holds and a slave that a peer opens by its path; see termios.h. */
-#define _POSIX_C_SOURCE 200809L
-#define _XOPEN_SOURCE 700
+#define _POSIX_C_SOURCE 200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
+#define _XOPEN_SOURCE 700 /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>

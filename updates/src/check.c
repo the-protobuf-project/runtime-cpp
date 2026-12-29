@@ -59,12 +59,15 @@ uint32_t tpp_updates_manifest_check(const tpp_updates_offer_facts *facts, const 
     int32_t rc;
     if (r != TPP_UPDATES_REASON_NONE) return r;
     if (tpp_updates_manifest_read(body, body_len, &m) != TPP_UPDATES_OK) return TPP_UPDATES_REASON_BAD_MANIFEST;
-    if ((r = step2(body, &m)) != TPP_UPDATES_REASON_NONE) return r;
+    r = step2(body, &m);
+    if (r != TPP_UPDATES_REASON_NONE) return r;
     if (out != NULL) *out = m;
-    if ((r = steps3to5(facts, crypto, &m)) != TPP_UPDATES_REASON_NONE) return r;
+    r = steps3to5(facts, crypto, &m);
+    if (r != TPP_UPDATES_REASON_NONE) return r;
     rc = crypto->verify(crypto->user, m.sig_alg, key_id, body, body_len, sig, sig_len);
     if (rc == TPP_UPDATES_E_UNKNOWN_KEY) return TPP_UPDATES_REASON_UNKNOWN_KEY;
     if (rc != TPP_UPDATES_OK) return TPP_UPDATES_REASON_BAD_SIGNATURE;
-    if ((r = step7(facts, crypto, &m)) != TPP_UPDATES_REASON_NONE) return r;
+    r = step7(facts, crypto, &m);
+    if (r != TPP_UPDATES_REASON_NONE) return r;
     return TPP_UPDATES_REASON_NONE;
 }

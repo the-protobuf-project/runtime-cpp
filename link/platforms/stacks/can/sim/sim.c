@@ -4,7 +4,7 @@
  */
 #include <string.h>
 
-#include "link/platforms/stacks/can/sim/sim.h"
+#include "link/platforms/stacks/can/sim/sim_node.h"
 #include "tpp/link/codes.h"
 
 #define BIG UINT64_MAX
@@ -23,8 +23,8 @@ int32_t tpp_can_sim_attach(tpp_can_sim *bus, uint32_t node, tpp_can *port) {
     bus->node[node].state = TPP_CAN_ERROR_ACTIVE;
     bus->node[node].rxq = 64u;
     memset(port, 0, sizeof *port);
-    void *ptr[2] = {bus, (void *)(uintptr_t)node};
-    memcpy(port->bytes, ptr, sizeof ptr);
+    const tpp_can_sim_ref ref = {bus, node};
+    memcpy(port->bytes, &ref, sizeof ref);
     return TPP_LINK_OK;
 }
 

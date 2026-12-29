@@ -9,9 +9,9 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
+namespace {
 // The peer's SETUP with seq 0 and the given TLVs (hex), as one 12 00 00 packet.
-static std::string PeerSetup(const std::string& tlvs) { return "120000" + tlvs; }
+std::string PeerSetup(const std::string& tlvs) { return "120000" + tlvs; }
 
 static const char* const kNamesOk = "0106" "0300" "7FBEBB14";
 static const char* const kSchemaOk = "0204" "E5AFA9BC";
@@ -105,5 +105,5 @@ TEST(Setup, AnUnknownTlvBelow80IsSkippedAndOneFromWithin80IsRefused) {
   (void)r.Rx("200000");
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
 }
-
+}  // namespace
 }  // namespace tpp_test

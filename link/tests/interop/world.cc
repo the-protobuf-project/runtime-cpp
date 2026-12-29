@@ -17,7 +17,7 @@ constexpr int kMaxRounds = 200000;
 World::World(const RunOptions& o) : o_(o), unit_(UnitSize(o)) {}
 
 std::int32_t World::Deliver(void* user, const std::uint8_t* unit, std::uint32_t len) {
-  Side* me = static_cast<Side*>(user);
+  const Side* me = static_cast<Side*>(user);
   Reply r;
   ++me->world->activity_;
   (void)me->world->Do(1 - me->index, "rx " + std::to_string(me->world->now_) + " " + ToHex(unit, len), &r);

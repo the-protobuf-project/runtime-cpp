@@ -10,7 +10,7 @@
 namespace tpp_interop {
 namespace {
 /// Parses the ports at argv[i], argv[i+1]: 1..65535 (Q220); false when they do not fit.
-bool Ports(char** argv, int i, RtArgs* a) {
+bool Ports(char* const* argv, int i, RtArgs* a) {
   std::uint64_t l = 0, p = 0;
   if (!ParseU64(argv[i], &l) || !ParseU64(argv[i + 1], &p) || l < 1U || l > 65535U || p < 1U || p > 65535U) return false;
   a->local = static_cast<std::uint32_t>(l);
@@ -20,7 +20,7 @@ bool Ports(char** argv, int i, RtArgs* a) {
 
 /// Parses argv: [--fault F] [--key HEX64 [--key-id N]] then --udp LOCAL PEER [--bad PROFILE] or --can-udp LOCAL PEER [--fd], each at most once and in this order; false when it
 /// does not fit. --fault is a test hook of this peer (the orchestrator adds its words after the command line it was given); --key makes the link a required side.
-bool ParseArgs(int argc, char** argv, RtArgs* a) {
+bool ParseArgs(int argc, char* const* argv, RtArgs* a) {
   int i = 1;
   if (i + 1 < argc && std::strcmp(argv[i], "--fault") == 0) {
     const char* v = argv[i + 1];
@@ -44,14 +44,17 @@ bool ParseArgs(int argc, char** argv, RtArgs* a) {
   if (!Ports(argv, i + 1, a)) return false;
   i += 3;
   if (i == argc) return true;
-  if (a->can) return argc - i == 1 && std::strcmp(argv[i], "--fd") == 0 && (a->fd = true);
+  if (a->can) {
+    a->fd = argc - i == 1 && std::strcmp(argv[i], "--fd") == 0;
+    return a->fd;
+  }
   if (argc - i != 2 || std::strcmp(argv[i], "--bad") != 0) return false;
   a->bad = tpp_soak::FindProfile(argv[i + 1]);
   return a->bad != nullptr;
 }
 }  // namespace
 
-int RunUdpPeer(int argc, char** argv) {
+int RunUdpPeer(int argc, char* const* argv) {
   RtArgs a;
   if (!ParseArgs(argc, argv, &a)) {
     std::fprintf(stderr, "usage: peer [--fault dup-delivery|drop-done] [--key HEX64 [--key-id N]] --udp LOCAL_PORT PEER_PORT [--bad mild|harsh|reorder-heavy] | ... --can-udp LOCAL_PORT PEER_PORT [--fd]\n");

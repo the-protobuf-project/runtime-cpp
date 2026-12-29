@@ -64,7 +64,7 @@ struct LinkKeys {
 };
 
 /** The operation of one step: those that do something, kClock (sets the time, enters nothing), those that check, and the function cases. */
-enum class Op {
+enum class Op : std::uint8_t {
   kRun,  ///< "run NAME": only inside the parser, replaced by the macro's steps
   kClock, kNow, kUp, kDown, kSetMtu, kNonce, kRx, kTx, kPublish, kCall, kCancel, kReply, kPing, kClose, kOnMessage, kOnRequest,
   kGotMessage, kGotRequest, kGotResult, kGotEvent, kState, kCount, kDeadline,

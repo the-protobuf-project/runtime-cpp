@@ -44,7 +44,7 @@ static void rfc8032(void) {
         {"4CCD089B28FF96DA9DB6C346EC114E0F5B8A319F35ABA624DA8CF6ED4FB8A6FB", "3D4017C3E843895A92B70AA74D1B7EBC9C982CCF2EC4968CC0CD55F12AF4660C", "72",
          "92A009A9F0D4CAB8720E820B5F642540A2B27B5416503F8FB3762223EBDB69DA085AC1E43E15996E458F3613D0F11D8C387B2EAEB4302AEEB00D291612BB0C00"}};
     for (uint32_t i = 0u; i < 2u; i++) {
-        uint8_t seed[32], pub[32], msg[4], sig[64], got[64];
+        uint8_t seed[32], pub[32], msg[4] = {0}, sig[64] = {0}, got[64];
         const int ml = vec_hex(kCases[i].msg, msg, sizeof msg);
         CHECK(vec_hex(kCases[i].seed, seed, 32) == 32 && vec_hex(kCases[i].pub, pub, 32) == 32 && vec_hex(kCases[i].sig, sig, 64) == 64 && ml >= 0);
         CHECK(tpp_test_ed25519_sign(seed, msg, (uint32_t)ml, got) == 0 && memcmp(got, sig, 64) == 0); /* Ed25519 is deterministic: the signature is the RFC's */

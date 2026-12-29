@@ -28,7 +28,7 @@ struct Security {
 };
 
 /** Why a session was lost (TPP_LINK_LOST_*): the arg of Ev::Lost. */
-enum class Lost : std::uint32_t {
+enum class Lost : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
   Retries = TPP_LINK_LOST_RETRIES,              ///< An acknowledged packet used up its retries.
   Close = TPP_LINK_LOST_CLOSE,                  ///< The peer closed.
   PeerRestart = TPP_LINK_LOST_PEER_RESTART,     ///< The peer started again.
@@ -39,7 +39,7 @@ enum class Lost : std::uint32_t {
 };
 
 /** Why a handshake was refused (the final ACK status of spec.md section 3.3): the arg of Ev::SecurityRefused. */
-enum class Refusal : std::uint32_t {
+enum class Refusal : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
   TooLarge = 2,     ///< The usable unit size is below 41, or a SECURE message is too large.
   UnknownId = 3,    ///< No key for the key_id.
   Unsupported = 4,  ///< An unknown suite, or the crypto interface of a side failed (spec.md section 10.3).

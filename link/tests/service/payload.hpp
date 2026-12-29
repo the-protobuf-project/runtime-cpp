@@ -70,7 +70,7 @@ struct In {
   /// The number of the next field and its wire type in type; 0 at the end or after an error.
   unsigned next(unsigned& type) { if (b.empty() || !ok) return 0; const auto k = varint(); type = unsigned(k & 7); return unsigned(k >> 3); }
   /// A length-delimited field: its bytes.
-  std::span<const std::byte> bytes() { const auto n = varint(); if (n > b.size()) { ok = false; return {}; } auto r = b.first(n); b = b.subspan(n); return r; }
+  std::span<const std::byte> bytes() { const auto n = varint(); if (n > b.size()) { ok = false; return {}; } const auto r = b.first(n); b = b.subspan(n); return r; }
   /// A nested message.
   template <class M> void message(M& m) { In in{bytes()}; dec(in, m); ok = ok && in.ok; }
   /// Skips a field of wire type 0 or 2.

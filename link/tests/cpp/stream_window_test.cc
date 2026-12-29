@@ -48,10 +48,10 @@ TEST(StreamWindow, TheHelloCarriesTheWindowInTheHighNibble) {
 
 TEST(StreamWindow, ALinkWithAnyWindowInitialises) {
   Wire w;
-  Port port(w, 0);
-  Link<WithWindow(0)> off(MakeConfig(), port.facts());
-  Link<WithWindow(15)> full(MakeConfig(), port.facts());
-  Link<WithWindow(200)> cut(MakeConfig(), port.facts());
+  const Port port(w, 0);
+  const Link<WithWindow(0)> off(MakeConfig(), port.facts());
+  const Link<WithWindow(15)> full(MakeConfig(), port.facts());
+  const Link<WithWindow(200)> cut(MakeConfig(), port.facts());
   EXPECT_TRUE(off.ok() && full.ok() && cut.ok());
 }
 

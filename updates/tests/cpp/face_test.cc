@@ -69,7 +69,7 @@ std::uint32_t Host(Updates& u) {
       EXPECT_TRUE(Restart(u, TPP_UPDATES_RESET_SOFTWARE, false));
       continue;
     }
-    tpp::updates::Status st = u.GetStatus();
+    const tpp::updates::Status st = u.GetStatus();
     tpp::updates::Reply rp = {};
     const auto state = static_cast<tpp::updates::State>(st.state);
     if (st.state == S.cancel_at && st.state != TPP_UPDATES_STATE_DOWNLOADING && st.attempt_id == S.attempt) {

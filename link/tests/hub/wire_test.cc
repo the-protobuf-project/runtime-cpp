@@ -182,7 +182,7 @@ TEST(HubWire, TheEventsOfTheCoreReachEveryServiceAndTheHookOnceEachTheHookLast) 
   e.Run(50);
   tpp_link_conn_close(&e.host_conn);  // the CLOSE reaches the device: EV_LOST
   e.Run(20);
-  auto count = [&](const std::string& what) { return std::count(e.log.begin(), e.log.end(), what); };
+  const auto count = [&](const std::string& what) { return std::count(e.log.begin(), e.log.end(), what); };
   EXPECT_EQ(count("s2:1"), 1);  // OPEN
   EXPECT_EQ(count("s1:1"), 1);
   EXPECT_EQ(count("hook:1"), 1);

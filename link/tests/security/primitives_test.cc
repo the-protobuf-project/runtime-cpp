@@ -83,7 +83,7 @@ const char kText[] = "Ladies and Gentlemen of the class of '99: If I could offer
 const char kCt[] = "d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b6116";
 
 TEST(Primitives, ChaCha20Poly1305Rfc8439) {
-    auto key = hex("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"), nonce = hex("070000004041424344454647"), ad = hex("50515253c0c1c2c3c4c5c6c7");
+    const auto key = hex("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"), nonce = hex("070000004041424344454647"), ad = hex("50515253c0c1c2c3c4c5c6c7");
     std::vector<uint8_t> pt = bytes(kText), out(pt.size() + 16), back(pt.size());
     ASSERT_EQ(C()->seal(C()->user, key.data(), nonce.data(), ad.data(), 12, pt.data(), static_cast<uint32_t>(pt.size()), out.data()), TPP_LINK_CRYPTO_OK);
     EXPECT_EQ(str(out), std::string(kCt) + "1ae10b594f09e26a7e902ecbd0600691");
@@ -98,9 +98,10 @@ TEST(Primitives, ChaCha20Poly1305Rfc8439) {
 }
 
 TEST(Primitives, OpenRefusesAChangedTagCiphertextAssociatedDataKeyAndNonce) {
-    auto key = hex("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"), nonce = hex("070000004041424344454647"), ad = hex("50515253c0c1c2c3c4c5c6c7");
-    std::vector<uint8_t> good = hex(std::string(kCt) + "1ae10b594f09e26a7e902ecbd0600691"), back(114);
-    auto try_open = [&](std::vector<uint8_t> in, std::vector<uint8_t> k, std::vector<uint8_t> n, std::vector<uint8_t> a) {
+    const auto key = hex("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"), nonce = hex("070000004041424344454647"), ad = hex("50515253c0c1c2c3c4c5c6c7");
+    const std::vector<uint8_t> good = hex(std::string(kCt) + "1ae10b594f09e26a7e902ecbd0600691");
+    std::vector<uint8_t> back(114);
+    const auto try_open = [&](std::vector<uint8_t> in, std::vector<uint8_t> k, std::vector<uint8_t> n, std::vector<uint8_t> a) {
         return C()->open(C()->user, k.data(), n.data(), a.data(), static_cast<uint32_t>(a.size()), in.data(), 114, back.data());
     };
     EXPECT_EQ(try_open(good, key, nonce, ad), TPP_LINK_CRYPTO_OK);
@@ -126,11 +127,11 @@ TEST(Primitives, HmacSha256Rfc4231) {
 }
 
 TEST(Primitives, HkdfOfRfc5869CaseThreeFromTheTwoPartHmac) {
-    auto ikm = std::vector<uint8_t>(22, 0x0b);
-    std::string prk = mac({}, ikm);
+    const auto ikm = std::vector<uint8_t>(22, 0x0b);
+    const std::string prk = mac({}, ikm);
     EXPECT_EQ(prk, "19ef24a32c717b167f33a91d6f648bdf96596776afdb6377ac434c1c293ccb04");
-    auto t1 = mac(hex(prk), hex("01"));
-    auto t2 = mac(hex(prk), hex(t1), hex("02"));
+    const auto t1 = mac(hex(prk), hex("01"));
+    const auto t2 = mac(hex(prk), hex(t1), hex("02"));
     EXPECT_EQ(t1 + t2.substr(0, 20), "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8");
 }
 

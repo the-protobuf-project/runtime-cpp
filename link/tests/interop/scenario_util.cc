@@ -9,7 +9,8 @@ namespace tpp_interop {
 /// The lines "WORD PREFIX HEX(n)" for n = 1..count, in order.
 std::vector<std::string> ExpectedLines(const std::string& word, const std::string& who, std::uint32_t count) {
   std::vector<std::string> v;
-  for (std::uint32_t n = 1; n <= count; ++n) v.push_back(word + " " + who + " " + ItemHex(n));
+  const std::string head = word + " " + who + " ";
+  for (std::uint32_t n = 1; n <= count; ++n) v.push_back(head + ItemHex(n));
   return v;
 }
 

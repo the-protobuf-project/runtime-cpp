@@ -104,7 +104,8 @@ int main(int argc, char **argv) {
     }
     printf("device: updates_device (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32 " to 127.0.0.1:%" PRIu32 "\n", a.port, a.peer);
     printf("device: platform: FAKE (no real flash, no real bootloader), slot %" PRIu32 " bytes, state file %s\n", a.slot, a.state);
-    if (plat_open(&g_plat, a.state, a.slot, a.profile) != 0 || (u = start_core(&a)) == NULL) return printf("device: set-up failed\n"), 1;
+    u = plat_open(&g_plat, a.state, a.slot, a.profile) == 0 ? start_core(&a) : NULL;
+    if (u == NULL) return printf("device: set-up failed\n"), 1;
     g_plat.note = note;
     memset(&st, 0, sizeof st);
     st.struct_size = (uint32_t)sizeof st, st.abi_version = TPP_UPDATES_ABI_VERSION;

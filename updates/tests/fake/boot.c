@@ -42,7 +42,8 @@ static int32_t mark_trial(void *user, uint8_t slot) {
     if (slot != other(b->running)) return TPP_UPDATES_E_INVALID_ARGUMENT;
     if (b->reject_mark) return TPP_UPDATES_E_REJECTED;
     if (b->lose_mark) return TPP_UPDATES_OK;
-    if ((rc = begin_op(b)) != 0) return rc;
+    rc = begin_op(b);
+    if (rc != 0) return rc;
     if (b->profile == FAKE_BOOT_ESP) b->ota[fake_boot_region(b, slot)] = FAKE_OTA_NEW;
     else b->pending = 1u;
     return b->fail_mark_after ? TPP_UPDATES_E_IO : fake_cut_end(b->cut, TPP_UPDATES_OK);
@@ -52,7 +53,8 @@ static int32_t confirm(void *user) {
     fake_boot *b = (fake_boot *)user;
     int32_t rc;
     if (!b->unconfirmed) return TPP_UPDATES_OK; /* safe to call twice */
-    if ((rc = begin_op(b)) != 0) return rc;
+    rc = begin_op(b);
+    if (rc != 0) return rc;
     b->unconfirmed = 0u;
     if (b->profile == FAKE_BOOT_ESP) b->ota[fake_boot_region(b, b->running)] = FAKE_OTA_VALID;
     return fake_cut_end(b->cut, TPP_UPDATES_OK);
@@ -62,7 +64,8 @@ static int32_t request_rollback(void *user) {
     fake_boot *b = (fake_boot *)user;
     int32_t rc;
     if (b->profile != FAKE_BOOT_ESP) return TPP_UPDATES_OK; /* MCUboot reverts by itself at the next reset; a platform without trial has nothing to undo */
-    if ((rc = begin_op(b)) != 0) return rc;
+    rc = begin_op(b);
+    if (rc != 0) return rc;
     b->ota[fake_boot_region(b, b->running)] = FAKE_OTA_ABORTED;
     return fake_cut_end(b->cut, TPP_UPDATES_OK);
 }
@@ -73,7 +76,8 @@ static int32_t cancel_trial(void *user) {
     int32_t rc;
     if (b->profile == FAKE_BOOT_NOTRIAL) return TPP_UPDATES_E_UNSUPPORTED;
     if (b->profile == FAKE_BOOT_ESP ? b->ota[tgt] != FAKE_OTA_NEW : !b->pending) return TPP_UPDATES_OK; /* nothing is pending */
-    if ((rc = begin_op(b)) != 0) return rc;
+    rc = begin_op(b);
+    if (rc != 0) return rc;
     if (b->profile == FAKE_BOOT_ESP) b->ota[tgt] = FAKE_OTA_UNDEFINED;
     else b->pending = 0u;
     return fake_cut_end(b->cut, TPP_UPDATES_OK);

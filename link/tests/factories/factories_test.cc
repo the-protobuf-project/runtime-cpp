@@ -110,7 +110,7 @@ TEST(Factories, MemoryExchangesAcknowledgedPublishAndCall) { Exchange<MemoryRig>
 
 // A failure is a Status, leaves the storage empty and reusable, and leaks no descriptor.
 TEST(Factories, UdpFailuresLeaveTheStorageEmptyAndReusable) {
-  UdpRig rig;
+  const UdpRig rig;
   Store s;
   std::uint32_t missing = 77;
   int os_error = 0;
@@ -131,7 +131,7 @@ TEST(Factories, UdpFailuresLeaveTheStorageEmptyAndReusable) {
 
 TEST(Factories, SerialFailuresLeaveTheStorageEmptyAndReusable) {
   TPP_SKIP_WITHOUT_STREAM();
-  SerialRig rig;
+  const SerialRig rig;
   ASSERT_TRUE(rig.ok());
   Store s;
   Storage<Limits{.max_packet = 244, .mtu = 244, .max_message = 64}> datagrams;  // no frame buffer: a byte stream does not fit
@@ -171,13 +171,13 @@ static constinit Store g_static;  // no constructor runs at start-up
 
 // Storage destroyed after Connect closes the descriptor; after Use it does not.
 TEST(Factories, StorageEndedAfterConnectClosesTheSocketAndAfterUseDoesNot) {
-  UdpRig rig;
+  const UdpRig rig;
   const int before = OpenDescriptors();
   ASSERT_TRUE(udp::Connect(g_static, "127.0.0.1:9", kConfig));
   EXPECT_EQ(OpenDescriptors(), before + 1);
   g_static.release();
   EXPECT_EQ(OpenDescriptors(), before);
-  SerialRig line;
+  const SerialRig line;
   ASSERT_TRUE(line.ok());
   TPP_SKIP_WITHOUT_STREAM();
   {

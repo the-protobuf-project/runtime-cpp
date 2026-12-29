@@ -56,23 +56,23 @@ TEST(StreamFlow, TheReplyStreamIsStoppedByTheCallersWindowToo) {
     if (in.step == Step::Start) out = r;
     return Status::Ok;
   }));
-  Result<Call> c = p.b.call(kCount, Interval{0}, 60000, [&id, &got](Incoming<Interval>& in) { id = in.call_id, ++got, in.keep(); }, [](Rpc) {}, p.now);
+  const Result<Call> c = p.b.call(kCount, Interval{0}, 60000, [&id, &got](Incoming<Interval>& in) { id = in.call_id, ++got, in.keep(); }, [](Rpc) {}, p.now);
   ASSERT_TRUE(c);
   p.Settle();
   ASSERT_TRUE(out.has_value());
   std::uint32_t sent = 0;
   for (; sent < 10; ++sent) {
     p.Settle();
-    if (!out->send(Interval{sent + 1}).ok()) break;
+    if (!out.value().send(Interval{sent + 1}).ok()) break;
   }
   EXPECT_EQ(sent, 4U);
   p.Settle();
   EXPECT_EQ(got, 4U);
-  EXPECT_ST(out->send(Interval{5}), WouldBlock);
+  EXPECT_ST(out.value().send(Interval{5}), WouldBlock);
   EXPECT_ST(p.b.consume(Side::Caller, id, 4, p.now), Ok);
   p.Settle();
   EXPECT_GE(ea.Count(Ev::CanSend), 1);
-  EXPECT_ST(out->send(Interval{5}), Ok);
+  EXPECT_ST(out.value().send(Interval{5}), Ok);
 }
 
 TEST(StreamFlow, AReplyItemTheCallerRefusesIsToldToTheHandlerAsFailed) {
@@ -88,7 +88,7 @@ TEST(StreamFlow, AReplyItemTheCallerRefusesIsToldToTheHandlerAsFailed) {
     if (in.step == Step::Failed) return seen = in.status, out.fail(in.status);  // the handler decides: it ends the call with that status
     return Status::Ok;
   }));
-  Result<Call> c = p.b.call(kCount, Interval{1}, 5000, [](Incoming<Interval>&) { return Status::NoHandler; },
+  const Result<Call> c = p.b.call(kCount, Interval{1}, 5000, [](Incoming<Interval>&) { return Status::NoHandler; },
                             [&end, &done](Rpc r) { end = r, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return done; }));
@@ -118,10 +118,10 @@ TEST(StreamFlow, ACancelOrALostSessionFreesTheSlots) {
   }
   EXPECT_EQ(starts, 6);
   EXPECT_EQ(ea.Count(Ev::CallCancelled), 6);
-  Result<RequestStreamCall<Interval>> open1 = p.b.call(kSum, 60000, [](const Outcome<Interval>&) {}, p.now);  // a handle that is dropped cancels its call
+  const Result<RequestStreamCall<Interval>> open1 = p.b.call(kSum, 60000, [](const Outcome<Interval>&) {}, p.now);  // a handle that is dropped cancels its call
   ASSERT_TRUE(open1);
   p.Settle();  // the channel carries one request at a time: the first is acknowledged before the second
-  Result<RequestStreamCall<Interval>> open2 = p.b.call(kSum, 60000, [](const Outcome<Interval>&) {}, p.now);
+  const Result<RequestStreamCall<Interval>> open2 = p.b.call(kSum, 60000, [](const Outcome<Interval>&) {}, p.now);
   ASSERT_TRUE(open2);
   p.Settle();
   EXPECT_EQ(starts, 8);  // both slots of the callee that serve the calls are in use
@@ -130,7 +130,7 @@ TEST(StreamFlow, ACancelOrALostSessionFreesTheSlots) {
   p.pb.up = true;
   ASSERT_TRUE(RunUntil(p, [&] { return p.a.state() == State::Open && p.b.state() == State::Open; }));
   EXPECT_GE(ea.Count(Ev::Lost), 1);
-  Result<RequestStreamCall<Interval>> again = p.b.call(kSum, 60000, [](const Outcome<Interval>&) {}, p.now);
+  const Result<RequestStreamCall<Interval>> again = p.b.call(kSum, 60000, [](const Outcome<Interval>&) {}, p.now);
   EXPECT_TRUE(again);
   p.Settle();
   EXPECT_EQ(starts, 9);
@@ -155,7 +155,7 @@ TEST(StreamFlow, ABadItemOrARequestWithAPayloadFailsTheCallWithInvalidArgument) 
   EXPECT_TRUE(out.status == Rpc::InvalidArgument);  // the item was answered MALFORMED
   EXPECT_EQ(items, 0);
   constexpr Method<Interval, Interval> unary{.id = 32, .channel = 1};  // the same id, called as if it were unary: the REQUEST has a payload
-  Result<Call> d = p.b.call(unary, Interval{1}, 5000, [&plain](const Outcome<Interval>& o) { plain = o; }, p.now);
+  const Result<Call> d = p.b.call(unary, Interval{1}, 5000, [&plain](const Outcome<Interval>& o) { plain = o; }, p.now);
   ASSERT_TRUE(d);
   p.Settle();
   EXPECT_TRUE(plain.status == Rpc::InvalidArgument);

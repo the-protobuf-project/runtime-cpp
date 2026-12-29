@@ -138,8 +138,7 @@ void RtRun::Handle(int s, const std::string& line) {
     else ledger_.Fail("peer %c refused the command with tag %llu with result %d", name, static_cast<unsigned long long>(tag), rc);
     if (kind != 'b') ledger_.OnResult(static_cast<std::uint32_t>(tag) >> 16U, static_cast<std::uint32_t>(tag) & 0xFFFFU, rc, nullptr, 0);
   } else if (c == "done" || c == "result") {
-    if (!tagged) sink_.OnEvent(s, w, nullptr);  // the sink fails the ledger for a line that does not parse
-    else if (End(s, static_cast<std::uint32_t>(tag), c.c_str())) sink_.OnEvent(s, w, nullptr);
+    if (!tagged || End(s, static_cast<std::uint32_t>(tag), c.c_str())) sink_.OnEvent(s, w, nullptr);  // the sink fails the ledger for a line that does not parse
   } else if (c == "request") {
     if (tagged && !served_.insert({s, sink_.session(s), static_cast<std::uint32_t>(tag)}).second) {
       ledger_.Fail("peer %c: the handler ran twice for call id %llu in one session", name, static_cast<unsigned long long>(tag));

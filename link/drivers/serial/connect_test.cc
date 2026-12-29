@@ -4,6 +4,7 @@
 #include <termios.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdint>
 #include <cstring>
@@ -29,8 +30,8 @@ tpp_link_config Cfg(std::uint32_t required = 0) {
 }
 
 bool IsZero(const tpp_link_conn& c) {
-  static const tpp_link_conn zero = {};
-  return std::memcmp(&c, &zero, sizeof c) == 0;
+  const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
+  return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
 // The descriptor of an open conn.
@@ -39,7 +40,7 @@ int Fd(tpp_link_conn& c) { return reinterpret_cast<tpp_host_pty*>(c.slot.bytes)-
 // A pty: the master side, kept open by the driver of this test, and the path of the device that a peer opens.
 struct Line {
   Line() {
-    tpp_host_pty_config c = {0, tx, sizeof tx};
+    const tpp_host_pty_config c = {0, tx, sizeof tx};
     EXPECT_EQ(tpp_host_pty_open_master(&master, &c, path, sizeof path), TPP_LINK_OK);
   }
   ~Line() { tpp_host_pty_close(&master); }
@@ -68,7 +69,7 @@ TEST(SerialConnect, ConnectOwnsTheDeviceAndClosingTheConnClosesIt) {
 }
 
 TEST(SerialConnect, UseLeavesTheCallersDescriptorOpenAndItsModesAlone) {
-  Line line;
+  const Line line;
   const tpp_link_config c = Cfg();
   Block m(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
@@ -81,7 +82,8 @@ TEST(SerialConnect, UseLeavesTheCallersDescriptorOpenAndItsModesAlone) {
   EXPECT_TRUE(IsZero(conn));
   EXPECT_TRUE(IsOpen(line.master.fd));
   ASSERT_EQ(tcgetattr(line.master.fd, &after), 0);
-  EXPECT_EQ(std::memcmp(&before, &after, sizeof before), 0);
+  const auto* was = reinterpret_cast<const std::uint8_t*>(&before);
+  EXPECT_TRUE(std::equal(was, was + sizeof before, reinterpret_cast<const std::uint8_t*>(&after)));
   EXPECT_EQ(write(line.master.fd, "x", 1), 1);  // still the caller's, still usable
 }
 
@@ -120,7 +122,7 @@ TEST(SerialConnect, EveryRefusalNamesItsCodeAndLeavesNothingOpen) {
   int os_error = 0;
   tpp_link_serial_options o = {TPP_LINK_HEAD(tpp_link_serial_options), .missing = &missing, .os_error = &os_error};
   const int before = OpenDescriptors();
-  auto refuse = [&](std::int32_t want, const char* path, const tpp_link_config& cfg, std::uint32_t len, std::uint32_t miss) {
+  const auto refuse = [&](std::int32_t want, const char* path, const tpp_link_config& cfg, std::uint32_t len, std::uint32_t miss) {
     std::memset(&conn, 0xA5, sizeof conn);
     missing = 77;
     EXPECT_EQ(tpp_link_serial_connect(&conn, path, &o, &cfg, m.data(), len), want) << (path != nullptr ? path : "null");
@@ -148,7 +150,7 @@ TEST(SerialConnect, EveryRefusalNamesItsCodeAndLeavesNothingOpen) {
 }
 
 TEST(SerialConnect, UseRefusesWhatIsNotANonBlockingTty) {
-  Line line;
+  const Line line;
   const tpp_link_config c = Cfg();
   Block m(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn;

@@ -100,7 +100,7 @@ struct End {
 }  // namespace
 
 int main(int argc, char**) {  // any argument: skip call Y, to show that X alone is cancelled normally
-  std::vector<std::uint8_t> ab(TPP_HOST_QUEUE_MEM(64, 244)), ba(ab.size());
+  std::vector<std::uint8_t> ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(64, 244))), ba(ab.size());
   tpp_host_pair pair = {};
   tpp_host_pair_config pc = {};
   pc.mtu = 244;

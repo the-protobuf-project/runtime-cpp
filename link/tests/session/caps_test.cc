@@ -49,6 +49,7 @@ TEST_P(Caps, BitTrailerAndAckTimeoutFollowTheFacts) {
   EXPECT_EQ(tpp_link_next_deadline(r.l()), 1000U + f.ack_timeout);
 }
 
+// NOLINTNEXTLINE(misc-const-correctness): a variable inside the macro
 INSTANTIATE_TEST_SUITE_P(Facts, Caps,
                          ::testing::Values(Facts{kB | kI | kO | kR, 1, false, 2000},  // BLE: both RELIABLE
                                            Facts{kB | kO | kR, 1, true, 2000},        // no integrity: CRC, still reliable and ordered

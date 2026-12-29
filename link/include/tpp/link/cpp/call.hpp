@@ -65,7 +65,7 @@ class Call {
   /** The handle of call id in slot. */
   Call(LinkBase* l, Pending* slot, std::uint32_t id) : l_(l), slot_(slot), id_(id) {}
   /** Ends an open call with tpp_link_cancel at the time of the link's latest entry point; the destructor and move assignment use it. */
-  Status end(bool report) { return pending() ? end(report, l_->now_) : Status(Status::NotFound); }
+  Status end(bool report) { return l_ != nullptr && pending() ? end(report, l_->now_) : Status(Status::NotFound); }
   /** Ends the open call at time now. With report false the done callback is dropped first, so the C core's on_result finds none to run. */
   Status end(bool report, std::uint64_t now) {
     LinkBase* l = l_;

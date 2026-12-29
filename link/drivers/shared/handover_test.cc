@@ -143,6 +143,7 @@ TEST(Handover, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer) {
   Queue queue(16, sizeof(Rec));
   std::atomic<bool> go{false};
   std::vector<std::thread> threads;
+  threads.reserve(kProducers);
   for (std::uint32_t p = 0; p < kProducers; ++p) {
     threads.emplace_back([&, p] {
       while (!go.load()) std::this_thread::yield();

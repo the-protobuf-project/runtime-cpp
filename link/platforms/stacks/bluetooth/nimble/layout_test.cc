@@ -11,11 +11,11 @@ namespace {
 TEST(NimbleLayout, NotifiedMapsTheCodesOfNimble) {
   // The numbers are those of host/ble_hs.h: EAGAIN 1, ENOMEM 6, EBUSY 15, ENOMEM_EVT 20, ESTALLED 31.
   EXPECT_EQ(tpp_nimble_notified(0), TPP_LINK_OK);
-  for (int no_buffer : {1, 6, 15, 20, 31}) {
+  for (const int no_buffer : {1, 6, 15, 20, 31}) {
     EXPECT_EQ(tpp_nimble_notified(no_buffer), TPP_LINK_E_WOULD_BLOCK);
   }
   // Everything else is a failure: EALREADY 2, EINVAL 3, ENOTCONN 7, EAPP 9, EREJECT 16, ETIMEOUT 13, an ATT error (0x100 + 0x0F), an HCI error (0x200 + 0x0D), a negative.
-  for (int failure : {2, 3, 7, 9, 13, 16, 0x10F, 0x20D, -1}) {
+  for (const int failure : {2, 3, 7, 9, 13, 16, 0x10F, 0x20D, -1}) {
     EXPECT_EQ(tpp_nimble_notified(failure), TPP_LINK_E_IO);
   }
 }
@@ -38,7 +38,7 @@ TEST(NimbleLayout, ReasonNamesTheCodesOfADisconnect) {
   EXPECT_STREQ(tpp_nimble_reason_name(0x23D), "mic failure");                // 0x3D
   EXPECT_STREQ(tpp_nimble_reason_name(0x23E), "failed to establish");        // 0x3E, the 0x3e of the first run's "Reattempt advertising"
   // Not an HCI code of the table, a host code (ETIMEOUT 13), an ATT code (0x100 + 0x0F), and values outside every range.
-  for (int other : {0x201, 13, 0x10F, 0x300, 0x2FF, 1, -1}) {
+  for (const int other : {0x201, 13, 0x10F, 0x300, 0x2FF, 1, -1}) {
     EXPECT_STREQ(tpp_nimble_reason_name(other), "other");
   }
 }

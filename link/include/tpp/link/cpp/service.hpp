@@ -32,7 +32,7 @@ concept LinkHandle = requires(const H& h) {
 
 /** The deadline of a call in milliseconds for the C core: a negative one is 0, and one above 32 bits is cut to it. */
 constexpr std::uint32_t deadline_ms(std::chrono::milliseconds d) {
-  return d.count() < 0 ? 0u : d.count() > 0xFFFFFFFFll ? 0xFFFFFFFFu : static_cast<std::uint32_t>(d.count());
+  return d.count() < 0 ? 0u : d.count() > 0xFFFFFFFFLL ? 0xFFFFFFFFu : static_cast<std::uint32_t>(d.count());
 }
 
 /**

@@ -10,7 +10,7 @@ TEST_F(Rig, FaultsAreLostWithTheirReason) {
   Bytes b(16);
   b.resize(static_cast<size_t>(tpp_mqtt_peer_enc_puback(b.data(), 16, 77, 0, 0)));
   Send(b);  // a PUBACK for nothing
-  tpp_mqtt_event ev = Next();
+  const tpp_mqtt_event ev = Next();
   ASSERT_EQ(ev.kind, static_cast<uint32_t>(TPP_MQTT_EV_LOST));
   EXPECT_EQ(ev.reason, 0x82u);
   b = Read();  // and the client said so

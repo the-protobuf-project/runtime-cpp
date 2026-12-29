@@ -25,7 +25,7 @@ struct SecOptions {
 };
 
 /// Takes the option at argv[i] (and its value) when it is one of the protection options; false when it is not or its value is bad.
-bool SecOption(int argc, char** argv, int* i, SecOptions* o) {
+bool SecOption(int argc, char* const* argv, int* i, SecOptions* o) {
   const char* a = argv[*i];
   if (std::strcmp(a, "--wrong-key") == 0) return o->wrong = true;
   if (*i + 1 >= argc) return false;
@@ -39,7 +39,7 @@ bool SecOption(int argc, char** argv, int* i, SecOptions* o) {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   for (int i = 1; i < argc; ++i) {
     if (std::strcmp(argv[i], "--udp") == 0 || std::strcmp(argv[i], "--can-udp") == 0) return tpp_interop::RunUdpPeer(argc, argv);
   }

@@ -1,5 +1,5 @@
 // The C factories over the fake stack: what connect starts and owns, what use borrows, and every refusal.
-#include <cstring>
+#include <algorithm>
 
 #include "link/drivers/bluetooth/test/rig.h"
 #include "link/tests/support/host.h"
@@ -7,13 +7,12 @@
 namespace {
 
 using bttest::Rig;
-using bttest::Unit;
 
 class Factory : public bttest::BtTest {};
 
 bool IsZero(const tpp_link_conn& c) {
-  static const tpp_link_conn zero = {};
-  return std::memcmp(&c, &zero, sizeof c) == 0;
+  const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
+  return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
 TEST_F(Factory, ConnectRegistersBindsAndStartsTheStackUnderTheName) {

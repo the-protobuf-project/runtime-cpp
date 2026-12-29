@@ -5,7 +5,7 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
+namespace {
 TEST(Ping, MyPingIsAnAcknowledgedMessageOnChannelZero) {
   Rig r;
   r.Open();
@@ -129,5 +129,5 @@ TEST(Ping, MyCloseIsBestEffortAndIsTheOnlyThingSentAfterIt) {
   EXPECT_EQ(r.Tx(), "-");
   EXPECT_EQ(r.Events(TPP_LINK_EV_LOST), 0U);  // a local close raises no SESSION_LOST
 }
-
+}  // namespace
 }  // namespace tpp_test

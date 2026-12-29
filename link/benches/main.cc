@@ -7,7 +7,7 @@
 #include "link/benches/bench.h"
 #include "link/benches/flags.h"
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   std::uint32_t messages = 20000;
   for (int i = 1; i < argc; i += 2) {
     if (i + 1 >= argc || std::strcmp(argv[i], "--messages") != 0) {

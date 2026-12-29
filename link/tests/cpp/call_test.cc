@@ -50,7 +50,7 @@ TEST(Call, AReplyCanBeKeptAndSentLater) {
     s.kept.push_back(reply);
     return Status::Ok;
   });
-  Result<Call> c = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
+  const Result<Call> c = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
   ASSERT_TRUE(c);
   p.Run(20);
   EXPECT_TRUE(s.outcomes.empty());
@@ -70,7 +70,7 @@ TEST(Call, AFailureStatusIsTheOutcome) {
     (void)reply.fail(Rpc::FailedPrecondition);
     return Status::Ok;
   });
-  Result<Call> c = p.b.call(kSet, Interval{1}, 500, Hooks{&s}, p.now);
+  const Result<Call> c = p.b.call(kSet, Interval{1}, 500, Hooks{&s}, p.now);
   p.Settle();
   ASSERT_EQ(s.outcomes.size(), 1U);
   EXPECT_TRUE(s.outcomes[0].status == Rpc::FailedPrecondition);
@@ -82,7 +82,7 @@ TEST(Call, TheDeadlinePassesAndTheCalleeIsTold) {
   ASSERT_TRUE(p.Open());
   p.a.on_event([&s](const Event& e) { s.events.push_back(e); });
   p.a.serve(kSet, [](const Interval&, Reply<Interval>) -> Status { return Status::Ok; });  // never answers
-  Result<Call> c = p.b.call(kSet, Interval{1}, 100, Hooks{&s}, p.now);
+  const Result<Call> c = p.b.call(kSet, Interval{1}, 100, Hooks{&s}, p.now);
   ASSERT_TRUE(c);
   p.Run(50);
   EXPECT_TRUE(s.outcomes.empty());
@@ -98,7 +98,7 @@ TEST(Call, ACallNobodyServesIsUnimplementedAndAReplyThatDoesNotDecodeIsInternal)
   Pair<> p;
   Seen s;
   ASSERT_TRUE(p.Open());
-  Result<Call> c = p.b.call(kSet, Interval{1}, 500, Hooks{&s}, p.now);
+  const Result<Call> c = p.b.call(kSet, Interval{1}, 500, Hooks{&s}, p.now);
   p.Settle();
   ASSERT_EQ(s.outcomes.size(), 1U);
   EXPECT_TRUE(s.outcomes[0].status == Rpc::Unimplemented);
@@ -110,7 +110,7 @@ TEST(Call, ACallNobodyServesIsUnimplementedAndAReplyThatDoesNotDecodeIsInternal)
     return reply.ok(b) ? Status::Ok : Status::Busy;
   });
   std::vector<Rpc> got;
-  Result<Call> d = p.b.call(expects, Interval{1}, 500, [&got](const Outcome<Reading>& o) { got.push_back(o.status); }, p.now);
+  const Result<Call> d = p.b.call(expects, Interval{1}, 500, [&got](const Outcome<Reading>& o) { got.push_back(o.status); }, p.now);
   ASSERT_TRUE(d);
   p.Settle();
   ASSERT_EQ(got.size(), 1U);
@@ -125,17 +125,17 @@ TEST(Call, TheTableOfCallsIsFull) {
   p.a.serve(m1, [](const Interval&, Reply<Interval>) -> Status { return Status::Ok; });
   p.a.serve(kSet, [](const Interval&, Reply<Interval>) -> Status { return Status::Ok; });
   Result<Call> c1 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);
-  Result<Call> c2 = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
+  const Result<Call> c2 = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
   ASSERT_TRUE(c1 && c2);
-  Result<Call> c3 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // channel 1 holds an acknowledged message in flight
+  const Result<Call> c3 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // channel 1 holds an acknowledged message in flight
   EXPECT_FALSE(c3);
   EXPECT_ST(c3.status(), WouldBlock);
   p.Settle();
-  Result<Call> c4 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // nothing in flight, but both table entries are open
+  const Result<Call> c4 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // nothing in flight, but both table entries are open
   EXPECT_ST(c4.status(), WouldBlock);
   EXPECT_ST(c1.value().cancel(p.now), Ok);
   p.Settle();
-  Result<Call> c5 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // an entry is free again
+  const Result<Call> c5 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // an entry is free again
   EXPECT_TRUE(c5);
 }
 

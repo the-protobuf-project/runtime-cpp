@@ -7,9 +7,9 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
+namespace {
 // 20 payload bytes: two fragments at 20-byte packets, the first with 14 of them.
-static Bytes Twenty() {
+Bytes Twenty() {
   Bytes b;
   for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);
   return b;
@@ -89,7 +89,7 @@ TEST(Timer, AnAdvancingProgressAckRestartsTheTimerAndTheRetransmissionStartsAtTh
   Rig r(c);
   r.Open();
   (void)r.Publish(1, 32, Twenty(), true);
-  const std::string first = r.Tx();
+  (void)r.Tx();
   const std::string second = r.Tx();
   EXPECT_EQ(second, "1310000E" "0E0F10111213");
   r.now = 1300;
@@ -195,5 +195,5 @@ TEST(Timer, TheSessionLossReportsTheMessageInFlight) {
   EXPECT_EQ(r.results[0].status, static_cast<std::uint32_t>(TPP_LINK_STATUS_UNAVAILABLE));
   EXPECT_EQ(r.Publish(1, 32, Bytes{0x01}, true), TPP_LINK_E_NOT_OPEN);
 }
-
+}  // namespace
 }  // namespace tpp_test

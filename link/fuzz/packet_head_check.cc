@@ -33,6 +33,7 @@ void CheckKind(u32 kind, const Bytes& body) {
   TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_REPLY || h.status == 0);
   TPP_FUZZ_CHECK((kind != TPP_LINK_KIND_CANCEL && kind != TPP_LINK_KIND_END && kind != TPP_LINK_KIND_GRANT && kind != TPP_LINK_KIND_RGRANT) || h.size == len);  // no payload
   TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_GRANT || kind == TPP_LINK_KIND_RGRANT || h.limit == 0);
+  TPP_FUZZ_CHECK(data != nullptr);  // a header was read from it
   tpp_link_pkt p = {};
   p.body = data + h.size;
   p.body_len = len - h.size;

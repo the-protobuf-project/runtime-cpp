@@ -49,7 +49,7 @@ static inline int32_t tpp_link_publish_msg(tpp_link *l, uint32_t channel, uint32
         return TPP_LINK_E_BUFFER_TOO_SMALL;
     }
     {
-        tpp_link_publish_args a = {TPP_LINK_HEAD(tpp_link_publish_args), .payload = scratch, .user = NULL, .on_result = NULL,
+        const tpp_link_publish_args a = {TPP_LINK_HEAD(tpp_link_publish_args), .payload = scratch, .user = NULL, .on_result = NULL,
                                      .channel = channel, .id = id, .flags = flags, .payload_len = len};
         return tpp_link_publish(l, &a, now_ms);
     }
@@ -76,7 +76,7 @@ static inline int32_t tpp_link_call_msg(tpp_link *l, uint32_t channel, uint32_t 
         return TPP_LINK_E_BUFFER_TOO_SMALL;
     }
     {
-        tpp_link_call_args a = {TPP_LINK_HEAD(tpp_link_call_args), .payload = scratch, .user = user, .on_result = on_result,
+        const tpp_link_call_args a = {TPP_LINK_HEAD(tpp_link_call_args), .payload = scratch, .user = user, .on_result = on_result,
                                   .channel = channel, .id = id, .deadline_ms = deadline_ms, .payload_len = len};
         return tpp_link_call(l, &a, call_id, now_ms);
     }

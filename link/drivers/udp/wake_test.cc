@@ -78,7 +78,10 @@ TEST(UdpWake, ThroughTheCFunctionsAndAWakeThatDoesNotHideADatagram) {
   ASSERT_NE(conn.hooks, nullptr);
   EXPECT_NE(conn.hooks->wake, nullptr);
   EXPECT_EQ(tpp_link_conn_wake(&conn), TPP_LINK_OK);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+    EXPECT_LT(ms, 500U);
+  }
   tpp_link_conn_close(&conn);
   EXPECT_EQ(tpp_link_conn_wake(&conn), TPP_LINK_E_INVALID_ARGUMENT);  // closed: the conn is empty
 }
@@ -87,7 +90,10 @@ TEST(UdpWake, WithoutASignalWakeIsUnsupportedAndWaitIsAsBefore) {
   Rig r;
   r.Open(false);
   EXPECT_EQ(r.conn.wake().value(), static_cast<std::int32_t>(Status::Unsupported));
-  EXPECT_GE(Took([&] { EXPECT_EQ(r.conn.wait(tpp_os_now_ms() + 120), Status::Ok); }), 110U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(r.conn.wait(tpp_os_now_ms() + 120), Status::Ok); });
+    EXPECT_GE(ms, 110U);
+  }
   r.conn.close();
   EXPECT_EQ(r.conn.wake(), Status::BadState);
 }
@@ -103,7 +109,10 @@ TEST(UdpWake, OptionsOfTheOlderSizeAreTakenWithNoSignalAndSmallerOnesAreRefused)
   o.struct_size = TPP_LINK_UDP_OPTIONS_SIZE_1_2;
   ASSERT_EQ(tpp_link_udp_connect(&conn, r.to.c_str(), &o, &c, m.data(), m.size()), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_conn_wake(&conn), TPP_LINK_E_UNSUPPORTED);
-  EXPECT_GE(Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 120), TPP_LINK_OK); }), 110U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 120), TPP_LINK_OK); });
+    EXPECT_GE(ms, 110U);
+  }
   tpp_link_conn_close(&conn);
   o.struct_size = TPP_LINK_UDP_OPTIONS_SIZE_1_2 - 1;
   EXPECT_EQ(tpp_link_udp_connect(&conn, r.to.c_str(), &o, &c, m.data(), m.size()), TPP_LINK_E_ABI_MISMATCH);

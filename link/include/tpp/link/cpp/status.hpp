@@ -20,7 +20,7 @@ namespace tpp::link {
 class Status {
  public:
   /** The codes; the values are those of TPP_LINK_OK and TPP_LINK_E_*. */
-  enum Code : std::int32_t {
+  enum Code : std::int32_t {  // NOLINT(performance-enum-size): the width of the C ABI
     Ok = TPP_LINK_OK,                                  ///< Done (as a handler result: accepted).
     WouldBlock = TPP_LINK_E_WOULD_BLOCK,               ///< No free slot or entry, or an acknowledged message in flight; retry after Ev::CanSend.
     InvalidArgument = TPP_LINK_E_INVALID_ARGUMENT,     ///< Bad length, channel, flag, deadline or limits.
@@ -41,7 +41,7 @@ class Status {
   /** Ok. */
   constexpr Status() = default;
   /** From a code; implicit, so that a handler can return Status::Busy. */
-  constexpr Status(Code c) : v_(c) {}
+  constexpr Status(Code c) : v_(c) {}  // NOLINT(misc-explicit-constructor): implicit on purpose
   /** From the int32_t of a C call; any value is kept as it is. */
   static constexpr Status from_c(std::int32_t rc) { return Status(rc, 0); }
   /** True when the call did its job. */
@@ -82,7 +82,7 @@ class Status {
 };
 
 /** The final status of a call or an acknowledged publish (TPP_LINK_STATUS_*; a callee's own reply may carry any value 0..16). */
-enum class Rpc : std::uint32_t {
+enum class Rpc : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
   Ok = 0,                                                       ///< Accepted, or replied with status 0.
   Cancelled = TPP_LINK_STATUS_CANCELLED,                        ///< The caller cancelled.
   Unknown = TPP_LINK_STATUS_UNKNOWN,                            ///< A reply carried a reserved status.
@@ -102,11 +102,11 @@ class Result {
 
  public:
   /** Holds v. */
-  constexpr Result(T v) : v_(std::move(v)) {}
+  constexpr Result(T v) : v_(std::move(v)) {}  // NOLINT(misc-explicit-constructor): implicit on purpose
   /** Holds an error; an Ok status is stored as InvalidArgument, since there is no value. */
-  constexpr Result(Status err) : s_(err.ok() ? Status(Status::InvalidArgument) : err) {}
+  constexpr Result(Status err) : s_(err.ok() ? Status(Status::InvalidArgument) : err) {}  // NOLINT(misc-explicit-constructor): implicit on purpose
   /** Holds an error given as a code (an exact match, so that a code never converts to an integral T). */
-  constexpr Result(Status::Code c) : Result(Status(c)) {}
+  constexpr Result(Status::Code c) : Result(Status(c)) {}  // NOLINT(misc-explicit-constructor): implicit on purpose
   /** True when a value is held. */
   explicit constexpr operator bool() const { return s_.ok(); }
   /** True when a value is held. */

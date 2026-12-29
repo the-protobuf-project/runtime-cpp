@@ -79,7 +79,7 @@ TEST(CanUdpPort, FramesBothWaysAndTheSentEventAtTheWrite) {
 
 TEST(CanUdpPort, AFrameThatTheFormatLacksIsUnsupported) {
   Pair p;
-  tpp_can_frame f = Frame(0x100, 0, Bytes(12, 1));  // 12 bytes without FD
+  const tpp_can_frame f = Frame(0x100, 0, Bytes(12, 1));  // 12 bytes without FD
   EXPECT_EQ(tpp_can_write(&p.a, &f, 1), TPP_LINK_E_UNSUPPORTED);
   tpp_can_event e;
   EXPECT_EQ(tpp_can_next(&p.a, &e), 0) << "no SENT event for a frame that was refused";

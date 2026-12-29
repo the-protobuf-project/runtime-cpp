@@ -47,7 +47,7 @@ int main() {
   Rpc end = Rpc::Unknown;
   bool done = false;
   // The item handler runs for each reply item; the layer consumes it when the handler returns, which lets the device send the next ones.
-  Result<Call> call = app->call(
+  const Result<Call> call = app->call(
       kCount, Number{50}, 5000, [&received, &in_order](Incoming<Number>& in) { in_order += in.value->value == ++received ? 1 : 0; },
       [&end, &done](Rpc r) { end = r, done = true; }, now);
   if (!call) return 1;

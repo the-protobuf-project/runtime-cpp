@@ -21,7 +21,7 @@ TEST(StreamEdges, TheSlotTableTakesFindsAndReleases) {
   EXPECT_TRUE(t.take(true, 1) == nullptr);  // nothing bound: no slot
   t.bind(mem.data(), 2);
   ASSERT_EQ(t.size(), 2U);
-  StreamSlot* callee = t.take(true, 7);
+  const StreamSlot* callee = t.take(true, 7);
   StreamSlot* caller = t.take(false, 0);  // a caller slot waits for the id of its call
   ASSERT_TRUE(callee != nullptr && caller != nullptr && callee != caller);
   EXPECT_TRUE(t.take(true, 8) == nullptr);  // both used
@@ -66,7 +66,7 @@ TEST(StreamEdges, ACallToAPeerWithoutAWindowIsRefusedBeforeTheRequest) {
   EXPECT_ST(p.a.call(kEcho, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now).status(), Unsupported);
   p.Settle();
   EXPECT_EQ(p.pa.sent, before);  // nothing was sent, and no call stays open
-  Result<Call> plain = p.a.call(Method<Interval, Interval>{.id = 35, .channel = 1}, Interval{1}, 500, [](const Outcome<Interval>&) {}, p.now);
+  const Result<Call> plain = p.a.call(Method<Interval, Interval>{.id = 35, .channel = 1}, Interval{1}, 500, [](const Outcome<Interval>&) {}, p.now);
   EXPECT_TRUE(plain);  // an ordinary call is not refused
 }
 

@@ -15,7 +15,7 @@ Connection Open(Store& s, memory::End end, const Config& config = MakeConfig()) 
 TEST(ServiceRefusals, ASecondUseOfAServiceFailsAndTheFirstKeepsWorking) {
   memory::Wire<244> wire;
   Store a;
-  Connection conn = Open(a, wire.a());
+  const Connection conn = Open(a, wire.a());
   ASSERT_TRUE(conn.open());
   const auto first = tl::Thermometer::Use(conn, tl::Thermometer::Codecs{});
   const auto second = tl::Thermometer::Use(*conn, tl::Thermometer::Codecs{});  // the other overload: a LinkBase&
@@ -85,7 +85,7 @@ TEST(ServiceRefusals, AHandlerTableThatIsTooSmallShowsInStatus) {
 TEST(ServiceRefusals, AClosedConnectionIsBadState) {
   memory::Wire<244> wire;
   Store a;
-  Connection conn = Open(a, wire.a());
+  const Connection conn = Open(a, wire.a());
   ASSERT_TRUE(conn.open());
   conn.close();
   const auto t = tl::Thermometer::Use(conn, tl::Thermometer::Codecs{});

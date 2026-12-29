@@ -38,7 +38,7 @@ class BtPump : public bttest::BtTest {
     Storage<kLimits> storage;
     auto made = bluetooth::Connect(storage, memory, "pump-test", kConfig);
     EXPECT_TRUE(made);
-    Connection c = made.value();
+    const Connection c = made.value();
     Arrive();
     tpp_link_conn& raw = storage.conn();
     tpp_link_conn_hooks hooks = *raw.hooks;
@@ -52,7 +52,7 @@ class BtPump : public bttest::BtTest {
     (void)c.pump(1001);
     const int calls = g_calls;
     tpp_bt_binding* b = nullptr;
-    std::memcpy(&b, raw.slot.bytes, sizeof b);  // the slot keeps a pointer to the binding
+    std::memcpy(static_cast<void*>(&b), raw.slot.bytes, sizeof(tpp_bt_binding*));  // the slot keeps a pointer to the binding
     *held = b->pend != 0u;
     g_at = 0;
     c.close();

@@ -32,36 +32,36 @@
 /** Done (as a callback result: accepted). */
 #define TPP_LINK_OK 0
 /** No free slot or entry, or an acknowledged message already in flight; retry after TPP_LINK_EV_CAN_SEND. */
-#define TPP_LINK_E_WOULD_BLOCK -1
+#define TPP_LINK_E_WOULD_BLOCK (-1)
 /** Null, bad length, bad channel, unknown flag, deadline out of range. */
-#define TPP_LINK_E_INVALID_ARGUMENT -2
+#define TPP_LINK_E_INVALID_ARGUMENT (-2)
 /** The init memory, or the poll_send buffer, is smaller than needed. */
-#define TPP_LINK_E_BUFFER_TOO_SMALL -3
+#define TPP_LINK_E_BUFFER_TOO_SMALL (-3)
 /** struct_size too small or another major version. */
-#define TPP_LINK_E_ABI_MISMATCH -4
+#define TPP_LINK_E_ABI_MISMATCH (-4)
 /** Not allowed now: called inside a callback, or wrong state. */
-#define TPP_LINK_E_BAD_STATE -5
+#define TPP_LINK_E_BAD_STATE (-5)
 /** The session is not OPEN (channel 0 needs only ESTABLISHED). */
-#define TPP_LINK_E_NOT_OPEN -6
+#define TPP_LINK_E_NOT_OPEN (-6)
 /** Id not usable: above the agreed count, reserved, retired, or the names differ. */
-#define TPP_LINK_E_UNKNOWN_ID -7
+#define TPP_LINK_E_UNKNOWN_ID (-7)
 /** Payload above the peer's max_message or the own slot size. */
-#define TPP_LINK_E_TOO_LARGE -8
+#define TPP_LINK_E_TOO_LARGE (-8)
 /** No codec in common with the peer (a message with a non-empty payload only). */
-#define TPP_LINK_E_NO_CODEC -9
+#define TPP_LINK_E_NO_CODEC (-9)
 /** No such call (never issued, finished, cancelled, expired, already answered, or the session was lost). */
-#define TPP_LINK_E_NOT_FOUND -10
+#define TPP_LINK_E_NOT_FOUND (-10)
 /** As a handler result: refused now; the peer may send it again. */
-#define TPP_LINK_E_BUSY -11
+#define TPP_LINK_E_BUSY (-11)
 /** As a handler result: nobody handles this id. */
-#define TPP_LINK_E_NO_HANDLER -12
+#define TPP_LINK_E_NO_HANDLER (-12)
 /**
  * As a handler result: kind or feature not supported. From a driver factory (link/drivers/conn): the transport lacks a fact
  * the configuration needs, or cannot carry the unit size asked for; the missing TPP_LINK_T_* bits go where the options say.
  */
-#define TPP_LINK_E_UNSUPPORTED -13
+#define TPP_LINK_E_UNSUPPORTED (-13)
 /** From a driver factory (link/drivers/conn): the operating system refused to open the transport; the driver keeps errno. */
-#define TPP_LINK_E_IO -14
+#define TPP_LINK_E_IO (-14)
 
 /* ---- constants ---- */
 /** Transport fact: units arrive whole or not at all. */

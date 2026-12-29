@@ -2,6 +2,7 @@
 #ifndef TPP_TESTS_VEC_STEP_SPEC_H_
 #define TPP_TESTS_VEC_STEP_SPEC_H_
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -10,7 +11,7 @@
 namespace linkvec {
 
 /** The kind of a value: decimal up to 32 or 64 bits, 8 hex digits, bytes, 0 or 1, a name checked later, bytes or ERROR. */
-enum class Ty { kNone, kDec32, kDec64, kHex32, kBytes, kBit, kName, kBytesOrError };
+enum class Ty : std::uint8_t { kNone, kDec32, kDec64, kHex32, kBytes, kBit, kName, kBytesOrError };
 
 /** One key=value argument of a verb. */
 struct KeySpec {

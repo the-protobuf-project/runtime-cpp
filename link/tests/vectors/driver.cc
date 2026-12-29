@@ -80,7 +80,7 @@ int Report(const std::string& path, const std::vector<Outcome>& outcomes, std::F
   return Summary(path, static_cast<int>(outcomes.size()), failed, out);
 }
 
-int RunMain(int argc, char** argv, const FrameApi& frame) {
+int RunMain(int argc, char* const* argv, const FrameApi& frame) {
   if (argc < 2 || argc > 3) {
     std::fprintf(stderr, "usage: linkvec_run FILE [CASE]\n");
     return 2;

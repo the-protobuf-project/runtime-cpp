@@ -144,7 +144,7 @@ TEST(Examples, X1AndX5OnASerialLink) {
   const Bytes payload = Hex("08 CC 21 10 90 1C");
   const Bytes packet = BuildData(Data(0, 1, 0, 7, payload), &h);
   EXPECT_EQ(SerialFrame(0xA1B2C3D4u, 0x11223344u, packet), Hex("0F 10 10 07 20 08 CC 21 10 90 1C 21 D1 C6 21 00"));
-  tpp_link_pkt hello = HelloA();
+  const tpp_link_pkt hello = HelloA();
   EXPECT_EQ(SerialFrame(0, 0, BuildHello(hello)), Hex("01 06 11 44 33 22 11 01 01 01 02 F4 01 05 04 08 01 03 05 98 F3 EF 3C 00"));
 }
 

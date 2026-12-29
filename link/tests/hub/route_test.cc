@@ -31,9 +31,9 @@ TEST(HubRoute, TheFirstAnswerOtherThanUnknownIdWinsAndTheRestAreNotAsked) {
   a.model.answer = TPP_LINK_E_NO_HANDLER;  // it owns the id and does not receive it: that answer wins
   b.model.answer = TPP_LINK_OK;
   rig.Fill({&c, &a, &b});
-  tpp_link_message m = Msg(32);
+  const tpp_link_message m = Msg(32);
   EXPECT_EQ(rig.cfg.on_message(rig.cfg.user, &m), TPP_LINK_E_NO_HANDLER);
-  tpp_link_request r = Req(33);
+  const tpp_link_request r = Req(33);
   EXPECT_EQ(rig.cfg.on_request(rig.cfg.user, &r), TPP_LINK_E_NO_HANDLER);
   EXPECT_EQ(c.model.asked.size(), 2U);  // c was asked first and said UNKNOWN_ID
   EXPECT_EQ(a.model.got.size(), 2U);
@@ -46,9 +46,9 @@ TEST(HubRoute, AnIdNoServiceTakesIsUnknownIdAndEveryServiceWasAskedOnce) {
   a.model.messages = {32};
   b.model.messages = {34};
   rig.Fill({&a, &b});
-  tpp_link_message m = Msg(37);
+  const tpp_link_message m = Msg(37);
   EXPECT_EQ(rig.cfg.on_message(rig.cfg.user, &m), TPP_LINK_E_UNKNOWN_ID);
-  tpp_link_request r = Req(37, 5);
+  const tpp_link_request r = Req(37, 5);
   EXPECT_EQ(rig.cfg.on_request(rig.cfg.user, &r), TPP_LINK_E_UNKNOWN_ID);
   EXPECT_EQ(a.model.asked, (std::vector<std::uint32_t>{37, 37}));
   EXPECT_EQ(b.model.asked, (std::vector<std::uint32_t>{37, 37}));
@@ -63,10 +63,10 @@ TEST(HubRoute, AServiceWithNoOperationsAnswersAsOneThatOwnsNothing) {
   ASSERT_EQ(tpp_link_hub_attach(&rig.hub, &empty, &rig.table, &none, 0), TPP_LINK_OK);
   ASSERT_EQ(a.Attach(rig.hub, rig.table), TPP_LINK_OK);
   ASSERT_EQ(tpp_link_hub_fill(&rig.hub, &rig.cfg), TPP_LINK_OK);
-  tpp_link_message m = Msg(32);
-  tpp_link_request r = Req(33);
-  tpp_link_item it = Item(1);
-  tpp_link_event e = hubtest::Event(TPP_LINK_EV_CALL_CANCELLED, 1);
+  const tpp_link_message m = Msg(32);
+  const tpp_link_request r = Req(33);
+  const tpp_link_item it = Item(1);
+  const tpp_link_event e = hubtest::Event(TPP_LINK_EV_CALL_CANCELLED, 1);
   EXPECT_EQ(rig.cfg.on_message(rig.cfg.user, &m), TPP_LINK_OK);
   EXPECT_EQ(rig.cfg.on_request(rig.cfg.user, &r), TPP_LINK_E_UNKNOWN_ID);
   rig.cfg.on_event(rig.cfg.user, &e);  // no owner, no operation to call: nothing happens
@@ -88,7 +88,7 @@ TEST(HubRoute, AnItemGoesToTheServiceThatHoldsTheCallOnThatSide) {
   a.model.answer = TPP_LINK_OK;
   b.model.answer = TPP_LINK_E_BUSY;  // told apart by the answer
   rig.Fill({&a, &b});
-  tpp_link_item seven = Item(7), nine = Item(9);
+  const tpp_link_item seven = Item(7), nine = Item(9);
   EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &seven), TPP_LINK_OK);         // an ITEM of call 7 reaches the callee: a
   EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &seven), TPP_LINK_E_BUSY);   // an RITEM of call 7 reaches the caller: b
   EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &nine), TPP_LINK_E_BUSY);     // the other way for call 9
@@ -107,7 +107,7 @@ TEST(HubRoute, AnItemOfNoServiceIsNoHandlerAndTheOrderOfAttachDoesNotMatter) {
     b.model.answer = TPP_LINK_E_BUSY;
     if (a_first) rig.Fill({&a, &b});
     else rig.Fill({&b, &a});
-    tpp_link_item seven = Item(7), eight = Item(8);
+    const tpp_link_item seven = Item(7), eight = Item(8);
     EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &seven), TPP_LINK_OK);
     EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &seven), TPP_LINK_E_BUSY);
     EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &eight), TPP_LINK_E_NO_HANDLER);   // not held by any service: not NOT_FOUND, which the core counts as a bad result

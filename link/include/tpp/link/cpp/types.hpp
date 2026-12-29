@@ -34,7 +34,7 @@ struct CodecList {
   constexpr CodecList() = default;
   /** The listed codecs; those after the eighth are dropped. */
   constexpr CodecList(std::initializer_list<Codec> l) {
-    for (Codec c : l) {
+    for (const Codec c : l) {
       if (len < 8) ids[len++] = c;
     }
   }
@@ -120,7 +120,7 @@ struct BothStreamsMethod {
 };
 
 /** The two ends of a call, as the side of consume: the caller (the calls it issued) or the callee (the calls it serves). */
-enum class Side : std::uint32_t {
+enum class Side : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
   Caller = TPP_LINK_SIDE_CALLER,  ///< The caller: consumes the RITEMs of its calls.
   Callee = TPP_LINK_SIDE_CALLEE,  ///< The callee: consumes the ITEMs of the calls it serves.
 };
@@ -152,7 +152,7 @@ enum class Step : std::uint8_t {
 };
 
 /** The session state (TPP_LINK_STATE_*). */
-enum class State : std::uint32_t {
+enum class State : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
   Closed = TPP_LINK_STATE_CLOSED,                ///< No session.
   Hello = TPP_LINK_STATE_HELLO,                  ///< Handshake running.
   Established = TPP_LINK_STATE_ESTABLISHED,      ///< Alive, control only.
@@ -160,7 +160,7 @@ enum class State : std::uint32_t {
 };
 
 /** A session or flow event (TPP_LINK_EV_*). */
-enum class Ev : std::uint32_t {
+enum class Ev : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
   Open = TPP_LINK_EV_OPEN,                      ///< OPEN; arg = agreed id count.
   Lost = TPP_LINK_EV_LOST,                      ///< Session lost; arg = a TPP_LINK_LOST_* reason.
   CanSend = TPP_LINK_EV_CAN_SEND,               ///< A slot or entry is free after a send returned WouldBlock.

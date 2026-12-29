@@ -3,17 +3,7 @@
 #include <cstdint>
 
 #include "gtest/gtest.h"
-
-extern "C" {
-/// Sets the widening to its start (no half-period seen).
-void tpp_ticks_probe_reset(void);
-/// The widening of the count ticks, as the kernel's clock gives it.
-std::uint64_t tpp_ticks_probe_widen(std::uint32_t ticks);
-/// The same, when another caller widens the later count (the half turn that the first count has not reached) after this call has read its count, before it goes on.
-std::uint64_t tpp_ticks_probe_widen_overtaken(std::uint32_t ticks, std::uint32_t later);
-/// The milliseconds of ticks at hz ticks per second.
-std::uint64_t tpp_ticks_probe_ms(std::uint64_t ticks, std::uint32_t hz);
-}
+#include "link/platforms/os/freertos/ticks_probe.h"
 
 namespace {
 

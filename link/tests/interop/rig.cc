@@ -24,6 +24,7 @@ Rig::Rig(const RunOptions& o, const std::vector<tpp_soak::Item>& items)
   if (o.restarts) restarts_ = MakeRestarts(o.seed, kStart, feed.EndTime());
 }
 
+// NOLINTBEGIN(misc-no-recursion): a reply may bring the next request; the calls that a peer may have open bound the depth.
 bool Rig::Cmd(int s, const std::string& line, Reply* r) {
   Side& me = side_[s];
   me.dirty = true;
@@ -62,6 +63,7 @@ bool Rig::TryReply(int s, const Owed& o) {
   if (!Cmd(s, "reply " + std::to_string(now_) + " " + std::to_string(o.call) + " 0 " + ToHex(buf, n), &r)) return true;
   return r.rc != TPP_LINK_E_WOULD_BLOCK;  // any other refusal: the call is gone (expired, session lost); drop the reply
 }
+// NOLINTEND(misc-no-recursion)
 
 std::int32_t Rig::Send(const tpp_soak::Item& it) {
   const int s = static_cast<int>(it.node);

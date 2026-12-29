@@ -10,7 +10,7 @@ using namespace tpp_test;
 
 // Parses a header on an exact-size copy of in; rc is the return code.
 tpp_link_msg_head ParseHead(std::uint32_t kind, const Bytes& in, std::int32_t* rc) {
-  const Bytes copy(in);
+  const Bytes copy(in);  // NOLINT(performance-unnecessary-copy-initialization): its end is the end of the block, for ASan
   tpp_link_msg_head h;
   std::memset(&h, 0xFF, sizeof h);
   *rc = tpp_link_pkt_head(kind, copy.data(), static_cast<std::uint32_t>(copy.size()), &h);

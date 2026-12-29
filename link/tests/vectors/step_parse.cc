@@ -8,7 +8,7 @@ namespace linkvec {
 namespace {
 
 // Checks the names that Check cannot: RESULT, event, state, deadline, event arg, counters.
-bool CheckNames(const Spec& spec, Step* st, std::string* error) {
+bool CheckNames(const Spec& spec, Step const* st, std::string* error) {
   std::int32_t v = 0;
   std::uint32_t u = 0;
   switch (spec.op) {

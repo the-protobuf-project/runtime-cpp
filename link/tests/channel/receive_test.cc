@@ -6,7 +6,7 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
+namespace {
 TEST(Receive, AWholeAcknowledgedMessageIsDeliveredAndAnswered) {
   ResetApp();
   Rig r;
@@ -164,5 +164,5 @@ TEST(Receive, AFragmentThatFitsTheMessageWhollyIsDeliveredLikeAWholeMessage) {
   EXPECT_EQ(r.Tx(), "201000");
   EXPECT_EQ(App().delivered.size(), 1U);
 }
-
+}  // namespace
 }  // namespace tpp_test

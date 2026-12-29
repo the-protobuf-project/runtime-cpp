@@ -7,10 +7,12 @@
 #include "link/drivers/conn/cpp_script.h"
 
 namespace tpp_events {
+namespace {
 /// A message of one number, as four bytes.
 struct Note {
   std::uint32_t value = 0;  ///< The number.
 };
+}  // namespace
 }  // namespace tpp_events
 
 /// The codec of Note: four bytes, little endian.

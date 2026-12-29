@@ -78,7 +78,7 @@ class DeviceProgram {
     if (now >= next_reading_) {
       const Reading r{.centi_celsius = 2150, .uptime = from_ms(now)};
       if (stored_ < 16) store_[stored_++] = r;
-      const Status sent = thermometer_->PublishReading().Send(PublishReadingRequest{.reading = r}, now);
+      const Status sent = thermometer_.value().PublishReading().Send(PublishReadingRequest{.reading = r}, now);
       if (sent) ++published;
       next_reading_ = now + (sent ? interval_ms_ : 50);  // an error (NOT_OPEN): retry soon
     }
@@ -99,9 +99,9 @@ class DeviceProgram {
   /// The connection, for a test that looks at the link.
   const Connection& conn() const { return conn_; }
   /// The services, for a test that uses their other operations.
-  tl::Thermometer& thermometer() { return *thermometer_; }
+  tl::Thermometer& thermometer() { return thermometer_.value(); }
   /// The second service.
-  dl::Device& device() { return *device_; }
+  dl::Device& device() { return device_.value(); }
   /// True while a replay is in progress.
   bool replaying() const { return replay_.active; }
   /// How many readings were stored, and the interval the host set.

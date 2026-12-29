@@ -10,7 +10,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_mqtt_link *) <= TPP_LINK_CONN_SLOT_BYTES,
 /* The link that a conn holds: the slot keeps a pointer to the caller's link. */
 static tpp_link_mqtt_link *link_of(void *slot) {
     tpp_link_mqtt_link *l;
-    memcpy(&l, slot, sizeof l);
+    memcpy((void *)&l, slot, sizeof(tpp_link_mqtt_link *));
     return l;
 }
 

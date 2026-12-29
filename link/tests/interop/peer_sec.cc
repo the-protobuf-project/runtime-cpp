@@ -25,6 +25,7 @@ bool ParseKey(const std::string& key_hex, PeerSecurity* s) {
   return true;
 }
 
+// NOLINTNEXTLINE(misc-const-correctness): both are written when security is built in
 std::int32_t EnableSecurity(tpp_link* l, const PeerSecurity& s, std::uint32_t max_packet, std::vector<std::uint8_t>* scratch) {
 #if TPP_LINK_SECURITY
   scratch->assign(max_packet > 21U ? max_packet - 21U : 1U, 0U);

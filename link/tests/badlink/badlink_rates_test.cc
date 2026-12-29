@@ -49,9 +49,9 @@ Trace Drive(std::uint64_t seed, tpp_host_bad_rates rates, std::uint32_t n, std::
 
 TEST(BadLinkTrace, SameSeedSameDeliveriesAnotherSeedOther) {
   const tpp_host_bad_rates mixed = {100, 100, 100, 100, 100};
-  Trace a = Drive(42, mixed, 3000, 1, 20, 5);
-  Trace b = Drive(42, mixed, 3000, 1, 20, 5);
-  Trace c = Drive(43, mixed, 3000, 1, 20, 5);
+  const Trace a = Drive(42, mixed, 3000, 1, 20, 5);
+  const Trace b = Drive(42, mixed, 3000, 1, 20, 5);
+  const Trace c = Drive(43, mixed, 3000, 1, 20, 5);
   EXPECT_EQ(a.got, b.got);
   EXPECT_EQ(a.at, b.at);
   EXPECT_EQ(a.c.dropped, b.c.dropped);
@@ -63,27 +63,27 @@ TEST(BadLinkTrace, SameSeedSameDeliveriesAnotherSeedOther) {
 
 // The count of a fate must be within five standard deviations of n * rate / 1000.
 void ExpectWithin(std::uint64_t count, std::uint32_t n, std::uint32_t rate, const char* what) {
-  double p = rate / 1000.0;
-  double mean = n * p;
-  double tol = 5.0 * std::sqrt(n * p * (1.0 - p)) + 1.0;
+  const double p = rate / 1000.0;
+  const double mean = n * p;
+  const double tol = 5.0 * std::sqrt(n * p * (1.0 - p)) + 1.0;
   EXPECT_NEAR(static_cast<double>(count), mean, tol) << what << " at " << rate << " per mille";
 }
 
 TEST(BadLinkTrace, RatesHoldOver100000Units) {
   const std::uint32_t n = 100000;
   for (std::uint32_t rate : {20U, 100U, 500U}) {
-    Trace d = Drive(7, {rate, 0, 0, 0, 0}, n);
+    const Trace d = Drive(7, {rate, 0, 0, 0, 0}, n);
     ExpectWithin(d.c.dropped, n, rate, "drop");
     EXPECT_EQ(d.got.size(), n - d.c.dropped);
   }
-  Trace r = Drive(8, {0, 100, 0, 0, 0}, n);
+  const Trace r = Drive(8, {0, 100, 0, 0, 0}, n);
   ExpectWithin(r.c.repeated, n, 100, "repeat");
   EXPECT_EQ(r.c.repeat_skipped, 0U);
   EXPECT_EQ(r.got.size(), n + r.c.repeated);
-  Trace o = Drive(9, {0, 0, 100, 0, 0}, n, 0, 0, 3);
+  const Trace o = Drive(9, {0, 0, 100, 0, 0}, n, 0, 0, 3);
   ExpectWithin(o.c.reordered, n, 100, "reorder");
   EXPECT_EQ(o.got.size(), n);
-  Trace y = Drive(10, {0, 0, 0, 100, 0}, n, 2, 9);
+  const Trace y = Drive(10, {0, 0, 0, 100, 0}, n, 2, 9);
   ExpectWithin(y.c.delayed, n, 100, "delay");
   EXPECT_EQ(y.got.size(), n);
   Trace k = Drive(11, {0, 0, 0, 0, 100}, n);
@@ -121,14 +121,14 @@ TEST(BadLinkTrace, ReorderOnlyChangesTheOrder) {
     ASSERT_EQ(o.got[i], Sent(id));
     inversions += i > 0 && UnitId(o.got[i - 1]) > id ? 1U : 0U;
   }
-  for (int s : seen) ASSERT_EQ(s, 1);  // a permutation: none lost, none repeated
+  for (const int s : seen) ASSERT_EQ(s, 1);  // a permutation: none lost, none repeated
   EXPECT_GT(inversions, 100U);
   EXPECT_GT(o.c.reordered, 400U);
 }
 
 TEST(BadLinkTrace, NoUnitIsInvented) {
   const std::uint32_t n = 4000;
-  Trace a = Drive(31, {150, 150, 150, 150, 0}, n, 1, 30, 10);
+  const Trace a = Drive(31, {150, 150, 150, 150, 0}, n, 1, 30, 10);
   std::map<std::uint32_t, int> copies;
   for (const Bytes& u : a.got) {
     std::uint32_t id = UnitId(u);
@@ -138,7 +138,7 @@ TEST(BadLinkTrace, NoUnitIsInvented) {
   }
   for (const auto& kv : copies) ASSERT_LE(kv.second, 2) << "unit " << kv.first;
   EXPECT_EQ(a.got.size(), n - a.c.dropped + a.c.repeated);  // every delivered unit is a first or a repeat
-  Trace k = Drive(32, {100, 100, 100, 100, 300}, n, 1, 30, 10);
+  const Trace k = Drive(32, {100, 100, 100, 100, 300}, n, 1, 30, 10);
   std::map<std::size_t, std::vector<std::uint32_t>> by_len;  // sent units by length
   for (std::uint32_t i = 0; i < n; i++) by_len[Sent(i).size()].push_back(i);
   for (const Bytes& u : k.got) {

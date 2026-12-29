@@ -39,11 +39,11 @@ bool Run(App& a, const std::function<void()>& step, std::uint32_t seconds, std::
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   if (argc < 4) return 2;
   const std::string mode = argv[1], broker = argv[2], id = argv[3];
   g_codec = 0;  // Raw
-  const std::uint32_t seconds = argc > 4 ? static_cast<std::uint32_t>(std::atoi(argv[4])) : 20;
+  const std::uint32_t seconds = argc > 4 ? static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)) : 20;
   if (mode == "device") {
     Device d(broker, id, {}, 1);
     if (d.Start() != 0) return 3;
@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
   }
   Host h(broker, "c-host", {}, {});
   if (h.Start() != 0) return 3;
-  bool opened = Until([&] { h.Step(); }, [&] { return !h.peers.empty(); }, 30000);
+  const bool opened = Until([&] { h.Step(); }, [&] { return !h.peers.empty(); }, 30000);
   if (!opened) return 4;
   return Run(h.peers[0]->app, [&] { h.Step(); }, seconds, 3) ? 0 : 1;
 }

@@ -83,7 +83,8 @@ static int32_t value_of(tpp_mqtt_rd *b, uint32_t kind, uint32_t *v) {
     *v = 0u;
     if (kind == 2u) return tpp_mqtt_rd_u16(b, v);
     if (kind == 1u || kind == 4u) {
-        if ((p = tpp_mqtt_rd_take(b, kind)) == NULL) return TPP_MQTT_E_MALFORMED;
+        p = tpp_mqtt_rd_take(b, kind);
+        if (p == NULL) return TPP_MQTT_E_MALFORMED;
         for (uint32_t i = 0u; i < kind; i++) *v = (*v << 8) | p[i];
         return 0;
     }

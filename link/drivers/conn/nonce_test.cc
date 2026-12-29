@@ -66,7 +66,7 @@ std::uint32_t HelloNonce(const Unit& u) {
 }
 
 TEST(ConnNonce, WithoutASourceTheDriversIsTheConnsAndTheCoresForEveryRestart) {
-  tpp_link_config c = Cfg();
+  const tpp_link_config c = Cfg();
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   std::vector<Unit> sent;
@@ -77,7 +77,7 @@ TEST(ConnNonce, WithoutASourceTheDriversIsTheConnsAndTheCoresForEveryRestart) {
 }
 
 TEST(ConnNonce, TwoConnsAtTheSameClockInTheSameStorageStartWithDifferentNonZeroNonces) {
-  tpp_link_config c = Cfg();
+  const tpp_link_config c = Cfg();
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};  // the same conn, the same memory, the same clock
   std::uint32_t seen[3] = {};
@@ -99,7 +99,7 @@ TEST(ConnNonce, TwoConnsAtTheSameClockInTheSameStorageStartWithDifferentNonZeroN
 
 TEST(ConnNonce, ASourceOfTheConfigurationIsUsedAsItIsAndGetsItsUser) {
   Source source{0x13579BDEU};  // even, and not touched
-  tpp_link_config c = Cfg();
+  const tpp_link_config c = Cfg();
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   std::vector<Unit> sent;
@@ -117,7 +117,7 @@ TEST(ConnNonce, ASourceOfTheConfigurationIsUsedAsItIsAndGetsItsUser) {
 }
 
 TEST(ConnNonce, AConnWithNoSourceAtAllIsRefusedAndStartsNothing) {
-  tpp_link_config c = Cfg();
+  const tpp_link_config c = Cfg();
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   std::vector<Unit> sent;
@@ -136,7 +136,7 @@ TEST(ConnNonce, AConnWithNoSourceAtAllIsRefusedAndStartsNothing) {
 
 TEST(ConnNonce, ASourceWithoutAValueIsIoAndTheNextStepAsksAgain) {
   Source source{0};
-  tpp_link_config c = Cfg();
+  const tpp_link_config c = Cfg();
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   std::vector<Unit> sent;

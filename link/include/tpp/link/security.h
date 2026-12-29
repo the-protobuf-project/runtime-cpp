@@ -32,11 +32,11 @@ extern "C" {
 /** Crypto result: done. */
 #define TPP_LINK_CRYPTO_OK 0
 /** Crypto result: the library failed (no random source, bad length, out of memory). Link never uses a partial output. */
-#define TPP_LINK_CRYPTO_E_FAIL -1
+#define TPP_LINK_CRYPTO_E_FAIL (-1)
 /** Crypto result of open: the tag did not verify. Nothing may be written to the output. */
-#define TPP_LINK_CRYPTO_E_AUTH -2
+#define TPP_LINK_CRYPTO_E_AUTH (-2)
 /** Crypto result of dh: the library rejected the peer's public value. */
-#define TPP_LINK_CRYPTO_E_REJECTED -3
+#define TPP_LINK_CRYPTO_E_REJECTED (-3)
 
 /**
  * The crypto interface: one struct of function pointers that the application fills (PSA Crypto or Mbed TLS on a device, a test harness on a host). Every

@@ -93,7 +93,10 @@ TEST(MemoryWake, AWakeFromASignalHandlerEndsTheWaitLikeAnInterrupt) {
   struct sigaction old = {};
   ASSERT_EQ(sigaction(SIGUSR1, &sa, &old), 0);
   ASSERT_EQ(raise(SIGUSR1), 0);  // before the wait: kept
-  EXPECT_LT(Took([&] { EXPECT_EQ(r.conn.wait(tpp_os_now_ms() + 5000), Status::Ok); }), 500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(r.conn.wait(tpp_os_now_ms() + 5000), Status::Ok); });
+    EXPECT_LT(ms, 500U);
+  }
   std::thread t([] {  // during the wait: a thread raises the signal, so that the handler runs while the test sleeps in poll
     std::this_thread::sleep_for(std::chrono::milliseconds(80));
     raise(SIGUSR1);

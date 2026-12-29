@@ -21,29 +21,29 @@ extern "C" {
 /** Result: done. Same number as TPP_LINK_OK. */
 #define TPP_UPDATES_OK 0
 /** Result: nothing can be taken now (no staging buffer is free); ask again after the next poll. As TPP_LINK_E_WOULD_BLOCK. */
-#define TPP_UPDATES_E_WOULD_BLOCK -1
+#define TPP_UPDATES_E_WOULD_BLOCK (-1)
 /** Result: an argument or a configuration is not valid. As TPP_LINK_E_INVALID_ARGUMENT. */
-#define TPP_UPDATES_E_INVALID_ARGUMENT -2
+#define TPP_UPDATES_E_INVALID_ARGUMENT (-2)
 /** Result: the call does not fit the state of the core, the slot or the boot. As TPP_LINK_E_BAD_STATE. */
-#define TPP_UPDATES_E_BAD_STATE -5
+#define TPP_UPDATES_E_BAD_STATE (-5)
 /** Result: there is nothing at that place (a record past the oldest, no blob). As TPP_LINK_E_NOT_FOUND. */
-#define TPP_UPDATES_E_NOT_FOUND -10
+#define TPP_UPDATES_E_NOT_FOUND (-10)
 /** Result: the platform or the crypto cannot do it. As TPP_LINK_E_UNSUPPORTED. */
-#define TPP_UPDATES_E_UNSUPPORTED -13
+#define TPP_UPDATES_E_UNSUPPORTED (-13)
 /** Result: a flash or store operation failed. As TPP_LINK_E_IO. */
-#define TPP_UPDATES_E_IO -14
+#define TPP_UPDATES_E_IO (-14)
 /** Result: the slot or the store has no room (an image larger than the slot, a full ring that cannot be erased). */
-#define TPP_UPDATES_E_NO_SPACE -64
+#define TPP_UPDATES_E_NO_SPACE (-64)
 /** Result: the platform refused the image or the request on its own rules (for example the check of esp_ota_end). */
-#define TPP_UPDATES_E_REJECTED -65
+#define TPP_UPDATES_E_REJECTED (-65)
 /** Result of verify: the signature does not verify. */
-#define TPP_UPDATES_E_BAD_SIGNATURE -66
+#define TPP_UPDATES_E_BAD_SIGNATURE (-66)
 /** Result of verify: the application has no key for key_id. */
-#define TPP_UPDATES_E_UNKNOWN_KEY -67
+#define TPP_UPDATES_E_UNKNOWN_KEY (-67)
 /** Result of a read: the content failed a check of the platform (a flash read error, an ECC failure). */
-#define TPP_UPDATES_E_CORRUPT -68
+#define TPP_UPDATES_E_CORRUPT (-68)
 /** Result of an offer: the attempt_id is the latest attempt's or is in the history, with another manifest (service.md section 5); the glue answers the status ALREADY_EXISTS. */
-#define TPP_UPDATES_E_ALREADY_EXISTS -69
+#define TPP_UPDATES_E_ALREADY_EXISTS (-69)
 
 /** The states of an attempt (UpdateState). 2 to 10 are the ones a record can hold. */
 typedef enum tpp_updates_state {

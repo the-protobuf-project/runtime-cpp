@@ -15,8 +15,8 @@ namespace tpp_sec {
 inline std::vector<uint8_t> hex(const std::string &text) {
     std::vector<uint8_t> out;
     int half = -1;
-    for (char ch : text) {
-        int v = (ch >= '0' && ch <= '9') ? ch - '0' : (ch >= 'a' && ch <= 'f') ? ch - 'a' + 10 : (ch >= 'A' && ch <= 'F') ? ch - 'A' + 10 : -1;
+    for (const char ch : text) {
+        const int v = (ch >= '0' && ch <= '9') ? ch - '0' : (ch >= 'a' && ch <= 'f') ? ch - 'a' + 10 : (ch >= 'A' && ch <= 'F') ? ch - 'A' + 10 : -1;
         if (v < 0) {
             continue;
         }

@@ -15,7 +15,7 @@
 namespace tpp::link {
 
 /** What happened (tracing-events.md section 1): the codes of TPP_LINK_TR_*, equal in every runtime. */
-enum class TraceCode : std::uint32_t {
+enum class TraceCode : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
   SessionOpen = TPP_LINK_TR_SESSION_OPEN,    ///< The session is open; aux = the agreed mtu.
   SessionLost = TPP_LINK_TR_SESSION_LOST,    ///< The session is lost; aux = the cause (Lost).
   Start = TPP_LINK_TR_START,                 ///< A call or message was accepted by the link.
@@ -33,7 +33,7 @@ enum class TraceCode : std::uint32_t {
 };
 
 /** The groups of events a hook asks for, as bits of Config::trace_mask. */
-enum class TraceMask : std::uint32_t {
+enum class TraceMask : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
   None = 0,                                   ///< No event.
   Session = TPP_LINK_TRACE_SESSION,           ///< SessionOpen and SessionLost.
   Calls = TPP_LINK_TRACE_CALLS,               ///< The events of publishes, requests, replies and cancels.

@@ -24,7 +24,7 @@ std::string Name(std::uint32_t key) {
 }
 }  // namespace
 
-void Ledger::Fail(const char* fmt, ...) {
+void Ledger::Fail(const char* fmt, ...) {  // NOLINT(cert-dcl50-cpp): printf's own form, which the compiler checks
   char b[300];
   va_list ap;
   va_start(ap, fmt);
@@ -62,7 +62,7 @@ std::int64_t Ledger::OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind
   Msg& m = s.msgs[counter];
   std::vector<std::uint8_t> want(m.len);
   FillPayload(seed_, key, counter, m.len, want.data());
-  int d = len != m.len ? 0 : FirstDiff(want.data(), p, len);
+  const int d = len != m.len ? 0 : FirstDiff(want.data(), p, len);
   if (m.kind != kind || len != m.len || d >= 0) {
     Fail("%s #%u: payload not intact (sent %u bytes, got %u, first difference at byte %d)", Name(key).c_str(), counter, m.len, len, d);
     return -1;

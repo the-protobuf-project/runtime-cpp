@@ -7,6 +7,7 @@
 // the next call InvalidArgument, so no grant goes out and the sender waits at its window for ever. That count, not the link, was the stall of the run-time test of
 // the generated Push.
 // Two links over the memory wire (the Connection of the factories), window 2, one channel for all.
+#include <cstdint>
 #include <functional>
 #include <optional>
 
@@ -22,9 +23,9 @@ constexpr Method<Interval, Interval> kPlain{.id = 35, .channel = 1};            
 constexpr Topic<Reading> kTopic{.id = 33, .channel = 1, .acknowledged = true};  ///< An acknowledged publish on the same channel.
 
 /// What the cancel catches.
-enum class At { Request, ItemQueued, ItemInFlight, NoCredit, EndInFlight };
+enum class At : std::uint8_t { Request, ItemQueued, ItemInFlight, NoCredit, EndInFlight };
 /// Which links a turn pumps, and whether the clock moves.
-enum class Turns { Both, BothFrozen, CallerAlone, CallerAloneFrozen };
+enum class Turns : std::uint8_t { Both, BothFrozen, CallerAlone, CallerAloneFrozen };
 
 /// The two ends, the callee's application (it keeps every item of the stream) and the turns.
 struct World {
@@ -144,8 +145,8 @@ Next RunNext(World& w, Turns t) {
 
 TEST(StreamCancelResume, TheNextWorkGoesThroughWheneverTheCancelCaughtTheCall) {
   TPP_SKIP_WITHOUT_STREAMING();
-  for (At at : {At::Request, At::ItemQueued, At::ItemInFlight, At::NoCredit, At::EndInFlight}) {
-    for (Turns t : {Turns::Both, Turns::BothFrozen}) {
+  for (const At at : {At::Request, At::ItemQueued, At::ItemInFlight, At::NoCredit, At::EndInFlight}) {
+    for (const Turns t : {Turns::Both, Turns::BothFrozen}) {
       for (const int lag : {0, 10}) {
         World w;
         ASSERT_TRUE(w.Start());
@@ -161,7 +162,7 @@ TEST(StreamCancelResume, TheNextWorkGoesThroughWheneverTheCancelCaughtTheCall) {
 
 TEST(StreamCancelResume, AnUnpumpedPeerStopsTheCallerWithOrWithoutACancel) {
   TPP_SKIP_WITHOUT_STREAMING();
-  for (Turns t : {Turns::CallerAlone, Turns::CallerAloneFrozen}) {
+  for (const Turns t : {Turns::CallerAlone, Turns::CallerAloneFrozen}) {
     World w;
     ASSERT_TRUE(w.Start());
     CancelAt(w, At::ItemInFlight, 0);

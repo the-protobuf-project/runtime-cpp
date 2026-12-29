@@ -86,7 +86,7 @@ static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, 
         size = s->packet_size; /* a message started keeps its packet size */
     } else if (m.has_head != 0u && m.kind == (uint8_t)TPP_LINK_KIND_REQUEST) { /* the deadline field is the time remaining when the first packet is taken */
         uint32_t left = 0u;
-        if (tpp_link_caller_request(l, s->call_index, &left) != TPP_LINK_OK) {
+        if (tpp_link_caller_request(l, s->call_index, &left) != TPP_LINK_OK) { /* NOLINT(clang-analyzer-core.NullDereference): a REQUEST is no CANCEL, so s is set */
             return TPP_LINK_E_NOT_FOUND;
         }
         m.head.deadline_ms = left;

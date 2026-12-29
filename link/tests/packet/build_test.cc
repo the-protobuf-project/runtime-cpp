@@ -84,7 +84,7 @@ TEST(Build, DataFieldsWithNoWireFormAreRefused) {
   const Bytes payload = Hex("AA");
   const tpp_link_msg_head pub = Head(TPP_LINK_KIND_PUBLISH, 32, 0, 0, 0);
   std::int32_t rc = 0;
-  auto refused = [&](tpp_link_pkt p, const tpp_link_msg_head* h) {
+  const auto refused = [&](tpp_link_pkt p, const tpp_link_msg_head* h) {
     EXPECT_TRUE(BuildData(p, h, &rc).empty());
     EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);
   };
@@ -125,7 +125,7 @@ TEST(Build, MessageHeadersWithNoWireFormAreRefused) {
 TEST(Build, AckFieldsWithNoWireFormAreRefused) {
   std::int32_t rc = 0;
   tpp_link_pkt p = {};
-  auto refused = [&]() {
+  const auto refused = [&]() {
     EXPECT_TRUE(BuildAck(p, &rc).empty());
     EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);
   };

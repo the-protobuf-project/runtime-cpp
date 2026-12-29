@@ -89,7 +89,7 @@ std::string canon(std::string s) {
 
 }  // namespace
 
-int main(int argc, char **argv) {
+int main(int argc, char * const*argv) {
     std::ifstream in(argc == 2 ? argv[1] : "");
     if (!in) {
         std::fprintf(stderr, "usage: vec_run FILE (the file could not be read)\n");

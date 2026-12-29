@@ -33,7 +33,7 @@ struct Result {
 
 // One producer: record number n has a body of n % (kMaxBody + 1) bytes; odd numbers go in with put2 (head and body apart), even ones with put (one buffer).
 // A producer with drop = true gives up on a full queue (as an interrupt handler must); the other waits for room, so every record arrives.
-void Produce(tpp_link_handover* q, std::uint32_t p, bool drop, std::atomic<bool>* go, std::atomic<bool>* stop, Result* out) {
+void Produce(tpp_link_handover* q, std::uint32_t p, bool drop, const std::atomic<bool>* go, const std::atomic<bool>* stop, Result* out) {
   while (!go->load()) std::this_thread::yield();
   std::uint32_t rng = 12345U + p;
   for (std::uint32_t n = 0; n < kEach && !stop->load();) {
@@ -77,6 +77,7 @@ void RunStress(bool drop) {
   std::atomic<bool> go{false}, stop{false};  // stop: the consumer failed, the producers leave
   Result result;
   std::vector<std::thread> threads;
+  threads.reserve(kProducers);
   for (std::uint32_t p = 0; p < kProducers; ++p) threads.emplace_back(Produce, &q, p, drop, &go, &stop, &result);
   std::int64_t last[kProducers];
   for (std::int64_t& l : last) l = -1;

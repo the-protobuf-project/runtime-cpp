@@ -44,7 +44,7 @@ std::int32_t PublishAcked(CallRig& r) {
 
 // Every callback (result or event) of the loss writes what the application can still do into probes.
 void Spy(CallRig& r, std::vector<Probe>* probes) {
-  auto probe = [probes](CallRig& g) {
+  const auto probe = [probes](CallRig& g) {
     Probe p;
     std::uint32_t id = 0;
     p.reply = g.Reply(1, 0, kBody);

@@ -49,7 +49,7 @@ TEST(Limits, ARetiredIdIsRefusedBothWays) {
   EXPECT_EQ(n, 0);
   ASSERT_EQ(got.size(), 1U);
   EXPECT_TRUE(got[0] == Rpc::Unimplemented);  // the peer is told UNKNOWN_ID
-  Result<Call> c = p.a.call(Method<Reading, Reading>{.id = 34, .channel = 2}, Reading{}, 100, [](const Outcome<Reading>&) {}, p.now);
+  const Result<Call> c = p.a.call(Method<Reading, Reading>{.id = 34, .channel = 2}, Reading{}, 100, [](const Outcome<Reading>&) {}, p.now);
   EXPECT_ST(c.status(), UnknownId);
 }
 

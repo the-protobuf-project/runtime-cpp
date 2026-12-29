@@ -3,6 +3,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <vector>
@@ -52,8 +53,8 @@ tpp_link_conn Dirty() {
 }
 
 bool IsZero(const tpp_link_conn& c) {
-  static const tpp_link_conn zero = {};
-  return std::memcmp(&c, &zero, sizeof c) == 0;
+  const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
+  return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
 // Connect-like: begin, attach, finish.
@@ -133,7 +134,7 @@ TEST(Conn, EveryRefusalLeavesTheConnZeroed) {
 }
 
 TEST(Conn, TheMemorySizeSufficesForAStreamToo) {
-  tpp_link_config c = Cfg();
+  const tpp_link_config c = Cfg();
   Block mem(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   for (const std::uint32_t facts : {kFacts, static_cast<std::uint32_t>(TPP_LINK_T_ORDERED)}) {  // a datagram, a byte stream

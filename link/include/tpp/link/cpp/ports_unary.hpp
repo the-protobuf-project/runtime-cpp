@@ -55,7 +55,7 @@ class UnaryCallee {
 
 /** A unary method of a service generated with role=both: it calls and it serves. */
 template <class Req, class Rep>
-class UnaryPort : public UnaryCaller<Req, Rep>, public UnaryCallee<Req, Rep> {
+class UnaryPort : public UnaryCaller<Req, Rep>, public UnaryCallee<Req, Rep> {  // NOLINT(misc-multiple-inheritance): role=both is the two roles
  public:
   /** The port of m on the link of b; deadline is the default of Call. */
   constexpr UnaryPort(Binding b, const Method<Req, Rep>& m, std::chrono::milliseconds deadline)

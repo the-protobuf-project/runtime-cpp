@@ -1,5 +1,5 @@
 /* The critical section of a computer and the test double of the hand-over tests; see critical_host.h. One global mutex and four counters: a host file. */
-#define _POSIX_C_SOURCE 200809L /* pthread_mutex_t: the file is built as strict C11 */
+#define _POSIX_C_SOURCE 200809L /* pthread_mutex_t: the file is built as strict C11. NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include "link/drivers/shared/critical_host.h"
 
 #include <pthread.h>

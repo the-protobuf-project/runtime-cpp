@@ -1,5 +1,5 @@
 /* The UART port for a computer (api.md section 7.1): a tty under termios, raw 8N1 and non-blocking; see stacks/uart/uart.h. */
-#define _POSIX_C_SOURCE 200809L
+#define _POSIX_C_SOURCE 200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include <errno.h>
 #include <fcntl.h>
 #include <string.h>

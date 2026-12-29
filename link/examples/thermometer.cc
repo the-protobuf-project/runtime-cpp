@@ -113,7 +113,7 @@ int Run(bool loop) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   const bool in_memory = argc > 1 && std::strcmp(argv[1], "memory") == 0;
   const bool loop = argc > 1 && std::strcmp(argv[1], "loop") == 0;
   return in_memory ? Run<OverMemory>(false) : Run<OverUdp>(loop);  // the one line that picks the transport

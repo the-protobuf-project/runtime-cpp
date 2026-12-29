@@ -17,7 +17,7 @@ constexpr std::uint32_t kDatagram = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY
 // A pair with the given slots per direction, in its own memory.
 struct Fixture {
   Fixture(std::uint32_t slots, std::uint32_t mtu, std::uint32_t flags, std::uint32_t unit_max = 0)
-      : ab(TPP_HOST_QUEUE_MEM(slots, unit_max != 0 ? unit_max : mtu)), ba(ab.size()) {
+      : ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(slots, unit_max != 0 ? unit_max : mtu))), ba(ab.size()) {
     tpp_host_pair_config c = {};
     c.mtu = mtu;
     c.flags = flags;
@@ -42,7 +42,7 @@ struct Fixture {
 };
 
 TEST(Pair, UnitsArriveInOrderAndWhole) {
-  Fixture f(8, 64, kDatagram);
+  const Fixture f(8, 64, kDatagram);
   const std::size_t lens[] = {1, 20, 64, 5, 33};
   for (std::uint32_t i = 0; i < 5; i++) EXPECT_EQ(f.Send(f.a, MakeUnit(i, lens[i] < 4 ? 4 : lens[i])), TPP_LINK_OK);
   Guarded g(64);
@@ -58,7 +58,7 @@ TEST(Pair, UnitsArriveInOrderAndWhole) {
 }
 
 TEST(Pair, DirectionsAreIndependent) {
-  Fixture f(2, 32, kDatagram);
+  const Fixture f(2, 32, kDatagram);
   EXPECT_EQ(f.Send(f.a, MakeUnit(1, 8)), TPP_LINK_OK);
   EXPECT_EQ(f.Send(f.b, MakeUnit(2, 9)), TPP_LINK_OK);
   Guarded g(32);
@@ -70,7 +70,7 @@ TEST(Pair, DirectionsAreIndependent) {
 }
 
 TEST(Pair, FullQueueSaysWouldBlockAndFreesOnReceive) {
-  Fixture f(3, 40, kDatagram);
+  const Fixture f(3, 40, kDatagram);
   for (std::uint32_t i = 0; i < 3; i++) EXPECT_EQ(f.Send(f.a, MakeUnit(i, 10)), TPP_LINK_OK);
   EXPECT_EQ(tpp_host_pair_queued(&f.pair, 1), 3U);
   EXPECT_EQ(f.Send(f.a, MakeUnit(3, 10)), TPP_LINK_E_WOULD_BLOCK);
@@ -87,7 +87,7 @@ TEST(Pair, FullQueueSaysWouldBlockAndFreesOnReceive) {
 }
 
 TEST(Pair, RingWrapsManyTimes) {
-  Fixture f(3, 24, kDatagram);
+  const Fixture f(3, 24, kDatagram);
   Guarded g(24);
   for (std::uint32_t i = 0; i < 1000; i++) {
     std::uint32_t len = 0;
@@ -113,7 +113,7 @@ TEST(Pair, FactsAreTheOnesGivenAndCanChange) {
 }
 
 TEST(Pair, ReceiveBufferTooSmallKeepsTheUnit) {
-  Fixture f(2, 64, kDatagram);
+  const Fixture f(2, 64, kDatagram);
   ASSERT_EQ(f.Send(f.a, MakeUnit(7, 40)), TPP_LINK_OK);
   Guarded small(10), big(64);
   std::uint32_t len = 5;
@@ -125,7 +125,7 @@ TEST(Pair, ReceiveBufferTooSmallKeepsTheUnit) {
 }
 
 TEST(Pair, StreamModeJoinsAndSplitsChunks) {
-  Fixture f(8, 20, TPP_LINK_T_ORDERED, 64);
+  const Fixture f(8, 20, TPP_LINK_T_ORDERED, 64);
   Bytes sent;
   const std::size_t lens[] = {10, 20, 64, 1};
   for (std::uint32_t i = 0; i < 4; i++) {
@@ -150,7 +150,7 @@ TEST(Pair, StreamModeJoinsAndSplitsChunks) {
 }
 
 TEST(Pair, BadArgumentsAndMemory) {
-  Fixture f(2, 32, kDatagram);
+  const Fixture f(2, 32, kDatagram);
   EXPECT_EQ(f.a.send(f.a.user, nullptr, 4), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(f.a.send(f.a.user, MakeUnit(0, 4).data(), 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(f.a.receive(f.a.user, nullptr, 0, nullptr), TPP_LINK_E_INVALID_ARGUMENT);

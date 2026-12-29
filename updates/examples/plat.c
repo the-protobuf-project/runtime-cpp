@@ -53,7 +53,7 @@ static int newest(const plat *p, meta *out) {
     int found = 0, zero = 1;
     for (uint32_t c = 0u; c < 2u; c++) {
         meta m;
-        memcpy(&m, p->map + c * COPY_AT, sizeof m);
+        memcpy(&m, p->map + (size_t)c * COPY_AT, sizeof m);
         for (size_t i = 0; i < sizeof m; i++) zero &= ((const uint8_t *)&m)[i] == 0u;
         if (m.magic != MAGIC || m.crc != sum(&m) || m.profile != p->profile || m.region_bytes != p->region_bytes) continue;
         if (!found || m.seq - out->seq < 0x80000000u) *out = m, found = 1;
@@ -102,7 +102,9 @@ int plat_open(plat *p, const char *path, uint32_t region_bytes, uint32_t profile
     int have;
     memset(p, 0, sizeof *p);
     p->region_bytes = region_bytes, p->profile = profile, p->next_reason = TPP_UPDATES_RESET_POWER_ON;
-    if (fake_dev_init(&p->d, profile, region_bytes, PLAT_ERASE, 2u, 2u) != 0 || map_file(p, path) != 0 || (have = newest(p, &m)) < 0) return -1;
+    if (fake_dev_init(&p->d, profile, region_bytes, PLAT_ERASE, 2u, 2u) != 0 || map_file(p, path) != 0) return -1;
+    have = newest(p, &m);
+    if (have < 0) return -1;
     p->d.hooks.on_record = on_record;
     g_plat = p, g_boot = p->d.boot.ops;
     p->d.boot.ops.mark_trial = mark_trial, p->d.boot.ops.confirm = confirm, p->d.boot.ops.request_rollback = request_rollback, p->d.boot.ops.cancel_trial = cancel_trial;

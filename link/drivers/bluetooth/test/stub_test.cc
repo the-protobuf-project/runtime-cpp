@@ -1,4 +1,5 @@
 // The stub port: nothing is supported, nothing is left behind (C and C++).
+#include <algorithm>
 #include <cstring>
 
 #include "link/drivers/bluetooth/bluetooth.hpp"
@@ -14,13 +15,13 @@ using tpp::link::Status;
 constexpr tpp::link::Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
 
 bool IsZero(const tpp_link_conn& c) {
-  static const tpp_link_conn zero = {};
-  return std::memcmp(&c, &zero, sizeof c) == 0;
+  const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
+  return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
 TEST(Stub, CAnswersUnsupportedFromConnectAndUseAndLeavesTheConnZero) {
-  tpp_link_config cfg = tpp_test::Config();
-  tpp_link_bluetooth_options opt = {TPP_LINK_HEAD(tpp_link_bluetooth_options)};
+  const tpp_link_config cfg = tpp_test::Config();
+  const tpp_link_bluetooth_options opt = {TPP_LINK_HEAD(tpp_link_bluetooth_options)};
   tpp_test::Block block(tpp_link_bluetooth_memory_size(&cfg, &opt));
   tpp_link_conn conn;
   std::memset(&conn, 0xA5, sizeof conn);
@@ -52,11 +53,11 @@ TEST(Stub, CppConnectAndUseAreUnsupportedAndTheStorageStaysFree) {
   tpp::link::Storage<kLimits> storage;
   tpp_bt_port port = {};
   const tpp::link::Config config{.names = {.count = 2, .digest = 0x7E31}, .codecs = {tpp::link::Codec::Raw}};
-  auto c = tpp::link::bluetooth::Connect(storage, memory, "stub", config);
+  const auto c = tpp::link::bluetooth::Connect(storage, memory, "stub", config);
   ASSERT_FALSE(c);
   EXPECT_EQ(c.status().value(), static_cast<std::int32_t>(Status::Unsupported));
   EXPECT_FALSE(storage.in_use());
-  auto u = tpp::link::bluetooth::Use(storage, memory, port, config);
+  const auto u = tpp::link::bluetooth::Use(storage, memory, port, config);
   ASSERT_FALSE(u);
   EXPECT_EQ(u.status().value(), static_cast<std::int32_t>(Status::Unsupported));
   EXPECT_FALSE(storage.in_use());

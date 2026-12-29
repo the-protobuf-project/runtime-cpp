@@ -37,7 +37,7 @@ int Summary(const std::string& path, int total, int failed, std::FILE* out, int 
 int Report(const std::string& path, const std::vector<Outcome>& outcomes, std::FILE* out);
 
 /** The command-line runner: args are FILE and an optional CASE. Returns the exit code: 0 all passed, 1 a failure or an error. */
-int RunMain(int argc, char** argv, const FrameApi& frame);
+int RunMain(int argc, char* const* argv, const FrameApi& frame);
 
 }  // namespace linkvec
 

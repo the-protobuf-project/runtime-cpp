@@ -13,7 +13,7 @@ namespace {
 using tpp_test::Config;
 
 TEST(StreamConfig, ZeroIsTheDefaultAndMeansNoStreaming) {
-  tpp_link_config c = Config();
+  const tpp_link_config c = Config();
   EXPECT_EQ(c.stream_window, 0U);
   EXPECT_NE(tpp_link_state_size(&c), 0U);
 }
@@ -50,7 +50,7 @@ TEST(StreamConfig, ALinkWithAWindowInitialises) {
   TPP_SKIP_WITHOUT_STREAMING();
   tpp_link_config c = Config();
   c.stream_window = 4;
-  tpp_test::Link link(c);
+  const tpp_test::Link link(c);
   EXPECT_TRUE(link.ok());
 }
 

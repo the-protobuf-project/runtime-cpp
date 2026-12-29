@@ -29,7 +29,10 @@ static int dev_set(dev *d, const char *k, const char *v) {
             if (*p >= '0' && *p <= '9') d->algs |= 1u << (*p - '0');
         return 0;
     }
-    if (strcmp(k, "attempt") == 0) return (f->attempt_active = strcmp(v, "active") == 0) || strcmp(v, "none") == 0 ? 0 : -1;
+    if (strcmp(k, "attempt") == 0) {
+        f->attempt_active = strcmp(v, "active") == 0;
+        return f->attempt_active || strcmp(v, "none") == 0 ? 0 : -1;
+    }
     if (strcmp(k, "precheck") == 0) {
         f->gate = strcmp(v, "BUSY") == 0 ? 1u : strcmp(v, "BATTERY_LOW") == 0 ? 2u : 0u;
         return f->gate != 0u || strcmp(v, "OK") == 0 ? 0 : -1;
@@ -104,8 +107,8 @@ static int run_fields(const vec_line *l, char *why) {
 static int run_verify(const vec_line *l, char *why) {
     uint8_t pub[32], msg[64], sig[160];
     const char *p = vec_kv(l, 2, l->arrow, "pub"), *m = vec_kv(l, 2, l->arrow, "msg"), *s = vec_kv(l, 2, l->arrow, "sig");
-    int ml, sl;
-    if (p == NULL || m == NULL || s == NULL || vec_hex(p, pub, 32) != 32 || (ml = vec_hex(m, msg, sizeof msg)) < 0 || (sl = vec_hex(s, sig, sizeof sig)) < 0)
+    const int ml = m != NULL ? vec_hex(m, msg, sizeof msg) : -1, sl = s != NULL ? vec_hex(s, sig, sizeof sig) : -1;
+    if (p == NULL || ml < 0 || sl < 0 || vec_hex(p, pub, 32) != 32)
         return snprintf(why, 160, "malformed line"), 0;
     return tpp_test_ed25519_verify(pub, msg, (uint32_t)ml, sig, (uint32_t)sl) == (strcmp(l->w[l->arrow + 1], "OK") == 0) ? 1 : (snprintf(why, 160, "verdict differs"), 0);
 }

@@ -53,7 +53,7 @@ static int number(const char *w, uint32_t *out, uint32_t max) {
 }
 
 static int load(const char *path, uint32_t *key, uint8_t body[108], uint8_t sig[64]) {
-    uint8_t k[4];
+    uint8_t k[4] = {0};
     FILE *f = fopen(path, "rb");
     const int ok = f != NULL && fread(k, 1, 4, f) == 4 && fread(body, 1, 108, f) == 108 && fread(sig, 1, 64, f) == 64;
     if (f != NULL) (void)fclose(f);
@@ -84,17 +84,18 @@ int main(int argc, char **argv) {
         const char *k = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
         if (strcmp(k, "--no-apply") == 0) { apply = 0u; continue; }
         if (v == NULL) return fprintf(stderr, "usage: %s --port N --device M --image FILE --manifest FILE [--attempt N] [--in-trial confirm|revert|wait] [--no-apply] [--chunk N] [--timeout-s S]\n", argv[0]), 2;
-        if (strcmp(k, "--port") == 0 && number(v, &port, 65535u)) i++;
-        else if (strcmp(k, "--device") == 0 && number(v, &device, 65535u)) i++;
-        else if (strcmp(k, "--attempt") == 0 && number(v, &attempt, 1u << 30)) i++;
-        else if (strcmp(k, "--chunk") == 0 && number(v, &chunk, 240u)) i++;
-        else if (strcmp(k, "--timeout-s") == 0 && number(v, &timeout_s, 86400u)) i++;
+        if ((strcmp(k, "--port") == 0 && number(v, &port, 65535u)) ||
+            (strcmp(k, "--device") == 0 && number(v, &device, 65535u)) ||
+            (strcmp(k, "--attempt") == 0 && number(v, &attempt, 1u << 30)) ||
+            (strcmp(k, "--chunk") == 0 && number(v, &chunk, 240u)) ||
+            (strcmp(k, "--timeout-s") == 0 && number(v, &timeout_s, 86400u))) i++;
         else if (strcmp(k, "--image") == 0) image = v, i++;
         else if (strcmp(k, "--manifest") == 0) manifest = v, i++;
         else if (strcmp(k, "--in-trial") == 0) in_trial = strcmp(v, "revert") == 0 ? TPP_UPDATES_IN_TRIAL_REVERT : strcmp(v, "wait") == 0 ? TPP_UPDATES_IN_TRIAL_WAIT : TPP_UPDATES_IN_TRIAL_CONFIRM, i++;
         else return fprintf(stderr, "unknown argument %s\n", k), 2;
     }
-    if (port == 0u || device == 0u || image == NULL || manifest == NULL || !load(manifest, &key, body, sig) || (g_image = fopen(image, "rb")) == NULL) return fprintf(stderr, "usage: see the header\n"), 2;
+    if (image != NULL) g_image = fopen(image, "rb");
+    if (port == 0u || device == 0u || g_image == NULL || manifest == NULL || !load(manifest, &key, body, sig)) return fprintf(stderr, "usage: see the header\n"), 2;
     (void)fseek(g_image, 0, SEEK_END);
     memset(&run, 0, sizeof run);
     run.struct_size = (uint32_t)sizeof run, run.abi_version = TPP_UPDATES_ABI_VERSION, run.attempt_id = attempt, run.body = body, run.signature = sig, run.key_id = key;

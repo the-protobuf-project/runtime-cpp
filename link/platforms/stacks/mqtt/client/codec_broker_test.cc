@@ -136,7 +136,7 @@ TEST(Other, SubackPubackDisconnectPingresp) {
 }
 
 TEST(Everything, CutAndChangedAtEveryPosition) {
-    tpp_mqtt_connack c = {0, 0x3F, 16, 4096, 1, 1, 30, 10};
+    const tpp_mqtt_connack c = {0, 0x3F, 16, 4096, 1, 1, 30, 10};
     std::vector<Bytes> all = {Connack(c), Pub(1, {0x26, 0, 1, 'k', 0, 1, 'v'}), Pub(0, {})};
     Bytes b(32);
     b.resize(static_cast<size_t>(tpp_mqtt_peer_enc_suback(b.data(), 32, 7, 1)));

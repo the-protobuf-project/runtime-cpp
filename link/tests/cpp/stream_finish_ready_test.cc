@@ -38,7 +38,7 @@ struct Scene {
   bool use_fail = false;                          ///< True: the handler ends the call with fail(Internal) instead of finish().
   Result<Call> c1{Status::NotFound}, c2{Status::NotFound}, cs{Status::NotFound};  ///< The calls of B.
   /// Ends the call, and says what the layer answered.
-  void End() { ends.push_back(use_fail ? out->fail(Rpc::Internal) : out->finish()); }
+  void End() { ends.push_back(use_fail ? out.value().fail(Rpc::Internal) : out.value().finish()); }
   /// The handlers; true when both were served.
   bool Serve() {
     const Status u = p.a.serve(kUnary, [](const Interval& req, Reply<Interval> r) { return r.ok(Interval{req.ms}); });

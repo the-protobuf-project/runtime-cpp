@@ -53,7 +53,7 @@ int OpenLink(std::uint32_t local, std::uint32_t remote) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   std::uint32_t local = 0, remote = 0, seconds = 0;
   (void)std::setvbuf(stdout, nullptr, _IOLBF, 0);
   if (argc < 3 || argc > 4 || !PortOf(argv[1], local) || !PortOf(argv[2], remote) || (argc == 4 && !PortOf(argv[3], seconds))) {
@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
   std::printf("device: listening\n");
   const std::uint64_t start = tpp_os_now_ms();
   while (g_stop == 0 && (seconds == 0 || tpp_os_now_ms() - start < static_cast<std::uint64_t>(seconds) * 1000u)) {
-    (void)g_conn.wait(g_device->Step(tpp_os_now_ms()));  // the time that Step gave back; a datagram wakes the wait earlier
+    (void)g_conn.wait(g_device.value().Step(tpp_os_now_ms()));  // the time that Step gave back; a datagram wakes the wait earlier
   }
   g_conn.close();
   std::printf("device: stopped\n");

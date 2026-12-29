@@ -84,7 +84,7 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
   for (const U32Key& k : kNumbers) {
     if (key == k.name) {
       if (!ParseDec32(value, &(keys->*k.field))) {
-        *error = "link key " + key + ": expected a decimal number up to 4294967295, got '" + value + "'";
+        error->assign("link key ").append(key).append(": expected a decimal number up to 4294967295, got '").append(value).append("'");
         return false;
       }
       return true;
@@ -93,7 +93,7 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
   for (const BoolKey& k : kFlags) {
     if (key == k.name) {
       if (value != "0" && value != "1") {
-        *error = "link key " + key + ": expected 0 or 1, got '" + value + "'";
+        error->assign("link key ").append(key).append(": expected 0 or 1, got '").append(value).append("'");
         return false;
       }
       keys->*k.field = value == "1";

@@ -30,7 +30,7 @@ void RunSession(std::uint32_t flags, std::uint32_t unit, std::size_t big) {
   ASSERT_TRUE(rig.Until([&] { return !b.call_status.empty(); }, 15000)) << "the call did not end";
   EXPECT_EQ(b.call_status[0], 0u);
   EXPECT_EQ(b.answers[0], large);
-  for (auto* n : {&a, &b}) {
+  for (const auto* n : {&a, &b}) {
     EXPECT_EQ(n->ctr().bad_frame + n->ctr().seq + n->ctr().n_as + n->ctr().n_bs + n->ctr().n_cr + n->ctr().n_ar + n->ctr().rx_full, 0u);
   }
 }
