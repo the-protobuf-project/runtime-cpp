@@ -3,6 +3,7 @@
 // kWaitMs for what it needs; a best-effort message is checked only as "sent" (it may be lost for good).
 #include <poll.h>
 
+#include <chrono>
 #include <cstdio>
 #include <deque>
 
@@ -49,6 +50,7 @@ class Script {
   struct Side {
     Proc proc;
     std::deque<std::string> lines;
+    bool ended = false;  ///< Its output is at the end: the process is gone.
   };
   /// The two peers.
   Side side_[2];
@@ -63,7 +65,8 @@ bool Script::Step(const char* name, bool ok) {
 }
 
 bool Script::Next(int s, const std::string& prefix, std::string* line) {
-  for (int waited = 0; waited <= kWaitMs; waited += 50) {
+  const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(kWaitMs);
+  while (std::chrono::steady_clock::now() < end) {
     for (int k = 0; k < 2; ++k) {
       for (auto it = side_[k].lines.begin(); it != side_[k].lines.end(); ++it) {
         if (it->compare(0, 4, "err ") == 0) return std::printf("peer %c: %s\n", k == 0 ? 'A' : 'B', it->c_str()), false;
@@ -74,15 +77,17 @@ bool Script::Next(int s, const std::string& prefix, std::string* line) {
         }
       }
     }
-    pollfd fds[2] = {{side_[0].proc.fd(), POLLIN, 0}, {side_[1].proc.fd(), POLLIN, 0}};
+    if (side_[s].ended) break;  // every line it printed was looked at
+    pollfd fds[2] = {{side_[0].ended ? -1 : side_[0].proc.fd(), POLLIN, 0}, {side_[1].ended ? -1 : side_[1].proc.fd(), POLLIN, 0}};
     if (poll(fds, 2, 50) > 0) {
       for (int k = 0; k < 2; ++k) {
-        if (fds[k].revents == 0 || !side_[k].proc.Fill()) continue;
+        if (fds[k].revents == 0) continue;
+        side_[k].ended = !side_[k].proc.Fill();
         for (std::string l; side_[k].proc.PopLine(&l);) side_[k].lines.push_back(l);
       }
     }
   }
-  std::printf("no line '%s' of peer %c within %d ms\n", prefix.c_str(), s == 0 ? 'A' : 'B', kWaitMs);
+  std::printf("no line '%s' of peer %c %s\n", prefix.c_str(), s == 0 ? 'A' : 'B', side_[s].ended ? "before its output ended" : "in time");
   return false;
 }
 
