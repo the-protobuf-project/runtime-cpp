@@ -12,13 +12,13 @@ cc_library(
     name = "rig",
     testonly = True,
     hdrs = [
-        "example_support.hpp",
-        "rig.hpp",
-        "stream_end_rig.hpp",
-        "stream_ready_rig.hpp",
-        "stream_rig.hpp",
-        "thermo_codec.hpp",
-        "twoway_rig.hpp",
+        "rig/example_support.hpp",
+        "rig/rig.hpp",
+        "rig/stream_end_rig.hpp",
+        "rig/stream_ready_rig.hpp",
+        "rig/stream_rig.hpp",
+        "rig/thermo_codec.hpp",
+        "rig/twoway_rig.hpp",
     ],
     deps = [
         "//link",
@@ -29,11 +29,22 @@ cc_library(
     ],
 )
 
+# The folder of a test: stream/ for the streaming calls, call/ for the unary calls and the parked replies, api/ for the rest of the C++ layer.
+_CALL_TESTS = [
+    "call_cancel_test",
+    "call_test",
+    "fail_ok_test",
+    "park_end_test",
+    "park_test",
+    "twoway_memory_test",
+    "twoway_test",
+]
+
 # The tests that are only about calls are left out when the build option TPP_LINK_CALLS is 0 (needs_features).
 [
     tpp_cc_test(
         name = name,
-        srcs = [name + ".cc"],
+        srcs = [("stream/" if name.startswith("stream_") else "call/" if name in _CALL_TESTS else "api/") + name + ".cc"],
         target_compatible_with = needs_features([
             "calls",
             "trace",
@@ -86,7 +97,7 @@ cc_library(
 # and the core built with --//link:security=true; without the folder the target does not exist, without the option it is skipped as incompatible.
 tpp_cc_test(
     name = "security_test",
-    srcs = ["security_test.cc"],
+    srcs = ["api/security_test.cc"],
     target_compatible_with = needs_features(["security"]),
     deps = [
         ":rig",
@@ -100,7 +111,7 @@ tpp_cc_test(
 cc_binary(
     name = "example_device",
     testonly = True,
-    srcs = ["example_device.cc"],
+    srcs = ["rig/example_device.cc"],
     cxxopts = CXX_OPTS,
     deps = [
         ":rig",
