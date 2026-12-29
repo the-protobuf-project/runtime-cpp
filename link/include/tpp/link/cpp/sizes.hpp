@@ -11,7 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "tpp/link/core/state.h"
+#include "tpp/link/core/state_size.h"
 #include "tpp/link/cpp/parked.hpp"
 #include "tpp/link/cpp/types.hpp"
 

@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "tpp/link/core/state.h"
+#include "tpp/link/core/state_size.h"
 
 /** Offset of the channel array. */
 static inline uint32_t tpp_link_off_chan(void) {
