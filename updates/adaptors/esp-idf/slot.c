@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/adaptors/esp-idf/slot.c
  * The slot table over esp_ota_*. NOT RUN (see tpp_updates_esp.h). A fresh begin is esp_ota_begin with OTA_WITH_SEQUENTIAL_WRITES: nothing is erased, each write erases ahead
  * (esp_ota_ops.c, need_erase), so begin never holds Link's timers. A resume is esp_ota_resume with the same mode: it only records the offset, and the erase ahead covers

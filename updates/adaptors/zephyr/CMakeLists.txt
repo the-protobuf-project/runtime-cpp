@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The updates adaptor for Zephyr with MCUboot as a library (NOT RUN: never built with west; only syntax-checked with stand-ins, see ../README.md). The module is this
 # folder: in the application's CMakeLists.txt, or in ZEPHYR_EXTRA_MODULES, and CONFIG_TPP_UPDATES=y (Kconfig). The library holds the C core of updates (updates/src) and the four
 # files of the adaptor. The product's key table is checked by adaptors/check_keys.sh (tpp_updates_check_keys of updates/CMakeLists.txt, or by hand).

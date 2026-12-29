@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/esp-idf/io.c The byte moving of the esp-idf UART port: read, write and wait; opening and closing are in esp_idf.c. @ingroup link_stacks */
 #include <stddef.h>
 #include <stdint.h>

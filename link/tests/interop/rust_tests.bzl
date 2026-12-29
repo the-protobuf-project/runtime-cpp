@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The tests of the interop orchestrator against the Rust peer of runtime-rs (docs/interop.md): the C peer (c) and the Rust peer (r) in both roles, and
 the Go peer (g) with the Rust peer.
 

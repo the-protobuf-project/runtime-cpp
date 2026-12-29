@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/src/out.c
  * The frames of the CAN driver to the port, and what the driver does when the port refuses one (spec.md 4.8, "A frame that the port refuses").
  * @ingroup link_can */

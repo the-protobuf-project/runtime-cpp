@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The tests of protected peers (the README of this folder, "Protected peers"): two C peers with a pre-shared key, in lockstep and in the streaming runs, and the runs that must not open.
 
 They need the host test provider (Mbed TLS folder, TPP_MBEDTLS_DIR in user.bazelrc) and the core built with --//link:security=true. Without the folder one test prints a SKIPPED line; without the option the tests are incompatible.

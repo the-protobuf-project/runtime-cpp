@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/tests/fake_port.hpp A scripted client port for the tests of the MQTT driver without a broker: it records what the driver asked and gives the events a test queues. Not shipped. @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_FAKE_PORT_HPP_
 #define TPP_LINK_DRIVERS_MQTT_FAKE_PORT_HPP_

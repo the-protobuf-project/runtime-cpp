@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when a hand-written source, Starlark, shell, workflow, Markdown or TypeScript file is longer
 # than 200 lines. Data, LICENSE and lock files are not checked, nor copies: generated golden/ files
 # and the diagram kit (docs/assets/kit/*.ts, copied from the kit of The Protobuf Project).

@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # What it costs
 
 The core allocates nothing, starts no thread and reads no clock. A `Link<Limits>` holds all of its memory, and its size is known at compile time. The size of the C core is guarded: the budgets are in [`checks.conf`](../../link/checks.conf), and CI fails when the code is over them.

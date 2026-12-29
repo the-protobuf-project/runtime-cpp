@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/packet/packet_build_check.cc CheckBuild: the builders on arbitrary fields. Whatever they accept, the parser reads back; whatever the capacity, they stay in it. @ingroup link_fuzz */
 #include <cstring>
 

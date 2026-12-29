@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/services_cross/src/payload.h The messages of the cases and their codecs for the generated service headers, by hand (no nanopb): the structs the generated code names and the
    enc and dec functions that the CODEC macros of the generated headers take. One group of macros for each proto package (acme_thermo_v1, acme_a_v1...). @ingroup link_tests */
 #ifndef SERVICES_CROSS_PAYLOAD_H

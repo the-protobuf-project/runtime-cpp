@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/adaptors/zephyr/store.c
  * The store table over NVS of Zephyr (fs/nvs.h). NOT RUN (see tpp_updates_zephyr.h). A ring is 8 cells for the journal and 16 for the history; the id of the cell with
  * sequence number q is TPP_UPDATES_ZEPHYR_NVS_BASE (journal) or the base plus 0x20 (history), plus q modulo the ring size; its value is q (4 bytes, little endian) and the 96

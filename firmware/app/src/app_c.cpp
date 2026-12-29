@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/app/src/app_c.cpp app_c.cpp: tpp/firmware/app/app.h over the C++ library. Each function checks its pointers and calls the library; no behaviour is added here. @ingroup fw_app */
 #include "tpp/firmware/app/app_c.hpp"
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/stall/stall_host.cc The thermometer app as an MQTT host for the measurement of link#22 (the Go harness of runtime-go, mqtt/stall_test.go, starts it as STALL_CHOST): it makes N calls of
  * SetInterval one after the other to the device "dev-001" over Link's own MQTT client, times each, and prints one line:
  *   ROW c++-host calls=N ok=1 p50=..ms p90=..ms p99=..ms max=..ms over100ms=K readings=R

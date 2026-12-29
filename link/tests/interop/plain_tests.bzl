@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The lockstep, real-time and fault tests of the interop orchestrator against two plain C peers (interop.bzl, scripts/run_interop.sh)."""
 
 load(":interop.bzl", "interop_test")

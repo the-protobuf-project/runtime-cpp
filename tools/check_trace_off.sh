@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Proves that an option that is OFF costs nothing: every C file of the core, compiled with the option at its default (off), gives an object file BYTE FOR BYTE the same as the one of
 # the parent commit (TRACE_BASE of MEMBER/checks.conf, or the second argument), compared file by file with cmp, in two build configurations (the defaults, and counters, streaming,
 # calls and stream off with security on). A control compiles the new tree with the option ON and expects at least one object to differ, so a passing run proves the comparison is live.

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The source and header lists of the Link C core groups that have grown past what BUILD.bazel can hold (200 lines)."""
 
 _CORE = "src/tpp/link/core/"

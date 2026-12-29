@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/pins/tests/pin_desk_analog_test.cpp pin_desk_analog_test.cpp: the analog inputs and the PWM outputs of the pin commands: the board's abilities, the shared channels, the safe level, and the way out of a crash. @ingroup fw_pins */
 #include "gtest/gtest.h"
 #include "tpp/firmware/parts/dimmer.hpp"

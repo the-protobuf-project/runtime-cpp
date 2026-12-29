@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/src/frames.c
  * The functions of the ISO-TP engine that need no state: the frame data lengths, the split of a unit into frames, the flow control frame and the identifiers (spec.md 4.8).
  * @ingroup link_can */

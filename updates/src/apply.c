@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/src/apply.c ApplyUpdate (states.md rows 9 to 11), CancelUpdate (row 8), and the restart that follows an apply or a rollback. @ingroup updates_core */
 #include <string.h>
 

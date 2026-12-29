@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/calls/mtu_test.cc tpp_link_set_mtu to a smaller size while a message is in flight: its packets keep the packet size fixed when it started (spec.md section 4.2), so
  * when the usable size drops below it the message could never be sent again: the session is lost with TPP_LINK_LOST_MTU (6). A larger size is used
  * by the messages that start afterwards. set_mtu takes the time like every entry point: it runs the due timers first, and the loss is taken inside

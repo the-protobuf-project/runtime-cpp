@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The adaptors of the updates capability: the build check of a product's key table. The ESP-IDF and Zephyr sources here are not built by Bazel (they need those SDKs): see README.md."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

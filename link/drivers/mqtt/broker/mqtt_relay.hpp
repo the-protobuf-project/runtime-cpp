@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/broker/mqtt_relay.hpp Relay: a TCP relay to the broker of the MQTT tests that forwards both ways, keeps a copy of every byte and cuts the connections on request (mqtt_proc.hpp includes it). @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_BROKER_MQTT_RELAY_HPP_
 #define TPP_LINK_DRIVERS_MQTT_BROKER_MQTT_RELAY_HPP_

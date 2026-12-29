@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The C++ face of the updates capability against the C core."""
 
 load("//updates/tests:defs.bzl", "updates_cc_test")

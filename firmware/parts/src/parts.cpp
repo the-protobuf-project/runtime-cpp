@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/parts/src/parts.cpp parts.cpp: the LED and the button. They call tpp/hw.h and nothing else. @ingroup fw_parts */
 #include "tpp/firmware/parts/parts.hpp"
 

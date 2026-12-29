@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/critical/riscv.c The critical section of a single-hart RISC-V core for bare metal (critical.h): the machine interrupt enable, MIE, of mstatus. @ingroup link_os */
 #include <stdint.h>
 

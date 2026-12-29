@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/message/messages_rx.c
  * The receive side of the message layer (spec.md sections 5.4 and 7.3): step 8 of the admission (the id, the callee entry of a REQUEST)
  * and the delivery of a complete message by kind, with the final ACK status that the application's own answer gives.

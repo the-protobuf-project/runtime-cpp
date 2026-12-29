@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/health/src/log_ring.cpp log_ring.cpp: the ring of log lines. @ingroup fw_health */
 #include "tpp/firmware/health/log_ring.hpp"
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/bluetooth/hooks.c The transport operations and the two hooks of the Bluetooth binding; see binding.h. Application task only. @ingroup link_bluetooth */
 #include <string.h>
 

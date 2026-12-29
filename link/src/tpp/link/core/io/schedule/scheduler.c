@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/io/schedule/scheduler.c
  * The send scheduler (spec.md section 5.5): which packet is returned next in each state, the packet size of a new message and the
  * unit size. Then the unit of one packet for each binding (sections 4.2 to 4.4): the packet alone, plus the CRC trailer, plus the COBS

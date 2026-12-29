@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 //! What the generator writes for a project, from Link's contract: the facts of the link and a row for each method.
 
 /// The facts that both sides of a link must have in common.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/esp32s3/board_config.h
  * The settings of the board esp32s3 as the C sources read them: the CONFIG_TPP_LINK_* symbols of tpp_link/Kconfig. Under ESP-IDF's own CMake the Kconfig of the
  * component fills sdkconfig.h and nothing here changes it. Under PlatformIO the Kconfig of a library is not read, so its build script defines

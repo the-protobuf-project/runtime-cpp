@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The streaming commands of linkpeer 1 as one peer answers them (docs/interop.md section 8). Usage: peer_stream_grammar.sh PEER
 # A peer built without streaming cannot be initialised with a window, so this test needs streaming (needs_features).
 set -eu

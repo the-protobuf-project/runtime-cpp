@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/vectors/vec_flow.cc
  * The helpers and the stateful functions of the runner of can.linkvec (see vec_run.cc): hex, numbers, can_fc_parse, can_rx and can_fc_seq. Tests only.
  * @ingroup link_can */

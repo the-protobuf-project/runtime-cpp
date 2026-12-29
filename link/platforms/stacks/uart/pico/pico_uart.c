@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/pico/pico_uart.c The UART port over the Pico SDK's UART (hardware_uart); the interface is stacks/uart/uart.h, the decisions are noted where they are taken. See io.c and dev.c.
  *
  * COMPILES ONLY: nothing of this port has run on a board. What only a board can confirm:

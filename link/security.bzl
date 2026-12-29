@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The library of Link's own protection (spec.md sections 3.7 and 10, docs/security.md), kept out of BUILD.bazel so that it stays under 200 lines."""
 
 load("//tools/bazel:defs.bzl", "tpp_c_library")

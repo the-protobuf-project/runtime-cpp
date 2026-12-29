@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/lp.h The text helpers of "linkpeer 1" (docs/interop.md in the link repository): words, numbers and hex, shared by the peer and the orchestrator. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_LP_H_
 #define TPP_HOST_INTEROP_LP_H_

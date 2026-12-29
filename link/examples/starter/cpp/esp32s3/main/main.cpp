@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/cpp/esp32s3/main/main.cpp The starter device in C++ on an ESP32-S3: the device of ../../device.hpp over UDP on Wi-Fi or over Bluetooth (NimBLE), by Kconfig ("Starter device (C++)"). The program is the
  * same for both: only the line that calls the factory differs. The temperature is the ramp of ramp.hpp, because the board code of this repository has no hook for the chip's
  * own temperature sensor; the lines "device: ..." go to the console. It compiles and links for the ESP32-S3 and has never run on a device. The memory is static. @ingroup link_examples */

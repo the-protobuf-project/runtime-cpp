@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # The starter: C or C++, and nanopb
 
 Two choices of [the starter](README.md): the C device or the C++ one, and the nanopb that both use for their messages.

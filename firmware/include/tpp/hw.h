@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/include/tpp/hw.h
  * The hardware functions that a framework or the simulated chip gives to the firmware library (layer 2 of the firmware design: one C header, the same
  * on every board). A hw implementation (hw/esp-idf, hw/sim, later hw/arduino, hw/pico, hw/zephyr) defines them; nothing above it names a framework.

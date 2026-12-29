@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Troubleshooting
 
 The texts are the ones these programs printed, unless the row says otherwise. For errors of a call or a session, see [Calls and streams](calls.md#handle-errors-and-reconnects). For the other runtimes, see [link's Troubleshooting](https://github.com/the-protobuf-project/link/blob/main/docs/guides/troubleshooting.md).

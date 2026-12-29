@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/ctl/src/set.cpp set.cpp: one field of a nanopb message from a text of the command line. @ingroup fw_ctl */
 #include <algorithm>
 #include <cerrno>

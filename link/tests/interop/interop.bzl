@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The tests of the interop orchestrator against two C peers, and against the C and the Kotlin peer."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

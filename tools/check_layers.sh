@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when an include points up (runtime-cpp #33, rule 4). The members are layers: link includes nothing of updates or firmware, updates includes only link, firmware
 # may include both. Inside firmware, the library of a module (its include/ and src/) includes only the modules before it in firmware/modules.cmake (docs/layout.md); its tests
 # link the whole library, so they may use any module, but no member above their own. An include names its member by its path:

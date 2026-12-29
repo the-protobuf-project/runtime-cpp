@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/mqtt/client/client.h
  * The minimal MQTT 5 client (docs/mqtt.md section 4): the client port of mqtt.h over the sockets port (TPP_SOCKETS_H), plain TCP, an IPv4 address, no TLS, no name resolution. It sends
  * CONNECT, SUBSCRIBE, PUBLISH QoS 1, PUBACK, PINGREQ and DISCONNECT and reads CONNACK, SUBACK, PUBLISH, PUBACK, PINGRESP and DISCONNECT; it keeps one packet being written and one being

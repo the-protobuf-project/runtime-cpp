@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/bluetooth/nimble/stack.h
  * The headers of NimBLE, ESP-IDF's controller and FreeRTOS that the sources of this folder use, included in one place: some of NimBLE's inline functions do not pass -Wconversion,
  * which the sources of this port are held to, so the warning is switched off for these headers and for nothing else.

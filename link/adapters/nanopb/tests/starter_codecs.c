@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/adapters/nanopb/tests/starter_codecs.c The codecs of the payload types of the starter over the adapter, as the application's file that fills the generated thermo_link_codecs would write them.
    It is the code that the size table of README.md measures (-DTPP_STARTER_ONE: one message only) and what the cross builds compile. The bounds are those of
    protoc-gen-link for the starter (vectors.h). @ingroup link_nanopb */

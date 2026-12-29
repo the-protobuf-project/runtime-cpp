@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/adaptors/esp-idf/tpp_updates_esp.h
  * The platform of the updates capability on ESP-IDF 6 (ESP32-S3): the boot, slot, store and clock tables of the core over esp_ota_*, esp_partition_* and NVS, and the
  * incremental SHA-256 over PSA. NOT RUN: this code never ran on a board. It was written from the headers of ESP-IDF 6.1.0 and from app_update/esp_ota_ops.c as they are

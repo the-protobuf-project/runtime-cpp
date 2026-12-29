@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/sim/include/tpp/hw_sim_analog.hpp hw_sim_analog.hpp: the analog side of the simulated chip (tpp/hw_analog.h): the voltage the world puts on a pin, and what the PWM pins show. Same rules as hw_sim.hpp:
  * one chip per program, no heap, no clock. sim::reset() and power_loss() put all of it back; sim::warm_restart() keeps the voltages (the world) and drops the PWM outputs. @ingroup fw_hw */
 #ifndef TPP_HW_SIM_ANALOG_HPP_

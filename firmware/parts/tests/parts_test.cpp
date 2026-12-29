@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/parts/tests/parts_test.cpp parts_test.cpp: the Led and the Button over the simulated chip, with the runner for the button's debounce (alarm, record from the "interrupt"). @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"

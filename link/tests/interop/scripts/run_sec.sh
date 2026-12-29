@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # One test of the orchestrator against two protected C peers (the README of this folder, "Protected peers").
 # Usage: run_sec.sh pass|fail A B INTEROP PEER [interop options...]
 #   A and B: the protection of peer A and peer B: key (the test key below, key_id 7), wrong (the same key with one bit flipped) or off (no --key).

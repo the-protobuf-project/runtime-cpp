@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/src/engine.c
  * The pass of the CAN driver: the port's events into the ISO-TP engine, the timers, the frames to the port, the transport up and down, the recovery from bus-off.
  * @ingroup link_can */

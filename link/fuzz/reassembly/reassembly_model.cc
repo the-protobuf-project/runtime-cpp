@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/reassembly/reassembly_model.cc The model of the reassembly fuzz target (see reassembly_model.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_model.h"
 

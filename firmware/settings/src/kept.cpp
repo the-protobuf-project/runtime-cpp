@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/src/kept.cpp kept.cpp: when a kept value is written to the flash. @ingroup fw_settings */
 #include "tpp/firmware/settings/kept.hpp"
 

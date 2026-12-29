@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/retained.c
  * tpp_hw_retained for the ESP32-S3: a block of RTC memory that ESP-IDF's startup does not clear.
  *

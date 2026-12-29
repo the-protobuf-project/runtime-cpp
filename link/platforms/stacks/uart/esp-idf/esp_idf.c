@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/esp-idf/esp_idf.c The UART port over ESP-IDF's UART driver (component esp_driver_uart); the interface is stacks/uart/uart.h, the decisions are noted where they are taken. @ingroup link_stacks */
 #include <stddef.h>
 #include <stdint.h>

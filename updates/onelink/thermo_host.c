@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/onelink/thermo_host.c The host side of the Thermometer (thermo_host.h): the generated service of the role host over the codecs of thermo_codecs.h. @ingroup updates_onelink */
 #include "thermo_host.h"
 

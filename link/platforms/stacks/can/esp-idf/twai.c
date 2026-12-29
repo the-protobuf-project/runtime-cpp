@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/esp-idf/twai.c
  * The CAN port on the TWAI controller of the ESP32-S3 (ESP-IDF 6, components/esp_driver_twai): tpp_can_* over twai_new_node_onchip.
  * NOT RUN: this file has never run on a board (no transceiver is known to be on the board of the test). It was written from the headers esp_twai.h, esp_twai_types.h,

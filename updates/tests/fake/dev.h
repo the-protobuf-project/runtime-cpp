@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/fake/dev.h One fake device: the power cut, the flash of the two slots and the flash of the store, the fake store, boot and slot over them, the test crypto, the clock and the hooks that the
    test controls. The persistent state is the flash and the boot's (the bootloader's); fake_dev_restart throws the RAM state of the fakes away, as a restart does. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_FAKE_DEV_H_

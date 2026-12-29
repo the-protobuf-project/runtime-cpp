@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/sim/src/chip.cpp chip.cpp: the rest of the simulated chip: reset reason, restart, watchdog, retained block, and the functions a test uses to start the chip again. @ingroup fw_hw */
 #include <cstring>
 

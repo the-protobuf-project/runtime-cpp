@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/adaptors/esp-idf/store.c
  * The store table over NVS blobs. NOT RUN (see tpp_updates_esp.h). A ring is TPP_UPDATES_ESP_RING cells for the journal and for the history; the key of the cell with
  * sequence number q is "j" or "h" and q modulo the ring size; its value is q (4 bytes, little endian) and the 96 bytes of the cell. One nvs_set_blob and nvs_commit

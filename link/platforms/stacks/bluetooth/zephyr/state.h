@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/bluetooth/zephyr/state.h
  * The inside of the Zephyr port of the Bluetooth driver, for its own sources only: the state that lives in the caller's tpp_bt_port, the few statics of the
  * singleton (the attribute table, the notification being sent, a lock), and what the sources share. There is one port per stack, so the only global state is the

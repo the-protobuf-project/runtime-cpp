@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/hub/fill_test.cc What tpp_link_hub_fill writes, what it refuses and leaves untouched, and what it does when it runs again (generator.md section 12.13.3). @ingroup link_tests */
 #include <cstddef>
 #include <cstring>

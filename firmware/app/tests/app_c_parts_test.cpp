@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/app/tests/app_c_parts_test.cpp app_c_parts_test.cpp: the button, the analog sensor and the dimmer of the C interface (tpp/firmware/app/app.h) over the real parts on the simulated chip: C code joins the
  * three, a refusal of the chip reaches C with its code, and every wrong pointer is refused. @ingroup fw_app */
 #include "app_c_parts_owner.h"

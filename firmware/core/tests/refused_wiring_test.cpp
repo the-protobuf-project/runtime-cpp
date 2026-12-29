@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/core/tests/refused_wiring_test.cpp refused_wiring_test.cpp: a wiring or a part that the runner refuses still leaves every output it can at its safe level when boot() is called. @ingroup fw_core */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"

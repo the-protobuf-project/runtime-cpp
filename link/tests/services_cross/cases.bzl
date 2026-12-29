@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """What each case of the cross test has: the generated C files and their copies, the tests that check the copies and that run the mixed pair (the C side is the device or the host)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

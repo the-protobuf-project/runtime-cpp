@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/mqtt/client/client_fault_test.cc The faults of the minimal MQTT client over 127.0.0.1: each ends the connection with its reason code, and the keep-alive. The rig is in client_rig.hpp. @ingroup link_stacks */
 #include "link/platforms/stacks/mqtt/client/client_rig.hpp"
 

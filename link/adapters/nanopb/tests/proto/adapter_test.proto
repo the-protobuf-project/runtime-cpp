@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 // The messages of the tests of the nanopb adapter: numbers of every width, a nested message, an enum, a bounded string, bytes and repeated fields.
 // The bounds of strings, bytes and repeated fields are in adapter_test.options, not here: this folder has no buf.validate, so the proto itself is unbounded.
 syntax = "proto3";

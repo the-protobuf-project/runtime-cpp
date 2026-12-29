@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/stream/stream_finish_ready_test.cc A finish() or fail() that the core refuses while no entry is free for it (Limits::parked) keeps nothing, so the handler of the reply stream is told by Step::Ready when it can try again,
  * as it is after a refused send. Without it a handler that ends its call from Start and Ready waits for the deadline of the call. A finish that is kept is not followed by Ready.
  * The scene: A (the device) serves a unary method and a reply stream. B calls the unary method; B's acknowledgement of A's reply is lost, so A's reply holds the channel and a transmit slot

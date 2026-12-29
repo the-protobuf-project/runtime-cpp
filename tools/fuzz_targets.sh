@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Prints the launcher labels of every fuzz test of the members (NAME_run, made by rules_fuzzing), one per line: those
 # of the given members, or of every member of tools/members.txt. Prints nothing for a member without fuzz tests, so CI
 # jobs can skip cleanly.

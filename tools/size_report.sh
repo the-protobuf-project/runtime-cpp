@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Size of the C core of a member: text, data and bss per object and in total, as Markdown tables, and a budget check.
 # The budgets (SIZE_BUDGETS: a part, its text bytes, a regex of the configs it holds for and a regex of the objects that count; the config regex has no "|"), the libraries (SIZE_TARGETS) and the
 # sources (CORE_SRC, CORE_INCLUDES, CORE_COUNTERS) are the member's: MEMBER/checks.conf.

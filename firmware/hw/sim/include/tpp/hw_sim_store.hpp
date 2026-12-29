@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/sim/include/tpp/hw_sim_store.hpp hw_sim_store.hpp: how a test looks at the simulated store behind tpp/hw_store.h and breaks it: the power can go at any single flash step, a value can be damaged,
  * and the whole store can refuse. The store is flash: it keeps its values over sim::warm_restart and sim::power_loss, and sim::reset (a new chip) empties it. @ingroup fw_hw */
 #ifndef TPP_HW_SIM_STORE_HPP_

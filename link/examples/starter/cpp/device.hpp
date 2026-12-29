@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/cpp/device.hpp The device of the starter in C++: the Thermometer service of acme.thermo.v1 as a program that has no idea what it runs on. It keeps a ring of the last 60 readings,
  * publishes one every interval, serves ConfigureReporting and serves ReplayReadings from the ring: the behaviour of ../device.c, through the generated service object
  * (Thermometer::Use) and its typed ports. It calls no platform function: the clock is the argument of Step, the temperature and what it says are the hooks of Device::Hooks,

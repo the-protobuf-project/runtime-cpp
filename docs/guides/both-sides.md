@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Both sides in C++
 
 A device and an app in C++, on one computer, over UDP. There is no generator and no nanopb: you write by hand what the generator writes for you, which is an id and a channel for each message, a table of two names, and a four-byte payload.

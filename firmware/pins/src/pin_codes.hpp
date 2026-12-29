@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/pins/src/pin_codes.hpp pin_codes.hpp: what the rules and the chip answer, as an ending for the one who asked. Private to the pin desk. @ingroup fw_pins */
 #ifndef TPP_FIRMWARE_SRC_PIN_CODES_HPP_
 #define TPP_FIRMWARE_SRC_PIN_CODES_HPP_

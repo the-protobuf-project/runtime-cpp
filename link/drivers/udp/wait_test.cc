@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/udp/wait_test.cc The wait hook of the UDP driver (api.md section 7.1): the application loop "step, then wait until the time step gave back" sleeps in poll on the socket. It
  * returns early when a datagram arrives and at the time otherwise, and does so through the C function, through the conn, and through C++ Connection::wait. @ingroup link_udp */
 #include <chrono>

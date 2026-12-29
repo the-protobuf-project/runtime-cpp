@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # The programs that tests need from outside this repository
 
 Some tests run another program: the Go or Rust peer of the interop tests, the starter hosts of runtime-go and runtime-rs, an MQTT broker, the Kotlin jars. They are no input of

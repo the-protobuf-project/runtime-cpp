@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/soak/node_send.cc Starting a message from a node; see node.h. @ingroup link_tests */
 #include "link/tests/soak/node.h"
 

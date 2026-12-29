@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/harness/sec_harness.h sec_harness.h: what a protected session needs from the build of the test: a crypto interface with fixed keys, the key lookup, the counters and the test hook of the send counter.
  * The runner knows only this interface; the implementation (runner_sec.cc, with the host provider) is linked into the tests that have the option and the provider, and registers itself. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_SEC_HARNESS_H_

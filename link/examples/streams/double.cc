@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/streams/double.cc Both streams (spec.md section 7.7): the app sends the numbers 1 to 40 as items and closes its stream; the device sends each one back doubled as a reply item,
  * and finishes the call when the stream is closed. Two links over a wire in memory, on a clock that the program moves. Run it: bazelisk run //link/examples:streams_double. @ingroup link_examples */
 #include <cstdio>

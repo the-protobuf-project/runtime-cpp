@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/device.c The device of device.h. No platform call: the clock, the temperature and the notes are the hooks of device_config. The handlers of the service are given the time (now_ms); the
    replay is sent from its start step and from its ready step, which the service runs after a send that found no room: no turn retries it. @ingroup link_examples */
 #include "device.h"

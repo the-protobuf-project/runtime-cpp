@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/freertos/qemu/test_wake.c tpp_link_conn_wake from an interrupt (api.md section 7.2): a conn with the wake hooks of the memory driver over test_sig, woken by timer 0. WRITTEN FOR QEMU, NOT RUN
    (the lead runs verify-boards.sh): the lines to look for are "wake isr" and "wake loop" in the output of run.sh, in each of its four runs. A kernel assert in a handler (the
    plain notification call, which the port must not make there) ends the run with status 97 at tpp_test_assert_failed. @ingroup link_os */

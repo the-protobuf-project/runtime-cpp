@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/thermometer_app.cc The app of the thermometer for a board: a program of the computer that opens a serial port or a UDP socket, reads the temperatures, and checks what the
  * device answers: interval 250 is taken, interval 0 is refused, then 200 calls one after the other are timed. It prints one line for each check.
  *   thermometer_app serial /dev/cu.usbmodem2101 [SECONDS]

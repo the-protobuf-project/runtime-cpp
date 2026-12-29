@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/sim/sim_node.h
  * What the two files of the simulated CAN share: the bus (sim.c) and the port on it (sim_port.c). Not for applications: they use sim.h.
  * @ingroup link_stacks */

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/parts/src/dimmer.cpp dimmer.cpp: the PWM output part. It calls tpp/hw_analog.h and nothing else. @ingroup fw_parts */
 #include "tpp/firmware/parts/dimmer.hpp"
 

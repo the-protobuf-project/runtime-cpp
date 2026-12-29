@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/include/tpp/hw_analog.h
  * The analog group of the hw functions (a later group of tpp/hw.h, in a header of its own): reading a voltage on one pin, and a PWM output on one pin. The rules of
  * tpp/hw.h hold here too: every function returns 0 (TPP_LINK_OK) or a negative Link code, a chip that cannot do a function answers UNSUPPORTED, none may be called

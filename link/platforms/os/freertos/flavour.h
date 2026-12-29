@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/freertos/flavour.h
  * Everything in which the flavours of FreeRTOS differ, for os.c (api.md section 7.1): the include paths, the test for "in an interrupt", the yield
  * call at the end of an interrupt and the clock. os.c has no other conditional. The build chooses the flavour: it defines TPP_OS_FREERTOS_IDF for

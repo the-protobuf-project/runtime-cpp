@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/shared/critical_host.h
  * The critical section of a computer (posix threads), and the test double of the hand-over tests: a mutex that is held from enter to leave, which counts
  * every call and checks that they are balanced. It supplies tpp_link_critical_enter and _leave of critical.h for a build that forces the lock variant

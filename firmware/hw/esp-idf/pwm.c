@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/pwm.c
  * tpp_hw_pwm_setup, tpp_hw_pwm_write and tpp_hw_pwm_stop for the ESP32-S3 over the LEDC driver of ESP-IDF 6.1 (esp_driver_ledc, driver/ledc.h). Ran on a board with examples/parts; no measurement at the pin is recorded.
  *

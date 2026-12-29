@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Clean-clone check: clones this repository and a checkout of the link repository side by side into a temporary folder,
 # runs the set-up lines of docs/guides/install.md, then its quick check, and cleans up. It guards what a new user or CI does first: the
 # lines are read from the guide between the marker comments, so the documented lines are the tested lines.

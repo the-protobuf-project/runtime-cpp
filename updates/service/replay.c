@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/service/replay.c ReplayUpdateAttempts, the server stream of the history (newest first, one attempt in each item, one replay at a time), and the two topics (service.md section 1). @ingroup updates_service */
 #include <string.h>
 

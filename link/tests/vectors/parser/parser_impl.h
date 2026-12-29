@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/parser/parser_impl.h parser_impl.h: the parser class shared by parser.cc (blocks, macros) and parser_lines.cc (the lines of a block). @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_PARSER_IMPL_H_
 #define TPP_TESTS_VEC_PARSER_IMPL_H_

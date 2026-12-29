@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/ctl/include/tpp/ctl/message.hpp message.hpp: fields of a nanopb message by name: a text of the command line goes in, one line of JSON comes out. @ingroup fw_ctl */
 #ifndef TPP_CTL_MESSAGE_HPP_
 #define TPP_CTL_MESSAGE_HPP_

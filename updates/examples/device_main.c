@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/examples/device_main.c The updates device on a computer: the core of tpp_updates over the fake platform (plat.h) and the glue of the service on a Link over UDP on 127.0.0.1. It says what it does in lines that
    begin with "device: " (README.md of this folder). Usage: updates_device --port N --peer M --image-slot-size BYTES --state FILE [--profile esp|mcuboot] [--health ok|failed]
    [--healthy-ms N] [--trial-timeout-ms N] [--seconds S]. Exit code: 0 stopped (SIGINT, SIGTERM, or SECONDS); 75 the core asked for a restart and the state is saved (start it again with the

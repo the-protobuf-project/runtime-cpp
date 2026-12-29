@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/stream/stream_items.h The items of the streaming run: each one names its call and its number, and its length and bytes follow from both, so that a repeat, a gap, a swap
  * or a wrong byte is seen where the item arrives (docs/interop.md section 8.5). @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_STREAM_ITEMS_H_

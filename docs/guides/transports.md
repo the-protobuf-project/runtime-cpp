@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Transports in C++
 
 Every driver has two factories, `Connect` and `Use`, and both return the same type: a `Connection` in C++ and a `tpp_link_conn` in C. Changing the wire changes one line.

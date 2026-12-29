@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/src/setup.c Starting a connection and the table of links; see net.h and mqtt.h. @ingroup link_mqtt */
 #include <stddef.h>
 #include <string.h>

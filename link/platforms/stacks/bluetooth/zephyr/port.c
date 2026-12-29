@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/bluetooth/zephyr/port.c
  * The Bluetooth port of Zephyr's host (api.md section 7.1; link/drivers/bluetooth/port.h): register, bind, error and the state shared by the other sources of this
  * folder. COMPILES ONLY (nRF52840 DK, Zephyr 4.5.1 headers): nothing of it has run on a radio or in QEMU. What only a radio can confirm (the hardware phase tests each):

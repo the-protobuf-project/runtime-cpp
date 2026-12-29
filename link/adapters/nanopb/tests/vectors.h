@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/adapters/nanopb/tests/vectors.h The bytes of tests/vector.txtpb as protoc --encode writes them (tests/regen.sh checks this line), and the bounds of the messages of the tests. @ingroup link_nanopb */
 #ifndef TPP_LINK_NANOPB_TESTS_VECTORS_H
 #define TPP_LINK_NANOPB_TESTS_VECTORS_H

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/src/trial.c The trial (states.md row 4, 12, 13 and section 5): the health hook, the confirm, the timeout, the rollback and the calls of the updater that belong to it. @ingroup updates_core */
 #include <string.h>
 

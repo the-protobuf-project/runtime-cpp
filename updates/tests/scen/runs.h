@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/scen/runs.h The twelve scenarios of tests.md section 3 as data: what the updater does and what the end must be. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_SCEN_RUNS_H_
 #define TPP_UPDATES_TESTS_SCEN_RUNS_H_

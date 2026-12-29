@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/mqtt/mqtt.h
  * The MQTT client port (api.md section 7.3; spec.md section 4.7 of the link repository; docs/mqtt.md): the one small interface between the MQTT driver and a client of MQTT 5.0.
  * It is a table of functions that the application gives to the driver, so that it can wire the client it has: stacks/mqtt/client is a minimal client of our own over the sockets

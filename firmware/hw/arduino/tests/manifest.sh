@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Checks boards/esp32s3/arduino/libraries.txt: every line has a known form, every FROM names files that exist, no two files go to one place (also on a disk that does
 # not tell upper from lower case), and no source of the builds for ESP-IDF is forgotten. Usage: manifest.sh REPOSITORY [MANIFEST]. Files of nanopb are not looked for.
 set -euo pipefail

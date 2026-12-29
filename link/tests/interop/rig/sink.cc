@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/rig/sink.cc The event lines of the peers as ledger entries; see sink.h. @ingroup link_tests */
 #include "link/tests/interop/rig/sink.h"
 

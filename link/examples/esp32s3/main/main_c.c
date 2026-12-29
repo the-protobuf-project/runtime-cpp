@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/esp32s3/main/main_c.c The thermometer device on an ESP32-S3 in C: the twin of main.cpp and of examples/thermometer/device.hpp, with the same behaviour through the C factories
    (tpp_link_bluetooth_connect or tpp_link_udp_connect, by Kconfig), tpp_link_conn_step and tpp_link_conn_wait. It serves SetInterval, publishes a reading with an
    acknowledgement every interval, and loops: step, then wait until the time that step gave back. The payloads are four bytes, as in thermometer/contract.hpp.

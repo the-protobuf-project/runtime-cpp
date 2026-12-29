@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/tests/scripted_port.hpp A CAN port that a test drives by hand (the functions of can.h, defined here, so a test that includes this file links no simulated bus): Write answers as the test says, the
  * events are the ones the test puts in, and every offered frame is kept. Include it in one file of a test binary only. Not shipped. @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_SCRIPTED_PORT_HPP_

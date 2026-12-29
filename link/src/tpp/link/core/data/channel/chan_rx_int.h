@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/channel/chan_rx_int.h
  * Internal to the channel receive module: what chan_rx.c, chan_rx_slot.c and chan_rx_frag.c share (pending ACK marks, the slot pool,
  * the reassembly timeout). Nothing outside chan_rx*.c includes it.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/cpp/under_test.hpp The device under test of the replay rig (replay_rig.hpp): one interface for the calls a test needs, over the C++ device (device.hpp) or the C one (device.c, through c_rig.h). @ingroup link_examples */
 #ifndef STARTER_CPP_UNDER_TEST_HPP_
 #define STARTER_CPP_UNDER_TEST_HPP_

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 // The service of Link (spec.md section 4.6) for BTstack, compiled by the SDK's own tool (pico_btstack_make_gatt_header runs BTstack's compile_gatt.py): the
 // GAP service with a name that the port serves, and the service of Link with its two characteristics. No BTstack file is copied here; this is our own table.
 // "to device": Write Without Response, one unit per write. "from device": Notify, one unit per notification; BTstack adds its Client Characteristic Configuration.

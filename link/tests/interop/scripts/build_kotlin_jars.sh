@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Builds the Kotlin jars that the cross tests use, in runtime-kotlin, copies them into one folder of this repository and writes beside each a stamp with the
 # digest of the Kotlin sources it was built from (kotlin_jar.sh). The tests (run_cross.sh, run_starter_cross.sh, run_mixed.sh) compute that digest again and
 # compare, so a jar that Bazel found up to date, or one built a minute ago, is fresh exactly when its sources are the ones there now.

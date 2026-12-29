@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/include/tpp/firmware/settings/remembered.hpp remembered.hpp: one field of a product's message Remembered: a typed value that comes back after a power cut. The generated base has one of these for each field, loads
  * them all before the application starts, and gives them to the owner by name. The flash, and how seldom it is written, is Kept (kept.hpp); this adds the number of the
  * shape of the type, so that a value that an older or a newer firmware wrote for another type is never read as this one. @ingroup fw_settings */

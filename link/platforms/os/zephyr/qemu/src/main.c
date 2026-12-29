@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/zephyr/qemu/src/main.c The QEMU test of the Zephyr OS port: the main thread, the helper thread, the check, the watchdog and the end of the run. The cases are in test_clock.c, test_os.c and test_handover.c. @ingroup link_os */
 #include <stdint.h>
 

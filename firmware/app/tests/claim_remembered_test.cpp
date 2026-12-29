@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/app/tests/claim_remembered_test.cpp claim_remembered_test.cpp: the remembered values and the claim: a factory reset and a new claim erase them all, those of fields that are gone too, whatever fails and
  * whenever the power goes; a value that waits is not written afterwards; and nothing is used or written while the device has no kept owner. @ingroup fw_app */
 #include <optional>

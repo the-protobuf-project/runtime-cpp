@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/reassembly/reassembly_script.cc The scripted peer: the handshake, and the DATA steps (see reassembly_script.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_script.h"
 

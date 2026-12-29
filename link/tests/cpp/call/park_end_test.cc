@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/call/park_end_test.cc A reply that the layer keeps for the core (Limits::parked) is dropped when its call ends before it could be sent: the caller cancels, the deadline passes, the session
  * is lost, closed or down. It is never sent, its entry is free at once (not only when the position frees), and a streaming handler that had answered is not told
  * Step::Ended. The calls of both directions on one channel as in twoway_test.cc, with B's acknowledgement of A's REQUEST lost so that A's position stays held. @ingroup link_tests */

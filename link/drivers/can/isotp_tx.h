@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/isotp_tx.h
  * The sender of the ISO-TP engine (spec.md section 4.8 Sender): one unit on its way at a time, its frames, the FC it takes, its timers N_As and N_Bs.
  * isotp.h includes it at its end, and it includes isotp.h.

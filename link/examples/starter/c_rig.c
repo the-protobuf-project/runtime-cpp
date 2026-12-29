@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/c_rig.c The C device on a wire in memory, for tests (c_rig.h). The state is static: one device at a time. @ingroup link_examples */
 #include "c_rig.h"
 

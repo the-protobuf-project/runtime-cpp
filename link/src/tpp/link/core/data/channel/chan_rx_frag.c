@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/channel/chan_rx_frag.c
  * Channel receive, part three: the fragments of spec.md section 6.2, row by row (slot or none; offset 0, at next_offset, below it, above
  * it), the progress ACK marks and the description of a finished message. The tables of sections 14.3 and 6.8 for acknowledged and

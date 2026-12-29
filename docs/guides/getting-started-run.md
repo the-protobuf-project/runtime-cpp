@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Getting started: build and run
 
 The second half of [Getting started](getting-started.md): the lamp device is written, and here it is built, run and talked to.

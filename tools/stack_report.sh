@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Deepest stack use of the C core per public entry point, as a Markdown table, from -fstack-usage (the frame of each
 # function, pushed registers and return address included) and the call graph read from the relocations of the objects.
 # With --cross CONFIG the compiler is the CI toolchain's GCC (arm-none-eabi-gcc for cortex_m4, cortex_m4f, cortex_m0plus and cortex_m33, riscv-none-elf-gcc

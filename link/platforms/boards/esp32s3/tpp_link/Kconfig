@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 menu "Link (The Protobuf Project)"
 
     comment "Nonce: the Link handshake needs a random number that no other device repeats (esp_random; see board.h)"

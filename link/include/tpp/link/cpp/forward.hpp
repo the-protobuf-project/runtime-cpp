@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/forward.hpp
  * Forward declarations of the classes and templates of the C++ layer that LinkBase names before they are defined (call.hpp, stream_call.hpp), so base.hpp stays short.
  * @ingroup link_cpp */

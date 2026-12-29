@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/esp-idf/state.h
  * The state of the esp-idf port of the UART port, shared by esp_idf.c and io.c (not for the driver).
  * @ingroup link_stacks */

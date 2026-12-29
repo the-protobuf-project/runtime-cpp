@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The tests of the core module (the runner: boot, restarts, the safe levels, the watchdog, posts, the link, the hold times), over the support of firmware/testing.
 foreach(t alarms_test boot_test restart_test safe_test watchdog_test post_test e2e_test listener_test hold_test peer_test)
   tpp_firmware_test(${t})

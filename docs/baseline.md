@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Baseline of the runtime-cpp run (#33)
 
 The numbers of `pairing` at `6044875`, taken on 2026-12-29 on macOS (Apple clang, arm64) before any change of the run. The summary comment on #33 compares the end of the run with these.

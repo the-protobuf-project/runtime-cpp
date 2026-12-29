@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/parser/step_spec.cc step_spec.cc: the table of steps (vectors.md section 2) and the value checks. @ingroup link_tests */
 #include "link/tests/vectors/parser/step_spec.h"
 

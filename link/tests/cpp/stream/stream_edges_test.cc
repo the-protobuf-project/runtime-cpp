@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/stream/stream_edges_test.cc The edges of the typed streaming layer: the slot table and its empty form, the refusals of serve and call when this link has no window, when the peer has none,
  * and when the build has no streaming (spec.md section 7.7: a typed layer refuses a streaming method before it sends the REQUEST). @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_rig.hpp"

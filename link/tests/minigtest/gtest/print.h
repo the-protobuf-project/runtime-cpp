@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/minigtest/gtest/print.h How a value is shown in the text of a failed assertion: numbers, strings in quotes, enums as numbers, ranges in braces. @ingroup link_tests */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_PRINT_H_
 #define TPP_TESTS_MINIGTEST_GTEST_PRINT_H_

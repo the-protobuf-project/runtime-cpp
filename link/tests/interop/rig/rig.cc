@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/rig/rig.cc The lockstep rig: commands to the peers, their events into the ledger, units through the bad links; see rig.h. @ingroup link_tests */
 #include "link/tests/interop/rig/rig.h"
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/memory/connect.h
  * The factories of the memory driver (api.md section 1.4): the transport is one end of a tpp_host_pair that the caller holds. connect takes the end
  * over, so closing the conn closes the end (tpp_host_pair_close: its send and receive then answer BAD_STATE); use borrows it and leaves it exactly as it

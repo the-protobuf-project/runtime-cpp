@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/security/provider/tpp_mbedtls_config.h
  * The Mbed TLS configuration of the host test provider: SHA-256, HMAC (md), ChaCha20-Poly1305 and the platform helpers, nothing else. X25519 is the Everest
  * scalar multiplication, called directly (it needs no bignum). Test only.

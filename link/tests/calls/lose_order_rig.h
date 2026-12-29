@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/calls/lose_order_rig.h The helpers of lose_order_test.cc: a link that is busy when the session is lost (a served call, a call, an acknowledged publish and a PING in flight), a spy that probes what the application can still do from each callback of the loss, and the checks of what it saw and of the timers after it. @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_CALLS_LOSE_ORDER_RIG_H_
 #define TPP_LINK_TESTS_CALLS_LOSE_ORDER_RIG_H_

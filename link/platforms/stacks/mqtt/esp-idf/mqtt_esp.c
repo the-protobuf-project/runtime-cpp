@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/mqtt/esp-idf/mqtt_esp.c
  * NOT RUN, NOT COMPILED. The MQTT client port (link/platforms/stacks/mqtt/mqtt.h) over esp-mqtt (mqtt_client.h of ESP-IDF, protocol 5). Every name of esp-mqtt below is from
  * memory: the headers are not on this machine, so nothing here was checked against them. What the port needs of esp-mqtt, to check first on a board:

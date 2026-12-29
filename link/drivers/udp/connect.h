@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/udp/connect.h
  * The factories of the UDP driver (api.md section 1.4): connect opens a socket, binds it and fixes the peer, and owns it, so closing the conn
  * closes the socket; use borrows a socket the caller made and never closes it. Both fill a tpp_link_conn (link/drivers/conn/conn.h), the same

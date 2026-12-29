@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The check that a Kotlin jar of runtime-kotlin is built from the sources that are there now; sourced by run_cross.sh, run_starter_cross.sh and run_mixed.sh
 # (the tests) and by build_kotlin_jars.sh (which writes the stamp). The jars are no input of Bazel. A check by time stamps was wrong in both directions: a
 # build with a warm Bazel cache leaves the old time stamp on a jar that is right, and a copy that keeps time stamps hides a changed source. So the check is of content.

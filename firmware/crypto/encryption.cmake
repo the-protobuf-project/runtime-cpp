@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Link's own protection in the build of a project, for ESP-IDF and for a computer. A project's CMakeLists.txt says
 #   include("${TPP_RUNTIME_CPP}/firmware/crypto/encryption.cmake")
 #   tpp_fw_encryption(<the folder gen> <the project folder>)

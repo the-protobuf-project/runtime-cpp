@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/rig/call_cancel_rig.hpp The helpers of call_cancel_test.cc: the method of its calls and the record of what the test saw. @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_CPP_RIG_CALL_CANCEL_RIG_HPP_
 #define TPP_LINK_TESTS_CPP_RIG_CALL_CANCEL_RIG_HPP_

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/bluetooth/test/fake_port.cc The port functions of port.h over the fake stack. @ingroup link_bluetooth */
 #include <string>
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/peer_ops.cc Messages and calls of a peer: publish, call, cancel, reply, ping and the transport side; see peer_link.h. @ingroup link_tests */
 #include "link/tests/interop/peer/peer_link.h"
 

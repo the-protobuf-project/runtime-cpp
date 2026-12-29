@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/call/park_test.cc A reply that the core refuses with WouldBlock is kept by the layer (Limits::parked) and sent at the next Ev::CanSend, oldest first on a channel. The two-way case of
  * twoway_test.cc, with a handler that replies inside itself and keeps nothing; the order of two kept replies; the entries full; a position that never frees; parked = 0.
  * What happens to a kept reply when its call ends: park_end_test.cc. @ingroup link_tests */

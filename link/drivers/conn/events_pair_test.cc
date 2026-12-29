@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/conn/events_pair_test.cc Two Connections over a scripted driver with an events hook: an acknowledged publish goes only after UP, the session is lost on DOWN, and the next UP
  * opens a new one with another nonce (api.md section 7.1). @ingroup link_conn */
 #include <cstring>

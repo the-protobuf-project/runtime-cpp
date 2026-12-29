@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The Link C core: one library per module group, so that a program links only what it needs.
 
 A program depends on //link (the C core) or //link:cpp (the header-only C++20 layer; also link //link for the core) and on a

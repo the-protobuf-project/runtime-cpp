@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/src/settings_change.cpp settings_change.cpp: a change of a setting, in this order: the checks, the application's word, the allowance of flash writes, the store, and what is told of it. Nothing
  * is changed when one of them says no. @ingroup fw_settings */
 #include <cstring>

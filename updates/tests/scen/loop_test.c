@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/scen/loop_test.c A platform that never reverts a trial, and a restart loop that the core must not make (states.md section 4, rows 2 and 13: one restart, then the attempt ends). @ingroup updates_tests */
 #include <string.h>
 

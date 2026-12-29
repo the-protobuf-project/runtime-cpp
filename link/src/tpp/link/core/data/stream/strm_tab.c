@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/stream/strm_tab.c
  * Streaming calls, part one: the counters in the call entries, the lookups of the open calls, the credit arithmetic and what the channel sender
  * asks of them (spec.md section 7.7).

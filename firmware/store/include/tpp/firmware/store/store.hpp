@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/store/include/tpp/firmware/store/store.hpp store.hpp: values that survive a restart: the settings, the owner flag. It puts a version, a length and a check value around the bytes that tpp/hw_store.h
  * keeps, so a damaged value is seen and never used. Nothing here stops the board: a value that cannot be read leaves the caller's default in place, and the
  * answer says why. Fixed sizes, no heap. A build that uses no Store links none of this. @ingroup fw_store */

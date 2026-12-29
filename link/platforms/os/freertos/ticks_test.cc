@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/freertos/ticks_test.cc The 64-bit clock of plain FreeRTOS (ticks.h, api.md section 7.1) over a fake tick source: exact across the wrap of the 32-bit count and across its half turns, with the
  * calls as far apart as 2^31 - 1 ticks, when another caller publishes a half turn between the word and the tick count, and the conversion to milliseconds at three tick rates. @ingroup link_os */
 #include <cstdint>

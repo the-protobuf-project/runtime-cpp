@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/broker/mqtt_peer.cc A peer of the MQTT driver for a run against another runtime through a broker (docs/mqtt.md section 7): mqtt_peer device|host BROKER ID [SECONDS].
  * It opens the session, publishes 30 bytes acknowledged, calls the echo method (id 33) on channel 2 (a device) or 3 (a host) with 2500 bytes (fragmented), answers the calls of the other end and prints
  * one RESULT line; the exit status is 0 when everything the peer asked for was done and the other end's publish and call arrived. The link is Raw, 3 names, schema 0xBCA9AFE5. @ingroup link_mqtt */

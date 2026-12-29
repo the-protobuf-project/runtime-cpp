@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/vec/vec.h The line format of updates/vectors of the link repository (its README.md): the words of a line, the key=value pairs, hex, numbers and versions. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_VEC_H_
 #define TPP_UPDATES_TESTS_VEC_H_

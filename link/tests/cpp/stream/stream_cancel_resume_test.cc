@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/stream/stream_cancel_resume_test.cc After a streaming call is cancelled, what comes next goes through: the items of a new call, a unary call and a publish on the same channel, within a few
  * turns, whatever the cancel caught (spec.md sections 6.7, 7.4, 7.7: a REQUEST in flight, an ITEM queued or in flight, no credit, an END in flight).
  * Two rules for the loop that drives it, which this file pins. (1) The caller's loop pumps BOTH ends between a WouldBlock and the next try: the position of

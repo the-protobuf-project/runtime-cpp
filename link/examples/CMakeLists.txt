@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The examples: programs that exit with 0 when they worked, so ctest runs them too, once for each transport the example can pick (and, for the thermometer,
 # once with the loop of the device on a thread of its own). The device's own source is thermometer/device.hpp, which examples/esp32s3 builds for the ESP32-S3.
 if(TPP_LINK_CALLS)

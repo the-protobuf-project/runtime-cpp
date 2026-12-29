@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/session/time_back_test.cc Time never goes back (spec.md section 1, api.md section 2): a now_ms smaller than the last one given is taken as the last one. @ingroup link_tests */
 #include <cstdint>
 

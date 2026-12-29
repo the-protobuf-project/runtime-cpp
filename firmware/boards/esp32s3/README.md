@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # boards/esp32s3
 
 **The firmware library for the ESP32-S3 with ESP-IDF: one component, `tpp_firmware`, the ESP-IDF implementation of `tpp/hw.h`, and the pin table of the board.**

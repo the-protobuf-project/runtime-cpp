@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/sim/sim.h
  * The simulated CAN bus (api.md section 7.4, "The simulated bus"): for tests only, nothing of the system. Several nodes, each a tpp_can port (sim_port.c implements the port
  * functions of can.h over it), arbitration by identifier, the ACK slot, the error counts and states, a receive queue of q frames that overruns, loss, corruption, bus-off with

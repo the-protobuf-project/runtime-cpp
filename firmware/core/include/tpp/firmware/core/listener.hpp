@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/core/include/tpp/firmware/core/listener.hpp listener.hpp: what a service of the library itself (the standard device service) hears from the runner: its own posted records, the events of the link, and each round.
  * A program with no such service sets no listener and links none of it. @ingroup fw_core */
 #ifndef TPP_FIRMWARE_LISTENER_HPP_

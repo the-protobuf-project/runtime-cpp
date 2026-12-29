@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # The layout of runtime-cpp
 
 One folder is one module: its public headers, its sources and its tests. A module that grows past about 15 files of code is split into submodules (`tools/check_folder_size.sh` warns). Three members sit at the root, in layers that only point down (`tools/check_layers.sh` fails the build when an include points up):

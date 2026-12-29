@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The host of the updates capability (include/tpp/updates/host.h): the generated host-side service, as calls that wait for their answer, and the update procedure above them. It needs the generated
 files (//updates/golden) and nanopb; without the nanopb folder everything here is skipped."""
 

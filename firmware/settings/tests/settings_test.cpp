@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/tests/settings_test.cpp settings_test.cpp: the settings over the simulated store: defaults, checks, the record, secrets, the hold time of the claim, and reset. @ingroup fw_settings */
 #include <cstring>
 

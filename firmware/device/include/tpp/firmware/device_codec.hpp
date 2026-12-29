@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/device/include/tpp/firmware/device_codec.hpp device_codec.hpp: the messages of the standard service (tpp.firmware.v1.Device) as nanopb made them for this project, Link's generated service, and the codecs that join
  * the two. It is compiled in a project, not in the library: the include path must have the project's gen/nanopb and gen/link. @ingroup fw_device */
 #ifndef TPP_FIRMWARE_DEVICE_CODEC_HPP_

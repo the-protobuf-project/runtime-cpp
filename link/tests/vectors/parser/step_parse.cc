@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/parser/step_parse.cc step_parse.cc: the grammar of vectors.md section 2 as a table: for each verb its positional token, its keys, its arrow. @ingroup link_tests */
 #include "link/tests/vectors/parser/step_parse.h"
 

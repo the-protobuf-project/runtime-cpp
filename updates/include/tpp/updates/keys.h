@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/include/tpp/updates/keys.h
  * The form of a product's key table and the rule that keeps a test key out of a product (signing.md, plan.md WP9). The test keys of the tests are the public keys of RFC 8032
  * section 7.1; their key ids are 4294967280 (0xFFFFFFF0) and above, and no product's table may hold one. The core has no key table: the application's verify function looks the

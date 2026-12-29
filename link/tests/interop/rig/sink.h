@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/rig/sink.h Feeds the event lines of the peers into the soak ledger (link/tests/soak/ledger.h): the same checks for the lockstep run and the UDP run. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_SINK_H_
 #define TPP_HOST_INTEROP_SINK_H_

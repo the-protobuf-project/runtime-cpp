@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when tools/members.txt and the folders of the repository disagree: a folder of the root that has a BUILD.bazel or a
 # CMakeLists.txt and is not tools/, docs/ or a listed member is a member that was never listed (the checks of CI would
 # skip it); a listed member without its folder is a typo or a member that was removed.

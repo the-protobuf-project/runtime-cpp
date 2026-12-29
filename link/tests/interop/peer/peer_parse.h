@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/peer_parse.h The grammar of a command line of "linkpeer 1": the names, the kinds of the arguments and the parsing (docs/interop.md sections 2 and 6). @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_PEER_PARSE_H_
 #define TPP_HOST_INTEROP_PEER_PARSE_H_

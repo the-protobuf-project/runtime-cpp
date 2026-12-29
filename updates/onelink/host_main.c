@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/onelink/host_main.c The updates host with a product's service on ONE link, on a computer: the procedure of tpp_updates (run.h) and the Thermometer of acme.thermo.v1 (thermo_host.h) on a Link over UDP on
    127.0.0.1, against updates_onelink_device. It says what it does in lines that begin with "host: ". Usage: updates_onelink_host --port N --device M --image FILE --manifest FILE
    [--attempt N] [--in-trial confirm|revert|wait] [--no-apply] [--chunk N] [--timeout-s S] [--configure MS] [--replay COUNT]. --configure calls ConfigureReporting first; --replay starts

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/claim/src/claim_serve.cpp claim_serve.cpp: the bytes of the claim command and its handler. @ingroup fw_claim */
 #include "tpp/firmware/claim/claim_serve.hpp"
 

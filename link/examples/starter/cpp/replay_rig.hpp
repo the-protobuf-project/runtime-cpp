@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/cpp/replay_rig.hpp A rig for the tests of the replay of the two starter devices: the device (the C one or the C++ one, behind the same few calls) on one end of a wire in memory, a host on
  * the other end, and a clock that the test moves one millisecond at a time. The host is the C++ layer with the descriptors of the generated service: it calls ConfigureReporting
  * and ReplayReadings, and it can lose the units it sent in its last turn (an acknowledgement that does not arrive), so that a test puts the device in a given state without a sleep. @ingroup link_examples */

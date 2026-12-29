@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/ctl/src/run.cpp run.cpp: one command line from the words to the exit code. @ingroup fw_ctl */
 #include <unistd.h>
 

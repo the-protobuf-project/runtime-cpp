@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Host-side transports of the Link runtime (pair, udp, pty, bluetooth), the bad link and the pump: tools for tests and hosts, not for devices.
 
 Link never calls a transport; an application loop moves bytes between a transport and the three entry points of the

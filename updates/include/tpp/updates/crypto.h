@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/include/tpp/updates/crypto.h
  * The digest and the signature check of the updates capability, through the application's crypto (docs/updates/platform-app.md section 2).
  * The core writes no cryptography and holds no key: a key belongs to the application, which gives the key_id of the manifest a meaning. Link's own interface

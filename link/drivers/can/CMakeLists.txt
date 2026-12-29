@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The CAN binding (spec.md section 4.8): the ISO-TP engine, the driver over a CAN port, the runner of the function cases of can.linkvec, and the tests over the simulated bus
 # (link/platforms/stacks/can/sim). Added from link/drivers/CMakeLists.txt, which defines tpp_link_driver and tpp_link_conn. The binding needs no OS and no board. A build links
 # the port of its stack (a controller, source only: link/platforms/ports.md); the tests link the simulated bus.

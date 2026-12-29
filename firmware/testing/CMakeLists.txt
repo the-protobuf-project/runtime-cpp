@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # What the tests of every firmware module share: on a computer, over the simulated chip (hw/sim) and Link's memory transport, with the test framework of link
 # (googletest when it is installed, else the stand-in link/tests/minigtest). Added from firmware/CMakeLists.txt inside "if(TPP_BUILD_TESTS)"; each module's tests/
 # folder then calls tpp_firmware_test. tpp_firmware_gtest is the framework, for a test that does not use the support (hw/arduino/tests).

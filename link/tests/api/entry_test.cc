@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/api/entry_test.cc The public entry points (api.md sections 2 and 6): the loop, publish, ping, call, cancel and reply; more in tests/messages, tests/setup and tests/calls. @ingroup link_tests */
 #include <cstdint>
 

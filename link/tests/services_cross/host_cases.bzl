@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The reverse pairing of the cross test: a C host of the generated files of role=host, against the Kotlin device of runtime-kotlin (README.md)."""
 
 load("@rules_cc//cc:defs.bzl", "cc_binary")

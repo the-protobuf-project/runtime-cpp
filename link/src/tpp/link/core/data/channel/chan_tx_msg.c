@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/channel/chan_tx_msg.c
  * Channel send, part four: the message a channel is sending as the packet builder sees it, and how it is cut into packets (spec.md
  * section 6.1): the header size, the payload of a packet at an offset, loading a message from its transmit slot or call entry, and

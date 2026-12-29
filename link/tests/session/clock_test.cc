@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/session/clock_test.cc The 100 ms rule of the extra 00 before a stream frame (spec.md section 4.4) compares the time the last frame was taken with the clock by its
  * age: a frame taken 2^31 ms (24.9 days) or more ago counts as long past, so the next frame has its extra 00 after 25, 50 and 75 days of silence. @ingroup link_tests */
 #include <cstdint>

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Runs Doxygen on docs/Doxyfile with warnings as errors (runtime-cpp #33, Phase 2): every public header, its functions, fields and enum values documented.
 # Before Doxygen it checks two things that Doxygen does not see: every include/ folder of a member is in the INPUT of the Doxyfile (a new one would be left out
 # without a warning), and every @ingroup names a group that a groups.dox defines. The main page is the README; its links to files of the repository are made

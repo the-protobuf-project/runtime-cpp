@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The test of the starter on a computer, with no Kotlin: the device (starter_device) and the host (starter_host_test, C) talk over UDP on 127.0.0.1, on ports that
 # this script chooses and gives to both. See README.md.
 # Usage: run_computer_test.sh DEVICE HOST

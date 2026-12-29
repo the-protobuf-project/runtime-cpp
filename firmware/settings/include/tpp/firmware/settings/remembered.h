@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/include/tpp/firmware/settings/remembered.h
  * The values that a device remembers over a power cut, for an application in plain C: a handle for each field of the product's message Remembered. The generated
  * NAME.app.h has typed functions for each field over these; an owner uses those. Called on the runner's task, as everything in app.h.

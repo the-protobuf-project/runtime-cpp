@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/bluetooth/test/duo.h Two real links over the fake stack: the peripheral is a conn of the binding (connect or use), the central a second Link in the test over a mirror of
  * the stack (what the central's phone sees of it). Both run in the test's thread, in real time; the fake stack posts from its own task. @ingroup link_bluetooth */
 #ifndef TPP_LINK_BLUETOOTH_TEST_DUO_H_

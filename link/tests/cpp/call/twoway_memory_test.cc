@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/call/twoway_memory_test.cc Two calls in opposite directions on one channel, over the memory wire of the drivers and the Connection of the factories (the programs of generator.md 12.11
  * use this wire): the same behaviour as in twoway_test.cc, which also shows the units. Here the handlers reply inside and answer Busy, or keep the Reply. @ingroup link_tests */
 #include "gtest/gtest.h"

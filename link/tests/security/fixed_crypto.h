@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/security/fixed_crypto.h
  * A crypto interface for tests that fix the ephemeral keys: the host provider (provider.h) for every primitive, and a queue of private keys that keypair gives out in
  * order, one each (the `ephemeral` steps of the vectors, spec.md section 10.4 and docs/vectors.md "Protected sessions"). An empty queue makes keypair fail.

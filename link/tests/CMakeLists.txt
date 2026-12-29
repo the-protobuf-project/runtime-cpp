@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The tests of the Link member: the API tests, one directory per area, the bad link, the soak, the vectors. Added from
 # link/CMakeLists.txt inside "if(TPP_BUILD_TESTS)": tpp_link_warnings, tpp_link, ${tpp_gtest} and TPP_LINK_VECTORS_DIR are defined there.
 foreach(t abi_test config_test stream_config_test validation_test lifecycle_test entry_test layout_test mtu_range_test now_ms_test)

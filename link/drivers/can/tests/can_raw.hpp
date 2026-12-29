@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/tests/can_raw.hpp A raw node of the CAN driver tests: the engine of the driver over a port, with no Link above it, for the rules of spec.md 4.8 that need time or a port. Not shipped. @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_CAN_RAW_HPP_
 #define TPP_LINK_DRIVERS_CAN_CAN_RAW_HPP_

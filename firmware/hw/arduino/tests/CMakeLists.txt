@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # hw/arduino on a computer, over a small fake of the Arduino core (fake.cpp), and the check of the manifest. Each program has its own tpp_hw_*: the simulated chip is not
 # linked. Added from firmware/CMakeLists.txt.
 set(tpp_ard "${CMAKE_CURRENT_SOURCE_DIR}/..")

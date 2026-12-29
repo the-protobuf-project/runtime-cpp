@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/events/trace.h
  * Call tracing inside the core (docs/tracing.md; the public event is tpp/link/trace.h). A site is TPP_LINK_TR(l, code, .field = value, ...): with TPP_LINK_TRACE 0 it is
  * ((void)0), so no argument is evaluated or compiled, and nothing exists only for a site (the build is -Werror: a variable made for a site would be unused with the option off).

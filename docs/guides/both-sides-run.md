@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Both sides in C++: build and run
 
 The second half of [Both sides in C++](both-sides.md): the contract, the device and the app are written, and here they are built and run.

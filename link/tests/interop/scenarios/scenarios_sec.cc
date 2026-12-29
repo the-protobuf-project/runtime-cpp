@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/scenarios/scenarios_sec.cc Peers that must not open (the README of this folder, "Protected peers"): protected peers with different keys, and a protected peer against one that is not; see script.h. @ingroup link_tests */
 #include <string>
 

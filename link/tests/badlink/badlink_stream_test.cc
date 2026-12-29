@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/badlink/badlink_stream_test.cc Streams over the bad link: three shapes of streaming call, in rounds of one call of each shape at once, over a link that drops, repeats, reorders, delays and
  * corrupts units (the profiles of stream_rig.hpp), with the windows 1, 4 and 15, units of 24 to 128 bytes. At least 10,000 items in each direction, every one
  * exactly once and in order within its call, or its call ends with a status that stream_sim_impl.hpp accepts by name (Unavailable, DeadlineExceeded,

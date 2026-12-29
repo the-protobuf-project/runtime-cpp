@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/host/segment.c One UploadImage call of the run: the chunks from the device's offset, as the credit allows, then END and the reply (transfer.md section 1). @ingroup updates_host */
 #include <string.h>
 

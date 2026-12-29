@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/packet/parse_test.cc Parse of valid packets in their odd forms; the fragment room is in room_test.cc. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/soak/soak_test.cc The soak as a test: 3 seeds of the mild profile with 2,000 messages each; every check must hold. @ingroup link_tests */
 #include "gtest/gtest.h"
 #include "link/tests/soak/sim.h"

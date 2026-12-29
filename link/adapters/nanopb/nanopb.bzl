@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Gives the builds of the nanopb adapter their nanopb: a folder on this machine that the user names. Nothing is downloaded and nothing is copied.
 
 nanopb (zlib licence, https://github.com/nanopb/nanopb) is read from the folder that the repo environment variable TPP_NANOPB_DIR names, for example

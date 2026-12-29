@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/analog.c
  * tpp_hw_adc_read_mv for the ESP32-S3 over the one-shot ADC driver of ESP-IDF 6.1 (esp_adc: adc_oneshot.h, adc_cali.h). Ran on a board with examples/parts; no measurement at the pin is recorded.
  *

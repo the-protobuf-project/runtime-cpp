@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Tests of the C++20 layer (tpp/link.hpp). Added from link/tests/CMakeLists.txt.
 # With -DTPP_LINK_CALLS=OFF the tests that are only about calls are not registered.
 # Each test is FOLDER/NAME (call/, stream/, api/); the program is cpp_NAME.

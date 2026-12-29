@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The source lists of the reassembly fuzz target (fuzz/BUILD.bazel)."""
 
 # The link under test, the scripted peer and the checks: they use the public API of the core only.

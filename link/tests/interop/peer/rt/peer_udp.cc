@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/rt/peer_udp.cc The command line of the real-time mode of the peer; see peer_udp.h. @ingroup link_tests */
 #include "link/tests/interop/peer/rt/peer_udp.h"
 

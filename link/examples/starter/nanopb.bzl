@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The nanopb side of the starter: the messages that nanopb's generator wrote (copies, see README.md), the byte check of the copies, and what happens when no nanopb folder is given."""
 
 load("@nanopb//:defs.bzl", "AVAILABLE")

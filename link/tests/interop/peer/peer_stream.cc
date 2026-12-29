@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/peer_stream.cc Streaming calls of a peer: item, end, ritem, consume and the two item handlers; see peer_link.h and docs/interop.md section 8. @ingroup link_tests */
 #include "link/tests/interop/peer/lp.h"
 #include "link/tests/interop/peer/peer_link.h"

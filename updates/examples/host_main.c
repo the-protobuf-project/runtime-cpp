@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/examples/host_main.c The updates host on a computer: the procedure of tpp_updates (run.h) over the host calls and a Link over UDP on 127.0.0.1. It says what it does in lines that begin with "host: ".
    Usage: updates_host --port N --device M --image FILE --manifest FILE [--attempt N] [--in-trial confirm|revert|wait] [--no-apply] [--chunk N] [--timeout-s S]
    The manifest file is what updates_sign writes: the key id (4 bytes), the 108-byte body, the 64-byte signature. Exit code: 0 confirmed; 20 rolled back; 21 failed; 22 cancelled;

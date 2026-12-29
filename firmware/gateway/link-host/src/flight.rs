@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 //! One call that the device has now: it was sent once and is never sent again.
 use std::collections::VecDeque;
 

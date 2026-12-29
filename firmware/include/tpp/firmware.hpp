@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/include/tpp/firmware.hpp firmware.hpp: the firmware library of runtime-cpp in one include: the runner, the life states, the parts, the wiring table and the application base support.
  * It needs the link member (tpp/link.hpp and the connection of its drivers); link never includes it. @ingroup fw_api */
 #ifndef TPP_FIRMWARE_HPP_

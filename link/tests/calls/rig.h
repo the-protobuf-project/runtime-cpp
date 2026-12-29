@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/calls/rig.h A rig for the tests of calls (spec.md sections 7.3 to 7.6, 14.4 and 14.5): one link with a clock, an on_request handler whose result and
  * reply a test sets, and one ordered log of everything the application sees (results, requests, events), so that the order of spec.md
  * sections 6.7 and 8.7 can be asserted. The handshake is that of the vectors: three names, one codec, a BLE binding with 20-byte units. @ingroup link_tests */

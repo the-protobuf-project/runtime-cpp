@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The MQTT 5 binding (spec.md section 4.7): the pure rules, the driver over an MQTT client port, the runner of the function cases of mqtt.linkvec and the tests. Added from
 # link/drivers/CMakeLists.txt, which defines tpp_link_driver and tpp_link_conn. A build links the client of its stack (link/platforms/stacks/mqtt); the tests link the minimal client.
 tpp_link_driver(tpp_link_mqtt_rules SOURCES src/rules.c) # the topic name, the parse of a topic name, the unit size, the in-flight limit: pure, no allocation, no port

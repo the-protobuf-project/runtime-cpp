@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/freertos/qemu/test.h
  * What the parts of the QEMU test share: the check that counts and prints, the main task's signal and the helper task.
  * @ingroup link_os */

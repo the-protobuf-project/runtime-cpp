@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The programs and folders that some tests need from outside this repository (a Go or Rust peer, a broker, the Kotlin jars), as build settings.
 
 Each is a string flag of //tools/external that is empty by default: bazelisk test --//tools/external:go_peer=/path/to/linkpeer //... . A test that needs one is

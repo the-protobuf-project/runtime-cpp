@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/memory/wait.h
  * Internal to the memory driver: what its slot holds, and the hooks that a conn gets when the application gave a signal (wait.c). Only for connect.c, wait.c and tests.
  * @ingroup link_memory */

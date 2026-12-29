@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The harness that runs the shared linkvec vectors against the C core: parser, runner, command line, self-tests.
 
 bazelisk run //link/tests/vectors:linkvec_run -- FILE [CASE]   prints PASS or FAIL per case, exit 1 on any failure.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/badlink/store.c Slot store of the bad link; see impl.h. @ingroup link_tests */
 #include <stddef.h>
 

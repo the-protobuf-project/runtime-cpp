@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/rig/remote.h A peer process as the orchestrator sees it: one command line out, the lines of its answer in (docs/interop.md section 3). @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_REMOTE_H_
 #define TPP_HOST_INTEROP_REMOTE_H_

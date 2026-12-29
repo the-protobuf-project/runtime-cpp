@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Builds the Zephyr OS port (link/platforms/os/zephyr/os.c) and the hand-over queue with the Link module for the board qemu_cortex_m3 (a Cortex-M3, machine
 # lm3s6965evb) and runs the test in QEMU, without hardware. It runs twice: with a kernel tick of 1000 Hz and of 32768 Hz (the RTC of a nRF52840), so that
 # the waits are checked at a millisecond and below it. QEMU exits with the test's status (semihosting); a time limit ends a hung run as a failure.

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The NimBLE port of the Bluetooth driver (api.md section 7.1): for ESP-IDF's NimBLE. Only its pure parts (layout.h) are built here, and tested, on a computer; the port's
 sources that call NimBLE (port.c, services.c, events.c, start.c, notify.c) need ESP-IDF's build, which the board's component does (the scratch proof is in the report of the change)."""
 

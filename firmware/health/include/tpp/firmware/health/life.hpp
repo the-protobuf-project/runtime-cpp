@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/health/include/tpp/firmware/health/life.hpp life.hpp: the life states of a device and the moves between them, as one small state machine with no clock and no hw. The runner owns one. @ingroup fw_health */
 #ifndef TPP_FIRMWARE_LIFE_HPP_
 #define TPP_FIRMWARE_LIFE_HPP_

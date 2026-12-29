@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/conn/hooks.c The hooks of a conn: the table a driver gives, the wait and the wake from outside; see conn.h. No core call: a program that only sleeps and wakes links this alone. @ingroup link_conn */
 #include <stddef.h>
 

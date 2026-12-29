@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/tests/settings_doubt_test.cpp settings_doubt_test.cpp: a store that gives an error, and what the flash has then: the answer never says more than is known, and a value that landed is told. @ingroup fw_settings */
 #include <string>
 

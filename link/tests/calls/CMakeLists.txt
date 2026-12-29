@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Tests of calls (spec.md sections 7.3 to 7.6, 14.4 and 14.5). Added from link/tests/CMakeLists.txt.
 # With -DTPP_LINK_CALLS=OFF only clock_test and off_test (what happens when calls are left out) are registered: the others need calls.
 set(tpp_calls_tests clock_test off_test)

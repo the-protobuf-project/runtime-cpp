@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/entropy.c
  * Who feeds the random numbers of the ESP32-S3, which Link's nonce needs: the SAR ADC from boot() on, until a radio does.
  *

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/reassembly/reassembly_check.h
  * The checks of the reassembly fuzz target (the public API of the core, tpp/link.h): a link brought to OPEN by a scripted peer,
  * then driven by the steps of the input (reassembly_script.h): hostile DATA and ACK packets, the clock, poll_send and publish.

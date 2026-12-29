@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/channel/chan_tx_entry.c
  * Channel send, part six: dropping a message of streaming that is built from a call entry (the END and RGRANT of an issued call, the GRANT of a served call:
  * they need no transmit slot and take the channel's in-flight position like a CANCEL, spec.md sections 7.4 and 7.7; chan_tx.c queues them, tpp_link_chtx_queue_entry).

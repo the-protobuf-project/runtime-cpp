@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/udp/udp_test.cc UDP on 127.0.0.1 with ephemeral ports: units whole, both ways, limits, a foreign sender. @ingroup link_udp */
 #include <unistd.h>
 

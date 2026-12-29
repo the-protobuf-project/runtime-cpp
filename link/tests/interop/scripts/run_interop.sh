@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # One test of the interop orchestrator against two C peers.
 # Usage: run_interop.sh pass|fail FAULT INTEROP PEER [interop options...]
 #   pass: the run must succeed. fail: the run must fail the way a failed check does (exit 1, a FAIL line and the replay command);

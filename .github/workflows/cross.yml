@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Cross builds of the C core of each member for the embedded platforms, and the size table with its budget check
 # (the budgets are in MEMBER/checks.conf). The members and their configs (CROSS_CONFIGS) come from tools/members.sh --cross;
 # the labels a member adds to the build (CROSS_BUILD, optional) are in its checks.conf.

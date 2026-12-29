@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The tests of protected peers of different languages (the README of this folder, "Protected peers"): the C peer (c), the Go peer (g), the Rust peer (r) and the Kotlin peer (k) with a
 pre-shared key, in every pairing and in both roles, as docs/interop.md section 10 asks.
 

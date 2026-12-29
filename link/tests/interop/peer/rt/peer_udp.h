@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/rt/peer_udp.h The real-time mode of the peer: "peer [--fault F] [--key HEX64 [--key-id N]] --udp LOCAL_PORT PEER_PORT [--bad PROFILE]" (docs/interop.md section 6), or with the units as CAN frames, one in each UDP
  * datagram (the CAN binding over the test-only frame port): "... --can-udp LOCAL_PORT PEER_PORT [--fd]" (the README of this folder, "CAN frames"). @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_PEER_UDP_H_

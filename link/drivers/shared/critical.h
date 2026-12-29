@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/shared/critical.h
  * The critical section of the hand-over queue (api.md section 7.1), for a CPU that has no lock-free 32-bit compare-and-swap (Cortex-M0 and M0+,
  * RISC-V without the A extension). On such a CPU handover.c and the flags of the Bluetooth sink guard their words with this section instead of

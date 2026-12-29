@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/core/tests/post_rig.hpp The helpers of post_test.cpp: what the application saw of the records, and a wait for a condition. @ingroup fw_core */
 #ifndef TPP_FIRMWARE_CORE_TESTS_POST_RIG_HPP_
 #define TPP_FIRMWARE_CORE_TESTS_POST_RIG_HPP_

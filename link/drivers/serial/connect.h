@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/serial/connect.h
  * The factories of the serial driver (api.md section 1.4): connect opens a tty device by its path, makes it raw and non-blocking, and owns it; use
  * borrows an open descriptor of a tty (a pty master, a UART) and never closes it or changes its modes. The facts stated are ORDERED only, so Link

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The Arduino libraries of a firmware for the ESP32-S3 with arduino-esp32 4.0.0: which files of this repository and of nanopb go where. The tool fw reads this file and
 # lays the libraries out; nothing here is a copy of code. The format: one item a line, "#" starts a comment, fields are separated by spaces, no quoting.
 #   library NAME | root runtime|nanopb | copy FROM TO | flag WORD | board KEY=VALUE | stack BYTES

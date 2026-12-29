@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/can.h
  * The CAN port (api.md section 7.4; spec.md section 4.8): the one small interface between the CAN driver and the vendor's CAN controller or the simulated bus. Chosen by
  * the build, as the UART port is. The calls never block (wait aside), never call into Link and keep no global: all state is in the caller's tpp_can. Results are TPP_LINK_OK

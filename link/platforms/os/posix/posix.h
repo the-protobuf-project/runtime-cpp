@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/posix/posix.h
  * What the posix port offers beyond os.h: the descriptor of a signal, so that a loop can poll it together with its own descriptors
  * (sockets, a tty). Only for code that is built for a posix system, such as the drivers of a computer.

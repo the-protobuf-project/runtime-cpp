@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The flags of the libraries that include nanopb's pb.h (the generated service and the glue): the repository warnings except -Wpedantic (pb.h includes <limits.h>, whose #include_next the
 GNU embedded toolchains call a GCC extension), and the machine flags of the platform, as tools/bazel/defs.bzl has them (private there)."""
 

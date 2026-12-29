@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/serial/serial.hpp
  * The serial driver for the C++ layer (api.md section 1.4): serial::Connect opens a tty device by its path and owns it, serial::Use borrows an open
  * descriptor and never closes it; both fill a Storage<L> and return the Connection, the same type for every transport. The facts stated are ORDERED only:

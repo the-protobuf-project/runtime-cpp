@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The targets of the nanopb adapter: its library, its test messages, its tests, and the skip of all of them on a machine that gives no nanopb folder."""
 
 load("@nanopb//:defs.bzl", "AVAILABLE")

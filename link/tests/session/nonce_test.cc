@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/session/nonce_test.cc The nonce of a new attempt (spec.md section 8.1): the nonce source is asked once; a value that is 0, the previous own nonce or the peer nonce last
  * seen is replaced by the previous own nonce plus 1, plus 1 again while it is still one of the three; a NULL source counts as one that gives 0.
  * transport_up with the nonce 0 returns INVALID_ARGUMENT after the due timers ran (api.md section 2). @ingroup link_tests */

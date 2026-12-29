@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/udp/port.c
  * TEST ONLY: the functions of the CAN port (can.h) over two UDP sockets on 127.0.0.1 (udp.h). The state of a tpp_can is the descriptor and the tags of frames written whose SENT
  * event has not been taken: a frame is "sent" when its datagram is written.

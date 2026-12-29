@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/scenarios/scenarios_shapes.cc The four method shapes of spec.md section 7.7, one scenario each; see script.h. @ingroup link_tests */
 #include <string>
 #include <vector>

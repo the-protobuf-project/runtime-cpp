@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/testing/host.cpp host.cpp: the host of the tests. @ingroup fw_testing */
 #include "host.hpp"
 

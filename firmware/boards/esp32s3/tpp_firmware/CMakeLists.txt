@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The device library for the ESP32-S3 as one ESP-IDF component: the firmware library of the modules of firmware/modules.cmake (the runner, the life states, the parts, the alarms, the wiring
 # table, the crash loop rule) and the ESP-IDF implementation of tpp/hw.h of firmware/hw/esp-idf (pins, restart, reset reason, watchdog, retained block). The component is
 # this directory; its name is the name of the directory, "tpp_firmware". It sits on Link's component, tpp_link (link/platforms/boards/esp32s3/tpp_link), and so a project

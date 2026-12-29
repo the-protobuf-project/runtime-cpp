@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Warns when one folder holds more than 15 files of code (runtime-cpp #33, rule 3: a folder that grows past about 15 files is split into submodules, docs/layout.md).
 # A file of code is C or C++ (.c .h .cc .cpp .hpp), Rust (.rs) or shell (.sh); build files, docs and data do not count. Generated copies (golden/), fuzz corpora and build
 # output are left out. It is a warning and never a failure: the exit status is 0, and the last line says how many folders are over.

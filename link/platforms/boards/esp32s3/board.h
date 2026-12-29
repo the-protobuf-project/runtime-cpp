@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/esp32s3/board.h
  * The board "esp32s3" (api.md section 7.1, board A): an ESP32-S3 with ESP-IDF. A board is pins, the nonce source and the build files, nothing else.
  * The drivers find this header as "board.h" through the include path of the component (boards/esp32s3/tpp_link), and hand TPP_BOARD_NONCE to

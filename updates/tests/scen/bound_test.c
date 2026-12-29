@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/scen/bound_test.c The bounds of invariant I10 (tests.md section 2) work, without a change of the core: platforms that are faulty in a way that makes a correct core restart without end, or never succeed in
    restarting, make the suite report the failure at once (SCEN_STUCK, which every suite counts as "invariant I10") and never hang. The test passes when the failure is reported.
    (1) The boot mark is lost (mark_trial answers OK and does nothing) and the updater offers again at every end: each attempt asks one restart and ends NOT_SWITCHED, and the bound on the

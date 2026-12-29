@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/broker/broker_load_test.cc Ten thousand acknowledged publishes from a device to a host through a real broker on 127.0.0.1 while the device's leg is cut again and again: how many were acknowledged, how
  * many ended UNAVAILABLE, how many reached the host twice, how many that were acknowledged never arrived. @ingroup link_mqtt */
 #include <set>

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/calls/two_links.h Two real links of the C core, joined by a wire in memory that records every packet, for the tests of both sides at once (twoway_test.cc).
  * Each side has an on_request that replies at once with the same bytes, an on_result that logs, and a clock the test moves. The handshake is real. @ingroup link_tests */
 #ifndef TPP_TESTS_CALLS_TWO_LINKS_H_

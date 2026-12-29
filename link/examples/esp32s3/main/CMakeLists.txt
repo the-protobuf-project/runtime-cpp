@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The application: the C++ program and the C twin, one of them by Kconfig, the start of NVS (storage.c, every configuration) and the Wi-Fi bring-up of the UDP and MQTT variants.
 # The component of the board is tpp_link.
 # The headers of the shared device (examples/thermometer/*.hpp) are found through the include path that tpp_link gives (the root of the repository).

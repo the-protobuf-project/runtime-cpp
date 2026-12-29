@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # tpp-link-host
 
 One device on a serial line, for a Rust program on a computer. It opens the port, keeps the link alive, and makes calls that carry **bytes**: the encoded request goes in,

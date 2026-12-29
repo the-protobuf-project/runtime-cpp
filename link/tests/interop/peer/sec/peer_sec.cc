@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/sec/peer_sec.cc The protection of a peer's link; see peer_sec.h. @ingroup link_tests */
 #include "link/tests/interop/peer/sec/peer_sec.h"
 

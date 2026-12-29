@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/hub/attach_test.cc Attaching services to the hub: the order does not matter, and every refusal is INVALID_ARGUMENT and changes nothing (generator.md section 12.13.3). @ingroup link_tests */
 #include <algorithm>
 #include <cstddef>

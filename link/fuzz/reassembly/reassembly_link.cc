@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/reassembly/reassembly_link.cc The link under test and its scripted peer (see reassembly_link.h): construction, callbacks, and what goes in (Send, SendWire and Advance are in reassembly_drain.cc). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_link.h"
 

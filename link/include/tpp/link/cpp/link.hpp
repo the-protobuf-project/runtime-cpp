@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/link.hpp
  * Link<Limits>: a link whose storage is inside the object, sized at compile time from its Limits (api.md sections 4 and 5.1).
  * One owner thread; no locking. The object is not copyable and not movable: the C core keeps its address.

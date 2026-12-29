@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The targets of the security tests: the host provider over Mbed TLS (link/tests/security/provider), and the skip of every test that needs it on a machine that gives no Mbed TLS folder."""
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")

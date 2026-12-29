@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/api/abi_test.cc The public ABI of api.md section 3: struct sizes and layout, constants that never change, the typed helpers. @ingroup link_tests */
 #include <cstddef>
 #include <cstdint>

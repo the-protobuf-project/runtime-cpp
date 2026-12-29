@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Starter device (C)
 
 The device side of the starter service [`acme.thermo.v1.Thermometer`](https://github.com/the-protobuf-project/link/tree/main/examples/starter): from the proto to a running device, as a

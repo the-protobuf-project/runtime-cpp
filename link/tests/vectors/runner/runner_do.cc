@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/runner/runner_do.cc runner_do.cc: the steps that do something: each maps to one call of the C API, and its result is checked. @ingroup link_tests */
 #include <string>
 

@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# The licence of the files that do not carry the two SPDX lines themselves (tools/check_spdx.sh checks them, with the lines of every other file).
+# A path of ** crosses folders.
+version = 1
+
+# Generated copies: protoc-gen-link writes them and a test or gen.sh compares them with its output byte for byte, so the lines must come from the
+# generator, not from a hand (docs/handoff-link.md).
+[[annotations]]
+path = [
+  "**/golden/**",
+  "firmware/testing/fixture/fwtest.table.hpp",
+  "firmware/testing/fixture/fwtest/v1/*.service.hpp",
+  "link/tests/service/acme.table.hpp",
+  "link/tests/service/acme/**/*.service.hpp",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The Protobuf Project authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The diagram kit, copied from the kit of The Protobuf Project and not edited here (docs/assets/kit/README.md): its lines come from the kit.
+[[annotations]]
+path = ["docs/assets/kit/*.ts"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The Protobuf Project authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Files that cannot hold a comment, or that a tool writes: JSON, the Bazel version, fuzz corpora, the diagrams that docs/assets/kit renders, lock files.
+[[annotations]]
+path = [
+  "library.json",
+  "link/library.json",
+  ".bazelversion",
+  "link/fuzz/corpus/**",
+  "docs/assets/*.svg",
+  "firmware/gateway/link-host/Cargo.lock",
+  "firmware/testing/fixture/link.lock",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The Protobuf Project authors"
+SPDX-License-Identifier = "Apache-2.0"

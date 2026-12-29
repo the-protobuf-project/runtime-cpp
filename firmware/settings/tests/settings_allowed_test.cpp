@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/tests/settings_allowed_test.cpp settings_allowed_test.cpp: the application's word on a change: a combination that no range can say is refused, in a write, in a reset and in what the store holds. @ingroup fw_settings */
 #include "settings_rig.hpp"
 

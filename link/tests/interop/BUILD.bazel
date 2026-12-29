@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The interoperability test of Link: a peer over the public C API that speaks "linkpeer 1" on stdin and stdout, and an orchestrator that
 drives two peers (any mix of languages) through the seeded bad link of link/tests/soak in lockstep virtual time, or in real time over UDP. The protocol is documented in the link repository, docs/interop.md."""
 

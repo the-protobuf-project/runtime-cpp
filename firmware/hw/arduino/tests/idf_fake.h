@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/arduino/tests/idf_fake.h
  * The few names of ESP-IDF that hw/arduino/start.c and hw/esp-idf/store.c use, for a test on a computer. CMake writes esp_err.h, nvs_flash.h and the others as one line that includes this.
  * start_test.cpp gives the functions. The numbers of the errors are those of ESP-IDF 6.1.

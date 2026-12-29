@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The build check that a product's key table holds no test key id (plan.md WP9)."""
 
 def updates_check_keys(name, tables, **kwargs):

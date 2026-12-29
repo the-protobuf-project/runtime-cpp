@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/ports_stream.hpp
  * The ports of the three streaming shapes (generator.md 12.6): ClientStreamCaller, ClientStreamCallee and ClientStreamPort (a request stream, one reply),
  * ServerStreamCaller, ServerStreamCallee and ServerStreamPort (one request, a reply stream), BidiStreamCaller, BidiStreamCallee and BidiStreamPort (both).

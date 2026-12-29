@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/peer_main.cc The peer binary: "linkpeer 1" over stdin and stdout, or with --udp the real-time profile over a UDP socket (peer_udp.h).
  * Options: --fault dup-delivery|drop-done; --key HEX64 [--key-id N] [--wrong-key]: a required side with that pre-shared key (the README of this folder, "Protected peers"). @ingroup link_tests */
 #include <cstdio>

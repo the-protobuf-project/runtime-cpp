@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/rig/stream_ready_rig.hpp The rig of the tests of "a sender is told when it can send again": a device whose reply stream is held back by a slow consumer, and a caller whose request stream is held
  * back by a device that keeps its items. Two links over the pair of rig.hpp. @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_STREAM_READY_RIG_HPP_

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/testing/host.hpp host.hpp: the computer's end of the test service, on the same Link code (role=both), over the other end of the wire in memory. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_HOST_HPP_
 #define TPP_FIRMWARE_TESTS_HOST_HPP_

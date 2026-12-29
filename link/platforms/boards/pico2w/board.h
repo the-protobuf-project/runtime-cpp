@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/pico2w/board.h
  * The board "pico2w" (api.md section 7.1, board B): a Raspberry Pi Pico 2 W (RP2350, Cortex-M33) with the Pico SDK. A board is pins, the nonce source and
  * the build files, nothing else. The drivers find this header as "board.h" through the include path of the target tpp_link (tpp_link.cmake), and hand

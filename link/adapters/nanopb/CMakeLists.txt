@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The nanopb adapter (docs/generator.md section 13.3 of the link repository): tpp_link_codec and CodecFor<T> over pb_encode and pb_decode. Optional and outside the core: link/CMakeLists.txt
 # adds this folder, and it builds only when TPP_NANOPB_DIR names a nanopb folder (zlib licence, https://github.com/nanopb/nanopb, 0.4.9.3 tested). Nothing is downloaded or copied.
 #   cmake -S link -B build -DTPP_NANOPB_DIR=/path/to/nanopb          (or the environment variable TPP_NANOPB_DIR)

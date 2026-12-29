@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/nrf52840dk/board.c
  * The board "nrf52840dk": the nonce over Zephyr's entropy driver and the UART table of the devicetree; see board.h. COMPILES ONLY. What only a board can confirm:
  *  1. The devicetree of nrf52840dk/nrf52840 chooses zephyr,entropy = &rng (dts/arm/nordic/nrf52840.dtsi), the RNG peripheral at 0x4000d000, driven by

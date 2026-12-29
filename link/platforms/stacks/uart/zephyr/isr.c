@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/zephyr/isr.c The interrupt handler of the Zephyr UART port (installed by zephyr.c): the only code that fills the receive ring and empties the transmit ring. @ingroup link_stacks */
 #include <stddef.h>
 #include <stdint.h>

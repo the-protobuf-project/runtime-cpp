@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/can.h
  * The CAN driver (spec.md section 4.8, api.md section 7.4): one link between two nodes of one CAN bus over a CAN port (link/platforms/stacks/can/can.h). Connect opens the
  * port by name and owns it; Use borrows a port the caller opened. The unit is one packet and its CRC trailer, one ISO-TP message; the facts are BOUNDARIES and ORDERED.

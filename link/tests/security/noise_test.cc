@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/security/noise_test.cc The Noise object of Link against every entry of vectors/noise (the cacophony entry of Noise_NNpsk0_25519_ChaChaPoly_SHA256: data of another project, never edited),
  * then the failures that the object must report as E_AUTH. Only the Noise object runs here, not the link: spec.md section 10.1 asks for this before the handshake is used. @ingroup link_tests */
 #include <array>

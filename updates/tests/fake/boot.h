@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/fake/boot.h The fake boot of the updates tests, in three profiles (docs/updates/tests.md section 1): ESP-IDF's bootloader with the rollback option (a new slot is NEW, then
    PENDING_VERIFY at its boot, ABORTED at the next reset; the slot index says which image runs), MCUboot's test swap (the new image runs from the primary slot after the swap and
    reverts at the next reset unless confirmed: no slot index ever names the target), and a platform that cannot try a slot once. Its state is the bootloader's, so it survives a restart.

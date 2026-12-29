@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/bluetooth/test/close_test.cc Closing a conn: connect owns the stack (the CLOSE is offered once, then the stack is stopped), use only lends it (nothing stopped, the connection stays). @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/duo.h"
 

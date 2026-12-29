@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/src/rules.h
  * The pure rules of the MQTT 5 binding (spec.md section 4.7 of the link repository): the topic name of a PUBLISH, the parse of a received topic name, the unit size U and the
  * in-flight limit N. No state, no port, no allocation; the 117 cases of vectors/pending/mqtt.linkvec run against these functions (vec_run). Results are TPP_LINK_OK or a negative code.

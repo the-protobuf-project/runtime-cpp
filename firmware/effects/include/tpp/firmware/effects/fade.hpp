@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/effects/include/tpp/firmware/effects/fade.hpp fade.hpp: colours that change smoothly: a Fade says which colour to show at a time (no part, no clock, no heap), and a Glow shows it on an RgbLed from the runner's alarms. @ingroup fw_effects */
 #ifndef TPP_FIRMWARE_FADE_HPP_
 #define TPP_FIRMWARE_FADE_HPP_

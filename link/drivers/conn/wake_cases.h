@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/conn/wake_cases.h The cases of api.md section 7.2 that every transport must pass, over any wait and wake: a wake before the wait is kept, a wake during the wait ends it, one wake ends
  * one wait, and no wake is lost between "I looked, nothing to do" and "I wait". A test passes two callables: wait(until_ms) and wake(), each answering a TPP_LINK_* code. @ingroup link_conn */
 #ifndef TPP_LINK_DRIVERS_CONN_WAKE_CASES_H_

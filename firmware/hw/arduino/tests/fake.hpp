@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/arduino/tests/fake.hpp What a test sees of the fake Arduino core (fake.cpp): the pads, everything that each pad has shown, and switches for what can fail. @ingroup fw_hw */
 #ifndef TPP_TESTS_ARDUINO_FAKE_HPP_
 #define TPP_TESTS_ARDUINO_FAKE_HPP_

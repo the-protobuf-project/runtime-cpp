@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/codes_test.c The numbers of updates/codes.h equal those of Link's codes.h where the meaning is the same: updates depends on link, never the reverse, and its headers stand alone. @ingroup updates_tests */
 #include <stdio.h>
 

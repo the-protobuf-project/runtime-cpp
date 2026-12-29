@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/fake/flash.c The fake flash; see flash.h. @ingroup updates_tests */
 #include "updates/tests/fake/flash.h"
 

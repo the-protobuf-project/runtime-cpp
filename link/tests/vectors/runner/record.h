@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/runner/record.h record.h: what the harness remembers (callbacks, in order) and how it reports a failure. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_RECORD_H_
 #define TPP_TESTS_VEC_RECORD_H_

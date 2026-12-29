@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Add a board
 
 How to port the platform layer of Link to a board that is not here yet. It is for someone who has a fourth board and wants the application source of

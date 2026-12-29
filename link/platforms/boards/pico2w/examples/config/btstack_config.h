@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/pico2w/examples/config/btstack_config.h
  * The BTstack configuration of the Bluetooth build test of the board pico2w: ENABLE_BLE comes from the SDK; LE peripheral only, LE Secure Connections with the library's own micro-ecc (in the SDK's
  * copy), the data length extension, one connection, and an ACL payload that holds the unit of Link: TPP_LINK_BT_MAX_UNIT (244) + 3 (ATT) + 4 (L2CAP) = 251 at most, so 255.

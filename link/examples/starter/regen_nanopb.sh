@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Writes the nanopb files of the starter again, into a temporary folder, with nanopb's generator, and compares them byte for byte with the copies in golden/starter_nanopb
 # (PATH.golden). The options file of the copies is the one that nanopb reads (--nanopb_opt=-I), so a change of it shows in the files. With --update the copies are replaced.
 # With the plugin of the link repository (PLUGIN, a protoc-gen-link) it also writes the options file again, from the proto, and compares that too.

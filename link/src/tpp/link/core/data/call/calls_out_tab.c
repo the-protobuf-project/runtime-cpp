@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/call/calls_out_tab.c
  * The table of issued calls (spec.md section 14.4): search, completion and the common end of a call by cancel or deadline. The callback of a
  * call is taken out of its entry before the table changes and run after it is consistent again, so that it may call back into the link.

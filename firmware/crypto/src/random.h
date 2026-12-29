@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/crypto/src/random.h
  * Where the private keys of Link's protection come from: one function that each platform gives (random_esp32s3.c, random_host.c). Private to crypto/.
  * @ingroup fw_crypto */

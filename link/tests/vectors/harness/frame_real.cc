@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/harness/frame_real.cc frame_real.cc: binds FrameApi to the real frame functions. The only file of the harness that needs the frame library. @ingroup link_tests */
 #include "link/tests/vectors/harness/frame_real.h"
 

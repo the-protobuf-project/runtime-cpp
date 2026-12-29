@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/reassembly/reassembly_seeds.cc The seed corpus of the reassembly target (see reassembly_seeds.h and the input format of reassembly_script.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_seeds.h"
 

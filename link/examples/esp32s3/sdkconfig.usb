@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The serial variant over the chip's own USB socket. No radio, so the entropy of the nonce is the SAR ADC, which the program starts (tpp_board_entropy_enable).
 # The console stays on UART0 only: by default ESP-IDF also copies it to the USB socket, where the frames of Link go.
 CONFIG_LINK_EXAMPLE_TRANSPORT_USB=y

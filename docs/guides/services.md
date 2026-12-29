@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Generated services and C
 
 `protoc-gen-link` turns a service into typed members, so your code does not write ids and channels. [Getting started](getting-started.md) shows one end to end. The rules of the generator are in [generator.md](https://github.com/the-protobuf-project/link/blob/main/docs/generator.md). How nanopb joins the two is in [nanopb.md](https://github.com/the-protobuf-project/link/blob/main/docs/nanopb.md).

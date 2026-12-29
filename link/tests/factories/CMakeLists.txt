@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The factories of udp, serial and memory over two links (Bazel: //link/tests/factories), what they do with a nonce source and what udp::Connect does by default. Added from link/tests/CMakeLists.txt.
 foreach(t factories_test nonce_test udp_test)
   add_executable(${t} ${t}.cc)

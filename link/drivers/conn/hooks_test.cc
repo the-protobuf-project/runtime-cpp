@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/conn/hooks_test.cc The two hooks of a conn (api.md section 7.1), with the scripted driver of hooks_script.h: no hooks, wait, a bad table. @ingroup link_conn */
 #include <cstddef>
 

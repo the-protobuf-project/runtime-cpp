@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/streams/sum.cc A request stream and one reply (spec.md section 7.7): the app sends the numbers 1 to 100 as items, then closes the stream with an end, and the device
  * replies once with their sum. Two links over a wire in memory, on a clock that the program moves. Run it: bazelisk run //link/examples:streams_sum. @ingroup link_examples */
 #include <cstdio>

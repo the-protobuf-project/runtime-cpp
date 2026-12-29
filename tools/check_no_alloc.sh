@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when a static archive references malloc, calloc, realloc, free or
 # operator new (undefined symbols in the archive, read with nm).
 # Usage: check_no_alloc.sh [ARCHIVE.a ...]    Set NM to use a cross nm.

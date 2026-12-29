@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/security/vec_security.cc vec_security.cc: the security part of a vector case (sec_harness.h) over the host provider: fixed ephemeral keys, a key table, a scratch buffer, the counters.
  * It registers itself when it is linked into a test (alwayslink), so the runner needs no knowledge of the provider. @ingroup link_tests */
 #include <array>

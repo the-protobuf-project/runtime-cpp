@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/zephyr/os.c
  * The OS port of Zephyr: a clock and a signal (link/platforms/os/os.h). One source, no heap, no table. The clock is k_uptime_get (milliseconds, 64 bits, never
  * wraps); the signal is a k_sem with a limit of one in the caller's storage, so that a wake that came first is kept and wakes coalesce, as in the posix and

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/stream/stream_check.h
  * The checks of the stream fuzz target (cobs.h and crc32.h of the core): arbitrary chunks into the COBS stream splitter, then
  * the decoder and the canonical encoder on every frame that comes out.

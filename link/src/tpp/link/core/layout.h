@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/layout.h
  * Where each array of the state block lives (see state.h), computed from the kept configuration, and the clock helpers.
  * Every offset is a multiple of the pointer size (each array is rounded up to it, so that an odd channel count keeps the pointer-holding tables aligned). Slot 0 of the rx and tx arrays is channel 0's; its buffer is 64 bytes.

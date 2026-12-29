@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Migration: the headers that moved in the runtime-cpp run (#33)
 
 Phase 1 of #33 put every module in a folder of its own (`docs/layout.md`). This file lists each header whose include path changed, old → new, for the firmware run and for any project that includes them. The paths that generated code uses did not move: `tpp/link.hpp`, `tpp/link/*.h`, `tpp/firmware.hpp`, `tpp/hw.h` (and `tpp/hw_analog.h`, `tpp/hw_radio.h`, `tpp/hw_store.h`, `tpp/hw_sim.hpp`), `tpp/updates/*.h`, and the drivers `link/drivers/{conn,memory,serial,udp,shared}/...`.

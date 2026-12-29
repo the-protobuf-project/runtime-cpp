@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/adapters/nanopb/include/tpp/link/nanopb.hpp
  * The CodecFor<Msg> of a message that nanopb's generator wrote, for C++20: encode and decode over pb_encode and pb_decode, through the two functions of
  * nanopb.h. Optional, and outside the core and the generated code (README.md of this folder: how a build gets nanopb, and the size rule).

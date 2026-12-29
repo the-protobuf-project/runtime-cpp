@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the C++20 layer (tpp/link.hpp, api.md sections 1.2 and 5.1): two links over an in-memory queue, and the static checks."""
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/calls/stream_cancel_resume_test.cc The C core alone (two tpp_link objects), a streaming call cancelled while its ITEM is in flight, then the next work on the same channel (spec.md 6.7, 7.4,
  * 7.7). The core is right and the numbers are the contract that the typed layer and the applications above it rely on: the item of the cancelled call
  * still reaches the callee's on_item (it was in flight), the CANCEL follows its ACK, and then consume of that call is NOT_FOUND ("no such call", rule 2 of

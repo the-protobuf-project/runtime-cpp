@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Repository checks and reports for every member (tools/members.txt), each runnable with bazel run: the member is the first argument.
 
 A member's own facts (budgets, header list, entry points) are in MEMBER/checks.conf; nothing here names one.
@@ -7,6 +9,13 @@ Run the source-tree checks with bazel run //tools:check_line_limit and bazel run
 load("@buildifier_prebuilt//:rules.bzl", "buildifier", "buildifier_test")
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# The tags of a check that reads the real tree (like layers_test), not its runfiles: it runs outside the sandbox, and only with --test_tag_filters=checks.
+_TREE_CHECK_TAGS = [
+    "checks",
+    "external",
+    "local",
+]
 
 # The scripts that the tests of a member run (an sh_test of the member names them as srcs).
 exports_files([
@@ -54,11 +63,7 @@ sh_test(
         "members.txt",
         "//:MODULE.bazel",
     ],
-    tags = [
-        "checks",
-        "external",
-        "local",
-    ],
+    tags = _TREE_CHECK_TAGS,
 )
 
 # No include points up (runtime-cpp #33, rule 4): link < updates < firmware, and the firmware modules in the order of firmware/modules.cmake. It reads the real
@@ -68,11 +73,7 @@ sh_test(
     srcs = ["check_layers.sh"],
     args = ["$(rootpath //:MODULE.bazel)"],
     data = ["//:MODULE.bazel"],
-    tags = [
-        "checks",
-        "external",
-        "local",
-    ],
+    tags = _TREE_CHECK_TAGS,
 )
 
 # The negative control of the layer check: an include that points up, in a copy, must fail.
@@ -88,11 +89,7 @@ sh_test(
     srcs = ["check_folder_size.sh"],
     args = ["$(rootpath //:MODULE.bazel)"],
     data = ["//:MODULE.bazel"],
-    tags = [
-        "checks",
-        "external",
-        "local",
-    ],
+    tags = _TREE_CHECK_TAGS,
 )
 
 # Doxygen on docs/Doxyfile with warnings as errors (Phase 2 of #33), on the real tree like layers_test; the pages go to the test's folder. Doxygen is not a Bazel
@@ -103,11 +100,7 @@ sh_test(
     args = ["$(rootpath //:MODULE.bazel)"],
     data = ["//:MODULE.bazel"],
     env = {"TPP_DOXYGEN_OPTIONAL": "1"},
-    tags = [
-        "checks",
-        "external",
-        "local",
-    ],
+    tags = _TREE_CHECK_TAGS,
 )
 
 # The negative control: an undocumented parameter, an unknown group and an include/ left out of the Doxyfile each fail, in a copy.
@@ -120,11 +113,7 @@ sh_test(
     ],
     data = ["//:MODULE.bazel"],
     env = {"TPP_DOXYGEN_OPTIONAL": "1"},
-    tags = [
-        "checks",
-        "external",
-        "local",
-    ],
+    tags = _TREE_CHECK_TAGS,
 )
 
 # Text, data and bss per object against the budgets of the member: bazel run //tools:size_report -- MEMBER --host.
@@ -181,4 +170,20 @@ buildifier_test(
     mode = "diff",
     no_sandbox = True,
     workspace = "//:MODULE.bazel",
+)
+
+# The SPDX lines of every file, or its path in REUSE.toml (Phase 2b of #33), on the real tree; and the negative control, in a copy.
+sh_test(
+    name = "spdx_test",
+    srcs = ["check_spdx.sh"],
+    args = ["$(rootpath //:MODULE.bazel)"],
+    data = ["//:MODULE.bazel"],
+    tags = _TREE_CHECK_TAGS,
+)
+
+sh_test(
+    name = "spdx_self_test",
+    srcs = ["check_spdx.sh"],
+    args = ["--self-test"],
+    tags = _TREE_CHECK_TAGS,
 )

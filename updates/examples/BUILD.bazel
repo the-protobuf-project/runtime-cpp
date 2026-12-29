@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The example programs of the updates capability: a device and a host over UDP on 127.0.0.1 with the fake platform, and a tool that signs a manifest with the public TEST key (README.md)."""
 
 load("@openssl//:defs.bzl", OPENSSL = "AVAILABLE")

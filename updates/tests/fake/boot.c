@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/fake/boot.c The fake boot; see boot.h. @ingroup updates_tests */
 #include "updates/tests/fake/boot.h"
 

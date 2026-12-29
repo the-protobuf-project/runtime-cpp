@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/freertos/qemu/test_tickless.c The clock through the sleeps of tickless idle (api.md section 7.1, "The clock through sleep"): the waits of the OS port compared with timer 1 of the board, a free-running counter
    that does not depend on the kernel's tick. In the second configuration (TPP_TEST_TICKLESS 1, configUSE_TICKLESS_IDLE 1) the idle task stops the tick for these waits and sleeps; the kernel's
    count is then given back by the port after each sleep, and tpp_os_now_ms must still agree with the counter. In the first configuration the same checks run with the tick on. @ingroup link_os */

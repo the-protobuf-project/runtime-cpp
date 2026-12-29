@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The Link runtime for the ESP32-S3 as one ESP-IDF component (api.md section 7.1, board A): the C core, the conn layer, the hand-over queue, the UDP, serial and
 # Bluetooth drivers with their C++ headers, the FreeRTOS OS port in its ESP-IDF flavour, lwIP's sockets header, the esp-idf UART port, the NimBLE port when
 # stacks/bluetooth/nimble has sources (else the stub, which answers UNSUPPORTED), and the board esp32s3. The component is this directory; its name is the

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/effects/src/fade.cpp fade.cpp: smooth changes of colour in whole numbers: gamma 2 (the light is the square of what the eye sees), so the way back is a square root. @ingroup fw_effects */
 #include "tpp/firmware/effects/fade.hpp"
 

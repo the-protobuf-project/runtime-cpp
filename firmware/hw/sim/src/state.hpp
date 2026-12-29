@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/sim/src/state.hpp state.hpp: the state of the simulated chip, shared by hw/sim/src/pins.cpp and hw/sim/src/chip.cpp. Private to the simulator: a test uses tpp/hw_sim.hpp. @ingroup fw_hw */
 #ifndef TPP_HW_SIM_STATE_HPP_
 #define TPP_HW_SIM_STATE_HPP_

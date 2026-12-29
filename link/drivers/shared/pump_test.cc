@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/shared/pump_test.cc The pump against fake link entry points (no core): receive order, tick, refused unit kept and sent first. @ingroup link_shared */
 #include <cstdint>
 #include <cstring>

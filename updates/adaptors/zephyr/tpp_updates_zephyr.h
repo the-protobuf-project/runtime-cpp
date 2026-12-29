@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/adaptors/zephyr/tpp_updates_zephyr.h
  * The platform of the updates capability on Zephyr with MCUboot: the boot, slot, store and clock tables of the core over mcuboot.h, flash_img.h, flash_map.h and NVS, and
  * the incremental SHA-256 over PSA Crypto. NOT RUN: this code never ran on a board or in QEMU. It was written from the headers of the Zephyr tree on the machine that wrote

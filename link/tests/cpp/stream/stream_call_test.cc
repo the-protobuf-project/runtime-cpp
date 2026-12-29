@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/stream/stream_call_test.cc The three shapes of streaming calls through the typed layer, spec.md section 7.7: a request stream and one reply (a sum), one request and a reply stream (a
  * count), and both streams (an echo that doubles). Two links over the in-memory pair of rig.hpp, the clock by hand. Credit and failure: stream_flow_test.cc. @ingroup link_tests */
 #include <algorithm>

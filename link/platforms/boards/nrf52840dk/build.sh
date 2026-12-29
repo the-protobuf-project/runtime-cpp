@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Builds every build-test project and example of the nRF52840 DK board (Zephyr) and ends with a table of what each image holds.
 #   usage: build.sh OUTPUT_DIRECTORY        (outside the repository; one folder per project, and the cache of Zephyr's own tools)
 # Projects: examples/serial (UART) and examples/bluetooth (Zephyr's host) of this board, as the Link module of link/platforms/zephyr builds them. They compile and link; none

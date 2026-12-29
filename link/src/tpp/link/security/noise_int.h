@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/security/noise_int.h
  * The symmetric-state steps that noise.c and noise_msg.c share (Noise section 5.2). Nothing outside security/noise*.c includes it.
  * @ingroup link_security */

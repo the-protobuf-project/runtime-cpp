@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # The device service, encryption and Arduino
 
 Three parts of [firmware](README.md): the standard device service that every device serves, the encryption of the link, and the build for Arduino.

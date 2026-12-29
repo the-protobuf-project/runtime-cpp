@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/pins/include/tpp/firmware/pins/pin_memory.hpp pin_memory.hpp: which pins commands drive, kept over a restart. A panic may restart the processor and leave the pads as they are: a pin that a command had driven then
  * stays on, and the new program does not know it. So the commanded outputs and their safe levels are noted in the last 20 of the first 64 bytes of the retained block, behind
  * the crash loop rule and the fault counters, with a check value of their own. A note that is damaged, or a chip without that memory, means "no pin". @ingroup fw_pins */

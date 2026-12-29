@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/stream/stream_window_test.cc The window of streaming calls in Limits (spec.md sections 3.4 and 7.7): the default, the cut to the build's maximum, 0 for off, the byte of the HELLO that
  * carries it, and the event codes and arguments that streaming added. With the feature built out the member changes no byte. @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"

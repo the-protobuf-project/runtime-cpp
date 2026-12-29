@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The grammar of linkpeer 1 as one peer answers it. Usage: peer_grammar.sh PEER
 set -eu
 peer=$1

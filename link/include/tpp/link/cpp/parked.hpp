@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/parked.hpp
  * ParkTable: where the layer keeps a reply that the core refused with WouldBlock until the core takes it (Limits::parked). The entries are an array inside
  * Link<Limits> (ParkSlots, sized at compile time, no heap); the encoded payload is stored whole next to its header. The core refuses a reply because the

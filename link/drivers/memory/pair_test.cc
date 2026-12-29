@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/memory/pair_test.cc The in-memory pair: order, capacity, facts, boundaries and stream mode, bounds. @ingroup link_memory */
 #include <cstdint>
 #include <vector>

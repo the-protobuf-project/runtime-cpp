@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/session/hello_test.cc The HELLO rules of spec.md section 8.2 in states CLOSED and HELLO: sends, schedule, replies, stray rule, incompatible versions. @ingroup link_tests */
 #include <cstdint>
 

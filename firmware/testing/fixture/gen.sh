@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # gen.sh: makes the Link code of the test service (proto/fwtest/v1/lamp.proto) with protoc-gen-link, for role=both: one table and one service class with both sides, as link/tests/service does.
 # It is run once by hand and its output is committed here (fwtest.table.hpp, fwtest/v1/lamp.service.hpp, link.lock); the tests do not run it. lamp.types.hpp is by hand.
 # Needs: protoc, a protoc-gen-link binary (PLUGIN, built from the plugin folder of the link repository), the folder that holds buf/validate/validate.proto (BUFPROTO).

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Tests of call tracing in the C core (docs/tracing-tests.md): the scenarios, the mask, the guard, the order of the packets, the join of the two ends.
 
 They need the build option trace (bazel test --//link:trace=true //link/tests/trace/...); without it Bazel skips them.

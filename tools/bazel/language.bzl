@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Language standards and warning flags: the one place to change them.
 
 CMakeLists.txt reads C_STD and CXX_STD from this file, so edit only the two

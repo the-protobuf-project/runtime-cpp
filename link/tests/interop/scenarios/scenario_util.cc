@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/scenarios/scenario_util.cc What the scenarios have in common: the items of a call, pushed and pulled, and the end of a call; see script.h. @ingroup link_tests */
 #include <string>
 #include <vector>

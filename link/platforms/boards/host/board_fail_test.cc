@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/host/board_fail_test.cc The nonce source of the board "host" when the generator fails: 0, which means "no value now", and no descriptor left open. board.c is built
  * three more times, each with another path in place of /dev/urandom and its function under another name (see BUILD.bazel). @ingroup link_boards */
 #include <fcntl.h>

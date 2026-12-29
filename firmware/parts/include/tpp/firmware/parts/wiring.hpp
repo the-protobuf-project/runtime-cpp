@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/parts/include/tpp/firmware/parts/wiring.hpp wiring.hpp: the wiring table that generated code fills: which part is on which pin, in which role, and the safe level of an output. @ingroup fw_parts */
 #ifndef TPP_FIRMWARE_WIRING_HPP_
 #define TPP_FIRMWARE_WIRING_HPP_

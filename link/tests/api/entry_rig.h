@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/api/entry_rig.h The helpers of entry_test.cc: the states it names and the arguments of a publish, a call and a ping. @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_API_ENTRY_RIG_H_
 #define TPP_LINK_TESTS_API_ENTRY_RIG_H_

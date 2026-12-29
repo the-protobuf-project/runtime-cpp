@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/core/options.h
  * The build options of the core (0 or 1, set by the build description: Bazel flags, CMake options, Kconfig) and the build constants: TPP_LINK_COUNTERS,
  * TPP_LINK_CALLS, TPP_LINK_STREAM, TPP_LINK_STREAMING, TPP_LINK_SECURITY, TPP_LINK_TRACE and TPP_LINK_STREAM_WINDOW_MAX. state.h includes it.

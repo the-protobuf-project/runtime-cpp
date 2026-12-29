@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/core/limits.h
  * Internal limits, defaults and state values shared by the core modules (spec.md sections 6.5, 6.6, 13 and 14).
  * In every state enum, 0 means free or idle: init zeroes the whole block, so a zeroed entry is an empty one.

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The targets of the updates tests: a C test, and the skip of every test that needs OpenSSL 3 on a machine that gives no folder (TPP_OPENSSL_DIR, tests/openssl.bzl)."""
 
 load("@openssl//:defs.bzl", "AVAILABLE")

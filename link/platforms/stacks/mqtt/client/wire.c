@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/mqtt/client/wire.c The variable byte integer, the framing and the reading of properties of the minimal MQTT client; see packet.h and wire.h. @ingroup link_stacks */
 #include <stddef.h>
 

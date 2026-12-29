@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Host test provider of the crypto interface
 
 Test only. It implements `tpp_link_crypto` (link/include/tpp/link/security.h) on a computer, so that Link's security can be tested; a device links its own PSA Crypto or Mbed TLS through its own struct.

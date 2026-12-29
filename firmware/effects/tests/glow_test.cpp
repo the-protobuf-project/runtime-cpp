@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/effects/tests/glow_test.cpp glow_test.cpp: a Glow on an RgbLed over the simulated chip: the frames, silence when nothing changes, a refused colour and a full table of alarms. @ingroup fw_effects */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"

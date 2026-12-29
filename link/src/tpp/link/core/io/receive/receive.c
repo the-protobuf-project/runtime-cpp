@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/io/receive/receive.c
  * The receive pipeline: tpp_link_receive after the argument checks. A datagram unit is handled as it is; a stream chunk goes byte by
  * byte through the frame splitter of spec.md section 4.4 and each frame is COBS-decoded in place (rx_stream.c). What a receiver does with one unit

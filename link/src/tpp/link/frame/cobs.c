@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/frame/cobs.c
  * COBS framing (spec.md section 4.4): the canonical encoder, the decoder and the stream frame splitter. With the build option TPP_LINK_STREAM 0 the three
  * functions are stubs that return TPP_LINK_E_UNSUPPORTED (nothing in the core calls them then; the tests of the frame do, and are left out).

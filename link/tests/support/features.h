@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/support/features.h Skips that follow the build options TPP_LINK_CALLS, TPP_LINK_STREAM and TPP_LINK_STREAMING (link/include/tpp/link/core/state.h): with an option 0 the core leaves the feature
  * out and its public functions return TPP_LINK_E_UNSUPPORTED, so a test case that needs it cannot pass. Every other case of a test stays active.
  * A test file that is only about one feature is left out of the build instead (needs_features in tools/bazel/defs.bzl, "if(TPP_LINK_...)" in CMake). @ingroup link_tests */

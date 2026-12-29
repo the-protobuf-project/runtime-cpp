@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/services_cross/src/host_two.c The C host of the case two_services_two_packages, for the cross test: two services with the same short name, acme.a.v1.Thermometer and
    acme.b.v1.Thermometer, on one link over UDP on 127.0.0.1, from the files that protoc-gen-link writes for role=host (copied in golden/two_services_two_packages_host).
    The code of each service is src/thermo_host.c with its names changed by the build (a_ and b_). Usage: host_two LOCAL_PORT PEER_PORT; see host_run.h. @ingroup link_tests */

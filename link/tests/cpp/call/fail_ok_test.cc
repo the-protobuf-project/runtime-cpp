@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/call/fail_ok_test.cc Failing a served call with Rpc::Ok is refused: Reply::fail and StreamReply::fail send nothing and answer InvalidArgument, and the call stays open, so the handler can
  * still answer it. A failure with Ok would be an answer with no payload, which finish() and ok() are for. Two links over the pair of rig.hpp. @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_rig.hpp"

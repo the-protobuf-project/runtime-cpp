@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 //! Link's C interface as Rust sees it: the constants, the structs and the functions that src/line.rs and src/notes.rs use, written by hand from `tpp/link/codes.h`, `types.h`,
 //! `functions.h`, `link/drivers/conn/conn.h` and `link/drivers/serial/connect.h`. The test tests/binding.rs has a C compiler compare every line of it with those headers.
 use std::ffi::{c_char, c_int, c_void};

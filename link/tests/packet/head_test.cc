@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/packet/head_test.cc The message header (spec.md section 7.1): every kind, its limits, and every malformed form. @ingroup link_tests */
 #include <cstdint>
 

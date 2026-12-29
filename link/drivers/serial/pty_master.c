@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/serial/pty_master.c The test end of a serial line on a computer: the master side of a pseudo-terminal. It needs the termios port, so only a build for a computer has it. @ingroup link_serial */
 #include <stddef.h>
 

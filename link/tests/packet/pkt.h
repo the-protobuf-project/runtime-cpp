@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/packet/pkt.h Helpers of the packet tests: parse on an exact-size copy (so a read past the end is caught by the sanitizers), and builders
  * that return the bytes. @ingroup link_tests */
 #ifndef TPP_TESTS_PACKET_PKT_H_

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/stream/stream_raw_test.cc The four sends of streaming calls at the level of bytes (spec.md section 7.7): LinkBase::send_item, end, send_ritem and consume, their local results, the credit
  * and the events that follow. A unary method stands in for a streaming one, since the core does not know method classes. The typed layer is stream_call_test.cc. @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"

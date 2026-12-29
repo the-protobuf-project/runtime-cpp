@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/pins/src/pin_desk_analog.cpp pin_desk_analog.cpp: the analog and PWM commands over tpp/hw_analog.h, each after the pin rules and the abilities of the board's table. @ingroup fw_pins */
 #include "pin_codes.hpp"
 #include "tpp/firmware/pins/pin_memory.hpp"

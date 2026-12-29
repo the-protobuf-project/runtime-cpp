@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # nanopb for the starter's two ESP-IDF projects (this folder's and cpp/esp32s3's), included by their CMakeLists.txt before project().
 # nanopb (zlib licence, https://github.com/nanopb/nanopb, 0.4.9.3 tested) is not part of this repository and is never downloaded: the folder that holds pb.h and pb_encode.c is
 # given by TPP_NANOPB_DIR, a CMake variable (idf.py -DTPP_NANOPB_DIR=/path/to/nanopb build) or the environment variable of the same name. The nanopb adapter (link/adapters/nanopb)

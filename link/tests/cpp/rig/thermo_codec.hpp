@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/rig/thermo_codec.hpp The thermometer of api.md section 1.2: its two messages and their hand-written protobuf codecs (no generator is used). @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_THERMO_CODEC_HPP_
 #define TPP_TESTS_CPP_THERMO_CODEC_HPP_

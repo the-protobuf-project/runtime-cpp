@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/shared/critical_host.c The critical section of a computer and the test double of the hand-over tests; see critical_host.h. One global mutex and four counters: a host file. @ingroup link_shared */
 #define _POSIX_C_SOURCE 200809L /* pthread_mutex_t: the file is built as strict C11. NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include "link/drivers/shared/critical_host.h"

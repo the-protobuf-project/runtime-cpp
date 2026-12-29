@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/health/src/counts.cpp counts.cpp: the fault counters in the retained block. @ingroup fw_health */
 #include "tpp/firmware/health/counts.hpp"
 

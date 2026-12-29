@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The fake stack and the rig of the Bluetooth tests, made for one build of the binding."""
 
 load("//tools/bazel:defs.bzl", "tpp_cc_library")

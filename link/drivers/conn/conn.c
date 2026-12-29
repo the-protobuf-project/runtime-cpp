@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/conn/conn.c The connection of a link to a transport; see conn.h. @ingroup link_conn */
 #include "link/drivers/conn/conn.h"
 

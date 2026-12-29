@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # shellcheck disable=SC2154 # device, host and label come from the script that sources this one
 # The part of run_starter_go_cross.sh and run_starter_rust_cross.sh that is the same for every host: the device (C or C++, built by Bazel) and the starter host
 # (a binary of another repository) talk over UDP on 127.0.0.1, on ports that this script chooses and gives to both; the transcript is checked line by line.

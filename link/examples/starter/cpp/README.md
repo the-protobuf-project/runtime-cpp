@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Starter device (C++)
 
 The C++ twin of the starter device: the same proto (`acme.thermo.v1.Thermometer`), the same behaviour, the same host. What it is, how to choose between it and the C device,

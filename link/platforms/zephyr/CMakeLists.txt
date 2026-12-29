@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The Link runtime as a Zephyr library (api.md section 7.1; the module is named in zephyr/module.yml and its options are in Kconfig): the C core, the conn layer,
 # the hand-over queue and the OS port of Zephyr for every board; on a board that has a folder of its own also its drivers, stack ports and board.h. The board of
 # Link is picked by the board of Zephyr (CONFIG_TPP_LINK_BOARD_*). Include paths are global (zephyr_include_directories): the application includes

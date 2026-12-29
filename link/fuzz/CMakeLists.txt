@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fuzz targets, host side: the checks and the standalone drivers (no libFuzzer; the libFuzzer targets are Bazel's cc_fuzz_test,
 # see BUILD.bazel). Added from link/tests/CMakeLists.txt when TPP_BUILD_TESTS is on: add_subdirectory(fuzz).
 add_library(fuzz_checks STATIC

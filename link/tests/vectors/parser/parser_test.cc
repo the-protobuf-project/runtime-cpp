@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/parser/parser_test.cc Tests of the linkvec parser: the grammar of vectors.md and the errors named by file and line (the real files: parser_files_test.cc). @ingroup link_tests */
 #include <cstdio>
 

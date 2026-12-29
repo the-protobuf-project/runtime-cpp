@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/rig/run.h What a run of the orchestrator is given, and the two ways to run a seed (lockstep, and real time over UDP); see docs/interop.md. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_RUN_H_
 #define TPP_HOST_INTEROP_RUN_H_

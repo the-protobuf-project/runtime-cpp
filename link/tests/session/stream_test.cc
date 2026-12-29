@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/session/stream_test.cc The stream binding (spec.md section 4.4): deframing in any chunking, frame limits, the extra 00, and the in-place framing of sent units. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>

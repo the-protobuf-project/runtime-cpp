@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The test of a device of the starter against the Rust host of runtime-rs (run_starter_rust_cross.sh)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

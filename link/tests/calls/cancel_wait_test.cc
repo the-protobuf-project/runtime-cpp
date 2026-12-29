@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/calls/cancel_wait_test.cc A CANCEL that waits for the in-flight position of its channel goes as soon as the position is free (spec.md section 7.4), whatever freed it: a
  * final ACK, or a message that was dropped (a call that expired or was cancelled while its REQUEST waited for a BUSY resend, or was queued again
  * after a BUSY and settled by the next BUSY). Reproduction of the soak finding: the CANCEL was never sent and the channel blocked for ever. @ingroup link_tests */

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/peer_link.cc The link of a peer: build, session control and the callbacks; see peer_link.h. @ingroup link_tests */
 #include "link/tests/interop/peer/peer_link.h"
 

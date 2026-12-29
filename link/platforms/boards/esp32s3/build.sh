@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Builds every build-test project and example of the ESP32-S3 board with ESP-IDF, offline, and ends with a table of what each image holds.
 #   usage: build.sh OUTPUT_DIRECTORY        (outside the repository; one folder per project, each with its own sdkconfig and log)
 # Projects: the thermometer of link/examples/esp32s3 over Bluetooth (NimBLE) and over UDP (Wi-Fi), each in C++ and in C, over MQTT (Link's own client over lwIP, C++ only) and over the chip's USB socket (serial, C++ only), and the build-test projects of this board

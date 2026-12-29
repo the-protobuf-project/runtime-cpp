@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when the tests that need Mbed TLS would be skipped: without TPP_MBEDTLS_DIR (link/tests/security/defs.bzl) the package link/tests/security holds only
 # skipped_test, and a run of the encrypted tree would go green without running the handshake, the SEALED packet and the vectors against a library.
 # How: it asks Bazel, with the flags of .bazelrc and user.bazelrc, which targets the package has. A query only loads the package (the repository @mbedtls is the folder's

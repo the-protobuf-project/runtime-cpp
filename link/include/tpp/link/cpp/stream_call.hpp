@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/stream_call.hpp
  * Incoming<T> (what a handler of a streaming call is told), RequestStreamCall<Item> (the handle of a call whose request is a stream) and
  * StreamReply<Item> (the right to answer a served call with a stream of items): the typed side of spec.md section 7.7.

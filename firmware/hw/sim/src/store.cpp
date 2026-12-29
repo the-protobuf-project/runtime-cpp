@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/sim/src/store.cpp store.cpp: the simulated store: one slot more than it has values. A put writes the new bytes into a free slot piece by piece, then commits the slot, then frees
  * the old one, so a power loss at any step leaves the old value or the new one. Each of those is one flash step, at which a test can cut the power. @ingroup fw_hw */
 #include <cstring>

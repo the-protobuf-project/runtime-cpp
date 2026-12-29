@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/channel/chan_tx.h
  * Channel send: transmit slots, the acknowledged message in flight (spec.md section 14.2), progress and final ACKs at the sender
  * (section 6.3), retransmission timers (section 6.4), BUSY resends (section 6.6) and the packet that each channel offers next

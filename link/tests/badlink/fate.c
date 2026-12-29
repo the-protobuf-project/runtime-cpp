@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/badlink/fate.c The fates of one unit in the bad link: drop, corrupt, repeat, reorder, delay; see badlink.h. @ingroup link_tests */
 #include <string.h>
 

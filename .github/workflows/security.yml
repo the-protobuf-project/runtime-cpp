@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The encrypted configuration (--//link:security=true, spec.md sections 3.7 and 10) on every change: the whole test tree with the Mbed TLS provider, the same tree
 # without it (the skip path must say so and pass), the sanitizers over the packet, fuzz, security and vector trees, and the size and stack budgets of the core with the
 # option off (it must not move). --config=hermetic downloads LLVM: CI only. The Kotlin peers, the Go and Rust peers, the hosts and the broker are no part of CI (their programs are built in other repositories), so the

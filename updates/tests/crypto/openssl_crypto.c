@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/crypto/openssl_crypto.c The test provider over libcrypto of OpenSSL 3; see openssl_crypto.h. The legacy SHA256_CTX is used because its size is fixed and it needs no allocation: a hash
    that a power cut abandons leaks nothing. @ingroup updates_tests */
 #define OPENSSL_SUPPRESS_DEPRECATED 1

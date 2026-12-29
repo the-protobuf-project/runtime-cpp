@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The cryptography of Link's protection for a computer: src/psa.c, the file that the ESP32-S3 uses too, over Mbed TLS 4 built from sources that are already here. Added by
 # ../CMakeLists.txt when TPP_LINK_SECURITY is ON. Nothing is downloaded. (Link's own tests use another library, Mbed TLS 3.6: TPP_MBEDTLS_DIR.)
 set(TPP_MBEDTLS4_DIR "" CACHE PATH "The folder of Mbed TLS 4 that holds tf-psa-crypto; empty: the one inside ESP-IDF, from the environment variable TPP_IDF_PATH or IDF_PATH")

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/security/neg_failure_test.cc The failure of the crypto interface (spec.md section 10.3, "Failure of the crypto interface"): a fault that is neither a failed tag nor a rejected X25519 value. The side that
  * reads a SECURE message answers it UNSUPPORTED, an initiator that cannot build message 1 does not start, a failed seal loses the session (cause SECURITY), a failed open is
  * dropped as AUTH, and nothing is ever sent plain. These are tests of the code; they do not show that the design is secure. @ingroup link_tests */

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 //! Calls to a device on a pseudo-terminal: Link's own C core on both sides (tests/device.c).
 use std::time::{Duration, Instant};
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/include/tpp/updates/codes.h
  * The numbers of the updates capability: the ABI version, the results of its functions, and the enumerations that its records and its service share
  * (docs/updates/messages.md section 2 of the link repository). The values of the enumerations are those of the proto tpp.updates.v1 and never change.

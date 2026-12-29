@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/include/tpp/updates/run.h
  * The update procedure of the host, above the calls of host.h: tracking.md section 4 as code. Every pass of the loop begins with the two reads of the device (the status, and the
  * history when the latest attempt is not the updater's), then does the one step that the device's state asks for: offer, upload from the offset THE DEVICE reports, apply, confirm,

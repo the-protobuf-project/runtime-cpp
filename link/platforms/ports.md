@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # The ports of a board
 
 The stack ports, the OS ports, the CAN ports and the MQTT ports of [Add a board](README.md): how to write each one, and what each one that exists was checked with.

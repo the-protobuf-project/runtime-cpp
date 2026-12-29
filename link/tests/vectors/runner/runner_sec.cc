@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/runner/runner_sec.cc runner_sec.cc: the protected sessions of a link case (vectors.md "Protected sessions"): the harness of a required side and the two steps that only set something. @ingroup link_tests */
 #include "link/tests/vectors/parser/bytes.h"
 #include "link/tests/vectors/runner/runner.h"

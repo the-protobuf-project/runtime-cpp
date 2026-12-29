@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Fails when a declaration in a public header has no doc comment. A doc comment
 # starts with /** , /*! , /// or //! and sits directly before the declaration,
 # or follows it on the same line with /**< or ///< . Function bodies, enum

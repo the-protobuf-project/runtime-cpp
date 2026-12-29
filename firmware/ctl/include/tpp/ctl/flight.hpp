@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/ctl/include/tpp/ctl/flight.hpp flight.hpp: one call on its way, of any of the four kinds. The generated client starts it with the caller that Link's generated service gives for the method; the
  * type of that caller chooses the function here. @ingroup fw_ctl */
 #ifndef TPP_CTL_FLIGHT_HPP_

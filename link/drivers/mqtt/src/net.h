@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/src/net.h
  * Internal to the MQTT driver: the states of the connection to the broker and the functions that net.c, route.c, link.c and connect.c share. Not a public interface.
  * @ingroup link_mqtt */

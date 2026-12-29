@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The tests of the CAN binding between peers, over CAN frames in UDP datagrams on 127.0.0.1 (the test-only port link/platforms/stacks/can/udp): the C peer (c) with the C peer and
 with the Go peer (g) in both roles, classic and FD frames, and one protected pair of C peers.
 

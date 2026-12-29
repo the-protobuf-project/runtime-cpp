@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/bluetooth/nimble/state.h
  * The inside of the NimBLE port, for its own sources only: the state that lives in the caller's tpp_bt_port, and what the sources share. There is one
  * port per stack, so the only global is the pointer to that state (the access callback of the attribute table and the host's sync callback get no argument).

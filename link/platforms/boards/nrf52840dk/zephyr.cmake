@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The board nrf52840dk for the Zephyr module (link/platforms/zephyr/CMakeLists.txt includes this file when CONFIG_TPP_LINK_BOARD_NRF52840DK is set; the
 # variables are those of that file). Not a board.cmake: that name is the host's CMake protocol (link/platforms/CMakeLists.txt).
 set(tpp_board "${tpp_platforms}/boards/nrf52840dk")

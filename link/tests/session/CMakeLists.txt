@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Tests of the receive pipeline, the handshake, the scheduler and the timers. Added from link/tests/CMakeLists.txt when TPP_BUILD_TESTS is on.
 # With -DTPP_LINK_STREAM=OFF stream_test (only about the stream binding) is not registered.
 set(tpp_session_tests caps_test clock_test deinit_test hello_state_test hello_test edge_test forward_jump_calls_test forward_jump_test nonce_test order_test restart_test receive_test time_back_test timers_test)

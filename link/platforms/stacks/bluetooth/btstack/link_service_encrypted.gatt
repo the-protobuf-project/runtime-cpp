@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 // The same table with an encrypted link required (tpp_bt_port_register with encrypted): WRITE_ENCRYPTED is a security permission of BTstack's .gatt format
 // (compile_gatt.py, property_flags; "What BTstack Checks on the GATT Server" in BTstack's how_to). On "to device" it makes a write need encryption; on "from device"
 // the tool gives the Client Characteristic Configuration the write permission of its characteristic, so the central cannot subscribe before the link is encrypted.

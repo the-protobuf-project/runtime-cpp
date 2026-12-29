@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Runs the whole test tree twice, one after the other: the plain build (bazelisk test //...) and the encrypted one (the same with --//link:security=true), and prints one line
 # for each: "PASS: plain suite" or "FAIL: plain suite (log: FILE)", then the same for "encrypted suite". The exit status is 1 when either failed. The encrypted suite
 # needs the Mbed TLS folder in user.bazelrc (TPP_MBEDTLS_DIR, link/tests/security/provider/README.md); without it its security tests are replaced by one that says SKIPPED, which

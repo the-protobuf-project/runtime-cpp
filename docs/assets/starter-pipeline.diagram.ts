@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 // The starter's picture: one proto makes the service API and the messages, the C and the C++ device join them, and the builds run them.
 
 import { box, boxWidth, INK, line, SOURCE, svg } from "./kit/diagram.ts";

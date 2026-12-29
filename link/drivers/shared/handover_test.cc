@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/shared/handover_test.cc The hand-over queue: order, full, bad arguments, and four producer threads against one consumer. @ingroup link_shared */
 #include <atomic>
 #include <chrono>

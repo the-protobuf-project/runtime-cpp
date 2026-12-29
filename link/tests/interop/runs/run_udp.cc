@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/runs/run_udp.cc One seed over real UDP on localhost in real time: the orchestrator generates and paces the traffic, the two peer processes run their own
  * sockets and clocks. See rt_run.h and docs/interop.md section 6. @ingroup link_tests */
 #include <algorithm>

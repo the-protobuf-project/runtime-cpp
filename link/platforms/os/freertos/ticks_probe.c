@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/freertos/ticks_probe.c The widening of the tick count of plain FreeRTOS (ticks.h) over a fake tick source, for ticks_test.cc: the test sets the 32-bit count, the probe widens it. @ingroup link_os */
 #include "link/platforms/os/freertos/ticks_probe.h"
 #include "link/platforms/os/freertos/ticks.h"

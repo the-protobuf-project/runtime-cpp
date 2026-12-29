@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/packet/packet.h
  * Packet and message-header encode and decode (spec.md section 3 and 7.1): varints, HELLO, DATA, ACK. Pure functions over
  * bytes; they touch no state, never read or write outside the given buffers and never allocate. A parse that fails returns

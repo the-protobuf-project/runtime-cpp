@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/message/messages.h
  * Messages (spec.md section 7): step 8 of the admission of section 5.4, the delivery of each kind (7.3), the sending of publishes,
  * and the report of finished own messages. Calls proper are in calls_out.h (caller) and calls_in.h (callee); REQUEST, REPLY and CANCEL

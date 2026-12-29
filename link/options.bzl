@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The build options of the Link core: their names, and the defines they set (tpp_options declares a bool flag and a config_setting for each).
 
 bazel build --//link:counters=false   leaves the 35 counters (spec.md section 13) out of the state.

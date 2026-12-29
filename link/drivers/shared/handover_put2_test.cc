@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/shared/handover_put2_test.cc The two-part put of the hand-over queue: one record made of a header and a body, copied one after the other so that the caller needs no buffer for the whole.
  * The same rules as put (full, bad arguments, order), and four producer threads against one consumer. @ingroup link_shared */
 #include <atomic>

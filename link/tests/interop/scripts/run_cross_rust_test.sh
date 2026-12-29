@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The check of run_cross.sh that the Rust peer binary is not older than its sources, on temporary folders (never the real checkout next to this
 # repository): a fresh binary, a stale one in each folder it is built from, Cargo.toml and Cargo.lock, the false alarms (a test file, a module it is not
 # built from), a missing one, the variable unset (a failure that names the flag), a binary with no sources to compare with, and the sources named by TPP_RUST_SOURCES.

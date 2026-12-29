@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/api/layout_test.cc The block of one link: every array and buffer lies inside the block, aligned, and none overlaps another. @ingroup link_tests */
 #include <cstdint>
 #include <cstring>

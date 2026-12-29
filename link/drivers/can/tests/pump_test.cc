@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/tests/pump_test.cc The conn step of the CAN driver over a scripted port, with a frame of the peer arriving before each events call of one step (api.md section 7.1, link#22): the events hook
  * reads the port, and a frame that completes a unit puts it in the hand-over, which only the pump after it hands to Link; and the wait of the driver must not sleep while a unit
  * waits in the hand-over or an UP or a DOWN waits to be reported. @ingroup link_can */

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/typed.hpp
  * The templates of LinkBase: on, serve, publish, call, reply, on_event and ping, with the thunks that decode a payload into a value
  * and run the stored callable. The callables are checked at compile time: small, trivially copyable, with the right signature.

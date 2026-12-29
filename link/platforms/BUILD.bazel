@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The platform layer (api.md section 7.1): the OS port and the board, chosen by the flag //link/platforms:board.
 
 bazel build --//link/platforms:board=host   (the default) picks the posix OS port and the board "host": the drivers of a computer.

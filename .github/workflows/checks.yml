@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Repository checks: source limits, doc comments, state budget of each member, no allocation, buildifier, shellcheck, clang-tidy.
 # The members come from tools/members.txt; what is a member's own (budgets, header list) is in MEMBER/checks.conf.
 # --config=hermetic and --config=tidy download a toolchain: CI only, never run them locally.
@@ -48,6 +50,8 @@ jobs:
         run: tools/check_layers.sh && tools/check_layers.sh --self-test
       - name: Folders of more than 15 files of code (a warning)
         run: tools/check_folder_size.sh
+      - name: The SPDX lines of every file, or its path in REUSE.toml
+        run: tools/check_spdx.sh && tools/check_spdx.sh --self-test
       - name: The API reference, Doxygen with warnings as errors
         run: |
           sudo apt-get install -y --no-install-recommends doxygen

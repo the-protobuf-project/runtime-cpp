@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/setup/peer_info_test.cc tpp_link_get_peer_info in every state (api.md section 2, the paragraph after the code block): state is the current state; version and the peer
  * sizes come from the compatible HELLO of the current attempt; the agreement fields come from the SETUP exchange; everything but state is cleared at a
  * session loss, a close and every entry into state HELLO. @ingroup link_tests */

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
 
 # The root of the runtime: one folder per member, listed in tools/members.txt. A member is a CMake project of its own
@@ -42,6 +44,8 @@ if(TPP_BUILD_TESTS)
   add_test(NAME layers_self_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_layers.sh" --self-test)
   add_test(NAME folder_size COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_folder_size.sh" "${CMAKE_CURRENT_SOURCE_DIR}") # rule 3: a warning, never a failure
   # The API reference, with warnings as errors; without Doxygen the two tests are left out, with a note.
+  add_test(NAME spdx COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_spdx.sh" "${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME spdx_self_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_spdx.sh" --self-test)
   find_program(TPP_DOXYGEN doxygen)
   if(TPP_DOXYGEN)
     add_test(NAME doxygen COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_doxygen.sh" "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/docs")

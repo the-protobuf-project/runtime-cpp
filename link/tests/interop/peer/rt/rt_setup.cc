@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/rt/rt_setup.cc Setting up the real-time peer on its init command: link, socket, bad link and pump; see rt_peer.h. @ingroup link_tests */
 #include <cstdio>
 

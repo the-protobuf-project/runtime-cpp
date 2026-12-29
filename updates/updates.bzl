@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The service glue and the host of the updates capability, built against the generated files of the application's own run.
 
 The glue (updates/service) and the host (updates/host) include the generated service of Updates (tpp/updates/v1/updates.service.h) and the table (link.table.h) and call their functions, so

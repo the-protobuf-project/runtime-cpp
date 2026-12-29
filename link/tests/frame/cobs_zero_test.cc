@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/frame/cobs_zero_test.cc COBS decoder (spec.md section 4.4): a 00 byte anywhere in the input is an error, as a code byte and as a data byte inside a block. @ingroup link_tests */
 #include <cstdint>
 

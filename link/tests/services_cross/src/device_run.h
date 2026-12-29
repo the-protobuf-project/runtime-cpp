@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/services_cross/src/device_run.h The loop of the C device of the cross test, the same for every case: arguments, the link over UDP on 127.0.0.1, the hub and the transcript. @ingroup link_tests */
 #ifndef DEVICE_RUN_H
 #define DEVICE_RUN_H

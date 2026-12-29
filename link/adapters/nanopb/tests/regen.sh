@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Writes the nanopb files of the tests again, into a temporary folder, and compares them byte for byte with the committed copies
 # (tests/golden/SET/PATH.golden). With --update the copies are replaced. It also checks that the bytes of tests/vectors.h
 # are what protoc --encode writes for the message of the vector.

@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # firmware
 
 **The device side of an application: pins, a life of a few states, a safe value for every output, a crash loop rule, and one task that waits on the link.**

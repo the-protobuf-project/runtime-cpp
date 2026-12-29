@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/esp32s3/main/wifi.c The Wi-Fi bring-up of the UDP and MQTT variants (wifi.h): the standard station of ESP-IDF, with its event group in static memory, or a network of the device's own. NVS is started by storage.c. @ingroup link_examples */
 #include "wifi.h"
 

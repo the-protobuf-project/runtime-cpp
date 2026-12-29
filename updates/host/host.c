@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/host/host.c The host: attach before the link exists, use after connect, the wait that steps the link through the io, and the two topics. @ingroup updates_host */
 #include <string.h>
 

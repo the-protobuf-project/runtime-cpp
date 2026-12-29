@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/store_name.h
  * The names of the store on NVS: key N is the name "kN" (1 to TPP_HW_STORE_KEY_MAX, no leading zero), written and read back. Static, for store.c alone,
  * and free of NVS, so a host test can include it.

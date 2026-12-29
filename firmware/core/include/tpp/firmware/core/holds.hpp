@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/core/include/tpp/firmware/core/holds.hpp holds.hpp: the hold times of the outputs (max_hold_ms of firmware.yaml). An output that the application moved away from its safe level goes back to it when no new
  * write came for that long, with a link or without one and in every life state. The runner owns the table: it uses no alarm, so a full alarm table changes nothing. @ingroup fw_core */
 #ifndef TPP_FIRMWARE_HOLDS_HPP_

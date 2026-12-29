@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/parts/include/tpp/firmware/parts/analog_sensor.hpp analog_sensor.hpp: a sensor that gives a voltage on one ADC pin (a potentiometer, a light or temperature sensor with an analog output), read in millivolts. It talks to the
  * chip only through tpp_hw_adc_read_mv (tpp/hw_analog.h). It drives nothing, so its safe state is "no reading": valid() is false until a read worked and after one failed. @ingroup fw_parts */
 #ifndef TPP_FIRMWARE_ANALOG_SENSOR_HPP_

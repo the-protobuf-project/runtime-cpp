@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Builds the FreeRTOS OS port (link/platforms/os/freertos/os.c) with the upstream kernel for a Cortex-M3 and runs its test in QEMU (machine
 # mps2-an385), without hardware. The test runs four times: with the tick counter starting just below its wrap (2^32) and just below the turn of its
 # top bit (2^31), so that the 64-bit clock is checked at both, each with the tick on (configUSE_TICKLESS_IDLE 0, the first configuration) and with tickless

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The targets of the MQTT 5 codec fuzz target (fuzz/BUILD.bazel): the checks, the libFuzzer target, the standalone driver and its corpus test."""
 
 load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")

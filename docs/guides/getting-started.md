@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Getting started
 
 A lamp device in C++ and an app, on one computer, over UDP. You write a `.proto`, generate the code for the device, build it and run it. The app is the Go app of link's guide.

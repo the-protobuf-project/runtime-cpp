@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/common/examples.cc The worked examples of spec.md section 16 (see examples.h). @ingroup link_fuzz */
 #include "link/fuzz/common/examples.h"
 

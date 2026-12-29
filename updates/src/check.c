@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/src/check.c The checks that a device makes on an offered manifest, in the order of manifest.md section 3: the cheap checks first, the signature after the claims of the
    body that decide without it, the comparison of versions after the signature. The first failure gives the reason. @ingroup updates_core */
 #include <string.h>

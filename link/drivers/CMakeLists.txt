@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The transports: memory (a pair in one process), udp and serial (a pty) for a computer, and what they share (the pump, the conn that the
 # factories fill, the hand-over queue). Each driver library holds its factories (connect.c). Added from link/CMakeLists.txt after link/platforms. The libraries see only the
 # public headers; the tests need googletest (the minigtest stand-in lacks some macros they use), so without it only the libraries are built.

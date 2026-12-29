@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The mixed-language test: a C program (built by Bazel from the generated files of a case) and a Kotlin one (a jar of runtime-kotlin built from the
 # generated files of the same case) talk over UDP on 127.0.0.1, on ports that this script chooses and gives to both. See README.md.
 # Usage: run_mixed.sh C_SIDE PROGRAM JAR NAMES CASE [topic=MEMBER | call=MEMBER]...

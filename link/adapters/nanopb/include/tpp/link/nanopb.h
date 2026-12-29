@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/adapters/nanopb/include/tpp/link/nanopb.h
  * The tpp_link_codec of a message that nanopb's generator wrote: encode and decode over pb_encode and pb_decode, for C (and for the C++ header
  * nanopb.hpp, which uses the two functions below). Optional, and outside the core: nothing of the core, of link_typed.h or of the generated code includes it.

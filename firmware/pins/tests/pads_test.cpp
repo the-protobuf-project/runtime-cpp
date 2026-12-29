@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/pins/tests/pads_test.cpp pads_test.cpp: pins that commands drove, over a crash on a chip whose pads keep driving: the next program puts them at their safe level before anything else. @ingroup fw_pins */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"

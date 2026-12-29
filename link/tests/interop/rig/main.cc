@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/rig/main.cc The orchestrator: --a CMD --b CMD [--seeds N] [--first-seed S] [--messages M] [--profile mild|harsh|reorder-heavy|all] [--mtu N]
  * [--restarts 0|1] [--trace FILE] [--until K] [--udp [--rate N] [--bound MS] [--window N]] | --scenario NAME|all | --streams [--items N] [--call-items N] [--stream-window A[,B]].
  * See docs/interop.md sections 4 to 6 and 8. @ingroup link_tests */

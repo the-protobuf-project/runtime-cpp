@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Updates adaptors: ESP-IDF and Zephyr (source only, NOT RUN)
 
 > **Status: source only.** Nothing here ran on a board, in QEMU or on a computer. The two adaptors were written from the headers on the machine that wrote them and were only

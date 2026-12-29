@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/crypto/include/tpp/firmware/crypto/encryption.hpp
  * Turns Link's own protection on for a device with one pre-shared key: `Config::security = Encrypted(key)`, with `Limits::secure = true`. The design of that protection
  * has had no independent review (docs/security.md). Without TPP_LINK_SECURITY=1 for the whole build, Link refuses to build the link.

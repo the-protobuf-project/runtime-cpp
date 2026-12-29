@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/tests/write_budget_test.cpp write_budget_test.cpp: how often settings may write the flash: sixteen at once, then one a minute, over a restart too, and what costs nothing. @ingroup fw_settings */
 #include "settings_rig.hpp"
 

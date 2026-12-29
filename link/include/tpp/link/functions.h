@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/functions.h
  * Link public functions (api.md section 2). All times are uint64_t milliseconds from a monotonic caller clock.
  * No function allocates, blocks, or calls the operating system. Included by tpp/link.h.

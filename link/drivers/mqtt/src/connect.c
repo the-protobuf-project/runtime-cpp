@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/src/connect.c The factories of the MQTT driver; see mqtt.h. @ingroup link_mqtt */
 #include <stddef.h>
 #include <string.h>

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/bluetooth/nimble/layout_test.cc The codes of NimBLE as the port reads them (layout.h), against the numbers of host/ble_hs.h. The bytes of the advertising data, the UUIDs, the MTU arithmetic and the
  * cut of a write are tested once, in link/drivers/bluetooth/test/layout_test.cc. No expected value is made by the code under test. @ingroup link_stacks */
 #include <cstdint>

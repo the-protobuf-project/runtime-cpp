@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.13)
 # The thermometer device of link/examples/thermometer over Bluetooth LE on the Pico 2 W (optional target tpp_link_btstack), in a FreeRTOS task. Licence: BTstack's own licence forbids commercial use without an agreement with its authors, and the Pico SDK's licence for the radio allows it on Pico W family boards only. COMPILES AND LINKS for the Pico 2 W and has never run on a board. Configure (the SDK, the kernel and the toolchain are the caller's):
 #   cmake -G Ninja -S . -B build -DPICO_BOARD=pico2_w -DPICO_SDK_PATH=<pico-sdk> -DFREERTOS_KERNEL_PATH=<FreeRTOS-Kernel> [-DPICO_TOOLCHAIN_PATH=<bin of arm-none-eabi-gcc>]

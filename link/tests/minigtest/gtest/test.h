@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/minigtest/gtest/test.h Test, TEST and TEST_F, the list of registered tests and the runner that main calls. @ingroup link_tests */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_TEST_H_
 #define TPP_TESTS_MINIGTEST_GTEST_TEST_H_

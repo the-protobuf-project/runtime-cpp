@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The clean-clone check: one job per Bazel version.
 # tools/check_clean_clone.sh clones this repository and link into a temporary folder, runs the set-up and the quick check
 # that docs/guides/install.md documents (read from it between marker comments), and removes everything. It guards the "../link" form.

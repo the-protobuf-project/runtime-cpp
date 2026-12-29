@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/pins.c
  * tpp_hw_pin_setup, tpp_hw_pin_write and tpp_hw_pin_read for the ESP32-S3 over the GPIO driver of ESP-IDF 6.1 (esp_driver_gpio, driver/gpio.h).
  *

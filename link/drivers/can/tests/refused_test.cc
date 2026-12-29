@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/tests/refused_test.cc A write that the port refuses (spec.md 4.8, "A frame that the port refuses"), with a scripted port and the engine of the driver in virtual time: WOULD_BLOCK is offered again
  * until N_As (N_Ar for an FC), IO ends the transfer and leaves the transport to the state event of the port, UNSUPPORTED ends it and counts CAN_N_AS (CAN_N_AR). @ingroup link_can */
 #include <gtest/gtest.h>

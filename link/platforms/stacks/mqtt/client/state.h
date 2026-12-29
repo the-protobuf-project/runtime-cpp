@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/mqtt/client/state.h
  * Internal to the minimal MQTT client: the states of a connection and the few functions that client.c and receive.c share. Not a public interface.
  * @ingroup link_stacks */

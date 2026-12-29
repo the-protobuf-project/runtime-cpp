@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/termios/state.h
  * The state of the termios port, shared by termios.c and pty.c (not for the driver).
  * @ingroup link_stacks */

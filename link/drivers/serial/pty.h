@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/serial/pty.h
  * A serial line over a UART, as a transport (api.md section 7). The line is a tpp_uart of the UART port that the build names (stacks/uart/uart.h: termios
  * on a computer, a vendor HAL on a board); this driver uses nothing else of the system. On a computer one end of a test line is the master side of a

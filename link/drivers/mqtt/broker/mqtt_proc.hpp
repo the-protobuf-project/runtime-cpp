@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/mqtt/broker/mqtt_proc.hpp The processes and the relay of the tests of the MQTT driver against a real broker on 127.0.0.1: the broker program is the one named by TPP_MQTT_BROKER. Not shipped. @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_PROC_HPP_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_PROC_HPP_

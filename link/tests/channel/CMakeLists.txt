@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Tests of the channel layer. They link a fake message layer (fake_messages.cc) in place of messages.c.
 foreach(t continuation_test first_packet_test progress_test receive_test send_test slot_test timer_test)
   add_executable(channel_${t} ${t}.cc fake_messages.cc)

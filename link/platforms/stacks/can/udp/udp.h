@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/udp/udp.h
  * TEST ONLY: a CAN port (can.h) that carries each CAN frame in one UDP datagram between two sockets on 127.0.0.1, so that two programs, a C link and a Go link, can share a session
  * over CAN frames with no bus and no controller. No real device speaks this. The datagram is a 4-byte big-endian identifier, a flags byte (bit 0 EXT, bit 1 FD, bit 2 BRS), a length

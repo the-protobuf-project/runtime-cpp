@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/messages/result_test.cc The result of an acknowledged publish (spec.md sections 6.7, 7.5 and 8.7): the mapping of every final ACK status, BUSY, the order of the
  * completion and CAN_SEND, a publish from inside on_result, and the loss of the session. @ingroup link_tests */
 #include <cstdint>

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The updates adaptor for ESP-IDF 6 as a component (NOT RUN: it was never built by idf.py; it was only syntax-checked, see ../README.md). Add the folder with
 #   list(APPEND EXTRA_COMPONENT_DIRS <repository>/updates/adaptors/esp-idf)
 # and require "tpp_updates". The component holds the C core of updates (updates/src) and the four files of the adaptor. A trial boot needs the bootloader option

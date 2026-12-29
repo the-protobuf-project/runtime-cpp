@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/selftest/runner_selftest3.cc Self-tests of the runner's clock: it never goes back, it sets the time without entering the link, the step after it is a doing step, and set_mtu gets the time of the case. @ingroup link_tests */
 #include "gtest/gtest.h"
 #include "link/tests/vectors/selftest/selftest_util.h"

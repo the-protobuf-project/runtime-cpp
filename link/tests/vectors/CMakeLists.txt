@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The harness that runs the shared linkvec vectors against the C core (same targets as BUILD.bazel).
 # Added from link/CMakeLists.txt inside "if(TPP_BUILD_TESTS)": tpp_link_warnings, tpp_link, tpp_link_frame, tpp_link_headers,
 # ${tpp_gtest} and TPP_LINK_VECTORS_DIR are defined there.

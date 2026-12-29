@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/selftest/runner_selftest.cc Self-tests of the runner against the fake core: what a passing case does, and that each kind of difference fails. @ingroup link_tests */
 #include "gtest/gtest.h"
 #include "link/tests/vectors/selftest/selftest_util.h"

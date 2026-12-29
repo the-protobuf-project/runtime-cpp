@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The check of run_cross.sh that the Kotlin peer jar was built from the sources there now (kotlin_jar.sh), on temporary folders (never the real checkout next to this
 # repository): a fresh jar, one whose sources have newer time stamps but the same content, one whose source changed by a byte under an old time stamp, a file that is
 # no input of the jar, an added and a removed source, a missing jar and a jar without a stamp, and a jar with no sources to compare with.

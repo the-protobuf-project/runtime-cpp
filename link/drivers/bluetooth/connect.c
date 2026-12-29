@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/bluetooth/connect.c The factories of the Bluetooth driver; see connect.h. @ingroup link_bluetooth */
 #include <string.h>
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # pins.yaml: the pin table of the board esp32s3 (an ESP32-S3 with ESP-IDF), as safety-and-faults.md part 9 describes it. It says which pins exist, which a wiring may use,
 # which are refused and why, what each pin does at reset, and which can do ADC, PWM and wake. fw check reads it; the tool writes it into the device as a table.
 # Plain YAML of the subset firmware.yaml uses: maps by indentation, scalars, one-line lists. Every pin number 0 to 48 is in exactly one of: absent, usable, input_only, refused.

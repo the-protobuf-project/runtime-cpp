@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/session/caps_test.cc The HELLO bit RELIABLE is "reliable AND ordered" (spec.md section 3.4), and that bit of both sides decides the progress ACKs and the ack timeout
  * (sections 4.2 and 6.5); the CRC trailer depends on integrity and ordered only (4.2). @ingroup link_tests */
 #include <cstdint>

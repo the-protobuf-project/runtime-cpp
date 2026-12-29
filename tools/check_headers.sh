@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # Compiles every public header of a member on its own as C11, C17, C23 and C++20 with the strict warning set
 # (-Wall -Wextra -Wpedantic -Wpadded -Wconversion -Wshadow, as errors). Uses the host compiler.
 # The headers (HEADERS, relative to MEMBER/include) come from MEMBER/checks.conf.

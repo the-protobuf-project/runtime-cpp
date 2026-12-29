@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/call.hpp
  * Call (a scoped handle of an open call), Reply<Rep> (the way to answer a served call) and Outcome<Rep> (what a caller's callback gets).
  * @ingroup link_cpp */

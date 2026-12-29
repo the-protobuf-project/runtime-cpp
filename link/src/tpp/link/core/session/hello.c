@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/session/hello.c
  * The session layer, part one: transport up and down, local close, entering HELLO and the session-lost procedure
  * (spec.md sections 8.1, 8.5, 8.7 and 14.1). The HELLO rules are in hello_rx.c, the HELLO and CLOSE packets in hello_tx.c.

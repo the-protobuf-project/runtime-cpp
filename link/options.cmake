@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The build options of the Link member, read by link/CMakeLists.txt (Bazel has the same options in options.bzl): what the core keeps (counters, calls, the
 # stream binding, streaming calls), Link's own protection, call tracing, the board and the folder of the vectors, and the 0 or 1 that each option passes on.
 

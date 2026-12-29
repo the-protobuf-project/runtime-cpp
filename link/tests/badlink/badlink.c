@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/badlink/badlink.c The bad link: init, ops, advance; see badlink.h. @ingroup link_tests */
 #include <string.h>
 

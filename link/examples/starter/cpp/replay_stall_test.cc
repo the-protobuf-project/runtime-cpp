@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/cpp/replay_stall_test.cc The replay of the two starter devices ends with finish() (C++) or thermo_link_finish_replay_readings (C). When the reply cannot go out at that moment, the replay must still end Ok
  * with every item, in a few turns and far before the deadline of the call (10 s): nothing may wait for the deadline. The scenes run on a wire in memory with a clock the test moves (no
  * sleep). The host's acknowledgement of the device's reply to ConfigureReporting is lost, so that this reply holds the channel and a transmit slot until it is sent again (about 400 ms later).

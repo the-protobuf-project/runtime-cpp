@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/sim/src/analog.cpp analog.cpp: tpp/hw_analog.h on the simulated chip: the voltage of each pin is what the test says, and a PWM pin remembers its frequency and duty. Every PWM action is in
  * the log of the chip (Kind::Pwm, in the order of the actions); a PWM pin that was a digital output also shows 1 for a steady high and 0 for any other duty. @ingroup fw_hw */
 #include "state.hpp"

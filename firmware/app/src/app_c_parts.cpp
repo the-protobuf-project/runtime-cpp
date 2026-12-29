@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/app/src/app_c_parts.cpp app_c_parts.cpp: the button, the analog sensor and the dimmer of tpp/firmware/app/app.h over the C++ parts. Each function checks its pointers and calls the part; no
  * behaviour is added here. The LEDs and the runner are in app_c.cpp. @ingroup fw_app */
 #include "tpp/firmware/app/app_c.hpp"

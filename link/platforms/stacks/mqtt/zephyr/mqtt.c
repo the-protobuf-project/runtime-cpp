@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/mqtt/zephyr/mqtt.c
  * NOT RUN. The MQTT client port (link/platforms/stacks/mqtt/mqtt.h) over the MQTT library of Zephyr (zephyr/net/mqtt.h, CONFIG_MQTT_LIB and CONFIG_MQTT_VERSION_5_0), plain TCP
  * (MQTT_TRANSPORT_NON_SECURE), IPv4 "a.b.c.d:port". Written from zephyr/include/zephyr/net/mqtt.h of the tree under .toolchains; never linked, never run on a board. Syntax only:

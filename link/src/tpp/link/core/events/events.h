@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/events/events.h
  * Events and counters. This is the only module that calls an application callback (on_message, on_request, on_event and every
  * on_result): it sets the in-callback flag around each call, so that receive, tick and the like answer BAD_STATE from inside one.

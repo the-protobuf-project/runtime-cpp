@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/testing/fixture/fwtest/v1/lamp.types.hpp lamp.types.hpp: the messages of lamp.proto and their protobuf codecs, BY HAND (the generated lamp.service.hpp includes this file: c_include of gen.sh). Only what the tests need:
  * a bool or a small number in field 1, and the bytes of Echo. No nanopb, no heap. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_FIXTURE_LAMP_TYPES_HPP_

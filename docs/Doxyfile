@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The API reference of runtime-cpp (runtime-cpp #33, phase 2). Run it from the root of the repository with tools/check_doxygen.sh, which adds the main page.
 # It is the public API: the include/ folder of every module of link, updates and firmware, and the headers at the top of each driver of link (their public paths).
 # Sources, tests, fuzz targets, examples and generated copies are not in it: each of their files has an @file block and an @ingroup (tools/check_doc_comments.sh),

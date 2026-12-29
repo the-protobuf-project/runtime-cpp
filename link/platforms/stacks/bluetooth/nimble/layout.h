@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/bluetooth/nimble/layout.h
  * The parts of the NimBLE port that need no NimBLE (api.md section 7.1), so that a computer can test them: the meaning of the codes that NimBLE's calls return.
  * The bytes of the advertising data, the UUIDs and the arithmetic of the MTU are the Bluetooth driver's (link/drivers/bluetooth/layout.h), which this header includes.

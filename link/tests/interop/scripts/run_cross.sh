@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # One test of the interop orchestrator against the C peer and the Kotlin, Go and Rust peers, in any pairing.
 # Usage: run_cross.sh pass|equal A B INTEROP CPEER [interop options...]
 #   A and B say what peer runs on that side: c (the C peer), k (the Kotlin peer: java -jar peer_deploy.jar), g (the Go peer) or r (the Rust peer): the binaries linkpeer.

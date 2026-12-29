@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/zephyr/qemu/src/test_os.c The OS port on the kernel: a wait ends at its time, a wake from a thread or an interrupt ends it, a wake that came first is kept, wakes coalesce. @ingroup link_os */
 #include <zephyr/kernel.h>
 

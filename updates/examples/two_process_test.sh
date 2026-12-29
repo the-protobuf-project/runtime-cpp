@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The two programs against each other over UDP on 127.0.0.1, with the FAKE platform (README.md): a whole update with the host killed in the middle and started again (it resumes at the
 # offset the device reports), the device that restarts into the trial (a loop in this script starts it again when it exits with 75, as a supervisor would), the confirm; then a second
 # update that the host reverts; then the DEVICE killed with SIGKILL, as a power cut would, in the middle of an upload (a new host resumes where the device's flash was) and in the

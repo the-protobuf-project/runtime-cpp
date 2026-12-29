@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/base_ready.hpp
  * What LinkBase does at Ev::CanSend for the streams (the part after the parked replies): runs again the End and Failed steps that found no room, then tells the senders that
  * were refused that they can try again: Step::Ready to the handler of a served reply stream, and the mark that RequestStreamCall::ready() reads for an issued call.

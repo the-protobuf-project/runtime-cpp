@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/conn/make.hpp
  * What every C++ factory of a driver (udp.hpp, serial.hpp, memory.hpp) is made of: the driver binds its transport in the storage (its attach function in
  * C), then the facts are checked and the Link is built in the storage. Not for applications: call the factory of the driver.

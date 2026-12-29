@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/calls/callee_test.cc The callee side of calls (spec.md sections 5.4 step 8, 7.3, 7.4, 7.6 and 14.5): delivery, the answer to a REQUEST, reply, CANCEL, the
  * deadline and the local results of reply. @ingroup link_tests */
 #include <cstdint>

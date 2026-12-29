@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/security/noise_msg.c
  * The four messages of Noise_NNpsk0_25519_ChaChaPoly_SHA256 (Noise section 7: "-> psk, e" then "<- e, ee"), built from the symmetric state of noise.c. Built only
  * with TPP_LINK_SECURITY. After a failure the state is not to be used again: the caller wipes it (tpp_link_noise_wipe).

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/store.c
  * tpp/hw_store.h for the ESP32-S3 on NVS, the key-value store of ESP-IDF: partition "nvs", namespace "tpp", the key N as a blob named "kN".
  *

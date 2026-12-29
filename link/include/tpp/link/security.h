@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/security.h
  * Link's own protection of a session (spec.md sections 3.7 and 10), built only with the option TPP_LINK_SECURITY (Bazel: --//link:security=true; off by default).
  * This header declares what the application supplies (the crypto interface and the keys) and the few calls that exist only in such a build. Link

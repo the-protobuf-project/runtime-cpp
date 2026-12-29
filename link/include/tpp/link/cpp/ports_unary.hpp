@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/ports_unary.hpp
  * The ports of a unary method (generator.md 12.6): UnaryCaller, UnaryCallee and UnaryPort, which has both. Made by a generated service from its Binding and the
  * descriptor and deadline of the flat layer. The return types are written with their namespace: a member function named Call that returns Result<Call> changes the

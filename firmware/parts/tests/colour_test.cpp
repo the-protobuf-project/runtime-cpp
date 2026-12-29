@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/parts/tests/colour_test.cpp colour_test.cpp: show(Colour) of the RgbLed over the simulated chip: what is sent, what is_on() and the safe state make of it, and a refusal. @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"

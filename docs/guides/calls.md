@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Calls and streams in C++
 
 The shapes of a message, a call and a stream, with the C++ calls that make them. The snippets are from the programs of [Both sides in C++](both-sides.md) unless they say otherwise.

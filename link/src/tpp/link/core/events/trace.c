@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/events/trace.c
  * The hook of call tracing (trace.h): the event on the stack, the mask, the number, the in-callback guard. Empty without TPP_LINK_TRACE.
  * @ingroup link_events */

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Gives the tests of updates their crypto library: a folder on this machine that the user names. Nothing is downloaded and nothing is copied.
 
 OpenSSL 3 (Apache-2.0, https://github.com/openssl/openssl) is read from the folder that the repo environment variable TPP_OPENSSL_DIR names, for example

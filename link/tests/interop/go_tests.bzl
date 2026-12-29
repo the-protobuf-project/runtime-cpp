@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The tests of the interop orchestrator against the Go peer of runtime-go (docs/interop.md): the C peer (c) and the Go peer (g) in both roles.
 
 The Go peer is a binary of the other repository (scripts/run_cross.sh: TPP_INTEROP_GO, TPP_GO_SOURCES), so these tests are tagged external and local, like the Kotlin ones.

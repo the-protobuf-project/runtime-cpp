@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The board "host" (a computer): the posix OS port, the board's nonce source and their tests. Included by link/platforms/CMakeLists.txt
 # when TPP_LINK_BOARD is host; the paths are those of link/platforms, and tpp_link_platform is defined there. A new board writes its own file of this name.
 tpp_link_platform(tpp_link_os SOURCES os/posix/os.c)

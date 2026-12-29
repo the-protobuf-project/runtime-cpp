@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/packet/packet_parse.c
  * Parse of DATA, ACK and HELLO (spec.md sections 3.1 to 3.5), with the drop reason of section 3.6 for every bad input. The
  * checks run in the order of section 3.5 steps 2 and 5; nothing is read before its length is checked.

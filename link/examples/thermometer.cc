@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/thermometer.cc A thermometer and an app, joined by Link on this machine: the app sets the interval with a call, and the thermometer publishes a reading. The device is the
  * application of thermometer/device.hpp, the very source that the ESP32-S3 program runs (platforms/boards/esp32s3 and examples/esp32s3). The transport is
  * picked by one line of main: UDP (the default) or a wire in memory. Both sides get the same Connection from the factory of their driver, so nothing else

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/session/receive_test.cc The receive pipeline of spec.md section 3.5 on a datagram binding with and without integrity: check order and counters. @ingroup link_tests */
 #include <cstdint>
 

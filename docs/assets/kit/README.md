@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Diagram kit
 
 `diagram.ts` draws; `render.ts` writes each `../<name>.svg` from its

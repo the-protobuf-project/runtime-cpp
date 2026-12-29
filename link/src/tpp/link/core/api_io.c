@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/api_io.c
  * Public entry points of the three loops (transport events, set_mtu, receive, tick, poll_send): the argument and ABI checks are done here;
  * the work is delegated to the module that owns it. Every one of them first runs the timers that are due (spec.md section 1): that is done once,

@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # The MQTT 5 binding of Link in C (link#22)
 
 Design of `link/drivers/mqtt` and `link/platforms/stacks/mqtt`. The contract is spec.md section 4.7 of the link repository and api.md section 7.3; this file says how the C code is cut, what it decided where 4.7 is silent, and what ran. It is written before the code and corrected when the code says otherwise (the last section lists the corrections).

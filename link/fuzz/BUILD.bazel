@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """Fuzz targets of the Link C core: the packet decoder, the stream frame decoder and the message reassembly.
 
 Each target has two forms. The cc_fuzz_test targets (packet_fuzz, stream_fuzz, reassembly_fuzz and their _run launchers) are

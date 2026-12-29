@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/cpp/api/security_test.cc Link security in the C++ layer (Config::security, Limits::secure, docs/security.md): two protected links over the in-memory pair and the host test provider. A link that is asked
  * to protect its session never runs unprotected: it is not initialised when the request is incomplete, it never opens against a wrong key or an unprotected peer, and it never sends
  * a packet plain when it cannot seal it. These are tests of the code; they do not show that the design is secure. @ingroup link_tests */

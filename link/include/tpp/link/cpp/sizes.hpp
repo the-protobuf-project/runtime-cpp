@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/sizes.hpp
  * The compile-time sizes of Link<Limits> (api.md sections 4 and 5.1). state_bytes is the arithmetic of the C core's
  * tpp_link_cfg_block_size, written with the core's own TPP_LINK_STATE_BYTES; Link checks it against tpp_link_state_size at init.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/harness/fake_core.h fake_core.h: a scriptable stand-in for the C API of Link, so that the runner can be tested without the real core.
  * The test binary defines the tpp_link_* functions of tpp/link/functions.h itself; nothing here is linked into linkvec_run. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_FAKE_CORE_H_

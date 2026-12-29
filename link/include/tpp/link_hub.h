@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link_hub.h
  * The hub: several generated services on one link (generator.md section 12.13.3). The core has one set of callbacks, so the application cannot
  * give each service its own; the hub is the one owner of them. It keeps the services in a list, writes its own callbacks into the tpp_link_config

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/trace_msg.h
  * The trace sites that read the state of the channels and of the call tables (docs/tracing-events.md, section 4): each macro is ((void)0) with TPP_LINK_TRACE 0 and a call of
  * a function of trace_msg.c with it on. The functions only read; they build the event from what the module has at hand and give it to tpp_link_trace_emit (trace.h).

@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # Install and build
 
 Homebrew first. Until the first release, build from a checkout. Nothing of runtime-cpp is published to a registry, and the version in its files is `0.0.0`.

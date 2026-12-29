@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/rig/world.h Two peers over two bad links on a virtual clock, with no ledger of messages: what the streaming scenarios and the streaming run stand on (docs/interop.md section 8.4). @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_WORLD_H_
 #define TPP_HOST_INTEROP_WORLD_H_

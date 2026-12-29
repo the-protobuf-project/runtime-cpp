@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/ctl/include/tpp/ctl/key.hpp key.hpp: the key of a device with encryption, for the client. It comes from a file and is never on the command line, where other programs of the computer could read it,
  * and it is never printed. @ingroup fw_ctl */
 #ifndef TPP_CTL_KEY_HPP_

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/groups.dox The Doxygen groups of firmware: one per module (docs/layout.md). Every file of a module names its group (the ingroup
  * command of its file block); tools/check_doxygen.sh fails on a group that a file names and that is not defined here. */
 

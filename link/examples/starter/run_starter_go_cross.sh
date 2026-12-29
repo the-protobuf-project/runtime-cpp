@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The starter device (C or C++, built by Bazel) and the starter host in Go (the binary starter_host of runtime-go) talk over UDP on 127.0.0.1, on ports that this script
 # chooses and gives to both. See README.md.
 # Usage: run_starter_go_cross.sh DEVICE [bounds]   (bounds: the case of the starter README, the host is started with -case bounds)

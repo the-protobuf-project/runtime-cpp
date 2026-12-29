@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/rig/world.cc The world of two peers on a virtual clock; see world.h. @ingroup link_tests */
 #include "link/tests/interop/rig/world.h"
 

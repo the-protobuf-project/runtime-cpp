@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/host_link.c The link of the host of the computer test: setup, the handlers of the topic, of the calls and of the events, and the two calls the phases make. @ingroup link_examples */
 #include <inttypes.h>
 #include <stdio.h>

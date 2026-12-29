@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/bluetooth/nimble/start.c Connect: the port starts, owns and stops NimBLE (tpp_bt_port_start, tpp_bt_port_stop). Application task; they may block for the milliseconds that the host takes. @ingroup link_stacks */
 #include <string.h>
 

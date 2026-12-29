@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/peer/peer_cmd.h The command interpreter of a peer: one line of "linkpeer 1" in, the lines of the answer out (docs/interop.md section 3). @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_PEER_CMD_H_
 #define TPP_HOST_INTEROP_PEER_CMD_H_

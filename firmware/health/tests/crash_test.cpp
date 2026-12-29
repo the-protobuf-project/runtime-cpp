@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/health/tests/crash_test.cpp crash_test.cpp: the crash loop rule: three crashes without a healthy time in between end in Safe; what counts as a crash; a damaged retained block is a clean start;
  * a healthy run clears the count. @ingroup fw_health */
 #include "crash_rig.hpp"

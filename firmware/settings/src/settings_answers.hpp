@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/settings/src/settings_answers.hpp settings_answers.hpp: what the settings answer to a host when something is wrong. Private to the settings. @ingroup fw_settings */
 #ifndef TPP_FIRMWARE_SRC_SETTINGS_ANSWERS_HPP_
 #define TPP_FIRMWARE_SRC_SETTINGS_ANSWERS_HPP_

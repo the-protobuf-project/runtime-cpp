@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/vectors/selftest/runner_selftest2.cc More self-tests of the runner: results, call ids, handlers, nonces, ignored events, macros, bounds, function cases (the clock is in runner_selftest3.cc). @ingroup link_tests */
 #include "gtest/gtest.h"
 #include "link/tests/vectors/selftest/selftest_util.h"

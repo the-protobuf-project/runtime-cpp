@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/pins/include/tpp/firmware/pins/pin_desk.hpp pin_desk.hpp: the pins that commands from outside set up: their mode, their safe level, how long an output holds, and which inputs are watched. Every call goes
  * through the pin rules first. No heap, no clock: the time is a parameter. Not the pins of parts: those belong to the application. @ingroup fw_pins */
 #ifndef TPP_FIRMWARE_PIN_DESK_HPP_

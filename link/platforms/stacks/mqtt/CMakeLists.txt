@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The MQTT client port (mqtt.h) and the minimal MQTT 5 client of our own that stands behind it on a computer (client/). A port for esp-mqtt or Zephyr is source only and not built
 # here: see link/platforms/ports.md. Added from link/platforms/CMakeLists.txt for every board: the port and the codec need no OS and no board; the client needs the sockets port
 # of the board.

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/buffers.hpp LinkBuffers: the addresses of the storage that Link<Limits> owns, and their sizes, as LinkBase::start takes them
  * (LinkBase::Buffers). @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BUFFERS_HPP_

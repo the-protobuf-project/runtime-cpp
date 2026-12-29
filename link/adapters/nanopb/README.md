@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 The Protobuf Project authors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 # The nanopb adapter
 
 The codecs of nanopb's messages, for C and C++, in two headers: `tpp/link/nanopb.h` (the `tpp_link_codec` of C, over `pb_encode` and `pb_decode`) and

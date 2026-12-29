@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The CAN mode of the real-time profile as one peer answers it. Usage: peer_can_grammar.sh PEER
 # "--can-udp LOCAL PEER [--fd]": the init line takes FLAGS 5 and nothing else; the command lines that are not this exit 2 with no banner.
 set -eu

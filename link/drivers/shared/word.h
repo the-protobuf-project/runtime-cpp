@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/shared/word.h
  * The 32-bit words that tasks and interrupts share in the drivers (the sequence words and the tail of the hand-over queue, the flags of the
  * Bluetooth sink), for the sources of the drivers only. Each operation is the compiler's C11 atomic builtin where the CPU has lock-free 32-bit

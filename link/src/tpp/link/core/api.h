@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/api.h
  * The api module: the checks every public entry point makes (null, ABI, ranges, callback guard), the validation of a configuration, and
  * the arithmetic of the block layout. These are implemented; they are the only part of the core that is not a stub.

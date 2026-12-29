@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/core/tests/restart_test.cpp restart_test.cpp: a restart in EACH life state (power loss, and a crash) comes back through Boot with every output at its safe level before anything else runs. @ingroup fw_core */
 #include <memory>
 

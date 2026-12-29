@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/common/inputs.h
  * Input generation of the standalone driver: a seeded generator, random inputs of length 0..300, mutations of the examples of
  * spec.md section 16, and the seed corpus of each target (as bytes, and as files).

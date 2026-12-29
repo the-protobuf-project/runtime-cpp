@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/freertos/qemu/board.h
  * The machine mps2-an385 as the test sees it: UART0 for output, timer 0 as the interrupt source, semihosting to end the run with a status.
  * @ingroup link_os */

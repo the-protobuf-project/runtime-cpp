@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/security/neg_sealed_test.cc SEALED packets of an open session when something is wrong (spec.md section 3.7): a copy, a different order, any changed byte, a plain packet, and a packet that arrives alone.
  * The state of the receiver does not move for a packet that is not accepted. These are tests of the code; they do not show that the design is secure. @ingroup link_tests */
 #include <gtest/gtest.h>

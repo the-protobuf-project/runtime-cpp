@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/onelink/rig.c The rig: see rig.h. @ingroup updates_onelink */
 #include "rig.h"
 

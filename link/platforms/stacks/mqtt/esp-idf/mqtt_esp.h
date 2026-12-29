@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/mqtt/esp-idf/mqtt_esp.h
  * NOT RUN, NOT COMPILED. The MQTT client port over esp-mqtt of ESP-IDF (mqtt_esp.c in this folder): the state of one client and the function that fills the table of the port.
  * The headers of esp-mqtt are not on this machine (ESP-IDF 6 of ~/.platformio has no mqtt component), so every name of its API in mqtt_esp.c is from memory and unchecked.

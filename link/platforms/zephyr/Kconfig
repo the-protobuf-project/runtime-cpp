@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 # The Link runtime as a Zephyr module (api.md section 7.1). The board of Link is picked by the board of Zephyr: nRF52840 DK has its files in
 # link/platforms/boards/nrf52840dk; any other board builds only the core, the conn layer, the hand-over queue and the OS port (what needs no board.h).
 

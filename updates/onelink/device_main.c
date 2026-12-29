@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/onelink/device_main.c The updates device with a product's service on ONE link, on a computer: the Thermometer of acme.thermo.v1 (thermo.h) and the updates service (the core of tpp_updates over the fake platform,
    plat.h) on a Link over UDP on 127.0.0.1, both generated in one run (13 names, Updates on ids 35 to 44, channels 4 to 6). It says what it does in lines that begin with "device: "
    (README.md of this folder). Usage: updates_onelink_device --port N --peer M --image-slot-size BYTES --state FILE [--profile esp|mcuboot] [--health ok|failed] [--healthy-ms N]

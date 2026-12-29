@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/crypto/include/tpp/firmware/crypto/crypto.h
  * The cryptography that Link's own protection needs (tpp/link/security.h), from the library of the platform: Mbed TLS through PSA Crypto, on the ESP32-S3 the one that
  * ESP-IDF ships. Only in a build with TPP_LINK_SECURITY=1; without it a program that asks for it does not link, so nothing runs unprotected by accident.

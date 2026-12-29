@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/health/include/tpp/firmware/health/counts.hpp counts.hpp: the fault counters that survive a restart: why the chip started, how many times each, and how often the link was lost. They sit in the retained block,
  * after the block of the crash loop rule, with a check value of their own, so damage to one does not spoil the other. @ingroup fw_health */
 #ifndef TPP_FIRMWARE_COUNTS_HPP_

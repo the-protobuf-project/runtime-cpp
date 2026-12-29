@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/bluetooth/zephyr/notify.c
  * The notification of "from device" and the disconnect. A notification is sent from the system work queue, not from the application's thread: bt_gatt_notify_cb takes a
  * buffer from the ATT pool and waits for one for ever when called from an application thread (att.c), while the system work queue's thread asks without waiting.

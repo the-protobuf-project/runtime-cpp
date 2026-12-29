@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The streaming tests of the interop orchestrator (docs/interop.md section 8.5): the C peer (c), the Kotlin peer (k), the Go peer (g) and the Rust peer (r)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")

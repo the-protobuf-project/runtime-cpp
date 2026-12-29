@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/adaptors/esp-idf/misc.c
  * The opening of the adaptor, the clock and the incremental SHA-256 (PSA Crypto). NOT RUN (see tpp_updates_esp.h). The PSA names are from the headers of the mbedtls
  * component of ESP-IDF 6.1.0 (tf-psa-crypto/include/psa/crypto.h).

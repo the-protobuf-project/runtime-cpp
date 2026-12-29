@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/conn/conn.hpp
  * The C++ side of link/drivers/conn: Storage<L> holds a Link<L> and the connection to its transport (no heap, constant-initialised, so a
  * static constinit Storage is fine), a factory of a driver (udp.hpp, serial.hpp, memory.hpp) builds the link inside it, and the Connection it

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/c_rig.h The C device of device.h on one end of a wire in memory, for tests: one device, one link, no heap, and a clock that the test moves. It is the C counterpart of
    starter::Device in a test that drives both devices the same way (cpp/replay_rig.hpp); the host is another program on the other end of the wire. @ingroup link_examples */
 #ifndef STARTER_C_RIG_H

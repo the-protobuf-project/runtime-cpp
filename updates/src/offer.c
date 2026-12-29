@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file updates/src/offer.c OfferUpdate (states.md row 1) and the facts that the checks of manifest.md section 3 need. @ingroup updates_core */
 #include <string.h>
 

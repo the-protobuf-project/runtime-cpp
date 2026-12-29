@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/trace_msg.c
  * The trace sites that read the channels and the call tables (trace_msg.h). Empty without TPP_LINK_TRACE.
  * @ingroup link_data */

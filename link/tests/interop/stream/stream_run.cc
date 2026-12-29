@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/interop/stream/stream_run.cc The long run of streaming calls; see stream_run.h and docs/interop.md section 8.5. @ingroup link_tests */
 #include "link/tests/interop/stream/stream_run.h"
 

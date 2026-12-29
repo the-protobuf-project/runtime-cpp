@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/testing/more_app.hpp more_app.hpp: an application with the three newer parts, written by hand as the generated base is: a dimmer that needs the link, a button and an analog sensor. It serves
  * Dim of the test service (percent -> value of the dimmer) and calls button_pressed() and button_released() of the owner's class, as the generator's code does. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_MORE_APP_HPP_

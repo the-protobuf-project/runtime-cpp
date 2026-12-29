@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/io/receive/receive.h
  * The receive pipeline (spec.md section 3.5): deframing, CRC, parse, dispatch by type and state, and for DATA the orchestration of
  * channel receive, admission, delivery and the final answer. It is the only module that calls both the session and the data groups.

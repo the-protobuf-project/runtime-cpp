@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link.hpp
  * Link v1, the C++20 API (api.md sections 1.2 and 5.1): a header-only layer over the C core. Include this one, and link tpp_link.
  * It adds types and convenience only: Link<Limits>, Topic<T>, Method<Req, Rep>, CodecFor<T>, on, serve, publish, call, reply,

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file firmware/ctl/src/help.cpp help.cpp: the help texts, from the table. @ingroup fw_ctl */
 #include <algorithm>
 

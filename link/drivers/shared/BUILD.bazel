@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
 """The application-loop step."""
 
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")

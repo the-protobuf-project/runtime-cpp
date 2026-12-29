@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+// SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/nrf52840dk/udp_stub.c The UDP driver of a board that has no sockets port (the nRF52840 DK): every factory answers UNSUPPORTED and leaves nothing behind, so that the same application
    source (udp::Connect, udp::Use, and their C twins) builds here and refuses at run time, as the Bluetooth stub does for a build without a stack. See link/drivers/udp/connect.h. @ingroup link_boards */
 #include <string.h>
