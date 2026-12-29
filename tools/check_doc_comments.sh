@@ -2,8 +2,11 @@
 # Fails when a declaration in a public header has no doc comment. A doc comment
 # starts with /** , /*! , /// or //! and sits directly before the declaration,
 # or follows it on the same line with /**< or ///< . Function bodies, enum
-# bodies and include guards are skipped.
-# Usage: check_doc_comments.sh [headers...]   (default: every .h and .hpp of every member of tools/members.txt, and of tools)
+# bodies and include guards are skipped. Every C and C++ file (.c .h .cc .cpp .hpp, the
+# sources, tests and generated copies too) also needs an @file block that names its own
+# path from the root, and an @ingroup (runtime-cpp #33, Phase 2); sdkconfig.* are ESP-IDF
+# settings, not C. Usage: check_doc_comments.sh [headers...]   (default: every .h and .hpp
+# of every member of tools/members.txt, and of tools; with headers, only those are read)
 set -euo pipefail
 
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
@@ -59,9 +62,18 @@ check() {
 }
 
 status=0
+blocks=0
+if [ "$#" -eq 0 ]; then
+  while IFS= read -r f; do
+    blocks=$((blocks + 1))
+    if ! grep -qF "@file $f " "$root/$f" && ! grep -qE "@file $f\$" "$root/$f"; then echo "$f: no @file block that names $f"; status=1
+    elif ! grep -qE '@ingroup [A-Za-z0-9_]+' "$root/$f"; then echo "$f: no @ingroup"; status=1; fi
+  done < <(cd "$root" && find "${dirs[@]}" \( -name .git -o -name 'bazel-*' -o -name build \) -prune -o -type f \
+    \( -name '*.c' -o -name '*.h' -o -name '*.cc' -o -name '*.cpp' -o -name '*.hpp' \) ! -name 'sdkconfig.*' -print | sort)
+fi
 for f in "${files[@]}"; do
   out=$(check "$f")
   if [ -n "$out" ]; then echo "$out"; status=1; fi
 done
-[ "$status" -eq 0 ] && echo "PASS: ${#files[@]} headers documented"
+[ "$status" -eq 0 ] && echo "PASS: ${#files[@]} headers documented, $blocks files with an @file block and an @ingroup"
 exit "$status"
