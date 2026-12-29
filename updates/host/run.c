@@ -52,8 +52,10 @@ static void apply_step(run_ctx *c) {
         if (rp.reason == TPP_UPDATES_REASON_BUSY || rp.reason == TPP_UPDATES_REASON_BATTERY_LOW) return (void)run_pause(c, 2000u);
         return run_end(c, TPP_UPDATES_OUTCOME_FAILED, rp.reason);
     }
-    if (c->rec->applied_ms == 0u) c->rec->applied_ms = run_time(c);
-    run_emit(c);
+    /* ACCEPTED and ALREADY_ACCEPTED both leave the state READY while the device reads the slot back in its polls: the outcome comes from the status (tracking.md section 4), which the
+       loop reads after this pause; a repeat of the call on the next pass is what finds a device that restarted and lost the read-back. */
+    if (c->rec->applied_ms == 0u) c->rec->applied_ms = run_time(c), run_emit(c);
+    (void)run_pause(c, c->cfg->poll_ms != 0u ? c->cfg->poll_ms / 5u : 100u);
 }
 
 static void trial_step(run_ctx *c) {

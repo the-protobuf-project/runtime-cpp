@@ -1,6 +1,7 @@
 /* The GAP events of NimBLE turned into records, and connectable advertising (connect). Host task; nothing here blocks or calls Link but tpp_bt_post. */
 #include <string.h>
 
+#include "link/platforms/stacks/bluetooth/nimble/log.h"
 #include "link/platforms/stacks/bluetooth/nimble/state.h"
 
 int tpp_nimble_advertise(tpp_nimble_state *s) {
@@ -21,6 +22,7 @@ int tpp_nimble_advertise(tpp_nimble_state *s) {
         params.disc_mode = BLE_GAP_DISC_MODE_GEN;   /* general discoverable: the Flags of the advertising data say so */
         rc = ble_gap_adv_start(own_addr_type, NULL, BLE_HS_FOREVER, &params, NULL, NULL); /* no callback: the listener sees every event */
     }
+    tpp_nimble_log_advertise(rc);
     return rc == BLE_HS_EALREADY ? 0 : rc;
 }
 
@@ -64,6 +66,7 @@ static void on_subscribe(tpp_nimble_state *s, const struct ble_gap_event *e) {
 
 static int on_event(struct ble_gap_event *event, void *arg) {
     tpp_nimble_state *s = (tpp_nimble_state *)arg;
+    tpp_nimble_log_event(s, event);
     switch (event->type) {
     case BLE_GAP_EVENT_CONNECT:
         on_connect(s, event);

@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: runtime-cpp
+          fetch-depth: 0 # tools/check_trace_off.sh compares with the objects of an older commit
       # The Bazel module and CMake read the test vectors from the sibling repository.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,6 +38,10 @@ jobs:
         run: tools/check_line_limit.sh
       - name: Doc comments on headers (every member and tools)
         run: tools/check_doc_comments.sh
+      - name: Public headers alone as C++26 (clang++ -std=c++2c and g++-14 -std=gnu++26, the standard of ESP-IDF 6.1)
+        run: |
+          # firmware is not in the list: its headers need a compiler wrapper for link's include root (firmware/CMakeLists.txt, firmware_headers_test)
+          for member in link updates; do TPP_GXX=g++-14 tools/check_headers.sh "$member"; done
       - name: Members and folders agree
         run: tools/check_members.sh
       - name: State size inside the 32-bit budget, with and without counters
@@ -48,6 +53,11 @@ jobs:
               continue
             fi
             tools/check_state_size.sh "$member"
+          done
+      - name: An option that is off costs nothing (objects of the core equal to those of the commit before the option)
+        run: |
+          for member in $(tools/members.sh); do
+            if grep -qs '^TRACE_BASE=' "$member/checks.conf"; then tools/check_trace_off.sh "$member"; fi
           done
       - name: shellcheck
         run: shellcheck tools/*.sh

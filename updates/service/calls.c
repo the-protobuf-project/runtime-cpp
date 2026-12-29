@@ -48,6 +48,7 @@ int32_t svc_status_of(tpp_updates_service *s, int32_t rc, uint32_t attempt_id) {
     if (rc == TPP_UPDATES_E_BAD_STATE) return TPP_LINK_STATUS_FAILED_PRECONDITION;
     if (rc == TPP_UPDATES_E_INVALID_ARGUMENT) return TPP_LINK_STATUS_INVALID_ARGUMENT;
     if (rc == TPP_UPDATES_E_NOT_FOUND) return SVC_NOT_FOUND;
+    if (rc == TPP_UPDATES_E_ALREADY_EXISTS) return SVC_ALREADY_EXISTS;
     if (rc == TPP_UPDATES_E_IO || rc == TPP_UPDATES_E_CORRUPT) return SVC_DATA_LOSS;
     return rc == TPP_UPDATES_E_NO_SPACE ? TPP_LINK_STATUS_RESOURCE_EXHAUSTED : TPP_LINK_STATUS_INTERNAL;
 }
@@ -97,6 +98,7 @@ static int32_t on_offer(void *user, const updates_link_call_ctx *cx, const tpp_u
     return updates_link_reply_offer_update(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
+/* ApplyUpdate: the core answers after the precheck and the signature (ACCEPTED, state READY); the read-back runs in the polls of the glue and its end is published as an event. */
 static int32_t on_apply(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_ApplyUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_ApplyUpdateResponse rep;

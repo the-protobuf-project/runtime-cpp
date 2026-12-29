@@ -12,6 +12,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet.h"
 #include "tpp/link/core/setup_int.h"
+#include "tpp/link/core/trace.h"
 
 int32_t tpp_link_names_digest(const tpp_link *l, uint32_t k, uint32_t *digest) {
     const tpp_link_kept *kp = &l->kept;
@@ -113,6 +114,7 @@ void tpp_link_setup_check_open(tpp_link *l) {
     if (s->state == TPP_LINK_STATE_ESTABLISHED && (s->flags & TPP_LINK_SF_SETUP_ACKED) != 0u && (s->flags & TPP_LINK_SF_SETUP_RCVD) != 0u) {
         s->state = (uint8_t)TPP_LINK_STATE_OPEN;
         tpp_link_cnt_inc(l, TPP_LINK_C_SESSIONS_OPENED);
+        TPP_LINK_TR(l, TPP_LINK_TR_SESSION_OPEN, .aux = s->agreed_m);
         (void)tpp_link_ev_raise(l, TPP_LINK_EV_OPEN, (int32_t)s->agreed_m);
     }
 }

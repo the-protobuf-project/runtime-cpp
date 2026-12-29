@@ -12,7 +12,7 @@ modules. The public headers are in include/, the headers only the core includes 
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 load(":options.bzl", "tpp_option_defines", "tpp_options")
 load(":security.bzl", "tpp_security_library")
-load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS", "LINK_STATE_HDRS")
+load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_EVENTS_HDRS", "LINK_EVENTS_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS", "LINK_STATE_HDRS")
 
 # Every package of this member; the default visibility of its targets.
 package_group(
@@ -25,7 +25,7 @@ package(default_visibility = [":member"])
 # The list of checks that the generic engines in tools/ read (budgets, header list, entry points).
 exports_files(["checks.conf"])
 
-# The build options: --//link:counters, :calls, :stream, :streaming and :security (options.bzl).
+# The build options: --//link:counters, :calls, :stream, :streaming, :security and :trace (options.bzl).
 tpp_options(name = "options")
 
 _PUBLIC_HEADERS = [
@@ -33,6 +33,8 @@ _PUBLIC_HEADERS = [
     "include/tpp/link/codes.h",
     "include/tpp/link/functions.h",
     "include/tpp/link/security.h",
+    "include/tpp/link/trace.h",
+    "include/tpp/link/trace_ring.h",
     "include/tpp/link/transport.h",
     "include/tpp/link/types.h",
     "include/tpp/link_hub.h",
@@ -77,8 +79,8 @@ tpp_c_library(
 # Events (the only callers of application callbacks) and counters.
 tpp_c_library(
     name = "events",
-    srcs = ["src/tpp/link/core/events.c"],
-    hdrs = ["src/tpp/link/core/events.h"],
+    srcs = LINK_EVENTS_SRCS,
+    hdrs = LINK_EVENTS_HDRS,
     deps = [":state"],
 )
 

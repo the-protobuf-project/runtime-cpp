@@ -1,7 +1,7 @@
 /**
  * @file options.h
  * The build options of the core (0 or 1, set by the build description: Bazel flags, CMake options, Kconfig) and the build constants: TPP_LINK_COUNTERS,
- * TPP_LINK_CALLS, TPP_LINK_STREAM, TPP_LINK_STREAMING, TPP_LINK_SECURITY and TPP_LINK_STREAM_WINDOW_MAX. state.h includes it.
+ * TPP_LINK_CALLS, TPP_LINK_STREAM, TPP_LINK_STREAMING, TPP_LINK_SECURITY, TPP_LINK_TRACE and TPP_LINK_STREAM_WINDOW_MAX. state.h includes it.
  */
 #ifndef TPP_LINK_CORE_OPTIONS_H_
 #define TPP_LINK_CORE_OPTIONS_H_
@@ -53,6 +53,26 @@
  * off side until tpp_link_security_enable makes it required. Needs no other option. WARNING: the design needs an independent review before a product relies on it.
  */
 #define TPP_LINK_SECURITY 0
+#endif
+
+#ifndef TPP_LINK_TRACE
+/**
+ * Build option: 0 (the default) compiles no emission site of call tracing and leaves the three trace fields of tpp_link_config unused (they are not copied into the link: the
+ * state and the object code of every core file are what they were before the option existed, tools/check_trace_off.sh); 1 calls config.on_trace with one event
+ * (tpp/link/trace.h) at each moment of tracing-events.md that the core has. The event is a value on the stack: no allocation, no payload byte, no key.
+ */
+#define TPP_LINK_TRACE 0
+#endif
+#if TPP_LINK_TRACE
+/**
+ * The members that call tracing adds to tpp_link_kept (state.h): the hook and its context, the number of the last event, the nonces of a session that is being lost (session_lose renews
+ * them before the completions run, and the events of those completions carry the old key), the size of the unit being received (for PKT_DROP), the mask, the flags (bit 0: the nonces are held)
+ * and the control byte of that unit. 28 bytes on 32 bits; nothing off.
+ */
+#define TPP_LINK_KEPT_TRACE void (*on_trace)(void *user, const tpp_link_trace *e); void *trace_user; uint32_t trace_n, trace_my, trace_peer; uint16_t trace_unit; uint8_t trace_mask, trace_flags, trace_ctl;
+#else
+/** Call tracing is off: no member. */
+#define TPP_LINK_KEPT_TRACE
 #endif
 
 #ifndef TPP_LINK_STREAM_WINDOW_MAX

@@ -48,11 +48,19 @@ static void repeats(void) {
     CHECK(st.state == TPP_UPDATES_STATE_READY && st.offset == S.new_size);
     memcpy(before, S.d.slots.mem + S.d.region_bytes, sizeof before);
     CHECK(tpp_updates_apply(S.u, 6u, 0u, &a) == TPP_UPDATES_E_INVALID_ARGUMENT);
-    CHECK(tpp_updates_apply(S.u, 7u, 5u, &a) == 0 && a.decision == TPP_UPDATES_DECISION_ACCEPTED && a.state == TPP_UPDATES_STATE_SWITCHING);
-    CHECK(tpp_updates_apply(S.u, 7u, 5u, &b) == 0 && b.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && b.state == TPP_UPDATES_STATE_SWITCHING);
-    CHECK(tpp_updates_cancel(S.u, 7u) == TPP_UPDATES_E_BAD_STATE && tpp_updates_confirm_trial(S.u, 7u) == TPP_UPDATES_E_BAD_STATE && tpp_updates_revert(S.u, 7u) == TPP_UPDATES_E_BAD_STATE);
+    CHECK(tpp_updates_apply(S.u, 7u, 5u, &a) == 0 && a.decision == TPP_UPDATES_DECISION_ACCEPTED && a.state == TPP_UPDATES_STATE_READY); /* ACCEPTED is not switched: the read-back runs in the polls */
+    CHECK(tpp_updates_apply(S.u, 7u, 5u, &b) == 0 && b.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && b.state == TPP_UPDATES_STATE_READY);
+    CHECK(tpp_updates_confirm_trial(S.u, 7u) == TPP_UPDATES_E_BAD_STATE && tpp_updates_revert(S.u, 7u) == TPP_UPDATES_E_BAD_STATE);
     CHECK(memcmp(before, S.d.slots.mem + S.d.region_bytes, sizeof before) == 0);   /* a repeat changed no byte */
+    for (uint32_t i = 0u; i < 100000u && scen_status(&S).state == TPP_UPDATES_STATE_READY; i++) scen_step(&S); /* the polls read the slot back, then SWITCHING */
+    CHECK(scen_status(&S).state == TPP_UPDATES_STATE_SWITCHING);
+    CHECK(tpp_updates_apply(S.u, 7u, 5u, &b) == 0 && b.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && b.state == TPP_UPDATES_STATE_SWITCHING);
+    CHECK(tpp_updates_cancel(S.u, 7u) == TPP_UPDATES_E_BAD_STATE && tpp_updates_confirm_trial(S.u, 7u) == TPP_UPDATES_E_BAD_STATE);
+    for (uint32_t i = 0u; i < 100000u && !S.d.cut.dead; i++) scen_step(&S); /* the restart of the device */
+    CHECK(S.d.cut.dead && scen_restart(&S, TPP_UPDATES_RESET_SOFTWARE, 0) == 0 && scen_status(&S).state == TPP_UPDATES_STATE_TRIAL);
+    CHECK(tpp_updates_apply(S.u, 7u, 5u, &b) == 0 && b.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && b.state == TPP_UPDATES_STATE_TRIAL);
     CHECK(scen_host(&S) == SCEN_ENDED && scen_status(&S).state == TPP_UPDATES_STATE_CONFIRMED);
+    CHECK(tpp_updates_apply(S.u, 7u, 5u, &b) == 0 && b.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && b.state == TPP_UPDATES_STATE_CONFIRMED);
     CHECK(tpp_updates_confirm_trial(S.u, 7u) == 0 && tpp_updates_cancel(S.u, 7u) == TPP_UPDATES_E_BAD_STATE);
     scen_free(&S);
 }

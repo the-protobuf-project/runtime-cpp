@@ -1,11 +1,13 @@
 // The thermometer device on an ESP32-S3: the application of examples/thermometer/device.hpp, the same source that the host program runs, over the transport that
-// Kconfig picked (menu "Thermometer example"): Bluetooth by default, advertising a name, UDP over Wi-Fi, or serial over the chip's USB socket. The line that calls the factory is the only
-// one that names a transport. All three have run on an ESP32-S3 (2026-12-28). The memory is static and constant-initialised.
+// Kconfig picked (menu "Thermometer example"): Bluetooth by default, advertising a name, UDP over Wi-Fi, MQTT over Wi-Fi, or serial over the chip's USB socket. The line that calls the factory is the only
+// one that names a transport. On a board (ESP32-S3 rev v0.2, 2026-12-28) Bluetooth (with a Pixel 9 Pro on Android 17), USB serial and UDP over Wi-Fi have run (README.md); MQTT
+// has been seen to start its connections there but no call over it is recorded. The memory is static and constant-initialised.
 #include <cstdint>
 #include <cstdio>
 
 #include "link/examples/thermometer/device.hpp"
 #include "sdkconfig.h"
+#include "storage.h"
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
 #include "link/drivers/udp/udp.hpp"
 #include <cstring>
@@ -58,6 +60,7 @@ constinit tpp::link::Storage<thermometer::kLimits> g_storage;
 }  // namespace
 
 extern "C" void app_main(void) {
+  if (!example_storage_start()) return;  // NVS first, for every configuration: the radio keeps its calibration there
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
 #if CONFIG_LINK_EXAMPLE_WIFI_OWN
   char peer[32] = {};

@@ -5,6 +5,9 @@ build --enable_platform_specific_config
 # Warnings are errors in this repository; users of the library keep the default (off).
 build --//tools/bazel:werror=true
 common --lockfile_mode=off
+# Libraries are linked into the tests as archives, as on a device and as on macOS. Shared libraries of Linux would each need all of their symbols: a
+# driver uses the headers of the core, and the program brings the core.
+build:linux --dynamic_mode=off
 test --test_output=errors
 try-import %workspace%/user.bazelrc
 

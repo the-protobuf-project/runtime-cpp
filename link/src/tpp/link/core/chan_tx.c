@@ -11,6 +11,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/strm.h"
+#include "tpp/link/core/trace_msg.h"
 
 /* True when an issued call of channel was cancelled and has not got the final ACK of its CANCEL, or a message built from a call entry waits for the position: sends of the channel wait (spec.md 6.7, 7.7). */
 static int cancelling(const tpp_link *l, uint32_t channel) {
@@ -90,6 +91,7 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
         c->snd_next_be = (uint8_t)(c->snd_next_be + 1u);
     }
     *slot = (uint32_t)idx;
+    TPP_LINK_TR_QUEUED(l, r);
     return TPP_LINK_OK;
 }
 
@@ -112,6 +114,7 @@ int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind, 
     if (TPP_LINK_STREAMING) {
         c->spare[0] = kind == (uint32_t)TPP_LINK_KIND_CANCEL ? 0u : (uint8_t)kind; /* what is in flight: END, GRANT, RGRANT or a CANCEL (0) */
     }
+    TPP_LINK_TR_ENTRY(l, channel, kind, call_index);
     return TPP_LINK_OK;
 }
 

@@ -92,7 +92,7 @@ tpp_link *tpp_link_conn_link(const tpp_link_conn *conn);
 /**
  * One step of the application loop for any transport: the first step starts the handshake; then receive, tick and send. With an events hook
  * (tpp_link_conn_hook) the first step starts nothing: the driver's events do. UP: the nonce as below, then tpp_link_set_mtu(unit), then tpp_link_transport_up.
- * DOWN: tpp_link_transport_down. UNIT: tpp_link_set_mtu. Then the pump, then events again; each further event starts another round, at most 16 per step (then
+ * DOWN: tpp_link_transport_down. UNIT: tpp_link_set_mtu. Then the pump, then events again (an events call that gave no event is followed by one more pump: a pump is the last call of a step); each further event starts another round, at most 16 per step (then
  * *next_ms is now_ms). An UP whose nonce cannot be had stays for the next step, the link is not touched and *next_ms is now_ms + 100; an event of another kind
  * than the three, or an error of the link or the hook, is returned when the step ends. *next_ms (may be NULL)
  * is when to come back (now_ms + 1 while a unit is held back, else tpp_link_next_deadline). Returns OK, or the first negative error met.

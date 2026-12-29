@@ -10,7 +10,7 @@
 # runtime-kotlin and writes beside it a stamp with a digest of its sources; this test computes the digest again (kotlin_jar.sh, kj_files "host" or "device": link, link/core
 # and link/drivers/udp, link/tests/cross (src/main, BUILD.bazel, *.bzl, the main and the program of its side), the programs and case files of link/tests/twoservices, the
 # three shared files of link/tests/services, MODULE.bazel, and the Kotlin golden files of the case in the link checkout). When the jar is missing, has no stamp or was
-# built from other sources the test FAILS and prints the command, unless TPP_CROSS_KOTLIN=skip is set: then it prints SKIPPED, exits 0 and counts for nothing.
+# built from other sources the test FAILS and prints the command, nothing skips that (a run without the jars is skipped by Bazel: the flag //tools/external:kotlin_jars is empty).
 set -u
 c_side=$1
 program=$2
@@ -43,9 +43,7 @@ for candidate in "${TPP_JAVA:-}" "${JAVA_HOME:-/nonexistent}/bin/java" /opt/home
   if [ -n "$candidate" ] && [ -x "$candidate" ] && "$candidate" -version >/dev/null 2>&1; then java=$candidate; break; fi
 done
 
-skip=0
-[ "${TPP_CROSS_KOTLIN:-}" = skip ] && skip=1
-kj_check "$jar" "$java" "$skip" "$kt_side" "$kt_side" "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo" "$case_name"
+kj_check "$jar" "$java" "$kt_side" "$kt_side" "${TPP_KOTLIN_SOURCES-$sibling}" "$linkrepo" "$case_name"
 
 # The commands of the device and of the host, whichever is C: each gets its own port first and the peer's second, and prints to the transcript.
 if [ "$c_side" = device ]; then dev_cmd=("$program"); host_cmd=("$java" -jar "$jar"); else dev_cmd=("$java" -jar "$jar"); host_cmd=("$program"); fi

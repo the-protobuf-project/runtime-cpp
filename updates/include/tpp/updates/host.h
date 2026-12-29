@@ -28,6 +28,8 @@ typedef struct tpp_updates_host tpp_updates_host;
 #define TPP_UPDATES_HOST_DEADLINE_EXCEEDED 4
 /** A status of a call: the attempt is not known to the device. */
 #define TPP_UPDATES_HOST_NOT_FOUND 5
+/** A status of an offer: the attempt_id exists on the device with another manifest (service.md section 5). */
+#define TPP_UPDATES_HOST_ALREADY_EXISTS 6
 /** A status of a call: the state of the attempt does not allow the call. */
 #define TPP_UPDATES_HOST_FAILED_PRECONDITION 9
 /** A status of a call: a chunk started beyond the stored offset. */
@@ -62,7 +64,7 @@ typedef struct tpp_updates_host_upload_reply {
 
 /** Bytes of memory that tpp_updates_host_attach needs, aligned to TPP_UPDATES_ALIGN. */
 uint32_t tpp_updates_host_size(void);
-/** Before the link exists: puts the host service on hub. The link needs TPP_UPDATES_SERVICE_CHANNELS channels and a stream_window of at least 1. INVALID_ARGUMENT for a NULL, a short or misaligned memory; else the code of the hub. */
+/** Before the link exists: puts the host service on hub. The link needs TPP_UPDATES_SERVICE_CHANNELS channels and a stream_window of at least 1. INVALID_ARGUMENT for a NULL, a short or misaligned memory, a hub that holds another table than the one the host was built for (the table of the application's run); else the code of the hub. */
 int32_t tpp_updates_host_attach(struct tpp_link_hub *hub, void *memory, uint32_t memory_len, tpp_updates_host **out);
 /** After the link is connected: gives the link and the io to the host, takes the two topics and makes the first step of the io (it gives the clock). INVALID_ARGUMENT for a NULL or a host that is in use. */
 int32_t tpp_updates_host_use(tpp_updates_host *h, struct tpp_link *link, const tpp_updates_host_io *io);
@@ -75,7 +77,8 @@ uint64_t tpp_updates_host_now(const tpp_updates_host *h);
 int32_t tpp_updates_host_inspect(tpp_updates_host *h, uint32_t attempt_id, tpp_updates_status *out);
 /** OfferUpdate with the 108-byte body, the key id, the 64-byte signature and a hint of the chunk size (0: none). out has the decision, the reason, the state, the offset and the chunk size. */
 int32_t tpp_updates_host_offer(tpp_updates_host *h, uint32_t attempt_id, const uint8_t *body, uint32_t key_id, const uint8_t *sig, uint32_t preferred_chunk, tpp_updates_reply *out);
-/** ApplyUpdate; reboot_delay_ms 0 leaves the device's default. out has the decision, the reason and the state. */
+/** ApplyUpdate; reboot_delay_ms 0 leaves the device's default. out has the decision, the reason and the state. ACCEPTED and ALREADY_ACCEPTED leave the state READY: the device reads the slot back
+ *  in its polls and the outcome (SWITCHING, then TRIAL, or FAILED) comes by status or event, so a caller waits on those and repeats the call after a restart of the device. */
 int32_t tpp_updates_host_apply(tpp_updates_host *h, uint32_t attempt_id, uint32_t reboot_delay_ms, tpp_updates_reply *out);
 /** ConfirmUpdate; *state is the state of the attempt in the reply. */
 int32_t tpp_updates_host_confirm(tpp_updates_host *h, uint32_t attempt_id, uint32_t *state);

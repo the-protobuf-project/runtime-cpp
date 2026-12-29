@@ -30,6 +30,7 @@ LINK_DATA_SRCS = _core([
     "strm_rx",
     "strm_send",
     "strm_tab",
+    "trace_msg",
 ], ".c")
 
 LINK_DATA_HDRS = _core([
@@ -43,6 +44,7 @@ LINK_DATA_HDRS = _core([
     "messages",
     "strm",
     "strm_int",
+    "trace_msg",
 ], ".h")
 
 # The session: HELLO, SETUP, names, codecs, session lost.
@@ -72,6 +74,7 @@ LINK_IO_SRCS = _core([
     "sched_stream",
     "scheduler",
     "timers",
+    "trace_pkt",
 ], ".c")
 
 LINK_IO_HDRS = _core([
@@ -80,7 +83,13 @@ LINK_IO_HDRS = _core([
     "rx_data",
     "scheduler",
     "timers",
+    "trace_pkt",
 ], ".h")
+
+# Events (the callbacks) and call tracing (trace.c is empty without --//link:trace=true).
+LINK_EVENTS_SRCS = ["src/tpp/link/core/" + n + ".c" for n in ["events", "trace"]]
+
+LINK_EVENTS_HDRS = ["src/tpp/link/core/" + n + ".h" for n in ["events", "trace"]]
 
 # Link's own protection (spec.md sections 3.7 and 10): built with --//link:security=true; every file is empty without it.
 LINK_SECURITY_SRCS = ["src/tpp/link/security/" + n + ".c" for n in [
@@ -137,6 +146,7 @@ LINK_CPP_HDRS = ["include/tpp/" + h for h in [
     "link/cpp/status.hpp",
     "link/cpp/stream_call.hpp",
     "link/cpp/stream_table.hpp",
+    "link/cpp/trace.hpp",
     "link/cpp/typed.hpp",
     "link/cpp/typed_stream.hpp",
     "link/cpp/types.hpp",

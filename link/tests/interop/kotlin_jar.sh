@@ -70,19 +70,18 @@ kj_write_stamp() {
   { echo "digest $(echo "$body" | kj_digest)"; echo "$body"; } > "$1.sources"
 }
 
-# kj_check JAR JAVA SKIP LABEL KIND ROOT LINK [CASE]: the three outcomes of the Kotlin jar tests. SKIP is 1 for the switch of the test (SKIPPED, exit 0,
-# counts for nothing). A jar that is missing, or has no stamp, or whose stamp is not the digest of the sources now: TEST FAILED with the one command that builds
-# it, exit 1. Fresh: returns 0 and the test goes on. Without any sources (ROOT is no folder with files): one NOTE line and returns 0.
+# kj_check JAR JAVA LABEL KIND ROOT LINK [CASE]: the outcomes of the Kotlin jar tests. A jar that is missing, or has no stamp, or whose stamp is not the digest of the
+# sources now: TEST FAILED with the one command that builds it, exit 1; there is no switch that skips it (a test without Kotlin jars is skipped by Bazel: the flag
+# //tools/external:kotlin_jars is empty). Fresh: returns 0 and the test goes on. Without any sources (ROOT is no folder with files): one NOTE line and returns 0.
 kj_check() {
-  local jar=$1 java=$2 skip=$3 label=$4 now stamp="$1.sources" build why
+  local jar=$1 java=$2 label=$3 now stamp="$1.sources" build why
   build="$kj_builder $(dirname "$jar")"
   if [ ! -f "$jar" ] || [ -z "$java" ]; then
-    if [ "$skip" = 1 ]; then echo "SKIPPED: the Kotlin $label is not there ($jar, java '$java'): this test ran nothing"; exit 0; fi
     echo "TEST FAILED: no Kotlin $label ($jar) or no java ('$java'). Build it: $build"
     exit 1
   fi
   now=""
-  [ -d "$6" ] && now=$(kj_files "$5" "$6" "$7" "${8:-}" | kj_manifest "$6" "$7")
+  [ -d "$5" ] && now=$(kj_files "$4" "$5" "$6" "${7:-}" | kj_manifest "$5" "$6")
   if [ -z "$now" ]; then
     echo "NOTE: freshness of the Kotlin $label jar ($jar) was not checked: no Kotlin sources found (checkout next to this repository, or TPP_KOTLIN_SOURCES)"
     return 0
@@ -94,7 +93,6 @@ kj_check() {
   else
     return 0
   fi
-  if [ "$skip" = 1 ]; then echo "SKIPPED: the Kotlin $label jar ($jar) $why: this test ran nothing"; exit 0; fi
   echo "TEST FAILED: the Kotlin $label jar ($jar) $why. Build it again: $build"
   exit 1
 }

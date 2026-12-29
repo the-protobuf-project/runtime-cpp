@@ -2,7 +2,7 @@
 # The starter device (C or C++, built by Bazel) and the starter host in Rust (the example starter_host of runtime-rs) talk over UDP on 127.0.0.1, on ports that this script
 # chooses and gives to both. See README.md.
 # Usage: run_starter_rust_cross.sh DEVICE
-# The Rust host is a binary of the other repository and no input of Bazel: it is found at TPP_STARTER_RUST_HOST. Unset (or "skip"), the test prints SKIPPED, exits 0 and counts for nothing.
+# The Rust host is a binary of the other repository and no input of Bazel: it is found at TPP_STARTER_RUST_HOST. It is the flag //tools/external:starter_rust_host (bazelisk test --//tools/external:starter_rust_host=PATH), which Bazel gives to the test as TPP_STARTER_RUST_HOST; while the flag is empty Bazel skips the test. Run by hand with the variable unset, the test FAILS with one line that names the flag.
 # Set to a file that is not there, or that is older than the sources it is built from, the test FAILS and prints the command that builds it:
 #   (cd ../runtime-rs && cargo build --offline -p tpp-link --all-features --example starter_host)   (the binary: target/debug/examples/starter_host)
 # The sources are the .rs files of link/src (the library; not src/bin, which holds the interop peer) and of link/examples/starter and link/examples/starter_host.rs, and
@@ -14,9 +14,9 @@ set -u
 device=$1
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 host=${TPP_STARTER_RUST_HOST:-}
-if [ -z "$host" ] || [ "$host" = skip ]; then
-  echo "SKIPPED: TPP_STARTER_RUST_HOST is not set (the starter_host example of runtime-rs): this test ran nothing"
-  exit 0
+if [ -z "$host" ]; then
+  echo "TEST FAILED: TPP_STARTER_RUST_HOST is not set: bazelisk test --//tools/external:starter_rust_host=PATH_OF_THE_RUST_HOST"
+  exit 1
 fi
 
 rust_root() { # the Cargo workspace folder of the host ("" when none is known)
@@ -42,7 +42,7 @@ root=$(rust_root)
 build="(cd ${root:-../runtime-rs} && CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 cargo build --offline -p tpp-link --all-features --example starter_host)"
 [ "${root:-../runtime-rs}/target/debug/examples/starter_host" != "$host" ] && build="$build && cp ${root:-../runtime-rs}/target/debug/examples/starter_host $host"
 if [ ! -x "$host" ]; then
-  echo "TEST FAILED: no Rust host ($host). Build it: $build (or leave TPP_STARTER_RUST_HOST unset to skip)"
+  echo "TEST FAILED: no Rust host ($host). Build it: $build"
   exit 1
 fi
 newest=""

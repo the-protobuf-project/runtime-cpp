@@ -125,6 +125,16 @@ menu "Link (The Protobuf Project)"
             An adopted UART's event queue belongs to the application, so tpp_uart_wait sleeps in slices of this length (rounded up to a tick).
             The USB line ("usb") looks for a wake at the same interval; a byte that arrives ends its sleep at once.
 
+    config TPP_LINK_BT_LOG
+        bool "Log the events of the NimBLE port at info level (tag tpp-bt)"
+        depends on BT_NIMBLE_ENABLED
+        default n
+        help
+            One line each for a connection (handle, peer address type, status), a disconnect (reason, with a name for the common ones), the MTU, a
+            subscription (which characteristic, notify on or off), advertising (started, failed, ended) and a change of encryption or pairing, so that
+            the log of the board alone says why a link failed. The lines are written by the task that raised the event, mostly NimBLE's host task, and the
+            port allocates nothing for them. Off: none of the code is built.
+
     comment "Core options: they change the size of the link state, so the C++ layer and the application see the same values"
 
     config TPP_LINK_COUNTERS

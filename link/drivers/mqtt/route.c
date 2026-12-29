@@ -60,6 +60,17 @@ uint32_t tpp_link_mqtt_route(tpp_link_mqtt_net *net, const tpp_mqtt_event *ev) {
     return 0u;
 }
 
+int tpp_link_mqtt_pending(const tpp_link_mqtt_net *net) {
+    for (uint32_t i = 0u; i < net->count; i++) {
+        if (at(net, i)->done == 0u) return 1; /* a unit that no receive has taken: only a step hands it to the link */
+    }
+    for (uint32_t i = 0u; i < net->max_links; i++) {
+        const tpp_link_mqtt_link *l = net->links[i];
+        if (l != NULL && (l->down_event != 0u || (l->up_event != 0u && l->up != 0u))) return 1; /* an event that the next events call gives */
+    }
+    return 0;
+}
+
 int32_t tpp_link_mqtt_take(tpp_link_mqtt_net *net, tpp_link_mqtt_link *link, uint8_t *buf, uint32_t cap, uint32_t *len) {
     uint32_t mine = net->max_links;
     *len = 0u;

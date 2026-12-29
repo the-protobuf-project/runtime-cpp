@@ -62,12 +62,12 @@ if(NOT TPP_LINK_CALLS)
   set(TPP_LINK_STREAMING OFF)
 endif()
 option(TPP_LINK_SECURITY "Add Link's own protection (spec.md 3.7, 10; docs/security.md): Noise handshake, SEALED packets, replay window. Independent review needed." OFF)
+option(TPP_LINK_TRACE "Call tracing (docs/tracing.md): the core calls config.on_trace at each moment of a call, publish or stream message; off, no site is compiled (tools/check_trace_off.sh)" OFF)
 # The board of the build (api.md section 7.1): boards/<board>/board.cmake in link/platforms names the OS port and the sources. host (default) is a computer and
 # builds the posix OS port, the host board and the drivers udp, serial and memory. With any other value only what needs no OS is built: the core, the conn
 # layer, the hand-over queue and their tests (no drivers, no tests of the whole link, no benches, no examples, no fuzz targets: they run on a computer).
 set(TPP_LINK_BOARD "host" CACHE STRING "The board: host (a computer), or another folder of link/platforms/boards")
 set(TPP_LINK_VECTORS_DIR "${TPP_REPO_ROOT}/../link/vectors" CACHE PATH "Directory of the tpp_link *.linkvec test vectors")
-
 set(tpp_src "${CMAKE_CURRENT_SOURCE_DIR}/src/tpp")
 if(TPP_LINK_COUNTERS)
   set(tpp_counters_value 1)
@@ -105,14 +105,14 @@ endfunction()
 # The internal state, its layout (the offsets and slot accessors are in layout.c) and the shared limits. TPP_LINK_COUNTERS is set for every dependent.
 tpp_core_group(tpp_link_state SOURCES "${tpp_src}/link/core/layout.c" DEPS tpp_link_headers)
 target_include_directories(tpp_link_state PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value} TPP_LINK_STREAMING=${tpp_streaming_value} TPP_LINK_SECURITY=$<BOOL:${TPP_LINK_SECURITY}>)
+target_compile_definitions(tpp_link_state PUBLIC TPP_LINK_COUNTERS=${tpp_counters_value} TPP_LINK_CALLS=${tpp_calls_value} TPP_LINK_STREAM=${tpp_stream_value} TPP_LINK_STREAMING=${tpp_streaming_value} TPP_LINK_SECURITY=$<BOOL:${TPP_LINK_SECURITY}> TPP_LINK_TRACE=$<BOOL:${TPP_LINK_TRACE}>)
 
 # The header-only C++20 layer (tpp/link.hpp): it reads core/state.h to size the state block at compile time, so it needs tpp_link_state.
 add_library(tpp_link_cpp INTERFACE)
 target_compile_features(tpp_link_cpp INTERFACE cxx_std_20)
 target_link_libraries(tpp_link_cpp INTERFACE tpp_link_headers tpp_link_state)
 
-tpp_core_group(tpp_link_events SOURCES "${tpp_src}/link/core/events.c" DEPS tpp_link_state)
+tpp_core_group(tpp_link_events SOURCES "${tpp_src}/link/core/events.c" "${tpp_src}/link/core/trace.c" DEPS tpp_link_state)
 tpp_core_group(tpp_link_frame SOURCES "${tpp_src}/link/frame/cobs.c" "${tpp_src}/link/frame/crc32.c" DEPS tpp_link_state)
 tpp_core_group(tpp_link_packet
   SOURCES "${tpp_src}/link/core/packet.c" "${tpp_src}/link/core/packet_parse.c" "${tpp_src}/link/core/packet_put.c"

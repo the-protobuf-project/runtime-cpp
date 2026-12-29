@@ -3,6 +3,7 @@
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_c_library")
+load("//tools/external:external.bzl", "external")
 load(":golden.bzl", "golden_copies")
 
 def mixed_case(name, plugin_case, files, payload_headers, case, jar, names, members, program, c_side = "device"):
@@ -62,12 +63,12 @@ def mixed_case(name, plugin_case, files, payload_headers, case, jar, names, memb
             program,
             "//link/tests/interop:kotlin_jar.sh",
         ],
-        target_compatible_with = needs_features(["streaming"]),
         tags = [
             "external",
             "kotlin_host",
             "local",
         ],
+        **external(["kotlin_jars"], target_compatible_with = needs_features(["streaming"])),
     )
 
 def thermo_variant(name, stem, prefix, generated, extra_deps = []):

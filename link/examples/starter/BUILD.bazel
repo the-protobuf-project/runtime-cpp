@@ -5,13 +5,15 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
 load("//tools/bazel:defs.bzl", "tpp_c_library")
 load("//tools/bazel:language.bzl", "C_OPTS")
+load(":bounds.bzl", "bounds_tests")
+load(":cross_kotlin.bzl", "cross_kotlin_test")
 load(":golden.bzl", "golden_copies")
 load(":nanopb.bzl", "starter_nanopb")
 
 # The C++ device of cpp/ runs the host and the scripts of this package in its tests, so it sees its targets and files.
 package(default_visibility = ["//link/examples/starter/cpp:__pkg__"])
 
-exports_files(glob(["run_starter_*cross*.sh"]))
+exports_files(glob(["run_starter_*.sh"]))
 
 # The files that protoc-gen-link writes for api=service, one run for each role (copies, see README.md): the service API and the flat layer under it for the service, and the table unit of the whole link. The flat pair is in the copies and in the golden test, and the programs do not use it.
 _FILES = [
@@ -134,6 +136,7 @@ cc_binary(
         "codecs.h",
         "duration.h",
         "host.h",
+        "host_bounds.c",
         "host_link.c",
         "host_phases.c",
         "host_test.c",
@@ -182,17 +185,14 @@ sh_test(
     target_compatible_with = needs_features(["streaming"]),
 )
 
-# The device and the Kotlin host over UDP on 127.0.0.1. The jar of runtime-kotlin is no input of Bazel: the result is never cached ("external"), the test needs the loopback ("local"), and a missing jar, or one built from other sources than those there now, fails it with the build command (run_starter_cross.sh, which sources link/tests/interop/kotlin_jar.sh from the source tree). The host replays over a reply stream: --//link:streaming=false leaves the test out.
-sh_test(
+# The case bounds of the starter README: bounds_test (the host in C) and bounds_go_test (the Go host, the flag starter_go_host); see bounds.bzl.
+bounds_tests(
+    name = "bounds",
+    device = ":starter_device",
+)
+
+# The device and the Kotlin host over UDP on 127.0.0.1 (cross_kotlin.bzl: the jar of runtime-kotlin is no input of Bazel; run_starter_cross.sh).
+cross_kotlin_test(
     name = "cross_test",
-    size = "medium",
-    srcs = ["run_starter_cross.sh"],
-    args = ["$(rootpath :starter_device)"],
-    data = [":starter_device"],
-    tags = [
-        "external",
-        "kotlin_host",
-        "local",
-    ],
-    target_compatible_with = needs_features(["streaming"]),
+    device = ":starter_device",
 )

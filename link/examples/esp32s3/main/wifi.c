@@ -1,6 +1,7 @@
-/* The Wi-Fi bring-up of the UDP variant (wifi.h): the standard station of ESP-IDF, with its event group in static memory. */
+/* The Wi-Fi bring-up of the UDP and MQTT variants (wifi.h): the standard station of ESP-IDF, with its event group in static memory, or a network of the device's own. NVS is started by storage.c. */
 #include "wifi.h"
 
+#include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -10,7 +11,7 @@
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
-#include "nvs_flash.h"
+#include "freertos/task.h"
 
 #define GOT_IP_BIT 1u
 
@@ -30,18 +31,6 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         (void)xEventGroupSetBits(g_group, GOT_IP_BIT);
     }
-}
-
-/* The non-volatile storage that the Wi-Fi driver keeps its calibration in; erased once if it is full or of a newer version. */
-static esp_err_t start_storage(void) {
-    esp_err_t err = nvs_flash_init();
-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        err = nvs_flash_erase();
-        if (err == ESP_OK) {
-            err = nvs_flash_init();
-        }
-    }
-    return err;
 }
 
 static _Atomic uint32_t g_client; /* the address of the first client, in network order; 0: none yet */
@@ -74,8 +63,7 @@ bool example_wifi_own(const char *ssid, const char *password, char *address, siz
         printf("wifi: a network of its own needs a name and a password of at least 8 characters\n");
         return false;
     }
-    esp_err_t err = start_storage();
-    if (err == ESP_OK) err = esp_netif_init();
+    esp_err_t err = esp_netif_init();
     if (err == ESP_OK) err = esp_event_loop_create_default();
     if (err == ESP_OK && esp_netif_create_default_wifi_ap() == NULL) err = ESP_FAIL;
     wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
@@ -98,8 +86,7 @@ static esp_err_t start_station(const char *ssid, const char *password) {
     strlcpy((char *)cfg.sta.ssid, ssid, sizeof cfg.sta.ssid);
     strlcpy((char *)cfg.sta.password, password, sizeof cfg.sta.password);
     cfg.sta.threshold.authmode = password[0] == '\0' ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
-    esp_err_t err = start_storage();
-    if (err == ESP_OK) err = esp_netif_init();
+    esp_err_t err = esp_netif_init();
     if (err == ESP_OK) err = esp_event_loop_create_default();
     if (err == ESP_OK && esp_netif_create_default_wifi_sta() == NULL) err = ESP_FAIL;
     wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();

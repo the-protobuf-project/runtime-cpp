@@ -36,6 +36,8 @@ filegroup(
     name = "idf_sources",
     srcs = [
         "events.c",
+        "log.c",
+        "log.h",
         "notify.c",
         "port.c",
         "services.c",

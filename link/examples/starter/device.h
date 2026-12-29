@@ -10,7 +10,7 @@
 
 /** How many readings the ring keeps, and the most that a replay may ask for (the bound of ReplayReadingsRequest.count in the proto). */
 #define DEVICE_RING 60u
-/** The shortest interval between two readings, in milliseconds (the lower bound of ConfigureReportingRequest.interval; a shorter one is made this long). */
+/** The shortest interval between two readings, in milliseconds (the lower bound of ConfigureReportingRequest.interval; a shorter one is refused with INVALID_ARGUMENT, never raised to this). */
 #define DEVICE_MIN_INTERVAL_MS 100u
 /** The longest interval, in milliseconds (the upper bound of ConfigureReportingRequest.interval); a longer one is refused with INVALID_ARGUMENT. */
 #define DEVICE_MAX_INTERVAL_MS 60000u
@@ -22,7 +22,7 @@
 /** The kinds of device_note. */
 enum {
     DEVICE_NOTE_PUBLISHED = 1,   /**< a reading went out: a is its number (from 0), b its value */
-    DEVICE_NOTE_CONFIGURED,      /**< ConfigureReporting served: a is the interval asked for in ms, b the one in use */
+    DEVICE_NOTE_CONFIGURED,      /**< ConfigureReporting served: a is the interval asked for in ms, b the one in use (the same: the device never changes a value) */
     DEVICE_NOTE_CONFIGURE_REFUSED, /**< ConfigureReporting answered INVALID_ARGUMENT: a is the interval asked for in ms */
     DEVICE_NOTE_REPLAY_STARTED,  /**< ReplayReadings accepted: a is the count asked for, b the number of readings that will be sent */
     DEVICE_NOTE_REPLAY_REFUSED,  /**< ReplayReadings answered INVALID_ARGUMENT: a is the count asked for */

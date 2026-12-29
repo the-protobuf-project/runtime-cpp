@@ -42,6 +42,8 @@ extern "C" {
 #define TPP_UPDATES_E_UNKNOWN_KEY -67
 /** Result of a read: the content failed a check of the platform (a flash read error, an ECC failure). */
 #define TPP_UPDATES_E_CORRUPT -68
+/** Result of an offer: the attempt_id is the latest attempt's or is in the history, with another manifest (service.md section 5); the glue answers the status ALREADY_EXISTS. */
+#define TPP_UPDATES_E_ALREADY_EXISTS -69
 
 /** The states of an attempt (UpdateState). 2 to 10 are the ones a record can hold. */
 typedef enum tpp_updates_state {
@@ -50,7 +52,7 @@ typedef enum tpp_updates_state {
     TPP_UPDATES_STATE_OFFERED = 2,      /**< an offer was accepted; no byte received */
     TPP_UPDATES_STATE_DOWNLOADING = 3,  /**< receiving the image */
     TPP_UPDATES_STATE_VERIFYING = 4,    /**< all bytes are in the slot; the digest is being checked */
-    TPP_UPDATES_STATE_READY = 5,        /**< verified; waiting for apply */
+    TPP_UPDATES_STATE_READY = 5,        /**< the digest matched; nothing boots from the slot yet */
     TPP_UPDATES_STATE_SWITCHING = 6,    /**< the slot is being marked for one trial boot, then the device restarts */
     TPP_UPDATES_STATE_TRIAL = 7,        /**< the new image runs once and is not yet confirmed */
     TPP_UPDATES_STATE_CONFIRMED = 8,    /**< end: the new image is permanent */

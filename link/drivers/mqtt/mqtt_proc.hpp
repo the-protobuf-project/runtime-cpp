@@ -18,6 +18,9 @@
 #include <thread>
 #include <vector>
 
+#ifndef MSG_NOSIGNAL  // Apple has SO_NOSIGPIPE of the socket instead (Relay::Accept)
+#define MSG_NOSIGNAL 0
+#endif
 namespace mqtt_test {
 
 /// A free port of 127.0.0.1 (bound and closed again), for a listener that is started and restarted by number.
@@ -138,8 +141,7 @@ class Relay {
       for (size_t i = 0; i < pairs.size(); i++) {
         const bool bad = (pf.size() > 2 * i + 2) && (Forward(pf[2 * i + 1], pairs[i].u, true) || Forward(pf[2 * i + 2], pairs[i].c, false));
         if (bad) {
-          close(pairs[i].c);
-          close(pairs[i].u);
+          close(pairs[i].c), close(pairs[i].u);
           pairs.erase(pairs.begin() + static_cast<long>(i--));
           pf.erase(pf.begin() + static_cast<long>(2 * i + 3), pf.begin() + static_cast<long>(2 * i + 5));
         }
@@ -160,7 +162,10 @@ class Relay {
       return;
     }
     const int one = 1;
-    for (int s : {c, u}) setsockopt(s, IPPROTO_TCP, 1 /* TCP_NODELAY */, &one, sizeof one), setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
+    for (int s : {c, u}) setsockopt(s, IPPROTO_TCP, 1 /* TCP_NODELAY */, &one, sizeof one);
+#ifdef SO_NOSIGPIPE
+    for (int s : {c, u}) setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
+#endif
     pairs->push_back({c, u});
   }
   /// Moves what is readable on one side to the other; true when the connection is over.
@@ -171,7 +176,7 @@ class Relay {
     if (n <= 0) return true;
     { std::lock_guard<std::mutex> l(mu_); seen_.append(b, static_cast<size_t>(n)); }
     for (ssize_t at = 0; at < n;) {
-      const ssize_t w = send(to, b + at, static_cast<size_t>(n - at), 0);
+      const ssize_t w = send(to, b + at, static_cast<size_t>(n - at), MSG_NOSIGNAL);  // a closed connection is an error, not SIGPIPE
       if (w <= 0) return true;
       at += w;
     }

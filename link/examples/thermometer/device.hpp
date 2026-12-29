@@ -27,10 +27,13 @@ class Device {
   /** Not assignable. */
   Device& operator=(const Device&) = delete;
 
-  /** Serves SetInterval: the answer is the interval now in use, which takes effect at the next reading. Ok, or what the link answers. */
+  /**
+   * Serves SetInterval: the answer is the interval now in use, which is the one asked and takes effect at the next reading. An interval below kMinIntervalMs (none: 0 too) or above
+   * kMaxIntervalMs ends the call with InvalidArgument, no response, and changes nothing. Ok, or what the link answers.
+   */
   tpp::link::Status Start() {
     return c_->serve(kSetInterval, [this](const Interval& want, tpp::link::Reply<Interval> reply) -> tpp::link::Status {
-      if (want.ms == 0) return reply.fail(tpp::link::Rpc::InvalidArgument);  // a reading every 0 ms is no interval
+      if (want.ms < kMinIntervalMs || want.ms > kMaxIntervalMs) return reply.fail(tpp::link::Rpc::InvalidArgument);  // outside the contract
       if (!reply.ok(want)) return tpp::link::Status::Busy;                    // nothing done: the caller may send it again
       interval_ms_ = want.ms;
       ++served_;

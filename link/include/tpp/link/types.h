@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "tpp/link/codes.h"
+#include "tpp/link/trace.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -93,6 +94,11 @@ typedef struct tpp_link_config {
     uint32_t reserved2;                  /* zero; keeps the count of uint32_t members even */
     int32_t (*on_item)(void *user, const tpp_link_item *it);   /* an ITEM arrived (callee); the result becomes the ACK status, as on_message's */
     int32_t (*on_ritem)(void *user, const tpp_link_item *it);  /* an RITEM arrived (caller); the result becomes the ACK status */
+    /* appended in ABI 1.4 (call tracing, trace.h); a caller whose struct_size ends before a field gets none; ignored by a core built without TPP_LINK_TRACE */
+    void (*on_trace)(void *user, const tpp_link_trace *e);  /* a trace event; NULL: none; runs in the in-callback state and must not block */
+    void *trace_user;                    /* passed to on_trace, apart from user */
+    uint32_t trace_mask;                 /* TPP_LINK_TRACE_* groups; 0: no event (TPP_LINK_TRACE_DEFAULT is session and calls) */
+    uint32_t reserved3;                  /* zero (checked only by a core built with the option); keeps the count of uint32_t members even */
 } tpp_link_config;
 
 /** Arguments of tpp_link_publish. The payload is copied before the call returns. */
@@ -146,7 +152,7 @@ typedef struct tpp_link_counters {
 } tpp_link_counters;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) == 160, "config is 160 bytes on 64 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) == 184, "config is 184 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_item) == 40, "item is 40 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_message) == 40, "message is 40 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_request) == 48, "request is 48 bytes on 64 bits");
@@ -155,7 +161,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_event) == 32, "event is 32 bytes on 64 bi
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_publish_args) == 48, "publish_args is 48 bytes on 64 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_call_args) == 48, "call_args is 48 bytes on 64 bits");
 #elif UINTPTR_MAX == 0xFFFFFFFFu
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) == 124, "config is 124 bytes on 32 bits");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) == 140, "config is 140 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_item) == 32, "item is 32 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_message) == 32, "message is 32 bytes on 32 bits");
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_request) == 40, "request is 40 bytes on 32 bits");

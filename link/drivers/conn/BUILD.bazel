@@ -132,6 +132,17 @@ tpp_cc_test(
     ],
 )
 
+# A unit size that the link refuses (an UP or UNIT above Limits::mtu, or 0) is Connection::status() InvalidArgument and the link stays down (link#22).
+tpp_cc_test(
+    name = "unit_status_test",
+    size = "small",
+    srcs = ["unit_status_test.cc"],
+    deps = [
+        ":cpp_script",
+        "//link",
+    ],
+)
+
 # Two Connections over such a driver: an acknowledged publish only after UP, the session lost on DOWN, a new nonce at the next UP.
 tpp_cc_test(
     name = "events_pair_test",

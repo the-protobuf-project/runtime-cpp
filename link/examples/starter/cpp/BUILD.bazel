@@ -3,7 +3,9 @@
 load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
+load("//link/examples/starter:bounds.bzl", "bounds_tests")
 load("//link/examples/starter:cross_go.bzl", "cross_go_test")
+load("//link/examples/starter:cross_kotlin.bzl", "cross_kotlin_test")
 load("//link/examples/starter:cross_rust.bzl", "cross_rust_test")
 load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
@@ -116,19 +118,16 @@ sh_test(
     target_compatible_with = needs_features(["streaming"]),
 )
 
-# The C++ device and the Kotlin host over UDP on 127.0.0.1, with the script of the C starter (it takes the device as its argument); see ../README.md for the jar.
-sh_test(
+# The case bounds of the starter README against the C++ device: bounds_test (the host in C) and bounds_go_test (the Go host).
+bounds_tests(
+    name = "bounds",
+    device = ":starter_device_cpp",
+)
+
+# The C++ device and the Kotlin host over UDP on 127.0.0.1, with the script of the C starter; see ../cross_kotlin.bzl and ../README.md for the jar.
+cross_kotlin_test(
     name = "cross_test",
-    size = "medium",
-    srcs = ["//link/examples/starter:run_starter_cross.sh"],
-    args = ["$(rootpath :starter_device_cpp)"],
-    data = [":starter_device_cpp"],
-    tags = [
-        "external",
-        "kotlin_host",
-        "local",
-    ],
-    target_compatible_with = needs_features(["streaming"]),
+    device = ":starter_device_cpp",
 )
 
 # The C++ device and the C device against the Go host (runtime-go) over UDP on 127.0.0.1, with the script of the C starter; see ../cross_go.bzl for the binary.
@@ -151,6 +150,22 @@ cross_rust_test(
 cross_rust_test(
     name = "cross_rust_c_test",
     device = "//link/examples/starter:starter_device",
+)
+
+# The limits of the contract on both devices: just below, at and just above each, the answer to the nanosecond, a refusal that changes nothing.
+tpp_cc_test(
+    name = "limits_test",
+    size = "small",
+    srcs = [
+        "limits_test.cc",
+        "replay_rig.hpp",
+    ],
+    target_compatible_with = needs_features(["streaming"]),
+    deps = [
+        ":device",
+        "//link/drivers/memory:cpp",
+        "//link/examples/starter:c_rig",
+    ],
 )
 
 # The replay of both devices when its reply cannot go out at the moment of the finish: the C device, the C++ device with one entry for kept replies and with the starter's own limits.

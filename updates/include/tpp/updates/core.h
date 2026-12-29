@@ -92,7 +92,11 @@ uint64_t tpp_updates_poll(tpp_updates *u);
 int32_t tpp_updates_status_get(tpp_updates *u, tpp_updates_status *out);
 /** ReplayUpdateAttempts: the index-th valid record of the history, newest first. OK, NOT_FOUND past the last. */
 int32_t tpp_updates_history_get(tpp_updates *u, uint32_t index, tpp_updates_record *out);
-/** OfferUpdate: the checks of manifest.md section 3, then the manifest and an OFFERED record (states.md row 1). A refusal is OK with decision REFUSED. INVALID_ARGUMENT for a bad attempt_id or preferred_chunk. */
+/**
+ * OfferUpdate: the checks of manifest.md section 3, then the manifest and an OFFERED record (states.md row 1). A refusal is OK with decision REFUSED. INVALID_ARGUMENT for a bad attempt_id or preferred_chunk.
+ * An attempt_id that is the latest attempt's or is in the history, in any state, is answered first, before the precheck and the checks of the manifest (service.md section 5): the same manifest is a repeat,
+ * ALREADY_ACCEPTED with the state the attempt has now (an ended one: chunk_size 0, the offset of its record, current_attempt_id 0) and nothing starts; another manifest is E_ALREADY_EXISTS.
+ */
 int32_t tpp_updates_offer(tpp_updates *u, uint32_t attempt_id, const uint8_t *body, uint32_t body_len, uint32_t key_id, const uint8_t *sig, uint32_t sig_len,
                           uint32_t preferred_chunk, tpp_updates_reply *out);
 /** The start of an UploadImage call: the precheck (REFUSED with BUSY or BATTERY_LOW), then OFFERED becomes DOWNLOADING (row 2). reply->offset is where the updater sends from. BAD_STATE when no upload is possible. */
@@ -101,7 +105,14 @@ int32_t tpp_updates_upload_open(tpp_updates *u, uint32_t attempt_id, tpp_updates
 int32_t tpp_updates_upload(tpp_updates *u, uint32_t attempt_id, uint32_t offset, const uint8_t *data, uint32_t len);
 /** The staging buffers that are free: the credit that the service gives the updater. */
 uint32_t tpp_updates_credit(const tpp_updates *u);
-/** ApplyUpdate: verifies again (journal.md section 5), writes SWITCHING, marks the slot for one trial boot, and restarts after reboot_delay_ms (0: 1000). A repeat is ALREADY_ACCEPTED. BAD_STATE unless READY or SWITCHING. */
+/**
+ * ApplyUpdate (states.md section 2, rows 9 to 11): the precheck, the manifest of the store and its signature again (journal.md section 5, steps 1 and 2), then ACCEPTED with the state
+ * still READY: ACCEPTED does not mean switched. The read-back of the slot (step 3) runs in the polls, one block each; at its end the core writes SWITCHING, marks the slot for one
+ * trial boot and restarts after reboot_delay_ms (0: 1000), or ends the attempt FAILED (DIGEST_MISMATCH, SLOT_ERROR, BOOT_ERROR): the outcome is read from the status or the event, never
+ * from the reply. A refusal of the precheck is REFUSED with BUSY or BATTERY_LOW; a store or signature failure in the call is REFUSED with the reason and the attempt FAILED.
+ * A repeat is ALREADY_ACCEPTED with the state: while the read-back runs, and in SWITCHING, TRIAL or CONFIRMED of this attempt. A power cut or a restart clears the read-back (RAM only):
+ * the attempt is READY and a new apply starts it from the start. tpp_updates_cancel ends it. INVALID_ARGUMENT for another attempt; BAD_STATE in any other state.
+ */
 int32_t tpp_updates_apply(tpp_updates *u, uint32_t attempt_id, uint32_t reboot_delay_ms, tpp_updates_reply *out);
 /** ConfirmUpdate: the updater's part of the confirm of a trial. BAD_STATE unless TRIAL (or already CONFIRMED). */
 int32_t tpp_updates_confirm_trial(tpp_updates *u, uint32_t attempt_id);

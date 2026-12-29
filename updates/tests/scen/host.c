@@ -73,10 +73,20 @@ uint32_t scen_host(scen *s) {
             break;
         case TPP_UPDATES_STATE_VERIFYING: scen_step(s); break;
         case TPP_UPDATES_STATE_READY:
+            if (s->stop_ready) return SCEN_READY;
             if (tpp_updates_apply(s->u, s->attempt, 0u, &rp) == 0 && rp.decision == TPP_UPDATES_DECISION_REFUSED) {
                 s->refused = rp.reason;
                 if (rp.reason != TPP_UPDATES_REASON_BUSY && rp.reason != TPP_UPDATES_REASON_BATTERY_LOW) break; /* an end state: the loop sees it */
             }
+            if (s->cut_after != 0u && !s->cut_done && s->readback_polls + 1u == s->cut_after) { /* a cut in the read-back: RAM is lost, nothing durable was written yet */
+                s->cut_done = 1u;
+                SCEN_CHECK(scen_restart(s, TPP_UPDATES_RESET_POWER_ON, 0) == 0);
+                SCEN_CHECK(scen_status(s).state == TPP_UPDATES_STATE_READY); /* the attempt is READY again and a new apply starts the read-back from its start */
+                scen_invariants(s, "read-back cut");
+                s->readback_polls = 0u;
+                break;
+            }
+            s->readback_polls++;
             scen_step(s);
             break;
         case TPP_UPDATES_STATE_SWITCHING: scen_step(s); break;

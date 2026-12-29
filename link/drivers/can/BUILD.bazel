@@ -104,8 +104,8 @@ tpp_cc_test(
     ],
 )
 
-# A write that the port refuses (spec.md 4.8): a scripted port for each case (it defines the port functions, so each of the two tests links no simulated bus), and the simulated
-# bus with a transmit queue that stays full.
+# A write that the port refuses (spec.md 4.8): a scripted port for each case (it defines the port functions, so each of the tests links no simulated bus), and the simulated
+# bus with a transmit queue that stays full; pump_test (link#22) puts a frame before each events call of a step and counts the waits of the port.
 [
     tpp_cc_test(
         name = name,
@@ -118,12 +118,16 @@ tpp_cc_test(
         ],
         deps = [
             ":can",
+            "//link",
             "//link:headers",
             "//link/platforms/stacks/can",
+            "//link/tests/support:api",
+            "@googletest//:gtest",
         ],
     )
     for name in [
         "handover_order_test",
+        "pump_test",
         "refused_fc_test",
         "refused_test",
     ]

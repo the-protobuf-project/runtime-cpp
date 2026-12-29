@@ -51,6 +51,7 @@ static void run_basic(void) {
     tpp_updates_status st;
     tpp_updates_reply rp;
     tpp_updates_host_upload_reply up;
+    uint8_t other[108];
     tpp_updates_record hist[4];
     uint32_t count = 0u, state = 0u;
     CHECK(setup(0u));
@@ -59,6 +60,8 @@ static void run_basic(void) {
     CHECK(tpp_updates_host_confirm(R.hs, 999u, &state) == TPP_UPDATES_HOST_NOT_FOUND); /* an attempt that the device does not know */
     CHECK(offer(&rp) == 0 && rp.decision == TPP_UPDATES_DECISION_ACCEPTED && rp.offset == 0u && rp.chunk_size == 192u);
     CHECK(offer(&rp) == 0 && rp.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED); /* service.md section 5: a repeat */
+    memcpy(other, R.s.body, 108), other[20] ^= 1u;
+    CHECK(tpp_updates_host_offer(R.hs, R.s.attempt, other, FAKE_KEY_ID, R.s.sig, 0u, &rp) == TPP_UPDATES_HOST_ALREADY_EXISTS); /* the same id with another manifest: the status */
     CHECK(tpp_updates_host_upload_open(R.hs) == 0 && put_wait(192u, 192u) == 0); /* a gap */
     for (int i = 0; i < 200 && tpp_updates_host_upload_poll(R.hs, &up) != 1; i++) (void)rig_step(&R, &R.now);
     CHECK(up.status == TPP_UPDATES_HOST_OUT_OF_RANGE);

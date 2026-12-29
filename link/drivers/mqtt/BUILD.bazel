@@ -5,6 +5,7 @@ load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//tools/external:external.bzl", "external_compat", "external_env", "external_toolchains")
 
 package(default_visibility = ["//link:member"])
 
@@ -101,18 +102,24 @@ tpp_cc_test(
     ],
 )
 
-# The driver over a scripted port, without a broker.
+# The driver over a scripted port, without a broker; step_cross and pump_cross (link#22) put the broker's PUBLISH before each call of a step and of Connection::pump.
 [
     tpp_cc_test(
         name = name + "_test",
         srcs = [name + "_test.cc"],
-        deps = [":fake_rig"],
+        deps = [
+            ":cpp",
+            ":fake_rig",
+            "//link:cpp",
+        ],
     )
     for name in [
         "driver",
         "driver_codes",
         "driver_down",
         "driver_host",
+        "pump_cross",
+        "step_cross",
     ]
 ]
 
@@ -133,18 +140,21 @@ cc_library(
     ],
 )
 
-# The tests against a real broker on 127.0.0.1 (the program named by TPP_MQTT_BROKER: docs/mqtt.md section 6). Unset: one SKIPPED line and a pass. The tag "external" keeps
+# The tests against a real broker on 127.0.0.1 (the program of the flag //tools/external:mqtt_broker, given to the test as TPP_MQTT_BROKER: docs/mqtt.md section 6). While the flag is empty Bazel skips them. The tag "external" keeps
 # the environment out of Bazel's cache; "local" keeps them out of sandboxes that hide the loopback interface.
 [
     tpp_cc_test(
         name = name + "_test",
         size = "medium",
         srcs = [name + "_test.cc"],
+        env = external_env(["mqtt_broker"]),
         linkopts = ["-pthread"],
         tags = [
             "external",
             "local",
         ],
+        target_compatible_with = external_compat(["mqtt_broker"]),
+        toolchains = external_toolchains(["mqtt_broker"]),
         deps = [":rig"],
     )
     for name in [
@@ -160,12 +170,15 @@ tpp_cc_test(
     name = "broker_secure_test",
     size = "medium",
     srcs = ["broker_secure_test.cc"],
+    env = external_env(["mqtt_broker"]),
     linkopts = ["-pthread"],
     local_defines = ["TPP_MQTT_PROVIDER=1"] if AVAILABLE else [],
     tags = [
         "external",
         "local",
     ],
+    target_compatible_with = external_compat(["mqtt_broker"]),
+    toolchains = external_toolchains(["mqtt_broker"]),
     deps = [":rig"] + (select({
         "//link:security_off": [],
         "//conditions:default": ["//link/tests/security:provider"],

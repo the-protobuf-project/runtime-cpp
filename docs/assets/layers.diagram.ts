@@ -1,4 +1,4 @@
-// The layers of the link member: your code on the C++ or the C API, one core, any driver.
+// The layers of the link member: your code on the C++ or the C API, one core, any of six drivers.
 
 import { box, boxWidth, INK, line, SOURCE, svg } from "./kit/diagram.ts";
 
@@ -10,12 +10,14 @@ const apis: Item[] = [
 const drivers: Item[] = [
   ["udp", "one peer, IPv4"],
   ["serial", "a tty or a pty"],
-  ["memory", "a pair, for tests"],
   ["bluetooth", "peripheral, on a board"],
+  ["mqtt", "MQTT 5, via a broker"],
+  ["can", "classic and FD, ISO-TP"],
+  ["memory", "a pair, for tests"],
 ];
 
 const gap = 40;
-const mid = 168;
+const mid = 208;
 const widest = (items: Item[]) => Math.max(...items.map(([n, o]) => boxWidth(n, o)));
 const app = boxWidth("your code", "or generated code");
 const aw = widest(apis);
@@ -25,12 +27,12 @@ const ax = 20 + app + gap;
 const cx = ax + aw + gap;
 const dx = cx + core + gap;
 const ay = [mid - 50, mid + 50];
-const dy = [mid - 120, mid - 40, mid + 40, mid + 120];
+const dy = drivers.map((_, i) => mid - 175 + i * 70);
 
 export default svg(
   dx + dw + 20,
-  336,
-  "Your code calls the C++ or the C API. Both sit on one C core, whose bytes go over the UDP, serial, memory or Bluetooth driver.",
+  mid + 175 + 28 + 20,
+  "Your code calls the C++ or the C API. Both sit on one C core, whose bytes go over the UDP, serial, Bluetooth, MQTT, CAN or memory driver.",
   box(20, mid - 28, app, INK, "your code", "or generated code") +
     apis.map(([n, o], i) =>
       line(20 + app, mid, ax - 2, ay[i]) + box(ax, ay[i] - 28, aw, INK, n, o) + line(ax + aw, ay[i], cx - 2, mid)

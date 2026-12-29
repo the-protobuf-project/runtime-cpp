@@ -13,6 +13,7 @@
 #include "tpp/link/core/receive.h"
 #include "tpp/link/core/scheduler.h"
 #include "tpp/link/core/timers.h"
+#include "tpp/link/core/trace_pkt.h"
 
 int32_t tpp_link_transport_up(tpp_link *l, uint32_t nonce, uint64_t now_ms) {
     int32_t rc = tpp_link_api_enter(l, now_ms, 0u);
@@ -89,5 +90,9 @@ int32_t tpp_link_poll_send(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *ou
     if (cap < tpp_link_cfg_wire_size(&l->kept, l->session.mtu)) {
         return TPP_LINK_E_BUFFER_TOO_SMALL;
     }
-    return tpp_link_sched_next(l, out, cap, out_len);
+    rc = tpp_link_sched_next(l, out, cap, out_len);
+    if (rc == TPP_LINK_OK) {
+        TPP_LINK_TR_PKT_OUT(l, out, *out_len);
+    }
+    return rc;
 }

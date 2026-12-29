@@ -78,7 +78,7 @@ int32_t u_hist_put(tpp_updates *u, const tpp_updates_record *rec) {
 
 void u_release(tpp_updates *u) {
     if (u->slot_open) u->cfg.slot->finish(u->cfg.slot->user); /* the interface has no abort: finish closes the begin and may refuse an incomplete image */
-    u->slot_open = u->staged = u->head = u->count = u->phase = u->ckpt = u->vpos = u->vstarted = 0u;
+    u->slot_open = u->staged = u->head = u->count = u->phase = u->ckpt = u->vpos = u->vstarted = u->applying = 0u; /* an ended attempt has no read-back that waits */
 }
 
 int32_t u_end(tpp_updates *u, uint32_t state, uint32_t reason, uint32_t flags) {

@@ -25,4 +25,6 @@ WERROR_OPTS = select({
 
 C_OPTS = ["-std=" + C_STD] + WARNINGS + WERROR_OPTS
 
-CXX_OPTS = ["-std=" + CXX_STD, "-fno-exceptions", "-fno-rtti"] + WARNINGS + WERROR_OPTS
+# A designated initializer that leaves out optional fields is how the options of this repository are written. Newer versions of
+# clang warn about it in -Wextra; GCC and every clang know this name for the group.
+CXX_OPTS = ["-std=" + CXX_STD, "-fno-exceptions", "-fno-rtti"] + WARNINGS + ["-Wno-missing-field-initializers"] + WERROR_OPTS

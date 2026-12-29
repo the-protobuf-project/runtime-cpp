@@ -41,6 +41,7 @@ static int32_t events(void *slot, tpp_link_conn_event *ev) {
 
 static int32_t wait_hook(void *slot, uint64_t until_ms) {
     tpp_link_can_state *st = state_of(slot);
+    if (st->count != 0u || st->down_event || (st->up_event && st->up)) return TPP_LINK_OK; /* a unit in the hand-over, or an UP or a DOWN to report: the next step takes it (api.md section 7.1) */
     const uint64_t due = tpp_can_drv_due(st);
     return tpp_can_wait(st->port, due < until_ms ? due : until_ms);
 }

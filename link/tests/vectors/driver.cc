@@ -1,6 +1,9 @@
 // driver.cc: running a file's cases, printing PASS or FAIL per case, and the command line.
 #include "driver.h"
 
+#include <cstdio>
+#include <cstdlib>
+
 #include "parser.h"
 #include "runner.h"
 #include "sec_harness.h"

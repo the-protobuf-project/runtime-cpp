@@ -13,6 +13,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/packet.h"
 #include "tpp/link/core/strm.h"
+#include "tpp/link/core/trace_msg.h"
 
 int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t *rpc) {
     uint32_t s;
@@ -61,6 +62,7 @@ int32_t tpp_link_msg_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
     if (d == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
+    TPP_LINK_TR_DONE(l, d);
     switch (d->kind) {
     case TPP_LINK_KIND_PUBLISH:
         if (d->ackreq != 0u) { /* CAN_SEND follows from the report (report.c): the completion comes first */
@@ -89,6 +91,7 @@ int32_t tpp_link_msg_fail_all(tpp_link *l) {
         if (s->state == (uint8_t)TPP_LINK_TS_FAILED) { /* kept by tpp_link_chtx_clear */
             const tpp_link_tx_slot t = *s;
             memset(s, 0, sizeof *s); /* freed first: the callback may call back into the link */
+            TPP_LINK_TR_LOST(l, &t);
             (void)tpp_link_ev_result(l, t.on_result, t.user, 0u, (uint32_t)TPP_LINK_STATUS_UNAVAILABLE, NULL, 0u);
         }
     }

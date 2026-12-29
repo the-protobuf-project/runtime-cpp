@@ -18,7 +18,7 @@ enum class State : std::uint8_t {
   Offered = TPP_UPDATES_STATE_OFFERED,        ///< An offer was accepted; no byte received.
   Downloading = TPP_UPDATES_STATE_DOWNLOADING,  ///< Receiving the image.
   Verifying = TPP_UPDATES_STATE_VERIFYING,    ///< All bytes are in; the digest is checked.
-  Ready = TPP_UPDATES_STATE_READY,            ///< Verified; waiting for apply.
+  Ready = TPP_UPDATES_STATE_READY,            ///< The digest matched; nothing boots from the slot yet.
   Switching = TPP_UPDATES_STATE_SWITCHING,    ///< Being marked for one trial boot.
   Trial = TPP_UPDATES_STATE_TRIAL,            ///< The new image runs once, not yet confirmed.
   Confirmed = TPP_UPDATES_STATE_CONFIRMED,    ///< End: the new image is permanent.

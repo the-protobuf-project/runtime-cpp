@@ -30,6 +30,8 @@ void PrintValue(std::ostream& os, const T& value) {
     os << (value ? "true" : "false");
   } else if constexpr (std::is_same_v<D, char> || std::is_same_v<D, signed char> || std::is_same_v<D, unsigned char>) {
     os << static_cast<int>(value);
+  } else if constexpr (std::is_function_v<T>) {
+    os << "function";
   } else if constexpr (std::is_enum_v<D>) {
     PrintValue(os, static_cast<std::underlying_type_t<D>>(value));
   } else if constexpr (std::is_same_v<D, std::nullptr_t>) {

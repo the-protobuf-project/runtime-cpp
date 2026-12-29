@@ -68,7 +68,7 @@ def _skipped():
     print(SKIP_MESSAGE)  # buildifier: disable=print
     for lib in ["nanopb", "adapter", "adapter_cpp", "starter_codecs", "starter_codecs_cpp"]:
         cc_library(name = lib, target_compatible_with = ["@platforms//:incompatible"])
-    sh_test(name = "skipped_test", srcs = ["tests/skipped.sh"], args = [SKIP_MESSAGE], size = "small")
+    sh_test(name = "skipped_test", srcs = ["tests/skipped.sh"], args = [SKIP_MESSAGE], size = "small", target_compatible_with = ["@platforms//:incompatible"])
 
 def nanopb_adapter(name):
     """Declares the library of the adapter, the test messages and the tests; without nanopb only a test that says so.

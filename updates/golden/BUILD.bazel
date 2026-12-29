@@ -89,6 +89,7 @@ cc_library(
     name = "codecs",
     hdrs = ["codecs.inc"],
     includes = ["."],
+    visibility = ["//visibility:public"],
     deps = ["//link/adapters/nanopb:adapter"],
 )
 

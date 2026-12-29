@@ -4,9 +4,13 @@
 # (a binary of another repository) talk over UDP on 127.0.0.1, on ports that this script chooses and gives to both; the transcript is checked line by line.
 # Not run on its own: the script of a host sources it, after it has checked that the host exists and is not stale, with these variables set:
 #   device (the program of Bazel), host (the binary of the host), label (the name of the language, for the last line).
+# case_name (set by the script of the host, default phases) is bounds for the case of the starter README (run_starter_bounds_check.sh): the host gets "-case bounds" first.
 # The host is started as "starter_host LOCAL_PORT REMOTE_PORT" and ends by itself within 60 s; the device runs until this script stops it (SIGTERM, exit 0).
 # The transcript is checked line by line, as for the C host (run_computer_test.sh), which the other hosts say the same lines as: the session, three readings, the new
 # interval and its edges, the ring in order, a count of 61 and of 0 refused, a cancelled replay and a replay past its deadline each followed by a replay that works.
+case_name=${case_name:-phases}
+host_args=""
+[ "$case_name" = bounds ] && host_args="-case bounds"
 tmp=${TEST_TMPDIR:-/tmp}/starter_${label}_cross.$$
 mkdir -p "$tmp"
 transcript=$tmp/transcript.txt
@@ -23,7 +27,8 @@ attempt() {
   dev_pid=$!
   while ! grep -q '^device: listening' "$transcript" && kill -0 $dev_pid 2> /dev/null && [ $waited -lt 100 ]; do sleep 0.1; waited=$((waited + 1)); done
   if ! kill -0 $dev_pid 2> /dev/null; then wait $dev_pid; dev_rc=$?; return $((dev_rc == 4 ? 4 : 10)); fi
-  "$host" "$host_port" "$dev_port" >> "$transcript" 2>&1 &
+  # shellcheck disable=SC2086 # host_args is "" or two words
+  "$host" $host_args "$host_port" "$dev_port" >> "$transcript" 2>&1 &
   host_pid=$!
   waited=0
   while kill -0 $host_pid 2> /dev/null && [ $waited -lt $((limit * 10)) ]; do sleep 0.1; waited=$((waited + 1)); done
@@ -54,23 +59,25 @@ need "host: session open: names agreed 3, schemas equal true"
 dtable=$(grep '^device: table:' "$transcript" | sed 's/^device: //')
 htable=$(grep '^host: table:' "$transcript" | sed 's/^host: //')
 [ -n "$dtable" ] && [ "$dtable" = "$htable" ] || fail "the tables differ: device '$dtable', host '$htable'"
+# shellcheck source=run_starter_bounds_check.sh
+[ "$case_name" = bounds ] && . "$here/run_starter_bounds_check.sh"
 need "host: PublishReading: "
 need "device: $svc.PublishReading: reading "
 need "host: ConfigureReporting: asked 100 ms, answered 100 ms, status 0"
 needre '^host: ConfigureReporting: readings now arrive every [0-9]+ ms'
-need "host: ConfigureReporting: asked 50 ms, status 0, answered 100 ms"
+need "host: ConfigureReporting: asked 50 ms, status 3, answered 0 ms"
 need "host: ConfigureReporting: asked 61000 ms, status 3, answered 0 ms"
-need "device: $svc.ConfigureReporting served: 100 ms asked, now 100 ms"
-need "device: $svc.ConfigureReporting served: 50 ms asked, now 100 ms"
-need "device: $svc.ConfigureReporting served: 61000 ms asked (refused)"
+need "device: interval 100 ms"
+count() { grep -cFx -- "$1" "$transcript"; }
+[ "$(count "device: refused ConfigureReporting")" -eq 2 ] || fail "the device must refuse ConfigureReporting twice (50 ms, 61000 ms): $(count "device: refused ConfigureReporting")"
+[ "$(count "device: refused ReplayReadings")" -eq 2 ] || fail "the device must refuse ReplayReadings twice (61, 0): $(count "device: refused ReplayReadings")"
+[ "$(count "device: interval 100 ms")" -eq 1 ] || fail "the device must say interval 100 ms once (a refused interval is no interval)"
 needre '^host: ReplayReadings: .* items in order'
 need "host: ReplayReadings: 10 items in order"
 need "device: $svc.ReplayReadings served: 10 asked, 10 in the ring"
 need "device: $svc.ReplayReadings finished: 10 readings sent"
 need "host: ReplayReadings: count 61 refused, status 3 (INVALID_ARGUMENT), 0 items"
 need "host: ReplayReadings: count 0 refused, status 3 (INVALID_ARGUMENT), 0 items"
-need "device: $svc.ReplayReadings served: 61 (refused)"
-need "device: $svc.ReplayReadings served: 0 (refused)"
 need "host: ReplayReadings: cancelled after the device offered an item, status 1 (CANCELLED)"
 need "host: ReplayReadings: after the cancel, 5 items in order"
 needre '^host: ReplayReadings: deadline passed after [0-9]+ ms, status 4 \(DEADLINE_EXCEEDED\)'

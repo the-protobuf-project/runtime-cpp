@@ -7,6 +7,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/timers.h"
+#include "tpp/link/core/trace.h"
 #include "tpp/link/frame/cobs.h"
 
 /** Transport fact bits this version knows. */
@@ -23,6 +24,11 @@ int32_t tpp_link_api_enter(tpp_link *l, uint64_t now_ms, uint32_t in_callback_ok
     if (l == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
+#if TPP_LINK_TRACE
+    if ((l->kept.trace_flags & TPP_LINK_TRF_IN_HOOK) != 0u) { /* a trace hook runs at a point that no callback sees: nothing re-enters, not even what a callback may call (docs/tracing-hooks.md rule 2) */
+        return TPP_LINK_E_BAD_STATE;
+    }
+#endif
     if (tpp_link_is_dead(l)) { /* after tpp_link_deinit: nothing is written into the block */
         return TPP_LINK_E_BAD_STATE;
     }
@@ -130,6 +136,22 @@ static int32_t check_stream(const tpp_link_config *cfg, tpp_link_kept *out) {
     return TPP_LINK_OK;
 }
 
+#if TPP_LINK_TRACE
+/** The fields ABI 1.4 appended, read only when the struct of the caller covers them: the hook, its context and the mask (the groups that exist), reserved3 (zero). */
+static int32_t check_trace(const tpp_link_config *cfg, tpp_link_kept *out) {
+    if (!TPP_LINK_HAS(cfg, tpp_link_config, reserved3)) {
+        return TPP_LINK_OK;
+    }
+    if (cfg->reserved3 != 0u || (cfg->trace_mask & ~(uint32_t)TPP_LINK_TRACE_ALL) != 0u) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    out->on_trace = cfg->on_trace;
+    out->trace_user = cfg->trace_user;
+    out->trace_mask = (uint8_t)cfg->trace_mask;
+    return TPP_LINK_OK;
+}
+#endif
+
 int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint32_t *mtu) {
     int32_t rc;
     if (cfg == NULL || out == NULL || mtu == NULL) {
@@ -150,6 +172,11 @@ int32_t tpp_link_cfg_check(const tpp_link_config *cfg, tpp_link_kept *out, uint3
     if (rc == TPP_LINK_OK) {
         rc = check_stream(cfg, out);
     }
+#if TPP_LINK_TRACE
+    if (rc == TPP_LINK_OK) {
+        rc = check_trace(cfg, out);
+    }
+#endif
     if (rc != TPP_LINK_OK || tpp_link_cfg_mtu(out, cfg->mtu) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }

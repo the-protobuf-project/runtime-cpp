@@ -87,6 +87,18 @@ tpp_cc_test(
     ],
 )
 
+# The interval outside the contract of the thermometer: refused, nothing changed; the limits accepted.
+tpp_cc_test(
+    name = "limits_test",
+    size = "small",
+    srcs = ["limits_test.cc"],
+    target_compatible_with = needs_features(["calls"]),
+    deps = [
+        ":thermometer_device",
+        "//link/drivers/memory:cpp",
+    ],
+)
+
 # The three shapes of streaming calls (spec.md section 7.7), one short program each over a wire in memory. Each is a program to run and a test that it exits with 0.
 tpp_cc_library(
     name = "streams_contract",

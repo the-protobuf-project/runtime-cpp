@@ -10,6 +10,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/strm.h"
+#include "tpp/link/core/trace_msg.h"
 
 /* The message of channel ends: fills *done, frees the slot and the in-flight position (and its timer). */
 static void finish(tpp_link *l, uint32_t ch, uint32_t status, tpp_link_tx_done *done) {
@@ -106,6 +107,7 @@ int32_t tpp_link_chtx_on_ack(tpp_link *l, const tpp_link_pkt *ack, tpp_link_tx_d
         tpp_link_cnt_inc(l, TPP_LINK_C_UNSOLICITED_ACK);
         return TPP_LINK_E_NOT_FOUND;
     }
+    TPP_LINK_TR_ACKED(l, c, ack);
     if (ack->status == (uint8_t)TPP_LINK_AS_BUSY) {
         return busy(l, ack->channel, done);
     }

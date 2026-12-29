@@ -7,6 +7,7 @@
 
 #include "tpp/link/core/events.h"
 #include "tpp/link/core/mem.h"
+#include "tpp/link/core/trace_msg.h"
 
 #if TPP_LINK_STREAMING
 
@@ -55,7 +56,9 @@ static void item(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *status) {
     it.payload_len = m->payload_len;
     it.channel = m->channel;
     it.call_id = m->head.call_id;
+    TPP_LINK_TR_HDL(l, TPP_LINK_TR_HANDLER_BEGIN, m->channel, kind, 0u, m->head.call_id, 0);
     (void)tpp_link_ev_item(l, kind == (uint32_t)TPP_LINK_KIND_ITEM, &it, &result);
+    TPP_LINK_TR_HDL(l, TPP_LINK_TR_HANDLER_END, m->channel, kind, 0u, m->head.call_id, result);
     (void)tpp_link_ev_answer(l, result, status);
     s = entry_of(l, kind, m->head.call_id, &i, &ch); /* the handler may have ended the call */
     if (s != NULL && *status == (uint32_t)TPP_LINK_AS_OK) {

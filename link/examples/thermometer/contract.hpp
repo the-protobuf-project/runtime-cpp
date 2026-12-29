@@ -29,7 +29,12 @@ struct Interval {
 /** The readings: published by the device on channel 1 and acknowledged by the app. */
 inline constexpr tpp::link::Topic<Reading> kReading{.id = 32, .channel = 1, .acknowledged = true};
 
-/** The call that sets the interval: the app asks, the device answers with the interval it will use. */
+/** The shortest interval that the device accepts, in milliseconds. A shorter one is refused with InvalidArgument, never raised to this (decided 2026-12-28, as the starter's Thermometer). */
+inline constexpr std::uint32_t kMinIntervalMs = 100;
+/** The longest interval that the device accepts, in milliseconds. A longer one is refused with InvalidArgument, never lowered to this. */
+inline constexpr std::uint32_t kMaxIntervalMs = 60000;
+
+/** The call that sets the interval: the app asks, the device answers with the interval it will use, which is the one asked: kMinIntervalMs to kMaxIntervalMs, the limits included. */
 inline constexpr tpp::link::Method<Interval, Interval> kSetInterval{.id = 33, .channel = 2};
 
 /**

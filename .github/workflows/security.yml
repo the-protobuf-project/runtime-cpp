@@ -1,7 +1,7 @@
 # The encrypted configuration (--//link:security=true, spec.md sections 3.7 and 10) on every change: the whole test tree with the Mbed TLS provider, the same tree
 # without it (the skip path must say so and pass), the sanitizers over the packet, fuzz, security and vector trees, and the size and stack budgets of the core with the
-# option off (it must not move). --config=hermetic downloads LLVM: CI only. The Kotlin peers are no part of CI (their jars are built in runtime-kotlin), so their tests are
-# skipped by TPP_INTEROP_KOTLIN=skip and TPP_CROSS_KOTLIN=skip, as the README of link/tests/interop says; Go and Rust peers are skipped when their variable is unset.
+# option off (it must not move). --config=hermetic downloads LLVM: CI only. The Kotlin peers, the Go and Rust peers, the hosts and the broker are no part of CI (their programs are built in other repositories), so the
+# tests that need them are skipped by Bazel while their flags of //tools/external are empty, and the summary counts them as skipped.
 name: security
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
           tools/check_nanopb.sh
           tools/check_mbedtls.sh
       - name: The whole test tree with the option on
-        run: bazelisk test --config=hermetic --//link:security=true --test_env=TPP_INTEROP_KOTLIN=skip --test_env=TPP_CROSS_KOTLIN=skip //...
+        run: bazelisk test --config=hermetic --//link:security=true //...
 
   encrypted-without-provider:
     name: encrypted, no Mbed TLS (the skip path)
@@ -80,7 +80,7 @@ jobs:
         run: |
           set -o pipefail
           bazelisk test --config=hermetic --//link:security=true --test_output=all //link/tests/security/... | tee "$RUNNER_TEMP/security.log"
-          grep -q 'security tests: SKIPPED' "$RUNNER_TEMP/security.log"
+          grep -Eq '^//link/tests/security:skipped_test +SKIPPED' "$RUNNER_TEMP/security.log"
           bazelisk build --config=hermetic --//link:security=true //link:security_core
 
   sanitizers-encrypted:

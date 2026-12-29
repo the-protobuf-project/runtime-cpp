@@ -34,6 +34,7 @@ def sec_tests():
             name = "sec_skipped_test",
             srcs = ["skipped_sec.sh"],
             size = "small",
+            target_compatible_with = ["@platforms//:incompatible"],
         )
         return
 

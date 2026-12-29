@@ -21,16 +21,16 @@ inline void ReportNote(void*, const Note& n) {
       std::printf("device: %s.PublishReading: reading %lld is %lld centi-celsius\n", kService, a, b);
       break;
     case Note::Kind::Configured:
-      std::printf("device: %s.ConfigureReporting served: %lld ms asked, now %lld ms\n", kService, a, b);
+      std::printf("device: interval %lld ms\n", b);
       break;
     case Note::Kind::ConfigureRefused:
-      std::printf("device: %s.ConfigureReporting served: %lld ms asked (refused)\n", kService, a);
+      std::printf("device: refused ConfigureReporting\n");
       break;
     case Note::Kind::ReplayStarted:
       std::printf("device: %s.ReplayReadings served: %lld asked, %lld in the ring\n", kService, a, b);
       break;
     case Note::Kind::ReplayRefused:
-      std::printf("device: %s.ReplayReadings served: %lld (refused)\n", kService, a);
+      std::printf("device: refused ReplayReadings\n");
       break;
     case Note::Kind::ReplayFinished:
       std::printf("device: %s.ReplayReadings finished: %lld readings sent\n", kService, a);

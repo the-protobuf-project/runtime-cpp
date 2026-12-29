@@ -1,7 +1,7 @@
 /* The thermometer device on an ESP32-S3 in C: the twin of main.cpp and of examples/thermometer/device.hpp, with the same behaviour through the C factories
    (tpp_link_bluetooth_connect or tpp_link_udp_connect, by Kconfig), tpp_link_conn_step and tpp_link_conn_wait. It serves SetInterval, publishes a reading with an
    acknowledgement every interval, and loops: step, then wait until the time that step gave back. The payloads are four bytes, as in thermometer/contract.hpp.
-   It compiles and links for the ESP32-S3 and has never run on a device. The memory is static; Link allocates nothing. */
+   It compiles and links for the ESP32-S3 (its C++ twin ran on a board over Bluetooth; the C twin has not run: README.md). The memory is static; Link allocates nothing. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -9,6 +9,7 @@
 #include "link/drivers/conn/conn.h"
 #include "link/platforms/os/os.h"
 #include "sdkconfig.h"
+#include "storage.h"
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
 #include "link/drivers/udp/connect.h"
 #include "wifi.h"
@@ -18,6 +19,8 @@
 
 #define ID_READING 32u      /* table position 1, channel 1: the readings, acknowledged */
 #define ID_SET_INTERVAL 33u /* table position 2, channel 2: the call that sets the interval */
+#define MIN_INTERVAL_MS 100u   /* the shortest interval accepted; a shorter one is refused with INVALID_ARGUMENT, not raised (kMinIntervalMs of contract.hpp) */
+#define MAX_INTERVAL_MS 60000u /* the longest interval accepted; a longer one is refused, not lowered (kMaxIntervalMs of contract.hpp) */
 #define MEMORY_BYTES 5120u  /* the link (2144 bytes here) and, for Bluetooth, its binding (4752 in all, as tpp_link_bluetooth_memory_size says on a computer) */
 
 static _Alignas(8) uint8_t g_memory[MEMORY_BYTES];
@@ -41,7 +44,7 @@ static int32_t on_request(void *user, const tpp_link_request *rq) {
     }
     memcpy(&ms, rq->payload, sizeof ms);
     const uint64_t now = tpp_os_now_ms();
-    if (ms == 0u) { /* a reading every 0 ms is no interval */
+    if (ms < MIN_INTERVAL_MS || ms > MAX_INTERVAL_MS) { /* outside the contract (100 ms to 60 s, as thermometer/contract.hpp): refused, nothing changes */
         return tpp_link_reply(rq->link, rq->call_id, TPP_LINK_STATUS_INVALID_ARGUMENT, NULL, 0u, now) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
     }
     if (tpp_link_reply(rq->link, rq->call_id, 0, rq->payload, rq->payload_len, now) != TPP_LINK_OK) {
@@ -90,6 +93,9 @@ static int step(uint64_t now, uint64_t *next) {
 }
 
 void app_main(void) {
+    if (!example_storage_start()) { /* NVS first, for every configuration: the radio keeps its calibration there */
+        return;
+    }
     const tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .codecs = g_codecs, .on_request = on_request, .max_packet = 244, .mtu = 244, .channels = 4,
                                  .max_message = 64, .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .names_count = 2, .names_digest = 0x7E31u, .codecs_len = 1};
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP

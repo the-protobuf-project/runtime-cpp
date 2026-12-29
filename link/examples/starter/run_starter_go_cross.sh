@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # The starter device (C or C++, built by Bazel) and the starter host in Go (the binary starter_host of runtime-go) talk over UDP on 127.0.0.1, on ports that this script
 # chooses and gives to both. See README.md.
-# Usage: run_starter_go_cross.sh DEVICE
-# The Go host is a binary of the other repository and no input of Bazel: it is found at TPP_STARTER_GO_HOST. Unset (or "skip"), the test prints SKIPPED, exits 0 and counts for nothing.
+# Usage: run_starter_go_cross.sh DEVICE [bounds]   (bounds: the case of the starter README, the host is started with -case bounds)
+# The Go host is a binary of the other repository and no input of Bazel: it is found at TPP_STARTER_GO_HOST. It is the flag //tools/external:starter_go_host (bazelisk test --//tools/external:starter_go_host=PATH), which Bazel gives to the test as TPP_STARTER_GO_HOST; while the flag is empty Bazel skips the test. Run by hand with the variable unset, the test FAILS with one line that names the flag.
 # Set to a file that is not there, or that is older than the sources it is built from, the test FAILS and prints the command that builds it:
 #   (cd ../runtime-go/link/examples && go build -o BINARY ./starter/cmd/starter_host)
 # The sources are the non-test .go files of the packages the binary is built from (go_packages below, one folder each, no subfolders) and the go.mod and go.sum of
@@ -12,11 +12,13 @@
 set -u
 # shellcheck disable=SC2034 # device and label are read by run_starter_cross_common.sh
 device=$1
+# shellcheck disable=SC2034 # case_name is read by run_starter_cross_common.sh
+case_name=${2:-phases}
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 host=${TPP_STARTER_GO_HOST:-}
-if [ -z "$host" ] || [ "$host" = skip ]; then
-  echo "SKIPPED: TPP_STARTER_GO_HOST is not set (the starter_host binary of runtime-go): this test ran nothing"
-  exit 0
+if [ -z "$host" ]; then
+  echo "TEST FAILED: TPP_STARTER_GO_HOST is not set: bazelisk test --//tools/external:starter_go_host=PATH_OF_THE_GO_HOST"
+  exit 1
 fi
 # The Go packages the host is built from, relative to the Go module folder "link". Obtained once, there, with
 #   (cd examples && go list -deps ./starter/cmd/starter_host) | sed -n 's|^github.com/the-protobuf-project/runtime-go/link/||p'
@@ -45,7 +47,7 @@ newest_source() { # newest_source ROOT: the newest file the host is built from, 
 root=$(go_root)
 build="(cd ${root:-../runtime-go/link}/examples && go build -o $host ./starter/cmd/starter_host)"
 if [ ! -x "$host" ]; then
-  echo "TEST FAILED: no Go host ($host). Build it: $build (or leave TPP_STARTER_GO_HOST unset to skip)"
+  echo "TEST FAILED: no Go host ($host). Build it: $build"
   exit 1
 fi
 newest=""

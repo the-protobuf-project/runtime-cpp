@@ -30,6 +30,7 @@ add_subdirectory(service)
 add_subdirectory(services_cross) # Bazel only: the C device of the mixed-language test (the host is a Kotlin jar)
 add_subdirectory(session)
 add_subdirectory(setup)
+add_subdirectory(trace)
 add_subdirectory(vectors)
 
 # The bad link (a seeded lossy link for tests) and its tests.
