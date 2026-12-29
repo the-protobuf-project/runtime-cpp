@@ -8,6 +8,7 @@
 #include "tpp/firmware/app/api.h"
 #include "tpp/firmware/parts/analog_sensor.hpp"
 #include "tpp/firmware/app/app.hpp"
+#include "tpp/firmware/app/server.hpp"
 #include "tpp/firmware/parts/dimmer.hpp"
 #include "tpp/firmware/effects/fade.hpp"
 #include "tpp/firmware/settings/kept.hpp"
