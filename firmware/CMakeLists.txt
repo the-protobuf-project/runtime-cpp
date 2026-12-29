@@ -106,16 +106,9 @@ endif()
 if(TPP_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
-  # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root. The C++ headers include link's drivers, whose root
-  # is the repository, so check_headers.sh (which has one include root) takes the C headers; tests/CMakeLists.txt compiles each C++ header alone.
-  # hw.h includes link's tpp/link/codes.h, in link/include, and runner.hpp "link/drivers/conn/conn.hpp", from the root of the repository: check_headers.sh takes one
-  # include root, so the compilers it is given are two small wrappers that add these two.
-  foreach(tpp_lang C CXX)
-    set(tpp_wrapper "${CMAKE_CURRENT_BINARY_DIR}/check_${tpp_lang}.sh")
-    file(WRITE "${tpp_wrapper}" "#!/bin/sh\nexec \"${CMAKE_${tpp_lang}_COMPILER}\" -I\"${TPP_REPO_ROOT}/link/include\" -I\"${TPP_REPO_ROOT}\" \"$@\"\n")
-    file(CHMOD "${tpp_wrapper}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
-  endforeach()
-  set(tpp_check_env "CC=${CMAKE_CURRENT_BINARY_DIR}/check_C.sh" "CXX=${CMAKE_CURRENT_BINARY_DIR}/check_CXX.sh")
+  # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root. check_headers.sh compiles the C headers of HEADERS and sweeps
+  # every header of include/, with the include roots of link that USES_INCLUDES of checks.conf names; tests/CMakeLists.txt also compiles each C++ header alone.
+  set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")
   add_test(NAME firmware_headers_test COMMAND bash "${TPP_REPO_ROOT}/tools/check_headers.sh" firmware "${TPP_REPO_ROOT}")
   set_tests_properties(firmware_headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")
   add_test(NAME firmware_no_alloc COMMAND bash "${TPP_REPO_ROOT}/tools/check_no_alloc.sh" $<TARGET_FILE:tpp_firmware> $<TARGET_FILE:tpp_firmware_hw_sim>)

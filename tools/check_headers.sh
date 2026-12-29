@@ -8,6 +8,7 @@
 # Then the same sweep as C++26 (clang++ -std=c++2c; g++ -std=gnu++26 as well when a g++ of version 14 or later is found, or TPP_GXX names one): C++26 refuses what C++20 only
 # deprecates (arithmetic between two enumeration types), and ESP-IDF 6.1 builds as gnu++26. CXX26 names the clang++ (default clang++, which must exist). Only g++ saw that
 # break (Apple clang 21 accepts it); a TPP_GXX that is no program fails the check, so that CI can insist on g++-14.
+# A member whose headers include another member's (firmware includes link's) names those include roots, relative to ROOT, in USES_INCLUDES of checks.conf: every run has them.
 # Usage: check_headers.sh MEMBER [ROOT]   (ROOT holds MEMBER; default: the repository)
 set -euo pipefail
 
@@ -17,16 +18,18 @@ root="${2:-${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.."
 . "$root/$member/checks.conf"
 cc="${CC:-cc}"
 cxx="${CXX:-c++}"
+inc=(-I"$root/$member/include")
+for d in "${USES_INCLUDES[@]+"${USES_INCLUDES[@]}"}"; do inc+=(-I"$root/$d"); done
 warn=(-Wall -Wextra -Wpedantic -Wpadded -Wconversion -Wshadow -Werror)
 
 status=0
 for h in "${HEADERS[@]}"; do
   for std in c11 c17 c23; do
-    if ! printf '#include "%s"\n' "$h" | "$cc" -x c -std="$std" -I"$root/$member/include" "${warn[@]}" -fsyntax-only - 2>&1; then
+    if ! printf '#include "%s"\n' "$h" | "$cc" -x c -std="$std" "${inc[@]}" "${warn[@]}" -fsyntax-only - 2>&1; then
       echo "FAIL: ${h#tpp/} as $std"; status=1
     fi
   done
-  if ! printf '#include "%s"\n' "$h" | "$cxx" -x c++ -std=c++20 -I"$root/$member/include" "${warn[@]}" -fsyntax-only - 2>&1; then
+  if ! printf '#include "%s"\n' "$h" | "$cxx" -x c++ -std=c++20 "${inc[@]}" "${warn[@]}" -fsyntax-only - 2>&1; then
     echo "FAIL: ${h#tpp/} as c++20"; status=1
   fi
 done
@@ -47,11 +50,11 @@ for combo in "${combos[@]}"; do
     runs=$((runs + 1))
     case "$h" in
       *.h)
-        if ! printf '#include "%s"\ntypedef int tpp_unit_;\n' "$h" | "$cc" -x c -std=c11 -I"$root/$member/include" ${def[@]+"${def[@]}"} "${warn[@]}" -fsyntax-only - 2>&1; then
+        if ! printf '#include "%s"\ntypedef int tpp_unit_;\n' "$h" | "$cc" -x c -std=c11 "${inc[@]}" ${def[@]+"${def[@]}"} "${warn[@]}" -fsyntax-only - 2>&1; then
           echo "FAIL: $h alone, only include/ on the path, C11, ${combo:-no option}"; status=1
         fi ;;
     esac
-    if ! printf '#include "%s"\ntypedef int tpp_unit_;\n' "$h" | "$cxx" -x c++ -std=c++20 -I"$root/$member/include" ${def[@]+"${def[@]}"} "${warn[@]}" -fsyntax-only - 2>&1; then
+    if ! printf '#include "%s"\ntypedef int tpp_unit_;\n' "$h" | "$cxx" -x c++ -std=c++20 "${inc[@]}" ${def[@]+"${def[@]}"} "${warn[@]}" -fsyntax-only - 2>&1; then
       echo "FAIL: $h alone, only include/ on the path, C++20, ${combo:-no option}"; status=1
     fi
   done
@@ -77,7 +80,7 @@ for combo in "${combos[@]}"; do
   for h in "${all[@]}"; do
     for entry in "${compilers[@]}"; do
       runs26=$((runs26 + 1))
-      if ! printf '#include "%s"\ntypedef int tpp_unit_;\n' "$h" | "${entry%%|*}" -x c++ "${entry##*|}" -I"$root/$member/include" ${def[@]+"${def[@]}"} "${warn[@]}" -fsyntax-only - 2>&1; then
+      if ! printf '#include "%s"\ntypedef int tpp_unit_;\n' "$h" | "${entry%%|*}" -x c++ "${entry##*|}" "${inc[@]}" ${def[@]+"${def[@]}"} "${warn[@]}" -fsyntax-only - 2>&1; then
         echo "FAIL: $h alone, only include/ on the path, ${entry##*|} with ${entry%%|*}, ${combo:-no option}"; status=1
       fi
     done
