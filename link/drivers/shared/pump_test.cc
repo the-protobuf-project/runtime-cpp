@@ -82,6 +82,7 @@ struct Rig {
   tpp_host_pump pump = {};
 };
 
+/// Receives one unit from the transport o; empty when there is none.
 Bytes Take(const tpp_link_transport_ops& o) {
   Bytes buf(64);
   std::uint32_t len = 0;

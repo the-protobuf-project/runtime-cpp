@@ -20,6 +20,7 @@ struct Post {
   bool in_section = false;
 };
 
+/// The post hook of the pins: keeps the last post, and whether it came inside the critical section.
 std::int32_t post(void* ctx, std::uint32_t what, std::uint32_t value) {
   Post& p = *static_cast<Post*>(ctx);
   ++p.calls;

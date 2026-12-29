@@ -54,6 +54,7 @@ void ReportFailure() {
   std::fflush(stderr);
 }
 
+/// A crash signal: prints the input that caused it, then dies with the same signal.
 void OnSignal(int sig) {
   ReportFailure();
   std::signal(sig, SIG_DFL);  // the default action: the process dies with the signal, core dump as configured
@@ -74,12 +75,14 @@ void InstallReporters() {
   for (const int sig : {SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP}) std::signal(sig, OnSignal);
 }
 
+/// Runs one input through the fuzz target, keeping it for the failure report.
 void Run(const tpp_fuzz::Bytes& input) {
   g_input = &input;
   LLVMFuzzerTestOneInput(input.data(), input.size());
   g_input = nullptr;  // the input is about to go out of scope
 }
 
+/// Reads the argument "name=N" into *out; false when arg is another argument.
 bool Number(const char* arg, const char* name, unsigned long long* out) {
   const std::size_t n = std::strlen(name);
   if (std::strncmp(arg, name, n) != 0 || arg[n] != '=') return false;
@@ -87,6 +90,7 @@ bool Number(const char* arg, const char* name, unsigned long long* out) {
   return true;
 }
 
+/// Writes the seed corpus of the target into dir, one file per input; 0 when all were written.
 int WriteCorpus(const std::string& dir) {
   for (const auto& [name, bytes] : tpp_fuzz::SeedCorpus(kTarget)) {
     std::string path = dir;

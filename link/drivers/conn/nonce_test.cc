@@ -25,6 +25,7 @@ std::int32_t Record(void* user, const std::uint8_t* unit, std::uint32_t len) {
   static_cast<std::vector<Unit>*>(user)->emplace_back(unit, unit + len);
   return TPP_LINK_OK;
 }
+/// A transport receive that never has a unit.
 std::int32_t Empty(void*, std::uint8_t*, std::uint32_t, std::uint32_t* len) {
   *len = 0;
   return TPP_LINK_OK;
@@ -35,6 +36,7 @@ struct Source {
   std::uint32_t value;
   int calls = 0;
 };
+/// A nonce source that counts its calls and gives the value the test set.
 std::uint32_t Give(void* user) {
   Source* s = static_cast<Source*>(user);
   ++s->calls;

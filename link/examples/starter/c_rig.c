@@ -16,11 +16,13 @@ static ramp g_ramp;
 static uint64_t g_now;
 static uint32_t g_finished;
 
+/** The clock of the rig: the test's own milliseconds. */
 static uint64_t clock_ms(void *user) {
     (void)user;
     return g_now;
 }
 
+/** The note hook of the device: counts the replays that finished. */
 static void count_note(void *user, const device_note *n) {
     (void)user;
     if (n->kind == DEVICE_NOTE_REPLAY_FINISHED) g_finished++;

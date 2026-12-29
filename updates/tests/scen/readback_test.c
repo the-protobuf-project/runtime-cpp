@@ -11,6 +11,7 @@
 static scen S;
 static rec_log Log;
 
+/** Runs scenario r until the image is ready to apply. */
 static void to_ready(const run_def *r) {
     CHECK(run_setup(&S, r, FAKE_BOOT_ESP, 1024u) == 0);
     S.stop_ready = 1u;
@@ -18,12 +19,14 @@ static void to_ready(const run_def *r) {
     S.stop_ready = 0u;
 }
 
+/** Polls the core until it leaves READY; the number of polls. */
 static uint32_t polls_until_left(void) {
     uint32_t n = 0u;
     while (n < 100000u && scen_status(&S).state == TPP_UPDATES_STATE_READY) scen_step(&S), n++;
     return n;
 }
 
+/** The read-back of the image is spread over the polls, in blocks, and nothing restarts before it ends. */
 static void in_the_polls(void) {
     tpp_updates_reply a;
     uint32_t before, calls, n;
@@ -43,6 +46,7 @@ static void in_the_polls(void) {
     scen_free(&S);
 }
 
+/** A cancel during the read-back ends the attempt as cancelled, and the read-back does not go on. */
 static void cancel_clears(void) {
     tpp_updates_reply a;
     tpp_updates_boot_info bi;
@@ -60,6 +64,7 @@ static void cancel_clears(void) {
     scen_free(&S);
 }
 
+/** A byte of the slot changed after the check is a digest mismatch, and nothing restarts. */
 static void slot_changed(void) {
     tpp_updates_reply a;
     to_ready(&kRuns[0]);
@@ -72,6 +77,7 @@ static void slot_changed(void) {
     scen_free(&S);
 }
 
+/** A busy precheck refuses the apply with a retry time and reads nothing back; the next apply goes through. */
 static void gate(void) {
     tpp_updates_reply a;
     to_ready(&kRuns[0]);

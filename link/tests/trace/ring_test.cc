@@ -28,6 +28,7 @@ std::uint32_t Drive(Pair& p, tpp_link_trace_ring& ring) {
   return total;
 }
 
+/// The numbers of the trace events in ring, oldest first.
 std::vector<std::uint32_t> Numbers(tpp_link_trace_ring& ring) {
   std::vector<std::uint32_t> n;
   tpp_link_trace e;

@@ -5,6 +5,7 @@
 
 #include "runp.h"
 
+/** Asks the device for its update status; a failed call ends the run with the error. */
 static int32_t status_of(run_ctx *c, tpp_updates_status *st) {
     int32_t rc;
     rc = tpp_updates_host_inspect(c->h, 0u, st);
@@ -12,6 +13,7 @@ static int32_t status_of(run_ctx *c, tpp_updates_status *st) {
     return rc;
 }
 
+/** The offer step: offers the signed manifest; a device that is busy or low on battery is asked again later, for at most 10 minutes. */
 static void offer_step(run_ctx *c) {
     tpp_updates_reply rp;
     int32_t rc;
@@ -45,6 +47,7 @@ static void lost_step(run_ctx *c) {
     run_end(c, TPP_UPDATES_OUTCOME_UNKNOWN, 0u);
 }
 
+/** The apply step: asks the device to install the image it holds; busy or low on battery means ask again in 2 s. */
 static void apply_step(run_ctx *c) {
     tpp_updates_reply rp;
     int32_t rc;
@@ -60,6 +63,7 @@ static void apply_step(run_ctx *c) {
     (void)run_pause(c, c->cfg->poll_ms != 0u ? c->cfg->poll_ms / 5u : 100u);
 }
 
+/** The trial step: waits, confirms or reverts the trial, as the run was told to (in_trial). */
 static void trial_step(run_ctx *c) {
     uint32_t state = 0u;
     int32_t rc;
@@ -76,6 +80,7 @@ static int stalled(run_ctx *c, const tpp_updates_status *st) {
     return c->stalled >= 3u;
 }
 
+/** One round of a run that is going: what to do next for the state the device reported. */
 static void active(run_ctx *c, const tpp_updates_status *st) {
     switch (st->state) {
     case TPP_UPDATES_STATE_OFFERED:

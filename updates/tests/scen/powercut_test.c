@@ -17,6 +17,7 @@ static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only,
 typedef struct plan { uint32_t at, mode, variant; } plan;
 static const plan kNone = {0u, FAKE_CUT_NONE, 0u};
 
+/** True for the ends a power cut may cause: a rollback before the switch or in the trial, a boot or store error. */
 static int allowed(uint32_t state, uint32_t reason) {
     return (state == TPP_UPDATES_STATE_ROLLED_BACK && (reason == TPP_UPDATES_REASON_NOT_SWITCHED || reason == TPP_UPDATES_REASON_TRIAL_RESET)) ||
            (state == TPP_UPDATES_STATE_FAILED && (reason == TPP_UPDATES_REASON_BOOT_ERROR || reason == TPP_UPDATES_REASON_STORE_ERROR));

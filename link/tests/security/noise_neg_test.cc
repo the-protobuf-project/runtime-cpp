@@ -19,6 +19,7 @@ const Key kZero{};
 
 namespace {
 
+/// A key made from seed: 32 bytes that differ for each seed.
 Key key(uint8_t seed) {
     Key k{};
     for (size_t i = 0; i < 32; i++) {
@@ -56,6 +57,7 @@ struct Pair {
     }
 };
 
+/// Gives both ends of p their fixed ephemeral keys.
 void seeded(Pair &p) {
     p.ci.push(key(10));
     p.cr.push(key(20));

@@ -22,6 +22,7 @@ int g_calls = 0;  ///< The calls of the events hook since the pump began.
 int g_at = 0;     ///< The call that the unit of the central arrives before (0: none).
 std::int32_t (*g_events)(void*, tpp_link_conn_event*) = nullptr;  ///< The events hook of the binding.
 
+/// The binding's events hook: at the call the test picked, the central's unit arrives first.
 std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
   if (++g_calls == g_at) {
     btfake::Stack::Get().Write(Unit(30));  // the central's unit is queued by the stack now

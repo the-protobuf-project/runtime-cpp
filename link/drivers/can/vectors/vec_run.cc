@@ -22,6 +22,7 @@ namespace {
 
 using namespace vec;
 
+/// Vector "can_split": the frames one unit is split into, each in hex.
 std::string can_split(const Args &a) {
     const std::vector<uint8_t> unit = unhex(a.at("unit"));
     tpp_isotp_split sp;
@@ -32,6 +33,7 @@ std::string can_split(const Args &a) {
     return out;
 }
 
+/// Vector "can_shape": the first frame's head, sizes and the count of consecutive frames for a unit of len bytes.
 std::string can_shape(const Args &a) {
     tpp_isotp_shape s;
     if (tpp_isotp_shape_of(a.at("frame") == "fd", num(a, "txdl"), num(a, "len"), &s) != TPP_LINK_OK) return "INVALID_ARGUMENT";

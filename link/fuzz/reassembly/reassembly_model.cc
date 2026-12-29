@@ -10,8 +10,10 @@ namespace {
 
 std::uint64_t g_total[10] = {};
 
+/// One key for a channel, an ack flag and a sequence number.
 std::uint32_t Key(unsigned channel, unsigned ack, unsigned seq) { return (channel << 9) | (ack << 8) | seq; }
 
+/// True when v holds x.
 bool Has(const std::vector<std::uint32_t>& v, std::uint32_t x) { return std::find(v.begin(), v.end(), x) != v.end(); }
 
 /** The final ACK status of a handler result (section 7.3): OK, BUSY, NO_HANDLER, UNKNOWN_ID, UNSUPPORTED; anything else MALFORMED. */

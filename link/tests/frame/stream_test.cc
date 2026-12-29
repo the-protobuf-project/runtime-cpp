@@ -45,7 +45,9 @@ class Splitter {
   tpp_link_decoder d_;
 };
 
+/// The event of a whole frame with these bytes.
 Event Frame(const char* hex) { return Event{TPP_LINK_STREAM_FRAME, Hex(hex)}; }
+/// An event of kind r with no bytes.
 Event Kind(std::uint32_t r) { return Event{r, Bytes()}; }
 
 TEST(Stream, OneFrame) {

@@ -20,8 +20,11 @@ using tpp_sec::hex;
 using tpp_sec::str;
 using Bytes = std::vector<std::uint8_t>;
 
+/// The crypto provider of the firmware, under test.
 const tpp_link_crypto& C() { return *tpp_fw_crypto(); }
+/// The size of b as the provider takes it.
 std::uint32_t Len(const Bytes& b) { return static_cast<std::uint32_t>(b.size()); }
+/// The bytes of s.
 Bytes Text(const std::string& s) { return {s.begin(), s.end()}; }
 
 std::string Sha(const Bytes& a, const Bytes& b = {}) {
@@ -32,6 +35,7 @@ std::string Mac(const Bytes& key, const Bytes& a, const Bytes& b = {}) {
   std::uint8_t out[32];
   return C().hmac(nullptr, key.data(), Len(key), a.data(), Len(a), b.data(), Len(b), out) == TPP_LINK_CRYPTO_OK ? str(out, 32) : "failed";
 }
+/// X25519 of a scalar and a point, both in hex: the shared secret in hex, or "failed".
 std::string Dh(const std::string& scalar, const std::string& point) {
   std::uint8_t out[32];
   return C().dh(nullptr, hex(scalar).data(), hex(point).data(), out) == TPP_LINK_CRYPTO_OK ? str(out, 32) : "failed";
@@ -112,6 +116,7 @@ TEST(Crypto, ChaCha20Poly1305OfRfc8439InPlaceAndEveryChangeIsRefused) {
 std::size_t g_live = 0, g_peak = 0;
 int g_left = -1;  // how many blocks may still be given; -1: any number
 constexpr std::size_t kHead = 16;
+/// calloc for the crypto library, counted: refuses once g_left blocks were given, and keeps the live and the peak bytes.
 void* Take(std::size_t n, std::size_t size) {
   if (g_left == 0) return nullptr;
   if (g_left > 0) --g_left;
@@ -123,6 +128,7 @@ void* Take(std::size_t n, std::size_t size) {
   g_peak = std::max(g_peak, g_live);
   return p + kHead;
 }
+/// free for the crypto library, counted.
 void Give(void* q) {
   if (q == nullptr) return;
   auto* p = static_cast<std::uint8_t*>(q) - kHead;

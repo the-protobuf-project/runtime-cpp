@@ -49,6 +49,7 @@ static void connected(tpp_bt_binding *b, uint8_t generation) {
     b->retry_at = 0u;
 }
 
+/** The central went away: the link goes down and the unit is the smallest again, until the next connection agrees on an MTU. */
 static void disconnected(tpp_bt_binding *b) {
     down(b);
     b->connected = b->subscribed = b->failed = b->reup = 0u;
@@ -67,6 +68,7 @@ static void subscribed(tpp_bt_binding *b, int on) {
     }
 }
 
+/** The ATT MTU changed: a new unit size, which an up link reports as a UNIT event. */
 static void mtu(tpp_bt_binding *b, int32_t att) {
     const uint32_t u = unit_of(b, att);
     if (u != b->unit) {
@@ -120,6 +122,7 @@ static void apply(tpp_bt_binding *b) {
     }
 }
 
+/** Takes the next unit that the stack's task handed over into the receive buffer; 1 when one was taken. */
 static int fill(tpp_bt_binding *b) {
     uint32_t n = 0u;
     if (tpp_link_handover_get(&b->sink.queue, b->rec, TPP_BT_HEAD + b->sink.cap, &n) != TPP_LINK_OK || n < TPP_BT_HEAD) {

@@ -59,6 +59,7 @@ static void helper_main(void *a, void *b, void *c) {
     }
 }
 
+/** The watchdog timer of the run: a wake that never came ends the run with 98. */
 static void watchdog_fired(struct k_timer *timer) {
     (void)timer;
     printk("FAIL watchdog: the run is stuck (a wake that never came)\n");

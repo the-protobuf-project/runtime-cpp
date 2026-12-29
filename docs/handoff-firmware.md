@@ -22,3 +22,5 @@ A file that a generator writes cannot get them by hand. What is asked of protoc-
 2. Write nothing when the input has none: the generator must not invent a licence.
 3. Until it does, a generated file that is committed to this repository needs a path in `REUSE.toml` (as `**/golden/**` and the fixtures of
    `firmware/testing/fixture` have now), or `tools/check_spdx.sh` fails.
+4. Write a one-sentence comment above each file-local function of a generated `.c` or `.cpp` (a `static` one, or one in an anonymous namespace):
+   `tools/check_source_docs.sh` asks it of every source file outside `golden/` (no generated source is committed outside `golden/` yet).

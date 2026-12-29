@@ -23,14 +23,17 @@ namespace {
 using host_test::OpenDescriptors;
 using tpp_test::Block;
 
+/// True when fd is an open file descriptor.
 bool IsOpen(int fd) { return fcntl(fd, F_GETFD) != -1; }
 
+/// The config of these tests: an MTU of 100 and the requirement asked for.
 tpp_link_config Cfg(std::uint32_t required = 0) {
   tpp_link_config c = tpp_test::Config(required);
   c.mtu = 100;
   return c;
 }
 
+/// True when every byte of c is zero, as a failed factory must leave it.
 bool IsZero(const tpp_link_conn& c) {
   const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
   return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });

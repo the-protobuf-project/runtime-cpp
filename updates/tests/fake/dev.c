@@ -5,6 +5,7 @@
 
 #include <string.h>
 
+/** Device hook precheck: counts the call and answers what the test set (a refusal and its retry time). */
 static int32_t precheck(void *user, uint32_t *retry_after_s) {
     fake_hooks *h = (fake_hooks *)user;
     h->prechecks++;
@@ -12,26 +13,31 @@ static int32_t precheck(void *user, uint32_t *retry_after_s) {
     return (int32_t)h->gate;
 }
 
+/** Device hook health: counts the call and answers the health the test set. */
 static int32_t health(void *user) {
     fake_hooks *h = (fake_hooks *)user;
     h->healths++;
     return (int32_t)h->health;
 }
 
+/** Device hook keep awake: keeps whether the device must stay awake, and counts each time it was asked to. */
 static void keep_awake(void *user, int on) {
     fake_hooks *h = (fake_hooks *)user;
     h->awake = on != 0;
     if (on != 0) h->awake_on++;
 }
 
+/** Device hook before reboot: counts the call. */
 static void before_reboot(void *user) { ((fake_hooks *)user)->before_reboot++; }
 
+/** Device hook record: keeps a copy of each record, up to FAKE_MAX_RECORDS, and counts them all. */
 static void on_record(void *user, const uint8_t record[96]) {
     fake_hooks *h = (fake_hooks *)user;
     if (h->n_records < FAKE_MAX_RECORDS) memcpy(h->record[h->n_records], record, 96);
     h->n_records++;
 }
 
+/** Clock: the test's own milliseconds. */
 static uint64_t now_ms(void *user) { return ((fake_dev *)user)->now_ms; }
 
 int fake_dev_init(fake_dev *d, uint32_t profile, uint32_t region_bytes, uint32_t erase_size, uint32_t journal_units, uint32_t history_units) {
@@ -59,6 +65,7 @@ void fake_dev_free(fake_dev *d) {
     fake_flash_free(&d->store_flash);
 }
 
+/** Puts an image of size bytes with a version into a region of the fake flash, with its digest, as a flashing tool would. */
 static void set_image(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t size, const uint8_t version[8]) {
     fake_image *im = &d->boot.image[region];
     uint8_t ctx[TPP_UPDATES_SHA256_CTX_MAX];

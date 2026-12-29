@@ -23,6 +23,7 @@ constinit tpp::link::Storage<thermometer::kLimits> g_storage;
 StackType_t g_stack[kStackWords];
 StaticTask_t g_task;
 
+/// The task of the Bluetooth link: opens it as "pico2w-link" and runs the thermometer on it.
 void LinkTask(void*) {
   auto made = tpp::link::bluetooth::Connect(g_storage, g_bluetooth, "pico2w-link", thermometer::kConfig);
   if (!made) {

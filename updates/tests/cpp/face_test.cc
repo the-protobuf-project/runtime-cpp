@@ -18,6 +18,7 @@ using tpp::updates::Updates;
 scen S;
 rec_log Log;
 
+/// The C++ Config of a C config.
 Config FromC(const tpp_updates_config& c) {
   Config cfg;
   cfg.boot = c.boot, cfg.slot = c.slot, cfg.store = c.store, cfg.crypto = c.crypto, cfg.clock = c.clock, cfg.hooks = c.hooks;
@@ -39,6 +40,7 @@ bool Restart(Updates& u, std::uint32_t reason, bool first) {
   return u.Start() == 0;
 }
 
+/// One poll of the C++ core, and the clock moves to when it asked to be polled again.
 void Step(Updates& u) {
   const std::uint64_t t = u.Poll();
   if (t != 0 && t != UINT64_MAX && t > S.d.now_ms) S.d.now_ms = t;
@@ -64,6 +66,7 @@ std::uint32_t Upload(Updates& u, std::uint32_t chunk) {
   return 1;
 }
 
+/// The updater of the scenarios, written against tpp::updates::Updates: the same steps as the C updater, so the two runs can be compared.
 std::uint32_t Host(Updates& u) {
   while (S.steps++ < SCEN_MAX_STEPS) {
     if (S.d.cut.dead) {
@@ -121,6 +124,7 @@ struct Outcome {
   std::uint32_t count = 0, kept[REC_KEPT] = {};
 };
 
+/// The outcome of a run: its result, state, restores and the image that runs.
 Outcome Take(std::uint32_t result) {
   Outcome o;
   const tpp_updates_status st = scen_status(&S);
@@ -132,6 +136,7 @@ Outcome Take(std::uint32_t result) {
   return o;
 }
 
+/// Runs scenario r with the C updater, recording every call to the platform.
 Outcome ViaC(const run_def& r) {
   scen_wrap = rec_wrap;
   rec_start(&Log);
@@ -139,6 +144,7 @@ Outcome ViaC(const run_def& r) {
   return Take(scen_host(&S));
 }
 
+/// Runs scenario r with the C++ updater, recording every call to the platform.
 Outcome ViaCpp(const run_def& r) {
   Updates u;
   scen_wrap = rec_wrap;

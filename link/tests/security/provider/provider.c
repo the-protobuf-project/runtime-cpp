@@ -30,6 +30,7 @@ int32_t tpp_test_x25519_public(const uint8_t priv[32], uint8_t pub[32]) {
     return TPP_LINK_CRYPTO_OK;
 }
 
+/** Crypto keypair: a private key from /dev/urandom and its X25519 public key. */
 static int32_t p_keypair(void *user, uint8_t priv[32], uint8_t pub[32]) {
     FILE *f = fopen("/dev/urandom", "rb");
     size_t n = 0;
@@ -41,12 +42,14 @@ static int32_t p_keypair(void *user, uint8_t priv[32], uint8_t pub[32]) {
     return n == 32u ? tpp_test_x25519_public(priv, pub) : TPP_LINK_CRYPTO_E_FAIL;
 }
 
+/** Crypto DH: X25519 of priv and pub (Link itself refuses an all-zero result). */
 static int32_t p_dh(void *user, const uint8_t priv[32], const uint8_t pub[32], uint8_t out[32]) {
     (void)user;
     scalarmult(out, priv, pub); /* the all-zero result is not rejected here: Link checks it */
     return TPP_LINK_CRYPTO_OK;
 }
 
+/** Crypto hash: SHA-256 of a then b, with mbed TLS. */
 static int32_t p_hash(void *user, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len, uint8_t out[32]) {
     mbedtls_sha256_context c;
     int rc;
@@ -60,6 +63,7 @@ static int32_t p_hash(void *user, const uint8_t *a, uint32_t a_len, const uint8_
     return rc == 0 ? TPP_LINK_CRYPTO_OK : TPP_LINK_CRYPTO_E_FAIL;
 }
 
+/** Crypto HMAC: HMAC-SHA-256 of a then b under key, with mbed TLS. */
 static int32_t p_hmac(void *user, const uint8_t *key, uint32_t key_len, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len,
                       uint8_t out[32]) {
     mbedtls_md_context_t c;
@@ -75,6 +79,7 @@ static int32_t p_hmac(void *user, const uint8_t *key, uint32_t key_len, const ui
     return rc == 0 ? TPP_LINK_CRYPTO_OK : TPP_LINK_CRYPTO_E_FAIL;
 }
 
+/** Crypto seal: ChaCha20-Poly1305 of in with ad; the 16-byte tag follows the ciphertext. */
 static int32_t p_seal(void *user, const uint8_t key[32], const uint8_t nonce[12], const uint8_t *ad, uint32_t ad_len, const uint8_t *in, uint32_t len,
                       uint8_t *out) {
     mbedtls_chachapoly_context c;
@@ -91,6 +96,7 @@ static int32_t p_seal(void *user, const uint8_t key[32], const uint8_t nonce[12]
     return rc == 0 ? TPP_LINK_CRYPTO_OK : TPP_LINK_CRYPTO_E_FAIL;
 }
 
+/** Crypto open: checks the tag and decrypts; Auth when the tag is wrong. */
 static int32_t p_open(void *user, const uint8_t key[32], const uint8_t nonce[12], const uint8_t *ad, uint32_t ad_len, const uint8_t *in, uint32_t len,
                       uint8_t *out) {
     mbedtls_chachapoly_context c;
@@ -119,6 +125,7 @@ static int32_t p_equal(void *user, const uint8_t *a, const uint8_t *b, uint32_t 
     return diff == 0u ? 1 : 0;
 }
 
+/** Crypto wipe: zeroes p in a way the compiler cannot drop. */
 static void p_wipe(void *user, void *p, uint32_t len) {
     (void)user;
     mbedtls_platform_zeroize(p, len);

@@ -16,6 +16,7 @@ using tpp::link::Status;
 
 constexpr tpp::link::Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
 
+/// True when every byte of c is zero, as a failed factory must leave it.
 bool IsZero(const tpp_link_conn& c) {
   const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
   return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });

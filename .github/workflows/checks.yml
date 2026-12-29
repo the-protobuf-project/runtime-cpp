@@ -40,6 +40,8 @@ jobs:
         run: tools/check_line_limit.sh
       - name: Doc comments on headers (every member and tools)
         run: tools/check_doc_comments.sh
+      - name: A comment above each file-local function of a source file (static, or in an anonymous namespace)
+        run: tools/check_source_docs.sh && tools/check_source_docs.sh --self-test
       - name: Public headers alone as C++26 (clang++ -std=c++2c and g++-14 -std=gnu++26, the standard of ESP-IDF 6.1)
         run: |
           # firmware's headers include link's: its checks.conf names those include roots (USES_INCLUDES)

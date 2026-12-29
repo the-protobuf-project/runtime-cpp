@@ -75,6 +75,7 @@ class Harness : public linkvec::SecHarness {
   std::vector<std::uint8_t> scratch_;
 };
 
+/// The harness of the security vectors over this implementation.
 std::unique_ptr<linkvec::SecHarness> Make() {
   return std::make_unique<Harness>();
 }

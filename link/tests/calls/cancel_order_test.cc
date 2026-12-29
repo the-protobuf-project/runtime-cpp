@@ -52,6 +52,7 @@ void CallOnChannel2(CallRig& r, std::uint32_t deadline_ms, bool acked) {
   if (acked) ASSERT_EQ(r.Rx("202000"), TPP_LINK_OK);
 }
 
+/// The CANCEL kept its place: a publish on channel 2 waited behind it.
 void ExpectReserved(const Tries& t) {
   EXPECT_EQ(t.seen, 1);
   EXPECT_EQ(t.publish2, TPP_LINK_E_WOULD_BLOCK) << "the CANCEL holds the position of channel 2 when the completion runs";

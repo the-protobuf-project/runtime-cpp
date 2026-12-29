@@ -9,6 +9,7 @@
 
 static rig R;
 
+/** Opens the rig, with the core run every period ms (0: at each step); 1 when it opened. */
 static int setup(uint32_t period) {
     const int rc = (fprintf(stderr, "service %u host %u\n", tpp_updates_service_size(), tpp_updates_host_size()), 0) + rig_open(&R, 1u, 4096u, 8192u, 2u, RIG_UNIT);
     if (rc != 0) return fprintf(stderr, "rig_open: %d\n", rc), 0;
@@ -26,6 +27,7 @@ static int32_t put_wait(uint32_t off, uint32_t n) {
     return rc;
 }
 
+/** Offers the rig's signed manifest from the host. */
 static int32_t offer(tpp_updates_reply *rp) { return tpp_updates_host_offer(R.hs, R.s.attempt, R.s.body, FAKE_KEY_ID, R.s.sig, 0u, rp); }
 
 /* Sends the image from off with the calls of the host; the number of the chunks at once is what the credit allows. 0, or the status that ended the call early. */
@@ -49,6 +51,7 @@ static int32_t send_from(uint32_t off, uint32_t repeat_first, tpp_updates_host_u
     return ended ? up->status : -99;
 }
 
+/** Inspect, offer (and its repeats), upload, apply and confirm over the service, as the protocol says. */
 static void run_basic(void) {
     tpp_updates_status st;
     tpp_updates_reply rp;
@@ -78,6 +81,7 @@ static void run_basic(void) {
     rig_close(&R);
 }
 
+/** A busy precheck is an answer with a retry time, not a fault; and a slow flash still gets the whole image. */
 static void run_refused_and_slow(void) {
     tpp_updates_reply rp;
     tpp_updates_host_upload_reply up;
@@ -96,6 +100,7 @@ static void run_refused_and_slow(void) {
     rig_close(&R);
 }
 
+/** A cancelled upload still writes what was staged, and a new upload goes on from there. */
 static void run_unavailable(void) {
     tpp_updates_reply rp;
     tpp_updates_host_upload_reply up;

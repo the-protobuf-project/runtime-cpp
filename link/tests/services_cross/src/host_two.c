@@ -13,11 +13,13 @@
 static a_thermo_host g_a;
 static b_thermo_host g_b;
 
+/** Attaches both thermometers the host calls, of package a and package b, to the hub. */
 static int32_t attach(tpp_link_hub *hub) {
     int32_t rc = a_thermo_host_attach(&g_a, hub, "acme.a.v1.Thermometer", 0);
     return rc != TPP_LINK_OK ? rc : b_thermo_host_attach(&g_b, hub, "acme.b.v1.Thermometer", TAG_B);
 }
 
+/** The session is open: takes both thermometers over the link. */
 static int32_t use(tpp_link *link) {
     int32_t rc = a_thermo_host_use(&g_a, link);
     return rc != TPP_LINK_OK ? rc : b_thermo_host_use(&g_b, link);

@@ -8,6 +8,7 @@ namespace {
 
 constexpr uint32_t kFlags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
 
+/// A key of the bytes first, first + step, first + 2 step and on.
 Key seq(uint8_t first, uint8_t step) {
     Key k{};
     for (size_t i = 0; i < k.size(); i++) {

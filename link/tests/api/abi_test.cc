@@ -137,6 +137,7 @@ struct Reading {
   std::uint32_t centi_c;
 };
 
+/// Encodes a Reading as four bytes; TooLarge when cap is smaller.
 std::int32_t EncodeReading(const void* m, std::uint8_t* out, std::uint32_t cap, std::uint32_t* len) {
   const auto* r = static_cast<const Reading*>(m);
   if (cap < 4U) {
@@ -149,6 +150,7 @@ std::int32_t EncodeReading(const void* m, std::uint8_t* out, std::uint32_t cap, 
   return TPP_LINK_OK;
 }
 
+/// An encoder that always fails with TooLarge.
 std::int32_t FailingEncode(const void*, std::uint8_t*, std::uint32_t, std::uint32_t*) {
   return TPP_LINK_E_TOO_LARGE;
 }

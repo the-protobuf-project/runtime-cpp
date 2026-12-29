@@ -16,15 +16,18 @@ constexpr std::size_t kGuard = 16;
 constexpr std::uint8_t kFill = 0xA5;
 const std::uint8_t kNoBytes[1] = {0};
 
+/// The data of b, or a valid pointer when it is empty.
 const std::uint8_t* Ptr(const Bytes& b) {
   return b.empty() ? kNoBytes : b.data();
 }
 
+/// Reads 32 bits of b at at, little-endian.
 std::uint32_t Le32(const Bytes& b, std::size_t at) {
   return static_cast<std::uint32_t>(b[at]) | static_cast<std::uint32_t>(b[at + 1]) << 8 | static_cast<std::uint32_t>(b[at + 2]) << 16 |
          static_cast<std::uint32_t>(b[at + 3]) << 24;
 }
 
+/// A result code as its name and number, such as "OK(0)".
 std::string Rc(std::int32_t rc) {
   return ResultName(rc) + "(" + std::to_string(rc) + ")";
 }
@@ -39,6 +42,7 @@ bool CheckCrc(const char* what, std::int32_t rc, std::uint32_t got, std::uint32_
   return error->empty();
 }
 
+/// Runs a crc step: the CRC-32 of the packet with its prefix must be the value the vector gives.
 bool RunCrc(const FrameApi& api, const Step& s, std::string* error) {
   const Bytes prefix = s.Data("prefix");
   const Bytes packet = s.Data("packet");
@@ -85,6 +89,7 @@ bool GuardIntact(const std::vector<std::uint8_t>& buf, std::size_t cap) {
   return true;
 }
 
+/// Runs an encode step: COBS of the input must be the bytes the vector gives, or the error it gives.
 bool RunEncode(const FrameApi& api, const Step& s, std::string* error) {
   Bytes in;
   Bytes want;
@@ -118,6 +123,7 @@ bool RunEncode(const FrameApi& api, const Step& s, std::string* error) {
   return true;
 }
 
+/// Runs a decode step: the frames decoded from the input must be the ones the vector gives, or the error it gives.
 bool RunDecode(const FrameApi& api, const Step& s, std::string* error) {
   Bytes in;
   Bytes want;

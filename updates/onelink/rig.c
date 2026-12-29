@@ -8,6 +8,7 @@
 #include "link.table.h"
 #include "link/drivers/memory/connect.h"
 
+/** The config of both links of the rig: the unit size of the rig, the table's channels and message size, four slots and calls, a stream window of 2. */
 static tpp_link_config link_config(const ol_rig *r) {
     tpp_link_config c = {TPP_LINK_HEAD(tpp_link_config), .max_packet = OL_UNIT, .mtu = OL_UNIT, .channels = r->channels != 0u ? r->channels : LINK_TABLE_CHANNELS_NEEDED,
                          .max_message = LINK_TABLE_MAX_MESSAGE, .rx_slots = 4u, .tx_slots = 4u, .max_calls = 4u, .stream_window = 2u};
@@ -24,6 +25,7 @@ static int device_up(ol_rig *r) {
     return thermo_use(r->th, tpp_link_conn_link(&r->dev_conn)) == TPP_LINK_OK ? 0 : -6;
 }
 
+/** Attaches the host's services to its hub and connects the host's end of the pair; 0, or a negative step number that failed. */
 static int host_up(ol_rig *r, thermo_item_hook hook) {
     tpp_link_config c = link_config(r);
     const tpp_updates_host_io io = ol_io(r);
@@ -75,6 +77,7 @@ static int restart(ol_rig *r) {
     return device_up(r);
 }
 
+/** Drops every unit that waits for the device: a lost link, for the tests that need one. */
 static void lose_what_the_device_is_sent(ol_rig *r) {
     tpp_link_transport_ops ops;
     uint8_t unit[OL_UNIT];

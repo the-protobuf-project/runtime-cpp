@@ -65,6 +65,7 @@ const char *vec_kv(const vec_line *l, int from, int to, const char *key) {
     return NULL;
 }
 
+/** The value of a hex digit, or -1. */
 static int nibble(char c) {
     if (c >= '0' && c <= '9') return c - '0';
     if (c >= 'A' && c <= 'F') return c - 'A' + 10;

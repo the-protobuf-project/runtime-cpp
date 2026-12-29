@@ -32,8 +32,10 @@ Bytes Make(const Writer &w) {
     return b;
 }
 
+/// The bytes of s.
 Bytes Str(const char *s) { return Bytes(s, s + std::strlen(s)); }
 
+/// Decodes b from a buffer of exactly its size and expects the result want; the event.
 tpp_mqtt_event Dec(const Bytes &b, int32_t want) {
     static Bytes exact;
     exact = Bytes(b);  // an exact allocation, kept for the pointers of the event: a read past the end is found by the sanitizers

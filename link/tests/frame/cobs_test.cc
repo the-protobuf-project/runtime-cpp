@@ -16,11 +16,11 @@ using tpp_test::Guarded;
 using tpp_test::Hex;
 using tpp_test::Rng;
 
+/// COBS of in.
 Bytes Encode(const Bytes& in) {
   Bytes out(in.size() + in.size() / 254 + 8);
   std::uint32_t n = 0;
-  EXPECT_EQ(tpp_link_cobs_encode(in.data(), static_cast<std::uint32_t>(in.size()), out.data(),
-                                 static_cast<std::uint32_t>(out.size()), &n),
+  EXPECT_EQ(tpp_link_cobs_encode(in.data(), static_cast<std::uint32_t>(in.size()), out.data(), static_cast<std::uint32_t>(out.size()), &n),
             TPP_LINK_OK);
   out.resize(n);
   return out;

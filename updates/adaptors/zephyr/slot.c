@@ -15,6 +15,7 @@
 #error "the Zephyr adaptor of updates needs CONFIG_STREAM_FLASH_ERASE: the stream erases ahead of each write"
 #endif
 
+/** Slot info: the room of the other slot before MCUboot's trailer, its sector size and its write unit. */
 static int32_t s_info(void *u, tpp_updates_slot_info *o) {
     const tpp_updates_zephyr *z = (const tpp_updates_zephyr *)u;
     const uint8_t id = tpp_zephyr_area_id((uint8_t)(1u - z->running_slot));
@@ -30,6 +31,7 @@ static int32_t s_info(void *u, tpp_updates_slot_info *o) {
     return TPP_UPDATES_OK;
 }
 
+/** Slot begin: starts a buffered write of the other slot from its start; a resumed write is not supported. */
 static int32_t s_begin(void *u, uint32_t size, uint32_t resume_at) {
     tpp_updates_zephyr *z = (tpp_updates_zephyr *)u;
     (void)size;
@@ -40,6 +42,7 @@ static int32_t s_begin(void *u, uint32_t size, uint32_t resume_at) {
     return TPP_UPDATES_OK;
 }
 
+/** Slot write: appends len bytes at offset, which must be where the last write ended. */
 static int32_t s_write(void *u, uint32_t offset, const uint8_t *data, uint32_t len) {
     tpp_updates_zephyr *z = (tpp_updates_zephyr *)u;
     if (!z->open || offset != z->written) return TPP_UPDATES_E_INVALID_ARGUMENT;
@@ -48,6 +51,7 @@ static int32_t s_write(void *u, uint32_t offset, const uint8_t *data, uint32_t l
     return TPP_UPDATES_OK;
 }
 
+/** Slot sync: the bytes flash_img has written out, never more than were given (it is not flushed, which would pad it). */
 static int32_t s_sync(void *u, uint32_t *durable) {
     tpp_updates_zephyr *z = (tpp_updates_zephyr *)u;
     *durable = z->open ? (uint32_t)flash_img_bytes_written(&z->img) : 0u; /* never flushes: flash_img.h says a flush pads to the buffer size */
@@ -55,17 +59,20 @@ static int32_t s_sync(void *u, uint32_t *durable) {
     return TPP_UPDATES_OK;
 }
 
+/** Slot tag: 0, because Zephyr gives no image hash without mcumgr; the core uses the version instead. */
 static int32_t s_tag(void *u, uint32_t *tag) {
     (void)u;
     *tag = 0u; /* none: img_mgmt_read_info would give the hash but needs the mcumgr image group; the core falls back to the version */
     return TPP_UPDATES_OK;
 }
 
+/** Slot read: len bytes of the slot at offset; Corrupt when the flash cannot be read. */
 static int32_t s_read(void *u, uint32_t offset, uint8_t *out, uint32_t len) {
     const tpp_updates_zephyr *z = (const tpp_updates_zephyr *)u;
     return flash_area_read(z->area, (off_t)offset, out, len) == 0 ? TPP_UPDATES_OK : TPP_UPDATES_E_CORRUPT;
 }
 
+/** Slot finish: flushes the last partial block; MCUboot checks the signature at the next boot. */
 static int32_t s_finish(void *u) {
     tpp_updates_zephyr *z = (tpp_updates_zephyr *)u;
     if (!z->open) return TPP_UPDATES_E_BAD_STATE;
@@ -74,6 +81,7 @@ static int32_t s_finish(void *u) {
     return flash_img_buffered_write(&z->img, NULL, 0u, true) == 0 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
+/** Slot erase: erases the other slot. */
 static int32_t s_erase(void *u) {
     tpp_updates_zephyr *z = (tpp_updates_zephyr *)u;
     z->open = 0u, z->written = 0u;

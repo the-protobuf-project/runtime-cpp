@@ -39,17 +39,19 @@ static struct {
     volatile uint8_t tx_busy, state;
 } g;
 
+/** Adds an event to the ring (from an interrupt); a full ring counts the drop, which tpp_can_next reports as one OVERRUN. */
 static void push(const tpp_can_event *e) {
     if (g.head - g.tail >= RING) {
-        g.dropped++;  /* reported as one OVERRUN by tpp_can_next */
+        g.dropped++;
         return;
     }
-    g.ring[g.head % RING] = *e;
-    g.head++;
+    g.ring[g.head++ % RING] = *e;
 }
 
+/** Wakes the task that waits in tpp_can_wait (from an interrupt). */
 static void wake_from_isr(BaseType_t *woken) { xSemaphoreGiveFromISR(g.signal, woken); }
 
+/** TWAI interrupt: a frame arrived; it goes to the ring as a FRAME event (remote frames are ignored). */
 static bool on_rx(twai_node_handle_t n, const twai_rx_done_event_data_t *d, void *u) {
     tpp_can_event e = {.kind = TPP_CAN_EV_FRAME};
     twai_frame_t f = {.buffer = e.frame.data, .buffer_len = sizeof e.frame.data};
@@ -65,6 +67,7 @@ static bool on_rx(twai_node_handle_t n, const twai_rx_done_event_data_t *d, void
     return woken == pdTRUE;
 }
 
+/** TWAI interrupt: the frame in flight was sent or failed; a SENT event with its tag. */
 static bool on_tx(twai_node_handle_t n, const twai_tx_done_event_data_t *d, void *u) {
     tpp_can_event e = {.kind = TPP_CAN_EV_SENT, .tag = g.tx_tag, .ok = d->is_tx_success};
     BaseType_t woken = pdFALSE;
@@ -75,6 +78,7 @@ static bool on_tx(twai_node_handle_t n, const twai_tx_done_event_data_t *d, void
     return woken == pdTRUE;
 }
 
+/** TWAI interrupt: the error state changed; a STATE event (warning counts as active). */
 static bool on_state(twai_node_handle_t n, const twai_state_change_event_data_t *d, void *u) {
     tpp_can_event e = {.kind = TPP_CAN_EV_STATE};
     BaseType_t woken = pdFALSE;
@@ -127,12 +131,8 @@ int32_t tpp_can_write(tpp_can *c, const tpp_can_frame *f, uint32_t tag) {
     if (g.state == TPP_CAN_BUS_OFF || g.state == TPP_CAN_STOPPED) return TPP_LINK_E_IO;
     if (g.tx_busy) return TPP_LINK_E_WOULD_BLOCK;
     memcpy(g.tx_data, f->data, f->len);
-    memset(&g.tx, 0, sizeof g.tx);
-    g.tx.header.id = f->id;
-    g.tx.header.dlc = f->len;
-    g.tx.header.ide = (f->flags & TPP_CAN_F_EXT) != 0u;
-    g.tx.buffer = g.tx_data;
-    g.tx.buffer_len = f->len;
+    g.tx = (twai_frame_t){.header = {.id = f->id, .dlc = f->len, .ide = (f->flags & TPP_CAN_F_EXT) != 0u},
+                          .buffer = g.tx_data, .buffer_len = f->len};
     g.tx_tag = tag;
     g.tx_busy = 1;
     const esp_err_t rc = twai_node_transmit(g.node, &g.tx, 0);
@@ -150,8 +150,7 @@ int32_t tpp_can_next(tpp_can *c, tpp_can_event *ev) {
         return 1;
     }
     if (g.tail == g.head) return 0;
-    *ev = g.ring[g.tail % RING];
-    g.tail++;
+    *ev = g.ring[g.tail++ % RING];
     return 1;
 }
 

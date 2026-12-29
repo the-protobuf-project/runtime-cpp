@@ -74,6 +74,7 @@ void Relocate(tpp_link_decoder* d, Bytes* buf) {
   *d = copy;
 }
 
+/// Checks that the stream decoder refuses null arguments with InvalidArgument.
 void CheckMisuse() {
   tpp_link_decoder d = {};
   std::uint8_t b[4] = {};

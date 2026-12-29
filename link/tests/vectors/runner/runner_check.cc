@@ -10,10 +10,12 @@
 namespace linkvec {
 namespace {
 
+/// The text of a mismatch of key.
 std::string Diff(const char* key, const std::string& expected, const std::string& actual) {
   return std::string(key) + ": expected " + expected + ", actual " + actual;
 }
 
+/// v as text.
 std::string Num(std::uint64_t v) {
   return std::to_string(v);
 }

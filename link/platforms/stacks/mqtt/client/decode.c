@@ -23,6 +23,7 @@ static int32_t take1(tpp_mqtt_rd *r) {
     return p == NULL ? -1 : (int32_t)p[0];
 }
 
+/** Decodes CONNACK: the session flag, the reason code and the properties the client keeps (such as Receive Maximum). */
 static int32_t connack(tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     tpp_mqtt_props pr;
     memset(&pr, 0, sizeof pr);
@@ -50,6 +51,7 @@ static int32_t connack(tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     return TPP_MQTT_EV_CONNACK;
 }
 
+/** Decodes PUBLISH: the topic, the packet id of QoS 1, the properties and the payload. */
 static int32_t publish(tpp_mqtt_rd *r, uint32_t flags, tpp_mqtt_event *ev) {
     tpp_mqtt_props pr;
     memset(&pr, 0, sizeof pr);

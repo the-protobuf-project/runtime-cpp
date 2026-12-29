@@ -22,6 +22,7 @@ void run(Pair &p) {
     }
 }
 
+/// Neither end of p is open.
 void expect_closed(Pair &p) {
     EXPECT_FALSE(p.open());
     EXPECT_TRUE(tpp_link_get_state(p.a.link) != TPP_LINK_STATE_OPEN);

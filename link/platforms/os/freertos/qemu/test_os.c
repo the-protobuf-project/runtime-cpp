@@ -9,6 +9,7 @@
 
 static volatile int32_t isr_wait_rc = 99, foreign_rc = 99;
 
+/** The tick hook of the test: wakes the test signal from an interrupt. */
 static void hook_wake(void) {
     tpp_os_signal_wake_from_isr(&test_sig);
 }
@@ -19,6 +20,7 @@ static void hook_wait_then_wake(void) {
     tpp_os_signal_wake_from_isr(&test_sig);
 }
 
+/** A job of another task: waits 20 ticks, then wakes the test signal. */
 static void job_delay_then_wake(void) {
     vTaskDelay(20);
     tpp_os_signal_wake(&test_sig);

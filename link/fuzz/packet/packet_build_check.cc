@@ -51,6 +51,7 @@ std::int32_t Built(Build build, Bytes* out) {
   return rc;
 }
 
+/// Builds a HELLO from the fuzz input, decodes what was built, and checks that every field came back.
 void BuildHello(Fields& f) {
   tpp_link_pkt p = {};
   p.flags = static_cast<std::uint8_t>(f.Raw(1) & 1u);
@@ -76,6 +77,7 @@ void BuildHello(Fields& f) {
   TPP_FUZZ_CHECK(q.capabilities == (p.capabilities & HelloCapabilityMask()) && q.names_count == p.names_count);
 }
 
+/// Builds an ACK from the fuzz input, decodes it, and checks that every field came back.
 void BuildAck(Fields& f) {
   tpp_link_pkt p = {};
   p.flags = static_cast<std::uint8_t>(f.Raw(1) & 1u);
@@ -95,6 +97,7 @@ void BuildAck(Fields& f) {
   TPP_FUZZ_CHECK(q.offset == ((p.flags & TPP_LINK_PF_PROGRESS) != 0 ? p.offset : 0));
 }
 
+/// Builds a DATA packet with a message head from the fuzz input, decodes it, and checks the fields and the payload.
 void BuildData(Fields& f) {
   tpp_link_pkt p = {};
   tpp_link_msg_head h = {};

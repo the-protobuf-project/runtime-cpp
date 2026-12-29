@@ -12,8 +12,10 @@ namespace {
 
 using u32 = std::uint32_t;
 
+/// The low byte of v.
 std::uint8_t U8(u32 v) { return static_cast<std::uint8_t>(v & 0xFFu); }
 
+/// Appends 16 bits, little-endian.
 void PutU16(Bytes* out, u32 v) {
   out->push_back(U8(v));
   out->push_back(U8(v >> 8));

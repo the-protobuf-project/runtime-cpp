@@ -21,6 +21,7 @@ using tpp_test::WithCrc;
 constexpr std::uint32_t kMine = 0x11223344U;
 constexpr std::uint32_t kPeer = 0xA1B2C3D4U;
 
+/// The frame of the peer's HELLO, echoing nonce echo.
 Bytes PeerHello(std::uint32_t echo = 0) { return Frame(WithCrc(Hello(kPeer, echo), 0, 0)); }
 
 struct Stream : Rig {
@@ -128,6 +129,7 @@ TEST(StreamRx, TheFrameLimitIsFmaxAndLongGarbageIsOneDrop) {
   EXPECT_COUNT(r, packets_in, 2U);
 }
 
+/// n bytes of a kind that is hard for COBS: all zero, all 0xFF, a ramp, or a zero at every 254th byte.
 Bytes Pattern(std::size_t n, int kind) {
   Bytes p(n);
   for (std::size_t i = 0; i < n; ++i) {

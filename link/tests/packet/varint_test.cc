@@ -14,6 +14,7 @@ using tpp_test::Guarded;
 using tpp_test::Hex;
 using tpp_test::Rng;
 
+/// The varint of v.
 Bytes Put(std::uint32_t v) {
   std::uint8_t buf[8] = {};
   std::uint32_t used = 0;

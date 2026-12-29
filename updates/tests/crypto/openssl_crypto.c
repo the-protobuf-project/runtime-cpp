@@ -19,21 +19,25 @@ int32_t tpp_test_keys_add(tpp_test_keys *keys, uint32_t id, uint32_t alg, const 
     return 0;
 }
 
+/** SHA-256: the size of the hash context, an OpenSSL SHA256_CTX. */
 static uint32_t ctx_size(void *user) {
     (void)user;
     return (uint32_t)sizeof(SHA256_CTX);
 }
 
+/** SHA-256: starts a hash in ctx. */
 static int32_t sha_start(void *user, void *ctx) {
     (void)user;
     return SHA256_Init((SHA256_CTX *)ctx) == 1 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
+/** SHA-256: adds len bytes to the hash. */
 static int32_t sha_update(void *user, void *ctx, const uint8_t *data, uint32_t len) {
     (void)user;
     return SHA256_Update((SHA256_CTX *)ctx, data, len) == 1 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
+/** SHA-256: the 32-byte digest. */
 static int32_t sha_finish(void *user, void *ctx, uint8_t out[32]) {
     (void)user;
     return SHA256_Final(out, (SHA256_CTX *)ctx) == 1 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
@@ -63,6 +67,7 @@ int32_t tpp_test_ed25519_sign(const uint8_t seed[32], const uint8_t *msg, uint32
     return rc;
 }
 
+/** Signature verify: Ed25519 of msg under the test key key_id; Unsupported for any other algorithm. */
 static int32_t verify(void *user, uint32_t alg, uint32_t key_id, const uint8_t *msg, uint32_t msg_len, const uint8_t *sig, uint32_t sig_len) {
     const tpp_test_keys *k = (const tpp_test_keys *)user;
     if (alg != TPP_UPDATES_SIG_ED25519) return TPP_UPDATES_E_UNSUPPORTED;
@@ -73,6 +78,7 @@ static int32_t verify(void *user, uint32_t alg, uint32_t key_id, const uint8_t *
     return TPP_UPDATES_E_UNKNOWN_KEY; /* no key for key_id, or none of this algorithm */
 }
 
+/** Constant-time compare: 1 when the len bytes are equal. */
 static int32_t equal(void *user, const uint8_t *a, const uint8_t *b, uint32_t len) {
     (void)user;
     return CRYPTO_memcmp(a, b, len) == 0 ? 1 : 0;

@@ -28,12 +28,14 @@ void Traffic(Pair& p) {
   p.Settle();
 }
 
+/// The trace events of l with this code.
 std::uint32_t Counted(const Log& l, std::uint32_t code) {
   std::uint32_t n = 0;
   for (const tpp_link_trace& e : l.ev) n += e.code == code ? 1U : 0U;
   return n;
 }
 
+/// The counters of the link of s.
 tpp_link_counters Counters(Side& s) {
   tpp_link_counters c = {};
   c.struct_size = sizeof(c);

@@ -17,6 +17,7 @@ static void last_confirmed(tpp_updates *u, tpp_updates_offer_facts *f) {
     if (u->have_rec && u->rec.state == TPP_UPDATES_STATE_CONFIRMED) f->has_last = 1u, f->last_version = u->rec.to_version, memcpy(f->last_digest, u->rec.image_digest, 32);
 }
 
+/** Gathers what the offer rules need from the boot and slot ports; -1 when a port fails. */
 static int facts(tpp_updates *u, tpp_updates_offer_facts *f, tpp_updates_boot_info *bi, uint32_t *retry) {
     tpp_updates_slot_info si;
     memset(f, 0, sizeof *f);
@@ -36,6 +37,7 @@ static int facts(tpp_updates *u, tpp_updates_offer_facts *f, tpp_updates_boot_in
     return 0;
 }
 
+/** Fills the reply of an offer: the decision, the reason, the state, the chunk size and the offset to send from. */
 static void fill(const tpp_updates *u, tpp_updates_reply *out, uint32_t decision, uint32_t reason) {
     out->decision = decision, out->reason = reason, out->state = u->rec.state, out->chunk_size = decision == TPP_UPDATES_DECISION_REFUSED ? 0u : u->chunk;
     out->offset = u->rec.state == TPP_UPDATES_STATE_DOWNLOADING || u->rec.state == TPP_UPDATES_STATE_OFFERED ? u->live + u->staged : u->rec.offset;

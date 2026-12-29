@@ -42,6 +42,7 @@ static void run(tpp_link_conn *conn) {
     tpp_link_conn_close(conn);
 }
 
+/** The task of the serial link: opens it on uart1 and runs the thermometer on it. */
 static void serial_task(void *arg) {
     (void)arg;
     const tpp_link_config cfg = make_config(TPP_HOST_PTY_DEFAULT_MTU);

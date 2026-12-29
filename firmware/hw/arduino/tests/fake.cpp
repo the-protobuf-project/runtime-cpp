@@ -15,6 +15,7 @@ Chip chip;
 
 void reset() { chip = Chip{}; }
 
+/// What a pin reads now: a PWM pin reads the duty of its channel, an output its level, an input floats.
 static int now(const Pad& p) {
   if (p.use == TPP_HW_ARDUINO_PWM) return kPwm + static_cast<int>(chip.live[p.channel]);
   return p.drives ? p.out : kFloating;
@@ -42,6 +43,7 @@ void drive(std::uint32_t pin, int level) {
   p.isr(p.arg);
 }
 
+/// The chip takes the pending duties at the end of a period (unless the test made the duty stick), then looks at the pins.
 static void latch() {
   for (int c = 0; c < 8 && !chip.duty_stuck; ++c) chip.live[c] = chip.next[c];
   look();
@@ -108,6 +110,7 @@ void analogReadResolution(std::uint8_t bits) {
   if (bits != 0 && bits <= 16) chip.bits = bits;
 }
 
+/// The pins that use PWM channel channel, or any channel when it is negative.
 static int users(int channel) {
   int n = 0;
   for (const Pad& p : chip.pads) n += p.use == TPP_HW_ARDUINO_PWM && (channel < 0 || p.channel == channel) ? 1 : 0;

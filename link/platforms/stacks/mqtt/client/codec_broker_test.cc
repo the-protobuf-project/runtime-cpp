@@ -17,6 +17,7 @@ namespace {
 
 using Bytes = std::vector<uint8_t>;
 
+/// A PUBLISH as the broker would send it, with these fields.
 Bytes Pub(uint32_t qos, const Bytes &props, const char *topic = "tpp/link/d/to-device", uint32_t id = 3, uint32_t dup = 0, uint32_t retain = 0) {
     Bytes b(512);
     const int32_t n = tpp_mqtt_peer_enc_publish(b.data(), 512, qos, id, reinterpret_cast<const uint8_t *>(topic), static_cast<uint32_t>(std::strlen(topic)),
@@ -26,6 +27,7 @@ Bytes Pub(uint32_t qos, const Bytes &props, const char *topic = "tpp/link/d/to-d
     return b;
 }
 
+/// Decodes b from a buffer of exactly its size, so the sanitizers see a read past its end.
 int32_t Dec(const Bytes &b, tpp_mqtt_event *ev) {
     static Bytes exact;
     exact = Bytes(b);  // an exact allocation, kept for the pointers of the event: a read past the end is found by the sanitizers

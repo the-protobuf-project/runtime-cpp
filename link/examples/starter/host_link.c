@@ -47,6 +47,7 @@ static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest
     return TPP_LINK_OK;
 }
 
+/** ConfigureReporting ended: keeps its status and the interval the device uses. */
 static void on_configured(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep, uint64_t now_ms) {
     host *h = (host *)user;
     (void)now_ms;
@@ -72,6 +73,7 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     return TPP_LINK_OK;
 }
 
+/** ReplayReadings ended: keeps its status. */
 static void on_replayed(void *user, int32_t status, uint64_t now_ms) {
     host_replay_state *r = &((host *)user)->rp;
     (void)now_ms;

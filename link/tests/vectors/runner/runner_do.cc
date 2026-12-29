@@ -14,16 +14,19 @@ constexpr std::size_t kGuard = 16;           // bytes after the buffer given to 
 constexpr std::uint8_t kFill = 0xA5;
 const std::uint8_t kNoBytes[1] = {0};        // the pointer given for an empty payload: never NULL, never read
 
+/// The data of b, or a valid pointer when it is empty.
 const std::uint8_t* Ptr(const Bytes& b) {
   return b.empty() ? kNoBytes : b.data();
 }
 
+/// The result the step expects, from the handler names for a handler step.
 std::int32_t Want(const Step& s) {
   std::int32_t v = 0;
   const bool handler = s.op == Op::kOnMessage || s.op == Op::kOnRequest;
   return (handler ? LookupHandlerResult(s.result, &v) : LookupResult(s.result, &v)) ? v : 0;
 }
 
+/// Link result callback: hands it to the Runner.
 void ResultThunk(void* user, const tpp_link_result* r) {
   static_cast<Runner*>(user)->OnResult(r);
 }

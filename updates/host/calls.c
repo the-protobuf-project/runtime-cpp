@@ -20,6 +20,7 @@ DONE(confirm, tpp_updates_v1_ConfirmUpdateResponse, confirm)
 DONE(revert, tpp_updates_v1_RevertUpdateResponse, revert)
 DONE(cancel, tpp_updates_v1_CancelUpdateResponse, cancel)
 
+/** Starts a call of the host: clears the answer of the last one and counts it; InvalidArgument for a host that is not in use. */
 static int32_t begin(tpp_updates_host *h) {
     if (h == NULL || !h->used) return TPP_UPDATES_E_INVALID_ARGUMENT;
     memset(&h->p, 0, sizeof h->p);
@@ -55,6 +56,7 @@ int32_t tpp_updates_host_inspect(tpp_updates_host *h, uint32_t attempt_id, tpp_u
     return rc;
 }
 
+/** Fills a reply with a decision, a reason and a state, and zeroes the rest. */
 static void reply_of(tpp_updates_reply *out, uint32_t decision, uint32_t reason, uint32_t state) {
     memset(out, 0, sizeof *out);
     out->decision = decision, out->reason = reason, out->state = state;

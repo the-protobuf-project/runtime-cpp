@@ -22,6 +22,7 @@ int32_t u_rollback(tpp_updates *u, uint32_t reason, uint32_t flags) {
     return TPP_UPDATES_OK;
 }
 
+/** True when the trial may be confirmed: healthy, and the host's word or long enough healthy time, as the confirm mode says. */
 static int met(const tpp_updates *u, uint64_t now) {
     const int self = u->healthy && now - u->healthy_since_ms >= u->cfg.confirm.healthy_ms;
     switch (u->cfg.confirm.mode) {

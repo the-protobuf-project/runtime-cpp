@@ -10,6 +10,7 @@
 
 static scen S;
 
+/** The number of records in the history. */
 static uint32_t history_count(void) {
     tpp_updates_record h;
     uint32_t n = 0u;
@@ -46,6 +47,7 @@ static void ended(const run_def *def, uint32_t want) {
     CHECK(scen_host(&S) == SCEN_ENDED && scen_status(&S).state == want && scen_status(&S).attempt_id == 7u);
 }
 
+/** After a confirmed attempt, its offer is answered with its state, also after a restart. */
 static void after_confirmed(void) {
     ended(&kRuns[4], TPP_UPDATES_STATE_CONFIRMED);
     repeat_after_end(7u, TPP_UPDATES_STATE_CONFIRMED, S.new_size);
@@ -54,6 +56,7 @@ static void after_confirmed(void) {
     scen_free(&S);
 }
 
+/** After a rollback, a repeat of the offer gets its state, and the same image is a new attempt that runs. */
 static void after_rolled_back(void) {
     tpp_updates_reply r;
     ended(&kRuns[6], TPP_UPDATES_STATE_ROLLED_BACK);
@@ -66,6 +69,7 @@ static void after_rolled_back(void) {
     scen_free(&S);
 }
 
+/** After a failure, a repeat of the offer gets its state, and a new attempt is accepted and confirmed. */
 static void after_failed(void) {
     tpp_updates_reply r;
     ended(&kRuns[12], TPP_UPDATES_STATE_FAILED);

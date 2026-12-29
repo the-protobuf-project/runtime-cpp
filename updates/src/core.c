@@ -5,6 +5,7 @@
 
 #include "internal.h"
 
+/** Rounds n up to a multiple of 8. */
 static uint32_t align8(uint32_t n) { return (n + 7u) & ~7u; }
 
 int32_t tpp_updates_memory_size(const tpp_updates_config *c) {

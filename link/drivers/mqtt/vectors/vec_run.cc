@@ -21,12 +21,14 @@ namespace {
 
 using Args = std::map<std::string, std::string>;
 
+/// The bytes of a hex string; "-" is no bytes.
 std::vector<uint8_t> unhex(const std::string &s) {
     std::vector<uint8_t> v;
     for (size_t i = 0; s != "-" && i + 1 < s.size(); i += 2) v.push_back(static_cast<uint8_t>(std::strtoul(s.substr(i, 2).c_str(), nullptr, 16)));
     return v;
 }
 
+/// The n bytes at d as upper-case hex, as the vectors write them.
 std::string hex(const uint8_t *d, size_t n) {
     static const char kDigits[] = "0123456789ABCDEF";
     std::string s;
@@ -34,10 +36,13 @@ std::string hex(const uint8_t *d, size_t n) {
     return s;
 }
 
+/// The direction of a vector's "dir" argument.
 uint32_t dir_of(const Args &a) { return a.at("dir") == "from-device" ? TPP_LINK_MQTT_FROM_DEVICE : TPP_LINK_MQTT_TO_DEVICE; }
 
+/// The number of argument k, decimal or 0x hex.
 uint32_t num(const Args &a, const char *k) { return static_cast<uint32_t>(std::strtoul(a.at(k).c_str(), nullptr, 0)); }
 
+/// Vector "topic": the topic of a prefix, a device and a direction, in hex, or the error the vector expects.
 std::string topic(const Args &a) {
     const std::vector<uint8_t> prefix = unhex(a.at("prefix")), dev = unhex(a.at("device"));
     uint8_t out[512];
@@ -46,6 +51,7 @@ std::string topic(const Args &a) {
     return hex(out, n);
 }
 
+/// Vector "parse_topic": the device part of a topic in hex, or why the prefix or the topic is refused.
 std::string parse_topic(const Args &a) {
     const std::vector<uint8_t> prefix = unhex(a.at("prefix")), t = unhex(a.at("topic"));
     uint32_t off = 0, n = 0;
@@ -54,6 +60,7 @@ std::string parse_topic(const Args &a) {
     return hex(t.data() + off, n);
 }
 
+/// Vector "unit_size": the largest link unit that a broker's limits leave room for, or DOWN or INVALID_ARGUMENT.
 std::string unit_size(const Args &a) {
     uint32_t u = 0;
     const bool has_p = a.at("p") != "-";
@@ -61,6 +68,7 @@ std::string unit_size(const Args &a) {
     return rc == TPP_LINK_OK ? std::to_string(u) : rc == TPP_LINK_MQTT_E_DOWN ? "DOWN" : "INVALID_ARGUMENT";
 }
 
+/// Vector "inflight": how many messages may wait for their PUBACK under the broker's Receive Maximum, or PROTOCOL_ERROR.
 std::string inflight(const Args &a) {
     uint32_t n = 0;
     const bool has = a.at("rm") != "-";

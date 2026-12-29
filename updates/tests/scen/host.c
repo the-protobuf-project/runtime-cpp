@@ -31,6 +31,7 @@ static int upload_call(scen *s, uint32_t chunk) {
     return 1;
 }
 
+/** The new image runs as a trial: the scenario resets it once when it asks to, else confirms it. */
 static void in_trial(scen *s) {
     if (s->reset_in_trial && !s->reset_done) {
         s->reset_done = 1u;

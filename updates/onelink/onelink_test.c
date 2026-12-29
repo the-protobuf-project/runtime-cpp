@@ -25,15 +25,20 @@ static void on_item(void *user, uint32_t item) {
     seen_n = item;
 }
 
+/** Steps the rig until done() is true, at most BOUND steps. */
 static void until(int32_t (*done)(void)) {
     uint64_t now;
     for (uint32_t i = 0u; i < BOUND && !done(); i++) (void)ol_step(&R, &now);
 }
 
+/** True when the host's ConfigureReporting ended. */
 static int32_t configured(void) { return thermo_host_seen_get(R.thh).configure_status != -1; }
+/** True when the host's ReplayReadings ended. */
 static int32_t replayed(void) { return thermo_host_seen_get(R.thh).replay_status != -1; }
+/** True when the host saw at least three readings. */
 static int32_t published(void) { return thermo_host_seen_get(R.thh).readings >= 3u; }
 
+/** Reads the new image of the rig, for the updater. */
 static int32_t read_image(void *user, uint32_t offset, uint8_t *buf, uint32_t len) {
     memcpy(buf, ((const ol_rig *)user)->s.new_img + offset, len);
     return 0;

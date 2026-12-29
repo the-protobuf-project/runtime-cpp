@@ -34,6 +34,7 @@ struct Wire {
   std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};
 };
 
+/// The config of these tests: the memory MTU and the requirement asked for.
 tpp_link_config Cfg(std::uint32_t required = 0) {
   tpp_link_config c = tpp_test::Config(required);
   c.mtu = kMtu;
@@ -45,6 +46,7 @@ void OnEvent(void* user, const tpp_link_event* e) {
   if (e->code == TPP_LINK_EV_LOST) *static_cast<std::int32_t*>(user) = e->arg;
 }
 
+/// True when every byte of c is zero, as a failed factory must leave it.
 bool IsZero(const tpp_link_conn& c) {
   const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
   return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
@@ -74,6 +76,7 @@ struct Source {
   std::uint32_t then;
   int calls = 0;
 };
+/// A nonce source that gives 7 at its first call, then the nonce the test set.
 std::uint32_t Next(void* user) {
   Source* s = static_cast<Source*>(user);
   return ++s->calls == 1 ? 7U : s->then;

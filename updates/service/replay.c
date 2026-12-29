@@ -28,6 +28,7 @@ static void pump(tpp_updates_service *s, uint64_t now_ms) {
     s->rp_active = 0u;
 }
 
+/** ReplayUpdateAttempts starts: InvalidArgument for a count outside 1 to 1000, Busy while a replay runs, else the first records go out. */
 static int32_t on_start(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_ReplayUpdateAttemptsRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     if (req->max_count < 1 || req->max_count > 1000) return updates_link_fail_replay_update_attempts(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
@@ -37,6 +38,7 @@ static int32_t on_start(void *user, const updates_link_call_ctx *cx, const tpp_u
     return TPP_LINK_OK;
 }
 
+/** ReplayUpdateAttempts failed on the link: ends the call with its status (Internal for none) and frees the replay. */
 static void on_failed(void *user, const updates_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     (void)updates_link_fail_replay_update_attempts(cx, status == 0 ? TPP_LINK_STATUS_INTERNAL : status, now_ms);
@@ -49,6 +51,7 @@ static void on_ended(void *user, const updates_link_call_ctx *cx, int32_t status
     ((tpp_updates_service *)user)->rp_active = 0u;
 }
 
+/** The stream has room again: sends the next records. */
 static void on_ready(void *user, const updates_link_call_ctx *cx, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     (void)cx;

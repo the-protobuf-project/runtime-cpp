@@ -35,6 +35,7 @@ uint32_t thermo_gate_update(void *user, uint32_t count) {
 
 uint32_t thermo_size(void) { return (uint32_t)((sizeof(thermo) + 7u) & ~(size_t)7u); }
 
+/** The n-th reading of the replay: a temperature that rises by 0.01 degrees and an uptime of n seconds. */
 static acme_thermo_v1_Reading reading(uint32_t n) {
     acme_thermo_v1_Reading r;
     memset(&r, 0, sizeof r);
@@ -79,6 +80,7 @@ static void pump(thermo *t, uint64_t now) {
     t->active = 0u;
 }
 
+/** ReplayReadings starts: InvalidArgument for a count outside 1 to THERMO_HELD, Busy while a replay runs, else the first readings go out. */
 static int32_t on_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req, uint64_t now_ms) {
     thermo *t = (thermo *)user;
     if (req->count < 1 || req->count > (int32_t)THERMO_HELD) return thermo_link_fail_replay_readings(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
@@ -88,16 +90,19 @@ static int32_t on_start(void *user, const thermo_link_call_ctx *cx, const acme_t
     return TPP_LINK_OK;
 }
 
+/** ReplayReadings failed on the link: ends the call with its status (Internal for none) and frees the replay. */
 static void on_failed(void *user, const thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     (void)thermo_link_fail_replay_readings(cx, status == 0 ? TPP_LINK_STATUS_INTERNAL : status, now_ms);
     ((thermo *)user)->active = 0u;
 }
 
+/** ReplayReadings ended: frees the replay. */
 static void on_ended(void *user, const thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     (void)cx, (void)status, (void)now_ms;
     ((thermo *)user)->active = 0u;
 }
 
+/** The stream has room again: sends the next readings. */
 static void on_ready(void *user, const thermo_link_call_ctx *cx, uint64_t now_ms) {
     (void)cx;
     pump((thermo *)user, now_ms);

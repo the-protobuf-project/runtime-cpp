@@ -57,9 +57,9 @@ constexpr Topic<Reading> kReading{.id = 32, .channel = 1, .acknowledged = true};
 constexpr Method<Interval, Interval> kSetInterval{.id = 33, .channel = 2};
 const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::Raw}};
 
+/// The steady clock in milliseconds.
 std::uint64_t NowMs() {
-  const auto t = std::chrono::steady_clock::now().time_since_epoch();
-  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(t).count());
+  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
 }
 
 // Pumps both links until done() or five seconds are over.

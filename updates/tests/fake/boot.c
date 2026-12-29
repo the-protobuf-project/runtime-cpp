@@ -5,10 +5,12 @@
 
 #include <string.h>
 
+/** The other slot. */
 static uint32_t other(uint32_t s) { return 1u - s; }
 
 uint32_t fake_boot_region(const fake_boot *b, uint32_t logical_slot) { return b->phys[logical_slot]; }
 
+/** Boot info: the running and the target slot, the trial state and the version of the running image, as the profile of the fake says. */
 static int32_t info(void *user, tpp_updates_boot_info *out) {
     const fake_boot *b = (const fake_boot *)user;
     const uint32_t run = fake_boot_region(b, b->running), tgt = fake_boot_region(b, other(b->running));
@@ -36,6 +38,7 @@ static int32_t info(void *user, tpp_updates_boot_info *out) {
 /* One numbered operation that changes what boots: 0 to run it, else the result to return (the power is off). */
 static int32_t begin_op(fake_boot *b) { return fake_cut_op(b->cut, FAKE_OP_BOOT) == FAKE_RUN ? TPP_UPDATES_OK : TPP_UPDATES_E_IO; }
 
+/** Boot mark trial: the other slot boots next as a trial; Unsupported for the profile without trial. */
 static int32_t mark_trial(void *user, uint8_t slot) {
     fake_boot *b = (fake_boot *)user;
     int32_t rc;
@@ -51,6 +54,7 @@ static int32_t mark_trial(void *user, uint8_t slot) {
     return b->fail_mark_after ? TPP_UPDATES_E_IO : fake_cut_end(b->cut, TPP_UPDATES_OK);
 }
 
+/** Boot confirm: keeps the running image; safe to call twice. */
 static int32_t confirm(void *user) {
     fake_boot *b = (fake_boot *)user;
     int32_t rc;
@@ -62,6 +66,7 @@ static int32_t confirm(void *user) {
     return fake_cut_end(b->cut, TPP_UPDATES_OK);
 }
 
+/** Boot rollback: the ESP profile marks the image invalid; MCUboot (and a platform without trial) has nothing to do. */
 static int32_t request_rollback(void *user) {
     fake_boot *b = (fake_boot *)user;
     int32_t rc;
@@ -72,6 +77,7 @@ static int32_t request_rollback(void *user) {
     return fake_cut_end(b->cut, TPP_UPDATES_OK);
 }
 
+/** Boot cancel: takes the pending trial back. */
 static int32_t cancel_trial(void *user) {
     fake_boot *b = (fake_boot *)user;
     const uint32_t tgt = fake_boot_region(b, other(b->running));
@@ -85,6 +91,7 @@ static int32_t cancel_trial(void *user) {
     return fake_cut_end(b->cut, TPP_UPDATES_OK);
 }
 
+/** Boot reboot: counts it and starts the fake device again, as the boot loader would; Io while the power is cut. */
 static int32_t reboot(void *user) {
     fake_boot *b = (fake_boot *)user;
     if (b->cut->dead || b->no_reboot) return TPP_UPDATES_E_IO;

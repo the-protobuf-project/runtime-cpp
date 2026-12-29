@@ -50,6 +50,7 @@ Sample vector_sample() {
   return m;
 }
 
+/// The bytes of b in lowercase hex.
 std::string hex(std::span<const std::byte> b) {
   static const char d[] = "0123456789abcdef";
   std::string s;
@@ -57,6 +58,7 @@ std::string hex(std::span<const std::byte> b) {
   return s;
 }
 
+/// The bytes of s.
 std::span<const std::byte> bytes(std::string_view s) { return std::as_bytes(std::span{s.data(), s.size()}); }
 
 TEST(NanopbCodec, RoundTripEqualsNanopbAloneAndProtoc) {

@@ -28,6 +28,7 @@ void svc_attempt(tpp_updates_v1_AttemptStatus *out, const tpp_updates_record *r,
     memcpy(out->image_digest.bytes, r->image_digest, 32);
 }
 
+/** The status of the core now. */
 static tpp_updates_status status_of(tpp_updates_service *s) {
     tpp_updates_status st;
     memset(&st, 0, sizeof st);
@@ -55,6 +56,7 @@ int32_t svc_status_of(tpp_updates_service *s, int32_t rc, uint32_t attempt_id) {
     return rc == TPP_UPDATES_E_NO_SPACE ? TPP_LINK_STATUS_RESOURCE_EXHAUSTED : TPP_LINK_STATUS_INTERNAL;
 }
 
+/** InspectUpdateStatus: the state, offset and outcome of the attempt asked about, from the core's records. */
 static int32_t on_inspect(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_InspectUpdateStatusRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_InspectUpdateStatusResponse rep;
@@ -81,6 +83,7 @@ static int32_t on_inspect(void *user, const updates_link_call_ctx *cx, const tpp
     return updates_link_reply_inspect_update_status(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
+/** OfferUpdate: gives the signed manifest to the core and answers its decision; InvalidArgument without a manifest. */
 static int32_t on_offer(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_OfferUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_OfferUpdateResponse rep;
@@ -123,6 +126,7 @@ static uint32_t state_of(tpp_updates_service *s, uint32_t attempt_id) {
     return 0u;
 }
 
+/** ConfirmUpdate: confirms the trial of the attempt and answers the state it is in. */
 static int32_t on_confirm(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_ConfirmUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_ConfirmUpdateResponse rep;
@@ -132,6 +136,7 @@ static int32_t on_confirm(void *user, const updates_link_call_ctx *cx, const tpp
     return updates_link_reply_confirm_update(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
+/** RevertUpdate: reverts the attempt (a repeat of a revert is answered with its state) and answers the state. */
 static int32_t on_revert(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_RevertUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_RevertUpdateResponse rep;
@@ -143,6 +148,7 @@ static int32_t on_revert(void *user, const updates_link_call_ctx *cx, const tpp_
     return updates_link_reply_revert_update(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
+/** CancelUpdate: cancels the attempt; an attempt that already ended is answered Ok with its state. */
 static int32_t on_cancel(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_CancelUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_CancelUpdateResponse rep;

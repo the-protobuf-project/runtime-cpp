@@ -71,10 +71,12 @@ static void on_irq(tpp_pico_dev *d, int index) {
     tpp_pico_dev_pump(d, index); /* the transmit side: refill the FIFO, or switch the transmit interrupt off */
 }
 
+/** The interrupt of UART0. */
 static void on_irq0(void) {
     on_irq(&g_dev0, 0);
 }
 
+/** The interrupt of UART1. */
 static void on_irq1(void) {
     on_irq(&g_dev1, 1);
 }

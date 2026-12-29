@@ -12,6 +12,7 @@ namespace {
 using can_test::Raw;
 using can_test::RawBus;
 
+/// A unit of n bytes: 1, 2, 3 and on.
 std::vector<std::uint8_t> Unit(std::size_t n) {
   std::vector<std::uint8_t> v(n);
   for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(i + 1);

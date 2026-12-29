@@ -31,6 +31,7 @@ _Static_assert(_Alignof(tpp_nimble_state) <= _Alignof(tpp_bt_port), "and is alig
 
 static tpp_nimble_state *g_state; /* the singleton: the port of this stack */
 
+/** The NimBLE state, in the bytes of the port. */
 static tpp_nimble_state *state_of(tpp_bt_port *port) {
     return (tpp_nimble_state *)(void *)port->bytes;
 }

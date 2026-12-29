@@ -9,6 +9,7 @@
 static int failures;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); failures++; } } while (0)
 
+/** A manifest read and written again gives the same bytes. */
 static void roundtrip(void) {
     uint8_t body[108], again[108];
     tpp_updates_manifest m;
@@ -20,6 +21,7 @@ static void roundtrip(void) {
     CHECK(m.version.major == body[48] && m.version.revision == (uint16_t)(body[50] | (body[51] << 8)));
 }
 
+/** A manifest of any length but 108 is refused. */
 static void lengths(void) {
     uint8_t body[200] = {0};
     tpp_updates_manifest m;
@@ -30,6 +32,7 @@ static void lengths(void) {
     CHECK(tpp_updates_manifest_read(NULL, 108u, &m) != 0);
 }
 
+/** Versions compare as unsigned numbers, field by field. */
 static void versions(void) {
     const uint8_t a[8] = {128u, 0u, 0u, 0u, 0u, 0u, 0u, 0u}, b[8] = {127u, 255u, 255u, 255u, 255u, 255u, 255u, 255u};
     const uint8_t c[8] = {1u, 2u, 3u, 0u, 0u, 0u, 0u, 128u}, d[8] = {1u, 2u, 3u, 0u, 255u, 255u, 255u, 127u};

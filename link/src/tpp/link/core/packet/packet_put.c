@@ -14,6 +14,7 @@ typedef struct {
     uint32_t cap, n;
 } wr_t;
 
+/** Writes one byte when it fits; the count goes on, so a short buffer shows in w->n. */
 static void w8(wr_t *w, uint32_t b) {
     if (w->n < w->cap) {
         w->p[w->n] = (uint8_t)b;
@@ -21,11 +22,13 @@ static void w8(wr_t *w, uint32_t b) {
     w->n++;
 }
 
+/** Writes 16 bits, little-endian. */
 static void w16(wr_t *w, uint32_t v) {
     w8(w, v & 0xFFu);
     w8(w, (v >> 8) & 0xFFu);
 }
 
+/** Writes a varint: 7 bits a byte, the high bit set on every byte but the last. */
 static void wv(wr_t *w, uint32_t v) {
     for (; v >= 0x80u; v >>= 7) {
         w8(w, (v & 0x7Fu) | 0x80u);

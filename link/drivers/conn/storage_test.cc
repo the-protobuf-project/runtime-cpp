@@ -18,14 +18,17 @@ using tpp::link::Storage;
 constexpr Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
 static constinit Storage<kLimits> g_static;  // constant-initialised: no constructor runs at start-up
 
+/// True when fd is an open file descriptor.
 bool IsOpen(int fd) { return fcntl(fd, F_GETFD) != -1; }
 
 // A fake transport: it sends nothing, receives nothing, and its state is one descriptor.
 std::int32_t FakeSend(void*, const std::uint8_t*, std::uint32_t) { return TPP_LINK_OK; }
+/// A transport receive that never has a unit.
 std::int32_t FakeReceive(void*, std::uint8_t*, std::uint32_t, std::uint32_t* len) {
   *len = 0;
   return TPP_LINK_OK;
 }
+/// A transport close that closes the descriptor its state points to.
 void FakeClose(void* state) { close(*static_cast<int*>(state)); }
 // A nonce source: LinkBase::pump makes none up, so a link that must start its handshake needs one (this one counts up from 0x4000).
 std::uint32_t FakeNonce() {
@@ -101,11 +104,13 @@ TEST(Storage, AMissingFactIsUnsupportedNamesTheBitAndLeavesNothingOpen) {
 // A wait hook that counts its calls; the driver's own state (a descriptor here) is not touched.
 int g_waits = 0, g_wakes = 0;
 std::uint64_t g_until = 0;
+/// A transport wait that counts its calls and keeps until_ms.
 std::int32_t CountWait(void*, std::uint64_t until_ms) {
   ++g_waits;
   g_until = until_ms;
   return TPP_LINK_OK;
 }
+/// A transport wake that counts its calls.
 std::int32_t CountWake(void*) {
   ++g_wakes;
   return TPP_LINK_OK;

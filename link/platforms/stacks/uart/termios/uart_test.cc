@@ -46,6 +46,7 @@ std::vector<std::uint8_t> ReadN(tpp_uart& u, std::size_t n) {
   return got;
 }
 
+/// The milliseconds f took.
 std::uint64_t Took(const std::function<void()>& f) {
   const std::uint64_t t0 = tpp_os_now_ms();
   f();

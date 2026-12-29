@@ -20,6 +20,7 @@ void FillQueue(Raw* a) {
   ASSERT_EQ(tpp_can_write(&a->port, &f, 2000), TPP_LINK_E_WOULD_BLOCK) << "the queue is full";
 }
 
+/// A unit of n bytes of a known pattern.
 std::vector<std::uint8_t> Unit(std::size_t n) {
   std::vector<std::uint8_t> v(n);
   for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(i * 3 + 1);

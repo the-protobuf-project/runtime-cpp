@@ -25,7 +25,9 @@ struct Head {
   std::uint32_t producer, number, body_len, check;
 };
 
+/// A hash of producer p and record n, for the bytes of the record.
 std::uint32_t Mix(std::uint32_t p, std::uint32_t n) { return p * 0x9E3779B1U ^ n * 0x85EBCA6BU; }
+/// Byte i of record n of producer p: the reader can check every byte without a copy.
 std::uint8_t Byte(std::uint32_t p, std::uint32_t n, std::uint32_t i) { return static_cast<std::uint8_t>(Mix(p, n) >> (i % 24)) ^ static_cast<std::uint8_t>(i); }
 
 struct Result {
@@ -68,6 +70,7 @@ void Produce(tpp_link_handover* q, std::uint32_t p, bool drop, const std::atomic
   }
 }
 
+/// Producers and a consumer on threads hand records over; each one comes whole and in order (drop: the consumer lets some go).
 void RunStress(bool drop) {
   const std::uint32_t slots = 8, record = sizeof(Head) + kMaxBody;
   std::vector<std::uint64_t> mem((tpp_link_handover_memory_size(slots, record) + 7) / 8);

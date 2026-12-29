@@ -25,6 +25,7 @@ static int g_turn, g_issued, g_done;
 static int32_t g_status;
 static uint64_t g_uptime_ms[2];
 
+/** The answer of ReportUptime: keeps its status and the uptime. */
 static void on_uptime(void *user, int32_t status, const acme_thermo_v1_ReportUptimeResponse *rep, uint64_t now_ms) {
     (void)user;
     (void)now_ms;
@@ -33,11 +34,13 @@ static void on_uptime(void *user, int32_t status, const acme_thermo_v1_ReportUpt
     g_done = 1;
 }
 
+/** Attaches both services the host calls, Thermometer and Device, to the hub. */
 static int32_t attach(tpp_link_hub *hub) {
     int32_t rc = thermo_host_attach(&g_thermo, hub, "acme.thermo.v1.Thermometer", 0);
     return rc != TPP_LINK_OK ? rc : device_link_attach(hub, &g_device);
 }
 
+/** The session is open: takes both services over the link. */
 static int32_t use(tpp_link *link) {
     int32_t rc = thermo_host_use(&g_thermo, link);
     return rc != TPP_LINK_OK ? rc : device_link_use(&g_device, link, &g_device_codecs);
@@ -68,6 +71,7 @@ static int step_uptime(uint64_t now) {
     return 1;
 }
 
+/** One step of the host's script: the thermometer's calls, then ReportUptime. */
 static int script(uint64_t now) { return thermo_host_step(&g_thermo, now) && step_uptime(now); }
 
 int main(int argc, char **argv) {

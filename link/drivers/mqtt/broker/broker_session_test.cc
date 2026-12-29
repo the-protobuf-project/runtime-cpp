@@ -7,6 +7,7 @@ namespace {
 
 using namespace mqtt_test;
 
+/// n bytes of a pattern that starts at seed.
 Bytes Pattern(std::size_t n, std::uint8_t seed) {
   Bytes v(n);
   for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(seed + i * 7);

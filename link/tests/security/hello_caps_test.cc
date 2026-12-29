@@ -30,6 +30,7 @@ uint8_t capabilities_of(const Pair &p, int side) {
     return value;
 }
 
+/// Starts both ends of p and lets five seconds pass, time for the HELLOs of the repeat schedule.
 void run(Pair &p) {
     p.up();
     p.advance(5000);  // more HELLOs of the repeat schedule when the session did not open

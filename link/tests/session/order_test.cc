@@ -16,6 +16,7 @@ using tpp_test::Rig;
 constexpr std::uint32_t kMine = 0x11223344U;
 constexpr std::uint64_t kNoDeadline = TPP_LINK_NO_DEADLINE;
 
+/// The arguments of a publish of message 32 on channel 1.
 tpp_link_publish_args Publish() {
   tpp_link_publish_args a = {};
   a.struct_size = sizeof(a);
@@ -25,6 +26,7 @@ tpp_link_publish_args Publish() {
   return a;
 }
 
+/// The arguments of a call of method 32 on channel 1, with a deadline of a second.
 tpp_link_call_args Call() {
   tpp_link_call_args a = {};
   a.struct_size = sizeof(a);

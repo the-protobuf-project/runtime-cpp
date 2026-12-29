@@ -73,6 +73,7 @@ struct App {
   bool sent = false, replied = false, read = false;
 };
 
+/// Runs the thermometer and its app over one kind of line: the device publishes, the app calls; loop keeps going until a signal, else one round of each.
 template <class Line>
 int Run(bool loop) {
   Line line;

@@ -24,6 +24,7 @@
 static _Alignas(8) uint8_t g_memory[MEMORY_BYTES];
 static host g_host;
 
+/** Reads a port number from word; 0 when it is not one. */
 static int port_of(const char *word, uint32_t *port) {
     char *end = NULL;
     unsigned long v = strtoul(word, &end, 10);
