@@ -3,7 +3,7 @@
 
 #include "tpp/updates/manifest.h"
 
-#define MAGIC "TPPUMNF1"
+static const uint8_t kMagic[8] = {'T', 'P', 'P', 'U', 'M', 'N', 'F', '1'}; /* bytes, not text: no zero byte at the end */
 
 static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
 static uint16_t get16(const uint8_t *p) { return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8)); }
@@ -63,7 +63,7 @@ int32_t tpp_updates_manifest_read(const uint8_t *body, uint32_t len, tpp_updates
 
 int32_t tpp_updates_manifest_write(const tpp_updates_manifest *m, uint8_t out[108]) {
     if (m == NULL || out == NULL) return TPP_UPDATES_E_INVALID_ARGUMENT;
-    memcpy(out, MAGIC, 8);
+    memcpy(out, kMagic, sizeof kMagic);
     out[8] = m->layout;
     out[9] = m->digest_alg;
     out[10] = m->sig_alg;

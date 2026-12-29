@@ -63,7 +63,7 @@ static int32_t log_append(void *user, uint32_t log, const uint8_t cell[96]) {
     rc = fake_flash_blank(s->flash, addr, s->flash->erase_size) ? 0 : fake_flash_erase(s->flash, addr);
     if (rc != 0) return rc;
     memset(h, 0, sizeof h);
-    memcpy(h, "UPST", 4);
+    h[0] = 'U', h[1] = 'P', h[2] = 'S', h[3] = 'T';
     put32(h + 4, seq);
     put32(h + 8, tpp_updates_crc32(h, 8u));
     rc = fake_flash_program(s->flash, addr, h, 16u);
@@ -102,7 +102,7 @@ static int32_t blob_write(void *user, const uint8_t *blob, uint32_t len) {
     rc = fake_flash_program(s->flash, addr + FAKE_STORE_HEADER, buf, padded);
     if (rc != 0) return rc;
     memset(h, 0, sizeof h);
-    memcpy(h, "UPBL", 4); /* the header goes last: a cut leaves no blob, or the whole one */
+    h[0] = 'U', h[1] = 'P', h[2] = 'B', h[3] = 'L'; /* the header goes last: a cut leaves no blob, or the whole one */
     put32(h + 4, len);
     put32(h + 8, ~len);
     return fake_flash_program(s->flash, addr, h, 16u);

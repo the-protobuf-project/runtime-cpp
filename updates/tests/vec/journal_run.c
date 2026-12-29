@@ -53,13 +53,13 @@ static int run_case(const vec_line *l, char *got) {
     } else if (strcmp(l->w[0], "read") == 0 && one_cell(l, cell)) {
         const uint32_t k = tpp_updates_record_decode(cell, &r);
         if (k == TPP_UPDATES_CELL_VALID) format_record(&r, got, 600);
-        else strcpy(got, k == TPP_UPDATES_CELL_EMPTY ? "empty" : "torn");
+        else (void)snprintf(got, 600, "%s", k == TPP_UPDATES_CELL_EMPTY ? "empty" : "torn");
     } else if (strcmp(l->w[0], "effective") == 0 && one_cell(l, cell) && tpp_updates_record_decode(cell, &r) == TPP_UPDATES_CELL_VALID) {
         tpp_updates_record_effective(&r, &st, &rs);
         snprintf(got, 600, "state=%u reason=%u", st, rs);
     } else if (strcmp(l->w[0], "newer") == 0 && vec_u32(vec_kv(l, 2, l->arrow, "a") ? vec_kv(l, 2, l->arrow, "a") : "x", &a) == 0 && vec_u32(vec_kv(l, 2, l->arrow, "b") ? vec_kv(l, 2, l->arrow, "b") : "x", &b) == 0) {
         const int32_t n = tpp_updates_seq_newer(a, b);
-        strcpy(got, n > 0 ? "A" : n < 0 ? "B" : "NEITHER");
+        (void)snprintf(got, 600, "%s", n > 0 ? "A" : n < 0 ? "B" : "NEITHER");
     } else if (strcmp(l->w[0], "newest") == 0 && vec_kv(l, 2, l->arrow, "cells") != NULL) {
         s = vec_kv(l, 2, l->arrow, "cells");
         static cells_ctx cc;
@@ -76,7 +76,7 @@ static int run_case(const vec_line *l, char *got) {
         }
         a = (uint32_t)tpp_updates_log_newest(read_cell, &cc, cc.n, &r, &at);
         if (a == (uint32_t)TPP_UPDATES_OK) snprintf(got, 600, "seq=%u", r.seq);
-        else strcpy(got, a == (uint32_t)TPP_UPDATES_E_NOT_FOUND ? "none" : "damaged");
+        else (void)snprintf(got, 600, "%s", a == (uint32_t)TPP_UPDATES_E_NOT_FOUND ? "none" : "damaged");
     }
     return got[0] != '\0';
 }

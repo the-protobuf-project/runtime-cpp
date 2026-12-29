@@ -97,7 +97,7 @@ int vec_version(const char *s, tpp_updates_version *v) {
     char buf[40];
     char *p = buf;
     if (strlen(s) >= sizeof buf) return -1;
-    strcpy(buf, s);
+    memcpy(buf, s, strlen(s) + 1u);
     for (int i = 0; i < 4; i++) {
         char *dot = strchr(p, '.');
         if (i < 3 ? dot == NULL : dot != NULL) return -1;

@@ -94,7 +94,7 @@ static void later_layouts_and_unknown_states(void) {
         tpp_updates_record_effective(&got, &state, &reason);
         CHECK(state == s && reason == 31u);
     }
-    memcpy(cell, "XXXX", 4);
+    memset(cell, 'X', 4);
     CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_EMPTY);
 }
 
