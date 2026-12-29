@@ -19,34 +19,34 @@ class PinDesk {
   static constexpr std::size_t kMaxPins = 24;                   ///< Pins that can be set up at once.
   static constexpr std::uint64_t kUntilNextWrite = UINT64_MAX;  ///< The hold of a write that has none.
 
-  /// Says which pins may be used. Before the first command.
+  /// Says which pins may be used. Before the first command. @param rules the pin rules of the board
   void set_rules(const PinRules& rules) { rules_ = rules; }
-  /// Sets pin up. An output starts at its safe level (0 or 1). A pin that was set up before is set up again and its watch ends; its PWM channel is free again.
+  /// Sets pin up. An output starts at its safe level (0 or 1). A pin that was set up before is set up again and its watch ends; its PWM channel is free again. @param pin the pin number @param mode the mode @param safe the safe level of an output, 0 or 1 @return how the command ended
   Ending setup(std::int32_t pin, tpp_hw_pin_mode mode, std::uint8_t safe);
-  /// Makes pin an analog input, when the board's table gives it an ADC.
+  /// Makes pin an analog input, when the board's table gives it an ADC. @param pin the pin number @return how the command ended
   Ending setup_analog(std::int32_t pin);
   /// Makes pin a PWM output of hz, steady at its safe level (0 or 1), when the board's table gives it a PWM. It takes a channel, which the dimmers of the wiring
-  /// share: with none free the answer says so and the pin stays as it was.
+  /// share: with none free the answer says so and the pin stays as it was. @param pin the pin number @param hz the frequency, in Hz @param safe the safe level, 0 or 1 @return how the command ended
   Ending setup_pwm(std::int32_t pin, std::int32_t hz, std::uint8_t safe);
-  /// Reads the voltage on an analog input into mv, 0 to 65535.
+  /// Reads the voltage on an analog input into mv, 0 to 65535. @param pin the pin number @param mv receives the voltage, 0 to 65535 mV @return how the command ended
   Ending read_mv(std::int32_t pin, std::int32_t& mv) const;
-  /// Sets how much of the period a PWM output is high, 0 to 1000 parts per thousand; it stays until the next write.
+  /// Sets how much of the period a PWM output is high, 0 to 1000 parts per thousand; it stays until the next write. @param pin the pin number @param permille the duty, 0 to 1000 @return how the command ended
   Ending write_pwm(std::int32_t pin, std::int32_t permille);
-  /// Drives an output to level (0 or 1). After hold_ms it goes back to its safe level (expire does it); kUntilNextWrite keeps it there.
+  /// Drives an output to level (0 or 1). After hold_ms it goes back to its safe level (expire does it); kUntilNextWrite keeps it there. @param pin the pin number @param level the level, 0 or 1 @param hold_ms how long it holds, or kUntilNextWrite @param now the time now, in ms @return how the command ended
   Ending write(std::int32_t pin, std::int32_t level, std::uint64_t hold_ms, std::uint64_t now);
-  /// Reads the level of a pin that is set up into level.
+  /// Reads the level of a pin that is set up into level. @param pin the pin number @param level receives the level @return how the command ended
   Ending read(std::int32_t pin, std::int32_t& level) const;
-  /// Starts or stops the watch of an input: each change calls post(ctx, what | pin, level) from the interrupt.
+  /// Starts or stops the watch of an input: each change calls post(ctx, what | pin, level) from the interrupt. @param pin the pin number @param on true to start the watch, false to stop it @param what the what of each record @param post called from the interrupt @param ctx passed to post @return how the command ended
   Ending watch(std::int32_t pin, bool on, std::uint32_t what, tpp_hw_post_fn post, void* ctx);
-  /// True while pin is watched.
+  /// True while pin is watched. @param pin the pin number @return true while pin is watched
   bool watched(std::int32_t pin) const;
-  /// Puts every output whose hold is over back at its safe level. Returns how many.
+  /// Puts every output whose hold is over back at its safe level. Returns how many. @param now the time now, in ms @return how many outputs went back to their safe level
   std::uint32_t expire(std::uint64_t now);
   /// Puts every output at its safe level now.
   void make_safe();
-  /// True when an output is not at its safe level.
+  /// True when an output is not at its safe level. @return true when an output is not at its safe level
   bool away_from_safe() const;
-  /// When the next hold ends (UINT64_MAX: none).
+  /// When the next hold ends (UINT64_MAX: none). @return when the next hold ends
   std::uint64_t next() const;
 
  private:

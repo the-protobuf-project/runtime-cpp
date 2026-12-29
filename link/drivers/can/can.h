@@ -60,19 +60,19 @@ typedef struct tpp_link_can_options {
     uint32_t hand_over;                 /**< H, the complete units that wait for Link: 1..64 (0: 1); more than 1 needs the buffer of TPP_LINK_CAN_BUFFER_H */
 } tpp_link_can_options;
 
-/** Opens the port named name (tpp_can_open on options->port) and joins a link to it; the conn owns the port. Errors as tpp_link_conn_begin, plus INVALID_ARGUMENT and UNSUPPORTED. */
+/** Opens the port named name (tpp_can_open on options->port) and joins a link to it; the conn owns the port. Errors as tpp_link_conn_begin, plus INVALID_ARGUMENT and UNSUPPORTED. @param conn receives the connection @param name the name of the port @param options the options @param config the configuration @param memory the caller memory for the state @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_can_connect(tpp_link_conn *conn, const char *name, const tpp_link_can_options *options, const tpp_link_config *config, void *memory, uint32_t memory_len);
 
-/** Joins a link to a port the caller opened (options->port); closing the conn leaves it open. */
+/** Joins a link to a port the caller opened (options->port); closing the conn leaves it open. @param conn receives the connection @param options the options @param config the configuration @param memory the caller memory for the state @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_can_use(tpp_link_conn *conn, const tpp_link_can_options *options, const tpp_link_config *config, void *memory, uint32_t memory_len);
 
 /**
  * The identifier pair of the fixed 29-bit form (spec.md 4.8 Addressing) for a node with address own and a peer with address peer: *tx_id is the identifier of this node's frames
  * with its priority p, *rx_id the peer's with priority q. Use them with TPP_CAN_F_EXT. INVALID_ARGUMENT for a priority above 7, an address above 255, or two equal addresses.
- */
+ @param own the address of this node @param peer the address of the peer @param p the priority of this node's frames, 0 to 7 @param q the priority of the peer's frames, 0 to 7 @param tx_id receives the identifier this node sends with @param rx_id receives the identifier it takes @return the identifier pair of the fixed 29-bit form (spec.md 4.8 Addressing) for a node with address own and a peer with address peer */
 int32_t tpp_link_can_fixed_ids(uint32_t own, uint32_t peer, uint32_t p, uint32_t q, uint32_t *tx_id, uint32_t *rx_id);
 
-/** The counters of the binding of a conn made by this driver; NULL for another conn. */
+/** The counters of the binding of a conn made by this driver; NULL for another conn. @param conn the connection @return the counters, or NULL for a conn of another driver */
 const tpp_isotp_counters *tpp_link_can_counters(const tpp_link_conn *conn);
 
 #ifdef __cplusplus

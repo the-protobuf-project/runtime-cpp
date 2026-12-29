@@ -66,7 +66,7 @@ typedef struct tpp_bt_sink tpp_bt_sink;
  * WOULD_BLOCK when the queue was full (spec.md section 4.1: nothing is dropped silently): post sets a sticky flag, refuses every further
  * record, and still wakes the application's task; when the binding has read what was queued before, it reports the transport down, and
  * (Connect) asks the port to end the connection. INVALID_ARGUMENT for a null sink, an unknown kind or bytes that are NULL with a len.
- */
+ @param sink the sink of the binding @param kind the TPP_BT_* kind of the record @param generation the generation of the connection @param value the value of the record @param bytes the bytes of the record, or NULL @param len their length @return 1 or 0, as above */
 int32_t tpp_bt_post(tpp_bt_sink *sink, uint8_t kind, uint8_t generation, int32_t value, const uint8_t *bytes, uint16_t len);
 
 /** The service of Link (spec.md section 4.6), for the table that the port registers. */
@@ -80,7 +80,7 @@ int32_t tpp_bt_post(tpp_bt_sink *sink, uint8_t kind, uint8_t generation, int32_t
  * The largest unit the binding wants (options.max_unit, within TPP_BT_PORT_MAX_UNIT); valid after tpp_bt_port_bind. A port that starts the stack (connect)
  * offers the central the ATT MTU this + 3 (NimBLE: ble_att_set_preferred_mtu), so that both ends compute the same unit size: a write longer than the unit
  * size ends the connection. 0 for a NULL sink.
- */
+ @param sink the sink of the binding @return the largest unit the binding wants (options.max_unit, within TPP_BT_PORT_MAX_UNIT) */
 uint32_t tpp_bt_sink_max_unit(const tpp_bt_sink *sink);
 
 /** The state of a port: caller storage (the binding keeps it in its memory), aligned for a 64-bit integer or a pointer. */
@@ -95,23 +95,23 @@ typedef union tpp_bt_port {
  * encrypted answers OK and changes nothing, with another one BAD_STATE. encrypted non-zero: both characteristics and the CCCD require
  * an encrypted link, so the subscription comes only after encryption. OK, IO (the stack refused: tpp_bt_port_error gives its code),
  * BAD_STATE, UNSUPPORTED (the stub).
- */
+ @param port the port of the stack @param encrypted non-zero to require an encrypted link @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_bt_port_register(tpp_bt_port *port, uint32_t encrypted);
 
 /**
  * Makes sink the one that the callbacks post to; NULL unbinds, and returns when no callback can post any more. When a central is already
  * connected, the port first posts its CONNECTED, MTU and SUBSCRIBED records. OK; BAD_STATE when the service was not registered or the
  * stack is bound already (one binding per stack); UNSUPPORTED (the stub, also for NULL). Unbinding otherwise always answers OK.
- */
+ @param port the port of the stack @param sink the sink to post to, or NULL to unbind @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_bt_port_bind(tpp_bt_port *port, tpp_bt_sink *sink);
 
 /**
  * Connect only: starts the stack and advertises (connectable, the service UUID in the advertising data, name of 1..29 bytes in the scan
  * response; name is valid during the call only, so the port copies it), and advertises again whenever the connection ends. OK, IO (tpp_bt_port_error gives the stack's code), UNSUPPORTED.
- */
+ @param port the port of the stack @param name the name to advertise, 1 to 29 bytes @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_bt_port_start(tpp_bt_port *port, const char *name);
 
-/** Connect only: stops advertising, disconnects (DISCONNECTED is posted while a sink is bound) and stops the stack. Harmless twice or before start. */
+/** Connect only: stops advertising, disconnects (DISCONNECTED is posted while a sink is bound) and stops the stack. Harmless twice or before start. @param port the port of the stack */
 void tpp_bt_port_stop(tpp_bt_port *port);
 
 /**
@@ -119,13 +119,13 @@ void tpp_bt_port_stop(tpp_bt_port *port);
  * port copies or uses unit only during the call. OK: the stack accepted the work, and exactly one TPP_BT_NOTIFIED record follows (before or
  * after the return) unless the connection ends first; the port waits for no buffer: one it cannot get is NOTIFIED(WOULD_BLOCK). An error
  * (BAD_STATE: no connection or no subscription; INVALID_ARGUMENT: a bad length) means nothing follows.
- */
+ @param port the port of the stack @param unit the unit to send @param len the bytes at unit @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_bt_port_notify(tpp_bt_port *port, const uint8_t *unit, uint32_t len);
 
-/** Connect only: ends the connection; DISCONNECTED follows. OK, or BAD_STATE when there is none (nothing follows). */
+/** Connect only: ends the connection; DISCONNECTED follows. OK, or BAD_STATE when there is none (nothing follows). @param port the port of the stack @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_bt_port_disconnect(tpp_bt_port *port);
 
-/** The stack's own code of the latest IO failure of register or start, 0 when there was none; it fills options.os_error (api.md 7.1 names no function for it). */
+/** The stack's own code of the latest IO failure of register or start, 0 when there was none; it fills options.os_error (api.md 7.1 names no function for it). @param port the port of the stack @return the stack's own code, 0 when there was no failure */
 int32_t tpp_bt_port_error(const tpp_bt_port *port);
 
 #ifdef __cplusplus

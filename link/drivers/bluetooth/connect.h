@@ -50,18 +50,18 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_bluetooth_options) == 24, "bluetooth opti
 /**
  * Bytes of caller memory a factory needs: the link (tpp_link_conn_memory_size), then the binding: its state with the signal, the record being read and
  * the queue. 0 if config or options are invalid. Align the memory to TPP_LINK_ALIGN. The memory belongs to the conn until it is closed.
- */
+ @param config the configuration @param options the options @return the bytes, or 0 when the configuration or the options are invalid */
 uint32_t tpp_link_bluetooth_memory_size(const tpp_link_config *config, const tpp_link_bluetooth_options *options);
 
 /**
  * Bytes of the binding alone (the part of tpp_link_bluetooth_memory_size beyond the link's), for the C++ layer. 0 if options are invalid.
- */
+ @param options the options @return the bytes, or 0 when the options are invalid */
 uint32_t tpp_link_bluetooth_binding_size(const tpp_link_bluetooth_options *options);
 
 /**
  * Adds Link's service to the stack's table (tpp_bt_port_register with options->encrypted), before the stack runs; for use. Connect does it itself.
  * OK; ABI_MISMATCH; IO (options->os_error gets the stack's code); BAD_STATE (another encrypted); UNSUPPORTED (no stack).
- */
+ @param stack the port of the stack @param options the options @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_bluetooth_register(tpp_bt_port *stack, const tpp_link_bluetooth_options *options);
 
 /**
@@ -69,7 +69,7 @@ int32_t tpp_link_bluetooth_register(tpp_bt_port *stack, const tpp_link_bluetooth
  * closing it offers the CLOSE once, then stops the stack. OK; INVALID_ARGUMENT (null, name, queue_slots, bad configuration, memory not aligned);
  * ABI_MISMATCH; BUFFER_TOO_SMALL (memory_len below tpp_link_bluetooth_memory_size); UNSUPPORTED (a config->mtu above the unit size, a max_unit outside
  * 20..514, no stack); IO (the stack refused: options->os_error gets its code). On any failure nothing stays started and conn is zeroed.
- */
+ @param conn receives the connection @param name the name to advertise, 1 to 29 bytes @param options the options @param config the configuration @param memory the caller memory, tpp_link_bluetooth_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_bluetooth_connect(tpp_link_conn *conn, const char *name, const tpp_link_bluetooth_options *options, const tpp_link_config *config,
                                    void *memory, uint32_t memory_len);
 
@@ -77,7 +77,7 @@ int32_t tpp_link_bluetooth_connect(tpp_link_conn *conn, const char *name, const 
  * As connect, over a stack that the application registered the service in (tpp_link_bluetooth_register) and started itself: the conn binds to it and
  * never stops it, its advertising or its connection; closing the conn offers the CLOSE once and unbinds. As connect, and BAD_STATE for a stack that
  * was not registered or is bound to another conn.
- */
+ @param conn receives the connection @param stack the port of a stack the application started @param options the options @param config the configuration @param memory the caller memory, tpp_link_bluetooth_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_bluetooth_use(tpp_link_conn *conn, tpp_bt_port *stack, const tpp_link_bluetooth_options *options, const tpp_link_config *config,
                                void *memory, uint32_t memory_len);
 
@@ -85,7 +85,7 @@ int32_t tpp_link_bluetooth_use(tpp_link_conn *conn, tpp_bt_port *stack, const tp
  * The transport half of the factories, for the C++ ones (see tpp_link_udp_attach): stack non-NULL: use it; NULL: connect under name. memory (aligned
  * to 8, memory_len at least tpp_link_bluetooth_binding_size) holds the binding. Fills the slot, the operations, the hooks and the close of conn, and
  * does not touch the link. The same results; on failure conn is as it was.
- */
+ @param conn the conn that tpp_link_conn_begin made @param stack the port of the stack, or NULL to connect @param name the name to advertise when stack is NULL @param options the options @param memory the memory of the binding @param memory_len its bytes @return the transport half of the factories, for the C++ ones (see tpp_link_udp_attach) */
 int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const char *name, const tpp_link_bluetooth_options *options, void *memory,
                                   uint32_t memory_len);
 

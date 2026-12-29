@@ -82,10 +82,10 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_conn) == 264, "conn is 264 bytes on 32 bi
 /**
  * Bytes of caller memory a factory needs for config: the link state, the receive buffer, the send buffer and one more wire unit
  * (used by serial only). An upper bound for every driver and every set of transport facts; 0 if config is invalid. Align the memory to TPP_LINK_ALIGN.
- */
+ @param config the configuration @return the bytes, or 0 when the configuration is invalid */
 uint32_t tpp_link_conn_memory_size(const tpp_link_config *config);
 
-/** The link of a conn, for every tpp_link_* call; NULL for an empty conn. */
+/** The link of a conn, for every tpp_link_* call; NULL for an empty conn. @param conn the connection @return the link, or NULL for an empty conn */
 tpp_link *tpp_link_conn_link(const tpp_link_conn *conn);
 
 /**
@@ -98,14 +98,14 @@ tpp_link *tpp_link_conn_link(const tpp_link_conn *conn);
  * The nonce of the first handshake is asked of conn->nonce, the source of the configuration or else the driver's. Nothing is made up:
  * a conn with no source at all (neither gave one) answers INVALID_ARGUMENT at the first step, and a source that gives 0 has no value and the
  * first step answers IO; in both the handshake is not started, the link is not touched and the next step tries again.
- */
+ @param conn the connection @param now_ms the time now, in ms @param next_ms receives when to step again, in ms @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_conn_step(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms);
 
 /**
  * End the link and close what connect opened (never what use was given); the conn is zeroed. Harmless on an empty conn, harmless twice.
  * First the link is asked to close (tpp_link_close, reason 0, at the time of the latest step) and the units it then hands out are offered to the
  * transport once each, so that the CLOSE leaves when the transport takes it without blocking; a refusal ends the attempt, nothing waits.
- */
+ @param conn the connection */
 void tpp_link_conn_close(tpp_link_conn *conn);
 
 /* ---- for drivers: the parts a factory is made of ---- */
@@ -119,17 +119,17 @@ void tpp_link_conn_close(tpp_link_conn *conn);
  * the core, which asks it for every restart of the handshake, are given the same one. With neither, the conn has none and its first step refuses.
  * The conn is then begun and owns nothing; undo it with tpp_link_conn_close.
  * INVALID_ARGUMENT (null, bad configuration, memory not aligned), ABI_MISMATCH, BUFFER_TOO_SMALL or what tpp_link_init says. On failure conn is zeroed.
- */
+ @param conn the connection @param config the configuration @param mtu the unit size of the transport @param flags the TPP_LINK_T_* facts of the transport @param fallback the driver's nonce source, used when config has none @param missing receives the facts that are missing, or NULL @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, uint32_t mtu, uint32_t flags, uint32_t (*fallback)(void *user),
                             uint32_t *missing, void *memory, uint32_t memory_len);
 
 /**
  * What a driver's attach function does after the bind: gives the conn its hooks (static const, kept by pointer until close). A NULL, a table that ends before wait
  * (a table without wake is taken: wake is then NULL) or of another major version leaves the conn without hooks. Empty conn: nothing.
- */
+ @param conn the connection @param hooks the hooks, kept by pointer until close */
 void tpp_link_conn_hook(tpp_link_conn *conn, const tpp_link_conn_hooks *hooks);
 
-/** Sleeps until bytes may be there or until_ms (UINT64_MAX: for ever); OK, also when it returns early, never late. UNSUPPORTED, and nothing slept, without a wait hook; INVALID_ARGUMENT for an empty conn. */
+/** Sleeps until bytes may be there or until_ms (UINT64_MAX: for ever); OK, also when it returns early, never late. UNSUPPORTED, and nothing slept, without a wait hook; INVALID_ARGUMENT for an empty conn. @param conn the connection @param until_ms the time to wake at the latest, in ms @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_conn_wait(tpp_link_conn *conn, uint64_t until_ms);
 
 /**
@@ -137,16 +137,16 @@ int32_t tpp_link_conn_wait(tpp_link_conn *conn, uint64_t until_ms);
  * returns early. A wake that finds nobody waiting is kept and ends the next wait at once; two wakes before a wait end one wait; a wake during a wait ends only that wait.
  * No allocation, no lock beyond the OS port's critical section. OK; UNSUPPORTED without a wake hook, or when no signal was given to the driver (bare metal, memory
  * without wake_signal); INVALID_ARGUMENT for a NULL or an empty conn. Closing the conn while this runs is a race of the application: stop the interrupt first.
- */
+ @param conn the connection @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_conn_wake(tpp_link_conn *conn);
 
-/** Last part of a factory, after the driver bound its transport: starts the pump over conn->ops. On failure the conn is closed and zeroed. */
+/** Last part of a factory, after the driver bound its transport: starts the pump over conn->ops. On failure the conn is closed and zeroed. @param conn the connection @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_conn_finish(tpp_link_conn *conn);
 
-/** What a driver's open and borrow functions end with: the conn takes ops, the driver's close and whether it owns the transport (a close of the slot). */
+/** What a driver's open and borrow functions end with: the conn takes ops, the driver's close and whether it owns the transport (a close of the slot). @param conn the connection @param ops the operations of the transport @param close_fn the driver's close of the slot @param owned non-zero when the conn owns the transport */
 void tpp_link_conn_bind(tpp_link_conn *conn, const tpp_link_transport_ops *ops, void (*close_fn)(void *state), int owned);
 
-/** What a factory returns on failure: closes whatever was bound, zeroes conn, stores *missing and the errno in the places the caller gave (each may be NULL). */
+/** What a factory returns on failure: closes whatever was bound, zeroes conn, stores *missing and the errno in the places the caller gave (each may be NULL). @param conn the connection @param rc the error to return @param missing receives lacking, or NULL @param lacking the facts that were missing @param os_error receives err, or NULL @param err the errno of the failure @return rc */
 int32_t tpp_link_conn_fail(tpp_link_conn *conn, int32_t rc, uint32_t *missing, uint32_t lacking, int *os_error, int err);
 
 #ifdef __cplusplus

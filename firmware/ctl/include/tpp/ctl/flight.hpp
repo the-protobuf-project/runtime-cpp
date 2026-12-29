@@ -17,7 +17,7 @@ namespace tpp::ctl {
 /// One call. It must stay where it is until the call has ended: Link's callbacks point to it.
 class Flight {
  public:
-  /// A call of this method. A timeout of 0 is the one that Link's rules give the method. print gets each reply as a line.
+  /// A call of this method. A timeout of 0 is the one that Link's rules give the method. print gets each reply as a line. @param method the method @param request the request @param timeout the timeout, 0 for the rule of the method @param print prints each line of the answer
   Flight(const MethodRow& method, Memory request, std::chrono::milliseconds timeout, std::function<void(const std::string&)> print)
       : method_(method), request_(std::move(request)), timeout_(timeout), print_(std::move(print)) {}
   Flight(const Flight&) = delete;             ///< Not copied.
@@ -29,28 +29,28 @@ class Flight {
     cancel = nullptr;
   }
 
-  /// Starts a call with one request and one reply.
+  /// Starts a call with one request and one reply. @param caller the caller of the method @return Ok, or why the call did not start
   template <class Req, class Rep>
   link::Status Start(const link::UnaryCaller<Req, Rep>& caller) {
     Flight* self = this;
     const auto ended = [self](const link::Outcome<Rep>& o) { self->End(o.status, &o.value); };
     return Keep(timeout_.count() > 0 ? caller.Call(Request<Req>(), ended, now, timeout_) : caller.Call(Request<Req>(), ended, now));
   }
-  /// Starts a call with one request and a stream of replies.
+  /// Starts a call with one request and a stream of replies. @param caller the caller of the method @return Ok, or why the call did not start
   template <class Req, class Item>
   link::Status Start(const link::ServerStreamCaller<Req, Item>& caller) {
     Flight* self = this;
     const auto ended = [self](link::Rpc result) { self->End(result, nullptr); };
     return Keep(caller.Call(Request<Req>(), Items<Item>(), ended, now, StreamTime()));
   }
-  /// Starts a call with a stream of requests and one reply.
+  /// Starts a call with a stream of requests and one reply. @param caller the caller of the method @return Ok, or why the call did not start
   template <class Item, class Rep>
   link::Status Start(const link::ClientStreamCaller<Item, Rep>& caller) {
     Flight* self = this;
     const auto ended = [self](const link::Outcome<Rep>& o) { self->End(o.status, &o.value); };
     return KeepStream<Item>(caller.Call(ended, now, StreamTime()));
   }
-  /// Starts a call with streams in both directions.
+  /// Starts a call with streams in both directions. @param caller the caller of the method @return Ok, or why the call did not start
   template <class ReqItem, class RepItem>
   link::Status Start(const link::BidiStreamCaller<ReqItem, RepItem>& caller) {
     Flight* self = this;

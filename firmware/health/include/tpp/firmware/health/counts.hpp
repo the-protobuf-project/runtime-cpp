@@ -29,13 +29,13 @@ inline constexpr std::uint32_t kCountsOffset = sizeof(RetainedBlock);
 /// The counters of the device since its last power on. On a chip with no retained block they start at zero at every Boot.
 class CountBook {
  public:
-  /// Counts this start. A power on, a reset pin or a damaged block starts from zero.
+  /// Counts this start. A power on, a reset pin or a damaged block starts from zero. @param info what Boot learned
   void boot(const BootInfo& info);
   /// Counts a lost session.
   void link_lost();
-  /// How many times the chip started for this reason.
+  /// How many times the chip started for this reason. @param reason the reset reason @return how many times the chip started for this reason
   std::uint16_t restarts(tpp_hw_reset reason) const { return counts_.restarts[static_cast<unsigned>(reason) & 7u]; }
-  /// How many sessions were lost.
+  /// How many sessions were lost. @return how many sessions were lost
   std::uint16_t link_losses() const { return counts_.link_losses; }
 
  private:

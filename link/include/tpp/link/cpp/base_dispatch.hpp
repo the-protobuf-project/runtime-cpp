@@ -10,7 +10,7 @@
 
 namespace tpp::link {
 
-/** The result to give the C core for a handler's Status: WouldBlock is a refusal for now, so it becomes Busy. */
+/** The result to give the C core for a handler's Status: WouldBlock is a refusal for now, so it becomes Busy. @param s the handler's status @return the C result: TPP_LINK_E_BUSY for WouldBlock, else the value of s */
 inline std::int32_t handler_result(Status s) { return s == Status::WouldBlock ? TPP_LINK_E_BUSY : s.value(); }
 
 /** The definition of LinkBase::on_message_c (documented in base.hpp). */

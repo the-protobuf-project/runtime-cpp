@@ -18,20 +18,20 @@ inline constexpr std::uint32_t kMaxEventRounds = 16;
 template <class T>
 class Unwatched {
  public:
-  /** Over t, which must outlive it. */
+  /** Over t, which must outlive it. @param t the transport */
   explicit Unwatched(T& t) : t_(t) {}
-  /** The facts of t. */
+  /** The facts of t. @return the facts of t */
   Facts facts() const { return t_.facts(); }
-  /** Sends one unit through t. */
+  /** Sends one unit through t. @param unit the payload bytes @return Status::Ok, or the error as above */
   Status send(std::span<const std::byte> unit) { return t_.send(unit); }
-  /** Receives one unit or chunk through t. */
+  /** Receives one unit or chunk through t. @param buf the buffer @return the bytes received, 0 when none waits, or the error */
   Result<std::size_t> receive(std::span<std::byte> buf) { return t_.receive(buf); }
 
  private:
   T& t_;  ///< The transport.
 };
 
-/** The next event: an UP kept for want of a nonce first, then the hook's. False for none now; an error of the hook is no event. */
+/** The next event: an UP kept for want of a nonce first, then the hook's. False for none now; an error of the hook is no event. @param c the C connection @param ev receives the event @return true and the event, false for none now */
 inline bool NextEvent(tpp_link_conn& c, tpp_link_conn_event& ev) {
   if (c.pending_unit != 0) {
     ev = {TPP_LINK_CONN_UP, c.pending_unit};
@@ -46,7 +46,7 @@ inline bool NextEvent(tpp_link_conn& c, tpp_link_conn_event& ev) {
  * the link untouched), then mtu_changed(unit), then up. DOWN: down. UNIT: mtu_changed. A kind that is none of these changes nothing. A unit size that the link refuses (0, or
  * above Limits::mtu: InvalidArgument, as tpp_link_set_mtu answers in the C step) is never ignored silently: the UP is consumed, up is not called, the link stays down, and the refusal
  * is in LinkBase::unit_status(), which Connection::status() returns; pump has no result to carry it, as it returns a time.
- */
+ @param c the C connection @param l the link @param ev the event @param now the time now, in ms @return true when the event was applied, false when an UP waits for a nonce */
 inline bool ApplyEvent(tpp_link_conn& c, LinkBase& l, const tpp_link_conn_event& ev, std::uint64_t now) {
   switch (ev.kind) {
     case TPP_LINK_CONN_UP: {
@@ -80,7 +80,7 @@ inline bool ApplyEvent(tpp_link_conn& c, LinkBase& l, const tpp_link_conn_event&
  * is followed by one more pump before the call returns, because the hook may have read its port into a hand-over that only a pump gives to the link (api.md
  * section 7.1). An UP without a nonce ends the call at once, the link untouched, and the result is now + kNonceRetryMs. Otherwise the result is the one of the
  * last pump: when to come back, now + 1 while a unit is held back.
- */
+ @param c the C connection @param l the link @param t the transport @param now the time now, in ms @return when to come back, in the caller's ms */
 template <class T>
 std::uint64_t PumpEvents(tpp_link_conn& c, LinkBase& l, T& t, std::uint64_t now) {
   Unwatched<T> io(t);

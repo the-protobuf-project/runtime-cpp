@@ -47,21 +47,21 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_udp_options) == 32, "udp options are 32 b
  * the peer, as a dial does), send to address (the peer, "a.b.c.d:port") and join it to a link in memory. The conn owns the socket.
  * OK; INVALID_ARGUMENT (null, address, option, bad configuration, memory not aligned); ABI_MISMATCH; BUFFER_TOO_SMALL (memory_len below
  * tpp_link_conn_memory_size); UNSUPPORTED; IO (the operating system refused: options->os_error gets errno). On any failure nothing stays open and conn is zeroed.
- */
+ @param conn receives the connection @param address the peer, host:port @param options the options @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_udp_connect(tpp_link_conn *conn, const char *address, const tpp_link_udp_options *options, const tpp_link_config *config, void *memory,
                              uint32_t memory_len);
 
 /**
  * As connect, over a socket the caller made: a connected, non-blocking datagram socket (else INVALID_ARGUMENT). The conn never closes it, and leaves its
  * flags and address as they were.
- */
+ @param conn receives the connection @param socket a connected non-blocking datagram socket @param options the options @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_udp_use(tpp_link_conn *conn, int socket, const tpp_link_udp_options *options, const tpp_link_config *config, void *memory,
                          uint32_t memory_len);
 
 /**
  * The transport half of the factories, for the C++ ones: fills the slot, the operations and the close of conn with the socket (address non-NULL: open and own
  * it; address NULL: borrow socket) and does not touch the link. The same results; on failure conn is as it was.
- */
+ @param conn the conn that tpp_link_conn_begin made @param address the peer to open a socket to, or NULL @param socket the socket to borrow when address is NULL @param options the options @return the transport half of the factories, for the C++ ones */
 int32_t tpp_link_udp_attach(tpp_link_conn *conn, const char *address, int socket, const tpp_link_udp_options *options);
 
 #ifdef __cplusplus

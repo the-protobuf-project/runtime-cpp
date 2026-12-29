@@ -28,7 +28,7 @@ extern "C" {
  * Reads the value of key into buffer. *len is the room in bytes before the call and the size of the value after it. NOT_FOUND when the key has no value;
  * BUFFER_TOO_SMALL when it does not fit (*len says its size, buffer is not written); IO when the store cannot be read; UNSUPPORTED when the chip has
  * none; INVALID_ARGUMENT for a NULL or a key outside 1 to TPP_HW_STORE_KEY_MAX.
- */
+ @param key the key @param buffer receives the value @param len the room in bytes before the call, the size of the value after it @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_hw_store_get(uint32_t key, void *buffer, uint32_t *len);
 
 /**
@@ -37,16 +37,16 @@ int32_t tpp_hw_store_get(uint32_t key, void *buffer, uint32_t *len);
  * the flash refuses; TOO_LARGE above TPP_HW_STORE_VALUE_MAX; UNSUPPORTED when the chip has none; INVALID_ARGUMENT for a NULL, a len of 0 or a bad key.
  * For a key from TPP_HW_STORE_APP_KEY on the store is full earlier: WOULD_BLOCK when the value would take the room that the library's own values need, so that an
  * application cannot make a claim impossible. A value that is there already may still be changed when it does not grow, also in a store that is too full already.
- */
+ @param key the key @param bytes the value @param len its length @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_hw_store_put(uint32_t key, const void *bytes, uint32_t len);
 
-/** Removes the value of key; 0 also when it had none. After a power loss in the middle the value is there or gone, never damaged. IO, UNSUPPORTED and INVALID_ARGUMENT as above. */
+/** Removes the value of key; 0 also when it had none. After a power loss in the middle the value is there or gone, never damaged. IO, UNSUPPORTED and INVALID_ARGUMENT as above. @param key the key @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_hw_store_erase(uint32_t key);
 
 /**
  * Finds the smallest key from first to last that has a value, good or not, also one that this program does not know: how a factory reset finds what an older firmware left.
  * 0 and *key; NOT_FOUND when none of them has one; IO, UNSUPPORTED and INVALID_ARGUMENT as above, the last one also when first is above last.
- */
+ @param first the first key to look at @param last the last key to look at @param key receives the key found @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_hw_store_next(uint32_t first, uint32_t last, uint32_t *key);
 
 #ifdef __cplusplus

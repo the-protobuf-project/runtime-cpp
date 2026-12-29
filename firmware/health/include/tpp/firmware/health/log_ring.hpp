@@ -33,20 +33,20 @@ class LogRing {
   static constexpr std::uint32_t kLines = 24;                 ///< Lines that are kept; a new one takes the place of the oldest.
   static constexpr std::uint32_t kLastSequence = 2147483647;  ///< The largest number of a line.
 
-  /// Keeps a line. text must live as long as the program (a string in the code), in ASCII. A line less important than the level is dropped and gets no number.
+  /// Keeps a line. text must live as long as the program (a string in the code), in ASCII. A line less important than the level is dropped and gets no number. @param level the level of the line @param text the line, a string that lives as long as the program
   void add(LogLevel level, const char* text) { put(LogEntry{0, text, 0, false, level}); }
-  /// The same with a number after the text ("pin refused" and 19 reads "pin refused 19").
+  /// The same with a number after the text ("pin refused" and 19 reads "pin refused 19"). @param level the level of the line @param text the line, a string that lives as long as the program @param value the number
   void add(LogLevel level, const char* text, std::int32_t value) { put(LogEntry{0, text, value, true, level}); }
-  /// Says how much is kept from now on.
+  /// Says how much is kept from now on. @param level the least level kept
   void set_level(LogLevel level) { level_ = level; }
-  /// How much is kept.
+  /// How much is kept. @return how much is kept
   LogLevel level() const { return level_; }
-  /// How many lines the ring holds.
+  /// How many lines the ring holds. @return how many lines the ring holds
   std::uint32_t size() const { return count_; }
   /// The first line that is newer than the line with this number, or null when there is none. 0, a number that was overwritten and a number from before a restart
-  /// give the oldest line.
+  /// give the oldest line. @param sequence the number of a line @return the first newer line, or null
   const LogEntry* after(std::uint32_t sequence) const;
-  /// Writes the line as text into out, cut to what fits, with an end mark. Returns its length.
+  /// Writes the line as text into out, cut to what fits, with an end mark. Returns its length. @param entry the line @param out receives the text @return the length of the text
   static std::size_t Print(const LogEntry& entry, std::span<char> out);
 
  private:

@@ -37,45 +37,45 @@ enum class ClaimResult : std::uint8_t {
 class Claim final : public ClaimGate {
  public:
   /// A claim whose flag is in store and which holding button gives up. hold_ms is the hold when the store has no other (set_hold_ms); one outside
-  /// kClaimHoldMinMs to kClaimHoldMaxMs becomes kClaimHoldMs. Both references must outlive the claim.
+  /// kClaimHoldMinMs to kClaimHoldMaxMs becomes kClaimHoldMs. Both references must outlive the claim. @param store the store of the flag @param button the button that gives the claim up @param hold_ms the hold time when the store has none
   constexpr Claim(Store& store, Button& button, std::uint32_t hold_ms = kClaimHoldMs)
       : store_(store), button_(button), default_hold_(HoldValid(hold_ms) ? hold_ms : kClaimHoldMs) {}
 
   /// A host claims the device. The flag is read again first: a device that turns out to have an owner keeps it (Already). Then the settings, the hold time and the remembered values are erased,
-  /// and then the flag is written. It is in the store before this returns Claimed, so a power loss later cannot lose it.
+  /// and then the flag is written. It is in the store before this returns Claimed, so a power loss later cannot lose it. @return what the claim did: Claimed, Already, or why it failed
   ClaimResult claim();
   /// The hold time now, in milliseconds: the stored setting, or the default when there is none or it is out of range. The store is read once, so a value that is damaged
-  /// is one failure and not one for each question.
+  /// is one failure and not one for each question. @return the hold time now, in milliseconds
   std::uint32_t hold_ms();
-  /// What the store had for the hold time. With retry true a store that failed is asked again.
+  /// What the store had for the hold time. With retry true a store that failed is asked again. @param retry true to ask a store that failed again @return what the store had for the hold time
   Found hold_found(bool retry);
-  /// How many times the store failed since the start (Store::failures), for the health reply.
+  /// How many times the store failed since the start (Store::failures), for the health reply. @return how many times the store failed since the start
   std::uint32_t failures() const { return store_.failures(); }
-  /// Keeps another hold time in the store; InvalidArgument outside the range, else what the store said.
+  /// Keeps another hold time in the store; InvalidArgument outside the range, else what the store said. @param ms the hold time, in ms @return Ok, InvalidArgument, or what the store said
   link::Status set_hold_ms(std::uint32_t ms);
-  /// True when the store has a hold time.
+  /// True when the store has a hold time. @return true when the store has a hold time
   bool hold_kept() const { return store_.holds(kKeyClaimHold); }
-  /// Forgets the stored hold time: the default of the build holds again. Ok, or what the store said.
+  /// Forgets the stored hold time: the default of the build holds again. Ok, or what the store said. @return Ok, or what the store said
   link::Status forget_hold_ms();
-  /// True when the device has an owner and the flag is in the store: only then the stored settings count and can be changed.
+  /// True when the device has an owner and the flag is in the store: only then the stored settings count and can be changed. @return true when the device has an owner and the flag is in the store
   bool kept() { return claimed() && kept_; }
   /// Calls hook(true) when the settings were erased and the claim could not be given up after that: the device runs on, with the defaults (settings.hpp); and
-  /// hook(false) when the settings in the store count from now on, and what was known of them does not.
+  /// hook(false) when the settings in the store count from now on, and what was known of them does not. @param hook the hook
   void on_wipe(const Hook<bool>& hook) { wiped_ = hook; }
 
   /// Calls hook when the remembered values changed owner (Remembered::follow): with true when those in the store count from now on, and with false when they do not. The
-  /// generated base sets it when the product has the message Remembered.
+  /// generated base sets it when the product has the message Remembered. @param hook the hook
   void on_remembered(const Hook<bool>& hook) { remembered_ = hook; }
 
-  bool claimed() override;                              ///< True when the device has an owner; the store is read once.
-  std::uint64_t look(std::uint64_t now) override;       ///< Reads a flag again that could not be read, after kOwnerLookMs and then ever more rarely. It counts no further failure.
-  bool locked() const override { return owner_ == Found::Newer && !claimed_; }  ///< True when a newer firmware wrote the flag.
-  Button& button() override { return button_; }         ///< The button.
-  void pressed(bool down, std::uint64_t now) override;  ///< Starts or ends a hold.
-  std::uint64_t due() const override { return due_; }   ///< When the hold ends.
+  bool claimed() override;                              ///< True when the device has an owner; the store is read once. @return true when the device has an owner
+  std::uint64_t look(std::uint64_t now) override;       ///< Reads a flag again that could not be read, after kOwnerLookMs and then ever more rarely. It counts no further failure. @param now the time now, in ms @return when to look again
+  bool locked() const override { return owner_ == Found::Newer && !claimed_; }  ///< True when a newer firmware wrote the flag. @return true when a newer firmware wrote the flag
+  Button& button() override { return button_; }         ///< The button. @return the button
+  void pressed(bool down, std::uint64_t now) override;  ///< Starts or ends a hold. @param down true when the button went down @param now the time now, in ms
+  std::uint64_t due() const override { return due_; }   ///< When the hold ends. @return when the hold ends
   /// The factory reset: erases the settings with their secrets, then every remembered value (keys 1000 to 1999, also of fields that this firmware has no more), then the hold
   /// time, then the flag. In this order a power loss leaves an owned device with default settings, and
-  /// never a device with no owner and the secrets of the last one. False when the store refused: the device keeps its owner. The other keys of an application (kFirstAppKey) stay.
+  /// never a device with no owner and the secrets of the last one. False when the store refused: the device keeps its owner. The other keys of an application (kFirstAppKey) stay. @return true when the owner is forgotten in the store, false when the store refused
   bool give_up() override;
 
  private:

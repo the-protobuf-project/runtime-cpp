@@ -48,16 +48,16 @@ typedef struct tpp_host_pump {
     tpp_host_pump_stats stats;  /**< what the pump did */
 } tpp_host_pump;
 
-/** Check and take the configuration; INVALID_ARGUMENT for a NULL, a missing operation or an empty buffer. */
+/** Check and take the configuration; INVALID_ARGUMENT for a NULL, a missing operation or an empty buffer. @param p the pump @param cfg the configuration @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pump_init(tpp_host_pump *p, const tpp_host_pump_config *cfg);
 
-/** One step at now_ms. Returns OK, or the first negative error met (the step still does the rest of its work). */
+/** One step at now_ms. Returns OK, or the first negative error met (the step still does the rest of its work). @param p the pump @param now_ms the time now, in ms @return TPP_LINK_OK, or the first error met */
 int32_t tpp_host_pump_step(tpp_host_pump *p, uint64_t now_ms);
 
-/** Length of the unit kept after a refusal (0: none); while it is non-zero the transport is full. */
+/** Length of the unit kept after a refusal (0: none); while it is non-zero the transport is full. @param p the pump @return the length of the kept unit, 0 when none */
 uint32_t tpp_host_pump_held(const tpp_host_pump *p);
 
-/** Copy the counters to out. */
+/** Copy the counters to out. @param p the pump @param out receives the counters */
 void tpp_host_pump_stats_get(const tpp_host_pump *p, tpp_host_pump_stats *out);
 
 #ifdef __cplusplus

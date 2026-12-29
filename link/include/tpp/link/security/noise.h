@@ -43,20 +43,20 @@ typedef struct tpp_link_noise {
 /**
  * h = SHA-256 of the protocol name (36 bytes is more than 32, so it is hashed, not padded), ck = h, then MixHash(prologue). It sets only h and ck: the other fields are
  * as the caller left them (zero for a new state), so that the link can put the pre-shared key in e before it starts (tpp_link_noise_psk reads it from there and wipes it).
- */
+ @param n the handshake state @param c the crypto interface @param prologue the prologue @param len its length @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_noise_start(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *prologue, uint32_t len);
 
-/** The token psk: MixKeyAndHash(psk) with the 32-byte pre-shared key. Both sides run it first. */
+/** The token psk: MixKeyAndHash(psk) with the 32-byte pre-shared key. Both sides run it first. @param n the handshake state @param c the crypto interface @param psk the 32-byte pre-shared key @return TPP_LINK_OK, or an error of the crypto interface */
 int32_t tpp_link_noise_psk(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t psk[32]);
 
 /**
  * A message as the writer: a key pair from the interface, out = e.public (32), then, when dh is not 0 (message 2), MixKey(DH(e, re)) (E_AUTH when X25519 rejects or gives
  * zeros), then EncryptAndHash(payload); *out_len = 48 + payload_len. After a failure the state is not to be used.
- */
+ @param n the handshake state @param c the crypto interface @param dh non-zero for message 2, with the DH @param payload the payload @param payload_len its length @param out receives the message @param cap the size of out @param out_len receives its length @return a message as the writer */
 int32_t tpp_link_noise_write(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
                              uint32_t *out_len);
 
-/** A message as the reader: reads re (32 bytes), then, when dh is not 0 (message 2), MixKey(DH(e, re)), then DecryptAndHash of the rest into payload (cap bytes); *payload_len is its length. E_AUTH when the tag fails. */
+/** A message as the reader: reads re (32 bytes), then, when dh is not 0 (message 2), MixKey(DH(e, re)), then DecryptAndHash of the rest into payload (cap bytes); *payload_len is its length. E_AUTH when the tag fails. @param n the handshake state @param c the crypto interface @param dh non-zero for message 2, with the DH @param in the message @param len its length @param payload receives the payload @param cap the size of payload @param payload_len receives its length @return a message as the reader */
 int32_t tpp_link_noise_read(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
                             uint32_t *payload_len);
 
@@ -87,13 +87,13 @@ static inline int32_t tpp_link_noise_read2(tpp_link_noise *n, const tpp_link_cry
 /**
  * Split: k1, k2 = HKDF(ck, empty, 2); the initiator sends with k1 and receives with k2, the responder the reverse. ck and k are wiped; h stays; e was wiped after the DH
  * and re is the peer's public value. k1 and k2 may be the fields e and re of n (the link does that), and they must then be the whole of them.
- */
+ @param n the handshake state @param c the crypto interface @param k1 receives the first key @param k2 receives the second key @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_noise_split(tpp_link_noise *n, const tpp_link_crypto *c, uint8_t k1[32], uint8_t k2[32]);
 
-/** Wipes the whole state (h included) through the interface. */
+/** Wipes the whole state (h included) through the interface. @param n the handshake state @param c the crypto interface */
 void tpp_link_noise_wipe(tpp_link_noise *n, const tpp_link_crypto *c);
 
-/** The ChaChaPoly nonce of Noise section 12.3 and spec.md section 3.7: 4 zero bytes, then the counter as 64 bits little-endian. */
+/** The ChaChaPoly nonce of Noise section 12.3 and spec.md section 3.7: 4 zero bytes, then the counter as 64 bits little-endian. @param counter the counter of the packet @param nonce receives the 12 bytes */
 void tpp_link_noise_nonce(uint64_t counter, uint8_t nonce[12]);
 
 #ifdef __cplusplus

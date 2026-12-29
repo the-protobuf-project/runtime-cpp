@@ -32,7 +32,7 @@ enum class Decision : std::uint8_t {
   Refused = TPP_UPDATES_DECISION_REFUSED,                  ///< A policy refusal; the reason says which.
 };
 
-/** True for the states that end an attempt. */
+/** True for the states that end an attempt. @param s the state @return true for the states that end an attempt */
 constexpr bool IsEnd(State s) { return s == State::Confirmed || s == State::RolledBack || s == State::Failed; }
 
 /** The version of an image. */
@@ -59,7 +59,7 @@ struct Config {
   std::uint32_t max_chunk = 192;                   ///< The largest chunk: a multiple of 16, 16 to 240.
   tpp_updates_confirm confirm = {};                ///< The settings of the confirm.
 
-  /** The same as the C configuration that tpp_updates_init takes. */
+  /** The same as the C configuration that tpp_updates_init takes. @return the C configuration */
   tpp_updates_config ToC() const {
     tpp_updates_config c = {};
     c.struct_size = sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION;

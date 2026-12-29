@@ -92,34 +92,34 @@ typedef struct tpp_link_mqtt_options {
     void *on_unknown_user;                    /**< passed to on_unknown */
 } tpp_link_mqtt_options;
 
-/** A device end: connects to the broker, subscribes to its to-device topic and makes the link. Errors as tpp_link_conn_begin, plus INVALID_ARGUMENT (the device_id, the prefix, a unit size below 20). */
+/** A device end: connects to the broker, subscribes to its to-device topic and makes the link. Errors as tpp_link_conn_begin, plus INVALID_ARGUMENT (the device_id, the prefix, a unit size below 20). @param conn receives the connection @param link the state of the link to the broker @param device_id the id of this device @param options the options @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return a device end */
 int32_t tpp_link_mqtt_device_connect(tpp_link_conn *conn, tpp_link_mqtt_link *link, const char *device_id, const tpp_link_mqtt_options *options, const tpp_link_config *config, void *memory, uint32_t memory_len);
 
-/** A device end over a client that the caller connected (options->connack is its CONNACK); the conn never connects again and never closes the client. */
+/** A device end over a client that the caller connected (options->connack is its CONNACK); the conn never connects again and never closes the client. @param conn receives the connection @param link the state of the link to the broker @param device_id the id of this device @param options the options @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return a device end over a client that the caller connected (options->connack is its CONNACK) */
 int32_t tpp_link_mqtt_device_use(tpp_link_conn *conn, tpp_link_mqtt_link *link, const char *device_id, const tpp_link_mqtt_options *options, const tpp_link_config *config, void *memory, uint32_t memory_len);
 
-/** The part of a device end that binds the transport in a conn that tpp_link_conn_begin made (C++ factories): the same checks and the same codes as device_connect and device_use (by options->connack), and the conn is left as it was on a failure. */
+/** The part of a device end that binds the transport in a conn that tpp_link_conn_begin made (C++ factories): the same checks and the same codes as device_connect and device_use (by options->connack), and the conn is left as it was on a failure. @param conn the conn that tpp_link_conn_begin made @param link the state of the link @param device_id the id of this device @param options the options @return the part of a device end that binds the transport in a conn that tpp_link_conn_begin made (C++ factories) */
 int32_t tpp_link_mqtt_device_attach(tpp_link_conn *conn, tpp_link_mqtt_link *link, const char *device_id, const tpp_link_mqtt_options *options);
 
-/** The part of a host link that binds the transport in a conn that tpp_link_conn_begin made: the codes of host_link. */
+/** The part of a host link that binds the transport in a conn that tpp_link_conn_begin made: the codes of host_link. @param conn the conn that tpp_link_conn_begin made @param link the state of the link @param net the connection of the host @param device_id the id of the device @return the part of a host link that binds the transport in a conn that tpp_link_conn_begin made */
 int32_t tpp_link_mqtt_host_attach(tpp_link_conn *conn, tpp_link_mqtt_link *link, tpp_link_mqtt_net *net, const char *device_id);
 
-/** Starts the connection of a host (options->net). With options->devices it subscribes to each device's from-device topic, without it to the wildcard. INVALID_ARGUMENT, UNSUPPORTED. */
+/** Starts the connection of a host (options->net). With options->devices it subscribes to each device's from-device topic, without it to the wildcard. INVALID_ARGUMENT, UNSUPPORTED. @param options the options, with the net @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_mqtt_host_start(const tpp_link_mqtt_options *options);
 
-/** The link of a host to one device (in its list when it has one); closing the conn ends this link and keeps the connection. INVALID_ARGUMENT, WOULD_BLOCK (the table is full), BAD_STATE (the device has a link). */
+/** The link of a host to one device (in its list when it has one); closing the conn ends this link and keeps the connection. INVALID_ARGUMENT, WOULD_BLOCK (the table is full), BAD_STATE (the device has a link). @param conn receives the connection @param link the state of the link @param net the connection of the host @param device_id the id of the device @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return the link of a host to one device (in its list when it has one) */
 int32_t tpp_link_mqtt_host_link(tpp_link_conn *conn, tpp_link_mqtt_link *link, tpp_link_mqtt_net *net, const char *device_id, const tpp_link_config *config, void *memory, uint32_t memory_len);
 
-/** One pass of the host's connection (the attempts, the events, the PUBACKs): the loop of a host calls it when the host has no link yet (a host without a list waits for the first unit of a device, which only this pass reads); the links pass it too, so it is harmless with them. */
+/** One pass of the host's connection (the attempts, the events, the PUBACKs): the loop of a host calls it when the host has no link yet (a host without a list waits for the first unit of a device, which only this pass reads); the links pass it too, so it is harmless with them. @param net the connection of the host */
 void tpp_link_mqtt_host_pump(tpp_link_mqtt_net *net);
 
-/** Sleeps until the port may have an event, the time of the next attempt, or until_ms (UINT64_MAX: for ever), as the wait of a conn does, for a host with no link; the code of the port. */
+/** Sleeps until the port may have an event, the time of the next attempt, or until_ms (UINT64_MAX: for ever), as the wait of a conn does, for a host with no link; the code of the port. @param net the connection of the host @param until_ms the time to wake at the latest, in ms @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_mqtt_host_wait(tpp_link_mqtt_net *net, uint64_t until_ms);
 
-/** Ends the connection of a host with a DISCONNECT of reason 0; its links go down and stay down. */
+/** Ends the connection of a host with a DISCONNECT of reason 0; its links go down and stay down. @param net the connection of the host */
 void tpp_link_mqtt_host_stop(tpp_link_mqtt_net *net);
 
-/** The counters of the connection of a conn made by this driver; NULL for another conn. */
+/** The counters of the connection of a conn made by this driver; NULL for another conn. @param conn the connection @return the counters, or NULL for a conn of another driver */
 const tpp_link_mqtt_stats *tpp_link_mqtt_stats_of(const tpp_link_conn *conn);
 
 #ifdef __cplusplus

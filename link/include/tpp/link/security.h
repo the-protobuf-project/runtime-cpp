@@ -98,10 +98,10 @@ typedef struct tpp_link_security_counters {
  * Makes this link a required side (spec.md section 10.2). Call it once, after tpp_link_init and before the first tpp_link_transport_up, while the state is CLOSED.
  * INVALID_ARGUMENT for a NULL link, struct, crypto member, key_for or scratch, a scratch_len that is too small or a key_id above 255; ABI_MISMATCH for a bad head; BAD_STATE when the link is not CLOSED or
  * is already required. The struct is copied (the crypto interface and the scratch buffer are not). Nothing is changed when it fails, and the link stays a side that is off.
- */
+ @param l the link @param cfg the security configuration @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_security_enable(tpp_link *l, const tpp_link_security *cfg);
 
-/** Reads the four counters of a build with security; UNSUPPORTED when the counters are built out; INVALID_ARGUMENT for NULL; ABI_MISMATCH for a bad head. */
+/** Reads the four counters of a build with security; UNSUPPORTED when the counters are built out; INVALID_ARGUMENT for NULL; ABI_MISMATCH for a bad head. @param l the link @param out receives the counters @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_get_security_counters(const tpp_link *l, tpp_link_security_counters *out);
 
 #ifdef __cplusplus

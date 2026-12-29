@@ -65,19 +65,19 @@ typedef struct tpp_updates_offer_facts {
     uint8_t reserved[3];                /**< zero */
 } tpp_updates_offer_facts;
 
-/** Reads the 108 bytes by the table of manifest.md section 1, whether or not the checks would accept them. INVALID_ARGUMENT when len is not 108 or a pointer is NULL. */
+/** Reads the 108 bytes by the table of manifest.md section 1, whether or not the checks would accept them. INVALID_ARGUMENT when len is not 108 or a pointer is NULL. @param body the body @param len its length, 108 @param out receives the manifest @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_manifest_read(const uint8_t *body, uint32_t len, tpp_updates_manifest *out);
-/** Writes m as the 108 bytes of the body (the inverse of tpp_updates_manifest_read for every field). INVALID_ARGUMENT for a NULL pointer. */
+/** Writes m as the 108 bytes of the body (the inverse of tpp_updates_manifest_read for every field). INVALID_ARGUMENT for a NULL pointer. @param m the manifest @param out receives the 108 bytes @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_manifest_write(const tpp_updates_manifest *m, uint8_t out[108]);
-/** Reads a version from 8 bytes: major, minor, revision (2 bytes) and build (4 bytes), little endian. */
+/** Reads a version from 8 bytes: major, minor, revision (2 bytes) and build (4 bytes), little endian. @param bytes the 8 bytes @return the version */
 tpp_updates_version tpp_updates_version_read(const uint8_t bytes[8]);
-/** Compares two versions field by field, major first: -1 when a is lower, 0 when equal, 1 when a is higher. */
+/** Compares two versions field by field, major first: -1 when a is lower, 0 when equal, 1 when a is higher. @param a one version @param b the other @return -1 when a is lower, 0 when equal, 1 when a is higher */
 int32_t tpp_updates_version_compare(const tpp_updates_version *a, const tpp_updates_version *b);
 
 /**
  * The checks of manifest.md section 3 in their order; the first that fails gives the reason. Returns a tpp_updates_reason: TPP_UPDATES_REASON_NONE means accepted.
  * out receives the reading of the body when step 2 passed (it is not touched before). The signature is checked only after steps 1 to 5, through crypto.
- */
+ @param facts what the device knows of itself @param crypto the crypto that checks the signature @param body the manifest body @param body_len its length @param key_id the key of the signature @param sig the signature @param sig_len its length @param out receives the reading of the body @return TPP_UPDATES_REASON_NONE when accepted, else the reason of the first check that failed */
 uint32_t tpp_updates_manifest_check(const tpp_updates_offer_facts *facts, const tpp_updates_crypto_ops *crypto, const uint8_t *body, uint32_t body_len,
                                     uint32_t key_id, const uint8_t *sig, uint32_t sig_len, tpp_updates_manifest *out);
 

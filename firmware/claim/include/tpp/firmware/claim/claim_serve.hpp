@@ -33,10 +33,10 @@ struct ClaimAnswer {
   const char* text = "";     ///< For a person, at most 24 bytes.
 };
 
-/// Runs a claim and gives the answer for the host.
+/// Runs a claim and gives the answer for the host. @param claim the claim @return the answer for the host
 ClaimAnswer AnswerClaim(Claim& claim);
 /// Serves the claim on conn. Without an owner the claim is taken and any other command is FailedPrecondition; later a claim is answered ALREADY_EXISTS and any
-/// other command is Unimplemented. In Safe it is the same, and the device stays in Safe after the claim. Ok, or why Link refused the handler. claim and runner must outlive the link.
+/// other command is Unimplemented. In Safe it is the same, and the device stays in Safe after the claim. Ok, or why Link refused the handler. claim and runner must outlive the link. @param conn the connection @param claim the claim @param runner the runner @return Ok, or why the method could not be served
 link::Status ServeClaim(const link::Connection& conn, Claim& claim, const Runner& runner);
 
 }  // namespace tpp::fw
@@ -44,14 +44,14 @@ link::Status ServeClaim(const link::Connection& conn, Claim& claim, const Runner
 /// Reads the head of a request; InvalidArgument for bytes that are not one member of the oneof.
 template <>
 struct tpp::link::CodecFor<tpp::fw::CommandHead> {
-  /// Reads the member's number and checks that its length is right; what is inside is not looked at (the claim has no fields).
+  /// Reads the member's number and checks that its length is right; what is inside is not looked at (the claim has no fields). @param in the bytes of the request @return the head, or the error
   static Result<tpp::fw::CommandHead> decode(std::span<const std::byte> in);
 };
 
 /// Writes a claim reply.
 template <>
 struct tpp::link::CodecFor<tpp::fw::ClaimAnswer> {
-  /// Writes the ExecuteCommandResponse with the member claim; BufferTooSmall when out is too small.
+  /// Writes the ExecuteCommandResponse with the member claim; BufferTooSmall when out is too small. @param v the answer @param out receives the bytes @return the size written, or the error
   static Result<std::size_t> encode(const tpp::fw::ClaimAnswer& v, std::span<std::byte> out);
 };
 

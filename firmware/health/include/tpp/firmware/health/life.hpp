@@ -20,14 +20,14 @@ enum class Life : std::uint8_t {
   Safe = 7,      ///< The crash loop: every output safe, the application and the parts not started, the link still answers.
 };
 
-/// The name of a state, for logs and tests ("Boot", "Check", "Unclaimed", "LinkWait", "Running", "LinkLost", "Safe"); "?" for a number that is no state.
+/// The name of a state, for logs and tests ("Boot", "Check", "Unclaimed", "LinkWait", "Running", "LinkLost", "Safe"); "?" for a number that is no state. @param state the state @return the name, or "?"
 const char* LifeName(Life state);
 
-/// True in the states in which the application runs: from started() on, with a link or without one.
+/// True in the states in which the application runs: from started() on, with a link or without one. @param state the state @return true in the states in which the application runs
 constexpr bool AppRuns(Life state) { return state == Life::LinkWait || state == Life::Running || state == Life::LinkLost; }
 
 /// True when the design has a move from one state to another: Boot to Check or Safe, Check to Unclaimed, LinkWait or Safe, Unclaimed to LinkWait, LinkWait to Running, Running to LinkLost,
-/// LinkLost to Running, and from every state to Boot (a restart). Nothing else, and no move to the same state.
+/// LinkLost to Running, and from every state to Boot (a restart). Nothing else, and no move to the same state. @param from the state now @param to the state to move to @return true when the design has that move
 bool CanMove(Life from, Life to);
 
 /// One move that was made.
@@ -41,13 +41,13 @@ class LifeMachine {
  public:
   static constexpr std::size_t kHistory = 16;  ///< Moves that are kept.
 
-  /// The state now; Boot before the first move.
+  /// The state now; Boot before the first move. @return the state now
   Life state() const { return state_; }
-  /// Moves to another state: Ok, or BadState when CanMove says no (the state stays).
+  /// Moves to another state: Ok, or BadState when CanMove says no (the state stays). @param to the state to move to @return Ok, or BadState when CanMove says no
   link::Status move(Life to);
-  /// How many moves were made since the machine was made, also those past kHistory.
+  /// How many moves were made since the machine was made, also those past kHistory. @return how many moves were made since the machine was made, also those past kHistory
   std::uint32_t moves() const { return count_; }
-  /// The i-th move from the start (i below moves() and at most kHistory from the last one); a zero Move for any other i.
+  /// The i-th move from the start (i below moves() and at most kHistory from the last one); a zero Move for any other i. @param i the number of the move from the start @return the move, or a zero Move
   Move move_at(std::uint32_t i) const;
 
  private:

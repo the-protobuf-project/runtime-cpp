@@ -9,7 +9,7 @@
 
 namespace tpp::link {
 
-/** The header (struct_size, abi_version) of a C struct of the caller. */
+/** The header (struct_size, abi_version) of a C struct of the caller. @return the header (struct_size, abi_version) of a C struct of the caller */
 template <class S>
 inline S c_head() {
   S s{};

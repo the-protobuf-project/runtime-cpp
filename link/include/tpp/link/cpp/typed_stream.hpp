@@ -11,7 +11,7 @@
 
 namespace tpp::link {
 
-/** Runs f(v) or f(v, out) and gives its Status; a callable that returns nothing answers Ok. */
+/** Runs f(v) or f(v, out) and gives its Status; a callable that returns nothing answers Ok. @param f the callable @param a its arguments: the value, and the reply when it has one @return the status f gives, or Ok when it gives nothing */
 template <class F, class... A>
 Status run_stream(const F& f, A&&... a) {
   if constexpr (std::is_void_v<std::invoke_result_t<const F&, A&...>>) {
@@ -25,7 +25,7 @@ Status run_stream(const F& f, A&&... a) {
 /**
  * The thunk of the handler of a served streaming method: fills an Incoming<T> from the step (decoding the item of Step::Item, and the request of
  * Step::Start when StartCarries), then runs f(Incoming<T>&, Out). The REQUEST of a method with a request stream has no payload (a payload is InvalidArgument).
- */
+ @param l the link @param c the closure of the handler @param in the step of the call @return Status::Ok, or the error as above */
 template <class T, class Out, class F, bool StartCarries>
 Status serve_stream_thunk(LinkBase& l, const Closure& c, const In& in) {
   Result<T> d(Status::InvalidArgument);
@@ -43,7 +43,7 @@ Status serve_stream_thunk(LinkBase& l, const Closure& c, const In& in) {
   return s;
 }
 
-/** The thunk of the handler of the reply items of an issued call: decode, then run f(Incoming<Item>&). */
+/** The thunk of the handler of the reply items of an issued call: decode, then run f(Incoming<Item>&). @param c the closure of the handler @param in the item @return Status::Ok, or the error as above */
 template <class Item, class F>
 Status caller_item_thunk(LinkBase&, const Closure& c, const In& in) {
   Result<Item> d = CodecFor<Item>::decode(in.payload);

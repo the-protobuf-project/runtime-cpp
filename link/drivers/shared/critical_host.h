@@ -21,7 +21,7 @@ typedef struct tpp_link_critical_stats {
     uint32_t violations; /**< leaves with no enter, or with a token that is not the one of the latest enter of the thread */
 } tpp_link_critical_stats;
 
-/** Copies the counters into out. Call it when no other thread is inside a section. */
+/** Copies the counters into out. Call it when no other thread is inside a section. @param out receives the counters */
 void tpp_link_critical_host_stats(tpp_link_critical_stats *out);
 
 /** Sets every counter to zero. Call it when no thread is inside a section. */

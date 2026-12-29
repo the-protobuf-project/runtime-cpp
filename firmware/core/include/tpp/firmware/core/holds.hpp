@@ -19,7 +19,7 @@ class Holds {
  public:
   static constexpr std::size_t kMax = 8;  ///< Parts that it can watch: Runner::kMaxParts.
   /// Looks at every part at time now: a new write starts the hold time of its part again, and a part whose time is over goes to its safe level. The parts are always the
-  /// same ones in the same order. Returns when to look again (UINT64_MAX: only after a write). The runner calls it before the alarms and again after the link was pumped.
+  /// same ones in the same order. Returns when to look again (UINT64_MAX: only after a write). The runner calls it before the alarms and again after the link was pumped. @param parts the parts @param now the time now, in ms @return when to look again
   std::uint64_t serve(std::span<Part* const> parts, std::uint64_t now);
 
  private:

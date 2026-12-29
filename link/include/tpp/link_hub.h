@@ -92,7 +92,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_table) == 40 && sizeof(tpp_link_hub) == 2
  * Stores the application's own event hook: the hub calls fn(user, e) last, after the services, once for every event of the core (session events and call events,
  * also those no service owns), so the application keeps its events although the config's on_event is the hub's. Before tpp_link_hub_fill. Refuses a NULL hub or
  * fn, a frozen hub and a hook that is already stored.
- */
+ @param hub the hub @param fn the hook, or NULL @param user passed to fn @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_hub_on_event(tpp_link_hub *hub, void (*fn)(void *user, const tpp_link_event *e), void *user);
 
 /**
@@ -100,7 +100,7 @@ int32_t tpp_link_hub_on_event(tpp_link_hub *hub, void (*fn)(void *user, const tp
  * table, stream_window_needed its own need (0 when it has no streaming member). The order of the calls does not matter: an id belongs to one service. The first service fixes
  * the table; the hub keeps its address, so the table must outlive the link. Refuses a NULL argument, a node that is already attached (here or to another hub), a frozen hub,
  * a table whose struct_size is too small, and a table of other numbers than the first service's (names_count, names_digest or schema_digest differ).
- */
+ @param hub the hub @param node the node of the service, kept by the hub @param table the name table of the service @param ops the service's handlers @param stream_window_needed the stream window the service needs, 0 for none @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_hub_attach(tpp_link_hub *hub, tpp_link_hub_node *node, const tpp_link_table *table, const tpp_link_hub_ops *ops, uint32_t stream_window_needed);
 
 /**
@@ -109,10 +109,10 @@ int32_t tpp_link_hub_attach(tpp_link_hub *hub, tpp_link_hub_node *node, const tp
  * max_message, the limits: the table says what they need). In a build without streaming on_item, on_ritem and the window are left alone. May run again, also on another config,
  * and writes the same numbers. Refuses, with cfg untouched, a NULL hub or cfg, a hub with no service, and a cfg that already has on_message, on_request, on_item, on_ritem, on_event
  * or user. TPP_LINK_E_ABI_MISMATCH, also with cfg untouched: a cfg of another major version, or whose struct_size does not cover the fields the hub writes.
- */
+ @param hub the hub @param cfg the configuration to fill @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_hub_fill(tpp_link_hub *hub, tpp_link_config *cfg);
 
-/** Runs the poll of every service, always all of them, in the order of attach. Returns 1 when any of them returned non-zero (it consumed or retried: step the link again), else 0; 0 for a NULL hub. */
+/** Runs the poll of every service, always all of them, in the order of attach. Returns 1 when any of them returned non-zero (it consumed or retried: step the link again), else 0; 0 for a NULL hub. @param hub the hub @param now_ms the time now, in ms @return 1 when a service did some work, else 0 */
 int32_t tpp_link_hub_poll(tpp_link_hub *hub, uint64_t now_ms);
 
 #ifdef __cplusplus

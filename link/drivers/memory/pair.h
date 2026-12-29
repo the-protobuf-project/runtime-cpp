@@ -42,19 +42,19 @@ typedef struct tpp_host_pair {
     tpp_host_pair_end end[2];  /**< the two ends */
 } tpp_host_pair;
 
-/** Set up both queues and ends. INVALID_ARGUMENT (bad facts or NULL) or BUFFER_TOO_SMALL (memory holds no unit). */
+/** Set up both queues and ends. INVALID_ARGUMENT (bad facts or NULL) or BUFFER_TOO_SMALL (memory holds no unit). @param p the pair @param cfg the configuration @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pair_init(tpp_host_pair *p, const tpp_host_pair_config *cfg);
 
-/** Change the facts of both ends later (a larger mtu agreed, say); mtu must stay within the unit_max of init. */
+/** Change the facts of both ends later (a larger mtu agreed, say); mtu must stay within the unit_max of init. @param p the pair @param mtu the unit size, within unit_max @param flags the TPP_LINK_T_* facts @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pair_set_facts(tpp_host_pair *p, uint32_t mtu, uint32_t flags);
 
-/** Fill out with the operations of end 0 or 1 (user = that end, mtu and flags = the facts now). */
+/** Fill out with the operations of end 0 or 1 (user = that end, mtu and flags = the facts now). @param p the pair @param end the end, 0 or 1 @param out receives the operations @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pair_ops(tpp_host_pair *p, uint32_t end, tpp_link_transport_ops *out);
 
-/** Close one end for good: its send and receive (and tpp_host_pair_ops) then answer BAD_STATE; the other end can still send into the queue. Harmless twice. */
+/** Close one end for good: its send and receive (and tpp_host_pair_ops) then answer BAD_STATE; the other end can still send into the queue. Harmless twice. @param p the pair @param end the end, 0 or 1 */
 void tpp_host_pair_close(tpp_host_pair *p, uint32_t end);
 
-/** Units waiting to be received at end 0 or 1 (a partly read one counts). */
+/** Units waiting to be received at end 0 or 1 (a partly read one counts). @param p the pair @param end the end, 0 or 1 @return units waiting to be received at end 0 or 1 (a partly read one counts) */
 uint32_t tpp_host_pair_queued(const tpp_host_pair *p, uint32_t end);
 
 #ifdef __cplusplus

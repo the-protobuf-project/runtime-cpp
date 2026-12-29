@@ -16,13 +16,13 @@ inline constexpr std::uint32_t kListenerRecord = 0x40000000u;
 /// What the runner tells one service of the library (Runner::listen). Every call comes on the runner's task, in every life state, Safe too.
 class RunnerListener {
  public:
-  /// A record with the bit kListenerRecord was posted.
+  /// A record with the bit kListenerRecord was posted. @param record the record
   virtual void record(const Record& record) = 0;
-  /// The Connection raised an event; the life of the device has moved already.
+  /// The Connection raised an event; the life of the device has moved already. @param event the event
   virtual void link_event(const link::Event& event) = 0;
-  /// One round, after the posted records and the alarms and before the link is pumped: does what is due at now.
+  /// One round, after the posted records and the alarms and before the link is pumped: does what is due at now. @param now the time now, in ms
   virtual void round(std::uint64_t now) = 0;
-  /// When round must run again (UINT64_MAX: only after something from outside). Asked after the pump, so it sees what a handler has just asked for.
+  /// When round must run again (UINT64_MAX: only after something from outside). Asked after the pump, so it sees what a handler has just asked for. @return when round must run again
   virtual std::uint64_t next() const = 0;
   /// The device restarts now, whoever asked for it: puts what the service itself drives at its safe level.
   virtual void stopping() = 0;

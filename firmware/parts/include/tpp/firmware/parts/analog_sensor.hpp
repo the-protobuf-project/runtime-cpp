@@ -13,19 +13,19 @@ namespace tpp::fw {
 /// One ADC pin, read on demand. A pin with no ADC is refused when the project is built (the pin table of the board); the hw refuses it too, and then start() fails.
 class AnalogSensor final : public Part {
  public:
-  /// A sensor on the pin of wire (role Sensor). The wire's levels and safe value mean nothing to a sensor.
+  /// A sensor on the pin of wire (role Sensor). The wire's levels and safe value mean nothing to a sensor. @param wire the wiring of the part
   constexpr explicit AnalogSensor(const Wire& wire) : pin_(wire.pin) {}
-  /// Reads once, to prove that the pin has an ADC; 0 or a negative Link code. A part that fails is faulty and the device goes on.
+  /// Reads once, to prove that the pin has an ADC; 0 or a negative Link code. A part that fails is faulty and the device goes on. @return TPP_LINK_OK, or an error code as above
   int32_t start() override;
-  /// Reads the voltage now into mv, in millivolts; 0 or the code of the hw. A refusal leaves mv and the last good reading as they were and makes valid() false.
+  /// Reads the voltage now into mv, in millivolts; 0 or the code of the hw. A refusal leaves mv and the last good reading as they were and makes valid() false. @param mv receives the voltage, in millivolts @return 0, or the code of the hw
   int32_t read(std::uint32_t& mv);
-  /// The last good reading, in millivolts (0 before the first).
+  /// The last good reading, in millivolts (0 before the first). @return the last good reading, in millivolts (0 before the first)
   std::uint32_t last_mv() const { return mv_; }
-  /// True when the last read worked.
+  /// True when the last read worked. @return true when the last read worked
   bool valid() const { return valid_; }
-  /// The result of the last hw call of this part: 0 or a negative Link code.
+  /// The result of the last hw call of this part: 0 or a negative Link code. @return 0, or a negative Link code
   int32_t status() const { return last_; }
-  /// The pin, for the tests and for the wiring table.
+  /// The pin, for the tests and for the wiring table. @return the pin
   std::uint32_t pin() const { return pin_; }
 
  private:

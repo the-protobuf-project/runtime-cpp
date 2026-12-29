@@ -54,22 +54,22 @@ class DeviceService final : private RunnerListener {
     bool settings;  ///< The program has settings.
   };
 
-  /// A service of the device that info describes; what info points to must outlive it.
+  /// A service of the device that info describes; what info points to must outlive it. @param info the facts of the device, which must outlive the service
   explicit DeviceService(const DeviceInfo& info);
   DeviceService(const DeviceService&) = delete;             ///< Not copyable: the runner and Link hold its address.
   DeviceService& operator=(const DeviceService&) = delete;  ///< Not assignable.
-  /// Serves ExecuteCommand over conn and listens to runner. After Runner::boot or before it, and before Runner::start. Ok, or why Link refused the service.
+  /// Serves ExecuteCommand over conn and listens to runner. After Runner::boot or before it, and before Runner::start. Ok, or why Link refused the service. @param conn the connection @param runner the runner @param reach how the device is reached @return Ok, or why Link refused the service
   link::Status bind(link::Connection conn, Runner& runner, Reach reach);
   /// Answers the command claim with claim; while the device has no owner, in Safe too, every other command gets FAILED_PRECONDITION
   /// (when a newer firmware wrote the owner, describe, supported, health and log_read are answered too). Without it claim is "not supported here".
-  /// Before Runner::start; claim must outlive the service. The runner needs Runner::claim_by as well.
+  /// Before Runner::start; claim must outlive the service. The runner needs Runner::claim_by as well. @param claim the claim, which must outlive the service
   void claim_by(Claim& claim) {
     claim_ = &claim;
     take_claim_ = &AnswerClaim;  // named only here, so that a device with no claim links neither the claim nor the store
   }
-  /// Answers the setting commands with settings, which must outlive the service. Without it they are "not supported here". Before Runner::start.
+  /// Answers the setting commands with settings, which must outlive the service. Without it they are "not supported here". Before Runner::start. @param settings the settings, which must outlive the service
   void settings_by(SettingsGate& settings) { settings_ = &settings; }
-  /// How many commands the radio rule has refused since the start.
+  /// How many commands the radio rule has refused since the start. @return how many commands the radio rule has refused since the start
   std::uint32_t refusals() const { return refusals_; }
 
   LogRing log;  ///< The log of the device. The application may write to it too, on the runner's task.

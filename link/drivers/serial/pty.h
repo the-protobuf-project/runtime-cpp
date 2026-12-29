@@ -44,37 +44,37 @@ typedef struct tpp_host_pty {
     int last_errno;  /**< the error number of the last real failure (tpp_uart_error), 0 when none */
 } tpp_host_pty;
 
-/** Reset p and take the configuration; the line is closed until a function below opens it. INVALID_ARGUMENT for a NULL, a missing tx buffer or an mtu below 20. */
+/** Reset p and take the configuration; the line is closed until a function below opens it. INVALID_ARGUMENT for a NULL, a missing tx buffer or an mtu below 20. @param p the pty @param cfg the configuration @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pty_init(tpp_host_pty *p, const tpp_host_pty_config *cfg);
 
-/** Use a line the caller opened (the handle that tpp_uart_adopt takes), which close leaves open. INVALID_ARGUMENT for a bad configuration or a handle the port refuses. */
+/** Use a line the caller opened (the handle that tpp_uart_adopt takes), which close leaves open. INVALID_ARGUMENT for a bad configuration or a handle the port refuses. @param p the pty @param cfg the configuration @param handle the handle of the open line @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pty_use(tpp_host_pty *p, const tpp_host_pty_config *cfg, int handle);
 
-/** Sleep until bytes may be readable, or until_ms of tpp_os_now_ms() (UINT64_MAX: for ever), or a wake (tpp_host_pty_wake): the wait of the UART. OK, also when early; BAD_STATE when closed or the wait failed. */
+/** Sleep until bytes may be readable, or until_ms of tpp_os_now_ms() (UINT64_MAX: for ever), or a wake (tpp_host_pty_wake): the wait of the UART. OK, also when early; BAD_STATE when closed or the wait failed. @param p the pty @param until_ms the time to wake at the latest, in ms of tpp_os_now_ms @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pty_wait(tpp_host_pty *p, uint64_t until_ms);
 
-/** Gives the line the application's signal for a wake (tpp_uart_set_wake), or none: NULL. After open or use, before the first wait. */
+/** Gives the line the application's signal for a wake (tpp_uart_set_wake), or none: NULL. After open or use, before the first wait. @param p the pty @param wake the application's signal, or NULL */
 void tpp_host_pty_set_wake(tpp_host_pty *p, tpp_os_signal *wake);
 
-/** Ends a tpp_host_pty_wait that sleeps, or the next one (tpp_uart_wake): any task and any interrupt handler. OK; UNSUPPORTED without a signal; INVALID_ARGUMENT (NULL); BAD_STATE (closed). */
+/** Ends a tpp_host_pty_wait that sleeps, or the next one (tpp_uart_wake): any task and any interrupt handler. OK; UNSUPPORTED without a signal; INVALID_ARGUMENT (NULL); BAD_STATE (closed). @param p the pty @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pty_wake(tpp_host_pty *p);
 
-/** Create a pty (the termios port only), make it raw, and copy the slave device path into name (name_cap bytes, NUL included). */
+/** Create a pty (the termios port only), make it raw, and copy the slave device path into name (name_cap bytes, NUL included). @param p the pty @param cfg the configuration @param name receives the path of the slave device @param name_cap its size, NUL included @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pty_open_master(tpp_host_pty *p, const tpp_host_pty_config *cfg, char *name, uint32_t name_cap);
 
-/** Open a UART by name (the path of a master's slave or a real serial port on a computer) raw and non-blocking; the line owns it. BAD_STATE when the port refuses (last_errno). */
+/** Open a UART by name (the path of a master's slave or a real serial port on a computer) raw and non-blocking; the line owns it. BAD_STATE when the port refuses (last_errno). @param p the pty @param cfg the configuration @param path the path of the UART @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pty_open_device(tpp_host_pty *p, const tpp_host_pty_config *cfg, const char *path);
 
-/** Write what the line takes of the accepted bytes. OK even when some remain (see tpp_host_pty_pending). */
+/** Write what the line takes of the accepted bytes. OK even when some remain (see tpp_host_pty_pending). @param p the pty @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pty_flush(tpp_host_pty *p);
 
-/** Bytes accepted by send and not yet written to the line. */
+/** Bytes accepted by send and not yet written to the line. @param p the pty @return bytes accepted by send and not yet written to the line */
 uint32_t tpp_host_pty_pending(const tpp_host_pty *p);
 
-/** Close what the line opened (nothing of a line that use was given; safe to call twice). Bytes still pending are lost. */
+/** Close what the line opened (nothing of a line that use was given; safe to call twice). Bytes still pending are lost. @param p the pty */
 void tpp_host_pty_close(tpp_host_pty *p);
 
-/** Fill out with send, receive and the facts (user = p). BAD_STATE when not open. */
+/** Fill out with send, receive and the facts (user = p). BAD_STATE when not open. @param p the pty @param out receives the operations @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_host_pty_ops(tpp_host_pty *p, tpp_link_transport_ops *out);
 
 #ifdef __cplusplus

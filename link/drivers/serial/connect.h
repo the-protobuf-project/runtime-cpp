@@ -40,15 +40,15 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_serial_options) == 28, "serial options ar
  * Open the tty device at path, raw and non-blocking, and join it to a link in memory. The conn owns the descriptor.
  * OK; INVALID_ARGUMENT (null, bad configuration, memory not aligned); ABI_MISMATCH; BUFFER_TOO_SMALL; UNSUPPORTED; IO (the device cannot be opened or
  * set up: options->os_error gets errno). On any failure nothing stays open and conn is zeroed.
- */
+ @param conn receives the connection @param path the path of the tty device @param options the options @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_serial_connect(tpp_link_conn *conn, const char *path, const tpp_link_serial_options *options, const tpp_link_config *config, void *memory,
                                 uint32_t memory_len);
 
-/** As connect, over an open non-blocking tty descriptor of the caller's (else INVALID_ARGUMENT). The conn never closes it. */
+/** As connect, over an open non-blocking tty descriptor of the caller's (else INVALID_ARGUMENT). The conn never closes it. @param conn receives the connection @param fd an open non-blocking tty descriptor @param options the options @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_serial_use(tpp_link_conn *conn, int fd, const tpp_link_serial_options *options, const tpp_link_config *config, void *memory,
                             uint32_t memory_len);
 
-/** The transport half of the factories, for the C++ ones (see tpp_link_udp_attach): path non-NULL opens and owns, else fd is borrowed. conn->line must be set. */
+/** The transport half of the factories, for the C++ ones (see tpp_link_udp_attach): path non-NULL opens and owns, else fd is borrowed. conn->line must be set. @param conn the conn that tpp_link_conn_begin made @param path the path to open, or NULL @param fd the descriptor to borrow when path is NULL @param options the options @return the transport half of the factories, for the C++ ones (see tpp_link_udp_attach) */
 int32_t tpp_link_serial_attach(tpp_link_conn *conn, const char *path, int fd, const tpp_link_serial_options *options);
 
 #ifdef __cplusplus

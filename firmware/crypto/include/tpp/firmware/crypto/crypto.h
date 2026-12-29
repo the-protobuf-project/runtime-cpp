@@ -14,7 +14,7 @@ extern "C" {
 /**
  * The crypto interface for Link: always the same struct, which lives for ever. NULL when the library could not start; Link then refuses to build the link.
  * Its keypair refuses while nothing feeds the random generator of the chip, so a handshake fails instead of using a key that could be guessed.
- */
+ @return the crypto interface, or NULL when the library could not start */
 const tpp_link_crypto *tpp_fw_crypto(void);
 
 /** The key of this device, 32 bytes. The build makes this variable from the project's file link-key.local (firmware/crypto/encryption.cmake). */

@@ -15,7 +15,7 @@ namespace tpp::link::detail {
  * when it is not null. The link gets config.nonce as it is, or fallback, the default of the driver (a driver gives BoardNonce of link/drivers/shared/board_nonce.hpp: the board's source, or null), when
  * that is null; with neither, nothing is made up: LinkBase::pump starts no handshake (nonce_status() is InvalidArgument) and neither does the events hook of
  * Connection::pump, which keeps the UP. On any failure the transport is closed again and the storage is empty.
- */
+ @param storage the caller memory the object is built in @param config the configuration @param fallback the driver's nonce source @param required the TPP_LINK_T_* facts the link needs @param missing receives the facts that are missing, or null @return the connection, or the error as above */
 template <Limits L>
 Result<Connection> Adopt(Storage<L>& storage, const Config& config, std::uint32_t (*fallback)(), std::uint32_t required, std::uint32_t* missing) {
   const tpp_link_transport_ops& ops = storage.conn().ops;
@@ -44,7 +44,7 @@ Result<Connection> Adopt(Storage<L>& storage, const Config& config, std::uint32_
 /**
  * A factory: refuses a storage that is in use (BadState), lets attach(conn) bind the transport of the driver (it returns a TPP_LINK_* code and leaves the conn as
  * it was when it fails), then does Adopt with fallback. *missing (when not null) is zero unless Unsupported names the bits.
- */
+ @param storage the caller memory the object is built in @param config the configuration @param fallback the driver's nonce source @param require the TPP_LINK_T_* facts the link needs @param missing receives the facts that are missing, or null @param attach binds the transport of the driver in the conn @return the connection, or the error as above */
 template <Limits L, class Attach>
 Result<Connection> Make(Storage<L>& storage, const Config& config, std::uint32_t (*fallback)(), std::uint32_t require, std::uint32_t* missing, Attach attach) {
   if (missing != nullptr) *missing = 0;

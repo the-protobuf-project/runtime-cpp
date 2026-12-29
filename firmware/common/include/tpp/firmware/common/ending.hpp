@@ -10,7 +10,7 @@ namespace tpp::fw {
 struct Ending {
   std::uint8_t code = 0;   ///< 0 is OK.
   const char* text = "";   ///< Why not, a constant of the program.
-  /// True when the command did its job.
+  /// True when the command did its job. @return true when the command did its job
   constexpr bool ok() const { return code == 0; }
 };
 

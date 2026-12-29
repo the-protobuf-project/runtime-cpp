@@ -107,7 +107,7 @@ typedef struct tpp_updates_run {
     uint64_t (*wall_ms)(void *user);    /**< NULL, or the wall clock in UTC milliseconds for the times of the record (the clock of the io otherwise) */
 } tpp_updates_run;
 
-/** Runs the procedure until the attempt has an outcome (rec->outcome, not NONE). OK; INVALID_ARGUMENT for a bad run. Blocks, stepping the io of the host. */
+/** Runs the procedure until the attempt has an outcome (rec->outcome, not NONE). OK; INVALID_ARGUMENT for a bad run. Blocks, stepping the io of the host. @param h the host @param run the run @param rec receives the record of the attempt @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_host_run(tpp_updates_host *h, const tpp_updates_run *run, tpp_updates_attempt *rec);
 
 #ifdef __cplusplus

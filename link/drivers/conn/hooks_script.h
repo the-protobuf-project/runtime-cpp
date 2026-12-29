@@ -37,26 +37,26 @@ struct Script {
   /** @{ */ std::int32_t wait_result = TPP_LINK_OK, event_error = 0;  /**< What wait answers; an error that events answers (0: none). */ /** @} */
   std::int32_t wake_result = TPP_LINK_OK;                   ///< What wake answers.
   /** @{ */ std::uint32_t nonce_value = 1000, nonce_calls = 0;        /**< The source gives nonce_value + the number of calls so far, or 0 while nonce_value is 0. */ /** @} */
-  /// Queues an event.
+  /// Queues an event. @param kind the TPP_LINK_CONN_EV_* kind @param unit the unit size of an UP
   void Event(std::uint32_t kind, std::uint32_t unit = 0) { queue.push_back({true, {kind, unit}, {}}); }
-  /// Queues a received unit.
+  /// Queues a received unit. @param u the unit
   void Rx(const Unit& u) { queue.push_back({false, {}, u}); }
 };
 
-/// The script in the slot of a conn (the state that the hooks are given).
+/// The script in the slot of a conn (the state that the hooks are given). @param state the slot of the conn @return the script in the slot of a conn (the state that the hooks are given)
 inline Script& Of(void* state) {
   Script* s;
   std::memcpy(&s, state, sizeof s);
   return *s;
 }
 
-/// The send of the transport: records the unit.
+/// The send of the transport: records the unit. @param user the script @param unit the unit @param len the bytes at unit @return TPP_LINK_OK
 inline std::int32_t Send(void* user, const std::uint8_t* unit, std::uint32_t len) {
   static_cast<Script*>(user)->sent.emplace_back(unit, unit + len);
   return TPP_LINK_OK;
 }
 
-/// The receive of the transport: the unit first in line, or none while an event is.
+/// The receive of the transport: the unit first in line, or none while an event is. @param user the script @param buf receives the unit @param cap the size of buf @param len receives its length @return TPP_LINK_OK
 inline std::int32_t Receive(void* user, std::uint8_t* buf, std::uint32_t cap, std::uint32_t* len) {
   Script& s = *static_cast<Script*>(user);
   *len = 0;
@@ -69,7 +69,7 @@ inline std::int32_t Receive(void* user, std::uint8_t* buf, std::uint32_t cap, st
   return TPP_LINK_OK;
 }
 
-/// The events hook: the event first in line, none while a unit is.
+/// The events hook: the event first in line, none while a unit is. @param state the slot of the conn @param event receives the event @return 1 and the event, or 0 for none now
 inline std::int32_t Events(void* state, tpp_link_conn_event* event) {
   Script& s = Of(state);
   ++s.event_calls;
@@ -81,7 +81,7 @@ inline std::int32_t Events(void* state, tpp_link_conn_event* event) {
   return 1;
 }
 
-/// The wait hook: records the time and answers wait_result.
+/// The wait hook: records the time and answers wait_result. @param state the slot of the conn @param until_ms the time to wake at the latest @return wait_result
 inline std::int32_t Wait(void* state, std::uint64_t until_ms) {
   Script& s = Of(state);
   ++s.wait_calls;
@@ -89,14 +89,14 @@ inline std::int32_t Wait(void* state, std::uint64_t until_ms) {
   return s.wait_result;
 }
 
-/// The wake hook: counts the call and answers wake_result.
+/// The wake hook: counts the call and answers wake_result. @param state the slot of the conn @return wake_result
 inline std::int32_t Wake(void* state) {
   Script& s = Of(state);
   ++s.wake_calls;
   return s.wake_result;
 }
 
-/// The nonce source of the configuration; its user is the script.
+/// The nonce source of the configuration; its user is the script. @param user the script @return the next nonce, 0 while nonce_value is 0
 inline std::uint32_t Source(void* user) {
   Script& s = *static_cast<Script*>(user);
   return s.nonce_value == 0 ? 0U : s.nonce_value + s.nonce_calls++;
@@ -109,7 +109,7 @@ inline const tpp_link_conn_hooks kAll = {sizeof(tpp_link_conn_hooks), TPP_LINK_A
 /// A table with a wait hook only.
 inline const tpp_link_conn_hooks kWaitOnly = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, nullptr, Wait, nullptr};
 
-/// The configuration of every conn here: no requirement, unit 244, the script's source.
+/// The configuration of every conn here: no requirement, unit 244, the script's source. @param s the script @return the configuration of every conn here
 inline tpp_link_config Cfg(Script& s) {
   tpp_link_config c = tpp_test::Config(0);
   c.mtu = 244;
@@ -118,14 +118,14 @@ inline tpp_link_config Cfg(Script& s) {
   return c;
 }
 
-/// The nonce of a HELLO unit: bytes 2 to 5, little endian (spec.md section 3.4).
+/// The nonce of a HELLO unit: bytes 2 to 5, little endian (spec.md section 3.4). @param u the HELLO unit @return the nonce of a HELLO unit
 inline std::uint32_t HelloNonce(const Unit& u) {
   return u.size() < 6 ? 0U : static_cast<std::uint32_t>(u[2]) | static_cast<std::uint32_t>(u[3]) << 8 | static_cast<std::uint32_t>(u[4]) << 16 | static_cast<std::uint32_t>(u[5]) << 24;
 }
 
 /// One conn over a script for a test, begun, bound, hooked (hooks may be null) and finished as a driver's connect does; closed at the end.
 struct Rig {
-  /// Builds the conn with the given hooks.
+  /// Builds the conn with the given hooks. @param hooks the hooks of the conn
   explicit Rig(const tpp_link_conn_hooks* hooks) : mem(tpp_link_conn_memory_size(&cfg)) {
     EXPECT_EQ(tpp_link_conn_begin(&conn, &cfg, 244, kFacts, nullptr, nullptr, mem.data(), mem.size()), TPP_LINK_OK);
     const tpp_link_transport_ops ops = {sizeof ops, TPP_LINK_ABI_VERSION, &script, Send, Receive, 244, kFacts};
@@ -137,9 +137,9 @@ struct Rig {
   }
   /// Closes the conn.
   ~Rig() { tpp_link_conn_close(&conn); }
-  /// The state of the link.
+  /// The state of the link. @return the state of the link
   std::uint32_t State() { return tpp_link_get_state(tpp_link_conn_link(&conn)); }
-  /// The unit size that the link uses now.
+  /// The unit size that the link uses now. @return the unit size that the link uses now
   std::uint16_t Mtu() { return tpp_link_conn_link(&conn)->session.mtu; }
   Script script;                    ///< The driver.
   tpp_link_config cfg = Cfg(script);  ///< The configuration.

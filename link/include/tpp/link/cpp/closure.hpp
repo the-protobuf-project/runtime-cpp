@@ -31,12 +31,12 @@ concept Storable = sizeof(F) <= kClosureBytes && alignof(F) <= alignof(void*) &&
 /** Storage for one callable. The type is known to the function pointer kept next to it, never to the Closure. */
 class Closure {
  public:
-  /** Copies f in. */
+  /** Copies f in. @param f the callable to keep */
   template <Storable F>
   void store(const F& f) {
     ::new (static_cast<void*>(bytes_)) F(f);
   }
-  /** The callable stored as an F; F must be the type given to store. */
+  /** The callable stored as an F; F must be the type given to store. @return the callable stored as an F */
   template <Storable F>
   const F& as() const {
     return *std::launder(reinterpret_cast<const F*>(bytes_));
@@ -92,7 +92,7 @@ struct Pending {
   bool ready = false;          ///< Ev::CanSend came after such a refusal: RequestStreamCall::ready() says so once.
 };
 
-/** Marks the open call call_id among the n entries at p as blocked: its send or end was refused with WouldBlock (see Pending::blocked). */
+/** Marks the open call call_id among the n entries at p as blocked: its send or end was refused with WouldBlock (see Pending::blocked). @param p the table of results awaited @param n its entries @param call_id the call */
 inline void mark_blocked(Pending* p, std::uint32_t n, std::uint32_t call_id) {
   for (std::uint32_t i = 0; call_id != 0 && i < n; ++i) {
     if (p[i].used && p[i].call_id == call_id) p[i].blocked = true;

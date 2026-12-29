@@ -17,7 +17,7 @@ inline Entry* LinkBase::find(std::uint32_t id) {
   return nullptr;
 }
 
-/** True when an entry of kind old may become kind next: a reserved one is taken by a handler, a topic by another subscriber, any by retire; nothing else is replaced. */
+/** True when an entry of kind old may become kind next: a reserved one is taken by a handler, a topic by another subscriber, any by retire; nothing else is replaced. @param old the kind of the entry now @param next the kind it would take @return true when an entry of kind old may become kind next */
 inline bool may_become(Kind old, Kind next) {
   if (old == Kind::Reserved) return next != Kind::Reserved;
   return next == Kind::Retired || (old == Kind::Topic && next == Kind::Topic);

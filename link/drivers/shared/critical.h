@@ -35,10 +35,10 @@ extern "C" {
  * Enters the critical section: no other task, interrupt handler or core runs the code that is guarded by it until the matching leave. Any task and
  * any interrupt handler; never blocks for long. Returns the state that leave gives back (the previous interrupt mask, a key): the caller keeps it
  * and passes it to the matching leave, which makes a section inside a section correct.
- */
+ @return the state that leave gives back */
 uint32_t tpp_link_critical_enter(void);
 
-/** Leaves the critical section that the enter which returned saved began, and restores what it changed. Called once for every enter, in the reverse order. */
+/** Leaves the critical section that the enter which returned saved began, and restores what it changed. Called once for every enter, in the reverse order. @param saved what the matching enter returned */
 void tpp_link_critical_leave(uint32_t saved);
 
 #ifdef __cplusplus

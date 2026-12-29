@@ -11,7 +11,7 @@
 
 namespace tpp::link {
 
-/** The thunk of a topic handler: decode, then run f(const T&); a payload that does not decode is answered InvalidArgument (MALFORMED). */
+/** The thunk of a topic handler: decode, then run f(const T&); a payload that does not decode is answered InvalidArgument (MALFORMED). @param c the closure of the handler @param in the payload of the message @return Status::Ok, or the error as above */
 template <class T, class F>
 Status topic_thunk(LinkBase&, const Closure& c, const In& in) {
   Result<T> v = CodecFor<T>::decode(in.payload);
@@ -24,7 +24,7 @@ Status topic_thunk(LinkBase&, const Closure& c, const In& in) {
   }
 }
 
-/** The thunk of a method handler: decode the request, then run f(const Req&, Reply<Rep>). */
+/** The thunk of a method handler: decode the request, then run f(const Req&, Reply<Rep>). @param l the link @param c the closure of the handler @param in the request of the call @return Status::Ok, or the error as above */
 template <class Req, class Rep, class F>
 Status method_thunk(LinkBase& l, const Closure& c, const In& in) {
   Result<Req> v = CodecFor<Req>::decode(in.payload);
@@ -37,7 +37,7 @@ Status method_thunk(LinkBase& l, const Closure& c, const In& in) {
   }
 }
 
-/** The thunk of a call's result: decode the reply when the status is Ok, then run f(const Outcome<Rep>&). */
+/** The thunk of a call's result: decode the reply when the status is Ok, then run f(const Outcome<Rep>&). @param c the closure of the handler @param r the result of the call */
 template <class Rep, class F>
 void call_thunk(const Closure& c, const tpp_link_result& r) {
   Outcome<Rep> out;
@@ -50,13 +50,13 @@ void call_thunk(const Closure& c, const tpp_link_result& r) {
   c.as<F>()(out);
 }
 
-/** The thunk of the result of an acknowledged publish or a ping: run f(Rpc). */
+/** The thunk of the result of an acknowledged publish or a ping: run f(Rpc). @param c the closure of the handler @param r the result of the publish or ping */
 template <class F>
 void status_thunk(const Closure& c, const tpp_link_result& r) {
   c.as<F>()(static_cast<Rpc>(r.status));
 }
 
-/** The thunk of an event: run f(const Event&). */
+/** The thunk of an event: run f(const Event&). @param c the closure of the handler @param e the event */
 template <class F>
 void event_thunk(const Closure& c, const Event& e) {
   c.as<F>()(e);

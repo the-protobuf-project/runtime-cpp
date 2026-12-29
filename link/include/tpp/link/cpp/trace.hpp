@@ -45,7 +45,7 @@ enum class TraceMask : std::uint32_t {  // NOLINT(performance-enum-size): the wi
 /** One trace event: the C struct (a field that does not apply to the code is 0); valid only during the call of the hook. */
 using TraceEvent = tpp_link_trace;
 
-/** The code of e as the enum. */
+/** The code of e as the enum. @param e the trace event @return the code of e as the enum */
 constexpr TraceCode code_of(const TraceEvent& e) { return static_cast<TraceCode>(e.code); }
 
 /** The hook: a plain function and a context, never a std::function. It runs inside the entry point that caused the event; a call into the link from it answers BadState. */
@@ -56,7 +56,7 @@ struct TraceHook {
 #if TPP_LINK_TRACE
   TraceFn fn = nullptr;      ///< The hook, or null.
   void* ctx = nullptr;       ///< Its context.
-  /** The C callback: runs fn on the event. */
+  /** The C callback: runs fn on the event. @param u the TraceFn to run @param e the C trace event */
   static void run(void* u, const tpp_link_trace* e) {
     const TraceHook* h = static_cast<const TraceHook*>(u);
     if (h->fn != nullptr) h->fn(h->ctx, *e);

@@ -32,13 +32,13 @@ class PinRules {
  public:
   /// No pins at all.
   constexpr PinRules() = default;
-  /// The rules of a board, a wiring table and the switch "pins: open".
+  /// The rules of a board, a wiring table and the switch "pins: open". @param board the pins of the board @param wiring the wiring table @param open true for "pins: open"
   PinRules(const BoardPins& board, std::span<const Wire> wiring, bool open);
-  /// What the rules say about pin; any number may be asked.
+  /// What the rules say about pin; any number may be asked. @param pin the pin number @return what the rules say
   PinVerdict check(std::int32_t pin) const;
-  /// True when pin can read a voltage, by the table of the board. Ask check first.
+  /// True when pin can read a voltage, by the table of the board. Ask check first. @param pin the pin number @return true when pin can read a voltage, by the table of the board
   bool has_adc(std::int32_t pin) const { return pin >= 0 && pin < 64 && (board_.adc >> pin & 1u) != 0; }
-  /// True when pin can carry a PWM, by the table of the board. Ask check first.
+  /// True when pin can carry a PWM, by the table of the board. Ask check first. @param pin the pin number @return true when pin can carry a PWM, by the table of the board
   bool has_pwm(std::int32_t pin) const { return pin >= 0 && pin < 64 && (board_.pwm >> pin & 1u) != 0; }
 
  private:

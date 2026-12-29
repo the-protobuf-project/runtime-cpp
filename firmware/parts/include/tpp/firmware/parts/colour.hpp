@@ -12,7 +12,7 @@ struct Colour {
   std::uint8_t red = 0;    ///< Red light.
   std::uint8_t green = 0;  ///< Green light.
   std::uint8_t blue = 0;   ///< Blue light.
-  /// True when all three are the same.
+  /// True when all three are the same. @return true when all three channels are the same
   constexpr bool operator==(const Colour&) const = default;
 };
 
@@ -22,7 +22,7 @@ inline constexpr Colour kDark{};
 /// The colour of a colour wheel, as a person chooses it: hue in degrees (0 red, 120 green, 240 blue; it goes round, so 360 is 0), saturation in percent (0 is white) and
 /// brightness in percent. More than 100 percent is 100. full is what the strongest channel gives at 100 percent. The numbers are what the eye sees and the light is their
 /// square (gamma 2, as in Mix), so 50 percent looks half as bright and an orange looks like the orange of a screen. A brightness over 0 is never dark: the strongest
-/// channel gives at least 1. At a low brightness few levels are left, and near hues become the same.
+/// channel gives at least 1. At a low brightness few levels are left, and near hues become the same. @param hue the hue, in degrees @param saturation the saturation, 0 to 100 @param brightness the brightness, 0 to 100 @param full the value of a channel at full light @return the colour
 constexpr Colour FromHsv(std::uint32_t hue, std::uint32_t saturation, std::uint32_t brightness, std::uint8_t full = 255) {
   const std::uint32_t s = saturation < 100 ? saturation : 100;
   const std::uint32_t v = brightness < 100 ? brightness : 100;

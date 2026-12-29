@@ -22,7 +22,7 @@ struct Wired : Script {
   Wired* peer = nullptr;  ///< The script of the other end, or null.
 };
 
-/// The send of the transport: records the unit and queues it for the peer.
+/// The send of the transport: records the unit and queues it for the peer. @param user the device @param unit the unit @param len the bytes at unit @return TPP_LINK_OK
 inline std::int32_t SendTo(void* user, const std::uint8_t* unit, std::uint32_t len) {
   Wired& w = static_cast<Wired&>(*static_cast<Script*>(user));
   w.sent.emplace_back(unit, unit + len);
@@ -36,7 +36,7 @@ struct Counter {
 };
 /// The state of the two sources, Next<0> and Next<1>; a Device resets its own.
 inline Counter g_source[2] = {{1000, 0}, {5000, 0}};
-/// The source number N.
+/// The source number N. @return the source number N
 template <int N>
 std::uint32_t Next() {
   Counter& s = g_source[N];
@@ -45,7 +45,7 @@ std::uint32_t Next() {
 
 /// One end for a test: a conn over a script: a Storage filled as a C++ factory does, with the hooks (may be null) and the source number n (-1: none).
 struct Device {
-  /// Builds the storage; the connection is conn.
+  /// Builds the storage; the connection is conn. @param n the number of the device, 0 or 1 @param hooks the hooks
   Device(int n, const tpp_link_conn_hooks* hooks) {
     if (n >= 0) g_source[n] = n == 0 ? Counter{1000, 0} : Counter{5000, 0};
     tpp::link::Config config{.names = {.count = 4, .digest = 0xBEEF}, .schema_digest = 0x1234, .codecs = {tpp::link::Codec::Protobuf},
@@ -70,11 +70,11 @@ struct Device {
   Device(const Device&) = delete;
   /// Not assignable.
   Device& operator=(const Device&) = delete;
-  /// The state of the session.
+  /// The state of the session. @return the state of the session
   tpp::link::State State() { return conn->state(); }
-  /// The unit size that the link uses now.
+  /// The unit size that the link uses now. @return the unit size that the link uses now
   std::uint16_t Mtu() { return conn->handle()->session.mtu; }
-  /// The nonce of the latest HELLO this end sent, 0 when it sent none.
+  /// The nonce of the latest HELLO this end sent, 0 when it sent none. @return the nonce of the latest HELLO this end sent, 0 when it sent none
   std::uint32_t Hello() { return script.sent.empty() ? 0U : HelloNonce(script.sent.back()); }
   Wired script;                              ///< The driver.
   tpp::link::Storage<kLimits> storage;       ///< The storage; the script must outlive it.

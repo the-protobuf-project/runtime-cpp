@@ -38,22 +38,22 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_memory_options) == 16, "memory options ar
 /**
  * Take end (0 or 1) of pair over and join it to a link in memory; the conn owns the end. OK; INVALID_ARGUMENT (null, end above 1, bad configuration,
  * memory not aligned); ABI_MISMATCH; BUFFER_TOO_SMALL; UNSUPPORTED; BAD_STATE (the end is closed). On any failure the end is as it was and conn is zeroed.
- */
+ @param conn receives the connection @param pair the pair @param end the end to take, 0 or 1 @param options the options @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_memory_connect(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, const tpp_link_memory_options *options, const tpp_link_config *config,
                                 void *memory, uint32_t memory_len);
 
-/** As connect, over an end the conn only borrows: closing the conn leaves the end open and usable. */
+/** As connect, over an end the conn only borrows: closing the conn leaves the end open and usable. @param conn receives the connection @param pair the pair @param end the end to borrow, 0 or 1 @param options the options @param config the configuration @param memory the caller memory, tpp_link_conn_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_memory_use(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, const tpp_link_memory_options *options, const tpp_link_config *config,
                             void *memory, uint32_t memory_len);
 
-/** The transport half of the factories, for the C++ ones (see tpp_link_udp_attach): owned non-zero takes the end over. No wait and no wake: attach_signal with no signal. */
+/** The transport half of the factories, for the C++ ones (see tpp_link_udp_attach): owned non-zero takes the end over. No wait and no wake: attach_signal with no signal. @param conn the conn that tpp_link_conn_begin made @param pair the pair @param end the end, 0 or 1 @param owned non-zero to take the end over @return the transport half of the factories, for the C++ ones (see tpp_link_udp_attach) */
 int32_t tpp_link_memory_attach(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, int owned);
 
 /**
  * As attach, and with a wake signal (api.md section 7.2): the conn gets a wait that sleeps on it until its time or a wake, and a wake that wakes it (any task or interrupt). The
  * signal is the application's, initialised by the task that runs the loop and kept alive until the conn is closed; NULL is as attach. The wire has no signal: a unit that
  * the peer end puts in does not end the wait, and the queues have no atomics, so both ends are driven by one task, and the wake is for an interrupt or a task that does not touch the wire.
- */
+ @param conn the conn that tpp_link_conn_begin made @param pair the pair @param end the end, 0 or 1 @param owned non-zero to take the end over @param wake the application's signal @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_memory_attach_signal(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, int owned, tpp_os_signal *wake);
 
 #ifdef __cplusplus

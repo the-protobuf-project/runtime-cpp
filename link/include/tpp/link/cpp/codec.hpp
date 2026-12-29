@@ -38,7 +38,7 @@ concept Decodable = std::default_initializable<T> && requires(std::span<const st
 template <class T>
 concept HasCodec = Encodable<T> && Decodable<T>;
 
-/** The bytes of a C buffer as a span (empty for a null pointer or a zero length). */
+/** The bytes of a C buffer as a span (empty for a null pointer or a zero length). @param p the buffer, or null @param n its length in bytes @return the bytes of a C buffer as a span (empty for a null pointer or a zero length) */
 inline std::span<const std::byte> as_bytes_of(const std::uint8_t* p, std::uint32_t n) {
   return p == nullptr ? std::span<const std::byte>{} : std::span<const std::byte>{reinterpret_cast<const std::byte*>(p), n};
 }

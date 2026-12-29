@@ -30,9 +30,9 @@ inline constexpr std::uint16_t kCrashLimit = 3;
 /// How long the device must run without a crash before the count is cleared: ten minutes.
 inline constexpr std::uint32_t kHealthyMs = 10u * 60u * 1000u;
 
-/// The check value of a block: FNV-1a over every byte, with the check field counted as zero.
+/// The check value of a block: FNV-1a over every byte, with the check field counted as zero. @param block the block @return the FNV-1a check value
 std::uint32_t RetainedCheck(const RetainedBlock& block);
-/// True when the magic is right and the check value agrees with the bytes.
+/// True when the magic is right and the check value agrees with the bytes. @param block the block @return true when the magic is right and the check value agrees with the bytes
 bool RetainedValid(const RetainedBlock& block);
 
 /// What Boot learned from the reset reason and the block.
@@ -48,13 +48,13 @@ struct BootInfo {
 class CrashLoop {
  public:
   /// Applies the reset reason at Boot. A power on or a reset pin starts clean; a block that is not valid starts clean; a watchdog, a crash or a brown-out adds one
-  /// crash; any other reason keeps the count. Without a retained block (the chip has none) it answers a fresh start with no crashes.
+  /// crash; any other reason keeps the count. Without a retained block (the chip has none) it answers a fresh start with no crashes. @param reason the reset reason @return what Boot learned: the reset reason and the crash count
   BootInfo boot(tpp_hw_reset reason);
   /// The device ran kHealthyMs: the crash count is cleared (written only when it was not zero).
   void healthy();
   /// Leaves room for one try after Safe: the count becomes kCrashLimit - 1, so a crash on the way ends in Safe again.
   void allow_one_more();
-  /// Notes the life state in the block, for the post-mortem.
+  /// Notes the life state in the block, for the post-mortem. @param state the life state
   void note(Life state);
 
  private:

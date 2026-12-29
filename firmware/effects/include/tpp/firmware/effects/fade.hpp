@@ -10,7 +10,7 @@
 
 namespace tpp::fw {
 
-/// The colour that lies part of the way from one to another, as the eye sees it (gamma 2): way 0 is from, 65536 is to, 32768 looks half way. More than 65536 is to.
+/// The colour that lies part of the way from one to another, as the eye sees it (gamma 2): way 0 is from, 65536 is to, 32768 looks half way. More than 65536 is to. @param from the colour at the start @param to the colour at the end @param way how far, 0 to 65536 @return the colour part of the way
 Colour Mix(Colour from, Colour to, std::uint32_t way);
 
 /// A change of colour over time. Every change starts at the colour of that moment, so a new one in the middle of another makes no jump. It starts and ends slowly.
@@ -19,15 +19,15 @@ Colour Mix(Colour from, Colour to, std::uint32_t way);
 /// frames a second that flickers. So keep the low colour of a breath at 20 or more in every channel that it uses: a step is then at most 5 % of the light.
 class Fade {
  public:
-  /// Goes to a colour in ms and stays there. 0: at once.
+  /// Goes to a colour in ms and stays there. 0: at once. @param colour the colour to go to @param ms the time to take, 0 for at once @param now the time now, in ms
   void to(Colour colour, std::uint32_t ms, std::uint64_t now);
-  /// Goes to low in ms, and from there to high and back in every period, until the next call. A period under 2 stays at low.
+  /// Goes to low in ms, and from there to high and back in every period, until the next call. A period under 2 stays at low. @param low the low colour @param high the high colour @param period the period of a breath, in ms @param ms the time to go to low @param now the time now, in ms
   void breathe(Colour low, Colour high, std::uint32_t period, std::uint32_t ms, std::uint64_t now);
-  /// The colour at now. A now before the start of the change is its start.
+  /// The colour at now. A now before the start of the change is its start. @param now the time now, in ms @return the colour at now
   Colour at(std::uint64_t now) const;
-  /// True while the colour still changes after now.
+  /// True while the colour still changes after now. @param now the time now, in ms @return true while the colour still changes after now
   bool moving(std::uint64_t now) const { return half_ != 0 || now < start_ + ms_; }
-  /// Where it goes: the colour at the end, or the high colour of a breath.
+  /// Where it goes: the colour at the end, or the high colour of a breath. @return the colour at the end, or the high colour of a breath
   Colour goal() const { return half_ != 0 ? high_ : low_; }
 
  private:
@@ -48,11 +48,11 @@ class Glow {
   static constexpr std::uint32_t kFrameMs = 25;    ///< Between two frames.
   static constexpr std::uint32_t kRetryMs = 1000;  ///< After a colour that the LED refused, so that it does not go on showing an old one.
 
-  /// Shows on led, which must outlive it.
+  /// Shows on led, which must outlive it. @param led the LED, which must outlive it
   constexpr explicit Glow(RgbLed& led) : led_(led) {}
-  /// Goes to a colour in ms and stays there.
+  /// Goes to a colour in ms and stays there. @param runner the runner @param colour the colour to go to @param ms the time to take, 0 for at once
   void to(Runner& runner, Colour colour, std::uint32_t ms);
-  /// Goes to low in ms and breathes between low and high from there.
+  /// Goes to low in ms and breathes between low and high from there. @param runner the runner @param low the low colour @param high the high colour @param period the period of a breath, in ms @param ms the time to go to low
   void breathe(Runner& runner, Colour low, Colour high, std::uint32_t period, std::uint32_t ms);
 
  private:

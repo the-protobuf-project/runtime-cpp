@@ -32,10 +32,10 @@ struct Wire {
   std::uint32_t max_hold_ms = 0;  ///< The longest time in ms that an output may be away from its safe level without a new write of the application; then it goes there (holds.hpp). 0: no limit.
 };
 
-/// The line of the part called name, or null (an empty or unknown name, a null table).
+/// The line of the part called name, or null (an empty or unknown name, a null table). @param wiring the wiring table @param name the name of the part @return the line of the part, or null
 const Wire* FindWire(std::span<const Wire> wiring, const char* name);
 
-/// True when the table is well formed: every output has a safe level of 0 or 1, no pin is wired twice, and every line has a name.
+/// True when the table is well formed: every output has a safe level of 0 or 1, no pin is wired twice, and every line has a name. @param wiring the wiring table @return true when the table is well formed
 bool WiringValid(std::span<const Wire> wiring);
 
 }  // namespace tpp::fw

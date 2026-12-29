@@ -30,13 +30,13 @@ inline constexpr std::uint32_t kWritesOffset = kPinsOffset + sizeof(RetainedPins
 /// reset pin was pulled, which no host can do.
 class WriteBudget {
  public:
-  /// The time now, in milliseconds since the start: gives back a write for each kWriteEveryMs that has passed, and notes the rest. Without this call the allowance only shrinks.
+  /// The time now, in milliseconds since the start: gives back a write for each kWriteEveryMs that has passed, and notes the rest. Without this call the allowance only shrinks. @param now the time now, in ms
   void clock(std::uint64_t now);
-  /// Takes count writes, before they are done. False when fewer are left: then none is taken.
+  /// Takes count writes, before they are done. False when fewer are left: then none is taken. @param count the writes to take @return false when fewer are left
   bool take(std::uint32_t count);
   /// Gives back one write that was taken and did not reach the flash.
   void give_back();
-  /// When clock() wants to be called again to note the time; UINT64_MAX when no write is missing.
+  /// When clock() wants to be called again to note the time; UINT64_MAX when no write is missing. @return when clock() wants to be called again
   std::uint64_t due() const { return !read_ || left_ >= kWritesAtOnce ? UINT64_MAX : now_ + kNoteEveryMs; }
 
  private:

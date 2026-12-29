@@ -23,7 +23,7 @@ struct ParkEntry {
   std::uint8_t status = 0;    ///< The status of the reply, 0..16.
 };
 
-/** The bytes of one entry that holds a payload of up to cap bytes: the header and the payload, rounded up to the alignment of the header. */
+/** The bytes of one entry that holds a payload of up to cap bytes: the header and the payload, rounded up to the alignment of the header. @param cap the largest payload, in bytes @return the bytes of one entry that holds a payload of up to cap bytes */
 constexpr std::size_t park_stride(std::size_t cap) {
   return (sizeof(ParkEntry) + cap + alignof(ParkEntry) - 1) / alignof(ParkEntry) * alignof(ParkEntry);
 }
@@ -39,13 +39,13 @@ struct ParkSlot {
 template <std::size_t N, std::size_t Cap>
 struct ParkSlots {
   ParkSlot<Cap> v[N]{};                  ///< The entries.
-  void* data() { return v; }             ///< The first.
+  void* data() { return v; }             ///< The first. @return the storage of the first entry
 };
 
 /** No entries: an empty member, which takes no bytes in a Link. */
 template <std::size_t Cap>
 struct ParkSlots<0, Cap> {
-  void* data() { return nullptr; }       ///< None.
+  void* data() { return nullptr; }       ///< None. @return null
 };
 
 /**
@@ -56,24 +56,24 @@ struct ParkSlots<0, Cap> {
  */
 class ParkTable {
  public:
-  /** Uses the n entries at slots, each for a payload of up to cap bytes (the storage of ParkSlots<n, cap>). */
+  /** Uses the n entries at slots, each for a payload of up to cap bytes (the storage of ParkSlots<n, cap>). @param slots the storage of the entries @param n the number of entries @param cap the largest payload of one */
   void bind(void* slots, std::uint32_t n, std::uint32_t cap) { s_ = static_cast<std::byte*>(slots), n_ = n, cap_ = cap; }
-  /** How many entries there are; 0 when the link keeps none. */
+  /** How many entries there are; 0 when the link keeps none. @return how many entries there are */
   std::uint32_t size() const { return n_; }
-  /** How many entries hold a reply now. */
+  /** How many entries hold a reply now. @return how many entries hold a reply now */
   std::uint32_t count() const {
     std::uint32_t k = 0;
     for (std::uint32_t i = 0; i < n_; ++i) k += at(i)->call_id != 0 ? 1u : 0u;
     return k;
   }
-  /** The entry of this call, or null. */
+  /** The entry of this call, or null. @param call_id the call id @return the entry of this call, or null */
   ParkEntry* find(std::uint32_t call_id) const {
     for (std::uint32_t i = 0; call_id != 0 && i < n_; ++i) {
       if (at(i)->call_id == call_id) return at(i);
     }
     return nullptr;
   }
-  /** Forgets the reply of this call, if one is kept: the call is over, so it is never sent. */
+  /** Forgets the reply of this call, if one is kept: the call is over, so it is never sent. @param call_id the call id */
   void drop(std::uint32_t call_id) {
     if (ParkEntry* e = find(call_id)) e->call_id = 0;
   }
@@ -85,7 +85,7 @@ class ParkTable {
    * Answers served call call_id on c at time now (tpp_link_reply). NotFound when its reply is kept already. Replies kept before go first: they are offered
    * again, so that this one never leaves ahead of an older one of its channel. Then the core is asked: Ok and every status but WouldBlock are the core's;
    * WouldBlock keeps the reply while an entry is free (and answers Ok) and else stays WouldBlock.
-   */
+ @param c the C link @param call_id the call id @param status the status of the reply @param b the reply payload @param now the time now, in ms @return Status::Ok, or the error as above */
   Status answer(tpp_link* c, std::uint32_t call_id, Rpc status, std::span<const std::byte> b, std::uint64_t now) {
     if (find(call_id) != nullptr) return Status::NotFound;
     if (n_ != 0 && count() != 0) retry(c, now);
@@ -96,7 +96,7 @@ class ParkTable {
    * Offers the kept replies to the core again, oldest first (at Ev::CanSend). The core takes it: the entry is free. WouldBlock: it stays. Any other answer
    * (NotFound, NotOpen: the call or the session is gone): the entry is free. A refusal is counted by the core and asks for the next Ev::CanSend, so this
    * runs once for each event and nothing here repeats it.
-   */
+ @param c the C link @param now the time now, in ms */
   void retry(tpp_link* c, std::uint64_t now) {
     bool any = false;
     std::uint32_t after = 0;

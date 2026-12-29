@@ -11,7 +11,7 @@
 
 namespace tpp::link::detail {
 
-/** The board's source (TPP_BOARD_NONCE), as a function with no argument; only called when the board has one. */
+/** The board's source (TPP_BOARD_NONCE), as a function with no argument; only called when the board has one. @return the board's source (TPP_BOARD_NONCE), as a function with no argument */
 inline std::uint32_t BoardNonceValue() {
   std::uint32_t (*source)(void*) = TPP_BOARD_NONCE;
   return source == nullptr ? 0U : source(nullptr);

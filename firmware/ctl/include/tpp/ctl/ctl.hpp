@@ -20,10 +20,10 @@ struct Reach {
   std::function<const void*()> service;                                                 ///< The service, for MethodRow::start.
 };
 
-/// Runs one command line. Returns the exit code: 0 when the call succeeded, 1 with one sentence on stderr when it did not, 2 for a wrong command line.
+/// Runs one command line. Returns the exit code: 0 when the call succeeded, 1 with one sentence on stderr when it did not, 2 for a wrong command line. @param argc the count of argv @param argv the command line @param program the program of the service @param reach how to reach the device @return the exit code: 0, 1 or 2
 int Run(int argc, char** argv, const Program& program, const Reach& reach);
 
-/// Runs one command line over a serial port, for the service that Link generated for the host.
+/// Runs one command line over a serial port, for the service that Link generated for the host. @param argc the count of argv @param argv the command line @param program the program of the service @param config the configuration of the link @return the exit code
 template <class Service, link::Limits kLimits>
 int Main(int argc, char** argv, const Program& program, const link::Config& config) {
   std::optional<Service> service;

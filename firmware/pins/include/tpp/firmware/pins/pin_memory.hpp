@@ -25,10 +25,10 @@ static_assert(std::has_unique_object_representations_v<RetainedPins> && sizeof(R
 inline constexpr std::uint32_t kPinsOffset = kCountsOffset + sizeof(RetainedCounts);
 static_assert(kPinsOffset == 44 && kPinsOffset + sizeof(RetainedPins) == 64, "hw.h promises 64 bytes: the three parts fill them (write_budget.hpp comes behind)");
 
-/// Notes that pin (0 to 63) is a commanded output with this safe level (0 or 1), or, with output false, that it is none any more. Does nothing on a chip without the memory.
+/// Notes that pin (0 to 63) is a commanded output with this safe level (0 or 1), or, with output false, that it is none any more. Does nothing on a chip without the memory. @param pin the pin, 0 to 63 @param output true for a commanded output, false when it is none any more @param safe its safe level, 0 or 1
 void RememberPin(std::uint32_t pin, bool output, std::uint8_t safe);
 /// Makes every noted pin an output at its safe level, in one action each, and forgets it; one that the chip refuses stays noted. A pin that wiring names is only
-/// forgotten: the wiring says what it is now. The first act of Runner::boot.
+/// forgotten: the wiring says what it is now. The first act of Runner::boot. @param wiring the wiring table
 void DriveRememberedPins(std::span<const Wire> wiring);
 
 }  // namespace tpp::fw

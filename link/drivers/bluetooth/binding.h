@@ -46,19 +46,19 @@ typedef struct tpp_bt_binding {
     /** @{ */ uint8_t gen, connected, subscribed, up, failed, reup, owns, pend_unit, note;  /**< flags of the binding: the generation of the connection, connected, subscribed, the link told up, failed, to be told up again, owns the port, a unit is pending, the TPP_BT_NOTE_* state of send */ /** @} */
 } tpp_bt_binding;
 
-/** Reads the queue and moves the state until an event waits (TPP_BT_EVENT), a received unit waits in rec (TPP_BT_UNIT) or nothing is left (TPP_BT_NONE). */
+/** Reads the queue and moves the state until an event waits (TPP_BT_EVENT), a received unit waits in rec (TPP_BT_UNIT) or nothing is left (TPP_BT_NONE). @param b the binding @return TPP_BT_EVENT, TPP_BT_UNIT or TPP_BT_NONE: what it stopped at */
 int tpp_bt_next(tpp_bt_binding *b);
 
-/** Whether the application's task has something to do now: an event, a record, a lost record; used by wait before it sleeps. */
+/** Whether the application's task has something to do now: an event, a record, a lost record; used by wait before it sleeps. @param b the binding @return non-zero when the application's task has something to do now */
 int tpp_bt_ready(tpp_bt_binding *b);
 
-/** Ends the connection: reports the transport down (if it was up), and with connect asks the port to disconnect. Until the central subscribes again (use) or the next connection (connect) nothing is up. */
+/** Ends the connection: reports the transport down (if it was up), and with connect asks the port to disconnect. Until the central subscribes again (use) or the next connection (connect) nothing is up. @param b the binding */
 void tpp_bt_fail(tpp_bt_binding *b);
 
-/** The binding in the slot of a conn (the slot holds its address). */
+/** The binding in the slot of a conn (the slot holds its address). @param slot the slot of the conn @return the binding in the slot of a conn (the slot holds its address) */
 tpp_bt_binding *tpp_bt_of(void *slot);
 
-/** Fills ops with the binding's send and receive and its four facts (BOUNDARIES, INTEGRITY, ORDERED, RELIABLE); mtu is the largest unit. */
+/** Fills ops with the binding's send and receive and its four facts (BOUNDARIES, INTEGRITY, ORDERED, RELIABLE); mtu is the largest unit. @param b the binding @param ops receives the operations */
 void tpp_bt_ops(tpp_bt_binding *b, tpp_link_transport_ops *ops);
 
 #endif /* TPP_LINK_DRIVERS_BLUETOOTH_BINDING_H_ */

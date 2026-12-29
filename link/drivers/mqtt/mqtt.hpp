@@ -50,7 +50,7 @@ struct Host {
   alignas(8) std::uint8_t ring[TPP_LINK_MQTT_RING(Unit, Slots)] = {};  ///< The hand-over ring.
 };
 
-/** The options as the C driver takes them, for a net, a ring and the sizes. */
+/** The options as the C driver takes them, for a net, a ring and the sizes. @param o the options @param port the MQTT port @param net the connection state @param ring the ring of messages in flight @param ring_len its bytes @param slots its entries @return the options as the C driver takes them, for a net, a ring and the sizes */
 inline tpp_link_mqtt_options ToC(const Options& o, const tpp_mqtt_ops& port, tpp_link_mqtt_net* net, std::uint8_t* ring, std::uint32_t ring_len, std::uint32_t slots) {
   tpp_link_mqtt_options c = {};
   c.struct_size = sizeof c;
@@ -80,7 +80,7 @@ inline tpp_link_mqtt_options ToC(const Options& o, const tpp_mqtt_ops& port, tpp
 /**
  * A device end: connects to the broker over port, subscribes to `<prefix>/<device_id>/to-device` and builds the link in storage; the link is up when the broker has
  * said that it will take it (docs/mqtt.md). InvalidArgument (the id, the prefix, a unit below 20, options->connack set), Unsupported or BadState (the storage is in use).
- */
+ @param storage the caller memory the object is built in @param memory the memory of the device end @param port the MQTT port @param device_id the id of this device @param config the configuration @param options the options @return the connection, or the error as above */
 template <Limits L, std::uint32_t Unit, std::uint32_t Slots>
 Result<Connection> Connect(Storage<L>& storage, Device<Unit, Slots>& memory, const tpp_mqtt_ops& port, const char* device_id, const Config& config, Options options = {}) {
   options.unit = options.unit != 0 ? options.unit : Unit;
@@ -89,7 +89,7 @@ Result<Connection> Connect(Storage<L>& storage, Device<Unit, Slots>& memory, con
                       [&](tpp_link_conn& conn) { return options.connack != nullptr ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_mqtt_device_attach(&conn, &memory.link, device_id, &c); });
 }
 
-/** A device end over a client the caller connected (options.connack is required); the storage never connects again and never closes the client. */
+/** A device end over a client the caller connected (options.connack is required); the storage never connects again and never closes the client. @param storage the caller memory the object is built in @param memory the memory of the device end @param port the MQTT port of a connected client @param device_id the id of this device @param config the configuration @param options the options, with connack @return the connection, or the error as above */
 template <Limits L, std::uint32_t Unit, std::uint32_t Slots>
 Result<Connection> Use(Storage<L>& storage, Device<Unit, Slots>& memory, const tpp_mqtt_ops& port, const char* device_id, const Config& config, Options options) {
   options.unit = options.unit != 0 ? options.unit : Unit;
@@ -101,7 +101,7 @@ Result<Connection> Use(Storage<L>& storage, Device<Unit, Slots>& memory, const t
 /**
  * Starts the connection of a host (options.client_id is required). devices is the list it serves (n entries, one subscription each), or null for the wildcard, with
  * options.on_unknown to start links from what it hears. InvalidArgument or Unsupported.
- */
+ @param memory the memory of the host @param port the MQTT port @param options the options @param devices the ids of the devices it serves, or null for any @param n their number @return Status::Ok, or the error as above */
 template <std::uint32_t Links, std::uint32_t Unit, std::uint32_t Slots>
 Status Start(Host<Links, Unit, Slots>& memory, const tpp_mqtt_ops& port, const Options& options, const char* const* devices = nullptr, std::uint32_t n = 0) {
   Options o = options;
@@ -114,13 +114,13 @@ Status Start(Host<Links, Unit, Slots>& memory, const tpp_mqtt_ops& port, const O
   return Status::from_c(tpp_link_mqtt_host_start(&c));
 }
 
-/** One pass of the connection of a host: call it from the loop of a host that has no link yet (mqtt::Link makes them; with links their pumps do it). */
+/** One pass of the connection of a host: call it from the loop of a host that has no link yet (mqtt::Link makes them; with links their pumps do it). @param memory the memory of the host */
 template <std::uint32_t Links, std::uint32_t Unit, std::uint32_t Slots>
 void Pump(Host<Links, Unit, Slots>& memory) {
   tpp_link_mqtt_host_pump(&memory.net);
 }
 
-/** The link of a started host to one device; closing the Connection ends the link and keeps the connection. InvalidArgument, WouldBlock (the table is full) or BadState. */
+/** The link of a started host to one device; closing the Connection ends the link and keeps the connection. InvalidArgument, WouldBlock (the table is full) or BadState. @param storage the caller memory the object is built in @param memory the memory of the started host @param device_id the id of the device @param config the configuration @return the connection, or the error as above */
 template <Limits L, std::uint32_t Links, std::uint32_t Unit, std::uint32_t Slots>
 Result<Connection> Link(Storage<L>& storage, Host<Links, Unit, Slots>& memory, const char* device_id, const Config& config) {
   tpp_link_mqtt_link* free_link = nullptr;
