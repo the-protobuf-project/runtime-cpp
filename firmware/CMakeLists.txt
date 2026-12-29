@@ -97,6 +97,11 @@ target_include_directories(tpp_firmware_hw_sim PUBLIC include)
 target_link_libraries(tpp_firmware_hw_sim PUBLIC tpp_link_headers PRIVATE tpp_firmware_warnings)
 target_compile_options(tpp_firmware_hw_sim PRIVATE -fno-exceptions -fno-rtti)
 add_library(tpp::firmware_hw_sim ALIAS tpp_firmware_hw_sim)
+# A linker that reads its libraries once, as GNU ld does, needs the simulated chip AFTER the library that calls tpp_hw_*, whatever order a project names the two in.
+# A program that brings its own tpp_hw_* functions keeps them: nothing is taken from an archive for a name that is already defined.
+if(NOT CMAKE_CROSSCOMPILING AND NOT ESP_PLATFORM)
+  target_link_libraries(tpp_firmware INTERFACE tpp_firmware_hw_sim)
+endif()
 
 if(TPP_BUILD_TESTS)
   enable_testing()

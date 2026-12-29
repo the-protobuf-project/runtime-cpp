@@ -112,7 +112,8 @@ TEST(ArduinoPins, ASetupEndsTheWatchAndAWatchNeedsAnInput) {
   ASSERT_EQ(tpp_hw_pin_setup(6, TPP_HW_PIN_INPUT, 0), TPP_LINK_OK);
   EXPECT_EQ(tpp_hw_pin_watch(6, TPP_HW_EDGE_NONE, 0, nullptr, nullptr), TPP_LINK_OK);  // no watch yet, and no interrupt service
   EXPECT_EQ(tpp_hw_pin_watch(6, TPP_HW_EDGE_BOTH, 0, nullptr, &seen), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_hw_pin_watch(6, static_cast<tpp_hw_edge>(9), 0, &post, &seen), TPP_LINK_E_INVALID_ARGUMENT);
+  volatile int no_edge = 9;  // read at run time: GCC refuses a constant outside the enumeration, and a C caller can still pass one
+  EXPECT_EQ(tpp_hw_pin_watch(6, static_cast<tpp_hw_edge>(no_edge), 0, &post, &seen), TPP_LINK_E_INVALID_ARGUMENT);
   chip.service_fails = true;
   EXPECT_EQ(tpp_hw_pin_watch(6, TPP_HW_EDGE_BOTH, 0, &post, &seen), TPP_LINK_E_IO);
   chip.service_fails = false;
