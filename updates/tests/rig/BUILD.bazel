@@ -6,7 +6,10 @@ package(default_visibility = ["//updates:member"])
 
 updates_library(
     name = "rig",
-    srcs = ["rig.c"],
+    srcs = [
+        "rig.c",
+        "rig_step.c",
+    ],
     hdrs = ["rig.h"],
     deps = [
         "//link",

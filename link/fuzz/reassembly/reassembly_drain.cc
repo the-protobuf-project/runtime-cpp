@@ -1,4 +1,4 @@
-/** @file link/fuzz/reassembly/reassembly_drain.cc What the link sends and the checks after every step (see reassembly_link.h). @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_drain.cc A step: what goes in (Send, SendWire, Advance), what the link sends, and the checks after every step (see reassembly_link.h). @ingroup link_fuzz */
 #include <cstring>
 
 #include "link/fuzz/reassembly/reassembly_link.h"
@@ -104,6 +104,30 @@ void Harness::Finish() {
   Check(0);
   TPP_FUZZ_CHECK(tpp_link_deinit(link_) == TPP_LINK_OK);
   CheckGuards();
+}
+
+DrainInfo Harness::Send(const Bytes& packet, unsigned chunk, const Context& context, bool one_packet) {
+  model.Begin(context);
+  Receive(Wrap(packet), chunk);
+  const DrainInfo info = Drain();
+  model.End();
+  TPP_FUZZ_CHECK(!one_packet || info.acks <= 1);  // one received packet marks at most one ACK (section 5.3)
+  return info;
+}
+
+DrainInfo Harness::SendWire(const Bytes& wire, unsigned chunk) {
+  model.Begin(Context());
+  Receive(wire, chunk);
+  const DrainInfo info = Drain();
+  model.End();
+  return info;
+}
+
+DrainInfo Harness::Advance(std::uint64_t dt) {
+  now += dt;
+  const std::int32_t rc = tpp_link_tick(link_, now);
+  TPP_FUZZ_CHECK(rc == TPP_LINK_OK);
+  return Drain();
 }
 
 }  // namespace tpp_fuzz

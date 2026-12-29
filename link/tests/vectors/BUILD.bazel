@@ -131,6 +131,7 @@ tpp_cc_test(
     srcs = [
         "selftest/runner_selftest.cc",
         "selftest/runner_selftest2.cc",
+        "selftest/runner_selftest3.cc",
     ],
     deps = [":fake"],
 )

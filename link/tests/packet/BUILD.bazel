@@ -28,6 +28,7 @@ _DEPS = [":pkt"]
     for name in [
         "varint_test",
         "parse_test",
+        "room_test",
         "drops_test",
         "head_test",
         "build_test",

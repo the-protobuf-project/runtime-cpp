@@ -122,7 +122,7 @@ def nanopb_adapter(name):
     )
     cc_test(
         name = "c_test",
-        srcs = ["tests/c_test.c", "tests/vectors.h"],
+        srcs = ["tests/c_test.c", "tests/c_test_sample.h", "tests/vectors.h"],
         conlyopts = C_OPTS,
         size = "small",
         deps = [":adapter", ":payloads"],

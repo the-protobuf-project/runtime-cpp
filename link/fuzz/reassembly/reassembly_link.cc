@@ -1,4 +1,4 @@
-/** @file link/fuzz/reassembly/reassembly_link.cc The link under test and its scripted peer (see reassembly_link.h): construction, callbacks, and what goes in. @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_link.cc The link under test and its scripted peer (see reassembly_link.h): construction, callbacks, and what goes in (Send, SendWire and Advance are in reassembly_drain.cc). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_link.h"
 
 #include <algorithm>
@@ -140,30 +140,6 @@ void Harness::Receive(const Bytes& wire, unsigned chunk) {
     if (take == 0) break;
     pos += take;
   }
-}
-
-DrainInfo Harness::Send(const Bytes& packet, unsigned chunk, const Context& context, bool one_packet) {
-  model.Begin(context);
-  Receive(Wrap(packet), chunk);
-  const DrainInfo info = Drain();
-  model.End();
-  TPP_FUZZ_CHECK(!one_packet || info.acks <= 1);  // one received packet marks at most one ACK (section 5.3)
-  return info;
-}
-
-DrainInfo Harness::SendWire(const Bytes& wire, unsigned chunk) {
-  model.Begin(Context());
-  Receive(wire, chunk);
-  const DrainInfo info = Drain();
-  model.End();
-  return info;
-}
-
-DrainInfo Harness::Advance(std::uint64_t dt) {
-  now += dt;
-  const std::int32_t rc = tpp_link_tick(link_, now);
-  TPP_FUZZ_CHECK(rc == TPP_LINK_OK);
-  return Drain();
 }
 
 void Harness::Publish(unsigned channel, unsigned ack, u32 id, u32 len) {

@@ -48,7 +48,7 @@ target_link_libraries(linkvec_fake PUBLIC linkvec PRIVATE tpp_link_warnings)
 
 foreach(t parser_test runner_selftest funcs_selftest)
   if(t STREQUAL "runner_selftest")
-    add_executable(${t} selftest/runner_selftest.cc selftest/runner_selftest2.cc)
+    add_executable(${t} selftest/runner_selftest.cc selftest/runner_selftest2.cc selftest/runner_selftest3.cc)
   elseif(t STREQUAL "parser_test")
     add_executable(${t} parser/parser_test.cc parser/parser_files_test.cc)
   else()
