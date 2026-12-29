@@ -22,3 +22,17 @@ A file that a generator writes cannot get them by hand. What is asked of protoc-
 2. Write nothing when the input has none: the generator must not invent a licence.
 3. Until it does, a generated file that is committed to this repository needs a path in `REUSE.toml` (as `**/golden/**` and the fixtures of
    `firmware/testing/fixture` have now), or `tools/check_spdx.sh` fails.
+
+## A server with checks before each call (runtime-cpp#28)
+
+`tpp::fw::Server<MaxChecks>` (`firmware/app/include/tpp/firmware/app/server.hpp`) serves the unary methods of a generated service through a fixed chain of
+checks, with no heap. For firmware#66, a generated base writes, for each method:
+
+1. A `constexpr tpp::fw::MethodDesc`: the method id of `link.lock`, the full name, the feature bits (J1, #29; 0 means always) and the least role (E4; 0 means
+   anyone).
+2. One `server.serve(service.Method(), kMethodDesc, hook)`, where the hook is a small lambda over the application, such as
+   `[app](const Req& q, Rep& r) { return app->Method(q, r); }`. The concept `UnaryHook` says what a hook must be, and the compiler names it when one is not.
+
+The chain starts with `tpp::fw::LifeCheck`, which gives the answers that `AppBase::answer` gives. The feature check (J2) and the role check (E4) are added
+after it when they exist. `AppBase::answer` stays, and takes its rule from the same `LifeAnswer`, so nothing breaks before firmware#67 moves the bases over.
+Streams are not served by the server yet: they need the chain at the start of the call and an answer for a stream refused after it started.
