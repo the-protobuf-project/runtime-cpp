@@ -34,11 +34,11 @@ flowchart TB
 | `hub/` | Several services on one link, outside the core. |
 | `drivers/conn`, `drivers/shared` | The layer every driver is built on, the hand-over queue, the critical section. |
 | `drivers/memory`, `serial`, `udp`, `bluetooth` | One driver per wire. |
-| `drivers/mqtt/` | The MQTT driver: `mqtt.h` and `mqtt.hpp` at the top (the public path), `src/` the driver, `broker/` the broker tests, `tests/` the rest. |
-| `drivers/can/` | The CAN driver (ISO-TP): `can.h` and `isotp.h` at the top, `src/`, `tests/`, `vectors/` (the CAN vectors). |
+| `drivers/mqtt/` | The MQTT driver: `mqtt.h` and `mqtt.hpp` at the top (the public path), `src/` the driver and its rules, `tests/`, `broker/` the tests against a broker, `vectors/` the runner of the MQTT vectors. |
+| `drivers/can/` | The CAN driver (ISO-TP): `can.h` and `isotp.h` at the top, `src/` (the engine and the driver), `tests/`, `vectors/` (the runner of the CAN vectors). |
 | `adapters/nanopb/` | The codecs of nanopb's messages. |
 | `platforms/` | OS ports (posix, FreeRTOS, Zephyr), stacks (Bluetooth, CAN, MQTT, UART, sockets) and boards (host, ESP32-S3, nRF52840 DK, Pico 2 W). |
-| `tests/` | The tests of the core, one folder per subject; `interop/` (peer, rig, scenarios, runs), `vectors/` (parser, runner, harness) and `cpp/` (calls, streams, ports) have submodules. |
+| `tests/` | The tests of the core, one folder per subject; `interop/` (`peer/` with `sec/` and `rt/`, `rig/`, `runs/`, `scenarios/`, `stream/`, `scripts/`), `vectors/` (`parser/`, `runner/`, `harness/`, `selftest/`) and `cpp/` (`rig/`, `call/`, `stream/`, `api/`) have submodules. |
 | `fuzz/` | The fuzz targets: `packet/`, `stream/`, `reassembly/`, `mqtt/`, `common/`, and `corpus/`. |
 | `benches/`, `examples/` | Benchmarks and examples. |
 
