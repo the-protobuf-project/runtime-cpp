@@ -91,3 +91,82 @@ These are the headers of `link/src/tpp/link/core/`, which only the core and Link
 | `tpp/link/core/trace.h` | `tpp/link/core/events/trace.h` |
 | `tpp/link/core/trace_msg.h` | `tpp/link/core/data/trace_msg.h` |
 | `tpp/link/core/trace_pkt.h` | `tpp/link/core/io/trace_pkt.h` |
+
+## link: drivers, tests and fuzz targets
+
+Every Bazel label is unchanged: each of these folders is still one package, with its sources in subfolders. The public headers of the drivers stay at the top of their folder (`link/drivers/mqtt/mqtt.h`, `mqtt.hpp`; `link/drivers/can/can.h`, `isotp.h`). The headers below are the drivers' own and the tests'; a program does not include them.
+
+| old path | new path |
+| --- | --- |
+| `link/drivers/mqtt/driver_rig.hpp` | `link/drivers/mqtt/tests/driver_rig.hpp` |
+| `link/drivers/mqtt/fake_port.hpp` | `link/drivers/mqtt/tests/fake_port.hpp` |
+| `link/drivers/mqtt/mqtt_app.hpp` | `link/drivers/mqtt/tests/mqtt_app.hpp` |
+| `link/drivers/mqtt/mqtt_env.hpp` | `link/drivers/mqtt/broker/mqtt_env.hpp` |
+| `link/drivers/mqtt/mqtt_host.hpp` | `link/drivers/mqtt/broker/mqtt_host.hpp` |
+| `link/drivers/mqtt/mqtt_proc.hpp` | `link/drivers/mqtt/broker/mqtt_proc.hpp` |
+| `link/drivers/mqtt/mqtt_rig.hpp` | `link/drivers/mqtt/broker/mqtt_rig.hpp` |
+| `link/drivers/mqtt/net.h` | `link/drivers/mqtt/src/net.h` |
+| `link/drivers/mqtt/rules.h` | `link/drivers/mqtt/src/rules.h` |
+| `link/drivers/can/can_node.hpp` | `link/drivers/can/tests/can_node.hpp` |
+| `link/drivers/can/can_raw.hpp` | `link/drivers/can/tests/can_raw.hpp` |
+| `link/drivers/can/can_rawbus.hpp` | `link/drivers/can/tests/can_rawbus.hpp` |
+| `link/drivers/can/can_rig.hpp` | `link/drivers/can/tests/can_rig.hpp` |
+| `link/drivers/can/engine.h` | `link/drivers/can/src/engine.h` |
+| `link/drivers/can/scripted_port.hpp` | `link/drivers/can/tests/scripted_port.hpp` |
+| `link/drivers/can/vec_util.hpp` | `link/drivers/can/vectors/vec_util.hpp` |
+| `link/tests/interop/feed.h` | `link/tests/interop/peer/feed.h` |
+| `link/tests/interop/lp.h` | `link/tests/interop/peer/lp.h` |
+| `link/tests/interop/peer_cmd.h` | `link/tests/interop/peer/peer_cmd.h` |
+| `link/tests/interop/peer_link.h` | `link/tests/interop/peer/peer_link.h` |
+| `link/tests/interop/peer_parse.h` | `link/tests/interop/peer/peer_parse.h` |
+| `link/tests/interop/peer_sec.h` | `link/tests/interop/peer/sec/peer_sec.h` |
+| `link/tests/interop/peer_udp.h` | `link/tests/interop/peer/rt/peer_udp.h` |
+| `link/tests/interop/proc.h` | `link/tests/interop/rig/proc.h` |
+| `link/tests/interop/remote.h` | `link/tests/interop/rig/remote.h` |
+| `link/tests/interop/rig.h` | `link/tests/interop/rig/rig.h` |
+| `link/tests/interop/rt_peer.h` | `link/tests/interop/peer/rt/rt_peer.h` |
+| `link/tests/interop/rt_run.h` | `link/tests/interop/runs/rt_run.h` |
+| `link/tests/interop/run.h` | `link/tests/interop/rig/run.h` |
+| `link/tests/interop/script.h` | `link/tests/interop/rig/script.h` |
+| `link/tests/interop/sink.h` | `link/tests/interop/rig/sink.h` |
+| `link/tests/interop/stream_app.h` | `link/tests/interop/stream/stream_app.h` |
+| `link/tests/interop/stream_items.h` | `link/tests/interop/stream/stream_items.h` |
+| `link/tests/interop/stream_run.h` | `link/tests/interop/stream/stream_run.h` |
+| `link/tests/interop/world.h` | `link/tests/interop/rig/world.h` |
+| `link/tests/vectors/bytes.h` | `link/tests/vectors/parser/bytes.h` |
+| `link/tests/vectors/driver.h` | `link/tests/vectors/harness/driver.h` |
+| `link/tests/vectors/fake_core.h` | `link/tests/vectors/harness/fake_core.h` |
+| `link/tests/vectors/frame_real.h` | `link/tests/vectors/harness/frame_real.h` |
+| `link/tests/vectors/funcs.h` | `link/tests/vectors/harness/funcs.h` |
+| `link/tests/vectors/links.h` | `link/tests/vectors/harness/links.h` |
+| `link/tests/vectors/model.h` | `link/tests/vectors/parser/model.h` |
+| `link/tests/vectors/names.h` | `link/tests/vectors/parser/names.h` |
+| `link/tests/vectors/parser.h` | `link/tests/vectors/parser/parser.h` |
+| `link/tests/vectors/parser_impl.h` | `link/tests/vectors/parser/parser_impl.h` |
+| `link/tests/vectors/record.h` | `link/tests/vectors/runner/record.h` |
+| `link/tests/vectors/runner.h` | `link/tests/vectors/runner/runner.h` |
+| `link/tests/vectors/sec_harness.h` | `link/tests/vectors/harness/sec_harness.h` |
+| `link/tests/vectors/selftest_util.h` | `link/tests/vectors/selftest/selftest_util.h` |
+| `link/tests/vectors/step_parse.h` | `link/tests/vectors/parser/step_parse.h` |
+| `link/tests/vectors/step_spec.h` | `link/tests/vectors/parser/step_spec.h` |
+| `link/tests/cpp/example_support.hpp` | `link/tests/cpp/rig/example_support.hpp` |
+| `link/tests/cpp/rig.hpp` | `link/tests/cpp/rig/rig.hpp` |
+| `link/tests/cpp/stream_end_rig.hpp` | `link/tests/cpp/rig/stream_end_rig.hpp` |
+| `link/tests/cpp/stream_ready_rig.hpp` | `link/tests/cpp/rig/stream_ready_rig.hpp` |
+| `link/tests/cpp/stream_rig.hpp` | `link/tests/cpp/rig/stream_rig.hpp` |
+| `link/tests/cpp/thermo_codec.hpp` | `link/tests/cpp/rig/thermo_codec.hpp` |
+| `link/tests/cpp/twoway_rig.hpp` | `link/tests/cpp/rig/twoway_rig.hpp` |
+| `link/fuzz/examples.h` | `link/fuzz/common/examples.h` |
+| `link/fuzz/fuzz_util.h` | `link/fuzz/common/fuzz_util.h` |
+| `link/fuzz/inputs.h` | `link/fuzz/common/inputs.h` |
+| `link/fuzz/mqtt_check.h` | `link/fuzz/mqtt/mqtt_check.h` |
+| `link/fuzz/packet_check.h` | `link/fuzz/packet/packet_check.h` |
+| `link/fuzz/reassembly_check.h` | `link/fuzz/reassembly/reassembly_check.h` |
+| `link/fuzz/reassembly_link.h` | `link/fuzz/reassembly/reassembly_link.h` |
+| `link/fuzz/reassembly_model.h` | `link/fuzz/reassembly/reassembly_model.h` |
+| `link/fuzz/reassembly_script.h` | `link/fuzz/reassembly/reassembly_script.h` |
+| `link/fuzz/reassembly_seeds.h` | `link/fuzz/reassembly/reassembly_seeds.h` |
+| `link/fuzz/reassembly_wire.h` | `link/fuzz/reassembly/reassembly_wire.h` |
+| `link/fuzz/stream_check.h` | `link/fuzz/stream/stream_check.h` |
+
+The sources and scripts moved the same way, into these folders: `link/drivers/mqtt/{src,tests,broker,vectors}`, `link/drivers/can/{src,tests,vectors}`, `link/tests/interop/{peer,peer/sec,peer/rt,rig,runs,scenarios,stream,scripts}`, `link/tests/vectors/{parser,runner,harness,selftest}`, `link/tests/cpp/{rig,call,stream,api}` and `link/fuzz/{packet,stream,reassembly,mqtt,common}` (`git log --follow` finds each file's history).
