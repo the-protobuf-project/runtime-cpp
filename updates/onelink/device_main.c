@@ -115,7 +115,8 @@ int main(int argc, char **argv) {
     printf("device: table: %u names, names digest 0x%08x, schema digest 0x%08x, %u channels, Thermometer and Updates on one link\n", LINK_TABLE_N, LINK_TABLE_NAMES_DIGEST,
            LINK_TABLE_SCHEMA_DIGEST, LINK_TABLE_CHANNELS_NEEDED);
     printf("device: platform: FAKE (no real flash, no real bootloader), slot %" PRIu32 " bytes, state file %s\n", a.slot, a.state);
-    if (plat_open(&g_plat, a.state, a.slot, a.profile) != 0 || (u = start_core(&a)) == NULL) return printf("device: set-up failed\n"), 1;
+    u = plat_open(&g_plat, a.state, a.slot, a.profile) == 0 ? start_core(&a) : NULL;
+    if (u == NULL) return printf("device: set-up failed\n"), 1;
     g_plat.note = note;
     memset(&st, 0, sizeof st);
     st.struct_size = (uint32_t)sizeof st, st.abi_version = TPP_UPDATES_ABI_VERSION;

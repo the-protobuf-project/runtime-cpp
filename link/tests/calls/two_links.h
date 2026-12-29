@@ -67,7 +67,7 @@ class Side {
   std::vector<std::uint32_t> results;
   /// What the handler does with a request: replies inside on_request and returns OK whatever the reply returned (kGiveUp), replies inside and returns
   /// BUSY when the reply was refused so that the caller sends again (kBusy, what Reply::ok's documentation advises), or keeps the call in held (kDefer).
-  enum class Mode { kGiveUp, kBusy, kDefer };
+  enum class Mode : std::uint8_t { kGiveUp, kBusy, kDefer };
   /// The handler's mode (default kGiveUp).
   Mode mode = Mode::kGiveUp;
   /// Replies to the call id with one byte at time at; the code of tpp_link_reply (what a deferred reply does).

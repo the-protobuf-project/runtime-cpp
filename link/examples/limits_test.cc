@@ -28,7 +28,7 @@ class LimitsTest : public testing::Test {
 
   // One round of both sides (a millisecond for each).
   void Round() {
-    device_->Step(now_);
+    device_.value().Step(now_);
     app_.pump(now_);
     ++now_;
   }
@@ -58,13 +58,13 @@ class LimitsTest : public testing::Test {
 TEST_F(LimitsTest, OutsideTheContractIsRefusedAndChangesNothing) {
   Ask(250);
   ASSERT_EQ(status_, Rpc::Ok);
-  ASSERT_EQ(device_->interval_ms(), 250U);
+  ASSERT_EQ(device_.value().interval_ms(), 250U);
   for (const std::uint32_t ms : {0U, 1U, 99U, kMaxIntervalMs + 1U, 61000U, 4294967295U}) {
     Ask(ms);
     EXPECT_EQ(status_, Rpc::InvalidArgument) << ms << " ms";
     EXPECT_EQ(answered_, 0U) << ms << " ms: no response";
-    EXPECT_EQ(device_->interval_ms(), 250U) << ms << " ms changed the interval in use";
-    EXPECT_EQ(device_->served(), 1U) << ms << " ms was counted as served";
+    EXPECT_EQ(device_.value().interval_ms(), 250U) << ms << " ms changed the interval in use";
+    EXPECT_EQ(device_.value().served(), 1U) << ms << " ms was counted as served";
   }
 }
 
@@ -75,8 +75,8 @@ TEST_F(LimitsTest, TheLimitsAreAccepted) {
     Ask(ms);
     EXPECT_EQ(status_, Rpc::Ok) << ms << " ms";
     EXPECT_EQ(answered_, ms);
-    EXPECT_EQ(device_->interval_ms(), ms);
-    EXPECT_EQ(device_->served(), ++served);
+    EXPECT_EQ(device_.value().interval_ms(), ms);
+    EXPECT_EQ(device_.value().served(), ++served);
   }
 }
 

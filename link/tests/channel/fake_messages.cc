@@ -30,6 +30,7 @@ int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t* rpc) {
   return TPP_LINK_OK;
 }
 
+// NOLINTNEXTLINE(misc-const-correctness): the signature of messages.h
 int32_t tpp_link_msg_admit(tpp_link* l, const tpp_link_pkt*, tpp_link_msg_head* h, std::uint32_t* status) {
   *status = tpp_test::App().admit_status;
   if (*status == 0 && (h->kind == TPP_LINK_KIND_PUBLISH || h->kind == TPP_LINK_KIND_REQUEST) && tpp_link_names_check(l, h->id) != TPP_LINK_OK) {

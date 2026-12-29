@@ -128,7 +128,7 @@ void Pair::up() {
 }
 
 void Pair::pump() {
-    Side *s[2] = {&a, &b};
+    const Side* s[2] = {&a, &b};
     for (int round = 0; round < 400; round++) {
         bool moved = false;
         for (int from = 0; from < 2; from++) {

@@ -101,7 +101,7 @@ TEST(Order, ADeadHandleIsBadStateBeforeTheArguments) {
   Rig r;
   r.Up(kMine);
   ASSERT_EQ(tpp_link_deinit(r.l()), TPP_LINK_OK);
-  tpp_link_call_args call = Call();
+  const tpp_link_call_args call = Call();
   std::uint32_t id = 99, n = 5;
   EXPECT_EQ(tpp_link_set_mtu(r.l(), 5, r.now), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_link_close(r.l(), 256, r.now), TPP_LINK_E_BAD_STATE);

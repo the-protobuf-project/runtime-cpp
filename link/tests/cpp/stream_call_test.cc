@@ -75,7 +75,7 @@ TEST(StreamCall, OneRequestAndAReplyStreamOfThirtyItems) {
   std::vector<std::uint32_t> got;
   Rpc end = Rpc::Unknown;
   bool done = false;
-  Result<Call> c = p.b.call(kCount, Interval{30}, 5000, [&got](Incoming<Interval>& in) { got.push_back(in.value->ms); },
+  const Result<Call> c = p.b.call(kCount, Interval{30}, 5000, [&got](Incoming<Interval>& in) { got.push_back(in.value->ms); },
                             [&end, &done](Rpc r) { end = r, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return k.Pump(), done; }));
@@ -117,7 +117,7 @@ TEST(StreamCall, AUnaryCallStillWorksBesideTheStreams) {
   constexpr Method<Interval, Interval> kPlain{.id = 35, .channel = 1};
   p.a.serve(kPlain, [](const Interval& r, Reply<Interval> reply) -> Status { return reply.ok(Interval{r.ms + 1}) ? Status::Ok : Status::Busy; });
   Outcome<Interval> out;
-  Result<Call> c = p.b.call(kPlain, Interval{41}, 500, [&out](const Outcome<Interval>& o) { out = o; }, p.now);
+  const Result<Call> c = p.b.call(kPlain, Interval{41}, 500, [&out](const Outcome<Interval>& o) { out = o; }, p.now);
   ASSERT_TRUE(c);
   p.Settle();
   EXPECT_TRUE(out.ok());

@@ -6,6 +6,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -29,8 +30,8 @@ tpp_link_config Cfg(std::uint32_t required = 0) {
 }
 
 bool IsZero(const tpp_link_conn& c) {
-  static const tpp_link_conn zero = {};
-  return std::memcmp(&c, &zero, sizeof c) == 0;
+  const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
+  return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
 // The socket of an open conn.
@@ -67,7 +68,7 @@ TEST(UdpConnect, ConnectOwnsTheSocketAndClosingTheConnClosesIt) {
 }
 
 TEST(UdpConnect, UseLeavesTheCallersSocketOpenAndUsable) {
-  Peer peer;
+  const Peer peer;
   const tpp_link_config c = Cfg();
   Block m(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
@@ -99,7 +100,7 @@ TEST(UdpConnect, EveryRefusalNamesItsCodeAndLeavesNothingOpen) {
   int os_error = 0;
   tpp_link_udp_options o = {TPP_LINK_HEAD(tpp_link_udp_options), .missing = &missing, .os_error = &os_error};
   const int before = OpenDescriptors();
-  auto refuse = [&](std::int32_t want, const char* address, const tpp_link_config& cfg, std::uint32_t len, std::uint32_t miss) {
+  const auto refuse = [&](std::int32_t want, const char* address, const tpp_link_config& cfg, std::uint32_t len, std::uint32_t miss) {
     std::memset(&conn, 0xA5, sizeof conn);
     missing = 77;
     EXPECT_EQ(tpp_link_udp_connect(&conn, address, &o, &cfg, m.data(), len), want) << address;

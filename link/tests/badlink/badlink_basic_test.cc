@@ -19,7 +19,7 @@ TEST(BadLinkSend, AllRatesZeroIsTheIdentity) {
   for (std::uint32_t i = 0; i < 1000; i++) ASSERT_EQ(b.Send(MakeUnit(i, 4 + i % 61)), TPP_LINK_OK);
   ASSERT_EQ(sink.got.size(), 1000U);
   for (std::uint32_t i = 0; i < 1000; i++) ASSERT_EQ(sink.got[i], MakeUnit(i, 4 + i % 61));
-  tpp_host_bad_counters c = b.Stats();
+  const tpp_host_bad_counters c = b.Stats();
   EXPECT_EQ(c.in, 1000U);
   EXPECT_EQ(c.out, 1000U);
   EXPECT_EQ(c.dropped + c.repeated + c.reordered + c.delayed + c.corrupted + c.refused, 0U);
@@ -45,7 +45,7 @@ TEST(BadLinkSend, DropAllDeliversNothing) {
   b.Init();
   for (std::uint32_t i = 0; i < 500; i++) ASSERT_EQ(b.Send(MakeUnit(i, 20)), TPP_LINK_OK);
   EXPECT_TRUE(sink.got.empty());
-  tpp_host_bad_counters c = b.Stats();
+  const tpp_host_bad_counters c = b.Stats();
   EXPECT_EQ(c.in, 500U);
   EXPECT_EQ(c.dropped, 500U);
   EXPECT_EQ(c.out, 0U);

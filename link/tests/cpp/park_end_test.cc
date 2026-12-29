@@ -96,7 +96,7 @@ void CheckNoEnded(int shape, Cause cause) {
   TPP_SKIP_WITHOUT_STREAMING();
   Kept t;
   Pair<>& p = t.p;
-  Log& g = t.g;
+  Log const& g = t.g;
   Caller& k = t.k;
   ASSERT_TRUE(t.Start(shape, cause == Cause::Deadline ? 200 : 60000));
   ASSERT_TRUE(g.answered);  // finish() said Ok: taken

@@ -13,7 +13,7 @@ int Usage() {
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   std::uint64_t seeds = 5, first = 1, messages = 10000, mtu = 0, calls = 1;
   const char* profile = "all";
   for (int i = 1; i < argc; i += 2) {

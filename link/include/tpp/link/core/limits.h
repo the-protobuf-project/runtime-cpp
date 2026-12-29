@@ -25,7 +25,7 @@ enum {
 };
 
 /** Defaults for a zero config field and the timer constants (milliseconds) of spec.md section 6.5. */
-enum {
+enum { /* NOLINT(performance-enum-size): C11 gives an enum no type */
     TPP_LINK_DEF_CHANNELS = 4,         /* channels */
     TPP_LINK_DEF_MESSAGE = 1024,       /* max_message */
     TPP_LINK_DEF_SLOTS = 2,            /* rx_slots, tx_slots */
@@ -47,10 +47,10 @@ enum {
 };
 
 /** Value of tpp_link_session.state after tpp_link_deinit (the public states are 0..3): every entry point answers BAD_STATE, and the state reads CLOSED. */
-enum { TPP_LINK_STATE_DEAD = 0xFF };
+enum { TPP_LINK_STATE_DEAD = 0xFF }; /* NOLINT(performance-enum-size): C11 gives an enum no type */
 
 /** Bits of tpp_link_session.flags. */
-enum {
+enum { /* NOLINT(performance-enum-size): C11 gives an enum no type */
     TPP_LINK_SF_HELLO_PENDING = 0x01,  /* a HELLO is to be sent */
     TPP_LINK_SF_SETUP_ACKED = 0x02,    /* my SETUP has final ACK OK */
     TPP_LINK_SF_SETUP_RCVD = 0x04,     /* the peer's SETUP was processed OK: receive-ready */
@@ -62,7 +62,7 @@ enum {
 };
 
 /** Bits of tpp_link_session.flags2. */
-enum {
+enum { /* NOLINT(performance-enum-size): C11 gives an enum no type */
     TPP_LINK_SF2_PEER_RELIABLE = 0x01, /* the peer's HELLO had RELIABLE */
     TPP_LINK_SF2_TRANSPORT_UP = 0x02,  /* the application reported transport up */
     TPP_LINK_SF2_ABSENT_ACK = 0x04,    /* the global answer for an absent channel is pending (channel and seq in the session) */
@@ -74,7 +74,7 @@ enum {
 };
 
 /** Bits of tpp_link_channel.flags. */
-enum {
+enum { /* NOLINT(performance-enum-size): C11 gives an enum no type */
     TPP_LINK_CF_FINISHED = 0x01,       /* a final status exists in this session (receiver) */
     TPP_LINK_CF_HAVE_BE = 0x02,        /* a best-effort seq was accepted (receiver) */
     TPP_LINK_CF_FINAL_ACK = 0x04,      /* a final ACK is pending */
@@ -83,7 +83,7 @@ enum {
 };
 
 /** Values of tpp_link_channel.if_state (spec.md section 14.2, the sender of one acknowledged message). */
-enum {
+enum { /* NOLINT(performance-enum-size): C11 gives an enum no type */
     TPP_LINK_IF_IDLE = 0,              /* nothing in flight */
     TPP_LINK_IF_SENDING = 1,           /* packets of the message are being taken */
     TPP_LINK_IF_WAITING = 2,           /* last packet taken, waiting for the final ACK */
@@ -91,7 +91,7 @@ enum {
 };
 
 /** Values of the state of a reassembly slot, a transmit slot, an issued call, a served call and a PING. */
-enum {
+enum { /* NOLINT(performance-enum-size): C11 gives an enum no type */
     TPP_LINK_RS_FREE = 0, TPP_LINK_RS_FILLING = 1,                    /* reassembly slot (spec.md section 14.3) */
     TPP_LINK_TS_FREE = 0, TPP_LINK_TS_QUEUED = 1, TPP_LINK_TS_SENDING = 2,
     TPP_LINK_TS_WAIT_ACK = 3, TPP_LINK_TS_BUSY_WAIT = 4,              /* transmit slot */

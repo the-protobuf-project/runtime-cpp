@@ -165,13 +165,13 @@ static void replay_pump(device *d, uint64_t now) {
 }
 
 int32_t device_turn(device *d, uint64_t *wake_ms) {
-    uint64_t next = 0u, now = now_of(d), wake;
+    uint64_t next = 0u, now, wake;
     int32_t rc;
     do {
         now = now_of(d);
         rc = tpp_link_conn_step(d->conn, now, &next);
         if (rc != TPP_LINK_OK) {   /* a transport that is not ready (a nonce that has no entropy yet): come back soon */
-            *wake_ms = now + CALL_SLACK_MS * 5u;
+            *wake_ms = now + (uint64_t)CALL_SLACK_MS * 5u;
             return rc;
         }
     } while (tpp_link_hub_poll(&d->hub, now_of(d)) != 0);

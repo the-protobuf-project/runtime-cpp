@@ -106,7 +106,7 @@ static int phase_deadline(host *h, uint64_t now) {
     const host_replay_state *p = &h->rp;
     if (h->step == 0) {
         if (p->state == 0 && h->mark == 0u) h->mark = now;
-        if (host_replay(h, 60, STUCK_MS, SHORT_DEADLINE_MS, now) != PHASE_DONE) return late(h, now, 2u * SHORT_DEADLINE_MS) ? FAILF(h, "the replay outlived its deadline") : PHASE_RUN;
+        if (host_replay(h, 60, STUCK_MS, SHORT_DEADLINE_MS, now) != PHASE_DONE) return late(h, now, (uint64_t)2u * SHORT_DEADLINE_MS) ? FAILF(h, "the replay outlived its deadline") : PHASE_RUN;
         if (p->status != TPP_LINK_STATUS_DEADLINE_EXCEEDED || now - h->mark < SHORT_DEADLINE_MS - 100u || now - h->mark > SHORT_DEADLINE_MS + 1000u) return FAILF(h, "deadline replay: status %d after %u ms", (int)p->status, (unsigned)(now - h->mark));
         printf("host: ReplayReadings: deadline passed after %u ms, status %d (DEADLINE_EXCEEDED), %u items taken\n", (unsigned)(now - h->mark), (int)p->status, (unsigned)p->items);
         h->step = 1;

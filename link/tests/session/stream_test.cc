@@ -48,7 +48,7 @@ TEST(StreamTx, ExtraZeroOnTheFirstFrameAndAfter100MsIdle) {
 }
 
 TEST(StreamRx, TheSameFrameInAnyChunking) {
-  for (std::size_t chunk : {1U, 2U, 3U, 7U, 100U}) {
+  for (const std::size_t chunk : {1U, 2U, 3U, 7U, 100U}) {
     Stream r;
     r.Feed(PeerHello(), chunk);
     EXPECT_EQ(r.Take(), Frame(WithCrc(Hello(kMine, kPeer), 0, 0))) << chunk;

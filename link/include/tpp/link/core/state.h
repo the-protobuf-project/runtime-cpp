@@ -87,7 +87,7 @@ typedef struct tpp_link_channel {
 } tpp_link_channel;
 
 /** More bits of tpp_link_channel.flags, all of the sender: the timer runs, the message in flight is fragmented, it is being sent again from acked_offset. */
-enum { TPP_LINK_CF_TIMER = 0x20, TPP_LINK_CF_FRAGMENTED = 0x40, TPP_LINK_CF_RETX = 0x80 };
+enum { TPP_LINK_CF_TIMER = 0x20, TPP_LINK_CF_FRAGMENTED = 0x40, TPP_LINK_CF_RETX = 0x80 }; /* NOLINT(performance-enum-size): C11 gives an enum no type */
 
 /** One reassembly slot (R): 16 bytes on 32 bits. */
 typedef struct tpp_link_rx_slot {
@@ -171,12 +171,12 @@ struct tpp_link {
 
 /** State budget of spec.md section 13 for the defaults, without and with counters (bytes, 32-bit targets); the figures with streaming are those of its table. */
 #if TPP_LINK_STREAMING
-enum { TPP_LINK_BUDGET = 576, TPP_LINK_BUDGET_WITH_COUNTERS = 716, TPP_LINK_BUDGET_SMALL = 384, TPP_LINK_BUDGET_SMALL_WITH_COUNTERS = 524 };
+enum { TPP_LINK_BUDGET = 576, TPP_LINK_BUDGET_WITH_COUNTERS = 716, TPP_LINK_BUDGET_SMALL = 384, TPP_LINK_BUDGET_SMALL_WITH_COUNTERS = 524 }; /* NOLINT(performance-enum-size): C11 gives an enum no type */
 #else
 /** The same budgets for a build without streaming (spec.md section 13). */
 enum { TPP_LINK_BUDGET = 512, TPP_LINK_BUDGET_WITH_COUNTERS = 652, TPP_LINK_BUDGET_SMALL = 352, TPP_LINK_BUDGET_SMALL_WITH_COUNTERS = 492 };
 #endif
-/** What security (256) and call tracing (28, the members of tpp_link_kept) add to the budgets. */ enum { TPP_LINK_BUDGET_SECURITY = (TPP_LINK_SECURITY ? 256 : 0) + (TPP_LINK_TRACE ? 28 : 0) }; /**< added by security: spec.md 10.9 says about 230, docs/security.md section 7 counts */
+/** What security (256) and call tracing (28, the members of tpp_link_kept) add to the budgets. */ enum { TPP_LINK_BUDGET_SECURITY = (TPP_LINK_SECURITY ? 256 : 0) + (TPP_LINK_TRACE ? 28 : 0) }; /**< added by security: spec.md 10.9 says about 230, docs/security.md section 7 counts */ /* NOLINT(performance-enum-size): C11 gives an enum no type */
 
 #if UINTPTR_MAX == 0xFFFFFFFFu
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_channel) == 28 && sizeof(tpp_link_rx_slot) == 16 && sizeof(tpp_link_tx_slot) == 24 &&

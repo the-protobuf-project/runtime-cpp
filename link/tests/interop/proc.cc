@@ -50,6 +50,7 @@ bool Proc::Spawn(const std::vector<std::string>& argv) {
   posix_spawn_file_actions_adddup2(&fa, in[0], 0);
   posix_spawn_file_actions_adddup2(&fa, out[1], 1);
   std::vector<char*> args;
+  args.reserve(argv.size());
   for (const std::string& a : argv) args.push_back(const_cast<char*>(a.c_str()));
   args.push_back(nullptr);
   const int rc = posix_spawnp(&pid_, args[0], &fa, nullptr, args.data(), environ);

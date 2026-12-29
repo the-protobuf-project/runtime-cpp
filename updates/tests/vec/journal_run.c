@@ -60,7 +60,8 @@ static int run_case(const vec_line *l, char *got) {
     } else if (strcmp(l->w[0], "newer") == 0 && vec_u32(vec_kv(l, 2, l->arrow, "a") ? vec_kv(l, 2, l->arrow, "a") : "x", &a) == 0 && vec_u32(vec_kv(l, 2, l->arrow, "b") ? vec_kv(l, 2, l->arrow, "b") : "x", &b) == 0) {
         const int32_t n = tpp_updates_seq_newer(a, b);
         strcpy(got, n > 0 ? "A" : n < 0 ? "B" : "NEITHER");
-    } else if (strcmp(l->w[0], "newest") == 0 && (s = vec_kv(l, 2, l->arrow, "cells")) != NULL) {
+    } else if (strcmp(l->w[0], "newest") == 0 && vec_kv(l, 2, l->arrow, "cells") != NULL) {
+        s = vec_kv(l, 2, l->arrow, "cells");
         static cells_ctx cc;
         uint32_t at = 0u;
         char hex[200];

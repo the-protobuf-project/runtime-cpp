@@ -15,7 +15,7 @@ typedef struct entry {
 } entry;
 
 /* The entry that is i places after the oldest. */
-static entry *at(const tpp_link_mqtt_net *net, uint32_t i) { return (entry *)(void *)(net->ring + ((net->head + i) % net->slots) * TPP_LINK_MQTT_SLOT(net->unit)); }
+static entry *at(const tpp_link_mqtt_net *net, uint32_t i) { return (entry *)(void *)(net->ring + (size_t)((net->head + i) % net->slots) * TPP_LINK_MQTT_SLOT(net->unit)); }
 
 void tpp_link_mqtt_ack_advance(tpp_link_mqtt_net *net) {
     const tpp_mqtt_ops *p = net->port;

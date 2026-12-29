@@ -27,21 +27,22 @@ static void drop(tpp_mqtt_client *c) {
     c->rx_used = 0u;
 }
 
-/* Reads the PINGRESP out of the way and the packet that came: its event, or a fault. 1 an event, 0 no whole packet, and the loop goes on for a PINGRESP. */
+/* Reads every PINGRESP out of the way and the packet that came: its event, or a fault. 1 an event, 0 no whole packet. A loop: a buffer full of PINGRESP costs no stack. */
 static int32_t packet(tpp_mqtt_client *c, tpp_mqtt_event *ev) {
-    uint32_t total = 0u;
-    const int32_t f = tpp_mqtt_frame(c->rx, c->rx_len, &total);
-    if (f < 0) return lost(c, 0x81u, 1, ev);
-    if (f == 1 && total > c->cap) return lost(c, 0x95u, 1, ev); /* a packet above the buffer: a PUBLISH is never skipped (docs/mqtt.md) */
-    if (f == 0 || total > c->rx_len) return 0;
-    const int32_t k = tpp_mqtt_decode(c->rx, total, ev);
-    c->rx_used = total;
-    if (k < 0) return lost(c, k == TPP_MQTT_E_MALFORMED ? 0x81u : 0x82u, 1, ev);
-    c->heard_ms = tpp_os_now_ms();
-    if (k == TPP_MQTT_PONG) {
+    int32_t k;
+    for (;;) {
+        uint32_t total = 0u;
+        const int32_t f = tpp_mqtt_frame(c->rx, c->rx_len, &total);
+        if (f < 0) return lost(c, 0x81u, 1, ev);
+        if (f == 1 && total > c->cap) return lost(c, 0x95u, 1, ev); /* a packet above the buffer: a PUBLISH is never skipped (docs/mqtt.md) */
+        if (f == 0 || total > c->rx_len) return 0;
+        k = tpp_mqtt_decode(c->rx, total, ev);
+        c->rx_used = total;
+        if (k < 0) return lost(c, k == TPP_MQTT_E_MALFORMED ? 0x81u : 0x82u, 1, ev);
+        c->heard_ms = tpp_os_now_ms();
+        if (k != TPP_MQTT_PONG) break;
         c->ping_ms = 0u;
         drop(c);
-        return packet(c, ev);
     }
     if (k == TPP_MQTT_EV_CONNACK && ev->connack.reason == 0u && (ev->connack.present & TPP_MQTT_HAS_KEEP_ALIVE) != 0u) c->keep_alive_ms = ev->connack.keep_alive * 1000u;
     if (k == TPP_MQTT_EV_PUBACK) {

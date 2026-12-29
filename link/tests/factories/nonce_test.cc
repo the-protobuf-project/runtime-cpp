@@ -22,7 +22,7 @@ std::uint32_t Given() {
 }
 
 // What the link in s starts its handshake with, after the first pump at a clock value that is the same every time.
-std::uint32_t FirstNonce(Storage<kLimits>& s) {
+std::uint32_t FirstNonce(Storage<kLimits> const& s) {
   const tpp_link* l = s.link()->handle();
   EXPECT_NE(l->kept.nonce, nullptr);  // pump has a source: a link without one starts nothing
   return l->session.my_nonce;

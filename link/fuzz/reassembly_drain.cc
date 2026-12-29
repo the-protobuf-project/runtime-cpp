@@ -19,9 +19,9 @@ void Harness::Take(const std::uint8_t* unit, u32 n, DrainInfo* info) {
   Bytes packet(unit, unit + n);
   Trace("link->", unit, n);
   if (stream) {  // [00] COBS(packet, CRC) 00: no zero inside, the delimiter last
-    std::size_t from = packet.size() > 1 && packet[0] == 0 ? 1 : 0;
+    const std::size_t from = packet.size() > 1 && packet[0] == 0 ? 1 : 0;
     TPP_FUZZ_CHECK(packet.size() > from + 1 && packet.back() == 0);
-    Bytes frame(packet.begin() + static_cast<std::ptrdiff_t>(from), packet.end() - 1);
+    const Bytes frame(packet.begin() + static_cast<std::ptrdiff_t>(from), packet.end() - 1);
     for (const std::uint8_t b : frame) TPP_FUZZ_CHECK(b != 0);
     TPP_FUZZ_CHECK(CobsDecode(frame, &packet) && CobsEncode(packet) == frame);  // a canonical frame
   }
@@ -32,7 +32,7 @@ void Harness::Take(const std::uint8_t* unit, u32 n, DrainInfo* info) {
     Bytes prefix(8, 0);
     for (int i = 0; type != 0 && i < 4; ++i) {  // the sender's nonce (the link's), then the receiver's (the peer's)
       prefix[static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(link_nonce >> (8 * i));
-      prefix[static_cast<std::size_t>(4 + i)] = static_cast<std::uint8_t>(peer_nonce >> (8 * i));
+      prefix[4U + static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(peer_nonce >> (8 * i));
     }
     u32 got = 0;
     for (int i = 0; i < 4; ++i) got |= u32{packet[packet.size() - 4 + static_cast<std::size_t>(i)]} << (8 * i);

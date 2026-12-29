@@ -31,7 +31,7 @@ class FinishTest : public testing::Test {
 
   // One round of both sides at the time now (a millisecond for each round).
   void Round() {
-    device_->Step(now_);
+    device_.value().Step(now_);
     app_.pump(now_);
     ++now_;
   }
@@ -55,22 +55,22 @@ class FinishTest : public testing::Test {
 
 // The acknowledgement of the reading reaches the device and no call has: the count of readings is reached, the loop must go on until the call is served.
 TEST_F(FinishTest, AcknowledgementFirstIsNotTheEnd) {
-  for (int i = 0; i < 100 && device_->acknowledged() == 0; ++i) Round();
-  ASSERT_EQ(device_->acknowledged(), 1U);
+  for (int i = 0; i < 100 && device_.value().acknowledged() == 0; ++i) Round();
+  ASSERT_EQ(device_.value().acknowledged(), 1U);
   ASSERT_EQ(read_, 1U);
-  EXPECT_EQ(device_->served(), 0U);
-  EXPECT_TRUE(device_->Finished(1, 0));   // what the loop waited for before: one reading acknowledged
-  EXPECT_FALSE(device_->Finished(1, 1));  // what it waits for now
-  EXPECT_FALSE(device_->Finished(0, 1));
-  EXPECT_FALSE(device_->Finished(0, 0));  // nothing asked for: no end
+  EXPECT_EQ(device_.value().served(), 0U);
+  EXPECT_TRUE(device_.value().Finished(1, 0));   // what the loop waited for before: one reading acknowledged
+  EXPECT_FALSE(device_.value().Finished(1, 1));  // what it waits for now
+  EXPECT_FALSE(device_.value().Finished(0, 1));
+  EXPECT_FALSE(device_.value().Finished(0, 0));  // nothing asked for: no end
   StartCall();
   for (int i = 0; i < 100 && !replied_; ++i) Round();
   EXPECT_TRUE(replied_);
-  EXPECT_EQ(device_->served(), 1U);
-  EXPECT_EQ(device_->interval_ms(), 500U);
-  EXPECT_TRUE(device_->Finished(1, 1));
-  EXPECT_TRUE(device_->Finished(0, 1));
-  EXPECT_FALSE(device_->Finished(2, 1));
+  EXPECT_EQ(device_.value().served(), 1U);
+  EXPECT_EQ(device_.value().interval_ms(), 500U);
+  EXPECT_TRUE(device_.value().Finished(1, 1));
+  EXPECT_TRUE(device_.value().Finished(0, 1));
+  EXPECT_FALSE(device_.value().Finished(2, 1));
 }
 
 }  // namespace

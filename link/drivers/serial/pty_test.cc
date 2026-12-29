@@ -16,8 +16,8 @@ using host_test::Guarded;
 // A master and a device opened on its slave path.
 struct Line {
   explicit Line(std::uint32_t tx_cap = 4096) : txa(tx_cap), txb(tx_cap) {
-    tpp_host_pty_config ca = {0, txa.data(), tx_cap};
-    tpp_host_pty_config cb = {0, txb.data(), tx_cap};
+    const tpp_host_pty_config ca = {0, txa.data(), tx_cap};
+    const tpp_host_pty_config cb = {0, txb.data(), tx_cap};
     char name[128] = {};
     EXPECT_EQ(tpp_host_pty_open_master(&a, &ca, name, sizeof name), TPP_LINK_OK);
     EXPECT_EQ(tpp_host_pty_open_device(&b, &cb, name), TPP_LINK_OK);
@@ -55,14 +55,14 @@ Bytes ReadAll(const tpp_link_transport_ops& o, std::size_t want, std::uint32_t c
 }
 
 TEST(Pty, StatesOrderedOnly) {
-  Line l;
+  const Line l;
   EXPECT_EQ(l.oa.flags, static_cast<std::uint32_t>(TPP_LINK_T_ORDERED));
   EXPECT_EQ(l.ob.flags, static_cast<std::uint32_t>(TPP_LINK_T_ORDERED));
   EXPECT_EQ(l.oa.mtu, TPP_HOST_PTY_DEFAULT_MTU);
 }
 
 TEST(Pty, SplitWritesArriveAsOneStreamBothWays) {
-  Line l;
+  const Line l;
   Bytes all(256);  // every byte value: nothing may be translated, echoed or swallowed
   for (std::size_t i = 0; i < all.size(); i++) all[i] = static_cast<std::uint8_t>(i);
   const std::size_t cuts[] = {0, 1, 7, 100, 101, 256};
@@ -99,7 +99,7 @@ TEST(Pty, FullLineSaysWouldBlockAndLosesNothing) {
 }
 
 TEST(Pty, BadArguments) {
-  Line l(64);
+  const Line l(64);
   EXPECT_EQ(Send(l.oa, Bytes(65, 1)), TPP_LINK_E_INVALID_ARGUMENT);  // above the tx buffer
   EXPECT_EQ(l.oa.send(l.oa.user, Bytes(4, 1).data(), 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(l.oa.receive(l.oa.user, nullptr, 0, nullptr), TPP_LINK_E_INVALID_ARGUMENT);

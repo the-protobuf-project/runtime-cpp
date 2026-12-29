@@ -50,7 +50,11 @@ static int split(const char *address, char *ip, size_t ip_cap, uint16_t *port) {
     ip[colon - address] = '\0';
     unsigned long v = 0ul;
     for (const char *p = colon + 1; *p != '\0'; p++) {
-        if (*p < '0' || *p > '9' || (v = v * 10ul + (unsigned long)(*p - '0')) > 65535ul) {
+        if (*p < '0' || *p > '9') {
+            return -1;
+        }
+        v = v * 10ul + (unsigned long)(*p - '0');
+        if (v > 65535ul) {
             return -1;
         }
     }
@@ -84,8 +88,9 @@ static int32_t open_and_connect(tpp_host_udp *u, const char *address, const tpp_
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     int32_t rc = tpp_host_udp_open(u, o->bind_ip != NULL ? o->bind_ip : kAnyAddress, (uint16_t)o->bind_port, mtu);
-    if (rc == TPP_LINK_OK && (rc = tpp_host_udp_connect(u, ip, port)) != TPP_LINK_OK) {
-        tpp_host_udp_close(u);
+    if (rc == TPP_LINK_OK) {
+        rc = tpp_host_udp_connect(u, ip, port);
+        if (rc != TPP_LINK_OK) tpp_host_udp_close(u);
     }
     if (rc == TPP_LINK_E_BAD_STATE) {
         if (o->os_error != NULL) {

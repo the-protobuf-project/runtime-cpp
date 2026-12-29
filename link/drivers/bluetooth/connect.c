@@ -93,12 +93,12 @@ static void close_slot(void *state) {
 /* Connect: the service, the binding, then the stack; the first refusal undoes what went before. IO gives the stack's own code to os_error. */
 static int32_t take_stack(tpp_bt_binding *b, const char *name, const tpp_link_bluetooth_options *o) {
     int32_t rc = tpp_bt_port_register(b->port, o->encrypted != 0u ? 1u : 0u);
-    if (rc == TPP_LINK_OK && (rc = tpp_bt_port_bind(b->port, &b->sink)) == TPP_LINK_OK && (rc = tpp_bt_port_start(b->port, name)) != TPP_LINK_OK) {
-        (void)tpp_bt_port_bind(b->port, NULL);
+    if (rc == TPP_LINK_OK) rc = tpp_bt_port_bind(b->port, &b->sink);
+    if (rc == TPP_LINK_OK) {
+        rc = tpp_bt_port_start(b->port, name);
+        if (rc != TPP_LINK_OK) (void)tpp_bt_port_bind(b->port, NULL);
     }
-    if (rc == TPP_LINK_E_IO && o->os_error != NULL) {
-        *o->os_error = tpp_bt_port_error(b->port);
-    }
+    if (rc == TPP_LINK_E_IO && o->os_error != NULL) *o->os_error = tpp_bt_port_error(b->port);
     return rc;
 }
 
@@ -114,9 +114,7 @@ int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const
     while (name != NULL && name_len <= TPP_LINK_BLUETOOTH_NAME_MAX && name[name_len] != '\0') {
         name_len++;
     }
-    if (o->os_error != NULL) {
-        *o->os_error = 0;
-    }
+    if (o->os_error != NULL) *o->os_error = 0;
     if (memory == NULL || ((uintptr_t)memory & 7u) != 0u || (stack == NULL && (name_len == 0u || name_len > TPP_LINK_BLUETOOTH_NAME_MAX))) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
@@ -134,11 +132,12 @@ int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const
     b->sink.lost = 0u;
     const uint32_t queue_at = up8((uint32_t)sizeof *b) + up8(TPP_BT_HEAD + unit);
     rc = tpp_link_handover_init(&b->sink.queue, (uint8_t *)memory + queue_at, memory_len - queue_at, slots, TPP_BT_HEAD + unit);
-    if (rc == TPP_LINK_OK && (rc = tpp_os_signal_init(&b->sink.signal)) != TPP_LINK_OK) {
+    if (rc == TPP_LINK_OK && tpp_os_signal_init(&b->sink.signal) != TPP_LINK_OK) {
         rc = TPP_LINK_E_IO;
     }
-    if (rc == TPP_LINK_OK && (rc = (stack != NULL ? tpp_bt_port_bind(stack, &b->sink) : take_stack(b, name, o))) != TPP_LINK_OK) {
-        tpp_os_signal_deinit(&b->sink.signal);
+    if (rc == TPP_LINK_OK) {
+        rc = stack != NULL ? tpp_bt_port_bind(stack, &b->sink) : take_stack(b, name, o);
+        if (rc != TPP_LINK_OK) tpp_os_signal_deinit(&b->sink.signal);
     }
     if (rc != TPP_LINK_OK) {
         memset(b, 0, sizeof *b);
@@ -146,7 +145,7 @@ int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const
     }
     tpp_link_transport_ops ops;
     tpp_bt_ops(b, &ops);
-    memcpy(conn->slot.bytes, &b, sizeof b);
+    memcpy(conn->slot.bytes, (const void *)&b, sizeof(tpp_bt_binding *));
     tpp_link_conn_bind(conn, &ops, close_slot, 1); /* both kinds run close_slot: use only unbinds */
     tpp_link_conn_hook(conn, &kHooks);
     return TPP_LINK_OK;

@@ -49,7 +49,8 @@ int32_t tpp_updates_apply(tpp_updates *u, uint32_t attempt_id, uint32_t reboot_d
     /* The checks of journal.md section 5 that run in this call: the manifest of the store and its signature (one signature check is the longest wait of a call). The read-back of
        the slot, the SWITCHING record and the mark follow in the polls (u_apply_step): a pass over the image inside a call would hold the loop past the retry budget of the REQUEST. */
     if (u_load_manifest(u, attempt_id) != TPP_UPDATES_OK) return fail(u, TPP_UPDATES_REASON_STORE_ERROR, out);
-    if ((r = u_recheck_signature(u)) != TPP_UPDATES_REASON_NONE) return fail(u, r, out);
+    r = u_recheck_signature(u);
+    if (r != TPP_UPDATES_REASON_NONE) return fail(u, r, out);
     u->applying = 1u, u->apply_delay_ms = reboot_delay_ms, u->vpos = u->vstarted = 0u;
     out->decision = TPP_UPDATES_DECISION_ACCEPTED; /* the state stays READY: ACCEPTED does not mean switched */
     return TPP_UPDATES_OK;
@@ -58,7 +59,8 @@ int32_t tpp_updates_apply(tpp_updates *u, uint32_t attempt_id, uint32_t reboot_d
 int u_apply_step(tpp_updates *u) {
     uint32_t r;
     if (!u->applying || u->rec.state != TPP_UPDATES_STATE_READY) return 0;
-    if ((r = u_verify_step(u)) == 0u) return 1; /* one block read and hashed */
+    r = u_verify_step(u);
+    if (r == 0u) return 1; /* one block read and hashed */
     u->applying = 0u;
     if (r != 1u) { /* row 10: the slot differs from the manifest or cannot be read */
         (void)u_end(u, TPP_UPDATES_STATE_FAILED, r == 2u ? TPP_UPDATES_REASON_DIGEST_MISMATCH : TPP_UPDATES_REASON_SLOT_ERROR, 0u);

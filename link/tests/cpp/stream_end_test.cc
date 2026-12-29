@@ -64,7 +64,7 @@ void CheckNotEndedAfterAnswer(int shape, Mode mode, bool answer_in_flight) {
   ASSERT_TRUE(BeginShape(p, shape, k, 300));
   p.Settle();
   if (answer_in_flight) p.pa.budget = 0;
-  if (shape == 0) EXPECT_ST(k.rc->end(p.now), Ok);  // the handler of a sum answers at the end
+  if (shape == 0) EXPECT_ST(k.rc.value().end(p.now), Ok);  // the handler of a sum answers at the end
   p.Settle();
   EXPECT_TRUE(g.answered);
   if (!answer_in_flight) {

@@ -19,7 +19,10 @@ std::vector<std::uint8_t> Unit(std::size_t n) {
 // WOULD_BLOCK is no failure: the frame stays and is offered again, the same bytes, at every ms until the port takes it; then the unit goes on and nothing is counted.
 TEST(CanRefused, WouldBlockIsOfferedAgain) {
   int writes = 0;
-  ScriptedNode r([&](const tpp_can_frame&) { return ++writes <= 5 || writes == 8 ? kBlock : 0; });
+  ScriptedNode r([&](const tpp_can_frame&) {
+    ++writes;
+    return writes <= 5 || writes == 8 ? kBlock : 0;
+  });
   ASSERT_EQ(r.node.Offer(Unit(20)), 0);  // an FF and two CFs
   for (std::uint64_t t = 1; t < 5; t++) {
     r.At(t);

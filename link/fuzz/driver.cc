@@ -88,9 +88,11 @@ bool Number(const char* arg, const char* name, unsigned long long* out) {
 
 int WriteCorpus(const std::string& dir) {
   for (const auto& [name, bytes] : tpp_fuzz::SeedCorpus(kTarget)) {
-    const std::string path = dir + "/" + name + ".bin";
+    std::string path = dir;
+    path.append("/").append(name).append(".bin");
     std::FILE* f = std::fopen(path.c_str(), "wb");
-    if (f == nullptr || std::fwrite(bytes.data(), 1, bytes.size(), f) != bytes.size() || std::fclose(f) != 0) {
+    const bool written = f != nullptr && std::fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
+    if (f == nullptr || std::fclose(f) != 0 || !written) {
       std::fprintf(stderr, "cannot write %s\n", path.c_str());
       return 2;
     }
@@ -100,7 +102,7 @@ int WriteCorpus(const std::string& dir) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   unsigned long long seed = static_cast<unsigned long long>(std::chrono::system_clock::now().time_since_epoch().count());
   unsigned long long seconds = 0, iterations = 0;
   InstallReporters();

@@ -7,6 +7,7 @@
 
 TPP_LINK_NANOPB_DEFINE(acme_thermo_v1_PublishReadingRequest, PUBLISH_MAX_SIZE);
 
+/* NOLINTBEGIN(misc-use-internal-linkage): the size table of README.md reads these symbols. */
 /** The codec of PublishReadingRequest. */
 const tpp_link_codec tpp_starter_publish = TPP_LINK_NANOPB_CODEC(acme_thermo_v1_PublishReadingRequest, PUBLISH_MAX_SIZE);
 
@@ -25,3 +26,4 @@ const tpp_link_codec tpp_starter_replay_request = TPP_LINK_NANOPB_CODEC(acme_the
 /** The codec of ReplayReadingsResponse. */
 const tpp_link_codec tpp_starter_replay_response = TPP_LINK_NANOPB_CODEC(acme_thermo_v1_ReplayReadingsResponse, REPLAY_RESPONSE_MAX_SIZE);
 #endif
+/* NOLINTEND(misc-use-internal-linkage) */

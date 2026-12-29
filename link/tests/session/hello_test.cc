@@ -105,7 +105,7 @@ TEST(HelloEstablish, EchoOfMyNonceEstablishesAndSendsOneHelloWithE) {
 }
 
 TEST(HelloEstablish, ESetWhateverTheEOfTheHelloThatGotUsThere) {
-  for (bool e : {false, true}) {
+  for (const bool e : {false, true}) {
     Rig r;
     r.Up(kMine);
     (void)r.Take();
@@ -115,7 +115,7 @@ TEST(HelloEstablish, ESetWhateverTheEOfTheHelloThatGotUsThere) {
 }
 
 TEST(HelloEstablish, ExtraBytesAndNewerRangesAreAccepted) {
-  for (int v : {0x11, 0x21, 0x31, 0xF1}) {
+  for (const int v : {0x11, 0x21, 0x31, 0xF1}) {
     const std::uint8_t versions = static_cast<std::uint8_t>(v);
     Rig r;
     r.Up(kMine);

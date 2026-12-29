@@ -9,7 +9,10 @@ tpp_c_library(
     name = "ticks_probe",
     testonly = True,
     srcs = ["ticks_probe.c"],
-    hdrs = ["ticks.h"],
+    hdrs = [
+        "ticks.h",
+        "ticks_probe.h",
+    ],
     target_compatible_with = select({
         "//link/platforms:is_host": [],
         "//conditions:default": ["@platforms//:incompatible"],

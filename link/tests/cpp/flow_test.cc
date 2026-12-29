@@ -63,7 +63,7 @@ TEST(Flow, BestEffortHoldsATxSlotUntilTheTransportTakesIt) {
 
 TEST(Flow, ARefusedUnitIsKeptAndSentOnceInOrder) {
   Pair<> p;
-  Seen sa;
+  const Seen sa;
   std::vector<std::int32_t> got;
   ASSERT_TRUE(p.Open());
   p.a.on(kBest, [&got](const Reading& r) { got.push_back(r.centi_c); });
@@ -126,7 +126,7 @@ TEST(Flow, TransportDownFailsAcknowledgedPublishesAndCalls) {
   ASSERT_TRUE(p.Open());
   p.pa.drop_all = true;  // a never answers
   p.b.on(kAck1, [](const Reading&) {});
-  Result<Call> c = p.b.call(kSet, Interval{1}, 5000, [&sb](const Outcome<Interval>& o) { sb.results.push_back(o.status); }, p.now);
+  const Result<Call> c = p.b.call(kSet, Interval{1}, 5000, [&sb](const Outcome<Interval>& o) { sb.results.push_back(o.status); }, p.now);
   EXPECT_ST(p.b.publish(kAck1, Reading{}, p.now, [&sb](Rpc r) { sb.results.push_back(r); }), Ok);
   p.Run(5);
   EXPECT_TRUE(sb.results.empty());
@@ -139,7 +139,7 @@ TEST(Flow, TransportDownFailsAcknowledgedPublishesAndCalls) {
 }
 
 TEST(Flow, RetriesExhaustedIsTheSessionLostPath) {
-  Timers fast{.ack_timeout_ms = 20, .retries = 1};
+  const Timers fast{.ack_timeout_ms = 20, .retries = 1};
   Pair<> p(MakeConfig(4, 0xBEEF, fast), MakeConfig(4, 0xBEEF, fast));
   Seen sb;
   ASSERT_TRUE(p.Open());

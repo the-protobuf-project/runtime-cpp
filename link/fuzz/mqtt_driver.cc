@@ -36,7 +36,7 @@ void Run(const tpp_fuzz::Bytes& in) {
 }
 
 tpp_fuzz::Bytes Mutate(tpp_fuzz::Bytes b, std::mt19937_64* rng) {
-  auto pick = [&](std::size_t n) { return n == 0 ? 0 : static_cast<std::size_t>((*rng)() % n); };
+  const auto pick = [&](std::size_t n) { return n == 0 ? 0 : static_cast<std::size_t>((*rng)() % n); };
   for (int rounds = 1 + static_cast<int>(pick(4)); rounds > 0; rounds--) {
     switch (pick(5)) {
       case 0: if (!b.empty()) b[pick(b.size())] ^= static_cast<std::uint8_t>(1u << pick(8)); break;
@@ -51,7 +51,7 @@ tpp_fuzz::Bytes Mutate(tpp_fuzz::Bytes b, std::mt19937_64* rng) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   unsigned long long seed = 1, iterations = 10000;
   std::string corpus;
   for (const int sig : {SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP}) std::signal(sig, Report);

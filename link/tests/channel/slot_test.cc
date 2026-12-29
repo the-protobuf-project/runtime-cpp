@@ -6,7 +6,7 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
+namespace {
 TEST(Receive, AContinuationWithoutASlotIsAnsweredBusyAndTheCopiesRepeatIt) {
   ResetApp();
   Rig r;
@@ -104,5 +104,5 @@ TEST(Receive, TheApplicationsAnswerIsTheFinalStatus) {
   EXPECT_EQ(r.Tx(), "201301");
   EXPECT_COUNT(r, refused_unknown_id, 1U);
 }
-
+}  // namespace
 }  // namespace tpp_test

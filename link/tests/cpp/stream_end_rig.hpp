@@ -4,6 +4,7 @@
 #define TPP_TESTS_CPP_STREAM_END_RIG_HPP_
 
 #include <algorithm>
+#include <cstdint>
 #include <optional>
 #include <type_traits>
 
@@ -12,10 +13,10 @@
 namespace tpp_test {
 
 /// What the handler does with a call: nothing (the call stays open), an answer with Ok, or an answer with a status.
-enum class Mode { Hold, Finish, Fail };
+enum class Mode : std::uint8_t { Hold, Finish, Fail };
 
 /// How a call can end without the handler's answer.
-enum class Cause { Cancelled, Deadline, Lost, Closed, Down };
+enum class Cause : std::uint8_t { Cancelled, Deadline, Lost, Closed, Down };
 
 /// What the handler of a served call saw and kept.
 struct Log {
@@ -67,7 +68,7 @@ struct Caller {
   std::vector<Rpc> done;                       ///< The status of every run of the done handler.
   int items = 0;                               ///< Reply items that arrived.
   /// The call, whatever its shape.
-  Call& call() { return rc ? static_cast<Call&>(*rc) : *c; }
+  Call& call() { return rc ? static_cast<Call&>(rc.value()) : c.value(); }
 };
 
 /// Starts a call of shape from link b with this deadline (ms); the result goes to k.

@@ -87,7 +87,7 @@ TEST(Table, RetireTakesOneEntryOnceAndAServeOfARetiredIdIsUnknown) {
 }
 
 TEST(Table, TheLinkKnowsTheNumbersOfItsConfig) {
-  Pair<> p(MakeConfig(4, 0xBEEF), MakeConfig(9, 0xCAFE));
+  const Pair<> p(MakeConfig(4, 0xBEEF), MakeConfig(9, 0xCAFE));
   EXPECT_EQ(p.a.names_count(), 4U);
   EXPECT_EQ(p.a.names_digest(), 0xBEEFU);
   EXPECT_EQ(p.a.schema_digest(), 0x1234U);

@@ -56,7 +56,7 @@ class ClientStreamCallee {
 
 /** A method with a request stream, of a service generated with role=both. */
 template <class Item, class Rep>
-class ClientStreamPort : public ClientStreamCaller<Item, Rep>, public ClientStreamCallee<Item, Rep> {
+class ClientStreamPort : public ClientStreamCaller<Item, Rep>, public ClientStreamCallee<Item, Rep> {  // NOLINT(misc-multiple-inheritance): role=both is the two roles
  public:
   /** The port of m on the link of b; deadline is the default of Call. */
   constexpr ClientStreamPort(Binding b, const RequestStreamMethod<Item, Rep>& m, std::chrono::milliseconds deadline)
@@ -106,7 +106,7 @@ class ServerStreamCallee {
 
 /** A method with a reply stream, of a service generated with role=both. */
 template <class Req, class Item>
-class ServerStreamPort : public ServerStreamCaller<Req, Item>, public ServerStreamCallee<Req, Item> {
+class ServerStreamPort : public ServerStreamCaller<Req, Item>, public ServerStreamCallee<Req, Item> {  // NOLINT(misc-multiple-inheritance): role=both is the two roles
  public:
   /** The port of m on the link of b; deadline is the default of Call. */
   constexpr ServerStreamPort(Binding b, const ReplyStreamMethod<Req, Item>& m, std::chrono::milliseconds deadline)
@@ -156,7 +156,7 @@ class BidiStreamCallee {
 
 /** A method with both streams, of a service generated with role=both. */
 template <class ReqItem, class RepItem>
-class BidiStreamPort : public BidiStreamCaller<ReqItem, RepItem>, public BidiStreamCallee<ReqItem, RepItem> {
+class BidiStreamPort : public BidiStreamCaller<ReqItem, RepItem>, public BidiStreamCallee<ReqItem, RepItem> {  // NOLINT(misc-multiple-inheritance): role=both is the two roles
  public:
   /** The port of m on the link of b; deadline is the default of Call. */
   constexpr BidiStreamPort(Binding b, const BothStreamsMethod<ReqItem, RepItem>& m, std::chrono::milliseconds deadline)

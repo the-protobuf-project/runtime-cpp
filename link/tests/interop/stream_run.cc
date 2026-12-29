@@ -78,7 +78,7 @@ StreamReport RunStreamSeed(const RunOptions& o) {
   }
   rep.t = app.tally, rep.opened = w.opened[0] + w.opened[1], rep.lost = w.lost[0] + w.lost[1], rep.bad = w.Bad(), rep.vtime_ms = w.now() - kStart;
   rep.wall_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-  return rep;
+  return rep;  // NOLINT(clang-analyzer-core.StackAddressEscape): numbers and a text of its own, no address
 }
 
 int RunStreamSeeds(const RunOptions& base, std::uint64_t seeds, std::uint64_t first, const char* profile, const char* self, const char* trace) {

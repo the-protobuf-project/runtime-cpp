@@ -27,7 +27,7 @@ tpp_mqtt_ops g_ops = {};                                                       /
 }  // namespace
 
 /** The program: see the top of this file. */
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   if (argc < 4 || std::strcmp(argv[1], "device") != 0) {
     std::puts("usage: stall_device device BROKER:PORT DEVICE_ID [SECONDS]");
     return 2;
@@ -40,8 +40,9 @@ int main(int argc, char** argv) {
     return 1;
   }
   Device device(made.value());
-  if (device.Start() != Status::Ok) return 1;
+  const bool started = device.Start() == Status::Ok;
   const std::uint64_t end = tpp_os_now_ms() + seconds * 1000;
-  for (std::uint64_t now = tpp_os_now_ms(); now < end; now = tpp_os_now_ms()) made.value().wait(std::min(device.Step(now), end));
-  return 0;
+  for (std::uint64_t now = tpp_os_now_ms(); started && now < end; now = tpp_os_now_ms()) made.value().wait(std::min(device.Step(now), end));
+  made.value().close();  // while the application that the link speaks to is alive
+  return started ? 0 : 1;
 }

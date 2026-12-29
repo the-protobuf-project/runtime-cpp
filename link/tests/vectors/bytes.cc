@@ -118,7 +118,7 @@ std::string BytesMismatch(const Bytes& expected, const Bytes& actual) {
   while (at < common && expected[at] == actual[at]) {
     ++at;
   }
-  std::string s = "expected " + std::to_string(expected.size()) + " bytes, actual " + std::to_string(actual.size()) + " bytes";
+  const std::string s = "expected " + std::to_string(expected.size()) + " bytes, actual " + std::to_string(actual.size()) + " bytes";
   if (at == common && expected.size() == actual.size()) {
     return s + ", no difference";
   }

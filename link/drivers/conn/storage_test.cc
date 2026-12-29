@@ -33,7 +33,7 @@ std::uint32_t FakeNonce() {
 
 // What a driver's attach function does: keep the descriptor in the slot and bind the operations.
 void Attach(tpp_link_conn& conn, int fd, bool owned) {
-  tpp_link_transport_ops ops = {sizeof ops, TPP_LINK_ABI_VERSION, conn.slot.bytes, FakeSend, FakeReceive, 244, TPP_LINK_T_BOUNDARIES};
+  const tpp_link_transport_ops ops = {sizeof ops, TPP_LINK_ABI_VERSION, conn.slot.bytes, FakeSend, FakeReceive, 244, TPP_LINK_T_BOUNDARIES};
   std::memcpy(conn.slot.bytes, &fd, sizeof fd);
   tpp_link_conn_bind(&conn, &ops, FakeClose, owned ? 1 : 0);
 }
@@ -71,7 +71,7 @@ TEST(Storage, CloseTwiceIsHarmlessAndTheStorageCanBeUsedAgain) {
   const int fd = dup(STDIN_FILENO);
   auto made = Fake(s, fd, true);
   ASSERT_TRUE(made);
-  tpp::link::Connection copy = made.value();
+  const tpp::link::Connection copy = made.value();
   made.value().close();
   made.value().close();
   EXPECT_FALSE(copy.open());  // every copy sees it
@@ -89,7 +89,7 @@ TEST(Storage, AMissingFactIsUnsupportedNamesTheBitAndLeavesNothingOpen) {
   Storage<kLimits> s;
   const int fd = dup(STDIN_FILENO);
   std::uint32_t missing = 0;
-  auto made = Fake(s, fd, true, TPP_LINK_T_RELIABLE | TPP_LINK_T_BOUNDARIES, &missing);
+  const auto made = Fake(s, fd, true, TPP_LINK_T_RELIABLE | TPP_LINK_T_BOUNDARIES, &missing);
   EXPECT_EQ(made.status(), tpp::link::Status::Unsupported);
   EXPECT_EQ(missing, static_cast<std::uint32_t>(TPP_LINK_T_RELIABLE));
   EXPECT_FALSE(IsOpen(fd));
@@ -112,7 +112,7 @@ const tpp_link_conn_hooks kWaitHook = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI
 
 TEST(Storage, ConnectionWaitUsesTheWaitHookOfTheDriverElseIsUnsupported) {
   using tpp::link::Status;
-  tpp::link::Connection empty;
+  const tpp::link::Connection empty;
   EXPECT_EQ(empty.wait(5).value(), static_cast<std::int32_t>(Status::BadState));  // nothing open
   Storage<kLimits> s;
   const int fd = dup(STDIN_FILENO);
@@ -132,7 +132,7 @@ TEST(Storage, ConnectionWaitUsesTheWaitHookOfTheDriverElseIsUnsupported) {
 
 TEST(Storage, ConnectionWakeUsesTheWakeHookElseIsUnsupportedAndBadStateOnceClosed) {
   using tpp::link::Status;
-  tpp::link::Connection empty;
+  const tpp::link::Connection empty;
   EXPECT_EQ(empty.wake().value(), static_cast<std::int32_t>(Status::BadState));  // nothing open
   Storage<kLimits> s;
   const int fd = dup(STDIN_FILENO);

@@ -5,7 +5,6 @@
 namespace {
 
 using bttest::Duo;
-using bttest::Setup;
 using btfake::Bytes;
 
 class EndToEnd : public bttest::BtTest {
@@ -56,6 +55,7 @@ TEST_F(EndToEnd, TheyTalkWhenTheStackRefusesOnceAndWhenItRefusesOften) {
     Duo d(fake);
     ASSERT_EQ(d.Open(), TPP_LINK_OK);
     std::vector<std::int32_t> plan;
+    plan.reserve(4000);
     for (int i = 0; i < 4000; i++) plan.push_back(i % every == 0 ? TPP_LINK_E_WOULD_BLOCK : 0);
     fake.NotifyOutcomes(plan);
     ASSERT_TRUE(d.Arrive());

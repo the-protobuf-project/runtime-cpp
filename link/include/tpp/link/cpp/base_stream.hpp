@@ -73,7 +73,8 @@ inline Status LinkBase::take_stream_call(bool want_slot, Pending*& p, StreamSlot
   p = take_pending();
   s = nullptr;
   if (p == nullptr) return Status::WouldBlock;
-  if (want_slot && (s = take_slot(false, 0)) == nullptr) {
+  if (want_slot) s = take_slot(false, 0);
+  if (want_slot && s == nullptr) {
     p->used = false;
     return Status::WouldBlock;
   }

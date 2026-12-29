@@ -38,10 +38,12 @@ static int32_t program(fake_slot *s, uint32_t pos, const uint8_t *data, uint32_t
     while (len > 0u) {
         const uint32_t n = len < eu - pos % eu ? len : eu - pos % eu;
         while (s->erased_to <= pos) {
-            if ((rc = fake_flash_erase(s->flash, base(s) + s->erased_to)) != 0) return rc;
+            rc = fake_flash_erase(s->flash, base(s) + s->erased_to);
+            if (rc != 0) return rc;
             s->erased_to += eu;
         }
-        if ((rc = fake_flash_program(s->flash, base(s) + pos, data, n)) != 0) return rc;
+        rc = fake_flash_program(s->flash, base(s) + pos, data, n);
+        if (rc != 0) return rc;
         pos += n, data += n, len -= n;
     }
     return TPP_UPDATES_OK;
@@ -59,7 +61,8 @@ static int32_t write(void *user, uint32_t offset, const uint8_t *data, uint32_t 
     memcpy(tmp + s->nbuf, data, len);
     start = s->total - s->nbuf;
     full = (s->nbuf + len) / 16u * 16u;
-    if (full > 0u && (rc = program(s, start, tmp, full)) != 0) return rc;
+    rc = full > 0u ? program(s, start, tmp, full) : 0;
+    if (rc != 0) return rc;
     s->nbuf = s->nbuf + len - full;
     memcpy(s->buf, tmp + full, s->nbuf);
     s->total += len;
@@ -81,7 +84,8 @@ static int32_t finish(void *user) {
     if (s->nbuf > 0u) {
         memset(unit, 0xFF, sizeof unit);
         memcpy(unit, s->buf, s->nbuf);
-        if ((rc = program(s, s->total - s->nbuf, unit, 16u)) != 0) return rc;
+        rc = program(s, s->total - s->nbuf, unit, 16u);
+        if (rc != 0) return rc;
         s->nbuf = 0u;
     }
     s->open = 0u;
@@ -115,8 +119,10 @@ static int32_t read(void *user, uint32_t offset, uint8_t *out, uint32_t len) {
 static int32_t erase_all(void *user) {
     fake_slot *s = (fake_slot *)user;
     int32_t rc;
-    for (uint32_t a = 0u; a < s->region_bytes; a += s->flash->erase_size)
-        if ((rc = fake_flash_erase(s->flash, base(s) + a)) != 0) return rc;
+    for (uint32_t a = 0u; a < s->region_bytes; a += s->flash->erase_size) {
+        rc = fake_flash_erase(s->flash, base(s) + a);
+        if (rc != 0) return rc;
+    }
     s->open = 0u;
     return TPP_UPDATES_OK;
 }

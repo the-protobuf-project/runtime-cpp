@@ -100,12 +100,10 @@ static void apply(tpp_bt_binding *b) {
     b->pend = 0u;
     if (r.kind == TPP_BT_CONNECTED) {
         connected(b, r.generation);
-    } else if (b->connected == 0u || r.generation != b->gen) {
-        return; /* a record of a connection that is over */
+    } else if (b->connected == 0u || r.generation != b->gen || (r.kind != TPP_BT_DISCONNECTED && b->failed != 0u && b->owns != 0u)) {
+        return; /* a record of a connection that is over; or connect: after a failure only the end of the connection counts */
     } else if (r.kind == TPP_BT_DISCONNECTED) {
         disconnected(b);
-    } else if (b->failed != 0u && b->owns != 0u) {
-        return; /* connect: after a failure only the end of the connection counts */
     } else if (r.kind == TPP_BT_SUBSCRIBED) {
         subscribed(b, r.value != 0);
     } else if (r.kind == TPP_BT_MTU) {

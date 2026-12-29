@@ -53,7 +53,7 @@ namespace {
 constexpr std::uint32_t kFlags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_ORDERED;
 
 struct Rig {
-  explicit Rig(std::uint32_t slots) : ab(TPP_HOST_QUEUE_MEM(slots, 64)), ba(ab.size()), tx(64), rx(64) {
+  explicit Rig(std::uint32_t slots) : ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(slots, 64))), ba(ab.size()), tx(64), rx(64) {
     g_fake = Fake();
     tpp_host_pair_config c = {};
     c.mtu = 64;
@@ -140,7 +140,7 @@ TEST(Pump, ReportsTheFirstErrorAndStillSends) {
 
 TEST(Pump, RefusesBadConfiguration) {
   tpp_host_pump p = {};
-  tpp_host_pump_config c = {};
+  const tpp_host_pump_config c = {};
   EXPECT_EQ(tpp_host_pump_init(&p, &c), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_host_pump_init(&p, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
 }

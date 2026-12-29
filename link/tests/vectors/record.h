@@ -12,7 +12,7 @@ namespace linkvec {
 /** One callback of the link, recorded in the order it happened and compared by a "got" step. */
 struct Record {
   /** Which callback it was. */
-  enum class Kind { kMessage, kRequest, kResult, kEvent, kItem, kRitem };
+  enum class Kind : std::uint8_t { kMessage, kRequest, kResult, kEvent, kItem, kRitem };
   /** The callback. */
   Kind kind = Kind::kEvent;
   /** Message and request: channel. */

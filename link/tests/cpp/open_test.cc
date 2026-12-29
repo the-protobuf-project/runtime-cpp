@@ -74,21 +74,21 @@ TEST(Open, NamesThatDifferAreReportedAndNoIdIsUsable) {
   for (const Event& e : ea) differ = differ || e.code == Ev::NamesDiffer;
   EXPECT_TRUE(differ);
   constexpr Topic<Blob> t{.id = 32, .channel = 1};
-  Blob b;
+  const Blob b;
   EXPECT_ST(p.a.publish(t, b, p.now), UnknownId);
 }
 
 TEST(Open, AnInitFailureIsAStatusNotACrash) {
   TPP_SKIP_WITHOUT_STREAM();
   Wire w;
-  Port bad(w, 0, 300);  // an mtu above Limits::mtu
+  const Port bad(w, 0, 300);  // an mtu above Limits::mtu
   Link<kLimits> a(MakeConfig(), bad.facts());
   EXPECT_FALSE(a.ok());
   EXPECT_ST(a.status(), InvalidArgument);
   EXPECT_ST(a.up(1, 0), InvalidArgument);
   constexpr Topic<Blob> t{.id = 32, .channel = 1};
   EXPECT_FALSE(a.publish(t, Blob{}, 0));
-  Link<kLimits> s(MakeConfig(), Facts{.mtu = 20});  // no boundaries: a stream needs Limits::stream
+  const Link<kLimits> s(MakeConfig(), Facts{.mtu = 20});  // no boundaries: a stream needs Limits::stream
   EXPECT_ST(s.status(), BufferTooSmall);
 }
 

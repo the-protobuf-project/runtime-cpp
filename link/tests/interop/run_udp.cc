@@ -94,7 +94,7 @@ tpp_soak::Report RtRun::Run() {
   const int victim = static_cast<int>(tpp_soak::Mix(o_.seed) & 1U);
   bool restarted = !o_.restarts;
   std::uint64_t restart_at = 0, quiet_since = 0, quit_at = 0;
-  const std::uint64_t limit = (feed_.EndTime() - kStart) + 120000U + 100U * o_.messages;  // only a hang gets here: every command has its own bound
+  const std::uint64_t limit = (feed_.EndTime() - kStart) + 120000U + std::uint64_t{100U} * o_.messages;  // only a hang gets here: every command has its own bound
   while (!ledger_.failed()) {
     Pump(5);
     ledger_.now_ms = Ms();

@@ -121,6 +121,7 @@ TEST_P(Jump, TheReassemblyInProgressTimesOutAtTheFirstEntryPoint) {
   EXPECT_COUNT(r, refused_busy, 1U);
 }
 
+// NOLINTNEXTLINE(misc-const-correctness): a variable inside the macro
 INSTANTIATE_TEST_SUITE_P(Ms, Jump, ::testing::Values(25 * kDay, 50 * kDay, 75 * kDay, kWrapped));
 
 }  // namespace

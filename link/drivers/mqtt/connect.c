@@ -11,7 +11,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_mqtt_link *) <= TPP_LINK_CONN_SLOT_BYTES,
 /* The close of a conn: a device that owns its client says goodbye (DISCONNECT 0x00); a host link leaves the table and the connection stays. */
 static void close_slot(void *slot) {
     tpp_link_mqtt_link *l;
-    memcpy(&l, slot, sizeof l);
+    memcpy((void *)&l, slot, sizeof(tpp_link_mqtt_link *));
     tpp_link_mqtt_net *net = l->net;
     if (net == NULL) return;
     if (net->device) {
@@ -26,7 +26,7 @@ static void bind_link(tpp_link_conn *conn, tpp_link_mqtt_link *link) {
     tpp_link_transport_ops ops;
     tpp_link_mqtt_ops(link, &ops);
     ops.user = conn->slot.bytes;
-    memcpy(conn->slot.bytes, &link, sizeof link);
+    memcpy(conn->slot.bytes, (const void *)&link, sizeof(tpp_link_mqtt_link *));
     tpp_link_conn_bind(conn, &ops, close_slot, 1); /* closing the conn runs close_slot: a device ends, a host link leaves the table, a borrowed client stays open */
     tpp_link_conn_hook(conn, &tpp_link_mqtt_hooks);
 }
@@ -94,6 +94,6 @@ void tpp_link_mqtt_host_stop(tpp_link_mqtt_net *net) {
 const tpp_link_mqtt_stats *tpp_link_mqtt_stats_of(const tpp_link_conn *conn) {
     if (conn == NULL || conn->hooks != &tpp_link_mqtt_hooks) return NULL;
     tpp_link_mqtt_link *l;
-    memcpy(&l, conn->slot.bytes, sizeof l);
+    memcpy((void *)&l, conn->slot.bytes, sizeof(tpp_link_mqtt_link *));
     return l->net == NULL ? NULL : &l->net->stats;
 }

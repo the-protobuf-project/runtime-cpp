@@ -13,7 +13,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_can_state *) <= TPP_LINK_CONN_SLOT_BYTES,
 /** The state of the link that a conn holds: the slot keeps a pointer to the caller's state. */
 static tpp_link_can_state *state_of(void *slot) {
     tpp_link_can_state *st;
-    memcpy(&st, slot, sizeof st);
+    memcpy((void *)&st, slot, sizeof(tpp_link_can_state *));
     return st;
 }
 
@@ -69,7 +69,8 @@ static int32_t make(tpp_link_conn *conn, const char *name, const tpp_link_can_op
         if (conn != NULL) memset(conn, 0, sizeof *conn);
         return rc;
     }
-    if (name != NULL && (rc = tpp_can_open(o->port, name)) != TPP_LINK_OK) {
+    if (name != NULL) rc = tpp_can_open(o->port, name);
+    if (rc != TPP_LINK_OK) {
         memset(conn, 0, sizeof *conn);
         return rc;
     }
@@ -80,11 +81,12 @@ static int32_t make(tpp_link_conn *conn, const char *name, const tpp_link_can_op
         return rc;
     }
     memset(o->state, 0, sizeof *o->state);
-    if ((rc = tpp_can_drv_init(o->state, o)) == TPP_LINK_OK) {
+    rc = tpp_can_drv_init(o->state, o);
+    if (rc == TPP_LINK_OK) {
         tpp_link_transport_ops ops = {sizeof ops, TPP_LINK_ABI_VERSION, o->state, send_unit, receive_unit, o->state->unit, TPP_LINK_T_BOUNDARIES | TPP_LINK_T_ORDERED};
         ops.user = conn->slot.bytes;
         tpp_link_can_state *st = o->state;
-        memcpy(conn->slot.bytes, &st, sizeof st);
+        memcpy(conn->slot.bytes, (const void *)&st, sizeof(tpp_link_can_state *));
         tpp_link_conn_bind(conn, &ops, close_slot, name != NULL);
         tpp_link_conn_hook(conn, &kHooks);
         return tpp_link_conn_finish(conn);

@@ -91,8 +91,6 @@ class RtPeer {
 
   /// The arguments.
   RtArgs a_;
-  /// The link.
-  PeerLink link_;
   /// The start of this process.
   std::chrono::steady_clock::time_point t0_;
   /// The clock of the current round.
@@ -132,6 +130,8 @@ class RtPeer {
   bool more_ = false;
   /// Sessions lost at the last round (the replies that wait are void when it grows).
   std::uint32_t lost_seen_ = 0;
+  /// The link. The last member, so that it closes first: it uses the memory and the ports above until then.
+  PeerLink link_;
 };
 
 }  // namespace tpp_interop

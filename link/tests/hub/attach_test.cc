@@ -26,7 +26,7 @@ TEST(HubAttach, TheOrderOfAttachChangesNoRoute) {
     svc[1].model.answer = TPP_LINK_E_BUSY;
     svc[2].model.messages = {36};
     svc[2].model.answer = TPP_LINK_E_NO_HANDLER;  // owns the id, does not receive it: that answer wins
-    for (int i : order) ASSERT_EQ(svc[i].Attach(hub, table), TPP_LINK_OK);
+    for (const int i : order) ASSERT_EQ(svc[i].Attach(hub, table), TPP_LINK_OK);
     tpp_link_config cfg = hubtest::Cfg();
     ASSERT_EQ(tpp_link_hub_fill(&hub, &cfg), TPP_LINK_OK);
     tpp_link_message m = Msg(32);
@@ -95,7 +95,7 @@ TEST(HubAttach, TheListIsInTheOrderOfAttachWhateverTheNumberOfServices) {
     svc[i].model.name = std::string(1, static_cast<char>('a' + i));
     svc[i].model.log = &log;
   }
-  for (int i : {3, 0, 4, 1, 2}) ASSERT_EQ(svc[i].Attach(hub, table), TPP_LINK_OK);
+  for (const int i : {3, 0, 4, 1, 2}) ASSERT_EQ(svc[i].Attach(hub, table), TPP_LINK_OK);
   tpp_link_config cfg = hubtest::Cfg();
   ASSERT_EQ(tpp_link_hub_fill(&hub, &cfg), TPP_LINK_OK);
   const tpp_link_event e = hubtest::Event(TPP_LINK_EV_OPEN, 6);
@@ -105,7 +105,7 @@ TEST(HubAttach, TheListIsInTheOrderOfAttachWhateverTheNumberOfServices) {
 
 TEST(HubAttach, TheHookIsRefusedWhenNothingIsToBeStored) {
   tpp_link_hub hub = {};
-  auto fn = [](void*, const tpp_link_event*) {};
+  const auto fn = [](void*, const tpp_link_event*) {};
   EXPECT_EQ(tpp_link_hub_on_event(nullptr, fn, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_hub_on_event(&hub, nullptr, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(hub.hook, nullptr);

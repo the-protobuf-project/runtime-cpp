@@ -137,7 +137,8 @@ static void on_event(tpp_link_mqtt_net *net, const tpp_mqtt_event *ev, uint64_t 
         if (ev->reason >= 0x80u) net->stats.puback_failed++, net->stats.last_puback = ev->reason;
         return;
     case TPP_MQTT_EV_MESSAGE:
-        if ((r = tpp_link_mqtt_route(net, ev)) != 0u) fail(net, r, 1, now);
+        r = tpp_link_mqtt_route(net, ev);
+        if (r != 0u) fail(net, r, 1, now);
         return;
     default: /* LOST */
         net->stats.last_lost = ev->reason;

@@ -50,7 +50,7 @@ class TopicSubscriber {
 
 /** A topic of a service generated with role=both: it publishes and it subscribes. */
 template <class T>
-class TopicPort : public TopicPublisher<T>, public TopicSubscriber<T> {
+class TopicPort : public TopicPublisher<T>, public TopicSubscriber<T> {  // NOLINT(misc-multiple-inheritance): role=both is the two roles
  public:
   /** The port of topic t on the link of b. */
   constexpr TopicPort(Binding b, const Topic<T>& t) : TopicPublisher<T>(b, t), TopicSubscriber<T>(b, t) {}

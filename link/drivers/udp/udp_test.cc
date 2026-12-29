@@ -47,7 +47,7 @@ std::int32_t Wait(const tpp_link_transport_ops& o, Guarded& g, std::uint32_t& le
 }
 
 TEST(Udp, StatesBoundariesOnly) {
-  Duo d;
+  const Duo d;
   EXPECT_EQ(d.oa.mtu, 1400U);
   EXPECT_EQ(d.oa.flags, static_cast<std::uint32_t>(TPP_LINK_T_BOUNDARIES));
   EXPECT_EQ(d.oa.struct_size, sizeof(tpp_link_transport_ops));
@@ -65,7 +65,7 @@ TEST(Udp, StatesBoundariesOnly) {
 }
 
 TEST(Udp, UnitsKeepTheirBordersBothWays) {
-  Duo d;
+  const Duo d;
   Guarded g(1400);
   const std::size_t lens[] = {4, 20, 333, 1400, 5};
   for (std::uint32_t i = 0; i < 5; i++) ASSERT_EQ(Send(d.oa, MakeUnit(i, lens[i])), TPP_LINK_OK);
@@ -83,7 +83,7 @@ TEST(Udp, UnitsKeepTheirBordersBothWays) {
 }
 
 TEST(Udp, NothingWaitingIsLengthZero) {
-  Duo d;
+  const Duo d;
   Guarded g(1400);
   std::uint32_t len = 9;
   EXPECT_EQ(d.ob.receive(d.ob.user, g.data(), 1400, &len), TPP_LINK_OK);
@@ -91,7 +91,7 @@ TEST(Udp, NothingWaitingIsLengthZero) {
 }
 
 TEST(Udp, LimitsAndBadArguments) {
-  Duo d;
+  const Duo d;
   EXPECT_EQ(Send(d.oa, MakeUnit(1, 1401)), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(d.oa.send(d.oa.user, MakeUnit(1, 4).data(), 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(d.oa.send(d.oa.user, nullptr, 4), TPP_LINK_E_INVALID_ARGUMENT);
@@ -106,7 +106,7 @@ TEST(Udp, LimitsAndBadArguments) {
 }
 
 TEST(Udp, DatagramLongerThanTheBufferIsDroppedNotCut) {
-  Duo d;
+  const Duo d;
   ASSERT_EQ(Send(d.oa, MakeUnit(1, 1000)), TPP_LINK_OK);
   ASSERT_EQ(Send(d.oa, MakeUnit(2, 50)), TPP_LINK_OK);
   Guarded g(100);
@@ -118,7 +118,7 @@ TEST(Udp, DatagramLongerThanTheBufferIsDroppedNotCut) {
 }
 
 TEST(Udp, OnlyThePeerIsHeard) {
-  Duo d;
+  const Duo d;
   tpp_host_udp c = {};
   ASSERT_EQ(tpp_host_udp_open(&c, nullptr, 0, 0), TPP_LINK_OK);
   ASSERT_EQ(tpp_host_udp_connect(&c, "127.0.0.1", tpp_host_udp_port(&d.a)), TPP_LINK_OK);

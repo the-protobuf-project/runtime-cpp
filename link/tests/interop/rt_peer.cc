@@ -20,7 +20,7 @@ std::size_t LaneOf(const Waiting& w) {
 }
 }  // namespace
 
-RtPeer::RtPeer(const RtArgs& a) : a_(a), link_(&RtPeer::Emit, this), t0_(std::chrono::steady_clock::now()) {
+RtPeer::RtPeer(const RtArgs& a) : a_(a), t0_(std::chrono::steady_clock::now()), link_(&RtPeer::Emit, this) {
   link_.fault = a.fault;
   link_.security = a.sec;
 }

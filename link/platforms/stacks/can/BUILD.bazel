@@ -18,6 +18,7 @@ tpp_c_library(
     testonly = True,
     srcs = [
         "sim/sim.c",
+        "sim/sim_node.h",
         "sim/sim_port.c",
     ],
     hdrs = ["sim/sim.h"],

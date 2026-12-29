@@ -43,10 +43,10 @@ static tpp_adapter_test_Sample vector_sample(void) {
 static void to_hex(const uint8_t *b, uint32_t n, char *out) {
     static const char digits[] = "0123456789abcdef";
     for (uint32_t i = 0; i < n; i++) {
-        out[2 * i] = digits[b[i] >> 4];
+        out[(size_t)2 * i] = digits[b[i] >> 4];
         out[2 * i + 1] = digits[b[i] & 15u];
     }
-    out[2 * n] = 0;
+    out[(size_t)2 * n] = 0;
 }
 
 /** Two Samples are equal field by field. */

@@ -33,7 +33,7 @@ TEST(MqttCpp, ConnectConnectsAndReleaseGivesTheMemoryBack) {
   c.value().close();
   EXPECT_FALSE(c.value().open());
   EXPECT_FALSE(port.open);
-  auto again = mqtt::Connect(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x"});
+  const auto again = mqtt::Connect(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x"});
   EXPECT_TRUE(again);
 }
 
@@ -45,7 +45,7 @@ TEST(MqttCpp, TheRefusalsLeaveTheStorageEmpty) {
   EXPECT_FALSE(storage.in_use());
   EXPECT_EQ(mqtt::Connect(storage, memory, port.ops, nullptr, kConfig, {.broker = "x"}).status(), Status::InvalidArgument);
   EXPECT_EQ(mqtt::Connect(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x", .unit = 19}).status(), Status::InvalidArgument);
-  tpp_mqtt_connack ca = {};
+  const tpp_mqtt_connack ca = {};
   EXPECT_EQ(mqtt::Connect(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x", .connack = &ca}).status(), Status::InvalidArgument);  // Use is for a client that connected
   EXPECT_EQ(mqtt::Use(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x"}).status(), Status::InvalidArgument);
   EXPECT_FALSE(storage.in_use());
@@ -86,7 +86,7 @@ TEST(MqttCpp, AHostSubscribesPerDeviceAndHandsOutLinksUntilTheTableIsFull) {
   ASSERT_TRUE(b);
   EXPECT_EQ(mqtt::Link(sc, memory, "dev-c", kConfig).status(), Status::WouldBlock);  // two links in the table
   a.value().close();
-  auto c = mqtt::Link(sc, memory, "dev-c", kConfig);  // the place of a is free again
+  const auto c = mqtt::Link(sc, memory, "dev-c", kConfig);  // the place of a is free again
   EXPECT_TRUE(c);
   b.value().pump(1000);
   EXPECT_EQ(port.client_id, "host-1");

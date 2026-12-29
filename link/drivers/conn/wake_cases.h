@@ -27,7 +27,10 @@ std::uint64_t Took(F&& f) {
 template <typename Wait, typename Wake>
 void BeforeTheWait(Wait wait, Wake wake) {
   ASSERT_EQ(wake(), TPP_LINK_OK);
-  EXPECT_LT(Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+    EXPECT_LT(ms, 500U);
+  }
   const std::uint64_t took = Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 150), TPP_LINK_OK); });
   EXPECT_GE(took, 140U);
   EXPECT_LT(took, 1500U);
@@ -51,10 +54,19 @@ template <typename Wait, typename Wake>
 void OneWakeEndsOneWait(Wait wait, Wake wake) {
   ASSERT_EQ(wake(), TPP_LINK_OK);
   ASSERT_EQ(wake(), TPP_LINK_OK);
-  EXPECT_LT(Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);
-  EXPECT_GE(Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 150), TPP_LINK_OK); }), 140U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+    EXPECT_LT(ms, 500U);
+  }
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 150), TPP_LINK_OK); });
+    EXPECT_GE(ms, 140U);
+  }
   DuringTheWait(wait, wake);
-  EXPECT_GE(Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 150), TPP_LINK_OK); }), 140U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(wait(tpp_os_now_ms() + 150), TPP_LINK_OK); });
+    EXPECT_GE(ms, 140U);
+  }
 }
 
 /// A busy loop of n rounds that the compiler keeps, to move a thread by a few hundred nanoseconds.

@@ -33,7 +33,9 @@ int32_t tpp_mqtt_peer_dec_connect(const uint8_t *pkt, uint32_t len, tpp_mqtt_pee
     if (memcmp(h, kName, sizeof kName) != 0) return TPP_MQTT_E_PROTOCOL;
     flags = h[7];
     if ((flags & 1u) != 0u) return TPP_MQTT_E_PROTOCOL; /* the reserved bit */
-    if (tpp_mqtt_rd_u16(&r, &ka) != 0 || (rc = tpp_mqtt_rd_props(&r, &pr)) != 0) return rc != 0 ? rc : TPP_MQTT_E_MALFORMED;
+    if (tpp_mqtt_rd_u16(&r, &ka) != 0) return TPP_MQTT_E_MALFORMED;
+    rc = tpp_mqtt_rd_props(&r, &pr);
+    if (rc != 0) return rc;
     out->flags = flags;
     out->keep_alive = ka;
     out->receive_max = pr.receive_max;
@@ -57,7 +59,9 @@ int32_t tpp_mqtt_peer_dec_subscribe(const uint8_t *pkt, uint32_t len, tpp_mqtt_p
     memset(&pr, 0, sizeof pr);
     int32_t rc = body_of(pkt, len, 0x82u, &r);
     if (rc != 0) return rc;
-    if (tpp_mqtt_rd_u16(&r, &out->id) != 0 || out->id == 0u || (rc = tpp_mqtt_rd_props(&r, &pr)) != 0) return rc != 0 ? rc : TPP_MQTT_E_MALFORMED;
+    if (tpp_mqtt_rd_u16(&r, &out->id) != 0 || out->id == 0u) return TPP_MQTT_E_MALFORMED;
+    rc = tpp_mqtt_rd_props(&r, &pr);
+    if (rc != 0) return rc;
     if (tpp_mqtt_rd_str(&r, &out->filter, &out->filter_len) != 0 || r.n != 1u) return TPP_MQTT_E_MALFORMED;
     out->options = r.p[0];
     return 0;

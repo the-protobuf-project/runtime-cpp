@@ -71,20 +71,29 @@ TEST(UdpWait, ReturnsEarlyWhenADatagramArrives) {
   sender.join();
   EXPECT_GE(took, 60U);
   EXPECT_LT(took, 1500U);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);  // the datagram is still there
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms() + 5000), TPP_LINK_OK); });  // the datagram is still there
+    EXPECT_LT(ms, 500U);
+  }
 }
 
 TEST(UdpWait, ATimeThatHasPassedAndBadArgumentsReturnAtOnce) {
   Duo d;
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, 0), TPP_LINK_OK); }), 500U);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms()), TPP_LINK_OK); }), 500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, 0), TPP_LINK_OK); });
+    EXPECT_LT(ms, 500U);
+  }
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms()), TPP_LINK_OK); });
+    EXPECT_LT(ms, 500U);
+  }
   EXPECT_EQ(tpp_host_udp_wait(nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
   tpp_host_udp_close(&d.b);
   EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms() + 5000), TPP_LINK_E_BAD_STATE);
 }
 
 TEST(UdpWait, TheConnHasTheHookAndTheLoopSleepsInsteadOfSpinning) {
-  Duo d;
+  const Duo d;
   const std::string to = "127.0.0.1:" + std::to_string(tpp_host_udp_port(&d.a));
   tpp_link_config c = tpp_test::Config(0);
   c.mtu = 244;
@@ -94,7 +103,10 @@ TEST(UdpWait, TheConnHasTheHookAndTheLoopSleepsInsteadOfSpinning) {
   ASSERT_EQ(tpp_link_udp_connect(&conn, to.c_str(), nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
   ASSERT_NE(conn.hooks, nullptr);
   EXPECT_EQ(conn.hooks->events, nullptr);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 100), TPP_LINK_OK); }), 1500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 100), TPP_LINK_OK); });
+    EXPECT_LT(ms, 1500U);
+  }
   int steps = 0;
   const std::uint64_t end = tpp_os_now_ms() + 600;
   while (tpp_os_now_ms() < end) {  // the application loop: step, then wait until the time step asks for

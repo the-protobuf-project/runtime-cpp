@@ -40,9 +40,9 @@ class HostProgram {
   /// The connection.
   const Connection& conn() const { return conn_; }
   /// The first service.
-  tl::Thermometer& thermometer() { return *thermometer_; }
+  tl::Thermometer& thermometer() { return thermometer_.value(); }
   /// The second service.
-  dl::Device& device() { return *device_; }
+  dl::Device& device() { return device_.value(); }
   /// The replay call, to cancel it.
   tpp::link::Call& replay_call() { return replay_; }
   bool keep_items = false;                   ///< A test says: do not consume the replayed items (a slow consumer); held counts them.
@@ -61,14 +61,14 @@ class HostProgram {
   /// Issues each call that is not issued yet; a rejection other than WouldBlock ends it with its status in calls.
   void Ask(std::uint64_t now) {
     if (!started_[0]) {
-      auto a = thermometer_->ConfigureReporting().Call(ConfigureReportingRequest{.interval = from_ms(1000)},
+      auto a = thermometer_.value().ConfigureReporting().Call(ConfigureReportingRequest{.interval = from_ms(1000)},
           [this](const Outcome<ConfigureReportingResponse>& o) { configured = o.ok(); configure_done = true; }, now);
       calls[0] = a.status();
       if (a) configure_ = std::move(a.value());
       started_[0] = a.ok() || a.status() != Status::WouldBlock, configure_done = configure_done || (!a && a.status() != Status::WouldBlock);
     }
     if (!started_[1]) {
-      auto b = thermometer_->ReplayReadings().Call(ReplayReadingsRequest{.count = 5},
+      auto b = thermometer_.value().ReplayReadings().Call(ReplayReadingsRequest{.count = 5},
           [this](Incoming<ReplayReadingsResponse>& in) -> Status {  // Ok: taken, and the layer consumes it
             old_readings.push_back(in.value->reading.centi_celsius);
             if (keep_items) in.keep(), ++held;  // a slow consumer: the credit stays with the item until Consume
@@ -80,7 +80,7 @@ class HostProgram {
       started_[1] = b.ok() || b.status() != Status::WouldBlock, replay_done = replay_done || (!b && b.status() != Status::WouldBlock);  // Unsupported: no streaming in this build
     }
     if (!started_[2]) {
-      auto c = device_->ReportUptime().Call(ReportUptimeRequest{},  // a call of the second service
+      auto c = device_.value().ReportUptime().Call(ReportUptimeRequest{},  // a call of the second service
           [this](const Outcome<ReportUptimeResponse>& o) { uptime_ms = o.ok() ? millis(o.value.uptime) : 0, uptime_done = true; }, now);
       calls[2] = c.status();
       if (c) uptime_ = std::move(c.value());

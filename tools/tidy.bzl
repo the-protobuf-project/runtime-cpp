@@ -22,6 +22,8 @@ def _tidy_impl(target, ctx):
 
     reports = []
     for src in ctx.rule.files.srcs:
+        if not src.is_source:
+            continue  # what a generator wrote is checked where the generator is
         if src.extension == "c":
             lang_flags = ["-x", "c", "-std=" + C_STD]
         elif src.extension in ["cc", "cpp"]:

@@ -4,7 +4,6 @@
 namespace {
 
 using bttest::Rig;
-using bttest::Setup;
 using bttest::Unit;
 
 class Machine : public bttest::BtTest {};

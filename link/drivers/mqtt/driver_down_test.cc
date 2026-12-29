@@ -88,13 +88,13 @@ TEST(MqttDriverDown, AMessageThatBreaksTheReceiveMaximumEndsTheConnection) {
 }
 
 TEST(MqttDriverDown, OptionsThatAreRefused) {
-  Dev small("dev-1", 19);
+  const Dev small("dev-1", 19);
   EXPECT_EQ(small.rc, TPP_LINK_E_INVALID_ARGUMENT);
-  Dev bad_id("dev/1");
+  const Dev bad_id("dev/1");
   EXPECT_EQ(bad_id.rc, TPP_LINK_E_INVALID_ARGUMENT);
-  Dev empty("");
+  const Dev empty("");
   EXPECT_EQ(empty.rc, TPP_LINK_E_INVALID_ARGUMENT);
-  Dev ok("dev-1", 20);
+  const Dev ok("dev-1", 20);
   EXPECT_EQ(ok.rc, 0);
 }
 

@@ -1,5 +1,6 @@
 // The factories of the memory driver: connect owns an end of a wire and closing the conn closes it, use leaves it open and usable; every refusal
 // names its code, reports the missing bits and leaves conn zeroed; and the CLOSE of a closing conn reaches the peer.
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 
@@ -43,8 +44,8 @@ void OnEvent(void* user, const tpp_link_event* e) {
 }
 
 bool IsZero(const tpp_link_conn& c) {
-  static const tpp_link_conn zero = {};
-  return std::memcmp(&c, &zero, sizeof c) == 0;
+  const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
+  return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
 // Both ends step until the handshake is over; false if it was not in 200 ms of virtual time.
@@ -171,7 +172,7 @@ TEST(MemoryConnect, EveryRefusalNamesItsCodeAndLeavesConnZeroed) {
   tpp_link_conn conn;
   std::uint32_t missing = 77;
   tpp_link_memory_options o = {TPP_LINK_HEAD(tpp_link_memory_options), .missing = &missing};
-  auto refuse = [&](std::int32_t want, const tpp_link_config& cfg, std::uint32_t end, std::uint32_t len, tpp_host_pair* p, std::uint32_t miss) {
+  const auto refuse = [&](std::int32_t want, const tpp_link_config& cfg, std::uint32_t end, std::uint32_t len, tpp_host_pair* p, std::uint32_t miss) {
     std::memset(&conn, 0xA5, sizeof conn);
     EXPECT_EQ(tpp_link_memory_connect(&conn, p, end, &o, &cfg, m.data(), len), want);
     EXPECT_TRUE(IsZero(conn));

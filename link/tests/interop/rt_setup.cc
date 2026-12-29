@@ -28,7 +28,7 @@ bool RtPeer::Init(const std::vector<std::uint64_t>& n) {
     return false;
   }
   slots_.assign(256, tpp_host_bad_slot{});
-  data_.assign(256U * s.unit, 0U);
+  data_.assign(std::size_t{256U} * s.unit, 0U);
   tpp_host_bad_config bc = {};
   bc.inner = inner_;
   bc.direction = TPP_HOST_BAD_SEND;

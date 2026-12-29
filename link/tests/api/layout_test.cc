@@ -24,7 +24,7 @@ void FillAndCheck(const tpp_link_config& cfg) {
   const std::uint32_t size = link.block().size();
   std::memset(base + sizeof(struct tpp_link), 0, size - sizeof(struct tpp_link));
   std::uint8_t tag = 1;
-  auto stamp = [&](void* p, std::size_t n) {
+  const auto stamp = [&](void* p, std::size_t n) {
     ASSERT_TRUE(static_cast<std::uint8_t*>(p) >= base && static_cast<std::uint8_t*>(p) + n <= base + size);
     std::memset(p, tag++, n);
   };
@@ -41,7 +41,7 @@ void FillAndCheck(const tpp_link_config& cfg) {
   if (frame != 0U) stamp(tpp_link_frame_buf(l), frame);
   // Read back: each element still holds its own tag.
   tag = 1;
-  auto expect = [&](const void* p, std::size_t n) {
+  const auto expect = [&](const void* p, std::size_t n) {
     const auto* b = static_cast<const std::uint8_t*>(p);
     for (std::size_t i = 0; i < n; ++i) ASSERT_EQ(b[i], tag);
     ++tag;

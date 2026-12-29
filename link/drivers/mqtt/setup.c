@@ -49,8 +49,9 @@ int32_t tpp_link_mqtt_net_init(tpp_link_mqtt_net *net, const tpp_link_mqtt_optio
     if (net->device) {
         net->links = &net->one;
         net->max_links = 1u;
-    } else if ((rc = host_list(net, o)) != TPP_LINK_OK) {
-        return rc;
+    } else {
+        rc = host_list(net, o);
+        if (rc != TPP_LINK_OK) return rc;
     }
     net->port = o->port;
     net->broker = o->broker;

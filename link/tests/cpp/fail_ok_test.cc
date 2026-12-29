@@ -19,7 +19,7 @@ TEST(FailWithOk, AReplyOfAUnaryCallRefusesItAndStaysOpen) {
   }));
   Outcome<Interval> out;
   bool done = false;
-  Result<Call> c = p.b.call(kUnary, Interval{1}, 5000, [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);
+  const Result<Call> c = p.b.call(kUnary, Interval{1}, 5000, [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return done; }));
   EXPECT_ST(refused, InvalidArgument);
@@ -40,7 +40,7 @@ TEST(FailWithOk, AReplyOfAUnaryCallStillFailsWithAnotherStatus) {
   }));
   Outcome<Interval> out;
   bool done = false;
-  Result<Call> c = p.b.call(kUnary, Interval{1}, 5000, [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);
+  const Result<Call> c = p.b.call(kUnary, Interval{1}, 5000, [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return done; }));
   EXPECT_ST(refused, InvalidArgument);
@@ -61,7 +61,7 @@ TEST(FailWithOk, AStreamReplyRefusesItAndFinishesOrFailsLater) {
   }));
   Rpc end = Rpc::Unknown;
   bool done = false;
-  Result<Call> c = p.b.call(kCount, Interval{0}, 5000, [](Incoming<Interval>&) {}, [&](Rpc r) { end = r, done = true; }, p.now);
+  const Result<Call> c = p.b.call(kCount, Interval{0}, 5000, [](Incoming<Interval>&) {}, [&](Rpc r) { end = r, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return done; }));
   EXPECT_ST(refused, InvalidArgument);
@@ -83,7 +83,7 @@ TEST(FailWithOk, ABothStreamsReplyAndARequestStreamReplyRefuseIt) {
     return in.step == Step::End ? r.fail(Rpc::ResourceExhausted) : Status(Status::Ok);
   }));
   Rpc e1 = Rpc::Unknown, e2 = Rpc::Unknown;
-  Result<RequestStreamCall<Interval>> echo = p.b.call(kEcho, 5000, [](Incoming<Interval>&) {}, [&e1](Rpc r) { e1 = r; }, p.now);
+  const Result<RequestStreamCall<Interval>> echo = p.b.call(kEcho, 5000, [](Incoming<Interval>&) {}, [&e1](Rpc r) { e1 = r; }, p.now);
   ASSERT_TRUE(echo);
   p.Settle();
   Result<RequestStreamCall<Interval>> add = p.b.call(kSum, 5000, [&e2](const Outcome<Interval>& o) { e2 = o.status; }, p.now);

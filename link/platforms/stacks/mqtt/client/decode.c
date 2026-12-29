@@ -78,11 +78,12 @@ static int32_t acks(uint32_t kind, tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     uint32_t id = 0u;
     int32_t reason = 0;
     if (kind == KIND_DISCONNECT) {
-        if (r->n > 0u && (reason = take1(r)) < 0) return TPP_MQTT_E_MALFORMED;
+        if (r->n > 0u) reason = take1(r);
     } else {
         if (tpp_mqtt_rd_u16(r, &id) != 0 || id == 0u) return TPP_MQTT_E_MALFORMED;
-        if (kind == KIND_PUBACK && r->n > 0u && (reason = take1(r)) < 0) return TPP_MQTT_E_MALFORMED;
+        if (kind == KIND_PUBACK && r->n > 0u) reason = take1(r);
     }
+    if (reason < 0) return TPP_MQTT_E_MALFORMED;
     if (kind == KIND_SUBACK || r->n > 0u) {
         const int32_t rc = tpp_mqtt_rd_props(r, &pr);
         if (rc != 0) return rc;

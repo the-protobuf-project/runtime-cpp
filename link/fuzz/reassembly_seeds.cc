@@ -44,7 +44,7 @@ class Builder {
 
 std::vector<std::pair<std::string, Bytes>> ReassemblySeeds() {
   std::vector<Seed> s;
-  auto add = [&s](const char* name, const Builder& b) { s.emplace_back(name, b.Result()); };
+  const auto add = [&s](const char* name, const Builder& b) { s.emplace_back(name, b.Result()); };
   add("x4_publish40_acked", Builder(0, 0, 1, 1).Message(3, 1, 3, 8, 0));  // spec.md X4: 40 bytes in 20-byte packets
   add("publish40_progress_acks", Builder(1, 0, 2, 1).Message(3, 1, 3, 8, 0));
   add("publish40_window1", Builder(1, 0, 0, 0).Message(1, 1, 3, 8, 0));

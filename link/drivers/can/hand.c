@@ -12,7 +12,7 @@
 static uint8_t *slot(const tpp_link_can_state *st, uint32_t i) { return st->rxbuf + (size_t)i * st->unit; }
 
 /** The place of the length of slot i, after the last slot. */
-static uint8_t *len_at(const tpp_link_can_state *st, uint32_t i) { return st->rxbuf + (size_t)st->hand * st->unit + 4u * i; }
+static uint8_t *len_at(const tpp_link_can_state *st, uint32_t i) { return st->rxbuf + (size_t)st->hand * st->unit + (size_t)4u * i; }
 
 int tpp_can_hand_room(const tpp_link_can_state *st) { return st->count < st->hand; }
 

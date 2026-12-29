@@ -7,10 +7,11 @@
 
 int vec_open(vec_file *f, const char *path) {
     FILE *fp = fopen(path, "rb");
-    long n;
+    long n = -1;
     memset(f, 0, sizeof *f);
     if (fp == NULL) return -1;
-    if (fseek(fp, 0, SEEK_END) != 0 || (n = ftell(fp)) < 0 || fseek(fp, 0, SEEK_SET) != 0) {
+    if (fseek(fp, 0, SEEK_END) == 0) n = ftell(fp);
+    if (n < 0 || fseek(fp, 0, SEEK_SET) != 0) {
         fclose(fp);
         return -1;
     }
@@ -21,7 +22,7 @@ int vec_open(vec_file *f, const char *path) {
         return -1;
     }
     fclose(fp);
-    f->text[n] = '\0';
+    f->text[n] = '\0'; /* NOLINT(clang-analyzer-security.ArrayBound): n is the size that ftell gave, and the block has one byte more */
     f->len = (size_t)n;
     return 0;
 }
@@ -115,8 +116,8 @@ int vec_version(const char *s, tpp_updates_version *v) {
 void vec_to_hex(const uint8_t *b, uint32_t n, char *out) {
     static const char d[] = "0123456789ABCDEF";
     for (uint32_t i = 0u; i < n; i++) {
-        out[2u * i] = d[b[i] >> 4];
+        out[(size_t)2u * i] = d[b[i] >> 4];
         out[2u * i + 1u] = d[b[i] & 15u];
     }
-    out[2u * n] = '\0';
+    out[(size_t)2u * n] = '\0';
 }

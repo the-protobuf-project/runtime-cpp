@@ -91,7 +91,7 @@ std::int32_t Call(Pair& p, std::uint32_t* id) {
 }
 
 /// An ITEM of one byte on call id.
-std::int32_t Item(Pair& p, std::uint32_t id) {
+std::int32_t Item(Pair const& p, std::uint32_t id) {
   static const std::uint8_t kByte[1] = {0x08};
   return tpp_link_send_item(p.a.link, id, kByte, 1, p.now);
 }

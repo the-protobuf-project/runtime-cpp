@@ -9,8 +9,8 @@ TEST(TwoWay, ReplyInsideTheHandlerIsRefusedWhileTheOwnRequestIsQueued) {
   World<kNoPark> w;
   w.a.how = w.b.how = How::GiveUp;
   ASSERT_TRUE(w.Start());
-  auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
-  auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);  // the same turn
+  const auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
+  const auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);  // the same turn
   ASSERT_TRUE(ca && cb);
   w.Run(5);
   w.Print("both call at the same turn, handlers reply inside and give up");
@@ -31,8 +31,8 @@ TEST(TwoWay, BusyOnAWouldBlockReplyRepeatsInStepUntilTheDeadlines) {
   World<kNoPark> w;
   w.a.how = w.b.how = How::Busy;
   ASSERT_TRUE(w.Start());
-  auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
-  auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);
+  const auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
+  const auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);
   ASSERT_TRUE(ca && cb);
   w.Run(600);
   w.Print("both call at the same turn, handlers reply inside and answer Busy to WouldBlock");
@@ -50,8 +50,8 @@ TEST(TwoWay, ADeferredReplyGoesAsSoonAsTheChannelIsFree) {
   World<> w;
   w.a.how = w.b.how = How::Defer;
   ASSERT_TRUE(w.Start());
-  auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
-  auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);
+  const auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
+  const auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);
   ASSERT_TRUE(ca && cb);
   w.Run(5);
   w.Print("both call at the same turn, handlers keep the Reply and answer at the next turn");
@@ -66,9 +66,9 @@ TEST(TwoWay, ADeferredReplyGoesAsSoonAsTheChannelIsFree) {
 TEST(TwoWay, CallsOneTurnApartOrOnTwoChannelsDoNotCollide) {
   World<> w;
   ASSERT_TRUE(w.Start());
-  auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
+  const auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
   w.Run(1);
-  auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);
+  const auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);
   ASSERT_TRUE(ca && cb);
   w.Run(5);
   ASSERT_EQ(w.a.ended.size(), 1U);
@@ -80,8 +80,8 @@ TEST(TwoWay, CallsOneTurnApartOrOnTwoChannelsDoNotCollide) {
   ASSERT_TRUE(v.p.Open());
   (void)v.p.a.serve(kOtherChannel, v.a.Handler());
   (void)v.p.b.serve(kAskB, v.b.Handler());
-  auto da = v.p.a.call(kAskB, Interval{1}, 500, Done{&v.a}, v.p.now);
-  auto db = v.p.b.call(kOtherChannel, Interval{1}, 500, Done{&v.b}, v.p.now);  // the same turn, another channel
+  const auto da = v.p.a.call(kAskB, Interval{1}, 500, Done{&v.a}, v.p.now);
+  const auto db = v.p.b.call(kOtherChannel, Interval{1}, 500, Done{&v.b}, v.p.now);  // the same turn, another channel
   ASSERT_TRUE(da && db);
   v.Run(5);
   ASSERT_EQ(v.a.ended.size(), 1U);

@@ -48,7 +48,8 @@ bool RemotePeer::Do(std::uint64_t t, const std::string& line, Reply* r) {
     if (w.empty()) continue;
     if (w[0] == "ok") return true;
     if (w[0] == "err") {
-      error_ = "peer " + std::string(1, name_) + " refused '" + line + "': " + in;
+      error_ = "peer ";
+      error_.append(1, name_).append(" refused '").append(line).append("': ").append(in);
       return false;
     }
     if (w[0] == "rc" && w.size() == 2U && ParseI32(w[1], &r->rc)) continue;

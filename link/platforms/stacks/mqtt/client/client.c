@@ -48,7 +48,8 @@ static uint32_t new_id(tpp_mqtt_client *c) {
 static int32_t m_connect(void *u, const tpp_mqtt_params *p) {
     tpp_mqtt_client *c = u;
     if (c->state != S_CLOSED) return TPP_LINK_E_BAD_STATE;
-    const int fd = tpp_mqtt_io_dial(p != NULL ? p->broker : NULL);
+    if (p == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
+    const int fd = tpp_mqtt_io_dial(p->broker);
     if (fd < 0) return fd;
     c->fd = fd;
     c->tx_len = c->tx_off = c->rx_len = c->rx_used = c->n_inflight = 0u;

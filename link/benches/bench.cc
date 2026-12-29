@@ -103,7 +103,7 @@ struct Run {
 
 CellResult RunCell(const Cell& c, std::uint32_t messages) {
   CellResult res;
-  std::vector<std::uint8_t> ab(TPP_HOST_QUEUE_MEM(1024, c.packet)), ba(ab.size());
+  std::vector<std::uint8_t> ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(1024, c.packet))), ba(ab.size());
   tpp_host_pair pair = {};
   tpp_host_pair_config pc = {};
   pc.mtu = c.packet;
@@ -128,7 +128,7 @@ CellResult RunCell(const Cell& c, std::uint32_t messages) {
   res.msgs_per_s = messages / secs;
   res.mb_per_s = static_cast<double>(messages) * c.message / 1e6 / secs;
   double sum = 0;
-  for (double v : r.lat) sum += v;
+  for (const double v : r.lat) sum += v;
   std::sort(r.lat.begin(), r.lat.end());
   if (!r.lat.empty()) {
     res.mean_us = sum / static_cast<double>(r.lat.size());

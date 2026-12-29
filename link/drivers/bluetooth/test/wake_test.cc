@@ -53,8 +53,14 @@ TEST_F(Wake, APostAndAWakeThatBothComeBeforeTheWaitEndOneWait) {
   Arrive();  // the stack posts: CONNECTED, the MTU, the subscription
   EXPECT_EQ(Wakes(r), TPP_LINK_OK);
   EXPECT_FALSE(r.Events().empty());  // the application loop reads what the stack posted
-  EXPECT_LT(Took([&] { EXPECT_EQ(Wait(r, tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);  // the signal still holds them, as one
-  EXPECT_GE(Took([&] { EXPECT_EQ(Wait(r, tpp_os_now_ms() + 150), TPP_LINK_OK); }), 140U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(Wait(r, tpp_os_now_ms() + 5000), TPP_LINK_OK); });  // the signal still holds them, as one
+    EXPECT_LT(ms, 500U);
+  }
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(Wait(r, tpp_os_now_ms() + 150), TPP_LINK_OK); });
+    EXPECT_GE(ms, 140U);
+  }
 }
 
 TEST_F(Wake, ANullAnEmptyAndAClosedConnAreAnswered) {

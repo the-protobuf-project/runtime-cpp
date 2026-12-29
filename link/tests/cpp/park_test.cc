@@ -120,8 +120,8 @@ TEST(Park, AParkedReplyOfZeroEntriesIsTheOldWouldBlock) {
   World<kNoPark> w;
   w.a.how = w.b.how = How::GiveUp;
   ASSERT_TRUE(w.Start());
-  auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
-  auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);
+  const auto ca = w.p.a.call(kAskB, Interval{1}, 500, Done{&w.a}, w.p.now);
+  const auto cb = w.p.b.call(kAskA, Interval{1}, 500, Done{&w.b}, w.p.now);
   ASSERT_TRUE(ca && cb);
   w.Run(5);
   ASSERT_EQ(w.a.replied.size(), 1U);

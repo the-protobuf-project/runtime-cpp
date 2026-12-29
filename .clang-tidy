@@ -4,6 +4,10 @@
 #   -misc-non-private-member-variables-in-classes: the C ABI structs expose public fields on purpose.
 #   -bugprone-easily-swappable-parameters: C APIs of (ptr, len) pairs trip it everywhere.
 #   -cert-err33-c: printf-style test output is not worth checking every return value.
+#   -bugprone-signed-bitwise: a uint8_t or uint16_t becomes an int before every &, | and <<, so packing and parsing bytes trips it everywhere.
+#    -Wconversion and UBSan find the conversions and shifts that lose something.
+#   -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling: wants memcpy_s and its family (Annex K of C11), which newlib, glibc and Apple's libc
+#    do not have.
 Checks: >-
   -*,
   bugprone-*,
@@ -14,6 +18,15 @@ Checks: >-
   -misc-include-cleaner,
   -misc-non-private-member-variables-in-classes,
   -bugprone-easily-swappable-parameters,
-  -cert-err33-c
+  -cert-err33-c,
+  -bugprone-signed-bitwise,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
 WarningsAsErrors: '*'
 HeaderFilterRegex: '^[a-z_]+/(include|src|tests|drivers|fuzz|benches)/'
+# A generated header is changed in protoc-gen-link, whose tests hold it; tools/tidy.bzl leaves generated sources out for the same reason.
+ExcludeHeaderFilterRegex: '\.service\.hpp$'
+CheckOptions:
+  # value() of an empty optional ends the program, so it is a checked access; * and -> are not.
+  bugprone-unchecked-optional-access.IgnoreValueCalls: true
+  # TEST_P of googletest makes it public.
+  misc-override-with-different-visibility.IgnoredFunctions: '::testing::Test::TestBody'

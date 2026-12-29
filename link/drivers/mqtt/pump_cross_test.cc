@@ -71,7 +71,7 @@ Left Play(int stage, int at) {
   c.port.ops.wait = Wait;
   auto made = mqtt::Connect(c.storage, c.memory, c.port.ops, "dev-1", kConfig, {.broker = "x"});
   EXPECT_TRUE(made);
-  Connection conn = made.value();
+  const Connection conn = made.value();
   tpp_link_conn& raw = c.storage.conn();
   g_hooks = *raw.hooks;
   c.driver_events = g_hooks.events;
@@ -95,7 +95,7 @@ Left Play(int stage, int at) {
 
 TEST(MqttPumpCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforePumpReturns) {
   int by_events = 0;
-  for (int stage : {2, 3}) {
+  for (const int stage : {2, 3}) {
     const int k = Play(stage, 0).calls;
     ASSERT_GE(k, 3) << "stage " << stage;
     for (int at = 1; at <= k; at++) {
@@ -110,7 +110,7 @@ TEST(MqttPumpCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforePumpRe
 }
 
 TEST(MqttPumpCross, AWaitNeverSleepsWhileAUnitWaitsInTheRingAndOneMorePumpAcknowledgesIt) {
-  for (int stage : {2, 3}) {
+  for (const int stage : {2, 3}) {
     const int k = Play(stage, 0).calls;
     for (int at = 1; at <= k; at++) {
       const Left l = Play(stage, at);
@@ -126,7 +126,7 @@ TEST(MqttPumpCross, TheWaitReturnsAtOnceWhileTheEventsHookHasReadAUnitIntoTheRin
   c.port.ops.wait = Wait;
   auto made = mqtt::Connect(c.storage, c.memory, c.port.ops, "dev-1", kConfig, {.broker = "x"});
   ASSERT_TRUE(made);
-  Connection conn = made.value();
+  const Connection conn = made.value();
   c.port.Connack(10);
   (void)conn.pump(1000);
   c.port.Event(TPP_MQTT_EV_SUBACK, 1);

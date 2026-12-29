@@ -59,7 +59,7 @@ constexpr std::uint32_t kTimedCalls = 200;
 // The app: the readings as they come, and the calls one after the other.
 class App {
  public:
-  App(Connection c, std::uint32_t timed) : c_(std::move(c)), want_(timed) {}
+  App(Connection c, std::uint32_t timed) : c_(c), want_(timed) {}
 
   Status Start() {
     began_ = tpp_os_now_ms();
@@ -124,7 +124,7 @@ class App {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   if (argc < 3) {
     std::puts("usage: thermometer_app serial PATH | udp ADDRESS:PORT | mqtt BROKER:PORT | mqtt-device BROKER:PORT, then [SECONDS [CALLS]]");
     return 2;
@@ -143,7 +143,7 @@ int main(int argc, char** argv) {
     for (std::uint64_t now = tpp_os_now_ms(); now < end; now = tpp_os_now_ms()) made.value().wait(std::min(device.Step(now), end));
     return 0;
   }
-  App app(std::move(made.value()), argc > 4 ? static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)) : kTimedCalls);
+  App app(made.value(), argc > 4 ? static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)) : kTimedCalls);
   if (!app.Start()) return 1;
   for (std::uint64_t now = tpp_os_now_ms(); now < end; now = tpp_os_now_ms()) {
     if (!app.Step(now)) return 1;

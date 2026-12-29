@@ -52,7 +52,8 @@ static int32_t put(tpp_updates *u, uint32_t state, uint32_t reason, uint32_t off
     if (state == TPP_UPDATES_STATE_CONFIRMED && r.security_version > u->floor) u->floor = r.security_version; /* the floor rises at CONFIRMED and never falls */
     r.security_floor = u->floor;
     tpp_updates_record_encode(&r, cell);
-    if ((rc = u->cfg.store->log_append(u->cfg.store->user, TPP_UPDATES_LOG_JOURNAL, cell)) != TPP_UPDATES_OK) return rc;
+    rc = u->cfg.store->log_append(u->cfg.store->user, TPP_UPDATES_LOG_JOURNAL, cell);
+    if (rc != TPP_UPDATES_OK) return rc;
     u->rec = r;
     u->jseq = r.seq;
     u->have_rec = 1u;

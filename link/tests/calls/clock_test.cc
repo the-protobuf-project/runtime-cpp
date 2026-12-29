@@ -45,6 +45,7 @@ TEST_P(Idle, TheLimitOfOneHelloPer100MsStillHolds) {
   EXPECT_NE(r.Tx(), "-") << "exactly 100 ms after it";
 }
 
+// NOLINTNEXTLINE(misc-const-correctness): a variable inside the macro
 INSTANTIATE_TEST_SUITE_P(Ms, Idle, ::testing::Values(25 * kDay, 50 * kDay, 75 * kDay, kWrapped));
 
 }  // namespace

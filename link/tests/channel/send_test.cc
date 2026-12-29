@@ -8,9 +8,9 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
+namespace {
 // 20 payload bytes 00..13: at 20-byte packets the first fragment holds 14 (3 + offset + total_len + header 1 = 6 bytes), the second 6.
-static Bytes Twenty() {
+Bytes Twenty() {
   Bytes b;
   for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);
   return b;
@@ -188,5 +188,5 @@ TEST(Send, AnAckThatMatchesNothingIsUnsolicited) {
   (void)r.Rx("201000");  // the same final ACK again
   EXPECT_COUNT(r, drop_unsolicited_ack, 3U);
 }
-
+}  // namespace
 }  // namespace tpp_test

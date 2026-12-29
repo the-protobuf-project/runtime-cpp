@@ -11,7 +11,6 @@ tpp_soak::Report Mild(std::uint64_t s) {
   o.messages = 2000;
   return tpp_soak::RunSeed(o);
 }
-}  // namespace
 
 /// Seeds 1..3 of the mild profile pass all checks.
 TEST(Soak, MildSeeds) {
@@ -23,3 +22,4 @@ TEST(Soak, MildSeeds) {
     EXPECT_EQ(r.step_errors, 0U) << "seed " << s;
   }
 }
+}  // namespace

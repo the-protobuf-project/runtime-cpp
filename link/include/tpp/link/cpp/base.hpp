@@ -135,7 +135,7 @@ class LinkBase {
 
  protected:
   /** The addresses of the storage that Link<Limits> owns, and their sizes. */
-  struct Buffers {
+  struct Buffers {  // NOLINT(clang-analyzer-optin.performance.Padding): each address beside its size
     void* state;  std::uint32_t state_n;      ///< The state block, aligned to TPP_LINK_ALIGN.
     Entry* table; std::uint32_t table_n;      ///< The handler table.
     Pending* pend; std::uint32_t pend_n;      ///< The table of results awaited.

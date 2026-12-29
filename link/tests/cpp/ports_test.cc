@@ -74,14 +74,14 @@ TEST(Ports, AUnaryCallUsesTheDefaultDeadlineUnlessOneIsGiven) {
   const UnaryCaller<Interval, Interval> caller({&p.b}, kSet, kDeadline);
   EXPECT_PORT(Ok, UnaryCallee<Interval, Interval>({&p.a}, kSet).Serve([](const Interval&, Reply<Interval>) -> Status { return Status::Ok; }));  // never replies
   const auto done = [&out](const Outcome<Interval>& o) { out.push_back(o); };
-  Result<Call> first = caller.Call(Interval{1}, done, p.now);  // the callee never replies
+  const Result<Call> first = caller.Call(Interval{1}, done, p.now);  // the callee never replies
   ASSERT_TRUE(first);
   p.Run(250);
   EXPECT_TRUE(out.empty());  // the default is 300 ms
   p.Run(100);
   ASSERT_EQ(out.size(), 1U);
   EXPECT_TRUE(out[0].status == Rpc::DeadlineExceeded);
-  Result<Call> second = caller.Call(Interval{2}, done, p.now, std::chrono::milliseconds(50));
+  const Result<Call> second = caller.Call(Interval{2}, done, p.now, std::chrono::milliseconds(50));
   ASSERT_TRUE(second);
   p.Run(100);
   ASSERT_EQ(out.size(), 2U);  // the 50 ms of this call, not the default
@@ -97,10 +97,10 @@ TEST(Ports, AUnaryPortCallsAndServesInBothDirections) {
   EXPECT_PORT(Ok, a.Serve(twice));
   EXPECT_PORT(Ok, b.Serve(twice));
   // one after the other, so that the replies inside the handlers are never refused: at the same turn each own REQUEST is queued and reply.ok says WouldBlock (twoway_test.cc)
-  Result<Call> x = b.Call(Interval{4}, [&ab](const Outcome<Interval>& o) { ab = o.value.ms; }, p.now);
+  const Result<Call> x = b.Call(Interval{4}, [&ab](const Outcome<Interval>& o) { ab = o.value.ms; }, p.now);
   ASSERT_TRUE(x);
   p.Settle();
-  Result<Call> y = a.Call(Interval{5}, [&ba](const Outcome<Interval>& o) { ba = o.value.ms; }, p.now);
+  const Result<Call> y = a.Call(Interval{5}, [&ba](const Outcome<Interval>& o) { ba = o.value.ms; }, p.now);
   ASSERT_TRUE(y);
   p.Settle();
   EXPECT_EQ(ab, 8U);
@@ -129,7 +129,7 @@ TEST(Ports, TheThreeStreamShapesWorkThroughTheirPorts) {
   }));
   Result<RequestStreamCall<Interval>> c1 = ClientStreamCaller<Interval, Interval>({&p.b}, kSum, kDeadline).Call(
       [&](const Outcome<Interval>& o) { sum = o.value.ms, done[0] = true; }, p.now);
-  Result<Call> c2 = ServerStreamPort<Interval, Interval>({&p.b}, kCount, kDeadline).Call(
+  const Result<Call> c2 = ServerStreamPort<Interval, Interval>({&p.b}, kCount, kDeadline).Call(
       Interval{2}, [&counted](Incoming<Interval>&) { ++counted; }, [&](Rpc) { done[1] = true; }, p.now, std::chrono::milliseconds(2000));
   Result<RequestStreamCall<Interval>> c3 = BidiStreamCaller<Interval, Interval>({&p.b}, kEcho, kDeadline).Call(
       [&echoed](Incoming<Interval>& in) { echoed += in.value->ms; }, [&](Rpc) { done[2] = true; }, p.now, std::chrono::milliseconds(2000));

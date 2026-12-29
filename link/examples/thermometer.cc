@@ -20,7 +20,9 @@ namespace {
 using namespace tpp::link;
 using namespace thermometer;
 
-// The memory of both links: yours, and constant-initialised, so nothing runs before main.
+// The wire in memory. It must live longer than the memory of the links: a link says goodbye over its wire when its storage goes.
+memory::Wire<TPP_HOST_UDP_MTU> g_wire;
+// The memory of both links: yours, and constant-initialised.
 constinit Storage<kLimits> g_device, g_app;
 
 // A free port of this machine, so that the two UDP sockets can name each other.
@@ -43,9 +45,8 @@ struct OverUdp {
   char to_device[32] = {}, to_app[32] = {};
 };
 struct OverMemory {
-  Result<Connection> Device() { return memory::Connect(g_device, wire.a(), kConfig); }
-  Result<Connection> App() { return memory::Connect(g_app, wire.b(), kConfig); }
-  memory::Wire<TPP_HOST_UDP_MTU> wire;
+  Result<Connection> Device() { return memory::Connect(g_device, g_wire.a(), kConfig); }
+  Result<Connection> App() { return memory::Connect(g_app, g_wire.b(), kConfig); }
 };
 
 // The app: sets the interval once the session is open and prints what it reads. It pumps with the time it is given and never waits.
@@ -112,7 +113,7 @@ int Run(bool loop) {
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   const bool in_memory = argc > 1 && std::strcmp(argv[1], "memory") == 0;
   const bool loop = argc > 1 && std::strcmp(argv[1], "loop") == 0;
   return in_memory ? Run<OverMemory>(false) : Run<OverUdp>(loop);  // the one line that picks the transport

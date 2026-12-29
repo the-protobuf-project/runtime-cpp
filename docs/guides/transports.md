@@ -40,7 +40,7 @@ The caller holds the storage and nothing is allocated. After a failure, or a clo
 | `os_error` | yes | yes | | Receives `errno` when the result is `Io`. |
 | `wake_signal` | yes | yes | yes | The application's signal for [`wake()`](#wake-a-sleeping-loop). |
 
-In C the options are `tpp_link_{udp,serial,memory}_options`, written with `TPP_LINK_HEAD(...)` first. A null pointer takes the defaults. Bluetooth has two options, `encrypted` (off by default) and `os_error`. In memory, `memory::Wire<Mtu>` holds the two queues, and `wire.a()` and `wire.b()` are its ends.
+In C the options are `tpp_link_{udp,serial,memory}_options`, written with `TPP_LINK_HEAD(...)` first. A null pointer takes the defaults. Bluetooth has two options, `encrypted` (off by default) and `os_error`. In memory, `memory::Wire<Mtu>` holds the two queues, and `wire.a()` and `wire.b()` are its ends. Declare the wire before the `Storage` of both links, so that it lives longer: a link says goodbye over the wire when its storage goes.
 
 ## Serial
 

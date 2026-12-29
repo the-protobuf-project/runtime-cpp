@@ -78,7 +78,7 @@ TEST(Size, SizeofLinkIsTheDocumentedFormula) {
   const auto r8 = [](std::size_t n) { return (n + 7) / 8 * 8; };
   const Limits& l = kSmall;
   const std::size_t formula = r8(r8(sizeof(LinkBase)) + r8(CoreStateSize(l, false)) + l.handlers * sizeof(Entry) +
-                                 (l.max_calls + l.tx_slots) * sizeof(Pending) + stream_slots(l) * sizeof(StreamSlot) + l.park_count() * (12 + (l.max_message + 3) / 4 * 4) + l.max_message /* scratch */ + (l.max_packet + 4) /* rx */ +
+                                 (l.max_calls + l.tx_slots) * sizeof(Pending) + stream_slots(l) * sizeof(StreamSlot) + l.park_count() * (std::size_t{12} + (std::size_t{l.max_message} + 3) / 4 * 4) + l.max_message /* scratch */ + (l.max_packet + 4) /* rx */ +
                                  l.mtu /* tx */);
   EXPECT_EQ(sizeof(Link<kSmall>), formula);
   std::printf("sizeof(Link<kSmall>) = %zu (LinkBase %zu, state %u, Entry %zu, Pending %zu)\n", sizeof(Link<kSmall>), sizeof(LinkBase),
@@ -91,19 +91,19 @@ TEST(Size, EachParkedReplyCostsItsHeaderAndPayload) {
   const std::size_t base = r8(r8(sizeof(LinkBase)) + r8(CoreStateSize(l, false)) + l.handlers * sizeof(Entry) + (l.max_calls + l.tx_slots) * sizeof(Pending) +
                               stream_slots(l) * sizeof(StreamSlot) + 50 /* scratch */ + (l.max_packet + 4) /* rx */ + l.mtu /* tx */);
   EXPECT_EQ(sizeof(Link<kNone>), base);                  // no entry, no byte
-  EXPECT_EQ(sizeof(Link<kPark>), r8(base + 4 * 64));     // four entries of 12 + 50 rounded up to 4
+  EXPECT_EQ(sizeof(Link<kPark>), r8(base + std::size_t{4} * 64));     // four entries of 12 + 50 rounded up to 4
   std::printf("Link<kPark> %zu bytes, Link<kNone> %zu: %zu for each entry\n", sizeof(Link<kPark>), sizeof(Link<kNone>), park_slot_bytes(kPark));
 }
 
 TEST(Size, EveryLinkOfTheseLimitsInitialises) {
   TPP_SKIP_WITHOUT_STREAM();
   Wire w;
-  Port p0(w, 0), p1(w, 1, 20, true);
-  Link<kSmall> small(MakeConfig(), Facts{.mtu = 24, .boundaries = true, .integrity = true, .ordered = true});
-  Link<kLimits> big(MakeConfig(), p0.facts());
-  Link<kStream> stream(MakeConfig(), p1.facts());
+  const Port p0(w, 0), p1(w, 1, 20, true);
+  const Link<kSmall> small(MakeConfig(), Facts{.mtu = 24, .boundaries = true, .integrity = true, .ordered = true});
+  const Link<kLimits> big(MakeConfig(), p0.facts());
+  const Link<kStream> stream(MakeConfig(), p1.facts());
   EXPECT_TRUE(small.ok() && big.ok() && stream.ok());
-  Link<kStream> datagram(MakeConfig(), p0.facts());  // a stream reservation also serves a datagram binding
+  const Link<kStream> datagram(MakeConfig(), p0.facts());  // a stream reservation also serves a datagram binding
   EXPECT_TRUE(datagram.ok());
 }
 
@@ -117,7 +117,7 @@ TEST(CoreBugs, OddChannelCountKeepsTheCallTableAligned) {
   Pair<odd> p;
   ASSERT_TRUE(p.Open());
   constexpr Method<Blob, Blob> m{.id = 32, .channel = 1};
-  Result<Call> c = p.a.call(m, Blob{}, 100, [](const Outcome<Blob>&) {}, p.now);
+  const Result<Call> c = p.a.call(m, Blob{}, 100, [](const Outcome<Blob>&) {}, p.now);
   EXPECT_TRUE(c);
 }
 

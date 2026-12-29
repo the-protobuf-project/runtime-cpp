@@ -45,6 +45,8 @@ build:rv32imac --config=embedded
 build:asan --features=asan
 build:asan --strip=never
 build:asan --copt=-fno-omit-frame-pointer
+# On by default on Linux only: memory of a function that has returned.
+test:asan --test_env=ASAN_OPTIONS=detect_stack_use_after_return=1
 
 # UndefinedBehaviorSanitizer: bazel test --config=ubsan //...
 build:ubsan --features=ubsan

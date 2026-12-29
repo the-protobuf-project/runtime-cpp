@@ -14,6 +14,7 @@ if [ "$#" -eq 0 ]; then
   while IFS= read -r m; do
     [ -f "$root/$m/checks.conf" ] || continue # a member without checks has no core to check
     dirs=("$m")
+    # shellcheck disable=SC1090
     while IFS= read -r d; do [ -z "$d" ] || dirs+=("$d"); done < <(NO_ALLOC_DIRS=(); . "$root/$m/checks.conf"; printf '%s\n' "${NO_ALLOC_DIRS[@]+"${NO_ALLOC_DIRS[@]}"}")
     for d in "${dirs[@]}"; do
       for a in "$root/bazel-bin/$d"/*.a; do

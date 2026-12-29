@@ -7,7 +7,7 @@ namespace tpp_interop {
 
 /// Runs the real-time profile of linkpeer 1 with the command line of main: a link over a UDP socket on 127.0.0.1, commands on stdin,
 /// event lines on stdout at the moment they happen. Returns the exit code (0 ended by quit or the end of stdin, 2 bad command line).
-int RunUdpPeer(int argc, char** argv);
+int RunUdpPeer(int argc, char* const* argv);
 
 }  // namespace tpp_interop
 

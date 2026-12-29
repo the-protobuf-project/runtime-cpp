@@ -8,7 +8,6 @@
 namespace {
 
 using namespace tpp::link;
-using btfake::Stack;
 
 constexpr Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
 const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::Raw}};
@@ -25,7 +24,7 @@ TEST_F(Cpp, ConnectReturnsAConnectionThatOpensAfterTheSubscriptionAndClosingStop
   Storage<kLimits> storage;
   auto made = bluetooth::Connect(storage, memory, "cpp-test", kConfig);
   ASSERT_TRUE(made);
-  Connection c = made.value();
+  const Connection c = made.value();
   EXPECT_TRUE(c.open());
   EXPECT_EQ(fake.name, "cpp-test");
   Arrive();
@@ -44,7 +43,7 @@ TEST_F(Cpp, UseBorrowsTheStackAndTheStorageGoingOutOfScopeOnlyUnbinds) {
     bluetooth::Memory<> memory;
     Storage<kLimits> storage;
     ASSERT_EQ(Code(bluetooth::Register(stack)), 0);
-    auto made = bluetooth::Use(storage, memory, stack, kConfig);
+    const auto made = bluetooth::Use(storage, memory, stack, kConfig);
     ASSERT_TRUE(made);
     EXPECT_EQ(fake.starts, 0);
   }
@@ -57,13 +56,13 @@ TEST_F(Cpp, AStorageInUseAndAStackThatIsNotRegisteredAreBadState) {
   bluetooth::Memory<> memory, other;  // declared first: it ends last, after the storage closed the conn that lives in it
   Storage<kLimits> storage;
   tpp_bt_port stack = {};
-  auto unregistered = bluetooth::Use(storage, memory, stack, kConfig);
+  const auto unregistered = bluetooth::Use(storage, memory, stack, kConfig);
   ASSERT_FALSE(unregistered);
   EXPECT_EQ(Code(unregistered.status()), Code(Status::BadState));
   EXPECT_FALSE(storage.in_use());
-  auto first = bluetooth::Connect(storage, memory, "a", kConfig);
+  const auto first = bluetooth::Connect(storage, memory, "a", kConfig);
   ASSERT_TRUE(first);
-  auto second = bluetooth::Connect(storage, other, "b", kConfig);
+  const auto second = bluetooth::Connect(storage, other, "b", kConfig);
   ASSERT_FALSE(second);
   EXPECT_EQ(Code(second.status()), Code(Status::BadState));
   EXPECT_TRUE(storage.in_use());  // the first one is untouched
@@ -75,7 +74,7 @@ TEST_F(Cpp, ARefusedStackIsIoWithItsCodeAndTheStorageIsFree) {
   Storage<kLimits> storage;
   int os_error = 0;
   fake.FailStart(true);
-  auto made = bluetooth::Connect(storage, memory, "x", kConfig, {.os_error = &os_error});
+  const auto made = bluetooth::Connect(storage, memory, "x", kConfig, {.os_error = &os_error});
   ASSERT_FALSE(made);
   EXPECT_EQ(Code(made.status()), Code(Status::Io));
   EXPECT_EQ(os_error, 77);
@@ -108,7 +107,7 @@ TEST_F(Cpp, WaitSleepsUntilTheTimeAndWakesAtOnceForARecord) {
   Storage<kLimits> storage;
   auto made = bluetooth::Connect(storage, memory, "x", kConfig);
   ASSERT_TRUE(made);
-  Connection c = made.value();
+  const Connection c = made.value();
   const std::uint64_t t0 = tpp_os_now_ms();
   EXPECT_TRUE(c.wait(t0 + 60).ok());
   EXPECT_GE(tpp_os_now_ms(), t0 + 55U);

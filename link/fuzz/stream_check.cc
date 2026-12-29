@@ -34,7 +34,7 @@ Bytes BuildStream(const Bytes& rest) {
 
 /** What the splitter must do, byte by byte: the bytes since the last 00, up to Fmax; one more sets overflow. */
 struct Model {
-  explicit Model(u32 fmax) : fmax(fmax) {}
+  explicit Model(u32 max) : fmax(max) {}
   u32 Push(std::uint8_t byte) {
     if (handed_out) {  // the caller has read the last frame
       seg.clear();

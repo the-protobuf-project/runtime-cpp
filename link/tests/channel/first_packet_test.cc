@@ -7,8 +7,8 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
-static Bytes Twenty() {
+namespace {
+Bytes Twenty() {
   Bytes b;
   for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);
   return b;
@@ -100,5 +100,5 @@ TEST(FirstPacket, AMessageWhoseRetransmissionIsDueHadItsFirstPacketTaken) {
   ASSERT_EQ(r.results.size(), 1U);
   EXPECT_EQ(r.Tx(), "-");
 }
-
+}  // namespace
 }  // namespace tpp_test

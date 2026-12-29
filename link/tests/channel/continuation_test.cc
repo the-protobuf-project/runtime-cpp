@@ -7,7 +7,7 @@
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
-
+namespace {
 TEST(Continuation, ABestEffortContinuationIgnoresItsKindNibble) {
   ResetApp();
   Rig r;
@@ -56,5 +56,5 @@ TEST(Continuation, AContinuationWithNoSlotIsBusyInEveryStateAndNeverRefusesASetu
   EXPECT_COUNT(r, refused_not_open, 0U);
   EXPECT_EQ(tpp_link_next_deadline(r.l()), deadline) << "setup_timeout still runs";
 }
-
+}  // namespace
 }  // namespace tpp_test

@@ -39,7 +39,7 @@ std::int32_t Built(Build build, Bytes* out) {
   const std::int32_t rc = build(big.data(), static_cast<u32>(big.size()), &n);
   TPP_FUZZ_CHECK(rc == TPP_LINK_OK || rc == TPP_LINK_E_INVALID_ARGUMENT);
   if (rc != TPP_LINK_OK) return rc;
-  Bytes exact(big.begin(), big.begin() + n);
+  const Bytes exact(big.begin(), big.begin() + n);
   Bytes sized(n);
   u32 m = 0;
   TPP_FUZZ_CHECK(build(sized.data(), n, &m) == TPP_LINK_OK && m == n && sized == exact);

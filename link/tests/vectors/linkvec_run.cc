@@ -2,6 +2,6 @@
 #include "driver.h"
 #include "frame_real.h"
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   return linkvec::RunMain(argc, argv, linkvec::RealFrame());
 }

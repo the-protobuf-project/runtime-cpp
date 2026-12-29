@@ -60,12 +60,14 @@ static int32_t log_append(void *user, uint32_t log, const uint8_t cell[96]) {
         seq = 1u;
     }
     addr = unit_addr(s, log, u);
-    if (!fake_flash_blank(s->flash, addr, s->flash->erase_size) && (rc = fake_flash_erase(s->flash, addr)) != 0) return rc;
+    rc = fake_flash_blank(s->flash, addr, s->flash->erase_size) ? 0 : fake_flash_erase(s->flash, addr);
+    if (rc != 0) return rc;
     memset(h, 0, sizeof h);
     memcpy(h, "UPST", 4);
     put32(h + 4, seq);
     put32(h + 8, tpp_updates_crc32(h, 8u));
-    if ((rc = fake_flash_program(s->flash, addr, h, 16u)) != 0) return rc;
+    rc = fake_flash_program(s->flash, addr, h, 16u);
+    if (rc != 0) return rc;
     return fake_flash_program(s->flash, addr + FAKE_STORE_HEADER, cell, CELL);
 }
 
@@ -93,10 +95,12 @@ static int32_t blob_write(void *user, const uint8_t *blob, uint32_t len) {
     uint8_t h[16], buf[256];
     int32_t rc;
     if (len == 0u || padded > sizeof buf || padded + FAKE_STORE_HEADER > s->flash->erase_size) return TPP_UPDATES_E_INVALID_ARGUMENT;
-    if (!fake_flash_blank(s->flash, addr, s->flash->erase_size) && (rc = fake_flash_erase(s->flash, addr)) != 0) return rc;
+    rc = fake_flash_blank(s->flash, addr, s->flash->erase_size) ? 0 : fake_flash_erase(s->flash, addr);
+    if (rc != 0) return rc;
     memset(buf, 0, sizeof buf);
     memcpy(buf, blob, len);
-    if ((rc = fake_flash_program(s->flash, addr + FAKE_STORE_HEADER, buf, padded)) != 0) return rc;
+    rc = fake_flash_program(s->flash, addr + FAKE_STORE_HEADER, buf, padded);
+    if (rc != 0) return rc;
     memset(h, 0, sizeof h);
     memcpy(h, "UPBL", 4); /* the header goes last: a cut leaves no blob, or the whole one */
     put32(h + 4, len);

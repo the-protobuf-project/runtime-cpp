@@ -102,9 +102,10 @@ TEST(HandoverPut2, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer
   struct Head {
     std::uint32_t producer, number;
   };
-  Queue queue(16, sizeof(Head) + kBody * 4);
+  Queue queue(16, sizeof(Head) + std::size_t{kBody} * 4);
   std::atomic<bool> go{false};
   std::vector<std::thread> threads;
+  threads.reserve(kProducers);
   for (std::uint32_t p = 0; p < kProducers; ++p) {
     threads.emplace_back([&, p] {
       while (!go.load()) std::this_thread::yield();
@@ -116,10 +117,10 @@ TEST(HandoverPut2, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer
         for (;;) {
           std::int32_t rc;
           if (n % 7 == 3) {   // a whole record, one put
-            std::uint8_t whole[sizeof(Head) + kBody * 4];
+            std::uint8_t whole[sizeof(Head) + std::size_t{kBody} * 4];
             std::memcpy(whole, &head, sizeof head);
-            std::memcpy(whole + sizeof head, body, words * 4);
-            rc = tpp_link_handover_put(queue.get(), whole, sizeof head + words * 4);
+            std::memcpy(whole + sizeof head, body, std::size_t{words} * 4);
+            rc = tpp_link_handover_put(queue.get(), whole, static_cast<std::uint32_t>(sizeof head + std::size_t{words} * 4));
           } else {
             rc = tpp_link_handover_put2(queue.get(), &head, sizeof head, words == 0 ? nullptr : body, words * 4);
           }
@@ -133,7 +134,7 @@ TEST(HandoverPut2, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer
   std::uint32_t total = 0, idle = 0;
   go = true;
   while (total < kProducers * kEach && idle < 20000000) {
-    std::uint8_t buf[sizeof(Head) + kBody * 4];
+    std::uint8_t buf[sizeof(Head) + std::size_t{kBody} * 4];
     std::uint32_t len = 0;
     ASSERT_EQ(tpp_link_handover_get(queue.get(), buf, sizeof buf, &len), TPP_LINK_OK);
     if (len == 0) {
@@ -148,10 +149,10 @@ TEST(HandoverPut2, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer
     ASSERT_LT(head.producer, kProducers);
     ASSERT_EQ(head.number, seen[head.producer]) << "producer " << head.producer;   // once, and in order
     const std::uint32_t words = head.number % (kBody + 1);
-    ASSERT_EQ(len, sizeof head + words * 4);   // whole: the body is exactly what was put
+    ASSERT_EQ(len, sizeof head + std::size_t{words} * 4);   // whole: the body is exactly what was put
     for (std::uint32_t i = 0; i < words; ++i) {
       std::uint32_t w;
-      std::memcpy(&w, buf + sizeof head + i * 4, 4);
+      std::memcpy(&w, buf + sizeof head + std::size_t{i} * 4, 4);
       ASSERT_EQ(w, head.producer * 0x01010101U ^ head.number ^ i);
     }
     ++seen[head.producer];
@@ -160,7 +161,7 @@ TEST(HandoverPut2, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer
   for (std::thread& t : threads) t.join();
   EXPECT_EQ(total, kProducers * kEach);
   for (const std::uint32_t s : seen) EXPECT_EQ(s, kEach);
-  std::uint8_t buf[sizeof(Head) + kBody * 4];
+  std::uint8_t buf[sizeof(Head) + std::size_t{kBody} * 4];
   std::uint32_t len = 99;
   ASSERT_EQ(tpp_link_handover_get(queue.get(), buf, sizeof buf, &len), TPP_LINK_OK);
   EXPECT_EQ(len, 0u);   // nothing extra

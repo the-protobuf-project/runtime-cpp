@@ -69,7 +69,7 @@ TEST(Call, TheDestructorCancelsWithoutRunningTheDoneCallback) {
   p.a.on_event([&s](const Event& e) { s.events.push_back(e); });
   p.a.serve(kSet, [](const Interval&, Reply<Interval>) -> Status { return Status::Ok; });
   {
-    Result<Call> c = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
+    const Result<Call> c = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
     ASSERT_TRUE(c);
     p.Run(20);
   }  // what Hooks points at may be gone when a handle goes out of scope: the callback must not run
@@ -175,7 +175,7 @@ TEST(Call, TheDestructorCancelsAndDetachKeepsTheCall) {
     return Status::Ok;
   });
   {
-    Result<Call> scoped = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
+    const Result<Call> scoped = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
     ASSERT_TRUE(scoped);
     p.Run(20);
   }  // cancelled here

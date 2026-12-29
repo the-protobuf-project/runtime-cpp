@@ -22,9 +22,11 @@ int32_t tpp_updates_upload_open(tpp_updates *u, uint32_t attempt_id, tpp_updates
         reply_of(u, out, TPP_UPDATES_DECISION_REFUSED, gate == TPP_UPDATES_GATE_BUSY ? TPP_UPDATES_REASON_BUSY : TPP_UPDATES_REASON_BATTERY_LOW, retry);
         return TPP_UPDATES_OK;
     }
-    if (u->rec.state == TPP_UPDATES_STATE_OFFERED && (rc = u_put(u, TPP_UPDATES_STATE_DOWNLOADING, 0u, 0u, 0u)) != TPP_UPDATES_OK) return rc; /* row 2: the record, then the slot */
+    rc = u->rec.state == TPP_UPDATES_STATE_OFFERED ? u_put(u, TPP_UPDATES_STATE_DOWNLOADING, 0u, 0u, 0u) : TPP_UPDATES_OK; /* row 2: the record, then the slot */
+    if (rc != TPP_UPDATES_OK) return rc;
     if (!u->slot_open && u->phase == 0u) {
-        if ((rc = u->cfg.slot->begin(u->cfg.slot->user, u->rec.size, u->rec.offset)) != TPP_UPDATES_OK) {
+        rc = u->cfg.slot->begin(u->cfg.slot->user, u->rec.size, u->rec.offset);
+        if (rc != TPP_UPDATES_OK) {
             u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_SLOT_ERROR, 0u);
             return rc;
         }
@@ -48,7 +50,7 @@ int32_t tpp_updates_upload(tpp_updates *u, uint32_t attempt_id, uint32_t offset,
     if (u->count >= u->cfg.staging_count) return TPP_UPDATES_E_WOULD_BLOCK;
     n = len - skip;
     at = (u->head + u->count) % u->cfg.staging_count;
-    memcpy(u->stage + at * u->cfg.max_chunk, data + skip, n);
+    memcpy(u->stage + (size_t)at * u->cfg.max_chunk, data + skip, n);
     u->stage_len[at] = n;
     u->count++;
     u->staged += n;
@@ -70,7 +72,7 @@ static int checkpoint(tpp_updates *u) {
 static int write_one(tpp_updates *u) {
     tpp_updates_slot_info si;
     const uint32_t n = u->stage_len[u->head];
-    if (u->cfg.slot->write(u->cfg.slot->user, u->live, u->stage + u->head * u->cfg.max_chunk, n) != TPP_UPDATES_OK) return u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_SLOT_ERROR, 0u), 1;
+    if (u->cfg.slot->write(u->cfg.slot->user, u->live, u->stage + (size_t)u->head * u->cfg.max_chunk, n) != TPP_UPDATES_OK) return u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_SLOT_ERROR, 0u), 1;
     if (u_slot_info(u, &si) == TPP_UPDATES_OK && (si.capabilities & TPP_UPDATES_SLOT_CAP_RESUME) != 0u && (u->live + n) / si.erase_size > u->live / si.erase_size)
         u->ckpt = 1u; /* crossed an erase boundary; a slot that cannot resume gets no checkpoint, so every restart begins at 0 (journal.md section 3) */
     u->live += n, u->staged -= n, u->head = (u->head + 1u) % u->cfg.staging_count, u->count--;

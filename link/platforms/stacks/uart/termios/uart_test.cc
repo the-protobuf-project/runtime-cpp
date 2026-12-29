@@ -102,7 +102,7 @@ TEST(Termios, WaitReturnsEarlyWhenBytesArriveAndAtOnceWhileTheyAreThere) {
 }
 
 TEST(Termios, AdoptUsesADescriptorAndLeavesItOpenAtClose) {
-  Line l;
+  const Line l;
   tpp_uart a = {};
   const int fd = tpp_uart_handle(&l.slave);
   ASSERT_EQ(tpp_uart_adopt(&a, fd), TPP_LINK_OK);

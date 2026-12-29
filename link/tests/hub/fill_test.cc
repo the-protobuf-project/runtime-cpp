@@ -49,10 +49,10 @@ TEST(HubFill, WritesTheTableTheCallbacksAndTheUserAndFreezes) {
 
 TEST(HubFill, EachCallbackOrUserAlreadySetIsRefusedAndTheConfigStaysAsItWas) {
   One one;
-  auto message = [](void*, const tpp_link_message*) { return 0; };
-  auto request = [](void*, const tpp_link_request*) { return 0; };
-  auto item = [](void*, const tpp_link_item*) { return 0; };
-  auto event = [](void*, const tpp_link_event*) {};
+  const auto message = [](void*, const tpp_link_message*) { return 0; };
+  const auto request = [](void*, const tpp_link_request*) { return 0; };
+  const auto item = [](void*, const tpp_link_item*) { return 0; };
+  const auto event = [](void*, const tpp_link_event*) {};
   int user = 0;
   for (int field = 0; field < 6; field++) {
     tpp_link_config cfg = hubtest::Cfg();

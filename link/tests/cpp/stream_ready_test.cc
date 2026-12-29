@@ -10,14 +10,14 @@ TEST(StreamReady, AServedHandlerIsToldOnceAfterTheRefusalsOfOneWait) {
   SlowCall s;
   ASSERT_TRUE(s.Start());
   EXPECT_EQ(s.SendUntilRefused(), 4U);  // the window of the caller: items 1..4 go, the fifth is refused
-  EXPECT_ST(s.d.out->send(Interval{5}), WouldBlock);  // refused again: still one mark
+  EXPECT_ST(s.d.out.value().send(Interval{5}), WouldBlock);  // refused again: still one mark
   s.p.Run(200);
   EXPECT_EQ(s.d.ready, 0);  // the credit has not come back
   s.Consume(4);
   EXPECT_EQ(s.d.ready, 1);
   s.p.Run(200);
   EXPECT_EQ(s.d.ready, 1);  // once, not at every turn
-  EXPECT_ST(s.d.out->send(Interval{5}), Ok);
+  EXPECT_ST(s.d.out.value().send(Interval{5}), Ok);
   EXPECT_EQ(s.got, 4U);
 }
 
@@ -42,9 +42,9 @@ TEST(StreamReady, NothingIsToldToASenderThatWasNotRefused) {
   TPP_SKIP_WITHOUT_STREAMING();
   SlowCall s;
   ASSERT_TRUE(s.Start());
-  EXPECT_ST(s.d.out->send(Interval{1}), Ok);
+  EXPECT_ST(s.d.out.value().send(Interval{1}), Ok);
   s.p.Settle();
-  EXPECT_ST(s.d.out->send(Interval{2}), Ok);
+  EXPECT_ST(s.d.out.value().send(Interval{2}), Ok);
   s.p.Settle();
   Events ea;
   s.p.a.on_event([&ea](const Event& e) { ea.all.push_back(e); });
@@ -69,7 +69,7 @@ TEST(StreamReady, NothingIsToldAfterTheCallEnded) {
   SlowCall t;  // the handler's own finish() ends the call for it
   ASSERT_TRUE(t.Start());
   (void)t.d.SendUntilRefused();
-  EXPECT_ST(t.d.out->finish(), Ok);
+  EXPECT_ST(t.d.out.value().finish(), Ok);
   RaiseCanSend(t.p, t.p.a);
   t.p.Run(200);
   EXPECT_EQ(t.d.ready, 0);

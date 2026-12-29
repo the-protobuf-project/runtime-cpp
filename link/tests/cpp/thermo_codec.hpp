@@ -61,12 +61,11 @@ struct tpp::link::CodecFor<Reading> {
   }
   /// Decodes a Reading; InvalidArgument for anything else.
   static Result<Reading> decode(std::span<const std::byte> in) {
-    std::size_t i = 0;
+    std::size_t i = 1;
     std::uint32_t z = 0, up = 0;
-    if (in.size() < 4 || in[i++] != std::byte{0x08} || !thermo::get(in, i, z) || i >= in.size() || in[i++] != std::byte{0x10} ||
-        !thermo::get(in, i, up) || i != in.size()) {
-      return Status::InvalidArgument;
-    }
+    if (in.size() < 4 || in[0] != std::byte{0x08} || !thermo::get(in, i, z) || i >= in.size() || in[i] != std::byte{0x10}) return Status::InvalidArgument;
+    ++i;
+    if (!thermo::get(in, i, up) || i != in.size()) return Status::InvalidArgument;
     return Reading{static_cast<std::int32_t>((z >> 1) ^ (~(z & 1u) + 1u)), up};
   }
 };

@@ -6,6 +6,7 @@
 #ifndef TPP_LINK_CORE_LAYOUT_H_
 #define TPP_LINK_CORE_LAYOUT_H_
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "tpp/link/core/state.h"
@@ -50,27 +51,27 @@ const tpp_link_call_in *tpp_link_in_c(const tpp_link *l, uint32_t i);
 
 /** Channel c (0..channels-1). */
 static inline tpp_link_channel *tpp_link_chan(tpp_link *l, uint32_t c) {
-    return (tpp_link_channel *)(void *)((uint8_t *)l + tpp_link_off_chan()) + c;
+    return (tpp_link_channel *)(void *)((uint8_t *)l + tpp_link_off_chan()) + c; /* NOLINT(bugprone-casting-through-void): the offset is a multiple of the alignment */
 }
 /** Channel c, for a read-only caller. */
 static inline const tpp_link_channel *tpp_link_chan_c(const tpp_link *l, uint32_t c) {
-    return (const tpp_link_channel *)(const void *)((const uint8_t *)l + tpp_link_off_chan()) + c;
+    return (const tpp_link_channel *)(const void *)((const uint8_t *)l + tpp_link_off_chan()) + c; /* NOLINT(bugprone-casting-through-void): as above */
 }
 /** Buffer of reassembly slot i: 64 bytes for slot 0, max_message bytes for the pool. */
 static inline uint8_t *tpp_link_rx_buf(tpp_link *l, uint32_t i) {
     uint8_t *base = (uint8_t *)l + tpp_link_off_bufs(&l->kept);
-    return i == 0u ? base : base + 2u * (uint32_t)TPP_LINK_CH0_BYTES + (i - 1u) * (uint32_t)l->kept.max_message;
+    return i == 0u ? base : base + 2u * (size_t)TPP_LINK_CH0_BYTES + (i - 1u) * (size_t)l->kept.max_message;
 }
 /** Buffer of transmit slot i: 64 bytes for slot 0, max_message bytes for the pool. */
 static inline uint8_t *tpp_link_tx_buf(tpp_link *l, uint32_t i) {
     uint8_t *base = (uint8_t *)l + tpp_link_off_bufs(&l->kept);
     return i == 0u ? base + (uint32_t)TPP_LINK_CH0_BYTES
-                   : base + 2u * (uint32_t)TPP_LINK_CH0_BYTES + ((uint32_t)l->kept.rx_slots + i - 1u) * (uint32_t)l->kept.max_message;
+                   : base + 2u * (size_t)TPP_LINK_CH0_BYTES + ((uint32_t)l->kept.rx_slots + i - 1u) * (size_t)l->kept.max_message;
 }
 /** The stream frame buffer (only when boundaries is false); its size is tpp_link_frame_cap. */
 static inline uint8_t *tpp_link_frame_buf(tpp_link *l) {
-    return (uint8_t *)l + tpp_link_off_bufs(&l->kept) + 2u * (uint32_t)TPP_LINK_CH0_BYTES +
-           ((uint32_t)l->kept.rx_slots + (uint32_t)l->kept.tx_slots) * (uint32_t)l->kept.max_message;
+    return (uint8_t *)l + tpp_link_off_bufs(&l->kept) + 2u * (size_t)TPP_LINK_CH0_BYTES +
+           ((uint32_t)l->kept.rx_slots + (uint32_t)l->kept.tx_slots) * (size_t)l->kept.max_message;
 }
 
 /** True when both sides are RELIABLE (the HELLO bit: own transport reliable AND ordered, kept so by tpp_link_cfg_check; the peer's bit as received): no progress ACKs, no fragment window, a retransmission repeats the message from offset 0 (spec.md section 6.1). */
@@ -145,7 +146,7 @@ static inline int tpp_link_time_due(uint32_t now, uint32_t t) {
 }
 /** Converts a wrapping timer to the caller's 64-bit milliseconds, relative to the last recorded now. */
 static inline uint64_t tpp_link_time_abs(const tpp_link *l, uint32_t t) {
-    uint64_t now = ((uint64_t)l->session.now_hi << 32) | l->session.now_lo;
+    const uint64_t now = ((uint64_t)l->session.now_hi << 32) | l->session.now_lo;
     return now + (uint32_t)(t - l->session.now_lo);
 }
 

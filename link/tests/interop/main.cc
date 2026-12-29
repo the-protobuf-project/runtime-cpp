@@ -43,7 +43,7 @@ std::string Replay(const char* self, const tpp_interop::RunOptions& o, const tpp
 }
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   signal(SIGPIPE, SIG_IGN);  // a peer that died must not kill us
   tpp_interop::RunOptions base;
   base.cmd[0] = base.cmd[1] = Dir(argv[0]) + "peer";
@@ -104,7 +104,8 @@ int main(int argc, char** argv) {
   base.rate = static_cast<std::uint32_t>(rate);
   base.bound_ms = static_cast<std::uint32_t>(bound);
   base.window = static_cast<std::uint32_t>(window);
-  if (trace != nullptr && (base.trace = std::fopen(trace, "w")) == nullptr) {
+  if (trace != nullptr) base.trace = std::fopen(trace, "w");
+  if (trace != nullptr && base.trace == nullptr) {
     std::fprintf(stderr, "interop: cannot write %s\n", trace);
     return 2;
   }

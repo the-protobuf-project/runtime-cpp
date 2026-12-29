@@ -78,12 +78,18 @@ TEST(SerialWake, ThroughTheCFunctionsAndBytesStillEndTheWait) {
   ASSERT_NE(conn.hooks, nullptr);
   EXPECT_NE(conn.hooks->wake, nullptr);
   EXPECT_EQ(tpp_link_conn_wake(&conn), TPP_LINK_OK);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+    EXPECT_LT(ms, 500U);
+  }
   tpp_link_transport_ops ops = {};
   ASSERT_EQ(tpp_host_pty_ops(&r.master, &ops), TPP_LINK_OK);
   const std::uint8_t b[4] = {1, 2, 3, 4};
   ASSERT_EQ(ops.send(ops.user, b, sizeof b), TPP_LINK_OK);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+    EXPECT_LT(ms, 500U);
+  }
   tpp_link_conn_close(&conn);
   EXPECT_EQ(tpp_link_conn_wake(&conn), TPP_LINK_E_INVALID_ARGUMENT);  // closed: the conn is empty
 }
@@ -92,7 +98,10 @@ TEST(SerialWake, WithoutASignalWakeIsUnsupportedAndWaitIsAsBefore) {
   Rig r;
   r.Open(false);
   EXPECT_EQ(r.conn.wake().value(), static_cast<std::int32_t>(Status::Unsupported));
-  EXPECT_GE(Took([&] { EXPECT_EQ(r.conn.wait(tpp_os_now_ms() + 120), Status::Ok); }), 110U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(r.conn.wait(tpp_os_now_ms() + 120), Status::Ok); });
+    EXPECT_GE(ms, 110U);
+  }
   r.conn.close();
   EXPECT_EQ(r.conn.wake(), Status::BadState);
 }

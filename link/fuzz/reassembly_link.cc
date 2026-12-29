@@ -117,7 +117,7 @@ Bytes Harness::Wrap(const Bytes& packet) {
   if (!packet.empty() && ((packet[0] >> 4) & 3u) != 0) {  // DATA and ACK: the sender's nonce, then the receiver's (section 4.3)
     for (int i = 0; i < 4; ++i) {
       prefix[static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(peer_nonce >> (8 * i));
-      prefix[static_cast<std::size_t>(4 + i)] = static_cast<std::uint8_t>(link_nonce >> (8 * i));
+      prefix[4U + static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(link_nonce >> (8 * i));
     }
   }
   const u32 crc = Crc32(content, Crc32(prefix));

@@ -51,7 +51,7 @@ Sample vector_sample() {
 std::string hex(std::span<const std::byte> b) {
   static const char d[] = "0123456789abcdef";
   std::string s;
-  for (auto c : b) { s += d[static_cast<unsigned>(c) >> 4]; s += d[static_cast<unsigned>(c) & 15u]; }
+  for (const auto c : b) { s += d[static_cast<unsigned>(c) >> 4]; s += d[static_cast<unsigned>(c) & 15u]; }
   return s;
 }
 
@@ -126,7 +126,7 @@ TEST(NanopbCodec, BadBytesAreInvalidArgument) {
 TEST(NanopbCodec, StringWithoutNulIsInvalidArgument) {
   Sample m = vector_sample();
   std::memset(m.name, 'x', sizeof m.name);
-  std::array<std::byte, SAMPLE_MAX_SIZE * 2> out{};
+  std::array<std::byte, std::size_t{SAMPLE_MAX_SIZE} * 2> out{};
   EXPECT_EQ(CodecFor<Sample>::encode(m, out).status(), Status::InvalidArgument);
 }
 
