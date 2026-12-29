@@ -12,7 +12,7 @@
 
 #include <stdint.h>
 
-#include "link/drivers/can/isotp.h"
+#include "link/drivers/can/isotp_tx.h"
 #include "link/drivers/conn/conn.h"
 #include "link/platforms/stacks/can/can.h"
 

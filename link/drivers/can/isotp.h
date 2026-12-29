@@ -161,6 +161,4 @@ int tpp_isotp_rx_busy(const tpp_isotp_rx *rx);
 }
 #endif
 
-#include "link/drivers/can/isotp_tx.h" /* the sender */
-
 #endif /* TPP_LINK_DRIVERS_CAN_ISOTP_H_ */

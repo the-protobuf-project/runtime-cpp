@@ -158,6 +158,4 @@ struct tpp_link {
 #endif
 };
 
-#include "tpp/link/core/state_size.h" /* the sizes of the state and their budgets */
-
 #endif /* TPP_LINK_CORE_STATE_H_ */
