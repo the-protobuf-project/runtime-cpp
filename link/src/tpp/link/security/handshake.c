@@ -7,8 +7,8 @@
 
 #if TPP_LINK_SECURITY
 
-#include "tpp/link/core/chan_tx.h"
-#include "tpp/link/core/events.h"
+#include "tpp/link/core/data/channel/chan_tx.h"
+#include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 

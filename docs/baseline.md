@@ -14,6 +14,8 @@ The 244 skipped tests of the plain suite need a program from outside this reposi
 
 At `6044875` the CMake suite had **one failure**, `firmware_headers_test`: the C++26 sweep of `tools/check_headers.sh` called `clang++` itself, without the include roots of link that the firmware headers need (`tpp/link/codes.h`, `tpp/link.hpp`). The first commit of the run fixes it (a member names those roots in `USES_INCLUDES` of its `checks.conf`); the row above is after that fix.
 
+Outside the two build systems, `cargo test` of `firmware/gateway/link-host` (the Rust binding of a host) **fails at `6044875`**: 13 tests (binding 2, calls 5, streams 6). Its mirror of the C ABI is one version behind (`ABI_VERSION` 0x10003 against the header's 0x10004, and `sizeof(struct tpp_link_config)` 160). No workflow runs it.
+
 ## Size of the C core (host clang, `tools/size_report.sh link --host`)
 
 clang `-target armv7m-none-eabi -ffreestanding -Os`, counters on. This is not the CI toolchain (the GNU toolchains of the Bazel configs are not in the Bazel cache of this machine, and fetching them is a download), so the budgets of spec.md section 13 are not checked here; the end of the run is measured the same way.

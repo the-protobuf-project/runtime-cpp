@@ -6,7 +6,7 @@
 #include "gtest/gtest.h"
 #include "link/tests/support/support.h"
 #include "tpp/link.h"
-#include "tpp/link/core/events.h"
+#include "tpp/link/core/events/events.h"
 #include "tpp/link/core/state.h"
 
 namespace {

@@ -6,7 +6,7 @@
  */
 #include "tpp/link.h"
 #include "tpp/link/core/api.h"
-#include "tpp/link/core/strm.h"
+#include "tpp/link/core/data/stream/strm.h"
 
 #if TPP_LINK_STREAMING
 

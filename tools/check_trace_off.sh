@@ -25,6 +25,14 @@ mkdir -p "$work/old" "$work/new"
 (cd "$root" && git archive "$base" "$member/include" "$member/src") | tar -x -C "$work/old"
 mkdir -p "$work/new/$member"
 cp -R "$root/$member/include" "$root/$member/src" "$work/new/$member/"
+# A file that moved since the base (the same name in another folder, docs/layout.md) is compiled in the copy of the new tree under its old path: the object holds the file
+# name, so only the code is compared. The core includes its headers from its include roots, never beside the file, so the move changes nothing else.
+moved=()
+while IFS= read -r f; do moved+=("$f"); done < <(cd "$work/new" && find "$CORE_SRC" -name '*.c' | sort)
+for f in "${moved[@]}"; do
+  was=$(cd "$work/old" && find "$CORE_SRC" -name "$(basename "$f")" | head -n 1)
+  if [ -n "$was" ] && [ "$was" != "$f" ]; then mkdir -p "$work/new/$(dirname "$was")" && mv "$work/new/$f" "$work/new/$was"; fi
+done
 
 abi() { sed -n 's/^#define TPP_LINK_ABI_VERSION \(0x[0-9a-fA-F]*u\).*/\1/p' "$1/$member/include/tpp/link/codes.h"; }
 old_abi=$(abi "$work/old")

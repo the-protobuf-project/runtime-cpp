@@ -3,7 +3,7 @@
 
 #include "gtest/gtest.h"
 #include "link/tests/frame/hex.h"
-#include "tpp/link/core/packet.h"
+#include "tpp/link/core/packet/packet.h"
 
 namespace {
 

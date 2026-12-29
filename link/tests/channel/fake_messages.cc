@@ -5,11 +5,11 @@
 #include <cstring>
 
 extern "C" {
-#include "tpp/link/core/chan_tx.h"
-#include "tpp/link/core/events.h"
+#include "tpp/link/core/data/channel/chan_tx.h"
+#include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"
-#include "tpp/link/core/messages.h"
-#include "tpp/link/core/setup.h"
+#include "tpp/link/core/data/message/messages.h"
+#include "tpp/link/core/session/setup.h"
 }
 
 namespace tpp_test {

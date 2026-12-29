@@ -60,3 +60,34 @@ The one header that generated code names, `tpp/firmware/wiring.hpp`, is now `tpp
 | `firmware/tests/arduino/` | `firmware/hw/arduino/tests/` |
 | `firmware/crypto/*.c`, `random.h`, `host_config.h` | `firmware/crypto/src/` |
 | `firmware/hw/sim/*.cpp`, `state.hpp` | `firmware/hw/sim/src/` |
+
+## link: the core's own headers
+
+These are the headers of `link/src/tpp/link/core/`, which only the core and Link's own tests include (the include root `link/src`); the C ABI headers (`tpp/link.h`, `tpp/link/*.h`, and `tpp/link/core/limits.h`, `options.h`, `state.h` under `link/include`) did not move. A build that compiles the core from a list of files names the new paths (`link/sources.bzl`, `link/CMakeLists.txt`, `firmware/boards/esp32s3/arduino/libraries.txt`); the ESP-IDF, Zephyr and Pico builds and the Rust gateway find the sources recursively. `api.h`, `layout.h` and `mem.h` stay in `core/`.
+
+| old include | new include |
+| --- | --- |
+| `tpp/link/core/calls_in.h` | `tpp/link/core/data/call/calls_in.h` |
+| `tpp/link/core/calls_out.h` | `tpp/link/core/data/call/calls_out.h` |
+| `tpp/link/core/calls_out_int.h` | `tpp/link/core/data/call/calls_out_int.h` |
+| `tpp/link/core/chan_rx.h` | `tpp/link/core/data/channel/chan_rx.h` |
+| `tpp/link/core/chan_rx_int.h` | `tpp/link/core/data/channel/chan_rx_int.h` |
+| `tpp/link/core/chan_tx.h` | `tpp/link/core/data/channel/chan_tx.h` |
+| `tpp/link/core/chan_tx_int.h` | `tpp/link/core/data/channel/chan_tx_int.h` |
+| `tpp/link/core/events.h` | `tpp/link/core/events/events.h` |
+| `tpp/link/core/hello.h` | `tpp/link/core/session/hello.h` |
+| `tpp/link/core/messages.h` | `tpp/link/core/data/message/messages.h` |
+| `tpp/link/core/packet.h` | `tpp/link/core/packet/packet.h` |
+| `tpp/link/core/packet_wire.h` | `tpp/link/core/packet/packet_wire.h` |
+| `tpp/link/core/receive.h` | `tpp/link/core/io/receive/receive.h` |
+| `tpp/link/core/report.h` | `tpp/link/core/io/receive/report.h` |
+| `tpp/link/core/rx_data.h` | `tpp/link/core/io/receive/rx_data.h` |
+| `tpp/link/core/scheduler.h` | `tpp/link/core/io/schedule/scheduler.h` |
+| `tpp/link/core/setup.h` | `tpp/link/core/session/setup.h` |
+| `tpp/link/core/setup_int.h` | `tpp/link/core/session/setup_int.h` |
+| `tpp/link/core/strm.h` | `tpp/link/core/data/stream/strm.h` |
+| `tpp/link/core/strm_int.h` | `tpp/link/core/data/stream/strm_int.h` |
+| `tpp/link/core/timers.h` | `tpp/link/core/io/schedule/timers.h` |
+| `tpp/link/core/trace.h` | `tpp/link/core/events/trace.h` |
+| `tpp/link/core/trace_msg.h` | `tpp/link/core/data/trace_msg.h` |
+| `tpp/link/core/trace_pkt.h` | `tpp/link/core/io/trace_pkt.h` |

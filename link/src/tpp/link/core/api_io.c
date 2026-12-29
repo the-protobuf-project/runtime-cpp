@@ -8,12 +8,12 @@
 
 #include "tpp/link.h"
 #include "tpp/link/core/api.h"
-#include "tpp/link/core/hello.h"
+#include "tpp/link/core/session/hello.h"
 #include "tpp/link/core/layout.h"
-#include "tpp/link/core/receive.h"
-#include "tpp/link/core/scheduler.h"
-#include "tpp/link/core/timers.h"
-#include "tpp/link/core/trace_pkt.h"
+#include "tpp/link/core/io/receive/receive.h"
+#include "tpp/link/core/io/schedule/scheduler.h"
+#include "tpp/link/core/io/schedule/timers.h"
+#include "tpp/link/core/io/trace_pkt.h"
 
 int32_t tpp_link_transport_up(tpp_link *l, uint32_t nonce, uint64_t now_ms) {
     int32_t rc = tpp_link_api_enter(l, now_ms, 0u);

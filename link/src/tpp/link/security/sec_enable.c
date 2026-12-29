@@ -9,7 +9,7 @@
 
 #if TPP_LINK_SECURITY
 
-#include "tpp/link/core/events.h"
+#include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"
 
 int32_t tpp_link_security_enable(tpp_link *l, const tpp_link_security *cfg) {

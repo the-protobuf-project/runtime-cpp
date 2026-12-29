@@ -3,7 +3,7 @@
 
 #include "link/fuzz/packet_check.h"
 #include "tpp/link/core/limits.h"
-#include "tpp/link/core/packet.h"
+#include "tpp/link/core/packet/packet.h"
 
 namespace tpp_fuzz {
 namespace {

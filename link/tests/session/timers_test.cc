@@ -3,10 +3,10 @@
 
 #include "gtest/gtest.h"
 #include "link/tests/session/rig.h"
-#include "tpp/link/core/events.h"
-#include "tpp/link/core/hello.h"
+#include "tpp/link/core/events/events.h"
+#include "tpp/link/core/session/hello.h"
 #include "tpp/link/core/state.h"
-#include "tpp/link/core/timers.h"
+#include "tpp/link/core/io/schedule/timers.h"
 
 namespace {
 

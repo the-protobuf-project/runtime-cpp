@@ -8,8 +8,8 @@
 #include "link/tests/messages/rig.h"
 
 extern "C" {
-#include "tpp/link/core/events.h"
-#include "tpp/link/core/messages.h"
+#include "tpp/link/core/events/events.h"
+#include "tpp/link/core/data/message/messages.h"
 }
 
 namespace tpp_test {

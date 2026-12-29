@@ -7,89 +7,89 @@ def _core(names, ext):
 
 # Channels, messages and calls: one group, the modules call each other.
 LINK_DATA_SRCS = _core([
-    "calls_in",
-    "calls_in_end",
-    "calls_off",
-    "calls_out",
-    "calls_out_end",
-    "calls_out_rx",
-    "calls_out_tab",
-    "chan_rx",
-    "chan_rx_frag",
-    "chan_rx_slot",
-    "chan_tx",
-    "chan_tx_ack",
-    "chan_tx_build",
-    "chan_tx_entry",
-    "chan_tx_msg",
-    "chan_tx_util",
-    "messages",
-    "messages_rx",
-    "strm_done",
-    "strm_flush",
-    "strm_rx",
-    "strm_send",
-    "strm_tab",
-    "trace_msg",
+    "data/call/calls_in",
+    "data/call/calls_in_end",
+    "data/call/calls_off",
+    "data/call/calls_out",
+    "data/call/calls_out_end",
+    "data/call/calls_out_rx",
+    "data/call/calls_out_tab",
+    "data/channel/chan_rx",
+    "data/channel/chan_rx_frag",
+    "data/channel/chan_rx_slot",
+    "data/channel/chan_tx",
+    "data/channel/chan_tx_ack",
+    "data/channel/chan_tx_build",
+    "data/channel/chan_tx_entry",
+    "data/channel/chan_tx_msg",
+    "data/channel/chan_tx_util",
+    "data/message/messages",
+    "data/message/messages_rx",
+    "data/stream/strm_done",
+    "data/stream/strm_flush",
+    "data/stream/strm_rx",
+    "data/stream/strm_send",
+    "data/stream/strm_tab",
+    "data/trace_msg",
 ], ".c")
 
 LINK_DATA_HDRS = _core([
-    "calls_in",
-    "calls_out",
-    "calls_out_int",
-    "chan_rx",
-    "chan_rx_int",
-    "chan_tx",
-    "chan_tx_int",
-    "messages",
-    "strm",
-    "strm_int",
-    "trace_msg",
+    "data/call/calls_in",
+    "data/call/calls_out",
+    "data/call/calls_out_int",
+    "data/channel/chan_rx",
+    "data/channel/chan_rx_int",
+    "data/channel/chan_tx",
+    "data/channel/chan_tx_int",
+    "data/message/messages",
+    "data/stream/strm",
+    "data/stream/strm_int",
+    "data/trace_msg",
 ], ".h")
 
 # The session: HELLO, SETUP, names, codecs, session lost.
 LINK_SESSION_SRCS = _core([
-    "hello",
-    "hello_rx",
-    "hello_tx",
-    "setup",
-    "setup_ctl",
-    "setup_rx",
+    "session/hello",
+    "session/hello_rx",
+    "session/hello_tx",
+    "session/setup",
+    "session/setup_ctl",
+    "session/setup_rx",
 ], ".c")
 
 LINK_SESSION_HDRS = _core([
-    "hello",
-    "setup",
-    "setup_int",
+    "session/hello",
+    "session/setup",
+    "session/setup_int",
 ], ".h")
 
 # The receive pipeline, the DATA admission, the report of ended messages, the send scheduler and the timers.
 LINK_IO_SRCS = _core([
-    "receive",
-    "report",
-    "rx_admit",
-    "rx_data",
-    "rx_sealed",
-    "rx_stream",
-    "sched_stream",
-    "scheduler",
-    "timers",
-    "trace_pkt",
+    "io/receive/receive",
+    "io/receive/report",
+    "io/receive/rx_admit",
+    "io/receive/rx_data",
+    "io/receive/rx_sealed",
+    "io/receive/rx_stream",
+    "io/schedule/sched_stream",
+    "io/schedule/scheduler",
+    "io/schedule/timers",
+    "io/trace_pkt",
 ], ".c")
 
 LINK_IO_HDRS = _core([
-    "receive",
-    "report",
-    "rx_data",
-    "scheduler",
-    "timers",
-    "trace_pkt",
+    "io/receive/receive",
+    "io/receive/report",
+    "io/receive/rx_data",
+    "io/schedule/scheduler",
+    "io/schedule/timers",
+    "io/trace_pkt",
 ], ".h")
 
 # Events (the callbacks) and call tracing (trace.c is empty without --//link:trace=true).
-LINK_EVENTS_SRCS = ["src/tpp/link/core/" + n + ".c" for n in ["events", "trace"]]
+LINK_EVENTS_SRCS = ["src/tpp/link/core/events/" + n + ".c" for n in ["events", "trace"]]
 
-LINK_EVENTS_HDRS = ["src/tpp/link/core/" + n + ".h" for n in ["events", "trace"]]
+LINK_EVENTS_HDRS = ["src/tpp/link/core/events/" + n + ".h" for n in ["events", "trace"]]
 
 # Link's own protection (spec.md sections 3.7 and 10): built with --//link:security=true; every file is empty without it.
 LINK_SECURITY_SRCS = ["src/tpp/link/security/" + n + ".c" for n in [

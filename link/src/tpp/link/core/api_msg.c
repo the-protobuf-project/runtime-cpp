@@ -8,10 +8,10 @@
 
 #include "tpp/link.h"
 #include "tpp/link/core/api.h"
-#include "tpp/link/core/calls_in.h"
-#include "tpp/link/core/calls_out.h"
-#include "tpp/link/core/messages.h"
-#include "tpp/link/core/setup.h"
+#include "tpp/link/core/data/call/calls_in.h"
+#include "tpp/link/core/data/call/calls_out.h"
+#include "tpp/link/core/data/message/messages.h"
+#include "tpp/link/core/session/setup.h"
 
 /** A channel the application may send on: 1..channels-1. */
 static int32_t app_channel(const tpp_link *l, uint32_t channel) {

@@ -11,7 +11,7 @@
 #include <stdint.h>
 
 #include "tpp/link.h"
-#include "tpp/link/core/packet.h"
+#include "tpp/link/core/packet/packet.h"
 #include "tpp/link/core/state.h"
 
 #if TPP_LINK_SECURITY

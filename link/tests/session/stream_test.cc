@@ -5,7 +5,7 @@
 
 #include "gtest/gtest.h"
 #include "link/tests/session/rig.h"
-#include "tpp/link/core/scheduler.h"
+#include "tpp/link/core/io/schedule/scheduler.h"
 #include "tpp/link/core/state.h"
 
 namespace {

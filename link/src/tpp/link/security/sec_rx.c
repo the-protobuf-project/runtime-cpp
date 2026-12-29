@@ -7,7 +7,7 @@
 
 #if TPP_LINK_SECURITY
 
-#include "tpp/link/core/events.h"
+#include "tpp/link/core/events/events.h"
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 

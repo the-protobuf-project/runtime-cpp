@@ -102,13 +102,13 @@ tpp_c_library(
 tpp_c_library(
     name = "packet",
     srcs = [
-        "src/tpp/link/core/packet.c",
-        "src/tpp/link/core/packet_parse.c",
-        "src/tpp/link/core/packet_put.c",
+        "src/tpp/link/core/packet/packet.c",
+        "src/tpp/link/core/packet/packet_parse.c",
+        "src/tpp/link/core/packet/packet_put.c",
     ],
     hdrs = [
-        "src/tpp/link/core/packet.h",
-        "src/tpp/link/core/packet_wire.h",
+        "src/tpp/link/core/packet/packet.h",
+        "src/tpp/link/core/packet/packet_wire.h",
     ],
     deps = [
         ":events",

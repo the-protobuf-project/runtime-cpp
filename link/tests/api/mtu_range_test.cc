@@ -8,7 +8,7 @@
 #include "link/tests/support/features.h"
 #include "link/tests/support/support.h"
 #include "tpp/link.h"
-#include "tpp/link/core/chan_tx.h"
+#include "tpp/link/core/data/channel/chan_tx.h"
 
 namespace {
 

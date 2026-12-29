@@ -6,8 +6,8 @@
 
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
-#include "tpp/link/core/timers.h"
-#include "tpp/link/core/trace.h"
+#include "tpp/link/core/io/schedule/timers.h"
+#include "tpp/link/core/events/trace.h"
 #include "tpp/link/frame/cobs.h"
 
 /** Transport fact bits this version knows. */
