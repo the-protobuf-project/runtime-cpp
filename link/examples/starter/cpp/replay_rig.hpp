@@ -22,10 +22,10 @@ class DeviceUnderTest {
   DeviceUnderTest(const DeviceUnderTest&) = delete;
   /// Not assignable.
   DeviceUnderTest& operator=(const DeviceUnderTest&) = delete;
-  /// A device is closed by its own destructor.
-  virtual ~DeviceUnderTest() = default;
+  virtual ~DeviceUnderTest() = default;  ///< Close() comes first: the scene calls it.
   /// Builds the device on this end of the wire and starts it at time now; false when anything was refused.
   virtual bool Open(const tpp::link::memory::End& end, std::uint64_t now) = 0;
+  virtual void Close() = 0;  ///< Closes the link of the device, while the wire is still there.
   /// One turn of the loop of the device at time now.
   virtual void Turn(std::uint64_t now) = 0;
   /// The readings taken so far.
@@ -65,8 +65,8 @@ class CppDevice final : public DeviceUnderTest {
   }
   /// See DeviceUnderTest::Parked.
   int Parked() const override { return static_cast<int>(conn_->parked_replies()); }
-  /// Closes the connection before the device and the storage go.
-  ~CppDevice() override { conn_.close(); }
+  /// See DeviceUnderTest::Close.
+  void Close() override { conn_.close(); }
 
  private:
   tpp::link::Storage<L> storage_;          ///< The memory of the link.
@@ -90,8 +90,8 @@ class CDevice final : public DeviceUnderTest {
   std::uint32_t Busy() const override { return c_rig_busy(); }
   /// See DeviceUnderTest::Parked.
   int Parked() const override { return -1; }
-  /// Closes the link.
-  ~CDevice() override { c_rig_close(); }
+  /// See DeviceUnderTest::Close.
+  void Close() override { c_rig_close(); }
 };
 
 /// The wire, the device under test and the host, with the clock; a turn is the device, then the host, then a millisecond.
@@ -99,8 +99,8 @@ class Scene {
  public:
   /// A scene for device d (which outlives it).
   explicit Scene(DeviceUnderTest& d) : device_(d) {}
-  /// Closes the host before the wire goes.
-  ~Scene() { host_.close(); }
+  /// Closes the host and the device before the wire goes: a link says goodbye over it.
+  ~Scene() { host_.close(), device_.Close(); }
   /// Not copyable.
   Scene(const Scene&) = delete;
   /// Not assignable.
