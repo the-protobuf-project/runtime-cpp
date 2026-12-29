@@ -60,10 +60,19 @@ TEST(SerialWait, ReturnsAtTheTimeWhenNothingComesAndEarlyWhenBytesArrive) {
   EXPECT_GE(took, 140U);
   EXPECT_LT(took, 1500U);
   std::thread sender = l.SendLater(80);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_host_pty_wait(&p, UINT64_MAX), TPP_LINK_OK); }), 1500U);  // for ever, but not for long
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_pty_wait(&p, UINT64_MAX), TPP_LINK_OK); });  // for ever, but not for long
+    EXPECT_LT(ms, 1500U);
+  }
   sender.join();
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_host_pty_wait(&p, tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);  // the bytes are still there
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_host_pty_wait(&p, 0), TPP_LINK_OK); }), 500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_pty_wait(&p, tpp_os_now_ms() + 5000), TPP_LINK_OK); });  // the bytes are still there
+    EXPECT_LT(ms, 500U);
+  }
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_pty_wait(&p, 0), TPP_LINK_OK); });
+    EXPECT_LT(ms, 500U);
+  }
   EXPECT_EQ(tpp_host_pty_wait(nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
   tpp_host_pty_close(&p);
   EXPECT_EQ(tpp_host_pty_wait(&p, 0), TPP_LINK_E_BAD_STATE);
@@ -78,7 +87,10 @@ TEST(SerialWait, TheConnHasTheHookAndTheLoopSleepsInsteadOfSpinning) {
   ASSERT_EQ(tpp_link_serial_connect(&conn, l.path, nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
   ASSERT_NE(conn.hooks, nullptr);
   EXPECT_EQ(conn.hooks->events, nullptr);
-  EXPECT_GE(Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 100), TPP_LINK_OK); }), 90U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 100), TPP_LINK_OK); });
+    EXPECT_GE(ms, 90U);
+  }
   int steps = 0;
   const std::uint64_t end = tpp_os_now_ms() + 600;
   while (tpp_os_now_ms() < end) {  // the application loop: step, then wait until the time step asks for
@@ -90,7 +102,10 @@ TEST(SerialWait, TheConnHasTheHookAndTheLoopSleepsInsteadOfSpinning) {
   EXPECT_GE(steps, 1);
   EXPECT_LT(steps, 60) << "a loop that spins would step thousands of times";
   std::thread sender = l.SendLater(80);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 1500U);
+  {
+    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+    EXPECT_LT(ms, 1500U);
+  }
   sender.join();
   tpp_link_conn_close(&conn);
 }
