@@ -107,7 +107,8 @@ Result<RequestStreamCall<Item>> LinkBase::call(const RequestStreamMethod<Item, R
   p->fn = &call_thunk<Rep, F>;
   p->data.store(done);
   std::uint32_t id = 0;
-  if (const Status r = stream_started(call_bytes(m.id, m.channel, deadline_ms, {}, p, id, now), p, nullptr, id); !r) return r;
+  const Status sent = call_bytes(m.id, m.channel, deadline_ms, {}, p, id, now);  // a statement of its own: it writes id
+  if (const Status r = stream_started(sent, p, nullptr, id); !r) return r;
   return RequestStreamCall<Item>(Call(this, p, id), this);
 }
 
@@ -128,7 +129,8 @@ Result<Call> LinkBase::call(const ReplyStreamMethod<Req, Item>& m, const Req& re
   s->fn = &caller_item_thunk<Item, FI>;
   s->data.store(items);
   std::uint32_t id = 0;
-  if (const Status r = stream_started(call_bytes(m.id, m.channel, deadline_ms, b.value(), p, id, now), p, s, id); !r) return r;
+  const Status sent = call_bytes(m.id, m.channel, deadline_ms, b.value(), p, id, now);  // a statement of its own: it writes id
+  if (const Status r = stream_started(sent, p, s, id); !r) return r;
   return Call(this, p, id);
 }
 
@@ -147,7 +149,8 @@ Result<RequestStreamCall<ReqItem>> LinkBase::call(const BothStreamsMethod<ReqIte
   s->fn = &caller_item_thunk<RepItem, FI>;
   s->data.store(items);
   std::uint32_t id = 0;
-  if (const Status r = stream_started(call_bytes(m.id, m.channel, deadline_ms, {}, p, id, now), p, s, id); !r) return r;
+  const Status sent = call_bytes(m.id, m.channel, deadline_ms, {}, p, id, now);  // a statement of its own: it writes id
+  if (const Status r = stream_started(sent, p, s, id); !r) return r;
   return RequestStreamCall<ReqItem>(Call(this, p, id), this);
 }
 
