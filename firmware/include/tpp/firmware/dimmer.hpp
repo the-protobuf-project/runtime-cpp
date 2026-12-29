@@ -19,7 +19,7 @@ class Dimmer final : public Part {
   /// A part on the pin of wire at freq_hz; wire.safe and wire.active give the safe value, wire.needs_link says whether it goes there after a lost link.
   constexpr Dimmer(const Wire& wire, std::uint32_t freq_hz = 1000)
       : pin_(wire.pin), freq_hz_(freq_hz), active_high_(wire.active == Active::High), safe_(wire.safe == (wire.active == Active::High ? 1 : 0) ? kFull : 0),
-        needs_link_(wire.needs_link), value_(safe_) {}
+        needs_link_(wire.needs_link), max_hold_ms_(wire.max_hold_ms), value_(safe_) {}
   /// Makes the pin a PWM output at the safe value, in one action; 0 or a negative Link code. A part that fails is faulty and the device goes on.
   int32_t start() override { return apply(safe_); }
   /// Sets the safe value (also before start()); 0 or a negative Link code.
@@ -28,6 +28,12 @@ class Dimmer final : public Part {
   bool away_from_safe() const override { return needs_link_ && value_ != safe_; }
   /// What its line of the wiring says.
   bool needs_link() const override { return needs_link_; }
+  /// What its line of the wiring says.
+  std::uint32_t max_hold_ms() const override { return max_hold_ms_; }
+  /// The calls of set() that worked.
+  std::uint32_t writes() const override { return writes_; }
+  /// True when it is at its safe value and the chip took the last write.
+  bool at_safe() const override { return value_ == safe_ && last_ == 0; }
   /// Sets the value, 0 to kFull; 0 or the code of the hw. More than kFull is InvalidArgument, the value and status() stay; after a refusal of the hw the value stays and status() says it.
   int32_t set(std::uint32_t value);
   /// The value that was set last and worked (the safe value before that).
@@ -48,6 +54,8 @@ class Dimmer final : public Part {
   bool active_high_;         ///< A high pin means on.
   std::uint32_t safe_;       ///< The safe value, 0 or kFull.
   bool needs_link_;          ///< It goes to its safe value after a lost link.
+  std::uint32_t max_hold_ms_;  ///< The hold time, 0 for no limit.
+  std::uint32_t writes_ = 0; ///< Writes of the application that worked.
   std::uint32_t value_;      ///< The value now.
   bool ready_ = false;       ///< The pin is a PWM output.
   int32_t last_ = 0;         ///< The last hw result.

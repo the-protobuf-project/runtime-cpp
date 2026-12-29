@@ -20,4 +20,17 @@ menu "Firmware (The Protobuf Project)"
             tpp_board_entropy_disable() (board.h of tpp_link) before it does. Turn this off for a program that does so from its first line,
             or that sets TPP_LINK_ENTROPY_ASSERTED.
 
+    config TPP_FW_ENCRYPTION
+        bool "Link's own protection: the crypto interface over Mbed TLS"
+        default n
+        select MBEDTLS_ECP_C
+        select MBEDTLS_ECP_DP_CURVE25519_ENABLED
+        select MBEDTLS_CHACHA20_C
+        select MBEDTLS_CHACHAPOLY_C
+        select MBEDTLS_THREADING_C
+        help
+            Do not set this by hand: a project turns encryption on in firmware.yaml, and the build then sets this, gives every component TPP_LINK_SECURITY=1 and
+            adds the key (firmware/crypto/encryption.cmake). It selects what the interface needs of Mbed TLS: X25519, ChaCha20-Poly1305 (off in ESP-IDF's defaults),
+            and its locks, because the Bluetooth stack may use the library from its own task.
+
 endmenu

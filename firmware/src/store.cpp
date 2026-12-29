@@ -96,6 +96,25 @@ link::Status Store::erase(std::uint32_t key) {
   return look(key) == Found::Nothing ? link::Status() : st;
 }
 
+link::Status Store::erase_range(std::uint32_t first, std::uint32_t last) {
+  while (first <= last) {  // the key goes up each time, so this ends whatever the chip says
+    std::uint32_t key = last;
+    const std::int32_t rc = tpp_hw_store_next(first, last, &key);
+    if (rc == TPP_LINK_E_NOT_FOUND) break;
+    if (rc != TPP_LINK_OK) return fail(rc);
+    if (const link::Status st = erase(key); !st.ok()) return st;
+    first = key + 1;
+  }
+  return link::Status();
+}
+
+Found Store::look_range(std::uint32_t first, std::uint32_t last) const {
+  std::uint32_t key = 0;
+  const std::int32_t rc = tpp_hw_store_next(first, last, &key);
+  if (rc == TPP_LINK_E_NOT_FOUND) return Found::Nothing;
+  return rc == TPP_LINK_OK ? Found::Value : Found::Failed;
+}
+
 Found Store::look(std::uint32_t key) const {
   std::byte first;
   std::uint32_t len = sizeof first;  // too small for a record: the chip says so, and that is a yes

@@ -57,12 +57,19 @@ Colour Fade::at(std::uint64_t now) const {
   return Mix(low_, high_, Smooth(in < half_ ? in : 2ull * half_ - in, half_));
 }
 
+void Glow::begin(Runner& runner) {
+  if (led_.stopped()) fade_.to(led_.colour(), 0, runner.now());  // the library made it safe in the middle of a change: go on from what it shows
+  led_.renew();
+}
+
 void Glow::to(Runner& runner, Colour colour, std::uint32_t ms) {
+  begin(runner);
   fade_.to(colour, ms, runner.now());
   frame(runner);
 }
 
 void Glow::breathe(Runner& runner, Colour low, Colour high, std::uint32_t period, std::uint32_t ms) {
+  begin(runner);
   fade_.breathe(low, high, period, ms, runner.now());
   frame(runner);
 }
@@ -70,13 +77,14 @@ void Glow::breathe(Runner& runner, Colour low, Colour high, std::uint32_t period
 void Glow::frame(Runner& runner) {
   if (alarm_ != 0) (void)runner.cancel(alarm_);  // the one that runs now is gone already
   alarm_ = 0;
+  if (led_.stopped()) return;  // the library made it safe: it stays so until the application asks for a colour
   const std::uint64_t now = runner.now();
   const Colour colour = fade_.at(now);
-  const bool shown = (colour == led_.colour() && led_.status() == TPP_LINK_OK) || led_.show(colour) == TPP_LINK_OK;
+  const bool shown = (colour == led_.colour() && led_.status() == TPP_LINK_OK) || led_.show_frame(colour) == TPP_LINK_OK;
   if (shown && !fade_.moving(now)) return;
   const auto next = runner.once(now + (shown ? kFrameMs : kRetryMs), [this, &runner](std::uint64_t) { frame(runner); });
   if (next.ok()) alarm_ = next.value();
-  else (void)led_.show(fade_.goal());
+  else (void)led_.show_frame(fade_.goal());
 }
 
 }  // namespace tpp::fw

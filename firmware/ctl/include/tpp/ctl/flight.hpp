@@ -1,0 +1,125 @@
+// flight.hpp: one call on its way, of any of the four kinds. The generated client starts it with the caller that Link's generated service gives for the method; the
+// type of that caller chooses the function here.
+#ifndef TPP_CTL_FLIGHT_HPP_
+#define TPP_CTL_FLIGHT_HPP_
+
+#include <chrono>
+#include <cstdint>
+#include <cstring>
+#include <functional>
+#include <memory>
+#include <utility>
+
+#include "tpp/ctl/message.hpp"
+
+namespace tpp::ctl {
+
+/// One call. It must stay where it is until the call has ended: Link's callbacks point to it.
+class Flight {
+ public:
+  /// A call of this method. A timeout of 0 is the one that Link's rules give the method. print gets each reply as a line.
+  Flight(const MethodRow& method, Memory request, std::chrono::milliseconds timeout, std::function<void(const std::string&)> print)
+      : method_(method), request_(std::move(request)), timeout_(timeout), print_(std::move(print)) {}
+  Flight(const Flight&) = delete;             ///< Not copied.
+  Flight& operator=(const Flight&) = delete;  ///< Not assigned.
+  /// Gives up a call that has not ended, while everything it writes to is still there.
+  ~Flight() {
+    send = nullptr;
+    end = nullptr;
+    cancel = nullptr;
+  }
+
+  /// Starts a call with one request and one reply.
+  template <class Req, class Rep>
+  link::Status Start(const link::UnaryCaller<Req, Rep>& caller) {
+    Flight* self = this;
+    const auto ended = [self](const link::Outcome<Rep>& o) { self->End(o.status, &o.value); };
+    return Keep(timeout_.count() > 0 ? caller.Call(Request<Req>(), ended, now, timeout_) : caller.Call(Request<Req>(), ended, now));
+  }
+  /// Starts a call with one request and a stream of replies.
+  template <class Req, class Item>
+  link::Status Start(const link::ServerStreamCaller<Req, Item>& caller) {
+    Flight* self = this;
+    const auto ended = [self](link::Rpc status) { self->End(status, nullptr); };
+    return Keep(caller.Call(Request<Req>(), Items<Item>(), ended, now, StreamTime()));
+  }
+  /// Starts a call with a stream of requests and one reply.
+  template <class Item, class Rep>
+  link::Status Start(const link::ClientStreamCaller<Item, Rep>& caller) {
+    Flight* self = this;
+    const auto ended = [self](const link::Outcome<Rep>& o) { self->End(o.status, &o.value); };
+    return KeepStream<Item>(caller.Call(ended, now, StreamTime()));
+  }
+  /// Starts a call with streams in both directions.
+  template <class ReqItem, class RepItem>
+  link::Status Start(const link::BidiStreamCaller<ReqItem, RepItem>& caller) {
+    Flight* self = this;
+    const auto ended = [self](link::Rpc status) { self->End(status, nullptr); };
+    return KeepStream<ReqItem>(caller.Call(Items<RepItem>(), ended, now, StreamTime()));
+  }
+
+  std::uint64_t now = 0;                      ///< The time of the start, on the clock that pumps the link.
+  bool done = false;                          ///< The call has ended.
+  link::Rpc status = link::Rpc::Unavailable;  ///< How it ended.
+  std::function<link::Status(const void* item, std::uint64_t now)> send;  ///< Sends one item of a request stream; WouldBlock: try again later. Empty when the method has none.
+  std::function<link::Status(std::uint64_t now)> end;  ///< Ends the request stream; WouldBlock: try again later.
+  std::function<void()> cancel;                        ///< Gives the call up.
+
+ private:
+  /// The longest time that Link takes for one call, about 34 minutes: a stream lasts that long unless --timeout says less.
+  static constexpr std::chrono::milliseconds kLongest{TPP_LINK_MAX_DEADLINE_MS};
+
+  /// The request as its own type.
+  template <class Req>
+  Req Request() const {
+    Req request;
+    std::memcpy(&request, request_.data(), sizeof request);
+    return request;
+  }
+  /// The time of a whole stream.
+  std::chrono::milliseconds StreamTime() const { return timeout_.count() > 0 ? timeout_ : kLongest; }
+  /// The callback for the items of a reply stream: each is printed when it comes.
+  template <class Item>
+  auto Items() {
+    Flight* self = this;
+    return [self](link::Incoming<Item>& in) {
+      if (in.value != nullptr) self->print_(Json(self->method_.reply, in.value));
+    };
+  }
+  /// Notes how the call ended; reply is the reply, or null.
+  void End(link::Rpc how, const void* reply) {
+    if (how == link::Rpc::Ok && reply != nullptr) print_(Json(method_.reply, reply));
+    status = how;
+    done = true;
+  }
+  /// Keeps the handle of a call: without it the call is cancelled.
+  link::Status Keep(link::Result<link::Call> made) {
+    if (!made) return made.status();
+    auto call = std::make_shared<link::Call>(std::move(made.value()));
+    cancel = [call] { (void)call->cancel(); };
+    return link::Status::Ok;
+  }
+  /// Keeps the handle of a call that sends a stream.
+  template <class Item>
+  link::Status KeepStream(link::Result<link::RequestStreamCall<Item>> made) {
+    if (!made) return made.status();
+    auto call = std::make_shared<link::RequestStreamCall<Item>>(std::move(made.value()));
+    cancel = [call] { (void)call->cancel(); };
+    end = [call](std::uint64_t at) { return call->end(at); };
+    send = [call](const void* item, std::uint64_t at) {
+      Item value;
+      std::memcpy(&value, item, sizeof value);
+      return call->send(value, at);
+    };
+    return link::Status::Ok;
+  }
+
+  const MethodRow& method_;                         ///< The method.
+  Memory request_;                                  ///< The request.
+  std::chrono::milliseconds timeout_;               ///< The time for the call, or 0.
+  std::function<void(const std::string&)> print_;  ///< Takes each line.
+};
+
+}  // namespace tpp::ctl
+
+#endif  // TPP_CTL_FLIGHT_HPP_

@@ -19,7 +19,10 @@ enum StoreKey : std::uint32_t {
   kKeySettings = 1,   ///< The message Settings of the product, one value.
   kKeyOwner = 2,      ///< The owner flag of the claim (claim.hpp).
   kKeyClaimHold = 3,  ///< How long the claim button must be held, in milliseconds, 4 bytes.
+  kKeyTransport = 4,  ///< Whether Link runs over a wire or over Bluetooth in a firmware that has both (transport.hpp), 4 bytes.
   kFirstAppKey = TPP_HW_STORE_APP_KEY,  ///< The first key of an application. The store keeps room for the values above, so its keys are refused before that room is used.
+  kLastRememberedKey = 1999,   ///< The last one of those below.
+  kFirstRememberedKey = 1000,  ///< 1000 and the number of a field: the values of the product's message Remembered (remembered.hpp), up to 1999. An application's own keys stay out of 1000 to 1999.
 };
 
 /// What load() found.
@@ -54,6 +57,11 @@ class Store {
   link::Status save(std::uint32_t key, std::span<const std::byte> value);
   /// Removes the value of key; Ok also when there was none, and when the chip gave an error but the value is gone.
   link::Status erase(std::uint32_t key);
+
+  /// Removes every value from key first to key last, also those that this firmware does not know. Ok when none is left; else the first error, and the rest is still there.
+  link::Status erase_range(std::uint32_t first, std::uint32_t last);
+  /// As look, for the keys from first to last: Value when at least one of them has a value.
+  Found look_range(std::uint32_t first, std::uint32_t last) const;
 
   /// Whether key has a value, without reading it: Value (good or not), Nothing, or Failed when the store cannot say. It counts no failure.
   Found look(std::uint32_t key) const;

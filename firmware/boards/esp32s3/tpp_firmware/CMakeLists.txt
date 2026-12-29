@@ -32,5 +32,15 @@ idf_component_register(
 set_source_files_properties(${tpp_fw_cpp} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic;-Wconversion;-Wshadow;-Werror;-Werror=unused-function;-Werror=unused-variable;-Werror=unused-but-set-variable;-Werror=deprecated-declarations;-Werror=extra;-fno-exceptions;-fno-rtti")
 set_source_files_properties(${tpp_fw_hw} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wconversion;-Wshadow;-Werror;-Werror=unused-function;-Werror=unused-variable;-Werror=unused-but-set-variable;-Werror=deprecated-declarations;-Werror=extra")
 
+# Link's own protection (firmware.yaml: encryption:): the crypto interface over ESP-IDF's Mbed TLS, and the C file with the key, which the build made (crypto/encryption.cmake).
+# Mbed TLS is asked for only here, so a build without encryption links nothing of it.
+if(CONFIG_TPP_FW_ENCRYPTION)
+    set(tpp_fw_crypto "${tpp_fw_dir}/crypto/psa.c" "${tpp_fw_dir}/crypto/random_esp32s3.c")
+    set_source_files_properties(${tpp_fw_crypto} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wconversion;-Wshadow;-Werror")
+    idf_build_get_property(tpp_fw_key TPP_FW_LINK_KEY_C)
+    target_sources(${COMPONENT_LIB} PRIVATE ${tpp_fw_crypto} ${tpp_fw_key})
+    idf_component_optional_requires(PRIVATE mbedtls)
+endif()
+
 # The library is C++20 (std::span, the atomics of <atomic>); ESP-IDF 6.1 compiles C++ as gnu++26 by its own option, which stays (as for tpp_link).
 target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_20)

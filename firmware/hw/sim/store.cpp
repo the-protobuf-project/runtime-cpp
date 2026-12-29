@@ -99,10 +99,7 @@ std::int32_t call(const F& work) {
 void store_clear() { g_flash = Flash{}; }
 void store_cut_after(std::uint32_t steps) { g_flash.left = steps; }
 bool store_cut() { return g_flash.dead; }
-void store_power_on() {
-  g_flash.dead = false;
-  g_flash.left = kNever;
-}
+void store_power_on() { g_flash.dead = false, g_flash.left = kNever; }
 void store_keep_room(bool on) { g_flash.keep_room = on; }
 std::uint32_t store_steps() { return g_flash.steps; }
 void store_refuse(std::int32_t code) { g_flash.refuse = code; }
@@ -181,14 +178,22 @@ int32_t erase(uint32_t key) {
   p->state = Slot::Free;
   return TPP_LINK_OK;
 }
+
+/// tpp_hw_store_next, without the call that fails.
+int32_t next(uint32_t first, uint32_t last, uint32_t* key) {
+  if (key == nullptr || first == 0 || first > last || last > TPP_HW_STORE_KEY_MAX) return TPP_LINK_E_INVALID_ARGUMENT;
+  if (const int32_t rc = check(first); rc != TPP_LINK_OK) return rc;
+  uint32_t best = 0;
+  for (const Place& p : g_flash.place) {
+    if (p.state == Slot::Valid && p.key >= first && p.key <= last && (best == 0 || p.key < best)) best = p.key;
+  }
+  if (best == 0) return TPP_LINK_E_NOT_FOUND;
+  *key = best;
+  return TPP_LINK_OK;
+}
 }  // namespace
 
-extern "C" int32_t tpp_hw_store_get(uint32_t key, void* buffer, uint32_t* len) {
-  return call([=] { return get(key, buffer, len); });
-}
-extern "C" int32_t tpp_hw_store_put(uint32_t key, const void* bytes, uint32_t len) {
-  return call([=] { return put(key, bytes, len); });
-}
-extern "C" int32_t tpp_hw_store_erase(uint32_t key) {
-  return call([=] { return erase(key); });
-}
+extern "C" int32_t tpp_hw_store_get(uint32_t key, void* buffer, uint32_t* len) { return call([=] { return get(key, buffer, len); }); }
+extern "C" int32_t tpp_hw_store_put(uint32_t key, const void* bytes, uint32_t len) { return call([=] { return put(key, bytes, len); }); }
+extern "C" int32_t tpp_hw_store_erase(uint32_t key) { return call([=] { return erase(key); }); }
+extern "C" int32_t tpp_hw_store_next(uint32_t first, uint32_t last, uint32_t* key) { return call([=] { return next(first, last, key); }); }

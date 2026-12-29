@@ -51,6 +51,7 @@ copy link/drivers/bluetooth/*.c link/drivers/bluetooth/
 # The ports: FreeRTOS in the flavour of ESP-IDF, lwIP's sockets, the UART driver of ESP-IDF, and the board (its headers are found as "board.h").
 copy link/platforms/os/os.h link/platforms/os/os.h
 copy link/platforms/os/freertos/flavour.h link/platforms/os/freertos/flavour.h
+copy link/platforms/os/freertos/ticks.h link/platforms/os/freertos/ticks.h
 copy link/platforms/os/freertos/os.c link/platforms/os/freertos/os.c
 copy link/platforms/os/freertos/critical.c link/platforms/os/freertos/critical.c
 copy link/platforms/stacks/sockets/lwip.h link/platforms/stacks/sockets/lwip.h

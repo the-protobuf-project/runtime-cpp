@@ -49,6 +49,11 @@ target_sources(firmware_app_c_parts_test PRIVATE app_c_parts_owner.c)
 tpp_firmware_test(app_c_settings_test)
 target_sources(firmware_app_c_settings_test PRIVATE app_c_settings_owner.c)
 
+tpp_firmware_test(remembered_test)  # the message Remembered of a product, with an owner in C
+target_sources(firmware_remembered_test PRIVATE app_c_remembered_owner.c)
+tpp_firmware_test(claim_remembered_test)  # and the claim: a factory reset erases them
+target_sources(firmware_claim_remembered_test PRIVATE app_c_remembered_owner.c)
+
 foreach(t store_test claim_test claim_store_test claim_hold_test)  # the store and the claim
   tpp_firmware_test(${t})
 endforeach()
@@ -61,14 +66,22 @@ foreach(t close_test refused_wiring_test early_session_test drop_test pads_test 
   tpp_firmware_test(${t})
 endforeach()
 
-foreach(t colour_test colour_wheel_test fade_test glow_test number_test peer_test)  # colours, smooth changes of them, and a peer that goes silent
+foreach(t colour_test colour_wheel_test fade_test glow_test kept_test number_test peer_test hold_test)  # colours, smooth changes of them, a peer that goes silent, the hold times
   tpp_firmware_test(${t})
 endforeach()
+
+tpp_firmware_test(transport_test)  # USB or Bluetooth, kept in the store
 
 if(TARGET tpp_link_bluetooth_fake)  # Link's own tests are built too, with googletest: the runner over their fake Bluetooth stack
   tpp_firmware_test(bluetooth_test)
   target_link_libraries(firmware_bluetooth_test PRIVATE tpp_link_bluetooth_fake)
   set_tests_properties(firmware_bluetooth_test PROPERTIES TIMEOUT 60)  # real time: about 2 s
+endif()
+
+if(TARGET tpp_firmware_crypto)  # -DTPP_LINK_SECURITY=ON and an Mbed TLS 4 (crypto/CMakeLists.txt): Link's own protection
+  tpp_firmware_test(secure_test)
+  tpp_firmware_test(crypto_test)
+  target_link_libraries(firmware_crypto_test PRIVATE tpp_firmware_mbedtls)
 endif()
 
 add_subdirectory(arduino)  # hw/arduino over a fake Arduino core

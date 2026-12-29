@@ -25,14 +25,14 @@ enum class ClaimResult : std::uint8_t {
             ///< claim tries it again. A broken store does not stop the board.
   Already,  ///< The device has an owner already; nothing changed.
   Foreign,  ///< Refused: the device has an owner, in a record of a newer firmware that this one cannot read. Nothing changed.
-  NotClean,  ///< Refused: the store has settings of an earlier owner and does not erase them. The device has no owner.
+  NotClean,  ///< Refused: the store has settings or remembered values of an earlier owner and does not erase them. The device has no owner.
 };
 
 /// The claim of the device: the owner flag in the store, and the button that gives it up. Give it to the runner with Runner::claim_by before start().
 /// A flag that is damaged counts as "no owner": the device starts Unclaimed and the store counts the failure.
 /// A flag that cannot be read says nothing: the device starts Unclaimed too, reads it again by itself (look), and goes on as its owner's device when there is one. Until then the
 /// button does nothing. A flag of a newer firmware is an owner (locked): the device stays Unclaimed, no claim is taken, and the held button is the way out.
-/// A claim always starts clean: what an earlier owner left in the settings is erased before the flag is written, and until the flag is in the store the settings
+/// A claim always starts clean: what an earlier owner left in the settings and the remembered values is erased before the flag is written, and until the flag is in the store the settings
 /// give their defaults and take no change. So no new owner gets the values of another one, whatever fails and whenever the power goes.
 class Claim final : public ClaimGate {
  public:
@@ -41,7 +41,7 @@ class Claim final : public ClaimGate {
   constexpr Claim(Store& store, Button& button, std::uint32_t hold_ms = kClaimHoldMs)
       : store_(store), button_(button), default_hold_(HoldValid(hold_ms) ? hold_ms : kClaimHoldMs) {}
 
-  /// A host claims the device. The flag is read again first: a device that turns out to have an owner keeps it (Already). Then the settings and the hold time are erased,
+  /// A host claims the device. The flag is read again first: a device that turns out to have an owner keeps it (Already). Then the settings, the hold time and the remembered values are erased,
   /// and then the flag is written. It is in the store before this returns Claimed, so a power loss later cannot lose it.
   ClaimResult claim();
   /// The hold time now, in milliseconds: the stored setting, or the default when there is none or it is out of range. The store is read once, so a value that is damaged
@@ -63,14 +63,19 @@ class Claim final : public ClaimGate {
   /// hook(false) when the settings in the store count from now on, and what was known of them does not.
   void on_wipe(const Hook<bool>& hook) { wiped_ = hook; }
 
+  /// Calls hook when the remembered values changed owner (Remembered::follow): with true when those in the store count from now on, and with false when they do not. The
+  /// generated base sets it when the product has the message Remembered.
+  void on_remembered(const Hook<bool>& hook) { remembered_ = hook; }
+
   bool claimed() override;                              ///< True when the device has an owner; the store is read once.
   std::uint64_t look(std::uint64_t now) override;       ///< Reads a flag again that could not be read, after kOwnerLookMs and then ever more rarely. It counts no further failure.
   bool locked() const override { return owner_ == Found::Newer && !claimed_; }  ///< True when a newer firmware wrote the flag.
   Button& button() override { return button_; }         ///< The button.
   void pressed(bool down, std::uint64_t now) override;  ///< Starts or ends a hold.
   std::uint64_t due() const override { return due_; }   ///< When the hold ends.
-  /// The factory reset: erases the settings with their secrets, then the hold time, then the flag. In this order a power loss leaves an owned device with default settings, and
-  /// never a device with no owner and the secrets of the last one. False when the store refused: the device keeps its owner. The keys of an application (kFirstAppKey) stay.
+  /// The factory reset: erases the settings with their secrets, then every remembered value (keys 1000 to 1999, also of fields that this firmware has no more), then the hold
+  /// time, then the flag. In this order a power loss leaves an owned device with default settings, and
+  /// never a device with no owner and the secrets of the last one. False when the store refused: the device keeps its owner. The other keys of an application (kFirstAppKey) stay.
   bool give_up() override;
 
  private:
@@ -78,6 +83,8 @@ class Claim final : public ClaimGate {
   static constexpr bool HoldValid(std::uint32_t ms) { return ms >= kClaimHoldMinMs && ms <= kClaimHoldMaxMs; }
   /// Reads the flag into owner_: Value when it says that the device has an owner.
   Found read_flag();
+  /// Erases what an earlier owner left. Nothing when it is gone, Value when something stays, Failed when the store cannot say.
+  Found clean();
   /// The flag is in the store: the settings there count from now on.
   void keep();
   Store& store_;                   ///< Where the flag is.
@@ -85,6 +92,7 @@ class Claim final : public ClaimGate {
   std::uint32_t default_hold_;     ///< The hold time of the build.
   std::uint64_t due_ = UINT64_MAX;  ///< When the hold ends.
   Hook<bool> wiped_;               ///< Who hears what became of the settings.
+  Hook<bool> remembered_;          ///< Who hears what became of the remembered values.
   std::uint32_t hold_ = 0;         ///< The hold time as the store had it.
   Found hold_found_ = Found::Nothing;  ///< What the store had for it.
   bool hold_read_ = false;         ///< The store was asked for it.

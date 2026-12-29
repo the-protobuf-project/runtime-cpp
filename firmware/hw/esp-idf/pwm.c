@@ -1,6 +1,6 @@
 /**
  * @file pwm.c
- * tpp_hw_pwm_setup, tpp_hw_pwm_write and tpp_hw_pwm_stop for the ESP32-S3 over the LEDC driver of ESP-IDF 6.1 (esp_driver_ledc, driver/ledc.h). Compiled, never run on a board.
+ * tpp_hw_pwm_setup, tpp_hw_pwm_write and tpp_hw_pwm_stop for the ESP32-S3 over the LEDC driver of ESP-IDF 6.1 (esp_driver_ledc, driver/ledc.h). Ran on a board with examples/parts; no measurement at the pin is recorded.
  *
  * Each PWM pin has a timer and a channel of its own (slot i is timer i and channel i), so every pin may have its own frequency: kSlots pins at most, the chip has four
  * timers. The timers share one clock, which is fixed here, and the resolution (10 to 13 bits) follows from the frequency: pwm_math.h has the reasons. The duty runs from 0 to

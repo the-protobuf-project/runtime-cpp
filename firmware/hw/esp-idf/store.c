@@ -165,3 +165,36 @@ int32_t tpp_hw_store_erase(uint32_t key) {
   nvs_close(handle);
   return err == ESP_ERR_NVS_NOT_FOUND ? TPP_LINK_OK : map_error(err);
 }
+
+/** The number N of a name "kN"; 0 for any other name. */
+static uint32_t read_name(const char *name) {
+  uint32_t key = 0u;
+  size_t at = 1u;
+  for (; name[0] == 'k' && name[at] >= '0' && name[at] <= '9' && key <= TPP_HW_STORE_KEY_MAX; ++at) {
+    key = key * 10u + (uint32_t)(name[at] - '0');
+  }
+  return name[0] == 'k' && name[at] == '\0' ? key : 0u;
+}
+
+/** tpp_hw_store_next on NVS, which lists its names in no order (and takes a few bytes of heap for the time of the list). */
+int32_t tpp_hw_store_next(uint32_t first, uint32_t last, uint32_t *key) {
+  nvs_handle_t handle;
+  nvs_iterator_t it = NULL;
+  uint32_t best = 0u;
+  if (key == NULL || first == 0u || first > last || last > TPP_HW_STORE_KEY_MAX) {
+    return TPP_LINK_E_INVALID_ARGUMENT;
+  }
+  esp_err_t err = open_store(NVS_READONLY, &handle);
+  if (err != ESP_OK) {
+    return map_error(err);
+  }
+  for (err = nvs_entry_find_in_handle(handle, NVS_TYPE_BLOB, &it); err == ESP_OK; err = nvs_entry_next(&it)) {
+    nvs_entry_info_t info;
+    const uint32_t found = nvs_entry_info(it, &info) == ESP_OK ? read_name(info.key) : 0u;
+    best = found >= first && found <= last && (best == 0u || found < best) ? found : best;
+  }
+  nvs_release_iterator(it);
+  nvs_close(handle);
+  *key = best != 0u ? best : *key;
+  return err == ESP_ERR_NVS_NOT_FOUND && best != 0u ? TPP_LINK_OK : map_error(err);
+}

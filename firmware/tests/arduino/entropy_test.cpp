@@ -25,7 +25,7 @@ void tpp_board_entropy_disable(void) {
 }
 
 // One test, in the order of a start: the state is that of the chip and cannot be put back.
-TEST(Entropy, TheAdcFeedsUntilTheRadioStartsAndNeverAgain) {
+TEST(Entropy, TheAdcFeedsUntilTheRadioStartsAndAgainOnlyWhenTheRadioFailed) {
   tpp_idf_entropy_pause();
   tpp_idf_entropy_resume();
   EXPECT_FALSE(g_on);  // a reading before the start (or with TPP_FW_ENTROPY_ADC off) turns nothing on
@@ -45,4 +45,13 @@ TEST(Entropy, TheAdcFeedsUntilTheRadioStartsAndNeverAgain) {
   tpp_hw_radio_starts();
   EXPECT_FALSE(g_on);
   EXPECT_EQ(g_calls.find('+', 3), std::string::npos) << g_calls;  // the first three are start, pause and resume
+  tpp_hw_radio_failed();  // the radio did not start: the USB socket needs a nonce now
+  EXPECT_TRUE(g_on);
+  g_calls.clear();
+  tpp_hw_radio_failed();
+  EXPECT_EQ(g_calls, "");  // no radio is announced: nothing changes
+  tpp_idf_entropy_pause();
+  EXPECT_FALSE(g_on);
+  tpp_idf_entropy_resume();
+  EXPECT_TRUE(g_on);
 }

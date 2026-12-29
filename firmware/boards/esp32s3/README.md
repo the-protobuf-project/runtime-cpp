@@ -3,7 +3,7 @@
 **The firmware library for the ESP32-S3 with ESP-IDF: one component, `tpp_firmware`, the ESP-IDF implementation of `tpp/hw.h`, and the pin table of the board.**
 
 > **Status: draft.** Compiled and linked against ESP-IDF 6.1.0 for the ESP32-S3 (an image of the library, Link's serial driver and a small program that calls every `tpp_hw_*`
-> function once). It has **never run on a board**: every statement about what the chip does is read from the headers and sources of ESP-IDF, or taken from the design notes,
+> function once). Parts of it have run on one board ([the list](../../README.md#what-ran-on-a-board)). The questions at the end are still open: every statement about what the chip does is read from the headers and sources of ESP-IDF, or taken from the design notes,
 > and is marked so. The list of what only a board can tell is at the end.
 
 ## What is here
@@ -59,7 +59,7 @@ No `sdkconfig` setting is needed for the hw implementation: it uses no task watc
 | `pwm_setup`, `pwm_write` | LEDC, one timer and one channel for each pin | Every timer runs from the APB clock, because the chip has one clock for all of them. 10 Hz to 40 kHz with 10 to 13 bits (`pwm_math.h`). |
 | `retained` | a `RTC_NOINIT_ATTR` array | 512 bytes of RTC memory, 8-aligned, never cleared by startup (`retained.c`). |
 
-## To try on a board (nothing below is known yet)
+## To try on a board (nothing below was measured yet)
 
 - **pin_setup:** a scope on an output that starts high and one that starts low, from reset to the first level: the glitch at power-up and at a restart; GPIO with function JTAG or UART at reset (39 to 44).
 - **pin_watch:** the post is called on each edge, at the level the pin has; bounce; an edge while a flash write holds the interrupt off; a replace and a stop while the pin toggles on the other core.

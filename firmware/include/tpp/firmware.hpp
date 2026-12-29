@@ -8,7 +8,10 @@
 #include "tpp/firmware/app.hpp"
 #include "tpp/firmware/dimmer.hpp"
 #include "tpp/firmware/fade.hpp"
+#include "tpp/firmware/kept.hpp"
+#include "tpp/firmware/remembered.hpp"
 #include "tpp/firmware/rgb_led.hpp"
 #include "tpp/firmware/runner.hpp"
+#include "tpp/firmware/transport.hpp"
 
 #endif  // TPP_FIRMWARE_HPP_

@@ -84,6 +84,22 @@ esp_err_t nvs_set_blob(nvs_handle_t handle, const char *key, const void *value, 
 esp_err_t nvs_erase_key(nvs_handle_t handle, const char *key);
 /** Makes the changes last. */
 esp_err_t nvs_commit(nvs_handle_t handle);
+/** The type of an entry. */
+typedef enum { NVS_TYPE_BLOB = 0x42 } nvs_type_t;
+/** A place in the list of the entries. */
+typedef struct nvs_opaque_iterator_t *nvs_iterator_t;
+/** What the list says of an entry, with the field that store.c reads. */
+typedef struct {
+  char key[16]; /**< Its name. */
+} nvs_entry_info_t;
+/** The first entry of this type. */
+esp_err_t nvs_entry_find_in_handle(nvs_handle_t handle, nvs_type_t type, nvs_iterator_t *it);
+/** The next one. */
+esp_err_t nvs_entry_next(nvs_iterator_t *it);
+/** What it is. */
+esp_err_t nvs_entry_info(const nvs_iterator_t it, nvs_entry_info_t *info);
+/** Ends the list. */
+void nvs_release_iterator(nvs_iterator_t it);
 /** Says how full the store is. */
 esp_err_t nvs_get_stats(const char *part, nvs_stats_t *stats);
 

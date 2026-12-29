@@ -5,6 +5,8 @@
 
 namespace tpp::fw {
 
+static_assert(Holds::kMax >= Runner::kMaxParts, "every part must have its hold time");
+
 Runner::Runner(const RunnerOptions& options) : opt_(options) {
   signal_ok_ = tpp_os_signal_init(&signal_) == TPP_LINK_OK;
   queue_ok_ = tpp_link_handover_init(&queue_, queue_mem_, sizeof queue_mem_, kPostSlots, sizeof(Record)) == TPP_LINK_OK;
@@ -114,12 +116,14 @@ std::uint64_t Runner::run_due(std::uint64_t now) {
   take_records();
   feed();
   service_deadlines(now);
+  (void)holds_.serve({parts_, nparts_}, now);  // before the application runs: what it does next cannot stretch a hold time that is over
   if (app_runs()) alarms_.run(now);
   if (listener_ != nullptr) listener_->round(now);
   feed();
   std::uint64_t next = conn_.pump(now);
   next = std::min(next, service_ping(now));
   next = std::min(next, service_claim(now));
+  if (!restarting_) next = std::min(next, holds_.serve({parts_, nparts_}, now));  // what an alarm or a handler wrote in this round
   if (wd && tpp_hw_watchdog_start(0) == TPP_LINK_E_UNSUPPORTED) wd_stuck_ = true;  // it cannot be stopped: never wait long
   next = std::min({next, app_runs() ? alarms_.next() : UINT64_MAX, next_deadline()});
   if (listener_ != nullptr) next = std::min(next, listener_->next());

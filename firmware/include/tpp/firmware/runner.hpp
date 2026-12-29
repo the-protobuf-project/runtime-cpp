@@ -14,6 +14,7 @@
 #include "link/platforms/os/os.h"
 #include "tpp/firmware/alarms.hpp"
 #include "tpp/firmware/claim_gate.hpp"
+#include "tpp/firmware/holds.hpp"
 #include "tpp/firmware/hook.hpp"
 #include "tpp/firmware/life.hpp"
 #include "tpp/firmware/listener.hpp"
@@ -159,10 +160,11 @@ class Runner {
   RunnerOptions opt_;                       ///< The times.
   std::span<const Wire> wiring_;            ///< The wiring table.
   Part* parts_[kMaxParts]{};                ///< The parts to start.
-  std::size_t nparts_ = 0;                  ///< How many.
+  std::size_t nparts_ = 0;                  ///< How many parts.
   ButtonWatch watches_[kMaxWatches];        ///< The watched buttons.
   std::size_t nwatches_ = 0;                ///< How many.
   AlarmTable alarms_;                       ///< The alarms.
+  Holds holds_;                             ///< The hold times of the outputs (max_hold_ms): no alarm.
   LifeMachine life_;                        ///< The life of the device.
   CrashLoop crash_;                         ///< The crash loop rule over the retained block.
   BootInfo boot_info_;                      ///< What Boot learned.
@@ -174,13 +176,12 @@ class Runner {
   RunnerListener* listener_ = nullptr;      ///< The service of the library that listens, or null.
   tpp_link_handover queue_{};               ///< The queue of posted records: many producers, this task the consumer.
   alignas(8) unsigned char queue_mem_[kPostSlots * 32]{};  ///< Its memory (32 bytes a slot is more than the queue needs).
-  bool queue_ok_ = false;                   ///< The queue was made.
   std::atomic<std::uint64_t> posted_{0};    ///< Records put.
   std::uint64_t taken_ = 0;                 ///< Records taken.
   std::atomic<std::uint32_t> dropped_{0};   ///< Records a full queue dropped.
   std::uint32_t drops_seen_ = 0;            ///< The drops after which the buttons were looked at.
   tpp_os_signal signal_{};                  ///< What run() sleeps on when the transport has no wait.
-  bool signal_ok_ = false;                  ///< The signal was made.
+  bool signal_ok_ = false, queue_ok_ = false;  ///< The signal, and the queue, was made.
   std::atomic<bool> stop_{false};           ///< True asks run() to end.
   std::atomic<std::uint64_t> rounds_{0};    ///< Rounds done.
   std::uint64_t now_ = 0;                   ///< The time of the last round.
@@ -190,8 +191,7 @@ class Runner {
   std::uint64_t ping_at_ = UINT64_MAX;      ///< When the next PING is due (only while an output is away from safe).
   std::uint64_t retry_at_ = UINT64_MAX;     ///< When Safe tries one restart.
   bool booted_ = false, restarting_ = false;  ///< boot() ran; restart() was called: nothing runs any more.
-  bool posts_expected_ = false;             ///< Records may come from outside.
-  bool wd_stuck_ = false;                   ///< The watchdog cannot be stopped: waits are cut short.
+  bool posts_expected_ = false, wd_stuck_ = false;  ///< Records may come from outside; the watchdog cannot be stopped, so waits are cut short.
   bool ping_busy_ = false, check_peer_ = false;  ///< A PING is in flight; PING whenever a session is open.
 };
 
