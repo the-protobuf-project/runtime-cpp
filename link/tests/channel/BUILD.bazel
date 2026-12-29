@@ -14,7 +14,7 @@ package(default_visibility = ["//visibility:private"])
             name + ".cc",
             "fake_messages.cc",
             "fake_messages.h",
-        ],
+        ] + (["timer_rig.h"] if name == "timer_test" else []),
         deps = [
             "//link",
             "//link:data",

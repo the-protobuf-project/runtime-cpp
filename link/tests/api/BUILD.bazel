@@ -63,7 +63,10 @@ tpp_cc_test(
 
 tpp_cc_test(
     name = "entry_test",
-    srcs = ["entry_test.cc"],
+    srcs = [
+        "entry_rig.h",
+        "entry_test.cc",
+    ],
     deps = [
         "//link",
         "//link:state",

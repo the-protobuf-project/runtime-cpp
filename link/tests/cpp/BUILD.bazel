@@ -12,8 +12,10 @@ cc_library(
     name = "rig",
     testonly = True,
     hdrs = [
+        "rig/call_cancel_rig.hpp",
         "rig/example_support.hpp",
         "rig/rig.hpp",
+        "rig/security_rig.hpp",
         "rig/stream_end_rig.hpp",
         "rig/stream_ready_rig.hpp",
         "rig/stream_rig.hpp",

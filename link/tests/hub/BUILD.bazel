@@ -9,7 +9,10 @@ package(default_visibility = ["//visibility:private"])
 cc_library(
     name = "rig",
     testonly = True,
-    hdrs = ["rig.h"],
+    hdrs = [
+        "rig.h",
+        "wire_rig.h",
+    ],
     deps = [
         "//link/hub",
         "@googletest//:gtest",

@@ -4,24 +4,12 @@
 #include <string>
 
 #include "gtest/gtest.h"
+#include "link/tests/calls/caller_rig.h"
 #include "link/tests/calls/rig.h"
 #include "tpp/link/core/state.h"
 
 namespace tpp_test {
 namespace {
-
-const Bytes kBody = {0x08, 0xD0, 0x0F};
-
-// A final ACK of channel ch with status and seq (both below 16 and 256).
-std::string Ack(std::uint32_t ch, std::uint32_t status, std::uint32_t seq) {
-  static const char* d = "0123456789ABCDEF";
-  std::string s = "20";
-  s += d[ch];
-  s += d[status];
-  s += d[(seq >> 4) & 15U];
-  s += d[seq & 15U];
-  return s;
-}
 
 TEST(Caller, NumbersCountUpSkipZeroAndEveryOpenId) {
   CallRig r;

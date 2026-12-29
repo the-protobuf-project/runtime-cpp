@@ -4,69 +4,12 @@
 #include <algorithm>
 #include <cstring>
 
-#include "provider.h"
 #include "link/tests/cpp/rig/rig.hpp"
+#include "link/tests/cpp/rig/security_rig.hpp"
+#include "provider.h"
 
 namespace tpp_test {
 namespace {
-
-constexpr Limits kSec{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .secure = true};
-constexpr Limits kPlain{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4};
-constexpr Topic<Blob> kNews{.id = 32, .channel = 1, .acknowledged = true};
-
-struct Keys {  // the key lookup of one side: key_id 1 only
-  std::uint8_t key[32];
-  bool has = true;
-};
-
-std::int32_t KeyFor(void* user, std::uint32_t id, std::uint8_t out[32]) {
-  const Keys& k = *static_cast<const Keys*>(user);
-  if (id != 1 || !k.has) return TPP_LINK_E_NOT_FOUND;
-  std::memcpy(out, k.key, 32);
-  return TPP_LINK_OK;
-}
-
-bool g_seal_fails = false;  // the failing library of the loss test
-std::int32_t Seal(void*, const std::uint8_t* k, const std::uint8_t* n, const std::uint8_t* ad, std::uint32_t al, const std::uint8_t* in, std::uint32_t l, std::uint8_t* o) {
-  return g_seal_fails ? TPP_LINK_CRYPTO_E_FAIL : tpp_test_crypto()->seal(nullptr, k, n, ad, al, in, l, o);
-}
-
-/// A protected Config: the host provider, the keys of this side and key_id 1.
-Config Secured(Keys& keys, const tpp_link_crypto* crypto = tpp_test_crypto()) {
-  Config c = MakeConfig();
-  c.security = {.crypto = crypto, .key_for = &KeyFor, .user = &keys, .key_id = 1};
-  return c;
-}
-
-Keys MakeKeys(std::uint8_t seed) {
-  Keys k{};
-  for (std::uint8_t i = 0; i < 32; ++i) k.key[i] = static_cast<std::uint8_t>(seed + 3 * i);
-  return k;
-}
-
-/// The packets that a protected side may send plain (spec.md section 3.7): HELLOs, SECURE messages and the ACKs of channel 0. Counts the others that are not SEALED.
-int Leaks(const std::vector<std::vector<std::uint8_t>>& log) {
-  int n = 0;
-  for (const auto& u : log) {
-    const int type = (u[0] >> 4) & 3;
-    const bool plain_ok = type == 0 || (type == 1 && u[1] == 0x03) || (type == 2 && (u[1] >> 4) == 0);
-    n += (u[0] == 0x30 || plain_ok) ? 0 : 1;
-  }
-  return n;
-}
-
-struct Seen {
-  std::vector<Event> ev;
-  int count(Ev c, std::int32_t arg = -1) const {
-    return static_cast<int>(std::count_if(ev.begin(), ev.end(), [&](const Event& e) { return e.code == c && (arg < 0 || e.arg == arg); }));
-  }
-};
-
-template <class P>
-void Watch(P& p, Seen& a, Seen& b) {
-  p.a.on_event([&a](const Event& e) { a.ev.push_back(e); });
-  p.b.on_event([&b](const Event& e) { b.ev.push_back(e); });
-}
 
 TEST(Security, TwoProtectedLinksOpenAndNothingAppliesTravelsPlain) {
   Keys ka = MakeKeys(1), kb = ka;

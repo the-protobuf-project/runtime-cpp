@@ -4,16 +4,11 @@
 
 #include "gtest/gtest.h"
 #include "link/tests/channel/fake_messages.h"
+#include "link/tests/channel/timer_rig.h"
 #include "link/tests/setup/rig.h"
 
 namespace tpp_test {
 namespace {
-// 20 payload bytes: two fragments at 20-byte packets, the first with 14 of them.
-Bytes Twenty() {
-  Bytes b;
-  for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);
-  return b;
-}
 
 TEST(Timer, ProgressAckModeBacksOffFrom400msToTheCapAndLosesTheSessionAfterFiveRetries) {
   ResetApp();

@@ -3,27 +3,12 @@
  * moved-from handle, and detach. @ingroup link_tests */
 #include <utility>
 
+#include "link/tests/cpp/rig/call_cancel_rig.hpp"
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/cpp/rig/thermo_codec.hpp"
 
 namespace tpp_test {
 namespace {
-
-constexpr Method<Interval, Interval> kSet{.id = 33, .channel = 2};
-
-/// What the test saw.
-struct Seen {
-  std::vector<Outcome<Interval>> outcomes;  ///< Every end of a call.
-  std::vector<Event> events;                ///< Every event.
-  std::vector<Reply<Interval>> kept;        ///< Replies the handler kept for later.
-};
-
-/// Records an end of a call.
-struct Hooks {
-  Seen* s;  ///< The record.
-  /// Records an end of a call.
-  void operator()(const Outcome<Interval>& o) const { s->outcomes.push_back(o); }
-};
 
 TEST(Call, AnExplicitCancelRunsTheDoneCallbackWithCancelledAndTheCalleeIsTold) {
   Pair<> p;
