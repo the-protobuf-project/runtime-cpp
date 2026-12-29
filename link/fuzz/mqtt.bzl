@@ -9,8 +9,8 @@ def mqtt_fuzz():
     cc_library(
         name = "mqtt_checks",
         testonly = True,
-        srcs = ["mqtt_check.cc", "mqtt_seeds.cc"],
-        hdrs = ["mqtt_check.h"],
+        srcs = ["mqtt/mqtt_check.cc", "mqtt/mqtt_seeds.cc"],
+        hdrs = ["mqtt/mqtt_check.h"],
         cxxopts = CXX_OPTS,
         deps = [
             ":checks",
@@ -21,7 +21,7 @@ def mqtt_fuzz():
     tpp_fuzz_test(
         name = "mqtt_fuzz",
         testonly = True,
-        srcs = ["mqtt_fuzz.cc"],
+        srcs = ["mqtt/mqtt_fuzz.cc"],
         corpus = native.glob(["corpus/mqtt/*.bin"]),
         tags = ["fuzz", "manual"],
         deps = [":mqtt_checks"],
@@ -29,14 +29,14 @@ def mqtt_fuzz():
     cc_binary(
         name = "mqtt_driver",
         testonly = True,
-        srcs = ["mqtt_driver.cc", "mqtt_fuzz.cc"],
+        srcs = ["mqtt/mqtt_driver.cc", "mqtt/mqtt_fuzz.cc"],
         cxxopts = CXX_OPTS,
         deps = [":mqtt_checks"],
     )
     cc_test(
         name = "mqtt_driver_test",
         size = "small",
-        srcs = ["mqtt_driver.cc", "mqtt_fuzz.cc"],
+        srcs = ["mqtt/mqtt_driver.cc", "mqtt/mqtt_fuzz.cc"],
         args = ["--corpus=link/fuzz/corpus/mqtt", "--seed=1", "--iterations=20000"],
         cxxopts = CXX_OPTS,
         data = native.glob(["corpus/mqtt/*.bin"]),

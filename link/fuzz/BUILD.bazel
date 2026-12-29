@@ -2,7 +2,7 @@
 
 Each target has two forms. The cc_fuzz_test targets (packet_fuzz, stream_fuzz, reassembly_fuzz and their _run launchers) are
 for CI: tagged manual, so //... never builds them; they need libFuzzer: bazelisk run --config=fuzz //link/fuzz:reassembly_fuzz_run.
-The standalone drivers (*_driver) need only the host compiler; they are a weaker substitute for libFuzzer (see driver.cc), and
+The standalone drivers (*_driver) need only the host compiler; they are a weaker substitute for libFuzzer (see common/driver.cc), and
 the *_driver_test targets run each for a few seconds as ordinary tests, also under --config=asan and ubsan.
 """
 
@@ -18,17 +18,17 @@ tpp_cc_library(
     name = "checks",
     testonly = True,
     srcs = [
-        "cobs_check.cc",
-        "fuzz_util.cc",
-        "packet_build_check.cc",
-        "packet_head_check.cc",
-        "packet_parse_check.cc",
-        "stream_check.cc",
+        "common/fuzz_util.cc",
+        "packet/packet_build_check.cc",
+        "packet/packet_head_check.cc",
+        "packet/packet_parse_check.cc",
+        "stream/cobs_check.cc",
+        "stream/stream_check.cc",
     ],
     hdrs = [
-        "fuzz_util.h",
-        "packet_check.h",
-        "stream_check.h",
+        "common/fuzz_util.h",
+        "packet/packet_check.h",
+        "stream/stream_check.h",
     ],
     deps = [
         "//link:frame",
@@ -41,12 +41,12 @@ tpp_cc_library(
     name = "inputs",
     testonly = True,
     srcs = [
-        "examples.cc",
-        "inputs.cc",
+        "common/examples.cc",
+        "common/inputs.cc",
     ],
     hdrs = [
-        "examples.h",
-        "inputs.h",
+        "common/examples.h",
+        "common/inputs.h",
     ],
     deps = [
         ":checks",
@@ -59,12 +59,12 @@ tpp_cc_library(
     name = "reassembly_wire",
     testonly = True,
     srcs = [
-        "reassembly_seeds.cc",
-        "reassembly_wire.cc",
+        "reassembly/reassembly_seeds.cc",
+        "reassembly/reassembly_wire.cc",
     ],
     hdrs = [
-        "reassembly_seeds.h",
-        "reassembly_wire.h",
+        "reassembly/reassembly_seeds.h",
+        "reassembly/reassembly_wire.h",
     ],
     deps = [":checks"],
 )
@@ -87,7 +87,7 @@ tpp_cc_library(
 tpp_fuzz_test(
     name = "packet_fuzz",
     testonly = True,
-    srcs = ["packet_fuzz.cc"],
+    srcs = ["packet/packet_fuzz.cc"],
     corpus = glob(["corpus/packet/*.bin"]),
     tags = [
         "fuzz",
@@ -99,7 +99,7 @@ tpp_fuzz_test(
 tpp_fuzz_test(
     name = "stream_fuzz",
     testonly = True,
-    srcs = ["stream_fuzz.cc"],
+    srcs = ["stream/stream_fuzz.cc"],
     corpus = glob(["corpus/stream/*.bin"]),
     tags = [
         "fuzz",
@@ -111,7 +111,7 @@ tpp_fuzz_test(
 tpp_fuzz_test(
     name = "reassembly_fuzz",
     testonly = True,
-    srcs = ["reassembly_fuzz.cc"],
+    srcs = ["reassembly/reassembly_fuzz.cc"],
     corpus = glob(["corpus/reassembly/*.bin"]),
     tags = [
         "fuzz",
@@ -123,14 +123,14 @@ tpp_fuzz_test(
 # --- Host: the standalone drivers (no libFuzzer), and their tests: see drivers.bzl.
 fuzz_driver(
     name = "packet",
-    fuzz_src = "packet_fuzz.cc",
+    fuzz_src = "packet/packet_fuzz.cc",
     deps = [":inputs"],
 )
 
 fuzz_driver(
     name = "stream",
     define = "TPP_FUZZ_STREAM=1",
-    fuzz_src = "stream_fuzz.cc",
+    fuzz_src = "stream/stream_fuzz.cc",
     needs = ["stream"],
     deps = [":inputs"],
 )
@@ -138,7 +138,7 @@ fuzz_driver(
 fuzz_driver(
     name = "reassembly",
     define = "TPP_FUZZ_REASSEMBLY=1",
-    fuzz_src = "reassembly_fuzz.cc",
+    fuzz_src = "reassembly/reassembly_fuzz.cc",
     needs = ["stream"],
     deps = [
         ":inputs",
