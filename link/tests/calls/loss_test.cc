@@ -91,6 +91,7 @@ struct Attempts {
   int publish_results = 0;
 };
 
+/// From inside the result callback of the lost call, tries a call, a publish and a stream, keeping what each answered.
 void TryFromACallback(CallRig& r, Attempts* t) {
   r.in_result = [&r, t](CallRig&, const tpp_link_result&) {
     std::uint32_t id = 0;
@@ -101,6 +102,7 @@ void TryFromACallback(CallRig& r, Attempts* t) {
   };
 }
 
+/// Every attempt made after the loss was refused with NotOpen, and the link is in state_after_loss.
 void ExpectNothingWasAccepted(CallRig& r, const Attempts& t, std::uint32_t state_after_loss) {
   EXPECT_EQ(t.call, TPP_LINK_E_NOT_OPEN);
   EXPECT_EQ(t.publish, TPP_LINK_E_NOT_OPEN);

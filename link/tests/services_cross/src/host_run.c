@@ -43,6 +43,7 @@ static void on_event(void *user, const tpp_link_event *e) {
     if (e->code == TPP_LINK_EV_OPEN) g_opened = 1;
 }
 
+/** Reads a port number from word; 0 when it is not one. */
 static int port_of(const char *word, uint32_t *port) {
     char *end = NULL;
     unsigned long v = strtoul(word, &end, 10);
@@ -74,6 +75,7 @@ static void turn(uint64_t *next_ms) {
     } while (poll_due(tpp_os_now_ms()) && tpp_link_hub_poll(&g_hub, tpp_os_now_ms()) != 0);
 }
 
+/** Opens the host's link on UDP from local to peer, with the table of the case; 0 when it opened. */
 static int setup(const host_run_case *c, uint32_t local, uint32_t peer) {
     tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .max_packet = UNIT, .mtu = UNIT, .channels = c->channels, .max_message = c->max_message,
                            .rx_slots = 2, .tx_slots = 2, .max_calls = 4};

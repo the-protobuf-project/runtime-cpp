@@ -16,8 +16,10 @@
 #define HISTORY_CELLS 16u
 #define VALUE 100u
 
+/** The number of NVS keys of a log: HISTORY_CELLS or JOURNAL_CELLS. */
 static uint32_t cells(uint32_t log) { return log == TPP_UPDATES_LOG_HISTORY ? HISTORY_CELLS : JOURNAL_CELLS; }
 
+/** The NVS key of sequence number q of a log: "h" or "j" and the place in its ring, such as "h07". */
 static void key(char out[8], uint32_t log, uint32_t q) { (void)snprintf(out, 8, "%c%02u", log == TPP_UPDATES_LOG_HISTORY ? 'h' : 'j', (unsigned)(q % cells(log))); }
 
 /* The value of the cell with sequence q: 0 when it holds that cell, NOT_FOUND when it does not (empty, or a newer or older one), IO on an error. */
@@ -52,6 +54,7 @@ static int32_t scan(tpp_updates_esp *e, uint32_t log) {
     return TPP_UPDATES_OK;
 }
 
+/** Store append: writes cell as the next entry of a log and commits it, over the oldest when the ring is full. */
 static int32_t t_append(void *u, uint32_t log, const uint8_t cell[96]) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     uint8_t v[VALUE];
@@ -66,6 +69,7 @@ static int32_t t_append(void *u, uint32_t log, const uint8_t cell[96]) {
     return TPP_UPDATES_OK;
 }
 
+/** Store read: the entry index places back from the newest (0 is the newest); NotFound past the oldest. */
 static int32_t t_read(void *u, uint32_t log, uint32_t index, uint8_t cell[96]) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     uint8_t v[VALUE];
@@ -77,11 +81,13 @@ static int32_t t_read(void *u, uint32_t log, uint32_t index, uint8_t cell[96]) {
     return rc;
 }
 
+/** Store blob write: keeps the manifest blob of the core under the key "manifest", committed. */
 static int32_t t_blob_w(void *u, const uint8_t *blob, uint32_t len) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     return nvs_set_blob(e->nvs, "manifest", blob, len) == ESP_OK && nvs_commit(e->nvs) == ESP_OK ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
+/** Store blob read: the manifest blob; NotFound when none was written. */
 static int32_t t_blob_r(void *u, uint8_t *out, uint32_t cap, uint32_t *len) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     size_t n = cap;

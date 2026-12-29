@@ -9,11 +9,13 @@
 
 static scen S;
 
+/** Steps the core until it has nothing to do and both credits are back. */
 static void drain(void) {
     for (uint32_t i = 0u; i < 100000u && !S.d.cut.dead; i++)
         if (!scen_step(&S) && tpp_updates_credit(S.u) == 2u) break;
 }
 
+/** Repeated calls (offer, put, apply, confirm) get the same answer and change nothing in the flash. */
 static void repeats(void) {
     tpp_updates_reply a, b;
     tpp_updates_status st;
@@ -67,6 +69,7 @@ static void repeats(void) {
     scen_free(&S);
 }
 
+/** A bad signature, a wrong product and the other refusals each have their reason, and leave a record in the history. */
 static void refusals(void) {
     tpp_updates_reply r;
     tpp_updates_record h;
@@ -91,6 +94,7 @@ static void refusals(void) {
     scen_free(&S);
 }
 
+/** A platform without trial refuses an offer that needs one. */
 static void no_trial(void) {
     tpp_updates_reply r;
     CHECK(run_setup(&S, &kRuns[0], FAKE_BOOT_NOTRIAL, 1024u) == 0);

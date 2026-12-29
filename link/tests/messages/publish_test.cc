@@ -22,6 +22,7 @@ std::string Ack(std::uint32_t status, std::uint32_t seq) {
   return s;
 }
 
+/// The arguments of a publish of payload, with this message id, channel and flags.
 tpp_link_publish_args Args(const Bytes& payload, std::uint32_t id = 32, std::uint32_t channel = 1, std::uint32_t flags = 0) {
   tpp_link_publish_args a = {};
   a.struct_size = sizeof(a);

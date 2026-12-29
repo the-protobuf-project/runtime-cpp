@@ -48,10 +48,12 @@ static void fail_told(tpp_link_mqtt_net *net, uint32_t wire, uint32_t told, int 
     retry(net, now);
 }
 
+/** Fails the connection with reason, which is also the reason told to the links; say sends DISCONNECT to the broker first. */
 static void fail(tpp_link_mqtt_net *net, uint32_t reason, int say, uint64_t now) {
     fail_told(net, reason, reason, say, now);
 }
 
+/** Stops for good: sends DISCONNECT, takes every link down and keeps reason as the reason of the stop. */
 static void stop(tpp_link_mqtt_net *net, uint32_t reason) {
     const tpp_mqtt_ops *p = net->port;
     p->disconnect(p->user, 0u);
@@ -73,6 +75,7 @@ int32_t tpp_link_mqtt_net_link_up(tpp_link_mqtt_net *net, tpp_link_mqtt_link *li
     return TPP_LINK_OK;
 }
 
+/** The session with the broker is up: counts it, resets the reconnect wait, and brings each link up (a device whose link cannot come up fails the connection). */
 static void go_up(tpp_link_mqtt_net *net, uint64_t now) {
     net->state = TPP_MQTT_NET_UP;
     net->stats.connects++;
@@ -113,6 +116,7 @@ static void on_connack(tpp_link_mqtt_net *net, const tpp_mqtt_connack *c, uint64
     net->state = TPP_MQTT_NET_SUBSCRIBING;
 }
 
+/** Handles one event of the MQTT port: CONNACK, SUBACK, PUBLISH, PUBACK, DISCONNECT or a lost connection. */
 static void on_event(tpp_link_mqtt_net *net, const tpp_mqtt_event *ev, uint64_t now) {
     const uint32_t total = net->device || net->no_list ? 1u : net->n_devices;
     uint32_t r;

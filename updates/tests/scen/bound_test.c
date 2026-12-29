@@ -13,6 +13,7 @@
 static scen S;
 static const run_def kPlain = {"bound", 4096u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u};
 
+/** A boot loader that loses the trial mark: an updater that offers again at each end stops within its bound. */
 static void lost_mark(uint32_t profile) {
     uint32_t res = SCEN_ENDED, attempts = 0u;
     CHECK(run_setup(&S, &kPlain, profile, 1024u) == 0);
@@ -26,6 +27,7 @@ static void lost_mark(uint32_t profile) {
     scen_free(&S);
 }
 
+/** A platform that cannot restart: the run reaches its bound on steps, without a restart. */
 static void no_restart(uint32_t profile) {
     CHECK(run_setup(&S, &kPlain, profile, 1024u) == 0);
     S.d.boot.no_reboot = 1u;
@@ -35,6 +37,7 @@ static void no_restart(uint32_t profile) {
     scen_free(&S);
 }
 
+/** A trial that never ends: the core rolls back after the health check fails, asked at most twice. */
 static void stuck_trial(uint32_t profile) {
     const run_def r = {"bound, stuck", 4096u, 0u, 0u, 0u, TPP_UPDATES_HEALTH_FAILED, 0u, 0u, END_ROLLED_BACK, TPP_UPDATES_REASON_HEALTH_FAILED, 0u, 0u};
     CHECK(run_setup(&S, &r, profile, 1024u) == 0);

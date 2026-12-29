@@ -11,6 +11,7 @@ int u_active(const tpp_updates *u) { return u->have_rec && u->rec.state >= TPP_U
 
 typedef struct reader { const tpp_updates_store_ops *store; uint32_t log; } reader;
 
+/** Reads cell index of the log that ctx names, for the record scan. */
 static int32_t read_cell(void *ctx, uint32_t index, uint8_t cell[96]) {
     const reader *r = (const reader *)ctx;
     return r->store->log_read(r->store->user, r->log, index, cell);

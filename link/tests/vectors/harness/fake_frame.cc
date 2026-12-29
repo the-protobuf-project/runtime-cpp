@@ -9,6 +9,7 @@ namespace linkvec {
 namespace fake {
 namespace {
 
+/// A plain CRC-32 written for the vectors, to check them against more than one implementation.
 std::int32_t Update(std::uint32_t crc, const std::uint8_t* data, std::uint32_t len, std::uint32_t* out) {
   std::uint32_t c = ~crc;
   for (std::uint32_t i = 0; i < len; ++i) {
@@ -21,6 +22,7 @@ std::int32_t Update(std::uint32_t crc, const std::uint8_t* data, std::uint32_t l
   return TPP_LINK_OK;
 }
 
+/// The CRC-32 of a packet with its two prefix words, little-endian, written for the vectors.
 std::int32_t Packet(std::uint32_t first, std::uint32_t second, const std::uint8_t* packet, std::uint32_t len, std::uint32_t* out) {
   std::uint8_t prefix[8];
   for (int i = 0; i < 4; ++i) {
@@ -32,6 +34,7 @@ std::int32_t Packet(std::uint32_t first, std::uint32_t second, const std::uint8_
   return Update(crc, packet, len, out);
 }
 
+/// A plain COBS encoder written for the vectors.
 std::int32_t Encode(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out, std::uint32_t cap, std::uint32_t* out_len) {
   Bytes enc;
   std::uint32_t pos = 0;
@@ -56,6 +59,7 @@ std::int32_t Encode(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out
   return TPP_LINK_OK;
 }
 
+/// A plain COBS decoder written for the vectors; InvalidArgument for a frame that is not COBS.
 std::int32_t Decode(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out, std::uint32_t cap, std::uint32_t* out_len) {
   Bytes dec;
   std::uint32_t pos = 0;

@@ -50,6 +50,7 @@ bool core_starts(int first, int later, bool hook = true, bool partition = true) 
   return !s_erased;
 }
 
+/// Reads key 1 of the store; its result code.
 std::int32_t read() {
   char b[40];
   std::uint32_t len = sizeof b;

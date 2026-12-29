@@ -26,6 +26,7 @@ static device g_device;
 static tpp_link_conn g_conn;
 static ramp g_ramp;
 
+/** The clock of the device: the OS port's milliseconds. */
 static uint64_t clock_ms(void *user) {
     (void)user;
     return tpp_os_now_ms();

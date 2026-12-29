@@ -6,6 +6,7 @@
 
 #include "internal.h"
 
+/** Fills the reply of an upload: the decision, the reason, the state, the retry time, the chunk size and the offset. */
 static void reply_of(const tpp_updates *u, tpp_updates_reply *out, uint32_t decision, uint32_t reason, uint32_t retry) {
     memset(out, 0, sizeof *out);
     out->decision = decision, out->reason = reason, out->state = u->rec.state, out->retry_after_s = retry;
@@ -71,6 +72,7 @@ static int checkpoint(tpp_updates *u) {
     return 1;
 }
 
+/** Writes the oldest staged chunk to the slot, and sets a checkpoint when the write crossed an erase boundary. */
 static int write_one(tpp_updates *u) {
     tpp_updates_slot_info si;
     const uint32_t n = u->stage_len[u->head];

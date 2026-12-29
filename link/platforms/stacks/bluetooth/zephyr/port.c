@@ -33,6 +33,7 @@ _Static_assert(_Alignof(tpp_zbt_state) <= _Alignof(tpp_bt_port), "and is aligned
 static tpp_zbt_state *g_state;   /* the singleton: the port of this stack */
 static struct k_spinlock g_lock; /* the connection pointer of the state; held for a few instructions, never across a call into the host but bt_conn_ref */
 
+/** The Zephyr state, in the bytes of the port. */
 static tpp_zbt_state *state_of(tpp_bt_port *port) {
     return (tpp_zbt_state *)(void *)port->bytes;
 }

@@ -15,10 +15,12 @@ static unsigned peer_type(uint16_t conn) {
     return ble_gap_conn_find(conn, &d) == 0 ? (unsigned)d.peer_ota_addr.type : kUnknown;
 }
 
+/** The name of a GATT subscribe reason, for the log. */
 static const char *subscribe_reason(uint8_t reason) {
     return reason == BLE_GAP_SUBSCRIBE_REASON_WRITE ? "write" : reason == BLE_GAP_SUBSCRIBE_REASON_TERM ? "terminated" : reason == BLE_GAP_SUBSCRIBE_REASON_RESTORE ? "restored" : "other";
 }
 
+/** Logs a change of encryption with the security state of the connection. */
 static void log_encryption(const struct ble_gap_event *e) {
     struct ble_gap_conn_desc d;
     if (ble_gap_conn_find(e->enc_change.conn_handle, &d) == 0) {

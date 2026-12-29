@@ -12,6 +12,7 @@ using can_test::ScriptedNode;
 
 constexpr std::int32_t kIo = TPP_LINK_E_IO, kBlock = TPP_LINK_E_WOULD_BLOCK, kUnsupported = TPP_LINK_E_UNSUPPORTED;
 
+/// A unit of n bytes: 1, 2, 3 and on.
 std::vector<std::uint8_t> Unit(std::size_t n) {
   std::vector<std::uint8_t> v(n);
   for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(i + 1);

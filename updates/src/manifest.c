@@ -7,9 +7,12 @@
 
 static const uint8_t kMagic[8] = {'T', 'P', 'P', 'U', 'M', 'N', 'F', '1'}; /* bytes, not text: no zero byte at the end */
 
+/** Reads 32 bits, little-endian. */
 static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
+/** Reads 16 bits, little-endian. */
 static uint16_t get16(const uint8_t *p) { return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8)); }
 
+/** Writes 32 bits, little-endian. */
 static void put32(uint8_t *p, uint32_t v) {
     p[0] = (uint8_t)(v & 0xFFu);
     p[1] = (uint8_t)((v >> 8) & 0xFFu);
@@ -26,6 +29,7 @@ tpp_updates_version tpp_updates_version_read(const uint8_t bytes[8]) {
     return v;
 }
 
+/** Writes a version in its 8-byte form: major, minor, revision (16 bits) and build (32 bits). */
 static void version_write(const tpp_updates_version *v, uint8_t *out) {
     out[0] = v->major;
     out[1] = v->minor;

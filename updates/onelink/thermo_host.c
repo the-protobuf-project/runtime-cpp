@@ -17,12 +17,14 @@ struct thermo_host {
 
 uint32_t thermo_host_size(void) { return (uint32_t)((sizeof(thermo_host) + 7u) & ~(size_t)7u); }
 
+/** PublishReading arrived: counts it. */
 static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest *m, uint64_t now_ms) {
     (void)m, (void)now_ms;
     ((thermo_host *)user)->seen.readings++;
     return TPP_LINK_OK;
 }
 
+/** ConfigureReporting ended: keeps its status and the interval the device uses, in ms. */
 static void on_configured(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
     (void)now_ms;
@@ -43,6 +45,7 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     return TPP_LINK_OK;
 }
 
+/** ReplayReadings ended: keeps its status. */
 static void on_replayed(void *user, int32_t status, uint64_t now_ms) {
     (void)now_ms;
     ((thermo_host *)user)->seen.replay_status = status;

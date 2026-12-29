@@ -27,16 +27,19 @@ static tpp_link_conn g_conn;
 static ramp g_ramp;
 static volatile sig_atomic_t g_stop;
 
+/** SIGINT and SIGTERM: asks the main loop to end. */
 static void on_signal(int sig) {
     (void)sig;
     g_stop = 1;
 }
 
+/** The clock of the device: the OS port's milliseconds. */
 static uint64_t clock_ms(void *user) {
     (void)user;
     return tpp_os_now_ms();
 }
 
+/** Parses word as a UDP port, 1 to MAX_PORT; 1 when it is one, else 0. */
 static int port_of(const char *word, uint32_t *port) {
     char *end = NULL;
     unsigned long v = strtoul(word, &end, 10);

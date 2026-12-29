@@ -40,6 +40,7 @@ static void run(tpp_link_conn *conn) {
     tpp_link_conn_close(conn);
 }
 
+/** The task of the UDP link: starts the radio, joins Wi-Fi, opens the link and runs the thermometer on it. */
 static void link_task(void *arg) {
     (void)arg;
     if (cyw43_arch_init() != 0) {

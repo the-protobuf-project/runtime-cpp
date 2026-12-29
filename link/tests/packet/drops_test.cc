@@ -15,6 +15,7 @@ struct Row {
   std::uint32_t drop;
 };
 
+/// Each row's bytes are dropped with the row's reason.
 void CheckRows(const Row* rows, std::size_t n) {
   for (std::size_t i = 0; i < n; ++i) {
     EXPECT_EQ(Drop(Hex(rows[i].hex)), rows[i].drop);

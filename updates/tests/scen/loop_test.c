@@ -50,6 +50,7 @@ static uint32_t cut_offset(const run_def *r, uint32_t profile, uint32_t *caps) {
     return st.offset;
 }
 
+/** A power cut part way: with resume the upload goes on at its offset, without resume it starts again. */
 static void no_resume(uint32_t profile) {
     uint32_t caps0, caps1;
     const uint32_t with = cut_offset(&kRuns[0], profile, &caps1), without = cut_offset(&kRuns[kRunCount - 1u], profile, &caps0);

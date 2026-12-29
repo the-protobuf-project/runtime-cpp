@@ -39,6 +39,7 @@ std::vector<std::string> values(const std::string &text, const std::string &key)
     return out;
 }
 
+/// 32 bytes from 64 hex digits.
 std::array<uint8_t, 32> key32(const std::string &h) {
     std::array<uint8_t, 32> k{};
     Bytes b = hex(h);
@@ -46,6 +47,7 @@ std::array<uint8_t, 32> key32(const std::string &h) {
     return k;
 }
 
+/// The Noise test vectors, from the file NOISE_VECTORS names.
 std::string load() {
     std::ifstream f(std::getenv("NOISE_VECTORS"), std::ios::binary);
     std::stringstream ss;

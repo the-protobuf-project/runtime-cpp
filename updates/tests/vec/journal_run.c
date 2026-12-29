@@ -11,6 +11,7 @@
 #define MAX_CELLS 32u
 typedef struct cells_ctx { uint8_t c[MAX_CELLS][96]; uint32_t n; } cells_ctx;
 
+/** Reads cell i of the cells of the vector. */
 static int32_t read_cell(void *ctx, uint32_t i, uint8_t cell[96]) {
     const cells_ctx *c = (const cells_ctx *)ctx;
     if (i >= c->n) return TPP_UPDATES_E_NOT_FOUND;
@@ -38,11 +39,13 @@ static void expected(const vec_line *l, char *out, size_t cap) {
     }
 }
 
+/** Reads the cell of a vector line; 1 when it has 96 bytes. */
 static int one_cell(const vec_line *l, uint8_t cell[96]) {
     const char *s = vec_kv(l, 2, l->arrow, "cell");
     return s != NULL && vec_hex(s, cell, 96) == 96;
 }
 
+/** Runs one journal vector line and writes what the core got into got, to compare with the line. */
 static int run_case(const vec_line *l, char *got) {
     uint8_t cell[96], data[256];
     tpp_updates_record r;

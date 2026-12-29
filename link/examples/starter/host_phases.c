@@ -21,11 +21,13 @@
 /* The phase runs too long. */
 static int late(const host *h, uint64_t now, uint64_t limit) { return now - h->phase_at > limit; }
 
+/** Phase 1: the session opens in time, with every name agreed and the schemas equal. */
 static int phase_open(host *h, uint64_t now) {
     if (!h->opened) return late(h, now, TIMEOUT_MS) ? FAILF(h, "no session within %u ms", TIMEOUT_MS) : PHASE_RUN;
     return h->agreed == LINK_TABLE_N && h->schemas_equal ? PHASE_DONE : FAILF(h, "names agreed %u, schemas equal %u", (unsigned)h->agreed, (unsigned)h->schemas_equal);
 }
 
+/** Phase 2: at least three readings arrive in time, in the order of the ramp. */
 static int phase_readings(host *h, uint64_t now) {
     const host_readings *r = &h->readings;
     if (r->count < 3u) return late(h, now, TIMEOUT_MS) ? FAILF(h, "%u readings in %u ms", (unsigned)r->count, TIMEOUT_MS) : PHASE_RUN;

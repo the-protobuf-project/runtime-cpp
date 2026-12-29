@@ -14,7 +14,9 @@ constexpr std::int32_t kIo = TPP_LINK_E_IO, kBlock = TPP_LINK_E_WOULD_BLOCK, kUn
 
 /// The first frame of a unit of 20 bytes, and its two CFs.
 void Ff(ScriptedNode* r) { r->script.Receive({0x10, 20, 1, 2, 3, 4, 5, 6}); }
+/// The peer sends the first consecutive frame of the scripted message.
 void Cf1(ScriptedNode* r) { r->script.Receive({0x21, 7, 8, 9, 10, 11, 12, 13}); }
+/// The peer sends the second consecutive frame of the scripted message.
 void Cf2(ScriptedNode* r) { r->script.Receive({0x22, 14, 15, 16, 17, 18, 19, 20}); }
 
 // An FC that the port refuses with WOULD_BLOCK is held and offered again at every pass; the reception then goes on (N_Cr runs from the confirmation) and the unit is complete after

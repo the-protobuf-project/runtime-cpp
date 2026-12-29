@@ -24,6 +24,7 @@ static thermo_dev g_thermo;
 static device_link g_device;
 static uint32_t g_uptime_calls;
 
+/** ReportUptime: counts the call and answers the uptime. */
 static int32_t on_report_uptime(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req, uint64_t now) {
     acme_thermo_v1_ReportUptimeResponse rep;
     (void)user;
@@ -35,11 +36,13 @@ static int32_t on_report_uptime(void *user, const device_link_call_ctx *cx, cons
     return TPP_LINK_OK;
 }
 
+/** Attaches both services of this device, Thermometer and Device, to the hub. */
 static int32_t attach(tpp_link_hub *hub) {
     int32_t rc = thermo_dev_attach(&g_thermo, hub, "acme.thermo.v1.Thermometer", 0);
     return rc != TPP_LINK_OK ? rc : device_link_attach(hub, &g_device);
 }
 
+/** The session is open: takes both services over the link and serves ReportUptime. */
 static int32_t use(tpp_link *link) {
     int32_t rc = thermo_dev_use(&g_thermo, link);
     if (rc == TPP_LINK_OK) rc = device_link_use(&g_device, link, &g_device_codecs);
@@ -49,8 +52,10 @@ static int32_t use(tpp_link *link) {
     return rc;
 }
 
+/** One tick of the device: the thermometer publishes when it is due. */
 static void tick(uint64_t now) { thermo_dev_tick(&g_thermo, now); }
 
+/** Prints what the device served, for the cross test to compare. */
 static void summary(void) {
     thermo_dev_summary(&g_thermo);
     printf("device: acme.thermo.v1.Device: ReportUptime %" PRIu32 "\n", g_uptime_calls);

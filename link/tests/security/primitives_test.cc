@@ -18,10 +18,12 @@ using tpp_sec::str;
 
 namespace {
 
+/// The crypto provider of the tests.
 const tpp_link_crypto *C() {
     return tpp_test_crypto();
 }
 
+/// SHA-256 of a then b, in hex.
 std::string sha(const std::string &a, const std::string &b = "") {
     uint8_t out[32];
     EXPECT_EQ(C()->hash(C()->user, reinterpret_cast<const uint8_t *>(a.data()), static_cast<uint32_t>(a.size()), reinterpret_cast<const uint8_t *>(b.data()),
@@ -36,6 +38,7 @@ std::string mac(const std::vector<uint8_t> &key, const std::vector<uint8_t> &a, 
     return str(out, 32);
 }
 
+/// X25519 of a scalar and a point, both in hex: the result in hex.
 std::string x25519(const std::string &scalar, const std::string &point) {
     uint8_t out[32];
     auto s = hex(scalar), p = hex(point);
@@ -43,6 +46,7 @@ std::string x25519(const std::string &scalar, const std::string &point) {
     return str(out, 32);
 }
 
+/// The bytes of s.
 std::vector<uint8_t> bytes(const std::string &s) {
     return std::vector<uint8_t>(s.begin(), s.end());
 }

@@ -15,6 +15,7 @@ namespace {
 
 using Bytes = std::vector<std::uint8_t>;
 
+/// A CAN frame with this identifier, flags and data.
 tpp_can_frame Frame(std::uint32_t id, std::uint8_t flags, Bytes data) {
   tpp_can_frame f = {};
   f.id = id;

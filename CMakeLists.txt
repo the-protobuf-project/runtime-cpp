@@ -46,6 +46,8 @@ if(TPP_BUILD_TESTS)
   # The API reference, with warnings as errors; without Doxygen the two tests are left out, with a note.
   add_test(NAME spdx COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_spdx.sh" "${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME spdx_self_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_spdx.sh" --self-test)
+  add_test(NAME source_docs COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_source_docs.sh" "${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME source_docs_self_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_source_docs.sh" --self-test)
   find_program(TPP_DOXYGEN doxygen)
   if(TPP_DOXYGEN)
     add_test(NAME doxygen COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_doxygen.sh" "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/docs")

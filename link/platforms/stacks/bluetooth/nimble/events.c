@@ -35,6 +35,7 @@ static void again(tpp_nimble_state *s) {
     }
 }
 
+/** GAP connect: the first central becomes the link's connection; a failed attempt, or a second central, restarts advertising. */
 static void on_connect(tpp_nimble_state *s, const struct ble_gap_event *e) {
     if (e->connect.status != 0) {
         again(s);   /* the connection did not come about: advertising ended with the attempt */
@@ -50,6 +51,7 @@ static void on_connect(tpp_nimble_state *s, const struct ble_gap_event *e) {
     }
 }
 
+/** GAP disconnect: when it is the link's connection, posts DISCONNECTED with its reason and advertises again. */
 static void on_disconnect(tpp_nimble_state *s, const struct ble_gap_event *e) {
     if (tpp_nimble_has(s, TPP_NIMBLE_F_CONN) && e->disconnect.conn.conn_handle == s->conn) {
         tpp_nimble_flags(s, 0u, TPP_NIMBLE_F_CONN | TPP_NIMBLE_F_SUB);
@@ -66,6 +68,7 @@ static void on_subscribe(tpp_nimble_state *s, const struct ble_gap_event *e) {
     }
 }
 
+/** The GAP event callback of NimBLE: logs the event and hands it to its handler. */
 static int on_event(struct ble_gap_event *event, void *arg) {
     tpp_nimble_state *s = (tpp_nimble_state *)arg;
     tpp_nimble_log_event(s, event);

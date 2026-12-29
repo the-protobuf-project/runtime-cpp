@@ -23,6 +23,7 @@ class Queue : public bttest::BtTest {
   }
 };
 
+/// The number a unit carries in its first two bytes, little-endian.
 int Number(const Bytes& u) { return u[0] | u[1] << 8; }
 
 TEST_F(Queue, AFullQueueDeliversWhatWasQueuedBeforeItAndThenReportsDown) {

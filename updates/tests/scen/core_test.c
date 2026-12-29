@@ -8,6 +8,7 @@
 
 static scen S;
 
+/** Runs scenario r on one boot profile and erase size; it must end, and keep the invariants. */
 static void one(const run_def *r, uint32_t profile, uint32_t erase) {
     uint32_t res, before = scen_failures;
     if (run_setup(&S, r, profile, erase) != 0) {

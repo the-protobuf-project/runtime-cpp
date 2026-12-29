@@ -9,12 +9,15 @@
 
 #define CELL 96u
 
+/** Reads 32 bits, little-endian. */
 static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
 
+/** Writes 32 bits, little-endian. */
 static void put32(uint8_t *p, uint32_t v) {
     for (int i = 0; i < 4; i++) p[i] = (uint8_t)((v >> (8 * i)) & 0xFFu);
 }
 
+/** The flash address of erase unit u of a log (the journal first, then the history). */
 static uint32_t unit_addr(const fake_store *s, uint32_t log, uint32_t u) {
     return s->base + ((log == 0u ? 0u : s->units[0]) + u) * s->flash->erase_size;
 }
@@ -46,6 +49,7 @@ static int current(const fake_store *s, uint32_t log, uint32_t *u, uint32_t *seq
     return found;
 }
 
+/** Store append: writes cell after the newest one with a header and CRC, erasing the oldest unit when the ring needs it; a power cut can hit any write. */
 static int32_t log_append(void *user, uint32_t log, const uint8_t cell[96]) {
     fake_store *s = (fake_store *)user;
     uint32_t u = 0u, seq = 0u, addr, n = 0u;
@@ -73,6 +77,7 @@ static int32_t log_append(void *user, uint32_t log, const uint8_t cell[96]) {
     return fake_flash_program(s->flash, addr + FAKE_STORE_HEADER, cell, CELL);
 }
 
+/** Store read: the cell index places back from the newest; NotFound past the oldest that is whole. */
 static int32_t log_read(void *user, uint32_t log, uint32_t index, uint8_t cell[96]) {
     const fake_store *s = (const fake_store *)user;
     uint32_t u, seq;
@@ -89,8 +94,10 @@ static int32_t log_read(void *user, uint32_t log, uint32_t index, uint8_t cell[9
     return TPP_UPDATES_E_NOT_FOUND;
 }
 
+/** The flash address of the blob, after both logs. */
 static uint32_t blob_addr(const fake_store *s) { return s->base + (s->units[0] + s->units[1]) * s->flash->erase_size; }
 
+/** Store blob write: writes the blob with a header and CRC into its unit. */
 static int32_t blob_write(void *user, const uint8_t *blob, uint32_t len) {
     fake_store *s = (fake_store *)user;
     const uint32_t addr = blob_addr(s), padded = (len + 15u) & ~15u;
@@ -110,6 +117,7 @@ static int32_t blob_write(void *user, const uint8_t *blob, uint32_t len) {
     return fake_flash_program(s->flash, addr, h, 16u);
 }
 
+/** Store blob read: the blob when its header and CRC are whole; NotFound otherwise. */
 static int32_t blob_read(void *user, uint8_t *out, uint32_t cap, uint32_t *len) {
     const fake_store *s = (const fake_store *)user;
     uint8_t h[16];

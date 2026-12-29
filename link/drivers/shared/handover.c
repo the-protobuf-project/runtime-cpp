@@ -37,10 +37,12 @@ static uint32_t *seq_of(const state *s, uint32_t pos) {
     return (uint32_t *)(void *)(s->mem + (size_t)(pos & s->mask) * s->stride);
 }
 
+/** The length word of a slot, right after its sequence word. */
 static uint32_t *len_of(uint32_t *seq) {
     return (uint32_t *)(void *)((uint8_t *)(void *)seq + sizeof(uint32_t));
 }
 
+/** The data of a slot, after its head. */
 static uint8_t *data_of(uint32_t *seq) {
     return (uint8_t *)(void *)seq + SLOT_HEAD;
 }

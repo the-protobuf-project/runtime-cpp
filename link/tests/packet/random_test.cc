@@ -10,6 +10,7 @@ namespace {
 
 using namespace tpp_test;
 
+/// A random number from 0 to max; short values as likely as long ones.
 std::uint32_t RandomUpTo(Rng* rng, std::uint32_t max) {  // 0..max, short values as likely as long ones
   return (rng->Next() >> (31 - rng->Below(32))) % (max + 1);
 }

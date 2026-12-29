@@ -18,11 +18,13 @@ static void hook_refuse_then_wake(struct k_timer *t) {
     tpp_os_signal_wake_from_isr(&test_sig);
 }
 
+/** Timer callback: wakes the test signal from an interrupt. */
 static void hook_wake(struct k_timer *t) {
     (void)t;
     tpp_os_signal_wake_from_isr(&test_sig);
 }
 
+/** A job of another thread: sleeps 20 ms, then wakes the test signal. */
 static void job_sleep_then_wake(void) {
     k_sleep(K_MSEC(20));
     tpp_os_signal_wake(&test_sig);
@@ -36,6 +38,7 @@ static int32_t wait_for(uint64_t ms, uint64_t *elapsed) {
     return rc;
 }
 
+/** Checks that the signal functions refuse a null or zeroed signal without crashing. */
 static void bad_arguments(void) {
     tpp_os_signal zeroed = {0u};
     test_check(tpp_os_signal_wait(NULL, 5u) == TPP_LINK_E_INVALID_ARGUMENT, "wait on NULL: INVALID_ARGUMENT", 0u);

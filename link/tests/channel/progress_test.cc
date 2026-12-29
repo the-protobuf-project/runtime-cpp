@@ -13,6 +13,7 @@ namespace {
 // A message of 7 payload bytes in fragments of 2, 2, 2 and 1 bytes (seq 0, channel 1, id 32).
 static const char* const kFrag[4] = {"1310000007" "20AABB", "13100002CCDD", "13100004EEFF", "13100006" "11"};
 
+/// The config of a lossy rig with this window.
 RigConfig Lossy(std::uint32_t window) {
   RigConfig c;
   c.flags = kLossy;

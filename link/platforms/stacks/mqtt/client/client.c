@@ -11,6 +11,7 @@
 #include "tpp/link.h"
 #include "tpp/link/codes.h"
 
+/** The clock of the client: the OS port's milliseconds. */
 static uint64_t now_ms(void *u) {
     (void)u;
     return tpp_os_now_ms();
@@ -47,6 +48,7 @@ static uint32_t new_id(tpp_mqtt_client *c) {
     }
 }
 
+/** Port connect: dials the broker and sends CONNECT; the session opens when CONNACK arrives (state S_CONNECTING until then). */
 static int32_t m_connect(void *u, const tpp_mqtt_params *p) {
     tpp_mqtt_client *c = u;
     if (c->state != S_CLOSED) return TPP_LINK_E_BAD_STATE;
@@ -68,6 +70,7 @@ static int32_t m_connect(void *u, const tpp_mqtt_params *p) {
     return TPP_LINK_OK;
 }
 
+/** Port subscribe: sends SUBSCRIBE for one filter; WouldBlock while an earlier packet is still being written. */
 static int32_t m_subscribe(void *u, const uint8_t *filter, uint32_t len) {
     tpp_mqtt_client *c = u;
     if (c->state != S_OPEN) return TPP_LINK_E_BAD_STATE;
@@ -75,6 +78,7 @@ static int32_t m_subscribe(void *u, const uint8_t *filter, uint32_t len) {
     return tpp_mqtt_client_start(c, tpp_mqtt_enc_subscribe(c->tx, c->cap, new_id(c), filter, len));
 }
 
+/** Port publish: sends one QoS 1 PUBLISH and keeps its id until the PUBACK; WouldBlock while busy or while TPP_MQTT_CLIENT_INFLIGHT messages wait. */
 static int32_t m_publish(void *u, const uint8_t *topic, uint32_t tlen, const uint8_t *payload, uint32_t plen, uint32_t *id) {
     tpp_mqtt_client *c = u;
     if (c->state != S_OPEN) return TPP_LINK_E_BAD_STATE;
@@ -87,12 +91,14 @@ static int32_t m_publish(void *u, const uint8_t *topic, uint32_t tlen, const uin
     return rc;
 }
 
+/** Port acknowledge: sends the PUBACK of message id. */
 static int32_t m_ack(void *u, uint32_t id) {
     tpp_mqtt_client *c = u;
     if (c->state != S_OPEN) return TPP_LINK_E_BAD_STATE;
     return tpp_mqtt_client_busy(c) ? TPP_LINK_E_WOULD_BLOCK : tpp_mqtt_client_start(c, tpp_mqtt_enc_puback(c->tx, c->cap, id, 0u));
 }
 
+/** Port wait: waits for bytes until until_ms or the next keep-alive, whichever is first, then reads and finishes a write that was cut short. */
 static int32_t m_wait(void *u, uint64_t until_ms) {
     tpp_mqtt_client *c = u;
     const uint64_t t = tpp_os_now_ms();
@@ -110,6 +116,7 @@ static int32_t m_wait(void *u, uint64_t until_ms) {
     return TPP_LINK_OK;
 }
 
+/** Port wake: wakes a wait from another task, when the client was given a signal. */
 static int32_t m_wake(void *u) {
     tpp_mqtt_client *c = u;
     if (c->wake == NULL) return TPP_LINK_E_UNSUPPORTED;
@@ -117,6 +124,7 @@ static int32_t m_wake(void *u) {
     return TPP_LINK_OK;
 }
 
+/** Port disconnect: sends DISCONNECT with reason when the session is open, then closes the socket. */
 static void m_disconnect(void *u, uint32_t reason) {
     tpp_mqtt_client *c = u;
     if (c->state == S_OPEN) {
@@ -127,6 +135,7 @@ static void m_disconnect(void *u, uint32_t reason) {
     tpp_mqtt_client_shut(c);
 }
 
+/** Port close: closes the socket without a DISCONNECT. */
 static void m_close(void *u) { tpp_mqtt_client_shut((tpp_mqtt_client *)u); }
 
 int32_t tpp_mqtt_client_init(tpp_mqtt_client *c, uint8_t *buffer, uint32_t buffer_len, tpp_os_signal *wake, tpp_mqtt_ops *ops) {

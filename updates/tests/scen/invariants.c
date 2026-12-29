@@ -6,11 +6,13 @@
 
 #include "updates/tests/scen/scen.h"
 
+/** Fails the scenario with what went wrong and where. */
 static void bad(const char *where, const char *what) {
     scen_fail(__FILE__, __LINE__, what);
     (void)printf("  at %s\n", where);
 }
 
+/** True for a state the core can be in. */
 static int in_range(uint32_t state) { return state >= TPP_UPDATES_STATE_IDLE && state <= TPP_UPDATES_STATE_FAILED; }
 
 void scen_invariants(scen *s, const char *where) {

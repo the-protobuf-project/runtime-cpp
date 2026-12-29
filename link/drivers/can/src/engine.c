@@ -45,6 +45,7 @@ static void go_down(tpp_link_can_state *st) {
     }
 }
 
+/** The bus state changed: bus-off or stopped takes the link down (and starts a recovery when the controller does not recover by itself); active again brings it back up. */
 static void on_state(tpp_link_can_state *st, uint64_t now, uint8_t state) {
     if (state == TPP_CAN_BUS_OFF || state == TPP_CAN_STOPPED) {
         st->ctr.bus_off += state == TPP_CAN_BUS_OFF;
@@ -90,6 +91,7 @@ static void on_frame(tpp_link_can_state *st, uint64_t now, const tpp_can_frame *
     if (out.unit != NULL) tpp_can_hand_put(st, out.unit_len);
 }
 
+/** A frame was sent or failed: frees the controller for the next one, and tells the ISO-TP sender or receiver whose frame it was. */
 static void on_sent(tpp_link_can_state *st, uint64_t now, const tpp_can_event *e) {
     st->inflight = 0;
     if (e->tag == TPP_CAN_TAG_FC) {
@@ -101,6 +103,7 @@ static void on_sent(tpp_link_can_state *st, uint64_t now, const tpp_can_event *e
     }
 }
 
+/** Runs the ISO-TP timers at now: an expired sender or receiver aborts, and a flow control that was never sent (N_Ar) is counted. */
 static void timers(tpp_link_can_state *st, uint64_t now) {
     int expired = tpp_isotp_tx_tick(&st->tx, now);
     expired |= tpp_isotp_rx_tick(&st->rx, now);

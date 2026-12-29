@@ -94,6 +94,7 @@ static int32_t pass_send(void *user, const uint8_t *unit, uint32_t len) {
     return b == NULL ? TPP_LINK_E_INVALID_ARGUMENT : b->cfg.inner.send(b->cfg.inner.user, unit, len);
 }
 
+/** Transport receive: passes through to the inner transport, untouched. */
 static int32_t pass_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_bad *b = (tpp_host_bad *)user;
     return b == NULL ? TPP_LINK_E_INVALID_ARGUMENT : b->cfg.inner.receive(b->cfg.inner.user, buf, cap, len);

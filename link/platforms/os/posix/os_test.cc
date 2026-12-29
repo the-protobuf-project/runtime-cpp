@@ -26,6 +26,7 @@ int OpenCount() {
   return n;
 }
 
+/// True when fd has bytes to read now.
 bool Readable(int fd) {
   pollfd p = {fd, POLLIN, 0};
   return poll(&p, 1, 0) == 1 && (p.revents & POLLIN) != 0;

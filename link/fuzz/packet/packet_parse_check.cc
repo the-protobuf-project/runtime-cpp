@@ -20,6 +20,7 @@ u32 VarintSize(u32 v) {
   return n;
 }
 
+/// Reads n bytes, little-endian.
 u32 Le(const std::uint8_t* b, int n) {
   u32 v = 0;
   for (int i = n - 1; i >= 0; --i) v = (v << 8) | b[i];
@@ -58,6 +59,7 @@ bool Refusable(const tpp_link_pkt& p, u32 payload_len) {
   return payload_len > TPP_LINK_MAX_PACKET || (frag && (payload_len == 0 || (p.offset == 0 && payload_len > p.total_len)));
 }
 
+/// Checks a parsed DATA packet against its bytes: flags, channel, kind, sequence, the fragment fields and the body.
 void CheckData(const Bytes& in, const tpp_link_pkt& p) {
   const std::uint8_t* b = in.data();
   const u32 len = static_cast<u32>(in.size());
@@ -94,6 +96,7 @@ void CheckData(const Bytes& in, const tpp_link_pkt& p) {
   TPP_FUZZ_CHECK(rc == TPP_LINK_OK ? out == in : (rc == TPP_LINK_E_INVALID_ARGUMENT && Refusable(p, q.body_len)));
 }
 
+/// Checks a parsed ACK against its bytes: flags, channel, status, sequence and the progress fields.
 void CheckAck(const Bytes& in, const tpp_link_pkt& p) {
   const std::uint8_t* b = in.data();
   const bool progress = (p.flags & TPP_LINK_PF_PROGRESS) != 0;
@@ -115,6 +118,7 @@ void CheckAck(const Bytes& in, const tpp_link_pkt& p) {
                                  : (rc == TPP_LINK_OK && std::equal(out.begin(), out.end(), in.begin())));
 }
 
+/// Checks a parsed HELLO against its bytes: every field, and the versions it offers.
 void CheckHello(const Bytes& in, const tpp_link_pkt& p) {
   const std::uint8_t* b = in.data();
   TPP_FUZZ_CHECK(in.size() >= 18u && p.flags == (b[0] & 1u) && p.body == nullptr);

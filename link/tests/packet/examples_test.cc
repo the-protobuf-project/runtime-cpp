@@ -46,6 +46,7 @@ void CheckData(const char* hex, std::uint8_t flags, std::uint8_t channel, std::u
   EXPECT_EQ(rc, TPP_LINK_OK);
 }
 
+/// The ACK in hex parses to these fields.
 void CheckAck(const char* hex, std::uint8_t flags, std::uint8_t channel, std::uint8_t status, std::uint8_t seq, std::uint32_t offset) {
   const Parsed r = Parse(Hex(hex));
   ASSERT_EQ(r.rc, TPP_LINK_OK);

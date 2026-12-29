@@ -26,16 +26,19 @@ static tpp_link_hub g_hub;
 static tpp_link_conn g_conn;
 static volatile sig_atomic_t g_stop;
 
+/** SIGINT and SIGTERM: asks the main loop to end. */
 static void on_signal(int sig) {
     (void)sig;
     g_stop = 1;
 }
 
+/** The record hook of the core: prints each record the device writes. */
 static void note(void *user, uint32_t attempt, uint32_t state, uint32_t offset, uint32_t size) {
     (void)user;
     printf("device: record attempt %" PRIu32 " state %" PRIu32 " offset %" PRIu32 " of %" PRIu32 "\n", attempt, state, offset, size);
 }
 
+/** Parses w as a decimal number no greater than max into *out; 1 when it is one, else 0. */
 static int number(const char *w, uint32_t *out, uint32_t max) {
     char *end = NULL;
     const unsigned long v = strtoul(w, &end, 10);
@@ -48,6 +51,7 @@ typedef struct args {
     const char *state;
 } args;
 
+/** Reads the command line into a; 0 when an option is unknown or its value is not valid. */
 static int parse(int argc, char **argv, args *a) {
     a->healthy_ms = 600000u, a->trial_ms = 1800000u, a->profile = FAKE_BOOT_ESP;
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -62,6 +66,7 @@ static int parse(int argc, char **argv, args *a) {
     return argc % 2 == 1 && a->port != 0u && a->peer != 0u && a->slot >= 4096u && a->state != NULL;
 }
 
+/** Makes the updates core over the fake platform with the options of the command line; null when it cannot be made. */
 static tpp_updates *start_core(const args *a) {
     tpp_updates_config c;
     tpp_updates *u = NULL;

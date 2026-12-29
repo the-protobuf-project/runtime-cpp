@@ -9,6 +9,7 @@ namespace {
 
 using can_test::Rig;
 
+/// n bytes of a pattern that starts at seed.
 std::vector<std::uint8_t> Bytes(std::size_t n, std::uint8_t seed) {
   std::vector<std::uint8_t> v(n);
   for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(seed + i * 5);

@@ -6,6 +6,7 @@
 
 #include "tpp/updates/manifest.h"
 
+/** True when the n bytes at p are all zero (in constant time). */
 static int is_zero(const uint8_t *p, uint32_t n) {
     uint8_t acc = 0u;
     for (uint32_t i = 0u; i < n; i++) acc = (uint8_t)(acc | p[i]);

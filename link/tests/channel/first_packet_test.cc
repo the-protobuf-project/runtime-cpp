@@ -10,6 +10,7 @@
 
 namespace tpp_test {
 namespace {
+/// The bytes 0 to 19.
 Bytes Twenty() {
   Bytes b;
   for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);

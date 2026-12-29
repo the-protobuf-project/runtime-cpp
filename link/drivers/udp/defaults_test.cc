@@ -21,6 +21,7 @@ namespace {
 
 using tpp_test::Block;
 
+/// The config of these tests: no requirement, an MTU of 244.
 tpp_link_config Cfg() {
   tpp_link_config c = tpp_test::Config(0);
   c.mtu = 244;
@@ -38,6 +39,7 @@ struct Peer {
   char address[32] = {};
 };
 
+/// True when every byte of c is zero, as a failed factory must leave it.
 bool IsZero(const tpp_link_conn& c) {
   const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
   return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });

@@ -21,6 +21,7 @@ static void sha(const uint8_t *data, uint32_t len, uint32_t piece, char out[65])
     vec_to_hex(d, 32, out);
 }
 
+/** SHA-256 gives the digests of FIPS 180-2 (abc, empty, two blocks, a million a's), also when fed in pieces. */
 static void fips180(void) {
     static uint8_t million[1000000];
     static const char *const kAbc = "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD";
@@ -39,6 +40,7 @@ static void fips180(void) {
 
 typedef struct rfc { const char *seed, *pub, *msg, *sig; } rfc;
 
+/** Ed25519 verifies the signatures of RFC 8032 and refuses them with a bit flipped. */
 static void rfc8032(void) {
     static const rfc kCases[2] = {
         {"9D61B19DEFFD5A60BA844AF492EC2CC44449C5697B326919703BAC031CAE7F60", "D75A980182B10AB7D54BFED3C964073A0EE172F3DAA62325AF021A68F707511A", "-",
@@ -65,6 +67,7 @@ static void rfc8032(void) {
     }
 }
 
+/** The provider answers UnknownKey for a key it lacks, Unsupported for another algorithm, and compares in constant time. */
 static void interface_answers(void) {
     const uint8_t m[1] = {0}, s[64] = {0}, a[3] = {1, 2, 3}, b[3] = {1, 2, 3};
     CHECK(ops.verify(ops.user, TPP_UPDATES_SIG_ED25519, 77u, m, 1u, s, 64u) == TPP_UPDATES_E_UNKNOWN_KEY);   /* no key for key_id */

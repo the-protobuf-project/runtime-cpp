@@ -48,6 +48,7 @@ void tpp_can_sim_push(tpp_can_sim_node *n, const tpp_can_event *e) {
     if (e->kind == TPP_CAN_EV_FRAME) n->frames_waiting++;
 }
 
+/** Sets the error state of node n and queues a STATE event for it. */
 static void state_event(tpp_can_sim_node *n, uint8_t state) {
     tpp_can_event e;
     memset(&e, 0, sizeof e);
@@ -85,6 +86,7 @@ void tpp_can_sim_stop(tpp_can_sim *bus, uint32_t node, int stopped) {
     state_event(n, stopped ? TPP_CAN_STOPPED : TPP_CAN_ERROR_ACTIVE);
 }
 
+/** True when node n is on the bus and may send: attached, and error-active or error-passive. */
 static int takes_part(const tpp_can_sim_node *n) { return n->attached && (n->state == TPP_CAN_ERROR_ACTIVE || n->state == TPP_CAN_ERROR_PASSIVE); }
 
 /** The arbitration key: the 11 bits of the base identifier, then the format (an 11-bit identifier wins), then the rest of the identifier. */
@@ -94,8 +96,10 @@ static uint64_t key_of(const tpp_can_frame *f) {
     return (base << 33) | (ext << 32) | f->id;
 }
 
+/** The bits of a frame on the bus, roughly: 50 (70 for CAN FD) of overhead and 8 for each data byte. */
 static uint32_t frame_bits(const tpp_can_frame *f) { return ((f->flags & TPP_CAN_F_FD) != 0u ? 70u : 50u) + 8u * f->len; }
 
+/** The next number of the bus's xorshift generator, for the faults a test asks for. */
 static uint64_t next_random(tpp_can_sim *bus) {
     bus->rng ^= bus->rng << 13;
     bus->rng ^= bus->rng >> 7;

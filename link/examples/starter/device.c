@@ -15,8 +15,10 @@
 #define SLOTS_RX_TX 2u
 #define MAX_CALLS 4u
 
+/** The time now, from the clock the application gave. */
 static uint64_t now_of(const device *d) { return d->cfg.now_ms(d->cfg.user); }
 
+/** Gives a note of kind with a and b to the application, when it asked for notes. */
 static void note(const device *d, uint32_t kind, int64_t a, int64_t b) {
     device_note n;
     n.kind = kind;
@@ -50,6 +52,7 @@ static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const ac
 
 /* ReplayReadings, start: the count must be 1..60; one replay at a time (BUSY: the host sends the request again). The readings are copied, oldest first. */
 static void replay_pump(device *d, uint64_t now);
+/** ReplayReadings starts: InvalidArgument for a count outside 1 to DEVICE_RING; otherwise the newest readings, at most as many as are held, go out. */
 static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req, uint64_t now_ms) {
     device *d = (device *)user;
     uint32_t held = d->total < DEVICE_RING ? d->total : DEVICE_RING, n;

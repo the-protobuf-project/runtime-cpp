@@ -9,6 +9,7 @@
 
 static const uint8_t kV1[8] = {1, 0, 0, 0, 1, 0, 0, 0}, kV2[8] = {1, 0, 0, 0, 2, 0, 0, 0};
 
+/** n bytes of an image that starts at seed. */
 static void image(uint8_t *p, uint32_t n, uint8_t seed) {
     for (uint32_t i = 0u; i < n; i++) p[i] = (uint8_t)(seed + i * 31u);
 }
@@ -26,6 +27,7 @@ static void download(fake_dev *d, const uint8_t *img, uint32_t size) {
     CHECK(s->finish(s->user) == 0);
 }
 
+/** The fake boots a new image as a trial, keeps it when confirmed, and goes back to the old one at a reset when not. */
 static void trial(uint32_t profile, int confirmed) {
     fake_dev d;
     uint8_t oldi[3000], newi[2500], back[2500];
@@ -61,6 +63,7 @@ static void trial(uint32_t profile, int confirmed) {
     fake_dev_free(&d);
 }
 
+/** The fake slot keeps the rules of the slot table: no space, one write at a time, the units of the flash. */
 static void rules(void) {
     fake_dev d;
     uint8_t img[600], got[16];
@@ -86,6 +89,7 @@ static void rules(void) {
     fake_dev_free(&d);
 }
 
+/** The flags of the profiles, and a platform without trial that boots the new image for good. */
 static void flags_and_notrial(void) {
     fake_dev d;
     uint8_t oldi[64];

@@ -105,6 +105,7 @@ static void start_reception(tpp_isotp_rx *rx, const uint8_t *d, uint32_t len, ui
     answer(out, 0, rx->bs, rx->stmin);
 }
 
+/** A consecutive frame: appends its bytes when its sequence number is the one expected, counts and aborts when it is not, and sends flow control at the end of each block. */
 static void take_cf(tpp_isotp_rx *rx, const uint8_t *d, uint32_t len, int room, tpp_isotp_rx_out *out) {
     if (rx->state != kReceiving) {
         rx->ctr->unexpected++;

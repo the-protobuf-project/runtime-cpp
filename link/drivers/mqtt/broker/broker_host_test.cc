@@ -7,6 +7,7 @@ namespace {
 
 using namespace mqtt_test;
 
+/// n bytes of who, so each sender's payload can be told apart.
 Bytes Tag(std::uint8_t who, std::size_t n) { return Bytes(n, who); }
 
 TEST_F(Mq, OneHostThreeDevicesEachWithItsOwnSession) {

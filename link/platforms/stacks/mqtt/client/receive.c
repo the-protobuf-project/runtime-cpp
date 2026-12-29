@@ -23,6 +23,7 @@ static int32_t lost(tpp_mqtt_client *c, uint32_t reason, int say, tpp_mqtt_event
     return 1;
 }
 
+/** Drops the bytes of the packet that was read, keeping what came after it. */
 static void drop(tpp_mqtt_client *c) {
     memmove(c->rx, c->rx + c->rx_used, c->rx_len - c->rx_used);
     c->rx_len -= c->rx_used;

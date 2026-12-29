@@ -34,6 +34,7 @@ static acme_thermo_v1_Reading reading_of(int32_t base, uint32_t number) {
     return r;
 }
 
+/** ConfigureReporting: answers with the interval it will use, then takes it; Busy when the answer could not be queued. */
 static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ConfigureReportingRequest *req, uint64_t now_ms) {
     thermo_dev *d = (thermo_dev *)user;
     uint64_t asked = millis(&req->interval);
@@ -47,6 +48,7 @@ static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const ac
     return TPP_LINK_OK;
 }
 
+/** The start of ReplayReadings: refuses a count past MAX_REPLAY, else keeps the stream to send its items from the ticks. */
 static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req, uint64_t now_ms) {
     thermo_dev *d = (thermo_dev *)user;
     uint32_t count;
@@ -67,6 +69,7 @@ static int32_t on_replay_start(void *user, const thermo_link_call_ctx *cx, const
     return TPP_LINK_OK;
 }
 
+/** ReplayReadings ended early (cancelled, expired or lost): frees the stream, so the next request is not Busy. */
 static void on_replay_ended(void *user, const thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     thermo_dev *d = (thermo_dev *)user;
     (void)now_ms;
@@ -98,6 +101,7 @@ int32_t thermo_dev_use(thermo_dev *d, tpp_link *link) {
     return thermo_link_serve_replay_readings(&d->svc, &g_steps, d) == TPP_LINK_OK ? TPP_LINK_E_BAD_STATE : TPP_LINK_OK;
 }
 
+/** Sends the next stored reading of the replay, and finishes the stream after the last one; a full window waits for the next tick. */
 static void send_replay_item(thermo_dev *d, uint64_t now_ms) {
     int32_t rc = TPP_LINK_OK;
     if (d->replay.at < d->replay.end) {   /* a send says WOULD_BLOCK while the host has no room: the next turn tries again */

@@ -13,26 +13,32 @@ std::string Result(std::int32_t v) {
   return ResultName(v) + "(" + std::to_string(v) + ")";
 }
 
+/// Link message callback: hands it to the Runner.
 std::int32_t MessageThunk(void* user, const tpp_link_message* m) {
   return static_cast<Runner*>(user)->OnMessage(m);
 }
 
+/// Link request callback: hands it to the Runner.
 std::int32_t RequestThunk(void* user, const tpp_link_request* r) {
   return static_cast<Runner*>(user)->OnRequest(r);
 }
 
+/// Link item callback (of a request stream): hands it to the Runner.
 std::int32_t ItemThunk(void* user, const tpp_link_item* it) {
   return static_cast<Runner*>(user)->OnItem(it, true);
 }
 
+/// Link reply item callback: hands it to the Runner.
 std::int32_t RitemThunk(void* user, const tpp_link_item* it) {
   return static_cast<Runner*>(user)->OnItem(it, false);
 }
 
+/// Link event callback: hands it to the Runner.
 void EventThunk(void* user, const tpp_link_event* e) {
   static_cast<Runner*>(user)->OnEvent(e);
 }
 
+/// Link nonce source: asks the Runner, which gives the vector's nonces.
 std::uint32_t NonceThunk(void* user) {
   return static_cast<Runner*>(user)->OnNonce();
 }

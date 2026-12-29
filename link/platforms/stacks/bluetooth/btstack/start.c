@@ -20,6 +20,7 @@
 #define ADV_CHANNELS 0x07u      /* 37, 38 and 39 */
 #define STOP_MS 3000u           /* how long stop waits for the connection to end */
 
+/** True while BTstack's run loop is running (read across threads). */
 static int running(void) {
     return __atomic_load_n(&tpp_btstack_g.working, __ATOMIC_ACQUIRE) != 0u;
 }
@@ -48,6 +49,7 @@ static int bring_up(tpp_btstack_state *s) {
     return 0;
 }
 
+/** Stops the port after a failed start, keeps BTstack's error code in s->error, and returns Io. */
 static int32_t fail(tpp_btstack_state *s, int rc) {
     const int32_t error = rc;
     tpp_bt_port_stop((tpp_bt_port *)s->owner);

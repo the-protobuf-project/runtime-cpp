@@ -8,11 +8,13 @@
 #include "link.table.h"
 #include "link/drivers/memory/connect.h"
 
+/** The nonce source of one end: counts up from its seed. */
 static uint32_t next_nonce(void *user) {
     rig_end *e = (rig_end *)user;
     return e->nonce++;
 }
 
+/** Sends one unit from this end: counted, and lost while the end is off or in a blackout the test set. */
 static int32_t end_send(void *user, const uint8_t *unit, uint32_t len) {
     rig_end *e = (rig_end *)user;
     e->sent++;
@@ -23,6 +25,7 @@ static int32_t end_send(void *user, const uint8_t *unit, uint32_t len) {
     return e->bad_ops.send(e->bad_ops.user, unit, len);
 }
 
+/** Receives one unit at this end; a device that is off loses what it is sent. */
 static int32_t end_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     rig_end *e = (rig_end *)user;
     const int32_t rc = e->pair_ops.receive(e->pair_ops.user, buf, cap, len);
@@ -30,6 +33,7 @@ static int32_t end_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len
     return rc;
 }
 
+/** Wires one end of the rig over the lossy pair with the given seed; 0, or a negative step that failed. */
 static int end_wire(rig *r, rig_end *e, uint32_t index, uint64_t seed) {
     tpp_host_bad_config bc;
     memset(&bc, 0, sizeof bc);
@@ -43,6 +47,7 @@ static int end_wire(rig *r, rig_end *e, uint32_t index, uint64_t seed) {
     return 0;
 }
 
+/** The config of both links of the rig: the table's sizes and the rig's window. */
 static tpp_link_config link_config(const rig *r) {
     tpp_link_config c;
     memset(&c, 0, sizeof c);
@@ -73,6 +78,7 @@ tpp_updates_host_io rig_io(rig *r) {
     return io;
 }
 
+/** Attaches the updates service to the device's hub and connects the device's end; 0, or a negative step that failed. */
 static int device_up(rig *r) {
     memset(&r->dev.hub, 0, sizeof r->dev.hub);
     memset(&r->dev.conn, 0, sizeof r->dev.conn);
@@ -81,6 +87,7 @@ static int device_up(rig *r) {
     return tpp_updates_use(r->svc, tpp_link_conn_link(&r->dev.conn)) == TPP_UPDATES_OK ? 0 : -4;
 }
 
+/** Attaches the host's updater to its hub and connects the host's end; 0, or a negative step that failed. */
 static int host_up(rig *r) {
     const tpp_updates_host_io io = rig_io(r);
     memset(&r->host.hub, 0, sizeof r->host.hub);

@@ -16,6 +16,7 @@ std::uint32_t tpp_board_nonce_zeros(void* user);    // /dev/zero: four bytes tha
 
 namespace {
 
+/// The number of file descriptors open in the process.
 int OpenCount() {
   int n = 0;
   for (int fd = 0; fd < 1024; ++fd) n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;

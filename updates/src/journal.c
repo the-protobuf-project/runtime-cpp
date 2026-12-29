@@ -5,8 +5,10 @@
 
 #include "tpp/updates/journal.h"
 
+/** Reads 32 bits, little-endian. */
 static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
 
+/** Writes 32 bits, little-endian. */
 static void put32(uint8_t *p, uint32_t v) {
     p[0] = (uint8_t)(v & 0xFFu);
     p[1] = (uint8_t)((v >> 8) & 0xFFu);
@@ -14,6 +16,7 @@ static void put32(uint8_t *p, uint32_t v) {
     p[3] = (uint8_t)((v >> 24) & 0xFFu);
 }
 
+/** Writes a version in its 8-byte stored form: major, minor, revision (16 bits) and build (32 bits). */
 static void put_version(uint8_t *p, const tpp_updates_version *v) {
     p[0] = v->major;
     p[1] = v->minor;

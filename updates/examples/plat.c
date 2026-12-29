@@ -32,6 +32,7 @@ void plat_version_bytes(const tpp_updates_version *v, uint8_t out[8]) {
     out[4] = (uint8_t)v->build, out[5] = (uint8_t)(v->build >> 8), out[6] = (uint8_t)(v->build >> 16), out[7] = (uint8_t)(v->build >> 24);
 }
 
+/** The CRC-32 of the meta block with its own crc field set to 0. */
 static uint32_t sum(const meta *m) {
     meta c = *m;
     c.crc = 0u;
@@ -79,9 +80,13 @@ static void on_record(void *user, const uint8_t cell[96]) {
     if (g_plat->note != NULL) g_plat->note(g_plat->note_user, r.attempt_id, r.state, r.offset, r.size);
 }
 
+/** Boot mark, then the state is written to the file, so a restart of the program sees it. */
 static int32_t mark_trial(void *u, uint8_t slot) { int32_t rc = g_boot.mark_trial(u, slot); return commit(g_plat), rc; }
+/** Boot confirm, then the state is written to the file. */
 static int32_t confirm(void *u) { int32_t rc = g_boot.confirm(u); return commit(g_plat), rc; }
+/** Boot rollback, then the state is written to the file. */
 static int32_t request_rollback(void *u) { int32_t rc = g_boot.request_rollback(u); return commit(g_plat), rc; }
+/** Boot cancel, then the state is written to the file. */
 static int32_t cancel_trial(void *u) { int32_t rc = g_boot.cancel_trial(u); return commit(g_plat), rc; }
 
 /* The file is [the two copies, one page][slots][their dirty bytes][store flash][its dirty bytes]; the flash of the fake device is the mapping. */

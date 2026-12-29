@@ -21,6 +21,7 @@ std::string ErrorOf(const std::string& text) {
   return Parse(text, &f, &e) ? "NO ERROR" : e.Format();
 }
 
+/// True when s contains part; prints s when it does not.
 bool Has(const std::string& s, const std::string& part) {
   const bool found = s.find(part) != std::string::npos;
   if (!found) {

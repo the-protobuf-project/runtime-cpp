@@ -172,18 +172,19 @@ buildifier_test(
     workspace = "//:MODULE.bazel",
 )
 
-# The SPDX lines of every file, or its path in REUSE.toml (Phase 2b of #33), on the real tree; and the negative control, in a copy.
-sh_test(
-    name = "spdx_test",
-    srcs = ["check_spdx.sh"],
+# Two checks of the real tree, each with its negative control in a copy (Phase 2b of #33, and the source docs):
+# spdx, the SPDX lines of every file or its path in REUSE.toml; source_docs, a comment above each file-local function.
+[sh_test(
+    name = check + "_test",
+    srcs = ["check_" + check + ".sh"],
     args = ["$(rootpath //:MODULE.bazel)"],
     data = ["//:MODULE.bazel"],
     tags = _TREE_CHECK_TAGS,
-)
+) for check in ("spdx", "source_docs")]
 
-sh_test(
-    name = "spdx_self_test",
-    srcs = ["check_spdx.sh"],
+[sh_test(
+    name = check + "_self_test",
+    srcs = ["check_" + check + ".sh"],
     args = ["--self-test"],
     tags = _TREE_CHECK_TAGS,
-)
+) for check in ("spdx", "source_docs")]

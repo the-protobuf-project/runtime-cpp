@@ -12,6 +12,7 @@
 static rig R;
 static uint32_t runs, disagree, sinks, with_errors, with_segments, with_resends, dropped_runs, cut_runs, status_seen[32];
 
+/** Reads the new image of the rig, for the updater. */
 static int32_t read_image(void *user, uint32_t offset, uint8_t *buf, uint32_t len) {
     memcpy(buf, ((const rig *)user)->s.new_img + offset, len);
     return 0;
@@ -49,8 +50,10 @@ static void agree(const tpp_updates_attempt *rec, const char *what) {
     scen_invariants(&R.s, what);
 }
 
+/** Opens the rig with an image of size bytes and units of unit bytes; 1 when it opened. */
 static int open_rig(uint32_t size, uint32_t unit) { return rig_open(&R, 1u, 4096u, size, 2u, unit) == 0; }
 
+/** A clean update from start to confirm; gives back the calls of the host and the units each end sent, and returns the outcome. */
 static uint32_t clean(uint32_t size, uint32_t unit, uint32_t *calls, uint32_t *dev_sent, uint32_t *host_sent) {
     tpp_updates_attempt rec;
     CHECK(open_rig(size, unit));
@@ -78,6 +81,7 @@ static void faulted(uint32_t size, uint32_t unit, uint32_t call, uint32_t end, u
     rig_close(&R);
 }
 
+/** A device reset in its trial while the host was away reports ROLLED_BACK when the host comes back. */
 static void rolled_back_alone(void) {
     tpp_updates_attempt rec = {0};
     CHECK(open_rig(3072u, RIG_UNIT));

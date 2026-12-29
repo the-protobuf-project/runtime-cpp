@@ -34,6 +34,7 @@ struct Crossing {
 Crossing* g = nullptr;
 tpp_link_conn_hooks g_hooks;  ///< The hooks of the driver with the events hook watched.
 
+/// The port's next event: at the call the test picked, the peer's packet arrives, and whether that was during the events hook is kept.
 std::int32_t Next(void* u, tpp_mqtt_event* e) {
   if (++g->calls == g->at) {
     g->port.Message("tpp/link/dev-1/to-device", std::vector<std::uint8_t>(20, 0), kPid);
@@ -42,6 +43,7 @@ std::int32_t Next(void* u, tpp_mqtt_event* e) {
   return g->orig.next(u, e);
 }
 
+/// The driver's events hook, marked while it runs.
 std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
   g->in_events = true;
   const std::int32_t rc = g->driver_events(slot, ev);
@@ -49,6 +51,7 @@ std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
   return rc;
 }
 
+/// A wait that counts the times the pump slept with a unit ready.
 std::int32_t Wait(void*, std::uint64_t) {
   g->slept_on_unit += g->memory.net.count != 0 ? 1 : 0;
   return 0;

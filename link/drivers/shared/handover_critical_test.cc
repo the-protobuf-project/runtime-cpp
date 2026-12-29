@@ -17,6 +17,7 @@ static_assert(TPP_LINK_LOCKED == 1, "this test is for the lock variant");
 
 namespace {
 
+/// The counters of the host's critical sections.
 tpp_link_critical_stats Stats() {
   tpp_link_critical_stats s = {};
   tpp_link_critical_host_stats(&s);

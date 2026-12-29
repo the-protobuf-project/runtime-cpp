@@ -6,6 +6,7 @@
 #include "tpp/updates/journal.h"
 #include "updates/tests/check.h"
 
+/** A record with sequence number seq and every field set. */
 static tpp_updates_record sample(uint32_t seq) {
     tpp_updates_record r;
     memset(&r, 0, sizeof r);
@@ -25,6 +26,7 @@ static tpp_updates_record sample(uint32_t seq) {
 
 typedef struct two { uint8_t c[2][96]; } two;
 
+/** Reads cell i of a store of two cells. */
 static int32_t read_two(void *ctx, uint32_t i, uint8_t cell[96]) {
     if (i >= 2u) return TPP_UPDATES_E_NOT_FOUND;
     memcpy(cell, ((const two *)ctx)->c[i], 96);
@@ -42,6 +44,7 @@ static void previous_is_current(const uint8_t *bad) {
     CHECK(out.seq == 41u && at == 1u);
 }
 
+/** A record with any one byte flipped is never read as valid. */
 static void every_byte_flipped(void) {
     tpp_updates_record r = sample(42u), got;
     uint8_t good[96], cell[96];
@@ -60,6 +63,7 @@ static void every_byte_flipped(void) {
     }
 }
 
+/** A record cut at any length is read as torn. */
 static void cut_at_every_length(void) {
     tpp_updates_record r = sample(42u), got;
     uint8_t good[96], cell[96];
@@ -72,6 +76,7 @@ static void cut_at_every_length(void) {
     }
 }
 
+/** A later layout is read by the fields it shares, layout 0 is torn, and a state the core does not know ends the attempt as a store error. */
 static void later_layouts_and_unknown_states(void) {
     tpp_updates_record r = sample(7u), got;
     uint8_t cell[96];

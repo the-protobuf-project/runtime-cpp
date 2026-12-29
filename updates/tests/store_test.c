@@ -10,12 +10,14 @@
 
 typedef struct rig { fake_cut cut; fake_flash fl; fake_store st; } rig;
 
+/** A fake flash of ju journal units and hu history units of 512 bytes, and a store over it. */
 static void rig_init(rig *r, uint32_t ju, uint32_t hu) {
     fake_cut_arm(&r->cut, 0u, FAKE_CUT_NONE, 0u);
     CHECK(fake_flash_init(&r->fl, (ju + hu + 1u) * 512u, 512u, 16u, &r->cut) == 0);
     CHECK(fake_store_init(&r->st, &r->fl, 0u, ju, hu) == 0);
 }
 
+/** Encodes a record with sequence number seq into cell. */
 static void make_cell(uint32_t seq, uint8_t cell[96]) {
     tpp_updates_record r;
     memset(&r, 0, sizeof r);
@@ -23,6 +25,7 @@ static void make_cell(uint32_t seq, uint8_t cell[96]) {
     tpp_updates_record_encode(&r, cell);
 }
 
+/** The fake flash keeps the rules of NOR flash: writes only clear bits, in whole units, and only an erase sets them. */
 static void flash_rules(void) {
     rig r;
     uint8_t d[32], got[32];
@@ -75,6 +78,7 @@ static uint32_t newest(rig *r, uint32_t log) {
     return seq;
 }
 
+/** Appends n cells with a power cut at write j of append n; returns how many cuts were tried. The store must read back every cell before the cut. */
 static unsigned cuts_in_append(uint32_t n, uint32_t j, uint32_t mode, uint32_t variant, uint32_t ju, uint32_t hu) {
     rig r;
     uint8_t c[96];
@@ -94,6 +98,7 @@ static unsigned cuts_in_append(uint32_t n, uint32_t j, uint32_t mode, uint32_t v
     return 1u;
 }
 
+/** A ring that wraps twice and a half, with a power cut at every write of every append, still reads back in order. */
 static void ring_wrapped_with_a_cut_at_every_append(void) {
     unsigned trials = 0u;
     for (uint32_t n = 1u; n <= 26u; n++) { /* 2 units of 5 cells: 26 appends wrap the ring twice and a half */
@@ -119,6 +124,7 @@ static void ring_wrapped_with_a_cut_at_every_append(void) {
     printf("store_test: ring: %u cut runs, each restored and appended to\n", trials);
 }
 
+/** History rings of three sizes keep their newest cells. */
 static void history_sizes(void) {
     static const uint32_t kN[3] = {8u, 4u, 32u}, kUnits[3] = {3u, 2u, 8u};
     for (int t = 0; t < 3; t++) {
@@ -136,6 +142,7 @@ static void history_sizes(void) {
     }
 }
 
+/** A power cut at each write of a blob leaves the old blob or the new one, never a mix. */
 static void blob_cuts(void) {
     uint8_t a[184], b[184], got[256];
     uint32_t len = 0u;

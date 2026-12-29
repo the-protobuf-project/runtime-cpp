@@ -16,6 +16,7 @@ static const uint8_t kSeed[32] = {0x9d, 0x61, 0xb1, 0x9d, 0xef, 0xfd, 0x5a, 0x60
                                   0x70, 0x3b, 0xac, 0x03, 0x1c, 0xae, 0x7f, 0x60}; /* RFC 8032 section 7.1, TEST 1: a published test key */
 static uint8_t g_image[1u << 20];
 
+/** Writes a test image of size bytes made from seed to out; 0 when it was written. */
 static int make_image(const char *out, uint32_t size, uint32_t seed) {
     if (size == 0u || size > sizeof g_image) return 1;
     for (uint32_t i = 0u; i < size; i++) g_image[i] = (uint8_t)(i * 13u + (i >> 8) + 5u + seed * 31u);
@@ -36,6 +37,7 @@ static int parse_version(const char *w, unsigned long v[4]) {
     return v[0] <= 0xFFu && v[1] <= 0xFFu && v[2] <= 0xFFFFu && v[3] <= 0xFFFFFFFFu;
 }
 
+/** Writes a manifest for image, signed with the test key, to out; 0 when it was written. */
 static int make_manifest(const char *image, const char *out, const char *version, uint32_t security) {
     tpp_updates_manifest m;
     tpp_updates_crypto_ops crypto;

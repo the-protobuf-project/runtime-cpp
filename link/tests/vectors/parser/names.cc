@@ -73,6 +73,7 @@ const NameValue kStates[] = {
     {"OPEN", TPP_LINK_STATE_OPEN},
 };
 
+/// Looks up name in the first limit rows of table; false when it is not there.
 template <std::size_t N>
 bool Find(const NameValue (&table)[N], const std::string& name, std::int32_t* value, std::size_t limit = N) {
   for (std::size_t i = 0; i < N && i < limit; ++i) {
@@ -84,6 +85,7 @@ bool Find(const NameValue (&table)[N], const std::string& name, std::int32_t* va
   return false;
 }
 
+/// The name of value in table, or null.
 template <std::size_t N>
 const char* NameOf(const NameValue (&table)[N], std::int32_t value) {
   for (std::size_t i = 0; i < N; ++i) {

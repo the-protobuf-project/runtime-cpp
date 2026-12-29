@@ -13,6 +13,7 @@
 static const tpp_link_bluetooth_options kDefaults = {sizeof(tpp_link_bluetooth_options), TPP_LINK_ABI_VERSION, 0u, 0u, 0u, NULL};
 static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, tpp_bt_events, tpp_bt_wait, tpp_bt_wake};
 
+/** Rounds n up to a multiple of 8. */
 static uint32_t up8(uint32_t n) {
     return (n + 7u) & ~7u;
 }
@@ -42,6 +43,7 @@ static int32_t options_of(const tpp_link_bluetooth_options *given, const tpp_lin
     return TPP_LINK_OK;
 }
 
+/** The memory of one binding: the binding, one unit with its head, and the hand-over queue of slots units, each part 8-aligned. */
 static uint32_t binding_bytes(uint32_t max_unit, uint32_t slots) {
     return up8((uint32_t)sizeof(tpp_bt_binding)) + up8(TPP_BT_HEAD + max_unit) + tpp_link_handover_memory_size(slots, TPP_BT_HEAD + max_unit);
 }

@@ -34,6 +34,7 @@ struct Duo {
   tpp_link_transport_ops oa = {}, ob = {};
 };
 
+/// Sends unit u through the transport o.
 std::int32_t Send(const tpp_link_transport_ops& o, const Bytes& u) {
   return o.send(o.user, u.data(), static_cast<std::uint32_t>(u.size()));
 }

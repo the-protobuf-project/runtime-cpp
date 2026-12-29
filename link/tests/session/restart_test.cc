@@ -25,6 +25,7 @@ Bytes TakeHello(Rig& r) {
   return {};
 }
 
+/// Takes every unit in flight off the rig.
 void Drain(Rig& r) {
   while (!r.Take().empty()) {
   }

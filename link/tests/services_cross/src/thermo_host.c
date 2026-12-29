@@ -48,6 +48,7 @@ static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest
     return TPP_LINK_OK;
 }
 
+/** The answer of ConfigureReporting: keeps its status and the interval the device took. */
 static void on_configure(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
     (void)now_ms;
@@ -72,6 +73,7 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     return TPP_LINK_OK;   /* taken: the poll of the service consumes it, and the GRANT goes out with the next step */
 }
 
+/** The end of ReplayReadings: keeps its status. */
 static void on_replay_done(void *user, int32_t status, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
     (void)now_ms;
@@ -96,6 +98,7 @@ static int issued(thermo_host *h, const char *member, int32_t rc) {
     return rc == TPP_LINK_OK;
 }
 
+/** The first phase of the script: once enough readings came, prints them and goes on to ConfigureReporting. */
 static void step_topic(thermo_host *h) {
     if (h->readings < TOPIC_READINGS) return;
     printf("host: %s.PublishReading: readings %" PRId32 ", %" PRId32 ", %" PRId32 ", centi-degrees %" PRId32 ", %" PRId32 ", %" PRId32 "\n", h->name, h->seqs[0], h->seqs[1], h->seqs[2],
@@ -103,6 +106,7 @@ static void step_topic(thermo_host *h) {
     h->phase = PH_CONFIG;
 }
 
+/** The ConfigureReporting phase: asks for each interval of the script and checks the one the device answered. */
 static void step_config(thermo_host *h, uint64_t now) {
     acme_thermo_v1_ConfigureReportingRequest req;
     if (!h->issued) {

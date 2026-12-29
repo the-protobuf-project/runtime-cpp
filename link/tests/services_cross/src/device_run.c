@@ -31,6 +31,7 @@ static void on_event(void *user, const tpp_link_event *e) {
     if (e->code == TPP_LINK_EV_LOST) g_lost = 1;
 }
 
+/** Reads a port number from word; 0 when it is not one. */
 static int port_of(const char *word, uint32_t *port) {
     char *end = NULL;
     unsigned long v = strtoul(word, &end, 10);
@@ -56,6 +57,7 @@ static void turn(const device_run_case *c, uint64_t *next_ms) {
     (void)tpp_link_conn_step(&g_conn, tpp_os_now_ms(), next_ms);
 }
 
+/** Opens the device's link on UDP from local to peer, with the table of the case; 0 when it opened. */
 static int setup(const device_run_case *c, uint32_t local, uint32_t peer) {
     tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .max_packet = UNIT, .mtu = UNIT, .channels = c->channels, .max_message = c->max_message,
                            .rx_slots = 2, .tx_slots = 2, .max_calls = 4};

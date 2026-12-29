@@ -16,7 +16,9 @@ const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::
 static constinit bluetooth::Memory<> g_memory;  // constant-initialised: no constructor runs at start-up
 static constinit Storage<kLimits> g_storage;
 
+/// The number of a Status, to compare with a C code.
 std::int32_t Code(Status s) { return s.value(); }
+/// The number of a Status code, to compare with a C code.
 std::int32_t Code(Status::Code c) { return static_cast<std::int32_t>(c); }
 
 class Cpp : public bttest::BtTest {};

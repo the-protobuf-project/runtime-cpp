@@ -18,10 +18,13 @@ static tpp_link_can_state *state_of(void *slot) {
     return st;
 }
 
+/** Conn send: hands one unit to the ISO-TP sender. */
 static int32_t send_unit(void *user, const uint8_t *unit, uint32_t len) { return tpp_can_drv_offer(state_of(user), unit, len); }
 
+/** Conn receive: takes one unit that the receiver reassembled, if there is one. */
 static int32_t receive_unit(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) { return tpp_can_drv_take(state_of(user), buf, cap, len); }
 
+/** Conn events: moves frames between the port and the binding, then reports a DOWN or an UP that is due; 1 with *ev filled, 0 when there is none. */
 static int32_t events(void *slot, tpp_link_conn_event *ev) {
     tpp_link_can_state *st = state_of(slot);
     tpp_can_drv_pass(st);
@@ -40,6 +43,7 @@ static int32_t events(void *slot, tpp_link_conn_event *ev) {
     return 0;
 }
 
+/** Conn wait: returns at once when a unit or an event waits; otherwise waits on the port until the binding's next timer or until_ms. */
 static int32_t wait_hook(void *slot, uint64_t until_ms) {
     tpp_link_can_state *st = state_of(slot);
     if (st->count != 0u || st->down_event || (st->up_event && st->up)) return TPP_LINK_OK; /* a unit in the hand-over, or an UP or a DOWN to report: the next step takes it (api.md section 7.1) */
@@ -47,6 +51,7 @@ static int32_t wait_hook(void *slot, uint64_t until_ms) {
     return tpp_can_wait(st->port, due < until_ms ? due : until_ms);
 }
 
+/** Conn close: closes the CAN port. */
 static void close_slot(void *slot) { tpp_can_close(state_of(slot)->port); }
 
 static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, events, wait_hook, NULL};
@@ -63,6 +68,7 @@ static int32_t check(const tpp_link_can_options *o) {
     return TPP_LINK_OK;
 }
 
+/** Builds a CAN connection: checks the options, opens the port by name (or takes one that is open) and makes the link in memory; on any error conn is zeroed. */
 static int32_t make(tpp_link_conn *conn, const char *name, const tpp_link_can_options *o, const tpp_link_config *config, void *memory, uint32_t memory_len) {
     uint32_t lacking = 0u;
     int32_t rc = check(o);

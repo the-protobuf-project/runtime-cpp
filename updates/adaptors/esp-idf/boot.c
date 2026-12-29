@@ -35,6 +35,7 @@ static int parse_version(const char *s, uint8_t out[8]) {
     return 1;
 }
 
+/** The reset reason of the updates core for an ESP-IDF reset reason. */
 static uint8_t reason(esp_reset_reason_t r) {
     switch (r) {
     case ESP_RST_POWERON: return TPP_UPDATES_RESET_POWER_ON;
@@ -52,8 +53,10 @@ static uint8_t reason(esp_reset_reason_t r) {
     }
 }
 
+/** The OTA number of an app partition (ota_0 is 0). */
 static uint8_t index_of(const esp_partition_t *p) { return (uint8_t)(p->subtype - ESP_PARTITION_SUBTYPE_APP_OTA_MIN); }
 
+/** Boot info: the running and the target slot, the trial state, and the version and tag of the running image; Unsupported when running from the factory slot. */
 static int32_t b_info(void *u, tpp_updates_boot_info *o) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     const esp_partition_t *run = esp_ota_get_running_partition(), *boot = esp_ota_get_boot_partition();
@@ -76,6 +79,7 @@ static int32_t b_info(void *u, tpp_updates_boot_info *o) {
     return TPP_UPDATES_OK;
 }
 
+/** Boot mark: makes the target slot boot next as a trial; BadState while the running image itself is still on trial. */
 static int32_t b_mark(void *u, uint8_t slot) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     esp_ota_img_states_t st;
@@ -85,15 +89,19 @@ static int32_t b_mark(void *u, uint8_t slot) {
     return tpp_updates_esp_map(esp_ota_set_boot_partition(e->target)); /* verifies the image, then writes otadata; the bootloader makes it PENDING_VERIFY */
 }
 
+/** Boot confirm: keeps the running image and cancels the rollback. */
 static int32_t b_confirm(void *u) { (void)u; return tpp_updates_esp_map(esp_ota_mark_app_valid_cancel_rollback()); }
 
+/** Boot rollback: marks the running image invalid, so the next boot goes back to the other slot; it does not restart. */
 static int32_t b_rollback(void *u) { (void)u; return tpp_updates_esp_map(esp_ota_mark_app_invalid_rollback()); } /* no restart */
 
+/** Boot cancel: boots the running image again, which takes the pending trial back. */
 static int32_t b_cancel(void *u) {
     (void)u;
     return tpp_updates_esp_map(esp_ota_set_boot_partition(esp_ota_get_running_partition())); /* my reading of the call: not run, to be shown on a bench */
 }
 
+/** Boot reboot: restarts the chip; it never returns. */
 static int32_t b_reboot(void *u) {
     (void)u;
     esp_restart();

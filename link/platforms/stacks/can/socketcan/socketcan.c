@@ -35,8 +35,10 @@ typedef struct {
 
 _Static_assert(sizeof(port_t) <= sizeof(tpp_can), "the state of the SocketCAN port must fit tpp_can");
 
+/** The port's own state, in the bytes of the handle. */
 static port_t *of(tpp_can *c) { return (port_t *)(void *)c->bytes; }
 
+/** Sets the port up over socket fd: the error frames it reports, CAN FD frames, and whether it closes fd itself. */
 static void set_up(tpp_can *c, int fd, int owned) {
     port_t *p = of(c);
     const can_err_mask_t errs = CAN_ERR_BUSOFF | CAN_ERR_CRTL | CAN_ERR_RESTARTED;

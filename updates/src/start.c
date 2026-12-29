@@ -42,6 +42,7 @@ static void repair_history(tpp_updates *u) {
     if (u_hist_put(u, &u->rec) == TPP_UPDATES_OK) u->counted++;
 }
 
+/** Records that the attempt rolled back, with the reset reason of this start. */
 static void to_rollback(tpp_updates *u, uint32_t reason, const tpp_updates_boot_info *bi) { u_put(u, TPP_UPDATES_STATE_ROLLED_BACK, reason, u->rec.offset, bi->reset_reason); }
 
 /* Rows 9 to 12: an attempt before the switch keeps its manifest in RAM; one that does not read back ends with STORE_ERROR. */

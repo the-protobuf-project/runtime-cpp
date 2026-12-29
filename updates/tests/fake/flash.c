@@ -28,6 +28,7 @@ void fake_flash_free(fake_flash *f) {
     memset(f, 0, sizeof *f);
 }
 
+/** The next byte of the flash's xorshift generator, for the bits a power cut leaves. */
 static uint8_t next_random(fake_flash *f) {
     f->rng ^= f->rng << 13;
     f->rng ^= f->rng >> 17;

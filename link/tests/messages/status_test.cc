@@ -19,6 +19,7 @@ namespace {
 
 std::vector<std::uint32_t> g_results;
 
+/// Result callback: keeps the status of each result.
 void OnResult(void*, const tpp_link_result* r) { g_results.push_back(r->status); }
 
 TEST(Status, EveryFinalAckStatusMapsAsInSection75) {

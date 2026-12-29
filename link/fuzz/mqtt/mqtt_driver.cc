@@ -24,18 +24,21 @@ namespace {
 
 const tpp_fuzz::Bytes* g_input = nullptr;
 
+/// A crash signal: prints the input that caused it, then dies with the same signal.
 void Report(int sig) {
   if (g_input != nullptr) std::fprintf(stderr, "FAILURE (signal %d), input (hex): %s\n", sig, tpp_fuzz::ToHex(g_input->data(), g_input->size()).c_str());
   std::signal(sig, SIG_DFL);
   std::raise(sig);
 }
 
+/// Runs one input through the fuzz target, keeping it for Report.
 void Run(const tpp_fuzz::Bytes& in) {
   g_input = &in;
   LLVMFuzzerTestOneInput(in.data(), in.size());
   g_input = nullptr;
 }
 
+/// A mutation of b: one to four random flips, overwrites, inserts, erases or truncations.
 tpp_fuzz::Bytes Mutate(tpp_fuzz::Bytes b, std::mt19937_64* rng) {
   const auto pick = [&](std::size_t n) { return n == 0 ? 0 : static_cast<std::size_t>((*rng)() % n); };
   for (int rounds = 1 + static_cast<int>(pick(4)); rounds > 0; rounds--) {

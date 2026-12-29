@@ -24,6 +24,7 @@ void tpp_nimble_on_sync(void) {
     }
 }
 
+/** The task that runs NimBLE's host until nimble_port_stop. */
 static void host_task(void *param) {
     (void)param;
     nimble_port_run();  /* returns when nimble_port_stop is called */
@@ -71,6 +72,7 @@ static int prepare(tpp_nimble_state *s) {
     return rc;
 }
 
+/** Tears the port down after a failed start, keeps NimBLE's error code in s->error, and returns Io. */
 static int32_t fail(tpp_nimble_state *s, int rc) {
     const int32_t error = rc;
     tpp_nimble_teardown(s);

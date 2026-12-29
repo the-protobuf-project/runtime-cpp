@@ -20,6 +20,7 @@ int32_t tpp_updates_cancel(tpp_updates *u, uint32_t attempt_id) {
     return u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_CANCELLED, 0u);
 }
 
+/** Ends the attempt as failed with reason and fills a refusal reply. */
 static int32_t fail(tpp_updates *u, uint32_t reason, tpp_updates_reply *out) {
     const int32_t rc = u_end(u, TPP_UPDATES_STATE_FAILED, reason, 0u);
     memset(out, 0, sizeof *out);

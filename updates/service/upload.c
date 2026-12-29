@@ -12,6 +12,7 @@ static void end_call(tpp_updates_service *s, const updates_link_call_ctx *cx, in
     s->up_call = s->up_attempt = s->up_end = 0u;
 }
 
+/** UploadImage starts: FailedPrecondition while another upload is open; otherwise this call becomes the upload. */
 static int32_t on_start(void *user, const updates_link_call_ctx *cx, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     if (s->up_call != 0u && s->up_call != cx->call_id) { /* a call is open: the one that is not the call of this id */
@@ -48,6 +49,7 @@ static int open_upload(tpp_updates_service *s, const updates_link_call_ctx *cx, 
     return 1;
 }
 
+/** UploadImage item: the first opens the attempt; each one's bytes go to the core, and the credit the core gives back goes to the host. */
 static int32_t on_item(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_UploadImageRequest *it, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     const uint32_t before = tpp_updates_credit(s->core);
@@ -75,6 +77,7 @@ static int32_t on_item(void *user, const updates_link_call_ctx *cx, const tpp_up
     return TPP_LINK_OK;
 }
 
+/** UploadImage end: the reply waits until the last write is done (svc_upload_poll). */
 static int32_t on_end(void *user, const updates_link_call_ctx *cx, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     (void)now_ms;

@@ -23,6 +23,7 @@ static tpp_link_conn g_conn;
 static FILE *g_image;
 static uint32_t g_state_seen, g_offset_seen;
 
+/** One step of the host's link and hub at the OS clock, then a wait of at most 5 ms; *now_ms is the time after it. */
 static int32_t io_step(void *user, uint64_t *now_ms) {
     uint64_t next = 0u, now = tpp_os_now_ms();
     (void)user;
@@ -33,6 +34,7 @@ static int32_t io_step(void *user, uint64_t *now_ms) {
     return TPP_UPDATES_OK;
 }
 
+/** Reads len bytes of the image file at offset; 0, or -1 when the file is shorter. */
 static int32_t read_image(void *user, uint32_t offset, uint8_t *buf, uint32_t len) {
     (void)user;
     return fseek(g_image, (long)offset, SEEK_SET) == 0 && fread(buf, 1, len, g_image) == len ? 0 : -1;
@@ -47,6 +49,7 @@ static void sink(void *user, const tpp_updates_attempt *r) {
            " errors %" PRIu32 " outcome %" PRIu32 "\n", r->attempt_id, r->state, r->reason, r->offset, r->size, r->segments, r->bytes_sent, r->resends, r->calls, r->error_count, r->outcome);
 }
 
+/** Parses w as a decimal number no greater than max into *out; 1 when it is one, else 0. */
 static int number(const char *w, uint32_t *out, uint32_t max) {
     char *end = NULL;
     const unsigned long v = strtoul(w, &end, 10);
@@ -54,6 +57,7 @@ static int number(const char *w, uint32_t *out, uint32_t max) {
     return *out = (uint32_t)v, 1;
 }
 
+/** Loads a signed offer from path: a 4-byte key id (little-endian), the 108-byte body and the 64-byte signature; 1 when all of it was read. */
 static int load(const char *path, uint32_t *key, uint8_t body[108], uint8_t sig[64]) {
     uint8_t k[4] = {0};
     FILE *f = fopen(path, "rb");
@@ -63,6 +67,7 @@ static int load(const char *path, uint32_t *key, uint8_t body[108], uint8_t sig[
     return ok;
 }
 
+/** The exit status of the program for an update outcome: 0 for done, 20 and up for each failure, 1 for anything else. */
 static int exit_of(uint32_t outcome) {
     static const int kExit[] = {1, 0, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29};
     return outcome < sizeof kExit / sizeof kExit[0] ? kExit[outcome] : 1;

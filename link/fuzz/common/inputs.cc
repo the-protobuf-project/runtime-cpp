@@ -17,6 +17,7 @@ constexpr std::size_t kMaxLen = 512;
 constexpr std::uint8_t kInteresting[] = {0x00, 0x01, 0x02, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x20, 0x21, 0x7F, 0x80, 0xFE, 0xFF};
 constexpr std::uint8_t kControls[] = {0x00, 0x01, 0x10, 0x11, 0x12, 0x13, 0x20, 0x21, 0x30, 0x40, 0x80, 0xF0};
 
+/// One of the bytes that often find bugs (0, 0x7F, 0x80, 0xFF and the like).
 std::uint8_t Interesting(Rng& rng) { return kInteresting[rng.Below(sizeof kInteresting)]; }
 
 /** The two bytes in front of a stream input: Fmax selector (the table half 249 of the time), then chunk seed and mode. */
