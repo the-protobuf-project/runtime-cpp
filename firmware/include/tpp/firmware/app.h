@@ -94,7 +94,7 @@ int32_t tpp_fw_dimmer_status(const tpp_fw_dimmer *dimmer);
 /** A handle on a setting that is a number or an enum. The generated application has one for each such field of the message Settings, by name. */
 typedef struct tpp_fw_number_setting {
   void *settings; /**< Private: the settings of the device. */
-  int32_t number; /**< Private: the number of the field. */
+  intptr_t number; /**< Private: the number of the field; as wide as the pointer, so that no chip has a gap here. */
 } tpp_fw_number_setting;
 /** The value that holds now, inside its range: what a host wrote, else the default. 0 for a NULL or an empty handle. */
 int64_t tpp_fw_number_setting_get(const tpp_fw_number_setting *setting);
@@ -102,7 +102,7 @@ int64_t tpp_fw_number_setting_get(const tpp_fw_number_setting *setting);
 /** A handle on a setting that is yes or no. */
 typedef struct tpp_fw_flag_setting {
   void *settings; /**< Private: the settings of the device. */
-  int32_t number; /**< Private: the number of the field. */
+  intptr_t number; /**< Private: the number of the field; as wide as the pointer, so that no chip has a gap here. */
 } tpp_fw_flag_setting;
 /** The value that holds now; false for a NULL or an empty handle. */
 bool tpp_fw_flag_setting_get(const tpp_fw_flag_setting *setting);
@@ -117,7 +117,7 @@ typedef struct tpp_fw_setting_bytes {
 /** A handle on a setting that is bytes. */
 typedef struct tpp_fw_bytes_setting {
   void *settings; /**< Private: the settings of the device. */
-  int32_t number; /**< Private: the number of the field. */
+  intptr_t number; /**< Private: the number of the field; as wide as the pointer, so that no chip has a gap here. */
 } tpp_fw_bytes_setting;
 /** The value that holds now, a secret one too; no bytes when nobody wrote it, and for a NULL or an empty handle. */
 tpp_fw_setting_bytes tpp_fw_bytes_setting_get(const tpp_fw_bytes_setting *setting);
