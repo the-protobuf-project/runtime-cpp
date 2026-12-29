@@ -6,7 +6,7 @@
  * The platform supplies the two functions below. They must work in a task and in an interrupt handler, never block, and keep the section short
  * (the queue holds it for a few instructions, never while it copies a record). The word that enter returns is the state to restore, so that a
  * section inside a section (an interrupt that arrives while a task is in one) is also correct. The library never nests two sections itself.
- * What supplies them on each platform is in link/platforms/README.md.
+ * What supplies them on each platform is in link/platforms/ports.md.
  *
  * The variant is chosen at compile time: TPP_LINK_LOCKED is 1 when __GCC_ATOMIC_INT_LOCK_FREE is not 2, and the build can force it with
  * -DTPP_LINK_HANDOVER_LOCK=1 (the Bazel setting //link/drivers/shared:lock does that on a computer, for the tests), or force the other with 0.

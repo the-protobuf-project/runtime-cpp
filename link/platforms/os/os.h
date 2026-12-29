@@ -25,7 +25,7 @@ typedef union tpp_os_signal {
 /**
  * Milliseconds from an unspecified start, monotonic. Any task or interrupt; never blocks. It counts through a sleep that keeps RAM (tickless idle, light sleep) and
  * does not fall behind while interrupts are masked; a sleep that loses RAM starts it again, which is a restart. What each port reads, and what shows that it keeps
- * this, is in api.md section 7.1 (The clock through sleep) and in link/platforms/README.md.
+ * this, is in api.md section 7.1 (The clock through sleep) and in link/platforms/ports.md.
  */
 uint64_t tpp_os_now_ms(void);
 

@@ -1,5 +1,5 @@
 # The MQTT client port (mqtt.h) and the minimal MQTT 5 client of our own that stands behind it on a computer (client/). A port for esp-mqtt or Zephyr is source only and not built
-# here: see link/platforms/README.md. Added from link/platforms/CMakeLists.txt for every board: the port and the codec need no OS and no board; the client needs the sockets port
+# here: see link/platforms/ports.md. Added from link/platforms/CMakeLists.txt for every board: the port and the codec need no OS and no board; the client needs the sockets port
 # of the board.
 add_library(tpp_link_mqtt_port INTERFACE) # the interface of the port: a header; a build adds the client of its stack
 target_include_directories(tpp_link_mqtt_port INTERFACE "${TPP_REPO_ROOT}")

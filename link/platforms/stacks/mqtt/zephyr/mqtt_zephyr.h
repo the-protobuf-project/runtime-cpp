@@ -1,6 +1,6 @@
 /** @file link/platforms/stacks/mqtt/zephyr/mqtt_zephyr.h
  * NOT RUN. The MQTT client port over the MQTT library of Zephyr (mqtt.c in this folder): the state of one client and the function that fills the table of the port. See
- * mqtt.c for what it relies on and link/platforms/README.md for what was and was not checked.
+ * mqtt.c for what it relies on and link/platforms/ports.md for what was and was not checked.
  * @ingroup link_stacks */
 #ifndef TPP_LINK_PLATFORMS_STACKS_MQTT_ZEPHYR_MQTT_ZEPHYR_H_
 #define TPP_LINK_PLATFORMS_STACKS_MQTT_ZEPHYR_MQTT_ZEPHYR_H_

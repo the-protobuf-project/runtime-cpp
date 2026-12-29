@@ -1,5 +1,5 @@
 # The CAN port (can.h) and the simulated bus (sim/) that stands in for a controller in the tests of the CAN driver. A port for a controller (TWAI, Zephyr CAN, SocketCAN) is
-# source only and not built here: see link/platforms/README.md. Added from link/platforms/CMakeLists.txt for every board: the port needs no OS and no board.
+# source only and not built here: see link/platforms/ports.md. Added from link/platforms/CMakeLists.txt for every board: the port needs no OS and no board.
 add_library(tpp_link_can_port INTERFACE) # the interface of the port: a header; a build adds the port of its stack
 target_include_directories(tpp_link_can_port INTERFACE "${TPP_REPO_ROOT}")
 target_link_libraries(tpp_link_can_port INTERFACE tpp_link_headers)

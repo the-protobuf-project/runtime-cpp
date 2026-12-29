@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Fails when a hand-written source, Starlark, shell or workflow file is longer
-# than 200 lines. Markdown, data, LICENSE and lock files are not checked.
+# Fails when a hand-written source, Starlark, shell, workflow, Markdown or TypeScript file is longer
+# than 200 lines. Data, LICENSE and lock files are not checked, nor copies: generated golden/ files
+# and the diagram kit (docs/assets/kit/*.ts, copied from the kit of The Protobuf Project).
 # The default scan is the whole repository: every member and tools.
 # Usage: check_line_limit.sh [files...]   (default: every checked file in the repo)
 set -euo pipefail
@@ -16,8 +17,9 @@ else
     cd "$root" && find . \( -name .git -o -name 'bazel-*' -o -name build \) -prune -o -type f \( \
       -name '*.c' -o -name '*.h' -o -name '*.cc' -o -name '*.hpp' -o -name '*.cpp' -o \
       -name '*.bzl' -o -name '*.bazel' -o -name 'BUILD' -o -name '.bazelrc' -o \
-      -name '*.sh' -o -name '*.yml' -o -name '*.yaml' -o -name 'CMakeLists.txt' -o -name '*.cmake' \
-    \) -print | sed 's|^\./||' | sort | sed "s|^|$root/|"
+      -name '*.sh' -o -name '*.yml' -o -name '*.yaml' -o -name 'CMakeLists.txt' -o -name '*.cmake' -o \
+      -name '*.md' -o -name '*.ts' \
+    \) -print | grep -vE '(^|/)golden/|^\./docs/assets/kit/[^/]*\.ts$' | sed 's|^\./||' | sort | sed "s|^|$root/|"
   )
 fi
 

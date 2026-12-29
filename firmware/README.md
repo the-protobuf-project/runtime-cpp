@@ -39,7 +39,7 @@ hw/sim/                        the simulated chip: pins, reset reason, retained 
 hw/esp-idf/                    the implementation for the ESP32-S3 with ESP-IDF (a part ran on a board, see below)
 ctl/                           the command-line client of a service, for a computer
 gateway/link-host/             the Rust library under the gateway of a project: Link's C core on a serial line, for a computer
-crypto/                        the cryptography of an encrypted link, and what turns it on in a build (see "Encryption")
+crypto/                        the cryptography of an encrypted link, and what turns it on in a build (see "Encryption" in device-service.md)
 hw/arduino/                    pins, watch, ADC and PWM over the Arduino API of the ESP32-S3 (compiled and linked, never run)
 boards/esp32s3/                the board: its pin table and the ESP-IDF component files
 tests/                         the test programs, the rig, and tests/fixture (Link code of a small service)
@@ -68,89 +68,7 @@ cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS='-fsanitize=add
 Using it from another CMake project: `add_subdirectory(firmware)`, then link `tpp::firmware` and, for a test on a computer, `tpp::firmware_hw_sim`.
 A board links its own implementation of `tpp/hw.h` instead of `tpp::firmware_hw_sim`.
 
-## What it does
-
-**The runner** (`tpp::fw::Runner`) is one task. A round takes the posted records, runs the due alarms, pumps the Connection and then waits **once**, on the Link
-connection if its transport has a wait, else on one os signal. `post()` (from a task) and `post_from_isr()` (from an interrupt) hand a record over and wake it;
-a full queue drops the record and counts it (`dropped_posts()`); each watched button and pin is then read again, so the last event tells the true state. `once()` and `every()` set alarms. No heap, no recursion, no global constructor with an effect.
-
-**The life** is one state machine: `Boot` (0), `Check` (1), `Unclaimed` (2, only with the claim), `LinkWait` (3), `Running` (4), `LinkLost` (5), `Safe` (7). The numbers are the health byte of the design
-and do not change; 6 (Updating) is for a later build. Boot goes to Check or Safe, Check to LinkWait or Safe, LinkWait to Running, Running to
-LinkLost, LinkLost to Running, and every state to Boot by a restart. Safe leaves only by a restart.
-
-<p align="center">
-  <img src="../docs/assets/firmware-life.svg" alt="The life states: Boot goes to Check, Check to LinkWait, LinkWait to Running; Running and LinkLost swap with the link; Boot or Check can end in Safe, which only a restart leaves." width="900">
-</p>
-
-The life without the claim: six states; Safe is left only by a restart. With the claim, Unclaimed stands between Check and LinkWait.
-
-**Safe values.** `Runner::boot()` is the first act of a device: every output of the wiring table is set up **at its safe level, in one action**, before a part or the
-application runs, and one that the chip refuses does not stop the others. Safe does the same and keeps it. After the link has been lost for `safe_after` (5 s), the outputs that **need the link** go to their safe level and stay
-there until the application sets them again; one that it switches on while there is no link goes back after the same time.
-**The hold time** (`max_hold_ms` in the wiring, `holds.hpp`): an output that is away from its safe level goes there when the application has not written it for that long. The link does not matter, nor the
-life state, nor a full alarm table. A repeated write of the same value starts the time again; a refused write does not. When the chip refuses the safe level, the runner tries again every second. For an
-`RgbLed` that a `Glow` moves, the write is the call of `to()` or `breathe()`; the frames are none, so a breath that nobody asks for again ends. The end can come late by the longest handler, and early
-by the handler that wrote. A handler that never returns is ended by the watchdog (8 s), and `boot()` then makes the outputs safe. So a hold time under 1 s is no safety bound. A link that the program closes itself is a lost link too: LinkLost, `safe_after`, `link_lost()`, counted once.
-
-**Commanded pins after a crash.** A panic can restart the processor and leave the pads as they are, so a pin that a command had driven would stay on. The commanded outputs and
-their safe levels are therefore noted in the retained block (bytes 44 to 63, with a check value), and `boot()` puts them safe before anything else. A damaged note means no pin.
-This was tried on the simulated chip (`sim::pads_survive`); it is **not confirmed on a board**, neither that the pads stay driven nor that the note survives. Until `boot()` runs, only a pull resistor helps.
-
-**The crash loop rule.** The reset reason and a 16-byte block with a check value live in the retained memory. A watchdog, brownout or crash restart adds one;
-a power-on or reset-pin start clears the count; a damaged block is a clean start. Three crashes with no 10 minutes of healthy running in between end in **Safe**: the
-parts and the application do not start, every output is safe, and the link still opens and **answers** (every method of the application gets `UNIMPLEMENTED`). After one hour in Safe, or
-on `restart()`, the device restarts once with one try left.
-
-**The store** (`tpp::fw::Store` over `tpp/hw_store.h`): small values (at most 234 bytes, by a number) that survive a restart. No heap. After a power loss a value is the old
-one or the new one. Each has a version and a check value: `load` says `Value`, `Nothing`, `Damaged`, `Newer` or `Failed`, the caller keeps its default for all but the first, and
-`failures()` counts what went wrong. A full or damaged store never stops the board. Keys 1 to 63 are the library's, 64 and up the application's; of these, 1000 to 1999 are for the generated remembered values.
-**The store keeps room for the owner record, the settings, the hold time, and USB or Bluetooth.** A key of an application is refused (`WouldBlock`) before that room is used; a value that is there may still be changed when it
-does not grow. A device whose store an older firmware filled starts as before; its claim is "not kept" until its application erases a value. On NVS the rule is 24 free entries for each page
-(`hw/esp-idf/store_room.h`). That makes the room **likely and not guaranteed**: Wi-Fi, Bluetooth and code that calls NVS itself share the partition and are not asked. Only a partition of its own would
-guarantee it. The numbers come from reading the source of NVS and a test on a computer, not from a board. The simulated store can lose
-its power at every flash step. On the ESP32-S3 it is NVS; the library never erases the partition, which Wi-Fi and Bluetooth use too.
-
-**Remembered values** (`Remembered<T>`, `remembered.hpp`): one value that an application keeps over a power cut. The generator makes one for each field of the message `Remembered` in the
-project's proto and loads it before `started()`. `get(value)` is false when there is none, `keep(value)` holds from now on, `forget()` erases. It is a `Kept<T>`, so the flash is written once the
-value stood still for 2 s and at most once in 10 s: **a power cut in the first seconds after `keep()` can lose the change.** In front of the value stands a number for the shape of its type. A stored value of
-another shape or size, or a damaged one, is ignored: `get()` is false. At most 230 bytes, no heap. The value is stored as it lies in memory, so it belongs to one chip and one compiler, as every
-value in that flash does. The rules of a field (`buf.validate`) are not checked by `keep()`. **With the claim they belong to the owner:** a factory reset
-and a new claim erase them (below). Without the claim nothing erases them but `forget()`.
-
-**The claim** (`Claim`, `ServeClaim`; off unless the program calls `Runner::claim_by`). A device that nobody has claimed waits in `Unclaimed` with its outputs safe and serves only the
-command `claim`; every other method gets `FAILED_PRECONDITION`. In Safe it is the same: with no owner only the claim is answered, it is taken, and the device stays in Safe. A claim over any transport stores the owner flag and the device goes on to LinkWait; a second claim is
-answered with ALREADY_EXISTS. Holding the button (5 s, `set_hold_ms`, kept in the store) is a **factory reset**: it erases the settings with their secrets, then every remembered value, then the hold time, then the flag, and restarts.
-So a power loss leaves an owned device with default settings, and never a device with no owner and the secrets of the last one. "Every remembered value" is every key from 1000 to 1999 that the store
-has, so those of fields that this firmware does not know any more go too. A value that waited for its write is dropped and `get()` is false. If the settings cannot be erased, nothing changes and the device keeps its owner.
-**A claim always starts clean**, because an owner can get lost in other ways too (a damaged flag). The claim first reads the flag again: a device whose store failed only at the start keeps its owner and
-answers ALREADY_EXISTS. When it cannot be read then either, nothing is erased and the claim is "not kept". Otherwise it erases the settings, the hold time and the remembered values, and then it writes the flag. When some of them are there and cannot be erased, the claim is refused with INTERNAL, "old settings not
-erased". Until the flag is in the store, every setting has its default, for the application too, and a write or a reset answers FAILED_PRECONDITION, "the claim is not kept". A remembered value holds in memory only until then,
-and a claim that is kept starts with none. While Unclaimed the
-application does not run: no `started()`, alarm, posted record, button or `settings_changed()`. No
-limit of writes applies. The other keys of an application (from `kFirstAppKey` on, without 1000 to 1999) are not erased: they are its own to clear. "Erased" is what the store does: NVS marks a value as gone, and someone
-who reads the flash chip may still find the old bytes. For the hold: when the runner was busy for more than a second, the hold starts again. If the flag cannot be stored, the claim holds until the
-next restart, the device runs with the defaults, and the reply says so; another `claim` tries again. **The claim is a flag and no protection: it has no secret.** Whoever reaches the link first can claim the device, and a claim does not say who
-calls later. Protection needs a secret and an encrypted link: see "Encryption". It is off unless a project turns it on.
-
-**When the owner is not known.** A flag that could not be read at the start says nothing about an owner. The device waits in Unclaimed, outputs safe, and reads the flag again by itself: after 5 s, then after
-10, 20, 40 s and so on, at most every 10 minutes, for as long as it runs. The looks are not counted as failures and not logged. When there is an owner, it goes on as the owner's device with its settings. Until
-then the button does nothing, because nobody can say what a hold would give away; a button that is still down when the owner is found must be pressed again. A **damaged** flag is no owner, as said above.
-
-**An owner record of a newer firmware** is an owner. An older firmware refuses the claim with FAILED_PRECONDITION, "owner of newer firmware", erases nothing, and says so in the log once. The device stays in
-Unclaimed: outputs safe, no application, the settings give their defaults. With the standard service it also answers `describe` (the life is `UNCLAIMED`), `supported`, `health` and `log_read`, as any owned device does;
-every other command gets FAILED_PRECONDITION. Install the newer firmware again, or hold the button: that is the factory reset. In Safe the button does nothing, as on every device.
-
-**Parts.** `AnalogSensor` (one ADC pin, millivolts), `Dimmer` (one PWM pin, 0 to 1000 per mille, 10 Hz to 40 kHz; also a motor driver's enable pin), `Led` (a GPIO, safe level and active level from the wiring: `Led{wire}`) and `Button` (an input with a pull, debounced with an alarm: `Runner::watch`).
-**Wiring** is a table of `tpp::fw::Wire{part, pin, role, active, safe, needs_link, max_hold_ms}` (`active` defaults to High, `max_hold_ms` to 0, no limit; `Button{wire, pull, debounce_ms}`).
-
-**The order of an entry.** `app.wire(runner)` (wiring and parts, no link), `runner.boot(now)` (every output at its safe level), then the link is opened, `app.bind(conn, runner)`, `runner.start(now)`, `runner.run()`. `start()` boots by itself if `boot()` was not called, and never boots twice. If the link cannot be opened, the outputs stay safe. **If `wire()` fails, call `runner.boot(now)` anyway and stop there**: it puts every output of the table at its safe level.
-
-**Random numbers (ESP32-S3).** Link refuses a nonce unless a radio or an entropy source is on. The first `tpp_hw_reset_reason` call, which `boot()` makes, starts the ADC source (`tpp_board_entropy_enable`; Kconfig `TPP_FW_ENTROPY_ADC`, default on). An entry needs nothing for it, and the library's own readings of an analog pin pause the source. A program that starts Wi-Fi or Bluetooth calls `tpp_hw_radio_starts()` (`tpp/hw_radio.h`) after `boot()` and just before: the radio feeds the numbers from then on. The generated entry for `transports: [bluetooth]` does it. A program that uses the ADC or I2S by itself calls `tpp_board_entropy_disable()` first.
-
-**USB or Bluetooth in one firmware** (`TransportChoice`, `tpp/firmware/transport/transport.hpp`). Both are in the program and a number in the store says which one the next start opens; the program's
-first choice holds until somebody chooses. `use_bluetooth(bool)` of the application base (C: `tpp_fw_use_bluetooth`) writes it, and a restart makes it count. Exactly one is open at a time.
-When the chosen one cannot start the other is opened, and in the crash loop the wire comes first. A radio that failed gives the random numbers back to the ADC with
-`tpp_hw_radio_failed()`. Tested over the simulated chip with two wires in memory; the drivers of a board are only compiled.
+What the firmware does for an application, part by part, has a page of its own: [What the firmware does](what-it-does.md).
 
 ## What an application base uses
 
@@ -236,93 +154,7 @@ A part is one class on top of `tpp/hw.h`; it knows no runner and no Link. The pa
    `tests/CMakeLists.txt`. Files stay under 200 lines and every public name has a doc comment.
 5. **ESP-IDF**: compile it (`examples/blink/esp-idf`). Compiled is not tested, and tested on a computer is not run on a board.
 
-## The standard device service
-
-`device/` answers `tpp.firmware.v1.Device` (the protos are in the firmware repository): one call, `ExecuteCommand`, and one topic, `PublishEvent`. A project gets it with
-`device_service: true` in `firmware.yaml`. Its sources are compiled **in the project** (CMake: `tpp::firmware_device`), because they need the project's nanopb messages and Link table;
-the parts with no message in them (pin rules, commanded pins, log ring, fault counters) are in the library and tested here. The whole is tested in `examples/bench` of the firmware repository.
-
-- **Answered:** `describe`, `supported`, `health`, `log_read`, `log_level`, `restart`, `pin_setup`, `pin_write`, `pin_read`, `pin_watch`, `analog_read`, `pwm_write`, `batch`,
-  and `setting_list`, `setting_read`, `setting_write`, `settings_reset` when the program has settings. A command that this device cannot do (no settings, a board with no ADC or PWM) answers
-  "not supported here" in its own reply, and `supported` says so. A command that the firmware has never heard of gets the reply `unknown`. To add a command: one row in `device/src/device_rules.hpp` and one line in `device_steps.hpp`.
-- **Published:** `started` once for each start, `pin_changed` for a watched pin, `fault` for a part whose last hardware call failed and for dropped posts. The topic is best effort: an event that finds no room waits, and only the newest level of a pin is kept.
-- **Pins:** a pin the chip does not have, one the board needs (`boards/NAME/pins.yaml`), one that a part uses, and every pin without `pins: open` is refused, on the device, for each command.
-  A commanded output goes back to its safe level when its hold ends, when the link has been lost for `safe_after`, and before a restart by command.
-- **Analog and PWM:** `pin_setup` first, under the same pin rules, and only on a pin that the board's table gives an ADC or a PWM. `pwm_hz` is 10 to 40000, and 0 means 1000. A PWM output starts
-  at its safe level and goes back to it exactly when a digital output does; a crash is covered by the same note (`pin_memory.hpp`). The four PWM channels are shared with the dimmers: with none
-  free, `pin_setup` answers RESOURCE_EXHAUSTED and the pin stays as it was. A pin that is set up for something else gives its channel back.
-- **Settings** (`settings.hpp`): a table of rows, one for each field of the product's message `Settings`, over `Store`. OK means that the value is in the flash. An unknown number is NOT_FOUND, a
-  wrong type INVALID_ARGUMENT, a value outside its range OUT_OF_RANGE, a full store RESOURCE_EXHAUSTED, a store that fails INTERNAL. After an error of the chip the store is read again: a value that is there after all is a normal change with OK. With "the
-  store failed" the old value holds. With "maybe done: store failed" the store could not be read either: the program goes on with the old value, and the flash has the old one or the new one. The next
-  read or write that reaches the store finds out, and a new value is then told as a change. In every other case the old value holds. A record of a newer firmware is kept: reads
-  give the defaults with FAILED_PRECONDITION, "kept by newer firmware", writes are refused with the same words, and only a reset replaces it. A damaged record answers DATA_LOSS with
-  the default, until the next write or reset repairs it. A secret row can be written and is never told: no reply, no event, no log line. With the claim on, setting 19000 is the hold time of its button.
-  The owner flag is no setting, and a reset leaves it. A reset always works, also on a record of a newer firmware. It erases two values, the product's settings and the hold time: cut between them it answers "reset only in part", and the next one finishes it.
-  **Taking `INPUT_ONLY` off a field in an update makes the secret that is stored readable:** give the new field another number. An equal value writes nothing.
-- **How often settings are written** (`write_budget.hpp`): each write takes one from an allowance before the flash is touched, and so does a reset, also when there is a hold time. There are 16, and one
-  comes back each minute. With none left the answer is RESOURCE_EXHAUSTED, "wait: one write a minute", and the old value holds. The claim and its button never need one. What did not touch the flash
-  costs nothing: an equal value, a refused one, a full store, a store that does not answer. An error in the middle of a write is paid. What is left, and how much of the minute has passed, is noted in
-  bytes 64 to 71 of the retained block. So a restart by command or a crash hands out nothing, and the running time of a device that restarts or wakes often adds up (a restart without notice loses at
-  most 10 s of it; the time asleep does not count). After a power loss there are 16 again. **A chip that gives fewer than 72 bytes cannot carry the note:** there a
-  start has none and gets one a minute, unless the power came on or the reset pin was pulled. Tried on the simulated chip only.
-- **`settings_allowed(next)`** of the application may refuse a combination that no range can say (`Settings::allow_by`): FAILED_PRECONDITION, and nothing is written. It is asked about a write, and
-  at the start about what the store holds; stored values that it refuses give every setting its default. **It must allow the defaults:** a reset is not asked about and always works, and from defaults that
-  are refused no single write may lead out. When two settings depend on each other, a host must write them in an order in which each step is allowed. It is not asked about setting 19000. It may run before
-  `started()`, and it may read the settings but not change them. **C++ only:** an application in C is not asked.
-- **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
-- **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too (and what only tells, when a newer firmware wrote the owner).
-- `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event and a log line, at most one a minute; later failures are told together.
-
-## Encryption
-
-Link can protect a connection itself (Noise with a pre-shared key): both sides prove that they have the same 32 bytes, and every unit after that is encrypted. It is **off by default**.
-`crypto/src/psa.c` gives Link the cryptography, from the Mbed TLS that ESP-IDF 6.1 ships, through PSA Crypto. None of it is ours. A device with a key **never falls back to a plain session**: a peer
-with no key, another key or another number gets nothing.
-
-> **What it does not give.** Whoever can read the flash can read the key: nothing here turns on flash encryption. The image, the build folder and a saved copy of the flash hold it too. The design of
-> Link's protection **has had no independent review**. Use one key for one device: with a shared key, one opened device opens them all.
-
-A project turns it on in its firmware.yaml, with `encryption:` and `key_id: N` (0 to 255), or, when it has the folder `config/`, in `config/encryption.ini`. `fw key new` makes the key. The generator writes `encryption.cmake` beside the entry, and
-`tpp_fw_encryption()` of `crypto/encryption.cmake` reads it: it sets `TPP_LINK_SECURITY=1` for the whole build, because that changes the size of Link's state, and puts the key in the image through
-`link_key.c` in the build folder. A build without the key file stops and names the command. Arduino is refused.
-
-- **Random numbers.** Private keys come from the chip's generator, and only while something feeds it (see "Random numbers"). When nothing does, the handshake fails.
-- **Heap.** The code here takes none after the start. PSA does, for each packet and handshake, and gives it back before the call returns. Most at once, **measured on a 64-bit computer**: 32 bytes for a packet,
-  1528 for a step of the handshake. The chip will differ. An empty heap ends the session; nothing is sent plain.
-- **Stack.** The task that runs the link computes the handshake. Added up from the frames in the ESP32-S3 image of `examples/build-light`: at most about 4400 bytes for the deepest path found.
-  Calls through pointers are followed by hand, so this is an estimate. Keep 8192 bytes for the main task, and measure on a board before you go lower.
-- **Size.** The same example over Bluetooth: the image grows from 495,936 to 584,880 bytes, and the static memory by 976 bytes.
-- **Bluetooth.** A protected link needs units of at least 41 bytes, more than Bluetooth's first 23, so the phone must agree on a larger size first. Not tried over a real radio.
-- **What a radio may do** does not change: `dev_open_radio` still decides whether the device service takes commands over a radio.
-
-**State:** tested on a computer, and run on an ESP32-S3 over USB (see "What ran on a board"). **Never run over Bluetooth or against a phone.** The tests need the sources of Mbed TLS 4: `TPP_IDF_PATH` in the environment, or `-DTPP_MBEDTLS4_DIR`
-(`TPP_MBEDTLS_DIR` is Link's own and means 3.6).
-
-```sh
-cmake -S firmware -B build-secure -DTPP_BUILD_TESTS=ON -DTPP_NANOPB_DIR=<nanopb> -DTPP_LINK_SECURITY=ON
-cmake --build build-secure -j5 && ctest --test-dir build-secure -R 'crypto|secure' --output-on-failure
-```
-
-## Arduino
-
-For the ESP32-S3 with arduino-esp32 4.0.0. It **compiles and links with arduino-cli; it has never run on a board.** The unchanged files of Link, this library and nanopb become Arduino libraries:
-`boards/esp32s3/arduino/libraries.txt` says which file goes where, with the compiler flags, the board options and the stack of the loop task. `tests/arduino/manifest.sh` checks that file.
-
-`hw/arduino/` holds the pins, the watch, the ADC and the PWM over the Arduino API, so a sketch can use `digitalWrite`, `analogRead` and `ledcAttach` for pins of its own. Where that API cannot keep a
-promise of `tpp/hw.h`, `esp32.c` calls the chip. The store, the watchdog, the reset reason, the restart, the retained block and the RGB LED are the files of `hw/esp-idf/`, unchanged.
-
-What a sketch must know:
-
-- **Includes.** `tpp_link.h` and `tpp_firmware.h` come before every other header of Link or of this library: `Arduino.h` has a macro `F`, and they set it aside.
-- **The line.** UART0 (GPIO 43 and 44) is Link's. `Serial` is the USB port (option USB CDC On Boot, else the build stops), and `printf` goes nowhere. The lines of the ROM and the bootloader, and the
-  report of a panic, still go to UART0.
-- **The store.** The core erases the store at the start when NVS finds no free page or a newer format, and the owner would be lost. `hw/arduino/start.c` prevents it. When the store does not start cleanly,
-  nothing erases it, and every read and write answers IO until the next start: the owner is "unread", never "none". A store that stays full needs a person with the flash tool. To do this the file
-  defines `verifyRollbackLater`, so a sketch cannot.
-- **The loop.** `loop()` calls `runner.run()`, which does not return. Do not call `enableLoopWDT()`: nothing would feed it. The watchdog of this library is another one, in the RTC part of the chip.
-- **The ADC.** It also feeds the random numbers of Link. Around an `analogRead` of your own call `tpp_board_entropy_disable()` and `tpp_board_entropy_enable()`.
-- **PWM.** Up to 4 pins. A setup waits for the first period, up to 100 ms at 10 Hz. Another frequency for a running PWM pauses the output at its safe level for that time. A sketch that starts its own
-  PWM first makes the steps of duty coarser from 39 kHz on.
+The standard device service, encryption and the Arduino build have a page of their own: [The device service, encryption and Arduino](device-service.md).
 
 ## Not in build 1
 

@@ -102,7 +102,7 @@ On a computer the binding is a stub and answers `Unsupported`.
 
 ## CAN
 
-C only, over a port of your controller ([how to write one](../../link/platforms/README.md#the-can-ports)). The options and the identifiers are in [`can.h`](../../link/drivers/can/can.h). `tpp_link_can_fixed_ids` makes the 29-bit pair of the fixed form. The shape of a call:
+C only, over a port of your controller ([how to write one](../../link/platforms/ports.md#the-can-ports)). The options and the identifiers are in [`can.h`](../../link/drivers/can/can.h). `tpp_link_can_fixed_ids` makes the 29-bit pair of the fixed form. The shape of a call:
 
 ```cpp
 tpp_link_can_options opt = {};
