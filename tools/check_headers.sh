@@ -8,7 +8,8 @@
 # Then the same sweep as C++26 (clang++ -std=c++2c; g++ -std=gnu++26 as well when a g++ of version 14 or later is found, or TPP_GXX names one): C++26 refuses what C++20 only
 # deprecates (arithmetic between two enumeration types), and ESP-IDF 6.1 builds as gnu++26. CXX26 names the clang++ (default clang++, which must exist). Only g++ saw that
 # break (Apple clang 21 accepts it); a TPP_GXX that is no program fails the check, so that CI can insist on g++-14.
-# A member whose headers include another member's (firmware includes link's) names those include roots, relative to ROOT, in USES_INCLUDES of checks.conf: every run has them.
+# A member with more than one include root (firmware: one per module) lists them, relative to MEMBER, in INCLUDE_DIRS of checks.conf (default: include); the sweep takes
+# every header under each. A member whose headers include another member's (firmware includes link's) names those include roots, relative to ROOT, in USES_INCLUDES of checks.conf: every run has them.
 # Usage: check_headers.sh MEMBER [ROOT]   (ROOT holds MEMBER; default: the repository)
 set -euo pipefail
 
@@ -18,7 +19,9 @@ root="${2:-${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.."
 . "$root/$member/checks.conf"
 cc="${CC:-cc}"
 cxx="${CXX:-c++}"
-inc=(-I"$root/$member/include")
+dirs=("${INCLUDE_DIRS[@]:-include}")
+inc=()
+for d in "${dirs[@]}"; do inc+=(-I"$root/$member/$d"); done
 for d in "${USES_INCLUDES[@]+"${USES_INCLUDES[@]}"}"; do inc+=(-I"$root/$d"); done
 warn=(-Wall -Wextra -Wpedantic -Wpadded -Wconversion -Wshadow -Werror)
 
@@ -38,8 +41,10 @@ done
 # The sweep over everything in include/, with that folder alone on the include path (a typedef follows the include: a header of macros only is an empty unit). Without -Wpadded: the layout of the internal structs is the business of the state checks.
 warn=(-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror)
 all=()
-while IFS= read -r f; do all+=("${f#"$root/$member/include/"}"); done < <(find -L "$root/$member/include" -type f \( -name '*.h' -o -name '*.hpp' \) | sort)
-[ "${#all[@]}" -gt 0 ] || { echo "FAIL: no header found under $member/include: the sweep would pass for nothing"; exit 1; }
+for d in "${dirs[@]}"; do
+  while IFS= read -r f; do all+=("${f#"$root/$member/$d/"}"); done < <(find -L "$root/$member/$d" -type f \( -name '*.h' -o -name '*.hpp' \) | sort)
+done
+[ "${#all[@]}" -gt 0 ] || { echo "FAIL: no header found under the include roots of $member: the sweep would pass for nothing"; exit 1; }
 combos=()   # each option at 0 and at 1; one run as the build comes when there is none
 for opt in "${HEADER_OPTIONS[@]+"${HEADER_OPTIONS[@]}"}"; do combos+=("$opt=0" "$opt=1"); done
 [ "${#combos[@]}" -gt 0 ] || combos=("")

@@ -14,7 +14,7 @@ It is **build 1**: what the first application, Blink, needs, with an interface t
 | --- | --- | --- |
 | 1 | A hw implementation for one chip or framework | `hw/sim` (computer); `hw/esp-idf` (ESP32-S3: a part ran on a board) |
 | 2 | `tpp/hw.h`: C, 10 functions, returns 0 or a Link code | `include/tpp/hw.h` |
-| 3 | Parts: `Led`, `Button`. They call hw and know no runner and no Link | `include/tpp/firmware/parts.hpp` |
+| 3 | Parts: `Led`, `Button`. They call hw and know no runner and no Link | `include/tpp/firmware/parts/parts.hpp` |
 | 4 | The library `tpp::fw`: runner, life, alarms, crash loop, application base | `include/tpp/firmware/`, `src/` |
 | 5 | The application (generated base, owner's class) | not here; `tests/lamp_app.hpp` shows the shape |
 
@@ -30,7 +30,7 @@ Link stands beside: the runner owns a `tpp::link::Connection`, pumps it and wait
 
 ```text
 include/tpp/hw.h               layer 2 (C11)
-include/tpp/firmware/api.h     #define TPP_FW_API 1: the number of the interface
+include/tpp/firmware/app/api.h     #define TPP_FW_API 1: the number of the interface
 include/tpp/firmware.hpp       the one header an application includes
 include/tpp/firmware/*.hpp     runner, app, parts, life, alarms, holds, wiring, retained, hook
 src/                           the non-template code
@@ -147,7 +147,7 @@ every other command gets FAILED_PRECONDITION. Install the newer firmware again, 
 
 **Random numbers (ESP32-S3).** Link refuses a nonce unless a radio or an entropy source is on. The first `tpp_hw_reset_reason` call, which `boot()` makes, starts the ADC source (`tpp_board_entropy_enable`; Kconfig `TPP_FW_ENTROPY_ADC`, default on). An entry needs nothing for it, and the library's own readings of an analog pin pause the source. A program that starts Wi-Fi or Bluetooth calls `tpp_hw_radio_starts()` (`tpp/hw_radio.h`) after `boot()` and just before: the radio feeds the numbers from then on. The generated entry for `transports: [bluetooth]` does it. A program that uses the ADC or I2S by itself calls `tpp_board_entropy_disable()` first.
 
-**USB or Bluetooth in one firmware** (`TransportChoice`, `tpp/firmware/transport.hpp`). Both are in the program and a number in the store says which one the next start opens; the program's
+**USB or Bluetooth in one firmware** (`TransportChoice`, `tpp/firmware/transport/transport.hpp`). Both are in the program and a number in the store says which one the next start opens; the program's
 first choice holds until somebody chooses. `use_bluetooth(bool)` of the application base (C: `tpp_fw_use_bluetooth`) writes it, and a restart makes it count. Exactly one is open at a time.
 When the chosen one cannot start the other is opened, and in the crash loop the wire comes first. A radio that failed gives the random numbers back to the ADC with
 `tpp_hw_radio_failed()`. Tested over the simulated chip with two wires in memory; the drivers of a board are only compiled.
@@ -169,11 +169,11 @@ A method the application does not have is simply not bound, so Link answers `UNI
 
 ## An application in C
 
-`tpp/firmware/app.h` (C11) is a thin C interface over the same library: `tpp_fw_led_*` for both kinds of LED, `tpp_fw_button_*`, `tpp_fw_analog_*`, `tpp_fw_dimmer_*`, and
+`tpp/firmware/app/app.h` (C11) is a thin C interface over the same library: `tpp_fw_led_*` for both kinds of LED, `tpp_fw_button_*`, `tpp_fw_analog_*`, `tpp_fw_dimmer_*`, and
 `tpp_fw_runner_*` for alarms, posted records, the life and a restart. The C side has handles, never storage. A generated App in C++ passes the calls on, with
-`tpp/firmware/app_c.hpp`: a new part adds a `CHandle` there and its functions in `app.h`. The generated App calls the owner's `NAME_pressed` and `NAME_released` for each button NAME.
+`tpp/firmware/app/app_c.hpp`: a new part adds a `CHandle` there and its functions in `app.h`. The generated App calls the owner's `NAME_pressed` and `NAME_released` for each button NAME.
 Settings are read by name with `tpp_fw_number_setting_get`, `tpp_fw_flag_setting_get` and `tpp_fw_bytes_setting_get`, and the App calls the owner's `settings_changed`.
-Remembered values have typed functions in the generated `NAME.app.h`, `NAME_remembered_FIELD_get`, `_keep` and `_forget`, over `tpp/firmware/remembered.h`. A C application
+Remembered values have typed functions in the generated `NAME.app.h`, `NAME_remembered_FIELD_get`, `_keep` and `_forget`, over `tpp/firmware/settings/remembered.h`. A C application
 cannot refuse a setting (`settings_allowed`): that is for C++ only.
 
 ## The command-line client
@@ -216,7 +216,7 @@ Later groups, **named and not built**: buses (I2C, SPI), sleep, random bytes, id
 
 ## Smooth colours
 
-`RgbLed::show(Colour)` shows a colour. `FromHsv(hue, saturation, brightness, full)` makes one from the numbers of a colour wheel. `Glow` (`tpp/firmware/fade.hpp`) makes it change smoothly: `glow.to(runner, colour, ms)` and `glow.breathe(runner, low, high, period, ms)`.
+`RgbLed::show(Colour)` shows a colour. `FromHsv(hue, saturation, brightness, full)` makes one from the numbers of a colour wheel. `Glow` (`tpp/firmware/effects/fade.hpp`) makes it change smoothly: `glow.to(runner, colour, ms)` and `glow.breathe(runner, low, high, period, ms)`.
 It sends 40 frames a second while the colour changes and none when it stands still. After the library made the LED safe (the hold time, a lost link with `needs_link`) it sends none until the next call. A program that shows what a peer told it calls `runner().check_peer(true)` in `started()`: then
 `link_lost()` also comes when the peer is gone without a word.
 
@@ -276,7 +276,7 @@ the parts with no message in them (pin rules, commanded pins, log ring, fault co
 ## Encryption
 
 Link can protect a connection itself (Noise with a pre-shared key): both sides prove that they have the same 32 bytes, and every unit after that is encrypted. It is **off by default**.
-`crypto/psa.c` gives Link the cryptography, from the Mbed TLS that ESP-IDF 6.1 ships, through PSA Crypto. None of it is ours. A device with a key **never falls back to a plain session**: a peer
+`crypto/src/psa.c` gives Link the cryptography, from the Mbed TLS that ESP-IDF 6.1 ships, through PSA Crypto. None of it is ours. A device with a key **never falls back to a plain session**: a peer
 with no key, another key or another number gets nothing.
 
 > **What it does not give.** Whoever can read the flash can read the key: nothing here turns on flash encryption. The image, the build folder and a saved copy of the flash hold it too. The design of

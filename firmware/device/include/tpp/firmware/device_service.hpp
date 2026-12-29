@@ -7,14 +7,14 @@
 #include <optional>
 #include <span>
 
-#include "tpp/firmware/claim_serve.hpp"
-#include "tpp/firmware/counts.hpp"
+#include "tpp/firmware/claim/claim_serve.hpp"
+#include "tpp/firmware/health/counts.hpp"
 #include "tpp/firmware/device_codec.hpp"
-#include "tpp/firmware/log_ring.hpp"
-#include "tpp/firmware/pin_desk.hpp"
-#include "tpp/firmware/probe.hpp"
-#include "tpp/firmware/runner.hpp"
-#include "tpp/firmware/settings_gate.hpp"
+#include "tpp/firmware/health/log_ring.hpp"
+#include "tpp/firmware/pins/pin_desk.hpp"
+#include "tpp/firmware/parts/probe.hpp"
+#include "tpp/firmware/core/runner.hpp"
+#include "tpp/firmware/settings/settings_gate.hpp"
 
 namespace tpp::fw {
 

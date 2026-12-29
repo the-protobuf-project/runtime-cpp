@@ -1,4 +1,4 @@
-# The device library for the ESP32-S3 as one ESP-IDF component: the firmware library of firmware/src (the runner, the life states, the parts, the alarms, the wiring
+# The device library for the ESP32-S3 as one ESP-IDF component: the firmware library of the modules of firmware/modules.cmake (the runner, the life states, the parts, the alarms, the wiring
 # table, the crash loop rule) and the ESP-IDF implementation of tpp/hw.h of firmware/hw/esp-idf (pins, restart, reset reason, watchdog, retained block). The component is
 # this directory; its name is the name of the directory, "tpp_firmware". It sits on Link's component, tpp_link (link/platforms/boards/esp32s3/tpp_link), and so a project
 # adds both with two lines in its top-level CMakeLists.txt, before project():
@@ -13,14 +13,21 @@ set(tpp_glob_flags)
 if(NOT CMAKE_SCRIPT_MODE_FILE)
     set(tpp_glob_flags CONFIGURE_DEPENDS)
 endif()
-file(GLOB tpp_fw_cpp ${tpp_glob_flags} "${tpp_fw_dir}/src/*.cpp")      # the library: C++20, no framework header
+include("${tpp_fw_dir}/modules.cmake")                                  # TPP_FW_MODULES: one folder per module, from the bottom
+set(tpp_fw_cpp)
+set(tpp_fw_include "${tpp_fw_dir}/include" "${tpp_fw_dir}/crypto/include")
+foreach(tpp_module IN LISTS TPP_FW_MODULES)
+    file(GLOB tpp_module_cpp ${tpp_glob_flags} "${tpp_fw_dir}/${tpp_module}/src/*.cpp") # the library: C++20, no framework header
+    list(APPEND tpp_fw_cpp ${tpp_module_cpp})
+    list(APPEND tpp_fw_include "${tpp_fw_dir}/${tpp_module}/include")
+endforeach()
 file(GLOB tpp_fw_hw ${tpp_glob_flags} "${tpp_fw_dir}/hw/esp-idf/*.c")  # tpp/hw.h for ESP-IDF: C11, reaches ESP-IDF headers
 
-# The public include directory is the library's (tpp/firmware.hpp, tpp/hw.h). Link's headers and its "link/..." root come with tpp_link, which is public because the
+# The public include directories are the library's (tpp/firmware.hpp, tpp/hw.h, and one per module). Link's headers and its "link/..." root come with tpp_link, which is public because the
 # library's headers include them. Everything ESP-IDF is private: no header of this component names a framework.
 idf_component_register(
     SRCS ${tpp_fw_cpp} ${tpp_fw_hw}
-    INCLUDE_DIRS "${tpp_fw_dir}/include"
+    INCLUDE_DIRS ${tpp_fw_include}
     PRIV_INCLUDE_DIRS "${tpp_fw_dir}/hw/esp-idf"
     REQUIRES tpp_link
     PRIV_REQUIRES esp_driver_gpio esp_driver_ledc esp_adc esp_driver_rmt esp_rom esp_system esp_hw_support esp_hal_wdt hal soc freertos esp_common nvs_flash)
@@ -35,7 +42,7 @@ set_source_files_properties(${tpp_fw_hw} PROPERTIES COMPILE_OPTIONS "-Wall;-Wext
 # Link's own protection (firmware.yaml: encryption:): the crypto interface over ESP-IDF's Mbed TLS, and the C file with the key, which the build made (crypto/encryption.cmake).
 # Mbed TLS is asked for only here, so a build without encryption links nothing of it.
 if(CONFIG_TPP_FW_ENCRYPTION)
-    set(tpp_fw_crypto "${tpp_fw_dir}/crypto/psa.c" "${tpp_fw_dir}/crypto/random_esp32s3.c")
+    set(tpp_fw_crypto "${tpp_fw_dir}/crypto/src/psa.c" "${tpp_fw_dir}/crypto/src/random_esp32s3.c")
     set_source_files_properties(${tpp_fw_crypto} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wconversion;-Wshadow;-Werror")
     idf_build_get_property(tpp_fw_key TPP_FW_LINK_KEY_C)
     target_sources(${COMPONENT_LIB} PRIVATE ${tpp_fw_crypto} ${tpp_fw_key})

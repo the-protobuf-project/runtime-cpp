@@ -8,7 +8,7 @@
 
 #include "link/drivers/serial/serial.hpp"
 #if TPP_CTL_ENCRYPTION
-#include "tpp/firmware/encryption.hpp"
+#include "tpp/firmware/crypto/encryption.hpp"
 #endif
 
 namespace tpp::ctl {

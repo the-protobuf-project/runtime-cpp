@@ -1,0 +1,4 @@
+# The tests of the store module (the store alone, and the room an application leaves), over the support of firmware/testing.
+foreach(t store_test store_room_test)
+  tpp_firmware_test(${t})
+endforeach()

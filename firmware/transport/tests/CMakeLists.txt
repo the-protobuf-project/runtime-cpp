@@ -1,0 +1,4 @@
+# The tests of the transport module (USB or Bluetooth, kept in the store), over the support of firmware/testing.
+foreach(t transport_test)
+  tpp_firmware_test(${t})
+endforeach()

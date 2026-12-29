@@ -47,18 +47,36 @@ if(TPP_WERROR)
 endif()
 
 # The library: C++20 without exceptions or RTTI, no heap. It calls tpp_hw_* and tpp_os_*, which the hw implementation and the OS port of the build define.
-add_library(tpp_firmware STATIC src/alarms.cpp src/analog_sensor.cpp src/counts.cpp src/dimmer.cpp src/life.cpp src/log_ring.cpp src/parts.cpp src/pin_desk.cpp src/pin_rules.cpp src/retained.cpp src/rgb_led.cpp src/runner.cpp src/runner_life.cpp src/wiring.cpp)
-target_sources(tpp_firmware PRIVATE src/app_c.cpp src/app_c_parts.cpp src/app_c_remembered.cpp src/app_c_settings.cpp) # the C interface, tpp/firmware/app.h
-target_sources(tpp_firmware PRIVATE src/claim.cpp src/claim_serve.cpp src/pin_memory.cpp src/runner_claim.cpp src/store.cpp)
-target_sources(tpp_firmware PRIVATE src/pin_desk_analog.cpp src/settings.cpp src/settings_change.cpp src/settings_wire.cpp src/write_budget.cpp) # the analog and PWM pins of commands, the settings
-target_sources(tpp_firmware PRIVATE src/fade.cpp src/holds.cpp src/kept.cpp src/transport.cpp) # smooth colours, hold times, values that come back after a power cut, USB or Bluetooth
-target_include_directories(tpp_firmware PUBLIC include "${TPP_REPO_ROOT}")
-target_compile_features(tpp_firmware PUBLIC cxx_std_20)
-target_compile_options(tpp_firmware PRIVATE -fno-exceptions -fno-rtti)
-target_link_libraries(tpp_firmware PUBLIC tpp_link_cpp tpp_link_conn tpp_link_handover tpp_link PRIVATE tpp_firmware_warnings)
+# One folder per module (modules.cmake, docs/layout.md). tpp_firmware_headers carries the include roots of every module, the umbrella and hw interface (include/) and
+# the repository (link/drivers/...); each module with sources is an object library (tpp_firmware_<module>, its folder's CMakeLists.txt), and tpp_firmware is the one
+# archive of all their objects, so a linker that reads an archive once (GNU ld) needs no order between the modules.
+include(modules.cmake)
+add_library(tpp_firmware_headers INTERFACE)
+target_include_directories(tpp_firmware_headers INTERFACE include crypto/include "${TPP_REPO_ROOT}")
+foreach(tpp_module IN LISTS TPP_FW_MODULES)
+  target_include_directories(tpp_firmware_headers INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/${tpp_module}/include")
+endforeach()
+target_compile_features(tpp_firmware_headers INTERFACE cxx_std_20)
+target_link_libraries(tpp_firmware_headers INTERFACE tpp_link_cpp tpp_link_conn tpp_link_handover tpp_link)
 if(TARGET tpp_link_os)
-  target_link_libraries(tpp_firmware PUBLIC tpp_link_os) # the OS port of the board of the build (host: posix)
+  target_link_libraries(tpp_firmware_headers INTERFACE tpp_link_os) # the OS port of the board of the build (host: posix)
 endif()
+
+# tpp_firmware_module(NAME SOURCES...): the object library of one module, whose objects go into tpp_firmware.
+function(tpp_firmware_module name)
+  add_library(tpp_firmware_${name} OBJECT ${ARGN})
+  target_compile_options(tpp_firmware_${name} PRIVATE -fno-exceptions -fno-rtti)
+  target_link_libraries(tpp_firmware_${name} PRIVATE tpp_firmware_headers tpp_firmware_warnings)
+  target_sources(tpp_firmware PRIVATE $<TARGET_OBJECTS:tpp_firmware_${name}>)
+endfunction()
+
+add_library(tpp_firmware STATIC)
+target_link_libraries(tpp_firmware PUBLIC tpp_firmware_headers)
+foreach(tpp_module IN LISTS TPP_FW_MODULES)
+  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${tpp_module}/CMakeLists.txt") # common is headers only
+    add_subdirectory(${tpp_module})
+  endif()
+endforeach()
 add_library(tpp::firmware ALIAS tpp_firmware)
 if(TPP_LINK_SECURITY) # Link's own protection: the crypto interface over Mbed TLS (crypto/), and the key of the project when it has one
   add_subdirectory(crypto)
@@ -90,9 +108,8 @@ if(TARGET tpp_link_serial AND TARGET tpp_link_nanopb)
 endif()
 
 # The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it.
-add_library(tpp_firmware_hw_sim STATIC hw/sim/pins.cpp hw/sim/chip.cpp hw/sim/rgb.cpp hw/sim/analog.cpp)
-target_sources(tpp_firmware_hw_sim PRIVATE hw/sim/store.cpp)
-target_include_directories(tpp_firmware_hw_sim PUBLIC hw/sim/include PRIVATE hw/sim)
+add_library(tpp_firmware_hw_sim STATIC hw/sim/src/pins.cpp hw/sim/src/chip.cpp hw/sim/src/rgb.cpp hw/sim/src/analog.cpp hw/sim/src/store.cpp)
+target_include_directories(tpp_firmware_hw_sim PUBLIC hw/sim/include PRIVATE hw/sim/src)
 target_include_directories(tpp_firmware_hw_sim PUBLIC include)
 target_link_libraries(tpp_firmware_hw_sim PUBLIC tpp_link_headers PRIVATE tpp_firmware_warnings)
 target_compile_options(tpp_firmware_hw_sim PRIVATE -fno-exceptions -fno-rtti)
@@ -105,9 +122,16 @@ endif()
 
 if(TPP_BUILD_TESTS)
   enable_testing()
-  add_subdirectory(tests)
+  add_subdirectory(testing) # the support of every module's tests, and the header-alone compile; nothing when link has no OS port and no memory driver
+  if(TARGET tpp_firmware_test_support)
+    foreach(tpp_module IN LISTS TPP_FW_MODULES ITEMS crypto hw/sim hw/arduino)
+      if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${tpp_module}/tests/CMakeLists.txt")
+        add_subdirectory(${tpp_module}/tests)
+      endif()
+    endforeach()
+  endif()
   # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root. check_headers.sh compiles the C headers of HEADERS and sweeps
-  # every header of include/, with the include roots of link that USES_INCLUDES of checks.conf names; tests/CMakeLists.txt also compiles each C++ header alone.
+  # every header of include/, with the include roots of link that USES_INCLUDES of checks.conf names; testing/CMakeLists.txt also compiles each C++ header alone.
   set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")
   add_test(NAME firmware_headers_test COMMAND bash "${TPP_REPO_ROOT}/tools/check_headers.sh" firmware "${TPP_REPO_ROOT}")
   set_tests_properties(firmware_headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")

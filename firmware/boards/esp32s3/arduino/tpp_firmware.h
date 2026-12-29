@@ -12,7 +12,7 @@
 #pragma push_macro("F")
 #undef F
 #include "tpp/firmware.hpp"
-#include "tpp/firmware/app_c.hpp"
+#include "tpp/firmware/app/app_c.hpp"
 #pragma pop_macro("F")
 #endif
 

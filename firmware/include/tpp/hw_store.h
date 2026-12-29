@@ -3,7 +3,7 @@
  * The store of the chip: small named values in flash that survive a restart and a power loss. Four C functions beside tpp/hw.h, with the same rules: each
  * returns 0 or a negative Link code (tpp/link/codes.h), and none may be called from an interrupt. Only the task of the runner calls them. A flash write can
  * stop the processor for a time that the chip gives, so write only what changed. The library puts a version and a check value around every value
- * (tpp/firmware/store.hpp); an application uses that and not these functions.
+ * (tpp/firmware/store/store.hpp); an application uses that and not these functions.
  */
 #ifndef TPP_HW_STORE_H_
 #define TPP_HW_STORE_H_
@@ -18,7 +18,7 @@ extern "C" {
 
 /** The largest value in bytes. */
 #define TPP_HW_STORE_VALUE_MAX 240u
-/** The first key of an application. The keys below it are the library's (tpp/firmware/store.hpp). */
+/** The first key of an application. The keys below it are the library's (tpp/firmware/store/store.hpp). */
 #define TPP_HW_STORE_APP_KEY 64u
 /** How many values the library keeps at most: the settings, the owner record, the hold time of the claim, and USB or Bluetooth. The store keeps room for them. */
 #define TPP_HW_STORE_LIBRARY_VALUES 4u
