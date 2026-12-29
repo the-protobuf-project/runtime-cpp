@@ -54,11 +54,11 @@ class Server {
   Server(const Server&) = delete;             ///< Not copyable.
   Server& operator=(const Server&) = delete;  ///< Not assignable.
 
-  /// Adds a check at the end of the chain. @param check the check, not null @return Ok; InvalidArgument for null; BufferTooSmall when the chain is full
-  [[nodiscard]] link::Status use(CallCheck check) {
-    if (check == nullptr) return link::Status::InvalidArgument;
+  /// Adds a check at the end of the chain. @param added the check, not null @return Ok; InvalidArgument for null; BufferTooSmall when the chain is full
+  [[nodiscard]] link::Status use(CallCheck added) {
+    if (added == nullptr) return link::Status::InvalidArgument;
     if (count_ == MaxChecks) return link::Status::BufferTooSmall;
-    checks_[count_++] = check;
+    checks_[count_++] = added;
     return link::Status::Ok;
   }
 
