@@ -1,7 +1,7 @@
 /**
  * @file boot.c
  * The boot table over esp_ota_*. NOT RUN (see tpp_updates_esp.h). Trial boot is reported only when TPP_UPDATES_ESP_TRIAL is 1, which follows
- * CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE of the application's sdkconfig unless the build sets it (plan.md, Q14).
+ * CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE of the application's sdkconfig unless the build sets it.
  */
 #include <string.h>
 

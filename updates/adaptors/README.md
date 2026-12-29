@@ -14,7 +14,7 @@ cryptography of their own. The mapping was designed in platform-map.md (docs/upd
 
 ## Trial boot is off until it is known to be on
 
-- **ESP-IDF.** A trial boot needs `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` in the **bootloader** (default n; plan.md, Q14). The application cannot turn it on. The adaptor follows the same option
+- **ESP-IDF.** A trial boot needs `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` in the **bootloader** (off by default in ESP-IDF). The application cannot turn it on. The adaptor follows the same option
   of the application's sdkconfig, which is right only when the bootloader came from that sdkconfig; `TPP_UPDATES_ESP_TRIAL` overrides it. With it 0 the boot table reports no trial capability and the
   device refuses every offer. A running image whose version string is not `major.minor.revision[.build]` also reports no trial capability.
 - **Zephyr.** MCUboot must be built in swap mode or in direct-XIP mode with revert, and the application cannot read that: `CONFIG_TPP_UPDATES_TRIAL` (`TPP_UPDATES_ZEPHYR_TRIAL`) says it. Default off.

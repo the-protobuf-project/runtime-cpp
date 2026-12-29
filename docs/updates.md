@@ -1,8 +1,7 @@
 # updates: the map
 
 The member `updates` (folder `updates/`, issue runtime-cpp#17) is the device side of firmware updates above Link, written in C. This file says what is built, how it is
-tested and against what. The design is the folder docs/updates/ of the link repository (README.md there lists sixteen documents); the plan with the acceptance of each work
-package is its plan.md section 2. The folder map and the public headers are in [updates/README.md](../updates/README.md).
+tested and against what. The design is the folder docs/updates/ of the link repository (README.md there lists the documents); the folder map and the public headers are in [updates/README.md](../updates/README.md).
 
 ## Rules of the member
 
@@ -48,4 +47,4 @@ the host (`//updates/host`) is 5,626 bytes and its procedure `tpp_updates_host_r
 
 ## Status
 
-See the table of work packages in [updates/README.md](../updates/README.md); each commit of the member says which acceptance line of plan.md section 2 it meets.
+The device core, the host in C and the C++ face are built and tested, on a computer only. The adaptors are source only: see [updates/adaptors/README.md](../updates/adaptors/README.md).
