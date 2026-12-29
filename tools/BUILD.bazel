@@ -61,6 +61,27 @@ sh_test(
     ],
 )
 
+# No include points up (runtime-cpp #33, rule 4): link < updates < firmware, and the firmware modules in the order of firmware/modules.cmake. It reads the real
+# repository behind MODULE.bazel, as members_test does, so it runs outside the sandbox and never from the cache.
+sh_test(
+    name = "layers_test",
+    srcs = ["check_layers.sh"],
+    args = ["$(rootpath //:MODULE.bazel)"],
+    data = ["//:MODULE.bazel"],
+    tags = [
+        "checks",
+        "external",
+        "local",
+    ],
+)
+
+# The negative control of the layer check: an include that points up, in a copy, must fail.
+sh_test(
+    name = "layers_self_test",
+    srcs = ["check_layers.sh"],
+    args = ["--self-test"],
+)
+
 # Text, data and bss per object against the budgets of the member: bazel run //tools:size_report -- MEMBER --host.
 sh_binary(
     name = "size_report",

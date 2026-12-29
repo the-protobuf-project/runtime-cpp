@@ -38,4 +38,6 @@ if(TPP_BUILD_TESTS)
   add_test(NAME line_limit COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_line_limit.sh")
   add_test(NAME doc_comments COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_doc_comments.sh")
   add_test(NAME members COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_members.sh" "${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME layers COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_layers.sh" "${CMAKE_CURRENT_SOURCE_DIR}") # rule 4: no include points up
+  add_test(NAME layers_self_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_layers.sh" --self-test)
 endif()
