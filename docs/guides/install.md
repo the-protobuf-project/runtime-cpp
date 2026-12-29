@@ -97,8 +97,23 @@ Over UDP the first two lines can come in either order. `thermometer memory` uses
 
 ## Build with Bazel
 
+Point Bazel at the `link` checkout beside this one, then run one test:
+
+<!-- clean-clone:setup -->
 ```sh
-echo 'common --override_module=tpp_link=../link' > user.bazelrc   # test against the link checkout beside this one
+echo 'common --override_module=tpp_link=../link' > user.bazelrc
+```
+<!-- /clean-clone:setup -->
+
+<!-- clean-clone:check -->
+```sh
+bazelisk test //link/tests/vectors:vec_frame
+```
+<!-- /clean-clone:check -->
+
+CI runs these two blocks in a new clone, on macOS and Linux, with Bazel 8.9.0 and 9.4.0.
+
+```sh
 bazelisk test //link/...                                 # the tests, with the shared test vectors
 bazelisk test //link/... --//link:streaming=false        # without streaming calls
 bazelisk test --config=asan //link/...                   # with AddressSanitizer
@@ -107,7 +122,7 @@ tools/check_both.sh                                      # the plain and the pro
 ```
 
 > [!NOTE]
-> Not tried: every Bazel command here. Another session was using Bazel in the checkout.
+> Not tried from a new clone: the other Bazel commands of this section.
 
 `user.bazelrc` is git-ignored. It also holds `common --repo_env=TPP_NANOPB_DIR=...`, `TPP_MBEDTLS_DIR` and `TPP_OPENSSL_DIR`. A test that needs a folder you did not give is skipped, and the Bazel summary says `SKIPPED`.
 

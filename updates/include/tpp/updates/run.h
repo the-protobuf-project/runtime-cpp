@@ -54,8 +54,9 @@ typedef enum tpp_updates_in_trial {
 
 /** Where the bytes of the image come from: read len bytes at offset into buf; OK, or a negative number. The run never asks for a byte at or beyond size. */
 typedef struct tpp_updates_image {
-    uint32_t size;  /**< bytes of the image */
-    void *user;     /**< passed to read */
+    uint32_t size;      /**< bytes of the image */
+    uint32_t reserved;  /**< zero; keeps the count of uint32_t members even (no padding on 64 bits) */
+    void *user;         /**< passed to read */
     int32_t (*read)(void *user, uint32_t offset, uint8_t *buf, uint32_t len);  /**< the reader */
 } tpp_updates_image;
 
@@ -77,6 +78,7 @@ typedef struct tpp_updates_attempt {
     tpp_updates_version from_version, to_version, running;   /**< the version at the start, the offered one, the one that ran at the latest read */
     uint32_t bytes_sent, segments, resends;                  /**< bytes given to UploadImage, calls of UploadImage, bytes sent that the device already had */
     uint32_t outcome, outcome_reason;                        /**< a tpp_updates_outcome (NONE while the run goes on) and the reason that goes with it */
+    uint32_t reserved;                                       /**< zero; keeps the count of uint32_t members even (no padding on 64 bits) */
     uint64_t planned_ms, offered_ms, first_byte_ms, last_byte_ms, verified_ms, applied_ms, trial_ms, ended_ms, last_event_ms; /**< times of the clock of the record; 0: not yet */
     tpp_updates_link_error errors[TPP_UPDATES_RECORD_ERRORS]; /**< the latest link errors, oldest first once full */
     uint32_t error_count;                                    /**< errors seen in all, also those that no longer fit */

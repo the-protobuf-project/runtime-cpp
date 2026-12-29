@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
     (void)fseek(g_image, 0, SEEK_END);
     memset(&run, 0, sizeof run);
     run.struct_size = (uint32_t)sizeof run, run.abi_version = TPP_UPDATES_ABI_VERSION, run.attempt_id = attempt, run.body = body, run.signature = sig, run.key_id = key;
-    run.preferred_chunk = chunk, run.image = (tpp_updates_image){(uint32_t)ftell(g_image), NULL, read_image}, run.apply = apply, run.in_trial = in_trial, run.sink = sink;
+    run.preferred_chunk = chunk, run.image = (tpp_updates_image){.size = (uint32_t)ftell(g_image), .read = read_image}, run.apply = apply, run.in_trial = in_trial, run.sink = sink;
     run.total_ms = timeout_s * 1000u, run.connect_ms = timeout_s * 1000u;
     printf("host: updates_host (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32 " to 127.0.0.1:%" PRIu32 "\n", port, device);
     printf("host: image %s, %" PRIu32 " bytes, attempt %" PRIu32 ", key id %" PRIu32 " (a TEST key id)\n", image, run.image.size, attempt, key);

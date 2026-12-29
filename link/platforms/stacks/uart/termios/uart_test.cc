@@ -80,7 +80,8 @@ TEST(Termios, WaitReturnsAtTheTimeWhenNothingComesAndAtOnceWhenItHasPassed) {
   EXPECT_GE(tpp_os_now_ms(), until);
   EXPECT_GE(took, 140U);
   EXPECT_LT(took, 1500U);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, 0), TPP_LINK_OK); }), 500U);
+  const std::uint64_t passed = Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, 0), TPP_LINK_OK); });
+  EXPECT_LT(passed, 500U);
 }
 
 TEST(Termios, WaitReturnsEarlyWhenBytesArriveAndAtOnceWhileTheyAreThere) {
@@ -95,7 +96,8 @@ TEST(Termios, WaitReturnsEarlyWhenBytesArriveAndAtOnceWhileTheyAreThere) {
   writer.join();
   EXPECT_GE(took, 60U);
   EXPECT_LT(took, 1500U);
-  EXPECT_LT(Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, tpp_os_now_ms() + 5000), TPP_LINK_OK); }), 500U);  // the byte is still there
+  const std::uint64_t there = Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+  EXPECT_LT(there, 500U);  // the byte is still there
   EXPECT_EQ(ReadN(l.slave, 1), std::vector<std::uint8_t>{7});
 }
 

@@ -39,7 +39,7 @@ static void go_down(tpp_link_can_state *st) {
     (void)tpp_can_abort(st->port);
     if (st->up) {
         st->up = 0;
-        st->down_event = st->up_event ? 0u : 1u;  /* an UP not yet reported is cancelled */
+        st->down_event = (uint8_t)(st->up_event ? 0 : 1);  /* an UP not yet reported is cancelled */
         st->up_event = 0;
     }
 }

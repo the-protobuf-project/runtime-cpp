@@ -9,6 +9,11 @@
 #include "gtest/message.h"
 #include "gtest/report.h"
 
+#if defined(__GNUC__) && !defined(__clang__)
+// GCC asks for braces around a check that stands alone after an if, although the switch in TPP_MG_REPORT and TPP_MG_CHECK settles the else.
+#pragma GCC diagnostic ignored "-Wdangling-else"
+#endif
+
 /// Joins two tokens after expanding them.
 #define TPP_MG_JOIN2(a, b) a##b
 /// Joins two tokens after expanding them (so that __LINE__ works).

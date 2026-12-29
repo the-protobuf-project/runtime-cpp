@@ -74,7 +74,8 @@ TEST(Ticks, MillisecondsAtThreeTickRates) {
   EXPECT_EQ(tpp_ticks_probe_ms(1, 32768), 0U) << "rounds down";
   EXPECT_EQ(tpp_ticks_probe_ms(32767, 32768), 999U);
   const std::uint64_t big = std::uint64_t{1} << 45;  // 35 years at 32768 ticks per second is about 2^45 ticks
-  const unsigned __int128 exact = static_cast<unsigned __int128>(big) * 1000 / 32768;
+  __extension__ typedef unsigned __int128 Wide;  // not in ISO C++
+  const Wide exact = static_cast<Wide>(big) * 1000 / 32768;
   EXPECT_EQ(tpp_ticks_probe_ms(big, 32768), static_cast<std::uint64_t>(exact));
 }
 

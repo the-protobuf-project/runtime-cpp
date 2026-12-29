@@ -80,7 +80,7 @@ jobs:
         run: |
           set -o pipefail
           bazelisk test --config=hermetic --//link:security=true --test_output=all //link/tests/security/... | tee "$RUNNER_TEMP/security.log"
-          grep -q 'security tests: SKIPPED' "$RUNNER_TEMP/security.log"
+          grep -Eq '^//link/tests/security:skipped_test +SKIPPED' "$RUNNER_TEMP/security.log"
           bazelisk build --config=hermetic --//link:security=true //link:security_core
 
   sanitizers-encrypted:
