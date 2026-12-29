@@ -65,8 +65,8 @@ jobs:
         run: |
           targets=""
           for member in $(tools/members.sh); do
-            # the checks of a member are the tests tagged checks, and only a member with a checks.conf has them
-            if [ -f "$member/checks.conf" ]; then targets="$targets //$member/..."; fi
+            # the checks of a member are the tests tagged checks, and only a member with a checks.conf and Bazel targets has them
+            if [ -f "$member/checks.conf" ] && [ -f "$member/BUILD.bazel" ]; then targets="$targets //$member/..."; fi
           done
           # shellcheck disable=SC2086
           bazelisk test --config=hermetic --test_tag_filters=checks //tools/... $targets
