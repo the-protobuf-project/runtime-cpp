@@ -32,7 +32,7 @@ constexpr const char* kDevice = "dev-001";                                     /
 class Calls {
  public:
   /** An app over c that makes n calls. */
-  Calls(Connection c, std::uint32_t n) : c_(std::move(c)), want_(n) {}
+  Calls(Connection c, std::uint32_t n) : c_(c), want_(n) {}
   /** Counts the readings; Ok, or what the link answers. */
   Status Start() { return c_->on(kReading, [this](const Reading&) { ++readings_; }); }
   /** One round: pumps, and starts the next call when the session is open and none is out. False when the link refused a call for good. */
@@ -56,7 +56,7 @@ class Calls {
     std::sort(ms_.begin(), ms_.end());
     const auto at = [this](double share) { return ms_.empty() ? 0.0 : ms_[static_cast<std::size_t>(share * static_cast<double>(ms_.size() - 1))]; };
     std::uint32_t over = 0;
-    for (double v : ms_) over += v > 100.0 ? 1U : 0U;
+    for (const double v : ms_) over += v > 100.0 ? 1U : 0U;
     std::printf("ROW c++-host calls=%u ok=%d p50=%.3fms p90=%.3fms p99=%.3fms max=%.3fms over100ms=%u readings=%u\n", done_, wrong_ == 0 ? 1 : 0, at(0.5), at(0.9), at(0.99), at(1.0), over, readings_);
     return done_ == want_ && wrong_ == 0;
   }
@@ -82,7 +82,7 @@ class Calls {
 }  // namespace
 
 /** The program: see the top of this file. */
-int main(int argc, char** argv) {
+int main(int argc, char* const* argv) {
   if (argc < 4 || std::strcmp(argv[1], "host") != 0) {
     std::puts("usage: stall_host host BROKER:PORT N");
     return 2;
@@ -93,11 +93,12 @@ int main(int argc, char** argv) {
   auto made = mqtt::Link(g_storage, g_host, kDevice, kConfig);
   if (!made) return 1;
   Calls calls(made.value(), static_cast<std::uint32_t>(std::strtoul(argv[3], nullptr, 10)));
-  if (calls.Start() != Status::Ok) return 1;
+  bool good = calls.Start() == Status::Ok;
   const std::uint64_t end = tpp_os_now_ms() + 20ULL * 60 * 1000;  // a stall must not hang the measurement
-  for (std::uint64_t now = tpp_os_now_ms(); now < end && !calls.Over(); now = tpp_os_now_ms()) {
-    if (!calls.Step(now)) return 1;
-    calls.Wait(end);
+  for (std::uint64_t now = tpp_os_now_ms(); good && now < end && !calls.Over(); now = tpp_os_now_ms()) {
+    good = calls.Step(now);
+    if (good) calls.Wait(end);
   }
-  return calls.Report() ? 0 : 1;
+  made.value().close();  // while the calls that the link reports to are alive
+  return good && calls.Report() ? 0 : 1;
 }
