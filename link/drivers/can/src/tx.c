@@ -5,7 +5,7 @@
  * @ingroup link_can */
 #include <string.h>
 
-#include "link/drivers/can/isotp.h"
+#include "link/drivers/can/isotp_tx.h"
 #include "tpp/link/codes.h"
 
 enum {

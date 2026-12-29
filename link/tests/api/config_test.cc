@@ -7,7 +7,7 @@
 #include "link/tests/support/features.h"
 #include "link/tests/support/support.h"
 #include "tpp/link.h"
-#include "tpp/link/core/state.h"
+#include "tpp/link/core/state_size.h"
 
 namespace {
 
