@@ -34,9 +34,13 @@ Node::Node(const NodeSetup& s, Ledger& ledger) : s_(s), ledger_(ledger) {
   cfg_.on_request = &Node::OnRequest;
   cfg_.on_event = &Node::OnEvent;
   const std::uint32_t size = tpp_link_state_size(&cfg_);
-  if (size == 0U) return;
+  if (size == 0U) {
+    return;
+  }
   mem_.assign(size / 8U + 2U, 0U);
-  if (tpp_link_init(mem_.data(), size, &cfg_, &link_) != TPP_LINK_OK) return;
+  if (tpp_link_init(mem_.data(), size, &cfg_, &link_) != TPP_LINK_OK) {
+    return;
+  }
 
   slots_.assign(kBadSlots, tpp_host_bad_slot{});
   data_.assign(static_cast<std::size_t>(kBadSlots) * s.inner.mtu, 0U);
@@ -53,7 +57,9 @@ Node::Node(const NodeSetup& s, Ledger& ledger) : s_(s), ledger_(ledger) {
   bc.data = data_.data();
   bc.data_len = static_cast<std::uint32_t>(data_.size());
   bc.unit_max = s.inner.mtu;
-  if (tpp_host_bad_init(&bad_, &bc) != TPP_LINK_OK || tpp_host_bad_ops(&bad_, &ops_) != TPP_LINK_OK) return;
+  if (tpp_host_bad_init(&bad_, &bc) != TPP_LINK_OK || tpp_host_bad_ops(&bad_, &ops_) != TPP_LINK_OK) {
+    return;
+  }
 
   tx_.assign(tpp_link_wire_unit_size(&cfg_) + 8U, 0U);
   rx_.assign(s.inner.mtu + 8U, 0U);
@@ -86,10 +92,16 @@ void Node::Step(std::uint64_t now) {
     todo.pop_front();
     const std::uint32_t before = session_;
     const bool done = TryReply(r);
-    if (session_ != before) break;  // the call ids of the old session are void
-    if (!done) replies_.push_back(r);
+    if (session_ != before) {
+      break;  // the call ids of the old session are void
+    }
+    if (!done) {
+      replies_.push_back(r);
+    }
   }
-  if (tpp_host_pump_step(&pump_, now) != TPP_LINK_OK) ++step_errors;
+  if (tpp_host_pump_step(&pump_, now) != TPP_LINK_OK) {
+    ++step_errors;
+  }
 }
 
 /// The earliest deadline of the link and the bad link; UINT64_MAX when neither has one.
@@ -127,7 +139,9 @@ bool Node::TryReply(const PendingReply& r) {
   std::uint8_t buf[kMaxMessage];
   FillPayload(s_.seed, ReplyKey(r.key), r.counter, n, buf);
   const std::int32_t rc = tpp_link_reply(link_, r.call_id, 0, buf, n, now_);
-  if (rc == TPP_LINK_OK) ++events_;
+  if (rc == TPP_LINK_OK) {
+    ++events_;
+  }
   return rc != TPP_LINK_E_WOULD_BLOCK;  // any other refusal: the call is gone (expired, session lost); drop the reply
 }
 
@@ -146,7 +160,9 @@ std::int32_t Node::OnRequest(void* u, const tpp_link_request* r) {
   const std::int64_t c = n->ledger_.OnDelivery(1U - n->s_.index, r->channel, Kind::kCall, r->id, r->payload, r->payload_len, n->session_);
   if (c >= 0) {
     const PendingReply p{r->call_id, Key(1U - n->s_.index, r->channel, false), static_cast<std::uint32_t>(c)};
-    if (!n->TryReply(p)) n->replies_.push_back(p);
+    if (!n->TryReply(p)) {
+      n->replies_.push_back(p);
+    }
   }
   return TPP_LINK_OK;
 }
@@ -155,11 +171,15 @@ std::int32_t Node::OnRequest(void* u, const tpp_link_request* r) {
 void Node::OnEvent(void* u, const tpp_link_event* e) {
   Node* n = static_cast<Node*>(u);
   ++n->events_;
-  if (e->code == TPP_LINK_EV_OPEN) ++n->opened;
+  if (e->code == TPP_LINK_EV_OPEN) {
+    ++n->opened;
+  }
   if (e->code == TPP_LINK_EV_LOST) {
     ++n->session_;
     n->replies_.clear();  // the call ids belong to the old session
-    if (e->arg >= 1 && e->arg <= 5) ++n->lost[e->arg];
+    if (e->arg >= 1 && e->arg <= 5) {
+      ++n->lost[e->arg];
+    }
   }
 }
 

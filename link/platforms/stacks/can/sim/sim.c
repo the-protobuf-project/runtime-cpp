@@ -8,7 +8,7 @@
 #include "link/platforms/stacks/can/sim/sim_node.h"
 #include "tpp/link/codes.h"
 
-#define BIG UINT64_MAX ///< no time, no key: larger than any
+#define BIG UINT64_MAX  ///< no time, no key: larger than any
 
 void tpp_can_sim_init(tpp_can_sim *bus, uint32_t bit_rate) {
     memset(bus, 0, sizeof *bus);
@@ -17,8 +17,12 @@ void tpp_can_sim_init(tpp_can_sim *bus, uint32_t bit_rate) {
 }
 
 int32_t tpp_can_sim_attach(tpp_can_sim *bus, uint32_t node, tpp_can *port) {
-    if (bus == NULL || port == NULL || node >= TPP_CAN_SIM_NODES) return TPP_LINK_E_INVALID_ARGUMENT;
-    if (bus->node[node].attached) return TPP_LINK_E_BAD_STATE;
+    if (bus == NULL || port == NULL || node >= TPP_CAN_SIM_NODES) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (bus->node[node].attached) {
+        return TPP_LINK_E_BAD_STATE;
+    }
     memset(&bus->node[node], 0, sizeof bus->node[node]);
     bus->node[node].attached = 1;
     bus->node[node].state = TPP_CAN_ERROR_ACTIVE;
@@ -29,23 +33,35 @@ int32_t tpp_can_sim_attach(tpp_can_sim *bus, uint32_t node, tpp_can *port) {
     return TPP_LINK_OK;
 }
 
-void tpp_can_sim_drop(tpp_can_sim *bus, uint32_t node, uint32_t n) { bus->node[node].drop = n; }
-void tpp_can_sim_corrupt(tpp_can_sim *bus, uint32_t node, uint32_t n) { bus->node[node].corrupt = n; }
+void tpp_can_sim_drop(tpp_can_sim *bus, uint32_t node, uint32_t n) {
+    bus->node[node].drop = n;
+}
+void tpp_can_sim_corrupt(tpp_can_sim *bus, uint32_t node, uint32_t n) {
+    bus->node[node].corrupt = n;
+}
 void tpp_can_sim_loss(tpp_can_sim *bus, uint32_t permille, uint64_t seed) {
     bus->loss_permille = permille;
     bus->rng = seed != 0u ? seed : 1u;
 }
-void tpp_can_sim_set_rxq(tpp_can_sim *bus, uint32_t node, uint32_t q) { bus->node[node].rxq = q < 1u ? 1u : (q > 64u ? 64u : q); }
-uint32_t tpp_can_sim_state(const tpp_can_sim *bus, uint32_t node) { return bus->node[node].state; }
+void tpp_can_sim_set_rxq(tpp_can_sim *bus, uint32_t node, uint32_t q) {
+    bus->node[node].rxq = q < 1u ? 1u : (q > 64u ? 64u : q);
+}
+uint32_t tpp_can_sim_state(const tpp_can_sim *bus, uint32_t node) {
+    return bus->node[node].state;
+}
 uint32_t tpp_can_sim_last_id(const tpp_can_sim *bus, uint32_t i) {
     return i >= bus->log_n || i >= TPP_CAN_SIM_LOG ? 0xFFFFFFFFu : bus->log[(bus->log_n - 1u - i) % TPP_CAN_SIM_LOG];
 }
 
 /** Puts an event in the ring of node n; a full ring loses the event (the ring is far larger than a test needs). */
 void tpp_can_sim_push(tpp_can_sim_node *n, const tpp_can_event *e) {
-    if (n->count >= TPP_CAN_SIM_EVENTS) return;
+    if (n->count >= TPP_CAN_SIM_EVENTS) {
+        return;
+    }
     n->ev[(n->head + n->count++) % TPP_CAN_SIM_EVENTS] = *e;
-    if (e->kind == TPP_CAN_EV_FRAME) n->frames_waiting++;
+    if (e->kind == TPP_CAN_EV_FRAME) {
+        n->frames_waiting++;
+    }
 }
 
 /** Sets the error state of node n and queues a STATE event for it. @param n the node @param state its new TPP_CAN_* state */
@@ -81,13 +97,17 @@ void tpp_can_sim_bus_off(tpp_can_sim *bus, uint32_t node, uint32_t auto_recover,
 
 void tpp_can_sim_stop(tpp_can_sim *bus, uint32_t node, int stopped) {
     tpp_can_sim_node *n = &bus->node[node];
-    if (stopped) tpp_can_sim_flush(n);
+    if (stopped) {
+        tpp_can_sim_flush(n);
+    }
     n->tec = 0;
     state_event(n, stopped ? TPP_CAN_STOPPED : TPP_CAN_ERROR_ACTIVE);
 }
 
 /** True when node n is on the bus and may send: attached, and error-active or error-passive. @param n the node @return non-zero when it takes part */
-static int takes_part(const tpp_can_sim_node *n) { return n->attached && (n->state == TPP_CAN_ERROR_ACTIVE || n->state == TPP_CAN_ERROR_PASSIVE); }
+static int takes_part(const tpp_can_sim_node *n) {
+    return n->attached && (n->state == TPP_CAN_ERROR_ACTIVE || n->state == TPP_CAN_ERROR_PASSIVE);
+}
 
 /** The arbitration key: the 11 bits of the base identifier, then the format (an 11-bit identifier wins), then the rest of the identifier. @param f the frame
  * @return its key: the lower wins */
@@ -98,7 +118,9 @@ static uint64_t key_of(const tpp_can_frame *f) {
 }
 
 /** The bits of a frame on the bus, roughly: 50 (70 for CAN FD) of overhead and 8 for each data byte. @param f the frame @return its bits */
-static uint32_t frame_bits(const tpp_can_frame *f) { return ((f->flags & TPP_CAN_F_FD) != 0u ? 70u : 50u) + 8u * f->len; }
+static uint32_t frame_bits(const tpp_can_frame *f) {
+    return ((f->flags & TPP_CAN_F_FD) != 0u ? 70u : 50u) + 8u * f->len;
+}
 
 /** The next number of the bus's xorshift generator, for the faults a test asks for. @param bus the bus, whose generator moves on @return the number */
 static uint64_t next_random(tpp_can_sim *bus) {
@@ -113,7 +135,9 @@ static uint64_t next_random(tpp_can_sim *bus) {
 static void deliver(tpp_can_sim *bus, uint32_t s, tpp_can_frame f) {
     tpp_can_sim_node *tx = &bus->node[s];
     int lost = tx->drop != 0u || (bus->loss_permille != 0u && next_random(bus) % 1000u < bus->loss_permille);
-    if (tx->drop != 0u) tx->drop--;
+    if (tx->drop != 0u) {
+        tx->drop--;
+    }
     if (tx->corrupt != 0u && f.len != 0u) {
         tx->corrupt--;
         f.data[f.len - 1u] ^= 0x5Au;
@@ -121,7 +145,9 @@ static void deliver(tpp_can_sim *bus, uint32_t s, tpp_can_frame f) {
     for (uint32_t j = 0; j < TPP_CAN_SIM_NODES && !lost; j++) {
         tpp_can_sim_node *rx = &bus->node[j];
         tpp_can_event e;
-        if (j == s || !takes_part(rx)) continue;
+        if (j == s || !takes_part(rx)) {
+            continue;
+        }
         memset(&e, 0, sizeof e);
         e.kind = rx->frames_waiting >= rx->rxq ? TPP_CAN_EV_OVERRUN : TPP_CAN_EV_FRAME;
         e.count = 1u;
@@ -135,10 +161,16 @@ static void deliver(tpp_can_sim *bus, uint32_t s, tpp_can_frame f) {
 static void carry(tpp_can_sim *bus, uint32_t s) {
     tpp_can_sim_node *tx = &bus->node[s];
     int acked = 0;
-    for (uint32_t j = 0; j < TPP_CAN_SIM_NODES; j++) acked |= j != s && takes_part(&bus->node[j]);
+    for (uint32_t j = 0; j < TPP_CAN_SIM_NODES; j++) {
+        acked |= j != s && takes_part(&bus->node[j]);
+    }
     if (!acked) {
-        if (tx->tec < 128u) tx->tec = (uint16_t)(tx->tec + 8u);
-        if (tx->tec >= 128u && tx->state == TPP_CAN_ERROR_ACTIVE) state_event(tx, TPP_CAN_ERROR_PASSIVE);
+        if (tx->tec < 128u) {
+            tx->tec = (uint16_t)(tx->tec + 8u);
+        }
+        if (tx->tec >= 128u && tx->state == TPP_CAN_ERROR_ACTIVE) {
+            state_event(tx, TPP_CAN_ERROR_PASSIVE);
+        }
         return;
     }
     const tpp_can_frame f = tx->txq[0];
@@ -152,8 +184,12 @@ static void carry(tpp_can_sim *bus, uint32_t s) {
     memmove(&tx->txat[0], &tx->txat[1], (TPP_CAN_SIM_TXQ - 1u) * sizeof tx->txat[0]);
     tx->txn--;
     tx->sent++;
-    if (tx->tec != 0u) tx->tec--;
-    if (tx->state == TPP_CAN_ERROR_PASSIVE && tx->tec < 128u) state_event(tx, TPP_CAN_ERROR_ACTIVE);
+    if (tx->tec != 0u) {
+        tx->tec--;
+    }
+    if (tx->state == TPP_CAN_ERROR_PASSIVE && tx->tec < 128u) {
+        state_event(tx, TPP_CAN_ERROR_ACTIVE);
+    }
     tpp_can_sim_push(tx, &e);
     bus->log[bus->log_n++ % TPP_CAN_SIM_LOG] = f.id;
     deliver(bus, s, f);
@@ -161,7 +197,9 @@ static void carry(tpp_can_sim *bus, uint32_t s) {
 
 void tpp_can_sim_run(tpp_can_sim *bus, uint64_t now_ms) {
     const uint64_t target = now_ms * 1000u;
-    if (now_ms < bus->now_ms) return;
+    if (now_ms < bus->now_ms) {
+        return;
+    }
     bus->now_ms = now_ms;
     for (;;) {
         uint32_t best = TPP_CAN_SIM_NODES;
@@ -173,8 +211,12 @@ void tpp_can_sim_run(tpp_can_sim *bus, uint64_t now_ms) {
                 n->recover_at_us = 0;
                 state_event(n, TPP_CAN_ERROR_ACTIVE);
             }
-            if (!takes_part(n) || n->txn == 0u) continue;
-            if (n->txat[0] < first) first = n->txat[0];
+            if (!takes_part(n) || n->txn == 0u) {
+                continue;
+            }
+            if (n->txat[0] < first) {
+                first = n->txat[0];
+            }
             if (n->txat[0] <= bus->bus_us && key_of(&n->txq[0]) < best_key) {
                 best_key = key_of(&n->txq[0]);
                 best = j;
@@ -182,12 +224,16 @@ void tpp_can_sim_run(tpp_can_sim *bus, uint64_t now_ms) {
         }
         if (best == TPP_CAN_SIM_NODES) {
             bus->bus_us = first != BIG && first < target ? first : target;
-            if (first == BIG || first >= target) return;
+            if (first == BIG || first >= target) {
+                return;
+            }
             continue;
         }
         const uint32_t bits = frame_bits(&bus->node[best].txq[0]);
         const uint64_t end = bus->bus_us + (uint64_t)bits * 1000000u / bus->bit_rate;
-        if (end > target) return;
+        if (end > target) {
+            return;
+        }
         bus->bus_us = end;
         bus->bits += bits;
         carry(bus, best);

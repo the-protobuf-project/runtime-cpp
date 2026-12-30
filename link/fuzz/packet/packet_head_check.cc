@@ -30,10 +30,10 @@ void CheckKind(u32 kind, const Bytes& body) {
   const bool has_id = kind <= TPP_LINK_KIND_REQUEST;
   TPP_FUZZ_CHECK(has_id ? (h.id >= 1u && h.id <= 16383u) : h.id == 0);
   TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_PUBLISH ? h.call_id == 0 : h.call_id >= 1u);
-  TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_REQUEST ? (h.deadline_ms >= 1u && h.deadline_ms <= TPP_LINK_MAX_DEADLINE_MS)
-                                                : h.deadline_ms == 0);
+  TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_REQUEST ? (h.deadline_ms >= 1u && h.deadline_ms <= TPP_LINK_MAX_DEADLINE_MS) : h.deadline_ms == 0);
   TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_REPLY || h.status == 0);
-  TPP_FUZZ_CHECK((kind != TPP_LINK_KIND_CANCEL && kind != TPP_LINK_KIND_END && kind != TPP_LINK_KIND_GRANT && kind != TPP_LINK_KIND_RGRANT) || h.size == len);  // no payload
+  TPP_FUZZ_CHECK((kind != TPP_LINK_KIND_CANCEL && kind != TPP_LINK_KIND_END && kind != TPP_LINK_KIND_GRANT && kind != TPP_LINK_KIND_RGRANT) ||
+                 h.size == len);  // no payload
   TPP_FUZZ_CHECK(kind == TPP_LINK_KIND_GRANT || kind == TPP_LINK_KIND_RGRANT || h.limit == 0);
   TPP_FUZZ_CHECK(data != nullptr);  // a header was read from it
   tpp_link_pkt p = {};
@@ -46,8 +46,7 @@ void CheckKind(u32 kind, const Bytes& body) {
   Bytes out(want.size());
   u32 n = 0;
   const std::int32_t brc = tpp_link_pkt_put_data(&p, &h, out.data(), static_cast<u32>(out.size()), &n);
-  TPP_FUZZ_CHECK(brc == TPP_LINK_OK ? (n == want.size() && out == want)
-                                     : (brc == TPP_LINK_E_INVALID_ARGUMENT && p.body_len > TPP_LINK_MAX_PACKET));
+  TPP_FUZZ_CHECK(brc == TPP_LINK_OK ? (n == want.size() && out == want) : (brc == TPP_LINK_E_INVALID_ARGUMENT && p.body_len > TPP_LINK_MAX_PACKET));
 }
 
 /** The varint reader with each limit 1..5, and the writer: minimal, round trip, exact size. */
@@ -71,8 +70,7 @@ void CheckVarint(const Bytes& in) {
     TPP_FUZZ_CHECK(tpp_link_varint_put(value, small.data(), used - 1, &n) == TPP_LINK_E_BUFFER_TOO_SMALL && n == used);
     u32 more = 0;
     u32 more_used = 0;
-    TPP_FUZZ_CHECK(max == 5 || (tpp_link_varint_get(data, len, max + 1, &more, &more_used) == TPP_LINK_OK &&
-                                more == value && more_used == used));
+    TPP_FUZZ_CHECK(max == 5 || (tpp_link_varint_get(data, len, max + 1, &more, &more_used) == TPP_LINK_OK && more == value && more_used == used));
   }
   if (in.size() >= 4) {  // any value: put, then get
     const u32 v = in[0] | (static_cast<u32>(in[1]) << 8) | (static_cast<u32>(in[2]) << 16) | (static_cast<u32>(in[3]) << 24);
@@ -87,7 +85,9 @@ void CheckVarint(const Bytes& in) {
 
 /** The fragment room of tpp_link_pkt_room against the formula of packet.h, in 64-bit arithmetic. */
 void CheckRoom(const Bytes& in) {
-  if (in.size() < 6) return;
+  if (in.size() < 6) {
+    return;
+  }
   const u32 packet_size = (in[0] | (static_cast<u32>(in[1]) << 8)) + (in.size() > 6 && in[6] == 0xFF ? 65536u : 0u);
   const u32 offset = in[2] | (static_cast<u32>(in[3]) << 8);
   const u32 head = in[4] | (static_cast<u32>(in[5]) << 8);
@@ -107,8 +107,12 @@ void CheckRoom(const Bytes& in) {
 /// Checks the head parsers of every kind, the varint and the room on in.
 void CheckHead(const Bytes& in) {
   const Bytes body(in.empty() ? in.end() : in.begin() + 1, in.end());
-  for (u32 kind = 0; kind <= 4; ++kind) CheckKind(kind, body);
-  if (!in.empty()) CheckKind(in[0], body);
+  for (u32 kind = 0; kind <= 4; ++kind) {
+    CheckKind(kind, body);
+  }
+  if (!in.empty()) {
+    CheckKind(in[0], body);
+  }
   CheckVarint(in);
   CheckRoom(in);
 }

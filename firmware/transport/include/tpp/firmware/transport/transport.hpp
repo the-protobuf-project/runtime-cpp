@@ -35,14 +35,17 @@ class TransportChoice {
   /// Keeps what the next start uses. Ok means that it is in the flash; after an error the choice is as it was. @param t the transport for the next start @return Ok when it is in the flash, else the error
   link::Status want(Transport t);
   /// What is open now; the first choice before open(). @return what is open now
-  Transport used() const { return used_; }
+  Transport used() const {
+    return used_;
+  }
   /// True when open() had to take the one that was not chosen. @return true when open() had to take the one that was not chosen
-  bool fell_back() const { return fell_back_; }
+  bool fell_back() const {
+    return fell_back_;
+  }
 
   /// Opens the link: the chosen one, and when it cannot start the other one. safe is true in the crash loop: then the wire comes first, whatever was chosen. wire and
   /// radio each open their transport in the same storage and return the link::Result of Connect; a failed one leaves that storage empty, as Link's do. @param safe true in the crash loop @param wire the wiring of the wire @param radio the radio @return the connection, or the error
-  template <class Wire, class Radio>
-  link::Result<link::Connection> open(bool safe, const Wire& wire, const Radio& radio) {
+  template <class Wire, class Radio> link::Result<link::Connection> open(bool safe, const Wire& wire, const Radio& radio) {
     const Transport chosen = wanted();
     used_ = safe ? Transport::Wire : chosen;
     link::Result<link::Connection> conn = used_ == Transport::Bluetooth ? radio() : wire();

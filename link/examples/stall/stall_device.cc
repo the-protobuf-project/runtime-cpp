@@ -20,11 +20,11 @@ namespace {
 using namespace tpp::link;
 using namespace thermometer;
 
-constinit Storage<kLimits> g_storage;                                         ///< The link of the device.
-constinit tpp_mqtt_client g_client = {};                                       ///< The client of the broker.
-constinit std::uint8_t g_buffer[TPP_MQTT_CLIENT_BUFFER(kLimits.mtu)] = {};     ///< Its buffer.
-constinit mqtt::Device<kLimits.mtu> g_memory;                                  ///< The memory of the device end.
-tpp_mqtt_ops g_ops = {};                                                       ///< The table of the client.
+constinit Storage<kLimits> g_storage;                                       ///< The link of the device.
+constinit tpp_mqtt_client g_client = {};                                    ///< The client of the broker.
+constinit std::uint8_t g_buffer[TPP_MQTT_CLIENT_BUFFER(kLimits.mtu)] = {};  ///< Its buffer.
+constinit mqtt::Device<kLimits.mtu> g_memory;                               ///< The memory of the device end.
+tpp_mqtt_ops g_ops = {};                                                    ///< The table of the client.
 
 }  // namespace
 
@@ -35,7 +35,9 @@ int main(int argc, char* const* argv) {
     return 2;
   }
   const std::uint64_t seconds = argc > 4 ? std::strtoull(argv[4], nullptr, 10) : 300;
-  if (tpp_mqtt_client_init(&g_client, g_buffer, sizeof g_buffer, nullptr, &g_ops) != TPP_LINK_OK) return 1;
+  if (tpp_mqtt_client_init(&g_client, g_buffer, sizeof g_buffer, nullptr, &g_ops) != TPP_LINK_OK) {
+    return 1;
+  }
   auto made = mqtt::Connect(g_storage, g_memory, g_ops, argv[3], kConfig, {.broker = argv[2]});
   if (!made) {
     std::printf("connect failed: %d\n", static_cast<int>(made.status().value()));
@@ -44,7 +46,9 @@ int main(int argc, char* const* argv) {
   Device device(made.value());
   const bool started = device.Start() == Status::Ok;
   const std::uint64_t end = tpp_os_now_ms() + seconds * 1000;
-  for (std::uint64_t now = tpp_os_now_ms(); started && now < end; now = tpp_os_now_ms()) made.value().wait(std::min(device.Step(now), end));
+  for (std::uint64_t now = tpp_os_now_ms(); started && now < end; now = tpp_os_now_ms()) {
+    made.value().wait(std::min(device.Step(now), end));
+  }
   made.value().close();  // while the application that the link speaks to is alive
   return started ? 0 : 1;
 }

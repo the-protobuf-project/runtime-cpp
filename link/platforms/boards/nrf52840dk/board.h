@@ -28,10 +28,10 @@ uint32_t tpp_board_nonce(void *user);
 
 /** A UART of a board: its number, its pins (-1: not used) and the baud rate. */
 typedef struct tpp_board_uart {
-    int32_t index; ///< N of the node label uartN of the devicetree
-    int32_t tx;    ///< -1: the pins are those of the pinctrl of the node
-    int32_t rx;    ///< -1: the pins are those of the pinctrl of the node
-    uint32_t baud; ///< bits per second: the node's current-speed
+    int32_t index;  ///< N of the node label uartN of the devicetree
+    int32_t tx;     ///< -1: the pins are those of the pinctrl of the node
+    int32_t rx;     ///< -1: the pins are those of the pinctrl of the node
+    uint32_t baud;  ///< bits per second: the node's current-speed
 } tpp_board_uart;
 
 /** The UARTs of the devicetree that are enabled (status "okay": uart0 always on the DK, uart1 when the application's overlay enables it); one unused entry follows. */

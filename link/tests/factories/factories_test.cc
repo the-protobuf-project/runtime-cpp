@@ -19,21 +19,28 @@
 namespace {
 
 /// The message of the topic: a temperature in hundredths of a degree C.
-struct Reading { std::int32_t centi_c; };
+struct Reading {
+  std::int32_t centi_c;
+};
 /// The request and reply of the method: an interval in milliseconds.
-struct Interval { std::uint32_t ms; };
+struct Interval {
+  std::uint32_t ms;
+};
 
 // Copies the four bytes of a value: good for one machine.
-template <class T>
-struct FourBytes {
+template <class T> struct FourBytes {
   static tpp::link::Result<std::size_t> encode(const T& v, std::span<std::byte> out) {
-    if (out.size() < sizeof v) return tpp::link::Status::BufferTooSmall;
+    if (out.size() < sizeof v) {
+      return tpp::link::Status::BufferTooSmall;
+    }
     std::memcpy(out.data(), &v, sizeof v);
     return sizeof v;
   }
   static tpp::link::Result<T> decode(std::span<const std::byte> in) {
     T v{};
-    if (in.size() != sizeof v) return tpp::link::Status::InvalidArgument;
+    if (in.size() != sizeof v) {
+      return tpp::link::Status::InvalidArgument;
+    }
     std::memcpy(&v, in.data(), sizeof v);
     return v;
   }
@@ -41,10 +48,8 @@ struct FourBytes {
 
 }  // namespace
 
-template <>
-struct tpp::link::CodecFor<Reading> : FourBytes<Reading> {};
-template <>
-struct tpp::link::CodecFor<Interval> : FourBytes<Interval> {};
+template <> struct tpp::link::CodecFor<Reading> : FourBytes<Reading> {};
+template <> struct tpp::link::CodecFor<Interval> : FourBytes<Interval> {};
 
 namespace factories {
 namespace {
@@ -61,20 +66,20 @@ std::uint64_t NowMs() {
 }
 
 // Pumps both links until done() or five seconds are over.
-template <class Done>
-bool Run(const Connection& a, const Connection& b, Done done) {
+template <class Done> bool Run(const Connection& a, const Connection& b, Done done) {
   for (const std::uint64_t end = NowMs() + 5000; NowMs() < end;) {
     a.pump(NowMs());
     b.pump(NowMs());
-    if (done()) return true;
+    if (done()) {
+      return true;
+    }
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }
   return false;
 }
 
 // The one body: A calls and publishes, B serves and listens; then A closes and B learns why the session ended.
-template <class Rig>
-void Exchange() {
+template <class Rig> void Exchange() {
   TPP_SKIP_WITHOUT_CALLS();
   Rig rig;
   ASSERT_TRUE(rig.ok());
@@ -104,9 +109,16 @@ void Exchange() {
   EXPECT_FALSE(sb.in_use());
 }
 
-TEST(Factories, UdpExchangesAcknowledgedPublishAndCall) { Exchange<UdpRig>(); }
-TEST(Factories, SerialExchangesAcknowledgedPublishAndCall) { TPP_SKIP_WITHOUT_STREAM(); Exchange<SerialRig>(); }
-TEST(Factories, MemoryExchangesAcknowledgedPublishAndCall) { Exchange<MemoryRig>(); }
+TEST(Factories, UdpExchangesAcknowledgedPublishAndCall) {
+  Exchange<UdpRig>();
+}
+TEST(Factories, SerialExchangesAcknowledgedPublishAndCall) {
+  TPP_SKIP_WITHOUT_STREAM();
+  Exchange<SerialRig>();
+}
+TEST(Factories, MemoryExchangesAcknowledgedPublishAndCall) {
+  Exchange<MemoryRig>();
+}
 
 // A failure is a Status, leaves the storage empty and reusable, and leaks no descriptor.
 TEST(Factories, UdpFailuresLeaveTheStorageEmptyAndReusable) {
@@ -119,12 +131,13 @@ TEST(Factories, UdpFailuresLeaveTheStorageEmptyAndReusable) {
   EXPECT_EQ(udp::Connect(s, nullptr, kConfig).status(), Status::InvalidArgument);
   EXPECT_EQ(udp::Connect(s, "127.0.0.1:9", kConfig, {.bind_address = "192.0.2.1", .os_error = &os_error}).status(), Status::Io);  // no interface has it
   EXPECT_NE(os_error, 0);
-  EXPECT_EQ(udp::Connect(s, "127.0.0.1:9", kConfig, {.require = TPP_LINK_T_RELIABLE | TPP_LINK_T_BOUNDARIES, .missing = &missing}).status(), Status::Unsupported);
+  EXPECT_EQ(udp::Connect(s, "127.0.0.1:9", kConfig, {.require = TPP_LINK_T_RELIABLE | TPP_LINK_T_BOUNDARIES, .missing = &missing}).status(),
+            Status::Unsupported);
   EXPECT_EQ(missing, static_cast<std::uint32_t>(TPP_LINK_T_RELIABLE));
   EXPECT_EQ(udp::Connect(s, "127.0.0.1:9", kConfig, {.mtu = 5000}).status(), Status::Unsupported);
   EXPECT_FALSE(s.in_use());
   EXPECT_EQ(OpenDescriptors(), before);
-  ASSERT_TRUE(udp::Connect(s, "127.0.0.1:9", kConfig));  // the same storage, again
+  ASSERT_TRUE(udp::Connect(s, "127.0.0.1:9", kConfig));                           // the same storage, again
   EXPECT_EQ(udp::Connect(s, "127.0.0.1:9", kConfig).status(), Status::BadState);  // a storage in use is not overwritten
   EXPECT_EQ(OpenDescriptors(), before + 1);
 }

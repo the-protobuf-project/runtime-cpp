@@ -19,20 +19,20 @@
 #include "link/drivers/bluetooth/connect.h"
 #endif
 
-#define ID_READING 32u      /* table position 1, channel 1: the readings, acknowledged */
-#define ID_SET_INTERVAL 33u /* table position 2, channel 2: the call that sets the interval */
+#define ID_READING 32u         /* table position 1, channel 1: the readings, acknowledged */
+#define ID_SET_INTERVAL 33u    /* table position 2, channel 2: the call that sets the interval */
 #define MIN_INTERVAL_MS 100u   /* the shortest interval accepted; a shorter one is refused with INVALID_ARGUMENT, not raised (kMinIntervalMs of contract.hpp) */
 #define MAX_INTERVAL_MS 60000u /* the longest interval accepted; a longer one is refused, not lowered (kMaxIntervalMs of contract.hpp) */
-#define MEMORY_BYTES 5120u  /* the link (2144 bytes here) and, for Bluetooth, its binding (4752 in all, as tpp_link_bluetooth_memory_size says on a computer) */
+#define MEMORY_BYTES 5120u /* the link (2144 bytes here) and, for Bluetooth, its binding (4752 in all, as tpp_link_bluetooth_memory_size says on a computer) */
 
 static _Alignas(8) uint8_t g_memory[MEMORY_BYTES];
 static const uint8_t g_codecs[1] = {TPP_LINK_CODEC_RAW};
 static tpp_link_conn g_conn;
-static uint64_t g_due_ms;          /* when the next reading is due */
+static uint64_t g_due_ms; /* when the next reading is due */
 static uint32_t g_interval_ms = 1000u;
-static uint32_t g_sent;            /* the readings published */
-static uint32_t g_acknowledged;    /* the readings acknowledged */
-static int g_in_flight;            /* a reading waits for its acknowledgement: the link allows one */
+static uint32_t g_sent;         /* the readings published */
+static uint32_t g_acknowledged; /* the readings acknowledged */
+static int g_in_flight;         /* a reading waits for its acknowledgement: the link allows one */
 
 /* SetInterval: answers with the interval, which takes effect at the next reading. BUSY when nothing could be queued, so that the caller sends it again. */
 static int32_t on_request(void *user, const tpp_link_request *rq) {
@@ -71,8 +71,13 @@ static void publish(tpp_link *link, uint64_t now) {
     const int32_t centi_c = 2150 + (int32_t)(g_sent % 100u); /* a stand-in for a sensor: 21.50 C, then a little more */
     uint8_t body[sizeof centi_c];
     memcpy(body, &centi_c, sizeof body);
-    const tpp_link_publish_args pa = {TPP_LINK_HEAD(tpp_link_publish_args), .payload = body, .on_result = on_result, .channel = 1u, .id = ID_READING,
-                                      .flags = TPP_LINK_PUB_ACK, .payload_len = sizeof body};
+    const tpp_link_publish_args pa = {TPP_LINK_HEAD(tpp_link_publish_args),
+                                      .payload = body,
+                                      .on_result = on_result,
+                                      .channel = 1u,
+                                      .id = ID_READING,
+                                      .flags = TPP_LINK_PUB_ACK,
+                                      .payload_len = sizeof body};
     const int done = tpp_link_publish(link, &pa, now) == TPP_LINK_OK;
     g_in_flight = done;
     g_sent += done ? 1u : 0u;
@@ -99,8 +104,19 @@ void app_main(void) {
     if (!example_storage_start()) { /* NVS first, for every configuration: the radio keeps its calibration there */
         return;
     }
-    const tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .codecs = g_codecs, .on_request = on_request, .max_packet = 244, .mtu = 244, .channels = 4,
-                                 .max_message = 64, .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .names_count = 2, .names_digest = 0x7E31u, .codecs_len = 1};
+    const tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config),
+                                 .codecs = g_codecs,
+                                 .on_request = on_request,
+                                 .max_packet = 244,
+                                 .mtu = 244,
+                                 .channels = 4,
+                                 .max_message = 64,
+                                 .rx_slots = 2,
+                                 .tx_slots = 2,
+                                 .max_calls = 4,
+                                 .names_count = 2,
+                                 .names_digest = 0x7E31u,
+                                 .codecs_len = 1};
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
     if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000u)) {
         return;

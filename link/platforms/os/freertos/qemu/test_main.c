@@ -11,14 +11,14 @@
 
 tpp_os_signal test_sig;
 
-static uint32_t checks;                  ///< The checks made so far.
-static uint32_t failures;                ///< The checks that failed so far.
-static StaticTask_t main_tcb;            ///< The control block of the main test task.
-static StaticTask_t helper_tcb;          ///< The control block of the helper task.
-static StackType_t main_stack[512];      ///< The stack of the main test task.
-static StackType_t helper_stack[256];    ///< The stack of the helper task.
-static TaskHandle_t helper;              ///< The helper task, which test_helper_run notifies.
-static void (*volatile helper_job)(void); ///< The job that the helper task runs next.
+static uint32_t checks;                    ///< The checks made so far.
+static uint32_t failures;                  ///< The checks that failed so far.
+static StaticTask_t main_tcb;              ///< The control block of the main test task.
+static StaticTask_t helper_tcb;            ///< The control block of the helper task.
+static StackType_t main_stack[512];        ///< The stack of the main test task.
+static StackType_t helper_stack[256];      ///< The stack of the helper task.
+static TaskHandle_t helper;                ///< The helper task, which test_helper_run notifies.
+static void (*volatile helper_job)(void);  ///< The job that the helper task runs next.
 
 void test_check(int ok, const char *name, uint64_t value) {
     checks++;

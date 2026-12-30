@@ -66,7 +66,7 @@ TEST(Button, ThePressedAndReleasedMethodsOfTheApplicationAreCalledAfterTheDeboun
   ASSERT_TRUE(r.Start(false));
   ASSERT_TRUE(sim::watching(tpp_fw_test::kPressPin));
   EXPECT_EQ(sim::level(tpp_fw_test::kPressPin), 1);  // the pull-up: not pressed
-  sim::set_input(tpp_fw_test::kPressPin, 0);          // down, with a bounce
+  sim::set_input(tpp_fw_test::kPressPin, 0);         // down, with a bounce
   sim::set_input(tpp_fw_test::kPressPin, 1);
   sim::set_input(tpp_fw_test::kPressPin, 0);
   r.RunFor(10);

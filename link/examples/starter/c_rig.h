@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 /** Sets up the C device and starts it on end (0 or 1) of pair, a tpp_host_pair of link/drivers/memory (void* so that this header names no wire); now is the clock. TPP_LINK_OK or a code. */
-int32_t c_rig_open(void *pair, uint32_t end, uint64_t now);
+int32_t c_rig_open(void* pair, uint32_t end, uint64_t now);
 
 /** One turn of the loop of the device (device_turn) at time now. */
 void c_rig_turn(uint64_t now);

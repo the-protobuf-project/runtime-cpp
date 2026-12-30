@@ -43,7 +43,9 @@ tpp_link_config Cfg(std::uint32_t required = 0) {
 
 // What the application learns of the session: the reason of the latest EV_LOST.
 void OnEvent(void* user, const tpp_link_event* e) {
-  if (e->code == TPP_LINK_EV_LOST) *static_cast<std::int32_t*>(user) = e->arg;
+  if (e->code == TPP_LINK_EV_LOST) {
+    *static_cast<std::int32_t*>(user) = e->arg;
+  }
 }
 
 /// True when every byte of c is zero, as a failed factory must leave it.
@@ -57,7 +59,9 @@ bool Open(tpp_link_conn& a, tpp_link_conn& b, std::uint64_t& now) {
   for (const std::uint64_t end = now + 200; now < end; now++) {
     tpp_link_conn_step(&a, now, nullptr);
     tpp_link_conn_step(&b, now, nullptr);
-    if (tpp_link_get_state(tpp_link_conn_link(&a)) == TPP_LINK_STATE_OPEN && tpp_link_get_state(tpp_link_conn_link(&b)) == TPP_LINK_STATE_OPEN) return true;
+    if (tpp_link_get_state(tpp_link_conn_link(&a)) == TPP_LINK_STATE_OPEN && tpp_link_get_state(tpp_link_conn_link(&b)) == TPP_LINK_STATE_OPEN) {
+      return true;
+    }
   }
   return false;
 }
@@ -67,8 +71,11 @@ std::uint32_t Heard(tpp_host_pair& pair) {
   tpp_link_transport_ops ops;
   std::uint8_t unit[kMtu] = {};
   std::uint32_t len = 0;
-  if (tpp_host_pair_ops(&pair, 1, &ops) != TPP_LINK_OK || ops.receive(ops.user, unit, sizeof unit, &len) != TPP_LINK_OK || len < 22) return 0;
-  return static_cast<std::uint32_t>(unit[2]) | static_cast<std::uint32_t>(unit[3]) << 8 | static_cast<std::uint32_t>(unit[4]) << 16 | static_cast<std::uint32_t>(unit[5]) << 24;
+  if (tpp_host_pair_ops(&pair, 1, &ops) != TPP_LINK_OK || ops.receive(ops.user, unit, sizeof unit, &len) != TPP_LINK_OK || len < 22) {
+    return 0;
+  }
+  return static_cast<std::uint32_t>(unit[2]) | static_cast<std::uint32_t>(unit[3]) << 8 | static_cast<std::uint32_t>(unit[4]) << 16 |
+         static_cast<std::uint32_t>(unit[5]) << 24;
 }
 
 // A nonce source that gives 7 the first time, then the value of its end.

@@ -28,11 +28,13 @@ inline constexpr Colour kDark{};
 constexpr Colour FromHsv(std::uint32_t hue, std::uint32_t saturation, std::uint32_t brightness, std::uint8_t full = 255) {
   const std::uint32_t s = saturation < 100 ? saturation : 100;
   const std::uint32_t v = brightness < 100 ? brightness : 100;
-  if (v == 0 || full == 0) return kDark;
+  if (v == 0 || full == 0) {
+    return kDark;
+  }
   const std::uint32_t sector = hue % 360 / 60;
-  const std::uint32_t past = hue % 60;                              // degrees into the sector
-  const auto light = [v, full](std::uint32_t part) {                // part of 6000 of the brightness, as the eye sees it
-    const std::uint64_t seen = std::uint64_t{v} * part;             // at most 600000
+  const std::uint32_t past = hue % 60;                   // degrees into the sector
+  const auto light = [v, full](std::uint32_t part) {     // part of 6000 of the brightness, as the eye sees it
+    const std::uint64_t seen = std::uint64_t{v} * part;  // at most 600000
     constexpr std::uint64_t kWhole = 600000ull * 600000ull;
     return static_cast<std::uint8_t>((seen * seen * full + kWhole / 2) / kWhole);
   };
@@ -41,12 +43,18 @@ constexpr Colour FromHsv(std::uint32_t hue, std::uint32_t saturation, std::uint3
   const std::uint8_t falling = light(6000 - s * past);
   const std::uint8_t rising = light(6000 - s * (60 - past));
   switch (sector) {
-    case 0: return {top, rising, least};
-    case 1: return {falling, top, least};
-    case 2: return {least, top, rising};
-    case 3: return {least, falling, top};
-    case 4: return {rising, least, top};
-    default: return {top, least, falling};
+    case 0:
+      return {top, rising, least};
+    case 1:
+      return {falling, top, least};
+    case 2:
+      return {least, top, rising};
+    case 3:
+      return {least, falling, top};
+    case 4:
+      return {rising, least, top};
+    default:
+      return {top, least, falling};
   }
 }
 

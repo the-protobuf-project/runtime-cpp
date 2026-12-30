@@ -22,8 +22,18 @@ static StaticTask_t g_task;
 
 /* The configuration: raw payloads, two names. mtu is the largest unit that the transport may state (a UART is a byte stream: the COBS frame of the stream binding). */
 static tpp_link_config make_config(void) {
-    tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .max_packet = 244, .mtu = TPP_HOST_PTY_DEFAULT_MTU, .channels = 3, .max_message = 64, .rx_slots = 1,
-                           .tx_slots = 1, .max_calls = 2, .names_count = 2, .names_digest = 0x7E31u, .codecs = g_codecs, .codecs_len = 1};
+    tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config),
+                           .max_packet = 244,
+                           .mtu = TPP_HOST_PTY_DEFAULT_MTU,
+                           .channels = 3,
+                           .max_message = 64,
+                           .rx_slots = 1,
+                           .tx_slots = 1,
+                           .max_calls = 2,
+                           .names_count = 2,
+                           .names_digest = 0x7E31u,
+                           .codecs = g_codecs,
+                           .codecs_len = 1};
     return cfg;
 }
 
@@ -43,8 +53,7 @@ static void run(tpp_link_conn *conn) {
 static void link_task(void *arg) {
     (void)arg;
     const tpp_link_config cfg = make_config();
-    if (tpp_link_conn_memory_size(&cfg) <= sizeof g_memory &&
-        tpp_link_serial_connect(&g_conn, "uart1", NULL, &cfg, g_memory, sizeof g_memory) == TPP_LINK_OK) {
+    if (tpp_link_conn_memory_size(&cfg) <= sizeof g_memory && tpp_link_serial_connect(&g_conn, "uart1", NULL, &cfg, g_memory, sizeof g_memory) == TPP_LINK_OK) {
         run(&g_conn);
     } else {
         printf("serial connect failed\n");
@@ -56,6 +65,5 @@ static void link_task(void *arg) {
 int main(void) {
     (void)xTaskCreateStatic(link_task, "link-serial", STACK_WORDS, NULL, 2, g_stack, &g_task);
     vTaskStartScheduler();
-    for (;;) {
-    }
+    for (;;) {}
 }

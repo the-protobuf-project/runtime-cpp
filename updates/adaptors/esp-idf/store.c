@@ -20,10 +20,14 @@
 #define VALUE 100u
 
 /** The number of NVS keys of a log: HISTORY_CELLS or JOURNAL_CELLS. @param log a tpp_updates_log @return the number */
-static uint32_t cells(uint32_t log) { return log == TPP_UPDATES_LOG_HISTORY ? HISTORY_CELLS : JOURNAL_CELLS; }
+static uint32_t cells(uint32_t log) {
+    return log == TPP_UPDATES_LOG_HISTORY ? HISTORY_CELLS : JOURNAL_CELLS;
+}
 
 /** The NVS key of sequence number q of a log: "h" or "j" and the place in its ring, such as "h07". @param out the key @param log a tpp_updates_log @param q the sequence number */
-static void key(char out[8], uint32_t log, uint32_t q) { (void)snprintf(out, 8, "%c%02u", log == TPP_UPDATES_LOG_HISTORY ? 'h' : 'j', (unsigned)(q % cells(log))); }
+static void key(char out[8], uint32_t log, uint32_t q) {
+    (void)snprintf(out, 8, "%c%02u", log == TPP_UPDATES_LOG_HISTORY ? 'h' : 'j', (unsigned)(q % cells(log)));
+}
 
 /** The value of the cell with sequence q. @param e the adaptor @param log a tpp_updates_log @param q the sequence number @param v the value @return 0 when it holds that cell, NOT_FOUND when it does not (empty, or a newer or older one), IO on an error */
 static int32_t load(tpp_updates_esp *e, uint32_t log, uint32_t q, uint8_t v[VALUE]) {
@@ -32,8 +36,12 @@ static int32_t load(tpp_updates_esp *e, uint32_t log, uint32_t q, uint8_t v[VALU
     esp_err_t err;
     key(k, log, q);
     err = nvs_get_blob(e->nvs, k, v, &len);
-    if (err == ESP_ERR_NVS_NOT_FOUND) return TPP_UPDATES_E_NOT_FOUND;
-    if (err != ESP_OK || len != VALUE) return TPP_UPDATES_E_IO;
+    if (err == ESP_ERR_NVS_NOT_FOUND) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
+    if (err != ESP_OK || len != VALUE) {
+        return TPP_UPDATES_E_IO;
+    }
     return ((uint32_t)v[0] | (uint32_t)v[1] << 8 | (uint32_t)v[2] << 16 | (uint32_t)v[3] << 24) == q ? TPP_UPDATES_OK : TPP_UPDATES_E_NOT_FOUND;
 }
 
@@ -41,17 +49,25 @@ static int32_t load(tpp_updates_esp *e, uint32_t log, uint32_t q, uint8_t v[VALU
 static int32_t scan(tpp_updates_esp *e, uint32_t log) {
     uint8_t v[VALUE];
     uint32_t best = 0u;
-    if (e->scanned[log]) return TPP_UPDATES_OK;
+    if (e->scanned[log]) {
+        return TPP_UPDATES_OK;
+    }
     for (uint32_t i = 0u; i < cells(log); i++) {
         char k[8];
         size_t len = VALUE;
         esp_err_t err;
         key(k, log, i);
         err = nvs_get_blob(e->nvs, k, v, &len);
-        if (err == ESP_ERR_NVS_NOT_FOUND) continue;
-        if (err != ESP_OK || len != VALUE) return TPP_UPDATES_E_IO;
+        if (err == ESP_ERR_NVS_NOT_FOUND) {
+            continue;
+        }
+        if (err != ESP_OK || len != VALUE) {
+            return TPP_UPDATES_E_IO;
+        }
         const uint32_t q = (uint32_t)v[0] | (uint32_t)v[1] << 8 | (uint32_t)v[2] << 16 | (uint32_t)v[3] << 24;
-        if (q > best) best = q;
+        if (q > best) {
+            best = q;
+        }
     }
     e->newest[log] = best, e->scanned[log] = 1u;
     return TPP_UPDATES_OK;
@@ -63,11 +79,15 @@ static int32_t t_append(void *u, uint32_t log, const uint8_t cell[96]) {
     uint8_t v[VALUE];
     char k[8];
     const uint32_t q = (log > 1u || scan(e, log) != TPP_UPDATES_OK) ? 0u : e->newest[log] + 1u;
-    if (q == 0u) return TPP_UPDATES_E_IO;
+    if (q == 0u) {
+        return TPP_UPDATES_E_IO;
+    }
     v[0] = (uint8_t)q, v[1] = (uint8_t)(q >> 8), v[2] = (uint8_t)(q >> 16), v[3] = (uint8_t)(q >> 24);
     memcpy(v + 4, cell, 96u);
     key(k, log, q);
-    if (nvs_set_blob(e->nvs, k, v, VALUE) != ESP_OK || nvs_commit(e->nvs) != ESP_OK) return TPP_UPDATES_E_IO;
+    if (nvs_set_blob(e->nvs, k, v, VALUE) != ESP_OK || nvs_commit(e->nvs) != ESP_OK) {
+        return TPP_UPDATES_E_IO;
+    }
     e->newest[log] = q;
     return TPP_UPDATES_OK;
 }
@@ -77,10 +97,16 @@ static int32_t t_read(void *u, uint32_t log, uint32_t index, uint8_t cell[96]) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     uint8_t v[VALUE];
     int32_t rc;
-    if (log > 1u || scan(e, log) != TPP_UPDATES_OK) return TPP_UPDATES_E_IO;
-    if (index >= cells(log) || index >= e->newest[log]) return TPP_UPDATES_E_NOT_FOUND;
+    if (log > 1u || scan(e, log) != TPP_UPDATES_OK) {
+        return TPP_UPDATES_E_IO;
+    }
+    if (index >= cells(log) || index >= e->newest[log]) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
     rc = load(e, log, e->newest[log] - index, v);
-    if (rc == TPP_UPDATES_OK) memcpy(cell, v + 4, 96u);
+    if (rc == TPP_UPDATES_OK) {
+        memcpy(cell, v + 4, 96u);
+    }
     return rc;
 }
 
@@ -95,8 +121,12 @@ static int32_t t_blob_r(void *u, uint8_t *out, uint32_t cap, uint32_t *len) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     size_t n = cap;
     const esp_err_t err = nvs_get_blob(e->nvs, "manifest", out, &n);
-    if (err == ESP_ERR_NVS_NOT_FOUND) return TPP_UPDATES_E_NOT_FOUND;
-    if (err != ESP_OK) return TPP_UPDATES_E_IO;
+    if (err == ESP_ERR_NVS_NOT_FOUND) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
+    if (err != ESP_OK) {
+        return TPP_UPDATES_E_IO;
+    }
     *len = (uint32_t)n;
     return TPP_UPDATES_OK;
 }

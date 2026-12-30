@@ -15,11 +15,12 @@ namespace tpp::fw {
 
 /// The times of the runner, in milliseconds. The defaults are the first values of the design, [assumed] until a board has run them.
 struct RunnerOptions {
-  std::uint32_t safe_after_ms = 5000;        ///< After the link has been lost this long, outputs that need the link go to their safe level.
-  std::uint32_t watchdog_ms = 8000;          ///< The watchdog time of one pass; the watchdog is armed for the pass and stopped before the wait.
-  std::uint32_t latency_ms = 50;             ///< Longest wait on Link's own wait when records may be posted (Link's wait cannot be woken by a post). Development only.
-  std::uint32_t healthy_ms = kHealthyMs;     ///< Running this long without a crash clears the crash count.
-  std::uint32_t safe_retry_ms = 3600000;     ///< In Safe, after this long the device restarts once, with one more try allowed.
+  std::uint32_t safe_after_ms = 5000;  ///< After the link has been lost this long, outputs that need the link go to their safe level.
+  std::uint32_t watchdog_ms = 8000;    ///< The watchdog time of one pass; the watchdog is armed for the pass and stopped before the wait.
+  /// Longest wait on Link's own wait when records may be posted (Link's wait cannot be woken by a post). Development only.
+  std::uint32_t latency_ms = 50;
+  std::uint32_t healthy_ms = kHealthyMs;  ///< Running this long without a crash clears the crash count.
+  std::uint32_t safe_retry_ms = 3600000;  ///< In Safe, after this long the device restarts once, with one more try allowed.
 };
 
 /// The hold of the claim button counts only while rounds keep coming: a longer time than this between two of them starts the hold again, because nobody saw the button.

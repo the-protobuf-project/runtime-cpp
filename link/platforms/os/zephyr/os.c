@@ -21,11 +21,11 @@
 
 /** The state of a signal: the semaphore and a mark that init was called, so that a zeroed signal is told from a made one. */
 typedef struct zephyr_signal {
-    struct k_sem sem; ///< the semaphore that a wake gives and a wait takes, limit 1
-    uint32_t mark;    ///< SIGNAL_MARK once init made the signal, else 0
+    struct k_sem sem;  ///< the semaphore that a wake gives and a wait takes, limit 1
+    uint32_t mark;     ///< SIGNAL_MARK once init made the signal, else 0
 } zephyr_signal;
 
-#define SIGNAL_MARK 0x5450534Eu ///< The mark of a made signal: "TPSN".
+#define SIGNAL_MARK 0x5450534Eu  ///< The mark of a made signal: "TPSN".
 
 TPP_LINK_STATIC_ASSERT(sizeof(zephyr_signal) <= TPP_OS_SIGNAL_BYTES, "a k_sem and its mark fit the caller's storage");
 TPP_LINK_STATIC_ASSERT(_Alignof(zephyr_signal) <= _Alignof(tpp_os_signal), "and are aligned by the union");

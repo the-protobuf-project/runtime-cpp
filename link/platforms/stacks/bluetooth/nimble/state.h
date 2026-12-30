@@ -15,21 +15,21 @@
 
 /** Bits of tpp_nimble_state.bits: the port's own flags (set and cleared with the compiler's atomic builtins; the host task and the application's task both touch them). */
 enum {
-    TPP_NIMBLE_F_ENC = 1u << 0,     /**< the service requires an encrypted link */
-    TPP_NIMBLE_F_CONN = 1u << 1,    /**< a central is connected (conn is its handle) */
-    TPP_NIMBLE_F_SUB = 1u << 2,     /**< the central enabled notifications of "from device" */
-    TPP_NIMBLE_F_LISTEN = 1u << 3,  /**< the GAP listener is registered */
-    TPP_NIMBLE_F_RUN = 1u << 4,     /**< connect: this port started the stack and advertises */
-    TPP_NIMBLE_F_SYNC = 1u << 5,    /**< connect: the host synchronised and tried to advertise (error says whether it did) */
-    TPP_NIMBLE_F_INIT = 1u << 6,    /**< connect: nimble_port_init succeeded */
-    TPP_NIMBLE_F_TASK = 1u << 7     /**< connect: the host task runs */
+    TPP_NIMBLE_F_ENC = 1u << 0,    /**< the service requires an encrypted link */
+    TPP_NIMBLE_F_CONN = 1u << 1,   /**< a central is connected (conn is its handle) */
+    TPP_NIMBLE_F_SUB = 1u << 2,    /**< the central enabled notifications of "from device" */
+    TPP_NIMBLE_F_LISTEN = 1u << 3, /**< the GAP listener is registered */
+    TPP_NIMBLE_F_RUN = 1u << 4,    /**< connect: this port started the stack and advertises */
+    TPP_NIMBLE_F_SYNC = 1u << 5,   /**< connect: the host synchronised and tried to advertise (error says whether it did) */
+    TPP_NIMBLE_F_INIT = 1u << 6,   /**< connect: nimble_port_init succeeded */
+    TPP_NIMBLE_F_TASK = 1u << 7    /**< connect: the host task runs */
 };
 
 /** How far the service is: not at all, recorded for the stack (connect: the stack does not exist yet), in the stack's table. */
 enum {
-    TPP_NIMBLE_PHASE_NONE = 0,      /**< not registered */
-    TPP_NIMBLE_PHASE_RECORDED = 1,  /**< registered, waiting for the stack to exist (connect: start adds the table) */
-    TPP_NIMBLE_PHASE_ADDED = 2      /**< the service is in the stack's table */
+    TPP_NIMBLE_PHASE_NONE = 0,     /**< not registered */
+    TPP_NIMBLE_PHASE_RECORDED = 1, /**< registered, waiting for the stack to exist (connect: start adds the table) */
+    TPP_NIMBLE_PHASE_ADDED = 2     /**< the service is in the stack's table */
 };
 
 /** The state of the port: exactly the 64 bytes of a tpp_bt_port on a 32-bit CPU (asserted in port.c). */
@@ -44,7 +44,7 @@ typedef struct tpp_nimble_state {
     uint8_t gen;                            /**< the count of connections, modulo 256: the generation of the records */
     uint8_t name_len;                       /**< the bytes of name */
     uint8_t phase;                          /**< TPP_NIMBLE_PHASE_* */
-    char name[TPP_BT_NAME_MAX];         /**< connect: the name of the scan response (a copy, no NUL) */
+    char name[TPP_BT_NAME_MAX];             /**< connect: the name of the scan response (a copy, no NUL) */
 } tpp_nimble_state;
 
 /** The state of the port that was registered, NULL when none (the singleton). @return the state, or NULL */

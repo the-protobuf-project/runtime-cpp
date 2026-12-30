@@ -28,7 +28,9 @@ TEST(Result, EveryFinalStatusMapsAsInSection75) {
   r.Open();
   std::uint32_t seq = 0;
   for (std::uint32_t s = 0; s < 16; ++s) {
-    if (s == 1) continue;
+    if (s == 1) {
+      continue;
+    }
     ASSERT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_OK) << "status " << s;
     (void)r.Tx();
     r.log.clear();

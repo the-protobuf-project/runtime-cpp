@@ -13,12 +13,19 @@
 #define STORE_SIZE 16
 #define MAX_REPLAY 60
 #define SLOW_CONSUMER_MS 150u
-#define LEAST_REPLAY_MS 1000u   /* nine GRANTs at 150 ms each take 1350 ms: a replay that took less had no credit to wait for */
+#define LEAST_REPLAY_MS 1000u /* nine GRANTs at 150 ms each take 1350 ms: a replay that took less had no credit to wait for */
 #define TOPIC_BASE 2150
 #define STORE_BASE 1000
 #define STEP_MS 100
 
-enum { PH_IDLE, PH_TOPIC, PH_CONFIG, PH_REPLAY, PH_REFUSED, PH_OVER };
+enum {
+    PH_IDLE,
+    PH_TOPIC,
+    PH_CONFIG,
+    PH_REPLAY,
+    PH_REFUSED,
+    PH_OVER
+};
 
 static const uint32_t k_asked[2] = {1500u, 50u};
 static const uint32_t k_expected[2] = {1500u, 100u};
@@ -27,10 +34,13 @@ static const thermo_link_codecs g_codecs = {
     .struct_size = sizeof(thermo_link_codecs),
     .codec_id = TPP_LINK_CODEC_PROTOBUF,
     .publish_reading_request = THERMO_LINK_PUBLISH_READING_REQUEST_CODEC(acme_thermo_v1_PublishReadingRequest_enc, acme_thermo_v1_PublishReadingRequest_dec),
-    .configure_reporting_request = THERMO_LINK_CONFIGURE_REPORTING_REQUEST_CODEC(acme_thermo_v1_ConfigureReportingRequest_enc, acme_thermo_v1_ConfigureReportingRequest_dec),
-    .configure_reporting_response = THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_CODEC(acme_thermo_v1_ConfigureReportingResponse_enc, acme_thermo_v1_ConfigureReportingResponse_dec),
+    .configure_reporting_request =
+        THERMO_LINK_CONFIGURE_REPORTING_REQUEST_CODEC(acme_thermo_v1_ConfigureReportingRequest_enc, acme_thermo_v1_ConfigureReportingRequest_dec),
+    .configure_reporting_response =
+        THERMO_LINK_CONFIGURE_REPORTING_RESPONSE_CODEC(acme_thermo_v1_ConfigureReportingResponse_enc, acme_thermo_v1_ConfigureReportingResponse_dec),
     .replay_readings_request = THERMO_LINK_REPLAY_READINGS_REQUEST_CODEC(acme_thermo_v1_ReplayReadingsRequest_enc, acme_thermo_v1_ReplayReadingsRequest_dec),
-    .replay_readings_response = THERMO_LINK_REPLAY_READINGS_RESPONSE_CODEC(acme_thermo_v1_ReplayReadingsResponse_enc, acme_thermo_v1_ReplayReadingsResponse_dec),
+    .replay_readings_response =
+        THERMO_LINK_REPLAY_READINGS_RESPONSE_CODEC(acme_thermo_v1_ReplayReadingsResponse_enc, acme_thermo_v1_ReplayReadingsResponse_dec),
 };
 
 /* A reading of the topic: the temperature and the uptime follow its number, which counts from 1. Takes the first three readings after the topic phase began. */
@@ -38,7 +48,9 @@ static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest
     thermo_host *h = (thermo_host *)user;
     (void)now_ms;
     int32_t seq = m->reading.centi_celsius - TOPIC_BASE - h->tag;
-    if (h->phase != PH_TOPIC || h->readings >= TOPIC_READINGS) return TPP_LINK_OK;
+    if (h->phase != PH_TOPIC || h->readings >= TOPIC_READINGS) {
+        return TPP_LINK_OK;
+    }
     if (seq < 1 || millis(&m->reading.uptime) != (uint64_t)seq * STEP_MS || (h->readings > 0u && seq <= h->seqs[h->readings - 1u])) {
         host_run_mismatch("%s.PublishReading: temperature %" PRId32 ", uptime %" PRIu64 " ms", h->name, m->reading.centi_celsius, millis(&m->reading.uptime));
         return TPP_LINK_OK;
@@ -53,7 +65,7 @@ static void on_configure(void *user, int32_t status, const acme_thermo_v1_Config
     thermo_host *h = (thermo_host *)user;
     (void)now_ms;
     h->status = status;
-    h->reply_ms = rep != NULL ? (uint32_t)millis(&rep->interval) : 0u;   /* rep is NULL unless status is 0 */
+    h->reply_ms = rep != NULL ? (uint32_t)millis(&rep->interval) : 0u; /* rep is NULL unless status is 0 */
     h->done = 1;
 }
 
@@ -64,13 +76,16 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     int32_t index = STORE_SIZE - REPLAYED + (int32_t)h->items;
     (void)call_id;
     if (h->phase != PH_REPLAY || item->reading.centi_celsius != STORE_BASE + h->tag + index || millis(&item->reading.uptime) != (uint64_t)index * STEP_MS) {
-        host_run_mismatch("%s.ReplayReadings item %" PRIu32 ": temperature %" PRId32 ", uptime %" PRIu64 " ms", h->name, h->items, item->reading.centi_celsius, millis(&item->reading.uptime));
+        host_run_mismatch("%s.ReplayReadings item %" PRIu32 ": temperature %" PRId32 ", uptime %" PRIu64 " ms", h->name, h->items, item->reading.centi_celsius,
+                          millis(&item->reading.uptime));
         return TPP_LINK_OK;
     }
-    if (h->items == 0u) h->centi[0] = item->reading.centi_celsius;
+    if (h->items == 0u) {
+        h->centi[0] = item->reading.centi_celsius;
+    }
     h->centi[1] = item->reading.centi_celsius;
     h->items++;
-    return TPP_LINK_OK;   /* taken: the poll of the service consumes it, and the GRANT goes out with the next step */
+    return TPP_LINK_OK; /* taken: the poll of the service consumes it, and the GRANT goes out with the next step */
 }
 
 /** The end of ReplayReadings: keeps its status. */
@@ -96,15 +111,19 @@ int32_t thermo_host_use(thermo_host *h, tpp_link *link) {
 
 /* Says that a call was refused here, and returns whether it is on its way now. WOULD_BLOCK is no refusal: the call is made again at the next turn. */
 static int issued(thermo_host *h, const char *member, int32_t rc) {
-    if (rc != TPP_LINK_OK && rc != TPP_LINK_E_WOULD_BLOCK) host_run_mismatch("%s.%s: refused here with %" PRId32, h->name, member, rc);
+    if (rc != TPP_LINK_OK && rc != TPP_LINK_E_WOULD_BLOCK) {
+        host_run_mismatch("%s.%s: refused here with %" PRId32, h->name, member, rc);
+    }
     return rc == TPP_LINK_OK;
 }
 
 /** The first phase of the script: once enough readings came, prints them and goes on to ConfigureReporting. */
 static void step_topic(thermo_host *h) {
-    if (h->readings < TOPIC_READINGS) return;
-    printf("host: %s.PublishReading: readings %" PRId32 ", %" PRId32 ", %" PRId32 ", centi-degrees %" PRId32 ", %" PRId32 ", %" PRId32 "\n", h->name, h->seqs[0], h->seqs[1], h->seqs[2],
-           h->centi[0], h->centi[1], h->centi[2]);
+    if (h->readings < TOPIC_READINGS) {
+        return;
+    }
+    printf("host: %s.PublishReading: readings %" PRId32 ", %" PRId32 ", %" PRId32 ", centi-degrees %" PRId32 ", %" PRId32 ", %" PRId32 "\n", h->name,
+           h->seqs[0], h->seqs[1], h->seqs[2], h->centi[0], h->centi[1], h->centi[2]);
     h->phase = PH_CONFIG;
 }
 
@@ -116,16 +135,19 @@ static void step_config(thermo_host *h, uint64_t now) {
         h->issued = issued(h, "ConfigureReporting", thermo_link_configure_reporting(&h->svc, &req, on_configure, h, 0u, NULL, now));
         return;
     }
-    if (!h->done) return;
+    if (!h->done) {
+        return;
+    }
     if (h->status != 0 || h->reply_ms != k_expected[h->turn]) {
-        host_run_mismatch("%s.ConfigureReporting %" PRIu32 " ms: status %" PRId32 ", interval %" PRIu32 " ms", h->name, k_asked[h->turn], h->status, h->reply_ms);
+        host_run_mismatch("%s.ConfigureReporting %" PRIu32 " ms: status %" PRId32 ", interval %" PRIu32 " ms", h->name, k_asked[h->turn], h->status,
+                          h->reply_ms);
         return;
     }
     printf("host: %s.ConfigureReporting: %" PRIu32 " ms asked, %" PRIu32 " ms in use\n", h->name, k_asked[h->turn], k_expected[h->turn]);
     h->issued = h->done = 0;
     if (++h->turn == 2) {
         h->phase = PH_REPLAY;
-        host_run_poll_every(SLOW_CONSUMER_MS);   /* a slow consumer: the device has to wait for credit */
+        host_run_poll_every(SLOW_CONSUMER_MS); /* a slow consumer: the device has to wait for credit */
     }
 }
 
@@ -140,7 +162,9 @@ static void step_replay(thermo_host *h, uint64_t now) {
         h->issued = issued(h, "ReplayReadings", thermo_link_replay_readings(&h->svc, &req, on_item, on_replay_done, h, 0u, NULL, now));
         return;
     }
-    if (!h->done) return;
+    if (!h->done) {
+        return;
+    }
     h->issued = h->done = 0;
     if (!refused && (h->status != 0 || h->items != (uint32_t)REPLAYED)) {
         host_run_mismatch("%s.ReplayReadings gave %" PRIu32 " items, status %" PRId32, h->name, h->items, h->status);
@@ -152,7 +176,8 @@ static void step_replay(thermo_host *h, uint64_t now) {
         printf("host: %s.ReplayReadings: 61 asked, refused with INVALID_ARGUMENT\n", h->name);
         h->phase = PH_OVER;
     } else {
-        printf("host: %s.ReplayReadings: %d items in order, %" PRId32 " to %" PRId32 ", slow consumer, %" PRIu64 " ms\n", h->name, REPLAYED, h->centi[0], h->centi[1], now - h->began_ms);
+        printf("host: %s.ReplayReadings: %d items in order, %" PRId32 " to %" PRId32 ", slow consumer, %" PRIu64 " ms\n", h->name, REPLAYED, h->centi[0],
+               h->centi[1], now - h->began_ms);
         host_run_poll_every(0u);
         h->phase = PH_REFUSED;
     }
@@ -161,12 +186,21 @@ static void step_replay(thermo_host *h, uint64_t now) {
 /// One step of the script of the service, by its phase; non-zero when it is over.
 int thermo_host_step(thermo_host *h, uint64_t now_ms) {
     switch (h->phase) {
-    case PH_IDLE: h->phase = PH_TOPIC; break;   /* the readings of the topic count from now on */
-    case PH_TOPIC: step_topic(h); break;
-    case PH_CONFIG: step_config(h, now_ms); break;
-    case PH_REPLAY:
-    case PH_REFUSED: step_replay(h, now_ms); break;
-    default: break;
+        case PH_IDLE:
+            h->phase = PH_TOPIC;
+            break; /* the readings of the topic count from now on */
+        case PH_TOPIC:
+            step_topic(h);
+            break;
+        case PH_CONFIG:
+            step_config(h, now_ms);
+            break;
+        case PH_REPLAY:
+        case PH_REFUSED:
+            step_replay(h, now_ms);
+            break;
+        default:
+            break;
     }
     return h->phase == PH_OVER;
 }

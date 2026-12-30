@@ -23,8 +23,8 @@ int32_t tpp_link_security_enable(tpp_link *l, const tpp_link_security *cfg) {
         c->struct_size < TPP_LINK_SIZE(tpp_link_crypto) || (c->abi_version >> 16) != (TPP_LINK_SECURITY_ABI_VERSION >> 16)) {
         return TPP_LINK_E_ABI_MISMATCH;
     }
-    if (c->keypair == NULL || c->dh == NULL || c->hash == NULL || c->hmac == NULL || c->seal == NULL || c->open == NULL || c->equal == NULL || c->wipe == NULL ||
-        (l->kept.max_packet > TPP_LINK_SEAL_BYTES && cfg->scratch_len < (uint32_t)l->kept.max_packet - TPP_LINK_SEAL_BYTES)) {
+    if (c->keypair == NULL || c->dh == NULL || c->hash == NULL || c->hmac == NULL || c->seal == NULL || c->open == NULL || c->equal == NULL ||
+        c->wipe == NULL || (l->kept.max_packet > TPP_LINK_SEAL_BYTES && cfg->scratch_len < (uint32_t)l->kept.max_packet - TPP_LINK_SEAL_BYTES)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (l->session.state != TPP_LINK_STATE_CLOSED || tpp_link_sec_required(l) || (l->session.flags & TPP_LINK_SF_IN_CALLBACK) != 0u) {

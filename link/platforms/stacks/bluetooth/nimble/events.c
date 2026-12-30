@@ -20,8 +20,8 @@ int tpp_nimble_advertise(tpp_nimble_state *s) {
     if (rc == 0) {
         struct ble_gap_adv_params params;
         memset(&params, 0, sizeof params);
-        params.conn_mode = BLE_GAP_CONN_MODE_UND;   /* connectable, undirected */
-        params.disc_mode = BLE_GAP_DISC_MODE_GEN;   /* general discoverable: the Flags of the advertising data say so */
+        params.conn_mode = BLE_GAP_CONN_MODE_UND;                                         /* connectable, undirected */
+        params.disc_mode = BLE_GAP_DISC_MODE_GEN;                                         /* general discoverable: the Flags of the advertising data say so */
         rc = ble_gap_adv_start(own_addr_type, NULL, BLE_HS_FOREVER, &params, NULL, NULL); /* no callback: the listener sees every event */
     }
     tpp_nimble_log_advertise(rc);
@@ -39,8 +39,8 @@ static void again(tpp_nimble_state *s) {
  * @param e the event */
 static void on_connect(tpp_nimble_state *s, const struct ble_gap_event *e) {
     if (e->connect.status != 0) {
-        again(s);   /* the connection did not come about: advertising ended with the attempt */
-    } else if (!tpp_nimble_has(s, TPP_NIMBLE_F_CONN)) {   /* one connection: a second central is not ours */
+        again(s);                                       /* the connection did not come about: advertising ended with the attempt */
+    } else if (!tpp_nimble_has(s, TPP_NIMBLE_F_CONN)) { /* one connection: a second central is not ours */
         if (s->from == 0u) {
             (void)tpp_nimble_find_handle(s);
         }
@@ -48,7 +48,7 @@ static void on_connect(tpp_nimble_state *s, const struct ble_gap_event *e) {
         s->gen = (uint8_t)(s->gen + 1u);
         tpp_nimble_flags(s, TPP_NIMBLE_F_CONN, TPP_NIMBLE_F_SUB);
         (void)tpp_nimble_post(s, TPP_BT_CONNECTED, s->gen, 0, NULL, 0u);
-        tpp_nimble_post_mtu(s);   /* the host raises CONNECT late: an MTU exchange that ended before it was dropped */
+        tpp_nimble_post_mtu(s); /* the host raises CONNECT late: an MTU exchange that ended before it was dropped */
     }
 }
 
@@ -75,25 +75,25 @@ static int on_event(struct ble_gap_event *event, void *arg) {
     tpp_nimble_state *s = (tpp_nimble_state *)arg;
     tpp_nimble_log_event(s, event);
     switch (event->type) {
-    case BLE_GAP_EVENT_CONNECT:
-        on_connect(s, event);
-        break;
-    case BLE_GAP_EVENT_DISCONNECT:
-        on_disconnect(s, event);
-        break;
-    case BLE_GAP_EVENT_SUBSCRIBE:
-        on_subscribe(s, event);
-        break;
-    case BLE_GAP_EVENT_MTU:
-        if (tpp_nimble_has(s, TPP_NIMBLE_F_CONN) && event->mtu.conn_handle == s->conn && event->mtu.channel_id == BLE_L2CAP_CID_ATT) {
-            (void)tpp_nimble_post(s, TPP_BT_MTU, s->gen, event->mtu.value, NULL, 0u);
-        }
-        break;
-    case BLE_GAP_EVENT_ADV_COMPLETE:
-        again(s);
-        break;
-    default:   /* NOTIFY_TX is ignored on purpose: notify posts NOTIFIED from the return value of the call */
-        break;
+        case BLE_GAP_EVENT_CONNECT:
+            on_connect(s, event);
+            break;
+        case BLE_GAP_EVENT_DISCONNECT:
+            on_disconnect(s, event);
+            break;
+        case BLE_GAP_EVENT_SUBSCRIBE:
+            on_subscribe(s, event);
+            break;
+        case BLE_GAP_EVENT_MTU:
+            if (tpp_nimble_has(s, TPP_NIMBLE_F_CONN) && event->mtu.conn_handle == s->conn && event->mtu.channel_id == BLE_L2CAP_CID_ATT) {
+                (void)tpp_nimble_post(s, TPP_BT_MTU, s->gen, event->mtu.value, NULL, 0u);
+            }
+            break;
+        case BLE_GAP_EVENT_ADV_COMPLETE:
+            again(s);
+            break;
+        default: /* NOTIFY_TX is ignored on purpose: notify posts NOTIFIED from the return value of the call */
+            break;
     }
     return 0;
 }

@@ -8,10 +8,14 @@
 #include "link/drivers/bluetooth/connect.h"
 #include "link/drivers/bluetooth/hooks.h"
 
-#define FACTS (TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE) ///< What the transport gives: unit boundaries, integrity, order and delivery.
+#define FACTS                                                            \
+    (TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | \
+     TPP_LINK_T_RELIABLE)  ///< What the transport gives: unit boundaries, integrity, order and delivery.
 
-static const tpp_link_bluetooth_options kDefaults = {sizeof(tpp_link_bluetooth_options), TPP_LINK_ABI_VERSION, 0u, 0u, 0u, NULL}; ///< The options used for NULL.
-static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, tpp_bt_events, tpp_bt_wait, tpp_bt_wake}; ///< The conn's hooks: events, wait and wake of the binding.
+/// The options used for NULL.
+static const tpp_link_bluetooth_options kDefaults = {sizeof(tpp_link_bluetooth_options), TPP_LINK_ABI_VERSION, 0u, 0u, 0u, NULL};
+/// The conn's hooks: events, wait and wake of the binding.
+static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, tpp_bt_events, tpp_bt_wait, tpp_bt_wake};
 
 /** Rounds n up to a multiple of 8. @param n the count @return n rounded up */
 static uint32_t up8(uint32_t n) {
@@ -94,12 +98,18 @@ static void close_slot(void *state) {
 /** Connect: the service, the binding, then the stack; the first refusal undoes what went before. IO gives the stack's own code to os_error. @param b the binding @param name the advertised name @param o the options @return TPP_LINK_OK, or the first refusal */
 static int32_t take_stack(tpp_bt_binding *b, const char *name, const tpp_link_bluetooth_options *o) {
     int32_t rc = tpp_bt_port_register(b->port, o->encrypted != 0u ? 1u : 0u);
-    if (rc == TPP_LINK_OK) rc = tpp_bt_port_bind(b->port, &b->sink);
+    if (rc == TPP_LINK_OK) {
+        rc = tpp_bt_port_bind(b->port, &b->sink);
+    }
     if (rc == TPP_LINK_OK) {
         rc = tpp_bt_port_start(b->port, name);
-        if (rc != TPP_LINK_OK) (void)tpp_bt_port_bind(b->port, NULL);
+        if (rc != TPP_LINK_OK) {
+            (void)tpp_bt_port_bind(b->port, NULL);
+        }
     }
-    if (rc == TPP_LINK_E_IO && o->os_error != NULL) *o->os_error = tpp_bt_port_error(b->port);
+    if (rc == TPP_LINK_E_IO && o->os_error != NULL) {
+        *o->os_error = tpp_bt_port_error(b->port);
+    }
     return rc;
 }
 
@@ -115,7 +125,9 @@ int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const
     while (name != NULL && name_len <= TPP_LINK_BLUETOOTH_NAME_MAX && name[name_len] != '\0') {
         name_len++;
     }
-    if (o->os_error != NULL) *o->os_error = 0;
+    if (o->os_error != NULL) {
+        *o->os_error = 0;
+    }
     if (memory == NULL || ((uintptr_t)memory & 7u) != 0u || (stack == NULL && (name_len == 0u || name_len > TPP_LINK_BLUETOOTH_NAME_MAX))) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
@@ -138,7 +150,9 @@ int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const
     }
     if (rc == TPP_LINK_OK) {
         rc = stack != NULL ? tpp_bt_port_bind(stack, &b->sink) : take_stack(b, name, o);
-        if (rc != TPP_LINK_OK) tpp_os_signal_deinit(&b->sink.signal);
+        if (rc != TPP_LINK_OK) {
+            tpp_os_signal_deinit(&b->sink.signal);
+        }
     }
     if (rc != TPP_LINK_OK) {
         memset(b, 0, sizeof *b);
@@ -194,7 +208,7 @@ int32_t tpp_link_bluetooth_connect(tpp_link_conn *conn, const char *name, const 
     return make(conn, NULL, name, options, config, memory, memory_len);
 }
 
-int32_t tpp_link_bluetooth_use(tpp_link_conn *conn, tpp_bt_port *stack, const tpp_link_bluetooth_options *options, const tpp_link_config *config,
-                               void *memory, uint32_t memory_len) {
+int32_t tpp_link_bluetooth_use(tpp_link_conn *conn, tpp_bt_port *stack, const tpp_link_bluetooth_options *options, const tpp_link_config *config, void *memory,
+                               uint32_t memory_len) {
     return stack == NULL ? refuse(conn, TPP_LINK_E_INVALID_ARGUMENT) : make(conn, stack, NULL, options, config, memory, memory_len);
 }

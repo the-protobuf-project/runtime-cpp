@@ -10,22 +10,26 @@
 
 namespace {
 
+using btfake::Bytes;
 using bttest::Rig;
 using bttest::Unit;
-using btfake::Bytes;
 
 /// The tests of the receive queue of the binding, with a helper that sends a burst of units.
 class Queue : public bttest::BtTest {
  protected:
   // The numbered units 0..n-1 from the stack's task, as one burst.
   void Burst(int n) {
-    for (int i = 0; i < n; i++) fake.Write(Bytes{static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i >> 8), 7});
+    for (int i = 0; i < n; i++) {
+      fake.Write(Bytes{static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i >> 8), 7});
+    }
     fake.Flush();
   }
 };
 
 /// The number a unit carries in its first two bytes, little-endian.
-int Number(const Bytes& u) { return u[0] | u[1] << 8; }
+int Number(const Bytes& u) {
+  return u[0] | u[1] << 8;
+}
 
 TEST_F(Queue, AFullQueueDeliversWhatWasQueuedBeforeItAndThenReportsDown) {
   Rig r({.slots = 4});
@@ -37,7 +41,9 @@ TEST_F(Queue, AFullQueueDeliversWhatWasQueuedBeforeItAndThenReportsDown) {
   EXPECT_EQ(fake.post_rc, TPP_LINK_E_WOULD_BLOCK);
   const auto units = r.Units();
   ASSERT_EQ(units.size(), 4U);  // exactly the four that fitted, in order: no gap before the DOWN
-  for (std::size_t i = 0; i < units.size(); i++) EXPECT_EQ(Number(units[i]), static_cast<int>(i));
+  for (std::size_t i = 0; i < units.size(); i++) {
+    EXPECT_EQ(Number(units[i]), static_cast<int>(i));
+  }
   EXPECT_EQ(r.Events(), "DOWN");
 }
 
@@ -147,7 +153,9 @@ TEST_F(Queue, BadArgumentsOfPostAreRefused) {
 void NoGapWithoutADown(Rig& r, btfake::Stack& fake, int total) {
   std::atomic<bool> produced{false};
   std::thread producer([&] {
-    for (int i = 0; i < total; i++) fake.Write(Bytes{static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i >> 8), 7});
+    for (int i = 0; i < total; i++) {
+      fake.Write(Bytes{static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i >> 8), 7});
+    }
     fake.Flush();
     produced = true;
   });
@@ -162,9 +170,13 @@ void NoGapWithoutADown(Rig& r, btfake::Stack& fake, int total) {
       delivered++;
     }
     const std::string e = r.Events();
-    for (std::size_t at = e.find("DOWN"); at != std::string::npos; at = e.find("DOWN", at + 1)) downs++;
+    for (std::size_t at = e.find("DOWN"); at != std::string::npos; at = e.find("DOWN", at + 1)) {
+      downs++;
+    }
     down_since_last = down_since_last || e.find("DOWN") != std::string::npos;
-    if (round % 8 == 0) std::this_thread::sleep_for(std::chrono::microseconds(300));
+    if (round % 8 == 0) {
+      std::this_thread::sleep_for(std::chrono::microseconds(300));
+    }
   }
   producer.join();
   EXPECT_TRUE(delivered == total || downs > 0) << delivered << " delivered, " << downs << " downs";

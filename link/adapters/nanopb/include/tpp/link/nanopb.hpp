@@ -31,8 +31,7 @@ inline constexpr std::size_t kUnbounded = std::numeric_limits<std::size_t>::max(
  * The CodecFor<Msg> of a nanopb message: Fields is TYPE_fields, MaxSize the generated bound (kUnbounded: none), also the static kMaxSize.
  * Derive from it, or use TPP_LINK_NANOPB_CODEC_FOR. It checks nothing at compile time: TPP_LINK_NANOPB_CHECK does (TYPE_size >= MaxSize).
  */
-template <class Msg, const pb_msgdesc_t* Fields, std::size_t MaxSize = kUnbounded>
-struct Codec {
+template <class Msg, const pb_msgdesc_t* Fields, std::size_t MaxSize = kUnbounded> struct Codec {
   /** The generated bound of the encoded size, in bytes; kUnbounded when none was given. */
   static constexpr std::size_t kMaxSize = MaxSize;
 
@@ -43,7 +42,9 @@ struct Codec {
     const auto bound = static_cast<std::uint32_t>(MaxSize < kMax ? MaxSize : kMax);
     std::uint32_t n = 0;
     const auto rc = tpp_link_nanopb_encode(Fields, &v, reinterpret_cast<std::uint8_t*>(out.data()), cap, bound, &n);
-    if (rc != TPP_LINK_OK) return Status::from_c(rc);
+    if (rc != TPP_LINK_OK) {
+      return Status::from_c(rc);
+    }
     return static_cast<std::size_t>(n);
   }
 
@@ -51,9 +52,13 @@ struct Codec {
   static Result<Msg> decode(std::span<const std::byte> in) {
     constexpr std::uint32_t kMax = std::numeric_limits<std::uint32_t>::max();
     Msg m{};
-    if (in.size() > kMax) return Status(Status::InvalidArgument);
+    if (in.size() > kMax) {
+      return Status(Status::InvalidArgument);
+    }
     const auto rc = tpp_link_nanopb_decode(Fields, sizeof(Msg), reinterpret_cast<const std::uint8_t*>(in.data()), static_cast<std::uint32_t>(in.size()), &m);
-    if (rc != TPP_LINK_OK) return Status::from_c(rc);
+    if (rc != TPP_LINK_OK) {
+      return Status::from_c(rc);
+    }
     return m;
   }
 };
@@ -64,10 +69,9 @@ struct Codec {
  * Specialises tpp::link::CodecFor<MSG> with a nanopb codec of the nanopb message TYPE (MSG is TYPE or an alias of it) and checks TYPE_size >= MAX_SIZE.
  * Write it at global scope, with a semicolon.
  */
-#define TPP_LINK_NANOPB_CODEC_FOR(MSG, TYPE, MAX_SIZE)                                                                          \
-  /** The compile-time check of the message. */                                                                                \
-  TPP_LINK_NANOPB_CHECK(TYPE, MAX_SIZE);                                                                                        \
-  template <>                                                                                                                  \
-  struct tpp::link::CodecFor<MSG> : tpp::link::nanopb::Codec<MSG, TYPE##_fields, (MAX_SIZE)> {}
+#define TPP_LINK_NANOPB_CODEC_FOR(MSG, TYPE, MAX_SIZE) \
+  /** The compile-time check of the message. */        \
+  TPP_LINK_NANOPB_CHECK(TYPE, MAX_SIZE);               \
+  template <> struct tpp::link::CodecFor<MSG> : tpp::link::nanopb::Codec<MSG, TYPE##_fields, (MAX_SIZE)> {}
 
 #endif  // TPP_LINK_NANOPB_HPP_

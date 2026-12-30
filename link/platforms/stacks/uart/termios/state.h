@@ -11,12 +11,12 @@
 
 /** What a tpp_uart holds on a computer. A zeroed one is closed (open is 0), whatever fd says. */
 typedef struct tpp_termios_state {
-    int open;       ///< non-zero while a descriptor is in use
-    int fd;         ///< the line: a tty, or the master side of a pty
-    int slave_fd;   ///< the other end that a master keeps open, else -1
-    int owned;      ///< non-zero when the port opened the descriptor, so that close ends it
-    int last_errno; ///< the errno of the last IO result
-    tpp_os_signal *wake; ///< the application's signal (tpp_uart_set_wake), or NULL
+    int open;             ///< non-zero while a descriptor is in use
+    int fd;               ///< the line: a tty, or the master side of a pty
+    int slave_fd;         ///< the other end that a master keeps open, else -1
+    int owned;            ///< non-zero when the port opened the descriptor, so that close ends it
+    int last_errno;       ///< the errno of the last IO result
+    tpp_os_signal *wake;  ///< the application's signal (tpp_uart_set_wake), or NULL
 } tpp_termios_state;
 
 /** The state of u. @param u the UART @return its state */

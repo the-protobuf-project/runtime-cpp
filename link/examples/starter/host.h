@@ -10,27 +10,31 @@
 #include "link/drivers/conn/conn.h"
 
 /** What a phase returns: it goes on, it is finished, or it failed (host.why says why). */
-enum { PHASE_RUN = 0, PHASE_DONE = 1, PHASE_FAIL = -1 };
+enum {
+    PHASE_RUN = 0,
+    PHASE_DONE = 1,
+    PHASE_FAIL = -1
+};
 
 /** The readings the host got from the topic PublishReading. */
 typedef struct host_readings {
-    uint32_t count;               /* how many arrived since the session opened */
-    int32_t first, last;          /* the values of the first and of the last */
-    uint64_t first_at, last_at;   /* when they arrived, in milliseconds of the OS clock */
-    uint64_t at[16];              /* the arrival times of the last 16: the reading number n is at[n % 16] */
-    int ordered;                  /* 1 while every reading was the next one of the ramp */
+    uint32_t count;             /* how many arrived since the session opened */
+    int32_t first, last;        /* the values of the first and of the last */
+    uint64_t first_at, last_at; /* when they arrived, in milliseconds of the OS clock */
+    uint64_t at[16];            /* the arrival times of the last 16: the reading number n is at[n % 16] */
+    int ordered;                /* 1 while every reading was the next one of the ramp */
 } host_readings;
 
 /** A ReplayReadings call: what the consumer does and what it got. */
 typedef struct host_replay_state {
-    int32_t count;                /* what was asked for */
-    uint32_t pace_ms;             /* the consumer takes an item every pace_ms (0: at once); REFUSE_ALL: it takes none */
-    uint64_t next_ok_ms;          /* the first moment the consumer takes the next item */
-    uint32_t call_id, items, offered;   /* the id of the call (for a cancel), items taken, items the device offered (taken or not) */
-    int32_t first, last, status;  /* the values of the first and the last item; the final status of the call */
-    uint64_t uptime_ms;           /* the uptime of the last item: it must grow */
-    int state;                    /* 0 idle, 1 asked, 2 done */
-    int ordered;                  /* 1 while every item was the next one of the ramp, with a later uptime */
+    int32_t count;                    /* what was asked for */
+    uint32_t pace_ms;                 /* the consumer takes an item every pace_ms (0: at once); REFUSE_ALL: it takes none */
+    uint64_t next_ok_ms;              /* the first moment the consumer takes the next item */
+    uint32_t call_id, items, offered; /* the id of the call (for a cancel), items taken, items the device offered (taken or not) */
+    int32_t first, last, status;      /* the values of the first and the last item; the final status of the call */
+    uint64_t uptime_ms;               /* the uptime of the last item: it must grow */
+    int state;                        /* 0 idle, 1 asked, 2 done */
+    int ordered;                      /* 1 while every item was the next one of the ramp, with a later uptime */
 } host_replay_state;
 
 /** The pace of a consumer that takes no item at all. */
@@ -41,21 +45,21 @@ typedef struct host {
     tpp_link_hub hub;
     thermo_link svc;
     tpp_link_conn conn;
-    int opened, lost;             /* the session opened; it was lost */
+    int opened, lost; /* the session opened; it was lost */
     uint32_t agreed, schemas_equal;
     host_readings readings;
     host_replay_state rp;
-    int cstate;                   /* ConfigureReporting: 0 idle, 1 asked, 2 answered */
+    int cstate; /* ConfigureReporting: 0 idle, 1 asked, 2 answered */
     int32_t cstatus;
-    uint64_t cinterval_ms;        /* the interval of the answer */
-    int phase, step;              /* the phase being run, and where it is */
-    uint64_t phase_at;            /* when the phase began */
-    uint64_t mark;                /* a time or a number that a phase keeps */
-    int bounds;                   /* 1 when the case bounds runs in place of the eight phases (host_phase then runs the session phase and host_bounds_phase) */
-    int sub;                      /* the part of a step of the case bounds that is being asked (a step may ask more than once) */
-    uint64_t since, base, at3;    /* the case bounds: when the step began, the readings counted at its start, the readings counted when step 3 ended */
-    uint32_t cancelled;           /* the replay that runs was cancelled by the host */
-    char why[96];                 /* the reason of a PHASE_FAIL */
+    uint64_t cinterval_ms;     /* the interval of the answer */
+    int phase, step;           /* the phase being run, and where it is */
+    uint64_t phase_at;         /* when the phase began */
+    uint64_t mark;             /* a time or a number that a phase keeps */
+    int bounds;                /* 1 when the case bounds runs in place of the eight phases (host_phase then runs the session phase and host_bounds_phase) */
+    int sub;                   /* the part of a step of the case bounds that is being asked (a step may ask more than once) */
+    uint64_t since, base, at3; /* the case bounds: when the step began, the readings counted at its start, the readings counted when step 3 ended */
+    uint32_t cancelled;        /* the replay that runs was cancelled by the host */
+    char why[96];              /* the reason of a PHASE_FAIL */
 } host;
 
 /** Asks ConfigureReporting(ms) once and waits for the answer: PHASE_RUN while it waits, PHASE_DONE when it came (h->cstatus, h->cinterval_ms). */

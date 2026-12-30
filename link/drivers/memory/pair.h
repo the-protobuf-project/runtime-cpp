@@ -23,25 +23,25 @@ extern "C" {
 
 /** What the caller gives: the facts, the largest send, and the memory of both queues (TPP_HOST_QUEUE_MEM bytes for n slots). */
 typedef struct tpp_host_pair_config {
-    /** @{ */ uint32_t mtu, flags;               /**< the facts, mtu >= 20; flags are TPP_LINK_T_* */ /** @} */
-    uint32_t unit_max;                 /**< slot size; 0 = mtu; at least mtu; larger only matters for a stream */
-    uint8_t *mem_ab;                   /**< queue end 0 -> end 1 */
-    uint32_t mem_ab_len;  /**< bytes at mem_ab: TPP_HOST_QUEUE_MEM of the slots */
-    uint8_t *mem_ba;                   /**< queue end 1 -> end 0 */
-    uint32_t mem_ba_len;  /**< bytes at mem_ba: TPP_HOST_QUEUE_MEM of the slots */
+    /** @{ */ uint32_t mtu, flags; /**< the facts, mtu >= 20; flags are TPP_LINK_T_* */ /** @} */
+    uint32_t unit_max;   /**< slot size; 0 = mtu; at least mtu; larger only matters for a stream */
+    uint8_t *mem_ab;     /**< queue end 0 -> end 1 */
+    uint32_t mem_ab_len; /**< bytes at mem_ab: TPP_HOST_QUEUE_MEM of the slots */
+    uint8_t *mem_ba;     /**< queue end 1 -> end 0 */
+    uint32_t mem_ba_len; /**< bytes at mem_ba: TPP_HOST_QUEUE_MEM of the slots */
 } tpp_host_pair_config;
 
 /** One end: the queue it sends into, the queue it reads, and the facts it states. */
 typedef struct tpp_host_pair_end {
-    /** @{ */ tpp_host_queue *tx, *rx;  /**< the queue this end sends into, and the one it reads */ /** @} */
-    /** @{ */ uint32_t mtu, flags;  /**< the facts this end states: its unit size and its TPP_LINK_T_* flags */ /** @} */
-    uint32_t closed;                   /**< non-zero after tpp_host_pair_close: send and receive then answer BAD_STATE */
+    /** @{ */ tpp_host_queue *tx, *rx; /**< the queue this end sends into, and the one it reads */             /** @} */
+    /** @{ */ uint32_t mtu, flags; /**< the facts this end states: its unit size and its TPP_LINK_T_* flags */ /** @} */
+    uint32_t closed; /**< non-zero after tpp_host_pair_close: send and receive then answer BAD_STATE */
 } tpp_host_pair_end;
 
 /** The pair; it lives in caller memory and must outlive the ops taken from it. */
 typedef struct tpp_host_pair {
-    tpp_host_queue q[2];  /**< the two queues: q[0] from end 0 to end 1, q[1] back */
-    tpp_host_pair_end end[2];  /**< the two ends */
+    tpp_host_queue q[2];      /**< the two queues: q[0] from end 0 to end 1, q[1] back */
+    tpp_host_pair_end end[2]; /**< the two ends */
 } tpp_host_pair;
 
 /** Set up both queues and ends. INVALID_ARGUMENT (bad facts or NULL) or BUFFER_TOO_SMALL (memory holds no unit). @param p the pair @param cfg the configuration @return TPP_LINK_OK, or an error code as above */

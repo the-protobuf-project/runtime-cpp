@@ -49,7 +49,7 @@ TEST(CallsLost, AServedCallIsFreedWithNoEventOfItsOwn) {
   r.Open();
   EXPECT_EQ(r.Rx("121100210100882708D00F"), TPP_LINK_OK);  // call 1, Handling
   EXPECT_EQ(r.Rx("122100210200882708D00F"), TPP_LINK_OK);  // call 2 on channel 2
-  EXPECT_EQ(r.Reply(2, 0, kBody), TPP_LINK_OK);             // Replying
+  EXPECT_EQ(r.Reply(2, 0, kBody), TPP_LINK_OK);            // Replying
   r.log.clear();
   EXPECT_EQ(tpp_link_transport_down(r.l(), r.now), TPP_LINK_OK);
   EXPECT_EQ(r.log, std::vector<std::string>{"event 2 4"});

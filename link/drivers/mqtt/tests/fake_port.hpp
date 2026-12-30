@@ -24,12 +24,17 @@ class FakePort {
     ops.user = this;
     ops.connect = [](void* u, const tpp_mqtt_params* p) { return static_cast<FakePort*>(u)->Connect(p); };
     ops.subscribe = [](void* u, const std::uint8_t* f, std::uint32_t n) { return static_cast<FakePort*>(u)->Subscribe(f, n); };
-    ops.publish = [](void* u, const std::uint8_t* t, std::uint32_t tn, const std::uint8_t* p, std::uint32_t pn, std::uint32_t* id) { return static_cast<FakePort*>(u)->Publish(t, tn, p, pn, id); };
+    ops.publish = [](void* u, const std::uint8_t* t, std::uint32_t tn, const std::uint8_t* p, std::uint32_t pn, std::uint32_t* id) {
+      return static_cast<FakePort*>(u)->Publish(t, tn, p, pn, id);
+    };
     ops.ack = [](void* u, std::uint32_t id) { return static_cast<FakePort*>(u)->Ack(id); };
     ops.next = [](void* u, tpp_mqtt_event* e) { return static_cast<FakePort*>(u)->Next(e); };
     ops.wait = [](void*, std::uint64_t) { return 0; };
     ops.wake = nullptr;
-    ops.disconnect = [](void* u, std::uint32_t r) { static_cast<FakePort*>(u)->disconnects.push_back(r); static_cast<FakePort*>(u)->open = false; };
+    ops.disconnect = [](void* u, std::uint32_t r) {
+      static_cast<FakePort*>(u)->disconnects.push_back(r);
+      static_cast<FakePort*>(u)->open = false;
+    };
     ops.close = [](void* u) { static_cast<FakePort*>(u)->open = false; };
     ops.now_ms = [](void* u) { return static_cast<FakePort*>(u)->now; };
   }
@@ -55,8 +60,12 @@ class FakePort {
   void Connack(std::int32_t rm = 10, std::uint32_t max_packet = 0, std::uint32_t reason = 0) {
     tpp_mqtt_connack c = {};
     c.reason = reason;
-    if (rm >= 0) c.present |= TPP_MQTT_HAS_RECEIVE_MAX, c.receive_max = static_cast<std::uint32_t>(rm);
-    if (max_packet != 0) c.present |= TPP_MQTT_HAS_MAX_PACKET, c.max_packet = max_packet;
+    if (rm >= 0) {
+      c.present |= TPP_MQTT_HAS_RECEIVE_MAX, c.receive_max = static_cast<std::uint32_t>(rm);
+    }
+    if (max_packet != 0) {
+      c.present |= TPP_MQTT_HAS_MAX_PACKET, c.max_packet = max_packet;
+    }
     ConnackRaw(c);
   }
   /// Queues a CONNACK as it is.
@@ -85,8 +94,8 @@ class FakePort {
  private:
   /// An event with the bytes its pointers will point at.
   struct Queued {
-    tpp_mqtt_event e;       ///< The event.
-    std::string topic;      ///< Its topic.
+    tpp_mqtt_event e;                   ///< The event.
+    std::string topic;                  ///< Its topic.
     std::vector<std::uint8_t> payload;  ///< Its payload.
   };
   /// The connect: records.
@@ -99,13 +108,17 @@ class FakePort {
   }
   /// The subscribe: records the filter.
   std::int32_t Subscribe(const std::uint8_t* f, std::uint32_t n) {
-    if (busy) return TPP_LINK_E_WOULD_BLOCK;
+    if (busy) {
+      return TPP_LINK_E_WOULD_BLOCK;
+    }
     filters.emplace_back(reinterpret_cast<const char*>(f), n);
     return 0;
   }
   /// The publish: records the topic and the size; the identifiers count from 1.
   std::int32_t Publish(const std::uint8_t* t, std::uint32_t tn, const std::uint8_t*, std::uint32_t pn, std::uint32_t* id) {
-    if (busy) return TPP_LINK_E_WOULD_BLOCK;
+    if (busy) {
+      return TPP_LINK_E_WOULD_BLOCK;
+    }
     topics.emplace_back(reinterpret_cast<const char*>(t), tn);
     sizes.push_back(pn);
     *id = static_cast<std::uint32_t>(topics.size());
@@ -113,13 +126,17 @@ class FakePort {
   }
   /// The ack: records the identifier.
   std::int32_t Ack(std::uint32_t id) {
-    if (busy) return TPP_LINK_E_WOULD_BLOCK;
+    if (busy) {
+      return TPP_LINK_E_WOULD_BLOCK;
+    }
     acked.push_back(id);
     return 0;
   }
   /// The next event of the queue.
   std::int32_t Next(tpp_mqtt_event* e) {
-    if (events.empty()) return 0;
+    if (events.empty()) {
+      return 0;
+    }
     cur_ = events.front();
     events.pop_front();
     *e = cur_.e;

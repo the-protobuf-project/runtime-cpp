@@ -71,7 +71,9 @@ bool Rig::Setup() {
     Reply r;
     const std::string init = std::string("init ") + (s == 0 ? "A " : "B ") + std::to_string(unit_) + " 1 " + std::to_string(tpp_soak::kChannels + 1U) + " " +
                              std::to_string(tpp_soak::kMaxMessage) + " 2 3 4 " + std::to_string(tpp_soak::kNames) + " " + std::to_string(o_.seed);
-    if (!Cmd(s, init, &r)) return false;
+    if (!Cmd(s, init, &r)) {
+      return false;
+    }
     if (r.rc != TPP_LINK_OK) {
       ledger.Fail("peer %c refused init with %d", s == 0 ? 'A' : 'B', r.rc);
       dead_ = true;
@@ -80,7 +82,9 @@ bool Rig::Setup() {
   }
   for (int s = 0; s < 2; ++s) {
     Reply r;
-    if (!Cmd(s, "up " + std::to_string(now_), &r)) return false;
+    if (!Cmd(s, "up " + std::to_string(now_), &r)) {
+      return false;
+    }
   }
   return true;
 }
@@ -88,7 +92,9 @@ bool Rig::Setup() {
 /// Adds the retransmits, refused_busy and drop_no_slot counters of peer s to its side.
 void Rig::Collect(int s) {
   Reply r;
-  if (!Cmd(s, "counters", &r) || r.answer.size() != 11U || r.answer[0] != "counters") return;
+  if (!Cmd(s, "counters", &r) || r.answer.size() != 11U || r.answer[0] != "counters") {
+    return;
+  }
   std::uint64_t v[3] = {};
   (void)ParseU64(r.answer[3], &v[0]);   // retransmits
   (void)ParseU64(r.answer[9], &v[1]);   // refused_busy
@@ -116,12 +122,16 @@ void Rig::Reboots(std::uint64_t now) {
 /// Adds the counters, sessions and losses of both sides to rep and stops the peers.
 void Rig::Finish(tpp_soak::Report* rep) {
   for (int s = 0; s < 2; ++s) {
-    if (!dead_) Collect(s);
+    if (!dead_) {
+      Collect(s);
+    }
     rep->retransmits += side_[s].retransmits;
     rep->busy += side_[s].busy;
     rep->no_slot += side_[s].no_slot;
     rep->opened += sink.opened[s];
-    for (unsigned i = 1; i < 6U; ++i) rep->lost[i] += sink.lost[s][i];
+    for (unsigned i = 1; i < 6U; ++i) {
+      rep->lost[i] += sink.lost[s][i];
+    }
     side_[s].peer.Stop(now_);
   }
 }

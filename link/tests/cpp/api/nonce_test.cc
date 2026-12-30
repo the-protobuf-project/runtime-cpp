@@ -23,21 +23,24 @@ std::uint32_t Source() {
 /// The nonce of the HELLO that is the first unit on the wire to port 1: bytes 2 to 5, little endian (spec.md section 3.4).
 std::uint32_t HelloNonce(const Wire& w) {
   const auto& u = w.q[1].front();
-  return static_cast<std::uint32_t>(u[2]) | static_cast<std::uint32_t>(u[3]) << 8 | static_cast<std::uint32_t>(u[4]) << 16 | static_cast<std::uint32_t>(u[5]) << 24;
+  return static_cast<std::uint32_t>(u[2]) | static_cast<std::uint32_t>(u[3]) << 8 | static_cast<std::uint32_t>(u[4]) << 16 |
+         static_cast<std::uint32_t>(u[5]) << 24;
 }
 
 /// One link on port 0 of a wire, with the source of the test (or none), and a connected port.
 struct One {
   /// With the source Source when with_source, else none.
-  explicit One(bool with_source) : port(wire, 0), link(Cfg(with_source), port.facts()) { g_calls = 0; }
+  explicit One(bool with_source) : port(wire, 0), link(Cfg(with_source), port.facts()) {
+    g_calls = 0;
+  }
   /// The configuration of the rigs, with the nonce source asked for.
   static Config Cfg(bool with_source) {
     Config c = MakeConfig();
     c.nonce = with_source ? Source : nullptr;
     return c;
   }
-  Wire wire;       ///< The wire; the HELLO of the link is queued on q[1].
-  Port port;       ///< The transport: connected.
+  Wire wire;           ///< The wire; the HELLO of the link is queued on q[1].
+  Port port;           ///< The transport: connected.
   Link<kLimits> link;  ///< The link under test.
 };
 

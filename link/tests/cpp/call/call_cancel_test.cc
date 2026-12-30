@@ -29,7 +29,9 @@ TEST(Call, AnExplicitCancelRunsTheDoneCallbackWithCancelledAndTheCalleeIsTold) {
   p.Run(20);
   EXPECT_EQ(s.outcomes.size(), 1U);
   bool cancelled = false;
-  for (const Event& e : s.events) cancelled = cancelled || e.code == Ev::CallCancelled;
+  for (const Event& e : s.events) {
+    cancelled = cancelled || e.code == Ev::CallCancelled;
+  }
   EXPECT_TRUE(cancelled);
 }
 
@@ -63,7 +65,9 @@ TEST(Call, TheDestructorCancelsWithoutRunningTheDoneCallback) {
   p.Run(20);
   EXPECT_TRUE(s.outcomes.empty());
   bool cancelled = false;
-  for (const Event& e : s.events) cancelled = cancelled || e.code == Ev::CallCancelled;
+  for (const Event& e : s.events) {
+    cancelled = cancelled || e.code == Ev::CallCancelled;
+  }
   EXPECT_TRUE(cancelled) << "the callee is told all the same";
 }
 
@@ -93,7 +97,9 @@ TEST(Call, ADestructorAfterTheDoneCallbackRanCancelsNothingAndLeavesTheEntryAlon
   EXPECT_TRUE(later.value().pending());
   p.Run(20);
   EXPECT_EQ(s.outcomes.size(), 1U);
-  for (const Event& e : s.events) EXPECT_FALSE(e.code == Ev::CallCancelled);
+  for (const Event& e : s.events) {
+    EXPECT_FALSE(e.code == Ev::CallCancelled);
+  }
   EXPECT_ST(later.value().cancel(p.now), Ok);
   ASSERT_EQ(s.outcomes.size(), 2U);
   EXPECT_TRUE(s.outcomes[1].status == Rpc::Cancelled);
@@ -124,7 +130,9 @@ TEST(Call, AMovedFromHandleIsEmptyAndTheCallLivesOnInTheNewOne) {
   }  // the moved-from handle is destroyed: the call is not cancelled
   p.Run(20);
   EXPECT_TRUE(to.pending());
-  for (const Event& e : s.events) EXPECT_FALSE(e.code == Ev::CallCancelled);
+  for (const Event& e : s.events) {
+    EXPECT_FALSE(e.code == Ev::CallCancelled);
+  }
   ASSERT_EQ(s.kept.size(), 1U);
   EXPECT_ST(s.kept[0].ok(Interval{5}), Ok);
   p.Settle();
@@ -168,7 +176,9 @@ TEST(Call, TheDestructorCancelsAndDetachKeepsTheCall) {
   }  // cancelled here
   p.Run(20);
   bool cancelled = false;
-  for (const Event& e : s.events) cancelled = cancelled || e.code == Ev::CallCancelled;
+  for (const Event& e : s.events) {
+    cancelled = cancelled || e.code == Ev::CallCancelled;
+  }
   EXPECT_TRUE(cancelled);
   EXPECT_TRUE(s.outcomes.empty());
   Result<Call> kept = p.b.call(kSet, Interval{2}, 5000, Hooks{&s}, p.now);

@@ -21,16 +21,15 @@ namespace tpp::link::bluetooth {
 
 /** What the application chooses for Bluetooth; the largest unit and the queue come with the Memory. */
 struct Options {
-  bool encrypted = false;     ///< An encrypted link is required (Register and Connect; Use ignores it).
-  int* os_error = nullptr;    ///< Null, or receives the stack's own code when the status is Io.
+  bool encrypted = false;   ///< An encrypted link is required (Register and Connect; Use ignores it).
+  int* os_error = nullptr;  ///< Null, or receives the stack's own code when the status is Io.
 };
 
 /**
  * The binding's bytes beyond the Storage: its state, the record being read and the queue of MaxUnit (20..514) and Slots (a power of two, 2..64) records.
  * Give it to Connect or Use; it belongs to the Connection until that is closed, so declare it before the Storage (it ends after it). Constant-initialised.
  */
-template <std::uint32_t MaxUnit = 244, std::uint32_t Slots = 8>
-class Memory {
+template <std::uint32_t MaxUnit = 244, std::uint32_t Slots = 8> class Memory {
   static_assert(MaxUnit >= 20 && MaxUnit <= TPP_LINK_BLUETOOTH_MAX_UNIT, "the largest unit is 20..514");
   static_assert(Slots >= 2 && Slots <= 64 && (Slots & (Slots - 1)) == 0, "the queue has a power of two of slots, 2..64");
 
@@ -40,21 +39,28 @@ class Memory {
   /** Empty. */
   constexpr Memory() = default;
   /** The bytes, aligned to 8. @return the bytes, aligned to 8 */
-  void* data() { return bytes_; }
+  void* data() {
+    return bytes_;
+  }
   /** Their count. @return the number of bytes */
-  static constexpr std::uint32_t size() { return kBytes; }
+  static constexpr std::uint32_t size() {
+    return kBytes;
+  }
 
  private:
-  static constexpr std::uint32_t kRecord = (8U + MaxUnit + 7U) & ~7U;  ///< A record of the queue, rounded to 8.
+  static constexpr std::uint32_t kRecord = (8U + MaxUnit + 7U) & ~7U;                                          ///< A record of the queue, rounded to 8.
   static constexpr std::uint32_t kBytes = TPP_LINK_BLUETOOTH_STATE_BYTES + kRecord + Slots * (16U + kRecord);  ///< The most the binding needs.
-  alignas(8) std::uint8_t bytes_[kBytes] = {};  ///< The state, the record and the queue.
+  alignas(8) std::uint8_t bytes_[kBytes] = {};                                                                 ///< The state, the record and the queue.
 };
 
 /** The options as the C driver takes them, for the Memory type M. @param o the options @return the options as the C driver takes them, for the Memory type M */
-template <class M>
-tpp_link_bluetooth_options ToC(const Options& o) {
-  return {.struct_size = sizeof(tpp_link_bluetooth_options), .abi_version = TPP_LINK_ABI_VERSION, .max_unit = M::kMaxUnit, .queue_slots = M::kSlots,
-          .encrypted = o.encrypted ? 1U : 0U, .os_error = o.os_error};
+template <class M> tpp_link_bluetooth_options ToC(const Options& o) {
+  return {.struct_size = sizeof(tpp_link_bluetooth_options),
+          .abi_version = TPP_LINK_ABI_VERSION,
+          .max_unit = M::kMaxUnit,
+          .queue_slots = M::kSlots,
+          .encrypted = o.encrypted ? 1U : 0U,
+          .os_error = o.os_error};
 }
 
 /**
@@ -71,19 +77,18 @@ inline Status Register(tpp_bt_port& stack, const Options& options = {}) {
  * the Connection or ending the storage offers the CLOSE once and stops the stack. InvalidArgument (name, config, a memory that is too small), Unsupported (a
  * config.mtu above the largest unit, no stack), Io (options.os_error gets the stack's code) or BadState (the storage is in use).
  @param storage the caller memory the object is built in @param memory the memory of the binding @param name the name to advertise, 1 to 29 bytes @param config the configuration @param options the options @return the connection, or the error as above */
-template <Limits L, class M>
-Result<Connection> Connect(Storage<L>& storage, M& memory, const char* name, const Config& config, const Options& options = {}) {
+template <Limits L, class M> Result<Connection> Connect(Storage<L>& storage, M& memory, const char* name, const Config& config, const Options& options = {}) {
   const tpp_link_bluetooth_options c = ToC<M>(options);
-  return detail::Make(storage, config, detail::BoardNonce, 0, nullptr,
-                      [&](tpp_link_conn& conn) { return name == nullptr ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_bluetooth_attach(&conn, nullptr, name, &c, memory.data(), memory.size()); });
+  return detail::Make(storage, config, detail::BoardNonce, 0, nullptr, [&](tpp_link_conn& conn) {
+    return name == nullptr ? TPP_LINK_E_INVALID_ARGUMENT : tpp_link_bluetooth_attach(&conn, nullptr, name, &c, memory.data(), memory.size());
+  });
 }
 
 /**
  * Builds the link over a stack that the application registered the service in and started: the storage binds to it and never stops it, its advertising or its
  * connection; releasing it offers the CLOSE once and unbinds. As Connect, and BadState for a stack that was not registered or is bound to another conn.
  @param storage the caller memory the object is built in @param memory the memory of the binding @param stack the port of a stack the application started @param config the configuration @param options the options @return the connection, or the error as above */
-template <Limits L, class M>
-Result<Connection> Use(Storage<L>& storage, M& memory, tpp_bt_port& stack, const Config& config, const Options& options = {}) {
+template <Limits L, class M> Result<Connection> Use(Storage<L>& storage, M& memory, tpp_bt_port& stack, const Config& config, const Options& options = {}) {
   const tpp_link_bluetooth_options c = ToC<M>(options);
   return detail::Make(storage, config, detail::BoardNonce, 0, nullptr,
                       [&](tpp_link_conn& conn) { return tpp_link_bluetooth_attach(&conn, &stack, nullptr, &c, memory.data(), memory.size()); });

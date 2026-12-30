@@ -31,8 +31,7 @@ std::uint32_t FirstNonce(Storage<kLimits> const& s) {
 }
 
 // The same storage, the same clock, a new link each time (and a new rig: a memory wire that Connect closed is closed for good).
-template <class Rig>
-void StartsFromTheHostsNonce(bool end_a) {
+template <class Rig> void StartsFromTheHostsNonce(bool end_a) {
   Store s;
   std::uint32_t seen[3] = {};
   for (std::uint32_t& n : seen) {
@@ -44,16 +43,30 @@ void StartsFromTheHostsNonce(bool end_a) {
     n = FirstNonce(s);
     s.release();
   }
-  for (const std::uint32_t n : seen) EXPECT_NE(n, 0U);
+  for (const std::uint32_t n : seen) {
+    EXPECT_NE(n, 0U);
+  }
   EXPECT_NE(seen[0], seen[1]);
   EXPECT_NE(seen[1], seen[2]);
 }
 
-TEST(FactoriesNonce, UdpConnectStartsFromTheHostsNonce) { StartsFromTheHostsNonce<UdpRig>(true); }
-TEST(FactoriesNonce, SerialUseStartsFromTheHostsNonce) { TPP_SKIP_WITHOUT_STREAM(); StartsFromTheHostsNonce<SerialRig>(true); }
-TEST(FactoriesNonce, SerialConnectStartsFromTheHostsNonce) { TPP_SKIP_WITHOUT_STREAM(); StartsFromTheHostsNonce<SerialRig>(false); }
-TEST(FactoriesNonce, MemoryConnectStartsFromTheHostsNonce) { StartsFromTheHostsNonce<MemoryRig>(true); }
-TEST(FactoriesNonce, MemoryUseStartsFromTheHostsNonce) { StartsFromTheHostsNonce<MemoryRig>(false); }
+TEST(FactoriesNonce, UdpConnectStartsFromTheHostsNonce) {
+  StartsFromTheHostsNonce<UdpRig>(true);
+}
+TEST(FactoriesNonce, SerialUseStartsFromTheHostsNonce) {
+  TPP_SKIP_WITHOUT_STREAM();
+  StartsFromTheHostsNonce<SerialRig>(true);
+}
+TEST(FactoriesNonce, SerialConnectStartsFromTheHostsNonce) {
+  TPP_SKIP_WITHOUT_STREAM();
+  StartsFromTheHostsNonce<SerialRig>(false);
+}
+TEST(FactoriesNonce, MemoryConnectStartsFromTheHostsNonce) {
+  StartsFromTheHostsNonce<MemoryRig>(true);
+}
+TEST(FactoriesNonce, MemoryUseStartsFromTheHostsNonce) {
+  StartsFromTheHostsNonce<MemoryRig>(false);
+}
 
 TEST(FactoriesNonce, UdpUseStartsFromTheHostsNonce) {
   tpp_host_udp peer;
@@ -77,8 +90,7 @@ TEST(FactoriesNonce, UdpUseStartsFromTheHostsNonce) {
 }
 
 // A source in the Config is the source: asked once for the first handshake, and the core is handed it for the restarts.
-template <class Rig>
-void UsesTheGivenSource() {
+template <class Rig> void UsesTheGivenSource() {
   Rig rig;
   ASSERT_TRUE(rig.ok());
   Config given = kPlain;
@@ -94,9 +106,16 @@ void UsesTheGivenSource() {
   EXPECT_EQ(FirstNonce(s), 0x0BADF00DU);
 }
 
-TEST(FactoriesNonce, UdpUsesTheSourceOfTheConfigAsItIs) { UsesTheGivenSource<UdpRig>(); }
-TEST(FactoriesNonce, SerialUsesTheSourceOfTheConfigAsItIs) { TPP_SKIP_WITHOUT_STREAM(); UsesTheGivenSource<SerialRig>(); }
-TEST(FactoriesNonce, MemoryUsesTheSourceOfTheConfigAsItIs) { UsesTheGivenSource<MemoryRig>(); }
+TEST(FactoriesNonce, UdpUsesTheSourceOfTheConfigAsItIs) {
+  UsesTheGivenSource<UdpRig>();
+}
+TEST(FactoriesNonce, SerialUsesTheSourceOfTheConfigAsItIs) {
+  TPP_SKIP_WITHOUT_STREAM();
+  UsesTheGivenSource<SerialRig>();
+}
+TEST(FactoriesNonce, MemoryUsesTheSourceOfTheConfigAsItIs) {
+  UsesTheGivenSource<MemoryRig>();
+}
 
 }  // namespace
 }  // namespace factories

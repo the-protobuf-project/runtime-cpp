@@ -28,10 +28,16 @@ namespace {
 /// One reading of pin, which has an ADC. @param pin the pin @param mv receives the millivolts @return TPP_LINK_OK, BUSY when Wi-Fi has ADC2, or IO
 std::int32_t read_mv(std::uint8_t pin, std::uint32_t& mv) {
   const std::int32_t got = static_cast<std::int32_t>(analogReadMilliVolts(pin));
-  if (tpp_hw_arduino_pin_use(pin) != TPP_HW_ARDUINO_ADC) return TPP_LINK_E_IO;
+  if (tpp_hw_arduino_pin_use(pin) != TPP_HW_ARDUINO_ADC) {
+    return TPP_LINK_E_IO;
+  }
   if (got <= 0) {
-    if (tpp_hw_arduino_adc_taken(pin)) return TPP_LINK_E_BUSY;
-    if (!tpp_hw_arduino_adc_calibrated(pin)) return TPP_LINK_E_IO;
+    if (tpp_hw_arduino_adc_taken(pin)) {
+      return TPP_LINK_E_BUSY;
+    }
+    if (!tpp_hw_arduino_adc_calibrated(pin)) {
+      return TPP_LINK_E_IO;
+    }
   }
   mv = got > 0 ? static_cast<std::uint32_t>(got) : 0u;
   return TPP_LINK_OK;
@@ -40,10 +46,14 @@ std::int32_t read_mv(std::uint8_t pin, std::uint32_t& mv) {
 }  // namespace
 
 /** tpp_hw_adc_read_mv over analogReadMilliVolts: see tpp/hw_analog.h. */
-extern "C" int32_t tpp_hw_adc_read_mv(uint32_t pin, uint32_t *mv) {
-  if (!tpp_idf_pin_valid(pin) || mv == nullptr) return TPP_LINK_E_INVALID_ARGUMENT;
+extern "C" int32_t tpp_hw_adc_read_mv(uint32_t pin, uint32_t* mv) {
+  if (!tpp_idf_pin_valid(pin) || mv == nullptr) {
+    return TPP_LINK_E_INVALID_ARGUMENT;
+  }
   const auto at = static_cast<std::uint8_t>(pin);
-  if (digitalPinToAnalogChannel(at) < 0) return TPP_LINK_E_UNSUPPORTED;
+  if (digitalPinToAnalogChannel(at) < 0) {
+    return TPP_LINK_E_UNSUPPORTED;
+  }
   tpp_idf_entropy_pause();
   const std::int32_t rc = read_mv(at, *mv);
   tpp_idf_entropy_resume();

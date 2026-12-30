@@ -28,7 +28,9 @@ struct Desk {
   /// The time passes, a round every millisecond; how many rounds the runner asked for.
   std::uint32_t Run(std::uint32_t ms) {
     std::uint32_t wanted = 0;
-    for (const std::uint64_t end = now + ms; now < end;) wanted += runner.run_due(++now) != UINT64_MAX ? 1u : 0u;
+    for (const std::uint64_t end = now + ms; now < end;) {
+      wanted += runner.run_due(++now) != UINT64_MAX ? 1u : 0u;
+    }
     return wanted;
   }
 };
@@ -51,9 +53,13 @@ TEST(Glow, FadesThenStandsStillAndSleeps) {
 
 TEST(Glow, BreathesUntilTheNextColourWithOneAlarm) {
   Desk d(48);
-  for (int i = 0; i < 100; ++i) d.glow.breathe(d.runner, {0, 4, 12}, {0, 12, 48}, 4000, 800);  // many calls keep one alarm
+  for (int i = 0; i < 100; ++i) {
+    d.glow.breathe(d.runner, {0, 4, 12}, {0, 12, 48}, 4000, 800);  // many calls keep one alarm
+  }
   std::size_t free_alarms = 0;
-  while (d.runner.once(UINT64_MAX - 1, [](std::uint64_t) {}).ok()) ++free_alarms;
+  while (d.runner.once(UINT64_MAX - 1, [](std::uint64_t) {}).ok()) {
+    ++free_alarms;
+  }
   EXPECT_EQ(free_alarms, tpp::fw::AlarmTable::kMax - 1);
   d.Run(2800);
   EXPECT_EQ(sim::rgb(48) & 0xFFu, 48u);
@@ -74,8 +80,7 @@ TEST(Glow, ARefusedColourIsTriedAgainEverySecond) {
 
 TEST(Glow, WithNoAlarmFreeItShowsTheEndAtOnce) {
   Desk d(48);
-  while (d.runner.once(UINT64_MAX - 1, [](std::uint64_t) {}).ok()) {
-  }
+  while (d.runner.once(UINT64_MAX - 1, [](std::uint64_t) {}).ok()) {}
   d.glow.to(d.runner, {40, 0, 0}, 600);
   EXPECT_EQ(sim::rgb(48), 0x280000u);
   d.glow.breathe(d.runner, {0, 0, 12}, {0, 0, 48}, 4000, 600);

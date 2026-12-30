@@ -28,13 +28,13 @@ uint32_t tpp_link_co_droppable(const tpp_link *l, uint32_t index) {
     const tpp_link_call_out *e = tpp_link_out_c(l, index);
     const uint32_t slot = e->spare[0];
     const tpp_link_tx_slot *s;
-    if ((e->state != (uint8_t)TPP_LINK_CO_ISSUED && e->state != (uint8_t)TPP_LINK_CO_REPLIED && e->state != (uint8_t)TPP_LINK_CO_CANCELLING) ||
-        slot == 0u || slot > (uint32_t)l->kept.tx_slots) {
+    if ((e->state != (uint8_t)TPP_LINK_CO_ISSUED && e->state != (uint8_t)TPP_LINK_CO_REPLIED && e->state != (uint8_t)TPP_LINK_CO_CANCELLING) || slot == 0u ||
+        slot > (uint32_t)l->kept.tx_slots) {
         return 0u;
     }
     s = tpp_link_txs_c(l, slot);
-    if ((s->state == (uint8_t)TPP_LINK_TS_QUEUED || s->state == (uint8_t)TPP_LINK_TS_BUSY_WAIT) && s->call_index == index &&
-        s->call_id == e->call_id && (s->kind_flags & 15u) == (uint32_t)TPP_LINK_KIND_REQUEST) {
+    if ((s->state == (uint8_t)TPP_LINK_TS_QUEUED || s->state == (uint8_t)TPP_LINK_TS_BUSY_WAIT) && s->call_index == index && s->call_id == e->call_id &&
+        (s->kind_flags & 15u) == (uint32_t)TPP_LINK_KIND_REQUEST) {
         return slot;
     }
     return 0u;
@@ -73,7 +73,8 @@ void tpp_link_co_stop(tpp_link *l, uint32_t index, uint32_t status) {
         e->state = (uint8_t)TPP_LINK_CO_CANCELLING;
         if (was == (uint8_t)TPP_LINK_CO_WAITING) {
             e->spare[1] = (uint8_t)(e->spare[1] | (uint8_t)TPP_LINK_COF_REQ_DONE); /* the REQUEST already has its final ACK OK */
-            (void)tpp_link_strm_o_stop(l, index); /* its stream messages that are not in flight are dropped (spec.md section 7.7); one in flight ends by its ACK */
+            (void)tpp_link_strm_o_stop(l,
+                                       index); /* its stream messages that are not in flight are dropped (spec.md section 7.7); one in flight ends by its ACK */
             (void)tpp_link_caller_flush(l);
         }
     }

@@ -14,8 +14,8 @@
    one word, never while a record is copied. <stdatomic.h> is not used because the include path of the arm-none-eabi toolchain of this repository
    reaches libstdc++'s stdatomic.h first, which is empty in C. This one is the load with acquire. */
 #define LOAD_ACQUIRE(p) tpp_link_word_load(p)
-#define STORE_RELEASE(p, v) tpp_link_word_store((p), (v)) ///< The store with release, of word.h.
-#define CLAIM(p, expected, v) tpp_link_word_claim((p), (expected), (v)) ///< The compare-and-swap, of word.h.
+#define STORE_RELEASE(p, v) tpp_link_word_store((p), (v))                ///< The store with release, of word.h.
+#define CLAIM(p, expected, v) tpp_link_word_claim((p), (expected), (v))  ///< The compare-and-swap, of word.h.
 
 #define MAX_SLOTS 1024u   /**< the most slots of one queue */
 #define MAX_RECORD 65535u /**< the largest record, in bytes */
@@ -23,12 +23,12 @@
 
 /** The state, in the bytes of the caller's union. mem is NULL for a queue that was never made. */
 typedef struct state {
-    uint8_t *mem;     /**< the caller's memory of the slots */
-    uint32_t tail;    /**< shared word: next position to claim: every producer */
-    uint32_t head;    /**< next position to read: the consumer only */
-    uint32_t mask;    /**< the slots less one: a position and the mask give the slot */
-    uint32_t stride;  /**< the bytes of one slot, head included */
-    uint32_t record;  /**< the largest record, in bytes */
+    uint8_t *mem;    /**< the caller's memory of the slots */
+    uint32_t tail;   /**< shared word: next position to claim: every producer */
+    uint32_t head;   /**< next position to read: the consumer only */
+    uint32_t mask;   /**< the slots less one: a position and the mask give the slot */
+    uint32_t stride; /**< the bytes of one slot, head included */
+    uint32_t record; /**< the largest record, in bytes */
 } state;
 
 _Static_assert(sizeof(state) <= sizeof(tpp_link_handover), "the queue state fits the caller's union");
@@ -68,7 +68,8 @@ int32_t tpp_link_handover_init(tpp_link_handover *q, void *memory, uint32_t memo
     s->mem = (uint8_t *)memory;
     s->head = 0u;
     s->mask = slots - 1u;
-    s->stride = SLOT_HEAD + ((record_bytes + 7u) & ~7u); /* what memory_size gave each slot: no division, so a CPU without a divide instruction needs no libgcc routine */
+    s->stride = SLOT_HEAD +
+                ((record_bytes + 7u) & ~7u); /* what memory_size gave each slot: no division, so a CPU without a divide instruction needs no libgcc routine */
     s->record = record_bytes;
     s->tail = 0u;
     for (uint32_t i = 0u; i < slots; i++) {
@@ -138,7 +139,9 @@ int32_t tpp_link_handover_get(tpp_link_handover *q, void *record, uint32_t cap, 
         *len = n;
         return TPP_LINK_E_BUFFER_TOO_SMALL;
     }
-    if (n > 0u) memcpy(record, data_of(seq), n); /* record may be NULL when there is no byte */
+    if (n > 0u) {
+        memcpy(record, data_of(seq), n); /* record may be NULL when there is no byte */
+    }
     *len = n;
     STORE_RELEASE(seq, s->head + s->mask + 1u); /* free for the producer of the next lap */
     s->head++;

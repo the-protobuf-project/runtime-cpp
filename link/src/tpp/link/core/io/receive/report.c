@@ -19,7 +19,7 @@ int32_t tpp_link_tx_report(tpp_link *l, const tpp_link_tx_done *done) {
         }
     } else
 #endif
-    if (done->channel == 0u && done->kind == (uint8_t)TPP_LINK_OP_SETUP) {
+        if (done->channel == 0u && done->kind == (uint8_t)TPP_LINK_OP_SETUP) {
         (void)tpp_link_setup_acked(l, done->status);
     } else if (done->channel == 0u && done->kind == (uint8_t)TPP_LINK_OP_PING) {
         (void)tpp_link_ctl_ping_done(l, done->status, 0);

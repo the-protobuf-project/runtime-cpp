@@ -22,7 +22,9 @@ class PinDesk {
   static constexpr std::uint64_t kUntilNextWrite = UINT64_MAX;  ///< The hold of a write that has none.
 
   /// Says which pins may be used. Before the first command. @param rules the pin rules of the board
-  void set_rules(const PinRules& rules) { rules_ = rules; }
+  void set_rules(const PinRules& rules) {
+    rules_ = rules;
+  }
   /// Sets pin up. An output starts at its safe level (0 or 1). A pin that was set up before is set up again and its watch ends; its PWM channel is free again. @param pin the pin number @param mode the mode @param safe the safe level of an output, 0 or 1 @return how the command ended
   Ending setup(std::int32_t pin, tpp_hw_pin_mode mode, std::uint8_t safe);
   /// Makes pin an analog input, when the board's table gives it an ADC. @param pin the pin number @return how the command ended
@@ -61,21 +63,27 @@ class PinDesk {
   };
   /// One pin that is set up.
   struct Row {
-    std::int8_t pin = -1;          ///< The pin; -1 for a free row.
-    Use use = Use::Input;          ///< What it does.
-    bool watched = false;          ///< A watch is on.
-    std::uint8_t safe = 0;         ///< The safe level of an output, a PWM output too.
-    std::uint16_t level = 0;       ///< What it was driven to last: the level of an output, the parts per thousand of a PWM output.
+    std::int8_t pin = -1;              ///< The pin; -1 for a free row.
+    Use use = Use::Input;              ///< What it does.
+    bool watched = false;              ///< A watch is on.
+    std::uint8_t safe = 0;             ///< The safe level of an output, a PWM output too.
+    std::uint16_t level = 0;           ///< What it was driven to last: the level of an output, the parts per thousand of a PWM output.
     std::uint64_t until = UINT64_MAX;  ///< When the hold ends.
     /// True when the pin drives something: it has a safe level to go back to. @return true for an output and a PWM output
-    bool drives() const { return pin >= 0 && (use == Use::Output || use == Use::Pwm); }
+    bool drives() const {
+      return pin >= 0 && (use == Use::Output || use == Use::Pwm);
+    }
     /// The value of level when the pin is safe. @return the safe level, or TPP_HW_PWM_FULL for a PWM output that is safe when high
-    std::uint16_t home() const { return static_cast<std::uint16_t>(use == Use::Pwm && safe != 0 ? TPP_HW_PWM_FULL : safe); }
+    std::uint16_t home() const {
+      return static_cast<std::uint16_t>(use == Use::Pwm && safe != 0 ? TPP_HW_PWM_FULL : safe);
+    }
   };
   /// The row of pin, or null. @param pin the pin @return its row, or null
   const Row* find(std::int32_t pin) const;
   /// The row of pin, or null, to change. @param pin the pin @return its row, or null
-  Row* find(std::int32_t pin) { return const_cast<Row*>(static_cast<const PinDesk*>(this)->find(pin)); }
+  Row* find(std::int32_t pin) {
+    return const_cast<Row*>(static_cast<const PinDesk*>(this)->find(pin));
+  }
   /// The row of pin, else a free one, else null. @param pin the pin @return the row, or null
   Row* place(std::int32_t pin);
   /// Gives the chip a digital mode for pin and frees what the pin had: its watch and its PWM channel. A refusal leaves an output safe, and another pin not set up.

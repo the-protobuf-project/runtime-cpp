@@ -22,7 +22,9 @@ using std::chrono::milliseconds;
 // How many descriptors this process has open (the first 1024 numbers are enough for a test).
 int OpenCount() {
   int n = 0;
-  for (int fd = 0; fd < 1024; ++fd) n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;
+  for (int fd = 0; fd < 1024; ++fd) {
+    n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;
+  }
   return n;
 }
 
@@ -35,9 +37,15 @@ bool Readable(int fd) {
 // Makes one signal for a test and ends it.
 class Signal {
  public:
-  Signal() { EXPECT_EQ(tpp_os_signal_init(&s_), TPP_LINK_OK); }
-  ~Signal() { tpp_os_signal_deinit(&s_); }
-  tpp_os_signal* get() { return &s_; }
+  Signal() {
+    EXPECT_EQ(tpp_os_signal_init(&s_), TPP_LINK_OK);
+  }
+  ~Signal() {
+    tpp_os_signal_deinit(&s_);
+  }
+  tpp_os_signal* get() {
+    return &s_;
+  }
 
  private:
   tpp_os_signal s_ = {};
@@ -85,13 +93,15 @@ TEST(OsSignal, AWakeBeforeTheWaitIsKept) {
   tpp_os_signal_wake(sig.get());
   const std::uint64_t start = tpp_os_now_ms();
   EXPECT_EQ(tpp_os_signal_wait(sig.get(), start + 5000), 1);
-  EXPECT_LT(tpp_os_now_ms(), start + 1000);                          // at once
+  EXPECT_LT(tpp_os_now_ms(), start + 1000);                           // at once
   EXPECT_EQ(tpp_os_signal_wait(sig.get(), tpp_os_now_ms() + 20), 0);  // and used up
 }
 
 TEST(OsSignal, WakesCoalesce) {
   Signal sig;
-  for (int i = 0; i < 100000; ++i) tpp_os_signal_wake(sig.get());  // more than a pipe holds: a full pipe is no error
+  for (int i = 0; i < 100000; ++i) {
+    tpp_os_signal_wake(sig.get());  // more than a pipe holds: a full pipe is no error
+  }
   EXPECT_EQ(tpp_os_signal_wait(sig.get(), tpp_os_now_ms() + 3000), 1);
   EXPECT_EQ(tpp_os_signal_wait(sig.get(), tpp_os_now_ms() + 20), 0);
 }
@@ -156,7 +166,7 @@ TEST(OsSignal, BadArgumentsAndAnUnmadeSignal) {
   EXPECT_EQ(tpp_os_signal_wait(nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
   tpp_os_signal zero = {};
   EXPECT_EQ(tpp_os_signal_wait(&zero, UINT64_MAX), TPP_LINK_E_BAD_STATE);  // nothing to wait on, and it does not block
-  tpp_os_signal_wake(&zero);                                              // harmless
+  tpp_os_signal_wake(&zero);                                               // harmless
   tpp_os_signal_wake(nullptr);
   tpp_os_signal_wake_from_isr(nullptr);
   static_assert(sizeof(tpp_os_signal) == TPP_OS_SIGNAL_BYTES);

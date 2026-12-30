@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/posix/os.c The posix OS port: CLOCK_MONOTONIC and a self-pipe; see os.h and posix.h. It uses no call that QNX lacks. @ingroup link_os */
 /// Asks the C library for the interfaces of POSIX.1-2008.
-#define _POSIX_C_SOURCE 200809L /* clock_gettime, poll, fcntl: the file is built as strict C11. NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
+#define _POSIX_C_SOURCE \
+    200809L /* clock_gettime, poll, fcntl: the file is built as strict C11. NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -17,8 +18,8 @@
 
 /** The state of a signal: both ends of a pipe, each stored plus one so that a zeroed signal holds no descriptor. */
 typedef struct posix_signal {
-    int32_t read_end1;  ///< the read end of the pipe plus one; 0: none
-    int32_t write_end1; ///< the write end of the pipe plus one; 0: none
+    int32_t read_end1;   ///< the read end of the pipe plus one; 0: none
+    int32_t write_end1;  ///< the write end of the pipe plus one; 0: none
 } posix_signal;
 
 _Static_assert(sizeof(posix_signal) <= TPP_OS_SIGNAL_BYTES, "the posix signal fits the caller's storage");

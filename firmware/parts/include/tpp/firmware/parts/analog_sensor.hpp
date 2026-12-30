@@ -22,19 +22,27 @@ class AnalogSensor final : public Part {
   /// Reads the voltage now into mv, in millivolts; 0 or the code of the hw. A refusal leaves mv and the last good reading as they were and makes valid() false. @param mv receives the voltage, in millivolts @return 0, or the code of the hw
   int32_t read(std::uint32_t& mv);
   /// The last good reading, in millivolts (0 before the first). @return the last good reading, in millivolts (0 before the first)
-  std::uint32_t last_mv() const { return mv_; }
+  std::uint32_t last_mv() const {
+    return mv_;
+  }
   /// True when the last read worked. @return true when the last read worked
-  bool valid() const { return valid_; }
+  bool valid() const {
+    return valid_;
+  }
   /// The result of the last hw call of this part: 0 or a negative Link code. @return 0, or a negative Link code
-  int32_t status() const { return last_; }
+  int32_t status() const {
+    return last_;
+  }
   /// The pin, for the tests and for the wiring table. @return the pin
-  std::uint32_t pin() const { return pin_; }
+  std::uint32_t pin() const {
+    return pin_;
+  }
 
  private:
-  std::uint32_t pin_;       ///< The ADC pin.
-  std::uint32_t mv_ = 0;    ///< The last good reading.
-  bool valid_ = false;      ///< The last read worked.
-  int32_t last_ = 0;        ///< The last hw result.
+  std::uint32_t pin_;     ///< The ADC pin.
+  std::uint32_t mv_ = 0;  ///< The last good reading.
+  bool valid_ = false;    ///< The last read worked.
+  int32_t last_ = 0;      ///< The last hw result.
 };
 
 }  // namespace tpp::fw

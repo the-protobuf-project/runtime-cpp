@@ -13,7 +13,9 @@ namespace {
 void Newer(std::uint32_t key) {
   std::byte raw[8]{std::byte{2}, std::byte{0x55}, std::byte{0x66}, std::byte{0x77}};
   const std::uint32_t crc = tpp::fw::Crc32({raw, 4});
-  for (int i = 0; i < 4; ++i) raw[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  for (int i = 0; i < 4; ++i) {
+    raw[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  }
   ASSERT_EQ(tpp_hw_store_put(key, raw, sizeof raw), TPP_LINK_OK);
 }
 /// Fills a device with the settings of an owner.
@@ -48,7 +50,9 @@ TEST(SettingsFault, AStoreThatFailsLeavesTheKnownValuesAndIsAskedAgainOnlyByAHos
   EXPECT_EQ(r.settings.write(kLevel, Signed(4)).code, code::kInternal);
   EXPECT_EQ(r.settings.number(kLevel), 3);
   const std::uint32_t failures = r.store.failures();
-  for (int i = 0; i < 20; ++i) EXPECT_EQ(r.settings.number(kLevel), 3);
+  for (int i = 0; i < 20; ++i) {
+    EXPECT_EQ(r.settings.number(kLevel), 3);
+  }
   EXPECT_EQ(r.store.failures(), failures);
   SettingValue v;
   EXPECT_EQ(r.settings.read(kLevel, v).code, code::kInternal);

@@ -10,7 +10,9 @@ using namespace mqtt_test;
 /// n bytes of a pattern that starts at seed.
 Bytes Pattern(std::size_t n, std::uint8_t seed) {
   Bytes v(n);
-  for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(seed + i * 7);
+  for (std::size_t i = 0; i < n; i++) {
+    v[i] = static_cast<std::uint8_t>(seed + i * 7);
+  }
   return v;
 }
 
@@ -21,17 +23,27 @@ TEST_F(Mq, ReceiveMaximumTwoHoldsTheInFlightPlacesAndLosesNothing) {
   ASSERT_EQ(d.Start(), 0);
   ASSERT_EQ(h.Start(), 0);
   Peer* p = h.Link("dev-r2");
-  auto step = [&] { d.Step(); h.Step(); };
+  auto step = [&] {
+    d.Step();
+    h.Step();
+  };
   ASSERT_TRUE(Until(step, [&] { return d.app.Open() && p->app.Open(); }, 8000));
   EXPECT_EQ(d.net.n_limit, 2u);  // the least of the 16 asked and the 2 of the broker
   EXPECT_EQ(h.net.n_limit, 2u);
   constexpr int kN = 60;
   int sent = 0;
-  ASSERT_TRUE(Until(step, [&] {
-    while (sent < kN && d.app.Publish(Pattern(40, static_cast<std::uint8_t>(sent)), false) == 0) sent++;
-    return p->app.messages.size() == static_cast<std::size_t>(kN);
-  }, 20000));
-  for (int i = 0; i < kN; i++) EXPECT_EQ(p->app.messages[static_cast<std::size_t>(i)], Pattern(40, static_cast<std::uint8_t>(i))) << i;  // in order, none lost
+  ASSERT_TRUE(Until(
+      step,
+      [&] {
+        while (sent < kN && d.app.Publish(Pattern(40, static_cast<std::uint8_t>(sent)), false) == 0) {
+          sent++;
+        }
+        return p->app.messages.size() == static_cast<std::size_t>(kN);
+      },
+      20000));
+  for (int i = 0; i < kN; i++) {
+    EXPECT_EQ(p->app.messages[static_cast<std::size_t>(i)], Pattern(40, static_cast<std::uint8_t>(i))) << i;  // in order, none lost
+  }
   EXPECT_EQ(d.net.stats.puback_failed, 0u);
 }
 
@@ -42,7 +54,10 @@ TEST_F(Mq, ASmallMaximumPacketSizeShrinksTheUnitAndLongMessagesAreFragmented) {
   ASSERT_EQ(d.Start(), 0);
   ASSERT_EQ(h.Start(), 0);
   Peer* p = h.Link("dev-mp");
-  auto step = [&] { d.Step(); h.Step(); };
+  auto step = [&] {
+    d.Step();
+    h.Step();
+  };
   ASSERT_TRUE(Until(step, [&] { return d.app.Open() && p->app.Open(); }, 8000));
   EXPECT_LT(d.link.unit, 200u);
   EXPECT_GE(d.link.unit, 20u);
@@ -70,7 +85,12 @@ TEST_F(Mq, ARefusedSubscriptionKeepsTheTransportDown) {
   Device ok(Addr(port), "dev-yes", {}, 2);
   ASSERT_EQ(d.Start(), 0);
   ASSERT_EQ(ok.Start(), 0);
-  ASSERT_TRUE(Until([&] { d.Step(); ok.Step(); }, [&] { return ok.link.up != 0u && d.net.stats.last_suback != 0; }, 8000));
+  ASSERT_TRUE(Until(
+      [&] {
+        d.Step();
+        ok.Step();
+      },
+      [&] { return ok.link.up != 0u && d.net.stats.last_suback != 0; }, 8000));
   EXPECT_EQ(d.net.stats.last_suback, 0x87u);
   EXPECT_FALSE(d.link.up);
 }

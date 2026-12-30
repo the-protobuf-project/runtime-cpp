@@ -17,9 +17,13 @@ static constinit bluetooth::Memory<> g_memory;  // constant-initialised: no cons
 static constinit Storage<kLimits> g_storage;
 
 /// The number of a Status, to compare with a C code.
-std::int32_t Code(Status s) { return s.value(); }
+std::int32_t Code(Status s) {
+  return s.value();
+}
 /// The number of a Status code, to compare with a C code.
-std::int32_t Code(Status::Code c) { return static_cast<std::int32_t>(c); }
+std::int32_t Code(Status::Code c) {
+  return static_cast<std::int32_t>(c);
+}
 
 /// The tests of the C++ factory bluetooth::Connect over the fake stack.
 class Cpp : public bttest::BtTest {};
@@ -33,7 +37,9 @@ TEST_F(Cpp, ConnectReturnsAConnectionThatOpensAfterTheSubscriptionAndClosingStop
   EXPECT_TRUE(c.open());
   EXPECT_EQ(fake.name, "cpp-test");
   Arrive();
-  for (std::uint64_t t = tpp_os_now_ms(), end = t + 2000; tpp_os_now_ms() < end && fake.notifies == 0;) c.pump(tpp_os_now_ms());
+  for (std::uint64_t t = tpp_os_now_ms(), end = t + 2000; tpp_os_now_ms() < end && fake.notifies == 0;) {
+    c.pump(tpp_os_now_ms());
+  }
   EXPECT_GE(fake.notifies, 1);  // the HELLO went out once the subscription was reported
   c.close();
   EXPECT_FALSE(c.open());

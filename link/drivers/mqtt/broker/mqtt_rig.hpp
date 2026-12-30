@@ -20,7 +20,9 @@ namespace mqtt_test {
 /// The minimal client with its memory: a table for the driver.
 struct ClientBox {
   /// Makes the client for units of up to unit bytes.
-  explicit ClientBox(std::uint32_t unit) : buf(TPP_MQTT_CLIENT_BUFFER(unit)) { init = tpp_mqtt_client_init(&c, buf.data(), static_cast<std::uint32_t>(buf.size()), nullptr, &ops); }
+  explicit ClientBox(std::uint32_t unit) : buf(TPP_MQTT_CLIENT_BUFFER(unit)) {
+    init = tpp_mqtt_client_init(&c, buf.data(), static_cast<std::uint32_t>(buf.size()), nullptr, &ops);
+  }
   /// The code of the init, the memory, the client and its table.
   std::int32_t init;
   /// The memory of the client.
@@ -52,12 +54,16 @@ struct Peer {
   /// The memory of the link.
   std::vector<std::uint64_t> mem;
   /// Gives the link its memory.
-  void Alloc() { mem.assign((tpp_link_conn_memory_size(&app.cfg) + 7U) / 8U + 1U, 0U); }
+  void Alloc() {
+    mem.assign((tpp_link_conn_memory_size(&app.cfg) + 7U) / 8U + 1U, 0U);
+  }
   /// One step of the loop of this link.
   void Step() {
     app.now = tpp_os_now_ms();
     app.lk = tpp_link_conn_link(&conn);
-    if (app.lk != nullptr && app.Open()) app.Drive();
+    if (app.lk != nullptr && app.Open()) {
+      app.Drive();
+    }
     std::uint64_t next = 0;
     (void)tpp_link_conn_step(&conn, app.now, &next);
   }
@@ -67,7 +73,8 @@ struct Peer {
 class Device : public Peer {
  public:
   /// The device id and the broker address ("127.0.0.1:port") to connect to; Start makes the link.
-  Device(const std::string& broker, const std::string& id, Settings s = {}, std::uint32_t seed = 1) : Peer(s.unit, seed), client(s.unit), id_(id), broker_(broker), set_(s) {}
+  Device(const std::string& broker, const std::string& id, Settings s = {}, std::uint32_t seed = 1)
+      : Peer(s.unit, seed), client(s.unit), id_(id), broker_(broker), set_(s) {}
   /// Fills the options and calls the factory; the code is in rc.
   std::int32_t Start() {
     ring_.assign(TPP_LINK_MQTT_RING(set_.unit, set_.slots) / 8 + 1, 0);
@@ -90,7 +97,9 @@ class Device : public Peer {
     return rc;
   }
   /// Closes the conn (DISCONNECT 0x00).
-  ~Device() { tpp_link_conn_close(&conn); }
+  ~Device() {
+    tpp_link_conn_close(&conn);
+  }
   /// The options of the factory, which a test may change before Start; the code of Start; the client; the net.
   tpp_link_mqtt_options opt = {};
   /// The code of the factory.
@@ -114,7 +123,9 @@ inline bool Until(const std::function<void()>& step, const std::function<bool()>
   const std::uint64_t end = tpp_os_now_ms() + ms;
   while (tpp_os_now_ms() < end) {
     step();
-    if (pred()) return true;
+    if (pred()) {
+      return true;
+    }
     usleep(500);
   }
   return pred();

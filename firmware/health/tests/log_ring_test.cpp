@@ -27,7 +27,9 @@ TEST(LogRing, AReaderGoesOnFromTheNumberItHas) {
 
 TEST(LogRing, AFullRingDropsTheOldestAndTheGapShows) {
   LogRing log;
-  for (std::uint32_t i = 0; i < LogRing::kLines + 5; ++i) log.add(LogLevel::Info, "line");
+  for (std::uint32_t i = 0; i < LogRing::kLines + 5; ++i) {
+    log.add(LogLevel::Info, "line");
+  }
   EXPECT_EQ(log.size(), LogRing::kLines);
   EXPECT_EQ(log.after(0)->sequence, 6u);
   EXPECT_EQ(log.after(2)->sequence, 6u);  // 3 to 5 are gone

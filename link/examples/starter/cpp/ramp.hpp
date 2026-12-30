@@ -16,9 +16,13 @@ class Ramp {
   /// The number of values before the ramp starts again at kBase.
   static constexpr std::uint32_t kSpan = 14000;
   /// The next reading of the ramp, in hundredths of a degree.
-  std::int32_t Next() { return kBase + static_cast<std::int32_t>(n_++ % kSpan); }
+  std::int32_t Next() {
+    return kBase + static_cast<std::int32_t>(n_++ % kSpan);
+  }
   /// Next as a function of the form that Device::Hooks takes; user is a Ramp.
-  static std::int32_t Read(void* user) { return static_cast<Ramp*>(user)->Next(); }
+  static std::int32_t Read(void* user) {
+    return static_cast<Ramp*>(user)->Next();
+  }
 
  private:
   std::uint32_t n_ = 0;  ///< How many readings the ramp has given.

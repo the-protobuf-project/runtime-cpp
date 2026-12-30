@@ -8,9 +8,13 @@
 namespace tpp::fw {
 
 const Wire* FindWire(std::span<const Wire> wiring, const char* name) {
-  if (name == nullptr) return nullptr;
+  if (name == nullptr) {
+    return nullptr;
+  }
   for (const Wire& w : wiring) {
-    if (w.part != nullptr && std::strcmp(w.part, name) == 0) return &w;
+    if (w.part != nullptr && std::strcmp(w.part, name) == 0) {
+      return &w;
+    }
   }
   return nullptr;
 }
@@ -18,10 +22,16 @@ const Wire* FindWire(std::span<const Wire> wiring, const char* name) {
 bool WiringValid(std::span<const Wire> wiring) {
   for (std::size_t i = 0; i < wiring.size(); ++i) {
     const Wire& w = wiring[i];
-    if (w.part == nullptr || w.part[0] == '\0') return false;
-    if (w.role == Role::Output && w.safe > 1) return false;
+    if (w.part == nullptr || w.part[0] == '\0') {
+      return false;
+    }
+    if (w.role == Role::Output && w.safe > 1) {
+      return false;
+    }
     for (std::size_t j = 0; j < i; ++j) {
-      if (wiring[j].pin == w.pin) return false;
+      if (wiring[j].pin == w.pin) {
+        return false;
+      }
     }
   }
   return true;

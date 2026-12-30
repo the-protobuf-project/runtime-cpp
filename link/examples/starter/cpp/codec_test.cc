@@ -22,7 +22,9 @@ using tpp::link::Status;
 /// The bytes of a list of numbers.
 std::vector<std::byte> Bytes(std::initializer_list<unsigned> v) {
   std::vector<std::byte> out;
-  for (const unsigned b : v) out.push_back(static_cast<std::byte>(b));
+  for (const unsigned b : v) {
+    out.push_back(static_cast<std::byte>(b));
+  }
   return out;
 }
 
@@ -35,7 +37,9 @@ template <class T> std::vector<std::byte> Encoded(const T& v) {
 }
 
 /// A Reading with its uptime present.
-Reading ReadingOf(std::int32_t centi, google_protobuf_Duration up) { return {.centi_celsius = centi, .has_uptime = true, .uptime = up}; }
+Reading ReadingOf(std::int32_t centi, google_protobuf_Duration up) {
+  return {.centi_celsius = centi, .has_uptime = true, .uptime = up};
+}
 
 TEST(StarterCodec, WritesWhatProtocWrites) {
   const PublishReadingRequest pub{.has_reading = true, .reading = ReadingOf(1001, {.seconds = 3, .nanos = 502000000})};
@@ -83,20 +87,24 @@ TEST(StarterCodec, SkipsWhatItDoesNotKnow) {
 
 TEST(StarterCodec, RefusesWhatIsNotAMessage) {
   // a cut varint, a length past the end, a group, a fixed32 or fixed64 that is cut, a field of the table with another wire type (the hand-written codec of earlier versions skipped it)
-  for (const auto& bad : {Bytes({0x08}), Bytes({0x08, 0x80}), Bytes({0x0a, 0x05, 0x08}), Bytes({0x0b}), Bytes({0x0c}), Bytes({0x5d, 1, 2}), Bytes({0x61, 1, 2, 3}), Bytes({0x07}), Bytes({0x0a, 0x01, 0x07})}) {
+  for (const auto& bad : {Bytes({0x08}), Bytes({0x08, 0x80}), Bytes({0x0a, 0x05, 0x08}), Bytes({0x0b}), Bytes({0x0c}), Bytes({0x5d, 1, 2}),
+                          Bytes({0x61, 1, 2, 3}), Bytes({0x07}), Bytes({0x0a, 0x01, 0x07})}) {
     EXPECT_EQ(CodecFor<ReplayReadingsRequest>::decode(bad).status(), Status::InvalidArgument);
   }
   // a nested message that is cut is bad, though the outer length is right: a Duration of this field ends in the middle of a varint
   EXPECT_EQ(CodecFor<ConfigureReportingRequest>::decode(Bytes({0x0a, 0x02, 0x10, 0x80})).status(), Status::InvalidArgument);
   // eleven bytes with the top bit set are no varint
-  EXPECT_EQ(CodecFor<ReplayReadingsRequest>::decode(Bytes({0x08, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x01})).status(), Status::InvalidArgument);
+  EXPECT_EQ(CodecFor<ReplayReadingsRequest>::decode(Bytes({0x08, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x01})).status(),
+            Status::InvalidArgument);
 }
 
 TEST(StarterCodec, SaysWhenTheBufferIsTooSmall) {
   const PublishReadingRequest pub{.has_reading = true, .reading = ReadingOf(1001, {.seconds = 3, .nanos = 502000000})};
   const std::size_t need = Encoded(pub).size();
   std::array<std::byte, 64> buf{};
-  for (std::size_t n = 0; n < need; ++n) EXPECT_EQ(CodecFor<PublishReadingRequest>::encode(pub, std::span<std::byte>(buf).first(n)).status(), Status::BufferTooSmall) << n;
+  for (std::size_t n = 0; n < need; ++n) {
+    EXPECT_EQ(CodecFor<PublishReadingRequest>::encode(pub, std::span<std::byte>(buf).first(n)).status(), Status::BufferTooSmall) << n;
+  }
   EXPECT_TRUE(CodecFor<PublishReadingRequest>::encode(pub, std::span<std::byte>(buf).first(need)).ok());
 }
 

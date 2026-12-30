@@ -27,10 +27,11 @@ extern "C" {
 
 /** The crypto the core uses. Every member is required. */
 typedef struct tpp_updates_crypto_ops {
-    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
-    void *user;                         /**< passed to every function */
-    uint32_t sig_algs;                  /**< bit n set: signature algorithm n (TPP_UPDATES_SIG_*) is available here; the core refuses a manifest of another with UNSUPPORTED_ALG before it checks anything else of the signature */
-    uint32_t reserved;                  /**< zero */
+    /** @{ */ uint32_t struct_size, abi_version; /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
+    void *user;                                                                                          /**< passed to every function */
+    /// bit n set: signature algorithm n (TPP_UPDATES_SIG_*) is available here; the core refuses a manifest of another with UNSUPPORTED_ALG before it checks anything else of the signature
+    uint32_t sig_algs;
+    uint32_t reserved; /**< zero */
     /** Bytes of the context of the incremental SHA-256 (at most TPP_UPDATES_SHA256_CTX_MAX); the core keeps one in its own memory. */
     uint32_t (*sha256_ctx_size)(void *user);
     /** Starts a hash in ctx. OK or a negative result. */

@@ -20,10 +20,10 @@ extern "C" {
 
 /** Results of tpp_link_cobs_stream_push: nothing yet, a frame is in the buffer, an empty frame, a frame that overflowed. */
 enum {
-    TPP_LINK_STREAM_MORE = 0,          /**< nothing yet */
-    TPP_LINK_STREAM_FRAME = 1,         /**< a frame is in the buffer */
-    TPP_LINK_STREAM_EMPTY = 2,         /**< an empty frame */
-    TPP_LINK_STREAM_TOO_LONG = 3       /**< a frame that overflowed */
+    TPP_LINK_STREAM_MORE = 0,    /**< nothing yet */
+    TPP_LINK_STREAM_FRAME = 1,   /**< a frame is in the buffer */
+    TPP_LINK_STREAM_EMPTY = 2,   /**< an empty frame */
+    TPP_LINK_STREAM_TOO_LONG = 3 /**< a frame that overflowed */
 };
 
 /** Fmax of spec.md section 4.4: the longest COBS frame (without the delimiter) of n content bytes, n + ceil(n/254). @param n the content bytes @return Fmax */

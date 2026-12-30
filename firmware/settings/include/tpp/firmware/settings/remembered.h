@@ -21,8 +21,8 @@ typedef struct tpp_fw_remembered_ops tpp_fw_remembered_ops;
 
 /** A handle on a value that is remembered. The generated application fills it. */
 typedef struct tpp_fw_remembered {
-  const tpp_fw_remembered_ops *ops; /**< Private: the functions of this type. */
-  void *field;                      /**< Private: the value. */
+    const tpp_fw_remembered_ops *ops; /**< Private: the functions of this type. */
+    void *field;                      /**< Private: the value. */
 } tpp_fw_remembered;
 
 /**

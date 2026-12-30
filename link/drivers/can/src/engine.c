@@ -10,9 +10,9 @@
 
 /** The times and counts of the pass. */
 enum {
-    kRecoverMinMs = 1000,  ///< the first wait before a recovery from bus-off, in ms
-    kRecoverMaxMs = 60000, ///< the longest wait before a recovery, in ms: the wait doubles up to it while no peer is seen
-    kLooks = 2             ///< the passes of the events hook that wait for Link to take a unit that filled the hand-over
+    kRecoverMinMs = 1000,   ///< the first wait before a recovery from bus-off, in ms
+    kRecoverMaxMs = 60000,  ///< the longest wait before a recovery, in ms: the wait doubles up to it while no peer is seen
+    kLooks = 2              ///< the passes of the events hook that wait for Link to take a unit that filled the hand-over
 };
 
 int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) {
@@ -24,7 +24,9 @@ int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) 
     st->txbuf = o->buffer;
     st->rxbuf = o->buffer + st->unit;
     rc = tpp_isotp_tx_init(&st->tx, fd, txdl, &st->ctr);
-    if (rc == TPP_LINK_OK) rc = tpp_isotp_rx_init(&st->rx, st->rxbuf, st->unit, st->unit - 4u, (uint8_t)o->bs, (uint8_t)o->stmin, &st->ctr);
+    if (rc == TPP_LINK_OK) {
+        rc = tpp_isotp_rx_init(&st->rx, st->rxbuf, st->unit, st->unit - 4u, (uint8_t)o->bs, (uint8_t)o->stmin, &st->ctr);
+    }
     st->port = o->port;
     st->tx_id = o->tx_id;
     st->rx_id = o->rx_id;
@@ -45,7 +47,7 @@ static void go_down(tpp_link_can_state *st) {
     (void)tpp_can_abort(st->port);
     if (st->up) {
         st->up = 0;
-        st->down_event = (uint8_t)(st->up_event ? 0 : 1);  /* an UP not yet reported is cancelled */
+        st->down_event = (uint8_t)(st->up_event ? 0 : 1); /* an UP not yet reported is cancelled */
         st->up_event = 0;
     }
 }
@@ -58,32 +60,38 @@ static void on_state(tpp_link_can_state *st, uint64_t now, uint8_t state) {
         go_down(st);
         if (state == TPP_CAN_BUS_OFF && (tpp_can_caps(st->port) & TPP_CAN_CAP_AUTO_RECOVER) == 0u) {
             st->recover_at_ms = now + st->backoff_ms;
-            if (!st->peer_seen) st->backoff_ms = st->backoff_ms * 2u > kRecoverMaxMs ? kRecoverMaxMs : st->backoff_ms * 2u;
+            if (!st->peer_seen) {
+                st->backoff_ms = st->backoff_ms * 2u > kRecoverMaxMs ? kRecoverMaxMs : st->backoff_ms * 2u;
+            }
             st->peer_seen = 0;
         }
         return;
     }
-    if (state == TPP_CAN_ERROR_PASSIVE) st->ctr.passive++;
+    if (state == TPP_CAN_ERROR_PASSIVE) {
+        st->ctr.passive++;
+    }
     st->passive = state == TPP_CAN_ERROR_PASSIVE;
-    if (!st->up) {  /* back from bus-off or stopped: a new transport up (a new session) */
+    if (!st->up) { /* back from bus-off or stopped: a new transport up (a new session) */
         st->up = 1;
         st->bus_off = 0;
         st->recover_at_ms = UINT64_MAX;
-        st->up_event = 1;  /* a DOWN not yet reported goes first (the hook says DOWN before UP) */
+        st->up_event = 1; /* a DOWN not yet reported goes first (the hook says DOWN before UP) */
     }
 }
 
 /** A frame of the port: only the peer's identifier in this link's format is the engine's (an FD frame on a classic link is counted and ignored). @param st the state of the driver @param now the time now, in ms @param f the frame */
 static void on_frame(tpp_link_can_state *st, uint64_t now, const tpp_can_frame *f) {
     tpp_isotp_rx_out out;
-    if (!st->up || f->id != st->rx_id || (f->flags & TPP_CAN_F_EXT) != (st->flags & TPP_CAN_F_EXT)) return;
+    if (!st->up || f->id != st->rx_id || (f->flags & TPP_CAN_F_EXT) != (st->flags & TPP_CAN_F_EXT)) {
+        return;
+    }
     st->peer_seen = 1;
     st->backoff_ms = kRecoverMinMs;
     if ((f->flags & TPP_CAN_F_FD) != (st->flags & TPP_CAN_F_FD)) {
         st->ctr.bad_frame++;
         return;
     }
-    if (f->len != 0u && (f->data[0] >> 4) == 3u) {  /* an FC is for the transfer */
+    if (f->len != 0u && (f->data[0] >> 4) == 3u) { /* an FC is for the transfer */
         tpp_isotp_tx_fc(&st->tx, now, f->data, f->len);
         return;
     }
@@ -93,7 +101,9 @@ static void on_frame(tpp_link_can_state *st, uint64_t now, const tpp_can_frame *
         memcpy(st->fc, out.fc, 3);
         st->fc_pending = 1;
     }
-    if (out.unit != NULL) tpp_can_hand_put(st, out.unit_len);
+    if (out.unit != NULL) {
+        tpp_can_hand_put(st, out.unit_len);
+    }
 }
 
 /** A frame was sent or failed: frees the controller for the next one, and tells the ISO-TP sender or receiver whose frame it was. @param st the state of the driver @param now the time now, in ms @param e the SENT event */
@@ -102,7 +112,9 @@ static void on_sent(tpp_link_can_state *st, uint64_t now, const tpp_can_event *e
     if (e->tag == TPP_CAN_TAG_FC) {
         st->fc_wait = 0;
         st->fc_at_ms = UINT64_MAX;
-        if (e->ok && st->up) tpp_isotp_rx_fc_sent(&st->rx, now);
+        if (e->ok && st->up) {
+            tpp_isotp_rx_fc_sent(&st->rx, now);
+        }
     } else if (e->ok && st->up) {
         (void)tpp_isotp_tx_sent(&st->tx, now);
     }
@@ -112,14 +124,16 @@ static void on_sent(tpp_link_can_state *st, uint64_t now, const tpp_can_event *e
 static void timers(tpp_link_can_state *st, uint64_t now) {
     int expired = tpp_isotp_tx_tick(&st->tx, now);
     expired |= tpp_isotp_rx_tick(&st->rx, now);
-    if (st->fc_wait && st->fc_at_ms != UINT64_MAX && now - st->fc_at_ms >= TPP_ISOTP_TIMEOUT_MS) {  /* N_Ar */
+    if (st->fc_wait && st->fc_at_ms != UINT64_MAX && now - st->fc_at_ms >= TPP_ISOTP_TIMEOUT_MS) { /* N_Ar */
         st->ctr.n_ar++;
         tpp_isotp_rx_abort(&st->rx);
-        st->fc_wait = st->fc_pending = 0;  /* a pending FC is dropped when N_Ar expires */
+        st->fc_wait = st->fc_pending = 0; /* a pending FC is dropped when N_Ar expires */
         st->fc_at_ms = UINT64_MAX;
         expired = 1;
     }
-    if (expired) (void)tpp_can_abort(st->port);  /* a frame still in the port may go out: the trailer makes it harmless */
+    if (expired) {
+        (void)tpp_can_abort(st->port); /* a frame still in the port may go out: the trailer makes it harmless */
+    }
     if (!st->up && st->bus_off && st->recover_at_ms != UINT64_MAX && now >= st->recover_at_ms) {
         st->recover_at_ms = UINT64_MAX;
         (void)tpp_can_recover(st->port);
@@ -137,30 +151,50 @@ static void pass(tpp_link_can_state *st, int look) {
     tpp_can_event e;
     int hold = st->fresh != 0u;
     if (hold && look) {
-        if (st->fresh > kLooks) st->fresh = 0u;
-        else st->fresh++;
+        if (st->fresh > kLooks) {
+            st->fresh = 0u;
+        } else {
+            st->fresh++;
+        }
         hold = st->fresh != 0u;
     }
     while (!hold && tpp_can_next(st->port, &e) == 1) {
-        if (e.kind == TPP_CAN_EV_FRAME) on_frame(st, now, &e.frame);
-        else if (e.kind == TPP_CAN_EV_SENT) on_sent(st, now, &e);
-        else if (e.kind == TPP_CAN_EV_STATE) on_state(st, now, e.state);
-        else if (e.kind == TPP_CAN_EV_OVERRUN) st->ctr.rx_overrun += e.count != 0u ? e.count : 1u;
-        if (st->fresh == 1u) break;  /* a unit just filled the hand-over: Link takes it before the next frame is looked at */
+        if (e.kind == TPP_CAN_EV_FRAME) {
+            on_frame(st, now, &e.frame);
+        } else if (e.kind == TPP_CAN_EV_SENT) {
+            on_sent(st, now, &e);
+        } else if (e.kind == TPP_CAN_EV_STATE) {
+            on_state(st, now, e.state);
+        } else if (e.kind == TPP_CAN_EV_OVERRUN) {
+            st->ctr.rx_overrun += e.count != 0u ? e.count : 1u;
+        }
+        if (st->fresh == 1u) {
+            break; /* a unit just filled the hand-over: Link takes it before the next frame is looked at */
+        }
     }
     timers(st, now);
     tpp_can_drv_out(st, now);
 }
 
-void tpp_can_drv_pass(tpp_link_can_state *st) { pass(st, 1); }
+void tpp_can_drv_pass(tpp_link_can_state *st) {
+    pass(st, 1);
+}
 
-void tpp_can_drv_pass_inner(tpp_link_can_state *st) { pass(st, 0); }
+void tpp_can_drv_pass_inner(tpp_link_can_state *st) {
+    pass(st, 0);
+}
 
 int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t len) {
     tpp_can_drv_pass_inner(st);
-    if (len == 0u || len > st->unit) return TPP_LINK_E_INVALID_ARGUMENT;
-    if (!st->up) return TPP_LINK_E_BAD_STATE;
-    if (!tpp_isotp_tx_idle(&st->tx)) return TPP_LINK_E_WOULD_BLOCK;
+    if (len == 0u || len > st->unit) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (!st->up) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    if (!tpp_isotp_tx_idle(&st->tx)) {
+        return TPP_LINK_E_WOULD_BLOCK;
+    }
     memcpy(st->txbuf, unit, len);
     const int32_t rc = tpp_isotp_tx_start(&st->tx, st->txbuf, len);
     tpp_can_drv_pass_inner(st);
@@ -169,9 +203,17 @@ int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t 
 
 uint64_t tpp_can_drv_due(const tpp_link_can_state *st) {
     uint64_t t = tpp_isotp_tx_due(&st->tx);
-    if (st->recover_at_ms < t) t = st->recover_at_ms;
-    if (st->retry_at_ms < t) t = st->retry_at_ms;
-    if (st->fc_at_ms != UINT64_MAX && st->fc_at_ms + TPP_ISOTP_TIMEOUT_MS < t) t = st->fc_at_ms + TPP_ISOTP_TIMEOUT_MS;
-    if (st->rx.t_ms != UINT64_MAX && st->rx.t_ms + TPP_ISOTP_TIMEOUT_MS < t) t = st->rx.t_ms + TPP_ISOTP_TIMEOUT_MS;
+    if (st->recover_at_ms < t) {
+        t = st->recover_at_ms;
+    }
+    if (st->retry_at_ms < t) {
+        t = st->retry_at_ms;
+    }
+    if (st->fc_at_ms != UINT64_MAX && st->fc_at_ms + TPP_ISOTP_TIMEOUT_MS < t) {
+        t = st->fc_at_ms + TPP_ISOTP_TIMEOUT_MS;
+    }
+    if (st->rx.t_ms != UINT64_MAX && st->rx.t_ms + TPP_ISOTP_TIMEOUT_MS < t) {
+        t = st->rx.t_ms + TPP_ISOTP_TIMEOUT_MS;
+    }
     return t;
 }

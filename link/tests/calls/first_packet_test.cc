@@ -31,13 +31,17 @@ TEST(FirstPacket, ARequestIsNotCompletedByAnAckBeforeItsFirstPacket) {
 TEST(FirstPacket, AReplyIsNotCompletedByAnAckBeforeItsFirstPacket) {
   CallRig r;
   r.Open();
-  ASSERT_EQ(r.Rx("12210021010088" "2708D00F"), TPP_LINK_OK);
+  ASSERT_EQ(r.Rx("12210021010088"
+                 "2708D00F"),
+            TPP_LINK_OK);
   EXPECT_EQ(r.Tx(), "202000");
   ASSERT_EQ(r.Reply(1, 0, kBody), TPP_LINK_OK);
   EXPECT_EQ(r.Rx("202000"), TPP_LINK_OK);  // the seq of the REPLY, nothing of it taken
   EXPECT_COUNT(r, drop_unsolicited_ack, 1U);
   EXPECT_EQ(r.Tx(), "12220001000008D00F") << "the REPLY is still sent";
-  EXPECT_EQ(r.Rx("12210121010088" "2708D00F"), TPP_LINK_OK);  // the entry is held until the REPLY has its ACK: the same call id is malformed
+  EXPECT_EQ(r.Rx("12210121010088"
+                 "2708D00F"),
+            TPP_LINK_OK);  // the entry is held until the REPLY has its ACK: the same call id is malformed
   EXPECT_EQ(r.Tx(), "202701");
   EXPECT_EQ(r.Rx("202000"), TPP_LINK_OK);
   EXPECT_COUNT(r, drop_unsolicited_ack, 1U);

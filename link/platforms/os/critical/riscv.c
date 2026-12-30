@@ -5,7 +5,7 @@
 
 #include "link/drivers/shared/critical.h"
 
-#define MSTATUS_MIE 8u ///< bit 3 of mstatus: machine-mode interrupts on
+#define MSTATUS_MIE 8u  ///< bit 3 of mstatus: machine-mode interrupts on
 
 /* enter clears MIE in one instruction and returns the old mstatus; leave sets MIE again only when it was set, so a section inside a section, or a handler that runs
    with interrupts off, leaves them as it found them. The ".option arch" lines let the CSR instructions assemble for a -march without _zicsr. */

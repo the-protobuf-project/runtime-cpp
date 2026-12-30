@@ -60,7 +60,9 @@ TEST(Topic, AMessageLargerThanTheUnitIsFragmentedAndWhole) {
   });
   Blob b;
   b.n = 200;
-  for (std::uint32_t i = 0; i < b.n; ++i) b.data[i] = static_cast<std::uint8_t>(i);
+  for (std::uint32_t i = 0; i < b.n; ++i) {
+    b.data[i] = static_cast<std::uint8_t>(i);
+  }
   EXPECT_ST(p.b.publish(kBlob, b, p.now, [&s](Rpc r) { s.results.push_back(r); }), Ok);
   p.Settle();
   EXPECT_EQ(s.blobs, 1);
@@ -86,7 +88,9 @@ TEST(Topic, ABusyHandlerIsAskedAgain) {
   ASSERT_TRUE(p.Open());
   p.a.on(kAcked, [&s](const Reading& r) -> Status {
     ++s.calls;
-    if (s.calls <= s.busy_first) return Status::Busy;
+    if (s.calls <= s.busy_first) {
+      return Status::Busy;
+    }
     s.readings.push_back(r);
     return Status::Ok;
   });
@@ -127,8 +131,8 @@ TEST(Topic, AHandlerForAMethodIdIsUnsupported) {
 
 TEST(Topic, AStreamBindingCarriesTheSameMessages) {
   TPP_SKIP_WITHOUT_STREAM();
-  constexpr Limits stream{.max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 1, .max_calls = 2,
-                          .handlers = 2, .stream = true};
+  constexpr Limits stream{
+      .max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 1, .max_calls = 2, .handlers = 2, .stream = true};
   Pair<stream> p;
   Seen s;
   ASSERT_TRUE(p.a.ok() && p.b.ok());

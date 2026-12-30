@@ -50,8 +50,7 @@ static void taken(tpp_link *l) {
         }
         if (tpp_link_time_due(now, s->hello_timer)) { /* this is the timer's HELLO: the next interval counts from now */
             s->hello_timer = now + s->hello_interval;
-            s->hello_interval = (uint16_t)(s->hello_interval >= (uint16_t)(TPP_LINK_HELLO_CAP_MS / 2) ? TPP_LINK_HELLO_CAP_MS
-                                                                                                      : s->hello_interval * 2);
+            s->hello_interval = (uint16_t)(s->hello_interval >= (uint16_t)(TPP_LINK_HELLO_CAP_MS / 2) ? TPP_LINK_HELLO_CAP_MS : s->hello_interval * 2);
         }
     } else {
         s->hello_last_taken = now;

@@ -34,7 +34,9 @@ inline std::unique_ptr<Rig<>> EnterSafe(const tpp::fw::RunnerOptions& options = 
   Boot(options).reset();
   for (int i = 0; i < 3; ++i) {
     Crash();
-    if (i < 2) Boot(options).reset();
+    if (i < 2) {
+      Boot(options).reset();
+    }
   }
   return Boot(options);
 }

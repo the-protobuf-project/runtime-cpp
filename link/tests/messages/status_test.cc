@@ -20,7 +20,9 @@ namespace {
 std::vector<std::uint32_t> g_results;
 
 /// Result callback: keeps the status of each result.
-void OnResult(void*, const tpp_link_result* r) { g_results.push_back(r->status); }
+void OnResult(void*, const tpp_link_result* r) {
+  g_results.push_back(r->status);
+}
 
 TEST(Status, EveryFinalAckStatusMapsAsInSection75) {
   // 0 OK; 1 BUSY RESOURCE_EXHAUSTED; 2 TOO_LARGE and 7 MALFORMED INVALID_ARGUMENT; 3, 4, 6 UNIMPLEMENTED; 5 NOT_OPEN FAILED_PRECONDITION; 8..15 INTERNAL.
@@ -44,9 +46,15 @@ TEST(Status, AHandlerResultGivesAFinalStatusAndOnlyAnUnusableOneIsCounted) {
     std::uint32_t status;
     std::uint32_t bad;
   };
-  const Row rows[] = {{TPP_LINK_OK, 0, 0},         {TPP_LINK_E_BUSY, 1, 0},         {TPP_LINK_E_UNKNOWN_ID, 3, 0},
-                      {TPP_LINK_E_UNSUPPORTED, 4, 0}, {TPP_LINK_E_NO_HANDLER, 6, 0}, {TPP_LINK_E_INVALID_ARGUMENT, 7, 0},
-                      {TPP_LINK_E_TOO_LARGE, 7, 1}, {TPP_LINK_E_BAD_STATE, 7, 2},  {1, 7, 3}};
+  const Row rows[] = {{TPP_LINK_OK, 0, 0},
+                      {TPP_LINK_E_BUSY, 1, 0},
+                      {TPP_LINK_E_UNKNOWN_ID, 3, 0},
+                      {TPP_LINK_E_UNSUPPORTED, 4, 0},
+                      {TPP_LINK_E_NO_HANDLER, 6, 0},
+                      {TPP_LINK_E_INVALID_ARGUMENT, 7, 0},
+                      {TPP_LINK_E_TOO_LARGE, 7, 1},
+                      {TPP_LINK_E_BAD_STATE, 7, 2},
+                      {1, 7, 3}};
   for (const Row& row : rows) {
     std::uint32_t status = 99;
     EXPECT_EQ(tpp_link_ev_answer(r.l(), row.result, &status), TPP_LINK_OK);
@@ -85,8 +93,8 @@ TEST(Status, ARequestAndAReplyThatEndedGoToTheCallsModules) {
   tpp_link_tx_done d = {};
   d.on_result = &OnResult;
   g_results.clear();
-  for (std::uint8_t kind : {static_cast<std::uint8_t>(TPP_LINK_KIND_REQUEST), static_cast<std::uint8_t>(TPP_LINK_KIND_CANCEL),
-                            static_cast<std::uint8_t>(TPP_LINK_KIND_REPLY)}) {
+  for (std::uint8_t kind :
+       {static_cast<std::uint8_t>(TPP_LINK_KIND_REQUEST), static_cast<std::uint8_t>(TPP_LINK_KIND_CANCEL), static_cast<std::uint8_t>(TPP_LINK_KIND_REPLY)}) {
     d.kind = kind;
     d.ackreq = 1;
     (void)tpp_link_msg_tx_done(r.l(), &d);  // the calls modules are stubs here: what they return is not asserted

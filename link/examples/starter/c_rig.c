@@ -25,7 +25,9 @@ static uint64_t clock_ms(void *user) {
 /** The note hook of the device: counts the replays that finished. */
 static void count_note(void *user, const device_note *n) {
     (void)user;
-    if (n->kind == DEVICE_NOTE_REPLAY_FINISHED) g_finished++;
+    if (n->kind == DEVICE_NOTE_REPLAY_FINISHED) {
+        g_finished++;
+    }
 }
 
 /** Opens the C device on end of the wire pair at time now; the result of the set-up. */
@@ -38,7 +40,9 @@ int32_t c_rig_open(void *pair, uint32_t end, uint64_t now) {
     g_finished = 0u;
     g_ramp = (ramp){0u};
     rc = device_setup(&g_device, &cfg, &link_cfg);
-    if (rc != TPP_LINK_OK || tpp_link_conn_memory_size(&link_cfg) > sizeof g_memory) return rc != TPP_LINK_OK ? rc : TPP_LINK_E_BUFFER_TOO_SMALL;
+    if (rc != TPP_LINK_OK || tpp_link_conn_memory_size(&link_cfg) > sizeof g_memory) {
+        return rc != TPP_LINK_OK ? rc : TPP_LINK_E_BUFFER_TOO_SMALL;
+    }
     rc = tpp_link_memory_connect(&g_conn, (tpp_host_pair *)pair, end, NULL, &link_cfg, g_memory, sizeof g_memory);
     return rc != TPP_LINK_OK ? rc : device_start(&g_device, &g_conn);
 }
@@ -51,10 +55,14 @@ void c_rig_turn(uint64_t now) {
 }
 
 /** The readings that the device took. */
-uint32_t c_rig_readings(void) { return g_device.total; }
+uint32_t c_rig_readings(void) {
+    return g_device.total;
+}
 
 /** The replays that finished. */
-uint32_t c_rig_finished(void) { return g_finished; }
+uint32_t c_rig_finished(void) {
+    return g_finished;
+}
 
 /** The packets that the link refused as busy. */
 uint32_t c_rig_busy(void) {
@@ -63,4 +71,6 @@ uint32_t c_rig_busy(void) {
 }
 
 /** Closes the conn of the device. */
-void c_rig_close(void) { tpp_link_conn_close(&g_conn); }
+void c_rig_close(void) {
+    tpp_link_conn_close(&g_conn);
+}

@@ -22,8 +22,7 @@ constexpr int kMaxRounds = 200000;
 /// The two nodes, the traffic and the clock of one run.
 struct Rig {
   /// Builds both nodes over the ends given in ns and the schedule of the seed.
-  Rig(const Options& o, const NodeSetup* ns)
-      : ledger(o.seed), a(ns[0], ledger), b(ns[1], ledger), traffic(MakeSchedule(o.seed, o.messages, kStart, o.calls)) {}
+  Rig(const Options& o, const NodeSetup* ns) : ledger(o.seed), a(ns[0], ledger), b(ns[1], ledger), traffic(MakeSchedule(o.seed, o.messages, kStart, o.calls)) {}
   /// Runs rounds at the instant now until nothing moves any more; false on a livelock.
   bool Settle(std::uint64_t now) {
     Node* both[2] = {&a, &b};
@@ -32,7 +31,9 @@ struct Rig {
       started += traffic.Pump(both, ledger, now);
       a.Step(now);
       b.Step(now);
-      if (a.Activity() + b.Activity() + started == before) return true;
+      if (a.Activity() + b.Activity() + started == before) {
+        return true;
+      }
     }
     return false;
   }
@@ -95,16 +96,19 @@ Report RunSeed(const Options& o) {
       rig.ledger.Fail("livelock: the instant did not settle after %d rounds", kMaxRounds);
       break;
     }
-    if (rig.traffic.Done() && rig.ledger.pending() == 0U) break;
+    if (rig.traffic.Done() && rig.ledger.pending() == 0U) {
+      break;
+    }
     const std::uint64_t next = rig.Next(now);
     if (next == UINT64_MAX) {
       rig.ledger.Fail("stuck: no timer anywhere, %u messages or calls without result, %zu replies wait; link states A %u B %u;%s", rig.ledger.pending(),
-                      rig.a.PendingReplies() + rig.b.PendingReplies(), tpp_link_get_state(rig.a.link()), tpp_link_get_state(rig.b.link()), rig.traffic.Describe().c_str());
+                      rig.a.PendingReplies() + rig.b.PendingReplies(), tpp_link_get_state(rig.a.link()), tpp_link_get_state(rig.b.link()),
+                      rig.traffic.Describe().c_str());
       break;
     }
     if (next > bound) {
-      rig.ledger.Fail("hang: virtual-time bound of %llu ms passed with %u messages or calls unresolved",
-                      static_cast<unsigned long long>(bound - kStart), rig.ledger.pending());
+      rig.ledger.Fail("hang: virtual-time bound of %llu ms passed with %u messages or calls unresolved", static_cast<unsigned long long>(bound - kStart),
+                      rig.ledger.pending());
       break;
     }
     now = next;
@@ -113,7 +117,9 @@ Report RunSeed(const Options& o) {
   for (const std::uint64_t limit = now + 20000ULL; rig.a.Stored() + rig.b.Stored() > 0U && now < limit && !rig.ledger.failed();) {
     now = rig.Next(now);
     rig.ledger.now_ms = now;
-    if (!rig.Settle(now)) break;
+    if (!rig.Settle(now)) {
+      break;
+    }
   }
   rig.ledger.Audit();
   rep.vtime_ms = now - kStart;
@@ -128,7 +134,9 @@ Report RunSeed(const Options& o) {
     rep.no_slot += c.drop_no_slot;
     rep.opened += n->opened;
     rep.step_errors += n->step_errors;
-    for (unsigned i = 1; i < 6U; ++i) rep.lost[i] += n->lost[i];
+    for (unsigned i = 1; i < 6U; ++i) {
+      rep.lost[i] += n->lost[i];
+    }
   }
   rep.ok = !rig.ledger.failed();
   rep.fail = rig.ledger.first_fail();

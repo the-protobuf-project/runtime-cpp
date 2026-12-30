@@ -24,7 +24,7 @@ int32_t tpp_link_callee_cancel(tpp_link *l, uint32_t call_id) {
         if (e->state == (uint8_t)TPP_LINK_CI_HANDLING && (uint32_t)e->call_id == call_id) {
             const uint32_t channel = e->channel;
             const int freed = tpp_link_strm_i_stop(l, i); /* its RITEMs and GRANT that have no packet taken are dropped (spec.md section 7.7) */
-            memset(e, 0, sizeof *e); /* freed first: the handler may call reply, which then finds no call */
+            memset(e, 0, sizeof *e);                      /* freed first: the handler may call reply, which then finds no call */
             TPP_LINK_TR_SERVED(l, channel, call_id, TPP_LINK_STATUS_CANCELLED);
             (void)tpp_link_ev_raise(l, (uint32_t)TPP_LINK_EV_CALL_CANCELLED, (int32_t)call_id);
             if (freed != 0) {

@@ -13,7 +13,9 @@ std::uint64_t Holds::serve(std::span<Part* const> parts, std::uint64_t now) {
     Part& part = *parts[i];
     Hold& hold = holds_[i];
     const std::uint32_t most = part.max_hold_ms();
-    if (most == 0) continue;
+    if (most == 0) {
+      continue;
+    }
     const std::uint32_t writes = part.writes();
     if (part.at_safe()) {
       hold.until = UINT64_MAX;

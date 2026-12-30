@@ -66,15 +66,21 @@ int32_t tpp_link_ctl_ping(tpp_link *l, void *user, tpp_link_result_fn on_result)
 /** The call status of a final ACK status (spec.md section 7.5); 0 is OK. @param ack_status the final ACK status @return the call status */
 static uint32_t map_status(uint32_t ack_status) {
     switch (ack_status) {
-    case TPP_LINK_AS_OK: return 0u;
-    case TPP_LINK_AS_BUSY: return (uint32_t)TPP_LINK_STATUS_RESOURCE_EXHAUSTED;
-    case TPP_LINK_AS_TOO_LARGE:
-    case TPP_LINK_AS_MALFORMED: return (uint32_t)TPP_LINK_STATUS_INVALID_ARGUMENT;
-    case TPP_LINK_AS_NOT_OPEN: return (uint32_t)TPP_LINK_STATUS_FAILED_PRECONDITION;
-    case TPP_LINK_AS_UNKNOWN_ID:
-    case TPP_LINK_AS_NO_HANDLER:
-    case TPP_LINK_AS_UNSUPPORTED: return (uint32_t)TPP_LINK_STATUS_UNIMPLEMENTED;
-    default: return (uint32_t)TPP_LINK_STATUS_INTERNAL; /* 8..15 are reserved */
+        case TPP_LINK_AS_OK:
+            return 0u;
+        case TPP_LINK_AS_BUSY:
+            return (uint32_t)TPP_LINK_STATUS_RESOURCE_EXHAUSTED;
+        case TPP_LINK_AS_TOO_LARGE:
+        case TPP_LINK_AS_MALFORMED:
+            return (uint32_t)TPP_LINK_STATUS_INVALID_ARGUMENT;
+        case TPP_LINK_AS_NOT_OPEN:
+            return (uint32_t)TPP_LINK_STATUS_FAILED_PRECONDITION;
+        case TPP_LINK_AS_UNKNOWN_ID:
+        case TPP_LINK_AS_NO_HANDLER:
+        case TPP_LINK_AS_UNSUPPORTED:
+            return (uint32_t)TPP_LINK_STATUS_UNIMPLEMENTED;
+        default:
+            return (uint32_t)TPP_LINK_STATUS_INTERNAL; /* 8..15 are reserved */
     }
 }
 

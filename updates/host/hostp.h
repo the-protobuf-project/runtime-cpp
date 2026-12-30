@@ -14,8 +14,8 @@
 
 /** The answer of the call that is waited for: the status and the reply (a union of the six, for the one that was asked). */
 typedef struct host_pending {
-    uint32_t done;      /**< the done callback ran */
-    int32_t status;     /**< 0 or the status of the call */
+    uint32_t done;  /**< the done callback ran */
+    int32_t status; /**< 0 or the status of the call */
     union {
         tpp_updates_v1_InspectUpdateStatusResponse inspect; /**< the reply of InspectUpdateStatus */
         tpp_updates_v1_OfferUpdateResponse offer;           /**< the reply of OfferUpdate */
@@ -23,23 +23,23 @@ typedef struct host_pending {
         tpp_updates_v1_ConfirmUpdateResponse confirm;       /**< the reply of ConfirmUpdate */
         tpp_updates_v1_RevertUpdateResponse revert;         /**< the reply of RevertUpdate */
         tpp_updates_v1_CancelUpdateResponse cancel;         /**< the reply of CancelUpdate */
-    } r;                /**< the reply */
+    } r;                                                    /**< the reply */
 } host_pending;
 
 /** The state of the host. */
 struct tpp_updates_host {
-    updates_link svc;                  /**< the generated service object (the host role) */
-    tpp_link *link;                    /**< the link, from tpp_updates_host_use */
-    tpp_updates_host_io io;            /**< how to run the link */
-    uint64_t now;                      /**< the clock after the last step */
-    uint32_t used;                     /**< tpp_updates_host_use has run */
-    host_pending p;                    /**< the unary call that is waited for */
-    tpp_updates_host_notes notes;      /**< the two topics */
+    updates_link svc;             /**< the generated service object (the host role) */
+    tpp_link *link;               /**< the link, from tpp_updates_host_use */
+    tpp_updates_host_io io;       /**< how to run the link */
+    uint64_t now;                 /**< the clock after the last step */
+    uint32_t used;                /**< tpp_updates_host_use has run */
+    host_pending p;               /**< the unary call that is waited for */
+    tpp_updates_host_notes notes; /**< the two topics */
     /** @{ */ uint32_t up_call, up_open, up_done; /**< the id of the upload call, it is open, it has ended */ /** @} */
-    tpp_updates_host_upload_reply up_reply; /**< how it ended */
-    tpp_updates_record *rp_out;        /**< where the replay writes its records */
-    /** @{ */ uint32_t rp_cap, rp_count, rp_done; /**< room, records taken, the call ended */ /** @} */
-    int32_t rp_status;                 /**< how the replay ended */
+    tpp_updates_host_upload_reply up_reply;                                                                   /**< how it ended */
+    tpp_updates_record *rp_out;                                                                               /**< where the replay writes its records */
+    /** @{ */ uint32_t rp_cap, rp_count, rp_done; /**< room, records taken, the call ended */                 /** @} */
+    int32_t rp_status;                                                                                        /**< how the replay ended */
 };
 
 /** Waits until *done is set, stepping the io; the call's deadline is the limit. @param h the host @param done the flag to wait for @param deadline_ms the deadline of the call @return 0, or the local result of the io, or DEADLINE_EXCEEDED */

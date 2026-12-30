@@ -36,38 +36,40 @@ extern void (*scen_wrap)(tpp_updates_config *c);
 
 /** How a run of the updater ended. */
 typedef enum scen_result {
-    SCEN_ENDED = 1,    /**< the attempt reached an end state */
-    SCEN_CUT = 2,      /**< the power was cut; the test restores and goes on */
-    SCEN_REFUSED = 3,  /**< the offer was refused; the reason is in refused */
-    SCEN_STUCK = 4,    /**< no end after the bound on steps: a failed test */
-    SCEN_READY = 5     /**< stop_ready was set and the attempt is READY: the updater did not apply */
+    SCEN_ENDED = 1,   /**< the attempt reached an end state */
+    SCEN_CUT = 2,     /**< the power was cut; the test restores and goes on */
+    SCEN_REFUSED = 3, /**< the offer was refused; the reason is in refused */
+    SCEN_STUCK = 4,   /**< no end after the bound on steps: a failed test */
+    SCEN_READY = 5    /**< stop_ready was set and the attempt is READY: the updater did not apply */
 } scen_result;
 
 /** One scenario: the device, the core, the images, the manifest and what the updater does. */
 typedef struct scen {
-    fake_dev d;                          /**< the fake device */
-    tpp_updates *u;                      /**< the core, over mem; NULL before the first start */
-    uint64_t mem[768];                   /**< the memory of the core */
-    uint8_t old_img[SCEN_OLD_SIZE];      /**< the image that runs at the start */
-    uint8_t new_img[SCEN_MAX_IMAGE];     /**< the image of the manifest, as the updater has it (the sent bytes may differ: see corrupt) */
-    uint8_t body[108], sig[64];          /**< the manifest and its signature */
-    uint32_t new_size, erase, profile;   /**< size of the new image, erase unit, boot profile */
-    uint32_t attempt;                    /**< the attempt id of the next offer */
-    uint32_t corrupt;                    /**< 1: the updater sends one byte that differs from the image of the manifest */
-    uint32_t drop_every;                 /**< a session is lost after this many chunks (0: never) */
-    uint32_t cancel_at;                  /**< the state in which the updater cancels (0: never); in DOWNLOADING it is after 3 chunks */
-    uint32_t no_confirm;                 /**< the updater never confirms */
-    uint32_t reset_in_trial;             /**< the device resets (watchdog) once in the trial */
-    uint32_t refused;                    /**< the reason of the last refusal */
-    uint32_t floor_seen;                 /**< the highest security floor seen so far */
-    uint32_t restores;                   /**< starts of the core */
-    uint32_t reset_done;                 /**< reset_in_trial was done */
-    uint32_t steps;                      /**< iterations of scen_host in this run, over all its calls; a run that reaches SCEN_MAX_STEPS is stuck */
-    uint32_t asked;                      /**< restarts that the core asked for in this run (no power cut); a run that reaches SCEN_MAX_ASKED is stuck */
-    uint32_t readback_polls;             /**< polls that the updater made in READY since the last apply that started the read-back (ApplyUpdate); a restart sets it to 0 */
-    uint32_t cut_after;                  /**< k above 0: the power is cut once, before the k-th poll of the read-back (k = 1 is before the first block); 0: never */
-    uint32_t cut_done;                   /**< the cut of cut_after was made */
-    uint32_t stop_ready;                 /**< 1: scen_host returns SCEN_READY when the attempt is READY, before any apply */
+    fake_dev d;                        /**< the fake device */
+    tpp_updates *u;                    /**< the core, over mem; NULL before the first start */
+    uint64_t mem[768];                 /**< the memory of the core */
+    uint8_t old_img[SCEN_OLD_SIZE];    /**< the image that runs at the start */
+    uint8_t new_img[SCEN_MAX_IMAGE];   /**< the image of the manifest, as the updater has it (the sent bytes may differ: see corrupt) */
+    uint8_t body[108], sig[64];        /**< the manifest and its signature */
+    uint32_t new_size, erase, profile; /**< size of the new image, erase unit, boot profile */
+    uint32_t attempt;                  /**< the attempt id of the next offer */
+    uint32_t corrupt;                  /**< 1: the updater sends one byte that differs from the image of the manifest */
+    uint32_t drop_every;               /**< a session is lost after this many chunks (0: never) */
+    uint32_t cancel_at;                /**< the state in which the updater cancels (0: never); in DOWNLOADING it is after 3 chunks */
+    uint32_t no_confirm;               /**< the updater never confirms */
+    uint32_t reset_in_trial;           /**< the device resets (watchdog) once in the trial */
+    uint32_t refused;                  /**< the reason of the last refusal */
+    uint32_t floor_seen;               /**< the highest security floor seen so far */
+    uint32_t restores;                 /**< starts of the core */
+    uint32_t reset_done;               /**< reset_in_trial was done */
+    uint32_t steps;                    /**< iterations of scen_host in this run, over all its calls; a run that reaches SCEN_MAX_STEPS is stuck */
+    uint32_t asked;                    /**< restarts that the core asked for in this run (no power cut); a run that reaches SCEN_MAX_ASKED is stuck */
+    /// polls that the updater made in READY since the last apply that started the read-back (ApplyUpdate); a restart sets it to 0
+    uint32_t readback_polls;
+    /// k above 0: the power is cut once, before the k-th poll of the read-back (k = 1 is before the first block); 0: never
+    uint32_t cut_after;
+    uint32_t cut_done;   /**< the cut of cut_after was made */
+    uint32_t stop_ready; /**< 1: scen_host returns SCEN_READY when the attempt is READY, before any apply */
 } scen;
 
 /** Builds the scenario: the device with the profile and the erase unit, the old image running, the new image of new_size bytes registered, the manifest signed with the RFC 8032 TEST 1 key. 0, or -1. */

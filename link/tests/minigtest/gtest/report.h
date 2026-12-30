@@ -44,17 +44,26 @@ inline Outcome& Current() {
 class AssertHelper {
  public:
   /// Prepares a report of kind for file and line; summary says what was checked.
-  AssertHelper(const char* file, int line, std::string summary, Kind kind)
-      : file_(file), line_(line), summary_(std::move(summary)), kind_(kind) {}
+  AssertHelper(const char* file, int line, std::string summary, Kind kind) : file_(file), line_(line), summary_(std::move(summary)), kind_(kind) {}
   /// Prints the report, with the streamed text and the open traces, and counts it.
   void operator=(const Message& message) const {
     const bool skip = kind_ == Kind::kSkip;
     std::printf("%s:%d: %s\n", file_, line_, skip ? "Skipped" : "Failure");
-    if (!summary_.empty()) std::printf("%s\n", summary_.c_str());
-    if (!message.str().empty()) std::printf("%s\n", message.str().c_str());
-    for (const std::string& trace : Current().traces) std::printf("  trace: %s\n", trace.c_str());
+    if (!summary_.empty()) {
+      std::printf("%s\n", summary_.c_str());
+    }
+    if (!message.str().empty()) {
+      std::printf("%s\n", message.str().c_str());
+    }
+    for (const std::string& trace : Current().traces) {
+      std::printf("  trace: %s\n", trace.c_str());
+    }
     std::fflush(stdout);
-    if (skip) Current().skipped = true; else ++Current().failures;
+    if (skip) {
+      Current().skipped = true;
+    } else {
+      ++Current().failures;
+    }
   }
 
  private:
@@ -76,9 +85,13 @@ class AssertionResult {
   /// A failed check that is described by text.
   explicit AssertionResult(std::string text) : ok_(false), text_(std::move(text)) {}
   /// True when the check passed.
-  explicit operator bool() const { return ok_; }
+  explicit operator bool() const {
+    return ok_;
+  }
   /// What failed; empty for a passed check.
-  const std::string& message() const { return text_; }
+  const std::string& message() const {
+    return text_;
+  }
 
  private:
   /// True when the check passed.
@@ -95,7 +108,9 @@ class ScopedTrace {
     Current().traces.push_back(std::string(file) + ":" + std::to_string(line) + ": " + message);
   }
   /// Closes the trace.
-  ~ScopedTrace() { Current().traces.pop_back(); }
+  ~ScopedTrace() {
+    Current().traces.pop_back();
+  }
   /// Not copyable.
   ScopedTrace(const ScopedTrace&) = delete;
   /// Not assignable.

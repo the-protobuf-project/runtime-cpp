@@ -18,10 +18,10 @@ extern "C" {
 
 /** A table of public keys: the key_id, the algorithm and the 32 bytes of each. */
 typedef struct tpp_test_keys {
-    uint32_t n;                          /**< keys in the table */
-    uint32_t id[TPP_TEST_KEYS_MAX];      /**< key_id of each */
-    uint32_t alg[TPP_TEST_KEYS_MAX];     /**< algorithm of each (TPP_UPDATES_SIG_*) */
-    uint8_t pub[TPP_TEST_KEYS_MAX][32];  /**< public key of each */
+    uint32_t n;                         /**< keys in the table */
+    uint32_t id[TPP_TEST_KEYS_MAX];     /**< key_id of each */
+    uint32_t alg[TPP_TEST_KEYS_MAX];    /**< algorithm of each (TPP_UPDATES_SIG_*) */
+    uint8_t pub[TPP_TEST_KEYS_MAX][32]; /**< public key of each */
 } tpp_test_keys;
 
 /** Adds a key to the table; 0, or -1 when the table is full. */

@@ -15,7 +15,9 @@ bool RtPeer::Init(const std::vector<std::uint64_t>& n) {
     return false;
   }
   const LinkSetup s = SetupOf(n);
-  if (a_.can) return InitCan(s);
+  if (a_.can) {
+    return InitCan(s);
+  }
   if (s.flags != TPP_LINK_T_BOUNDARIES) {  // Q229: a UDP socket has boundaries and nothing else
     Print("err init failed: FLAGS must be 1 over UDP");
     return false;
@@ -36,7 +38,7 @@ bool RtPeer::Init(const std::vector<std::uint64_t>& n) {
   bc.inner = inner_;
   bc.direction = TPP_HOST_BAD_SEND;
   bc.seed = tpp_soak::Mix(s.seed * 2U + s.role + 1U);  // the seeds of the soak's bad links
-  if (a_.bad != nullptr) {  // no profile: a plain socket (all rates zero)
+  if (a_.bad != nullptr) {                             // no profile: a plain socket (all rates zero)
     bc.rates = a_.bad->rates;
     bc.delay_min_ms = a_.bad->delay_min_ms;
     bc.delay_max_ms = a_.bad->delay_max_ms;

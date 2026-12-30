@@ -51,7 +51,9 @@ struct Trace {
   std::size_t count = 0;        ///< How many ran.
   int hooks = 0;                ///< How many times the hook ran.
   /// Notes that check id ran. @param id the check
-  void ran(int id) { checks.at(count++) = id; }
+  void ran(int id) {
+    checks.at(count++) = id;
+  }
 };
 Trace g_trace;  ///< The trace of the test that runs (gtest runs one test at a time).
 
@@ -72,8 +74,7 @@ Rpc Refuse(const CallCtx& /*ctx*/) {
 }
 
 /// One call of kMethod through server; the hook counts its runs and sets the reply. @param server the server @param reply the reply @return what answer() returned
-template <std::size_t N>
-Status Call(const Server<N>& server, const TestReply& reply) {
+template <std::size_t N> Status Call(const Server<N>& server, const TestReply& reply) {
   int rep = 0;
   return server.answer(kMethod, reply, rep, [](int& r) {
     ++g_trace.hooks;

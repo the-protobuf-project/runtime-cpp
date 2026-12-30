@@ -22,7 +22,7 @@ TEST(ConnEvents, WithEventsTheFirstPumpStartsNothingAndUpStartsTheHandshakeWithT
   EXPECT_TRUE(rig.State() == State::Hello);
   EXPECT_EQ(rig.Mtu(), 100U);  // the unit size of the event, not the configuration's
   EXPECT_EQ(g_source[0].calls, 1U);
-  ASSERT_FALSE(rig.script.sent.empty());  // the HELLO left in the same call
+  ASSERT_FALSE(rig.script.sent.empty());             // the HELLO left in the same call
   EXPECT_EQ(HelloNonce(rig.script.sent[0]), 1000U);  // the source's value as it is
   EXPECT_NE(next, 101U);
 }
@@ -69,7 +69,9 @@ TEST(ConnEvents, UnitReachesTheLinkBeforeAndAfterUp) {
 
 TEST(ConnEvents, AtMostSixteenRoundsPerPumpThenNextIsNow) {
   Device rig(0, &kBoth);
-  for (int i = 0; i < 40; ++i) rig.script.Event(TPP_LINK_CONN_UNIT, 40U + static_cast<std::uint32_t>(i));
+  for (int i = 0; i < 40; ++i) {
+    rig.script.Event(TPP_LINK_CONN_UNIT, 40U + static_cast<std::uint32_t>(i));
+  }
   EXPECT_EQ(rig.conn.pump(700), 700U);
   EXPECT_EQ(rig.script.queue.size(), 24U);  // 16 events taken
   EXPECT_EQ(rig.Mtu(), 55U);
@@ -102,8 +104,8 @@ TEST(ConnEvents, AnUpWithoutANonceStaysForTheNextPumpAndLeavesTheLinkAlone) {
   rig.script.Event(TPP_LINK_CONN_UNIT, 60);
   EXPECT_EQ(rig.conn.pump(50), 150U);  // comes back in 100 ms
   EXPECT_TRUE(rig.State() == State::Closed);
-  EXPECT_EQ(rig.Mtu(), 244U);  // untouched
-  EXPECT_EQ(rig.conn.pump(150), 250U);  // asks again
+  EXPECT_EQ(rig.Mtu(), 244U);              // untouched
+  EXPECT_EQ(rig.conn.pump(150), 250U);     // asks again
   EXPECT_EQ(rig.script.queue.size(), 1U);  // the UNIT behind it waits
   g_source[0].value = 77;
   rig.conn.pump(250);
@@ -168,7 +170,7 @@ TEST(ConnEvents, WithoutTheEventsHookEverythingStaysAsItWas) {
     EXPECT_EQ(rig.script.event_calls, 0);
     ASSERT_FALSE(rig.script.sent.empty());
     EXPECT_EQ(HelloNonce(rig.script.sent[0]), 1000U);  // the source's first value, as it is
-    EXPECT_EQ(rig.Mtu(), 244U);                         // the unit size of the facts
+    EXPECT_EQ(rig.Mtu(), 244U);                        // the unit size of the facts
     const std::size_t sent = rig.script.sent.size();
     rig.conn.pump(501);
     EXPECT_TRUE(rig.State() == State::Hello);

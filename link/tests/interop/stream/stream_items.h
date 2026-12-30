@@ -24,8 +24,12 @@ struct ItemId {
 /// The payload of item n of the call with this serial: serial and n in 8 bytes, then n % 37 bytes that depend on both.
 inline std::vector<std::uint8_t> ItemBytes(std::uint32_t serial, std::uint32_t n) {
   std::vector<std::uint8_t> b(8U + n % 37U);
-  for (unsigned i = 0; i < 4; ++i) b[i] = static_cast<std::uint8_t>(serial >> (8U * i)), b[4U + i] = static_cast<std::uint8_t>(n >> (8U * i));
-  for (std::size_t i = 8; i < b.size(); ++i) b[i] = static_cast<std::uint8_t>(serial * 31U + n * 7U + i);
+  for (unsigned i = 0; i < 4; ++i) {
+    b[i] = static_cast<std::uint8_t>(serial >> (8U * i)), b[4U + i] = static_cast<std::uint8_t>(n >> (8U * i));
+  }
+  for (std::size_t i = 8; i < b.size(); ++i) {
+    b[i] = static_cast<std::uint8_t>(serial * 31U + n * 7U + i);
+  }
   return b;
 }
 
@@ -37,8 +41,12 @@ inline std::string ItemText(std::uint32_t serial, std::uint32_t n) {
 
 /// Reads the serial and the number out of a payload; false when it is shorter than 8 bytes or is not exactly ItemBytes of what it names.
 inline bool ReadItem(const std::vector<std::uint8_t>& b, ItemId* id) {
-  if (b.size() < 8U) return false;
-  for (unsigned i = 0; i < 4; ++i) id->serial |= static_cast<std::uint32_t>(b[i]) << (8U * i), id->n |= static_cast<std::uint32_t>(b[4U + i]) << (8U * i);
+  if (b.size() < 8U) {
+    return false;
+  }
+  for (unsigned i = 0; i < 4; ++i) {
+    id->serial |= static_cast<std::uint32_t>(b[i]) << (8U * i), id->n |= static_cast<std::uint32_t>(b[4U + i]) << (8U * i);
+  }
   return b == ItemBytes(id->serial, id->n);
 }
 

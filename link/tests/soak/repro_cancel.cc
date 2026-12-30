@@ -28,7 +28,9 @@ struct End {
     s->lost += e->code == TPP_LINK_EV_LOST ? 1U : 0U;
   }
   /// The result of a call.
-  static void OnResult(void* u, const tpp_link_result* r) { static_cast<End*>(u)->status_log.push_back(r->status); }
+  static void OnResult(void* u, const tpp_link_result* r) {
+    static_cast<End*>(u)->status_log.push_back(r->status);
+  }
   /// Builds the link (max_calls entries in each table) over ops.
   void Init(const tpp_link_transport_ops& ops, std::uint32_t max_calls) {
     cfg.struct_size = sizeof(cfg);
@@ -114,10 +116,14 @@ int main(int argc, char**) {  // any argument: skip call Y, to show that X alone
   pc.mem_ba_len = static_cast<std::uint32_t>(ba.size());
   tpp_link_transport_ops oa = {}, ob = {};
   End a, b;
-  if (tpp_host_pair_init(&pair, &pc) != 0 || tpp_host_pair_ops(&pair, 0, &oa) != 0 || tpp_host_pair_ops(&pair, 1, &ob) != 0) return 2;
+  if (tpp_host_pair_init(&pair, &pc) != 0 || tpp_host_pair_ops(&pair, 0, &oa) != 0 || tpp_host_pair_ops(&pair, 1, &ob) != 0) {
+    return 2;
+  }
   a.Init(oa, 4);
   b.Init(ob, 1);  // the callee serves one call at a time: a second REQUEST is answered BUSY
-  if (!a.ok || !b.ok) return 2;
+  if (!a.ok || !b.ok) {
+    return 2;
+  }
   std::uint64_t now = 1000;
   (void)tpp_link_transport_up(a.link, 0x1111U, now);
   (void)tpp_link_transport_up(b.link, 0x2222U, now);
@@ -137,11 +143,15 @@ int main(int argc, char**) {  // any argument: skip call Y, to show that X alone
         std::printf("t=%llu: call Y (deadline 1300 ms) -> %d\n", static_cast<unsigned long long>(now), a.Call(1300, now));
       }
     }
-    if (now == call_x + 22000U) break;
+    if (now == call_x + 22000U) {
+      break;
+    }
   }
   end = now;
   std::printf("t=%llu: results of A's calls: ", static_cast<unsigned long long>(end));
-  for (std::uint32_t s : a.status_log) std::printf("%u ", s);
+  for (std::uint32_t s : a.status_log) {
+    std::printf("%u ", s);
+  }
   std::printf("(4 = DEADLINE_EXCEEDED); B's handler ran %u times; A can_send events %u; sessions lost %u\n", b.requests, a.can_send, a.lost);
   tpp_link_publish_args pa = {};
   static const std::uint8_t kByte = 1;

@@ -56,8 +56,8 @@ static void establish(tpp_link *l) {
 /** Step 3 in state HELLO: version check, then record the peer and maybe become ESTABLISHED, then the reply rule (unlimited in HELLO). @param l the link @param h the HELLO that arrived */
 static void in_hello(tpp_link *l, const tpp_link_pkt *h) {
     tpp_link_session *s = &l->session;
-    uint32_t low = (uint32_t)(h->versions & 15u); /* the highest is at least the lowest, and this side speaks v1 only */
-    if (low > 1u) { /* agreed = min(1, highest) = 1 is below the larger lowest: no common version */
+    uint32_t low = (uint32_t)(h->versions & 15u);   /* the highest is at least the lowest, and this side speaks v1 only */
+    if (low > 1u) {                                 /* agreed = min(1, highest) = 1 is below the larger lowest: no common version */
         if (s->incompatible_nonce != h->my_nonce) { /* told once, answered once per nonce; the schedule is not touched */
             s->incompatible_nonce = h->my_nonce;
             (void)tpp_link_ev_raise(l, TPP_LINK_EV_INCOMPATIBLE, 0);
@@ -95,7 +95,7 @@ int32_t tpp_link_hello_packet(tpp_link *l, const tpp_link_pkt *h) {
         return TPP_LINK_OK;
     }
     if (has_session(l) && h->my_nonce != s->peer_nonce) { /* step 2: restart test */
-        if (h->echo_nonce != s->my_nonce) { /* 2(b): a stale HELLO, or a peer that has not seen my nonce yet */
+        if (h->echo_nonce != s->my_nonce) {               /* 2(b): a stale HELLO, or a peer that has not seen my nonce yet */
             if (gap_ok(l)) {
                 want_hello(l);
             }
@@ -124,8 +124,7 @@ int32_t tpp_link_hello_stray(tpp_link *l) {
 
 int32_t tpp_link_hello_timer(tpp_link *l) {
     tpp_link_session *s = &l->session;
-    if (s->state != TPP_LINK_STATE_HELLO || (s->flags & TPP_LINK_SF_HELLO_PENDING) != 0u ||
-        !tpp_link_time_due(tpp_link_now(l), s->hello_timer)) {
+    if (s->state != TPP_LINK_STATE_HELLO || (s->flags & TPP_LINK_SF_HELLO_PENDING) != 0u || !tpp_link_time_due(tpp_link_now(l), s->hello_timer)) {
         return TPP_LINK_E_NOT_FOUND;
     }
     want_hello(l); /* the timer stays due until this HELLO is taken, which then starts the next interval */
@@ -134,8 +133,7 @@ int32_t tpp_link_hello_timer(tpp_link *l) {
 
 int32_t tpp_link_session_deadline(const tpp_link *l, uint32_t *when) {
     const tpp_link_session *s = &l->session;
-    if (s->state == TPP_LINK_STATE_HELLO &&
-        ((s->flags & TPP_LINK_SF_HELLO_PENDING) == 0u || !tpp_link_time_due(tpp_link_now(l), s->hello_timer))) {
+    if (s->state == TPP_LINK_STATE_HELLO && ((s->flags & TPP_LINK_SF_HELLO_PENDING) == 0u || !tpp_link_time_due(tpp_link_now(l), s->hello_timer))) {
         *when = s->hello_timer; /* hidden only while a HELLO that the schedule asked for waits (due timer); a reply or stray HELLO leaves it */
         return TPP_LINK_OK;
     }

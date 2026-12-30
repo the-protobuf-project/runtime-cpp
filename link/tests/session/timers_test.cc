@@ -74,8 +74,7 @@ TEST(Deadline, TheClockMayWrapTheLow32Bits) {
 TEST(Events, LossIsRaisedOnceAndTheFirstCauseWins) {
   Rig r;
   r.Establish();
-  while (!r.Take().empty()) {
-  }
+  while (!r.Take().empty()) {}
   EXPECT_EQ(tpp_link_ev_request_loss(r.l(), TPP_LINK_LOST_CLOSE), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_ev_request_loss(r.l(), TPP_LINK_LOST_RETRIES), TPP_LINK_OK);
   r.nonces = {0x31313131U};

@@ -31,7 +31,9 @@ void Traffic(Pair& p) {
 /// The trace events of l with this code.
 std::uint32_t Counted(const Log& l, std::uint32_t code) {
   std::uint32_t n = 0;
-  for (const tpp_link_trace& e : l.ev) n += e.code == code ? 1U : 0U;
+  for (const tpp_link_trace& e : l.ev) {
+    n += e.code == code ? 1U : 0U;
+  }
   return n;
 }
 
@@ -65,7 +67,9 @@ TEST(TraceMask, TheDefaultHasNoPacketAndNoItemEvent) {
   for (const Log* l : {&p.a.log, &p.b.log}) {
     for (const tpp_link_trace& e : l->ev) {
       EXPECT_LT(e.code, static_cast<std::uint32_t>(TPP_LINK_TR_PKT_OUT)) << Log::Line(e);
-      if (e.code != TPP_LINK_TR_SESSION_OPEN) EXPECT_LE(e.kind, 3U) << Log::Line(e);
+      if (e.code != TPP_LINK_TR_SESSION_OPEN) {
+        EXPECT_LE(e.kind, 3U) << Log::Line(e);
+      }
     }
   }
   EXPECT_EQ(Counted(p.a.log, TPP_LINK_TR_START), 1U);  // the call only: the item and the END have none
@@ -124,7 +128,8 @@ TEST(TraceMask, EveryDroppedUnitHasOnePktDropAndOneCounter) {
   const tpp_link_trace& d = p.b.log.ev.back();
   EXPECT_EQ(d.code, static_cast<std::uint32_t>(TPP_LINK_TR_PKT_DROP));
   EXPECT_EQ(d.size, 5U);
-  EXPECT_EQ(after.drop_truncated - before.drop_truncated, 1U);  // aux is the counter's number in the order of the counters: 11 is DROP_TRUNCATED, the fourth after the handler counter
+  EXPECT_EQ(after.drop_truncated - before.drop_truncated,
+            1U);  // aux is the counter's number in the order of the counters: 11 is DROP_TRUNCATED, the fourth after the handler counter
   EXPECT_EQ(d.aux, 11U);
   EXPECT_EQ(after.packets_in - before.packets_in, 1U);  // the counter counts every unit that arrived; a unit that did not parse gives PKT_DROP and no PKT_IN
   EXPECT_EQ(Counted(p.b.log, TPP_LINK_TR_PKT_IN), before.packets_in);

@@ -116,7 +116,8 @@ int32_t tpp_link_sched_next(tpp_link *l, uint8_t *out, uint32_t cap, uint32_t *o
         return TPP_LINK_OK; /* nothing to send */
     }
 #if TPP_LINK_SECURITY
-    if (tpp_link_sec_required(l)) { /* a keyed side seals every packet but a HELLO and the handshake (spec.md section 3.7); a required side never sends another one plain */
+    if (tpp_link_sec_required(
+            l)) { /* a keyed side seals every packet but a HELLO and the handshake (spec.md section 3.7); a required side never sends another one plain */
         rc = tpp_link_sec_out(l, stage, room, &len);
         if (rc == TPP_LINK_E_BAD_STATE) { /* the counter FFFFFFFF, or a failed seal: the session is lost inside this call, with no packet */
             (void)tpp_link_session_lose(l, (uint32_t)TPP_LINK_LOST_SECURITY);

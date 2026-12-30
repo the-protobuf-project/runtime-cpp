@@ -42,8 +42,8 @@ static uint32_t cobs_forward(const uint8_t *in, uint32_t len, uint8_t *out) {
 
 int32_t tpp_link_sched_stream(tpp_link *l, uint8_t *stage, uint32_t len, uint8_t *out, uint32_t *out_len) {
     tpp_link_session *s = &l->session;
-    uint32_t lead = ((s->flags2 & TPP_LINK_SF2_LEAD_ZERO) != 0u ||
-                     tpp_link_time_since(tpp_link_now(l), s->frame_taken, (uint32_t)TPP_LINK_HELLO_GAP_MS)) ? 1u : 0u;
+    uint32_t lead =
+        ((s->flags2 & TPP_LINK_SF2_LEAD_ZERO) != 0u || tpp_link_time_since(tpp_link_now(l), s->frame_taken, (uint32_t)TPP_LINK_HELLO_GAP_MS)) ? 1u : 0u;
     uint32_t e;
     if (lead != 0u) {
         out[0] = 0u;

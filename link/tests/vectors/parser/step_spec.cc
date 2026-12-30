@@ -19,31 +19,42 @@ const Spec kSpecs[] = {
     {"nonce", nullptr, Op::kNonce, Ty::kHex32, Ty::kNone, {kEnd}},
     {"rx", nullptr, Op::kRx, Ty::kBytes, Ty::kNone, {kEnd}},
     {"tx", nullptr, Op::kTx, Ty::kBytes, Ty::kNone, {kEnd}},
-    {"publish", nullptr, Op::kPublish, Ty::kNone, Ty::kName,
+    {"publish",
+     nullptr,
+     Op::kPublish,
+     Ty::kNone,
+     Ty::kName,
      {{"ch", Ty::kDec32, true}, {"id", Ty::kDec32, true}, {"ack", Ty::kBit, true}, {"payload", Ty::kBytes, true}, kEnd}},
-    {"call", nullptr, Op::kCall, Ty::kNone, Ty::kName,
+    {"call",
+     nullptr,
+     Op::kCall,
+     Ty::kNone,
+     Ty::kName,
      {{"ch", Ty::kDec32, true}, {"id", Ty::kDec32, true}, {"deadline", Ty::kDec32, true}, {"payload", Ty::kBytes, true}, kEnd}},
     {"cancel", nullptr, Op::kCancel, Ty::kNone, Ty::kName, {{"call", Ty::kDec32, true}, kEnd}},
-    {"reply", nullptr, Op::kReply, Ty::kNone, Ty::kName,
-     {{"call", Ty::kDec32, true}, {"status", Ty::kDec32, true}, {"payload", Ty::kBytes, true}, kEnd}},
+    {"reply", nullptr, Op::kReply, Ty::kNone, Ty::kName, {{"call", Ty::kDec32, true}, {"status", Ty::kDec32, true}, {"payload", Ty::kBytes, true}, kEnd}},
     {"ping", nullptr, Op::kPing, Ty::kNone, Ty::kName, {kEnd}},
     {"close", nullptr, Op::kClose, Ty::kNone, Ty::kName, {{"reason", Ty::kDec32, true}, kEnd}},
     {"on_message", nullptr, Op::kOnMessage, Ty::kNone, Ty::kName, {kEnd}},
-    {"on_request", nullptr, Op::kOnRequest, Ty::kNone, Ty::kName,
-     {{"status", Ty::kDec32, false}, {"payload", Ty::kBytes, false}, kEnd}},
-    {"got", "message", Op::kGotMessage, Ty::kNone, Ty::kNone,
+    {"on_request", nullptr, Op::kOnRequest, Ty::kNone, Ty::kName, {{"status", Ty::kDec32, false}, {"payload", Ty::kBytes, false}, kEnd}},
+    {"got",
+     "message",
+     Op::kGotMessage,
+     Ty::kNone,
+     Ty::kNone,
      {{"ch", Ty::kDec32, false}, {"id", Ty::kDec32, false}, {"ack", Ty::kBit, false}, {"payload", Ty::kBytes, false}, kEnd}},
-    {"got", "request", Op::kGotRequest, Ty::kNone, Ty::kNone,
-     {{"ch", Ty::kDec32, false}, {"id", Ty::kDec32, false}, {"call", Ty::kDec32, false}, {"deadline", Ty::kDec32, false},
-      {"payload", Ty::kBytes, false}}},
-    {"got", "result", Op::kGotResult, Ty::kNone, Ty::kNone,
-     {{"call", Ty::kDec32, false}, {"status", Ty::kDec32, false}, {"payload", Ty::kBytes, false}, kEnd}},
+    {"got",
+     "request",
+     Op::kGotRequest,
+     Ty::kNone,
+     Ty::kNone,
+     {{"ch", Ty::kDec32, false}, {"id", Ty::kDec32, false}, {"call", Ty::kDec32, false}, {"deadline", Ty::kDec32, false}, {"payload", Ty::kBytes, false}}},
+    {"got", "result", Op::kGotResult, Ty::kNone, Ty::kNone, {{"call", Ty::kDec32, false}, {"status", Ty::kDec32, false}, {"payload", Ty::kBytes, false}, kEnd}},
     {"got", "event", Op::kGotEvent, Ty::kName, Ty::kNone, {{"arg", Ty::kName, false}, {"status", Ty::kDec32, false}, kEnd}},
     {"item", nullptr, Op::kItem, Ty::kNone, Ty::kName, {{"call", Ty::kDec32, true}, {"payload", Ty::kBytes, true}, kEnd}},
     {"end", nullptr, Op::kEnd, Ty::kNone, Ty::kName, {{"call", Ty::kDec32, true}, kEnd}},
     {"ritem", nullptr, Op::kRitem, Ty::kNone, Ty::kName, {{"call", Ty::kDec32, true}, {"payload", Ty::kBytes, true}, kEnd}},
-    {"consume", nullptr, Op::kConsume, Ty::kNone, Ty::kName,
-     {{"side", Ty::kName, true}, {"call", Ty::kDec32, true}, {"n", Ty::kDec32, true}, kEnd}},
+    {"consume", nullptr, Op::kConsume, Ty::kNone, Ty::kName, {{"side", Ty::kName, true}, {"call", Ty::kDec32, true}, {"n", Ty::kDec32, true}, kEnd}},
     {"on_item", nullptr, Op::kOnItem, Ty::kNone, Ty::kName, {kEnd}},
     {"got", "item", Op::kGotItem, Ty::kNone, Ty::kNone, {{"call", Ty::kDec32, false}, {"payload", Ty::kBytes, false}, kEnd}},
     {"got", "ritem", Op::kGotRitem, Ty::kNone, Ty::kNone, {{"call", Ty::kDec32, false}, {"payload", Ty::kBytes, false}, kEnd}},
@@ -65,14 +76,22 @@ bool CheckValue(Ty ty, const std::string& v) {
   std::uint32_t n32 = 0;
   Bytes b;
   switch (ty) {
-    case Ty::kDec32: return ParseDec32(v, &n32);
-    case Ty::kDec64: return ParseDec(v, &n);
-    case Ty::kHex32: return ParseHex32(v, &n32);
-    case Ty::kBytes: return ParseBytes(v, &b);
-    case Ty::kBit: return v == "0" || v == "1";
-    case Ty::kBytesOrError: return v == "ERROR" || ParseBytes(v, &b);
-    case Ty::kName: return !v.empty();
-    case Ty::kNone: return false;
+    case Ty::kDec32:
+      return ParseDec32(v, &n32);
+    case Ty::kDec64:
+      return ParseDec(v, &n);
+    case Ty::kHex32:
+      return ParseHex32(v, &n32);
+    case Ty::kBytes:
+      return ParseBytes(v, &b);
+    case Ty::kBit:
+      return v == "0" || v == "1";
+    case Ty::kBytesOrError:
+      return v == "ERROR" || ParseBytes(v, &b);
+    case Ty::kName:
+      return !v.empty();
+    case Ty::kNone:
+      return false;
   }
   return false;
 }
@@ -80,13 +99,20 @@ bool CheckValue(Ty ty, const std::string& v) {
 /// The kind of value in words, for an error message.
 const char* TyText(Ty ty) {
   switch (ty) {
-    case Ty::kDec32: return "a decimal number up to 4294967295";
-    case Ty::kDec64: return "a decimal number";
-    case Ty::kHex32: return "8 upper-case hex digits";
-    case Ty::kBytes: return "bytes (even number of upper-case hex digits, or -)";
-    case Ty::kBit: return "0 or 1";
-    case Ty::kBytesOrError: return "bytes or ERROR";
-    default: return "a name";
+    case Ty::kDec32:
+      return "a decimal number up to 4294967295";
+    case Ty::kDec64:
+      return "a decimal number";
+    case Ty::kHex32:
+      return "8 upper-case hex digits";
+    case Ty::kBytes:
+      return "bytes (even number of upper-case hex digits, or -)";
+    case Ty::kBit:
+      return "0 or 1";
+    case Ty::kBytesOrError:
+      return "bytes or ERROR";
+    default:
+      return "a name";
   }
 }
 

@@ -18,17 +18,17 @@ extern "C" {
 
 /** A vector file in memory, read line by line. */
 typedef struct vec_file {
-    char *text;         /**< the file, with each line end turned into a zero byte */
-    size_t len, pos;    /**< its length and the place of the next line */
-    unsigned line_no;   /**< the number of the line that vec_next gave last */
+    char *text;       /**< the file, with each line end turned into a zero byte */
+    size_t len, pos;  /**< its length and the place of the next line */
+    unsigned line_no; /**< the number of the line that vec_next gave last */
 } vec_file;
 
 /** One line cut into words. */
 typedef struct vec_line {
-    char *w[VEC_MAX_WORDS];  /**< the words, as zero-terminated strings inside the file */
-    int n;                   /**< how many */
-    int arrow;               /**< the index of the word "->", or n when there is none */
-    unsigned line_no;        /**< the number of the line */
+    char *w[VEC_MAX_WORDS]; /**< the words, as zero-terminated strings inside the file */
+    int n;                  /**< how many */
+    int arrow;              /**< the index of the word "->", or n when there is none */
+    unsigned line_no;       /**< the number of the line */
 } vec_line;
 
 /** Reads the whole file; 0, or -1 when it cannot be read. */

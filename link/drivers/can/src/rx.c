@@ -9,10 +9,15 @@
 #include "tpp/link/codes.h"
 
 /** The states of the receiver. */
-enum { kIdle = 0 /**< no reception under way */, kReceiving = 1 /**< an FF came: consecutive frames are expected */ };
+enum {
+    kIdle = 0 /**< no reception under way */,
+    kReceiving = 1 /**< an FF came: consecutive frames are expected */
+};
 
 int32_t tpp_isotp_rx_init(tpp_isotp_rx *rx, uint8_t *buf, uint32_t cap, uint32_t max_packet, uint8_t bs, uint8_t stmin, tpp_isotp_counters *ctr) {
-    if (rx == NULL || buf == NULL || ctr == NULL || max_packet > TPP_ISOTP_MAX_UNIT - 4u || cap < max_packet + 4u || stmin > 127u) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (rx == NULL || buf == NULL || ctr == NULL || max_packet > TPP_ISOTP_MAX_UNIT - 4u || cap < max_packet + 4u || stmin > 127u) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
     memset(rx, 0, sizeof *rx);
     rx->buf = buf;
     rx->cap = cap;
@@ -30,14 +35,20 @@ void tpp_isotp_rx_abort(tpp_isotp_rx *rx) {
     rx->t_ms = UINT64_MAX;
 }
 
-int tpp_isotp_rx_busy(const tpp_isotp_rx *rx) { return rx->state == kReceiving; }
+int tpp_isotp_rx_busy(const tpp_isotp_rx *rx) {
+    return rx->state == kReceiving;
+}
 
 void tpp_isotp_rx_fc_sent(tpp_isotp_rx *rx, uint64_t now_ms) {
-    if (rx->state == kReceiving) rx->t_ms = now_ms;
+    if (rx->state == kReceiving) {
+        rx->t_ms = now_ms;
+    }
 }
 
 int tpp_isotp_rx_tick(tpp_isotp_rx *rx, uint64_t now_ms) {
-    if (rx->state != kReceiving || rx->t_ms == UINT64_MAX || now_ms - rx->t_ms < TPP_ISOTP_TIMEOUT_MS) return 0;
+    if (rx->state != kReceiving || rx->t_ms == UINT64_MAX || now_ms - rx->t_ms < TPP_ISOTP_TIMEOUT_MS) {
+        return 0;
+    }
     rx->ctr->n_cr++;
     tpp_isotp_rx_abort(rx);
     return 1;
@@ -76,13 +87,19 @@ static uint32_t sf_length(const uint8_t *d, uint32_t len, uint32_t *at) {
 /** The length of the unit of an FF and where its data begins; 0 when the frame is bad (too short, a length an SF would hold, an escape of 4095 or less). @param d the frame's data @param len its bytes @param at receives where the unit's data begins @return the unit's length, or 0 */
 static uint32_t ff_length(const uint8_t *d, uint32_t len, uint32_t *at) {
     uint32_t total;
-    if (len < 8u) return 0;
+    if (len < 8u) {
+        return 0;
+    }
     total = ((uint32_t)(d[0] & 0x0Fu) << 8) | d[1];
     *at = 2u;
     if (total == 0u) {
-        if (len < 6u) return 0;
+        if (len < 6u) {
+            return 0;
+        }
         total = ((uint32_t)d[2] << 24) | ((uint32_t)d[3] << 16) | ((uint32_t)d[4] << 8) | d[5];
-        if (total <= 4095u) return 0;
+        if (total <= 4095u) {
+            return 0;
+        }
         *at = 6u;
     }
     return total <= (len <= 8u ? 7u : len - 2u) ? 0u : total;
@@ -119,12 +136,14 @@ static void take_cf(tpp_isotp_rx *rx, const uint8_t *d, uint32_t len, int room, 
     }
     uint32_t n = len - 1u;
     const uint32_t missing = rx->len - rx->got;
-    if (len > rx->ff_len || (len < rx->ff_len && n < missing)) {  /* longer than the FF, or short and not the last: its bytes are lost for good */
+    if (len > rx->ff_len || (len < rx->ff_len && n < missing)) { /* longer than the FF, or short and not the last: its bytes are lost for good */
         rx->ctr->bad_frame++;
         tpp_isotp_rx_abort(rx);
         return;
     }
-    if (n > missing) n = missing;
+    if (n > missing) {
+        n = missing;
+    }
     memcpy(&rx->buf[rx->got], &d[1], n);
     rx->got += n;
     rx->expect = (uint8_t)((rx->expect + 1u) & 15u);
@@ -134,7 +153,7 @@ static void take_cf(tpp_isotp_rx *rx, const uint8_t *d, uint32_t len, int room, 
         deliver(rx, total, room, out);
     } else if (rx->bs != 0u && --rx->block == 0u) {
         rx->block = rx->bs;
-        rx->t_ms = UINT64_MAX;  /* N_Cr runs again when the port confirms the FC */
+        rx->t_ms = UINT64_MAX; /* N_Cr runs again when the port confirms the FC */
         answer(out, 0, rx->bs, rx->stmin);
     }
 }
@@ -147,14 +166,16 @@ void tpp_isotp_rx_frame(tpp_isotp_rx *rx, uint64_t now_ms, const uint8_t *d, uin
         return;
     }
     type = (uint32_t)d[0] >> 4;
-    if (type == 3u) {  /* an FC needs 3 bytes (a form fault, counted whatever the engine does); the receiver waits for none */
+    if (type == 3u) { /* an FC needs 3 bytes (a form fault, counted whatever the engine does); the receiver waits for none */
         rx->ctr->bad_frame += len < 3u;
         rx->ctr->unexpected += len >= 3u;
         return;
     }
     if (type == 2u) {
         take_cf(rx, d, len, room, out);
-        if (rx->state == kReceiving && rx->t_ms != UINT64_MAX) rx->t_ms = now_ms;
+        if (rx->state == kReceiving && rx->t_ms != UINT64_MAX) {
+            rx->t_ms = now_ms;
+        }
         return;
     }
     l = type == 0u ? sf_length(d, len, &at) : ff_length(d, len, &at);
@@ -170,7 +191,7 @@ void tpp_isotp_rx_frame(tpp_isotp_rx *rx, uint64_t now_ms, const uint8_t *d, uin
         start_reception(rx, d, len, l, at, room, out);
         return;
     }
-    if (!room) {  /* the buffer may hold a unit that is not taken yet: touch nothing */
+    if (!room) { /* the buffer may hold a unit that is not taken yet: touch nothing */
         rx->ctr->rx_full++;
         return;
     }

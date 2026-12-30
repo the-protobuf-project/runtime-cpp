@@ -17,16 +17,23 @@ namespace {
 /// A program that starts on the flash as it is.
 struct Device {
   /// Joins the parts, as the generated base does.
-  Device() { settings.claim_by(claim); }
-  tpp::fw::Store store;                                                                              ///< The store.
+  Device() {
+    settings.claim_by(claim);
+  }
+  tpp::fw::Store store;                                                                                   ///< The store.
   tpp::fw::Button button{tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};  ///< The button.
-  tpp::fw::Claim claim{store, button};                                                               ///< The claim.
-  Settings settings{store, kRows};                                                                   ///< The settings.
+  tpp::fw::Claim claim{store, button};                                                                    ///< The claim.
+  Settings settings{store, kRows};                                                                        ///< The settings.
   /// True when a program here sees nothing of an earlier owner.
-  bool clean() { return settings.value(kKey).size == 0 && settings.number(kLevel) == -5 && settings.number(kSettingClaimHold) == 5000 && claim.hold_ms() == 5000; }
+  bool clean() {
+    return settings.value(kKey).size == 0 && settings.number(kLevel) == -5 && settings.number(kSettingClaimHold) == 5000 && claim.hold_ms() == 5000;
+  }
 };
 /// How the owner got lost.
-enum class Lost : std::uint8_t { Damaged, NeverWritten };
+enum class Lost : std::uint8_t {
+  Damaged,
+  NeverWritten
+};
 constexpr Lost kLosses[] = {Lost::Damaged, Lost::NeverWritten};
 
 /// A flash with the secrets of an owner and no good owner flag.
@@ -35,19 +42,26 @@ void Orphan(Lost how) {
   ASSERT_TRUE(r.settings.write(kKey, Bytes("hunter2")).ok());
   ASSERT_TRUE(r.settings.write(kLevel, Signed(3)).ok());
   ASSERT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());
-  if (how == Lost::Damaged) ASSERT_TRUE(sim::store_damage(kKeyOwner, 2));
-  else ASSERT_TRUE(r.store.erase(kKeyOwner).ok());
+  if (how == Lost::Damaged) {
+    ASSERT_TRUE(sim::store_damage(kKeyOwner, 2));
+  } else {
+    ASSERT_TRUE(r.store.erase(kKeyOwner).ok());
+  }
   sim::power_loss();
 }
 /// True when nothing of an earlier owner is in the flash.
-bool FlashClean() { return !sim::store_has(kKeySettings) && !sim::store_has(kKeyClaimHold); }
+bool FlashClean() {
+  return !sim::store_has(kKeySettings) && !sim::store_has(kKeyClaimHold);
+}
 /// What must hold on a device after a claim that ended with got, with the store working: a kept owner has a clean flash, any other device uses nothing and keeps nothing.
 void Holds(Device& d, ClaimResult got) {
   EXPECT_TRUE(d.clean());
   EXPECT_NE(got, ClaimResult::Already);
   EXPECT_EQ(d.claim.claimed(), got != ClaimResult::NotClean);
   EXPECT_EQ(d.claim.kept(), got == ClaimResult::Claimed);
-  if (got == ClaimResult::Claimed) EXPECT_TRUE(FlashClean() && sim::store_has(kKeyOwner));
+  if (got == ClaimResult::Claimed) {
+    EXPECT_TRUE(FlashClean() && sim::store_has(kKeyOwner));
+  }
   EXPECT_EQ(d.settings.write(kName, Bytes("mine")).ok(), got == ClaimResult::Claimed);
   EXPECT_EQ(d.settings.value(kKey).size, 0);
 }
@@ -56,8 +70,12 @@ void Next(bool owned) {
   sim::warm_restart();
   Device d;
   EXPECT_TRUE(d.clean());
-  if (owned) EXPECT_TRUE(d.claim.claimed());
-  if (!d.claim.claimed()) EXPECT_EQ(d.claim.claim(), ClaimResult::Claimed);
+  if (owned) {
+    EXPECT_TRUE(d.claim.claimed());
+  }
+  if (!d.claim.claimed()) {
+    EXPECT_EQ(d.claim.claim(), ClaimResult::Claimed);
+  }
   EXPECT_TRUE(d.clean());
   EXPECT_TRUE(d.settings.write(kKey, Bytes("mine")).ok());
 }

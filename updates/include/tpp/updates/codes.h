@@ -48,17 +48,17 @@ extern "C" {
 
 /** The states of an attempt (UpdateState). 2 to 10 are the ones a record can hold. */
 typedef enum tpp_updates_state {
-    TPP_UPDATES_STATE_UNSPECIFIED = 0,  /**< never sent */
-    TPP_UPDATES_STATE_IDLE = 1,         /**< no active attempt; derived, never stored */
-    TPP_UPDATES_STATE_OFFERED = 2,      /**< an offer was accepted; no byte received */
-    TPP_UPDATES_STATE_DOWNLOADING = 3,  /**< receiving the image */
-    TPP_UPDATES_STATE_VERIFYING = 4,    /**< all bytes are in the slot; the digest is being checked */
-    TPP_UPDATES_STATE_READY = 5,        /**< the digest matched; nothing boots from the slot yet */
-    TPP_UPDATES_STATE_SWITCHING = 6,    /**< the slot is being marked for one trial boot, then the device restarts */
-    TPP_UPDATES_STATE_TRIAL = 7,        /**< the new image runs once and is not yet confirmed */
-    TPP_UPDATES_STATE_CONFIRMED = 8,    /**< end: the new image is permanent */
-    TPP_UPDATES_STATE_ROLLED_BACK = 9,  /**< end: the old image runs again */
-    TPP_UPDATES_STATE_FAILED = 10       /**< end: the attempt ended before the switch, or the switch did not happen */
+    TPP_UPDATES_STATE_UNSPECIFIED = 0, /**< never sent */
+    TPP_UPDATES_STATE_IDLE = 1,        /**< no active attempt; derived, never stored */
+    TPP_UPDATES_STATE_OFFERED = 2,     /**< an offer was accepted; no byte received */
+    TPP_UPDATES_STATE_DOWNLOADING = 3, /**< receiving the image */
+    TPP_UPDATES_STATE_VERIFYING = 4,   /**< all bytes are in the slot; the digest is being checked */
+    TPP_UPDATES_STATE_READY = 5,       /**< the digest matched; nothing boots from the slot yet */
+    TPP_UPDATES_STATE_SWITCHING = 6,   /**< the slot is being marked for one trial boot, then the device restarts */
+    TPP_UPDATES_STATE_TRIAL = 7,       /**< the new image runs once and is not yet confirmed */
+    TPP_UPDATES_STATE_CONFIRMED = 8,   /**< end: the new image is permanent */
+    TPP_UPDATES_STATE_ROLLED_BACK = 9, /**< end: the old image runs again */
+    TPP_UPDATES_STATE_FAILED = 10      /**< end: the attempt ended before the switch, or the switch did not happen */
 } tpp_updates_state;
 
 /** The reasons of a refusal, a failure and a rollback (UpdateReason). */
@@ -100,10 +100,10 @@ typedef enum tpp_updates_reason {
 
 /** The answer to an offer or an apply (Decision). */
 typedef enum tpp_updates_decision {
-    TPP_UPDATES_DECISION_UNSPECIFIED = 0,       /**< never sent */
-    TPP_UPDATES_DECISION_ACCEPTED = 1,          /**< taken now */
-    TPP_UPDATES_DECISION_ALREADY_ACCEPTED = 2,  /**< the same attempt and manifest were taken before */
-    TPP_UPDATES_DECISION_REFUSED = 3            /**< a policy refusal; the reason says which */
+    TPP_UPDATES_DECISION_UNSPECIFIED = 0,      /**< never sent */
+    TPP_UPDATES_DECISION_ACCEPTED = 1,         /**< taken now */
+    TPP_UPDATES_DECISION_ALREADY_ACCEPTED = 2, /**< the same attempt and manifest were taken before */
+    TPP_UPDATES_DECISION_REFUSED = 3           /**< a policy refusal; the reason says which */
 } tpp_updates_decision;
 
 #ifdef __cplusplus

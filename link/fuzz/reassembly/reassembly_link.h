@@ -18,22 +18,27 @@
 namespace tpp_fuzz {
 
 /** The bindings of the target: the transport facts, and so the framing. */
-enum class Binding { kPlainReliable, kPlainLossy, kCrc, kStream };
+enum class Binding {
+  kPlainReliable,
+  kPlainLossy,
+  kCrc,
+  kStream
+};
 
 /** What the first bytes of an input choose. */
 struct Params {
-  Binding binding = Binding::kPlainReliable;  /**< BLE like; BLE without RELIABLE; datagrams with the CRC trailer; stream (COBS and CRC) */
-  std::uint32_t mtu = 20;                     /**< 20, 64 or 244 (24 at least with the CRC trailer) */
-  std::uint32_t own_window = 4, reassembly_ms = 0;  /**< own frag_window and reassembly timeout (0 = default) */
-  std::uint32_t peer_window = 4, peer_message = 256;  /**< the peer's HELLO: frag_window and max_message */
-  bool peer_reliable = true, dirty = false;   /**< the peer's RELIABLE bit; the state block starts as 0xCD bytes, not zero */
-  std::uint32_t handler = 0;                  /**< selects the results of the handlers */
-  std::uint64_t start = 1000;                 /**< the clock at the start */
+  Binding binding = Binding::kPlainReliable;         /**< BLE like; BLE without RELIABLE; datagrams with the CRC trailer; stream (COBS and CRC) */
+  std::uint32_t mtu = 20;                            /**< 20, 64 or 244 (24 at least with the CRC trailer) */
+  std::uint32_t own_window = 4, reassembly_ms = 0;   /**< own frag_window and reassembly timeout (0 = default) */
+  std::uint32_t peer_window = 4, peer_message = 256; /**< the peer's HELLO: frag_window and max_message */
+  bool peer_reliable = true, dirty = false;          /**< the peer's RELIABLE bit; the state block starts as 0xCD bytes, not zero */
+  std::uint32_t handler = 0;                         /**< selects the results of the handlers */
+  std::uint64_t start = 1000;                        /**< the clock at the start */
 };
 
 /** What one drain of poll_send found. */
 struct DrainInfo {
-  unsigned units = 0, hellos = 0, acks = 0, data = 0;  /**< units by type */
+  unsigned units = 0, hellos = 0, acks = 0, data = 0; /**< units by type */
 };
 
 /** The link, its memory, the clock, the peer's nonce and the checks. */
@@ -49,9 +54,13 @@ class Harness {
   Harness& operator=(const Harness&) = delete;
 
   /** True when the link was initialised. */
-  bool ok() const { return link_ != nullptr; }
+  bool ok() const {
+    return link_ != nullptr;
+  }
   /** The session state. */
-  unsigned State() const { return tpp_link_get_state(link_); }
+  unsigned State() const {
+    return tpp_link_get_state(link_);
+  }
   /** Gives the link one packet of the peer, wrapped for the binding, with the model told what it is; then drains. one_packet checks the reply rule. */
   DrainInfo Send(const Bytes& packet, unsigned chunk, const Context& context, bool one_packet);
   /** Gives the link wire bytes as they are (a stream in chunks), then drains. */
@@ -72,7 +81,9 @@ class Harness {
   DrainInfo Drain();
 
   /** The counters as they were at the last check (the two header words first), for the report at exit. */
-  const std::uint32_t* Counters() const { return counters_; }
+  const std::uint32_t* Counters() const {
+    return counters_;
+  }
 
   /** The model of what the peer sent and what was delivered. */
   Model model;

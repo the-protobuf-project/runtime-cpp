@@ -29,7 +29,7 @@
 _Static_assert(sizeof(tpp_nimble_state) <= TPP_BT_PORT_BYTES, "the state of the NimBLE port fits a tpp_bt_port");
 _Static_assert(_Alignof(tpp_nimble_state) <= _Alignof(tpp_bt_port), "and is aligned by it");
 
-static tpp_nimble_state *g_state; ///< the singleton: the port of this stack
+static tpp_nimble_state *g_state;  ///< the singleton: the port of this stack
 
 /** The NimBLE state, in the bytes of the port. @param port the port @return its state */
 static tpp_nimble_state *state_of(tpp_bt_port *port) {
@@ -89,7 +89,7 @@ int32_t tpp_bt_port_register(tpp_bt_port *port, uint32_t encrypted) {
     s->error = 0;
     s->phase = TPP_NIMBLE_PHASE_RECORDED; /* connect: the table is added by start, after nimble_port_init */
     int rc = 0;
-    if (tpp_nimble_host_exists()) {       /* use: the application's stack, before its host task runs */
+    if (tpp_nimble_host_exists()) { /* use: the application's stack, before its host task runs */
         rc = tpp_nimble_add_services(encrypted != 0u);
         if (rc == 0) {
             s->phase = TPP_NIMBLE_PHASE_ADDED;
@@ -107,7 +107,7 @@ int32_t tpp_bt_port_register(tpp_bt_port *port, uint32_t encrypted) {
 
 void tpp_nimble_post_mtu(tpp_nimble_state *s) {
     const uint16_t mtu = ble_att_mtu(s->conn);
-    if (mtu != 0u) {   /* 0: no connection, or the exchange has not ended and the event will say */
+    if (mtu != 0u) { /* 0: no connection, or the exchange has not ended and the event will say */
         (void)tpp_nimble_post(s, TPP_BT_MTU, s->gen, mtu, NULL, 0u);
     }
 }

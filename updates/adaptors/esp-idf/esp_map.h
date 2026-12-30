@@ -13,16 +13,23 @@
 /** The result of a call of ESP-IDF as a result of the core. @param err the esp_err_t @return the result of the core (IO for a code with no match) */
 static inline int32_t tpp_updates_esp_map(esp_err_t err) {
     switch (err) {
-    case ESP_OK: return TPP_UPDATES_OK;
-    case ESP_ERR_INVALID_ARG: return TPP_UPDATES_E_INVALID_ARGUMENT;
-    case ESP_ERR_NOT_FOUND: return TPP_UPDATES_E_NOT_FOUND;
-    case ESP_ERR_NO_MEM: return TPP_UPDATES_E_NO_SPACE;
-    case ESP_ERR_OTA_VALIDATE_FAILED: return TPP_UPDATES_E_REJECTED;
-    case ESP_ERR_OTA_ROLLBACK_INVALID_STATE:
-    case ESP_ERR_OTA_ROLLBACK_FAILED:
-    case ESP_ERR_OTA_PARTITION_CONFLICT:
-    case ESP_ERR_OTA_ALREADY_IN_PROGRESS: return TPP_UPDATES_E_BAD_STATE;
-    default: return TPP_UPDATES_E_IO;
+        case ESP_OK:
+            return TPP_UPDATES_OK;
+        case ESP_ERR_INVALID_ARG:
+            return TPP_UPDATES_E_INVALID_ARGUMENT;
+        case ESP_ERR_NOT_FOUND:
+            return TPP_UPDATES_E_NOT_FOUND;
+        case ESP_ERR_NO_MEM:
+            return TPP_UPDATES_E_NO_SPACE;
+        case ESP_ERR_OTA_VALIDATE_FAILED:
+            return TPP_UPDATES_E_REJECTED;
+        case ESP_ERR_OTA_ROLLBACK_INVALID_STATE:
+        case ESP_ERR_OTA_ROLLBACK_FAILED:
+        case ESP_ERR_OTA_PARTITION_CONFLICT:
+        case ESP_ERR_OTA_ALREADY_IN_PROGRESS:
+            return TPP_UPDATES_E_BAD_STATE;
+        default:
+            return TPP_UPDATES_E_IO;
     }
 }
 

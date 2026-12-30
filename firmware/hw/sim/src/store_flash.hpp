@@ -19,10 +19,10 @@ enum class Slot : std::uint8_t {
 
 /// One place in the flash.
 struct Place {
-  Slot state = Slot::Free;                          ///< Free, being written, or committed.
-  std::uint32_t key = 0;                            ///< The key.
-  std::uint32_t len = 0;                            ///< The size of the value.
-  std::uint32_t order = 0;                          ///< The higher of two committed places of one key is the value.
+  Slot state = Slot::Free;                           ///< Free, being written, or committed.
+  std::uint32_t key = 0;                             ///< The key.
+  std::uint32_t len = 0;                             ///< The size of the value.
+  std::uint32_t order = 0;                           ///< The higher of two committed places of one key is the value.
   unsigned char bytes[TPP_HW_STORE_VALUE_MAX] = {};  ///< The value.
 };
 
@@ -31,11 +31,11 @@ constexpr std::uint32_t kPiece = 16;          ///< Bytes written in one step.
 
 /// The flash and the faults a test set, constant-initialised.
 struct Flash {
-  Place place[kStoreValues + 1];     ///< The places.
-  std::uint32_t order = 0;           ///< The last order given.
-  std::uint32_t left = kNever;       ///< Steps until the power goes.
-  bool dead = false;                 ///< The power went.
-  std::uint32_t steps = 0;           ///< Steps done.
+  Place place[kStoreValues + 1];      ///< The places.
+  std::uint32_t order = 0;            ///< The last order given.
+  std::uint32_t left = kNever;        ///< Steps until the power goes.
+  bool dead = false;                  ///< The power went.
+  std::uint32_t steps = 0;            ///< Steps done.
   std::int32_t refuse = TPP_LINK_OK;  ///< What every function answers.
   std::uint32_t good_calls = kNever;  ///< Calls until one fails.
   std::uint32_t bad_calls = 0;        ///< Calls that fail then.
@@ -51,7 +51,9 @@ inline bool step() {
     g_flash.dead = true;
     return false;
   }
-  if (g_flash.left != kNever) --g_flash.left;
+  if (g_flash.left != kNever) {
+    --g_flash.left;
+  }
   ++g_flash.steps;
   return true;
 }
@@ -60,7 +62,9 @@ inline bool step() {
 inline Place* value_of(std::uint32_t key) {
   Place* best = nullptr;
   for (Place& p : g_flash.place) {
-    if (p.state == Slot::Valid && p.key == key && (best == nullptr || p.order > best->order)) best = &p;
+    if (p.state == Slot::Valid && p.key == key && (best == nullptr || p.order > best->order)) {
+      best = &p;
+    }
   }
   return best;
 }
@@ -68,8 +72,12 @@ inline Place* value_of(std::uint32_t key) {
 /// Frees what an earlier power loss left behind: half-written places and old values of a key that has a newer one. False when the power goes. @return true when it is tidy
 inline bool tidy() {
   for (Place& p : g_flash.place) {
-    if (p.state == Slot::Free || (p.state == Slot::Valid && value_of(p.key) == &p)) continue;
-    if (!step()) return false;
+    if (p.state == Slot::Free || (p.state == Slot::Valid && value_of(p.key) == &p)) {
+      continue;
+    }
+    if (!step()) {
+      return false;
+    }
     p.state = Slot::Free;
   }
   return true;
@@ -77,26 +85,36 @@ inline bool tidy() {
 
 /// The room that a new value of key must leave: that of the library's values that are not there yet, when key is an application's. @param key the key @return how many places must stay free
 inline std::size_t room_for_library(std::uint32_t key) {
-  if (key < TPP_HW_STORE_APP_KEY || !g_flash.keep_room) return 0;
+  if (key < TPP_HW_STORE_APP_KEY || !g_flash.keep_room) {
+    return 0;
+  }
   std::size_t missing = TPP_HW_STORE_LIBRARY_VALUES;
-  for (std::uint32_t k = 1; k < TPP_HW_STORE_APP_KEY && missing > 0; ++k) missing -= value_of(k) != nullptr ? 1u : 0u;
+  for (std::uint32_t k = 1; k < TPP_HW_STORE_APP_KEY && missing > 0; ++k) {
+    missing -= value_of(k) != nullptr ? 1u : 0u;
+  }
   return missing;
 }
 
 /// The answer that comes before any work: a refusal the test set, a dead chip, or a bad key. @param key the key @return TPP_LINK_OK, or the answer
 inline std::int32_t check(std::uint32_t key) {
-  if (key == 0 || key > TPP_HW_STORE_KEY_MAX) return TPP_LINK_E_INVALID_ARGUMENT;
+  if (key == 0 || key > TPP_HW_STORE_KEY_MAX) {
+    return TPP_LINK_E_INVALID_ARGUMENT;
+  }
   return g_flash.dead ? TPP_LINK_E_IO : g_flash.refuse;
 }
 
 /// Does work, one call of the store, unless it is a call that a test lets fail. @param work the work @return what work gives, or TPP_LINK_E_IO
-template <class F>
-std::int32_t call(const F& work) {
+template <class F> std::int32_t call(const F& work) {
   const bool fails = g_flash.good_calls == 0;
-  if (fails) g_flash.good_calls = --g_flash.bad_calls == 0 ? kNever : 0;
-  else if (g_flash.good_calls != kNever) --g_flash.good_calls;
+  if (fails) {
+    g_flash.good_calls = --g_flash.bad_calls == 0 ? kNever : 0;
+  } else if (g_flash.good_calls != kNever) {
+    --g_flash.good_calls;
+  }
   g_flash.failed = g_flash.failed || fails;
-  if (fails && !g_flash.fail_done) return TPP_LINK_E_IO;
+  if (fails && !g_flash.fail_done) {
+    return TPP_LINK_E_IO;
+  }
   const std::int32_t rc = work();
   return fails ? TPP_LINK_E_IO : rc;
 }

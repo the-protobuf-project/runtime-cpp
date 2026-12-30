@@ -14,7 +14,9 @@ namespace {
 // 20 payload bytes 00..13: at 20-byte packets the first fragment holds 14 (3 + offset + total_len + header 1 = 6 bytes), the second 6.
 Bytes Twenty() {
   Bytes b;
-  for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);
+  for (std::uint8_t i = 0; i < 20; ++i) {
+    b.push_back(i);
+  }
   return b;
 }
 
@@ -63,7 +65,7 @@ TEST(Send, BestEffortMessagesUseTheirOwnSeqsAndFreeTheirSlotWithTheLastPacket) {
   EXPECT_EQ(r.Publish(1, 32, Bytes{0x01}, false), TPP_LINK_OK);
   EXPECT_EQ(r.Publish(1, 32, Bytes{0x02}, false), TPP_LINK_OK);
   EXPECT_EQ(r.Publish(1, 32, Bytes{0x03}, false), TPP_LINK_E_WOULD_BLOCK);  // both transmit slots are held
-  EXPECT_EQ(r.Tx(), "1010002001");  // the oldest first
+  EXPECT_EQ(r.Tx(), "1010002001");                                          // the oldest first
   EXPECT_EQ(r.Tx(), "1010012002");
   EXPECT_EQ(r.Events(TPP_LINK_EV_CAN_SEND), 1U);
   EXPECT_EQ(r.Tx(), "-");
@@ -76,8 +78,14 @@ TEST(Send, AMessageThatDoesNotFitIsCutIntoFragments) {
   Rig r;
   r.Open();
   EXPECT_EQ(r.Publish(1, 32, Twenty(), true), TPP_LINK_OK);
-  EXPECT_EQ(r.Tx(), "13100000" "14" "20" "000102030405060708090A0B0C0D");
-  EXPECT_EQ(r.Tx(), "1310000E" "0E0F10111213");
+  EXPECT_EQ(r.Tx(),
+            "13100000"
+            "14"
+            "20"
+            "000102030405060708090A0B0C0D");
+  EXPECT_EQ(r.Tx(),
+            "1310000E"
+            "0E0F10111213");
   EXPECT_EQ(r.Tx(), "-");
   EXPECT_EQ(r.Publish(1, 32, Bytes{0x01}, true), TPP_LINK_E_WOULD_BLOCK);
   (void)r.Rx("201000");
@@ -93,10 +101,16 @@ TEST(Send, TheWindowHoldsBackFragmentsUntilAProgressAck) {
   Rig r(c);
   r.Open();
   (void)r.Publish(1, 32, Twenty(), true);
-  EXPECT_EQ(r.Tx(), "13100000" "14" "20" "000102030405060708090A0B0C0D");
+  EXPECT_EQ(r.Tx(),
+            "13100000"
+            "14"
+            "20"
+            "000102030405060708090A0B0C0D");
   EXPECT_EQ(r.Tx(), "-");  // W = 1: one fragment outstanding
   (void)r.Rx("2110000E");  // progress ACK, offset 14
-  EXPECT_EQ(r.Tx(), "1310000E" "0E0F10111213");
+  EXPECT_EQ(r.Tx(),
+            "1310000E"
+            "0E0F10111213");
   EXPECT_EQ(r.Tx(), "-");
   (void)r.Rx("201000");
   EXPECT_EQ(r.results.size(), 1U);

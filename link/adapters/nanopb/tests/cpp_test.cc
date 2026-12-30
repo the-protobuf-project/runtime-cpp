@@ -27,8 +27,7 @@ TPP_LINK_NANOPB_CODEC_FOR(tpp_adapter_test_Nothing, tpp_adapter_test_Nothing, NO
 TPP_LINK_NANOPB_CODEC_FOR(Replay, acme_thermo_v1_ReplayReadingsRequest, REPLAY_REQUEST_MAX_SIZE);
 TPP_LINK_NANOPB_CODEC_FOR(Publish, acme_thermo_v1_PublishReadingRequest, PUBLISH_MAX_SIZE);
 // A codec with a bound that a message of the proto can exceed, made by hand: Inner is at most 8 bytes, the bound says 3.
-template <>
-struct tpp::link::CodecFor<Inner> : nb::Codec<Inner, tpp_adapter_test_Inner_fields, 3> {};
+template <> struct tpp::link::CodecFor<Inner> : nb::Codec<Inner, tpp_adapter_test_Inner_fields, 3> {};
 
 namespace {
 using tpp::link::CodecFor;
@@ -40,12 +39,26 @@ static_assert(nb::Codec<Sample, tpp_adapter_test_Sample_fields>::kMaxSize == nb:
 // The Sample of tests/vector.txtpb.
 Sample vector_sample() {
   Sample m = tpp_adapter_test_Sample_init_zero;
-  m.id = 300; m.stamp = -2; m.offset = -3; m.ratio = 1.5f;
+  m.id = 300;
+  m.stamp = -2;
+  m.offset = -3;
+  m.ratio = 1.5f;
   std::strcpy(m.name, "thermo");
-  m.data.size = 3; m.data.bytes[0] = 1; m.data.bytes[1] = 2; m.data.bytes[2] = 0xff;
-  m.values_count = 4; m.values[0] = 1; m.values[1] = 2; m.values[2] = 3; m.values[3] = -1;
-  m.has_inner = true; m.inner.delta = -7; m.inner.on = true;
-  m.items_count = 2; m.items[0].delta = 1; m.items[1].on = true;
+  m.data.size = 3;
+  m.data.bytes[0] = 1;
+  m.data.bytes[1] = 2;
+  m.data.bytes[2] = 0xff;
+  m.values_count = 4;
+  m.values[0] = 1;
+  m.values[1] = 2;
+  m.values[2] = 3;
+  m.values[3] = -1;
+  m.has_inner = true;
+  m.inner.delta = -7;
+  m.inner.on = true;
+  m.items_count = 2;
+  m.items[0].delta = 1;
+  m.items[1].on = true;
   m.mode = tpp_adapter_test_Mode_MODE_SLOW;
   return m;
 }
@@ -54,12 +67,17 @@ Sample vector_sample() {
 std::string hex(std::span<const std::byte> b) {
   static const char d[] = "0123456789abcdef";
   std::string s;
-  for (const auto c : b) { s += d[static_cast<unsigned>(c) >> 4]; s += d[static_cast<unsigned>(c) & 15u]; }
+  for (const auto c : b) {
+    s += d[static_cast<unsigned>(c) >> 4];
+    s += d[static_cast<unsigned>(c) & 15u];
+  }
   return s;
 }
 
 /// The bytes of s.
-std::span<const std::byte> bytes(std::string_view s) { return std::as_bytes(std::span{s.data(), s.size()}); }
+std::span<const std::byte> bytes(std::string_view s) {
+  return std::as_bytes(std::span{s.data(), s.size()});
+}
 
 TEST(NanopbCodec, RoundTripEqualsNanopbAloneAndProtoc) {
   const Sample m = vector_sample();
@@ -101,26 +119,35 @@ TEST(NanopbCodec, EncodeStopsAtTheBound) {
   r.count = 1000000;  // outside 1..60: four bytes against the bound 2
   out.fill(std::byte{0xa5});
   EXPECT_EQ(CodecFor<Replay>::encode(r, out).status(), Status::BufferTooSmall);
-  for (std::size_t i = REPLAY_REQUEST_MAX_SIZE; i < out.size(); i++) EXPECT_EQ(out[i], std::byte{0xa5});
+  for (std::size_t i = REPLAY_REQUEST_MAX_SIZE; i < out.size(); i++) {
+    EXPECT_EQ(out[i], std::byte{0xa5});
+  }
   Inner in = tpp_adapter_test_Inner_init_zero;
-  in.delta = 1000; in.on = true;
+  in.delta = 1000;
+  in.on = true;
   out.fill(std::byte{0xa5});
   EXPECT_EQ(CodecFor<Inner>::encode(in, out).status(), Status::BufferTooSmall);
-  for (std::size_t i = 3; i < out.size(); i++) EXPECT_EQ(out[i], std::byte{0xa5});
+  for (std::size_t i = 3; i < out.size(); i++) {
+    EXPECT_EQ(out[i], std::byte{0xa5});
+  }
 }
 
 TEST(NanopbCodec, BadBytesAreInvalidArgument) {
   using namespace std::string_view_literals;
   const std::string_view bad[] = {
-      "\x08\x80"sv,                                   // a cut varint
-      "\x2a\x05" "ab"sv,                               // a length past the end
-      "\x2a\x14" "aaaaaaaaaaaaaaaaaaaa"sv,            // a string above its array
-      "\x32\x09\x01\x02\x03\x04\x05\x06\x07\x08\x09"sv,  // bytes above their array
-      "\x3a\x06\x01\x02\x03\x04\x05\x06"sv,          // six values for five
+      "\x08\x80"sv,  // a cut varint
+      "\x2a\x05"
+      "ab"sv,  // a length past the end
+      "\x2a\x14"
+      "aaaaaaaaaaaaaaaaaaaa"sv,                              // a string above its array
+      "\x32\x09\x01\x02\x03\x04\x05\x06\x07\x08\x09"sv,      // bytes above their array
+      "\x3a\x06\x01\x02\x03\x04\x05\x06"sv,                  // six values for five
       "\x4a\x02\x08\x02\x4a\x02\x08\x02\x4a\x02\x08\x02"sv,  // three items for two
-      "\x0a\x00"sv,                                   // the wrong wire type
+      "\x0a\x00"sv,                                          // the wrong wire type
   };
-  for (const auto s : bad) EXPECT_EQ(CodecFor<Sample>::decode(bytes(s)).status(), Status::InvalidArgument) << hex(bytes(s));
+  for (const auto s : bad) {
+    EXPECT_EQ(CodecFor<Sample>::decode(bytes(s)).status(), Status::InvalidArgument) << hex(bytes(s));
+  }
   const auto good = CodecFor<Sample>::decode(bytes("\x78\x05\x08\x07"sv));  // an unknown field is skipped
   ASSERT_TRUE(good.ok());
   EXPECT_EQ(good.value().id, 7u);
@@ -143,7 +170,11 @@ TEST(NanopbCodec, NothingNeedsNoBuffer) {
 
 TEST(NanopbCodec, StarterMessagesRoundTrip) {
   Publish p = acme_thermo_v1_PublishReadingRequest_init_zero;
-  p.has_reading = true; p.reading.centi_celsius = -40; p.reading.has_uptime = true; p.reading.uptime.seconds = 5; p.reading.uptime.nanos = 250000000;
+  p.has_reading = true;
+  p.reading.centi_celsius = -40;
+  p.reading.has_uptime = true;
+  p.reading.uptime.seconds = 5;
+  p.reading.uptime.nanos = 250000000;
   std::array<std::byte, PUBLISH_MAX_SIZE> out{};
   const auto n = CodecFor<Publish>::encode(p, out);
   ASSERT_TRUE(n.ok());

@@ -23,28 +23,29 @@
 
 /** The kinds of device_note. */
 enum {
-    DEVICE_NOTE_PUBLISHED = 1,   /**< a reading went out: a is its number (from 0), b its value */
-    DEVICE_NOTE_CONFIGURED,      /**< ConfigureReporting served: a is the interval asked for in ms, b the one in use (the same: the device never changes a value) */
+    DEVICE_NOTE_PUBLISHED = 1, /**< a reading went out: a is its number (from 0), b its value */
+    /// ConfigureReporting served: a is the interval asked for in ms, b the one in use (the same: the device never changes a value)
+    DEVICE_NOTE_CONFIGURED,
     DEVICE_NOTE_CONFIGURE_REFUSED, /**< ConfigureReporting answered INVALID_ARGUMENT: a is the interval asked for in ms */
-    DEVICE_NOTE_REPLAY_STARTED,  /**< ReplayReadings accepted: a is the count asked for, b the number of readings that will be sent */
-    DEVICE_NOTE_REPLAY_REFUSED,  /**< ReplayReadings answered INVALID_ARGUMENT: a is the count asked for */
-    DEVICE_NOTE_REPLAY_FINISHED, /**< every reading was sent and the call ended with OK: a is the number of readings */
-    DEVICE_NOTE_REPLAY_ENDED     /**< the ended step ran, the call ended without the device: a is the status (TPP_LINK_STATUS_*) */
+    DEVICE_NOTE_REPLAY_STARTED,    /**< ReplayReadings accepted: a is the count asked for, b the number of readings that will be sent */
+    DEVICE_NOTE_REPLAY_REFUSED,    /**< ReplayReadings answered INVALID_ARGUMENT: a is the count asked for */
+    DEVICE_NOTE_REPLAY_FINISHED,   /**< every reading was sent and the call ended with OK: a is the number of readings */
+    DEVICE_NOTE_REPLAY_ENDED       /**< the ended step ran, the call ended without the device: a is the status (TPP_LINK_STATUS_*) */
 };
 
 /** Something the device did, for the application to print or count. */
 typedef struct device_note {
-    uint32_t kind;   /* DEVICE_NOTE_* */
-    int64_t a, b;    /* what the kind says */
+    uint32_t kind; /* DEVICE_NOTE_* */
+    int64_t a, b;  /* what the kind says */
 } device_note;
 
 /** What the platform gives the device. now_ms and temperature are required; the two others may be NULL. user is passed to all four. */
 typedef struct device_config {
     void *user;
-    uint64_t (*now_ms)(void *user);          /* the clock, in milliseconds, never going back */
-    int32_t (*temperature)(void *user);      /* the temperature now, in hundredths of a degree Celsius (see ramp.h) */
-    void (*on_note)(void *user, const device_note *n);                /* what the device does, or NULL */
-    void (*on_event)(void *user, const tpp_link_event *e);            /* the application's own events through the hub, after the service's, or NULL */
+    uint64_t (*now_ms)(void *user);                        /* the clock, in milliseconds, never going back */
+    int32_t (*temperature)(void *user);                    /* the temperature now, in hundredths of a degree Celsius (see ramp.h) */
+    void (*on_note)(void *user, const device_note *n);     /* what the device does, or NULL */
+    void (*on_event)(void *user, const tpp_link_event *e); /* the application's own events through the hub, after the service's, or NULL */
 } device_config;
 
 /** The device: caller storage (static, no heap), zero before device_setup. Its fields are private. */
@@ -53,13 +54,13 @@ typedef struct device {
     thermo_link svc;
     device_config cfg;
     tpp_link_conn *conn;
-    acme_thermo_v1_Reading ring[DEVICE_RING];   /* the reading number n is ring[n % DEVICE_RING] */
-    uint32_t total, interval_ms;                /* readings taken so far, the interval in use */
-    uint64_t started_ms, next_ms;               /* the clock at setup, and when the next reading is due */
-    int unsent;                                 /* the newest reading was not published yet */
+    acme_thermo_v1_Reading ring[DEVICE_RING]; /* the reading number n is ring[n % DEVICE_RING] */
+    uint32_t total, interval_ms;              /* readings taken so far, the interval in use */
+    uint64_t started_ms, next_ms;             /* the clock at setup, and when the next reading is due */
+    int unsent;                               /* the newest reading was not published yet */
     struct {
-        thermo_link_call_ctx cx;                /* the call being served: a handler may copy its context */
-        acme_thermo_v1_Reading items[DEVICE_RING];   /* the readings of the replay, copied when it started, so that the ring may go on */
+        thermo_link_call_ctx cx;                   /* the call being served: a handler may copy its context */
+        acme_thermo_v1_Reading items[DEVICE_RING]; /* the readings of the replay, copied when it started, so that the ring may go on */
         uint32_t at, end;
         int active;
     } replay;

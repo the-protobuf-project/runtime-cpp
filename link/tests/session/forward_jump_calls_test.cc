@@ -41,7 +41,9 @@ TEST(ForwardJump, ACallThatWaitsForItsReply) {
     const bool expired = c.ms >= kCallMs;
     EXPECT_EQ(p.a.results, expired ? std::vector<std::uint32_t>{TPP_LINK_STATUS_DEADLINE_EXCEEDED} : std::vector<std::uint32_t>{});
     EXPECT_EQ(p.b.Events(TPP_LINK_EV_CALL_EXPIRED), expired ? 1U : 0U);
-    if (!expired) EXPECT_EQ(tpp_link_next_deadline(p.a.l()), p.a.now + kCallMs - c.ms) << "the time left of the deadline";
+    if (!expired) {
+      EXPECT_EQ(tpp_link_next_deadline(p.a.l()), p.a.now + kCallMs - c.ms) << "the time left of the deadline";
+    }
     const std::int32_t rc = tpp_link_reply(p.b.l(), p.b.held[0], 0, kItem, 1, p.b.now);
     p.Settle();
     EXPECT_EQ(rc == TPP_LINK_OK, !expired) << "a late reply is refused";

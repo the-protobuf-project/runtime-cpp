@@ -15,7 +15,9 @@ std::uint32_t Eye(std::uint8_t light) {
   const std::uint32_t x = static_cast<std::uint32_t>(light) << 16;
   std::uint32_t root = 0;
   for (std::uint32_t bit = 2048; bit != 0; bit >>= 1) {
-    if ((root + bit) * (root + bit) <= x) root += bit;
+    if ((root + bit) * (root + bit) <= x) {
+      root += bit;
+    }
   }
   return root;
 }
@@ -28,7 +30,9 @@ std::uint8_t MixOne(std::uint8_t from, std::uint8_t to, std::uint32_t way) {
 
 /// The way after t of ms, slow at both ends: 3x^2 - 2x^3. @param t the time so far @param ms the whole time @return the way, of kOne
 std::uint32_t Smooth(std::uint64_t t, std::uint32_t ms) {
-  if (t >= ms) return kOne;
+  if (t >= ms) {
+    return kOne;
+  }
   const std::uint64_t x = t * kOne / ms;
   return static_cast<std::uint32_t>(x * x * (3ull * kOne - 2 * x) / kOne / kOne);
 }
@@ -40,7 +44,9 @@ Colour Mix(Colour from, Colour to, std::uint32_t way) {
   return {MixOne(from.red, to.red, way), MixOne(from.green, to.green, way), MixOne(from.blue, to.blue, way)};
 }
 
-void Fade::to(Colour colour, std::uint32_t ms, std::uint64_t now) { breathe(colour, colour, 0, ms, now); }
+void Fade::to(Colour colour, std::uint32_t ms, std::uint64_t now) {
+  breathe(colour, colour, 0, ms, now);
+}
 
 void Fade::breathe(Colour low, Colour high, std::uint32_t period, std::uint32_t ms, std::uint64_t now) {
   from_ = at(now);
@@ -53,14 +59,20 @@ void Fade::breathe(Colour low, Colour high, std::uint32_t period, std::uint32_t 
 
 Colour Fade::at(std::uint64_t now) const {
   const std::uint64_t t = now > start_ ? now - start_ : 0;
-  if (t < ms_) return Mix(from_, low_, Smooth(t, ms_));
-  if (half_ == 0) return low_;
+  if (t < ms_) {
+    return Mix(from_, low_, Smooth(t, ms_));
+  }
+  if (half_ == 0) {
+    return low_;
+  }
   const std::uint64_t in = (t - ms_) % (2ull * half_);
   return Mix(low_, high_, Smooth(in < half_ ? in : 2ull * half_ - in, half_));
 }
 
 void Glow::begin(Runner& runner) {
-  if (led_.stopped()) fade_.to(led_.colour(), 0, runner.now());  // the library made it safe in the middle of a change: go on from what it shows
+  if (led_.stopped()) {
+    fade_.to(led_.colour(), 0, runner.now());  // the library made it safe in the middle of a change: go on from what it shows
+  }
   led_.renew();
 }
 
@@ -77,16 +89,25 @@ void Glow::breathe(Runner& runner, Colour low, Colour high, std::uint32_t period
 }
 
 void Glow::frame(Runner& runner) {
-  if (alarm_ != 0) (void)runner.cancel(alarm_);  // the one that runs now is gone already
+  if (alarm_ != 0) {
+    (void)runner.cancel(alarm_);  // the one that runs now is gone already
+  }
   alarm_ = 0;
-  if (led_.stopped()) return;  // the library made it safe: it stays so until the application asks for a colour
+  if (led_.stopped()) {
+    return;  // the library made it safe: it stays so until the application asks for a colour
+  }
   const std::uint64_t now = runner.now();
   const Colour colour = fade_.at(now);
   const bool shown = (colour == led_.colour() && led_.status() == TPP_LINK_OK) || led_.show_frame(colour) == TPP_LINK_OK;
-  if (shown && !fade_.moving(now)) return;
+  if (shown && !fade_.moving(now)) {
+    return;
+  }
   const auto next = runner.once(now + (shown ? kFrameMs : kRetryMs), [this, &runner](std::uint64_t) { frame(runner); });
-  if (next.ok()) alarm_ = next.value();
-  else (void)led_.show_frame(fade_.goal());
+  if (next.ok()) {
+    alarm_ = next.value();
+  } else {
+    (void)led_.show_frame(fade_.goal());
+  }
 }
 
 }  // namespace tpp::fw

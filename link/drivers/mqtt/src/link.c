@@ -22,16 +22,22 @@ static int32_t send_unit(void *user, const uint8_t *unit, uint32_t len) {
     tpp_link_mqtt_net *net = l->net;
     const tpp_mqtt_ops *p;
     uint32_t id = 0u;
-    if (net == NULL) return TPP_LINK_E_BAD_STATE;
+    if (net == NULL) {
+        return TPP_LINK_E_BAD_STATE;
+    }
     tpp_link_mqtt_net_pass(net);
     if (l->up == 0u || l->stale != 0u) { /* a unit of a connection that ended is never sent: the pump holds it, and this answer discards it */
         l->stale = l->refused = 0u;
         net->stats.discarded++;
         return TPP_LINK_OK;
     }
-    if (len == 0u || len > l->unit) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (len == 0u || len > l->unit) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
     l->refused = 1u;
-    if (net->n_out >= net->n_limit) return TPP_LINK_E_WOULD_BLOCK; /* the send waits for a free place: it neither skips the unit nor sends it out of turn */
+    if (net->n_out >= net->n_limit) {
+        return TPP_LINK_E_WOULD_BLOCK; /* the send waits for a free place: it neither skips the unit nor sends it out of turn */
+    }
     p = net->port;
     const int32_t rc = p->publish(p->user, l->topic, l->topic_len, unit, len, &id);
     if (rc == TPP_LINK_OK) {
@@ -46,7 +52,9 @@ static int32_t send_unit(void *user, const uint8_t *unit, uint32_t len) {
 static int32_t receive_unit(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_link_mqtt_link *l = link_of(user);
     *len = 0u;
-    if (l->net == NULL) return TPP_LINK_OK;
+    if (l->net == NULL) {
+        return TPP_LINK_OK;
+    }
     tpp_link_mqtt_net_pass(l->net);
     return tpp_link_mqtt_take(l->net, l, buf, cap, len);
 }
@@ -54,7 +62,9 @@ static int32_t receive_unit(void *user, uint8_t *buf, uint32_t cap, uint32_t *le
 /** Conn events: lets the client read and write, then reports a DOWN or an UP that is due; 1 with *ev filled, 0 when there is none. @param slot the conn's slot @param ev receives the event @return 1 for an event, else 0 */
 static int32_t events(void *slot, tpp_link_conn_event *ev) {
     tpp_link_mqtt_link *l = link_of(slot);
-    if (l->net == NULL) return 0;
+    if (l->net == NULL) {
+        return 0;
+    }
     tpp_link_mqtt_net_pass(l->net);
     if (l->down_event != 0u) {
         l->down_event = 0u;
@@ -73,9 +83,15 @@ static int32_t events(void *slot, tpp_link_conn_event *ev) {
 
 int32_t tpp_link_mqtt_net_wait(tpp_link_mqtt_net *net, uint64_t until_ms) {
     const tpp_mqtt_ops *p = net->port;
-    if (tpp_link_mqtt_pending(net) != 0) return TPP_LINK_OK; /* a unit in hand, or an UP or a DOWN to report: the next step takes it, nothing is to be waited for (api.md section 7.1) */
-    if (net->state == TPP_MQTT_NET_IDLE) until_ms = 0u; /* an attempt is due now */
-    if (net->state == TPP_MQTT_NET_WAIT && net->retry_at_ms < until_ms) until_ms = net->retry_at_ms;
+    if (tpp_link_mqtt_pending(net) != 0) {
+        return TPP_LINK_OK; /* a unit in hand, or an UP or a DOWN to report: the next step takes it, nothing is to be waited for (api.md section 7.1) */
+    }
+    if (net->state == TPP_MQTT_NET_IDLE) {
+        until_ms = 0u; /* an attempt is due now */
+    }
+    if (net->state == TPP_MQTT_NET_WAIT && net->retry_at_ms < until_ms) {
+        until_ms = net->retry_at_ms;
+    }
     return p->wait(p->user, until_ms);
 }
 
@@ -88,7 +104,9 @@ static int32_t wait_hook(void *slot, uint64_t until_ms) {
 /** Conn wake: wakes a wait from another task, when the MQTT port can. @param slot the conn's slot @return the port's result, or UNSUPPORTED */
 static int32_t wake_hook(void *slot) {
     tpp_link_mqtt_net *net = link_of(slot)->net;
-    if (net == NULL || net->port->wake == NULL) return TPP_LINK_E_UNSUPPORTED;
+    if (net == NULL || net->port->wake == NULL) {
+        return TPP_LINK_E_UNSUPPORTED;
+    }
     return net->port->wake(net->port->user);
 }
 

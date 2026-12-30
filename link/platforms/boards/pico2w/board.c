@@ -34,9 +34,9 @@ const tpp_board_uart tpp_board_uarts[] = {
 
 const uint32_t tpp_board_uart_count = 0u
 #if TPP_PICO2W_UART0
-    + 1u
+                                      + 1u
 #endif
 #if TPP_PICO2W_UART1
-    + 1u
+                                      + 1u
 #endif
     ;

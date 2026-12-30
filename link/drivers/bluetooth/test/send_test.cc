@@ -9,9 +9,9 @@
 
 namespace {
 
+using btfake::Bytes;
 using bttest::Rig;
 using bttest::Unit;
-using btfake::Bytes;
 
 /// The tests of sending, with a helper that brings a rig up.
 class Send : public bttest::BtTest {

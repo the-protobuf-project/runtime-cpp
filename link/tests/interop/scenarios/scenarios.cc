@@ -44,13 +44,17 @@ const std::vector<Scenario>& AllScenarios() {
 int RunScenarios(const RunOptions& o) {
   int failed = 0, run = 0;
   for (const Scenario& sc : AllScenarios()) {
-    if (o.scenario == "all" ? sc.closed : o.scenario != sc.name) continue;  // the scenarios of peers that must not open run by name only
+    if (o.scenario == "all" ? sc.closed : o.scenario != sc.name) {
+      continue;  // the scenarios of peers that must not open run by name only
+    }
     for (int caller = 0; caller < 2; ++caller) {
       ++run;
       failed += RunOne(o, sc, caller) ? 0 : 1;
     }
   }
-  if (run == 0) std::printf("no scenario called '%s'\n", o.scenario.c_str()), failed = 1;
+  if (run == 0) {
+    std::printf("no scenario called '%s'\n", o.scenario.c_str()), failed = 1;
+  }
   std::printf("%d scenario runs, %d failed\n", run, failed);
   return failed;
 }

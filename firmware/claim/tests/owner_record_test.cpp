@@ -14,7 +14,9 @@ namespace fv = fwtest::v1;
 
 namespace {
 /// Presses (the button is to ground) or releases the button.
-void Press(bool down) { ASSERT_TRUE(sim::set_input(fv::kButtonPin, down ? 0 : 1)); }
+void Press(bool down) {
+  ASSERT_TRUE(sim::set_input(fv::kButtonPin, down ? 0 : 1));
+}
 /// A flash with an owner, settings and a hold time of 2 s; the device is off.
 void Owned() {
   sim::reset();
@@ -31,13 +33,19 @@ void Foreign() {
   Owned();
   std::byte raw[8]{std::byte{2}, std::byte{0x55}, std::byte{0x66}, std::byte{0x77}};
   const std::uint32_t crc = tpp::fw::Crc32({raw, 4});
-  for (int i = 0; i < 4; ++i) raw[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  for (int i = 0; i < 4; ++i) {
+    raw[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  }
   ASSERT_EQ(tpp_hw_store_put(kKeyOwner, raw, sizeof raw), TPP_LINK_OK);
 }
 /// True when everything of the owner is in the flash.
-bool Whole() { return sim::store_has(kKeyOwner) && sim::store_has(kKeySettings) && sim::store_has(kKeyClaimHold); }
+bool Whole() {
+  return sim::store_has(kKeyOwner) && sim::store_has(kKeySettings) && sim::store_has(kKeyClaimHold);
+}
 /// True when nothing of an owner is there.
-bool Empty() { return !sim::store_has(kKeyOwner) && !sim::store_has(kKeySettings) && !sim::store_has(kKeyClaimHold); }
+bool Empty() {
+  return !sim::store_has(kKeyOwner) && !sim::store_has(kKeySettings) && !sim::store_has(kKeyClaimHold);
+}
 
 TEST(OwnerUnread, IsReadAgainAfterFiveSecondsAndTheDeviceGoesOnAsOwned) {
   for (std::uint32_t times = 1; times <= 3; ++times) {
@@ -177,10 +185,14 @@ TEST(OwnerNewer, AFactoryResetThatIsCutOrFailsNeverLeavesSettingsWithNoOwner) {
     for (std::uint32_t at = 0; came; ++at) {
       Foreign();
       auto r = Up();
-      if (mode == 0) sim::store_cut_after(at);
+      if (mode == 0) {
+        sim::store_cut_after(at);
+      }
       Press(true);
       r->For(1000);  // the hold time is read
-      if (mode != 0) sim::store_fail_call(at, mode == 2);
+      if (mode != 0) {
+        sim::store_fail_call(at, mode == 2);
+      }
       r->For(1500);
       Press(false);
       came = mode == 0 ? sim::store_cut() : sim::store_call_failed();
@@ -189,7 +201,9 @@ TEST(OwnerNewer, AFactoryResetThatIsCutOrFailsNeverLeavesSettingsWithNoOwner) {
       sim::store_fail_call(UINT32_MAX, false);
       Press(false);
       EXPECT_TRUE(sim::store_has(kKeyOwner) || Empty()) << mode << at;
-      if (!came) EXPECT_TRUE(Empty()) << mode << at;
+      if (!came) {
+        EXPECT_TRUE(Empty()) << mode << at;
+      }
       r = Up();
       EXPECT_EQ(r->Claim(), sim::store_has(kKeyOwner) && !Empty() && r->claim.locked() ? 9 : 0) << mode << at;
       ASSERT_LT(at, 50u);

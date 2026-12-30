@@ -19,9 +19,15 @@ inline Bytes Hex(const char* text) {
   int high = -1;
   for (const char* p = text; *p != 0; ++p) {
     int v = -1;
-    if (*p >= '0' && *p <= '9') v = *p - '0';
-    if (*p >= 'a' && *p <= 'f') v = *p - 'a' + 10;
-    if (*p >= 'A' && *p <= 'F') v = *p - 'A' + 10;
+    if (*p >= '0' && *p <= '9') {
+      v = *p - '0';
+    }
+    if (*p >= 'a' && *p <= 'f') {
+      v = *p - 'a' + 10;
+    }
+    if (*p >= 'A' && *p <= 'F') {
+      v = *p - 'A' + 10;
+    }
     if (v < 0) {
       high = -1;
     } else if (high < 0) {
@@ -37,7 +43,9 @@ inline Bytes Hex(const char* text) {
 /// n bytes first, first + 1, ... (wrapping at 256).
 inline Bytes Counting(std::size_t n, std::uint8_t first) {
   Bytes out(n);
-  for (std::size_t i = 0; i < n; ++i) out[i] = static_cast<std::uint8_t>(first + i);
+  for (std::size_t i = 0; i < n; ++i) {
+    out[i] = static_cast<std::uint8_t>(first + i);
+  }
   return out;
 }
 
@@ -60,16 +68,24 @@ class Rng {
     return s_;
   }
   /// A value below n (n above 0).
-  std::uint32_t Below(std::uint32_t n) { return Next() % n; }  // n > 0
+  std::uint32_t Below(std::uint32_t n) {
+    return Next() % n;
+  }  // n > 0
   /// The next byte.
-  std::uint8_t Byte() { return static_cast<std::uint8_t>(Next() >> 11); }
+  std::uint8_t Byte() {
+    return static_cast<std::uint8_t>(Next() >> 11);
+  }
   /// Bytes with about one in 'zero_in' being zero (0: never zero).
   Bytes Fill(std::size_t n, std::uint32_t zero_in) {
     Bytes out(n);
     for (auto& b : out) {
       b = Byte();
-      if (zero_in != 0 && Below(zero_in) == 0) b = 0;
-      if (zero_in == 0 && b == 0) b = 1;
+      if (zero_in != 0 && Below(zero_in) == 0) {
+        b = 0;
+      }
+      if (zero_in == 0 && b == 0) {
+        b = 1;
+      }
     }
     return out;
   }
@@ -85,15 +101,23 @@ class Guarded {
   /// Makes the buffer of cap bytes and its guards.
   explicit Guarded(std::size_t cap) : buf_(cap + 2 * kGuard, 0xA5), cap_(cap) {}
   /// The first byte of the buffer proper.
-  std::uint8_t* data() { return buf_.data() + kGuard; }
+  std::uint8_t* data() {
+    return buf_.data() + kGuard;
+  }
   /// The size of the buffer proper.
-  std::size_t cap() const { return cap_; }
+  std::size_t cap() const {
+    return cap_;
+  }
   /// The first n bytes of the buffer proper.
-  Bytes Contents(std::size_t n) const { return Bytes(buf_.begin() + kGuard, buf_.begin() + kGuard + static_cast<std::ptrdiff_t>(n)); }
+  Bytes Contents(std::size_t n) const {
+    return Bytes(buf_.begin() + kGuard, buf_.begin() + kGuard + static_cast<std::ptrdiff_t>(n));
+  }
   /// False when something wrote outside the buffer.
   bool Intact() const {
     for (std::size_t i = 0; i < kGuard; ++i) {
-      if (buf_[i] != 0xA5 || buf_[kGuard + cap_ + i] != 0xA5) return false;
+      if (buf_[i] != 0xA5 || buf_[kGuard + cap_ + i] != 0xA5) {
+        return false;
+      }
     }
     return true;
   }

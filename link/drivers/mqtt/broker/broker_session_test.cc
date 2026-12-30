@@ -10,7 +10,9 @@ using namespace mqtt_test;
 /// n bytes of a pattern that starts at seed.
 Bytes Pattern(std::size_t n, std::uint8_t seed) {
   Bytes v(n);
-  for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(seed + i * 7);
+  for (std::size_t i = 0; i < n; i++) {
+    v[i] = static_cast<std::uint8_t>(seed + i * 7);
+  }
   return v;
 }
 
@@ -22,11 +24,15 @@ TEST_F(Mq, PublishCallAndStreamsBothWays) {
   ASSERT_EQ(h.Start(), 0);
   Peer* p = h.Link("dev-001");
   ASSERT_NE(p, nullptr);
-  auto step = [&] { d.Step(); h.Step(); };
+  auto step = [&] {
+    d.Step();
+    h.Step();
+  };
   ASSERT_TRUE(Until(step, [&] { return d.app.Open() && p->app.Open(); }, 8000));
   ASSERT_EQ(d.app.Publish(Pattern(30, 1), true), 0);
   ASSERT_EQ(p->app.Publish(Pattern(40, 2), true), 0);
-  ASSERT_TRUE(Until(step, [&] { return !p->app.messages.empty() && !d.app.messages.empty() && d.app.pub_status.size() == 1 && p->app.pub_status.size() == 1; }, 8000));
+  ASSERT_TRUE(
+      Until(step, [&] { return !p->app.messages.empty() && !d.app.messages.empty() && d.app.pub_status.size() == 1 && p->app.pub_status.size() == 1; }, 8000));
   EXPECT_EQ(p->app.messages[0], Pattern(30, 1));
   EXPECT_EQ(d.app.messages[0], Pattern(40, 2));
   EXPECT_EQ(d.app.pub_status[0], 0u);
@@ -57,7 +63,10 @@ TEST_F(Mq, ACutLegIsUnavailableAndTheOldSessionDoesNotLeak) {
   ASSERT_EQ(d.Start(), 0);
   ASSERT_EQ(h.Start(), 0);
   Peer* p = h.Link("dev-002");
-  auto step = [&] { d.Step(); h.Step(); };
+  auto step = [&] {
+    d.Step();
+    h.Step();
+  };
   ASSERT_TRUE(Until(step, [&] { return d.app.Open() && p->app.Open(); }, 8000));
   ASSERT_EQ(d.app.Call(Pattern(50, 3)), 0);  // in flight: the host is not stepped, so no reply comes
   const std::uint32_t handled = p->app.handled;
@@ -67,7 +76,7 @@ TEST_F(Mq, ACutLegIsUnavailableAndTheOldSessionDoesNotLeak) {
   EXPECT_EQ(d.app.call_status[0], static_cast<std::uint32_t>(TPP_LINK_STATUS_UNAVAILABLE));
   EXPECT_FALSE(d.app.events.empty());
   ASSERT_TRUE(Until(step, [&] { return d.app.Open() && p->app.Open() && d.net.stats.connects == 2; }, 10000));  // a new connection, a new session
-  EXPECT_LE(p->app.handled - handled, 1u);  // the handler ran at most once for the call
+  EXPECT_LE(p->app.handled - handled, 1u);                                                                      // the handler ran at most once for the call
   const std::size_t before = p->app.messages.size();
   ASSERT_EQ(d.app.Publish(Pattern(20, 5), true), 0);
   ASSERT_TRUE(Until(step, [&] { return p->app.messages.size() > before; }, 8000));
@@ -83,7 +92,10 @@ TEST_F(Mq, TheBrokerKilledAndStartedAgain) {
   ASSERT_EQ(d.Start(), 0);
   ASSERT_EQ(h.Start(), 0);
   Peer* p = h.Link("dev-003");
-  auto step = [&] { d.Step(); h.Step(); };
+  auto step = [&] {
+    d.Step();
+    h.Step();
+  };
   ASSERT_TRUE(Until(step, [&] { return d.app.Open() && p->app.Open(); }, 8000));
   broker.Kill();
   ASSERT_TRUE(Until(step, [&] { return d.net.stats.downs == 1 && h.net.stats.downs == 1; }, 8000));
@@ -102,8 +114,18 @@ TEST_F(Mq, ATakeoverEndsForGood) {
   ASSERT_TRUE(Until([&] { first.Step(); }, [&] { return first.net.stats.connects == 1; }, 8000));
   Device second(Addr(port), "dev-004", {}, 2);  // the same client identifier: the broker disconnects the first with 0x8E
   ASSERT_EQ(second.Start(), 0);
-  ASSERT_TRUE(Until([&] { first.Step(); second.Step(); }, [&] { return first.net.stats.stopped == 0x8E; }, 8000));
-  Until([&] { first.Step(); second.Step(); }, [] { return false; }, 600);
+  ASSERT_TRUE(Until(
+      [&] {
+        first.Step();
+        second.Step();
+      },
+      [&] { return first.net.stats.stopped == 0x8E; }, 8000));
+  Until(
+      [&] {
+        first.Step();
+        second.Step();
+      },
+      [] { return false; }, 600);
   EXPECT_EQ(first.net.stats.connects, 1u);  // it does not reconnect of its own accord
   EXPECT_EQ(second.net.stats.connects, 1u);
   EXPECT_EQ(second.net.stats.downs, 0u);

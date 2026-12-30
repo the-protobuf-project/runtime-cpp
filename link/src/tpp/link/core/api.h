@@ -33,10 +33,24 @@ extern "C" {
  */
 #if UINTPTR_MAX == 0xFFFFFFFFu
 /** The 1.0 sizes of the caller's structs on 32-bit targets. */
-enum { /** @{ */ TPP_LINK_CONFIG_SIZE_1_0 = 108, TPP_LINK_PUBLISH_ARGS_SIZE_1_0 = 36, TPP_LINK_CALL_ARGS_SIZE_1_0 = 36, TPP_LINK_PEER_INFO_SIZE_1_0 = 48, TPP_LINK_COUNTERS_SIZE_1_0 = 152  /**< the 1.0 sizeof of tpp_link_config, tpp_link_publish_args, tpp_link_call_args, tpp_link_peer_info and tpp_link_counters */ /** @} */ };
+enum { /** @{ */
+    TPP_LINK_CONFIG_SIZE_1_0 = 108,
+    TPP_LINK_PUBLISH_ARGS_SIZE_1_0 = 36,
+    TPP_LINK_CALL_ARGS_SIZE_1_0 = 36,
+    TPP_LINK_PEER_INFO_SIZE_1_0 = 48,
+    TPP_LINK_COUNTERS_SIZE_1_0 =
+        152 /**< the 1.0 sizeof of tpp_link_config, tpp_link_publish_args, tpp_link_call_args, tpp_link_peer_info and tpp_link_counters */ /** @} */
+};
 #else
 /** The 1.0 sizes of the caller's structs on 64-bit targets. */
-enum { /** @{ */ TPP_LINK_CONFIG_SIZE_1_0 = 136, TPP_LINK_PUBLISH_ARGS_SIZE_1_0 = 48, TPP_LINK_CALL_ARGS_SIZE_1_0 = 48, TPP_LINK_PEER_INFO_SIZE_1_0 = 48, TPP_LINK_COUNTERS_SIZE_1_0 = 152  /**< the 1.0 sizeof of tpp_link_config, tpp_link_publish_args, tpp_link_call_args, tpp_link_peer_info and tpp_link_counters */ /** @} */ };
+enum { /** @{ */
+    TPP_LINK_CONFIG_SIZE_1_0 = 136,
+    TPP_LINK_PUBLISH_ARGS_SIZE_1_0 = 48,
+    TPP_LINK_CALL_ARGS_SIZE_1_0 = 48,
+    TPP_LINK_PEER_INFO_SIZE_1_0 = 48,
+    TPP_LINK_COUNTERS_SIZE_1_0 =
+        152 /**< the 1.0 sizeof of tpp_link_config, tpp_link_publish_args, tpp_link_call_args, tpp_link_peer_info and tpp_link_counters */ /** @} */
+};
 #endif
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_config) >= TPP_LINK_CONFIG_SIZE_1_0 && sizeof(tpp_link_publish_args) >= TPP_LINK_PUBLISH_ARGS_SIZE_1_0 &&
                            sizeof(tpp_link_call_args) >= TPP_LINK_CALL_ARGS_SIZE_1_0 && sizeof(tpp_link_peer_info) >= TPP_LINK_PEER_INFO_SIZE_1_0 &&

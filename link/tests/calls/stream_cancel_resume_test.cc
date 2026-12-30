@@ -21,65 +21,87 @@ using Unit = std::vector<std::uint8_t>;  ///< One packet.
 
 /// One end: a link with a window of 2, the items it was given, its events, and its latest results.
 struct End {
-  char name;                              ///< Its letter in the trace.
-  tpp_link* link = nullptr;               ///< The link.
-  std::vector<std::uint64_t> mem;         ///< Its memory.
-  tpp_link_config cfg{};                  ///< Its configuration.
-  std::vector<std::uint32_t> items;       ///< The call of each item delivered, in order.
-  std::vector<std::uint32_t> events;      ///< The codes of the events, in order.
-  int done = 0;                           ///< Results of calls and publishes reported.
+  char name;                          ///< Its letter in the trace.
+  tpp_link* link = nullptr;           ///< The link.
+  std::vector<std::uint64_t> mem;     ///< Its memory.
+  tpp_link_config cfg{};              ///< Its configuration.
+  std::vector<std::uint32_t> items;   ///< The call of each item delivered, in order.
+  std::vector<std::uint32_t> events;  ///< The codes of the events, in order.
+  int done = 0;                       ///< Results of calls and publishes reported.
   /// Records the item and takes it as delivered (not consumed).
-  static std::int32_t OnItem(void* u, const tpp_link_item* it) { return static_cast<End*>(u)->items.push_back(it->call_id), TPP_LINK_OK; }
+  static std::int32_t OnItem(void* u, const tpp_link_item* it) {
+    return static_cast<End*>(u)->items.push_back(it->call_id), TPP_LINK_OK;
+  }
   /// Keeps the request: the call stays open, unanswered.
-  static std::int32_t OnRequest(void*, const tpp_link_request*) { return TPP_LINK_OK; }
+  static std::int32_t OnRequest(void*, const tpp_link_request*) {
+    return TPP_LINK_OK;
+  }
   /// Records the event.
-  static void OnEvent(void* u, const tpp_link_event* e) { static_cast<End*>(u)->events.push_back(e->code); }
+  static void OnEvent(void* u, const tpp_link_event* e) {
+    static_cast<End*>(u)->events.push_back(e->code);
+  }
   /// Counts the result.
-  static void OnResult(void* u, const tpp_link_result*) { ++static_cast<End*>(u)->done; }
+  static void OnResult(void* u, const tpp_link_result*) {
+    ++static_cast<End*>(u)->done;
+  }
   /// How many events of this code.
-  int Count(std::uint32_t code) const { return static_cast<int>(std::count(events.begin(), events.end(), code)); }
+  int Count(std::uint32_t code) const {
+    return static_cast<int>(std::count(events.begin(), events.end(), code));
+  }
   /// Builds the link; check link != nullptr.
   explicit End(char n) : name(n) {
     static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
     static const std::uint8_t kCodec[1] = {TPP_LINK_CODEC_PROTOBUF};
     cfg.struct_size = sizeof(cfg), cfg.abi_version = TPP_LINK_ABI_VERSION, cfg.codecs = kCodec, cfg.codecs_len = 1, cfg.stream_window = 2;
     cfg.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
-    cfg.max_packet = 244, cfg.mtu = 244, cfg.names_count = 3, cfg.names_digest = kDigests[3], cfg.names_prefix_digests = kDigests, cfg.schema_digest = 0xBCA9AFE5U;
+    cfg.max_packet = 244, cfg.mtu = 244, cfg.names_count = 3, cfg.names_digest = kDigests[3], cfg.names_prefix_digests = kDigests,
+    cfg.schema_digest = 0xBCA9AFE5U;
     cfg.user = this, cfg.on_request = &OnRequest, cfg.on_item = &OnItem, cfg.on_event = &OnEvent;
     mem.assign((tpp_link_state_size(&cfg) + 7U) / 8U + 1U, 0U);
-    if (tpp_link_init(mem.data(), tpp_link_state_size(&cfg), &cfg, &link) != TPP_LINK_OK) link = nullptr;
+    if (tpp_link_init(mem.data(), tpp_link_state_size(&cfg), &cfg, &link) != TPP_LINK_OK) {
+      link = nullptr;
+    }
   }
   /// Releases the link.
-  ~End() { (void)tpp_link_deinit(link); }
+  ~End() {
+    (void)tpp_link_deinit(link);
+  }
   End(const End&) = delete;             ///< Not copyable.
   End& operator=(const End&) = delete;  ///< Not assignable.
 };
 
 /// Two ends and a wire that records every unit as "A> hex" or "B> hex" (the first bytes only: control, channel and kind, seq).
 struct Pair {
-  End a{'A'}, b{'B'};                ///< The caller and the callee.
-  std::uint64_t now = 1000;          ///< The clock.
-  std::vector<std::string> trace;    ///< Every unit that moved, in order.
+  End a{'A'}, b{'B'};              ///< The caller and the callee.
+  std::uint64_t now = 1000;        ///< The clock.
+  std::vector<std::string> trace;  ///< Every unit that moved, in order.
   /// Takes one unit of src, records it, and gives it to dst unless hold is set; the unit when held; empty when src had none.
   Unit Move(End& src, End& dst, bool hold = false) {
     Unit u(300);
     std::uint32_t n = 0;
-    if (tpp_link_poll_send(src.link, u.data(), static_cast<std::uint32_t>(u.size()), &n, now) != TPP_LINK_OK || n == 0) return {};
+    if (tpp_link_poll_send(src.link, u.data(), static_cast<std::uint32_t>(u.size()), &n, now) != TPP_LINK_OK || n == 0) {
+      return {};
+    }
     u.resize(n);
     std::string s = std::string(1, src.name) + ">";
-    for (std::size_t i = 0; i < u.size() && i < 6; ++i) s += " " + std::string(1, "0123456789ABCDEF"[u[i] >> 4]) + "0123456789ABCDEF"[u[i] & 15];
+    for (std::size_t i = 0; i < u.size() && i < 6; ++i) {
+      s += " " + std::string(1, "0123456789ABCDEF"[u[i] >> 4]) + "0123456789ABCDEF"[u[i] & 15];
+    }
     trace.push_back(s + (hold ? "  (held back)" : ""));
-    if (!hold) (void)tpp_link_receive(dst.link, u.data(), n, now);
+    if (!hold) {
+      (void)tpp_link_receive(dst.link, u.data(), n, now);
+    }
     return u;
   }
   /// Moves units both ways until none is left at the current time.
   void Settle() {
-    while (!Move(a, b).empty() || !Move(b, a).empty()) {
-    }
+    while (!Move(a, b).empty() || !Move(b, a).empty()) {}
   }
   /// Runs ms milliseconds with the timers.
   void Run(std::uint32_t ms) {
-    for (std::uint32_t i = 0; i < ms; ++i) ++now, (void)tpp_link_tick(a.link, now), (void)tpp_link_tick(b.link, now), Settle();
+    for (std::uint32_t i = 0; i < ms; ++i) {
+      ++now, (void)tpp_link_tick(a.link, now), (void)tpp_link_tick(b.link, now), Settle();
+    }
   }
 };
 

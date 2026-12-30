@@ -46,19 +46,27 @@ class CallRig {
     init_rc_ = tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_);
   }
   /// Releases the link.
-  ~CallRig() { (void)tpp_link_deinit(link_); }
+  ~CallRig() {
+    (void)tpp_link_deinit(link_);
+  }
   /// Not copyable.
   CallRig(const CallRig&) = delete;
   /// Not assignable.
   CallRig& operator=(const CallRig&) = delete;
   /// The link.
-  tpp_link* l() { return link_; }
+  tpp_link* l() {
+    return link_;
+  }
   /// True when the link was initialised.
-  bool ok() const { return init_rc_ == TPP_LINK_OK; }
+  bool ok() const {
+    return init_rc_ == TPP_LINK_OK;
+  }
   /// Gives the link a unit written as hex.
   std::int32_t Rx(const std::string& hex) {
     Bytes b;
-    for (std::size_t i = 0; i + 1 < hex.size(); i += 2) b.push_back(static_cast<std::uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
+    for (std::size_t i = 0; i + 1 < hex.size(); i += 2) {
+      b.push_back(static_cast<std::uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
+    }
     return tpp_link_receive(l(), b.data(), static_cast<std::uint32_t>(b.size()), now);
   }
   /// The next unit as hex, "-" when nothing is to be sent now.
@@ -67,7 +75,9 @@ class CallRig {
     std::uint32_t n = 0;
     EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()), &n, now), TPP_LINK_OK);
     std::string s;
-    for (std::uint32_t i = 0; i < n; ++i) s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
+    for (std::uint32_t i = 0; i < n; ++i) {
+      s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
+    }
     return n == 0 ? "-" : s;
   }
   /// Moves the clock to t and runs the timers that are due.
@@ -76,7 +86,7 @@ class CallRig {
     (void)tpp_link_tick(l(), now);
   }
   /// One counter.
-  std::uint32_t Count(std::uint32_t tpp_link_counters::*field) {
+  std::uint32_t Count(std::uint32_t tpp_link_counters::* field) {
     tpp_link_counters c = {};
     c.struct_size = sizeof(c);
     c.abi_version = TPP_LINK_ABI_VERSION;
@@ -123,7 +133,9 @@ class CallRig {
     return tpp_link_call(l(), &a, id, now);
   }
   /// The application's cancel.
-  std::int32_t Cancel(std::uint32_t id) { return tpp_link_cancel(l(), id, now); }
+  std::int32_t Cancel(std::uint32_t id) {
+    return tpp_link_cancel(l(), id, now);
+  }
   /// The application's reply.
   std::int32_t Reply(std::uint32_t id, std::int32_t status, const Bytes& payload) {
     return tpp_link_reply(l(), id, status, payload.empty() ? nullptr : payload.data(), static_cast<std::uint32_t>(payload.size()), now);
@@ -131,7 +143,9 @@ class CallRig {
   /// How many log entries start with prefix.
   std::uint32_t Logged(const std::string& prefix) const {
     std::uint32_t n = 0;
-    for (const std::string& s : log) n += s.rfind(prefix, 0) == 0 ? 1U : 0U;
+    for (const std::string& s : log) {
+      n += s.rfind(prefix, 0) == 0 ? 1U : 0U;
+    }
     return n;
   }
   /// The clock in milliseconds.
@@ -154,21 +168,29 @@ class CallRig {
   static void OnEvent(void* u, const tpp_link_event* e) {
     CallRig* rig = static_cast<CallRig*>(u);
     rig->log.push_back("event " + std::to_string(e->code) + " " + std::to_string(e->arg));
-    if (rig->in_event) rig->in_event(*rig, *e);
+    if (rig->in_event) {
+      rig->in_event(*rig, *e);
+    }
   }
   /// Logs a result.
   static void OnResult(void* u, const tpp_link_result* r) {
     CallRig* rig = static_cast<CallRig*>(u);
     rig->result_payload.clear();
-    for (std::uint32_t i = 0; i < r->payload_len; ++i) rig->result_payload += "0123456789ABCDEF"[r->payload[i] >> 4], rig->result_payload += "0123456789ABCDEF"[r->payload[i] & 15];
+    for (std::uint32_t i = 0; i < r->payload_len; ++i) {
+      rig->result_payload += "0123456789ABCDEF"[r->payload[i] >> 4], rig->result_payload += "0123456789ABCDEF"[r->payload[i] & 15];
+    }
     rig->log.push_back("result " + std::to_string(r->status) + " call " + std::to_string(r->call_id));
-    if (rig->in_result) rig->in_result(*rig, *r);
+    if (rig->in_result) {
+      rig->in_result(*rig, *r);
+    }
   }
   /// Logs a request and returns request_result.
   static std::int32_t OnRequest(void* u, const tpp_link_request* r) {
     CallRig* rig = static_cast<CallRig*>(u);
     rig->log.push_back("request " + std::to_string(r->call_id));
-    if (rig->in_request) rig->in_request(*rig, *r);
+    if (rig->in_request) {
+      rig->in_request(*rig, *r);
+    }
     return rig->request_result;
   }
 

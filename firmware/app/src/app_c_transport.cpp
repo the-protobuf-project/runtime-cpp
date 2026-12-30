@@ -4,5 +4,9 @@
 #include "tpp/firmware/app/app.h"
 #include "tpp/firmware/transport/transport.hpp"
 
-int32_t tpp_fw_use_bluetooth(bool on) { return tpp::fw::UseBluetooth(on).value(); }
-bool tpp_fw_on_bluetooth(void) { return tpp::fw::OnBluetooth(); }
+int32_t tpp_fw_use_bluetooth(bool on) {
+  return tpp::fw::UseBluetooth(on).value();
+}
+bool tpp_fw_on_bluetooth(void) {
+  return tpp::fw::OnBluetooth();
+}

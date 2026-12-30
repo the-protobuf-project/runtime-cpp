@@ -21,8 +21,7 @@
 namespace tpp::link {
 
 /** The codec of T; declared, never defined here: the application (or generated code) specialises it. */
-template <class T>
-struct CodecFor;
+template <class T> struct CodecFor;
 
 /** T can be encoded: CodecFor<T>::encode(const T&, std::span<std::byte>) -> Result<std::size_t>. */
 template <class T>

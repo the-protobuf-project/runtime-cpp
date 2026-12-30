@@ -12,12 +12,12 @@ extern "C" {
 
 /** What the C code saw. */
 typedef struct owner {
-  tpp_fw_led led;        /**< The LED it blinks. */
-  tpp_fw_runner *runner; /**< The runner. */
-  uint64_t last_ms;      /**< The time of the last alarm. */
-  uint32_t alarms;       /**< Alarms that ran. */
-  uint32_t what;         /**< The last record. */
-  uint32_t value;        /**< Its number. */
+    tpp_fw_led led;        /**< The LED it blinks. */
+    tpp_fw_runner *runner; /**< The runner. */
+    uint64_t last_ms;      /**< The time of the last alarm. */
+    uint32_t alarms;       /**< Alarms that ran. */
+    uint32_t what;         /**< The last record. */
+    uint32_t value;        /**< Its number. */
 } owner;
 
 /** Starts an alarm that turns the LED over every period_ms, and takes the records. The id goes to *id. */

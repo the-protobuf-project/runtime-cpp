@@ -22,7 +22,10 @@ int32_t tpp_link_noise_mix_hash(tpp_link_noise *n, const tpp_link_crypto *c, con
 
 int32_t tpp_link_noise_hkdf(const tpp_link_crypto *c, const uint8_t *ck, const uint8_t *ikm, uint32_t len, uint8_t *o1, uint8_t *o2, uint8_t *o3) {
     uint8_t *const out[3] = {o1, o2, o3};
-    uint8_t *const t = o3 != NULL ? o3 : o2; /* the temporary key lives in the last output, which the last step overwrites: no 32-byte temporary on the stack (security.h: out may overlap an input) */
+    uint8_t *const t =
+        o3 != NULL
+            ? o3
+            : o2; /* the temporary key lives in the last output, which the last step overwrites: no 32-byte temporary on the stack (security.h: out may overlap an input) */
     const uint8_t last = o3 != NULL ? 3u : 2u;
     uint8_t i = 0u;
     uint8_t ctr;
@@ -65,7 +68,8 @@ int32_t tpp_link_noise_encrypt_hash(tpp_link_noise *n, const tpp_link_crypto *c,
 }
 
 /* DecryptAndHash(ct of len bytes): plaintext into out; *out_len is its length. A tag that fails is E_AUTH. */
-int32_t tpp_link_noise_decrypt_hash(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *ct, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len) {
+int32_t tpp_link_noise_decrypt_hash(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *ct, uint32_t len, uint8_t *out, uint32_t cap,
+                                    uint32_t *out_len) {
     int32_t rc;
     if (len < 16u || len - 16u > cap) {
         return len < 16u ? TPP_LINK_NOISE_E_AUTH : TPP_LINK_NOISE_E_ARG;

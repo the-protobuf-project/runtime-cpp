@@ -34,8 +34,12 @@ bool Restart(Updates& u, std::uint32_t reason, bool first) {
   scen_prepare(&S, reason, first, &c);
   const Config cfg = FromC(c);
   const std::int32_t need = Updates::MemorySize(cfg);  // once, as scen_restart asks once
-  if (need < 0 || static_cast<std::size_t>(need) > sizeof S.mem) return false;
-  if (u.Init(S.mem, sizeof S.mem, cfg) != 0) return false;
+  if (need < 0 || static_cast<std::size_t>(need) > sizeof S.mem) {
+    return false;
+  }
+  if (u.Init(S.mem, sizeof S.mem, cfg) != 0) {
+    return false;
+  }
   S.u = u.Handle();
   return u.Start() == 0;
 }
@@ -43,13 +47,17 @@ bool Restart(Updates& u, std::uint32_t reason, bool first) {
 /// One poll of the C++ core, and the clock moves to when it asked to be polled again.
 void Step(Updates& u) {
   const std::uint64_t t = u.Poll();
-  if (t != 0 && t != UINT64_MAX && t > S.d.now_ms) S.d.now_ms = t;
+  if (t != 0 && t != UINT64_MAX && t > S.d.now_ms) {
+    S.d.now_ms = t;
+  }
 }
 
 // What scen_host does (host.c), through the face.
 std::uint32_t Upload(Updates& u, std::uint32_t chunk) {
   tpp::updates::Reply rp = {};
-  if (u.UploadOpen(S.attempt, &rp) != 0 || rp.decision != TPP_UPDATES_DECISION_ACCEPTED) return 0;
+  if (u.UploadOpen(S.attempt, &rp) != 0 || rp.decision != TPP_UPDATES_DECISION_ACCEPTED) {
+    return 0;
+  }
   std::uint32_t off = rp.offset, sent = 0;
   for (std::uint32_t guard = 0; off < S.new_size && guard < 100000 && !S.d.cut.dead; ++guard) {
     const std::uint32_t n = S.new_size - off < chunk ? S.new_size - off : chunk;
@@ -58,10 +66,16 @@ std::uint32_t Upload(Updates& u, std::uint32_t chunk) {
       Step(u);
       continue;
     }
-    if (rc != 0) return 0;
+    if (rc != 0) {
+      return 0;
+    }
     off += n, ++sent;
-    if (S.cancel_at == TPP_UPDATES_STATE_DOWNLOADING && sent == 3) return u.Cancel(S.attempt) == 0;
-    if (S.drop_every != 0 && sent % S.drop_every == 0) break;
+    if (S.cancel_at == TPP_UPDATES_STATE_DOWNLOADING && sent == 3) {
+      return u.Cancel(S.attempt) == 0;
+    }
+    if (S.drop_every != 0 && sent % S.drop_every == 0) {
+      break;
+    }
   }
   return 1;
 }
@@ -70,7 +84,9 @@ std::uint32_t Upload(Updates& u, std::uint32_t chunk) {
 std::uint32_t Host(Updates& u) {
   while (S.steps++ < SCEN_MAX_STEPS) {
     if (S.d.cut.dead) {
-      if (++S.asked > SCEN_MAX_ASKED) return SCEN_STUCK;
+      if (++S.asked > SCEN_MAX_ASKED) {
+        return SCEN_STUCK;
+      }
       EXPECT_TRUE(Restart(u, TPP_UPDATES_RESET_SOFTWARE, false));
       continue;
     }
@@ -82,8 +98,12 @@ std::uint32_t Host(Updates& u) {
       continue;
     }
     if (st.attempt_id == S.attempt && tpp::updates::IsEnd(state)) {
-      for (int j = 0; j < 3 && !S.d.cut.dead; ++j) Step(u);
-      if (S.d.cut.dead) EXPECT_TRUE(Restart(u, TPP_UPDATES_RESET_SOFTWARE, false));
+      for (int j = 0; j < 3 && !S.d.cut.dead; ++j) {
+        Step(u);
+      }
+      if (S.d.cut.dead) {
+        EXPECT_TRUE(Restart(u, TPP_UPDATES_RESET_SOFTWARE, false));
+      }
       return SCEN_ENDED;
     }
     switch (state) {
@@ -91,13 +111,17 @@ std::uint32_t Host(Updates& u) {
       case tpp::updates::State::Downloading:
         if (!Upload(u, st.max_chunk)) {
           Step(u);
-          if (S.d.cut.dead) break;
+          if (S.d.cut.dead) {
+            break;
+          }
         }
         while (u.Credit() < 2 && !S.d.cut.dead && u.Poll() == 0) {}
         Step(u);
         break;
       case tpp::updates::State::Ready:
-        if (u.Apply(S.attempt, 0, &rp) == 0 && rp.decision == TPP_UPDATES_DECISION_REFUSED) S.refused = rp.reason;
+        if (u.Apply(S.attempt, 0, &rp) == 0 && rp.decision == TPP_UPDATES_DECISION_REFUSED) {
+          S.refused = rp.reason;
+        }
         Step(u);
         break;
       case tpp::updates::State::Trial:
@@ -106,13 +130,19 @@ std::uint32_t Host(Updates& u) {
           EXPECT_TRUE(Restart(u, TPP_UPDATES_RESET_WATCHDOG, false));
           break;
         }
-        if (!S.no_confirm) (void)u.Confirm(S.attempt);
+        if (!S.no_confirm) {
+          (void)u.Confirm(S.attempt);
+        }
         Step(u);
         break;
       case tpp::updates::State::Verifying:
-      case tpp::updates::State::Switching: Step(u); break;
+      case tpp::updates::State::Switching:
+        Step(u);
+        break;
       default:
-        if (u.Offer(S.attempt, S.body, 108, FAKE_KEY_ID, S.sig, 64, 0, &rp) == 0 && rp.decision == TPP_UPDATES_DECISION_REFUSED) return SCEN_REFUSED;
+        if (u.Offer(S.attempt, S.body, 108, FAKE_KEY_ID, S.sig, 64, 0, &rp) == 0 && rp.decision == TPP_UPDATES_DECISION_REFUSED) {
+          return SCEN_REFUSED;
+        }
     }
   }
   return SCEN_STUCK;
@@ -166,14 +196,25 @@ void Same(std::uint32_t number) {
   EXPECT_EQ(cpp.restores, c.restores) << r.name;
   EXPECT_EQ(cpp.count, c.count) << "calls to the platform, " << r.name;
   EXPECT_EQ(cpp.hash, c.hash) << "the sequence of calls to the platform, " << r.name;
-  for (std::uint32_t i = 0; i < c.count && i < REC_KEPT; ++i) ASSERT_EQ(cpp.kept[i], c.kept[i]) << "call " << i << " of " << r.name;
-  std::printf("scenario %u (%s): %u calls to the platform, hash %016llx, the same through the C++ face\n", number, r.name, c.count, static_cast<unsigned long long>(c.hash));
+  for (std::uint32_t i = 0; i < c.count && i < REC_KEPT; ++i) {
+    ASSERT_EQ(cpp.kept[i], c.kept[i]) << "call " << i << " of " << r.name;
+  }
+  std::printf("scenario %u (%s): %u calls to the platform, hash %016llx, the same through the C++ face\n", number, r.name, c.count,
+              static_cast<unsigned long long>(c.hash));
   scen_wrap = nullptr;
 }
 
-TEST(Face, Scenario1PlainUpdate) { Same(1); }
-TEST(Face, Scenario6SessionLostAtEachFifthChunk) { Same(6); }
-TEST(Face, Scenario9ResetInTheTrial) { Same(9); }
-TEST(Face, Scenario11CancelInDownloading) { Same(11); }
+TEST(Face, Scenario1PlainUpdate) {
+  Same(1);
+}
+TEST(Face, Scenario6SessionLostAtEachFifthChunk) {
+  Same(6);
+}
+TEST(Face, Scenario9ResetInTheTrial) {
+  Same(9);
+}
+TEST(Face, Scenario11CancelInDownloading) {
+  Same(11);
+}
 
 }  // namespace

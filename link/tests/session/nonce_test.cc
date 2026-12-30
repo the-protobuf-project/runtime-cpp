@@ -26,7 +26,9 @@ std::uint32_t NextNonce(Rig& r, std::uint32_t mine, std::uint32_t peer) {
   EXPECT_EQ(tpp_link_tick(r.l(), r.now), TPP_LINK_OK);
   EXPECT_EQ(r.State(), kHello);
   const Bytes h = r.Take();
-  if (h.size() != 18U) return 0;
+  if (h.size() != 18U) {
+    return 0;
+  }
   return static_cast<std::uint32_t>(h[2]) | (static_cast<std::uint32_t>(h[3]) << 8) | (static_cast<std::uint32_t>(h[4]) << 16) |
          (static_cast<std::uint32_t>(h[5]) << 24);
 }

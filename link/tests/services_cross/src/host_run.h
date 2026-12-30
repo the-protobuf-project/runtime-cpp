@@ -10,12 +10,12 @@
 
 /** What differs between the cases: the table of the generated files, the services of the host and the script that uses them. */
 typedef struct host_run_case {
-    const char *name;                        /**< the case, as the plugin's tests/cases names it */
-    const tpp_link_table *table;             /**< link_table of the generated table unit */
-    uint32_t channels, max_message;          /**< LINK_TABLE_CHANNELS_NEEDED and LINK_TABLE_MAX_MESSAGE */
-    int32_t (*attach)(tpp_link_hub *hub);    /**< attaches every service, before the link exists */
-    int32_t (*use)(tpp_link *link);          /**< gives every service the link and its codecs and subscribes to its topics */
-    int (*script)(uint64_t now_ms);          /**< one step of the calls of the host, once the session is open: non-zero when it is over */
+    const char *name;                     /**< the case, as the plugin's tests/cases names it */
+    const tpp_link_table *table;          /**< link_table of the generated table unit */
+    uint32_t channels, max_message;       /**< LINK_TABLE_CHANNELS_NEEDED and LINK_TABLE_MAX_MESSAGE */
+    int32_t (*attach)(tpp_link_hub *hub); /**< attaches every service, before the link exists */
+    int32_t (*use)(tpp_link *link);       /**< gives every service the link and its codecs and subscribes to its topics */
+    int (*script)(uint64_t now_ms);       /**< one step of the calls of the host, once the session is open: non-zero when it is over */
 } host_run_case;
 
 /** Runs the host: host LOCAL_PORT PEER_PORT. Returns the exit code of the program (0 ok, 1 a check failed, 2 usage, 3 timeout, 4 port taken). */

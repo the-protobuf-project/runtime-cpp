@@ -29,45 +29,58 @@ constexpr Method<Interval, Interval> kUnary{.id = 32, .channel = 1};
 constexpr ReplyStreamMethod<Interval, Interval> kStream{.id = 34, .channel = 3};
 
 /// A (the device) with a unary handler that replies inside itself, and a stream handler that sends one item and ends the call from Start and from Ready.
-template <Limits L = kRoomy>
-struct Scene {
-  Pair<L> p;                                       ///< The two links, open; A serves, B calls.
-  std::optional<StreamReply<Interval>> out;       ///< The right to answer the stream call.
-  std::vector<Status> ends;                       ///< What finish() or fail() answered, each time.
-  int ready = 0, items = 0, unary_done = 0;       ///< Steps Ready seen; items B took; unary calls of B that ended Ok.
-  bool done = false;                              ///< The stream call of B ended.
-  Rpc status = Rpc::Unavailable;                  ///< How it ended.
-  bool use_fail = false;                          ///< True: the handler ends the call with fail(Internal) instead of finish().
+template <Limits L = kRoomy> struct Scene {
+  Pair<L> p;                                                                      ///< The two links, open; A serves, B calls.
+  std::optional<StreamReply<Interval>> out;                                       ///< The right to answer the stream call.
+  std::vector<Status> ends;                                                       ///< What finish() or fail() answered, each time.
+  int ready = 0, items = 0, unary_done = 0;                                       ///< Steps Ready seen; items B took; unary calls of B that ended Ok.
+  bool done = false;                                                              ///< The stream call of B ended.
+  Rpc status = Rpc::Unavailable;                                                  ///< How it ended.
+  bool use_fail = false;                                                          ///< True: the handler ends the call with fail(Internal) instead of finish().
   Result<Call> c1{Status::NotFound}, c2{Status::NotFound}, cs{Status::NotFound};  ///< The calls of B.
   /// Ends the call, and says what the layer answered.
-  void End() { ends.push_back(use_fail ? out.value().fail(Rpc::Internal) : out.value().finish()); }
+  void End() {
+    ends.push_back(use_fail ? out.value().fail(Rpc::Internal) : out.value().finish());
+  }
   /// The handlers; true when both were served.
   bool Serve() {
     const Status u = p.a.serve(kUnary, [](const Interval& req, Reply<Interval> r) { return r.ok(Interval{req.ms}); });
     const Status s = p.a.serve(kStream, [this](Incoming<Interval>& in, StreamReply<Interval> r) {
-      if (in.step == Step::Start) out = r, ++items, (void)r.send(Interval{1}), End();
-      if (in.step == Step::Ready && ++ready > 0 && !ends.empty() && ends.back() == Status::WouldBlock) End();  // owed: asked again when told
+      if (in.step == Step::Start) {
+        out = r, ++items, (void)r.send(Interval{1}), End();
+      }
+      if (in.step == Step::Ready && ++ready > 0 && !ends.empty() && ends.back() == Status::WouldBlock) {
+        End();  // owed: asked again when told
+      }
       return Status::Ok;
     });
     return u.ok() && s.ok();
   }
   /// One call of the unary method by B, queued at the current time.
-  Result<Call> Unary() { return p.b.call(kUnary, Interval{1}, 6000, [this](const Outcome<Interval>& o) { unary_done += o.ok() ? 1 : 0; }, p.now); }
+  Result<Call> Unary() {
+    return p.b.call(kUnary, Interval{1}, 6000, [this](const Outcome<Interval>& o) { unary_done += o.ok() ? 1 : 0; }, p.now);
+  }
   /// Opens, serves, and leads A to the state above up to the call of the stream: the first reply, whose acknowledgement is lost, and when two_replies is true the second one, kept.
   bool Prepare(bool two_replies) {
-    if (!p.Open() || !Serve()) return false;
+    if (!p.Open() || !Serve()) {
+      return false;
+    }
     c1 = Unary();
     p.Step();
     p.pb.drop_all = true;  // B's acknowledgement of A's reply is lost
     p.Step();
     p.pb.drop_all = false;
-    if (two_replies) c2 = Unary(), p.Step(), p.Step();
+    if (two_replies) {
+      c2 = Unary(), p.Step(), p.Step();
+    }
     return c1 && (!two_replies || c2) && p.a.parked_replies() == (two_replies ? 1U : 0U);
   }
   /// Calls the stream and moves the clock until it ends or ms have passed.
   void Stream(std::uint32_t ms) {
     cs = p.b.call(kStream, Interval{1}, 6000, [this](Incoming<Interval>&) { ++items; }, [this](Rpc s) { done = true, status = s; }, p.now);
-    for (std::uint32_t i = 0; i < ms && !done; ++i) p.Run(1);
+    for (std::uint32_t i = 0; i < ms && !done; ++i) {
+      p.Run(1);
+    }
   }
 };
 
@@ -77,7 +90,8 @@ TEST(StreamFinishReady, ARefusedFinishIsFollowedByReadyAndTheCallEnds) {
     Scene<> t;
     t.use_fail = fail;
     ASSERT_TRUE(t.Prepare(true));
-    t.Stream(2000);  // the end of the stream is refused at Start (the entry is taken, the slots are in use) and goes at the next Ev::CanSend, a millisecond later
+    t.Stream(
+        2000);  // the end of the stream is refused at Start (the entry is taken, the slots are in use) and goes at the next Ev::CanSend, a millisecond later
     ASSERT_GE(t.ends.size(), 2U);
     EXPECT_ST(t.ends[0], WouldBlock);  // the entry is taken by the second reply: nothing was kept
     EXPECT_ST(t.ends.back(), Ok);

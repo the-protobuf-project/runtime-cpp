@@ -41,8 +41,11 @@ void Run(const Connection& c) {
 /// The task of the serial link: opens it on uart1 and runs the thermometer on it.
 void SerialTask(void*) {
   auto made = serial::Connect(g_serial, "uart1", kConfig);  // "uart1": the row of tpp_board_uarts that Kconfig lists (TPP_LINK_UART1)
-  if (made) Run(made.value());
-  else std::printf("serial::Connect failed: %d\n", static_cast<int>(made.status().value()));
+  if (made) {
+    Run(made.value());
+  } else {
+    std::printf("serial::Connect failed: %d\n", static_cast<int>(made.status().value()));
+  }
   vTaskDelete(nullptr);
 }
 

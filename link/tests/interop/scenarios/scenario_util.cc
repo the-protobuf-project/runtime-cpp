@@ -12,7 +12,9 @@ namespace tpp_interop {
 std::vector<std::string> ExpectedLines(const std::string& word, const std::string& who, std::uint32_t count) {
   std::vector<std::string> v;
   const std::string head = word + " " + who + " ";
-  for (std::uint32_t n = 1; n <= count; ++n) v.push_back(head + ItemHex(n));
+  for (std::uint32_t n = 1; n <= count; ++n) {
+    v.push_back(head + ItemHex(n));
+  }
   return v;
 }
 

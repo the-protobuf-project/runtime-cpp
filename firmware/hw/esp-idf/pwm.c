@@ -27,9 +27,9 @@ _Static_assert(TPP_IDF_PWM_MAX_BITS < SOC_LEDC_TIMER_BIT_WIDTH, "a steady high n
 
 /** What one PWM pin holds. */
 typedef struct {
-  uint32_t pin;   /**< The pin; only used when used is set. */
-  int used;       /**< The slot is in use. */
-  uint32_t bits;  /**< The resolution of its timer. */
+    uint32_t pin;  /**< The pin; only used when used is set. */
+    int used;      /**< The slot is in use. */
+    uint32_t bits; /**< The resolution of its timer. */
 } slot_t;
 
 /** The PWM pins, at most kSlots. */
@@ -37,56 +37,76 @@ static slot_t s_slot[kSlots];
 
 /** tpp_hw_pwm_setup on the ESP32-S3: see tpp/hw_analog.h. */
 int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz, uint32_t start_permille) {
-  if (!tpp_idf_pin_valid(pin) || freq_hz < TPP_HW_PWM_MIN_HZ || freq_hz > TPP_HW_PWM_MAX_HZ || start_permille > TPP_HW_PWM_FULL) return TPP_LINK_E_INVALID_ARGUMENT;
-  uint32_t at = kSlots;
-  for (uint32_t i = 0; i < kSlots; ++i) {
-    if (s_slot[i].used && s_slot[i].pin == pin) {
-      at = i;
-      break;
+    if (!tpp_idf_pin_valid(pin) || freq_hz < TPP_HW_PWM_MIN_HZ || freq_hz > TPP_HW_PWM_MAX_HZ || start_permille > TPP_HW_PWM_FULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    if (!s_slot[i].used && at == kSlots) at = i;
-  }
-  if (at == kSlots) return TPP_LINK_E_BUSY;
-  const uint32_t bits = tpp_idf_pwm_bits(freq_hz);
-  const ledc_timer_config_t timer = {.speed_mode = LEDC_LOW_SPEED_MODE,
-                                     .duty_resolution = (ledc_timer_bit_t)bits,
-                                     .timer_num = (ledc_timer_t)at,
-                                     .freq_hz = freq_hz,
-                                     .clk_cfg = LEDC_USE_APB_CLK}; /* the same for all: another clock would be refused while a timer is in use */
-  if (ledc_timer_config(&timer) != ESP_OK) return TPP_LINK_E_IO;
-  const ledc_channel_config_t chan = {.gpio_num = (int)pin,
-                                      .speed_mode = LEDC_LOW_SPEED_MODE,
-                                      .channel = (ledc_channel_t)at,
-                                      .timer_sel = (ledc_timer_t)at,
-                                      .duty = tpp_idf_pwm_duty(start_permille, bits),
-                                      .hpoint = 0};
-  if (ledc_channel_config(&chan) != ESP_OK) return TPP_LINK_E_IO;
-  s_slot[at].pin = pin;
-  s_slot[at].used = 1;
-  s_slot[at].bits = bits;
-  return TPP_LINK_OK;
+    uint32_t at = kSlots;
+    for (uint32_t i = 0; i < kSlots; ++i) {
+        if (s_slot[i].used && s_slot[i].pin == pin) {
+            at = i;
+            break;
+        }
+        if (!s_slot[i].used && at == kSlots) {
+            at = i;
+        }
+    }
+    if (at == kSlots) {
+        return TPP_LINK_E_BUSY;
+    }
+    const uint32_t bits = tpp_idf_pwm_bits(freq_hz);
+    const ledc_timer_config_t timer = {.speed_mode = LEDC_LOW_SPEED_MODE,
+                                       .duty_resolution = (ledc_timer_bit_t)bits,
+                                       .timer_num = (ledc_timer_t)at,
+                                       .freq_hz = freq_hz,
+                                       .clk_cfg = LEDC_USE_APB_CLK}; /* the same for all: another clock would be refused while a timer is in use */
+    if (ledc_timer_config(&timer) != ESP_OK) {
+        return TPP_LINK_E_IO;
+    }
+    const ledc_channel_config_t chan = {.gpio_num = (int)pin,
+                                        .speed_mode = LEDC_LOW_SPEED_MODE,
+                                        .channel = (ledc_channel_t)at,
+                                        .timer_sel = (ledc_timer_t)at,
+                                        .duty = tpp_idf_pwm_duty(start_permille, bits),
+                                        .hpoint = 0};
+    if (ledc_channel_config(&chan) != ESP_OK) {
+        return TPP_LINK_E_IO;
+    }
+    s_slot[at].pin = pin;
+    s_slot[at].used = 1;
+    s_slot[at].bits = bits;
+    return TPP_LINK_OK;
 }
 
 /** tpp_hw_pwm_write on the ESP32-S3: see tpp/hw_analog.h. */
 int32_t tpp_hw_pwm_write(uint32_t pin, uint32_t permille) {
-  if (!tpp_idf_pin_valid(pin) || permille > TPP_HW_PWM_FULL) return TPP_LINK_E_INVALID_ARGUMENT;
-  for (uint32_t i = 0; i < kSlots; ++i) {
-    if (s_slot[i].used && s_slot[i].pin == pin) {
-      if (ledc_set_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)i, tpp_idf_pwm_duty(permille, s_slot[i].bits)) != ESP_OK) return TPP_LINK_E_IO;
-      return ledc_update_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)i) == ESP_OK ? TPP_LINK_OK : TPP_LINK_E_IO;
+    if (!tpp_idf_pin_valid(pin) || permille > TPP_HW_PWM_FULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
     }
-  }
-  return TPP_LINK_E_BAD_STATE;
+    for (uint32_t i = 0; i < kSlots; ++i) {
+        if (s_slot[i].used && s_slot[i].pin == pin) {
+            if (ledc_set_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)i, tpp_idf_pwm_duty(permille, s_slot[i].bits)) != ESP_OK) {
+                return TPP_LINK_E_IO;
+            }
+            return ledc_update_duty(LEDC_LOW_SPEED_MODE, (ledc_channel_t)i) == ESP_OK ? TPP_LINK_OK : TPP_LINK_E_IO;
+        }
+    }
+    return TPP_LINK_E_BAD_STATE;
 }
 
 /** tpp_hw_pwm_stop on the ESP32-S3: see tpp/hw_analog.h. ledc_stop switches the output signal of the channel off; the pad is on the GPIO matrix's simple output or input by then. */
 int32_t tpp_hw_pwm_stop(uint32_t pin) {
-  if (!tpp_idf_pin_valid(pin)) return TPP_LINK_E_INVALID_ARGUMENT;
-  for (uint32_t i = 0; i < kSlots; ++i) {
-    if (!s_slot[i].used || s_slot[i].pin != pin) continue;
-    if (ledc_stop(LEDC_LOW_SPEED_MODE, (ledc_channel_t)i, 0) != ESP_OK) return TPP_LINK_E_IO;
-    s_slot[i].used = 0;
+    if (!tpp_idf_pin_valid(pin)) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    for (uint32_t i = 0; i < kSlots; ++i) {
+        if (!s_slot[i].used || s_slot[i].pin != pin) {
+            continue;
+        }
+        if (ledc_stop(LEDC_LOW_SPEED_MODE, (ledc_channel_t)i, 0) != ESP_OK) {
+            return TPP_LINK_E_IO;
+        }
+        s_slot[i].used = 0;
+        return TPP_LINK_OK;
+    }
     return TPP_LINK_OK;
-  }
-  return TPP_LINK_OK;
 }

@@ -24,7 +24,9 @@ tpp_can_frame Frame(std::uint32_t id, std::uint8_t flags, Bytes data) {
 }
 
 /// Decodes a byte vector.
-int Dec(const Bytes& b, tpp_can_frame* f) { return tpp_can_udp_decode(b.data(), static_cast<std::uint32_t>(b.size()), f); }
+int Dec(const Bytes& b, tpp_can_frame* f) {
+  return tpp_can_udp_decode(b.data(), static_cast<std::uint32_t>(b.size()), f);
+}
 
 // The example of the design note: the frame 0x123, classic, data 01 02 is 00 00 01 23 00 02 01 02.
 TEST(CanUdpCodec, TheExampleOfTheNote) {

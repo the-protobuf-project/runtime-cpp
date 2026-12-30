@@ -36,7 +36,7 @@ TEST(Stub, CAnswersUnsupportedFromConnectAndUseAndLeavesTheConnZero) {
   EXPECT_EQ(tpp_link_bluetooth_use(&conn, &port, &opt, &cfg, block.data(), block.size()), TPP_LINK_E_UNSUPPORTED);
   EXPECT_TRUE(IsZero(conn));
   EXPECT_EQ(tpp_link_bluetooth_register(&port, &opt), TPP_LINK_E_UNSUPPORTED);
-  EXPECT_EQ(host_test::OpenDescriptors(), before);  // no signal left open
+  EXPECT_EQ(host_test::OpenDescriptors(), before);                                                                       // no signal left open
   EXPECT_EQ(tpp_link_bluetooth_connect(&conn, "stub", &opt, &cfg, block.data(), block.size()), TPP_LINK_E_UNSUPPORTED);  // the memory serves again
 }
 

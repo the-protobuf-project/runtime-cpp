@@ -88,7 +88,9 @@ TEST(Timer, AnAdvancingProgressAckRestartsTheTimerAndTheRetransmissionStartsAtTh
   (void)r.Publish(1, 32, Twenty(), true);
   (void)r.Tx();
   const std::string second = r.Tx();
-  EXPECT_EQ(second, "1310000E" "0E0F10111213");
+  EXPECT_EQ(second,
+            "1310000E"
+            "0E0F10111213");
   r.now = 1300;
   (void)r.Rx("2110000E");
   r.At(1400);
@@ -102,7 +104,8 @@ TEST(Timer, AnAdvancingProgressAckRestartsTheTimerAndTheRetransmissionStartsAtTh
 }
 
 TEST(Timer, ARepeatedOrBackwardsProgressAckChangesNothing) {
-  TPP_SKIP_WITHOUT_COUNTERS(); ResetApp();
+  TPP_SKIP_WITHOUT_COUNTERS();
+  ResetApp();
   RigConfig c;
   c.flags = kLossy;
   Rig r(c);
@@ -118,13 +121,14 @@ TEST(Timer, ARepeatedOrBackwardsProgressAckChangesNothing) {
 }
 
 TEST(Timer, AProgressAckBeyondWhatWasSentOrTheMessageIsBad) {
-  TPP_SKIP_WITHOUT_COUNTERS(); ResetApp();
+  TPP_SKIP_WITHOUT_COUNTERS();
+  ResetApp();
   RigConfig c;
   c.flags = kLossy;
   Rig r(c);
   r.Open();
   (void)r.Publish(1, 32, Twenty(), true);
-  (void)r.Tx();  // 14 bytes sent
+  (void)r.Tx();            // 14 bytes sent
   (void)r.Rx("21100010");  // offset 16: beyond sent_end
   EXPECT_COUNT(r, drop_bad_ack, 1U);
   (void)r.Tx();
@@ -133,7 +137,8 @@ TEST(Timer, AProgressAckBeyondWhatWasSentOrTheMessageIsBad) {
 }
 
 TEST(Timer, AProgressAckIsUnsolicitedWhenBothSidesAreReliableOrWhenTheMessageWasNotFragmented) {
-  TPP_SKIP_WITHOUT_COUNTERS(); ResetApp();
+  TPP_SKIP_WITHOUT_COUNTERS();
+  ResetApp();
   Rig r;
   r.Open();
   (void)r.Publish(1, 32, Twenty(), true);

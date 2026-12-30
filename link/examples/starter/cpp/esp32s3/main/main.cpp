@@ -35,7 +35,9 @@ starter::Ramp g_ramp;                                      ///< The temperature 
 /// The transport of the build: the link in g_storage; the result of the factory. This is the only function that names a transport.
 tpp::link::Result<tpp::link::Connection> ConnectLink() {
 #if CONFIG_STARTER_TRANSPORT_UDP
-  if (!starter_wifi_start(CONFIG_STARTER_WIFI_SSID, CONFIG_STARTER_WIFI_PASSWORD, kWifiTimeoutMs)) return tpp::link::Status::Io;
+  if (!starter_wifi_start(CONFIG_STARTER_WIFI_SSID, CONFIG_STARTER_WIFI_PASSWORD, kWifiTimeoutMs)) {
+    return tpp::link::Status::Io;
+  }
   return tpp::link::udp::Connect(g_storage, CONFIG_STARTER_PEER, starter::kConfig,
                                  tpp::link::udp::Options{.bind_port = static_cast<std::uint16_t>(CONFIG_STARTER_PORT), .mtu = starter::kUnit});
 #else
@@ -59,5 +61,7 @@ extern "C" void app_main(void) {
     return;
   }
   std::printf("device: listening\n");
-  for (;;) (void)conn.wait(g_device->Step(tpp_os_now_ms()));  // the time that Step gave back; a datagram or a Bluetooth event wakes the wait earlier
+  for (;;) {
+    (void)conn.wait(g_device->Step(tpp_os_now_ms()));  // the time that Step gave back; a datagram or a Bluetooth event wakes the wait earlier
+  }
 }

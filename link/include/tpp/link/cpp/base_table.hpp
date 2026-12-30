@@ -14,30 +14,46 @@ namespace tpp::link {
 /** The definition of LinkBase::find (documented in base.hpp). */
 inline Entry* LinkBase::find(std::uint32_t id) {
   for (std::uint32_t i = 0; i < b_.table_n; ++i) {
-    if (b_.table[i].kind != Kind::Free && b_.table[i].id == id) return &b_.table[i];
+    if (b_.table[i].kind != Kind::Free && b_.table[i].id == id) {
+      return &b_.table[i];
+    }
   }
   return nullptr;
 }
 
 /** True when an entry of kind old may become kind next: a reserved one is taken by a handler, a topic by another subscriber, any by retire; nothing else is replaced. @param old the kind of the entry now @param next the kind it would take @return true when an entry of kind old may become kind next */
 inline bool may_become(Kind old, Kind next) {
-  if (old == Kind::Reserved) return next != Kind::Reserved;
+  if (old == Kind::Reserved) {
+    return next != Kind::Reserved;
+  }
   return next == Kind::Retired || (old == Kind::Topic && next == Kind::Topic);
 }
 
 /** The definition of LinkBase::claim (documented in base.hpp). */
 inline Status LinkBase::claim(std::uint32_t id, Kind kind, Entry*& out) {
-  if (id < TPP_LINK_FIRST_ID || id > 16383) return Status::InvalidArgument;
-  Entry* e = find(id);
-  if (e != nullptr && e->kind == Kind::Retired) return Status::UnknownId;
-  if (e != nullptr && !may_become(e->kind, kind)) return Status::InvalidArgument;
-  for (std::uint32_t i = 0; e == nullptr && i < b_.table_n; ++i) {
-    if (b_.table[i].kind == Kind::Free) e = &b_.table[i];
+  if (id < TPP_LINK_FIRST_ID || id > 16383) {
+    return Status::InvalidArgument;
   }
-  if (e == nullptr) return Status::BufferTooSmall;
+  Entry* e = find(id);
+  if (e != nullptr && e->kind == Kind::Retired) {
+    return Status::UnknownId;
+  }
+  if (e != nullptr && !may_become(e->kind, kind)) {
+    return Status::InvalidArgument;
+  }
+  for (std::uint32_t i = 0; e == nullptr && i < b_.table_n; ++i) {
+    if (b_.table[i].kind == Kind::Free) {
+      e = &b_.table[i];
+    }
+  }
+  if (e == nullptr) {
+    return Status::BufferTooSmall;
+  }
   e->id = id;
   e->kind = kind;
-  if (kind == Kind::Reserved || kind == Kind::Retired) e->fn = nullptr;
+  if (kind == Kind::Reserved || kind == Kind::Retired) {
+    e->fn = nullptr;
+  }
   out = e;
   return Status::Ok;
 }
@@ -53,18 +69,34 @@ inline Status LinkBase::retire(std::uint32_t id) {
 inline Status LinkBase::reserve(std::span<const std::uint32_t> ids, std::span<const std::uint32_t> retired) {
   std::uint32_t need = static_cast<std::uint32_t>(ids.size()), room = 0;
   for (const std::uint32_t id : ids) {
-    if (id < TPP_LINK_FIRST_ID || id > 16383) return Status::InvalidArgument;
-    if (const Entry* e = find(id); e != nullptr) return e->kind == Kind::Retired ? Status(Status::UnknownId) : Status(Status::InvalidArgument);
+    if (id < TPP_LINK_FIRST_ID || id > 16383) {
+      return Status::InvalidArgument;
+    }
+    if (const Entry* e = find(id); e != nullptr) {
+      return e->kind == Kind::Retired ? Status(Status::UnknownId) : Status(Status::InvalidArgument);
+    }
   }
   for (const std::uint32_t id : retired) {
-    if (id < TPP_LINK_FIRST_ID || id > 16383) return Status::InvalidArgument;
-    if (find(id) == nullptr) ++need;
+    if (id < TPP_LINK_FIRST_ID || id > 16383) {
+      return Status::InvalidArgument;
+    }
+    if (find(id) == nullptr) {
+      ++need;
+    }
   }
-  for (std::uint32_t i = 0; i < b_.table_n; ++i) room += b_.table[i].kind == Kind::Free ? 1u : 0u;
-  if (need > room) return Status::BufferTooSmall;
+  for (std::uint32_t i = 0; i < b_.table_n; ++i) {
+    room += b_.table[i].kind == Kind::Free ? 1u : 0u;
+  }
+  if (need > room) {
+    return Status::BufferTooSmall;
+  }
   Entry* e = nullptr;
-  for (const std::uint32_t id : ids) (void)claim(id, Kind::Reserved, e);
-  for (const std::uint32_t id : retired) (void)retire(id);
+  for (const std::uint32_t id : ids) {
+    (void)claim(id, Kind::Reserved, e);
+  }
+  for (const std::uint32_t id : retired) {
+    (void)retire(id);
+  }
   return Status::Ok;
 }
 

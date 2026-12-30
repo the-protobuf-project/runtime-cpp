@@ -23,8 +23,7 @@ std::uint32_t Crc(const Bytes& data) {
 /// The CRC-32 of a packet with its two prefix words.
 std::uint32_t PacketCrc(std::uint32_t first, std::uint32_t second, const Bytes& packet) {
   std::uint32_t out = 0;
-  EXPECT_EQ(tpp_link_crc32_packet(first, second, packet.data(), static_cast<std::uint32_t>(packet.size()), &out),
-            TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_crc32_packet(first, second, packet.data(), static_cast<std::uint32_t>(packet.size()), &out), TPP_LINK_OK);
   return out;
 }
 

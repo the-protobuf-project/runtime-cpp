@@ -22,14 +22,14 @@ constexpr std::byte kOne{1};              ///< Its value.
 
 /// A program that starts on the flash as it is, joined as the generated base does it.
 struct Device {
-  std::uint64_t now = 1000;                                                                          ///< The clock.
-  tpp::fw::Runner runner;                                                                            ///< The runner.
-  tpp::fw::Store store;                                                                              ///< The store.
+  std::uint64_t now = 1000;                                                                               ///< The clock.
+  tpp::fw::Runner runner;                                                                                 ///< The runner.
+  tpp::fw::Store store;                                                                                   ///< The store.
   tpp::fw::Button button{tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};  ///< The button.
-  tpp::fw::Claim claim{store, button};                                                               ///< The claim.
-  tpp::fw::Remembered<std::int32_t> speed{store, kFirstRememberedKey + 1, 7};                        ///< A number.
-  tpp::fw::Remembered<char[9]> label{store, kFirstRememberedKey + 2, 8};                             ///< A text.
-  keeper c{tpp::fw::CHandle(speed), tpp::fw::CHandle(label)};                                        ///< The owner in C.
+  tpp::fw::Claim claim{store, button};                                                                    ///< The claim.
+  tpp::fw::Remembered<std::int32_t> speed{store, kFirstRememberedKey + 1, 7};                             ///< A number.
+  tpp::fw::Remembered<char[9]> label{store, kFirstRememberedKey + 2, 8};                                  ///< A text.
+  keeper c{tpp::fw::CHandle(speed), tpp::fw::CHandle(label)};                                             ///< The owner in C.
   /// Joins the parts and starts.
   Device() {
     claim.on_remembered(tpp::fw::Hook<bool>([this](bool counts) { speed.follow(counts), label.follow(counts); }));
@@ -38,7 +38,11 @@ struct Device {
     (void)runner.start(now);
   }
   /// The time passes.
-  void run(std::uint32_t ms) { for (const std::uint64_t end = now + ms; now < end;) runner.run_due(++now); }
+  void run(std::uint32_t ms) {
+    for (const std::uint64_t end = now + ms; now < end;) {
+      runner.run_due(++now);
+    }
+  }
   /// True when neither value is there, in C++ and in C.
   bool none() const {
     std::int32_t n = 0;
@@ -47,7 +51,9 @@ struct Device {
   }
 };
 /// True when the flash has no remembered value.
-bool FlashClean() { return tpp::fw::Store{}.look_range(kFirstRememberedKey, kLastRememberedKey) == tpp::fw::Found::Nothing; }
+bool FlashClean() {
+  return tpp::fw::Store{}.look_range(kFirstRememberedKey, kLastRememberedKey) == tpp::fw::Found::Nothing;
+}
 /// The flash of an owned device: two values, one of a field that is gone, one of the application itself. With orphan the owner flag is lost.
 void Owned(bool orphan) {
   sim::reset();
@@ -57,7 +63,9 @@ void Owned(bool orphan) {
   d.run(2100);
   EXPECT_FALSE(d.speed.waiting() || d.label.waiting());
   EXPECT_TRUE(d.store.save(kGone, {&kOne, 1}).ok() && d.store.save(kOutside, {&kOne, 1}).ok());
-  if (orphan) EXPECT_TRUE(d.store.erase(kKeyOwner).ok());
+  if (orphan) {
+    EXPECT_TRUE(d.store.erase(kKeyOwner).ok());
+  }
   sim::power_loss();
 }
 /// The next start after a reset or a claim that was cut or failed: a device with no owner uses nothing, and its next owner gets nothing.
@@ -105,7 +113,9 @@ TEST(ClaimRemembered, APowerCutAtEachStepOfTheResetNeverLeavesThemWithoutTheirOw
     d.reset();
     sim::power_loss();
     owned = owned || (sim::store_has(kKeyOwner) && FlashClean());
-    if (!sim::store_has(kKeyOwner)) EXPECT_TRUE(FlashClean());
+    if (!sim::store_has(kKeyOwner)) {
+      EXPECT_TRUE(FlashClean());
+    }
     Next();
     ASSERT_LT(cut, 50u);
   }
@@ -124,7 +134,9 @@ TEST(ClaimRemembered, AFailureAtEachCallOfTheResetLeavesTheDeviceClaimed) {
       came = sim::store_call_failed();
       sim::store_fail_call(UINT32_MAX, false);
       EXPECT_EQ(d->claim.claimed(), !gone);
-      if (gone) EXPECT_TRUE(FlashClean() && d->none() && !sim::store_has(kKeyOwner));
+      if (gone) {
+        EXPECT_TRUE(FlashClean() && d->none() && !sim::store_has(kKeyOwner));
+      }
       d.reset();
       Next();
     }
@@ -140,15 +152,22 @@ TEST(ClaimRemembered, AClaimStartsCleanAtEachCutAndEachFailure) {
       Owned(true);
       std::optional<Device> d(std::in_place);
       EXPECT_TRUE(d->none());  // they are in the flash and nobody gets them
-      if (mode == 0) sim::store_cut_after(at);
-      else sim::store_fail_call(at, mode % 2 == 0, static_cast<std::uint32_t>((mode + 1) / 2));
+      if (mode == 0) {
+        sim::store_cut_after(at);
+      } else {
+        sim::store_fail_call(at, mode % 2 == 0, static_cast<std::uint32_t>((mode + 1) / 2));
+      }
       const ClaimResult got = d->claim.claim();
       came = mode == 0 ? sim::store_cut() : sim::store_call_failed();
       sim::store_power_on();
       sim::store_fail_call(UINT32_MAX, false);
       EXPECT_TRUE(d->none());
-      if (got == ClaimResult::Claimed) EXPECT_TRUE(FlashClean());
-      if (sim::store_has(kKeyOwner)) EXPECT_TRUE(FlashClean());
+      if (got == ClaimResult::Claimed) {
+        EXPECT_TRUE(FlashClean());
+      }
+      if (sim::store_has(kKeyOwner)) {
+        EXPECT_TRUE(FlashClean());
+      }
       EXPECT_EQ(d->claim.claimed(), got != ClaimResult::NotClean);
       d.reset();
       Next();

@@ -12,12 +12,26 @@
 /** A Sample with every field set, the one of tests/vector.txtpb. */
 static tpp_adapter_test_Sample vector_sample(void) {
     tpp_adapter_test_Sample m = tpp_adapter_test_Sample_init_zero;
-    m.id = 300; m.stamp = -2; m.offset = -3; m.ratio = 1.5f;
+    m.id = 300;
+    m.stamp = -2;
+    m.offset = -3;
+    m.ratio = 1.5f;
     strcpy(m.name, "thermo");
-    m.data.size = 3; m.data.bytes[0] = 1; m.data.bytes[1] = 2; m.data.bytes[2] = 0xff;
-    m.values_count = 4; m.values[0] = 1; m.values[1] = 2; m.values[2] = 3; m.values[3] = -1;
-    m.has_inner = true; m.inner.delta = -7; m.inner.on = true;
-    m.items_count = 2; m.items[0].delta = 1; m.items[1].on = true;
+    m.data.size = 3;
+    m.data.bytes[0] = 1;
+    m.data.bytes[1] = 2;
+    m.data.bytes[2] = 0xff;
+    m.values_count = 4;
+    m.values[0] = 1;
+    m.values[1] = 2;
+    m.values[2] = 3;
+    m.values[3] = -1;
+    m.has_inner = true;
+    m.inner.delta = -7;
+    m.inner.on = true;
+    m.items_count = 2;
+    m.items[0].delta = 1;
+    m.items[1].on = true;
     m.mode = tpp_adapter_test_Mode_MODE_SLOW;
     return m;
 }

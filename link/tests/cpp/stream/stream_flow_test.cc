@@ -17,7 +17,9 @@ TEST(StreamFlow, TheWindowStopsTheSenderUntilTheApplicationConsumes) {
   p.b.on_event([&eb](const Event& e) { eb.all.push_back(e); });
   ASSERT_TRUE(p.a.serve(kSum, [&items, &call_id](Incoming<Interval>& in, Reply<Interval>) -> Status {
     call_id = in.call_id;
-    if (in.step == Step::Item) items.push_back(in.value->ms), in.keep();  // taken, but the application is not done with it
+    if (in.step == Step::Item) {
+      items.push_back(in.value->ms), in.keep();  // taken, but the application is not done with it
+    }
     return Status::Ok;
   }));
   Result<RequestStreamCall<Interval>> c = p.b.call(kSum, 60000, [](const Outcome<Interval>&) {}, p.now);
@@ -25,7 +27,9 @@ TEST(StreamFlow, TheWindowStopsTheSenderUntilTheApplicationConsumes) {
   std::uint32_t accepted = 0;
   for (std::uint32_t i = 1; i <= 10; ++i) {
     p.Settle();  // the item in flight is acknowledged: only the credit can stop the next
-    if (!c.value().send(Interval{i}, p.now)) break;
+    if (!c.value().send(Interval{i}, p.now)) {
+      break;
+    }
     ++accepted;
   }
   EXPECT_EQ(accepted, 4U);  // the window of the callee
@@ -55,7 +59,9 @@ TEST(StreamFlow, TheReplyStreamIsStoppedByTheCallersWindowToo) {
   ASSERT_TRUE(p.Open());
   p.a.on_event([&ea](const Event& e) { ea.all.push_back(e); });
   ASSERT_TRUE(p.a.serve(kCount, [&out](Incoming<Interval>& in, StreamReply<Interval> r) -> Status {
-    if (in.step == Step::Start) out = r;
+    if (in.step == Step::Start) {
+      out = r;
+    }
     return Status::Ok;
   }));
   const Result<Call> c = p.b.call(kCount, Interval{0}, 60000, [&id, &got](Incoming<Interval>& in) { id = in.call_id, ++got, in.keep(); }, [](Rpc) {}, p.now);
@@ -65,7 +71,9 @@ TEST(StreamFlow, TheReplyStreamIsStoppedByTheCallersWindowToo) {
   std::uint32_t sent = 0;
   for (; sent < 10; ++sent) {
     p.Settle();
-    if (!out.value().send(Interval{sent + 1}).ok()) break;
+    if (!out.value().send(Interval{sent + 1}).ok()) {
+      break;
+    }
   }
   EXPECT_EQ(sent, 4U);
   p.Settle();
@@ -86,12 +94,16 @@ TEST(StreamFlow, AReplyItemTheCallerRefusesIsToldToTheHandlerAsFailed) {
   ASSERT_TRUE(p.Open());
   ASSERT_TRUE(p.a.serve(kCount, [&steps, &seen](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
     steps.push_back(in.step);
-    if (in.step == Step::Start) return out.send(Interval{1}).ok() ? Status::Ok : Status::Busy;
-    if (in.step == Step::Failed) return seen = in.status, out.fail(in.status);  // the handler decides: it ends the call with that status
+    if (in.step == Step::Start) {
+      return out.send(Interval{1}).ok() ? Status::Ok : Status::Busy;
+    }
+    if (in.step == Step::Failed) {
+      return seen = in.status, out.fail(in.status);  // the handler decides: it ends the call with that status
+    }
     return Status::Ok;
   }));
-  const Result<Call> c = p.b.call(kCount, Interval{1}, 5000, [](Incoming<Interval>&) { return Status::NoHandler; },
-                            [&end, &done](Rpc r) { end = r, done = true; }, p.now);
+  const Result<Call> c =
+      p.b.call(kCount, Interval{1}, 5000, [](Incoming<Interval>&) { return Status::NoHandler; }, [&end, &done](Rpc r) { end = r, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return done; }));
   EXPECT_TRUE(seen == Rpc::Unimplemented);  // NO_HANDLER is UNIMPLEMENTED (spec.md section 7.5)
@@ -127,7 +139,7 @@ TEST(StreamFlow, ACancelOrALostSessionFreesTheSlots) {
   ASSERT_TRUE(open2);
   p.Settle();
   EXPECT_EQ(starts, 8);  // both slots of the callee that serve the calls are in use
-  p.pb.up = false;  // b's link goes down and up again: a new session, a sees the restart as Ev::Lost
+  p.pb.up = false;       // b's link goes down and up again: a new session, a sees the restart as Ev::Lost
   p.Run(1);
   p.pb.up = true;
   ASSERT_TRUE(RunUntil(p, [&] { return p.a.state() == State::Open && p.b.state() == State::Open; }));

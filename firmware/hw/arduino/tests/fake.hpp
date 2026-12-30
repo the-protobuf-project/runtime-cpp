@@ -35,27 +35,27 @@ struct Pad {
 
 /// The whole chip.
 struct Chip {
-  Pad pads[49];                    ///< The pads.
-  std::uint32_t live[8]{};         ///< The duty that each PWM channel shows.
-  std::uint32_t next[8]{};         ///< The duty that it takes at its next period.
-  bool apb = false;                ///< The clock of the PWM.
-  bool service = false;            ///< The interrupt service exists.
-  int entropy = 0;                 ///< 1 while the ADC feeds the random numbers.
-  int adc_while_entropy = 0;       ///< Readings that were made while it did: must stay 0.
-  int in_section = 0;              ///< Critical sections held now.
-  int bad_calls = 0;               ///< Handlers that the core would have called without an argument, or detach without a service.
-  std::uint32_t slept = 0;         ///< The milliseconds of all delays.
+  Pad pads[49];               ///< The pads.
+  std::uint32_t live[8]{};    ///< The duty that each PWM channel shows.
+  std::uint32_t next[8]{};    ///< The duty that it takes at its next period.
+  bool apb = false;           ///< The clock of the PWM.
+  bool service = false;       ///< The interrupt service exists.
+  int entropy = 0;            ///< 1 while the ADC feeds the random numbers.
+  int adc_while_entropy = 0;  ///< Readings that were made while it did: must stay 0.
+  int in_section = 0;         ///< Critical sections held now.
+  int bad_calls = 0;          ///< Handlers that the core would have called without an argument, or detach without a service.
+  std::uint32_t slept = 0;    ///< The milliseconds of all delays.
   // Switches of a test.
-  int millivolts = 0;              ///< What a pin has.
-  int raw = 0;                     ///< Its raw value, of 4095.
-  bool calibrated = true;          ///< The chip has calibration data; without it the core reads 0 mV everywhere.
-  int bits = 12;                   ///< What analogReadResolution set: analogRead scales to it.
-  bool adc_fails = false;          ///< The core cannot make the pin an ADC input.
-  bool wifi = false;               ///< Wi-Fi has ADC2.
-  bool pin_fails = false;          ///< pinMode does nothing.
-  bool service_fails = false;      ///< No interrupt service.
-  bool hold_fails = false;         ///< The pad cannot be frozen.
-  bool duty_stuck = false;         ///< The timer never takes a new duty over.
+  int millivolts = 0;          ///< What a pin has.
+  int raw = 0;                 ///< Its raw value, of 4095.
+  bool calibrated = true;      ///< The chip has calibration data; without it the core reads 0 mV everywhere.
+  int bits = 12;               ///< What analogReadResolution set: analogRead scales to it.
+  bool adc_fails = false;      ///< The core cannot make the pin an ADC input.
+  bool wifi = false;           ///< Wi-Fi has ADC2.
+  bool pin_fails = false;      ///< pinMode does nothing.
+  bool service_fails = false;  ///< No interrupt service.
+  bool hold_fails = false;     ///< The pad cannot be frozen.
+  bool duty_stuck = false;     ///< The timer never takes a new duty over.
 };
 
 /// The chip of this test.

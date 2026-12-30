@@ -35,8 +35,12 @@ void ExpectBalanced(const char* what) {
 /// The fixture: a handover queue of 4 slots of 8 bytes, with the counters of the critical sections reset.
 class Locked : public testing::Test {
  protected:
-  Locked() : mem_((tpp_link_handover_memory_size(4, 8) + 7) / 8) { tpp_link_critical_host_reset(); }
-  void Make() { ASSERT_EQ(tpp_link_handover_init(&q_, mem_.data(), static_cast<std::uint32_t>(mem_.size() * 8), 4, 8), TPP_LINK_OK); }
+  Locked() : mem_((tpp_link_handover_memory_size(4, 8) + 7) / 8) {
+    tpp_link_critical_host_reset();
+  }
+  void Make() {
+    ASSERT_EQ(tpp_link_handover_init(&q_, mem_.data(), static_cast<std::uint32_t>(mem_.size() * 8), 4, 8), TPP_LINK_OK);
+  }
   std::vector<std::uint64_t> mem_;
   tpp_link_handover q_ = {};
 };
@@ -46,7 +50,9 @@ TEST_F(Locked, InitPutGetAndFullAreBalanced) {
   ExpectBalanced("init");
   const std::uint32_t before = Stats().enters;
   std::uint32_t v = 7, len = 0;
-  for (int i = 0; i < 4; ++i) ASSERT_EQ(tpp_link_handover_put(&q_, &v, sizeof v), TPP_LINK_OK);
+  for (int i = 0; i < 4; ++i) {
+    ASSERT_EQ(tpp_link_handover_put(&q_, &v, sizeof v), TPP_LINK_OK);
+  }
   EXPECT_EQ(tpp_link_handover_put(&q_, &v, sizeof v), TPP_LINK_E_WOULD_BLOCK);
   for (int i = 0; i < 4; ++i) {
     ASSERT_EQ(tpp_link_handover_get(&q_, &v, sizeof v, &len), TPP_LINK_OK);

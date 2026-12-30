@@ -25,13 +25,17 @@ TEST(Post, RecordsComeOutInOrderAndAFullQueueDropsAndCounts) {
   std::uint32_t n = 0;
   runner.on_record([&seen, &n](const Record& r) { seen[n++] = r.value; });
   std::uint32_t accepted = 0;
-  for (std::uint32_t i = 0; i < 20; ++i) accepted += runner.post({1, i}).ok() ? 1u : 0u;
+  for (std::uint32_t i = 0; i < 20; ++i) {
+    accepted += runner.post({1, i}).ok() ? 1u : 0u;
+  }
   EXPECT_EQ(accepted, Runner::kPostSlots);
   EXPECT_EQ(runner.dropped_posts(), 20u - Runner::kPostSlots);
   EXPECT_EQ(runner.post({1, 99}), Status::WouldBlock);
   EXPECT_EQ(runner.run_due(200), UINT64_MAX);  // one round took them all, and nothing else is due
   ASSERT_EQ(n, Runner::kPostSlots);
-  for (std::uint32_t i = 0; i < n; ++i) EXPECT_EQ(seen[i], i);
+  for (std::uint32_t i = 0; i < n; ++i) {
+    EXPECT_EQ(seen[i], i);
+  }
   EXPECT_TRUE(runner.post({1, 5}).ok());  // room again
 }
 
@@ -40,7 +44,10 @@ TEST(Post, ARecordFromAnInterruptIsTakenLikeAnyOther) {
   Runner runner;
   ASSERT_TRUE(runner.start(100).ok());
   std::uint32_t what = 0, value = 0;
-  runner.on_record([&what, &value](const Record& r) { what = r.what; value = r.value; });
+  runner.on_record([&what, &value](const Record& r) {
+    what = r.what;
+    value = r.value;
+  });
   ASSERT_TRUE(runner.post_from_isr({7, 42}).ok());
   runner.run_due(150);
   EXPECT_EQ(what, 7u);
@@ -64,7 +71,9 @@ TEST(Post, ManyRecordsFromAnotherThreadAllArriveOnTheRunnersTask) {
   ASSERT_TRUE(runner.start(tpp_os_now_ms()).ok());
   Got got;
   runner.on_record([&got](const Record& r) {
-    if (r.value < got.last) got.out_of_order.fetch_add(1);
+    if (r.value < got.last) {
+      got.out_of_order.fetch_add(1);
+    }
     got.last = r.value;
     got.sum.fetch_add(r.value);
     got.count.fetch_add(1);
@@ -105,11 +114,15 @@ TEST(Post, SeveralThreadsPostAtOnceAndNothingIsLostOrDoubled) {
   for (std::uint32_t t = 0; t < 3; ++t) {
     posters[t] = std::thread([&runner] {
       for (std::uint32_t i = 1; i <= kPer; ++i) {
-        while (!runner.post({1, i}).ok()) std::this_thread::yield();
+        while (!runner.post({1, i}).ok()) {
+          std::this_thread::yield();
+        }
       }
     });
   }
-  for (std::thread& p : posters) p.join();
+  for (std::thread& p : posters) {
+    p.join();
+  }
   EXPECT_TRUE(Eventually([&got] { return got.count.load() == 3 * kPer; }));
   runner.stop();
   loop.join();
@@ -156,7 +169,10 @@ TEST(Post, StopEndsARunnerThatIsAsleep) {
   Runner runner;
   ASSERT_TRUE(runner.start(tpp_os_now_ms()).ok());
   std::atomic<bool> done{false};
-  std::thread loop([&] { runner.run(); done.store(true); });
+  std::thread loop([&] {
+    runner.run();
+    done.store(true);
+  });
   ASSERT_TRUE(Eventually([&runner] { return runner.rounds() >= 1; }));
   runner.stop();
   EXPECT_TRUE(Eventually([&done] { return done.load(); }));
@@ -170,10 +186,15 @@ TEST(Post, AWatchedPinPostsFromTheInterruptThreadAndTheButtonIsToldOnTheRunnersT
   ASSERT_TRUE(runner.add(button).ok());
   std::atomic<std::uint32_t> presses{0};
   std::atomic<std::thread::id> where{};
-  ASSERT_TRUE(runner.watch(button, [&presses, &where](bool pressed) {
-    if (pressed) presses.fetch_add(1);
-    where.store(std::this_thread::get_id());
-  }).ok());
+  ASSERT_TRUE(runner
+                  .watch(button,
+                         [&presses, &where](bool pressed) {
+                           if (pressed) {
+                             presses.fetch_add(1);
+                           }
+                           where.store(std::this_thread::get_id());
+                         })
+                  .ok());
   ASSERT_TRUE(runner.start(tpp_os_now_ms()).ok());
   std::thread loop([&runner] { runner.run(); });
   std::thread isr([] {

@@ -18,9 +18,9 @@ extern "C" {
 
 /** What the slot of a memory conn holds: the wire, the end, and the application's signal (NULL: no wait and no wake). */
 typedef struct tpp_memory_state {
-    tpp_host_pair *pair;  /**< the wire */
-    uint32_t end;  /**< this end of the pair: 0 or 1 */
-    tpp_os_signal *wake;  /**< the application's signal, or NULL for no wait and no wake */
+    tpp_host_pair *pair; /**< the wire */
+    uint32_t end;        /**< this end of the pair: 0 or 1 */
+    tpp_os_signal *wake; /**< the application's signal, or NULL for no wait and no wake */
 } tpp_memory_state;
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_memory_state) <= TPP_LINK_CONN_SLOT_BYTES, "the state of the memory driver fits the slot of a conn");

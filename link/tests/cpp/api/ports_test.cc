@@ -22,15 +22,24 @@ constexpr auto kNoSum = [](Incoming<Interval>&, Reply<Interval>) {};
 constexpr auto kNoStream = [](Incoming<Interval>&, StreamReply<Interval>) {};
 
 /// The operations a port may have, as concepts: a requires-expression outside a template is a hard error, inside one an operation that does not exist is false.
-template <class P> concept CanSend = requires(P p) { p.Send(Reading{}, 0); };
-template <class P> concept CanSubscribe = requires(P p) { p.Subscribe([](const Reading&) {}); };
-template <class P> concept CanCallUnary = requires(P p) { p.Call(Interval{}, kNoOutcome, 0); };
-template <class P> concept CanServeUnary = requires(P p) { p.Serve(kNoop); };
-template <class P> concept CanCallClient = requires(P p) { p.Call(kNoOutcome, 0); };
-template <class P> concept CanServeClient = requires(P p) { p.Serve(kNoSum); };
-template <class P> concept CanCallServer = requires(P p) { p.Call(Interval{}, kNoItems, kNoRpc, 0); };
-template <class P> concept CanCallBidi = requires(P p) { p.Call(kNoItems, kNoRpc, 0); };
-template <class P> concept CanServeStream = requires(P p) { p.Serve(kNoStream); };
+template <class P>
+concept CanSend = requires(P p) { p.Send(Reading{}, 0); };
+template <class P>
+concept CanSubscribe = requires(P p) { p.Subscribe([](const Reading&) {}); };
+template <class P>
+concept CanCallUnary = requires(P p) { p.Call(Interval{}, kNoOutcome, 0); };
+template <class P>
+concept CanServeUnary = requires(P p) { p.Serve(kNoop); };
+template <class P>
+concept CanCallClient = requires(P p) { p.Call(kNoOutcome, 0); };
+template <class P>
+concept CanServeClient = requires(P p) { p.Serve(kNoSum); };
+template <class P>
+concept CanCallServer = requires(P p) { p.Call(Interval{}, kNoItems, kNoRpc, 0); };
+template <class P>
+concept CanCallBidi = requires(P p) { p.Call(kNoItems, kNoRpc, 0); };
+template <class P>
+concept CanServeStream = requires(P p) { p.Serve(kNoStream); };
 
 // A wrong call does not compile: a publisher cannot subscribe, a caller cannot serve, a callee cannot call; a Port can do both.
 static_assert(CanSend<TopicPublisher<Reading>> && !CanSubscribe<TopicPublisher<Reading>>);
@@ -116,25 +125,33 @@ TEST(Ports, TheThreeStreamShapesWorkThroughTheirPorts) {
   bool done[3]{};
   ASSERT_TRUE(p.Open());
   EXPECT_PORT(Ok, ClientStreamCallee<Interval, Interval>({&p.a}, kSum).Serve([&total](Incoming<Interval>& in, Reply<Interval> r) -> Status {
-    if (in.step == Step::Item) total += in.value->ms;
+    if (in.step == Step::Item) {
+      total += in.value->ms;
+    }
     return in.step == Step::End ? r.ok(Interval{total}) : Status(Status::Ok);
   }));
   std::optional<StreamReply<Interval>> reply;  // the reply stream of the count, kept for the loop below
   std::uint32_t to_send = 0;
   EXPECT_PORT(Ok, ServerStreamCallee<Interval, Interval>({&p.a}, kCount).Serve([&reply, &to_send](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step == Step::Start) reply = out, to_send = in.value->ms;
+    if (in.step == Step::Start) {
+      reply = out, to_send = in.value->ms;
+    }
     return Status::Ok;
   }));
   EXPECT_PORT(Ok, BidiStreamCallee<Interval, Interval>({&p.a}, kEcho).Serve([](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step == Step::Item) return out.send(Interval{in.value->ms * 2});
+    if (in.step == Step::Item) {
+      return out.send(Interval{in.value->ms * 2});
+    }
     return in.step == Step::End ? out.finish() : Status(Status::Ok);
   }));
-  Result<RequestStreamCall<Interval>> c1 = ClientStreamCaller<Interval, Interval>({&p.b}, kSum, kDeadline).Call(
-      [&](const Outcome<Interval>& o) { sum = o.value.ms, done[0] = true; }, p.now);
-  const Result<Call> c2 = ServerStreamPort<Interval, Interval>({&p.b}, kCount, kDeadline).Call(
-      Interval{2}, [&counted](Incoming<Interval>&) { ++counted; }, [&](Rpc) { done[1] = true; }, p.now, std::chrono::milliseconds(2000));
-  Result<RequestStreamCall<Interval>> c3 = BidiStreamCaller<Interval, Interval>({&p.b}, kEcho, kDeadline).Call(
-      [&echoed](Incoming<Interval>& in) { echoed += in.value->ms; }, [&](Rpc) { done[2] = true; }, p.now, std::chrono::milliseconds(2000));
+  Result<RequestStreamCall<Interval>> c1 =
+      ClientStreamCaller<Interval, Interval>({&p.b}, kSum, kDeadline).Call([&](const Outcome<Interval>& o) { sum = o.value.ms, done[0] = true; }, p.now);
+  const Result<Call> c2 =
+      ServerStreamPort<Interval, Interval>({&p.b}, kCount, kDeadline)
+          .Call(Interval{2}, [&counted](Incoming<Interval>&) { ++counted; }, [&](Rpc) { done[1] = true; }, p.now, std::chrono::milliseconds(2000));
+  Result<RequestStreamCall<Interval>> c3 =
+      BidiStreamCaller<Interval, Interval>({&p.b}, kEcho, kDeadline)
+          .Call([&echoed](Incoming<Interval>& in) { echoed += in.value->ms; }, [&](Rpc) { done[2] = true; }, p.now, std::chrono::milliseconds(2000));
   ASSERT_TRUE(c1 && c2 && c3);
   bool sent[2]{}, ended[2]{};  // an item waits for the REQUEST to be settled: WouldBlock, try again each millisecond
   for (int i = 0; i < 3000 && !(done[0] && done[1] && done[2]); ++i) {
@@ -142,8 +159,12 @@ TEST(Ports, TheThreeStreamShapesWorkThroughTheirPorts) {
     sent[1] = sent[1] || c3.value().send(Interval{21}, p.now).ok();
     ended[0] = ended[0] || (sent[0] && c1.value().end(p.now).ok());
     ended[1] = ended[1] || (sent[1] && c3.value().end(p.now).ok());
-    while (reply && to_send > 0 && reply->send(Interval{1}).ok()) --to_send;  // WouldBlock: no credit yet
-    if (reply && to_send == 0 && reply->finish().ok()) reply.reset();
+    while (reply && to_send > 0 && reply->send(Interval{1}).ok()) {
+      --to_send;  // WouldBlock: no credit yet
+    }
+    if (reply && to_send == 0 && reply->finish().ok()) {
+      reply.reset();
+    }
     p.Run(1);
   }
   EXPECT_TRUE(done[0] && done[1] && done[2]);
@@ -153,7 +174,8 @@ TEST(Ports, TheThreeStreamShapesWorkThroughTheirPorts) {
 }
 
 TEST(Ports, WithoutAStreamWindowTheStreamPortsAnswerUnsupported) {
-  constexpr Limits kNone{.max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .stream_window = 0};
+  constexpr Limits kNone{
+      .max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .stream_window = 0};
   Pair<kNone> p;
   ASSERT_TRUE(p.Open());
   EXPECT_PORT(Unsupported, ServerStreamCallee<Interval, Interval>({&p.a}, kCount).Serve(kNoStream));

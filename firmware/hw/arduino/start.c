@@ -50,33 +50,37 @@ bool verifyRollbackLater(void);
 static int s_refused;
 
 /** What internal.h declares for the Arduino build only. @return s_refused */
-int tpp_hw_arduino_store_refused(void) { return s_refused; }
+int tpp_hw_arduino_store_refused(void) {
+    return s_refused;
+}
 
 /** Starts the store; when that is not clean, refuses it and makes its partition read-only until the next start. */
 static void keep_store(void) {
-  const esp_err_t err = nvs_flash_init(); /* when it works, the core's own call finds it done and does nothing */
-  s_refused = err != ESP_OK;
-  if (!s_refused) {
-    return;
-  }
-  const esp_partition_t *part = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS, NULL); /* the one that the core would erase */
-  if (part != NULL) {
-    ((esp_partition_t *)(uintptr_t)part)->readonly = true; /* an entry of a list on the heap, made by ESP-IDF at the first look (esp_partition/partition.c) */
-  }
+    const esp_err_t err = nvs_flash_init(); /* when it works, the core's own call finds it done and does nothing */
+    s_refused = err != ESP_OK;
+    if (!s_refused) {
+        return;
+    }
+    const esp_partition_t *part =
+        esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS, NULL); /* the one that the core would erase */
+    if (part != NULL) {
+        ((esp_partition_t *)(uintptr_t)part)->readonly =
+            true; /* an entry of a list on the heap, made by ESP-IDF at the first look (esp_partition/partition.c) */
+    }
 }
 
 /** Takes the console of ESP-IDF off UART0. */
 static void free_line(void) {
-  esp_rom_install_channel_putc(1, NULL);
-  (void)esp_log_set_vprintf(esp_rom_vprintf);
-  (void)freopen("/dev/null", "w", stdout); /* should it fail, the stream is closed, which is as silent */
-  (void)freopen("/dev/null", "w", stderr);
+    esp_rom_install_channel_putc(1, NULL);
+    (void)esp_log_set_vprintf(esp_rom_vprintf);
+    (void)freopen("/dev/null", "w", stdout); /* should it fail, the stream is closed, which is as silent */
+    (void)freopen("/dev/null", "w", stderr);
 }
 
 bool verifyRollbackLater(void) {
 #if CONFIG_TPP_LINK_UART0
-  free_line();
+    free_line();
 #endif
-  keep_store();
-  return false;
+    keep_store();
+    return false;
 }

@@ -44,9 +44,15 @@ constexpr std::uint32_t deadline_ms(std::chrono::milliseconds d) {
  @param link the link @param names the name table of the service @param schema_digest the schema digest of the service @param handled the method numbers this side serves @param retired the method numbers retired from the service @return the binding */
 inline Binding Bind(LinkBase* link, const Names& names, std::uint32_t schema_digest, std::span<const std::uint32_t> handled,
                     std::span<const std::uint32_t> retired) {
-  if (link == nullptr) return {nullptr, Status::BadState};
-  if (!link->ok()) return {nullptr, link->status()};
-  if (link->names_count() != names.count || link->names_digest() != names.digest || link->schema_digest() != schema_digest) return {nullptr, Status::InvalidArgument};
+  if (link == nullptr) {
+    return {nullptr, Status::BadState};
+  }
+  if (!link->ok()) {
+    return {nullptr, link->status()};
+  }
+  if (link->names_count() != names.count || link->names_digest() != names.digest || link->schema_digest() != schema_digest) {
+    return {nullptr, Status::InvalidArgument};
+  }
   const Status s = link->reserve(handled, retired);
   return {s.ok() ? link : nullptr, s};
 }

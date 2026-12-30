@@ -28,8 +28,9 @@ void ScriptUp() {
 
 TEST(RunnerSelf, PassingCaseDrivesTheApi) {
   ScriptUp();
-  EXPECT_TRUE(Passed("case ok\n  link mtu=23 names=1 digests=00000000,0000002A schema=BCA9AFE5 codecs=1,0 reliable=0\n"
-                     "  up 11223344\n  tx AABB\n  state HELLO\n  count CRC=0\n  deadline -\nend\n"));
+  EXPECT_TRUE(
+      Passed("case ok\n  link mtu=23 names=1 digests=00000000,0000002A schema=BCA9AFE5 codecs=1,0 reliable=0\n"
+             "  up 11223344\n  tx AABB\n  state HELLO\n  count CRC=0\n  deadline -\nend\n"));
   const fake::Core& c = fake::Instance();
   EXPECT_TRUE(c.memory_ok);
   EXPECT_FALSE(c.live);

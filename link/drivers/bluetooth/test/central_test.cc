@@ -7,9 +7,9 @@
 
 namespace {
 
+using btfake::Bytes;
 using bttest::Rig;
 using bttest::Unit;
-using btfake::Bytes;
 
 /// The tests of what a central sees: the service and characteristics of the profile.
 class Central : public bttest::BtTest {};
@@ -80,7 +80,9 @@ TEST_F(Central, ANotificationIsNeverStartedBeforeTheSubscriptionAndOnlyOneIsOpen
   fake.Delay(1);
   for (int i = 0; i < 40; i++) {
     const Bytes u = Unit(20, static_cast<std::uint8_t>(i + 1));
-    while (r.Send(u) != TPP_LINK_OK) r.Units();
+    while (r.Send(u) != TPP_LINK_OK) {
+      r.Units();
+    }
   }
   EXPECT_EQ(fake.violations, 0);
   EXPECT_EQ(fake.notifies, 40);

@@ -37,8 +37,10 @@ TEST(Settings, AWriteIsKeptOverAPowerCutAndOnlyWhatWasWrittenIsStored) {
   EXPECT_EQ(later.number(kOn), 0);
   EXPECT_TRUE(later.value(kName) == Bytes("abc"));
   SettingRow other[std::size(kRows)];
-  for (std::size_t i = 0; i < std::size(kRows); ++i) other[i] = kRows[i];
-  other[0].fallback = 7;   // an update with other defaults
+  for (std::size_t i = 0; i < std::size(kRows); ++i) {
+    other[i] = kRows[i];
+  }
+  other[0].fallback = 7;  // an update with other defaults
   other[2].fallback = 77;
   ASSERT_TRUE(r.settings.reset().ok());
   ASSERT_TRUE(r.settings.write(kLevel, Signed(-5)).ok());  // the value of the default, written
@@ -50,16 +52,24 @@ TEST(Settings, AWriteIsKeptOverAPowerCutAndOnlyWhatWasWrittenIsStored) {
 TEST(Settings, WrongNumbersTypesAndRangesAreRefusedAndNothingIsWritten) {
   Rig r;
   const std::uint32_t steps = sim::store_steps();
-  for (const std::int32_t n : {0, -1, 2, 99, 19001, INT32_MAX, INT32_MIN}) EXPECT_EQ(r.settings.write(n, Signed(1)).code, code::kNotFound) << n;
+  for (const std::int32_t n : {0, -1, 2, 99, 19001, INT32_MAX, INT32_MIN}) {
+    EXPECT_EQ(r.settings.write(n, Signed(1)).code, code::kNotFound) << n;
+  }
   EXPECT_EQ(r.settings.write(kLevel, SettingValue{}).code, code::kInvalidArgument);
   EXPECT_EQ(r.settings.write(kLevel, Unsigned(1)).code, code::kInvalidArgument);
   EXPECT_EQ(r.settings.write(kOn, Signed(1)).code, code::kInvalidArgument);
   EXPECT_EQ(r.settings.write(kName, Flag(true)).code, code::kInvalidArgument);
-  for (const std::int64_t n : {-101, 101}) EXPECT_EQ(r.settings.write(kLevel, Signed(n)).code, code::kOutOfRange) << n;
-  for (const std::int64_t n : {std::int64_t{-1}, std::int64_t{4294967296}, INT64_MAX, INT64_MIN}) EXPECT_EQ(r.settings.write(kLimit, Unsigned(n)).code, code::kOutOfRange) << n;
+  for (const std::int64_t n : {-101, 101}) {
+    EXPECT_EQ(r.settings.write(kLevel, Signed(n)).code, code::kOutOfRange) << n;
+  }
+  for (const std::int64_t n : {std::int64_t{-1}, std::int64_t{4294967296}, INT64_MAX, INT64_MIN}) {
+    EXPECT_EQ(r.settings.write(kLimit, Unsigned(n)).code, code::kOutOfRange) << n;
+  }
   EXPECT_EQ(r.settings.write(kName, Bytes("123456789")).code, code::kOutOfRange);  // at most 8
   EXPECT_EQ(r.settings.write(kKey, Bytes("123")).code, code::kOutOfRange);         // at least 4
-  for (const std::int64_t n : {0, 999, 60001}) EXPECT_EQ(r.settings.write(kSettingClaimHold, Unsigned(n)).code, code::kOutOfRange) << n;
+  for (const std::int64_t n : {0, 999, 60001}) {
+    EXPECT_EQ(r.settings.write(kSettingClaimHold, Unsigned(n)).code, code::kOutOfRange) << n;
+  }
   EXPECT_EQ(sim::store_steps(), steps);
   EXPECT_EQ(r.settings.changed(), 0);
   EXPECT_EQ(r.changes, 0);
@@ -73,7 +83,7 @@ TEST(Settings, ASecretIsKeptAndNeverTold) {
   const Ending e = r.settings.read(kKey, out);
   EXPECT_EQ(e.code, code::kPermissionDenied);
   EXPECT_TRUE(out == SettingValue{});
-  EXPECT_EQ(r.settings.changed(), 0);                          // no event
+  EXPECT_EQ(r.settings.changed(), 0);                       // no event
   EXPECT_TRUE(r.settings.value(kKey) == Bytes("hunter2"));  // the application has it
   EXPECT_EQ(r.changes, 1);
   ASSERT_TRUE(r.settings.reset().ok());

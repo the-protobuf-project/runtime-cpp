@@ -20,11 +20,17 @@ struct LampDevice : fwtest::v1::LampApp<LampDevice> {
   int lost_runs = 0;     ///< How many times link_lost() ran.
   int echo_runs = 0;     ///< How many times Echo ran.
   /// Runs on leaving Check.
-  void started() { ++started_runs; }
+  void started() {
+    ++started_runs;
+  }
   /// Runs when the session opens.
-  void link_up() { ++up_runs; }
+  void link_up() {
+    ++up_runs;
+  }
   /// Runs when the session is lost.
-  void link_lost() { ++lost_runs; }
+  void link_lost() {
+    ++lost_runs;
+  }
   /// Switches the LED and the relay, and says the LED.
   tpp::link::Rpc Switch(const fwtest::v1::SwitchRequest& q, fwtest::v1::State& s) {
     parts.led.set(q.on);
@@ -32,7 +38,7 @@ struct LampDevice : fwtest::v1::LampApp<LampDevice> {
     s.on = parts.led.is_on();
     return tpp::link::Rpc::Ok;
   }
-//! [app]
+  //! [app]
   /// Says whether the LED is on.
   tpp::link::Rpc Get(const fwtest::v1::GetRequest&, fwtest::v1::State& s) {
     s.on = parts.led.is_on();
@@ -47,8 +53,7 @@ struct LampDevice : fwtest::v1::LampApp<LampDevice> {
 };
 
 /// The device and the host on one wire. AppT is LampDevice or another application on LampApp.
-template <class AppT = LampDevice>
-struct Rig {
+template <class AppT = LampDevice> struct Rig {
   tpp::link::memory::Wire<244> wire;  ///< The wire.
   fwtest::v1::Store store;            ///< The memory of the device's link.
   tpp::fw::Runner runner;             ///< The runner of the device.
@@ -63,21 +68,32 @@ struct Rig {
   /// The order of every entry: wire, boot, open the device's end, bind, start (Check, LinkWait); nothing is pumped yet. Also the host's end of the wire when with_host.
   /// False when any of it failed, except a refusal of the hw, which shows in started.
   bool Start(bool with_host = true) {
-    if (!wire.status()) return false;
-    if (!app.wire(runner)) return false;
-    if (!runner.boot(now)) return false;
+    if (!wire.status()) {
+      return false;
+    }
+    if (!app.wire(runner)) {
+      return false;
+    }
+    if (!runner.boot(now)) {
+      return false;
+    }
     auto made = tpp::link::memory::Connect(store, wire.a(), fwtest::v1::LinkConfig());
-    if (!made) return false;
+    if (!made) {
+      return false;
+    }
     device = made.value();
-    if (!app.bind(device, runner)) return false;
+    if (!app.bind(device, runner)) {
+      return false;
+    }
     started = runner.start(now);
     return !with_host || host.Start(wire.b());
   }
   /// Wires, boots and starts with no link at all (it could not be opened): the outputs must stay at their safe levels.
-  bool StartWithoutLink() { return app.wire(runner) && runner.boot(now) && runner.start(now).ok(); }
+  bool StartWithoutLink() {
+    return app.wire(runner) && runner.boot(now) && runner.start(now).ok();
+  }
   /// Runs the device's round and the host's pump one millisecond at a time until done() or ms have passed.
-  template <class F>
-  bool RunUntil(const F& done, std::uint32_t ms = 5000) {
+  template <class F> bool RunUntil(const F& done, std::uint32_t ms = 5000) {
     for (std::uint32_t i = 0; i < ms && !done(); ++i, ++now) {
       runner.run_due(now);
       host.pump(now);
@@ -92,9 +108,13 @@ struct Rig {
     }
   }
   /// Runs until the session is open on both sides.
-  bool RunOpen() { return RunUntil([this] { return runner.life() == tpp::fw::Life::Running && host.opened; }); }
+  bool RunOpen() {
+    return RunUntil([this] { return runner.life() == tpp::fw::Life::Running && host.opened; });
+  }
   /// Runs until the last call of the host has ended.
-  bool RunAnswer() { return RunUntil([this] { return host.answer.done; }); }
+  bool RunAnswer() {
+    return RunUntil([this] { return host.answer.done; });
+  }
   /// Closes both ends before the wire goes.
   ~Rig() {
     host.Close();

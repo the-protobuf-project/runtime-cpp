@@ -13,7 +13,7 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr tpp::fw::BoardPins kBoard{.exist = (std::uint64_t{1} << 40) - 1, .refused = std::uint64_t{1} << 19};  ///< Pins 0 to 39; the board needs 19.
-constexpr tpp::fw::Wire kWires[] = {{"led", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};       ///< Pin 2 has a part.
+constexpr tpp::fw::Wire kWires[] = {{"led", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};        ///< Pin 2 has a part.
 /// A desk on a new chip with the rules above.
 PinDesk Desk(bool open = true) {
   sim::reset();
@@ -39,7 +39,9 @@ TEST(PinRules, SayWhyAPinIsRefused) {
   EXPECT_EQ(open.check(4), PinVerdict::Allowed);
   EXPECT_EQ(open.check(2), PinVerdict::Wired);
   EXPECT_EQ(open.check(19), PinVerdict::Board);
-  for (const std::int32_t pin : {-1, 40, 63, 64, INT32_MAX, INT32_MIN}) EXPECT_EQ(open.check(pin), PinVerdict::NoSuchPin) << pin;
+  for (const std::int32_t pin : {-1, 40, 63, 64, INT32_MAX, INT32_MIN}) {
+    EXPECT_EQ(open.check(pin), PinVerdict::NoSuchPin) << pin;
+  }
   EXPECT_EQ(PinRules(kBoard, kWires, false).check(4), PinVerdict::Closed);
   EXPECT_EQ(PinRules().check(4), PinVerdict::NoSuchPin);
 }
@@ -110,11 +112,13 @@ TEST(PinDesk, HasRoomForAFixedNumberOfPins) {
   sim::reset();
   PinDesk d;
   d.set_rules(PinRules({.exist = ~std::uint64_t{0}}, {}, true));
-  for (std::int32_t pin = 0; pin < static_cast<std::int32_t>(PinDesk::kMaxPins); ++pin) ASSERT_TRUE(d.setup(pin, TPP_HW_PIN_INPUT, 0).ok());
+  for (std::int32_t pin = 0; pin < static_cast<std::int32_t>(PinDesk::kMaxPins); ++pin) {
+    ASSERT_TRUE(d.setup(pin, TPP_HW_PIN_INPUT, 0).ok());
+  }
   EXPECT_EQ(d.setup(50, TPP_HW_PIN_INPUT, 0).code, code::kResourceExhausted);
-  EXPECT_TRUE(d.setup(3, TPP_HW_PIN_OUTPUT, 0).ok());  // one that has a place already
+  EXPECT_TRUE(d.setup(3, TPP_HW_PIN_OUTPUT, 0).ok());                                 // one that has a place already
   EXPECT_EQ(d.setup(4, TPP_HW_PIN_OUTPUT_OPEN_DRAIN, 0).code, code::kUnimplemented);  // the simulated chip has none
-  EXPECT_TRUE(d.setup(50, TPP_HW_PIN_INPUT, 0).ok());                                // and its place is free again
+  EXPECT_TRUE(d.setup(50, TPP_HW_PIN_INPUT, 0).ok());                                 // and its place is free again
 }
 
 }  // namespace

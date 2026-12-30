@@ -41,7 +41,9 @@ static int32_t unsupported(tpp_link *l, uint64_t now_ms) {
 }
 
 int32_t tpp_link_send_item(tpp_link *l, uint32_t call_id, const uint8_t *payload, uint32_t len, uint64_t now_ms) {
-    (void)call_id; (void)payload; (void)len;
+    (void)call_id;
+    (void)payload;
+    (void)len;
     return unsupported(l, now_ms);
 }
 
@@ -51,12 +53,16 @@ int32_t tpp_link_end(tpp_link *l, uint32_t call_id, uint64_t now_ms) {
 }
 
 int32_t tpp_link_send_ritem(tpp_link *l, uint32_t call_id, const uint8_t *payload, uint32_t len, uint64_t now_ms) {
-    (void)call_id; (void)payload; (void)len;
+    (void)call_id;
+    (void)payload;
+    (void)len;
     return unsupported(l, now_ms);
 }
 
 int32_t tpp_link_consume(tpp_link *l, uint32_t side, uint32_t call_id, uint32_t n, uint64_t now_ms) {
-    (void)side; (void)call_id; (void)n;
+    (void)side;
+    (void)call_id;
+    (void)n;
     return unsupported(l, now_ms);
 }
 

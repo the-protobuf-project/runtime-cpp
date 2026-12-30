@@ -8,12 +8,12 @@
 
 namespace tpp::link {
 
-class Call;                                        ///< A call in flight (call.hpp).
-template <class Rep> class Reply;                  ///< The right to answer one served call (call.hpp).
-template <class Rep> struct Outcome;               ///< The end of a call (call.hpp).
-template <class Item> class RequestStreamCall;     ///< A call in flight whose request is a stream (stream_call.hpp).
-template <class Item> class StreamReply;           ///< The right to answer one served call with a stream (stream_call.hpp).
-template <class T> struct Incoming;                ///< What a handler of a streaming call is told (stream_call.hpp).
+class Call;                                     ///< A call in flight (call.hpp).
+template <class Rep> class Reply;               ///< The right to answer one served call (call.hpp).
+template <class Rep> struct Outcome;            ///< The end of a call (call.hpp).
+template <class Item> class RequestStreamCall;  ///< A call in flight whose request is a stream (stream_call.hpp).
+template <class Item> class StreamReply;        ///< The right to answer one served call with a stream (stream_call.hpp).
+template <class T> struct Incoming;             ///< What a handler of a streaming call is told (stream_call.hpp).
 
 }  // namespace tpp::link
 

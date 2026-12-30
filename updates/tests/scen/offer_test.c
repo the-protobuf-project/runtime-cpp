@@ -14,7 +14,9 @@ static scen S;
 static uint32_t history_count(void) {
     tpp_updates_record h;
     uint32_t n = 0u;
-    while (tpp_updates_history_get(S.u, n, &h) == 0) n++;
+    while (tpp_updates_history_get(S.u, n, &h) == 0) {
+        n++;
+    }
     return n;
 }
 
@@ -22,7 +24,9 @@ static uint32_t history_count(void) {
 static int32_t offer_as(uint32_t id, int changed, tpp_updates_reply *r) {
     uint8_t body[108];
     memcpy(body, S.body, 108);
-    if (changed) body[20] ^= 1u;
+    if (changed) {
+        body[20] ^= 1u;
+    }
     return tpp_updates_offer(S.u, id, body, 108u, FAKE_KEY_ID, S.sig, 64u, 0u, r);
 }
 
@@ -64,7 +68,8 @@ static void after_rolled_back(void) {
     S.d.h.health = TPP_UPDATES_HEALTH_OK, S.attempt = 8u; /* the image again is a new attempt: it runs, and the first stays what it was */
     CHECK(scen_host(&S) == SCEN_ENDED && scen_status(&S).state == TPP_UPDATES_STATE_CONFIRMED && scen_status(&S).attempt_id == 8u && scen_running_new(&S));
     repeat_after_end(8u, TPP_UPDATES_STATE_CONFIRMED, S.new_size);
-    CHECK(offer_as(7u, 0, &r) == 0 && r.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && r.state == TPP_UPDATES_STATE_ROLLED_BACK && r.chunk_size == 0u); /* in the history now */
+    CHECK(offer_as(7u, 0, &r) == 0 && r.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && r.state == TPP_UPDATES_STATE_ROLLED_BACK &&
+          r.chunk_size == 0u); /* in the history now */
     CHECK(offer_as(7u, 1, &r) == TPP_UPDATES_E_ALREADY_EXISTS);
     scen_free(&S);
 }
@@ -75,10 +80,13 @@ static void after_failed(void) {
     ended(&kRuns[12], TPP_UPDATES_STATE_FAILED);
     repeat_after_end(7u, TPP_UPDATES_STATE_FAILED, scen_status(&S).offset);
     S.corrupt = 0u, S.attempt = 8u;
-    CHECK(offer_as(8u, 0, &r) == 0 && r.decision == TPP_UPDATES_DECISION_ACCEPTED && r.state == TPP_UPDATES_STATE_OFFERED && r.offset == 0u && r.chunk_size == 192u);
-    CHECK(offer_as(7u, 0, &r) == 0 && r.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && r.state == TPP_UPDATES_STATE_FAILED); /* the record of 7 is the history's now */
+    CHECK(offer_as(8u, 0, &r) == 0 && r.decision == TPP_UPDATES_DECISION_ACCEPTED && r.state == TPP_UPDATES_STATE_OFFERED && r.offset == 0u &&
+          r.chunk_size == 192u);
+    CHECK(offer_as(7u, 0, &r) == 0 && r.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED &&
+          r.state == TPP_UPDATES_STATE_FAILED); /* the record of 7 is the history's now */
     CHECK(offer_as(7u, 1, &r) == TPP_UPDATES_E_ALREADY_EXISTS);
-    CHECK(offer_as(8u, 0, &r) == 0 && r.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && r.state == TPP_UPDATES_STATE_OFFERED && r.chunk_size == 192u); /* a live repeat: chunk size, offset */
+    CHECK(offer_as(8u, 0, &r) == 0 && r.decision == TPP_UPDATES_DECISION_ALREADY_ACCEPTED && r.state == TPP_UPDATES_STATE_OFFERED &&
+          r.chunk_size == 192u); /* a live repeat: chunk size, offset */
     CHECK(offer_as(8u, 1, &r) == TPP_UPDATES_E_ALREADY_EXISTS);
     CHECK(scen_host(&S) == SCEN_ENDED && scen_status(&S).state == TPP_UPDATES_STATE_CONFIRMED && scen_status(&S).attempt_id == 8u);
     scen_free(&S);

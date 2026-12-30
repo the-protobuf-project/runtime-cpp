@@ -38,7 +38,8 @@ int32_t tpp_link_chtx_busy_delay(uint32_t sends, uint32_t *delay_ms) {
 int32_t tpp_link_chtx_packet_size(const tpp_link *l, uint32_t *size) {
     uint32_t usable = l->session.mtu;
     const uint32_t tf = l->kept.transport_flags;
-    if ((tf & (uint32_t)TPP_LINK_T_BOUNDARIES) != 0u && (tf & (uint32_t)(TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) != (uint32_t)(TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) {
+    if ((tf & (uint32_t)TPP_LINK_T_BOUNDARIES) != 0u &&
+        (tf & (uint32_t)(TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) != (uint32_t)(TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) {
         usable -= (uint32_t)TPP_LINK_CRC_BYTES; /* a datagram unit holds the packet and the trailer */
     }
     if (l->session.peer_max_packet != 0u && l->session.peer_max_packet < usable) {

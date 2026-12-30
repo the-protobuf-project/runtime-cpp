@@ -13,7 +13,11 @@
 namespace tpp_soak {
 
 /// What a message is: an acknowledged publish, a best-effort publish, or a call (an acknowledged request with a reply).
-enum class Kind : std::uint8_t { kAck, kBe, kCall };
+enum class Kind : std::uint8_t {
+  kAck,
+  kBe,
+  kCall
+};
 
 /// What the ledger knows of one message.
 struct Msg {
@@ -57,7 +61,9 @@ class Ledger {
   /// Creates the ledger of a run.
   explicit Ledger(std::uint64_t seed) : seed_(seed) {}
   /// The next counter of a stream.
-  std::uint32_t Next(std::uint32_t key) const { return static_cast<std::uint32_t>(streams_[key].msgs.size()); }
+  std::uint32_t Next(std::uint32_t key) const {
+    return static_cast<std::uint32_t>(streams_[key].msgs.size());
+  }
   /// Records a message the sender is about to start.
   void Begin(std::uint32_t key, Kind kind, std::uint32_t len);
   /// Takes the last recorded message back (the send call refused it).
@@ -72,17 +78,27 @@ class Ledger {
   /// Records a failure (printf style); the first one is kept.
   void Fail(const char* fmt, ...) __attribute__((format(printf, 2, 3)));
   /// True after any failure.
-  bool failed() const { return fails_ != 0; }
+  bool failed() const {
+    return fails_ != 0;
+  }
   /// The text of the first failure.
-  const std::string& first_fail() const { return first_; }
+  const std::string& first_fail() const {
+    return first_;
+  }
   /// How many failures were recorded.
-  std::uint32_t fails() const { return fails_; }
+  std::uint32_t fails() const {
+    return fails_;
+  }
   /// Acknowledged messages and calls without a result yet.
-  std::uint32_t pending() const { return pending_; }
+  std::uint32_t pending() const {
+    return pending_;
+  }
   /// The counts of the run.
   Totals Count() const;
   /// The seed.
-  std::uint64_t seed() const { return seed_; }
+  std::uint64_t seed() const {
+    return seed_;
+  }
   /// The virtual time, set by the run; failures are stamped with it.
   std::uint64_t now_ms = 0;
 

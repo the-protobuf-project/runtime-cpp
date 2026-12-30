@@ -17,7 +17,9 @@ struct Rig {
   Rig() : table(Table()) {}
   // Attaches the services in the order given, then fills.
   void Fill(std::initializer_list<Fake*> services) {
-    for (Fake* s : services) ASSERT_EQ(s->Attach(hub, table), TPP_LINK_OK);
+    for (Fake* s : services) {
+      ASSERT_EQ(s->Attach(hub, table), TPP_LINK_OK);
+    }
     ASSERT_EQ(tpp_link_hub_fill(&hub, &cfg), TPP_LINK_OK);
   }
   tpp_link_hub hub = {};
@@ -39,7 +41,7 @@ TEST(HubRoute, TheFirstAnswerOtherThanUnknownIdWinsAndTheRestAreNotAsked) {
   EXPECT_EQ(rig.cfg.on_request(rig.cfg.user, &r), TPP_LINK_E_NO_HANDLER);
   EXPECT_EQ(c.model.asked.size(), 2U);  // c was asked first and said UNKNOWN_ID
   EXPECT_EQ(a.model.got.size(), 2U);
-  EXPECT_TRUE(b.model.asked.empty());   // b was never asked
+  EXPECT_TRUE(b.model.asked.empty());  // b was never asked
 }
 
 TEST(HubRoute, AnIdNoServiceTakesIsUnknownIdAndEveryServiceWasAskedOnce) {
@@ -80,7 +82,9 @@ TEST(HubRoute, AServiceWithNoOperationsAnswersAsOneThatOwnsNothing) {
 
 // Two services with the same call id open in both ends at once: 7 is served by a (callee) and issued by b (caller), 9 the other way round.
 TEST(HubRoute, AnItemGoesToTheServiceThatHoldsTheCallOnThatSide) {
-  if (!TPP_LINK_STREAMING) GTEST_SKIP() << "built with TPP_LINK_STREAMING=0: the item paths are out";
+  if (!TPP_LINK_STREAMING) {
+    GTEST_SKIP() << "built with TPP_LINK_STREAMING=0: the item paths are out";
+  }
   Rig rig;
   Fake a, b;
   a.model.callee = {7};
@@ -91,28 +95,33 @@ TEST(HubRoute, AnItemGoesToTheServiceThatHoldsTheCallOnThatSide) {
   b.model.answer = TPP_LINK_E_BUSY;  // told apart by the answer
   rig.Fill({&a, &b});
   const tpp_link_item seven = Item(7), nine = Item(9);
-  EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &seven), TPP_LINK_OK);         // an ITEM of call 7 reaches the callee: a
-  EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &seven), TPP_LINK_E_BUSY);   // an RITEM of call 7 reaches the caller: b
-  EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &nine), TPP_LINK_E_BUSY);     // the other way for call 9
+  EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &seven), TPP_LINK_OK);       // an ITEM of call 7 reaches the callee: a
+  EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &seven), TPP_LINK_E_BUSY);  // an RITEM of call 7 reaches the caller: b
+  EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &nine), TPP_LINK_E_BUSY);    // the other way for call 9
   EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &nine), TPP_LINK_OK);
   EXPECT_EQ(a.model.got, (std::vector<std::uint32_t>{7, 9}));
   EXPECT_EQ(b.model.got, (std::vector<std::uint32_t>{7, 9}));
 }
 
 TEST(HubRoute, AnItemOfNoServiceIsNoHandlerAndTheOrderOfAttachDoesNotMatter) {
-  if (!TPP_LINK_STREAMING) GTEST_SKIP() << "built with TPP_LINK_STREAMING=0: the item paths are out";
+  if (!TPP_LINK_STREAMING) {
+    GTEST_SKIP() << "built with TPP_LINK_STREAMING=0: the item paths are out";
+  }
   for (const bool a_first : {true, false}) {
     Rig rig;
     Fake a, b;
     a.model.callee = {7};
     b.model.caller = {7};
     b.model.answer = TPP_LINK_E_BUSY;
-    if (a_first) rig.Fill({&a, &b});
-    else rig.Fill({&b, &a});
+    if (a_first) {
+      rig.Fill({&a, &b});
+    } else {
+      rig.Fill({&b, &a});
+    }
     const tpp_link_item seven = Item(7), eight = Item(8);
     EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &seven), TPP_LINK_OK);
     EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &seven), TPP_LINK_E_BUSY);
-    EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &eight), TPP_LINK_E_NO_HANDLER);   // not held by any service: not NOT_FOUND, which the core counts as a bad result
+    EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &eight), TPP_LINK_E_NO_HANDLER);  // not held by any service: not NOT_FOUND, which the core counts as a bad result
     EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &eight), TPP_LINK_E_NO_HANDLER);
   }
 }

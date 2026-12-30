@@ -18,7 +18,8 @@ TEST(TwoWay, ReplyInsideTheHandlerIsRefusedWhileTheOwnRequestIsQueued) {
   w.Print("both call at the same turn, handlers reply inside and give up");
   ASSERT_EQ(w.a.replied.size(), 1U);
   ASSERT_EQ(w.b.replied.size(), 1U);
-  EXPECT_ST(w.a.replied[0], WouldBlock);  // each side's own REQUEST sat in its slot, taken or not acknowledged yet (spec.md 6.7: the channel holds an acknowledged message)
+  EXPECT_ST(w.a.replied[0],
+            WouldBlock);  // each side's own REQUEST sat in its slot, taken or not acknowledged yet (spec.md 6.7: the channel holds an acknowledged message)
   EXPECT_ST(w.b.replied[0], WouldBlock);
   EXPECT_TRUE(w.a.ended.empty() && w.b.ended.empty());  // the refused replies were never sent, and the handlers gave up
   w.Run(600);
@@ -44,8 +45,12 @@ TEST(TwoWay, BusyOnAWouldBlockReplyRepeatsInStepUntilTheDeadlines) {
   EXPECT_TRUE(w.b.ended[0] == Rpc::DeadlineExceeded);
   EXPECT_GE(w.a.asked, 3);  // the REQUEST was sent again after 100 and 200 ms (spec.md 6.6) and each time met the other's resend
   EXPECT_GE(w.b.asked, 3);
-  for (const Status& s : w.a.replied) EXPECT_ST(s, WouldBlock);
-  for (const Status& s : w.b.replied) EXPECT_ST(s, WouldBlock);
+  for (const Status& s : w.a.replied) {
+    EXPECT_ST(s, WouldBlock);
+  }
+  for (const Status& s : w.b.replied) {
+    EXPECT_ST(s, WouldBlock);
+  }
 }
 
 TEST(TwoWay, ADeferredReplyGoesAsSoonAsTheChannelIsFree) {

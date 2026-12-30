@@ -46,7 +46,9 @@ std::int32_t PeerLink::OnItem(void* u, const tpp_link_item* it) {
 std::int32_t PeerLink::OnRitem(void* u, const tpp_link_item* it) {
   PeerLink* p = static_cast<PeerLink*>(u);
   for (const auto& entry : p->refs_) {
-    if (!entry.second.call || entry.second.call_id != it->call_id) continue;
+    if (!entry.second.call || entry.second.call_id != it->call_id) {
+      continue;
+    }
     p->Out("ritem " + std::to_string(entry.first) + " " + ToHex(it->payload, it->payload_len));
     return TPP_LINK_OK;
   }

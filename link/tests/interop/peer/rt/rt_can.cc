@@ -37,7 +37,9 @@ bool RtPeer::InitCan(const LinkSetup& s) {
     o.unit = s.unit;  // BS 0 and STmin 0: what this node asks of the peer's sender
     conn_mem_.assign(tpp_link_conn_memory_size(&cfg) / 8U + 2U, 0U);
     const std::int32_t rc = tpp_link_can_connect(&conn_, name.c_str(), &o, &cfg, conn_mem_.data(), static_cast<std::uint32_t>(conn_mem_.size() * 8U));
-    if (rc == TPP_LINK_OK) *out = tpp_link_conn_link(&conn_);
+    if (rc == TPP_LINK_OK) {
+      *out = tpp_link_conn_link(&conn_);
+    }
     return rc;
   };
   f.release = [this]() { tpp_link_conn_close(&conn_); };
@@ -56,20 +58,26 @@ bool RtPeer::StepCan() {
   for (int i = 0; i < kMaxSteps; ++i) {
     std::uint64_t next = 0;
     (void)tpp_link_conn_step(&conn_, now_, &next);
-    if (tpp_can_udp_pending(&port_) == 0U) return false;  // no frame went out in that step: nothing more to do now
+    if (tpp_can_udp_pending(&port_) == 0U) {
+      return false;  // no frame went out in that step: nothing more to do now
+    }
   }
   return true;
 }
 
 /// The descriptor to wait on: the CAN frame port or the UDP socket, -1 before init.
-int RtPeer::Fd() const { return !ready_ ? -1 : (a_.can ? tpp_can_udp_fd(&port_) : udp_.fd); }
+int RtPeer::Fd() const {
+  return !ready_ ? -1 : (a_.can ? tpp_can_udp_fd(&port_) : udp_.fd);
+}
 
 /// Writes the ISO-TP counters of the CAN conn to stderr, when it has them.
 void RtPeer::PrintCanCounters() const {
   const tpp_isotp_counters* c = tpp_link_can_counters(&conn_);
-  if (c == nullptr) return;
-  std::fprintf(stderr, "can-counters bad_frame %u unexpected %u seq %u rx_full %u n_as %u n_ar %u n_bs %u n_cr %u rx_overrun %u fc_abort %u\n", c->bad_frame, c->unexpected, c->seq, c->rx_full,
-               c->n_as, c->n_ar, c->n_bs, c->n_cr, c->rx_overrun, c->fc_abort);
+  if (c == nullptr) {
+    return;
+  }
+  std::fprintf(stderr, "can-counters bad_frame %u unexpected %u seq %u rx_full %u n_as %u n_ar %u n_bs %u n_cr %u rx_overrun %u fc_abort %u\n", c->bad_frame,
+               c->unexpected, c->seq, c->rx_full, c->n_as, c->n_ar, c->n_bs, c->n_cr, c->rx_overrun, c->fc_abort);
   std::fflush(stderr);
 }
 

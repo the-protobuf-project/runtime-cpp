@@ -19,7 +19,9 @@ inline void ReportNote(void*, const Note& n) {
   const auto a = static_cast<long long>(n.a), b = static_cast<long long>(n.b);
   switch (n.kind) {
     case Note::Kind::Published:  // the first five readings and then every tenth: the transcript stays short at 100 ms
-      if (n.a >= 5 && n.a % 10 != 0) break;
+      if (n.a >= 5 && n.a % 10 != 0) {
+        break;
+      }
       std::printf("device: %s.PublishReading: reading %lld is %lld centi-celsius\n", kService, a, b);
       break;
     case Note::Kind::Configured:
@@ -39,9 +41,10 @@ inline void ReportNote(void*, const Note& n) {
       break;
     case Note::Kind::ReplayEnded:
       std::printf("device: %s.ReplayReadings ended: status %lld (%s)\n", kService, a,
-                  n.a == static_cast<int>(tpp::link::Rpc::Cancelled)  ? "cancelled"
+                  n.a == static_cast<int>(tpp::link::Rpc::Cancelled)          ? "cancelled"
                   : n.a == static_cast<int>(tpp::link::Rpc::DeadlineExceeded) ? "deadline exceeded"
-                  : n.a == static_cast<int>(tpp::link::Rpc::Unavailable) ? "session lost" : "other");
+                  : n.a == static_cast<int>(tpp::link::Rpc::Unavailable)      ? "session lost"
+                                                                              : "other");
       break;
   }
 }

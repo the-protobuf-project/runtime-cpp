@@ -24,8 +24,16 @@ inline constexpr tpp::fw::Wire kWiring[] = {
 };
 
 /// The sizes of the link of the device, from the numbers that Link generated; the largest message is the table's.
-inline constexpr tpp::link::Limits kLimits{.max_packet = 244, .mtu = 244, .channels = fwtest_table::kChannelsNeeded, .max_message = fwtest_table::kMaxMessage,
-                                           .rx_slots = 1, .tx_slots = 1, .max_calls = 2, .handlers = fwtest_table::kHandlersNeeded, .stream_window = 0, .parked = 2};
+inline constexpr tpp::link::Limits kLimits{.max_packet = 244,
+                                           .mtu = 244,
+                                           .channels = fwtest_table::kChannelsNeeded,
+                                           .max_message = fwtest_table::kMaxMessage,
+                                           .rx_slots = 1,
+                                           .tx_slots = 1,
+                                           .max_calls = 2,
+                                           .handlers = fwtest_table::kHandlersNeeded,
+                                           .stream_window = 0,
+                                           .parked = 2};
 static_assert(fwtest_table::Fits(kLimits) && link::Lamp::Fits(kLimits), "the limits must fit the table and the service");
 
 /// The memory of the link of the device: no heap.
@@ -38,22 +46,24 @@ inline tpp::link::Config LinkConfig() {
 
 /// The parts of the application, as firmware.yaml wires them.
 struct Parts {
-  tpp::fw::Led led{kWiring[0]};      ///< The LED.
-  tpp::fw::Led relay{kWiring[1]};    ///< The relay (an output that needs the link).
+  tpp::fw::Led led{kWiring[0]};                                   ///< The LED.
+  tpp::fw::Led relay{kWiring[1]};                                 ///< The relay (an output that needs the link).
   tpp::fw::Button button{kWiring[2], tpp::fw::Button::Pull::Up};  ///< The button, to ground with a pull-up.
 };
 
 /// The base of the owner's App: it has the parts and binds each method of the service to the member function of App of the same name.
-template <class App>
-class LampApp : public tpp::fw::AppBase<App> {
+template <class App> class LampApp : public tpp::fw::AppBase<App> {
  public:
   Parts parts;  ///< The parts, for the owner's methods.
 
   /// Gives the runner the wiring table and the parts. It needs no link, so a board calls it, then runner.boot(), before it opens the link. Ok, or why not.
   tpp::link::Status wire(tpp::fw::Runner& runner) {
     tpp::link::Status st = runner.wire(kWiring);
-    for (tpp::fw::Part* part : {static_cast<tpp::fw::Part*>(&parts.led), static_cast<tpp::fw::Part*>(&parts.relay), static_cast<tpp::fw::Part*>(&parts.button)}) {
-      if (st) st = runner.add(*part);
+    for (tpp::fw::Part* part :
+         {static_cast<tpp::fw::Part*>(&parts.led), static_cast<tpp::fw::Part*>(&parts.relay), static_cast<tpp::fw::Part*>(&parts.button)}) {
+      if (st) {
+        st = runner.add(*part);
+      }
     }
     return st;
   }
@@ -62,32 +72,42 @@ class LampApp : public tpp::fw::AppBase<App> {
   tpp::link::Status bind(tpp::link::Connection conn, tpp::fw::Runner& runner) {
     tpp::link::Status st;
     const link::Lamp service = link::Lamp::Use(conn, link::Lamp::Codecs{});
-    if (st && !service.status()) st = service.status();
+    if (st && !service.status()) {
+      st = service.status();
+    }
     App* app = static_cast<App*>(this);
     // A method the App does not have is not served: Link answers it NoHandler, which the caller sees as Unimplemented.
     if constexpr (requires(App& a, const SwitchRequest& q, State& s) { a.Switch(q, s); }) {
-      if (st) st = service.Switch().Serve([app](const SwitchRequest& q, tpp::link::Reply<State> reply) -> tpp::link::Status {
-        State out;
-        return app->answer(reply, out, [&](State& s) { return app->Switch(q, s); });
-      });
+      if (st) {
+        st = service.Switch().Serve([app](const SwitchRequest& q, tpp::link::Reply<State> reply) -> tpp::link::Status {
+          State out;
+          return app->answer(reply, out, [&](State& s) { return app->Switch(q, s); });
+        });
+      }
     }
     if constexpr (requires(App& a, const GetRequest& q, State& s) { a.Get(q, s); }) {
-      if (st) st = service.Get().Serve([app](const GetRequest& q, tpp::link::Reply<State> reply) -> tpp::link::Status {
-        State out;
-        return app->answer(reply, out, [&](State& s) { return app->Get(q, s); });
-      });
+      if (st) {
+        st = service.Get().Serve([app](const GetRequest& q, tpp::link::Reply<State> reply) -> tpp::link::Status {
+          State out;
+          return app->answer(reply, out, [&](State& s) { return app->Get(q, s); });
+        });
+      }
     }
     if constexpr (requires(App& a, const DimRequest& q, State& s) { a.Dim(q, s); }) {
-      if (st) st = service.Dim().Serve([app](const DimRequest& q, tpp::link::Reply<State> reply) -> tpp::link::Status {
-        State out;
-        return app->answer(reply, out, [&](State& s) { return app->Dim(q, s); });
-      });
+      if (st) {
+        st = service.Dim().Serve([app](const DimRequest& q, tpp::link::Reply<State> reply) -> tpp::link::Status {
+          State out;
+          return app->answer(reply, out, [&](State& s) { return app->Dim(q, s); });
+        });
+      }
     }
     if constexpr (requires(App& a, const EchoRequest& q, EchoRequest& s) { a.Echo(q, s); }) {
-      if (st) st = service.Echo().Serve([app](const EchoRequest& q, tpp::link::Reply<EchoRequest> reply) -> tpp::link::Status {
-        EchoRequest out;
-        return app->answer(reply, out, [&](EchoRequest& s) { return app->Echo(q, s); });
-      });
+      if (st) {
+        st = service.Echo().Serve([app](const EchoRequest& q, tpp::link::Reply<EchoRequest> reply) -> tpp::link::Status {
+          EchoRequest out;
+          return app->answer(reply, out, [&](EchoRequest& s) { return app->Echo(q, s); });
+        });
+      }
     }
     return st ? this->bind_runner(conn, runner) : st;
   }

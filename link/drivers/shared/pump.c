@@ -6,9 +6,8 @@
 #include <stddef.h>
 
 int32_t tpp_host_pump_init(tpp_host_pump *p, const tpp_host_pump_config *cfg) {
-    if (p == NULL || cfg == NULL || cfg->link == NULL || cfg->ops == NULL || cfg->ops->send == NULL ||
-        cfg->ops->receive == NULL || cfg->tx_buf == NULL || cfg->tx_cap == 0u || cfg->rx_buf == NULL ||
-        cfg->rx_cap == 0u) {
+    if (p == NULL || cfg == NULL || cfg->link == NULL || cfg->ops == NULL || cfg->ops->send == NULL || cfg->ops->receive == NULL || cfg->tx_buf == NULL ||
+        cfg->tx_cap == 0u || cfg->rx_buf == NULL || cfg->rx_cap == 0u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     p->cfg = *cfg;

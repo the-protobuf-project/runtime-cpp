@@ -37,7 +37,13 @@ struct RtArgs {
 };
 
 /// What a waiting command is.
-enum class Op : std::uint8_t { kPublish, kCall, kPing, kCancel, kReply };
+enum class Op : std::uint8_t {
+  kPublish,
+  kCall,
+  kPing,
+  kCancel,
+  kReply
+};
 
 /// A command the link has not taken yet (WOULD_BLOCK or NOT_OPEN): it waits in order and is offered again.
 struct Waiting {

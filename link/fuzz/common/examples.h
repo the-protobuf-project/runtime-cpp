@@ -13,8 +13,8 @@ namespace tpp_fuzz {
 
 /** A named example: hex bytes. */
 struct Example {
-  const char* name;  /**< file name stem of the seed corpus */
-  const char* hex;   /**< bytes as hex text */
+  const char* name; /**< file name stem of the seed corpus */
+  const char* hex;  /**< bytes as hex text */
 };
 
 /** The packets of spec.md section 16: DATA, ACK and HELLO, whole and fragmented. */

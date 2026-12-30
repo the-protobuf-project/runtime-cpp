@@ -42,7 +42,9 @@ TEST(MtuRange, InitRefusesAUnitAbove65535OnEveryDatagramBinding) {
 
 TEST(MtuRange, InitRefusesAUnitAbove65535OnAStreamBinding) {
   TPP_SKIP_WITHOUT_STREAM();
-  for (const std::uint32_t mtu : kTooLarge) ExpectRefused(kStream, mtu);
+  for (const std::uint32_t mtu : kTooLarge) {
+    ExpectRefused(kStream, mtu);
+  }
 }
 
 TEST(MtuRange, TheLargestUnitGivesTheSizesOfTheFormulasWithoutWrapping) {

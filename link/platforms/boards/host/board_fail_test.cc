@@ -19,7 +19,9 @@ namespace {
 /// The number of file descriptors open in the process.
 int OpenCount() {
   int n = 0;
-  for (int fd = 0; fd < 1024; ++fd) n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;
+  for (int fd = 0; fd < 1024; ++fd) {
+    n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;
+  }
   return n;
 }
 

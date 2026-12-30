@@ -29,42 +29,42 @@ enum {
 
 /** The codes of tpp_bt_port_error that are not BTstack's own (BTstack's are one byte, the SDK's are negative). */
 enum {
-    TPP_BTSTACK_E_TABLE = 0x100,    /**< the attribute table has no service of Link, or lacks one of its characteristics */
-    TPP_BTSTACK_E_TIMEOUT = 0x101   /**< the controller did not reach the working state in TPP_BTSTACK_START_MS */
+    TPP_BTSTACK_E_TABLE = 0x100,  /**< the attribute table has no service of Link, or lacks one of its characteristics */
+    TPP_BTSTACK_E_TIMEOUT = 0x101 /**< the controller did not reach the working state in TPP_BTSTACK_START_MS */
 };
 
 /** The state of the port. */
 typedef struct tpp_btstack_state {
-    tpp_bt_sink *sink;                              /**< where the callbacks post; NULL when unbound */
-    const tpp_bt_port *owner;                       /**< the tpp_bt_port that registered (the one the binding keeps), NULL when none */
+    tpp_bt_sink *sink;                               /**< where the callbacks post; NULL when unbound */
+    const tpp_bt_port *owner;                        /**< the tpp_bt_port that registered (the one the binding keeps), NULL when none */
     btstack_context_callback_registration_t request; /**< the request for "can send now" of the notification that is open */
-    btstack_packet_callback_registration_t hci;     /**< our HCI event handler (state, disconnection with its reason) */
-    att_service_handler_t link;                     /**< the handler of the service of Link: writes, and the ATT events */
-    att_service_handler_t gap;                      /**< connect: the handler of the GAP service, which serves the device name */
-    int32_t error;                                  /**< the stack's code of the latest IO failure of register or start */
-    uint16_t con;                                   /**< the connection handle, valid with conn */
-    uint16_t to_handle;                             /**< the value handle of "to device" */
-    uint16_t from_handle;                           /**< the value handle of "from device" */
-    uint16_t ccc_handle;                            /**< the handle of the Client Characteristic Configuration of "from device" */
-    uint16_t name_handle;                           /**< the value handle of the GAP device name (connect), else 0 */
-    uint16_t unit_len;                              /**< bytes of unit that the open notification sends */
-    uint8_t gen;                                    /**< the count of connections, modulo 256: the generation of the records */
-    uint8_t phase;                                  /**< how far the service is: a TPP_BTSTACK_PHASE_* */
-    uint8_t encrypted;                              /**< 1 when register asked for an encrypted link */
-    uint8_t name_len;                               /**< connect: the bytes of name */
-    uint8_t adv_len;                                /**< the bytes of adv */
-    uint8_t scan_len;                               /**< the bytes of scan */
-    uint8_t conn;                                   /**< a central is connected */
-    uint8_t sub;                                    /**< the central enabled notifications */
-    uint8_t pending;                                /**< a notification waits for "can send now" */
-    uint8_t run;                                    /**< connect: started */
-    uint8_t arch;                                   /**< connect: we called cyw43_arch_init */
-    uint8_t working;                                /**< the controller is working (read across threads) */
-    uint8_t listed;                                 /**< the handlers are in BTstack's list (BTstack has no remove: they stay, and are never added twice) */
-    char name[TPP_BT_NAME_MAX];                /**< connect: the name (a copy, no NUL) */
-    uint8_t adv[TPP_BT_ADV_MAX];               /**< the advertising data (BTstack keeps the pointer) */
-    uint8_t scan[TPP_BT_ADV_MAX];              /**< the scan response (BTstack keeps the pointer) */
-    uint8_t unit[TPP_BT_PORT_MAX_UNIT];             /**< the copy of the unit that the open notification sends */
+    btstack_packet_callback_registration_t hci;      /**< our HCI event handler (state, disconnection with its reason) */
+    att_service_handler_t link;                      /**< the handler of the service of Link: writes, and the ATT events */
+    att_service_handler_t gap;                       /**< connect: the handler of the GAP service, which serves the device name */
+    int32_t error;                                   /**< the stack's code of the latest IO failure of register or start */
+    uint16_t con;                                    /**< the connection handle, valid with conn */
+    uint16_t to_handle;                              /**< the value handle of "to device" */
+    uint16_t from_handle;                            /**< the value handle of "from device" */
+    uint16_t ccc_handle;                             /**< the handle of the Client Characteristic Configuration of "from device" */
+    uint16_t name_handle;                            /**< the value handle of the GAP device name (connect), else 0 */
+    uint16_t unit_len;                               /**< bytes of unit that the open notification sends */
+    uint8_t gen;                                     /**< the count of connections, modulo 256: the generation of the records */
+    uint8_t phase;                                   /**< how far the service is: a TPP_BTSTACK_PHASE_* */
+    uint8_t encrypted;                               /**< 1 when register asked for an encrypted link */
+    uint8_t name_len;                                /**< connect: the bytes of name */
+    uint8_t adv_len;                                 /**< the bytes of adv */
+    uint8_t scan_len;                                /**< the bytes of scan */
+    uint8_t conn;                                    /**< a central is connected */
+    uint8_t sub;                                     /**< the central enabled notifications */
+    uint8_t pending;                                 /**< a notification waits for "can send now" */
+    uint8_t run;                                     /**< connect: started */
+    uint8_t arch;                                    /**< connect: we called cyw43_arch_init */
+    uint8_t working;                                 /**< the controller is working (read across threads) */
+    uint8_t listed;                                  /**< the handlers are in BTstack's list (BTstack has no remove: they stay, and are never added twice) */
+    char name[TPP_BT_NAME_MAX];                      /**< connect: the name (a copy, no NUL) */
+    uint8_t adv[TPP_BT_ADV_MAX];                     /**< the advertising data (BTstack keeps the pointer) */
+    uint8_t scan[TPP_BT_ADV_MAX];                    /**< the scan response (BTstack keeps the pointer) */
+    uint8_t unit[TPP_BT_PORT_MAX_UNIT];              /**< the copy of the unit that the open notification sends */
 } tpp_btstack_state;
 
 /** How long start waits for the controller to come up, in milliseconds (the firmware download of the CYW43439 takes a second or two). */

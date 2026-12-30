@@ -12,7 +12,9 @@
 
 /** Adds a key to the table; 0, or -1 when the table is full. */
 int32_t tpp_test_keys_add(tpp_test_keys *keys, uint32_t id, uint32_t alg, const uint8_t pub[32]) {
-    if (keys->n >= TPP_TEST_KEYS_MAX) return -1;
+    if (keys->n >= TPP_TEST_KEYS_MAX) {
+        return -1;
+    }
     keys->id[keys->n] = id;
     keys->alg[keys->n] = alg;
     memcpy(keys->pub[keys->n], pub, 32);
@@ -49,10 +51,14 @@ int32_t tpp_test_ed25519_verify(const uint8_t pub[32], const uint8_t *msg, uint3
     int32_t ok = 0;
     EVP_PKEY *pkey;
     EVP_MD_CTX *md;
-    if (sig_len != 64u) return 0;
+    if (sig_len != 64u) {
+        return 0;
+    }
     pkey = EVP_PKEY_new_raw_public_key(EVP_PKEY_ED25519, NULL, pub, 32);
     md = EVP_MD_CTX_new();
-    if (pkey != NULL && md != NULL && EVP_DigestVerifyInit(md, NULL, NULL, NULL, pkey) == 1) ok = EVP_DigestVerify(md, sig, sig_len, msg, msg_len) == 1;
+    if (pkey != NULL && md != NULL && EVP_DigestVerifyInit(md, NULL, NULL, NULL, pkey) == 1) {
+        ok = EVP_DigestVerify(md, sig, sig_len, msg, msg_len) == 1;
+    }
     EVP_MD_CTX_free(md);
     EVP_PKEY_free(pkey);
     return ok;
@@ -64,7 +70,9 @@ int32_t tpp_test_ed25519_sign(const uint8_t seed[32], const uint8_t *msg, uint32
     size_t n = 64u;
     EVP_PKEY *pkey = EVP_PKEY_new_raw_private_key(EVP_PKEY_ED25519, NULL, seed, 32);
     EVP_MD_CTX *md = EVP_MD_CTX_new();
-    if (pkey != NULL && md != NULL && EVP_DigestSignInit(md, NULL, NULL, NULL, pkey) == 1 && EVP_DigestSign(md, sig, &n, msg, msg_len) == 1 && n == 64u) rc = 0;
+    if (pkey != NULL && md != NULL && EVP_DigestSignInit(md, NULL, NULL, NULL, pkey) == 1 && EVP_DigestSign(md, sig, &n, msg, msg_len) == 1 && n == 64u) {
+        rc = 0;
+    }
     EVP_MD_CTX_free(md);
     EVP_PKEY_free(pkey);
     return rc;
@@ -73,9 +81,13 @@ int32_t tpp_test_ed25519_sign(const uint8_t seed[32], const uint8_t *msg, uint32
 /** Signature verify: Ed25519 of msg under the test key key_id; Unsupported for any other algorithm. */
 static int32_t verify(void *user, uint32_t alg, uint32_t key_id, const uint8_t *msg, uint32_t msg_len, const uint8_t *sig, uint32_t sig_len) {
     const tpp_test_keys *k = (const tpp_test_keys *)user;
-    if (alg != TPP_UPDATES_SIG_ED25519) return TPP_UPDATES_E_UNSUPPORTED;
+    if (alg != TPP_UPDATES_SIG_ED25519) {
+        return TPP_UPDATES_E_UNSUPPORTED;
+    }
     for (uint32_t i = 0u; i < k->n; i++) {
-        if (k->id[i] != key_id || k->alg[i] != alg) continue;
+        if (k->id[i] != key_id || k->alg[i] != alg) {
+            continue;
+        }
         return tpp_test_ed25519_verify(k->pub[i], msg, msg_len, sig, sig_len) ? TPP_UPDATES_OK : TPP_UPDATES_E_BAD_SIGNATURE;
     }
     return TPP_UPDATES_E_UNKNOWN_KEY; /* no key for key_id, or none of this algorithm */

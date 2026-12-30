@@ -13,10 +13,10 @@
 
 /** What classify says a built packet is. */
 enum {
-    PLAIN_NOT = 0,                     /**< another packet: sealed by a keyed side */
-    PLAIN_HELLO = 1,                   /**< a HELLO */
-    PLAIN_SECURE = 2,                  /**< a SECURE message (channel 0, kind 3) */
-    PLAIN_ACK0 = 3                     /**< an ACK of channel 0 */
+    PLAIN_NOT = 0,    /**< another packet: sealed by a keyed side */
+    PLAIN_HELLO = 1,  /**< a HELLO */
+    PLAIN_SECURE = 2, /**< a SECURE message (channel 0, kind 3) */
+    PLAIN_ACK0 = 3    /**< an ACK of channel 0 */
 };
 
 /** What a built packet is, for the rule of spec.md section 3.7: a HELLO, a SECURE message, an ACK of channel 0 (with its progress bit), or another packet. @param l the link @param p the built packet @return PLAIN_HELLO, PLAIN_SECURE, PLAIN_ACK0 or PLAIN_NOT */
@@ -55,7 +55,8 @@ int32_t tpp_link_sec_out(tpp_link *l, uint8_t *buf, uint32_t room, uint32_t *len
     if (kind == PLAIN_HELLO || kind == PLAIN_SECURE || (kind == PLAIN_ACK0 && ack_is_plain(l, buf))) {
         return TPP_LINK_OK;
     }
-    if (s->send_ctr == 0xFFFFFFFFu || n > room || room - n < TPP_LINK_SEAL_BYTES) { /* the counter FFFFFFFF is never used: the session is lost (cause SECURITY) */
+    if (s->send_ctr == 0xFFFFFFFFu || n > room ||
+        room - n < TPP_LINK_SEAL_BYTES) { /* the counter FFFFFFFF is never used: the session is lost (cause SECURITY) */
         return TPP_LINK_E_BAD_STATE;
     }
     memmove(&buf[5], buf, n);

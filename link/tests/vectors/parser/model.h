@@ -68,11 +68,41 @@ struct LinkKeys {
 /** The operation of one step: those that do something, kClock (sets the time, enters nothing), those that check, and the function cases. */
 enum class Op : std::uint8_t {
   kRun,  ///< "run NAME": only inside the parser, replaced by the macro's steps
-  kClock, kNow, kUp, kDown, kSetMtu, kNonce, kRx, kTx, kPublish, kCall, kCancel, kReply, kPing, kClose, kOnMessage, kOnRequest,
-  kGotMessage, kGotRequest, kGotResult, kGotEvent, kState, kCount, kDeadline,
-  kItem, kEnd, kRitem, kConsume, kOnItem, kGotItem, kGotRitem,  ///< streaming calls
-  kEphemeral, kSendCounter,  ///< protected sessions: set the next fixed key, set the next send counter (nothing enters the core)
-  kCrc, kCobsEncode, kCobsDecode  ///< the function cases: Parser::Close tells them by op >= kCrc
+  kClock,
+  kNow,
+  kUp,
+  kDown,
+  kSetMtu,
+  kNonce,
+  kRx,
+  kTx,
+  kPublish,
+  kCall,
+  kCancel,
+  kReply,
+  kPing,
+  kClose,
+  kOnMessage,
+  kOnRequest,
+  kGotMessage,
+  kGotRequest,
+  kGotResult,
+  kGotEvent,
+  kState,
+  kCount,
+  kDeadline,
+  kItem,
+  kEnd,
+  kRitem,
+  kConsume,
+  kOnItem,
+  kGotItem,
+  kGotRitem,  ///< streaming calls
+  kEphemeral,
+  kSendCounter,  ///< protected sessions: set the next fixed key, set the next send counter (nothing enters the core)
+  kCrc,
+  kCobsEncode,
+  kCobsDecode  ///< the function cases: Parser::Close tells them by op >= kCrc
 };
 
 /** One key=value argument of a step, as written. */

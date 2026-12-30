@@ -30,31 +30,50 @@ class Stack {
  public:
   /// The one stack of the process; its task starts at the first call.
   static Stack& Get();
-  void Reset();  ///< ends the task, forgets everything: the next connection is generation 0 again
-  void Connect();  ///< a central connects: CONNECTED, with the next generation
-  void Mtu(int mtu);  ///< the ATT MTU is now mtu
-  void Subscribe(bool on);  ///< the CCCD write; with encryption required it is reported only after Pair()
-  void Pair();  ///< the link is encrypted now
-  void Write(const Bytes& unit);  ///< one write to "to device"
-  void Drop(int reason = 8);  ///< the connection ends: DISCONNECTED
+  void Reset();                                                            ///< ends the task, forgets everything: the next connection is generation 0 again
+  void Connect();                                                          ///< a central connects: CONNECTED, with the next generation
+  void Mtu(int mtu);                                                       ///< the ATT MTU is now mtu
+  void Subscribe(bool on);                                                 ///< the CCCD write; with encryption required it is reported only after Pair()
+  void Pair();                                                             ///< the link is encrypted now
+  void Write(const Bytes& unit);                                           ///< one write to "to device"
+  void Drop(int reason = 8);                                               ///< the connection ends: DISCONNECTED
   void Raw(int kind, int generation, int value, const Bytes& bytes = {});  ///< exactly this record, from the task
-  void Flush();  ///< returns when the task has done what was queued before
-  void Complete(std::int32_t value);  ///< hold mode: report the open notification now
+  void Flush();                                                            ///< returns when the task has done what was queued before
+  void Complete(std::int32_t value);                                       ///< hold mode: report the open notification now
   bool Heard(Bytes* unit);  ///< the oldest notification that the stack took and the central has not read; false if none
   /// Calls done every millisecond until it is true or ms have passed; true when it is.
   bool WaitFor(const std::function<bool()>& done, int ms = 3000);
 
   /// What a test sets before it acts.
   void NotifyOutcomes(std::vector<std::int32_t> v);  // the reports of the next notifications, in order (default 0: taken); then 0 again
-  void Delay(int ms) { delay_ms_ = ms; }  ///< the report comes ms later, from the task (default 0)
-  void Inline(bool on) { inline_ = on; }  ///< the report is posted inside the call of notify
-  void Hold(bool on) { hold_ = on; }  ///< no report at all until Complete()
-  void FailNotify(std::int32_t rc) { fail_rc_ = rc; }  ///< notify itself answers rc
+  /// the report comes ms later, from the task (default 0)
+  void Delay(int ms) {
+    delay_ms_ = ms;
+  }
+  /// the report is posted inside the call of notify
+  void Inline(bool on) {
+    inline_ = on;
+  }
+  /// no report at all until Complete()
+  void Hold(bool on) {
+    hold_ = on;
+  }
+  /// notify itself answers rc
+  void FailNotify(std::int32_t rc) {
+    fail_rc_ = rc;
+  }
   /// The next register of the port fails with the code 77.
-  void FailRegister(bool on) { fail_register_ = on; }
+  void FailRegister(bool on) {
+    fail_register_ = on;
+  }
   /// The next start of the port fails with the code 77.
-  void FailStart(bool on) { fail_start_ = on; }
-  void QuietDisconnect(bool on) { quiet_ = on; }  ///< disconnect() answers OK and no DISCONNECTED follows
+  void FailStart(bool on) {
+    fail_start_ = on;
+  }
+  /// disconnect() answers OK and no DISCONNECTED follows
+  void QuietDisconnect(bool on) {
+    quiet_ = on;
+  }
 
   /// What the binding did (read after Flush or WaitFor).
   std::atomic<int> registers{0}, binds{0}, unbinds{0}, starts{0}, stops{0}, notifies{0}, disconnects{0}, violations{0}, refused_posts{0};
@@ -64,9 +83,10 @@ class Stack {
   /// The state of the stack as the binding sees it.
   std::atomic<bool> registered{false}, running{false};
   std::atomic<bool> connected{false}, subscribed{false};  ///< the central's state at the stack, for a second Link that mirrors the central
-  std::atomic<int> att{23}, epoch{0}, table_changes{0}, post_rc{0};  ///< the ATT MTU, the number of connections, adds to the attribute table, the latest answer of post
+  /// the ATT MTU, the number of connections, adds to the attribute table, the latest answer of post
+  std::atomic<int> att{23}, epoch{0}, table_changes{0}, post_rc{0};
   std::atomic<std::uint32_t> preferred_unit{0};  ///< what the port asked of the binding (tpp_bt_sink_max_unit) at bind
-  std::vector<std::string> log;  ///< "notify", "stop", "unbind", "disconnect" in the order of the calls
+  std::vector<std::string> log;                  ///< "notify", "stop", "unbind", "disconnect" in the order of the calls
   /// The name that the stack advertises.
   std::string name;
   std::vector<Bytes> offered;  ///< every unit that notify was called with (a test reads it after Flush)

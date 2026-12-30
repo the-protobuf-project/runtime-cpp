@@ -21,7 +21,9 @@ extern "C" {
 #endif
 
 /** The answer of the admission of a stream message that is OK now and delivers nothing (the call has ended: spec.md section 5.4 step 8); no final ACK status has this value. */
-enum { TPP_LINK_AS_ENDED = 0x100 /**< the call has ended: OK, nothing delivered */ };
+enum {
+    TPP_LINK_AS_ENDED = 0x100 /**< the call has ended: OK, nothing delivered */
+};
 
 /** Bits of tpp_link_stream.flags. END: the caller accepted its END, the callee received it. END_WAIT: the caller's END waits for the channel. GRANT_WAIT: a grant is pending. */
 enum {
@@ -88,46 +90,103 @@ int32_t tpp_link_strm_consume(tpp_link *l, uint32_t side, uint32_t call_id, uint
 #else
 
 /** Streaming is built out: no link streams. @param l the link @return 0 */
-static inline int tpp_link_strm_on(const tpp_link *l) { (void)l; return 0; }
+static inline int tpp_link_strm_on(const tpp_link *l) {
+    (void)l;
+    return 0;
+}
 /** Built out: nothing to start. @param l the link @param e the entry of the issued call */
-static inline void tpp_link_strm_o_init(tpp_link *l, tpp_link_call_out *e) { (void)l; (void)e; }
+static inline void tpp_link_strm_o_init(tpp_link *l, tpp_link_call_out *e) {
+    (void)l;
+    (void)e;
+}
 /** Built out: nothing to start. @param l the link @param e the entry of the served call */
-static inline void tpp_link_strm_i_init(tpp_link *l, tpp_link_call_in *e) { (void)l; (void)e; }
+static inline void tpp_link_strm_i_init(tpp_link *l, tpp_link_call_in *e) {
+    (void)l;
+    (void)e;
+}
 /** Built out: a kind 4 to 8 is answered UNSUPPORTED. @param l the link @param h the parsed header @param status receives UNSUPPORTED @return TPP_LINK_OK */
 static inline int32_t tpp_link_strm_admit(tpp_link *l, const tpp_link_msg_head *h, uint32_t *status) {
-    (void)l; (void)h; *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED; return TPP_LINK_OK;
+    (void)l;
+    (void)h;
+    *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;
+    return TPP_LINK_OK;
 }
 /** Built out: a kind 4 to 8 is answered UNSUPPORTED. @param l the link @param m the message @param status receives UNSUPPORTED @return TPP_LINK_OK */
 static inline int32_t tpp_link_strm_deliver(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *status) {
-    (void)l; (void)m; *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED; return TPP_LINK_OK;
+    (void)l;
+    (void)m;
+    *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;
+    return TPP_LINK_OK;
 }
 /** Built out: no stream message is ever sent. @param l the link @param d the end of the message @return INVALID_ARGUMENT */
-static inline int32_t tpp_link_strm_tx_done(tpp_link *l, const tpp_link_tx_done *d) { (void)l; (void)d; return TPP_LINK_E_INVALID_ARGUMENT; }
+static inline int32_t tpp_link_strm_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
+    (void)l;
+    (void)d;
+    return TPP_LINK_E_INVALID_ARGUMENT;
+}
 /** Built out: nothing waits. @param l the link */
-static inline void tpp_link_strm_flush(tpp_link *l) { (void)l; }
+static inline void tpp_link_strm_flush(tpp_link *l) {
+    (void)l;
+}
 /** Built out: no entry-built stream message. @param l the link @param c the channel @return 0 */
-static inline int tpp_link_strm_snapshot(tpp_link *l, tpp_link_channel *c) { (void)l; (void)c; return 0; }
+static inline int tpp_link_strm_snapshot(tpp_link *l, tpp_link_channel *c) {
+    (void)l;
+    (void)c;
+    return 0;
+}
 /** Built out: nothing waits. @param l the link @param channel the channel @return 0 */
-static inline int tpp_link_strm_waiting(const tpp_link *l, uint32_t channel) { (void)l; (void)channel; return 0; }
+static inline int tpp_link_strm_waiting(const tpp_link *l, uint32_t channel) {
+    (void)l;
+    (void)channel;
+    return 0;
+}
 /** Built out: no stream message. @param l the link @param c the channel @return 0 */
-static inline int tpp_link_strm_stale(const tpp_link *l, const tpp_link_channel *c) { (void)l; (void)c; return 0; }
+static inline int tpp_link_strm_stale(const tpp_link *l, const tpp_link_channel *c) {
+    (void)l;
+    (void)c;
+    return 0;
+}
 /** Built out: nothing to drop. @param l the link @param index the index of the issued call @return 0 */
-static inline int tpp_link_strm_o_stop(tpp_link *l, uint32_t index) { (void)l; (void)index; return 0; }
+static inline int tpp_link_strm_o_stop(tpp_link *l, uint32_t index) {
+    (void)l;
+    (void)index;
+    return 0;
+}
 /** Built out: nothing to drop. @param l the link @param index the index of the served call @return 0 */
-static inline int tpp_link_strm_i_stop(tpp_link *l, uint32_t index) { (void)l; (void)index; return 0; }
+static inline int tpp_link_strm_i_stop(tpp_link *l, uint32_t index) {
+    (void)l;
+    (void)index;
+    return 0;
+}
 /** Built out: UNSUPPORTED. @param l the link @param call_id the id of the call @param payload the item @param len the bytes of payload @return UNSUPPORTED */
 static inline int32_t tpp_link_strm_item(tpp_link *l, uint32_t call_id, const uint8_t *payload, uint32_t len) {
-    (void)l; (void)call_id; (void)payload; (void)len; return TPP_LINK_E_UNSUPPORTED;
+    (void)l;
+    (void)call_id;
+    (void)payload;
+    (void)len;
+    return TPP_LINK_E_UNSUPPORTED;
 }
 /** Built out: UNSUPPORTED. @param l the link @param call_id the id of the call @return UNSUPPORTED */
-static inline int32_t tpp_link_strm_end(tpp_link *l, uint32_t call_id) { (void)l; (void)call_id; return TPP_LINK_E_UNSUPPORTED; }
+static inline int32_t tpp_link_strm_end(tpp_link *l, uint32_t call_id) {
+    (void)l;
+    (void)call_id;
+    return TPP_LINK_E_UNSUPPORTED;
+}
 /** Built out: UNSUPPORTED. @param l the link @param call_id the id of the call @param payload the item @param len the bytes of payload @return UNSUPPORTED */
 static inline int32_t tpp_link_strm_ritem(tpp_link *l, uint32_t call_id, const uint8_t *payload, uint32_t len) {
-    (void)l; (void)call_id; (void)payload; (void)len; return TPP_LINK_E_UNSUPPORTED;
+    (void)l;
+    (void)call_id;
+    (void)payload;
+    (void)len;
+    return TPP_LINK_E_UNSUPPORTED;
 }
 /** Built out: UNSUPPORTED. @param l the link @param side 0 for the caller, 1 for the callee @param call_id the id of the call @param n the items consumed @return UNSUPPORTED */
 static inline int32_t tpp_link_strm_consume(tpp_link *l, uint32_t side, uint32_t call_id, uint32_t n) {
-    (void)l; (void)side; (void)call_id; (void)n; return TPP_LINK_E_UNSUPPORTED;
+    (void)l;
+    (void)side;
+    (void)call_id;
+    (void)n;
+    return TPP_LINK_E_UNSUPPORTED;
 }
 
 #endif

@@ -18,17 +18,22 @@ namespace {
 // A queue with its memory (aligned to 8, as init asks).
 class Queue {
  public:
-  Queue(std::uint32_t slots, std::uint32_t record_bytes)
-      : mem_((tpp_link_handover_memory_size(slots, record_bytes) + 7) / 8) {
+  Queue(std::uint32_t slots, std::uint32_t record_bytes) : mem_((tpp_link_handover_memory_size(slots, record_bytes) + 7) / 8) {
     EXPECT_EQ(tpp_link_handover_init(&q_, mem_.data(), static_cast<std::uint32_t>(mem_.size() * 8), slots, record_bytes), TPP_LINK_OK);
   }
-  tpp_link_handover* get() { return &q_; }
-  std::int32_t Put(std::uint32_t v) { return tpp_link_handover_put(&q_, &v, sizeof v); }
+  tpp_link_handover* get() {
+    return &q_;
+  }
+  std::int32_t Put(std::uint32_t v) {
+    return tpp_link_handover_put(&q_, &v, sizeof v);
+  }
   // The next record as a number, or -1 when there is none.
   std::int64_t Take() {
     std::uint32_t v = 0, len = 99;
     EXPECT_EQ(tpp_link_handover_get(&q_, &v, sizeof v, &len), TPP_LINK_OK);
-    if (len == 0) return -1;
+    if (len == 0) {
+      return -1;
+    }
     EXPECT_EQ(len, sizeof v);
     return v;
   }
@@ -39,7 +44,9 @@ class Queue {
 };
 
 TEST(Handover, MemorySizeIsZeroForBadArguments) {
-  for (const std::uint32_t slots : {0U, 1U, 3U, 6U, 100U, 1023U, 1025U, 2048U}) EXPECT_EQ(tpp_link_handover_memory_size(slots, 8), 0U) << slots;
+  for (const std::uint32_t slots : {0U, 1U, 3U, 6U, 100U, 1023U, 1025U, 2048U}) {
+    EXPECT_EQ(tpp_link_handover_memory_size(slots, 8), 0U) << slots;
+  }
   EXPECT_EQ(tpp_link_handover_memory_size(4, 0), 0U);
   EXPECT_EQ(tpp_link_handover_memory_size(4, 65536), 0U);
   EXPECT_NE(tpp_link_handover_memory_size(2, 1), 0U);
@@ -76,7 +83,7 @@ TEST(Handover, PutAndGetRefuseBadArguments) {
   EXPECT_EQ(tpp_link_handover_get(queue.get(), nullptr, 8, &len), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 8, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 8, &len), TPP_LINK_OK);
-  EXPECT_EQ(len, 0U);  // empty: len is set to 0
+  EXPECT_EQ(len, 0U);                                                  // empty: len is set to 0
   EXPECT_EQ(tpp_link_handover_put(queue.get(), rec, 8), TPP_LINK_OK);  // the largest record
   len = 0;
   EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 4, &len), TPP_LINK_E_BUFFER_TOO_SMALL);  // it stays queued
@@ -92,7 +99,9 @@ TEST(Handover, RecordsKeepTheirBytesAndLengths) {
   Queue queue(4, 13);
   for (std::uint32_t n = 1; n <= 13; ++n) {
     std::uint8_t in[13], out[13] = {};
-    for (std::uint32_t i = 0; i < n; ++i) in[i] = static_cast<std::uint8_t>(n * 16 + i);
+    for (std::uint32_t i = 0; i < n; ++i) {
+      in[i] = static_cast<std::uint8_t>(n * 16 + i);
+    }
     ASSERT_EQ(tpp_link_handover_put(queue.get(), in, n), TPP_LINK_OK);
     std::uint32_t len = 0;
     ASSERT_EQ(tpp_link_handover_get(queue.get(), out, sizeof out, &len), TPP_LINK_OK);
@@ -104,10 +113,14 @@ TEST(Handover, RecordsKeepTheirBytesAndLengths) {
 TEST(Handover, OneProducerKeepsItsOrderAndAFullQueueLosesNothing) {
   Queue queue(8, 4);
   EXPECT_EQ(queue.Take(), -1);
-  for (std::uint32_t i = 0; i < 8; ++i) EXPECT_EQ(queue.Put(100 + i), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 8; ++i) {
+    EXPECT_EQ(queue.Put(100 + i), TPP_LINK_OK);
+  }
   EXPECT_EQ(queue.Put(999), TPP_LINK_E_WOULD_BLOCK);  // full: refused, not dropped from the queue
   EXPECT_EQ(queue.Put(998), TPP_LINK_E_WOULD_BLOCK);
-  for (std::uint32_t i = 0; i < 8; ++i) EXPECT_EQ(queue.Take(), 100 + i);  // all eight, in order
+  for (std::uint32_t i = 0; i < 8; ++i) {
+    EXPECT_EQ(queue.Take(), 100 + i);  // all eight, in order
+  }
   EXPECT_EQ(queue.Take(), -1);
   EXPECT_EQ(queue.Put(7), TPP_LINK_OK);  // room again
   EXPECT_EQ(queue.Take(), 7);
@@ -122,7 +135,9 @@ TEST(Handover, ManyLapsAgreeWithAModel) {
     if ((rng >> 16) % 3 != 0) {
       const bool room = model.size() < 4;
       EXPECT_EQ(queue.Put(next), room ? TPP_LINK_OK : TPP_LINK_E_WOULD_BLOCK);
-      if (room) model.push_back(next++);
+      if (room) {
+        model.push_back(next++);
+      }
     } else {
       const std::int64_t got = queue.Take();
       if (model.empty()) {
@@ -148,11 +163,17 @@ TEST(Handover, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer) {
   threads.reserve(kProducers);
   for (std::uint32_t p = 0; p < kProducers; ++p) {
     threads.emplace_back([&, p] {
-      while (!go.load()) std::this_thread::yield();
+      while (!go.load()) {
+        std::this_thread::yield();
+      }
       for (std::uint32_t n = 0; n < kEach; ++n) {
         Rec r{p, n, {}};
-        for (std::uint32_t& c : r.check) c = p * 0x01010101U ^ n;
-        while (tpp_link_handover_put(queue.get(), &r, sizeof r) == TPP_LINK_E_WOULD_BLOCK) std::this_thread::yield();
+        for (std::uint32_t& c : r.check) {
+          c = p * 0x01010101U ^ n;
+        }
+        while (tpp_link_handover_put(queue.get(), &r, sizeof r) == TPP_LINK_E_WOULD_BLOCK) {
+          std::this_thread::yield();
+        }
       }
     });
   }
@@ -172,13 +193,19 @@ TEST(Handover, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer) {
     ASSERT_EQ(len, sizeof r);
     ASSERT_LT(r.producer, kProducers);
     ASSERT_EQ(r.number, seen[r.producer]) << "producer " << r.producer;  // once, and in order
-    for (const std::uint32_t c : r.check) ASSERT_EQ(c, r.producer * 0x01010101U ^ r.number);  // whole
+    for (const std::uint32_t c : r.check) {
+      ASSERT_EQ(c, r.producer * 0x01010101U ^ r.number);  // whole
+    }
     ++seen[r.producer];
     ++total;
   }
-  for (std::thread& t : threads) t.join();
+  for (std::thread& t : threads) {
+    t.join();
+  }
   EXPECT_EQ(total, kProducers * kEach);
-  for (const std::uint32_t s : seen) EXPECT_EQ(s, kEach);
+  for (const std::uint32_t s : seen) {
+    EXPECT_EQ(s, kEach);
+  }
   EXPECT_EQ(queue.Take(), -1);  // nothing extra
 }
 

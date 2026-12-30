@@ -27,7 +27,9 @@ struct Line {
     EXPECT_EQ(tpp_host_pty_open_master(&master, &c, path, sizeof path), TPP_LINK_OK);
     EXPECT_EQ(tpp_host_pty_ops(&master, &ops), TPP_LINK_OK);
   }
-  ~Line() { tpp_host_pty_close(&master); }
+  ~Line() {
+    tpp_host_pty_close(&master);
+  }
   // Sends a few bytes from the master after the given milliseconds, from another thread.
   std::thread SendLater(int ms) {
     return std::thread([this, ms] {
@@ -43,8 +45,7 @@ struct Line {
 };
 
 // How many milliseconds a call takes.
-template <typename F>
-std::uint64_t Took(F&& f) {
+template <typename F> std::uint64_t Took(F&& f) {
   const std::uint64_t t0 = tpp_os_now_ms();
   f();
   return tpp_os_now_ms() - t0;

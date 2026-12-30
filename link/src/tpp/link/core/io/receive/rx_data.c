@@ -14,7 +14,9 @@
 #include "tpp/link/core/session/setup.h"
 #include "tpp/link/security/sec.h"
 
-enum { NO_KIND = 0xFF /**< a kind no opcode has: see refuse */ };
+enum {
+    NO_KIND = 0xFF /**< a kind no opcode has: see refuse */
+};
 
 /** The message of kind (the packet's, or the slot's for a continuation: its own nibble is not looked at) is refused with status: counted; an
  * acknowledged one gets the final ACK and consumes its seq, and loses its slot. kind NO_KIND is a continuation that found no slot. @param l the link @param p the parsed packet @param status the final ACK status @param kind the kind of the message, or NO_KIND */
@@ -114,7 +116,7 @@ static void first(tpp_link *l, const tpp_link_pkt *p) {
         return;
     }
     memset(&m, 0, sizeof m);
-    if (frag && p->body_len - h.size < p->total_len) { /* a fragmented message */
+    if (frag && p->body_len - h.size < p->total_len) {                      /* a fragmented message */
         if (ackreq && tpp_link_chrx_find(l, p->channel, 1u, p->seq) >= 0) { /* a repeat of its first fragment: no new admission */
             (void)tpp_link_chrx_fragment(l, p, NULL, &outcome, &m);
             return;

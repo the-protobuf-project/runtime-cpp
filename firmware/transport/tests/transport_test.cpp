@@ -46,7 +46,9 @@ struct Device {
   explicit Device(Transport first) : choice(first) {}
   /// Starts it; false when nothing could be opened.
   bool Start(bool wire_works = true, bool radio_works = true) {
-    if (!app.wire(runner) || !runner.boot(now)) return false;
+    if (!app.wire(runner) || !runner.boot(now)) {
+      return false;
+    }
     const auto wire = [&]() -> Result<Connection> {
       ++wire_opens;
       return wire_works ? tpp::link::memory::Connect(store, cable.a(), fwtest::v1::LinkConfig()) : Result<Connection>(Status::Io);
@@ -56,13 +58,14 @@ struct Device {
       return radio_works ? tpp::link::memory::Connect(store, air.a(), fwtest::v1::LinkConfig()) : Result<Connection>(Status::Io);
     };
     auto made = choice.open(runner.life() == tpp::fw::Life::Safe, wire, radio);
-    if (!made) return false;
+    if (!made) {
+      return false;
+    }
     conn = made.value();
     return app.bind(conn, runner).ok() && runner.start(now).ok();
   }
   /// Pumps both sides until done() or five seconds.
-  template <class F>
-  bool Until(const F& done) {
+  template <class F> bool Until(const F& done) {
     for (int i = 0; i < 5000 && !done(); ++i, ++now) {
       runner.run_due(now);
       host.pump(now);
@@ -85,8 +88,9 @@ struct Device {
 };
 
 /// What a device whose ini file says the wire finds in the store.
-Transport Wanted() { return TransportChoice(Transport::Wire).wanted(); }
-
+Transport Wanted() {
+  return TransportChoice(Transport::Wire).wanted();
+}
 
 TEST(Transport, TheIniFileHoldsUntilSomebodyChooses) {
   for (const Transport first : {Transport::Wire, Transport::Bluetooth}) {

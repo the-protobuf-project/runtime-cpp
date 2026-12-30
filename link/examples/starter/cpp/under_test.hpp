@@ -39,34 +39,50 @@ class DeviceUnderTest {
 };
 
 /// The C++ device (device.hpp) over a link with limits L.
-template <tpp::link::Limits L>
-class CppDevice final : public DeviceUnderTest {
+template <tpp::link::Limits L> class CppDevice final : public DeviceUnderTest {
  public:
   /// See DeviceUnderTest::Open.
   bool Open(const tpp::link::memory::End& end, std::uint64_t now) override {
     const auto made = tpp::link::memory::Connect(storage_, end, starter::kConfig);
-    if (!made) return false;
+    if (!made) {
+      return false;
+    }
     conn_ = made.value();
-    device_.emplace(conn_, starter::Device::Hooks{.user = this, .temperature = [](void*) { return 2000; }, .note = [](void* self, const starter::Note& n) {
-                                                    if (n.kind == starter::Note::Kind::ReplayFinished) ++static_cast<CppDevice*>(self)->finished_;
-                                                  }});
+    device_.emplace(conn_, starter::Device::Hooks{.user = this,
+                                                  .temperature = [](void*) { return 2000; },
+                                                  .note =
+                                                      [](void* self, const starter::Note& n) {
+                                                        if (n.kind == starter::Note::Kind::ReplayFinished) {
+                                                          ++static_cast<CppDevice*>(self)->finished_;
+                                                        }
+                                                      }});
     return device_->Start(now).ok();
   }
   /// See DeviceUnderTest::Turn.
-  void Turn(std::uint64_t now) override { (void)device_->Step(now); }
+  void Turn(std::uint64_t now) override {
+    (void)device_->Step(now);
+  }
   /// See DeviceUnderTest::Readings.
-  std::uint32_t Readings() const override { return device_->total(); }
+  std::uint32_t Readings() const override {
+    return device_->total();
+  }
   /// See DeviceUnderTest::Finished.
-  std::uint32_t Finished() const override { return finished_; }
+  std::uint32_t Finished() const override {
+    return finished_;
+  }
   /// See DeviceUnderTest::Busy.
   std::uint32_t Busy() const override {
     tpp_link_counters c{};
     return conn_->counters(c).ok() ? c.refused_busy : 0U;
   }
   /// See DeviceUnderTest::Parked.
-  int Parked() const override { return static_cast<int>(conn_->parked_replies()); }
+  int Parked() const override {
+    return static_cast<int>(conn_->parked_replies());
+  }
   /// See DeviceUnderTest::Close.
-  void Close() override { conn_.close(); }
+  void Close() override {
+    conn_.close();
+  }
 
  private:
   tpp::link::Storage<L> storage_;          ///< The memory of the link.
@@ -79,19 +95,33 @@ class CppDevice final : public DeviceUnderTest {
 class CDevice final : public DeviceUnderTest {
  public:
   /// See DeviceUnderTest::Open.
-  bool Open(const tpp::link::memory::End& end, std::uint64_t now) override { return c_rig_open(end.pair, end.index, now) == 0; }
+  bool Open(const tpp::link::memory::End& end, std::uint64_t now) override {
+    return c_rig_open(end.pair, end.index, now) == 0;
+  }
   /// See DeviceUnderTest::Turn.
-  void Turn(std::uint64_t now) override { c_rig_turn(now); }
+  void Turn(std::uint64_t now) override {
+    c_rig_turn(now);
+  }
   /// See DeviceUnderTest::Readings.
-  std::uint32_t Readings() const override { return c_rig_readings(); }
+  std::uint32_t Readings() const override {
+    return c_rig_readings();
+  }
   /// See DeviceUnderTest::Finished.
-  std::uint32_t Finished() const override { return c_rig_finished(); }
+  std::uint32_t Finished() const override {
+    return c_rig_finished();
+  }
   /// See DeviceUnderTest::Busy.
-  std::uint32_t Busy() const override { return c_rig_busy(); }
+  std::uint32_t Busy() const override {
+    return c_rig_busy();
+  }
   /// See DeviceUnderTest::Parked.
-  int Parked() const override { return -1; }
+  int Parked() const override {
+    return -1;
+  }
   /// See DeviceUnderTest::Close.
-  void Close() override { c_rig_close(); }
+  void Close() override {
+    c_rig_close();
+  }
 };
 
 }  // namespace starter_test

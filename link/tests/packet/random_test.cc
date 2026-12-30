@@ -35,10 +35,14 @@ Built RandomData(Rng* rng) {
   if (first && channel != 0) {
     kind = rng->Below(frag ? 3 : 4);  // a fragmented CANCEL would carry a payload: MALFORMED
     b.has_head = true;
-    b.head = Head(static_cast<std::uint8_t>(kind), static_cast<std::uint16_t>(1 + RandomUpTo(rng, 16382)), static_cast<std::uint16_t>(1 + RandomUpTo(rng, 65534)),
-                  1 + RandomUpTo(rng, 2097150), rng->Byte());
-    if (kind == TPP_LINK_KIND_CANCEL) b.payload.clear();
-    if (frag && b.payload.empty()) b.payload = Bytes(1, 7);
+    b.head = Head(static_cast<std::uint8_t>(kind), static_cast<std::uint16_t>(1 + RandomUpTo(rng, 16382)),
+                  static_cast<std::uint16_t>(1 + RandomUpTo(rng, 65534)), 1 + RandomUpTo(rng, 2097150), rng->Byte());
+    if (kind == TPP_LINK_KIND_CANCEL) {
+      b.payload.clear();
+    }
+    if (frag && b.payload.empty()) {
+      b.payload = Bytes(1, 7);
+    }
   }
   b.pkt = Data(flags, static_cast<std::uint8_t>(channel), static_cast<std::uint8_t>(kind), rng->Byte(), b.payload);
   if (frag) {
@@ -123,9 +127,15 @@ TEST(Random, AckAndHelloRoundTrips) {
 
 TEST(Random, EveryCutOfEveryPacket) {
   Rng rng(7);
-  std::vector<Bytes> packets = {Hex("00 11 44 33 22 11 00 00 00 00 F4 00 00 04 08 01 03 00"), Hex("20 30 00"), Hex("21 30 00 AC 02"),
-                                Hex("13 30 00 00 28 23 00 01 02 03"), Hex("13 30 00 FE FF 03 AA BB"), Hex("12 21 00 21 01 00 88 27 08 D0 0F")};
-  for (int i = 0; i < 300; ++i) packets.push_back(RandomData(&rng).packet);
+  std::vector<Bytes> packets = {Hex("00 11 44 33 22 11 00 00 00 00 F4 00 00 04 08 01 03 00"),
+                                Hex("20 30 00"),
+                                Hex("21 30 00 AC 02"),
+                                Hex("13 30 00 00 28 23 00 01 02 03"),
+                                Hex("13 30 00 FE FF 03 AA BB"),
+                                Hex("12 21 00 21 01 00 88 27 08 D0 0F")};
+  for (int i = 0; i < 300; ++i) {
+    packets.push_back(RandomData(&rng).packet);
+  }
   for (const Bytes& full : packets) {
     const Parsed whole = Parse(full);
     ASSERT_EQ(whole.rc, TPP_LINK_OK);
@@ -150,7 +160,9 @@ TEST(Random, GarbageParsesWithoutLeavingTheBufferAndRebuildsToTheSameBytes) {
   int parsed = 0;
   for (int i = 0; i < 60000; ++i) {
     Bytes in = rng.Fill(rng.Below(30), 4);
-    if (!in.empty() && rng.Below(4) != 0) in[0] = static_cast<std::uint8_t>((rng.Below(3) << 4) | rng.Below(4));
+    if (!in.empty() && rng.Below(4) != 0) {
+      in[0] = static_cast<std::uint8_t>((rng.Below(3) << 4) | rng.Below(4));
+    }
     const Parsed r = Parse(in);
     if (r.rc != TPP_LINK_OK) {
       EXPECT_GE(r.pkt.drop, static_cast<std::uint8_t>(TPP_LINK_C_BAD_FORMAT));

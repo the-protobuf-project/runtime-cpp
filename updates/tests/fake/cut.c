@@ -23,10 +23,16 @@ void fake_cut_restart(fake_cut *c) {
 
 /** Numbers one operation of kind and returns what it must do: run, tear or skip. */
 uint32_t fake_cut_op(fake_cut *c, uint32_t kind) {
-    if (c->dead) return FAKE_SKIP;
+    if (c->dead) {
+        return FAKE_SKIP;
+    }
     c->count++;
-    if (c->count < FAKE_CUT_KINDS) c->kinds[c->count] = (uint8_t)kind;
-    if (c->at == 0u || c->count != c->at || c->mode == FAKE_CUT_NONE) return FAKE_RUN;
+    if (c->count < FAKE_CUT_KINDS) {
+        c->kinds[c->count] = (uint8_t)kind;
+    }
+    if (c->at == 0u || c->count != c->at || c->mode == FAKE_CUT_NONE) {
+        return FAKE_RUN;
+    }
     c->fired = 1u;
     if (c->mode == FAKE_CUT_AFTER) {
         c->after_pending = 1u;
@@ -38,7 +44,9 @@ uint32_t fake_cut_op(fake_cut *c, uint32_t kind) {
 
 /** Ends an operation: with an AFTER cut pending the power goes now and the result is TPP_UPDATES_E_IO, else rc. */
 int32_t fake_cut_end(fake_cut *c, int32_t rc) {
-    if (!c->after_pending) return rc;
+    if (!c->after_pending) {
+        return rc;
+    }
     c->after_pending = 0u;
     c->dead = 1u;
     return TPP_UPDATES_E_IO;

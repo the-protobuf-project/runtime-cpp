@@ -26,8 +26,13 @@ void ExpectNeverOpened(Script& s) {
 void WrongKey(Script& s) {
   s.Quiet(kTry);
   ExpectNeverOpened(s);
-  for (int side = 0; side < 2; ++side) s.Expect(s.Count(side, "event SECURITY_REFUSED 8") >= 1, std::string("peer ") + "AB"[side] + " was not told AUTH");
-  for (int side = 0; side < 2; ++side) s.Expect(s.Count(side, "event SECURITY_REFUSED ") == s.Count(side, "event SECURITY_REFUSED 8"), std::string("peer ") + "AB"[side] + " was refused for another reason");
+  for (int side = 0; side < 2; ++side) {
+    s.Expect(s.Count(side, "event SECURITY_REFUSED 8") >= 1, std::string("peer ") + "AB"[side] + " was not told AUTH");
+  }
+  for (int side = 0; side < 2; ++side) {
+    s.Expect(s.Count(side, "event SECURITY_REFUSED ") == s.Count(side, "event SECURITY_REFUSED 8"),
+             std::string("peer ") + "AB"[side] + " was refused for another reason");
+  }
 }
 
 /// One peer is protected and the other is not: the protected one says SECURITY_DIFFERS (and, when it is the initiator, is answered UNSUPPORTED to its SECURE message:
@@ -39,7 +44,8 @@ void OneSideOff(Script& s) {
   s.Expect(differs >= 1U, "nobody said SECURITY_DIFFERS");
   s.Expect(s.Count(0, "event SECURITY_DIFFERS") == 0 || s.Count(1, "event SECURITY_DIFFERS") == 0, "both sides said SECURITY_DIFFERS");
   for (int side = 0; side < 2; ++side) {
-    s.Expect(s.Count(side, "event SECURITY_REFUSED ") == s.Count(side, "event SECURITY_REFUSED 4"), std::string("peer ") + "AB"[side] + " was refused for another reason than UNSUPPORTED");
+    s.Expect(s.Count(side, "event SECURITY_REFUSED ") == s.Count(side, "event SECURITY_REFUSED 4"),
+             std::string("peer ") + "AB"[side] + " was refused for another reason than UNSUPPORTED");
   }
   const int off = s.Count(0, "event SECURITY_DIFFERS") != 0 ? 1 : 0;  // the side that said nothing: it has no protection
   s.Expect(s.Count(off, "event SECURITY_") == 0, "the unprotected peer reported a security event");

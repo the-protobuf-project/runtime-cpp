@@ -6,7 +6,12 @@
 #include <stdint.h>
 
 /** The kinds of field the example has: int32, int64, sint32 (zigzag) and a nested message. */
-enum { PB_INT32 = 1, PB_INT64, PB_SINT32, PB_MESSAGE };
+enum {
+    PB_INT32 = 1,
+    PB_INT64,
+    PB_SINT32,
+    PB_MESSAGE
+};
 
 /** The description of a message (declared here because a field of kind PB_MESSAGE points to one). */
 struct pb_msg;

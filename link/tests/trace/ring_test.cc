@@ -32,7 +32,9 @@ std::uint32_t Drive(Pair& p, tpp_link_trace_ring& ring) {
 std::vector<std::uint32_t> Numbers(tpp_link_trace_ring& ring) {
   std::vector<std::uint32_t> n;
   tpp_link_trace e;
-  while (tpp_link_trace_ring_take(&ring, &e) == TPP_LINK_OK) n.push_back(e.n);
+  while (tpp_link_trace_ring_take(&ring, &e) == TPP_LINK_OK) {
+    n.push_back(e.n);
+  }
   return n;
 }
 
@@ -47,12 +49,16 @@ TEST(TraceRing, AFullRingThatDropsTheOldestKeepsTheNewestEight) {
   EXPECT_EQ(tpp_link_trace_ring_dropped(&ring), 92U);
   const std::vector<std::uint32_t> n = Numbers(ring);
   ASSERT_EQ(n.size(), 8U);
-  const std::uint32_t first_n = p.a.log.ev.front().n;  // the events of the run are numbered from the first one
+  const std::uint32_t first_n = p.a.log.ev.front().n;                  // the events of the run are numbered from the first one
   EXPECT_EQ(n.front() - first_n, tpp_link_trace_ring_dropped(&ring));  // the gap in the numbers is what the ring dropped
-  for (std::size_t i = 1; i < n.size(); ++i) EXPECT_EQ(n[i], n[i - 1] + 1);
+  for (std::size_t i = 1; i < n.size(); ++i) {
+    EXPECT_EQ(n[i], n[i - 1] + 1);
+  }
   EXPECT_EQ(n.back(), first_n + 99U);
   EXPECT_EQ(p.a.results.size(), static_cast<std::size_t>(kCalls));  // no call failed because the ring was full
-  for (const std::uint32_t s : p.a.results) EXPECT_EQ(s, 0U);
+  for (const std::uint32_t s : p.a.results) {
+    EXPECT_EQ(s, 0U);
+  }
 }
 
 TEST(TraceRing, AFullRingThatDropsTheNewestKeepsTheFirstEight) {
@@ -107,7 +113,9 @@ TEST(TraceNumbers, EventsOfOneLinkAreNumberedWithoutAGapAndOnlyTheOnesThatPassTh
   for (const Side* s : {&p.a, &p.b}) {
     ASSERT_FALSE(s->log.ev.empty());
     EXPECT_EQ(s->log.ev.front().n, 1U);
-    for (std::size_t i = 1; i < s->log.ev.size(); ++i) EXPECT_EQ(s->log.ev[i].n, s->log.ev[i - 1].n + 1) << s->name() << " " << i;
+    for (std::size_t i = 1; i < s->log.ev.size(); ++i) {
+      EXPECT_EQ(s->log.ev[i].n, s->log.ev[i - 1].n + 1) << s->name() << " " << i;
+    }
   }
   Pair q(TPP_LINK_TRACE_CALLS);  // the packets are masked out: they take no number
   ASSERT_TRUE(q.Open(true));

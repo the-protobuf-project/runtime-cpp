@@ -25,12 +25,13 @@ struct Answer {
 };
 
 /// Asks ConfigureReporting with the interval seconds and nanos (has: the request holds one) on a fresh scene with a fresh device of type D.
-template <class D>
-Answer Ask(bool has, std::int64_t seconds, std::int32_t nanos) {
+template <class D> Answer Ask(bool has, std::int64_t seconds, std::int32_t nanos) {
   D d;
   Scene s(d);
   Answer a;
-  if (!s.Open() || s.Configure(starter::ConfigureReportingRequest{.has_interval = has, .interval = {.seconds = seconds, .nanos = nanos}}) != Status::Ok) return a;
+  if (!s.Open() || s.Configure(starter::ConfigureReportingRequest{.has_interval = has, .interval = {.seconds = seconds, .nanos = nanos}}) != Status::Ok) {
+    return a;
+  }
   a.ended = s.Until([&] { return s.configured() + s.refused() == 1; }, 500);
   a.status = s.last_status();
   a.interval = s.last_response().interval;
@@ -38,8 +39,7 @@ Answer Ask(bool has, std::int64_t seconds, std::int32_t nanos) {
 }
 
 /// The interval is accepted and answered as asked, to the nanosecond.
-template <class D>
-void Accepted(std::int64_t seconds, std::int32_t nanos) {
+template <class D> void Accepted(std::int64_t seconds, std::int32_t nanos) {
   const Answer a = Ask<D>(true, seconds, nanos);
   EXPECT_TRUE(a.ended) << seconds << " s " << nanos << " ns";
   EXPECT_EQ(a.status, Rpc::Ok) << seconds << " s " << nanos << " ns";
@@ -48,8 +48,7 @@ void Accepted(std::int64_t seconds, std::int32_t nanos) {
 }
 
 /// The call ends with INVALID_ARGUMENT and no response.
-template <class D>
-void Refused(bool has, std::int64_t seconds, std::int32_t nanos) {
+template <class D> void Refused(bool has, std::int64_t seconds, std::int32_t nanos) {
   const Answer a = Ask<D>(has, seconds, nanos);
   EXPECT_TRUE(a.ended) << seconds << " s " << nanos << " ns";
   EXPECT_EQ(a.status, Rpc::InvalidArgument) << has << ": " << seconds << " s " << nanos << " ns";
@@ -58,28 +57,26 @@ void Refused(bool has, std::int64_t seconds, std::int32_t nanos) {
 }
 
 /// Just below, at and just above each limit, and the values that are no interval at all.
-template <class D>
-void IntervalLimits() {
-  Refused<D>(true, 0, 99 * kMs);                // 99 ms
-  Refused<D>(true, 0, 100 * kMs - 1);           // one nanosecond below the lower limit
-  Accepted<D>(0, 100 * kMs);                    // the lower limit
-  Accepted<D>(0, 100 * kMs + 1);                // one nanosecond above it
+template <class D> void IntervalLimits() {
+  Refused<D>(true, 0, 99 * kMs);       // 99 ms
+  Refused<D>(true, 0, 100 * kMs - 1);  // one nanosecond below the lower limit
+  Accepted<D>(0, 100 * kMs);           // the lower limit
+  Accepted<D>(0, 100 * kMs + 1);       // one nanosecond above it
   Accepted<D>(1, 0);
-  Accepted<D>(59, 999 * kMs + 999999);          // one nanosecond below the upper limit
-  Accepted<D>(60, 0);                           // the upper limit
-  Refused<D>(true, 60, 1);                      // one nanosecond above it
-  Refused<D>(true, 60, kMs);                    // 60 s and 1 ms
+  Accepted<D>(59, 999 * kMs + 999999);  // one nanosecond below the upper limit
+  Accepted<D>(60, 0);                   // the upper limit
+  Refused<D>(true, 60, 1);              // one nanosecond above it
+  Refused<D>(true, 60, kMs);            // 60 s and 1 ms
   Refused<D>(true, 61, 0);
-  Refused<D>(false, 0, 0);                      // no interval
-  Refused<D>(true, 0, 0);                       // an interval of zero
-  Refused<D>(true, -1, 0);                      // -1 s
-  Refused<D>(true, 0, -1);                      // -1 ns
-  Refused<D>(true, 1, 1000000000);              // nanos of one second
+  Refused<D>(false, 0, 0);          // no interval
+  Refused<D>(true, 0, 0);           // an interval of zero
+  Refused<D>(true, -1, 0);          // -1 s
+  Refused<D>(true, 0, -1);          // -1 ns
+  Refused<D>(true, 1, 1000000000);  // nanos of one second
 }
 
 /// A refusal changes nothing: the interval in use stays, here 1 s (a refused 50 ms, 99 ms or 61 s would show in the readings taken: 50 or 10 for 5 s, or none).
-template <class D>
-void RefusalChangesNothing() {
+template <class D> void RefusalChangesNothing() {
   D d;
   Scene s(d);
   ASSERT_TRUE(s.Open());
@@ -99,8 +96,7 @@ void RefusalChangesNothing() {
 }
 
 /// A replay of count readings ends with status and items, on a device that has taken more than 60 readings.
-template <class D>
-void Replay(std::int32_t count, Rpc status, int items) {
+template <class D> void Replay(std::int32_t count, Rpc status, int items) {
   D d;
   Scene s(d);
   ASSERT_TRUE(s.Open());
@@ -113,8 +109,7 @@ void Replay(std::int32_t count, Rpc status, int items) {
 }
 
 /// Just below, at and just above each limit of the count.
-template <class D>
-void ReplayLimits() {
+template <class D> void ReplayLimits() {
   // Neither -1 nor 1000 is asked: the request of the host is sized for the bounds of the proto (2 bytes), so its encoder refuses a count that takes more (the Go host sends -1: bounds step 11).
   Replay<D>(0, Rpc::InvalidArgument, 0);
   Replay<D>(1, Rpc::Ok, 1);  // the lower limit
@@ -125,11 +120,23 @@ void ReplayLimits() {
 }
 
 using CppD = CppDevice<starter::kLimits>;
-TEST(StarterLimits, CIntervalLimits) { IntervalLimits<CDevice>(); }
-TEST(StarterLimits, CppIntervalLimits) { IntervalLimits<CppD>(); }
-TEST(StarterLimits, CRefusalChangesNothing) { RefusalChangesNothing<CDevice>(); }
-TEST(StarterLimits, CppRefusalChangesNothing) { RefusalChangesNothing<CppD>(); }
-TEST(StarterLimits, CReplayLimits) { ReplayLimits<CDevice>(); }
-TEST(StarterLimits, CppReplayLimits) { ReplayLimits<CppD>(); }
+TEST(StarterLimits, CIntervalLimits) {
+  IntervalLimits<CDevice>();
+}
+TEST(StarterLimits, CppIntervalLimits) {
+  IntervalLimits<CppD>();
+}
+TEST(StarterLimits, CRefusalChangesNothing) {
+  RefusalChangesNothing<CDevice>();
+}
+TEST(StarterLimits, CppRefusalChangesNothing) {
+  RefusalChangesNothing<CppD>();
+}
+TEST(StarterLimits, CReplayLimits) {
+  ReplayLimits<CDevice>();
+}
+TEST(StarterLimits, CppReplayLimits) {
+  ReplayLimits<CppD>();
+}
 
 }  // namespace

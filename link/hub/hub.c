@@ -17,17 +17,17 @@
  * Defines the routing function NAME for the callback of the core with the argument type ARG: it asks the service ops->OP of each service in turn, the first answer
  * other than SKIP wins, and END is the answer when none took it. A NULL function of a service counts as the answer SKIP.
  */
-#define ROUTE(NAME, ARG, OP, SKIP, END)                                                  \
-    static int32_t NAME(void *user, const ARG *a) {                                      \
-        const tpp_link_hub *hub = (const tpp_link_hub *)user;                            \
-        tpp_link_hub_node *n;                                                            \
-        for (n = hub->head; n != NULL; n = n->next) {                                    \
-            int32_t rc = n->ops->OP != NULL ? n->ops->OP(n, a) : (SKIP);                 \
-            if (rc != (SKIP)) {                                                          \
-                return rc;                                                               \
-            }                                                                            \
-        }                                                                                \
-        return (END);                                                                    \
+#define ROUTE(NAME, ARG, OP, SKIP, END)                                  \
+    static int32_t NAME(void *user, const ARG *a) {                      \
+        const tpp_link_hub *hub = (const tpp_link_hub *)user;            \
+        tpp_link_hub_node *n;                                            \
+        for (n = hub->head; n != NULL; n = n->next) {                    \
+            int32_t rc = n->ops->OP != NULL ? n->ops->OP(n, a) : (SKIP); \
+            if (rc != (SKIP)) {                                          \
+                return rc;                                               \
+            }                                                            \
+        }                                                                \
+        return (END);                                                    \
     }
 
 ROUTE(route_message, tpp_link_message, on_message, TPP_LINK_E_UNKNOWN_ID, TPP_LINK_E_UNKNOWN_ID)
@@ -84,7 +84,8 @@ static int same_table(const tpp_link_table *a, const tpp_link_table *b) {
     return a == b || (a->names_count == b->names_count && a->names_digest == b->names_digest && a->schema_digest == b->schema_digest);
 }
 
-int32_t tpp_link_hub_attach(tpp_link_hub *hub, tpp_link_hub_node *node, const tpp_link_table *table, const tpp_link_hub_ops *ops, uint32_t stream_window_needed) {
+int32_t tpp_link_hub_attach(tpp_link_hub *hub, tpp_link_hub_node *node, const tpp_link_table *table, const tpp_link_hub_ops *ops,
+                            uint32_t stream_window_needed) {
     tpp_link_hub_node **at;
     if (hub == NULL || node == NULL || table == NULL || ops == NULL || hub->frozen != 0u || node->ops != NULL || !HAS(table, tpp_link_table, codecs_len) ||
         (hub->table != NULL && !same_table(table, hub->table))) {

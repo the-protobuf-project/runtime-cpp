@@ -58,7 +58,9 @@ class Node {
   /// Not assignable.
   Node& operator=(const Node&) = delete;
   /// True when everything was initialised.
-  bool ok() const { return ok_; }
+  bool ok() const {
+    return ok_;
+  }
   /// Starts the handshake.
   void Start(std::uint64_t now);
   /// One step at now: the bad link releases due units, pending replies are offered, the pump moves bytes.
@@ -70,9 +72,13 @@ class Node {
   /// A number that changes whenever anything moved here (units, callbacks).
   std::uint64_t Activity() const;
   /// Units stored in the bad link.
-  std::uint32_t Stored() const { return tpp_host_bad_stored(&bad_); }
+  std::uint32_t Stored() const {
+    return tpp_host_bad_stored(&bad_);
+  }
   /// Replies waiting for a free channel.
-  std::size_t PendingReplies() const { return replies_.size(); }
+  std::size_t PendingReplies() const {
+    return replies_.size();
+  }
   /// The link's counters.
   tpp_link_counters Counters() const;
   /// What the bad link did.
@@ -84,7 +90,9 @@ class Node {
   /// Errors returned by the pump step.
   std::uint32_t step_errors = 0;
   /// The link, for the checks that read its state.
-  tpp_link* link() { return link_; }
+  tpp_link* link() {
+    return link_;
+  }
 
  private:
   /// The callbacks (user = this node).

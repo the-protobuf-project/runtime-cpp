@@ -24,9 +24,9 @@ struct Item {
 
 /// What the bad link does to a unit: per mille rates of the fates and the delay range (badlink.h).
 struct Profile {
-  const char* name;                ///< Its name in the report.
-  tpp_host_bad_rates rates;        ///< Drop, repeat, reorder, delay, corrupt.
-  std::uint32_t delay_max_ms;      ///< A delayed unit waits 1 to this many ms.
+  const char* name;            ///< Its name in the report.
+  tpp_host_bad_rates rates;    ///< Drop, repeat, reorder, delay, corrupt.
+  std::uint32_t delay_max_ms;  ///< A delayed unit waits 1 to this many ms.
 };
 
 /// 1 per cent of every fate, delays up to 50 ms.
@@ -49,16 +49,17 @@ inline std::uint32_t& NonceState() {
   return s;
 }
 /// The next nonce.
-inline std::uint32_t NextNonce() { return (NonceState() = NonceState() * 1664525u + 1013904223u) | 1u; }
+inline std::uint32_t NextNonce() {
+  return (NonceState() = NonceState() * 1664525u + 1013904223u) | 1u;
+}
 
 /// The limits of both ends: units of up to 128 bytes, items of 4 to 40 bytes, four calls, the window W of the run.
 template <std::uint32_t W>
-inline constexpr Limits kLimits{.max_packet = 124, .mtu = 128, .channels = 4, .max_message = 64, .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .handlers = 4,
-                                .stream_window = W};
+inline constexpr Limits kLimits{
+    .max_packet = 124, .mtu = 128, .channels = 4, .max_message = 64, .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .handlers = 4, .stream_window = W};
 
 /// One end: a link, the bad link that spoils what it sends, and the pump of both. The end of the pair is borrowed.
-template <Limits L>
-class End {
+template <Limits L> class End {
  public:
   /// Builds the link over end inner of the pair and the bad link of this profile and seed on its sending side.
   End(const tpp_link_transport_ops& inner, const Profile& p, std::uint64_t seed)
@@ -79,14 +80,18 @@ class End {
     ok_ = tpp_host_bad_init(&bad_, &c) == TPP_LINK_OK && tpp_host_bad_ops(&bad_, &ops_) == TPP_LINK_OK && link_.status().ok();
   }
   /// True when everything was set up.
-  bool ok() const { return ok_; }
+  bool ok() const {
+    return ok_;
+  }
   /// One step at now: due units go to the pair, then the link is pumped.
   void Step(std::uint64_t now) {
     (void)tpp_host_bad_advance(&bad_, now);
     (void)link_.pump(transport_, now);
   }
   /// The link.
-  Link<L>& link() { return link_; }
+  Link<L>& link() {
+    return link_;
+  }
   /// What the bad link did.
   tpp_host_bad_counters Bad() const {
     tpp_host_bad_counters c = {};
@@ -94,15 +99,22 @@ class End {
     return c;
   }
   /// Units still held by the bad link.
-  std::uint32_t Stored() const { return tpp_host_bad_stored(&bad_); }
+  std::uint32_t Stored() const {
+    return tpp_host_bad_stored(&bad_);
+  }
 
  private:
   /// Three names, raw payloads, the run's nonces.
-  static Config MakeConfig() { return Config{.names = {.count = 3, .digest = 0x5EE1}, .codecs = {Codec::Raw}, .nonce = &NextNonce}; }
+  static Config MakeConfig() {
+    return Config{.names = {.count = 3, .digest = 0x5EE1}, .codecs = {Codec::Raw}, .nonce = &NextNonce};
+  }
   /// The facts the inner end states.
   static Facts FactsOf(const tpp_link_transport_ops& o) {
-    return {.mtu = o.mtu, .boundaries = (o.flags & TPP_LINK_T_BOUNDARIES) != 0, .integrity = (o.flags & TPP_LINK_T_INTEGRITY) != 0,
-            .ordered = (o.flags & TPP_LINK_T_ORDERED) != 0, .reliable = (o.flags & TPP_LINK_T_RELIABLE) != 0};
+    return {.mtu = o.mtu,
+            .boundaries = (o.flags & TPP_LINK_T_BOUNDARIES) != 0,
+            .integrity = (o.flags & TPP_LINK_T_INTEGRITY) != 0,
+            .ordered = (o.flags & TPP_LINK_T_ORDERED) != 0,
+            .reliable = (o.flags & TPP_LINK_T_RELIABLE) != 0};
   }
   std::vector<tpp_host_bad_slot> slots_;  ///< The slots of the bad link.
   std::vector<std::uint8_t> data_;        ///< Their bytes.
@@ -116,24 +128,37 @@ class End {
 }  // namespace badstream
 
 /// The codec of an Item: n in four bytes (little endian), then n % 37 bytes of (n * 7 + i) & 0xFF.
-template <>
-struct tpp::link::CodecFor<badstream::Item> {
+template <> struct tpp::link::CodecFor<badstream::Item> {
   /// Writes the item; BufferTooSmall when out is shorter.
   static Result<std::size_t> encode(const badstream::Item& v, std::span<std::byte> out) {
     const std::size_t size = 4 + v.n % 37;
-    if (out.size() < size) return Status::BufferTooSmall;
-    for (unsigned i = 0; i < 4; ++i) out[i] = static_cast<std::byte>(v.n >> (8 * i));
-    for (std::size_t i = 4; i < size; ++i) out[i] = static_cast<std::byte>((v.n * 7 + i) & 0xFF);
+    if (out.size() < size) {
+      return Status::BufferTooSmall;
+    }
+    for (unsigned i = 0; i < 4; ++i) {
+      out[i] = static_cast<std::byte>(v.n >> (8 * i));
+    }
+    for (std::size_t i = 4; i < size; ++i) {
+      out[i] = static_cast<std::byte>((v.n * 7 + i) & 0xFF);
+    }
     return size;
   }
   /// Reads an item; InvalidArgument when the length or a byte does not follow from n.
   static Result<badstream::Item> decode(std::span<const std::byte> in) {
-    if (in.size() < 4) return Status::InvalidArgument;
+    if (in.size() < 4) {
+      return Status::InvalidArgument;
+    }
     badstream::Item v;
-    for (unsigned i = 0; i < 4; ++i) v.n |= static_cast<std::uint32_t>(in[i]) << (8 * i);
-    if (in.size() != 4 + v.n % 37) return Status::InvalidArgument;
+    for (unsigned i = 0; i < 4; ++i) {
+      v.n |= static_cast<std::uint32_t>(in[i]) << (8 * i);
+    }
+    if (in.size() != 4 + v.n % 37) {
+      return Status::InvalidArgument;
+    }
     for (std::size_t i = 4; i < in.size(); ++i) {
-      if (in[i] != static_cast<std::byte>((v.n * 7 + i) & 0xFF)) return Status::InvalidArgument;
+      if (in[i] != static_cast<std::byte>((v.n * 7 + i) & 0xFF)) {
+        return Status::InvalidArgument;
+      }
     }
     return v;
   }

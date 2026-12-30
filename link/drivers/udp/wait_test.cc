@@ -36,7 +36,9 @@ struct Duo {
     tpp_host_udp_close(&b);
   }
   // Points a at another port of this machine (UDP may be connected again).
-  void Aim(std::uint16_t port) { EXPECT_EQ(tpp_host_udp_connect(&a, "127.0.0.1", port), TPP_LINK_OK); }
+  void Aim(std::uint16_t port) {
+    EXPECT_EQ(tpp_host_udp_connect(&a, "127.0.0.1", port), TPP_LINK_OK);
+  }
   // Sends one datagram from a after the given milliseconds, from another thread.
   std::thread SendLater(int ms) {
     return std::thread([this, ms] {
@@ -50,8 +52,7 @@ struct Duo {
 };
 
 // How many milliseconds a call takes.
-template <typename F>
-std::uint64_t Took(F&& f) {
+template <typename F> std::uint64_t Took(F&& f) {
   const std::uint64_t t0 = tpp_os_now_ms();
   f();
   return tpp_os_now_ms() - t0;

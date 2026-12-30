@@ -50,7 +50,8 @@ Seeds MqttSeeds() {
   Add(&s, "varint_long", 2, Bytes{0x80, 0x80, 0x80, 0x80, 0x01}, 5);
   Bytes st;
   for (int i = 0; i < 3; i++) {
-    const std::int32_t n = tpp_mqtt_peer_enc_publish(o.data(), cap, 1, static_cast<std::uint32_t>(i + 1), topic, sizeof topic - 1, pay, sizeof pay, nullptr, 0, 0, 0);
+    const std::int32_t n =
+        tpp_mqtt_peer_enc_publish(o.data(), cap, 1, static_cast<std::uint32_t>(i + 1), topic, sizeof topic - 1, pay, sizeof pay, nullptr, 0, 0, 0);
     st.insert(st.end(), o.begin(), o.begin() + n);
   }
   Add(&s, "stream", 3, st, static_cast<std::int32_t>(st.size()));

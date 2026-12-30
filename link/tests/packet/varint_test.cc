@@ -28,11 +28,24 @@ std::int32_t Get(const Bytes& in, std::uint32_t max, std::uint32_t* value, std::
 }
 
 TEST(Varint, LengthsAtEveryBoundary) {
-  struct Row { std::uint32_t value; const char* bytes; };
-  const Row rows[] = {{0, "00"},          {1, "01"},          {127, "7F"},          {128, "80 01"},
-                      {5000, "88 27"},    {16383, "FF 7F"},   {16384, "80 80 01"},  {65534, "FE FF 03"},
-                      {65535, "FF FF 03"}, {2097151, "FF FF 7F"}, {2097152, "80 80 80 01"},
-                      {0x0FFFFFFFu, "FF FF FF 7F"}, {0x10000000u, "80 80 80 80 01"}, {0xFFFFFFFFu, "FF FF FF FF 0F"}};
+  struct Row {
+    std::uint32_t value;
+    const char* bytes;
+  };
+  const Row rows[] = {{0, "00"},
+                      {1, "01"},
+                      {127, "7F"},
+                      {128, "80 01"},
+                      {5000, "88 27"},
+                      {16383, "FF 7F"},
+                      {16384, "80 80 01"},
+                      {65534, "FE FF 03"},
+                      {65535, "FF FF 03"},
+                      {2097151, "FF FF 7F"},
+                      {2097152, "80 80 80 01"},
+                      {0x0FFFFFFFu, "FF FF FF 7F"},
+                      {0x10000000u, "80 80 80 80 01"},
+                      {0xFFFFFFFFu, "FF FF FF FF 0F"}};
   for (const Row& r : rows) {
     EXPECT_EQ(Put(r.value), Hex(r.bytes));
     std::uint32_t v = 99;
@@ -44,7 +57,7 @@ TEST(Varint, LengthsAtEveryBoundary) {
 }
 
 TEST(Varint, ExamplesOfTheSpec) {
-  EXPECT_EQ(Put(32), Hex("20"));      // X1 id
+  EXPECT_EQ(Put(32), Hex("20"));       // X1 id
   EXPECT_EQ(Put(5000), Hex("88 27"));  // X2 deadline
   EXPECT_EQ(Put(1024), Hex("80 08"));  // X6 total_len
 }

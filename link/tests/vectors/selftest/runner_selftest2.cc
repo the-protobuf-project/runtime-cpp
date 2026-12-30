@@ -11,8 +11,7 @@ TEST(RunnerSelf2, ResultAndCallIdAreChecked) {
   fake::Reset();
   fake::Instance().result["publish"] = TPP_LINK_E_WOULD_BLOCK;
   fake::Instance().next_call_id = 7;
-  EXPECT_TRUE(Has(Failed("case p\n  publish ch=1 id=33 ack=0 payload=01 -> OK\nend\n"),
-                  "tpp_link_publish: expected OK(0), actual WOULD_BLOCK(-1)"));
+  EXPECT_TRUE(Has(Failed("case p\n  publish ch=1 id=33 ack=0 payload=01 -> OK\nend\n"), "tpp_link_publish: expected OK(0), actual WOULD_BLOCK(-1)"));
   EXPECT_TRUE(Passed("case p\n  publish ch=1 id=33 ack=0 payload=- -> WOULD_BLOCK\nend\n"));
   EXPECT_TRUE(Has(Failed("case c\n  call ch=1 id=33 deadline=100 payload=01 -> OK call=1\nend\n"), "call id: expected 1, actual 7"));
   fake::Reset();
@@ -49,8 +48,8 @@ TEST(RunnerSelf2, CallbacksAreTakenOldestFirst) {
   EXPECT_TRUE(Passed("case o\n  rx 00\n  got event NAMES_DIFFER\n  got event SESSION_LOST arg=CLOSE_RECEIVED\nend\n"));
   const std::string m = Failed("case o\n  rx 00\n  got event SESSION_LOST\n  got event NAMES_DIFFER\nend\n");
   EXPECT_TRUE(Has(m, "event: expected SESSION_LOST, actual NAMES_DIFFER"));
-  EXPECT_TRUE(Has(Failed("case o\n  rx 00\n  got event NAMES_DIFFER\n  got event SESSION_LOST arg=RETRIES\nend\n"),
-                  "arg: expected RETRIES, actual CLOSE_RECEIVED"));
+  EXPECT_TRUE(
+      Has(Failed("case o\n  rx 00\n  got event NAMES_DIFFER\n  got event SESSION_LOST arg=RETRIES\nend\n"), "arg: expected RETRIES, actual CLOSE_RECEIVED"));
 }
 
 TEST(RunnerSelf2, ReplyInsideTheHandlerAndItsResult) {
@@ -61,8 +60,9 @@ TEST(RunnerSelf2, ReplyInsideTheHandlerAndItsResult) {
       returned = fake::EmitRequest(2, 33, 1, 5000, {8, 0xD0, 0x0F});
     }
   };
-  EXPECT_TRUE(Passed("case r\n  on_request reply status=0 payload=08D00F -> BUSY\n  rx 00\n"
-                     "  got request ch=2 id=33 call=1 deadline=5000 payload=08D00F\nend\n"));
+  EXPECT_TRUE(
+      Passed("case r\n  on_request reply status=0 payload=08D00F -> BUSY\n  rx 00\n"
+             "  got request ch=2 id=33 call=1 deadline=5000 payload=08D00F\nend\n"));
   EXPECT_EQ(returned, TPP_LINK_E_BUSY);
   EXPECT_EQ(fake::Instance().log.back(), "reply 08D00F");
   fake::Instance().result["reply"] = TPP_LINK_E_NOT_FOUND;

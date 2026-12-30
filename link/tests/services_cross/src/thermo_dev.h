@@ -8,15 +8,15 @@
 /** The service, its numbers and what the device keeps for it. The generated service object is the first member. */
 typedef struct thermo_dev {
     thermo_link svc;
-    tpp_link *link;                   /* set by thermo_dev_use */
-    const char *name;                 /* the proto name, for the transcript */
-    int32_t tag;                      /* shifts every number of the service, so that a reply of another service is seen */
-    uint32_t seq, interval_ms;        /* the number of the next reading of the topic, and the time between two */
-    uint64_t next_ms;                 /* when the next reading is due */
-    uint32_t configured, replayed, refused, published;   /* what the device did, for the summary */
+    tpp_link *link;                                    /* set by thermo_dev_use */
+    const char *name;                                  /* the proto name, for the transcript */
+    int32_t tag;                                       /* shifts every number of the service, so that a reply of another service is seen */
+    uint32_t seq, interval_ms;                         /* the number of the next reading of the topic, and the time between two */
+    uint64_t next_ms;                                  /* when the next reading is due */
+    uint32_t configured, replayed, refused, published; /* what the device did, for the summary */
     struct {
-        thermo_link_call_ctx cx;      /* a handler may copy the context of its call */
-        uint32_t at, end;             /* the next stored reading and the end of the replay */
+        thermo_link_call_ctx cx; /* a handler may copy the context of its call */
+        uint32_t at, end;        /* the next stored reading and the end of the replay */
         int active;
     } replay;
 } thermo_dev;

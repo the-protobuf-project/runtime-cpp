@@ -18,7 +18,7 @@ TEST(StreamReady, ACallerIsToldOnceAfterARefusedSend) {
   EXPECT_FALSE(h.call.value().ready());  // no credit yet
   EXPECT_ST(h.p.a.consume(Side::Callee, h.id, 4, h.p.now), Ok);
   h.p.Settle();
-  EXPECT_TRUE(h.call.value().ready());  // the grant came: try again
+  EXPECT_TRUE(h.call.value().ready());   // the grant came: try again
   EXPECT_FALSE(h.call.value().ready());  // reading cleared it
   EXPECT_ST(h.call.value().send(Interval{5}, h.p.now), Ok);
   h.p.Run(200);

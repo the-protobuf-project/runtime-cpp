@@ -17,15 +17,15 @@ constexpr std::uint32_t kPid = 7;  ///< The packet identifier of the broker's PU
 
 /// One run: a device over the scripted port, whose events hook, port calls and wait are watched.
 struct Crossing {
-  Dev dev;                      ///< The device end.
-  tpp_mqtt_ops port = {};       ///< The scripted port as it was before the wrappers.
-  tpp_link_conn_hooks hooks = {};  ///< The hooks of the driver, with the events hook watched.
+  Dev dev;                          ///< The device end.
+  tpp_mqtt_ops port = {};           ///< The scripted port as it was before the wrappers.
+  tpp_link_conn_hooks hooks = {};   ///< The hooks of the driver, with the events hook watched.
   tpp_link_conn_hooks driver = {};  ///< The hooks of the driver as they were.
-  int calls = 0;                ///< The calls of the port's next since the step began.
-  int at = 0;                   ///< The call that the PUBLISH arrives before (0: it does not).
-  bool in_events = false;       ///< Inside the events hook now.
-  bool by_events = false;       ///< The PUBLISH was read by a call of the events hook.
-  int slept_on_unit = 0;        ///< Calls of the port's wait that came while the ring held an entry.
+  int calls = 0;                    ///< The calls of the port's next since the step began.
+  int at = 0;                       ///< The call that the PUBLISH arrives before (0: it does not).
+  bool in_events = false;           ///< Inside the events hook now.
+  bool by_events = false;           ///< The PUBLISH was read by a call of the events hook.
+  int slept_on_unit = 0;            ///< Calls of the port's wait that came while the ring held an entry.
 };
 Crossing* g = nullptr;
 
@@ -54,11 +54,11 @@ std::int32_t Wait(void*, std::uint64_t) {
 
 /// What a run left.
 struct Left {
-  int calls;                         ///< The calls of next in the measured step.
-  bool by_events;                    ///< An events call read the PUBLISH.
-  std::vector<std::uint32_t> acked;  ///< The PUBACKs sent after the step.
-  std::uint32_t held;                ///< The entries in the ring after the step.
-  int slept_on_unit;                 ///< The sleeps of the wait with a unit in the ring.
+  int calls;                               ///< The calls of next in the measured step.
+  bool by_events;                          ///< An events call read the PUBLISH.
+  std::vector<std::uint32_t> acked;        ///< The PUBACKs sent after the step.
+  std::uint32_t held;                      ///< The entries in the ring after the step.
+  int slept_on_unit;                       ///< The sleeps of the wait with a unit in the ring.
   std::vector<std::uint32_t> acked_later;  ///< The PUBACKs sent after one more step.
 };
 
@@ -99,9 +99,12 @@ TEST(MqttStepCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforeTheSte
     ASSERT_GE(k, 3) << "stage " << stage;
     for (int at = 1; at <= k; at++) {
       const Left l = Play(stage, at);
-      if (!l.by_events) continue;
+      if (!l.by_events) {
+        continue;
+      }
       by_events++;
-      EXPECT_EQ(l.acked, std::vector<std::uint32_t>{kPid}) << "stage " << stage << ", the PUBLISH before call " << at << " of " << k << ": its PUBACK is not out";
+      EXPECT_EQ(l.acked, std::vector<std::uint32_t>{kPid})
+          << "stage " << stage << ", the PUBLISH before call " << at << " of " << k << ": its PUBACK is not out";
       EXPECT_EQ(l.held, 0u) << "stage " << stage << ", call " << at;
     }
   }
@@ -126,7 +129,10 @@ struct Idle {
   /// Brings the device up and counts the waits of the port.
   Idle() {
     EXPECT_TRUE(dev.BringUp());
-    dev.port.ops.wait = [](void*, std::uint64_t) { ++g_waits; return 0; };
+    dev.port.ops.wait = [](void*, std::uint64_t) {
+      ++g_waits;
+      return 0;
+    };
     g_waits = 0;
   }
   /// The wait of the conn, and whether it reached the port.
@@ -180,7 +186,10 @@ TEST(MqttStepCross, TheWaitReturnsAtOnceWhileAnUpEventWaits) {
   d.port.Connack(10);
   d.Event(&e);
   d.port.Event(TPP_MQTT_EV_SUBACK, 1);
-  d.port.ops.wait = [](void*, std::uint64_t) { ++g_waits; return 0; };
+  d.port.ops.wait = [](void*, std::uint64_t) {
+    ++g_waits;
+    return 0;
+  };
   g_waits = 0;
   Bytes b;
   EXPECT_EQ(d.Receive(&b), 0);  // a pass of the driver sees the SUBACK: the link is up and an UP is to report

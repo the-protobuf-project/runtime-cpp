@@ -24,24 +24,24 @@ extern "C" {
 
 /** The state of one client: caller storage; the fields are the client's. */
 typedef struct tpp_mqtt_client {
-    uint8_t *tx;                        ///< the packet being written
-    uint8_t *rx;                        ///< the packet being read
-    tpp_os_signal *wake;                ///< the application's signal, or NULL
-    uint64_t sent_ms;                   ///< when a packet was last written
-    uint64_t heard_ms;                  ///< when anything was last read
-    uint64_t ping_ms;                   ///< when the PINGREQ was sent, or 0
-    uint32_t cap;                       ///< the size of tx and of rx
-    uint32_t tx_len;                    ///< the bytes of the packet to write
-    uint32_t tx_off;                    ///< how much of the packet to write is out
-    uint32_t rx_len;                    ///< the bytes read into rx
-    uint32_t rx_used;                   ///< the bytes of the packet that was handed out and is dropped next
-    uint32_t keep_alive_ms;             ///< the keep-alive in milliseconds, 0 for none
-    uint32_t n_inflight;                ///< the PUBLISH packets that wait for a PUBACK
-    int fd;                             ///< the socket, or -1
-    uint16_t next_id;                   ///< the next packet identifier
+    uint8_t *tx;                                  ///< the packet being written
+    uint8_t *rx;                                  ///< the packet being read
+    tpp_os_signal *wake;                          ///< the application's signal, or NULL
+    uint64_t sent_ms;                             ///< when a packet was last written
+    uint64_t heard_ms;                            ///< when anything was last read
+    uint64_t ping_ms;                             ///< when the PINGREQ was sent, or 0
+    uint32_t cap;                                 ///< the size of tx and of rx
+    uint32_t tx_len;                              ///< the bytes of the packet to write
+    uint32_t tx_off;                              ///< how much of the packet to write is out
+    uint32_t rx_len;                              ///< the bytes read into rx
+    uint32_t rx_used;                             ///< the bytes of the packet that was handed out and is dropped next
+    uint32_t keep_alive_ms;                       ///< the keep-alive in milliseconds, 0 for none
+    uint32_t n_inflight;                          ///< the PUBLISH packets that wait for a PUBACK
+    int fd;                                       ///< the socket, or -1
+    uint16_t next_id;                             ///< the next packet identifier
     uint16_t inflight[TPP_MQTT_CLIENT_INFLIGHT];  ///< the identifiers that wait for a PUBACK
-    uint8_t state;                      ///< CLOSED, CONNECTING or OPEN
-    uint8_t pad_[7];                    ///< keeps the alignment
+    uint8_t state;                                ///< CLOSED, CONNECTING or OPEN
+    uint8_t pad_[7];                              ///< keeps the alignment
 } tpp_mqtt_client;
 
 /** Makes a client over buffer (at least TPP_MQTT_CLIENT_BUFFER(unit) bytes) and fills *ops with its table; wake is the application's signal or NULL. OK, INVALID_ARGUMENT, BUFFER_TOO_SMALL. @param c the client @param buffer the caller memory for tx and rx @param buffer_len the bytes at buffer @param wake the application's signal, or NULL @param ops receives the table of the client @return TPP_LINK_OK, or an error code as above */

@@ -15,14 +15,14 @@
 
 namespace tpp::fw {
 
-inline constexpr std::uint32_t kExecuteCommandId = 32;       ///< The id of ExecuteCommand, the first row of every table (proto/link.lock).
-inline constexpr std::uint32_t kExecuteCommandChannel = 2;   ///< The channel of a call.
-inline constexpr std::uint32_t kClaimMember = 18;            ///< The number of claim in the oneofs of the request and the reply.
-inline constexpr std::uint32_t kClaimHandlers = 1;           ///< Handler entries that ServeClaim takes on the link (Limits::handlers).
-inline constexpr std::uint32_t kClaimMaxMessage = 31;        ///< The largest claim reply, in bytes (Limits::max_message is at least this).
-inline constexpr std::uint32_t kStatusAlreadyExists = 6;     ///< google.rpc.Code ALREADY_EXISTS: the device has an owner.
+inline constexpr std::uint32_t kExecuteCommandId = 32;         ///< The id of ExecuteCommand, the first row of every table (proto/link.lock).
+inline constexpr std::uint32_t kExecuteCommandChannel = 2;     ///< The channel of a call.
+inline constexpr std::uint32_t kClaimMember = 18;              ///< The number of claim in the oneofs of the request and the reply.
+inline constexpr std::uint32_t kClaimHandlers = 1;             ///< Handler entries that ServeClaim takes on the link (Limits::handlers).
+inline constexpr std::uint32_t kClaimMaxMessage = 31;          ///< The largest claim reply, in bytes (Limits::max_message is at least this).
+inline constexpr std::uint32_t kStatusAlreadyExists = 6;       ///< google.rpc.Code ALREADY_EXISTS: the device has an owner.
 inline constexpr std::uint32_t kStatusFailedPrecondition = 9;  ///< google.rpc.Code FAILED_PRECONDITION: a newer firmware wrote who owns the device.
-inline constexpr std::uint32_t kStatusInternal = 13;         ///< google.rpc.Code INTERNAL: the settings of an earlier owner could not be erased.
+inline constexpr std::uint32_t kStatusInternal = 13;           ///< google.rpc.Code INTERNAL: the settings of an earlier owner could not be erased.
 
 /// What is read of an ExecuteCommandRequest: which member is set.
 struct CommandHead {
@@ -44,15 +44,13 @@ link::Status ServeClaim(const link::Connection& conn, Claim& claim, const Runner
 }  // namespace tpp::fw
 
 /// Reads the head of a request; InvalidArgument for bytes that are not one member of the oneof.
-template <>
-struct tpp::link::CodecFor<tpp::fw::CommandHead> {
+template <> struct tpp::link::CodecFor<tpp::fw::CommandHead> {
   /// Reads the member's number and checks that its length is right; what is inside is not looked at (the claim has no fields). @param in the bytes of the request @return the head, or the error
   static Result<tpp::fw::CommandHead> decode(std::span<const std::byte> in);
 };
 
 /// Writes a claim reply.
-template <>
-struct tpp::link::CodecFor<tpp::fw::ClaimAnswer> {
+template <> struct tpp::link::CodecFor<tpp::fw::ClaimAnswer> {
   /// Writes the ExecuteCommandResponse with the member claim; BufferTooSmall when out is too small. @param v the answer @param out receives the bytes @return the size written, or the error
   static Result<std::size_t> encode(const tpp::fw::ClaimAnswer& v, std::span<std::byte> out);
 };

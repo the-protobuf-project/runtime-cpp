@@ -13,11 +13,17 @@ using can_test::ScriptedNode;
 constexpr std::int32_t kIo = TPP_LINK_E_IO, kBlock = TPP_LINK_E_WOULD_BLOCK, kUnsupported = TPP_LINK_E_UNSUPPORTED;
 
 /// The first frame of a unit of 20 bytes, and its two CFs.
-void Ff(ScriptedNode* r) { r->script.Receive({0x10, 20, 1, 2, 3, 4, 5, 6}); }
+void Ff(ScriptedNode* r) {
+  r->script.Receive({0x10, 20, 1, 2, 3, 4, 5, 6});
+}
 /// The peer sends the first consecutive frame of the scripted message.
-void Cf1(ScriptedNode* r) { r->script.Receive({0x21, 7, 8, 9, 10, 11, 12, 13}); }
+void Cf1(ScriptedNode* r) {
+  r->script.Receive({0x21, 7, 8, 9, 10, 11, 12, 13});
+}
 /// The peer sends the second consecutive frame of the scripted message.
-void Cf2(ScriptedNode* r) { r->script.Receive({0x22, 14, 15, 16, 17, 18, 19, 20}); }
+void Cf2(ScriptedNode* r) {
+  r->script.Receive({0x22, 14, 15, 16, 17, 18, 19, 20});
+}
 
 // An FC that the port refuses with WOULD_BLOCK is held and offered again at every pass; the reception then goes on (N_Cr runs from the confirmation) and the unit is complete after
 // the two CFs.
@@ -78,7 +84,9 @@ TEST(CanRefusedFc, TheFcGoesFirstAndTheHeldFrameStays) {
   bool full = false;
   ScriptedNode r([&](const tpp_can_frame& f) { return full && (f.data[0] >> 4) != 3 ? kBlock : 0; });
   std::vector<std::uint8_t> unit(20);
-  for (std::size_t i = 0; i < unit.size(); i++) unit[i] = static_cast<std::uint8_t>(i + 1);
+  for (std::size_t i = 0; i < unit.size(); i++) {
+    unit[i] = static_cast<std::uint8_t>(i + 1);
+  }
   ASSERT_EQ(r.node.Offer(unit), 0);
   r.At(0);  // the FF
   r.script.Confirm();

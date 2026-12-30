@@ -12,15 +12,29 @@ namespace fv = fwtest::v1;
 namespace {
 /// Does all of an entry but start(), pumps both ends until the session is open, and only then starts.
 bool StartLate(ClaimRig& r, bool claim) {
-  if (!r.wire.status() || !r.app.wire(r.runner)) return false;
-  if (claim) r.runner.claim_by(r.claim);
-  if (!r.runner.boot(r.now)) return false;
+  if (!r.wire.status() || !r.app.wire(r.runner)) {
+    return false;
+  }
+  if (claim) {
+    r.runner.claim_by(r.claim);
+  }
+  if (!r.runner.boot(r.now)) {
+    return false;
+  }
   auto made = tpp::link::memory::Connect(r.memory, r.wire.a(), fv::LinkConfig());
-  if (!made) return false;
+  if (!made) {
+    return false;
+  }
   r.device = made.value();
-  if (!r.app.bind(r.device, r.runner)) return false;
-  if (claim && !tpp::fw::ServeClaim(r.device, r.claim, r.runner)) return false;
-  if (!r.host.Start(r.wire.b())) return false;
+  if (!r.app.bind(r.device, r.runner)) {
+    return false;
+  }
+  if (claim && !tpp::fw::ServeClaim(r.device, r.claim, r.runner)) {
+    return false;
+  }
+  if (!r.host.Start(r.wire.b())) {
+    return false;
+  }
   for (int i = 0; i < 5000; ++i, ++r.now) {
     r.device.pump(r.now);
     r.host.pump(r.now);

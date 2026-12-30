@@ -59,8 +59,8 @@ static void on_mtu(struct bt_conn *conn, uint16_t tx, uint16_t rx) {
     }
 }
 
-static struct bt_gatt_cb g_gatt_cb = {.att_mtu_updated = on_mtu};   ///< the callback of GATT for the ATT MTU
-static int g_listening;                                              ///< g_gatt_cb is registered
+static struct bt_gatt_cb g_gatt_cb = {.att_mtu_updated = on_mtu};  ///< the callback of GATT for the ATT MTU
+static int g_listening;                                            ///< g_gatt_cb is registered
 
 int tpp_zbt_listen(void) {
     if (!g_listening) {

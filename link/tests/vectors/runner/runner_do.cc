@@ -10,9 +10,9 @@
 namespace linkvec {
 namespace {
 
-constexpr std::size_t kGuard = 16;           // bytes after the buffer given to poll_send, which must stay untouched
+constexpr std::size_t kGuard = 16;  // bytes after the buffer given to poll_send, which must stay untouched
 constexpr std::uint8_t kFill = 0xA5;
-const std::uint8_t kNoBytes[1] = {0};        // the pointer given for an empty payload: never NULL, never read
+const std::uint8_t kNoBytes[1] = {0};  // the pointer given for an empty payload: never NULL, never read
 
 /// The data of b, or a valid pointer when it is empty.
 const std::uint8_t* Ptr(const Bytes& b) {
@@ -36,11 +36,25 @@ void ResultThunk(void* user, const tpp_link_result* r) {
 /// Runs a step that does something.
 void Runner::Do(const Step& s) {
   switch (s.op) {
-    case Op::kPublish: DoPublish(s); return;
-    case Op::kCall: DoCall(s); return;
-    case Op::kTx: DoTx(s); return;
-    case Op::kItem: case Op::kEnd: case Op::kRitem: case Op::kConsume: case Op::kOnItem: DoStream(s); return;
-    default: DoSimple(s); return;
+    case Op::kPublish:
+      DoPublish(s);
+      return;
+    case Op::kCall:
+      DoCall(s);
+      return;
+    case Op::kTx:
+      DoTx(s);
+      return;
+    case Op::kItem:
+    case Op::kEnd:
+    case Op::kRitem:
+    case Op::kConsume:
+    case Op::kOnItem:
+      DoStream(s);
+      return;
+    default:
+      DoSimple(s);
+      return;
   }
 }
 
@@ -75,15 +89,21 @@ void Runner::DoSimple(const Step& s) {
         Expect(tpp_link_tick(link_, now_), TPP_LINK_OK, "tpp_link_tick");
       }
       return;
-    case Op::kUp: Expect(tpp_link_transport_up(link_, nonce, now_), TPP_LINK_OK, "tpp_link_transport_up"); return;
-    case Op::kDown: Expect(tpp_link_transport_down(link_, now_), TPP_LINK_OK, "tpp_link_transport_down"); return;
+    case Op::kUp:
+      Expect(tpp_link_transport_up(link_, nonce, now_), TPP_LINK_OK, "tpp_link_transport_up");
+      return;
+    case Op::kDown:
+      Expect(tpp_link_transport_down(link_, now_), TPP_LINK_OK, "tpp_link_transport_down");
+      return;
     case Op::kSetMtu:
       if (Expect(tpp_link_set_mtu(link_, static_cast<std::uint32_t>(n), now_), TPP_LINK_OK, "tpp_link_set_mtu")) {
         cfg_.mtu = static_cast<std::uint32_t>(n);
         max_mtu_ = max_mtu_ > cfg_.mtu ? max_mtu_ : cfg_.mtu;
       }
       return;
-    case Op::kNonce: nonces_.push_back(nonce); return;
+    case Op::kNonce:
+      nonces_.push_back(nonce);
+      return;
     case Op::kRx:
       Expect(tpp_link_receive(link_, Ptr(data), static_cast<std::uint32_t>(data.size()), now_), TPP_LINK_OK, "tpp_link_receive");
       return;
@@ -93,21 +113,28 @@ void Runner::DoSimple(const Step& s) {
     case Op::kReply: {
       const Bytes p = s.Data("payload");
       Expect(tpp_link_reply(link_, static_cast<std::uint32_t>(s.Num("call")), static_cast<std::int32_t>(s.Num("status")), Ptr(p),
-                            static_cast<std::uint32_t>(p.size()), now_), Want(s), "tpp_link_reply");
+                            static_cast<std::uint32_t>(p.size()), now_),
+             Want(s), "tpp_link_reply");
       return;
     }
-    case Op::kPing: Expect(tpp_link_ping(link_, this, &ResultThunk, now_), Want(s), "tpp_link_ping"); return;
+    case Op::kPing:
+      Expect(tpp_link_ping(link_, this, &ResultThunk, now_), Want(s), "tpp_link_ping");
+      return;
     case Op::kClose:
       Expect(tpp_link_close(link_, static_cast<std::uint32_t>(s.Num("reason")), now_), Want(s), "tpp_link_close");
       return;
-    case Op::kOnMessage: message_result_ = Want(s); return;
+    case Op::kOnMessage:
+      message_result_ = Want(s);
+      return;
     case Op::kOnRequest:
       request_result_ = Want(s);
       reply_inside_ = s.Find("reply") != nullptr;
       reply_status_ = static_cast<std::int32_t>(s.Num("status"));
       reply_payload_ = s.Data("payload");
       return;
-    default: Fail("internal error: step is not a doing step"); return;
+    default:
+      Fail("internal error: step is not a doing step");
+      return;
   }
 }
 
@@ -141,8 +168,7 @@ void Runner::DoCall(const Step& s) {
   a.deadline_ms = static_cast<std::uint32_t>(s.Num("deadline"));
   a.payload_len = static_cast<std::uint32_t>(p.size());
   std::uint32_t call_id = 0;
-  if (Expect(tpp_link_call(link_, &a, &call_id, now_), Want(s), "tpp_link_call") && s.result == "OK" &&
-      call_id != s.Num("call")) {
+  if (Expect(tpp_link_call(link_, &a, &call_id, now_), Want(s), "tpp_link_call") && s.result == "OK" && call_id != s.Num("call")) {
     Fail("tpp_link_call call id: expected " + std::to_string(s.Num("call")) + ", actual " + std::to_string(call_id));
   }
 }

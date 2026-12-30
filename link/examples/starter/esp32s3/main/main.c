@@ -35,7 +35,9 @@ static uint64_t clock_ms(void *user) {
 /* The transport of the build: opens the link of link_cfg in g_memory; the result of the factory. */
 static int32_t connect_link(const tpp_link_config *link_cfg) {
 #if CONFIG_STARTER_TRANSPORT_UDP
-    if (!starter_wifi_start(CONFIG_STARTER_WIFI_SSID, CONFIG_STARTER_WIFI_PASSWORD, WIFI_TIMEOUT_MS)) return TPP_LINK_E_IO;
+    if (!starter_wifi_start(CONFIG_STARTER_WIFI_SSID, CONFIG_STARTER_WIFI_PASSWORD, WIFI_TIMEOUT_MS)) {
+        return TPP_LINK_E_IO;
+    }
     const tpp_link_udp_options o = {TPP_LINK_HEAD(tpp_link_udp_options), .bind_port = CONFIG_STARTER_PORT, .mtu = DEVICE_UNIT};
     return tpp_link_udp_connect(&g_conn, CONFIG_STARTER_PEER, &o, link_cfg, g_memory, sizeof g_memory);
 #else
@@ -50,8 +52,12 @@ void app_main(void) {
     tpp_link_config link_cfg;
     uint64_t wake;
     int32_t rc = device_setup(&g_device, &cfg, &link_cfg);
-    if (rc == TPP_LINK_OK) rc = connect_link(&link_cfg);
-    if (rc == TPP_LINK_OK) rc = device_start(&g_device, &g_conn);
+    if (rc == TPP_LINK_OK) {
+        rc = connect_link(&link_cfg);
+    }
+    if (rc == TPP_LINK_OK) {
+        rc = device_start(&g_device, &g_conn);
+    }
     if (rc != TPP_LINK_OK) {
         printf("device: set-up failed: %d\n", (int)rc);
         return;

@@ -5,12 +5,12 @@
 
 #include "board.h"
 
-extern uint32_t _estack; ///< The top of the stack (link.ld).
-extern uint32_t _sidata; ///< Where the initial values of .data are in flash (link.ld).
-extern uint32_t _sdata;  ///< The start of .data in RAM (link.ld).
-extern uint32_t _edata;  ///< The end of .data in RAM (link.ld).
-extern uint32_t _sbss;   ///< The start of .bss (link.ld).
-extern uint32_t _ebss;   ///< The end of .bss (link.ld).
+extern uint32_t _estack;  ///< The top of the stack (link.ld).
+extern uint32_t _sidata;  ///< Where the initial values of .data are in flash (link.ld).
+extern uint32_t _sdata;   ///< The start of .data in RAM (link.ld).
+extern uint32_t _edata;   ///< The end of .data in RAM (link.ld).
+extern uint32_t _sbss;    ///< The start of .bss (link.ld).
+extern uint32_t _ebss;    ///< The end of .bss (link.ld).
 /** The test (test_main.c). @return its status, which is not used */
 extern int main(void);
 
@@ -30,16 +30,29 @@ void BusFault_Handler(void) __attribute__((weak, alias("Default_Handler")));
 void UsageFault_Handler(void) __attribute__((weak, alias("Default_Handler")));
 /// The debug monitor: Default_Handler.
 void DebugMon_Handler(void) __attribute__((weak, alias("Default_Handler")));
-void SVC_Handler(void);     ///< The SVC handler of the FreeRTOS port.
-void PendSV_Handler(void);  ///< The PendSV handler of the FreeRTOS port.
-void SysTick_Handler(void); ///< The SysTick handler of the FreeRTOS port.
-void Timer0_Handler(void);  ///< The interrupt of timer 0 (board.c).
+void SVC_Handler(void);      ///< The SVC handler of the FreeRTOS port.
+void PendSV_Handler(void);   ///< The PendSV handler of the FreeRTOS port.
+void SysTick_Handler(void);  ///< The SysTick handler of the FreeRTOS port.
+void Timer0_Handler(void);   ///< The interrupt of timer 0 (board.c).
 
 /** The vector table at address 0: the stack, the system handlers, then the interrupts of the machine (the first: UART0 transmit). */
 __attribute__((section(".isr_vector"), used)) static const uintptr_t vectors[16 + 32] = {
-    (uintptr_t)&_estack, (uintptr_t)Reset_Handler,    (uintptr_t)NMI_Handler,        (uintptr_t)HardFault_Handler,
-    (uintptr_t)MemManage_Handler, (uintptr_t)BusFault_Handler, (uintptr_t)UsageFault_Handler, 0u,
-    0u, 0u, 0u, (uintptr_t)SVC_Handler, (uintptr_t)DebugMon_Handler, 0u, (uintptr_t)PendSV_Handler, (uintptr_t)SysTick_Handler,
+    (uintptr_t)&_estack,
+    (uintptr_t)Reset_Handler,
+    (uintptr_t)NMI_Handler,
+    (uintptr_t)HardFault_Handler,
+    (uintptr_t)MemManage_Handler,
+    (uintptr_t)BusFault_Handler,
+    (uintptr_t)UsageFault_Handler,
+    0u,
+    0u,
+    0u,
+    0u,
+    (uintptr_t)SVC_Handler,
+    (uintptr_t)DebugMon_Handler,
+    0u,
+    (uintptr_t)PendSV_Handler,
+    (uintptr_t)SysTick_Handler,
     [16 + 8] = (uintptr_t)Timer0_Handler, /* the timer of the test: interrupt 8 of the machine */
     [16 + 31] = (uintptr_t)Default_Handler,
 };

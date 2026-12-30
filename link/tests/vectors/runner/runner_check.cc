@@ -46,8 +46,12 @@ void Runner::Check(const Step& s) {
       }
       return;
     }
-    case Op::kCount: CheckCount(s); return;
-    default: CheckGot(s); return;
+    case Op::kCount:
+      CheckCount(s);
+      return;
+    default:
+      CheckGot(s);
+      return;
   }
 }
 
@@ -66,14 +70,16 @@ void Runner::CheckCount(const Step& s) {
     std::uint64_t want = 0;
     (void)ParseDec(a.value, &want);
     if (ref != nullptr && ref->field == nullptr) {  // one of the four of a build with security
-      SecCounters read;  // an off side counts none of the four: they read 0
+      SecCounters read;                             // an off side counts none of the four: they read 0
       if (sec_ != nullptr && !sec_->Counters(link_, &read)) {
         diffs.push_back("count " + a.key + ": this build has no such counter");
         continue;
       }
       sc.plain = read.plain, sc.no_keys = read.no_keys, sc.replay = read.replay, sc.auth = read.auth;
-      const std::uint32_t got = ref->sec_field == &tpp_link_security_counters::plain ? sc.plain : ref->sec_field == &tpp_link_security_counters::no_keys ? sc.no_keys
-                                : ref->sec_field == &tpp_link_security_counters::replay ? sc.replay : sc.auth;
+      const std::uint32_t got = ref->sec_field == &tpp_link_security_counters::plain     ? sc.plain
+                                : ref->sec_field == &tpp_link_security_counters::no_keys ? sc.no_keys
+                                : ref->sec_field == &tpp_link_security_counters::replay  ? sc.replay
+                                                                                         : sc.auth;
       if (got != want) {
         diffs.push_back(Diff(("count " + a.key).c_str(), a.value, Num(got)));
       }
@@ -125,7 +131,7 @@ void Runner::CheckGot(const Step& s) {
   }
   const Record r = records_.front();
   records_.pop_front();
-  const Record::Kind kind = s.op == Op::kGotMessage ? Record::Kind::kMessage
+  const Record::Kind kind = s.op == Op::kGotMessage   ? Record::Kind::kMessage
                             : s.op == Op::kGotRequest ? Record::Kind::kRequest
                             : s.op == Op::kGotResult  ? Record::Kind::kResult
                             : s.op == Op::kGotItem    ? Record::Kind::kItem

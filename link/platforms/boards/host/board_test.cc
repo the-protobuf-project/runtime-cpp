@@ -16,7 +16,9 @@ namespace {
 // How many descriptors this process has open (the first 1024 numbers are enough for a test).
 int OpenCount() {
   int n = 0;
-  for (int fd = 0; fd < 1024; ++fd) n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;
+  for (int fd = 0; fd < 1024; ++fd) {
+    n += fcntl(fd, F_GETFD) != -1 ? 1 : 0;
+  }
   return n;
 }
 
@@ -41,7 +43,9 @@ TEST(BoardNonce, IgnoresItsUserPointerAndHasTheTypeOfTheConfiguration) {
 
 TEST(BoardNonce, LeavesNoDescriptorOpen) {
   const int before = OpenCount();
-  for (int i = 0; i < 2000; ++i) EXPECT_NE(tpp_board_nonce(nullptr), 0U);
+  for (int i = 0; i < 2000; ++i) {
+    EXPECT_NE(tpp_board_nonce(nullptr), 0U);
+  }
   EXPECT_EQ(OpenCount(), before);
 }
 

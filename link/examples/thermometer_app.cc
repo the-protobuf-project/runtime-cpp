@@ -40,8 +40,12 @@ constinit mqtt::Device<kLimits.mtu> g_mqtt_device;
 // The app's end over MQTT: a host with one link. The connection to the broker is made by the pump, so Connect does not say that the broker is away.
 Result<Connection> OverMqtt(const char* broker, bool device) {
   static tpp_mqtt_ops ops = {};
-  if (tpp_mqtt_client_init(&g_client, g_client_buffer, sizeof g_client_buffer, nullptr, &ops) != TPP_LINK_OK) return Status::BadState;
-  if (device) return mqtt::Connect(g_app, g_mqtt_device, ops, kDeviceId, kConfig, {.broker = broker});
+  if (tpp_mqtt_client_init(&g_client, g_client_buffer, sizeof g_client_buffer, nullptr, &ops) != TPP_LINK_OK) {
+    return Status::BadState;
+  }
+  if (device) {
+    return mqtt::Connect(g_app, g_mqtt_device, ops, kDeviceId, kConfig, {.broker = broker});
+  }
   static const char* const devices[] = {kDeviceId};
   const Status started = mqtt::Start(g_host, ops, {.broker = broker, .client_id = "thermometer-app"}, devices, 1);
   return started == Status::Ok ? mqtt::Link(g_app, g_host, kDeviceId, kConfig) : Result<Connection>(started);
@@ -49,10 +53,18 @@ Result<Connection> OverMqtt(const char* broker, bool device) {
 
 // The transport that the first argument names.
 Result<Connection> Open(const char* how, const char* where, int* os_error) {
-  if (std::strcmp(how, "serial") == 0) return serial::Connect(g_app, where, kConfig, serial::Options{.os_error = os_error});
-  if (std::strcmp(how, "udp") == 0) return udp::Connect(g_app, where, kConfig, udp::Options{.bind_port = 4001});
-  if (std::strcmp(how, "mqtt") == 0) return OverMqtt(where, false);
-  if (std::strcmp(how, "mqtt-device") == 0) return OverMqtt(where, true);
+  if (std::strcmp(how, "serial") == 0) {
+    return serial::Connect(g_app, where, kConfig, serial::Options{.os_error = os_error});
+  }
+  if (std::strcmp(how, "udp") == 0) {
+    return udp::Connect(g_app, where, kConfig, udp::Options{.bind_port = 4001});
+  }
+  if (std::strcmp(how, "mqtt") == 0) {
+    return OverMqtt(where, false);
+  }
+  if (std::strcmp(how, "mqtt-device") == 0) {
+    return OverMqtt(where, true);
+  }
   return Status::Unsupported;
 }
 
@@ -67,9 +79,13 @@ class App {
     began_ = tpp_os_now_ms();
     return c_->on(kReading, [this](const Reading& r) {
       const std::int32_t step = r.centi_c - last_;
-      if (readings_ != 0 && step != 1 && step != -99) ++gaps_;  // the device counts 21.50 to 22.49 and starts again
+      if (readings_ != 0 && step != 1 && step != -99) {
+        ++gaps_;  // the device counts 21.50 to 22.49 and starts again
+      }
       last_ = r.centi_c;
-      if (readings_++ == 0) std::printf("reading 1: %.2f C\n", r.centi_c / 100.0);
+      if (readings_++ == 0) {
+        std::printf("reading 1: %.2f C\n", r.centi_c / 100.0);
+      }
     });
   }
 
@@ -79,27 +95,38 @@ class App {
     const bool open = c_->state() == State::Open;
     if (open != open_) {
       open_ = open;
-      if (open) ++sessions_;
+      if (open) {
+        ++sessions_;
+      }
       std::printf("%s after %llu ms\n", open ? "open" : "not open", static_cast<unsigned long long>(now - began_));
     }
-    if (!open || busy_ || calls_ >= want_ + 3) return true;
+    if (!open || busy_ || calls_ >= want_ + 3) {
+      return true;
+    }
     const std::uint32_t want = calls_ == 0 ? 250U : calls_ == 1 ? 0U : calls_ == want_ + 2 ? 1000U : 250U;
     asked_ = std::chrono::steady_clock::now();
     auto started = c_->call(kSetInterval, Interval{want}, 2000, [this, want](const Outcome<Interval>& o) { Ended(want, o); }, now);
-    if (!started) return started.status() == Status::Busy;
+    if (!started) {
+      return started.status() == Status::Busy;
+    }
     busy_ = true;
     call_ = std::move(started.value());
     next_ = c_.pump(now);  // send it now: the time from before the call would let the wait sleep over it
     return true;
   }
 
-  void Wait(std::uint64_t until) { c_.wait(std::min(next_, until)); }
+  void Wait(std::uint64_t until) {
+    c_.wait(std::min(next_, until));
+  }
 
   // The summary; true when all is as it should be.
   bool Report(std::uint64_t now) {
     std::sort(took_ms_.begin(), took_ms_.end());
-    const auto at = [this](double share) { return took_ms_.empty() ? 0.0 : took_ms_[static_cast<std::size_t>(share * static_cast<double>(took_ms_.size() - 1))]; };
-    std::printf("calls: %u answered, %u wrong; round trip in ms: half within %.2f, 90%% %.2f, 99%% %.2f, all %.2f\n", calls_, wrong_, at(0.5), at(0.9), at(0.99), at(1.0));
+    const auto at = [this](double share) {
+      return took_ms_.empty() ? 0.0 : took_ms_[static_cast<std::size_t>(share * static_cast<double>(took_ms_.size() - 1))];
+    };
+    std::printf("calls: %u answered, %u wrong; round trip in ms: half within %.2f, 90%% %.2f, 99%% %.2f, all %.2f\n", calls_, wrong_, at(0.5), at(0.9),
+                at(0.99), at(1.0));
     std::printf("readings: %u in %.1f s, %u gaps; sessions: %u\n", readings_, static_cast<double>(now - began_) / 1000.0, gaps_, sessions_);
     return calls_ == want_ + 3 && wrong_ == 0 && readings_ > 0 && gaps_ == 0 && sessions_ == 1;
   }
@@ -108,8 +135,12 @@ class App {
   void Ended(std::uint32_t want, const Outcome<Interval>& o) {
     took_ms_.push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - asked_).count());
     const bool right = want == 0 ? o.status == Rpc::InvalidArgument : o.ok() && o.value.ms == want;
-    if (!right) ++wrong_;
-    if (calls_ < 2 || !right) std::printf("interval %u: status %d, %s\n", want, static_cast<int>(o.status), right ? "as expected" : "WRONG");
+    if (!right) {
+      ++wrong_;
+    }
+    if (calls_ < 2 || !right) {
+      std::printf("interval %u: status %d, %s\n", want, static_cast<int>(o.status), right ? "as expected" : "WRONG");
+    }
     ++calls_;
     busy_ = false;
   }
@@ -142,14 +173,22 @@ int main(int argc, char* const* argv) {
   const std::uint64_t end = tpp_os_now_ms() + seconds * 1000;
   if (std::strcmp(argv[1], "mqtt-device") == 0) {
     Device device(made.value());
-    if (!device.Start()) return 1;
-    for (std::uint64_t now = tpp_os_now_ms(); now < end; now = tpp_os_now_ms()) made.value().wait(std::min(device.Step(now), end));
+    if (!device.Start()) {
+      return 1;
+    }
+    for (std::uint64_t now = tpp_os_now_ms(); now < end; now = tpp_os_now_ms()) {
+      made.value().wait(std::min(device.Step(now), end));
+    }
     return 0;
   }
   App app(made.value(), argc > 4 ? static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)) : kTimedCalls);
-  if (!app.Start()) return 1;
+  if (!app.Start()) {
+    return 1;
+  }
   for (std::uint64_t now = tpp_os_now_ms(); now < end; now = tpp_os_now_ms()) {
-    if (!app.Step(now)) return 1;
+    if (!app.Step(now)) {
+      return 1;
+    }
     app.Wait(end);
   }
   return app.Report(tpp_os_now_ms()) ? 0 : 1;

@@ -47,10 +47,12 @@ unsigned long long g_seed = 0, g_iteration = 0;
 /** Prints the seed, the iteration and the input of the failure, once. Not async-signal-safe: the process is dying anyway. */
 void ReportFailure() {
   static bool reported = false;
-  if (reported || g_input == nullptr) return;
+  if (reported || g_input == nullptr) {
+    return;
+  }
   reported = true;
-  std::fprintf(stderr, "FAILURE target=%s seed=%llu iteration=%llu length=%zu\ninput (hex): %s\n", kName, g_seed, g_iteration,
-               g_input->size(), tpp_fuzz::ToHex(g_input->data(), g_input->size()).c_str());
+  std::fprintf(stderr, "FAILURE target=%s seed=%llu iteration=%llu length=%zu\ninput (hex): %s\n", kName, g_seed, g_iteration, g_input->size(),
+               tpp_fuzz::ToHex(g_input->data(), g_input->size()).c_str());
   std::fflush(stderr);
 }
 
@@ -72,7 +74,9 @@ void InstallReporters() {
     std::signal(SIGABRT, OnSignal);
     return;
   }
-  for (const int sig : {SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP}) std::signal(sig, OnSignal);
+  for (const int sig : {SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGTRAP}) {
+    std::signal(sig, OnSignal);
+  }
 }
 
 /// Runs one input through the fuzz target, keeping it for the failure report.
@@ -85,7 +89,9 @@ void Run(const tpp_fuzz::Bytes& input) {
 /// Reads the argument "name=N" into *out; false when arg is another argument.
 bool Number(const char* arg, const char* name, unsigned long long* out) {
   const std::size_t n = std::strlen(name);
-  if (std::strncmp(arg, name, n) != 0 || arg[n] != '=') return false;
+  if (std::strncmp(arg, name, n) != 0 || arg[n] != '=') {
+    return false;
+  }
   *out = std::strtoull(arg + n + 1, nullptr, 0);
   return true;
 }
@@ -113,29 +119,36 @@ int main(int argc, char* const* argv) {
   unsigned long long seconds = 0, iterations = 0;
   InstallReporters();
   for (int i = 1; i < argc; ++i) {
-    if (Number(argv[i], "--seed", &seed) || Number(argv[i], "--seconds", &seconds) || Number(argv[i], "--iterations", &iterations)) continue;
+    if (Number(argv[i], "--seed", &seed) || Number(argv[i], "--seconds", &seconds) || Number(argv[i], "--iterations", &iterations)) {
+      continue;
+    }
     if (std::strncmp(argv[i], "--hex=", 6) == 0) {
       const tpp_fuzz::Bytes input = tpp_fuzz::FromHex(argv[i] + 6);
       Run(input);
       std::printf("%s: the input of %zu bytes passed\n", kName, input.size());
       return 0;
     }
-    if (std::strncmp(argv[i], "--write-corpus=", 15) == 0) return WriteCorpus(argv[i] + 15);
+    if (std::strncmp(argv[i], "--write-corpus=", 15) == 0) {
+      return WriteCorpus(argv[i] + 15);
+    }
     std::fprintf(stderr, "usage: %s [--seed=N] [--seconds=S] [--iterations=N] [--hex=BYTES] [--write-corpus=DIR]\n", argv[0]);
     return 2;
   }
-  if (seconds == 0 && iterations == 0) iterations = 10000;
+  if (seconds == 0 && iterations == 0) {
+    iterations = 10000;
+  }
   g_seed = seed;
   std::vector<tpp_fuzz::Bytes> corpus;
-  for (const auto& entry : tpp_fuzz::SeedCorpus(kTarget)) corpus.push_back(entry.second);
+  for (const auto& entry : tpp_fuzz::SeedCorpus(kTarget)) {
+    corpus.push_back(entry.second);
+  }
   tpp_fuzz::Rng rng(seed);
   std::printf("driver target=%s seed=%llu seconds=%llu iterations=%llu (0 = no limit)\n", kName, seed, seconds, iterations);
   std::fflush(stdout);
   const auto start = std::chrono::steady_clock::now();
   unsigned long long done = 0;
   for (; iterations == 0 || done < iterations; ++done) {
-    if ((done & 255u) == 0 && seconds != 0 &&
-        std::chrono::steady_clock::now() - start >= std::chrono::seconds(static_cast<long long>(seconds))) {
+    if ((done & 255u) == 0 && seconds != 0 && std::chrono::steady_clock::now() - start >= std::chrono::seconds(static_cast<long long>(seconds))) {
       break;
     }
     g_iteration = done;

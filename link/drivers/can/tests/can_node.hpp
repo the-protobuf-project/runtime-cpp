@@ -19,8 +19,8 @@ class Node {
  public:
   /// Builds node number idx on bus: its ports ids tx and rx, the format flags (TPP_CAN_F_*), the unit size, the BS and STmin it announces and the hand-over H (0 gives the default); a buffer
   /// short_by bytes too small is for the test of the refusal.
-  Node(tpp_can_sim* bus, std::uint32_t idx, std::uint32_t tx, std::uint32_t rx, std::uint32_t flags, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0,
-       std::uint32_t hand = 1, std::uint32_t short_by = 0)
+  Node(tpp_can_sim* bus, std::uint32_t idx, std::uint32_t tx, std::uint32_t rx, std::uint32_t flags, std::uint32_t unit = 244, std::uint32_t bs = 0,
+       std::uint32_t stmin = 0, std::uint32_t hand = 1, std::uint32_t short_by = 0)
       : idx_(idx), buffer_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 && hand <= 64 ? hand : 1U) - short_by) {
     static const std::uint8_t kCodec[1] = {TPP_LINK_CODEC_PROTOBUF};
     static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
@@ -62,19 +62,29 @@ class Node {
     rc = tpp_link_can_use(&conn_, &opt_, &cfg_, mem_.data(), static_cast<std::uint32_t>(mem_.size() * 8));
   }
   /// Releases the conn.
-  ~Node() { tpp_link_conn_close(&conn_); }
+  ~Node() {
+    tpp_link_conn_close(&conn_);
+  }
   /// Not copyable.
   Node(const Node&) = delete;
   /// Not assignable.
   Node& operator=(const Node&) = delete;
   /// The link.
-  tpp_link* link() { return tpp_link_conn_link(&conn_); }
+  tpp_link* link() {
+    return tpp_link_conn_link(&conn_);
+  }
   /// The conn.
-  tpp_link_conn* conn() { return &conn_; }
+  tpp_link_conn* conn() {
+    return &conn_;
+  }
   /// The counters of the binding.
-  const tpp_isotp_counters& ctr() const { return state_.ctr; }
+  const tpp_isotp_counters& ctr() const {
+    return state_.ctr;
+  }
   /// True when the session is open.
-  bool open() { return tpp_link_get_state(link()) == TPP_LINK_STATE_OPEN; }
+  bool open() {
+    return tpp_link_get_state(link()) == TPP_LINK_STATE_OPEN;
+  }
   /// Publishes payload on channel 1, id 32, acknowledged or not; the code of tpp_link_publish.
   std::int32_t Publish(const std::vector<std::uint8_t>& payload, std::uint64_t now, bool ack) {
     tpp_link_publish_args a = {};
@@ -107,11 +117,18 @@ class Node {
   void Drive(std::uint64_t now) {
     while (held_call != 0 && sent_items < stream_items) {
       const std::vector<std::uint8_t> item(20, static_cast<std::uint8_t>(sent_items));
-      if (tpp_link_send_ritem(link(), held_call, item.data(), static_cast<std::uint32_t>(item.size()), now) != TPP_LINK_OK) break;
+      if (tpp_link_send_ritem(link(), held_call, item.data(), static_cast<std::uint32_t>(item.size()), now) != TPP_LINK_OK) {
+        break;
+      }
       sent_items++;
     }
-    if (held_call != 0 && sent_items == stream_items && tpp_link_reply(link(), held_call, TPP_LINK_OK, nullptr, 0, now) == TPP_LINK_OK) held_call = 0;
-    if (items.size() > consumed && tpp_link_consume(link(), TPP_LINK_SIDE_CALLER, last_call, static_cast<std::uint32_t>(items.size() - consumed), now) == TPP_LINK_OK) consumed = items.size();
+    if (held_call != 0 && sent_items == stream_items && tpp_link_reply(link(), held_call, TPP_LINK_OK, nullptr, 0, now) == TPP_LINK_OK) {
+      held_call = 0;
+    }
+    if (items.size() > consumed &&
+        tpp_link_consume(link(), TPP_LINK_SIDE_CALLER, last_call, static_cast<std::uint32_t>(items.size() - consumed), now) == TPP_LINK_OK) {
+      consumed = items.size();
+    }
   }
   /// The items of a reply stream that arrived; the call a server holds for its stream; the items to send and sent; the items consumed; the latest call issued.
   std::vector<std::vector<std::uint8_t>> items;
@@ -138,7 +155,9 @@ class Node {
 
  private:
   /// A fresh non-zero nonce for each restart of the handshake.
-  static std::uint32_t Nonce(void* u) { return 0x1000u * (static_cast<Node*>(u)->idx_ + 1) + ++static_cast<Node*>(u)->nonces_; }
+  static std::uint32_t Nonce(void* u) {
+    return 0x1000u * (static_cast<Node*>(u)->idx_ + 1) + ++static_cast<Node*>(u)->nonces_;
+  }
   /// A publish arrived: kept.
   static std::int32_t OnMessage(void* u, const tpp_link_message* m) {
     static_cast<Node*>(u)->messages.emplace_back(m->payload, m->payload + m->payload_len);
@@ -150,7 +169,9 @@ class Node {
       static_cast<Node*>(u)->held_call = r->call_id;
       return TPP_LINK_OK;
     }
-    return tpp_link_reply(static_cast<Node*>(u)->link(), r->call_id, TPP_LINK_OK, r->payload, r->payload_len, static_cast<Node*>(u)->now_) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
+    return tpp_link_reply(static_cast<Node*>(u)->link(), r->call_id, TPP_LINK_OK, r->payload, r->payload_len, static_cast<Node*>(u)->now_) == TPP_LINK_OK
+               ? TPP_LINK_OK
+               : TPP_LINK_E_BUSY;
   }
   /// An item of a reply stream arrived: kept, consumed by Drive.
   static std::int32_t OnRitem(void* u, const tpp_link_item* it) {
@@ -158,9 +179,13 @@ class Node {
     return TPP_LINK_OK;
   }
   /// A session event: kept.
-  static void OnEvent(void* u, const tpp_link_event* e) { static_cast<Node*>(u)->events.push_back(e->code); }
+  static void OnEvent(void* u, const tpp_link_event* e) {
+    static_cast<Node*>(u)->events.push_back(e->code);
+  }
   /// The result of an acknowledged publish: kept.
-  static void OnPublished(void* u, const tpp_link_result* r) { static_cast<Node*>(u)->pub_status.push_back(r->status); }
+  static void OnPublished(void* u, const tpp_link_result* r) {
+    static_cast<Node*>(u)->pub_status.push_back(r->status);
+  }
   /// The result of a call: kept.
   static void OnResult(void* u, const tpp_link_result* r) {
     auto* n = static_cast<Node*>(u);

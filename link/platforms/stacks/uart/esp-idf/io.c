@@ -16,7 +16,7 @@
 #include "board_config.h"
 #include "tpp/link/codes.h"
 
-#define MAX_BLOCK_MS 10000u ///< the longest block of one wait, so that a wait for ever still reads the clock now and then
+#define MAX_BLOCK_MS 10000u  ///< the longest block of one wait, so that a wait for ever still reads the clock now and then
 
 int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len) {
     if (u == NULL || buf == NULL || cap == 0u || len == NULL) {
@@ -171,4 +171,3 @@ int32_t tpp_uart_wake(tpp_uart *u) {
     }
     return TPP_LINK_OK;
 }
-

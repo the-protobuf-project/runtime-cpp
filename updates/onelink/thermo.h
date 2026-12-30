@@ -29,8 +29,8 @@ uint32_t thermo_gate_update(void *user, uint32_t count);
 
 /** What thermo_gate_update needs: the core to read (set by the caller) and what it has seen (zero at the start). */
 typedef struct thermo_update_gate {
-    tpp_updates *core;          /**< the device core of the update */
-    uint32_t started;           /**< the attempt has been DOWNLOADING */
+    tpp_updates *core; /**< the device core of the update */
+    uint32_t started;  /**< the attempt has been DOWNLOADING */
 } thermo_update_gate;
 
 /** Bytes of memory that thermo_attach needs, aligned to 8. @return the bytes */

@@ -44,8 +44,8 @@ int32_t tpp_link_memory_attach(tpp_link_conn *conn, tpp_host_pair *pair, uint32_
 }
 
 /** Both factories: the facts of the end, begin, attach, finish. @param conn the conn to make @param pair the pair @param end the end of the pair, 0 or 1 @param owned non-zero when the conn closes the end @param options the options, or NULL @param config the link's config @param memory the caller memory @param memory_len its bytes @return TPP_LINK_OK, or an error code */
-static int32_t make(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, int owned, const tpp_link_memory_options *options,
-                    const tpp_link_config *config, void *memory, uint32_t memory_len) {
+static int32_t make(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, int owned, const tpp_link_memory_options *options, const tpp_link_config *config,
+                    void *memory, uint32_t memory_len) {
     const tpp_link_memory_options *o = options != NULL ? options : &kDefaults;
     tpp_link_transport_ops ops;
     uint32_t lacking = 0u;
@@ -53,8 +53,8 @@ static int32_t make(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, int 
         *o->missing = 0u;
     }
     int32_t rc = o->struct_size < TPP_LINK_MEMORY_OPTIONS_SIZE_1_2 ? TPP_LINK_E_ABI_MISMATCH
-                 : (pair == NULL || conn == NULL)  ? TPP_LINK_E_INVALID_ARGUMENT
-                                                    : tpp_host_pair_ops(pair, end, &ops);
+                 : (pair == NULL || conn == NULL)                  ? TPP_LINK_E_INVALID_ARGUMENT
+                                                                   : tpp_host_pair_ops(pair, end, &ops);
     if (rc != TPP_LINK_OK) {
         if (conn != NULL) {
             memset(conn, 0, sizeof *conn);

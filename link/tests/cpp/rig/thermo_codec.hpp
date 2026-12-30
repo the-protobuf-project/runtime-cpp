@@ -12,8 +12,8 @@
 
 /// A temperature reading: hundredths of a degree and the uptime.
 struct Reading {
-  std::int32_t centi_c;   ///< Hundredths of a degree Celsius.
-  std::uint32_t uptime_s; ///< Seconds since boot.
+  std::int32_t centi_c;    ///< Hundredths of a degree Celsius.
+  std::uint32_t uptime_s;  ///< Seconds since boot.
 };
 
 /// The reporting interval in milliseconds.
@@ -30,7 +30,9 @@ namespace thermo {
 
 /// Appends a varint at p (room for 5 bytes); returns the new end.
 inline std::byte* put(std::byte* p, std::uint32_t v) {
-  while (v >= 0x80u) *p++ = static_cast<std::byte>((v & 0x7Fu) | 0x80u), v >>= 7;
+  while (v >= 0x80u) {
+    *p++ = static_cast<std::byte>((v & 0x7Fu) | 0x80u), v >>= 7;
+  }
   *p++ = static_cast<std::byte>(v);
   return p;
 }
@@ -41,7 +43,9 @@ inline bool get(std::span<const std::byte> in, std::size_t& i, std::uint32_t& v)
   for (unsigned shift = 0; shift < 35 && i < in.size(); shift += 7) {
     const auto b = static_cast<std::uint32_t>(in[i++]);
     v |= (b & 0x7Fu) << shift;
-    if ((b & 0x80u) == 0) return true;
+    if ((b & 0x80u) == 0) {
+      return true;
+    }
   }
   return false;
 }
@@ -49,11 +53,12 @@ inline bool get(std::span<const std::byte> in, std::size_t& i, std::uint32_t& v)
 }  // namespace thermo
 
 /// The codec of Reading: field 1 zigzag varint, field 2 varint.
-template <>
-struct tpp::link::CodecFor<Reading> {
+template <> struct tpp::link::CodecFor<Reading> {
   /// Encodes r into out; BufferTooSmall when 12 bytes do not fit.
   static Result<std::size_t> encode(const Reading& r, std::span<std::byte> out) {
-    if (out.size() < 12) return Status::BufferTooSmall;
+    if (out.size() < 12) {
+      return Status::BufferTooSmall;
+    }
     std::byte* p = out.data();
     *p++ = std::byte{0x08};
     p = thermo::put(p, (static_cast<std::uint32_t>(r.centi_c) << 1) ^ static_cast<std::uint32_t>(r.centi_c >> 31));
@@ -65,19 +70,24 @@ struct tpp::link::CodecFor<Reading> {
   static Result<Reading> decode(std::span<const std::byte> in) {
     std::size_t i = 1;
     std::uint32_t z = 0, up = 0;
-    if (in.size() < 4 || in[0] != std::byte{0x08} || !thermo::get(in, i, z) || i >= in.size() || in[i] != std::byte{0x10}) return Status::InvalidArgument;
+    if (in.size() < 4 || in[0] != std::byte{0x08} || !thermo::get(in, i, z) || i >= in.size() || in[i] != std::byte{0x10}) {
+      return Status::InvalidArgument;
+    }
     ++i;
-    if (!thermo::get(in, i, up) || i != in.size()) return Status::InvalidArgument;
+    if (!thermo::get(in, i, up) || i != in.size()) {
+      return Status::InvalidArgument;
+    }
     return Reading{static_cast<std::int32_t>((z >> 1) ^ (~(z & 1u) + 1u)), up};
   }
 };
 
 /// The codec of Interval: field 1 varint.
-template <>
-struct tpp::link::CodecFor<Interval> {
+template <> struct tpp::link::CodecFor<Interval> {
   /// Encodes v into out; BufferTooSmall when 6 bytes do not fit.
   static Result<std::size_t> encode(const Interval& v, std::span<std::byte> out) {
-    if (out.size() < 6) return Status::BufferTooSmall;
+    if (out.size() < 6) {
+      return Status::BufferTooSmall;
+    }
     out[0] = std::byte{0x08};
     return static_cast<std::size_t>(thermo::put(out.data() + 1, v.ms) - out.data());
   }
@@ -85,7 +95,9 @@ struct tpp::link::CodecFor<Interval> {
   static Result<Interval> decode(std::span<const std::byte> in) {
     std::size_t i = 1;
     std::uint32_t ms = 0;
-    if (in.size() < 2 || in[0] != std::byte{0x08} || !thermo::get(in, i, ms) || i != in.size()) return Status::InvalidArgument;
+    if (in.size() < 2 || in[0] != std::byte{0x08} || !thermo::get(in, i, ms) || i != in.size()) {
+      return Status::InvalidArgument;
+    }
     return Interval{ms};
   }
 };

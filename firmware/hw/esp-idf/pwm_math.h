@@ -25,14 +25,16 @@
 
 /** The resolution in bits for freq_hz (TPP_HW_PWM_MIN_HZ to TPP_HW_PWM_MAX_HZ): the most whose divider is at least 1, at most TPP_IDF_PWM_MAX_BITS. @param freq_hz the frequency @return the resolution */
 static inline uint32_t tpp_idf_pwm_bits(uint32_t freq_hz) {
-  uint32_t bits = TPP_IDF_PWM_MAX_BITS;
-  while (bits > 1u && ((TPP_IDF_PWM_CLOCK_HZ / freq_hz) >> bits) == 0u) {
-    --bits;
-  }
-  return bits;
+    uint32_t bits = TPP_IDF_PWM_MAX_BITS;
+    while (bits > 1u && ((TPP_IDF_PWM_CLOCK_HZ / freq_hz) >> bits) == 0u) {
+        --bits;
+    }
+    return bits;
 }
 
 /** The duty register value for permille (0 to 1000) at this resolution: 0 is a steady low, 2^bits a steady high. @param permille the duty @param bits the resolution @return the register value */
-static inline uint32_t tpp_idf_pwm_duty(uint32_t permille, uint32_t bits) { return (permille << bits) / 1000u; }
+static inline uint32_t tpp_idf_pwm_duty(uint32_t permille, uint32_t bits) {
+    return (permille << bits) / 1000u;
+}
 
 #endif /* TPP_HW_ESP_IDF_PWM_MATH_H_ */

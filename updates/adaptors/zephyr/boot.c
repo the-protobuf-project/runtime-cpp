@@ -19,13 +19,27 @@
 
 /** The reset reason of the updates core for Zephyr's reset cause bits, the most telling bit first. @param cause the bits of hwinfo_get_reset_cause @return a tpp_updates_reset */
 static uint8_t reason(uint32_t cause) {
-    if (cause & RESET_POR) return TPP_UPDATES_RESET_POWER_ON;
-    if (cause & RESET_BROWNOUT) return TPP_UPDATES_RESET_BROWNOUT;
-    if (cause & RESET_WATCHDOG) return TPP_UPDATES_RESET_WATCHDOG;
-    if (cause & (RESET_SOFTWARE | RESET_USER)) return TPP_UPDATES_RESET_SOFTWARE;
-    if (cause & RESET_CPU_LOCKUP) return TPP_UPDATES_RESET_PANIC; /* a fault is not told from other resets (platform-map.md): lockup is the nearest */
-    if (cause & (RESET_PIN | RESET_DEBUG)) return TPP_UPDATES_RESET_EXTERNAL;
-    if (cause & RESET_LOW_POWER_WAKE) return TPP_UPDATES_RESET_DEEP_SLEEP;
+    if (cause & RESET_POR) {
+        return TPP_UPDATES_RESET_POWER_ON;
+    }
+    if (cause & RESET_BROWNOUT) {
+        return TPP_UPDATES_RESET_BROWNOUT;
+    }
+    if (cause & RESET_WATCHDOG) {
+        return TPP_UPDATES_RESET_WATCHDOG;
+    }
+    if (cause & (RESET_SOFTWARE | RESET_USER)) {
+        return TPP_UPDATES_RESET_SOFTWARE;
+    }
+    if (cause & RESET_CPU_LOCKUP) {
+        return TPP_UPDATES_RESET_PANIC; /* a fault is not told from other resets (platform-map.md): lockup is the nearest */
+    }
+    if (cause & (RESET_PIN | RESET_DEBUG)) {
+        return TPP_UPDATES_RESET_EXTERNAL;
+    }
+    if (cause & RESET_LOW_POWER_WAKE) {
+        return TPP_UPDATES_RESET_DEEP_SLEEP;
+    }
     return TPP_UPDATES_RESET_UNKNOWN;
 }
 
@@ -34,9 +48,13 @@ int32_t tpp_updates_zephyr_open(tpp_updates_zephyr *z, struct nvs_fs *fs) {
     memset(z, 0, sizeof *z);
     z->fs = fs;
     z->running_slot = boot_fetch_active_slot() == 1u ? 1u : 0u;
-    if (hwinfo_get_reset_cause(&cause) == 0) (void)hwinfo_clear_reset_cause(); /* the bits stay until cleared: read once, here */
+    if (hwinfo_get_reset_cause(&cause) == 0) {
+        (void)hwinfo_clear_reset_cause(); /* the bits stay until cleared: read once, here */
+    }
     z->reset_reason = reason(cause);
-    if (flash_area_open(tpp_zephyr_area_id((uint8_t)(1u - z->running_slot)), &z->area) != 0) return TPP_UPDATES_E_NOT_FOUND;
+    if (flash_area_open(tpp_zephyr_area_id((uint8_t)(1u - z->running_slot)), &z->area) != 0) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
     return TPP_UPDATES_OK;
 }
 
@@ -47,14 +65,20 @@ static int32_t b_info(void *u, tpp_updates_boot_info *o) {
     const int swap = mcuboot_swap_type();
     o->running_slot = z->running_slot, o->target_slot = (uint8_t)(1u - z->running_slot);
     o->confirmed = boot_is_img_confirmed() ? 1u : 0u;
-    o->trial = o->confirmed ? ((swap == BOOT_SWAP_TYPE_TEST || swap == BOOT_SWAP_TYPE_PERM) ? TPP_UPDATES_TRIAL_PENDING : TPP_UPDATES_TRIAL_NONE) : TPP_UPDATES_TRIAL_RUNNING_UNCONFIRMED;
+    o->trial = o->confirmed ? ((swap == BOOT_SWAP_TYPE_TEST || swap == BOOT_SWAP_TYPE_PERM) ? TPP_UPDATES_TRIAL_PENDING : TPP_UPDATES_TRIAL_NONE)
+                            : TPP_UPDATES_TRIAL_RUNNING_UNCONFIRMED;
     memset(o->running_version, 0, sizeof o->running_version);
     o->capabilities = 0u;
     if (boot_read_bank_header(tpp_zephyr_area_id(z->running_slot), &hdr, sizeof hdr) == 0 && hdr.mcuboot_version == 1u) {
         const struct mcuboot_img_sem_ver *v = &hdr.h.v1.sem_ver;
-        o->running_version[0] = v->major, o->running_version[1] = v->minor, o->running_version[2] = (uint8_t)v->revision, o->running_version[3] = (uint8_t)(v->revision >> 8);
-        for (uint32_t i = 0u; i < 4u; i++) o->running_version[4u + i] = (uint8_t)(v->build_num >> (8u * i));
-        if (TPP_UPDATES_ZEPHYR_TRIAL) o->capabilities = TPP_UPDATES_CAP_TRIAL | TPP_UPDATES_CAP_ROLLBACK;
+        o->running_version[0] = v->major, o->running_version[1] = v->minor, o->running_version[2] = (uint8_t)v->revision,
+        o->running_version[3] = (uint8_t)(v->revision >> 8);
+        for (uint32_t i = 0u; i < 4u; i++) {
+            o->running_version[4u + i] = (uint8_t)(v->build_num >> (8u * i));
+        }
+        if (TPP_UPDATES_ZEPHYR_TRIAL) {
+            o->capabilities = TPP_UPDATES_CAP_TRIAL | TPP_UPDATES_CAP_ROLLBACK;
+        }
     }
     o->reset_reason = z->reset_reason;
     o->running_image_tag = 0u; /* none: see the slot's image_tag */
@@ -64,9 +88,15 @@ static int32_t b_info(void *u, tpp_updates_boot_info *o) {
 /** Boot mark: asks MCUboot to boot the other slot once as a test; BadState while the running image is not confirmed. @param u the adaptor (a tpp_updates_zephyr) @param slot the target slot @return OK, UNSUPPORTED, INVALID_ARGUMENT, BAD_STATE or IO */
 static int32_t b_mark(void *u, uint8_t slot) {
     const tpp_updates_zephyr *z = (const tpp_updates_zephyr *)u;
-    if (!TPP_UPDATES_ZEPHYR_TRIAL) return TPP_UPDATES_E_UNSUPPORTED;
-    if (slot != 1u - z->running_slot) return TPP_UPDATES_E_INVALID_ARGUMENT;
-    if (!boot_is_img_confirmed()) return TPP_UPDATES_E_BAD_STATE;
+    if (!TPP_UPDATES_ZEPHYR_TRIAL) {
+        return TPP_UPDATES_E_UNSUPPORTED;
+    }
+    if (slot != 1u - z->running_slot) {
+        return TPP_UPDATES_E_INVALID_ARGUMENT;
+    }
+    if (!boot_is_img_confirmed()) {
+        return TPP_UPDATES_E_BAD_STATE;
+    }
     return boot_request_upgrade(BOOT_UPGRADE_TEST) == 0 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
@@ -99,5 +129,6 @@ static int32_t b_reboot(void *u) {
 void tpp_updates_zephyr_boot(tpp_updates_zephyr *z, tpp_updates_boot_ops *out) {
     memset(out, 0, sizeof *out);
     out->struct_size = (uint32_t)sizeof *out, out->abi_version = TPP_UPDATES_ABI_VERSION, out->user = z;
-    out->info = b_info, out->mark_trial = b_mark, out->confirm = b_confirm, out->request_rollback = b_rollback, out->cancel_trial = b_cancel, out->reboot = b_reboot;
+    out->info = b_info, out->mark_trial = b_mark, out->confirm = b_confirm, out->request_rollback = b_rollback, out->cancel_trial = b_cancel,
+    out->reboot = b_reboot;
 }

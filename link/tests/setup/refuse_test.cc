@@ -13,10 +13,17 @@
 namespace tpp_test {
 namespace {
 // The peer's SETUP with seq 0 and the given TLVs (hex), as one 12 00 00 packet.
-std::string PeerSetup(const std::string& tlvs) { return "120000" + tlvs; }
+std::string PeerSetup(const std::string& tlvs) {
+  return "120000" + tlvs;
+}
 
-static const char* const kNamesOk = "0106" "0300" "7FBEBB14";
-static const char* const kSchemaOk = "0204" "E5AFA9BC";
+static const char* const kNamesOk =
+    "0106"
+    "0300"
+    "7FBEBB14";
+static const char* const kSchemaOk =
+    "0204"
+    "E5AFA9BC";
 static const char* const kCodecsOk = "030101";
 
 TEST(Setup, ACriticalTlvIsAnsweredUnsupportedAndTheSessionStaysEstablishedForGood) {
@@ -38,15 +45,40 @@ TEST(Setup, ACriticalTlvIsAnsweredUnsupportedAndTheSessionStaysEstablishedForGoo
 
 TEST(Setup, EveryMalformedSetupIsRefusedAndTheFirstFailureDecides) {
   const char* const bad[] = {
-      "01060300" "7FBEBB14" "0204E5AFA9BC",                         // CODECS missing
-      "0105" "0300" "7FBEBB" "0204E5AFA9BC030101",                  // NAMES with length 5
-      "0204E5AFA9BC" "0106" "0300" "7FBEBB14" "030101",             // out of order
-      "01060300" "7FBEBB14" "01060300" "7FBEBB14" "0204E5AFA9BC030101",  // repeated
-      "01060300" "7FBEBB14" "0204E5AFA9BC" "0300",                  // CODECS empty
-      "01060300" "7FBEBB14" "0204E5AFA9BC" "030901020304050607 0809",  // CODECS 9 long
-      "01060300" "7FBEBB14" "0204E5AFA9BC" "0301",                  // length runs past the end
-      "01060300" "7FBEBB14" "0204E5AFA9BC030101" "05",              // one byte left over
-      "",                                                           // nothing
+      "01060300"
+      "7FBEBB14"
+      "0204E5AFA9BC",  // CODECS missing
+      "0105"
+      "0300"
+      "7FBEBB"
+      "0204E5AFA9BC030101",  // NAMES with length 5
+      "0204E5AFA9BC"
+      "0106"
+      "0300"
+      "7FBEBB14"
+      "030101",  // out of order
+      "01060300"
+      "7FBEBB14"
+      "01060300"
+      "7FBEBB14"
+      "0204E5AFA9BC030101",  // repeated
+      "01060300"
+      "7FBEBB14"
+      "0204E5AFA9BC"
+      "0300",  // CODECS empty
+      "01060300"
+      "7FBEBB14"
+      "0204E5AFA9BC"
+      "030901020304050607 0809",  // CODECS 9 long
+      "01060300"
+      "7FBEBB14"
+      "0204E5AFA9BC"
+      "0301",  // length runs past the end
+      "01060300"
+      "7FBEBB14"
+      "0204E5AFA9BC030101"
+      "05",  // one byte left over
+      "",    // nothing
   };
   for (const char* b : bad) {
     std::string t = b;
@@ -62,7 +94,11 @@ TEST(Setup, EveryMalformedSetupIsRefusedAndTheFirstFailureDecides) {
   Rig q;  // the critical TLV comes first: UNSUPPORTED, although a type is missing too
   q.Establish();
   (void)q.Tx();
-  (void)q.Rx(PeerSetup("8600" "0106" "0300" "7FBEBB14"));
+  (void)q.Rx(
+      PeerSetup("8600"
+                "0106"
+                "0300"
+                "7FBEBB14"));
   EXPECT_EQ(q.Tx(), "200400");
 }
 
@@ -79,7 +115,13 @@ TEST(Setup, ASecondSetupIsUnsupportedAndRaisesNothing) {
 // A SETUP that was refused counts as the peer's SETUP of the session (spec.md section 8.5): the next one is UNSUPPORTED and is not processed, so
 // no OPEN, no second event and no timeout, even though it is valid.
 TEST(Setup, ASetupAfterARefusedOneIsUnsupportedAndNotProcessed) {
-  const std::string refused[] = {PeerSetup("8600" "0106" "0300" "7FBEBB14"), PeerSetup("0106"), "1300000041" "00"};
+  const std::string refused[] = {PeerSetup("8600"
+                                           "0106"
+                                           "0300"
+                                           "7FBEBB14"),
+                                 PeerSetup("0106"),
+                                 "1300000041"
+                                 "00"};
   const char* const answer[] = {"200400", "200700", "200200"};  // UNSUPPORTED, MALFORMED, TOO_LARGE
   for (int i = 0; i < 3; ++i) {
     Rig r;
@@ -113,7 +155,9 @@ TEST(Setup, ASetupOverSixtyFourBytesIsTooLarge) {
   Rig r;
   r.Establish();
   (void)r.Tx();
-  (void)r.Rx("1300000041" "00");  // total_len 65, one byte
+  (void)r.Rx(
+      "1300000041"
+      "00");  // total_len 65, one byte
   EXPECT_EQ(r.Tx(), "200200");
   EXPECT_EQ(r.seen.back().code, static_cast<std::uint32_t>(TPP_LINK_EV_NOT_OPEN));
   EXPECT_EQ(r.seen.back().arg, 2);

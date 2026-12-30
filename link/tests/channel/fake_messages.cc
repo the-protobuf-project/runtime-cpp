@@ -23,7 +23,9 @@ FakeApp& App() {
 }
 
 /// Forgets everything the fake application saw and was told.
-void ResetApp() { App() = FakeApp(); }
+void ResetApp() {
+  App() = FakeApp();
+}
 
 }  // namespace tpp_test
 

@@ -16,10 +16,10 @@ namespace tpp::fw {
 
 /// What a check and a hook know about a method. A generator writes one for each method, constexpr.
 struct MethodDesc {
-  std::uint32_t id = 0;          ///< Link's method id, from link.lock.
-  const char* name = "";         ///< The full name, such as "blink.v1.Blink.SwitchLed".
-  std::uint32_t features = 0;    ///< The feature bits that sell it (J1, #29); 0 means always.
-  std::uint8_t role = 0;         ///< The least role that may call it (E4); 0 means anyone.
+  std::uint32_t id = 0;        ///< Link's method id, from link.lock.
+  const char* name = "";       ///< The full name, such as "blink.v1.Blink.SwitchLed".
+  std::uint32_t features = 0;  ///< The feature bits that sell it (J1, #29); 0 means always.
+  std::uint8_t role = 0;       ///< The least role that may call it (E4); 0 means anyone.
 };
 
 /// One call, for the checks. It lives on the stack for one call: a check reads it and must not keep it.
@@ -37,12 +37,16 @@ using CallCheck = link::Rpc (*)(const CallCtx& ctx);
 /// nobody owns it (claim it first), and Unimplemented in every other state (Boot, Check, LinkWait, LinkLost, Safe). @param state the life state now
 /// @param needs_owner true when the claim is on and nobody owns the device (Runner::needs_owner) @return Rpc::Ok when the call may run, or the answer
 constexpr link::Rpc LifeAnswer(Life state, bool needs_owner) {
-  if (state == Life::Running) return link::Rpc::Ok;
+  if (state == Life::Running) {
+    return link::Rpc::Ok;
+  }
   return state == Life::Unclaimed || needs_owner ? link::Rpc::FailedPrecondition : link::Rpc::Unimplemented;
 }
 
 /// The first check of a Server: LifeAnswer of the runner's state and claim. @param ctx the call @return Rpc::Ok when the call may run, or the answer
-inline link::Rpc LifeCheck(const CallCtx& ctx) { return LifeAnswer(ctx.runner.life(), ctx.runner.needs_owner()); }
+inline link::Rpc LifeCheck(const CallCtx& ctx) {
+  return LifeAnswer(ctx.runner.life(), ctx.runner.needs_owner());
+}
 
 }  // namespace tpp::fw
 

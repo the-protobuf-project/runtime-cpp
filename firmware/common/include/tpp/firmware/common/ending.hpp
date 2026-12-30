@@ -10,10 +10,12 @@ namespace tpp::fw {
 
 /// How a command ended: a number of google.rpc.Code and, when it is not 0, a reason of at most 24 bytes for a person.
 struct Ending {
-  std::uint8_t code = 0;   ///< 0 is OK.
-  const char* text = "";   ///< Why not, a constant of the program.
+  std::uint8_t code = 0;  ///< 0 is OK.
+  const char* text = "";  ///< Why not, a constant of the program.
   /// True when the command did its job. @return true when the command did its job
-  constexpr bool ok() const { return code == 0; }
+  constexpr bool ok() const {
+    return code == 0;
+  }
 };
 
 /// The numbers of google.rpc.Code that the commands use.

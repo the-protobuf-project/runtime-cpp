@@ -15,28 +15,28 @@ namespace vec {
 using Args = std::map<std::string, std::string>;
 
 /// The bytes of a hex string; "-" is none.
-std::vector<uint8_t> unhex(const std::string &s);
+std::vector<uint8_t> unhex(const std::string& s);
 
 /// A hex string of n bytes; none is "-".
-std::string hex(const uint8_t *d, size_t n);
+std::string hex(const uint8_t* d, size_t n);
 
 /// Eight hex digits of an identifier.
 std::string id8(uint32_t id);
 
 /// The number of an argument (decimal, or 0x).
-uint32_t num(const Args &a, const char *k);
+uint32_t num(const Args& a, const char* k);
 
 /// The number of an argument written in hex (an identifier).
-uint32_t hexnum(const Args &a, const char *k);
+uint32_t hexnum(const Args& a, const char* k);
 
 /// can_fc_parse: the kind of an FC and its BS and STmin.
-std::string can_fc_parse(const Args &a);
+std::string can_fc_parse(const Args& a);
 
 /// can_rx: the items in order, then ctr= when with_ctr.
-std::string can_rx(const Args &a, bool with_ctr);
+std::string can_rx(const Args& a, bool with_ctr);
 
 /// can_fc_seq: the FCs of a sender in a series (docs/vectors.md).
-std::string can_fc_seq(const Args &a);
+std::string can_fc_seq(const Args& a);
 
 }  // namespace vec
 

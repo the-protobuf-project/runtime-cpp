@@ -19,9 +19,9 @@ extern "C" {
 
 /** What was recorded. */
 typedef struct rec_log {
-    uint64_t hash;                 /**< a hash over all the calls, in order */
-    uint32_t count;                /**< calls in all */
-    uint32_t kept[REC_KEPT];       /**< the first calls: function (8 bits), first argument (24 bits) */
+    uint64_t hash;           /**< a hash over all the calls, in order */
+    uint32_t count;          /**< calls in all */
+    uint32_t kept[REC_KEPT]; /**< the first calls: function (8 bits), first argument (24 bits) */
 } rec_log;
 
 /** Starts a recording into log; the log must live as long as the core runs. */

@@ -23,7 +23,9 @@ const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::
 
 // A wire, a signal and a Connection over end 0 with that signal as wake_signal (or with none).
 struct Rig {
-  Rig() { EXPECT_EQ(tpp_os_signal_init(&signal), TPP_LINK_OK); }
+  Rig() {
+    EXPECT_EQ(tpp_os_signal_init(&signal), TPP_LINK_OK);
+  }
   ~Rig() {
     conn.close();
     tpp_os_signal_deinit(&signal);

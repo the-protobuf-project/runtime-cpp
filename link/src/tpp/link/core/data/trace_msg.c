@@ -42,7 +42,10 @@ void tpp_link_trace_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t
         TPP_LINK_TR(l, TPP_LINK_TR_START, .side = sent(kind), .channel = channel, .kind = kind, .call_id = id, .ackreq = 1u);
     }
 #else
-    (void)l; (void)channel; (void)kind; (void)call_index;
+    (void)l;
+    (void)channel;
+    (void)kind;
+    (void)call_index;
 #endif
 }
 
@@ -124,7 +127,8 @@ void tpp_link_trace_done(tpp_link *l, const tpp_link_tx_done *d) {
         tpp_link_trace_served(l, d->channel, d->call_id, rpc);
     } else if (d->channel != 0u && ((d->kind == (uint8_t)TPP_LINK_KIND_PUBLISH && d->ackreq != 0u) || d->kind > (uint8_t)TPP_LINK_KIND_CANCEL)) {
         (void)tpp_link_msg_status(d->status, &rpc);
-        TPP_LINK_TR(l, TPP_LINK_TR_DONE, .side = sent(d->kind), .channel = d->channel, .kind = d->kind, .id = named(d->kind, d->id), .call_id = d->call_id, .ackreq = 1u, .status = rpc);
+        TPP_LINK_TR(l, TPP_LINK_TR_DONE, .side = sent(d->kind), .channel = d->channel, .kind = d->kind, .id = named(d->kind, d->id), .call_id = d->call_id,
+                    .ackreq = 1u, .status = rpc);
     }
 }
 
@@ -143,14 +147,19 @@ void tpp_link_trace_loss(tpp_link *l, const tpp_link_call_in *e) {
 }
 
 void tpp_link_trace_called(tpp_link *l, const struct tpp_link_co_cb *cb, uint32_t status) {
-    TPP_LINK_TR(l, TPP_LINK_TR_DONE, .channel = cb->channel, .kind = TPP_LINK_KIND_REQUEST, .call_id = cb->call_id, .ackreq = 1u, .status = status, .aux = cb->retx);
+    TPP_LINK_TR(l, TPP_LINK_TR_DONE, .channel = cb->channel, .kind = TPP_LINK_KIND_REQUEST, .call_id = cb->call_id, .ackreq = 1u, .status = status,
+                .aux = cb->retx);
 }
 
 void tpp_link_trace_handler(tpp_link *l, uint32_t code, uint32_t channel, uint32_t kind, uint32_t id, uint32_t call_id, int32_t result) {
     uint32_t st = 0u;
     if (code == (uint32_t)TPP_LINK_TR_HANDLER_END) { /* the result as its final ACK status (events.c tpp_link_ev_answer, without the counter) */
-        st = result == TPP_LINK_OK ? 0u : result == TPP_LINK_E_BUSY ? 1u : result == TPP_LINK_E_UNKNOWN_ID ? 3u : result == TPP_LINK_E_UNSUPPORTED ? 4u :
-             result == TPP_LINK_E_NO_HANDLER ? 6u : 7u;
+        st = result == TPP_LINK_OK              ? 0u
+             : result == TPP_LINK_E_BUSY        ? 1u
+             : result == TPP_LINK_E_UNKNOWN_ID  ? 3u
+             : result == TPP_LINK_E_UNSUPPORTED ? 4u
+             : result == TPP_LINK_E_NO_HANDLER  ? 6u
+                                                : 7u;
     }
     TPP_LINK_TR(l, code, .side = toward(kind), .channel = channel, .kind = kind, .id = named(kind, id), .call_id = call_id, .status = st);
 }

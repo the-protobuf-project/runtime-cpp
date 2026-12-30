@@ -19,15 +19,26 @@
 namespace tpp_test {
 namespace {
 
-constexpr Limits kL{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 2, .max_calls = 3, .handlers = 4,
-                    .stream_window = 2};
+constexpr Limits kL{
+    .max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 2, .max_calls = 3, .handlers = 4, .stream_window = 2};
 constexpr Method<Interval, Interval> kPlain{.id = 35, .channel = 1};            ///< A unary call on the channel of the stream.
 constexpr Topic<Reading> kTopic{.id = 33, .channel = 1, .acknowledged = true};  ///< An acknowledged publish on the same channel.
 
 /// What the cancel catches.
-enum class At : std::uint8_t { Request, ItemQueued, ItemInFlight, NoCredit, EndInFlight };
+enum class At : std::uint8_t {
+  Request,
+  ItemQueued,
+  ItemInFlight,
+  NoCredit,
+  EndInFlight
+};
 /// Which links a turn pumps, and whether the clock moves.
-enum class Turns : std::uint8_t { Both, BothFrozen, CallerAlone, CallerAloneFrozen };
+enum class Turns : std::uint8_t {
+  Both,
+  BothFrozen,
+  CallerAlone,
+  CallerAloneFrozen
+};
 
 /// The two ends, the callee's application (it keeps every item of the stream) and the turns.
 struct World {
@@ -43,14 +54,26 @@ struct World {
     const Config cfg{.names = {.count = 4, .digest = 0xBEEF}, .schema_digest = 0x1234, .codecs = {Codec::Protobuf}};
     auto a = memory::Connect(sd, wire.a(), cfg);
     auto b = memory::Connect(sh, wire.b(), cfg);
-    if (!wire.status().ok() || !a || !b) return false;
+    if (!wire.status().ok() || !a || !b) {
+      return false;
+    }
     dev = a.value(), host = b.value();
-    for (int i = 0; i < 100; ++i) ++now, dev.pump(now), host.pump(now);
+    for (int i = 0; i < 100; ++i) {
+      ++now, dev.pump(now), host.pump(now);
+    }
     const auto handler = [this](Incoming<Interval>& in, Reply<Interval> reply) -> Status {
-      if (in.step == Step::Start) call = in.call_id, sum = 0;
-      if (in.step == Step::Item) ++held, call = in.call_id, sum += in.value->ms, in.keep();  // the count of the application: items kept, not yet taken
-      if (in.step == Step::Ended && drop_at_ended && in.call_id == call) held = 0;  // consume would say NotFound for these
-      if (in.step != Step::End) return Status::Ok;
+      if (in.step == Step::Start) {
+        call = in.call_id, sum = 0;
+      }
+      if (in.step == Step::Item) {
+        ++held, call = in.call_id, sum += in.value->ms, in.keep();  // the count of the application: items kept, not yet taken
+      }
+      if (in.step == Step::Ended && drop_at_ended && in.call_id == call) {
+        held = 0;  // consume would say NotFound for these
+      }
+      if (in.step != Step::End) {
+        return Status::Ok;
+      }
       held = 0;  // the reply ends the call at this side: what is kept is not owed any more (consume would say NotFound)
       return reply.ok(Interval{sum});
     };
@@ -62,20 +85,32 @@ struct World {
   void Turn(Turns t) {
     if (taking && held != 0) {
       const Status s = dev->consume(Side::Callee, call, held, now);
-      if (s.ok()) held = 0; else refused.push_back(s);
+      if (s.ok()) {
+        held = 0;
+      } else {
+        refused.push_back(s);
+      }
     }
-    if (t == Turns::Both || t == Turns::CallerAlone) ++now;
-    if (t == Turns::Both || t == Turns::BothFrozen) dev.pump(now);
+    if (t == Turns::Both || t == Turns::CallerAlone) {
+      ++now;
+    }
+    if (t == Turns::Both || t == Turns::BothFrozen) {
+      dev.pump(now);
+    }
     host.pump(now);
   }
   /// Turns until done() or n turns; the number of turns taken (n when done() did not come).
   int Until(Turns t, const std::function<bool()>& done, int n = 200) {
     int i = 0;
-    for (; i < n && !done(); ++i) Turn(t);
+    for (; i < n && !done(); ++i) {
+      Turn(t);
+    }
     return i;
   }
   /// Closes both ends before the wire goes.
-  ~World() { host.close(), dev.close(); }
+  ~World() {
+    host.close(), dev.close();
+  }
 };
 
 /// Starts call 1 of kSum and cancels it where `at` says. The callee's application takes nothing until the cancel was made and then lag more turns: with 0
@@ -86,7 +121,9 @@ void CancelAt(World& w, At at, int lag) {
   ASSERT_TRUE(r);
   RequestStreamCall<Interval>& c = r.value();
   const auto settle = [&w] { w.Until(Turns::Both, [] { return false; }, 5); };
-  if (at != At::Request) settle();  // the REQUEST is delivered and acknowledged
+  if (at != At::Request) {
+    settle();  // the REQUEST is delivered and acknowledged
+  }
   if (at == At::NoCredit) {
     for (std::uint32_t i = 1; i <= 2; ++i) {
       EXPECT_ST(c.send(Interval{i}, w.now), Ok);
@@ -100,7 +137,9 @@ void CancelAt(World& w, At at, int lag) {
     settle();
     EXPECT_ST(c.end(w.now), Ok);
   }
-  if (at == At::Request || at == At::ItemInFlight || at == At::EndInFlight) w.host.pump(w.now);  // a packet left, the callee has not seen it
+  if (at == At::Request || at == At::ItemInFlight || at == At::EndInFlight) {
+    w.host.pump(w.now);  // a packet left, the callee has not seen it
+  }
   EXPECT_ST(c.cancel(w.now), Ok);
   w.Until(Turns::Both, [] { return false; }, lag);
   w.taking = true;
@@ -116,29 +155,45 @@ struct Next {
 /// A new stream call (items 1..6, END, the reply), then a unary call, then a publish, each retried on WouldBlock as a hand-written loop does.
 Next RunNext(World& w, Turns t) {
   Next n;
-  struct Flags { bool done = false, ended = false, unary = false, pub = false, asked = false; } f;
+  struct Flags {
+    bool done = false, ended = false, unary = false, pub = false, asked = false;
+  } f;
   std::optional<RequestStreamCall<Interval>> c;
   int turns = w.Until(t, [&] {
     if (!c) {
       auto r = w.host->call(kSum, 60000, [&n, &f](const Outcome<Interval>& o) { f.done = true, n.status = o.status, n.sum = o.value.ms; }, w.now);
-      if (r) c.emplace(std::move(r.value()));  // WouldBlock while the cancelled call's CANCEL holds the channel
+      if (r) {
+        c.emplace(std::move(r.value()));  // WouldBlock while the cancelled call's CANCEL holds the channel
+      }
       return false;
     }
-    if (n.sent < 6 && c->send(Interval{n.sent + 1}, w.now).ok()) ++n.sent;
-    if (n.sent == 6 && !f.ended) f.ended = c->end(w.now).ok();
+    if (n.sent < 6 && c->send(Interval{n.sent + 1}, w.now).ok()) {
+      ++n.sent;
+    }
+    if (n.sent == 6 && !f.ended) {
+      f.ended = c->end(w.now).ok();
+    }
     return f.done;
   });
-  if (!f.done) return n;
+  if (!f.done) {
+    return n;
+  }
   n.call = turns;
   std::optional<Result<Call>> u;
   turns = w.Until(t, [&] {
-    if (!u || !*u) u = w.host->call(kPlain, Interval{1}, 500, [&f](const Outcome<Interval>&) { f.unary = true; }, w.now);
+    if (!u || !*u) {
+      u = w.host->call(kPlain, Interval{1}, 500, [&f](const Outcome<Interval>&) { f.unary = true; }, w.now);
+    }
     return f.unary;
   });
-  if (!f.unary) return n;
+  if (!f.unary) {
+    return n;
+  }
   n.unary = turns;
   n.publish = w.Until(t, [&] {
-    if (!f.asked) f.asked = w.host->publish(kTopic, Reading{1, 2}, w.now, [&f](Rpc) { f.pub = true; }).ok();
+    if (!f.asked) {
+      f.asked = w.host->publish(kTopic, Reading{1, 2}, w.now, [&f](Rpc) { f.pub = true; }).ok();
+    }
     return f.pub;
   });
   n.publish = f.pub ? n.publish : -1;
@@ -188,7 +243,7 @@ TEST(StreamCancelResume, AKeptItemOfACancelledCallMustBeDroppedAtStepEnded) {
   const Next n = RunNext(w, Turns::Both);
   EXPECT_TRUE(n.call == -1 && n.sent == 2);  // the window of 2 is full and no grant comes: WouldBlock for 200 turns
   ASSERT_GE(w.refused.size(), 2U);
-  EXPECT_TRUE(w.refused.front() == Status::NotFound);  // the item of the cancelled call, asked again every turn until the new call's first item
+  EXPECT_TRUE(w.refused.front() == Status::NotFound);        // the item of the cancelled call, asked again every turn until the new call's first item
   EXPECT_TRUE(w.refused.back() == Status::InvalidArgument);  // then that item plus those of the new call: more than the new call delivered
 }
 

@@ -13,7 +13,9 @@ namespace {
 /// Joins the words of a line with single spaces.
 std::string Join(const std::vector<std::string>& w) {
   std::string s;
-  for (const std::string& x : w) s += (s.empty() ? "" : " ") + x;
+  for (const std::string& x : w) {
+    s += (s.empty() ? "" : " ") + x;
+  }
   return s;
 }
 /// o with the stream windows of the two sides set from the caller's side.
@@ -36,31 +38,41 @@ Script::Script(RunOptions o, std::uint32_t window_caller, std::uint32_t window_c
 
 /// Takes the error of a dead world as the failure of the script.
 void Script::Absorb() {
-  if (world.dead()) Expect(false, world.error());
+  if (world.dead()) {
+    Expect(false, world.error());
+  }
 }
 
 /// Keeps what as the failure when cond is false and nothing failed before. @return cond
 bool Script::Expect(bool cond, const std::string& what) {
-  if (!cond && fail_.empty()) fail_ = what;
+  if (!cond && fail_.empty()) {
+    fail_ = what;
+  }
   return cond;
 }
 
 /// Starts the world and waits until both sessions are open. @return false when they do not open
 bool Script::Open() {
-  if (!world.Start()) return Absorb(), false;
+  if (!world.Start()) {
+    return Absorb(), false;
+  }
   return Expect(Until([this] { return world.open(0) && world.open(1); }), "the sessions did not open");
 }
 
 /// Starts the world without waiting for the sessions. @return false when it does not start
 bool Script::Start() {
-  if (!world.Start()) return Absorb(), false;
+  if (!world.Start()) {
+    return Absorb(), false;
+  }
   return true;
 }
 
 /// Sends command name with the time and rest to side. @return the rc of the peer, INT32_MIN when the world died
 std::int32_t Script::Cmd(int side, const std::string& name, const std::string& rest) {
   Reply r;
-  if (!world.Do(side, name + " " + std::to_string(world.now()) + (rest.empty() ? "" : " " + rest), &r)) return Absorb(), INT32_MIN;
+  if (!world.Do(side, name + " " + std::to_string(world.now()) + (rest.empty() ? "" : " " + rest), &r)) {
+    return Absorb(), INT32_MIN;
+  }
   return r.rc;
 }
 
@@ -75,9 +87,15 @@ std::int32_t Script::Retry(int side, const std::string& name, const std::string&
 bool Script::Until(const std::function<bool()>& pred, std::uint64_t ms) {
   const std::uint64_t limit = world.now() + ms;
   for (;;) {
-    if (!world.Settle(nullptr)) return Absorb(), false;
-    if (pred()) return true;
-    if (!world.Advance(limit)) return pred();
+    if (!world.Settle(nullptr)) {
+      return Absorb(), false;
+    }
+    if (pred()) {
+      return true;
+    }
+    if (!world.Advance(limit)) {
+      return pred();
+    }
   }
 }
 
@@ -85,16 +103,22 @@ bool Script::Until(const std::function<bool()>& pred, std::uint64_t ms) {
 void Script::Quiet(std::uint64_t ms) {
   const std::uint64_t limit = world.now() + ms;
   do {
-    if (!world.Settle(nullptr)) return Absorb();
+    if (!world.Settle(nullptr)) {
+      return Absorb();
+    }
   } while (world.Advance(limit));
-  if (!world.Settle(nullptr)) Absorb();
+  if (!world.Settle(nullptr)) {
+    Absorb();
+  }
 }
 
 /// The lines of side that begin with the word word, in their order.
 std::vector<std::string> Script::Lines(int side, const std::string& word) const {
   std::vector<std::string> v;
   for (const Seen& e : world.log()) {
-    if (e.side == side && e.w[0] == word) v.push_back(Join(e.w));
+    if (e.side == side && e.w[0] == word) {
+      v.push_back(Join(e.w));
+    }
   }
   return v;
 }
@@ -102,14 +126,18 @@ std::vector<std::string> Script::Lines(int side, const std::string& word) const 
 /// How many lines of side begin with prefix.
 std::size_t Script::Count(int side, const std::string& prefix) const {
   std::size_t n = 0;
-  for (const Seen& e : world.log()) n += e.side == side && Join(e.w).compare(0, prefix.size(), prefix) == 0 ? 1U : 0U;
+  for (const Seen& e : world.log()) {
+    n += e.side == side && Join(e.w).compare(0, prefix.size(), prefix) == 0 ? 1U : 0U;
+  }
   return n;
 }
 
 /// The time of the first line of side that begins with prefix, 0 when there is none.
 std::uint64_t Script::When(int side, const std::string& prefix) const {
   for (const Seen& e : world.log()) {
-    if (e.side == side && Join(e.w).compare(0, prefix.size(), prefix) == 0) return e.t;
+    if (e.side == side && Join(e.w).compare(0, prefix.size(), prefix) == 0) {
+      return e.t;
+    }
   }
   return 0;
 }
@@ -118,8 +146,12 @@ std::uint64_t Script::When(int side, const std::string& prefix) const {
 std::uint64_t Script::Counter(int side, unsigned v) {
   Reply r;
   std::uint64_t n = 0;
-  if (!world.Do(side, "counters", &r)) return Absorb(), 0;
-  if (r.answer.size() > v) (void)ParseU64(r.answer[v], &n);
+  if (!world.Do(side, "counters", &r)) {
+    return Absorb(), 0;
+  }
+  if (r.answer.size() > v) {
+    (void)ParseU64(r.answer[v], &n);
+  }
   return n;
 }
 
@@ -127,11 +159,17 @@ std::uint64_t Script::Counter(int side, unsigned v) {
 std::uint32_t Script::Call(std::uint32_t tag, std::uint32_t deadline_ms, const std::string& hex) {
   call_time = world.now();
   const std::size_t before = Count(callee, "request ");
-  if (Cmd(caller, "call", "1 32 " + std::to_string(deadline_ms) + " " + std::to_string(tag) + " " + hex) != 0) return Expect(false, "the call was refused"), 0U;
-  if (!Until([&] { return Count(callee, "request ") > before; })) return Expect(false, "no request at the callee"), 0U;
+  if (Cmd(caller, "call", "1 32 " + std::to_string(deadline_ms) + " " + std::to_string(tag) + " " + hex) != 0) {
+    return Expect(false, "the call was refused"), 0U;
+  }
+  if (!Until([&] { return Count(callee, "request ") > before; })) {
+    return Expect(false, "no request at the callee"), 0U;
+  }
   const std::vector<std::string> lines = Lines(callee, "request");
   const std::vector<std::string> w = Split(lines.back());
-  if (!Expect(w.size() == 6U && w[5] == hex && w[2] == "1" && w[3] == "32", "the request is not the call: " + lines.back())) return 0U;
+  if (!Expect(w.size() == 6U && w[5] == hex && w[2] == "1" && w[3] == "32", "the request is not the call: " + lines.back())) {
+    return 0U;
+  }
   std::uint64_t id = 0;
   return ParseU64(w[1], &id) ? static_cast<std::uint32_t>(id) : 0U;
 }

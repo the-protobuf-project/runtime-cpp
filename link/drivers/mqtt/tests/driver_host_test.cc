@@ -15,7 +15,9 @@ void Up(Hst& h, std::uint32_t n) {
   h.wires[0]->Event(&e);
   h.port.Connack();
   h.wires[0]->Event(&e);
-  for (std::uint32_t i = 0; i < n; i++) h.port.Event(TPP_MQTT_EV_SUBACK, 1);
+  for (std::uint32_t i = 0; i < n; i++) {
+    h.port.Event(TPP_MQTT_EV_SUBACK, 1);
+  }
   h.wires[0]->Event(&e);
 }
 

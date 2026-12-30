@@ -17,7 +17,9 @@ using Unit = std::vector<std::uint8_t>;
 struct Pattern {
   std::uint8_t bytes[32];
   explicit Pattern(std::uint8_t first) {
-    for (std::uint8_t i = 0; i < 32; ++i) bytes[i] = static_cast<std::uint8_t>(first + 3 * i);
+    for (std::uint8_t i = 0; i < 32; ++i) {
+      bytes[i] = static_cast<std::uint8_t>(first + 3 * i);
+    }
   }
 };
 const Pattern kGood{1}, kOther{2};
@@ -25,22 +27,26 @@ const Pattern kGood{1}, kOther{2};
 /// The protected device, and the relay between its wire and the wire of a host.
 struct Device {
   tpp::fw::LinkKey key{.id = 7, .bytes = kGood.bytes};
-  tpp::link::memory::Wire<244> near, far;             ///< The device's wire and the host's.
+  tpp::link::memory::Wire<244> near, far;  ///< The device's wire and the host's.
   tpp::link::Storage<Secure(fv::kLimits)> store;
   tpp::fw::Runner runner;
   LampDevice app;
   tpp::link::Connection conn;
-  std::vector<Unit> heard;                            ///< What the host sent.
-  bool pass = true;                                   ///< The relay carries units.
+  std::vector<Unit> heard;  ///< What the host sent.
+  bool pass = true;         ///< The relay carries units.
   std::uint64_t now = 1000;
 
   bool Start() {
     tpp::fw::sim::reset();
     tpp::link::Config c = fv::LinkConfig();
     c.security = tpp::fw::Encrypted(key);
-    if (!app.wire(runner) || !runner.boot(now)) return false;
+    if (!app.wire(runner) || !runner.boot(now)) {
+      return false;
+    }
     auto made = tpp::link::memory::Use(store, near.a(), c);
-    if (!made) return false;
+    if (!made) {
+      return false;
+    }
     conn = made.value();
     return app.bind(conn, runner).ok() && runner.start(now).ok();
   }
@@ -49,10 +55,16 @@ struct Device {
     tpp_link_transport_ops in{}, out{};
     std::uint8_t unit[244];
     std::uint32_t n = 0;
-    if (tpp_host_pair_ops(from.pair, from.index, &in) != TPP_LINK_OK || tpp_host_pair_ops(to.pair, to.index, &out) != TPP_LINK_OK) return;
+    if (tpp_host_pair_ops(from.pair, from.index, &in) != TPP_LINK_OK || tpp_host_pair_ops(to.pair, to.index, &out) != TPP_LINK_OK) {
+      return;
+    }
     while (in.receive(in.user, unit, sizeof unit, &n) == TPP_LINK_OK && n > 0) {
-      if (log != nullptr) log->emplace_back(unit, unit + n);
-      if (pass) (void)out.send(out.user, unit, n);
+      if (log != nullptr) {
+        log->emplace_back(unit, unit + n);
+      }
+      if (pass) {
+        (void)out.send(out.user, unit, n);
+      }
     }
   }
   /// Gives the device one unit again.
@@ -76,8 +88,12 @@ struct Device {
     (void)tpp_link_get_security_counters(conn->handle(), &c);
     return c;
   }
-  bool Lamp() { return app.parts.led.is_on(); }
-  bool Open() const { return runner.life() == tpp::fw::Life::Running; }
+  bool Lamp() {
+    return app.parts.led.is_on();
+  }
+  bool Open() const {
+    return runner.life() == tpp::fw::Life::Running;
+  }
 };
 
 /// Opens a session with the right key and switches the lamp on.
@@ -99,7 +115,9 @@ TEST(Secure, TheRightKeyOpensAndCallsWork) {
   KeyedHost h{.key = {.id = 7, .bytes = kGood.bytes}};
   LightOn(d, h);
   int sealed = 0;
-  for (const Unit& u : d.heard) sealed += u[0] == 0x30 ? 1 : 0;
+  for (const Unit& u : d.heard) {
+    sealed += u[0] == 0x30 ? 1 : 0;
+  }
   EXPECT_GE(sealed, 1);
   const tpp_link_security_counters c = d.Counters();
   EXPECT_EQ(c.plain + c.no_keys + c.replay + c.auth, 0u);
@@ -111,7 +129,12 @@ TEST(Secure, AWrongKeyAndAnotherNumberNeverOpen) {
     ASSERT_TRUE(d.Start());
     KeyedHost h{.key = key};
     ASSERT_TRUE(h.Start(d.far.b()));
-    d.Run(20000, [&] { h.conn.pump(d.now); if (d.now % 100 == 0) h.Switch(true, d.now); });
+    d.Run(20000, [&] {
+      h.conn.pump(d.now);
+      if (d.now % 100 == 0) {
+        h.Switch(true, d.now);
+      }
+    });
     EXPECT_FALSE(h.opened);
     EXPECT_FALSE(d.Open());
     EXPECT_FALSE(d.Lamp());
@@ -124,7 +147,12 @@ TEST(Secure, APlainHostNeverOpens) {
   ASSERT_TRUE(d.Start());
   Host h;
   ASSERT_TRUE(h.Start(d.far.b()));
-  d.Run(20000, [&] { h.pump(d.now); if (d.now % 100 == 0) (void)h.switch_lamp(true, d.now); });
+  d.Run(20000, [&] {
+    h.pump(d.now);
+    if (d.now % 100 == 0) {
+      (void)h.switch_lamp(true, d.now);
+    }
+  });
   EXPECT_FALSE(h.opened);
   EXPECT_FALSE(d.Open());
   EXPECT_FALSE(d.Lamp());
@@ -141,7 +169,9 @@ TEST(Secure, ACallThatIsSentAgainInItsSessionDoesNothing) {
   d.Run(1000, [&] { h.conn.pump(d.now); }, [&] { return h.answer.done; });
   ASSERT_FALSE(d.Lamp());
   for (const Unit& u : old) {
-    if (u[0] != 0x30) continue;  // the sealed units: the calls are among them
+    if (u[0] != 0x30) {
+      continue;  // the sealed units: the calls are among them
+    }
     d.Replay(u);
     d.Run(5, [&] { h.conn.pump(d.now); });
     EXPECT_FALSE(d.Lamp());

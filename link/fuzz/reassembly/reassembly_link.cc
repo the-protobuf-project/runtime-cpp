@@ -15,8 +15,22 @@ constexpr std::size_t kGuard = 16;
 constexpr std::uint8_t kGuardByte = 0xA5;
 
 /** The results that the handlers return, picked by the input: mostly OK, then every refusal, then two that are not allowed. */
-constexpr std::int32_t kResults[16] = {0, 0, 0, 0, 0, 0, 0, 0, TPP_LINK_E_BUSY, TPP_LINK_E_NO_HANDLER, TPP_LINK_E_UNSUPPORTED,
-                                       TPP_LINK_E_UNKNOWN_ID, 77, TPP_LINK_E_WOULD_BLOCK, TPP_LINK_E_NOT_OPEN, 0};
+constexpr std::int32_t kResults[16] = {0,
+                                       0,
+                                       0,
+                                       0,
+                                       0,
+                                       0,
+                                       0,
+                                       0,
+                                       TPP_LINK_E_BUSY,
+                                       TPP_LINK_E_NO_HANDLER,
+                                       TPP_LINK_E_UNSUPPORTED,
+                                       TPP_LINK_E_UNKNOWN_ID,
+                                       77,
+                                       TPP_LINK_E_WOULD_BLOCK,
+                                       TPP_LINK_E_NOT_OPEN,
+                                       0};
 
 }  // namespace
 
@@ -60,21 +74,25 @@ Harness::Harness(const Params& p) : params(p), now(p.start) {
   auto* bytes = reinterpret_cast<std::uint8_t*>(mem_.data());
   std::memset(bytes, kGuardByte, kGuard);
   std::memset(bytes + kGuard + size_, kGuardByte, kGuard);
-  if (p.dirty) std::memset(bytes + kGuard, 0xCD, size_);
+  if (p.dirty) {
+    std::memset(bytes + kGuard, 0xCD, size_);
+  }
   out_.assign(cap_ + kGuard, kGuardByte);
   TPP_FUZZ_CHECK(tpp_link_init(bytes + kGuard, size_, &cfg_, &link_) == TPP_LINK_OK && link_ != nullptr);
   std::memset(counters_, 0, sizeof counters_);
 }
 
 /// The transport comes up.
-void Harness::Up() { TPP_FUZZ_CHECK(tpp_link_transport_up(link_, 0x11223344u, now) == TPP_LINK_OK); }
+void Harness::Up() {
+  TPP_FUZZ_CHECK(tpp_link_transport_up(link_, 0x11223344u, now) == TPP_LINK_OK);
+}
 
 /// Checks the guard bytes around the state block and behind the send buffer.
 void Harness::CheckGuards() const {
   const auto* bytes = reinterpret_cast<const std::uint8_t*>(mem_.data());
   for (std::size_t i = 0; i < kGuard; ++i) {
     TPP_FUZZ_CHECK(bytes[i] == kGuardByte && bytes[kGuard + size_ + i] == kGuardByte);  // the state block's guards, before and after
-    TPP_FUZZ_CHECK(out_[cap_ + i] == kGuardByte);                                         // and the guard behind the poll_send buffer
+    TPP_FUZZ_CHECK(out_[cap_ + i] == kGuardByte);                                       // and the guard behind the poll_send buffer
   }
 }
 
@@ -91,7 +109,9 @@ void Harness::Reenter() {
 std::int32_t Harness::Handle(unsigned channel, u32 id, unsigned ack, const std::uint8_t* payload, u32 len) {
   const std::int32_t result = kResults[(params.handler + calls_++ * 5u) & 15u];
   volatile std::uint8_t sink = 0;
-  for (u32 i = 0; payload != nullptr && i < len; ++i) sink = static_cast<std::uint8_t>(sink ^ payload[i]);  // every byte must be readable
+  for (u32 i = 0; payload != nullptr && i < len; ++i) {
+    sink = static_cast<std::uint8_t>(sink ^ payload[i]);  // every byte must be readable
+  }
   model.Delivered(channel, id, ack, payload, len, result);
   Reenter();
   return result;
@@ -123,7 +143,9 @@ void Harness::OnResult(void*, const tpp_link_result*) {}
 
 /// The packet as the binding carries it: with the nonces, a CRC or a COBS frame.
 Bytes Harness::Wrap(const Bytes& packet) {
-  if (params.binding == Binding::kPlainReliable || params.binding == Binding::kPlainLossy) return packet;
+  if (params.binding == Binding::kPlainReliable || params.binding == Binding::kPlainLossy) {
+    return packet;
+  }
   Bytes content = packet, prefix(8, 0);
   if (!packet.empty() && ((packet[0] >> 4) & 3u) != 0) {  // DATA and ACK: the sender's nonce, then the receiver's (section 4.3)
     for (int i = 0; i < 4; ++i) {
@@ -132,11 +154,17 @@ Bytes Harness::Wrap(const Bytes& packet) {
     }
   }
   const u32 crc = Crc32(content, Crc32(prefix));
-  for (int i = 0; i < 4; ++i) content.push_back(static_cast<std::uint8_t>(crc >> (8 * i)));
-  if (params.binding == Binding::kCrc) return content;
+  for (int i = 0; i < 4; ++i) {
+    content.push_back(static_cast<std::uint8_t>(crc >> (8 * i)));
+  }
+  if (params.binding == Binding::kCrc) {
+    return content;
+  }
   Bytes frame = CobsEncode(content);
   frame.push_back(0);
-  if (!sent_any_ || now - last_send_ >= 100) frame.insert(frame.begin(), 0);  // the idle-gap 00 of section 4.4
+  if (!sent_any_ || now - last_send_ >= 100) {
+    frame.insert(frame.begin(), 0);  // the idle-gap 00 of section 4.4
+  }
   return frame;
 }
 
@@ -149,7 +177,9 @@ void Harness::Receive(const Bytes& wire, unsigned chunk) {
   for (std::size_t pos = 0; pos < wire.size() || pos == 0;) {  // a datagram is one unit; a stream is cut in pieces of 1..13 bytes
     const std::size_t take = !stream || chunk % 5 == 0 ? wire.size() : std::min<std::size_t>(1 + (chunk + pos) % 13, wire.size() - pos);
     TPP_FUZZ_CHECK(tpp_link_receive(link_, wire.data() + pos, static_cast<u32>(take), now) == TPP_LINK_OK);
-    if (take == 0) break;
+    if (take == 0) {
+      break;
+    }
     pos += take;
   }
 }
@@ -157,7 +187,9 @@ void Harness::Receive(const Bytes& wire, unsigned chunk) {
 /// Publishes len bytes of the pattern on channel and tells the model.
 void Harness::Publish(unsigned channel, unsigned ack, u32 id, u32 len) {
   Bytes payload(len);
-  for (u32 i = 0; i < len; ++i) payload[i] = Pattern(channel, ack, 0, i);
+  for (u32 i = 0; i < len; ++i) {
+    payload[i] = Pattern(channel, ack, 0, i);
+  }
   tpp_link_publish_args a = {};
   a.struct_size = sizeof a;
   a.abi_version = TPP_LINK_ABI_VERSION;
@@ -176,9 +208,15 @@ void Harness::Publish(unsigned channel, unsigned ack, u32 id, u32 len) {
   Model::Bump(rc == TPP_LINK_OK ? 3 : (rc == TPP_LINK_E_UNSUPPORTED ? 4 : 8));
   if (rc != TPP_LINK_E_UNSUPPORTED) {  // the order of section 6.7: invalid argument, NOT_OPEN, UNKNOWN_ID, TOO_LARGE
     const bool known_id = id >= 32 && id <= 34;
-    if (bad_arg) TPP_FUZZ_CHECK(rc == TPP_LINK_E_INVALID_ARGUMENT);
-    if (!bad_arg && State() != TPP_LINK_STATE_OPEN) TPP_FUZZ_CHECK(rc == TPP_LINK_E_NOT_OPEN);
-    if (!bad_arg && State() == TPP_LINK_STATE_OPEN && !known_id) TPP_FUZZ_CHECK(rc == TPP_LINK_E_UNKNOWN_ID);
+    if (bad_arg) {
+      TPP_FUZZ_CHECK(rc == TPP_LINK_E_INVALID_ARGUMENT);
+    }
+    if (!bad_arg && State() != TPP_LINK_STATE_OPEN) {
+      TPP_FUZZ_CHECK(rc == TPP_LINK_E_NOT_OPEN);
+    }
+    if (!bad_arg && State() == TPP_LINK_STATE_OPEN && !known_id) {
+      TPP_FUZZ_CHECK(rc == TPP_LINK_E_UNKNOWN_ID);
+    }
     if (!bad_arg && State() == TPP_LINK_STATE_OPEN && known_id && len > std::min<u32>(params.peer_message, kMaxMessage)) {
       TPP_FUZZ_CHECK(rc == TPP_LINK_E_TOO_LARGE);
     }

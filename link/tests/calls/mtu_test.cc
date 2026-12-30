@@ -27,13 +27,17 @@ std::int32_t Publish(CallRig& r, bool ack, std::int32_t* status = nullptr) {
   a.flags = ack ? TPP_LINK_PUB_ACK : 0U;
   a.user = status;
   a.on_result = [](void* u, const tpp_link_result* res) {
-    if (u != nullptr) *static_cast<std::int32_t*>(u) = static_cast<std::int32_t>(res->status);
+    if (u != nullptr) {
+      *static_cast<std::int32_t*>(u) = static_cast<std::int32_t>(res->status);
+    }
   };
   return tpp_link_publish(r.l(), &a, r.now);
 }
 
 // The size of a unit given as hex, in bytes; 0 for "-".
-std::size_t Size(const std::string& hex) { return hex == "-" ? 0U : hex.size() / 2U; }
+std::size_t Size(const std::string& hex) {
+  return hex == "-" ? 0U : hex.size() / 2U;
+}
 
 // An open link with the unit size 100.
 struct Open100 : CallRig {

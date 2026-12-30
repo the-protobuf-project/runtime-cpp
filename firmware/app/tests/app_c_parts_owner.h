@@ -15,12 +15,12 @@ extern "C" {
 
 /** The lamp: its parts and what the C code saw. */
 typedef struct lamp {
-  tpp_fw_button button; /**< Switches the lamp while it is held. */
-  tpp_fw_analog knob;   /**< Sets the brightness. */
-  tpp_fw_dimmer light;  /**< The light. */
-  uint32_t presses;     /**< Presses seen. */
-  uint32_t releases;    /**< Releases seen. */
-  int32_t last;         /**< The code of the last step that failed, or 0. */
+    tpp_fw_button button; /**< Switches the lamp while it is held. */
+    tpp_fw_analog knob;   /**< Sets the brightness. */
+    tpp_fw_dimmer light;  /**< The light. */
+    uint32_t presses;     /**< Presses seen. */
+    uint32_t releases;    /**< Releases seen. */
+    int32_t last;         /**< The code of the last step that failed, or 0. */
 } lamp;
 
 /** The button went down or came up: the light follows the knob while it is held, and goes to its safe value after. */

@@ -22,7 +22,9 @@ TEST(Wiring, FindsAPartByNameAndNullOtherwise) {
 }
 
 TEST(Wiring, ATableIsValidWhenSafeLevelsAndPinsAreRight) {
-  const Wire good[] = {{"led", 2, Role::Output, tpp::fw::Active::High, 1, false}, {"relay", 3, Role::Output, tpp::fw::Active::High, 0, true}, {"button", 4, Role::Input, tpp::fw::Active::High, 0, false}};
+  const Wire good[] = {{"led", 2, Role::Output, tpp::fw::Active::High, 1, false},
+                       {"relay", 3, Role::Output, tpp::fw::Active::High, 0, true},
+                       {"button", 4, Role::Input, tpp::fw::Active::High, 0, false}};
   EXPECT_TRUE(tpp::fw::WiringValid(good));
   EXPECT_TRUE(tpp::fw::WiringValid({}));
   const Wire twice[] = {{"a", 2, Role::Output, tpp::fw::Active::High, 0, false}, {"b", 2, Role::Input, tpp::fw::Active::High, 0, false}};

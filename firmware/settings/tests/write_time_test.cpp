@@ -12,13 +12,17 @@ namespace {
 /// How many writes are left; it takes them.
 std::uint32_t Left(WriteBudget& b) {
   std::uint32_t n = 0;
-  while (n < 100 && b.take(1)) ++n;
+  while (n < 100 && b.take(1)) {
+    ++n;
+  }
   return n;
 }
 /// How many changes of the limit are kept before one is refused.
 std::uint32_t Spend(Settings& s) {
   std::uint32_t kept = 0;
-  while (kept < 100 && s.write(kLimit, Unsigned(1000 + s.number(kLimit))).ok()) ++kept;
+  while (kept < 100 && s.write(kLimit, Unsigned(1000 + s.number(kLimit))).ok()) {
+    ++kept;
+  }
   return kept;
 }
 
@@ -29,7 +33,9 @@ TEST(WriteTime, RunningTimeAddsUpOverRestartsAndCrashes) {
   EXPECT_EQ(Left(first), kWritesAtOnce);
   std::uint32_t got = 0;
   for (int i = 0; i < 12; ++i) {  // 12 runs of 25 s: 5 minutes
-    if (i % 2 != 0) sim::crash();
+    if (i % 2 != 0) {
+      sim::crash();
+    }
     sim::warm_restart();
     WriteBudget run;
     run.clock(500);  // the clock starts again near 0
@@ -89,7 +95,9 @@ TEST(WriteTime, AFullStoreCostsNothing) {
   const std::byte one{1};
   std::uint32_t key = tpp::fw::kFirstAppKey;
   sim::store_keep_room(false);  // an older firmware filled it
-  while (r.store.save(key, {&one, 1}).ok()) ++key;
+  while (r.store.save(key, {&one, 1}).ok()) {
+    ++key;
+  }
   for (int i = 0; i < 40; ++i) {
     ASSERT_STREQ(r.settings.write(kLevel, Signed(i)).text, "the store is full");
     ASSERT_STREQ(r.settings.write(kSettingClaimHold, Unsigned(2000 + i)).text, "the store is full");

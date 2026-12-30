@@ -22,9 +22,9 @@ extern "C" {
 
 /** The storage of one UART: raw bytes aligned for a 64-bit integer or a pointer. A zeroed tpp_uart is closed. */
 typedef union tpp_uart {
-    uint64_t align_;                 ///< Only for the alignment.
-    void *align_ptr_;                ///< Only for the alignment.
-    uint8_t bytes[TPP_UART_BYTES];   ///< The port's state.
+    uint64_t align_;                ///< Only for the alignment.
+    void *align_ptr_;               ///< Only for the alignment.
+    uint8_t bytes[TPP_UART_BYTES];  ///< The port's state.
 } tpp_uart;
 
 /**

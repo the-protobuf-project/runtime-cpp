@@ -25,11 +25,11 @@ enum class LogLevel : std::uint8_t {
 
 /// One line of the log.
 struct LogEntry {
-  std::uint32_t sequence = 0;        ///< The number of the line, from 1; after 2147483647 comes 1.
-  const char* text = "";             ///< The text, a constant of the program.
-  std::int32_t value = 0;            ///< The number that is written after the text.
-  bool has_value = false;            ///< False for a line with no number.
-  LogLevel level = LogLevel::Info;   ///< How important it is.
+  std::uint32_t sequence = 0;       ///< The number of the line, from 1; after 2147483647 comes 1.
+  const char* text = "";            ///< The text, a constant of the program.
+  std::int32_t value = 0;           ///< The number that is written after the text.
+  bool has_value = false;           ///< False for a line with no number.
+  LogLevel level = LogLevel::Info;  ///< How important it is.
 };
 
 /// The ring. Only the runner's task uses it.
@@ -39,17 +39,29 @@ class LogRing {
   static constexpr std::uint32_t kLastSequence = 2147483647;  ///< The largest number of a line.
 
   /// Keeps a line. text must live as long as the program (a string in the code), in ASCII. A line less important than the level is dropped and gets no number. @param level the level of the line @param text the line, a string that lives as long as the program
-  void add(LogLevel level, const char* text) { put(LogEntry{0, text, 0, false, level}); }
+  void add(LogLevel level, const char* text) {
+    put(LogEntry{0, text, 0, false, level});
+  }
   /// The same with a number after the text ("pin refused" and 19 reads "pin refused 19"). @param level the level of the line @param text the line, a string that lives as long as the program @param value the number
-  void add(LogLevel level, const char* text, std::int32_t value) { put(LogEntry{0, text, value, true, level}); }
+  void add(LogLevel level, const char* text, std::int32_t value) {
+    put(LogEntry{0, text, value, true, level});
+  }
   /// Gives each line that the ring takes from now on to kept too, which copies the Error and Warn lines into the retained block. @param kept the kept log, or null for none; it must outlive the ring
-  void keep_in(KeptLog* kept) { kept_ = kept; }
+  void keep_in(KeptLog* kept) {
+    kept_ = kept;
+  }
   /// Says how much is kept from now on. @param level the least level kept
-  void set_level(LogLevel level) { level_ = level; }
+  void set_level(LogLevel level) {
+    level_ = level;
+  }
   /// How much is kept. @return how much is kept
-  LogLevel level() const { return level_; }
+  LogLevel level() const {
+    return level_;
+  }
   /// How many lines the ring holds. @return how many lines the ring holds
-  std::uint32_t size() const { return count_; }
+  std::uint32_t size() const {
+    return count_;
+  }
   /// The first line that is newer than the line with this number, or null when there is none. 0, a number that was overwritten and a number from before a restart
   /// give the oldest line. @param sequence the number of a line @return the first newer line, or null
   const LogEntry* after(std::uint32_t sequence) const;
@@ -59,12 +71,12 @@ class LogRing {
  private:
   /// Keeps an entry, with the next number. @param entry the entry
   void put(const LogEntry& entry);
-  LogEntry lines_[kLines];            ///< The lines.
-  std::uint32_t head_ = 0;            ///< Where the next line goes.
-  std::uint32_t count_ = 0;           ///< Lines held.
-  std::uint32_t last_ = 0;            ///< The number of the newest line; 0 before the first.
-  LogLevel level_ = LogLevel::Info;   ///< How much is kept.
-  KeptLog* kept_ = nullptr;           ///< Where Error and Warn lines are copied, or null.
+  LogEntry lines_[kLines];           ///< The lines.
+  std::uint32_t head_ = 0;           ///< Where the next line goes.
+  std::uint32_t count_ = 0;          ///< Lines held.
+  std::uint32_t last_ = 0;           ///< The number of the newest line; 0 before the first.
+  LogLevel level_ = LogLevel::Info;  ///< How much is kept.
+  KeptLog* kept_ = nullptr;          ///< Where Error and Warn lines are copied, or null.
 };
 
 }  // namespace tpp::fw

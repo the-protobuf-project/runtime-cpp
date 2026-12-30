@@ -28,7 +28,7 @@ TEST(HubWire, AMessageReachesItsOwnerAndAnIdOfNoServiceIsUnknownIdOnTheWire) {
   EXPECT_TRUE(one.done);
   EXPECT_EQ(one.status, 0U);
   EXPECT_EQ(two.status, 0U);
-  EXPECT_EQ(none.status, static_cast<std::uint32_t>(TPP_LINK_STATUS_UNIMPLEMENTED));  // UNKNOWN_ID on the wire is UNIMPLEMENTED for the caller
+  EXPECT_EQ(none.status, static_cast<std::uint32_t>(TPP_LINK_STATUS_UNIMPLEMENTED));               // UNKNOWN_ID on the wire is UNIMPLEMENTED for the caller
   EXPECT_EQ(e.Count(&tpp_link_counters::refused_unknown_id), tpp_test::kCountersBuilt ? 1U : 0U);  // the ACK status is UNKNOWN_ID, not NO_HANDLER or MALFORMED
   EXPECT_EQ(e.Count(&tpp_link_counters::refused_no_handler) + e.Count(&tpp_link_counters::refused_malformed), 0U);
   EXPECT_EQ(e.s1.model.got, (std::vector<std::uint32_t>{32}));

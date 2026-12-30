@@ -14,13 +14,19 @@ namespace {
 struct Ear final : tpp::fw::RunnerListener {
   int records = 0, opens = 0, losses = 0, rounds = 0;  ///< How often each was heard.
   std::uint64_t want = UINT64_MAX;                     ///< What next() answers.
-  void record(const Record&) override { ++records; }
+  void record(const Record&) override {
+    ++records;
+  }
   void link_event(const tpp::link::Event& e) override {
     opens += e.code == tpp::link::Ev::Open ? 1 : 0;
     losses += e.code == tpp::link::Ev::Lost ? 1 : 0;
   }
-  void round(std::uint64_t) override { ++rounds; }
-  std::uint64_t next() const override { return want; }
+  void round(std::uint64_t) override {
+    ++rounds;
+  }
+  std::uint64_t next() const override {
+    return want;
+  }
   void stopping() override {}
 };
 

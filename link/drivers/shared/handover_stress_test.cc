@@ -27,9 +27,13 @@ struct Head {
 };
 
 /// A hash of producer p and record n, for the bytes of the record.
-std::uint32_t Mix(std::uint32_t p, std::uint32_t n) { return p * 0x9E3779B1U ^ n * 0x85EBCA6BU; }
+std::uint32_t Mix(std::uint32_t p, std::uint32_t n) {
+  return p * 0x9E3779B1U ^ n * 0x85EBCA6BU;
+}
 /// Byte i of record n of producer p: the reader can check every byte without a copy.
-std::uint8_t Byte(std::uint32_t p, std::uint32_t n, std::uint32_t i) { return static_cast<std::uint8_t>(Mix(p, n) >> (i % 24)) ^ static_cast<std::uint8_t>(i); }
+std::uint8_t Byte(std::uint32_t p, std::uint32_t n, std::uint32_t i) {
+  return static_cast<std::uint8_t>(Mix(p, n) >> (i % 24)) ^ static_cast<std::uint8_t>(i);
+}
 
 /// What each producer got: the records accepted and refused.
 struct Result {
@@ -40,20 +44,26 @@ struct Result {
 // One producer: record number n has a body of n % (kMaxBody + 1) bytes; odd numbers go in with put2 (head and body apart), even ones with put (one buffer).
 // A producer with drop = true gives up on a full queue (as an interrupt handler must); the other waits for room, so every record arrives.
 void Produce(tpp_link_handover* q, std::uint32_t p, bool drop, const std::atomic<bool>* go, const std::atomic<bool>* stop, Result* out) {
-  while (!go->load()) std::this_thread::yield();
+  while (!go->load()) {
+    std::this_thread::yield();
+  }
   std::uint32_t rng = 12345U + p;
   for (std::uint32_t n = 0; n < kEach && !stop->load();) {
     const std::uint32_t len = n % (kMaxBody + 1);
     Head h{p, n, len, Mix(p, n)};
     std::uint8_t body[kMaxBody];
-    for (std::uint32_t i = 0; i < len; ++i) body[i] = Byte(p, n, i);
+    for (std::uint32_t i = 0; i < len; ++i) {
+      body[i] = Byte(p, n, i);
+    }
     std::int32_t rc = TPP_LINK_OK;
     if ((n & 1U) != 0) {
       rc = tpp_link_handover_put2(q, &h, sizeof h, len == 0 ? nullptr : body, len);
     } else {
       std::uint8_t whole[sizeof h + kMaxBody];
       std::memcpy(whole, &h, sizeof h);
-      if (len != 0) std::memcpy(whole + sizeof h, body, len);
+      if (len != 0) {
+        std::memcpy(whole + sizeof h, body, len);
+      }
       rc = tpp_link_handover_put(q, whole, static_cast<std::uint32_t>(sizeof h + len));
     }
     if (rc == TPP_LINK_OK) {
@@ -68,7 +78,9 @@ void Produce(tpp_link_handover* q, std::uint32_t p, bool drop, const std::atomic
       std::this_thread::yield();
     }
     rng = rng * 1664525U + 1013904223U;
-    if ((rng >> 24) < 4) std::this_thread::yield();  // about one pause in sixty
+    if ((rng >> 24) < 4) {
+      std::this_thread::yield();  // about one pause in sixty
+    }
   }
 }
 
@@ -85,13 +97,19 @@ void RunStress(bool drop) {
   Result result;
   std::vector<std::thread> threads;
   threads.reserve(kProducers);
-  for (std::uint32_t p = 0; p < kProducers; ++p) threads.emplace_back(Produce, &q, p, drop, &go, &stop, &result);
+  for (std::uint32_t p = 0; p < kProducers; ++p) {
+    threads.emplace_back(Produce, &q, p, drop, &go, &stop, &result);
+  }
   std::int64_t last[kProducers];
-  for (std::int64_t& l : last) l = -1;
+  for (std::int64_t& l : last) {
+    l = -1;
+  }
   std::uint32_t got[kProducers] = {};
   std::atomic<bool> producers_done{false};
   std::thread joiner([&] {
-    for (std::thread& t : threads) t.join();
+    for (std::thread& t : threads) {
+      t.join();
+    }
     producers_done = true;
   });
   go = true;
@@ -102,7 +120,9 @@ void RunStress(bool drop) {
       const bool finished = producers_done.load();  // read before the get: a record put before the producers ended is in the queue by then
       ASSERT_EQ(tpp_link_handover_get(&q, buf, sizeof buf, &len), TPP_LINK_OK);
       if (len == 0) {
-        if (finished) break;
+        if (finished) {
+          break;
+        }
         std::this_thread::yield();
         continue;
       }
@@ -114,7 +134,9 @@ void RunStress(bool drop) {
       ASSERT_EQ(h.check, Mix(h.producer, h.number));
       ASSERT_GT(static_cast<std::int64_t>(h.number), last[h.producer]);  // in the producer's order, and never twice
       last[h.producer] = h.number;
-      for (std::uint32_t i = 0; i < h.body_len; ++i) ASSERT_EQ(buf[sizeof h + i], Byte(h.producer, h.number, i));
+      for (std::uint32_t i = 0; i < h.body_len; ++i) {
+        ASSERT_EQ(buf[sizeof h + i], Byte(h.producer, h.number, i));
+      }
       ++got[h.producer];
     }
   }();
@@ -123,7 +145,9 @@ void RunStress(bool drop) {
   for (std::uint32_t p = 0; p < kProducers; ++p) {
     EXPECT_EQ(got[p], result.accepted[p]) << "producer " << p;  // what was accepted arrived: nothing lost
     EXPECT_EQ(result.accepted[p] + result.refused[p], kEach) << "producer " << p;
-    if (!drop) EXPECT_EQ(got[p], kEach) << "producer " << p;
+    if (!drop) {
+      EXPECT_EQ(got[p], kEach) << "producer " << p;
+    }
   }
 #if TPP_LINK_LOCKED
   tpp_link_critical_stats s = {};
@@ -135,8 +159,12 @@ void RunStress(bool drop) {
 #endif
 }
 
-TEST(HandoverStress, EightProducersThatWaitLoseNothing) { RunStress(false); }
+TEST(HandoverStress, EightProducersThatWaitLoseNothing) {
+  RunStress(false);
+}
 
-TEST(HandoverStress, EightProducersThatDropOnFullKeepWhatWasAccepted) { RunStress(true); }
+TEST(HandoverStress, EightProducersThatDropOnFullKeepWhatWasAccepted) {
+  RunStress(true);
+}
 
 }  // namespace

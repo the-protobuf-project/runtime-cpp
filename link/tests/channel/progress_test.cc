@@ -11,7 +11,12 @@ namespace tpp_test {
 namespace {
 
 // A message of 7 payload bytes in fragments of 2, 2, 2 and 1 bytes (seq 0, channel 1, id 32).
-static const char* const kFrag[4] = {"1310000007" "20AABB", "13100002CCDD", "13100004EEFF", "13100006" "11"};
+static const char* const kFrag[4] = {
+    "1310000007"
+    "20AABB",
+    "13100002CCDD", "13100004EEFF",
+    "13100006"
+    "11"};
 
 /// The config of a lossy rig with this window.
 RigConfig Lossy(std::uint32_t window) {
@@ -54,7 +59,7 @@ TEST(Progress, WhenBothSidesAreReliableThereAreNoProgressAcks) {
   Rig r(c);
   r.Open();
   (void)r.Rx(kFrag[0]);
-  (void)r.Rx(kFrag[0]);  // even a duplicate
+  (void)r.Rx(kFrag[0]);        // even a duplicate
   (void)r.Rx("13100008CCDD");  // and a gap
   EXPECT_EQ(r.Tx(), "-");
   EXPECT_COUNT(r, drop_stale_seq, 1U);
@@ -126,7 +131,9 @@ TEST(Progress, AGapInABestEffortMessageFreesTheSlotAndNothingIsAcknowledged) {
   ResetApp();
   Rig r(Lossy(1));
   r.Open();
-  (void)r.Rx("1110000007" "20AABB");
+  (void)r.Rx(
+      "1110000007"
+      "20AABB");
   (void)r.Rx("11100004EEFF");  // offset 4, next_offset 2
   EXPECT_COUNT(r, drop_gap, 1U);
   (void)r.Rx("11100002CCDD");  // the slot is gone
@@ -138,7 +145,9 @@ TEST(Progress, ABestEffortMessageIsReassembledWithoutAnyAck) {
   ResetApp();
   Rig r(Lossy(1));
   r.Open();
-  (void)r.Rx("1110000005" "20AABB");
+  (void)r.Rx(
+      "1110000005"
+      "20AABB");
   (void)r.Rx("11100002CCDD");
   (void)r.Rx("11100004EE");
   EXPECT_EQ(r.Tx(), "-");

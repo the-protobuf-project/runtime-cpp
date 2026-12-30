@@ -16,18 +16,22 @@ constexpr std::byte kOne{1};  ///< A value of an application.
 /// Fills the store with values of an application until one is refused; how many went in.
 std::uint32_t Fill(tpp::fw::Store& s) {
   std::uint32_t n = 0;
-  while (n < 100 && s.save(kFirstAppKey + n, {&kOne, 1}).ok()) ++n;
+  while (n < 100 && s.save(kFirstAppKey + n, {&kOne, 1}).ok()) {
+    ++n;
+  }
   EXPECT_EQ(s.last_error(), tpp::link::Status::WouldBlock);
   return n;
 }
 /// A program that starts on the flash as it is.
 struct Device {
   /// Joins the parts.
-  Device() { settings.claim_by(claim); }
-  tpp::fw::Store store;                                                                              ///< The store.
+  Device() {
+    settings.claim_by(claim);
+  }
+  tpp::fw::Store store;                                                                                   ///< The store.
   tpp::fw::Button button{tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};  ///< The button.
-  tpp::fw::Claim claim{store, button};                                                               ///< The claim.
-  Settings settings{store, kRows};                                                                   ///< The settings.
+  tpp::fw::Claim claim{store, button};                                                                    ///< The claim.
+  Settings settings{store, kRows};                                                                        ///< The settings.
 };
 /// Writes the settings and the hold time.
 void WriteBoth(Settings& s) {
@@ -121,10 +125,14 @@ TEST(StoreRoom, TheRuleForNvsLeavesAPageWithRoomForEveryRecordOfTheLibrary) {
     const std::uint32_t usable = pages - 1;  // one stays free
     std::uint32_t available = usable * TPP_IDF_NVS_PAGE;
     std::uint32_t values = 0;
-    for (; tpp_idf_store_room(available, total, TPP_HW_STORE_VALUE_MAX, 0) != 0; available -= kFull) ++values;
+    for (; tpp_idf_store_room(available, total, TPP_HW_STORE_VALUE_MAX, 0) != 0; available -= kFull) {
+      ++values;
+    }
     EXPECT_GE(values, 16u) << pages;
     for (std::uint32_t len = 1; len <= TPP_HW_STORE_VALUE_MAX; ++len) {  // smaller values take what is left
-      while (tpp_idf_store_room(available, total, len, 0) != 0) available -= tpp_idf_store_entries(len);
+      while (tpp_idf_store_room(available, total, len, 0) != 0) {
+        available -= tpp_idf_store_entries(len);
+      }
     }
     const std::uint32_t library = kFull + 2 * tpp_idf_store_entries(10);  // the settings, the owner, the hold time
     EXPECT_GE((available - library) / usable, 2 * kFull) << pages;        // on average, so in at least one page

@@ -76,8 +76,8 @@ void Runner::BuildConfig() {
   cfg_.on_request = &RequestThunk;
   cfg_.on_event = &EventThunk;
   cfg_.nonce = &NonceThunk;
-  cfg_.transport_flags = (k.boundaries ? TPP_LINK_T_BOUNDARIES : 0u) | (k.integrity ? TPP_LINK_T_INTEGRITY : 0u) |
-                         (k.ordered ? TPP_LINK_T_ORDERED : 0u) | (k.reliable ? TPP_LINK_T_RELIABLE : 0u);
+  cfg_.transport_flags = (k.boundaries ? TPP_LINK_T_BOUNDARIES : 0u) | (k.integrity ? TPP_LINK_T_INTEGRITY : 0u) | (k.ordered ? TPP_LINK_T_ORDERED : 0u) |
+                         (k.reliable ? TPP_LINK_T_RELIABLE : 0u);
   cfg_.max_packet = k.max_packet;
   cfg_.mtu = k.mtu;
   cfg_.channels = k.channels;
@@ -144,14 +144,22 @@ bool Runner::Run(Failure* failure) {
 /// Runs one step: a checking step reads the core, any other step first needs an empty record.
 void Runner::Exec(const Step& s) {
   switch (s.op) {
-    case Op::kEphemeral: case Op::kSendCounter:
+    case Op::kEphemeral:
+    case Op::kSendCounter:
       DoSecurity(s);  // they only set something for the next call that needs it: nothing enters the core
       return;
     case Op::kClock:
       DoClock(s);  // not a doing step: it enters nothing, so the record is not checked here but before the next step that does something
       return;
-    case Op::kGotMessage: case Op::kGotRequest: case Op::kGotResult: case Op::kGotEvent: case Op::kGotItem: case Op::kGotRitem:
-    case Op::kState: case Op::kCount: case Op::kDeadline:
+    case Op::kGotMessage:
+    case Op::kGotRequest:
+    case Op::kGotResult:
+    case Op::kGotEvent:
+    case Op::kGotItem:
+    case Op::kGotRitem:
+    case Op::kState:
+    case Op::kCount:
+    case Op::kDeadline:
       Check(s);
       return;
     default:

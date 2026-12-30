@@ -17,8 +17,7 @@ namespace {
 constexpr tpp::fw::Wire kWire{"led", 5, tpp::fw::Role::Output, tpp::fw::Active::Low, 1, false};  ///< An LED that is lit by the low level.
 
 /// Runs the C owner's blink on the LED: on after one period, off after two, still after a cancel.
-template <class L>
-void Blinks() {
+template <class L> void Blinks() {
   sim::reset();
   Runner runner;
   L led{kWire};
@@ -45,9 +44,13 @@ void Blinks() {
   EXPECT_EQ(o.alarms, 2u);
 }
 
-TEST(AppC, CCodeBlinksAPlainLed) { Blinks<tpp::fw::Led>(); }
+TEST(AppC, CCodeBlinksAPlainLed) {
+  Blinks<tpp::fw::Led>();
+}
 
-TEST(AppC, TheSameCCodeBlinksAnRgbLed) { Blinks<tpp::fw::RgbLed>(); }
+TEST(AppC, TheSameCCodeBlinksAnRgbLed) {
+  Blinks<tpp::fw::RgbLed>();
+}
 
 TEST(AppC, AColourReachesAnRgbLedAndAPlainLedSaysItHasNone) {
   sim::reset();
@@ -96,7 +99,9 @@ TEST(AppC, AnAlarmOnceRunsOnceAndAFullTableSaysSo) {
   runner.run_due(2000);
   EXPECT_EQ(runs, 1u);
   std::int32_t rc = TPP_LINK_OK;
-  for (int i = 0; i < 64 && rc == TPP_LINK_OK; ++i) rc = tpp_fw_runner_once(r, 9999, count, &runs, nullptr);
+  for (int i = 0; i < 64 && rc == TPP_LINK_OK; ++i) {
+    rc = tpp_fw_runner_once(r, 9999, count, &runs, nullptr);
+  }
   EXPECT_EQ(rc, TPP_LINK_E_WOULD_BLOCK);
 }
 

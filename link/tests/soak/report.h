@@ -42,16 +42,18 @@ struct Report {
 
 /// Prints the header of the table.
 inline void PrintHeader() {
-  std::printf("| seed | profile | mtu | msgs | OK | UNAVAIL | EXHAUSTED | DEADLINE | other | calls ok/all | BE dlv/sent | copies | lost R/C/P/S | retx | BUSY | BE no-slot | v-time s | wall ms | result |\n");
+  std::printf(
+      "| seed | profile | mtu | msgs | OK | UNAVAIL | EXHAUSTED | DEADLINE | other | calls ok/all | BE dlv/sent | copies | lost R/C/P/S | retx | BUSY | BE "
+      "no-slot | v-time s | wall ms | result |\n");
   std::printf("|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---|\n");
 }
 
 /// Prints one row.
 inline void PrintRow(const Report& r) {
   std::printf("| %llu | %s | %u | %u | %u | %u | %u | %u | %u | %u/%u | %u/%u | %u | %u/%u/%u/%u | %u | %u | %u | %.1f | %.0f | %s |\n",
-              static_cast<unsigned long long>(r.seed), r.profile, r.mtu, r.started, r.t.ok, r.t.unavailable, r.t.exhausted, r.t.deadline,
-              r.t.other, r.t.replies, r.t.calls, r.t.be_delivered, r.t.be_sent, r.t.be_copies, r.lost[1], r.lost[2], r.lost[3], r.lost[5],
-              r.retransmits, r.busy, r.no_slot, static_cast<double>(r.vtime_ms) / 1000.0, r.wall_ms, r.ok ? "pass" : "FAIL");
+              static_cast<unsigned long long>(r.seed), r.profile, r.mtu, r.started, r.t.ok, r.t.unavailable, r.t.exhausted, r.t.deadline, r.t.other,
+              r.t.replies, r.t.calls, r.t.be_delivered, r.t.be_sent, r.t.be_copies, r.lost[1], r.lost[2], r.lost[3], r.lost[5], r.retransmits, r.busy,
+              r.no_slot, static_cast<double>(r.vtime_ms) / 1000.0, r.wall_ms, r.ok ? "pass" : "FAIL");
 }
 
 }  // namespace tpp_soak

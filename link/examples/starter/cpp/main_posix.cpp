@@ -23,19 +23,23 @@ constexpr int kExitUsage = 2;              ///< Exit code: usage.
 constexpr int kExitPort = 4;               ///< Exit code: the port is taken.
 
 constinit tpp::link::Storage<starter::kLimits> g_storage;  ///< The memory of the link: yours, and constant-initialised.
-tpp::link::Connection g_conn;                               ///< The link, once it is open.
-std::optional<starter::Device> g_device;                    ///< The device, made when the link is.
-starter::Ramp g_ramp;                                       ///< The temperature source.
-volatile std::sig_atomic_t g_stop = 0;                      ///< Set by the signal handlers.
+tpp::link::Connection g_conn;                              ///< The link, once it is open.
+std::optional<starter::Device> g_device;                   ///< The device, made when the link is.
+starter::Ramp g_ramp;                                      ///< The temperature source.
+volatile std::sig_atomic_t g_stop = 0;                     ///< Set by the signal handlers.
 
 /// SIGINT and SIGTERM: leave the loop.
-extern "C" void OnSignal(int) { g_stop = 1; }
+extern "C" void OnSignal(int) {
+  g_stop = 1;
+}
 
 /// A port or a number of seconds from a word of the command line: 1 to 65535.
 bool PortOf(const char* word, std::uint32_t& port) {
   char* end = nullptr;
   const unsigned long v = std::strtoul(word, &end, 10);
-  if (end == word || *end != '\0' || v < 1ul || v > kMaxPort) return false;
+  if (end == word || *end != '\0' || v < 1ul || v > kMaxPort) {
+    return false;
+  }
   port = static_cast<std::uint32_t>(v);
   return true;
 }
@@ -44,10 +48,15 @@ bool PortOf(const char* word, std::uint32_t& port) {
 int OpenLink(std::uint32_t local, std::uint32_t remote) {
   char address[32];
   std::snprintf(address, sizeof address, "127.0.0.1:%u", static_cast<unsigned>(remote));
-  const auto made = tpp::link::udp::Connect(g_storage, address, starter::kConfig,
-                                            tpp::link::udp::Options{.bind_address = "127.0.0.1", .bind_port = static_cast<std::uint16_t>(local), .mtu = starter::kUnit});
-  if (made.status() == tpp::link::Status::Io) return kExitPort;
-  if (!made || !starter::WatchEvents(made.value())) return 1;
+  const auto made =
+      tpp::link::udp::Connect(g_storage, address, starter::kConfig,
+                              tpp::link::udp::Options{.bind_address = "127.0.0.1", .bind_port = static_cast<std::uint16_t>(local), .mtu = starter::kUnit});
+  if (made.status() == tpp::link::Status::Io) {
+    return kExitPort;
+  }
+  if (!made || !starter::WatchEvents(made.value())) {
+    return 1;
+  }
   g_conn = made.value();
   g_device.emplace(made.value(), starter::Device::Hooks{.user = &g_ramp, .temperature = starter::Ramp::Read, .note = starter::ReportNote});
   return g_device->Start(tpp_os_now_ms()) ? 0 : 1;

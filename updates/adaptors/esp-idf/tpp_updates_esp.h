@@ -30,13 +30,13 @@ extern "C" {
 
 /** The state of the adaptor, in the caller's storage; it must outlive the tables that point to it. One per device. */
 typedef struct tpp_updates_esp {
-    const esp_partition_t *target;  /**< the partition that receives the image: esp_ota_get_next_update_partition(NULL) */
-    nvs_handle_t nvs;               /**< the NVS namespace of the journal, the history and the manifest */
-    esp_ota_handle_t handle;        /**< the handle of the open esp_ota_begin or esp_ota_resume, valid while open is 1 */
-    uint32_t written;               /**< bytes of the image that were given to esp_ota_write, counted from the start of the image */
-    uint32_t newest[2];             /**< the sequence number of the newest cell of the journal and of the history, 0 when empty */
-    uint8_t open;                   /**< 1 while a write handle is open */
-    uint8_t scanned[2];             /**< 1 once newest[] was read from NVS */
+    const esp_partition_t *target; /**< the partition that receives the image: esp_ota_get_next_update_partition(NULL) */
+    nvs_handle_t nvs;              /**< the NVS namespace of the journal, the history and the manifest */
+    esp_ota_handle_t handle;       /**< the handle of the open esp_ota_begin or esp_ota_resume, valid while open is 1 */
+    uint32_t written;              /**< bytes of the image that were given to esp_ota_write, counted from the start of the image */
+    uint32_t newest[2];            /**< the sequence number of the newest cell of the journal and of the history, 0 when empty */
+    uint8_t open;                  /**< 1 while a write handle is open */
+    uint8_t scanned[2];            /**< 1 once newest[] was read from NVS */
 } tpp_updates_esp;
 
 /** Opens the adaptor: finds the target partition and opens the NVS namespace nvs_namespace (nvs_flash_init is the application's). @param e the adaptor @param nvs_namespace the NVS namespace @return OK, NOT_FOUND (no second app partition) or IO */

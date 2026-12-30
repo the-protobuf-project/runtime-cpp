@@ -25,8 +25,18 @@ static StaticTask_t g_task;
 
 /* The configuration of both links: raw payloads, two names. mtu is the largest unit that a transport may state. */
 static tpp_link_config make_config(uint32_t mtu) {
-    tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .max_packet = 244, .mtu = mtu, .channels = 3, .max_message = 64, .rx_slots = 1, .tx_slots = 1,
-                           .max_calls = 2, .names_count = 2, .names_digest = 0x7E31u, .codecs = g_codecs, .codecs_len = 1};
+    tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config),
+                           .max_packet = 244,
+                           .mtu = mtu,
+                           .channels = 3,
+                           .max_message = 64,
+                           .rx_slots = 1,
+                           .tx_slots = 1,
+                           .max_calls = 2,
+                           .names_count = 2,
+                           .names_digest = 0x7E31u,
+                           .codecs = g_codecs,
+                           .codecs_len = 1};
     return cfg;
 }
 

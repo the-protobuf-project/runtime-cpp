@@ -11,7 +11,9 @@ namespace fv = fwtest::v1;
 
 namespace {
 /// Presses (the button is to ground) or releases the button.
-void Press(bool down) { ASSERT_TRUE(sim::set_input(fv::kButtonPin, down ? 0 : 1)); }
+void Press(bool down) {
+  ASSERT_TRUE(sim::set_input(fv::kButtonPin, down ? 0 : 1));
+}
 /// A claimed device with the button up.
 std::unique_ptr<tpp_fw_test::ClaimRig> Claimed() {
   sim::reset();

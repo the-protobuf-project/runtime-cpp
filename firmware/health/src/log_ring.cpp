@@ -8,17 +8,25 @@
 namespace tpp::fw {
 
 void LogRing::put(const LogEntry& entry) {
-  if (entry.level > level_ || level_ == LogLevel::Off) return;
+  if (entry.level > level_ || level_ == LogLevel::Off) {
+    return;
+  }
   last_ = last_ == kLastSequence ? 1 : last_ + 1;
   lines_[head_] = entry;
   lines_[head_].sequence = last_;
   head_ = (head_ + 1) % kLines;
-  if (count_ < kLines) ++count_;
-  if (kept_ != nullptr) kept_->keep(entry);
+  if (count_ < kLines) {
+    ++count_;
+  }
+  if (kept_ != nullptr) {
+    kept_->keep(entry);
+  }
 }
 
 const LogEntry* LogRing::after(std::uint32_t sequence) const {
-  if (count_ == 0) return nullptr;
+  if (count_ == 0) {
+    return nullptr;
+  }
   std::uint32_t newer = count_;  // how many lines are newer than the given one
   if (sequence >= 1 && sequence <= kLastSequence) {
     // The numbers go round from kLastSequence to 1, so the distance does too: a number above the newest is a long way back.
@@ -29,12 +37,18 @@ const LogEntry* LogRing::after(std::uint32_t sequence) const {
 }
 
 std::size_t LogRing::Print(const LogEntry& entry, std::span<char> out) {
-  if (out.empty()) return 0;
+  if (out.empty()) {
+    return 0;
+  }
   std::size_t n = 0;
   const auto say = [&](char c) {
-    if (n + 1 < out.size()) out[n++] = c;
+    if (n + 1 < out.size()) {
+      out[n++] = c;
+    }
   };
-  for (const char* p = entry.text; *p != '\0'; ++p) say(*p);
+  for (const char* p = entry.text; *p != '\0'; ++p) {
+    say(*p);
+  }
   if (entry.has_value) {
     say(' ');
     char digits[10];  // of a number of 32 bits, last digit first
@@ -44,8 +58,12 @@ std::size_t LogRing::Print(const LogEntry& entry, std::span<char> out) {
       digits[k++] = static_cast<char>('0' + v % 10u);
       v /= 10u;
     } while (v != 0);
-    if (entry.value < 0) say('-');
-    while (k > 0) say(digits[--k]);
+    if (entry.value < 0) {
+      say('-');
+    }
+    while (k > 0) {
+      say(digits[--k]);
+    }
   }
   out[n] = '\0';
   return n;

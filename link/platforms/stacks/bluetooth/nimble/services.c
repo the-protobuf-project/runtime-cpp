@@ -9,10 +9,10 @@
  * are added; the second is what ble_gatts.c turns into BLE_ATT_F_WRITE_ENC on the CCCD that it creates for the Notify characteristic, so that a subscription needs
  * an encrypted link. (The CCCD stays readable on a link that is not encrypted: NimBLE has no flag for that, and a read subscribes to nothing.)
  */
-#define NO_RSP BLE_GATT_CHR_F_WRITE_NO_RSP          ///< Write Without Response
-#define NOTIFY BLE_GATT_CHR_F_NOTIFY                ///< Notify
-#define WRITE_ENC BLE_GATT_CHR_F_WRITE_ENC          ///< a write needs an encrypted link
-#define NOTIFY_ENC BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC   ///< a subscription needs an encrypted link (on the CCCD)
+#define NO_RSP BLE_GATT_CHR_F_WRITE_NO_RSP             ///< Write Without Response
+#define NOTIFY BLE_GATT_CHR_F_NOTIFY                   ///< Notify
+#define WRITE_ENC BLE_GATT_CHR_F_WRITE_ENC             ///< a write needs an encrypted link
+#define NOTIFY_ENC BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC  ///< a subscription needs an encrypted link (on the CCCD)
 
 static const ble_uuid128_t kService = BLE_UUID128_INIT(TPP_BT_UUID_SERVICE_LE);         ///< the UUID of Link's service
 static const ble_uuid128_t kToDevice = BLE_UUID128_INIT(TPP_BT_UUID_TO_DEVICE_LE);      ///< the UUID of "to device"

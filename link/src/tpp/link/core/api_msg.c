@@ -31,8 +31,7 @@ int32_t tpp_link_publish(tpp_link *l, const tpp_link_publish_args *a, uint64_t n
     if (rc != TPP_LINK_OK) {
         return rc;
     }
-    if ((a->flags & ~TPP_LINK_PUB_ACK) != 0u || (a->payload == NULL && a->payload_len > 0u) ||
-        app_channel(l, a->channel) != TPP_LINK_OK) {
+    if ((a->flags & ~TPP_LINK_PUB_ACK) != 0u || (a->payload == NULL && a->payload_len > 0u) || app_channel(l, a->channel) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     return tpp_link_msg_publish(l, a);
@@ -54,8 +53,8 @@ int32_t tpp_link_call(tpp_link *l, const tpp_link_call_args *a, uint32_t *call_i
     if (rc != TPP_LINK_OK) {
         return rc;
     }
-    if ((a->payload == NULL && a->payload_len > 0u) || app_channel(l, a->channel) != TPP_LINK_OK ||
-        a->deadline_ms < 1u || a->deadline_ms > (uint32_t)TPP_LINK_MAX_DEADLINE_MS) {
+    if ((a->payload == NULL && a->payload_len > 0u) || app_channel(l, a->channel) != TPP_LINK_OK || a->deadline_ms < 1u ||
+        a->deadline_ms > (uint32_t)TPP_LINK_MAX_DEADLINE_MS) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     return tpp_link_caller_start(l, a, call_id);

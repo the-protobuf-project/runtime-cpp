@@ -70,19 +70,27 @@ class MsgRig {
     init_rc_ = tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_);
   }
   /// Releases the link.
-  ~MsgRig() { (void)tpp_link_deinit(link_); }
+  ~MsgRig() {
+    (void)tpp_link_deinit(link_);
+  }
   /// Not copyable.
   MsgRig(const MsgRig&) = delete;
   /// Not assignable.
   MsgRig& operator=(const MsgRig&) = delete;
   /// The link.
-  tpp_link* l() { return link_; }
+  tpp_link* l() {
+    return link_;
+  }
   /// True when the link was initialised.
-  bool ok() const { return init_rc_ == TPP_LINK_OK; }
+  bool ok() const {
+    return init_rc_ == TPP_LINK_OK;
+  }
   /// Gives the link a unit written as hex.
   std::int32_t Rx(const std::string& hex) {
     Bytes b;
-    for (std::size_t i = 0; i + 1 < hex.size(); i += 2) b.push_back(static_cast<std::uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
+    for (std::size_t i = 0; i + 1 < hex.size(); i += 2) {
+      b.push_back(static_cast<std::uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
+    }
     return tpp_link_receive(l(), b.data(), static_cast<std::uint32_t>(b.size()), now);
   }
   /// The next unit as hex, "-" when nothing is to be sent now.
@@ -91,7 +99,9 @@ class MsgRig {
     std::uint32_t n = 0;
     EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()), &n, now), TPP_LINK_OK);
     std::string s;
-    for (std::uint32_t i = 0; i < n; ++i) s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
+    for (std::uint32_t i = 0; i < n; ++i) {
+      s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
+    }
     return n == 0 ? "-" : s;
   }
   /// Moves the clock to t and runs the timers that are due.
@@ -100,7 +110,7 @@ class MsgRig {
     (void)tpp_link_tick(l(), now);
   }
   /// One counter.
-  std::uint32_t Count(std::uint32_t tpp_link_counters::*field) {
+  std::uint32_t Count(std::uint32_t tpp_link_counters::* field) {
     tpp_link_counters c = {};
     c.struct_size = sizeof(c);
     c.abi_version = TPP_LINK_ABI_VERSION;
@@ -142,7 +152,9 @@ class MsgRig {
   /// How many log entries start with prefix.
   std::uint32_t Logged(const std::string& prefix) const {
     std::uint32_t n = 0;
-    for (const std::string& s : log) n += s.rfind(prefix, 0) == 0 ? 1U : 0U;
+    for (const std::string& s : log) {
+      n += s.rfind(prefix, 0) == 0 ? 1U : 0U;
+    }
     return n;
   }
   /// The clock in milliseconds.
@@ -160,7 +172,9 @@ class MsgRig {
 
  private:
   /// The nonce source.
-  static std::uint32_t Nonce(void*) { return 0; }
+  static std::uint32_t Nonce(void*) {
+    return 0;
+  }
   /// Logs an event.
   static void OnEvent(void* u, const tpp_link_event* e) {
     static_cast<MsgRig*>(u)->log.push_back("event " + std::to_string(e->code) + " " + std::to_string(e->arg));
@@ -169,14 +183,18 @@ class MsgRig {
   static void OnResult(void* u, const tpp_link_result* r) {
     MsgRig* rig = static_cast<MsgRig*>(u);
     rig->log.push_back("result " + std::to_string(r->status) + " call " + std::to_string(r->call_id));
-    if (rig->in_result) rig->in_result(*rig);
+    if (rig->in_result) {
+      rig->in_result(*rig);
+    }
   }
   /// Records a message and returns handler_result.
   static std::int32_t OnMessage(void* u, const tpp_link_message* m) {
     MsgRig* r = static_cast<MsgRig*>(u);
     r->got.push_back({m->channel, m->id, m->acknowledged, Bytes(m->payload, m->payload + m->payload_len)});
     r->log.push_back("message " + std::to_string(m->id));
-    if (r->in_handler) r->in_handler(*r);
+    if (r->in_handler) {
+      r->in_handler(*r);
+    }
     return r->handler_result;
   }
 

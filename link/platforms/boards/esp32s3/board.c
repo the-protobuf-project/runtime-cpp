@@ -95,12 +95,12 @@ const tpp_board_uart tpp_board_uarts[] = {
 
 const uint32_t tpp_board_uart_count = 0u
 #if CONFIG_TPP_LINK_UART0
-    + 1u
+                                      + 1u
 #endif
 #if CONFIG_TPP_LINK_UART1
-    + 1u
+                                      + 1u
 #endif
 #if CONFIG_TPP_LINK_UART2
-    + 1u
+                                      + 1u
 #endif
     ;

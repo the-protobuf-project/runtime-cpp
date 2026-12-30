@@ -30,7 +30,9 @@ static int32_t on_report_uptime(void *user, const device_link_call_ctx *cx, cons
     (void)user;
     (void)req;
     rep.uptime = from_ms(now - device_run_started());
-    if (device_link_reply_report_uptime(cx, 0, &rep, now) != TPP_LINK_OK) return TPP_LINK_E_BUSY;
+    if (device_link_reply_report_uptime(cx, 0, &rep, now) != TPP_LINK_OK) {
+        return TPP_LINK_E_BUSY;
+    }
     g_uptime_calls++;
     printf("device: acme.thermo.v1.Device.ReportUptime served\n");
     return TPP_LINK_OK;
@@ -45,15 +47,23 @@ static int32_t attach(tpp_link_hub *hub) {
 /** The session is open: takes both services over the link and serves ReportUptime. */
 static int32_t use(tpp_link *link) {
     int32_t rc = thermo_dev_use(&g_thermo, link);
-    if (rc == TPP_LINK_OK) rc = device_link_use(&g_device, link, &g_device_codecs);
-    if (rc == TPP_LINK_OK) rc = device_link_serve_report_uptime(&g_device, on_report_uptime, NULL);
+    if (rc == TPP_LINK_OK) {
+        rc = device_link_use(&g_device, link, &g_device_codecs);
+    }
+    if (rc == TPP_LINK_OK) {
+        rc = device_link_serve_report_uptime(&g_device, on_report_uptime, NULL);
+    }
     /* A second serve of one id is refused (INVALID_ARGUMENT) and keeps the first handler. */
-    if (rc == TPP_LINK_OK && device_link_serve_report_uptime(&g_device, on_report_uptime, NULL) == TPP_LINK_OK) rc = TPP_LINK_E_BAD_STATE;
+    if (rc == TPP_LINK_OK && device_link_serve_report_uptime(&g_device, on_report_uptime, NULL) == TPP_LINK_OK) {
+        rc = TPP_LINK_E_BAD_STATE;
+    }
     return rc;
 }
 
 /** One tick of the device: the thermometer publishes when it is due. */
-static void tick(uint64_t now) { thermo_dev_tick(&g_thermo, now); }
+static void tick(uint64_t now) {
+    thermo_dev_tick(&g_thermo, now);
+}
 
 /** Prints what the device served, for the cross test to compare. */
 static void summary(void) {

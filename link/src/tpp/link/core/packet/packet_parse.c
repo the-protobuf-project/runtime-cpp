@@ -16,8 +16,7 @@ static int32_t drop(tpp_link_pkt *o, uint32_t reason) {
 }
 
 /** Reads a packet-level varint (1..3 bytes) at *pos with the range lo..hi; TRUNCATED when cut off, BAD_VARINT otherwise. @param o the packet, for the drop reason @param b the packet bytes @param len the bytes at b @param pos the read position, moved past the varint @param lo the smallest value allowed @param hi the largest value allowed @param value receives the value @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
-static int32_t packet_varint(tpp_link_pkt *o, const uint8_t *b, uint32_t len, uint32_t *pos, uint32_t lo, uint32_t hi,
-                             uint32_t *value) {
+static int32_t packet_varint(tpp_link_pkt *o, const uint8_t *b, uint32_t len, uint32_t *pos, uint32_t lo, uint32_t hi, uint32_t *value) {
     uint32_t used = 0;
     int r = tpp_link_wire_varint(&b[*pos], len - *pos, 3u, value, &used);
     if (r == TPP_LINK_VG_OK && (*value < lo || *value > hi)) {
@@ -114,13 +113,13 @@ int32_t tpp_link_pkt_parse(const uint8_t *buf, uint32_t len, tpp_link_pkt *out) 
     out->type = (uint8_t)((buf[0] >> 4) & 3u);
     out->flags = (uint8_t)(buf[0] & 15u);
     switch (out->type) {
-    case TPP_LINK_PT_HELLO:
-        return parse_hello(buf, len, out);
-    case TPP_LINK_PT_DATA:
-        return parse_data(buf, len, out);
-    case TPP_LINK_PT_ACK:
-        return parse_ack(buf, len, out);
-    default:
-        return drop(out, TPP_LINK_C_BAD_TYPE);
+        case TPP_LINK_PT_HELLO:
+            return parse_hello(buf, len, out);
+        case TPP_LINK_PT_DATA:
+            return parse_data(buf, len, out);
+        case TPP_LINK_PT_ACK:
+            return parse_ack(buf, len, out);
+        default:
+            return drop(out, TPP_LINK_C_BAD_TYPE);
     }
 }

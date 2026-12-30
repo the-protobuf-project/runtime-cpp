@@ -63,7 +63,8 @@ void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a) 
 
 /** The counters that count a dropped unit: BAD_FORMAT to PROTOCOL (spec.md section 3.6), and with security PLAIN, NO_KEYS, REPLAY and AUTH. @param id the counter id @return 1 when it counts a dropped unit, else 0 */
 static int is_drop(uint32_t id) {
-    return (id >= (uint32_t)TPP_LINK_C_BAD_FORMAT && id <= (uint32_t)TPP_LINK_C_PROTOCOL) || (id >= (uint32_t)TPP_LINK_C_PLAIN && id <= (uint32_t)TPP_LINK_C_AUTH);
+    return (id >= (uint32_t)TPP_LINK_C_BAD_FORMAT && id <= (uint32_t)TPP_LINK_C_PROTOCOL) ||
+           (id >= (uint32_t)TPP_LINK_C_PLAIN && id <= (uint32_t)TPP_LINK_C_AUTH);
 }
 
 void tpp_link_cnt_inc(tpp_link *l, uint32_t id) {

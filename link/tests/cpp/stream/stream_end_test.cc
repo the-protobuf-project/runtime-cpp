@@ -15,7 +15,9 @@ Rpc Wanted(Cause c) {
 /// True when the right to answer that the handler kept says that the call is over: send, finish, fail and reply return NotFound (NotOpen after a close or down).
 bool AnswersAreOver(Log& g, bool session_open) {
   const auto over = [session_open](Status s) { return s == Status::NotFound || (!session_open && s == Status::NotOpen); };
-  if (g.sr) return over(g.sr->send(Interval{1})) && over(g.sr->finish()) && over(g.sr->fail(Rpc::Internal));
+  if (g.sr) {
+    return over(g.sr->send(Interval{1})) && over(g.sr->finish()) && over(g.sr->fail(Rpc::Internal));
+  }
   return g.rp.has_value() && over(g.rp->ok(Interval{1})) && over(g.rp->fail(Rpc::Internal));
 }
 
@@ -43,10 +45,16 @@ void CheckEnded(int shape, Cause cause) {
   EXPECT_EQ(g.ended.size(), 1U);
 }
 
-#define TPP_ENDED_TESTS(Cause_)                                                              \
-  TEST(StreamEnded, ASum##Cause_) { CheckEnded(0, Cause::Cause_); }                           \
-  TEST(StreamEnded, ACount##Cause_) { CheckEnded(1, Cause::Cause_); }                         \
-  TEST(StreamEnded, AnEcho##Cause_) { CheckEnded(2, Cause::Cause_); }
+#define TPP_ENDED_TESTS(Cause_)       \
+  TEST(StreamEnded, ASum##Cause_) {   \
+    CheckEnded(0, Cause::Cause_);     \
+  }                                   \
+  TEST(StreamEnded, ACount##Cause_) { \
+    CheckEnded(1, Cause::Cause_);     \
+  }                                   \
+  TEST(StreamEnded, AnEcho##Cause_) { \
+    CheckEnded(2, Cause::Cause_);     \
+  }
 TPP_ENDED_TESTS(Cancelled)
 TPP_ENDED_TESTS(Deadline)
 TPP_ENDED_TESTS(Lost)
@@ -62,11 +70,17 @@ void CheckNotEndedAfterAnswer(int shape, Mode mode, bool answer_in_flight) {
   g.mode = mode;
   ASSERT_TRUE(p.Open());
   ASSERT_TRUE(ServeShape(p, shape, g));
-  if (answer_in_flight && shape != 0) p.pa.budget = 0;  // the callee's units are refused: its answer is accepted and stays queued
+  if (answer_in_flight && shape != 0) {
+    p.pa.budget = 0;  // the callee's units are refused: its answer is accepted and stays queued
+  }
   ASSERT_TRUE(BeginShape(p, shape, k, 300));
   p.Settle();
-  if (answer_in_flight) p.pa.budget = 0;
-  if (shape == 0) EXPECT_ST(k.rc.value().end(p.now), Ok);  // the handler of a sum answers at the end
+  if (answer_in_flight) {
+    p.pa.budget = 0;
+  }
+  if (shape == 0) {
+    EXPECT_ST(k.rc.value().end(p.now), Ok);  // the handler of a sum answers at the end
+  }
   p.Settle();
   EXPECT_TRUE(g.answered);
   if (!answer_in_flight) {
@@ -82,10 +96,16 @@ void CheckNotEndedAfterAnswer(int shape, Mode mode, bool answer_in_flight) {
   EXPECT_TRUE(g.ended.empty());
 }
 
-#define TPP_ANSWERED_TESTS(Name, mode_, flight_)                                                         \
-  TEST(StreamEnded, NoneAfter##Name##OfASum) { CheckNotEndedAfterAnswer(0, Mode::mode_, flight_); }       \
-  TEST(StreamEnded, NoneAfter##Name##OfACount) { CheckNotEndedAfterAnswer(1, Mode::mode_, flight_); }     \
-  TEST(StreamEnded, NoneAfter##Name##OfAnEcho) { CheckNotEndedAfterAnswer(2, Mode::mode_, flight_); }
+#define TPP_ANSWERED_TESTS(Name, mode_, flight_)       \
+  TEST(StreamEnded, NoneAfter##Name##OfASum) {         \
+    CheckNotEndedAfterAnswer(0, Mode::mode_, flight_); \
+  }                                                    \
+  TEST(StreamEnded, NoneAfter##Name##OfACount) {       \
+    CheckNotEndedAfterAnswer(1, Mode::mode_, flight_); \
+  }                                                    \
+  TEST(StreamEnded, NoneAfter##Name##OfAnEcho) {       \
+    CheckNotEndedAfterAnswer(2, Mode::mode_, flight_); \
+  }
 TPP_ANSWERED_TESTS(AFinish, Finish, false)
 TPP_ANSWERED_TESTS(AFail, Fail, false)
 TPP_ANSWERED_TESTS(AFinishInFlight, Finish, true)

@@ -43,7 +43,9 @@ std::int32_t Send(const tpp_link_transport_ops& o, const Bytes& u) {
 std::int32_t Wait(const tpp_link_transport_ops& o, Guarded& g, std::uint32_t& len) {
   for (int i = 0; i < 2000; i++) {
     std::int32_t rc = o.receive(o.user, g.data(), static_cast<std::uint32_t>(g.size()), &len);
-    if (rc != TPP_LINK_OK || len != 0) return rc;
+    if (rc != TPP_LINK_OK || len != 0) {
+      return rc;
+    }
     usleep(1000);
   }
   return TPP_LINK_OK;
@@ -71,7 +73,9 @@ TEST(Udp, UnitsKeepTheirBordersBothWays) {
   const Duo d;
   Guarded g(1400);
   const std::size_t lens[] = {4, 20, 333, 1400, 5};
-  for (std::uint32_t i = 0; i < 5; i++) ASSERT_EQ(Send(d.oa, MakeUnit(i, lens[i])), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 5; i++) {
+    ASSERT_EQ(Send(d.oa, MakeUnit(i, lens[i])), TPP_LINK_OK);
+  }
   for (std::uint32_t i = 0; i < 5; i++) {  // loopback keeps the order in practice; borders must hold either way
     std::uint32_t len = 0;
     ASSERT_EQ(Wait(d.ob, g, len), TPP_LINK_OK);
@@ -127,7 +131,7 @@ TEST(Udp, OnlyThePeerIsHeard) {
   ASSERT_EQ(tpp_host_udp_connect(&c, "127.0.0.1", tpp_host_udp_port(&d.a)), TPP_LINK_OK);
   tpp_link_transport_ops oc = {};
   ASSERT_EQ(tpp_host_udp_ops(&c, &oc), TPP_LINK_OK);
-  ASSERT_EQ(Send(oc, MakeUnit(66, 30)), TPP_LINK_OK);  // a stranger writes to a
+  ASSERT_EQ(Send(oc, MakeUnit(66, 30)), TPP_LINK_OK);   // a stranger writes to a
   ASSERT_EQ(Send(d.ob, MakeUnit(1, 30)), TPP_LINK_OK);  // the peer writes to a
   Guarded g(1400);
   std::uint32_t len = 0;

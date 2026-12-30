@@ -22,7 +22,9 @@
 static struct tpp_emq_event *slot(struct tpp_emq *e) {
     struct tpp_emq_event *s = NULL;
     xSemaphoreTake(e->lock, portMAX_DELAY);
-    if (e->count < TPP_EMQ_EVENTS) s = &e->ring[(e->head + e->count) % TPP_EMQ_EVENTS];
+    if (e->count < TPP_EMQ_EVENTS) {
+        s = &e->ring[(e->head + e->count) % TPP_EMQ_EVENTS];
+    }
     xSemaphoreGive(e->lock);
     return s;
 }
@@ -40,42 +42,54 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     esp_mqtt_event_handle_t ev = (esp_mqtt_event_handle_t)data;
     struct tpp_emq_event *s = slot(e);
     (void)base;
-    if (s == NULL) return;
+    if (s == NULL) {
+        return;
+    }
     memset(&s->ev, 0, sizeof s->ev);
     switch ((esp_mqtt_event_id_t)id) {
-    case MQTT_EVENT_CONNECTED: /* the CONNACK was a success; the properties are in ev->property (MQTT 5), from memory */
-        s->ev.kind = TPP_MQTT_EV_CONNACK;
-        if (ev->property != NULL) {
-            s->ev.connack.present = TPP_MQTT_HAS_RECEIVE_MAX | TPP_MQTT_HAS_MAX_PACKET | TPP_MQTT_HAS_MAX_QOS | TPP_MQTT_HAS_WILDCARD;
-            s->ev.connack.receive_max = ev->property->receive_maximum, s->ev.connack.max_packet = ev->property->max_packet_size;
-            s->ev.connack.max_qos = ev->property->max_qos, s->ev.connack.wildcard = ev->property->wildcard_subscribe_available;
-            if (ev->property->max_packet_size == 0u) s->ev.connack.present &= ~TPP_MQTT_HAS_MAX_PACKET;
-        }
-        break;
-    case MQTT_EVENT_SUBSCRIBED:
-        s->ev.kind = TPP_MQTT_EV_SUBACK, s->ev.reason = ev->data_len > 0 ? (uint8_t)ev->data[0] : 0x80u; /* the reason codes of a SUBACK are in data (from memory) */
-        break;
-    case MQTT_EVENT_PUBLISHED:
-        s->ev.kind = TPP_MQTT_EV_PUBACK, s->ev.id = (uint32_t)ev->msg_id; /* the reason code of a PUBACK is not given: 0 */
-        break;
-    case MQTT_EVENT_DATA:
-        if (ev->total_data_len > TPP_EMQ_UNIT_MAX || ev->topic_len > TPP_EMQ_TOPIC_MAX) {
-            if (ev->current_data_offset != 0) return; /* the first piece said LOST already */
-            s->ev.kind = TPP_MQTT_EV_LOST, s->ev.reason = 0x95u;
+        case MQTT_EVENT_CONNECTED: /* the CONNACK was a success; the properties are in ev->property (MQTT 5), from memory */
+            s->ev.kind = TPP_MQTT_EV_CONNACK;
+            if (ev->property != NULL) {
+                s->ev.connack.present = TPP_MQTT_HAS_RECEIVE_MAX | TPP_MQTT_HAS_MAX_PACKET | TPP_MQTT_HAS_MAX_QOS | TPP_MQTT_HAS_WILDCARD;
+                s->ev.connack.receive_max = ev->property->receive_maximum, s->ev.connack.max_packet = ev->property->max_packet_size;
+                s->ev.connack.max_qos = ev->property->max_qos, s->ev.connack.wildcard = ev->property->wildcard_subscribe_available;
+                if (ev->property->max_packet_size == 0u) {
+                    s->ev.connack.present &= ~TPP_MQTT_HAS_MAX_PACKET;
+                }
+            }
             break;
-        }
-        if (ev->current_data_offset == 0 && ev->topic_len > 0) memcpy(s->topic, ev->topic, (size_t)ev->topic_len);
-        memcpy(s->payload + ev->current_data_offset, ev->data, (size_t)ev->data_len);
-        if (ev->current_data_offset + ev->data_len < ev->total_data_len) return; /* more pieces: the same slot is filled again */
-        s->ev.kind = TPP_MQTT_EV_MESSAGE, s->ev.id = ev->qos == 1 ? (uint32_t)ev->msg_id : 0u;
-        s->ev.topic = s->topic, s->ev.topic_len = (uint32_t)ev->topic_len, s->ev.payload = s->payload, s->ev.payload_len = (uint32_t)ev->total_data_len;
-        break;
-    case MQTT_EVENT_DISCONNECTED:
-    case MQTT_EVENT_ERROR:
-        s->ev.kind = TPP_MQTT_EV_LOST, s->ev.reason = ev->error_handle != NULL ? ev->error_handle->connect_return_code : 0u; /* the DISCONNECT reason of the broker: not given (from memory) */
-        break;
-    default:
-        return;
+        case MQTT_EVENT_SUBSCRIBED:
+            s->ev.kind = TPP_MQTT_EV_SUBACK,
+            s->ev.reason = ev->data_len > 0 ? (uint8_t)ev->data[0] : 0x80u; /* the reason codes of a SUBACK are in data (from memory) */
+            break;
+        case MQTT_EVENT_PUBLISHED:
+            s->ev.kind = TPP_MQTT_EV_PUBACK, s->ev.id = (uint32_t)ev->msg_id; /* the reason code of a PUBACK is not given: 0 */
+            break;
+        case MQTT_EVENT_DATA:
+            if (ev->total_data_len > TPP_EMQ_UNIT_MAX || ev->topic_len > TPP_EMQ_TOPIC_MAX) {
+                if (ev->current_data_offset != 0) {
+                    return; /* the first piece said LOST already */
+                }
+                s->ev.kind = TPP_MQTT_EV_LOST, s->ev.reason = 0x95u;
+                break;
+            }
+            if (ev->current_data_offset == 0 && ev->topic_len > 0) {
+                memcpy(s->topic, ev->topic, (size_t)ev->topic_len);
+            }
+            memcpy(s->payload + ev->current_data_offset, ev->data, (size_t)ev->data_len);
+            if (ev->current_data_offset + ev->data_len < ev->total_data_len) {
+                return; /* more pieces: the same slot is filled again */
+            }
+            s->ev.kind = TPP_MQTT_EV_MESSAGE, s->ev.id = ev->qos == 1 ? (uint32_t)ev->msg_id : 0u;
+            s->ev.topic = s->topic, s->ev.topic_len = (uint32_t)ev->topic_len, s->ev.payload = s->payload, s->ev.payload_len = (uint32_t)ev->total_data_len;
+            break;
+        case MQTT_EVENT_DISCONNECTED:
+        case MQTT_EVENT_ERROR:
+            s->ev.kind = TPP_MQTT_EV_LOST, s->ev.reason = ev->error_handle != NULL ? ev->error_handle->connect_return_code
+                                                                                   : 0u; /* the DISCONNECT reason of the broker: not given (from memory) */
+            break;
+        default:
+            return;
     }
     commit(e);
 }
@@ -85,7 +99,9 @@ static int32_t e_connect(void *u, const tpp_mqtt_params *p) {
     struct tpp_emq *e = (struct tpp_emq *)u;
     esp_mqtt_client_config_t cfg = {0};
     esp_mqtt5_connection_property_config_t prop = {0};
-    if (e->client != NULL || p->broker == NULL || snprintf(e->uri, sizeof e->uri, "mqtt://%s", p->broker) >= (int)sizeof e->uri) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (e->client != NULL || p->broker == NULL || snprintf(e->uri, sizeof e->uri, "mqtt://%s", p->broker) >= (int)sizeof e->uri) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
     snprintf(e->client_id, sizeof e->client_id, "%s", p->client_id);
     cfg.broker.address.uri = e->uri;
     cfg.credentials.client_id = e->client_id;
@@ -97,7 +113,9 @@ static int32_t e_connect(void *u, const tpp_mqtt_params *p) {
     cfg.network.disable_auto_reconnect = true; /* the binding reconnects, with a fresh client */
     e->count = e->head = 0u;
     e->client = esp_mqtt_client_init(&cfg);
-    if (e->client == NULL) return TPP_LINK_E_IO;
+    if (e->client == NULL) {
+        return TPP_LINK_E_IO;
+    }
     prop.session_expiry_interval = 0, prop.receive_maximum = (uint16_t)p->receive_max, prop.topic_alias_maximum = 0;
     esp_mqtt5_client_set_connect_property(e->client, &prop);
     esp_mqtt_client_register_event(e->client, MQTT_EVENT_ANY, on_event, e);
@@ -114,8 +132,12 @@ static int32_t e_subscribe(void *u, const uint8_t *filter, uint32_t len) {
     struct tpp_emq *e = (struct tpp_emq *)u;
     char topic[TPP_EMQ_TOPIC_MAX + 1];
     esp_mqtt5_subscribe_property_config_t sub = {0};
-    if (e->client == NULL) return TPP_LINK_E_BAD_STATE;
-    if (len > TPP_EMQ_TOPIC_MAX) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (e->client == NULL) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    if (len > TPP_EMQ_TOPIC_MAX) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
     memcpy(topic, filter, len), topic[len] = '\0';
     sub.no_local_flag = true, sub.retain_as_published_flag = false, sub.retain_handle = 2; /* No Local 1, Retain As Published 0, Retain Handling 2 */
     esp_mqtt5_client_set_subscribe_property(e->client, &sub);
@@ -127,11 +149,18 @@ static int32_t e_publish(void *u, const uint8_t *topic, uint32_t tn, const uint8
     struct tpp_emq *e = (struct tpp_emq *)u;
     char t[TPP_EMQ_TOPIC_MAX + 1];
     int msg;
-    if (e->client == NULL) return TPP_LINK_E_BAD_STATE;
-    if (tn > TPP_EMQ_TOPIC_MAX) return TPP_LINK_E_TOO_LARGE;
+    if (e->client == NULL) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    if (tn > TPP_EMQ_TOPIC_MAX) {
+        return TPP_LINK_E_TOO_LARGE;
+    }
     memcpy(t, topic, tn), t[tn] = '\0';
-    msg = esp_mqtt_client_enqueue(e->client, t, (const char *)payload, (int)pn, 1, 0, true); /* QoS 1, RETAIN 0, store: the outbox keeps it until the PUBACK (see 2 above) */
-    if (msg < 0) return TPP_LINK_E_WOULD_BLOCK;
+    msg = esp_mqtt_client_enqueue(e->client, t, (const char *)payload, (int)pn, 1, 0,
+                                  true); /* QoS 1, RETAIN 0, store: the outbox keeps it until the PUBACK (see 2 above) */
+    if (msg < 0) {
+        return TPP_LINK_E_WOULD_BLOCK;
+    }
     *id = (uint32_t)msg;
     return TPP_LINK_OK;
 }
@@ -154,7 +183,9 @@ static int32_t e_next(void *u, tpp_mqtt_event *event) {
         e->head = (e->head + 1u) % TPP_EMQ_EVENTS, e->count--, got = 1;
     }
     xSemaphoreGive(e->lock);
-    if (got == 0) return 0;
+    if (got == 0) {
+        return 0;
+    }
     *event = out.ev;
     if (event->kind == TPP_MQTT_EV_LOST && e->client != NULL) { /* the connection is over: no outbox survives it */
         esp_mqtt_client_destroy(e->client);
@@ -167,17 +198,24 @@ static int32_t e_next(void *u, tpp_mqtt_event *event) {
 static int32_t e_wait(void *u, uint64_t until_ms) {
     const int64_t left = (int64_t)until_ms - (esp_timer_get_time() / 1000);
     (void)u;
-    vTaskDelay(until_ms == UINT64_MAX || left > 20 ? pdMS_TO_TICKS(20) : left < 1 ? 0 : pdMS_TO_TICKS((uint32_t)left)); /* polls: the events come from another task */
+    vTaskDelay(until_ms == UINT64_MAX || left > 20 ? pdMS_TO_TICKS(20)
+               : left < 1                          ? 0
+                                                   : pdMS_TO_TICKS((uint32_t)left)); /* polls: the events come from another task */
     return TPP_LINK_OK;
 }
 
 /** Port wake: not supported; the 20 ms poll of e_wait stands in for it. @param u the client (unused) @return TPP_LINK_E_UNSUPPORTED */
-static int32_t e_wake(void *u) { (void)u; return TPP_LINK_E_UNSUPPORTED; }
+static int32_t e_wake(void *u) {
+    (void)u;
+    return TPP_LINK_E_UNSUPPORTED;
+}
 
 /** Port close: destroys the client and drops the events that were not taken. @param u the client */
 static void e_close(void *u) {
     struct tpp_emq *e = (struct tpp_emq *)u;
-    if (e->client != NULL) esp_mqtt_client_destroy(e->client);
+    if (e->client != NULL) {
+        esp_mqtt_client_destroy(e->client);
+    }
     e->client = NULL, e->count = e->head = 0u;
 }
 
@@ -188,7 +226,10 @@ static void e_disconnect(void *u, uint32_t reason) {
 }
 
 /** Port clock: milliseconds since the chip started. @param u the client (unused) @return the milliseconds */
-static uint64_t e_now(void *u) { (void)u; return (uint64_t)(esp_timer_get_time() / 1000); }
+static uint64_t e_now(void *u) {
+    (void)u;
+    return (uint64_t)(esp_timer_get_time() / 1000);
+}
 
 void tpp_emq_ops(struct tpp_emq *e, tpp_mqtt_ops *ops) {
     memset(e, 0, sizeof *e);

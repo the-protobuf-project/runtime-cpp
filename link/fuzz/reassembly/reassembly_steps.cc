@@ -31,7 +31,9 @@ void Script::Raw(Reader& r, bool wrapped) {
   const unsigned chunk = r.U8();
   const bool plain = h_->params.binding == Binding::kPlainReliable || h_->params.binding == Binding::kPlainLossy;
   const bool hello = !bytes.empty() && (bytes[0] & 0xF0u) == 0;  // may be a HELLO with a nonce of its own
-  if (hello || (!wrapped && !plain)) h_->uncertain = true;
+  if (hello || (!wrapped && !plain)) {
+    h_->uncertain = true;
+  }
   if (wrapped) {
     h_->Send(bytes, chunk, Context(), false);
   } else {
@@ -42,27 +44,42 @@ void Script::Raw(Reader& r, bool wrapped) {
 /// Plays one step of the input; the time it moved the clock.
 std::uint64_t Script::Step(Reader& r) {
   const unsigned op = r.U8();
-  if ((op & 0x80u) != 0 && h_->State() != TPP_LINK_STATE_OPEN) Handshake();
+  if ((op & 0x80u) != 0 && h_->State() != TPP_LINK_STATE_OPEN) {
+    Handshake();
+  }
   std::uint64_t dt = 0;
   switch (op & 15u) {
-    case 4: Ack(r); break;
-    case 5: Raw(r, true); break;
-    case 6: Raw(r, false); break;
+    case 4:
+      Ack(r);
+      break;
+    case 5:
+      Raw(r, true);
+      break;
+    case 6:
+      Raw(r, false);
+      break;
     case 7:
     case 8:
       dt = kClock[r.U8() & 15u];
       h_->Advance(dt);
       break;
-    case 9: h_->PollOne(); break;
+    case 9:
+      h_->PollOne();
+      break;
     case 10:
     case 11: {
       const unsigned sel = r.U8(), size = r.U8(), id = r.U8();
       h_->Publish(sel & 7u, (sel >> 3) & 1u, kIds[id & 7u], kSizes[size & 15u]);
       break;
     }
-    case 12: Hello(r.U8() & 3u); break;
-    case 13: break;
-    default: Data(r); break;
+    case 12:
+      Hello(r.U8() & 3u);
+      break;
+    case 13:
+      break;
+    default:
+      Data(r);
+      break;
   }
   return dt;
 }

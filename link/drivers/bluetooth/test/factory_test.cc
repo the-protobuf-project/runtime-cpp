@@ -87,10 +87,12 @@ TEST_F(Factory, AConfigMtuAboveTheLargestUnitIsUnsupported) {
 }
 
 TEST_F(Factory, OptionsAreChecked) {
-  const struct { bttest::Setup c; std::int32_t rc; } cases[] = {
-      {{.max_unit = 19}, TPP_LINK_E_UNSUPPORTED}, {{.max_unit = 515}, TPP_LINK_E_UNSUPPORTED}, {{.slots = 3}, TPP_LINK_E_INVALID_ARGUMENT},
-      {{.slots = 65}, TPP_LINK_E_INVALID_ARGUMENT}, {{.slots = 1}, TPP_LINK_E_INVALID_ARGUMENT}, {{.max_unit = 514, .slots = 64}, TPP_LINK_OK},
-      {{.max_unit = 20, .slots = 2}, TPP_LINK_OK}};
+  const struct {
+    bttest::Setup c;
+    std::int32_t rc;
+  } cases[] = {{{.max_unit = 19}, TPP_LINK_E_UNSUPPORTED},   {{.max_unit = 515}, TPP_LINK_E_UNSUPPORTED}, {{.slots = 3}, TPP_LINK_E_INVALID_ARGUMENT},
+               {{.slots = 65}, TPP_LINK_E_INVALID_ARGUMENT}, {{.slots = 1}, TPP_LINK_E_INVALID_ARGUMENT}, {{.max_unit = 514, .slots = 64}, TPP_LINK_OK},
+               {{.max_unit = 20, .slots = 2}, TPP_LINK_OK}};
   for (const auto& c : cases) {
     fake.Reset();
     Rig r(c.c);

@@ -24,7 +24,9 @@ struct Seen {
 struct Hooks {
   Seen* s;  ///< The record.
   /// Records an end of a call.
-  void operator()(const Outcome<Interval>& o) const { s->outcomes.push_back(o); }
+  void operator()(const Outcome<Interval>& o) const {
+    s->outcomes.push_back(o);
+  }
 };
 
 }  // namespace tpp_test

@@ -38,16 +38,22 @@ class UdpRig {
     std::snprintf(to_b_, sizeof to_b_, "127.0.0.1:%u", static_cast<unsigned>(port_b_));
   }
   /** True when two ports were found. */
-  bool ok() const { return ok_; }
+  bool ok() const {
+    return ok_;
+  }
   /** The factory line of end A. */
-  Result<Connection> MakeA(Store& s, const Config& c) { return udp::Connect(s, to_b_, c, udp::Options{.bind_port = port_a_}); }
+  Result<Connection> MakeA(Store& s, const Config& c) {
+    return udp::Connect(s, to_b_, c, udp::Options{.bind_port = port_a_});
+  }
   /** The factory line of end B. */
-  Result<Connection> MakeB(Store& s, const Config& c) { return udp::Connect(s, to_a_, c, udp::Options{.bind_port = port_b_}); }
+  Result<Connection> MakeB(Store& s, const Config& c) {
+    return udp::Connect(s, to_a_, c, udp::Options{.bind_port = port_b_});
+  }
 
  private:
-  bool ok_ = false;                      ///< Both ports were found.
+  bool ok_ = false;                        ///< Both ports were found.
   std::uint16_t port_a_ = 0, port_b_ = 0;  ///< The local ports of A and B.
-  char to_a_[32] = {}, to_b_[32] = {};   ///< The addresses that reach A and B.
+  char to_a_[32] = {}, to_b_[32] = {};     ///< The addresses that reach A and B.
 };
 
 /** A pty: end A borrows the master side the rig holds (Use), end B opens the device by its path (Connect). */
@@ -59,40 +65,60 @@ class SerialRig {
     ok_ = tpp_host_pty_open_master(&master_, &c, path_, sizeof path_) == TPP_LINK_OK;
   }
   /** Closes the master side. */
-  ~SerialRig() { tpp_host_pty_close(&master_); }
+  ~SerialRig() {
+    tpp_host_pty_close(&master_);
+  }
   /** Not copyable. */
   SerialRig(const SerialRig&) = delete;
   /** Not assignable. */
   SerialRig& operator=(const SerialRig&) = delete;
   /** True when the pty was opened. */
-  bool ok() const { return ok_; }
+  bool ok() const {
+    return ok_;
+  }
   /** The factory line of end A. */
-  Result<Connection> MakeA(Store& s, const Config& c) { return serial::Use(s, master_.fd, c); }
+  Result<Connection> MakeA(Store& s, const Config& c) {
+    return serial::Use(s, master_.fd, c);
+  }
   /** The factory line of end B. */
-  Result<Connection> MakeB(Store& s, const Config& c) { return serial::Connect(s, path_, c); }
+  Result<Connection> MakeB(Store& s, const Config& c) {
+    return serial::Connect(s, path_, c);
+  }
   /** The path of the slave device. */
-  const char* path() const { return path_; }
+  const char* path() const {
+    return path_;
+  }
   /** The master descriptor, which the rig owns. */
-  int master_fd() const { return master_.fd; }
+  int master_fd() const {
+    return master_.fd;
+  }
 
  private:
-  bool ok_ = false;         ///< The pty was opened.
-  tpp_host_pty master_ = {};  ///< The master side.
+  bool ok_ = false;            ///< The pty was opened.
+  tpp_host_pty master_ = {};   ///< The master side.
   std::uint8_t tx_[512] = {};  ///< Its buffer for bytes accepted and not yet written.
-  char path_[128] = {};     ///< The slave device.
+  char path_[128] = {};        ///< The slave device.
 };
 
 /** A wire of two ends: end A is taken over (Connect), end B is borrowed (Use). */
 class MemoryRig {
  public:
   /** True when the wire was set up. */
-  bool ok() const { return wire_.status().ok(); }
+  bool ok() const {
+    return wire_.status().ok();
+  }
   /** The factory line of end A. */
-  Result<Connection> MakeA(Store& s, const Config& c) { return memory::Connect(s, wire_.a(), c); }
+  Result<Connection> MakeA(Store& s, const Config& c) {
+    return memory::Connect(s, wire_.a(), c);
+  }
   /** The factory line of end B. */
-  Result<Connection> MakeB(Store& s, const Config& c) { return memory::Use(s, wire_.b(), c); }
+  Result<Connection> MakeB(Store& s, const Config& c) {
+    return memory::Use(s, wire_.b(), c);
+  }
   /** The wire. */
-  memory::Wire<244>& wire() { return wire_; }
+  memory::Wire<244>& wire() {
+    return wire_;
+  }
 
  private:
   memory::Wire<244> wire_;  ///< The wire.

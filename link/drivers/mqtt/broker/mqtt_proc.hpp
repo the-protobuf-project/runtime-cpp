@@ -44,11 +44,15 @@ inline int FreePort() {
 class Broker {
  public:
   /// The path in TPP_MQTT_BROKER, or an empty string when it is not set.
-  static std::string Path() { return std::getenv("TPP_MQTT_BROKER") != nullptr ? std::getenv("TPP_MQTT_BROKER") : ""; }
+  static std::string Path() {
+    return std::getenv("TPP_MQTT_BROKER") != nullptr ? std::getenv("TPP_MQTT_BROKER") : "";
+  }
   /// Starts the broker on port with the flags; true when it listens.
   bool Start(int port, const std::vector<std::string>& flags = {}) {
     int p[2];
-    if (pipe(p) != 0) return false;
+    if (pipe(p) != 0) {
+      return false;
+    }
     pid_ = fork();
     if (pid_ == 0) {
       dup2(p[1], 1);
@@ -56,7 +60,9 @@ class Broker {
       std::vector<std::string> args = {Path(), "-addr", "127.0.0.1:" + std::to_string(port)};
       args.insert(args.end(), flags.begin(), flags.end());
       std::vector<char*> argv;
-      for (auto& a : args) argv.push_back(a.data());
+      for (auto& a : args) {
+        argv.push_back(a.data());
+      }
       argv.push_back(nullptr);
       execv(argv[0], argv.data());
       _exit(127);
@@ -67,7 +73,9 @@ class Broker {
     while (line.find("LISTENING") == std::string::npos && poll(&pf, 1, 5000) == 1) {
       char c[64];
       const ssize_t n = read(p[0], c, sizeof c);
-      if (n <= 0) break;
+      if (n <= 0) {
+        break;
+      }
       line.append(c, static_cast<size_t>(n));
     }
     close(p[0]);
@@ -82,7 +90,9 @@ class Broker {
     }
   }
   /// Stops the child when the object goes.
-  ~Broker() { Kill(); }
+  ~Broker() {
+    Kill();
+  }
 
  private:
   /// The process, or -1.

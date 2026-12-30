@@ -24,22 +24,29 @@ TEST(ServiceMembers, EveryMemberWorksAgainstItsDirectionToo) {
   EXPECT_EQ(heard, -7);
 
   // ConfigureReporting: the host serves, the device calls.
-  EXPECT_TRUE(host_thermo.ConfigureReporting().Serve([](const ConfigureReportingRequest& q, Reply<ConfigureReportingResponse> reply) -> Status {
-    return reply.ok(ConfigureReportingResponse{.interval = from_ms(millis(q.interval) + 1)}) ? Status::Ok : Status::Busy;
-  }).ok());
+  EXPECT_TRUE(host_thermo.ConfigureReporting()
+                  .Serve([](const ConfigureReportingRequest& q, Reply<ConfigureReportingResponse> reply) -> Status {
+                    return reply.ok(ConfigureReportingResponse{.interval = from_ms(millis(q.interval) + 1)}) ? Status::Ok : Status::Busy;
+                  })
+                  .ok());
   std::uint64_t interval = 0;
-  const auto configure = dev_thermo.ConfigureReporting().Call(ConfigureReportingRequest{.interval = from_ms(500)},
+  const auto configure = dev_thermo.ConfigureReporting().Call(
+      ConfigureReportingRequest{.interval = from_ms(500)},
       [&interval](const Outcome<ConfigureReportingResponse>& o) { interval = o.ok() ? millis(o.value.interval) : 1; }, r.now);
   ASSERT_TRUE(configure);
   EXPECT_TRUE(r.RunUntil([&interval] { return interval != 0; }));
   EXPECT_EQ(interval, 501U);
 
   // ReportUptime of the second service: the host serves, the device calls.
-  EXPECT_TRUE(r.host.device().ReportUptime().Serve([](const ReportUptimeRequest&, Reply<ReportUptimeResponse> reply) -> Status {
-    return reply.ok(ReportUptimeResponse{.uptime = from_ms(42)}) ? Status::Ok : Status::Busy;
-  }).ok());
+  EXPECT_TRUE(r.host.device()
+                  .ReportUptime()
+                  .Serve([](const ReportUptimeRequest&, Reply<ReportUptimeResponse> reply) -> Status {
+                    return reply.ok(ReportUptimeResponse{.uptime = from_ms(42)}) ? Status::Ok : Status::Busy;
+                  })
+                  .ok());
   std::uint64_t uptime = 0;
-  const auto asked = r.device.device().ReportUptime().Call(ReportUptimeRequest{}, [&uptime](const Outcome<ReportUptimeResponse>& o) { uptime = o.ok() ? millis(o.value.uptime) : 1; }, r.now);
+  const auto asked = r.device.device().ReportUptime().Call(
+      ReportUptimeRequest{}, [&uptime](const Outcome<ReportUptimeResponse>& o) { uptime = o.ok() ? millis(o.value.uptime) : 1; }, r.now);
   ASSERT_TRUE(asked);
   EXPECT_TRUE(r.RunUntil([&uptime] { return uptime != 0; }));
   EXPECT_EQ(uptime, 42U);
@@ -48,18 +55,31 @@ TEST(ServiceMembers, EveryMemberWorksAgainstItsDirectionToo) {
   TPP_SKIP_WITHOUT_STREAMING();
   std::optional<StreamReply<ReplayReadingsResponse>> out;
   std::uint32_t sent = 0;
-  EXPECT_TRUE(host_thermo.ReplayReadings().Serve([&out](Incoming<ReplayReadingsRequest>& in, StreamReply<ReplayReadingsResponse> reply) -> Status {
-    if (in.step == Step::Start) out = reply;
-    return Status::Ok;
-  }).ok());
+  EXPECT_TRUE(host_thermo.ReplayReadings()
+                  .Serve([&out](Incoming<ReplayReadingsRequest>& in, StreamReply<ReplayReadingsResponse> reply) -> Status {
+                    if (in.step == Step::Start) {
+                      out = reply;
+                    }
+                    return Status::Ok;
+                  })
+                  .ok());
   std::vector<std::int32_t> items;
   Rpc end = Rpc::Unknown;
-  const auto replay = dev_thermo.ReplayReadings().Call(ReplayReadingsRequest{.count = 3},
-      [&items](Incoming<ReplayReadingsResponse>& in) -> Status { items.push_back(in.value->reading.centi_celsius); return Status::Ok; }, [&end](Rpc s) { end = s; }, r.now);
+  const auto replay = dev_thermo.ReplayReadings().Call(
+      ReplayReadingsRequest{.count = 3},
+      [&items](Incoming<ReplayReadingsResponse>& in) -> Status {
+        items.push_back(in.value->reading.centi_celsius);
+        return Status::Ok;
+      },
+      [&end](Rpc s) { end = s; }, r.now);
   ASSERT_TRUE(replay);
   EXPECT_TRUE(r.RunUntil([&] {
-    while (out && sent < 3 && out->send(ReplayReadingsResponse{.reading = {.centi_celsius = 100 + static_cast<std::int32_t>(sent)}}).ok()) ++sent;
-    if (out && sent == 3 && out->finish().ok()) out.reset();
+    while (out && sent < 3 && out->send(ReplayReadingsResponse{.reading = {.centi_celsius = 100 + static_cast<std::int32_t>(sent)}}).ok()) {
+      ++sent;
+    }
+    if (out && sent == 3 && out->finish().ok()) {
+      out.reset();
+    }
     return end != Rpc::Unknown;
   }));
   EXPECT_TRUE(end == Rpc::Ok);

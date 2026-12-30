@@ -13,7 +13,9 @@ using can_test::Raw;
 using can_test::RawBus;
 
 /// A unit of n bytes, each byte the number seed.
-std::vector<std::uint8_t> Unit(std::size_t n, std::uint8_t seed) { return std::vector<std::uint8_t>(n, seed); }
+std::vector<std::uint8_t> Unit(std::size_t n, std::uint8_t seed) {
+  return std::vector<std::uint8_t>(n, seed);
+}
 
 /// Two raw nodes on a bus: a sends, b is the receiver with the hand-over h and no Link that takes its units.
 struct Pair {
@@ -31,7 +33,9 @@ struct Pair {
   std::vector<std::vector<std::uint8_t>> Held() {
     std::vector<std::vector<std::uint8_t>> v;
     std::vector<std::uint8_t> u;
-    while (b.Take(&u)) v.push_back(u);
+    while (b.Take(&u)) {
+      v.push_back(u);
+    }
     return v;
   }
   RawBus rig;
@@ -64,7 +68,9 @@ TEST(CanHandOver, DefaultIsOne) {
 TEST(CanHandOver, HoldsHUnitsAndRefusesTheNext) {
   for (std::uint32_t h : {2u, 3u, 64u}) {
     Pair p(h);
-    for (std::uint32_t i = 0; i < h; i++) p.Send(i % 2 == 0 ? 5 : 30, static_cast<std::uint8_t>(i));
+    for (std::uint32_t i = 0; i < h; i++) {
+      p.Send(i % 2 == 0 ? 5 : 30, static_cast<std::uint8_t>(i));
+    }
     EXPECT_EQ(p.b.ctr().rx_full, 0u) << "H " << h;
     p.Send(5, 100);  // an SF with H waiting
     EXPECT_EQ(p.b.ctr().rx_full, 1u) << "H " << h;
@@ -73,7 +79,9 @@ TEST(CanHandOver, HoldsHUnitsAndRefusesTheNext) {
     EXPECT_EQ(p.a.ctr().fc_abort, 1u) << "H " << h;
     const auto held = p.Held();
     ASSERT_EQ(held.size(), h) << "H " << h;
-    for (std::uint32_t i = 0; i < h; i++) EXPECT_EQ(held[i], Unit(i % 2 == 0 ? 5 : 30, static_cast<std::uint8_t>(i))) << "H " << h << " unit " << i << ": the order is lost";
+    for (std::uint32_t i = 0; i < h; i++) {
+      EXPECT_EQ(held[i], Unit(i % 2 == 0 ? 5 : 30, static_cast<std::uint8_t>(i))) << "H " << h << " unit " << i << ": the order is lost";
+    }
     EXPECT_TRUE(p.b.Canary()) << "H " << h;
     p.Send(30, 102);  // room again
     EXPECT_EQ(p.Held().size(), 1u);

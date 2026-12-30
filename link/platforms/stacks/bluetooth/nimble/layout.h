@@ -18,13 +18,13 @@ extern "C" {
 
 /** The values of NimBLE's BLE_HS_E* codes that tpp_nimble_notified and tpp_nimble_terminated tell apart (host/ble_hs.h; the port static-asserts them). */
 enum {
-    TPP_NIMBLE_E_EAGAIN = 1,    /**< BLE_HS_EAGAIN */
-    TPP_NIMBLE_E_EALREADY = 2,  /**< BLE_HS_EALREADY */
-    TPP_NIMBLE_E_ENOMEM = 6,    /**< BLE_HS_ENOMEM */
-    TPP_NIMBLE_E_ENOTCONN = 7,  /**< BLE_HS_ENOTCONN */
-    TPP_NIMBLE_E_EBUSY = 15,    /**< BLE_HS_EBUSY */
-    TPP_NIMBLE_E_ENOMEM_EVT = 20,  /**< BLE_HS_ENOMEM_EVT */
-    TPP_NIMBLE_E_ESTALLED = 31  /**< BLE_HS_ESTALLED */
+    TPP_NIMBLE_E_EAGAIN = 1,      /**< BLE_HS_EAGAIN */
+    TPP_NIMBLE_E_EALREADY = 2,    /**< BLE_HS_EALREADY */
+    TPP_NIMBLE_E_ENOMEM = 6,      /**< BLE_HS_ENOMEM */
+    TPP_NIMBLE_E_ENOTCONN = 7,    /**< BLE_HS_ENOTCONN */
+    TPP_NIMBLE_E_EBUSY = 15,      /**< BLE_HS_EBUSY */
+    TPP_NIMBLE_E_ENOMEM_EVT = 20, /**< BLE_HS_ENOMEM_EVT */
+    TPP_NIMBLE_E_ESTALLED = 31    /**< BLE_HS_ESTALLED */
 };
 
 /**

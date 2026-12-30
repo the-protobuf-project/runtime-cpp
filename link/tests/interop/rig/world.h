@@ -52,21 +52,33 @@ class World {
   /// Sends quit to both peers and waits for them.
   void Stop();
   /// The virtual time.
-  std::uint64_t now() const { return now_; }
+  std::uint64_t now() const {
+    return now_;
+  }
   /// True after a peer failed.
-  bool dead() const { return dead_; }
+  bool dead() const {
+    return dead_;
+  }
   /// What went wrong.
-  const std::string& error() const { return error_; }
+  const std::string& error() const {
+    return error_;
+  }
   /// Every event line of both peers so far.
-  const std::vector<Seen>& log() const { return log_; }
+  const std::vector<Seen>& log() const {
+    return log_;
+  }
   /// True while the side's session is open (between its OPEN and its LOST).
-  bool open(int s) const { return open_[s]; }
+  bool open(int s) const {
+    return open_[s];
+  }
   /// Sessions opened and lost, by side.
   std::uint32_t opened[2] = {}, lost[2] = {};
   /// What the two bad links did, both directions together.
   tpp_host_bad_counters Bad() const;
   /// The unit size of the run.
-  std::uint32_t unit() const { return unit_; }
+  std::uint32_t unit() const {
+    return unit_;
+  }
 
  private:
   /// One side: its process, the bad link of its sending direction, and what it holds.

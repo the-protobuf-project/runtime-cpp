@@ -70,7 +70,7 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
 /// @return TPP_LINK_OK, INVALID_ARGUMENT for a channel or an index out of range, or WOULD_BLOCK (not counted) while the position is taken
 static /* a build without streaming has only the CANCEL, which queue_cancel below passes: the kind folds away */
 #endif
-int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t call_index) {
+    int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t call_index) {
     tpp_link_channel *c;
     if (channel == 0u || channel >= l->kept.channels || call_index >= (uint32_t)l->kept.max_calls) {
         return TPP_LINK_E_INVALID_ARGUMENT;

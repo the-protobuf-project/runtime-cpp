@@ -27,7 +27,13 @@ static const tpp_link_codec k_configure = TPP_LINK_NANOPB_CODEC(acme_thermo_v1_C
 static const tpp_link_codec k_inner_small = TPP_LINK_NANOPB_CODEC(tpp_adapter_test_Inner, 3u);
 
 static int failures;
-#define CHECK(cond) do { if (!(cond)) { printf("FAILED line %d: %s\n", __LINE__, #cond); failures++; } } while (0)
+#define CHECK(cond)                                          \
+    do {                                                     \
+        if (!(cond)) {                                       \
+            printf("FAILED line %d: %s\n", __LINE__, #cond); \
+            failures++;                                      \
+        }                                                    \
+    } while (0)
 
 /** A round trip through the adapter and through nanopb alone: the bytes are equal, and equal to what protoc writes. */
 static void test_round_trip(void) {
@@ -67,25 +73,39 @@ static void test_bound(void) {
     tpp_adapter_test_Inner in = tpp_adapter_test_Inner_init_zero;
     uint8_t out[32];
     uint32_t n = 99;
-    r.count = 60; memset(out, 0xa5, sizeof out);
+    r.count = 60;
+    memset(out, 0xa5, sizeof out);
     CHECK(k_replay.encode(&r, out, sizeof out, &n) == TPP_LINK_OK && n == 2 && out[0] == 0x08 && out[1] == 60);
     r.count = 1000000; /* three bytes of varint: 4 with the tag, above the bound 2 */
     memset(out, 0xa5, sizeof out);
     CHECK(k_replay.encode(&r, out, sizeof out, &n) == TPP_LINK_E_BUFFER_TOO_SMALL && n == 0);
-    for (unsigned i = REPLAY_REQUEST_MAX_SIZE; i < sizeof out; i++) CHECK(out[i] == 0xa5);
-    in.delta = 1000; in.on = true; memset(out, 0xa5, sizeof out); /* 5 bytes against the bound 3 */
+    for (unsigned i = REPLAY_REQUEST_MAX_SIZE; i < sizeof out; i++) {
+        CHECK(out[i] == 0xa5);
+    }
+    in.delta = 1000;
+    in.on = true;
+    memset(out, 0xa5, sizeof out); /* 5 bytes against the bound 3 */
     CHECK(k_inner_small.encode(&in, out, sizeof out, &n) == TPP_LINK_E_BUFFER_TOO_SMALL);
-    for (unsigned i = 3; i < sizeof out; i++) CHECK(out[i] == 0xa5);
+    for (unsigned i = 3; i < sizeof out; i++) {
+        CHECK(out[i] == 0xa5);
+    }
     {
         acme_thermo_v1_PublishReadingRequest p = acme_thermo_v1_PublishReadingRequest_init_zero;
         acme_thermo_v1_PublishReadingRequest back = acme_thermo_v1_PublishReadingRequest_init_zero;
-        p.has_reading = true; p.reading.centi_celsius = 2150; p.reading.has_uptime = true; p.reading.uptime.seconds = 5; p.reading.uptime.nanos = 250000000;
+        p.has_reading = true;
+        p.reading.centi_celsius = 2150;
+        p.reading.has_uptime = true;
+        p.reading.uptime.seconds = 5;
+        p.reading.uptime.nanos = 250000000;
         CHECK(k_publish.encode(&p, out, PUBLISH_MAX_SIZE, &n) == TPP_LINK_OK);
         CHECK(k_publish.decode(out, n, &back) == TPP_LINK_OK && back.reading.centi_celsius == 2150 && back.reading.uptime.nanos == 250000000);
     }
     {
-        acme_thermo_v1_ConfigureReportingRequest c = acme_thermo_v1_ConfigureReportingRequest_init_zero, back = acme_thermo_v1_ConfigureReportingRequest_init_zero;
-        c.has_interval = true; c.interval.seconds = 60; c.interval.nanos = 100000000;
+        acme_thermo_v1_ConfigureReportingRequest c = acme_thermo_v1_ConfigureReportingRequest_init_zero,
+                                                 back = acme_thermo_v1_ConfigureReportingRequest_init_zero;
+        c.has_interval = true;
+        c.interval.seconds = 60;
+        c.interval.nanos = 100000000;
         CHECK(k_configure.encode(&c, out, CONFIGURE_MAX_SIZE, &n) == TPP_LINK_OK);
         CHECK(k_configure.decode(out, n, &back) == TPP_LINK_OK && back.interval.seconds == 60 && back.interval.nanos == 100000000);
     }
@@ -93,25 +113,38 @@ static void test_bound(void) {
 
 /** Bad bytes are INVALID_ARGUMENT, the message is zero afterwards and nothing is written past the struct. */
 static void check_bad(const char *what, const uint8_t *bytes, uint32_t n) {
-    struct { tpp_adapter_test_Sample m; uint8_t guard[64]; } box;
+    struct {
+        tpp_adapter_test_Sample m;
+        uint8_t guard[64];
+    } box;
     memset(&box, 0xa5, sizeof box);
-    if (k_sample.decode(bytes, n, &box.m) != TPP_LINK_E_INVALID_ARGUMENT) { printf("FAILED: %s is not INVALID_ARGUMENT\n", what); failures++; }
-    for (unsigned i = 0; i < sizeof box.guard; i++) CHECK(box.guard[i] == 0xa5);
-    for (unsigned i = 0; i < sizeof box.m; i++) CHECK(((const uint8_t *)&box.m)[i] == 0);
+    if (k_sample.decode(bytes, n, &box.m) != TPP_LINK_E_INVALID_ARGUMENT) {
+        printf("FAILED: %s is not INVALID_ARGUMENT\n", what);
+        failures++;
+    }
+    for (unsigned i = 0; i < sizeof box.guard; i++) {
+        CHECK(box.guard[i] == 0xa5);
+    }
+    for (unsigned i = 0; i < sizeof box.m; i++) {
+        CHECK(((const uint8_t *)&box.m)[i] == 0);
+    }
 }
 
 /** Decode of bad input, and of unusual but good input. */
 static void test_decode(void) {
     static const uint8_t cut_varint[] = {0x08, 0x80};
     static const uint8_t past_end[] = {0x2a, 0x05, 'a', 'b'};
-    static const uint8_t long_string[] = {0x2a, 0x14, 'a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a'};
+    static const uint8_t long_string[] = {0x2a, 0x14, 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a'};
     static const uint8_t long_bytes[] = {0x32, 0x09, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     static const uint8_t six_values[] = {0x3a, 0x06, 1, 2, 3, 4, 5, 6};
     static const uint8_t three_items[] = {0x4a, 0x02, 0x08, 0x02, 0x4a, 0x02, 0x08, 0x02, 0x4a, 0x02, 0x08, 0x02};
     static const uint8_t wrong_wire[] = {0x0a, 0x00};
     static const uint8_t cut_nested[] = {0x42, 0x04, 0x08};
     static const uint8_t unknown[] = {0x78, 0x05, 0x08, 0x07};
-    struct { tpp_adapter_test_Sample m; uint8_t guard[16]; } box;
+    struct {
+        tpp_adapter_test_Sample m;
+        uint8_t guard[16];
+    } box;
     check_bad("cut varint", cut_varint, sizeof cut_varint);
     check_bad("length past the end", past_end, sizeof past_end);
     check_bad("string above its array", long_string, sizeof long_string);

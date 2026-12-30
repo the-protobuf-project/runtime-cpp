@@ -14,9 +14,11 @@ TEST(Continuation, ABestEffortContinuationIgnoresItsKindNibble) {
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("1110000005" "20AABB");  // PUBLISH, id 32
-  (void)r.Rx("11110002CCDD");         // the nibble says REQUEST, which needs ACKREQ: no PROTOCOL
-  (void)r.Rx("111F0004EE");           // a reserved nibble: no UNSUPPORTED
+  (void)r.Rx(
+      "1110000005"
+      "20AABB");               // PUBLISH, id 32
+  (void)r.Rx("11110002CCDD");  // the nibble says REQUEST, which needs ACKREQ: no PROTOCOL
+  (void)r.Rx("111F0004EE");    // a reserved nibble: no UNSUPPORTED
   EXPECT_COUNT(r, drop_protocol, 0U);
   EXPECT_COUNT(r, refused_unsupported, 0U);
   ASSERT_EQ(App().delivered.size(), 1U);
@@ -28,7 +30,9 @@ TEST(Continuation, AnAcknowledgedContinuationIgnoresItsKindNibble) {
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("1310000005" "20AABB");
+  (void)r.Rx(
+      "1310000005"
+      "20AABB");
   (void)r.Rx("13160002CCDD");  // kind 6 is reserved
   (void)r.Rx("13130004EE");    // and 3 (CANCEL) is not the message's kind
   EXPECT_COUNT(r, refused_unsupported, 0U);
@@ -40,7 +44,9 @@ TEST(Continuation, ABestEffortFragmentOnChannelZeroIsStillRefusedWhatItsNibbleSa
   ResetApp();
   Rig r;
   r.Establish();
-  (void)r.Rx("1101000202" "AABB");  // a continuation (offset 2) of channel 0, no ACKREQ
+  (void)r.Rx(
+      "1101000202"
+      "AABB");  // a continuation (offset 2) of channel 0, no ACKREQ
   EXPECT_COUNT(r, drop_protocol, 1U);
   EXPECT_COUNT(r, drop_no_slot, 0U);
 }

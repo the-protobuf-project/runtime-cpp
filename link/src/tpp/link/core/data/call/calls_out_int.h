@@ -20,7 +20,9 @@ extern "C" {
 #endif
 
 /** Private state of an entry while a session loss completes the open calls: it keeps the entry taken, so that a callback cannot issue a call. */
-enum { TPP_LINK_CO_FAILED = 5 /**< failed by a session loss, its completion not yet run */ };
+enum {
+    TPP_LINK_CO_FAILED = 5 /**< failed by a session loss, its completion not yet run */
+};
 
 /** Bits of tpp_link_call_out.spare[1]: the REQUEST ended with final ACK OK (the CANCEL may go); the CANCEL was given to the channel; from bit 2 up (with TPP_LINK_TRACE) the retransmissions of the REQUEST. */
 enum {
@@ -40,9 +42,9 @@ void tpp_link_co_free(tpp_link *l, uint32_t index);
 
 /** The completion of a call as it was kept in its entry: taken out of the entry first, so the entry can be freed or reused before the callback runs. */
 typedef struct tpp_link_co_cb {
-    void *user;                        /**< user pointer of the call */
-    tpp_link_result_fn on_result;      /**< on_result of the call, or NULL */
-    uint32_t call_id;                  /**< the call's id */
+    void *user;                   /**< user pointer of the call */
+    tpp_link_result_fn on_result; /**< on_result of the call, or NULL */
+    uint32_t call_id;             /**< the call's id */
 #if TPP_LINK_TRACE
     uint8_t channel; /**< for the DONE event: the channel of the call */
     uint8_t retx;    /**< for the DONE event: the retransmissions of its REQUEST */

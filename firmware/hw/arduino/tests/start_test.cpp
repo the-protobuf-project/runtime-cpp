@@ -18,10 +18,10 @@ namespace {
 
 esp_partition_t s_part;
 bool s_has_partition, s_erased, s_ready;
-int s_first, s_later;       // what NVS answers to the first start of the store and to each later one
-int s_value, s_writes;      // what a read answers; how many changes reached NVS
-bool s_uart_open;           // the ROM prints on UART0
-int s_streams;              // how many of stdout and stderr go to /dev/null
+int s_first, s_later;   // what NVS answers to the first start of the store and to each later one
+int s_value, s_writes;  // what a read answers; how many changes reached NVS
+bool s_uart_open;       // the ROM prints on UART0
+int s_streams;          // how many of stdout and stderr go to /dev/null
 vprintf_like_t s_log;
 constexpr const char* kNames[] = {"k1999", "x1001", "k1003", "k1002x", "k70000", "k1500", "k2", "k"};  // what NVS lists, in no order
 std::size_t s_listed;
@@ -45,7 +45,9 @@ bool core_starts(int first, int later, bool hook = true, bool partition = true) 
   const esp_err_t err = nvs_flash_init();
   if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
     const esp_partition_t* const part = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS, nullptr);
-    if (part != nullptr && !part->readonly) s_erased = true;  // esp_partition_erase_range: NOT_ALLOWED when it is read-only
+    if (part != nullptr && !part->readonly) {
+      s_erased = true;  // esp_partition_erase_range: NOT_ALLOWED when it is read-only
+    }
   }
   return !s_erased;
 }
@@ -62,26 +64,40 @@ std::int32_t read() {
 extern "C" {
 /// Starts NVS: the answer that the test set for the first start, then the one for each later start.
 esp_err_t nvs_flash_init(void) {
-  if (s_ready) return ESP_OK;
+  if (s_ready) {
+    return ESP_OK;
+  }
   const int answer = s_first;
   s_first = s_later;
   s_ready = answer == ESP_OK;
   return answer;
 }
 /// The NVS partition, or null when the test has none.
-const esp_partition_t* esp_partition_find_first(esp_partition_type_t, esp_partition_subtype_t, const char*) { return s_has_partition ? &s_part : nullptr; }
+const esp_partition_t* esp_partition_find_first(esp_partition_type_t, esp_partition_subtype_t, const char*) {
+  return s_has_partition ? &s_part : nullptr;
+}
 /// Opens the store: ESP_OK once NVS has started, else ESP_FAIL.
-esp_err_t nvs_open(const char*, nvs_open_mode_t, nvs_handle_t*) { return s_ready ? ESP_OK : ESP_FAIL; }
+esp_err_t nvs_open(const char*, nvs_open_mode_t, nvs_handle_t*) {
+  return s_ready ? ESP_OK : ESP_FAIL;
+}
 /// Closes the store: nothing to do.
 void nvs_close(nvs_handle_t) {}
 /// Reads a value: the answer that the test set.
-esp_err_t nvs_get_blob(nvs_handle_t, const char*, void*, size_t*) { return s_value; }
+esp_err_t nvs_get_blob(nvs_handle_t, const char*, void*, size_t*) {
+  return s_value;
+}
 /// Writes a value: counts the change.
-esp_err_t nvs_set_blob(nvs_handle_t, const char*, const void*, size_t) { return ++s_writes, ESP_OK; }
+esp_err_t nvs_set_blob(nvs_handle_t, const char*, const void*, size_t) {
+  return ++s_writes, ESP_OK;
+}
 /// Erases a key: counts the change.
-esp_err_t nvs_erase_key(nvs_handle_t, const char*) { return ++s_writes, ESP_OK; }
+esp_err_t nvs_erase_key(nvs_handle_t, const char*) {
+  return ++s_writes, ESP_OK;
+}
 /// Commits: always ESP_OK.
-esp_err_t nvs_commit(nvs_handle_t) { return ESP_OK; }
+esp_err_t nvs_commit(nvs_handle_t) {
+  return ESP_OK;
+}
 /// Starts the list of the keys at the first of kNames.
 esp_err_t nvs_entry_find_in_handle(nvs_handle_t, nvs_type_t, nvs_iterator_t* it) {
   s_listed = 0;
@@ -90,22 +106,34 @@ esp_err_t nvs_entry_find_in_handle(nvs_handle_t, nvs_type_t, nvs_iterator_t* it)
 }
 /// Moves to the next key of kNames; at the end the iterator is null and the answer is the one the test set.
 esp_err_t nvs_entry_next(nvs_iterator_t* it) {
-  if (++s_listed <= std::size(kNames)) return ESP_OK;
+  if (++s_listed <= std::size(kNames)) {
+    return ESP_OK;
+  }
   *it = nullptr;
   return s_list_end;
 }
 /// Copies the name of the key the iterator is on.
-esp_err_t nvs_entry_info(const nvs_iterator_t, nvs_entry_info_t* info) { return std::strcpy(info->key, kNames[s_listed - 1]), ESP_OK; }
+esp_err_t nvs_entry_info(const nvs_iterator_t, nvs_entry_info_t* info) {
+  return std::strcpy(info->key, kNames[s_listed - 1]), ESP_OK;
+}
 /// Releases the iterator, which must be null after the end of the list.
-void nvs_release_iterator(nvs_iterator_t it) { EXPECT_EQ(it, nullptr); }
+void nvs_release_iterator(nvs_iterator_t it) {
+  EXPECT_EQ(it, nullptr);
+}
 /// The statistics of NVS: 500 entries used of 504.
-esp_err_t nvs_get_stats(const char*, nvs_stats_t* stats) { return *stats = {500, 504}, ESP_OK; }
+esp_err_t nvs_get_stats(const char*, nvs_stats_t* stats) {
+  return *stats = {500, 504}, ESP_OK;
+}
 /// Notes whether the ROM prints on UART0 (channel 1).
 void esp_rom_install_channel_putc(int channel, void (*putc)(char c)) {
-  if (channel == 1) s_uart_open = putc != nullptr;
+  if (channel == 1) {
+    s_uart_open = putc != nullptr;
+  }
 }
 /// Prints nothing.
-int esp_rom_vprintf(const char*, va_list) { return 0; }
+int esp_rom_vprintf(const char*, va_list) {
+  return 0;
+}
 /// Keeps the printer of the log that the core sets.
 vprintf_like_t esp_log_set_vprintf(vprintf_like_t func) {
   s_log = func;
@@ -113,7 +141,9 @@ vprintf_like_t esp_log_set_vprintf(vprintf_like_t func) {
 }
 /// The freopen of start.c: counts the streams sent to /dev/null and gives stream back.
 FILE* tpp_test_freopen(const char* path, const char*, FILE* stream) {  // start.c is compiled with this name for freopen
-  if (std::string_view(path) == "/dev/null") ++s_streams;
+  if (std::string_view(path) == "/dev/null") {
+    ++s_streams;
+  }
   return stream;
 }
 }
@@ -128,13 +158,13 @@ TEST(ArduinoStart, TheCoreAloneErasesTheStore) {
 TEST(ArduinoStart, NothingErasesTheStore) {
   EXPECT_TRUE(core_starts(ESP_ERR_NVS_NO_FREE_PAGES, ESP_ERR_NVS_NO_FREE_PAGES));
   EXPECT_TRUE(core_starts(ESP_ERR_NVS_NEW_VERSION_FOUND, ESP_ERR_NVS_NEW_VERSION_FOUND));
-  EXPECT_TRUE(core_starts(ESP_FAIL, ESP_ERR_NVS_NO_FREE_PAGES));  // the first start failed for another reason, and only the core's sees the full store
+  EXPECT_TRUE(core_starts(ESP_FAIL, ESP_ERR_NVS_NO_FREE_PAGES));   // the first start failed for another reason, and only the core's sees the full store
   EXPECT_TRUE(core_starts(0x101, ESP_ERR_NVS_NEW_VERSION_FOUND));  // no memory
 }
 
 TEST(ArduinoStart, AStoreThatDidNotStartCleanlyNeverSaysNoOwner) {
   for (const int first : {ESP_ERR_NVS_NO_FREE_PAGES, ESP_ERR_NVS_NEW_VERSION_FOUND, ESP_FAIL, 0x101, ESP_ERR_NOT_FOUND, ESP_ERR_NVS_NOT_FOUND}) {
-    ASSERT_TRUE(core_starts(first, ESP_OK));  // the start of the core works on the read-only store
+    ASSERT_TRUE(core_starts(first, ESP_OK));                   // the start of the core works on the read-only store
     for (const int value : {ESP_ERR_NVS_NOT_FOUND, ESP_OK}) {  // the page of the owner was dropped; or an old value came back
       s_value = value;
       EXPECT_EQ(read(), TPP_LINK_E_IO) << first;

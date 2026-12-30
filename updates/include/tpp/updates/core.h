@@ -27,19 +27,19 @@ typedef struct tpp_updates tpp_updates;
 
 /** Everything the core needs, in one struct. Every pointer must outlive the core; none is copied. */
 typedef struct tpp_updates_config {
-    /** @{ */ uint32_t struct_size, abi_version;      /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
-    const tpp_updates_boot_ops *boot;       /**< which image runs, trial, confirm (platform.h) */
-    const tpp_updates_slot_ops *slot;       /**< the slot that receives the image (platform.h) */
-    const tpp_updates_store_ops *store;     /**< the journal, the history and the manifest (platform.h) */
-    const tpp_updates_crypto_ops *crypto;   /**< digest and signature (crypto.h) */
-    const tpp_updates_clock_ops *clock;     /**< milliseconds since boot (app.h) */
-    const tpp_updates_hooks *hooks;         /**< what the application decides (app.h) */
-    uint8_t product_id[16];                 /**< the build family; compared with the manifest */
-    uint8_t audience_id[16];                /**< this device's audience id, or zeros */
-    uint32_t hw_rev;                        /**< hardware revision of this board, 0 to 31 */
-    uint32_t staging_count;                 /**< S, the staging buffers (1 to 8), at least the stream_window of the link */
-    uint32_t max_chunk;                     /**< the largest chunk: a multiple of 16, 16 to 240 */
-    tpp_updates_confirm confirm;            /**< the settings of the confirm */
+    /** @{ */ uint32_t struct_size, abi_version; /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
+    const tpp_updates_boot_ops *boot;                                                                    /**< which image runs, trial, confirm (platform.h) */
+    const tpp_updates_slot_ops *slot;                                                                    /**< the slot that receives the image (platform.h) */
+    const tpp_updates_store_ops *store;   /**< the journal, the history and the manifest (platform.h) */
+    const tpp_updates_crypto_ops *crypto; /**< digest and signature (crypto.h) */
+    const tpp_updates_clock_ops *clock;   /**< milliseconds since boot (app.h) */
+    const tpp_updates_hooks *hooks;       /**< what the application decides (app.h) */
+    uint8_t product_id[16];               /**< the build family; compared with the manifest */
+    uint8_t audience_id[16];              /**< this device's audience id, or zeros */
+    uint32_t hw_rev;                      /**< hardware revision of this board, 0 to 31 */
+    uint32_t staging_count;               /**< S, the staging buffers (1 to 8), at least the stream_window of the link */
+    uint32_t max_chunk;                   /**< the largest chunk: a multiple of 16, 16 to 240 */
+    tpp_updates_confirm confirm;          /**< the settings of the confirm */
 } tpp_updates_config;
 
 /** The answer of an offer, of the opening of an upload and of an apply (OfferUpdateResponse and its kin). */
@@ -55,29 +55,30 @@ typedef struct tpp_updates_reply {
 
 /** What InspectUpdateStatus reports: the device's facts and the latest attempt. */
 typedef struct tpp_updates_status {
-    /** @{ */ uint32_t struct_size, abi_version;   /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
-    tpp_updates_version running;         /**< the running version */
-    uint32_t security_floor;             /**< the lowest security_version accepted */
-    uint32_t slot_capacity;              /**< the largest image */
-    uint32_t max_chunk;                  /**< the largest chunk */
-    uint32_t state;                      /**< a tpp_updates_state; IDLE when there is no record */
-    uint32_t reason;                     /**< a tpp_updates_reason for an end state */
-    uint32_t attempt_id;                 /**< of the latest attempt, 0 when none */
-    uint32_t offset;                     /**< the live offset while downloading, else the recorded one */
-    uint32_t size;                       /**< the size of the image of the attempt */
-    tpp_updates_version to_version;      /**< the version offered */
-    uint32_t failures;                   /**< failed attempts since the last restart */
-    uint32_t logs_damaged;               /**< bit 0 the journal, bit 1 the history: every offer is refused with STORE_ERROR while one is set */
-    uint32_t running_confirmed;          /**< 1 when the running image is confirmed, 0 in a trial boot */
-    uint32_t capabilities;               /**< the bits of DeviceInfo.capabilities: 0 resume, 1 trial boot, 2 rollback, 3 Ed25519, 4 ECDSA P-256, 5 host confirm, 6 self confirm */
-    uint32_t erase_size;                 /**< the erase unit of the target slot */
-    uint32_t hw_rev;                     /**< the hardware revision of this board */
-    uint8_t product_id[16];              /**< the build family of this device */
-    tpp_updates_version from_version;    /**< the version that ran when the latest attempt began */
-    uint32_t security_version;           /**< of the latest attempt */
-    uint32_t reset_reason;               /**< the tpp_updates_reset that a ROLLED_BACK record holds, else 0 */
-    uint32_t staging_count;              /**< S: the staging buffers of the core, the most chunks that wait to be written */
-    uint8_t image_digest[32];            /**< SHA-256 of the image of the latest attempt */
+    /** @{ */ uint32_t struct_size, abi_version; /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
+    tpp_updates_version running;                                                                         /**< the running version */
+    uint32_t security_floor;                                                                             /**< the lowest security_version accepted */
+    uint32_t slot_capacity;                                                                              /**< the largest image */
+    uint32_t max_chunk;                                                                                  /**< the largest chunk */
+    uint32_t state;                 /**< a tpp_updates_state; IDLE when there is no record */
+    uint32_t reason;                /**< a tpp_updates_reason for an end state */
+    uint32_t attempt_id;            /**< of the latest attempt, 0 when none */
+    uint32_t offset;                /**< the live offset while downloading, else the recorded one */
+    uint32_t size;                  /**< the size of the image of the attempt */
+    tpp_updates_version to_version; /**< the version offered */
+    uint32_t failures;              /**< failed attempts since the last restart */
+    uint32_t logs_damaged;          /**< bit 0 the journal, bit 1 the history: every offer is refused with STORE_ERROR while one is set */
+    uint32_t running_confirmed;     /**< 1 when the running image is confirmed, 0 in a trial boot */
+    /// the bits of DeviceInfo.capabilities: 0 resume, 1 trial boot, 2 rollback, 3 Ed25519, 4 ECDSA P-256, 5 host confirm, 6 self confirm
+    uint32_t capabilities;
+    uint32_t erase_size;              /**< the erase unit of the target slot */
+    uint32_t hw_rev;                  /**< the hardware revision of this board */
+    uint8_t product_id[16];           /**< the build family of this device */
+    tpp_updates_version from_version; /**< the version that ran when the latest attempt began */
+    uint32_t security_version;        /**< of the latest attempt */
+    uint32_t reset_reason;            /**< the tpp_updates_reset that a ROLLED_BACK record holds, else 0 */
+    uint32_t staging_count;           /**< S: the staging buffers of the core, the most chunks that wait to be written */
+    uint8_t image_digest[32];         /**< SHA-256 of the image of the latest attempt */
 } tpp_updates_status;
 
 /** Bytes of memory that tpp_updates_init needs for cfg: the state, the staging buffers and the hash context. A negative result for a bad cfg. @param cfg the configuration @return the bytes, or a negative result for a bad cfg */

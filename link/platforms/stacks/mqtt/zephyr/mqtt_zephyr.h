@@ -27,20 +27,20 @@
 
 /** The state of one client of the port: the library's client, its buffers, one event at a time (mqtt_input handles one packet), and the identifiers. */
 struct tpp_zmq {
-    struct mqtt_client client;                  /**< the client of the library */
-    struct net_sockaddr_in broker;              /**< the broker, resolved from "a.b.c.d:port" */
-    struct zsock_pollfd fd;                     /**< the socket of the client, or fd -1 when no connection is open */
-    uint8_t rx[TPP_ZMQ_BUF];                    /**< the receive buffer of the library */
-    uint8_t tx[TPP_ZMQ_BUF];                    /**< the transmit buffer of the library */
-    uint8_t payload[TPP_ZMQ_UNIT_MAX];          /**< the payload of the PUBLISH that is being handed over */
-    uint8_t topic[TPP_ZMQ_TOPIC_MAX];           /**< its topic name */
-    struct mqtt_utf8 client_id_str;             /**< the client identifier that the client points at */
-    struct mqtt_utf8 user;                      /**< the user name that the client points at */
-    struct mqtt_utf8 pass;                      /**< the password that the client points at */
-    tpp_mqtt_event ev;                          /**< the event waiting for next */
-    int have_ev;                                /**< ev is set */
-    uint16_t next_id;                           /**< the latest packet identifier of a PUBLISH */
-    uint16_t sub_id;                            /**< the packet identifier of the next SUBSCRIBE */
+    struct mqtt_client client;         /**< the client of the library */
+    struct net_sockaddr_in broker;     /**< the broker, resolved from "a.b.c.d:port" */
+    struct zsock_pollfd fd;            /**< the socket of the client, or fd -1 when no connection is open */
+    uint8_t rx[TPP_ZMQ_BUF];           /**< the receive buffer of the library */
+    uint8_t tx[TPP_ZMQ_BUF];           /**< the transmit buffer of the library */
+    uint8_t payload[TPP_ZMQ_UNIT_MAX]; /**< the payload of the PUBLISH that is being handed over */
+    uint8_t topic[TPP_ZMQ_TOPIC_MAX];  /**< its topic name */
+    struct mqtt_utf8 client_id_str;    /**< the client identifier that the client points at */
+    struct mqtt_utf8 user;             /**< the user name that the client points at */
+    struct mqtt_utf8 pass;             /**< the password that the client points at */
+    tpp_mqtt_event ev;                 /**< the event waiting for next */
+    int have_ev;                       /**< ev is set */
+    uint16_t next_id;                  /**< the latest packet identifier of a PUBLISH */
+    uint16_t sub_id;                   /**< the packet identifier of the next SUBSCRIBE */
 };
 
 /** Clears z and fills the table ops of the port with it; z must outlive the driver. @param z the state of the client @param ops receives the table of the port */

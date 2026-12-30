@@ -19,9 +19,13 @@ class Memory {
   /// Memory for a message of this row. @param row the row of the message
   explicit Memory(const MessageRow& row) : words_(row.size / sizeof(std::max_align_t) + 1) {}
   /// The message. @return the message
-  void* data() { return words_.data(); }
+  void* data() {
+    return words_.data();
+  }
   /// The message, to read. @return the message
-  const void* data() const { return words_.data(); }
+  const void* data() const {
+    return words_.data();
+  }
 
  private:
   std::vector<std::max_align_t> words_;  ///< The bytes.

@@ -30,8 +30,7 @@ int32_t tpp_link_crc32_update(uint32_t crc, const uint8_t *data, uint32_t len, u
     return TPP_LINK_OK;
 }
 
-int32_t tpp_link_crc32_packet(uint32_t first_nonce, uint32_t second_nonce, const uint8_t *packet, uint32_t len,
-                              uint32_t *out) {
+int32_t tpp_link_crc32_packet(uint32_t first_nonce, uint32_t second_nonce, const uint8_t *packet, uint32_t len, uint32_t *out) {
     uint8_t prefix[8];
     uint32_t c;
     if (out == NULL || (packet == NULL && len != 0u)) {

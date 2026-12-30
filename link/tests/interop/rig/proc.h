@@ -17,7 +17,9 @@ std::vector<std::string> SplitCommand(const std::string& cmd);
 class Proc {
  public:
   /// Kills the child if it still runs.
-  ~Proc() { Kill(); }
+  ~Proc() {
+    Kill();
+  }
   /// Not copyable.
   Proc() = default;
   /// Not copyable.
@@ -31,13 +33,17 @@ class Proc {
   /// Waits for one whole line (LF removed); false at the end of the child's output, or when nothing arrived for timeout_ms (then timed_out() is true).
   bool ReadLine(std::string* line, int timeout_ms);
   /// True when the last ReadLine gave up waiting.
-  bool timed_out() const { return timed_out_; }
+  bool timed_out() const {
+    return timed_out_;
+  }
   /// Reads what is available now into the buffer (call when poll says the pipe is readable); false at the end of the output.
   bool Fill();
   /// Takes one complete line out of the buffer; false when there is none yet.
   bool PopLine(std::string* line);
   /// The descriptor of the child's output, for poll; -1 when closed.
-  int fd() const { return from_; }
+  int fd() const {
+    return from_;
+  }
   /// Closes the child's stdin (it sees the end of its input).
   void CloseStdin();
   /// Sends SIGKILL and reaps the child but keeps its output open, so that what it already printed can still be read.

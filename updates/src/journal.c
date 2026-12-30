@@ -6,7 +6,9 @@
 #include "tpp/updates/journal.h"
 
 /** Reads 32 bits, little-endian. @param p the 4 bytes @return the value */
-static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
+static uint32_t get32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
 
 /** Writes 32 bits, little-endian. @param p where the 4 bytes go @param v the value */
 static void put32(uint8_t *p, uint32_t v) {
@@ -29,7 +31,9 @@ uint32_t tpp_updates_crc32(const uint8_t *data, uint32_t len) {
     uint32_t crc = 0xFFFFFFFFu;
     for (uint32_t i = 0u; i < len; i++) {
         crc ^= data[i];
-        for (int k = 0; k < 8; k++) crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+        for (int k = 0; k < 8; k++) {
+            crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+        }
     }
     return ~crc;
 }
@@ -57,8 +61,12 @@ void tpp_updates_record_encode(const tpp_updates_record *r, uint8_t cell[96]) {
 }
 
 uint32_t tpp_updates_record_decode(const uint8_t cell[96], tpp_updates_record *out) {
-    if (memcmp(cell, "UPJR", 4) != 0) return TPP_UPDATES_CELL_EMPTY;
-    if (get32(cell + 92) != tpp_updates_crc32(cell, 92u) || cell[12] == 0u) return TPP_UPDATES_CELL_TORN;
+    if (memcmp(cell, "UPJR", 4) != 0) {
+        return TPP_UPDATES_CELL_EMPTY;
+    }
+    if (get32(cell + 92) != tpp_updates_crc32(cell, 92u) || cell[12] == 0u) {
+        return TPP_UPDATES_CELL_TORN;
+    }
     memset(out, 0, sizeof *out);
     out->seq = get32(cell + 4);
     out->attempt_id = get32(cell + 8);
@@ -87,8 +95,12 @@ void tpp_updates_record_effective(const tpp_updates_record *r, uint32_t *state, 
 
 int32_t tpp_updates_seq_newer(uint32_t a, uint32_t b) {
     const uint32_t d = a - b;
-    if (d >= 1u && d <= 0x7FFFFFFFu) return 1;
-    if ((b - a) >= 1u && (b - a) <= 0x7FFFFFFFu) return -1;
+    if (d >= 1u && d <= 0x7FFFFFFFu) {
+        return 1;
+    }
+    if ((b - a) >= 1u && (b - a) <= 0x7FFFFFFFu) {
+        return -1;
+    }
     return 0;
 }
 
@@ -98,7 +110,9 @@ int32_t tpp_updates_log_newest(tpp_updates_cell_reader read, void *ctx, uint32_t
     uint32_t best_at = 0u;
     int have = 0;
     for (uint32_t i = 0u; i < max_cells && read(ctx, i, cell) == TPP_UPDATES_OK; i++) { /* pass 1: a candidate */
-        if (tpp_updates_record_decode(cell, &r) != TPP_UPDATES_CELL_VALID) continue;
+        if (tpp_updates_record_decode(cell, &r) != TPP_UPDATES_CELL_VALID) {
+            continue;
+        }
         if (!have || (memcmp(cell, best, 96) != 0 && tpp_updates_seq_newer(r.seq, out->seq) > 0)) {
             memcpy(best, cell, 96);
             *out = r;
@@ -106,10 +120,16 @@ int32_t tpp_updates_log_newest(tpp_updates_cell_reader read, void *ctx, uint32_t
             have = 1;
         }
     }
-    if (!have) return TPP_UPDATES_E_NOT_FOUND;
+    if (!have) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
     for (uint32_t i = 0u; i < max_cells && read(ctx, i, cell) == TPP_UPDATES_OK; i++) { /* pass 2: newer than every other valid cell */
-        if (tpp_updates_record_decode(cell, &r) != TPP_UPDATES_CELL_VALID || memcmp(cell, best, 96) == 0) continue;
-        if (tpp_updates_seq_newer(out->seq, r.seq) != 1) return TPP_UPDATES_E_CORRUPT;
+        if (tpp_updates_record_decode(cell, &r) != TPP_UPDATES_CELL_VALID || memcmp(cell, best, 96) == 0) {
+            continue;
+        }
+        if (tpp_updates_seq_newer(out->seq, r.seq) != 1) {
+            return TPP_UPDATES_E_CORRUPT;
+        }
     }
     *index = best_at;
     return TPP_UPDATES_OK;

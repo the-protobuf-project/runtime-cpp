@@ -14,7 +14,9 @@ using hubtest::Table;
 
 // A hub with one service of the test table; window is the need of the service.
 struct One {
-  explicit One(std::uint32_t window = 0) { EXPECT_EQ(a.Attach(hub, table, window), TPP_LINK_OK); }
+  explicit One(std::uint32_t window = 0) {
+    EXPECT_EQ(a.Attach(hub, table, window), TPP_LINK_OK);
+  }
   tpp_link_hub hub = {};
   tpp_link_table table = Table();
   Fake a;
@@ -59,12 +61,24 @@ TEST(HubFill, EachCallbackOrUserAlreadySetIsRefusedAndTheConfigStaysAsItWas) {
   for (int field = 0; field < 6; field++) {
     tpp_link_config cfg = hubtest::Cfg();
     switch (field) {
-      case 0: cfg.on_message = message; break;
-      case 1: cfg.on_request = request; break;
-      case 2: cfg.on_item = item; break;
-      case 3: cfg.on_ritem = item; break;
-      case 4: cfg.on_event = event; break;
-      default: cfg.user = &user; break;
+      case 0:
+        cfg.on_message = message;
+        break;
+      case 1:
+        cfg.on_request = request;
+        break;
+      case 2:
+        cfg.on_item = item;
+        break;
+      case 3:
+        cfg.on_ritem = item;
+        break;
+      case 4:
+        cfg.on_event = event;
+        break;
+      default:
+        cfg.user = &user;
+        break;
     }
     const tpp_link_config before = cfg;
     EXPECT_EQ(tpp_link_hub_fill(&one.hub, &cfg), TPP_LINK_E_INVALID_ARGUMENT) << field;
@@ -104,7 +118,9 @@ TEST(HubFill, AgainOnAFrozenHubWritesTheSameNumbers) {
 }
 
 TEST(HubFill, TheWindowIsTheHighestNeedAndNeverLowersTheConfigs) {
-  if (!TPP_LINK_STREAMING) GTEST_SKIP() << "built with TPP_LINK_STREAMING=0: the hub leaves the window alone";
+  if (!TPP_LINK_STREAMING) {
+    GTEST_SKIP() << "built with TPP_LINK_STREAMING=0: the hub leaves the window alone";
+  }
   tpp_link_hub hub = {};
   const tpp_link_table table = Table();
   Fake a, b, c;

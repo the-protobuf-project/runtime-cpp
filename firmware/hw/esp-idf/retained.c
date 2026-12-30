@@ -39,10 +39,10 @@ static RTC_NOINIT_ATTR uint64_t s_block[TPP_IDF_RETAINED_BYTES / 8u];
 
 /** tpp_hw_retained on the ESP32-S3: the one static block of RTC memory, always the same address, TPP_IDF_RETAINED_BYTES bytes, 8-aligned. */
 int32_t tpp_hw_retained(void **block, uint32_t *size) {
-  if (block == NULL || size == NULL) {
-    return TPP_LINK_E_INVALID_ARGUMENT;
-  }
-  *block = s_block;
-  *size = TPP_IDF_RETAINED_BYTES;
-  return TPP_LINK_OK;
+    if (block == NULL || size == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    *block = s_block;
+    *size = TPP_IDF_RETAINED_BYTES;
+    return TPP_LINK_OK;
 }

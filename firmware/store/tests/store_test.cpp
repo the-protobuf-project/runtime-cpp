@@ -18,8 +18,7 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 /// N bytes of one value.
-template <std::size_t N>
-std::array<std::byte, N> Bytes(int v) {
+template <std::size_t N> std::array<std::byte, N> Bytes(int v) {
   std::array<std::byte, N> a;
   a.fill(static_cast<std::byte>(v));
   return a;
@@ -64,7 +63,9 @@ TEST(Store, APowerLossAtEveryStepLeavesTheOldOrTheNewValueAndNoOtherKeyChanges) 
     auto got = Bytes<200>(0);
     ASSERT_TRUE(after.load(64, got).ok()) << "cut at " << cut;
     EXPECT_TRUE(got == was || got == next) << "cut at " << cut;
-    if (done) EXPECT_TRUE(got == next);
+    if (done) {
+      EXPECT_TRUE(got == next);
+    }
     saw_old = saw_old || got == was;
     saw_new = saw_new || (got == next && !done);
     EXPECT_EQ(after.load_u32(65, 0), 7u);
@@ -111,7 +112,9 @@ TEST(Store, AFullStoreRefusesANewKeyKeepsTheOldOnesAndStillChangesThem) {
   sim::reset();
   sim::store_keep_room(false);
   Store s;
-  for (std::uint32_t i = 0; i < sim::kStoreValues; ++i) ASSERT_TRUE(s.save_u32(100 + i, i).ok());
+  for (std::uint32_t i = 0; i < sim::kStoreValues; ++i) {
+    ASSERT_TRUE(s.save_u32(100 + i, i).ok());
+  }
   EXPECT_EQ(s.save_u32(200, 1), Status::WouldBlock);
   EXPECT_EQ(s.failures(), 1u);
   EXPECT_EQ(s.last_error(), Status::WouldBlock);
@@ -143,7 +146,7 @@ TEST(Store, AnOlderAndANewerValueLoadAndTheRestIsTheDefault) {
   EXPECT_TRUE(got.ok());
   EXPECT_EQ(got.size, 2u);
   EXPECT_EQ(now[1], std::byte{1});
-  EXPECT_EQ(now[2], std::byte{9});  // the default of the new field
+  EXPECT_EQ(now[2], std::byte{9});            // the default of the new field
   ASSERT_TRUE(s.save(64, Bytes<8>(5)).ok());  // newer firmware knows eight
   EXPECT_EQ(s.load(64, now).size, 8u);
   EXPECT_TRUE(now == Bytes<4>(5));
@@ -154,7 +157,9 @@ TEST(Store, AnUnknownRecordFormatIsIgnoredAndKept) {
   sim::reset();
   std::byte raw[8]{std::byte{2}, std::byte{0xEE}, std::byte{1}, std::byte{2}};  // version 2: another layout, with its CRC at the end
   const std::uint32_t crc = tpp::fw::Crc32({raw, 4});
-  for (int i = 0; i < 4; ++i) raw[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  for (int i = 0; i < 4; ++i) {
+    raw[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  }
   ASSERT_EQ(tpp_hw_store_put(300, raw, sizeof raw), TPP_LINK_OK);
   Store s;
   std::byte out[4]{};
@@ -166,12 +171,16 @@ TEST(Store, AnUnknownRecordFormatIsIgnoredAndKept) {
 TEST(Store, ARangeOfKeysIsFoundAndErasedAndItsNeighboursStay) {
   sim::reset();
   Store s;
-  for (const std::uint32_t key : {999u, 1000u, 1999u, 2000u}) ASSERT_TRUE(s.save_u32(key, key).ok());
+  for (const std::uint32_t key : {999u, 1000u, 1999u, 2000u}) {
+    ASSERT_TRUE(s.save_u32(key, key).ok());
+  }
   std::uint32_t key = 0;
   EXPECT_EQ(tpp_hw_store_next(1001, 1999, &key), TPP_LINK_OK);
   EXPECT_EQ(key, 1999u);
   EXPECT_EQ(tpp_hw_store_next(1001, 1998, &key), TPP_LINK_E_NOT_FOUND);
-  for (const auto& [first, last] : {std::pair{0u, 5u}, std::pair{6u, 5u}, std::pair{1u, 65536u}}) EXPECT_EQ(tpp_hw_store_next(first, last, &key), TPP_LINK_E_INVALID_ARGUMENT);
+  for (const auto& [first, last] : {std::pair{0u, 5u}, std::pair{6u, 5u}, std::pair{1u, 65536u}}) {
+    EXPECT_EQ(tpp_hw_store_next(first, last, &key), TPP_LINK_E_INVALID_ARGUMENT);
+  }
   EXPECT_EQ(s.look_range(1000, 1999), Found::Value);
   EXPECT_TRUE(s.erase_range(1000, 1999).ok() && s.erase_range(1000, 1999).ok());
   EXPECT_EQ(s.look_range(1000, 1999), Found::Nothing);

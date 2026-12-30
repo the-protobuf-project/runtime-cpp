@@ -9,28 +9,37 @@ namespace {
 /// A number key of a "link" line and the field of LinkKeys it sets.
 struct U32Key {
   const char* name;
-  std::uint32_t LinkKeys::*field;
+  std::uint32_t LinkKeys::* field;
 };
 
 const U32Key kNumbers[] = {
-    {"max_packet", &LinkKeys::max_packet},   {"mtu", &LinkKeys::mtu},
-    {"channels", &LinkKeys::channels},       {"max_message", &LinkKeys::max_message},
-    {"rx_slots", &LinkKeys::rx_slots},       {"tx_slots", &LinkKeys::tx_slots},
-    {"max_calls", &LinkKeys::max_calls},     {"frag_window", &LinkKeys::frag_window},
-    {"ack_timeout", &LinkKeys::ack_timeout}, {"retries", &LinkKeys::retries},
-    {"reassembly_timeout", &LinkKeys::reassembly_timeout}, {"setup_timeout", &LinkKeys::setup_timeout},
-    {"names", &LinkKeys::names},           {"stream_window", &LinkKeys::stream_window},
+    {"max_packet", &LinkKeys::max_packet},
+    {"mtu", &LinkKeys::mtu},
+    {"channels", &LinkKeys::channels},
+    {"max_message", &LinkKeys::max_message},
+    {"rx_slots", &LinkKeys::rx_slots},
+    {"tx_slots", &LinkKeys::tx_slots},
+    {"max_calls", &LinkKeys::max_calls},
+    {"frag_window", &LinkKeys::frag_window},
+    {"ack_timeout", &LinkKeys::ack_timeout},
+    {"retries", &LinkKeys::retries},
+    {"reassembly_timeout", &LinkKeys::reassembly_timeout},
+    {"setup_timeout", &LinkKeys::setup_timeout},
+    {"names", &LinkKeys::names},
+    {"stream_window", &LinkKeys::stream_window},
 };
 
 /// A flag key of a "link" line and the field of LinkKeys it sets.
 struct BoolKey {
   const char* name;
-  bool LinkKeys::*field;
+  bool LinkKeys::* field;
 };
 
 const BoolKey kFlags[] = {
-    {"boundaries", &LinkKeys::boundaries}, {"integrity", &LinkKeys::integrity},
-    {"ordered", &LinkKeys::ordered},       {"reliable", &LinkKeys::reliable},
+    {"boundaries", &LinkKeys::boundaries},
+    {"integrity", &LinkKeys::integrity},
+    {"ordered", &LinkKeys::ordered},
+    {"reliable", &LinkKeys::reliable},
 };
 
 // Splits "a,b,c" at the commas; an empty piece is kept (and rejected by the caller).
@@ -146,8 +155,8 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
 /// Checks the keys of a finished "link" configuration that depend on each other (digests need names+1 entries).
 bool CheckLinkKeys(const LinkKeys& keys, std::string* error) {
   if (!keys.digests.empty() && keys.digests.size() != static_cast<std::size_t>(keys.names) + 1) {
-    *error = "link: digests has " + std::to_string(keys.digests.size()) + " values, names=" + std::to_string(keys.names) +
-             " needs " + std::to_string(static_cast<std::size_t>(keys.names) + 1);
+    *error = "link: digests has " + std::to_string(keys.digests.size()) + " values, names=" + std::to_string(keys.names) + " needs " +
+             std::to_string(static_cast<std::size_t>(keys.names) + 1);
     return false;
   }
   return true;

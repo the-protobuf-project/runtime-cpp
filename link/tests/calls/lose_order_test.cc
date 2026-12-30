@@ -79,7 +79,9 @@ TEST(LossOrder, Retries) {
     const std::uint64_t d = tpp_link_next_deadline(r.l());
     ASSERT_NE(d, TPP_LINK_NO_DEADLINE);
     r.At(d);
-    if (r.Logged("event 2 1") == 0) (void)r.Tx();  // the packets that are due: the retransmissions
+    if (r.Logged("event 2 1") == 0) {
+      (void)r.Tx();  // the packets that are due: the retransmissions
+    }
   }
   ASSERT_EQ(r.Logged("event 2 1"), 1U) << "RETRIES";
   ExpectEmptyWorld(probes, 4);

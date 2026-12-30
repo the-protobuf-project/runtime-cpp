@@ -56,10 +56,16 @@ TEST(Deliver, AnAcknowledgedPublishIsAnsweredOkAfterTheHandlerReturned) {
 TEST(Deliver, AFragmentedPublishIsDeliveredWhole) {
   MsgRig r;
   r.Open();
-  EXPECT_EQ(r.Rx("13100000" "14" "20" "000102030405060708090A0B0C0D"), TPP_LINK_OK);
+  EXPECT_EQ(r.Rx("13100000"
+                 "14"
+                 "20"
+                 "000102030405060708090A0B0C0D"),
+            TPP_LINK_OK);
   EXPECT_TRUE(r.got.empty());
   EXPECT_EQ(r.Tx(), "-");
-  EXPECT_EQ(r.Rx("1310000E" "0E0F10111213"), TPP_LINK_OK);
+  EXPECT_EQ(r.Rx("1310000E"
+                 "0E0F10111213"),
+            TPP_LINK_OK);
   ASSERT_EQ(r.got.size(), 1U);
   ASSERT_EQ(r.got[0].payload.size(), 20U);
   EXPECT_EQ(r.got[0].payload[19], 0x13);
@@ -73,10 +79,18 @@ TEST(Deliver, TheResultOfTheHandlerIsTheFinalAckStatus) {
     std::uint32_t bad;  // HANDLER_BAD_RESULT after this row
   };
   // OK, BUSY, NO_HANDLER, UNKNOWN_ID, UNSUPPORTED and MALFORMED (the C API's INVALID_ARGUMENT) are the results a handler may give (7.3).
-  const Row rows[] = {{TPP_LINK_OK, 0, 0},           {TPP_LINK_E_BUSY, 1, 0},          {TPP_LINK_E_NO_HANDLER, 6, 0},
-                      {TPP_LINK_E_UNKNOWN_ID, 3, 0}, {TPP_LINK_E_UNSUPPORTED, 4, 0},   {TPP_LINK_E_INVALID_ARGUMENT, 7, 0},
-                      {TPP_LINK_E_WOULD_BLOCK, 7, 1}, {TPP_LINK_E_NOT_OPEN, 7, 2},     {TPP_LINK_E_TOO_LARGE, 7, 3},
-                      {TPP_LINK_E_NO_CODEC, 7, 4},   {TPP_LINK_E_NOT_FOUND, 7, 5},     {5, 7, 6},
+  const Row rows[] = {{TPP_LINK_OK, 0, 0},
+                      {TPP_LINK_E_BUSY, 1, 0},
+                      {TPP_LINK_E_NO_HANDLER, 6, 0},
+                      {TPP_LINK_E_UNKNOWN_ID, 3, 0},
+                      {TPP_LINK_E_UNSUPPORTED, 4, 0},
+                      {TPP_LINK_E_INVALID_ARGUMENT, 7, 0},
+                      {TPP_LINK_E_WOULD_BLOCK, 7, 1},
+                      {TPP_LINK_E_NOT_OPEN, 7, 2},
+                      {TPP_LINK_E_TOO_LARGE, 7, 3},
+                      {TPP_LINK_E_NO_CODEC, 7, 4},
+                      {TPP_LINK_E_NOT_FOUND, 7, 5},
+                      {5, 7, 6},
                       {-100, 7, 7}};
   MsgRig r;
   r.Open();
@@ -125,7 +139,7 @@ TEST(Deliver, NoOnMessageCallbackIsNoHandler) {
 
 TEST(Deliver, AnIdOutsideTheAgreedNamesIsUnknownIdAndNeverReachesTheHandler) {
   MsgRig r;
-  r.Open();  // 32..34
+  r.Open();                                                        // 32..34
   const char* ids[] = {"1F", "23", "63", "FF7F", "8060", "FF7F"};  // 31, 35, 99, 16383, 12288, 16383
   std::uint32_t seq = 0;
   for (const char* id : ids) {
@@ -163,7 +177,12 @@ TEST(Deliver, AReplyAndACancelForNoCallAreDroppedAndAnsweredOk) {
 TEST(Deliver, ARequestWithAnUnusableIdIsUnknownIdBeforeAnyCallEntryIsTaken) {
   MsgRig r;
   r.Open();
-  EXPECT_EQ(r.Rx("122100" "63" "0900" "05" "01"), TPP_LINK_OK);  // REQUEST id 99, call 9, deadline 5 ms
+  EXPECT_EQ(r.Rx("122100"
+                 "63"
+                 "0900"
+                 "05"
+                 "01"),
+            TPP_LINK_OK);  // REQUEST id 99, call 9, deadline 5 ms
   EXPECT_EQ(r.Tx(), "202300");
   EXPECT_COUNT(r, refused_unknown_id, 1U);
 }

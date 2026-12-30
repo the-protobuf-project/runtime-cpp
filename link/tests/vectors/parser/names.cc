@@ -56,9 +56,12 @@ const NameValue kEvents[] = {
 
 // Causes of SESSION_LOST (spec 8.7). LOCAL_CLOSE has no code: Link raises no event for it.
 const NameValue kCauses[] = {
-    {"RETRIES", TPP_LINK_LOST_RETRIES},         {"CLOSE_RECEIVED", TPP_LINK_LOST_CLOSE},
-    {"PEER_RESTART", TPP_LINK_LOST_PEER_RESTART}, {"TRANSPORT_DOWN", TPP_LINK_LOST_TRANSPORT_DOWN},
-    {"SETUP_TIMEOUT", TPP_LINK_LOST_SETUP_TIMEOUT},   {"MTU", TPP_LINK_LOST_MTU},
+    {"RETRIES", TPP_LINK_LOST_RETRIES},
+    {"CLOSE_RECEIVED", TPP_LINK_LOST_CLOSE},
+    {"PEER_RESTART", TPP_LINK_LOST_PEER_RESTART},
+    {"TRANSPORT_DOWN", TPP_LINK_LOST_TRANSPORT_DOWN},
+    {"SETUP_TIMEOUT", TPP_LINK_LOST_SETUP_TIMEOUT},
+    {"MTU", TPP_LINK_LOST_MTU},
     {"SECURITY", TPP_LINK_LOST_SECURITY},
 };
 
@@ -75,8 +78,7 @@ const NameValue kStates[] = {
 };
 
 /// Looks up name in the first limit rows of table; false when it is not there.
-template <std::size_t N>
-bool Find(const NameValue (&table)[N], const std::string& name, std::int32_t* value, std::size_t limit = N) {
+template <std::size_t N> bool Find(const NameValue (&table)[N], const std::string& name, std::int32_t* value, std::size_t limit = N) {
   for (std::size_t i = 0; i < N && i < limit; ++i) {
     if (name == table[i].name) {
       *value = table[i].value;
@@ -87,8 +89,7 @@ bool Find(const NameValue (&table)[N], const std::string& name, std::int32_t* va
 }
 
 /// The name of value in table, or null.
-template <std::size_t N>
-const char* NameOf(const NameValue (&table)[N], std::int32_t value) {
+template <std::size_t N> const char* NameOf(const NameValue (&table)[N], std::int32_t value) {
   for (std::size_t i = 0; i < N; ++i) {
     if (table[i].value == value) {
       return table[i].name;
@@ -96,7 +97,6 @@ const char* NameOf(const NameValue (&table)[N], std::int32_t value) {
   }
   return nullptr;
 }
-
 
 }  // namespace
 
@@ -139,8 +139,7 @@ std::string EventName(std::uint32_t code) {
 /// True when the event may carry "arg=" in a vector.
 bool EventTakesArg(const std::string& event) {
   return event == "OPEN" || event == "ESTABLISHED_NOT_OPEN" || event == "SECURITY_REFUSED" || event == "SESSION_LOST" || event == "CALL_CANCELLED" ||
-         event == "CALL_EXPIRED" ||
-         event == "REQUEST_END" || event == "STREAM_FAILED";
+         event == "CALL_EXPIRED" || event == "REQUEST_END" || event == "STREAM_FAILED";
 }
 
 /// Maps the argument written after "arg=" for an event to the value of tpp_link_event.arg; false if the event takes none or the name is unknown.
@@ -152,7 +151,8 @@ bool LookupEventArg(const std::string& event, const std::string& text, std::int3
     return Find(kCauses, text, value);
   }
   std::uint32_t n = 0;
-  if ((event == "OPEN" || event == "CALL_CANCELLED" || event == "CALL_EXPIRED" || event == "REQUEST_END" || event == "STREAM_FAILED") && ParseDec32(text, &n) && n <= INT32_MAX) {
+  if ((event == "OPEN" || event == "CALL_CANCELLED" || event == "CALL_EXPIRED" || event == "REQUEST_END" || event == "STREAM_FAILED") && ParseDec32(text, &n) &&
+      n <= INT32_MAX) {
     *value = static_cast<std::int32_t>(n);
     return true;
   }

@@ -26,8 +26,7 @@ struct Key {
 std::string ReadKey(const char* path, Key& key);
 
 /// Opens the port with a plain link, or with one that the key protects. Never a plain one when a key is given. config, port and key must outlive the link. @param port the serial port @param config the configuration of the link @param key the key, or an empty one for a plain link @param os_error receives the error number of a failed open @return the connection, or the error
-template <link::Limits kPlain>
-link::Result<link::Connection> Open(const char* port, link::Config config, const Key& key, int& os_error) {
+template <link::Limits kPlain> link::Result<link::Connection> Open(const char* port, link::Config config, const Key& key, int& os_error) {
   const link::serial::Options options{.os_error = &os_error};
 #if TPP_CTL_ENCRYPTION
   if (key.given) {
@@ -43,7 +42,9 @@ link::Result<link::Connection> Open(const char* port, link::Config config, const
     return link::serial::Connect(store, port, config, options);
   }
 #endif
-  if (key.given) return link::Status(link::Status::Unsupported);  // ReadKey has said why
+  if (key.given) {
+    return link::Status(link::Status::Unsupported);  // ReadKey has said why
+  }
   static link::Storage<kPlain> store;
   return link::serial::Connect(store, port, config, options);
 }

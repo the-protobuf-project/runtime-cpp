@@ -42,14 +42,19 @@ TEST(TraceGuard, EveryEntryPointFromTheHookAnswersBadStateAndTheNextEventStillCo
   p.Settle();
   ASSERT_EQ(p.b.Reply(id, p.now), TPP_LINK_OK);
   p.Settle();
-  ASSERT_EQ(p.a.log.Lines(true), (std::vector<std::string>{"START", "FIRST_OUT", "ACKED", "IN", "DONE"}));  // the same five events as without the calls from the hook
-  ASSERT_EQ(answers.size(), 5U);  // one round of calls inside each hook
+  ASSERT_EQ(p.a.log.Lines(true),
+            (std::vector<std::string>{"START", "FIRST_OUT", "ACKED", "IN", "DONE"}));  // the same five events as without the calls from the hook
+  ASSERT_EQ(answers.size(), 5U);                                                       // one round of calls inside each hook
   for (const std::vector<std::int32_t>& round : answers) {
-    for (const std::int32_t rc : round) EXPECT_EQ(rc, TPP_LINK_E_BAD_STATE);
+    for (const std::int32_t rc : round) {
+      EXPECT_EQ(rc, TPP_LINK_E_BAD_STATE);
+    }
   }
   EXPECT_EQ(p.a.results, (std::vector<std::uint32_t>{0}));  // the call ended OK: nothing from the hook reached the core
   EXPECT_EQ(tpp_link_get_state(p.a.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
-  for (std::size_t i = 1; i < p.a.log.ev.size(); ++i) EXPECT_EQ(p.a.log.ev[i].n, p.a.log.ev[i - 1].n + 1);
+  for (std::size_t i = 1; i < p.a.log.ev.size(); ++i) {
+    EXPECT_EQ(p.a.log.ev[i].n, p.a.log.ev[i - 1].n + 1);
+  }
 }
 
 TEST(TraceGuard, TheHookOfTheCalleeIsGuardedToo) {
@@ -58,15 +63,20 @@ TEST(TraceGuard, TheHookOfTheCalleeIsGuardedToo) {
   ASSERT_TRUE(p.Open());
   bool seen = false;
   p.b.log.inside = [&](const tpp_link_trace& e) {
-    if (e.code != TPP_LINK_TR_HANDLER_BEGIN) return;
+    if (e.code != TPP_LINK_TR_HANDLER_BEGIN) {
+      return;
+    }
     seen = true;
-    for (const std::int32_t rc : CallIntoTheLink(p.b, p.now)) EXPECT_EQ(rc, TPP_LINK_E_BAD_STATE);
+    for (const std::int32_t rc : CallIntoTheLink(p.b, p.now)) {
+      EXPECT_EQ(rc, TPP_LINK_E_BAD_STATE);
+    }
   };
   std::uint32_t id = 0;
   ASSERT_EQ(p.a.Call(kCh, kMethod, 1000, p.now, &id), TPP_LINK_OK);
   p.Settle();
   EXPECT_TRUE(seen);
-  EXPECT_EQ(p.b.log.Lines(true), (std::vector<std::string>{"IN", "HANDLER_BEGIN", "REPLY_QUEUED", "HANDLER_END", "FIRST_OUT", "ACKED", "DONE"}));  // the reply inside the handler still went
+  EXPECT_EQ(p.b.log.Lines(true), (std::vector<std::string>{"IN", "HANDLER_BEGIN", "REPLY_QUEUED", "HANDLER_END", "FIRST_OUT", "ACKED",
+                                                           "DONE"}));  // the reply inside the handler still went
   EXPECT_EQ(p.a.results, (std::vector<std::uint32_t>{0}));
 }
 

@@ -22,30 +22,40 @@
 
 /** The part the producers use: the queue, the wake-up and two flags. */
 struct tpp_bt_sink {
-    tpp_link_handover queue;    /**< the records */
-    tpp_os_signal signal;       /**< wakes the application's task */
-    uint32_t latest;            /**< 0 until a CONNECTED was posted, then 0x100 | its generation */
-    uint32_t lost;              /**< sticky: a record was refused because the queue was full */
-    uint32_t cap;               /**< the most payload bytes that a record keeps (the largest unit) */
+    tpp_link_handover queue; /**< the records */
+    tpp_os_signal signal;    /**< wakes the application's task */
+    uint32_t latest;         /**< 0 until a CONNECTED was posted, then 0x100 | its generation */
+    uint32_t lost;           /**< sticky: a record was refused because the queue was full */
+    uint32_t cap;            /**< the most payload bytes that a record keeps (the largest unit) */
 };
 
 /** The notification of send: none open, one open (its NOTIFIED is not read yet), or reported as taken. */
-enum { TPP_BT_NOTE_NONE = 0, /**< none open */ TPP_BT_NOTE_OPEN = 1, /**< one open, its NOTIFIED not read yet */ TPP_BT_NOTE_DONE = 2 /**< reported as taken */ };
+enum {
+    TPP_BT_NOTE_NONE = 0, /**< none open */
+    TPP_BT_NOTE_OPEN = 1, /**< one open, its NOTIFIED not read yet */
+    TPP_BT_NOTE_DONE = 2  /**< reported as taken */
+};
 
 /** What tpp_bt_next stopped at. */
-enum { TPP_BT_NONE = 0, /**< nothing */ TPP_BT_EVENT = 1, /**< an event to hand out */ TPP_BT_UNIT = 2 /**< a unit to hand out */ };
+enum {
+    TPP_BT_NONE = 0,  /**< nothing */
+    TPP_BT_EVENT = 1, /**< an event to hand out */
+    TPP_BT_UNIT = 2   /**< a unit to hand out */
+};
 
 /** The state of one binding (see the file comment). */
 typedef struct tpp_bt_binding {
-    tpp_bt_sink sink;           /**< shared with the stack's callbacks */
-    tpp_bt_port *port;          /**< the stack: own (connect) or the caller's (use) */
-    tpp_bt_port own;            /**< connect: the state of the port */
-    uint8_t *rec;               /**< the record being read: TPP_BT_HEAD + sink.cap bytes */
-    uint64_t retry_at;          /**< ms: no new notification before it (the stack said "not now") */
-    /** @{ */ uint32_t max_unit, unit, told, refused;  /**< the largest unit; the unit size of this connection; the size Link was last given; the length of the unit last refused */ /** @} */
-    uint32_t pend;              /**< bytes of the record in rec, 0 when none */
-    /** @{ */ uint32_t ev_kind, ev_unit;  /**< the event to hand out next, 0 when none */ /** @} */
-    /** @{ */ uint8_t gen, connected, subscribed, up, failed, reup, owns, pend_unit, note;  /**< flags of the binding: the generation of the connection, connected, subscribed, the link told up, failed, to be told up again, owns the port, a unit is pending, the TPP_BT_NOTE_* state of send */ /** @} */
+    tpp_bt_sink sink;  /**< shared with the stack's callbacks */
+    tpp_bt_port *port; /**< the stack: own (connect) or the caller's (use) */
+    tpp_bt_port own;   /**< connect: the state of the port */
+    uint8_t *rec;      /**< the record being read: TPP_BT_HEAD + sink.cap bytes */
+    uint64_t retry_at; /**< ms: no new notification before it (the stack said "not now") */
+    /** @{ */ uint32_t max_unit, unit, told, refused;
+    /**< the largest unit; the unit size of this connection; the size Link was last given; the length of the unit last refused */ /** @} */
+    uint32_t pend;                                                                       /**< bytes of the record in rec, 0 when none */
+    /** @{ */ uint32_t ev_kind, ev_unit; /**< the event to hand out next, 0 when none */ /** @} */
+    /** @{ */ uint8_t gen, connected, subscribed, up, failed, reup, owns, pend_unit, note;
+    /**< flags of the binding: the generation of the connection, connected, subscribed, the link told up, failed, to be told up again, owns the port, a unit is pending, the TPP_BT_NOTE_* state of send */ /** @} */
 } tpp_bt_binding;
 
 /** Reads the queue and moves the state until an event waits (TPP_BT_EVENT), a received unit waits in rec (TPP_BT_UNIT) or nothing is left (TPP_BT_NONE). @param b the binding @return TPP_BT_EVENT, TPP_BT_UNIT or TPP_BT_NONE: what it stopped at */

@@ -16,7 +16,10 @@
 namespace tpp_test {
 
 /// What a side does with a request: keeps it for a later Reply, or replies inside the handler.
-enum class Serve { kLater, kInside };
+enum class Serve {
+  kLater,
+  kInside
+};
 
 /// One side: a link with a hook, and handlers that take everything.
 class Side {
@@ -53,12 +56,23 @@ class Side {
     rc_ = tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_);
   }
   /// Releases the link.
-  ~Side() { (void)tpp_link_deinit(link_); }
+  ~Side() {
+    (void)tpp_link_deinit(link_);
+  }
   Side(const Side&) = delete;             ///< Not copyable.
   Side& operator=(const Side&) = delete;  ///< Not assignable.
-  tpp_link* l() { return link_; }                  ///< The link.
-  bool ok() const { return rc_ == TPP_LINK_OK; }   ///< True when the link was initialised.
-  char name() const { return name_; }              ///< The letter of the side.
+  /// The link.
+  tpp_link* l() {
+    return link_;
+  }
+  /// True when the link was initialised.
+  bool ok() const {
+    return rc_ == TPP_LINK_OK;
+  }
+  /// The letter of the side.
+  char name() const {
+    return name_;
+  }
   /// A call of method id on channel with a two byte body; *call_id is the call. The result status goes to results.
   std::int32_t Call(std::uint32_t channel, std::uint32_t id, std::uint32_t deadline_ms, std::uint64_t at, std::uint32_t* call_id) {
     tpp_link_call_args a = {};
@@ -88,33 +102,43 @@ class Side {
     return tpp_link_publish(link_, &a, at);
   }
   /// A reply to the call id.
-  std::int32_t Reply(std::uint32_t call_id, std::uint64_t at) { return tpp_link_reply(link_, call_id, 0, body.data(), static_cast<std::uint32_t>(body.size()), at); }
-  std::vector<std::uint8_t> body{8, 1};   ///< The payload of every call, publish and reply.
-  Log log;                                 ///< What the hook saw.
-  std::uint64_t now = 0;                   ///< The time the handlers reply at.
-  Serve serve = Serve::kLater;             ///< What the request handler does.
-  std::vector<std::uint32_t> served;       ///< The call ids of the requests that arrived.
-  std::vector<std::uint32_t> results;      ///< The status of every call or publish that ended.
+  std::int32_t Reply(std::uint32_t call_id, std::uint64_t at) {
+    return tpp_link_reply(link_, call_id, 0, body.data(), static_cast<std::uint32_t>(body.size()), at);
+  }
+  std::vector<std::uint8_t> body{8, 1};  ///< The payload of every call, publish and reply.
+  Log log;                               ///< What the hook saw.
+  std::uint64_t now = 0;                 ///< The time the handlers reply at.
+  Serve serve = Serve::kLater;           ///< What the request handler does.
+  std::vector<std::uint32_t> served;     ///< The call ids of the requests that arrived.
+  std::vector<std::uint32_t> results;    ///< The status of every call or publish that ended.
 
  private:
   /// Records the status of a call or publish that ended.
-  static void OnResult(void* u, const tpp_link_result* r) { static_cast<Side*>(u)->results.push_back(r->status); }
+  static void OnResult(void* u, const tpp_link_result* r) {
+    static_cast<Side*>(u)->results.push_back(r->status);
+  }
   /// Takes every publish.
-  static std::int32_t OnMessage(void*, const tpp_link_message*) { return TPP_LINK_OK; }
+  static std::int32_t OnMessage(void*, const tpp_link_message*) {
+    return TPP_LINK_OK;
+  }
   /// Takes every item.
-  static std::int32_t OnItem(void*, const tpp_link_item*) { return TPP_LINK_OK; }
+  static std::int32_t OnItem(void*, const tpp_link_item*) {
+    return TPP_LINK_OK;
+  }
   /// Keeps the call id of the request and, when serve says so, replies inside the handler.
   static std::int32_t OnRequest(void* u, const tpp_link_request* r) {
     Side* s = static_cast<Side*>(u);
     s->served.push_back(r->call_id);
-    if (s->serve == Serve::kInside) (void)s->Reply(r->call_id, s->now);
+    if (s->serve == Serve::kInside) {
+      (void)s->Reply(r->call_id, s->now);
+    }
     return TPP_LINK_OK;
   }
-  char name_;                        ///< The letter of the side.
-  tpp_link_config cfg_ = {};         ///< Its configuration.
-  std::vector<std::uint64_t> mem_;   ///< The memory of the link.
-  tpp_link* link_ = nullptr;         ///< The link.
-  std::int32_t rc_ = 0;              ///< The result of tpp_link_init.
+  char name_;                       ///< The letter of the side.
+  tpp_link_config cfg_ = {};        ///< Its configuration.
+  std::vector<std::uint64_t> mem_;  ///< The memory of the link.
+  tpp_link* link_ = nullptr;        ///< The link.
+  std::int32_t rc_ = 0;             ///< The result of tpp_link_init.
 };
 
 /// The two sides joined by the wire. drop(from, n) is true for the unit that side from sends as the n-th unit of the whole wire (counted from 1 after Open()).
@@ -144,14 +168,16 @@ class Pair {
     (void)tpp_link_transport_up(a.l(), 0x1111U, now);
     (void)tpp_link_transport_up(b.l(), 0x2222U, now);
     Run(50);
-    if (!keep) a.log.ev.clear(), b.log.ev.clear(), wire.clear(), sent = 0;
+    if (!keep) {
+      a.log.ev.clear(), b.log.ev.clear(), wire.clear(), sent = 0;
+    }
     return tpp_link_get_state(a.l()) == TPP_LINK_STATE_OPEN && tpp_link_get_state(b.l()) == TPP_LINK_STATE_OPEN;
   }
-  Side a, b;                          ///< The sides.
-  std::uint64_t now = 1000;           ///< The clock.
-  std::vector<std::string> wire;      ///< Every unit sent as "A> hex", with "!" before a dropped one.
+  Side a, b;                            ///< The sides.
+  std::uint64_t now = 1000;             ///< The clock.
+  std::vector<std::string> wire;        ///< Every unit sent as "A> hex", with "!" before a dropped one.
   std::function<bool(char, int)> drop;  ///< The fate of a unit: true drops it.
-  int sent = 0;                       ///< The units sent since Open().
+  int sent = 0;                         ///< The units sent since Open().
 
  private:
   /// Takes every unit src has, records it, and gives it to dst unless drop says it is lost; true when there was one.
@@ -160,15 +186,21 @@ class Pair {
     for (;;) {
       std::uint8_t out[600];
       std::uint32_t n = 0;
-      if (tpp_link_poll_send(src.l(), out, sizeof out, &n, now) != TPP_LINK_OK || n == 0) return any;
+      if (tpp_link_poll_send(src.l(), out, sizeof out, &n, now) != TPP_LINK_OK || n == 0) {
+        return any;
+      }
       ++sent;
       const bool lost = drop && drop(src.name(), sent);
       std::string s = lost ? "!" : "";
       s += src.name();
       s += "> ";
-      for (std::uint32_t i = 0; i < n; ++i) s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
+      for (std::uint32_t i = 0; i < n; ++i) {
+        s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
+      }
       wire.push_back(s);
-      if (!lost) (void)tpp_link_receive(dst.l(), out, n, now);
+      if (!lost) {
+        (void)tpp_link_receive(dst.l(), out, n, now);
+      }
       any = true;
     }
   }

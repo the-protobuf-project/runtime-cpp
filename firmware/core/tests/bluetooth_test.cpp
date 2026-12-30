@@ -26,30 +26,36 @@ const tpp::link::Config kConfig{.names = {.count = 3, .digest = 0x14BBBE7F}, .sc
 
 /// The device: started like the generated entry, with run() on a task of its own, and a central that a test moves.
 struct Device {
-  tpp::link::bluetooth::Memory<> memory;  ///< The queue of the radio: before the store, which ends first.
-  tpp::link::Storage<kLimits> store;      ///< The memory of the link.
+  tpp::link::bluetooth::Memory<> memory;                                 ///< The queue of the radio: before the store, which ends first.
+  tpp::link::Storage<kLimits> store;                                     ///< The memory of the link.
   tpp::fw::Runner runner{tpp::fw::RunnerOptions{.safe_after_ms = 100}};  ///< The runner; an output that needs the link goes safe after 0.1 s.
-  tpp::fw::Led relay{kWiring[0]};         ///< The relay.
-  btfake::Stack& stack = btfake::Stack::Get();  ///< The stack.
-  bttest::App phone;                      ///< The application of the central.
-  bttest::Mirror central{phone, stack};   ///< The central.
-  std::atomic<int> ups{0};                ///< How many sessions opened.
-  std::atomic<int> losses{0};             ///< How many were lost.
-  std::thread task;                       ///< The task of the runner.
+  tpp::fw::Led relay{kWiring[0]};                                        ///< The relay.
+  btfake::Stack& stack = btfake::Stack::Get();                           ///< The stack.
+  bttest::App phone;                                                     ///< The application of the central.
+  bttest::Mirror central{phone, stack};                                  ///< The central.
+  std::atomic<int> ups{0};                                               ///< How many sessions opened.
+  std::atomic<int> losses{0};                                            ///< How many were lost.
+  std::thread task;                                                      ///< The task of the runner.
 
   /// Boots, opens Bluetooth, starts and runs.
   bool Start() {
     stack.Reset();
     sim::reset();
-    if (!runner.wire(kWiring) || !runner.add(relay) || !runner.boot(tpp_os_now_ms())) return false;
+    if (!runner.wire(kWiring) || !runner.add(relay) || !runner.boot(tpp_os_now_ms())) {
+      return false;
+    }
     auto made = tpp::link::bluetooth::Connect(store, memory, "relay", kConfig);
-    if (!made) return false;
+    if (!made) {
+      return false;
+    }
     runner.on_link_up(tpp::fw::Hook<std::uint64_t>([this](std::uint64_t) {
       relay.set(true);
       ++ups;
     }));
     runner.on_link_lost(tpp::fw::Hook<std::uint64_t>([this](std::uint64_t) { ++losses; }));
-    if (!runner.attach(made.value()) || !runner.start(tpp_os_now_ms())) return false;
+    if (!runner.attach(made.value()) || !runner.start(tpp_os_now_ms())) {
+      return false;
+    }
     central.Make();
     task = std::thread([this] { runner.run(); });
     return true;
@@ -73,14 +79,18 @@ struct Device {
   /// Ends the task.
   ~Device() {
     runner.stop();
-    if (task.joinable()) task.join();
+    if (task.joinable()) {
+      task.join();
+    }
   }
 };
 
 /// Ends the task of the fake stack after each test, when the device of the test is gone.
 class Bluetooth : public testing::Test {
  protected:
-  void TearDown() override { btfake::Stack::Get().Reset(); }
+  void TearDown() override {
+    btfake::Stack::Get().Reset();
+  }
 };
 
 TEST_F(Bluetooth, APhoneThatGoesIsLostAtOnceAndAnotherCanCome) {
@@ -113,9 +123,13 @@ TEST_F(Bluetooth, StopEndsARunnerThatSleepsInTheWaitOfTheTransport) {
   });
   std::this_thread::sleep_for(std::chrono::milliseconds(50));  // nothing is due and no phone is there: it sleeps with no end
   runner.stop();
-  for (int i = 0; i < 2000 && !ended; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  for (int i = 0; i < 2000 && !ended; ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
   EXPECT_TRUE(ended);
-  if (!ended) (void)made.value().wake();  // so that a failure is a failure and not a hang
+  if (!ended) {
+    (void)made.value().wake();  // so that a failure is a failure and not a hang
+  }
   task.join();
 }
 

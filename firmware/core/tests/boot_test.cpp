@@ -55,7 +55,8 @@ TEST(Boot, TheOutputsAreSafeAlthoughTheLinkNeverOpens) {
 
 TEST(Boot, ASafeLevelOfOneIsWrittenAsOne) {
   sim::reset();
-  static constexpr Wire kTable[] = {{"lamp", 4, Role::Output, Active::High, 1, false}, {"valve", 5, Role::Output, Active::High, 0, true}, {"button", 6, Role::Input, Active::High, 0, false}};
+  static constexpr Wire kTable[] = {
+      {"lamp", 4, Role::Output, Active::High, 1, false}, {"valve", 5, Role::Output, Active::High, 0, true}, {"button", 6, Role::Input, Active::High, 0, false}};
   Runner runner;
   ASSERT_TRUE(runner.wire(kTable).ok());
   ASSERT_TRUE(runner.boot(10).ok());
@@ -123,7 +124,7 @@ TEST(Boot, APinTheChipRefusesIsReportedAndTheOthersAreStillSafe) {
   static constexpr Wire kTable[] = {{"ghost", 64, Role::Output, Active::High, 0, false}, {"led", 3, Role::Output, Active::High, 1, false}};
   Runner runner;
   ASSERT_TRUE(runner.wire(kTable).ok());
-  EXPECT_FALSE(runner.boot(1).ok());  // the first failure is returned
+  EXPECT_FALSE(runner.boot(1).ok());      // the first failure is returned
   EXPECT_EQ(runner.life(), Life::Check);  // and the device goes on: it must stay reachable to say so
   EXPECT_EQ(sim::level(3), 1);
 }

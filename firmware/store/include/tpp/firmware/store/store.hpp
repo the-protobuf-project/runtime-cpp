@@ -18,13 +18,15 @@ namespace tpp::fw {
 /// The keys of the library. A number is never used again for something else. An application takes its own from kFirstAppKey on; a key that this firmware
 /// does not know is left alone, so a value of another version is still there when that version comes back.
 enum StoreKey : std::uint32_t {  // NOLINT(performance-enum-size): a key is a 32-bit number of the store, and an application's go past 16 bits
-  kKeySettings = 1,   ///< The message Settings of the product, one value.
-  kKeyOwner = 2,      ///< The owner flag of the claim (claim.hpp).
-  kKeyClaimHold = 3,  ///< How long the claim button must be held, in milliseconds, 4 bytes.
-  kKeyTransport = 4,  ///< Whether Link runs over a wire or over Bluetooth in a firmware that has both (transport.hpp), 4 bytes.
-  kFirstAppKey = TPP_HW_STORE_APP_KEY,  ///< The first key of an application. The store keeps room for the values above, so its keys are refused before that room is used.
-  kLastRememberedKey = 1999,   ///< The last one of those below.
-  kFirstRememberedKey = 1000,  ///< 1000 and the number of a field: the values of the product's message Remembered (remembered.hpp), up to 1999. An application's own keys stay out of 1000 to 1999.
+  kKeySettings = 1,              ///< The message Settings of the product, one value.
+  kKeyOwner = 2,                 ///< The owner flag of the claim (claim.hpp).
+  kKeyClaimHold = 3,             ///< How long the claim button must be held, in milliseconds, 4 bytes.
+  kKeyTransport = 4,             ///< Whether Link runs over a wire or over Bluetooth in a firmware that has both (transport.hpp), 4 bytes.
+  /// The first key of an application. The store keeps room for the values above, so its keys are refused before that room is used.
+  kFirstAppKey = TPP_HW_STORE_APP_KEY,
+  kLastRememberedKey = 1999,  ///< The last one of those below.
+  /// 1000 and the number of a field: the values of the product's message Remembered (remembered.hpp), up to 1999. An application's own keys stay out of 1000 to 1999.
+  kFirstRememberedKey = 1000,
 };
 
 /// What load() found.
@@ -41,14 +43,16 @@ struct Loaded {
   Found found = Found::Nothing;  ///< What was found.
   std::uint32_t size = 0;        ///< The size of the stored value in bytes; 0 unless found is Value.
   /// True when a value was copied. @return true when a value was copied
-  bool ok() const { return found == Found::Value; }
+  bool ok() const {
+    return found == Found::Value;
+  }
 };
 
 /// The store of the device. One for a program, used by the runner's task only. It holds no copy of a value, only what went wrong.
 class Store {
  public:
-  static constexpr std::uint32_t kMaxValue = 234;     ///< The largest value: what the chip keeps, less the 6 bytes of the record.
-  static constexpr std::uint8_t kRecordVersion = 1;   ///< The first byte of a record: version, length, the value, CRC-32.
+  static constexpr std::uint32_t kMaxValue = 234;    ///< The largest value: what the chip keeps, less the 6 bytes of the record.
+  static constexpr std::uint8_t kRecordVersion = 1;  ///< The first byte of a record: version, length, the value, CRC-32.
 
   /// Reads the value of key into out, which holds the caller's defaults. A shorter value (older firmware wrote it) fills the front and leaves the defaults
   /// behind it; of a longer one (newer firmware) the front is taken. Anything but Found::Value leaves out as it was. @param key the key @param out holds the defaults and receives the value @return what was read
@@ -68,7 +72,9 @@ class Store {
   /// Whether key has a value, without reading it: Value (good or not), Nothing, or Failed when the store cannot say. It counts no failure. @param key the key @return Value, Nothing, or Failed when the store cannot say
   Found look(std::uint32_t key) const;
   /// True when key has a value, good or not, or when the store cannot say. It counts no failure. @param key the key @return true when key has a value, good or not, or when the store cannot say
-  bool holds(std::uint32_t key) const { return look(key) != Found::Nothing; }
+  bool holds(std::uint32_t key) const {
+    return look(key) != Found::Nothing;
+  }
 
   /// Reads a number into value, which holds the default; anything but Found::Value leaves it as it was, and so does a value longer than 4 bytes. @param key the key @param value holds the default and receives the number @return Value when a number was read
   Found load_number(std::uint32_t key, std::uint32_t& value);
@@ -78,9 +84,13 @@ class Store {
   link::Status save_u32(std::uint32_t key, std::uint32_t value);
 
   /// How many times a value was damaged, or the chip refused to read, write or remove one, since the start (the health reply's store_failures). @return how many times a value was damaged, or the chip refused to read, write or remove one, since the start (the health reply's store_failures)
-  std::uint32_t failures() const { return failures_; }
+  std::uint32_t failures() const {
+    return failures_;
+  }
   /// The last code that the chip refused with (Ok when it never did). @return the last code the chip refused with
-  link::Status last_error() const { return last_; }
+  link::Status last_error() const {
+    return last_;
+  }
 
  private:
   /// Counts a failure of the chip and gives its code. @param code the code of the chip @return the code as a status

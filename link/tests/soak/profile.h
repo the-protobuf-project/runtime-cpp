@@ -40,7 +40,9 @@ inline const Profile* Profiles() {
 /// The profile with this name, or nullptr.
 inline const Profile* FindProfile(const char* name) {
   for (unsigned i = 0; i < kProfileCount; ++i) {
-    if (std::strcmp(Profiles()[i].name, name) == 0) return &Profiles()[i];
+    if (std::strcmp(Profiles()[i].name, name) == 0) {
+      return &Profiles()[i];
+    }
   }
   return nullptr;
 }

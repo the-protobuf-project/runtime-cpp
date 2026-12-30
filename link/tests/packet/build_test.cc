@@ -12,8 +12,7 @@ using namespace tpp_test;
 
 // Builds with every cap from 0 to size + 2: short ones return BUFFER_TOO_SMALL with the full size in *len, and none writes
 // outside its buffer.
-template <typename Fn>
-void EveryCap(const Bytes& want, Fn build) {
+template <typename Fn> void EveryCap(const Bytes& want, Fn build) {
   for (std::size_t cap = 0; cap <= want.size() + 2; ++cap) {
     Guarded g(cap);
     std::uint32_t len = 0;
@@ -55,13 +54,27 @@ TEST(Build, HelloFieldsOutsideSection34AreRefused) {
   std::int32_t rc = 0;
   for (int field = 0; field < 7; ++field) {
     tpp_link_pkt p = HelloA();
-    if (field == 0) p.versions = 0x00;
-    if (field == 1) p.versions = 0x12;
-    if (field == 2) p.my_nonce = 0;
-    if (field == 3) p.max_packet = 19;
-    if (field == 4) p.max_message = 0;
-    if (field == 5) p.frag_window = 0;
-    if (field == 6) p.names_count = 12257;
+    if (field == 0) {
+      p.versions = 0x00;
+    }
+    if (field == 1) {
+      p.versions = 0x12;
+    }
+    if (field == 2) {
+      p.my_nonce = 0;
+    }
+    if (field == 3) {
+      p.max_packet = 19;
+    }
+    if (field == 4) {
+      p.max_message = 0;
+    }
+    if (field == 5) {
+      p.frag_window = 0;
+    }
+    if (field == 6) {
+      p.names_count = 12257;
+    }
     EXPECT_TRUE(BuildHello(p, &rc).empty());
     EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);
   }
@@ -78,7 +91,7 @@ TEST(Build, HelloSendsReservedBitsAsZero) {
   EXPECT_EQ(out[0], 0x01);  // only E
   EXPECT_EQ(out[15], (TPP_LINK_STREAMING ? 0xF0 : 0x00) | 0x01 | (TPP_LINK_SECURITY ? 0x02 : 0x00));
   EXPECT_EQ(out[15] & 0x0C, 0);  // bits 3-2, in every build
-  p.capabilities = 0xFD;  // SECURE not asked for: the builder does not add it
+  p.capabilities = 0xFD;         // SECURE not asked for: the builder does not add it
   EXPECT_EQ(BuildHello(p)[15], TPP_LINK_STREAMING ? 0xF1 : 0x01);
 }
 
@@ -92,27 +105,50 @@ TEST(Build, DataFieldsWithNoWireFormAreRefused) {
   };
   tpp_link_pkt p = Data(0, 1, 0, 0, payload);
   EXPECT_FALSE(BuildData(p, &pub).empty());
-  p.flags = 4; refused(p, &pub);                       // a reserved flag
-  p = Data(0, 16, 0, 0, payload); refused(p, &pub);    // channel above 15
-  p = Data(0, 1, 16, 0, payload); refused(p, &pub);    // kind above 15
-  p = Data(0, 1, 1, 0, payload); refused(p, &pub);     // the header is not that of the kind
-  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, payload); p.offset = 65535; p.total_len = 9; refused(p, nullptr);
-  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, Bytes()); p.offset = 5; refused(p, nullptr);  // a fragment carries a byte
-  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, payload); p.offset = 0; p.total_len = 0; refused(p, &pub);
-  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, payload); p.offset = 0; p.total_len = 65536; refused(p, &pub);
-  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, Hex("AA BB")); p.offset = 0; p.total_len = 1; refused(p, &pub);  // more than total_len
-  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, payload); p.offset = 5; refused(p, &pub);  // a continuation has no header
-  p = Data(0, 1, 0, 0, payload); p.body_len = 65536; refused(p, &pub);
-  p = Data(0, 1, 0, 0, payload); p.body = nullptr; refused(p, &pub);
+  p.flags = 4;
+  refused(p, &pub);  // a reserved flag
+  p = Data(0, 16, 0, 0, payload);
+  refused(p, &pub);  // channel above 15
+  p = Data(0, 1, 16, 0, payload);
+  refused(p, &pub);  // kind above 15
+  p = Data(0, 1, 1, 0, payload);
+  refused(p, &pub);  // the header is not that of the kind
+  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, payload);
+  p.offset = 65535;
+  p.total_len = 9;
+  refused(p, nullptr);
+  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, Bytes());
+  p.offset = 5;
+  refused(p, nullptr);  // a fragment carries a byte
+  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, payload);
+  p.offset = 0;
+  p.total_len = 0;
+  refused(p, &pub);
+  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, payload);
+  p.offset = 0;
+  p.total_len = 65536;
+  refused(p, &pub);
+  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, Hex("AA BB"));
+  p.offset = 0;
+  p.total_len = 1;
+  refused(p, &pub);  // more than total_len
+  p = Data(TPP_LINK_PF_FRAG, 1, 0, 0, payload);
+  p.offset = 5;
+  refused(p, &pub);  // a continuation has no header
+  p = Data(0, 1, 0, 0, payload);
+  p.body_len = 65536;
+  refused(p, &pub);
+  p = Data(0, 1, 0, 0, payload);
+  p.body = nullptr;
+  refused(p, &pub);
 }
 
 TEST(Build, MessageHeadersWithNoWireFormAreRefused) {
   const Bytes payload = Hex("AA");
-  const tpp_link_msg_head bad[] = {
-      Head(TPP_LINK_KIND_PUBLISH, 0, 0, 0, 0),     Head(TPP_LINK_KIND_PUBLISH, 16384, 0, 0, 0),
-      Head(TPP_LINK_KIND_REQUEST, 1, 0, 5, 0),     Head(TPP_LINK_KIND_REQUEST, 1, 1, 0, 0),
-      Head(TPP_LINK_KIND_REQUEST, 1, 1, 2097152, 0), Head(TPP_LINK_KIND_REQUEST, 0, 1, 5, 0),
-      Head(TPP_LINK_KIND_REPLY, 0, 0, 0, 0),       Head(TPP_LINK_KIND_CANCEL, 0, 0, 0, 0)};
+  const tpp_link_msg_head bad[] = {Head(TPP_LINK_KIND_PUBLISH, 0, 0, 0, 0),       Head(TPP_LINK_KIND_PUBLISH, 16384, 0, 0, 0),
+                                   Head(TPP_LINK_KIND_REQUEST, 1, 0, 5, 0),       Head(TPP_LINK_KIND_REQUEST, 1, 1, 0, 0),
+                                   Head(TPP_LINK_KIND_REQUEST, 1, 1, 2097152, 0), Head(TPP_LINK_KIND_REQUEST, 0, 1, 5, 0),
+                                   Head(TPP_LINK_KIND_REPLY, 0, 0, 0, 0),         Head(TPP_LINK_KIND_CANCEL, 0, 0, 0, 0)};
   for (const tpp_link_msg_head& h : bad) {
     std::int32_t rc = 0;
     EXPECT_TRUE(BuildData(Data(TPP_LINK_PF_ACKREQ, 1, h.kind, 0, payload), &h, &rc).empty());
@@ -131,21 +167,48 @@ TEST(Build, AckFieldsWithNoWireFormAreRefused) {
     EXPECT_TRUE(BuildAck(p, &rc).empty());
     EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);
   };
-  for (std::uint8_t s = 9; s <= 15; ++s) { p = {}; p.status = s; refused(); }  // 9..15 are never sent (spec 3.3)
-  p = {}; p.status = 8;                                      // 8 AUTH is the answer to a SECURE message: built only with security
+  for (std::uint8_t s = 9; s <= 15; ++s) {
+    p = {};
+    p.status = s;
+    refused();
+  }  // 9..15 are never sent (spec 3.3)
+  p = {};
+  p.status = 8;  // 8 AUTH is the answer to a SECURE message: built only with security
   if (TPP_LINK_SECURITY) {
     EXPECT_EQ(BuildAck(p), Hex("20 08 00"));
   } else {
     refused();
   }
-  p = {}; p.status = 8; p.flags = TPP_LINK_PF_PROGRESS; p.offset = 5; refused();  // a progress ACK has status 0, in every build
-  p = {}; p.status = 16; refused();                          // not a nibble
-  p = {}; p.channel = 16; refused();
-  p = {}; p.flags = 2; refused();                            // a reserved flag
-  p = {}; p.flags = TPP_LINK_PF_PROGRESS; refused();         // offset 0
-  p = {}; p.flags = TPP_LINK_PF_PROGRESS; p.offset = 65535; refused();
-  p = {}; p.flags = TPP_LINK_PF_PROGRESS; p.offset = 5; p.status = 1; refused();
-  p = {}; p.status = 7; p.channel = 15; p.seq = 255;
+  p = {};
+  p.status = 8;
+  p.flags = TPP_LINK_PF_PROGRESS;
+  p.offset = 5;
+  refused();  // a progress ACK has status 0, in every build
+  p = {};
+  p.status = 16;
+  refused();  // not a nibble
+  p = {};
+  p.channel = 16;
+  refused();
+  p = {};
+  p.flags = 2;
+  refused();  // a reserved flag
+  p = {};
+  p.flags = TPP_LINK_PF_PROGRESS;
+  refused();  // offset 0
+  p = {};
+  p.flags = TPP_LINK_PF_PROGRESS;
+  p.offset = 65535;
+  refused();
+  p = {};
+  p.flags = TPP_LINK_PF_PROGRESS;
+  p.offset = 5;
+  p.status = 1;
+  refused();
+  p = {};
+  p.status = 7;
+  p.channel = 15;
+  p.seq = 255;
   EXPECT_EQ(BuildAck(p), Hex("20 F7 FF"));
 }
 

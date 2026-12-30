@@ -20,12 +20,16 @@ Bytes RefEncode(const Bytes& d) {
   std::size_t i = 0;
   for (;;) {
     std::size_t run = 0;
-    while (run < 254 && i + run < d.size() && d[i + run] != 0) ++run;
+    while (run < 254 && i + run < d.size() && d[i + run] != 0) {
+      ++run;
+    }
     out.push_back(static_cast<std::uint8_t>(run + 1));
     out.insert(out.end(), d.begin() + static_cast<std::ptrdiff_t>(i), d.begin() + static_cast<std::ptrdiff_t>(i + run));
     i += run;
     if (run == 254) {
-      if (i == d.size()) break;
+      if (i == d.size()) {
+        break;
+      }
     } else if (i < d.size()) {
       ++i;  // the zero that ended the run; go on even when it was the last byte
     } else {
@@ -41,11 +45,18 @@ bool RefDecode(const Bytes& f, Bytes* out) {
   std::size_t i = 0;
   while (i < f.size()) {
     const std::size_t c = f[i++];
-    if (c == 0 || c - 1 > f.size() - i) return false;
-    if (std::find(f.begin() + static_cast<std::ptrdiff_t>(i), f.begin() + static_cast<std::ptrdiff_t>(i + c - 1), 0) != f.begin() + static_cast<std::ptrdiff_t>(i + c - 1)) return false;  // a 00 data byte
+    if (c == 0 || c - 1 > f.size() - i) {
+      return false;
+    }
+    if (std::find(f.begin() + static_cast<std::ptrdiff_t>(i), f.begin() + static_cast<std::ptrdiff_t>(i + c - 1), 0) !=
+        f.begin() + static_cast<std::ptrdiff_t>(i + c - 1)) {
+      return false;  // a 00 data byte
+    }
     out->insert(out->end(), f.begin() + static_cast<std::ptrdiff_t>(i), f.begin() + static_cast<std::ptrdiff_t>(i + c - 1));
     i += c - 1;
-    if (c < 255 && i < f.size()) out->push_back(0);
+    if (c < 255 && i < f.size()) {
+      out->push_back(0);
+    }
   }
   return true;
 }
@@ -100,8 +111,14 @@ void CheckCrc(const Bytes& c) {
   TPP_FUZZ_CHECK(tpp_link_crc32_update(0, d, cut, &a) == TPP_LINK_OK);
   TPP_FUZZ_CHECK(tpp_link_crc32_update(a, d + cut, len - cut, &b) == TPP_LINK_OK && b == whole);
   const u32 first = len * 2654435761u;
-  const std::uint8_t prefix[8] = {static_cast<std::uint8_t>(first), static_cast<std::uint8_t>(first >> 8),
-                                  static_cast<std::uint8_t>(first >> 16), static_cast<std::uint8_t>(first >> 24), 4, 3, 2, 1};
+  const std::uint8_t prefix[8] = {static_cast<std::uint8_t>(first),
+                                  static_cast<std::uint8_t>(first >> 8),
+                                  static_cast<std::uint8_t>(first >> 16),
+                                  static_cast<std::uint8_t>(first >> 24),
+                                  4,
+                                  3,
+                                  2,
+                                  1};
   TPP_FUZZ_CHECK(tpp_link_crc32_update(0, prefix, 8, &a) == TPP_LINK_OK);
   TPP_FUZZ_CHECK(tpp_link_crc32_update(a, d, len, &chained) == TPP_LINK_OK);
   TPP_FUZZ_CHECK(tpp_link_crc32_packet(first, 0x01020304u, d, len, &packet) == TPP_LINK_OK && packet == chained);
@@ -134,12 +151,14 @@ void CheckContent(const Bytes& content) {
 void CheckFrame(const Bytes& frame) {
   TPP_FUZZ_CHECK(!frame.empty() && std::find(frame.begin(), frame.end(), 0) == frame.end());
   Bytes content;
-  if (!CoreDecode(frame, &content)) return;
+  if (!CoreDecode(frame, &content)) {
+    return;
+  }
   TPP_FUZZ_CHECK(content.size() <= frame.size());
   CheckContent(content);
   const bool same = RefEncode(content) == frame;  // the core encoder agrees with it (CheckContent)
-  TPP_FUZZ_CHECK(same == IsCanonical(frame));    // encode(decode(x)) == x exactly for the canonical frames
-  CheckParse(content);                             // the decoded unit goes on to the packet parser
+  TPP_FUZZ_CHECK(same == IsCanonical(frame));     // encode(decode(x)) == x exactly for the canonical frames
+  CheckParse(content);                            // the decoded unit goes on to the packet parser
 }
 
 }  // namespace tpp_fuzz

@@ -28,9 +28,13 @@ class Rng {
     return s_ * 0x2545F4914F6CDD1DULL;
   }
   /** A value in 0..n-1 (n > 0). */
-  std::uint32_t Below(std::uint32_t n) { return static_cast<std::uint32_t>((Next() >> 32) % n); }
+  std::uint32_t Below(std::uint32_t n) {
+    return static_cast<std::uint32_t>((Next() >> 32) % n);
+  }
   /** A byte. */
-  std::uint8_t Byte() { return static_cast<std::uint8_t>(Next() >> 40); }
+  std::uint8_t Byte() {
+    return static_cast<std::uint8_t>(Next() >> 40);
+  }
 
  private:
   /** The state of the generator (never 0). */
@@ -38,7 +42,11 @@ class Rng {
 };
 
 /** The three targets of this directory: the packet decoder, the stream frame decoder and the message reassembly. */
-enum class Target { kPacket, kStream, kReassembly };
+enum class Target {
+  kPacket,
+  kStream,
+  kReassembly
+};
 
 /** The seed corpus of a target as (file name, bytes): the examples, as the target reads them (the stream target gets its 2-byte header). */
 std::vector<std::pair<std::string, Bytes>> SeedCorpus(Target target);

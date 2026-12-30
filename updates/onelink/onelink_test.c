@@ -21,22 +21,32 @@ static uint32_t seen_n, seen_offset[ITEMS + 1u], seen_state[ITEMS + 1u];
 /* The device's own progress at the moment the host takes item k of the replay. */
 static void on_item(void *user, uint32_t item) {
     const tpp_updates_status st = scen_status(&((ol_rig *)user)->s);
-    if (item <= ITEMS) seen_offset[item] = st.offset, seen_state[item] = st.state;
+    if (item <= ITEMS) {
+        seen_offset[item] = st.offset, seen_state[item] = st.state;
+    }
     seen_n = item;
 }
 
 /** Steps the rig until done() is true, at most BOUND steps. */
 static void until(int32_t (*done)(void)) {
     uint64_t now;
-    for (uint32_t i = 0u; i < BOUND && !done(); i++) (void)ol_step(&R, &now);
+    for (uint32_t i = 0u; i < BOUND && !done(); i++) {
+        (void)ol_step(&R, &now);
+    }
 }
 
 /** True when the host's ConfigureReporting ended. */
-static int32_t configured(void) { return thermo_host_seen_get(R.thh).configure_status != -1; }
+static int32_t configured(void) {
+    return thermo_host_seen_get(R.thh).configure_status != -1;
+}
 /** True when the host's ReplayReadings ended. */
-static int32_t replayed(void) { return thermo_host_seen_get(R.thh).replay_status != -1; }
+static int32_t replayed(void) {
+    return thermo_host_seen_get(R.thh).replay_status != -1;
+}
 /** True when the host saw at least three readings. */
-static int32_t published(void) { return thermo_host_seen_get(R.thh).readings >= 3u; }
+static int32_t published(void) {
+    return thermo_host_seen_get(R.thh).readings >= 3u;
+}
 
 /** Reads the new image of the rig, for the updater. */
 static int32_t read_image(void *user, uint32_t offset, uint8_t *buf, uint32_t len) {
@@ -48,10 +58,14 @@ static int32_t read_image(void *user, uint32_t offset, uint8_t *buf, uint32_t le
 static void no_refusals(const tpp_link_conn *c, const char *end) {
     tpp_link_counters k = {TPP_LINK_HEAD(tpp_link_counters)};
     CHECK(tpp_link_get_counters(tpp_link_conn_link(c), &k) == TPP_LINK_OK);
-    if (k.refused_busy + k.refused_unknown_id + k.refused_no_handler + k.refused_unsupported + k.refused_malformed + k.refused_too_large + k.refused_not_open != 0u)
-        (void)printf("refusals at the %s: busy %u unknown_id %u no_handler %u unsupported %u malformed %u too_large %u not_open %u\n", end, k.refused_busy, k.refused_unknown_id,
-                     k.refused_no_handler, k.refused_unsupported, k.refused_malformed, k.refused_too_large, k.refused_not_open);
-    CHECK(k.refused_busy + k.refused_unknown_id + k.refused_no_handler + k.refused_unsupported + k.refused_malformed + k.refused_too_large + k.refused_not_open == 0u);
+    if (k.refused_busy + k.refused_unknown_id + k.refused_no_handler + k.refused_unsupported + k.refused_malformed + k.refused_too_large + k.refused_not_open !=
+        0u) {
+        (void)printf("refusals at the %s: busy %u unknown_id %u no_handler %u unsupported %u malformed %u too_large %u not_open %u\n", end, k.refused_busy,
+                     k.refused_unknown_id, k.refused_no_handler, k.refused_unsupported, k.refused_malformed, k.refused_too_large, k.refused_not_open);
+    }
+    CHECK(k.refused_busy + k.refused_unknown_id + k.refused_no_handler + k.refused_unsupported + k.refused_malformed + k.refused_too_large +
+              k.refused_not_open ==
+          0u);
 }
 
 /* The update of the rig, to the end: apply, confirm in the trial. */
@@ -60,8 +74,10 @@ static tpp_updates_attempt update(void) {
     tpp_updates_attempt rec;
     memset(&c, 0, sizeof c);
     memset(&rec, 0, sizeof rec);
-    c.struct_size = (uint32_t)sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION, c.attempt_id = R.s.attempt, c.body = R.s.body, c.signature = R.s.sig, c.key_id = FAKE_KEY_ID;
-    c.image.size = R.s.new_size, c.image.user = &R, c.image.read = read_image, c.apply = 1u, c.in_trial = TPP_UPDATES_IN_TRIAL_CONFIRM, c.total_ms = 600000u, c.segment_ms = 60000u;
+    c.struct_size = (uint32_t)sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION, c.attempt_id = R.s.attempt, c.body = R.s.body, c.signature = R.s.sig,
+    c.key_id = FAKE_KEY_ID;
+    c.image.size = R.s.new_size, c.image.user = &R, c.image.read = read_image, c.apply = 1u, c.in_trial = TPP_UPDATES_IN_TRIAL_CONFIRM, c.total_ms = 600000u,
+    c.segment_ms = 60000u;
     CHECK(tpp_updates_host_run(R.hs, &c, &rec) == 0);
     return rec;
 }
@@ -72,7 +88,8 @@ static void table_agrees(void) {
     CHECK(ol_open(&R, IMAGE, 0, NULL) == 0);
     CHECK(ol_wait_open(&R, 5000u));
     CHECK(LINK_TABLE_N == 13u && LINK_TABLE_CHANNELS_NEEDED == 7u);
-    CHECK(tpp_link_get_peer_info(tpp_link_conn_link(&R.dev_conn), &a) == TPP_LINK_OK && tpp_link_get_peer_info(tpp_link_conn_link(&R.host_conn), &b) == TPP_LINK_OK);
+    CHECK(tpp_link_get_peer_info(tpp_link_conn_link(&R.dev_conn), &a) == TPP_LINK_OK &&
+          tpp_link_get_peer_info(tpp_link_conn_link(&R.host_conn), &b) == TPP_LINK_OK);
     CHECK(a.agreed_names == LINK_TABLE_N && b.agreed_names == LINK_TABLE_N && a.schemas_equal == 1u && b.schemas_equal == 1u);
 }
 
@@ -89,7 +106,9 @@ static void thermometer_and_status(void) {
     CHECK(thermo_host_seen_get(R.thh).configure_status == TPP_LINK_STATUS_INVALID_ARGUMENT);
     memset(&st, 0, sizeof st);
     CHECK(tpp_updates_host_inspect(R.hs, 0u, &st) == 0 && st.state == TPP_UPDATES_STATE_IDLE && st.slot_capacity >= IMAGE);
-    for (uint32_t i = 0u; i < 3u; i++) CHECK(thermo_publish(R.th, R.now) == TPP_LINK_OK);
+    for (uint32_t i = 0u; i < 3u; i++) {
+        CHECK(thermo_publish(R.th, R.now) == TPP_LINK_OK);
+    }
     until(published);
     CHECK(thermo_host_seen_get(R.thh).readings == 3u);
     CHECK(thermo_host_replay(R.thh, 10, R.now) == TPP_LINK_OK);
@@ -150,7 +169,9 @@ static void stream_during_upload(void) {
     }
     CHECK(seen_offset[ITEMS] > seen_offset[1]);
     (void)printf("replay of %u items inside the upload: offsets at the items", ITEMS);
-    for (uint32_t k = 1u; k <= ITEMS; k++) (void)printf(" %u", seen_offset[k]);
+    for (uint32_t k = 1u; k <= ITEMS; k++) {
+        (void)printf(" %u", seen_offset[k]);
+    }
     (void)printf(" of %u; update %s\n", IMAGE, rec.outcome == TPP_UPDATES_OUTCOME_CONFIRMED ? "CONFIRMED" : "NOT CONFIRMED");
     no_refusals(&R.dev_conn, "device");
     no_refusals(&R.host_conn, "host");

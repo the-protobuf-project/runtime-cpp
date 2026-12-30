@@ -56,10 +56,14 @@ struct App {
   }
   bool Step(std::uint64_t now) {
     link.pump(now);
-    if (sent || link->state() != State::Open) return true;
+    if (sent || link->state() != State::Open) {
+      return true;
+    }
     auto started = link->call(kSetInterval, Interval{500}, 1000, [this](const Outcome<Interval>& o) { replied = o.ok(); }, now);
     sent = static_cast<bool>(started);
-    if (sent) call = std::move(started.value());
+    if (sent) {
+      call = std::move(started.value());
+    }
     return sent;
   }
   Connection link;
@@ -106,8 +110,12 @@ target_link_libraries(app PRIVATE tpp::link tpp::link_cpp)
 ```cpp
 tpp::link::Status Start() {
   return c_->serve(kSetInterval, [this](const Interval& want, tpp::link::Reply<Interval> reply) -> tpp::link::Status {
-    if (want.ms < kMinIntervalMs || want.ms > kMaxIntervalMs) return reply.fail(tpp::link::Rpc::InvalidArgument);  // outside the contract
-    if (!reply.ok(want)) return tpp::link::Status::Busy;                    // nothing done: the caller may send it again
+    if (want.ms < kMinIntervalMs || want.ms > kMaxIntervalMs) {
+      return reply.fail(tpp::link::Rpc::InvalidArgument);  // outside the contract
+    }
+    if (!reply.ok(want)) {
+      return tpp::link::Status::Busy;  // nothing done: the caller may send it again
+    }
     interval_ms_ = want.ms;
     ++served_;
     std::printf("device: interval is now %u ms\n", static_cast<unsigned>(want.ms));
@@ -144,12 +152,16 @@ static tpp_updates *start_core(const args *a) {
     tpp_updates *u = NULL;
     memset(&c, 0, sizeof c);
     c.struct_size = (uint32_t)sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION;
-    c.boot = &g_plat.d.boot.ops, c.slot = &g_plat.d.slot.ops, c.store = &g_plat.d.store.ops, c.crypto = &g_plat.d.crypto, c.clock = &g_plat.d.clock, c.hooks = &g_plat.d.hooks;
+    c.boot = &g_plat.d.boot.ops, c.slot = &g_plat.d.slot.ops, c.store = &g_plat.d.store.ops, c.crypto = &g_plat.d.crypto, c.clock = &g_plat.d.clock,
+    c.hooks = &g_plat.d.hooks;
     memset(c.product_id, 0x50, 16);
     c.staging_count = 2u, c.max_chunk = 192u;
     c.confirm.mode = TPP_UPDATES_CONFIRM_HOST_OR_SELF, c.confirm.healthy_ms = a->healthy_ms, c.confirm.trial_timeout_ms = a->trial_ms;
     g_plat.d.h.health = a->health ? TPP_UPDATES_HEALTH_FAILED : TPP_UPDATES_HEALTH_OK;
-    if ((uint32_t)tpp_updates_memory_size(&c) > sizeof g_core_mem || tpp_updates_init(g_core_mem, (uint32_t)sizeof g_core_mem, &c, &u) != 0 || tpp_updates_start(u) != 0) return NULL;
+    if ((uint32_t)tpp_updates_memory_size(&c) > sizeof g_core_mem || tpp_updates_init(g_core_mem, (uint32_t)sizeof g_core_mem, &c, &u) != 0 ||
+        tpp_updates_start(u) != 0) {
+        return NULL;
+    }
     return u;
 }
 ```
@@ -183,11 +195,17 @@ struct LampDevice : fwtest::v1::LampApp<LampDevice> {
   int lost_runs = 0;     ///< How many times link_lost() ran.
   int echo_runs = 0;     ///< How many times Echo ran.
   /// Runs on leaving Check.
-  void started() { ++started_runs; }
+  void started() {
+    ++started_runs;
+  }
   /// Runs when the session opens.
-  void link_up() { ++up_runs; }
+  void link_up() {
+    ++up_runs;
+  }
   /// Runs when the session is lost.
-  void link_lost() { ++lost_runs; }
+  void link_lost() {
+    ++lost_runs;
+  }
   /// Switches the LED and the relay, and says the LED.
   tpp::link::Rpc Switch(const fwtest::v1::SwitchRequest& q, fwtest::v1::State& s) {
     parts.led.set(q.on);

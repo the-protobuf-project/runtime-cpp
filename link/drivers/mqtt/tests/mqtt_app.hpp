@@ -54,7 +54,9 @@ class App {
   /// The configuration of the link.
   tpp_link_config cfg = {};
   /// True when the session is open.
-  bool Open() const { return lk != nullptr && tpp_link_get_state(lk) == TPP_LINK_STATE_OPEN; }
+  bool Open() const {
+    return lk != nullptr && tpp_link_get_state(lk) == TPP_LINK_STATE_OPEN;
+  }
   /// Publishes payload on channel 1, id 32, acknowledged or not; the code of tpp_link_publish.
   std::int32_t Publish(const Bytes& payload, bool ack) {
     tpp_link_publish_args a = {};
@@ -87,14 +89,19 @@ class App {
   void Drive() {
     while (held_call != 0 && sent_items < 10) {
       const Bytes item(20, static_cast<std::uint8_t>(sent_items));
-      if (tpp_link_send_ritem(lk, held_call, item.data(), static_cast<std::uint32_t>(item.size()), now) != TPP_LINK_OK) break;
+      if (tpp_link_send_ritem(lk, held_call, item.data(), static_cast<std::uint32_t>(item.size()), now) != TPP_LINK_OK) {
+        break;
+      }
       sent_items++;
     }
     if (held_call != 0 && sent_items == 10 && tpp_link_reply(lk, held_call, TPP_LINK_OK, nullptr, 0, now) == TPP_LINK_OK) {
       held_call = 0;
       sent_items = 0;
     }
-    if (items.size() > consumed && tpp_link_consume(lk, TPP_LINK_SIDE_CALLER, last_call, static_cast<std::uint32_t>(items.size() - consumed), now) == TPP_LINK_OK) consumed = items.size();
+    if (items.size() > consumed &&
+        tpp_link_consume(lk, TPP_LINK_SIDE_CALLER, last_call, static_cast<std::uint32_t>(items.size() - consumed), now) == TPP_LINK_OK) {
+      consumed = items.size();
+    }
   }
   /// The payloads of the publishes that arrived, and how many replies and items.
   std::vector<Bytes> messages, answers, items;
@@ -107,7 +114,9 @@ class App {
 
  private:
   /// A fresh non-zero nonce for each restart of the handshake.
-  static std::uint32_t Nonce(void* u) { return ++static_cast<App*>(u)->nonce_; }
+  static std::uint32_t Nonce(void* u) {
+    return ++static_cast<App*>(u)->nonce_;
+  }
   /// A publish arrived: kept.
   static std::int32_t OnMessage(void* u, const tpp_link_message* m) {
     static_cast<App*>(u)->messages.emplace_back(m->payload, m->payload + m->payload_len);
@@ -130,9 +139,13 @@ class App {
     return TPP_LINK_OK;
   }
   /// A session event: kept.
-  static void OnEvent(void* u, const tpp_link_event* e) { static_cast<App*>(u)->events.push_back(e->code); }
+  static void OnEvent(void* u, const tpp_link_event* e) {
+    static_cast<App*>(u)->events.push_back(e->code);
+  }
   /// The result of an acknowledged publish: kept.
-  static void OnPublished(void* u, const tpp_link_result* r) { static_cast<App*>(u)->pub_status.push_back(r->status); }
+  static void OnPublished(void* u, const tpp_link_result* r) {
+    static_cast<App*>(u)->pub_status.push_back(r->status);
+  }
   /// The result of a call: kept.
   static void OnResult(void* u, const tpp_link_result* r) {
     auto* a = static_cast<App*>(u);

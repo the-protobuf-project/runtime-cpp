@@ -16,14 +16,14 @@
 #include "psa/crypto.h"
 
 int32_t tpp_fw_random(uint8_t *out, size_t len) {
-  if (tpp_board_nonce(NULL) != 0u) {
-    esp_fill_random(out, len);
     if (tpp_board_nonce(NULL) != 0u) {
-      return 0;
+        esp_fill_random(out, len);
+        if (tpp_board_nonce(NULL) != 0u) {
+            return 0;
+        }
     }
-  }
-  memset(out, 0, len);
-  return -1;
+    memset(out, 0, len);
+    return -1;
 }
 
 #else

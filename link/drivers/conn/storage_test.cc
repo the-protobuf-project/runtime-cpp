@@ -19,17 +19,23 @@ constexpr Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
 static constinit Storage<kLimits> g_static;  // constant-initialised: no constructor runs at start-up
 
 /// True when fd is an open file descriptor.
-bool IsOpen(int fd) { return fcntl(fd, F_GETFD) != -1; }
+bool IsOpen(int fd) {
+  return fcntl(fd, F_GETFD) != -1;
+}
 
 // A fake transport: it sends nothing, receives nothing, and its state is one descriptor.
-std::int32_t FakeSend(void*, const std::uint8_t*, std::uint32_t) { return TPP_LINK_OK; }
+std::int32_t FakeSend(void*, const std::uint8_t*, std::uint32_t) {
+  return TPP_LINK_OK;
+}
 /// A transport receive that never has a unit.
 std::int32_t FakeReceive(void*, std::uint8_t*, std::uint32_t, std::uint32_t* len) {
   *len = 0;
   return TPP_LINK_OK;
 }
 /// A transport close that closes the descriptor its state points to.
-void FakeClose(void* state) { close(*static_cast<int*>(state)); }
+void FakeClose(void* state) {
+  close(*static_cast<int*>(state));
+}
 // A nonce source: LinkBase::pump makes none up, so a link that must start its handshake needs one (this one counts up from 0x4000).
 std::uint32_t FakeNonce() {
   static std::uint32_t n = 0x4000;
@@ -67,7 +73,9 @@ TEST(Storage, DestroyedAfterConnectItClosesTheDescriptorAfterUseItDoesNot) {
       EXPECT_TRUE(IsOpen(fd));
     }
     EXPECT_EQ(IsOpen(fd), !owned);
-    if (!owned) close(fd);
+    if (!owned) {
+      close(fd);
+    }
   }
 }
 

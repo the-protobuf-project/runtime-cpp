@@ -36,7 +36,9 @@ int main(int argc, char* const* argv) {
     }
   }
   std::printf("\nLatency is the time from the tpp_link_publish call to the delivery callback of the other end (steady_clock, includes the clock reads).\n");
-  std::printf("Acknowledged: one message in flight, one publish per round of pump steps. Best effort: up to tx_slots (4) messages are published before each round, so the later ones also wait for it.\n");
+  std::printf(
+      "Acknowledged: one message in flight, one publish per round of pump steps. Best effort: up to tx_slots (4) messages are published before each round, so "
+      "the later ones also wait for it.\n");
   std::printf("Compiler: %s\n", __VERSION__);
   std::printf("C++ flags: %s\n", TPP_BENCH_CXXFLAGS);
   std::printf("C flags (core and host libraries): %s\n", TPP_BENCH_CFLAGS);

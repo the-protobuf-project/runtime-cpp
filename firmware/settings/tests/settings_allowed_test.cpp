@@ -9,11 +9,11 @@ using tpp::fw::NextSettings;
 namespace {
 /// An application that wants the level below the limit.
 struct Owner {
-  Settings* settings = nullptr;        ///< The settings, to read and to try to change them.
-  int asked = 0;                       ///< How many times it was asked.
-  std::int64_t held = 0;               ///< The level that held while it was asked.
-  std::uint8_t inside = 0;             ///< What a change from inside the question got.
-  bool strict = false;                 ///< It refuses everything.
+  Settings* settings = nullptr;  ///< The settings, to read and to try to change them.
+  int asked = 0;                 ///< How many times it was asked.
+  std::int64_t held = 0;         ///< The level that held while it was asked.
+  std::uint8_t inside = 0;       ///< What a change from inside the question got.
+  bool strict = false;           ///< It refuses everything.
   /// The question.
   static bool Ask(void* self, const NextSettings& next) {
     auto& o = *static_cast<Owner*>(self);
@@ -36,7 +36,7 @@ TEST(SettingsAllowed, ANoRefusesTheWriteAndNothingIsWritten) {
   Owner o;
   o.join(r.settings);
   ASSERT_TRUE(r.settings.write(kLevel, Signed(9)).ok());  // the limit is 10
-  EXPECT_EQ(o.held, -5);                                 // the old value holds while it is asked
+  EXPECT_EQ(o.held, -5);                                  // the old value holds while it is asked
   EXPECT_EQ(o.inside, code::kFailedPrecondition);
   const std::uint32_t steps = sim::store_steps();
   const Ending e = r.settings.write(kLevel, Signed(10));
@@ -61,7 +61,9 @@ TEST(SettingsAllowed, IsNotAskedAboutABadAnEqualOrAnotherValueAndCostsNoWrite) {
   EXPECT_TRUE(r.settings.write(kLevel, Signed(9)).ok());
   EXPECT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());  // the library's own
   EXPECT_EQ(o.asked, asked);
-  for (int i = 0; i < 50; ++i) ASSERT_EQ(r.settings.write(kLevel, Signed(50)).code, code::kFailedPrecondition);
+  for (int i = 0; i < 50; ++i) {
+    ASSERT_EQ(r.settings.write(kLevel, Signed(50)).code, code::kFailedPrecondition);
+  }
   EXPECT_TRUE(r.settings.write(kLevel, Signed(8)).ok());
 }
 
@@ -80,7 +82,9 @@ TEST(SettingsAllowed, AResetIsNotAskedAboutAndAlwaysWorks) {
   EXPECT_FALSE(sim::store_has(tpp::fw::kKeySettings));
   std::byte newer[8]{std::byte{2}, std::byte{1}, std::byte{0x66}, std::byte{0x77}};  // a record of a later format
   const std::uint32_t crc = tpp::fw::Crc32({newer, 4});
-  for (int i = 0; i < 4; ++i) newer[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  for (int i = 0; i < 4; ++i) {
+    newer[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
+  }
   ASSERT_EQ(tpp_hw_store_put(tpp::fw::kKeySettings, newer, sizeof newer), TPP_LINK_OK);
   o.join(r.settings);
   EXPECT_STREQ(r.settings.write(kLevel, Signed(3)).text, "kept by newer firmware");
@@ -111,11 +115,11 @@ TEST(SettingsAllowed, ARefusedCombinationInTheStoreGivesAllDefaultsAtTheNextStar
   SettingValue v;
   EXPECT_TRUE(later.read(kLevel, v).ok());
   EXPECT_EQ(v.number, -5);
-  EXPECT_EQ(later.value(kName).size, 0);  // every setting, not only the two
-  EXPECT_EQ(o.asked, 1);                  // once a start
-  EXPECT_EQ(later.failures(), 0u);        // the store is good
+  EXPECT_EQ(later.value(kName).size, 0);              // every setting, not only the two
+  EXPECT_EQ(o.asked, 1);                              // once a start
+  EXPECT_EQ(later.failures(), 0u);                    // the store is good
   ASSERT_TRUE(later.write(kLevel, Signed(-5)).ok());  // the value that holds, but not what the flash has: it is written
-  Settings after(r.store, kRows);         // without the rule
+  Settings after(r.store, kRows);                     // without the rule
   EXPECT_EQ(after.number(kLevel), -5);
   EXPECT_EQ(after.value(kName).size, 0);
 }

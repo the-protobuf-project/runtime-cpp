@@ -127,14 +127,19 @@ TEST(Order, InsideACallbackTheEntryPointsThatRunTimersAreBadStateBeforeTheArgume
     tpp_link_publish_args a = Publish();
     a.flags = 0x80;
     std::uint8_t unit[64];
-    rc = {tpp_link_set_mtu(r.l(), 5, r.now), tpp_link_close(r.l(), 256, r.now), tpp_link_transport_up(r.l(), 0, r.now),
-          tpp_link_transport_down(r.l(), r.now), tpp_link_poll_send(r.l(), unit, 0, nullptr, r.now),
+    rc = {tpp_link_set_mtu(r.l(), 5, r.now),
+          tpp_link_close(r.l(), 256, r.now),
+          tpp_link_transport_up(r.l(), 0, r.now),
+          tpp_link_transport_down(r.l(), r.now),
+          tpp_link_poll_send(r.l(), unit, 0, nullptr, r.now),
           tpp_link_publish(r.l(), &a, r.now)};  // allowed in a callback: the argument check answers
   };
   r.now += 10000;
   EXPECT_EQ(tpp_link_tick(r.l(), r.now), TPP_LINK_OK);  // setup_timeout: EV_LOST is reported from inside
   ASSERT_EQ(rc.size(), 6U);
-  for (std::size_t i = 0; i < 5; ++i) EXPECT_EQ(rc[i], TPP_LINK_E_BAD_STATE) << i;
+  for (std::size_t i = 0; i < 5; ++i) {
+    EXPECT_EQ(rc[i], TPP_LINK_E_BAD_STATE) << i;
+  }
   EXPECT_EQ(rc[5], TPP_LINK_E_INVALID_ARGUMENT);
 }
 

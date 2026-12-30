@@ -25,7 +25,8 @@ static void packet(tpp_link *l, uint32_t code, const tpp_link_pkt *p, uint32_t c
         if ((p->flags & TPP_LINK_PF_FRAG) != 0u) {
             a.aux = p->offset; /* the fragment offset */
         }
-        if (p->channel != 0u && ((p->flags & TPP_LINK_PF_FRAG) == 0u || p->offset == 0u) && tpp_link_pkt_head(p->kind, p->body, p->body_len, &h) == TPP_LINK_OK) {
+        if (p->channel != 0u && ((p->flags & TPP_LINK_PF_FRAG) == 0u || p->offset == 0u) &&
+            tpp_link_pkt_head(p->kind, p->body, p->body_len, &h) == TPP_LINK_OK) {
             a.id = h.id; /* the first fragment or a whole message has the header */
             a.call_id = h.call_id;
         }

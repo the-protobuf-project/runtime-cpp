@@ -13,7 +13,9 @@ class Close : public bttest::BtTest {
   // The index of the first entry of the log that starts with what, -1 when there is none.
   int Find(const std::string& what) {
     for (std::size_t i = 0; i < fake.log.size(); i++) {
-      if (fake.log[i].rfind(what, 0) == 0) return static_cast<int>(i);
+      if (fake.log[i].rfind(what, 0) == 0) {
+        return static_cast<int>(i);
+      }
     }
     return -1;
   }

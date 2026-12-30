@@ -72,22 +72,23 @@ int32_t tpp_link_msg_deliver(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *st
     *status = (uint32_t)TPP_LINK_AS_OK;
     TPP_LINK_TR_IN(l, m);
     switch (m->head.kind) {
-    case TPP_LINK_KIND_PUBLISH: return deliver_publish(l, m, status);
-    case TPP_LINK_KIND_REQUEST:
-        entry = reserved_entry(l, m->head.call_id);
-        return entry < 0 ? entry : tpp_link_callee_deliver(l, (uint32_t)entry, m, status);
-    case TPP_LINK_KIND_REPLY: /* a REPLY that matches no open call is dropped, and every REPLY is answered OK so that the replier stops */
-        (void)tpp_link_caller_reply(l, m, status);
-        *status = (uint32_t)TPP_LINK_AS_OK;
-        return TPP_LINK_OK;
-    case TPP_LINK_KIND_CANCEL: /* a valid CANCEL is answered OK, whatever its channel and whether or not a call is there */
-        (void)tpp_link_callee_cancel(l, m->head.call_id);
-        return TPP_LINK_OK;
-    default:
-        if (tpp_link_strm_kind(m->head.kind)) {
-            return tpp_link_strm_deliver(l, m, status);
-        }
-        *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;
-        return TPP_LINK_OK;
+        case TPP_LINK_KIND_PUBLISH:
+            return deliver_publish(l, m, status);
+        case TPP_LINK_KIND_REQUEST:
+            entry = reserved_entry(l, m->head.call_id);
+            return entry < 0 ? entry : tpp_link_callee_deliver(l, (uint32_t)entry, m, status);
+        case TPP_LINK_KIND_REPLY: /* a REPLY that matches no open call is dropped, and every REPLY is answered OK so that the replier stops */
+            (void)tpp_link_caller_reply(l, m, status);
+            *status = (uint32_t)TPP_LINK_AS_OK;
+            return TPP_LINK_OK;
+        case TPP_LINK_KIND_CANCEL: /* a valid CANCEL is answered OK, whatever its channel and whether or not a call is there */
+            (void)tpp_link_callee_cancel(l, m->head.call_id);
+            return TPP_LINK_OK;
+        default:
+            if (tpp_link_strm_kind(m->head.kind)) {
+                return tpp_link_strm_deliver(l, m, status);
+            }
+            *status = (uint32_t)TPP_LINK_AS_UNSUPPORTED;
+            return TPP_LINK_OK;
     }
 }

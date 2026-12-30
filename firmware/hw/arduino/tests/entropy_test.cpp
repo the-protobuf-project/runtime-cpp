@@ -47,7 +47,7 @@ TEST(Entropy, TheAdcFeedsUntilTheRadioStartsAndAgainOnlyWhenTheRadioFailed) {
   tpp_hw_radio_starts();
   EXPECT_FALSE(g_on);
   EXPECT_EQ(g_calls.find('+', 3), std::string::npos) << g_calls;  // the first three are start, pause and resume
-  tpp_hw_radio_failed();  // the radio did not start: the USB socket needs a nonce now
+  tpp_hw_radio_failed();                                          // the radio did not start: the USB socket needs a nonce now
   EXPECT_TRUE(g_on);
   g_calls.clear();
   tpp_hw_radio_failed();

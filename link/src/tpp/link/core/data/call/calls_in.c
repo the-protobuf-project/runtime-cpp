@@ -144,7 +144,8 @@ int32_t tpp_link_callee_reply(tpp_link *l, uint32_t call_id, int32_t status, con
     rc = tpp_link_chtx_queue(l, &r, &slot); /* WOULD_BLOCK is counted there; the entry stays Handling */
     if (rc == TPP_LINK_OK) {
         tpp_link_in(l, i)->state = (uint8_t)TPP_LINK_CI_REPLYING;
-        TPP_LINK_TR(l, TPP_LINK_TR_REPLY_QUEUED, .side = 1u, .channel = r.channel, .kind = TPP_LINK_KIND_REPLY, .call_id = call_id, .ackreq = 1u, .status = (uint32_t)status, .size = len);
+        TPP_LINK_TR(l, TPP_LINK_TR_REPLY_QUEUED, .side = 1u, .channel = r.channel, .kind = TPP_LINK_KIND_REPLY, .call_id = call_id, .ackreq = 1u,
+                    .status = (uint32_t)status, .size = len);
     }
     return rc;
 }

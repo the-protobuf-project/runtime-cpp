@@ -26,14 +26,14 @@ extern "C" {
 
 /** One UDP endpoint. The counters are for tests and diagnostics; last_errno is the errno of the last real failure. */
 typedef struct tpp_host_udp {
-    int fd;                      /**< -1 when closed */
-    int connected;               /**< non-zero once tpp_host_udp_connect succeeded */
-    uint32_t mtu;                /**< the unit size stated, 20..TPP_HOST_UDP_MTU */
-    int last_errno;  /**< the errno of the last real failure, 0 when none */
-    uint32_t oversize_drops;     /**< datagrams longer than the receive buffer, dropped */
-    uint32_t empty_drops;        /**< zero-length datagrams, dropped */
-    uint8_t spare;               /**< the byte that receive reads past the room to see a cut datagram; never looked at */
-    tpp_os_signal *wake;         /**< the application's signal that tpp_host_udp_wake wakes and the wait sleeps on, or NULL (api.md section 7.2) */
+    int fd;                  /**< -1 when closed */
+    int connected;           /**< non-zero once tpp_host_udp_connect succeeded */
+    uint32_t mtu;            /**< the unit size stated, 20..TPP_HOST_UDP_MTU */
+    int last_errno;          /**< the errno of the last real failure, 0 when none */
+    uint32_t oversize_drops; /**< datagrams longer than the receive buffer, dropped */
+    uint32_t empty_drops;    /**< zero-length datagrams, dropped */
+    uint8_t spare;           /**< the byte that receive reads past the room to see a cut datagram; never looked at */
+    tpp_os_signal *wake;     /**< the application's signal that tpp_host_udp_wake wakes and the wait sleeps on, or NULL (api.md section 7.2) */
 } tpp_host_udp;
 
 /** Open a non-blocking socket bound to bind_ip (NULL = 127.0.0.1) and port (0 = ephemeral). mtu 0 = TPP_HOST_UDP_MTU. @param u the udp @param bind_ip the address to bind, NULL for 127.0.0.1 @param port the port, 0 for an ephemeral one @param mtu the unit size, 0 for TPP_HOST_UDP_MTU @return TPP_LINK_OK, or an error code as above */

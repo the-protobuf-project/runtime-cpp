@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# The style of every hand-written C and C++ file (tools/check_format.sh): a brace opens on the line of its function, if, for or while, and the
+# closing brace stands on its own line; every if and loop has braces. An empty body stays {}, and a lambda that fits stays on its line.
+# C++ indents by 2 and writes T* x; C (a .c file, and a header that tools/check_format.sh finds to be C) indents by 4 and writes T *x.
+BasedOnStyle: Google
+ColumnLimit: 160
+IndentWidth: 2
+DerivePointerAlignment: false
+PointerAlignment: Left
+BreakBeforeBraces: Attach
+BreakTemplateDeclarations: MultiLine
+InsertBraces: true
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortBlocksOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
+SortIncludes: Never
+ReflowComments: false
+---
+Language: C
+IndentWidth: 4
+PointerAlignment: Right

@@ -19,9 +19,13 @@ class Peer {
   /// A malformed command changes nothing and is answered by the single line "err REASON".
   std::string Handle(const std::string& line);
   /// Makes every link of this peer a required side with the key of s (before init; docs/interop.md section 9).
-  void SetSecurity(const PeerSecurity& s) { link_.security = s; }
+  void SetSecurity(const PeerSecurity& s) {
+    link_.security = s;
+  }
   /// True after the quit command.
-  bool quit() const { return quit_; }
+  bool quit() const {
+    return quit_;
+  }
 
  private:
   /// Runs a well-formed command (numbers in n, bytes in b) and appends its answer line; returns the C result.

@@ -13,9 +13,9 @@
 
 /** Who feeds the random numbers. */
 typedef enum {
-  FEEDS_NOBODY, /**< Nothing feeds them. */
-  FEEDS_ADC,    /**< The ADC feeds them. */
-  FEEDS_RADIO   /**< A radio feeds them. */
+    FEEDS_NOBODY, /**< Nothing feeds them. */
+    FEEDS_ADC,    /**< The ADC feeds them. */
+    FEEDS_RADIO   /**< A radio feeds them. */
 } feeds_t;
 
 /** The state. Only the task of the runner uses it. */
@@ -24,33 +24,35 @@ static feeds_t s_feeds = FEEDS_NOBODY;
 static feeds_t s_before = FEEDS_NOBODY;
 
 void tpp_idf_entropy_start(void) {
-  if (s_feeds == FEEDS_NOBODY) {
-    s_feeds = FEEDS_ADC;
-    tpp_board_entropy_enable();
-  }
+    if (s_feeds == FEEDS_NOBODY) {
+        s_feeds = FEEDS_ADC;
+        tpp_board_entropy_enable();
+    }
 }
 
-void tpp_idf_entropy_pause(void) { tpp_board_entropy_disable(); /* does nothing when it is not on */ }
+void tpp_idf_entropy_pause(void) {
+    tpp_board_entropy_disable(); /* does nothing when it is not on */
+}
 
 void tpp_idf_entropy_resume(void) {
-  if (s_feeds == FEEDS_ADC) {
-    tpp_board_entropy_enable();
-  }
+    if (s_feeds == FEEDS_ADC) {
+        tpp_board_entropy_enable();
+    }
 }
 
 /** tpp_hw_radio_starts on the ESP32-S3: see tpp/hw_radio.h. */
 void tpp_hw_radio_starts(void) {
-  if (s_feeds != FEEDS_RADIO) {
-    s_before = s_feeds;
-  }
-  s_feeds = FEEDS_RADIO;
-  tpp_board_entropy_disable();
+    if (s_feeds != FEEDS_RADIO) {
+        s_before = s_feeds;
+    }
+    s_feeds = FEEDS_RADIO;
+    tpp_board_entropy_disable();
 }
 
 /** tpp_hw_radio_failed on the ESP32-S3: see tpp/hw_radio.h. */
 void tpp_hw_radio_failed(void) {
-  if (s_feeds == FEEDS_RADIO) {
-    s_feeds = s_before;
-    tpp_idf_entropy_resume();
-  }
+    if (s_feeds == FEEDS_RADIO) {
+        s_feeds = s_before;
+        tpp_idf_entropy_resume();
+    }
 }

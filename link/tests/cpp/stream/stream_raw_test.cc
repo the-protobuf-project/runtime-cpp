@@ -26,13 +26,17 @@ struct Seen {
   /// How many events of this code.
   int Count(Ev c) const {
     int n = 0;
-    for (const Event& e : events) n += e.code == c ? 1 : 0;
+    for (const Event& e : events) {
+      n += e.code == c ? 1 : 0;
+    }
     return n;
   }
   /// The first event of this code, or one with arg -1.
   Event First(Ev c) const {
     for (const Event& e : events) {
-      if (e.code == c) return e;
+      if (e.code == c) {
+        return e;
+      }
     }
     return Event{c, -1, -1};
   }
@@ -42,12 +46,13 @@ struct Seen {
 struct Done {
   Seen* s;  ///< The record.
   /// Records the status.
-  void operator()(const Outcome<Interval>& o) const { s->ends.push_back(o.status); }
+  void operator()(const Outcome<Interval>& o) const {
+    s->ends.push_back(o.status);
+  }
 };
 
 /// A pair that is open, a call of b to a that a keeps without answering, and what each end saw.
-template <Limits L = kLimits>
-struct Rigged {
+template <Limits L = kLimits> struct Rigged {
   /// Opens the session and starts the call.
   Rigged() {
     p.a.on_event([this](const Event& e) { sa.events.push_back(e); });
@@ -59,12 +64,14 @@ struct Rigged {
     opened = p.Open();
     Result<Call> r = p.b.call(kSet, Interval{1}, 60000, Done{&sb}, p.now);
     started = static_cast<bool>(r);
-    if (started) call = std::move(r.value());
+    if (started) {
+      call = std::move(r.value());
+    }
   }
-  Pair<L> p;                          ///< The two links.
-  Seen sa, sb;                        ///< What a and b saw.
-  Call call;                          ///< The call of b.
-  std::vector<std::uint32_t> kept;    ///< Call ids that a was given.
+  Pair<L> p;                             ///< The two links.
+  Seen sa, sb;                           ///< What a and b saw.
+  Call call;                             ///< The call of b.
+  std::vector<std::uint32_t> kept;       ///< Call ids that a was given.
   bool opened = false, started = false;  ///< The steps worked.
 };
 
@@ -113,7 +120,7 @@ TEST(StreamRaw, EndClosesTheStreamAndTheCalleeIsToldWithTheCallId) {
   ASSERT_EQ(r.kept.size(), 1U);
   const std::uint32_t id = r.call.id();
   EXPECT_ST(r.p.b.end(id, r.p.now), Ok);
-  EXPECT_ST(r.p.b.end(id, r.p.now), InvalidArgument);        // a second END
+  EXPECT_ST(r.p.b.end(id, r.p.now), InvalidArgument);                // a second END
   EXPECT_ST(r.p.b.send_item(id, kBytes, r.p.now), InvalidArgument);  // an item after the END
   r.p.Settle();
   ASSERT_EQ(r.sa.Count(Ev::RequestEnd), 1);

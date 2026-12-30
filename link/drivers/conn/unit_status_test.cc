@@ -57,8 +57,8 @@ TEST(UnitStatus, AUnitEventAboveTheLimitDoesNotChangeTheUnitOfAnOpenLink) {
   rig.script.Event(TPP_LINK_CONN_UNIT, 1000);
   rig.conn.pump(20);
   EXPECT_EQ(rig.conn.status(), Status::InvalidArgument);
-  EXPECT_EQ(rig.Mtu(), 100U);                 // the size it had
-  EXPECT_TRUE(rig.State() == State::Hello);   // the session goes on
+  EXPECT_EQ(rig.Mtu(), 100U);                // the size it had
+  EXPECT_TRUE(rig.State() == State::Hello);  // the session goes on
   rig.script.Event(TPP_LINK_CONN_UNIT, 150);
   rig.conn.pump(30);
   EXPECT_EQ(rig.conn.status(), Status::Ok);

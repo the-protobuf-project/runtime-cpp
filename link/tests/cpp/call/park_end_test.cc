@@ -14,7 +14,9 @@ namespace {
 /// How many units of the trace are a REPLY of A (type 2 of the message layer, "1222" after the letter).
 int RepliesOfA(const std::vector<std::string>& trace) {
   int n = 0;
-  for (const std::string& s : trace) n += s.rfind("A> 1222", 0) == 0 ? 1 : 0;
+  for (const std::string& s : trace) {
+    n += s.rfind("A> 1222", 0) == 0 ? 1 : 0;
+  }
   return n;
 }
 
@@ -29,17 +31,28 @@ void CheckDropped(Cause cause) {
   EXPECT_ST(t.w.a.replied[0], Ok);
   ASSERT_EQ(t.w.p.a.parked_replies(), 1U);
   switch (cause) {
-    case Cause::Cancelled: EXPECT_ST(t.c1.value().cancel(t.w.p.now), Ok); break;
-    case Cause::Down: t.w.p.pa.up = false; break;
-    case Cause::Closed: EXPECT_ST(t.w.p.a.close(0, t.w.p.now), Ok); break;
-    case Cause::Lost: t.w.p.pb.up = false; break;
-    case Cause::Deadline: break;
+    case Cause::Cancelled:
+      EXPECT_ST(t.c1.value().cancel(t.w.p.now), Ok);
+      break;
+    case Cause::Down:
+      t.w.p.pa.up = false;
+      break;
+    case Cause::Closed:
+      EXPECT_ST(t.w.p.a.close(0, t.w.p.now), Ok);
+      break;
+    case Cause::Lost:
+      t.w.p.pb.up = false;
+      break;
+    case Cause::Deadline:
+      break;
   }
   t.w.Settle(), ++t.w.p.now;
   t.w.Settle();
   if (cause == Cause::Lost) {  // A learns that B restarted when it has answered the HELLO: some time later
     t.w.p.pb.up = true;
-    for (int i = 0; i < 4000 && t.w.p.a.parked_replies() != 0; ++i) t.w.Run(1);
+    for (int i = 0; i < 4000 && t.w.p.a.parked_replies() != 0; ++i) {
+      t.w.Run(1);
+    }
   }
   EXPECT_EQ(t.w.p.a.parked_replies(), 0U);  // free at once
   EXPECT_EQ(can_send, 0);                   // not by a retry: A's REQUEST is still not acknowledged
@@ -49,31 +62,47 @@ void CheckDropped(Cause cause) {
   EXPECT_EQ(RepliesOfA(t.w.trace), 0);  // the reply of the ended call never left
 }
 
-TEST(ParkEnd, ACancelledCallDropsItsReply) { CheckDropped(Cause::Cancelled); }
-TEST(ParkEnd, ATransportThatGoesDownDropsTheReply) { CheckDropped(Cause::Down); }
-TEST(ParkEnd, ACloseDropsTheReply) { CheckDropped(Cause::Closed); }
-TEST(ParkEnd, ASessionLostToTheOtherEndDropsTheReply) { CheckDropped(Cause::Lost); }
+TEST(ParkEnd, ACancelledCallDropsItsReply) {
+  CheckDropped(Cause::Cancelled);
+}
+TEST(ParkEnd, ATransportThatGoesDownDropsTheReply) {
+  CheckDropped(Cause::Down);
+}
+TEST(ParkEnd, ACloseDropsTheReply) {
+  CheckDropped(Cause::Closed);
+}
+TEST(ParkEnd, ASessionLostToTheOtherEndDropsTheReply) {
+  CheckDropped(Cause::Lost);
+}
 
 /// A streaming call of shape (1 count, 2 echo) served at A, whose handler answers with finish() at Step::Start while A's own REQUEST holds the channel's position
 /// (B lost its ACK of it): finish() says Ok, the reply is kept. The call of B asks this deadline.
 struct Kept {
-  Pair<> p;       ///< The links.
-  Log g;          ///< What the handler saw.
-  Caller k;       ///< The call of B.
+  Pair<> p;                 ///< The links.
+  Log g;                    ///< What the handler saw.
+  Caller k;                 ///< The call of B.
   std::optional<Call> own;  ///< The call of A that holds the position.
   /// Opens the session, issues the call of A and then the call of B; false when one is refused.
   bool Start(int shape, std::uint32_t deadline) {
     const Method<Interval, Interval> plain{.id = 35, .channel = shape == 1 ? 2u : 3u};  // on the channel of the shape; nobody serves it at B
-    if (!p.Open()) return false;
+    if (!p.Open()) {
+      return false;
+    }
     g.mode = Mode::Finish;
-    if (!ServeShape(p, shape, g)) return false;
+    if (!ServeShape(p, shape, g)) {
+      return false;
+    }
     p.pb.drop_all = true;  // the ACK of B (NoHandler) is lost
     auto r = p.a.call(plain, Interval{1}, 60000, [](const Outcome<Interval>&) {}, p.now);
-    if (!r) return false;
+    if (!r) {
+      return false;
+    }
     own.emplace(std::move(r.value()));
     p.Settle();
     p.pb.drop_all = false;  // A's REQUEST is unacknowledged: the position is held at A
-    if (!BeginShape(p, shape, k, deadline)) return false;
+    if (!BeginShape(p, shape, k, deadline)) {
+      return false;
+    }
     p.Settle();
     return true;
   }
@@ -106,7 +135,7 @@ void CheckNoEnded(int shape, Cause cause) {
   EndBy(p, cause, k, true);
   EXPECT_EQ(p.a.parked_replies(), 0U);
   EXPECT_EQ(g.Count(Step::Ended), 0);  // the handler answered: no Step::Ended, as after an accepted finish
-  if (cause != Cause::Down) {  // a transport that went down at A tells B nothing until its own timers run out
+  if (cause != Cause::Down) {          // a transport that went down at A tells B nothing until its own timers run out
     ASSERT_EQ(k.done.size(), 1U);
     EXPECT_TRUE(k.done[0] != Rpc::Ok);
   }
@@ -114,9 +143,13 @@ void CheckNoEnded(int shape, Cause cause) {
   EXPECT_EQ(g.Count(Step::Ended), 0);
 }
 
-#define TPP_PARK_END_TESTS(Cause_)                                                                \
-  TEST(ParkEnd, ACount##Cause_##KeepsNoEnded) { CheckNoEnded(1, Cause::Cause_); }                  \
-  TEST(ParkEnd, AnEcho##Cause_##KeepsNoEnded) { CheckNoEnded(2, Cause::Cause_); }
+#define TPP_PARK_END_TESTS(Cause_)              \
+  TEST(ParkEnd, ACount##Cause_##KeepsNoEnded) { \
+    CheckNoEnded(1, Cause::Cause_);             \
+  }                                             \
+  TEST(ParkEnd, AnEcho##Cause_##KeepsNoEnded) { \
+    CheckNoEnded(2, Cause::Cause_);             \
+  }
 TPP_PARK_END_TESTS(Cancelled)
 TPP_PARK_END_TESTS(Deadline)
 TPP_PARK_END_TESTS(Lost)

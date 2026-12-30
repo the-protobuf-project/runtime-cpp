@@ -12,12 +12,12 @@ extern "C" {
 
 /** The settings, as a generator would write them, and what the C code read. */
 typedef struct reader {
-  tpp_fw_number_setting level; /**< A signed number. */
-  tpp_fw_number_setting limit; /**< An unsigned number. */
-  tpp_fw_flag_setting on;      /**< A flag. */
-  tpp_fw_bytes_setting key;    /**< Bytes. */
-  int64_t sum;                 /**< The limit and the level, or 0 when it is off. */
-  uint32_t key_sum;            /**< The bytes of the key added up. */
+    tpp_fw_number_setting level; /**< A signed number. */
+    tpp_fw_number_setting limit; /**< An unsigned number. */
+    tpp_fw_flag_setting on;      /**< A flag. */
+    tpp_fw_bytes_setting key;    /**< Bytes. */
+    int64_t sum;                 /**< The limit and the level, or 0 when it is off. */
+    uint32_t key_sum;            /**< The bytes of the key added up. */
 } reader;
 
 /** Reads all of them again. */

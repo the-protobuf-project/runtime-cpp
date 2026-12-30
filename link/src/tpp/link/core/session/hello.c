@@ -74,7 +74,7 @@ static void forget(tpp_link *l) {
 int32_t tpp_link_session_lose(tpp_link *l, uint32_t cause) {
     int existed = has_session(l);
     TPP_LINK_TR_KEEP(l, 1); /* the events of the completions below carry the key of the session that ends, though the nonces are renewed on the way */
-    if (existed) { /* the session is over before the first completion runs: a send from a callback answers NOT_OPEN, and is not wiped below */
+    if (existed) {          /* the session is over before the first completion runs: a send from a callback answers NOT_OPEN, and is not wiped below */
         l->session.state = (uint8_t)((l->session.flags2 & TPP_LINK_SF2_TRANSPORT_UP) != 0u ? TPP_LINK_STATE_HELLO : TPP_LINK_STATE_CLOSED);
     }
     (void)tpp_link_callee_clear(l); /* every table is cleared, and the new state entered, before the first completion (spec.md section 8.7): */
@@ -86,7 +86,9 @@ int32_t tpp_link_session_lose(tpp_link *l, uint32_t cause) {
     }
     forget(l);
 #if TPP_LINK_SECURITY
-    tpp_link_sec_clear(l, cause == 0u); /* the handshake, the keys, the counters and the replay window go (spec.md section 8.7); a local close keeps the send key for its CLOSE */
+    tpp_link_sec_clear(
+        l,
+        cause == 0u); /* the handshake, the keys, the counters and the replay window go (spec.md section 8.7); a local close keeps the send key for its CLOSE */
 #endif
     if ((l->session.flags2 & TPP_LINK_SF2_TRANSPORT_UP) != 0u) {
         tpp_link_hello_renonce(l);

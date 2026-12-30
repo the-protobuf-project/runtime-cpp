@@ -170,7 +170,9 @@ TEST(Caller, AResultCallbackMayIssueAndCancelCalls) {
   EXPECT_EQ(r.Rx(Ack(2, 0, 0)), TPP_LINK_OK);
   bool done = false;
   r.in_result = [&](CallRig& g, const tpp_link_result&) {
-    if (done) return;
+    if (done) {
+      return;
+    }
     done = true;
     again = g.Call(3, 34, 5000, kBody, &second);
     cancel = g.Cancel(second);

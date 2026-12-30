@@ -9,15 +9,18 @@ namespace tpp_test {
 namespace {
 
 /// The limits of the rig with two entries for kept replies (and two served calls, so both can be kept).
-constexpr Limits kTwo{.max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .parked = 2};
+constexpr Limits kTwo{
+    .max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .parked = 2};
 
 /// A call of each side at the same turn; the handlers of kAskA (A) and kAskB (B) answer as the nodes say.
 struct Both {
-  World<kLimits> w;                                ///< The links.
-  Result<Call> ca = Status::Io, cb = Status::Io;   ///< The calls.
+  World<kLimits> w;                               ///< The links.
+  Result<Call> ca = Status::Io, cb = Status::Io;  ///< The calls.
   /// Opens the session and issues the calls: the REQUEST of each side is queued before either arrives.
   bool Start(std::uint32_t deadline = 500) {
-    if (!w.Start()) return false;
+    if (!w.Start()) {
+      return false;
+    }
     ca = w.p.a.call(kAskB, Interval{1}, deadline, Done{&w.a}, w.p.now);
     cb = w.p.b.call(kAskA, Interval{1}, deadline, Done{&w.b}, w.p.now);
     return ca && cb;
@@ -38,7 +41,7 @@ TEST(Park, ReplyInsideTheHandlerIsKeptAndBothCallsEndOkByTheNextTurn) {
     ASSERT_EQ(t.w.a.ended.size(), 1U);
     ASSERT_EQ(t.w.b.ended.size(), 1U);
     EXPECT_TRUE(t.w.a.ended[0] == Rpc::Ok && t.w.b.ended[0] == Rpc::Ok);
-    EXPECT_EQ(t.w.a.asked + t.w.b.asked, 2);  // nobody was told Busy, so nobody sent a request again
+    EXPECT_EQ(t.w.a.asked + t.w.b.asked, 2);                             // nobody was told Busy, so nobody sent a request again
     EXPECT_EQ(t.w.p.a.parked_replies() + t.w.p.b.parked_replies(), 0U);  // and nothing waits
   }
 }
@@ -47,11 +50,11 @@ TEST(Park, AHandlerThatRefusesTheRequestAfterItsReplyWasKeptLosesTheReply) {
   Held<kLimits> t;  // A's position is held for seconds: only the drop can free the entry
   ASSERT_TRUE(t.Start(How::Refuse, 1));
   ASSERT_EQ(t.w.a.replied.size(), 1U);
-  EXPECT_ST(t.w.a.replied[0], Ok);               // kept...
-  EXPECT_EQ(t.w.p.a.parked_replies(), 0U);       // ...and dropped when the handler returned Busy: the request was refused, so there is nothing to answer
-  t.w.Run(150);                                  // B sends the REQUEST again after 100 ms (spec.md 6.6): the handler is run again
+  EXPECT_ST(t.w.a.replied[0], Ok);          // kept...
+  EXPECT_EQ(t.w.p.a.parked_replies(), 0U);  // ...and dropped when the handler returned Busy: the request was refused, so there is nothing to answer
+  t.w.Run(150);                             // B sends the REQUEST again after 100 ms (spec.md 6.6): the handler is run again
   ASSERT_GE(t.w.a.replied.size(), 2U);
-  EXPECT_ST(t.w.a.replied[1], Ok);               // and its reply is not met by a stale one (that would be NotFound)
+  EXPECT_ST(t.w.a.replied[1], Ok);  // and its reply is not met by a stale one (that would be NotFound)
   EXPECT_GE(t.w.a.asked, 2);
 }
 
@@ -85,7 +88,7 @@ TEST(Park, WithNoEntryFreeAReplyIsWouldBlockAndABusyHandlerGetsItAgain) {
   ASSERT_EQ(t.w.b.ended.size(), 2U);
   EXPECT_TRUE(t.w.b.ended[0] == Rpc::Ok && t.w.b.ended[1] == Rpc::Ok);
   EXPECT_TRUE(t.w.b.values.size() == 2U && t.w.b.values[0] == 11U && t.w.b.values[1] == 21U);  // still in order
-  EXPECT_GT(t.w.a.asked, 2);                // the second request came more than once
+  EXPECT_GT(t.w.a.asked, 2);                                                                   // the second request came more than once
 }
 
 TEST(Park, ThePositionNeverFreesNothingSpinsAndTheDeadlineFreesTheEntry) {
@@ -106,15 +109,15 @@ TEST(Park, ThePositionNeverFreesNothingSpinsAndTheDeadlineFreesTheEntry) {
   ASSERT_TRUE(t.w.p.a.counters(c0).ok());
   t.w.Run(300);
   ASSERT_TRUE(t.w.p.a.counters(c1).ok());
-  EXPECT_EQ(t.w.p.a.parked_replies(), 1U);                 // still kept: the deadline is at 500 ms
-  EXPECT_EQ(c1.would_block, c0.would_block);               // and nobody asks the core again and again (a refusal is counted by the core)
+  EXPECT_EQ(t.w.p.a.parked_replies(), 1U);    // still kept: the deadline is at 500 ms
+  EXPECT_EQ(c1.would_block, c0.would_block);  // and nobody asks the core again and again (a refusal is counted by the core)
   t.w.Run(300);
   tpp_link_counters c2{};
   ASSERT_TRUE(t.w.p.a.counters(c2).ok());
-  EXPECT_EQ(t.w.p.a.parked_replies(), 0U);                 // the call expired: the entry is free
-  EXPECT_GE(c2.calls_expired - c0.calls_expired, 1U);      // by its deadline (A's own call expired too), not by a lost session
+  EXPECT_EQ(t.w.p.a.parked_replies(), 0U);             // the call expired: the entry is free
+  EXPECT_GE(c2.calls_expired - c0.calls_expired, 1U);  // by its deadline (A's own call expired too), not by a lost session
   EXPECT_EQ(c2.sessions_lost, c0.sessions_lost);
-  EXPECT_EQ(t.w.p.pa.sent, 0);                             // and nothing of A ever went out, the reply least of all
+  EXPECT_EQ(t.w.p.pa.sent, 0);  // and nothing of A ever went out, the reply least of all
   EXPECT_EQ(t.w.a.asked, 1);
 }
 

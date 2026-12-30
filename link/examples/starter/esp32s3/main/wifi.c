@@ -49,16 +49,34 @@ static esp_err_t start_station(const char *ssid, const char *password) {
     strlcpy((char *)cfg.sta.password, password, sizeof cfg.sta.password);
     cfg.sta.threshold.authmode = password[0] == '\0' ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
     esp_err_t err = start_storage();
-    if (err == ESP_OK) err = esp_netif_init();
-    if (err == ESP_OK) err = esp_event_loop_create_default();
-    if (err == ESP_OK && esp_netif_create_default_wifi_sta() == NULL) err = ESP_FAIL;
+    if (err == ESP_OK) {
+        err = esp_netif_init();
+    }
+    if (err == ESP_OK) {
+        err = esp_event_loop_create_default();
+    }
+    if (err == ESP_OK && esp_netif_create_default_wifi_sta() == NULL) {
+        err = ESP_FAIL;
+    }
     wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
-    if (err == ESP_OK) err = esp_wifi_init(&init);
-    if (err == ESP_OK) err = esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &on_event, NULL);
-    if (err == ESP_OK) err = esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, &on_event, NULL);
-    if (err == ESP_OK) err = esp_wifi_set_mode(WIFI_MODE_STA);
-    if (err == ESP_OK) err = esp_wifi_set_config(WIFI_IF_STA, &cfg);
-    if (err == ESP_OK) err = esp_wifi_start();
+    if (err == ESP_OK) {
+        err = esp_wifi_init(&init);
+    }
+    if (err == ESP_OK) {
+        err = esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &on_event, NULL);
+    }
+    if (err == ESP_OK) {
+        err = esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, &on_event, NULL);
+    }
+    if (err == ESP_OK) {
+        err = esp_wifi_set_mode(WIFI_MODE_STA);
+    }
+    if (err == ESP_OK) {
+        err = esp_wifi_set_config(WIFI_IF_STA, &cfg);
+    }
+    if (err == ESP_OK) {
+        err = esp_wifi_start();
+    }
     return err;
 }
 

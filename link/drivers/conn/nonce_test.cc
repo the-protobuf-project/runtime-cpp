@@ -57,7 +57,9 @@ std::int32_t Make(tpp_link_conn& conn, Block& mem, std::vector<Unit>& sent, std:
   c.nonce = nonce;
   c.user = user;
   const std::int32_t rc = tpp_link_conn_begin(&conn, &c, 244, kFacts, fallback, nullptr, mem.data(), mem.size());
-  if (rc != TPP_LINK_OK) return rc;
+  if (rc != TPP_LINK_OK) {
+    return rc;
+  }
   const tpp_link_transport_ops ops = {sizeof ops, TPP_LINK_ABI_VERSION, &sent, Record, Empty, 244, kFacts};
   tpp_link_conn_bind(&conn, &ops, nullptr, 0);
   return tpp_link_conn_finish(&conn);
@@ -66,7 +68,9 @@ std::int32_t Make(tpp_link_conn& conn, Block& mem, std::vector<Unit>& sent, std:
 // The nonce of the HELLO at the head of a unit: bytes 2 to 5, little endian (spec.md section 3.4).
 std::uint32_t HelloNonce(const Unit& u) {
   EXPECT_GE(u.size(), 22U);
-  return u.size() < 6 ? 0U : static_cast<std::uint32_t>(u[2]) | static_cast<std::uint32_t>(u[3]) << 8 | static_cast<std::uint32_t>(u[4]) << 16 | static_cast<std::uint32_t>(u[5]) << 24;
+  return u.size() < 6 ? 0U
+                      : static_cast<std::uint32_t>(u[2]) | static_cast<std::uint32_t>(u[3]) << 8 | static_cast<std::uint32_t>(u[4]) << 16 |
+                            static_cast<std::uint32_t>(u[5]) << 24;
 }
 
 TEST(ConnNonce, WithoutASourceTheDriversIsTheConnsAndTheCoresForEveryRestart) {

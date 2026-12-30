@@ -48,9 +48,13 @@ class Relay {
   /// The port that clients connect to.
   int port = 0;
   /// Ends every connection now.
-  void Cut() { cut_ = true; }
+  void Cut() {
+    cut_ = true;
+  }
   /// The connections that were cut, and the bytes that crossed in each direction (clients to broker, then back) as one string of both.
-  std::uint64_t cuts() const { return cuts_; }
+  std::uint64_t cuts() const {
+    return cuts_;
+  }
   /// A copy of all the bytes that crossed the relay.
   std::string Captured() {
     std::lock_guard<std::mutex> l(mu_);
@@ -68,14 +72,20 @@ class Relay {
     std::vector<Pair> pairs;
     while (!stop_) {
       std::vector<pollfd> pf = {{listener_, POLLIN, 0}};
-      for (auto& p : pairs) pf.push_back({p.c, POLLIN, 0}), pf.push_back({p.u, POLLIN, 0});
+      for (auto& p : pairs) {
+        pf.push_back({p.c, POLLIN, 0}), pf.push_back({p.u, POLLIN, 0});
+      }
       poll(pf.data(), static_cast<nfds_t>(pf.size()), 20);
       if (cut_.exchange(false)) {
-        for (auto& p : pairs) close(p.c), close(p.u), cuts_++;
+        for (auto& p : pairs) {
+          close(p.c), close(p.u), cuts_++;
+        }
         pairs.clear();
         continue;
       }
-      if (pf[0].revents & POLLIN) Accept(&pairs);
+      if (pf[0].revents & POLLIN) {
+        Accept(&pairs);
+      }
       for (size_t i = 0; i < pairs.size(); i++) {
         const bool bad = (pf.size() > 2 * i + 2) && (Forward(pf[2 * i + 1], pairs[i].u, true) || Forward(pf[2 * i + 2], pairs[i].c, false));
         if (bad) {
@@ -85,7 +95,9 @@ class Relay {
         }
       }
     }
-    for (auto& p : pairs) close(p.c), close(p.u);
+    for (auto& p : pairs) {
+      close(p.c), close(p.u);
+    }
   }
   /// A client came: the connection to the broker, or none (the broker is down: the client is dropped).
   void Accept(std::vector<Pair>* pairs) {
@@ -100,22 +112,35 @@ class Relay {
       return;
     }
     const int one = 1;
-    for (int s : {c, u}) setsockopt(s, IPPROTO_TCP, 1 /* TCP_NODELAY */, &one, sizeof one);
+    for (int s : {c, u}) {
+      setsockopt(s, IPPROTO_TCP, 1 /* TCP_NODELAY */, &one, sizeof one);
+    }
 #ifdef SO_NOSIGPIPE
-    for (int s : {c, u}) setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
+    for (int s : {c, u}) {
+      setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
+    }
 #endif
     pairs->push_back({c, u});
   }
   /// Moves what is readable on one side to the other; true when the connection is over.
   bool Forward(const pollfd& from, int to, bool) {
-    if (!(from.revents & (POLLIN | POLLHUP | POLLERR))) return false;
+    if (!(from.revents & (POLLIN | POLLHUP | POLLERR))) {
+      return false;
+    }
     char b[8192];
     const ssize_t n = recv(from.fd, b, sizeof b, 0);
-    if (n <= 0) return true;
-    { std::lock_guard<std::mutex> l(mu_); seen_.append(b, static_cast<size_t>(n)); }
+    if (n <= 0) {
+      return true;
+    }
+    {
+      std::lock_guard<std::mutex> l(mu_);
+      seen_.append(b, static_cast<size_t>(n));
+    }
     for (ssize_t at = 0; at < n;) {
       const ssize_t w = send(to, b + at, static_cast<size_t>(n - at), MSG_NOSIGNAL);  // a closed connection is an error, not SIGPIPE
-      if (w <= 0) return true;
+      if (w <= 0) {
+        return true;
+      }
       at += w;
     }
     return false;

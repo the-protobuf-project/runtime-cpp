@@ -113,8 +113,8 @@ std::string ToHex(const Bytes& bytes) {
 
 /// The 8 upper-case hex digits of value, most significant first.
 std::string Hex32(std::uint32_t value) {
-  const std::uint8_t b[4] = {static_cast<std::uint8_t>(value >> 24), static_cast<std::uint8_t>(value >> 16),
-                             static_cast<std::uint8_t>(value >> 8), static_cast<std::uint8_t>(value)};
+  const std::uint8_t b[4] = {static_cast<std::uint8_t>(value >> 24), static_cast<std::uint8_t>(value >> 16), static_cast<std::uint8_t>(value >> 8),
+                             static_cast<std::uint8_t>(value)};
   return ToHex(b, 4);
 }
 
@@ -137,8 +137,8 @@ std::string BytesMismatch(const Bytes& expected, const Bytes& actual) {
     const std::size_t to = std::min(b.size(), from + 24);
     return from < to ? ToHex(b.data() + from, to - from) : std::string("-");
   };
-  return s + ", first difference at offset " + std::to_string(at) + "; from offset " + std::to_string(from) +
-         ": expected " + slice(expected) + ", actual " + slice(actual);
+  return s + ", first difference at offset " + std::to_string(at) + "; from offset " + std::to_string(from) + ": expected " + slice(expected) + ", actual " +
+         slice(actual);
 }
 
 }  // namespace linkvec

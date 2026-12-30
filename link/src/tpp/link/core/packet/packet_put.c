@@ -10,8 +10,8 @@
 
 /** The writer: n counts every byte asked for; n > cap at the end means the buffer was too small. */
 typedef struct {
-    uint8_t *p;                        /**< the output buffer */
-    /** @{ */ uint32_t cap, n;  /**< the bytes at p, and the bytes asked for so far */ /** @} */
+    uint8_t *p;                                                                       /**< the output buffer */
+    /** @{ */ uint32_t cap, n; /**< the bytes at p, and the bytes asked for so far */ /** @} */
 } wr_t;
 
 /** Writes one byte when it fits; the count goes on, so a short buffer shows in w->n. @param w the writer @param b the byte */
@@ -121,18 +121,21 @@ int32_t tpp_link_pkt_put_hello(const tpp_link_pkt *p, uint8_t *out, uint32_t cap
     w16(&w, p->max_packet);
     w16(&w, p->max_message);
     w8(&w, p->frag_window);
-    w8(&w, p->capabilities & ((TPP_LINK_STREAMING ? 0xF1u : 1u) | (TPP_LINK_SECURITY ? 2u : 0u))); /* RELIABLE (bit 0), SECURE (bit 1, a required side) and, with streaming, stream_window (bits 7-4); the other bits are sent as 0 */
+    w8(&w,
+       p->capabilities &
+           ((TPP_LINK_STREAMING ? 0xF1u : 1u) |
+            (TPP_LINK_SECURITY
+                 ? 2u
+                 : 0u))); /* RELIABLE (bit 0), SECURE (bit 1, a required side) and, with streaming, stream_window (bits 7-4); the other bits are sent as 0 */
     w16(&w, p->names_count);
     return w_end(&w, len);
 }
 
-int32_t tpp_link_pkt_put_data(const tpp_link_pkt *p, const tpp_link_msg_head *h, uint8_t *out, uint32_t cap,
-                              uint32_t *len) {
+int32_t tpp_link_pkt_put_data(const tpp_link_pkt *p, const tpp_link_msg_head *h, uint8_t *out, uint32_t cap, uint32_t *len) {
     wr_t w;
     uint32_t frag;
-    if (w_begin(&w, p, out, cap, len) != TPP_LINK_OK || (p->body == NULL && p->body_len != 0u) ||
-        p->body_len > TPP_LINK_MAX_PACKET || (p->flags & ~(unsigned)(TPP_LINK_PF_FRAG | TPP_LINK_PF_ACKREQ)) != 0u ||
-        p->channel > 15u || p->kind > 15u) {
+    if (w_begin(&w, p, out, cap, len) != TPP_LINK_OK || (p->body == NULL && p->body_len != 0u) || p->body_len > TPP_LINK_MAX_PACKET ||
+        (p->flags & ~(unsigned)(TPP_LINK_PF_FRAG | TPP_LINK_PF_ACKREQ)) != 0u || p->channel > 15u || p->kind > 15u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     frag = p->flags & TPP_LINK_PF_FRAG;
@@ -165,8 +168,8 @@ int32_t tpp_link_pkt_put_data(const tpp_link_pkt *p, const tpp_link_msg_head *h,
 int32_t tpp_link_pkt_put_ack(const tpp_link_pkt *p, uint8_t *out, uint32_t cap, uint32_t *len) {
     wr_t w;
     uint32_t progress;
-    if (w_begin(&w, p, out, cap, len) != TPP_LINK_OK || (p->flags & ~(unsigned)TPP_LINK_PF_PROGRESS) != 0u ||
-        p->channel > 15u || p->status > (uint32_t)(TPP_LINK_SECURITY ? TPP_LINK_AS_AUTH : TPP_LINK_AS_MALFORMED)) {
+    if (w_begin(&w, p, out, cap, len) != TPP_LINK_OK || (p->flags & ~(unsigned)TPP_LINK_PF_PROGRESS) != 0u || p->channel > 15u ||
+        p->status > (uint32_t)(TPP_LINK_SECURITY ? TPP_LINK_AS_AUTH : TPP_LINK_AS_MALFORMED)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     progress = p->flags & TPP_LINK_PF_PROGRESS;

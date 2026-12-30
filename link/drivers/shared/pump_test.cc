@@ -43,9 +43,13 @@ std::int32_t tpp_link_tick(tpp_link*, std::uint64_t now) {
 std::int32_t tpp_link_poll_send(tpp_link*, std::uint8_t* out, std::uint32_t cap, std::uint32_t* out_len, std::uint64_t) {
   g_fake.polls++;
   *out_len = 0;
-  if (g_fake.outgoing.empty()) return TPP_LINK_OK;
+  if (g_fake.outgoing.empty()) {
+    return TPP_LINK_OK;
+  }
   const Bytes& u = g_fake.outgoing.front();
-  if (u.size() > cap) return TPP_LINK_E_BUFFER_TOO_SMALL;
+  if (u.size() > cap) {
+    return TPP_LINK_E_BUFFER_TOO_SMALL;
+  }
   std::memcpy(out, u.data(), u.size());
   *out_len = static_cast<std::uint32_t>(u.size());
   g_fake.outgoing.pop_front();
@@ -97,11 +101,15 @@ Bytes Take(const tpp_link_transport_ops& o) {
 
 TEST(Pump, ReceivesEverythingTicksThenSends) {
   Rig r(8);
-  for (std::uint32_t i = 0; i < 3; i++) ASSERT_EQ(r.theirs.send(r.theirs.user, MakeUnit(i, 8).data(), 8), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 3; i++) {
+    ASSERT_EQ(r.theirs.send(r.theirs.user, MakeUnit(i, 8).data(), 8), TPP_LINK_OK);
+  }
   g_fake.outgoing = {MakeUnit(10, 20), MakeUnit(11, 21)};
   EXPECT_EQ(tpp_host_pump_step(&r.pump, 1234), TPP_LINK_OK);
   ASSERT_EQ(g_fake.received.size(), 3U);
-  for (std::uint32_t i = 0; i < 3; i++) EXPECT_EQ(g_fake.received[i], MakeUnit(i, 8));
+  for (std::uint32_t i = 0; i < 3; i++) {
+    EXPECT_EQ(g_fake.received[i], MakeUnit(i, 8));
+  }
   ASSERT_EQ(g_fake.ticks.size(), 1U);
   EXPECT_EQ(g_fake.ticks[0], 1234U);
   EXPECT_EQ(Take(r.theirs), MakeUnit(10, 20));

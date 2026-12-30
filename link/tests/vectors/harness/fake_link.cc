@@ -59,22 +59,34 @@ int32_t tpp_link_transport_up(tpp_link*, uint32_t nonce, uint64_t now) {
 }
 
 /// Logs "down".
-int32_t tpp_link_transport_down(tpp_link*, uint64_t now) { return Enter("down", now); }
+int32_t tpp_link_transport_down(tpp_link*, uint64_t now) {
+  return Enter("down", now);
+}
 /// Logs "close" with the reason.
-int32_t tpp_link_close(tpp_link*, uint32_t reason, uint64_t now) { return Enter("close", now, linkvec::Bytes(), std::to_string(reason)); }
+int32_t tpp_link_close(tpp_link*, uint32_t reason, uint64_t now) {
+  return Enter("close", now, linkvec::Bytes(), std::to_string(reason));
+}
 /// Logs "set_mtu" with the mtu.
-int32_t tpp_link_set_mtu(tpp_link*, uint32_t mtu, uint64_t now) { return Enter("set_mtu", now, linkvec::Bytes(), std::to_string(mtu)); }
+int32_t tpp_link_set_mtu(tpp_link*, uint32_t mtu, uint64_t now) {
+  return Enter("set_mtu", now, linkvec::Bytes(), std::to_string(mtu));
+}
 /// Logs "tick".
-int32_t tpp_link_tick(tpp_link*, uint64_t now) { return Enter("tick", now); }
+int32_t tpp_link_tick(tpp_link*, uint64_t now) {
+  return Enter("tick", now);
+}
 /// Logs "receive" with the bytes received.
 int32_t tpp_link_receive(tpp_link*, const uint8_t* data, uint32_t len, uint64_t now) {
   return Enter("receive", now, linkvec::Bytes(data, data + len));
 }
 
 /// The configured deadline.
-uint64_t tpp_link_next_deadline(const tpp_link*) { return Instance().deadline; }
+uint64_t tpp_link_next_deadline(const tpp_link*) {
+  return Instance().deadline;
+}
 /// The configured state.
-uint32_t tpp_link_get_state(const tpp_link*) { return Instance().state; }
+uint32_t tpp_link_get_state(const tpp_link*) {
+  return Instance().state;
+}
 
 /// Copies the configured counters into out.
 int32_t tpp_link_get_counters(const tpp_link*, tpp_link_counters* out) {
@@ -120,7 +132,9 @@ int32_t tpp_link_call(tpp_link*, const tpp_link_call_args* a, uint32_t* call_id,
 }
 
 /// Logs "cancel".
-int32_t tpp_link_cancel(tpp_link*, uint32_t, uint64_t now) { return Enter("cancel", now); }
+int32_t tpp_link_cancel(tpp_link*, uint32_t, uint64_t now) {
+  return Enter("cancel", now);
+}
 
 /// Logs "reply" with the payload.
 int32_t tpp_link_reply(tpp_link*, uint32_t, int32_t, const uint8_t* payload, uint32_t len, uint64_t now) {
@@ -133,7 +147,9 @@ int32_t tpp_link_send_item(tpp_link*, uint32_t, const uint8_t* payload, uint32_t
 }
 
 /// Logs "end".
-int32_t tpp_link_end(tpp_link*, uint32_t, uint64_t now) { return Enter("end", now); }
+int32_t tpp_link_end(tpp_link*, uint32_t, uint64_t now) {
+  return Enter("end", now);
+}
 
 /// Logs "ritem" with the payload.
 int32_t tpp_link_send_ritem(tpp_link*, uint32_t, const uint8_t* payload, uint32_t len, uint64_t now) {
@@ -141,7 +157,9 @@ int32_t tpp_link_send_ritem(tpp_link*, uint32_t, const uint8_t* payload, uint32_
 }
 
 /// Logs "consume".
-int32_t tpp_link_consume(tpp_link*, uint32_t, uint32_t, uint32_t, uint64_t now) { return Enter("consume", now); }
+int32_t tpp_link_consume(tpp_link*, uint32_t, uint32_t, uint32_t, uint64_t now) {
+  return Enter("consume", now);
+}
 
 /// Remembers the on_result and logs "ping".
 int32_t tpp_link_ping(tpp_link*, void* user, void (*on_result)(void*, const tpp_link_result*), uint64_t now) {

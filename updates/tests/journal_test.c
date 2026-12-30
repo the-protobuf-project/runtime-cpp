@@ -25,11 +25,15 @@ static tpp_updates_record sample(uint32_t seq) {
 }
 
 /** A store of two journal cells. */
-typedef struct two { uint8_t c[2][96]; } two;
+typedef struct two {
+    uint8_t c[2][96];
+} two;
 
 /** Reads cell i of a store of two cells. */
 static int32_t read_two(void *ctx, uint32_t i, uint8_t cell[96]) {
-    if (i >= 2u) return TPP_UPDATES_E_NOT_FOUND;
+    if (i >= 2u) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
     memcpy(cell, ((const two *)ctx)->c[i], 96);
     return TPP_UPDATES_OK;
 }
@@ -60,7 +64,9 @@ static void every_byte_flipped(void) {
         memcpy(cell, good, 96);
         cell[b] = (uint8_t)~cell[b];
         CHECK(tpp_updates_record_decode(cell, &got) != TPP_UPDATES_CELL_VALID);
-        if (b % 13u == 0u) previous_is_current(cell);
+        if (b % 13u == 0u) {
+            previous_is_current(cell);
+        }
     }
 }
 
@@ -73,7 +79,9 @@ static void cut_at_every_length(void) {
         memset(cell, 0xFF, 96);
         memcpy(cell, good, len);
         CHECK((tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID) == (len == 96u));
-        if (len < 96u) previous_is_current(cell);
+        if (len < 96u) {
+            previous_is_current(cell);
+        }
     }
 }
 
@@ -85,8 +93,9 @@ static void later_layouts_and_unknown_states(void) {
     r.layout = 2u;
     r.flags = 0xFFFFFE00u | TPP_UPDATES_FLAG_RESTART_TRIED;
     tpp_updates_record_encode(&r, cell);
-    CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID && got.layout == 2u && got.flags == r.flags && got.offset == 8192u); /* read by the same fields */
-    r.layout = 0u; /* no version wrote layout 0 */
+    CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID && got.layout == 2u && got.flags == r.flags &&
+          got.offset == 8192u); /* read by the same fields */
+    r.layout = 0u;              /* no version wrote layout 0 */
     tpp_updates_record_encode(&r, cell);
     CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_TORN);
     r.layout = 1u;

@@ -24,8 +24,8 @@ TEST(BtstackLayout, NotifiedMapsTheStatusOfAttServerNotify) {
 
 TEST(BtstackLayout, RequestedMapsTheStatusOfTheRequestForCanSendNow) {
   EXPECT_EQ(tpp_btstack_requested(0), TPP_LINK_OK);
-  EXPECT_EQ(tpp_btstack_requested(0x02), TPP_LINK_E_BAD_STATE);   // the connection is gone: nothing follows
-  EXPECT_EQ(tpp_btstack_requested(0x0C), TPP_LINK_E_BAD_STATE);   // a request is pending already
+  EXPECT_EQ(tpp_btstack_requested(0x02), TPP_LINK_E_BAD_STATE);  // the connection is gone: nothing follows
+  EXPECT_EQ(tpp_btstack_requested(0x0C), TPP_LINK_E_BAD_STATE);  // a request is pending already
   EXPECT_EQ(tpp_btstack_requested(0x57), TPP_LINK_E_IO);
   EXPECT_EQ(tpp_btstack_requested(0x03), TPP_LINK_E_IO);
 }

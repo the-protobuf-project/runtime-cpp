@@ -9,7 +9,11 @@
 #include "updates/tests/fake/store.h"
 
 /** A cut, a fake flash and a store over it. */
-typedef struct rig { fake_cut cut; fake_flash fl; fake_store st; } rig;
+typedef struct rig {
+    fake_cut cut;
+    fake_flash fl;
+    fake_store st;
+} rig;
 
 /** A fake flash of ju journal units and hu history units of 512 bytes, and a store over it. */
 static void rig_init(rig *r, uint32_t ju, uint32_t hu) {
@@ -33,20 +37,20 @@ static void flash_rules(void) {
     rig_init(&r, 2u, 2u);
     memset(d, 0x0F, sizeof d);
     CHECK(fake_flash_program(&r.fl, 0u, d, 16u) == 0 && r.fl.violations == 0u);
-    CHECK(fake_flash_program(&r.fl, 0u, d, 16u) != 0 && r.fl.violations == 1u);   /* a byte programmed twice */
-    CHECK(fake_flash_program(&r.fl, 24u, d, 16u) != 0 && r.fl.violations == 2u);  /* not aligned to write_unit */
-    CHECK(fake_flash_program(&r.fl, 32u, d, 8u) != 0 && r.fl.violations == 3u);   /* not a multiple of write_unit */
+    CHECK(fake_flash_program(&r.fl, 0u, d, 16u) != 0 && r.fl.violations == 1u);  /* a byte programmed twice */
+    CHECK(fake_flash_program(&r.fl, 24u, d, 16u) != 0 && r.fl.violations == 2u); /* not aligned to write_unit */
+    CHECK(fake_flash_program(&r.fl, 32u, d, 8u) != 0 && r.fl.violations == 3u);  /* not a multiple of write_unit */
     r.fl.mem[64] = 0x00;
     memset(d, 0xFF, sizeof d);
-    CHECK(fake_flash_program(&r.fl, 64u, d, 16u) != 0 && r.fl.violations == 4u);  /* a program that sets a bit */
-    CHECK(fake_flash_erase(&r.fl, 100u) != 0 && r.fl.violations == 5u);           /* an erase not at a unit */
+    CHECK(fake_flash_program(&r.fl, 64u, d, 16u) != 0 && r.fl.violations == 4u);                                                /* a program that sets a bit */
+    CHECK(fake_flash_erase(&r.fl, 100u) != 0 && r.fl.violations == 5u);                                                         /* an erase not at a unit */
     CHECK(fake_flash_erase(&r.fl, 0u) == 0 && fake_flash_blank(&r.fl, 0u, 512u) && fake_flash_program(&r.fl, 0u, d, 16u) == 0); /* erased: programmable again */
     fake_flash_read(&r.fl, 512u, got, 16u);
     CHECK(got[0] == 0xFFu && got[15] == 0xFFu); /* erased flash reads 0xFF */
     r.cut.at = r.cut.count + 1u, r.cut.mode = FAKE_CUT_TORN;
-    CHECK(fake_flash_erase(&r.fl, 0u) != 0 && r.cut.dead);                      /* a cut erase: half cleared, the rest random and dirty */
+    CHECK(fake_flash_erase(&r.fl, 0u) != 0 && r.cut.dead); /* a cut erase: half cleared, the rest random and dirty */
     CHECK(fake_flash_blank(&r.fl, 0u, 256u) && !fake_flash_blank(&r.fl, 256u, 256u) && r.fl.dirty[300] == 1u);
-    CHECK(fake_flash_erase(&r.fl, 0u) != 0);                                    /* the power is off: nothing happens */
+    CHECK(fake_flash_erase(&r.fl, 0u) != 0); /* the power is off: nothing happens */
     fake_cut_restart(&r.cut);
     CHECK(fake_flash_erase(&r.fl, 0u) == 0 && fake_flash_blank(&r.fl, 0u, 512u) && r.fl.violations == 5u);
     fake_flash_free(&r.fl);
@@ -71,8 +75,11 @@ static uint32_t newest(rig *r, uint32_t log) {
             torn++;
             continue;
         }
-        if (seq == 0u) seq = rec.seq;
-        else CHECK(rec.seq == prev - 1u);
+        if (seq == 0u) {
+            seq = rec.seq;
+        } else {
+            CHECK(rec.seq == prev - 1u);
+        }
         prev = rec.seq, run++;
     }
     CHECK(run + torn >= (seq < fake_store_keeps(&r->st, log) ? seq : fake_store_keeps(&r->st, log)) && torn <= 2u);
@@ -92,7 +99,7 @@ static unsigned cuts_in_append(uint32_t n, uint32_t j, uint32_t mode, uint32_t v
     fake_cut_restart(&r.cut);
     CHECK(fake_store_init(&r.st, &r.fl, 0u, ju, hu) == 0); /* a new store over the same flash: nothing is in RAM */
     seq = newest(&r, 0u);
-    CHECK(seq == n || seq == n - 1u);                       /* the newest complete cell survives, and the new one is whole or not there */
+    CHECK(seq == n || seq == n - 1u); /* the newest complete cell survives, and the new one is whole or not there */
     make_cell(seq + 1u, c);
     CHECK(r.st.ops.log_append(&r.st, 0u, c) == 0 && newest(&r, 0u) == seq + 1u && r.fl.violations == 0u);
     fake_flash_free(&r.fl);
@@ -117,7 +124,9 @@ static void ring_wrapped_with_a_cut_at_every_append(void) {
         for (uint32_t j = 1u; j <= ops; j++) {
             const uint32_t kind = r.cut.kinds[r.cut.count - ops + j];
             trials += cuts_in_append(n, j, FAKE_CUT_BEFORE, 0u, 2u, 2u) + cuts_in_append(n, j, FAKE_CUT_AFTER, 0u, 2u, 2u);
-            for (uint32_t v = 0u; v < (kind == FAKE_OP_PROGRAM ? 3u : 1u); v++) trials += cuts_in_append(n, j, FAKE_CUT_TORN, v, 2u, 2u);
+            for (uint32_t v = 0u; v < (kind == FAKE_OP_PROGRAM ? 3u : 1u); v++) {
+                trials += cuts_in_append(n, j, FAKE_CUT_TORN, v, 2u, 2u);
+            }
         }
         fake_flash_free(&r.fl);
     }
@@ -154,12 +163,14 @@ static void blob_cuts(void) {
             int32_t rc;
             rig_init(&r, 2u, 2u);
             CHECK(r.st.ops.blob_read(&r.st, got, sizeof got, &len) == TPP_UPDATES_E_NOT_FOUND);
-            CHECK(r.st.ops.blob_write(&r.st, a, 184u) == 0 && r.st.ops.blob_read(&r.st, got, sizeof got, &len) == 0 && len == 184u && memcmp(got, a, 184u) == 0);
+            CHECK(r.st.ops.blob_write(&r.st, a, 184u) == 0 && r.st.ops.blob_read(&r.st, got, sizeof got, &len) == 0 && len == 184u &&
+                  memcmp(got, a, 184u) == 0);
             r.cut.at = r.cut.count + j, r.cut.mode = mode, r.cut.variant = 1u;
             r.st.ops.blob_write(&r.st, b, 184u);
             fake_cut_restart(&r.cut);
             rc = r.st.ops.blob_read(&r.st, got, sizeof got, &len);
-            CHECK(rc == TPP_UPDATES_E_NOT_FOUND || (rc == 0 && len == 184u && (memcmp(got, a, 184u) == 0 || memcmp(got, b, 184u) == 0))); /* none, the old one or the new one: never a mix */
+            CHECK(rc == TPP_UPDATES_E_NOT_FOUND ||
+                  (rc == 0 && len == 184u && (memcmp(got, a, 184u) == 0 || memcmp(got, b, 184u) == 0))); /* none, the old one or the new one: never a mix */
             CHECK(r.fl.violations == 0u);
             fake_flash_free(&r.fl);
         }

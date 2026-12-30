@@ -10,11 +10,11 @@
 
 #include "link/platforms/stacks/bluetooth/zephyr/state.h"
 
-static uint8_t g_unit[TPP_BT_PORT_MAX_UNIT]; ///< the unit being sent: the host reads it until the PDU is built, within the handler
-static uint32_t g_len;                       ///< the bytes of g_unit
-static uint32_t g_busy;                      ///< 1 from submit until the completion or the failure
-static struct k_work g_work;                 ///< the work item that sends the notification on the system work queue
-static int g_work_ready;                     ///< g_work is initialised
+static uint8_t g_unit[TPP_BT_PORT_MAX_UNIT];  ///< the unit being sent: the host reads it until the PDU is built, within the handler
+static uint32_t g_len;                        ///< the bytes of g_unit
+static uint32_t g_busy;                       ///< 1 from submit until the completion or the failure
+static struct k_work g_work;                  ///< the work item that sends the notification on the system work queue
+static int g_work_ready;                      ///< g_work is initialised
 
 int32_t tpp_zbt_notified(int rc) {
     static const int32_t busy[] = {-ENOMEM, -EAGAIN, -ENOBUFS};

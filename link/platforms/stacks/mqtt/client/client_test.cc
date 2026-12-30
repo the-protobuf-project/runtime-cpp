@@ -12,7 +12,7 @@ TEST_F(Rig, ConnectSubscribePublishAndAcks) {
   ASSERT_EQ(ev.kind, static_cast<uint32_t>(TPP_MQTT_EV_CONNACK));
   EXPECT_EQ(ev.connack.receive_max, 8u);
   const char f[] = "tpp/link/+/from-device";
-  ASSERT_EQ(ops_.subscribe(ops_.user, reinterpret_cast<const uint8_t *>(f), sizeof f - 1), 0);
+  ASSERT_EQ(ops_.subscribe(ops_.user, reinterpret_cast<const uint8_t*>(f), sizeof f - 1), 0);
   Bytes b = Read();
   tpp_mqtt_peer_subscribe s;
   ASSERT_EQ(tpp_mqtt_peer_dec_subscribe(b.data(), static_cast<uint32_t>(b.size()), &s), 0);
@@ -24,7 +24,7 @@ TEST_F(Rig, ConnectSubscribePublishAndAcks) {
   EXPECT_EQ(ev.reason, 1u);
   uint32_t id = 0;
   const uint8_t pay[] = {1, 2, 3};
-  ASSERT_EQ(ops_.publish(ops_.user, reinterpret_cast<const uint8_t *>("t/x"), 3, pay, 3, &id), 0);
+  ASSERT_EQ(ops_.publish(ops_.user, reinterpret_cast<const uint8_t*>("t/x"), 3, pay, 3, &id), 0);
   b = Read();
   ASSERT_EQ(tpp_mqtt_peer_dec_other(b.data(), static_cast<uint32_t>(b.size()), &ev), TPP_MQTT_EV_MESSAGE);
   EXPECT_EQ(ev.id, id);
@@ -39,7 +39,7 @@ TEST_F(Rig, ConnectSubscribePublishAndAcks) {
   Bytes two;
   for (uint32_t i = 1; i <= 2; i++) {
     b.assign(64, 0);
-    b.resize(static_cast<size_t>(tpp_mqtt_peer_enc_publish(b.data(), 64, 1, 40 + i, reinterpret_cast<const uint8_t *>("a/b"), 3, pay, 3, nullptr, 0, 0, 0)));
+    b.resize(static_cast<size_t>(tpp_mqtt_peer_enc_publish(b.data(), 64, 1, 40 + i, reinterpret_cast<const uint8_t*>("a/b"), 3, pay, 3, nullptr, 0, 0, 0)));
     two.insert(two.end(), b.begin(), b.end());
   }
   Send(two);

@@ -17,8 +17,12 @@ void RtRun::Read(int s) {
   RtSide& me = side_[s];
   const bool more = me.proc.Fill();
   std::string line;
-  while (me.proc.PopLine(&line)) Handle(s, line);
-  if (!more) me.live = false;
+  while (me.proc.PopLine(&line)) {
+    Handle(s, line);
+  }
+  if (!more) {
+    me.live = false;
+  }
 }
 
 /// Reads the lines of both live peers, waiting at most wait_ms for the first, for up to 64 rounds.
@@ -34,27 +38,38 @@ void RtRun::Pump(int wait_ms) {
       }
     }
     if (n == 0U) {
-      if (round == 0) std::this_thread::sleep_for(std::chrono::milliseconds(wait_ms));
+      if (round == 0) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(wait_ms));
+      }
       return;
     }
-    if (poll(fds, n, round == 0 ? wait_ms : 0) <= 0) return;
+    if (poll(fds, n, round == 0 ? wait_ms : 0) <= 0) {
+      return;
+    }
     for (nfds_t i = 0; i < n; ++i) {
-      if (fds[i].revents != 0) Read(who[i]);
+      if (fds[i].revents != 0) {
+        Read(who[i]);
+      }
     }
   }
 }
 
 /// True when neither peer has a command without an ending line.
-bool RtRun::Quiet() const { return side_[0].open.empty() && side_[1].open.empty(); }
+bool RtRun::Quiet() const {
+  return side_[0].open.empty() && side_[1].open.empty();
+}
 
 /// Fails the ledger for a peer that ended before quit, or a command without an ending line after the bound.
 void RtRun::Watch() {
   for (int s = 0; s < 2; ++s) {
     const RtSide& me = side_[s];
-    if (!me.live && !me.down && !quit_) ledger_.Fail("peer %c ended before it was told to", s == 0 ? 'A' : 'B');
+    if (!me.live && !me.down && !quit_) {
+      ledger_.Fail("peer %c ended before it was told to", s == 0 ? 'A' : 'B');
+    }
     for (const auto& [tag, op] : me.open) {
       if (Ms() - op.at > bound_ms_) {
-        ledger_.Fail("peer %c: no ending line for tag %u (%s) within %u ms", s == 0 ? 'A' : 'B', tag, op.kind == 'c' ? "call" : (op.kind == 'a' ? "acknowledged publish" : "best-effort publish"), bound_ms_);
+        ledger_.Fail("peer %c: no ending line for tag %u (%s) within %u ms", s == 0 ? 'A' : 'B', tag,
+                     op.kind == 'c' ? "call" : (op.kind == 'a' ? "acknowledged publish" : "best-effort publish"), bound_ms_);
         return;
       }
     }
@@ -64,10 +79,16 @@ void RtRun::Watch() {
 /// Sends item it to its peer as a publish or call command, within the window of its channel. @return TPP_LINK_E_WOULD_BLOCK when it has to wait (peer down, window full or not reading)
 std::int32_t RtRun::Issue(const tpp_soak::Item& it) {
   RtSide& me = side_[it.node];
-  if (me.down || !me.live) return TPP_LINK_E_WOULD_BLOCK;  // the item waits for the process (head of line, as for a full link)
+  if (me.down || !me.live) {
+    return TPP_LINK_E_WOULD_BLOCK;  // the item waits for the process (head of line, as for a full link)
+  }
   std::uint32_t waiting = 0;  // the window: a peer that cannot keep up is not given an ever longer queue, so the bound of an ending line means something
-  for (const auto& e : me.open) waiting += e.second.chan == it.chan ? 1U : 0U;
-  if (waiting >= o_.window) return TPP_LINK_E_WOULD_BLOCK;
+  for (const auto& e : me.open) {
+    waiting += e.second.chan == it.chan ? 1U : 0U;
+  }
+  if (waiting >= o_.window) {
+    return TPP_LINK_E_WOULD_BLOCK;
+  }
   const bool call = it.kind == tpp_soak::Kind::kCall;
   const std::uint32_t key = tpp_soak::Key(it.node, it.chan, it.kind == tpp_soak::Kind::kBe);
   const std::uint32_t counter = ledger_.Next(key), tag = MakeTag(key, counter);
@@ -75,8 +96,8 @@ std::int32_t RtRun::Issue(const tpp_soak::Item& it) {
   tpp_soak::FillPayload(o_.seed, key, counter, it.len, buf);
   const std::uint32_t deadline = 3000U + static_cast<std::uint32_t>(tpp_soak::Mix(o_.seed ^ key ^ (static_cast<std::uint64_t>(counter) << 20)) % 27000U);
   const std::string kind = call ? std::to_string(deadline) : (it.kind == tpp_soak::Kind::kAck ? "ack" : "be");
-  const std::string cmd = std::string(call ? "call 0 " : "publish 0 ") + std::to_string(it.chan) + " " + std::to_string(tpp_soak::kFirstId + (counter & 0xFFU)) + " " + kind +
-                          " " + std::to_string(tag) + " " + ToHex(buf, it.len);
+  const std::string cmd = std::string(call ? "call 0 " : "publish 0 ") + std::to_string(it.chan) + " " +
+                          std::to_string(tpp_soak::kFirstId + (counter & 0xFFU)) + " " + kind + " " + std::to_string(tag) + " " + ToHex(buf, it.len);
   ledger_.Begin(key, it.kind, it.len);
   me.open[tag] = Open{Ms(), call ? 'c' : (it.kind == tpp_soak::Kind::kAck ? 'a' : 'b'), it.chan};
   Trace(static_cast<int>(it.node), '>', cmd);
@@ -102,7 +123,9 @@ void RtRun::Answer(int s, const Served& sv) {
 /// Adds the retransmits, refused_busy and drop_no_slot of the counters line w to the report.
 void RtRun::AddCounters(const std::vector<std::string>& w) {
   std::uint64_t r = 0, b = 0, n = 0;
-  if (w.size() != 11U || !ParseU64(w[3], &r) || !ParseU64(w[9], &b) || !ParseU64(w[10], &n)) return;  // retransmits, refused_busy, drop_no_slot
+  if (w.size() != 11U || !ParseU64(w[3], &r) || !ParseU64(w[9], &b) || !ParseU64(w[10], &n)) {
+    return;  // retransmits, refused_busy, drop_no_slot
+  }
   rep_.retransmits += static_cast<std::uint32_t>(r);
   rep_.busy += static_cast<std::uint32_t>(b);
   rep_.no_slot += static_cast<std::uint32_t>(n);
@@ -119,8 +142,11 @@ bool RtRun::End(int s, std::uint32_t tag, const char* what) {
   }
   const char kind = it->second.kind;
   me.open.erase(it);
-  const bool fits = std::string(what) == "sent" ? kind == 'b' : (std::string(what) == "done" ? kind == 'a' : (std::string(what) == "result" ? kind == 'c' : true));
-  if (!fits) ledger_.Fail("peer %c: '%s' for tag %u, which is not that kind of command", name, what, tag);
+  const bool fits =
+      std::string(what) == "sent" ? kind == 'b' : (std::string(what) == "done" ? kind == 'a' : (std::string(what) == "result" ? kind == 'c' : true));
+  if (!fits) {
+    ledger_.Fail("peer %c: '%s' for tag %u, which is not that kind of command", name, what, tag);
+  }
   return fits;
 }
 
@@ -132,7 +158,9 @@ void RtRun::Handle(int s, const std::string& line) {
   Trace(s, '<', line);
   if (!me.banner) {
     me.banner = true;
-    if (line != kBanner) ledger_.Fail("peer %c did not start with the line '%s' (got '%s')", name, kBanner, line.c_str());
+    if (line != kBanner) {
+      ledger_.Fail("peer %c did not start with the line '%s' (got '%s')", name, kBanner, line.c_str());
+    }
     return;
   }
   const std::vector<std::string> w = Split(line);
@@ -141,22 +169,35 @@ void RtRun::Handle(int s, const std::string& line) {
   const bool tagged = w.size() >= 2U && ParseU64(w[1], &tag) && tag <= UINT32_MAX;
   if (c == "sent" || c == "refused") {
     std::int32_t rc = 0;
-    if (!tagged || w.size() != (c == "sent" ? 2U : 3U) || (c == "refused" && !ParseI32(w[2], &rc))) return ledger_.Fail("peer %c: malformed %s line", name, c.c_str());
+    if (!tagged || w.size() != (c == "sent" ? 2U : 3U) || (c == "refused" && !ParseI32(w[2], &rc))) {
+      return ledger_.Fail("peer %c: malformed %s line", name, c.c_str());
+    }
     const auto it = me.open.find(static_cast<std::uint32_t>(tag));
     const char kind = it == me.open.end() ? 'b' : it->second.kind;
-    if (!End(s, static_cast<std::uint32_t>(tag), c.c_str()) || c == "sent") return;
-    if (kind == 'c' && rc == TPP_LINK_E_UNSUPPORTED) ++rep_.skipped_calls;
-    else ledger_.Fail("peer %c refused the command with tag %llu with result %d", name, static_cast<unsigned long long>(tag), rc);
-    if (kind != 'b') ledger_.OnResult(static_cast<std::uint32_t>(tag) >> 16U, static_cast<std::uint32_t>(tag) & 0xFFFFU, rc, nullptr, 0);
+    if (!End(s, static_cast<std::uint32_t>(tag), c.c_str()) || c == "sent") {
+      return;
+    }
+    if (kind == 'c' && rc == TPP_LINK_E_UNSUPPORTED) {
+      ++rep_.skipped_calls;
+    } else {
+      ledger_.Fail("peer %c refused the command with tag %llu with result %d", name, static_cast<unsigned long long>(tag), rc);
+    }
+    if (kind != 'b') {
+      ledger_.OnResult(static_cast<std::uint32_t>(tag) >> 16U, static_cast<std::uint32_t>(tag) & 0xFFFFU, rc, nullptr, 0);
+    }
   } else if (c == "done" || c == "result") {
-    if (!tagged || End(s, static_cast<std::uint32_t>(tag), c.c_str())) sink_.OnEvent(s, w, nullptr);  // the sink fails the ledger for a line that does not parse
+    if (!tagged || End(s, static_cast<std::uint32_t>(tag), c.c_str())) {
+      sink_.OnEvent(s, w, nullptr);  // the sink fails the ledger for a line that does not parse
+    }
   } else if (c == "request") {
     if (tagged && !served_.insert({s, sink_.session(s), static_cast<std::uint32_t>(tag)}).second) {
       ledger_.Fail("peer %c: the handler ran twice for call id %llu in one session", name, static_cast<unsigned long long>(tag));
     }
     Served sv;
     sink_.OnEvent(s, w, &sv);
-    if (sv.valid) Answer(s, sv);
+    if (sv.valid) {
+      Answer(s, sv);
+    }
   } else if (c == "message" || c == "event") {
     sink_.OnEvent(s, w, nullptr);
   } else if (c == "counters") {

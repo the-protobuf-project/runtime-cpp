@@ -41,15 +41,23 @@ struct OverUdp {
     std::snprintf(to_device, sizeof to_device, "127.0.0.1:%u", static_cast<unsigned>(device_port));
     std::snprintf(to_app, sizeof to_app, "127.0.0.1:%u", static_cast<unsigned>(app_port));
   }
-  Result<Connection> Device() { return udp::Connect(g_device, to_app, kConfig, udp::Options{.bind_port = device_port}); }
-  Result<Connection> App() { return udp::Connect(g_app, to_device, kConfig, udp::Options{.bind_port = app_port}); }
+  Result<Connection> Device() {
+    return udp::Connect(g_device, to_app, kConfig, udp::Options{.bind_port = device_port});
+  }
+  Result<Connection> App() {
+    return udp::Connect(g_app, to_device, kConfig, udp::Options{.bind_port = app_port});
+  }
   std::uint16_t device_port, app_port;
   char to_device[32] = {}, to_app[32] = {};
 };
 /// Both sides over a wire in memory.
 struct OverMemory {
-  Result<Connection> Device() { return memory::Connect(g_device, g_wire.a(), kConfig); }
-  Result<Connection> App() { return memory::Connect(g_app, g_wire.b(), kConfig); }
+  Result<Connection> Device() {
+    return memory::Connect(g_device, g_wire.a(), kConfig);
+  }
+  Result<Connection> App() {
+    return memory::Connect(g_app, g_wire.b(), kConfig);
+  }
 };
 
 // The app: sets the interval once the session is open and prints what it reads. It pumps with the time it is given and never waits.
@@ -64,10 +72,14 @@ struct App {
   }
   bool Step(std::uint64_t now) {
     link.pump(now);
-    if (sent || link->state() != State::Open) return true;
+    if (sent || link->state() != State::Open) {
+      return true;
+    }
     auto started = link->call(kSetInterval, Interval{500}, 1000, [this](const Outcome<Interval>& o) { replied = o.ok(); }, now);
     sent = static_cast<bool>(started);
-    if (sent) call = std::move(started.value());
+    if (sent) {
+      call = std::move(started.value());
+    }
     return sent;
   }
   Connection link;
@@ -77,15 +89,18 @@ struct App {
 //! [app]
 
 /// Runs the thermometer and its app over one kind of line: the device publishes, the app calls; loop keeps going until a signal, else one round of each.
-template <class Line>
-int Run(bool loop) {
+template <class Line> int Run(bool loop) {
   Line line;
   auto made_device = line.Device();
   auto made_app = line.App();
-  if (!made_device || !made_app) return 1;
+  if (!made_device || !made_app) {
+    return 1;
+  }
   Device device(made_device.value());
   App app(made_app.value());
-  if (!device.Start() || !app.Start()) return 1;
+  if (!device.Start() || !app.Start()) {
+    return 1;
+  }
 
   std::atomic<bool> device_done = false;
   std::thread board;  // with loop: the device's own task, as on a board
@@ -99,9 +114,13 @@ int Run(bool loop) {
   bool ok = true;
   for (const std::uint64_t end = tpp_os_now_ms() + 5000; ok && tpp_os_now_ms() < end;) {
     const std::uint64_t now = tpp_os_now_ms();
-    if (!loop) device.Step(now);
+    if (!loop) {
+      device.Step(now);
+    }
     ok = app.Step(now);
-    if (app.replied && app.read && (loop ? device_done.load() : device.acknowledged() >= 1)) break;
+    if (app.replied && app.read && (loop ? device_done.load() : device.acknowledged() >= 1)) {
+      break;
+    }
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }
   const bool done = ok && app.replied && app.read && (loop ? device_done.load() : device.acknowledged() >= 1);

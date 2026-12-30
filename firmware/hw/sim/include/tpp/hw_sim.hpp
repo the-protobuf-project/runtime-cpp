@@ -14,24 +14,25 @@
 
 namespace tpp::fw::sim {
 
-inline constexpr std::uint32_t kPins = 64;        ///< Pins the simulated chip has: 0 to 63, so that the wiring of any board fits. Any other pin is refused.
-inline constexpr std::size_t kLogSize = 128;      ///< Actions the log holds; later ones are counted but not kept.
-inline constexpr std::int32_t kUnset = -1;        ///< The mode of a pin that was not set up since the chip started.
+inline constexpr std::uint32_t kPins = 64;    ///< Pins the simulated chip has: 0 to 63, so that the wiring of any board fits. Any other pin is refused.
+inline constexpr std::size_t kLogSize = 128;  ///< Actions the log holds; later ones are counted but not kept.
+inline constexpr std::int32_t kUnset = -1;    ///< The mode of a pin that was not set up since the chip started.
 
 /// What an action of the log was.
 enum class Kind : std::uint8_t {
   Setup,  ///< tpp_hw_pin_setup: the pin was made an input or an output.
   Write,  ///< tpp_hw_pin_write: an output was driven.
   Rgb,    ///< tpp_hw_rgb_write: a colour was sent; Action::level holds it as 0xRRGGBB.
-  Pwm,    ///< tpp_hw_pwm_setup or _write (tpp/hw_sim_analog.hpp): Action::level is the duty in parts per thousand; Action::mode is the frequency of a setup, 0 for a write.
+  /// tpp_hw_pwm_setup or _write (tpp/hw_sim_analog.hpp): Action::level is the duty in parts per thousand; Action::mode is the frequency of a setup, 0 for a write.
+  Pwm,
 };
 
 /// One action on a pin, as it was accepted.
 struct Action {
-  std::uint32_t pin = 0;   ///< The pin.
-  std::int32_t level = 0;  ///< The level an output was given; the level an input had when it was set up.
-  std::int32_t mode = 0;   ///< For a setup, the tpp_hw_pin_mode.
-  Kind kind = Kind::Setup; ///< Setup or write.
+  std::uint32_t pin = 0;    ///< The pin.
+  std::int32_t level = 0;   ///< The level an output was given; the level an input had when it was set up.
+  std::int32_t mode = 0;    ///< For a setup, the tpp_hw_pin_mode.
+  Kind kind = Kind::Setup;  ///< Setup or write.
 };
 
 /// A new chip: no pin set up, an empty log, the reset reason POWER_ON, no restart asked, the watchdog off, a zero retained block of kRetainedSimSize bytes.

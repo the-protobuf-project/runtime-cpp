@@ -36,7 +36,7 @@ static struct bt_gatt_attr g_attrs[] = {
     BT_GATT_CHARACTERISTIC(FROM_DEVICE_UUID, BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_NONE, NULL, NULL, NULL),
     BT_GATT_CCC(subscription_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
 };
-static struct bt_gatt_service g_service = BT_GATT_SERVICE(g_attrs); ///< the service of g_attrs, as the host registers it
+static struct bt_gatt_service g_service = BT_GATT_SERVICE(g_attrs);  ///< the service of g_attrs, as the host registers it
 static int g_added;                                                  ///< the service is in the host's table
 
 const struct bt_gatt_attr *tpp_zbt_from_attr(void) {

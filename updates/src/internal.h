@@ -17,35 +17,37 @@
 
 /** The state of the device core: caller memory, no allocation. The staging buffers, their lengths and the hash context follow in the same memory. */
 struct tpp_updates {
-    tpp_updates_config cfg;        /**< the configuration as given (the pointers are the caller's) */
-    uint32_t magic;                /**< U_MAGIC */
-    uint32_t started;              /**< tpp_updates_start has run */
-    tpp_updates_record rec;        /**< the newest valid record of the journal: the attempt that is active, or the last one */
-    uint32_t have_rec;             /**< rec is valid */
-    /** @{ */ uint32_t jseq, hseq;   /**< seq of the newest record of the journal and of the history, 0 for none */ /** @} */
-    uint32_t floor;                /**< the security floor: the highest of the newest record of each log, raised at CONFIRMED */
-    uint32_t damaged;              /**< bit 0 the journal, bit 1 the history is damaged: offers are refused */
-    tpp_updates_manifest man;      /**< the manifest of the active attempt */
+    tpp_updates_config cfg; /**< the configuration as given (the pointers are the caller's) */
+    uint32_t magic;         /**< U_MAGIC */
+    uint32_t started;       /**< tpp_updates_start has run */
+    tpp_updates_record rec; /**< the newest valid record of the journal: the attempt that is active, or the last one */
+    uint32_t have_rec;      /**< rec is valid */
+    /** @{ */ uint32_t jseq, hseq; /**< seq of the newest record of the journal and of the history, 0 for none */ /** @} */
+    uint32_t floor;                       /**< the security floor: the highest of the newest record of each log, raised at CONFIRMED */
+    uint32_t damaged;                     /**< bit 0 the journal, bit 1 the history is damaged: offers are refused */
+    tpp_updates_manifest man;             /**< the manifest of the active attempt */
     uint8_t blob[TPP_UPDATES_BLOB_BYTES]; /**< its blob as the store keeps it: attempt_id, 176 bytes, CRC */
-    uint32_t chunk;                /**< the chunk size of the active attempt */
-    uint32_t live;                 /**< bytes that the slot holds for the active attempt (the live offset) */
-    uint32_t staged;               /**< bytes in the staging buffers, not yet written */
-    /** @{ */ uint32_t head, count;  /**< the oldest staging buffer, and how many are in use */ /** @} */
-    uint32_t slot_open;            /**< a slot begin is open for the active attempt */
-    uint32_t phase;                /**< what poll does next after the last byte: 0 nothing, 1 sync and finish, 2 verify */
-    uint32_t ckpt;                 /**< a checkpoint of the durable offset is due */
+    uint32_t chunk;                       /**< the chunk size of the active attempt */
+    uint32_t live;                        /**< bytes that the slot holds for the active attempt (the live offset) */
+    uint32_t staged;                      /**< bytes in the staging buffers, not yet written */
+    /** @{ */ uint32_t head, count; /**< the oldest staging buffer, and how many are in use */ /** @} */
+    uint32_t slot_open;                                                                        /**< a slot begin is open for the active attempt */
+    uint32_t phase; /**< what poll does next after the last byte: 0 nothing, 1 sync and finish, 2 verify */
+    uint32_t ckpt;  /**< a checkpoint of the durable offset is due */
     /** @{ */ uint32_t vpos, vstarted; /**< the read-back of the digest: bytes read, and the hash is started */ /** @} */
-    uint32_t applying;             /**< RAM only: ApplyUpdate took the cheap checks and the read-back of the slot runs in the polls (states.md section 2, row 9); a restart clears it */
-    uint32_t apply_delay_ms;       /**< the delay before the restart that the apply asked for (0: the default); valid while applying */
-    /** @{ */ uint64_t trial_start_ms, healthy_since_ms, next_health_ms; /**< the trial: its start, since when the health is OK, the next health call */ /** @} */
+    /// RAM only: ApplyUpdate took the cheap checks and the read-back of the slot runs in the polls (states.md section 2, row 9); a restart clears it
+    uint32_t applying;
+    uint32_t apply_delay_ms; /**< the delay before the restart that the apply asked for (0: the default); valid while applying */
+    /** @{ */ uint64_t trial_start_ms, healthy_since_ms, next_health_ms;
+    /**< the trial: its start, since when the health is OK, the next health call */                 /** @} */
     /** @{ */ uint32_t healthy, host_ok; /**< the health hook says OK now; the updater confirmed */ /** @} */
-    uint64_t reboot_at_ms;         /**< when the restart after apply is due (valid when reboot_wait) */
-    uint32_t reboot_wait;          /**< a restart is waiting for reboot_at_ms */
-    uint32_t failures;             /**< failed attempts and rollbacks written since this start */
-    uint32_t counted;              /**< repairs that the restore made (rows 13 to 15 of states.md section 4), for the tests */
-    uint8_t *stage;                /**< staging buffers: staging_count of max_chunk bytes */
-    uint32_t *stage_len;           /**< the length of each */
-    uint8_t *ctx;                  /**< the context of the SHA-256 */
+    uint64_t reboot_at_ms; /**< when the restart after apply is due (valid when reboot_wait) */
+    uint32_t reboot_wait;  /**< a restart is waiting for reboot_at_ms */
+    uint32_t failures;     /**< failed attempts and rollbacks written since this start */
+    uint32_t counted;      /**< repairs that the restore made (rows 13 to 15 of states.md section 4), for the tests */
+    uint8_t *stage;        /**< staging buffers: staging_count of max_chunk bytes */
+    uint32_t *stage_len;   /**< the length of each */
+    uint8_t *ctx;          /**< the context of the SHA-256 */
 };
 
 /** Zeroes si, sets its struct_size and abi_version and calls the slot's info, so that a member an adaptor does not know stays 0. @param u the core @param si the info to fill @return the slot's result */

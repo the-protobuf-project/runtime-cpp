@@ -24,7 +24,9 @@ class Lines {
   /// Takes the next whole line; false when none is there yet, or none is left. @param line where the line goes, without its end @return true when a line was taken
   bool Next(std::string& line);
   /// True when everything was read and taken. @return true at the end
-  bool ended() const { return ended_ && text_.empty(); }
+  bool ended() const {
+    return ended_ && text_.empty();
+  }
 
  private:
   int fd_;              ///< Where they come from.

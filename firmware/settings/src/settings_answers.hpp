@@ -8,15 +8,19 @@
 
 namespace tpp::fw {
 
-inline constexpr Ending kNoSetting{code::kNotFound, "no such setting"};                 ///< The number is no setting.
-inline constexpr Ending kStoreFailed{code::kInternal, "the store failed"};              ///< The chip refused to read, write or remove a value.
-inline constexpr Ending kDamaged{code::kDataLoss, "the store is damaged"};              ///< Bytes that fail their check: the defaults hold until the next write.
-inline constexpr Ending kNewer{code::kFailedPrecondition, "kept by newer firmware"};     ///< A record of a later format: the defaults hold, and only a reset replaces it.
-inline constexpr Ending kRefused{code::kFailedPrecondition, "the device refuses it"};   ///< settings_allowed() of the application said no.
-inline constexpr Ending kAsking{code::kFailedPrecondition, "a change is under way"};    ///< settings_allowed() tried to change a setting.
+inline constexpr Ending kNoSetting{code::kNotFound, "no such setting"};     ///< The number is no setting.
+inline constexpr Ending kStoreFailed{code::kInternal, "the store failed"};  ///< The chip refused to read, write or remove a value.
+/// Bytes that fail their check: the defaults hold until the next write.
+inline constexpr Ending kDamaged{code::kDataLoss, "the store is damaged"};
+/// A record of a later format: the defaults hold, and only a reset replaces it.
+inline constexpr Ending kNewer{code::kFailedPrecondition, "kept by newer firmware"};
+inline constexpr Ending kRefused{code::kFailedPrecondition, "the device refuses it"};     ///< settings_allowed() of the application said no.
+inline constexpr Ending kAsking{code::kFailedPrecondition, "a change is under way"};      ///< settings_allowed() tried to change a setting.
 inline constexpr Ending kTooOften{code::kResourceExhausted, "wait: one write a minute"};  ///< The allowance of flash writes is used up.
-inline constexpr Ending kUnknown{code::kInternal, "maybe done: store failed"};           ///< The store failed in a write or a reset and cannot be read: the flash has the old value or the new one.
-inline constexpr Ending kNotKept{code::kFailedPrecondition, "the claim is not kept"};    ///< The device has no owner in its flash: a value that is written now could reach the next one.
+/// The store failed in a write or a reset and cannot be read: the flash has the old value or the new one.
+inline constexpr Ending kUnknown{code::kInternal, "maybe done: store failed"};
+/// The device has no owner in its flash: a value that is written now could reach the next one.
+inline constexpr Ending kNotKept{code::kFailedPrecondition, "the claim is not kept"};
 
 }  // namespace tpp::fw
 

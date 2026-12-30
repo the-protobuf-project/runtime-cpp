@@ -29,22 +29,24 @@ enum class Codec : std::uint8_t {
 
 /** The codecs this side decodes and encodes, most preferred first, at most 8: {Codec::Protobuf}. */
 struct CodecList {
-  Codec ids[8]{};          ///< The ids.
-  std::uint32_t len = 0;   ///< How many of them are set.
+  Codec ids[8]{};         ///< The ids.
+  std::uint32_t len = 0;  ///< How many of them are set.
   /** An empty list (invalid for a link). */
   constexpr CodecList() = default;
   /** The listed codecs; those after the eighth are dropped. @param l the codecs */
   constexpr CodecList(std::initializer_list<Codec> l) {
     for (const Codec c : l) {
-      if (len < 8) ids[len++] = c;
+      if (len < 8) {
+        ids[len++] = c;
+      }
     }
   }
 };
 
 /** This side's name table (spec.md section 9): n entries, a digest of all of them, and optionally the n+1 prefix digests. */
 struct Names {
-  std::uint32_t count = 0;                       ///< Entries in the table, 0..12256.
-  std::uint32_t digest = 0;                      ///< Digest of the whole table; any constant both sides share, by hand.
+  std::uint32_t count = 0;                        ///< Entries in the table, 0..12256.
+  std::uint32_t digest = 0;                       ///< Digest of the whole table; any constant both sides share, by hand.
   const std::uint32_t* prefix_digests = nullptr;  ///< Null, or d(0)..d(count); const data that outlives the link.
 };
 
@@ -59,71 +61,67 @@ struct Timers {
 
 /** What the application decides: names, schema, codecs, optional timers and nonce source, and the protection of the session. */
 struct Config {
-  Names names{};                                ///< The name table.
-  std::uint32_t schema_digest = 0;              ///< Digest of this side's payload schemas.
-  CodecList codecs{Codec::Protobuf};            ///< The codecs of this side.
-  Timers timers{};                              ///< Timers; all zero is the defaults.
-  std::uint32_t (*nonce)() = nullptr;           ///< A fresh non-zero nonce for each handshake restart and for pump's first one. Null, or a source that gives 0, means pump starts no handshake (nonce_status()).
-  Security security{};                          ///< Link's own protection; empty means none (Limits::secure must then be false).
-  TraceFn trace = nullptr;                      ///< The trace hook (trace.hpp); ignored when TPP_LINK_TRACE is 0.
-  void* trace_ctx = nullptr;                    ///< The context the hook gets.
-  TraceMask trace_mask = TraceMask::Default;    ///< The groups the hook gets; None gives no event.
+  Names names{};                      ///< The name table.
+  std::uint32_t schema_digest = 0;    ///< Digest of this side's payload schemas.
+  CodecList codecs{Codec::Protobuf};  ///< The codecs of this side.
+  Timers timers{};                    ///< Timers; all zero is the defaults.
+  /// A fresh non-zero nonce for each handshake restart and for pump's first one. Null, or a source that gives 0, means pump starts no handshake (nonce_status()).
+  std::uint32_t (*nonce)() = nullptr;
+  Security security{};                        ///< Link's own protection; empty means none (Limits::secure must then be false).
+  TraceFn trace = nullptr;                    ///< The trace hook (trace.hpp); ignored when TPP_LINK_TRACE is 0.
+  void* trace_ctx = nullptr;                  ///< The context the hook gets.
+  TraceMask trace_mask = TraceMask::Default;  ///< The groups the hook gets; None gives no event.
 };
 
 /** The facts a transport promises (api.md section 7); claim less when unsure. */
 struct Facts {
-  std::uint32_t mtu = 20;     ///< Largest unit at the start, at least 20 (24 where Link adds the CRC trailer).
-  bool boundaries = false;    ///< Units arrive whole or not at all; false makes Link frame a byte stream (needs Limits::stream).
-  bool integrity = false;     ///< Corrupt units are not delivered.
-  bool ordered = false;       ///< No unit arrives after one sent later.
-  bool reliable = false;      ///< While connected, every unit arrives.
+  std::uint32_t mtu = 20;   ///< Largest unit at the start, at least 20 (24 where Link adds the CRC trailer).
+  bool boundaries = false;  ///< Units arrive whole or not at all; false makes Link frame a byte stream (needs Limits::stream).
+  bool integrity = false;   ///< Corrupt units are not delivered.
+  bool ordered = false;     ///< No unit arrives after one sent later.
+  bool reliable = false;    ///< While connected, every unit arrives.
   /** The TPP_LINK_T_* bits of these facts. @return the TPP_LINK_T_* bits of these facts */
   constexpr std::uint32_t flags() const {
-    return (boundaries ? TPP_LINK_T_BOUNDARIES : 0u) | (integrity ? TPP_LINK_T_INTEGRITY : 0u) |
-           (ordered ? TPP_LINK_T_ORDERED : 0u) | (reliable ? TPP_LINK_T_RELIABLE : 0u);
+    return (boundaries ? TPP_LINK_T_BOUNDARIES : 0u) | (integrity ? TPP_LINK_T_INTEGRITY : 0u) | (ordered ? TPP_LINK_T_ORDERED : 0u) |
+           (reliable ? TPP_LINK_T_RELIABLE : 0u);
   }
 };
 
 /** A publish channel: an id, a channel and the payload type T; acknowledged asks for the peer's final ACK. */
-template <class T>
-struct Topic {
-  std::uint32_t id;               ///< Message id, 32.. (table position + 31).
-  std::uint32_t channel;          ///< Channel 1..channels-1.
-  bool acknowledged = false;      ///< True: the publish is acknowledged (TPP_LINK_PUB_ACK), else best effort.
+template <class T> struct Topic {
+  std::uint32_t id;           ///< Message id, 32.. (table position + 31).
+  std::uint32_t channel;      ///< Channel 1..channels-1.
+  bool acknowledged = false;  ///< True: the publish is acknowledged (TPP_LINK_PUB_ACK), else best effort.
 };
 
 /** A method: an id, a channel, the request type and the reply type. A call is always acknowledged. */
-template <class Req, class Rep>
-struct Method {
+template <class Req, class Rep> struct Method {
   std::uint32_t id;       ///< Message id, 32...
   std::uint32_t channel;  ///< Channel 1..channels-1.
 };
 
 /** A method with a request stream and one reply (spec.md section 7.7): the REQUEST has no payload, then one ITEM per Item and an END, then the REPLY holds Rep. */
-template <class Item, class Rep>
-struct RequestStreamMethod {
+template <class Item, class Rep> struct RequestStreamMethod {
   std::uint32_t id;       ///< Message id, 32...
   std::uint32_t channel;  ///< Channel 1..channels-1; a long stream should have one of its own (spec.md section 7.7).
 };
 
 /** A method with one request and a reply stream: the REQUEST holds Req, then one RITEM per Item, then the REPLY has no payload (status Ok). */
-template <class Req, class Item>
-struct ReplyStreamMethod {
+template <class Req, class Item> struct ReplyStreamMethod {
   std::uint32_t id;       ///< Message id, 32...
   std::uint32_t channel;  ///< Channel 1..channels-1.
 };
 
 /** A method with a request stream of ReqItem and a reply stream of RepItem: the REQUEST has no payload, ITEMs and an END go one way, RITEMs the other, the REPLY has no payload. */
-template <class ReqItem, class RepItem>
-struct BothStreamsMethod {
+template <class ReqItem, class RepItem> struct BothStreamsMethod {
   std::uint32_t id;       ///< Message id, 32...
   std::uint32_t channel;  ///< Channel 1..channels-1.
 };
 
 /** The two ends of a call, as the side of consume: the caller (the calls it issued) or the callee (the calls it serves). */
 enum class Side : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
-  Caller = TPP_LINK_SIDE_CALLER,  ///< The caller: consumes the RITEMs of its calls.
-  Callee = TPP_LINK_SIDE_CALLEE,  ///< The callee: consumes the ITEMs of the calls it serves.
+  Caller = TPP_LINK_SIDE_CALLER,   ///< The caller: consumes the RITEMs of its calls.
+  Callee = TPP_LINK_SIDE_CALLEE,   ///< The callee: consumes the ITEMs of the calls it serves.
 };
 
 /**
@@ -153,41 +151,46 @@ enum class Step : std::uint8_t {
 };
 
 /** The session state (TPP_LINK_STATE_*). */
-enum class State : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
-  Closed = TPP_LINK_STATE_CLOSED,                ///< No session.
-  Hello = TPP_LINK_STATE_HELLO,                  ///< Handshake running.
-  Established = TPP_LINK_STATE_ESTABLISHED,      ///< Alive, control only.
-  Open = TPP_LINK_STATE_OPEN,                    ///< Application channels work.
+enum class State : std::uint32_t {           // NOLINT(performance-enum-size): the width of the C ABI
+  Closed = TPP_LINK_STATE_CLOSED,            ///< No session.
+  Hello = TPP_LINK_STATE_HELLO,              ///< Handshake running.
+  Established = TPP_LINK_STATE_ESTABLISHED,  ///< Alive, control only.
+  Open = TPP_LINK_STATE_OPEN,                ///< Application channels work.
 };
 
 /** A session or flow event (TPP_LINK_EV_*). */
-enum class Ev : std::uint32_t {  // NOLINT(performance-enum-size): the width of the C ABI
-  Open = TPP_LINK_EV_OPEN,                      ///< OPEN; arg = agreed id count.
-  Lost = TPP_LINK_EV_LOST,                      ///< Session lost; arg = a TPP_LINK_LOST_* reason.
-  CanSend = TPP_LINK_EV_CAN_SEND,               ///< A slot or entry is free after a send returned WouldBlock.
-  NamesDiffer = TPP_LINK_EV_NAMES_DIFFER,       ///< The name tables differ; no id is usable.
-  SchemasDiffer = TPP_LINK_EV_SCHEMAS_DIFFER,   ///< The schema digests differ; the application decides.
-  Incompatible = TPP_LINK_EV_INCOMPATIBLE,      ///< No common link version.
-  NoCodec = TPP_LINK_EV_NO_CODEC,               ///< No common codec.
-  NotOpen = TPP_LINK_EV_NOT_OPEN,               ///< ESTABLISHED, never OPEN; arg = the final status.
-  CallCancelled = TPP_LINK_EV_CALL_CANCELLED,   ///< The caller cancelled a call being served; arg = call id.
-  CallExpired = TPP_LINK_EV_CALL_EXPIRED,       ///< The deadline of a call being served passed; arg = call id.
-  RequestEnd = TPP_LINK_EV_REQUEST_END,         ///< The caller closed the request stream of a call being served; arg = call id.
-  StreamFailed = TPP_LINK_EV_STREAM_FAILED,     ///< An item or a grant of a call being served failed; arg = call id, arg2 = the status (Rpc).
-  SecurityRefused = TPP_LINK_EV_SECURITY_REFUSED,  ///< A handshake was refused, once in a session; arg = the final ACK status (Event::refusal). The session stays ESTABLISHED and is never OPEN.
-  SecurityDiffers = TPP_LINK_EV_SECURITY_DIFFERS,  ///< This side is protected and the peer's HELLO says it is not: a hint, nothing else changes; once in a session.
+enum class Ev : std::uint32_t {                // NOLINT(performance-enum-size): the width of the C ABI
+  Open = TPP_LINK_EV_OPEN,                     ///< OPEN; arg = agreed id count.
+  Lost = TPP_LINK_EV_LOST,                     ///< Session lost; arg = a TPP_LINK_LOST_* reason.
+  CanSend = TPP_LINK_EV_CAN_SEND,              ///< A slot or entry is free after a send returned WouldBlock.
+  NamesDiffer = TPP_LINK_EV_NAMES_DIFFER,      ///< The name tables differ; no id is usable.
+  SchemasDiffer = TPP_LINK_EV_SCHEMAS_DIFFER,  ///< The schema digests differ; the application decides.
+  Incompatible = TPP_LINK_EV_INCOMPATIBLE,     ///< No common link version.
+  NoCodec = TPP_LINK_EV_NO_CODEC,              ///< No common codec.
+  NotOpen = TPP_LINK_EV_NOT_OPEN,              ///< ESTABLISHED, never OPEN; arg = the final status.
+  CallCancelled = TPP_LINK_EV_CALL_CANCELLED,  ///< The caller cancelled a call being served; arg = call id.
+  CallExpired = TPP_LINK_EV_CALL_EXPIRED,      ///< The deadline of a call being served passed; arg = call id.
+  RequestEnd = TPP_LINK_EV_REQUEST_END,        ///< The caller closed the request stream of a call being served; arg = call id.
+  StreamFailed = TPP_LINK_EV_STREAM_FAILED,    ///< An item or a grant of a call being served failed; arg = call id, arg2 = the status (Rpc).
+  /// A handshake was refused, once in a session; arg = the final ACK status (Event::refusal). The session stays ESTABLISHED and is never OPEN.
+  SecurityRefused = TPP_LINK_EV_SECURITY_REFUSED,
+  /// This side is protected and the peer's HELLO says it is not: a hint, nothing else changes; once in a session.
+  SecurityDiffers = TPP_LINK_EV_SECURITY_DIFFERS,
 };
-
 
 /** What on_event receives. */
 struct Event {
-  Ev code;                  ///< Which event.
-  std::int32_t arg;         ///< Its argument (see Ev).
-  std::int32_t arg2 = 0;    ///< Its second argument, 0 unless Ev says (Ev::StreamFailed).
+  Ev code;                ///< Which event.
+  std::int32_t arg;       ///< Its argument (see Ev).
+  std::int32_t arg2 = 0;  ///< Its second argument, 0 unless Ev says (Ev::StreamFailed).
   /** The cause of Ev::Lost. @return the cause of Ev::Lost */
-  constexpr Lost lost() const { return static_cast<Lost>(arg); }
+  constexpr Lost lost() const {
+    return static_cast<Lost>(arg);
+  }
   /** The reason of Ev::SecurityRefused. @return the reason of Ev::SecurityRefused */
-  constexpr Refusal refusal() const { return static_cast<Refusal>(arg); }
+  constexpr Refusal refusal() const {
+    return static_cast<Refusal>(arg);
+  }
 };
 
 }  // namespace tpp::link

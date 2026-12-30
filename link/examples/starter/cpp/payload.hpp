@@ -12,13 +12,13 @@
 #include "tpp/link/nanopb.hpp"
 
 namespace acme::thermo::v1 {
-using Reading = ::acme_thermo_v1_Reading;                                            ///< One temperature measurement.
-using PublishReadingRequest = ::acme_thermo_v1_PublishReadingRequest;                ///< The request to publish a reading.
-using PublishReadingResponse = ::acme_thermo_v1_PublishReadingResponse;              ///< The reply of PublishReading: no fields, never sent.
-using ConfigureReportingRequest = ::acme_thermo_v1_ConfigureReportingRequest;        ///< The request to change the reporting interval.
-using ConfigureReportingResponse = ::acme_thermo_v1_ConfigureReportingResponse;      ///< The interval the device uses after the change.
-using ReplayReadingsRequest = ::acme_thermo_v1_ReplayReadingsRequest;                ///< The request to replay stored readings.
-using ReplayReadingsResponse = ::acme_thermo_v1_ReplayReadingsResponse;              ///< One stored reading of a replay.
+using Reading = ::acme_thermo_v1_Reading;                                        ///< One temperature measurement.
+using PublishReadingRequest = ::acme_thermo_v1_PublishReadingRequest;            ///< The request to publish a reading.
+using PublishReadingResponse = ::acme_thermo_v1_PublishReadingResponse;          ///< The reply of PublishReading: no fields, never sent.
+using ConfigureReportingRequest = ::acme_thermo_v1_ConfigureReportingRequest;    ///< The request to change the reporting interval.
+using ConfigureReportingResponse = ::acme_thermo_v1_ConfigureReportingResponse;  ///< The interval the device uses after the change.
+using ReplayReadingsRequest = ::acme_thermo_v1_ReplayReadingsRequest;            ///< The request to replay stored readings.
+using ReplayReadingsResponse = ::acme_thermo_v1_ReplayReadingsResponse;          ///< One stored reading of a replay.
 }  // namespace acme::thermo::v1
 
 #include "acme/thermo/v1/thermo.service.hpp"  // generated; the bounds below are its constants
@@ -27,13 +27,16 @@ using ReplayReadingsResponse = ::acme_thermo_v1_ReplayReadingsResponse;         
 /// The codec of PublishReadingRequest.
 TPP_LINK_NANOPB_CODEC_FOR(acme::thermo::v1::PublishReadingRequest, acme_thermo_v1_PublishReadingRequest, acme::thermo::v1::link::kPublishReadingRequestMaxSize);
 /// The codec of ConfigureReportingRequest.
-TPP_LINK_NANOPB_CODEC_FOR(acme::thermo::v1::ConfigureReportingRequest, acme_thermo_v1_ConfigureReportingRequest, acme::thermo::v1::link::kConfigureReportingRequestMaxSize);
+TPP_LINK_NANOPB_CODEC_FOR(acme::thermo::v1::ConfigureReportingRequest, acme_thermo_v1_ConfigureReportingRequest,
+                          acme::thermo::v1::link::kConfigureReportingRequestMaxSize);
 /// The codec of ConfigureReportingResponse.
-TPP_LINK_NANOPB_CODEC_FOR(acme::thermo::v1::ConfigureReportingResponse, acme_thermo_v1_ConfigureReportingResponse, acme::thermo::v1::link::kConfigureReportingResponseMaxSize);
+TPP_LINK_NANOPB_CODEC_FOR(acme::thermo::v1::ConfigureReportingResponse, acme_thermo_v1_ConfigureReportingResponse,
+                          acme::thermo::v1::link::kConfigureReportingResponseMaxSize);
 /// The codec of ReplayReadingsRequest.
 TPP_LINK_NANOPB_CODEC_FOR(acme::thermo::v1::ReplayReadingsRequest, acme_thermo_v1_ReplayReadingsRequest, acme::thermo::v1::link::kReplayReadingsRequestMaxSize);
 /// The codec of ReplayReadingsResponse.
-TPP_LINK_NANOPB_CODEC_FOR(acme::thermo::v1::ReplayReadingsResponse, acme_thermo_v1_ReplayReadingsResponse, acme::thermo::v1::link::kReplayReadingsResponseMaxSize);
+TPP_LINK_NANOPB_CODEC_FOR(acme::thermo::v1::ReplayReadingsResponse, acme_thermo_v1_ReplayReadingsResponse,
+                          acme::thermo::v1::link::kReplayReadingsResponseMaxSize);
 
 namespace starter {
 /// The milliseconds of a Duration (0 for a negative one).
@@ -43,7 +46,9 @@ constexpr std::uint64_t DurationMs(const google_protobuf_Duration& d) {
 /// True when d is a Duration from min_ms to max_ms, the limits included, counted to the nanosecond. False when it is below, above, negative in either field, a nanos field of one
 /// second or more, or missing (all fields zero): nothing is rounded.
 constexpr bool DurationWithin(const google_protobuf_Duration& d, std::uint64_t min_ms, std::uint64_t max_ms) {
-  if (d.seconds < 0 || d.nanos < 0 || d.nanos >= 1000000000 || static_cast<std::uint64_t>(d.seconds) > max_ms / 1000u + 1u) return false;
+  if (d.seconds < 0 || d.nanos < 0 || d.nanos >= 1000000000 || static_cast<std::uint64_t>(d.seconds) > max_ms / 1000u + 1u) {
+    return false;
+  }
   const std::uint64_t ns = static_cast<std::uint64_t>(d.seconds) * 1000000000u + static_cast<std::uint64_t>(d.nanos);
   return ns >= min_ms * 1000000u && ns <= max_ms * 1000000u;
 }

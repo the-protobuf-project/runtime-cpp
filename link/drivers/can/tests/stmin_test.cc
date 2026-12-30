@@ -15,7 +15,9 @@ using can_test::RawBus;
 /// A unit of n bytes: 1, 2, 3 and on.
 std::vector<std::uint8_t> Unit(std::size_t n) {
   std::vector<std::uint8_t> v(n);
-  for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(i + 1);
+  for (std::size_t i = 0; i < n; i++) {
+    v[i] = static_cast<std::uint8_t>(i + 1);
+  }
   return v;
 }
 
@@ -87,13 +89,21 @@ TEST(CanStmin, BusFramesAreStminApartAcrossBlocks) {
   std::vector<std::uint64_t> cf;
   std::uint64_t ff = 0;
   for (const auto& s : rig.seen) {
-    if (s.id != 0x100) continue;
-    if ((s.data[0] >> 4) == 1) ff = s.t;
-    if ((s.data[0] >> 4) == 2) cf.push_back(s.t);
+    if (s.id != 0x100) {
+      continue;
+    }
+    if ((s.data[0] >> 4) == 1) {
+      ff = s.t;
+    }
+    if ((s.data[0] >> 4) == 2) {
+      cf.push_back(s.t);
+    }
   }
   ASSERT_EQ(cf.size(), 7u);
   EXPECT_LE(cf[0] - ff, 2u) << "the first CF after the FF is not delayed";
-  for (std::size_t i = 1; i < cf.size(); i++) EXPECT_GE(cf[i] - cf[i - 1], 5u) << "CF " << i + 1 << " (a block ends after every second CF)";
+  for (std::size_t i = 1; i < cf.size(); i++) {
+    EXPECT_GE(cf[i] - cf[i - 1], 5u) << "CF " << i + 1 << " (a block ends after every second CF)";
+  }
   std::vector<std::uint8_t> got;
   ASSERT_TRUE(b.Take(&got));
   EXPECT_EQ(got, Unit(50));

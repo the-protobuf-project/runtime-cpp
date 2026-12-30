@@ -19,9 +19,13 @@ struct Wire {
   /// Makes the configuration of a link for units of at most unit bytes.
   explicit Wire(std::uint32_t unit = 1000) : app(unit) {}
   /// Closes the conn.
-  ~Wire() { tpp_link_conn_close(&conn); }
+  ~Wire() {
+    tpp_link_conn_close(&conn);
+  }
   /// The event of the conn, or 0 for none; also runs a pass of the driver.
-  int Event(tpp_link_conn_event* e) { return conn.hooks->events(conn.slot.bytes, e); }
+  int Event(tpp_link_conn_event* e) {
+    return conn.hooks->events(conn.slot.bytes, e);
+  }
   /// The unit the transport gives now (the code; the bytes are in *b).
   std::int32_t Receive(Bytes* b) {
     b->assign(2000, 0);
@@ -65,7 +69,9 @@ struct Dev : Wire {
     rc = tpp_link_mqtt_device_connect(&conn, &link, id, &opt, &app.cfg, mem.data(), static_cast<std::uint32_t>(mem.size() * 8));
   }
   /// Closes the conn while the port still exists: the close sends the DISCONNECT through it, and the base class would close it after the port was destroyed.
-  ~Dev() { tpp_link_conn_close(&conn); }
+  ~Dev() {
+    tpp_link_conn_close(&conn);
+  }
   /// Runs passes until the device is up: CONNACK with the Receive Maximum rm, the SUBACK; true when the UP event came.
   bool BringUp(std::int32_t rm = 10, std::uint32_t max_packet = 0) {
     tpp_link_conn_event e;
@@ -90,7 +96,8 @@ struct Dev : Wire {
 /// A host over a fake port, with a table of eight links.
 struct Hst {
   /// Starts a host that serves devices (or the wildcard when empty); rc is the code of the start.
-  explicit Hst(std::vector<const char*> devices = {}, std::uint32_t unit = 1000) : unit_(unit), list(std::move(devices)), ring(TPP_LINK_MQTT_RING(unit, 4) / 8 + 1) {
+  explicit Hst(std::vector<const char*> devices = {}, std::uint32_t unit = 1000)
+      : unit_(unit), list(std::move(devices)), ring(TPP_LINK_MQTT_RING(unit, 4) / 8 + 1) {
     opt.struct_size = sizeof opt;
     opt.abi_version = TPP_LINK_ABI_VERSION;
     opt.port = &port.ops;
@@ -120,7 +127,9 @@ struct Hst {
     return &w;
   }
   /// Closes the links before the connection goes.
-  ~Hst() { wires.clear(); }
+  ~Hst() {
+    wires.clear();
+  }
   /// The scripted port; the options; the connection; the table; the code of the start and of the latest link.
   FakePort port;
   /// The options.

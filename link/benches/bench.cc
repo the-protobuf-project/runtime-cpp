@@ -24,11 +24,15 @@ struct Run {
     Run* r = static_cast<Run*>(u);
     const std::uint64_t t = NowNs();
     std::uint64_t n = 0;
-    if (m->payload_len >= 8U) std::memcpy(&n, m->payload, 8);
+    if (m->payload_len >= 8U) {
+      std::memcpy(&n, m->payload, 8);
+    }
     if (m->payload_len != r->size || n >= r->stamp.size()) {
       r->bad = true;
     } else {
-      if (r->recording) r->lat.push_back(static_cast<double>(t - r->stamp[n]) / 1000.0);
+      if (r->recording) {
+        r->lat.push_back(static_cast<double>(t - r->stamp[n]) / 1000.0);
+      }
       ++r->delivered;
     }
     return TPP_LINK_OK;
@@ -36,7 +40,9 @@ struct Run {
   /// The result of an acknowledged publish.
   static void OnResult(void* u, const tpp_link_result* r) {
     Run* run = static_cast<Run*>(u);
-    if (r->status != 0U) run->bad = true;
+    if (r->status != 0U) {
+      run->bad = true;
+    }
     ++run->results;
   }
   /// Handshake: both up, step until both OPEN (the clock is the wall clock; nothing is lost, so this takes a few steps).
@@ -59,7 +65,9 @@ struct Run {
     std::uint64_t idle = 0;
     const std::uint64_t begin = NowNs();
     while ((delivered < count || (ack && results < count)) && !bad) {
-      if (++idle > 100000000ULL) bad = true;  // nothing can be this slow: the loop is stuck
+      if (++idle > 100000000ULL) {
+        bad = true;  // nothing can be this slow: the loop is stuck
+      }
       while (sent < count) {
         const std::uint64_t t = NowNs();
         std::memcpy(payload.data(), &sent, 4);
@@ -74,13 +82,19 @@ struct Run {
         pa.flags = ack ? TPP_LINK_PUB_ACK : 0U;
         pa.user = this;
         pa.on_result = ack ? &Run::OnResult : nullptr;
-        if (tpp_link_publish(a.link, &pa, 1000U + (t - t0) / 1000000U) != TPP_LINK_OK) break;
+        if (tpp_link_publish(a.link, &pa, 1000U + (t - t0) / 1000000U) != TPP_LINK_OK) {
+          break;
+        }
         stamp[sent++] = t;
-        if (ack) break;  // one acknowledged message in flight per channel
+        if (ack) {
+          break;  // one acknowledged message in flight per channel
+        }
       }
       a.Step(t0);
       b.Step(t0);
-      if (ack) a.Step(t0);
+      if (ack) {
+        a.Step(t0);
+      }
     }
     return static_cast<double>(NowNs() - begin) / 1e9;
   }
@@ -115,12 +129,16 @@ CellResult RunCell(const Cell& c, std::uint32_t messages) {
   pc.mem_ba = ba.data();
   pc.mem_ba_len = static_cast<std::uint32_t>(ba.size());
   tpp_link_transport_ops oa = {}, ob = {};
-  if (tpp_host_pair_init(&pair, &pc) != TPP_LINK_OK || tpp_host_pair_ops(&pair, 0, &oa) != TPP_LINK_OK || tpp_host_pair_ops(&pair, 1, &ob) != TPP_LINK_OK) return res;
+  if (tpp_host_pair_init(&pair, &pc) != TPP_LINK_OK || tpp_host_pair_ops(&pair, 0, &oa) != TPP_LINK_OK || tpp_host_pair_ops(&pair, 1, &ob) != TPP_LINK_OK) {
+    return res;
+  }
   Run r;
   r.size = c.message;
   r.a.Init(oa, &r, nullptr);
   r.b.Init(ob, &r, &Run::OnMessage);
-  if (!r.a.ok || !r.b.ok || !r.Open()) return res;
+  if (!r.a.ok || !r.b.ok || !r.Open()) {
+    return res;
+  }
   (void)r.Phase(std::max<std::uint32_t>(messages / 10U, 10U), c.acknowledged);  // warm-up
   r.recording = true;
   r.lat.reserve(messages);
@@ -130,7 +148,9 @@ CellResult RunCell(const Cell& c, std::uint32_t messages) {
   res.msgs_per_s = messages / secs;
   res.mb_per_s = static_cast<double>(messages) * c.message / 1e6 / secs;
   double sum = 0;
-  for (const double v : r.lat) sum += v;
+  for (const double v : r.lat) {
+    sum += v;
+  }
   std::sort(r.lat.begin(), r.lat.end());
   if (!r.lat.empty()) {
     res.mean_us = sum / static_cast<double>(r.lat.size());

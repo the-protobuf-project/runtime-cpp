@@ -28,8 +28,7 @@ uint32_t tpp_host_bad_pick_due(const tpp_host_bad *b) {
         if (s->state == TPP_HOST_BAD_FREE || s->due_ms > b->now_ms) {
             continue;
         }
-        if (best == TPP_HOST_BAD_NONE || s->due_ms < b->cfg.slots[best].due_ms ||
-            (s->due_ms == b->cfg.slots[best].due_ms && s->seq < b->cfg.slots[best].seq)) {
+        if (best == TPP_HOST_BAD_NONE || s->due_ms < b->cfg.slots[best].due_ms || (s->due_ms == b->cfg.slots[best].due_ms && s->seq < b->cfg.slots[best].seq)) {
             best = i;
         }
     }

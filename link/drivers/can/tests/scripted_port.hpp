@@ -80,12 +80,18 @@ struct ScriptedNode {
   }
   /// Runs the driver at each ms from the time from up to and including to.
   void Every(std::uint64_t from, std::uint64_t to) {
-    for (std::uint64_t t = from; t <= to; t++) At(t);
+    for (std::uint64_t t = from; t <= to; t++) {
+      At(t);
+    }
   }
   /// The time the driver next needs a pass.
-  std::uint64_t Due() const { return tpp_can_drv_due(&node.st); }
+  std::uint64_t Due() const {
+    return tpp_can_drv_due(&node.st);
+  }
   /// The bytes of the n-th frame offered.
-  std::vector<std::uint8_t> Offered(std::size_t n) const { return std::vector<std::uint8_t>(script.offered[n].data, script.offered[n].data + script.offered[n].len); }
+  std::vector<std::uint8_t> Offered(std::size_t n) const {
+    return std::vector<std::uint8_t>(script.offered[n].data, script.offered[n].data + script.offered[n].len);
+  }
   /// The port, and the driver.
   Scripted script;
   /// The driver, with the identifiers 0x100 and 0x101.
@@ -103,11 +109,17 @@ inline Scripted* Of(const tpp_can* c) {
 
 extern "C" {
 /** Not used by a test. */
-int32_t tpp_can_open(tpp_can*, const char*) { return TPP_LINK_E_UNSUPPORTED; }
+int32_t tpp_can_open(tpp_can*, const char*) {
+  return TPP_LINK_E_UNSUPPORTED;
+}
 /** Not used by a test. */
-int32_t tpp_can_adopt(tpp_can*, int) { return TPP_LINK_E_UNSUPPORTED; }
+int32_t tpp_can_adopt(tpp_can*, int) {
+  return TPP_LINK_E_UNSUPPORTED;
+}
 /** Every frame passes. */
-int32_t tpp_can_filters(tpp_can*, const tpp_can_filter*, uint32_t) { return TPP_LINK_OK; }
+int32_t tpp_can_filters(tpp_can*, const tpp_can_filter*, uint32_t) {
+  return TPP_LINK_OK;
+}
 /** Keeps the frame and gives the answer of the test. */
 int32_t tpp_can_write(tpp_can* c, const tpp_can_frame* f, uint32_t tag) {
   can_test::Scripted* s = can_test::Of(c);
@@ -118,21 +130,33 @@ int32_t tpp_can_write(tpp_can* c, const tpp_can_frame* f, uint32_t tag) {
 /** The next event the test put in. */
 int32_t tpp_can_next(tpp_can* c, tpp_can_event* e) {
   can_test::Scripted* s = can_test::Of(c);
-  if (s->evs.empty()) return 0;
+  if (s->evs.empty()) {
+    return 0;
+  }
   *e = s->evs.front();
   s->evs.pop_front();
   return 1;
 }
 /** Counts the call. */
-int32_t tpp_can_abort(tpp_can* c) { return can_test::Of(c)->aborts++, 0; }
+int32_t tpp_can_abort(tpp_can* c) {
+  return can_test::Of(c)->aborts++, 0;
+}
 /** Not used by a test. */
-int32_t tpp_can_recover(tpp_can*) { return TPP_LINK_OK; }
+int32_t tpp_can_recover(tpp_can*) {
+  return TPP_LINK_OK;
+}
 /** Virtual time: the test moves it; the calls are counted. */
-int32_t tpp_can_wait(tpp_can* c, uint64_t) { return can_test::Of(c)->waits++, TPP_LINK_OK; }
+int32_t tpp_can_wait(tpp_can* c, uint64_t) {
+  return can_test::Of(c)->waits++, TPP_LINK_OK;
+}
 /** FD frames and frames in order. */
-uint32_t tpp_can_caps(const tpp_can*) { return TPP_CAN_CAP_FD | TPP_CAN_CAP_FIFO; }
+uint32_t tpp_can_caps(const tpp_can*) {
+  return TPP_CAN_CAP_FD | TPP_CAN_CAP_FIFO;
+}
 /** The time that the test set. */
-uint64_t tpp_can_now_ms(const tpp_can* c) { return can_test::Of(c)->now; }
+uint64_t tpp_can_now_ms(const tpp_can* c) {
+  return can_test::Of(c)->now;
+}
 /** Nothing to close. */
 void tpp_can_close(tpp_can*) {}
 }

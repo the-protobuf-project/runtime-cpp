@@ -18,7 +18,9 @@ static inline uint64_t duration_ms(const google_protobuf_Duration *d) {
  */
 static inline int duration_within_ms(const google_protobuf_Duration *d, uint64_t min_ms, uint64_t max_ms) {
     uint64_t ns;
-    if (d->seconds < 0 || d->nanos < 0 || d->nanos >= 1000000000 || (uint64_t)d->seconds > max_ms / 1000u + 1u) return 0;
+    if (d->seconds < 0 || d->nanos < 0 || d->nanos >= 1000000000 || (uint64_t)d->seconds > max_ms / 1000u + 1u) {
+        return 0;
+    }
     ns = (uint64_t)d->seconds * 1000000000u + (uint64_t)d->nanos;
     return ns >= min_ms * 1000000u && ns <= max_ms * 1000000u;
 }

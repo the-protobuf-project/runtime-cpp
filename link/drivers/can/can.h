@@ -31,39 +31,45 @@ extern "C" {
 
 /** The state of one CAN link: caller storage, zeroed before the factory; the fields are the driver's. */
 typedef struct tpp_link_can_state {
-    tpp_isotp_tx tx;                   /**< the sender */
-    tpp_isotp_rx rx;                   /**< the receiver */
-    tpp_isotp_counters ctr;            /**< the counters of the binding */
-    tpp_can *port;                     /**< the port, which the caller owns (Use) or the factory opened (Connect) */
-    /** @{ */ uint8_t *txbuf, *rxbuf;            /**< the unit being sent; the H slots of units being received or complete and not yet taken, then the length of each */ /** @} */
-    /** @{ */ uint64_t fc_at_ms, recover_at_ms;  /**< N_Ar runs from here (UINT64_MAX: not running); when to ask the port to leave bus-off */ /** @} */
-    uint64_t retry_at_ms;              /**< when to offer a frame that the port refused for room again (UINT64_MAX: none) */
-    /** @{ */ uint32_t tx_id, rx_id, unit;       /**< the identifiers of this node's frames and of the peer's; the unit size */ /** @} */
-    /** @{ */ uint32_t hand, head, count, backoff_ms;  /**< H; the slot of the oldest complete unit; how many complete units wait; the wait before the next recovery */ /** @} */
-    /** @{ */ uint8_t flags, up, up_event, down_event;  /**< TPP_CAN_F_* of the frames; the transport is up; an UP or a DOWN to report */ /** @} */
-    /** @{ */ uint8_t inflight, fc_pending, fc_wait, peer_seen;  /**< a frame is with the port; an FC to send; the FC is with the port; a frame of the peer came since bus-off */ /** @} */
-    /** @{ */ uint8_t fc[3], bus_off, passive, has_held;  /**< the FC to send; the port is in bus-off; error passive; a data frame is held (below) */ /** @} */
-    uint8_t fresh;                     /**< 1: a unit filled the hand-over and Link was not asked yet; 2, 3: passes that waited for it (two at most); 0: none */
-    tpp_isotp_frame held;              /**< the data frame that the port refused with WOULD_BLOCK: offered again at every pass until it is taken or the transfer ends */
+    tpp_isotp_tx tx;        /**< the sender */
+    tpp_isotp_rx rx;        /**< the receiver */
+    tpp_isotp_counters ctr; /**< the counters of the binding */
+    tpp_can *port;          /**< the port, which the caller owns (Use) or the factory opened (Connect) */
+    /** @{ */ uint8_t *txbuf, *rxbuf;
+    /**< the unit being sent; the H slots of units being received or complete and not yet taken, then the length of each */                  /** @} */
+    /** @{ */ uint64_t fc_at_ms, recover_at_ms; /**< N_Ar runs from here (UINT64_MAX: not running); when to ask the port to leave bus-off */ /** @} */
+    uint64_t retry_at_ms; /**< when to offer a frame that the port refused for room again (UINT64_MAX: none) */
+    /** @{ */ uint32_t tx_id, rx_id, unit; /**< the identifiers of this node's frames and of the peer's; the unit size */ /** @} */
+    /** @{ */ uint32_t hand, head, count, backoff_ms;
+    /**< H; the slot of the oldest complete unit; how many complete units wait; the wait before the next recovery */                     /** @} */
+    /** @{ */ uint8_t flags, up, up_event, down_event; /**< TPP_CAN_F_* of the frames; the transport is up; an UP or a DOWN to report */ /** @} */
+    /** @{ */ uint8_t inflight, fc_pending, fc_wait, peer_seen;
+    /**< a frame is with the port; an FC to send; the FC is with the port; a frame of the peer came since bus-off */                                 /** @} */
+    /** @{ */ uint8_t fc[3], bus_off, passive, has_held; /**< the FC to send; the port is in bus-off; error passive; a data frame is held (below) */ /** @} */
+    uint8_t fresh; /**< 1: a unit filled the hand-over and Link was not asked yet; 2, 3: passes that waited for it (two at most); 0: none */
+    /// the data frame that the port refused with WOULD_BLOCK: offered again at every pass until it is taken or the transfer ends
+    tpp_isotp_frame held;
 } tpp_link_can_state;
 
 /** The options of a CAN link. Zero is not valid: the port, the state, the buffer and the two identifiers are required. */
 typedef struct tpp_link_can_options {
-    /** @{ */ uint32_t struct_size, abi_version;  /**< sizeof and TPP_LINK_ABI_VERSION */ /** @} */
-    tpp_can *port;                      /**< the storage of the port: Connect opens it, Use takes it open */
-    tpp_link_can_state *state;          /**< the state of the link (zeroed) */
-    uint8_t *buffer;                    /**< TPP_LINK_CAN_BUFFER_H(unit, hand_over) bytes */
-    uint32_t buffer_len;                /**< their number */
-    /** @{ */ uint32_t tx_id, rx_id;              /**< the identifier of this node's frames and of the peer's: they differ; both 11-bit, or both 29-bit with TPP_CAN_F_EXT in flags */ /** @} */
-    uint32_t flags;                     /**< TPP_CAN_F_EXT, TPP_CAN_F_FD, TPP_CAN_F_BRS (the same at both nodes) */
-    uint32_t txdl;                      /**< the frame data length of a first frame: 8 (classic, the default), or 8..64 for FD (0: 64) */
-    uint32_t unit;                      /**< the unit size U, 24..65535 (0: 244) */
-    /** @{ */ uint32_t bs, stmin;                 /**< what this node announces as a receiver: BS 0..255, STmin 0..127 ms */ /** @} */
-    uint32_t hand_over;                 /**< H, the complete units that wait for Link: 1..64 (0: 1); more than 1 needs the buffer of TPP_LINK_CAN_BUFFER_H */
+    /** @{ */ uint32_t struct_size, abi_version; /**< sizeof and TPP_LINK_ABI_VERSION */ /** @} */
+    tpp_can *port;                                                                       /**< the storage of the port: Connect opens it, Use takes it open */
+    tpp_link_can_state *state;                                                           /**< the state of the link (zeroed) */
+    uint8_t *buffer;                                                                     /**< TPP_LINK_CAN_BUFFER_H(unit, hand_over) bytes */
+    uint32_t buffer_len;                                                                 /**< their number */
+    /** @{ */ uint32_t tx_id, rx_id;
+    /**< the identifier of this node's frames and of the peer's: they differ; both 11-bit, or both 29-bit with TPP_CAN_F_EXT in flags */ /** @} */
+    uint32_t flags; /**< TPP_CAN_F_EXT, TPP_CAN_F_FD, TPP_CAN_F_BRS (the same at both nodes) */
+    uint32_t txdl;  /**< the frame data length of a first frame: 8 (classic, the default), or 8..64 for FD (0: 64) */
+    uint32_t unit;  /**< the unit size U, 24..65535 (0: 244) */
+    /** @{ */ uint32_t bs, stmin; /**< what this node announces as a receiver: BS 0..255, STmin 0..127 ms */ /** @} */
+    uint32_t hand_over; /**< H, the complete units that wait for Link: 1..64 (0: 1); more than 1 needs the buffer of TPP_LINK_CAN_BUFFER_H */
 } tpp_link_can_options;
 
 /** Opens the port named name (tpp_can_open on options->port) and joins a link to it; the conn owns the port. Errors as tpp_link_conn_begin, plus INVALID_ARGUMENT and UNSUPPORTED. @param conn receives the connection @param name the name of the port @param options the options @param config the configuration @param memory the caller memory for the state @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
-int32_t tpp_link_can_connect(tpp_link_conn *conn, const char *name, const tpp_link_can_options *options, const tpp_link_config *config, void *memory, uint32_t memory_len);
+int32_t tpp_link_can_connect(tpp_link_conn *conn, const char *name, const tpp_link_can_options *options, const tpp_link_config *config, void *memory,
+                             uint32_t memory_len);
 
 /** Joins a link to a port the caller opened (options->port); closing the conn leaves it open. @param conn receives the connection @param options the options @param config the configuration @param memory the caller memory for the state @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
 int32_t tpp_link_can_use(tpp_link_conn *conn, const tpp_link_can_options *options, const tpp_link_config *config, void *memory, uint32_t memory_len);

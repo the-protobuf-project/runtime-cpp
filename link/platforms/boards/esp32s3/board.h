@@ -49,10 +49,10 @@ void tpp_board_entropy_disable(void);
 
 /** A UART of a board: its number, its pins (-1: not used) and the baud rate. */
 typedef struct tpp_board_uart {
-    int32_t index; ///< the UART number of ESP-IDF (UART_NUM_n)
-    int32_t tx;    ///< the GPIO of transmit; -1: not used
-    int32_t rx;    ///< the GPIO of receive; -1: not used
-    uint32_t baud; ///< bits per second
+    int32_t index;  ///< the UART number of ESP-IDF (UART_NUM_n)
+    int32_t tx;     ///< the GPIO of transmit; -1: not used
+    int32_t rx;     ///< the GPIO of receive; -1: not used
+    uint32_t baud;  ///< bits per second
 } tpp_board_uart;
 
 /** The UARTs of the board that Kconfig lists (TPP_LINK_UART0, 1 and 2: UART1 only by default); the array has one unused entry after them. */

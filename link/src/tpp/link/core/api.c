@@ -150,8 +150,7 @@ int32_t tpp_link_get_counters(const tpp_link *l, tpp_link_counters *out) {
     out->struct_size = n;
     out->abi_version = TPP_LINK_ABI_VERSION;
 #if TPP_LINK_COUNTERS
-    TPP_LINK_STATIC_ASSERT(offsetof(tpp_link_counters, refused_busy) - offsetof(tpp_link_counters, packets_in) ==
-                               (TPP_LINK_COUNTER_N - 1) * sizeof(uint32_t),
+    TPP_LINK_STATIC_ASSERT(offsetof(tpp_link_counters, refused_busy) - offsetof(tpp_link_counters, packets_in) == (TPP_LINK_COUNTER_N - 1) * sizeof(uint32_t),
                            "the counters of the public struct are contiguous and in the order of the state");
     TPP_LINK_STATIC_ASSERT(offsetof(tpp_link_counters, packets_in) + TPP_LINK_COUNTER_N * sizeof(uint32_t) <= (size_t)TPP_LINK_COUNTERS_SIZE_1_0,
                            "every counter lies inside the first 1.0 bytes of the struct, which every caller has");

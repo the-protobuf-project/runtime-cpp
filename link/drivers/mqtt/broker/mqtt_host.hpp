@@ -16,7 +16,9 @@ class Host {
       : client(s.unit), broker_(broker), cid_(client_id), ids_(std::move(devices)), set_(s), table_(16, nullptr) {}
   /// Fills the options and starts the connection; the code is returned.
   std::int32_t Start() {
-    for (auto& i : ids_) list_.push_back(i.c_str());
+    for (auto& i : ids_) {
+      list_.push_back(i.c_str());
+    }
     ring_.assign(TPP_LINK_MQTT_RING(set_.unit, set_.slots) / 8 + 1, 0);
     tpp_link_mqtt_options o = {};
     o.struct_size = sizeof(o);
@@ -69,12 +71,16 @@ class Host {
   /// Steps every link; links made during the step wait for the next.
   void Step() {
     tpp_link_mqtt_host_pump(&net);  // a host with no link yet is passed by nobody else
-    for (size_t i = 0; i < peers.size(); i++) peers[i]->Step();
+    for (size_t i = 0; i < peers.size(); i++) {
+      peers[i]->Step();
+    }
   }
   /// Ends the connection with a DISCONNECT 0x00 and closes the links.
   ~Host() {
     tpp_link_mqtt_host_stop(&net);
-    for (auto& p : peers) tpp_link_conn_close(&p->conn);
+    for (auto& p : peers) {
+      tpp_link_conn_close(&p->conn);
+    }
   }
 
  private:
@@ -83,7 +89,9 @@ class Host {
     auto* h = static_cast<Host*>(u);
     const std::string s(reinterpret_cast<const char*>(id), n);
     h->heard.push_back(s);
-    if (h->auto_start) h->Link(s);
+    if (h->auto_start) {
+      h->Link(s);
+    }
     return 0;
   }
   /// The broker, the client id, the list, the settings, the table of links and the ring.

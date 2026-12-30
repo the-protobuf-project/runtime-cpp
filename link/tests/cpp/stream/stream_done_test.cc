@@ -34,7 +34,9 @@ void CheckDone(int shape, Cause cause) {
   p.Settle();
   EXPECT_EQ(k.done.size(), 1U);
   EXPECT_EQ(k.items, items);
-  if (cause == Cause::Closed || cause == Cause::Down) return;  // this end has no session: no call can start
+  if (cause == Cause::Closed || cause == Cause::Down) {
+    return;  // this end has no session: no call can start
+  }
   for (int i = 0; i < 5; ++i) {  // more calls than slots: the one of the call that ended must be free
     Caller more;
     ASSERT_TRUE(BeginShape(p, shape, more, 60000)) << i;
@@ -44,10 +46,16 @@ void CheckDone(int shape, Cause cause) {
   }
 }
 
-#define TPP_DONE_TESTS(Cause_)                                                         \
-  TEST(StreamDone, ASum##Cause_) { CheckDone(0, Cause::Cause_); }                       \
-  TEST(StreamDone, ACount##Cause_) { CheckDone(1, Cause::Cause_); }                     \
-  TEST(StreamDone, AnEcho##Cause_) { CheckDone(2, Cause::Cause_); }
+#define TPP_DONE_TESTS(Cause_)       \
+  TEST(StreamDone, ASum##Cause_) {   \
+    CheckDone(0, Cause::Cause_);     \
+  }                                  \
+  TEST(StreamDone, ACount##Cause_) { \
+    CheckDone(1, Cause::Cause_);     \
+  }                                  \
+  TEST(StreamDone, AnEcho##Cause_) { \
+    CheckDone(2, Cause::Cause_);     \
+  }
 TPP_DONE_TESTS(Cancelled)
 TPP_DONE_TESTS(Deadline)
 TPP_DONE_TESTS(Lost)
@@ -65,7 +73,9 @@ void CheckAnswerReaches(int shape) {
   ASSERT_TRUE(ServeShape(p, shape, g));
   ASSERT_TRUE(BeginShape(p, shape, k, 5000));
   p.Settle();
-  if (shape == 0) EXPECT_ST(k.rc.value().end(p.now), Ok);
+  if (shape == 0) {
+    EXPECT_ST(k.rc.value().end(p.now), Ok);
+  }
   ASSERT_TRUE(RunUntil(p, [&] { return !k.done.empty(); }));
   p.Run(100);
   ASSERT_EQ(k.done.size(), 1U);
@@ -73,9 +83,15 @@ void CheckAnswerReaches(int shape) {
   EXPECT_EQ(g.Count(Step::Ended), 0);
 }
 
-TEST(StreamDone, TheStatusOfTheCalleesAnswerReachesASum) { CheckAnswerReaches(0); }
-TEST(StreamDone, TheStatusOfTheCalleesAnswerReachesACount) { CheckAnswerReaches(1); }
-TEST(StreamDone, TheStatusOfTheCalleesAnswerReachesAnEcho) { CheckAnswerReaches(2); }
+TEST(StreamDone, TheStatusOfTheCalleesAnswerReachesASum) {
+  CheckAnswerReaches(0);
+}
+TEST(StreamDone, TheStatusOfTheCalleesAnswerReachesACount) {
+  CheckAnswerReaches(1);
+}
+TEST(StreamDone, TheStatusOfTheCalleesAnswerReachesAnEcho) {
+  CheckAnswerReaches(2);
+}
 
 }  // namespace
 }  // namespace tpp_test

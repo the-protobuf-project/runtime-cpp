@@ -20,15 +20,16 @@ constexpr std::uint32_t kEstablished = TPP_LINK_STATE_ESTABLISHED;
 Bytes TakeHello(Rig& r) {
   for (int i = 0; i < 4; ++i) {
     const Bytes b = r.Take();
-    if (b.empty() || ((b[0] >> 4) & 3U) == 0U) return b;
+    if (b.empty() || ((b[0] >> 4) & 3U) == 0U) {
+      return b;
+    }
   }
   return {};
 }
 
 /// Takes every unit in flight off the rig.
 void Drain(Rig& r) {
-  while (!r.Take().empty()) {
-  }
+  while (!r.Take().empty()) {}
 }
 
 /// A rig with an established session and nothing left to send.
