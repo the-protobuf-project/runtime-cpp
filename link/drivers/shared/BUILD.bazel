@@ -90,7 +90,7 @@ tpp_c_library(
     tpp_cc_test(
         name = name + suffix,
         size = "small",
-        srcs = [name + ".cc"],
+        srcs = [name + ".cc"] + (["handover_test_rig.hpp"] if name == "handover_test" else []),
         linkopts = ["-pthread"],
         deps = [":handover" + suffix] + ([":critical_host"] if suffix else []),
     )

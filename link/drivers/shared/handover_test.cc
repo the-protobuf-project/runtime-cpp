@@ -12,37 +12,9 @@
 #include "gtest/gtest.h"
 #include "link/drivers/shared/handover.h"
 #include "tpp/link.h"
+#include "handover_test_rig.hpp"
 
 namespace {
-
-// A queue with its memory (aligned to 8, as init asks).
-class Queue {
- public:
-  Queue(std::uint32_t slots, std::uint32_t record_bytes) : mem_((tpp_link_handover_memory_size(slots, record_bytes) + 7) / 8) {
-    EXPECT_EQ(tpp_link_handover_init(&q_, mem_.data(), static_cast<std::uint32_t>(mem_.size() * 8), slots, record_bytes), TPP_LINK_OK);
-  }
-  tpp_link_handover* get() {
-    return &q_;
-  }
-  std::int32_t Put(std::uint32_t v) {
-    return tpp_link_handover_put(&q_, &v, sizeof v);
-  }
-  // The next record as a number, or -1 when there is none.
-  std::int64_t Take() {
-    std::uint32_t v = 0, len = 99;
-    EXPECT_EQ(tpp_link_handover_get(&q_, &v, sizeof v, &len), TPP_LINK_OK);
-    if (len == 0) {
-      return -1;
-    }
-    EXPECT_EQ(len, sizeof v);
-    return v;
-  }
-
- private:
-  std::vector<std::uint64_t> mem_;
-  tpp_link_handover q_ = {};
-};
-
 TEST(Handover, MemorySizeIsZeroForBadArguments) {
   for (const std::uint32_t slots : {0U, 1U, 3U, 6U, 100U, 1023U, 1025U, 2048U}) {
     EXPECT_EQ(tpp_link_handover_memory_size(slots, 8), 0U) << slots;

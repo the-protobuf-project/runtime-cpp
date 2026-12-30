@@ -12,7 +12,7 @@ add_executable(firmware_arduino_pins_test pins_test.cpp fake.cpp fake_esp32.cpp 
 add_executable(firmware_arduino_analog_test analog_test.cpp fake.cpp fake_esp32.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp" "${tpp_ard}/adc.cpp"
                "${tpp_ard}/../esp-idf/entropy.c")
 add_executable(firmware_arduino_entropy_test entropy_test.cpp "${tpp_ard}/../esp-idf/entropy.c") # the same file in both frameworks
-add_executable(firmware_arduino_start_test start_test.cpp "${tpp_ard}/start.c" "${tpp_ard}/../esp-idf/store.c")
+add_executable(firmware_arduino_start_test start_test.cpp start_fake.cpp "${tpp_ard}/start.c" "${tpp_ard}/../esp-idf/store.c")
 target_include_directories(firmware_arduino_start_test PRIVATE "${tpp_ard_idf}")
 target_compile_definitions(firmware_arduino_start_test PRIVATE CONFIG_TPP_LINK_UART0=1 ARDUINO_USB_CDC_ON_BOOT=1 TPP_HW_ARDUINO=1)
 set_source_files_properties("${tpp_ard}/start.c" PROPERTIES COMPILE_DEFINITIONS "freopen=tpp_test_freopen") # the test keeps its own output

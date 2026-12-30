@@ -47,7 +47,10 @@ tpp_cc_test(
 
 tpp_cc_test(
     name = "stream_test",
-    srcs = ["stream_test.cc"],
+    srcs = [
+        "stream_test.cc",
+        "stream_test_rig.hpp",
+    ],
     target_compatible_with = needs_features(["stream"]),
     deps = [
         ":hex",

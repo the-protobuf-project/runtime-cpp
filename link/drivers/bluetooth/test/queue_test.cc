@@ -7,30 +7,9 @@
 #include <thread>
 
 #include "link/drivers/bluetooth/test/rig.h"
+#include "queue_test_rig.hpp"
 
 namespace {
-
-using btfake::Bytes;
-using bttest::Rig;
-using bttest::Unit;
-
-/// The tests of the receive queue of the binding, with a helper that sends a burst of units.
-class Queue : public bttest::BtTest {
- protected:
-  // The numbered units 0..n-1 from the stack's task, as one burst.
-  void Burst(int n) {
-    for (int i = 0; i < n; i++) {
-      fake.Write(Bytes{static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i >> 8), 7});
-    }
-    fake.Flush();
-  }
-};
-
-/// The number a unit carries in its first two bytes, little-endian.
-int Number(const Bytes& u) {
-  return u[0] | u[1] << 8;
-}
-
 TEST_F(Queue, AFullQueueDeliversWhatWasQueuedBeforeItAndThenReportsDown) {
   Rig r({.slots = 4});
   ASSERT_EQ(r.Open(), TPP_LINK_OK);

@@ -128,6 +128,7 @@ cc_library(
     (
         "start_test",
         [
+            "start_fake.cpp",
             "start_test.cpp",
             "//hw/esp-idf:store.c",
         ],

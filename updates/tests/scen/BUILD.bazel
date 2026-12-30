@@ -44,6 +44,7 @@ updates_test(
     size = "medium",
     srcs = [
         "powercut_test.c",
+        "powercut_test_rig.h",
     ],
     deps = [
         ":scen",

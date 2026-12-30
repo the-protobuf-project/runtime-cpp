@@ -101,7 +101,10 @@ tpp_cc_test(
 
 tpp_cc_test(
     name = "layout_test",
-    srcs = ["layout_test.cc"],
+    srcs = [
+        "layout_test.cc",
+        "layout_test_rig.hpp",
+    ],
     deps = [
         "//:link",
         "//:state",

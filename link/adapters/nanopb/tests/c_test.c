@@ -9,33 +9,7 @@
 #include "c_test_sample.h"
 #include "tpp/link/nanopb.h"
 #include "vectors.h"
-
-TPP_LINK_NANOPB_DEFINE(tpp_adapter_test_Sample, SAMPLE_MAX_SIZE);
-TPP_LINK_NANOPB_DEFINE(tpp_adapter_test_Nothing, NOTHING_MAX_SIZE);
-TPP_LINK_NANOPB_DEFINE(acme_thermo_v1_PublishReadingRequest, PUBLISH_MAX_SIZE);
-TPP_LINK_NANOPB_DEFINE(acme_thermo_v1_ConfigureReportingRequest, CONFIGURE_MAX_SIZE);
-TPP_LINK_NANOPB_DEFINE(acme_thermo_v1_ReplayReadingsRequest, REPLAY_REQUEST_MAX_SIZE);
-/* A bound that a message of the proto cannot reach: the encoder must stop at it, not at the buffer. */
-TPP_LINK_NANOPB_DEFINE(tpp_adapter_test_Inner, 3u);
-
-/* The codecs, as the generated codecs struct holds them. */
-static const tpp_link_codec k_sample = TPP_LINK_NANOPB_CODEC(tpp_adapter_test_Sample, SAMPLE_MAX_SIZE);
-static const tpp_link_codec k_nothing = TPP_LINK_NANOPB_CODEC(tpp_adapter_test_Nothing, NOTHING_MAX_SIZE);
-static const tpp_link_codec k_replay = TPP_LINK_NANOPB_CODEC(acme_thermo_v1_ReplayReadingsRequest, REPLAY_REQUEST_MAX_SIZE);
-static const tpp_link_codec k_publish = TPP_LINK_NANOPB_CODEC(acme_thermo_v1_PublishReadingRequest, PUBLISH_MAX_SIZE);
-static const tpp_link_codec k_configure = TPP_LINK_NANOPB_CODEC(acme_thermo_v1_ConfigureReportingRequest, CONFIGURE_MAX_SIZE);
-static const tpp_link_codec k_inner_small = TPP_LINK_NANOPB_CODEC(tpp_adapter_test_Inner, 3u);
-
-static int failures;
-#define CHECK(cond)                                          \
-    do {                                                     \
-        if (!(cond)) {                                       \
-            printf("FAILED line %d: %s\n", __LINE__, #cond); \
-            failures++;                                      \
-        }                                                    \
-    } while (0)
-
-/** A round trip through the adapter and through nanopb alone: the bytes are equal, and equal to what protoc writes. */
+#include "c_test_rig.h"
 static void test_round_trip(void) {
     tpp_adapter_test_Sample m = vector_sample(), back, alone;
     uint8_t a[SAMPLE_MAX_SIZE], b[SAMPLE_MAX_SIZE];

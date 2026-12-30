@@ -2,51 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/claim/tests/owner_record_test.cpp owner_record_test.cpp: an owner record that cannot be read at the start, and one of a newer firmware: the device waits safe, looks again by itself, and nobody can take it. @ingroup fw_claim */
 #include "claim_rig.hpp"
-
-using tpp::fw::kKeyClaimHold;
-using tpp::fw::kKeyOwner;
-using tpp::fw::kKeySettings;
-using tpp::fw::Life;
-using tpp::link::Rpc;
-using tpp_fw_test::Up;
-namespace sim = tpp::fw::sim;
-namespace fv = fwtest::v1;
+#include "owner_record_test_rig.hpp"
 
 namespace {
-/// Presses (the button is to ground) or releases the button.
-void Press(bool down) {
-  ASSERT_TRUE(sim::set_input(fv::kButtonPin, down ? 0 : 1));
-}
-/// A flash with an owner, settings and a hold time of 2 s; the device is off.
-void Owned() {
-  sim::reset();
-  Press(false);
-  auto r = Up();
-  EXPECT_EQ(r->Claim(), 0);
-  EXPECT_TRUE(r->store.save_u32(kKeySettings, 7).ok() && r->claim.set_hold_ms(2000).ok());
-  r.reset();
-  sim::power_loss();
-  Press(false);
-}
-/// The same, and the owner record is one of format 2 with a good check value.
-void Foreign() {
-  Owned();
-  std::byte raw[8]{std::byte{2}, std::byte{0x55}, std::byte{0x66}, std::byte{0x77}};
-  const std::uint32_t crc = tpp::fw::Crc32({raw, 4});
-  for (int i = 0; i < 4; ++i) {
-    raw[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
-  }
-  ASSERT_EQ(tpp_hw_store_put(kKeyOwner, raw, sizeof raw), TPP_LINK_OK);
-}
-/// True when everything of the owner is in the flash.
-bool Whole() {
-  return sim::store_has(kKeyOwner) && sim::store_has(kKeySettings) && sim::store_has(kKeyClaimHold);
-}
-/// True when nothing of an owner is there.
-bool Empty() {
-  return !sim::store_has(kKeyOwner) && !sim::store_has(kKeySettings) && !sim::store_has(kKeyClaimHold);
-}
-
 TEST(OwnerUnread, IsReadAgainAfterFiveSecondsAndTheDeviceGoesOnAsOwned) {
   for (std::uint32_t times = 1; times <= 3; ++times) {
     Owned();
