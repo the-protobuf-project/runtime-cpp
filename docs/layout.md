@@ -6,13 +6,13 @@ One folder is one module: its public headers, its sources and its tests. A modul
 
 ```mermaid
 flowchart TB
-  F["firmware/"] --> U["updates/"]
-  F --> L["link/"]
+  F["firmware/<br/>tpp_runtime_cc.firmware"] --> U["updates/<br/>tpp_runtime_cc.updates"]
+  F --> L["link/<br/>tpp_runtime_cc.link"]
   U --> L
   L --> P["platforms and SDKs"]
 ```
 
-`link` includes nothing of `updates` or `firmware`; `updates` includes only `link`; `firmware` may include both. `tools/` holds the checks of every member.
+`link` includes nothing of `updates` or `firmware`; `updates` includes only `link`; `firmware` may include both. Each member is a Bazel module of its own, built from its folder (`cd link; bazel test //...`), and its shared build files are in `link/bazel/`. `tools/` holds the checks of every member.
 
 ## link/: the Link runtime
 
