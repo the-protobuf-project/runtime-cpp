@@ -32,6 +32,10 @@ link->serve(kSetInterval, [&](const Interval& want, Reply<Interval> reply) -> St
 });
 ```
 
+A failure can say why in a few words: `reply.fail(Rpc::PermissionDenied, "no grant for fade")` sends at most `kMaxReason` (64) bytes of UTF-8 text, and the
+caller reads it as `o.reason()`. Besides the statuses that Link itself produces, a callee may answer `NotFound`, `PermissionDenied`, `OutOfRange` and
+`Unauthenticated` (the google.rpc.Code numbers 5, 7, 11 and 16; `TPP_LINK_STATUS_*` in C, where the reason is the payload of `tpp_link_reply`).
+
 ## Stream
 
 A streaming call carries items as well. A caller sends a request stream (items, then an end), the callee sends a reply stream, or both. Credit keeps a fast sender from outrunning a slow receiver: each side has a window of items it accepts beyond those the application has taken, 4 unless you say otherwise (`Limits::stream_window`, 0 to 15). The three shapes are three descriptors beside `Method`: `RequestStreamMethod<Req, Rep>`, `ReplyStreamMethod<Req, Item>` and `BothStreamsMethod<ReqItem, RepItem>`. This is the request stream of [`sum.cc`](../../link/examples/streams/sum.cc), over a wire in memory. It prints `sum of 1..100: 5050`. `streams_count` and `streams_double` are the other two shapes.

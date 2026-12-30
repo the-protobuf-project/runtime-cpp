@@ -116,12 +116,19 @@ enum class Rpc : std::uint32_t {                             // NOLINT(performan
   Unknown = TPP_LINK_STATUS_UNKNOWN,                         ///< A reply carried a reserved status.
   InvalidArgument = TPP_LINK_STATUS_INVALID_ARGUMENT,        ///< The peer found the message too large or malformed.
   DeadlineExceeded = TPP_LINK_STATUS_DEADLINE_EXCEEDED,      ///< No reply before the deadline.
+  NotFound = TPP_LINK_STATUS_NOT_FOUND,                      ///< The callee's answer: what was asked for does not exist.
+  PermissionDenied = TPP_LINK_STATUS_PERMISSION_DENIED,      ///< The callee's answer: the caller may not do this.
   ResourceExhausted = TPP_LINK_STATUS_RESOURCE_EXHAUSTED,    ///< The peer stayed BUSY.
   FailedPrecondition = TPP_LINK_STATUS_FAILED_PRECONDITION,  ///< The peer answered NOT_OPEN.
+  OutOfRange = TPP_LINK_STATUS_OUT_OF_RANGE,                 ///< The callee's answer: a value past the valid range.
   Unimplemented = TPP_LINK_STATUS_UNIMPLEMENTED,             ///< The peer has no handler, or does not know the id.
   Internal = TPP_LINK_STATUS_INTERNAL,                       ///< A reserved final status, or a reply this side could not decode.
   Unavailable = TPP_LINK_STATUS_UNAVAILABLE,                 ///< The session was lost or closed.
+  Unauthenticated = TPP_LINK_STATUS_UNAUTHENTICATED,         ///< The callee's answer: the caller is not known to it.
 };
+
+/** The longest reason of a failure, in bytes (TPP_LINK_MAX_REASON). */
+inline constexpr std::size_t kMaxReason = TPP_LINK_MAX_REASON;
 
 /** A value of type T, or a Status that is not Ok. T must be default constructible. Explicitly true when it holds a value. */
 template <class T> class Result {

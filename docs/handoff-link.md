@@ -31,6 +31,17 @@ What is asked of protoc-gen-link:
 
 The protos of runtime-cpp already carry the lines, so the regenerated files will have them.
 
+## The reason of a failure (link#14)
+
+runtime-cpp now names the statuses 5, 7, 11 and 16 (`TPP_LINK_STATUS_NOT_FOUND`, `_PERMISSION_DENIED`, `_OUT_OF_RANGE`, `_UNAUTHENTICATED`; `Rpc::NotFound`,
+...) and sends a short reason with a failure: `Reply::fail(status, reason)` puts at most 64 bytes (`TPP_LINK_MAX_REASON`) of UTF-8 text in the REPLY's
+detail, and the caller reads `Outcome::reason()`. Detail longer than 64 bytes is not taken as a reason. No byte on the wire changed: spec.md section 7.1
+already allows a callee any status 0..16 and an "optional error detail" with a failure. What is asked of the spec:
+
+1. Say what the detail is: short UTF-8 text for people (this choice), or a message such as google.rpc.Status. Every runtime must read it the same way.
+2. Give its limit (64 bytes here), and what a receiver does with a longer one.
+3. A reply stream ends with the REPLY too, so its detail can carry a reason; the C++ caller of a stream is given only the status today.
+
 ## Outside both runs: the diagram kit
 
 `docs/assets/kit/diagram.ts` (234 lines) and `render.ts` are copied from the kit of The Protobuf Project and not edited here
