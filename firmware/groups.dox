@@ -4,7 +4,13 @@
  * command of its file block); tools/check_doxygen.sh fails on a group that a file names and that is not defined here. */
 
 /** @defgroup fw Firmware
- * The firmware library: parts, runner, settings and transport over Link and Updates. */
+ * The firmware of a device: parts on pins, a runner with a few life states and a safe value for every output, settings, a claim, and the choice of
+ * transport, over Link and Updates.
+ * @par CMake
+ * tpp::firmware
+ * @par Usage
+ * The owner's App over the base that the generator writes (firmware/testing):
+ * @snippet firmware/testing/rig.hpp app */
 /** @defgroup fw_api API
  * The umbrella header tpp/firmware.hpp and the hw interface tpp/hw.h.
  * @ingroup fw */

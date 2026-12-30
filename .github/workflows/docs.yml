@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# The README bot: on every push to main, tools/docgen regenerates the parts of the READMEs it owns (the members, the module tables, every snippet)
+# from groups.dox and the sources, and commits them to main when they changed. A commit pushed with GITHUB_TOKEN starts no workflow, so this never
+# runs on its own commit. On a pull request, checks.yml fails instead (docgen.py --check), so what reaches main is current already, and this is the net.
+name: docs
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.md"
+      - "**/groups.dox"
+      - "**/*.c"
+      - "**/*.h"
+      - "**/*.cc"
+      - "**/*.cpp"
+      - "**/*.hpp"
+      - "**/MODULE.bazel"
+      - "tools/docgen/**"
+      - "tools/members.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Regenerate the READMEs and the snippets
+        run: python3 -I tools/docgen/docgen.py
+      - name: Commit what changed
+        run: |
+          if git diff --quiet; then
+            echo "The READMEs are current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- '*.md'
+          git commit -m "docs: regenerate the READMEs and snippets (tools/docgen)"
+          git pull --rebase origin main
+          git push origin HEAD:main
