@@ -12,16 +12,16 @@ namespace tpp::fw {
 namespace {
 constexpr SettingRow kHoldRow{kSettingClaimHold, SettingKind::Unsigned, false, kClaimHoldMinMs, kClaimHoldMaxMs, kClaimHoldMs};  ///< The library's own setting.
 
-/// What a store that did not keep a value means for the one who asked.
+/// What a store that did not keep a value means for the one who asked. @param st what the store said @return Ok, or what went wrong
 Ending OfStore(link::Status st) {
   if (st.ok()) return {};
   if (st == link::Status::WouldBlock) return {code::kResourceExhausted, "the store is full"};
   if (st == link::Status::Unsupported) return {code::kUnimplemented, "no store on this device"};
   return kStoreFailed;
 }
-/// True for an answer that the chip gives before it writes: the store is full, or there is none.
+/// True for an answer that the chip gives before it writes: the store is full, or there is none. @param st what the store said @return true for WouldBlock and Unsupported
 bool Untouched(link::Status st) { return st == link::Status::WouldBlock || st == link::Status::Unsupported; }
-/// Checks a value from outside against a row.
+/// Checks a value from outside against a row. @param row the setting @param value the value @return Ok, or what is wrong
 Ending Check(const SettingRow& row, const SettingValue& value) {
   if (value.kind == SettingKind::None) return {code::kInvalidArgument, "no value"};
   if (value.kind != row.kind) return {code::kInvalidArgument, "wrong type of value"};

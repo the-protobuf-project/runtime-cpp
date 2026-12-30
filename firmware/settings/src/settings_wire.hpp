@@ -26,13 +26,15 @@ enum class Step : std::uint8_t {
   Bad,    ///< The bytes are no protobuf.
 };
 
-/// Reads the field at at and moves at behind it.
+/// Reads the field at at and moves at behind it. @param in the record @param at where the field starts @param out receives the field @return Field, End or Bad
 Step Next(std::span<const std::byte> in, std::size_t& at, Field& out);
-/// Turns a field into the value of row. False when it has another type or is outside the range.
+/// Turns a field into the value of row. False when it has another type or is outside the range. @param field the field @param row the setting
+/// @param out receives the value @return true when it is a good value of row
 bool Take(const Field& field, const SettingRow& row, SettingValue& out);
-/// Writes the field number with value at at and moves at behind it. False when out has no room.
+/// Writes the field number with value at at and moves at behind it. False when out has no room. @param out the record @param at where the field goes
+/// @param number the number of the field @param value the value @return true when it was written
 bool Put(std::span<std::byte> out, std::size_t& at, std::int32_t number, const SettingValue& value);
-/// True when value is inside the range of row; its kind is not looked at.
+/// True when value is inside the range of row; its kind is not looked at. @param row the setting @param value the value @return true when it is inside
 bool InRange(const SettingRow& row, const SettingValue& value);
 
 }  // namespace tpp::fw::wire

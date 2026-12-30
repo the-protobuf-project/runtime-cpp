@@ -89,34 +89,42 @@ class Settings final : public SettingsGate {
 
  private:
   /// What is known of the record in the store.
-  enum class Record : std::uint8_t { Unread, Good, Damaged, Failed, Newer };
-  /// The place of number in the rows, or kNone.
+  enum class Record : std::uint8_t {
+    Unread,   ///< Not read yet.
+    Good,     ///< Read, and its values count.
+    Damaged,  ///< Read, and it is damaged: the defaults hold.
+    Failed,   ///< The store failed: what it holds is not known.
+    Newer,    ///< Kept by a newer firmware: the defaults hold.
+  };
+  /// The place of number in the rows, or kNone. @param number the number of the setting @return its place, or kNone
   std::size_t find(std::int32_t number) const;
-  /// True when the settings in the store count: there is no claim, or it is kept.
+  /// True when the settings in the store count: there is no claim, or it is kept. @return true when they count
   bool open() { return claim_ == nullptr || claim_->kept(); }
   /// Reads the record again after a failure. A value that is another one now is told as a change: a write that ended with an error may have reached the flash.
   void again();
-  /// Tells what is different from the values of the record before, which has the size had.
+  /// Tells what is different from the values of the record before, which has the size had. @param before the record before
   void compare(std::span<const std::byte> before);
   /// Another owner's time begins: what was known of the store does not count.
   void fresh();
-  /// Reads the record when it was not read, and again after a failure when retry is true.
+  /// Reads the record when it was not read, and again after a failure when retry is true. @param retry read again after a failure
   void load(bool retry);
-  /// Asks the application, when it wants to be asked, whether it can run with this record.
+  /// Asks the application, when it wants to be asked, whether it can run with this record. @param record the record @return true when it can, or when it does not want to be asked
   bool allowed(std::span<const std::byte> record);
-  /// True when the value of row that holds now is in the flash, so that writing it again changes nothing. A default that nobody wrote is not: an update may change it.
+  /// True when the value of row that holds now is in the flash, so that writing it again changes nothing. A default that nobody wrote is not: an update may change it. @param row the setting @return true when the flash has its value
   bool settled(const SettingRow& row) const;
-  /// What the state of the record means for the one who reads.
+  /// What the state of the record means for the one who reads. @return Ok, or what is wrong with the record
   Ending health() const;
-  /// Reads the hold time of the claim; with retry true a store that failed is asked again.
+  /// Reads the hold time of the claim; with retry true a store that failed is asked again. @param out receives the hold time @param retry ask a store that failed again
+  /// @return how the read ended
   Ending read_hold(SettingValue& out, bool retry);
   /// The stored values are gone: every setting has its default, and that is told.
   void forget();
-  /// Checks and keeps the hold time of the claim.
+  /// Checks and keeps the hold time of the claim. @param value the new hold time @return how the write ended
   Ending write_hold(const SettingValue& value);
-  /// Makes the record of the rows with one new value in out. Its size, or 0 when it is too large.
+  /// Makes the record of the rows with one new value in out. Its size, or 0 when it is too large. @param at the place of the row
+  /// @param value its new value @param out where the record is made @return the size of the record, or 0
   std::uint32_t build(std::size_t at, const SettingValue& value, std::span<std::byte> out) const;
-  /// A setting has another value: the event waits, and the application hears of it.
+  /// A setting has another value: the event waits, and the application hears of it. @param at the place of the row, or kHoldBit @param number the number of the setting
   void note(std::size_t at, std::int32_t number);
 
   static constexpr std::size_t kNone = SIZE_MAX;    ///< No row.

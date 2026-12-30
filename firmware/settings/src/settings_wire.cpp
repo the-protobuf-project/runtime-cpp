@@ -7,7 +7,7 @@
 
 namespace tpp::fw::wire {
 namespace {
-/// Reads a varint of at most 64 bits.
+/// Reads a varint of at most 64 bits. @param in the bytes @param at where it starts; moved behind it @param v receives the number @return false when it is cut or too long
 bool Varint(std::span<const std::byte> in, std::size_t& at, std::uint64_t& v) {
   v = 0;
   for (unsigned shift = 0; shift < 64; shift += 7) {
@@ -19,7 +19,7 @@ bool Varint(std::span<const std::byte> in, std::size_t& at, std::uint64_t& v) {
   }
   return false;
 }
-/// Writes a varint.
+/// Writes a varint. @param out the bytes @param at where it goes; moved behind it @param v the number @return false when out has no room
 bool PutVarint(std::span<std::byte> out, std::size_t& at, std::uint64_t v) {
   while (at < out.size()) {
     const auto low = static_cast<std::byte>(v & 0x7Fu);

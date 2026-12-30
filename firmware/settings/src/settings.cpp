@@ -10,14 +10,15 @@
 
 namespace tpp::fw {
 namespace {
-/// The default of a row.
+/// The default of a row. @param row the setting @return its default
 SettingValue Default(const SettingRow& row) {
   SettingValue v;
   v.kind = row.kind;
   v.number = row.fallback;
   return v;
 }
-/// The value of row as record has it. False when the record has none, or none that is good.
+/// The value of row as record has it. False when the record has none, or none that is good. @param record the record @param row the setting @param out receives the value
+/// @return true when the record has a good value of row
 bool Stored(std::span<const std::byte> record, const SettingRow& row, SettingValue& out) {
   bool found = false;
   std::size_t at = 0;
@@ -27,7 +28,7 @@ bool Stored(std::span<const std::byte> record, const SettingRow& row, SettingVal
   }
   return found;
 }
-/// The value of row in record, or the default.
+/// The value of row in record, or the default. @param record the record @param row the setting @return the value
 SettingValue Effective(std::span<const std::byte> record, const SettingRow& row) {
   SettingValue v;
   return Stored(record, row, v) ? v : Default(row);
