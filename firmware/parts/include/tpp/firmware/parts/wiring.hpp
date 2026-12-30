@@ -30,6 +30,9 @@ enum class Active : std::uint8_t {
 /// One line of the wiring, as firmware.yaml gives it. Every field is written by the
 /// generator: a line that leaves one out does not compile (-Wextra).
 struct Wire {
+  // No default on purpose: a line of the generator that leaves a field out must not
+  // compile.
+  // cppcheck-suppress-begin uninitMemberVarNoCtor
   const char* part;   ///< The name of the part, as firmware.yaml gives it.
   std::uint32_t pin;  ///< The pin of the chip.
   Role role;          ///< Output or input.
@@ -41,6 +44,7 @@ struct Wire {
   /// True for an output that must not stay away from its safe level when the link is lost
   /// (a relay, a heater). The LED of Blink is not.
   bool needs_link;
+  // cppcheck-suppress-end uninitMemberVarNoCtor
   /// The longest time in ms that an output may be away from its safe level without a new
   /// write of the application; then it goes there (holds.hpp). 0: no limit.
   std::uint32_t max_hold_ms = 0;

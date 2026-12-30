@@ -35,6 +35,8 @@ static_assert(TPP_FW_DIMMER_FULL == Dimmer::kFull,
 
 }  // namespace
 
+// The C handle changes the button through its pointer.
+// cppcheck-suppress constParameterReference
 tpp_fw_button CHandle(Button& button) {
   return {&button};
 }

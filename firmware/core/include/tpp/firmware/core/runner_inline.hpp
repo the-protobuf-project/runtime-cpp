@@ -13,22 +13,30 @@
 
 namespace tpp::fw {
 
+// A Hook is three pointers, trivially copyable: it is passed by value, as a callable is.
+// Each suppression of passedByValue below is for that reason (a range is not honoured by
+// the Cppcheck of Ubuntu's packages, so each line has its own).
+
 /// The definition of Runner::on_start (documented in runner.hpp).
+// cppcheck-suppress passedByValue
 inline void Runner::on_start(Hook<std::uint64_t> hook) {
   start_ = hook;
 }
 
 /// The definition of Runner::on_link_up (documented in runner.hpp).
+// cppcheck-suppress passedByValue
 inline void Runner::on_link_up(Hook<std::uint64_t> hook) {
   up_ = hook;
 }
 
 /// The definition of Runner::on_link_lost (documented in runner.hpp).
+// cppcheck-suppress passedByValue
 inline void Runner::on_link_lost(Hook<std::uint64_t> hook) {
   lost_ = hook;
 }
 
 /// The definition of Runner::on_record (documented in runner.hpp).
+// cppcheck-suppress passedByValue
 inline void Runner::on_record(Hook<const Record&> hook) {
   record_ = hook;
 }

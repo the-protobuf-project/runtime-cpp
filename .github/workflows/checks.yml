@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-# Repository checks: source limits, doc comments, state budget of each member, no allocation, buildifier, shellcheck, clang-format, clang-tidy.
+# Repository checks: source limits, doc comments, state budget of each member, no allocation, buildifier, shellcheck, clang-format, Cppcheck, clang-tidy.
 # The members come from tools/members.txt; what is a member's own (budgets, header list) is in MEMBER/checks.conf.
 # --config=hermetic and --config=tidy download a toolchain: CI only, never run them locally.
 name: checks
@@ -122,5 +122,34 @@ jobs:
           CLANG_FORMAT="$PWD/link/$bin"
           export CLANG_FORMAT
           tools/check_format.sh && tools/check_format.sh --self-test
+      # Cppcheck from Ubuntu's packages, beside clang-tidy (docs/coding-standard.md): firmware's findings against its baseline; link's only counted.
+      - name: Cppcheck over firmware's modules (tools/check_cppcheck.sh)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq cppcheck
+          cppcheck --version
+          tools/check_cppcheck.sh --self-test && tools/check_cppcheck.sh firmware
       - name: clang-tidy over every C and C++ target of every member (the fuzz packages too)
         run: tools/each_member.sh bazelisk build --config=tidy --keep_going //...
+
+  # Line and branch coverage of firmware's modules, with the pinned LLVM (link/MODULE.bazel), against the floors of firmware/checks.conf.
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: runtime-cpp
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: the-protobuf-project/link
+          path: link
+      - name: Test against that checkout, not the pinned commit
+        run: rm -f user.bazelrc && tools/link_checkout.sh "$GITHUB_WORKSPACE/link"
+      - name: The coverage of firmware's tests, and its floors
+        run: |
+          tools/check_coverage.sh --self-test
+          cd firmware
+          bazelisk coverage --config=hermetic --combined_report=lcov --experimental_generate_llvm_lcov \
+            --instrumentation_filter='^//(common|parts|health|pins|store|core|claim|settings|effects|transport|app)[/:]' \
+            --test_tag_filters=-no_coverage -- //... -//hw/...  # hw/ and the tests tagged no_coverage: llvm-cov fails on a test with no data
+          cd ..
+          tools/check_coverage.sh firmware "$(cd firmware && bazelisk info --config=hermetic output_path)/_coverage/_coverage_report.dat"
