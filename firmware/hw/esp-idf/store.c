@@ -24,7 +24,7 @@
 /** The namespace of the library in the partition "nvs". */
 #define TPP_IDF_STORE_NAMESPACE "tpp"
 
-/** The Link code of an NVS error. */
+/** The Link code of an NVS error. @param err the error @return the code */
 static int32_t map_error(esp_err_t err) {
   switch (err) {
     case ESP_OK:
@@ -44,7 +44,8 @@ static int32_t map_error(esp_err_t err) {
   }
 }
 
-/** Starts NVS (again and again until it works: a second nvs_flash_init of a good partition does nothing) and opens the namespace. ESP_OK, or why not. */
+/** Starts NVS (again and again until it works: a second nvs_flash_init of a good partition does nothing) and opens the namespace. ESP_OK, or why not. @param mode read-only or read-write
+ * @param handle receives the handle @return ESP_OK, or why not */
 static esp_err_t open_store(nvs_open_mode_t mode, nvs_handle_t *handle) {
   static int ready;
 #ifdef TPP_HW_ARDUINO
@@ -82,7 +83,8 @@ int32_t tpp_hw_store_get(uint32_t key, void *buffer, uint32_t *len) {
   return map_error(err);
 }
 
-/** ESP_OK when an application may write len bytes under name; NOT_ENOUGH_SPACE when that would take the room of the library's values (store_room.h); else why NVS cannot say. */
+/** ESP_OK when an application may write len bytes under name; NOT_ENOUGH_SPACE when that would take the room of the library's values (store_room.h); else why NVS cannot say.
+ * @param handle the handle @param name the name of the value @param len its new size @return ESP_OK, ESP_ERR_NVS_NOT_ENOUGH_SPACE, or the error of NVS */
 static esp_err_t room_for(nvs_handle_t handle, const char *name, uint32_t len) {
   nvs_stats_t stats;
   size_t old_len = 0;

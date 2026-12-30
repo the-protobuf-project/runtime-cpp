@@ -27,13 +27,13 @@ void clear_pins(State& s) {
 }
 
 namespace {
-/// Logs an action.
+/// Logs an action. @param pin the pin @param level the level @param mode the mode @param kind what was done
 void note(std::uint32_t pin, std::int32_t level, std::int32_t mode, Kind kind) {
   State& s = g_state;
   if (s.count < kLogSize) s.log[s.count] = Action{pin, level, mode, kind};
   ++s.count;
 }
-/// True for an input mode.
+/// True for an input mode. @param mode the mode @return true for the three input modes
 bool is_input(std::int32_t mode) { return mode == TPP_HW_PIN_INPUT || mode == TPP_HW_PIN_INPUT_PULL_UP || mode == TPP_HW_PIN_INPUT_PULL_DOWN; }
 }  // namespace
 

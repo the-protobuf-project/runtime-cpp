@@ -32,6 +32,7 @@ typedef struct {
   uint32_t bits;  /**< The resolution of its timer. */
 } slot_t;
 
+/** The PWM pins, at most kSlots. */
 static slot_t s_slot[kSlots];
 
 /** tpp_hw_pwm_setup on the ESP32-S3: see tpp/hw_analog.h. */

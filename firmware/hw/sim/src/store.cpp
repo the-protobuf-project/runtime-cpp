@@ -36,7 +36,7 @@ bool store_has(std::uint32_t key) { return value_of(key) != nullptr; }
 using namespace tpp::fw::sim;
 
 namespace {
-/// tpp_hw_store_get, without the call that fails.
+/// tpp_hw_store_get, without the call that fails. @param key the key @param buffer receives the value @param len the room of buffer; receives the size @return TPP_LINK_OK, or an error code
 int32_t get(uint32_t key, void* buffer, uint32_t* len) {
   if (buffer == nullptr || len == nullptr) return TPP_LINK_E_INVALID_ARGUMENT;
   if (const int32_t rc = check(key); rc != TPP_LINK_OK) return rc;
@@ -49,7 +49,7 @@ int32_t get(uint32_t key, void* buffer, uint32_t* len) {
   return TPP_LINK_OK;
 }
 
-/// tpp_hw_store_put, without the call that fails.
+/// tpp_hw_store_put, without the call that fails. @param key the key @param bytes the value @param len its size @return TPP_LINK_OK, or an error code
 int32_t put(uint32_t key, const void* bytes, uint32_t len) {
   if (bytes == nullptr || len == 0) return TPP_LINK_E_INVALID_ARGUMENT;
   if (const int32_t rc = check(key); rc != TPP_LINK_OK) return rc;
@@ -81,7 +81,7 @@ int32_t put(uint32_t key, const void* bytes, uint32_t len) {
   return TPP_LINK_OK;
 }
 
-/// tpp_hw_store_erase, without the call that fails.
+/// tpp_hw_store_erase, without the call that fails. @param key the key @return TPP_LINK_OK, or an error code
 int32_t erase(uint32_t key) {
   if (const int32_t rc = check(key); rc != TPP_LINK_OK) return rc;
   if (!tidy()) return TPP_LINK_E_IO;  // first the older copies: else a power loss could bring one back
@@ -92,7 +92,8 @@ int32_t erase(uint32_t key) {
   return TPP_LINK_OK;
 }
 
-/// tpp_hw_store_next, without the call that fails.
+/// tpp_hw_store_next, without the call that fails. @param first the first key @param last the last key @param key receives the key found
+/// @return TPP_LINK_OK, or an error code
 int32_t next(uint32_t first, uint32_t last, uint32_t* key) {
   if (key == nullptr || first == 0 || first > last || last > TPP_HW_STORE_KEY_MAX) return TPP_LINK_E_INVALID_ARGUMENT;
   if (const int32_t rc = check(first); rc != TPP_LINK_OK) return rc;

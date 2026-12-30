@@ -43,11 +43,11 @@ struct State {
 
 /// The one chip.
 extern State g_state;
-/// Puts every pin back to its reset state (no mode, low, nothing watched) and empties the log; the world's levels stay.
+/// Puts every pin back to its reset state (no mode, low, nothing watched) and empties the log; the world's levels stay. @param s the chip
 void clear_pins(State& s);
-/// Puts the PWM pins back to nothing; with world, the voltages and the count of conversions go too (hw/sim/src/analog.cpp).
+/// Puts the PWM pins back to nothing; with world, the voltages and the count of conversions go too (hw/sim/src/analog.cpp). @param world the voltages and the count go too
 void clear_analog(bool world);
-/// Counts a refusal and gives its code.
+/// Counts a refusal and gives its code. @param code the code @return code
 std::int32_t refuse(std::int32_t code);
 
 }  // namespace tpp::fw::sim
