@@ -14,6 +14,7 @@ def _tidy_impl(target, ctx):
     """Runs clang-tidy on every C and C++ source of a cc rule in this repository."""
     if target.label.workspace_name or CcInfo not in target or not hasattr(ctx.rule.files, "srcs") or "no-tidy" in ctx.rule.attr.tags:
         return []
+
     # The target's own context, and those of its implementation_deps, which it compiles with but does not pass on (the private headers of cc.bzl).
     contexts = [target[CcInfo].compilation_context] + [
         d[CcInfo].compilation_context
