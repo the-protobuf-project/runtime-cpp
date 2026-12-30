@@ -11,7 +11,7 @@ namespace tpp::fw {
 
 static_assert(Holds::kMax >= Runner::kMaxParts, "every part must have its hold time");
 
-Runner::Runner(const RunnerOptions& options) : opt_(options) {
+Runner::Runner(const RunnerOptions& options) : RunnerState(options) {
   signal_ok_ = tpp_os_signal_init(&signal_) == TPP_LINK_OK;
   queue_ok_ = tpp_link_handover_init(&queue_, queue_mem_, sizeof queue_mem_, kPostSlots,
                                      sizeof(Record)) == TPP_LINK_OK;
