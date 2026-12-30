@@ -56,9 +56,23 @@ jobs:
         run: tools/check_spdx.sh && tools/check_spdx.sh --self-test
       - name: The READMEs and every snippet are what tools/docgen makes of groups.dox and the sources (on main, docs.yml commits them)
         run: python3 -I tools/docgen/docgen_test.py && python3 -I tools/docgen/docgen.py --check
+      # The Doxygen of the developers (1.18.0), not the older one of Ubuntu, whose warnings differ: the official release, its checksum checked.
+      - name: Doxygen 1.18.0, kept between runs
+        id: doxygen
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/doxygen
+          key: doxygen-1.18.0-linux
+      - name: Doxygen 1.18.0 from its release
+        if: steps.doxygen.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o /tmp/doxygen.tar.gz https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz
+          echo "14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90  /tmp/doxygen.tar.gz" | sha256sum -c -
+          mkdir -p ~/doxygen && tar -xzf /tmp/doxygen.tar.gz -C ~/doxygen --strip-components=1
       - name: The API reference, Doxygen with warnings as errors
         run: |
-          sudo apt-get install -y --no-install-recommends doxygen
+          export PATH="$HOME/doxygen/bin:$PATH"
+          doxygen --version
           tools/check_doxygen.sh && tools/check_doxygen.sh --self-test
       - name: State size inside the 32-bit budget, with and without counters
         run: |
