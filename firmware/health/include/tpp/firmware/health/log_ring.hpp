@@ -57,7 +57,7 @@ class LogRing {
   static std::size_t Print(const LogEntry& entry, std::span<char> out);
 
  private:
-  /// Keeps an entry, with the next number.
+  /// Keeps an entry, with the next number. @param entry the entry
   void put(const LogEntry& entry);
   LogEntry lines_[kLines];            ///< The lines.
   std::uint32_t head_ = 0;            ///< Where the next line goes.

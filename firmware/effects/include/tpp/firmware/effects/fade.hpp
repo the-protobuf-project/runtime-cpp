@@ -58,9 +58,9 @@ class Glow {
   void breathe(Runner& runner, Colour low, Colour high, std::uint32_t period, std::uint32_t ms);
 
  private:
-  /// What every new change does first: it is a new write for the hold time.
+  /// What every new change does first: it is a new write for the hold time. @param runner the runner
   void begin(Runner& runner);
-  /// Shows the colour of now and sets the alarm for the next frame if there is one. With no alarm free it shows the goal and stands still.
+  /// Shows the colour of now and sets the alarm for the next frame if there is one. With no alarm free it shows the goal and stands still. @param runner the runner
   void frame(Runner& runner);
 
   RgbLed& led_;        ///< The part.

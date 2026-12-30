@@ -83,7 +83,7 @@ class Store {
   link::Status last_error() const { return last_; }
 
  private:
-  /// Counts a failure of the chip and gives its code.
+  /// Counts a failure of the chip and gives its code. @param code the code of the chip @return the code as a status
   link::Status fail(std::int32_t code);
   std::uint32_t failures_ = 0;  ///< Failures seen.
   link::Status last_;           ///< The last code of the chip.

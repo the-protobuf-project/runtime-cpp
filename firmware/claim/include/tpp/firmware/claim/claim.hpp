@@ -81,11 +81,11 @@ class Claim final : public ClaimGate {
   bool give_up() override;
 
  private:
-  /// True for a hold time in the range.
+  /// True for a hold time in the range. @param ms the hold time @return true when it is in the range
   static constexpr bool HoldValid(std::uint32_t ms) { return ms >= kClaimHoldMinMs && ms <= kClaimHoldMaxMs; }
-  /// Reads the flag into owner_: Value when it says that the device has an owner.
+  /// Reads the flag into owner_: Value when it says that the device has an owner. @return what was found
   Found read_flag();
-  /// Erases what an earlier owner left. Nothing when it is gone, Value when something stays, Failed when the store cannot say.
+  /// Erases what an earlier owner left. Nothing when it is gone, Value when something stays, Failed when the store cannot say. @return Nothing, Value or Failed
   Found clean();
   /// The flag is in the store: the settings there count from now on.
   void keep();
