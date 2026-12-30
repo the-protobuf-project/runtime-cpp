@@ -3,6 +3,8 @@
 /** @file firmware/health/src/log_ring.cpp log_ring.cpp: the ring of log lines. @ingroup fw_health */
 #include "tpp/firmware/health/log_ring.hpp"
 
+#include "tpp/firmware/health/kept_log.hpp"
+
 namespace tpp::fw {
 
 void LogRing::put(const LogEntry& entry) {
@@ -12,6 +14,7 @@ void LogRing::put(const LogEntry& entry) {
   lines_[head_].sequence = last_;
   head_ = (head_ + 1) % kLines;
   if (count_ < kLines) ++count_;
+  if (kept_ != nullptr) kept_->keep(entry);
 }
 
 const LogEntry* LogRing::after(std::uint32_t sequence) const {

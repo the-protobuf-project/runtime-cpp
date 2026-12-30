@@ -12,6 +12,7 @@
 #include "tpp/firmware/claim/claim_serve.hpp"
 #include "tpp/firmware/health/counts.hpp"
 #include "tpp/firmware/device_codec.hpp"
+#include "tpp/firmware/health/kept_log.hpp"
 #include "tpp/firmware/health/log_ring.hpp"
 #include "tpp/firmware/pins/pin_desk.hpp"
 #include "tpp/firmware/parts/probe.hpp"
@@ -118,7 +119,7 @@ class DeviceService final : private RunnerListener {
   Ending lines(const tpp_firmware_v1_LogReadCommand& in, tpp_firmware_v1_LogReadReply& out) const;   ///< log_read.
   Ending batch(const tpp_firmware_v1_BatchCommand& in, tpp_firmware_v1_BatchReply& out);             ///< batch.
 
-  /// Counts this start in the fault counters, once, when Boot has read the reset reason.
+  /// Counts this start in the fault counters, once, when Boot has read the reset reason; puts the kept lines of the starts before into the log, and keeps new ones from then on.
   void count_start();
   /// The first round after the start: writes the first line of the log.
   void begin(std::uint64_t now);
@@ -153,6 +154,7 @@ class DeviceService final : private RunnerListener {
   Reach reach_ = Reach::Radio;                              ///< How the peer reaches us.
   PinDesk desk_;                                            ///< The pins that commands set up.
   CountBook counts_;                                        ///< The fault counters.
+  KeptLog kept_;                                            ///< The Error and Warn lines that survive a restart.
   std::uint64_t began_at_ = 0;                              ///< The time of the first round.
   std::uint64_t restart_at_ = UINT64_MAX;                   ///< When a restart that was asked for is due.
   std::uint64_t asked_at_ = UINT64_MAX;                     ///< The same while the answer is not yet taken by Link.
