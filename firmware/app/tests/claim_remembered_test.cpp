@@ -76,7 +76,6 @@ void Next() {
   const Device again;
   EXPECT_EQ(keeper_speed(&again.c), 4);
 }
-}  // namespace
 
 TEST(ClaimRemembered, AFactoryResetErasesThemAllAndAValueThatWaitsIsNotWritten) {
   Owned(false);
@@ -191,3 +190,5 @@ TEST(ClaimRemembered, AnOwnerThatIsFoundLaterGetsTheValuesBack) {
   EXPECT_EQ(d.claim.claim(), ClaimResult::Already);
   EXPECT_EQ(keeper_speed(&d.c), 3);
 }
+
+}  // namespace

@@ -25,7 +25,6 @@ struct Told {
   int calls = 0;       ///< How often the hook ran.
   bool pressed = false;  ///< The last state it was told.
 };
-}  // namespace
 
 TEST(Led, StartsAtTheSafeLevelInOneAction) {
   sim::reset();
@@ -170,3 +169,5 @@ TEST(Button, FourWatchesAreTheMostAndAWatchedPinThatIsNotAnInputIsReported) {
   for (Button* b : {&b0, &b1, &b2, &b3}) EXPECT_TRUE(runner.watch(*b, [](bool) {}).ok());
   EXPECT_EQ(runner.watch(b4, [](bool) {}), tpp::link::Status::WouldBlock);
 }
+
+}  // namespace

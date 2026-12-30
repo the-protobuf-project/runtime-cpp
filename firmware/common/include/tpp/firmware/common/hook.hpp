@@ -19,7 +19,8 @@ class Hook {
   /// Keeps a copy of f, a callable taking Arg (a lambda that captures this, for example). @param f the callable
   template <class F>
     requires(!std::is_same_v<F, Hook>)
-  Hook(const F& f) : fn_([](const void* s, Arg a) { (*static_cast<const F*>(s))(a); }) {
+  Hook(const F& f) :  // NOLINT(misc-explicit-constructor,google-explicit-constructor): a lambda is passed where a hook is taken
+      fn_([](const void* s, Arg a) { (*static_cast<const F*>(s))(a); }) {
     static_assert(sizeof(F) <= sizeof store_ && std::is_trivially_copyable_v<F>, "a hook is at most three pointers and trivially copyable");
     ::new (static_cast<void*>(store_)) F(f);
   }

@@ -13,7 +13,6 @@
 
 namespace {
 
-using tpp::fw::Life;
 namespace sim = tpp::fw::sim;
 
 /// The pin of the relay.

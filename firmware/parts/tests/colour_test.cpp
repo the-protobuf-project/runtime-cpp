@@ -12,6 +12,8 @@ using tpp::fw::Role;
 using tpp::fw::Wire;
 namespace sim = tpp::fw::sim;
 
+namespace {
+
 TEST(Colour, IsSentAsItIsAndReadBack) {
   sim::reset();
   RgbLed led(Wire{"led", 48, Role::Output, Active::High, 0, false});
@@ -54,3 +56,5 @@ TEST(Colour, ARefusedColourLeavesTheStateAsItWas) {
   }
   EXPECT_FALSE(sim::rgb_written(48));
 }
+
+}  // namespace

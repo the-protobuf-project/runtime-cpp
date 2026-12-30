@@ -43,7 +43,6 @@ struct Desk {
   /// How many of the three with a hold time are on.
   int Lit() const { return sim::level(3) + (sim::pwm_permille(10) != 0 ? 1 : 0) + (sim::rgb(48) != 0 ? 1 : 0); }
 };
-}  // namespace
 
 TEST(Hold, EveryKindOfPartGoesSafeAtTheTimeAndOneWithNoLimitStays) {
   Desk d;
@@ -143,7 +142,7 @@ TEST(Hold, InEveryLifeState) {
 TEST(Hold, AChipThatRefusesIsAskedAgainEverySecond) {
   sim::reset();
   RgbLed led(Wire{"ghost", 64, Role::Output, Active::High, 0, false, 500});  // the simulated chip has no pin 64
-  Part* parts[] = {&led};
+  Part* const parts[] = {&led};
   Holds holds;
   EXPECT_LT(led.show({1, 0, 0}), 0);
   EXPECT_EQ(holds.serve(parts, 100), 600u);  // nobody knows what it shows: it has its time too
@@ -170,3 +169,5 @@ TEST(Hold, TheFramesOfAGlowAreNoWriteAndItStaysSafeUntilTheNextCall) {
   d.Run(200);
   EXPECT_EQ(sim::rgb(48), 0x280000u);
 }
+
+}  // namespace

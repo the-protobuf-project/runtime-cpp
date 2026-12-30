@@ -11,6 +11,8 @@ using tpp_fw_test::Crash;
 using tpp_fw_test::Stored;
 namespace sim = tpp::fw::sim;
 
+namespace {
+
 TEST(CrashLoop, TheFirstTwoCrashesStartNormallyAndTheThirdEndsInSafe) {
   sim::reset();
   EXPECT_EQ(Boot()->runner.life(), Life::LinkWait);  // the power-on start
@@ -109,3 +111,4 @@ TEST(CrashLoop, ARunThatCrashesBeforeItIsHealthyKeepsCounting) {
   EXPECT_EQ(Boot(o)->runner.life(), Life::Safe);
 }
 
+}  // namespace

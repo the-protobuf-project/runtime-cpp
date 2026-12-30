@@ -50,11 +50,10 @@ void Seven() {
 /// The number that a device with this shape finds, or -1.
 std::int32_t Stored(std::uint32_t shape = kShape) {
   std::int32_t n = -1;
-  Desk<std::int32_t> d(shape);
+  const Desk<std::int32_t> d(shape);
   (void)d.field.get(n);
   return n;
 }
-}  // namespace
 
 TEST(Remembered, ComesBackAndIsForgotten) {
   Seven();
@@ -84,7 +83,7 @@ TEST(Remembered, AnotherShapeOrSizeOrDamagedBytesAreNoValue) {
   Seven();
   EXPECT_EQ(Stored(kShape + 1), -1);
   {
-    Desk<Pair> d;  // the same key and number of the shape, and more bytes
+    const Desk<Pair> d;  // the same key and number of the shape, and more bytes
     Pair p;
     EXPECT_FALSE(d.field.get(p));
   }
@@ -113,7 +112,7 @@ TEST(Remembered, AMessageAndATextComeBack) {
     d.Run(2100);
   }
   {
-    Desk<Pair> d;
+    const Desk<Pair> d;
     Pair p;
     ASSERT_TRUE(d.field.get(p));
     EXPECT_TRUE(p.on && p.n == 9);
@@ -179,3 +178,5 @@ TEST(Remembered, InC) {
   EXPECT_EQ(tpp_fw_remembered_keep(&none, text, 9), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_fw_remembered_forget(&none), TPP_LINK_E_INVALID_ARGUMENT);
 }
+
+}  // namespace

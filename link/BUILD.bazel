@@ -25,7 +25,10 @@ package_group(
 package(default_visibility = [":member"])
 
 # The list of checks that the generic engines in tools/ read (budgets, header list, entry points).
-exports_files(["checks.conf"])
+exports_files([
+    ".clang-tidy",  # the configuration of the tidy aspect (bazel/tidy.bzl), in every member
+    "checks.conf",
+])
 
 # The build options: --//link:counters, :calls, :stream, :streaming, :security and :trace (options.bzl).
 tpp_options(name = "options")

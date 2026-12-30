@@ -6,10 +6,11 @@
 
 using tpp::fw::Life;
 using tpp::link::Rpc;
-using tpp_fw_test::ClaimRig;
 using tpp_fw_test::Up;
 namespace sim = tpp::fw::sim;
 namespace fv = fwtest::v1;
+
+namespace {
 
 TEST(Claim, ANewDeviceIsUnclaimedItsOutputsAreSafeAndItRefusesEveryOtherMethod) {
   sim::reset();
@@ -158,3 +159,5 @@ TEST(Claim, ADeviceWithoutTheOptionIsAsInBuildOneAndNeverTouchesTheStore) {
   EXPECT_EQ(r.host.answer.status, Rpc::Unimplemented);
   EXPECT_EQ(sim::store_steps(), 0u);
 }
+
+}  // namespace

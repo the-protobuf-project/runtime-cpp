@@ -37,7 +37,7 @@ void Host::Take(const tpp::link::Outcome<fv::State>& o) {
 /// Calls Switch with on; the reply lands in answer.
 tpp::link::Status Host::switch_lamp(bool on, std::uint64_t now) {
   answer = Answer{};
-  auto c = service_->Switch().Call(fv::SwitchRequest{on}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
+  auto c = service_.value().Switch().Call(fv::SwitchRequest{on}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
   if (c) call_ = std::move(c.value());
   return c.status();
 }
@@ -45,7 +45,7 @@ tpp::link::Status Host::switch_lamp(bool on, std::uint64_t now) {
 /// Calls Get; the reply lands in answer.
 tpp::link::Status Host::get(std::uint64_t now) {
   answer = Answer{};
-  auto c = service_->Get().Call(fv::GetRequest{}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
+  auto c = service_.value().Get().Call(fv::GetRequest{}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
   if (c) call_ = std::move(c.value());
   return c.status();
 }
@@ -53,7 +53,7 @@ tpp::link::Status Host::get(std::uint64_t now) {
 /// Calls Dim with percent; the reply lands in answer.
 tpp::link::Status Host::dim(std::uint32_t percent, std::uint64_t now) {
   answer = Answer{};
-  auto c = service_->Dim().Call(fv::DimRequest{percent}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
+  auto c = service_.value().Dim().Call(fv::DimRequest{percent}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
   if (c) call_ = std::move(c.value());
   return c.status();
 }
@@ -64,7 +64,7 @@ tpp::link::Status Host::echo(std::uint8_t size, std::uint64_t now) {
   fv::EchoRequest request;
   for (std::uint8_t i = 0; i < size && i < sizeof request.data; ++i) request.data[i] = i;
   request.size = size;
-  auto c = service_->Echo().Call(request, [this](const tpp::link::Outcome<fv::EchoRequest>& o) {
+  auto c = service_.value().Echo().Call(request, [this](const tpp::link::Outcome<fv::EchoRequest>& o) {
     answer.done = true;
     answer.status = o.status;
     answer.echoed = o.value.size;

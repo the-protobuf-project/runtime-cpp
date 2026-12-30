@@ -5,7 +5,6 @@
 #include "rig.hpp"
 
 using tpp::fw::Record;
-using tpp::fw::Runner;
 using tpp_fw_test::kPressPin;
 namespace sim = tpp::fw::sim;
 using Device = tpp_fw_test::Rig<tpp_fw_test::MoreDevice>;
@@ -23,7 +22,6 @@ void Fill(Device& r) {
   while (r.runner.post(Record{1, 0}).ok()) {
   }
 }
-}  // namespace
 
 TEST(Drop, ALostPressAndALostReleaseAreFoundAgain) {
   Device r;
@@ -60,3 +58,5 @@ TEST(Drop, OfOtherRecordsIsNoEventOfAButton) {
   EXPECT_GT(r.runner.dropped_posts(), 0u);
   EXPECT_EQ(r.app.pressed + r.app.released, 0);
 }
+
+}  // namespace

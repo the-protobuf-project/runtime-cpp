@@ -25,7 +25,6 @@ bool Designed(Life from, Life to) {
     default: return false;  // Safe leaves only by a restart
   }
 }
-}  // namespace
 
 TEST(Life, EveryPairOfStatesIsAllowedOrRefusedAsTheDesignSays) {
   for (const Life from : kAll) {
@@ -44,8 +43,10 @@ TEST(Life, TheNumbersAreTheHealthByteAndTheNamesAreRead) {
   EXPECT_STREQ(tpp::fw::LifeName(Life::LinkWait), "LinkWait");
   EXPECT_STREQ(tpp::fw::LifeName(Life::Safe), "Safe");
   EXPECT_STREQ(tpp::fw::LifeName(Life::Unclaimed), "Unclaimed");
-  EXPECT_STREQ(tpp::fw::LifeName(static_cast<Life>(6)), "?");
-  EXPECT_FALSE(CanMove(static_cast<Life>(6), Life::Boot) && CanMove(static_cast<Life>(6), Life::Check));
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): a number past the last state, as a newer version could send
+  const auto unknown = static_cast<Life>(6);
+  EXPECT_STREQ(tpp::fw::LifeName(unknown), "?");
+  EXPECT_FALSE(CanMove(unknown, Life::Boot) && CanMove(unknown, Life::Check));
 }
 
 TEST(Life, TheMachineRefusesABadMoveAndKeepsItsState) {
@@ -115,3 +116,5 @@ TEST(Life, ALostSessionThatComesBackIsRunningAgain) {
   ASSERT_TRUE(r.RunAnswer());  // and it serves again
   EXPECT_EQ(r.host.answer.status, tpp::link::Rpc::Ok);
 }
+
+}  // namespace

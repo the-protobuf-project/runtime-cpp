@@ -70,6 +70,7 @@ cc_library(
     conlyopts = C_OPTS,
     copts = _INCLUDES,
     local_defines = _START + ["freopen=tpp_test_freopen"],
+    tags = ["no-tidy"],  # Arduino's files against the fakes, through the -I of copts, which the tidy aspect does not see
     deps = ["//:hw_api"],
 )
 
@@ -81,6 +82,7 @@ cc_library(
     copts = _INCLUDES,
     cxxopts = CXX_OPTS,
     local_defines = defines,
+    tags = ["no-tidy"],  # as start_c
     deps = deps + [
         "//:hw_api",
         "@googletest//:gtest_main",

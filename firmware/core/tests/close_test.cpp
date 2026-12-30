@@ -32,7 +32,6 @@ bool LampOn(Rig<>& r, Ear& ear) {
   r.runner.listen(ear);
   return r.Start() && r.RunOpen() && r.host.switch_lamp(true, r.now).ok() && r.RunAnswer() && sim::level(fv::kRelayPin) == 1;
 }
-}  // namespace
 
 TEST(Close, ByTheProgramIsALostLinkThatIsToldOnceAndTheOutputGoesSafe) {
   sim::reset();
@@ -117,3 +116,5 @@ TEST(Close, AnOutputSwitchedOnWhileThereIsNoLinkGoesSafeToo) {
     EXPECT_EQ(sim::level(fv::kRelayPin), 0);
   }
 }
+
+}  // namespace

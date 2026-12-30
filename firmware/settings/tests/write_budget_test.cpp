@@ -15,7 +15,6 @@ std::uint32_t Spend(Settings& s) {
   while (kept < 100 && s.write(kLimit, Unsigned(1000 + s.number(kLimit))).ok()) ++kept;
   return kept;
 }
-}  // namespace
 
 TEST(WriteBudget, SixteenAtOnceAndThenOneAMinute) {
   Rig r;
@@ -85,7 +84,7 @@ TEST(WriteBudget, ARestartOrACrashGivesNothingBackAndAPowerLossDoes) {
   sim::warm_restart();
   Settings third(r.store, kRows);
   third.clock(0);
-  third.clock(2 * kWriteEveryMs);
+  third.clock(std::uint64_t{2} * kWriteEveryMs);
   EXPECT_EQ(Spend(third), 2u);
   sim::power_loss();  // the memory of the note was off
   Settings fourth(r.store, kRows);
@@ -135,3 +134,5 @@ TEST(WriteBudget, TheClaimIsNeverBlocked) {
   EXPECT_EQ(r.claim.claim(), tpp::fw::ClaimResult::Claimed);
   EXPECT_TRUE(sim::store_has(tpp::fw::kKeyOwner));
 }
+
+}  // namespace

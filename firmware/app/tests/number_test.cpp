@@ -8,8 +8,7 @@
 
 namespace {
 /// An enum as nanopb writes one: no fixed type, few values.
-enum Phase { kNone = 0, kThree = 3 };
-}  // namespace
+enum Phase { kNone = 0, kThree = 3 };  // NOLINT(performance-enum-size): as nanopb writes it, with no fixed type
 
 TEST(NumberOf, AnyNumberOfTheWireCanBeRead) {
   Phase phase = kThree;
@@ -19,3 +18,5 @@ TEST(NumberOf, AnyNumberOfTheWireCanBeRead) {
   std::memcpy(&phase, &far, sizeof phase);
   EXPECT_EQ(tpp::fw::NumberOf(phase), 99);
 }
+
+}  // namespace

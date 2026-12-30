@@ -19,7 +19,6 @@ RetainedBlock Stored() {
   std::memcpy(&b, sim::retained(), sizeof b);
   return b;
 }
-}  // namespace
 
 TEST(Retained, TheBlockIsSixteenPlainBytesWithAMagicAndACheck) {
   EXPECT_EQ(sizeof(RetainedBlock), 16u);
@@ -120,3 +119,5 @@ TEST(Retained, ChipWithoutARetainedBlockHasNoCrashLoopProtectionAndSaysSo) {
   sim::set_retained_size(8);  // too small for the block: the same
   EXPECT_TRUE(loop.boot(TPP_HW_RESET_CRASH).fresh);
 }
+
+}  // namespace

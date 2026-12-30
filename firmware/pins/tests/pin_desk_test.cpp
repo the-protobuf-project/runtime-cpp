@@ -33,7 +33,6 @@ struct Posted {
     return 0;
   }
 };
-}  // namespace
 
 TEST(PinRules, SayWhyAPinIsRefused) {
   const PinRules open(kBoard, kWires, true);
@@ -117,3 +116,5 @@ TEST(PinDesk, HasRoomForAFixedNumberOfPins) {
   EXPECT_EQ(d.setup(4, TPP_HW_PIN_OUTPUT_OPEN_DRAIN, 0).code, code::kUnimplemented);  // the simulated chip has none
   EXPECT_TRUE(d.setup(50, TPP_HW_PIN_INPUT, 0).ok());                                // and its place is free again
 }
+
+}  // namespace

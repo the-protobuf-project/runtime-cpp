@@ -87,7 +87,6 @@ struct Device {
 /// What a device whose ini file says the wire finds in the store.
 Transport Wanted() { return TransportChoice(Transport::Wire).wanted(); }
 
-}  // namespace
 
 TEST(Transport, TheIniFileHoldsUntilSomebodyChooses) {
   for (const Transport first : {Transport::Wire, Transport::Bluetooth}) {
@@ -195,3 +194,5 @@ TEST(Transport, AFirmwareWithOneOfThemRefusesToChoose) {
   EXPECT_EQ(tpp_fw_use_bluetooth(false), TPP_LINK_OK);
   EXPECT_EQ(Wanted(), Transport::Wire);
 }
+
+}  // namespace

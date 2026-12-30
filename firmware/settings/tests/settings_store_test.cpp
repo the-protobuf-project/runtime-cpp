@@ -15,7 +15,6 @@ void Raw(tpp::fw::Store& store, std::initializer_list<int> bytes) {
   for (const int x : bytes) b[n++] = static_cast<std::byte>(x);
   ASSERT_TRUE(store.save(tpp::fw::kKeySettings, {b, n}).ok());
 }
-}  // namespace
 
 TEST(SettingsStore, APowerCutAtAnyStepLeavesTheOldValuesOrTheNew) {
   bool whole = false;
@@ -135,3 +134,5 @@ TEST(SettingsStore, TooManySettingsForOneRecordAreSaid) {
   EXPECT_EQ(s.write(rows[12].number, Bytes("0123456789abcdef")).code, code::kResourceExhausted);
   EXPECT_TRUE(s.value(rows[11].number) == Bytes("0123456789abcdef"));
 }
+
+}  // namespace

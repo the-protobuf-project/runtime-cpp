@@ -18,7 +18,6 @@ namespace {
 constexpr Wire kDim{"dimmer", 10, Role::Output, Active::High, 0, false};
 constexpr Wire kInverted{"fan", 12, Role::Output, Active::Low, 1, false};  // active low, safe level high = off
 constexpr Wire kOnSafe{"light", 13, Role::Output, Active::High, 1, false};  // safe is full on
-}  // namespace
 
 TEST(Dimmer, BootMakesThePinSafeAndThenPwmAtTheSafeValueAndStartKeepsIt) {
   sim::reset();
@@ -136,3 +135,5 @@ TEST(Dimmer, AfterALostLinkADimmerThatNeedsTheLinkGoesToItsSafeValue) {
   ASSERT_TRUE(r.RunUntil([] { return sim::pwm_permille(tpp_fw_test::kDimPin) == 0; }, 1000));
   EXPECT_EQ(r.app.parts.dimmer.value(), 0u);
 }
+
+}  // namespace

@@ -12,6 +12,8 @@ using tpp_fw_test::EnterSafe;
 namespace sim = tpp::fw::sim;
 namespace fv = fwtest::v1;
 
+namespace {
+
 TEST(SafeMode, EveryOutputIsSafeAndTheApplicationAndThePartsDoNotStart) {
   auto r = EnterSafe();
   ASSERT_EQ(r->runner.life(), Life::Safe);
@@ -91,3 +93,5 @@ TEST(SafeMode, APowerLossLeavesSafeForACleanStart) {
   EXPECT_EQ(after->runner.life(), Life::LinkWait);
   EXPECT_TRUE(after->runner.boot_info().fresh);
 }
+
+}  // namespace

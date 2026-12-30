@@ -30,7 +30,6 @@ void NewChip() {
   sim::reset();
   sim::pads_survive(true);
 }
-}  // namespace
 
 TEST(Pads, TheSwitchOfTheChipKeepsTheLevelUntilThePinIsSetUp) {
   NewChip();
@@ -100,3 +99,5 @@ TEST(Pads, AChipWithTooLittleRetainedMemoryRemembersNothing) {
   ASSERT_TRUE(runner.boot(0).ok());
   EXPECT_EQ(sim::action_count(), 0u);
 }
+
+}  // namespace

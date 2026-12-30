@@ -26,7 +26,7 @@ std::int32_t NumberOf(const E& field) {
 
 /// The base of a generated application base (BlinkApp, ...). App is the owner's class. It may have started(), link_up() and link_lost(); each is called if it exists.
 template <class App>
-class AppBase {
+class AppBase {  // NOLINT(bugprone-crtp-constructor-accessibility): the generated base between AppBase and App constructs it
  public:
   /// The runner of this program, for alarms and posts; valid after bind_runner. @return the runner of this program, for alarms and posts
   Runner& runner() { return *runner_; }
@@ -39,7 +39,7 @@ class AppBase {
   /// session opens and when it is lost. Ok, or why the Connection could not be attached. @param conn the connection @param r the runner @return Ok, or why not
   link::Status bind_runner(link::Connection conn, Runner& r) {
     runner_ = &r;
-    App* app = static_cast<App*>(this);
+    App* const app = static_cast<App*>(this);  // NOLINT(misc-const-correctness): the hooks of App change it
     r.on_start(Hook<std::uint64_t>([app](std::uint64_t) {
       (void)app;  // unused when the App has no started(): no capture warning
       if constexpr (requires(App& a) { a.started(); }) app->started();

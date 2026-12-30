@@ -30,7 +30,6 @@ struct Owner {
     s.allow_by(&Owner::Ask, this);
   }
 };
-}  // namespace
 
 TEST(SettingsAllowed, ANoRefusesTheWriteAndNothingIsWritten) {
   Rig r;
@@ -139,3 +138,5 @@ TEST(SettingsAllowed, APowerCutInAnAllowedWriteLeavesAnAllowedCombination) {
     ASSERT_LT(cut, 2000u);
   }
 }
+
+}  // namespace

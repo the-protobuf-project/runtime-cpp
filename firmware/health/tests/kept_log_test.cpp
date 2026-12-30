@@ -40,7 +40,6 @@ std::string Found(const KeptLog& kept, std::uint32_t i) {
   (void)LogRing::Print(kept.line(i), text);
   return text;
 }
-}  // namespace
 
 TEST(KeptLog, ErrorAndWarnLinesSurviveAWatchdogResetWithTheReasonAfterThem) {
   sim::reset();
@@ -131,3 +130,5 @@ TEST(KeptLog, ASmallBlockKeepsWhatFitsAndNoBlockKeepsNothing) {
   none->log.add(LogLevel::Error, "nowhere");  // no block: the ring still works
   EXPECT_EQ(none->log.size(), 1u);
 }
+
+}  // namespace

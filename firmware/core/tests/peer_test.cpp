@@ -7,6 +7,8 @@ using tpp::fw::Life;
 using tpp_fw_test::Rig;
 namespace sim = tpp::fw::sim;
 
+namespace {
+
 TEST(Peer, ASilentPeerIsFoundAndTheApplicationHearsOfIt) {
   sim::reset();
   Rig<> r;
@@ -30,3 +32,5 @@ TEST(Peer, WithoutTheQuestionASilentPeerIsNotNoticed) {
   for (std::uint32_t i = 0; i < 60000; ++i, ++r.now) r.runner.run_due(r.now);
   EXPECT_EQ(r.app.lost_runs, 0);
 }
+
+}  // namespace

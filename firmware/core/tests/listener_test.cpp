@@ -23,7 +23,6 @@ struct Ear final : tpp::fw::RunnerListener {
   std::uint64_t next() const override { return want; }
   void stopping() override {}
 };
-}  // namespace
 
 TEST(Listener, HearsItsRecordsTheLinkAndEachRound) {
   sim::reset();
@@ -74,3 +73,5 @@ TEST(Probe, AsksThePartAndAPartWithoutAStatusIsFine) {
   const int plain = 0;
   EXPECT_EQ(tpp::fw::Probe("plain", plain).status(&plain), 0);
 }
+
+}  // namespace

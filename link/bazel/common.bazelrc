@@ -65,4 +65,5 @@ build:fuzz --config=hermetic
 # clang-tidy over the C and C++ sources: bazel build --config=tidy //...
 build:tidy --aspects=@tpp_runtime_cc.link//bazel:tidy.bzl%tidy_aspect
 build:tidy --output_groups=tidy
+build:tidy --@tpp_runtime_cc.link//bazel:clang_tidy=@llvm_toolchain//:clang-tidy
 build:tidy --config=hermetic

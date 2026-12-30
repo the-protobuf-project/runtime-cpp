@@ -34,7 +34,6 @@ void WriteBoth(Settings& s) {
   EXPECT_TRUE(s.write(kKey, Bytes("hunter2")).ok());
   EXPECT_TRUE(s.write(kSettingClaimHold, Unsigned(2000)).ok());
 }
-}  // namespace
 
 TEST(StoreRoom, AnApplicationThatFillsTheStoreFirstLeavesRoomForTheClaim) {
   sim::reset();
@@ -139,3 +138,5 @@ TEST(StoreRoom, TheRuleForNvsLetsAValueThatDoesNotGrowThrough) {
   EXPECT_NE(tpp_idf_store_room(144 + 5, 756, 40, 0), 0);
   EXPECT_EQ(tpp_idf_store_room(144 + 4, 756, 40, 0), 0);
 }
+
+}  // namespace

@@ -94,7 +94,7 @@ bool PinDesk::watched(std::int32_t pin) const {
 
 void PinDesk::safe(Row& row) {
   row.until = UINT64_MAX;
-  const auto p = static_cast<std::uint32_t>(row.pin);
+  const auto p = static_cast<std::uint32_t>(static_cast<std::uint8_t>(row.pin));
   const std::int32_t rc = row.use == Use::Pwm ? tpp_hw_pwm_write(p, row.home()) : tpp_hw_pin_write(p, row.safe);
   if (rc == TPP_LINK_OK) row.level = row.home();
 }

@@ -27,7 +27,6 @@ constexpr Wire kNoPin{"none", 64, Role::Output, Active::High, 1, false};        
 
 /// The C handles on three parts.
 lamp LampOf(Button& button, AnalogSensor& knob, Dimmer& light) { return {CHandle(button), CHandle(knob), CHandle(light), 0, 0, 0}; }
-}  // namespace
 
 TEST(AppCParts, CCodeJoinsAButtonASensorAndADimmer) {
   sim::reset();
@@ -138,3 +137,5 @@ TEST(AppCParts, NullAndEmptyHandlesAreRefused) {
     EXPECT_EQ(tpp_fw_dimmer_status(d), TPP_LINK_E_INVALID_ARGUMENT);
   }
 }
+
+}  // namespace

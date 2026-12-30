@@ -94,9 +94,10 @@ Ending Settings::reset() {
   load(false);
   const Found kept = store_.look(kKeySettings);
   const bool record = kept != Found::Nothing;
-  const bool hold = claim_ != nullptr && claim_->hold_kept();
+  Claim* const claim = claim_;  // one pointer for the whole reset: null, or the claim throughout
+  const bool hold = claim != nullptr && claim->hold_kept();
   if (kept != Found::Failed && (record || hold) && !budget_.take(1)) return kTooOften;  // both values for one; a store that does not even answer is tried for nothing
-  const std::int64_t held = claim_ != nullptr ? number(kSettingClaimHold) : 0;
+  const std::int64_t held = claim != nullptr ? number(kSettingClaimHold) : 0;
   if (const link::Status st = record ? store_.erase(kKeySettings) : link::Status(); !st.ok()) {
     const Found left = store_.look(kKeySettings);
     if (left != Found::Nothing) {
@@ -104,9 +105,9 @@ Ending Settings::reset() {
       return left == Found::Failed ? kUnknown : OfStore(st);
     }
   }
-  Ending e = hold ? OfStore(claim_->forget_hold_ms()) : Ending{};
-  if (!e.ok()) {
-    const Found left = claim_->hold_found(true) == Found::Failed ? Found::Failed : store_.look(kKeyClaimHold);
+  Ending e = hold ? OfStore(claim->forget_hold_ms()) : Ending{};
+  if (claim != nullptr && !e.ok()) {  // only the hold can fail here
+    const Found left = claim->hold_found(true) == Found::Failed ? Found::Failed : store_.look(kKeyClaimHold);
     if (left == Found::Nothing) e = {};
     else if (kept == Found::Value) e.text = "reset only in part";  // the product's settings are gone already
     else if (left == Found::Failed) e = kUnknown;

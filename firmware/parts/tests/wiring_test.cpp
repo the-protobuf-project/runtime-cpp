@@ -7,6 +7,8 @@
 using tpp::fw::Role;
 using tpp::fw::Wire;
 
+namespace {
+
 TEST(Wiring, FindsAPartByNameAndNullOtherwise) {
   const Wire table[] = {{"led", 2, Role::Output, tpp::fw::Active::High, 0, false}, {"button", 4, Role::Input, tpp::fw::Active::High, 0, false}};
   const Wire* led = tpp::fw::FindWire(table, "led");
@@ -32,3 +34,5 @@ TEST(Wiring, ATableIsValidWhenSafeLevelsAndPinsAreRight) {
   const Wire empty[] = {{"", 2, Role::Output, tpp::fw::Active::High, 0, false}};
   EXPECT_FALSE(tpp::fw::WiringValid(empty));
 }
+
+}  // namespace

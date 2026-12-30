@@ -22,7 +22,6 @@ std::unique_ptr<tpp_fw_test::ClaimRig> Claimed() {
   EXPECT_EQ(r->runner.life(), Life::Running);
   return r;
 }
-}  // namespace
 
 TEST(ClaimStore, APowerLossAtEveryStepOfTheClaimLeavesItClaimedOrNot) {
   bool saw_claimed = false;
@@ -140,3 +139,5 @@ TEST(ClaimStore, TheApplicationCanWatchTheSameButton) {
   EXPECT_EQ(seen, 1);
   EXPECT_EQ(sim::restart_requests(), 1u);
 }
+
+}  // namespace

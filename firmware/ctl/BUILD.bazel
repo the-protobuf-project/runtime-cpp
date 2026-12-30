@@ -16,10 +16,12 @@ cc_library(
     includes = ["include"],
     visibility = ["//visibility:public"],
     deps = [
+        "//:crypto_headers",  # tpp/firmware/crypto/encryption.hpp (key.hpp)
         "@tpp_runtime_cc.link//:cpp",
         "@tpp_runtime_cc.link//:link",
         "@tpp_runtime_cc.link//adapters/nanopb",
         "@tpp_runtime_cc.link//drivers/conn",
         "@tpp_runtime_cc.link//drivers/serial",
+        "@tpp_runtime_cc.link//drivers/serial:cpp",  # link/drivers/serial/serial.hpp (key.hpp)
     ],
 )

@@ -3,7 +3,6 @@
 /** @file firmware/claim/tests/owner_record_test.cpp owner_record_test.cpp: an owner record that cannot be read at the start, and one of a newer firmware: the device waits safe, looks again by itself, and nobody can take it. @ingroup fw_claim */
 #include "claim_rig.hpp"
 
-using tpp::fw::Found;
 using tpp::fw::kKeyClaimHold;
 using tpp::fw::kKeyOwner;
 using tpp::fw::kKeySettings;
@@ -39,7 +38,6 @@ void Foreign() {
 bool Whole() { return sim::store_has(kKeyOwner) && sim::store_has(kKeySettings) && sim::store_has(kKeyClaimHold); }
 /// True when nothing of an owner is there.
 bool Empty() { return !sim::store_has(kKeyOwner) && !sim::store_has(kKeySettings) && !sim::store_has(kKeyClaimHold); }
-}  // namespace
 
 TEST(OwnerUnread, IsReadAgainAfterFiveSecondsAndTheDeviceGoesOnAsOwned) {
   for (std::uint32_t times = 1; times <= 3; ++times) {
@@ -198,3 +196,4 @@ TEST(OwnerNewer, AFactoryResetThatIsCutOrFailsNeverLeavesSettingsWithNoOwner) {
     }
   }
 }
+}  // namespace
