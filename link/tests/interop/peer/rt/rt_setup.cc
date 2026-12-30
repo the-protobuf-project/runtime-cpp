@@ -8,6 +8,7 @@
 
 namespace tpp_interop {
 
+/// Sets the link up from the init numbers n: over CAN, or over a UDP socket behind a bad link and a pump. @return false, with an err line, when any step fails
 bool RtPeer::Init(const std::vector<std::uint64_t>& n) {
   if (ready_) {
     Print("err already initialised");

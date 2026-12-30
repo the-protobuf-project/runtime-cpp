@@ -45,6 +45,7 @@ tpp::link::Result<tpp::link::Connection> ConnectLink() {
 
 }  // namespace
 
+/// The entry point of ESP-IDF: opens the link and runs the starter device on it for ever.
 extern "C" void app_main(void) {
   const auto made = ConnectLink();
   if (!made || !starter::WatchEvents(made.value())) {

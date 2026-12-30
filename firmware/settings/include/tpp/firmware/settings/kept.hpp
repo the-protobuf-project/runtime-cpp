@@ -43,9 +43,9 @@ class KeptBytes {
   void take(Runner& runner, std::span<const std::byte> value);
 
  private:
-  /// Sets the alarm of the next write.
+  /// Sets the alarm of the next write. @param runner the runner of the flash writes
   void later(Runner& runner);
-  /// Writes, or sets the alarm again when the flash refuses.
+  /// Writes, or sets the alarm again when the flash refuses. @param runner the runner of the flash writes
   void write(Runner& runner);
 
   Store& store_;                ///< The store of the program.

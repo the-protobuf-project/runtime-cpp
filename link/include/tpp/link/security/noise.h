@@ -62,25 +62,25 @@ int32_t tpp_link_noise_write(tpp_link_noise *n, const tpp_link_crypto *c, int dh
 int32_t tpp_link_noise_read(tpp_link_noise *n, const tpp_link_crypto *c, int dh, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
                             uint32_t *payload_len);
 
-/** Message 1, initiator ("e"): tpp_link_noise_write without the DH. */
+/** Message 1, initiator ("e"): tpp_link_noise_write without the DH. @param n the handshake state @param c the crypto interface @param payload the payload @param payload_len its length @param out receives the message @param cap the size of out @param out_len receives its length @return as tpp_link_noise_write */
 static inline int32_t tpp_link_noise_write1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
                                             uint32_t *out_len) {
     return tpp_link_noise_write(n, c, 0, payload, payload_len, out, cap, out_len);
 }
 
-/** Message 1, responder: tpp_link_noise_read without the DH. */
+/** Message 1, responder: tpp_link_noise_read without the DH. @param n the handshake state @param c the crypto interface @param in the message @param len its length @param payload receives the payload @param cap the size of payload @param payload_len receives its length @return as tpp_link_noise_read */
 static inline int32_t tpp_link_noise_read1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
                                            uint32_t *payload_len) {
     return tpp_link_noise_read(n, c, 0, in, len, payload, cap, payload_len);
 }
 
-/** Message 2, responder ("e, ee"): tpp_link_noise_write with the DH. */
+/** Message 2, responder ("e, ee"): tpp_link_noise_write with the DH. @param n the handshake state @param c the crypto interface @param payload the payload @param payload_len its length @param out receives the message @param cap the size of out @param out_len receives its length @return as tpp_link_noise_write */
 static inline int32_t tpp_link_noise_write2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
                                             uint32_t *out_len) {
     return tpp_link_noise_write(n, c, 1, payload, payload_len, out, cap, out_len);
 }
 
-/** Message 2, initiator: tpp_link_noise_read with the DH. */
+/** Message 2, initiator: tpp_link_noise_read with the DH. @param n the handshake state @param c the crypto interface @param in the message @param len its length @param payload receives the payload @param cap the size of payload @param payload_len receives its length @return as tpp_link_noise_read */
 static inline int32_t tpp_link_noise_read2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *in, uint32_t len, uint8_t *payload, uint32_t cap,
                                            uint32_t *payload_len) {
     return tpp_link_noise_read(n, c, 1, in, len, payload, cap, payload_len);

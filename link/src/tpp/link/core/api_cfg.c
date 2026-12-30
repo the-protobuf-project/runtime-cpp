@@ -73,7 +73,7 @@ uint32_t tpp_link_cfg_block_size(const tpp_link_kept *k) {
            ((uint32_t)k->rx_slots + (uint32_t)k->tx_slots) * (uint32_t)k->max_message + tpp_link_cfg_frame_cap(k);
 }
 
-/** A zero field means its default; a field above max is an error. */
+/** A zero field means its default; a field above max is an error. @param value the caller's value @param dflt the default @param max the largest value allowed @param out receives the value @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t take(uint32_t value, uint32_t dflt, uint32_t max, uint32_t *out) {
     uint32_t v = value == 0u ? dflt : value;
     if (v > max) {
@@ -83,7 +83,7 @@ static int32_t take(uint32_t value, uint32_t dflt, uint32_t max, uint32_t *out) 
     return TPP_LINK_OK;
 }
 
-/** Validates the sizes and counts of cfg into k; separate from the pointers so that each function stays short. */
+/** Validates the sizes and counts of cfg into k; separate from the pointers so that each function stays short. @param cfg the caller's configuration @param k receives the sizes and counts @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t check_sizes(const tpp_link_config *cfg, tpp_link_kept *k) {
     uint32_t channels, message, rx, tx, calls, window, setup;
     if (take(cfg->channels, (uint32_t)TPP_LINK_DEF_CHANNELS, (uint32_t)TPP_LINK_MAX_CHANNELS, &channels) != TPP_LINK_OK ||
@@ -119,7 +119,7 @@ static int32_t check_sizes(const tpp_link_config *cfg, tpp_link_kept *k) {
     return TPP_LINK_OK;
 }
 
-/** The fields ABI 1.1 appended, read only when the struct of the caller covers them: stream_window (0..the build's maximum), reserved2 (zero) and the item handlers. */
+/** The fields ABI 1.1 appended, read only when the struct of the caller covers them: stream_window (0..the build's maximum), reserved2 (zero) and the item handlers. @param cfg the caller's configuration @param out receives the fields @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t check_stream(const tpp_link_config *cfg, tpp_link_kept *out) {
     if (TPP_LINK_HAS(cfg, tpp_link_config, reserved2) &&
         (TPP_LINK_STREAM_WINDOW_MAX == 0 ? (cfg->reserved2 | cfg->stream_window) != 0u : (cfg->reserved2 != 0u || cfg->stream_window > (uint32_t)TPP_LINK_STREAM_WINDOW_MAX))) {
@@ -138,7 +138,7 @@ static int32_t check_stream(const tpp_link_config *cfg, tpp_link_kept *out) {
 }
 
 #if TPP_LINK_TRACE
-/** The fields ABI 1.4 appended, read only when the struct of the caller covers them: the hook, its context and the mask (the groups that exist), reserved3 (zero). */
+/** The fields ABI 1.4 appended, read only when the struct of the caller covers them: the hook, its context and the mask (the groups that exist), reserved3 (zero). @param cfg the caller's configuration @param out receives the fields @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t check_trace(const tpp_link_config *cfg, tpp_link_kept *out) {
     if (!TPP_LINK_HAS(cfg, tpp_link_config, reserved3)) {
         return TPP_LINK_OK;

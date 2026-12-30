@@ -7,14 +7,14 @@
 
 namespace tpp::fw {
 namespace {
-/// Where the counters are in the retained memory of the chip; null when it has no room for them.
+/// Where the counters are in the retained memory of the chip; null when it has no room for them. @return the place, or null
 unsigned char* Place() {
   void* block = nullptr;
   std::uint32_t size = 0;
   if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kCountsOffset + sizeof(RetainedCounts)) return nullptr;
   return static_cast<unsigned char*>(block) + kCountsOffset;
 }
-/// FNV-1a over every byte, with the check field counted as zero.
+/// FNV-1a over every byte, with the check field counted as zero. @param counts the counters @return the check value
 std::uint32_t Check(RetainedCounts counts) {
   counts.check = 0;
   std::uint32_t h = 2166136261u;
@@ -22,7 +22,7 @@ std::uint32_t Check(RetainedCounts counts) {
   for (std::size_t i = 0; i < sizeof counts; ++i) h = (h ^ p[i]) * 16777619u;
   return h;
 }
-/// Adds one, up to the largest value.
+/// Adds one, up to the largest value. @param counter the counter
 void Add(std::uint16_t& counter) {
   if (counter < 0xFFFFu) counter = static_cast<std::uint16_t>(counter + 1);
 }

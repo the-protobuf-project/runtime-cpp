@@ -5,7 +5,7 @@
 
 #include "internal.h"
 
-/** Rounds n up to a multiple of 8. */
+/** Rounds n up to a multiple of 8. @param n the size @return n rounded up */
 static uint32_t align8(uint32_t n) { return (n + 7u) & ~7u; }
 
 int32_t tpp_updates_memory_size(const tpp_updates_config *c) {
@@ -45,7 +45,7 @@ int32_t u_slot_info(const tpp_updates *u, tpp_updates_slot_info *si) {
     return u->cfg.slot->info(u->cfg.slot->user, si);
 }
 
-/* The bits of messages.md section 1 (DeviceInfo.capabilities) from the tables and the settings. */
+/** The bits of messages.md section 1 (DeviceInfo.capabilities) from the tables and the settings. @param u the core (its crypto table and confirm mode) @param bi what the boot table reports @param si what the slot reports @return the bits */
 static uint32_t capabilities(const tpp_updates *u, const tpp_updates_boot_info *bi, const tpp_updates_slot_info *si) {
     const uint32_t cm = u->cfg.confirm.mode;
     return ((si->capabilities & TPP_UPDATES_SLOT_CAP_RESUME) != 0u ? 1u : 0u) | ((bi->capabilities & TPP_UPDATES_CAP_TRIAL) != 0u ? 2u : 0u) |

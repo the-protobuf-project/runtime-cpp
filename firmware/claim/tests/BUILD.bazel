@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the claim module of firmware, as tests/CMakeLists.txt lists them."""
+
+load("//firmware:firmware.bzl", "tpp_fw_tests")
+
+tpp_fw_tests(
+    names = [
+        "claim_test",
+        "claim_store_test",
+        "claim_hold_test",
+        "claim_clean_test",
+        "owner_record_test",
+    ],
+)

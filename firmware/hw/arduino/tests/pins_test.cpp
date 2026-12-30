@@ -14,6 +14,7 @@ namespace {
 using fake::chip;
 using Levels = std::vector<int>;
 
+/// What the post of a watched pin got: how often, the last record and whether it came in a critical section.
 struct Post {
   int calls = 0;
   std::uint32_t what = 0, value = 9;

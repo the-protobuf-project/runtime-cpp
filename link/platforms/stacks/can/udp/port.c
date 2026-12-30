@@ -22,20 +22,20 @@
 
 /** What the 64 bytes of a port hold. */
 typedef struct state {
-    int32_t fd;                      /* the socket; -1 closed */
-    uint8_t head, count, open, pad_;  /* the oldest waiting tag, how many wait, the port is open */
-    uint32_t tag[TAGS];              /* the tags of the frames written, oldest first from head */
+    int32_t fd;                      /**< the socket; -1 closed */
+    uint8_t head, count, open, pad_;  /**< the oldest waiting tag, how many wait, the port is open, padding */
+    uint32_t tag[TAGS];              /**< the tags of the frames written, oldest first from head */
 } state;
 
 TPP_LINK_STATIC_ASSERT(sizeof(state) <= TPP_CAN_BYTES, "the state of the UDP CAN port fits a tpp_can");
 
-/** The state of an open port, or NULL. */
+/** The state of an open port, or NULL. @param c the port @return its state, or NULL when it is closed */
 static state *st_of(const tpp_can *c) {
     state *s = (state *)(void *)((tpp_can *)c)->bytes;
     return s->open != 0u ? s : NULL;
 }
 
-/** Parses "127.0.0.1:PORT" up to the end or a comma into port; the end of the text read, or NULL. */
+/** Parses "127.0.0.1:PORT" up to the end or a comma into port; the end of the text read, or NULL. @param t the text @param port where the port goes @return the end of the text read, or NULL */
 static const char *parse_addr(const char *t, uint16_t *port) {
     static const char kHost[] = "127.0.0.1:";
     unsigned long v = 0;
@@ -47,7 +47,7 @@ static const char *parse_addr(const char *t, uint16_t *port) {
     return t;
 }
 
-/** An address of 127.0.0.1 and a port. */
+/** Makes an address of 127.0.0.1 and a port. @param a where the address goes @param port the port */
 static void make_addr(struct sockaddr_in *a, uint16_t port) {
     memset(a, 0, sizeof *a);
     a->sin_family = AF_INET;

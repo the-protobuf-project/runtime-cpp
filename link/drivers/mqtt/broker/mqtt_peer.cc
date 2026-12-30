@@ -41,6 +41,7 @@ bool Run(App& a, const std::function<void()>& step, std::uint32_t seconds, std::
 
 }  // namespace
 
+/// Runs a device or a host against the broker for some seconds and exchanges a publish and a call; 0 when both worked.
 int main(int argc, char* const* argv) {
   if (argc < 4) return 2;
   const std::string mode = argv[1], broker = argv[2], id = argv[3];

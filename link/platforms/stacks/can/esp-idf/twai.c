@@ -18,28 +18,28 @@
 #include "tpp/link/codes.h"
 
 #ifndef TPP_CAN_TWAI_TX_GPIO
-#define TPP_CAN_TWAI_TX_GPIO 4
+#define TPP_CAN_TWAI_TX_GPIO 4 ///< the GPIO of the transmit line to the transceiver
 #endif
 #ifndef TPP_CAN_TWAI_RX_GPIO
-#define TPP_CAN_TWAI_RX_GPIO 5
+#define TPP_CAN_TWAI_RX_GPIO 5 ///< the GPIO of the receive line from the transceiver
 #endif
 #ifndef TPP_CAN_TWAI_BITRATE
-#define TPP_CAN_TWAI_BITRATE 500000
+#define TPP_CAN_TWAI_BITRATE 500000 ///< the bit rate of the bus, in bits per second
 #endif
-#define RING 32u
+#define RING 32u ///< the events the ring holds
 
 static struct {
-    twai_node_handle_t node;
-    SemaphoreHandle_t signal;
-    tpp_can_event ring[RING];
-    volatile uint32_t head, tail, dropped;   /* the callbacks write at head (ISR), the application reads at tail */
-    twai_frame_t tx;
-    uint8_t tx_data[8];
-    uint32_t tx_tag;
-    volatile uint8_t tx_busy, state;
-} g;
+    twai_node_handle_t node;                 ///< the TWAI node that tpp_can_open made
+    SemaphoreHandle_t signal;                ///< given by the interrupts, taken by tpp_can_wait
+    tpp_can_event ring[RING];                ///< the events
+    volatile uint32_t head, tail, dropped;   ///< the callbacks write at head (ISR), the application reads at tail; the events lost to a full ring
+    twai_frame_t tx;                         ///< the frame in flight
+    uint8_t tx_data[8];                      ///< its data
+    uint32_t tx_tag;                         ///< its tag
+    volatile uint8_t tx_busy, state;         ///< a frame is in flight; the error state (TPP_CAN_*)
+} g; ///< the one TWAI controller: its node, the ring of events, the frame in flight and the error state
 
-/** Adds an event to the ring (from an interrupt); a full ring counts the drop, which tpp_can_next reports as one OVERRUN. */
+/** Adds an event to the ring (from an interrupt); a full ring counts the drop, which tpp_can_next reports as one OVERRUN. @param e the event */
 static void push(const tpp_can_event *e) {
     if (g.head - g.tail >= RING) {
         g.dropped++;
@@ -48,10 +48,10 @@ static void push(const tpp_can_event *e) {
     g.ring[g.head++ % RING] = *e;
 }
 
-/** Wakes the task that waits in tpp_can_wait (from an interrupt). */
+/** Wakes the task that waits in tpp_can_wait (from an interrupt). @param woken set when a task of higher priority woke */
 static void wake_from_isr(BaseType_t *woken) { xSemaphoreGiveFromISR(g.signal, woken); }
 
-/** TWAI interrupt: a frame arrived; it goes to the ring as a FRAME event (remote frames are ignored). */
+/** TWAI interrupt: a frame arrived; it goes to the ring as a FRAME event (remote frames are ignored). @param n the node @param d unused @param u unused @return true when a task of higher priority woke */
 static bool on_rx(twai_node_handle_t n, const twai_rx_done_event_data_t *d, void *u) {
     tpp_can_event e = {.kind = TPP_CAN_EV_FRAME};
     twai_frame_t f = {.buffer = e.frame.data, .buffer_len = sizeof e.frame.data};
@@ -67,7 +67,7 @@ static bool on_rx(twai_node_handle_t n, const twai_rx_done_event_data_t *d, void
     return woken == pdTRUE;
 }
 
-/** TWAI interrupt: the frame in flight was sent or failed; a SENT event with its tag. */
+/** TWAI interrupt: the frame in flight was sent or failed; a SENT event with its tag. @param n unused @param d the result @param u unused @return true when a task of higher priority woke */
 static bool on_tx(twai_node_handle_t n, const twai_tx_done_event_data_t *d, void *u) {
     tpp_can_event e = {.kind = TPP_CAN_EV_SENT, .tag = g.tx_tag, .ok = d->is_tx_success};
     BaseType_t woken = pdFALSE;
@@ -78,7 +78,7 @@ static bool on_tx(twai_node_handle_t n, const twai_tx_done_event_data_t *d, void
     return woken == pdTRUE;
 }
 
-/** TWAI interrupt: the error state changed; a STATE event (warning counts as active). */
+/** TWAI interrupt: the error state changed; a STATE event (warning counts as active). @param n unused @param d the new state @param u unused @return true when a task of higher priority woke */
 static bool on_state(twai_node_handle_t n, const twai_state_change_event_data_t *d, void *u) {
     tpp_can_event e = {.kind = TPP_CAN_EV_STATE};
     BaseType_t woken = pdFALSE;

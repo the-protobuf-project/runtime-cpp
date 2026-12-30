@@ -100,6 +100,7 @@ static int32_t pass_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *le
     return b == NULL ? TPP_LINK_E_INVALID_ARGUMENT : b->cfg.inner.receive(b->cfg.inner.user, buf, cap, len);
 }
 
+/// Checks the configuration (rates at most 1000, data room for every slot) and starts with every slot free; TPP_LINK_E_INVALID_ARGUMENT or TPP_LINK_E_BUFFER_TOO_SMALL otherwise.
 int32_t tpp_host_bad_init(tpp_host_bad *b, const tpp_host_bad_config *cfg) {
     if (b == NULL || cfg == NULL || cfg->inner.send == NULL || cfg->inner.receive == NULL || cfg->direction > 1u ||
         cfg->slots == NULL || cfg->slot_count == 0u || cfg->data == NULL || cfg->unit_max == 0u) {
@@ -122,6 +123,7 @@ int32_t tpp_host_bad_init(tpp_host_bad *b, const tpp_host_bad_config *cfg) {
     return TPP_LINK_OK;
 }
 
+/// Fills out with the transport operations: the bad side on the configured direction, a plain pass on the other.
 int32_t tpp_host_bad_ops(tpp_host_bad *b, tpp_link_transport_ops *out) {
     if (b == NULL || out == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -137,6 +139,7 @@ int32_t tpp_host_bad_ops(tpp_host_bad *b, tpp_link_transport_ops *out) {
     return TPP_LINK_OK;
 }
 
+/// Moves the clock forward (never back) and, on the send side, sends what is due.
 int32_t tpp_host_bad_advance(tpp_host_bad *b, uint64_t now_ms) {
     if (b == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -147,6 +150,7 @@ int32_t tpp_host_bad_advance(tpp_host_bad *b, uint64_t now_ms) {
     return b->cfg.direction == TPP_HOST_BAD_SEND ? drain(b) : TPP_LINK_OK;
 }
 
+/// Copies the counters into out (nothing when either is null).
 void tpp_host_bad_stats(const tpp_host_bad *b, tpp_host_bad_counters *out) {
     if (b != NULL && out != NULL) {
         *out = b->counters;

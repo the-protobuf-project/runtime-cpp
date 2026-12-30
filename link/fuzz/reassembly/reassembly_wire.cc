@@ -39,6 +39,7 @@ bool GetVarint(const Bytes& in, std::size_t* pos, u32 max, u32* value) {
 
 }  // namespace
 
+/// The CRC-32 of bytes, going on from crc.
 u32 Crc32(const Bytes& bytes, u32 crc) {
   crc = ~crc;
   for (const std::uint8_t b : bytes) {
@@ -48,6 +49,7 @@ u32 Crc32(const Bytes& bytes, u32 crc) {
   return ~crc;
 }
 
+/// The COBS encoding of d.
 Bytes CobsEncode(const Bytes& d) {
   Bytes out;
   std::size_t i = 0;
@@ -70,6 +72,7 @@ Bytes CobsEncode(const Bytes& d) {
   return out;
 }
 
+/// Decodes the COBS frame f into content; false when it is not valid.
 bool CobsDecode(const Bytes& f, Bytes* content) {
   content->clear();
   for (std::size_t pos = 0; pos < f.size();) {
@@ -86,6 +89,7 @@ bool CobsDecode(const Bytes& f, Bytes* content) {
   return true;
 }
 
+/// Appends the varint of v to out; mode 1 and 2 write it with one and three more bytes (an overlong form).
 void PutVarint(Bytes* out, u32 v, int mode) {
   Bytes t;
   do {
@@ -98,21 +102,25 @@ void PutVarint(Bytes* out, u32 v, int mode) {
   out->insert(out->end(), t.begin(), t.end());
 }
 
+/// The length of the varint of v.
 u32 VarintLen(u32 v) {
   Bytes t;
   PutVarint(&t, v);
   return static_cast<u32>(t.size());
 }
 
+/// The byte at pos of a message, from its channel, ack and seq.
 std::uint8_t Pattern(unsigned channel, unsigned ack, unsigned seq, unsigned pos) {
   return U8(0x41u + seq * 37u + pos * 11u + channel * 5u + ack * 3u);
 }
 
+/// Prints what and the bytes when TPP_FUZZ_TRACE is set.
 void Trace(const char* what, const std::uint8_t* data, std::size_t size) {
   static const bool on = std::getenv("TPP_FUZZ_TRACE") != nullptr;
   if (on) std::fprintf(stderr, "%-8s %s\n", what, ToHex(data, size).c_str());
 }
 
+/// The DATA packet of s.
 Bytes BuildData(const DataSpec& s) {
   Bytes b = {U8(0x10u | s.frag | (s.ack << 1) | s.control_extra), U8((s.channel << 4) | (s.kind & 15u)), U8(s.seq)};
   const bool first = s.frag == 0 || s.offset == 0;
@@ -134,12 +142,14 @@ Bytes BuildData(const DataSpec& s) {
   return b;
 }
 
+/// An ACK packet: final, or progress with offset.
 Bytes BuildAck(unsigned channel, unsigned status, unsigned seq, bool progress, u32 offset, int varint_mode) {
   Bytes b = {U8(0x20u | (progress ? 1u : 0u)), U8((channel << 4) | (status & 15u)), U8(seq)};
   if (progress) PutVarint(&b, offset, varint_mode);
   return b;
 }
 
+/// A HELLO packet with these nonces and limits.
 Bytes BuildHello(bool echoed, u32 nonce, u32 echo, u32 max_message, unsigned frag_window, bool reliable) {
   Bytes b = {echoed ? std::uint8_t{1} : std::uint8_t{0}, 0x11};
   for (const u32 v : {nonce, echo}) b.insert(b.end(), {U8(v), U8(v >> 8), U8(v >> 16), U8(v >> 24)});
@@ -147,6 +157,7 @@ Bytes BuildHello(bool echoed, u32 nonce, u32 echo, u32 max_message, unsigned fra
   return b;
 }
 
+/// Parses a packet that the link sent into o; false when it breaks a rule.
 bool ParseOut(const Bytes& p, Out* o) {
   *o = Out();
   if (p.empty() || (p[0] & 0xC0u) != 0 || ((p[0] >> 4) & 3u) == 3u) return false;

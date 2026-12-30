@@ -15,7 +15,7 @@
 extern "C" {
 #endif
 
-/** Called by configASSERT: prints the place and ends the run as a failure. */
+/** Called by configASSERT: prints the place and ends the run as a failure. @param file the source file of the assert @param line its line */
 void tpp_test_assert_failed(const char *file, int line);
 
 #ifdef __cplusplus

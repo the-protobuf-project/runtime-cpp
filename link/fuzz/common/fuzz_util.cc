@@ -8,12 +8,14 @@
 
 namespace tpp_fuzz {
 
+/// Prints the failed invariant and aborts.
 void Fail(const char* expr, const char* file, int line) {
   std::fprintf(stderr, "INVARIANT FAILED: %s (%s:%d)\n", expr, file, line);
   std::fflush(stderr);
   std::abort();
 }
 
+/// The bytes of hex text; any other character ends a half-read byte and is skipped.
 Bytes FromHex(const char* text) {
   Bytes out;
   int high = -1;
@@ -34,6 +36,7 @@ Bytes FromHex(const char* text) {
   return out;
 }
 
+/// The size bytes at data as upper-case hex, with a space between bytes.
 std::string ToHex(const std::uint8_t* data, std::size_t size) {
   static const char kDigits[] = "0123456789ABCDEF";
   std::string out;

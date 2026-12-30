@@ -61,6 +61,7 @@ static int turn(uint64_t *next_ms) {
     return host_phase(&g_host, now);
 }
 
+/** Runs the host test against the starter device over UDP; 0 when every phase passed. */
 int main(int argc, char **argv) {
     uint32_t local = 0, remote = 0;
     uint64_t start, next_ms = 0;

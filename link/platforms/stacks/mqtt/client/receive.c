@@ -9,7 +9,7 @@
 #include "link/platforms/stacks/mqtt/client/state.h"
 #include "tpp/link/codes.h"
 
-/* Ends the connection after a fault: one DISCONNECT with the reason when asked, then the event. */
+/// Ends the connection after a fault: one DISCONNECT with the reason when asked, then the event. @param c the client @param reason the reason code of the LOST event (and of the DISCONNECT) @param say 1 to send a DISCONNECT when the connection is open @param ev receives the LOST event @return 1, an event
 static int32_t lost(tpp_mqtt_client *c, uint32_t reason, int say, tpp_mqtt_event *ev) {
     if (say && c->state == S_OPEN) {
         c->tx_len = (uint32_t)tpp_mqtt_enc_disconnect(c->tx, c->cap, reason);
@@ -23,14 +23,14 @@ static int32_t lost(tpp_mqtt_client *c, uint32_t reason, int say, tpp_mqtt_event
     return 1;
 }
 
-/** Drops the bytes of the packet that was read, keeping what came after it. */
+/** Drops the bytes of the packet that was read, keeping what came after it. @param c the client */
 static void drop(tpp_mqtt_client *c) {
     memmove(c->rx, c->rx + c->rx_used, c->rx_len - c->rx_used);
     c->rx_len -= c->rx_used;
     c->rx_used = 0u;
 }
 
-/* Reads every PINGRESP out of the way and the packet that came: its event, or a fault. 1 an event, 0 no whole packet. A loop: a buffer full of PINGRESP costs no stack. */
+/// Reads every PINGRESP out of the way and the packet that came: its event, or a fault. A loop: a buffer full of PINGRESP costs no stack. @param c the client @param ev receives the event @return 1 an event (a LOST for a fault), 0 no whole packet
 static int32_t packet(tpp_mqtt_client *c, tpp_mqtt_event *ev) {
     int32_t k;
     for (;;) {
@@ -59,28 +59,28 @@ static int32_t packet(tpp_mqtt_client *c, tpp_mqtt_event *ev) {
     return 1;
 }
 
-int32_t tpp_mqtt_client_next(void *u, tpp_mqtt_event *ev) {
-    tpp_mqtt_client *c = u;
+int32_t tpp_mqtt_client_next(void *user, tpp_mqtt_event *event) {
+    tpp_mqtt_client *c = user;
     if (c->state == S_CLOSED) return 0;
     if (c->rx_used > 0u) drop(c);
     if (c->state == S_CONNECTING) {
         const int r = tpp_mqtt_io_done(c->fd);
-        if (r < 0) return lost(c, 0u, 0, ev);
+        if (r < 0) return lost(c, 0u, 0, event);
         if (r == 0) return 0;
         c->state = S_OPEN;
         c->sent_ms = c->heard_ms = tpp_os_now_ms();
     }
-    if (tpp_mqtt_io_write(c) != TPP_LINK_OK) return lost(c, 0u, 0, ev);
+    if (tpp_mqtt_io_write(c) != TPP_LINK_OK) return lost(c, 0u, 0, event);
     for (;;) {
-        const int32_t p = packet(c, ev);
+        const int32_t p = packet(c, event);
         if (p != 0) return p;
         const uint32_t before = c->rx_len;
-        if (tpp_mqtt_io_read(c) != TPP_LINK_OK) return lost(c, 0u, 0, ev);
+        if (tpp_mqtt_io_read(c) != TPP_LINK_OK) return lost(c, 0u, 0, event);
         if (c->rx_len == before) break;
     }
     if (c->keep_alive_ms != 0u) {
         const uint64_t t = tpp_os_now_ms();
-        if (c->ping_ms != 0u && t - c->ping_ms >= c->keep_alive_ms) return lost(c, 0u, 0, ev); /* no PINGRESP */
+        if (c->ping_ms != 0u && t - c->ping_ms >= c->keep_alive_ms) return lost(c, 0u, 0, event); /* no PINGRESP */
         if (c->ping_ms == 0u && !tpp_mqtt_client_busy(c) && t - c->sent_ms >= c->keep_alive_ms / 2u && tpp_mqtt_client_start(c, tpp_mqtt_enc_pingreq(c->tx, c->cap)) == TPP_LINK_OK) c->ping_ms = t;
     }
     return 0;

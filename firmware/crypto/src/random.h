@@ -13,7 +13,8 @@
 extern "C" {
 #endif
 
-/** Fills out with len random bytes fit for a key and returns 0; or returns -1 when no such source is there now, and then nothing in out may be used. */
+/** Fills out with len random bytes fit for a key and returns 0; or returns -1 when no such source is there now, and then nothing in out may be used.
+ * @param out where the bytes go @param len how many @return 0 or -1 */
 int32_t tpp_fw_random(uint8_t *out, size_t len);
 
 #ifdef __cplusplus

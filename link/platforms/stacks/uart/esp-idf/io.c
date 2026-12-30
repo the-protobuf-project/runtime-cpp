@@ -16,7 +16,7 @@
 #include "board_config.h"
 #include "tpp/link/codes.h"
 
-#define MAX_BLOCK_MS 10000u /* the longest block of one wait, so that a wait for ever still reads the clock now and then */
+#define MAX_BLOCK_MS 10000u ///< the longest block of one wait, so that a wait for ever still reads the clock now and then
 
 int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len) {
     if (u == NULL || buf == NULL || cap == 0u || len == NULL) {
@@ -76,20 +76,20 @@ int32_t tpp_uart_write(tpp_uart *u, const uint8_t *data, uint32_t len, uint32_t 
     return TPP_LINK_OK;
 }
 
-/* The ticks that cover ms milliseconds, rounded up (as os.c does), at least 1, at most MAX_BLOCK_MS. */
+/** The ticks that cover ms milliseconds, rounded up (as os.c does), at least 1, at most MAX_BLOCK_MS. @param ms the milliseconds @return the ticks */
 static TickType_t ticks_for(uint64_t ms) {
     const uint64_t capped = ms > MAX_BLOCK_MS ? MAX_BLOCK_MS : ms;
     const TickType_t ticks = (TickType_t)((capped * configTICK_RATE_HZ + 999u) / 1000u);
     return ticks == 0u ? 1u : ticks;
 }
 
-/* The kind of the marker event that tpp_uart_wake posts: above every kind of the driver, so that it is none of theirs. */
+/** The kind of the marker event that tpp_uart_wake posts: above every kind of the driver, so that it is none of theirs. */
 #define WAKE_EVENT_TYPE UART_EVENT_MAX
 
-/* Sleep one block of at most rem_ms. A UART we installed sleeps on its driver's event queue, which the driver's interrupt feeds with an event for every
+/** Sleep one block of at most rem_ms. A UART we installed sleeps on its driver's event queue, which the driver's interrupt feeds with an event for every
    chunk of received bytes (and for a break, an overflow, a parity or framing error): the task wakes when bytes arrive and not before. An adopted UART
    has no queue of ours (the application owns the queue its install made), so it sleeps CONFIG_TPP_LINK_UART_POLL_MS at a time and looks, on the application's signal when it
-   gave one (tpp_uart_set_wake: a wake then ends the sleep at once, the return value 1). */
+   gave one (tpp_uart_set_wake: a wake then ends the sleep at once, the return value 1). @param s the state @param rem_ms the milliseconds left to wait @return 1 when the application's signal ended the sleep, else 0 */
 static int sleep_block(const tpp_esp_idf_state *s, uint64_t rem_ms) {
     if (s->events != NULL) {
         uart_event_t event;

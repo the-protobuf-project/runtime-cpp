@@ -37,7 +37,7 @@ void tpp_link_sec_refuse(tpp_link *l, uint32_t status) {
     }
 }
 
-/* The side does not start (the unit floor, a missing own key): it refuses and answers a SECURE message of its peer with the same status. */
+/** The side does not start (the unit floor, a missing own key): it refuses and answers a SECURE message of its peer with the same status. @param l the link @param status the final ACK status of the refusal */
 static void no_start(tpp_link *l, uint32_t status) {
     l->sec.flags = (uint16_t)(l->sec.flags | TPP_LINK_SECF_NO_START);
     l->sec.start_status = (uint8_t)status;

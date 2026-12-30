@@ -55,6 +55,7 @@ int OpenLink(std::uint32_t local, std::uint32_t remote) {
 
 }  // namespace
 
+/// Runs the C++ starter device over UDP between two local ports, for SECONDS or until a signal.
 int main(int argc, char* const* argv) {
   std::uint32_t local = 0, remote = 0, seconds = 0;
   (void)std::setvbuf(stdout, nullptr, _IOLBF, 0);

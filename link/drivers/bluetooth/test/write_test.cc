@@ -9,6 +9,7 @@ using bttest::Rig;
 using bttest::Unit;
 using btfake::Bytes;
 
+/// The tests of the writes of the central.
 class Write : public bttest::BtTest {};
 
 TEST_F(Write, AReceivedUnitNeverPassesADown) {

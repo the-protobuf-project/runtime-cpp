@@ -9,9 +9,10 @@ uint64_t u_now(const tpp_updates *u) { return u->cfg.clock->now_ms(u->cfg.clock-
 
 int u_active(const tpp_updates *u) { return u->have_rec && u->rec.state >= TPP_UPDATES_STATE_OFFERED && u->rec.state <= TPP_UPDATES_STATE_TRIAL; }
 
-typedef struct reader { const tpp_updates_store_ops *store; uint32_t log; } reader;
+/** What read_cell needs to read the cells of one log. */
+typedef struct reader { const tpp_updates_store_ops *store; /**< the store */ uint32_t log; /**< the log, a tpp_updates_log */ } reader;
 
-/** Reads cell index of the log that ctx names, for the record scan. */
+/** Reads cell index of the log that ctx names, for the record scan. @param ctx a reader @param index the index of the cell @param cell where the 96 bytes go @return the store's result */
 static int32_t read_cell(void *ctx, uint32_t index, uint8_t cell[96]) {
     const reader *r = (const reader *)ctx;
     return r->store->log_read(r->store->user, r->log, index, cell);
@@ -41,7 +42,7 @@ void u_new_attempt(tpp_updates *u, uint32_t attempt_id, uint32_t target_slot, co
     u->have_rec = 1u;
 }
 
-/* Appends the record to the journal and, for an end state when hist is set, to the history. */
+/** Appends the record to the journal and, for an end state when hist is set, to the history. @param u the core @param state the state @param reason the reason @param offset the offset @param flags the flags @param hist append an end state to the history too @return OK, or the store's error */
 static int32_t put(tpp_updates *u, uint32_t state, uint32_t reason, uint32_t offset, uint32_t flags, int hist) {
     tpp_updates_record r = u->rec;
     uint8_t cell[96];

@@ -17,9 +17,10 @@
 #include "link/platforms/stacks/mqtt/zephyr/mqtt_zephyr.h"
 #include "tpp/link/codes.h"
 
-#define PAYLOAD_MAX TPP_ZMQ_UNIT_MAX /* the unit size C of the driver is at most this */
+/// The largest payload that is read: the unit size C of the driver is at most this.
+#define PAYLOAD_MAX TPP_ZMQ_UNIT_MAX
 
-/* The callback of the library: turns an event of Zephyr into one of the port; at most one is kept, because mqtt_input reads one packet. */
+/// The callback of the library: turns an event of Zephyr into one of the port; at most one is kept, because mqtt_input reads one packet. @param c the client of the library @param e the event of the library
 static void on_event(struct mqtt_client *c, const struct mqtt_evt *e) {
     struct tpp_zmq *z = (struct tpp_zmq *)c->user_data;
     tpp_mqtt_event *o = &z->ev;
@@ -65,7 +66,7 @@ static void on_event(struct mqtt_client *c, const struct mqtt_evt *e) {
     }
 }
 
-/** Port connect: parses "a.b.c.d:port", sets up a client of Zephyr's MQTT library with the user, password, keep-alive and will of p, and starts the connection. */
+/** Port connect: parses "a.b.c.d:port", sets up a client of Zephyr's MQTT library with the user, password and keep-alive of p, and starts the connection. @param u the client @param p the fields of the CONNECT @return TPP_LINK_OK, INVALID_ARGUMENT or IO */
 static int32_t z_connect(void *u, const tpp_mqtt_params *p) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
     char host[16];
@@ -91,7 +92,7 @@ static int32_t z_connect(void *u, const tpp_mqtt_params *p) {
     return TPP_LINK_OK;
 }
 
-/** Port subscribe: one filter at QoS 1 with No Local and no retained messages. */
+/** Port subscribe: one filter at QoS 1 with No Local and no retained messages. @param u the client @param filter the topic filter @param len the bytes at filter @return TPP_LINK_OK or IO */
 static int32_t z_subscribe(void *u, const uint8_t *filter, uint32_t len) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
     const struct mqtt_topic t = {.topic = {filter, len}, .qos = MQTT_QOS_1_AT_LEAST_ONCE, .no_local = 1, .retain_as_published = 0, .retain_handling = MQTT_RH_2_DO_NOT_SEND};
@@ -99,7 +100,7 @@ static int32_t z_subscribe(void *u, const uint8_t *filter, uint32_t len) {
     return mqtt_subscribe(&z->client, &l) == 0 ? TPP_LINK_OK : TPP_LINK_E_IO;
 }
 
-/** Port publish: sends one QoS 1 message with the next message id (never 0), which goes to *id. */
+/** Port publish: sends one QoS 1 message with the next message id (never 0), which goes to *id. @param u the client @param topic the topic name @param tn the bytes at topic @param payload the payload @param pn the bytes at payload @param id receives the message id @return TPP_LINK_OK, WOULD_BLOCK or IO */
 static int32_t z_publish(void *u, const uint8_t *topic, uint32_t tn, const uint8_t *payload, uint32_t pn, uint32_t *id) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
     struct mqtt_publish_param p = {0};
@@ -111,7 +112,7 @@ static int32_t z_publish(void *u, const uint8_t *topic, uint32_t tn, const uint8
     return rc == 0 ? TPP_LINK_OK : rc == -EAGAIN || rc == -EWOULDBLOCK ? TPP_LINK_E_WOULD_BLOCK : TPP_LINK_E_IO;
 }
 
-/** Port acknowledge: sends the PUBACK of message id. */
+/** Port acknowledge: sends the PUBACK of message id. @param u the client @param id the message id @return TPP_LINK_OK, WOULD_BLOCK or IO */
 static int32_t z_ack(void *u, uint32_t id) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
     const struct mqtt_puback_param p = {.message_id = (uint16_t)id, .reason_code = 0};
@@ -119,7 +120,7 @@ static int32_t z_ack(void *u, uint32_t id) {
     return rc == 0 ? TPP_LINK_OK : rc == -EAGAIN || rc == -EWOULDBLOCK ? TPP_LINK_E_WOULD_BLOCK : TPP_LINK_E_IO;
 }
 
-/** Port next event: reads the socket without waiting, turns a broken or silent connection into a LOST event, and gives the event that on_event kept; 1 with *event filled, else 0. */
+/** Port next event: reads the socket without waiting, turns a broken or silent connection into a LOST event, and gives the event that on_event kept; 1 with *event filled, else 0. @param u the client @param event receives the event @return 1 or 0 */
 static int32_t z_next(void *u, tpp_mqtt_event *event) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
     if (!z->have_ev && z->client.transport.type == MQTT_TRANSPORT_NON_SECURE && z->fd.fd >= 0) {
@@ -138,7 +139,7 @@ static int32_t z_next(void *u, tpp_mqtt_event *event) {
     return 1;
 }
 
-/** Port wait: polls the socket until until_ms; without a connection it sleeps at most 20 ms, so the loop can try again. */
+/** Port wait: polls the socket until until_ms; without a connection it sleeps at most 20 ms, so the loop can try again. @param u the client @param until_ms the time to wake at, in z_now (UINT64_MAX: for ever) @return TPP_LINK_OK */
 static int32_t z_wait(void *u, uint64_t until_ms) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
     const int64_t left = (int64_t)until_ms - k_uptime_get();
@@ -148,10 +149,10 @@ static int32_t z_wait(void *u, uint64_t until_ms) {
     return TPP_LINK_OK;
 }
 
-/** Port wake: not supported. */
+/** Port wake: not supported. @param u the client (unused) @return TPP_LINK_E_UNSUPPORTED */
 static int32_t z_wake(void *u) { (void)u; return TPP_LINK_E_UNSUPPORTED; /* a k_poll_signal could be added; none is */ }
 
-/** Port disconnect: sends DISCONNECT with reason and forgets the socket. */
+/** Port disconnect: sends DISCONNECT with reason and forgets the socket. @param u the client @param reason the reason code of the DISCONNECT */
 static void z_disconnect(void *u, uint32_t reason) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
     const struct mqtt_disconnect_param p = {.reason_code = (enum mqtt_disconnect_reason_code)reason};
@@ -159,14 +160,14 @@ static void z_disconnect(void *u, uint32_t reason) {
     z->fd.fd = -1, z->have_ev = 0;
 }
 
-/** Port close: aborts the connection without a DISCONNECT. */
+/** Port close: aborts the connection without a DISCONNECT. @param u the client */
 static void z_close(void *u) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
     if (z->fd.fd >= 0) (void)mqtt_abort(&z->client);
     z->fd.fd = -1, z->have_ev = 0;
 }
 
-/** Port clock: milliseconds since the system started. */
+/** Port clock: milliseconds since the system started. @param u the client (unused) @return the milliseconds */
 static uint64_t z_now(void *u) { (void)u; return (uint64_t)k_uptime_get(); }
 
 void tpp_zmq_ops(struct tpp_zmq *z, tpp_mqtt_ops *ops) {

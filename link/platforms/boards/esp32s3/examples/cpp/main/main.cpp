@@ -48,6 +48,7 @@ void SerialTask(void*) {
 
 }  // namespace
 
+/// The entry point of ESP-IDF: starts the serial task and runs a UDP link.
 extern "C" void app_main(void) {
   tpp_board_entropy_enable();  // no radio here: the entropy source of the SAR ADC, so that the nonce of the board answers
   xTaskCreateStatic(SerialTask, "link-serial", kStackBytes, nullptr, 5, g_stack, &g_task);

@@ -15,6 +15,7 @@ constinit Storage<kLimits> g_device, g_app;
 
 }  // namespace
 
+/// The app streams numbers and the device answers their sum when the stream ends; 0 when it is right.
 int main() {
   memory::Wire<244> wire;
   Result<Connection> made_device = memory::Connect(g_device, wire.a(), kConfig);

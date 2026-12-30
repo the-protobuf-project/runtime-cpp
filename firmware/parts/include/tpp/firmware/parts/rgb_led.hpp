@@ -59,9 +59,9 @@ class RgbLed final : public Part {
   std::uint32_t pin() const { return pin_; }
 
  private:
-  /// The colour of the safe level.
+  /// The colour of the safe level. @return soft white, or dark
   constexpr Colour safe_colour() const { return safe_on_ ? kSoftWhite : kDark; }
-  /// Sends a colour.
+  /// Sends a colour. @param colour the colour @return the code of the chip
   int32_t send(Colour colour);
 
   std::uint32_t pin_;   ///< The data pin.

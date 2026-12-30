@@ -9,6 +9,7 @@
 #include "updates/tests/vec/vec.h"
 
 #define MAX_CELLS 32u
+/** The cells of a vector line, as a store to read them from. */
 typedef struct cells_ctx { uint8_t c[MAX_CELLS][96]; uint32_t n; } cells_ctx;
 
 /** Reads cell i of the cells of the vector. */
@@ -86,6 +87,7 @@ static int run_case(const vec_line *l, char *got) {
     return got[0] != '\0';
 }
 
+/** Runs the journal vectors of the file named on the command line and prints the counts; 0 when every case passes, 2 for a bad command line. */
 int main(int argc, char **argv) {
     static const char *const verbs[] = {"crc", "read", "effective", "newer", "newest"};
     unsigned cases[6] = {0}, passed[6] = {0}, failed = 0u;

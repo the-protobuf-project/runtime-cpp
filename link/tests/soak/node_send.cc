@@ -5,6 +5,7 @@
 
 namespace tpp_soak {
 
+/// Starts a message of kind on a channel with a payload of len bytes from the ledger's counter; the link's result code.
 std::int32_t Node::Send(std::uint32_t chan, Kind kind, std::uint32_t len, std::uint64_t now) {
   now_ = now;
   const std::uint32_t key = Key(s_.index, chan, kind == Kind::kBe);

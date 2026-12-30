@@ -15,6 +15,7 @@ static void bad(const char *where, const char *what) {
 /** True for a state the core can be in. */
 static int in_range(uint32_t state) { return state >= TPP_UPDATES_STATE_IDLE && state <= TPP_UPDATES_STATE_FAILED; }
 
+/** Checks the invariants that can be read from outside, counting each failure at the place named where. */
 void scen_invariants(scen *s, const char *where) {
     tpp_updates_status st = scen_status(s);
     tpp_updates_boot_info bi;

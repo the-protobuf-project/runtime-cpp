@@ -104,6 +104,7 @@ void CheckRoom(const Bytes& in) {
 
 }  // namespace
 
+/// Checks the head parsers of every kind, the varint and the room on in.
 void CheckHead(const Bytes& in) {
   const Bytes body(in.empty() ? in.end() : in.begin() + 1, in.end());
   for (u32 kind = 0; kind <= 4; ++kind) CheckKind(kind, body);
@@ -112,6 +113,7 @@ void CheckHead(const Bytes& in) {
   CheckRoom(in);
 }
 
+/// Checks one input with the parser, the head checks and the builders.
 void CheckPacket(const std::uint8_t* data, std::size_t size) {
   const Bytes in(data, data + size);  // a copy of exactly size bytes
   CheckParse(in);

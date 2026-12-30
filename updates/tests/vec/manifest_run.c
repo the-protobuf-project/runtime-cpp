@@ -10,7 +10,9 @@
 #include "updates/tests/vec/reason_names.h"
 #include "updates/tests/vec/vec.h"
 
+/** The facts of the device of a vector line, and the signature algorithms it takes. */
 typedef struct dev { tpp_updates_offer_facts f; uint32_t algs; } dev;
+/** The cases and passes of one verb, for the summary. */
 typedef struct stat_row { const char *verb; unsigned cases, passed; } stat_row;
 
 /* Sets one key of a "device" line; 0, or -1 for an unknown key or a bad value. */
@@ -115,6 +117,7 @@ static int run_verify(const vec_line *l, char *why) {
     return tpp_test_ed25519_verify(pub, msg, (uint32_t)ml, sig, (uint32_t)sl) == (strcmp(l->w[l->arrow + 1], "OK") == 0) ? 1 : (snprintf(why, 160, "verdict differs"), 0);
 }
 
+/** Runs the manifest vectors of the file named on the command line and prints the counts; 0 when every case passes, 2 for a bad command line. */
 int main(int argc, char **argv) {
     vec_file f;
     vec_line l;

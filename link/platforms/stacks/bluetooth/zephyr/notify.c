@@ -10,18 +10,19 @@
 
 #include "link/platforms/stacks/bluetooth/zephyr/state.h"
 
-static uint8_t g_unit[TPP_BT_PORT_MAX_UNIT]; /* the unit being sent: the host reads it until the PDU is built, within the handler */
-static uint32_t g_len;
-static uint32_t g_busy;  /* 1 from submit until the completion or the failure */
-static struct k_work g_work;
-static int g_work_ready;
+static uint8_t g_unit[TPP_BT_PORT_MAX_UNIT]; ///< the unit being sent: the host reads it until the PDU is built, within the handler
+static uint32_t g_len;                       ///< the bytes of g_unit
+static uint32_t g_busy;                      ///< 1 from submit until the completion or the failure
+static struct k_work g_work;                 ///< the work item that sends the notification on the system work queue
+static int g_work_ready;                     ///< g_work is initialised
 
 int32_t tpp_zbt_notified(int rc) {
     static const int32_t busy[] = {-ENOMEM, -EAGAIN, -ENOBUFS};
     return tpp_bt_notified(rc, busy, (uint32_t)ARRAY_SIZE(busy));
 }
 
-/* The host sent the notification to the controller (att_on_sent_cb, a thread; never called on an error): the report. */
+/** The host sent the notification to the controller (att_on_sent_cb, a thread; never called on an error): posts NOTIFIED. @param conn unused
+ * @param user_data the state of the port */
 static void sent(struct bt_conn *conn, void *user_data) {
     (void)conn;
     tpp_zbt_state *s = (tpp_zbt_state *)user_data;
@@ -30,7 +31,7 @@ static void sent(struct bt_conn *conn, void *user_data) {
     }
 }
 
-/* The system work queue: build and queue the PDU; a refusal is reported here, as the host calls back only on success. */
+/** The handler of g_work, on the system work queue: builds and queues the PDU; a refusal is reported here, as the host calls back only on success. @param work unused */
 static void handler(struct k_work *work) {
     (void)work;
     tpp_zbt_state *s = tpp_zbt_current();

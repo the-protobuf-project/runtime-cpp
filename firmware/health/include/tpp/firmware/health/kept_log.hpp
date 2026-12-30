@@ -49,7 +49,7 @@ class KeptLog {
   std::uint32_t slots() const { return slots_; }
 
  private:
-  /// Writes a line into its slot, with its number and check value.
+  /// Writes a line into its slot, with its number and check value. @param entry the line
   void put(const LogEntry& entry);
   RetainedLine found_lines_[kLines];  ///< The lines that boot() found, oldest first.
   char texts_[kLines][kTextSize]{};   ///< Their texts, with an end mark.

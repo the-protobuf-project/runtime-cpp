@@ -26,13 +26,13 @@ enum {
 
 /** The fields of one event that a site knows; a field it does not name is 0. The code is the argument of the macro; the time, the nonces and the number are the core's. */
 typedef struct tpp_link_tr_args {
-    uint32_t side, channel, kind, id, call_id, seq, ackreq, status, size, aux, ptype, pflags;
+    /** @{ */ uint32_t side, channel, kind, id, call_id, seq, ackreq, status, size, aux, ptype, pflags;  /**< the fields of the same names of tpp_link_trace */ /** @} */
 } tpp_link_tr_args;
 
-/** Builds the event of code from a and calls the hook when it is set and the group of the event is in the mask; the number counts only the events that pass. */
+/** Builds the event of code from a and calls the hook when it is set and the group of the event is in the mask; the number counts only the events that pass. @param l the link @param code the TPP_LINK_TR_* code @param a the fields the site knows */
 void tpp_link_trace_emit(tpp_link *l, uint32_t code, const tpp_link_tr_args *a);
 
-/** With on 1, keeps the nonces of the session so that the events of its loss carry them (session_lose renews them before the completions run); with 0 forgets them. */
+/** With on 1, keeps the nonces of the session so that the events of its loss carry them (session_lose renews them before the completions run); with 0 forgets them. @param l the link @param on 1 to keep, 0 to forget */
 void tpp_link_trace_keep(tpp_link *l, uint32_t on);
 
 /** Remembers the size and the control byte of the unit that is being received, for the PKT_DROP of a counter that counts its drop. */

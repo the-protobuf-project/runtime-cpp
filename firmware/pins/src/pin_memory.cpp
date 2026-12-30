@@ -10,32 +10,32 @@ namespace tpp::fw {
 namespace {
 constexpr std::uint32_t kPinsSeed = 0x54505001u;  ///< "TPP" and the layout number 1, the start of the check value: a change of the struct changes it.
 
-/// Where the note is in the retained memory of the chip; null when it has no room for it.
+/// Where the note is in the retained memory of the chip; null when it has no room for it. @return the place, or null
 unsigned char* Place() {
   void* block = nullptr;
   std::uint32_t size = 0;
   if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kPinsOffset + sizeof(RetainedPins)) return nullptr;
   return static_cast<unsigned char*>(block) + kPinsOffset;
 }
-/// FNV-1a over the words before the check value, from the seed.
+/// FNV-1a over the words before the check value, from the seed. @param note the note @return the check value
 std::uint32_t Check(const RetainedPins& note) {
   std::uint32_t h = (2166136261u ^ kPinsSeed) * 16777619u;
   const auto* p = reinterpret_cast<const unsigned char*>(&note);
   for (std::size_t i = 0; i < offsetof(RetainedPins, check); ++i) h = (h ^ p[i]) * 16777619u;
   return h;
 }
-/// The note at where, or an empty one when it is damaged.
+/// The note at where, or an empty one when it is damaged. @param where the place of the note @return the note
 RetainedPins Load(const unsigned char* where) {
   RetainedPins note;
   std::memcpy(&note, where, sizeof note);
   return note.check == Check(note) ? note : RetainedPins{};
 }
-/// Writes the note to where with its check value.
+/// Writes the note to where with its check value. @param where the place of the note @param note the note; its check value is set
 void Store(unsigned char* where, RetainedPins& note) {
   note.check = Check(note);
   std::memcpy(where, &note, sizeof note);
 }
-/// True when wiring has a line for pin.
+/// True when wiring has a line for pin. @param wiring the wiring @param pin the pin @return true when it has
 bool Wired(std::span<const Wire> wiring, std::uint32_t pin) {
   for (const Wire& w : wiring) {
     if (w.pin == pin) return true;

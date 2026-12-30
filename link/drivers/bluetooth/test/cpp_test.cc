@@ -21,6 +21,7 @@ std::int32_t Code(Status s) { return s.value(); }
 /// The number of a Status code, to compare with a C code.
 std::int32_t Code(Status::Code c) { return static_cast<std::int32_t>(c); }
 
+/// The tests of the C++ factory bluetooth::Connect over the fake stack.
 class Cpp : public bttest::BtTest {};
 
 TEST_F(Cpp, ConnectReturnsAConnectionThatOpensAfterTheSubscriptionAndClosingStopsTheStack) {

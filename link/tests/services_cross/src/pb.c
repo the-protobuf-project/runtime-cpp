@@ -64,6 +64,7 @@ static void store_scalar(const pb_field *f, uint8_t *p, uint64_t v) {
     memcpy(p, &x32, sizeof x32);
 }
 
+/// Encodes msg by the table m into out; TPP_LINK_OK, or an error when cap is too small or a nested message too long.
 int32_t pb_encode(const pb_msg *m, const void *msg, uint8_t *out, uint32_t cap, uint32_t *len) { /* NOLINT(misc-no-recursion): as deep as the tables of messages nest */
     uint32_t at = 0u;
     for (uint32_t i = 0u; i < m->count; i++) {
@@ -95,6 +96,7 @@ static const pb_field *find(const pb_msg *m, uint64_t number, int is_message) {
     return NULL;
 }
 
+/// Decodes len bytes into msg by the table m, skipping unknown fields; TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT for bytes that are not a message.
 int32_t pb_decode(const pb_msg *m, const uint8_t *in, uint32_t len, void *msg) { /* NOLINT(misc-no-recursion): as deep as the tables of messages nest */
     uint32_t at = 0u;
     while (at < len) {

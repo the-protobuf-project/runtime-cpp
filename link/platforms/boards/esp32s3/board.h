@@ -33,6 +33,7 @@ extern "C" {
  * Four fresh bytes of esp_random, never 0; any task. user is not used. Returns 0, "no value now", when no source of entropy can be seen (see the
  * top of this file; a build with CONFIG_ESP_BRINGUP_BYPASS_RANDOM_SETTING always, because esp_random then gives a fixed pattern), or when the
  * generator gives zero eight times in a row: the first step of a conn then answers IO and asks again, so start the radio and step again.
+ * @param user not used @return four random bytes, or 0 when there is no value now
  */
 uint32_t tpp_board_nonce(void *user);
 
@@ -48,8 +49,10 @@ void tpp_board_entropy_disable(void);
 
 /** A UART of a board: its number, its pins (-1: not used) and the baud rate. */
 typedef struct tpp_board_uart {
-    int32_t index, tx, rx; /* the UART number of ESP-IDF (UART_NUM_n), and the GPIO of transmit and receive */
-    uint32_t baud;         /* bits per second */
+    int32_t index; ///< the UART number of ESP-IDF (UART_NUM_n)
+    int32_t tx;    ///< the GPIO of transmit; -1: not used
+    int32_t rx;    ///< the GPIO of receive; -1: not used
+    uint32_t baud; ///< bits per second
 } tpp_board_uart;
 
 /** The UARTs of the board that Kconfig lists (TPP_LINK_UART0, 1 and 2: UART1 only by default); the array has one unused entry after them. */

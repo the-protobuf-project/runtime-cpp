@@ -17,12 +17,12 @@
 #include "tpp/link/core/events/trace.h"
 #include "tpp/link/security/sec.h"
 
-/* True when a session exists: ESTABLISHED or OPEN. */
+/** True when a session exists: ESTABLISHED or OPEN. @param l the link @return 1 in ESTABLISHED or OPEN, else 0 */
 static int has_session(const tpp_link *l) {
     return l->session.state == TPP_LINK_STATE_ESTABLISHED || l->session.state == TPP_LINK_STATE_OPEN;
 }
 
-/* Clears flag bits of flags2. */
+/** Clears flag bits of flags2. @param l the link @param bits the TPP_LINK_SF2_* bits to clear */
 static void clear2(tpp_link *l, uint32_t bits) {
     l->session.flags2 = (uint8_t)(l->session.flags2 & ~bits);
 }
@@ -50,7 +50,7 @@ void tpp_link_hello_enter(tpp_link *l) {
     s->hello_timer = tpp_link_now(l); /* due: the first HELLO of the attempt is the timer's own */
 }
 
-/* Forgets everything of a session: agreement, peer sizes, flags. The nonces stay (a queued CLOSE still needs them). */
+/** Forgets everything of a session: agreement, peer sizes, flags. The nonces stay (a queued CLOSE still needs them). @param l the link */
 static void forget(tpp_link *l) {
     tpp_link_session *s = &l->session;
     s->flags = (uint8_t)(s->flags & TPP_LINK_SF_IN_CALLBACK);

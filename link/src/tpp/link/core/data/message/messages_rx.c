@@ -36,7 +36,7 @@ int32_t tpp_link_msg_admit(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head
     return TPP_LINK_OK;
 }
 
-/* The Reserved callee entry of call_id (the one step 8 took); NOT_FOUND when there is none. */
+/// The Reserved callee entry of call_id (the one step 8 took); NOT_FOUND when there is none. @param l the link @param call_id the id of the call @return the index of the entry, or NOT_FOUND
 static int32_t reserved_entry(const tpp_link *l, uint32_t call_id) {
     uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
@@ -48,7 +48,7 @@ static int32_t reserved_entry(const tpp_link *l, uint32_t call_id) {
     return TPP_LINK_E_NOT_FOUND;
 }
 
-/* A PUBLISH goes to on_message; its result is the final ACK status (spec.md section 7.3). */
+/// A PUBLISH goes to on_message; its result is the final ACK status (spec.md section 7.3). @param l the link @param m the PUBLISH @param status receives the final ACK status @return TPP_LINK_OK
 static int32_t deliver_publish(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *status) {
     tpp_link_message msg;
     int32_t result = TPP_LINK_E_NO_HANDLER;

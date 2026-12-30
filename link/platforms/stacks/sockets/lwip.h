@@ -87,6 +87,7 @@ extern "C" {
 /**
  * Waits until fd can be read, or has an error to report, or timeout_ms milliseconds passed (below 0: for ever; 0: do not wait). Returns 1 when
  * the descriptor is ready, 0 when the time came, -1 when the call failed (the error in tpp_sock_errno()). Needs LWIP_SOCKET_POLL, which is on by default.
+ * @param fd the socket @param timeout_ms the milliseconds to wait (below 0: for ever; 0: do not wait) @return 1, 0 or -1 as above
  */
 static inline int tpp_sock_poll(int fd, int timeout_ms) {
     struct pollfd p;
@@ -100,6 +101,7 @@ static inline int tpp_sock_poll(int fd, int timeout_ms) {
 /**
  * True (1) when fd can be written, or has an error to report; 0 when not yet; -1 when the call failed. It never waits. On a TCP socket whose non-blocking connect was
  * started it says that the attempt is over: SO_ERROR then tells how. (getpeername does not: lwIP names the peer while the connection is still opening.)
+ * @param fd the socket @return 1, 0 or -1 as above
  */
 static inline int tpp_sock_poll_out(int fd) {
     struct pollfd p;
@@ -120,6 +122,7 @@ static inline int tpp_sock_poll_out(int fd) {
  * call that waits on a socket and a signal together (no select of a socket and an eventfd was tried), so with a signal the wait is made of slices of TPP_LWIP_WAKE_SLICE_MS:
  * the signal is looked at before each, so a wake that came before is met at once and a wake that comes during a slice ends the wait up to one slice late. Without a signal it
  * is one poll for the whole time. Returns 1 when the socket is ready or the signal was woken (it is then taken out), 0 when the time came, -1 on a failure (errno).
+ * @param fd the socket @param wake the signal of the task, or NULL @param timeout_ms the milliseconds to wait (below 0: for ever) @return 1, 0 or -1 as above
  */
 static inline int tpp_sock_poll_wake(int fd, tpp_os_signal *wake, int timeout_ms) {
     if (wake == NULL) {

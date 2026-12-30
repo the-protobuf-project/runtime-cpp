@@ -8,7 +8,7 @@
 #include "tpp/firmware/app/app_c.hpp"
 
 namespace {
-/// True when the handle was filled.
+/// True when the handle was filled. @param f the handle @return true when it has its functions and its field
 bool Good(const tpp_fw_remembered* f) { return f != nullptr && f->ops != nullptr && f->field != nullptr; }
 }  // namespace
 

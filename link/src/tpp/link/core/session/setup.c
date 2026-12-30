@@ -55,14 +55,14 @@ void tpp_link_names_pick(const tpp_link *l, uint32_t *k, uint32_t *digest) {
     }
 }
 
-/* Writes one TLV header and returns the offset after it. */
+/** Writes one TLV header and returns the offset after it. @param out the payload buffer @param at the offset of the header @param type the TLV type @param length the value length @return the offset after the header */
 static uint32_t tlv(uint8_t *out, uint32_t at, uint32_t type, uint32_t length) {
     out[at] = (uint8_t)type;
     out[at + 1u] = (uint8_t)length;
     return at + 2u;
 }
 
-/* Writes v as 4 little-endian bytes at out[at]. */
+/** Writes v as 4 little-endian bytes at out[at]. @param out the payload buffer @param at the offset @param v the value */
 static void put32(uint8_t *out, uint32_t at, uint32_t v) {
     uint32_t i;
     for (i = 0u; i < 4u; i++) {
@@ -151,7 +151,7 @@ int32_t tpp_link_setup_acked(tpp_link *l, uint32_t status) {
     return TPP_LINK_OK;
 }
 
-/* The first id of list a that list b also holds (the codec of the direction from a's side to b's side); -1 when there is none. */
+/** The first id of list a that list b also holds (the codec of the direction from a's side to b's side); -1 when there is none. @param a the first list @param alen the bytes at a @param b the second list @param blen the bytes at b @return the codec id, or -1 */
 static int16_t first_common(const uint8_t *a, uint32_t alen, const uint8_t *b, uint32_t blen) {
     uint32_t i, j;
     for (i = 0u; i < alen; i++) {

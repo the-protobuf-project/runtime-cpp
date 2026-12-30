@@ -92,6 +92,7 @@ std::string canon(std::string s) {
 
 }  // namespace
 
+/// Runs every can_ line of the vector file and compares the result; 1 when one failed, 2 when the file cannot be read.
 int main(int argc, char * const*argv) {
     std::ifstream in(argc == 2 ? argv[1] : "");
     if (!in) {

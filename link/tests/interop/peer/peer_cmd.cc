@@ -8,10 +8,13 @@
 
 namespace tpp_interop {
 
+/// A peer whose link writes its lines into the answer, with fault applied to what it writes.
 Peer::Peer(Fault fault) : link_(&Peer::Collect, this) { link_.fault = fault; }
 
+/// Adds line, and a newline, to the answer of the peer behind ctx.
 void Peer::Collect(void* ctx, const std::string& line) { static_cast<Peer*>(ctx)->out_ += line + "\n"; }
 
+/// Runs one command line. @return the lines it wrote, then "rc N" and "ok"; or "err WHY" for a bad line or a command before init
 std::string Peer::Handle(const std::string& line) {
   out_.clear();
   const Parsed p = ParseCommand(line, false);
@@ -22,6 +25,7 @@ std::string Peer::Handle(const std::string& line) {
   return out_ + "rc " + std::to_string(rc) + "\nok\n";
 }
 
+/// Runs command c with its numbers n and bytes b on the link, writing what poll, deadline and counters show. @return the status of the link call, TPP_LINK_OK for one without
 std::int32_t Peer::Run(const std::string& c, const std::vector<std::uint64_t>& n, const std::vector<std::uint8_t>& b) {
   const auto u = [&n](std::size_t i) { return static_cast<std::uint32_t>(n[i]); };
   if (c == "init") return link_.Init(SetupOf(n));

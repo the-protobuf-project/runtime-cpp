@@ -4,6 +4,7 @@
 #include "link/tests/vectors/harness/driver.h"
 #include "link/tests/vectors/harness/frame_real.h"
 
+/// Runs the vector files of the command line against the real frame code; the result of RunMain.
 int main(int argc, char* const* argv) {
   return linkvec::RunMain(argc, argv, linkvec::RealFrame());
 }

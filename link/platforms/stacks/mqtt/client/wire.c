@@ -64,7 +64,7 @@ int32_t tpp_mqtt_rd_str(tpp_mqtt_rd *r, const uint8_t **s, uint32_t *n) {
     return *s == NULL ? TPP_MQTT_E_MALFORMED : 0;
 }
 
-/* How a property is written: 0 unknown, 1 byte, 2 two bytes, 4 four bytes, 5 variable byte integer, 6 string or binary data, 7 pair of strings. */
+/// How a property is written. @param id the property identifier @return 0 unknown, 1 byte, 2 two bytes, 4 four bytes, 5 variable byte integer, 6 string or binary data, 7 pair of strings
 static uint32_t kind_of(uint32_t id) {
     switch (id) {
     case 0x01: case 0x17: case 0x19: case 0x24: case 0x25: case 0x28: case 0x29: case 0x2A: return 1u;
@@ -77,7 +77,7 @@ static uint32_t kind_of(uint32_t id) {
     }
 }
 
-/* Reads the value of a property of a kind: the number in *v for the kinds 1 to 5 (0 for the others). */
+/// Reads the value of a property of a kind: the number in *v for the kinds 1 to 5 (0 for the others). @param b the cursor over the properties @param kind the kind, as kind_of gives it @param v receives the number @return 0, or MALFORMED when the value does not fit
 static int32_t value_of(tpp_mqtt_rd *b, uint32_t kind, uint32_t *v) {
     const uint8_t *p;
     const uint8_t *s;

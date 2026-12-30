@@ -28,10 +28,11 @@
 /** The private and the public half of X25519, as PSA names them. */
 #define X25519_PAIR PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_MONTGOMERY)
 
-/** What Link is told for a result of PSA. */
+/** What Link is told for a result of PSA. @param st the result of PSA @return TPP_LINK_CRYPTO_OK on PSA_SUCCESS, else TPP_LINK_CRYPTO_E_FAIL */
 static int32_t said(psa_status_t st) { return st == PSA_SUCCESS ? TPP_LINK_CRYPTO_OK : TPP_LINK_CRYPTO_E_FAIL; }
 
-/** Gives PSA a key for one use. */
+/** Gives PSA a key for one use. @param type the type of the key @param usage what the key may do @param alg the one algorithm of the key @param key the bytes of the key
+ * @param len how many bytes key has @param id where the id of the key is put @return the result of psa_import_key */
 static psa_status_t take(psa_key_type_t type, psa_key_usage_t usage, psa_algorithm_t alg, const uint8_t *key, size_t len, mbedtls_svc_key_id_t *id) {
   psa_key_attributes_t a = PSA_KEY_ATTRIBUTES_INIT;
   psa_set_key_type(&a, type);
@@ -40,7 +41,8 @@ static psa_status_t take(psa_key_type_t type, psa_key_usage_t usage, psa_algorit
   return psa_import_key(&a, key, len, id);
 }
 
-/** tpp_link_crypto.keypair: the private key from the chip's or the computer's generator, or E_FAIL when nothing feeds it. */
+/** tpp_link_crypto.keypair: the private key from the chip's or the computer's generator, or E_FAIL when nothing feeds it. @param user not used
+ * @param priv where the private key is put; wiped on an error @param pub where the public key is put @return TPP_LINK_CRYPTO_OK or TPP_LINK_CRYPTO_E_FAIL */
 static int32_t p_keypair(void *user, uint8_t priv[32], uint8_t pub[32]) {
   mbedtls_svc_key_id_t id = MBEDTLS_SVC_KEY_ID_INIT;
   size_t n = 0;
@@ -60,7 +62,8 @@ static int32_t p_keypair(void *user, uint8_t priv[32], uint8_t pub[32]) {
   return TPP_LINK_CRYPTO_E_FAIL;
 }
 
-/** tpp_link_crypto.dh. PSA refuses a public value of low order by itself: E_REJECTED. */
+/** tpp_link_crypto.dh. PSA refuses a public value of low order by itself: E_REJECTED. @param user not used @param priv our private key @param pub the other side's public key
+ * @param out where the shared secret is put @return TPP_LINK_CRYPTO_OK, TPP_LINK_CRYPTO_E_REJECTED or TPP_LINK_CRYPTO_E_FAIL */
 static int32_t p_dh(void *user, const uint8_t priv[32], const uint8_t pub[32], uint8_t out[32]) {
   mbedtls_svc_key_id_t id = MBEDTLS_SVC_KEY_ID_INIT;
   size_t n = 0;
@@ -77,7 +80,8 @@ static int32_t p_dh(void *user, const uint8_t priv[32], const uint8_t pub[32], u
   return st == PSA_SUCCESS && n == 32u ? TPP_LINK_CRYPTO_OK : TPP_LINK_CRYPTO_E_FAIL;
 }
 
-/** tpp_link_crypto.hash. PSA reads both parts before it writes out, so out may be one of them. */
+/** tpp_link_crypto.hash. PSA reads both parts before it writes out, so out may be one of them. @param user not used @param a the first part
+ * @param a_len how many bytes a has @param b the second part @param b_len how many bytes b has @param out where the SHA-256 of a and then b is put @return TPP_LINK_CRYPTO_OK or TPP_LINK_CRYPTO_E_FAIL */
 static int32_t p_hash(void *user, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len, uint8_t out[32]) {
   psa_hash_operation_t op = PSA_HASH_OPERATION_INIT;
   size_t n = 0;
@@ -96,7 +100,9 @@ static int32_t p_hash(void *user, const uint8_t *a, uint32_t a_len, const uint8_
   return said(st);
 }
 
-/** tpp_link_crypto.hmac. PSA has no empty key; HMAC fills a key up with zeros (RFC 2104), so the empty key and one zero byte are the same key. */
+/** tpp_link_crypto.hmac. PSA has no empty key; HMAC fills a key up with zeros (RFC 2104), so the empty key and one zero byte are the same key.
+ * @param user not used @param key the key @param key_len how many bytes key has @param a the first part @param a_len how many bytes a has @param b the second part
+ * @param b_len how many bytes b has @param out where the HMAC-SHA-256 of a and then b is put @return TPP_LINK_CRYPTO_OK or TPP_LINK_CRYPTO_E_FAIL */
 static int32_t p_hmac(void *user, const uint8_t *key, uint32_t key_len, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len, uint8_t out[32]) {
   static const uint8_t zero = 0u;
   mbedtls_svc_key_id_t id = MBEDTLS_SVC_KEY_ID_INIT;
@@ -122,7 +128,9 @@ static int32_t p_hmac(void *user, const uint8_t *key, uint32_t key_len, const ui
   return said(st);
 }
 
-/** tpp_link_crypto.seal: PSA writes the ciphertext and then the tag, which is Link's layout. */
+/** tpp_link_crypto.seal: PSA writes the ciphertext and then the tag, which is Link's layout. @param user not used @param key the key @param nonce the nonce
+ * @param ad the associated data @param ad_len how many bytes ad has @param in the plaintext @param len how many bytes in has @param out where len + 16 bytes go
+ * @return TPP_LINK_CRYPTO_OK or TPP_LINK_CRYPTO_E_FAIL */
 static int32_t p_seal(void *user, const uint8_t key[32], const uint8_t nonce[12], const uint8_t *ad, uint32_t ad_len, const uint8_t *in, uint32_t len, uint8_t *out) {
   mbedtls_svc_key_id_t id = MBEDTLS_SVC_KEY_ID_INIT;
   size_t n = 0;
@@ -135,7 +143,9 @@ static int32_t p_seal(void *user, const uint8_t key[32], const uint8_t nonce[12]
   return st == PSA_SUCCESS && n == (size_t)len + 16u ? TPP_LINK_CRYPTO_OK : TPP_LINK_CRYPTO_E_FAIL;
 }
 
-/** tpp_link_crypto.open. */
+/** tpp_link_crypto.open. @param user not used @param key the key @param nonce the nonce @param ad the associated data @param ad_len how many bytes ad has
+ * @param in the ciphertext and then its 16-byte tag @param len how many bytes of plaintext in holds @param out where the len bytes of plaintext go
+ * @return TPP_LINK_CRYPTO_OK, TPP_LINK_CRYPTO_E_AUTH when the tag is wrong, or TPP_LINK_CRYPTO_E_FAIL */
 static int32_t p_open(void *user, const uint8_t key[32], const uint8_t nonce[12], const uint8_t *ad, uint32_t ad_len, const uint8_t *in, uint32_t len, uint8_t *out) {
   mbedtls_svc_key_id_t id = MBEDTLS_SVC_KEY_ID_INIT;
   size_t n = 0;
@@ -152,13 +162,14 @@ static int32_t p_open(void *user, const uint8_t key[32], const uint8_t nonce[12]
   return st == PSA_SUCCESS && n == len ? TPP_LINK_CRYPTO_OK : TPP_LINK_CRYPTO_E_FAIL;
 }
 
-/** tpp_link_crypto.equal: the library's constant-time comparison. */
+/** tpp_link_crypto.equal: the library's constant-time comparison. @param user not used @param a the one side @param b the other side
+ * @param len how many bytes are compared @return 1 when they are the same, else 0 */
 static int32_t p_equal(void *user, const uint8_t *a, const uint8_t *b, uint32_t len) {
   (void)user;
   return mbedtls_ct_memcmp(a, b, len) == 0 ? 1 : 0;
 }
 
-/** tpp_link_crypto.wipe. */
+/** tpp_link_crypto.wipe. @param user not used @param p what is wiped @param len how many bytes */
 static void p_wipe(void *user, void *p, uint32_t len) {
   (void)user;
   mbedtls_platform_zeroize(p, len);

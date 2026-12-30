@@ -6,8 +6,8 @@
 
 #include "link/platforms/stacks/bluetooth/btstack/state.h"
 
-#define UUID16_GAP 0x1800u
-#define UUID16_DEVICE_NAME 0x2a00u
+#define UUID16_GAP 0x1800u          ///< the 16-bit UUID of the GAP service
+#define UUID16_DEVICE_NAME 0x2a00u  ///< the 16-bit UUID of the characteristic of the device name
 
 _Static_assert(TPP_BTSTACK_S_UNKNOWN_CONNECTION == ERROR_CODE_UNKNOWN_CONNECTION_IDENTIFIER && TPP_BTSTACK_S_MEMORY_CAPACITY == ERROR_CODE_MEMORY_CAPACITY_EXCEEDED &&
                TPP_BTSTACK_S_COMMAND_DISALLOWED == ERROR_CODE_COMMAND_DISALLOWED && TPP_BTSTACK_S_CONTROLLER_BUSY == ERROR_CODE_CONTROLLER_BUSY,

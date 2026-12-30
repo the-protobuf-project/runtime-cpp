@@ -9,10 +9,10 @@
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_host_pty) <= TPP_LINK_CONN_SLOT_BYTES, "the state of the serial driver fits the slot of a conn");
 
-/* The defaults: what NULL options mean. */
+/** The defaults: what NULL options mean. */
 static const tpp_link_serial_options kDefaults = {sizeof(tpp_link_serial_options), TPP_LINK_ABI_VERSION, 0u, 0u, NULL, NULL, NULL};
 
-/* The options to use: the given ones or the defaults; ABI_MISMATCH for a struct below the size of the release before wake_signal (a smaller one is taken, with no signal). */
+/** The options to use: the given ones or the defaults; ABI_MISMATCH for a struct below the size of the release before wake_signal (a smaller one is taken, with no signal). @param given the caller's options, or NULL @param out receives the options to use @return TPP_LINK_OK, or ABI_MISMATCH */
 static int32_t options_of(const tpp_link_serial_options *given, const tpp_link_serial_options **out) {
     *out = given != NULL ? given : &kDefaults;
     if ((*out)->struct_size < TPP_LINK_SERIAL_OPTIONS_SIZE_1_2) {
@@ -24,37 +24,37 @@ static int32_t options_of(const tpp_link_serial_options *given, const tpp_link_s
     return TPP_LINK_OK;
 }
 
-/* The signal of the options: NULL when the struct given ends before wake_signal (callers of the release before ABI 1.3). */
+/** The signal of the options: NULL when the struct given ends before wake_signal (callers of the release before ABI 1.3). @param o the options @return the signal, or NULL */
 static tpp_os_signal *wake_of(const tpp_link_serial_options *o) {
     return o->struct_size >= sizeof *o ? o->wake_signal : NULL;
 }
 
-/* The unit size and the facts that a serial line states; UNSUPPORTED for a unit size outside 20..65535. */
+/** The unit size and the facts that a serial line states; UNSUPPORTED for a unit size outside 20..65535. @param o the options @param mtu receives the unit size @param flags receives the facts @return TPP_LINK_OK, or UNSUPPORTED */
 static int32_t facts(const tpp_link_serial_options *o, uint32_t *mtu, uint32_t *flags) {
     *mtu = o->mtu == 0u ? TPP_HOST_PTY_DEFAULT_MTU : o->mtu;
     *flags = TPP_LINK_T_ORDERED;
     return (*mtu < 20u || *mtu > 65535u) ? TPP_LINK_E_UNSUPPORTED : TPP_LINK_OK;
 }
 
-/* Close the descriptor in the slot (the close of a conn that owns it). */
+/** Close the descriptor in the slot (the close of a conn that owns it). @param state the conn's slot */
 static void close_slot(void *state) {
     tpp_host_pty_close((tpp_host_pty *)state);
 }
 
-/* The wait hook: the UART in the slot is waited on until bytes may be readable or the time comes. */
+/** The wait hook: the UART in the slot is waited on until bytes may be readable or the time comes. @param state the conn's slot @param until_ms the latest time to return, in ms @return as tpp_host_pty_wait */
 static int32_t wait_slot(void *state, uint64_t until_ms) {
     return tpp_host_pty_wait((tpp_host_pty *)state, until_ms);
 }
 
-/* The wake hook: the UART in the slot is woken (UNSUPPORTED when it has no signal or queue). */
+/** The wake hook: the UART in the slot is woken (UNSUPPORTED when it has no signal or queue). @param state the conn's slot @return TPP_LINK_OK, or UNSUPPORTED */
 static int32_t wake_slot(void *state) {
     return tpp_host_pty_wake((tpp_host_pty *)state);
 }
 
-/* The hooks of this driver: a wait and a wake, no events (a line is up at the first step). */
+/** The hooks of this driver: a wait and a wake, no events (a line is up at the first step). */
 static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot, wake_slot};
 
-/* Open the device in p; the operating system's refusal is IO, with its errno in *os_error. */
+/** Open the device in p; the operating system's refusal is IO, with its errno in *os_error. @param p the port @param cfg its config @param path the device's path @param os_error receives the errno, or NULL @return TPP_LINK_OK, IO, or another error code of the port */
 static int32_t open_device(tpp_host_pty *p, const tpp_host_pty_config *cfg, const char *path, int *os_error) {
     int32_t rc = tpp_host_pty_open_device(p, cfg, path);
     if (rc == TPP_LINK_E_BAD_STATE) {
@@ -98,7 +98,7 @@ int32_t tpp_link_serial_attach(tpp_link_conn *conn, const char *path, int fd, co
     return rc;
 }
 
-/* Both factories: begin, attach, finish. */
+/** Both factories: begin, attach, finish. @param conn the conn to make @param path the device to open, or NULL to use fd @param fd the open descriptor, when path is NULL @param options the options, or NULL @param config the link's config @param memory the caller memory @param memory_len its bytes @return TPP_LINK_OK, or an error code */
 static int32_t make(tpp_link_conn *conn, const char *path, int fd, const tpp_link_serial_options *options, const tpp_link_config *config, void *memory,
                     uint32_t memory_len) {
     const tpp_link_serial_options *o = NULL;

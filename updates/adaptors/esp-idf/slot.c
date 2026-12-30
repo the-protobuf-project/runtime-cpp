@@ -10,13 +10,13 @@
 #include "esp_map.h"
 #include "tpp_updates_esp.h"
 
-/** Aborts the OTA write that is open, if any. */
+/** Aborts the OTA write that is open, if any. @param e the adaptor */
 static void drop(tpp_updates_esp *e) {
     if (e->open) (void)esp_ota_abort(e->handle);
     e->open = 0u;
 }
 
-/** Slot info: the size and erase size of the target partition, writes of 16 bytes, its OTA number, and that a write can be resumed. */
+/** Slot info: the size and erase size of the target partition, writes of 16 bytes, its OTA number, and that a write can be resumed. @param u the adaptor (a tpp_updates_esp) @param o the info to fill @return OK */
 static int32_t s_info(void *u, tpp_updates_slot_info *o) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     o->capacity = e->target->size, o->erase_size = e->target->erase_size, o->write_unit = 16u;
@@ -25,7 +25,7 @@ static int32_t s_info(void *u, tpp_updates_slot_info *o) {
     return TPP_UPDATES_OK;
 }
 
-/** Slot begin: starts an OTA write of size bytes, or resumes one at resume_at; aborts a write that was open. */
+/** Slot begin: starts an OTA write of size bytes, or resumes one at resume_at; aborts a write that was open. @param u the adaptor (a tpp_updates_esp) @param size the size of the image @param resume_at where to resume, 0 to start @return OK, INVALID_ARGUMENT, or the result of the call */
 static int32_t s_begin(void *u, uint32_t size, uint32_t resume_at) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     esp_err_t err;
@@ -37,7 +37,7 @@ static int32_t s_begin(void *u, uint32_t size, uint32_t resume_at) {
     return TPP_UPDATES_OK;
 }
 
-/** Slot write: appends len bytes at offset, which must be where the last write ended. */
+/** Slot write: appends len bytes at offset, which must be where the last write ended. @param u the adaptor (a tpp_updates_esp) @param offset the offset @param data the bytes @param len how many @return OK, INVALID_ARGUMENT, or the result of the call */
 static int32_t s_write(void *u, uint32_t offset, const uint8_t *data, uint32_t len) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     esp_err_t err;
@@ -48,14 +48,14 @@ static int32_t s_write(void *u, uint32_t offset, const uint8_t *data, uint32_t l
     return TPP_UPDATES_OK;
 }
 
-/** Slot sync: the bytes that are surely in the flash, up to a multiple of 16 (esp_ota holds the rest for flash encryption). */
+/** Slot sync: the bytes that are surely in the flash, up to a multiple of 16 (esp_ota holds the rest for flash encryption). @param u the adaptor (a tpp_updates_esp) @param durable the bytes @return OK */
 static int32_t s_sync(void *u, uint32_t *durable) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     *durable = e->written & ~15u; /* up to 15 bytes may be held for the encryption of the flash (partial_bytes in esp_ota_ops.c) */
     return TPP_UPDATES_OK;
 }
 
-/** Slot tag: the first four bytes of the partition's SHA-256, or 0 when it has none. */
+/** Slot tag: the first four bytes of the partition's SHA-256, or 0 when it has none. @param u the adaptor (a tpp_updates_esp) @param tag the tag @return OK */
 static int32_t s_tag(void *u, uint32_t *tag) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     uint8_t sha[32];
@@ -65,13 +65,13 @@ static int32_t s_tag(void *u, uint32_t *tag) {
     return TPP_UPDATES_OK;
 }
 
-/** Slot read: len bytes of the partition at offset; Corrupt when the flash cannot be read. */
+/** Slot read: len bytes of the partition at offset; Corrupt when the flash cannot be read. @param u the adaptor (a tpp_updates_esp) @param offset the offset @param out where the bytes go @param len how many @return OK, or CORRUPT */
 static int32_t s_read(void *u, uint32_t offset, uint8_t *out, uint32_t len) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     return esp_partition_read(e->target, offset, out, len) == ESP_OK ? TPP_UPDATES_OK : TPP_UPDATES_E_CORRUPT;
 }
 
-/** Slot finish: ends the OTA write, which writes the held bytes and verifies the image (and its signature when secure boot is on). */
+/** Slot finish: ends the OTA write, which writes the held bytes and verifies the image (and its signature when secure boot is on). @param u the adaptor (a tpp_updates_esp) @return OK, BAD_STATE when no write is open, or the result of esp_ota_end */
 static int32_t s_finish(void *u) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     esp_err_t err;
@@ -81,7 +81,7 @@ static int32_t s_finish(void *u) {
     return tpp_updates_esp_map(err);
 }
 
-/** Slot erase: aborts an open write and erases the whole partition. */
+/** Slot erase: aborts an open write and erases the whole partition. @param u the adaptor (a tpp_updates_esp) @return OK, or the result of the call as a result of the core */
 static int32_t s_erase(void *u) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     drop(e);

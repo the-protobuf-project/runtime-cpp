@@ -91,7 +91,7 @@ uint64_t tpp_link_now_ms(const tpp_link *l) {
     return ((uint64_t)l->session.now_hi << 32) | l->session.now_lo; /* the time that tpp_link_api_enter recorded for the entry point in progress */
 }
 
-/** Copies the first min(caller size, library size) bytes of the filled struct and stamps the bytes written as its struct_size. */
+/** Copies the first min(caller size, library size) bytes of the filled struct and stamps the bytes written as its struct_size. @param out the caller's struct @param caller_size the caller's struct_size @param filled the struct the library filled @param lib_size the library's sizeof */
 static void publish_out(void *out, uint32_t caller_size, void *filled, uint32_t lib_size) {
     uint32_t n = caller_size < lib_size ? caller_size : lib_size;
     uint32_t *head = (uint32_t *)filled;

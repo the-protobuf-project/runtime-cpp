@@ -6,13 +6,13 @@
 
 #include "svc.h"
 
-/* Ends the call with a status and no payload; the open call is forgotten. */
+/** Ends the call with a status and no payload; the open call is forgotten. @param s the glue @param cx the call @param status its status @param now_ms the clock */
 static void end_call(tpp_updates_service *s, const updates_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     (void)updates_link_reply_upload_image(cx, status, NULL, now_ms);
     s->up_call = s->up_attempt = s->up_end = 0u;
 }
 
-/** UploadImage starts: FailedPrecondition while another upload is open; otherwise this call becomes the upload. */
+/** UploadImage starts: FailedPrecondition while another upload is open; otherwise this call becomes the upload. @param user the glue @param cx the call @param now_ms the clock @return TPP_LINK_OK */
 static int32_t on_start(void *user, const updates_link_call_ctx *cx, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     if (s->up_call != 0u && s->up_call != cx->call_id) { /* a call is open: the one that is not the call of this id */
@@ -27,7 +27,7 @@ static int32_t on_start(void *user, const updates_link_call_ctx *cx, uint64_t no
     return TPP_LINK_OK;
 }
 
-/* The first item: the upload opens in the core. A refusal of the precheck is an answer, not a fault (service.md section 4). */
+/** The first item: the upload opens in the core. A refusal of the precheck is an answer, not a fault (service.md section 4). @param s the glue @param cx the call @param attempt the attempt the item names @param now_ms the clock @return 1 when the upload is open, 0 when the call was answered */
 static int open_upload(tpp_updates_service *s, const updates_link_call_ctx *cx, uint32_t attempt, uint64_t now_ms) {
     tpp_updates_v1_UploadImageResponse rep;
     tpp_updates_reply rp;
@@ -49,7 +49,7 @@ static int open_upload(tpp_updates_service *s, const updates_link_call_ctx *cx, 
     return 1;
 }
 
-/** UploadImage item: the first opens the attempt; each one's bytes go to the core, and the credit the core gives back goes to the host. */
+/** UploadImage item: the first opens the attempt; each one's bytes go to the core, and the credit the core gives back goes to the host. @param user the glue @param cx the call @param it the item @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY when the core has no room */
 static int32_t on_item(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_UploadImageRequest *it, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     const uint32_t before = tpp_updates_credit(s->core);
@@ -77,7 +77,7 @@ static int32_t on_item(void *user, const updates_link_call_ctx *cx, const tpp_up
     return TPP_LINK_OK;
 }
 
-/** UploadImage end: the reply waits until the last write is done (svc_upload_poll). */
+/** UploadImage end: the reply waits until the last write is done (svc_upload_poll). @param user the glue @param cx the call @param now_ms the clock @return TPP_LINK_OK */
 static int32_t on_end(void *user, const updates_link_call_ctx *cx, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     (void)now_ms;
@@ -86,7 +86,7 @@ static int32_t on_end(void *user, const updates_link_call_ctx *cx, uint64_t now_
     return TPP_LINK_OK;
 }
 
-/* The call ended without the glue (cancelled, deadline, session lost): the staged chunks are still written, a new call may open. */
+/** The call ended without the glue (cancelled, deadline, session lost): the staged chunks are still written, a new call may open. @param user the glue @param cx the call @param status its status @param now_ms the clock */
 static void on_ended(void *user, const updates_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     (void)status, (void)now_ms;
@@ -116,6 +116,7 @@ int32_t svc_upload_poll(tpp_updates_service *s, uint64_t now_ms) {
     return any;
 }
 
+/** The steps of UploadImage that the glue serves. */
 static const updates_link_upload_image_steps g_upload_steps = {.start = on_start, .item = on_item, .end = on_end, .ended = on_ended};
 
 int32_t svc_streams_serve_upload(tpp_updates_service *s) { return updates_link_serve_upload_image(&s->svc, &g_upload_steps, s); }

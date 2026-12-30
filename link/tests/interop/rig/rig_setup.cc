@@ -12,6 +12,7 @@ namespace {
 constexpr std::uint32_t kBadSlots = 256;
 }  // namespace
 
+/// Sends a unit of the side behind user to the other peer as an rx command. @return TPP_LINK_OK
 std::int32_t Rig::Deliver(void* user, const std::uint8_t* unit, std::uint32_t len) {
   const Side* me = static_cast<Side*>(user);
   Reply r;
@@ -20,11 +21,13 @@ std::int32_t Rig::Deliver(void* user, const std::uint8_t* unit, std::uint32_t le
   return TPP_LINK_OK;
 }
 
+/// Receives nothing: the rig delivers units with rx commands. @return TPP_LINK_OK with len 0
 std::int32_t Rig::NoReceive(void*, std::uint8_t*, std::uint32_t, std::uint32_t* len) {
   *len = 0;
   return TPP_LINK_OK;
 }
 
+/// Starts both peers, their bad links, inits them and brings them up. @return false when one step fails (the ledger says why)
 bool Rig::Setup() {
   const tpp_soak::Profile& p = *o_.profile;
   for (int s = 0; s < 2; ++s) {
@@ -82,6 +85,7 @@ bool Rig::Setup() {
   return true;
 }
 
+/// Adds the retransmits, refused_busy and drop_no_slot counters of peer s to its side.
 void Rig::Collect(int s) {
   Reply r;
   if (!Cmd(s, "counters", &r) || r.answer.size() != 11U || r.answer[0] != "counters") return;
@@ -94,6 +98,7 @@ void Rig::Collect(int s) {
   side_[s].no_slot += static_cast<std::uint32_t>(v[2]);
 }
 
+/// Restarts each peer whose restart is due at now, keeping its counters and dropping the units it owed or held.
 void Rig::Reboots(std::uint64_t now) {
   now_ = now;
   while (next_restart_ < restarts_.size() && restarts_[next_restart_].t <= now && !dead_) {
@@ -108,6 +113,7 @@ void Rig::Reboots(std::uint64_t now) {
   }
 }
 
+/// Adds the counters, sessions and losses of both sides to rep and stops the peers.
 void Rig::Finish(tpp_soak::Report* rep) {
   for (int s = 0; s < 2; ++s) {
     if (!dead_) Collect(s);

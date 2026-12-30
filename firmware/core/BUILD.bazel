@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The core module of firmware: the runner: its one wait, the alarms, the hold times, the listener of a library service, and what it asks of the claim (`claim_gate`)."""
+
+load("//firmware:firmware.bzl", "tpp_fw_module")
+
+tpp_fw_module(name = "core")

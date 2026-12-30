@@ -13,8 +13,8 @@
 
 #if TPP_LINK_STREAM
 
-/* Canonical COBS (section 4.4) from in to out, forward byte by byte, so that out may start below in as long as it never catches up
- * with it; the unit buffer's slack (one code byte per 254 and two more) keeps it behind. tpp_link_cobs_encode needs separate buffers. */
+/** Canonical COBS (section 4.4) from in to out, forward byte by byte, so that out may start below in as long as it never catches up
+ * with it; the unit buffer's slack (one code byte per 254 and two more) keeps it behind. tpp_link_cobs_encode needs separate buffers. @param in the content @param len the bytes at in @param out receives the frame @return the encoded size */
 static uint32_t cobs_forward(const uint8_t *in, uint32_t len, uint8_t *out) {
     uint32_t i = 0u;
     uint32_t o = 0u;

@@ -11,7 +11,7 @@
 #include "tpp/link/core/mem.h"
 #include "tpp/link/core/data/stream/strm.h"
 
-/* Bytes of a varint of v (v up to 2^21 - 1). */
+/// Bytes of a varint of v (v up to 2^21 - 1). @param v the value @return 1, 2 or 3
 static uint32_t vlen(uint32_t v) {
     return v < 0x80u ? 1u : (v < 0x4000u ? 2u : 3u);
 }

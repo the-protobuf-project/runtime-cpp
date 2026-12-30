@@ -86,6 +86,7 @@ void CheckStream(const std::uint8_t* d, std::size_t n) {
 
 }  // namespace
 
+/// Checks one input: the first byte picks the broker packet, the client packet, the varint or the stream check.
 void CheckMqtt(const std::uint8_t* data, std::size_t size) {
   if (size == 0) return;
   switch (data[0] % 4) {

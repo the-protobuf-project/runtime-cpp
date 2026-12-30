@@ -18,6 +18,7 @@ static void on_record(void *user, uint32_t what, uint32_t value) {
   o->value = value;
 }
 
+/* Takes the records and starts the alarm that turns the LED over every period_ms; its id goes to *id. The result of the runner. */
 int32_t owner_start(owner *o, uint64_t period_ms, uint32_t *id) {
   int32_t rc = tpp_fw_runner_on_record(o->runner, on_record, o);
   return rc != TPP_LINK_OK ? rc : tpp_fw_runner_every(o->runner, period_ms, on_alarm, o, id);

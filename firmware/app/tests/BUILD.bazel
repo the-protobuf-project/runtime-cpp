@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the app module of firmware, as tests/CMakeLists.txt lists them."""
+
+load("//firmware:firmware.bzl", "tpp_fw_tests")
+
+tpp_fw_tests(
+    extra = {
+        "app_c_test": ["app_c_owner.c"],
+        "app_c_parts_test": ["app_c_parts_owner.c"],
+        "app_c_settings_test": ["app_c_settings_owner.c"],
+        "remembered_test": ["app_c_remembered_owner.c"],
+        "claim_remembered_test": ["app_c_remembered_owner.c"],
+    },
+    names = [
+        "app_c_test",
+        "app_c_parts_test",
+        "app_c_settings_test",
+        "remembered_test",
+        "claim_remembered_test",
+        "number_test",
+        "server_test",
+        "server_rig_test",
+    ],
+)

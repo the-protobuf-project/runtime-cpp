@@ -6,6 +6,7 @@
 
 namespace tpp_interop {
 
+/// The crypto of the host test provider.
 const tpp_link_crypto* ProviderCrypto() { return tpp_test_crypto(); }
 
 }  // namespace tpp_interop

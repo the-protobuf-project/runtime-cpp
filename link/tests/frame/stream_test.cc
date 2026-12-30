@@ -15,6 +15,7 @@ using tpp_test::Guarded;
 using tpp_test::Hex;
 using tpp_test::Rng;
 
+/// What one push gave: the result, and the frame when it is FRAME.
 struct Event {
   std::uint32_t result;
   Bytes frame;  // for FRAME: the bytes in the buffer

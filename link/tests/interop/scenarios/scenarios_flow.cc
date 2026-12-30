@@ -72,6 +72,7 @@ void SlowRequest(Script& s) { Slowly(s, Slow{s.caller, s.callee, true, "item", "
 void SlowReply(Script& s) { Slowly(s, Slow{s.callee, s.caller, false, "ritem", "ritem", "caller"}); }
 }  // namespace
 
+/// Adds the scenarios of a slow consumer of request and of reply items.
 void AddFlowScenarios(std::vector<Scenario>* out) {
   out->push_back({"slow-consumer-request", kWindow, kWindow, false, &SlowRequest});
   out->push_back({"slow-consumer-reply", kWindow, kWindow, false, &SlowReply});

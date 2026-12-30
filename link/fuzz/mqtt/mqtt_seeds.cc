@@ -21,6 +21,7 @@ void Add(Seeds* s, const char* name, std::uint8_t check, const Bytes& out, std::
 
 }  // namespace
 
+/// The seed inputs: valid broker and client packets, varints and a stream, each with its name.
 Seeds MqttSeeds() {
   Seeds s;
   Bytes o(600);

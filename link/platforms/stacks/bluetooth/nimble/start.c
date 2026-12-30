@@ -24,7 +24,7 @@ void tpp_nimble_on_sync(void) {
     }
 }
 
-/** The task that runs NimBLE's host until nimble_port_stop. */
+/** The task that runs NimBLE's host until nimble_port_stop. @param param unused */
 static void host_task(void *param) {
     (void)param;
     nimble_port_run();  /* returns when nimble_port_stop is called */
@@ -50,7 +50,8 @@ void tpp_nimble_teardown(tpp_nimble_state *s) {
     (void)tpp_nimble_adopt(NULL);
 }
 
-/* The host, the service, the listener and the preferred MTU; before the host task exists. The stack's code, 0 for success. */
+/** Sets up the host, the service, the listener and the preferred MTU; before the host task exists. The stack's code, 0 for success. @param s the state of the port
+ * @return 0, or the stack's code */
 static int prepare(tpp_nimble_state *s) {
     ble_svc_gap_init();
     ble_svc_gatt_init();
@@ -72,7 +73,8 @@ static int prepare(tpp_nimble_state *s) {
     return rc;
 }
 
-/** Tears the port down after a failed start, keeps NimBLE's error code in s->error, and returns Io. */
+/** Tears the port down after a failed start, keeps NimBLE's error code in s->error, and returns Io. @param s the state of the port @param rc NimBLE's error code
+ * @return TPP_LINK_E_IO */
 static int32_t fail(tpp_nimble_state *s, int rc) {
     const int32_t error = rc;
     tpp_nimble_teardown(s);

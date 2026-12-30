@@ -7,7 +7,7 @@
 namespace tpp::fw {
 namespace d = device;
 namespace {
-/// True when the request, or a step of its batch, changes something.
+/// True when the request, or a step of its batch, changes something. @param in the request @return true when it writes
 bool Changes(const DeviceService::Request& in) {
   if (in.which_command != tpp_firmware_v1_ExecuteCommandRequest_batch_tag) return d::Writes(in.which_command);
   for (std::uint32_t i = 0; i < in.command.batch.steps_count; ++i) {
@@ -15,7 +15,7 @@ bool Changes(const DeviceService::Request& in) {
   }
   return false;
 }
-/// supported: one flag for each command, from the rows.
+/// supported: one flag for each command, from the rows. @param c the flags @param able what the board and the program can do
 void Flags(tpp_firmware_v1_SupportedCommands& c, const DeviceService::Able& able) {
   c.describe = d::Served(tpp_firmware_v1_SupportedCommands_describe_tag);
   c.supported = d::Served(tpp_firmware_v1_SupportedCommands_supported_tag);
@@ -42,7 +42,7 @@ void Flags(tpp_firmware_v1_SupportedCommands& c, const DeviceService::Able& able
   c.settings_reset = c.settings_reset && able.settings;
 }
 
-/// True for a command that only tells what the device is and how it is doing.
+/// True for a command that only tells what the device is and how it is doing. @param tag the number of the command @return true for describe, supported, health and log_read
 bool Tells(std::uint32_t tag) {
   return tag == tpp_firmware_v1_ExecuteCommandRequest_describe_tag || tag == tpp_firmware_v1_ExecuteCommandRequest_supported_tag ||
          tag == tpp_firmware_v1_ExecuteCommandRequest_health_tag || tag == tpp_firmware_v1_ExecuteCommandRequest_log_read_tag;

@@ -21,29 +21,29 @@ extern "C" {
 struct tpp_link_co_cb;
 
 #if TPP_LINK_TRACE
-/** START of a PUBLISH, ITEM or RITEM that chtx_queue accepted (the REQUEST has its own in caller_start, the REPLY has none). */
+/** START of a PUBLISH, ITEM or RITEM that chtx_queue accepted (the REQUEST has its own in caller_start, the REPLY has none). @param l the link @param r the message accepted */
 void tpp_link_trace_queued(tpp_link *l, const tpp_link_tx_req *r);
-/** START of an END, GRANT or RGRANT that a call entry put in flight (a CANCEL has none). */
+/** START of an END, GRANT or RGRANT that a call entry put in flight (a CANCEL has none). @param l the link @param channel the channel @param kind the kind of the message @param call_index the index of the call entry */
 void tpp_link_trace_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t call_index);
-/** FIRST_OUT, or RETX when the packet is taken again, for the packet of m (n payload bytes) that channel ch takes now; call it before the bookkeeping of the taken packet. */
+/** FIRST_OUT, or RETX when the packet is taken again, for the packet of m (n payload bytes) that channel ch takes now; call it before the bookkeeping of the taken packet. @param l the link @param ch the channel @param c its state @param m the message @param n the payload bytes of the packet */
 void tpp_link_trace_taken(tpp_link *l, uint32_t ch, const tpp_link_channel *c, const tpp_link_chtx_msg *m, uint32_t n);
-/** FIRST_OUT of a best-effort message (n payload bytes in this packet of slot s) and, with its last packet, DONE. */
+/** FIRST_OUT of a best-effort message (n payload bytes in this packet of slot s) and, with its last packet, DONE. @param l the link @param ch the channel @param s the transmit slot @param m the message @param n the payload bytes of the packet */
 void tpp_link_trace_be(tpp_link *l, uint32_t ch, const tpp_link_tx_slot *s, const tpp_link_chtx_msg *m, uint32_t n);
-/** ACKED for the final ACK or BUSY that matches the message that channel c has in flight. */
+/** ACKED for the final ACK or BUSY that matches the message that channel c has in flight. @param l the link @param c the channel @param ack the ACK packet */
 void tpp_link_trace_acked(tpp_link *l, const tpp_link_channel *c, const tpp_link_pkt *ack);
-/** IN for a whole message m that arrived and was admitted, before it is delivered. */
+/** IN for a whole message m that arrived and was admitted, before it is delivered. @param l the link @param m the message */
 void tpp_link_trace_in(tpp_link *l, const tpp_link_rx_msg *m);
-/** DONE of an acknowledged publish or of an item, END or grant that ended with its final ACK d. */
+/** DONE of an acknowledged publish or of an item, END or grant that ended with its final ACK d. @param l the link @param d the end of the message */
 void tpp_link_trace_done(tpp_link *l, const tpp_link_tx_done *d);
-/** DONE of a publish that failed with the session (kind PUBLISH, status UNAVAILABLE). */
+/** DONE of a publish that failed with the session (kind PUBLISH, status UNAVAILABLE). @param l the link @param s the transmit slot of the publish */
 void tpp_link_trace_lost(tpp_link *l, const tpp_link_tx_slot *s);
-/** DONE of the call call_id that this end serves (status of spec.md section 7.5). */
+/** DONE of the call call_id that this end serves (status of spec.md section 7.5). @param l the link @param channel the channel of the call @param call_id the id of the call @param status the status of the call */
 void tpp_link_trace_served(tpp_link *l, uint32_t channel, uint32_t call_id, uint32_t status);
-/** DONE of each call that this end serves when its table is cleared by a session loss. */
+/** DONE of each call that this end serves when its table is cleared by a session loss. @param l the link @param e the entry of the served call */
 void tpp_link_trace_loss(tpp_link *l, const tpp_link_call_in *e);
-/** DONE of an issued call whose completion cb is about to run with status. */
+/** DONE of an issued call whose completion cb is about to run with status. @param l the link @param cb the completion of the call @param status the status it runs with */
 void tpp_link_trace_called(tpp_link *l, const struct tpp_link_co_cb *cb, uint32_t status);
-/** HANDLER_BEGIN or HANDLER_END (result: what the handler returned) around the handler of a message of kind. */
+/** HANDLER_BEGIN or HANDLER_END (result: what the handler returned) around the handler of a message of kind. @param l the link @param code HANDLER_BEGIN or HANDLER_END @param channel the channel @param kind the kind of the message @param id the method or topic id @param call_id the id of the call @param result what the handler returned */
 void tpp_link_trace_handler(tpp_link *l, uint32_t code, uint32_t channel, uint32_t kind, uint32_t id, uint32_t call_id, int32_t result);
 /** On: the call of the function of trace_msg.c. */
 #define TPP_LINK_TR_QUEUED(l, r) tpp_link_trace_queued((l), (r))

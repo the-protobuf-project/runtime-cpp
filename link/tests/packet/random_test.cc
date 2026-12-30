@@ -15,6 +15,7 @@ std::uint32_t RandomUpTo(Rng* rng, std::uint32_t max) {  // 0..max, short values
   return (rng->Next() >> (31 - rng->Below(32))) % (max + 1);
 }
 
+/// A built packet with what went into it: the payload, the message head when it has one, and the parsed packet.
 struct Built {
   Bytes packet, payload;
   bool has_head = false;

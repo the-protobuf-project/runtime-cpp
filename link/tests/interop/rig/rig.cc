@@ -10,6 +10,7 @@
 
 namespace tpp_interop {
 
+/// The reboots of a run from seed: one every 1.5 to 6 s after start_ms, of a random side, before last_ms.
 std::vector<Restart> MakeRestarts(std::uint64_t seed, std::uint64_t start_ms, std::uint64_t last_ms) {
   tpp_soak::Rng r(seed ^ 0xBE0075ULL);
   std::vector<Restart> v;
@@ -21,12 +22,14 @@ std::vector<Restart> MakeRestarts(std::uint64_t seed, std::uint64_t start_ms, st
   }
 }
 
+/// A lockstep rig for the options o that sends items, with the reboots of the seed when o asks for them.
 Rig::Rig(const RunOptions& o, const std::vector<tpp_soak::Item>& items)
     : ledger(o.seed), sink(ledger), feed(items, -1), o_(o), now_(kStart), unit_(UnitSize(o)) {
   if (o.restarts) restarts_ = MakeRestarts(o.seed, kStart, feed.EndTime());
 }
 
 // NOLINTBEGIN(misc-no-recursion): a reply may bring the next request; the calls that a peer may have open bound the depth.
+/// Sends a command to side s at the current time and handles its events; false when the peer failed.
 bool Rig::Cmd(int s, const std::string& line, Reply* r) {
   Side& me = side_[s];
   me.dirty = true;
@@ -40,6 +43,7 @@ bool Rig::Cmd(int s, const std::string& line, Reply* r) {
   return true;
 }
 
+/// Gives the event lines of r from side s to the sink, and replies to each request served (or owes the reply); a LOST voids what was owed.
 void Rig::Dispatch(int s, const Reply& r) {
   std::vector<Owed> fresh;
   for (const std::vector<std::string>& w : r.events) {
@@ -57,6 +61,7 @@ void Rig::Dispatch(int s, const Reply& r) {
   }
 }
 
+/// Replies to the owed call o with the payload of the soak. @return false only when the peer would block, so the reply stays owed
 bool Rig::TryReply(int s, const Owed& o) {
   const std::uint32_t n = tpp_soak::ReplyLen(o_.seed, o.key, o.counter);
   std::uint8_t buf[tpp_soak::kMaxMessage];
@@ -67,6 +72,7 @@ bool Rig::TryReply(int s, const Owed& o) {
 }
 // NOLINTEND(misc-no-recursion)
 
+/// Starts the item on its side, a call or a publish with its payload, and notes it in the ledger; the link's result code (WOULD_BLOCK when the peer failed).
 std::int32_t Rig::Send(const tpp_soak::Item& it) {
   const int s = static_cast<int>(it.node);
   const bool call = it.kind == tpp_soak::Kind::kCall;
@@ -87,6 +93,7 @@ std::int32_t Rig::Send(const tpp_soak::Item& it) {
   return r.rc;
 }
 
+/// Moves the units of side s through its bad link until it has none or the link would block, then reads its next deadline.
 void Rig::Pump(int s) {
   Side& me = side_[s];
   while (!dead_) {
@@ -106,6 +113,7 @@ void Rig::Pump(int s) {
   me.dirty = false;
 }
 
+/// Runs side s at now: its bad link, the replies it owes, its timers when due, and its units.
 void Rig::Step(int s) {
   Side& me = side_[s];
   (void)tpp_host_bad_advance(&me.bad, now_);
@@ -124,6 +132,7 @@ void Rig::Step(int s) {
   if (me.dirty || !me.held.empty()) Pump(s);
 }
 
+/// Runs the instant now until nothing more happens: the feed, then both sides. @return false when it did not settle in 200000 rounds
 bool Rig::Settle(std::uint64_t now) {
   now_ = now;
   for (int round = 0; round < 200000; ++round) {
@@ -136,6 +145,7 @@ bool Rig::Settle(std::uint64_t now) {
   return false;
 }
 
+/// The next time anything is due after now: the feed, the deadlines, the bad links or a reboot.
 std::uint64_t Rig::Next(std::uint64_t now) const {
   std::uint64_t n = feed.NextTime();
   for (const Side& s : side_) {

@@ -26,6 +26,7 @@ std::string Name(std::uint32_t key) {
 }
 }  // namespace
 
+/// Records a failure (printf form); the first one is kept with the time.
 void Ledger::Fail(const char* fmt, ...) {  // NOLINT(cert-dcl50-cpp): printf's own form, which the compiler checks
   char b[300];
   va_list ap;
@@ -35,6 +36,7 @@ void Ledger::Fail(const char* fmt, ...) {  // NOLINT(cert-dcl50-cpp): printf's o
   if (fails_++ == 0U) first_ = "t=" + std::to_string(now_ms) + " ms: " + b;
 }
 
+/// Records a message the sender is about to start; a message with a result to wait for counts as pending.
 void Ledger::Begin(std::uint32_t key, Kind kind, std::uint32_t len) {
   Msg m;
   m.len = len;
@@ -43,11 +45,13 @@ void Ledger::Begin(std::uint32_t key, Kind kind, std::uint32_t len) {
   if (kind != Kind::kBe) ++pending_;
 }
 
+/// Takes the last recorded message back (the send call refused it).
 void Ledger::Abort(std::uint32_t key) {
   if (streams_[key].msgs.back().kind != Kind::kBe) --pending_;
   streams_[key].msgs.pop_back();
 }
 
+/// Checks a delivered message against what was sent; its counter, or -1 when it could not be named.
 std::int64_t Ledger::OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind, std::uint32_t id, const std::uint8_t* p,
                                 std::uint32_t len, std::uint32_t rx_session) {
   if (id < kFirstId || id >= kFirstId + kNames || len == 0U || chan < 1U || chan > kChannels) {
@@ -93,6 +97,7 @@ std::int64_t Ledger::OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind
   return c;
 }
 
+/// Records the final status of a sent message (and checks the reply bytes of a call); a second result is a failure.
 void Ledger::OnResult(std::uint32_t key, std::uint32_t counter, std::int32_t status, const std::uint8_t* p, std::uint32_t len) {
   Msg& m = streams_[key].msgs[counter];
   if (m.status != -1) {
@@ -109,6 +114,7 @@ void Ledger::OnResult(std::uint32_t key, std::uint32_t counter, std::int32_t sta
   }
 }
 
+/// The end-of-run checks: every started message has its result; OK means exactly once, anything else at most once.
 void Ledger::Audit() {
   for (std::uint32_t key = 0; key < kStreams; ++key) {
     for (std::size_t i = 0; i < streams_[key].msgs.size(); ++i) {
@@ -120,6 +126,7 @@ void Ledger::Audit() {
   }
 }
 
+/// Counts the messages of the run by kind and by what came of them.
 Totals Ledger::Count() const {
   Totals t;
   t.be_copies = copies_;

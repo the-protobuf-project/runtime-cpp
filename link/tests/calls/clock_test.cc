@@ -18,6 +18,7 @@ constexpr std::uint64_t kWrapped = 4294967296ULL + 50ULL;
 // A HELLO of a peer that restarted: a new nonce, no echo.
 const char* const kRestartedPeerHello = "0011EFBEADDE00000000F400000104010300";
 
+/// A test of how long the session was idle (the parameter, in ms).
 class Idle : public ::testing::TestWithParam<std::uint64_t> {};
 
 TEST_P(Idle, ARestartedPeerIsAnsweredWithAHello) {

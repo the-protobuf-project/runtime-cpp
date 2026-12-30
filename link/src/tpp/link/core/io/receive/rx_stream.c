@@ -14,7 +14,7 @@
 
 #if TPP_LINK_STREAM
 
-/* A complete frame of the frame buffer: decode it in place and hand the unit on. COBS error: drop; nothing left: an empty frame. */
+/** A complete frame of the frame buffer: decode it in place and hand the unit on. COBS error: drop; nothing left: an empty frame. @param l the link @param buf the frame buffer */
 static void take_frame(tpp_link *l, uint8_t *buf) {
     uint32_t n = 0u;
     uint32_t len = l->decoder.frame_len;

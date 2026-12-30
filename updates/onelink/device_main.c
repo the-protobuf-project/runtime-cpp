@@ -21,29 +21,30 @@
 #include "thermo.h"
 #include "tpp/updates/service.h"
 
+/** The largest unit of the UDP link, in bytes. */
 #define UNIT 244u
 
-static _Alignas(8) uint8_t g_link_mem[16384], g_core_mem[16384], g_svc_mem[4096], g_thermo_mem[2048];
-static thermo *g_thermo;
-static thermo_update_gate g_gate;
-static plat g_plat;
-static tpp_link_hub g_hub;
-static tpp_link_conn g_conn;
-static volatile sig_atomic_t g_stop;
+/** @{ */ static _Alignas(8) uint8_t g_link_mem[16384], g_core_mem[16384], g_svc_mem[4096], g_thermo_mem[2048]; /**< the memory of the link, the core, the updates glue and the Thermometer */ /** @} */
+static thermo *g_thermo;            /**< the Thermometer */
+static thermo_update_gate g_gate;   /**< the gate that ties a replay to the update */
+static plat g_plat;                 /**< the fake platform, kept in the state file */
+static tpp_link_hub g_hub;          /**< the hub of the services */
+static tpp_link_conn g_conn;        /**< the UDP link */
+static volatile sig_atomic_t g_stop; /**< a signal asked the main loop to end */
 
-/** SIGINT and SIGTERM: asks the main loop to end. */
+/** SIGINT and SIGTERM: asks the main loop to end. @param sig the signal */
 static void on_signal(int sig) {
     (void)sig;
     g_stop = 1;
 }
 
-/** The record hook of the core: prints each record the device writes. */
+/** The record hook of the core: prints each record the device writes. @param user not used @param attempt the attempt @param state its state @param offset its offset @param size its size */
 static void note(void *user, uint32_t attempt, uint32_t state, uint32_t offset, uint32_t size) {
     (void)user;
     printf("device: record attempt %" PRIu32 " state %" PRIu32 " offset %" PRIu32 " of %" PRIu32 "\n", attempt, state, offset, size);
 }
 
-/** Parses w as a decimal number no greater than max into *out; 1 when it is one, else 0. */
+/** Parses w as a decimal number no greater than max into *out. @param w the word @param out the number @param max the largest allowed @return 1 when it is one, else 0 */
 static int number(const char *w, uint32_t *out, uint32_t max) {
     char *end = NULL;
     const unsigned long v = strtoul(w, &end, 10);
@@ -51,12 +52,13 @@ static int number(const char *w, uint32_t *out, uint32_t max) {
     return *out = (uint32_t)v, 1;
 }
 
+/** The options of the command line. */
 typedef struct args {
-    uint32_t port, peer, slot, seconds, healthy_ms, trial_ms, profile, health, gate;
-    const char *state;
+    /** @{ */ uint32_t port, peer, slot, seconds, healthy_ms, trial_ms, profile, health, gate; /**< --port, --peer, --image-slot-size, --seconds, --healthy-ms, --trial-timeout-ms, --profile, --health failed, --replay-gate update */ /** @} */
+    const char *state;              /**< --state, the state file */
 } args;
 
-/** Reads the command line into a; 0 when an option is unknown or its value is not valid. */
+/** Reads the command line into a; the options that are required must be there. @param argc the count of the words @param argv the words @param a the options @return 1 when they are valid, 0 when an option is unknown, its value is not valid or a required one is missing */
 static int parse(int argc, char **argv, args *a) {
     a->healthy_ms = 600000u, a->trial_ms = 1800000u, a->profile = FAKE_BOOT_ESP;
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -72,7 +74,7 @@ static int parse(int argc, char **argv, args *a) {
     return argc % 2 == 1 && a->port != 0u && a->peer != 0u && a->slot >= 4096u && a->state != NULL;
 }
 
-/** Makes the updates core over the fake platform with the options of the command line; null when it cannot be made. */
+/** Makes the updates core over the fake platform with the options of the command line; null when it cannot be made. @param a the options @return the core, or null */
 static tpp_updates *start_core(const args *a) {
     tpp_updates_config c;
     tpp_updates *u = NULL;
@@ -87,7 +89,7 @@ static tpp_updates *start_core(const args *a) {
     return u;
 }
 
-/* The link: the hub with the service, the config, UDP, then the service on the link. 0, EXIT_PORT-like 4 for a port that is taken, else 1. */
+/** The link: the hub with the service, the config, UDP, then the service on the link. @param a the options @param u the core @param svc the updates glue @return 0, 4 for a port that is taken, else 1 */
 static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
     tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .max_packet = UNIT, .mtu = UNIT, .channels = LINK_TABLE_CHANNELS_NEEDED, .max_message = LINK_TABLE_MAX_MESSAGE, .rx_slots = 4u,
                            .tx_slots = 4u, .max_calls = 4u, .stream_window = 2u};
@@ -104,6 +106,7 @@ static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
     return rc == TPP_LINK_OK && tpp_updates_use(*svc, tpp_link_conn_link(&g_conn)) == TPP_UPDATES_OK && thermo_use(g_thermo, tpp_link_conn_link(&g_conn)) == TPP_LINK_OK ? 0 : 1;
 }
 
+/** The device program: the fake platform and the core, the link, then the loop until a signal, the time of --seconds or a restart. @param argc the count of the words @param argv the words @return 0, PLAT_EXIT_RESTART for a restart, 2 for a bad command line, 4 for a port that is taken, else 1 */
 int main(int argc, char **argv) {
     args a;
     tpp_updates *u;

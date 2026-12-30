@@ -46,6 +46,7 @@ struct OverUdp {
   std::uint16_t device_port, app_port;
   char to_device[32] = {}, to_app[32] = {};
 };
+/// Both sides over a wire in memory.
 struct OverMemory {
   Result<Connection> Device() { return memory::Connect(g_device, g_wire.a(), kConfig); }
   Result<Connection> App() { return memory::Connect(g_app, g_wire.b(), kConfig); }
@@ -116,6 +117,7 @@ int Run(bool loop) {
 
 }  // namespace
 
+/// Runs the device and the app over memory or UDP.
 int main(int argc, char* const* argv) {
   const bool in_memory = argc > 1 && std::strcmp(argv[1], "memory") == 0;
   const bool loop = argc > 1 && std::strcmp(argv[1], "loop") == 0;

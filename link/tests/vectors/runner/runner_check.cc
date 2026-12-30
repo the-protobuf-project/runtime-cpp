@@ -22,6 +22,7 @@ std::string Num(std::uint64_t v) {
 
 }  // namespace
 
+/// Runs a step that checks: got, state, count, deadline.
 void Runner::Check(const Step& s) {
   switch (s.op) {
     case Op::kState: {
@@ -50,6 +51,7 @@ void Runner::Check(const Step& s) {
   }
 }
 
+/// The count step: compares the counters written with those of the core.
 void Runner::CheckCount(const Step& s) {
   tpp_link_counters c = {};
   c.struct_size = sizeof c;
@@ -97,6 +99,7 @@ void Runner::CheckCount(const Step& s) {
   Fail(msg + " (counters not zero: " + (nonzero.empty() ? "none" : nonzero) + ")");
 }
 
+/// Compares a recorded event with a "got event" step; differences go to *diffs.
 void Runner::CheckEvent(const Step& s, const Record& r, std::vector<std::string>* diffs) {
   std::uint32_t want = 0;
   (void)LookupEvent(s.pos, &want);
@@ -114,6 +117,7 @@ void Runner::CheckEvent(const Step& s, const Record& r, std::vector<std::string>
   }
 }
 
+/// The got steps: pops the oldest record and compares the keys written.
 void Runner::CheckGot(const Step& s) {
   if (records_.empty()) {
     Fail("expected a callback, but none was recorded");

@@ -22,22 +22,27 @@ std::size_t LaneOf(const Waiting& w) {
 }
 }  // namespace
 
+/// A real-time peer with the options a, its clock starting now.
 RtPeer::RtPeer(const RtArgs& a) : a_(a), t0_(std::chrono::steady_clock::now()), link_(&RtPeer::Emit, this) {
   link_.fault = a.fault;
   link_.security = a.sec;
 }
 
+/// The time of the peer in ms: 1000 plus the time since it started.
 std::uint64_t RtPeer::Now() const {
   return 1000U + static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0_).count());
 }
 
+/// Writes line, and a newline, to stdout at once.
 void RtPeer::Print(const std::string& line) const {
   std::fwrite((line + "\n").data(), 1, line.size() + 1U, stdout);
   std::fflush(stdout);
 }
 
+/// Writes line for the peer behind ctx.
 void RtPeer::Emit(void* ctx, const std::string& line) { static_cast<RtPeer*>(ctx)->Print(line); }
 
+/// Runs one command line: init, quit, close and counters at once, the others queued for the link.
 void RtPeer::OnLine(const std::string& line) {
   const Parsed p = ParseCommand(line, true);
   if (!p.why.empty()) return Print("err " + p.why);
@@ -82,6 +87,7 @@ void RtPeer::OnLine(const std::string& line) {
   Add(std::move(w));
 }
 
+/// Ends a command left waiting at a close: a call with UNAVAILABLE, a ping or an acknowledged publish done with 14, a best-effort publish refused.
 void RtPeer::EndClosed(const Waiting& w) const {
   const std::string tag = std::to_string(w.tag);
   if (w.op == Op::kCall) Print("result " + tag + " 14 -");  // UNAVAILABLE, as the open results of the close
@@ -89,12 +95,14 @@ void RtPeer::EndClosed(const Waiting& w) const {
   else if (w.op == Op::kPublish) Print("refused " + tag + " " + std::to_string(TPP_LINK_E_NOT_OPEN));  // a best-effort publish has no status ending
 }
 
+/// Queues w in its lane (or ends it when the session is closed) and gives the link what it can take.
 void RtPeer::Add(Waiting w) {
   if (closed_) return EndClosed(w);
   lane_[LaneOf(w)].push_back(std::move(w));
   Drain();
 }
 
+/// True when a command with tag waits in one of the lanes 0..6.
 bool RtPeer::Queued(std::uint32_t tag) const {
   for (std::size_t i = 0; i < 7U; ++i) {
     if (std::any_of(lane_[i].begin(), lane_[i].end(), [tag](const Waiting& w) { return w.tag == tag; })) return true;
@@ -102,6 +110,7 @@ bool RtPeer::Queued(std::uint32_t tag) const {
   return false;
 }
 
+/// Gives w to the link. @return false when it has to wait (the link would block, is not open, or a cancel's call is still queued)
 bool RtPeer::Take(const Waiting& w) {
   std::int32_t rc = TPP_LINK_OK;
   switch (w.op) {
@@ -121,6 +130,7 @@ bool RtPeer::Take(const Waiting& w) {
   return true;
 }
 
+/// Gives the link the commands of each lane in order, and the cancels and replies in any order, after dropping replies of a lost session.
 void RtPeer::Drain() {
   if (lost_seen_ != link_.lost) {  // the call ids of a lost session are void
     lane_[7].erase(std::remove_if(lane_[7].begin(), lane_[7].end(), [](const Waiting& w) { return w.op == Op::kReply; }), lane_[7].end());
@@ -132,6 +142,7 @@ void RtPeer::Drain() {
   for (auto it = lane_[7].begin(); it != lane_[7].end();) it = Take(*it) ? lane_[7].erase(it) : it + 1;
 }
 
+/// Waits for stdin or the socket, at most until the next deadline, and runs the whole lines read. @return true on quit or the end of stdin
 bool RtPeer::Wait() {
   std::uint64_t ms = kMaxSleepMs;
   if (ready_) {
@@ -155,6 +166,7 @@ bool RtPeer::Wait() {
   return quit_ || eof;
 }
 
+/// Runs the loop until quit or the end of stdin, then prints the counters and "bye". @return 0
 int RtPeer::Run() {
   std::printf("%s\n", kBanner);
   std::fflush(stdout);

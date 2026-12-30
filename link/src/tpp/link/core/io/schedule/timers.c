@@ -18,13 +18,20 @@
 #include "tpp/link/core/io/receive/receive.h"
 #include "tpp/link/core/io/receive/report.h"
 
-/* The timer owners in the order of the table of spec.md section 6.5. */
-enum { OWNER_SESSION, OWNER_CHTX, OWNER_CHRX, OWNER_CALLER, OWNER_CALLEE, OWNER_N };
+/** The timer owners in the order of the table of spec.md section 6.5. */
+enum {
+    OWNER_SESSION,                     /**< the HELLO repeat and the setup timeout (hello.h) */
+    OWNER_CHTX,                        /**< the retransmission and BUSY timers of the channels */
+    OWNER_CHRX,                        /**< the reassembly timers */
+    OWNER_CALLER,                      /**< the deadlines of the issued calls */
+    OWNER_CALLEE,                      /**< the deadlines of the served calls */
+    OWNER_N                            /**< the number of owners */
+};
 
-/* Most timers run in one entry point; the rest is due again at the next one (a module that does not move its deadline cannot hang the loop). */
-enum { MAX_RUNS = 256 };
+/** Most timers run in one entry point; the rest is due again at the next one (a module that does not move its deadline cannot hang the loop). */
+enum { MAX_RUNS = 256 /**< the most timers run in one entry point */ };
 
-/* The deadline of owner o; NOT_FOUND when it has none (a module that answers anything but OK has none). */
+/** The deadline of owner o; NOT_FOUND when it has none (a module that answers anything but OK has none). @param l the link @param o the owner @param when receives the deadline @return TPP_LINK_OK, or TPP_LINK_E_NOT_FOUND */
 static int32_t deadline_of(const tpp_link *l, uint32_t o, uint32_t *when) {
     int32_t rc;
     switch (o) {
@@ -37,7 +44,7 @@ static int32_t deadline_of(const tpp_link *l, uint32_t o, uint32_t *when) {
     return rc == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_NOT_FOUND;
 }
 
-/* The earliest deadline of all owners and its owner (the first of equal ones in table order); NOT_FOUND when none runs. */
+/** The earliest deadline of all owners and its owner (the first of equal ones in table order); NOT_FOUND when none runs. @param l the link @param when receives the deadline @param owner receives its owner @return TPP_LINK_OK, or TPP_LINK_E_NOT_FOUND */
 static int32_t earliest(const tpp_link *l, uint32_t *when, uint32_t *owner) {
     int32_t found = TPP_LINK_E_NOT_FOUND;
     uint32_t o;
@@ -52,7 +59,7 @@ static int32_t earliest(const tpp_link *l, uint32_t *when, uint32_t *owner) {
     return found;
 }
 
-/* The retransmission or BUSY timer of every channel that is due; a message that ended is reported to the message layer. */
+/** The retransmission or BUSY timer of every channel that is due; a message that ended is reported to the message layer. @param l the link */
 static void run_chtx(tpp_link *l) {
     uint32_t c;
     for (c = 0u; c < l->kept.channels; c++) {
@@ -63,7 +70,7 @@ static void run_chtx(tpp_link *l) {
     }
 }
 
-/* Runs the timers of owner o that are due. */
+/** Runs the timers of owner o that are due. @param l the link @param o the owner */
 static void run_owner(tpp_link *l, uint32_t o) {
     switch (o) {
     case OWNER_SESSION: (void)tpp_link_session_expire(l); break;

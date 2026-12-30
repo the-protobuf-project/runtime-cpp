@@ -46,7 +46,7 @@ int32_t tpp_link_caller_reply(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *s
     return TPP_LINK_OK;
 }
 
-/* The REQUEST of entry e ended with final ACK status: the rows of the table of spec.md section 14.4. */
+/// The REQUEST of entry i ended with final ACK status: the rows of the table of spec.md section 14.4. @param l the link @param i the index of the entry @param status the final ACK status
 static void request_ended(tpp_link *l, uint32_t i, uint32_t status) {
     tpp_link_call_out *e = tpp_link_out(l, i);
     tpp_link_co_cb cb;

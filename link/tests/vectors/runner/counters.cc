@@ -40,6 +40,7 @@ const CounterRef kSecurityCounters[] = {
 
 }  // namespace
 
+/// Finds a counter by name, among those of the core and those of a build with security; null if there is none.
 const CounterRef* FindCounter(const std::string& name) {
   for (const CounterRef& c : kCounters) {
     if (name == c.name) {
@@ -54,6 +55,7 @@ const CounterRef* FindCounter(const std::string& name) {
   return nullptr;
 }
 
+/// The table of the counters of the core, and its length in *count.
 const CounterRef* AllCounters(std::size_t* count) {
   *count = std::size(kCounters);
   return kCounters;

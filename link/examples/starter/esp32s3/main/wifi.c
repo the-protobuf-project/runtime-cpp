@@ -62,6 +62,7 @@ static esp_err_t start_station(const char *ssid, const char *password) {
     return err;
 }
 
+/** Joins the Wi-Fi network ssid; true when it has an IP address within timeout_ms. */
 bool starter_wifi_start(const char *ssid, const char *password, uint32_t timeout_ms) {
     if (ssid[0] == '\0') {
         printf("wifi: no SSID; set it under \"Starter device\" in menuconfig\n");

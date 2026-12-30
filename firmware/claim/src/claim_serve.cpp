@@ -10,7 +10,8 @@ namespace {
 constexpr std::size_t kMaxText = 24;  ///< The bound of ClaimReply.text.
 static_assert(kClaimMaxMessage == 3 + 2 + 2 + kMaxText, "tag and length, the status, the text");
 
-/// Reads one varint of at most 32 bits at at and moves at behind it; false when it is cut or longer.
+/// Reads one varint of at most 32 bits at at and moves at behind it; false when it is cut or longer. @param in the bytes @param at where it starts
+/// @param v receives the number @return true when it was read
 bool Varint(std::span<const std::byte> in, std::size_t& at, std::uint32_t& v) {
   v = 0;
   for (unsigned shift = 0; shift < 35; shift += 7) {

@@ -8,15 +8,15 @@
 #include "board.h"
 #include "link/drivers/memory/wait.h"
 
-/* The defaults: what NULL options mean. */
+/** The defaults: what NULL options mean. */
 static const tpp_link_memory_options kDefaults = {sizeof(tpp_link_memory_options), TPP_LINK_ABI_VERSION, NULL, NULL};
 
-/* The signal of the options: NULL when the struct given ends before wake_signal (callers of the release before ABI 1.3). */
+/** The signal of the options: NULL when the struct given ends before wake_signal (callers of the release before ABI 1.3). @param o the options @return the signal, or NULL */
 static tpp_os_signal *wake_of(const tpp_link_memory_options *o) {
     return o->struct_size >= sizeof *o ? o->wake_signal : NULL;
 }
 
-/* Close the end in the slot (the close of a conn that owns it). */
+/** Close the end in the slot (the close of a conn that owns it). @param state the conn's slot */
 static void close_slot(void *state) {
     const tpp_memory_state *s = (const tpp_memory_state *)state;
     tpp_host_pair_close(s->pair, s->end);
@@ -43,7 +43,7 @@ int32_t tpp_link_memory_attach(tpp_link_conn *conn, tpp_host_pair *pair, uint32_
     return tpp_link_memory_attach_signal(conn, pair, end, owned, NULL);
 }
 
-/* Both factories: the facts of the end, begin, attach, finish. */
+/** Both factories: the facts of the end, begin, attach, finish. @param conn the conn to make @param pair the pair @param end the end of the pair, 0 or 1 @param owned non-zero when the conn closes the end @param options the options, or NULL @param config the link's config @param memory the caller memory @param memory_len its bytes @return TPP_LINK_OK, or an error code */
 static int32_t make(tpp_link_conn *conn, tpp_host_pair *pair, uint32_t end, int owned, const tpp_link_memory_options *options,
                     const tpp_link_config *config, void *memory, uint32_t memory_len) {
     const tpp_link_memory_options *o = options != NULL ? options : &kDefaults;

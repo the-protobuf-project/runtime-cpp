@@ -14,6 +14,7 @@ std::string Result(std::int32_t v) {
 
 }  // namespace
 
+/// Records the first failure at line.
 void Runner::FailAt(int line, const std::string& message) {
   if (failed_) {
     return;
@@ -29,10 +30,12 @@ void Runner::FailAt(int line, const std::string& message) {
   }
 }
 
+/// Records the first failure at the line of the current step (or of "end" when no step runs).
 void Runner::Fail(const std::string& message) {
   FailAt(current_ != nullptr ? current_->line : case_.end_line, message);
 }
 
+/// True when actual is expected; else records a failure that names what (a C function) and both results.
 bool Runner::Expect(std::int32_t actual, std::int32_t expected, const char* what) {
   if (actual == expected) {
     return true;
@@ -41,6 +44,7 @@ bool Runner::Expect(std::int32_t actual, std::int32_t expected, const char* what
   return false;
 }
 
+/// Copies len bytes of a callback payload into *out; false (and a failure) for a NULL pointer or an absurd length.
 bool Runner::CopyPayload(const std::uint8_t* p, std::uint32_t len, const char* what, Bytes* out) {
   out->clear();
   if (len == 0) {
@@ -54,6 +58,7 @@ bool Runner::CopyPayload(const std::uint8_t* p, std::uint32_t len, const char* w
   return true;
 }
 
+/// Fails when callbacks are left in the record; line and before say where and before which step.
 void Runner::CheckEmpty(int line, const std::string& before) {
   if (records_.empty() || failed_) {
     return;

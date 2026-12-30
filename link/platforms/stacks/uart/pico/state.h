@@ -42,8 +42,10 @@ enum {
 /** A UART of the chip: the rings and the signal. Free-running indexes: head is written by the producer, tail by the consumer, both modulo the ring size. */
 typedef struct tpp_pico_dev {
     tpp_os_signal signal;          /**< wait sleeps on it; the interrupt wakes it (the task that opened or adopted owns it) */
-    atomic_uint rx_head, rx_tail;  /**< receive ring: the interrupt produces, the task consumes */
-    atomic_uint tx_head, tx_tail;  /**< transmit ring: the task produces, the interrupt (or the task, when the FIFO has room) consumes */
+    atomic_uint rx_head;           /**< receive ring, where the interrupt puts the next byte (the interrupt produces, the task consumes) */
+    atomic_uint rx_tail;           /**< receive ring, where the task takes the next byte */
+    atomic_uint tx_head;           /**< transmit ring, where the task puts the next byte (the task produces, the interrupt, or the task when the FIFO has room, consumes) */
+    atomic_uint tx_tail;           /**< transmit ring, where the next byte for the FIFO is taken */
     atomic_uint pumping;           /**< 1 while one context moves the transmit ring into the FIFO */
     atomic_uint claimed;           /**< 1 while a tpp_uart holds this UART */
     atomic_uint lost;              /**< bytes dropped because the receive ring was full (kept for a debugger) */
@@ -63,32 +65,32 @@ typedef struct tpp_pico_state {
 _Static_assert(sizeof(tpp_pico_state) <= TPP_UART_BYTES, "the state of the pico UART port fits a tpp_uart");
 _Static_assert(_Alignof(tpp_pico_state) <= _Alignof(tpp_uart), "and is aligned for it");
 
-/** The state of u. */
+/** The state of u. @param u the UART @return its state */
 static inline tpp_pico_state *tpp_pico_of(tpp_uart *u) {
     return (tpp_pico_state *)(void *)u->bytes;
 }
 
-/** The state of a UART that is not changed. */
+/** The state of a UART that is not changed. @param u the UART @return its state */
 static inline const tpp_pico_state *tpp_pico_of_const(const tpp_uart *u) {
     return (const tpp_pico_state *)(const void *)u->bytes;
 }
 
-/** The device of UART number index (0 or 1), NULL for another number. */
+/** The device of UART number index (0 or 1), NULL for another number. @param index the UART number @return the device, or NULL */
 tpp_pico_dev *tpp_pico_dev_of(int index);
 
-/** Claims the device for one tpp_uart; 0 when it is held already. */
+/** Claims the device for one tpp_uart; 0 when it is held already. @param d the device @return 1 when it was claimed, 0 when it is held already */
 int tpp_pico_dev_claim(tpp_pico_dev *d);
 
-/** Gives the device back and zeroes it. */
+/** Gives the device back and zeroes it. @param d the device */
 void tpp_pico_dev_release(tpp_pico_dev *d);
 
-/** Installs the interrupt handler of UART number index and enables the receive interrupt; 0 for success, else TPP_PICO_UART_E_IRQ. */
+/** Installs the interrupt handler of UART number index and enables the receive interrupt; 0 for success, else TPP_PICO_UART_E_IRQ. @param index the UART number @return 0, or TPP_PICO_UART_E_IRQ */
 int tpp_pico_dev_start(int index);
 
-/** Disables the interrupts of UART number index and removes the handler that tpp_pico_dev_start installed. */
+/** Disables the interrupts of UART number index and removes the handler that tpp_pico_dev_start installed. @param index the UART number */
 void tpp_pico_dev_stop(int index);
 
-/** Moves what the transmit ring holds into the FIFO and enables the transmit interrupt while bytes remain; any task or the interrupt. */
+/** Moves what the transmit ring holds into the FIFO and enables the transmit interrupt while bytes remain; any task or the interrupt. @param d the device @param index the UART number */
 void tpp_pico_dev_pump(tpp_pico_dev *d, int index);
 
 #endif /* TPP_LINK_PLATFORMS_STACKS_UART_PICO_STATE_H_ */

@@ -70,6 +70,9 @@ void drive(std::uint32_t pin, int level);
 /// The level that the pad shows now.
 int shows(std::uint32_t pin);
 
+/// Notes what every pad shows after a change: a frozen pad shows nothing new.
+void look();
+
 }  // namespace fake
 
 #endif  // TPP_TESTS_ARDUINO_FAKE_HPP_

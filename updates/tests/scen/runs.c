@@ -25,8 +25,10 @@ const run_def kRuns[] = {
     {"a platform that cannot resume (restart at 0)", 16384u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 1u}};
 const uint32_t kRunCount = (uint32_t)(sizeof kRuns / sizeof kRuns[0]);
 
+/** Bytes of the image of run r: its size, or the erase unit when that is 0. */
 uint32_t run_size(const run_def *r, uint32_t erase) { return r->size != 0u ? r->size : erase; }
 
+/** Sets up s for run r without starting the core; 0, or -1. */
 int run_configure(scen *s, const run_def *r, uint32_t profile, uint32_t erase) {
     if (scen_setup(s, profile, erase, run_size(r, erase)) != 0) return -1;
     s->drop_every = r->drop_every, s->cancel_at = r->cancel_at, s->corrupt = r->corrupt, s->no_confirm = r->no_confirm, s->reset_in_trial = r->reset_in_trial;
@@ -36,8 +38,10 @@ int run_configure(scen *s, const run_def *r, uint32_t profile, uint32_t erase) {
     return 0;
 }
 
+/** Sets up s for run r and starts the core for the first time; 0, or -1. */
 int run_setup(scen *s, const run_def *r, uint32_t profile, uint32_t erase) { return run_configure(s, r, profile, erase) != 0 ? -1 : scen_restart(s, TPP_UPDATES_RESET_POWER_ON, 1); }
 
+/** Checks how run r ended: the state, the reason, the image that runs and the bytes of the slot; cut is 1 when a cut may explain another end. */
 void run_check_end(scen *s, const run_def *r, int cut) {
     const tpp_updates_status st = scen_status(s);
     /* a mark that failed after it took effect, and a cut after it: the device cannot know and the new image is tried and confirmed, which is allowed */

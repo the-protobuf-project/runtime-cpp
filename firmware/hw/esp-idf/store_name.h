@@ -15,7 +15,7 @@
 /** Room for "k", five digits and the end. */
 #define TPP_IDF_STORE_NAME 7u
 
-/** Writes "kN" for key into name; 0 when key is not 1 to TPP_HW_STORE_KEY_MAX. */
+/** Writes "kN" for key into name; 0 when key is not 1 to TPP_HW_STORE_KEY_MAX. @param key the key @param name receives the name @return 1, or 0 */
 static int make_name(uint32_t key, char name[TPP_IDF_STORE_NAME]) {
   if (key == 0u || key > TPP_HW_STORE_KEY_MAX) {
     return 0;
@@ -33,7 +33,7 @@ static int make_name(uint32_t key, char name[TPP_IDF_STORE_NAME]) {
   return 1;
 }
 
-/** The number N of a name "kN"; 0 for any other name. */
+/** The number N of a name "kN"; 0 for any other name. @param name the name @return N, or 0 */
 static uint32_t read_name(const char *name) {
   uint32_t key = 0u;
   size_t at = 1u;

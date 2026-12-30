@@ -63,7 +63,7 @@ int32_t tpp_link_ctl_ping(tpp_link *l, void *user, tpp_link_result_fn on_result)
     return rc;
 }
 
-/* The call status of a final ACK status (spec.md section 7.5); 0 is OK. */
+/** The call status of a final ACK status (spec.md section 7.5); 0 is OK. @param ack_status the final ACK status @return the call status */
 static uint32_t map_status(uint32_t ack_status) {
     switch (ack_status) {
     case TPP_LINK_AS_OK: return 0u;

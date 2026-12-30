@@ -27,6 +27,7 @@ bool RunOne(const RunOptions& base, const Scenario& sc, int caller) {
 }
 }  // namespace
 
+/// Every scenario, in the order they run, built once.
 const std::vector<Scenario>& AllScenarios() {
   static const std::vector<Scenario> kAll = [] {
     std::vector<Scenario> v;
@@ -39,6 +40,7 @@ const std::vector<Scenario>& AllScenarios() {
   return kAll;
 }
 
+/// Runs the scenario o names, or with "all" every one that opens, once with each side as the caller. @return how many runs failed (1 when no scenario has the name)
 int RunScenarios(const RunOptions& o) {
   int failed = 0, run = 0;
   for (const Scenario& sc : AllScenarios()) {

@@ -12,7 +12,7 @@
 
 #include "tpp/link/core/mem.h"
 
-/* The nonce of every handshake message: counter 0 (each EncryptAndHash follows a MixKey). */
+/** The nonce of every handshake message: counter 0 (each EncryptAndHash follows a MixKey). */
 static const uint8_t NONCE0[12] = {0};
 
 /* h = HASH(h || data). */

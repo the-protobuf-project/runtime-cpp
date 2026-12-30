@@ -20,6 +20,7 @@ constexpr std::int32_t kResults[16] = {0, 0, 0, 0, 0, 0, 0, 0, TPP_LINK_E_BUSY, 
 
 }  // namespace
 
+/// Builds the link of p in guarded memory, with the callbacks of the harness.
 Harness::Harness(const Params& p) : params(p), now(p.start) {
   static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
   static const std::uint8_t kCodecs[1] = {TPP_LINK_CODEC_PROTOBUF};
@@ -65,8 +66,10 @@ Harness::Harness(const Params& p) : params(p), now(p.start) {
   std::memset(counters_, 0, sizeof counters_);
 }
 
+/// The transport comes up.
 void Harness::Up() { TPP_FUZZ_CHECK(tpp_link_transport_up(link_, 0x11223344u, now) == TPP_LINK_OK); }
 
+/// Checks the guard bytes around the state block and behind the send buffer.
 void Harness::CheckGuards() const {
   const auto* bytes = reinterpret_cast<const std::uint8_t*>(mem_.data());
   for (std::size_t i = 0; i < kGuard; ++i) {
@@ -84,6 +87,7 @@ void Harness::Reenter() {
   TPP_FUZZ_CHECK(tpp_link_poll_send(link_, out_.data(), cap_, &n, now) == TPP_LINK_E_BAD_STATE);
 }
 
+/// Every delivery: reads every byte, tells the model and answers a result picked by the input.
 std::int32_t Harness::Handle(unsigned channel, u32 id, unsigned ack, const std::uint8_t* payload, u32 len) {
   const std::int32_t result = kResults[(params.handler + calls_++ * 5u) & 15u];
   volatile std::uint8_t sink = 0;
@@ -93,14 +97,17 @@ std::int32_t Harness::Handle(unsigned channel, u32 id, unsigned ack, const std::
   return result;
 }
 
+/// The message callback of the link.
 std::int32_t Harness::OnMessage(void* user, const tpp_link_message* m) {
   return static_cast<Harness*>(user)->Handle(m->channel, m->id, m->acknowledged != 0 ? 1u : 0u, m->payload, m->payload_len);
 }
 
+/// The request callback of the link.
 std::int32_t Harness::OnRequest(void* user, const tpp_link_request* r) {
   return static_cast<Harness*>(user)->Handle(r->channel, r->id, 1u, r->payload, r->payload_len);
 }
 
+/// The event callback of the link: a new session starts the model and the seqs again.
 void Harness::OnEvent(void* user, const tpp_link_event* e) {
   auto* h = static_cast<Harness*>(user);
   if (e->code == TPP_LINK_EV_OPEN || e->code == TPP_LINK_EV_LOST) {  // a new session: the seqs of both sides start again
@@ -111,8 +118,10 @@ void Harness::OnEvent(void* user, const tpp_link_event* e) {
   h->Reenter();
 }
 
+/// The result callback of the link: nothing to check.
 void Harness::OnResult(void*, const tpp_link_result*) {}
 
+/// The packet as the binding carries it: with the nonces, a CRC or a COBS frame.
 Bytes Harness::Wrap(const Bytes& packet) {
   if (params.binding == Binding::kPlainReliable || params.binding == Binding::kPlainLossy) return packet;
   Bytes content = packet, prefix(8, 0);
@@ -131,6 +140,7 @@ Bytes Harness::Wrap(const Bytes& packet) {
   return frame;
 }
 
+/// Gives wire to the link: one datagram, or a stream cut in pieces.
 void Harness::Receive(const Bytes& wire, unsigned chunk) {
   const bool stream = params.binding == Binding::kStream;
   sent_any_ = true;
@@ -144,6 +154,7 @@ void Harness::Receive(const Bytes& wire, unsigned chunk) {
   }
 }
 
+/// Publishes len bytes of the pattern on channel and tells the model.
 void Harness::Publish(unsigned channel, unsigned ack, u32 id, u32 len) {
   Bytes payload(len);
   for (u32 i = 0; i < len; ++i) payload[i] = Pattern(channel, ack, 0, i);

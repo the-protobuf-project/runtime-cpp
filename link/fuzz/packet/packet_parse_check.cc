@@ -140,6 +140,7 @@ void CheckHello(const Bytes& in, const tpp_link_pkt& p) {
 
 }  // namespace
 
+/// Parses in and checks that the result keeps every rule of the packet.
 void CheckParse(const Bytes& in) {
   tpp_link_pkt p;
   std::memset(&p, 0xA5, sizeof p);

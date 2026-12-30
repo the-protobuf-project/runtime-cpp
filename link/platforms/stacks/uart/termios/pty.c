@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/termios/pty.c The pseudo-terminal of the termios port: a master side that the port holds and a slave that a peer opens by its path; see termios.h. @ingroup link_stacks */
+/// Asks the C library for the interfaces of POSIX.1-2008.
 #define _POSIX_C_SOURCE 200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
+/// Asks the C library for the X/Open interfaces of issue 7 (posix_openpt, grantpt, unlockpt, ptsname).
 #define _XOPEN_SOURCE 700 /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include <errno.h>
 #include <fcntl.h>
@@ -11,8 +13,8 @@
 
 #include "link/platforms/stacks/uart/termios/state.h"
 
-/* posix_openpt, asked again (at most eight times) while it fails with something that is no errno: when processes allocate ptys at the same moment macOS
- * refuses one of them with a negative errno and accepts the very next try. A real refusal (EMFILE, ENOENT, ...) has a positive errno and is final. */
+/** posix_openpt, asked again (at most eight times) while it fails with something that is no errno: when processes allocate ptys at the same moment macOS
+ * refuses one of them with a negative errno and accepts the very next try. A real refusal (EMFILE, ENOENT, ...) has a positive errno and is final. @return the master descriptor, or -1 with errno set */
 static int open_ptmx(void) {
     int m = -1;
     for (int tries = 0; tries < 8; tries++) {

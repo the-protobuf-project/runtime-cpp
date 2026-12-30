@@ -89,12 +89,14 @@ static void h_before(void *u) { (void)u; note(H_BEFORE, 0u, 0u); g_hooks_in.befo
 /** Device hook record, recorded with the CRC of the record. */
 static void h_record(void *u, const uint8_t r[96]) { (void)u; note(H_RECORD, tpp_updates_crc32(r, 96u), 0u); g_hooks_in.on_record(g_hooks_in.user, r); }
 
+/** Starts a new record log and makes it the one the wrapped ops write to. */
 void rec_start(rec_log *log) {
     memset(log, 0, sizeof *log);
     log->hash = 0xCBF29CE484222325ull;
     g_log = log;
 }
 
+/** Replaces every op of the configuration with one that records the call and then calls the original. */
 void rec_wrap(tpp_updates_config *c) {
     g_boot_in = *c->boot, g_slot_in = *c->slot, g_store_in = *c->store, g_crypto_in = *c->crypto, g_clock_in = *c->clock, g_hooks_in = *c->hooks;
     g_boot = g_boot_in, g_slot = g_slot_in, g_store = g_store_in, g_crypto = g_crypto_in, g_clock = g_clock_in, g_hooks = g_hooks_in;

@@ -81,6 +81,7 @@ TEST(MemoryWake, ClosedAndEmptyAreBadState) {
 
 tpp_link_conn* g_conn = nullptr;
 
+/// The signal handler of the test: wakes the conn, as an interrupt handler would.
 extern "C" void OnSignal(int) {
   tpp_link_conn_wake(g_conn);  // the call that an interrupt handler makes: a write to a pipe, which a signal handler may do
 }

@@ -27,8 +27,10 @@ uint32_t tpp_board_nonce(void *user);
 
 /** A UART of a board: its number, its pins (-1: not used) and the baud rate. */
 typedef struct tpp_board_uart {
-    int32_t index, tx, rx; /* the number, and the pins of transmit and receive */
-    uint32_t baud;         /* bits per second */
+    int32_t index; ///< the number
+    int32_t tx;    ///< the pin of transmit
+    int32_t rx;    ///< the pin of receive
+    uint32_t baud; ///< bits per second
 } tpp_board_uart;
 
 /** The UARTs of the board; on a computer there are none (a path names a tty), so the count is 0 and the array has one unused entry. */

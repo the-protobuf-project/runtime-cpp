@@ -13,7 +13,7 @@
 /** The one link version this core speaks, as the versions byte of a HELLO: highest 1 in bits 7-4, lowest 1 in bits 3-0. */
 #define HELLO_VERSIONS 0x11u
 
-/* The capabilities byte of this side's HELLO: bit 0 RELIABLE, bit 1 SECURE (a required side), bits 7-4 the stream window (spec.md section 3.4). */
+/** The capabilities byte of this side's HELLO: bit 0 RELIABLE, bit 1 SECURE (a required side), bits 7-4 the stream window (spec.md section 3.4). @param l the link @return the capabilities byte */
 static uint32_t capabilities(const tpp_link *l) {
     return ((l->kept.transport_flags & TPP_LINK_T_RELIABLE) != 0u ? 1u : 0u) | (TPP_LINK_STREAMING ? (uint32_t)l->kept.stream_window << 4 : 0u) |
            (tpp_link_sec_required(l) ? 2u : 0u);
@@ -38,7 +38,7 @@ int32_t tpp_link_hello_pending(const tpp_link *l) {
     return (s->state != TPP_LINK_STATE_CLOSED && (s->flags & TPP_LINK_SF_HELLO_PENDING) != 0u) ? TPP_LINK_OK : TPP_LINK_E_NOT_FOUND;
 }
 
-/* The HELLO is taken: its pending flag is cleared and the schedule notes the time (the rules of the header of hello.h). */
+/** The HELLO is taken: its pending flag is cleared and the schedule notes the time (the rules of the header of hello.h). @param l the link */
 static void taken(tpp_link *l) {
     tpp_link_session *s = &l->session;
     uint32_t now = tpp_link_now(l);

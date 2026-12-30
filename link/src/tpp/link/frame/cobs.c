@@ -10,8 +10,9 @@
 
 #if TPP_LINK_STREAM
 
-/* tpp_link_decoder.flags: bit 0 is the overflow flag (state.h); bit 1 marks a frame that was handed out and is still in buf. */
+/** tpp_link_decoder.flags, bit 0: the overflow flag (state.h). */
 #define COBS_OVERFLOW 0x01u
+/** tpp_link_decoder.flags, bit 1: a frame was handed out and is still in buf. */
 #define COBS_HANDED_OUT 0x02u
 
 int32_t tpp_link_cobs_encode(const uint8_t *in, uint32_t len, uint8_t *out, uint32_t cap, uint32_t *out_len) {

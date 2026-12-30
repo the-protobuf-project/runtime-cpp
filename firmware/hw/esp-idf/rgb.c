@@ -36,9 +36,10 @@ typedef struct {
   rmt_encoder_handle_t enc;     /**< Its bytes encoder. */
 } slot_t;
 
+/** The pins with an RGB LED, one for each transmitter. */
 static slot_t s_slot[kChannels];
 
-/** Sets up the transmitter of slot s for pin; 0 or a Link code. On a failure the slot stays free and nothing is left allocated. */
+/** Sets up the transmitter of slot s for pin; 0 or a Link code. On a failure the slot stays free and nothing is left allocated. @param s the slot @param pin the data pin @return TPP_LINK_OK, or IO */
 static int32_t open_slot(slot_t *s, uint32_t pin) {
   const rmt_tx_channel_config_t cfg = {
       .gpio_num = (gpio_num_t)pin,
@@ -72,7 +73,8 @@ static int32_t open_slot(slot_t *s, uint32_t pin) {
   return TPP_LINK_OK;
 }
 
-/** The slot of pin, made at the first use; NULL with *err set when there is none. */
+/** The slot of pin, made at the first use; NULL with *err set when there is none. @param pin the pin @param err receives why there is none
+ * @return the slot, or NULL */
 static slot_t *slot_of(uint32_t pin, int32_t *err) {
   slot_t *free_slot = NULL;
   for (uint32_t i = 0; i < kChannels; ++i) {

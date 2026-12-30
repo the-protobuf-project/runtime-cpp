@@ -8,7 +8,7 @@ namespace tpp::fw {
 namespace {
 constexpr std::uint64_t kRetryMs = 20;  ///< How soon an event that found no room is tried again when Link says nothing.
 
-/// A fault event.
+/// A fault event. @param kind the kind of fault @param part the name of the part, or "" @param text what happened @return the event
 DeviceService::Event Fault(tpp_firmware_v1_FaultKind kind, const char* part, const char* text) {
   DeviceService::Event e = tpp_firmware_v1_PublishEventRequest_init_zero;
   e.which_event = tpp_firmware_v1_PublishEventRequest_fault_tag;

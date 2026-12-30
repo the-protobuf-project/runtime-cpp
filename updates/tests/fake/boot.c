@@ -8,6 +8,7 @@
 /** The other slot. */
 static uint32_t other(uint32_t s) { return 1u - s; }
 
+/** The region that the logical slot is. */
 uint32_t fake_boot_region(const fake_boot *b, uint32_t logical_slot) { return b->phys[logical_slot]; }
 
 /** Boot info: the running and the target slot, the trial state and the version of the running image, as the profile of the fake says. */
@@ -120,6 +121,7 @@ static void check_boot(fake_boot *b) {
     if (memcmp(d, im->digest, 32) != 0) b->bad_boots++;
 }
 
+/** Runs the fake bootloader: picks the image that boots, as the profile says, and checks it. */
 void fake_boot_reset(fake_boot *b, uint32_t reason) {
     const uint32_t run = b->running, oth = other(run);
     b->reset_reason = reason;
@@ -147,6 +149,7 @@ void fake_boot_reset(fake_boot *b, uint32_t reason) {
     check_boot(b);
 }
 
+/** Makes the boot of a profile over the flash, with slot 0 running and confirmed; 0, or -1. */
 int fake_boot_init(fake_boot *b, uint32_t profile, fake_flash *flash, uint32_t region_bytes, fake_cut *cut, const tpp_updates_crypto_ops *crypto) {
     memset(b, 0, sizeof *b);
     b->profile = profile;

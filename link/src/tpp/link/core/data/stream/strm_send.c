@@ -12,7 +12,7 @@
 
 #if TPP_LINK_STREAMING
 
-/* The rejections after "no such call": NOT_OPEN, UNSUPPORTED (a window of either side is 0), TOO_LARGE, NO_CODEC. */
+/// The rejections after "no such call": NOT_OPEN, UNSUPPORTED (a window of either side is 0), TOO_LARGE, NO_CODEC. @param l the link @param len the bytes of the payload @return TPP_LINK_OK, or an error code as above
 static int32_t local_check(const tpp_link *l, uint32_t len) {
     uint32_t limit = (uint32_t)l->kept.max_message;
     if (l->session.state != (uint8_t)TPP_LINK_STATE_OPEN) {
@@ -30,14 +30,14 @@ static int32_t local_check(const tpp_link *l, uint32_t len) {
     return (l->session.tx_codec < 0 && len > 0u) ? TPP_LINK_E_NO_CODEC : TPP_LINK_OK;
 }
 
-/* A send that cannot go on now: counted, and the CAN_SEND flag is set (spec.md section 6.7). */
+/// A send that cannot go on now: counted, and the CAN_SEND flag is set (spec.md section 6.7). @param l the link @return WOULD_BLOCK
 static int32_t would_block(tpp_link *l) {
     tpp_link_cnt_inc(l, TPP_LINK_C_WOULD_BLOCK);
     l->session.can_send = 1u;
     return TPP_LINK_E_WOULD_BLOCK;
 }
 
-/* The item of kind into a transmit slot, when the stream has credit (rule 1); s counts it. */
+/// The item of kind into a transmit slot, when the stream has credit (rule 1); s counts it. @param l the link @param kind ITEM or RITEM @param index the index of the call entry @param call_id the id of the call @param channel the channel of the call @param s the counters of the stream @param payload the item @param len the bytes of payload @return TPP_LINK_OK, or WOULD_BLOCK, or what tpp_link_chtx_queue returned
 static int32_t send_item(tpp_link *l, uint32_t kind, uint32_t index, uint32_t call_id, uint32_t channel, tpp_link_stream *s, const uint8_t *payload,
                          uint32_t len) {
     tpp_link_tx_req r;

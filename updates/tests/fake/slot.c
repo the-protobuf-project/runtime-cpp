@@ -138,8 +138,10 @@ static int32_t erase_all(void *user) {
     return TPP_UPDATES_OK;
 }
 
+/** Forgets the RAM state of the slot: no begin open, the partial unit lost. */
 void fake_slot_reset(fake_slot *s) { s->open = s->nbuf = s->total = s->size = s->erased_to = 0u; }
 
+/** Makes the slot over the regions of the flash of boot; 0. */
 int fake_slot_init(fake_slot *s, fake_boot *boot) {
     memset(s, 0, sizeof *s);
     s->boot = boot;

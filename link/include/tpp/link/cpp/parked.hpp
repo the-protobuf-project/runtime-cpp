@@ -111,16 +111,16 @@ class ParkTable {
   }
 
  private:
-  /** True when serial number a comes after b. */
+  /** True when serial number a comes after b. @param a a serial number @param b another @return true when a comes after b */
   static bool later(std::uint32_t a, std::uint32_t b) { return static_cast<std::int32_t>(a - b) > 0; }
-  /** The reply to the core: tpp_link_reply with these bytes. */
+  /** The reply to the core: tpp_link_reply with these bytes. @param c the C link @param call_id the call id @param status the status of the reply @param b the bytes @param now the time now, in the caller's ms @return the core's answer */
   static Status send(tpp_link* c, std::uint32_t call_id, std::int32_t status, std::span<const std::byte> b, std::uint64_t now) {
     return Status::from_c(tpp_link_reply(c, call_id, status, b.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(b.data()),
                                          static_cast<std::uint32_t>(b.size()), now));
   }
-  /** The entry at index i < n_. */
+  /** The entry at index i < n_. @param i the index @return the entry */
   ParkEntry* at(std::uint32_t i) const { return reinterpret_cast<ParkEntry*>(s_ + static_cast<std::size_t>(i) * park_stride(cap_)); }
-  /** The oldest entry in use that comes after number "after" (any entry when any is false), or null. */
+  /** The oldest entry in use that comes after number "after" (any entry when any is false), or null. @param any false to take any entry @param after the number the entry comes after @return the entry, or null */
   const ParkEntry* oldest_after(bool any, std::uint32_t after) const {
     const ParkEntry* best = nullptr;
     for (std::uint32_t i = 0; i < n_; ++i) {
@@ -130,7 +130,7 @@ class ParkTable {
     }
     return best;
   }
-  /** Stores the reply in a free entry as the newest; false when none is free or the payload does not fit (it always does: see park_bytes). */
+  /** Stores the reply in a free entry as the newest; false when none is free or the payload does not fit (it always does: see park_bytes). @param call_id the call id @param status the status of the reply @param b the payload @return true when the reply is stored */
   bool park(std::uint32_t call_id, std::int32_t status, std::span<const std::byte> b) {
     if (b.size() > cap_ || call_id == 0 || call_id > 0xFFFFu) return false;
     for (std::uint32_t i = 0; i < n_; ++i) {

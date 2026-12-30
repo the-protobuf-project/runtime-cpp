@@ -15,7 +15,7 @@
 
 #if TPP_LINK_CALLS
 
-/* The first free entry; NOT_FOUND when the table is full, NOT_OPEN while a session loss completes the open calls (no call may start then). */
+/// The first free entry; NOT_FOUND when the table is full, NOT_OPEN while a session loss completes the open calls (no call may start then). @param l the link @return the index of the entry, or an error code as above
 static int32_t free_entry(const tpp_link *l) {
     int32_t found = TPP_LINK_E_NOT_FOUND;
     uint32_t i;
@@ -31,7 +31,7 @@ static int32_t free_entry(const tpp_link *l) {
     return found;
 }
 
-/* The next call id: the counter (0 stands for 1), skipping every id still in the table. The table has a free entry, so one try is free. */
+/// The next call id: the counter (0 stands for 1), skipping every id still in the table. The table has a free entry, so one try is free. @param l the link @return the call id
 static uint32_t next_id(const tpp_link *l) {
     uint32_t id = l->session.next_call_id;
     uint32_t t;

@@ -101,6 +101,7 @@ struct End {
 };
 }  // namespace
 
+/// Runs the reproduction on a pair of links (any argument leaves out call Y); 0 when the publish after the deadlines is taken, 1 when it is refused, 2 on a setup error.
 int main(int argc, char**) {  // any argument: skip call Y, to show that X alone is cancelled normally
   std::vector<std::uint8_t> ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(64, 244))), ba(ab.size());
   tpp_host_pair pair = {};

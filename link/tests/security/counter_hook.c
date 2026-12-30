@@ -11,6 +11,7 @@
 #include "tpp/link/security/sec.h"
 #endif
 
+/** Sets the send counter of l; TPP_LINK_E_BAD_STATE when it holds no send key, else TPP_LINK_OK. */
 int32_t tpp_link_sec_test_counter(tpp_link *l, uint32_t counter)
 {
 #if TPP_LINK_SECURITY

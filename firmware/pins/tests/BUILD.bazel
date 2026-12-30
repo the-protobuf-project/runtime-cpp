@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the pins module of firmware, as tests/CMakeLists.txt lists them."""
+
+load("//firmware:firmware.bzl", "tpp_fw_tests")
+
+tpp_fw_tests(
+    names = [
+        "pin_desk_test",
+        "pin_desk_analog_test",
+        "pads_test",
+    ],
+)

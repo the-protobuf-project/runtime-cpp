@@ -62,8 +62,8 @@ typedef struct tpp_link_kept {
     uint8_t codecs[TPP_LINK_MAX_CODECS];  /**< the codec ids this side offers, codecs_len of them */
     /** @{ */ uint8_t stream_window, spare;      /**< stream_window: own W, 0..TPP_LINK_STREAM_WINDOW_MAX (always 0 without streaming) */ /** @} */
 #if TPP_LINK_STREAMING
-    int32_t (*on_item)(void *user, const tpp_link_item *it);   /* an ITEM at the callee */
-    int32_t (*on_ritem)(void *user, const tpp_link_item *it);  /* an RITEM at the caller */
+    int32_t (*on_item)(void *user, const tpp_link_item *it);   /**< an ITEM at the callee */
+    int32_t (*on_ritem)(void *user, const tpp_link_item *it);  /**< an RITEM at the caller */
 #endif
     TPP_LINK_KEPT_TRACE /* call tracing, 28 bytes (options.h); tracing.md section 3 budgeted 16, see the note tracing/c-02 */
 } tpp_link_kept;
@@ -117,8 +117,13 @@ typedef struct tpp_link_tx_slot {
  * (received, consumed, granted); all u8, modulo 256. flags: TPP_LINK_STF_* (strm.h). The caller sends the request stream and receives the reply stream, the callee the reverse.
  */
 typedef struct tpp_link_stream {
-    uint8_t sent, limit, received, consumed, granted, flags;
-    uint8_t spare[2];
+    uint8_t sent;      /**< what this side has sent of its stream */
+    uint8_t limit;     /**< how far the peer lets it send */
+    uint8_t received;  /**< what this side has received of the peer's stream */
+    uint8_t consumed;  /**< what the application has taken of it */
+    uint8_t granted;   /**< how far this side has let the peer send */
+    uint8_t flags;     /**< TPP_LINK_STF_* (strm.h) */
+    uint8_t spare[2];  /**< 0 */
 } tpp_link_stream;
 #endif
 

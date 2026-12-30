@@ -18,7 +18,7 @@ int32_t tpp_host_pty_init(tpp_host_pty *p, const tpp_host_pty_config *cfg) {
     return TPP_LINK_OK;
 }
 
-/* Take what the port did: its handle on success, its error number and BAD_STATE for a refusal of the system (IO), else its own result. */
+/** Take what the port did: its handle on success, its error number and BAD_STATE for a refusal of the system (IO), else its own result. @param p the port @param rc the result of the UART's open @return TPP_LINK_OK, BAD_STATE, or the UART's result */
 static int32_t opened(tpp_host_pty *p, int32_t rc) {
     if (rc == TPP_LINK_OK) {
         p->fd = tpp_uart_handle(&p->uart);
