@@ -40,6 +40,7 @@ _CALL_TESTS = [
     "fail_ok_test",
     "park_end_test",
     "park_test",
+    "reason_test",
     "twoway_memory_test",
     "twoway_test",
 ]
@@ -77,6 +78,7 @@ _CALL_TESTS = [
         "park_end_test",
         "park_test",
         "ports_test",
+        "reason_test",
         "size_test",
         "stream_call_test",
         "stream_cancel_resume_test",

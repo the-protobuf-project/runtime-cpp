@@ -8,6 +8,7 @@
 #define TPP_LINK_CPP_TYPED_HPP_
 
 #include <concepts>
+#include <cstring>
 
 #include "tpp/link/cpp/call.hpp"
 
@@ -48,6 +49,9 @@ void call_thunk(const Closure& c, const tpp_link_result& r) {
     Result<Rep> v = CodecFor<Rep>::decode(as_bytes_of(r.payload, r.payload_len));
     if (v) out.value = std::move(v.value());
     else out.status = Rpc::Internal;
+  } else if (r.payload_len > 0 && r.payload_len <= kMaxReason) {  // the detail of a failure is its reason, when it is short enough to be one (no detail: no payload pointer)
+    std::memcpy(out.reason_text.data(), r.payload, r.payload_len);
+    out.reason_size = static_cast<std::uint8_t>(r.payload_len);
   }
   c.as<F>()(out);
 }
