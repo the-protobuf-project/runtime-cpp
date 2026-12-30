@@ -4,7 +4,8 @@
  * standard service of a device, tpp.firmware.v1.Device: it answers ExecuteCommand and
  * publishes events. A generated application base owns one when firmware.yaml says
  * "device_service: true". Everything runs on the runner's task; no heap. It is compiled
- * in a project (see device_codec.hpp); what it is made with is device_info.hpp.
+ * in a project (see device_codec.hpp); what it is made with is device_info.hpp. The
+ * bodies of the small members are in device_service_inline.hpp.
  * @ingroup fw_device */
 #ifndef TPP_FIRMWARE_DEVICE_SERVICE_HPP_
 #define TPP_FIRMWARE_DEVICE_SERVICE_HPP_
@@ -63,22 +64,14 @@ class DeviceService final : private RunnerListener {
   /// supported here". Before Runner::start; claim must outlive the service. The runner
   /// needs Runner::claim_by as well. @param claim the claim, which must outlive the
   /// service
-  void claim_by(Claim& claim) {
-    claim_ = &claim;
-    take_claim_ = &AnswerClaim;  // named only here, so that a device with no claim links
-                                 // neither the claim nor the store
-  }
+  void claim_by(Claim& claim);
   /// Answers the setting commands with settings, which must outlive the service. Without
   /// it they are "not supported here". Before Runner::start. @param settings the
   /// settings, which must outlive the service
-  void settings_by(SettingsGate& settings) {
-    settings_ = &settings;
-  }
+  void settings_by(SettingsGate& settings);
   /// How many commands the radio rule has refused since the start. @return how many
   /// commands the radio rule has refused since the start
-  std::uint32_t refusals() const {
-    return refusals_;
-  }
+  std::uint32_t refusals() const;
 
   /// The log of the device. The application may write to it too, on the runner's task.
   LogRing log;
@@ -95,9 +88,7 @@ class DeviceService final : private RunnerListener {
   /// When something is due next. @return the time, or now when something is due at once
   std::uint64_t next() const override;
   /// The device restarts: the pins that commands drove go safe.
-  void stopping() override {
-    desk_.make_safe();
-  }
+  void stopping() override;
 
   /// Answers one call: the radio rule, the command, the reply. @param in the command
   /// @param reply where the answer goes
@@ -250,5 +241,7 @@ class DeviceService final : private RunnerListener {
 };
 
 }  // namespace tpp::fw
+
+#include "tpp/firmware/device_service_inline.hpp"  // the bodies of the small members
 
 #endif  // TPP_FIRMWARE_DEVICE_SERVICE_HPP_
