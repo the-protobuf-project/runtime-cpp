@@ -53,6 +53,7 @@ struct OverMemory {
 };
 
 // The app: sets the interval once the session is open and prints what it reads. It pumps with the time it is given and never waits.
+//! [app]
 struct App {
   explicit App(const Connection& c) : link(c) {}
   Status Start() {
@@ -73,6 +74,7 @@ struct App {
   Call call;
   bool sent = false, replied = false, read = false;
 };
+//! [app]
 
 /// Runs the thermometer and its app over one kind of line: the device publishes, the app calls; loop keeps going until a signal, else one round of each.
 template <class Line>

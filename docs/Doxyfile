@@ -73,6 +73,8 @@ EXCLUDE_PATTERNS       = */tests/* \
 # The main page is the README with its links made links to GitHub: tools/check_doxygen.sh writes that copy and adds it here.
 USE_MDFILE_AS_MAINPAGE =
 IMAGE_PATH             = docs/assets
+# Where @snippet finds its files: paths from the root of the repository (tools/docgen puts the same regions in the READMEs).
+EXAMPLE_PATH           = .
 
 # The preprocessor: the declarations as a C++ program sees them, with the optional parts (encryption, the trace) and the parts of the default build (calls, streams) included,
 # and the attributes of the frameworks (alignment, an ISR, the stacks and semaphores of Zephyr) that Doxygen would read as names.

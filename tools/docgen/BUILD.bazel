@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""docgen: the generated parts of the READMEs and every snippet of the Markdown files (docgen.py says what it writes)."""
+
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# The modules of docgen, which each of its programs imports from its own folder.
+_LIB = [
+    "groups.py",
+    "render.py",
+    "snippets.py",
+]
+
+# The regions, the snippet blocks and groups.dox are read as they should be.
+sh_test(
+    name = "docgen_test",
+    srcs = ["docgen_test.py"],
+    data = _LIB,
+)
+
+# The READMEs and every snippet are current: what CI runs. It reads the real repository behind MODULE.bazel (git and every Markdown file), so it runs
+# outside the sandbox and never from the cache, as //tools:layers_test does.
+sh_test(
+    name = "docgen_check",
+    srcs = ["docgen.py"],
+    args = [
+        "--check",
+        "--root",
+        "$(rootpath //:MODULE.bazel)",
+    ],
+    data = _LIB + ["//:MODULE.bazel"],
+    tags = [
+        "checks",
+        "external",
+        "local",
+    ],
+)

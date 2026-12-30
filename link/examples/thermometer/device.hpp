@@ -32,6 +32,7 @@ class Device {
    * Serves SetInterval: the answer is the interval now in use, which is the one asked and takes effect at the next reading. An interval below kMinIntervalMs (none: 0 too) or above
    * kMaxIntervalMs ends the call with InvalidArgument, no response, and changes nothing. Ok, or what the link answers.
    */
+  //! [serve]
   tpp::link::Status Start() {
     return c_->serve(kSetInterval, [this](const Interval& want, tpp::link::Reply<Interval> reply) -> tpp::link::Status {
       if (want.ms < kMinIntervalMs || want.ms > kMaxIntervalMs) return reply.fail(tpp::link::Rpc::InvalidArgument);  // outside the contract
@@ -42,6 +43,7 @@ class Device {
       return tpp::link::Status::Ok;
     });
   }
+  //! [serve]
 
   /**
    * One round: publishes a reading when the session is open, none is waiting for its acknowledgement and the time has come; then pumps. Returns when to come

@@ -13,6 +13,7 @@
 namespace tpp_fw_test {
 
 /// The owner's application of most tests: the LED and the relay follow Switch, Get says the LED, Echo gives the bytes back. It has no Dim.
+//! [app]
 struct LampDevice : fwtest::v1::LampApp<LampDevice> {
   int started_runs = 0;  ///< How many times started() ran.
   int up_runs = 0;       ///< How many times link_up() ran.
@@ -31,6 +32,7 @@ struct LampDevice : fwtest::v1::LampApp<LampDevice> {
     s.on = parts.led.is_on();
     return tpp::link::Rpc::Ok;
   }
+//! [app]
   /// Says whether the LED is on.
   tpp::link::Rpc Get(const fwtest::v1::GetRequest&, fwtest::v1::State& s) {
     s.on = parts.led.is_on();
