@@ -24,7 +24,7 @@ The protobuf project's plugins turn a proto service into the code of a device. W
 here, in C with no heap and in C++20 on top, with a driver for each wire and a port for each chip, so a device moves from USB to Bluetooth, or from one
 board to another, by changing one line. Every module is usable by hand as well.
 
-<p align="center"><img src="docs/assets/layers.svg" width="900" alt="Your code calls the C++ or C API, on one C core, over a driver for each wire."></p>
+<p align="center"><img src="docs/assets/members.svg" width="900" alt="Your code, written by hand or generated, adds only the members it uses. firmware uses updates and link, updates uses link, and link's C core reaches the wires and the boards. Each member is its own Bazel module."></p>
 
 ## Start here
 

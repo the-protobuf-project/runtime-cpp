@@ -1,0 +1,11 @@
+--- a/toolchain/templates/compiler.BUILD	2026-12-26 02:24:47
++++ b/toolchain/templates/compiler.BUILD	2026-12-26 02:24:47
+@@ -38,7 +38,7 @@
+     srcs = [
+       PREFIX,
+       "{}/lib".format(PREFIX),
+-    ] + glob(["lib/gcc/{}/*".format(PREFIX)]),
++    ] + glob(["lib/gcc/{}/*".format(PREFIX)], exclude_directories = 0),
+ )
+ 
+ # libraries, headers and executables.
