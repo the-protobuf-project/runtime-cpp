@@ -11,7 +11,7 @@
 
 #include "tpp/link/core/mem.h"
 
-/* MixKey(DH(e, re)): the result goes into k, whose old value is not used again; the library may reject re, and 32 zero bytes are rejected here (spec.md section 10.3), both E_AUTH. */
+/** MixKey(DH(e, re)): the result goes into k, whose old value is not used again; the library may reject re, and 32 zero bytes are rejected here (spec.md section 10.3), both E_AUTH. @param n the Noise state @param c the crypto interface @return TPP_LINK_NOISE_OK, TPP_LINK_NOISE_E_AUTH or TPP_LINK_NOISE_E_CRYPTO */
 static int32_t mix_dh(tpp_link_noise *n, const tpp_link_crypto *c) {
     static const uint8_t zero[32] = {0};
     int32_t rc = c->dh(c->user, n->e, n->re, n->k);
@@ -25,7 +25,7 @@ static int32_t mix_dh(tpp_link_noise *n, const tpp_link_crypto *c) {
     return rc;
 }
 
-/* The tokens e, write and read: MixHash and MixKey of a public key. */
+/** The tokens e, write and read: MixHash and MixKey of a public key. @param n the Noise state @param c the crypto interface @param pub the public key @return TPP_LINK_NOISE_OK, or the failure of the step */
 static int32_t mix_pub(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *pub) {
     int32_t rc = tpp_link_noise_mix_hash(n, c, pub, 32u);
     return rc == TPP_LINK_NOISE_OK ? tpp_link_noise_mix_key(n, c, pub, 32u) : rc;
