@@ -6,23 +6,23 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-#define REG(addr) (*(volatile uint32_t *)(uintptr_t)(addr))
-#define UART_DATA 0x40004000u
-#define UART_CTRL 0x40004008u
-#define UART_BAUDDIV 0x40004010u
-#define TIMER_CTRL 0x40000000u
-#define TIMER_RELOAD 0x40000008u
-#define TIMER_INTCLEAR 0x4000000Cu
-#define TIMER1_CTRL 0x40001000u
-#define TIMER1_VALUE 0x40001004u
-#define TIMER1_RELOAD 0x40001008u
-#define TIMER_IRQ 8u
-#define NVIC_ISER0 0xE000E100u
-#define NVIC_IPR 0xE000E400u
-#define TICKS_PER_MS (configCPU_CLOCK_HZ / 1000u)
+#define REG(addr) (*(volatile uint32_t *)(uintptr_t)(addr)) ///< The 32-bit register at addr.
+#define UART_DATA 0x40004000u      ///< The data register of UART0.
+#define UART_CTRL 0x40004008u      ///< The control register of UART0.
+#define UART_BAUDDIV 0x40004010u   ///< The baud divider of UART0.
+#define TIMER_CTRL 0x40000000u     ///< The control register of timer 0.
+#define TIMER_RELOAD 0x40000008u   ///< The reload value of timer 0.
+#define TIMER_INTCLEAR 0x4000000Cu ///< The register that acknowledges the interrupt of timer 0.
+#define TIMER1_CTRL 0x40001000u    ///< The control register of timer 1.
+#define TIMER1_VALUE 0x40001004u   ///< The current value of timer 1, which counts down.
+#define TIMER1_RELOAD 0x40001008u  ///< The reload value of timer 1.
+#define TIMER_IRQ 8u               ///< The interrupt number of timer 0.
+#define NVIC_ISER0 0xE000E100u     ///< The first interrupt set-enable register of the NVIC.
+#define NVIC_IPR 0xE000E400u       ///< The interrupt priority registers of the NVIC, one byte per interrupt.
+#define TICKS_PER_MS (configCPU_CLOCK_HZ / 1000u) ///< The counts of a timer in one millisecond.
 
-static volatile board_isr_fn timer_hook;
-static volatile int timer_periodic;
+static volatile board_isr_fn timer_hook; ///< What the interrupt of timer 0 runs, or NULL.
+static volatile int timer_periodic;      ///< Non-zero when timer 0 runs every period, 0 for one shot.
 
 void board_init(void) {
     REG(UART_BAUDDIV) = 16u;
@@ -79,7 +79,7 @@ uint32_t board_counter_ticks(void) {
     return 0xFFFFFFFFu - REG(TIMER1_VALUE);
 }
 
-/* Timer 0 interrupt: acknowledge, stop when it is a one-shot, run the hook. */
+/** Timer 0 interrupt: acknowledge, stop when it is a one-shot, run the hook. */
 void Timer0_Handler(void) {
     REG(TIMER_INTCLEAR) = 1u;
     if (!timer_periodic) {
@@ -99,6 +99,7 @@ void tpp_test_assert_failed(const char *file, int line) {
     board_exit(97);
 }
 
+/** Called by FreeRTOS when a task overflows its stack: prints the name of the task and ends the run as a failure. @param task the task (not used) @param name its name */
 void vApplicationStackOverflowHook(TaskHandle_t task, char *name) {
     (void)task;
     board_puts("FAIL stack overflow in ");

@@ -10,15 +10,15 @@
 #include "test.h"
 #include "tpp/link/codes.h"
 
-#define LOOP_EVENTS 200u   /* interrupts of the loop: one every millisecond */
-#define LOOP_BOUND_MS 50u  /* no wait of the loop may run longer: a lost wake would make it wait its whole 500 ms */
+#define LOOP_EVENTS 200u   ///< interrupts of the loop: one every millisecond
+#define LOOP_BOUND_MS 50u  ///< no wait of the loop may run longer: a lost wake would make it wait its whole 500 ms
 
-static tpp_link_conn conn;
-static struct k_timer timer;
-static volatile uint32_t events;
-static volatile int32_t isr_rc = 99;
+static tpp_link_conn conn;           ///< The conn of the test.
+static struct k_timer timer;         ///< The kernel timer whose handler wakes the conn.
+static volatile uint32_t events;     ///< The flag of the application: the interrupts of the loop so far.
+static volatile int32_t isr_rc = 99; ///< What tpp_link_conn_wake returned in the handler; 99 until it ran.
 
-/* The conn of the test: no link, only the hooks of the memory driver and the signal of the main thread in the slot. */
+/** The conn of the test: no link, only the hooks of the memory driver and the signal of the main thread in the slot. */
 static void make_conn(void) {
     conn.struct_size = (uint32_t)sizeof conn;
     conn.abi_version = TPP_LINK_ABI_VERSION;
@@ -26,27 +26,27 @@ static void make_conn(void) {
     tpp_link_conn_hook(&conn, &tpp_memory_hooks);
 }
 
-/* In the handler: the call of the application, the one that must be right in an interrupt. */
+/** In the handler: the call of the application, the one that must be right in an interrupt. @param t the timer (not used) */
 static void hook_wake(struct k_timer *t) {
     (void)t;
     isr_rc = tpp_link_conn_wake(&conn);
 }
 
-/* In the handler: the flag of the application, then the wake (a periodic timer: the loop below). */
+/** In the handler: the flag of the application, then the wake (a periodic timer: the loop below). @param t the timer (not used) */
 static void hook_flag_and_wake(struct k_timer *t) {
     (void)t;
     events++;
     isr_rc = tpp_link_conn_wake(&conn);
 }
 
-/* The milliseconds that tpp_link_conn_wait took until ms from now; *rc is its result. */
+/** The milliseconds that tpp_link_conn_wait took until ms from now; *rc is its result. @param ms the milliseconds to wait @param rc receives what the wait returned @return the milliseconds it took */
 static uint64_t wait_for(uint64_t ms, int32_t *rc) {
     const uint64_t start = tpp_os_now_ms();
     *rc = tpp_link_conn_wait(&conn, start + ms);
     return tpp_os_now_ms() - start;
 }
 
-/* The loop of an application: look at the flag, work for a time that moves with the round, and wait only when nothing is new; the interrupt lands at every point of it. */
+/** The loop of an application: look at the flag, work for a time that moves with the round, and wait only when nothing is new; the interrupt lands at every point of it. @return the longest wait in milliseconds, or 0xFFFFFFFF when a wait failed or ran its whole time */
 static uint32_t loop_longest_wait(void) {
     uint32_t handled = 0u, longest = 0u;
     while (handled < LOOP_EVENTS) {

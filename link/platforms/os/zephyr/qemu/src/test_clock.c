@@ -5,7 +5,7 @@
 
 #include "test.h"
 
-/* One wait of ms milliseconds on test_sig that nobody wakes: the clock after it, and what the wait returned. */
+/** One wait of ms milliseconds on test_sig that nobody wakes: the clock after it, and what the wait returned. @param ms the milliseconds to wait @param until receives the time the wait was given @param rc receives what the wait returned @return the clock after the wait */
 static uint64_t timed_wait(uint32_t ms, uint64_t *until, int32_t *rc) {
     *until = tpp_os_now_ms() + ms;
     *rc = tpp_os_signal_wait(&test_sig, *until);

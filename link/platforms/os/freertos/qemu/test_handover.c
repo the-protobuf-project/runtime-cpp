@@ -10,21 +10,24 @@
 #include "test.h"
 #include "tpp/link/codes.h"
 
-#define SLOTS 8u
-#define PRODUCERS 3u /* 0 and 1 are tasks, 2 is the timer interrupt */
+#define SLOTS 8u ///< The records that the queue holds.
+#define PRODUCERS 3u ///< The producers: 0 and 1 are tasks, 2 is the timer interrupt.
 
+/** One record of the queue: who put it, and its place in that producer's sequence. */
 typedef struct record {
-    uint32_t producer, seq;
+    uint32_t producer; ///< the producer, below PRODUCERS
+    uint32_t seq;      ///< 0 for its first record, then one more each
 } record;
 
-static const uint32_t total[PRODUCERS] = {200u, 150u, 100u};
-static uint64_t memory[(SLOTS * (sizeof(record) + 8u)) / 8u + 8u];
-static tpp_link_handover queue;
-static StaticTask_t tcb[2];
-static StackType_t stack[2][256];
-static volatile uint32_t isr_next, full_hits;
+static const uint32_t total[PRODUCERS] = {200u, 150u, 100u}; ///< The records that each producer puts.
+static uint64_t memory[(SLOTS * (sizeof(record) + 8u)) / 8u + 8u]; ///< The memory of the queue, with room to spare.
+static tpp_link_handover queue;                                    ///< The hand-over queue under test.
+static StaticTask_t tcb[2];       ///< The control blocks of the two producer tasks.
+static StackType_t stack[2][256]; ///< The stacks of the two producer tasks.
+static volatile uint32_t isr_next;  ///< The sequence number of the next record of the interrupt.
+static volatile uint32_t full_hits; ///< The puts that the full queue refused.
 
-/* Puts one record and wakes the consumer; false when the queue is full. */
+/** Puts one record and wakes the consumer; false when the queue is full. @param producer the producer @param seq the record's number in its sequence @param in_isr non-zero in an interrupt @return 1 when the record was put, 0 when the queue was full */
 static int put_and_wake(uint32_t producer, uint32_t seq, int in_isr) {
     const record r = {producer, seq};
     if (tpp_link_handover_put(&queue, &r, sizeof r) != TPP_LINK_OK) {
@@ -39,7 +42,7 @@ static int put_and_wake(uint32_t producer, uint32_t seq, int in_isr) {
     return 1;
 }
 
-/* A producer task (the priority is the task's, and decides who preempts whom): its records in order; a full queue is retried a tick later. */
+/** A producer task (the priority is the task's, and decides who preempts whom): its records in order; a full queue is retried a tick later. @param arg the number of the producer, 0 or 1 */
 static void producer_main(void *arg) {
     const uint32_t id = (uint32_t)(uintptr_t)arg;
     for (uint32_t seq = 0u; seq < total[id];) {
@@ -55,7 +58,7 @@ static void producer_main(void *arg) {
     vTaskSuspend(NULL);
 }
 
-/* The interrupt: one record per millisecond. */
+/** The interrupt: one record per millisecond. */
 static void hook_producer(void) {
     if (isr_next >= total[2]) {
         board_timer_stop();
