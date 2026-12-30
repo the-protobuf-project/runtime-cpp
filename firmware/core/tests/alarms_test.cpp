@@ -16,7 +16,6 @@ struct Bare {
   Runner runner;                                  ///< The runner.
   Bare() { tpp::fw::sim::reset(); (void)runner.start(1000); }
 };
-}  // namespace
 
 TEST(Alarms, OnceRunsOnceAtItsTime) {
   Bare b;
@@ -47,7 +46,7 @@ TEST(Alarms, EveryRunsOnTimeAndTheRoundSaysWhenNext) {
   ASSERT_TRUE(id.ok());
   EXPECT_EQ(b.runner.run_due(t0 + 1), t0 + 1000);
   for (std::uint32_t n = 1; n <= 5; ++n) {
-    const std::uint64_t due = t0 + 1000u * n;
+    const std::uint64_t due = t0 + (std::uint64_t{1000} * n);
     EXPECT_EQ(b.runner.run_due(due - 1), due);
     EXPECT_EQ(runs, static_cast<int>(n) - 1);
     EXPECT_EQ(b.runner.run_due(due), due + 1000);
@@ -118,3 +117,5 @@ TEST(Alarms, TheTableCountsItsAlarms) {
   t.run(60);
   EXPECT_EQ(t.count(), 0u);
 }
+
+}  // namespace

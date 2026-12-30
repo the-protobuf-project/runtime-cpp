@@ -8,13 +8,13 @@
 #   equal: the run with A and B and the run with two C peers, both with --trace, must write the same trace byte for byte (what the two runtimes
 #          do on the wire and in their answers is the same).
 # The Kotlin peer is built in the other repository by build_kotlin_jars.sh (one command, here), which copies the jar into .kotlin-jars of this repository
-# (the flag //tools/external:kotlin_jars is that folder, and gives it to the test as TPP_KOTLIN_JARS) and writes beside it a stamp with a digest of the Kotlin sources it was built from (kotlin_jar.sh). The jar is found at TPP_KOTLIN_PEER_JAR, or
+# (the flag //link/bazel/external:kotlin_jars is that folder, and gives it to the test as TPP_KOTLIN_JARS) and writes beside it a stamp with a digest of the Kotlin sources it was built from (kotlin_jar.sh). The jar is found at TPP_KOTLIN_PEER_JAR, or
 # there. It is no input of Bazel, so the test compares the stamp with the digest of the sources now (the folders of kj_files "peer": src/main, BUILD.bazel and *.bzl
 # of the packages, and MODULE.bazel, in the checkout next to this repository or in the folder TPP_KOTLIN_SOURCES; tests, services and examples of that checkout
 # are no input). A time stamp is not looked at. Missing jar, no java, no stamp or another digest: the test FAILS and prints the command (build_kotlin_jars.sh); nothing skips it. A jar of the same sources
 # runs. Without any sources (a jar from elsewhere and no checkout) one line says that freshness was not checked. Tests of this: run_cross_jar_test.sh.
 # The Go peer (runtime-go, link/cmd/linkpeer, TPP_INTEROP_GO) and the Rust peer (runtime-rs, link/src/bin/linkpeer, TPP_INTEROP_RUST) are binaries of other
-# repositories and no input of Bazel either. They are found at the flag //tools/external:go_peer or :rust_peer (bazelisk test --//tools/external:go_peer=PATH), which Bazel gives to the test as
+# repositories and no input of Bazel either. They are found at the flag //link/bazel/external:go_peer or :rust_peer (bazelisk test --//link/bazel/external:go_peer=PATH), which Bazel gives to the test as
 # TPP_INTEROP_GO or TPP_INTEROP_RUST. While the flag is empty Bazel skips every test with that letter in it (it shows as SKIPPED in the summary); run by hand with the variable unset the test
 # FAILS with one line that names the flag. With the variable set, a missing binary FAILS and prints the build command. The binary is stale, and the test FAILS with the newest source, the binary and the command, when a non-test source file
 # of the packages it is built from (go_packages and rust_dirs below, one folder each, no subfolders), or one of the files that name the dependencies (go.mod
@@ -106,7 +106,7 @@ native_check() { # native_check KIND: skip, a missing binary and a stale binary 
   local root build newest
   native_setup "$1"
   if [ -z "$n_peer" ]; then
-    echo "TEST FAILED: $n_var is not set: $n_name peer not run. Set it with bazelisk test --//tools/external:$n_flag=PATH_OF_LINKPEER (under Bazel an empty flag skips the test, so this is a direct run)"
+    echo "TEST FAILED: $n_var is not set: $n_name peer not run. Set it with bazelisk test --//link/bazel/external:$n_flag=PATH_OF_LINKPEER (under Bazel an empty flag skips the test, so this is a direct run)"
     exit 1
   fi
   root=$(native_root)

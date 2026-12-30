@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The tests of the core module of firmware, as tests/CMakeLists.txt lists them."""
 
-load("//firmware:firmware.bzl", "tpp_fw_tests")
+load("//:firmware.bzl", "tpp_fw_tests")
 
 tpp_fw_tests(
     names = [
@@ -28,8 +28,8 @@ tpp_fw_tests(
     timeout = "moderate",
     names = ["bluetooth_test"],
     deps = [
-        "//link/drivers/bluetooth:cpp",
-        "//link/drivers/bluetooth:fake",
-        "//link/drivers/bluetooth:rig",
+        "@tpp_runtime_cc.link//drivers/bluetooth:cpp",
+        "@tpp_runtime_cc.link//drivers/bluetooth:fake",
+        "@tpp_runtime_cc.link//drivers/bluetooth:rig",
     ],
 )

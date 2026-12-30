@@ -4,7 +4,6 @@
  * and a chip whose watchdog cannot be stopped makes the runner keep its waits short. @ingroup fw_core */
 #include "rig.hpp"
 
-using tpp::fw::Life;
 using tpp::fw::Runner;
 using tpp::fw::RunnerOptions;
 using tpp_fw_test::Rig;
@@ -18,7 +17,6 @@ struct Seen {
   std::uint32_t feeds = 0;    ///< Fed this many times when the alarm began.
   std::uint32_t after = 0;    ///< Fed this many times after the alarm fed twice.
 };
-}  // namespace
 
 TEST(Watchdog, ItIsArmedWhileThePassRunsAndStoppedBeforeTheWait) {
   sim::reset();
@@ -111,3 +109,5 @@ TEST(Watchdog, ARunnerThatWasNotBootedArmsNothing) {
   EXPECT_FALSE(sim::watchdog_armed());
   EXPECT_EQ(sim::watchdog_feeds(), 0u);
 }
+
+}  // namespace

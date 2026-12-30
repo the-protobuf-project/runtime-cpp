@@ -7,6 +7,8 @@
 
 using namespace settings_test;
 
+namespace {
+
 TEST(Settings, StartWithTheDefaultsInTheOrderOfTheNumbers) {
   Rig r;
   EXPECT_EQ(r.settings.after(0), kLevel);
@@ -114,3 +116,5 @@ TEST(Settings, EachChangeIsToldOnceAndAnEqualValueIsNoChange) {
   EXPECT_EQ(r.settings.changed(), kLevel);
   EXPECT_EQ(r.last, 0);
 }
+
+}  // namespace

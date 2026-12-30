@@ -14,7 +14,6 @@ reader ReaderOf(Rig& r) {
   using namespace tpp::fw;
   return {CNumber(r.settings, kLevel), CNumber(r.settings, kLimit), CFlag(r.settings, kOn), CBytes(r.settings, kKey), 0, 0};
 }
-}  // namespace
 
 TEST(AppCSettings, CCodeReadsTheDefaultsAndThenWhatWasWritten) {
   Rig r;
@@ -58,3 +57,5 @@ TEST(AppCSettings, NullAndEmptyHandlesGiveNothing) {
   EXPECT_EQ(tpp_fw_bytes_setting_get(nullptr).size, 0u);
   EXPECT_EQ(tpp_fw_bytes_setting_get(&no_bytes).size, 0u);
 }
+
+}  // namespace

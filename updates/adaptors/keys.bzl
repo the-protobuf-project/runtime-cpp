@@ -14,7 +14,7 @@ def updates_check_keys(name, tables, **kwargs):
         name = name,
         srcs = tables,
         outs = [name + ".checked"],
-        cmd = "sh $(execpath //updates/adaptors:check_keys.sh) $(SRCS) && echo checked > $@",
-        tools = ["//updates/adaptors:check_keys.sh"],
+        cmd = "sh $(execpath //adaptors:check_keys.sh) $(SRCS) && echo checked > $@",
+        tools = ["//adaptors:check_keys.sh"],
         **kwargs,
     )

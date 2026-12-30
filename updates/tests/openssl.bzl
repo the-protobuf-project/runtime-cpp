@@ -59,5 +59,5 @@ def _openssl_impl(module_ctx):
 
 openssl = module_extension(
     implementation = _openssl_impl,
-    doc = "Makes @openssl. Use it in the root module: openssl = use_extension(\"//updates/tests:openssl.bzl\", \"openssl\"); use_repo(openssl, \"openssl\").",
+    doc = "Makes @openssl. Use it in the root module: openssl = use_extension(\"//tests:openssl.bzl\", \"openssl\"); use_repo(openssl, \"openssl\").",
 )

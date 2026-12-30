@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Runs Doxygen on docs/Doxyfile with warnings as errors (runtime-cpp #33, Phase 2): every header and source of link, updates and firmware (tests left out), each function
 # with its parameters and result, each field, enum value, macro and file-local name documented.
-# Before Doxygen it checks two things that Doxygen does not see: every include/ folder of a member is in the INPUT of the Doxyfile (a new one would be left out
+# Before Doxygen it checks two things that Doxygen does not see: every folder of a member that holds code is in the INPUT of the Doxyfile (a new one would be left out
 # without a warning), and every @ingroup names a group that a groups.dox defines. The main page is the README; its links to files of the repository are made
 # links to GitHub (in a copy, mainpage.md in the output folder), since the pages show only the code.
 # Usage: tools/check_doxygen.sh [ROOT] [OUT], or tools/check_doxygen.sh --self-test [ROOT]  ROOT is the repository (default: this one) or a file of its root, such as MODULE.bazel (as check_layers.sh);
@@ -28,7 +28,7 @@ if [ "${1:-}" = --self-test ]; then
   src="${2:-$here/..}"
   if [ -f "$src" ]; then src="$(dirname "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$src")")"; fi
   cp "$src/docs/Doxyfile" "$work/docs/Doxyfile"
-  printf 'INPUT = a/groups.dox a/include\nINCLUDE_PATH = a/include\nIMAGE_PATH =\n' >> "$work/docs/Doxyfile"  # the last value of a tag is the one that holds
+  printf 'INPUT = a/groups.dox a/include\nINCLUDE_PATH = a/include\nIMAGE_PATH =\nEXAMPLE_PATH =\n' >> "$work/docs/Doxyfile"  # the last value of a tag is the one that holds
   printf '# A\n' > "$work/README.md"
   printf '/** @defgroup a A\n * The group. */\n' > "$work/a/groups.dox"
   good='/** @file a/include/a.h The header. @ingroup a */\n/** Adds. @param x a number @return x + 1 */\nint add(int x);\n'
@@ -61,8 +61,9 @@ while read -r dir; do
   while read -r in; do
     case "$dir/" in "$in"/*) covered=1 ;; esac
   done <<< "$inputs"
-  if [ "$covered" = 0 ]; then echo "FAIL: $dir holds public headers and is not in the INPUT of docs/Doxyfile"; fail=1; fi
-done < <(git ls-files --cached --others --exclude-standard '*.h' '*.hpp' | grep -oE '^(.*/)?include/' | sort -u | grep -vE '(^|/)(tests?|examples|benches|fuzz|golden|vectors|broker)/')
+  if [ "$covered" = 0 ]; then echo "FAIL: $dir holds code of a member and is not in the INPUT of docs/Doxyfile"; fail=1; fi
+done < <(git ls-files --cached --others --exclude-standard '*.c' '*.h' '*.cc' '*.cpp' '*.hpp' | sed 's|/[^/]*$|/|' | sort -u |
+  grep -vE '(^|/)(tests?|testing|examples|fuzz|golden|vectors|broker)/')
 
 defined="$(git ls-files --cached --others --exclude-standard '*.dox' | xargs grep -ohE '@defgroup [A-Za-z0-9_]+' | awk '{ print $2 }' | sort -u)"
 while read -r name; do

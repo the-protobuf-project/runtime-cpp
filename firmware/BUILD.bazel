@@ -2,41 +2,44 @@
 # SPDX-License-Identifier: Apache-2.0
 """The firmware member: the library of a device over Link (C++20), one package per module (firmware.bzl), as firmware/CMakeLists.txt builds it.
 
-bazel test //firmware/...       every test of the member, on the simulated chip (hw/sim). crypto/ needs Mbed TLS 4 and is built by CMake only (crypto/CMakeLists.txt).
+bazel test //...       every test of the member, on the simulated chip (hw/sim). crypto/ needs Mbed TLS 4 and is built by CMake only (crypto/CMakeLists.txt).
 """
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library")
+load("@tpp_runtime_cc.link//bazel:language.bzl", "CXX_OPTS")
 load(":firmware.bzl", "MODULES")
 
 # Every package of this member.
 package_group(
     name = "member",
-    packages = ["//firmware/..."],
+    packages = ["//..."],
 )
 
 package(default_visibility = [":member"])
 
-exports_files(["checks.conf"])
+exports_files([
+    "MODULE.bazel",  # the tree checks find the repository behind it
+    "checks.conf",
+])
 
-# The interface of the chip (tpp/hw.h and its siblings), which an implementation gives: //firmware/hw/sim on a computer.
+# The interface of the chip (tpp/hw.h and its siblings), which an implementation gives: //hw/sim on a computer.
 cc_library(
     name = "hw_api",
     hdrs = glob(["include/tpp/hw*.h"]),
     includes = ["include"],
-    deps = ["//link"],
+    deps = ["@tpp_runtime_cc.link//:link"],
 )
 
 # What every module uses of Link: the C core, its C++ API, the connection and the hand-over of the drivers, and the OS port of the board of the build.
 cc_library(
     name = "link_deps",
     deps = [
-        "//link",
-        "//link:cpp",
-        "//link/drivers/conn",
-        "//link/drivers/conn:cpp",
-        "//link/drivers/shared:handover",
-        "//link/platforms:os",
+        "@tpp_runtime_cc.link//:cpp",
+        "@tpp_runtime_cc.link//:link",
+        "@tpp_runtime_cc.link//drivers/conn",
+        "@tpp_runtime_cc.link//drivers/conn:cpp",
+        "@tpp_runtime_cc.link//drivers/shared:handover",
+        "@tpp_runtime_cc.link//platforms:os",
     ],
 )
 
@@ -58,7 +61,7 @@ cc_library(
     cxxopts = CXX_OPTS,
     includes = ["include"],
     visibility = ["//visibility:public"],
-    deps = ["//firmware/" + m for m in MODULES] + [
+    deps = ["//" + m for m in MODULES] + [
         ":crypto_headers",
         ":hw_api",
     ],

@@ -22,7 +22,6 @@ void Fill(Rig& r) {
   ASSERT_TRUE(r.settings.write(kLevel, Signed(3)).ok());
   ASSERT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());
 }
-}  // namespace
 
 TEST(SettingsFault, ADamagedHoldTimeIsOneFailureHoweverOftenItIsRead) {
   Rig r;
@@ -140,3 +139,5 @@ TEST(FactoryReset, IsRefusedWhenTheSettingsCannotBeErasedAndGoesOnWithDefaultsWh
   EXPECT_EQ(r.settings.value(kKey).size, 0);
   EXPECT_EQ(r.changes, changes + 1);
 }
+
+}  // namespace

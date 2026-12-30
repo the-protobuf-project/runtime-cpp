@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
 
-# The language standards live in tools/bazel/language.bzl, the one place to change them (as in link/CMakeLists.txt).
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../tools/bazel/language.bzl" tpp_language)
+# The language standards live in link/bazel/language.bzl, the one place to change them (as in link/CMakeLists.txt).
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../link/bazel/language.bzl" tpp_language)
 string(REGEX MATCH "C_STD = \"c([0-9]+)\"" _ "${tpp_language}")
 set(TPP_C_STANDARD "${CMAKE_MATCH_1}")
 string(REGEX MATCH "CXX_STD = \"c\\+\\+([0-9]+)\"" _ "${tpp_language}")
 set(TPP_CXX_STANDARD "${CMAKE_MATCH_1}")
 if(NOT TPP_C_STANDARD OR NOT TPP_CXX_STANDARD)
-  message(FATAL_ERROR "cannot read C_STD and CXX_STD from tools/bazel/language.bzl")
+  message(FATAL_ERROR "cannot read C_STD and CXX_STD from link/bazel/language.bzl")
 endif()
 
 # The firmware member: a CMake project of its own (cmake -S firmware) that the root CMakeLists.txt also adds, after link. Its public target is tpp::firmware
@@ -135,7 +135,7 @@ if(TPP_BUILD_TESTS)
   # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root. check_headers.sh compiles the C headers of HEADERS and sweeps
   # every header of include/, with the include roots of link that USES_INCLUDES of checks.conf names; testing/CMakeLists.txt also compiles each C++ header alone.
   set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")
-  add_test(NAME firmware_headers_test COMMAND bash "${TPP_REPO_ROOT}/tools/check_headers.sh" firmware "${TPP_REPO_ROOT}")
+  add_test(NAME firmware_headers_test COMMAND bash "${TPP_REPO_ROOT}/link/bazel/checks/check_headers.sh" firmware "${TPP_REPO_ROOT}")
   set_tests_properties(firmware_headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")
-  add_test(NAME firmware_no_alloc COMMAND bash "${TPP_REPO_ROOT}/tools/check_no_alloc.sh" $<TARGET_FILE:tpp_firmware> $<TARGET_FILE:tpp_firmware_hw_sim>)
+  add_test(NAME firmware_no_alloc COMMAND bash "${TPP_REPO_ROOT}/link/bazel/checks/check_no_alloc.sh" $<TARGET_FILE:tpp_firmware> $<TARGET_FILE:tpp_firmware_hw_sim>)
 endif()

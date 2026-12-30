@@ -19,10 +19,7 @@ _TREE_CHECK_TAGS = [
 
 # The scripts that the tests of a member run (an sh_test of the member names them as srcs).
 exports_files([
-    "check_headers.sh",
-    "check_no_alloc_test.sh",
     "members.txt",
-    "tidy.bzl",
 ])
 
 sh_binary(
@@ -45,12 +42,6 @@ sh_binary(
 sh_binary(
     name = "check_mbedtls",
     srcs = ["check_mbedtls.sh"],
-)
-
-sh_binary(
-    name = "check_no_alloc",
-    srcs = ["check_no_alloc.sh"],
-    visibility = ["//visibility:public"],
 )
 
 # tools/members.txt and the folders of the repository agree (check_members.sh). The script finds the real repository behind the link of
@@ -151,6 +142,7 @@ buildifier(
     name = "buildifier",
     exclude_patterns = [
         "./bazel-*/*",
+        "./*/bazel-*/*",
         "./build/*",
         "./.git/*",
     ],
@@ -163,6 +155,7 @@ buildifier_test(
     name = "buildifier_test",
     exclude_patterns = [
         "./bazel-*/*",
+        "./*/bazel-*/*",
         "./build/*",
         "./.git/*",
     ],

@@ -9,7 +9,7 @@ Status: design of runtime-cpp#15 (spec side: link#18), written 2026-12-28. The c
 ## 1. Rules of this work
 
 - Link writes no cryptography. X25519, ChaCha20-Poly1305, SHA-256, HMAC-SHA-256 and the random generator are called through `tpp_link_crypto` (`tpp/link/security.h`), a struct of function pointers with `struct_size`, in the style of `tpp_link_conn_hooks`. The core holds the Noise state machine and Link's framing of spec.md section 10, nothing else.
-- Off by default. The option is `--//link:security=true` (`TPP_LINK_SECURITY`, CMake `TPP_LINK_SECURITY`), declared like `streaming`. Without it every new file is empty (one `#if` around the whole file), every hook in an old file is inside `#if TPP_LINK_SECURITY`, and `tools/size_report.sh` gives the numbers it gave before (cortex_m4 21,495 bytes of text).
+- Off by default. The option is `--@tpp_runtime_cc.link//:security=true` (`TPP_LINK_SECURITY`, CMake `TPP_LINK_SECURITY`), declared like `streaming`. Without it every new file is empty (one `#if` around the whole file), every hook in an old file is inside `#if TPP_LINK_SECURITY`, and `tools/size_report.sh` gives the numbers it gave before (cortex_m4 21,495 bytes of text).
 - Never plain by accident. A required side never sends or accepts a plain SETUP, message, PING or CLOSE (spec.md 3.7). A build without the option has no way to become required: `tpp_link_security_enable` is not defined there, so a program that calls it does not link. A required side whose crypto interface fails does not fall back to plain: it refuses (section 7) or loses the session.
 - Keys: the application supplies them (`key_for`); Link stores none and logs none. The 32-byte pre-shared key is read when it is mixed in and wiped at once. No key storage design beyond spec.md 10.4.
 
@@ -76,7 +76,7 @@ CLOSE: sealed when keyed. Local close keeps the send key until the CLOSE is take
 
 `tpp_link_sec`, 32-bit target: crypto, key_for and user pointers (12), scratch pointer (4), key_id, flags, role and status bytes, the two raw HELLO bytes (8), send counter and replay hi (8), replay map (8), then one union: the Noise state (h, ck, k, e, re, 160 bytes) or the two cipher keys, which take the place of e and re (Split writes them there; hs_msg.c asserts it). Measured (GCC 13.2, Cortex-M4, 2026-12-28): `tpp_link_sec` is 208 bytes and the state of a link with counters is 224 bytes larger with the option (296 to 520 for the test shape in the size probe); spec.md 10.9 says about 230 plus 16 for the counters. The scratch buffer (max_packet - 21) is the application's.
 
-Code and stack, GCC 13.2 at -Os, streaming and counters on (`tools/size_report.sh link cortex_m4 rv32imac`, with `BAZEL_FLAGS=--//link:security=true` for the option on; `tools/stack_report.sh --cross CONFIG link`, with `CFLAGS=-DTPP_LINK_SECURITY=1` for the option on). The "after" column and both rv32imac rows were measured again on 2026-12-28 and are the numbers of the README; "before" is the state before the size and stack work of runtime-cpp#15 step 2:
+Code and stack, GCC 13.2 at -Os, streaming and counters on (`tools/size_report.sh link cortex_m4 rv32imac`, with `BAZEL_FLAGS=--@tpp_runtime_cc.link//:security=true` for the option on; `tools/stack_report.sh --cross CONFIG link`, with `CFLAGS=-DTPP_LINK_SECURITY=1` for the option on). The "after" column and both rv32imac rows were measured again on 2026-12-28 and are the numbers of the README; "before" is the state before the size and stack work of runtime-cpp#15 step 2:
 
 | | before | after |
 |---|---:|---:|

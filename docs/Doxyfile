@@ -42,13 +42,42 @@ WARN_AS_ERROR          = YES
 WARN_FORMAT            = "$file:$line: $text"
 WARN_LOGFILE           =
 
-# The input: the three members, whole; the groups first, so every @ingroup finds its @defgroup.
+# The input: the groups first, so every @ingroup finds its @defgroup; then the folders of each member that hold its code. A member's folder is not
+# given whole: it is a Bazel workspace, and Doxygen would follow its bazel-* links. tools/check_doxygen.sh fails when a source is outside them.
 INPUT                  = link/groups.dox \
                          updates/groups.dox \
                          firmware/groups.dox \
-                         link \
-                         updates \
-                         firmware
+                         link/adapters \
+                         link/benches \
+                         link/drivers \
+                         link/hub \
+                         link/include \
+                         link/platforms \
+                         link/src \
+                         updates/adaptors \
+                         updates/host \
+                         updates/include \
+                         updates/onelink \
+                         updates/service \
+                         updates/src \
+                         firmware/app \
+                         firmware/boards \
+                         firmware/claim \
+                         firmware/common \
+                         firmware/core \
+                         firmware/crypto \
+                         firmware/ctl \
+                         firmware/device \
+                         firmware/effects \
+                         firmware/gateway \
+                         firmware/health \
+                         firmware/hw \
+                         firmware/include \
+                         firmware/parts \
+                         firmware/pins \
+                         firmware/settings \
+                         firmware/store \
+                         firmware/transport
 INPUT_ENCODING         = UTF-8
 FILE_PATTERNS          = *.h \
                          *.hpp \
@@ -69,12 +98,19 @@ EXCLUDE_PATTERNS       = */tests/* \
                          *_test_*.* \
                          */golden/* \
                          */build/* \
-                         */bazel-*
+                         */bazel-bin/* \
+                         */bazel-out/* \
+                         */bazel-testlogs/* \
+                         */bazel-link/* \
+                         */bazel-updates/* \
+                         */bazel-firmware/*
 # The main page is the README with its links made links to GitHub: tools/check_doxygen.sh writes that copy and adds it here.
 USE_MDFILE_AS_MAINPAGE =
 IMAGE_PATH             = docs/assets
 # Where @snippet finds its files: paths from the root of the repository (tools/docgen puts the same regions in the READMEs).
-EXAMPLE_PATH           = .
+EXAMPLE_PATH           = link/examples \
+                         updates/examples \
+                         firmware/testing
 
 # The preprocessor: the declarations as a C++ program sees them, with the optional parts (encryption, the trace) and the parts of the default build (calls, streams) included,
 # and the attributes of the frameworks (alignment, an ISR, the stacks and semaphores of Zephyr) that Doxygen would read as names.

@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # updates examples: a device and a host over UDP, with the fake platform
 
-Two programs and a tool, built with Bazel (`bazelisk build //updates/examples:all`; they need the OpenSSL folder and the nanopb folder of `user.bazelrc`, as the tests do):
+Two programs and a tool, built with Bazel (`bazelisk build //examples:all`; they need the OpenSSL folder and the nanopb folder of `user.bazelrc`, as the tests do):
 
 | Program | What it is |
 | --- | --- |
@@ -31,4 +31,4 @@ The device prints lines that begin with `device: ` and the host lines that begin
 
 ## The test
 
-`//updates/examples:two_process_test` runs the three programs: a whole update with the host killed (SIGKILL) when the device holds about a quarter of the image and started again (it resumes at the offset the device reports), the device that restarts into the trial and is started again, the confirm, and a second update that the host reverts (ROLLED_BACK). Then the **device** is killed with SIGKILL: in the middle of an upload of 400,000 bytes (a new host sends only what the device did not hold, and the update ends confirmed), and right after ApplyUpdate, when its record says SWITCHING (the device is started again, runs the new image on trial, and a new host confirms). At the end the device is started once more and says that it runs the confirmed 1.0.0.5 and that attempt 10 is confirmed.
+`//examples:two_process_test` runs the three programs: a whole update with the host killed (SIGKILL) when the device holds about a quarter of the image and started again (it resumes at the offset the device reports), the device that restarts into the trial and is started again, the confirm, and a second update that the host reverts (ROLLED_BACK). Then the **device** is killed with SIGKILL: in the middle of an upload of 400,000 bytes (a new host sends only what the device did not hold, and the update ends confirmed), and right after ApplyUpdate, when its record says SWITCHING (the device is started again, runs the new image on trial, and a new host confirms). At the end the device is started once more and says that it runs the confirmed 1.0.0.5 and that attempt 10 is confirmed.

@@ -3,15 +3,18 @@
 """Build settings of the repository."""
 
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 
 package(default_visibility = ["//visibility:public"])
 
 exports_files([
+    "cc.bzl",
     "language.bzl",
+    "tidy.bzl",
     "defs.bzl",
 ])
 
-# Turns -Werror on for this repository's own targets: --//tools/bazel:werror=true.
+# Turns -Werror on for this repository's own targets: --//link/bazel:werror=true.
 # The .bazelrc of this repository sets it; it defaults to False so that users
 # who depend on this library are never broken by a new compiler warning.
 bool_flag(
@@ -22,4 +25,16 @@ bool_flag(
 config_setting(
     name = "werror_enabled",
     flag_values = {":werror": "True"},
+)
+
+# The clang-tidy of tidy.bzl: common.bazelrc points it at @llvm_toolchain//:clang-tidy in --config=tidy, from the member that runs it.
+label_flag(
+    name = "clang_tidy",
+    build_setting_default = ":no_clang_tidy",
+)
+
+# What clang_tidy is without --config=tidy: a program that says so and fails.
+sh_binary(
+    name = "no_clang_tidy",
+    srcs = ["no_clang_tidy.sh"],
 )

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the packet module: varints, parse, builders and the worked examples of spec.md section 16."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -12,10 +12,10 @@ cc_library(
     testonly = True,
     hdrs = ["pkt.h"],
     deps = [
-        "//link:events",
-        "//link:packet",
-        "//link:state",
-        "//link/tests/frame:hex",
+        "//:events",
+        "//:packet",
+        "//:state",
+        "//tests/frame:hex",
     ],
 )
 
@@ -43,8 +43,8 @@ tpp_cc_test(
     name = "examples_test",
     srcs = ["examples_test.cc"],
     deps = _DEPS + [
-        "//link:frame",
-        "//link:state",
-        "//link/tests/support:features",
+        "//:frame",
+        "//:state",
+        "//tests/support:features",
     ],
 )

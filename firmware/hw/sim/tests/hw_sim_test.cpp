@@ -22,7 +22,6 @@ int32_t Post(void* ctx, std::uint32_t what, std::uint32_t value) {
   s->value = value;
   return TPP_LINK_OK;
 }
-}  // namespace
 
 TEST(HwSim, AnOutputKeepsItsLevelAndEveryActionIsLogged) {
   sim::reset();
@@ -153,3 +152,5 @@ TEST(HwSim, TheWatchdogExpiresWhenNotFedAndAsksForARestartWithItsReason) {
   EXPECT_EQ(tpp_hw_watchdog_start(0), TPP_LINK_E_UNSUPPORTED);
   EXPECT_TRUE(sim::watchdog_armed());
 }
+
+}  // namespace

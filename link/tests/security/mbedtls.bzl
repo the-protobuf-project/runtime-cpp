@@ -66,5 +66,5 @@ def _mbedtls_impl(module_ctx):
 
 mbedtls = module_extension(
     implementation = _mbedtls_impl,
-    doc = "Makes @mbedtls. Use it in the root module: mbedtls = use_extension(\"//link/tests/security:mbedtls.bzl\", \"mbedtls\"); use_repo(mbedtls, \"mbedtls\").",
+    doc = "Makes @mbedtls. Use it in the root module: mbedtls = use_extension(\"//tests/security:mbedtls.bzl\", \"mbedtls\"); use_repo(mbedtls, \"mbedtls\").",
 )

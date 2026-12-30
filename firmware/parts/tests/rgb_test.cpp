@@ -16,7 +16,6 @@ namespace {
 constexpr Wire kRgb{"led", 8, Role::Output, Active::High, 0, false};
 constexpr Wire kBad{"ghost", 64, Role::Output, Active::High, 0, false};  // the simulated chip has pins 0 to 63
 constexpr std::uint32_t kWhite = 0x101010;
-}  // namespace
 
 TEST(RgbLed, BootSendsDarkBeforeAnyLinkAndSetShowsSoftWhite) {
   sim::reset();
@@ -95,3 +94,5 @@ TEST(RgbLed, TheSafeLevelOfTheWireDecidesTheFirstColour) {
   EXPECT_TRUE(led.is_on());
   EXPECT_EQ(sim::rgb(9), kWhite);
 }
+
+}  // namespace

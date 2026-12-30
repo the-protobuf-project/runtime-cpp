@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The minimal MQTT 5 client: the codec of the packets that spec.md 4.7 needs, and the client over the sockets port (docs/mqtt.md section 4)."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # The codec: the variable byte integer, the framing, the properties, the packets a client writes and the ones a broker sends. Pure, no socket, no allocation.
 tpp_c_library(
@@ -18,8 +18,8 @@ tpp_c_library(
     hdrs = ["packet.h"],
     visibility = ["//visibility:public"],
     deps = [
-        "//link:headers",
-        "//link/platforms/stacks/mqtt",
+        "//:headers",
+        "//platforms/stacks/mqtt",
     ],
 )
 
@@ -71,10 +71,10 @@ tpp_c_library(
     visibility = ["//visibility:public"],
     deps = [
         ":codec",
-        "//link:headers",
-        "//link/platforms:current_sockets",
-        "//link/platforms:os",
-        "//link/platforms/stacks/mqtt",
+        "//:headers",
+        "//platforms:current_sockets",
+        "//platforms:os",
+        "//platforms/stacks/mqtt",
     ],
 )
 

@@ -9,6 +9,8 @@ using tpp_fw_test::Rig;
 namespace sim = tpp::fw::sim;
 namespace fv = fwtest::v1;
 
+namespace {
+
 TEST(EndToEnd, HostSwitchesTheLampAndReadsItBack) {
   sim::reset();
   Rig<> r;
@@ -93,3 +95,5 @@ TEST(EndToEnd, BytesThatAreNotTheRequestAreRefusedAndTheMethodDoesNotRun) {
   EXPECT_EQ(sim::action_count(), actions);  // Switch did not run: no pin was written
   EXPECT_EQ(sim::level(fv::kLedPin), 0);
 }
+
+}  // namespace

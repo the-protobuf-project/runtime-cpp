@@ -3,7 +3,7 @@
 """The streaming tests of the interop orchestrator (docs/interop.md section 8.5): the C peer (c), the Kotlin peer (k), the Go peer (g) and the Rust peer (r)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link:options.bzl", "needs_features")
+load("//:options.bzl", "needs_features")
 load(":interop.bzl", "cross_test", "interop_test")
 
 PAIRS = {

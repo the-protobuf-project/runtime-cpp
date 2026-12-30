@@ -16,14 +16,14 @@ cmake -S . -B build -DTPP_UPDATES_SERVICE=ON -DTPP_NANOPB_DIR=/path/to/nanopb
 cmake --build build --target tpp_updates tpp_updates_service tpp_updates_host      # run: they build
 ```
 
-The device links `tpp::updates` (the C core), `tpp::updates_service` (serves the generated update service on a Link) and the host `tpp::updates_host`. They build. The tests are Bazel's for now (`bazelisk test //updates/...`). They need OpenSSL 3 in `TPP_OPENSSL_DIR`.
+The device links `tpp::updates` (the C core), `tpp::updates_service` (serves the generated update service on a Link) and the host `tpp::updates_host`. They build. The tests are Bazel's for now (`cd updates && bazelisk test //...`). They need OpenSSL 3 in `TPP_OPENSSL_DIR`.
 
 > [!NOTE]
 > Not tried: the Bazel tests.
 
 ## Run a device and a host
 
-A device and a host over UDP on 127.0.0.1, with a fake flash and bootloader. These are the programs of [`two_process_test.sh`](../../updates/examples/two_process_test.sh). Build them with `bazelisk build //updates/examples:all`.
+A device and a host over UDP on 127.0.0.1, with a fake flash and bootloader. These are the programs of [`two_process_test.sh`](../../updates/examples/two_process_test.sh). Build them with `cd updates && bazelisk build //examples:all`.
 
 ```
 

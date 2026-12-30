@@ -103,24 +103,30 @@ Point Bazel at the `link` checkout beside this one, then run one test:
 
 <!-- clean-clone:setup -->
 ```sh
-echo 'common --override_module=tpp_link=../link' > user.bazelrc
+echo "common --override_module=tpp_link=$PWD/../link" > user.bazelrc
 ```
 <!-- /clean-clone:setup -->
 
 <!-- clean-clone:check -->
 ```sh
-bazelisk test //link/tests/vectors:vec_frame
+cd link && bazelisk test //tests/vectors:vec_frame
 ```
 <!-- /clean-clone:check -->
 
 CI runs these two blocks in a new clone, on macOS and Linux, with Bazel 8.9.0 and 9.4.0.
 
+Each member is a Bazel module of its own (`tpp_runtime_cc.link`, `.updates`, `.firmware`): Bazel runs in its folder, and the labels are its own.
+The `user.bazelrc` of the root applies in every member.
+
 ```sh
-bazelisk test //link/...                                 # the tests, with the shared test vectors
-bazelisk test //link/... --//link:streaming=false        # without streaming calls
-bazelisk test --config=asan //link/...                   # with AddressSanitizer
-bazelisk run //link/examples:thermometer                 # the example above
-tools/check_both.sh                                      # the plain and the protected suite, one PASS or FAIL line each
+cd link
+bazelisk test //...                                               # the tests, with the shared test vectors
+bazelisk test //... --@tpp_runtime_cc.link//:streaming=false      # without streaming calls
+bazelisk test --config=asan //...                                 # with AddressSanitizer
+bazelisk run //examples:thermometer                               # the example above
+cd ..
+tools/each_member.sh bazelisk test //...                          # every member
+tools/check_both.sh                                               # the plain and the protected suite, one PASS or FAIL line each
 ```
 
 > [!NOTE]
@@ -155,38 +161,26 @@ target_link_libraries(device PRIVATE tpp::link tpp::link_cpp tpp::link_udp tpp_l
 
 ### Bazel
 
-In `MODULE.bazel`, with the commit you want (or `local_path_override(module_name = "tpp_runtime_cpp", path = "../runtime-cpp")`):
+Each member is a module: add the ones you use. In `MODULE.bazel`, with the commit you want (or `local_path_override(module_name = "tpp_runtime_cc.link", path = "../runtime-cpp/link")`):
 
 ```starlark
-bazel_dep(name = "tpp_runtime_cpp", version = "0.0.0")
+bazel_dep(name = "tpp_runtime_cc.link", version = "0.0.0")
 git_override(
-    module_name = "tpp_runtime_cpp",
+    module_name = "tpp_runtime_cc.link",
     commit = "<commit>",
     remote = "https://github.com/the-protobuf-project/runtime-cpp.git",
+    strip_prefix = "link",
 )
 ```
 
-Depend on `@tpp_runtime_cpp//link`, `@tpp_runtime_cpp//link:cpp` and a driver: `@tpp_runtime_cpp//link/drivers/udp:cpp` for the C++ factories, `@tpp_runtime_cpp//link/drivers/udp` for the C ones.
+Depend on `@tpp_runtime_cc.link//:link`, `@tpp_runtime_cc.link//:cpp` and a driver: `@tpp_runtime_cc.link//drivers/udp:cpp` for the C++ factories,
+`@tpp_runtime_cc.link//drivers/udp` for the C ones. `tpp_runtime_cc.updates` and `tpp_runtime_cc.firmware` are added the same way (`strip_prefix`
+`updates` or `firmware`); each brings link with it.
 
 > [!NOTE]
 > Not tried: Bazel.
 
-### Targets
-
-| What | Bazel | CMake |
-| --- | --- | --- |
-| The C core | `//link` | `tpp::link` |
-| The C++ API (header only) | `//link:cpp` | `tpp::link_cpp` |
-| Typed helpers for C | `//link:headers` | `tpp::link_typed` |
-| The connection every factory fills | `//link/drivers/conn` (C), `//link/drivers/conn:cpp` (C++) | `tpp::link_conn` |
-| UDP | `//link/drivers/udp` (C), `//link/drivers/udp:cpp` (C++) | `tpp::link_udp` |
-| Serial | `//link/drivers/serial`, `//link/drivers/serial:cpp` | `tpp::link_serial` |
-| Memory | `//link/drivers/memory`, `//link/drivers/memory:cpp` | `tpp::link_memory` |
-| Bluetooth, peripheral role | `//link/drivers/bluetooth`, `//link/drivers/bluetooth:cpp` | `tpp::link_bluetooth`, and `tpp::link_bluetooth_stub` on a computer |
-| MQTT 5 through a broker | `//link/drivers/mqtt`, `//link/drivers/mqtt:cpp`, with the client of [`platforms/stacks/mqtt`](../../link/platforms/stacks/mqtt) | `tpp::link_mqtt` and `tpp_link_mqtt_client` |
-| CAN (ISO-TP) | `//link/drivers/can` (C only) | `tpp::link_can` |
-| Several services on one link, in C | `//link/hub` | `tpp::link_hub` |
-| nanopb codecs | `//link/adapters/nanopb` | `tpp::link_nanopb` (with `-DTPP_NANOPB_DIR`) |
+The Bazel and CMake name of every library is in [link's README](../../link/README.md#targets).
 
 ### Boards
 

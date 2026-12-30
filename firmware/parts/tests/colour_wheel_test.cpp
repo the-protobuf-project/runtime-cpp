@@ -16,7 +16,6 @@ namespace {
 int Most(Colour c) { return std::max({c.red, c.green, c.blue}); }
 /// The weakest channel.
 int Least(Colour c) { return std::min({c.red, c.green, c.blue}); }
-}  // namespace
 
 TEST(ColourWheel, TheSixCornersArePure) {
   static_assert(FromHsv(0, 100, 100) == Colour{255, 0, 0});
@@ -78,3 +77,5 @@ TEST(ColourWheel, NumbersOutOfRangeAreHarmless) {
   EXPECT_LE(Most(FromHsv(UINT32_MAX, UINT32_MAX, UINT32_MAX, 60)), 60);
   EXPECT_TRUE(FromHsv(10, 100, 100, 0) == kDark);
 }
+
+}  // namespace

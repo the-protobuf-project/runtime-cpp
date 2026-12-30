@@ -21,7 +21,6 @@ std::uint32_t Spend(Settings& s) {
   while (kept < 100 && s.write(kLimit, Unsigned(1000 + s.number(kLimit))).ok()) ++kept;
   return kept;
 }
-}  // namespace
 
 TEST(WriteTime, RunningTimeAddsUpOverRestartsAndCrashes) {
   sim::reset();
@@ -117,3 +116,5 @@ TEST(WriteTime, AStoreThatDoesNotAnswerCostsNothing) {
   }
   EXPECT_EQ(Spend(r.settings), kWritesAtOnce - 2);
 }
+
+}  // namespace

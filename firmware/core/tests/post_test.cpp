@@ -15,6 +15,8 @@ using tpp::fw::Runner;
 using tpp::link::Status;
 namespace sim = tpp::fw::sim;
 
+namespace {
+
 TEST(Post, RecordsComeOutInOrderAndAFullQueueDropsAndCounts) {
   sim::reset();
   Runner runner;
@@ -185,3 +187,5 @@ TEST(Post, AWatchedPinPostsFromTheInterruptThreadAndTheButtonIsToldOnTheRunnersT
   EXPECT_TRUE(where.load() == loop.get_id());
   loop.join();
 }
+
+}  // namespace

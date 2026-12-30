@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """The Bluetooth transport, peripheral role, over a port that a stack provides (api.md section 7.1): the portable binding, its factories, a stub port and a fake stack for the tests."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 load(":rig.bzl", "tpp_bt_rig")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # The portable binding: records of a stack into events and units of a conn, and the factories. It needs a port at link time (stub, or a stack's), the
 # core and an OS port; it compiles for a device with the headers of the OS contract and the queue only.
@@ -27,9 +27,9 @@ _HDRS = [
 _DEPS = [
     ":board_header",
     ":os_header",
-    "//link:headers",
-    "//link/drivers/conn",
-    "//link/drivers/shared:handover",
+    "//:headers",
+    "//drivers/conn",
+    "//drivers/shared:handover",
 ]
 
 tpp_c_library(
@@ -41,18 +41,18 @@ tpp_c_library(
 )
 
 # The headers of the OS contract and of the board, without their sources: the binding is compiled against them, so that it also builds for a device
-# (cortex_m4); the program links the OS port (//link/platforms:os) and the board (//link/platforms:current_board), or a device's own.
+# (cortex_m4); the program links the OS port (//platforms:os) and the board (//platforms:current_board), or a device's own.
 cc_library(
     name = "os_header",
-    hdrs = ["//link/platforms:os/os.h"],
+    hdrs = ["//platforms:os/os.h"],
     include_prefix = "link/platforms/os",
-    strip_include_prefix = "/link/platforms/os",
+    strip_include_prefix = "/platforms/os",
 )
 
 cc_library(
     name = "board_header",
-    hdrs = ["//link/platforms:boards/host/board.h"],
-    strip_include_prefix = "/link/platforms/boards/host",
+    hdrs = ["//platforms:boards/host/board.h"],
+    strip_include_prefix = "/platforms/boards/host",
 )
 
 # The port of a build without a stack: every function is UNSUPPORTED (the same application source builds on a computer).
@@ -63,14 +63,13 @@ tpp_c_library(
     deps = [":bluetooth"],
 )
 
-# The parts of a port that need no stack (layout.h): the advertising data, the UUIDs, the MTU arithmetic, a CCC write. The ports of NimBLE, BTstack and Zephyr link it; it
-# needs no OS and builds for a device too.
+# The parts of a port that need no stack (layout.h): the advertising data, the UUIDs, the MTU arithmetic, a CCC write. The ports of NimBLE, BTstack and Zephyr link it; it needs no OS and builds for a device too.
 tpp_c_library(
     name = "layout",
     srcs = ["layout.c"],
     hdrs = ["layout.h"],
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 # The bytes against hand-written ones from the Bluetooth Core Specification: the one test of what the three ports share.
@@ -80,19 +79,19 @@ tpp_cc_test(
     srcs = ["test/layout_test.cc"],
     deps = [
         ":layout",
-        "//link:headers",
+        "//:headers",
     ],
 )
 
-# bluetooth.hpp for the C++ layer: bluetooth::Connect, Use, Register and Memory (header-only C++20; link //link too).
+# bluetooth.hpp for the C++ layer: bluetooth::Connect, Use, Register and Memory (header-only C++20; link //:link too).
 tpp_cc_library(
     name = "cpp",
     hdrs = ["bluetooth.hpp"],
     visibility = ["//visibility:public"],
     deps = [
         ":bluetooth",
-        "//link/drivers/conn:cpp",
-        "//link/drivers/shared:board_nonce",
+        "//drivers/conn:cpp",
+        "//drivers/shared:board_nonce",
     ],
 )
 
@@ -149,6 +148,7 @@ tpp_cc_test(
     size = "small",
     srcs = ["test/pump_test.cc"],
     deps = [
+        ":bluetooth_private_hdrs",  # binding.h, which only the binding includes otherwise (bazel/cc.bzl)
         ":cpp",
         ":rig",
     ],
@@ -162,11 +162,11 @@ tpp_cc_test(
     deps = [
         ":cpp",
         ":stub",
-        "//link",
-        "//link/platforms:current_board",
-        "//link/platforms:os",
-        "//link/tests/support",
-        "//link/tests/support:api",
+        "//:link",
+        "//platforms:current_board",
+        "//platforms:os",
+        "//tests/support",
+        "//tests/support:api",
         "@googletest//:gtest",
     ],
 )
@@ -186,9 +186,9 @@ tpp_c_library(
     srcs = _SRCS,
     hdrs = _HDRS,
     defines = ["TPP_LINK_HANDOVER_LOCK=1"],
-    deps = [d for d in _DEPS if d != "//link/drivers/shared:handover"] + [
-        "//link/drivers/shared:critical_host",
-        "//link/drivers/shared:handover_locked",
+    deps = [d for d in _DEPS if d != "//drivers/shared:handover"] + [
+        "//drivers/shared:critical_host",
+        "//drivers/shared:handover_locked",
     ],
 )
 

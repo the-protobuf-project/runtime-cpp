@@ -17,7 +17,7 @@ namespace tpp::fw {
 
 /// The keys of the library. A number is never used again for something else. An application takes its own from kFirstAppKey on; a key that this firmware
 /// does not know is left alone, so a value of another version is still there when that version comes back.
-enum StoreKey : std::uint32_t {
+enum StoreKey : std::uint32_t {  // NOLINT(performance-enum-size): a key is a 32-bit number of the store, and an application's go past 16 bits
   kKeySettings = 1,   ///< The message Settings of the product, one value.
   kKeyOwner = 2,      ///< The owner flag of the claim (claim.hpp).
   kKeyClaimHold = 3,  ///< How long the claim button must be held, in milliseconds, 4 bytes.

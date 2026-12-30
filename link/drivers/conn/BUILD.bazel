@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """The connection of a link to a transport: the same type for every driver (api.md section 1.4, Connect and Use)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
-# tpp_link_conn and the parts the factories of the drivers are made of. It needs the entry points of the core at link time (link //link);
+# tpp_link_conn and the parts the factories of the drivers are made of. It needs the entry points of the core at link time (link //:link);
 # the library itself depends on the public headers only.
 tpp_c_library(
     name = "conn",
@@ -19,12 +19,12 @@ tpp_c_library(
     hdrs = ["conn.h"],
     visibility = ["//visibility:public"],
     deps = [
-        "//link:headers",
-        "//link/drivers/shared",
+        "//:headers",
+        "//drivers/shared",
     ],
 )
 
-# Storage<Limits> and Connection (header-only C++20; link //link too).
+# Storage<Limits> and Connection (header-only C++20; link //:link too).
 tpp_cc_library(
     name = "cpp",
     hdrs = [
@@ -36,7 +36,7 @@ tpp_cc_library(
     visibility = ["//visibility:public"],
     deps = [
         ":conn",
-        "//link:cpp",
+        "//:cpp",
     ],
 )
 
@@ -45,10 +45,10 @@ cc_library(
     name = "wake_cases",
     testonly = True,
     hdrs = ["wake_cases.h"],
-    visibility = ["//link:member"],
+    visibility = ["//:member"],
     deps = [
-        "//link:headers",
-        "//link/platforms:os",
+        "//:headers",
+        "//platforms:os",
         "@googletest//:gtest",
     ],
 )
@@ -59,8 +59,8 @@ tpp_cc_test(
     srcs = ["conn_test.cc"],
     deps = [
         ":conn",
-        "//link",
-        "//link/tests/support:api",
+        "//:link",
+        "//tests/support:api",
     ],
 )
 
@@ -71,10 +71,10 @@ tpp_cc_test(
     srcs = ["nonce_test.cc"],
     deps = [
         ":conn",
-        "//link",
-        "//link:state",
-        "//link/platforms:current_board",
-        "//link/tests/support:api",
+        "//:link",
+        "//:state",
+        "//platforms:current_board",
+        "//tests/support:api",
     ],
 )
 
@@ -85,8 +85,8 @@ cc_library(
     hdrs = ["hooks_script.h"],
     deps = [
         ":conn",
-        "//link:state",
-        "//link/tests/support:api",
+        "//:state",
+        "//tests/support:api",
         "@googletest//:gtest",
     ],
 )
@@ -98,7 +98,7 @@ tpp_cc_test(
     srcs = ["hooks_test.cc"],
     deps = [
         ":hooks_script",
-        "//link",
+        "//:link",
     ],
 )
 
@@ -109,7 +109,7 @@ tpp_cc_test(
     srcs = ["step_events_test.cc"],
     deps = [
         ":hooks_script",
-        "//link",
+        "//:link",
     ],
 )
 
@@ -131,7 +131,7 @@ tpp_cc_test(
     srcs = ["events_test.cc"],
     deps = [
         ":cpp_script",
-        "//link",
+        "//:link",
     ],
 )
 
@@ -142,7 +142,7 @@ tpp_cc_test(
     srcs = ["unit_status_test.cc"],
     deps = [
         ":cpp_script",
-        "//link",
+        "//:link",
     ],
 )
 
@@ -153,7 +153,7 @@ tpp_cc_test(
     srcs = ["events_pair_test.cc"],
     deps = [
         ":cpp_script",
-        "//link",
+        "//:link",
     ],
 )
 
@@ -163,7 +163,7 @@ tpp_cc_test(
     srcs = ["storage_test.cc"],
     deps = [
         ":cpp",
-        "//link",
-        "//link/tests/support:api",
+        "//:link",
+        "//tests/support:api",
     ],
 )

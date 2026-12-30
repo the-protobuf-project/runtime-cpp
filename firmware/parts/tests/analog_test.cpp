@@ -15,7 +15,6 @@ namespace sim = tpp::fw::sim;
 namespace {
 constexpr Wire kSensor{"pot", 5, Role::Sensor, Active::High, 0, false};
 constexpr Wire kNoAdc{"pot", 30, Role::Sensor, Active::High, 0, false};  // pin 30 has no ADC on the simulated chip
-}  // namespace
 
 TEST(AnalogSensor, ReadsWhatTheWorldPutsOnThePinInMillivolts) {
   sim::reset();
@@ -95,3 +94,5 @@ TEST(Button, TheSensorOfTheApplicationIsStartedByTheRunnerAndRead) {
   EXPECT_EQ(r.app.parts.sensor.last_mv(), 2100u);
   EXPECT_EQ(sim::mode(tpp_fw_test::kSensorPin), sim::kUnset);  // the runner did not make the ADC pin a digital pin
 }
+
+}  // namespace

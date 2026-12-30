@@ -36,7 +36,6 @@ void ExpectRuns(ClaimRig& r) {
   EXPECT_EQ(r.runner.machine().move_at(moves - 2).to, Life::LinkWait);
   EXPECT_EQ(r.Switch(true), Rpc::Ok);
 }
-}  // namespace
 
 TEST(EarlySession, WithTheClaimOff) {
   sim::reset();
@@ -89,3 +88,5 @@ TEST(EarlySession, OneThatIsClosedAgainBeforeTheStartIsNone) {
   EXPECT_EQ(r.app.up_runs, 0);
   EXPECT_EQ(r.app.lost_runs, 0);
 }
+
+}  // namespace

@@ -36,7 +36,6 @@ int AfterPowerLoss() {
   Desk d;
   return d.First();
 }
-}  // namespace
 
 TEST(Kept, ComesBackAfterAPowerLossOnceItStoodStill) {
   sim::reset();
@@ -114,3 +113,5 @@ TEST(Kept, AFlashThatRefusesIsTriedAgain) {
   }
   EXPECT_EQ(AfterPowerLoss(), 9);
 }
+
+}  // namespace

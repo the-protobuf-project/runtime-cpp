@@ -19,20 +19,20 @@ flowchart TB
 | module | what it is for |
 | --- | --- |
 | `include/tpp/` | The public C ABI (`tpp/link.h`, `tpp/link/*.h`) and the C++20 layer (`tpp/link.hpp`, `tpp/link/cpp/`). Generated code includes these paths; they do not move. |
-| `src/tpp/link/core/` | The C core with no heap: the public entry points (`api*.c`), the state layout (`layout.c`) and the helpers every module includes (`mem.h`). Bazel `//link:link` and `//link:state`. |
-| `src/tpp/link/core/events/` | The only callers of the application's callbacks, the counters, and the trace emitter. `//link:events`. |
-| `src/tpp/link/core/packet/` | Packet and message-header encode and decode; pure functions. `//link:packet`. |
-| `src/tpp/link/core/data/` | Channels, messages, calls and streams: one target (`//link:data`), the four submodules call each other. Its own trace sites (`trace_msg`). |
+| `src/tpp/link/core/` | The C core with no heap: the public entry points (`api*.c`), the state layout (`layout.c`) and the helpers every module includes (`mem.h`). Bazel `@tpp_runtime_cc.link//:link` and `@tpp_runtime_cc.link//:state`. |
+| `src/tpp/link/core/events/` | The only callers of the application's callbacks, the counters, and the trace emitter. `@tpp_runtime_cc.link//:events`. |
+| `src/tpp/link/core/packet/` | Packet and message-header encode and decode; pure functions. `@tpp_runtime_cc.link//:packet`. |
+| `src/tpp/link/core/data/` | Channels, messages, calls and streams: one target (`@tpp_runtime_cc.link//:data`), the four submodules call each other. Its own trace sites (`trace_msg`). |
 | `src/tpp/link/core/data/channel/` | The send and receive channels: acknowledgements, fragments, retransmission. |
 | `src/tpp/link/core/data/call/` | Calls in and out: REQUEST, REPLY, CANCEL, the call tables. |
 | `src/tpp/link/core/data/message/` | Published messages and their delivery. |
 | `src/tpp/link/core/data/stream/` | Streaming calls: ITEM, END, grants. |
-| `src/tpp/link/core/session/` | HELLO and SETUP: names, codecs, a lost session. `//link:session`. |
-| `src/tpp/link/core/io/` | The receive pipeline and the send scheduler (`//link:io`), with the packet trace sites (`trace_pkt`). |
+| `src/tpp/link/core/session/` | HELLO and SETUP: names, codecs, a lost session. `@tpp_runtime_cc.link//:session`. |
+| `src/tpp/link/core/io/` | The receive pipeline and the send scheduler (`@tpp_runtime_cc.link//:io`), with the packet trace sites (`trace_pkt`). |
 | `src/tpp/link/core/io/receive/` | The receive pipeline, DATA admission, sealed packets, the report of ended messages. |
 | `src/tpp/link/core/io/schedule/` | The send scheduler and the timers. |
-| `src/tpp/link/frame/` | CRC-32 and COBS. `//link:frame`. |
-| `src/tpp/link/security/` | Link's own protection (Noise handshake, SEALED packets); empty without `--//link:security=true`. |
+| `src/tpp/link/frame/` | CRC-32 and COBS. `@tpp_runtime_cc.link//:frame`. |
+| `src/tpp/link/security/` | Link's own protection (Noise handshake, SEALED packets); empty without `--@tpp_runtime_cc.link//:security=true`. |
 | `hub/` | Several services on one link, outside the core. |
 | `drivers/conn`, `drivers/shared` | The layer every driver is built on, the hand-over queue, the critical section. |
 | `drivers/memory`, `serial`, `udp`, `bluetooth` | One driver per wire. |

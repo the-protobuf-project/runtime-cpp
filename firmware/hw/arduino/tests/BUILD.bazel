@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """The tests of the Arduino hw on a computer, over a fake Arduino core and a fake ESP-IDF (as tests/CMakeLists.txt builds them)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS", "C_OPTS")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library", "cc_test")
+load("@tpp_runtime_cc.link//bazel:language.bzl", "CXX_OPTS", "C_OPTS")
+load("//:firmware.bzl", "repo_includes")
 
 # The headers of ESP-IDF that start.c and store.c include by name, each one line that includes the fake.
 _IDF = [
@@ -24,15 +25,21 @@ genrule(
 )
 
 # The folders the sources find their headers in: this one (the fakes), the hw of both frameworks, the interface of the chip, Link's and the board's.
-_INCLUDES = [
-    "-Ifirmware/hw/arduino/tests",
-    "-Ifirmware/hw/arduino",
-    "-Ifirmware/hw/esp-idf",
-    "-Ifirmware/include",
-    "-Ilink/include",
-    "-Ilink/platforms/boards/esp32s3",
-    "-I$(GENDIR)/firmware/hw/arduino/tests/idf",
-]
+_INCLUDES = repo_includes(
+    [
+        "hw/arduino/tests",
+        "hw/arduino",
+        "hw/esp-idf",
+        "include",
+    ],
+    [
+        "include",
+        "platforms/boards/esp32s3",
+    ],
+) + ["-I$(GENDIR)/" + repo_includes(
+    ["hw/arduino/tests/idf"],
+    [],
+)[0][len("-I"):]]
 
 # Every header that the tests and the files under test include.
 _HEADERS = glob([
@@ -40,12 +47,12 @@ _HEADERS = glob([
     "*.hpp",
 ]) + [
     ":idf_headers",
-    "//firmware/hw/arduino:esp32.h",
-    "//firmware/hw/esp-idf:internal.h",
-    "//firmware/hw/esp-idf:pwm_math.h",
-    "//firmware/hw/esp-idf:store_name.h",
-    "//firmware/hw/esp-idf:store_room.h",
-    "//link/platforms/boards/esp32s3:board.h",
+    "//hw/arduino:esp32.h",
+    "//hw/esp-idf:internal.h",
+    "//hw/esp-idf:pwm_math.h",
+    "//hw/esp-idf:store_name.h",
+    "//hw/esp-idf:store_room.h",
+    "@tpp_runtime_cc.link//platforms/boards/esp32s3:board.h",
 ]
 
 # The defines of start_test: the board's UART0, the USB CDC of the core and the Arduino variant of the hw.
@@ -59,11 +66,12 @@ _START = [
 cc_library(
     name = "start_c",
     testonly = True,
-    srcs = ["//firmware/hw/arduino:start.c"] + _HEADERS,
+    srcs = ["//hw/arduino:start.c"] + _HEADERS,
     conlyopts = C_OPTS,
     copts = _INCLUDES,
     local_defines = _START + ["freopen=tpp_test_freopen"],
-    deps = ["//firmware:hw_api"],
+    tags = ["no-tidy"],  # Arduino's files against the fakes, through the -I of copts, which the tidy aspect does not see
+    deps = ["//:hw_api"],
 )
 
 # One test: its sources, the files under test and the headers, with the strict warnings.
@@ -74,8 +82,9 @@ cc_library(
     copts = _INCLUDES,
     cxxopts = CXX_OPTS,
     local_defines = defines,
+    tags = ["no-tidy"],  # as start_c
     deps = deps + [
-        "//firmware:hw_api",
+        "//:hw_api",
         "@googletest//:gtest_main",
     ],
 ) for name, srcs, defines, deps in [
@@ -85,9 +94,9 @@ cc_library(
             "pins_test.cpp",
             "fake.cpp",
             "fake_esp32.cpp",
-            "//firmware/hw/arduino:pins.cpp",
-            "//firmware/hw/arduino:watch.cpp",
-            "//firmware/hw/arduino:pwm.cpp",
+            "//hw/arduino:pins.cpp",
+            "//hw/arduino:watch.cpp",
+            "//hw/arduino:pwm.cpp",
         ],
         [],
         [],
@@ -98,11 +107,11 @@ cc_library(
             "analog_test.cpp",
             "fake.cpp",
             "fake_esp32.cpp",
-            "//firmware/hw/arduino:pins.cpp",
-            "//firmware/hw/arduino:watch.cpp",
-            "//firmware/hw/arduino:pwm.cpp",
-            "//firmware/hw/arduino:adc.cpp",
-            "//firmware/hw/esp-idf:entropy.c",
+            "//hw/arduino:pins.cpp",
+            "//hw/arduino:watch.cpp",
+            "//hw/arduino:pwm.cpp",
+            "//hw/arduino:adc.cpp",
+            "//hw/esp-idf:entropy.c",
         ],
         [],
         [],
@@ -111,7 +120,7 @@ cc_library(
         "entropy_test",
         [
             "entropy_test.cpp",
-            "//firmware/hw/esp-idf:entropy.c",
+            "//hw/esp-idf:entropy.c",
         ],
         [],
         [],
@@ -120,7 +129,7 @@ cc_library(
         "start_test",
         [
             "start_test.cpp",
-            "//firmware/hw/esp-idf:store.c",
+            "//hw/esp-idf:store.c",
         ],
         _START,
         [":start_c"],
@@ -133,7 +142,7 @@ sh_test(
     name = "manifest",
     srcs = ["manifest.sh"],
     args = ["$(rootpath //:MODULE.bazel)"],
-    data = ["//:MODULE.bazel"],
+    data = ["//:MODULE.bazel"],  # the member's: the script reads the repository from the folder above it
     tags = [
         "checks",
         "external",

@@ -2,6 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The app module of firmware: what every application base has in common, and the C interface (`app.h`)."""
 
-load("//firmware:firmware.bzl", "tpp_fw_module")
+load("//:firmware.bzl", "tpp_fw_module")
 
 tpp_fw_module(name = "app")

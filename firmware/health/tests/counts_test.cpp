@@ -16,7 +16,6 @@ CountBook Start(tpp_hw_reset reason) {
   book.boot(CrashLoop().boot(reason));
   return book;
 }
-}  // namespace
 
 TEST(Counts, AreKeptOverARestartAndClearedByAPowerOn) {
   sim::reset();
@@ -58,3 +57,5 @@ TEST(Counts, WorkWithoutARetainedBlockForOneRun) {
   EXPECT_EQ(book.link_losses(), 1);
   sim::reset();
 }
+
+}  // namespace

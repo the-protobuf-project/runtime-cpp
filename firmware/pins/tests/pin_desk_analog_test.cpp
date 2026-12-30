@@ -27,7 +27,6 @@ PinDesk Desk(bool open = true) {
 }
 /// A post function that keeps nothing.
 std::int32_t Drop(void*, std::uint32_t, std::uint32_t) { return 0; }
-}  // namespace
 
 TEST(PinDeskAnalog, ReadsTheVoltageOfAnAnalogInput) {
   PinDesk d = Desk();
@@ -152,3 +151,5 @@ TEST(PinDeskPwm, ACrashedPwmPinIsDrivenSafeByTheNextStart) {
   tpp::fw::DriveRememberedPins(kWires);
   EXPECT_EQ(sim::mode(4), sim::kUnset);
 }
+
+}  // namespace

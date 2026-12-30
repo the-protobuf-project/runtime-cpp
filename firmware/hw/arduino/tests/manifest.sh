@@ -12,6 +12,7 @@ if [ -f "$root_dir" ]; then # a file of the root, such as MODULE.bazel in the ru
     case "$root_dir" in /*) ;; *) root_dir="$dir/$root_dir" ;; esac
   done
   root_dir=$(cd "$(dirname "$root_dir")" && pwd -P)
+  [ -d "$root_dir/firmware" ] || root_dir=$(cd "$root_dir/.." && pwd -P) # the MODULE.bazel of a member (firmware/): the repository is the folder above
 fi
 manifest="${2:-$root_dir/firmware/boards/esp32s3/arduino/libraries.txt}"
 work="$(mktemp -d)"

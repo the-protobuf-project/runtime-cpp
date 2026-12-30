@@ -5,5 +5,5 @@
 # The board header: those tests use two of its declarations, which a fake gives.
 exports_files(
     ["board.h"],
-    visibility = ["//firmware/hw/arduino/tests:__pkg__"],
+    visibility = ["//visibility:public"],  # the tests of tpp_runtime_cc.firmware's hw/arduino
 )

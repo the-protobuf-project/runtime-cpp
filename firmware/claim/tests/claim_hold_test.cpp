@@ -23,7 +23,6 @@ std::unique_ptr<tpp_fw_test::ClaimRig> Claimed() {
   EXPECT_EQ(r->runner.life(), Life::Running);
   return r;
 }
-}  // namespace
 
 TEST(ClaimHold, TwoShortPressesAroundAStallAreNoHold) {
   auto r = Claimed();
@@ -64,3 +63,5 @@ TEST(ClaimHold, ARunnerThatSleepsAsLongAsItMayStillSeesARealHold) {
   EXPECT_EQ(sim::restart_requests(), 1u);
   EXPECT_LE(r->now - from, 5200u);
 }
+
+}  // namespace

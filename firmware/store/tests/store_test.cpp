@@ -24,7 +24,6 @@ std::array<std::byte, N> Bytes(int v) {
   a.fill(static_cast<std::byte>(v));
   return a;
 }
-}  // namespace
 
 TEST(Store, ACrcOfTheKnownTextIsTheKnownNumber) {
   EXPECT_EQ(tpp::fw::Crc32(std::as_bytes(std::span("123456789", 9))), 0xCBF43926u);
@@ -193,3 +192,5 @@ TEST(Store, AnEqualValueIsNotWrittenAndALargeOneIsRefused) {
   EXPECT_EQ(tpp_hw_store_put(0, "a", 1), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_hw_store_put(65536, "a", 1), TPP_LINK_E_INVALID_ARGUMENT);
 }
+
+}  // namespace

@@ -13,6 +13,8 @@ using tpp::fw::Wire;
 using tpp::link::Status;
 namespace sim = tpp::fw::sim;
 
+namespace {
+
 TEST(RefusedWiring, OneBadOutputDoesNotStopTheOthersFromBeingSafe) {
   sim::reset();
   constexpr Wire table[] = {{"pump", 2, Role::Output, Active::Low, 1, true},
@@ -52,3 +54,5 @@ TEST(RefusedWiring, APartTooManyLeavesEveryOutputSafe) {
   EXPECT_TRUE(runner.boot(10).ok());  // what an entry does when wiring failed
   for (const Wire& w : table) EXPECT_EQ(sim::level(w.pin), 1) << w.part;
 }
+
+}  // namespace

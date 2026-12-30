@@ -7,8 +7,8 @@ tested and against what. The design is the folder docs/updates/ of the link repo
 
 ## Rules of the member
 
-- It is a member like `link`: a line in `tools/members.txt`, a `checks.conf`, Bazel packages (`//updates/...`), a CMake list for the library, the same scripts of `tools/`.
-- It depends on `link` and never the reverse. Its public headers stand alone (`tools/check_headers.sh updates`): they repeat the numbers of Link's codes, and a test compares them.
+- It is a member like `link`: a line in `tools/members.txt`, a `checks.conf`, Bazel packages (`@tpp_runtime_cc.updates//...`), a CMake list for the library, the same scripts of `tools/`.
+- It depends on `link` and never the reverse. Its public headers stand alone (`link/bazel/checks/check_headers.sh updates`): they repeat the numbers of Link's codes, and a test compares them.
 - No allocation, no globals; the caller gives the memory. A doc comment on every public name; no hand-written file above 200 lines.
 - No cryptography of its own: SHA-256 and the signature check are the function table `tpp_updates_crypto_ops`. The product's key is the application's; no key of a product is here.
 - Ed25519 is the test algorithm, and the key is RFC 8032 section 7.1 TEST 1, which the vector files carry. The CRC-32 of the journal finds accidents and is never protection against an attacker.
@@ -43,8 +43,8 @@ older than the folder `updates/vectors`, so a build without the override says SK
 ## Size and stack
 
 `tools/size_report.sh updates cortex_m4` (the CI toolchain, GCC 13.2.1) gives 7,089 bytes of text for the whole core on cortex_m4 (the read-back of ApplyUpdate in the polls added 68); `tools/stack_report.sh --cross cortex_m4 updates` gives
-820 bytes for the deepest entry point (`tpp_updates_offer`), callbacks of the platform excluded. The service glue (`//updates/service`) is 5,046 bytes of text on cortex_m4 and its deepest entry point is 240 bytes;
-the host (`//updates/host`) is 5,626 bytes and its procedure `tpp_updates_host_run` is 1,584 bytes of stack (the calls alone, 296 at most). These last figures leave out nanopb, Link and the generated service
+820 bytes for the deepest entry point (`tpp_updates_offer`), callbacks of the platform excluded. The service glue (`@tpp_runtime_cc.updates//service`) is 5,046 bytes of text on cortex_m4 and its deepest entry point is 240 bytes;
+the host (`@tpp_runtime_cc.updates//host`) is 5,626 bytes and its procedure `tpp_updates_host_run` is 1,584 bytes of stack (the calls alone, 296 at most). These last figures leave out nanopb, Link and the generated service
 (their own size), and the stack figures leave out what the glue calls in other libraries. The budgets are in `updates/checks.conf` (8,192 and 10,240 bytes of text; 1,024 bytes of stack).
 
 ## Status

@@ -2,6 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The common module of firmware: the two small types every module passes around: a callable kept in place and a posted record (`hook`), and how a command ended (`ending`)."""
 
-load("//firmware:firmware.bzl", "tpp_fw_module")
+load("//:firmware.bzl", "tpp_fw_module")
 
 tpp_fw_module(name = "common")

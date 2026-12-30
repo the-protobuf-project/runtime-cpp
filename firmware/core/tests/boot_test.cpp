@@ -12,6 +12,8 @@ using tpp_fw_test::Rig;
 namespace sim = tpp::fw::sim;
 namespace fv = fwtest::v1;
 
+namespace {
+
 TEST(Boot, EveryOutputIsSetUpAtItsSafeLevelBeforeAnythingElse) {
   sim::reset();
   Rig<> r;
@@ -141,3 +143,5 @@ TEST(Boot, ADeviceWithNoWiringBootsAndStarts) {
   EXPECT_EQ(runner.life(), Life::LinkWait);
   EXPECT_EQ(sim::action_count(), 0u);
 }
+
+}  // namespace

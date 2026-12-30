@@ -21,7 +21,6 @@ RunnerOptions Short() {
 bool LampOn(Rig<>& r) {
   return r.RunOpen() && r.host.switch_lamp(true, r.now).ok() && r.RunAnswer() && sim::level(fv::kLedPin) == 1 && sim::level(fv::kRelayPin) == 1;
 }
-}  // namespace
 
 TEST(Safe, AfterSafeAfterOfALostLinkTheOutputThatNeedsTheLinkIsSafeAndTheOtherIsNot) {
   sim::reset();
@@ -123,3 +122,5 @@ TEST(Safe, AnIdleDeviceWithNothingToGuardAsksForNoTimeAtAll) {
   r.RunFor(300);
   EXPECT_EQ(r.runner.run_due(r.now), UINT64_MAX);  // no timer: the runner sleeps until the link or a post wakes it
 }
+
+}  // namespace

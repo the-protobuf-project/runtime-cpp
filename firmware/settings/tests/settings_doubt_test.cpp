@@ -46,7 +46,6 @@ void Check(Rig& r, std::int32_t number, const Ending& e) {
   EXPECT_EQ(r.changes, flash == kTo ? 1 : 0);
   EXPECT_EQ(r.settings.changed(), flash == kTo ? number : 0);  // the event waits
 }
-}  // namespace
 
 TEST(StoreDoubt, AnErrorAfterTheWorkIsCountedAndTheAnswerIsOk) {
   Rig r;
@@ -182,3 +181,5 @@ TEST(SettingsDoubt, ValuesThatCouldNotBeReadAtTheStartAreToldWhenTheyCan) {
   EXPECT_EQ(v.number, kFrom);
   EXPECT_EQ(calls, 1);
 }
+
+}  // namespace

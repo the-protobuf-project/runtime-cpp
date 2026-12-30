@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The library of Link's own protection (spec.md sections 3.7 and 10, docs/security.md), kept out of BUILD.bazel so that it stays under 200 lines."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library")
+load("//bazel:defs.bzl", "tpp_c_library")
 load(":sources.bzl", "LINK_SECURITY_HDRS", "LINK_SECURITY_SRCS")
 
 def tpp_security_library(name):

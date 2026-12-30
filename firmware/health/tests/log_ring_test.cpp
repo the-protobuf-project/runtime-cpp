@@ -8,6 +8,8 @@ using tpp::fw::LogEntry;
 using tpp::fw::LogLevel;
 using tpp::fw::LogRing;
 
+namespace {
+
 TEST(LogRing, AReaderGoesOnFromTheNumberItHas) {
   LogRing log;
   EXPECT_EQ(log.after(0), nullptr);
@@ -58,3 +60,5 @@ TEST(LogRing, PrintsTheNumberAndCutsWhatDoesNotFit) {
   EXPECT_STREQ(text, "a text that is ");
   EXPECT_EQ(LogRing::Print(LogEntry{1, "x", 0, false, LogLevel::Info}, std::span<char>()), 0u);
 }
+
+}  // namespace

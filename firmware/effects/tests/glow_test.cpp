@@ -32,7 +32,6 @@ struct Desk {
     return wanted;
   }
 };
-}  // namespace
 
 TEST(Glow, FadesThenStandsStillAndSleeps) {
   Desk d(48);
@@ -82,3 +81,5 @@ TEST(Glow, WithNoAlarmFreeItShowsTheEndAtOnce) {
   d.glow.breathe(d.runner, {0, 0, 12}, {0, 0, 48}, 4000, 600);
   EXPECT_EQ(sim::rgb(48), 0x000030u);
 }
+
+}  // namespace

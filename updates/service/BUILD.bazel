@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-"""The service glue of the updates capability: the generated device-side service over the device core (include/tpp/updates/service.h). It needs the generated files (//updates/golden) and nanopb,
+"""The service glue of the updates capability: the generated device-side service over the device core (include/tpp/updates/service.h). It needs the generated files (//golden) and nanopb,
 which is a folder of the machine (TPP_NANOPB_DIR in user.bazelrc); without it everything here is incompatible and skipped, as the starter is."""
 
-load("//updates:updates.bzl", "tpp_updates_service")
-load("//updates/tests:defs.bzl", "updates_test")
+load("//:updates.bzl", "tpp_updates_service")
+load("//tests:defs.bzl", "updates_test")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 # The sources of the glue, for tpp_updates_service (updates.bzl): an application builds them against the files of its own run.
 filegroup(
@@ -24,8 +24,8 @@ filegroup(
 # The glue for an application with updates alone: the macro applied to the updates-only run.
 tpp_updates_service(
     name = "service",
-    generated = "//updates/golden:device_generated",
-    table = "//updates/golden:table",
+    generated = "//golden:device_generated",
+    table = "//golden:table",
     visibility = ["//visibility:public"],
 )
 
@@ -34,7 +34,7 @@ updates_test(
     name = "service_test",
     srcs = [
         "service_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
-    deps = ["//updates/tests/rig"],
+    deps = ["//tests/rig"],
 )

@@ -19,7 +19,7 @@ class Dimmer final : public Part {
   /// The most the value can be.
   static constexpr std::uint32_t kFull = TPP_HW_PWM_FULL;
   /// A part on the pin of wire at freq_hz; wire.safe and wire.active give the safe value, wire.needs_link says whether it goes there after a lost link. @param wire the wiring of the part @param freq_hz the PWM frequency, in Hz
-  constexpr Dimmer(const Wire& wire, std::uint32_t freq_hz = 1000)
+  constexpr explicit Dimmer(const Wire& wire, std::uint32_t freq_hz = 1000)
       : pin_(wire.pin), freq_hz_(freq_hz), active_high_(wire.active == Active::High), safe_(wire.safe == (wire.active == Active::High ? 1 : 0) ? kFull : 0),
         needs_link_(wire.needs_link), max_hold_ms_(wire.max_hold_ms), value_(safe_) {}
   /// Makes the pin a PWM output at the safe value, in one action; 0 or a negative Link code. A part that fails is faulty and the device goes on. @return TPP_LINK_OK, or an error code as above

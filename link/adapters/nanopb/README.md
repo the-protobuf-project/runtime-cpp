@@ -14,7 +14,7 @@ messages are nanopb's. It is optional: the core, `link_typed.h` and the generate
 | nanopb | 0.4.9.3 tested (commit 93550bb52a62), licence zlib, https://github.com/nanopb/nanopb |
 | In this repository? | No. It is never vendored and never downloaded: each build is given the folder of a nanopb checkout. |
 | Language | C11 and C++20, no heap (`PB_ENABLE_MALLOC` is not used), no exceptions, no callback fields |
-| Not part of | the core (`//link`), `link_typed.h`, the generated code: none of them depends on this folder |
+| Not part of | the core (`//:link`), `link_typed.h`, the generated code: none of them depends on this folder |
 
 ## Use
 
@@ -106,7 +106,7 @@ common --repo_env=TPP_NANOPB_DIR=/path/to/nanopb
 The rule symlinks the seven files of the library (`pb.h`, `pb_common.*`, `pb_encode.*`, `pb_decode.*`) and refuses a folder that is not nanopb 0.4. **Without the variable** every target of
 this folder is skipped and `bazelisk test //...` still passes: the load prints the message "nanopb adapter: SKIPPED, no nanopb folder was given ... nanopb (zlib licence, source
 https://github.com/nanopb/nanopb) ... TPP_NANOPB_DIR", `skipped_test` passes and prints it, and the libraries are incompatible with every platform (a cross build with
-`--skip_incompatible_explicit_targets` skips them). Targets: `//link/adapters/nanopb:adapter` (C), `:adapter_cpp` (C++), `:nanopb` (its three files, built with the flags of the
+`--skip_incompatible_explicit_targets` skips them). Targets: `//adapters/nanopb:adapter` (C), `:adapter_cpp` (C++), `:nanopb` (its three files, built with the flags of the
 configuration), the tests `c_test`, `cpp_test`, `negative_test`, `no_alloc_test`, and `:starter_codecs`, `:starter_codecs_cpp`, which are in `CROSS_BUILD` of `checks.conf` (they build for the six
 configs; `-Wpedantic` is left off the libraries that include `pb.h`: its `<limits.h>` is flagged by the GNU embedded toolchains).
 
@@ -124,7 +124,7 @@ configs; `-Wpedantic` is left off the libraries that include `pb.h`: its `<limit
 
 ## Tests
 
-`bazelisk test //link/adapters/nanopb/...` (needs the variable; asan and ubsan configs pass): `c_test` and `cpp_test` round-trip the messages of `tests/proto/adapter_test.proto` (numbers of every
+`bazelisk test //adapters/nanopb/...` (needs the variable; asan and ubsan configs pass): `c_test` and `cpp_test` round-trip the messages of `tests/proto/adapter_test.proto` (numbers of every
 width, a nested message, an enum, a bounded string, bytes, repeated scalars and messages; a hand-written `adapter_test.options` with a header comment saying so) and of the starter, through the adapter
 and through nanopb alone with equal bytes, and the bytes equal what `protoc --encode` writes for `tests/vector.txtpb`; a cut varint, a length past the end, a string or bytes above their array, too many
 items and a wrong wire type are `INVALID_ARGUMENT` with the struct zero and a guard behind it untouched; a buffer one byte short and a message above its bound are `BUFFER_TOO_SMALL`;

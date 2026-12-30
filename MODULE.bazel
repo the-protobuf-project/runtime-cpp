@@ -1,90 +1,20 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-"""Bazel module for the tpp C++ runtime: one folder per member (today link/, a C core with a header-only C++ API)."""
+"""The checks of the whole repository (tools/): runtime-cpp's members are Bazel modules of their own, each in its folder.
+
+    link/      tpp_runtime_cc.link       cd link; bazel test //...
+    updates/   tpp_runtime_cc.updates    cd updates; bazel test //...
+    firmware/  tpp_runtime_cc.firmware   cd firmware; bazel test //...
+
+This module is never published: it runs the checks that read the whole tree (bazel test --test_tag_filters=checks //...), buildifier over every
+Starlark file, and tools/docgen. .bazelignore keeps the members out of it.
+"""
 
 module(
-    name = "tpp_runtime_cpp",
-    version = "0.0.0",  # provisional
+    name = "tpp_runtime_cc",
+    version = "0.0.0",
 )
 
-bazel_dep(name = "rules_cc", version = "0.2.31")
-bazel_dep(name = "platforms", version = "1.1.0")
-bazel_dep(name = "bazel_skylib", version = "1.9.2")
 bazel_dep(name = "rules_shell", version = "0.10.0")
-bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
-bazel_dep(name = "rules_fuzzing", version = "0.8.0")
-bazel_dep(name = "toolchains_llvm", version = "1.15.0")
-bazel_dep(name = "toolchains_arm_gnu", version = "1.1.0")
-bazel_dep(name = "toolchains_riscv_gnu", version = "1.0.0")
 
 bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.2", dev_dependency = True)
-
-# The repository with the test vectors, for the tests of link/ only. To test against a checkout beside this one, put
-# "common --override_module=tpp_link=../link" in user.bazelrc.
-bazel_dep(name = "tpp_link", version = "0.0.0", dev_dependency = True)
-git_override(
-    module_name = "tpp_link",
-    commit = "f4f2e2534c6f1ff58a2911ac92a4e2ca10096f0b",
-    remote = "https://github.com/the-protobuf-project/link.git",
-)
-
-# Both GNU toolchain modules call the cc_common and CcToolchainConfigInfo globals
-# that Bazel 9 removed; the patches load them from rules_cc, which also works
-# on Bazel 8. The RISC-V glob patch keeps directories in its library path.
-single_version_override(
-    module_name = "toolchains_arm_gnu",
-    patch_strip = 1,
-    patches = ["//tools/patches:toolchains_arm_gnu_bazel9.patch"],
-    version = "1.1.0",
-)
-
-single_version_override(
-    module_name = "toolchains_riscv_gnu",
-    patch_strip = 1,
-    patches = [
-        "//tools/patches:toolchains_riscv_gnu_bazel9.patch",
-        "//tools/patches:toolchains_riscv_gnu_glob.patch",
-    ],
-    version = "1.0.0",
-)
-
-# nanopb for the adapter of link/adapters/nanopb: not vendored and not downloaded. The repository @nanopb is the folder that the repo environment
-# variable TPP_NANOPB_DIR names (user.bazelrc: common --repo_env=TPP_NANOPB_DIR=...), or an empty one, and the adapter's tests are then skipped.
-nanopb = use_extension("//link/adapters/nanopb:nanopb.bzl", "nanopb")
-use_repo(nanopb, "nanopb")
-
-# Mbed TLS for the host provider of the security tests (link/tests/security): not vendored and not downloaded. The repository @mbedtls is the folder that the repo environment
-# variable TPP_MBEDTLS_DIR names (user.bazelrc: common --repo_env=TPP_MBEDTLS_DIR=...), or an empty one, and the tests that need it are then replaced by one that says so.
-mbedtls = use_extension("//link/tests/security:mbedtls.bzl", "mbedtls")
-use_repo(mbedtls, "mbedtls")
-
-# OpenSSL 3 for the tests of updates (tests/openssl.bzl): not vendored and not downloaded. The repository @openssl is the folder that the repo environment variable
-# TPP_OPENSSL_DIR names (user.bazelrc: common --repo_env=TPP_OPENSSL_DIR=...), or an empty one, and the tests that need it are then replaced by one that says so.
-openssl = use_extension("//updates/tests:openssl.bzl", "openssl")
-use_repo(openssl, "openssl")
-
-# The vector files of the updates capability, from the module tpp_link above (tests/vectors.bzl).
-updates_vectors = use_extension("//updates/tests:vectors.bzl", "vectors", dev_dependency = True)
-use_repo(updates_vectors, "updates_vectors")
-
-# Hermetic toolchains are declared here but never registered: the default build
-# uses the host compiler. .bazelrc selects them with --extra_toolchains in
-# --config=hermetic (LLVM) and the cross configs (Arm, RISC-V). Nothing is
-# fetched until such a config is used.
-
-# Hermetic GNU cross toolchains for the embedded targets.
-arm_toolchain = use_extension("@toolchains_arm_gnu//:extensions.bzl", "arm_toolchain")
-arm_toolchain.arm_none_eabi()
-use_repo(arm_toolchain, "arm_none_eabi")
-
-riscv_toolchain = use_extension("@toolchains_riscv_gnu//:extensions.bzl", "riscv_toolchain")
-riscv_toolchain.riscv_none_elf()
-use_repo(riscv_toolchain, "riscv_none_elf")
-
-# Hermetic host clang for CI: sanitizers, libFuzzer and clang-tidy.
-llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
-llvm.toolchain(
-    name = "llvm_toolchain",
-    llvm_version = "23.1.5",
-)
-use_repo(llvm, "llvm_toolchain")

@@ -44,7 +44,6 @@ void Blinks() {
   runner.run_due(1300);
   EXPECT_EQ(o.alarms, 2u);
 }
-}  // namespace
 
 TEST(AppC, CCodeBlinksAPlainLed) { Blinks<tpp::fw::Led>(); }
 
@@ -131,3 +130,5 @@ TEST(AppC, AHandlersNumberIsTheStatusOfTheCall) {
   EXPECT_EQ(RpcOf(17), Rpc::Internal);
   EXPECT_EQ(RpcOf(TPP_LINK_E_IO), Rpc::Internal);
 }
+
+}  // namespace

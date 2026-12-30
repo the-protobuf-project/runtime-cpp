@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The service API of generator.md 12 (C++): the headers that protoc-gen-link writes for the starter and for Device, and the programs of 12.11 as tests."""
 
-load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//:options.bzl", "needs_features")
+load("//bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -23,7 +23,7 @@ tpp_cc_library(
         "payload.hpp",
     ],
     includes = ["."],
-    deps = ["//link:cpp"],
+    deps = ["//:cpp"],
 )
 
 tpp_cc_library(
@@ -36,9 +36,9 @@ tpp_cc_library(
     ],
     deps = [
         ":generated",
-        "//link",
-        "//link:cpp",
-        "//link/drivers/memory:cpp",
+        "//:cpp",
+        "//:link",
+        "//drivers/memory:cpp",
     ],
 )
 
@@ -50,9 +50,9 @@ tpp_cc_library(
         target_compatible_with = needs_features(["calls"]),
         deps = [
             ":programs",
-            "//link",
-            "//link:cpp",
-            "//link/tests/support:features",
+            "//:cpp",
+            "//:link",
+            "//tests/support:features",
         ],
     )
     for name in [

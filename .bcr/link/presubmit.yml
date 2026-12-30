@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# What the Bazel Central Registry builds for each version of tpp_runtime_cc.link (The Link C core, its C++20 layer, a driver for each wire and a port for each chip.): the libraries a project depends on, on the
+# platforms and Bazel versions this repository's CI tests. The tests stay out: they need what only this repository has (vectors, peers).
+matrix:
+  platform:
+    - debian11
+    - ubuntu2204
+    - macos
+    - macos_arm64
+  bazel:
+    - 8.x
+    - 9.x
+tasks:
+  verify_targets:
+    name: Verify the libraries build
+    platform: ${{ platform }}
+    bazel: ${{ bazel }}
+    build_targets:
+      - '@tpp_runtime_cc.link//:link'
+      - '@tpp_runtime_cc.link//:cpp'
+      - '@tpp_runtime_cc.link//drivers/udp'
+      - '@tpp_runtime_cc.link//drivers/udp:cpp'

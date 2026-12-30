@@ -26,7 +26,7 @@ struct Device {
   bool clean() { return settings.value(kKey).size == 0 && settings.number(kLevel) == -5 && settings.number(kSettingClaimHold) == 5000 && claim.hold_ms() == 5000; }
 };
 /// How the owner got lost.
-enum class Lost { Damaged, NeverWritten };
+enum class Lost : std::uint8_t { Damaged, NeverWritten };
 constexpr Lost kLosses[] = {Lost::Damaged, Lost::NeverWritten};
 
 /// A flash with the secrets of an owner and no good owner flag.
@@ -61,7 +61,6 @@ void Next(bool owned) {
   EXPECT_TRUE(d.clean());
   EXPECT_TRUE(d.settings.write(kKey, Bytes("mine")).ok());
 }
-}  // namespace
 
 TEST(ClaimClean, ADeviceThatLostItsOwnerUsesNothingAndTheNextOwnerGetsNothing) {
   for (const Lost how : kLosses) {
@@ -171,3 +170,5 @@ TEST(ClaimClean, AFailureAtEachCallOfTheClaim) {
     }
   }
 }
+
+}  // namespace

@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The targets of the MQTT 5 codec fuzz target (fuzz/BUILD.bazel): the checks, the libFuzzer target, the standalone driver and its corpus test."""
 
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
-load("//tools/bazel:defs.bzl", "tpp_fuzz_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//bazel:cc.bzl", "cc_binary", "cc_library", "cc_test")
+load("//bazel:defs.bzl", "tpp_fuzz_test")
+load("//bazel:language.bzl", "CXX_OPTS")
 
 def mqtt_fuzz():
     """Makes mqtt_checks, mqtt_fuzz (libFuzzer, manual), mqtt_driver and mqtt_driver_test (the corpus and 20000 seeded mutations)."""
@@ -16,8 +16,8 @@ def mqtt_fuzz():
         cxxopts = CXX_OPTS,
         deps = [
             ":checks",
-            "//link/platforms/stacks/mqtt/client:codec",
-            "//link/platforms/stacks/mqtt/client:peer",
+            "//platforms/stacks/mqtt/client:codec",
+            "//platforms/stacks/mqtt/client:peer",
         ],
     )
     tpp_fuzz_test(

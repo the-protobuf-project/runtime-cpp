@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# Opens a pull request on the Bazel Central Registry for one released member (publish-to-bcr, with the templates of .bcr/<member>). Never on its
+# own: an owner runs it by hand for a tag that release.yml passed. It needs a fork of the registry (REGISTRY_FORK, a repository variable) and a
+# token that may push to it and open the pull request (the secret BCR_PUBLISH_TOKEN); the maintainers of .bcr/*/metadata.template.json come first.
+name: publish-bcr
+on:
+  workflow_dispatch:
+    inputs:
+      member:
+        description: "The member to publish (its tag is MEMBER-vVERSION)"
+        required: true
+        type: choice
+        options: [link, updates, firmware]
+      version:
+        description: "Its released version, e.g. 0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  publish:
+    uses: bazel-contrib/publish-to-bcr/.github/workflows/publish.yaml@1ae09341a6014e9bea052879c42392ac6b8b632c # v1.7.0
+    with:
+      tag_name: ${{ format('{0}-v{1}', inputs.member, inputs.version) }}
+      tag_prefix: ${{ format('{0}-v', inputs.member) }}
+      module_roots: ${{ inputs.member }}
+      registry_fork: ${{ vars.REGISTRY_FORK }}
+      draft: true
+    secrets:
+      publish_token: ${{ secrets.BCR_PUBLISH_TOKEN }}

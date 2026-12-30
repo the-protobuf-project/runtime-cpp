@@ -122,7 +122,7 @@ LINK_PUBLIC_HDRS = [
 ]
 
 # The headers of the state: what state.h includes (the security ones are read only when TPP_LINK_SECURITY is 1) and what every module includes.
-# A header that a public header (include/) includes is public too: it lives in include/, never in src/ (tools/check_headers.sh keeps it so).
+# A header that a public header (include/) includes is public too: it lives in include/, never in src/ (link/bazel/checks/check_headers.sh keeps it so).
 LINK_STATE_HDRS = [
     "include/tpp/link/core/limits.h",
     "include/tpp/link/core/options.h",

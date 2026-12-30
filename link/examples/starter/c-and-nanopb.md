@@ -54,11 +54,11 @@ and `ReplayReadings`, and the same bytes for every message (both devices use nan
 **Build and run, on a computer** (from the root of this repository; the C++ device takes the same arguments and prints the same lines):
 
 ```sh
-bazelisk build //link/examples/starter:starter_device //link/examples/starter/cpp:starter_device_cpp
+bazelisk build //examples/starter:starter_device //examples/starter/cpp:starter_device_cpp
 bazel-bin/link/examples/starter/starter_device 4000 4001 [SECONDS]             # C
 bazel-bin/link/examples/starter/cpp/starter_device_cpp 4000 4001 [SECONDS]     # C++
-bazelisk test //link/examples/starter:computer_test //link/examples/starter/cpp:computer_test   # the C host against each device, about 17 s each
-bazelisk test //link/examples/starter:cross_test //link/examples/starter/cpp:cross_test         # the Kotlin host against each device (the jar: see below)
+bazelisk test //examples/starter:computer_test //examples/starter/cpp:computer_test   # the C host against each device, about 17 s each
+bazelisk test //examples/starter:cross_test //examples/starter/cpp:cross_test         # the Kotlin host against each device (the jar: see below)
 ```
 
 **Build and run, on the ESP32-S3** (ESP-IDF 6 set up and the folder of nanopb in `TPP_NANOPB_DIR`; Bluetooth is the default, UDP over Wi-Fi is the second file, the SSID and the peer are set in `idf.py menuconfig`):
@@ -87,9 +87,9 @@ The two devices and the C host use [nanopb](https://github.com/nanopb/nanopb) fo
 | ESP-IDF | `TPP_NANOPB_DIR`, as an environment variable or as `idf.py -DTPP_NANOPB_DIR=/path/to/nanopb`; `build.sh` takes the variable, or else the folder that `user.bazelrc` gives Bazel, so one setting serves both |
 | Not given | Bazel skips the targets that need it and says so (below); a project of the board fails at CMake with a message that names nanopb, its licence and its source |
 
-**Without a nanopb folder** `bazelisk test //...` still passes, with the message "starter: nanopb SKIPPED, no nanopb folder was given ...". These do not run: `//link/examples/starter:computer_test` and `:cross_test`, `//link/examples/starter/cpp:computer_test`,
+**Without a nanopb folder** `bazelisk test //...` still passes, with the message "starter: nanopb SKIPPED, no nanopb folder was given ...". These do not run: `//examples/starter:computer_test` and `:cross_test`, `//examples/starter/cpp:computer_test`,
 `:cross_test`, `:codec_test` and `:replay_stall_test`, and the programs, the host and the libraries under them. These still run: `device_golden_test` and `host_golden_test` of the two folders (the generated service files) and `nanopb_golden_test` (the copies of
-nanopb's files against the golden files of the adapter, and the options file against the plugin's), and `nanopb_skipped_test`, which prints what was skipped. The adapter's own tests are skipped the same way (`//link/adapters/nanopb:skipped_test`).
+nanopb's files against the golden files of the adapter, and the options file against the plugin's), and `nanopb_skipped_test`, which prints what was skipped. The adapter's own tests are skipped the same way (`//adapters/nanopb:skipped_test`).
 
 **What the code does with nanopb's structs.** nanopb makes a C struct for each message, with C names (`acme_thermo_v1_Reading`). A nested message of proto3 has a flag `has_NAME`: the encoder writes the field only when the flag is true, and the decoder sets it. The
 devices and the host set it on every nested message they send (`has_reading`, `has_interval`, `has_uptime`), so the bytes are those of the codec by hand, which always wrote a nested message. `codecs.h` holds the lines that fill the generated `thermo_link_codecs` with the

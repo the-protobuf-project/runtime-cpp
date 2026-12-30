@@ -1,12 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-"""Root package: only the files that a tool of tools/ reads from the root of the repository.
+"""Root package: only the file that the tools of tools/ find the repository by.
 
-The clang-tidy aspect (tools/tidy.bzl) reads .clang-tidy and buildifier_test (tools/BUILD.bazel) finds the workspace
-through MODULE.bazel; a label needs a package, so the root has this one BUILD file and no target.
+The checks of the tree and buildifier_test (tools/BUILD.bazel) find the workspace through MODULE.bazel; a label needs a package, so the root has
+this one BUILD file and no target. The members (link/, updates/, firmware/) are Bazel modules of their own, which .bazelignore keeps out of this one.
 """
 
-exports_files([
-    ".clang-tidy",
-    "MODULE.bazel",
-])
+exports_files(["MODULE.bazel"])

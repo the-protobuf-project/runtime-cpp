@@ -2,6 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The health module of firmware: the life states, the retained block, the crash-loop rule, the fault counts, the log ring and the Error and Warn lines that it keeps through a restart."""
 
-load("//firmware:firmware.bzl", "tpp_fw_module")
+load("//:firmware.bzl", "tpp_fw_module")
 
 tpp_fw_module(name = "health")

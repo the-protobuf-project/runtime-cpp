@@ -9,7 +9,7 @@ frame), so these tests do not ask for a run with no repair; scripts/run_cross.sh
 """
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
-load("//link:options.bzl", "needs_features")
+load("//:options.bzl", "needs_features")
 load(":interop.bzl", "cross_test")
 
 # The pairings: the peer of side A and of side B, as in run_cross.sh.

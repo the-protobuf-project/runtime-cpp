@@ -27,7 +27,7 @@ struct ServedLamp : fv::LampApp<ServedLamp> {
   int runs = 0;                              ///< Runs of the hook.
 
   /// The service, the server with its two checks, Switch, and the start of the server. @param conn the link @param runner the runner @return Ok, or why not
-  tpp::link::Status bind(tpp::link::Connection conn, tpp::fw::Runner& runner) {
+  tpp::link::Status bind(tpp::link::Connection conn, tpp::fw::Runner& runner) {  // NOLINT(bugprone-derived-method-shadowing-base-method): in place of the generated bind
     const fv::link::Lamp service = fv::link::Lamp::Use(conn, fv::link::Lamp::Codecs{});
     if (!service.status()) return service.status();
     server.emplace(conn, runner);

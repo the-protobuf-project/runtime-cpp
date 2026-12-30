@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """The recorder of the calls that the core makes to the platform tables."""
 
-load("//updates/tests:defs.bzl", "updates_library")
+load("//tests:defs.bzl", "updates_library")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 updates_library(
     name = "rec",
     srcs = ["rec.c"],
     hdrs = ["rec.h"],
-    deps = ["//updates"],
+    deps = ["//:updates"],
 )

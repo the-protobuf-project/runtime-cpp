@@ -12,11 +12,12 @@
 # break (Apple clang 21 accepts it); a TPP_GXX that is no program fails the check, so that CI can insist on g++-14.
 # A member with more than one include root (firmware: one per module) lists them, relative to MEMBER, in INCLUDE_DIRS of checks.conf (default: include); the sweep takes
 # every header under each. A member whose headers include another member's (firmware includes link's) names those include roots, relative to ROOT, in USES_INCLUDES of checks.conf: every run has them.
+# In a member's Bazel test link is another module: TPP_LINK_ROOT names a file of its root, and the roots of USES_INCLUDES find link/ there.
 # Usage: check_headers.sh MEMBER [ROOT]   (ROOT holds MEMBER; default: the repository)
 set -euo pipefail
 
 member="${1:?usage: check_headers.sh MEMBER [ROOT]}"
-root="${2:-${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
+root="${2:-${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}}"
 # shellcheck source=/dev/null
 . "$root/$member/checks.conf"
 cc="${CC:-cc}"
@@ -24,7 +25,13 @@ cxx="${CXX:-c++}"
 dirs=("${INCLUDE_DIRS[@]:-include}")
 inc=()
 for d in "${dirs[@]}"; do inc+=(-I"$root/$member/$d"); done
-for d in "${USES_INCLUDES[@]+"${USES_INCLUDES[@]}"}"; do inc+=(-I"$root/$d"); done
+uses="$root"
+if [ -n "${TPP_LINK_ROOT:-}" ]; then
+  uses=$(mktemp -d)
+  trap 'rm -rf "$uses"' EXIT
+  ln -s "$(cd "$(dirname "$TPP_LINK_ROOT")" && pwd)" "$uses/link"
+fi
+for d in "${USES_INCLUDES[@]+"${USES_INCLUDES[@]}"}"; do inc+=(-I"$uses/$d"); done
 warn=(-Wall -Wextra -Wpedantic -Wpadded -Wconversion -Wshadow -Werror)
 
 status=0

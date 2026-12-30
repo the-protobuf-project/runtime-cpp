@@ -8,8 +8,10 @@
 
 namespace tpp::fw::sim {
 
+namespace {
+
 /// Everything of a new chip but the store, which is flash.
-static void reset_chip() {
+void reset_chip() {
   State& s = g_state;
   clear_pins(s);
   for (std::uint32_t i = 0; i < kPins; ++i) s.has_outside[i] = false;
@@ -24,6 +26,8 @@ static void reset_chip() {
   std::memset(s.retained, 0, sizeof s.retained);
   s.retained_size = kRetainedSimSize;
 }
+
+}  // namespace
 
 void reset() {
   reset_chip();

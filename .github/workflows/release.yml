@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# Tests one released member at its tag (link-v0.1.0 is tpp_runtime_cc.link 0.1.0): the libraries build, the tests pass, and the version of its
+# MODULE.bazel is the one of the tag, which the Bazel Central Registry insists on. release-please.yml calls it after it tags a release.
+name: release
+on:
+  push:
+    tags:
+      - "link-v[0-9]+.[0-9]+.[0-9]+*"
+      - "updates-v[0-9]+.[0-9]+.[0-9]+*"
+      - "firmware-v[0-9]+.[0-9]+.[0-9]+*"
+  workflow_call:
+    inputs:
+      tag:
+        description: "The release tag, e.g. link-v0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test ${{ inputs.tag || github.ref_name }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: The member and the version of the tag, and its MODULE.bazel says the same
+        run: |
+          member="${TAG%-v*}" version="${TAG##*-v}"
+          echo "MEMBER=$member" >> "$GITHUB_ENV"
+          grep -Eq "^    version = \"$version\"," "$member/MODULE.bazel" || { echo "FAIL: $member/MODULE.bazel is not at $version"; exit 1; }
+      - name: The libraries build and the tests pass (the vectors from the pinned link commit)
+        run: |
+          cd "$MEMBER"
+          bazelisk build //:all
+          bazelisk test --config=hermetic //...

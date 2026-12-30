@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-# The encrypted configuration (--//link:security=true, spec.md sections 3.7 and 10) on every change: the whole test tree with the Mbed TLS provider, the same tree
+# The encrypted configuration (--@tpp_runtime_cc.link//:security=true, spec.md sections 3.7 and 10) on every change: the whole test tree with the Mbed TLS provider, the same tree
 # without it (the skip path must say so and pass), the sanitizers over the packet, fuzz, security and vector trees, and the size and stack budgets of the core with the
 # option off (it must not move). --config=hermetic downloads LLVM: CI only. The Kotlin peers, the Go and Rust peers, the hosts and the broker are no part of CI (their programs are built in other repositories), so the
-# tests that need them are skipped by Bazel while their flags of //tools/external are empty, and the summary counts them as skipped.
+# tests that need them are skipped by Bazel while their flags of link's //bazel/external are empty, and the summary counts them as skipped.
 name: security
 on:
   push:
@@ -53,14 +53,14 @@ jobs:
       - name: Give Bazel the linked checkout, nanopb and Mbed TLS, and fail if the security tests would be skipped
         run: |
           {
-            echo 'common --override_module=tpp_link=../link'
+            echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link"
             echo "common --repo_env=TPP_NANOPB_DIR=$GITHUB_WORKSPACE/nanopb"
             echo "common --repo_env=TPP_MBEDTLS_DIR=$GITHUB_WORKSPACE/mbedtls"
           } > user.bazelrc
           tools/check_nanopb.sh
           tools/check_mbedtls.sh
       - name: The whole test tree with the option on
-        run: bazelisk test --config=hermetic --//link:security=true //...
+        run: tools/each_member.sh bazelisk test --config=hermetic --@tpp_runtime_cc.link//:security=true //...
 
   encrypted-without-provider:
     name: encrypted, no Mbed TLS (the skip path)
@@ -76,14 +76,15 @@ jobs:
           path: link
       - name: Give Bazel the linked checkout only, and check that the security tests are replaced
         run: |
-          echo 'common --override_module=tpp_link=../link' > user.bazelrc
+          echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
           tools/check_mbedtls.sh --expect-skipped
       - name: The security tree says SKIPPED and passes; the core still builds with the option on
         run: |
           set -o pipefail
-          bazelisk test --config=hermetic --//link:security=true --test_output=all //link/tests/security/... | tee "$RUNNER_TEMP/security.log"
-          grep -Eq '^//link/tests/security:skipped_test +SKIPPED' "$RUNNER_TEMP/security.log"
-          bazelisk build --config=hermetic --//link:security=true //link:security_core
+          cd link # tpp_runtime_cc.link, a Bazel workspace of its own
+          bazelisk test --config=hermetic --@tpp_runtime_cc.link//:security=true --test_output=all //tests/security/... | tee "$RUNNER_TEMP/security.log"
+          grep -Eq '^//tests/security:skipped_test +SKIPPED' "$RUNNER_TEMP/security.log"
+          bazelisk build --config=hermetic --@tpp_runtime_cc.link//:security=true //:security_core
 
   sanitizers-encrypted:
     name: ${{ matrix.config }} with the option on
@@ -111,7 +112,7 @@ jobs:
       - name: Give Bazel the linked checkout and Mbed TLS, and fail if the security tests would be skipped
         run: |
           {
-            echo 'common --override_module=tpp_link=../link'
+            echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link"
             echo "common --repo_env=TPP_MBEDTLS_DIR=$GITHUB_WORKSPACE/mbedtls"
           } > user.bazelrc
           tools/check_mbedtls.sh
@@ -119,8 +120,9 @@ jobs:
         env:
           CONFIG: ${{ matrix.config }}
         run: |
-          bazelisk test --config=hermetic --config="$CONFIG" --//link:security=true \
-            //link/tests/packet/... //link/fuzz/... //link/tests/security/... //link/tests/vectors/...
+          cd link # tpp_runtime_cc.link, a Bazel workspace of its own
+          bazelisk test --config=hermetic --config="$CONFIG" --@tpp_runtime_cc.link//:security=true \
+            //tests/packet/... //fuzz/... //tests/security/... //tests/vectors/...
 
   budgets-option-off:
     name: size and stack, option off, ${{ matrix.config }}
@@ -141,12 +143,12 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Give Bazel the linked checkout
-        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
+        run: echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
       # The guards of link/checks.conf: with the option off the core is 21,495 bytes of text and 532 bytes of stack on Cortex-M4, and must not move. The rest of the
       # configs are in cross.yml; this job names the option, so a change of its default shows here.
       - name: Size of the core (text over the budget fails)
         env:
-          BAZEL_FLAGS: --//link:security=false
+          BAZEL_FLAGS: --@tpp_runtime_cc.link//:security=false
         run: |
           set -o pipefail
           tools/size_report.sh link "$CONFIG" | tee -a "$GITHUB_STEP_SUMMARY"

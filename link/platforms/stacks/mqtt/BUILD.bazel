@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """The MQTT client port (mqtt.h) and the minimal client of our own (client/) that stands behind it on a computer. Ports for esp-mqtt and Zephyr are source only: see ../../README.md."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library")
+load("//bazel:defs.bzl", "tpp_c_library")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # The interface of the port: a header, the table of functions that a client fills in. The driver (link/drivers/mqtt) depends on this and on no client.
 tpp_c_library(
     name = "mqtt",
     hdrs = ["mqtt.h"],
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the SETUP exchange, the agreement of names, schemas and codecs, and the channel 0 opcodes of the Link core (spec.md sections 5.5, 8.5 to 8.7, 9)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -15,11 +15,11 @@ cc_library(
         "rig.h",
         "rig_types.h",
     ],
-    visibility = ["//link/tests/channel:__pkg__"],
+    visibility = ["//tests/channel:__pkg__"],
     deps = [
-        "//link",
-        "//link:frame",
-        "//link/tests/support:counters",
+        "//:frame",
+        "//:link",
+        "//tests/support:counters",
     ],
 )
 
@@ -29,7 +29,7 @@ cc_library(
         srcs = [name + ".cc"],
         deps = [
             ":rig",
-            "//link",
+            "//:link",
         ],
     )
     for name in [

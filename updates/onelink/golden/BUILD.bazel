@@ -2,13 +2,13 @@
 starter_updates_nanopb of the link checkout, as libraries. One table for both roles; the host's copy has the names that both roles write renamed."""
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link:options.bzl", "needs_features")
-load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
-load("//updates/golden:gen.bzl", "golden_copies")
+load("@tpp_runtime_cc.link//:options.bzl", "needs_features")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library")
+load("//:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("//golden:gen.bzl", "golden_copies")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 exports_files(glob(["**/*.golden"]))
 
@@ -53,13 +53,13 @@ golden_copies(
     files = _PB,
 )
 
-# A copy that differs from the golden file of the plugin fails this test (see //updates/golden). thermo.pb.c and thermo.pb.h are nanopb's output for thermo.proto and equal the copies of
-# //link/examples/starter (its nanopb_golden_test checks them); the options file is the plugin's.
+# A copy that differs from the golden file of the plugin fails this test (see //golden). thermo.pb.c and thermo.pb.h are nanopb's output for thermo.proto and equal the copies of
+# @tpp_runtime_cc.link//examples/starter (its nanopb_golden_test checks them); the options file is the plugin's.
 [
     sh_test(
         name = case + "_golden_test",
         size = "small",
-        srcs = ["//updates:golden_test.sh"],
+        srcs = ["//:golden_test.sh"],
         args = [case] + ["$(rootpath %s/%s.golden)" % (case, f) for f in files],
         data = ["%s/%s.golden" % (case, f) for f in files],
         tags = ["external"],
@@ -71,7 +71,7 @@ golden_copies(
     }.items()
 ]
 
-# The messages of thermo.proto; the updates messages and google.protobuf.Duration are in //updates/golden:payloads. Without a nanopb folder nothing here builds.
+# The messages of thermo.proto; the updates messages and google.protobuf.Duration are in //golden:payloads. Without a nanopb folder nothing here builds.
 cc_library(
     name = "payloads",
     srcs = [":thermo_pb_srcs"] if AVAILABLE else [],
@@ -80,7 +80,7 @@ cc_library(
     copts = MACHINE_OPTS,
     includes = ["thermo_pb"],
     target_compatible_with = [] if AVAILABLE else ["@platforms//:incompatible"],
-    deps = ["//updates/golden:payloads"] if AVAILABLE else [],
+    deps = ["//golden:payloads"] if AVAILABLE else [],
 )
 
 # The table unit of the combined run: the same for both roles.
@@ -91,7 +91,7 @@ cc_library(
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
     includes = ["table_gen"],
-    deps = ["//link:typed"],
+    deps = ["@tpp_runtime_cc.link//:typed"],
 )
 
 # The generated services of the device role, as the plugin wrote them. The streaming option must be on.
@@ -106,13 +106,13 @@ cc_library(
     deps = [
         ":payloads",
         ":table",
-        "//link:typed",
-        "//link/hub",
-        "//updates/golden:payloads",
+        "//golden:payloads",
+        "@tpp_runtime_cc.link//:typed",
+        "@tpp_runtime_cc.link//hub",
     ],
 )
 
-# The generated services of the host role. The names that both roles write are renamed for the host, so that both run in one test process (as in //updates/golden:host_generated).
+# The generated services of the host role. The names that both roles write are renamed for the host, so that both run in one test process (as in //golden:host_generated).
 cc_library(
     name = "host_generated",
     srcs = [":host_gen_srcs"],
@@ -130,8 +130,8 @@ cc_library(
     deps = [
         ":payloads",
         ":table",
-        "//link:typed",
-        "//link/hub",
-        "//updates/golden:payloads",
+        "//golden:payloads",
+        "@tpp_runtime_cc.link//:typed",
+        "@tpp_runtime_cc.link//hub",
     ],
 )

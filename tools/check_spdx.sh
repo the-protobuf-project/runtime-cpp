@@ -16,7 +16,7 @@ set -euo pipefail
 
 holder="2026 The Protobuf Project authors"
 licence="Apache-2.0"
-EXEMPT=("LICENSE" "tools/patches/*.patch")
+EXEMPT=("LICENSE" "link/bazel/patches/*.patch")
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ "${1:-}" = --self-test ]; then
@@ -56,7 +56,7 @@ style() {
     *.ld) echo block ;;
     *.md) echo html ;;
     *.sh | *.bash | *.py | *.bazel | *.bzl | *.cmake | */CMakeLists.txt | CMakeLists.txt | *.txt | *.yml | *.yaml | *.toml | *.conf | *.txtpb | *.options) echo hash ;;
-    */Kconfig | Kconfig | *.projbuild | */sdkconfig.* | */.gitignore | .gitignore | .bazelrc | .clang-tidy | */Doxyfile | */BUILD | BUILD) echo hash ;;
+    */Kconfig | Kconfig | *.projbuild | */sdkconfig.* | */.gitignore | .gitignore | .bazelrc | */.bazelrc | *.bazelrc | .bazelignore | .clang-tidy | */.clang-tidy | */Doxyfile | */BUILD | BUILD) echo hash ;;
     *) echo "" ;;
   esac
 }

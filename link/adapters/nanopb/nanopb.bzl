@@ -57,5 +57,5 @@ def _nanopb_impl(module_ctx):
 
 nanopb = module_extension(
     implementation = _nanopb_impl,
-    doc = "Makes @nanopb. Use it in the root module: nanopb = use_extension(\"//link/adapters/nanopb:nanopb.bzl\", \"nanopb\"); use_repo(nanopb, \"nanopb\").",
+    doc = "Makes @nanopb. Use it in the root module: nanopb = use_extension(\"//adapters/nanopb:nanopb.bzl\", \"nanopb\"); use_repo(nanopb, \"nanopb\").",
 )

@@ -36,9 +36,10 @@ idf_component_register(SRCS "main.cpp" REQUIRES tpp_link freertos)
 The starter service as firmware, in C and in C++, is in [`examples/starter`](../../link/examples/starter/README.md). It needs nanopb. The program of the computer for the board is `thermometer_app`:
 
 ```sh
-bazelisk run //link/examples:thermometer_app -- udp DEVICE_ADDRESS:4000
-bazelisk run //link/examples:thermometer_app -- serial /dev/cu.usbmodem2101
-bazelisk run //link/examples:thermometer_app -- mqtt BROKER_ADDRESS:1883
+cd link
+bazelisk run //examples:thermometer_app -- udp DEVICE_ADDRESS:4000
+bazelisk run //examples:thermometer_app -- serial /dev/cu.usbmodem2101
+bazelisk run //examples:thermometer_app -- mqtt BROKER_ADDRESS:1883
 ```
 
 > [!NOTE]

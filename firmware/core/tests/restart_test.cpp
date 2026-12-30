@@ -12,7 +12,7 @@ namespace fv = fwtest::v1;
 
 namespace {
 /// How a restart happens.
-enum class How { PowerLoss, Crash };
+enum class How : std::uint8_t { PowerLoss, Crash };
 /// What the first actions of a start must be: the safe setups of both outputs, then nothing of the application before them.
 void ExpectSafeFirst() {
   ASSERT_GE(sim::action_count(), 2u);
@@ -50,7 +50,6 @@ void Restart(How how) {
     sim::warm_restart();
   }
 }
-}  // namespace
 
 TEST(RestartInEachLife, FromEveryStateAfterAPowerLossTheDeviceStartsAgainSafeFirst) {
   for (const Life state : {Life::Boot, Life::Check, Life::LinkWait, Life::Running, Life::LinkLost}) {
@@ -135,3 +134,5 @@ TEST(RestartInEachLife, ARestartThatTheApplicationAsksForPutsEveryOutputSafeAndS
   EXPECT_EQ(r.runner.life(), Life::Boot);
   EXPECT_EQ(r.runner.run_due(r.now + 1), UINT64_MAX);  // nothing runs any more
 }
+
+}  // namespace

@@ -16,7 +16,7 @@ if [ -z "$golden" ]; then
 fi
 status=0
 for copy in "$@"; do
-  path=${copy#*/golden/$case_name/}
+  path=${copy#*golden/$case_name/}  # golden/CASE/PATH.golden from the root of the module
   path=${path%.golden}
   if ! cmp -s "$copy" "$golden/$path"; then
     echo "TEST FAILED: $path differs from the golden file of the case $case_name in the link checkout; copy it again:"
