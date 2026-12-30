@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The tests of the hw/sim module of firmware, as tests/CMakeLists.txt lists them."""
 
-load("//firmware:firmware.bzl", "tpp_fw_tests")
+load("//:firmware.bzl", "tpp_fw_tests")
 
 tpp_fw_tests(
     names = [

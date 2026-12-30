@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The Link C core: one library per module group, so that a program links only what it needs.
 
-A program depends on //link (the C core) or //link:cpp (the header-only C++20 layer; also link //link for the core) and on a
-driver under //link/drivers; everything else is visible to //link/... only (the package group :member).
+A program depends on //:link (the C core) or //:cpp (the header-only C++20 layer; also link //:link for the core) and on a
+driver under //drivers; everything else is visible to //... only (the package group :member).
 
 Layers, from the bottom: headers (the public C headers), state (internal state and layout), events, frame, packet, data
 (channels, messages, calls), session (HELLO, SETUP, names), io (receive pipeline, scheduler, timers) and link (the public
@@ -11,7 +11,7 @@ entry points; depend on this one). The data modules never call the session; the 
 modules. The public headers are in include/, the headers only the core includes are in src/.
 """
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 load(":options.bzl", "tpp_option_defines", "tpp_options")
 load(":security.bzl", "tpp_security_library")
 load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_EVENTS_HDRS", "LINK_EVENTS_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_PUBLIC_HDRS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS", "LINK_STATE_HDRS")
@@ -19,7 +19,7 @@ load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_
 # Every package of this member; the default visibility of its targets.
 package_group(
     name = "member",
-    packages = ["//link/..."],
+    packages = ["//..."],
 )
 
 package(default_visibility = [":member"])
@@ -174,7 +174,7 @@ tpp_c_library(
     ],
 )
 
-# api.md sections 1.2 and 5.1: the header-only C++20 layer (tpp/link.hpp). No sources; link //link for the core. Built without
+# api.md sections 1.2 and 5.1: the header-only C++20 layer (tpp/link.hpp). No sources; link //:link for the core. Built without
 # exceptions or RTTI. It includes link/core/state.h to compute the size of the state block at compile time, hence the state dependency.
 tpp_cc_library(
     name = "cpp",

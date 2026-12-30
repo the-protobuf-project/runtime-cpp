@@ -8,22 +8,22 @@ package(default_visibility = ["//visibility:private"])
 
 # The core static libraries must not reference an allocator.
 _CORE_LIBS = [
-    "//link:data",
-    "//link:events",
-    "//link:frame",
-    "//link:io",
-    "//link:packet",
-    "//link:session",
-    "//link:state",
-    "//link",
-    "//link/hub",
+    "//:data",
+    "//:events",
+    "//:frame",
+    "//:io",
+    "//:packet",
+    "//:session",
+    "//:state",
+    "//:link",
+    "//hub",
 ]
 
 sh_test(
     name = "no_alloc_test",
-    srcs = ["//tools:check_no_alloc_test.sh"],
-    args = ["$(rootpath //tools:check_no_alloc)"] + ["$(rootpaths %s)" % lib for lib in _CORE_LIBS],
-    data = ["//tools:check_no_alloc"] + _CORE_LIBS,
+    srcs = ["//bazel/checks:check_no_alloc_test.sh"],
+    args = ["$(rootpath //bazel/checks:check_no_alloc)"] + ["$(rootpaths %s)" % lib for lib in _CORE_LIBS],
+    data = ["//bazel/checks:check_no_alloc"] + _CORE_LIBS,
     tags = ["checks"],
 )
 
@@ -32,15 +32,15 @@ sh_test(
 # also as C++26 (clang++ -std=c++2c, and g++ -std=gnu++26 when one of version 14 or later is on the path or TPP_GXX names it).
 sh_test(
     name = "headers_test",
-    srcs = ["//tools:check_headers.sh"],
-    # The script finds the repository from its own path, which is the test's here: the runfiles root is the working directory.
+    srcs = ["//bazel/checks:check_headers.sh"],
+    # The member is this module, whose folder is the runfiles root and the working directory: MEMBER and ROOT are both ".".
     args = [
-        "link",
+        ".",
         ".",
     ],
     data = [
-        "//link:checks.conf",
-        "//link:public_headers",
+        "//:checks.conf",
+        "//:public_headers",
     ],
     tags = ["checks"],
 )

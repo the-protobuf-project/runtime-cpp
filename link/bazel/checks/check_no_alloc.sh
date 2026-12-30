@@ -11,7 +11,7 @@
 set -euo pipefail
 
 nm_tool="${NM:-nm}"
-root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 if [ "$#" -eq 0 ]; then
   while IFS= read -r m; do
     [ -f "$root/$m/checks.conf" ] || continue # a member without checks has no core to check

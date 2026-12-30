@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "include-component-in-tag": true,
+  "include-v-in-tag": true,
+  "tag-separator": "-",
+  "bump-minor-pre-major": true,
+  "separate-pull-requests": false,
+  "initial-version": "0.1.0",
+  "packages": {
+    "link": {
+      "component": "link",
+      "package-name": "tpp_runtime_cc.link",
+      "extra-files": [
+        "MODULE.bazel",
+        {"type": "json", "path": "library.json", "jsonpath": "$.version"}
+      ]
+    },
+    "updates": {
+      "component": "updates",
+      "package-name": "tpp_runtime_cc.updates",
+      "extra-files": ["MODULE.bazel"]
+    },
+    "firmware": {
+      "component": "firmware",
+      "package-name": "tpp_runtime_cc.firmware",
+      "extra-files": ["MODULE.bazel"]
+    }
+  }
+}

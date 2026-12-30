@@ -10,17 +10,17 @@
 set -euo pipefail
 
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-cd "$root"
+cd "$root/link" # the Bazel workspace of link (tpp_runtime_cc.link), whose package this is
 
 err=$(mktemp)
 trap 'rm -f "$err"' EXIT
-if ! labels=$("${BAZEL:-bazelisk}" query "$@" '//link/adapters/nanopb:all' --output=label 2> "$err"); then
+if ! labels=$("${BAZEL:-bazelisk}" query "$@" '//adapters/nanopb:all' --output=label 2> "$err"); then
   cat "$err"
-  echo "FAIL: bazel could not load //link/adapters/nanopb (a TPP_NANOPB_DIR that is not nanopb 0.4 fails there)"
+  echo "FAIL: bazel could not load //adapters/nanopb (a TPP_NANOPB_DIR that is not nanopb 0.4 fails there)"
   exit 1
 fi
 
-if grep -qx '//link/adapters/nanopb:skipped_test' <<< "$labels" || ! grep -qx '//link/adapters/nanopb:c_test' <<< "$labels"; then
+if grep -qx '//adapters/nanopb:skipped_test' <<< "$labels" || ! grep -qx '//adapters/nanopb:c_test' <<< "$labels"; then
   echo "FAIL: the nanopb tests are skipped: no nanopb folder is given."
   echo "Put common --repo_env=TPP_NANOPB_DIR=/path/to/nanopb in user.bazelrc (nanopb/nanopb 0.4.9.3, zlib licence; CI checks it out beside this repository)."
   exit 1

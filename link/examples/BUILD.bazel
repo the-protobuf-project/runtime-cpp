@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Examples of Link. Each one is a program to run and, as NAME_TRANSPORT_test, a test that it exits with 0 over that transport."""
 
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
-load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_binary", "cc_test")
+load("//bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # The application of the thermometer device and what it shares with its app: one source for the computer and for the ESP32-S3 (examples/esp32s3 lists
 # the same headers). It knows no transport, no operating system and no board; the clock is the OS port's.
@@ -19,17 +19,17 @@ tpp_cc_library(
     ],
     target_compatible_with = needs_features(["calls"]),
     deps = [
-        "//link",
-        "//link:cpp",
-        "//link/drivers/conn:cpp",
-        "//link/platforms:os",
+        "//:cpp",
+        "//:link",
+        "//drivers/conn:cpp",
+        "//platforms:os",
     ],
 )
 
 _DEPS = [
     ":thermometer_device",
-    "//link/drivers/memory:cpp",
-    "//link/drivers/udp:cpp",
+    "//drivers/memory:cpp",
+    "//drivers/udp:cpp",
 ]
 
 # Over UDP by default; add the argument memory for a wire in memory, or loop for the loop of the device on a thread of its own.
@@ -50,10 +50,10 @@ cc_binary(
     target_compatible_with = needs_features(["calls"]),
     deps = [
         ":thermometer_device",
-        "//link/drivers/mqtt:cpp",
-        "//link/drivers/serial:cpp",
-        "//link/drivers/udp:cpp",
-        "//link/platforms/stacks/mqtt/client",
+        "//drivers/mqtt:cpp",
+        "//drivers/serial:cpp",
+        "//drivers/udp:cpp",
+        "//platforms/stacks/mqtt/client",
     ],
 )
 
@@ -85,7 +85,7 @@ tpp_cc_test(
     target_compatible_with = needs_features(["calls"]),
     deps = [
         ":thermometer_device",
-        "//link/drivers/memory:cpp",
+        "//drivers/memory:cpp",
     ],
 )
 
@@ -97,7 +97,7 @@ tpp_cc_test(
     target_compatible_with = needs_features(["calls"]),
     deps = [
         ":thermometer_device",
-        "//link/drivers/memory:cpp",
+        "//drivers/memory:cpp",
     ],
 )
 
@@ -107,9 +107,9 @@ tpp_cc_library(
     hdrs = ["streams/contract.hpp"],
     target_compatible_with = needs_features(["streaming"]),
     deps = [
-        "//link",
-        "//link:cpp",
-        "//link/drivers/memory:cpp",
+        "//:cpp",
+        "//:link",
+        "//drivers/memory:cpp",
     ],
 )
 

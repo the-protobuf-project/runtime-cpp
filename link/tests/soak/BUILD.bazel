@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The soak: two links over a seeded bad link in virtual time, with the checks of spec.md section 7.6."""
 
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//bazel:cc.bzl", "cc_binary", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -26,33 +26,33 @@ cc_library(
         "traffic.h",
     ],
     cxxopts = CXX_OPTS,
-    visibility = ["//link/tests/interop:__pkg__"],
+    visibility = ["//tests/interop:__pkg__"],
     deps = [
-        "//link",
-        "//link/drivers/memory",
-        "//link/drivers/shared",
-        "//link/tests/badlink",
+        "//:link",
+        "//drivers/memory",
+        "//drivers/shared",
+        "//tests/badlink",
     ],
 )
 
-# bazel run -c opt //link/tests/soak:soak -- --seeds 5 --messages 10000 --profile mild
+# bazel run -c opt //tests/soak:soak -- --seeds 5 --messages 10000 --profile mild
 cc_binary(
     name = "soak",
     srcs = ["main.cc"],
     cxxopts = CXX_OPTS,
-    visibility = ["//link:member"],
+    visibility = ["//:member"],
     deps = [":soak_lib"],
 )
 
-# A reproduction of a finding (a CANCEL that is never sent): exits 1 while the core has the fault. Run: bazel run //link/tests/soak:repro_cancel
+# A reproduction of a finding (a CANCEL that is never sent): exits 1 while the core has the fault. Run: bazel run //tests/soak:repro_cancel
 cc_binary(
     name = "repro_cancel",
     srcs = ["repro_cancel.cc"],
     cxxopts = CXX_OPTS,
     deps = [
-        "//link",
-        "//link/drivers/memory",
-        "//link/drivers/shared",
+        "//:link",
+        "//drivers/memory",
+        "//drivers/shared",
     ],
 )
 

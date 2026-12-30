@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# Opens and updates one release PR from the Conventional Commits on main: each member (link, updates, firmware) is versioned on its own
+# (release-please-config.json). Merging that PR tags each released member (link-v0.1.0, ...) and creates its GitHub release, then release.yml
+# tests the member at its tag. Nothing is published to the Bazel Central Registry from here: publish-bcr.yml does that, by hand.
+name: release-please
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release PR and tags
+    runs-on: ubuntu-latest
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+      tags: ${{ steps.released.outputs.tags }}
+    steps:
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      # A tag created with GITHUB_TOKEN starts no tag-triggered workflow, so the release work is called from here. paths_released lists the
+      # members released by this run; each one's tag is the <path>--tag_name output.
+      - name: Collect released tags
+        id: released
+        if: steps.release.outputs.releases_created == 'true'
+        env:
+          OUTPUTS: ${{ toJSON(steps.release.outputs) }}
+        run: |
+          tags=$(jq -c '. as $o | .paths_released | fromjson | map($o[. + "--tag_name"])' <<< "$OUTPUTS")
+          echo "tags=$tags" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Release ${{ matrix.tag }}
+    needs: release-please
+    if: needs.release-please.outputs.releases_created == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.release-please.outputs.tags) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ matrix.tag }}

@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the Link core scaffold: googletest on the public ABI and on what is implemented."""
 
-load("@rules_cc//cc:defs.bzl", "cc_test")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//bazel:cc.bzl", "cc_test")
+load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -12,11 +12,11 @@ tpp_cc_test(
     name = "abi_test",
     srcs = ["abi_test.cc"],
     deps = [
-        "//link",
-        "//link:state",
-        "//link:typed",
-        "//link/tests/support:api",
-        "//link/tests/support:features",
+        "//:link",
+        "//:state",
+        "//:typed",
+        "//tests/support:api",
+        "//tests/support:features",
     ],
 )
 
@@ -24,10 +24,10 @@ tpp_cc_test(
     name = "config_test",
     srcs = ["config_test.cc"],
     deps = [
-        "//link",
-        "//link:state",
-        "//link/tests/support:api",
-        "//link/tests/support:features",
+        "//:link",
+        "//:state",
+        "//tests/support:api",
+        "//tests/support:features",
     ],
 )
 
@@ -35,10 +35,10 @@ tpp_cc_test(
     name = "stream_config_test",
     srcs = ["stream_config_test.cc"],
     deps = [
-        "//link",
-        "//link:state",
-        "//link/tests/support:api",
-        "//link/tests/support:features",
+        "//:link",
+        "//:state",
+        "//tests/support:api",
+        "//tests/support:features",
     ],
 )
 
@@ -46,9 +46,9 @@ tpp_cc_test(
     name = "validation_test",
     srcs = ["validation_test.cc"],
     deps = [
-        "//link",
-        "//link/tests/support:api",
-        "//link/tests/support:features",
+        "//:link",
+        "//tests/support:api",
+        "//tests/support:features",
     ],
 )
 
@@ -56,10 +56,10 @@ tpp_cc_test(
     name = "lifecycle_test",
     srcs = ["lifecycle_test.cc"],
     deps = [
-        "//link",
-        "//link:events",
-        "//link:state",
-        "//link/tests/support:api",
+        "//:events",
+        "//:link",
+        "//:state",
+        "//tests/support:api",
     ],
 )
 
@@ -70,10 +70,10 @@ tpp_cc_test(
         "entry_test.cc",
     ],
     deps = [
-        "//link",
-        "//link:state",
-        "//link/tests/support:api",
-        "//link/tests/support:features",
+        "//:link",
+        "//:state",
+        "//tests/support:api",
+        "//tests/support:features",
     ],
 )
 
@@ -81,9 +81,9 @@ tpp_cc_test(
     name = "now_ms_test",
     srcs = ["now_ms_test.cc"],
     deps = [
-        "//link",
-        "//link/tests/support:api",
-        "//link/tests/support:features",
+        "//:link",
+        "//tests/support:api",
+        "//tests/support:features",
     ],
 )
 
@@ -91,11 +91,11 @@ tpp_cc_test(
     name = "mtu_range_test",
     srcs = ["mtu_range_test.cc"],
     deps = [
-        "//link",
-        "//link:data",
-        "//link:state",
-        "//link/tests/support:api",
-        "//link/tests/support:features",
+        "//:data",
+        "//:link",
+        "//:state",
+        "//tests/support:api",
+        "//tests/support:features",
     ],
 )
 
@@ -103,10 +103,10 @@ tpp_cc_test(
     name = "layout_test",
     srcs = ["layout_test.cc"],
     deps = [
-        "//link",
-        "//link:state",
-        "//link/tests/support:api",
-        "//link/tests/support:features",
+        "//:link",
+        "//:state",
+        "//tests/support:api",
+        "//tests/support:features",
     ],
 )
 

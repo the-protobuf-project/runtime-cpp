@@ -6,7 +6,7 @@ Run it with: bazel build --config=tidy //...
 """
 
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
-load("//tools/bazel:language.bzl", "CXX_STD", "C_STD")
+load("//bazel:language.bzl", "CXX_STD", "C_STD")
 
 def _tidy_impl(target, ctx):
     """Runs clang-tidy on every C and C++ source of a cc rule in this repository."""
@@ -55,7 +55,7 @@ tidy_aspect = aspect(
     implementation = _tidy_impl,
     attr_aspects = ["deps"],
     attrs = {
-        "_config": attr.label(default = "//:.clang-tidy", allow_single_file = True),
+        "_config": attr.label(default = Label("//:.clang-tidy"), allow_single_file = True),
         "_tidy": attr.label(
             default = "@llvm_toolchain//:clang-tidy",
             executable = True,

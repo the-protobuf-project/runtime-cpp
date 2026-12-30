@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of the OS port's signal that need more than platforms/BUILD.bazel holds (os.c itself is built there, as //link/platforms:os; os/posix has no package of its own)."""
+"""Tests of the OS port's signal that need more than platforms/BUILD.bazel holds (os.c itself is built there, as //platforms:os; os/posix has no package of its own)."""
 
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # tpp_os_posix_poll: one sleep on a descriptor and on a signal (a wake before, during, with the descriptor ready, no signal).
 tpp_cc_test(
@@ -12,5 +12,5 @@ tpp_cc_test(
     size = "small",
     srcs = ["poll_test.cc"],
     linkopts = ["-pthread"],
-    deps = ["//link/platforms:os"],
+    deps = ["//platforms:os"],
 )

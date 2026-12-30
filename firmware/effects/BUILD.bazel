@@ -2,6 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The effects module of firmware: colours that change in time (`Fade`, `Glow`) on the runner's alarms."""
 
-load("//firmware:firmware.bzl", "tpp_fw_module")
+load("//:firmware.bzl", "tpp_fw_module")
 
 tpp_fw_module(name = "effects")

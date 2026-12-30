@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# The members are Bazel modules of their own (each folder has its MODULE.bazel): the root module, the checks of the tree, leaves them out.
+link
+updates
+firmware

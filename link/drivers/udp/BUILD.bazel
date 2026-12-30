@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The UDP transport and its factories (tpp_link_udp_connect and tpp_link_udp_use)."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 tpp_c_library(
     name = "udp",
@@ -19,23 +19,23 @@ tpp_c_library(
     ],
     visibility = ["//visibility:public"],
     deps = [
-        "//link:headers",
-        "//link/drivers/conn",
-        "//link/platforms:current_board",
-        "//link/platforms:current_sockets",
-        "//link/platforms:os",
+        "//:headers",
+        "//drivers/conn",
+        "//platforms:current_board",
+        "//platforms:current_sockets",
+        "//platforms:os",
     ],
 )
 
-# udp.hpp for the C++ layer: udp::Connect and udp::Use over a Storage (header-only C++20; link //link too).
+# udp.hpp for the C++ layer: udp::Connect and udp::Use over a Storage (header-only C++20; link //:link too).
 tpp_cc_library(
     name = "cpp",
     hdrs = ["udp.hpp"],
     visibility = ["//visibility:public"],
     deps = [
         ":udp",
-        "//link/drivers/conn:cpp",
-        "//link/drivers/shared:board_nonce",
+        "//drivers/conn:cpp",
+        "//drivers/shared:board_nonce",
     ],
 )
 
@@ -48,7 +48,7 @@ tpp_cc_test(
     tags = ["local"],
     deps = [
         ":udp",
-        "//link/tests/support",
+        "//tests/support",
     ],
 )
 
@@ -62,11 +62,11 @@ tpp_cc_test(
     deps = [
         ":cpp",
         ":udp",
-        "//link",
-        "//link:cpp",
-        "//link/platforms:os",
-        "//link/tests/support",
-        "//link/tests/support:api",
+        "//:cpp",
+        "//:link",
+        "//platforms:os",
+        "//tests/support",
+        "//tests/support:api",
     ],
 )
 
@@ -80,12 +80,12 @@ tpp_cc_test(
     deps = [
         ":cpp",
         ":udp",
-        "//link",
-        "//link:cpp",
-        "//link/drivers/conn:wake_cases",
-        "//link/platforms:os",
-        "//link/tests/support",
-        "//link/tests/support:api",
+        "//:cpp",
+        "//:link",
+        "//drivers/conn:wake_cases",
+        "//platforms:os",
+        "//tests/support",
+        "//tests/support:api",
     ],
 )
 
@@ -97,7 +97,7 @@ tpp_cc_test(
     tags = ["local"],
     deps = [
         ":udp",
-        "//link/tests/support",
+        "//tests/support",
     ],
 )
 
@@ -109,10 +109,10 @@ tpp_cc_test(
     tags = ["local"],
     deps = [
         ":udp",
-        "//link",
-        "//link:state",
-        "//link/tests/support",
-        "//link/tests/support:api",
+        "//:link",
+        "//:state",
+        "//tests/support",
+        "//tests/support:api",
     ],
 )
 
@@ -124,8 +124,8 @@ tpp_cc_test(
     tags = ["local"],
     deps = [
         ":udp",
-        "//link",
-        "//link/tests/support",
-        "//link/tests/support:api",
+        "//:link",
+        "//tests/support",
+        "//tests/support:api",
     ],
 )

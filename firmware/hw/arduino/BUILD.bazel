@@ -8,5 +8,5 @@ exports_files(
         "*.cpp",
         "*.h",
     ]),
-    visibility = ["//firmware/hw/arduino/tests:__pkg__"],
+    visibility = ["//hw/arduino/tests:__pkg__"],
 )

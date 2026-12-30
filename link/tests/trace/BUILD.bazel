@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of call tracing in the C core (docs/tracing-tests.md): the scenarios, the mask, the guard, the order of the packets, the join of the two ends.
 
-They need the build option trace (bazel test --//link:trace=true //link/tests/trace/...); without it Bazel skips them.
+They need the build option trace (bazel test --//link:trace=true //tests/trace/...); without it Bazel skips them.
 """
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -18,7 +18,7 @@ cc_library(
         "log.h",
         "rig.h",
     ],
-    deps = ["//link"],
+    deps = ["//:link"],
 )
 
 [
@@ -31,7 +31,7 @@ cc_library(
         ]),
         deps = [
             ":rig",
-            "//link",
+            "//:link",
         ],
     )
     for name in [

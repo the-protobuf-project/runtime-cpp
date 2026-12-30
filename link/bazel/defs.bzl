@@ -2,23 +2,23 @@
 # SPDX-License-Identifier: Apache-2.0
 """Target macros that apply the repository language flags in one place."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("@rules_fuzzing//fuzzing:cc_defs.bzl", "cc_fuzz_test")
+load(":cc.bzl", "cc_library", "cc_test")
 load(":language.bzl", "CXX_OPTS", "C_OPTS")
 
 # Machine flags chosen by the target platform; empty on the host.
 _MACHINE_OPTS = select({
-    "//tools/platforms:is_cortex_m4": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
-    "//tools/platforms:is_cortex_m4f": [
+    Label("//bazel/platforms:is_cortex_m4"): ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_cortex_m4f"): [
         "-mcpu=cortex-m4",
         "-mthumb",
         "-mfloat-abi=hard",
         "-mfpu=fpv4-sp-d16",
     ],
-    "//tools/platforms:is_cortex_m0plus": ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
-    "//tools/platforms:is_cortex_m33": ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
-    "//tools/platforms:is_rv32imc": ["-march=rv32imc", "-mabi=ilp32"],
-    "//tools/platforms:is_rv32imac": ["-march=rv32imac", "-mabi=ilp32"],
+    Label("//bazel/platforms:is_cortex_m0plus"): ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_cortex_m33"): ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_rv32imc"): ["-march=rv32imc", "-mabi=ilp32"],
+    Label("//bazel/platforms:is_rv32imac"): ["-march=rv32imac", "-mabi=ilp32"],
     "//conditions:default": [],
 })
 

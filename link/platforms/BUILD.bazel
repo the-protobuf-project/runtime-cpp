@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-"""The platform layer (api.md section 7.1): the OS port and the board, chosen by the flag //link/platforms:board.
+"""The platform layer (api.md section 7.1): the OS port and the board, chosen by the flag //platforms:board.
 
 bazel build --//link/platforms:board=host   (the default) picks the posix OS port and the board "host": the drivers of a computer.
 With any other value only what needs no OS is built: the OS port, the board and everything that depends on them (the drivers
@@ -9,9 +9,9 @@ a new value of the flag, a config_setting for it and a branch in the selects bel
 """
 
 load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # The board: host (a computer, the default). A board that has no entry below builds no platform code.
 string_flag(
@@ -43,7 +43,7 @@ tpp_c_library(
     }),
     target_compatible_with = _HOST_ONLY,
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 # The critical section of a device without an OS (tpp_link_critical_enter and _leave of drivers/shared/critical.h): PRIMASK on an Arm M-profile core, MIE of mstatus on RISC-V. A program for
@@ -66,7 +66,7 @@ tpp_c_library(
         "//conditions:default": ["@platforms//:incompatible"],
     }),
     visibility = ["//visibility:public"],
-    deps = ["//link/drivers/shared:critical"],
+    deps = ["//drivers/shared:critical"],
 )
 
 # The board that the flag names: its nonce source and its UARTs (board.h, found as "board.h" through the include path of this target). Host: a computer.
@@ -86,7 +86,7 @@ tpp_c_library(
     }),
     target_compatible_with = _HOST_ONLY,
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 # The sockets port of the board (api.md section 7.1): stacks/sockets/posix.h for a computer. The define TPP_SOCKETS_H is how the UDP driver, one source for
@@ -108,19 +108,16 @@ tpp_c_library(
 # The UART port of the board (api.md section 7.1): stacks/uart/uart.h over termios for a computer, which also holds the pty of the tests (termios/termios.h).
 tpp_c_library(
     name = "current_uart",
-    srcs = select({
-        ":is_host": glob(["stacks/uart/termios/*.c"]) + ["stacks/uart/termios/state.h"],
-        "//conditions:default": [],
-    }),
-    hdrs = ["stacks/uart/uart.h"] + select({
-        ":is_host": ["stacks/uart/termios/termios.h"],
-        "//conditions:default": [],
-    }),
+    srcs = glob(["stacks/uart/termios/*.c"]) + ["stacks/uart/termios/state.h"],  # a list, not a select: bazel/cc.bzl gives state.h its path
+    hdrs = [
+        "stacks/uart/termios/termios.h",
+        "stacks/uart/uart.h",
+    ],
     target_compatible_with = _HOST_ONLY,
     visibility = ["//visibility:public"],
     deps = [
         ":os",
-        "//link:headers",
+        "//:headers",
     ],
 )
 
@@ -139,7 +136,7 @@ tpp_c_library(
             "tpp_board_uart_count=tpp_board_uart_count_" + case,
         ],
         target_compatible_with = _HOST_ONLY,
-        deps = ["//link:headers"],
+        deps = ["//:headers"],
     )
     for case, path in {
         "missing": "/nonexistent/urandom",
@@ -156,7 +153,7 @@ tpp_cc_test(
     linkopts = ["-pthread"],
     deps = [
         ":os",
-        "//link:headers",
+        "//:headers",
     ],
 )
 
@@ -170,7 +167,7 @@ tpp_cc_test(
     deps = [
         ":current_uart",
         ":os",
-        "//link:headers",
+        "//:headers",
     ],
 )
 
@@ -181,7 +178,7 @@ tpp_cc_test(
     srcs = ["boards/host/board_test.cc"],
     deps = [
         ":current_board",
-        "//link:headers",
+        "//:headers",
     ],
 )
 

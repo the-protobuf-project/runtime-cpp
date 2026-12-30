@@ -59,7 +59,7 @@ The rules, which the tests of [`tests/calls`](../../link/tests/calls) and [`test
 - The handler of a served stream also runs with `Step::Ended` when the call ends and it did not end it: the caller cancelled (`in.status` is `Rpc::Cancelled`), the deadline passed (`DeadlineExceeded`) or the session was lost (`Unavailable`). Free what you kept for the call there; afterwards `send`, `finish` and `fail` answer `NotFound`.
 - An item you keep is owed only while its call is open: `consume` answers `NotFound` for a call that was cancelled, expired, lost or answered. Drop what you kept at `Step::Ended`, or the count of the next call is wrong, no grant goes out and the sender stops at its window for ever.
 - Between a `WouldBlock` and the next try, step both links (`pump` with a clock that moves): a loop that pumps only its own end waits for ever.
-- Streaming needs a window at both ends: without one `serve` and `call` answer `Unsupported`. `Limits{.stream_window = 0}` turns it off for one link; `-DTPP_LINK_STREAMING=OFF` (Bazel: `--//link:streaming=false`) leaves it out of the build, and the four functions of the core answer `UNSUPPORTED`.
+- Streaming needs a window at both ends: without one `serve` and `call` answer `Unsupported`. `Limits{.stream_window = 0}` turns it off for one link; `-DTPP_LINK_STREAMING=OFF` (Bazel: `--@tpp_runtime_cc.link//:streaming=false`) leaves it out of the build, and the four functions of the core answer `UNSUPPORTED`.
 
 ## Handle errors and reconnects
 

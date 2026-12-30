@@ -4,9 +4,9 @@
 drives two peers (any mix of languages) through the seeded bad link of link/tests/soak in lockstep virtual time, or in real time over UDP. The protocol is documented in the link repository, docs/interop.md."""
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//bazel:cc.bzl", "cc_binary", "cc_library")
+load("//bazel:language.bzl", "CXX_OPTS")
 load(":can_tests.bzl", "can_tests")
 load(":go_tests.bzl", "go_tests")
 load(":interop.bzl", "cross_jar_test")
@@ -24,7 +24,7 @@ exports_files(
         "scripts/build_kotlin_jars.sh",
         "scripts/kotlin_jar.sh",
     ],
-    visibility = ["//link:__subpackages__"],
+    visibility = ["//:__subpackages__"],
 )
 
 # The link of a peer, its command interpreter and its real-time (UDP) profile: only the public C API (tpp/link.h) touches the link.
@@ -57,13 +57,13 @@ cc_library(
     ],
     cxxopts = CXX_OPTS,
     deps = [
-        "//link",
-        "//link/drivers/can",
-        "//link/drivers/shared",
-        "//link/drivers/udp",
-        "//link/platforms/stacks/can/udp",
-        "//link/tests/badlink",
-        "//link/tests/soak:soak_lib",
+        "//:link",
+        "//drivers/can",
+        "//drivers/shared",
+        "//drivers/udp",
+        "//platforms/stacks/can/udp",
+        "//tests/badlink",
+        "//tests/soak:soak_lib",
     ],
 )
 
@@ -73,13 +73,13 @@ cc_library(
     name = "peer_crypto",
     testonly = True,
     srcs = select({
-        "//link:security_off": ["peer/sec/peer_crypto_none.cc"],
+        "//:security_off": ["peer/sec/peer_crypto_none.cc"],
         "//conditions:default": ["peer/sec/peer_crypto_mbed.cc" if AVAILABLE else "peer/sec/peer_crypto_none.cc"],
     }),
     cxxopts = CXX_OPTS,
     deps = [":peer_lib"] + (select({
-        "//link:security_off": [],
-        "//conditions:default": ["//link/tests/security:provider"],
+        "//:security_off": [],
+        "//conditions:default": ["//tests/security:provider"],
     }) if AVAILABLE else []),
 )
 
@@ -88,7 +88,7 @@ cc_binary(
     testonly = True,
     srcs = ["peer/peer_main.cc"],
     cxxopts = CXX_OPTS,
-    visibility = ["//link:member"],
+    visibility = ["//:member"],
     deps = [
         ":peer_crypto",
         ":peer_lib",
@@ -131,7 +131,7 @@ cc_binary(
         "stream/stream_run.h",
     ],
     cxxopts = CXX_OPTS,
-    visibility = ["//link:member"],
+    visibility = ["//:member"],
     deps = [
         ":peer_lib",
     ],

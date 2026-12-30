@@ -3,9 +3,9 @@
 """The scenarios of the device tests: the updater, the invariants, the thirteen scenarios, and the tests that run them (core, calls, power cut)."""
 
 load("@openssl//:defs.bzl", "AVAILABLE")
-load("//updates/tests:defs.bzl", "updates_library", "updates_test")
+load("//tests:defs.bzl", "updates_library", "updates_test")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 # The scenarios: the updater, the invariants of tests.md section 2 and the twelve scenarios (a thirteenth for a mark that fails after it took effect) over the fake device and the core.
 updates_library(
@@ -21,8 +21,8 @@ updates_library(
         "scen.h",
     ],
     deps = [
-        "//updates",
-        "//updates/tests:fake_dev",
+        "//:updates",
+        "//tests:fake_dev",
     ],
 )
 
@@ -31,7 +31,7 @@ updates_test(
     name = "core_test",
     srcs = [
         "core_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
     deps = [":scen"],
 )
@@ -42,7 +42,7 @@ updates_test(
     size = "medium",
     srcs = [
         "powercut_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
     deps = [":scen"],
 )
@@ -52,7 +52,7 @@ updates_test(
     name = "loop_test",
     srcs = [
         "loop_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
     deps = [":scen"],
 )
@@ -62,11 +62,11 @@ updates_test(
     name = "readback_test",
     srcs = [
         "readback_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
     deps = [
         ":scen",
-        "//updates/tests/rec",
+        "//tests/rec",
     ],
 )
 
@@ -75,7 +75,7 @@ updates_test(
     name = "bound_test",
     srcs = [
         "bound_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
     deps = [":scen"],
 )
@@ -85,7 +85,7 @@ updates_test(
     name = "offer_test",
     srcs = [
         "offer_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
     deps = [":scen"],
 )
@@ -95,7 +95,7 @@ updates_test(
     name = "calls_test",
     srcs = [
         "calls_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
     deps = [":scen"],
 )

@@ -3,14 +3,14 @@
 """The test of a device of the starter against the Kotlin host of runtime-kotlin (run_starter_cross.sh)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link:options.bzl", "needs_features")
-load("//tools/external:external.bzl", "external")
+load("//:options.bzl", "needs_features")
+load("//bazel/external:external.bzl", "external")
 
 def cross_kotlin_test(name, device):
     """Declares a test that runs a device and the Kotlin host (a deploy jar) over UDP on 127.0.0.1.
 
     The jar is no input of Bazel: the test is tagged "external" (its result is never cached) and "local" (it needs the loopback). The jars are the folder of the flag
-    //tools/external:kotlin_jars, and while it is empty the test is skipped; a missing jar, or one built from other sources than those there now, fails the test with the
+    //bazel/external:kotlin_jars, and while it is empty the test is skipped; a missing jar, or one built from other sources than those there now, fails the test with the
     build command (run_starter_cross.sh, which sources link/tests/interop/scripts/kotlin_jar.sh). The host replays over a reply stream, so --//link:streaming=false leaves the test out.
 
     Args:
@@ -20,7 +20,7 @@ def cross_kotlin_test(name, device):
     sh_test(
         name = name,
         size = "medium",
-        srcs = ["//link/examples/starter:run_starter_cross.sh"],
+        srcs = ["//examples/starter:run_starter_cross.sh"],
         args = ["$(rootpath %s)" % device],
         data = [device],
         tags = [

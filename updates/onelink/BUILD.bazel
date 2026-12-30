@@ -4,13 +4,13 @@
 ends on a wire in memory, and the tests that run both services on one link."""
 
 load("@openssl//:defs.bzl", OPENSSL = "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
-load("//updates:updates.bzl", "tpp_updates_host", "tpp_updates_service")
-load("//updates/tests:defs.bzl", "updates_library", "updates_test")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_binary", "cc_library")
+load("//:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("//:updates.bzl", "tpp_updates_host", "tpp_updates_service")
+load("//tests:defs.bzl", "updates_library", "updates_test")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 # The Thermometer of the device and of the host, over nanopb (the headers name no generated type).
 cc_library(
@@ -23,9 +23,9 @@ cc_library(
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
     deps = [
-        "//link/adapters/nanopb:adapter",
-        "//updates:headers",
-        "//updates/onelink/golden:device_generated",
+        "//:headers",
+        "//onelink/golden:device_generated",
+        "@tpp_runtime_cc.link//adapters/nanopb:adapter",
     ],
 )
 
@@ -39,22 +39,22 @@ cc_library(
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
     deps = [
-        "//link/adapters/nanopb:adapter",
-        "//updates/onelink/golden:host_generated",
+        "//onelink/golden:host_generated",
+        "@tpp_runtime_cc.link//adapters/nanopb:adapter",
     ],
 )
 
 # The updates glue and the updates host, built against the generated files of the combined run (updates.bzl): what an application with a product service lists.
 tpp_updates_service(
     name = "updates_service",
-    generated = "//updates/onelink/golden:device_generated",
-    table = "//updates/onelink/golden:table",
+    generated = "//onelink/golden:device_generated",
+    table = "//onelink/golden:table",
 )
 
 tpp_updates_host(
     name = "updates_host",
-    generated = "//updates/onelink/golden:host_generated",
-    table = "//updates/onelink/golden:table",
+    generated = "//onelink/golden:host_generated",
+    table = "//onelink/golden:table",
 )
 
 # Both ends of the combined link over a wire in memory, with the fake device.
@@ -67,9 +67,9 @@ updates_library(
         ":thermo_host",
         ":updates_host",
         ":updates_service",
-        "//link",
-        "//link/drivers/memory",
-        "//updates/tests/scen",
+        "//tests/scen",
+        "@tpp_runtime_cc.link//:link",
+        "@tpp_runtime_cc.link//drivers/memory",
     ],
 )
 
@@ -77,12 +77,12 @@ updates_test(
     name = "onelink_test",
     srcs = [
         "onelink_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
     deps = [":rig"],
 )
 
-# The programs of the example (README.md of //updates/examples): the device and the host over UDP on 127.0.0.1 with the fake platform, the Thermometer beside Updates on one link.
+# The programs of the example (README.md of //examples): the device and the host over UDP on 127.0.0.1 with the fake platform, the Thermometer beside Updates on one link.
 cc_binary(
     name = "updates_onelink_device",
     testonly = True,
@@ -93,13 +93,13 @@ cc_binary(
     deps = [
         ":thermo",
         ":updates_service",
-        "//link",
-        "//link/drivers/udp",
-        "//link/platforms:os",
-        "//updates",
-        "//updates/examples:plat",
-        "//updates/onelink/golden:table",
-        "//updates/tests:openssl_crypto",
+        "//:updates",
+        "//examples:plat",
+        "//onelink/golden:table",
+        "//tests:openssl_crypto",
+        "@tpp_runtime_cc.link//:link",
+        "@tpp_runtime_cc.link//drivers/udp",
+        "@tpp_runtime_cc.link//platforms:os",
     ],
 )
 
@@ -112,11 +112,11 @@ cc_binary(
     deps = [
         ":thermo_host",
         ":updates_host",
-        "//link",
-        "//link/drivers/udp",
-        "//link/platforms:os",
-        "//updates",
-        "//updates/onelink/golden:table",
+        "//:updates",
+        "//onelink/golden:table",
+        "@tpp_runtime_cc.link//:link",
+        "@tpp_runtime_cc.link//drivers/udp",
+        "@tpp_runtime_cc.link//platforms:os",
     ],
 )
 
@@ -128,14 +128,14 @@ sh_test(
     args = [
         "$(rootpath :updates_onelink_device)",
         "$(rootpath :updates_onelink_host)",
-        "$(rootpath //updates/examples:updates_sign)",
-        "$(rootpath //updates/examples:updates_host)",
+        "$(rootpath //examples:updates_sign)",
+        "$(rootpath //examples:updates_host)",
     ],
     data = [
         ":updates_onelink_device",
         ":updates_onelink_host",
-        "//updates/examples:updates_host",
-        "//updates/examples:updates_sign",
+        "//examples:updates_host",
+        "//examples:updates_sign",
     ],
     tags = [
         "exclusive",

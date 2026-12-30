@@ -30,7 +30,7 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Test against that checkout, not the pinned commit
-        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
+        run: echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -45,7 +45,7 @@ jobs:
       - name: Public headers alone as C++26 (clang++ -std=c++2c and g++-14 -std=gnu++26, the standard of ESP-IDF 6.1)
         run: |
           # firmware's headers include link's: its checks.conf names those include roots (USES_INCLUDES)
-          for member in link updates firmware; do TPP_GXX=g++-14 tools/check_headers.sh "$member"; done
+          for member in link updates firmware; do TPP_GXX=g++-14 link/bazel/checks/check_headers.sh "$member"; done
       - name: Members and folders agree
         run: tools/check_members.sh
       - name: No include points up (link < updates < firmware, and the firmware modules in order)
@@ -76,18 +76,14 @@ jobs:
             if grep -qs '^TRACE_BASE=' "$member/checks.conf"; then tools/check_trace_off.sh "$member"; fi
           done
       - name: shellcheck
-        run: shellcheck tools/*.sh
+        run: shellcheck tools/*.sh link/bazel/checks/*.sh
       - name: Tool tests of every member (headers compile, no allocation in the core archives)
         run: |
-          targets=""
-          for member in $(tools/members.sh); do
-            # the checks of a member are the tests tagged checks, and only a member with a checks.conf and Bazel targets has them
-            if [ -f "$member/checks.conf" ] && [ -f "$member/BUILD.bazel" ]; then targets="$targets //$member/..."; fi
-          done
-          # shellcheck disable=SC2086
-          bazelisk test --config=hermetic --test_tag_filters=checks //tools/... $targets
+          # the checks of the whole tree in the root module, then those of each member (the tests tagged checks) in its own workspace
+          bazelisk test --test_tag_filters=checks //tools/...
+          tools/each_member.sh bazelisk test --config=hermetic --test_tag_filters=checks //...
       - name: buildifier
-        run: bazelisk test --config=hermetic //tools:buildifier_test
+        run: bazelisk test //tools:buildifier_test
 
   clang-tidy:
     runs-on: ubuntu-latest
@@ -101,6 +97,6 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Test against that checkout, not the pinned commit
-        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
+        run: echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
       - name: clang-tidy over every C and C++ target of every member (the fuzz packages too)
-        run: bazelisk build --config=tidy --keep_going //...
+        run: tools/each_member.sh bazelisk build --config=tidy --keep_going //...

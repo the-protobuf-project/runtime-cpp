@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-# Host tests on Bazel 8.x and 9.x. //... includes the vector tests (//link/tests/vectors:vec_*). --config=hermetic downloads LLVM: CI only.
+# Host tests on Bazel 8.x and 9.x, in each member (a Bazel module of its own: tools/each_member.sh). link's //... includes the vector tests (//tests/vectors:vec_*). --config=hermetic downloads LLVM: CI only.
 name: host-tests
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Test against that checkout, not the pinned commit
-        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
+        run: echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
       # nanopb 0.4.9.3 (zlib licence), beside the runtime and never vendored in it. Without it the tests of the nanopb adapter and of the starter are skipped.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,4 +47,6 @@ jobs:
           echo "common --repo_env=TPP_NANOPB_DIR=$GITHUB_WORKSPACE/nanopb" >> user.bazelrc
           tools/check_nanopb.sh
       - name: Unit and host tests
-        run: bazelisk test --config=hermetic //...
+        run: tools/each_member.sh bazelisk test --config=hermetic //...
+      - name: The modules as a project gets them (the targets of .bcr/*/presubmit.yml, no dev dependency, the public include paths)
+        run: tools/check_consumer.sh

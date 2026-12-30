@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # Bazel
 /bazel-*
+/*/bazel-*
 /user.bazelrc
+/*/user.bazelrc
 # The lockfile differs between Bazel 8 and 9, so it is not used (see .bazelrc).
 /MODULE.bazel.lock
+/*/MODULE.bazel.lock
 # CMake and other build output
 /build/
 /cmake-build-*/

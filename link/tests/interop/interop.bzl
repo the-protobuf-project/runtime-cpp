@@ -3,7 +3,7 @@
 """The tests of the interop orchestrator against two C peers, and against the C and the Kotlin peer."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/external:external.bzl", "external")
+load("//bazel/external:external.bzl", "external")
 
 def interop_test(name, options, expect = "pass", fault = "none", **kwargs):
     """A test that runs the orchestrator with the C peer on both sides (scripts/run_interop.sh).
@@ -26,7 +26,7 @@ def interop_test(name, options, expect = "pass", fault = "none", **kwargs):
         **kwargs,
     )
 
-# The flag of tools/external that each kind of peer needs; a test with that letter on a side is skipped while the flag is empty.
+# The flag of link/bazel/external that each kind of peer needs; a test with that letter on a side is skipped while the flag is empty.
 PEER_FLAGS = {"g": "go_peer", "k": "kotlin_jars", "r": "rust_peer"}
 
 def cross_test(name, a, b, options, mode = "pass", **kwargs):

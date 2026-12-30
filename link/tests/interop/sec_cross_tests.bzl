@@ -9,7 +9,7 @@ and passes, with a missing or stale binary it fails and names the build command.
 """
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
-load("//link:options.bzl", "needs_features")
+load("//:options.bzl", "needs_features")
 load(":interop.bzl", "cross_test")
 
 # The pairings: the peer of side A and of side B, as in scripts/run_cross.sh (the Kotlin peer, k, takes the options since runtime-kotlin 59a2bb5).

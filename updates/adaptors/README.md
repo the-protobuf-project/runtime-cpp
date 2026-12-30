@@ -69,7 +69,7 @@ was put in on purpose, and pass on the files as they are. Neither links, builds 
 
 A product writes its key table with `TPP_UPDATES_KEY(id, alg, key, len)` ([`keys.h`](../include/tpp/updates/keys.h)). The test keys of the tests are the public keys of RFC 8032 section 7.1; their ids
 are 4294967280 (0xFFFFFFF0) and above, and a product must not hold one. [`check_keys.sh`](check_keys.sh) reads the files it is given and fails (status 1) on an id from 4294967280 up or an id that is not a
-number written out, and (status 2) on a file with no row. It is wired in three places: `bazelisk test //updates/adaptors:check_keys_test` tests the script (10 cases);
+number written out, and (status 2) on a file with no row. It is wired in three places: `bazelisk test //adaptors:check_keys_test` tests the script (10 cases);
 `updates_check_keys(name, tables)` of [`keys.bzl`](keys.bzl) is a target that fails the build of what depends on it; `tpp_updates_check_keys(target files...)` of
 [`../CMakeLists.txt`](../CMakeLists.txt) does the same for CMake (run here: the clean table passes, a table with 0xFFFFFFF1 stops the build). The check reads the text of a file: it does not see a key id
 that the application builds at run time.
