@@ -5,14 +5,16 @@
  * port: a master side that the port holds and a slave that a peer opens by its path; see
  * termios.h. @ingroup link_stacks */
 /// Asks the C library for the interfaces of POSIX.1-2008.
-#define _POSIX_C_SOURCE                                                              \
-    200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the \
-               name is that of POSIX */
+/* The name is that of POSIX. */
+/* NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
+#define _POSIX_C_SOURCE 200809L
+/* NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
 /// Asks the C library for the X/Open interfaces of issue 7 (posix_openpt, grantpt,
 /// unlockpt, ptsname).
-#define _XOPEN_SOURCE                                                                    \
-    700 /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is \
-           that of POSIX */
+/* The name is that of POSIX. */
+/* NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
+#define _XOPEN_SOURCE 700
+/* NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>

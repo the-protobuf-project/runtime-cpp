@@ -32,9 +32,10 @@ std::string Name(std::uint32_t key) {
 }  // namespace
 
 /// Records a failure (printf form); the first one is kept with the time.
-void Ledger::Fail(
-    const char* fmt,
-    ...) {  // NOLINT(cert-dcl50-cpp): printf's own form, which the compiler checks
+// printf's own form, which the compiler checks.
+// NOLINTBEGIN(cert-dcl50-cpp)
+void Ledger::Fail(const char* fmt, ...) {
+  // NOLINTEND(cert-dcl50-cpp)
   char b[300];
   va_list ap;
   va_start(ap, fmt);

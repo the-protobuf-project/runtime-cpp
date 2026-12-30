@@ -4,10 +4,11 @@
 /** @file link/platforms/os/posix/os.c The posix OS port: CLOCK_MONOTONIC and a self-pipe;
  * see os.h and posix.h. It uses no call that QNX lacks. @ingroup link_os */
 /// Asks the C library for the interfaces of POSIX.1-2008.
-#define _POSIX_C_SOURCE                                                              \
-    200809L /* clock_gettime, poll, fcntl: the file is built as strict C11.          \
-               NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the \
-               name is that of POSIX */
+/* For clock_gettime, poll and fcntl, as the file is built as strict C11. The name is
+ * that of POSIX. */
+/* NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
+#define _POSIX_C_SOURCE 200809L
+/* NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>

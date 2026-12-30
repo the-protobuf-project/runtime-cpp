@@ -11,10 +11,13 @@
 
 namespace {
 /// An enum as nanopb writes one: no fixed type, few values.
+// As nanopb writes it, with no fixed type.
+// NOLINTBEGIN(performance-enum-size)
 enum Phase {
   kNone = 0,
   kThree = 3
-};  // NOLINT(performance-enum-size): as nanopb writes it, with no fixed type
+};
+// NOLINTEND(performance-enum-size)
 
 TEST(NumberOf, AnyNumberOfTheWireCanBeRead) {
   Phase phase = kThree;
