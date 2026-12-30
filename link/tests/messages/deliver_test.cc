@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/messages/deliver_test.cc The delivery of messages (spec.md sections 5.4 step 8, 7.3 and 3.6): on_message, the final ACK status that its result gives, the counters
- * HANDLER_BAD_RESULT and REFUSED_*, the id check, REPLY and CANCEL, and what a callback may call. @ingroup link_tests */
+ * HANDLER_BAD_RESULT and REFUSED_*, the id check, REPLY and CANCEL, and what a callback may call. The tests of the id check, REPLY and CANCEL, and what a callback may call are in deliver_ids_test.cc. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 
@@ -135,77 +135,6 @@ TEST(Deliver, NoOnMessageCallbackIsNoHandler) {
   EXPECT_EQ(r.Tx(), "-");
   EXPECT_COUNT(r, refused_no_handler, 2U) << "counted whether or not an ACK is sent";
   EXPECT_COUNT(r, handler_bad_result, 0U);
-}
-
-TEST(Deliver, AnIdOutsideTheAgreedNamesIsUnknownIdAndNeverReachesTheHandler) {
-  MsgRig r;
-  r.Open();                                                        // 32..34
-  const char* ids[] = {"1F", "23", "63", "FF7F", "8060", "FF7F"};  // 31, 35, 99, 16383, 12288, 16383
-  std::uint32_t seq = 0;
-  for (const char* id : ids) {
-    const std::string seqs = Ack(3, seq).substr(4);
-    EXPECT_EQ(r.Rx("1210" + seqs + id + "01"), TPP_LINK_OK) << id;
-    EXPECT_EQ(r.Tx(), Ack(3, seq)) << id;
-    ++seq;
-  }
-  EXPECT_EQ(r.Rx("1010002301"), TPP_LINK_OK);  // best effort, id 35: counted, not answered
-  EXPECT_EQ(r.Tx(), "-");
-  EXPECT_TRUE(r.got.empty());
-  EXPECT_COUNT(r, refused_unknown_id, 7U);
-}
-
-TEST(Deliver, ThePublishIdsOfTheNamesAreDelivered) {
-  MsgRig r;
-  r.Open();
-  EXPECT_EQ(r.Rx("1010002001"), TPP_LINK_OK);
-  EXPECT_EQ(r.Rx("1010012201"), TPP_LINK_OK);
-  ASSERT_EQ(r.got.size(), 2U);
-  EXPECT_EQ(r.got[1].id, 34U);
-}
-
-TEST(Deliver, AReplyAndACancelForNoCallAreDroppedAndAnsweredOk) {
-  MsgRig r;
-  r.Open();
-  EXPECT_EQ(r.Rx("12220009000008D00F"), TPP_LINK_OK);  // REPLY, call 9, status 0
-  EXPECT_EQ(r.Tx(), "202000");
-  EXPECT_EQ(r.Rx("1223010900"), TPP_LINK_OK);  // CANCEL, call 9, on another channel's seq space
-  EXPECT_EQ(r.Tx(), "202001");
-  EXPECT_TRUE(r.got.empty());
-  EXPECT_TRUE(r.log.empty());
-}
-
-TEST(Deliver, ARequestWithAnUnusableIdIsUnknownIdBeforeAnyCallEntryIsTaken) {
-  MsgRig r;
-  r.Open();
-  EXPECT_EQ(r.Rx("122100"
-                 "63"
-                 "0900"
-                 "05"
-                 "01"),
-            TPP_LINK_OK);  // REQUEST id 99, call 9, deadline 5 ms
-  EXPECT_EQ(r.Tx(), "202300");
-  EXPECT_COUNT(r, refused_unknown_id, 1U);
-}
-
-TEST(Deliver, ACallbackMayPublishButNotDriveTheLoops) {
-  MsgRig r;
-  r.Open();
-  std::int32_t pub = 0, rx = 0, tick = 0, poll = 0;
-  r.in_handler = [&](MsgRig& g) {
-    std::uint8_t unit[64] = {};
-    std::uint32_t n = 0;
-    pub = g.Publish(1, 33, Bytes{7}, false);
-    rx = tpp_link_receive(g.l(), unit, 1, g.now);
-    tick = tpp_link_tick(g.l(), g.now);
-    poll = tpp_link_poll_send(g.l(), unit, sizeof unit, &n, g.now);
-  };
-  EXPECT_EQ(r.Rx("1010002001"), TPP_LINK_OK);
-  EXPECT_EQ(pub, TPP_LINK_OK);
-  EXPECT_EQ(rx, TPP_LINK_E_BAD_STATE);
-  EXPECT_EQ(tick, TPP_LINK_E_BAD_STATE);
-  EXPECT_EQ(poll, TPP_LINK_E_BAD_STATE);
-  r.in_handler = nullptr;
-  EXPECT_EQ(r.Tx(), "1010002107");
 }
 
 }  // namespace

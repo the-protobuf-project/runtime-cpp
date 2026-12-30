@@ -10,26 +10,29 @@
 #include "link/tests/frame/hex.h"
 #include "tpp/link/frame/cobs.h"
 
-using tpp_test::Bytes;
-using tpp_test::Guarded;
-using tpp_test::Hex;
-using tpp_test::Rng;
+using tpp_test::Bytes;    ///< Short for tpp_test::Bytes.
+using tpp_test::Guarded;  ///< Short for tpp_test::Guarded.
+using tpp_test::Hex;      ///< Short for tpp_test::Hex.
+using tpp_test::Rng;      ///< Short for tpp_test::Rng.
 
 /// What one push gave: the result, and the frame when it is FRAME.
 struct Event {
-  std::uint32_t result;
-  Bytes frame;  // for FRAME: the bytes in the buffer
+  std::uint32_t result;  ///< TPP_LINK_STREAM_*
+  Bytes frame;           ///< for FRAME: the bytes in the buffer
+  /// Equal when the result and the frame are.
   bool operator==(const Event& o) const {
     return result == o.result && frame == o.frame;
   }
 };
 
-// Pushes every byte; collects what is not MORE.
+/// Pushes every byte; collects what is not MORE.
 class Splitter {
  public:
+  /// A decoder for frames of at most fmax bytes.
   explicit Splitter(std::uint32_t fmax) : fmax_(fmax), buf_(fmax) {
     std::memset(&d_, 0, sizeof d_);
   }
+  /// Pushes each byte; what each push that is not MORE gave.
   std::vector<Event> Feed(const Bytes& bytes) {
     std::vector<Event> out;
     for (std::uint8_t b : bytes) {
@@ -46,14 +49,15 @@ class Splitter {
     }
     return out;
   }
+  /// The decoder.
   const tpp_link_decoder& decoder() const {
     return d_;
   }
 
  private:
-  std::uint32_t fmax_;
-  Guarded buf_;
-  tpp_link_decoder d_;
+  std::uint32_t fmax_;  ///< The largest frame.
+  Guarded buf_;         ///< The frame buffer, guarded.
+  tpp_link_decoder d_;  ///< The decoder.
 };
 
 /// The event of a whole frame with these bytes.

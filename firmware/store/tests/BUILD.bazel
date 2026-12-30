@@ -6,6 +6,7 @@ load("//:firmware.bzl", "tpp_fw_tests")
 
 tpp_fw_tests(
     names = [
+        "store_records_test",
         "store_test",
         "store_room_test",
     ],

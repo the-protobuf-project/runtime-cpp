@@ -10,6 +10,7 @@
 #include "tpp/link/nanopb.h"
 #include "vectors.h"
 #include "c_test_rig.h"
+/** A round trip through the adapter and through nanopb alone: the bytes are equal, and equal to what protoc writes. */
 static void test_round_trip(void) {
     tpp_adapter_test_Sample m = vector_sample(), back, alone;
     uint8_t a[SAMPLE_MAX_SIZE], b[SAMPLE_MAX_SIZE];

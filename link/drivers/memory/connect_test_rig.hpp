@@ -13,12 +13,14 @@
 #include "link/tests/support/support.h"
 #include "tpp/link/core/state.h"
 
-using tpp_test::Block;
+using tpp_test::Block;  ///< Short for tpp_test::Block.
 
+/// The unit size of the wire.
 constexpr std::uint32_t kMtu = 244;
 
-// A wire of two ends with the given facts, and the memory of a link for each end.
+/// A wire of two ends with the given facts, and the memory of a link for each end.
 struct Wire {
+  /// Makes the pair with flags, the facts of the transport.
   explicit Wire(std::uint32_t flags = TPP_LINK_T_BOUNDARIES) {
     tpp_host_pair_config c = {};
     c.mtu = kMtu;
@@ -29,8 +31,8 @@ struct Wire {
     c.mem_ba_len = sizeof ba;
     EXPECT_EQ(tpp_host_pair_init(&pair, &c), TPP_LINK_OK);
   }
-  tpp_host_pair pair = {};
-  std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};
+  tpp_host_pair pair = {};                                                                  ///< The two ends.
+  std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};  ///< The memory of each direction.
 };
 
 /// The config of these tests: the memory MTU and the requirement asked for.
@@ -40,7 +42,7 @@ inline tpp_link_config Cfg(std::uint32_t required = 0) {
   return c;
 }
 
-// What the application learns of the session: the reason of the latest EV_LOST.
+/// What the application learns of the session: the reason of the latest EV_LOST.
 inline void OnEvent(void* user, const tpp_link_event* e) {
   if (e->code == TPP_LINK_EV_LOST) {
     *static_cast<std::int32_t*>(user) = e->arg;
@@ -53,7 +55,7 @@ inline bool IsZero(const tpp_link_conn& c) {
   return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
-// Both ends step until the handshake is over; false if it was not in 200 ms of virtual time.
+/// Both ends step until the handshake is over; false if it was not in 200 ms of virtual time.
 inline bool Open(tpp_link_conn& a, tpp_link_conn& b, std::uint64_t& now) {
   for (const std::uint64_t end = now + 200; now < end; now++) {
     tpp_link_conn_step(&a, now, nullptr);
@@ -65,7 +67,7 @@ inline bool Open(tpp_link_conn& a, tpp_link_conn& b, std::uint64_t& now) {
   return false;
 }
 
-// The nonce of the HELLO that waits at end 1 of the wire (bytes 2 to 5, little endian), 0 when none waits.
+/// The nonce of the HELLO that waits at end 1 of the wire (bytes 2 to 5, little endian), 0 when none waits.
 inline std::uint32_t Heard(tpp_host_pair& pair) {
   tpp_link_transport_ops ops;
   std::uint8_t unit[kMtu] = {};
@@ -77,10 +79,10 @@ inline std::uint32_t Heard(tpp_host_pair& pair) {
          static_cast<std::uint32_t>(unit[5]) << 24;
 }
 
-// A nonce source that gives 7 the first time, then the value of its end.
+/// A nonce source that gives 7 the first time, then the value of its end.
 struct Source {
-  std::uint32_t then;
-  int calls = 0;
+  std::uint32_t then;  ///< The nonce of the later calls.
+  int calls = 0;       ///< The calls so far.
 };
 /// A nonce source that gives 7 at its first call, then the nonce the test set.
 inline std::uint32_t Next(void* user) {

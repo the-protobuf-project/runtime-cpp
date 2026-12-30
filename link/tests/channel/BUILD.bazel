@@ -16,7 +16,10 @@ package(default_visibility = ["//visibility:private"])
             name + ".cc",
             "fake_messages.cc",
             "fake_messages.h",
-        ] + (["timer_rig.h"] if name == "timer_test" else []),
+        ] + (["timer_rig.h"] if name in [
+            "timer_retransmit_test",
+            "timer_test",
+        ] else []),
         deps = [
             "//:data",
             "//:events",
@@ -31,8 +34,10 @@ package(default_visibility = ["//visibility:private"])
         "first_packet_test",
         "progress_test",
         "receive_test",
+        "send_busy_test",
         "send_test",
         "slot_test",
+        "timer_retransmit_test",
         "timer_test",
     ]
 ]

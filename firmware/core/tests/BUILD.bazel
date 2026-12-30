@@ -11,6 +11,7 @@ tpp_fw_tests(
         "restart_test",
         "safe_test",
         "watchdog_test",
+        "post_sleep_test",
         "post_test",
         "e2e_test",
         "listener_test",

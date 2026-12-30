@@ -18,14 +18,14 @@
 
 /// The message of the topic: a temperature in hundredths of a degree C.
 struct Reading {
-  std::int32_t centi_c;
+  std::int32_t centi_c;  ///< The temperature.
 };
 /// The request and reply of the method: an interval in milliseconds.
 struct Interval {
-  std::uint32_t ms;
+  std::uint32_t ms;  ///< The interval.
 };
 
-// Copies the four bytes of a value: good for one machine.
+/// Copies the four bytes of a value: good for one machine.
 template <class T> struct FourBytes {
   static tpp::link::Result<std::size_t> encode(const T& v, std::span<std::byte> out) {
     if (out.size() < sizeof v) {
@@ -44,14 +44,19 @@ template <class T> struct FourBytes {
   }
 };
 
+/// The codec of Reading.
 template <> struct tpp::link::CodecFor<Reading> : FourBytes<Reading> {};
+/// The codec of Interval.
 template <> struct tpp::link::CodecFor<Interval> : FourBytes<Interval> {};
 
 namespace factories {
-using host_test::OpenDescriptors;
+using host_test::OpenDescriptors;  ///< Short for host_test::OpenDescriptors.
 
+/// The acknowledged topic of the exchange.
 constexpr Topic<Reading> kReading{.id = 32, .channel = 1, .acknowledged = true};
+/// The method of the exchange.
 constexpr Method<Interval, Interval> kSetInterval{.id = 33, .channel = 2};
+/// The configuration of both links: two names, the raw codec.
 const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::Raw}};
 
 /// The steady clock in milliseconds.
@@ -59,7 +64,7 @@ inline std::uint64_t NowMs() {
   return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
 }
 
-// Pumps both links until done() or five seconds are over.
+/// Pumps both links until done() or five seconds are over.
 template <class Done> bool Run(const Connection& a, const Connection& b, Done done) {
   for (const std::uint64_t end = NowMs() + 5000; NowMs() < end;) {
     a.pump(NowMs());
@@ -72,7 +77,7 @@ template <class Done> bool Run(const Connection& a, const Connection& b, Done do
   return false;
 }
 
-// The one body: A calls and publishes, B serves and listens; then A closes and B learns why the session ended.
+/// The one body: A calls and publishes, B serves and listens; then A closes and B learns why the session ended.
 template <class Rig> void Exchange() {
   TPP_SKIP_WITHOUT_CALLS();
   Rig rig;
@@ -95,7 +100,7 @@ template <class Rig> void Exchange() {
   call = std::move(started.value());
   ASSERT_TRUE(a->publish(kReading, Reading{2150}, NowMs(), [&acknowledged](Rpc r) { acknowledged = r == Rpc::Ok; }));
   EXPECT_TRUE(Run(a, b, [&] { return replied && read && acknowledged; }));
-  a.close();  // asks the link to close and offers the CLOSE once: B hears it
+  a.close();  ///< asks the link to close and offers the CLOSE once: B hears it
   EXPECT_FALSE(a.open());
   EXPECT_FALSE(sa.in_use());
   EXPECT_TRUE(Run(a, b, [&] { return lost == TPP_LINK_LOST_CLOSE; }));

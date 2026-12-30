@@ -9,14 +9,14 @@
 #include <thread>
 #include "link/drivers/bluetooth/test/rig.h"
 
-using btfake::Bytes;
-using bttest::Rig;
-using bttest::Unit;
+using btfake::Bytes;  ///< Short for btfake::Bytes.
+using bttest::Rig;    ///< Short for bttest::Rig.
+using bttest::Unit;   ///< Short for bttest::Unit.
 
 /// The tests of the receive queue of the binding, with a helper that sends a burst of units.
 class Queue : public bttest::BtTest {
  protected:
-  // The numbered units 0..n-1 from the stack's task, as one burst.
+  /// The numbered units 0..n-1 from the stack's task, as one burst.
   void Burst(int n) {
     for (int i = 0; i < n; i++) {
       fake.Write(Bytes{static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i >> 8), 7});

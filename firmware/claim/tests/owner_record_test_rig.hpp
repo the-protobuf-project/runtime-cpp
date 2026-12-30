@@ -6,14 +6,14 @@
 
 #include "claim_rig.hpp"
 
-using tpp::fw::kKeyClaimHold;
-using tpp::fw::kKeyOwner;
-using tpp::fw::kKeySettings;
-using tpp::fw::Life;
-using tpp::link::Rpc;
-using tpp_fw_test::Up;
-namespace sim = tpp::fw::sim;
-namespace fv = fwtest::v1;
+using tpp::fw::kKeyClaimHold;  ///< Short for tpp::fw::kKeyClaimHold.
+using tpp::fw::kKeyOwner;      ///< Short for tpp::fw::kKeyOwner.
+using tpp::fw::kKeySettings;   ///< Short for tpp::fw::kKeySettings.
+using tpp::fw::Life;           ///< Short for tpp::fw::Life.
+using tpp::link::Rpc;          ///< Short for tpp::link::Rpc.
+using tpp_fw_test::Up;         ///< Short for tpp_fw_test::Up.
+namespace sim = tpp::fw::sim;  ///< Short for tpp::fw::sim.
+namespace fv = fwtest::v1;     ///< Short for fwtest::v1.
 
 /// Presses (the button is to ground) or releases the button.
 inline void Press(bool down) {

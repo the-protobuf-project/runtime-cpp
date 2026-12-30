@@ -9,6 +9,7 @@
 #include "updates/tests/check.h"
 #include "updates/tests/scen/runs.h"
 #include "powercut_test_rig.h"
+/** Runs the power cut sweeps for every boot profile and erase unit; 0 when every check passes. */
 int main(void) {
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) {
         for (uint32_t i = 0u; i < kRunCount; i++) {

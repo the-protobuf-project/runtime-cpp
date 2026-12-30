@@ -11,6 +11,7 @@
 #include "link/tests/cpp/rig/stream_rig.hpp"
 
 namespace tpp_test {
+/// The limits of both links: window 2, one channel for all.
 constexpr Limits kL{
     .max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 2, .max_calls = 3, .handlers = 4, .stream_window = 2};
 constexpr Method<Interval, Interval> kPlain{.id = 35, .channel = 1};            ///< A unary call on the channel of the stream.
@@ -58,15 +59,15 @@ struct World {
         call = in.call_id, sum = 0;
       }
       if (in.step == Step::Item) {
-        ++held, call = in.call_id, sum += in.value->ms, in.keep();  // the count of the application: items kept, not yet taken
+        ++held, call = in.call_id, sum += in.value->ms, in.keep();  ///< the count of the application: items kept, not yet taken
       }
       if (in.step == Step::Ended && drop_at_ended && in.call_id == call) {
-        held = 0;  // consume would say NotFound for these
+        held = 0;  ///< consume would say NotFound for these
       }
       if (in.step != Step::End) {
         return Status::Ok;
       }
-      held = 0;  // the reply ends the call at this side: what is kept is not owed any more (consume would say NotFound)
+      held = 0;  ///< the reply ends the call at this side: what is kept is not owed any more (consume would say NotFound)
       return reply.ok(Interval{sum});
     };
     return dev->state() == State::Open && host->state() == State::Open && dev->serve(kSum, handler).ok() &&
@@ -114,14 +115,14 @@ inline void CancelAt(World& w, At at, int lag) {
   RequestStreamCall<Interval>& c = r.value();
   const auto settle = [&w] { w.Until(Turns::Both, [] { return false; }, 5); };
   if (at != At::Request) {
-    settle();  // the REQUEST is delivered and acknowledged
+    settle();  ///< the REQUEST is delivered and acknowledged
   }
   if (at == At::NoCredit) {
     for (std::uint32_t i = 1; i <= 2; ++i) {
       EXPECT_ST(c.send(Interval{i}, w.now), Ok);
       settle();
     }
-    EXPECT_ST(c.send(Interval{3}, w.now), WouldBlock);  // the window of 2 is used: waiting for credit
+    EXPECT_ST(c.send(Interval{3}, w.now), WouldBlock);  ///< the window of 2 is used: waiting for credit
   } else if (at != At::Request) {
     EXPECT_ST(c.send(Interval{1}, w.now), Ok);
   }
@@ -130,7 +131,7 @@ inline void CancelAt(World& w, At at, int lag) {
     EXPECT_ST(c.end(w.now), Ok);
   }
   if (at == At::Request || at == At::ItemInFlight || at == At::EndInFlight) {
-    w.host.pump(w.now);  // a packet left, the callee has not seen it
+    w.host.pump(w.now);  ///< a packet left, the callee has not seen it
   }
   EXPECT_ST(c.cancel(w.now), Ok);
   w.Until(Turns::Both, [] { return false; }, lag);
@@ -155,7 +156,7 @@ inline Next RunNext(World& w, Turns t) {
     if (!c) {
       auto r = w.host->call(kSum, 60000, [&n, &f](const Outcome<Interval>& o) { f.done = true, n.status = o.status, n.sum = o.value.ms; }, w.now);
       if (r) {
-        c.emplace(std::move(r.value()));  // WouldBlock while the cancelled call's CANCEL holds the channel
+        c.emplace(std::move(r.value()));  ///< WouldBlock while the cancelled call's CANCEL holds the channel
       }
       return false;
     }

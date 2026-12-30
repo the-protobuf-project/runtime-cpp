@@ -13,10 +13,10 @@
 #include "tpp/link/core/api.h"
 #include "tpp/link/core/layout.h"
 
-using tpp_test::Config;
-using tpp_test::Link;
+using tpp_test::Config;  ///< Short for tpp_test::Config.
+using tpp_test::Link;    ///< Short for tpp_test::Link.
 
-// Writes a distinct byte over every element and buffer through the accessors, then reads them all back.
+/// Writes a distinct byte over every element and buffer through the accessors, then reads them all back.
 inline void FillAndCheck(const tpp_link_config& cfg) {
   Link link(cfg);
   ASSERT_TRUE(link.ok());
@@ -57,7 +57,7 @@ inline void FillAndCheck(const tpp_link_config& cfg) {
   if (frame != 0U) {
     stamp(tpp_link_frame_buf(l), frame);
   }
-  // Read back: each element still holds its own tag.
+  /// Read back: each element still holds its own tag.
   tag = 1;
   const auto expect = [&](const void* p, std::size_t n) {
     const auto* b = static_cast<const std::uint8_t*>(p);
@@ -92,7 +92,7 @@ inline void FillAndCheck(const tpp_link_config& cfg) {
   if (frame != 0U) {
     expect(tpp_link_frame_buf(l), frame);
   }
-  // The last stamped byte is the last byte of the block.
+  /// The last stamped byte is the last byte of the block.
   EXPECT_EQ(tpp_link_cfg_block_size(&kept), size);
   EXPECT_EQ(base[size - 1U], static_cast<std::uint8_t>(tag - 1));
   for (std::uint32_t i = 0; i < kept.channels; ++i) {

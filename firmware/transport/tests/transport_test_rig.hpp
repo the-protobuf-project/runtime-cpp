@@ -10,15 +10,15 @@
 #include "tpp/firmware/app/app.h"
 #include "tpp/hw_sim_store.hpp"
 
-using tpp::fw::OnBluetooth;
-using tpp::fw::Transport;
-using tpp::fw::TransportChoice;
-using tpp::fw::UseBluetooth;
-using tpp::link::Connection;
-using tpp::link::Result;
-using tpp::link::Status;
-using tpp_fw_test::Host;
-namespace sim = tpp::fw::sim;
+using tpp::fw::OnBluetooth;      ///< Short for tpp::fw::OnBluetooth.
+using tpp::fw::Transport;        ///< Short for tpp::fw::Transport.
+using tpp::fw::TransportChoice;  ///< Short for tpp::fw::TransportChoice.
+using tpp::fw::UseBluetooth;     ///< Short for tpp::fw::UseBluetooth.
+using tpp::link::Connection;     ///< Short for tpp::link::Connection.
+using tpp::link::Result;         ///< Short for tpp::link::Result.
+using tpp::link::Status;         ///< Short for tpp::link::Status.
+using tpp_fw_test::Host;         ///< Short for tpp_fw_test::Host.
+namespace sim = tpp::fw::sim;    ///< Short for tpp::fw::sim.
 
 /// The owner's application: Switch on chooses Bluetooth, Switch off the wire, as an owner would write it.
 struct ChoosingApp : fwtest::v1::LampApp<ChoosingApp> {

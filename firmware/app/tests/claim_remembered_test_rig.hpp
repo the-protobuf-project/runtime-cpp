@@ -11,10 +11,10 @@
 #include "tpp/firmware/app/app_c.hpp"
 
 using namespace settings_test;
-using tpp::fw::ClaimResult;
-using tpp::fw::kFirstRememberedKey;
-using tpp::fw::kKeyOwner;
-using tpp::fw::kLastRememberedKey;
+using tpp::fw::ClaimResult;          ///< Short for tpp::fw::ClaimResult.
+using tpp::fw::kFirstRememberedKey;  ///< Short for tpp::fw::kFirstRememberedKey.
+using tpp::fw::kKeyOwner;            ///< Short for tpp::fw::kKeyOwner.
+using tpp::fw::kLastRememberedKey;   ///< Short for tpp::fw::kLastRememberedKey.
 
 constexpr std::uint32_t kGone = 1500;     ///< The key of a field that an older firmware had.
 constexpr std::uint32_t kOutside = 2000;  ///< A key of the application itself.

@@ -24,12 +24,12 @@ struct Crossing {
   bool by_events = false;           ///< The PUBLISH was read by a call of the events hook.
   int slept_on_unit = 0;            ///< Calls of the port's wait that came while the ring held an entry.
 };
-Crossing* g = nullptr;
+inline Crossing* g = nullptr;  ///< The crossing of the running test.
 
 /// The port's next event: at the call the test picked, the peer's packet arrives, and whether that was during the events hook is kept.
 inline std::int32_t Next(void* u, tpp_mqtt_event* e) {
   if (++g->calls == g->at) {
-    g->dev.port.Message("tpp/link/dev-1/to-device", Bytes(20, 0), kPid);  // the peer's packet arrives now
+    g->dev.port.Message("tpp/link/dev-1/to-device", Bytes(20, 0), kPid);  ///< the peer's packet arrives now
     g->by_events = g->in_events;
   }
   return g->port.next(u, e);
@@ -72,10 +72,10 @@ inline Left Play(int stage, int at) {
   c.dev.port.ops.wait = Wait;
   std::uint64_t next = 0;
   c.dev.port.Connack(10);
-  tpp_link_conn_step(&c.dev.conn, 1000, &next);  // connect, CONNACK, SUBSCRIBE
+  tpp_link_conn_step(&c.dev.conn, 1000, &next);  ///< connect, CONNACK, SUBSCRIBE
   c.dev.port.Event(TPP_MQTT_EV_SUBACK, 1);
   if (stage == 3) {
-    tpp_link_conn_step(&c.dev.conn, 1000, &next);  // SUBACK, UP, the first HELLO out
+    tpp_link_conn_step(&c.dev.conn, 1000, &next);  ///< SUBACK, UP, the first HELLO out
   }
   c.calls = 0;
   c.at = at;

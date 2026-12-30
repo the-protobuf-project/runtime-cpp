@@ -10,6 +10,23 @@
 
 namespace tpp_test {
 namespace {
+
+/// A wrong call does not compile: a publisher cannot subscribe, a caller cannot serve, a callee cannot call; a Port can do both.
+static_assert(CanSend<TopicPublisher<Reading>> && !CanSubscribe<TopicPublisher<Reading>>);
+static_assert(CanSubscribe<TopicSubscriber<Reading>> && !CanSend<TopicSubscriber<Reading>>);
+static_assert(CanSend<TopicPort<Reading>> && CanSubscribe<TopicPort<Reading>>);
+static_assert(CanCallUnary<UnaryCaller<Interval, Interval>> && !CanServeUnary<UnaryCaller<Interval, Interval>>);
+static_assert(CanServeUnary<UnaryCallee<Interval, Interval>> && !CanCallUnary<UnaryCallee<Interval, Interval>>);
+static_assert(CanCallUnary<UnaryPort<Interval, Interval>> && CanServeUnary<UnaryPort<Interval, Interval>>);
+static_assert(CanCallClient<ClientStreamCaller<Interval, Interval>> && !CanServeClient<ClientStreamCaller<Interval, Interval>>);
+static_assert(CanServeClient<ClientStreamCallee<Interval, Interval>> && !CanCallClient<ClientStreamCallee<Interval, Interval>>);
+static_assert(CanCallClient<ClientStreamPort<Interval, Interval>> && CanServeClient<ClientStreamPort<Interval, Interval>>);
+static_assert(CanCallServer<ServerStreamCaller<Interval, Interval>> && !CanServeStream<ServerStreamCaller<Interval, Interval>>);
+static_assert(CanServeStream<ServerStreamCallee<Interval, Interval>> && !CanCallServer<ServerStreamCallee<Interval, Interval>>);
+static_assert(CanCallServer<ServerStreamPort<Interval, Interval>> && CanServeStream<ServerStreamPort<Interval, Interval>>);
+static_assert(CanCallBidi<BidiStreamCaller<Interval, Interval>> && !CanServeStream<BidiStreamCaller<Interval, Interval>>);
+static_assert(CanServeStream<BidiStreamCallee<Interval, Interval>> && !CanCallBidi<BidiStreamCallee<Interval, Interval>>);
+static_assert(CanCallBidi<BidiStreamPort<Interval, Interval>> && CanServeStream<BidiStreamPort<Interval, Interval>>);
 TEST(Ports, ATopicTravelsFromAPublisherToASubscriber) {
   Pair<> p;
   std::vector<Reading> got;
