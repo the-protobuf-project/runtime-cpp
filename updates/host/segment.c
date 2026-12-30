@@ -5,7 +5,7 @@
 
 #include "runp.h"
 
-/* Gives one chunk from offset off: 1 when it went out, 0 when the device has given no credit yet, -1 when the call is over or the image cannot be read. */
+/** Gives one chunk from offset off. @param c the run @param off the offset @param sent_to set to the end of the chunk when it went out @return 1 when it went out, 0 when the device has given no credit yet, -1 when the call is over or the image cannot be read */
 static int send_chunk(run_ctx *c, uint32_t off, uint32_t *sent_to) {
     uint8_t buf[240];
     const uint32_t left = c->cfg->image.size - off, n = left < c->chunk ? left : c->chunk;

@@ -5,7 +5,7 @@
 
 #include "hostp.h"
 
-/** UploadImage ended: keeps its status and, on Ok, the offset and state the device answered. */
+/** UploadImage ended: keeps its status and, on Ok, the offset and state the device answered. @param user the host @param status the status of the call @param rep the reply, or null @param now_ms the clock */
 static void upload_done(void *user, int32_t status, const tpp_updates_v1_UploadImageResponse *rep, uint64_t now_ms) {
     tpp_updates_host *h = (tpp_updates_host *)user;
     (void)now_ms;
@@ -50,7 +50,7 @@ int32_t tpp_updates_host_upload_poll(tpp_updates_host *h, tpp_updates_host_uploa
     return 1;
 }
 
-/** ReplayUpdateAttempts item: keeps the record while there is room for it. */
+/** ReplayUpdateAttempts item: keeps the record while there is room for it. @param user the host @param call_id the call @param item the item @param now_ms the clock @return TPP_LINK_OK */
 static int32_t replay_item(void *user, uint32_t call_id, const tpp_updates_v1_ReplayUpdateAttemptsResponse *item, uint64_t now_ms) {
     tpp_updates_host *h = (tpp_updates_host *)user;
     (void)call_id, (void)now_ms;
@@ -58,7 +58,7 @@ static int32_t replay_item(void *user, uint32_t call_id, const tpp_updates_v1_Re
     return TPP_LINK_OK;
 }
 
-/** ReplayUpdateAttempts ended: keeps its status. */
+/** ReplayUpdateAttempts ended: keeps its status. @param user the host @param status the status of the call @param now_ms the clock */
 static void replay_done(void *user, int32_t status, uint64_t now_ms) {
     tpp_updates_host *h = (tpp_updates_host *)user;
     (void)now_ms;
