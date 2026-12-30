@@ -10,6 +10,7 @@
 
 #include <stdint.h>
 
+#include "link/drivers/bluetooth/connect.h"
 #include "link/drivers/bluetooth/port.h"
 #include "link/drivers/conn/conn.h"
 #include "link/drivers/shared/handover.h"
@@ -72,5 +73,11 @@ tpp_bt_binding *tpp_bt_of(void *slot);
 
 /** Fills ops with the binding's send and receive and its four facts (BOUNDARIES, INTEGRITY, ORDERED, RELIABLE); mtu is the largest unit. @param b the binding @param ops receives the operations */
 void tpp_bt_ops(tpp_bt_binding *b, tpp_link_transport_ops *ops);
+
+/** Connect: the service, the binding, then the stack; the first refusal undoes what went before. IO gives the stack's own code to os_error (hooks.c). @param b the binding @param name the advertised name @param o the options @return TPP_LINK_OK, or the first refusal */
+int32_t tpp_bt_take_stack(tpp_bt_binding *b, const char *name, const tpp_link_bluetooth_options *o);
+
+/** The close of a conn (the slot holds the binding): connect stops the stack; both unbind, so that no callback posts into memory that is being given back (hooks.c). @param state the conn's slot */
+void tpp_bt_close_slot(void *state);
 
 #endif /* TPP_LINK_DRIVERS_BLUETOOTH_BINDING_H_ */

@@ -23,7 +23,7 @@ if(TPP_BUILD_TESTS AND GTest_FOUND)
   find_package(Threads REQUIRED)
   # The fake stack: a port (port.h) that a test drives as a central would, posting from a task of its own. A test links it instead of the stub.
   function(tpp_link_bluetooth_fake name)
-    add_library(${name} STATIC test/fake.cc test/fake_port.cc)
+    add_library(${name} STATIC test/fake.cc test/fake_port.cc test/fake_port_c.cc)
     target_include_directories(${name} PUBLIC "${TPP_REPO_ROOT}")
     target_compile_options(${name} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
     target_link_libraries(${name} PUBLIC ${ARGN} Threads::Threads PRIVATE tpp_link_warnings)

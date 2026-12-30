@@ -28,6 +28,7 @@ tpp_c_library(
         "src/link.c",
         "src/net.c",
         "src/net.h",
+        "src/net_links.c",
         "src/route.c",
         "src/setup.c",
         "src/subscribe.c",

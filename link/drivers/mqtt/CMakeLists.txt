@@ -4,7 +4,7 @@
 # link/drivers/CMakeLists.txt, which defines tpp_link_driver and tpp_link_conn. A build links the client of its stack (link/platforms/stacks/mqtt); the tests link the minimal client.
 tpp_link_driver(tpp_link_mqtt_rules SOURCES src/rules.c) # the topic name, the parse of a topic name, the unit size, the in-flight limit: pure, no allocation, no port
 if(TARGET tpp_link_board)
-  tpp_link_driver(tpp_link_mqtt SOURCES src/connect.c src/link.c src/net.c src/route.c src/setup.c src/subscribe.c DEPS tpp_link_mqtt_rules tpp_link_conn tpp_link_board tpp_link_mqtt_port)
+  tpp_link_driver(tpp_link_mqtt SOURCES src/connect.c src/link.c src/net.c src/net_links.c src/route.c src/setup.c src/subscribe.c DEPS tpp_link_mqtt_rules tpp_link_conn tpp_link_board tpp_link_mqtt_port)
   add_library(tpp::link_mqtt ALIAS tpp_link_mqtt)
 endif()
 

@@ -6,7 +6,7 @@
  * TPP_LINK_E_INVALID_ARGUMENT and names the reason in out->drop (a TPP_LINK_C_* counter id of events.h, which this header
  * includes for that reason). A builder returns TPP_LINK_E_INVALID_ARGUMENT for a field that has no wire form,
  * TPP_LINK_E_BUFFER_TOO_SMALL when cap is short (then *len is the size needed, and the bytes below cap are unspecified).
- * Implemented in packet.c (varints, message header), packet_parse.c (parse) and packet_put.c (builders, room).
+ * Implemented in packet.c (varints, message header, room), packet_parse.c (parse) and packet_put.c (builders).
  * @ingroup link_packet */
 #ifndef TPP_LINK_CORE_PACKET_H_
 #define TPP_LINK_CORE_PACKET_H_
