@@ -2,10 +2,17 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
 # Checks boards/esp32s3/arduino/libraries.txt: every line has a known form, every FROM names files that exist, no two files go to one place (also on a disk that does
-# not tell upper from lower case), and no source of the builds for ESP-IDF is forgotten. Usage: manifest.sh REPOSITORY [MANIFEST]. Files of nanopb are not looked for.
+# not tell upper from lower case), and no source of the builds for ESP-IDF is forgotten. Usage: manifest.sh REPOSITORY [MANIFEST], REPOSITORY a folder or a file of its root. Files of nanopb are not looked for.
 set -euo pipefail
 shopt -s nullglob
 root_dir="$1"
+if [ -f "$root_dir" ]; then # a file of the root, such as MODULE.bazel in the runfiles of the Bazel test: the real repository is behind its link
+  while [ -L "$root_dir" ]; do
+    dir=$(cd "$(dirname "$root_dir")" && pwd); root_dir=$(readlink "$root_dir")
+    case "$root_dir" in /*) ;; *) root_dir="$dir/$root_dir" ;; esac
+  done
+  root_dir=$(cd "$(dirname "$root_dir")" && pwd -P)
+fi
 manifest="${2:-$root_dir/firmware/boards/esp32s3/arduino/libraries.txt}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

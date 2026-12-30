@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The command-line client of a service (ctl/): what the generated gen/host/NAME.ctl.cpp of a project calls. For a computer only: it uses the heap and Link's serial driver."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//tools/bazel:language.bzl", "CXX_OPTS")
+
+cc_library(
+    name = "ctl",
+    srcs = glob([
+        "src/*.cpp",
+        "src/*.hpp",
+    ]),
+    hdrs = glob(["include/**/*.hpp"]),
+    cxxopts = CXX_OPTS,
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//link",
+        "//link:cpp",
+        "//link/adapters/nanopb",
+        "//link/drivers/conn",
+        "//link/drivers/serial",
+    ],
+)

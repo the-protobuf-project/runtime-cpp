@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The pins module of firmware: the pins that commands set up: the pin desk, the pin rules, the pins remembered over a restart."""
+
+load("//firmware:firmware.bzl", "tpp_fw_module")
+
+tpp_fw_module(name = "pins")

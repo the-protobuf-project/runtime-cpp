@@ -19,6 +19,7 @@ def tpp_bt_rig(suffix):
         ],
         hdrs = ["test/fake.h"],
         linkopts = ["-pthread"],
+        visibility = ["//firmware:member", "//link:member"],  # firmware's runner runs over it too (firmware/core/tests)
         deps = [":bluetooth" + suffix],
     )
     tpp_cc_library(
@@ -29,6 +30,7 @@ def tpp_bt_rig(suffix):
             "test/duo.h",
             "test/rig.h",
         ],
+        visibility = ["//firmware:member", "//link:member"],  # firmware/core/tests runs the runner over it
         deps = [
             ":fake" + suffix,
             "//link",
