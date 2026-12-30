@@ -22,19 +22,22 @@ extern "C" {
 /** The datagram bytes of a frame, at most 6 + 64. */
 #define TPP_CAN_UDP_MAX 70u
 
-/** The descriptor of the socket of an open port (to poll it); -1 for a closed one. */
+/** The descriptor of the socket of an open port (to poll it); -1 for a closed one. @param c the port @return the descriptor, or -1 */
 int tpp_can_udp_fd(const tpp_can *c);
 
-/** The number of SENT events that wait for tpp_can_next (frames written whose event was not taken): a loop that has some can go on at once, with no wait. 0 for a closed port. */
+/** The number of SENT events that wait for tpp_can_next (frames written whose event was not taken): a loop that has some can go on at once, with no wait. 0 for a closed port.
+ * @param c the port @return the number of SENT events that wait */
 uint32_t tpp_can_udp_pending(const tpp_can *c);
 
-/** The local UDP port of an open port (useful when it was opened with port 0); 0 for a closed one. */
+/** The local UDP port of an open port (useful when it was opened with port 0); 0 for a closed one. @param c the port @return the local UDP port, or 0 */
 uint16_t tpp_can_udp_port(const tpp_can *c);
 
-/** Writes the datagram of a frame into out (TPP_CAN_UDP_MAX bytes): its length, or 0 when the frame is not valid (its length not in its format, an identifier too large, BRS without FD). */
+/** Writes the datagram of a frame into out (TPP_CAN_UDP_MAX bytes): its length, or 0 when the frame is not valid (its length not in its format, an identifier too large, BRS without FD).
+ * @param f the frame @param out where the datagram goes, TPP_CAN_UDP_MAX bytes @return the length of the datagram, or 0 */
 uint32_t tpp_can_udp_encode(const tpp_can_frame *f, uint8_t *out);
 
-/** Reads a datagram: 1 and the frame when it is exactly one valid frame, 0 for any other (dropped without a word). */
+/** Reads a datagram: 1 and the frame when it is exactly one valid frame, 0 for any other (dropped without a word). @param b the datagram @param n its bytes
+ * @param f where the frame goes @return 1 or 0 */
 int32_t tpp_can_udp_decode(const uint8_t *b, uint32_t n, tpp_can_frame *f);
 
 #ifdef __cplusplus
