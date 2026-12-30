@@ -25,7 +25,7 @@ set(tpp_portable_srcs ${tpp_core_srcs} "${tpp_link_dir}/hub/hub.c"
     "${tpp_link_dir}/drivers/serial/connect.c" "${tpp_link_dir}/drivers/bluetooth/connect.c" "${tpp_link_dir}/drivers/bluetooth/hooks.c"
     "${tpp_link_dir}/drivers/bluetooth/machine.c" "${tpp_link_dir}/drivers/bluetooth/post.c" "${tpp_link_dir}/drivers/bluetooth/layout.c")
 foreach(name connect link net net_links route rules setup subscribe) # MQTT: the driver; its small client is below
-    list(APPEND tpp_portable_srcs "${tpp_link_dir}/drivers/mqtt/${name}.c")
+    list(APPEND tpp_portable_srcs "${tpp_link_dir}/drivers/mqtt/src/${name}.c")
 endforeach()
 # What reaches an ESP-IDF header (lwIP, FreeRTOS, the UART driver, esp_random): -Wpedantic is left off, as the headers of ESP-IDF are not clean under it.
 set(tpp_idf_srcs ${TPP_OS_FREERTOS_SRCS} "${tpp_link_dir}/drivers/udp/udp.c" "${tpp_link_dir}/drivers/udp/wait.c" "${tpp_link_dir}/drivers/udp/connect.c"
