@@ -32,7 +32,7 @@ int32_t tpp_link_cnt_refused(tpp_link *l, uint32_t ack_status) {
     return TPP_LINK_OK;
 }
 
-/** Calls on_event(code, arg, arg2) if the application set one, inside the in-callback guard. File-local in a build without streaming: only a build with streaming raises an event with a second argument, and its one caller, tpp_link_ev_raise, passes 0. @param l the link @param code the TPP_LINK_EV_* code @param arg its argument @param arg2 its second argument @return TPP_LINK_OK */
+/** Calls on_event(code, arg, arg2) if the application set one, inside the in-callback guard. File-local in a build without streaming: only a build with streaming raises an event with a second argument, and its one caller, tpp_link_ev_raise, passes 0. Its parameters and its result are those of the declaration in events.h, which a build with streaming has. */
 #if !TPP_LINK_STREAMING
 static
 #endif

@@ -84,6 +84,7 @@ cc_library(
         [
             "pins_test.cpp",
             "fake.cpp",
+            "fake_esp32.cpp",
             "//firmware/hw/arduino:pins.cpp",
             "//firmware/hw/arduino:watch.cpp",
             "//firmware/hw/arduino:pwm.cpp",
@@ -96,6 +97,7 @@ cc_library(
         [
             "analog_test.cpp",
             "fake.cpp",
+            "fake_esp32.cpp",
             "//firmware/hw/arduino:pins.cpp",
             "//firmware/hw/arduino:watch.cpp",
             "//firmware/hw/arduino:pwm.cpp",
