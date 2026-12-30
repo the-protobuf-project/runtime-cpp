@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/termios/wait.c The wait of the UART port for a computer and the wake from outside (api.md sections 7.1 and 7.2); see stacks/uart/uart.h. @ingroup link_stacks */
+/// Asks the C library for the interfaces of POSIX.1-2008.
 #define _POSIX_C_SOURCE 200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include <errno.h>
 #include <limits.h>
@@ -10,7 +11,7 @@
 #include "link/platforms/os/posix/posix.h"
 #include "link/platforms/stacks/uart/termios/state.h"
 
-/* Milliseconds from now to until_ms, for a poll: 0 when it has come, -1 for ever (UINT64_MAX), at most INT_MAX (a wait may return early). */
+/** Milliseconds from now to until_ms, for a poll: 0 when it has come, -1 for ever (UINT64_MAX), at most INT_MAX (a wait may return early). @param until_ms the time of tpp_os_now_ms() to wait until @return the timeout of poll */
 static int timeout_of(uint64_t until_ms) {
     if (until_ms == UINT64_MAX) {
         return -1;

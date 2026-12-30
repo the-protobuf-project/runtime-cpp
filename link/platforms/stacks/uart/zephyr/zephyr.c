@@ -26,13 +26,15 @@
 #include "link/platforms/stacks/uart/zephyr/state.h"
 #include "tpp/link/codes.h"
 
-/* The UARTs of the devicetree that are enabled, by their number: "uart<N>" is the node label uartN. */
+/** The UARTs of the devicetree that are enabled, by their number: "uart<N>" is the node label uartN. */
 typedef struct known_uart {
-    int index;
-    const struct device *dev;
+    int index;                ///< N of the node label uartN; -1 for the end
+    const struct device *dev; ///< its device
 } known_uart;
 
+/// The row of kKnown for the node label uartN.
 #define KNOWN(n) {n, DEVICE_DT_GET(DT_NODELABEL(uart##n))},
+/// The UARTs that the devicetree enables, then one row that is never used.
 static const known_uart kKnown[] = {
 #if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(uart0))
     KNOWN(0)
@@ -48,11 +50,11 @@ static const known_uart kKnown[] = {
 #endif
     {-1, NULL}, /* never used: keeps the array valid when no UART is enabled */
 };
-#define KNOWN_COUNT (ARRAY_SIZE(kKnown) - 1u)
+#define KNOWN_COUNT (ARRAY_SIZE(kKnown) - 1u) ///< The UARTs of kKnown, without the row that is never used.
 
-static tpp_zuart_slot g_slots[KNOWN_COUNT];
+static tpp_zuart_slot g_slots[KNOWN_COUNT]; ///< The slot of each UART of kKnown, in the same order.
 
-/* The number in "uart<N>": 0..9 only, nothing after; -1 for anything else. */
+/** The number in "uart<N>": 0..9 only, nothing after; -1 for anything else. @param name the name @return the number, or -1 */
 static int number_of(const char *name) {
     if (strncmp(name, "uart", 4) != 0 || name[4] < '0' || name[4] > '9' || name[5] != '\0') {
         return -1;
@@ -60,7 +62,7 @@ static int number_of(const char *name) {
     return name[4] - '0';
 }
 
-/* The position of UART number n in kKnown, or -1. */
+/** The position of UART number n in kKnown, or -1. @param n the UART number @return the position, or -1 */
 static int position_of(int n) {
     for (size_t i = 0u; i < KNOWN_COUNT; i++) {
         if (kKnown[i].index == n) {
@@ -70,7 +72,7 @@ static int position_of(int n) {
     return -1;
 }
 
-/* Takes the slot of UART number n for u and starts the interrupt; IO (the errno in the state) or OK. configure: make it 8N1 at the board's baud. */
+/** Takes the slot of UART number n for u and starts the interrupt; IO (the errno in the state) or OK. configure: make it 8N1 at the board's baud. @param st the state of u, which receives the slot or the errno @param n the UART number, one of kKnown @param baud the baud of the board's row @param configure non-zero to make it 8N1 at baud @return TPP_LINK_OK, or TPP_LINK_E_IO */
 static int32_t start(tpp_zuart_state *st, int n, uint32_t baud, int configure) {
     const int pos = position_of(n);
     tpp_zuart_slot *s = &g_slots[pos];
@@ -109,7 +111,7 @@ static int32_t start(tpp_zuart_state *st, int n, uint32_t baud, int configure) {
     return TPP_LINK_OK;
 }
 
-/* The row of tpp_board_uarts for UART number n, or NULL; also NULL for a UART that the port has no device for. */
+/** The row of tpp_board_uarts for UART number n, or NULL; also NULL for a UART that the port has no device for. @param n the UART number @return the row, or NULL */
 static const tpp_board_uart *row_of(int n) {
     for (uint32_t i = 0u; i < tpp_board_uart_count; i++) {
         if (tpp_board_uarts[i].index == n && position_of(n) >= 0) {

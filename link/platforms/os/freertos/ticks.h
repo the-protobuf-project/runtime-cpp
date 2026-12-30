@@ -25,6 +25,7 @@ typedef struct tpp_os_ticks {
  * and the call that sees it publishes it (a call that loses the race means that another call did). Read after the tick count, the word could be ahead of it
  * and the half-period would be counted twice. The result is exact when the calls are less than 2^31 ticks apart: a gap of 2^31 or more ticks without any call loses
  * whole half-periods and is not detected. os.c waits in blocks of 2^30 ticks at most, so that every wait makes a call in time.
+ * @param s the state of the widening @param read the call that reads the kernel's 32-bit count @return the 64-bit tick count
  */
 static inline uint64_t tpp_os_ticks_widen(tpp_os_ticks *s, uint32_t (*read)(void)) {
     unsigned h = atomic_load_explicit(&s->half_periods, memory_order_acquire);
@@ -37,7 +38,7 @@ static inline uint64_t tpp_os_ticks_widen(tpp_os_ticks *s, uint32_t (*read)(void
     return ((uint64_t)h << 31) | (uint64_t)(t & 0x7FFFFFFFu);
 }
 
-/** The milliseconds of a 64-bit tick count at hz ticks per second (hz >= 1): whole seconds first, so that nothing overflows below 2^54 ticks. Rounds down. */
+/** The milliseconds of a 64-bit tick count at hz ticks per second (hz >= 1): whole seconds first, so that nothing overflows below 2^54 ticks. Rounds down. @param ticks the 64-bit count @param hz the ticks per second @return the milliseconds */
 static inline uint64_t tpp_os_ticks_to_ms(uint64_t ticks, uint32_t hz) {
     return ticks / hz * 1000u + ticks % hz * 1000u / hz;
 }

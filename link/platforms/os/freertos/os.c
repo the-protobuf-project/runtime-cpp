@@ -17,10 +17,10 @@ TPP_LINK_STATIC_ASSERT(sizeof(TickType_t) == 4u, "the clock widens a 32-bit tick
 TPP_LINK_STATIC_ASSERT(configTICK_RATE_HZ >= 1u, "a tick rate");
 
 #ifndef TPP_OS_FLAVOUR_NOW_MS
-/* The widening of the tick count (ticks.h): its one word is the only state outside caller storage. A call is needed once per 2^31 ticks; wait makes one at least that often. */
+/** The widening of the tick count (ticks.h): its one word is the only state outside caller storage. A call is needed once per 2^31 ticks; wait makes one at least that often. */
 static tpp_os_ticks tick_state;
 
-/* The tick count of the kernel, for a task or for an interrupt handler. */
+/** The tick count of the kernel, for a task or for an interrupt handler. @return the 32-bit count */
 static uint32_t read_ticks(void) {
     return (uint32_t)TPP_OS_TICKS();
 }
@@ -54,10 +54,10 @@ void tpp_os_signal_deinit(tpp_os_signal *s) {
     }
 }
 
-/* The most ticks of one block: far below the 2^31 that the clock can follow, so that a wait for ever wakes now and then and reads the clock. */
+/** The most ticks of one block: far below the 2^31 that the clock can follow, so that a wait for ever wakes now and then and reads the clock. */
 #define TPP_OS_CHUNK_TICKS 0x40000000u
 
-/* The ticks that cover ms milliseconds, rounded up, at most one chunk. */
+/** The ticks that cover ms milliseconds, rounded up, at most one chunk. @param ms the milliseconds @return the ticks */
 static TickType_t ticks_for(uint64_t ms) {
     if (ms >= (uint64_t)TPP_OS_CHUNK_TICKS * 1000u / configTICK_RATE_HZ) {
         return (TickType_t)TPP_OS_CHUNK_TICKS;

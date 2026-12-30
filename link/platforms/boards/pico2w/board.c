@@ -19,7 +19,7 @@ uint32_t tpp_board_nonce(void *user) {
     return 0u;
 }
 
-/* One entry per UART that board_config.h lists; the macro reads the symbols of UART n. */
+/** One entry per UART that board_config.h lists; the macro reads the symbols of UART n. */
 #define TPP_UART_ENTRY(n) {(n), (TPP_PICO2W_UART##n##_TX), (TPP_PICO2W_UART##n##_RX), (TPP_PICO2W_UART##n##_BAUD)}
 
 const tpp_board_uart tpp_board_uarts[] = {

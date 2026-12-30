@@ -19,25 +19,25 @@
 #include "link/platforms/os/os.h"
 #include "tpp/link/codes.h"
 
-/* The state of a signal: the semaphore and a mark that init was called, so that a zeroed signal is told from a made one. */
+/** The state of a signal: the semaphore and a mark that init was called, so that a zeroed signal is told from a made one. */
 typedef struct zephyr_signal {
-    struct k_sem sem;
-    uint32_t mark;
+    struct k_sem sem; ///< the semaphore that a wake gives and a wait takes, limit 1
+    uint32_t mark;    ///< SIGNAL_MARK once init made the signal, else 0
 } zephyr_signal;
 
-#define SIGNAL_MARK 0x5450534Eu /* "TPSN" */
+#define SIGNAL_MARK 0x5450534Eu ///< The mark of a made signal: "TPSN".
 
 TPP_LINK_STATIC_ASSERT(sizeof(zephyr_signal) <= TPP_OS_SIGNAL_BYTES, "a k_sem and its mark fit the caller's storage");
 TPP_LINK_STATIC_ASSERT(_Alignof(zephyr_signal) <= _Alignof(tpp_os_signal), "and are aligned by the union");
 
-/* The longest block of one wait, in ticks: far below what a timeout can hold, so that a wait for ever is one block and a long one is a few. */
+/** The longest block of one wait, in ticks: far below what a timeout can hold, so that a wait for ever is one block and a long one is a few. */
 #define CHUNK_TICKS (1 << 30)
 
 uint64_t tpp_os_now_ms(void) {
     return (uint64_t)k_uptime_get();
 }
 
-/* The state of s when init made it, else NULL. */
+/** The state of s when init made it, else NULL. @param s the signal @return its state, or NULL */
 static zephyr_signal *made(tpp_os_signal *s) {
     zephyr_signal *z = (zephyr_signal *)(void *)s->bytes;
     return z->mark == SIGNAL_MARK ? z : NULL;
@@ -71,7 +71,7 @@ void tpp_os_signal_deinit(tpp_os_signal *s) {
     }
 }
 
-/* The ticks that cover ms milliseconds, rounded up, at most one chunk. */
+/** The ticks that cover ms milliseconds, rounded up, at most one chunk. @param ms the milliseconds @return the timeout of one block */
 static k_timeout_t block_for(uint64_t ms) {
     const uint64_t ticks = k_ms_to_ticks_ceil64(ms);
     return K_TICKS(ticks > (uint64_t)CHUNK_TICKS ? (k_ticks_t)CHUNK_TICKS : (k_ticks_t)ticks);
