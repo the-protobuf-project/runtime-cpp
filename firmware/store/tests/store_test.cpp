@@ -15,7 +15,6 @@
 #include "tpp/hw_sim.hpp"
 #include "tpp/hw_sim_store.hpp"
 
-using tpp::fw::Found;
 using tpp::fw::Store;
 using tpp::link::Status;
 namespace sim = tpp::fw::sim;

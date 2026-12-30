@@ -36,9 +36,11 @@ bool ParseKey(const std::string& key_hex, PeerSecurity* s) {
 
 /// Makes l a required side with the key of s and a scratch buffer kept in scratch; the C
 /// result (TPP_LINK_E_UNSUPPORTED without TPP_LINK_SECURITY).
-// NOLINTNEXTLINE(misc-const-correctness): both are written when security is built in
+// Both are written when security is built in.
+// NOLINTBEGIN(misc-const-correctness)
 std::int32_t EnableSecurity(tpp_link* l, const PeerSecurity& s, std::uint32_t max_packet,
                             std::vector<std::uint8_t>* scratch) {
+  // NOLINTEND(misc-const-correctness)
 #if TPP_LINK_SECURITY
   scratch->assign(max_packet > 21U ? max_packet - 21U : 1U, 0U);
   tpp_link_security c = {};

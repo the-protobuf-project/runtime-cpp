@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /** @file firmware/core/include/tpp/firmware/core/runner_inline.hpp runner_inline.hpp: the
- * bodies of the small members of the runner (runner.hpp): the setters, the getters, the
- * alarms and the posts. runner.hpp includes it at its end; it is documented there.
+ * bodies of the small members of the runner (runner_class.hpp): the setters, the getters,
+ * the alarms and the posts. runner.hpp includes it after runner_class.hpp; it is
+ * documented there.
  * @ingroup fw_core */
 #ifndef TPP_FIRMWARE_RUNNER_INLINE_HPP_
 #define TPP_FIRMWARE_RUNNER_INLINE_HPP_
 
-#include "tpp/firmware/core/runner.hpp"
+#include "tpp/firmware/core/runner_class.hpp"
 
 namespace tpp::fw {
 

@@ -16,7 +16,6 @@
 
 using tpp::fw::Record;
 using tpp::fw::Runner;
-using tpp::link::Status;
 namespace sim = tpp::fw::sim;
 
 namespace {

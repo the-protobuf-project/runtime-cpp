@@ -3,13 +3,14 @@
 
 /** @file firmware/device/include/tpp/firmware/device_service_inline.hpp
  * device_service_inline.hpp: the bodies of the small members of the standard service
- * (device_service.hpp): the setters, the count of refusals and the stop.
- * device_service.hpp includes it at its end; it is documented there. @ingroup fw_device
+ * (device_service_class.hpp): the setters, the count of refusals and the stop.
+ * device_service.hpp includes it after device_service_class.hpp; it is documented there.
+ * @ingroup fw_device
  */
 #ifndef TPP_FIRMWARE_DEVICE_SERVICE_INLINE_HPP_
 #define TPP_FIRMWARE_DEVICE_SERVICE_INLINE_HPP_
 
-#include "tpp/firmware/device_service.hpp"
+#include "tpp/firmware/device_service_class.hpp"
 
 namespace tpp::fw {
 

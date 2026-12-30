@@ -5,9 +5,10 @@
  * computer and the wake from outside (api.md sections 7.1 and 7.2); see
  * stacks/uart/uart.h. @ingroup link_stacks */
 /// Asks the C library for the interfaces of POSIX.1-2008.
-#define _POSIX_C_SOURCE                                                              \
-    200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the \
-               name is that of POSIX */
+/* The name is that of POSIX. */
+/* NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
+#define _POSIX_C_SOURCE 200809L
+/* NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp) */
 #include <errno.h>
 #include <limits.h>
 #include <stddef.h>

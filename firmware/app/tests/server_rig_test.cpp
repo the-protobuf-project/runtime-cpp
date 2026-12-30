@@ -35,11 +35,10 @@ struct ServedLamp : fv::LampApp<ServedLamp> {
 
   /// The service, the server with its two checks, Switch, and the start of the server.
   /// @param conn the link @param runner the runner @return Ok, or why not
-  tpp::link::Status bind(
-      tpp::link::Connection conn,
-      tpp::fw::Runner&
-          runner) {  // NOLINT(bugprone-derived-method-shadowing-base-method):
-                     // in place of the generated bind
+  // In place of the generated bind.
+  // NOLINTBEGIN(bugprone-derived-method-shadowing-base-method)
+  tpp::link::Status bind(tpp::link::Connection conn, tpp::fw::Runner& runner) {
+    // NOLINTEND(bugprone-derived-method-shadowing-base-method)
     const fv::link::Lamp service = fv::link::Lamp::Use(conn, fv::link::Lamp::Codecs{});
     if (!service.status()) {
       return service.status();

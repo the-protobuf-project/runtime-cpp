@@ -57,8 +57,10 @@ class AppBase {  // NOLINT(bugprone-crtp-constructor-accessibility): the generat
   /// @param conn the connection @param r the runner @return Ok, or why not
   link::Status bind_runner(link::Connection conn, Runner& r) {
     runner_ = &r;
-    App* const app = static_cast<App*>(
-        this);  // NOLINT(misc-const-correctness): the hooks of App change it
+    // The hooks of App change it, so the pointee is not const.
+    // NOLINTBEGIN(misc-const-correctness)
+    App* const app = static_cast<App*>(this);
+    // NOLINTEND(misc-const-correctness)
     r.on_start(Hook<std::uint64_t>([app](std::uint64_t) {
       (void)app;  // unused when the App has no started(): no capture warning
       if constexpr (requires(App& a) { a.started(); }) {

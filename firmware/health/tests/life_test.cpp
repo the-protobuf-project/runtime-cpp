@@ -61,9 +61,10 @@ TEST(Life, TheNumbersAreTheHealthByteAndTheNamesAreRead) {
   EXPECT_STREQ(tpp::fw::LifeName(Life::LinkWait), "LinkWait");
   EXPECT_STREQ(tpp::fw::LifeName(Life::Safe), "Safe");
   EXPECT_STREQ(tpp::fw::LifeName(Life::Unclaimed), "Unclaimed");
-  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): a number past the last
-  // state, as a newer version could send
+  // A number past the last state, as a newer version could send.
+  // NOLINTBEGIN(clang-analyzer-optin.core.EnumCastOutOfRange)
   const auto unknown = static_cast<Life>(6);
+  // NOLINTEND(clang-analyzer-optin.core.EnumCastOutOfRange)
   EXPECT_STREQ(tpp::fw::LifeName(unknown), "?");
   EXPECT_FALSE(CanMove(unknown, Life::Boot) && CanMove(unknown, Life::Check));
 }
