@@ -24,7 +24,7 @@ OPTIONS = ["counters", "calls", "stream", "streaming", "security", "trace"]
 OFF_BY_DEFAULT = ["security", "trace"]
 
 def tpp_options(name):
-    """Declares the flags //link:counters, :calls, :stream, :streaming (true by default) and :security and :trace (false by default) and the settings :counters_off, :calls_off, :stream_off, :streaming_off, :security_off and :trace_off.
+    """Declares the flags //:counters, :calls, :stream, :streaming (true by default) and :security and :trace (false by default) and the settings :counters_off, :calls_off, :stream_off, :streaming_off, :security_off and :trace_off.
 
     Args:
         name: Unused; a macro has one by convention. The targets have the fixed names above.
@@ -49,18 +49,18 @@ def tpp_option_defines():
     for option in OPTIONS:
         macro = "TPP_LINK_" + option.upper()
         defines = defines + select({
-            ":" + option + "_off": [macro + "=0"],
+            Label("//:" + option + "_off"): [macro + "=0"],
             "//conditions:default": [macro + "=1"],
         })
     return defines
 
 def needs_features(features):
-    """target_compatible_with for a test that cannot pass when a build option of //link is off.
+    """target_compatible_with for a test that cannot pass when a build option of //:link is off.
 
     Bazel then skips the test and says so ("Target ... is incompatible and cannot be built"); it never passes without running.
 
     Args:
-        features: list of the names of the options of //link that the test needs: "calls", "stream", "streaming", "security", "trace".
+        features: list of the names of the options of //:link that the test needs: "calls", "stream", "streaming", "security", "trace".
 
     Returns:
         A list for target_compatible_with.
@@ -68,12 +68,12 @@ def needs_features(features):
     compat = []
     for feature in features:
         compat = compat + select({
-            "//link:%s_off" % feature: ["@platforms//:incompatible"],
+            Label("//:%s_off" % feature): ["@platforms//:incompatible"],
             "//conditions:default": [],
         })
         if feature == "streaming":  # streaming needs calls: with calls off it is out too
             compat = compat + select({
-                "//link:calls_off": ["@platforms//:incompatible"],
+                Label("//:calls_off"): ["@platforms//:incompatible"],
                 "//conditions:default": [],
             })
     return compat

@@ -1,68 +1,8 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-# Shared Bazel settings. Put personal overrides in user.bazelrc (ignored).
+# The settings of the root module (the checks of the whole repository). Each member has its own .bazelrc, over link/bazel/common.bazelrc.
+# Put personal overrides in user.bazelrc (ignored).
 common --enable_bzlmod
-build --incompatible_enable_cc_toolchain_resolution
-build --enable_platform_specific_config
-# Warnings are errors in this repository; users of the library keep the default (off).
-build --//link/bazel:werror=true
 common --lockfile_mode=off
-# Libraries are linked into the tests as archives, as on a device and as on macOS. Shared libraries of Linux would each need all of their symbols: a
-# driver uses the headers of the core, and the program brings the core.
-build:linux --dynamic_mode=off
 test --test_output=errors
 try-import %workspace%/user.bazelrc
-
-# Default builds use the host C/C++ toolchain. CI selects the hermetic ones.
-# Hermetic LLVM (sanitizers, libFuzzer, clang-tidy): bazel test --config=hermetic //...
-build:hermetic --extra_toolchains=@llvm_toolchain//:all
-
-# Embedded targets: bazel build --config=cortex_m4 //link
-build:cortex_m4 --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m4 --platforms=//link/bazel/platforms:cortex_m4
-build:cortex_m4f --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m4f --platforms=//link/bazel/platforms:cortex_m4f
-build:cortex_m0plus --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m0plus --platforms=//link/bazel/platforms:cortex_m0plus
-build:cortex_m33 --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m33 --platforms=//link/bazel/platforms:cortex_m33
-build:rv32imc --extra_toolchains=@riscv_none_elf//toolchain:all
-build:rv32imc --platforms=//link/bazel/platforms:rv32imc
-build:rv32imac --extra_toolchains=@riscv_none_elf//toolchain:all
-build:rv32imac --platforms=//link/bazel/platforms:rv32imac
-# The GNU toolchains pass no optimisation flag of their own, so fastbuild would be -O0 and the sizes meaningless.
-# Every embedded config builds the core as the budget in spec.md section 13 asks: -Os, one section per function.
-build:embedded --copt=-Os
-build:embedded --copt=-ffreestanding
-build:embedded --copt=-ffunction-sections
-build:embedded --copt=-fdata-sections
-build:cortex_m4 --config=embedded
-build:cortex_m4f --config=embedded
-build:rv32imc --config=embedded
-build:cortex_m0plus --config=embedded
-build:cortex_m33 --config=embedded
-build:rv32imac --config=embedded
-
-# AddressSanitizer: bazel test --config=asan //...
-build:asan --features=asan
-build:asan --strip=never
-build:asan --copt=-fno-omit-frame-pointer
-# On by default on Linux only: memory of a function that has returned.
-test:asan --test_env=ASAN_OPTIONS=detect_stack_use_after_return=1
-
-# UndefinedBehaviorSanitizer: bazel test --config=ubsan //...
-build:ubsan --features=ubsan
-build:ubsan --copt=-fno-sanitize-recover=undefined
-build:ubsan --strip=never
-
-# libFuzzer with ASan: bazel run --config=fuzz //path/to:a_fuzz_target_run (targets: //link/fuzz:packet_fuzz_run, //link/fuzz:stream_fuzz_run, //link/fuzz:reassembly_fuzz_run)
-build:fuzz --@rules_fuzzing//fuzzing:cc_engine=@rules_fuzzing//fuzzing/engines:libfuzzer
-build:fuzz --@rules_fuzzing//fuzzing:cc_engine_instrumentation=libfuzzer
-build:fuzz --@rules_fuzzing//fuzzing:cc_engine_sanitizer=asan
-build:fuzz --strip=never
-build:fuzz --config=hermetic
-
-# clang-tidy over the C and C++ sources: bazel build --config=tidy //...
-build:tidy --aspects=//tools:tidy.bzl%tidy_aspect
-build:tidy --output_groups=tidy
-build:tidy --config=hermetic

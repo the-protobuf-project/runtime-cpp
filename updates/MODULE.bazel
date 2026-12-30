@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""tpp_runtime_cc.updates: firmware updates over Link, device side (runtime-cpp's updates/ folder).
+
+This folder is the module: run Bazel here (cd updates; bazel test //...). A project adds it with
+    bazel_dep(name = "tpp_runtime_cc.updates", version = "...")
+and depends on @tpp_runtime_cc.updates//:updates (the C core) and //service (the Updates service over Link).
+"""
+
+module(
+    name = "tpp_runtime_cc.updates",
+    version = "0.0.0",  # provisional; release-please writes it
+    bazel_compatibility = [">=9.0.0"],
+    compatibility_level = 0,
+)
+
+bazel_dep(name = "rules_cc", version = "0.2.31")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
+bazel_dep(name = "rules_shell", version = "0.10.0")
+bazel_dep(name = "tpp_runtime_cc.link", version = "0.0.0")
+
+# link's nanopb (its extension: the folder that TPP_NANOPB_DIR names, or an empty one), which onelink's golden files build against.
+nanopb = use_extension("@tpp_runtime_cc.link//adapters/nanopb:nanopb.bzl", "nanopb")
+use_repo(nanopb, "nanopb")
+
+# --- What only this repository's own builds use: none of it reaches a project that depends on the module. ---
+
+# The link of this checkout, beside this folder. A project that depends on the module gets link from the registry: overrides apply to the root module only.
+local_path_override(
+    module_name = "tpp_runtime_cc.link",
+    path = "../link",
+)
+
+bazel_dep(name = "googletest", version = "1.18.0.bcr.1", dev_dependency = True)
+bazel_dep(name = "rules_fuzzing", version = "0.8.0", dev_dependency = True)  # common.bazelrc's --config=fuzz names it
+
+# The repository with the test vectors (tests/vectors.bzl). To test against a checkout beside runtime-cpp, put
+# "common --override_module=tpp_link=../../link" in user.bazelrc.
+bazel_dep(name = "tpp_link", version = "0.0.0", dev_dependency = True)
+git_override(
+    module_name = "tpp_link",
+    commit = "f4f2e2534c6f1ff58a2911ac92a4e2ca10096f0b",
+    remote = "https://github.com/the-protobuf-project/link.git",
+)
+
+# OpenSSL 3 for the tests (tests/openssl.bzl): not vendored and not downloaded. The repository @openssl is the folder that the repo environment variable
+# TPP_OPENSSL_DIR names (user.bazelrc: common --repo_env=TPP_OPENSSL_DIR=...), or an empty one, and the tests that need it are then replaced by one that says so.
+openssl = use_extension("//tests:openssl.bzl", "openssl", dev_dependency = True)
+use_repo(openssl, "openssl")
+
+updates_vectors = use_extension("//tests:vectors.bzl", "vectors", dev_dependency = True)
+use_repo(updates_vectors, "updates_vectors")
+
+# The toolchains of ../link/bazel/common.bazelrc: declared, never registered; --config=hermetic (LLVM) and the cross configs (Arm, RISC-V) select them.
+bazel_dep(name = "toolchains_llvm", version = "1.15.0", dev_dependency = True)
+bazel_dep(name = "toolchains_arm_gnu", version = "1.1.0", dev_dependency = True)
+bazel_dep(name = "toolchains_riscv_gnu", version = "1.0.0", dev_dependency = True)
+
+# Both GNU toolchain modules call the cc_common and CcToolchainConfigInfo globals that Bazel 9 removed; the patches (bazel/patches, those of link) load them from rules_cc. The
+# RISC-V glob patch keeps directories in its library path.
+single_version_override(
+    module_name = "toolchains_arm_gnu",
+    patch_strip = 1,
+    patches = ["//bazel/patches:toolchains_arm_gnu_bazel9.patch"],
+    version = "1.1.0",
+)
+
+single_version_override(
+    module_name = "toolchains_riscv_gnu",
+    patch_strip = 1,
+    patches = [
+        "//bazel/patches:toolchains_riscv_gnu_bazel9.patch",
+        "//bazel/patches:toolchains_riscv_gnu_glob.patch",
+    ],
+    version = "1.0.0",
+)
+
+arm_toolchain = use_extension("@toolchains_arm_gnu//:extensions.bzl", "arm_toolchain", dev_dependency = True)
+arm_toolchain.arm_none_eabi()
+use_repo(arm_toolchain, "arm_none_eabi")
+
+riscv_toolchain = use_extension("@toolchains_riscv_gnu//:extensions.bzl", "riscv_toolchain", dev_dependency = True)
+riscv_toolchain.riscv_none_elf()
+use_repo(riscv_toolchain, "riscv_none_elf")
+
+llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm", dev_dependency = True)
+llvm.toolchain(
+    name = "llvm_toolchain",
+    llvm_version = "23.1.5",
+)
+use_repo(llvm, "llvm_toolchain")

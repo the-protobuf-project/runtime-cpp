@@ -31,6 +31,7 @@ path = [
   "library.json",
   "link/library.json",
   ".bazelversion",
+  "*/.bazelversion",
   "link/fuzz/corpus/**",
   "docs/assets/*.svg",
   "firmware/gateway/link-host/Cargo.lock",

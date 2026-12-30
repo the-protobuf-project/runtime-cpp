@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The pseudo-terminal serial line transport and its factories (tpp_link_serial_connect and tpp_link_serial_use)."""
 
-load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 tpp_c_library(
     name = "serial",
@@ -14,7 +14,7 @@ tpp_c_library(
         "pty_io.c",
     ] + select({
         # The pty of the tests is the master side of a termios line: a board with another UART port has none.
-        "//link/platforms:is_host": ["pty_master.c"],
+        "//platforms:is_host": ["pty_master.c"],
         "//conditions:default": [],
     }),
     hdrs = [
@@ -23,22 +23,22 @@ tpp_c_library(
     ],
     visibility = ["//visibility:public"],
     deps = [
-        "//link:headers",
-        "//link/drivers/conn",
-        "//link/platforms:current_board",
-        "//link/platforms:current_uart",
+        "//:headers",
+        "//drivers/conn",
+        "//platforms:current_board",
+        "//platforms:current_uart",
     ],
 )
 
-# serial.hpp for the C++ layer: serial::Connect and serial::Use over a Storage (header-only C++20; link //link too).
+# serial.hpp for the C++ layer: serial::Connect and serial::Use over a Storage (header-only C++20; link //:link too).
 tpp_cc_library(
     name = "cpp",
     hdrs = ["serial.hpp"],
     visibility = ["//visibility:public"],
     deps = [
         ":serial",
-        "//link/drivers/conn:cpp",
-        "//link/drivers/shared:board_nonce",
+        "//drivers/conn:cpp",
+        "//drivers/shared:board_nonce",
     ],
 )
 
@@ -51,7 +51,7 @@ tpp_cc_test(
     tags = ["local"],
     deps = [
         ":serial",
-        "//link/tests/support",
+        "//tests/support",
     ],
 )
 
@@ -65,11 +65,11 @@ tpp_cc_test(
     deps = [
         ":cpp",
         ":serial",
-        "//link",
-        "//link:cpp",
-        "//link/platforms:os",
-        "//link/tests/support",
-        "//link/tests/support:api",
+        "//:cpp",
+        "//:link",
+        "//platforms:os",
+        "//tests/support",
+        "//tests/support:api",
     ],
 )
 
@@ -83,11 +83,11 @@ tpp_cc_test(
     deps = [
         ":cpp",
         ":serial",
-        "//link",
-        "//link:cpp",
-        "//link/drivers/conn:wake_cases",
-        "//link/platforms:os",
-        "//link/tests/support:api",
+        "//:cpp",
+        "//:link",
+        "//drivers/conn:wake_cases",
+        "//platforms:os",
+        "//tests/support:api",
     ],
 )
 
@@ -99,9 +99,9 @@ tpp_cc_test(
     tags = ["local"],
     deps = [
         ":serial",
-        "//link",
-        "//link:state",
-        "//link/tests/support",
-        "//link/tests/support:api",
+        "//:link",
+        "//:state",
+        "//tests/support",
+        "//tests/support:api",
     ],
 )

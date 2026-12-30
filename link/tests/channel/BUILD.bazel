@@ -5,7 +5,7 @@
 They link a fake message layer (fake_messages.cc) in place of messages.c, so that publishes can be sent and received.
 """
 
-load("//link/bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -18,12 +18,12 @@ package(default_visibility = ["//visibility:private"])
             "fake_messages.h",
         ] + (["timer_rig.h"] if name == "timer_test" else []),
         deps = [
-            "//link",
-            "//link:data",
-            "//link:events",
-            "//link:packet",
-            "//link:state",
-            "//link/tests/setup:rig",
+            "//:data",
+            "//:events",
+            "//:link",
+            "//:packet",
+            "//:state",
+            "//tests/setup:rig",
         ],
     )
     for name in [

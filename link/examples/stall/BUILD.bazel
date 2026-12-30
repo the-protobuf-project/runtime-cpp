@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """The two programs of the measurement of link#22: the thermometer device and the thermometer app over MQTT, started by the Go harness of runtime-go (mqtt/stall_test.go) against a broker."""
 
-load("//link:options.bzl", "needs_features")
-load("//link/bazel:cc.bzl", "cc_binary")
-load("//link/bazel:language.bzl", "CXX_OPTS")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_binary")
+load("//bazel:language.bzl", "CXX_OPTS")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 [
     cc_binary(
@@ -15,9 +15,9 @@ package(default_visibility = ["//link:member"])
         cxxopts = CXX_OPTS,
         target_compatible_with = needs_features(["calls"]),
         deps = [
-            "//link/drivers/mqtt:cpp",
-            "//link/examples:thermometer_device",
-            "//link/platforms/stacks/mqtt/client",
+            "//drivers/mqtt:cpp",
+            "//examples:thermometer_device",
+            "//platforms/stacks/mqtt/client",
         ],
     )
     for name in [

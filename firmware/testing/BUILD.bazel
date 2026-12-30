@@ -3,9 +3,9 @@
 """What the tests of every firmware module share: the host of a test, the rigs and the Link code of fixture/ (lamp.proto), over the simulated chip and Link's memory transport."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//firmware:firmware.bzl", "MODULES", "headers_of")
-load("//link/bazel:cc.bzl", "cc_library")
-load("//link/bazel:language.bzl", "CXX_OPTS")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library")
+load("@tpp_runtime_cc.link//bazel:language.bzl", "CXX_OPTS")
+load("//:firmware.bzl", "MODULES", "headers_of")
 
 cc_library(
     name = "support",
@@ -20,24 +20,24 @@ cc_library(
         ".",
         "fixture",
     ],
-    visibility = ["//firmware:member"],
+    visibility = ["//:member"],
     deps = [
-        "//firmware",
-        "//firmware/hw/sim",
-        "//link/drivers/memory",
-        "//link/drivers/memory:cpp",
+        "//:firmware",
+        "//hw/sim",
         "@googletest//:gtest_main",
+        "@tpp_runtime_cc.link//drivers/memory",
+        "@tpp_runtime_cc.link//drivers/memory:cpp",
     ],
 )
 
 # The archives of the library and of the simulated chip, which must not reference an allocator (common is headers only and has none).
-_ARCHIVES = ["//firmware/" + m for m in MODULES if m != "common"] + ["//firmware/hw/sim"]
+_ARCHIVES = ["//" + m for m in MODULES if m != "common"] + ["//hw/sim"]
 
 sh_test(
     name = "no_alloc_test",
-    srcs = ["//tools:check_no_alloc_test.sh"],
-    args = ["$(rootpath //tools:check_no_alloc)"] + ["$(rootpaths %s)" % lib for lib in _ARCHIVES],
-    data = ["//tools:check_no_alloc"] + _ARCHIVES,
+    srcs = ["@tpp_runtime_cc.link//bazel/checks:check_no_alloc_test.sh"],
+    args = ["$(rootpath @tpp_runtime_cc.link//bazel/checks:check_no_alloc)"] + ["$(rootpaths %s)" % lib for lib in _ARCHIVES],
+    data = ["@tpp_runtime_cc.link//bazel/checks:check_no_alloc"] + _ARCHIVES,
     tags = ["checks"],
 )
 
@@ -45,22 +45,24 @@ sh_test(
 headers_of(
     name = "header_tree",
     deps = [
-        "//firmware",
+        "//:firmware",
     ],
 )
 
-# The C headers of HEADERS (firmware/checks.conf) compile as C11, C17, C23 and C++20 with the strict warnings, and every header of the include roots compiles alone (tools/check_headers.sh).
+# The C headers of HEADERS (firmware/checks.conf) compile as C11, C17, C23 and C++20 with the strict warnings, and every header of the include roots compiles alone (link/bazel/checks/check_headers.sh).
 sh_test(
     name = "headers_test",
-    srcs = ["//tools:check_headers.sh"],
-    # The script finds the repository from its own path, which is the test's here: the runfiles root is the working directory.
+    srcs = ["@tpp_runtime_cc.link//bazel/checks:check_headers.sh"],
+    # The member is this module, whose folder is the runfiles root and the working directory: MEMBER and ROOT are both ".". Link is another module.
     args = [
-        "firmware",
+        ".",
         ".",
     ],
     data = [
         ":header_tree",
-        "//firmware:checks.conf",
+        "//:checks.conf",
+        "@tpp_runtime_cc.link//:checks.conf",
     ],
+    env = {"TPP_LINK_ROOT": "$(rootpath @tpp_runtime_cc.link//:checks.conf)"},
     tags = ["checks"],
 )

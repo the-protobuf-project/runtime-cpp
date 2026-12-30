@@ -3,17 +3,17 @@
 """The starter device and its tests: the Thermometer of examples/starter in C, as a program for a computer (and, in esp32s3/, a firmware for the ESP32-S3)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link:options.bzl", "needs_features")
-load("//link/bazel:cc.bzl", "cc_binary")
-load("//link/bazel:defs.bzl", "tpp_c_library")
-load("//link/bazel:language.bzl", "C_OPTS")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_binary")
+load("//bazel:defs.bzl", "tpp_c_library")
+load("//bazel:language.bzl", "C_OPTS")
 load(":bounds.bzl", "bounds_tests")
 load(":cross_kotlin.bzl", "cross_kotlin_test")
 load(":golden.bzl", "golden_copies")
 load(":nanopb.bzl", "starter_nanopb")
 
 # The C++ device of cpp/ runs the host and the scripts of this package in its tests, so it sees its targets and files.
-package(default_visibility = ["//link/examples/starter/cpp:__pkg__"])
+package(default_visibility = ["//examples/starter/cpp:__pkg__"])
 
 exports_files(glob(["run_starter_*.sh"]))
 
@@ -58,9 +58,9 @@ starter_nanopb(name = "nanopb_gen")
         target_compatible_with = needs_features(["streaming"]),
         deps = [
             ":payloads",
-            "//link:headers",
-            "//link:typed",
-            "//link/hub",
+            "//:headers",
+            "//:typed",
+            "//hub",
         ],
     )
     for role in [
@@ -88,10 +88,10 @@ tpp_c_library(
     includes = ["."],
     deps = [
         ":device_generated",
-        "//link",
-        "//link/adapters/nanopb:adapter",
-        "//link/drivers/conn",
-        "//link/hub",
+        "//:link",
+        "//adapters/nanopb:adapter",
+        "//drivers/conn",
+        "//hub",
     ],
 )
 
@@ -105,7 +105,7 @@ tpp_c_library(
     deps = [
         ":device",
         ":ramp",
-        "//link/drivers/memory",
+        "//drivers/memory",
     ],
 )
 
@@ -126,8 +126,8 @@ cc_binary(
         ":device",
         ":ramp",
         ":report",
-        "//link/drivers/udp",
-        "//link/platforms:os",
+        "//drivers/udp",
+        "//platforms:os",
     ],
 )
 
@@ -147,10 +147,10 @@ cc_binary(
     deps = [
         ":host_generated",
         ":ramp",
-        "//link",
-        "//link/adapters/nanopb:adapter",
-        "//link/drivers/udp",
-        "//link/platforms:os",
+        "//:link",
+        "//adapters/nanopb:adapter",
+        "//drivers/udp",
+        "//platforms:os",
     ],
 )
 

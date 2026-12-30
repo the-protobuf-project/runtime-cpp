@@ -8,7 +8,7 @@ tested and against what. The design is the folder docs/updates/ of the link repo
 ## Rules of the member
 
 - It is a member like `link`: a line in `tools/members.txt`, a `checks.conf`, Bazel packages (`//updates/...`), a CMake list for the library, the same scripts of `tools/`.
-- It depends on `link` and never the reverse. Its public headers stand alone (`tools/check_headers.sh updates`): they repeat the numbers of Link's codes, and a test compares them.
+- It depends on `link` and never the reverse. Its public headers stand alone (`link/bazel/checks/check_headers.sh updates`): they repeat the numbers of Link's codes, and a test compares them.
 - No allocation, no globals; the caller gives the memory. A doc comment on every public name; no hand-written file above 200 lines.
 - No cryptography of its own: SHA-256 and the signature check are the function table `tpp_updates_crypto_ops`. The product's key is the application's; no key of a product is here.
 - Ed25519 is the test algorithm, and the key is RFC 8032 section 7.1 TEST 1, which the vector files carry. The CRC-32 of the journal finds accidents and is never protection against an attacker.

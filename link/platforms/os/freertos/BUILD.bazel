@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The tick widening of the FreeRTOS OS port (ticks.h), tested on a computer over a fake tick source. os.c itself is built by the board (api.md section 7.1)."""
 
-load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # ticks.h over a fake tick source: exact across the wrap of the 32 bits, with no kernel.
 tpp_c_library(
@@ -16,10 +16,10 @@ tpp_c_library(
         "ticks_probe.h",
     ],
     target_compatible_with = select({
-        "//link/platforms:is_host": [],
+        "//platforms:is_host": [],
         "//conditions:default": ["@platforms//:incompatible"],
     }),
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 tpp_cc_test(

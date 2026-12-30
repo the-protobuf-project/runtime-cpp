@@ -8,17 +8,17 @@ load(":language.bzl", "CXX_OPTS", "C_OPTS")
 
 # Machine flags chosen by the target platform; empty on the host.
 _MACHINE_OPTS = select({
-    Label("//link/bazel/platforms:is_cortex_m4"): ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
-    Label("//link/bazel/platforms:is_cortex_m4f"): [
+    Label("//bazel/platforms:is_cortex_m4"): ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_cortex_m4f"): [
         "-mcpu=cortex-m4",
         "-mthumb",
         "-mfloat-abi=hard",
         "-mfpu=fpv4-sp-d16",
     ],
-    Label("//link/bazel/platforms:is_cortex_m0plus"): ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
-    Label("//link/bazel/platforms:is_cortex_m33"): ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
-    Label("//link/bazel/platforms:is_rv32imc"): ["-march=rv32imc", "-mabi=ilp32"],
-    Label("//link/bazel/platforms:is_rv32imac"): ["-march=rv32imac", "-mabi=ilp32"],
+    Label("//bazel/platforms:is_cortex_m0plus"): ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_cortex_m33"): ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_rv32imc"): ["-march=rv32imc", "-mabi=ilp32"],
+    Label("//bazel/platforms:is_rv32imac"): ["-march=rv32imac", "-mabi=ilp32"],
     "//conditions:default": [],
 })
 

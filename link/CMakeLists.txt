@@ -157,9 +157,9 @@ if(TPP_BUILD_TESTS)
 
   # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root.
   set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")
-  add_test(NAME headers_test COMMAND bash "${TPP_REPO_ROOT}/tools/check_headers.sh" link "${TPP_REPO_ROOT}")
+  add_test(NAME headers_test COMMAND bash "${TPP_REPO_ROOT}/link/bazel/checks/check_headers.sh" link "${TPP_REPO_ROOT}")
   set_tests_properties(headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")
-  add_test(NAME no_alloc COMMAND bash "${TPP_REPO_ROOT}/tools/check_no_alloc.sh"
+  add_test(NAME no_alloc COMMAND bash "${TPP_REPO_ROOT}/link/bazel/checks/check_no_alloc.sh"
     $<TARGET_FILE:tpp_link> $<TARGET_FILE:tpp_link_io> $<TARGET_FILE:tpp_link_session> $<TARGET_FILE:tpp_link_data>
     $<TARGET_FILE:tpp_link_packet> $<TARGET_FILE:tpp_link_frame> $<TARGET_FILE:tpp_link_events> $<TARGET_FILE:tpp_link_hub>)
 endif()

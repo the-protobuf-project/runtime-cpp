@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """The hw of firmware for ESP-IDF: built by ESP-IDF (boards/esp32s3/tpp_firmware); Bazel only tests the files that a computer can build."""
 
-load("//link/bazel:cc.bzl", "cc_library")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library")
 
 exports_files(
     glob([
         "*.c",
         "*.h",
     ]),
-    visibility = ["//firmware/hw/arduino/tests:__pkg__"],
+    visibility = ["//hw/arduino/tests:__pkg__"],
 )
 
 # The arithmetic of the ESP-IDF hw that is plain C, with no ESP-IDF header: tested on a computer (parts/tests/pwm_range_test, store/tests/store_room_test),
@@ -21,6 +21,6 @@ cc_library(
         "pwm_math.h",
         "store_room.h",
     ],
-    visibility = ["//firmware:member"],
-    deps = ["//firmware:hw_api"],
+    visibility = ["//:member"],
+    deps = ["//:hw_api"],
 )

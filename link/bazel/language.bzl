@@ -18,10 +18,10 @@ WARNINGS = [
 ]
 
 # -Werror is not part of WARNINGS: a newer compiler in a user's project must not
-# break their build. It is added only when //link/bazel:werror is true, which the
+# break their build. It is added only when //bazel:werror is true, which the
 # .bazelrc of this repository turns on.
 WERROR_OPTS = select({
-    Label("//link/bazel:werror_enabled"): ["-Werror"],
+    Label("//bazel:werror_enabled"): ["-Werror"],
     "//conditions:default": [],
 })
 

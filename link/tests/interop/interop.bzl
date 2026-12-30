@@ -3,7 +3,7 @@
 """The tests of the interop orchestrator against two C peers, and against the C and the Kotlin peer."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link/bazel/external:external.bzl", "external")
+load("//bazel/external:external.bzl", "external")
 
 def interop_test(name, options, expect = "pass", fault = "none", **kwargs):
     """A test that runs the orchestrator with the C peer on both sides (scripts/run_interop.sh).

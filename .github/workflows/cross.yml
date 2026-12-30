@@ -84,7 +84,7 @@ jobs:
           case "$CONFIG" in rv32imc | rv32imac) tool=@riscv_none_elf//:nm ;; *) tool=@arm_none_eabi//:nm ;; esac
           bazelisk build "$tool"
           nm=$(bazelisk cquery --output=files "$tool" 2> /dev/null | head -n 1)
-          NM="$(bazelisk info execution_root 2> /dev/null)/$nm" xargs tools/check_no_alloc.sh <<< "$archives"
+          NM="$(bazelisk info execution_root 2> /dev/null)/$nm" xargs link/bazel/checks/check_no_alloc.sh <<< "$archives"
       - name: Stack per entry point (fails when the deepest entry point is over the budget)
         run: |
           set -o pipefail

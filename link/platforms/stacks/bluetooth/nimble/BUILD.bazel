@@ -3,9 +3,9 @@
 """The NimBLE port of the Bluetooth driver (api.md section 7.1): for ESP-IDF's NimBLE. Only its pure parts (layout.h) are built here, and tested, on a computer; the port's
 sources that call NimBLE (port.c, services.c, events.c, start.c, notify.c) need ESP-IDF's build, which the board's component does (the scratch proof is in the report of the change)."""
 
-load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # What a computer can build: the advertising data, the UUIDs, the MTU arithmetic and the meaning of NimBLE's codes. The board host only.
 tpp_c_library(
@@ -13,12 +13,12 @@ tpp_c_library(
     srcs = ["layout.c"],
     hdrs = ["layout.h"],
     target_compatible_with = select({
-        "//link/platforms:is_host": [],
+        "//platforms:is_host": [],
         "//conditions:default": ["@platforms//:incompatible"],
     }),
     deps = [
-        "//link:headers",
-        "//link/drivers/bluetooth:layout",
+        "//:headers",
+        "//drivers/bluetooth:layout",
     ],
 )
 
@@ -29,7 +29,7 @@ tpp_cc_test(
     srcs = ["layout_test.cc"],
     deps = [
         ":layout",
-        "//link:headers",
+        "//:headers",
     ],
 )
 

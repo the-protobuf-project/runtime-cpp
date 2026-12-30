@@ -14,7 +14,7 @@ The numbers of `pairing` at `6044875`, taken on 2026-12-29 on macOS (Apple clang
 
 The 244 skipped tests of the plain suite need a program from outside this repository (`link/bazel/external/README.md`): 209 are in `link/tests/interop` (the Go, Rust and Kotlin peers), the rest in `link/tests/security` (7), `link/tests/trace` (6), `link/examples/starter` (8), `link/drivers/mqtt` (5, a broker), `link/tests/services_cross` (4), `link/tests/vectors` (2), `link/tests/cpp` (2) and `link/tests/calls` (1). `user.bazelrc` gives nanopb, Mbed TLS and OpenSSL, so the tests that need those ran.
 
-At `6044875` the CMake suite had **one failure**, `firmware_headers_test`: the C++26 sweep of `tools/check_headers.sh` called `clang++` itself, without the include roots of link that the firmware headers need (`tpp/link/codes.h`, `tpp/link.hpp`). The first commit of the run fixes it (a member names those roots in `USES_INCLUDES` of its `checks.conf`); the row above is after that fix.
+At `6044875` the CMake suite had **one failure**, `firmware_headers_test`: the C++26 sweep of `link/bazel/checks/check_headers.sh` called `clang++` itself, without the include roots of link that the firmware headers need (`tpp/link/codes.h`, `tpp/link.hpp`). The first commit of the run fixes it (a member names those roots in `USES_INCLUDES` of its `checks.conf`); the row above is after that fix.
 
 Outside the two build systems, `cargo test` of `firmware/gateway/link-host` (the Rust binding of a host) **fails at `6044875`**: 13 tests (binding 2, calls 5, streams 6). Its mirror of the C ABI is one version behind (`ABI_VERSION` 0x10003 against the header's 0x10004, and `sizeof(struct tpp_link_config)` 160). No workflow runs it.
 

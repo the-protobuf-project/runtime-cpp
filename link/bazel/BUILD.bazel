@@ -9,6 +9,7 @@ package(default_visibility = ["//visibility:public"])
 exports_files([
     "cc.bzl",
     "language.bzl",
+    "tidy.bzl",
     "defs.bzl",
 ])
 

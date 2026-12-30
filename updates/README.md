@@ -15,7 +15,7 @@ A CRC in the journal is for torn writes and is no protection against an attacker
 | Folder | What it holds |
 | --- | --- |
 | `include/tpp/updates/` | The public C headers (below). Every header there is public. |
-| `src/` | The C sources of the core; none allocates (`tools/check_no_alloc.sh`). |
+| `src/` | The C sources of the core; none allocates (`link/bazel/checks/check_no_alloc.sh`). |
 | `service/` | The glue that serves the generated service on a Link over the core (`tpp_updates_attach`); needs nanopb. |
 | `host/` | The host (the updater's side) in C: the calls that wait for their answer; needs nanopb. |
 | `examples/` | A device and a host over UDP on 127.0.0.1 with the fake platform, a tool that signs a manifest with the public TEST key, and the test that runs them against each other (README.md there). |

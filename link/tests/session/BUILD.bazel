@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the receive pipeline, the handshake, the send scheduler and the timers of the Link core (spec.md sections 3.5, 4, 8)."""
 
-load("//link:options.bzl", "needs_features")
-load("//link/bazel:cc.bzl", "cc_library")
-load("//link/bazel:defs.bzl", "tpp_cc_test")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -13,10 +13,10 @@ cc_library(
     testonly = True,
     hdrs = ["rig.h"],
     deps = [
-        "//link",
-        "//link:frame",
-        "//link/tests/support:counters",
-        "//link/tests/support:features",
+        "//:frame",
+        "//:link",
+        "//tests/support:counters",
+        "//tests/support:features",
     ],
 )
 
@@ -28,9 +28,9 @@ cc_library(
         "jump_rig.h",
     ],
     deps = [
-        "//link",
-        "//link/tests/support:counters",
-        "//link/tests/support:features",
+        "//:link",
+        "//tests/support:counters",
+        "//tests/support:features",
     ],
 )
 
@@ -42,11 +42,11 @@ cc_library(
         deps = [
             ":jump_rig",
             ":rig",
-            "//link",
-            "//link:events",
-            "//link:io",
-            "//link:session",
-            "//link:state",
+            "//:events",
+            "//:io",
+            "//:link",
+            "//:session",
+            "//:state",
         ],
     )
     for name in [

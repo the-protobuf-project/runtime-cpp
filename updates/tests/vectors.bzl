@@ -30,5 +30,5 @@ def _ext(module_ctx):
 
 vectors = module_extension(
     implementation = _ext,
-    doc = "Makes @updates_vectors; use_extension(\"//updates/tests:vectors.bzl\", \"vectors\", dev_dependency = True).",
+    doc = "Makes @updates_vectors; use_extension(\"//tests:vectors.bzl\", \"vectors\", dev_dependency = True).",
 )

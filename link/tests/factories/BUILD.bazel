@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Two links made by the factories of udp, serial and memory (api.md section 1.4): one test body, three transports."""
 
-load("//link/bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -16,14 +16,14 @@ tpp_cc_test(
     ],
     tags = ["local"],
     deps = [
-        "//link",
-        "//link:cpp",
-        "//link:state",
-        "//link/drivers/memory:cpp",
-        "//link/drivers/serial:cpp",
-        "//link/drivers/udp:cpp",
-        "//link/tests/support",
-        "//link/tests/support:features",
+        "//:cpp",
+        "//:link",
+        "//:state",
+        "//drivers/memory:cpp",
+        "//drivers/serial:cpp",
+        "//drivers/udp:cpp",
+        "//tests/support",
+        "//tests/support:features",
     ],
 )
 
@@ -34,10 +34,10 @@ tpp_cc_test(
     srcs = ["udp_test.cc"],
     tags = ["local"],
     deps = [
-        "//link",
-        "//link:cpp",
-        "//link/drivers/udp:cpp",
-        "//link/tests/support",
+        "//:cpp",
+        "//:link",
+        "//drivers/udp:cpp",
+        "//tests/support",
     ],
 )
 
@@ -51,12 +51,12 @@ tpp_cc_test(
     ],
     tags = ["local"],
     deps = [
-        "//link",
-        "//link:cpp",
-        "//link/drivers/memory:cpp",
-        "//link/drivers/serial:cpp",
-        "//link/drivers/udp:cpp",
-        "//link/tests/support",
-        "//link/tests/support:features",
+        "//:cpp",
+        "//:link",
+        "//drivers/memory:cpp",
+        "//drivers/serial:cpp",
+        "//drivers/udp:cpp",
+        "//tests/support",
+        "//tests/support:features",
     ],
 )

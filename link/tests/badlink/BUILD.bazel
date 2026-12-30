@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """The seeded bad link."""
 
-load("//link:options.bzl", "needs_features")
-load("//link/bazel:cc.bzl", "cc_library")
-load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 tpp_c_library(
     name = "badlink",
@@ -21,11 +21,8 @@ tpp_c_library(
         "impl.h",
         "rng.h",
     ],
-    visibility = [
-        "//link:member",
-        "//updates:member",  # the update tests of runtime-cpp/updates run the host and the device over it
-    ],
-    deps = ["//link:headers"],
+    visibility = ["//visibility:public"],  # the update tests of tpp_runtime_cc.updates run the host and the device over it
+    deps = ["//:headers"],
 )
 
 # Fake inner transports and a fixture for the tests.
@@ -36,7 +33,7 @@ cc_library(
     visibility = ["//visibility:private"],
     deps = [
         ":badlink",
-        "//link/tests/support",
+        "//tests/support",
     ],
 )
 
@@ -74,10 +71,10 @@ tpp_cc_test(
     target_compatible_with = needs_features(["streaming"]),
     deps = [
         ":badlink",
-        "//link",
-        "//link:cpp",
-        "//link/drivers/conn:cpp",
-        "//link/drivers/memory",
-        "//link/tests/support:features",
+        "//:cpp",
+        "//:link",
+        "//drivers/conn:cpp",
+        "//drivers/memory",
+        "//tests/support:features",
     ],
 )

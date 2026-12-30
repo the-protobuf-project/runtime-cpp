@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-"""The benchmark of the Link core on a clean pair: throughput and latency. Build it with -c opt: bazel run -c opt //link/benches:bench"""
+"""The benchmark of the Link core on a clean pair: throughput and latency. Build it with -c opt: bazel run -c opt //benches:bench"""
 
-load("//link/bazel:cc.bzl", "cc_binary", "cc_library")
-load("//link/bazel:defs.bzl", "tpp_cc_test")
-load("//link/bazel:language.bzl", "CXX_OPTS", "CXX_STD", "C_STD", "WARNINGS")
+load("//bazel:cc.bzl", "cc_binary", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS", "CXX_STD", "C_STD", "WARNINGS")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -34,9 +34,9 @@ cc_library(
     ],
     cxxopts = CXX_OPTS,
     deps = [
-        "//link",
-        "//link/drivers/memory",
-        "//link/drivers/shared",
+        "//:link",
+        "//drivers/memory",
+        "//drivers/shared",
     ],
 )
 
@@ -47,7 +47,7 @@ cc_binary(
         "main.cc",
     ],
     cxxopts = CXX_OPTS,
-    visibility = ["//link:member"],
+    visibility = ["//:member"],
     deps = [":bench_lib"],
 )
 

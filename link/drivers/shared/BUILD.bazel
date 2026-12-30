@@ -3,22 +3,22 @@
 """The application-loop step."""
 
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
-load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # The pump of every driver, host or device. Needs the entry points of the core at link time; the library itself depends on the public headers only.
 tpp_c_library(
     name = "shared",
     srcs = ["pump.c"],
     hdrs = ["pump.h"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 # The hand-over queue of api.md section 7.1: many producers, one consumer, in caller memory, no OS. Two implementations behind one interface, chosen at
 # compile time from __GCC_ATOMIC_INT_LOCK_FREE (critical.h): lock-free C11 atomics where the CPU has lock-free 32-bit compare-and-swap, and, where it has not
 # (Cortex-M0 and M0+, rv32imc), a critical section that the platform supplies (tpp_link_critical_enter and _leave; link/platforms/ports.md says who).
-# It builds for every device config (bazel build --config=cortex_m0plus //link/drivers/shared:handover) and a program links the hook of its platform.
+# It builds for every device config (bazel build --config=cortex_m0plus //drivers/shared:handover) and a program links the hook of its platform.
 # The setting --//link/drivers/shared:lock=true forces the lock variant on a computer, for every target of this build, with the double of critical_host.h.
 bool_flag(
     name = "lock",
@@ -38,7 +38,7 @@ tpp_c_library(
         "word.h",
     ],
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 # The critical section of a computer, and the test double: a mutex that counts and checks every enter and leave (critical_host.h). Not for a device.
@@ -63,7 +63,7 @@ tpp_c_library(
     visibility = ["//visibility:public"],
     deps = [
         ":critical",
-        "//link:headers",
+        "//:headers",
     ] + select({
         ":lock_forced": [":critical_host"],
         "//conditions:default": [],
@@ -80,7 +80,7 @@ tpp_c_library(
     visibility = ["//visibility:public"],
     deps = [
         ":critical",
-        "//link:headers",
+        "//:headers",
     ],
 )
 
@@ -122,7 +122,7 @@ tpp_cc_library(
     name = "board_nonce",
     hdrs = ["board_nonce.hpp"],
     visibility = ["//visibility:public"],
-    deps = ["//link/platforms:current_board"],
+    deps = ["//platforms:current_board"],
 )
 
 # Runs the pump against a few fake entry points (no core), over the in-memory pair.
@@ -132,7 +132,7 @@ tpp_cc_test(
     srcs = ["pump_test.cc"],
     deps = [
         ":shared",
-        "//link/drivers/memory",
-        "//link/tests/support",
+        "//drivers/memory",
+        "//tests/support",
     ],
 )

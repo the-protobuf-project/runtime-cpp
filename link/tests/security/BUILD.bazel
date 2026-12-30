@@ -6,8 +6,8 @@ The provider needs an Mbed TLS folder (user.bazelrc: common --repo_env=TPP_MBEDT
 core need the core built with --//link:security=true and are skipped (incompatible) without it. docs/security.md section 9 is the test plan.
 """
 
-load("//link/bazel:cc.bzl", "cc_library")
-load("//link/bazel:defs.bzl", "tpp_c_library")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_c_library")
 load(":defs.bzl", "security_pair", "security_provider", "security_test", "security_vec")
 
 package(default_visibility = ["//visibility:private"])
@@ -29,9 +29,9 @@ tpp_c_library(
     srcs = ["counter_hook.c"],
     hdrs = ["counter_hook.h"],
     deps = [
-        "//link:headers",
-        "//link:security_core",
-        "//link:state",
+        "//:headers",
+        "//:security_core",
+        "//:state",
     ],
 )
 
@@ -52,7 +52,7 @@ security_test(
     data = ["@tpp_link//vectors:noise_json"],
     env = {"NOISE_VECTORS": "$(rootpath @tpp_link//vectors:noise_json)"},
     security = True,
-    deps = ["//link:security_core"],
+    deps = ["//:security_core"],
 )
 
 # The Noise object when something is wrong: wrong key, another prologue, every byte changed, zero points, a failing interface.
@@ -64,7 +64,7 @@ security_test(
         "noise_neg_test.cc",
     ],
     security = True,
-    deps = ["//link:security_core"],
+    deps = ["//:security_core"],
 )
 
 # The handshake of the core when something is wrong, and SEALED packets that are copied, reordered, changed or plain: two links on a wire that the test changes.

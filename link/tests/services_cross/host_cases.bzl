@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The reverse pairing of the cross test: a C host of the generated files of role=host, against the Kotlin device of runtime-kotlin (README.md)."""
 
-load("//link/bazel:cc.bzl", "cc_binary")
-load("//link/bazel:defs.bzl", "tpp_c_library")
-load("//link/bazel:language.bzl", "C_OPTS")
+load("//bazel:cc.bzl", "cc_binary")
+load("//bazel:defs.bzl", "tpp_c_library")
+load("//bazel:language.bzl", "C_OPTS")
 load(":cases.bzl", "mixed_case", "thermo_variant")
 
 def host_cases(name):
@@ -52,7 +52,7 @@ def host_cases(name):
         deps = [
             ":host_run",
             ":one_package_host_generated",
-            "//link/platforms:os",
+            "//platforms:os",
         ],
     )
 

@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
 """The host of the updates capability (include/tpp/updates/host.h): the generated host-side service, as calls that wait for their answer, and the update procedure above them. It needs the generated
-files (//updates/golden) and nanopb; without the nanopb folder everything here is skipped."""
+files (//golden) and nanopb; without the nanopb folder everything here is skipped."""
 
-load("//updates:updates.bzl", "tpp_updates_host")
-load("//updates/tests:defs.bzl", "updates_test")
+load("//:updates.bzl", "tpp_updates_host")
+load("//tests:defs.bzl", "updates_test")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 # The sources of the host, for tpp_updates_host (updates.bzl): an application builds them against the files of its own run.
 filegroup(
@@ -27,8 +27,8 @@ filegroup(
 # The host for an application with updates alone: the macro applied to the updates-only run.
 tpp_updates_host(
     name = "host",
-    generated = "//updates/golden:host_generated",
-    table = "//updates/golden:table",
+    generated = "//golden:host_generated",
+    table = "//golden:table",
     visibility = ["//visibility:public"],
 )
 
@@ -38,7 +38,7 @@ updates_test(
     size = "medium",
     srcs = [
         "host_test.c",
-        "//updates/tests:check.h",
+        "//tests:check.h",
     ],
-    deps = ["//updates/tests/rig"],
+    deps = ["//tests/rig"],
 )

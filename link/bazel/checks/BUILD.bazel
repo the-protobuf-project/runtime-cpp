@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The checks that the tests of every member run (each member's own tests name them): its headers compile alone, its archives allocate nothing."""
+
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "check_headers.sh",
+    "check_no_alloc_test.sh",
+])
+
+# Fails when an archive references an allocator (malloc, new, ...): the tests of each member give it the archives of its libraries.
+sh_binary(
+    name = "check_no_alloc",
+    srcs = ["check_no_alloc.sh"],
+)

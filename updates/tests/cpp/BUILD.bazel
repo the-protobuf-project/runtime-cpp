@@ -2,17 +2,17 @@
 # SPDX-License-Identifier: Apache-2.0
 """The C++ face of the updates capability against the C core."""
 
-load("//updates/tests:defs.bzl", "updates_cc_test")
+load("//tests:defs.bzl", "updates_cc_test")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 # Scenarios 1, 6, 9 and 11 through tpp::updates::Updates and through the C updater, with a recorder of the calls to the platform: the same end, the same sequence of calls.
 updates_cc_test(
     name = "face_test",
     srcs = ["face_test.cc"],
     deps = [
-        "//updates:cpp",
-        "//updates/tests/rec",
-        "//updates/tests/scen",
+        "//:cpp",
+        "//tests/rec",
+        "//tests/scen",
     ],
 )

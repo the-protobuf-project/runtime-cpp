@@ -3,14 +3,14 @@
 """The starter device in C++ and its tests: the Thermometer of examples/starter as a program for a computer (and, in esp32s3/, a firmware for the ESP32-S3)."""
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link:options.bzl", "needs_features")
-load("//link/bazel:cc.bzl", "cc_binary")
-load("//link/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
-load("//link/bazel:language.bzl", "CXX_OPTS")
-load("//link/examples/starter:bounds.bzl", "bounds_tests")
-load("//link/examples/starter:cross_go.bzl", "cross_go_test")
-load("//link/examples/starter:cross_kotlin.bzl", "cross_kotlin_test")
-load("//link/examples/starter:cross_rust.bzl", "cross_rust_test")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_binary")
+load("//bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
+load("//examples/starter:bounds.bzl", "bounds_tests")
+load("//examples/starter:cross_go.bzl", "cross_go_test")
+load("//examples/starter:cross_kotlin.bzl", "cross_kotlin_test")
+load("//examples/starter:cross_rust.bzl", "cross_rust_test")
 load(":golden.bzl", "golden_headers")
 
 package(default_visibility = ["//visibility:private"])
@@ -41,9 +41,9 @@ tpp_cc_library(
         "device_gen",
     ],
     deps = [
-        "//link:cpp",
-        "//link/adapters/nanopb:adapter_cpp",
-        "//link/examples/starter:payloads",
+        "//:cpp",
+        "//adapters/nanopb:adapter_cpp",
+        "//examples/starter:payloads",
     ],
 )
 
@@ -69,9 +69,9 @@ tpp_cc_library(
     target_compatible_with = needs_features(["streaming"]),
     deps = [
         ":payload",
-        "//link",
-        "//link:cpp",
-        "//link/drivers/conn:cpp",
+        "//:cpp",
+        "//:link",
+        "//drivers/conn:cpp",
     ],
 )
 
@@ -91,8 +91,8 @@ cc_binary(
         ":device",
         ":ramp",
         ":report",
-        "//link/drivers/udp:cpp",
-        "//link/platforms:os",
+        "//drivers/udp:cpp",
+        "//platforms:os",
     ],
 )
 
@@ -110,14 +110,14 @@ sh_test(
 sh_test(
     name = "computer_test",
     size = "medium",
-    srcs = ["//link/examples/starter:run_computer_test.sh"],
+    srcs = ["//examples/starter:run_computer_test.sh"],
     args = [
         "$(rootpath :starter_device_cpp)",
-        "$(rootpath //link/examples/starter:starter_host_test)",
+        "$(rootpath //examples/starter:starter_host_test)",
     ],
     data = [
         ":starter_device_cpp",
-        "//link/examples/starter:starter_host_test",
+        "//examples/starter:starter_host_test",
     ],
     tags = ["local"],
     target_compatible_with = needs_features(["streaming"]),
@@ -143,7 +143,7 @@ cross_go_test(
 
 cross_go_test(
     name = "cross_go_c_test",
-    device = "//link/examples/starter:starter_device",
+    device = "//examples/starter:starter_device",
 )
 
 # The same devices against the Rust host (runtime-rs, the example starter_host); see ../cross_rust.bzl for the binary.
@@ -154,7 +154,7 @@ cross_rust_test(
 
 cross_rust_test(
     name = "cross_rust_c_test",
-    device = "//link/examples/starter:starter_device",
+    device = "//examples/starter:starter_device",
 )
 
 # The limits of the contract on both devices: just below, at and just above each, the answer to the nanosecond, a refusal that changes nothing.
@@ -169,8 +169,8 @@ tpp_cc_test(
     target_compatible_with = needs_features(["streaming"]),
     deps = [
         ":device",
-        "//link/drivers/memory:cpp",
-        "//link/examples/starter:c_rig",
+        "//drivers/memory:cpp",
+        "//examples/starter:c_rig",
     ],
 )
 
@@ -186,7 +186,7 @@ tpp_cc_test(
     target_compatible_with = needs_features(["streaming"]),
     deps = [
         ":device",
-        "//link/drivers/memory:cpp",
-        "//link/examples/starter:c_rig",
+        "//drivers/memory:cpp",
+        "//examples/starter:c_rig",
     ],
 )

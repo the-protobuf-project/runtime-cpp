@@ -4,12 +4,12 @@
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link/bazel:cc.bzl", "cc_binary", "cc_library")
-load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
-load("//link/bazel:language.bzl", "CXX_OPTS")
-load("//link/bazel/external:external.bzl", "external_compat", "external_env", "external_toolchains")
+load("//bazel:cc.bzl", "cc_binary", "cc_library")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
+load("//bazel/external:external.bzl", "external_compat", "external_env", "external_toolchains")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # The rules: the topic name, the parse of a topic name, the unit size and the in-flight limit; pure, no allocation, no port.
 tpp_c_library(
@@ -17,7 +17,7 @@ tpp_c_library(
     srcs = ["src/rules.c"],
     hdrs = ["src/rules.h"],
     visibility = ["//visibility:public"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 # The driver: the connection to the broker over a client port, the hand-over ring, the device end and the host end, as tpp_link_conn (the build links a client of the port).
@@ -36,10 +36,10 @@ tpp_c_library(
     visibility = ["//visibility:public"],
     deps = [
         ":rules",
-        "//link:headers",
-        "//link/drivers/conn",
-        "//link/platforms:current_board",
-        "//link/platforms/stacks/mqtt",
+        "//:headers",
+        "//drivers/conn",
+        "//platforms:current_board",
+        "//platforms/stacks/mqtt",
     ],
 )
 
@@ -51,7 +51,7 @@ cc_binary(
     cxxopts = CXX_OPTS,
     deps = [
         ":rules",
-        "//link:headers",
+        "//:headers",
     ],
 )
 
@@ -77,20 +77,20 @@ cc_library(
     cxxopts = CXX_OPTS,
     deps = [
         ":mqtt",
-        "//link",
+        "//:link",
         "@googletest//:gtest",
     ],
 )
 
-# mqtt.hpp for the C++ layer: mqtt::Connect, mqtt::Use, mqtt::Start and mqtt::Link over a Storage (header-only C++20; link //link too).
+# mqtt.hpp for the C++ layer: mqtt::Connect, mqtt::Use, mqtt::Start and mqtt::Link over a Storage (header-only C++20; link //:link too).
 tpp_cc_library(
     name = "cpp",
     hdrs = ["mqtt.hpp"],
     visibility = ["//visibility:public"],
     deps = [
         ":mqtt",
-        "//link/drivers/conn:cpp",
-        "//link/drivers/shared:board_nonce",
+        "//drivers/conn:cpp",
+        "//drivers/shared:board_nonce",
     ],
 )
 
@@ -100,7 +100,7 @@ tpp_cc_test(
     deps = [
         ":cpp",
         ":fake_rig",
-        "//link:cpp",
+        "//:cpp",
     ],
 )
 
@@ -112,7 +112,7 @@ tpp_cc_test(
         deps = [
             ":cpp",
             ":fake_rig",
-            "//link:cpp",
+            "//:cpp",
         ],
     )
     for name in [
@@ -138,12 +138,12 @@ cc_library(
     cxxopts = CXX_OPTS,
     deps = [
         ":fake_rig",
-        "//link/platforms:os",
-        "//link/platforms/stacks/mqtt/client",
+        "//platforms:os",
+        "//platforms/stacks/mqtt/client",
     ],
 )
 
-# The tests against a real broker on 127.0.0.1 (the program of the flag //link/bazel/external:mqtt_broker, given to the test as TPP_MQTT_BROKER: docs/mqtt.md section 6). While the flag is empty Bazel skips them. The tag "external" keeps
+# The tests against a real broker on 127.0.0.1 (the program of the flag //bazel/external:mqtt_broker, given to the test as TPP_MQTT_BROKER: docs/mqtt.md section 6). While the flag is empty Bazel skips them. The tag "external" keeps
 # the environment out of Bazel's cache; "local" keeps them out of sandboxes that hide the loopback interface.
 [
     tpp_cc_test(
@@ -183,8 +183,8 @@ tpp_cc_test(
     target_compatible_with = external_compat(["mqtt_broker"]),
     toolchains = external_toolchains(["mqtt_broker"]),
     deps = [":rig"] + (select({
-        "//link:security_off": [],
-        "//conditions:default": ["//link/tests/security:provider"],
+        "//:security_off": [],
+        "//conditions:default": ["//tests/security:provider"],
     }) if AVAILABLE else []),
 )
 

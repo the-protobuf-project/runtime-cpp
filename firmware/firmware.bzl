@@ -7,8 +7,8 @@ folder include/ (tpp/hw.h) and the C++ API of Link; tools/check_layers.sh fails 
 """
 
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
-load("//link/bazel:cc.bzl", "cc_library", "cc_test")
-load("//link/bazel:language.bzl", "CXX_OPTS", "C_OPTS")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library", "cc_test")
+load("@tpp_runtime_cc.link//bazel:language.bzl", "CXX_OPTS", "C_OPTS")
 
 # The modules, from the bottom, as modules.cmake lists them; a module's library depends on every module before it.
 MODULES = ["common", "parts", "health", "pins", "store", "core", "claim", "settings", "effects", "transport", "app"]
@@ -26,8 +26,8 @@ def tpp_fw_module(name):
         srcs = native.glob(["src/*.cpp", "src/*.hpp", "src/*.h"], allow_empty = True),
         includes = ["include"],
         cxxopts = CXX_OPTS,
-        visibility = ["//firmware:__subpackages__"],
-        deps = ["//firmware/" + m for m in below] + ["//firmware:hw_api", "//firmware:link_deps"],
+        visibility = ["//:__subpackages__"],
+        deps = ["//" + m for m in below] + ["//:hw_api", "//:link_deps"],
     )
 
 def tpp_fw_tests(names, extra = {}, deps = [], **kwargs):
@@ -45,7 +45,7 @@ def tpp_fw_tests(names, extra = {}, deps = [], **kwargs):
             srcs = [t + ".cpp"] + extra.get(t, []) + native.glob(["*.hpp", "*.h"], allow_empty = True),
             conlyopts = C_OPTS,
             cxxopts = CXX_OPTS,
-            deps = ["//firmware/testing:support"] + deps,
+            deps = ["//testing:support"] + deps,
             **kwargs,
         )
 
@@ -54,7 +54,19 @@ def _headers_of_impl(ctx):
     return [DefaultInfo(files = depset(transitive = headers), runfiles = ctx.runfiles(transitive_files = depset(transitive = headers)))]
 
 headers_of = rule(
-    doc = "Every header that the libraries in deps reach, as files: the data of a check that compiles headers on their own (tools/check_headers.sh).",
+    doc = "Every header that the libraries in deps reach, as files: the data of a check that compiles headers on their own (link/bazel/checks/check_headers.sh).",
     implementation = _headers_of_impl,
     attrs = {"deps": attr.label_list(providers = [CcInfo], doc = "The libraries whose headers, and those of all they depend on, are given.")},
 )
+
+def repo_includes(here, link):
+    """-I flags for folders of this module and of link, from the execution root, where a module that is not the main one is under external/.
+
+    Args:
+        here: folders of this module
+        link: folders of tpp_runtime_cc.link
+    Returns:
+        the flags, here's first
+    """
+    roots = [(Label("//:BUILD.bazel").workspace_root, d) for d in here] + [(Label("@tpp_runtime_cc.link//:BUILD.bazel").workspace_root, d) for d in link]
+    return ["-I" + "/".join([p for p in [root, d] if p]) for root, d in roots]

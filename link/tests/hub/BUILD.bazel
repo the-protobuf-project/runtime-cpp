@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the hub that lets several generated services share one link (tpp/link_hub.h, generator.md section 12.13): attach, fill, routing, events, poll, and two real links."""
 
-load("//link/bazel:cc.bzl", "cc_library")
-load("//link/bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -16,7 +16,7 @@ cc_library(
         "wire_rig.h",
     ],
     deps = [
-        "//link/hub",
+        "//hub",
         "@googletest//:gtest",
     ],
 )
@@ -27,7 +27,7 @@ cc_library(
         srcs = [name + ".cc"],
         deps = [
             ":rig",
-            "//link/hub",
+            "//hub",
         ],
     )
     for name in [
@@ -44,12 +44,12 @@ tpp_cc_test(
     srcs = ["wire_test.cc"],
     deps = [
         ":rig",
-        "//link",
-        "//link:state",
-        "//link/drivers/memory",
-        "//link/hub",
-        "//link/tests/support:api",
-        "//link/tests/support:counters",
-        "//link/tests/support:features",
+        "//:link",
+        "//:state",
+        "//drivers/memory",
+        "//hub",
+        "//tests/support:api",
+        "//tests/support:counters",
+        "//tests/support:features",
     ],
 )

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it."""
 
-load("//link/bazel:cc.bzl", "cc_library")
-load("//link/bazel:language.bzl", "CXX_OPTS")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library")
+load("@tpp_runtime_cc.link//bazel:language.bzl", "CXX_OPTS")
 
 cc_library(
     name = "sim",
@@ -14,6 +14,6 @@ cc_library(
     hdrs = glob(["include/**/*.hpp"]),
     cxxopts = CXX_OPTS,
     includes = ["include"],
-    visibility = ["//firmware:member"],
-    deps = ["//firmware:hw_api"],
+    visibility = ["//:member"],
+    deps = ["//:hw_api"],
 )

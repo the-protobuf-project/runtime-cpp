@@ -45,7 +45,7 @@ jobs:
       - name: Public headers alone as C++26 (clang++ -std=c++2c and g++-14 -std=gnu++26, the standard of ESP-IDF 6.1)
         run: |
           # firmware's headers include link's: its checks.conf names those include roots (USES_INCLUDES)
-          for member in link updates firmware; do TPP_GXX=g++-14 tools/check_headers.sh "$member"; done
+          for member in link updates firmware; do TPP_GXX=g++-14 link/bazel/checks/check_headers.sh "$member"; done
       - name: Members and folders agree
         run: tools/check_members.sh
       - name: No include points up (link < updates < firmware, and the firmware modules in order)

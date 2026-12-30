@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Headers shared by the tests: the host transport helpers (support), the API test helpers (api) and the counter and feature macros."""
 
-load("//link/bazel:cc.bzl", "cc_library")
+load("//bazel:cc.bzl", "cc_library")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 # Helpers shared by the host transport tests (host.h).
 cc_library(
@@ -18,7 +18,7 @@ cc_library(
     name = "api",
     testonly = True,
     hdrs = ["support.h"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 # EXPECT_COUNT, for the rigs: a counter assertion that is skipped when the counters are built out.
@@ -27,7 +27,7 @@ cc_library(
     testonly = True,
     hdrs = ["counters.h"],
     deps = [
-        "//link:headers",
+        "//:headers",
         "@googletest//:gtest",
     ],
 )
@@ -38,7 +38,7 @@ cc_library(
     testonly = True,
     hdrs = ["features.h"],
     deps = [
-        "//link:headers",
+        "//:headers",
         "@googletest//:gtest",
     ],
 )

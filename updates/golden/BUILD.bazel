@@ -2,12 +2,12 @@
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link:options.bzl", "needs_features")
-load("//link/bazel:cc.bzl", "cc_library")
-load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("@tpp_runtime_cc.link//:options.bzl", "needs_features")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library")
+load("//:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
 load(":gen.bzl", "golden_copies")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 exports_files(glob(["**/*.golden"]))
 
@@ -70,7 +70,7 @@ cc_library(
     copts = MACHINE_OPTS,
     includes = ["nanopb_gen"],
     target_compatible_with = [] if AVAILABLE else ["@platforms//:incompatible"],
-    deps = ["//link/adapters/nanopb:nanopb"] if AVAILABLE else [],
+    deps = ["@tpp_runtime_cc.link//adapters/nanopb:nanopb"] if AVAILABLE else [],
 )
 
 # The table unit of the whole link: the same for both roles.
@@ -81,7 +81,7 @@ cc_library(
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
     includes = ["table_gen"],
-    deps = ["//link:typed"],
+    deps = ["@tpp_runtime_cc.link//:typed"],
 )
 
 # The codecs of the eighteen messages over nanopb, in one header that the glue and the host include once after the generated header of their role.
@@ -90,7 +90,7 @@ cc_library(
     hdrs = ["codecs.inc"],
     includes = ["."],
     visibility = ["//visibility:public"],
-    deps = ["//link/adapters/nanopb:adapter"],
+    deps = ["@tpp_runtime_cc.link//adapters/nanopb:adapter"],
 )
 
 # The generated service of the device role, as the plugin wrote it. The streaming option must be on: UploadImage and ReplayUpdateAttempts stream.
@@ -105,8 +105,8 @@ cc_library(
     deps = [
         ":payloads",
         ":table",
-        "//link:typed",
-        "//link/hub",
+        "@tpp_runtime_cc.link//:typed",
+        "@tpp_runtime_cc.link//hub",
     ],
 )
 
@@ -127,8 +127,8 @@ cc_library(
     deps = [
         ":payloads",
         ":table",
-        "//link:typed",
-        "//link/hub",
+        "@tpp_runtime_cc.link//:typed",
+        "@tpp_runtime_cc.link//hub",
     ],
 )
 
@@ -137,7 +137,7 @@ cc_library(
     sh_test(
         name = case + "_golden_test",
         size = "small",
-        srcs = ["//updates:golden_test.sh"],
+        srcs = ["//:golden_test.sh"],
         args = [case] + ["$(rootpath %s/%s.golden)" % (case, f) for f in files],
         data = ["%s/%s.golden" % (case, f) for f in files],
         tags = ["external"],

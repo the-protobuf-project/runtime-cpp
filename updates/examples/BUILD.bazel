@@ -4,10 +4,10 @@
 
 load("@openssl//:defs.bzl", OPENSSL = "AVAILABLE")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link/bazel:cc.bzl", "cc_binary", "cc_library")
-load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_binary", "cc_library")
+load("//:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 # Without an OpenSSL folder the test provider has no code (updates/tests), so the programs that call it cannot link: they are incompatible, and Bazel skips them and their test.
 _OK = OPENSSL
@@ -20,7 +20,7 @@ cc_library(
     hdrs = ["plat.h"],
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
-    deps = ["//updates/tests:fake_dev"],
+    deps = ["//tests:fake_dev"],
 )
 
 cc_binary(
@@ -31,9 +31,9 @@ cc_binary(
     copts = MACHINE_OPTS,
     target_compatible_with = [] if _OK else ["@platforms//:incompatible"],
     deps = [
-        "//updates",
-        "//updates/tests:fake_dev",
-        "//updates/tests:openssl_crypto",
+        "//:updates",
+        "//tests:fake_dev",
+        "//tests:openssl_crypto",
     ],
 )
 
@@ -46,13 +46,13 @@ cc_binary(
     target_compatible_with = [] if _OK else ["@platforms//:incompatible"],
     deps = [
         ":plat",
-        "//link",
-        "//link/drivers/udp",
-        "//link/platforms:os",
-        "//updates",
-        "//updates/golden:table",
-        "//updates/service",
-        "//updates/tests:openssl_crypto",
+        "//:updates",
+        "//golden:table",
+        "//service",
+        "//tests:openssl_crypto",
+        "@tpp_runtime_cc.link//:link",
+        "@tpp_runtime_cc.link//drivers/udp",
+        "@tpp_runtime_cc.link//platforms:os",
     ],
 )
 
@@ -63,12 +63,12 @@ cc_binary(
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
     deps = [
-        "//link",
-        "//link/drivers/udp",
-        "//link/platforms:os",
-        "//updates",
-        "//updates/golden:table",
-        "//updates/host",
+        "//:updates",
+        "//golden:table",
+        "//host",
+        "@tpp_runtime_cc.link//:link",
+        "@tpp_runtime_cc.link//drivers/udp",
+        "@tpp_runtime_cc.link//platforms:os",
     ],
 )
 

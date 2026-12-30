@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The tests of the parts module of firmware, as tests/CMakeLists.txt lists them."""
 
-load("//firmware:firmware.bzl", "tpp_fw_tests")
+load("//:firmware.bzl", "tpp_fw_tests")
 
 tpp_fw_tests(
     names = [
@@ -15,5 +15,5 @@ tpp_fw_tests(
         "wiring_test",
         "pwm_range_test",
     ],
-    deps = ["//firmware/hw/esp-idf:math"],
+    deps = ["//hw/esp-idf:math"],
 )

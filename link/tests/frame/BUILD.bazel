@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the frame layer: CRC-32 and COBS (spec.md sections 4.3 and 4.4)."""
 
-load("//link:options.bzl", "needs_features")
-load("//link/bazel:cc.bzl", "cc_library")
-load("//link/bazel:defs.bzl", "tpp_cc_test")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -13,7 +13,7 @@ cc_library(
     name = "hex",
     testonly = True,
     hdrs = ["hex.h"],
-    visibility = ["//link/tests/packet:__pkg__"],
+    visibility = ["//tests/packet:__pkg__"],
 )
 
 tpp_cc_test(
@@ -21,7 +21,7 @@ tpp_cc_test(
     srcs = ["crc32_test.cc"],
     deps = [
         ":hex",
-        "//link:frame",
+        "//:frame",
     ],
 )
 
@@ -31,7 +31,7 @@ tpp_cc_test(
     target_compatible_with = needs_features(["stream"]),
     deps = [
         ":hex",
-        "//link:frame",
+        "//:frame",
     ],
 )
 
@@ -41,7 +41,7 @@ tpp_cc_test(
     target_compatible_with = needs_features(["stream"]),
     deps = [
         ":hex",
-        "//link:frame",
+        "//:frame",
     ],
 )
 
@@ -51,6 +51,6 @@ tpp_cc_test(
     target_compatible_with = needs_features(["stream"]),
     deps = [
         ":hex",
-        "//link:frame",
+        "//:frame",
     ],
 )

@@ -7,7 +7,7 @@ They need the host test provider (Mbed TLS folder, TPP_MBEDTLS_DIR in user.bazel
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link:options.bzl", "needs_features")
+load("//:options.bzl", "needs_features")
 
 def _sec_test(name, a, b, options, expect = "pass", **kwargs):
     """One run of the orchestrator with the C peers protected as a and b say (scripts/run_sec.sh).

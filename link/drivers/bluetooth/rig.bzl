@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The fake stack and the rig of the Bluetooth tests, made for one build of the binding."""
 
-load("//link/bazel:defs.bzl", "tpp_cc_library")
+load("//bazel:defs.bzl", "tpp_cc_library")
 
 def tpp_bt_rig(suffix):
     """The fake stack (a port that a test drives as a central would, posting from a task of its own) and the rig that the tests share, for the binding ":bluetooth" + suffix.
@@ -19,7 +19,7 @@ def tpp_bt_rig(suffix):
         ],
         hdrs = ["test/fake.h"],
         linkopts = ["-pthread"],
-        visibility = ["//firmware:member", "//link:member"],  # firmware's runner runs over it too (firmware/core/tests)
+        visibility = ["//visibility:public"],  # testonly: firmware's runner runs over it too (tpp_runtime_cc.firmware, core/tests)
         deps = [":bluetooth" + suffix],
     )
     tpp_cc_library(
@@ -30,16 +30,16 @@ def tpp_bt_rig(suffix):
             "test/duo.h",
             "test/rig.h",
         ],
-        visibility = ["//firmware:member", "//link:member"],  # firmware/core/tests runs the runner over it
+        visibility = ["//visibility:public"],  # testonly: tpp_runtime_cc.firmware's core/tests run the runner over it
         deps = [
             ":fake" + suffix,
-            "//link",
-            "//link/drivers/conn",
-            "//link/drivers/conn:wake_cases",
-            "//link/platforms:current_board",
-            "//link/platforms:os",
-            "//link/tests/support",
-            "//link/tests/support:api",
+            "//:link",
+            "//drivers/conn",
+            "//drivers/conn:wake_cases",
+            "//platforms:current_board",
+            "//platforms:os",
+            "//tests/support",
+            "//tests/support:api",
             "@googletest//:gtest",
         ],
     )

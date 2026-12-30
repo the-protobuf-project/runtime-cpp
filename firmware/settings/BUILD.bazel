@@ -2,6 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The settings module of firmware: the settings of a product, the write budget of the flash, the remembered and kept values."""
 
-load("//firmware:firmware.bzl", "tpp_fw_module")
+load("//:firmware.bzl", "tpp_fw_module")
 
 tpp_fw_module(name = "settings")

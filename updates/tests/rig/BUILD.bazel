@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The rig of the host and device tests: both ends of the updates service over a wire in memory with faults."""
 
-load("//updates/tests:defs.bzl", "updates_library")
+load("//tests:defs.bzl", "updates_library")
 
-package(default_visibility = ["//updates:member"])
+package(default_visibility = ["//:member"])
 
 updates_library(
     name = "rig",
@@ -14,12 +14,12 @@ updates_library(
     ],
     hdrs = ["rig.h"],
     deps = [
-        "//link",
-        "//link/drivers/memory",
-        "//link/tests/badlink",
-        "//updates/golden:table",
-        "//updates/host",
-        "//updates/service",
-        "//updates/tests/scen",
+        "//golden:table",
+        "//host",
+        "//service",
+        "//tests/scen",
+        "@tpp_runtime_cc.link//:link",
+        "@tpp_runtime_cc.link//drivers/memory",
+        "@tpp_runtime_cc.link//tests/badlink",
     ],
 )

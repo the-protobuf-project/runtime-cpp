@@ -2,15 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """The updates capability (firmware updates above Link), device side in C: the public headers, the core and the fakes of its tests. See README.md and docs/updates.md.
 
-bazelisk test //updates/...       every test of the member; the ones that need OpenSSL 3 say SKIPPED without TPP_OPENSSL_DIR (user.bazelrc).
+bazelisk test //...       every test of the member; the ones that need OpenSSL 3 say SKIPPED without TPP_OPENSSL_DIR (user.bazelrc).
 """
 
-load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
+load("@tpp_runtime_cc.link//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 
 # Every package of this member; the default visibility of its targets.
 package_group(
     name = "member",
-    packages = ["//updates/..."],
+    packages = ["//..."],
 )
 
 package(default_visibility = [":member"])
@@ -21,7 +21,7 @@ exports_files([
     "golden_test.sh",
 ])
 
-# The core: every .c of src/ (none allocates: tools/check_no_alloc.sh).
+# The core: every .c of src/ (none allocates: link/bazel/checks/check_no_alloc.sh).
 tpp_c_library(
     name = "updates",
     srcs = glob(
@@ -43,7 +43,7 @@ tpp_c_library(
     visibility = ["//visibility:public"],
 )
 
-# The C++ face (include "tpp/updates/cpp/updates.hpp"): header-only, over the C core; link //updates for the core. No exceptions, no RTTI.
+# The C++ face (include "tpp/updates/cpp/updates.hpp"): header-only, over the C core; link //:updates for the core. No exceptions, no RTTI.
 tpp_cc_library(
     name = "cpp",
     hdrs = glob(["include/tpp/updates/cpp/*.hpp"]),

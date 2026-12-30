@@ -4,8 +4,8 @@
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link/bazel:cc.bzl", "cc_library")
-load("//link/bazel:language.bzl", "C_STD")
+load("//bazel:cc.bzl", "cc_library")
+load("//bazel:language.bzl", "C_STD")
 load(":golden.bzl", "golden_copies")
 
 # The files that nanopb's generator writes for thermo.proto and for google/protobuf/duration.proto, as copies golden/starter_nanopb/PATH.golden (the file of the same name
@@ -20,7 +20,7 @@ _OPTIONS = "acme/thermo/v1/thermo.options"
 
 SKIP_MESSAGE = """starter: nanopb SKIPPED, no nanopb folder was given. The two starter devices and the C host use nanopb (zlib licence, source https://github.com/nanopb/nanopb, \
 0.4.9.3 tested) and it is never downloaded: set the folder in user.bazelrc with common --repo_env=TPP_NANOPB_DIR=/path/to/nanopb (see link/examples/starter/README.md). \
-Not run without it: //link/examples/starter:computer_test, :cross_test, //link/examples/starter/cpp:computer_test, :cross_test, :codec_test and :replay_stall_test, \
+Not run without it: //examples/starter:computer_test, :cross_test, //examples/starter/cpp:computer_test, :cross_test, :codec_test and :replay_stall_test, \
 and the programs, the host and the libraries under them. Still run: the golden tests of the generated service files and :nanopb_golden_test."""
 
 def starter_nanopb(name):
@@ -39,7 +39,7 @@ def starter_nanopb(name):
             hdrs = [":" + name + "_hdrs"],
             conlyopts = ["-std=" + C_STD],
             includes = [name],
-            deps = ["//link/adapters/nanopb:nanopb"],
+            deps = ["//adapters/nanopb:nanopb"],
         )
     else:
         print(SKIP_MESSAGE)  # buildifier: disable=print

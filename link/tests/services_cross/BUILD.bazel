@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The mixed-language test of generated services: a C device and a Kotlin host, both from the generated files of one case, over UDP on 127.0.0.1."""
 
-load("//link/bazel:cc.bzl", "cc_binary")
-load("//link/bazel:defs.bzl", "tpp_c_library")
-load("//link/bazel:language.bzl", "C_OPTS")
+load("//bazel:cc.bzl", "cc_binary")
+load("//bazel:defs.bzl", "tpp_c_library")
+load("//bazel:language.bzl", "C_OPTS")
 load(":cases.bzl", "mixed_case", "thermo_variant")
 load(":host_cases.bzl", "host_cases")
 
@@ -19,7 +19,7 @@ tpp_c_library(
         "src/pb.h",
     ],
     includes = ["src"],
-    deps = ["//link:headers"],
+    deps = ["//:headers"],
 )
 
 # The loop of the device, the same for every case.
@@ -29,10 +29,10 @@ tpp_c_library(
     hdrs = ["src/device_run.h"],
     includes = ["src"],
     deps = [
-        "//link",
-        "//link/drivers/udp",
-        "//link/hub",
-        "//link/platforms:os",
+        "//:link",
+        "//drivers/udp",
+        "//hub",
+        "//platforms:os",
     ],
 )
 
@@ -43,10 +43,10 @@ tpp_c_library(
     hdrs = ["src/host_run.h"],
     includes = ["src"],
     deps = [
-        "//link",
-        "//link/drivers/udp",
-        "//link/hub",
-        "//link/platforms:os",
+        "//:link",
+        "//drivers/udp",
+        "//hub",
+        "//platforms:os",
     ],
 )
 
@@ -86,7 +86,7 @@ tpp_c_library(
     includes = ["src"],
     deps = [
         ":one_package_generated",
-        "//link/platforms:os",
+        "//platforms:os",
     ],
 )
 

@@ -4,21 +4,21 @@
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//link/bazel:cc.bzl", "cc_library", "cc_test")
-load("//link/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
-load("//link/bazel:language.bzl", "CXX_STD", "C_OPTS", "C_STD", "WARNINGS", "WERROR_OPTS")
+load("//bazel:cc.bzl", "cc_library", "cc_test")
+load("//bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_STD", "C_OPTS", "C_STD", "WARNINGS", "WERROR_OPTS")
 
 SKIP_MESSAGE = """nanopb adapter: SKIPPED, no nanopb folder was given. The adapter needs nanopb (zlib licence, source https://github.com/nanopb/nanopb, 0.4.9.3 tested) and \
 never downloads it: set the folder in user.bazelrc with common --repo_env=TPP_NANOPB_DIR=/path/to/nanopb (see link/adapters/nanopb/README.md)."""
 
 # The machine flags of the embedded platforms, as link/bazel/defs.bzl has them (private there).
 _MACHINE_OPTS = select({
-    "//link/bazel/platforms:is_cortex_m4": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
-    "//link/bazel/platforms:is_cortex_m4f": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=hard", "-mfpu=fpv4-sp-d16"],
-    "//link/bazel/platforms:is_cortex_m0plus": ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
-    "//link/bazel/platforms:is_cortex_m33": ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
-    "//link/bazel/platforms:is_rv32imc": ["-march=rv32imc", "-mabi=ilp32"],
-    "//link/bazel/platforms:is_rv32imac": ["-march=rv32imac", "-mabi=ilp32"],
+    Label("//bazel/platforms:is_cortex_m4"): ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_cortex_m4f"): ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=hard", "-mfpu=fpv4-sp-d16"],
+    Label("//bazel/platforms:is_cortex_m0plus"): ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_cortex_m33"): ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
+    Label("//bazel/platforms:is_rv32imc"): ["-march=rv32imc", "-mabi=ilp32"],
+    Label("//bazel/platforms:is_rv32imac"): ["-march=rv32imac", "-mabi=ilp32"],
     "//conditions:default": [],
 })
 
@@ -94,13 +94,13 @@ def nanopb_adapter(name):
         opts = _OWN_OPTS,
         hdrs = ["include/tpp/link/nanopb.h"],
         includes = ["include"],
-        deps = [":nanopb", "//link:typed"],
+        deps = [":nanopb", "//:typed"],
     )
     tpp_cc_library(
         name = "adapter_cpp",
         hdrs = ["include/tpp/link/nanopb.hpp"],
         includes = ["include"],
-        deps = [":adapter", "//link:cpp"],
+        deps = [":adapter", "//:cpp"],
     )
     native.filegroup(name = name, srcs = [":nanopb", ":adapter", ":adapter_cpp"])
     _c_library(
@@ -142,8 +142,8 @@ def nanopb_adapter(name):
         args = [
             "$(rootpath @nanopb//:pb.h)",
             "$(rootpath include/tpp/link/nanopb.h)",
-            "$(rootpath //link:include/tpp/link.h)",
-            "$(rootpath //link:include/tpp/link/cpp/codec.hpp)",
+            "$(rootpath //:include/tpp/link.h)",
+            "$(rootpath //:include/tpp/link/cpp/codec.hpp)",
             "$(rootpath gen_bare/adapter_test.pb.h)",
             "$(rootpath gen_small/adapter_test.pb.h)",
             "$(rootpath gen/adapter_test.pb.h)",
@@ -155,10 +155,10 @@ def nanopb_adapter(name):
             "@nanopb//:pb_decode.h",
             "include/tpp/link/nanopb.h",
             "include/tpp/link/nanopb.hpp",
-            "//link:public_headers",
-            "//link:include/tpp/link.h",
-            "//link:include/tpp/link/cpp/codec.hpp",
-            "//link:include/tpp/link/cpp/status.hpp",
+            "//:public_headers",
+            "//:include/tpp/link.h",
+            "//:include/tpp/link/cpp/codec.hpp",
+            "//:include/tpp/link/cpp/status.hpp",
             "gen_bare/adapter_test.pb.h",
             "gen_small/adapter_test.pb.h",
             "gen/adapter_test.pb.h",

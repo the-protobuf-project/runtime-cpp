@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# The Bazel settings of this module, shared with the other members (bazel/common.bazelrc). Personal overrides go in user.bazelrc here (ignored).
+import %workspace%/bazel/common.bazelrc
+try-import %workspace%/user.bazelrc

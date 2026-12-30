@@ -3,10 +3,10 @@
 """Tests of the C++20 layer (tpp/link.hpp, api.md sections 1.2 and 5.1): two links over an in-memory queue, and the static checks."""
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
-load("//link:options.bzl", "needs_features")
-load("//link/bazel:cc.bzl", "cc_binary", "cc_library")
-load("//link/bazel:defs.bzl", "tpp_cc_test")
-load("//link/bazel:language.bzl", "CXX_OPTS")
+load("//:options.bzl", "needs_features")
+load("//bazel:cc.bzl", "cc_binary", "cc_library")
+load("//bazel:defs.bzl", "tpp_cc_test")
+load("//bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -25,10 +25,10 @@ cc_library(
         "rig/twoway_rig.hpp",
     ],
     deps = [
-        "//link",
-        "//link:cpp",
-        "//link/drivers/memory:cpp",
-        "//link/tests/support:features",
+        "//:cpp",
+        "//:link",
+        "//drivers/memory:cpp",
+        "//tests/support:features",
         "@googletest//:gtest",
     ],
 )
@@ -62,8 +62,8 @@ _CALL_TESTS = [
         ] else [],
         deps = [
             ":rig",
-            "//link",
-            "//link:cpp",
+            "//:cpp",
+            "//:link",
         ],
     )
     for name in [
@@ -105,9 +105,9 @@ tpp_cc_test(
     target_compatible_with = needs_features(["security"]),
     deps = [
         ":rig",
-        "//link",
-        "//link:cpp",
-        "//link/tests/security:provider",
+        "//:cpp",
+        "//:link",
+        "//tests/security:provider",
     ],
 ) if AVAILABLE else None
 
@@ -119,7 +119,7 @@ cc_binary(
     cxxopts = CXX_OPTS,
     deps = [
         ":rig",
-        "//link",
-        "//link:cpp",
+        "//:cpp",
+        "//:link",
     ],
 )

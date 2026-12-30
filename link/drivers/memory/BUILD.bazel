@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The in-memory transport pair and its factories (tpp_link_memory_connect and tpp_link_memory_use)."""
 
-load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
-package(default_visibility = ["//link:member"])
+package(default_visibility = ["//:member"])
 
 tpp_c_library(
     name = "memory",
@@ -22,22 +22,22 @@ tpp_c_library(
     ],
     visibility = ["//visibility:public"],
     deps = [
-        "//link:headers",
-        "//link/drivers/conn",
-        "//link/platforms:current_board",
-        "//link/platforms:os",
+        "//:headers",
+        "//drivers/conn",
+        "//platforms:current_board",
+        "//platforms:os",
     ],
 )
 
-# memory.hpp for the C++ layer: memory::Connect and memory::Use over a Storage (header-only C++20; link //link too).
+# memory.hpp for the C++ layer: memory::Connect and memory::Use over a Storage (header-only C++20; link //:link too).
 tpp_cc_library(
     name = "cpp",
     hdrs = ["memory.hpp"],
     visibility = ["//visibility:public"],
     deps = [
         ":memory",
-        "//link/drivers/conn:cpp",
-        "//link/drivers/shared:board_nonce",
+        "//drivers/conn:cpp",
+        "//drivers/shared:board_nonce",
     ],
 )
 
@@ -47,7 +47,7 @@ tpp_cc_test(
     srcs = ["pair_test.cc"],
     deps = [
         ":memory",
-        "//link/tests/support",
+        "//tests/support",
     ],
 )
 
@@ -61,11 +61,11 @@ tpp_cc_test(
     deps = [
         ":cpp",
         ":memory",
-        "//link",
-        "//link:cpp",
-        "//link/drivers/conn:wake_cases",
-        "//link/platforms:os",
-        "//link/tests/support:api",
+        "//:cpp",
+        "//:link",
+        "//drivers/conn:wake_cases",
+        "//platforms:os",
+        "//tests/support:api",
     ],
 )
 
@@ -76,8 +76,8 @@ tpp_cc_test(
     srcs = ["connect_test.cc"],
     deps = [
         ":memory",
-        "//link",
-        "//link:state",
-        "//link/tests/support:api",
+        "//:link",
+        "//:state",
+        "//tests/support:api",
     ],
 )

@@ -135,7 +135,7 @@ if(TPP_BUILD_TESTS)
   # Checks of this member (they need bash, a C compiler and nm); the checks of the whole repository are in the root. check_headers.sh compiles the C headers of HEADERS and sweeps
   # every header of include/, with the include roots of link that USES_INCLUDES of checks.conf names; testing/CMakeLists.txt also compiles each C++ header alone.
   set(tpp_check_env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}")
-  add_test(NAME firmware_headers_test COMMAND bash "${TPP_REPO_ROOT}/tools/check_headers.sh" firmware "${TPP_REPO_ROOT}")
+  add_test(NAME firmware_headers_test COMMAND bash "${TPP_REPO_ROOT}/link/bazel/checks/check_headers.sh" firmware "${TPP_REPO_ROOT}")
   set_tests_properties(firmware_headers_test PROPERTIES ENVIRONMENT "${tpp_check_env}")
-  add_test(NAME firmware_no_alloc COMMAND bash "${TPP_REPO_ROOT}/tools/check_no_alloc.sh" $<TARGET_FILE:tpp_firmware> $<TARGET_FILE:tpp_firmware_hw_sim>)
+  add_test(NAME firmware_no_alloc COMMAND bash "${TPP_REPO_ROOT}/link/bazel/checks/check_no_alloc.sh" $<TARGET_FILE:tpp_firmware> $<TARGET_FILE:tpp_firmware_hw_sim>)
 endif()
