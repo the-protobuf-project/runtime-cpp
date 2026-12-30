@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The ESP32-S3 board of Link: built by ESP-IDF (tpp_link/) and the Arduino tools; Bazel only gives its header to the tests of firmware/hw/arduino on a computer."""
+
+# The board header: those tests use two of its declarations, which a fake gives.
+exports_files(
+    ["board.h"],
+    visibility = ["//firmware/hw/arduino/tests:__pkg__"],
+)

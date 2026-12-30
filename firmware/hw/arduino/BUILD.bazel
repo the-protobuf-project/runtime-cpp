@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The hw of firmware for the Arduino core of the ESP32-S3: built by the Arduino tools (boards/esp32s3/arduino); Bazel only tests it on a computer (tests/)."""
+
+exports_files(
+    glob([
+        "*.c",
+        "*.cpp",
+        "*.h",
+    ]),
+    visibility = ["//firmware/hw/arduino/tests:__pkg__"],
+)

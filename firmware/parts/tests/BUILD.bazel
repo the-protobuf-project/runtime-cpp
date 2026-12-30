@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the parts module of firmware, as tests/CMakeLists.txt lists them."""
+
+load("//firmware:firmware.bzl", "tpp_fw_tests")
+
+tpp_fw_tests(
+    names = [
+        "parts_test",
+        "analog_test",
+        "colour_test",
+        "colour_wheel_test",
+        "dimmer_test",
+        "rgb_test",
+        "wiring_test",
+        "pwm_range_test",
+    ],
+    deps = ["//firmware/hw/esp-idf:math"],
+)

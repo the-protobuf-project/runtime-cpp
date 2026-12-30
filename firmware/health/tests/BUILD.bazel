@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the health module of firmware, as tests/CMakeLists.txt lists them."""
+
+load("//firmware:firmware.bzl", "tpp_fw_tests")
+
+tpp_fw_tests(
+    names = [
+        "life_test",
+        "retained_test",
+        "counts_test",
+        "log_ring_test",
+        "kept_log_test",
+        "crash_test",
+        "safe_mode_test",
+    ],
+)

@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the core module of firmware, as tests/CMakeLists.txt lists them."""
+
+load("//firmware:firmware.bzl", "tpp_fw_tests")
+
+tpp_fw_tests(
+    names = [
+        "alarms_test",
+        "boot_test",
+        "restart_test",
+        "safe_test",
+        "watchdog_test",
+        "post_test",
+        "e2e_test",
+        "listener_test",
+        "hold_test",
+        "peer_test",
+        "close_test",
+        "refused_wiring_test",
+        "early_session_test",
+        "drop_test",
+    ],
+)
+
+# The runner over the fake Bluetooth stack of Link: real time, about 2 s.
+tpp_fw_tests(
+    timeout = "moderate",
+    names = ["bluetooth_test"],
+    deps = [
+        "//link/drivers/bluetooth:cpp",
+        "//link/drivers/bluetooth:fake",
+        "//link/drivers/bluetooth:rig",
+    ],
+)
