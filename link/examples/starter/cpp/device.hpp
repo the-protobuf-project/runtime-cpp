@@ -7,7 +7,8 @@
  * ../device.c, through the generated service object (Thermometer::Use) and its typed
  * ports. It calls no platform function: the clock is the argument of Step, the
  * temperature and what it says are the hooks of Device::Hooks, and the link (UDP,
- * Bluetooth, a wire in memory) is made by the caller and handed in as a Connection.
+ * Bluetooth, a wire in memory) is made by the caller and handed in as a Connection. Its
+ * numbers (the ring, the interval, the Limits and the Config) are in device_config.hpp.
  * @ingroup link_examples */
 #ifndef STARTER_CPP_DEVICE_HPP_
 #define STARTER_CPP_DEVICE_HPP_
@@ -15,6 +16,7 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "device_config.hpp"
 #include "link.table.hpp"
 #include "link/drivers/conn/conn.hpp"
 #include "note.hpp"
@@ -22,46 +24,7 @@
 
 namespace starter {
 
-/// The generated service Thermometer, its table and descriptors.
-namespace tl = acme::thermo::v1::link;
 using namespace acme::thermo::v1;  // the messages of thermo.proto
-
-/// How many readings the ring keeps, and the most that a replay may ask for (the bound of
-/// ReplayReadingsRequest.count).
-inline constexpr std::uint32_t kRing = 60;
-/// The shortest interval, in ms (the lower bound of ConfigureReportingRequest.interval);
-/// a shorter one is refused with InvalidArgument, never raised to this.
-inline constexpr std::uint64_t kMinIntervalMs = 100;
-/// The longest interval, in ms; a longer one is refused with InvalidArgument.
-inline constexpr std::uint64_t kMaxIntervalMs = 60000;
-/// The interval at the start, in ms.
-inline constexpr std::uint64_t kDefaultIntervalMs = 500;
-/// How soon to come back while a publish waits for room (the replay does not wait on a
-/// timer: see Step::Ready in OnReplay).
-inline constexpr std::uint64_t kSlackMs = 20;
-/// The packet and unit size of the link (244 is what a Bluetooth link carries).
-inline constexpr std::uint32_t kUnit = 244;
-
-/// The sizes of the link of the starter: the table's channels, message size and handlers,
-/// a stream window of 2, and two kept replies (a unary reply and the end of a stream can
-/// wait together: 44 bytes more).
-inline constexpr tpp::link::Limits kLimits{.max_packet = kUnit,
-                                           .mtu = kUnit,
-                                           .channels = link_table::kChannelsNeeded,
-                                           .max_message = link_table::kMaxMessage,
-                                           .rx_slots = 2,
-                                           .tx_slots = 2,
-                                           .max_calls = 4,
-                                           .handlers = link_table::kHandlersNeeded,
-                                           .stream_window = 2,
-                                           .parked = 2};
-static_assert(link_table::Fits(kLimits) && tl::Thermometer::Fits(kLimits),
-              "the limits hold the table and the service");
-
-/// The Config of the link: the numbers of the table unit and the protobuf codec.
-inline constexpr tpp::link::Config kConfig{.names = link_table::kNames,
-                                           .schema_digest = link_table::kSchemaDigest,
-                                           .codecs = {tpp::link::Codec::Protobuf}};
 
 /// The device: one for each Connection, which it serves and publishes on. Not copyable
 /// and not movable (the handlers keep its address); keep it where it is.

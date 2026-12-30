@@ -15,7 +15,7 @@
 #include <span>
 
 #include "tpp/link.h"
-#include "tpp/link/cpp/base_state.hpp"
+#include "tpp/link/cpp/base_handlers.hpp"
 #include "tpp/link/cpp/buffers.hpp"
 #include "tpp/link/cpp/closure.hpp"
 #include "tpp/link/cpp/codec.hpp"
@@ -28,27 +28,57 @@
 namespace tpp::link {
 
 /** The link without its storage: use it through Link<Limits>. Not copyable, not movable
- * (the C core keeps its address). */
-class LinkBase : private LinkState {
+ * (the C core keeps its address). Private bases: LinkHandlers, LinkEntry, LinkState. */
+class LinkBase : private LinkHandlers {
  public:
   /// Not copyable, not assignable.
   LinkBase(const LinkBase&) = delete;
   LinkBase& operator=(const LinkBase&) = delete;  ///< Not copyable, not assignable.
-  using LinkState::handle;                        ///< @copydoc LinkState::handle
-  using LinkState::names_count;                   ///< @copydoc LinkState::names_count
-  using LinkState::names_digest;                  ///< @copydoc LinkState::names_digest
-  using LinkState::next_deadline;                 ///< @copydoc LinkState::next_deadline
-  using LinkState::nonce_status;                  ///< @copydoc LinkState::nonce_status
-  using LinkState::ok;                            ///< @copydoc LinkState::ok
-  using LinkState::parked_replies;                ///< @copydoc LinkState::parked_replies
-  using LinkState::schema_digest;                 ///< @copydoc LinkState::schema_digest
-  using LinkState::state;                         ///< @copydoc LinkState::state
-  using LinkState::status;                        ///< @copydoc LinkState::status
-  using LinkState::unit_status;                   ///< @copydoc LinkState::unit_status
-  /** The transport is connected: start the handshake from Closed (tpp_link_transport_up).
-   * nonce is not 0 and differs from the last one. @param nonce the nonce of the handshake
-   * @param now the time now, in the caller's ms @return Status::Ok, or the error */
-  Status up(std::uint32_t nonce, std::uint64_t now);
+  /// @copydoc LinkEntry::consume
+  using LinkEntry::consume;
+  /// @copydoc LinkEntry::counters
+  using LinkEntry::counters;
+  /// @copydoc LinkEntry::end
+  using LinkEntry::end;
+  /// @copydoc LinkEntry::mtu_changed
+  using LinkEntry::mtu_changed;
+  /// @copydoc LinkEntry::peer_info
+  using LinkEntry::peer_info;
+  /// @copydoc LinkEntry::poll_send
+  using LinkEntry::poll_send;
+  /// @copydoc LinkEntry::receive
+  using LinkEntry::receive;
+  /// @copydoc LinkEntry::reply
+  using LinkEntry::reply;
+  /// @copydoc LinkEntry::send_item
+  using LinkEntry::send_item;
+  /// @copydoc LinkEntry::send_ritem
+  using LinkEntry::send_ritem;
+  /// @copydoc LinkEntry::tick
+  using LinkEntry::tick;
+  /// @copydoc LinkEntry::up
+  using LinkEntry::up;
+  /// @copydoc LinkHandlers::on
+  using LinkHandlers::on;
+  /// @copydoc LinkHandlers::on_event
+  using LinkHandlers::on_event;
+  /// @copydoc LinkHandlers::reserve
+  using LinkHandlers::reserve;
+  /// @copydoc LinkHandlers::retire
+  using LinkHandlers::retire;
+  /// @copydoc LinkHandlers::serve
+  using LinkHandlers::serve;
+  using LinkState::handle;          ///< @copydoc LinkState::handle
+  using LinkState::names_count;     ///< @copydoc LinkState::names_count
+  using LinkState::names_digest;    ///< @copydoc LinkState::names_digest
+  using LinkState::next_deadline;   ///< @copydoc LinkState::next_deadline
+  using LinkState::nonce_status;    ///< @copydoc LinkState::nonce_status
+  using LinkState::ok;              ///< @copydoc LinkState::ok
+  using LinkState::parked_replies;  ///< @copydoc LinkState::parked_replies
+  using LinkState::schema_digest;   ///< @copydoc LinkState::schema_digest
+  using LinkState::state;           ///< @copydoc LinkState::state
+  using LinkState::status;          ///< @copydoc LinkState::status
+  using LinkState::unit_status;     ///< @copydoc LinkState::unit_status
   /** The transport is disconnected: lose the session (tpp_link_transport_down); open
    * calls end Unavailable. @param now the time now, in the caller's ms @return
    * Status::Ok, or the error */
@@ -57,64 +87,11 @@ class LinkBase : private LinkState {
    * no Ev::Lost. @param reason the reason, 0..255 @param now the time now, in the
    * caller's ms @return Status::Ok, or the error */
   Status close(std::uint32_t reason, std::uint64_t now);
-  /**
-   * The transport's unit size changed (tpp_link_set_mtu): runs the due timers like every
- entry point; a size below the packet size kept for a
-   * message in flight loses the session inside the call (Ev::Lost with arg
- TPP_LINK_LOST_MTU, after the completions). InvalidArgument for 0 and above Limits::mtu,
- and then unit_status() says so.
- @param mtu the new unit size @param now the time now, in the caller's ms @return
- Status::Ok, or the error */
-  Status mtu_changed(std::uint32_t mtu, std::uint64_t now);
-  /** Bytes arrived: one unit or any chunk of a stream (tpp_link_receive). May run
-   * handlers and callbacks. @param bytes the bytes that arrived @param now the time now,
-   * in the caller's ms @return Status::Ok, or the error */
-  Status receive(std::span<const std::byte> bytes, std::uint64_t now);
-  /** Time is now: run due timers (tpp_link_tick). May run callbacks. @param now the time
-   * now, in the caller's ms @return Status::Ok, or the error */
-  Status tick(std::uint64_t now);
-  /** The next unit to send, written into out (at least the wire unit size); 0 bytes when
-   * there is none (tpp_link_poll_send). @param out receives the unit @param now the time
-   * now, in the caller's ms @return the size of the unit, 0 when there is none, or the
-   * error */
-  Result<std::size_t> poll_send(std::span<std::byte> out, std::uint64_t now);
-  /** Fills out with the peer and session facts (tpp_link_get_peer_info). @param out
-   * receives the facts @return Status::Ok, or the error */
-  Status peer_info(tpp_link_peer_info& out) const;
-  /** Fills out with the event counters (tpp_link_get_counters). @param out receives the
-   * counters @return Status::Ok, or the error */
-  Status counters(tpp_link_counters& out) const;
 
-  /** Sets the one event handler: f(const Event&), a small trivially copyable callable.
-   * Replaces the previous one. @param f the handler @return Status::Ok, or the error */
-  template <class F> Status on_event(const F& f);
   /** PING on channel 0; f(Rpc) runs once with the final status. WouldBlock while an
    * earlier PING is in flight. @param f runs once with the final status @param now the
    * time now, in the caller's ms @return Status::Ok, or the error */
   template <class F> Status ping(const F& f, std::uint64_t now);
-  /** Handles publishes of topic t: f(const T&) returns Status (or void). Replaces the
-   * handler of t; InvalidArgument when the id has another kind of handler. An id with no
-   * entry is answered NoHandler. @param t the topic @param f the handler @return
-   * Status::Ok, or the error */
-  template <class T, class F> Status on(const Topic<T>& t, const F& f);
-  /** Serves method m: f(const Req&, Reply<Rep>) returns Status; Status::Busy asks the
-   * caller to send it again. InvalidArgument, and the first handler kept, when the id has
-   * a handler already. @param m the method @param f the handler @return Status::Ok, or
-   * the error */
-  template <class Req, class Rep, class F>
-  Status serve(const Method<Req, Rep>& m, const F& f);
-  /** Retires each id of retired (one retired already costs no entry) and reserves one
-   * entry for each of ids (distinct), which a later on or serve takes; until then it
-   * answers NoHandler. All or nothing: BufferTooSmall for lack of room, InvalidArgument
-   * when an id is reserved or has a handler (a second Use of a service), UnknownId when
-   * an id of ids is retired. @param ids the ids to reserve @param retired the ids to
-   * retire @return Status::Ok, or the error */
-  Status reserve(std::span<const std::uint32_t> ids,
-                 std::span<const std::uint32_t> retired = {});
-  /** Marks id retired, a local mark: a send of it returns UnknownId and an arriving one
-   * is answered UnknownId. Uses a table entry. @param id the id @return Status::Ok, or
-   * the error */
-  Status retire(std::uint32_t id);
   /** Encodes v and publishes it on t (best effort, or acknowledged when t says so).
    * WouldBlock is a normal result. @param t the topic @param v the message @param now the
    * time now, in the caller's ms @return Status::Ok, or the error */
@@ -134,11 +111,6 @@ class LinkBase : private LinkState {
   [[nodiscard]] Result<Call> call(const Method<Req, Rep>& m, const Req& req,
                                   std::uint32_t deadline_ms, const F& done,
                                   std::uint64_t now);
-  /** Answers a served call with a status and no payload; call_id is the one the handler
-   * was given. Ok also when the core refused it and the link keeps it to send later, see
-   * reply with a payload. @param call_id the call id the handler was given @param status
-   * the status @return Status::Ok, or the error */
-  Status reply(std::uint32_t call_id, Rpc status);
   /** Answers a served call with status Ok or another status and the encoded v as its
    * payload (the detail, when not Ok). The core refuses it with WouldBlock while the
    * channel holds this side's own acknowledged message: with a parked entry free
@@ -147,23 +119,6 @@ class LinkBase : private LinkState {
    * @param call_id the call id the handler was given @param status the status @param v
    * the payload @return Status::Ok, or the error */
   template <class T> Status reply(std::uint32_t call_id, Rpc status, const T& v);
-  /** Serves a method whose request is a stream: f(Incoming<Item>&, Reply<Rep>) is run for
-   * Step::Start, each Step::Item (Ok = taken) and Step::End, which it answers, or
-   * Step::Ended once if the call ends first. @param m the method @param f the handler
-   * @return Status::Ok, or the error */
-  template <class Item, class Rep, class F>
-  Status serve(const RequestStreamMethod<Item, Rep>& m, const F& f);
-  /** Serves a method whose reply is a stream: f(Incoming<Req>&, StreamReply<Item>) is run
-   * for Step::Start (the request), Step::Failed, Step::Ready after a refused send, finish
-   * or fail, and Step::Ended once if it ends without finish() or fail(). @param m the
-   * method @param f the handler @return Status::Ok, or the error */
-  template <class Req, class Item, class F>
-  Status serve(const ReplyStreamMethod<Req, Item>& m, const F& f);
-  /** Serves a method with both streams: f(Incoming<ReqItem>&, StreamReply<RepItem>) is
-   * run for every Step; Step::Ended once if the call ends without its finish() or fail().
-   * @param m the method @param f the handler @return Status::Ok, or the error */
-  template <class ReqItem, class RepItem, class F>
-  Status serve(const BothStreamsMethod<ReqItem, RepItem>& m, const F& f);
   /** Calls a method whose request is a stream; done(const Outcome<Rep>&) runs once. Send
    * with the handle; Unsupported before the REQUEST when either side has window 0.
    * @param m the method @param deadline_ms the deadline, in ms @param done runs once with
@@ -191,30 +146,6 @@ class LinkBase : private LinkState {
   [[nodiscard]] Result<RequestStreamCall<ReqItem>> call(
       const BothStreamsMethod<ReqItem, RepItem>& m, std::uint32_t deadline_ms,
       const FI& items, const FD& done, std::uint64_t now);
-  /** Sends an item of the request stream of an issued call (tpp_link_send_item, spec.md
-   * section 7.7); the bytes are copied. WouldBlock: no credit or position; Ev::CanSend
-   * follows, and RequestStreamCall::ready() says it. @param call_id the call id
-   * @param payload the bytes of the item @param now the time now, in the caller's ms
-   * @return Status::Ok, or the error */
-  Status send_item(std::uint32_t call_id, std::span<const std::byte> payload,
-                   std::uint64_t now);
-  /** Closes the request stream of an issued call with an END (tpp_link_end); it goes
-   * behind the last item. A second end is InvalidArgument. @param call_id the call id
-   * @param now the time now, in the caller's ms @return Status::Ok, or the error */
-  Status end(std::uint32_t call_id, std::uint64_t now);
-  /** Sends an item of the reply stream of a served call (tpp_link_send_ritem); the bytes
-   * are copied. Results as send_item; WouldBlock is followed by Step::Ready.
-   * @param call_id the call id @param payload the bytes of the item @param now the time
-   * now, in the caller's ms @return Status::Ok, or the error */
-  Status send_ritem(std::uint32_t call_id, std::span<const std::byte> payload,
-                    std::uint64_t now);
-  /** The application has taken n items of the incoming stream of a call
-   * (tpp_link_consume): the reply items at Side::Caller, the request items at
-   * Side::Callee. NotFound once the call is over (cancelled, expired, replied, lost):
-   * drop what was kept for it. @param side the side of the call @param call_id the call
-   * id @param n how many items were taken @param now the time now, in the caller's ms
-   * @return Status::Ok, or the error */
-  Status consume(Side side, std::uint32_t call_id, std::uint32_t n, std::uint64_t now);
   /**
    * Receive, tick, poll_send and send in one call (api.md section 5.1). Returns when to
  come back, in the caller's milliseconds
@@ -266,17 +197,8 @@ class LinkBase : private LinkState {
   /// The C callback of a result; frees the Pending entry, then runs its thunk. @param u
   /// the Pending entry @param r the result
   static void on_result_c(void* u, const tpp_link_result* r);
-  /// The entry of id, or null. @param id the id @return the entry, or null
-  Entry* find(std::uint32_t id);
-  /// The entry for id as kind: its own, or a free one; an error for a bad or retired id,
-  /// or a full table. @param id the id @param kind the kind of the entry @param out
-  /// receives the entry @return Status::Ok, or the error
-  Status claim(std::uint32_t id, Kind kind, Entry*& out);
   /// A free Pending entry, marked used, or null. @return the entry, or null
   Pending* take_pending();
-  /// Encodes v into the encode buffer; BufferTooSmall from the codec is TooLarge.
-  /// @param v the value @return the encoded bytes, or the error
-  template <class T> Result<std::span<const std::byte>> encode(const T& v);
   /// Publishes the encoded payload; p is the Pending entry of the result, if any.
   /// @param id the topic's id @param channel the channel @param ack true for an
   /// acknowledged publish @param b the encoded payload @param p the Pending entry, or
@@ -290,9 +212,6 @@ class LinkBase : private LinkState {
   Status call_bytes(std::uint32_t id, std::uint32_t channel, std::uint32_t deadline_ms,
                     std::span<const std::byte> b, Pending* p, std::uint32_t& call_id,
                     std::uint64_t now);
-  /// Sends the reply (bytes may be empty). @param call_id the call id @param status the
-  /// status of the reply @param b the encoded reply @return Status::Ok, or the error
-  Status reply_bytes(std::uint32_t call_id, Rpc status, std::span<const std::byte> b);
   /// Runs the handler of an item, and counts it taken when it says so. @param callee true
   /// for an ITEM of a served call, false for an RITEM @param it the item @return the
   /// result for the C core
@@ -316,32 +235,10 @@ class LinkBase : private LinkState {
   /// At Ev::CanSend, after the parked replies: runs again the End or Failed steps that
   /// found no room, then Step::Ready for the refused senders (base_ready.hpp).
   void retry_steps();
-  /// Consumes the items that handlers took while receive ran (consume cannot run before
-  /// the core counts the item). @param now the time now, in the caller's ms
-  void flush_consumes(std::uint64_t now);
-  /// Ok when both sides have a window and the session is open, else why a streaming call
-  /// is refused. @return Status::Ok, or why
-  Status stream_ready();
-  /// Fills the handler table entry of a streaming method (serve). @param id the method's
-  /// id @param fn the handler thunk @param f the handler @return Status::Ok, or the error
-  /// of claim
-  template <class F> Status bind_stream(std::uint32_t id, HandlerFn fn, const F& f);
-  /// A free slot for the call; when none is free, the slots of calls that are over are
-  /// freed first. @param callee true for a served call @param call_id the call id @return
-  /// the slot, or null
-  StreamSlot* take_slot(bool callee, std::uint32_t call_id);
   /// Checks stream_ready, then takes a Pending entry and, when wanted, a caller slot.
   /// @param want_slot true when a caller slot is wanted @param p receives the Pending
   /// entry @param s receives the slot @return Status::Ok, or the error
   Status take_stream_call(bool want_slot, Pending*& p, StreamSlot*& s);
-  /// After call_bytes: on failure frees p and s, else gives both the call id. @param r
-  /// the result of call_bytes @param p the Pending entry @param s the slot, or null
-  /// @param call_id the call id @return r
-  Status stream_started(Status r, Pending* p, StreamSlot* s, std::uint32_t call_id);
-  /// Sends what poll_send gives, to t, until it is empty or t refuses; false when a unit
-  /// is held back. @param t the transport @param now the time now, in the caller's ms
-  /// @return false when a unit is held back, else true
-  template <class Transport> bool flush(Transport& t, std::uint64_t now);
 };
 
 }  // namespace tpp::link

@@ -41,8 +41,8 @@ concept ConnectionAware = Transport<T> && requires(T& t) {
   { t.connected() } -> std::convertible_to<bool>;
 };
 
-/** The definition of LinkBase::flush (documented where it is declared). */
-template <class Transport> bool LinkBase::flush(Transport& t, std::uint64_t now) {
+/** The definition of LinkEntry::flush (documented where it is declared). */
+template <class Transport> bool LinkEntry::flush(Transport& t, std::uint64_t now) {
   for (;;) {
     if (held_ == 0) {
       const Result<std::size_t> n = poll_send(std::span<std::byte>(b_.tx, b_.tx_n), now);

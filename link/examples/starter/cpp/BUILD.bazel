@@ -64,6 +64,7 @@ tpp_cc_library(
     name = "device",
     hdrs = [
         "device.hpp",
+        "device_config.hpp",
         "device_replay.hpp",
         "note.hpp",
     ],

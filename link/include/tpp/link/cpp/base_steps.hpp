@@ -110,8 +110,8 @@ inline void LinkBase::stream_event(const tpp_link_event& e) {
   }
 }
 
-/** The definition of LinkBase::flush_consumes (documented in base.hpp). */
-inline void LinkBase::flush_consumes(std::uint64_t now) {
+/** The definition of LinkEntry::flush_consumes (documented in base_entry.hpp). */
+inline void LinkEntry::flush_consumes(std::uint64_t now) {
   for (std::uint32_t i = 0; i < streams_.size(); ++i) {
     StreamSlot& s = streams_.at(i);
     if (!s.used || s.taken == 0 || s.call_id == 0) {
