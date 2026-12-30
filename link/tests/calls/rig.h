@@ -12,13 +12,11 @@
 #include <vector>
 
 #include "gtest/gtest.h"
+#include "link/tests/calls/hex.h"
 #include "link/tests/support/counters.h"
 #include "tpp/link.h"
 
 namespace tpp_test {
-
-/// A byte string.
-using Bytes = std::vector<std::uint8_t>;
 
 /// One link, a request handler and an ordered log.
 class CallRig {
@@ -63,10 +61,7 @@ class CallRig {
   }
   /// Gives the link a unit written as hex.
   std::int32_t Rx(const std::string& hex) {
-    Bytes b;
-    for (std::size_t i = 0; i + 1 < hex.size(); i += 2) {
-      b.push_back(static_cast<std::uint8_t>(std::stoul(hex.substr(i, 2), nullptr, 16)));
-    }
+    const Bytes b = FromHex(hex);
     return tpp_link_receive(l(), b.data(), static_cast<std::uint32_t>(b.size()), now);
   }
   /// The next unit as hex, "-" when nothing is to be sent now.
@@ -74,11 +69,7 @@ class CallRig {
     Bytes out(600);
     std::uint32_t n = 0;
     EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()), &n, now), TPP_LINK_OK);
-    std::string s;
-    for (std::uint32_t i = 0; i < n; ++i) {
-      s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
-    }
-    return n == 0 ? "-" : s;
+    return n == 0 ? "-" : ToHex(out.data(), n);
   }
   /// Moves the clock to t and runs the timers that are due.
   void At(std::uint64_t t) {
@@ -175,10 +166,7 @@ class CallRig {
   /// Logs a result.
   static void OnResult(void* u, const tpp_link_result* r) {
     CallRig* rig = static_cast<CallRig*>(u);
-    rig->result_payload.clear();
-    for (std::uint32_t i = 0; i < r->payload_len; ++i) {
-      rig->result_payload += "0123456789ABCDEF"[r->payload[i] >> 4], rig->result_payload += "0123456789ABCDEF"[r->payload[i] & 15];
-    }
+    rig->result_payload = ToHex(r->payload, r->payload_len);
     rig->log.push_back("result " + std::to_string(r->status) + " call " + std::to_string(r->call_id));
     if (rig->in_result) {
       rig->in_result(*rig, *r);

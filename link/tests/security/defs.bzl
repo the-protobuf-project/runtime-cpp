@@ -73,7 +73,7 @@ def security_pair(name):
     tpp_cc_library(
         name = name,
         testonly = True,
-        srcs = ["pair.cc"],
+        srcs = ["pair.cc", "side.cc"],
         hdrs = ["pair.h", "fixed_crypto.h"],
         deps = [":provider", "//:link"],
     )

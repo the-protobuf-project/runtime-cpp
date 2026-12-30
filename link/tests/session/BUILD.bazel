@@ -25,6 +25,7 @@ cc_library(
     testonly = True,
     hdrs = [
         "jump_cases.h",
+        "jump_end.h",
         "jump_rig.h",
     ],
     deps = [

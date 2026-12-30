@@ -12,6 +12,7 @@ cc_library(
     name = "rig",
     testonly = True,
     hdrs = [
+        "peer_hello.h",
         "rig.h",
         "rig_types.h",
     ],
