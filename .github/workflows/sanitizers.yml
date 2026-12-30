@@ -33,7 +33,7 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Test against that checkout, not the pinned commit
-        run: echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
+        run: rm -f user.bazelrc && tools/link_checkout.sh "$GITHUB_WORKSPACE/link"
       # nanopb 0.4.9.3 (zlib licence), beside the runtime and never vendored in it. Without it the tests of the nanopb adapter and of the starter are skipped.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -34,7 +34,9 @@ updates_test(
     name = "service_test",
     srcs = [
         "service_test.c",
-        "//tests:check.h",
     ],
-    deps = ["//tests/rig"],
+    deps = [
+        "//tests:check",
+        "//tests/rig",
+    ],
 )

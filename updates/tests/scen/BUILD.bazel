@@ -31,9 +31,11 @@ updates_test(
     name = "core_test",
     srcs = [
         "core_test.c",
-        "//tests:check.h",
     ],
-    deps = [":scen"],
+    deps = [
+        ":scen",
+        "//tests:check",
+    ],
 )
 
 # The exhaustive power-cut suite of tests.md section 3 (about 25,000 runs; seconds).
@@ -42,9 +44,11 @@ updates_test(
     size = "medium",
     srcs = [
         "powercut_test.c",
-        "//tests:check.h",
     ],
-    deps = [":scen"],
+    deps = [
+        ":scen",
+        "//tests:check",
+    ],
 )
 
 # A bootloader that never reverts a trial: the core makes at most one restart of its own, then leaves the image to the platform's rule (states.md section 4, rows 2 and 13).
@@ -52,9 +56,11 @@ updates_test(
     name = "loop_test",
     srcs = [
         "loop_test.c",
-        "//tests:check.h",
     ],
-    deps = [":scen"],
+    deps = [
+        ":scen",
+        "//tests:check",
+    ],
 )
 
 # The read-back of ApplyUpdate in the polls: the call is cheap, a repeat is ALREADY_ACCEPTED, a cancel clears it, a changed slot ends the attempt in the polls.
@@ -62,10 +68,10 @@ updates_test(
     name = "readback_test",
     srcs = [
         "readback_test.c",
-        "//tests:check.h",
     ],
     deps = [
         ":scen",
+        "//tests:check",
         "//tests/rec",
     ],
 )
@@ -75,9 +81,11 @@ updates_test(
     name = "bound_test",
     srcs = [
         "bound_test.c",
-        "//tests:check.h",
     ],
-    deps = [":scen"],
+    deps = [
+        ":scen",
+        "//tests:check",
+    ],
 )
 
 # The repeated offer (service.md section 5): after CONFIRMED, ROLLED_BACK and FAILED, with another manifest, and a new attempt_id for an image that was rolled back.
@@ -85,9 +93,11 @@ updates_test(
     name = "offer_test",
     srcs = [
         "offer_test.c",
-        "//tests:check.h",
     ],
-    deps = [":scen"],
+    deps = [
+        ":scen",
+        "//tests:check",
+    ],
 )
 
 # The calls one by one: repeats (invariant I9), refusals, errors, the history and the floor after a restart.
@@ -95,7 +105,9 @@ updates_test(
     name = "calls_test",
     srcs = [
         "calls_test.c",
-        "//tests:check.h",
     ],
-    deps = [":scen"],
+    deps = [
+        ":scen",
+        "//tests:check",
+    ],
 )

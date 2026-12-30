@@ -29,7 +29,12 @@ def _private_headers(name, kwargs, prefix, testonly):
     srcs = kwargs.get("srcs", [])
     if type(srcs) != "list":
         return None
-    hdrs = [s for s in srcs if s.endswith(_HEADERS) and not s.startswith(("//", "@", ":"))]
+    copts = kwargs.get("copts", [])
+    own_paths = type(copts) == "list" and [c for c in copts if c.startswith("-I")]  # a target that finds its headers by -I (the Arduino rigs)
+    for s in srcs:
+        if s.endswith(_HEADERS) and s.startswith(("//", "@")) and not own_paths:
+            fail("{}: the header {} of another package would not get its path in the repository; depend on a library that has it in hdrs".format(name, s))
+    hdrs = [s.removeprefix(":") for s in srcs if s.endswith(_HEADERS) and not s.startswith(("//", "@"))]
     if not hdrs:
         return None
     _cc_library(
