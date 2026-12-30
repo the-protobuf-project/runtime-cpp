@@ -11,9 +11,15 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 
-enum { PLAIN_NOT = 0, PLAIN_HELLO = 1, PLAIN_SECURE = 2, PLAIN_ACK0 = 3 };
+/** What classify says a built packet is. */
+enum {
+    PLAIN_NOT = 0,                     /**< another packet: sealed by a keyed side */
+    PLAIN_HELLO = 1,                   /**< a HELLO */
+    PLAIN_SECURE = 2,                  /**< a SECURE message (channel 0, kind 3) */
+    PLAIN_ACK0 = 3                     /**< an ACK of channel 0 */
+};
 
-/* What a built packet is, for the rule of spec.md section 3.7: a HELLO, a SECURE message, an ACK of channel 0 (with its progress bit), or another packet. */
+/** What a built packet is, for the rule of spec.md section 3.7: a HELLO, a SECURE message, an ACK of channel 0 (with its progress bit), or another packet. @param l the link @param p the built packet @return PLAIN_HELLO, PLAIN_SECURE, PLAIN_ACK0 or PLAIN_NOT */
 static int classify(const tpp_link *l, const uint8_t *p) {
     const uint32_t type = (uint32_t)((p[0] >> 4) & 3u);
     if (type == (uint32_t)TPP_LINK_PT_HELLO) {
@@ -26,7 +32,7 @@ static int classify(const tpp_link *l, const uint8_t *p) {
     return (p[1] >> 4) == 0u ? PLAIN_ACK0 : PLAIN_NOT;
 }
 
-/* An ACK of channel 0 is plain when it answers a SECURE message: a final ACK by the note, a progress ACK when the channel 0 slot holds one (spec.md section 3.7). */
+/** An ACK of channel 0 is plain when it answers a SECURE message: a final ACK by the note, a progress ACK when the channel 0 slot holds one (spec.md section 3.7). @param l the link @param p the built ACK @return 1 when it goes out plain, else 0 */
 static int ack_is_plain(const tpp_link *l, const uint8_t *p) {
     if ((p[0] & (uint8_t)TPP_LINK_PF_PROGRESS) != 0u) {
         const tpp_link_rx_slot *r = tpp_link_rxs_c(l, 0u);

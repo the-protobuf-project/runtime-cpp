@@ -40,13 +40,13 @@ int32_t tpp_link_rx_settle(tpp_link *l) {
     return TPP_LINK_OK;
 }
 
-/* Reads the u32 little-endian trailer at p. */
+/** Reads the u32 little-endian trailer at p. @param p the four trailer bytes @return the value */
 static uint32_t trailer_at(const uint8_t *p) {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-/* Step 3: strips the trailer and compares it; *n is the packet length. False (CRC counted) for a bad unit. HELLO has the zero prefix; a
- * DATA or ACK packet is not compared in CLOSED and HELLO (no nonce pair is agreed), else the prefix is peer nonce then my nonce. */
+/** Step 3: strips the trailer and compares it; *n is the packet length. False (CRC counted) for a bad unit. HELLO has the zero prefix; a
+ * DATA or ACK packet is not compared in CLOSED and HELLO (no nonce pair is agreed), else the prefix is peer nonce then my nonce. @param l the link @param unit the unit @param len the bytes at unit @param type the packet type @param n receives the packet length @return 1 when the unit passes, else 0 */
 static int check_crc(tpp_link *l, const uint8_t *unit, uint32_t len, uint32_t type, uint32_t *n) {
     const tpp_link_session *s = &l->session;
     uint32_t crc = 0u;
@@ -72,8 +72,8 @@ static int check_crc(tpp_link *l, const uint8_t *unit, uint32_t len, uint32_t ty
 }
 
 #if TPP_LINK_SECURITY
-/* The PLAIN rule of spec.md section 3.7: a required side processes only some plain DATA and ACK packets in ESTABLISHED and OPEN. False (PLAIN counted) when it drops this one.
- * A packet that came out of a SEALED packet (sealed) is not plain: the rule does not apply, and the handshake note is told so. */
+/** The PLAIN rule of spec.md section 3.7: a required side processes only some plain DATA and ACK packets in ESTABLISHED and OPEN. False (PLAIN counted) when it drops this one.
+ * A packet that came out of a SEALED packet (sealed) is not plain: the rule does not apply, and the handshake note is told so. @param l the link @param p the parsed packet @param sealed 1 for the inner packet of a SEALED packet @return 1 when it is processed, else 0 */
 static int plain_gate(tpp_link *l, const tpp_link_pkt *p, int sealed) {
     if (sealed) {
         tpp_link_sec_rx_plain(l, 0);
@@ -91,7 +91,7 @@ static int plain_gate(tpp_link *l, const tpp_link_pkt *p, int sealed) {
 }
 #endif
 
-/* Steps 6 and 7 for a parsed packet; sealed is 1 for the inner packet of a SEALED packet (a build without security has none). */
+/** Steps 6 and 7 for a parsed packet; sealed is 1 for the inner packet of a SEALED packet (a build without security has none). @param l the link @param p the parsed packet @param sealed 1 for the inner packet of a SEALED packet */
 static void dispatch(tpp_link *l, const tpp_link_pkt *p, int sealed) {
     uint32_t state = l->session.state;
 #if !TPP_LINK_SECURITY

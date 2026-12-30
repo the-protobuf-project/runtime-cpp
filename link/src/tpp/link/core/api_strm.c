@@ -33,8 +33,8 @@ int32_t tpp_link_consume(tpp_link *l, uint32_t side, uint32_t call_id, uint32_t 
 
 #else
 
-/* Built out: the checks that every entry point makes (a bad handle, a call from a callback, the due timers), then UNSUPPORTED. One body for the four, so
-   that what stays is little; the linker drops each of them that nothing calls. */
+/** Built out: the checks that every entry point makes (a bad handle, a call from a callback, the due timers), then UNSUPPORTED. One body for the four, so
+   that what stays is little; the linker drops each of them that nothing calls. @param l the link @param now_ms the caller's time in ms @return the error of tpp_link_api_enter, else TPP_LINK_E_UNSUPPORTED */
 static int32_t unsupported(tpp_link *l, uint64_t now_ms) {
     const int32_t rc = tpp_link_api_enter(l, now_ms, 1u);
     return rc != TPP_LINK_OK ? rc : TPP_LINK_E_UNSUPPORTED;

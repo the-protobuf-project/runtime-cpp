@@ -8,13 +8,13 @@
 #include "tpp/link/core/packet/packet.h"
 #include "tpp/link/core/packet/packet_wire.h"
 
-/* The writer: n counts every byte asked for; n > cap at the end means the buffer was too small. */
+/** The writer: n counts every byte asked for; n > cap at the end means the buffer was too small. */
 typedef struct {
-    uint8_t *p;
-    uint32_t cap, n;
+    uint8_t *p;                        /**< the output buffer */
+    /** @{ */ uint32_t cap, n;  /**< the bytes at p, and the bytes asked for so far */ /** @} */
 } wr_t;
 
-/** Writes one byte when it fits; the count goes on, so a short buffer shows in w->n. */
+/** Writes one byte when it fits; the count goes on, so a short buffer shows in w->n. @param w the writer @param b the byte */
 static void w8(wr_t *w, uint32_t b) {
     if (w->n < w->cap) {
         w->p[w->n] = (uint8_t)b;
@@ -22,13 +22,13 @@ static void w8(wr_t *w, uint32_t b) {
     w->n++;
 }
 
-/** Writes 16 bits, little-endian. */
+/** Writes 16 bits, little-endian. @param w the writer @param v the value */
 static void w16(wr_t *w, uint32_t v) {
     w8(w, v & 0xFFu);
     w8(w, (v >> 8) & 0xFFu);
 }
 
-/** Writes a varint: 7 bits a byte, the high bit set on every byte but the last. */
+/** Writes a varint: 7 bits a byte, the high bit set on every byte but the last. @param w the writer @param v the value */
 static void wv(wr_t *w, uint32_t v) {
     for (; v >= 0x80u; v >>= 7) {
         w8(w, (v & 0x7Fu) | 0x80u);
@@ -36,7 +36,7 @@ static void wv(wr_t *w, uint32_t v) {
     w8(w, v);
 }
 
-/* Starts a build: *len = 0, then the common argument checks. */
+/** Starts a build: *len = 0, then the common argument checks. @param w the writer to start @param p the input object, which must not be NULL @param out the output buffer @param cap the bytes at out @param len set to 0 @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t w_begin(wr_t *w, const void *p, uint8_t *out, uint32_t cap, uint32_t *len) {
     if (len == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -51,7 +51,7 @@ static int32_t w_begin(wr_t *w, const void *p, uint8_t *out, uint32_t cap, uint3
     return TPP_LINK_OK;
 }
 
-/* Ends a build: *len is the byte count, or the size that was needed when cap was short. */
+/** Ends a build: *len is the byte count, or the size that was needed when cap was short. @param w the writer @param len receives the byte count @return TPP_LINK_OK, or TPP_LINK_E_BUFFER_TOO_SMALL */
 static int32_t w_end(const wr_t *w, uint32_t *len) {
     if (w->n > w->cap) {
         *len = w->n;
@@ -78,7 +78,7 @@ int32_t tpp_link_varint_put(uint32_t value, uint8_t *out, uint32_t cap, uint32_t
     return w_end(&w, used);
 }
 
-/* The message header of h (section 7.1); a field out of range or an unknown kind is INVALID_ARGUMENT. */
+/** The message header of h (section 7.1); a field out of range or an unknown kind is INVALID_ARGUMENT. @param w the writer @param h the header @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t put_head(wr_t *w, const tpp_link_msg_head *h) {
     uint32_t k = h->kind;
     if (k > (TPP_LINK_STREAMING ? TPP_LINK_KIND_RGRANT : TPP_LINK_KIND_CANCEL)) {

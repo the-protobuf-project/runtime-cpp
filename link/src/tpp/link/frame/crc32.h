@@ -22,12 +22,14 @@ extern "C" {
 /**
  * Continues a CRC over data in the style of zlib crc32(): start with crc = 0, pass each result back in; *out is the finished CRC
  * of everything given so far. data may be NULL when len is 0.
+ * @param crc the CRC so far, 0 to start @param data the bytes @param len the bytes at data @param out receives the CRC @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT
  */
 int32_t tpp_link_crc32_update(uint32_t crc, const uint8_t *data, uint32_t len, uint32_t *out);
 
 /**
  * The CRC of one packet with its 8-byte prefix (spec.md section 4.3): first_nonce then second_nonce as u32 little-endian, then the
  * packet. DATA and ACK: the sender's nonce first. HELLO: both nonces 0. *out is the value sent as u32 little-endian trailer.
+ * @param first_nonce the first nonce of the prefix @param second_nonce the second nonce @param packet the packet @param len the bytes at packet @param out receives the CRC @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT
  */
 int32_t tpp_link_crc32_packet(uint32_t first_nonce, uint32_t second_nonce, const uint8_t *packet, uint32_t len, uint32_t *out);
 

@@ -48,22 +48,22 @@ void tpp_link_sec_keys(tpp_link *l) {
     s->flags = (uint16_t)(s->flags | TPP_LINK_SECF_KEYED);
 }
 
-/* Split into the keys of the link: the initiator sends with the first key of Split and the responder with the second. */
+/** Split into the keys of the link: the initiator sends with the first key of Split and the responder with the second. @param l the link @return the result of tpp_link_noise_split */
 static int32_t split(tpp_link *l) {
     tpp_link_sec *s = &l->sec;
     const int init = (s->flags & TPP_LINK_SECF_INITIATOR) != 0u;
     return tpp_link_noise_split(&s->u.hs, s->crypto, init ? s->u.k.send : s->u.k.recv, init ? s->u.k.recv : s->u.k.send);
 }
 
-/* The Noise start of both sides: the prologue (out of line, so that its 36 bytes are in no frame below) and the hash of the protocol name. */
+/** The Noise start of both sides: the prologue (out of line, so that its 36 bytes are in no frame below) and the hash of the protocol name. @param l the link @param key_id the key id @return the result of tpp_link_noise_start */
 TPP_LINK_NOINLINE static int32_t begin(tpp_link *l, uint32_t key_id) {
     uint8_t pro[36];
     tpp_link_sec_prologue(l, key_id, pro);
     return tpp_link_noise_start(&l->sec.u.hs, l->sec.crypto, pro, 36u);
 }
 
-/* The pre-shared key of key_id goes into the field e, which no step uses before the psk token, and from there into the Noise state (tpp_link_noise_psk wipes e): E_NOT_FOUND
- * when the application has none (checked first), E_ARG when len is not the length of a SECURE message, else the result of the Noise start and psk. */
+/** The pre-shared key of key_id goes into the field e, which no step uses before the psk token, and from there into the Noise state (tpp_link_noise_psk wipes e): E_NOT_FOUND
+ * when the application has none (checked first), E_ARG when len is not the length of a SECURE message, else the result of the Noise start and psk. @param l the link @param key_id the key id @param len the length of the SECURE message @return TPP_LINK_NOISE_OK, TPP_LINK_E_NOT_FOUND, TPP_LINK_NOISE_E_ARG, or the failure of a Noise step */
 static int32_t with_key(tpp_link *l, uint32_t key_id, uint32_t len) {
     tpp_link_sec *s = &l->sec;
     int32_t rc = TPP_LINK_E_NOT_FOUND;
@@ -84,13 +84,13 @@ int32_t tpp_link_sec_start(tpp_link *l) {
     return rc == TPP_LINK_NOISE_OK ? tpp_link_sec_queue(l, msg) : rc; /* a failure leaves the state to tpp_link_sec_refuse */
 }
 
-/* The responder's first steps on message 1 (spec.md section 10.3 step 2): the key of key_id (UNKNOWN_ID), the length (MALFORMED), then Noise start and the key. */
+/** The responder's first steps on message 1 (spec.md section 10.3 step 2): the key of key_id (UNKNOWN_ID), the length (MALFORMED), then Noise start and the key. @param l the link @param id the key id of message 1 @param len the length of the SECURE message @return the final ACK status */
 static uint32_t resp_begin(tpp_link *l, uint32_t id, uint32_t len) {
     const int32_t rc = with_key(l, id, len);
     return rc == TPP_LINK_E_NOT_FOUND ? (uint32_t)TPP_LINK_AS_UNKNOWN_ID : (rc == TPP_LINK_NOISE_OK ? (uint32_t)TPP_LINK_AS_OK : tpp_link_sec_status(rc));
 }
 
-/* The responder, message 1: Noise read, then message 2 is built and the Split is done before the answer, so a bad point is AUTH and no message 2 exists; message 2 queued. */
+/** The responder, message 1: Noise read, then message 2 is built and the Split is done before the answer, so a bad point is AUTH and no message 2 exists; message 2 queued. @param l the link @param p the SECURE message @return the final ACK status */
 static uint32_t answer1(tpp_link *l, const uint8_t *p) {
     tpp_link_sec *s = &l->sec;
     uint8_t out[TPP_LINK_SEC_MSG] = {(uint8_t)TPP_LINK_SEC_SUITE, 0u};
@@ -107,7 +107,7 @@ static uint32_t answer1(tpp_link *l, const uint8_t *p) {
     return tpp_link_sec_queue(l, out) == TPP_LINK_OK ? (uint32_t)TPP_LINK_AS_OK : (uint32_t)TPP_LINK_AS_UNSUPPORTED; /* channel 0 has its own slot: not expected, and never on without message 2 */
 }
 
-/* The initiator, message 2: Noise read, Split. */
+/** The initiator, message 2: Noise read, Split. @param l the link @param p the SECURE message @return the final ACK status */
 static uint32_t answer2(tpp_link *l, const uint8_t *p) {
     tpp_link_sec *s = &l->sec;
     uint8_t none[1];
@@ -121,7 +121,7 @@ static uint32_t answer2(tpp_link *l, const uint8_t *p) {
     return (uint32_t)TPP_LINK_AS_OK;
 }
 
-/* The checks of spec.md section 10.3 in their order, then the Noise step; the status of the first failure. */
+/** The checks of spec.md section 10.3 in their order, then the Noise step; the status of the first failure. @param l the link @param p the SECURE message @param len the bytes at p @return the final ACK status */
 static uint32_t check(tpp_link *l, const uint8_t *p, uint32_t len) {
     tpp_link_sec *s = &l->sec;
     uint32_t status;

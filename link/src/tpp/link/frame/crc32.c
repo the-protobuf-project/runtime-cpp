@@ -8,10 +8,10 @@
 
 #include <stddef.h>
 
-/* The reflected polynomial 0x04C11DB7. */
+/** The reflected polynomial 0x04C11DB7. */
 #define TPP_LINK_CRC32_POLY 0xEDB88320u
 
-/* Runs len bytes through the shift register c (already inverted). */
+/** Runs len bytes through the shift register c (already inverted). @param c the register @param data the bytes @param len the bytes at data @return the register after them */
 static uint32_t crc_run(uint32_t c, const uint8_t *data, uint32_t len) {
     for (uint32_t i = 0; i < len; i++) {
         c ^= data[i];

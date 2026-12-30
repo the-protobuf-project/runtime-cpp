@@ -13,12 +13,12 @@
 
 /** What the scan found in a SETUP: the values of the three v1 TLVs. */
 typedef struct setup_tlvs {
-    uint32_t names_k, names_digest, schema;
-    const uint8_t *codecs;
-    uint32_t codecs_len;
+    /** @{ */ uint32_t names_k, names_digest, schema;  /**< NAMES: the count and its digest; SCHEMA: the digest */ /** @} */
+    const uint8_t *codecs;             /**< CODECS: the list, inside the payload; NULL when absent */
+    uint32_t codecs_len;               /**< the bytes at codecs */
 } setup_tlvs;
 
-/* Reads a little-endian value of n bytes at p. */
+/** Reads a little-endian value of n bytes at p. @param p the bytes @param n the byte count @return the value */
 static uint32_t le(const uint8_t *p, uint32_t n) {
     uint32_t v = 0u;
     uint32_t i;
@@ -28,7 +28,7 @@ static uint32_t le(const uint8_t *p, uint32_t n) {
     return v;
 }
 
-/* Takes the v1 TLV of type t (1..3) with value v of n bytes; false when it is repeated, out of order or has the wrong length. */
+/** Takes the v1 TLV of type t (1..3) with value v of n bytes; false when it is repeated, out of order or has the wrong length. @param out the values found so far @param seen the last v1 type taken, updated @param t the TLV type @param v the value bytes @param n the bytes at v @return 1 when taken, 0 otherwise */
 static int take_v1(setup_tlvs *out, uint32_t *seen, uint32_t t, const uint8_t *v, uint32_t n) {
     if (t <= *seen) { /* the v1 types appear once each and in the order 1, 2, 3 */
         return 0;
@@ -48,7 +48,7 @@ static int take_v1(setup_tlvs *out, uint32_t *seen, uint32_t t, const uint8_t *v
     return 1;
 }
 
-/* Scans the TLVs left to right; the status of the first failure, else OK. */
+/** Scans the TLVs left to right; the status of the first failure, else OK. @param p the SETUP payload @param len the bytes at p @param out receives the values @return the final ACK status */
 static uint32_t scan(const uint8_t *p, uint32_t len, setup_tlvs *out) {
     uint32_t at = 0u;
     uint32_t seen = 0u;

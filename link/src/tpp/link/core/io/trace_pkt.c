@@ -10,7 +10,7 @@
 
 #if TPP_LINK_TRACE
 
-/* Gives the event of code for a unit of size bytes with control byte control, and the packet p it parsed to (NULL: sealed or not parsed). */
+/** Gives the event of code for a unit of size bytes with control byte control, and the packet p it parsed to (NULL: sealed or not parsed). @param l the link @param code the TPP_LINK_TR_* code @param p the parsed packet, or NULL @param control the control byte @param size the unit size */
 static void packet(tpp_link *l, uint32_t code, const tpp_link_pkt *p, uint32_t control, uint32_t size) {
     tpp_link_tr_args a = {0};
     a.size = size;

@@ -17,9 +17,13 @@ extern "C" {
 #endif
 
 /** Result of tpp_link_rx_precheck: the packet may go on; it is refused with the final ACK status in *status; or it is dropped silently. */
-enum { TPP_LINK_ADM_PASS = 0, TPP_LINK_ADM_REFUSE = 1, TPP_LINK_ADM_DROP = 2 };
+enum {
+    TPP_LINK_ADM_PASS = 0,             /**< the packet may go on */
+    TPP_LINK_ADM_REFUSE = 1,           /**< refused with the final ACK status in *status */
+    TPP_LINK_ADM_DROP = 2              /**< dropped silently */
+};
 
-/** True when a DATA packet breaks the ACKREQ column of spec.md section 5.4 step 2 (counted PROTOCOL by the caller). */
+/** True when a DATA packet breaks the ACKREQ column of spec.md section 5.4 step 2 (counted PROTOCOL by the caller). @param l the link @param p the parsed packet @return 1 when it breaks the rule, else 0 */
 int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p);
 
 /**
@@ -27,10 +31,11 @@ int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p);
  * kind or opcode and a second SETUP (UNSUPPORTED), header (MALFORMED; channels 1..15 only, h is filled, channel 0 gets h->kind = the
  * opcode and h->size = 0), and a first fragment that carries more than total_len (BAD_FRAGMENT, counted, a silent drop that touches no
  * sequence state). Returns a TPP_LINK_ADM_* value.
+ * @param l the link @param p the parsed packet @param h receives the message header @param status receives the final ACK status of a refusal @return a TPP_LINK_ADM_* value
  */
 int tpp_link_rx_precheck(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *h, uint32_t *status);
 
-/** Steps 7 and 8: the size (TOO_LARGE above 64 on channel 0, else above max_message), then the id and the call entry (messages.h). */
+/** Steps 7 and 8: the size (TOO_LARGE above 64 on channel 0, else above max_message), then the id and the call entry (messages.h). @param l the link @param p the parsed packet @param h the message header @param status receives the final ACK status @return a TPP_LINK_ADM_* value */
 int tpp_link_rx_admit(tpp_link *l, const tpp_link_pkt *p, tpp_link_msg_head *h, uint32_t *status);
 
 #ifdef __cplusplus
