@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/scen/core_test.c The device core without a cut: every scenario of
  * tests.md section 3 on every boot profile that can try a slot, with the invariants
  * checked at the end. @ingroup updates_tests */

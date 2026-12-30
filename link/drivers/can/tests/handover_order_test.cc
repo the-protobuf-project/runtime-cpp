@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/handover_order_test.cc The hand-over H = 1 and the next
  * frame (spec.md 4.8, Receiver): Link takes a unit that filled the hand-over before the
  * binding looks at the next frame, once; a Link that does not take it is not waited for

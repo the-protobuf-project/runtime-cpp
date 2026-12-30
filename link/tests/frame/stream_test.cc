@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/frame/stream_test.cc The stream frame splitter (spec.md section 4.4):
  * frames, the empty frame, Fmax, overflow and resynchronisation. @ingroup link_tests */
 #include <cstdint>

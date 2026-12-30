@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/runner/runner_send.cc runner_send.cc: the doing steps that
  * send: publish, call and tx, each checked against the vector. @ingroup link_tests */
 #include <string>

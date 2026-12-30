@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/esp32s3/examples/c/main/main.c The esp32s3 board, C: the C
    twins of the C++ example (tpp_link_udp_connect and tpp_link_serial_connect) and the
    application loop of api.md section 7.1 (step, then wait until the time step gave back).

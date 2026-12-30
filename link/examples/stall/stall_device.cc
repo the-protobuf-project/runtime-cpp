@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/stall/stall_device.cc The thermometer device over MQTT for the
  * measurement of link#22 (the Go harness of runtime-go, mqtt/stall_test.go, starts it as
  * STALL_CDEV): the application of examples/thermometer/device.hpp, the very source of the

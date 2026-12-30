@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/core/state.h
  * The internal state of one link: one block of caller memory, laid out as
  *   [struct tpp_link][channels][rx slots][tx slots][issued calls][served calls]

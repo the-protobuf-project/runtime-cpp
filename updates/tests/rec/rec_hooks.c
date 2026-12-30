@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/rec/rec_hooks.c The recorder of the crypto table, the clock and
  * the device hooks (rec_note.h): a wrapper for each of their functions that records the
  * call and calls the real one. @ingroup updates_tests */

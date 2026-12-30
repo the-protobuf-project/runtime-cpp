@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/receive/rx_data.c
  * The DATA entry point of the receive pipeline (spec.md sections 5.1 to 5.4 and 6.2): the
  * absent channel, the ACKREQ rules, the sequence verdict, the reassembly and the delivery

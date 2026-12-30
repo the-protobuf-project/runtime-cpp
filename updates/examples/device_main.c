@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/examples/device_main.c The updates device on a computer: the core of
    tpp_updates over the fake platform (plat.h) and the glue of the service on a Link over
    UDP on 127.0.0.1. It says what it does in lines that begin with "device: " (README.md

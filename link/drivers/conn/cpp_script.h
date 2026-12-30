@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/cpp_script.h The scripted driver of the C++ events tests
  * (events_test.cc, events_pair_test.cc): the Script of hooks_script.h behind a Storage,
  * filled as a driver's attach function and factory do (the transport bound, the hooks

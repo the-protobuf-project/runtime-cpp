@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/jump_cases.h The cases of the forward-jump tests
  * (forward_jump_test.cc, forward_jump_calls_test.cc) and the line each one prints.
  * @ingroup link_tests */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/trace/codes_test.cc Each of the fourteen codes of
  * docs/tracing-events.md is given by the core: one run with every group on, a lost first
  * packet, a unit that does not parse and a session that ends. @ingroup link_tests */

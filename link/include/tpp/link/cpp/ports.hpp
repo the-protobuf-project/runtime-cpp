@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/ports.hpp
  * The generic port classes of a generated service (generator.md 12.6, runtime-cpp's side
  * of the service API): one for each kind of member and side, and the Port that has both

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/caller_rig.h The helpers of caller_test.cc: the body of its
  * calls and the final ACK of a channel as hex. @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_CALLS_CALLER_RIG_H_

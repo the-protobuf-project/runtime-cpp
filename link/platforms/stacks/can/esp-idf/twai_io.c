@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/esp-idf/twai_io.c
  * NOT RUN: the CAN port on the TWAI controller of the ESP32-S3, its sending, its events
  * and its wait: tpp_can_write over twai_node_transmit, tpp_can_next over the ring that

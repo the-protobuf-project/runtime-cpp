@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/stream/strm_send.c
  * Streaming calls, part two: the send calls of the application (item, end, ritem) and
  * consume, with the local results in the order of spec.md section 6.7 (invalid argument;

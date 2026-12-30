@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/props.c The reading of a properties block of
  * the minimal MQTT client: every property by its type, the values the binding reads, the
  * duplicates; see wire.h. @ingroup link_stacks */

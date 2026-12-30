@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/tests/watchdog_test.cpp watchdog_test: the watchdog is armed for
  * one pass of the runner and stopped before the wait, a pass that stalls ends in a
  * restart with the reason WATCHDOG, and a chip whose watchdog cannot be stopped makes the

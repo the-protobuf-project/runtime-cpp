@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/src/settings_wire.cpp settings_wire.cpp: reading and writing
  * the fields of the record of the settings, and the value of a setting in a record. Every
  * length is checked: the bytes come from flash. @ingroup fw_settings */

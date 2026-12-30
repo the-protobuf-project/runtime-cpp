@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/thermo_codecs.h The codecs of the five payload types of
    thermo.proto over nanopb's messages (as the starter's codecs.h): include it once in a
    .c file, after the generated Thermometer.service.h of the role (the sizes are the

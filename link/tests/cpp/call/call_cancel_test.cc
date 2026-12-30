@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/call/call_cancel_test.cc Call::cancel and the handle: an explicit
  * cancel (both overloads) runs the done callback with Cancelled, as in C; the destructor
  * (and an assignment over an open handle) cancels without running it, because what the

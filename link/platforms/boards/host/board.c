@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/host/board.c The board "host": the nonce source over
  * /dev/urandom, and no UARTs; see board.h. @ingroup link_boards */
 /// Asks the C library for the interfaces of POSIX.1-2008.

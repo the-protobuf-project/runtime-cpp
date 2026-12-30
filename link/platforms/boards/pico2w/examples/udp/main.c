@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/pico2w/examples/udp/main.c The pico2w board, UDP over the
    radio (optional target tpp_link_udp; the Pico SDK's licence for the radio allows it on
    Pico W family boards only): the radio and the Wi-Fi network are brought up by the

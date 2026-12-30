@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/src/net.c The connection to the broker: the attempts, the
  * CONNACK, the SUBSCRIBEs, transport up and down (spec.md 4.7 "Transport up and down");
  * the links' side is in net_links.c; see net.h and docs/mqtt.md section 3.

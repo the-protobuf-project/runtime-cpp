@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/scen/host.c The updater of the scenarios: what tracking.md section
  * 4 says it does, one step at a time so that a cancel or a cut can land between any two.
  * @ingroup updates_tests */

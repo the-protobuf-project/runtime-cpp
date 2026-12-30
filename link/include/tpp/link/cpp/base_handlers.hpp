@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base_handlers.hpp
  * LinkHandlers: the handler table of LinkBase (base.hpp), the members that fill and read
  * it, and the event handler. LinkBase inherits it privately and names the public ones in

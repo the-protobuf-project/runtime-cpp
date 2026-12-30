@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/tests/driver_down_test.cc The MQTT driver over a scripted
  * client port: a connection that ends, a takeover, the attempts, the options that are
  * refused. @ingroup link_mqtt */

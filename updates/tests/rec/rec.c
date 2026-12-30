@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/rec/rec.c The recorder: see rec.h. A wrapper for each function of
  * each table: it records the call and calls the real one. The boot, slot and store tables
  * are here; the crypto, clock and hooks in rec_hooks.c. @ingroup updates_tests */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/peer/rt/rt_peer.cc The real-time peer: its loop, its command
  * lines and its clock (the queue is in rt_queue.cc); see rt_peer.h and docs/interop.md
  * section 6. @ingroup link_tests */

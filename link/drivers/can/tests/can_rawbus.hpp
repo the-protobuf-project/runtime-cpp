@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/can_rawbus.hpp A simulated bus for raw nodes
  * (can_raw.hpp): a clock that moves one millisecond at a time, the nodes' passes, and a
  * tap that records every frame it hears. Not shipped. @ingroup link_can */

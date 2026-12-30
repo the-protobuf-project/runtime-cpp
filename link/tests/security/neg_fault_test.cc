@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/neg_fault_test.cc The failure of the crypto interface after
  * the handshake and one failing operation at a time (spec.md section 10.3, "Failure of
  * the crypto interface"): a failed seal loses the session with the cause SECURITY, a

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/include/tpp/updates/host.h
  * The host of the updates capability, the updater's side, in C: the generated host-side
  * service tpp.updates.v1.Updates on a Link, as calls that wait for their answer (this

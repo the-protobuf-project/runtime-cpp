@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/esp-idf/internal.h
  * What the files of the ESP-IDF hw implementation share with each other: the pin numbers
  * of the chip, the mode that a pin was set up in, the end of a pin watch, and the source

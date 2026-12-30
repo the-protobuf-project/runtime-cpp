@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/slot.h The fake slot over the fake flash: the target slot of
    the fake boot, written sequentially as the platform interface says
    (docs/updates/platform.md section 4). It erases a unit when the writes reach it (so no

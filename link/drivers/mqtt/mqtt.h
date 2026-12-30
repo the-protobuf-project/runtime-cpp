@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/mqtt.h
  * The MQTT 5 driver (spec.md section 4.7 of the link repository, api.md section 7.3,
  * docs/mqtt.md): the device end, and the host end with one link for each device, over an

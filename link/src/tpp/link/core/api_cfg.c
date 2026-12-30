@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/api_cfg.c
  * Implemented: the checks every entry point makes, the validation of a configuration and
  * the arithmetic of the block layout.

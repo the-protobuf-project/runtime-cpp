@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/methods.hpp
  * Topic and the four kinds of method of the C++ layer: an id, a channel and the payload
  * types (api.md section 5.1, spec.md section 7.7). Included by types.hpp.

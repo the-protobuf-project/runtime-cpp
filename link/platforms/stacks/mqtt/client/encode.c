@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/encode.c The packets that the minimal MQTT
  * client writes; see packet.h. @ingroup link_stacks */
 #include <stddef.h>

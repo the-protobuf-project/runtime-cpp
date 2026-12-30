@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/io.c The calls of the minimal MQTT client to
  * the sockets port; see io.h. The build names the port by defining TPP_SOCKETS_H.
  * @ingroup link_stacks */

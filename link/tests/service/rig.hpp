@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/service/rig.hpp The two programs of generator.md 12.11 on one wire in
  * memory, and a clock that a test moves. @ingroup link_tests */
 #ifndef TPP_TESTS_SERVICE_RIG_HPP_

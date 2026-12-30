@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/call/calls_in_end.c
  * The callee side of a call, part two (spec.md sections 7.3, 7.4, 8.7 and 14.5): the
  * CANCEL of a call being handled, the callee deadline, the end of the REPLY and the

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/src/subscribe.c The SUBSCRIBEs of a connection: the filters
  * of 4.7 "Subscriptions"; see net.h. @ingroup link_mqtt */
 #include <string.h>

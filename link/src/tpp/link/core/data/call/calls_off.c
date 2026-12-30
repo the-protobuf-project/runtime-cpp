@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/call/calls_off.c
  * Stands in for the six calls_*.c files when the build option TPP_LINK_CALLS is 0
  * (state.h): the same internal functions, doing nothing. No call is ever issued or served

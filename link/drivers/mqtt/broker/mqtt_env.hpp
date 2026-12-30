@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/broker/mqtt_env.hpp The fixture of the tests against a real
  * broker: TPP_MQTT_BROKER names the program (docs/mqtt.md section 6); Bazel gives it from
  * the flag //link/bazel/external:mqtt_broker, and while that is empty it skips the test;

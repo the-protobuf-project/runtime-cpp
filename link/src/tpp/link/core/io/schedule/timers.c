@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/schedule/timers.c
  * Timers (spec.md section 6.5): which timer is due, in what order, and when the next one
  * is. Every module owns its timers and reports its earliest deadline; the loop here runs

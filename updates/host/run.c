@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/host/run.c The update procedure: tracking.md section 4 as a loop. Each
  * pass reads the device and does the one step that its state asks for; a step whose
  * answer was lost is done again. @ingroup updates_host */

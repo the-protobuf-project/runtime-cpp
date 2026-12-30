@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/store.c The fake store; see store.h. Unit header: "UPST", the
  * unit number (rises by 1 along the ring), CRC-32 of those 8 bytes, 4 zero bytes. The
  * blob is in store_blob.c. @ingroup updates_tests */

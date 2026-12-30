@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/api/config_test.cc tpp_link_state_size and tpp_link_wire_unit_size:
  * the sizes of spec.md section 13. @ingroup link_tests */
 #include <cstdint>

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/stream/strm_send.h
  * The send calls of streaming (spec.md sections 6.7 and 7.7), internal to the core: the
  * ITEM, END and RITEM of the application and its consume, implemented in strm_send.c.

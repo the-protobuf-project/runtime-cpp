@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/udp/codec.c
  * TEST ONLY: the datagram of the UDP CAN port (udp.h): a frame to bytes and bytes to a
  * frame, with the rules that a receiver drops what is not a frame.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 // The layers of the link member: your code on the C++ or the C API, one core, any of six drivers.
 
 import { box, boxWidth, INK, line, SOURCE, svg } from "./kit/diagram.ts";

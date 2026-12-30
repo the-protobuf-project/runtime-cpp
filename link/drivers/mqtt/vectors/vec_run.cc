@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/vectors/vec_run.cc
  * The runner of the function cases of mqtt.linkvec (docs/vectors.md of the link
  * repository, "Function cases of the MQTT 5 binding"): reads the file given as the

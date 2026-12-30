@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/runner/runner.h runner.h: runs one case of a vector file
  * against the C API of Link and reports the first failure. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_RUNNER_H_

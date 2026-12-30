@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/udp/state.h
  * TEST ONLY: what the two files of the UDP CAN port share: the state in the bytes of a
  * tpp_can, which port.c opens and closes and port_io.c sends and receives with. Not for

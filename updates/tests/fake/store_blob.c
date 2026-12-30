@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/store_blob.c The manifest blob of the fake store
  * (store_blob.h): one erase unit after both rings, its header written last.
  * @ingroup updates_tests */

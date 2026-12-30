@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/tests/settings_fault_test.cpp settings_fault_test.cpp: what
  * the settings do with a store that fails, a value of a newer firmware and a reset that
  * is cut; and the factory reset: giving the claim up. @ingroup fw_settings */

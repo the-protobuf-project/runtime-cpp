@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/stream/stream_check.cc CheckStream: arbitrary chunks into
  * tpp_link_cobs_stream_push, against a model of the splitter of spec.md section 4.4.
  * @ingroup link_fuzz */

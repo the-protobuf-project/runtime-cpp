@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/noise_neg_test.cc The Noise object when something is wrong:
  * a wrong key, another prologue, a changed byte, a bad point, an interface that fails.
  * The answers are the ones of spec.md section 10.3: a failed tag, a rejected X25519 value

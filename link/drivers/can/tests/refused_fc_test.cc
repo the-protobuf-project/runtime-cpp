@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/refused_fc_test.cc A flow control frame that the port
  * refuses (spec.md 4.8, "A frame that the port refuses"), with a scripted port:
  * WOULD_BLOCK holds the FC and offers it again under N_Ar, IO and UNSUPPORTED end the

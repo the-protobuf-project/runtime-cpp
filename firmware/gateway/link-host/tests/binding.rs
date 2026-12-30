@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 //! Compares src/sys.rs with the headers of Link: every constant, every struct member and every function is written out as C and given to a C compiler together with the
 //! headers. A size, an offset or a parameter that differs is an error of that compiler. Nothing is run and nothing is made.
 use std::io::Write;

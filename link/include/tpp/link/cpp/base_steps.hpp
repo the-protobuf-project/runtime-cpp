@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base_steps.hpp
  * The members of LinkBase that run the steps of a served streaming call for the events of
  * the core: the end or failure of its request stream, its end without the handler

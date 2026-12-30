@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/streams/count.cc One request and a reply stream (spec.md
  * section 7.7): the app asks for 50 numbers, the device sends the numbers 1 to 50 as
  * reply items as its credit allows, then finishes the call. Two links over a wire in

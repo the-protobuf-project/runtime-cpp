@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 //! One opening of the serial port with a link on it: with src/notes.rs the only module with `unsafe`. Outside the two there are no pointers.
 //!
 //! Three blocks of memory belong to a `Line` and are given to C by address, so they are allocated once, never moved, and freed only after `tpp_link_conn_close`: the

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/include/tpp/firmware/app/app.hpp app.hpp: what every application
  * base has in common, written once, so that the base a generator writes for a product is
  * tables and bindings only: the runner, the optional member functions of the application

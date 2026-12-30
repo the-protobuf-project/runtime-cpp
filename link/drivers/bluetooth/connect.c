@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/connect.c The factories of the Bluetooth driver; see
  * connect.h. The take of the stack and the close of a slot are in hooks.c.
  * @ingroup link_bluetooth */

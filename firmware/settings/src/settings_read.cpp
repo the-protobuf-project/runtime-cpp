@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/src/settings_read.cpp settings_read.cpp: reading a setting:
  * its value, the claim hold, the next number and whether it is secret.
  * @ingroup fw_settings */

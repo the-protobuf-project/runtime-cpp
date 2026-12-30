@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/harness/links.h links.h: the "link" line of a case: key=value
  * pairs that fill a LinkKeys. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_LINKS_H_

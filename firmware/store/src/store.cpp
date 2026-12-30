@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/store/src/store.cpp store.cpp: the record around a stored value, and
  * what happens when it cannot be read. @ingroup fw_store */
 #include "tpp/firmware/store/store.hpp"

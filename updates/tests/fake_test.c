@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake_test.c The fake platform: the three boot profiles through a
    whole trial (new image, reset, confirm, revert), the slot's sequential writes and
    strict rules, the hooks and the clock, and the power cut at a boot call. The device

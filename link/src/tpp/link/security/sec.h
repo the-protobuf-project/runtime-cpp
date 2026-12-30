@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/security/sec.h
  * Link's own protection as the rest of the core sees it (docs/security.md): the helpers
  * that every module may call, and the calls of the security library (spec.md

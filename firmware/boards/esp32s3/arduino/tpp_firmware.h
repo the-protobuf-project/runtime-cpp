@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/boards/esp32s3/arduino/tpp_firmware.h
  * The header of the Arduino library tpp_firmware (the device library, with tpp/hw.h over
  * the Arduino API). A sketch includes it after tpp_link.h and before "tpp/firmware.hpp"

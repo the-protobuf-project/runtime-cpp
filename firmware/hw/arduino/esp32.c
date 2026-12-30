@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/esp32.c
  * The calls of the chip's framework that the Arduino implementation of tpp/hw.h needs
  * (esp32.h says which and why). Read in arduino-esp32 4.0.0 and in the sources of

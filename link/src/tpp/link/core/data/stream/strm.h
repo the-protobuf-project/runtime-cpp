@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/stream/strm.h
  * Streaming calls (spec.md section 7.7), internal to the core: what the call tables, the
  * channel sender, the receive path and the public functions of streaming share. With

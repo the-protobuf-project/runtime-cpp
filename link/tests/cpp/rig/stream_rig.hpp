@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/rig/stream_rig.hpp The rig of the tests of streaming calls: the
  * three methods, an open pair, and helpers that move time until something happens.
  * @ingroup link_tests */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/hub/events_test.cc Events and poll through the hub (generator.md
  * sections 12.13.3 and 12.13.5): a call event goes to its owner, a session event to every
  * service, and the hook of the application runs last, once for every event.

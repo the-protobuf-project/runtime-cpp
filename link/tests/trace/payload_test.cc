@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/trace/payload_test.cc No payload, no key (docs/tracing.md section 4,
  * docs/tracing-tests.md T5): the event is a fixed list of numbers; payloads of a
  * recognisable pattern, sent whole and in fragments, in calls, publishes and streams,

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/pico2w/board_config.h
  * The settings of the board pico2w as board.c and the UART port read them: plain macros
  * with the defaults below, each changed by a compile definition

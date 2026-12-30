@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/tests/app_c_test.cpp app_c_test.cpp: the C interface
  * (tpp/firmware/app/app.h) over the real library on the simulated chip: C code blinks
  * both kinds of LED from an alarm, gets the posted records, and every wrong pointer is

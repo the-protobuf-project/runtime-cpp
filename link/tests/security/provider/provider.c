@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/provider/provider.c
  * The host test provider of tpp_link_crypto over Mbed TLS 3.6 (provider.h). Test only;
  * every call goes straight to the library.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/rig/rig_step.c The clock of the rig: rig_step runs both ends and
  * the core once and moves the time, rig_wait_open waits for both links to open (see
  * rig.h). @ingroup updates_tests */

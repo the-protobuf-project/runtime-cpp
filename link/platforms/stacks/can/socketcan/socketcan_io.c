@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/socketcan/socketcan_io.c
  * NOT RUN: the CAN port on Linux SocketCAN, its sending, its events and its wait: a frame
  * the kernel accepts is reported SENT at once, the error frames are turned into STATE

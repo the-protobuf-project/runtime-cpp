@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/device_replay.h What the two files of the device of the
    starter share: the steps of ReplayReadings (device_replay.c), which device_start
    serves, and the notes that both give. Not for the application: it uses device.h.

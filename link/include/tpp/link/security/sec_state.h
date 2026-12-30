@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/security/sec_state.h
  * The state of Link's own protection in one link (docs/security.md section 7): what
  * struct tpp_link holds in a build with TPP_LINK_SECURITY. Only state.h includes it. One

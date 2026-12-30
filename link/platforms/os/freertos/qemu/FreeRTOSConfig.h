@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/os/freertos/qemu/FreeRTOSConfig.h
  * The kernel configuration of the QEMU test of the FreeRTOS OS port: the upstream kernel
  * with the ARM_CM3 port on the machine mps2-an385 (Cortex-M3, 25 MHz). Static allocation

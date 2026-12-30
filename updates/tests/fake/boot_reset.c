@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/boot_reset.c The bootloader of the fake boot (fake_boot_reset
  * of boot.h): it picks the image that boots, as the profile says, and checks it.
  * @ingroup updates_tests */

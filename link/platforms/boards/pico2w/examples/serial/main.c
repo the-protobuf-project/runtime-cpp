@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/pico2w/examples/serial/main.c The pico2w board, serial:
    tpp_link_serial_connect over "uart1" (GP4 transmit, GP5 receive:
    boards/pico2w/board_config.h) and the application loop of api.md section 7.1 (step,

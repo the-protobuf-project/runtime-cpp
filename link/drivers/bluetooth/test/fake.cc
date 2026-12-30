@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/fake.cc The fake stack: its task and the central's
  * side. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/fake.h"

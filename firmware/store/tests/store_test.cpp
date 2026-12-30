@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/store/tests/store_test.cpp store_test.cpp: the store alone: a value
  * comes back after a restart, a power loss at every flash step leaves the old or the new
  * value, and damage, a full store and values of other versions give the defaults and say

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/rec/rec_note.h What rec.c and rec_hooks.c share: the number of
  * each recorded function, the note of one call, and the wrapping of the crypto, clock and
  * hooks tables. Not shipped. @ingroup updates_tests */

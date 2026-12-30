@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/src/app_c_remembered.cpp app_c_remembered.cpp:
  * tpp/firmware/settings/remembered.h over tpp::fw::Remembered. Each function checks its
  * pointers and the size; no behaviour is added here. @ingroup fw_app */

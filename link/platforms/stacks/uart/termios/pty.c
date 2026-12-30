@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/termios/pty.c The pseudo-terminal of the termios
  * port: a master side that the port holds and a slave that a peer opens by its path; see
  * termios.h. @ingroup link_stacks */

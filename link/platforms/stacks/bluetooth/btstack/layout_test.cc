@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/btstack/layout_test.cc The status codes of
  * BTstack as the port reads them (layout.h), against the numbers of BTstack's
  * bluetooth.h. The bytes of the advertising data, the UUIDs, the MTU arithmetic and the

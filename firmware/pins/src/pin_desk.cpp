@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/pins/src/pin_desk.cpp pin_desk.cpp: the pin commands over tpp/hw.h,
  * each after the pin rules. @ingroup fw_pins */
 #include "tpp/firmware/pins/pin_desk.hpp"

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/messages/rig.h A rig for the message layer tests: one link with a
  * clock, an on_message handler whose result a test sets, and one ordered log of
  * everything the application sees (messages, results, events), so that the order of

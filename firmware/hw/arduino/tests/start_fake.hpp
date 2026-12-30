@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/start_fake.hpp The state that the fakes of
  * start_fake.cpp answer from and that start_test.cpp sets, and the start of the core as
  * initArduino plays it. @ingroup fw_hw */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/src/runner_life.cpp runner_life.cpp: the life of the device inside
  * the runner: Boot (outputs first), Check, the moves on Link's events, the safe levels
  * and the deadlines. @ingroup fw_core */

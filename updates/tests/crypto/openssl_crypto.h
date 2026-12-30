@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/crypto/openssl_crypto.h The test provider of the updates tests:
    SHA-256 and Ed25519 from libcrypto of OpenSSL 3, behind tpp_updates_crypto_ops. Not
    shipped; a device links its own library. The key table holds public keys only (the RFC

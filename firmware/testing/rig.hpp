@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/testing/rig.hpp rig.hpp: the device (the owner's app on a runner, over
  * the simulated chip) and the host on one wire in memory, and a clock that a test moves.
  * @ingroup fw_testing */

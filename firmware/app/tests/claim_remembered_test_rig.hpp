@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/tests/claim_remembered_test_rig.hpp The rig of
  * claim_remembered_test.cpp: its constants, types and helpers, apart from its tests.
  * @ingroup fw_app */

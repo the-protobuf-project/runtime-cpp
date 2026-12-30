@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/api/trace_test.cc Call tracing through the C++ layer
  * (tpp/link/cpp/trace.hpp): the hook as a plain function with a context in Config, the
  * codes and the groups as enums, the events of a served call at both ends, the guard of

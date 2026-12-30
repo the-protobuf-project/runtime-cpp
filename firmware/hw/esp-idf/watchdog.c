@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/esp-idf/watchdog.c
  * tpp_hw_watchdog_start and tpp_hw_watchdog_feed for the ESP32-S3: the RTC watchdog
  * (RWDT), driven through the watchdog HAL of ESP-IDF 6.1 (hal/wdt_hal.h).

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/session_test.cc Two links over the simulated CAN bus
  * (spec.md 4.8): a session opens, and a publish, a call and a long message cross it, as
  * classic frames and as CAN FD frames. @ingroup link_can */

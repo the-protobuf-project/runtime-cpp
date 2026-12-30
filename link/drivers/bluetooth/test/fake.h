@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/fake.h A fake Bluetooth stack for the tests: a port
  * (the functions of port.h) that a test drives as a central would, and that posts its
  * records from a task of its own, as a real stack does. One stack per program (a port is

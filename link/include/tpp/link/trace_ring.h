@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/trace_ring.h
  * A fixed ring of trace events (docs/tracing-hooks.md section 1): the one consumer that
  * the C core ships, for a device that sends its events out later (to a phone, over a

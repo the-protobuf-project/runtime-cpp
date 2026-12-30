@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/receive/report.c
  * Routes the end of an own message to its owner (spec.md sections 6.3 and 7.5): see
  * report.h.

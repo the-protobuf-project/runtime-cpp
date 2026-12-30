@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/boards/esp32s3/arduino/tpp_link.h
  * The header of the Arduino library tpp_link. A sketch includes it first: Arduino finds a
  * library by the header at the top of its src/, and every sketch has Arduino.h before its

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/claim/include/tpp/firmware/claim/claim.hpp claim.hpp: the claim: a
  * device with this option starts in the state Unclaimed, with its outputs safe and its
  * application not started, until a host claims it. THE CLAIM IS A FLAG AND NO PROTECTION.

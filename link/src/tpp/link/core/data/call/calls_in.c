@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/call/calls_in.c
  * The callee side of a call, part one (spec.md sections 5.4 step 8, 7.3 and 14.5): the
  * entry of a REQUEST from its admission to its delivery to the handler, and the answer of

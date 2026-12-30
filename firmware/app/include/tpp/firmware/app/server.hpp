@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/include/tpp/firmware/app/server.hpp
  * @brief Server: serves the unary methods of generated services through a fixed chain of
  * checks (runtime-cpp#28).

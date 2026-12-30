@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/trace_pkt.c
  * PKT_IN and PKT_OUT (trace_pkt.h). A SEALED packet, and a unit that does not parse, has
  * only its type, flags and size: no counter, tag or key byte is ever traced. Empty

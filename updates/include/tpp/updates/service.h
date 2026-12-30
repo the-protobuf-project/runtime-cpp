@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/include/tpp/updates/service.h
  * The service glue of the updates capability: the generated device-side service
  * tpp.updates.v1.Updates on a Link, over the device core (core.h). It serves the six

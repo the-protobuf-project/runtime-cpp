@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/examples/plat.h The fake platform of the example programs: the fakes of
    the tests (flash, store, boot, slot, crypto) with their state in a file, so that the
    device program can be stopped and started again and find its flash, its journal and its

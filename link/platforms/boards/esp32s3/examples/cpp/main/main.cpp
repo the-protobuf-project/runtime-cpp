@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/esp32s3/examples/cpp/main/main.cpp The esp32s3 board, C++:
  * udp::Connect and serial::Connect, and the application loop of api.md section 7.1 (pump,
  * then wait until the time pump gave back). It is a build test: it compiles and links for

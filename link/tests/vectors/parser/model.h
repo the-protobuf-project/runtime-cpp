@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/parser/model.h model.h: what a parsed linkvec file is made
  * of: cases with their link configuration and steps. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_MODEL_H_

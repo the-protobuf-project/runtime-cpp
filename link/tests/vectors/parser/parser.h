@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/parser/parser.h parser.h: reads a linkvec 1 file (vectors.md
  * section 2) into cases, macros expanded, every error named by file and line.
  * @ingroup link_tests */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/core/state_size.h
  * The sizes of the state of state.h: the bytes of its arrays and of the whole block for a
  * set of limits, the state budget of spec.md section 13, and the checks on 32-bit targets

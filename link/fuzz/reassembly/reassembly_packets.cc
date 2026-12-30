@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/reassembly/reassembly_packets.cc The packets of the reassembly fuzz
  * target (see reassembly_wire.h): the DATA, ACK and HELLO that the scripted peer sends,
  * and the reader of the packets that the link sends. @ingroup link_fuzz */

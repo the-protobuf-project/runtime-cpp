@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/forward_jump_test.cc A clock that jumps forward (api.md
  * section 7.1, "The clock through sleep"): two real links on a wire in memory, one of
  * them or both asleep for 100 ms, 5 s, 60 s or 1 h (a single step of the clock, as after

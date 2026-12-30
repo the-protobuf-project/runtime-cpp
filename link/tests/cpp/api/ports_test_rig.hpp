@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/api/ports_test_rig.hpp The rig of ports_test.cc: its constants,
  * types and helpers, apart from its tests. @ingroup link_tests */
 #ifndef LINK_TESTS_CPP_API_PORTS_TEST_RIG_HPP_

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/binding.h
  * The inside of the Bluetooth binding, for its own sources and no one else (C only: the
  * words that the stack's task and the application share are read and written with

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/include/tpp/updates/cpp/types.hpp
  * The plain types of the C++ face of the updates capability: the states, the decisions,
  * the configuration. The platform tables are the C ones of platform.h, app.h and crypto.h

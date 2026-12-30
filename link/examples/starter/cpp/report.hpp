@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/report.hpp What the starter's programs say, as the
  * lines of the transcript that the tests read ("device: ..."), the same lines as
  * ../report.c: the hook of the device's notes and the application's own event hook. They

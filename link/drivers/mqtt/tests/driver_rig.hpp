@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/tests/driver_rig.hpp A device end and a host over the scripted
  * port, for the tests of the MQTT driver without a broker. Not shipped.
  * @ingroup link_mqtt */

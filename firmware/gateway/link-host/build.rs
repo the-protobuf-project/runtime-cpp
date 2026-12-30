@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 //! Compiles Link's C core, its connection layer and its serial driver for a computer: the sources that link/CMakeLists.txt builds with TPP_LINK_BOARD=host. Nothing is
 //! copied: the files are read where they lie, in link/ of the same checkout.
 use std::fs;

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/conn.h
  * The connection of a link to a transport, the same for every driver (api.md section 7).
  * A tpp_link_conn is caller storage: the link, the transport's operations, the driver's

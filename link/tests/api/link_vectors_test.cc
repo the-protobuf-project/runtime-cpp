@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/api/link_vectors_test.cc Proves the tpp_link dependency is wired:
  * every file of
  * @tpp_link//vectors:vectors given on the command line opens and is not empty.

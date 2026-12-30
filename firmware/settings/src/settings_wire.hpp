@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/src/settings_wire.hpp settings_wire.hpp: just enough of the
  * protobuf wire format for the record of the settings: numbers and short bytes, and the
  * value of a setting in a record. Private to the settings. @ingroup fw_settings */

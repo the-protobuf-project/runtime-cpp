@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/stream/stream_cancel_resume_test.cc After a streaming call is
  * cancelled, what comes next goes through: the items of a new call, a unary call and a
  * publish on the same channel, within a few turns, whatever the cancel caught (spec.md

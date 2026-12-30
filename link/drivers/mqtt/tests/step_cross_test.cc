@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/tests/step_cross_test.cc The step of the conn layer over the
  * MQTT driver, with the broker's PUBLISH arriving before each call that the step makes to
  * the port (api.md section 7.1, link#22). Two rules: a unit that an events call read is

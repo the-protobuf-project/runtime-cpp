@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/src/settings_told.cpp settings_told.cpp: what is told of a
  * change of the settings: the ones that wait to be told, and the hook of the application.
  * @ingroup fw_settings */

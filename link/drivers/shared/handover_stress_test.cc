@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/shared/handover_stress_test.cc The hand-over queue under stress,
  * for the lock-free and the lock variant alike: eight producer threads put records of
  * changing sizes (put and the two-part put2) into a small queue while one consumer reads,

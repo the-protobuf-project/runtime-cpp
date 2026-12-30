@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/ctl/src/set_value.cpp set_value.cpp: one plain value of a field of a
  * nanopb message from a text of the command line: a flag, a number, an enum, a text or
  * bytes. @ingroup fw_ctl */

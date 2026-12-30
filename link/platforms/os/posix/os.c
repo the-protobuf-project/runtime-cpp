@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/os/posix/os.c The posix OS port: CLOCK_MONOTONIC and a self-pipe;
  * see os.h and posix.h. It uses no call that QNX lacks. @ingroup link_os */
 /// Asks the C library for the interfaces of POSIX.1-2008.

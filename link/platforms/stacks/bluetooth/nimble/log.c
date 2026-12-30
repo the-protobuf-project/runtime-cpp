@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/nimble/log.c The log of the NimBLE port (log.h):
  * built only with CONFIG_TPP_LINK_BT_LOG. Every line is one ESP_LOGI of values that the
  * event or one call of the host gives. @ingroup link_stacks */

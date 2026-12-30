@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/health/tests/kept_log_test.cpp kept_log_test.cpp: the kept lines of the
  * log on the simulated chip: written, a watchdog reset or a crash, read with the reset
  * reason beside them; what a power on, a torn line, a full block and a small block do.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/api_msg.c
  * Public entry points of messages and calls (publish, call, cancel, reply, ping): the
  * argument and ABI checks are done here; the work is delegated to the module that owns it

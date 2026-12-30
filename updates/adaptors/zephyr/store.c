@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/adaptors/zephyr/store.c
  * The store table over NVS of Zephyr (fs/nvs.h). NOT RUN (see tpp_updates_zephyr.h). A
  * ring is 8 cells for the journal and 16 for the history; the id of the cell with

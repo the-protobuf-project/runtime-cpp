@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/device.hpp The device of the starter in C++: the
  * Thermometer service of acme.thermo.v1 as a program that has no idea what it runs on. It
  * keeps a ring of the last 60 readings, publishes one every interval, serves

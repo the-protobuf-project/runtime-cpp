@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/src/rules.c The pure rules of the MQTT 5 binding; see rules.h.
  * @ingroup link_mqtt */
 #include "link/drivers/mqtt/src/rules.h"

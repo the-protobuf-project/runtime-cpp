@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/tests/e2e_test.cpp e2e_test.cpp: the whole way over Link's memory
  * transport: the host switches the lamp, the LED and the relay follow, and a method the
  * application does not have is refused. @ingroup fw_core */

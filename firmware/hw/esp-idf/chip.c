@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/esp-idf/chip.c
  * tpp_hw_restart and tpp_hw_reset_reason for the ESP32-S3: esp_restart and
  * esp_reset_reason of ESP-IDF 6.1 (esp_system.h).

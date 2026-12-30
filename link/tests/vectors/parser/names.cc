@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/parser/names.cc names.cc: the tables behind names.h, checked
  * against vectors.md section 2: the RESULT names, the events (CAN_SEND, NAMES_DIFFER,
  * SCHEMAS_DIFFER, INCOMPATIBLE_VERSION and NO_COMMON_CODEC have no argument), the

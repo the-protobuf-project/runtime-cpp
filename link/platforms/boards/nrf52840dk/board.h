@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/nrf52840dk/board.h
  * The board "nrf52840dk" (api.md section 7.1, board C): the Nordic nRF52840 DK, a
  * Cortex-M4F, with Zephyr. A board is pins, the nonce source and the build files, nothing

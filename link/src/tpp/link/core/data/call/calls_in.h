@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/call/calls_in.h
  * Callee side of a call (spec.md sections 7.3 and 7.4, state machine 14.5): the table of
  * served calls, handler delivery, reply, cancel and the callee deadline. An entry is

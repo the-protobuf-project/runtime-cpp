@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/service/members_test.cc Every member of both services against its
  * direction too, with the services of the two programs of generator.md 12.11 (both
  * generated with role=both): after the host has called the device, the host serves and

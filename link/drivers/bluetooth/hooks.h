@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/hooks.h
  * The three hooks that the Bluetooth binding gives to the conn layer
  * (link/drivers/conn/conn.h, tpp_link_conn_hooks): events, wait and wake. The functions

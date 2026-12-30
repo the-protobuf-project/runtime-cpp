@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/channel/chan_tx_build.c
  * Channel send, part two: which DATA packet a channel offers next (spec.md sections 5.5
  * and 6.1): a due retransmission of the acknowledged message in flight, the next packet

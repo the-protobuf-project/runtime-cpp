@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/messages/publish_test.cc The sending of publishes (spec.md
  * sections 6.7, 7.5 and 8.7): the local results and their order, the bytes on the wire,
  * the result of an acknowledged publish for every final ACK status, CAN_SEND and the loss

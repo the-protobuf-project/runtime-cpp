@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/boot.h The fake boot of the updates tests, in three profiles
    (docs/updates/tests.md section 1): ESP-IDF's bootloader with the rollback option (a new
    slot is NEW, then PENDING_VERIFY at its boot, ABORTED at the next reset; the slot index

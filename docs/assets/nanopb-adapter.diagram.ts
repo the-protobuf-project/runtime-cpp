@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 // The adapter's picture: the generated service API takes a codec; this folder makes one from nanopb's two functions.
 
 import { box, boxWidth, INK, line, svg, zone } from "./kit/diagram.ts";

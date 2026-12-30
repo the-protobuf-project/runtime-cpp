@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/storage.hpp
  * Storage<L>: the bytes of a Link<L> and the connection to its transport, which a factory
  * of a driver fills (no heap, constant-initialised, so a static constinit Storage is

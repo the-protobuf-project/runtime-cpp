@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/port.h
  * The port of the Bluetooth driver (api.md section 7.1): what the portable binding of
  * link/drivers/bluetooth asks of a Bluetooth stack in the role of a peripheral (spec.md

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/session/setup_ctl.c
  * The session layer, part two (c): the channel 0 control opcodes (spec.md section 5.5
  * and 8.5): delivery of SETUP, PING and CLOSE at completion, and the local PING with its

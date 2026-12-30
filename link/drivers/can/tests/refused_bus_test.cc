@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/refused_bus_test.cc A write that the port refuses, on the
  * simulated bus (spec.md 4.8, "A frame that the port refuses"): a transmit queue that
  * stays full ends the transfer by N_As, one that is full for a while is no failure, and a

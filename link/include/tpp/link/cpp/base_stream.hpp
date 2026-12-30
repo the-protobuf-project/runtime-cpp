@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base_stream.hpp
  * The members of LinkBase that are about streaming calls and are not templates: the four
  * sends of the C core (spec.md section 7.7) with the time kept, the slots of the calls,

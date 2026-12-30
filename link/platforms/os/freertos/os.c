@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/os/freertos/os.c The OS port of FreeRTOS: a clock and a signal
  * (link/platforms/os/os.h; the flavours are in flavour.h). One source, no heap, no table.
  * @ingroup link_os */

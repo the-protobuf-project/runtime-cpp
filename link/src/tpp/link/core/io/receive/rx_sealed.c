@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/receive/rx_sealed.c
  * A SEALED packet at a required side (spec.md sections 3.5 and 3.7), after the CRC and
  * the size check of receive.c: the checks 1 to 8 in their order. The inner packet that

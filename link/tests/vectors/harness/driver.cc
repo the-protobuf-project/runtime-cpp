@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/harness/driver.cc driver.cc: running a file's cases, printing
  * PASS or FAIL per case, and the command line. @ingroup link_tests */
 #include "link/tests/vectors/harness/driver.h"

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/tests/write_time_test.cpp write_time_test.cpp: the waiting
  * time of the allowance over restarts, and changes that did not reach the flash: they
  * cost nothing. @ingroup fw_settings */

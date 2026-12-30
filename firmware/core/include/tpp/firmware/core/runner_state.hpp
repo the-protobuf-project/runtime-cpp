@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/include/tpp/firmware/core/runner_state.hpp runner_state.hpp: the
  * state of the runner (runner.hpp), its sizes and its data members, in the private base
  * class that Runner derives from; the members are those of the runner and keep their

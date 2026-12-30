@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/tests/hold_test.cpp hold_test.cpp: max_hold_ms on the device: an
  * output that is away from its safe level goes there when the application does not write
  * it for that long. For each kind of part, by C++ and by C, with a full alarm table, with

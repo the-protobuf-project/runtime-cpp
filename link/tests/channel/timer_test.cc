@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/channel/timer_test.cc The retransmission timer of the channel layer
  * (spec.md section 6.4): both modes, the retries, the loss of the session, and the effect
  * of progress ACKs (section 6.3). The tests of the later progress ACKs and the

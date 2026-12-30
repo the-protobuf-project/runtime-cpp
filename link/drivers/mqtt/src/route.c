@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/src/route.c The hand-over ring and the order of the PUBACKs
  * (spec.md 4.7 "One unit per PUBLISH"); see net.h. The PUBACK of a unit is sent after the
  * unit was handed to the link, in the order of arrival. @ingroup link_mqtt */

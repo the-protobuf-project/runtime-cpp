@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/adapters/nanopb/tests/c_test_rig.h The rig of c_test.c: its constants,
  * types and helpers, apart from its tests. @ingroup link_nanopb */
 #ifndef LINK_ADAPTERS_NANOPB_TESTS_C_TEST_RIG_H_

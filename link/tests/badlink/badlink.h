@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/badlink/badlink.h
  * A seeded bad link: wraps ONE direction of any transport (send or receive) and, from a
  * seed and per-mille rates, drops, repeats, reorders, delays and corrupts units. Wrap

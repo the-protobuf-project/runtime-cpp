@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/runs/rt_lines.cc The lines of the real-time peers and what
  * the orchestrator does with them: grammar, ledger, endings (the commands are in
  * rt_commands.cc); see rt_run.h. @ingroup link_tests */

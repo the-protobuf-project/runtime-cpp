@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/channel/chan_rx_slot.c
  * Channel receive, part two: the reassembly slots of spec.md section 6.2: finding the
  * slot of a packet, taking one from the pool, freeing it, the reassembly timeout and its

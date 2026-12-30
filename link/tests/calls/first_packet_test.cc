@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/first_packet_test.cc A final ACK before the first packet of a
  * REQUEST, a REPLY or a CANCEL was taken matches nothing (spec.md section 6.3): the
  * message is still sent, and its own ACK completes it. @ingroup link_tests */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/rig/example_device.cc The C++ device of api.md section 1.2, made
  * to compile (and, in main_test.cc's cousin, to run). main() never returns, as on a
  * device. @ingroup link_tests */

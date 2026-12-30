@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/mqtt/mqtt_driver.cc
  * Standalone driver of the MQTT 5 codec target, built with the host compiler and no
  * libFuzzer: it replays every file of a corpus folder, then runs seeded mutations of the

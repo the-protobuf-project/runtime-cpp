@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/minigtest/gtest/message.h The text a test streams after an assertion:
  * ASSERT_EQ(a, b) << "why" << value. @ingroup link_tests */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_MESSAGE_H_

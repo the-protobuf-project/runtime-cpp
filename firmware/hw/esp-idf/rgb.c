@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/esp-idf/rgb.c
  * tpp_hw_rgb_write for the ESP32-S3 over the RMT driver of ESP-IDF 6.1 (esp_driver_rmt):
  * one WS2812 pixel on one data pin, sent with a bytes encoder.

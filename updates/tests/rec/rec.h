@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/rec/rec.h The recorder of the port calls: it puts itself between
    the core and the six tables of the platform and writes down every call (which function,
    its two main arguments) into a hash and a list, then calls the real table. Two runs

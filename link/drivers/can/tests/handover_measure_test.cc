@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/handover_measure_test.cc What the hand-over H costs a
  * link that is busy in both directions (spec.md 4.8, Receiver; link#23): two nodes on the
  * simulated bus, each with N acknowledged publishes of 200 bytes for the other, all

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/conn_test.cc The connection of a link to a transport, with a
  * fake transport that owns or borrows a descriptor: begin, bind, finish, step, close and
  * every refusal, in C. Storage and Connection are in storage_test.cc. @ingroup link_conn

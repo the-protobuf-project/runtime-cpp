@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/duration.h The milliseconds of nanopb's
  * google_protobuf_Duration and back, for the device and the host (C and C++: plain inline
  * functions). @ingroup link_examples */

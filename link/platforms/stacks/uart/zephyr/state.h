@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/zephyr/state.h
  * The state of the Zephyr port of the UART port, shared by zephyr.c and io.c (not for the
  * driver): what a tpp_uart holds, and the static slot of each UART that the devicetree

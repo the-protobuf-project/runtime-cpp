@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/crypto/src/random_host.c
  * The random bytes of a computer: the operating system's generator (getentropy), for the
  * private keys and for the blinding inside Mbed TLS.

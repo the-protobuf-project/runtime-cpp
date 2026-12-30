@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/service.hpp
  * What a generated service is made of (generator.md 12.6): Binding, the borrowed link and
  * the result of Use, which every port is made from, and Bind, the check that Use does on

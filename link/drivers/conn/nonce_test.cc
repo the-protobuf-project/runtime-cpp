@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/nonce_test.cc The nonce of a conn: without a source of the
  * configuration the driver's (here the board's, the operating system's generator on a
  * computer) for the first handshake and for the core's restarts, the source of the

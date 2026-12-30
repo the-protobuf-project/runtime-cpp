@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/start_test.cpp hw/arduino/start.c with
  * hw/esp-idf/store.c: the core of arduino-esp32 erases a store that NVS refuses, and it
  * must not get to do that; and a store that did not start cleanly must never say "no

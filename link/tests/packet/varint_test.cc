@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/packet/varint_test.cc Varints (spec.md section 1): minimal form only,
  * every length, the limits, and the bounds of both directions. @ingroup link_tests */
 #include <cstdint>

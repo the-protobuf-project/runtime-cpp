@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/stub.c The port of a build without a Bluetooth stack:
  * every function says UNSUPPORTED, so that Connect and Use of the same application source
  * build on a computer and refuse at run time. @ingroup link_bluetooth */

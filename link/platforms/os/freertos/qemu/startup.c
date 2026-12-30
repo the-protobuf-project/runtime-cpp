@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/os/freertos/qemu/startup.c Start-up of the QEMU test (Cortex-M3):
  * the vector table, the reset handler and the handlers of faults. @ingroup link_os */
 #include <stdint.h>

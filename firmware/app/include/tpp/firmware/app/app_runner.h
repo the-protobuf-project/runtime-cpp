@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/include/tpp/firmware/app/app_runner.h
  * The runner in the C interface of the firmware library (app.h, which includes it): the
  * alarms, the posted records, the life state, the watchdog and the restart. Unless a

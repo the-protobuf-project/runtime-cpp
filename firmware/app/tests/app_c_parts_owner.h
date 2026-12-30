@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/tests/app_c_parts_owner.h The C half of app_c_parts_test: a lamp
  * whose knob sets the brightness and whose button switches it, as an owner writes it in
  * C11. @ingroup fw_app */

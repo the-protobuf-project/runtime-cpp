@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/reassembly/reassembly_model.h
  * The model of the reassembly fuzz target: what the scripted peer sent for each message
  * (channel, ACKREQ, seq), and the checks that every payload delivered to the application

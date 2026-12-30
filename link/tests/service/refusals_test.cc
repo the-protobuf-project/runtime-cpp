@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/service/refusals_test.cc What a service refuses (generator.md 12.6
  * and 12.13.3): a second Use, a second Serve of an id, a link made with another table, a
  * handler table that is too small, a closed Connection. status() says why, and every

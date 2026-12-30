@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/vec/vec.c The reader of the vector files; see vec.h.
  * @ingroup updates_tests */
 #include "updates/tests/vec/vec.h"

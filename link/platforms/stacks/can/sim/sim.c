@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/sim/sim.c
  * The bus of the simulated CAN: its nodes, the faults a test asks for and the queue of
  * events of each node. The time of the bus (arbitration, the ACK slot, error counts,

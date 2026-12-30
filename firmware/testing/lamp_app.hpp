@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/testing/lamp_app.hpp lamp_app.hpp: what a generator would write for the
  * test service of testing/fixture (lamp.proto), by hand: the wiring table, the sizes of
  * the link, the parts, and the binding of each method to the member function of the

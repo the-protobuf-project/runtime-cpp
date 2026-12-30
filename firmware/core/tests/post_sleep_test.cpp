@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/tests/post_sleep_test.cpp post_sleep_test.cpp: an idle runner
  * sleeps without spinning, and a post or an alarm wakes it at once; stop ends a sleeping
  * runner; a watched pin posts from the interrupt thread and the button is told on the

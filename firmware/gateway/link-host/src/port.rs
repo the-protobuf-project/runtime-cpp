@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 //! The life of the port: a device may be unplugged, come back, or fall silent, and the program goes on.
 use std::io;
 use std::os::unix::fs::MetadataExt;

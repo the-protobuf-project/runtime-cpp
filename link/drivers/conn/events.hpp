@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/events.hpp
  * The events hook in the C++ pump (api.md section 7.1), the same rule as
  * tpp_link_conn_step in step.c: events, then receive, tick and send, then events again,

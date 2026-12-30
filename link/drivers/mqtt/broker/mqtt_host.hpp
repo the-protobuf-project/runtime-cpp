@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/broker/mqtt_host.hpp A host of the MQTT driver over the
  * minimal client, stepped by a test against a broker on 127.0.0.1. Not shipped.
  * @ingroup link_mqtt */

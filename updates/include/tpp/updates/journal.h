@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/include/tpp/updates/journal.h
  * The record of the journal and of the history: 96 bytes, little endian, a CRC-32 over
  * the first 92 (docs/updates/journal.md section 2). The CRC finds torn writes and other

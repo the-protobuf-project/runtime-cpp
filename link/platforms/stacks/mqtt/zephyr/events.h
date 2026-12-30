@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/zephyr/events.h
  * NOT RUN. What the two files of the MQTT client port over the MQTT library of Zephyr
  * share: the callback of the library and the next call of the table, both in

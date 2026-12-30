@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/health/include/tpp/firmware/health/kept_log.hpp kept_log.hpp: the last
  * Error and Warn lines of the log, kept in the retained block, so that a watchdog reset
  * or a crash does not take them. Each line is a copy of its text, not a pointer (a new

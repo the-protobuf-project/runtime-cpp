@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/channel/send_busy_test.cc The final ACK rows of the send side
  * (spec.md sections 6.6, 6.7): BUSY sends the message again as a new one up to nine sends
  * and holds the channel and its slot, every other final status ends the message, and an

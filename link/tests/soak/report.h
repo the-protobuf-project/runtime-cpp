@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/soak/report.h What one soak run reports, and the table that prints
  * it. @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_REPORT_H_

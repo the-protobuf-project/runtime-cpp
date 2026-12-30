@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/pins/include/tpp/firmware/pins/pin_memory.hpp pin_memory.hpp: which
  * pins commands drive, kept over a restart. A panic may restart the processor and leave
  * the pads as they are: a pin that a command had driven then stays on, and the new

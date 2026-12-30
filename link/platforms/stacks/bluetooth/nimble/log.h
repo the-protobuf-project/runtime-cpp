@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/nimble/log.h
  * The log of the NimBLE port, so that a log of the board alone explains a failed link:
  * the connection, the disconnect with its reason, the MTU, the subscription, the

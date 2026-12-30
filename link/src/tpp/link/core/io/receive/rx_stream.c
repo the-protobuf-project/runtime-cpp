@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/receive/rx_stream.c
  * The stream binding of the receive pipeline (spec.md section 4.4): a chunk of bytes goes
  * byte by byte through the frame splitter, and each frame is COBS-decoded in place and

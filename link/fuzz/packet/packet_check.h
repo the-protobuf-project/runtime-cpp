@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/packet/packet_check.h
  * The checks of the packet fuzz target (packet.h of the core): tpp_link_pkt_parse,
  * tpp_link_pkt_head, the varints and the fragment room, on arbitrary bytes. Every check

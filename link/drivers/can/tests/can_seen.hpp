@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/can_seen.hpp What one node of the CAN driver tests saw
  * (the base of Node, can_node.hpp): the publishes, replies, items and events that
  * arrived, and the stream the rig drives. Not shipped. @ingroup link_can */

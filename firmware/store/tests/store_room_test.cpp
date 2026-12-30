@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/store/tests/store_room_test.cpp store_room_test.cpp: the room that an
  * application leaves for the owner record, the settings and the hold time: on the
  * simulated store, and the numbers of the rule for NVS (hw/esp-idf/store_room.h). This

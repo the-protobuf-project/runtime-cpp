@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/esp32s3/main/storage.h
  * The non-volatile storage of the example, started once for every configuration: the
  * application's own code, not Link's. ESP-IDF's radio drivers keep their calibration data

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/start_fake.cpp The ESP-IDF functions that
  * hw/arduino/start.c and hw/esp-idf/store.c call, answering from the state of
  * start_fake.hpp. @ingroup fw_hw */

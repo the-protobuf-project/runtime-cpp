@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/host_args.c The command line of updates_onelink_host
  * (host_args.h): the options of host_main.c with their defaults, and the file of the
  * signed offer. @ingroup updates_onelink */

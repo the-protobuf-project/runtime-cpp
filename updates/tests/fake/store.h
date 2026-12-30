@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/store.h The fake store over the fake flash: the journal and
    the history as rings of cells of 96 bytes, and the manifest blob
    (docs/updates/journal.md section 1, platform.md section 5). It keeps the rule by

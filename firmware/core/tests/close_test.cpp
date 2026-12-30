@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/tests/close_test.cpp close_test.cpp: a link that the program
  * itself closes. Link raises no event then, so the runner says it: LinkLost, the outputs
  * that need the link go safe, and it counts once. @ingroup fw_core */

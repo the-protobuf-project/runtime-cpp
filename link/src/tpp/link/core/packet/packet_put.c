@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/packet/packet_put.c
  * Builders of HELLO, DATA and ACK and the varint writer (spec.md sections 3, 6.1
  * and 7.1); the fragment room is in packet.c. Nothing is written past cap: a counting

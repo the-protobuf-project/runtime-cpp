@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/handover_test.cc The hand-over H of spec.md 4.8
  * (Receiver): H complete units wait for Link, 1 by default; a unit that is complete when
  * H wait is dropped (CAN_RX_FULL), and a first frame that finds H waiting is answered FC

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/scen/powercut_test_rig.h The rig of powercut_test.c: its
  * constants, types and helpers, apart from its tests. @ingroup updates_tests */
 #ifndef UPDATES_TESTS_SCEN_POWERCUT_TEST_RIG_H_

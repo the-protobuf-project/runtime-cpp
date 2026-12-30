@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/Arduino.h
  * A small stand-in for the Arduino core of the ESP32-S3 on a computer: only what
  * hw/arduino calls, with the numbers and the types of arduino-esp32 4.0.0. fake.cpp does

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/zephyr/zephyr.c
  * The UART port over Zephyr's interrupt-driven UART API (uart_irq_callback_user_data_set,
  * uart_irq_rx_enable, uart_irq_tx_enable, uart_fifo_read, uart_fifo_fill); the interface

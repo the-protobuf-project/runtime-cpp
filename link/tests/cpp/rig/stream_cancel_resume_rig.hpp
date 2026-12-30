@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/rig/stream_cancel_resume_rig.hpp The rig of
  * stream_cancel_resume_test.cc: two links over the memory wire, window 2, one channel for
  * all; a cancel at each point of a streaming call, and the work that comes next.

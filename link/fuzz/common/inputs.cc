@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/common/inputs.cc Input generation of the standalone driver (see
  * inputs.h). @ingroup link_fuzz */
 #include "link/fuzz/common/inputs.h"

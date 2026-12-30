@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/support/support.h Helpers shared by the tests: a valid configuration,
  * aligned memory, and a link that is initialised or not. @ingroup link_tests */
 #ifndef TPP_TESTS_SUPPORT_H_

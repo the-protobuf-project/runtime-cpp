@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base_table.hpp
  * The handler table of LinkBase: find, claim, retire, reserve, and the table of results
  * awaited (api.md section 5.1). A second serve of an id that has a handler is refused

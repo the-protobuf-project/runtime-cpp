@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/stream/stream_ready_test.cc A sender that was refused is told
  * when it can send again (Step::Ready): once for the refusals before an Ev::CanSend,
  * never without a refusal, never after the call ended. A slow consumer holds its items

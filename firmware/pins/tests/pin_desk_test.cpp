@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/pins/tests/pin_desk_test.cpp pin_desk_test.cpp: the pins of the pin
  * commands: the four rules, setup, write with and without a hold, read, watch, and going
  * back to the safe level. @ingroup fw_pins */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/packet.h
  * The codec of the minimal MQTT 5 client (docs/mqtt.md section 4): the packets that
  * spec.md 4.7 needs, as bytes, with no socket and no allocation. Encoders write a whole

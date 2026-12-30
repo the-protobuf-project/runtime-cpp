@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/gateway/link-host/tests/device.c The device of the tests, on Link's C
  * core: "device" makes a pseudo-terminal, prints its path, and answers on it until its
  * input ends. A line of input changes it: "mute" stops it (as a board that hangs), "talk"

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link.h
  * Link v1, the C contract (api.md section 2): the umbrella header. Include this one.
  * Constants are in tpp/link/codes.h, structs in tpp/link/types.h, functions in

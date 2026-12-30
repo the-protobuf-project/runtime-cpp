@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/claim/tests/owner_record_test_rig.hpp The rig of owner_record_test.cpp:
  * its constants, types and helpers, apart from its tests. @ingroup fw_claim */
 #ifndef FIRMWARE_CLAIM_TESTS_OWNER_RECORD_TEST_RIG_HPP_

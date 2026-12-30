@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/rig/remote.cc A peer process as the orchestrator sees it; see
  * remote.h. @ingroup link_tests */
 #include "link/tests/interop/rig/remote.h"

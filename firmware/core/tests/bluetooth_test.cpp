@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/tests/bluetooth_test.cpp bluetooth_test.cpp: the runner on Link's
  * Bluetooth transport, over the fake stack of Link's own tests (no radio). A phone that
  * goes away is lost at once, not after a PING; the relay, an output that needs the link,

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/setup/peer_hello.h The HELLO that the peer of the channel and setup
  * rig (rig.h) sends, built from the settings of a rig. @ingroup link_tests */
 #ifndef TPP_TESTS_SETUP_PEER_HELLO_H_

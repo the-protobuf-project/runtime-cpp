@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/thermometer/device.hpp
  * The application of the thermometer device, the same source on a computer and on a
  * board: it serves SetInterval, publishes a reading with an acknowledgement every

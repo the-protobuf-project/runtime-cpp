@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/events/answer.c
  * The part of the events module that calls no application callback: the count of a
  * refused message, the ACK status that answers a handler's result, and the pending-loss

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 // The mixed test's picture: a C device with a Kotlin host, and a Kotlin device with a C host, over UDP.
 
 import { box, boxWidth, INK, line, svg, zone } from "./kit/diagram.ts";

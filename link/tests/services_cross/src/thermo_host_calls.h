@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/services_cross/src/thermo_host_calls.h What thermo_host.c and
  * thermo_host_calls.c share: the phases of the script, the uptime step of the readings,
  * and the steps of the two calls. @ingroup link_tests */

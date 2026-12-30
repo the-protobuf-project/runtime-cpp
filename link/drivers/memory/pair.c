@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/memory/pair.c In-memory transport pair; see pair.h.
  * @ingroup link_memory */
 #include "link/drivers/memory/pair.h"

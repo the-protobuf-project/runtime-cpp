@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/badlink/stream_sim_device.hpp The device side of Sim
  * (stream_sim.hpp): the table of served calls and the three handlers. @ingroup link_tests
  */

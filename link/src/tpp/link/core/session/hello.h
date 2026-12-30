@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/session/hello.h
  * The session layer, part one (spec.md sections 8.1 to 8.3, 8.7 and 14.1): the HELLO
  * rules, the nonce, the transitions between CLOSED, HELLO, ESTABLISHED and OPEN, and the

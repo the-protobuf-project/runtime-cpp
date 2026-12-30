@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/vec/manifest_dev.h The device of the manifest vectors
  * (manifest_run.c): its facts and the signature algorithms it takes, set from the
  * key=value words of a line. Not shipped. @ingroup updates_tests */

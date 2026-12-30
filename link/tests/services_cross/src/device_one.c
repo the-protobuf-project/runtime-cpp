@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/services_cross/src/device_one.c The C device of the case
    two_services_one_package, for the cross test: the Thermometer and the Device service of
    acme.thermo.v1 on one link over UDP on 127.0.0.1, from the files that protoc-gen-link

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/analog_test.cpp tpp_hw_adc_* and tpp_hw_pwm_* of
  * hw/arduino over the fake core: the first duty of a PWM, the pins that share a timer,
  * and the 0 of a failed reading. The tests of the ADC are in adc_test.cpp. @ingroup fw_hw

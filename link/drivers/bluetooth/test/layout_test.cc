@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/layout_test.cc The parts of the Bluetooth ports that
  * need no stack (layout.h), against bytes written by hand from the Bluetooth Core
  * Specification (Vol 3 Part C section 11 and the Core Specification Supplement, part A:

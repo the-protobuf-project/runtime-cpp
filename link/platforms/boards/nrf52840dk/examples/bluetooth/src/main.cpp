@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/nrf52840dk/examples/bluetooth/src/main.cpp The board
  * nrf52840dk, Bluetooth, C++: bluetooth::Connect and the application loop of api.md
  * section 7.1 (pump, then wait), and udp::Connect, which builds on this board and answers

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/health/src/kept_log.cpp kept_log.cpp: the Error and Warn lines in the
  * retained block, read at boot and written as they come. @ingroup fw_health */
 #include "tpp/firmware/health/kept_log.hpp"

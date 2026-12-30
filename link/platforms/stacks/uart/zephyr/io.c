@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/zephyr/io.c The byte moving of the Zephyr UART port:
  * read, write and wait; opening, closing and the interrupt are in zephyr.c.
  * @ingroup link_stacks */

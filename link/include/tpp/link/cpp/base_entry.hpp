@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base_entry.hpp
  * LinkEntry: the entry points of LinkBase (base.hpp) that forward to the C core and need
  * only the state of the link, not its handlers, with the encode buffer and the flush of

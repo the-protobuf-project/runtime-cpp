@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/device/src/device_steps.hpp device_steps.hpp: the commands that a
  * request and a step of a batch both hold: one line for each. The members have the same
  * names and numbers in both messages, so one template serves both. Private to the

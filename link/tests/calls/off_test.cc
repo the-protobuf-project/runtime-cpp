@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/off_test.cc What the core does when calls are built out
  * (TPP_LINK_CALLS=0, link/include/tpp/link/core/state.h): the public functions answer
  * UNSUPPORTED, a REQUEST that arrives is answered UNSUPPORTED (the rule of spec.md

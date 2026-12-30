@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/pico2w/examples/bluetooth/main.cpp The pico2w board,
  * Bluetooth: the thermometer device of link/examples/thermometer (the source that the
  * host program and the ESP32-S3 example run too) over bluetooth::Connect, which starts

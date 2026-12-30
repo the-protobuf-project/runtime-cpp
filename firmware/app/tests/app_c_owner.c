@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/tests/app_c_owner.c app_c_owner.c: an owner's C code over
  * tpp/firmware/app/app.h only. It is compiled as C11. @ingroup fw_app */
 #include "app_c_owner.h"

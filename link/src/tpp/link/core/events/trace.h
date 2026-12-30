@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/events/trace.h
  * Call tracing inside the core (docs/tracing.md; the public event is tpp/link/trace.h). A
  * site is TPP_LINK_TR(l, code, .field = value, ...): with TPP_LINK_TRACE 0 it is

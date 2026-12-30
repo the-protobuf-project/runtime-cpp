@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/service/host_program.hpp The host program of generator.md 12.11
  * (C++), as a class that a test steps: the same two services, the same subscription, the
  * same three calls, over a wire in memory and a clock that the test moves. What a test

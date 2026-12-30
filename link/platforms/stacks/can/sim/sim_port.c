@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/sim/sim_port.c
  * The functions of the CAN port (can.h) over a simulated bus: the state of a tpp_can is
  * the bus and the number of the node.

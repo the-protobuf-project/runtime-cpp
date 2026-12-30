@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base_dispatch.hpp
  * The C callbacks of LinkBase (the handler table lookup, events, nonces, results) and the
  * sends that take already encoded bytes. The payload a handler is given is valid only

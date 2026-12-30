@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/schedule/sched_stream.c
  * The stream binding of the send scheduler (spec.md section 4.4): the packet, with its
  * CRC trailer when the binding has one, is COBS-encoded forward from the tail of the unit

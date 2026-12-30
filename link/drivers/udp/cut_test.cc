@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/udp/cut_test.cc No stack is asked to flag a cut datagram: receive
  * reads one byte more than the room it has and drops a datagram that fills that. A
  * datagram of exactly the room is handed on whole; one byte more is dropped and counted,

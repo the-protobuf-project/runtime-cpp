@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/testing/claim_rig.hpp claim_rig.hpp: a device with the claim on, and a
  * host that sends ExecuteCommand as bytes, on one wire in memory. The table of the
  * fixture has no device service: its row 32 is Dim, which the application of the tests

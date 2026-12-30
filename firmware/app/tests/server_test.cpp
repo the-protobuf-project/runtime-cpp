@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/tests/server_test.cpp
  * @brief The rule of LifeCheck in each life state, and the chain of a Server without a
  * link.

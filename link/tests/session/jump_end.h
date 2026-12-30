@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/jump_end.h One side of the forward-jump rig (jump_rig.h): a
  * real link of the C core with its own clock, and what its application saw.
  * @ingroup link_tests */

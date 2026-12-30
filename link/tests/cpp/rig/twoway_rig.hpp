@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/rig/twoway_rig.hpp The rig of the tests of calls in both
  * directions on one channel: two links of rig.hpp with tapped ports (every unit sent is
  * written to a log), a handler with a way of answering, and a clock that steps both links

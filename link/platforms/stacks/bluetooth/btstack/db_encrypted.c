@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/btstack/db_encrypted.c Optional: BTstack's own
    licence forbids commercial use without an agreement with its authors and the Pico SDK's
    licence for the radio allows it on Pico W family boards only; nothing of either is

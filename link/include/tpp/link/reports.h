@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/reports.h
  * The structs that the link fills when asked (api.md section 3): the peer and session
  * facts of tpp_link_get_peer_info and the event counters of tpp_link_get_counters. They

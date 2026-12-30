@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/order_test.cc The order at every entry point (api.md section
  * 4, rule 5): (1) the handle checks and BAD_STATE, (2) the due timers, (3) the arguments;
  * an INVALID_ARGUMENT leaves everything else unchanged. Also: a call that does not return

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/pico2w/examples/config/FreeRTOSConfig.h
  * The kernel configuration of the build tests of the board pico2w (api.md section 7.1):
  * upstream FreeRTOS-Kernel V11.3.3 with its RP2350_ARM_NTZ port (Cortex-M33, no

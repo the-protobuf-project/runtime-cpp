@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/service/status.c What the calls of the service answer with (svc.h): the
    messages filled from the core's status and records, whether the device knows an
    attempt, and the status of Link that a result of the core means.

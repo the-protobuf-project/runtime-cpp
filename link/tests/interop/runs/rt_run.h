@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/runs/rt_run.h The real-time run: two peer processes over real
  * UDP, a wall clock, and the traffic and the checks owned here (docs/interop.md section
  * 6). @ingroup link_tests */

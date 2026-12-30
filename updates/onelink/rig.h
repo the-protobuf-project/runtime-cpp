@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/rig.h The rig of the one-link tests: the fake device and its
    core (scen.h), the device on one Link with the Thermometer and the updates service
    glue, the host on another Link with the Thermometer host side and the updates host, and

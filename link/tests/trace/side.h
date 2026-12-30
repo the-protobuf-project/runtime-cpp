@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/trace/side.h One side of the trace rig (rig.h): a real link of the C
  * core with a trace hook, and handlers that take everything. @ingroup link_tests */
 #ifndef TPP_TESTS_TRACE_SIDE_H_

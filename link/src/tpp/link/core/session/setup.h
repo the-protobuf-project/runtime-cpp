@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/session/setup.h
  * The session layer, part two (spec.md sections 8.5, 8.6 and 9): channel 0 control
  * opcodes (SETUP, PING, CLOSE), the SETUP TLVs, the agreement on names, schemas and

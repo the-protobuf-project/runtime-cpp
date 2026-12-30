@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/ctl/src/feed.hpp feed.hpp: the clock of the client and the items of a
  * request stream, which run.cpp sends. Not for a program that uses the client.
  * @ingroup fw_ctl */

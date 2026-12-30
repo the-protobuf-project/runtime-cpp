@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/reassembly/reassembly_drain.cc A step: what goes in (Send, SendWire,
  * Advance), what the link sends, and the checks after every step (see reassembly_link.h).
  * @ingroup link_fuzz */

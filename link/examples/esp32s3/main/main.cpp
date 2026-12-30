@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/esp32s3/main/main.cpp The thermometer device on an ESP32-S3: the
  * application of examples/thermometer/device.hpp, the same source that the host program
  * runs, over the transport that Kconfig picked (menu "Thermometer example"): Bluetooth by

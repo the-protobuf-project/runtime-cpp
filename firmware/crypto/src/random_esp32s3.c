@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/crypto/src/random_esp32s3.c
  * The random bytes of the ESP32-S3: esp_fill_random, and only while something feeds it.
  * ESP-IDF fills the buffer without a word when nothing does, and such bytes are not fit

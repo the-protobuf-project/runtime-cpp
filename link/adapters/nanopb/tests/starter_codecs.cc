@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/adapters/nanopb/tests/starter_codecs.cc The C++ codec of one starter
  * message over the adapter, as two functions that the application's code calls: the code
  * that the size table of README.md measures for C++ (-Os, no exceptions, no RTTI). With

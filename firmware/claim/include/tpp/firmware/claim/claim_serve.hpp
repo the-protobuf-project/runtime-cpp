@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/claim/include/tpp/firmware/claim/claim_serve.hpp claim_serve.hpp:
  * answers the command "claim" of tpp.firmware.v1.Device.ExecuteCommand (id 32 of every
  * device) for a device that has the claim and not the whole device service. It reads and

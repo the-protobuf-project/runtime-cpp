@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/device_args.c The command line of updates_onelink_device
  * (device_args.h): the options of device_main.c and their defaults.
  * @ingroup updates_onelink */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/types.h
  * Link public structs (api.md sections 2 and 3). Every struct starts with struct_size and
  * abi_version, has no implicit padding on 32-bit and 64-bit targets, and only ever grows

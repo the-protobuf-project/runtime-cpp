@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/nimble/port.c
  * The Bluetooth port of NimBLE as ESP-IDF 6.1.0 ships it (api.md section 7.1;
  * link/drivers/bluetooth/port.h): register, bind, error and the state shared by the other

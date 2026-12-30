@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/vec/reason_names.h The names of tpp_updates_reason as the vector
  * files write them (the enum value without its prefix). Not shipped.
  * @ingroup updates_tests */

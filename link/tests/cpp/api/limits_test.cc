@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/api/limits_test.cc Limits and refusals: a full handler table, a
  * retired id, a payload that is too large, ids and channels out of range.
  * @ingroup link_tests */

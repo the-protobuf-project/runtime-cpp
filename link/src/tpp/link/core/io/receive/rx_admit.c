@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/receive/rx_admit.c
  * The admission checks of spec.md section 5.4 for DATA that belong to the channel layer:
  * the ACKREQ column of the table of channel 0 and of the message kinds, the state, the

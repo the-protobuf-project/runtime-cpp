@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/common/fuzz_util.h
  * Shared helpers of the fuzz targets and the standalone driver: a byte vector, hex text,
  * and the failure report. Test code: it uses the standard library and is never part of

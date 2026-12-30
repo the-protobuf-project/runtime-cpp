@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/crypto/tests/secure_test.cpp secure_test.cpp: a device whose link is
  * protected (tpp/firmware/crypto/encryption.hpp), with the crypto interface of
  * crypto/src/psa.c, against hosts of every kind. Between them sits a relay, as an

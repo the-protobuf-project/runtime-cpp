@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/rig/rig_setup.cc Starting and ending a lockstep run: the
  * peers, the bad links, reboots and counters; see rig.h. @ingroup link_tests */
 #include "link/tests/interop/rig/rig.h"

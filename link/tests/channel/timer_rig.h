@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/channel/timer_rig.h The helpers of timer_test.cc: a payload of 20
  * bytes, two fragments at 20-byte packets. @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_CHANNEL_TIMER_RIG_H_

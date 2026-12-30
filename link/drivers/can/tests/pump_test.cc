@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/pump_test.cc The conn step of the CAN driver over a
  * scripted port, with a frame of the peer arriving before each events call of one step
  * (api.md section 7.1, link#22): the events hook reads the port, and a frame that

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/btstack/layout.h
  * The parts of the BTstack port that need no BTstack (api.md section 7.1), so that a
  * computer can test them: the meaning of the status codes that BTstack's calls return.

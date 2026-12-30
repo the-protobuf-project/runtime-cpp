@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/benches/bench_test.cc Smoke test of the benchmark: a small cell of each
  * mode delivers every message intact. @ingroup link_benches */
 #include "gtest/gtest.h"

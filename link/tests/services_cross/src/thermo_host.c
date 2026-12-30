@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/services_cross/src/thermo_host.c One Thermometer service of the C
  * host of the cross test (thermo_host.h): its codecs, the topic of readings and the
  * phases of its script; the two calls are in thermo_host_calls.c. The numbers are those

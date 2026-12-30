@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/adapters/nanopb/tests/cpp_test.cc The C++ side of the adapter:
  * CodecFor<Msg> over nanopb, with the messages of adapter_test.proto and of the starter.
  * @ingroup link_nanopb */

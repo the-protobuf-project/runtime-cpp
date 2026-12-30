@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/layout.c
  * The array offsets and the slot-array accessors of layout.h. They are ordinary
  * functions, not static inline ones: expanded at every use, the chain of multiplications

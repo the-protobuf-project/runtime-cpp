@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/src/runner_records.cpp runner_records.cpp: the posted records
  * inside the runner: the post queue, the records it takes, and the watched buttons that
  * post them. @ingroup fw_core */

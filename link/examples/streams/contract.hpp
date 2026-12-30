@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/streams/contract.hpp
  * What the three streaming examples share: a Number (four bytes copied as they are, good
  * for two machines of one byte order and nothing more), the limits and the configuration

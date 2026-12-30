@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/channel/fake_messages.h A stand-in for the message layer (messages.c
  * is another module's work): it admits every id, records what is delivered and what an
  * own message ended with, and sends a publish through the channel layer. The channel

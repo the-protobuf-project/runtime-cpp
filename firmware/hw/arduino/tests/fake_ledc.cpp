@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/fake_ledc.cpp The PWM of the fake Arduino core (the
  * ledc calls of Arduino.h), as cores/esp32 of arduino-esp32 4.0.0 does it, as far as
  * hw/arduino can notice. @ingroup fw_hw */

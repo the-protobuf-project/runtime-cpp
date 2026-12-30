@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/security/handshake.c
  * The handshake of spec.md section 10.3 at the level of the session: what happens at
  * ESTABLISHED (the SECURE bit hint, the roles, the unit floor, the own key, message 1),

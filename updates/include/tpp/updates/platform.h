@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/include/tpp/updates/platform.h
  * The platform interfaces of the updates capability: boot (which image runs, how to try
  * one, how to keep it), slot (the area that receives the new image) and store (the

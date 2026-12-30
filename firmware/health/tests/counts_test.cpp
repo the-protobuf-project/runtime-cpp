@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/health/tests/counts_test.cpp counts_test.cpp: the fault counters in the
  * retained block: kept over a restart, cleared by a power on, not trusted when damaged,
  * and harmless to the crash loop rule. @ingroup fw_health */

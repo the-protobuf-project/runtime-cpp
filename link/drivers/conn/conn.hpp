@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/conn.hpp
  * The C++ side of link/drivers/conn: Storage<L> (storage.hpp) holds a Link<L> and the
  * connection to its transport (no heap, constant-initialised, so a static constinit

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/flash.h The fake flash, strict because the safety of the
    design rests on it (docs/updates/tests.md section 1). An erase unit is erased as a
    whole (an erase that is cut leaves half of the unit cleared and the rest random). A

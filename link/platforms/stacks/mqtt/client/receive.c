@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/receive.c What the minimal MQTT client reads:
  * the packets of the broker as events, the faults as LOST with their reason, and the
  * keep-alive; see client.h and state.h. @ingroup link_stacks */

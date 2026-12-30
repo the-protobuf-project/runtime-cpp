@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/host_test.c The host of the computer test: a C program
    with the generated files of the case starter_host. It opens a session with the device
    of the starter over UDP on 127.0.0.1 and runs the phases of host_phases.c and

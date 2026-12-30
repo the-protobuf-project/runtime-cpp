@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/store/tests/store_records_test.cpp store_records_test.cpp: a store that
  * refuses gives the defaults and says why, values of other versions and an unknown record
  * format, a range of keys erased with its neighbours kept, and an equal or too large

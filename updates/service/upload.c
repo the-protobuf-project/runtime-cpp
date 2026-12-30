@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/service/upload.c UploadImage, the client stream (transfer.md sections 3,
    5 and 8): the first item names the attempt and opens the upload in the core, each item
    is staged by the core and consumed as credit when its chunk was written, and the reply

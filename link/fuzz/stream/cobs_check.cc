@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/stream/cobs_check.cc CheckFrame and CheckContent: the COBS decoder,
  * the canonical encoder and the CRC against reference versions. @ingroup link_fuzz */
 #include <algorithm>

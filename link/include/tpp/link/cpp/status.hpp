@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/status.hpp
  * Status, Rpc and Result<T>: how the C++ layer reports every outcome, in place of
  * exceptions (api.md section 5.1). A Status is the int32_t result code of the C core

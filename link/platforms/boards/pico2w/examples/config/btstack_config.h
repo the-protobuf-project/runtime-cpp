@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/pico2w/examples/config/btstack_config.h
  * The BTstack configuration of the Bluetooth build test of the board pico2w: ENABLE_BLE
  * comes from the SDK; LE peripheral only, LE Secure Connections with the library's own

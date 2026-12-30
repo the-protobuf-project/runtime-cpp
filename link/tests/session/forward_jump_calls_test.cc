@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/forward_jump_calls_test.cc A clock that jumps forward,
  * continued (forward_jump_test.cc): a call that waits for its reply, a stream whose
  * credit is used, and a HELLO that waits for the peer. The deadline of a call is a timer

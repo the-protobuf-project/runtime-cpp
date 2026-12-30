@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/noise_test.cc The Noise object of Link against every entry
  * of vectors/noise (the cacophony entry of Noise_NNpsk0_25519_ChaChaPoly_SHA256: data of
  * another project, never edited), then the failures that the object must report as

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/include/tpp/hw_radio.h
  * Two calls for a program that starts a radio (Wi-Fi or Bluetooth) by itself or through
  * Link. Only the implementation for the ESP32-S3 has it (hw/esp-idf/entropy.c, also in

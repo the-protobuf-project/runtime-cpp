@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/os/zephyr/qemu/src/test_clock.c The clock and the timed waits:
  * k_uptime_get is monotonic, never jumps, and a wait that nobody wakes ends at its time
  * (within the tick of the kernel). @ingroup link_os */

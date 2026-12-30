@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/vec/manifest_run.c Runs every case of updates/vectors/manifest.vec
    through the manifest codec and the crypto table: per verb the cases, the passed and the
    failed; none is skipped. The device lines are read by manifest_dev.c. Usage:

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/session/setup_rx.c
  * The session layer, part two (b): the peer's SETUP (spec.md section 8.5): the TLV scan,
  * where the first failure decides, then the agreement of section 9 and the events in the

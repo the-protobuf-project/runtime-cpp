@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/soak/repro_cancel.cc Reproduction of a finding of the soak (seeds
  * 129, 1249, 1004, 1220, 1368 of the harsh profile, calls on): a call whose deadline
  * passed while its REQUEST had its final ACK OK leaves a CANCEL waiting for the channel's

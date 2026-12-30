@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/call/reason_test.cc The four statuses that only a callee answers,
  * with their google.rpc.Code numbers, and the short reason of a failure: Reply::fail with
  * a reason reaches the caller's Outcome::reason; one longer than kMaxReason and a failure

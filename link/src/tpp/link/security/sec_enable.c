@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/security/sec_enable.c
  * The calls of the application (spec.md section 10.2 and 10.4: tpp_link_security_enable
  * and the counters), the wiping of the state, and the small notes of the receive pipeline

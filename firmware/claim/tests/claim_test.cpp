@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/claim/tests/claim_test.cpp claim_test.cpp: the claim over a real
  * session: the first claim, the second one, a restart, a lost link, what is refused while
  * Unclaimed, and a device without the option. @ingroup fw_claim */

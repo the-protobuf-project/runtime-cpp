@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/twoway_test.cc Calls in opposite directions on one channel,
  * with the C core alone (two tpp_link objects over a wire in memory that records every
  * unit). spec.md 6.7: a send says WOULD_BLOCK while the channel has an acknowledged

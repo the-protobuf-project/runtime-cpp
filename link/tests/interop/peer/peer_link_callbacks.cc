@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/peer/peer_link_callbacks.cc The callbacks of the link of a
  * peer: the lines it writes to the rig, and its nonces; see peer_link.h.
  * @ingroup link_tests */

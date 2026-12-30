@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/include/tpp/firmware/settings/remembered.hpp remembered.hpp:
  * one field of a product's message Remembered: a typed value that comes back after a
  * power cut. The generated base has one of these for each field, loads them all before

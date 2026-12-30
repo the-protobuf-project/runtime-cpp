@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/pins.cpp
  * tpp_hw_pin_setup, tpp_hw_pin_write and tpp_hw_pin_read over the Arduino API: pinMode,
  * digitalWrite, digitalRead. Compiled for the ESP32-S3, never run on a board.

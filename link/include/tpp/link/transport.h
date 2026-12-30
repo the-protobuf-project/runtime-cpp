@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/transport.h
  * The C transport description (api.md section 7): what a binding hands to the application
  * loop. Link never calls a transport; the application moves bytes between the two.

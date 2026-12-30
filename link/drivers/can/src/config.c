@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/src/config.c
  * The range checks of the settings of the CAN binding (spec.md 4.8, "What a deployment
  * configures"): a setting out of its range is refused with INVALID_ARGUMENT, and the

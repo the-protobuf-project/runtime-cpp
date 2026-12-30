@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/parts/include/tpp/firmware/parts/dimmer.hpp dimmer.hpp: one PWM output,
  * set from 0 to 1000 per mille: a dimmed lamp, or the enable pin of a motor driver. It
  * talks to the chip only through tpp_hw_pwm_setup and tpp_hw_pwm_write (tpp/hw_analog.h).

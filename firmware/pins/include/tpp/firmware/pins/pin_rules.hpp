@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/pins/include/tpp/firmware/pins/pin_rules.hpp pin_rules.hpp: which pins
  * a command from outside may reach. Three lists decide: the pin table of the board, the
  * wiring of the project, and the switch "pins: open". It is checked on the device for

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/device/include/tpp/firmware/device_service_inline.hpp
  * device_service_inline.hpp: the bodies of the small members of the standard service
  * (device_service.hpp): the setters, the count of refusals and the stop.

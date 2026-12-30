@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/esp-idf/watch.c
  * tpp_hw_pin_watch for the ESP32-S3: one edge interrupt of the GPIO driver (the shared
  * interrupt service of driver/gpio.h) for each watched pin.

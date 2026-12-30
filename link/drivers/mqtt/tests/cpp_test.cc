@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/tests/cpp_test.cc The C++ face of the MQTT driver (mqtt.hpp):
  * Connect and Use over a Storage, a host with its links, the refusals, the memory given
  * back by release. @ingroup link_mqtt */

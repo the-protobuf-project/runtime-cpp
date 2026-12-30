@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/loss_test.cc Calls and the loss of the session (spec.md
  * sections 7.4, 7.6 and 8.7): UNAVAILABLE for what the application can see, silence for
  * the rest, no event of its own for a served call, and the numbering of the next session.

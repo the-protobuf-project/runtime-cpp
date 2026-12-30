@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link_typed.h
  * Typed helpers for C (api.md section 2.1): static inline functions over tpp/link.h that
  * encode a message into caller scratch and make the plain call. Optional; not part of the

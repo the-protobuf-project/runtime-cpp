@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/udp/wake_test.cc The wake of the UDP driver (api.md section 7.2):
  * tpp_link_conn_wake and Connection::wake end the wait that sleeps in poll on the socket
  * and on the signal of the application, over sockets on 127.0.0.1; the cases are those

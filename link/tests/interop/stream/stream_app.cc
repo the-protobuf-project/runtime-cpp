@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/stream/stream_app.cc The application of the streaming run;
  * see stream_app.h and docs/interop.md section 8.5. @ingroup link_tests */
 #include "link/tests/interop/stream/stream_app.h"

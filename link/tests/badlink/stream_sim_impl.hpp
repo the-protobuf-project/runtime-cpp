@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/badlink/stream_sim_impl.hpp The members of Sim (stream_sim.hpp): the
  * failure, the calls of the app, and the loop (the device handlers are in
  * stream_sim_device.hpp). @ingroup link_tests */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/soak/rng.h Deterministic numbers and payloads of the soak: one
  * generator, and message bodies that carry their own counter so that the receiver can
  * name the message and check every byte without any state shared with the sender.

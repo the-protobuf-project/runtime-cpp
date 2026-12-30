@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/ctl/src/words.hpp words.hpp: what the source files of the client share:
  * the command line, the words of a line, the lines of standard input, the help texts. Not
  * for a program that uses the client. @ingroup fw_ctl */

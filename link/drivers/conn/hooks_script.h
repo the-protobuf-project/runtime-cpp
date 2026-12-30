@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/hooks_script.h The scripted driver of the hook tests
  * (hooks_test.cc, step_events_test.cc): a queue in which events and received units keep
  * their order, a recorded wait, a nonce source and a conn built over them as a driver's

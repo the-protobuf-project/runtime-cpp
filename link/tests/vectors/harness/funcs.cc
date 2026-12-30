@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/harness/funcs.cc funcs.cc: the function cases (no link): crc,
  * cobs_encode and cobs_decode against the frame functions. @ingroup link_tests */
 #include <algorithm>

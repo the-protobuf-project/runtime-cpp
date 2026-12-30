@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/esp-idf/store_room.h
  * How much room of NVS the application's values leave for the library's own (store.c).
  * Numbers only, no framework header, so a test on a computer checks them.

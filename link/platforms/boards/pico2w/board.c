@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/pico2w/board.c The board "pico2w": the nonce source over
  * get_rand_32 of pico_rand, and the UART table of board_config.h; see board.h.
  * @ingroup link_boards */

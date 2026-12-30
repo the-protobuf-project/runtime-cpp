@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/memory/queue.h
  * Internal: a ring of fixed-size unit slots in caller memory, used by the in-memory pair
  * (one queue per direction). Slot layout: a 4-byte length, then unit_max bytes. No

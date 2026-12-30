@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/packet/build_refused_test.cc The builders refuse what has no wire
  * form: the fields of DATA, of the message headers and of ACK, and bad arguments.
  * @ingroup link_tests */

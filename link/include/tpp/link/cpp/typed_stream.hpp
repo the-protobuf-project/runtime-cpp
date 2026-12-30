@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/typed_stream.hpp
  * The three streaming method shapes (spec.md section 7.7, the table of conventions): the
  * thunks that decode an item and run the stored callable, and the definitions of

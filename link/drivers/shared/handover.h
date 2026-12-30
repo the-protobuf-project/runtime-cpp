@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/shared/handover.h
  * Hand-over from another task or an interrupt to the application's task (api.md
  * section 7.1): a bounded queue of fixed-size records, many producers and one consumer,

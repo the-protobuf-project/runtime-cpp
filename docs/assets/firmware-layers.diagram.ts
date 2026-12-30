@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 // The layers of the firmware member of runtime-cpp. Calls go down only.
 import { box, INK, line, svg, text, zone } from "./kit/diagram.ts";
 

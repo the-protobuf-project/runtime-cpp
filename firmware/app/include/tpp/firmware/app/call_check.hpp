@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/include/tpp/firmware/app/call_check.hpp
  * What a check before a call knows, and the first check (runtime-cpp#28): MethodDesc
  * (what a generator says about a method), CallCtx (one call), CallCheck (a check: Rpc::Ok

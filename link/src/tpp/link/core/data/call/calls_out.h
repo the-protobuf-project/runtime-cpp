@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/call/calls_out.h
  * Caller side of a call (spec.md sections 7.4 and 7.5, state machine 14.4): the table of
  * issued calls, REPLY matching, deadlines, cancel. An entry is Issued (REQUEST queued or

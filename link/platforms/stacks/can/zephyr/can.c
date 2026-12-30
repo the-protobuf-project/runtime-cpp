@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/zephyr/can.c
  * The CAN port on a Zephyr CAN controller (zephyr/drivers/can.h): tpp_can_* over
  * can_send, can_add_rx_filter and can_add_state_change_callback. NOT RUN: this file has

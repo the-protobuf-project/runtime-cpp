@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/zephyr/mqtt_zephyr.h
  * NOT RUN. The MQTT client port over the MQTT library of Zephyr (mqtt.c and mqtt_events.c
  * in this folder): the state of one client and the function that fills the table of the

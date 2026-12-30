@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/common/include/tpp/firmware/common/ending.hpp ending.hpp: how a command
  * from outside ended, in the words of google.rpc.Code. The pin desk and the settings
  * answer with it. @ingroup fw_common */

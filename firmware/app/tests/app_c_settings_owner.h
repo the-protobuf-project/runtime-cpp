@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/tests/app_c_settings_owner.h The C half of app_c_settings_test:
  * code as an owner writes it in C11 that reads settings of every type. @ingroup fw_app */
 #ifndef TPP_FIRMWARE_TESTS_APP_C_SETTINGS_OWNER_H_

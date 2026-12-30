@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/tests/driver_codes_test.cc The reason codes of spec.md 4.7
  * that the application is told, and the reason code of the DISCONNECT on the wire, over a
  * scripted port: a wildcard that the CONNACK does not allow (no SUBSCRIBE, DISCONNECT

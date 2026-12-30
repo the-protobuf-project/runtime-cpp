@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/selftest/selftest_util.h selftest_util.h: helpers of the
  * runner self-tests: run a small inline vector against the fake core. @ingroup link_tests
  */

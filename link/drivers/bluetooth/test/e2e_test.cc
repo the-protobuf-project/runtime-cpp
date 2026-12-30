@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/e2e_test.cc Two links end to end through the fake
  * stack: a publish with acknowledgement and a call both ways, with the stack's report
  * immediate, delayed, refused once or often (WOULD_BLOCK) and failing; the unit size that

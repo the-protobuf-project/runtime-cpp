@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/stream/strm_int.h
  * Internal to the streaming modules (strm_*.c): the windows, the table lookups of the
  * open calls and the credit arithmetic of spec.md section 7.7. Nothing else includes it.

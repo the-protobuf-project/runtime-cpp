@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/cpp/face_test_host.hpp The first half of the rig of face_test.cc:
  * the updater of the scenarios written against tpp::updates::Updates, with the restart,
  * the poll and the upload it is made of (the same steps as the C updater of scen/host.c).

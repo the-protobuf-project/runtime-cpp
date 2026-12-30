@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/call/calls_out.c
  * The caller side of a call, part one: issuing a call (spec.md sections 6.7 and 7.4) and
  * what the REQUEST and the timers ask of the table: the time remaining for the deadline

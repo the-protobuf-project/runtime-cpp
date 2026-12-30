@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/start.c
  * What must be done before the core of arduino-esp32 4.0.0 starts a sketch: nothing may
  * erase the store, and nothing but Link may write to UART0.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/services_cross/src/host_run.h The loop of the C host of the cross
  * test, the same for every case: arguments, the link over UDP on 127.0.0.1, the hub, the
  * transcript and the script. @ingroup link_tests */

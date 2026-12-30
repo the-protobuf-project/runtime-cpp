@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/vec/journal_run.c Runs every case of updates/vectors/journal.vec
  * through the journal functions: per verb the cases, the passed and the failed; none is
  * skipped. Usage: journal_run FILE. @ingroup updates_tests */

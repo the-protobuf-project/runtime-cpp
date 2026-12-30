@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/session/setup_int.h
  * Internal to the session layer part two: what setup.c, setup_rx.c and setup_ctl.c share.
  * Nothing outside setup*.c includes it.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/health/tests/safe_mode_test.cpp safe_mode_test.cpp: the state Safe
  * after a crash loop: every output safe, the application and the parts not started, the
  * link still answers, and the way out. @ingroup fw_health */

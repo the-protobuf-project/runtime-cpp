@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/frame/cobs.h
  * COBS framing for stream bindings (spec.md section 4.4): the canonical encoder, a
  * decoder that accepts any valid input, and the byte-wise frame splitter that fills the

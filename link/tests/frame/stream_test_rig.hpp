@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/frame/stream_test_rig.hpp The rig of stream_test.cc: its constants,
  * types and helpers, apart from its tests. @ingroup link_tests */
 #ifndef LINK_TESTS_FRAME_STREAM_TEST_RIG_HPP_

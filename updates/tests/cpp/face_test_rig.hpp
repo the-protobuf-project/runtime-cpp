@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/cpp/face_test_rig.hpp The second half of the rig of face_test.cc:
  * a scenario run once with the C updater and once with the C++ one (face_test_host.hpp),
  * recorded, and the comparison of the two outcomes. @ingroup updates_tests */

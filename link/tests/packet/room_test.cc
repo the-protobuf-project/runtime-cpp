@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/packet/room_test.cc The fragment room of section 6.1 (X6) and the
  * transfer of 1024 bytes at 20, 244 and 1396-byte packets. @ingroup link_tests */
 #include <algorithm>

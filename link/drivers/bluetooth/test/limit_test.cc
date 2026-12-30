@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/limit_test.cc A port that carries less than the
  * binding's default: the build of the binding with TPP_BT_PORT_MAX_UNIT=100 (the port's
  * own limit, port.h). @ingroup link_bluetooth */

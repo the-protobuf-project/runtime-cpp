@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/reassembly/reassembly_steps.cc The other steps of the scripted peer:
  * ACKs, raw bytes, the clock, poll, publish, HELLO (see reassembly_script.h).
  * @ingroup link_fuzz */

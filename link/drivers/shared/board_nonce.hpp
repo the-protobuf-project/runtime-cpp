@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/shared/board_nonce.hpp
  * The nonce source of the board for the C++ factories (udp.hpp, serial.hpp, memory.hpp):
  * TPP_BOARD_NONCE of the board's board.h, with the type of detail::Make's fallback. A

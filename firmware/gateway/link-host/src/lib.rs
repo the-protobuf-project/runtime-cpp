@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 //! One device on a serial line, for a program on a computer: `Device` keeps the line open and makes calls that carry bytes, not fields. Link's C core does the talking.
 //!
 //! The gateway that `fw` makes from a proto is the user of this crate; see the README beside it.

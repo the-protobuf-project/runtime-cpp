@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/pump_test.cc Connection::pump over the Bluetooth
  * binding with a unit of the central arriving before each events call of one pump (api.md
  * section 7.1, link#22): the events hook gives no event while a unit is first in the

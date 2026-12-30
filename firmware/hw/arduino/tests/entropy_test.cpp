@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/entropy_test.cpp entropy_test.cpp:
  * hw/esp-idf/entropy.c on a computer: who feeds the random numbers, over a fake of Link's
  * two board calls that notes each one. @ingroup fw_hw */

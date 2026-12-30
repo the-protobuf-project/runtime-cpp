@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/src/app_c_settings.cpp app_c_settings.cpp: the settings of
  * tpp/firmware/app/app.h over tpp::fw::Settings. Each function checks its pointers and
  * reads the value; no behaviour is added here. @ingroup fw_app */

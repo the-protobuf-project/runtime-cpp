@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/stream/stream_end_test.cc A served streaming call that ends
  * without its handler's own answer is told so: Step::Ended, once, with Cancelled,
  * DeadlineExceeded or Unavailable, for each of the three shapes and each cause; after an

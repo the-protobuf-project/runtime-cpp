@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/call/calls_out_int.h
  * Internal to the caller side of calls: what calls_out*.c share (the table search, the
  * completion of a call, stopping one by cancel or deadline, and the private marks of an

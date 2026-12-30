@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/call/calls_out_end.c
  * The caller side of a call, part two: how a call ends without a REPLY (spec.md
  * sections 7.4, 7.5 and 8.7): cancel, the deadline, the CANCEL that follows the REQUEST,

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/store_blob.h What store.c and store_blob.c share: the reading
  * and writing of 32 bits, and the store functions of the blob. Not shipped.
  * @ingroup updates_tests */

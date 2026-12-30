@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/include/tpp/hw_store.h
  * The store of the chip: small named values in flash that survive a restart and a power
  * loss. Four C functions beside tpp/hw.h, with the same rules: each returns 0 or a

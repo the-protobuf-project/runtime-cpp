@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 #pragma once
 /** @file link/tests/service/wire.hpp wire.hpp: the protobuf wire format, the little the
  * example needs (a nested message is at most 127 bytes): the output and input sides, and

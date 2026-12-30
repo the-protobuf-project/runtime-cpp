@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/pair.h
  * Two links of the core joined by a wire that a test can read and change: each side has
  * its own crypto interface (fixed ephemeral keys over the host provider), its key table

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/can_node.hpp One node of the CAN driver tests: a port on
  * a simulated bus, a link over the driver, and what the application saw (can_seen.hpp).
  * Not shipped. @ingroup link_can */

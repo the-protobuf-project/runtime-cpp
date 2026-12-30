@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/ctl/include/tpp/ctl/ctl.hpp ctl.hpp: the command-line client of a
  * service: PROGRAM PORT COMMAND --field value. A generated file has the table of the
  * service and a main() that calls Main. This is a program for a computer: it uses the

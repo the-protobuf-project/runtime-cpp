@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/ops_transport.hpp OpsTransport: a transport over the
  * operations of a conn, as LinkBase::pump takes it (conn.hpp includes it).
  * @ingroup link_conn */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/codec_broker_test.cc The codec of the minimal
  * MQTT client, what a broker sends: the CONNACK with every property, the properties of
  * every type that a broker may add (skipped by their type), the refusals (a property

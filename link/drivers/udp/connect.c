@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/udp/connect.c The factories of the UDP driver; see connect.h. The
  * calls to the system are those of the sockets port that the build names (TPP_SOCKETS_H).
  * @ingroup link_udp */

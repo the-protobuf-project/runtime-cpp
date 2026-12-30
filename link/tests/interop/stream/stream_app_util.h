@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/stream/stream_app_util.h The constants and the number helper
  * that stream_app.cc and stream_app_events.cc share. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_STREAM_APP_UTIL_H_

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/nimble/notify.c tpp_bt_port_notify and
  * tpp_bt_port_disconnect: the application's task asks, the host does.
  * @ingroup link_stacks */

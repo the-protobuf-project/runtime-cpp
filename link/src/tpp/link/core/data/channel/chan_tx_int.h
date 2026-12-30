@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/channel/chan_tx_int.h
  * Internal to the channel send module: what chan_tx.c, chan_tx_build.c and chan_tx_ack.c
  * share (starting a transfer, the retransmission policy, how a message is cut into

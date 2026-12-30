@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/include/tpp/firmware/core/runner_types.hpp runner_types.hpp: the
  * two small types that the runner (runner.hpp) is made with: its times and a watched
  * button. @ingroup fw_core */

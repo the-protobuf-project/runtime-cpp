@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/zephyr/events.c The host's callbacks of the
  * connection and of the ATT MTU: each posts one record (tpp_bt_post through tpp_zbt_post)
  * and calls nothing else of Link. @ingroup link_stacks */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/selftest/funcs_selftest.cc Self-tests of the function cases
  * (crc, cobs_encode, cobs_decode) against an independent implementation of the frame
  * layer, and the frame vectors run against it: the vectors, the parser and the function

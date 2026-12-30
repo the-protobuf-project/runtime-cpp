@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/api/table_test.cc The handler table of LinkBase
  * (generator.md 12.13.3): a second serve of an id is refused and keeps the first, a
  * second subscriber of a topic replaces the first, retire costs one entry once, reserve

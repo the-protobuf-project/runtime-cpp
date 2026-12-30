@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/os/os.h
  * The operating system port of the platform layer (api.md section 7.1): a clock and a
  * signal, nothing else. One source per OS (os/posix/os.c, os/freertos/os.c), chosen by

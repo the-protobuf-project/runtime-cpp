@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/stream_table.hpp
  * StreamSlot and StreamTable: where the layer remembers the open streaming calls of one
  * link (spec.md section 7.7). The C core hands an item to a callback that only knows the

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/limits.hpp
  * Limits: the compile-time sizes of one link (api.md section 5.1). Link<Limits>
  * (link.hpp) sizes its storage from them (sizes.hpp).

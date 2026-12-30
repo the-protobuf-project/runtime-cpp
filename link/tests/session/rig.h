@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/rig.h A rig for the session tests: one link with a clock, a
  * nonce queue, a recorded event list and packet builders (spec.md 3.4, 4.3, 4.4).
  * @ingroup link_tests */

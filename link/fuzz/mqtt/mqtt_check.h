@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/mqtt/mqtt_check.h
  * The checks of the fuzz target of the MQTT 5 codec (link/platforms/stacks/mqtt/client):
  * what a broker sends, what a client sends, the variable byte integer and a stream cut at

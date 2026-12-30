@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/src/rx.c
  * The receiver of the ISO-TP engine (spec.md 4.8 Receiver): SF, FF, CF and the frames
  * that do not belong, one reception at a time.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/hub/wire_rig.h The helpers of wire_test.cc: the outcome of a publish
  * or a call of the host, and the two ends: a hub with two services on the device, a host
  * link, joined by a wire. @ingroup link_tests */

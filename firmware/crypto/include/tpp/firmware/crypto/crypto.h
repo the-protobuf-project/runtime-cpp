@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/crypto/include/tpp/firmware/crypto/crypto.h
  * The cryptography that Link's own protection needs (tpp/link/security.h), from the
  * library of the platform: Mbed TLS through PSA Crypto, on the ESP32-S3 the one that

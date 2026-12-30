@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/socketcan/port.h
  * NOT RUN: what the two files of the CAN port on Linux SocketCAN share: the state of the
  * port in the bytes of a tpp_can. socketcan.c opens, sets up and closes the socket;

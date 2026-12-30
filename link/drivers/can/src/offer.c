@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/src/offer.c
  * What Link asks of the CAN driver besides a pass: a unit to send, which the ISO-TP
  * sender takes between two passes, and the time the next pass is due.

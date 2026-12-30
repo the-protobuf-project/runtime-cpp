@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/peer/rt/rt_peer.h The real-time peer: "linkpeer 1, real-time
  * profile" (docs/interop.md section 6). It owns its UDP socket, its monotonic clock and
  * its send loop; the orchestrator owns the traffic. Commands arrive on stdin, every event

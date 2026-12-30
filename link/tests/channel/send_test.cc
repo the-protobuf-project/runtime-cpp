@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/channel/send_test.cc The send side of the channel layer (spec.md
  * sections 6.1, 6.3, 6.6, 6.7): one acknowledged message in flight, fragmenting, the
  * window, best effort, the CAN_SEND event, BUSY and the ACK rows. The tests of BUSY and

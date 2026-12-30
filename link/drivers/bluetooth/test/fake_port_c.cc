@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/fake_port_c.cc The C functions of port.h, each on
  * the one fake stack (fake_port.cc has what they do). @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/fake.h"

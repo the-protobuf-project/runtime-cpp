@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/serial/pty.c The serial line over a UART port: taking the
  * configuration, opening, waiting and closing; the byte moving is in pty_io.c.
  * @ingroup link_serial */

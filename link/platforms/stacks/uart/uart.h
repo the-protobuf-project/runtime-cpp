@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/uart.h
  * The UART port (api.md section 7.1): the one small interface between the serial driver
  * and the vendor's serial HAL. The serial driver uses nothing else of the system, so a

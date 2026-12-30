@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/sim/sim.h
  * The simulated CAN bus (api.md section 7.4, "The simulated bus"): for tests only,
  * nothing of the system. Several nodes, each a tpp_can port (sim_port.c implements the

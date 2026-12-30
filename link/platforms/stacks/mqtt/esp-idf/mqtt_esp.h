@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/esp-idf/mqtt_esp.h
  * NOT RUN, NOT COMPILED. The MQTT client port over esp-mqtt of ESP-IDF (mqtt_esp.c and
  * mqtt_esp_events.c in this folder): the state of one client and the function that fills

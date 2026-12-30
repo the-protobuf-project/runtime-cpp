@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/frame/crc32.h
  * CRC-32/ISO-HDLC (spec.md section 4.3): poly 0x04C11DB7 reflected, init and xorout
  * 0xFFFFFFFF. Linked only by stream and unordered bindings. Bitwise, no table. Functions

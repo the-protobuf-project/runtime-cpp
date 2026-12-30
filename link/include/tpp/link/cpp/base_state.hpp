@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base_state.hpp
  * LinkState: the fields of LinkBase (base.hpp) and the accessors that only read them.
  * LinkBase inherits it privately and names the accessors in its own public part, so they

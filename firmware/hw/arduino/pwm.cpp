@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/pwm.cpp
  * tpp_hw_pwm_setup, tpp_hw_pwm_write and tpp_hw_pwm_stop over ledcAttach, ledcWrite and
  * ledcDetach, so that a sketch may use those for pins of its own: the core shares the

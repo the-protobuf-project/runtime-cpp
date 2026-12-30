@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base.hpp
  * LinkBase: everything of a link that does not depend on its Limits. Link<Limits>
  * (link.hpp) owns the storage and hands LinkBase its addresses. All behaviour is in the C

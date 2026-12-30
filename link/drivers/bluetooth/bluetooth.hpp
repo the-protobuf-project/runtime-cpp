@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/bluetooth.hpp
  * The Bluetooth driver for the C++ layer, peripheral role (api.md sections 1.4 and 7.1):
  * bluetooth::Connect starts the stack, advertises and owns the stack, bluetooth::Use

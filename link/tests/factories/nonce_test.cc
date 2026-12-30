@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/factories/nonce_test.cc The nonce of a link made by a C++ factory:
  * without Config::nonce the operating system's, in the first handshake and (through the
  * configuration handed to the core) in every restart; a source the application gave is

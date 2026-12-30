@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/thermo.h The device side of the Thermometer of acme.thermo.v1
    for the one-link test and the device program: a ring of 60 synthetic readings (2000 to
    2059 hundredths of a degree), the call ConfigureReporting, the topic PublishReading and

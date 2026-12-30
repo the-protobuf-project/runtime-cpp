@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/api/mtu_range_test.cc The unit size at its extremes (spec.md
  * section 4.2, api.md section 2): a unit far above 65535 is refused by init and by
  * tpp_link_set_mtu before any size is computed, so nothing wraps (the unit is kept in 16

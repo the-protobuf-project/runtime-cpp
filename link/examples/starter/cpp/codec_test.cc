@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/codec_test.cc The codecs of the starter's messages
  * over nanopb and the adapter: the bytes protoc writes for them (the vectors below are
  * what protoc --encode wrote for the same messages with every field set, and what the

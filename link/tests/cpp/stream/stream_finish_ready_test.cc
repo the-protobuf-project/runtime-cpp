@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/stream/stream_finish_ready_test.cc A finish() or fail() that the
  * core refuses while no entry is free for it (Limits::parked) keeps nothing, so the
  * handler of the reply stream is told by Step::Ready when it can try again, as it is

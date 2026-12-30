@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/socketcan/socketcan.c
  * The CAN port on Linux SocketCAN (a raw socket on an interface such as can0 or vcan0):
  * tpp_can_* over socket(PF_CAN, SOCK_RAW, CAN_RAW). NOT RUN: this file has never been

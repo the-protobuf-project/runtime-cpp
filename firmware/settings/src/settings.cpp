@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/src/settings.cpp settings.cpp: the record of the settings: its
  * checks, the record in the store, and what is told of a change. The reads are in
  * settings_read.cpp. @ingroup fw_settings */

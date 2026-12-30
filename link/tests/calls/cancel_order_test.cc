@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/cancel_order_test.cc A call that needs a CANCEL (spec.md
  * section 7.4): the CANCEL is queued, and takes or reserves the channel position, before
  * the completion is reported. So an acknowledged publish or a call on that channel made

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/channel/chan_tx_ack.c
  * Channel send, part three: ACKs at the sender (every row of spec.md section 6.3), BUSY
  * (section 6.6) and the timers of section 6.4: the retransmission timer with its two

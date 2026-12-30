@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/reassembly/reassembly_link.h
  * The link under test and its scripted peer, for the reassembly fuzz target. The link is
  * built from the public API only (tpp/link.h), in a block with guard bytes on both sides;

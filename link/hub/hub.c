@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/hub/hub.c
  * The hub of tpp/link_hub.h: the list of services, the fill of the config, and the
  * routing functions that fill installs as the callbacks of the core. No allocation, no

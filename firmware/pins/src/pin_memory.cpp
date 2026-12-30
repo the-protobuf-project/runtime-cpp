@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/pins/src/pin_memory.cpp pin_memory.cpp: the note of the commanded
  * outputs in the retained block. It keeps no copy: every call reads the note, changes it
  * and writes it back with a new check value. @ingroup fw_pins */

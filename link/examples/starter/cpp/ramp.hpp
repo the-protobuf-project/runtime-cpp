@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/ramp.hpp The temperature source of both programs of
  * the starter: a deterministic ramp, so that a test knows every reading. The same values
  * as ../ramp.c. @ingroup link_examples */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/udp/udp.hpp
  * The UDP driver for the C++ layer (api.md section 1.4): udp::Connect opens a socket and
  * owns it, udp::Use borrows one and never closes it; both fill a Storage<L> and return

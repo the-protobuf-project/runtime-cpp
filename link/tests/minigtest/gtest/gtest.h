@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/minigtest/gtest/gtest.h A small stand-in for the parts of googletest
  * that the tests use, so that the CMake build runs them with no dependency. Bazel builds
  * use the real googletest. Supports TEST, TEST_F, TEST_P with INSTANTIATE_TEST_SUITE_P

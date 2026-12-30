@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 // The README's picture of the two factories of a driver: Connect opens, Use borrows, both give one Connection.
 
 import { box, boxWidth, INK, line, SOURCE, svg } from "./kit/diagram.ts";

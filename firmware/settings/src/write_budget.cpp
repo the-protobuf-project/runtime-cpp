@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/src/write_budget.cpp write_budget.cpp: the allowance of flash
  * writes and its note in the retained block. @ingroup fw_settings */
 #include "tpp/firmware/settings/write_budget.hpp"

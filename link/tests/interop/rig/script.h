@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/rig/script.h A scripted conversation of two peers on a
  * lossless link: what each scenario of docs/interop.md section 8.5 is written with.
  * @ingroup link_tests */

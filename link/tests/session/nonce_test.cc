@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/nonce_test.cc The nonce of a new attempt (spec.md
  * section 8.1): the nonce source is asked once; a value that is 0, the previous own nonce
  * or the peer nonce last seen is replaced by the previous own nonce plus 1, plus 1 again

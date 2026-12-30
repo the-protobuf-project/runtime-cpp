@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/os/freertos/qemu/test_wake.c tpp_link_conn_wake from an interrupt
    (api.md section 7.2): a conn with the wake hooks of the memory driver over test_sig,
    woken by timer 0. WRITTEN FOR QEMU, NOT RUN (the lead runs verify-boards.sh): the lines

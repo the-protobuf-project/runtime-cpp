@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/channel/chan_rx.h
  * Channel receive: the sequence rules of spec.md section 5.2, the receive slots and
  * reassembly of section 6.2, and the pending ACKs of section 5.3. It never calls the

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/memory/pair.h
  * An in-memory pair of transport endpoints (api.md section 7) for tests: what end 0
  * sends, end 1 receives, and the other way. Queue memory is given by the caller; a full

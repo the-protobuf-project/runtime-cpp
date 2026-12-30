@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/adapters/nanopb/tests/c_test_sample.h The Sample of c_test.c: one with
  * every field set (that of tests/vector.txtpb), a comparison field by field, and the hex
  * of bytes. @ingroup link_nanopb */

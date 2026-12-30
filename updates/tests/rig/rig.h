@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/rig/rig.h The rig of the host and device tests: the fake device
    and its core (scen.h), the device service glue on a Link, the host on another Link, and
    a wire in memory between them with a seeded bad link on each direction and a blackout

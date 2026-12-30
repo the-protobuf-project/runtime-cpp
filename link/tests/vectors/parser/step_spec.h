@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/parser/step_spec.h step_spec.h: the grammar of the steps as
  * data: for each verb its positional value, its keys and its arrow. @ingroup link_tests
  */

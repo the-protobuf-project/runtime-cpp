@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/crypto/tests/secure_test_rig.hpp The rig of secure_test.cpp: its
  * constants, types and helpers, apart from its tests. @ingroup fw_crypto */
 #ifndef FIRMWARE_CRYPTO_TESTS_SECURE_TEST_RIG_HPP_

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/device_main.c The updates device with a product's service on ONE
    link, on a computer: the Thermometer of acme.thermo.v1 (thermo.h) and the updates
    service (the core of tpp_updates over the fake platform, plat.h) on a Link over UDP on

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/badlink/badlink_rates_test.cc The bad link on the send side in
  * virtual time: same seed same trace, rates over 100,000 units, no unit invented.
  * @ingroup link_tests */

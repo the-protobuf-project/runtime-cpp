@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/reassembly/reassembly_input.cc What goes into the link under test (see
  * reassembly_link.h): a packet of the peer wrapped for the binding, wire bytes given in
  * pieces, and a publish checked against the order of section 6.7. @ingroup link_fuzz */

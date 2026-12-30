@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/app.h What the application of one of two links does:
  * counts what it sees, keeps the messages, answers the calls (the reply is the request
  * reversed). @ingroup link_bluetooth */

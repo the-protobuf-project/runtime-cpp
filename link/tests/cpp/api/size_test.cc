@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/api/size_test.cc Static checks: the header compiles and works
  * with -fno-exceptions -fno-rtti, and sizeof(Link<Limits>) is the documented formula.
  * @ingroup link_tests */

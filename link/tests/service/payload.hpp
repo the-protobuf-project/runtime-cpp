@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 #pragma once
 /** @file link/tests/service/payload.hpp payload.hpp: the protobuf codecs of the messages
  * of the example (messages.hpp), by hand, as 12.11 of generator.md lists them (doc

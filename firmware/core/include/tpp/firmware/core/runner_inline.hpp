@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/include/tpp/firmware/core/runner_inline.hpp runner_inline.hpp: the
  * bodies of the small members of the runner (runner.hpp): the setters, the getters, the
  * alarms and the posts. runner.hpp includes it at its end; it is documented there.

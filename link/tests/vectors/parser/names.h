@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/parser/names.h names.h: the names of the linkvec format
  * (RESULT, event, cause, ack status, state, counter) and the C constants they stand for.
  * @ingroup link_tests */

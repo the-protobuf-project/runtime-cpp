@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/cut.h The power cut of the fakes (docs/updates/tests.md
    section 3): every durable operation of the fakes is numbered; the cut fires at the one
    that was chosen, in one of three modes. BEFORE: the operation does not happen. TORN: it

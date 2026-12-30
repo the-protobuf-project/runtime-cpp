@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/broker/mqtt_peer.cc A peer of the MQTT driver for a run
  * against another runtime through a broker (docs/mqtt.md section 7): mqtt_peer
  * device|host BROKER ID [SECONDS]. It opens the session, publishes 30 bytes acknowledged,

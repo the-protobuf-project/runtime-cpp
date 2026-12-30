@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 //! What the tests share: the device program (tests/device.c) on a pseudo-terminal, and the device of the host.
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};

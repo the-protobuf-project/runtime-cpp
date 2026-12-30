@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/fake_esp32.cpp The rest of the fake Arduino core
  * (fake.cpp): its critical sections, and the calls of esp32.h and board.h over the same
  * pads. @ingroup fw_hw */

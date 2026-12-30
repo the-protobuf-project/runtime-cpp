@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/adc.cpp
  * tpp_hw_adc_read_mv over analogReadMilliVolts. Compiled for the ESP32-S3, never run on a
  * board.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/stream/strm_done.c
  * Streaming calls, part four: the end of a stream message (spec.md section 7.7, "failure
  * of a stream message at its sender", and the rows of 14.4 and 14.5), and what a cancel,

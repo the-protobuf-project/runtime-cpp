@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/claim/src/claim.cpp claim.cpp: the owner flag and the hold of the
  * button. @ingroup fw_claim */
 #include "tpp/firmware/claim/claim.hpp"

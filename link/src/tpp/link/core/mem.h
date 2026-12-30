@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/mem.h
  * The only libc surface of the core: memcpy, memset and memcmp (and memmove, for the
  * security library only). On a target with no C library (a bare-metal syntax check, say)

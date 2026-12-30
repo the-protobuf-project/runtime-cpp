@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/host/board.h
  * The board "host" (api.md section 7.1): a computer. A board is pins, the nonce source
  * and the build files, nothing else; this one has no pins and its nonce source is the

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/tests/settings_store_test.cpp settings_store_test.cpp: the
  * settings when the store fails: power loss at each flash step, a full store, a damaged
  * record, and records that another program wrote. @ingroup fw_settings */

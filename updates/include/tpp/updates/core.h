@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/include/tpp/updates/core.h
  * The device core of the updates capability: the state machine of docs/updates/states.md
  * over the platform tables, the journal and the manifest checks. The application gives

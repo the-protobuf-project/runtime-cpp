@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/channel/first_packet_test.cc A final ACK matches only when a packet
  * of the message in flight was taken (spec.md section 6.3, the row "final ACK"): a
  * message that waits for its first packet, a resend after BUSY included, matches nothing

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/testing/settings_rig.hpp settings_rig.hpp: a small table of settings
  * over the simulated store, with a claim, for the tests of the settings.
  * @ingroup fw_testing */

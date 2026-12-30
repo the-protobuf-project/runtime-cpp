@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/tests/driver_host_test.cc The MQTT driver as a host over a
  * scripted client port: the subscriptions, the links of several devices, the order of the
  * PUBACKs across them. @ingroup link_mqtt */

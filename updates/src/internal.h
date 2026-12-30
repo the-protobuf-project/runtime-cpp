@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/src/internal.h Internal to the core: the state of the device and the
  * functions that its source files share. Not a public interface. @ingroup updates_core */
 #ifndef TPP_UPDATES_SRC_INTERNAL_H_

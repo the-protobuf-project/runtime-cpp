@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/layout.h
  * The parts of a Bluetooth port that need no Bluetooth stack (api.md section 7.1),
  * written once for NimBLE, BTstack and Zephyr, so that a computer can test them: the

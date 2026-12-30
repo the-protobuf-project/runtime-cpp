@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/trace.h
  * Call tracing (docs/tracing.md, tracing-events.md, tracing-hooks.md): the event that the
  * core gives to config.on_trace, its codes and the groups of the mask. Nothing in an

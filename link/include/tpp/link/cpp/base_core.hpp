@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/base_core.hpp
  * The members of LinkBase that are not templates: start, the entry points, the handler
  * table and the C callbacks (api.md section 5.1).

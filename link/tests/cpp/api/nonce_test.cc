@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/api/nonce_test.cc The nonce of the handshake that LinkBase::pump
  * starts (spec.md section 8.1: unpredictable, never 0): the application's source, used as
  * it is. With no source, or one that gives 0, pump refuses as the conn layer of the C

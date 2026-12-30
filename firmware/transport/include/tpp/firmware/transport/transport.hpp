@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/transport/include/tpp/firmware/transport/transport.hpp transport.hpp:
  * USB or Bluetooth, chosen by the device itself: for a firmware that has both. The choice
  * is a number in the store, read at the start; a new choice counts from the next start.

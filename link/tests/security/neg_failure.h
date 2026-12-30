@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/neg_failure.h
  * What the tests of the failure of the crypto interface (spec.md section 10.3) look for
  * in a Pair: the final ACKs and the SECURE messages that a side sent, the refusals that

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/reassembly/reassembly_wire.h
  * The wire side of the reassembly fuzz target, written from spec.md and independent of
  * the core: CRC-32 and COBS (sections 4.3 and 4.4), varints, the data pattern, the

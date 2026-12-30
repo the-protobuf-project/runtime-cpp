@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/channel/fake_messages.cc The fake message layer of the channel tests
  * (see fake_messages.h). It defines every function of messages.h, so the linker never
  * takes messages.o from the library. @ingroup link_tests */

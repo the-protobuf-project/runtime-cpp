@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/reassembly/reassembly_link.cc The link under test and its scripted
  * peer (see reassembly_link.h): construction, the guards and the callbacks (what goes in
  * is in reassembly_input.cc; Send, SendWire and Advance are in reassembly_drain.cc).

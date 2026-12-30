@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/arduino/tests/pins_test.cpp tpp_hw_pin_* of hw/arduino over the fake
  * core: the first level of an output, every refusal, and the watch. @ingroup fw_hw */
 #include <cstdint>

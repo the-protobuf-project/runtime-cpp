@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/primitives_test.cc The primitives of the crypto interface
  * (tpp/link/security.h) against the published vectors, through the function pointers and
  * nothing else: the provider is the host provider over Mbed TLS 3.6

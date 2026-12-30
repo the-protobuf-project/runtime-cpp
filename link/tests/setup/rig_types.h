@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/setup/rig_types.h What the rig of the channel and setup tests is made
  * of: the transport flags, the settings of a rig, and the records of events and results.
  * @ingroup link_tests */

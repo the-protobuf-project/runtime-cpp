@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/ctl/src/set_value.hpp set_value.hpp: what set.cpp asks of
  * set_value.cpp: one plain value of a field from its text. Not for a program that uses
  * the client. @ingroup fw_ctl */

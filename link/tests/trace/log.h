@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/trace/log.h What a trace hook saw: the events as they came, and a way
  * to read each as the line of the Go and Kotlin tests (code, side, channel, kind, call
  * id, seq, status, size, aux). @ingroup link_tests */

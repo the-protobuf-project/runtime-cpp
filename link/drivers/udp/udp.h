@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/udp/udp.h
  * A non-blocking UDP socket to one peer (IPv4), as a transport (api.md section 7). Units
  * are datagrams of at most TPP_HOST_UDP_MTU bytes. Facts stated: BOUNDARIES only. UDP

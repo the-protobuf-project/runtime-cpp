@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/runner/record.cc record.cc: the text of records and failures.
  * @ingroup link_tests */
 #include "link/tests/vectors/runner/record.h"

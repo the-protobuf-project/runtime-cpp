@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/include/tpp/firmware/app/api.h
  * The API number of the firmware library: the one number that ties the code a generator
  * writes to this library.

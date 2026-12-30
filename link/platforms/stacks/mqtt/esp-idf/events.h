@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/esp-idf/events.h
  * NOT RUN, NOT COMPILED. What the two files of the MQTT client port over esp-mqtt share:
  * the handler of the events of esp-mqtt and the next call of the table, both in

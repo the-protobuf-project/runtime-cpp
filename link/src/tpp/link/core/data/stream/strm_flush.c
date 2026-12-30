@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/stream/strm_flush.c
  * Streaming calls, part five: the messages built from a call entry (spec.md sections 7.4
  * and 7.7). A grant that is pending and an END that waits take the channel's in-flight

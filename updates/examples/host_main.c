@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/examples/host_main.c The updates host on a computer: the procedure of
    tpp_updates (run.h) over the host calls and a Link over UDP on 127.0.0.1. It says what
    it does in lines that begin with "host: ". Usage: updates_host --port N --device M

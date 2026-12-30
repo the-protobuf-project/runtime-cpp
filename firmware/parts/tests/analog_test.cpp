@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/parts/tests/analog_test.cpp analog_test.cpp: the AnalogSensor and
  * tpp_hw_adc_read_mv over the simulated chip, and the button hooks of an application
  * (pressed and released) on the runner. @ingroup fw_parts */

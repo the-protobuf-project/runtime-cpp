@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/broker/broker_secure_test.cc A protected session through a
  * real broker (docs/security.md, spec.md 10): the payload of every PUBLISH on the
  * device's leg is sealed, so that the relay between the device and the broker, which

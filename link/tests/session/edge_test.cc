@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/edge_test.cc The HELLO rules of spec.md section 8.2 in states
  * CLOSED and HELLO: own nonce, incompatible versions, the stray rule, down and close.
  * @ingroup link_tests */

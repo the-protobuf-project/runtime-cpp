@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/hooks.c The transport operations, the two hooks and the
  * close of the Bluetooth binding, and connect's take of the stack that the close gives
  * back; see binding.h. Application task only. @ingroup link_bluetooth */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/security/hs_msg.c
  * The two SECURE messages (spec.md section 10.3): the prologue, the start of the
  * initiator, and the checks and Noise steps that answer a SECURE message of the peer. The

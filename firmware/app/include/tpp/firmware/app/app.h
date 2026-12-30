@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/include/tpp/firmware/app/app.h
  * The C interface of the firmware library, for an application written in plain C
  * (firmware.yaml: "language: c"). It is thin: every function calls the C++ library

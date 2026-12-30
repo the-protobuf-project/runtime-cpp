@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/runner/runner_do.h runner_do.h: the constants and helpers
  * that the doing steps of runner_do.cc and runner_send.cc share. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_RUNNER_DO_H_

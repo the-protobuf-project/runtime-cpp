@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/deinit_test.cc After tpp_link_deinit the block is the
  * caller's again: a call with the stale handle must not write into it (api.md section 4).
  * @ingroup link_tests */

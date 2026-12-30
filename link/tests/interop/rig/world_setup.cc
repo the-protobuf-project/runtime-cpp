@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/rig/world_setup.cc The setup of the world of two peers: the
  * bad links between them and the start of both peers; see world.h. @ingroup link_tests */
 #include "link/tests/interop/peer/lp.h"

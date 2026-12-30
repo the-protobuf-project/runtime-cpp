@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/packet/packet.c
  * Varints, the message header and the fragment room (spec.md sections 1, 3 and 7.1). Pure
  * functions over bytes: no state, no allocation, every read checks the length first. The

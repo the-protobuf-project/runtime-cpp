@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/events_test.cc The events hook in Connection::pump (api.md
  * section 7.1), case by case as step_events_test.cc has it for tpp_link_conn_step, over
  * the scripted driver of cpp_script.h. The pump has no result to carry an error: what the

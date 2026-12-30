@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/device_replay.c The ReplayReadings member of the device of
    device.h: its four steps and the pump that sends the readings. The replay is sent from
    its start step and from its ready step, which the service runs after a send that found

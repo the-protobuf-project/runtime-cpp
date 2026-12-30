@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/hub/wire_test.cc Two real links over a wire in memory: the device end
  * has a hub with two services, the host end is a plain link. An id that no attached
  * service takes is answered UNKNOWN_ID on the wire (the status UNIMPLEMENTED at the

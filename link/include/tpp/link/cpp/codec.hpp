@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/codec.hpp
  * CodecFor<T> and its concepts (api.md section 5.1). Generated code instantiates exactly
  * this; hand-written code specialises CodecFor: template <> struct

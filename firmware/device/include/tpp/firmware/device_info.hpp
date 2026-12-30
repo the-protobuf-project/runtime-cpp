@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/device/include/tpp/firmware/device_info.hpp device_info.hpp: what the
  * standard service of a device (device_service.hpp) is made with: how a peer reaches the
  * device, and what the generator knows of it. @ingroup fw_device */

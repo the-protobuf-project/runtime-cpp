@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/runs/rt_commands.cc The commands the orchestrator sends the
  * real-time peers (publishes, calls, replies) and the watch on their ending lines; see
  * rt_run.h. @ingroup link_tests */

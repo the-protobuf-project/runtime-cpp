@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/device/src/device_events.cpp device_events.cpp: what the device
  * publishes: started, a change of a watched pin, and faults. The topic is best effort:
  * Link may have no room (WouldBlock), and then the event waits here, the newest level of

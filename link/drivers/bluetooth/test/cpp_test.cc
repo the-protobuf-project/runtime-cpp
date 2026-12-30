@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/cpp_test.cc The C++ layer: Storage and
  * bluetooth::Memory with the fake stack, Connect and Use returning a Connection, wait,
  * release and a constinit Memory. @ingroup link_bluetooth */

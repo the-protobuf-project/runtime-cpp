@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/tests/stmin_test.cc STmin holds across a block boundary
  * (spec.md 4.8, Sender): the first CF after the FC that follows a block goes when the
  * STmin of that FC has passed since the confirmation of the last CF of the block, and at

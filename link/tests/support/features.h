@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/support/features.h Skips that follow the build options
  * TPP_LINK_CALLS, TPP_LINK_STREAM and TPP_LINK_STREAMING
  * (link/include/tpp/link/core/state.h): with an option 0 the core leaves the feature out

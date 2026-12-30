@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/sockets/posix.h
  * The sockets port for a computer (api.md section 7.1): BSD sockets under the names the
  * UDP driver uses, the tpp_sock_* calls and the TPP_SOCK_* errno names.

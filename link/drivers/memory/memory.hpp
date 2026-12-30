@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/memory/memory.hpp
  * The memory driver for the C++ layer (api.md section 1.4): the transport is one end of a
  * wire of two ends that the application holds. memory::Connect takes the end over, so

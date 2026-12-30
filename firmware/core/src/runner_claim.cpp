@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/src/runner_claim.cpp runner_claim.cpp: the state Unclaimed inside
  * the runner: when it is entered and left, and the held button that gives up the claim.
  * @ingroup fw_core */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/badlink/badlink_stream_test.cc Streams over the bad link: three
  * shapes of streaming call, in rounds of one call of each shape at once, over a link that
  * drops, repeats, reorders, delays and corrupts units (the profiles of stream_rig.hpp),

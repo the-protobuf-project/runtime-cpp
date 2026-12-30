@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/sim/sim_run.c
  * The time of the simulated CAN bus: the error states of a node (bus-off, stopped,
  * error-passive), arbitration, the ACK slot and delivery with the faults a test asks for.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/esp-idf/pwm_math.h
  * The numbers of the PWM of the ESP32-S3 (pwm.c): one clock for all timers and the
  * resolution for a frequency. It includes no framework header, so a test on a computer

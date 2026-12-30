@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/jump_test.cc A clock step of 2^31 ms (24.9 days) or more
  * between two entry points makes every running timer due at the first entry point after
  * it (spec.md section 1): the 32-bit timers are stored as wrapping milliseconds, and one

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/tests/server_rig_test.cpp server_rig_test.cpp: a Server over a real
  * session with the host of the tests: the lamp's Switch served through LifeCheck and a
  * check of the test, the hook counted. The rule of each life state and the chain without

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/messages/deliver_ids_test.cc The id check of delivery (spec.md
  * sections 3.6, 7.3): an id outside the agreed names never reaches the handler, the
  * publish ids of the names are delivered, a REPLY or CANCEL for no call is dropped, a

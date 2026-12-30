@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/services_cross/src/thermo_dev.c One Thermometer service of the C
  * device of the cross test (thermo_dev.h). The numbers are those of Script.kt in
  * runtime-kotlin. @ingroup link_tests */

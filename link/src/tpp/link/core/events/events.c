@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/events/events.c
  * Events and counters: the only place that calls an application callback, each inside the
  * in-callback guard (the SF_IN_CALLBACK flag), so receive, tick and the like answer

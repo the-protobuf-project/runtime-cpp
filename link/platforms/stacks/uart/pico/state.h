@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/pico/state.h
  * The state of the pico port of the UART port, shared by pico_uart.c, dev.c and io.c (not
  * for the driver). A tpp_uart holds only a small state; the rings of a UART that open set

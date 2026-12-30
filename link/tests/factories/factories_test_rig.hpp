@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/factories/factories_test_rig.hpp The rig of factories_test.cc: the
  * payloads and their codecs, and Exchange, the one body that udp, serial and memory
  * share. @ingroup link_tests */

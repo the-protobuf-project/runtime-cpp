@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/peer/peer_parse.cc The grammar of a command line of "linkpeer
  * 1"; see peer_parse.h. @ingroup link_tests */
 #include "link/tests/interop/peer/peer_parse.h"

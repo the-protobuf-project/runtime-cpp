@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/zephyr/can_io.c
  * NOT RUN: the CAN port on a Zephyr CAN controller, its sending, its events and its wait:
  * tpp_can_write over can_send, tpp_can_next over the ring that the callbacks of can.c

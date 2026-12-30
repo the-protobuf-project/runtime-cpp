@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/vectors/vec_run.cc
  * The runner of the function cases of can.linkvec (docs/vectors.md, "Function cases of
  * the CAN binding"): reads the file given as the argument, runs every function line

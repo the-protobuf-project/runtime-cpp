@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/rig/security_rig.hpp The helpers of security_test.cc: the limits
  * of a protected and a plain link, the key lookup of one side, a seal that can be made to
  * fail, a protected Config, the count of packets a protected side sent plain, and a

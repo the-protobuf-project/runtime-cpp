@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/os/freertos/ticks.h
  * The clock of plain FreeRTOS (api.md section 7.1): the 32-bit tick count of the kernel
  * widened to 64 bits, and the conversion of ticks to milliseconds. It is a header with no

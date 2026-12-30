@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/client_test.cc The minimal MQTT client over
  * 127.0.0.1 against a broker that the test plays with the broker side of the codec
  * (peer.h). One thread: the test and the client take turns. @ingroup link_stacks */

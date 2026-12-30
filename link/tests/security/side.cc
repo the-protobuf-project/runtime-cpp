@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/side.cc side.cc: one link of the pair with its application,
  * its key table and its crypto (Side in pair.h). @ingroup link_tests */
 #include "pair.h"

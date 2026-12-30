@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/thermo_host.h The host side of the Thermometer of acme.thermo.v1
    for the one-link test and the host program: the calls ConfigureReporting and
    ReplayReadings that are started and then watched, and the topic PublishReading that is

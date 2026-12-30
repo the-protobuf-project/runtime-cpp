@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/can/zephyr/state.h
  * NOT RUN: what the two files of the CAN port on a Zephyr CAN controller share (see
  * can.c): the state of the one controller, and the ring of events that its callbacks

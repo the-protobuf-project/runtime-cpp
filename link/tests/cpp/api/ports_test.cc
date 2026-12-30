@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/api/ports_test.cc The generic ports of a generated service
  * (tpp/link/cpp/ports.hpp): each kind and side does what its LinkBase call does, an
  * operation of the other side does not compile, the default deadline is the descriptor's,

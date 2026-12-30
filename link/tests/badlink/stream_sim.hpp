@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/badlink/stream_sim.hpp One run of streaming calls over the bad link:
  * a device that serves the three methods and an app that calls them, round after round,
  * on a virtual clock, until each direction has carried the target number of items. Every

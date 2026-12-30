@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/peer.h
  * The side of a broker in the codec of the minimal MQTT client, for tests and the fuzz
  * driver only (never linked into a client): it reads what a client writes (CONNECT,

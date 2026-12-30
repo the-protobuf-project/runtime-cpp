@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/include/tpp/firmware/core/claim_gate.hpp claim_gate.hpp: what the
  * runner asks of the claim (claim.hpp). The runner knows only this, so a program with no
  * claim links neither the claim nor the store. @ingroup fw_core */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/message/messages.c
  * The send side of the message layer (spec.md sections 6.7, 7.3 and 7.5): the final ACK
  * status to a call status, the checks and the queueing of a publish, the completion of an

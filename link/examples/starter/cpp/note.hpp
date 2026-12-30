@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/note.hpp Note: something the device of the starter did
  * (device.hpp), for the application to print or count. @ingroup link_examples */
 #ifndef STARTER_CPP_NOTE_HPP_

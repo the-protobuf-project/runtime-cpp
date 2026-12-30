@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/channel/chan_tx.c
  * Channel send, part one: accepting a message into a transmit slot, the CANCEL that takes
  * the in-flight position without a slot, dropping a queued message and backpressure

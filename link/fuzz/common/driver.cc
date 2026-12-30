@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/common/driver.cc
  * Standalone driver for the fuzz targets, built with the host compiler and no libFuzzer.
  * It calls the same LLVMFuzzerTestOneInput entry point that libFuzzer calls, with seeded

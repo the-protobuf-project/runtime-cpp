@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/esp32s3/main/main.cpp The starter device in C++ on an
  * ESP32-S3: the device of ../../device.hpp over UDP on Wi-Fi or over Bluetooth (NimBLE),
  * by Kconfig ("Starter device (C++)"). The program is the same for both: only the line

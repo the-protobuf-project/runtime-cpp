@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/security/noise.c
  * The Noise symmetric state (Noise sections 5.1 to 5.3: MixHash, MixKey, MixKeyAndHash,
  * EncryptAndHash, DecryptAndHash, Split) and the HKDF of Noise section 4.3, all through

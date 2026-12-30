@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/src/connect.c
  * The factories of the CAN driver (tpp_link_can_connect and tpp_link_can_use), the
  * transport operations and the hooks of the conn. See can.h.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/peer/sec/peer_sec.h The protection of a peer's link
  * (docs/security.md, the README of this folder, "Protected peers"): one pre-shared key
  * and its key_id, given on the command line of the peer. @ingroup link_tests */

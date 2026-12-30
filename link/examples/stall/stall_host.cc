@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/stall/stall_host.cc The thermometer app as an MQTT host for the
  * measurement of link#22 (the Go harness of runtime-go, mqtt/stall_test.go, starts it as
  * STALL_CHOST): it makes N calls of SetInterval one after the other to the device

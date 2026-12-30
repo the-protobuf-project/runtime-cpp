@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/hello_state_test.cc State HELLO and transport up (spec.md
  * section 8.2 and 8.5): the incompatible nonce is forgotten at every entry into HELLO;
  * the repeat timer has no deadline while its HELLO is pending; one taken HELLO counts for

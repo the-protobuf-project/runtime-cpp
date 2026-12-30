@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link_transport.h
  * The small header of api.md section 7 (tpp/link_transport.h): the transport description,
  * outside the core.

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/testing/crash_rig.hpp crash_rig.hpp: helpers of the crash loop tests: a
  * run of the device after a restart of the chip, a crash, the retained block as the
  * library keeps it, and a device in Safe. @ingroup fw_testing */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/channel/chan_tx_slot.h
  * The three static helpers of chan_tx.c, which alone includes this file: whether a
  * channel waits for a CANCEL, the free transmit slot of a channel, and a send that would

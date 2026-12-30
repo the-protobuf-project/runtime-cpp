@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/hw/sim/src/store_flash.hpp store_flash.hpp: the flash of the simulated
  * store, private to store.cpp: its places, the faults a test sets, one flash step, the
  * value of a key, the tidy-up after a power loss, the room of the library and the work of

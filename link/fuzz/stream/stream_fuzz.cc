@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/stream/stream_fuzz.cc The libFuzzer entry point of the stream frame
  * decoder (see stream_check.h). @ingroup link_fuzz */
 #include <cstddef>

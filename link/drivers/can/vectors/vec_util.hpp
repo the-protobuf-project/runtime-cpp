@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/vectors/vec_util.hpp Helpers of the runner of can.linkvec
  * (vec_run.cc, vec_flow.cc): hex, numbers, and the functions of the engine that need a
  * state (can_rx, can_fc_seq, can_fc_parse). Tests only. @ingroup link_can */

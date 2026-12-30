@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/include/tpp/updates/keys.h
  * The form of a product's key table and the rule that keeps a test key out of a product
  * (signing.md,). The test keys of the tests are the public keys of RFC 8032 section 7.1;

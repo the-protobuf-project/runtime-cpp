@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/codecs.h The codecs of the five payload types of
    thermo.proto over nanopb's messages and the adapter (docs/nanopb.md of the link
    repository): the lines that join the generated service API to nanopb. Include it once

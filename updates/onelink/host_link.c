@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/host_link.c The link of updates_onelink_host (host_link.h): the
  * memory of the link, the updates host and the Thermometer, their set-up on a Link over
  * UDP on 127.0.0.1, and the steps of the link at the OS clock. @ingroup updates_onelink

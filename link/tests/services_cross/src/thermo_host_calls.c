@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/services_cross/src/thermo_host_calls.c The two calls of the script of
  * one Thermometer service of the C host (thermo_host.h): ConfigureReporting and
  * ReplayReadings. The numbers are those of Script.kt in runtime-kotlin.

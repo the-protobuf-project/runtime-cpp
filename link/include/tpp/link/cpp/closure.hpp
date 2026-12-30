@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/closure.hpp
  * Closure: a fixed-size store for a trivially copyable callable (a lambda that captures a
  * few pointers, or a function pointer), and the fixed table entries built from it (api.md

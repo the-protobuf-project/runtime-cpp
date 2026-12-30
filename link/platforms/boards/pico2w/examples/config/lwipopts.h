@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/boards/pico2w/examples/config/lwipopts.h
  * The lwIP options of the UDP build test of the board pico2w: lwIP with the sockets API
  * in its own task (NO_SYS 0), IPv4 and UDP over the CYW43439 (DHCP for the address), the

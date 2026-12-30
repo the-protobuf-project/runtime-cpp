@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/tests/early_session_test.cpp early_session_test.cpp: the session
  * opens before Runner::start(): the device must still go LinkWait and Running, and the
  * application hears of it once. @ingroup fw_core */

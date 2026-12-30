@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/packet/build_test.cc The builders: fields with no wire form are
  * refused, nothing is written past cap, and *len is the size needed. The tests of the
  * fields with no wire form are in build_refused_test.cc. @ingroup link_tests */

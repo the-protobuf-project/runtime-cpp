@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/transport/tests/transport_test.cpp transport_test.cpp: USB or Bluetooth
  * on the simulated chip: the first choice, a new one after a restart and after a power
  * loss, one that cannot start, a flash that refuses or is damaged, and the crash loop.

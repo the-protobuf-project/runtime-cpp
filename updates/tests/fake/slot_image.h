@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/slot_image.h What slot.c and slot_image.c share: the address
  * of the other slot and the slot functions on the image it holds (the tag, the read, the
  * erase). Not shipped. @ingroup updates_tests */

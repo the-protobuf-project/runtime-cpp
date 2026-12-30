@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/cpp/stream/stream_done_test.cc The caller's side of the end of a
  * streaming call: its done handler runs once, with the status that ended the call (a
  * cancel, the deadline, a lost or closed session, the callee's own answer), for each

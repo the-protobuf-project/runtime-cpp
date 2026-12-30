@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 //! The thread that owns the link: Link has no locks, so nobody else touches it. It takes the calls from a channel and makes them.
 use std::collections::VecDeque;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/tests/step_cross_test_rig.hpp The rig of step_cross_test.cc:
  * its constants, types and helpers, apart from its tests. @ingroup link_mqtt */
 #ifndef LINK_DRIVERS_MQTT_TESTS_STEP_CROSS_TEST_RIG_HPP_

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/vec/manifest_dev.c The device of the manifest vectors
  * (manifest_dev.h): the keys of a "device" line, and of an offer line, read into the
  * facts of the device. @ingroup updates_tests */

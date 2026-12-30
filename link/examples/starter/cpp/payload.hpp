@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/payload.hpp The messages of thermo.proto as nanopb's
  * generator wrote them (C structs with C names), under the names that the generated
  * service header uses, the generated service header itself, and the codecs of the

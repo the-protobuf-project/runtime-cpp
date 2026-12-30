@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/claim/tests/claim_hold_test.cpp claim_hold_test.cpp: a hold of the
  * claim button counts only while the runner sees it: a stall is no hold, and a runner
  * that sleeps between its rounds still sees a real one. @ingroup fw_claim */

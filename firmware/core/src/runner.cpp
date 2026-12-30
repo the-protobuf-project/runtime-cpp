@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/core/src/runner.cpp runner.cpp: the round of the runner (alarms, pump,
  * the one wait) and the setup calls. The posted records and the watched buttons are in
  * runner_records.cpp, the life of the device in runner_life.cpp. @ingroup fw_core */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/runs/run_can.cc The scripted real-time run over CAN frames
  * (--can-script): two peers, one session, and the traffic that a binding must carry:
  * publishes, a call, a ping, and messages of 4,500 bytes (19 units of 244 bytes, each

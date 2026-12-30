@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/services_cross/src/pb.h A small protobuf codec for the messages of
  * the cross test, by hand: a message is a table of fields (number, kind, offset in the C
  * struct). @ingroup link_tests */

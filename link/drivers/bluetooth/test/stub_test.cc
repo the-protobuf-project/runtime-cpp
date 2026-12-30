@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/stub_test.cc The stub port: nothing is supported,
  * nothing is left behind (C and C++). @ingroup link_bluetooth */
 #include <algorithm>

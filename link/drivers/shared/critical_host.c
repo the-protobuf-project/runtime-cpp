@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/shared/critical_host.c The critical section of a computer and the
  * test double of the hand-over tests; see critical_host.h. One global mutex and four
  * counters: a host file. @ingroup link_shared */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/termios/termios.c The UART port for a computer
  * (api.md section 7.1): a tty under termios, raw 8N1 and non-blocking; see
  * stacks/uart/uart.h. @ingroup link_stacks */

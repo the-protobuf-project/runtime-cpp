@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/ctl/src/feed.cpp feed.cpp: the clock of the client, and the items of a
  * request stream: the one of the command line, or a line of standard input for each.
  * @ingroup fw_ctl */

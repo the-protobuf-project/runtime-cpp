@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/runs/run_lockstep.cc One seed in lockstep virtual time
  * against two peer processes; see run.h and docs/interop.md section 4.
  * @ingroup link_tests */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/stream/stream_app_events.cc The handlers of the peer lines of
  * the streaming run (requests, items, results, events); see stream_app.h and
  * docs/interop.md section 8.5. @ingroup link_tests */

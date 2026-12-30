@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/esp-idf/usb.c The USB Serial/JTAG line of the esp-idf
    UART port (component esp_driver_usb_serial_jtag); see usb.h. The driver has no event
    queue and no public call that says how many bytes wait, so a wait takes one byte with a

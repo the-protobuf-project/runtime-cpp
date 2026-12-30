@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/connect.h
  * The factories of the Bluetooth driver, peripheral role (api.md sections 1.4 and 7.1):
  * connect starts the stack and advertises and owns the stack, so closing the conn stops

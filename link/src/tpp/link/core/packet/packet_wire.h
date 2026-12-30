@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/packet/packet_wire.h
  * Internal to the packet module (packet.c, packet_parse.c, packet_put.c): the constants
  * and byte readers they share. Other modules include packet.h only.

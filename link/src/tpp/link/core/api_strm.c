@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/api_strm.c
  * Public entry points of streaming calls (spec.md section 7.7): send an item, end the
  * request stream, send an RITEM, consume. The handle and the due timers are handled here

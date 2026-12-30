@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/packet/packet_fuzz.cc The libFuzzer entry point of the packet decoder
  * (see packet_check.h). @ingroup link_fuzz */
 #include <cstddef>

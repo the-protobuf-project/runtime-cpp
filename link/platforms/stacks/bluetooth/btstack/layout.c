@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/bluetooth/btstack/layout.c The status codes of BTstack as
  * the port reads them; see layout.h. The bytes and the arithmetic are the Bluetooth
  * driver's (link/drivers/bluetooth/layout.c). @ingroup link_stacks */

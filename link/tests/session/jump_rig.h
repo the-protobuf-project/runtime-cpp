@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/session/jump_rig.h Two real links of the C core on a wire in memory,
  * for the tests of a clock that jumps forward (forward_jump_test.cc): each side has its
  * own clock, the wire can be cut, and a side can sleep (its clock jumps in one step, as

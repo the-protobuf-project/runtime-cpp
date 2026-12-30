@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/mqtt/client/wire.h
  * Internal to the codec of the minimal MQTT client: a cursor over the bytes of one
  * packet, and the walk of a properties block. Not a public interface.

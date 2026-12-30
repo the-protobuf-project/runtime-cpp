@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/types.hpp
  * The plain types of the C++ layer: Config (what the application decides), Facts (what
  * the transport promises), the session State and the Event of the link (api.md sections

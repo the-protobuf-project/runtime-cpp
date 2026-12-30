@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/parts/include/tpp/firmware/parts/rgb_led.hpp rgb_led.hpp: the
  * addressable RGB LED (WS2812 type) that many ESP32-S3 boards have in place of a plain
  * LED, on one data pin. It has the calls of Led, so the application code does not change:

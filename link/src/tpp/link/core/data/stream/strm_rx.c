@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/data/stream/strm_rx.c
  * Streaming calls, part three: what arrives. Admission (spec.md section 5.4 step 8) of
  * the kinds ITEM, END, RITEM, GRANT and RGRANT, and their delivery (section 7.3): an item

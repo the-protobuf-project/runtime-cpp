@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/parser/bytes.cc bytes.cc: hex and number parsing and
  * formatting. Every access is checked against the text or the buffer length.
  * @ingroup link_tests */

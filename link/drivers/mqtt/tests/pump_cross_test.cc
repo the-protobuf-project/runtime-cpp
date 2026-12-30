@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/tests/pump_cross_test.cc Connection::pump over the MQTT
  * driver, with the broker's PUBLISH arriving before each call that the pump makes to the
  * port: the C++ twin of step_cross_test.cc (api.md section 7.1, link#22). A unit that an

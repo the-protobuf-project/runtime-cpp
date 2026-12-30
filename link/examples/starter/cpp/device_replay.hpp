@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/device_replay.hpp The ReplayReadings member of the
  * device of the starter in C++ (device.hpp): its steps and the pump that sends the
  * readings, the behaviour of

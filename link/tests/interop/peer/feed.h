@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/peer/feed.h The traffic of a run as a queue per node and
  * channel: an item waits until the send call accepts it (head of line), as in
  * link/tests/soak/traffic.h, but the send is a function of the caller (a command to a

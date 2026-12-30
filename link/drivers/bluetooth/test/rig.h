@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/rig.h What the tests of the Bluetooth binding share:
  * a fixture that resets the fake stack, and a rig that makes a conn over it (connect or
  * use) and reads its events and units the way the conn layer does.

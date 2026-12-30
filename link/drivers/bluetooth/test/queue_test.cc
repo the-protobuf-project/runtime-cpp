@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/queue_test.cc A full hand-over queue never drops a
  * record silently (spec.md section 4.1): what was queued before is delivered, then the
  * binding reports DOWN; connect asks for the disconnect, use never ends the connection

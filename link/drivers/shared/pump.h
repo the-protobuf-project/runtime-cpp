@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/shared/pump.h
  * The application loop of api.md sections 2 and 7 as one step: Link never calls a
  * transport, so this moves the bytes between a link and a transport's operations. One

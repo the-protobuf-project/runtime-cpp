@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/parser/parser.cc parser.cc: blocks (case, macro, end), the
  * lines before the steps (ref, link, ignore) and the expansion of "run".
  * @ingroup link_tests */

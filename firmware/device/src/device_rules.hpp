@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/device/src/device_rules.hpp device_rules.hpp: one row for each command
  * that the standard service knows, and the small helpers of its answers. Private to the
  * service. @ingroup fw_device */

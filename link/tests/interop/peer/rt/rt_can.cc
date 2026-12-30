@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/peer/rt/rt_can.cc The CAN mode of the real-time peer: the
  * link is made by the CAN driver's factory over the test-only UDP frame port (one CAN
  * frame in each datagram); see rt_peer.h. @ingroup link_tests */

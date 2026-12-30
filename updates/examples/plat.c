@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/examples/plat.c The fake platform with its state in a file; see plat.h.
    The file is mapped, so a store of the program reaches it at once: the flash of the
    slots and of the store are the mapping, and the bootloader's state is committed after

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/host_replays.c The phases of ReplayReadings of the host of
    the computer test (host.h): in order with a slow consumer, refused, cancelled and past
    its deadline. Each one is called every turn until it says it is done, as the phases of

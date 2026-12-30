@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/isotp_config.h
  * The range checks of the settings of the CAN binding (spec.md 4.8, "What a deployment
  * configures"), implemented in src/config.c: OK, or INVALID_ARGUMENT for a setting out of

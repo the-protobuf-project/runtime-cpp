@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/main_posix.c The starter device on a computer: the device
    of device.h over UDP on 127.0.0.1, the temperature of the ramp and the clock of the OS
    port. Usage: starter_device LOCAL_PORT REMOTE_PORT [SECONDS] It runs until SIGINT or

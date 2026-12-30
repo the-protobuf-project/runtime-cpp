@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/include/tpp/firmware/settings/settings_gate.hpp
  * settings_gate.hpp: what the standard service asks of the settings (settings.hpp). The
  * service knows only this, so a program with no settings links neither them nor the

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/service/device_program.hpp The device program of generator.md 12.11
  * (C++), as a class that a test steps: the same limits, the same two services on one
  * link, the same handlers and the same loop, over a wire in memory and a clock that the

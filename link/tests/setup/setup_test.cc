@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/setup/setup_test.cc The SETUP exchange (spec.md sections 8.5, 8.6,
  * 9): the TLV scan, the agreement of names, schemas and codecs, the events in order, the
  * refusals and the way to OPEN. @ingroup link_tests */

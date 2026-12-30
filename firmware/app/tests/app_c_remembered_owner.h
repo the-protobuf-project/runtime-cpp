@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/app/tests/app_c_remembered_owner.h The C half of remembered_test: code
  * as an owner writes it in C11 that remembers a number and a text. @ingroup fw_app */
 #ifndef TPP_FIRMWARE_TESTS_APP_C_REMEMBERED_OWNER_H_

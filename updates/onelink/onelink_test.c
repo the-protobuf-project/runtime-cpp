@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/onelink/onelink_test.c The updates library on ONE link with a product's
    service: the device holds the Thermometer and the updates service of a combined run (13
    names, Updates on ids 35 to 44, channels 4 to 6), the host calls the Thermometer and

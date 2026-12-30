@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/replay_rig.hpp A rig for the tests of the replay of
  * the two starter devices: the device (the C one or the C++ one, behind the same few
  * calls) on one end of a wire in memory, a host on the other end, and a clock that the

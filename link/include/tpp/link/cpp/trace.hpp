@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/trace.hpp
  * Call tracing in C++ (docs/tracing-hooks.md section 2): the codes and groups as enums,
  * the event, and the hook as a plain function with a context. Without TPP_LINK_TRACE the

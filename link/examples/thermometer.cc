@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/thermometer.cc A thermometer and an app, joined by Link on this
  * machine: the app sets the interval with a call, and the thermometer publishes a
  * reading. The device is the application of thermometer/device.hpp, the very source that

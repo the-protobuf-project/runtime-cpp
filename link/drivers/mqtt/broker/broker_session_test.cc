@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/broker/broker_session_test.cc The MQTT driver against a real
  * broker on 127.0.0.1: a session with publish, call and streams both ways, a cut leg, a
  * restarted broker, a takeover. See mqtt_env.hpp. @ingroup link_mqtt */

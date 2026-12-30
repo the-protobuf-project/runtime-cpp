@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/api/layout_test_rig.hpp The rig of layout_test.cc: its constants,
  * types and helpers, apart from its tests. @ingroup link_tests */
 #ifndef LINK_TESTS_API_LAYOUT_TEST_RIG_HPP_

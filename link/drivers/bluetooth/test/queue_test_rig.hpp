@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/bluetooth/test/queue_test_rig.hpp The rig of queue_test.cc: its
  * constants, types and helpers, apart from its tests. @ingroup link_bluetooth */
 #ifndef LINK_DRIVERS_BLUETOOTH_TEST_QUEUE_TEST_RIG_HPP_

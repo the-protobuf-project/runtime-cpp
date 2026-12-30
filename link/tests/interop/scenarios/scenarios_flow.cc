@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/interop/scenarios/scenarios_flow.cc Flow control (spec.md
  * section 7.7, Credit): a consumer that does not take its items holds the sender; see
  * script.h. @ingroup link_tests */

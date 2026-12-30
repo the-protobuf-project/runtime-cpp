@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/termios/termios.h
  * What the termios port of the UART port (stacks/uart/uart.h) offers beyond it, for a
  * computer: a pseudo-terminal whose master side the port holds, so that a program, a test

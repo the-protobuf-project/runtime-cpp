@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/service/service_test.cc The two programs of generator.md 12.11 (C++)
  * over a wire in memory: a device with two services (Thermometer, Device) and a host that
  * uses them, every member of both services in both directions (the programs run once with

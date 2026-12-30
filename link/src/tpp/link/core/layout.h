@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/layout.h
  * Where each array of the state block lives (see state.h), computed from the kept
  * configuration, and the clock helpers. Every offset is a multiple of the pointer size

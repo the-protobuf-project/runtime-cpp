@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/include/tpp/updates/manifest.h
  * The manifest of a release: the fixed 108-byte body that is signed, its reading, the
  * order of versions, and the checks that a device makes on an offer, in the order of

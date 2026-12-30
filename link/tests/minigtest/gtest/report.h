@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/minigtest/gtest/report.h Where a failed assertion goes: the state of
  * the running test, the helper behind the macros, and SCOPED_TRACE. @ingroup link_tests
  */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/common/examples.h
  * The worked examples of spec.md section 16 as hex text: the packets (X1 to X4 and X7)
  * and the serial frames on the wire (X1, X5). The standalone driver mutates them and

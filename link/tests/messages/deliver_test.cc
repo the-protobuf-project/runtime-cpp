@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/messages/deliver_test.cc The delivery of messages (spec.md
  * sections 5.4 step 8, 7.3 and 3.6): on_message, the final ACK status that its result
  * gives, the counters HANDLER_BAD_RESULT and REFUSED_*, the id check, REPLY and CANCEL,

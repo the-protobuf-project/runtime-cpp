@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/fuzz/packet/packet_head_check.cc CheckHead and CheckPacket: message
  * headers, the varint reader and writer, and the fragment room, on arbitrary bytes.
  * @ingroup link_fuzz */

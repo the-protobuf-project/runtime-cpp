@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/host_bounds.c The case bounds of the starter README, for
    the host in C: twelve steps over the limits of the contract of the Thermometer (an
    interval of 100 ms to 60 s, a count of 1 to 60) and the values just outside them. Each

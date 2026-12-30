@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/adaptors/esp-idf/store.c
  * The store table over NVS blobs. NOT RUN (see tpp_updates_esp.h). A ring is
  * TPP_UPDATES_ESP_RING cells for the journal and for the history; the key of the cell

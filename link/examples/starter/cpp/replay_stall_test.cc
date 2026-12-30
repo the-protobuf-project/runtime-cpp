@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/starter/cpp/replay_stall_test.cc The replay of the two starter
  * devices ends with finish() (C++) or thermo_link_finish_replay_readings (C). When the
  * reply cannot go out at that moment, the replay must still end Ok with every item, in a

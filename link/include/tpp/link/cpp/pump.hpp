@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/pump.hpp
  * The Transport concept (api.md section 7) and LinkBase::pump: receive, tick, poll_send
  * and send in one call. The transport's own side is three calls: facts() (once, at

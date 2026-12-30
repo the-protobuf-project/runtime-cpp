@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/crypto/src/psa.c
  * The crypto interface of Link's own protection (tpp/link/security.h) over the PSA Crypto
  * API: X25519, ChaCha20-Poly1305, SHA-256 and HMAC-SHA-256 all come from the library, and

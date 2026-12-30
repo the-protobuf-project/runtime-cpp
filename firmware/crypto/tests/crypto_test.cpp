@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/crypto/tests/crypto_test.cpp crypto_test.cpp: the crypto interface of
  * the library (crypto/src/psa.c, the file that the ESP32-S3 uses too) on a computer, over
  * Mbed TLS 4: against the published vectors (RFC 7748, RFC 8439, RFC 4231, RFC 5869, FIPS

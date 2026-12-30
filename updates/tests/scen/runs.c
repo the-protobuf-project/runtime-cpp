@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/scen/runs.c The twelve scenarios as data and the check of their
  * ends. @ingroup updates_tests */
 #include "updates/tests/scen/runs.h"

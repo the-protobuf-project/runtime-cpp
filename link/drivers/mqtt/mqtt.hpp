@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/mqtt.hpp
  * The MQTT driver for the C++ layer (spec.md 4.7): mqtt::Connect makes a device end that
  * connects to the broker itself, mqtt::Use a device end over a client the caller

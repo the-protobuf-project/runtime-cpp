@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/fake/slot_image.c The image side of the fake slot: the tag, the
  * read and the erase of the other slot (slot_image.h). @ingroup updates_tests */
 #include "updates/tests/fake/slot_image.h"

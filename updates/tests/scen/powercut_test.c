@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/tests/scen/powercut_test.c The exhaustive power-cut suite of tests.md
    section 3: a cut at every durable operation of every scenario in three modes (BEFORE,
    TORN in three forms, AFTER), a restore after each with the invariants of section 2

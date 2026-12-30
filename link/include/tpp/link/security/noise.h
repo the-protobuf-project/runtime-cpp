@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/security/noise.h
  * The Noise handshake object of Link (spec.md section 10.1): the symmetric state and the
  * four messages of Noise_NNpsk0_25519_ChaChaPoly_SHA256, written from the Noise Protocol

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/shared/handover_test_rig.hpp The rig of handover_test.cc: its
  * constants, types and helpers, apart from its tests. @ingroup link_shared */
 #ifndef LINK_DRIVERS_SHARED_HANDOVER_TEST_RIG_HPP_

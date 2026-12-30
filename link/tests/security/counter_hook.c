@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/security/counter_hook.c counter_hook.c: the test-only hook of the
  * send counter (counter_hook.h). @ingroup link_tests */
 #include "counter_hook.h"

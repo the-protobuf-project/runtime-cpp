@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/timers_test.cc Every entry point that takes now_ms first runs
  * the timers that are due at that now_ms (spec.md section 1), and a BUSY final ACK
  * settles the REQUEST of a call that already ended (spec.md section 7.4) when it is

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/calls/now_test.cc tpp_link_now_ms (ABI 1.2): the time of the entry
  * point in progress, seen from inside a callback and from outside. The clock never goes
  * back (spec.md section 1). @ingroup link_tests */

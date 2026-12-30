@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/cpp/ports_topic.hpp
  * The ports of a topic (generator.md 12.6): TopicPublisher, TopicSubscriber and
  * TopicPort, which has both. A generated service makes one from its Binding and the

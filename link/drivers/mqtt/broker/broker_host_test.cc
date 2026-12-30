@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/mqtt/broker/broker_host_test.cc One host with several devices
  * through a real broker on 127.0.0.1: a list of three, and a host without a list that
  * starts a link for each device it hears. @ingroup link_mqtt */

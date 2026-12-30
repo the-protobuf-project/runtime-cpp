@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/trace/ring_test.cc The ring of tpp/link/trace_ring.h as the one
  * consumer the C core ships (docs/tracing-hooks.md section 1, docs/tracing-tests.md T7
  * and T9): a full ring never waits for the consumer, it drops and counts, the events

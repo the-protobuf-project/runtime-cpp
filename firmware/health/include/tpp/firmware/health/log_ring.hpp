@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/health/include/tpp/firmware/health/log_ring.hpp log_ring.hpp: the last
  * lines of the device's log, in RAM. A line is a constant text and, when it helps, one
  * number; the text is put together only when a line is read, so writing a line is a few

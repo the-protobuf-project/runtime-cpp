@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 // The life of the firmware: six states, and what moves between them.
 import { box, INK, line, svg, text } from "./kit/diagram.ts";
 

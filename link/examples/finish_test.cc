@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/examples/finish_test.cc The loop of the thermometer device must not end on
  * the acknowledgement alone. The app calls SetInterval once the session is open, and its
  * acknowledgement of the first reading may reach the device before that call does: a loop

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/src/tx.c
  * The sender of the ISO-TP engine (spec.md 4.8 Sender): an SF, or an FF and the CFs as
  * the receiver's FC allows, with N_As, N_Bs, STmin, BS and WFTmax.

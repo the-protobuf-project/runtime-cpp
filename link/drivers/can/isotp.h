@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/can/isotp.h
  * The ISO-TP engine of the CAN binding (spec.md section 4.8): Link's own, one sender and
  * one receiver for each link, no allocation, no clock of its own (every call that depends

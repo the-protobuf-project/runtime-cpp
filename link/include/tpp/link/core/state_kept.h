@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/include/tpp/link/core/state_kept.h
  * The configuration that one link keeps after tpp_link_init: the first member of struct
  * tpp_link (state.h, which includes this header), with its most read fields first.

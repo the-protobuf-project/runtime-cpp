@@ -12,6 +12,7 @@ Every hand-written file of runtime-cpp starts with two lines (Phase 2b of #33, c
 ```text
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 ```
 
 A file that a generator writes cannot get them by hand. What is asked of protoc-gen-firmware, as of protoc-gen-link (`docs/handoff-link.md`):

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/platforms/stacks/uart/esp-idf/usb.h
  * The USB Serial/JTAG controller of the ESP32-S3 (the chip's own USB socket, a serial
  * port on the computer) as a line of the esp-idf UART port, under the name "usb".

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file updates/examples/sign_main.c The test tool of the examples: makes a test image
    and signs its manifest with the RFC 8032 section 7.1 TEST 1 key. THAT KEY IS PUBLIC,
    printed in the RFC, and is for tests only: whoever holds this file can sign for the

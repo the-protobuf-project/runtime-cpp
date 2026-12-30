@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file firmware/settings/include/tpp/firmware/settings/write_budget.hpp
  * write_budget.hpp: how often settings may be written to the flash. A flash wears out
  * with each write, and a host could write for ever. So there is an allowance: some writes

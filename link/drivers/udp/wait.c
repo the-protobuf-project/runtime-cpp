@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/udp/wait.c The wait of the UDP transport and the wake from outside
  * (api.md sections 7.1 and 7.2); see udp.h. The calls to the system are those of the
  * sockets port. @ingroup link_udp */

@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/src/tpp/link/core/io/schedule/scheduler.h
  * The send scheduler (spec.md section 5.5) and the wire framing of what it picks: CLOSE,
  * HELLO, pending ACKs, then DATA of the lowest channel; the CRC trailer and the COBS

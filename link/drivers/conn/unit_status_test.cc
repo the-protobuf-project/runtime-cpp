@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/drivers/conn/unit_status_test.cc A unit size that the link refuses is never
  * ignored silently (link#22, decided by the lead): an UP or UNIT event with a unit above
  * Limits::mtu, or 0, is InvalidArgument as base.hpp says and as tpp_link_conn_step

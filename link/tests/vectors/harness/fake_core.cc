@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
+
 /** @file link/tests/vectors/harness/fake_core.cc fake_core.cc: the state of the fake core
  * and the callbacks it emits (fake_link.cc has the tpp_link_* functions).
  * @ingroup link_tests */
