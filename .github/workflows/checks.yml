@@ -84,7 +84,7 @@ jobs:
             fi
             tools/check_state_size.sh "$member"
           done
-      - name: An option that is off costs nothing (objects of the core equal to those of the commit before the option)
+      - name: An option that is off costs nothing (no trace symbol in the core, the trace files empty)
         run: |
           for member in $(tools/members.sh); do
             if grep -qs '^TRACE_SYMBOLS=' "$member/checks.conf"; then tools/check_trace_off.sh "$member"; fi
