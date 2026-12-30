@@ -102,7 +102,7 @@
 /** Result of tpp_link_next_deadline: no timer is running. */
 #define TPP_LINK_NO_DEADLINE UINT64_MAX
 
-/* ---- call statuses: google.rpc.Code numbers 0..16; these are the ones Link itself produces ---- */
+/* ---- call statuses: google.rpc.Code numbers 0..16; Link itself produces 1..4, 8, 9 and 12..14, a callee may answer any ---- */
 /** Status: the caller cancelled. */
 #define TPP_LINK_STATUS_CANCELLED 1
 /** Status: a REPLY carried a status of 17..255 (reserved). */
@@ -111,16 +111,26 @@
 #define TPP_LINK_STATUS_INVALID_ARGUMENT 3
 /** Status: no reply before the deadline. */
 #define TPP_LINK_STATUS_DEADLINE_EXCEEDED 4
+/** Status: a callee's own answer: what was asked for does not exist (google.rpc.Code 5). */
+#define TPP_LINK_STATUS_NOT_FOUND 5
+/** Status: a callee's own answer: the caller may not do this (google.rpc.Code 7). */
+#define TPP_LINK_STATUS_PERMISSION_DENIED 7
 /** Status: the peer stayed BUSY. */
 #define TPP_LINK_STATUS_RESOURCE_EXHAUSTED 8
 /** Status: the peer answered NOT_OPEN. */
 #define TPP_LINK_STATUS_FAILED_PRECONDITION 9
+/** Status: a callee's own answer: a value past the valid range (google.rpc.Code 11). */
+#define TPP_LINK_STATUS_OUT_OF_RANGE 11
 /** Status: the peer has an unknown id, no handler, or does not support it. */
 #define TPP_LINK_STATUS_UNIMPLEMENTED 12
 /** Status: the peer's final ACK status was 8..15 (reserved). */
 #define TPP_LINK_STATUS_INTERNAL 13
 /** Status: the session was lost. */
 #define TPP_LINK_STATUS_UNAVAILABLE 14
+/** Status: a callee's own answer: the caller is not known to it (google.rpc.Code 16). */
+#define TPP_LINK_STATUS_UNAUTHENTICATED 16
+/** The longest reason of a failure: the detail of a REPLY whose status is not 0, short UTF-8 text (tpp_link_reply, Reply::fail). */
+#define TPP_LINK_MAX_REASON 64u
 
 /* ---- event codes (tpp_link_event.code); arg is described per code ---- */
 /** Event: the session is OPEN; arg = agreed id count. */

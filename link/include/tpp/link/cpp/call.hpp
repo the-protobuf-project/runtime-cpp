@@ -6,6 +6,11 @@
 #ifndef TPP_LINK_CPP_CALL_HPP_
 #define TPP_LINK_CPP_CALL_HPP_
 
+#include <array>
+#include <cstddef>
+#include <span>
+#include <string_view>
+
 #include "tpp/link/cpp/base_dispatch.hpp"
 
 namespace tpp::link {
@@ -15,6 +20,10 @@ template <class Rep>
 struct Outcome {
   Rpc status = Rpc::Unavailable;  ///< How the call ended.
   Rep value{};                    ///< The reply; meaningful only when ok().
+  std::array<char, kMaxReason> reason_text{};  ///< The bytes of reason(), held here: no heap.
+  std::uint8_t reason_size = 0;                ///< The length of reason().
+  /** The callee's short reason, when it failed the call with one (Reply::fail); empty otherwise, and when the detail was longer than kMaxReason. @return the reason, UTF-8 */
+  std::string_view reason() const { return {reason_text.data(), reason_size}; }
   /** True when the callee answered with status Ok and the reply decoded. @return true when the callee answered with status Ok and the reply decoded */
   bool ok() const { return status == Rpc::Ok; }
 };
@@ -103,6 +112,12 @@ class Reply {
    * failure with Ok would be an answer with no payload (the REPLY of a success is ok(rep), and of a stream finish()). The call stays open, so the handler can still answer it.
  @param status the status of the answer, not Ok @return Status::Ok, or the error as above */
   Status fail(Rpc status) const { return status == Rpc::Ok ? Status(Status::InvalidArgument) : l_->reply(id_, status); }
+  /** As fail(status), with a short reason that the caller reads in Outcome::reason (the detail of the REPLY). InvalidArgument for Ok or a reason longer than kMaxReason.
+   @param status the status of the answer, not Ok @param reason short UTF-8 text @return Status::Ok, or the error as above */
+  Status fail(Rpc status, std::string_view reason) const {
+    if (status == Rpc::Ok || reason.size() > kMaxReason) return Status::InvalidArgument;
+    return l_->reply_bytes(id_, status, std::as_bytes(std::span(reason.data(), reason.size())));
+  }
 
  private:
   LinkBase* l_;       ///< The link.

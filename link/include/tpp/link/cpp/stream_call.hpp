@@ -98,11 +98,16 @@ class StreamReply {
    * InvalidArgument (a failure with Ok is a finish(); the call stays open, so the handler can still finish it). NotFound: the call is over already, or its reply is kept.
  @param status the status of the end, not Ok @return Status::Ok, or the error as above */
   Status fail(Rpc status) const { return status == Rpc::Ok ? Status(Status::InvalidArgument) : answer(status); }
+  /** As fail(status), with a short reason in the detail of the REPLY (Reply::fail). InvalidArgument for Ok or a reason longer than kMaxReason. @param status the status, not Ok @param reason short UTF-8 text @return Status::Ok, or the error */
+  Status fail(Rpc status, std::string_view reason) const {
+    if (status == Rpc::Ok || reason.size() > kMaxReason) return Status::InvalidArgument;
+    return answer(status, std::as_bytes(std::span(reason.data(), reason.size())));
+  }
 
  private:
-  /** Answers the call with status; a WouldBlock (nothing was kept) marks the slot of the call, so that Step::Ready is owed at the next Ev::CanSend, which the core's refusal has asked for. @param status the status of the reply @return Status::Ok, or the error of the reply */
-  Status answer(Rpc status) const {
-    const Status s = l_->reply(id_, status);
+  /** Answers the call with status; a WouldBlock (nothing was kept) marks the slot of the call, so that Step::Ready is owed at the next Ev::CanSend, which the core's refusal has asked for. @param status the status of the reply @param detail the detail of a failure (its reason), or nothing @return Status::Ok, or the error of the reply */
+  Status answer(Rpc status, std::span<const std::byte> detail = {}) const {
+    const Status s = l_->reply_bytes(id_, status, detail);
     if (s == Status::WouldBlock) l_->streams_.mark_blocked(true, id_);
     return s;
   }
