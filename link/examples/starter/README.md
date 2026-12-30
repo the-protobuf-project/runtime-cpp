@@ -30,9 +30,9 @@ C or C++, and nanopb, have a page of their own: [C or C++, and nanopb](c-and-nan
 | `host.h`, `host_link.c`, `host_phases.c`, `host_test.c` | `starter_host_test`, a host in C (from the `starter_host` copies) that checks the device phase by phase |
 | `run_computer_test.sh` | `computer_test`: the device and the C host over UDP, no Kotlin |
 | `run_starter_cross.sh` | `cross_test`: the device and the Kotlin host of runtime-kotlin over UDP |
-| `cross_kotlin.bzl` | the macro of `cross_test` of the C and the C++ starter: the device against the Kotlin host jar (`run_starter_cross.sh`); skipped by Bazel while `--//link/bazel/external:kotlin_jars` is empty |
-| `run_starter_go_cross.sh`, `cross_go.bzl` | `cpp:cross_go_c_test` and `cpp:cross_go_test`: the C device and the C++ device against the Go host `starter_host` of runtime-go over UDP, the same lines as the C host; the binary is the flag `--//link/bazel/external:starter_go_host=PATH` (the test gets `TPP_STARTER_GO_HOST`), empty it is skipped by Bazel (SKIPPED in the summary), stale it fails with the `go build` command |
-| `run_starter_rust_cross.sh`, `cross_rust.bzl` | `cpp:cross_rust_c_test` and `cpp:cross_rust_test`: the C device and the C++ device against the Rust host (the example `starter_host` of runtime-rs) over UDP, the same lines; the binary is the flag `--//link/bazel/external:starter_rust_host=PATH` (the test gets `TPP_STARTER_RUST_HOST`), the sources for its freshness by `TPP_RUST_SOURCES` (the Cargo workspace folder); empty it is skipped by Bazel (SKIPPED in the summary), missing or stale it fails with the `cargo build` command |
+| `cross_kotlin.bzl` | the macro of `cross_test` of the C and the C++ starter: the device against the Kotlin host jar (`run_starter_cross.sh`); skipped by Bazel while `--@tpp_runtime_cc.link//bazel/external:kotlin_jars` is empty |
+| `run_starter_go_cross.sh`, `cross_go.bzl` | `cpp:cross_go_c_test` and `cpp:cross_go_test`: the C device and the C++ device against the Go host `starter_host` of runtime-go over UDP, the same lines as the C host; the binary is the flag `--@tpp_runtime_cc.link//bazel/external:starter_go_host=PATH` (the test gets `TPP_STARTER_GO_HOST`), empty it is skipped by Bazel (SKIPPED in the summary), stale it fails with the `go build` command |
+| `run_starter_rust_cross.sh`, `cross_rust.bzl` | `cpp:cross_rust_c_test` and `cpp:cross_rust_test`: the C device and the C++ device against the Rust host (the example `starter_host` of runtime-rs) over UDP, the same lines; the binary is the flag `--@tpp_runtime_cc.link//bazel/external:starter_rust_host=PATH` (the test gets `TPP_STARTER_RUST_HOST`), the sources for its freshness by `TPP_RUST_SOURCES` (the Cargo workspace folder); empty it is skipped by Bazel (SKIPPED in the summary), missing or stale it fails with the `cargo build` command |
 | `run_starter_cross_common.sh` | What the two scripts above share: the run of the device and the host on two ports and the check of the transcript, line by line |
 | `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig, the two `sdkconfig` files and `nanopb.cmake` (the nanopb folder, for this project and for `cpp/esp32s3`) |
 | `BUILD.bazel`, `golden.bzl` | The targets |
@@ -77,7 +77,7 @@ TPP_LINK_PLUGIN=<the plugin's target/release>/protoc-gen-link $regen_nanopb NANO
 Needs nanopb: put `common --repo_env=TPP_NANOPB_DIR=/path/to/nanopb` in `user.bazelrc` ([nanopb](c-and-nanopb.md#nanopb) above; without it the targets below are skipped). From the root of this repository:
 
 ```sh
-bazelisk build //link/examples/starter:starter_device
+bazelisk build //examples/starter:starter_device
 bazel-bin/link/examples/starter/starter_device 4000 4001 [SECONDS]
 ```
 
@@ -88,7 +88,7 @@ until SIGINT or SIGTERM, or for SECONDS, and exits with 0 (2 usage, 4 the port i
 The test that needs no Kotlin:
 
 ```sh
-bazelisk test //link/examples/starter:computer_test --test_output=all    # about 8 s
+bazelisk test //examples/starter:computer_test --test_output=all    # about 8 s
 ```
 
 `starter_host_test` has the phases below, and the script `run_computer_test.sh` then checks the lines of both programs. The host passes when it has seen: the session open with 3 names
@@ -118,7 +118,7 @@ host: all 8 phases passed
 
 The `ended` step of the device reports status 4 (deadline exceeded) in one run and status 1 (cancelled) in another, and both are right. By section 7.4 of `spec.md` (the Link specification) the caller counts the deadline from the moment it issues the call and, at expiry, completes the call with `DEADLINE_EXCEEDED` and sends a CANCEL; the callee counts from the delivery of the REQUEST, with the remaining time the REQUEST carried. The two clocks end within microseconds of each other, so the device sees its own expiry first (status 4) or the CANCEL first (status 1), and Link cannot say which (the same idea as rule 4 of 7.4, for the handler of a call that ended by its deadline). `run_computer_test.sh` therefore accepts either line there, still wants exactly one `ended` line for that call, and keeps the cancel phase strict: status 1 only.
 
-The tests open sockets on 127.0.0.1, hence the tag `local`. `computer_test` also passes with `--config=asan`. With `--//link:streaming=false` Bazel skips `computer_test` and `cross_test`
+The tests open sockets on 127.0.0.1, hence the tag `local`. `computer_test` also passes with `--config=asan`. With `--@tpp_runtime_cc.link//:streaming=false` Bazel skips `computer_test` and `cross_test`
 (the proto has a server stream, and the targets that hold the generated files need streaming), and only the two golden tests run.
 
 ### With the Kotlin host
@@ -128,10 +128,10 @@ The jar is no input of Bazel: the test is tagged `external` and `kotlin_host`, i
 
 ```sh
 link/tests/interop/scripts/build_kotlin_jars.sh
-bazelisk test //link/examples/starter:cross_test --test_output=all
+bazelisk test //examples/starter:cross_test --test_output=all
 ```
 
-On 2026-12-27 it passed against the jar that was built that day (5 s). Nothing turns that failure into a skip; without the flag `--//link/bazel/external:kotlin_jars=FOLDER` Bazel skips the test (SKIPPED in the summary). The transcript of the host must have `host: session open: names agreed 3, schemas equal true`,
+On 2026-12-27 it passed against the jar that was built that day (5 s). Nothing turns that failure into a skip; without the flag `--@tpp_runtime_cc.link//bazel/external:kotlin_jars=FOLDER` Bazel skips the test (SKIPPED in the summary). The transcript of the host must have `host: session open: names agreed 3, schemas equal true`,
 `host: PublishReading: ...`, `host: ConfigureReporting: ...` and `host: ReplayReadings: ... items in order`, and both programs must end well (the device when the script stops it).
 
 ## Build for the ESP32-S3
@@ -192,4 +192,4 @@ Things that were awkward while writing this, each with the function that causes 
 - `thermo_link_fail_replay_readings` and the other `fail_` functions refuse a status of 0: nothing is sent and the result is `TPP_LINK_E_INVALID_ARGUMENT` (the call stays open, so a handler cannot end a call with OK through `fail_`).
   A handler that passes a status it got from another call (the `failed` step) must not pass 0, so `on_replay_failed` changes it to INTERNAL.
 - The generated service files do not test `TPP_LINK_STREAMING`: they are for builds with streaming on, which is why the targets that hold them need the option (`needs_features`). A build with
-  `--//link:streaming=false` of a proto that has no stream is not covered by this example.
+  `--@tpp_runtime_cc.link//:streaming=false` of a proto that has no stream is not covered by this example.

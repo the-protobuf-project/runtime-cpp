@@ -9,8 +9,8 @@ and depends on @tpp_runtime_cc.updates//:updates (the C core) and //service (the
 
 module(
     name = "tpp_runtime_cc.updates",
-    version = "0.0.0",  # provisional; release-please writes it
-    bazel_compatibility = [">=9.0.0"],
+    version = "0.0.0",  # x-release-please-version (release-please writes it; publish-to-bcr checks it against the tag)
+    bazel_compatibility = [">=8.0.0"],  # CI tests 8.x and 9.x
     compatibility_level = 0,
 )
 
@@ -23,6 +23,14 @@ bazel_dep(name = "tpp_runtime_cc.link", version = "0.0.0")
 # link's nanopb (its extension: the folder that TPP_NANOPB_DIR names, or an empty one), which onelink's golden files build against.
 nanopb = use_extension("@tpp_runtime_cc.link//adapters/nanopb:nanopb.bzl", "nanopb")
 use_repo(nanopb, "nanopb")
+
+# The test packages load these (service/ and onelink/ hold tests beside the libraries), so a project that depends on the module has them too:
+# OpenSSL from the folder that TPP_OPENSSL_DIR names, or an empty repository; the vectors only from the dev anchor below, or nothing. Neither downloads.
+openssl = use_extension("//tests:openssl.bzl", "openssl")
+use_repo(openssl, "openssl")
+
+updates_vectors = use_extension("//tests:vectors.bzl", "vectors")
+use_repo(updates_vectors, "updates_vectors")
 
 # --- What only this repository's own builds use: none of it reaches a project that depends on the module. ---
 
@@ -44,13 +52,10 @@ git_override(
     remote = "https://github.com/the-protobuf-project/link.git",
 )
 
-# OpenSSL 3 for the tests (tests/openssl.bzl): not vendored and not downloaded. The repository @openssl is the folder that the repo environment variable
-# TPP_OPENSSL_DIR names (user.bazelrc: common --repo_env=TPP_OPENSSL_DIR=...), or an empty one, and the tests that need it are then replaced by one that says so.
-openssl = use_extension("//tests:openssl.bzl", "openssl", dev_dependency = True)
-use_repo(openssl, "openssl")
-
-updates_vectors = use_extension("//tests:vectors.bzl", "vectors", dev_dependency = True)
-use_repo(updates_vectors, "updates_vectors")
+# The vectors of tpp_link for the tests (tests/vectors.bzl). OpenSSL 3 (tests/openssl.bzl, above) is the folder that TPP_OPENSSL_DIR names
+# (user.bazelrc: common --repo_env=TPP_OPENSSL_DIR=...), or an empty one, and the tests that need it are then replaced by one that says so.
+updates_vectors_dev = use_extension("//tests:vectors.bzl", "vectors", dev_dependency = True)
+updates_vectors_dev.anchor(file = "@tpp_link//:MODULE.bazel")
 
 # The toolchains of ../link/bazel/common.bazelrc: declared, never registered; --config=hermetic (LLVM) and the cross configs (Arm, RISC-V) select them.
 bazel_dep(name = "toolchains_llvm", version = "1.15.0", dev_dependency = True)

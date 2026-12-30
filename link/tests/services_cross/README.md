@@ -41,17 +41,17 @@ the device program is `DeviceProgram.kt` in Kotlin and `thermo_dev.c` in C, the 
 
 ```sh
 link/tests/interop/scripts/build_kotlin_jars.sh   # builds the four jars (and the other Kotlin jars) in ../runtime-kotlin, copies them to .kotlin-jars with a stamp each
-bazelisk test //link/tests/services_cross/...
+bazelisk test //tests/services_cross/...
 ```
 
 The Kotlin host and the Kotlin device are deploy jars of the repository runtime-kotlin, built there (`link/tests/cross`); the C programs are built here. The jar is no input of
 Bazel, so the mixed tests are tagged `external` (their result is never cached) and `local` (loopback). `run_mixed.sh C_SIDE PROGRAM JAR NAMES CASE MEMBER...` (C_SIDE is `device` or `host`) finds the jar at `TPP_KOTLIN_HOST_JAR`
 or at `.kotlin-jars/` of this repository (`TPP_KOTLIN_JARS`), and java at `TPP_JAVA`, `JAVA_HOME` or Homebrew's openjdk@21. When the jar is missing, has no stamp, or was built from other sources than those there now
 (the Kotlin core, the UDP driver, the main and the program of its side, the shared codec files, and the Kotlin golden files of the case in the
-link checkout; a digest of their content, never their time stamps: see the README of `link/tests/interop`), the test FAILS and prints the command above. Nothing turns that failure into a skip; without the flag `--//link/bazel/external:kotlin_jars=FOLDER` Bazel skips the test (SKIPPED in the summary).
+link checkout; a digest of their content, never their time stamps: see the README of `link/tests/interop`), the test FAILS and prints the command above. Nothing turns that failure into a skip; without the flag `--@tpp_runtime_cc.link//bazel/external:kotlin_jars=FOLDER` Bazel skips the test (SKIPPED in the summary).
 
 The four mixed tests need the build option `streaming` (`needs_features(["streaming"])`): the host always replays readings over a reply stream, and the other
-program is fixed (a jar built in runtime-kotlin, or the C program of the other direction), so a C side built with `--//link:streaming=false` would answer or get
+program is fixed (a jar built in runtime-kotlin, or the C program of the other direction), so a C side built with `--@tpp_runtime_cc.link//:streaming=false` would answer or get
 `StreamingUnsupported`. In such a build Bazel reports them SKIPPED and only the four golden tests run. A host that skipped the stream member when the device's window is 0 (the transcript would say `ReplayReadings: skipped, the device has no streaming`) needs a change
 in the Kotlin host of runtime-kotlin, which is another repository.
 

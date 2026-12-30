@@ -20,5 +20,5 @@ The tests run the host and the two scripts of the C starter (`../run_computer_te
 visible to this package for that. `cross_test` needs the Kotlin jar, as the one of the C device does. Without a nanopb folder (`TPP_NANOPB_DIR`) every test here except `device_golden_test` is skipped, with a message.
 
 ```sh
-bazelisk test //link/examples/starter/cpp/...   # codec, golden copies, the C host (about 17 s) and the Kotlin host against this device
+bazelisk test //examples/starter/cpp/...   # codec, golden copies, the C host (about 17 s) and the Kotlin host against this device
 ```

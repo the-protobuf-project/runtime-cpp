@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+# publish-to-bcr: the three Bazel modules of this repository, each versioned on its own (tags link-v0.1.0, updates-v0.1.0, firmware-v0.1.0).
+# .github/workflows/publish-bcr.yml names the one module of a tag (module_roots) and its prefix (tag_prefix). Each folder here holds that module's templates.
+moduleRoots: ["link", "updates", "firmware"]

@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # updates tests: what is here and how to run it
 
-`bazelisk test //updates/...` runs everything (tests that need OpenSSL 3 say SKIPPED without the OpenSSL folder of `user.bazelrc`; docs/updates.md). The scenarios, the invariants (I1 to I10) and the power-cut suite are described in docs/updates/tests.md.
+`bazelisk test //...` runs everything (tests that need OpenSSL 3 say SKIPPED without the OpenSSL folder of `user.bazelrc`; docs/updates.md). The scenarios, the invariants (I1 to I10) and the power-cut suite are described in docs/updates/tests.md.
 
 | Folder | What |
 | --- | --- |
@@ -20,7 +20,7 @@ The power-cut suite must fail when the core is wrong in the two ways that matter
 ```
 sed -i.orig '/if (u_put(u, TPP_UPDATES_STATE_SWITCHING/i\
     (void)u->cfg.boot->mark_trial(u->cfg.boot->user, u->rec.slot);' updates/src/apply.c
-bazelisk test //updates/tests/scen:powercut_test
+bazelisk test //tests/scen:powercut_test
 mv updates/src/apply.c.orig updates/src/apply.c
 ```
 
@@ -30,7 +30,7 @@ Expected: `powercut_test: FAIL` in about two seconds, 132 invariant failures in 
 
 ```
 sed -i.orig '/row 3 \*\//{n;s/.*/        u->reboot_wait = 1u; u->reboot_at_ms = u_now(u);/;}' updates/src/start.c
-bazelisk test //updates/tests/scen:powercut_test
+bazelisk test //tests/scen:powercut_test
 mv updates/src/start.c.orig updates/src/start.c
 ```
 

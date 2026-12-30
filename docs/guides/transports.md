@@ -89,7 +89,7 @@ Link the programs with `tpp::link_mqtt` and `tpp_link_mqtt_client`. A device sub
 > `tpp_mqtt_ops` must be `static`, or live as long as the storage. The link keeps a pointer to it until the storage ends. As a local variable it made the program die with signal 11 when `main` returned.
 
 > [!NOTE]
-> Not tried: the Bazel tests against a broker (`bazelisk test //link/drivers/mqtt/... --//link/bazel/external:mqtt_broker=/tmp/mqbroker/broker`). With the flag empty, which is the default, Bazel skips each of them.
+> Not tried: the Bazel tests against a broker (`cd link && bazelisk test //drivers/mqtt/... --@tpp_runtime_cc.link//bazel/external:mqtt_broker=/tmp/mqbroker/broker`). With the flag empty, which is the default, Bazel skips each of them.
 
 ## Bluetooth
 

@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-# The Bazel settings of every member (../link/bazel/common.bazelrc). Personal overrides go in user.bazelrc here (ignored).
+# The Bazel settings of every member (../link/bazel/common.bazelrc). Personal overrides go in user.bazelrc (ignored).
 import %workspace%/../link/bazel/common.bazelrc
+# The user.bazelrc of the root holds the lines of every member (CI writes it; give paths that hold in any folder), this one those of this member.
+try-import %workspace%/../user.bazelrc
 try-import %workspace%/user.bazelrc

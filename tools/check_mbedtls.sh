@@ -10,7 +10,7 @@
 set -euo pipefail
 
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-cd "$root"
+cd "$root/link" # the Bazel workspace of link (tpp_runtime_cc.link), whose package this is
 
 expect_skipped=0
 if [ "${1:-}" = --expect-skipped ]; then
@@ -20,16 +20,16 @@ fi
 
 err=$(mktemp)
 trap 'rm -f "$err"' EXIT
-if ! labels=$("${BAZEL:-bazelisk}" query "$@" '//link/tests/security:all' --output=label 2> "$err"); then
+if ! labels=$("${BAZEL:-bazelisk}" query "$@" '//tests/security:all' --output=label 2> "$err"); then
   cat "$err"
-  echo "FAIL: bazel could not load //link/tests/security (a TPP_MBEDTLS_DIR that is not an Mbed TLS 3.6 folder fails there)"
+  echo "FAIL: bazel could not load //tests/security (a TPP_MBEDTLS_DIR that is not an Mbed TLS 3.6 folder fails there)"
   exit 1
 fi
 
 skipped=0
-grep -qx '//link/tests/security:skipped_test' <<< "$labels" && skipped=1
+grep -qx '//tests/security:skipped_test' <<< "$labels" && skipped=1
 real=0
-grep -qx '//link/tests/security:noise_test' <<< "$labels" && real=1
+grep -qx '//tests/security:noise_test' <<< "$labels" && real=1
 if [ "$expect_skipped" = 1 ]; then
   if [ "$skipped" = 1 ] && [ "$real" = 0 ]; then
     echo "PASS: the security tests are replaced by skipped_test (no Mbed TLS folder is given), as this run expects"

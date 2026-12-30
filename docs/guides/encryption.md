@@ -11,7 +11,7 @@ The core has no cryptography of its own. X25519, ChaCha20-Poly1305, SHA-256 and 
 
 ## Turn it on
 
-1. Build with it: `-DTPP_LINK_SECURITY=ON` (Bazel: `--//link:security=true`).
+1. Build with it: `-DTPP_LINK_SECURITY=ON` (Bazel: `--@tpp_runtime_cc.link//:security=true`).
 2. Give the limits `.secure = true`, and the config a `Security`: the crypto table, a function that gives the 32-byte key of a `key_id` (it never stores or logs it), and your own `key_id`.
 
 ```cpp

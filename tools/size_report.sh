@@ -11,7 +11,7 @@
 #                                          that has not fetched it yet (CI, a fresh clone) downloads it once; one that has it in its Bazel cache downloads nothing.
 #        tools/size_report.sh MEMBER --host     host clang (not the CI toolchain): clang -target armv7m-none-eabi
 #                                          -ffreestanding -Os -c on every .c under CORE_SRC, then llvm-size.
-# Environment: BAZEL (default bazelisk), BAZEL_FLAGS (more build flags, e.g. "--//link:counters=false"), TARGETS (labels to measure), SIZE (size tool, overrides the toolchain's),
+# Environment: BAZEL (default bazelisk), BAZEL_FLAGS (more build flags, e.g. "--@tpp_runtime_cc.link//:counters=false"), TARGETS (labels to measure), SIZE (size tool, overrides the toolchain's),
 #              CLANG (default clang), COUNTERS (the CORE_COUNTERS macro in host mode, default 1), BUDGET_PERCENT (default 100: scales every budget; 85 is the negative control,
 #              the run must then fail).
 set -euo pipefail
@@ -83,7 +83,8 @@ host_rows() { # OUT
   "${size[@]}" -B "${objs[@]}" | parse > "$1"
 }
 
-bazel_rows() { # CONFIG OUT
+bazel_rows() ( # CONFIG OUT; in the member's folder, its Bazel workspace (the labels of checks.conf are the member's own)
+  cd "$member"
   local bz="${BAZEL:-bazelisk}" label archives size_bin root
   case "$1" in
     cortex_m4 | cortex_m4f | cortex_m0plus | cortex_m33) label=@arm_none_eabi//:size ;;
@@ -105,7 +106,7 @@ bazel_rows() { # CONFIG OUT
   fi
   # shellcheck disable=SC2086
   "$size_bin" -B $archives | parse > "$2"
-}
+)
 
 if [ "$#" -eq 0 ]; then echo "usage: size_report.sh MEMBER --host | CONFIG..." >&2; exit 2; fi
 if [ "$1" = "--host" ]; then

@@ -68,7 +68,7 @@ The test that must pass is the build script of the board. `host` has unit tests 
 [`board_fail_test.cc`](boards/host/board_fail_test.cc); the other three have none, and their scripts compile and link their examples:
 
 ```sh
-bazelisk test //link/platforms:board_test //link/platforms:board_fail_test
+bazelisk test //platforms:board_test //platforms:board_fail_test
 link/platforms/boards/esp32s3/build.sh ../build-esp32s3
 ```
 
@@ -186,7 +186,7 @@ list(APPEND ZEPHYR_EXTRA_MODULES "${CMAKE_CURRENT_LIST_DIR}/../../../../zephyr")
 **Bazel**, a flag; the default is `host`. [`BUILD.bazel`](BUILD.bazel) documents it, and this is the command that builds the thermometer for it:
 
 ```sh
-bazelisk build --//link/platforms:board=host //link/examples:thermometer
+bazelisk build --@tpp_runtime_cc.link//platforms:board=host //examples:thermometer
 ```
 
 **CMake**, an option; the default is `host`, which includes [`boards/host/board.cmake`](boards/host/board.cmake). From [`../CMakeLists.txt`](../CMakeLists.txt):

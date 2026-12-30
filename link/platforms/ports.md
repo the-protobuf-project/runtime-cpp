@@ -11,11 +11,11 @@ caller storage.
 
 | Stack | Contract | You write | Copy from | Test |
 | --- | --- | --- | --- | --- |
-| Sockets, for UDP | [`stacks/sockets/posix.h`](stacks/sockets/posix.h) | The `tpp_sock_*` calls and the `TPP_SOCK_*` error names, as macros and the inline `tpp_sock_poll`, `tpp_sock_poll_out` (whether a non-blocking connect is over: `getpeername` is no answer to that on lwIP) and `tpp_sock_poll_wake` (a poll that the application's signal ends too: one poll on a computer, slices of `TPP_LWIP_WAKE_SLICE_MS` on lwIP). The build defines `TPP_SOCKETS_H` as the quoted path of your header. | [`lwip.h`](stacks/sockets/lwip.h) | The UDP tests run the driver over `posix.h`: `bazelisk test //link/drivers/udp/...`. A new header has no test of its own. |
-| UART, for serial | [`stacks/uart/uart.h`](stacks/uart/uart.h) | `tpp_uart_open`, `_adopt`, `_read`, `_write`, `_wait`, `_wake`, `_set_wake`, `_close`, `_handle` and `_error`. State fits `TPP_UART_BYTES` (32). | [`esp-idf`](stacks/uart/esp-idf), [`pico`](stacks/uart/pico) or [`zephyr`](stacks/uart/zephyr) | `bazelisk test //link/platforms:uart_test //link/drivers/serial/...` runs the termios port and the driver over a pty. |
-| Bluetooth, peripheral role | [`drivers/bluetooth/port.h`](../drivers/bluetooth/port.h) | `tpp_bt_port_register`, `_bind`, `_start`, `_stop`, `_notify`, `_disconnect` and `_error`; and the callbacks that call `tpp_bt_post`. State fits `TPP_BT_PORT_BYTES` (64). | [`nimble`](stacks/bluetooth/nimble), [`btstack`](stacks/bluetooth/btstack) or [`zephyr`](stacks/bluetooth/zephyr) | `bazelisk test //link/drivers/bluetooth/...` runs the binding against a fake stack. |
-| CAN, for the CAN driver | [`stacks/can/can.h`](stacks/can/can.h) | `tpp_can_open`, `_adopt`, `_filters`, `_write`, `_next`, `_abort`, `_recover`, `_wait`, `_caps`, `_now_ms` and `_close`. State fits `TPP_CAN_BYTES` (64). **Not run on any controller**: see [the CAN ports](#the-can-ports). | [`stacks/can/esp-idf`](stacks/can/esp-idf), [`zephyr`](stacks/can/zephyr) or [`socketcan`](stacks/can/socketcan) | `bazelisk test //link/drivers/can/...` runs the driver over the simulated bus [`stacks/can/sim`](stacks/can/sim) |
-| MQTT, for the MQTT driver | [`stacks/mqtt/mqtt.h`](stacks/mqtt/mqtt.h) | The table `tpp_mqtt_ops` (`struct_size` and `abi_version` first): `connect`, `subscribe`, `publish`, `ack`, `next`, `wait`, `wake`, `disconnect`, `close`, `now_ms`; events as `tpp_mqtt_event`. A client that keeps no outbox and no offline queue, and sends the PUBACK only when `ack` says. The client of our own, [`stacks/mqtt/client`](stacks/mqtt/client), is the one that was run (plain TCP over the sockets port). **The ports for esp-mqtt and Zephyr were not run**: see [the MQTT ports](#the-mqtt-ports). | [`esp-idf`](stacks/mqtt/esp-idf) or [`zephyr`](stacks/mqtt/zephyr) | `bazelisk test //link/drivers/mqtt/...` runs the driver over a scripted port and, with `--//link/bazel/external:mqtt_broker=PATH`, against a broker process on 127.0.0.1 (docs/mqtt.md section 6) |
+| Sockets, for UDP | [`stacks/sockets/posix.h`](stacks/sockets/posix.h) | The `tpp_sock_*` calls and the `TPP_SOCK_*` error names, as macros and the inline `tpp_sock_poll`, `tpp_sock_poll_out` (whether a non-blocking connect is over: `getpeername` is no answer to that on lwIP) and `tpp_sock_poll_wake` (a poll that the application's signal ends too: one poll on a computer, slices of `TPP_LWIP_WAKE_SLICE_MS` on lwIP). The build defines `TPP_SOCKETS_H` as the quoted path of your header. | [`lwip.h`](stacks/sockets/lwip.h) | The UDP tests run the driver over `posix.h`: `bazelisk test //drivers/udp/...`. A new header has no test of its own. |
+| UART, for serial | [`stacks/uart/uart.h`](stacks/uart/uart.h) | `tpp_uart_open`, `_adopt`, `_read`, `_write`, `_wait`, `_wake`, `_set_wake`, `_close`, `_handle` and `_error`. State fits `TPP_UART_BYTES` (32). | [`esp-idf`](stacks/uart/esp-idf), [`pico`](stacks/uart/pico) or [`zephyr`](stacks/uart/zephyr) | `bazelisk test //platforms:uart_test //drivers/serial/...` runs the termios port and the driver over a pty. |
+| Bluetooth, peripheral role | [`drivers/bluetooth/port.h`](../drivers/bluetooth/port.h) | `tpp_bt_port_register`, `_bind`, `_start`, `_stop`, `_notify`, `_disconnect` and `_error`; and the callbacks that call `tpp_bt_post`. State fits `TPP_BT_PORT_BYTES` (64). | [`nimble`](stacks/bluetooth/nimble), [`btstack`](stacks/bluetooth/btstack) or [`zephyr`](stacks/bluetooth/zephyr) | `bazelisk test //drivers/bluetooth/...` runs the binding against a fake stack. |
+| CAN, for the CAN driver | [`stacks/can/can.h`](stacks/can/can.h) | `tpp_can_open`, `_adopt`, `_filters`, `_write`, `_next`, `_abort`, `_recover`, `_wait`, `_caps`, `_now_ms` and `_close`. State fits `TPP_CAN_BYTES` (64). **Not run on any controller**: see [the CAN ports](#the-can-ports). | [`stacks/can/esp-idf`](stacks/can/esp-idf), [`zephyr`](stacks/can/zephyr) or [`socketcan`](stacks/can/socketcan) | `bazelisk test //drivers/can/...` runs the driver over the simulated bus [`stacks/can/sim`](stacks/can/sim) |
+| MQTT, for the MQTT driver | [`stacks/mqtt/mqtt.h`](stacks/mqtt/mqtt.h) | The table `tpp_mqtt_ops` (`struct_size` and `abi_version` first): `connect`, `subscribe`, `publish`, `ack`, `next`, `wait`, `wake`, `disconnect`, `close`, `now_ms`; events as `tpp_mqtt_event`. A client that keeps no outbox and no offline queue, and sends the PUBACK only when `ack` says. The client of our own, [`stacks/mqtt/client`](stacks/mqtt/client), is the one that was run (plain TCP over the sockets port). **The ports for esp-mqtt and Zephyr were not run**: see [the MQTT ports](#the-mqtt-ports). | [`esp-idf`](stacks/mqtt/esp-idf) or [`zephyr`](stacks/mqtt/zephyr) | `bazelisk test //drivers/mqtt/...` runs the driver over a scripted port and, with `--@tpp_runtime_cc.link//bazel/external:mqtt_broker=PATH`, against a broker process on 127.0.0.1 (docs/mqtt.md section 6) |
 
 The UART contract, from `stacks/uart/uart.h`:
 
@@ -47,8 +47,8 @@ int32_t tpp_bt_port_error(const tpp_bt_port *port);
 
 The fake stack is [`fake_port.cc`](../drivers/bluetooth/test/fake_port.cc): a port that a test drives as a central would. Read it next to your own port. The binding
 [`machine.c`](../drivers/bluetooth/machine.c) turns the records that `tpp_bt_post` queues into events and units, and its tests do not need your stack. The parts of the
-NimBLE and BTstack ports that need no stack are tested on a computer too: `//link/platforms/stacks/bluetooth/nimble:layout_test` and
-`//link/platforms/stacks/bluetooth/btstack:layout_test`. The port itself, on all three stacks, only compiles.
+NimBLE and BTstack ports that need no stack are tested on a computer too: `//platforms/stacks/bluetooth/nimble:layout_test` and
+`//platforms/stacks/bluetooth/btstack:layout_test`. The port itself, on all three stacks, only compiles.
 
 ## An OS port
 
@@ -79,7 +79,7 @@ what Link's timers do after a jump forward are in api.md section 7.1 of the link
 | --- | --- | --- |
 | `posix` | `clock_gettime(CLOCK_MONOTONIC)` | expected, not measured (a suspend of a computer: print the clock and the wall clock around a suspend of 10 s) |
 | `zephyr` | `k_uptime_get` | expected, not measured (a tickless kernel on an nRF52840 DK: the clock before and after a sleep against an external timer) |
-| `freertos`, plain | the tick count widened to 64 bits (`ticks.h`) | the widening: proven by TEST (`bazelisk test //link/platforms/os/freertos:ticks_test`); through tickless idle: expected, not measured; the QEMU run with `configUSE_TICKLESS_IDLE 1` is written, not run |
+| `freertos`, plain | the tick count widened to 64 bits (`ticks.h`) | the widening: proven by TEST (`bazelisk test //platforms/os/freertos:ticks_test`); through tickless idle: expected, not measured; the QEMU run with `configUSE_TICKLESS_IDLE 1` is written, not run |
 | `freertos`, ESP-IDF | `esp_timer_get_time() / 1000` | expected, not measured (an ESP32-S3 in automatic light sleep: the clock before and after 10 s against a pin edge on a logic analyser) |
 | `freertos`, Pico SDK | `time_us_64() / 1000` (the build defines `TPP_OS_FREERTOS_PICO`) | expected, not measured: the SDK does not say that the timer counts during a flash erase or write (a Pico 2 W: erase and program a sector between two reads of the clock and of `time_us_64`) |
 
@@ -91,7 +91,7 @@ bounded queue in caller memory. One interface has two implementations in one sou
 RISC-V without the A extension), the same algorithm with each shared word read, written or claimed inside a critical section that the platform supplies. The lock is held for one
 word at a time, never while a record is copied; the lock variant calls no `__atomic` function, so nothing comes from libatomic, and it allocates nothing. The flags of the
 Bluetooth sink (`tpp_bt_post`, `machine.c`) go through the same operations ([`word.h`](../drivers/shared/word.h)). The build can force the lock variant:
-`-DTPP_LINK_HANDOVER_LOCK=1` (0 forces the other), and in Bazel `--//link/drivers/shared:lock=true` does it on a computer for every target, with the host's double.
+`-DTPP_LINK_HANDOVER_LOCK=1` (0 forces the other), and in Bazel `--@tpp_runtime_cc.link//drivers/shared:lock=true` does it on a computer for every target, with the host's double.
 
 ### The hook of the lock variant
 
@@ -111,21 +111,21 @@ without atomics links one implementation; the table says who supplies it for eac
 | [`os/freertos`](os/freertos) with [`boards/esp32s3`](boards/esp32s3) | Xtensa LX7 | lock-free | [`os/freertos/critical.c`](os/freertos/critical.c), ESP-IDF flavour: `portENTER_CRITICAL_SAFE` on one spinlock (masks this core, excludes the other) |
 | [`os/freertos`](os/freertos) with [`boards/pico2w`](boards/pico2w) | Cortex-M33 or Hazard3 (rv32imac) | lock-free | [`os/freertos/critical.c`](os/freertos/critical.c), plain flavour: `taskENTER_CRITICAL_FROM_ISR` and `taskEXIT_CRITICAL_FROM_ISR`, the interrupt mask in a task and in a handler, and on the SMP kernel both cores |
 | [`os/zephyr`](os/zephyr), [`zephyr`](zephyr), [`boards/nrf52840dk`](boards/nrf52840dk) | Cortex-M4 | lock-free | [`os/zephyr/critical.c`](os/zephyr/critical.c): `irq_lock` and `irq_unlock`, or a `k_spinlock` when `CONFIG_SMP` is set |
-| No OS, Arm M-profile (M0, M0+, M3, M4, M33) | any of them | lock-free from M3 up, lock on M0 and M0+ | [`os/critical/arm_m.c`](os/critical/arm_m.c): PRIMASK (`mrs` and `cpsid i`, `msr`); Bazel target `//link/platforms:critical` |
+| No OS, Arm M-profile (M0, M0+, M3, M4, M33) | any of them | lock-free from M3 up, lock on M0 and M0+ | [`os/critical/arm_m.c`](os/critical/arm_m.c): PRIMASK (`mrs` and `cpsid i`, `msr`); Bazel target `//platforms:critical` |
 | No OS, RISC-V (single hart) | rv32imc, rv32imac | lock on rv32imc, lock-free with the A extension | [`os/critical/riscv.c`](os/critical/riscv.c): the MIE bit of mstatus (`csrrci`, `csrsi`); the same Bazel target |
 | Pico SDK without an RTOS | RP2040 (Cortex-M0+, two cores) | lock | [`os/critical/pico.c`](os/critical/pico.c): `spin_lock_blocking` on a striped hardware spinlock. **Not compiled: no Pico SDK on the machine that wrote it** |
 | [`stacks`](stacks) | | | none: a stack's callbacks call `tpp_bt_post`, which uses the hook of the platform they run on |
 
 The `os/critical` sources and `os/zephyr/critical.c` and `os/freertos/critical.c` are added to a build by hand, as the one line they are; the three boards of this repository have
-CPUs with atomics, so no board build lists them. Only `arm_m.c` and `riscv.c` are compiled and linked by the checks (`bazel build --config=cortex_m0plus //link/platforms:critical`); the FreeRTOS,
+CPUs with atomics, so no board build lists them. Only `arm_m.c` and `riscv.c` are compiled and linked by the checks (`bazel build --config=cortex_m0plus //platforms:critical`); the FreeRTOS,
 ESP-IDF and Zephyr ones were compiled against stand-in headers only (no FreeRTOS kernel, Zephyr tree or ESP-IDF configuration is on that machine), and none ran on hardware.
 What still needs atomics: the stack ports of NimBLE, BTstack and Zephyr, the Pico UART and the tick widening of [`os/freertos/ticks.h`](os/freertos/ticks.h) use the compiler's atomics for
 their own state (read-modify-write operations), so those are for the CPUs of the three boards, which have them. Only the queue and the flags of the sink are covered by the hook.
 
-Text bytes of the queue (`bazelisk build --config=CONFIG //link/drivers/shared:handover //link/drivers/shared:handover_locked //link/platforms:critical`, GCC 13.2 `-Os`, no data, no bss; `arm-none-eabi-size`
+Text bytes of the queue (`bazelisk build --config=CONFIG //drivers/shared:handover //drivers/shared:handover_locked //platforms:critical`, GCC 13.2 `-Os`, no data, no bss; `arm-none-eabi-size`
 and `riscv-none-elf-size` of the archive). Where a CPU has no lock-free atomics, `:handover` is the lock variant already:
 
-| Config | Lock-free (`:handover`) | Lock variant (`:handover_locked`) | Hook (`//link/platforms:critical`) |
+| Config | Lock-free (`:handover`) | Lock variant (`:handover_locked`) | Hook (`//platforms:critical`) |
 | --- | --- | --- | --- |
 | Cortex-M4 | 472 | 532 | 14 |
 | Cortex-M33 | 464 | 532 | 14 |
@@ -140,11 +140,11 @@ The tests that must pass:
 
 | Port | Test | Where it runs |
 | --- | --- | --- |
-| `posix` | `bazelisk test //link/platforms:os_test` ([`os_test.cc`](os/posix/os_test.cc)) | On a computer |
+| `posix` | `bazelisk test //platforms:os_test` ([`os_test.cc`](os/posix/os_test.cc)) | On a computer |
 | `freertos` | [`os/freertos/qemu/run.sh`](os/freertos/qemu/run.sh) | QEMU, machine `mps2-an385`, with the tick count started just below 2^32 and just below 2^31, with the tick on and, written and not run, with `configUSE_TICKLESS_IDLE 1` (`test_tickless.c`: the clock against a free-running counter of the board) |
-| `freertos`, the widening | `bazelisk test //link/platforms/os/freertos:ticks_test` ([`ticks_test.cc`](os/freertos/ticks_test.cc)) | On a computer, over a fake tick source across the wrap of 32 bits |
+| `freertos`, the widening | `bazelisk test //platforms/os/freertos:ticks_test` ([`ticks_test.cc`](os/freertos/ticks_test.cc)) | On a computer, over a fake tick source across the wrap of 32 bits |
 | `zephyr` | [`os/zephyr/qemu/run.sh`](os/zephyr/qemu/run.sh) | QEMU, board `qemu_cortex_m3`, at 1000 Hz and at 32768 Hz ticks |
-| hand-over queue, both variants | `bazelisk test //link/drivers/shared/... //link/drivers/bluetooth/...` (`handover_test`, `handover_put2_test`, `handover_stress_test`, each also as `_locked`; `handover_critical_test`; the Bluetooth tests also as `_locked`) | On a computer; `--//link/drivers/shared:lock=true` runs every target on the lock variant |
+| hand-over queue, both variants | `bazelisk test //drivers/shared/... //drivers/bluetooth/...` (`handover_test`, `handover_put2_test`, `handover_stress_test`, each also as `_locked`; `handover_critical_test`; the Bluetooth tests also as `_locked`) | On a computer; `--@tpp_runtime_cc.link//drivers/shared:lock=true` runs every target on the lock variant |
 
 ## The CAN ports
 
@@ -163,7 +163,7 @@ of its file, and none was run against a transceiver, a bus or another node.
 frames with no bus (the same port as `link/can` UDP of runtime-go; the bytes are in [`udp.h`](stacks/can/udp/udp.h)). It says "test only" and no device speaks it. A datagram is the 4-byte big-endian identifier, a flags byte
 (EXT, FD, BRS), the length and the data (6 + n bytes); a datagram that is no frame is dropped without a word and is not counted as CAN_BAD_FRAME. There is no arbitration, no ACK and no error state: the port is always
 error-active and its caps are FD and FIFO; a frame is sent when its datagram is written; the socket buffers are 1 MiB. The name is `127.0.0.1:L,127.0.0.1:P` (an optional `udp:` before it). The loopback can lose a datagram under
-load: the binding repairs it as it does a lost frame, so a test over this port does not ask for a run with no repair (`link/tests/interop/README.md`, "CAN frames"). `bazelisk test //link/platforms/stacks/can/udp/...` runs its codec and port tests.
+load: the binding repairs it as it does a lost frame, so a test over this port does not ask for a run with no repair (`link/tests/interop/README.md`, "CAN frames"). `bazelisk test //platforms/stacks/can/udp/...` runs its codec and port tests.
 
 ## The MQTT ports
 

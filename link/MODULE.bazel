@@ -10,8 +10,8 @@ tpp_runtime_cc.updates and tpp_runtime_cc.firmware load too (cc.bzl, defs.bzl, t
 
 module(
     name = "tpp_runtime_cc.link",
-    version = "0.0.0",  # provisional; release-please writes it
-    bazel_compatibility = [">=9.0.0"],
+    version = "0.0.0",  # x-release-please-version (release-please writes it; publish-to-bcr checks it against the tag)
+    bazel_compatibility = [">=8.0.0"],  # CI tests 8.x and 9.x
     compatibility_level = 0,
 )
 

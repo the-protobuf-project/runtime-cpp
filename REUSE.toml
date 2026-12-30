@@ -25,7 +25,8 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The Protobuf Project authors"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Files that cannot hold a comment, or that a tool writes: JSON, the Bazel version, fuzz corpora, the diagrams that docs/assets/kit renders, lock files.
+# Files that cannot hold a comment, or that a tool writes: JSON, the Bazel version, fuzz corpora, the diagrams that docs/assets/kit renders, lock files,
+# and what release-please writes for each member (CHANGELOG.md, version.txt, the manifest) and the templates of publish-to-bcr.
 [[annotations]]
 path = [
   "library.json",
@@ -36,6 +37,11 @@ path = [
   "docs/assets/*.svg",
   "firmware/gateway/link-host/Cargo.lock",
   "firmware/testing/fixture/link.lock",
+  "*/CHANGELOG.md",
+  "*/version.txt",
+  "release-please-config.json",
+  ".release-please-manifest.json",
+  ".bcr/*/*.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The Protobuf Project authors"

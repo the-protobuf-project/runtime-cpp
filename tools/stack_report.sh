@@ -61,8 +61,8 @@ if [ -n "$cross" ]; then
     rv32imac) repo=riscv_none_elf; prefix=riscv-none-elf; arch=riscv; target_flags=(-march=rv32imac -mabi=ilp32) ;;
     *) echo "unknown config $cross (cortex_m4, cortex_m4f, cortex_m0plus, cortex_m33, rv32imc, rv32imac)" >&2; exit 2 ;;
   esac
-  (cd "$root" && "$bz" build "@$repo//:gcc" >&2)
-  base=$(cd "$root" && "$bz" info output_base 2> /dev/null)
+  (cd "$root/$member" && "$bz" build "@$repo//:gcc" >&2) # the member's Bazel workspace, which declares the toolchains
+  base=$(cd "$root/$member" && "$bz" info output_base 2> /dev/null)
   tcdir=$(find "$base"/external -maxdepth 1 -type d -name "*+$repo"_'*' | grep -v '_config_repo' | head -n 1)
   [ -x "$tcdir/bin/$prefix-gcc" ] || { echo "no $prefix-gcc under $base/external" >&2; exit 2; }
   clang="$tcdir/bin/$prefix-gcc"

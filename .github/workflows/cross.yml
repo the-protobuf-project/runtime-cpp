@@ -34,7 +34,7 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Test against that checkout, not the pinned commit
-        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
+        run: echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
       - id: list
         run: echo "cross=$(tools/members.sh --cross)" >> "$GITHUB_OUTPUT"
 
@@ -58,7 +58,7 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Test against that checkout, not the pinned commit
-        run: echo 'common --override_module=tpp_link=../link' > user.bazelrc
+        run: echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
       # nanopb 0.4.9.3 (zlib licence), beside the runtime and never vendored in it. Without it the tests of the nanopb adapter and of the starter are skipped.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,20 +71,22 @@ jobs:
           tools/check_nanopb.sh
       # A label that a CPU cannot have (the hooks of drivers/shared/critical.h for a CPU, an OS port that needs a computer) is marked incompatible with it in its BUILD file and is
       # skipped, with the line "Target ... was skipped" (--show_result lists every label); a label that is compatible and fails still fails the job. The hand-over queue builds for
-      # every config: lock-free where the CPU has atomics, with the critical section of the platform (//link/platforms:critical) where it has not (cortex_m0plus, rv32imc).
-      - name: Build the device libraries (//MEMBER and the CROSS_BUILD labels of its checks.conf, -Os, GCC; labels incompatible with the CPU are skipped)
+      # every config: lock-free where the CPU has atomics, with the critical section of the platform (link's //platforms:critical) where it has not (cortex_m0plus, rv32imc).
+      - name: Build the device libraries (the member's //:all and the CROSS_BUILD labels of its checks.conf, -Os, GCC; labels incompatible with the CPU are skipped)
+        working-directory: runtime-cpp/${{ matrix.member }} # the member is a Bazel workspace of its own, and its labels are its own
         run: |
           CROSS_BUILD=()
           # shellcheck source=/dev/null
-          . "$MEMBER/checks.conf"
-          bazelisk build --config="$CONFIG" --skip_incompatible_explicit_targets --show_result=1000 "//$MEMBER:all" "${CROSS_BUILD[@]}"
+          . checks.conf
+          bazelisk build --config="$CONFIG" --skip_incompatible_explicit_targets --show_result=1000 //:all "${CROSS_BUILD[@]}"
       - name: No allocator, only memcpy and memset undefined
+        working-directory: runtime-cpp/${{ matrix.member }}
         run: |
-          archives=$(bazelisk cquery --config="$CONFIG" --output=files "//$MEMBER:all" 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
+          archives=$(bazelisk cquery --config="$CONFIG" --output=files //:all 2> /dev/null | grep '\.a$' | grep -v '\.pic\.a$' | sort -u)
           case "$CONFIG" in rv32imc | rv32imac) tool=@riscv_none_elf//:nm ;; *) tool=@arm_none_eabi//:nm ;; esac
           bazelisk build "$tool"
           nm=$(bazelisk cquery --output=files "$tool" 2> /dev/null | head -n 1)
-          NM="$(bazelisk info execution_root 2> /dev/null)/$nm" xargs link/bazel/checks/check_no_alloc.sh <<< "$archives"
+          NM="$(bazelisk info execution_root 2> /dev/null)/$nm" xargs ../link/bazel/checks/check_no_alloc.sh <<< "$archives"
       - name: Stack per entry point (fails when the deepest entry point is over the budget)
         run: |
           set -o pipefail

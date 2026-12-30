@@ -221,10 +221,10 @@ Its modules, one line each: [firmware/README.md](firmware/README.md#modules).
 ## Development
 
 ```sh
-bazel test //...                    # every test of every member
-tools/docgen/docgen.py              # regenerate the Modules and Package index above, the module tables and every snippet
-tools/docgen/docgen.py --check      # what CI runs: fails when a README or a snippet is out of date
-tools/check_doxygen.sh              # the API reference, with warnings as errors
+tools/each_member.sh bazel test //...   # every test of every member (each is a Bazel module: cd link; bazel test //...)
+tools/docgen/docgen.py                  # regenerate the Modules and Package index above, the module tables and every snippet
+tools/docgen/docgen.py --check          # what CI runs: fails when a README or a snippet is out of date
+tools/check_doxygen.sh                  # the API reference, with warnings as errors
 ```
 
 The Modules section, each member's module table and every code snippet of the Markdown files are generated: the text from the `groups.dox` of each member,
