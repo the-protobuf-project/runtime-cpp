@@ -44,17 +44,17 @@ typedef struct tpp_updates_zephyr {
     uint8_t scanned[2];            /**< 1 once newest[] was read from NVS */
 } tpp_updates_zephyr;
 
-/** Opens the adaptor over a mounted NVS file system: reads the active slot and the reset cause (and clears it), and opens the target slot. OK, NOT_FOUND (no second slot) or IO. */
+/** Opens the adaptor over a mounted NVS file system: reads the active slot and the reset cause (and clears it), and opens the target slot. @param z the adaptor @param fs the mounted NVS file system @return OK, NOT_FOUND (no second slot) or IO */
 int32_t tpp_updates_zephyr_open(tpp_updates_zephyr *z, struct nvs_fs *fs);
-/** Fills the boot table over z. */
+/** Fills the boot table over z. @param z the adaptor @param out the table */
 void tpp_updates_zephyr_boot(tpp_updates_zephyr *z, tpp_updates_boot_ops *out);
-/** Fills the slot table over z (flash_img_init_id, flash_img_buffered_write, flash_area_read); the slot cannot resume. */
+/** Fills the slot table over z (flash_img_init_id, flash_img_buffered_write, flash_area_read); the slot cannot resume. @param z the adaptor @param out the table */
 void tpp_updates_zephyr_slot(tpp_updates_zephyr *z, tpp_updates_slot_ops *out);
-/** Fills the store table over z: rings of cells in NVS entries, one entry for the manifest. */
+/** Fills the store table over z: rings of cells in NVS entries, one entry for the manifest. @param z the adaptor @param out the table */
 void tpp_updates_zephyr_store(tpp_updates_zephyr *z, tpp_updates_store_ops *out);
-/** Fills the clock table: k_uptime_get. */
+/** Fills the clock table: k_uptime_get. @param out the table */
 void tpp_updates_zephyr_clock(tpp_updates_clock_ops *out);
-/** Sets the SHA-256 members of out over PSA Crypto; verify, equal and sig_algs stay the application's. psa_crypto_init is the application's. */
+/** Sets the SHA-256 members of out over PSA Crypto; verify, equal and sig_algs stay the application's. psa_crypto_init is the application's. @param out the crypto table */
 void tpp_updates_zephyr_sha256(tpp_updates_crypto_ops *out);
 
 #ifdef __cplusplus

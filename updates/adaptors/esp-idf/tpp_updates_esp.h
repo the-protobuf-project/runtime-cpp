@@ -39,17 +39,17 @@ typedef struct tpp_updates_esp {
     uint8_t scanned[2];             /**< 1 once newest[] was read from NVS */
 } tpp_updates_esp;
 
-/** Opens the adaptor: finds the target partition and opens the NVS namespace nvs_namespace (nvs_flash_init is the application's). OK, NOT_FOUND (no second app partition) or IO. */
+/** Opens the adaptor: finds the target partition and opens the NVS namespace nvs_namespace (nvs_flash_init is the application's). @param e the adaptor @param nvs_namespace the NVS namespace @return OK, NOT_FOUND (no second app partition) or IO */
 int32_t tpp_updates_esp_open(tpp_updates_esp *e, const char *nvs_namespace);
-/** Fills the boot table (info, mark_trial, confirm, request_rollback, cancel_trial, reboot) over e. */
+/** Fills the boot table (info, mark_trial, confirm, request_rollback, cancel_trial, reboot) over e. @param e the adaptor @param out the table */
 void tpp_updates_esp_boot(tpp_updates_esp *e, tpp_updates_boot_ops *out);
-/** Fills the slot table over e (esp_ota_begin or esp_ota_resume, esp_ota_write, esp_ota_end); the slot can resume. */
+/** Fills the slot table over e (esp_ota_begin or esp_ota_resume, esp_ota_write, esp_ota_end); the slot can resume. @param e the adaptor @param out the table */
 void tpp_updates_esp_slot(tpp_updates_esp *e, tpp_updates_slot_ops *out);
-/** Fills the store table over e: rings of cells in NVS blobs, one blob for the manifest. */
+/** Fills the store table over e: rings of cells in NVS blobs, one blob for the manifest. @param e the adaptor @param out the table */
 void tpp_updates_esp_store(tpp_updates_esp *e, tpp_updates_store_ops *out);
-/** Fills the clock table: esp_timer_get_time in milliseconds. */
+/** Fills the clock table: esp_timer_get_time in milliseconds. @param out the table */
 void tpp_updates_esp_clock(tpp_updates_clock_ops *out);
-/** Sets the four SHA-256 members of out (and user and the sizes) over PSA Crypto; verify, equal and sig_algs stay the application's. psa_crypto_init is the application's. */
+/** Sets the four SHA-256 members of out (and user and the sizes) over PSA Crypto; verify, equal and sig_algs stay the application's. psa_crypto_init is the application's. @param out the crypto table */
 void tpp_updates_esp_sha256(tpp_updates_crypto_ops *out);
 
 #ifdef __cplusplus

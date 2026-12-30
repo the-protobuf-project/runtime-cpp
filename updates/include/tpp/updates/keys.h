@@ -30,7 +30,7 @@ typedef struct tpp_updates_key_entry {
 /** A row of a key table. The id must be a number written out (decimal or 0x hex), so that check_keys.sh can read it: a name or an expression is refused. */
 #define TPP_UPDATES_KEY(id, alg, key, len) { (uint32_t)(id), (uint32_t)(alg), (key), (uint32_t)(len), 0u }
 
-/** 1 when id is a test key id. */
+/** 1 when id is a test key id. @param id the key id @return 1 when it is at least TPP_UPDATES_TEST_KEY_ID_MIN, else 0 */
 static inline int tpp_updates_key_id_is_test(uint32_t id) { return id >= TPP_UPDATES_TEST_KEY_ID_MIN; }
 
 #ifdef __cplusplus

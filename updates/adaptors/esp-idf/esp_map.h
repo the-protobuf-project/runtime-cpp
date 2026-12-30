@@ -10,7 +10,7 @@
 #include "esp_ota_ops.h"
 #include "tpp/updates/codes.h"
 
-/** The result of a call of ESP-IDF as a result of the core. */
+/** The result of a call of ESP-IDF as a result of the core. @param err the esp_err_t @return the result of the core (IO for a code with no match) */
 static inline int32_t tpp_updates_esp_map(esp_err_t err) {
     switch (err) {
     case ESP_OK: return TPP_UPDATES_OK;
