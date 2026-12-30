@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Two links made by the factories of udp, serial and memory (api.md section 1.4): one test body, three transports."""
 
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//link/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 

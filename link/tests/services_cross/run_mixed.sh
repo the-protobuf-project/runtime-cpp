@@ -12,7 +12,7 @@
 # runtime-kotlin and writes beside it a stamp with a digest of its sources; this test computes the digest again (kotlin_jar.sh, kj_files "host" or "device": link, link/core
 # and link/drivers/udp, link/tests/cross (src/main, BUILD.bazel, *.bzl, the main and the program of its side), the programs and case files of link/tests/twoservices, the
 # three shared files of link/tests/services, MODULE.bazel, and the Kotlin golden files of the case in the link checkout). When the jar is missing, has no stamp or was
-# built from other sources the test FAILS and prints the command, nothing skips that (a run without the jars is skipped by Bazel: the flag //tools/external:kotlin_jars is empty).
+# built from other sources the test FAILS and prints the command, nothing skips that (a run without the jars is skipped by Bazel: the flag //link/bazel/external:kotlin_jars is empty).
 set -u
 c_side=$1
 program=$2

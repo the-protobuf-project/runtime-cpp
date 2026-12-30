@@ -8,7 +8,7 @@ The standalone drivers (*_driver) need only the host compiler; they are a weaker
 the *_driver_test targets run each for a few seconds as ordinary tests, also under --config=asan and ubsan.
 """
 
-load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_fuzz_test")
+load("//link/bazel:defs.bzl", "tpp_cc_library", "tpp_fuzz_test")
 load(":drivers.bzl", "fuzz_driver")
 load(":mqtt.bzl", "mqtt_fuzz")
 load(":reassembly.bzl", "REASSEMBLY_HDRS", "REASSEMBLY_SRCS")

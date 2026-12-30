@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The fake stack and the rig of the Bluetooth tests, made for one build of the binding."""
 
-load("//tools/bazel:defs.bzl", "tpp_cc_library")
+load("//link/bazel:defs.bzl", "tpp_cc_library")
 
 def tpp_bt_rig(suffix):
     """The fake stack (a port that a test drives as a central would, posting from a task of its own) and the rig that the tests share, for the binding ":bluetooth" + suffix.

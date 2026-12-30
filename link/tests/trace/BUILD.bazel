@@ -5,9 +5,9 @@
 They need the build option trace (bazel test --//link:trace=true //link/tests/trace/...); without it Bazel skips them.
 """
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 

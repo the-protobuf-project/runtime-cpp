@@ -3,9 +3,9 @@
 """The nanopb side of the starter: the messages that nanopb's generator wrote (copies, see README.md), the byte check of the copies, and what happens when no nanopb folder is given."""
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/bazel:language.bzl", "C_STD")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:language.bzl", "C_STD")
 load(":golden.bzl", "golden_copies")
 
 # The files that nanopb's generator writes for thermo.proto and for google/protobuf/duration.proto, as copies golden/starter_nanopb/PATH.golden (the file of the same name

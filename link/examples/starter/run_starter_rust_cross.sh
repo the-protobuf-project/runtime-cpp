@@ -4,7 +4,7 @@
 # The starter device (C or C++, built by Bazel) and the starter host in Rust (the example starter_host of runtime-rs) talk over UDP on 127.0.0.1, on ports that this script
 # chooses and gives to both. See README.md.
 # Usage: run_starter_rust_cross.sh DEVICE
-# The Rust host is a binary of the other repository and no input of Bazel: it is found at TPP_STARTER_RUST_HOST. It is the flag //tools/external:starter_rust_host (bazelisk test --//tools/external:starter_rust_host=PATH), which Bazel gives to the test as TPP_STARTER_RUST_HOST; while the flag is empty Bazel skips the test. Run by hand with the variable unset, the test FAILS with one line that names the flag.
+# The Rust host is a binary of the other repository and no input of Bazel: it is found at TPP_STARTER_RUST_HOST. It is the flag //link/bazel/external:starter_rust_host (bazelisk test --//link/bazel/external:starter_rust_host=PATH), which Bazel gives to the test as TPP_STARTER_RUST_HOST; while the flag is empty Bazel skips the test. Run by hand with the variable unset, the test FAILS with one line that names the flag.
 # Set to a file that is not there, or that is older than the sources it is built from, the test FAILS and prints the command that builds it:
 #   (cd ../runtime-rs && cargo build --offline -p tpp-link --all-features --example starter_host)   (the binary: target/debug/examples/starter_host)
 # The sources are the .rs files of link/src (the library; not src/bin, which holds the interop peer) and of link/examples/starter and link/examples/starter_host.rs, and
@@ -17,7 +17,7 @@ device=$1
 here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
 host=${TPP_STARTER_RUST_HOST:-}
 if [ -z "$host" ]; then
-  echo "TEST FAILED: TPP_STARTER_RUST_HOST is not set: bazelisk test --//tools/external:starter_rust_host=PATH_OF_THE_RUST_HOST"
+  echo "TEST FAILED: TPP_STARTER_RUST_HOST is not set: bazelisk test --//link/bazel/external:starter_rust_host=PATH_OF_THE_RUST_HOST"
   exit 1
 fi
 

@@ -4,8 +4,8 @@
 ends on a wire in memory, and the tests that run both services on one link."""
 
 load("@openssl//:defs.bzl", OPENSSL = "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//link/bazel:cc.bzl", "cc_binary", "cc_library")
 load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
 load("//updates:updates.bzl", "tpp_updates_host", "tpp_updates_service")
 load("//updates/tests:defs.bzl", "updates_library", "updates_test")

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The hw of firmware for ESP-IDF: built by ESP-IDF (boards/esp32s3/tpp_firmware); Bazel only tests the files that a computer can build."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//link/bazel:cc.bzl", "cc_library")
 
 exports_files(
     glob([

@@ -7,11 +7,12 @@ load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 package(default_visibility = ["//visibility:public"])
 
 exports_files([
+    "cc.bzl",
     "language.bzl",
     "defs.bzl",
 ])
 
-# Turns -Werror on for this repository's own targets: --//tools/bazel:werror=true.
+# Turns -Werror on for this repository's own targets: --//link/bazel:werror=true.
 # The .bazelrc of this repository sets it; it defaults to False so that users
 # who depend on this library are never broken by a new compiler warning.
 bool_flag(

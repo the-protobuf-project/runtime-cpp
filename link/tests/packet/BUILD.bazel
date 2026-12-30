@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the packet module: varints, parse, builders and the worked examples of spec.md section 16."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 

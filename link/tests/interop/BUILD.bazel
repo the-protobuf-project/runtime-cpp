@@ -4,9 +4,9 @@
 drives two peers (any mix of languages) through the seeded bad link of link/tests/soak in lockstep virtual time, or in real time over UDP. The protocol is documented in the link repository, docs/interop.md."""
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//link/bazel:cc.bzl", "cc_binary", "cc_library")
+load("//link/bazel:language.bzl", "CXX_OPTS")
 load(":can_tests.bzl", "can_tests")
 load(":go_tests.bzl", "go_tests")
 load(":interop.bzl", "cross_jar_test")

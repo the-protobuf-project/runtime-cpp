@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """What the tests of every firmware module share: the host of a test, the rigs and the Link code of fixture/ (lamp.proto), over the simulated chip and Link's memory transport."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//firmware:firmware.bzl", "MODULES", "headers_of")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:language.bzl", "CXX_OPTS")
 
 cc_library(
     name = "support",

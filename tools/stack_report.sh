@@ -4,7 +4,7 @@
 # Deepest stack use of the C core per public entry point, as a Markdown table, from -fstack-usage (the frame of each
 # function, pushed registers and return address included) and the call graph read from the relocations of the objects.
 # With --cross CONFIG the compiler is the CI toolchain's GCC (arm-none-eabi-gcc for cortex_m4, cortex_m4f, cortex_m0plus and cortex_m33, riscv-none-elf-gcc
-# for rv32imc and rv32imac) with the machine flags of tools/bazel/defs.bzl, -Os -ffreestanding -ffunction-sections as in .bazelrc.
+# for rv32imc and rv32imac) with the machine flags of link/bazel/defs.bzl, -Os -ffreestanding -ffunction-sections as in .bazelrc.
 # Every .c under CORE_SRC is compiled with -ffunction-sections, so each function is its own section and each call is a
 # relocation. A R_ARM_THM_CALL adds the frame of the caller; a tail call (R_ARM_THM_JUMP24 or JUMP19) does not: the caller's
 # frame is gone when it jumps (shown as "~" in the path). Calls through function pointers are not relocations: the

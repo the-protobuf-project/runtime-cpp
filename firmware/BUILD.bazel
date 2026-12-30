@@ -5,8 +5,8 @@
 bazel test //firmware/...       every test of the member, on the simulated chip (hw/sim). crypto/ needs Mbed TLS 4 and is built by CMake only (crypto/CMakeLists.txt).
 """
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:language.bzl", "CXX_OPTS")
 load(":firmware.bzl", "MODULES")
 
 # Every package of this member.

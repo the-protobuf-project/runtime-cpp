@@ -1,9 +1,9 @@
 """The generated files of the updates service, as copies of the plugin's golden files and of nanopb's output (README.md of updates/): the messages (nanopb), the table unit, and the service of each role."""
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
+load("//link/bazel:cc.bzl", "cc_library")
 load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
 load(":gen.bzl", "golden_copies")
 

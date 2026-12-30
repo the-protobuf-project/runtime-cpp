@@ -8,7 +8,7 @@ to 41 and its channels are the product's, and the library must be built against 
 applied to the updates-only run of //updates/golden. The library holds no generated symbol of its own: the application supplies link_table, the generated service and the messages.
 """
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//link/bazel:cc.bzl", "cc_library")
 load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
 
 def _library(name, sources, generated, table, **kwargs):

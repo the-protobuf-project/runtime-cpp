@@ -5,7 +5,7 @@
 bazelisk test //updates/...       every test of the member; the ones that need OpenSSL 3 say SKIPPED without TPP_OPENSSL_DIR (user.bazelrc).
 """
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 
 # Every package of this member; the default visibility of its targets.
 package_group(

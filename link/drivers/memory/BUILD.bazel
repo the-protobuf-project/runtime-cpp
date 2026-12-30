@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The in-memory transport pair and its factories (tpp_link_memory_connect and tpp_link_memory_use)."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 

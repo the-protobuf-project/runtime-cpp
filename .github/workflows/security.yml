@@ -3,7 +3,7 @@
 # The encrypted configuration (--//link:security=true, spec.md sections 3.7 and 10) on every change: the whole test tree with the Mbed TLS provider, the same tree
 # without it (the skip path must say so and pass), the sanitizers over the packet, fuzz, security and vector trees, and the size and stack budgets of the core with the
 # option off (it must not move). --config=hermetic downloads LLVM: CI only. The Kotlin peers, the Go and Rust peers, the hosts and the broker are no part of CI (their programs are built in other repositories), so the
-# tests that need them are skipped by Bazel while their flags of //tools/external are empty, and the summary counts them as skipped.
+# tests that need them are skipped by Bazel while their flags of //link/bazel/external are empty, and the summary counts them as skipped.
 name: security
 on:
   push:

@@ -9,7 +9,7 @@ a new value of the flag, a config_setting for it and a branch in the selects bel
 """
 
 load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 

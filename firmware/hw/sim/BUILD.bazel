@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:language.bzl", "CXX_OPTS")
 
 cc_library(
     name = "sim",

@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
 
-# The language standards live in tools/bazel/language.bzl, the one place to change them (as in link/CMakeLists.txt).
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../tools/bazel/language.bzl" tpp_language)
+# The language standards live in link/bazel/language.bzl, the one place to change them (as in link/CMakeLists.txt).
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../link/bazel/language.bzl" tpp_language)
 string(REGEX MATCH "C_STD = \"c([0-9]+)\"" _ "${tpp_language}")
 set(TPP_C_STANDARD "${CMAKE_MATCH_1}")
 string(REGEX MATCH "CXX_STD = \"c\\+\\+([0-9]+)\"" _ "${tpp_language}")
 set(TPP_CXX_STANDARD "${CMAKE_MATCH_1}")
 if(NOT TPP_C_STANDARD OR NOT TPP_CXX_STANDARD)
-  message(FATAL_ERROR "cannot read C_STD and CXX_STD from tools/bazel/language.bzl")
+  message(FATAL_ERROR "cannot read C_STD and CXX_STD from link/bazel/language.bzl")
 endif()
 
 # The firmware member: a CMake project of its own (cmake -S firmware) that the root CMakeLists.txt also adds, after link. Its public target is tpp::firmware

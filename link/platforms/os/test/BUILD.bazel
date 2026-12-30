@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the OS port's signal that need more than platforms/BUILD.bazel holds (os.c itself is built there, as //link/platforms:os; os/posix has no package of its own)."""
 
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//link/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 

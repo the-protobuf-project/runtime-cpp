@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The host form of a fuzz target: the standalone driver (library, binary) and its test."""
 
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//link/bazel:cc.bzl", "cc_binary", "cc_library", "cc_test")
+load("//link/bazel:language.bzl", "CXX_OPTS")
 
 # The driver finds the sanitizer's death callback with dlsym; glibc before 2.34 keeps dlsym in libdl.
 _DL = select({

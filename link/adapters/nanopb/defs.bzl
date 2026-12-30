@@ -3,22 +3,22 @@
 """The targets of the nanopb adapter: its library, its test messages, its tests, and the skip of all of them on a machine that gives no nanopb folder."""
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "CXX_STD", "C_OPTS", "C_STD", "WARNINGS", "WERROR_OPTS")
+load("//link/bazel:cc.bzl", "cc_library", "cc_test")
+load("//link/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//link/bazel:language.bzl", "CXX_STD", "C_OPTS", "C_STD", "WARNINGS", "WERROR_OPTS")
 
 SKIP_MESSAGE = """nanopb adapter: SKIPPED, no nanopb folder was given. The adapter needs nanopb (zlib licence, source https://github.com/nanopb/nanopb, 0.4.9.3 tested) and \
 never downloads it: set the folder in user.bazelrc with common --repo_env=TPP_NANOPB_DIR=/path/to/nanopb (see link/adapters/nanopb/README.md)."""
 
-# The machine flags of the embedded platforms, as tools/bazel/defs.bzl has them (private there).
+# The machine flags of the embedded platforms, as link/bazel/defs.bzl has them (private there).
 _MACHINE_OPTS = select({
-    "//tools/platforms:is_cortex_m4": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
-    "//tools/platforms:is_cortex_m4f": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=hard", "-mfpu=fpv4-sp-d16"],
-    "//tools/platforms:is_cortex_m0plus": ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
-    "//tools/platforms:is_cortex_m33": ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
-    "//tools/platforms:is_rv32imc": ["-march=rv32imc", "-mabi=ilp32"],
-    "//tools/platforms:is_rv32imac": ["-march=rv32imac", "-mabi=ilp32"],
+    "//link/bazel/platforms:is_cortex_m4": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=soft"],
+    "//link/bazel/platforms:is_cortex_m4f": ["-mcpu=cortex-m4", "-mthumb", "-mfloat-abi=hard", "-mfpu=fpv4-sp-d16"],
+    "//link/bazel/platforms:is_cortex_m0plus": ["-mcpu=cortex-m0plus", "-mthumb", "-mfloat-abi=soft"],
+    "//link/bazel/platforms:is_cortex_m33": ["-mcpu=cortex-m33", "-mthumb", "-mfloat-abi=soft"],
+    "//link/bazel/platforms:is_rv32imc": ["-march=rv32imc", "-mabi=ilp32"],
+    "//link/bazel/platforms:is_rv32imac": ["-march=rv32imac", "-mabi=ilp32"],
     "//conditions:default": [],
 })
 

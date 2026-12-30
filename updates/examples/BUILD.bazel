@@ -3,8 +3,8 @@
 """The example programs of the updates capability: a device and a host over UDP on 127.0.0.1 with the fake platform, and a tool that signs a manifest with the public TEST key (README.md)."""
 
 load("@openssl//:defs.bzl", OPENSSL = "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//link/bazel:cc.bzl", "cc_binary", "cc_library")
 load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
 
 package(default_visibility = ["//updates:member"])

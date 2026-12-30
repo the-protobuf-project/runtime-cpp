@@ -72,7 +72,7 @@ touch -t 202001020000 "$bin"
 # The variable unset (or empty): a failure of one line that names the flag, and nothing is run. (Under Bazel the empty flag skips the test and this script does not start.)
 cross TPP_INTEROP_RUST=
 [ "$rc" -eq 1 ] || fail "unset: exit $rc, not 1"
-[ "$(echo "$out" | grep -c '^TEST FAILED.*//tools/external:rust_peer')" -eq 1 ] || fail "unset: not one failure line that names the flag"
+[ "$(echo "$out" | grep -c '^TEST FAILED.*//link/bazel/external:rust_peer')" -eq 1 ] || fail "unset: not one failure line that names the flag"
 echo "$out" | grep -q 'SKIPPED\|TEST OK' && fail "unset: skipped or ran"
 
 # Missing: one message with the build command.

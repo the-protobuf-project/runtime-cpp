@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The connection of a link to a transport: the same type for every driver (api.md section 1.4, Connect and Use)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 

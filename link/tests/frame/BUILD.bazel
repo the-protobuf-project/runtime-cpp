@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the frame layer: CRC-32 and COBS (spec.md sections 4.3 and 4.4)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 

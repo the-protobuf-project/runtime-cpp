@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The test-only CAN port over UDP datagrams on 127.0.0.1 (udp.h): one CAN frame in each datagram, for a C link and a Go link that share a session over CAN frames. No device speaks this."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 

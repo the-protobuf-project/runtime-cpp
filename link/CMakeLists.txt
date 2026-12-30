@@ -2,15 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 cmake_minimum_required(VERSION 3.20)
 
-# The language standards live in tools/bazel/language.bzl, the one place to change
+# The language standards live in link/bazel/language.bzl, the one place to change
 # them. Read C_STD = "c11" and CXX_STD = "c++20" from there.
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../tools/bazel/language.bzl" tpp_language)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/bazel/language.bzl" tpp_language)
 string(REGEX MATCH "C_STD = \"c([0-9]+)\"" _ "${tpp_language}")
 set(TPP_C_STANDARD "${CMAKE_MATCH_1}")
 string(REGEX MATCH "CXX_STD = \"c\\+\\+([0-9]+)\"" _ "${tpp_language}")
 set(TPP_CXX_STANDARD "${CMAKE_MATCH_1}")
 if(NOT TPP_C_STANDARD OR NOT TPP_CXX_STANDARD)
-  message(FATAL_ERROR "cannot read C_STD and CXX_STD from tools/bazel/language.bzl")
+  message(FATAL_ERROR "cannot read C_STD and CXX_STD from link/bazel/language.bzl")
 endif()
 
 # The Link member: a CMake project of its own (cmake -S link) that the root CMakeLists.txt also adds. Its public
@@ -43,7 +43,7 @@ else()
 endif()
 option(TPP_WERROR "Treat warnings as errors" ${tpp_werror_default})
 
-# The warning set of tools/bazel/language.bzl.
+# The warning set of link/bazel/language.bzl.
 add_library(tpp_link_warnings INTERFACE)
 target_compile_options(tpp_link_warnings INTERFACE
   -Wall -Wextra -Wpedantic -Wconversion -Wshadow $<$<COMPILE_LANGUAGE:CXX>:-Wno-missing-field-initializers>)

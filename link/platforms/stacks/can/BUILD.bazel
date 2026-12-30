@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The CAN port (can.h) and the simulated bus (sim/) that stands in for it in tests. A port for a controller is source only: see ../../README.md."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library")
+load("//link/bazel:defs.bzl", "tpp_c_library")
 
 package(default_visibility = ["//link:member"])
 

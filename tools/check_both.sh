@@ -6,9 +6,9 @@
 # needs the Mbed TLS folder in user.bazelrc (TPP_MBEDTLS_DIR, link/tests/security/provider/README.md); without it its security tests are replaced by one that says SKIPPED, which
 # tools/check_mbedtls.sh turns into a failure of its own.
 # Each line ends with the counts of Bazel's summary: passed, skipped and failed. A test that needs a program from outside this repository (a Go or Rust peer, a broker, the Kotlin jars) is
-# SKIPPED while its flag of //tools/external is empty (tools/external/README.md): the counts show how many tests did not run. Give the flags in user.bazelrc, or here
-# (e.g. --//tools/external:go_peer=PATH): the options go to both runs.
-# Usage: tools/check_both.sh [BAZEL TEST OPTIONS...]   e.g. --config=hermetic or --//tools/external:go_peer=PATH. BAZEL names the command (default bazelisk).
+# SKIPPED while its flag of //link/bazel/external is empty (link/bazel/external/README.md): the counts show how many tests did not run. Give the flags in user.bazelrc, or here
+# (e.g. --//link/bazel/external:go_peer=PATH): the options go to both runs.
+# Usage: tools/check_both.sh [BAZEL TEST OPTIONS...]   e.g. --config=hermetic or --//link/bazel/external:go_peer=PATH. BAZEL names the command (default bazelisk).
 # Both suites run to the end (--keep_going); the log of each is a file in TMPDIR, kept when the suite failed.
 set -u
 

@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """The programs and folders that some tests need from outside this repository (a Go or Rust peer, a broker, the Kotlin jars), as build settings.
 
-Each is a string flag of //tools/external that is empty by default: bazelisk test --//tools/external:go_peer=/path/to/linkpeer //... . A test that needs one is
+Each is a string flag of //link/bazel/external that is empty by default: bazelisk test --//link/bazel/external:go_peer=/path/to/linkpeer //... . A test that needs one is
 incompatible while the flag is empty, so Bazel reports it as SKIPPED in its summary (the way the tests of the security option are), and it never passes without running.
 With the flag set, the test gets the value in the environment variable of the flag (FLAGS), and a missing, stale or broken program FAILS it with the command to run. Local values go
-in user.bazelrc as lines like "common --//tools/external:go_peer=/path/to/linkpeer"; tools/external/README.md says which test needs which.
+in user.bazelrc as lines like "common --//link/bazel/external:go_peer=/path/to/linkpeer"; link/bazel/external/README.md says which test needs which.
 """
 
 load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo", "string_flag")
@@ -33,7 +33,7 @@ _variable = rule(
 )
 
 def external_flags(name):
-    """Declares in tools/external the flags of FLAGS (empty by default), the settings that say a flag is empty, and the make variables that carry the values.
+    """Declares in link/bazel/external the flags of FLAGS (empty by default), the settings that say a flag is empty, and the make variables that carry the values.
 
     Args:
         name: Unused; a macro has one by convention. The targets are named by FLAGS, with the suffixes _unset and _variable.
@@ -56,7 +56,7 @@ def external_compat(names, base = []):
     compat = base
     for name in names:
         compat = compat + select({
-            "//tools/external:%s_unset" % name: ["@platforms//:incompatible"],
+            "//link/bazel/external:%s_unset" % name: ["@platforms//:incompatible"],
             "//conditions:default": [],
         })
     return compat
@@ -70,7 +70,7 @@ def external_toolchains(names):
     Returns:
         A list of labels for toolchains.
     """
-    return ["//tools/external:%s_variable" % name for name in names]
+    return ["//link/bazel/external:%s_variable" % name for name in names]
 
 def external_env(names, base = {}):
     """The env of a test that needs the flags: each variable of FLAGS with the value of its flag.

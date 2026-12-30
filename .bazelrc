@@ -5,7 +5,7 @@ common --enable_bzlmod
 build --incompatible_enable_cc_toolchain_resolution
 build --enable_platform_specific_config
 # Warnings are errors in this repository; users of the library keep the default (off).
-build --//tools/bazel:werror=true
+build --//link/bazel:werror=true
 common --lockfile_mode=off
 # Libraries are linked into the tests as archives, as on a device and as on macOS. Shared libraries of Linux would each need all of their symbols: a
 # driver uses the headers of the core, and the program brings the core.
@@ -19,17 +19,17 @@ build:hermetic --extra_toolchains=@llvm_toolchain//:all
 
 # Embedded targets: bazel build --config=cortex_m4 //link
 build:cortex_m4 --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m4 --platforms=//tools/platforms:cortex_m4
+build:cortex_m4 --platforms=//link/bazel/platforms:cortex_m4
 build:cortex_m4f --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m4f --platforms=//tools/platforms:cortex_m4f
+build:cortex_m4f --platforms=//link/bazel/platforms:cortex_m4f
 build:cortex_m0plus --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m0plus --platforms=//tools/platforms:cortex_m0plus
+build:cortex_m0plus --platforms=//link/bazel/platforms:cortex_m0plus
 build:cortex_m33 --extra_toolchains=@arm_none_eabi//toolchain:all
-build:cortex_m33 --platforms=//tools/platforms:cortex_m33
+build:cortex_m33 --platforms=//link/bazel/platforms:cortex_m33
 build:rv32imc --extra_toolchains=@riscv_none_elf//toolchain:all
-build:rv32imc --platforms=//tools/platforms:rv32imc
+build:rv32imc --platforms=//link/bazel/platforms:rv32imc
 build:rv32imac --extra_toolchains=@riscv_none_elf//toolchain:all
-build:rv32imac --platforms=//tools/platforms:rv32imac
+build:rv32imac --platforms=//link/bazel/platforms:rv32imac
 # The GNU toolchains pass no optimisation flag of their own, so fastbuild would be -O0 and the sizes meaningless.
 # Every embedded config builds the core as the budget in spec.md section 13 asks: -Os, one section per function.
 build:embedded --copt=-Os

@@ -74,7 +74,7 @@ kj_write_stamp() {
 
 # kj_check JAR JAVA LABEL KIND ROOT LINK [CASE]: the outcomes of the Kotlin jar tests. A jar that is missing, or has no stamp, or whose stamp is not the digest of the
 # sources now: TEST FAILED with the one command that builds it, exit 1; there is no switch that skips it (a test without Kotlin jars is skipped by Bazel: the flag
-# //tools/external:kotlin_jars is empty). Fresh: returns 0 and the test goes on. Without any sources (ROOT is no folder with files): one NOTE line and returns 0.
+# //link/bazel/external:kotlin_jars is empty). Fresh: returns 0 and the test goes on. Without any sources (ROOT is no folder with files): one NOTE line and returns 0.
 kj_check() {
   local jar=$1 java=$2 label=$3 now stamp="$1.sources" build why
   build="$kj_builder $(dirname "$jar")"

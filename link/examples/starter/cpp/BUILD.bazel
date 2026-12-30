@@ -2,15 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """The starter device in C++ and its tests: the Thermometer of examples/starter as a program for a computer (and, in esp32s3/, a firmware for the ESP32-S3)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
+load("//link/bazel:cc.bzl", "cc_binary")
+load("//link/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//link/bazel:language.bzl", "CXX_OPTS")
 load("//link/examples/starter:bounds.bzl", "bounds_tests")
 load("//link/examples/starter:cross_go.bzl", "cross_go_test")
 load("//link/examples/starter:cross_kotlin.bzl", "cross_kotlin_test")
 load("//link/examples/starter:cross_rust.bzl", "cross_rust_test")
-load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
 load(":golden.bzl", "golden_headers")
 
 package(default_visibility = ["//visibility:private"])

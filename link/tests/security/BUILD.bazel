@@ -6,8 +6,8 @@ The provider needs an Mbed TLS folder (user.bazelrc: common --repo_env=TPP_MBEDT
 core need the core built with --//link:security=true and are skipped (incompatible) without it. docs/security.md section 9 is the test plan.
 """
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("//tools/bazel:defs.bzl", "tpp_c_library")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:defs.bzl", "tpp_c_library")
 load(":defs.bzl", "security_pair", "security_provider", "security_test", "security_vec")
 
 package(default_visibility = ["//visibility:private"])

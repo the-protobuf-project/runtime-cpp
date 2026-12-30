@@ -6,9 +6,9 @@ A module is a folder with include/tpp/firmware/<module>/ and src/ (docs/layout.m
 folder include/ (tpp/hw.h) and the C++ API of Link; tools/check_layers.sh fails an include that points up. C++20, no exceptions, no RTTI, no heap.
 """
 
-load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
-load("//tools/bazel:language.bzl", "CXX_OPTS", "C_OPTS")
+load("//link/bazel:cc.bzl", "cc_library", "cc_test")
+load("//link/bazel:language.bzl", "CXX_OPTS", "C_OPTS")
 
 # The modules, from the bottom, as modules.cmake lists them; a module's library depends on every module before it.
 MODULES = ["common", "parts", "health", "pins", "store", "core", "claim", "settings", "effects", "transport", "app"]

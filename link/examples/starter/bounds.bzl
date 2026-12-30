@@ -10,7 +10,7 @@ def bounds_tests(name, device):
     """Declares NAME_test (the device and the host in C, starter_host_test -case bounds) and NAME_go_test (the Go host, -case bounds), over UDP on 127.0.0.1.
 
     The twelve steps take about 8 s. The host replays readings over a reply stream, so a build with --//link:streaming=false leaves the tests out. The Go test is
-    skipped while the flag //tools/external:starter_go_host is empty (cross_go.bzl).
+    skipped while the flag //link/bazel/external:starter_go_host is empty (cross_go.bzl).
 
     Args:
         name: Prefix of the target names.

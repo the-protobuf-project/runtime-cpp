@@ -3,7 +3,7 @@
 """The application-loop step."""
 
 load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 

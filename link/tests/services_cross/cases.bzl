@@ -4,8 +4,8 @@
 
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_c_library")
-load("//tools/external:external.bzl", "external")
+load("//link/bazel:defs.bzl", "tpp_c_library")
+load("//link/bazel/external:external.bzl", "external")
 load(":golden.bzl", "golden_copies")
 
 def mixed_case(name, plugin_case, files, payload_headers, case, jar, names, members, program, c_side = "device"):

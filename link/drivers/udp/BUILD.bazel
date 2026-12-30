@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The UDP transport and its factories (tpp_link_udp_connect and tpp_link_udp_use)."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 

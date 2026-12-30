@@ -3,11 +3,11 @@
 """The targets of the security tests: the host provider over Mbed TLS (link/tests/security/provider), and the skip of every test that needs it on a machine that gives no Mbed TLS folder."""
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "C_STD")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:defs.bzl", "tpp_cc_library", "tpp_cc_test")
+load("//link/bazel:language.bzl", "C_STD")
 
 SKIP_MESSAGE = """security tests: SKIPPED, no Mbed TLS folder was given. The tests need Mbed TLS 3.6 (Apache-2.0, https://github.com/Mbed-TLS/mbedtls, 3.6.5 tested) as a test-only \
 provider and never download it: set the folder in user.bazelrc with common --repo_env=TPP_MBEDTLS_DIR=/path/to/mbedtls (see link/tests/security/provider/README.md)."""

@@ -2,9 +2,9 @@
 starter_updates_nanopb of the link checkout, as libraries. One table for both roles; the host's copy has the names that both roles write renamed."""
 
 load("@nanopb//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
+load("//link/bazel:cc.bzl", "cc_library")
 load("//updates:opts.bzl", "MACHINE_OPTS", "OWN_OPTS")
 load("//updates/golden:gen.bzl", "golden_copies")
 

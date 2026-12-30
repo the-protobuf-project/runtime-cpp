@@ -11,7 +11,7 @@ entry points; depend on this one). The data modules never call the session; the 
 modules. The public headers are in include/, the headers only the core includes are in src/.
 """
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library")
 load(":options.bzl", "tpp_option_defines", "tpp_options")
 load(":security.bzl", "tpp_security_library")
 load(":sources.bzl", "LINK_CPP_HDRS", "LINK_DATA_HDRS", "LINK_DATA_SRCS", "LINK_EVENTS_HDRS", "LINK_EVENTS_SRCS", "LINK_IO_HDRS", "LINK_IO_SRCS", "LINK_PUBLIC_HDRS", "LINK_SESSION_HDRS", "LINK_SESSION_SRCS", "LINK_STATE_HDRS")

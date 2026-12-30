@@ -3,11 +3,11 @@
 """The targets of the updates tests: a C test, and the skip of every test that needs OpenSSL 3 on a machine that gives no folder (TPP_OPENSSL_DIR, tests/openssl.bzl)."""
 
 load("@openssl//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("@updates_vectors//:defs.bzl", VECTORS = "AVAILABLE")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "C_OPTS")
+load("//link/bazel:cc.bzl", "cc_library", "cc_test")
+load("//link/bazel:defs.bzl", "tpp_cc_test")
+load("//link/bazel:language.bzl", "C_OPTS")
 
 SKIP_MESSAGE = """updates tests: SKIPPED, no OpenSSL folder was given. The tests need OpenSSL 3 (Apache-2.0, https://github.com/openssl/openssl) as a test-only provider of SHA-256 and \
 Ed25519 and never download it: set the folder in user.bazelrc with common --repo_env=TPP_OPENSSL_DIR=/path/to/openssl (docs/updates.md)."""

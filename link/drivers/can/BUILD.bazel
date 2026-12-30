@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """The CAN binding (spec.md section 4.8): the ISO-TP engine, and the runner of the function cases of can.linkvec."""
 
-load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
+load("//link/bazel:cc.bzl", "cc_binary")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//link/bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//link:member"])
 

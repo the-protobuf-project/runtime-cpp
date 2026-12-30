@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The minimal MQTT 5 client: the codec of the packets that spec.md 4.7 needs, and the client over the sockets port (docs/mqtt.md section 4)."""
 
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_test")
 
 package(default_visibility = ["//link:member"])
 

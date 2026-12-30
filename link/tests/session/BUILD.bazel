@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the receive pipeline, the handshake, the send scheduler and the timers of the Link core (spec.md sections 3.5, 4, 8)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_cc_test")
+load("//link/bazel:cc.bzl", "cc_library")
+load("//link/bazel:defs.bzl", "tpp_cc_test")
 
 package(default_visibility = ["//visibility:private"])
 

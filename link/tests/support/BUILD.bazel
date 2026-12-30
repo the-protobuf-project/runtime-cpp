@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Headers shared by the tests: the host transport helpers (support), the API test helpers (api) and the counter and feature macros."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//link/bazel:cc.bzl", "cc_library")
 
 package(default_visibility = ["//link:member"])
 

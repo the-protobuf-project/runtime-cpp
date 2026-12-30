@@ -30,9 +30,9 @@ C or C++, and nanopb, have a page of their own: [C or C++, and nanopb](c-and-nan
 | `host.h`, `host_link.c`, `host_phases.c`, `host_test.c` | `starter_host_test`, a host in C (from the `starter_host` copies) that checks the device phase by phase |
 | `run_computer_test.sh` | `computer_test`: the device and the C host over UDP, no Kotlin |
 | `run_starter_cross.sh` | `cross_test`: the device and the Kotlin host of runtime-kotlin over UDP |
-| `cross_kotlin.bzl` | the macro of `cross_test` of the C and the C++ starter: the device against the Kotlin host jar (`run_starter_cross.sh`); skipped by Bazel while `--//tools/external:kotlin_jars` is empty |
-| `run_starter_go_cross.sh`, `cross_go.bzl` | `cpp:cross_go_c_test` and `cpp:cross_go_test`: the C device and the C++ device against the Go host `starter_host` of runtime-go over UDP, the same lines as the C host; the binary is the flag `--//tools/external:starter_go_host=PATH` (the test gets `TPP_STARTER_GO_HOST`), empty it is skipped by Bazel (SKIPPED in the summary), stale it fails with the `go build` command |
-| `run_starter_rust_cross.sh`, `cross_rust.bzl` | `cpp:cross_rust_c_test` and `cpp:cross_rust_test`: the C device and the C++ device against the Rust host (the example `starter_host` of runtime-rs) over UDP, the same lines; the binary is the flag `--//tools/external:starter_rust_host=PATH` (the test gets `TPP_STARTER_RUST_HOST`), the sources for its freshness by `TPP_RUST_SOURCES` (the Cargo workspace folder); empty it is skipped by Bazel (SKIPPED in the summary), missing or stale it fails with the `cargo build` command |
+| `cross_kotlin.bzl` | the macro of `cross_test` of the C and the C++ starter: the device against the Kotlin host jar (`run_starter_cross.sh`); skipped by Bazel while `--//link/bazel/external:kotlin_jars` is empty |
+| `run_starter_go_cross.sh`, `cross_go.bzl` | `cpp:cross_go_c_test` and `cpp:cross_go_test`: the C device and the C++ device against the Go host `starter_host` of runtime-go over UDP, the same lines as the C host; the binary is the flag `--//link/bazel/external:starter_go_host=PATH` (the test gets `TPP_STARTER_GO_HOST`), empty it is skipped by Bazel (SKIPPED in the summary), stale it fails with the `go build` command |
+| `run_starter_rust_cross.sh`, `cross_rust.bzl` | `cpp:cross_rust_c_test` and `cpp:cross_rust_test`: the C device and the C++ device against the Rust host (the example `starter_host` of runtime-rs) over UDP, the same lines; the binary is the flag `--//link/bazel/external:starter_rust_host=PATH` (the test gets `TPP_STARTER_RUST_HOST`), the sources for its freshness by `TPP_RUST_SOURCES` (the Cargo workspace folder); empty it is skipped by Bazel (SKIPPED in the summary), missing or stale it fails with the `cargo build` command |
 | `run_starter_cross_common.sh` | What the two scripts above share: the run of the device and the host on two ports and the check of the transcript, line by line |
 | `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig, the two `sdkconfig` files and `nanopb.cmake` (the nanopb folder, for this project and for `cpp/esp32s3`) |
 | `BUILD.bazel`, `golden.bzl` | The targets |
@@ -131,7 +131,7 @@ link/tests/interop/scripts/build_kotlin_jars.sh
 bazelisk test //link/examples/starter:cross_test --test_output=all
 ```
 
-On 2026-12-27 it passed against the jar that was built that day (5 s). Nothing turns that failure into a skip; without the flag `--//tools/external:kotlin_jars=FOLDER` Bazel skips the test (SKIPPED in the summary). The transcript of the host must have `host: session open: names agreed 3, schemas equal true`,
+On 2026-12-27 it passed against the jar that was built that day (5 s). Nothing turns that failure into a skip; without the flag `--//link/bazel/external:kotlin_jars=FOLDER` Bazel skips the test (SKIPPED in the summary). The transcript of the host must have `host: session open: names agreed 3, schemas equal true`,
 `host: PublishReading: ...`, `host: ConfigureReporting: ...` and `host: ReplayReadings: ... items in order`, and both programs must end well (the device when the script stops it).
 
 ## Build for the ESP32-S3

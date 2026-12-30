@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The tests of the Arduino hw on a computer, over a fake Arduino core and a fake ESP-IDF (as tests/CMakeLists.txt builds them)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS", "C_OPTS")
+load("//link/bazel:cc.bzl", "cc_library", "cc_test")
+load("//link/bazel:language.bzl", "CXX_OPTS", "C_OPTS")
 
 # The headers of ESP-IDF that start.c and store.c include by name, each one line that includes the fake.
 _IDF = [

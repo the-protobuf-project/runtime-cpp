@@ -3,11 +3,11 @@
 """The MQTT 5 binding (spec.md section 4.7): the pure rules, the driver over an MQTT client port, and their tests. See docs/mqtt.md."""
 
 load("@mbedtls//:defs.bzl", "AVAILABLE")
-load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load("//tools/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
-load("//tools/bazel:language.bzl", "CXX_OPTS")
-load("//tools/external:external.bzl", "external_compat", "external_env", "external_toolchains")
+load("//link/bazel:cc.bzl", "cc_binary", "cc_library")
+load("//link/bazel:defs.bzl", "tpp_c_library", "tpp_cc_library", "tpp_cc_test")
+load("//link/bazel:language.bzl", "CXX_OPTS")
+load("//link/bazel/external:external.bzl", "external_compat", "external_env", "external_toolchains")
 
 package(default_visibility = ["//link:member"])
 
@@ -143,7 +143,7 @@ cc_library(
     ],
 )
 
-# The tests against a real broker on 127.0.0.1 (the program of the flag //tools/external:mqtt_broker, given to the test as TPP_MQTT_BROKER: docs/mqtt.md section 6). While the flag is empty Bazel skips them. The tag "external" keeps
+# The tests against a real broker on 127.0.0.1 (the program of the flag //link/bazel/external:mqtt_broker, given to the test as TPP_MQTT_BROKER: docs/mqtt.md section 6). While the flag is empty Bazel skips them. The tag "external" keeps
 # the environment out of Bazel's cache; "local" keeps them out of sandboxes that hide the loopback interface.
 [
     tpp_cc_test(

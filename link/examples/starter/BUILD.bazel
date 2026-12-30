@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """The starter device and its tests: the Thermometer of examples/starter in C, as a program for a computer (and, in esp32s3/, a firmware for the ESP32-S3)."""
 
-load("@rules_cc//cc:defs.bzl", "cc_binary")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
 load("//link:options.bzl", "needs_features")
-load("//tools/bazel:defs.bzl", "tpp_c_library")
-load("//tools/bazel:language.bzl", "C_OPTS")
+load("//link/bazel:cc.bzl", "cc_binary")
+load("//link/bazel:defs.bzl", "tpp_c_library")
+load("//link/bazel:language.bzl", "C_OPTS")
 load(":bounds.bzl", "bounds_tests")
 load(":cross_kotlin.bzl", "cross_kotlin_test")
 load(":golden.bzl", "golden_copies")
