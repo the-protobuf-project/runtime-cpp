@@ -29,7 +29,9 @@ struct SettingValue {
   /// True when both are the same value. @param other the other value @return true when both are the same value
   bool operator==(const SettingValue& other) const {
     bool same = kind == other.kind && number == other.number && size == other.size;
-    for (std::uint8_t i = 0; same && i < size && i < kMaxBytes; ++i) same = bytes[i] == other.bytes[i];
+    for (std::uint8_t i = 0; same && i < size && i < kMaxBytes; ++i) {
+      same = bytes[i] == other.bytes[i];
+    }
     return same;
   }
 };

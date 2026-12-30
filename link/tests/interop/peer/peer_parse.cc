@@ -25,10 +25,26 @@ struct Spec {
 
 /// The commands of linkpeer 1.
 constexpr Spec kSpecs[] = {
-    {"init", "rnnnnnnnns", true, "n"}, {"up", "t", false},  {"down", "t", false},      {"restart", "t", false},      {"close", "t", true},
-    {"set_mtu", "tn", false},     {"rx", "th", false},      {"tick", "t", false},      {"poll", "t", false},         {"deadline", "", false},
-    {"publish", "tnnknh", true},  {"call", "tnnnnh", true}, {"cancel", "tn", true},    {"reply", "tnnh", true},      {"ping", "tn", true},
-    {"counters", "", true},       {"quit", "", true},       {"item", "tnh", false},    {"end", "tn", false},         {"ritem", "tnh", false},
+    {"init", "rnnnnnnnns", true, "n"},
+    {"up", "t", false},
+    {"down", "t", false},
+    {"restart", "t", false},
+    {"close", "t", true},
+    {"set_mtu", "tn", false},
+    {"rx", "th", false},
+    {"tick", "t", false},
+    {"poll", "t", false},
+    {"deadline", "", false},
+    {"publish", "tnnknh", true},
+    {"call", "tnnnnh", true},
+    {"cancel", "tn", true},
+    {"reply", "tnnh", true},
+    {"ping", "tn", true},
+    {"counters", "", true},
+    {"quit", "", true},
+    {"item", "tnh", false},
+    {"end", "tn", false},
+    {"ritem", "tnh", false},
     {"consume", "tdnn", false},
 };
 
@@ -44,24 +60,38 @@ std::string ParseArgs(const Spec& s, Parsed* p) {
     std::uint64_t v = 0;
     switch (kinds[i]) {
       case 'h':
-        if (!FromHex(a, &p->b)) return "bad hex '" + a + "'";
+        if (!FromHex(a, &p->b)) {
+          return "bad hex '" + a + "'";
+        }
         continue;
       case 'r':
-        if (a != "A" && a != "B") return "bad role '" + a + "'";
+        if (a != "A" && a != "B") {
+          return "bad role '" + a + "'";
+        }
         v = a == "B" ? 1U : 0U;
         break;
       case 'd':
-        if (a != "caller" && a != "callee") return "bad side '" + a + "'";
+        if (a != "caller" && a != "callee") {
+          return "bad side '" + a + "'";
+        }
         v = a == "callee" ? 1U : 0U;
         break;
       case 'k':
-        if (a != "ack" && a != "be") return "bad kind '" + a + "'";
+        if (a != "ack" && a != "be") {
+          return "bad kind '" + a + "'";
+        }
         v = a == "ack" ? 1U : 0U;
         break;
       default:
-        if (!ParseU64(a, &v)) return "bad number '" + a + "'";
-        if (kinds[i] == 'n' && v > UINT32_MAX) return "number too large '" + a + "'";
-        if (kinds[i] == 't' && v > INT64_MAX) return "time too large '" + a + "'";
+        if (!ParseU64(a, &v)) {
+          return "bad number '" + a + "'";
+        }
+        if (kinds[i] == 'n' && v > UINT32_MAX) {
+          return "number too large '" + a + "'";
+        }
+        if (kinds[i] == 't' && v > INT64_MAX) {
+          return "time too large '" + a + "'";
+        }
     }
     p->n.push_back(v);
   }
@@ -83,7 +113,9 @@ Parsed ParseCommand(const std::string& line, bool realtime) {
   }
   const Spec* spec = nullptr;
   for (const Spec& s : kSpecs) {
-    if (p.words[0] == s.name && (s.realtime || !realtime)) spec = &s;
+    if (p.words[0] == s.name && (s.realtime || !realtime)) {
+      spec = &s;
+    }
   }
   p.why = spec == nullptr ? "unknown command '" + p.words[0] + "'" + (realtime ? " (not in the real-time profile)" : "") : ParseArgs(*spec, &p);
   if (p.why.empty() && p.words[0] == "init" && ((p.n[2] & 1U) == 0U || p.n[2] > 15U)) {

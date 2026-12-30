@@ -17,7 +17,9 @@ std::vector<Restart> MakeRestarts(std::uint64_t seed, std::uint64_t start_ms, st
   for (std::uint64_t t = start_ms;;) {
     t += 1500U + r.Below(4500U);
     const int side = static_cast<int>(r.Below(2));
-    if (t >= last_ms) return v;
+    if (t >= last_ms) {
+      return v;
+    }
     v.push_back(Restart{t, side});
   }
 }
@@ -25,7 +27,9 @@ std::vector<Restart> MakeRestarts(std::uint64_t seed, std::uint64_t start_ms, st
 /// A lockstep rig for the options o that sends items, with the reboots of the seed when o asks for them.
 Rig::Rig(const RunOptions& o, const std::vector<tpp_soak::Item>& items)
     : ledger(o.seed), sink(ledger), feed(items, -1), o_(o), now_(kStart), unit_(UnitSize(o)) {
-  if (o.restarts) restarts_ = MakeRestarts(o.seed, kStart, feed.EndTime());
+  if (o.restarts) {
+    restarts_ = MakeRestarts(o.seed, kStart, feed.EndTime());
+  }
 }
 
 // NOLINTBEGIN(misc-no-recursion): a reply may bring the next request; the calls that a peer may have open bound the depth.
@@ -34,7 +38,9 @@ bool Rig::Cmd(int s, const std::string& line, Reply* r) {
   Side& me = side_[s];
   me.dirty = true;
   if (dead_ || !me.peer.Do(now_, line, r)) {
-    if (!dead_) ledger.Fail("%s", me.peer.error().c_str());
+    if (!dead_) {
+      ledger.Fail("%s", me.peer.error().c_str());
+    }
     dead_ = true;
     return false;
   }
@@ -54,10 +60,14 @@ void Rig::Dispatch(int s, const Reply& r) {
       side_[s].owed.clear();
       ++side_[s].epoch;
     }
-    if (sv.valid) fresh.push_back(Owed{sv.call, sv.key, sv.counter});
+    if (sv.valid) {
+      fresh.push_back(Owed{sv.call, sv.key, sv.counter});
+    }
   }
   for (const Owed& o : fresh) {
-    if (!TryReply(s, o)) side_[s].owed.push_back(o);
+    if (!TryReply(s, o)) {
+      side_[s].owed.push_back(o);
+    }
   }
 }
 
@@ -67,7 +77,9 @@ bool Rig::TryReply(int s, const Owed& o) {
   std::uint8_t buf[tpp_soak::kMaxMessage];
   tpp_soak::FillPayload(o_.seed, tpp_soak::ReplyKey(o.key), o.counter, n, buf);
   Reply r;
-  if (!Cmd(s, "reply " + std::to_string(now_) + " " + std::to_string(o.call) + " 0 " + ToHex(buf, n), &r)) return true;
+  if (!Cmd(s, "reply " + std::to_string(now_) + " " + std::to_string(o.call) + " 0 " + ToHex(buf, n), &r)) {
+    return true;
+  }
   return r.rc != TPP_LINK_E_WOULD_BLOCK;  // any other refusal: the call is gone (expired, session lost); drop the reply
 }
 // NOLINTEND(misc-no-recursion)
@@ -89,7 +101,9 @@ std::int32_t Rig::Send(const tpp_soak::Item& it) {
     ledger.Abort(key);
     return TPP_LINK_E_WOULD_BLOCK;
   }
-  if (r.rc != TPP_LINK_OK) ledger.Abort(key);
+  if (r.rc != TPP_LINK_OK) {
+    ledger.Abort(key);
+  }
   return r.rc;
 }
 
@@ -98,17 +112,25 @@ void Rig::Pump(int s) {
   Side& me = side_[s];
   while (!dead_) {
     if (!me.held.empty()) {
-      if (me.ops.send(me.ops.user, me.held.data(), static_cast<std::uint32_t>(me.held.size())) == TPP_LINK_E_WOULD_BLOCK) break;  // keep it, ask for no other
+      if (me.ops.send(me.ops.user, me.held.data(), static_cast<std::uint32_t>(me.held.size())) == TPP_LINK_E_WOULD_BLOCK) {
+        break;  // keep it, ask for no other
+      }
       me.held.clear();
     }
     Reply r;
-    if (!Cmd(s, "poll " + std::to_string(now_), &r)) return;
-    if (r.answer.size() != 2U || r.answer[0] != "unit" || !FromHex(r.answer[1], &me.held)) break;
+    if (!Cmd(s, "poll " + std::to_string(now_), &r)) {
+      return;
+    }
+    if (r.answer.size() != 2U || r.answer[0] != "unit" || !FromHex(r.answer[1], &me.held)) {
+      break;
+    }
     ++activity_;
   }
   Reply r;
   std::uint64_t d = UINT64_MAX;
-  if (Cmd(s, "deadline", &r) && r.answer.size() == 2U && r.answer[0] == "deadline" && !ParseU64(r.answer[1], &d)) d = UINT64_MAX;
+  if (Cmd(s, "deadline", &r) && r.answer.size() == 2U && r.answer[0] == "deadline" && !ParseU64(r.answer[1], &d)) {
+    d = UINT64_MAX;
+  }
   me.deadline = d;
   me.dirty = false;
 }
@@ -124,12 +146,20 @@ void Rig::Step(int s) {
     todo.pop_front();
     const std::uint32_t epoch = me.epoch;
     const bool done = TryReply(s, o);
-    if (me.epoch != epoch) break;  // the session ended: the rest is void
-    if (!done) me.owed.push_back(o);
+    if (me.epoch != epoch) {
+      break;  // the session ended: the rest is void
+    }
+    if (!done) {
+      me.owed.push_back(o);
+    }
   }
   Reply r;
-  if (me.deadline <= now_ && !dead_) (void)Cmd(s, "tick " + std::to_string(now_), &r);
-  if (me.dirty || !me.held.empty()) Pump(s);
+  if (me.deadline <= now_ && !dead_) {
+    (void)Cmd(s, "tick " + std::to_string(now_), &r);
+  }
+  if (me.dirty || !me.held.empty()) {
+    Pump(s);
+  }
 }
 
 /// Runs the instant now until nothing more happens: the feed, then both sides. @return false when it did not settle in 200000 rounds
@@ -140,7 +170,9 @@ bool Rig::Settle(std::uint64_t now) {
     started += feed.Pump(now, [this](const tpp_soak::Item& it) { return Send(it); });
     Step(0);
     Step(1);
-    if (dead_ || (activity_ + started == before && !side_[0].dirty && !side_[1].dirty)) return true;
+    if (dead_ || (activity_ + started == before && !side_[0].dirty && !side_[1].dirty)) {
+      return true;
+    }
   }
   return false;
 }
@@ -151,7 +183,9 @@ std::uint64_t Rig::Next(std::uint64_t now) const {
   for (const Side& s : side_) {
     n = std::min({n, s.deadline, tpp_host_bad_next_deadline(&s.bad)});
   }
-  if (next_restart_ < restarts_.size()) n = std::min(n, restarts_[next_restart_].t);
+  if (next_restart_ < restarts_.size()) {
+    n = std::min(n, restarts_[next_restart_].t);
+  }
   return n <= now ? now + 1 : n;
 }
 

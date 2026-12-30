@@ -52,11 +52,17 @@ class Rig {
   /// Adds the counters of both peers to rep, then stops them.
   void Finish(tpp_soak::Report* rep);
   /// Units stored in both bad links.
-  std::uint32_t Stored() const { return tpp_host_bad_stored(&side_[0].bad) + tpp_host_bad_stored(&side_[1].bad); }
+  std::uint32_t Stored() const {
+    return tpp_host_bad_stored(&side_[0].bad) + tpp_host_bad_stored(&side_[1].bad);
+  }
   /// Replies waiting for a free channel.
-  std::size_t OwedReplies() const { return side_[0].owed.size() + side_[1].owed.size(); }
+  std::size_t OwedReplies() const {
+    return side_[0].owed.size() + side_[1].owed.size();
+  }
   /// True when a peer failed (its process is gone or broke the grammar); the text is in the ledger.
-  bool dead() const { return dead_; }
+  bool dead() const {
+    return dead_;
+  }
   /// The ledger of the run and the traffic.
   tpp_soak::Ledger ledger;
   /// What the event lines say, and the traffic.

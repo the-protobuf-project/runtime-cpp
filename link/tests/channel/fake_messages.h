@@ -44,7 +44,7 @@ struct FakeApp {
   /// Every own message that ended, in order.
   std::vector<Ended> ended;
   /// The final ACK status of the admission (step 8 of section 5.4).
-  std::uint32_t admit_status = 0;    // the final ACK status of the admission (step 8 of section 5.4)
+  std::uint32_t admit_status = 0;  // the final ACK status of the admission (step 8 of section 5.4)
   /// The final ACK status the application answers at completion.
   std::uint32_t deliver_status = 0;  // the final ACK status the application answers at completion
 };

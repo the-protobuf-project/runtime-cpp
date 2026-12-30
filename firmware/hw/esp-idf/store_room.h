@@ -22,7 +22,9 @@
 #define TPP_IDF_NVS_KEEP 24u
 
 /** The most entries that a value of len bytes takes; 0 for no value. @param len the size of the value @return the entries */
-static inline uint32_t tpp_idf_store_entries(uint32_t len) { return len == 0u ? 0u : 3u + (len + 31u) / 32u; }
+static inline uint32_t tpp_idf_store_entries(uint32_t len) {
+    return len == 0u ? 0u : 3u + (len + 31u) / 32u;
+}
 
 /**
  * 1 when an application may write len bytes over a value of old_len bytes (0: there is none), with available of total entries left. A value that does not grow
@@ -30,8 +32,8 @@ static inline uint32_t tpp_idf_store_entries(uint32_t len) { return len == 0u ? 
  * @param len the size of the new value @param old_len the size of the old one @return 1, or 0
  */
 static inline int tpp_idf_store_room(uint32_t available, uint32_t total, uint32_t len, uint32_t old_len) {
-  const uint32_t need = tpp_idf_store_entries(len);
-  return need <= tpp_idf_store_entries(old_len) || available >= need + (total / TPP_IDF_NVS_PAGE) * TPP_IDF_NVS_KEEP;
+    const uint32_t need = tpp_idf_store_entries(len);
+    return need <= tpp_idf_store_entries(old_len) || available >= need + (total / TPP_IDF_NVS_PAGE) * TPP_IDF_NVS_KEEP;
 }
 
 #endif /* TPP_HW_ESP_IDF_STORE_ROOM_H_ */

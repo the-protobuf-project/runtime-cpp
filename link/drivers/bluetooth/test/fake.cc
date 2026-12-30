@@ -20,7 +20,9 @@ void Stack::Reset() {
     stop_ = true;
   }
   cv_.notify_all();
-  if (task_.joinable()) task_.join();
+  if (task_.joinable()) {
+    task_.join();
+  }
   const std::lock_guard<std::mutex> lock(m_);
   stop_ = connected_ = subscribed_ = paired_ = open_ = held_sub_ = inline_ = hold_ = quiet_ = fail_register_ = fail_start_ = false;
   delay_ms_ = 0;
@@ -33,7 +35,9 @@ void Stack::Reset() {
   heard_.clear();
   offered.clear();
   name.clear();
-  for (std::atomic<int>* c : {&registers, &binds, &unbinds, &starts, &stops, &notifies, &disconnects, &violations, &refused_posts}) *c = 0;
+  for (std::atomic<int>* c : {&registers, &binds, &unbinds, &starts, &stops, &notifies, &disconnects, &violations, &refused_posts}) {
+    *c = 0;
+  }
   encrypted = 0;
   error = 0;
   connected = subscribed = false;
@@ -66,7 +70,9 @@ void Stack::Loop() {
 void Stack::Run(std::function<void()> job, int delay_ms) {
   {
     const std::lock_guard<std::mutex> lock(m_);
-    if (!task_.joinable()) task_ = std::thread(&Stack::Loop, this);
+    if (!task_.joinable()) {
+      task_ = std::thread(&Stack::Loop, this);
+    }
     jobs_.emplace(std::make_pair(Clock::now() + std::chrono::milliseconds(delay_ms), seq_++), std::move(job));
   }
   cv_.notify_all();
@@ -115,7 +121,9 @@ void Stack::Pair() {
   Run([this] {
     const std::lock_guard<std::mutex> lock(m_);
     paired_ = true;
-    if (!held_sub_) return;
+    if (!held_sub_) {
+      return;
+    }
     held_sub_ = false;
     subscribed_ = subscribed = true;
     PostLocked(TPP_BT_SUBSCRIBED, generation_, 1, {});
@@ -162,7 +170,9 @@ void Stack::Complete(std::int32_t value) {
 /// Takes the oldest notification that the central has not read into unit; false when there is none.
 bool Stack::Heard(Bytes* unit) {
   const std::lock_guard<std::mutex> lock(m_);
-  if (heard_.empty()) return false;
+  if (heard_.empty()) {
+    return false;
+  }
   *unit = std::move(heard_.front());
   heard_.pop_front();
   return true;
@@ -171,7 +181,9 @@ bool Stack::Heard(Bytes* unit) {
 /// Waits until done is true or ms have passed; returns done.
 bool Stack::WaitFor(const std::function<bool()>& done, int ms) {
   const auto end = Clock::now() + std::chrono::milliseconds(ms);
-  while (!done() && Clock::now() < end) std::this_thread::sleep_for(std::chrono::microseconds(200));
+  while (!done() && Clock::now() < end) {
+    std::this_thread::sleep_for(std::chrono::microseconds(200));
+  }
   return done();
 }
 

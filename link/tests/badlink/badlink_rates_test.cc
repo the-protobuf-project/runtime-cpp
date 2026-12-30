@@ -17,7 +17,9 @@ using host_test::Sink;
 using host_test::UnitId;
 
 // The unit sent at time i: id i, length 4 + i % 40.
-Bytes Sent(std::uint32_t i) { return MakeUnit(i, 4 + i % 40); }
+Bytes Sent(std::uint32_t i) {
+  return MakeUnit(i, 4 + i % 40);
+}
 
 /// What the sink got through the bad link: the units, the time each came, and the counters at the end.
 struct Trace {
@@ -27,8 +29,7 @@ struct Trace {
 };
 
 // Send n units, one per virtual millisecond, then let time run on until nothing is stored.
-Trace Drive(std::uint64_t seed, tpp_host_bad_rates rates, std::uint32_t n, std::uint32_t dmin = 0, std::uint32_t dmax = 0,
-          std::uint32_t hold = 0) {
+Trace Drive(std::uint64_t seed, tpp_host_bad_rates rates, std::uint32_t n, std::uint32_t dmin = 0, std::uint32_t dmax = 0, std::uint32_t hold = 0) {
   Sink sink;
   std::uint64_t clock = 0;
   sink.clock = &clock;
@@ -92,7 +93,9 @@ TEST(BadLinkTrace, RatesHoldOver100000Units) {
   Trace k = Drive(11, {0, 0, 0, 0, 100}, n);
   ExpectWithin(k.c.corrupted, n, 100, "corrupt");
   std::uint64_t changed = 0;
-  for (std::size_t i = 0; i < k.got.size(); i++) changed += k.got[i] != Sent(static_cast<std::uint32_t>(i)) ? 1U : 0U;
+  for (std::size_t i = 0; i < k.got.size(); i++) {
+    changed += k.got[i] != Sent(static_cast<std::uint32_t>(i)) ? 1U : 0U;
+  }
   EXPECT_EQ(changed, k.c.corrupted);  // each corruption is seen, and nothing else changed
 }
 
@@ -112,7 +115,9 @@ TEST(BadLinkTrace, DelayAddsWithinTheRangeAndNothingElse) {
 
 TEST(BadLinkTrace, ReorderOnlyChangesTheOrder) {
   Trace plain = Drive(5, {0, 0, 0, 0, 0}, 2000);
-  for (std::size_t i = 0; i < plain.got.size(); i++) ASSERT_EQ(UnitId(plain.got[i]), i);
+  for (std::size_t i = 0; i < plain.got.size(); i++) {
+    ASSERT_EQ(UnitId(plain.got[i]), i);
+  }
   Trace o = Drive(5, {0, 0, 300, 0, 0}, 2000, 0, 0, 40);
   ASSERT_EQ(o.got.size(), 2000U);
   std::vector<int> seen(2000, 0);
@@ -124,7 +129,9 @@ TEST(BadLinkTrace, ReorderOnlyChangesTheOrder) {
     ASSERT_EQ(o.got[i], Sent(id));
     inversions += i > 0 && UnitId(o.got[i - 1]) > id ? 1U : 0U;
   }
-  for (const int s : seen) ASSERT_EQ(s, 1);  // a permutation: none lost, none repeated
+  for (const int s : seen) {
+    ASSERT_EQ(s, 1);  // a permutation: none lost, none repeated
+  }
   EXPECT_GT(inversions, 100U);
   EXPECT_GT(o.c.reordered, 400U);
 }
@@ -139,11 +146,15 @@ TEST(BadLinkTrace, NoUnitIsInvented) {
     ASSERT_EQ(u, Sent(id));  // without corruption each delivery is a sent unit, whole
     copies[id]++;
   }
-  for (const auto& kv : copies) ASSERT_LE(kv.second, 2) << "unit " << kv.first;
+  for (const auto& kv : copies) {
+    ASSERT_LE(kv.second, 2) << "unit " << kv.first;
+  }
   EXPECT_EQ(a.got.size(), n - a.c.dropped + a.c.repeated);  // every delivered unit is a first or a repeat
   const Trace k = Drive(32, {100, 100, 100, 100, 300}, n, 1, 30, 10);
   std::map<std::size_t, std::vector<std::uint32_t>> by_len;  // sent units by length
-  for (std::uint32_t i = 0; i < n; i++) by_len[Sent(i).size()].push_back(i);
+  for (std::uint32_t i = 0; i < n; i++) {
+    by_len[Sent(i).size()].push_back(i);
+  }
   for (const Bytes& u : k.got) {
     ASSERT_GE(u.size(), 4U);
     ASSERT_LE(u.size(), 43U);
@@ -151,7 +162,9 @@ TEST(BadLinkTrace, NoUnitIsInvented) {
     for (std::uint32_t id : by_len[u.size()]) {
       Bytes s = Sent(id);
       std::size_t diff = 0;
-      for (std::size_t j = 0; j < s.size(); j++) diff += s[j] != u[j] ? 1U : 0U;
+      for (std::size_t j = 0; j < s.size(); j++) {
+        diff += s[j] != u[j] ? 1U : 0U;
+      }
       if (diff <= 1) {
         near = true;
         break;

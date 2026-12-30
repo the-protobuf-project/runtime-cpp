@@ -10,14 +10,19 @@ static scen S;
 
 /** One run of the rollback by health failure on a bootloader that keeps the unconfirmed image: the core asks for at most two restarts and the run ends. */
 static void stuck(uint32_t profile) {
-    const run_def r = {"rollback by health failure, stuck trial", 4096u, 0u, 0u, 0u, TPP_UPDATES_HEALTH_FAILED, 0u, 0u, END_ROLLED_BACK, TPP_UPDATES_REASON_HEALTH_FAILED, 0u, 0u};
+    const run_def r = {"rollback by health failure, stuck trial", 4096u, 0u, 0u, 0u, TPP_UPDATES_HEALTH_FAILED, 0u, 0u, END_ROLLED_BACK,
+                       TPP_UPDATES_REASON_HEALTH_FAILED,          0u,    0u};
     uint32_t res;
     CHECK(run_setup(&S, &r, profile, 1024u) == 0);
     S.d.boot.stuck_trial = 1u;
     res = scen_host(&S);
     for (uint32_t i = 0u; i < 40u; i++) { /* the device goes on running after the end: every restart that it asks for is counted */
-        for (uint32_t j = 0u; j < 4u && !S.d.cut.dead; j++) scen_step(&S);
-        if (S.d.cut.dead && ++S.asked <= 40u) scen_restart(&S, TPP_UPDATES_RESET_SOFTWARE, 0);
+        for (uint32_t j = 0u; j < 4u && !S.d.cut.dead; j++) {
+            scen_step(&S);
+        }
+        if (S.d.cut.dead && ++S.asked <= 40u) {
+            scen_restart(&S, TPP_UPDATES_RESET_SOFTWARE, 0);
+        }
     }
     printf("  profile %u: result %u, restarts asked %u\n", profile, res, S.asked);
     CHECK(res == SCEN_ENDED);
@@ -60,7 +65,9 @@ static void no_resume(uint32_t profile) {
 
 /** Runs the scenarios of a stuck or not resumed loop for every boot profile; 0 when every check passes. */
 int main(void) {
-    for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) stuck(p), no_resume(p);
+    for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) {
+        stuck(p), no_resume(p);
+    }
     check_failures += (int)scen_failures;
     return CHECK_RESULT("loop_test");
 }

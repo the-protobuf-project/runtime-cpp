@@ -50,8 +50,12 @@ Bytes ReadAll(const tpp_link_transport_ops& o, std::size_t want, std::uint32_t c
     EXPECT_LE(len, cap);
     Bytes chunk = g.Copy(len);
     got.insert(got.end(), chunk.begin(), chunk.end());
-    if (flush != nullptr) tpp_host_pty_flush(flush);
-    if (len == 0) usleep(500);
+    if (flush != nullptr) {
+      tpp_host_pty_flush(flush);
+    }
+    if (len == 0) {
+      usleep(500);
+    }
   }
   EXPECT_TRUE(g.intact());
   return got;
@@ -67,7 +71,9 @@ TEST(Pty, StatesOrderedOnly) {
 TEST(Pty, SplitWritesArriveAsOneStreamBothWays) {
   const Line l;
   Bytes all(256);  // every byte value: nothing may be translated, echoed or swallowed
-  for (std::size_t i = 0; i < all.size(); i++) all[i] = static_cast<std::uint8_t>(i);
+  for (std::size_t i = 0; i < all.size(); i++) {
+    all[i] = static_cast<std::uint8_t>(i);
+  }
   const std::size_t cuts[] = {0, 1, 7, 100, 101, 256};
   for (int i = 0; i < 5; i++) {
     Bytes part(all.begin() + static_cast<std::ptrdiff_t>(cuts[i]), all.begin() + static_cast<std::ptrdiff_t>(cuts[i + 1]));

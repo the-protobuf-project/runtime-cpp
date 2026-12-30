@@ -89,9 +89,9 @@ TEST(Receive, PacketsThatBreakTheAckreqColumnAreProtocolDrops) {
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("1011002001");    // REQUEST needs ACKREQ
-  (void)r.Rx("12020000");      // CLOSE must not have it
-  (void)r.Rx("100100");        // PING needs it
+  (void)r.Rx("1011002001");      // REQUEST needs ACKREQ
+  (void)r.Rx("12020000");        // CLOSE must not have it
+  (void)r.Rx("100100");          // PING needs it
   (void)r.Rx("11000000011200");  // a best-effort fragment on channel 0
   EXPECT_COUNT(r, drop_protocol, 4U);
   EXPECT_EQ(r.Tx(), "-");
@@ -112,11 +112,16 @@ TEST(Receive, MalformedAndUnsupportedHeadersAreRefused) {
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("121000" "0001");  // id 0
+  (void)r.Rx(
+      "121000"
+      "0001");  // id 0
   EXPECT_EQ(r.Tx(), "201700");
   (void)r.Rx("1214012001");  // kind 4
   EXPECT_EQ(r.Tx(), "201401");
-  (void)r.Rx("13100200" "05" "20");  // a first fragment with nothing after the header: MALFORMED
+  (void)r.Rx(
+      "13100200"
+      "05"
+      "20");  // a first fragment with nothing after the header: MALFORMED
   EXPECT_EQ(r.Tx(), "201702");
   EXPECT_COUNT(r, refused_malformed, 2U);
   EXPECT_COUNT(r, refused_unsupported, 1U);
@@ -126,7 +131,9 @@ TEST(Receive, ATooLargeMessageIsRefusedWithoutAKeptSlot) {
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("1310000081" "0820AA");  // total_len 1025 > max_message 1024
+  (void)r.Rx(
+      "1310000081"
+      "0820AA");  // total_len 1025 > max_message 1024
   EXPECT_EQ(r.Tx(), "201200");
   EXPECT_COUNT(r, refused_too_large, 1U);
 }
@@ -135,7 +142,9 @@ TEST(Receive, AFirstFragmentWithMoreThanTotalLenIsDroppedAndTouchesNoSequenceSta
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("1310000001" "20AABB");  // total_len 1, payload 2
+  (void)r.Rx(
+      "1310000001"
+      "20AABB");  // total_len 1, payload 2
   EXPECT_EQ(r.Tx(), "-");
   EXPECT_COUNT(r, drop_bad_fragment, 1U);
   (void)r.Rx("1210002001");  // seq 0 is still the current one
@@ -148,7 +157,9 @@ TEST(Receive, FragmentsAreReassembledInOrderAndTheLastOneGetsTheFinalAck) {
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("1310000005" "20AABB");
+  (void)r.Rx(
+      "1310000005"
+      "20AABB");
   (void)r.Rx("13100002CCDD");
   EXPECT_EQ(r.Tx(), "-");
   EXPECT_TRUE(App().delivered.empty());
@@ -162,7 +173,9 @@ TEST(Receive, AFragmentThatFitsTheMessageWhollyIsDeliveredLikeAWholeMessage) {
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("1310000001" "2001");  // FRAG with offset 0 and payload = total_len
+  (void)r.Rx(
+      "1310000001"
+      "2001");  // FRAG with offset 0 and payload = total_len
   EXPECT_EQ(r.Tx(), "201000");
   EXPECT_EQ(App().delivered.size(), 1U);
 }

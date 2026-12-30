@@ -34,12 +34,12 @@ static inline uint8_t tpp_link_chtx_entry_kind(const tpp_link_channel *c) {
 
 /** The message a channel is sending, as the packet builder needs it. */
 typedef struct tpp_link_chtx_msg {
-    tpp_link_msg_head head;            /**< the message header; used when has_head */
-    const uint8_t *data;               /**< the payload */
-    uint32_t length;                   /**< payload bytes */
-    uint32_t head_size;                /**< header bytes (0 on channel 0) */
-    uint8_t kind;                      /**< message kind or opcode */
-    uint8_t has_head;                  /**< 1 when the packet carries a message header */
+    tpp_link_msg_head head; /**< the message header; used when has_head */
+    const uint8_t *data;    /**< the payload */
+    uint32_t length;        /**< payload bytes */
+    uint32_t head_size;     /**< header bytes (0 on channel 0) */
+    uint8_t kind;           /**< message kind or opcode */
+    uint8_t has_head;       /**< 1 when the packet carries a message header */
 } tpp_link_chtx_msg;
 
 /** Fills m from transmit slot idx (a REQUEST with the deadline field of its first packet; channel 0 has no message header). @param l the link @param idx the index of the transmit slot @param m receives the message */
@@ -52,8 +52,8 @@ void tpp_link_chtx_load_slot(tpp_link *l, uint32_t idx, tpp_link_chtx_msg *m);
 int tpp_link_chtx_load_entry(tpp_link *l, tpp_link_channel *c, tpp_link_chtx_msg *m);
 
 /** Writes the packet of m at payload offset into out (cap bytes); *len is its size, *n the payload bytes it carries, *frag 1 for a fragment. NOT_FOUND when it cannot be written. @param m the message @param channel the channel @param seq the seq of the packet @param ackreq 1 for an acknowledged message, else 0 @param size the packet size @param offset the payload offset of the packet @param out where the packet is written @param cap the bytes at out @param len receives the size of the packet @param n receives the payload bytes it carries @param frag receives 1 for a fragment, else 0 @return TPP_LINK_OK, or NOT_FOUND */
-int32_t tpp_link_chtx_emit(const tpp_link_chtx_msg *m, uint32_t channel, uint32_t seq, uint32_t ackreq, uint32_t size, uint32_t offset,
-                           uint8_t *out, uint32_t cap, uint32_t *len, uint32_t *n, uint32_t *frag);
+int32_t tpp_link_chtx_emit(const tpp_link_chtx_msg *m, uint32_t channel, uint32_t seq, uint32_t ackreq, uint32_t size, uint32_t offset, uint8_t *out,
+                           uint32_t cap, uint32_t *len, uint32_t *n, uint32_t *frag);
 
 /** Resolves the first retransmission timeout, the retries and the cap of timeouts (the one place; tpp_link_timers_ack_policy calls it). @param l the link @param timeout_ms receives the first retransmission timeout @param retries receives the retries @param cap_ms receives the cap of timeouts @return TPP_LINK_OK */
 int32_t tpp_link_chtx_policy(const tpp_link *l, uint32_t *timeout_ms, uint32_t *retries, uint32_t *cap_ms);

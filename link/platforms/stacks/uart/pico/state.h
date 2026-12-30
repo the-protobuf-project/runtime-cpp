@@ -33,33 +33,34 @@ _Static_assert((TPP_PICO_UART_TX_BYTES & (TPP_PICO_UART_TX_BYTES - 1u)) == 0u &&
 
 /** The codes of tpp_uart_error: what made the latest open or adopt answer IO or INVALID_ARGUMENT (0: none). */
 enum {
-    TPP_PICO_UART_E_BUSY = 1,     /**< the UART is in use: the application enabled it, or another tpp_uart holds it */
-    TPP_PICO_UART_E_IRQ = 2,      /**< the UART's interrupt has a handler already (the application's: never replaced) */
-    TPP_PICO_UART_E_CLOCK = 3,    /**< uart_init refused: the peripheral clock is not running */
-    TPP_PICO_UART_E_NOT_OPEN = 4  /**< adopt: the UART is not enabled, so the application did not set it up */
+    TPP_PICO_UART_E_BUSY = 1,    /**< the UART is in use: the application enabled it, or another tpp_uart holds it */
+    TPP_PICO_UART_E_IRQ = 2,     /**< the UART's interrupt has a handler already (the application's: never replaced) */
+    TPP_PICO_UART_E_CLOCK = 3,   /**< uart_init refused: the peripheral clock is not running */
+    TPP_PICO_UART_E_NOT_OPEN = 4 /**< adopt: the UART is not enabled, so the application did not set it up */
 };
 
 /** A UART of the chip: the rings and the signal. Free-running indexes: head is written by the producer, tail by the consumer, both modulo the ring size. */
 typedef struct tpp_pico_dev {
-    tpp_os_signal signal;          /**< wait sleeps on it; the interrupt wakes it (the task that opened or adopted owns it) */
-    atomic_uint rx_head;           /**< receive ring, where the interrupt puts the next byte (the interrupt produces, the task consumes) */
-    atomic_uint rx_tail;           /**< receive ring, where the task takes the next byte */
-    atomic_uint tx_head;           /**< transmit ring, where the task puts the next byte (the task produces, the interrupt, or the task when the FIFO has room, consumes) */
-    atomic_uint tx_tail;           /**< transmit ring, where the next byte for the FIFO is taken */
-    atomic_uint pumping;           /**< 1 while one context moves the transmit ring into the FIFO */
-    atomic_uint claimed;           /**< 1 while a tpp_uart holds this UART */
-    atomic_uint lost;              /**< bytes dropped because the receive ring was full (kept for a debugger) */
+    tpp_os_signal signal; /**< wait sleeps on it; the interrupt wakes it (the task that opened or adopted owns it) */
+    atomic_uint rx_head;  /**< receive ring, where the interrupt puts the next byte (the interrupt produces, the task consumes) */
+    atomic_uint rx_tail;  /**< receive ring, where the task takes the next byte */
+    /// transmit ring, where the task puts the next byte (the task produces, the interrupt, or the task when the FIFO has room, consumes)
+    atomic_uint tx_head;
+    atomic_uint tx_tail;                /**< transmit ring, where the next byte for the FIFO is taken */
+    atomic_uint pumping;                /**< 1 while one context moves the transmit ring into the FIFO */
+    atomic_uint claimed;                /**< 1 while a tpp_uart holds this UART */
+    atomic_uint lost;                   /**< bytes dropped because the receive ring was full (kept for a debugger) */
     uint8_t rx[TPP_PICO_UART_RX_BYTES]; /**< receive ring */
     uint8_t tx[TPP_PICO_UART_TX_BYTES]; /**< transmit ring */
 } tpp_pico_dev;
 
 /** What a tpp_uart holds. A zeroed one is closed (open is 0). */
 typedef struct tpp_pico_state {
-    tpp_pico_dev *dev;   /**< the device while open */
-    int32_t error;       /**< TPP_PICO_UART_E_* of the last failure (0: none); survives close */
-    int8_t index;        /**< the UART number, while open */
-    uint8_t open;        /**< non-zero while a UART is in use */
-    uint8_t owned;       /**< non-zero when open set the UART up (rings and interrupt), so that close undoes it */
+    tpp_pico_dev *dev; /**< the device while open */
+    int32_t error;     /**< TPP_PICO_UART_E_* of the last failure (0: none); survives close */
+    int8_t index;      /**< the UART number, while open */
+    uint8_t open;      /**< non-zero while a UART is in use */
+    uint8_t owned;     /**< non-zero when open set the UART up (rings and interrupt), so that close undoes it */
 } tpp_pico_state;
 
 _Static_assert(sizeof(tpp_pico_state) <= TPP_UART_BYTES, "the state of the pico UART port fits a tpp_uart");

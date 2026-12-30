@@ -10,13 +10,15 @@
 
 /** The host side of the Thermometer: the generated service, what it has seen and the hook of the replay items. */
 struct thermo_host {
-    thermo_link svc;                /**< the generated service object */
-    thermo_seen seen;               /**< what has been seen */
-    thermo_item_hook hook;          /**< called for each item of a replay, or NULL */
-    void *hook_user;                /**< given to the hook */
+    thermo_link svc;       /**< the generated service object */
+    thermo_seen seen;      /**< what has been seen */
+    thermo_item_hook hook; /**< called for each item of a replay, or NULL */
+    void *hook_user;       /**< given to the hook */
 };
 
-uint32_t thermo_host_size(void) { return (uint32_t)((sizeof(thermo_host) + 7u) & ~(size_t)7u); }
+uint32_t thermo_host_size(void) {
+    return (uint32_t)((sizeof(thermo_host) + 7u) & ~(size_t)7u);
+}
 
 /** PublishReading arrived: counts it. @param user the host side @param m the message @param now_ms the clock @return TPP_LINK_OK */
 static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest *m, uint64_t now_ms) {
@@ -38,11 +40,16 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     thermo_host *h = (thermo_host *)user;
     const int32_t v = item->reading.centi_celsius;
     (void)call_id, (void)now_ms;
-    if (h->seen.items == 0u) h->seen.first = v, h->seen.ordered = 1u;
-    else if (v != h->seen.last + 1) h->seen.ordered = 0u;
+    if (h->seen.items == 0u) {
+        h->seen.first = v, h->seen.ordered = 1u;
+    } else if (v != h->seen.last + 1) {
+        h->seen.ordered = 0u;
+    }
     h->seen.last = v;
     h->seen.items++;
-    if (h->hook != NULL) h->hook(h->hook_user, h->seen.items);
+    if (h->hook != NULL) {
+        h->hook(h->hook_user, h->seen.items);
+    }
     return TPP_LINK_OK;
 }
 
@@ -55,11 +62,15 @@ static void on_replayed(void *user, int32_t status, uint64_t now_ms) {
 int32_t thermo_host_attach(tpp_link_hub *hub, void *memory, uint32_t len, thermo_host **out) {
     thermo_host *h = (thermo_host *)memory;
     int32_t rc;
-    if (hub == NULL || memory == NULL || out == NULL || len < thermo_host_size() || ((uintptr_t)memory & 7u) != 0u) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (hub == NULL || memory == NULL || out == NULL || len < thermo_host_size() || ((uintptr_t)memory & 7u) != 0u) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
     memset(memory, 0, thermo_host_size());
     h->seen.replay_status = h->seen.configure_status = -1;
     rc = thermo_link_attach(hub, &h->svc);
-    if (rc == TPP_LINK_OK) *out = h;
+    if (rc == TPP_LINK_OK) {
+        *out = h;
+    }
     return rc;
 }
 
@@ -85,4 +96,6 @@ int32_t thermo_host_replay(thermo_host *h, int32_t count, uint64_t now_ms) {
     return thermo_link_replay_readings(&h->svc, &req, on_item, on_replayed, h, 0u, NULL, now_ms);
 }
 
-thermo_seen thermo_host_seen_get(const thermo_host *h) { return h->seen; }
+thermo_seen thermo_host_seen_get(const thermo_host *h) {
+    return h->seen;
+}

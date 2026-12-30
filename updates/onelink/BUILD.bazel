@@ -88,7 +88,11 @@ updates_test(
 cc_binary(
     name = "updates_onelink_device",
     testonly = True,
-    srcs = ["device_main.c"],
+    srcs = [
+        "device_args.c",
+        "device_args.h",
+        "device_main.c",
+    ],
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
     target_compatible_with = [] if OPENSSL else ["@platforms//:incompatible"],  # its crypto is the test provider, which needs OpenSSL
@@ -108,7 +112,11 @@ cc_binary(
 cc_binary(
     name = "updates_onelink_host",
     testonly = True,
-    srcs = ["host_main.c"],
+    srcs = [
+        "host_args.c",
+        "host_args.h",
+        "host_main.c",
+    ],
     conlyopts = OWN_OPTS,
     copts = MACHINE_OPTS,
     deps = [

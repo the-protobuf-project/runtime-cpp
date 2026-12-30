@@ -33,7 +33,9 @@ class RemotePeer {
   /// Sends quit at virtual time t and waits for the peer to exit.
   void Stop(std::uint64_t t);
   /// What went wrong last.
-  const std::string& error() const { return error_; }
+  const std::string& error() const {
+    return error_;
+  }
 
  private:
   /// Writes one trace line: time, peer, direction (> sent, < received) and the text.

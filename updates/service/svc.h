@@ -22,24 +22,27 @@
 
 /** The state of the glue: the generated service, the core, the open upload call, the open replay and what was published last. The hub node of the glue is the first member. */
 struct tpp_updates_service {
-    tpp_link_hub_node taker;           /**< the node that takes the count of the upload items before the generated poll consumes them */
-    updates_link svc;                  /**< the generated service object */
-    tpp_updates *core;                 /**< the device core */
-    tpp_link *link;                    /**< the link, from tpp_updates_use */
-    /** @{ */ uint32_t used, staging; /**< tpp_updates_use has run; the staging buffers of the core */ /** @} */
-    /** @{ */ uint32_t up_call, up_attempt; /**< the open UploadImage call (0 none) and the attempt its first item named (0 not yet) */ /** @} */
+    tpp_link_hub_node taker; /**< the node that takes the count of the upload items before the generated poll consumes them */
+    updates_link svc;        /**< the generated service object */
+    tpp_updates *core;       /**< the device core */
+    tpp_link *link;          /**< the link, from tpp_updates_use */
+    /** @{ */ uint32_t used, staging; /**< tpp_updates_use has run; the staging buffers of the core */                                     /** @} */
+    /** @{ */ uint32_t up_call, up_attempt; /**< the open UploadImage call (0 none) and the attempt its first item named (0 not yet) */    /** @} */
     /** @{ */ uint32_t up_next, up_end; /**< the offset expected next; the END arrived and its reply is due when the staging is drained */ /** @} */
-    /** @{ */ uint32_t inflight, immediate; /**< items staged and not yet written; items taken that need no write (a repeat): both are consumed as credit */ /** @} */
-    updates_link_call_ctx up_cx;       /**< the call context of the END step, kept for the late reply */
-    updates_link_call_ctx rp_cx;       /**< the open ReplayUpdateAttempts call */
+    /** @{ */ uint32_t inflight, immediate;
+    /**< items staged and not yet written; items taken that need no write (a repeat): both are consumed as credit */ /** @} */
+    updates_link_call_ctx up_cx; /**< the call context of the END step, kept for the late reply */
+    updates_link_call_ctx rp_cx; /**< the open ReplayUpdateAttempts call */
     /** @{ */ uint32_t rp_active, rp_at, rp_end; /**< a replay is running; the next index of the history; the count asked for */ /** @} */
-    /** @{ */ uint32_t pub_state, pub_reason; /**< the state and reason last published as an event */ /** @} */
-    uint32_t pub_offset;               /**< the offset last published as progress */
-    uint64_t pub_ms;                   /**< when progress was last published */
+    /** @{ */ uint32_t pub_state, pub_reason; /**< the state and reason last published as an event */                            /** @} */
+    uint32_t pub_offset; /**< the offset last published as progress */
+    uint64_t pub_ms;     /**< when progress was last published */
 };
 
 /** The status of Link (google.rpc code) that a result of the core means for the attempt: NOT_FOUND for an attempt the device does not know, else by rc. @param s the glue @param rc the result of the core @param attempt_id the attempt of the call, 0 for none @return 0, or the status */
 int32_t svc_status_of(tpp_updates_service *s, int32_t rc, uint32_t attempt_id);
+/** The status of the core now. @param s the glue @return the status */
+tpp_updates_status svc_status_now(tpp_updates_service *s);
 /** The latest attempt or one of the history has this id. @param s the glue @param attempt_id the id @return 1 when it is known, else 0 */
 int svc_known(tpp_updates_service *s, uint32_t attempt_id);
 /** Registers the six unary handlers. @param s the glue @return TPP_LINK_OK, or the first error */

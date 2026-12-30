@@ -28,7 +28,9 @@ TEST(HubAttach, TheOrderOfAttachChangesNoRoute) {
     svc[1].model.answer = TPP_LINK_E_BUSY;
     svc[2].model.messages = {36};
     svc[2].model.answer = TPP_LINK_E_NO_HANDLER;  // owns the id, does not receive it: that answer wins
-    for (const int i : order) ASSERT_EQ(svc[i].Attach(hub, table), TPP_LINK_OK);
+    for (const int i : order) {
+      ASSERT_EQ(svc[i].Attach(hub, table), TPP_LINK_OK);
+    }
     tpp_link_config cfg = hubtest::Cfg();
     ASSERT_EQ(tpp_link_hub_fill(&hub, &cfg), TPP_LINK_OK);
     tpp_link_message m = Msg(32);
@@ -65,8 +67,8 @@ TEST(HubAttach, EveryRefusalIsInvalidArgumentAndChangesNothing) {
   EXPECT_EQ(hub.head, nullptr);  // and nothing was kept by the hub either
   EXPECT_EQ(hub.table, nullptr);
   ASSERT_EQ(a.Attach(hub, table, 1), TPP_LINK_OK);
-  EXPECT_EQ(a.Attach(hub, table), TPP_LINK_E_INVALID_ARGUMENT);      // attached twice, to this hub
-  EXPECT_EQ(a.Attach(other, table), TPP_LINK_E_INVALID_ARGUMENT);    // and to another one
+  EXPECT_EQ(a.Attach(hub, table), TPP_LINK_E_INVALID_ARGUMENT);    // attached twice, to this hub
+  EXPECT_EQ(a.Attach(other, table), TPP_LINK_E_INVALID_ARGUMENT);  // and to another one
   EXPECT_EQ(other.head, nullptr);
   const tpp_link_table tables[3] = {Table(5), Table(6, 0x67), Table(6, 0x66, 0xa5a6)};  // the count, the names digest, the schema digest differ
   for (const tpp_link_table& t : tables) {
@@ -97,7 +99,9 @@ TEST(HubAttach, TheListIsInTheOrderOfAttachWhateverTheNumberOfServices) {
     svc[i].model.name = std::string(1, static_cast<char>('a' + i));
     svc[i].model.log = &log;
   }
-  for (const int i : {3, 0, 4, 1, 2}) ASSERT_EQ(svc[i].Attach(hub, table), TPP_LINK_OK);
+  for (const int i : {3, 0, 4, 1, 2}) {
+    ASSERT_EQ(svc[i].Attach(hub, table), TPP_LINK_OK);
+  }
   tpp_link_config cfg = hubtest::Cfg();
   ASSERT_EQ(tpp_link_hub_fill(&hub, &cfg), TPP_LINK_OK);
   const tpp_link_event e = hubtest::Event(TPP_LINK_EV_OPEN, 6);

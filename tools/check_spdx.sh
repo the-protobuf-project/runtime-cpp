@@ -56,7 +56,7 @@ style() {
     *.ld) echo block ;;
     *.md) echo html ;;
     *.sh | *.bash | *.py | *.bazel | *.bzl | *.cmake | */CMakeLists.txt | CMakeLists.txt | *.txt | *.yml | *.yaml | *.toml | *.conf | *.txtpb | *.options) echo hash ;;
-    */Kconfig | Kconfig | *.projbuild | */sdkconfig.* | */.gitignore | .gitignore | .bazelrc | */.bazelrc | *.bazelrc | .bazelignore | .clang-tidy | */.clang-tidy | */Doxyfile | */BUILD | BUILD) echo hash ;;
+    */Kconfig | Kconfig | *.projbuild | */sdkconfig.* | */.gitignore | .gitignore | .bazelrc | */.bazelrc | *.bazelrc | .bazelignore | .clang-tidy | */.clang-tidy | .clang-format | */.clang-format | */Doxyfile | */BUILD | BUILD) echo hash ;;
     *) echo "" ;;
   esac
 }

@@ -11,12 +11,12 @@
 #include "test.h"
 #include "tpp/link/codes.h"
 
-#define LOOP_EVENTS 200u    ///< interrupts of the loop: one every millisecond
-#define LOOP_BOUND_MS 50u   ///< no wait of the loop may run longer: a lost wake would make it wait its whole 500 ms
+#define LOOP_EVENTS 200u   ///< interrupts of the loop: one every millisecond
+#define LOOP_BOUND_MS 50u  ///< no wait of the loop may run longer: a lost wake would make it wait its whole 500 ms
 
-static tpp_link_conn conn;           ///< The conn of the test.
-static volatile uint32_t events;     ///< The flag of the application: the interrupts of the loop so far.
-static volatile int32_t isr_rc = 99; ///< What tpp_link_conn_wake returned in the handler; 99 until it ran.
+static tpp_link_conn conn;            ///< The conn of the test.
+static volatile uint32_t events;      ///< The flag of the application: the interrupts of the loop so far.
+static volatile int32_t isr_rc = 99;  ///< What tpp_link_conn_wake returned in the handler; 99 until it ran.
 
 /** The conn of the test: no link, only the hooks of the memory driver and the signal of the main task in the slot. */
 static void make_conn(void) {

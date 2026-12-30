@@ -20,7 +20,10 @@ TEST(Security, TwoProtectedLinksOpenAndNothingAppliesTravelsPlain) {
   p.pa.log = p.pb.log = &wire;
   ASSERT_TRUE(p.a.ok() && p.b.ok());
   std::vector<std::uint32_t> got;
-  ASSERT_TRUE(p.b.on(kNews, [&got](const Blob& b) -> Status { got.push_back(b.n); return Status::Ok; }));
+  ASSERT_TRUE(p.b.on(kNews, [&got](const Blob& b) -> Status {
+    got.push_back(b.n);
+    return Status::Ok;
+  }));
   ASSERT_TRUE(p.Open());
   Blob v;
   v.n = 16;
@@ -31,7 +34,9 @@ TEST(Security, TwoProtectedLinksOpenAndNothingAppliesTravelsPlain) {
   EXPECT_EQ(got[0], 16u);
   EXPECT_EQ(Leaks(wire), 0);
   const std::vector<std::uint8_t> pat(16, 0xA7);
-  for (const auto& u : wire) EXPECT_TRUE(std::search(u.begin(), u.end(), pat.begin(), pat.end()) == u.end());
+  for (const auto& u : wire) {
+    EXPECT_TRUE(std::search(u.begin(), u.end(), pat.begin(), pat.end()) == u.end());
+  }
   tpp_link_security_counters c{.struct_size = sizeof c, .abi_version = TPP_LINK_SECURITY_ABI_VERSION};
   ASSERT_EQ(tpp_link_get_security_counters(p.a.handle(), &c), TPP_LINK_OK);
   EXPECT_EQ(c.plain + c.no_keys + c.replay + c.auth, 0u);

@@ -12,7 +12,9 @@ namespace {
 constexpr std::uint64_t kHalf = std::uint64_t{1} << 31;
 
 /// Widens the count that the kernel would show after true_ticks ticks since its start (a count that starts at 0).
-std::uint64_t Widen(std::uint64_t true_ticks) { return tpp_ticks_probe_widen(static_cast<std::uint32_t>(true_ticks)); }
+std::uint64_t Widen(std::uint64_t true_ticks) {
+  return tpp_ticks_probe_widen(static_cast<std::uint32_t>(true_ticks));
+}
 
 // One tick at a time across the wrap of the 32 bits and across the two half turns on each side of it.
 TEST(Ticks, TheCountIsExactAcrossTheWrapOfThe32Bits) {
@@ -66,7 +68,7 @@ TEST(Ticks, MillisecondsAtThreeTickRates) {
   EXPECT_EQ(tpp_ticks_probe_ms(1, 32768), 0U) << "rounds down";
   EXPECT_EQ(tpp_ticks_probe_ms(32767, 32768), 999U);
   const std::uint64_t big = std::uint64_t{1} << 45;  // 35 years at 32768 ticks per second is about 2^45 ticks
-  __extension__ typedef unsigned __int128 Wide;  // not in ISO C++
+  __extension__ typedef unsigned __int128 Wide;      // not in ISO C++
   const Wide exact = static_cast<Wide>(big) * 1000 / 32768;
   EXPECT_EQ(tpp_ticks_probe_ms(big, 32768), static_cast<std::uint64_t>(exact));
 }

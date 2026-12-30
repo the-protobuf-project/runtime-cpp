@@ -20,8 +20,11 @@ class OpsTransport {
   explicit OpsTransport(const tpp_link_transport_ops& ops) : ops_(ops) {}
   /** What the transport promises. @return what the transport promises */
   Facts facts() const {
-    return {.mtu = ops_.mtu, .boundaries = (ops_.flags & TPP_LINK_T_BOUNDARIES) != 0, .integrity = (ops_.flags & TPP_LINK_T_INTEGRITY) != 0,
-            .ordered = (ops_.flags & TPP_LINK_T_ORDERED) != 0, .reliable = (ops_.flags & TPP_LINK_T_RELIABLE) != 0};
+    return {.mtu = ops_.mtu,
+            .boundaries = (ops_.flags & TPP_LINK_T_BOUNDARIES) != 0,
+            .integrity = (ops_.flags & TPP_LINK_T_INTEGRITY) != 0,
+            .ordered = (ops_.flags & TPP_LINK_T_ORDERED) != 0,
+            .reliable = (ops_.flags & TPP_LINK_T_RELIABLE) != 0};
   }
   /** Sends one unit: Ok or WouldBlock. @param unit the payload bytes @return Status::Ok, or the error as above */
   Status send(std::span<const std::byte> unit) {
@@ -31,11 +34,15 @@ class OpsTransport {
   Result<std::size_t> receive(std::span<std::byte> buf) {
     std::uint32_t n = 0;
     const std::int32_t rc = ops_.receive(ops_.user, reinterpret_cast<std::uint8_t*>(buf.data()), static_cast<std::uint32_t>(buf.size()), &n);
-    if (rc != TPP_LINK_OK) return Status::from_c(rc);
+    if (rc != TPP_LINK_OK) {
+      return Status::from_c(rc);
+    }
     return std::size_t{n};
   }
   /** Always true while the conn exists. @return true */
-  bool connected() const { return true; }
+  bool connected() const {
+    return true;
+  }
 
  private:
   const tpp_link_transport_ops& ops_;  ///< The operations.

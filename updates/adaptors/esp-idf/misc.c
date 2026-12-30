@@ -14,7 +14,9 @@
 int32_t tpp_updates_esp_open(tpp_updates_esp *e, const char *nvs_namespace) {
     memset(e, 0, sizeof *e);
     e->target = esp_ota_get_next_update_partition(NULL);
-    if (e->target == NULL) return TPP_UPDATES_E_NOT_FOUND;
+    if (e->target == NULL) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
     return nvs_open(nvs_namespace, NVS_READWRITE, &e->nvs) == ESP_OK ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 

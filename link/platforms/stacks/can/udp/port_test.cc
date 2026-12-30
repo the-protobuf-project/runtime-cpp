@@ -45,11 +45,15 @@ struct Pair {
     tpp_can_close(&a);
     tpp_can_close(&b);
   }
-  static std::string Name(unsigned l, unsigned p) { return "udp:127.0.0.1:" + std::to_string(l) + ",127.0.0.1:" + std::to_string(p); }
+  static std::string Name(unsigned l, unsigned p) {
+    return "udp:127.0.0.1:" + std::to_string(l) + ",127.0.0.1:" + std::to_string(p);
+  }
   /// Waits for an event of the port up to 1 s.
   bool Next(tpp_can* c, tpp_can_event* e) {
     for (int i = 0; i < 100; i++) {
-      if (tpp_can_next(c, e) == 1) return true;
+      if (tpp_can_next(c, e) == 1) {
+        return true;
+      }
       (void)tpp_can_wait(c, tpp_can_now_ms(c) + 10);
     }
     return false;

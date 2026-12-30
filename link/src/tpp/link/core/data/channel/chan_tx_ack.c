@@ -21,7 +21,7 @@ static void finish(tpp_link *l, uint32_t ch, uint32_t status, tpp_link_tx_done *
     done->ackreq = 1u;
     done->status = (uint8_t)status;
     if ((c->flags & TPP_LINK_CF_CANCEL_IN_FLIGHT) != 0u) { /* built from its call entry: no slot */
-        const uint8_t kind = tpp_link_chtx_entry_kind(c); /* END, GRANT or RGRANT: its call id is in sent_end; 0 for a CANCEL */
+        const uint8_t kind = tpp_link_chtx_entry_kind(c);  /* END, GRANT or RGRANT: its call id is in sent_end; 0 for a CANCEL */
         done->kind = kind != 0u ? kind : (uint8_t)TPP_LINK_KIND_CANCEL;
         done->call_index = c->if_slot_or_call;
         done->cancel = kind == 0u ? 1u : 0u;
@@ -89,8 +89,7 @@ static void progress(tpp_link *l, tpp_link_channel *c, const tpp_link_pkt *ack, 
 /// or it awaits a retransmission; a message that waits for its first packet, a resend after BUSY included, has neither flag. @param c the channel
 /// @return 1 when a packet was taken, else 0
 static int packet_taken(const tpp_link_channel *c) {
-    return c->if_state == TPP_LINK_IF_WAITING ||
-           (c->if_state == TPP_LINK_IF_SENDING && (c->flags & (uint8_t)(TPP_LINK_CF_TIMER | TPP_LINK_CF_RETX)) != 0u);
+    return c->if_state == TPP_LINK_IF_WAITING || (c->if_state == TPP_LINK_IF_SENDING && (c->flags & (uint8_t)(TPP_LINK_CF_TIMER | TPP_LINK_CF_RETX)) != 0u);
 }
 
 int32_t tpp_link_chtx_on_ack(tpp_link *l, const tpp_link_pkt *ack, tpp_link_tx_done *done) {

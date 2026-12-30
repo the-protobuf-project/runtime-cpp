@@ -39,14 +39,18 @@ class PinRules {
   /// What the rules say about pin; any number may be asked. @param pin the pin number @return what the rules say
   PinVerdict check(std::int32_t pin) const;
   /// True when pin can read a voltage, by the table of the board. Ask check first. @param pin the pin number @return true when pin can read a voltage, by the table of the board
-  bool has_adc(std::int32_t pin) const { return pin >= 0 && pin < 64 && (board_.adc >> pin & 1u) != 0; }
+  bool has_adc(std::int32_t pin) const {
+    return pin >= 0 && pin < 64 && (board_.adc >> pin & 1u) != 0;
+  }
   /// True when pin can carry a PWM, by the table of the board. Ask check first. @param pin the pin number @return true when pin can carry a PWM, by the table of the board
-  bool has_pwm(std::int32_t pin) const { return pin >= 0 && pin < 64 && (board_.pwm >> pin & 1u) != 0; }
+  bool has_pwm(std::int32_t pin) const {
+    return pin >= 0 && pin < 64 && (board_.pwm >> pin & 1u) != 0;
+  }
 
  private:
-  BoardPins board_;           ///< The board's table.
-  std::uint64_t wired_ = 0;   ///< The pins of the wiring.
-  bool open_ = false;         ///< "pins: open".
+  BoardPins board_;          ///< The board's table.
+  std::uint64_t wired_ = 0;  ///< The pins of the wiring.
+  bool open_ = false;        ///< "pins: open".
 };
 
 }  // namespace tpp::fw

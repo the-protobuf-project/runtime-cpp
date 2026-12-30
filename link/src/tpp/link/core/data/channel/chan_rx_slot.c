@@ -64,8 +64,8 @@ int32_t tpp_link_chrx_free(tpp_link *l, uint32_t slot) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     s = tpp_link_rxs(l, slot);
-    if (s->state == TPP_LINK_RS_FILLING && (s->channel_space >> 1) != 0u && s->kind == (uint8_t)TPP_LINK_KIND_REQUEST &&
-        s->aux < l->kept.max_calls && tpp_link_in_c(l, s->aux)->state == TPP_LINK_CI_RESERVED) {
+    if (s->state == TPP_LINK_RS_FILLING && (s->channel_space >> 1) != 0u && s->kind == (uint8_t)TPP_LINK_KIND_REQUEST && s->aux < l->kept.max_calls &&
+        tpp_link_in_c(l, s->aux)->state == TPP_LINK_CI_RESERVED) {
         (void)tpp_link_callee_release(l, s->aux); /* the REQUEST was never delivered: its entry goes back */
     }
     memset(s, 0, sizeof *s);

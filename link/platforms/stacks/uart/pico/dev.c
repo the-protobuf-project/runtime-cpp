@@ -8,8 +8,8 @@
 #include "hardware/uart.h"
 #include "link/platforms/stacks/uart/pico/state.h"
 
-static tpp_pico_dev g_dev0; ///< The device of UART 0 (one per UART of the RP2350; the rings are in .bss).
-static tpp_pico_dev g_dev1; ///< The device of UART 1.
+static tpp_pico_dev g_dev0;  ///< The device of UART 0 (one per UART of the RP2350; the rings are in .bss).
+static tpp_pico_dev g_dev1;  ///< The device of UART 1.
 
 tpp_pico_dev *tpp_pico_dev_of(int index) {
     return index == 0 ? &g_dev0 : (index == 1 ? &g_dev1 : NULL);
@@ -55,7 +55,8 @@ static void on_irq(tpp_pico_dev *d, int index) {
     const uint32_t tail = atomic_load_explicit(&d->rx_tail, memory_order_acquire);
     int got = 0;
     while (uart_is_readable(u)) {
-        const uint8_t byte = (uint8_t)uart_get_hw(u)->dr; /* the error bits above bit 7 are not looked at: a line error is a bad frame, which Link's CRC finds */
+        const uint8_t byte =
+            (uint8_t)uart_get_hw(u)->dr; /* the error bits above bit 7 are not looked at: a line error is a bad frame, which Link's CRC finds */
         if (head - tail < TPP_PICO_UART_RX_BYTES) {
             d->rx[head & (TPP_PICO_UART_RX_BYTES - 1u)] = byte;
             head++;

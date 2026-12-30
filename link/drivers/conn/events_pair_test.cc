@@ -18,19 +18,26 @@ struct Note {
 }  // namespace tpp_events
 
 /// The codec of Note: four bytes, little endian.
-template <>
-struct tpp::link::CodecFor<tpp_events::Note> {
+template <> struct tpp::link::CodecFor<tpp_events::Note> {
   /// Writes the four bytes; BufferTooSmall when out is shorter.
   static Result<std::size_t> encode(const tpp_events::Note& v, std::span<std::byte> out) {
-    if (out.size() < 4) return Status::BufferTooSmall;
-    for (std::uint32_t i = 0; i < 4; ++i) out[i] = static_cast<std::byte>(v.value >> (8 * i));
+    if (out.size() < 4) {
+      return Status::BufferTooSmall;
+    }
+    for (std::uint32_t i = 0; i < 4; ++i) {
+      out[i] = static_cast<std::byte>(v.value >> (8 * i));
+    }
     return std::size_t{4};
   }
   /// Reads the four bytes; InvalidArgument for another size.
   static Result<tpp_events::Note> decode(std::span<const std::byte> in) {
     tpp_events::Note v;
-    if (in.size() != 4) return Status::InvalidArgument;
-    for (std::uint32_t i = 0; i < 4; ++i) v.value |= static_cast<std::uint32_t>(in[i]) << (8 * i);
+    if (in.size() != 4) {
+      return Status::InvalidArgument;
+    }
+    for (std::uint32_t i = 0; i < 4; ++i) {
+      v.value |= static_cast<std::uint32_t>(in[i]) << (8 * i);
+    }
     return v;
   }
 };
@@ -80,9 +87,9 @@ struct Pair {
   tpp::link::Status Publish(std::uint32_t n) {
     return a.conn->publish(kNote, Note{n}, now, [this](Rpc r) { seen.results.push_back(r); });
   }
-  Seen seen;           ///< What happened.
-  Device a{0, &kBoth};    ///< The end that publishes.
-  Device b{1, &kBoth};    ///< The end that receives.
+  Seen seen;                 ///< What happened.
+  Device a{0, &kBoth};       ///< The end that publishes.
+  Device b{1, &kBoth};       ///< The end that receives.
   std::uint64_t now = 1000;  ///< The clock in milliseconds.
 };
 

@@ -90,7 +90,9 @@ TEST(StreamEdges, TheRightToAnswerKeepsItsCallAndFailsWithAStatus) {
   ASSERT_TRUE(p.Open());
   std::uint32_t seen = 0;
   ASSERT_TRUE(p.a.serve(kCount, [&seen](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step != Step::Start) return Status::Ok;
+    if (in.step != Step::Start) {
+      return Status::Ok;
+    }
     seen = out.call_id();
     return out.fail(Rpc::FailedPrecondition);
   }));

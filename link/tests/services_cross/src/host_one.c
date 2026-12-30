@@ -30,7 +30,7 @@ static void on_uptime(void *user, int32_t status, const acme_thermo_v1_ReportUpt
     (void)user;
     (void)now_ms;
     g_status = status;
-    g_uptime_ms[g_turn] = rep != NULL ? millis(&rep->uptime) : 0u;   /* rep is NULL unless status is 0 */
+    g_uptime_ms[g_turn] = rep != NULL ? millis(&rep->uptime) : 0u; /* rep is NULL unless status is 0 */
     g_done = 1;
 }
 
@@ -52,17 +52,23 @@ static int step_uptime(uint64_t now) {
     int32_t rc;
     if (!g_issued) {
         rc = device_link_report_uptime(&g_device, &req, on_uptime, NULL, 0u, NULL, now);
-        if (rc != TPP_LINK_OK && rc != TPP_LINK_E_WOULD_BLOCK) host_run_mismatch("acme.thermo.v1.Device.ReportUptime: refused here with %" PRId32, rc);
+        if (rc != TPP_LINK_OK && rc != TPP_LINK_E_WOULD_BLOCK) {
+            host_run_mismatch("acme.thermo.v1.Device.ReportUptime: refused here with %" PRId32, rc);
+        }
         g_issued = rc == TPP_LINK_OK;
         return 0;
     }
-    if (!g_done) return 0;
+    if (!g_done) {
+        return 0;
+    }
     g_issued = g_done = 0;
     if (g_status != 0) {
         host_run_mismatch("acme.thermo.v1.Device.ReportUptime: status %" PRId32, g_status);
         return 0;
     }
-    if (++g_turn < 2) return 0;
+    if (++g_turn < 2) {
+        return 0;
+    }
     if (g_uptime_ms[1] < g_uptime_ms[0]) {
         host_run_mismatch("acme.thermo.v1.Device.ReportUptime: %" PRIu64 " ms, then %" PRIu64 " ms", g_uptime_ms[0], g_uptime_ms[1]);
         return 0;
@@ -72,7 +78,9 @@ static int step_uptime(uint64_t now) {
 }
 
 /** One step of the host's script: the thermometer's calls, then ReportUptime. */
-static int script(uint64_t now) { return thermo_host_step(&g_thermo, now) && step_uptime(now); }
+static int script(uint64_t now) {
+    return thermo_host_step(&g_thermo, now) && step_uptime(now);
+}
 
 /// The host of the case with two services in one package; its exit code is that of host_run.
 int main(int argc, char **argv) {

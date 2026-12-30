@@ -30,7 +30,7 @@ TEST(SafeMode, StillAnswersOverLinkAndRefusesTheCommandsOfTheApplication) {
   auto r = EnterSafe();
   ASSERT_EQ(r->runner.life(), Life::Safe);
   ASSERT_TRUE(r->RunUntil([&r] { return r->host.opened; }));  // the session opens: the device answers
-  EXPECT_EQ(r->runner.life(), Life::Safe);                     // and stays in Safe
+  EXPECT_EQ(r->runner.life(), Life::Safe);                    // and stays in Safe
   ASSERT_TRUE(r->host.switch_lamp(true, r->now).ok());
   ASSERT_TRUE(r->RunAnswer());
   EXPECT_EQ(r->host.answer.status, Rpc::Unimplemented);  // the answer comes, the application is not asked

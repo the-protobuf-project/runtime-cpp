@@ -69,10 +69,12 @@ TEST(StreamConfig, TheFunctionsOnALinkWithNoCall) {
   EXPECT_EQ(tpp_link_end(link.get(), 1, 0), none);
   EXPECT_EQ(tpp_link_consume(link.get(), TPP_LINK_SIDE_CALLER, 1, 1, 0), none);
   EXPECT_EQ(tpp_link_consume(link.get(), TPP_LINK_SIDE_CALLEE, 1, 1, 0), none);
-  if (!tpp_test::kStreamingBuilt) return;
+  if (!tpp_test::kStreamingBuilt) {
+    return;
+  }
   EXPECT_EQ(tpp_link_consume(link.get(), TPP_LINK_SIDE_CALLER, 1, 0, 0), TPP_LINK_E_INVALID_ARGUMENT);  // n 0 first
   EXPECT_EQ(tpp_link_consume(link.get(), 2, 1, 1, 0), TPP_LINK_E_INVALID_ARGUMENT);                     // no such side
-  EXPECT_EQ(tpp_link_send_item(link.get(), 1, nullptr, 1, 0), TPP_LINK_E_INVALID_ARGUMENT);              // a length without bytes
+  EXPECT_EQ(tpp_link_send_item(link.get(), 1, nullptr, 1, 0), TPP_LINK_E_INVALID_ARGUMENT);             // a length without bytes
 }
 
 }  // namespace

@@ -57,7 +57,9 @@ class Traffic {
   /// Offers what is due; returns the number of items accepted now. Calls are skipped (and counted) when the core says UNSUPPORTED.
   std::uint32_t Pump(Node* nodes[2], Ledger& ledger, std::uint64_t now) {
     std::uint32_t sent = 0;
-    for (; next_ < items_.size() && items_[next_].t <= now; ++next_) q_[items_[next_].node][items_[next_].chan - 1U].push_back(items_[next_]);
+    for (; next_ < items_.size() && items_[next_].t <= now; ++next_) {
+      q_[items_[next_].node][items_[next_].chan - 1U].push_back(items_[next_]);
+    }
     for (std::uint32_t n = 0; n < 2U; ++n) {
       for (std::uint32_t c = 0; c < kChannels; ++c) {
         std::deque<Item>& q = q_[n][c];
@@ -65,10 +67,16 @@ class Traffic {
           const Item& it = q.front();
           const std::int32_t rc = nodes[n]->Send(it.chan, it.kind, it.len, now);
           last_rc_[n][c] = rc;
-          if (rc == TPP_LINK_E_WOULD_BLOCK || rc == TPP_LINK_E_NOT_OPEN) break;
-          if (rc == TPP_LINK_OK) ++sent;
-          else if (rc == TPP_LINK_E_UNSUPPORTED && it.kind == Kind::kCall) ++skipped_calls;
-          else ledger.Fail("send refused with %d: node %u, channel %u, kind %d, %u bytes", rc, it.node, it.chan, static_cast<int>(it.kind), it.len);
+          if (rc == TPP_LINK_E_WOULD_BLOCK || rc == TPP_LINK_E_NOT_OPEN) {
+            break;
+          }
+          if (rc == TPP_LINK_OK) {
+            ++sent;
+          } else if (rc == TPP_LINK_E_UNSUPPORTED && it.kind == Kind::kCall) {
+            ++skipped_calls;
+          } else {
+            ledger.Fail("send refused with %d: node %u, channel %u, kind %d, %u bytes", rc, it.node, it.chan, static_cast<int>(it.kind), it.len);
+          }
           q.pop_front();
         }
       }
@@ -76,13 +84,19 @@ class Traffic {
     return sent;
   }
   /// Time of the next item not released yet, or UINT64_MAX.
-  std::uint64_t NextTime() const { return next_ < items_.size() ? items_[next_].t : UINT64_MAX; }
+  std::uint64_t NextTime() const {
+    return next_ < items_.size() ? items_[next_].t : UINT64_MAX;
+  }
   /// True when every item was released and accepted (or skipped).
   bool Done() const {
-    if (next_ < items_.size()) return false;
+    if (next_ < items_.size()) {
+      return false;
+    }
     for (const auto& row : q_) {
       for (const auto& q : row) {
-        if (!q.empty()) return false;
+        if (!q.empty()) {
+          return false;
+        }
       }
     }
     return true;
@@ -92,13 +106,18 @@ class Traffic {
     std::string s;
     for (std::uint32_t n = 0; n < 2U; ++n) {
       for (std::uint32_t c = 0; c < kChannels; ++c) {
-        if (!q_[n][c].empty()) s += (n == 0U ? " A" : " B") + std::string(" ch") + std::to_string(c + 1U) + ": " + std::to_string(q_[n][c].size()) + " waiting, last send result " + std::to_string(last_rc_[n][c]) + ";";
+        if (!q_[n][c].empty()) {
+          s += (n == 0U ? " A" : " B") + std::string(" ch") + std::to_string(c + 1U) + ": " + std::to_string(q_[n][c].size()) + " waiting, last send result " +
+               std::to_string(last_rc_[n][c]) + ";";
+        }
       }
     }
     return s;
   }
   /// Time of the last item.
-  std::uint64_t EndTime() const { return items_.empty() ? 0U : items_.back().t; }
+  std::uint64_t EndTime() const {
+    return items_.empty() ? 0U : items_.back().t;
+  }
   /// Calls dropped because the core answered UNSUPPORTED.
   std::uint32_t skipped_calls = 0;
 

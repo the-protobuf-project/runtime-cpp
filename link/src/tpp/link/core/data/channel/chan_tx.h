@@ -20,31 +20,31 @@ extern "C" {
 
 /** A message to be sent. payload is copied into a transmit slot (channel 0: its own 64-byte slot). */
 typedef struct tpp_link_tx_req {
-    const uint8_t *payload;            /**< the payload; copied */
-    void *user;                        /**< kept for on_result */
-    tpp_link_result_fn on_result;      /**< kept; may be NULL */
-    uint32_t payload_len;              /**< bytes at payload */
-    uint16_t id;                       /**< message header field: the method or topic id */
-    uint16_t call_id;                  /**< message header field: the call id */
-    uint8_t channel;                   /**< the channel */
-    uint8_t kind;                      /**< TPP_LINK_KIND_* or TPP_LINK_OP_* */
-    uint8_t ackreq;                    /**< 1 for an acknowledged message, else 0 */
-    uint8_t status;                    /**< REPLY status */
-    uint8_t call_index;                /**< index of the issued call this REQUEST belongs to */
+    const uint8_t *payload;       /**< the payload; copied */
+    void *user;                   /**< kept for on_result */
+    tpp_link_result_fn on_result; /**< kept; may be NULL */
+    uint32_t payload_len;         /**< bytes at payload */
+    uint16_t id;                  /**< message header field: the method or topic id */
+    uint16_t call_id;             /**< message header field: the call id */
+    uint8_t channel;              /**< the channel */
+    uint8_t kind;                 /**< TPP_LINK_KIND_* or TPP_LINK_OP_* */
+    uint8_t ackreq;               /**< 1 for an acknowledged message, else 0 */
+    uint8_t status;               /**< REPLY status */
+    uint8_t call_index;           /**< index of the issued call this REQUEST belongs to */
 } tpp_link_tx_req;
 
 /** The end of one own message: its final ACK status and what was kept with it, to be reported by the pipeline. */
 typedef struct tpp_link_tx_done {
-    void *user;                        /**< from the request */
-    tpp_link_result_fn on_result;      /**< from the request */
-    uint16_t id;                       /**< from the request */
-    uint16_t call_id;                  /**< from the request */
-    uint8_t channel;                   /**< from the request */
-    uint8_t kind;                      /**< from the request */
-    uint8_t ackreq;                    /**< from the request */
-    uint8_t status;                    /**< final ACK status 0..15 */
-    uint8_t call_index;                /**< from the request */
-    uint8_t cancel;                    /**< 1 when the message was a CANCEL built from a call entry */
+    void *user;                   /**< from the request */
+    tpp_link_result_fn on_result; /**< from the request */
+    uint16_t id;                  /**< from the request */
+    uint16_t call_id;             /**< from the request */
+    uint8_t channel;              /**< from the request */
+    uint8_t kind;                 /**< from the request */
+    uint8_t ackreq;               /**< from the request */
+    uint8_t status;               /**< final ACK status 0..15 */
+    uint8_t call_index;           /**< from the request */
+    uint8_t cancel;               /**< 1 when the message was a CANCEL built from a call entry */
 } tpp_link_tx_done;
 
 /**
@@ -79,7 +79,11 @@ int32_t tpp_link_chtx_drop_entry(tpp_link *l, uint32_t channel);
 #else
 
 /** Built out: no message of streaming is held. @param l the link @param channel the channel @return NOT_FOUND */
-static inline int32_t tpp_link_chtx_drop_entry(tpp_link *l, uint32_t channel) { (void)l; (void)channel; return TPP_LINK_E_NOT_FOUND; }
+static inline int32_t tpp_link_chtx_drop_entry(tpp_link *l, uint32_t channel) {
+    (void)l;
+    (void)channel;
+    return TPP_LINK_E_NOT_FOUND;
+}
 
 #endif
 

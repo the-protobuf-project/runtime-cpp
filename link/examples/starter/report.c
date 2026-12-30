@@ -28,30 +28,35 @@ void report_note(void *user, const device_note *n) {
     static const char service[] = "acme.thermo.v1.Thermometer";
     (void)user;
     switch (n->kind) {
-    case DEVICE_NOTE_PUBLISHED:   /* the first five readings and then every tenth: the transcript stays short at 100 ms */
-        if (n->a >= 5 && n->a % 10 != 0) break;
-        printf("device: %s.PublishReading: reading %" PRId64 " is %" PRId64 " centi-celsius\n", service, n->a, n->b);
-        break;
-    case DEVICE_NOTE_CONFIGURED:
-        printf("device: interval %" PRId64 " ms\n", n->b);
-        break;
-    case DEVICE_NOTE_CONFIGURE_REFUSED:
-        printf("device: refused ConfigureReporting\n");
-        break;
-    case DEVICE_NOTE_REPLAY_STARTED:
-        printf("device: %s.ReplayReadings served: %" PRId64 " asked, %" PRId64 " in the ring\n", service, n->a, n->b);
-        break;
-    case DEVICE_NOTE_REPLAY_REFUSED:
-        printf("device: refused ReplayReadings\n");
-        break;
-    case DEVICE_NOTE_REPLAY_FINISHED:
-        printf("device: %s.ReplayReadings finished: %" PRId64 " readings sent\n", service, n->a);
-        break;
-    case DEVICE_NOTE_REPLAY_ENDED:
-        printf("device: %s.ReplayReadings ended: status %" PRId64 " (%s)\n", service, n->a,
-               n->a == TPP_LINK_STATUS_CANCELLED ? "cancelled" : n->a == TPP_LINK_STATUS_DEADLINE_EXCEEDED ? "deadline exceeded" : n->a == TPP_LINK_STATUS_UNAVAILABLE ? "session lost" : "other");
-        break;
-    default:
-        break;
+        case DEVICE_NOTE_PUBLISHED: /* the first five readings and then every tenth: the transcript stays short at 100 ms */
+            if (n->a >= 5 && n->a % 10 != 0) {
+                break;
+            }
+            printf("device: %s.PublishReading: reading %" PRId64 " is %" PRId64 " centi-celsius\n", service, n->a, n->b);
+            break;
+        case DEVICE_NOTE_CONFIGURED:
+            printf("device: interval %" PRId64 " ms\n", n->b);
+            break;
+        case DEVICE_NOTE_CONFIGURE_REFUSED:
+            printf("device: refused ConfigureReporting\n");
+            break;
+        case DEVICE_NOTE_REPLAY_STARTED:
+            printf("device: %s.ReplayReadings served: %" PRId64 " asked, %" PRId64 " in the ring\n", service, n->a, n->b);
+            break;
+        case DEVICE_NOTE_REPLAY_REFUSED:
+            printf("device: refused ReplayReadings\n");
+            break;
+        case DEVICE_NOTE_REPLAY_FINISHED:
+            printf("device: %s.ReplayReadings finished: %" PRId64 " readings sent\n", service, n->a);
+            break;
+        case DEVICE_NOTE_REPLAY_ENDED:
+            printf("device: %s.ReplayReadings ended: status %" PRId64 " (%s)\n", service, n->a,
+                   n->a == TPP_LINK_STATUS_CANCELLED           ? "cancelled"
+                   : n->a == TPP_LINK_STATUS_DEADLINE_EXCEEDED ? "deadline exceeded"
+                   : n->a == TPP_LINK_STATUS_UNAVAILABLE       ? "session lost"
+                                                               : "other");
+            break;
+        default:
+            break;
     }
 }

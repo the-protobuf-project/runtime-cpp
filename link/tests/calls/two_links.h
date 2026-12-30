@@ -39,15 +39,21 @@ class Side {
     rc_ = tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_);
   }
   /// Releases the link.
-  ~Side() { (void)tpp_link_deinit(link_); }
+  ~Side() {
+    (void)tpp_link_deinit(link_);
+  }
   /// Not copyable.
   Side(const Side&) = delete;
   /// Not assignable.
   Side& operator=(const Side&) = delete;
   /// The link.
-  tpp_link* l() { return link_; }
+  tpp_link* l() {
+    return link_;
+  }
   /// True when the link was initialised.
-  bool ok() const { return rc_ == TPP_LINK_OK; }
+  bool ok() const {
+    return rc_ == TPP_LINK_OK;
+  }
   /// Calls method id on channel (deadline_ms, payload of one byte); the result goes to results. Returns the code of tpp_link_call; *call_id is the call.
   std::int32_t Call(std::uint32_t channel, std::uint32_t id, std::uint32_t deadline_ms, std::uint64_t at, std::uint32_t* call_id) {
     static const std::uint8_t kPayload[1] = {0x08};
@@ -64,12 +70,18 @@ class Side {
     return tpp_link_call(link_, &a, call_id, at);
   }
   /// The letter of this side in the trace.
-  char name() const { return name_; }
+  char name() const {
+    return name_;
+  }
   /// The status of every call this side issued that ended, in the order they ended.
   std::vector<std::uint32_t> results;
   /// What the handler does with a request: replies inside on_request and returns OK whatever the reply returned (kGiveUp), replies inside and returns
   /// BUSY when the reply was refused so that the caller sends again (kBusy, what Reply::ok's documentation advises), or keeps the call in held (kDefer).
-  enum class Mode : std::uint8_t { kGiveUp, kBusy, kDefer };
+  enum class Mode : std::uint8_t {
+    kGiveUp,
+    kBusy,
+    kDefer
+  };
   /// The handler's mode (default kGiveUp).
   Mode mode = Mode::kGiveUp;
   /// Replies to the call id with one byte at time at; the code of tpp_link_reply (what a deferred reply does).
@@ -90,7 +102,9 @@ class Side {
 
  private:
   /// Logs the end of a call.
-  static void OnResult(void* u, const tpp_link_result* r) { static_cast<Side*>(u)->results.push_back(r->status); }
+  static void OnResult(void* u, const tpp_link_result* r) {
+    static_cast<Side*>(u)->results.push_back(r->status);
+  }
   /// Records the request; replies at once with one byte, or keeps the call (see mode).
   static std::int32_t OnRequest(void* u, const tpp_link_request* r) {
     Side* s = static_cast<Side*>(u);
@@ -104,11 +118,11 @@ class Side {
     s->reply_codes.push_back(rc);
     return rc != TPP_LINK_OK && s->mode == Mode::kBusy ? TPP_LINK_E_BUSY : TPP_LINK_OK;
   }
-  char name_;                         ///< The letter in the trace.
-  tpp_link_config cfg_ = {};          ///< The configuration.
-  std::vector<std::uint64_t> mem_;    ///< The caller memory of the link.
-  tpp_link* link_ = nullptr;          ///< The link.
-  std::int32_t rc_ = 0;               ///< The result of tpp_link_init.
+  char name_;                       ///< The letter in the trace.
+  tpp_link_config cfg_ = {};        ///< The configuration.
+  std::vector<std::uint64_t> mem_;  ///< The caller memory of the link.
+  tpp_link* link_ = nullptr;        ///< The link.
+  std::int32_t rc_ = 0;             ///< The result of tpp_link_init.
 };
 
 /// The two sides, joined by a wire that moves each unit at once and records it as "A> hex" or "B> hex".
@@ -156,10 +170,14 @@ class TwoLinks {
     for (;;) {
       std::uint8_t out[600];
       std::uint32_t n = 0;
-      if (tpp_link_poll_send(src.l(), out, sizeof out, &n, now) != TPP_LINK_OK || n == 0) return any;
+      if (tpp_link_poll_send(src.l(), out, sizeof out, &n, now) != TPP_LINK_OK || n == 0) {
+        return any;
+      }
       std::string s(1, src.name());
       s += "> ";
-      for (std::uint32_t i = 0; i < n; ++i) s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
+      for (std::uint32_t i = 0; i < n; ++i) {
+        s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
+      }
       trace.push_back(s);
       (void)tpp_link_receive(dst.l(), out, n, now);
       any = true;

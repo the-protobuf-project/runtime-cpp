@@ -27,15 +27,15 @@ void tpp_nimble_on_sync(void) {
 /** The task that runs NimBLE's host until nimble_port_stop. @param param unused */
 static void host_task(void *param) {
     (void)param;
-    nimble_port_run();  /* returns when nimble_port_stop is called */
+    nimble_port_run(); /* returns when nimble_port_stop is called */
     nimble_port_freertos_deinit();
 }
 
 void tpp_nimble_teardown(tpp_nimble_state *s) {
-    tpp_nimble_flags(s, 0u, TPP_NIMBLE_F_RUN);   /* no advertising again from here on */
+    tpp_nimble_flags(s, 0u, TPP_NIMBLE_F_RUN); /* no advertising again from here on */
     if (tpp_nimble_has(s, TPP_NIMBLE_F_TASK)) {
         (void)ble_gap_adv_stop();
-        (void)nimble_port_stop();                /* ends the connection (DISCONNECTED is posted) and the host task */
+        (void)nimble_port_stop(); /* ends the connection (DISCONNECTED is posted) and the host task */
     }
     tpp_nimble_unlisten(s);
     if (tpp_nimble_has(s, TPP_NIMBLE_F_INIT)) {
@@ -46,7 +46,7 @@ void tpp_nimble_teardown(tpp_nimble_state *s) {
     tpp_bt_sink *sink = s->sink;
     memset(s, 0, sizeof *s);
     s->error = error;
-    s->sink = sink;  /* unbind (tpp_bt_port_bind with NULL) comes next and clears it */
+    s->sink = sink; /* unbind (tpp_bt_port_bind with NULL) comes next and clears it */
     (void)tpp_nimble_adopt(NULL);
 }
 
@@ -65,7 +65,7 @@ static int prepare(tpp_nimble_state *s) {
         rc = ble_att_set_preferred_mtu(tpp_bt_preferred_mtu(unit));
     }
     if (rc == 0) {
-        char name[TPP_BT_NAME_MAX + 1u];   /* the name that a central reads from the GAP service (the scan response carries it too) */
+        char name[TPP_BT_NAME_MAX + 1u]; /* the name that a central reads from the GAP service (the scan response carries it too) */
         memcpy(name, s->name, s->name_len);
         name[s->name_len] = '\0';
         rc = ble_svc_gap_device_name_set(name);
@@ -124,7 +124,7 @@ int32_t tpp_bt_port_start(tpp_bt_port *port, const char *name) {
 
 void tpp_bt_port_stop(tpp_bt_port *port) {
     tpp_nimble_state *s = port == NULL ? NULL : (tpp_nimble_state *)(void *)port->bytes;
-    if (s != NULL && s == tpp_nimble_current()) {   /* also a port that never started: it gives the singleton back */
+    if (s != NULL && s == tpp_nimble_current()) { /* also a port that never started: it gives the singleton back */
         tpp_nimble_teardown(s);
     }
 }

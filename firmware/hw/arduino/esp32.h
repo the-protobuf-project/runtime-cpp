@@ -16,10 +16,10 @@ extern "C" {
 
 /** What the core says that a pad is used for now (its peripheral manager). */
 typedef enum tpp_hw_arduino_use {
-  TPP_HW_ARDUINO_OTHER, /**< Nothing, or something that this library does not ask about. */
-  TPP_HW_ARDUINO_GPIO,  /**< A plain pin: pinMode took it. */
-  TPP_HW_ARDUINO_PWM,   /**< A PWM output: ledcAttach took it. */
-  TPP_HW_ARDUINO_ADC    /**< An ADC input: analogReadMilliVolts took it. */
+    TPP_HW_ARDUINO_OTHER, /**< Nothing, or something that this library does not ask about. */
+    TPP_HW_ARDUINO_GPIO,  /**< A plain pin: pinMode took it. */
+    TPP_HW_ARDUINO_PWM,   /**< A PWM output: ledcAttach took it. */
+    TPP_HW_ARDUINO_ADC    /**< An ADC input: analogReadMilliVolts took it. */
 } tpp_hw_arduino_use;
 
 /** What pin, a valid one, is used for now. The Arduino calls that set a pin up answer nothing, so this says whether they worked. Any task or interrupt. @param pin the pin @return what it is used for */

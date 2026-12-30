@@ -12,7 +12,9 @@
 
 /** Aborts the OTA write that is open, if any. @param e the adaptor */
 static void drop(tpp_updates_esp *e) {
-    if (e->open) (void)esp_ota_abort(e->handle);
+    if (e->open) {
+        (void)esp_ota_abort(e->handle);
+    }
     e->open = 0u;
 }
 
@@ -29,10 +31,15 @@ static int32_t s_info(void *u, tpp_updates_slot_info *o) {
 static int32_t s_begin(void *u, uint32_t size, uint32_t resume_at) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     esp_err_t err;
-    if (size > e->target->size || resume_at > size) return TPP_UPDATES_E_INVALID_ARGUMENT;
+    if (size > e->target->size || resume_at > size) {
+        return TPP_UPDATES_E_INVALID_ARGUMENT;
+    }
     drop(e);
-    err = resume_at == 0u ? esp_ota_begin(e->target, OTA_WITH_SEQUENTIAL_WRITES, &e->handle) : esp_ota_resume(e->target, OTA_WITH_SEQUENTIAL_WRITES, resume_at, &e->handle);
-    if (err != ESP_OK) return tpp_updates_esp_map(err);
+    err = resume_at == 0u ? esp_ota_begin(e->target, OTA_WITH_SEQUENTIAL_WRITES, &e->handle)
+                          : esp_ota_resume(e->target, OTA_WITH_SEQUENTIAL_WRITES, resume_at, &e->handle);
+    if (err != ESP_OK) {
+        return tpp_updates_esp_map(err);
+    }
     e->open = 1u, e->written = resume_at;
     return TPP_UPDATES_OK;
 }
@@ -41,9 +48,13 @@ static int32_t s_begin(void *u, uint32_t size, uint32_t resume_at) {
 static int32_t s_write(void *u, uint32_t offset, const uint8_t *data, uint32_t len) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     esp_err_t err;
-    if (!e->open || offset != e->written) return TPP_UPDATES_E_INVALID_ARGUMENT;
+    if (!e->open || offset != e->written) {
+        return TPP_UPDATES_E_INVALID_ARGUMENT;
+    }
     err = esp_ota_write(e->handle, data, len); /* the first write checks the image magic byte: ESP_ERR_OTA_VALIDATE_FAILED */
-    if (err != ESP_OK) return tpp_updates_esp_map(err);
+    if (err != ESP_OK) {
+        return tpp_updates_esp_map(err);
+    }
     e->written += len;
     return TPP_UPDATES_OK;
 }
@@ -60,7 +71,9 @@ static int32_t s_tag(void *u, uint32_t *tag) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     uint8_t sha[32];
     *tag = 0u;
-    if (esp_partition_get_sha256(e->target, sha) != ESP_OK) return TPP_UPDATES_OK; /* none: the core falls back to the version */
+    if (esp_partition_get_sha256(e->target, sha) != ESP_OK) {
+        return TPP_UPDATES_OK; /* none: the core falls back to the version */
+    }
     *tag = (uint32_t)sha[0] | (uint32_t)sha[1] << 8 | (uint32_t)sha[2] << 16 | (uint32_t)sha[3] << 24;
     return TPP_UPDATES_OK;
 }
@@ -75,9 +88,11 @@ static int32_t s_read(void *u, uint32_t offset, uint8_t *out, uint32_t len) {
 static int32_t s_finish(void *u) {
     tpp_updates_esp *e = (tpp_updates_esp *)u;
     esp_err_t err;
-    if (!e->open) return TPP_UPDATES_E_BAD_STATE;
+    if (!e->open) {
+        return TPP_UPDATES_E_BAD_STATE;
+    }
     err = esp_ota_end(e->handle); /* writes the held bytes and checks the image (esp_image_verify, the signature when secure boot is on) */
-    e->open = 0u; /* esp_ota_end frees the handle also when it fails */
+    e->open = 0u;                 /* esp_ota_end frees the handle also when it fails */
     return tpp_updates_esp_map(err);
 }
 

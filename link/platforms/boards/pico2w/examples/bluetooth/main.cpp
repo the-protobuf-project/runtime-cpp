@@ -31,7 +31,9 @@ void LinkTask(void*) {
     vTaskDelete(nullptr);
   }
   thermometer::Device device(made.value());
-  if (device.Start()) device.Run();  // pump, then wait until the time that pump gave back; for ever
+  if (device.Start()) {
+    device.Run();  // pump, then wait until the time that pump gave back; for ever
+  }
   vTaskDelete(nullptr);
 }
 
@@ -41,6 +43,5 @@ void LinkTask(void*) {
 int main() {
   xTaskCreateStatic(LinkTask, "link-bt", kStackWords, nullptr, 2, g_stack, &g_task);
   vTaskStartScheduler();
-  for (;;) {
-  }
+  for (;;) {}
 }

@@ -110,7 +110,9 @@ TEST(Publish, NoCodecRejectsOnlyAMessageWithPayload) {
   EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN)) << "the session still opens";
   EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_E_NO_CODEC);
   EXPECT_EQ(r.Publish(1, 32, Bytes{}, true), TPP_LINK_OK) << "an empty payload is exempt";
-  EXPECT_EQ(r.Tx(), "121000" "20");
+  EXPECT_EQ(r.Tx(),
+            "121000"
+            "20");
 }
 
 TEST(Publish, TheOrderOfTheLocalResults) {
@@ -118,10 +120,10 @@ TEST(Publish, TheOrderOfTheLocalResults) {
   o.codecs = {TPP_LINK_CODEC_FLATBUFFERS};
   MsgRig r(o);
   r.Open();
-  ASSERT_EQ(r.Publish(1, 32, Bytes{}, true), TPP_LINK_OK);  // the channel now has a message in flight
+  ASSERT_EQ(r.Publish(1, 32, Bytes{}, true), TPP_LINK_OK);                  // the channel now has a message in flight
   EXPECT_EQ(r.Publish(1, 99, Bytes(300, 1), true), TPP_LINK_E_UNKNOWN_ID);  // before TOO_LARGE
-  EXPECT_EQ(r.Publish(1, 32, Bytes(300, 1), true), TPP_LINK_E_TOO_LARGE);  // before NO_CODEC
-  EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_E_NO_CODEC);  // before WOULD_BLOCK
+  EXPECT_EQ(r.Publish(1, 32, Bytes(300, 1), true), TPP_LINK_E_TOO_LARGE);   // before NO_CODEC
+  EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_E_NO_CODEC);         // before WOULD_BLOCK
   EXPECT_EQ(r.Publish(1, 32, Bytes{}, true), TPP_LINK_E_WOULD_BLOCK);
   EXPECT_COUNT(r, would_block, 1U) << "only the last one counts";
 }

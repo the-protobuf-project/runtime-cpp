@@ -134,7 +134,7 @@ TEST_F(Machine, RecordsOfAnOldGenerationAreDropped) {
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   Arrive();
   EXPECT_EQ(r.Events(), "UP:244");
-  fake.Raw(TPP_BT_NOTIFIED, 0, TPP_LINK_E_IO);       // a late report of a connection that is over
+  fake.Raw(TPP_BT_NOTIFIED, 0, TPP_LINK_E_IO);  // a late report of a connection that is over
   fake.Raw(TPP_BT_WRITE, 0, 0, Unit(10));
   fake.Raw(TPP_BT_SUBSCRIBED, 99, 0);
   fake.Raw(TPP_BT_MTU, 5, 23);

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/arduino/tests/analog_test.cpp tpp_hw_adc_* and tpp_hw_pwm_* of hw/arduino over the fake core: the first duty of a PWM, the pins that share a timer, and the 0 of a failed reading. @ingroup fw_hw */
+/** @file firmware/hw/arduino/tests/analog_test.cpp tpp_hw_adc_* and tpp_hw_pwm_* of hw/arduino over the fake core: the first duty of a PWM, the pins that share a timer, and the 0 of a failed reading. The tests of the ADC are in adc_test.cpp. @ingroup fw_hw */
 #include <cstdint>
 #include <vector>
 
@@ -28,7 +28,9 @@ void safe(std::uint32_t pin, int level) {
 
 TEST(ArduinoPwm, ShowsTheSafeLevelAndThenTheFirstDuty) {
   fake::reset();
-  for (int c = 0; c < 8; ++c) chip.live[c] = 77;  // what other pins left in the channels
+  for (int c = 0; c < 8; ++c) {
+    chip.live[c] = 77;  // what other pins left in the channels
+  }
   safe(1, 1);
   ASSERT_EQ(tpp_hw_pwm_setup(1, 1000, 500), TPP_LINK_OK);
   EXPECT_TRUE(chip.pads[1].shown == Levels({1, kPwm + 4096}));
@@ -63,13 +65,17 @@ TEST(ArduinoPwm, FourPinsAndTheirLimits) {
   EXPECT_EQ(tpp_hw_pwm_setup(14, 50, 0), TPP_LINK_E_BUSY);
   EXPECT_EQ(fake::shows(14), fake::kFloating);
   ASSERT_EQ(tpp_hw_pwm_setup(10, 50, 0), TPP_LINK_OK);  // the same pin keeps its place
-  for (const std::uint32_t bad : {9u, 40001u, 0u}) EXPECT_EQ(tpp_hw_pwm_setup(10, bad, 0), TPP_LINK_E_INVALID_ARGUMENT);
+  for (const std::uint32_t bad : {9u, 40001u, 0u}) {
+    EXPECT_EQ(tpp_hw_pwm_setup(10, bad, 0), TPP_LINK_E_INVALID_ARGUMENT);
+  }
   EXPECT_EQ(tpp_hw_pwm_setup(10, 50, 1001), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_hw_pwm_setup(22, 50, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_hw_pwm_write(10, 1001), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_hw_pwm_write(14, 0), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_hw_pwm_stop(49), TPP_LINK_E_INVALID_ARGUMENT);
-  for (std::uint32_t i = 0; i < 4; ++i) ASSERT_EQ(tpp_hw_pwm_stop(10 + i), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 4; ++i) {
+    ASSERT_EQ(tpp_hw_pwm_stop(10 + i), TPP_LINK_OK);
+  }
 }
 
 TEST(ArduinoPwm, AnotherFrequencyLeavesThePinThatSharedTheTimer) {
@@ -98,13 +104,17 @@ TEST(ArduinoPwm, ARefusedFrequencyLeavesTheOldOneAndTheOldDuty) {
   safe(20, 0);
   ASSERT_EQ(tpp_hw_pwm_setup(20, 5000, 500), TPP_LINK_OK);
   ASSERT_EQ(tpp_hw_pwm_write(20, 20), TPP_LINK_OK);  // the timer has not taken it over yet
-  for (std::uint8_t p = 30; p < 33; ++p) ASSERT_TRUE(ledcAttach(p, 100u * p, 8));
+  for (std::uint8_t p = 30; p < 33; ++p) {
+    ASSERT_TRUE(ledcAttach(p, 100u * p, 8));
+  }
   ASSERT_TRUE(ledcAttach(33, 5000, static_cast<std::uint8_t>(chip.pads[20].bits)));  // so the timer is not free without the pin
   chip.pads[20].shown.clear();
   EXPECT_EQ(tpp_hw_pwm_setup(20, 7000, 1000), TPP_LINK_E_BUSY);
   EXPECT_EQ(chip.pads[20].freq, 5000u);
   EXPECT_EQ(fake::shows(20), kPwm + 163);
-  for (const int level : chip.pads[20].shown) EXPECT_TRUE(level == 0 || level == kPwm + 163) << level;
+  for (const int level : chip.pads[20].shown) {
+    EXPECT_TRUE(level == 0 || level == kPwm + 163) << level;
+  }
   chip.hold_fails = true;
   EXPECT_EQ(tpp_hw_pwm_setup(20, 7000, 1000), TPP_LINK_E_IO);
   EXPECT_EQ(ledcRead(20), 163u);
@@ -120,7 +130,9 @@ TEST(ArduinoPwm, ARefusedFrequencyLeavesTheOldOneAndTheOldDuty) {
 
 TEST(ArduinoPwm, TheTimersOfTheSketchAreNotTaken) {
   fake::reset();
-  for (std::uint8_t i = 0; i < 4; ++i) ASSERT_TRUE(ledcAttach(static_cast<std::uint8_t>(30 + i), 100u + i, 8));
+  for (std::uint8_t i = 0; i < 4; ++i) {
+    ASSERT_TRUE(ledcAttach(static_cast<std::uint8_t>(30 + i), 100u + i, 8));
+  }
   safe(17, 1);
   EXPECT_EQ(tpp_hw_pwm_setup(17, 1000, 0), TPP_LINK_E_BUSY);
   EXPECT_TRUE(chip.pads[17].shown == Levels({1}));  // still its safe level
@@ -146,50 +158,6 @@ TEST(ArduinoPwm, AFailureLeavesTheSafeLevelAndNoFrozenPad) {
   chip.hold_fails = false;
   EXPECT_EQ(tpp_hw_pwm_setup(18, 10, 500), TPP_LINK_OK);
   EXPECT_EQ(tpp_hw_pwm_stop(18), TPP_LINK_OK);
-}
-
-TEST(ArduinoAdc, ReadsAndTellsAFailureFromZero) {
-  fake::reset();
-  tpp_idf_entropy_start();
-  EXPECT_EQ(chip.entropy, 1);
-  std::uint32_t mv = 5;
-  chip.millivolts = 1234;
-  EXPECT_EQ(tpp_hw_adc_read_mv(4, &mv), TPP_LINK_OK);
-  EXPECT_EQ(mv, 1234u);
-  chip.millivolts = 0;
-  chip.raw = 3;
-  EXPECT_EQ(tpp_hw_adc_read_mv(4, &mv), TPP_LINK_OK);
-  EXPECT_EQ(mv, 0u);
-  mv = 5;
-  chip.raw = 2000;
-  chip.calibrated = false;  // the core says 0
-  EXPECT_EQ(tpp_hw_adc_read_mv(4, &mv), TPP_LINK_E_IO);
-  chip.calibrated = true;
-  chip.wifi = true;
-  chip.millivolts = 800;
-  EXPECT_EQ(tpp_hw_adc_read_mv(12, &mv), TPP_LINK_E_BUSY);
-  chip.adc_fails = true;
-  EXPECT_EQ(tpp_hw_adc_read_mv(5, &mv), TPP_LINK_E_IO);
-  EXPECT_EQ(mv, 5u);  // not touched by a failure
-  EXPECT_EQ(tpp_hw_adc_read_mv(40, &mv), TPP_LINK_E_UNSUPPORTED);
-  EXPECT_EQ(tpp_hw_adc_read_mv(49, &mv), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_hw_adc_read_mv(4, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(chip.adc_while_entropy, 0);
-  EXPECT_EQ(chip.entropy, 1);  // on again for the nonce
-}
-
-TEST(ArduinoAdc, AZeroIsJudgedAlikeAtEveryResolutionOfTheSketch) {
-  fake::reset();
-  std::uint32_t mv = 5;
-  for (int bits = 1; bits <= 16; ++bits) {
-    analogReadResolution(static_cast<std::uint8_t>(bits));
-    chip.raw = 3;  // the noise of a pin at 0 mV: 48 at 16 bits
-    chip.calibrated = true;
-    EXPECT_EQ(tpp_hw_adc_read_mv(4, &mv), TPP_LINK_OK) << bits;
-    chip.raw = 400;  // about 300 mV, and no calibration data: 25 at 8 bits
-    chip.calibrated = false;
-    EXPECT_EQ(tpp_hw_adc_read_mv(4, &mv), TPP_LINK_E_IO) << bits;
-  }
 }
 
 }  // namespace

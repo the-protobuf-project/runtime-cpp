@@ -12,7 +12,10 @@ namespace fv = fwtest::v1;
 
 namespace {
 /// How a restart happens.
-enum class How : std::uint8_t { PowerLoss, Crash };
+enum class How : std::uint8_t {
+  PowerLoss,
+  Crash
+};
 /// What the first actions of a start must be: the safe setups of both outputs, then nothing of the application before them.
 void ExpectSafeFirst() {
   ASSERT_GE(sim::action_count(), 2u);
@@ -26,19 +29,28 @@ void ExpectSafeFirst() {
 /// Brings a rig to the state, with the led and the relay on where the state lets them be on. False when it could not.
 bool Reach(Rig<>& r, Life state) {
   switch (state) {
-    case Life::Boot: return r.runner.life() == Life::Boot;  // nothing has run
-    case Life::Check: return r.runner.boot(r.now).ok() && r.runner.life() == Life::Check;
+    case Life::Boot:
+      return r.runner.life() == Life::Boot;  // nothing has run
+    case Life::Check:
+      return r.runner.boot(r.now).ok() && r.runner.life() == Life::Check;
     case Life::LinkWait:
-      if (!r.Start(false)) return false;
+      if (!r.Start(false)) {
+        return false;
+      }
       return r.app.parts.led.set(true) == 0 && r.app.parts.relay.set(true) == 0 && r.runner.life() == Life::LinkWait;
     case Life::Running:
-      if (!r.Start() || !r.RunOpen()) return false;
+      if (!r.Start() || !r.RunOpen()) {
+        return false;
+      }
       return r.host.switch_lamp(true, r.now).ok() && r.RunAnswer() && sim::level(fv::kRelayPin) == 1;
     case Life::LinkLost:
-      if (!r.Start() || !r.RunOpen() || !r.host.switch_lamp(true, r.now).ok() || !r.RunAnswer()) return false;
+      if (!r.Start() || !r.RunOpen() || !r.host.switch_lamp(true, r.now).ok() || !r.RunAnswer()) {
+        return false;
+      }
       r.host.Close();
       return r.RunUntil([&r] { return r.runner.life() == Life::LinkLost; }, 60000);
-    default: return false;
+    default:
+      return false;
   }
 }
 /// Restarts the chip as How says.
@@ -100,7 +112,9 @@ TEST(RestartInEachLife, FromSafeAPowerLossIsACleanStartAndNotSafeAgain) {
     sim::warm_restart();
     Rig<> r;
     ASSERT_TRUE(r.Start(false));
-    if (i == 2) EXPECT_EQ(r.runner.life(), Life::Safe);
+    if (i == 2) {
+      EXPECT_EQ(r.runner.life(), Life::Safe);
+    }
   }
   sim::power_loss();
   Rig<> after;
@@ -112,14 +126,19 @@ TEST(RestartInEachLife, FromSafeAPowerLossIsACleanStartAndNotSafeAgain) {
 
 TEST(RestartInEachLife, FromSafeACrashIsSafeAgain) {
   sim::reset();
-  { Rig<> first; ASSERT_TRUE(first.Start(false)); }
+  {
+    Rig<> first;
+    ASSERT_TRUE(first.Start(false));
+  }
   for (int i = 0; i < 4; ++i) {
     sim::crash();
     sim::warm_restart();
     Rig<> r;
     ASSERT_TRUE(r.Start(false));
     ExpectSafeFirst();
-    if (i >= 2) EXPECT_EQ(r.runner.life(), Life::Safe) << i;
+    if (i >= 2) {
+      EXPECT_EQ(r.runner.life(), Life::Safe) << i;
+    }
   }
 }
 

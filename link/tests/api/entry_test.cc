@@ -28,8 +28,8 @@ TEST(Entry, LoopCallsGiveTheDocumentedResults) {
   EXPECT_EQ(tpp_link_get_state(l), kHello);
   EXPECT_EQ(tpp_link_transport_up(l, 2, 10), TPP_LINK_OK);  // from any state but CLOSED: ignored, OK
   EXPECT_EQ(tpp_link_poll_send(l, unit, sizeof unit, &len, 10), TPP_LINK_OK);
-  EXPECT_TRUE(len > 0U && len <= 20U);  // the first HELLO
-  EXPECT_EQ(tpp_link_next_deadline(l), 510U);  // the HELLO repeats 500 ms after it was taken (spec.md 8.2)
+  EXPECT_TRUE(len > 0U && len <= 20U);                 // the first HELLO
+  EXPECT_EQ(tpp_link_next_deadline(l), 510U);          // the HELLO repeats 500 ms after it was taken (spec.md 8.2)
   EXPECT_EQ(tpp_link_close(l, 255, 11), TPP_LINK_OK);  // from HELLO the state is CLOSED at once
   EXPECT_EQ(tpp_link_get_state(l), kClosed);
   EXPECT_EQ(tpp_link_close(l, 0, 12), TPP_LINK_OK);  // vectors.md: close is OK in every state
@@ -104,7 +104,7 @@ TEST(Entry, LoopArgumentsAreChecked) {
   EXPECT_EQ(tpp_link_poll_send(l, nullptr, sizeof unit, &len, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(len, 0U);
   EXPECT_EQ(tpp_link_poll_send(l, unit, 19, &len, 0), TPP_LINK_E_BUFFER_TOO_SMALL);  // the unit is 20 bytes
-  EXPECT_EQ(tpp_link_poll_send(l, unit, 20, &len, 0), TPP_LINK_OK);  // a CLOSED link sends nothing: len is 0
+  EXPECT_EQ(tpp_link_poll_send(l, unit, 20, &len, 0), TPP_LINK_OK);                  // a CLOSED link sends nothing: len is 0
 }
 
 TEST(Entry, PublishArgumentsAreChecked) {

@@ -11,7 +11,9 @@ namespace {
 unsigned char* Place() {
   void* block = nullptr;
   std::uint32_t size = 0;
-  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kCountsOffset + sizeof(RetainedCounts)) return nullptr;
+  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kCountsOffset + sizeof(RetainedCounts)) {
+    return nullptr;
+  }
   return static_cast<unsigned char*>(block) + kCountsOffset;
 }
 /// FNV-1a over every byte, with the check field counted as zero. @param counts the counters @return the check value
@@ -19,12 +21,16 @@ std::uint32_t Check(RetainedCounts counts) {
   counts.check = 0;
   std::uint32_t h = 2166136261u;
   const auto* p = reinterpret_cast<const unsigned char*>(&counts);
-  for (std::size_t i = 0; i < sizeof counts; ++i) h = (h ^ p[i]) * 16777619u;
+  for (std::size_t i = 0; i < sizeof counts; ++i) {
+    h = (h ^ p[i]) * 16777619u;
+  }
   return h;
 }
 /// Adds one, up to the largest value. @param counter the counter
 void Add(std::uint16_t& counter) {
-  if (counter < 0xFFFFu) counter = static_cast<std::uint16_t>(counter + 1);
+  if (counter < 0xFFFFu) {
+    counter = static_cast<std::uint16_t>(counter + 1);
+  }
 }
 }  // namespace
 
@@ -34,7 +40,9 @@ void CountBook::boot(const BootInfo& info) {
   if (where != nullptr && !info.fresh) {
     RetainedCounts kept;
     std::memcpy(&kept, where, sizeof kept);
-    if (kept.magic == kCountsMagic && kept.check == Check(kept)) counts_ = kept;
+    if (kept.magic == kCountsMagic && kept.check == Check(kept)) {
+      counts_ = kept;
+    }
   }
   Add(counts_.restarts[static_cast<unsigned>(info.reason) & 7u]);
   store();
@@ -47,7 +55,9 @@ void CountBook::link_lost() {
 
 void CountBook::store() {
   unsigned char* where = Place();
-  if (where == nullptr) return;
+  if (where == nullptr) {
+    return;
+  }
   counts_.magic = kCountsMagic;
   counts_.check = Check(counts_);
   std::memcpy(where, &counts_, sizeof counts_);

@@ -17,30 +17,30 @@
 
 /** Writes "kN" for key into name; 0 when key is not 1 to TPP_HW_STORE_KEY_MAX. @param key the key @param name receives the name @return 1, or 0 */
 static int make_name(uint32_t key, char name[TPP_IDF_STORE_NAME]) {
-  if (key == 0u || key > TPP_HW_STORE_KEY_MAX) {
-    return 0;
-  }
-  uint32_t scale = 10000u;
-  size_t at = 0;
-  name[at++] = 'k';
-  while (scale > key) {
-    scale /= 10u;
-  }
-  for (; scale != 0u; scale /= 10u) {
-    name[at++] = (char)('0' + (int)((key / scale) % 10u));
-  }
-  name[at] = '\0';
-  return 1;
+    if (key == 0u || key > TPP_HW_STORE_KEY_MAX) {
+        return 0;
+    }
+    uint32_t scale = 10000u;
+    size_t at = 0;
+    name[at++] = 'k';
+    while (scale > key) {
+        scale /= 10u;
+    }
+    for (; scale != 0u; scale /= 10u) {
+        name[at++] = (char)('0' + (int)((key / scale) % 10u));
+    }
+    name[at] = '\0';
+    return 1;
 }
 
 /** The number N of a name "kN"; 0 for any other name. @param name the name @return N, or 0 */
 static uint32_t read_name(const char *name) {
-  uint32_t key = 0u;
-  size_t at = 1u;
-  for (; name[0] == 'k' && name[at] >= '0' && name[at] <= '9' && key <= TPP_HW_STORE_KEY_MAX; ++at) {
-    key = key * 10u + (uint32_t)(name[at] - '0');
-  }
-  return name[0] == 'k' && name[at] == '\0' ? key : 0u;
+    uint32_t key = 0u;
+    size_t at = 1u;
+    for (; name[0] == 'k' && name[at] >= '0' && name[at] <= '9' && key <= TPP_HW_STORE_KEY_MAX; ++at) {
+        key = key * 10u + (uint32_t)(name[at] - '0');
+    }
+    return name[0] == 'k' && name[at] == '\0' ? key : 0u;
 }
 
 #endif /* TPP_FIRMWARE_HW_ESP_IDF_STORE_NAME_H_ */

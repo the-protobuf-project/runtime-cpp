@@ -14,7 +14,9 @@ using tpp_test::Rig;
 using tpp_test::WithCrc;
 
 // A HELLO of the link of Crc: no RELIABLE.
-Bytes H(std::uint32_t mine, std::uint32_t echo, bool e = false) { return Hello(mine, echo, e, 0x11, 244, 0); }
+Bytes H(std::uint32_t mine, std::uint32_t echo, bool e = false) {
+  return Hello(mine, echo, e, 0x11, 244, 0);
+}
 
 constexpr std::uint32_t kMine = 0x11223344U;
 constexpr std::uint32_t kPeer = 0xA1B2C3D4U;
@@ -94,7 +96,9 @@ TEST(PipelineCrc, TrailerIsCheckedWithTheNoncePairPrefix) {
 
 TEST(PipelineCrc, AUnitUnderFiveBytesIsACrcDropInEveryState) {
   Rig closed(tpp_test::kRaw, 24);
-  for (std::size_t n = 1; n <= 4; ++n) EXPECT_EQ(closed.Rx(Bytes(n, 0x10)), TPP_LINK_OK);
+  for (std::size_t n = 1; n <= 4; ++n) {
+    EXPECT_EQ(closed.Rx(Bytes(n, 0x10)), TPP_LINK_OK);
+  }
   EXPECT_COUNT(closed, drop_crc, 4U);
   EXPECT_COUNT(closed, drop_not_established, 0U);
   Crc r;
@@ -142,8 +146,7 @@ TEST(PipelineCrc, SentDataUsesMyNonceThenThePeers) {
   EXPECT_EQ(r.Rx(WithCrc(H(kPeer, kMine), 0, 0)), TPP_LINK_OK);
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED));
   EXPECT_EQ(r.Take(), WithCrc(H(kMine, kPeer, true), 0, 0));
-  while (!r.Take().empty()) {
-  }
+  while (!r.Take().empty()) {}
   EXPECT_EQ(tpp_link_close(r.l(), 3, r.now), TPP_LINK_OK);
   EXPECT_EQ(r.Take(), WithCrc(Bytes{0x10, 0x02, 0x00, 0x03}, kMine, kPeer));
 }

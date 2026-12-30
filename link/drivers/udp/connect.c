@@ -92,7 +92,9 @@ static int32_t open_and_connect(tpp_host_udp *u, const char *address, const tpp_
     int32_t rc = tpp_host_udp_open(u, o->bind_ip != NULL ? o->bind_ip : kAnyAddress, (uint16_t)o->bind_port, mtu);
     if (rc == TPP_LINK_OK) {
         rc = tpp_host_udp_connect(u, ip, port);
-        if (rc != TPP_LINK_OK) tpp_host_udp_close(u);
+        if (rc != TPP_LINK_OK) {
+            tpp_host_udp_close(u);
+        }
     }
     if (rc == TPP_LINK_E_BAD_STATE) {
         if (o->os_error != NULL) {
@@ -151,8 +153,8 @@ int32_t tpp_link_udp_attach(tpp_link_conn *conn, const char *address, int socket
 }
 
 /** Both factories: begin, attach, finish. @param conn the conn to make @param address the peer to connect to, or NULL to use socket @param socket the caller's socket, when address is NULL @param options the options, or NULL @param config the link's config @param memory the caller memory @param memory_len its bytes @return TPP_LINK_OK, or an error code */
-static int32_t make(tpp_link_conn *conn, const char *address, int socket, const tpp_link_udp_options *options, const tpp_link_config *config,
-                    void *memory, uint32_t memory_len) {
+static int32_t make(tpp_link_conn *conn, const char *address, int socket, const tpp_link_udp_options *options, const tpp_link_config *config, void *memory,
+                    uint32_t memory_len) {
     const tpp_link_udp_options *o = NULL;
     uint32_t mtu = 0u, flags = 0u, lacking = 0u;
     int32_t rc = options_of(options, &o);

@@ -38,38 +38,38 @@ struct EnumRow {
 
 /// One field of a message.
 struct FieldRow {
-  std::uint32_t number;                 ///< The field number.
-  const char* name;                     ///< The name in the proto.
-  Type type;                            ///< What it holds.
-  const char* help;                     ///< The first sentence of its comment, or "".
+  std::uint32_t number;                  ///< The field number.
+  const char* name;                      ///< The name in the proto.
+  Type type;                             ///< What it holds.
+  const char* help;                      ///< The first sentence of its comment, or "".
   std::span<const EnumRow> values = {};  ///< Type::Enum: the values.
-  const MessageRow* message = nullptr;  ///< Type::Message: what is in it.
-  const char* fill = nullptr;           ///< The text that a request has here when nobody gives one: the name of a singleton. Null: none.
+  const MessageRow* message = nullptr;   ///< Type::Message: what is in it.
+  const char* fill = nullptr;            ///< The text that a request has here when nobody gives one: the name of a singleton. Null: none.
 };
 
 /// One message.
 struct MessageRow {
-  const pb_msgdesc_t* fields;     ///< nanopb's descriptor.
-  std::size_t size;               ///< The size of the struct in bytes.
+  const pb_msgdesc_t* fields;      ///< nanopb's descriptor.
+  std::size_t size;                ///< The size of the struct in bytes.
   std::span<const FieldRow> rows;  ///< The fields.
 };
 
 /// What travels in each direction.
 enum class Kind : std::uint8_t {
-  Unary,         ///< One request, one reply.
-  ReplyStream,   ///< One request, a stream of replies.
+  Unary,          ///< One request, one reply.
+  ReplyStream,    ///< One request, a stream of replies.
   RequestStream,  ///< A stream of requests, one reply.
-  BothStreams,   ///< A stream in both directions.
+  BothStreams,    ///< A stream in both directions.
 };
 
 /// One method: a command of the program.
 struct MethodRow {
-  const char* command;         ///< The word of the command line: SwitchLed is switch-led.
-  const char* name;            ///< The name in the proto.
-  Kind kind;                   ///< What travels.
-  const char* help;            ///< The first sentence of its comment, or "".
-  const MessageRow& request;   ///< The request, or one item of its stream.
-  const MessageRow& reply;     ///< The reply, or one item of its stream.
+  const char* command;                                         ///< The word of the command line: SwitchLed is switch-led.
+  const char* name;                                            ///< The name in the proto.
+  Kind kind;                                                   ///< What travels.
+  const char* help;                                            ///< The first sentence of its comment, or "".
+  const MessageRow& request;                                   ///< The request, or one item of its stream.
+  const MessageRow& reply;                                     ///< The reply, or one item of its stream.
   link::Status (*start)(const void* service, Flight& flight);  ///< Starts the call on the generated service.
 };
 

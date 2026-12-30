@@ -20,26 +20,38 @@
 
 /** The timer owners in the order of the table of spec.md section 6.5. */
 enum {
-    OWNER_SESSION,                     /**< the HELLO repeat and the setup timeout (hello.h) */
-    OWNER_CHTX,                        /**< the retransmission and BUSY timers of the channels */
-    OWNER_CHRX,                        /**< the reassembly timers */
-    OWNER_CALLER,                      /**< the deadlines of the issued calls */
-    OWNER_CALLEE,                      /**< the deadlines of the served calls */
-    OWNER_N                            /**< the number of owners */
+    OWNER_SESSION, /**< the HELLO repeat and the setup timeout (hello.h) */
+    OWNER_CHTX,    /**< the retransmission and BUSY timers of the channels */
+    OWNER_CHRX,    /**< the reassembly timers */
+    OWNER_CALLER,  /**< the deadlines of the issued calls */
+    OWNER_CALLEE,  /**< the deadlines of the served calls */
+    OWNER_N        /**< the number of owners */
 };
 
 /** Most timers run in one entry point; the rest is due again at the next one (a module that does not move its deadline cannot hang the loop). */
-enum { MAX_RUNS = 256 /**< the most timers run in one entry point */ };
+enum {
+    MAX_RUNS = 256 /**< the most timers run in one entry point */
+};
 
 /** The deadline of owner o; NOT_FOUND when it has none (a module that answers anything but OK has none). @param l the link @param o the owner @param when receives the deadline @return TPP_LINK_OK, or TPP_LINK_E_NOT_FOUND */
 static int32_t deadline_of(const tpp_link *l, uint32_t o, uint32_t *when) {
     int32_t rc;
     switch (o) {
-    case OWNER_SESSION: rc = tpp_link_session_deadline(l, when); break;
-    case OWNER_CHTX: rc = tpp_link_chtx_deadline(l, when); break;
-    case OWNER_CHRX: rc = tpp_link_chrx_deadline(l, when); break;
-    case OWNER_CALLER: rc = tpp_link_caller_deadline(l, when); break;
-    default: rc = tpp_link_callee_deadline(l, when); break;
+        case OWNER_SESSION:
+            rc = tpp_link_session_deadline(l, when);
+            break;
+        case OWNER_CHTX:
+            rc = tpp_link_chtx_deadline(l, when);
+            break;
+        case OWNER_CHRX:
+            rc = tpp_link_chrx_deadline(l, when);
+            break;
+        case OWNER_CALLER:
+            rc = tpp_link_caller_deadline(l, when);
+            break;
+        default:
+            rc = tpp_link_callee_deadline(l, when);
+            break;
     }
     return rc == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_NOT_FOUND;
 }
@@ -73,11 +85,21 @@ static void run_chtx(tpp_link *l) {
 /** Runs the timers of owner o that are due. @param l the link @param o the owner */
 static void run_owner(tpp_link *l, uint32_t o) {
     switch (o) {
-    case OWNER_SESSION: (void)tpp_link_session_expire(l); break;
-    case OWNER_CHTX: run_chtx(l); break;
-    case OWNER_CHRX: (void)tpp_link_chrx_expire(l); break;
-    case OWNER_CALLER: (void)tpp_link_caller_expire(l); break;
-    default: (void)tpp_link_callee_expire(l); break;
+        case OWNER_SESSION:
+            (void)tpp_link_session_expire(l);
+            break;
+        case OWNER_CHTX:
+            run_chtx(l);
+            break;
+        case OWNER_CHRX:
+            (void)tpp_link_chrx_expire(l);
+            break;
+        case OWNER_CALLER:
+            (void)tpp_link_caller_expire(l);
+            break;
+        default:
+            (void)tpp_link_callee_expire(l);
+            break;
     }
 }
 

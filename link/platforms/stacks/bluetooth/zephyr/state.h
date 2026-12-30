@@ -29,15 +29,15 @@ enum {
 
 /** The state of the port: at most the 64 bytes of a tpp_bt_port on a 32-bit CPU (asserted in port.c). */
 typedef struct tpp_zbt_state {
-    tpp_bt_sink *sink;           /**< where the callbacks post; NULL when unbound */
-    struct bt_conn *conn;        /**< the connection, with a reference of ours, while TPP_ZBT_F_CONN is set (under the lock of port.c) */
-    int32_t error;               /**< the stack's code (an errno) of the latest IO failure of register or start */
-    uint32_t inflight;           /**< callbacks that are posting now: unbind waits for 0 */
-    uint32_t bits;               /**< TPP_ZBT_F_* */
-    uint8_t gen;                 /**< the count of connections, modulo 256: the generation of the records */
-    uint8_t notify_gen;          /**< the generation of the notification that is being sent */
-    uint8_t name_len;            /**< the bytes of name */
-    uint8_t phase;               /**< 0: the service is not in the table, 1: it is */
+    tpp_bt_sink *sink;          /**< where the callbacks post; NULL when unbound */
+    struct bt_conn *conn;       /**< the connection, with a reference of ours, while TPP_ZBT_F_CONN is set (under the lock of port.c) */
+    int32_t error;              /**< the stack's code (an errno) of the latest IO failure of register or start */
+    uint32_t inflight;          /**< callbacks that are posting now: unbind waits for 0 */
+    uint32_t bits;              /**< TPP_ZBT_F_* */
+    uint8_t gen;                /**< the count of connections, modulo 256: the generation of the records */
+    uint8_t notify_gen;         /**< the generation of the notification that is being sent */
+    uint8_t name_len;           /**< the bytes of name */
+    uint8_t phase;              /**< 0: the service is not in the table, 1: it is */
     char name[TPP_BT_NAME_MAX]; /**< connect: the name of the scan response (a copy, no NUL) */
 } tpp_zbt_state;
 

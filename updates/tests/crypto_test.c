@@ -16,7 +16,9 @@ static void sha(const uint8_t *data, uint32_t len, uint32_t piece, char out[65])
     uint8_t ctx[TPP_UPDATES_SHA256_CTX_MAX], d[32];
     CHECK(ops.sha256_ctx_size(ops.user) <= TPP_UPDATES_SHA256_CTX_MAX);
     CHECK(ops.sha256_start(ops.user, ctx) == 0);
-    for (uint32_t off = 0u; off < len; off += piece) CHECK(ops.sha256_update(ops.user, ctx, data + off, len - off < piece ? len - off : piece) == 0);
+    for (uint32_t off = 0u; off < len; off += piece) {
+        CHECK(ops.sha256_update(ops.user, ctx, data + off, len - off < piece ? len - off : piece) == 0);
+    }
     CHECK(ops.sha256_finish(ops.user, ctx, d) == 0);
     vec_to_hex(d, 32, out);
 }
@@ -39,7 +41,9 @@ static void fips180(void) {
 }
 
 /** A test case of RFC 8032: the seed, the public key, the message and the signature, in hex. */
-typedef struct rfc { const char *seed, *pub, *msg, *sig; } rfc;
+typedef struct rfc {
+    const char *seed, *pub, *msg, *sig;
+} rfc;
 
 /** Ed25519 verifies the signatures of RFC 8032 and refuses them with a bit flipped. */
 static void rfc8032(void) {
@@ -64,14 +68,15 @@ static void rfc8032(void) {
     {
         uint8_t sig1[64];
         CHECK(vec_hex(kCases[0].sig, sig1, 64) == 64);
-        CHECK(ops.verify(ops.user, TPP_UPDATES_SIG_ED25519, 101u, NULL, 0u, sig1, 64u) == TPP_UPDATES_E_BAD_SIGNATURE); /* TEST 2's key does not verify TEST 1's signature */
+        CHECK(ops.verify(ops.user, TPP_UPDATES_SIG_ED25519, 101u, NULL, 0u, sig1, 64u) ==
+              TPP_UPDATES_E_BAD_SIGNATURE); /* TEST 2's key does not verify TEST 1's signature */
     }
 }
 
 /** The provider answers UnknownKey for a key it lacks, Unsupported for another algorithm, and compares in constant time. */
 static void interface_answers(void) {
     const uint8_t m[1] = {0}, s[64] = {0}, a[3] = {1, 2, 3}, b[3] = {1, 2, 3};
-    CHECK(ops.verify(ops.user, TPP_UPDATES_SIG_ED25519, 77u, m, 1u, s, 64u) == TPP_UPDATES_E_UNKNOWN_KEY);   /* no key for key_id */
+    CHECK(ops.verify(ops.user, TPP_UPDATES_SIG_ED25519, 77u, m, 1u, s, 64u) == TPP_UPDATES_E_UNKNOWN_KEY);     /* no key for key_id */
     CHECK(ops.verify(ops.user, TPP_UPDATES_SIG_ECDSA_P256, 100u, m, 1u, s, 64u) == TPP_UPDATES_E_UNSUPPORTED); /* no such algorithm here */
     CHECK(ops.sig_algs == (1u << TPP_UPDATES_SIG_ED25519));
     CHECK(ops.equal(ops.user, a, b, 3u) == 1 && ops.equal(ops.user, a, s, 3u) == 0);

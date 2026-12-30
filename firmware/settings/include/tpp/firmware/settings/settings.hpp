@@ -39,7 +39,9 @@ class NextSettings {
   /// The value that a setting would have, a secret one too. Kind None for a number that is no setting of the product. @param number the number of the setting @return the value
   SettingValue value(std::int32_t number) const;
   /// The same of a number, an enum or a flag (0 or 1); 0 when it is none. @param setting the number of the setting @return the value, 0 when it is none
-  std::int64_t number(std::int32_t setting) const { return value(setting).number; }
+  std::int64_t number(std::int32_t setting) const {
+    return value(setting).number;
+  }
 
  private:
   std::span<const SettingRow> rows_;   ///< The settings of the product.
@@ -52,7 +54,8 @@ class Settings final : public SettingsGate {
   static constexpr std::size_t kMaxRows = 63;  ///< The most settings of a product; rows after them are left out.
 
   /// The settings of rows, in the order of their numbers, kept in store. Both must outlive the settings. @param store the store @param rows the rows of the settings
-  explicit constexpr Settings(Store& store, std::span<const SettingRow> rows = {}) : store_(store), rows_(rows.first(rows.size() < kMaxRows ? rows.size() : kMaxRows)) {}
+  explicit constexpr Settings(Store& store, std::span<const SettingRow> rows = {})
+      : store_(store), rows_(rows.first(rows.size() < kMaxRows ? rows.size() : kMaxRows)) {}
   /// Joins the claim. Until it is kept in the store every setting has its default and none can be changed, so no owner gets the values of another one. It also
   /// adds the hold time as the setting kSettingClaimHold. The owner flag is no setting and is never reached from here. @param claim the claim
   void claim_by(Claim& claim) {
@@ -60,7 +63,9 @@ class Settings final : public SettingsGate {
     claim.on_wipe([this](bool wiped) { wiped ? forget() : fresh(); });
   }
   /// Calls hook after each change that is in the store, with the number of the setting, or 0 after a reset. @param hook gets the number of each setting that changed
-  void on_change(const Hook<std::int32_t>& hook) { hook_ = hook; }
+  void on_change(const Hook<std::int32_t>& hook) {
+    hook_ = hook;
+  }
   /// Calls ask(app, next) before a write is kept, and when the store is read: a "no" refuses the write, and stored values that are refused give every setting
   /// its default. A reset is not asked about, so ask must say yes to the defaults: else a reset leaves the application with settings that it refuses, and a write that
   /// changes only one of them may be refused too. When two settings depend on each other, the order of the writes counts: each step must be one that ask allows.
@@ -74,18 +79,33 @@ class Settings final : public SettingsGate {
   /// The value that holds now, a secret one too: for the application. Kind None for a number that is no setting. A store that fails gives the last value that was known, or the default. @param number the number of the setting @return the value
   SettingValue value(std::int32_t number) override;
   /// The value of a setting that is a number, an enum or a flag (0 or 1); 0 when it is none. @param setting the number of the setting @return the value, 0 when it is none
-  std::int64_t number(std::int32_t setting) { return value(setting).number; }
+  std::int64_t number(std::int32_t setting) {
+    return value(setting).number;
+  }
 
-  std::int32_t after(std::int32_t number) const override;                 ///< The next setting. @param number the number of a setting @return the next setting
-  bool secret(std::int32_t number) const override;                        ///< May its value be told? @param number the number of the setting @return true when its value is never told
-  Ending read(std::int32_t number, SettingValue& out) override;           ///< The value for a host. @param number the number of the setting @param out receives the value @return how the read ended
-  Ending write(std::int32_t number, const SettingValue& value) override;  ///< Checks and keeps a value. @param number the number of the setting @param value the value @return how the write ended
-  Ending reset() override;                                                ///< Back to the defaults. @return how the reset ended
-  void clock(std::uint64_t now) override { budget_.clock(now); }          ///< The time, for the allowance of flash writes. @param now the time now, in ms
-  std::uint64_t clock_due() const override { return budget_.due(); }      ///< When it wants the time again. @return when it wants the time again
-  std::int32_t changed() const override;                                  ///< A change that was not told. @return the number of a setting that changed and was not told, or 0
-  void told(std::int32_t number) override;                                ///< It was told now. @param number the number of the setting
-  std::uint32_t failures() const override { return store_.failures(); }   ///< The failures of the store. @return how many times the store failed
+  std::int32_t after(std::int32_t number) const override;  ///< The next setting. @param number the number of a setting @return the next setting
+  /// May its value be told? @param number the number of the setting @return true when its value is never told
+  bool secret(std::int32_t number) const override;
+  /// The value for a host. @param number the number of the setting @param out receives the value @return how the read ended
+  Ending read(std::int32_t number, SettingValue& out) override;
+  /// Checks and keeps a value. @param number the number of the setting @param value the value @return how the write ended
+  Ending write(std::int32_t number, const SettingValue& value) override;
+  Ending reset() override;  ///< Back to the defaults. @return how the reset ended
+  /// The time, for the allowance of flash writes. @param now the time now, in ms
+  void clock(std::uint64_t now) override {
+    budget_.clock(now);
+  }
+  /// When it wants the time again. @return when it wants the time again
+  std::uint64_t clock_due() const override {
+    return budget_.due();
+  }
+  /// A change that was not told. @return the number of a setting that changed and was not told, or 0
+  std::int32_t changed() const override;
+  void told(std::int32_t number) override;  ///< It was told now. @param number the number of the setting
+  /// The failures of the store. @return how many times the store failed
+  std::uint32_t failures() const override {
+    return store_.failures();
+  }
 
  private:
   /// What is known of the record in the store.
@@ -99,7 +119,9 @@ class Settings final : public SettingsGate {
   /// The place of number in the rows, or kNone. @param number the number of the setting @return its place, or kNone
   std::size_t find(std::int32_t number) const;
   /// True when the settings in the store count: there is no claim, or it is kept. @return true when they count
-  bool open() { return claim_ == nullptr || claim_->kept(); }
+  bool open() {
+    return claim_ == nullptr || claim_->kept();
+  }
   /// Reads the record again after a failure. A value that is another one now is told as a change: a write that ended with an error may have reached the flash.
   void again();
   /// Tells what is different from the values of the record before, which has the size had. @param before the record before
@@ -127,21 +149,21 @@ class Settings final : public SettingsGate {
   /// A setting has another value: the event waits, and the application hears of it. @param at the place of the row, or kHoldBit @param number the number of the setting
   void note(std::size_t at, std::int32_t number);
 
-  static constexpr std::size_t kNone = SIZE_MAX;    ///< No row.
-  static constexpr std::size_t kHoldBit = kMaxRows;  ///< The bit of the hold time in waiting_.
-  Store& store_;                                    ///< Where the values are.
-  std::span<const SettingRow> rows_;                ///< The settings of the product.
-  Claim* claim_ = nullptr;                          ///< The claim whose hold time is a setting, or null.
-  Hook<std::int32_t> hook_;                         ///< What the application does after a change.
+  static constexpr std::size_t kNone = SIZE_MAX;       ///< No row.
+  static constexpr std::size_t kHoldBit = kMaxRows;    ///< The bit of the hold time in waiting_.
+  Store& store_;                                       ///< Where the values are.
+  std::span<const SettingRow> rows_;                   ///< The settings of the product.
+  Claim* claim_ = nullptr;                             ///< The claim whose hold time is a setting, or null.
+  Hook<std::int32_t> hook_;                            ///< What the application does after a change.
   bool (*ask_)(void*, const NextSettings&) = nullptr;  ///< What the application says before a change, or null.
-  void* app_ = nullptr;                             ///< Its first argument.
-  bool asking_ = false;                             ///< The application is asked now.
-  bool refused_ = false;                            ///< The application refused what the store holds: the defaults hold.
-  WriteBudget budget_;                              ///< The allowance of flash writes.
-  std::uint64_t waiting_ = 0;                       ///< One bit for each row whose event waits.
-  std::uint32_t size_ = 0;                          ///< The bytes of the record.
-  Record state_ = Record::Unread;                   ///< What is known of it.
-  std::byte record_[Store::kMaxValue]{};            ///< The record: the bytes of the message Settings.
+  void* app_ = nullptr;                                ///< Its first argument.
+  bool asking_ = false;                                ///< The application is asked now.
+  bool refused_ = false;                               ///< The application refused what the store holds: the defaults hold.
+  WriteBudget budget_;                                 ///< The allowance of flash writes.
+  std::uint64_t waiting_ = 0;                          ///< One bit for each row whose event waits.
+  std::uint32_t size_ = 0;                             ///< The bytes of the record.
+  Record state_ = Record::Unread;                      ///< What is known of it.
+  std::byte record_[Store::kMaxValue]{};               ///< The record: the bytes of the message Settings.
 };
 
 }  // namespace tpp::fw

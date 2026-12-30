@@ -19,6 +19,8 @@
 #endif
 
 /** The flash area id of slot 0 or 1. @param slot 0 or 1 (any other is slot 1) @return the id */
-static inline uint8_t tpp_zephyr_area_id(uint8_t slot) { return slot == 0u ? (uint8_t)TPP_UPDATES_ZEPHYR_SLOT0_ID : (uint8_t)TPP_UPDATES_ZEPHYR_SLOT1_ID; }
+static inline uint8_t tpp_zephyr_area_id(uint8_t slot) {
+    return slot == 0u ? (uint8_t)TPP_UPDATES_ZEPHYR_SLOT0_ID : (uint8_t)TPP_UPDATES_ZEPHYR_SLOT1_ID;
+}
 
 #endif /* TPP_UPDATES_ZEPHYR_MAP_H_ */

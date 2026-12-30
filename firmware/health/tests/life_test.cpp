@@ -13,22 +13,35 @@ namespace {
 constexpr Life kAll[] = {Life::Boot, Life::Check, Life::Unclaimed, Life::LinkWait, Life::Running, Life::LinkLost, Life::Safe};
 /// True for the moves of the design.
 bool Designed(Life from, Life to) {
-  if (from == to) return false;
-  if (to == Life::Boot) return true;  // a restart, from anywhere
+  if (from == to) {
+    return false;
+  }
+  if (to == Life::Boot) {
+    return true;  // a restart, from anywhere
+  }
   switch (from) {
-    case Life::Boot: return to == Life::Check || to == Life::Safe;
-    case Life::Check: return to == Life::Unclaimed || to == Life::LinkWait || to == Life::Safe;
-    case Life::Unclaimed: return to == Life::LinkWait;
-    case Life::LinkWait: return to == Life::Running;
-    case Life::Running: return to == Life::LinkLost;
-    case Life::LinkLost: return to == Life::Running;
-    default: return false;  // Safe leaves only by a restart
+    case Life::Boot:
+      return to == Life::Check || to == Life::Safe;
+    case Life::Check:
+      return to == Life::Unclaimed || to == Life::LinkWait || to == Life::Safe;
+    case Life::Unclaimed:
+      return to == Life::LinkWait;
+    case Life::LinkWait:
+      return to == Life::Running;
+    case Life::Running:
+      return to == Life::LinkLost;
+    case Life::LinkLost:
+      return to == Life::Running;
+    default:
+      return false;  // Safe leaves only by a restart
   }
 }
 
 TEST(Life, EveryPairOfStatesIsAllowedOrRefusedAsTheDesignSays) {
   for (const Life from : kAll) {
-    for (const Life to : kAll) EXPECT_EQ(CanMove(from, to), Designed(from, to)) << tpp::fw::LifeName(from) << " to " << tpp::fw::LifeName(to);
+    for (const Life to : kAll) {
+      EXPECT_EQ(CanMove(from, to), Designed(from, to)) << tpp::fw::LifeName(from) << " to " << tpp::fw::LifeName(to);
+    }
   }
 }
 

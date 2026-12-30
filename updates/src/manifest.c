@@ -9,9 +9,13 @@
 static const uint8_t kMagic[8] = {'T', 'P', 'P', 'U', 'M', 'N', 'F', '1'};
 
 /** Reads 32 bits, little-endian. @param p the 4 bytes @return the value */
-static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
+static uint32_t get32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
 /** Reads 16 bits, little-endian. @param p the 2 bytes @return the value */
-static uint16_t get16(const uint8_t *p) { return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8)); }
+static uint16_t get16(const uint8_t *p) {
+    return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8));
+}
 
 /** Writes 32 bits, little-endian. @param p where the 4 bytes go @param v the value */
 static void put32(uint8_t *p, uint32_t v) {
@@ -40,15 +44,25 @@ static void version_write(const tpp_updates_version *v, uint8_t *out) {
 }
 
 int32_t tpp_updates_version_compare(const tpp_updates_version *a, const tpp_updates_version *b) {
-    if (a->major != b->major) return a->major < b->major ? -1 : 1;
-    if (a->minor != b->minor) return a->minor < b->minor ? -1 : 1;
-    if (a->revision != b->revision) return a->revision < b->revision ? -1 : 1;
-    if (a->build != b->build) return a->build < b->build ? -1 : 1;
+    if (a->major != b->major) {
+        return a->major < b->major ? -1 : 1;
+    }
+    if (a->minor != b->minor) {
+        return a->minor < b->minor ? -1 : 1;
+    }
+    if (a->revision != b->revision) {
+        return a->revision < b->revision ? -1 : 1;
+    }
+    if (a->build != b->build) {
+        return a->build < b->build ? -1 : 1;
+    }
     return 0;
 }
 
 int32_t tpp_updates_manifest_read(const uint8_t *body, uint32_t len, tpp_updates_manifest *out) {
-    if (body == NULL || out == NULL || len != TPP_UPDATES_MANIFEST_BODY_BYTES) return TPP_UPDATES_E_INVALID_ARGUMENT;
+    if (body == NULL || out == NULL || len != TPP_UPDATES_MANIFEST_BODY_BYTES) {
+        return TPP_UPDATES_E_INVALID_ARGUMENT;
+    }
     memset(out, 0, sizeof *out);
     out->struct_size = (uint32_t)sizeof *out;
     out->abi_version = TPP_UPDATES_ABI_VERSION;
@@ -69,7 +83,9 @@ int32_t tpp_updates_manifest_read(const uint8_t *body, uint32_t len, tpp_updates
 }
 
 int32_t tpp_updates_manifest_write(const tpp_updates_manifest *m, uint8_t out[108]) {
-    if (m == NULL || out == NULL) return TPP_UPDATES_E_INVALID_ARGUMENT;
+    if (m == NULL || out == NULL) {
+        return TPP_UPDATES_E_INVALID_ARGUMENT;
+    }
     memcpy(out, kMagic, sizeof kMagic);
     out[8] = m->layout;
     out[9] = m->digest_alg;

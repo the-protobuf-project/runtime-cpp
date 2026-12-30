@@ -52,8 +52,12 @@ struct App {
   void Answer() {
     for (auto it = pending.begin(); it != pending.end();) {
       const std::int32_t rc = tpp_link_reply(link, it->first, 0, it->second.data(), static_cast<std::uint32_t>(it->second.size()), now);
-      if (rc == TPP_LINK_E_WOULD_BLOCK) break;
-      if (rc != TPP_LINK_OK) ADD_FAILURE() << "reply " << it->first << " rc=" << rc;
+      if (rc == TPP_LINK_E_WOULD_BLOCK) {
+        break;
+      }
+      if (rc != TPP_LINK_OK) {
+        ADD_FAILURE() << "reply " << it->first << " rc=" << rc;
+      }
       it = pending.erase(it);
     }
   }
@@ -62,7 +66,9 @@ struct App {
     App* a = static_cast<App*>(u);
     a->opens += e->code == TPP_LINK_EV_OPEN ? 1 : 0;
     a->can_send += e->code == TPP_LINK_EV_CAN_SEND ? 1 : 0;
-    if (e->code == TPP_LINK_EV_LOST) a->lost.push_back(e->arg);
+    if (e->code == TPP_LINK_EV_LOST) {
+      a->lost.push_back(e->arg);
+    }
   }
   /// The nonce source: counts and gives the next one.
   static std::uint32_t Nonce(void* u) {
@@ -85,34 +91,55 @@ struct App {
     c.nonce = Nonce;
   }
   /// True while the session of the link is open.
-  bool Open() const { return link != nullptr && tpp_link_get_state(link) == TPP_LINK_STATE_OPEN; }
+  bool Open() const {
+    return link != nullptr && tpp_link_get_state(link) == TPP_LINK_STATE_OPEN;
+  }
   /// A publish, acknowledged or not; *status is -1 until the result came.
   std::int32_t Publish(std::uint32_t channel, std::uint32_t id, const Bytes& p, bool ack, int* status) {
-    tpp_link_publish_args a = {TPP_LINK_HEAD(tpp_link_publish_args), .payload = p.data(), .user = status, .on_result = Done, .channel = channel, .id = id,
-                               .flags = ack ? TPP_LINK_PUB_ACK : 0U, .payload_len = static_cast<std::uint32_t>(p.size())};
+    tpp_link_publish_args a = {TPP_LINK_HEAD(tpp_link_publish_args),
+                               .payload = p.data(),
+                               .user = status,
+                               .on_result = Done,
+                               .channel = channel,
+                               .id = id,
+                               .flags = ack ? TPP_LINK_PUB_ACK : 0U,
+                               .payload_len = static_cast<std::uint32_t>(p.size())};
     return tpp_link_publish(link, &a, now);
   }
   /// A call with a deadline of 20 s; *status is -1 until the result came, *reply is its payload.
   std::int32_t Call(std::uint32_t channel, std::uint32_t id, const Bytes& p, int* status, Bytes* reply) {
     out_ = {status, reply};
-    tpp_link_call_args a = {TPP_LINK_HEAD(tpp_link_call_args), .payload = p.data(), .user = &out_, .on_result = Result, .channel = channel, .id = id,
-                            .deadline_ms = 20000, .payload_len = static_cast<std::uint32_t>(p.size())};
+    tpp_link_call_args a = {TPP_LINK_HEAD(tpp_link_call_args),
+                            .payload = p.data(),
+                            .user = &out_,
+                            .on_result = Result,
+                            .channel = channel,
+                            .id = id,
+                            .deadline_ms = 20000,
+                            .payload_len = static_cast<std::uint32_t>(p.size())};
     std::uint32_t call = 0;
     return tpp_link_call(link, &a, &call, now);
   }
 
  private:
   /// Where the result of a call goes.
-  struct Out { int* status; Bytes* reply; };
+  struct Out {
+    int* status;   ///< Receives the status of the call.
+    Bytes* reply;  ///< Receives the bytes of the reply.
+  };
   /// The result of the call under way.
   Out out_ = {};
   /// The end of an acknowledged publish: the status.
-  static void Done(void* u, const tpp_link_result* r) { *static_cast<int*>(u) = static_cast<int>(r->status); }
+  static void Done(void* u, const tpp_link_result* r) {
+    *static_cast<int*>(u) = static_cast<int>(r->status);
+  }
   /// The end of a call: the status and the reply.
   static void Result(void* u, const tpp_link_result* r) {
     Out* o = static_cast<Out*>(u);
     *o->status = static_cast<int>(r->status);
-    if (r->payload != nullptr) o->reply->assign(r->payload, r->payload + r->payload_len);
+    if (r->payload != nullptr) {
+      o->reply->assign(r->payload, r->payload + r->payload_len);
+    }
   }
 };
 

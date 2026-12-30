@@ -16,17 +16,21 @@ namespace testing {
 namespace internal {
 
 /// True when a value can be written to an ostream.
-template <class T> concept Streamable = requires(std::ostream& os, const T& value) { os << value; };
+template <class T>
+concept Streamable = requires(std::ostream& os, const T& value) { os << value; };
 
 /// True for a type with begin and end, such as std::vector.
-template <class T> concept Range = requires(const T& value) { std::begin(value); std::end(value); };
+template <class T>
+concept Range = requires(const T& value) {
+  std::begin(value);
+  std::end(value);
+};
 
 /// The largest number of elements of a range that is shown.
 constexpr std::size_t kMaxShown = 32;
 
 /// Writes value to os in the form that a failure text uses.
-template <class T>
-void PrintValue(std::ostream& os, const T& value) {
+template <class T> void PrintValue(std::ostream& os, const T& value) {
   using D = std::remove_cv_t<T>;
   if constexpr (std::is_same_v<D, bool>) {
     os << (value ? "true" : "false");
@@ -39,7 +43,11 @@ void PrintValue(std::ostream& os, const T& value) {
   } else if constexpr (std::is_same_v<D, std::nullptr_t>) {
     os << "nullptr";
   } else if constexpr (std::is_pointer_v<D> && std::is_same_v<std::remove_cv_t<std::remove_pointer_t<D>>, char>) {
-    if (value == nullptr) os << "NULL"; else os << '"' << value << '"';
+    if (value == nullptr) {
+      os << "NULL";
+    } else {
+      os << '"' << value << '"';
+    }
   } else if constexpr (std::is_pointer_v<D> && std::is_function_v<std::remove_pointer_t<D>>) {
     os << "function pointer";
   } else if constexpr (std::is_pointer_v<D>) {
@@ -52,7 +60,9 @@ void PrintValue(std::ostream& os, const T& value) {
     std::size_t n = 0;
     os << "{ ";
     for (const auto& element : value) {
-      if (n != 0) os << ", ";
+      if (n != 0) {
+        os << ", ";
+      }
       if (n == kMaxShown) {
         os << "...";
         break;
@@ -67,8 +77,7 @@ void PrintValue(std::ostream& os, const T& value) {
 }
 
 /// The text PrintValue writes for value.
-template <class T>
-std::string Show(const T& value) {
+template <class T> std::string Show(const T& value) {
   std::ostringstream os;
   PrintValue(os, value);
   return os.str();

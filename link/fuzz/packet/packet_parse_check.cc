@@ -16,34 +16,38 @@ using u32 = std::uint32_t;
 /** The size of the minimal varint of v. */
 u32 VarintSize(u32 v) {
   u32 n = 1;
-  for (; v >= 0x80u; v >>= 7) ++n;
+  for (; v >= 0x80u; v >>= 7) {
+    ++n;
+  }
   return n;
 }
 
 /// Reads n bytes, little-endian.
 u32 Le(const std::uint8_t* b, int n) {
   u32 v = 0;
-  for (int i = n - 1; i >= 0; --i) v = (v << 8) | b[i];
+  for (int i = n - 1; i >= 0; --i) {
+    v = (v << 8) | b[i];
+  }
   return v;
 }
 
 /** The drop reasons of a failed parse (spec.md section 3.6). */
 bool KnownDrop(u32 d) {
-  return d == TPP_LINK_C_BAD_FORMAT || d == TPP_LINK_C_BAD_TYPE || d == TPP_LINK_C_RESERVED_FLAG ||
-         d == TPP_LINK_C_TRUNCATED || d == TPP_LINK_C_BAD_VARINT || d == TPP_LINK_C_BAD_FRAGMENT ||
-         d == TPP_LINK_C_BAD_HELLO;
+  return d == TPP_LINK_C_BAD_FORMAT || d == TPP_LINK_C_BAD_TYPE || d == TPP_LINK_C_RESERVED_FLAG || d == TPP_LINK_C_TRUNCATED || d == TPP_LINK_C_BAD_VARINT ||
+         d == TPP_LINK_C_BAD_FRAGMENT || d == TPP_LINK_C_BAD_HELLO;
 }
 
 /**
  * Runs a builder into a buffer of exactly want bytes (an overrun is a sanitizer finding). When it succeeds it wrote want bytes,
  * and with one byte less it says BUFFER_TOO_SMALL and *len is the size needed. Returns the result of the first call.
  */
-template <class Build>
-std::int32_t BuildExact(Build build, u32 want, Bytes* out) {
+template <class Build> std::int32_t BuildExact(Build build, u32 want, Bytes* out) {
   Bytes buf(want);
   u32 n = 0xDEADu;
   const std::int32_t rc = build(buf.data(), want, &n);
-  if (rc != TPP_LINK_OK) return rc;
+  if (rc != TPP_LINK_OK) {
+    return rc;
+  }
   TPP_FUZZ_CHECK(n == want);
   Bytes small(want - 1);
   n = 0xDEADu;
@@ -82,12 +86,10 @@ void CheckData(const Bytes& in, const tpp_link_pkt& p) {
   TPP_FUZZ_CHECK(p.body == b + pos && p.body_len == len - pos);  // the body lies inside the input and ends with it
   tpp_link_pkt q = p;
   Bytes out;
-  std::int32_t rc = BuildExact(
-      [&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_data(&q, nullptr, o, cap, n); }, len, &out);
+  std::int32_t rc = BuildExact([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_data(&q, nullptr, o, cap, n); }, len, &out);
   TPP_FUZZ_CHECK(rc == TPP_LINK_OK ? out == in : (rc == TPP_LINK_E_INVALID_ARGUMENT && Refusable(p, p.body_len)));
   tpp_link_msg_head h;  // the same packet with its message header taken apart (channels 1..15, whole or first fragment)
-  if (p.channel == 0 || p.kind > TPP_LINK_KIND_CANCEL || (frag && p.offset != 0) ||
-      tpp_link_pkt_head(p.kind, p.body, p.body_len, &h) != TPP_LINK_OK) {
+  if (p.channel == 0 || p.kind > TPP_LINK_KIND_CANCEL || (frag && p.offset != 0) || tpp_link_pkt_head(p.kind, p.body, p.body_len, &h) != TPP_LINK_OK) {
     return;
   }
   q.body += h.size;
@@ -111,11 +113,9 @@ void CheckAck(const Bytes& in, const tpp_link_pkt& p) {
   }
   TPP_FUZZ_CHECK(in.size() >= want);  // bytes after the defined end are ignored
   Bytes out;
-  const std::int32_t rc =
-      BuildExact([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_ack(&p, o, cap, n); }, want, &out);
+  const std::int32_t rc = BuildExact([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_ack(&p, o, cap, n); }, want, &out);
   const bool reserved_status = p.status > MaxAckStatus();  // 8..15 parse; the builder writes 8 (AUTH) only with security, never 9..15
-  TPP_FUZZ_CHECK(reserved_status ? rc == TPP_LINK_E_INVALID_ARGUMENT
-                                 : (rc == TPP_LINK_OK && std::equal(out.begin(), out.end(), in.begin())));
+  TPP_FUZZ_CHECK(reserved_status ? rc == TPP_LINK_E_INVALID_ARGUMENT : (rc == TPP_LINK_OK && std::equal(out.begin(), out.end(), in.begin())));
 }
 
 /// Checks a parsed HELLO against its bytes: every field, and the versions it offers.
@@ -133,8 +133,7 @@ void CheckHello(const Bytes& in, const tpp_link_pkt& p) {
   want[0] = static_cast<std::uint8_t>(want[0] & 1u);
   want[15] = static_cast<std::uint8_t>(want[15] & HelloCapabilityMask());
   Bytes out;
-  TPP_FUZZ_CHECK(BuildExact([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_hello(&p, o, cap, n); }, 18,
-                            &out) == TPP_LINK_OK);
+  TPP_FUZZ_CHECK(BuildExact([&](std::uint8_t* o, u32 cap, u32* n) { return tpp_link_pkt_put_hello(&p, o, cap, n); }, 18, &out) == TPP_LINK_OK);
   TPP_FUZZ_CHECK(out == want);
 }
 

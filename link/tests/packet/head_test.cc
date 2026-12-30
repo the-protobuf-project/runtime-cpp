@@ -24,7 +24,9 @@ bool CutsAreRefused(std::uint32_t kind, const Bytes& header) {
   for (std::size_t len = 0; len < header.size(); ++len) {
     std::int32_t rc = 0;
     ParseHead(kind, Bytes(header.begin(), header.begin() + static_cast<std::ptrdiff_t>(len)), &rc);
-    if (rc != TPP_LINK_E_INVALID_ARGUMENT) return false;
+    if (rc != TPP_LINK_E_INVALID_ARGUMENT) {
+      return false;
+    }
   }
   return true;
 }
@@ -131,7 +133,9 @@ TEST(MsgHead, Cancel) {
 
 // The five kinds of streaming (spec.md sections 7.1 and 7.7), parsed only in a build with streaming; without it they are unknown kinds (the next test).
 TEST(MsgHead, StreamingKinds) {
-  if (TPP_LINK_STREAMING == 0) GTEST_SKIP() << "built with TPP_LINK_STREAMING=0";
+  if (TPP_LINK_STREAMING == 0) {
+    GTEST_SKIP() << "built with TPP_LINK_STREAMING=0";
+  }
   std::int32_t rc = 0;
   for (std::uint32_t kind : {TPP_LINK_KIND_ITEM, TPP_LINK_KIND_RITEM}) {  // call_id, then the payload
     const tpp_link_msg_head h = ParseHead(kind, Hex("05 00 AA BB"), &rc);
@@ -146,7 +150,7 @@ TEST(MsgHead, StreamingKinds) {
   ParseHead(TPP_LINK_KIND_END, Hex("05 00"), &rc);
   EXPECT_EQ(rc, TPP_LINK_OK);
   ParseHead(TPP_LINK_KIND_END, Hex("05 00 AA"), &rc);
-  EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);  // an END has no payload
+  EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);                               // an END has no payload
   for (std::uint32_t kind : {TPP_LINK_KIND_GRANT, TPP_LINK_KIND_RGRANT}) {  // call_id and limit
     const tpp_link_msg_head h = ParseHead(kind, Hex("05 00 FE"), &rc);
     ASSERT_EQ(rc, TPP_LINK_OK);

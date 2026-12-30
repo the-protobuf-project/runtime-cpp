@@ -7,8 +7,7 @@ namespace linkvec {
 namespace {
 
 // A struct from the core must at least cover the fields read here; otherwise the callback is ignored and the case fails.
-template <typename T>
-bool Covers(const T* p, std::uint32_t struct_size) {
+template <typename T> bool Covers(const T* p, std::uint32_t struct_size) {
   return p != nullptr && struct_size >= sizeof(T);
 }
 

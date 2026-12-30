@@ -43,7 +43,9 @@ static uint64_t clock_ms(void *user) {
 static int port_of(const char *word, uint32_t *port) {
     char *end = NULL;
     unsigned long v = strtoul(word, &end, 10);
-    if (end == word || *end != '\0' || v < 1ul || v > MAX_PORT) return 0;
+    if (end == word || *end != '\0' || v < 1ul || v > MAX_PORT) {
+        return 0;
+    }
     *port = (uint32_t)v;
     return 1;
 }
@@ -55,10 +57,14 @@ static int open_link(uint32_t local, uint32_t remote) {
     tpp_link_udp_options udp = {TPP_LINK_HEAD(tpp_link_udp_options), .bind_ip = "127.0.0.1", .bind_port = local, .mtu = DEVICE_UNIT};
     char address[32];
     int32_t rc = device_setup(&g_device, &cfg, &link_cfg);
-    if (rc != TPP_LINK_OK || tpp_link_conn_memory_size(&link_cfg) > sizeof g_memory) return 1;
+    if (rc != TPP_LINK_OK || tpp_link_conn_memory_size(&link_cfg) > sizeof g_memory) {
+        return 1;
+    }
     (void)snprintf(address, sizeof address, "127.0.0.1:%" PRIu32, remote);
     rc = tpp_link_udp_connect(&g_conn, address, &udp, &link_cfg, g_memory, sizeof g_memory);
-    if (rc == TPP_LINK_E_IO) return EXIT_PORT;
+    if (rc == TPP_LINK_E_IO) {
+        return EXIT_PORT;
+    }
     return rc == TPP_LINK_OK && device_start(&g_device, &g_conn) == TPP_LINK_OK ? 0 : 1;
 }
 

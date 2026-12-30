@@ -12,7 +12,9 @@ using can_test::Rig;
 /// n bytes of a pattern that starts at seed.
 std::vector<std::uint8_t> Bytes(std::size_t n, std::uint8_t seed) {
   std::vector<std::uint8_t> v(n);
-  for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(seed + i * 5);
+  for (std::size_t i = 0; i < n; i++) {
+    v[i] = static_cast<std::uint8_t>(seed + i * 5);
+  }
   return v;
 }
 
@@ -26,11 +28,17 @@ void RunStream(std::uint32_t flags) {
   ASSERT_TRUE(rig.Until([&] { return !a.call_status.empty(); }, 20000)) << "the stream did not end";
   EXPECT_EQ(a.call_status[0], 0u);
   ASSERT_EQ(a.items.size(), 10u);
-  for (std::size_t i = 0; i < a.items.size(); i++) EXPECT_EQ(a.items[i], std::vector<std::uint8_t>(20, static_cast<std::uint8_t>(i)));
+  for (std::size_t i = 0; i < a.items.size(); i++) {
+    EXPECT_EQ(a.items[i], std::vector<std::uint8_t>(20, static_cast<std::uint8_t>(i)));
+  }
 }
 
-TEST(CanFaults, StreamClassic) { RunStream(0); }
-TEST(CanFaults, StreamFd) { RunStream(TPP_CAN_F_FD); }
+TEST(CanFaults, StreamClassic) {
+  RunStream(0);
+}
+TEST(CanFaults, StreamFd) {
+  RunStream(TPP_CAN_F_FD);
+}
 
 TEST(CanFaults, LostFramesAreRepairedByLink) {
   Rig rig;
@@ -123,7 +131,9 @@ TEST(CanFaults, TwoThousandMessagesOverALossyBus) {
   std::size_t done = 0;
   for (std::uint32_t i = 0; i < 2000 && rig.now < 3000000; i++) {
     const std::size_t before = a.pub_status.size();
-    while (a.Publish(Bytes(12 + i % 20, static_cast<std::uint8_t>(i)), rig.now, true) != 0) rig.Run(1);
+    while (a.Publish(Bytes(12 + i % 20, static_cast<std::uint8_t>(i)), rig.now, true) != 0) {
+      rig.Run(1);
+    }
     ASSERT_TRUE(rig.Until([&] { return a.pub_status.size() > before; }, 60000)) << "message " << i;
     done += a.pub_status.back() == 0u;
   }

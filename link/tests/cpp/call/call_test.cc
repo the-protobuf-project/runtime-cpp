@@ -21,7 +21,9 @@ struct Seen {
 struct Hooks {
   Seen* s;  ///< The record.
   /// Records an end of a call.
-  void operator()(const Outcome<Interval>& o) const { s->outcomes.push_back(o); }
+  void operator()(const Outcome<Interval>& o) const {
+    s->outcomes.push_back(o);
+  }
 };
 
 TEST(Call, TheReplyArrivesThroughTheCodecs) {
@@ -92,7 +94,9 @@ TEST(Call, TheDeadlinePassesAndTheCalleeIsTold) {
   ASSERT_EQ(s.outcomes.size(), 1U);
   EXPECT_TRUE(s.outcomes[0].status == Rpc::DeadlineExceeded);
   bool expired = false;
-  for (const Event& e : s.events) expired = expired || e.code == Ev::CallExpired;
+  for (const Event& e : s.events) {
+    expired = expired || e.code == Ev::CallExpired;
+  }
   EXPECT_TRUE(expired);
 }
 

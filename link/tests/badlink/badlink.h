@@ -47,12 +47,12 @@ typedef struct tpp_host_bad_rates {
 
 /** What the bad link did, counted from init. */
 typedef struct tpp_host_bad_counters {
-    uint64_t in;                /* units taken from the caller (send) or the inner transport (receive) */
-    uint64_t out;               /* units delivered to the inner transport (send) or to the caller (receive) */
+    uint64_t in;  /* units taken from the caller (send) or the inner transport (receive) */
+    uint64_t out; /* units delivered to the inner transport (send) or to the caller (receive) */
     uint64_t dropped, repeated, reordered, delayed, corrupted;
-    uint64_t repeat_skipped;    /* a repeat chosen but no free slot for the copy */
-    uint64_t refused;           /* send answered WOULD_BLOCK: no free slot */
-    uint64_t send_errors;       /* the inner send failed with a negative error other than WOULD_BLOCK; the unit was dropped */
+    uint64_t repeat_skipped; /* a repeat chosen but no free slot for the copy */
+    uint64_t refused;        /* send answered WOULD_BLOCK: no free slot */
+    uint64_t send_errors;    /* the inner send failed with a negative error other than WOULD_BLOCK; the unit was dropped */
 } tpp_host_bad_counters;
 
 /** One storage slot: the caller gives an array of them (state is TPP_HOST_BAD_*); the bytes live in the data block. */
@@ -63,12 +63,12 @@ typedef struct tpp_host_bad_slot {
 
 /** What the caller gives. slots hold slot_count units of up to unit_max bytes each in data (slot_count * unit_max <= data_len). */
 typedef struct tpp_host_bad_config {
-    tpp_link_transport_ops inner;         /* the transport to wrap; copied */
-    uint32_t direction;                   /* TPP_HOST_BAD_SEND or TPP_HOST_BAD_RECEIVE */
+    tpp_link_transport_ops inner; /* the transport to wrap; copied */
+    uint32_t direction;           /* TPP_HOST_BAD_SEND or TPP_HOST_BAD_RECEIVE */
     uint64_t seed;
     tpp_host_bad_rates rates;
-    uint32_t delay_min_ms, delay_max_ms;  /* the extra delay of a delayed unit, drawn evenly in this range */
-    uint32_t reorder_hold_ms;             /* a held unit is released after this long if no unit follows */
+    uint32_t delay_min_ms, delay_max_ms; /* the extra delay of a delayed unit, drawn evenly in this range */
+    uint32_t reorder_hold_ms;            /* a held unit is released after this long if no unit follows */
     tpp_host_bad_slot *slots;
     uint32_t slot_count;
     uint8_t *data;
@@ -80,7 +80,7 @@ typedef struct tpp_host_bad {
     tpp_host_bad_config cfg;
     tpp_host_bad_counters counters;
     uint64_t rng, now_ms, seq;
-    uint32_t held;                        /* index of the slot waiting for a reorder, or UINT32_MAX */
+    uint32_t held; /* index of the slot waiting for a reorder, or UINT32_MAX */
 } tpp_host_bad;
 
 /** Check the configuration and start; INVALID_ARGUMENT (null, rate above 1000, no slot) or BUFFER_TOO_SMALL (data block). */

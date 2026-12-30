@@ -13,12 +13,13 @@ constexpr std::uint32_t kMostSeconds = 86400;  ///< The longest time that an opt
 
 /// Reads the whole text as a number from 0 to most into to; false when it is none. @param text the text @param most the largest number
 /// @param to where the number is put @return true when it is one
-template <class T>
-bool Number(const char* text, std::uint32_t most, T& to) {
+template <class T> bool Number(const char* text, std::uint32_t most, T& to) {
   const char* last = text + std::strlen(text);
   std::uint32_t number = 0;
   const auto [end, error] = std::from_chars(text, last, number);
-  if (*text == 0 || error != std::errc() || end != last || number > most) return false;
+  if (*text == 0 || error != std::errc() || end != last || number > most) {
+    return false;
+  }
   to = static_cast<T>(number);
   return true;
 }
@@ -41,19 +42,31 @@ Wish ReadWish(int argc, char** argv, const Program& program) {
       wish.wrong = at + 1 < argc ? ReadKey(text, wish.key) : "--key-file needs the path of a file";
     } else if (option == "--key-id") {
       numbered = true;
-      if (!Number(text, 255, wish.key.id)) wish.wrong = "--key-id takes a number from 0 to 255";
+      if (!Number(text, 255, wish.key.id)) {
+        wish.wrong = "--key-id takes a number from 0 to 255";
+      }
     } else if (option == "--timeout" || option == "--stay") {
-      if (!Number(text, kMostSeconds, option == "--stay" ? wish.stay : wish.timeout)) wish.wrong = option + " takes seconds, 0 to 86400";
+      if (!Number(text, kMostSeconds, option == "--stay" ? wish.stay : wish.timeout)) {
+        wish.wrong = option + " takes seconds, 0 to 86400";
+      }
     } else {
       wish.wrong = "there is no option " + option + " (the fields of a command stand behind it)";
     }
-    if (!wish.wrong.empty()) return wish;
+    if (!wish.wrong.empty()) {
+      return wish;
+    }
   }
-  if (numbered && !wish.key.given) return wish.wrong = "--key-id is the number of the key of --key-file, which is missing", wish;
-  if (argc - at < 2) return wish.wrong = argc - at == 1 ? "a COMMAND is missing" : "PORT and COMMAND are missing", wish;
+  if (numbered && !wish.key.given) {
+    return wish.wrong = "--key-id is the number of the key of --key-file, which is missing", wish;
+  }
+  if (argc - at < 2) {
+    return wish.wrong = argc - at == 1 ? "a COMMAND is missing" : "PORT and COMMAND are missing", wish;
+  }
   wish.port = argv[at];
   wish.method = Find(program, argv[at + 1]);
-  if (wish.method == nullptr) wish.wrong = "there is no command " + std::string(argv[at + 1]);
+  if (wish.method == nullptr) {
+    wish.wrong = "there is no command " + std::string(argv[at + 1]);
+  }
   wish.fields.assign(argv + at + 2, argv + argc);
   return wish;
 }

@@ -12,8 +12,8 @@ extern "C" {
 
 /** The fields, as a generator would write them. */
 typedef struct keeper {
-  tpp_fw_remembered speed; /**< A number. */
-  tpp_fw_remembered label; /**< A text of at most 8 bytes. */
+    tpp_fw_remembered speed; /**< A number. */
+    tpp_fw_remembered label; /**< A text of at most 8 bytes. */
 } keeper;
 
 /** Remembers both; 0 or the first error. */

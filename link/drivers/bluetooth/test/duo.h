@@ -21,7 +21,11 @@ class Mirror {
   /// A central for the app, over the stack.
   explicit Mirror(App& app, Stack& stack) : app_(app), stack_(stack), mem_(tpp_link_state_size(&cfg_)) {}
   /// Ends the link of the central.
-  ~Mirror() { if (app_.link != nullptr) tpp_link_deinit(app_.link); }
+  ~Mirror() {
+    if (app_.link != nullptr) {
+      tpp_link_deinit(app_.link);
+    }
+  }
   /// Builds the link of the central, for units of up to 244.
   void Make() {
     app_.Fill(cfg_, 5000);
@@ -31,17 +35,23 @@ class Mirror {
   }
   /// The central's application noticed that nothing answers and starts the session again (a peripheral that lost its session says nothing).
   void Restart() {
-    if (up_) Down(app_.now);
+    if (up_) {
+      Down(app_.now);
+    }
   }
   /// One round of the central at time now: the stack's state to the link, the units in, the timers, the units out.
   void Step(std::uint64_t now) {
     app_.now = now;
     if (stack_.epoch != epoch_) {
-      if (up_) Down(now);
+      if (up_) {
+        Down(now);
+      }
       epoch_ = stack_.epoch;
       unit_ = 20;
     }
-    if (up_ && !(stack_.subscribed && stack_.connected)) Down(now);
+    if (up_ && !(stack_.subscribed && stack_.connected)) {
+      Down(now);
+    }
     const std::uint32_t unit = static_cast<std::uint32_t>(std::clamp(stack_.att.load() - 3, 20, 244));
     if (stack_.subscribed && stack_.connected && !up_) {
       tpp_link_set_mtu(app_.link, unit, now);
@@ -51,11 +61,15 @@ class Mirror {
       unit_ = unit;
       tpp_link_set_mtu(app_.link, unit, now);
     }
-    for (Bytes u; up_ && stack_.Heard(&u);) tpp_link_receive(app_.link, u.data(), static_cast<std::uint32_t>(u.size()), now);
+    for (Bytes u; up_ && stack_.Heard(&u);) {
+      tpp_link_receive(app_.link, u.data(), static_cast<std::uint32_t>(u.size()), now);
+    }
     tpp_link_tick(app_.link, now);
     Bytes out(300);
     std::uint32_t n = 0;
-    while (up_ && tpp_link_poll_send(app_.link, out.data(), 300, &n, now) == TPP_LINK_OK && n != 0) stack_.Write(Bytes(out.begin(), out.begin() + n));
+    while (up_ && tpp_link_poll_send(app_.link, out.data(), 300, &n, now) == TPP_LINK_OK && n != 0) {
+      stack_.Write(Bytes(out.begin(), out.begin() + n));
+    }
   }
 
  private:
@@ -123,7 +137,9 @@ class Duo {
   /// The central connects, asks for the MTU, subscribes; true when both links are OPEN.
   bool Arrive(int att = 247) {
     fake.Connect();
-    if (att != 0) fake.Mtu(att);
+    if (att != 0) {
+      fake.Mtu(att);
+    }
     fake.Subscribe(true);
     return Run([&] { return peripheral.Open() && central.Open(); });
   }
@@ -137,7 +153,9 @@ class Duo {
       tpp_link_get_counters(l, &c);
       const auto* w = reinterpret_cast<const std::uint32_t*>(&c);
       s += "state=" + std::to_string(tpp_link_get_state(l)) + " [";
-      for (unsigned i = 2; i < sizeof c / 4; i++) s += w[i] != 0 ? std::to_string(i) + "=" + std::to_string(w[i]) + " " : "";
+      for (unsigned i = 2; i < sizeof c / 4; i++) {
+        s += w[i] != 0 ? std::to_string(i) + "=" + std::to_string(w[i]) + " " : "";
+      }
       s += "] ";
     }
     return s;

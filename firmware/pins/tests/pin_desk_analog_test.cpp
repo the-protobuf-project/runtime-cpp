@@ -15,9 +15,10 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr std::uint64_t kLow20 = (std::uint64_t{1} << 21) - 2;  ///< Pins 1 to 20.
-constexpr tpp::fw::BoardPins kBoard{.exist = (std::uint64_t{1} << 40) - 1, .refused = std::uint64_t{1} << 19, .adc = kLow20, .pwm = kLow20 | std::uint64_t{1} << 30};
+constexpr tpp::fw::BoardPins kBoard{
+    .exist = (std::uint64_t{1} << 40) - 1, .refused = std::uint64_t{1} << 19, .adc = kLow20, .pwm = kLow20 | std::uint64_t{1} << 30};
 constexpr tpp::fw::Wire kWires[] = {{"lamp", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};  ///< Pin 2 has a part.
-constexpr std::uint64_t kStay = PinDesk::kUntilNextWrite;                                                 ///< No hold.
+constexpr std::uint64_t kStay = PinDesk::kUntilNextWrite;                                                  ///< No hold.
 /// A desk on a new chip with the rules above.
 PinDesk Desk(bool open = true) {
   sim::reset();
@@ -26,7 +27,9 @@ PinDesk Desk(bool open = true) {
   return d;
 }
 /// A post function that keeps nothing.
-std::int32_t Drop(void*, std::uint32_t, std::uint32_t) { return 0; }
+std::int32_t Drop(void*, std::uint32_t, std::uint32_t) {
+  return 0;
+}
 
 TEST(PinDeskAnalog, ReadsTheVoltageOfAnAnalogInput) {
   PinDesk d = Desk();
@@ -61,7 +64,9 @@ TEST(PinDeskAnalog, ThePinRulesAndTheTableOfTheBoardComeFirst) {
   EXPECT_EQ(d.setup_pwm(-1, 1000, 0).code, code::kOutOfRange);
   EXPECT_EQ(d.setup_analog(30).code, code::kInvalidArgument);  // it has a PWM and no ADC
   EXPECT_EQ(d.setup_pwm(31, 1000, 0).code, code::kInvalidArgument);
-  for (const std::int32_t hz : {0, 9, 40001, -1, INT32_MAX, INT32_MIN}) EXPECT_EQ(d.setup_pwm(4, hz, 0).code, code::kOutOfRange) << hz;
+  for (const std::int32_t hz : {0, 9, 40001, -1, INT32_MAX, INT32_MIN}) {
+    EXPECT_EQ(d.setup_pwm(4, hz, 0).code, code::kOutOfRange) << hz;
+  }
   EXPECT_EQ(sim::action_count(), 0u);
   EXPECT_EQ(sim::refusals(), 0u);
   EXPECT_EQ(sim::adc_reads(), 0u);
@@ -73,9 +78,13 @@ TEST(PinDeskPwm, StartsAtTheSafeLevelTakesARatioAndGoesBack) {
   PinDesk d = Desk();
   ASSERT_TRUE(d.setup_pwm(4, 5000, 1).ok());
   EXPECT_EQ(sim::pwm_hz(4), 5000u);
-  for (std::size_t i = 0; i < sim::action_count(); ++i) EXPECT_EQ(sim::action_at(i).level, sim::action_at(i).kind == sim::Kind::Pwm ? 1000 : 1);
+  for (std::size_t i = 0; i < sim::action_count(); ++i) {
+    EXPECT_EQ(sim::action_at(i).level, sim::action_at(i).kind == sim::Kind::Pwm ? 1000 : 1);
+  }
   EXPECT_FALSE(d.away_from_safe());
-  for (const std::int32_t bad : {-1, 1001, INT32_MAX, INT32_MIN}) EXPECT_EQ(d.write_pwm(4, bad).code, code::kOutOfRange) << bad;
+  for (const std::int32_t bad : {-1, 1001, INT32_MAX, INT32_MIN}) {
+    EXPECT_EQ(d.write_pwm(4, bad).code, code::kOutOfRange) << bad;
+  }
   EXPECT_EQ(sim::pwm_permille(4), 1000u);
   ASSERT_TRUE(d.write_pwm(4, 1).ok());  // one part per thousand is not the level 1
   EXPECT_TRUE(d.away_from_safe());
@@ -92,7 +101,9 @@ TEST(PinDeskPwm, WithNoFreeChannelNothingChanges) {
   PinDesk d = Desk();
   tpp::fw::Dimmer lamp(kWires[0]);  // the part has a channel of its own
   ASSERT_EQ(lamp.start(), 0);
-  for (const std::int32_t pin : {4, 5, 6}) ASSERT_TRUE(d.setup_pwm(pin, 1000, 0).ok());
+  for (const std::int32_t pin : {4, 5, 6}) {
+    ASSERT_TRUE(d.setup_pwm(pin, 1000, 0).ok());
+  }
   EXPECT_EQ(sim::pwm_count(), sim::kPwmChannels);
   ASSERT_TRUE(d.setup(7, TPP_HW_PIN_INPUT_PULL_UP, 0).ok());
   ASSERT_TRUE(d.watch(7, true, 0, &Drop, nullptr).ok());

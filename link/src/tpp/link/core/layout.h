@@ -52,7 +52,8 @@ const tpp_link_call_in *tpp_link_in_c(const tpp_link *l, uint32_t i);
 
 /** Channel c (0..channels-1). @param l the link @param c the channel @return the channel state */
 static inline tpp_link_channel *tpp_link_chan(tpp_link *l, uint32_t c) {
-    return (tpp_link_channel *)(void *)((uint8_t *)l + tpp_link_off_chan()) + c; /* NOLINT(bugprone-casting-through-void): the offset is a multiple of the alignment */
+    return (tpp_link_channel *)(void *)((uint8_t *)l + tpp_link_off_chan()) +
+           c; /* NOLINT(bugprone-casting-through-void): the offset is a multiple of the alignment */
 }
 /** Channel c, for a read-only caller. @param l the link @param c the channel @return the channel state */
 static inline const tpp_link_channel *tpp_link_chan_c(const tpp_link *l, uint32_t c) {

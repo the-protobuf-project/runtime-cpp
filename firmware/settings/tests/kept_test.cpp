@@ -19,16 +19,25 @@ struct Pair {
 };
 /// A device that keeps a Pair. The chip is not reset.
 struct Desk {
-  std::uint64_t now = 1000;                         ///< The clock.
-  Runner runner;                                    ///< The runner.
-  Store store;                                      ///< The store.
-  Kept<Pair> kept{store, tpp::fw::kFirstAppKey};    ///< What is tested.
+  std::uint64_t now = 1000;                       ///< The clock.
+  Runner runner;                                  ///< The runner.
+  Store store;                                    ///< The store.
+  Kept<Pair> kept{store, tpp::fw::kFirstAppKey};  ///< What is tested.
   /// Starts.
-  Desk() { (void)runner.start(now); }
+  Desk() {
+    (void)runner.start(now);
+  }
   /// The time passes, a round every millisecond.
-  void Run(std::uint32_t ms) { for (const std::uint64_t end = now + ms; now < end;) runner.run_due(++now); }
+  void Run(std::uint32_t ms) {
+    for (const std::uint64_t end = now + ms; now < end;) {
+      runner.run_due(++now);
+    }
+  }
   /// The first number that is kept, or -1.
-  int First() { Pair p; return kept.load(p) ? p.a : -1; }
+  int First() {
+    Pair p;
+    return kept.load(p) ? p.a : -1;
+  }
 };
 /// What a device finds that starts after the power was cut.
 int AfterPowerLoss() {
@@ -78,7 +87,9 @@ TEST(Kept, AHostThatNeverStopsGetsOneWriteInTenSeconds) {
     d.kept.keep(d.runner, {i, 0});
     for (int k = 0; k < 3000; ++k) {
       d.Run(1);
-      if (sim::store_steps() != last) ++writes;
+      if (sim::store_steps() != last) {
+        ++writes;
+      }
       last = sim::store_steps();
     }
   }

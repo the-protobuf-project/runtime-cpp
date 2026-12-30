@@ -15,8 +15,7 @@ namespace tpp_test {
 inline const std::uint8_t kCodecs[2] = {TPP_LINK_CODEC_PROTOBUF, TPP_LINK_CODEC_RAW};
 
 /// Transport facts of a BLE GATT binding (spec.md section 4.6): nothing is added by Link.
-constexpr std::uint32_t kBle =
-    TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+constexpr std::uint32_t kBle = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
 
 /// A valid configuration: BLE, packet 244, unit 20, every size at its default.
 inline tpp_link_config Config(std::uint32_t flags = kBle) {
@@ -37,11 +36,17 @@ class Block {
   /// Makes bytes bytes of zeroed memory.
   explicit Block(std::uint32_t bytes) : words_((bytes + 7U) / 8U + 1U, 0U), bytes_(bytes) {}
   /// The memory.
-  void* data() { return words_.data(); }
+  void* data() {
+    return words_.data();
+  }
   /// Its size in bytes.
-  std::uint32_t size() const { return bytes_; }
+  std::uint32_t size() const {
+    return bytes_;
+  }
   /// The memory as bytes.
-  std::uint8_t* bytes() { return reinterpret_cast<std::uint8_t*>(words_.data()); }
+  std::uint8_t* bytes() {
+    return reinterpret_cast<std::uint8_t*>(words_.data());
+  }
 
  private:
   /// The memory, in 8-byte words.
@@ -54,8 +59,7 @@ class Block {
 class Link {
  public:
   /// Builds the link from cfg; check ok().
-  explicit Link(const tpp_link_config& cfg = Config())
-      : block_(tpp_link_state_size(&cfg)) {
+  explicit Link(const tpp_link_config& cfg = Config()) : block_(tpp_link_state_size(&cfg)) {
     rc_ = tpp_link_init(block_.data(), block_.size(), &cfg, &link_);
   }
   /// Releases the link.
@@ -69,11 +73,17 @@ class Link {
   /// Not assignable.
   Link& operator=(const Link&) = delete;
   /// The link.
-  tpp_link* get() { return link_; }
+  tpp_link* get() {
+    return link_;
+  }
   /// True when the link was initialised.
-  bool ok() const { return rc_ == TPP_LINK_OK; }
+  bool ok() const {
+    return rc_ == TPP_LINK_OK;
+  }
   /// The memory of the link.
-  Block& block() { return block_; }
+  Block& block() {
+    return block_;
+  }
 
  private:
   /// The memory.

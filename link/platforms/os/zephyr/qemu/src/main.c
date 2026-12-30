@@ -9,20 +9,20 @@
 #include "test.h"
 #include "tpp/link/codes.h"
 
-#define WATCHDOG_MS 20000 ///< virtual time: a run that is stuck (a lost wake) ends here, with its own status
+#define WATCHDOG_MS 20000  ///< virtual time: a run that is stuck (a lost wake) ends here, with its own status
 
 tpp_os_signal test_sig;
 
-static uint32_t checks;                   ///< The checks made so far.
-static uint32_t failures;                 ///< The checks that failed so far.
-static struct k_thread helper_thread;     ///< The helper thread.
+static uint32_t checks;                ///< The checks made so far.
+static uint32_t failures;              ///< The checks that failed so far.
+static struct k_thread helper_thread;  ///< The helper thread.
 /* The stack of the helper thread, and the semaphore that test_helper_run gives to start the helper's job. Hidden from Doxygen, which reads the Zephyr macros as functions. */
 /// @cond
 static K_THREAD_STACK_DEFINE(helper_stack, 1024);
 static K_SEM_DEFINE(helper_go, 0, 1);
 /// @endcond
-static void (*volatile helper_job)(void); ///< The job that the helper thread runs next.
-static struct k_timer watchdog;           ///< The timer that ends a stuck run.
+static void (*volatile helper_job)(void);  ///< The job that the helper thread runs next.
+static struct k_timer watchdog;            ///< The timer that ends a stuck run.
 
 void test_check(int ok, const char *name, uint64_t value) {
     checks++;
@@ -36,7 +36,7 @@ void test_check(int ok, const char *name, uint64_t value) {
 
 void test_exit(int status) {
     const uint32_t block[2] = {0x20026u, (uint32_t)status}; /* ADP_Stopped_ApplicationExit and the exit status of QEMU */
-    register uint32_t op __asm__("r0") = 0x20u;              /* SYS_EXIT_EXTENDED */
+    register uint32_t op __asm__("r0") = 0x20u;             /* SYS_EXIT_EXTENDED */
     register const uint32_t *arg __asm__("r1") = block;
     for (;;) {
         __asm__ volatile("bkpt 0xAB" : "+r"(op) : "r"(arg) : "memory");

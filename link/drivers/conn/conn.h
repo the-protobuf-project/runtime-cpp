@@ -25,9 +25,9 @@ extern "C" {
 
 /** The slot: raw bytes aligned for a 64-bit integer or a pointer. */
 typedef union tpp_link_conn_slot {
-    uint64_t align_;                     /**< only for the alignment */
-    void *align_ptr_;                    /**< only for the alignment */
-    uint8_t bytes[TPP_LINK_CONN_SLOT_BYTES];  /**< the bytes of the driver's state */
+    uint64_t align_;                         /**< only for the alignment */
+    void *align_ptr_;                        /**< only for the alignment */
+    uint8_t bytes[TPP_LINK_CONN_SLOT_BYTES]; /**< the bytes of the driver's state */
 } tpp_link_conn_slot;
 
 /** An event of the transport (the events hook): it is up; unit = the unit size now. */
@@ -59,20 +59,20 @@ typedef struct tpp_link_conn_hooks {
 
 /** A link joined to a transport; caller storage. A zeroed conn is empty. Fields are set by the functions below, never by hand. */
 typedef struct tpp_link_conn {
-    /** @{ */ uint32_t struct_size, abi_version;   /**< sizeof and TPP_LINK_ABI_VERSION, written by the factory; 0 while empty */ /** @} */
-    tpp_link *link;                      /**< the link in the caller's memory; NULL for a conn that only holds a transport (C++) */
-    void *nonce_user;                    /**< config.user, for nonce */
-    uint32_t (*nonce)(void *user);       /**< config.nonce, else the driver's; NULL when neither gave one */
-    void (*close_fn)(void *state);       /**< the driver's close, given the slot; run by tpp_link_conn_close when owned */
-    uint8_t *line;                       /**< one more wire unit of the caller's memory, for a driver that buffers (serial); or NULL */
-    const tpp_link_conn_hooks *hooks;    /**< the driver's hooks (tpp_link_conn_hook), or NULL */
-    uint64_t last_ms;                    /**< the time of the latest step: the time of the CLOSE that closing sends */
-    /** @{ */ uint32_t line_cap, owned;            /**< its size; non-zero when connect opened the transport (use: zero) */ /** @} */
-    uint32_t started;                    /**< no events hook: the first step has started the handshake */
-    uint32_t pending_unit;               /**< events hook: the unit size of an UP that waits for a nonce, else zero */
-    tpp_link_transport_ops ops;          /**< the transport's operations and facts */
-    tpp_host_pump pump;                  /**< the step of the application loop */
-    tpp_link_conn_slot slot;             /**< the driver's state */
+    /** @{ */ uint32_t struct_size, abi_version; /**< sizeof and TPP_LINK_ABI_VERSION, written by the factory; 0 while empty */ /** @} */
+    tpp_link *link;                   /**< the link in the caller's memory; NULL for a conn that only holds a transport (C++) */
+    void *nonce_user;                 /**< config.user, for nonce */
+    uint32_t (*nonce)(void *user);    /**< config.nonce, else the driver's; NULL when neither gave one */
+    void (*close_fn)(void *state);    /**< the driver's close, given the slot; run by tpp_link_conn_close when owned */
+    uint8_t *line;                    /**< one more wire unit of the caller's memory, for a driver that buffers (serial); or NULL */
+    const tpp_link_conn_hooks *hooks; /**< the driver's hooks (tpp_link_conn_hook), or NULL */
+    uint64_t last_ms;                 /**< the time of the latest step: the time of the CLOSE that closing sends */
+    /** @{ */ uint32_t line_cap, owned; /**< its size; non-zero when connect opened the transport (use: zero) */ /** @} */
+    uint32_t started;           /**< no events hook: the first step has started the handshake */
+    uint32_t pending_unit;      /**< events hook: the unit size of an UP that waits for a nonce, else zero */
+    tpp_link_transport_ops ops; /**< the transport's operations and facts */
+    tpp_host_pump pump;         /**< the step of the application loop */
+    tpp_link_conn_slot slot;    /**< the driver's state */
 } tpp_link_conn;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu

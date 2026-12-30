@@ -28,8 +28,11 @@ std::unique_ptr<Start> Boot(tpp_hw_reset reason) {
   s->kept.boot(CrashLoop().boot(reason));
   for (std::uint32_t i = 0; i < s->kept.found(); ++i) {
     const tpp::fw::LogEntry e = s->kept.line(i);
-    if (e.has_value) s->log.add(e.level, e.text, e.value);
-    else s->log.add(e.level, e.text);
+    if (e.has_value) {
+      s->log.add(e.level, e.text, e.value);
+    } else {
+      s->log.add(e.level, e.text);
+    }
   }
   s->log.keep_in(&s->kept);
   return s;
@@ -46,7 +49,7 @@ TEST(KeptLog, ErrorAndWarnLinesSurviveAWatchdogResetWithTheReasonAfterThem) {
   auto first = Boot(TPP_HW_RESET_POWER_ON);
   EXPECT_EQ(first->kept.slots(), KeptLog::kLines);
   EXPECT_EQ(first->kept.found(), 0u);
-  first->log.add(LogLevel::Info, "link open");          // not kept
+  first->log.add(LogLevel::Info, "link open");  // not kept
   first->log.add(LogLevel::Warn, "link lost");
   first->log.add(LogLevel::Error, "store failures", 3);
   first.reset();
@@ -67,7 +70,9 @@ TEST(KeptLog, ErrorAndWarnLinesSurviveAWatchdogResetWithTheReasonAfterThem) {
 TEST(KeptLog, ACrashLoopWithNoNewLinesAddsNoMoreRestartLines) {
   sim::reset();
   Boot(TPP_HW_RESET_POWER_ON)->log.add(LogLevel::Error, "panic soon");
-  for (int i = 0; i < 3; ++i) Boot(TPP_HW_RESET_CRASH).reset();
+  for (int i = 0; i < 3; ++i) {
+    Boot(TPP_HW_RESET_CRASH).reset();
+  }
   auto last = Boot(TPP_HW_RESET_CRASH);
   ASSERT_EQ(last->kept.found(), 2u);
   EXPECT_EQ(Found(last->kept, 0), "panic soon");
@@ -83,7 +88,9 @@ TEST(KeptLog, APowerOnStartsEmpty) {
 TEST(KeptLog, AFullBlockKeepsTheNewestAndALongTextIsCut) {
   sim::reset();
   auto first = Boot(TPP_HW_RESET_POWER_ON);
-  for (int i = 0; i < 10; ++i) first->log.add(LogLevel::Warn, "warn", i);
+  for (int i = 0; i < 10; ++i) {
+    first->log.add(LogLevel::Warn, "warn", i);
+  }
   first->log.add(LogLevel::Error, "a text that is far longer than a slot");
   first.reset();
   auto second = Boot(TPP_HW_RESET_SOFTWARE);

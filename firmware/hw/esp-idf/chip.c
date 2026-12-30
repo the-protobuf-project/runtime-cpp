@@ -20,7 +20,7 @@
 
 /** tpp_hw_restart on the ESP32-S3: esp_restart. It runs the shutdown handlers of the application, then restarts both CPUs, and does not return. */
 int32_t tpp_hw_restart(void) {
-  esp_restart(); /* esp_system.h:79: never returns; the next start has the reason ESP_RST_SW unless a panic hint is set, which we do not set */
+    esp_restart(); /* esp_system.h:79: never returns; the next start has the reason ESP_RST_SW unless a panic hint is set, which we do not set */
 }
 
 /**
@@ -34,33 +34,33 @@ int32_t tpp_hw_restart(void) {
  * @param reason the reason of ESP-IDF @return the reason of the library
  */
 static tpp_hw_reset map_reason(esp_reset_reason_t reason) {
-  switch (reason) {
-    case ESP_RST_POWERON:
-      return TPP_HW_RESET_POWER_ON;
-    case ESP_RST_EXT:
-    case ESP_RST_SDIO:
-    case ESP_RST_USB:
-    case ESP_RST_JTAG:
-      return TPP_HW_RESET_PIN;
-    case ESP_RST_SW:
-      return TPP_HW_RESET_SOFTWARE;
-    case ESP_RST_PANIC:
-    case ESP_RST_EFUSE:
-    case ESP_RST_CPU_LOCKUP:
-      return TPP_HW_RESET_CRASH;
-    case ESP_RST_INT_WDT:
-    case ESP_RST_TASK_WDT:
-    case ESP_RST_WDT:
-      return TPP_HW_RESET_WATCHDOG;
-    case ESP_RST_DEEPSLEEP:
-      return TPP_HW_RESET_WAKE;
-    case ESP_RST_BROWNOUT:
-    case ESP_RST_PWR_GLITCH:
-      return TPP_HW_RESET_BROWNOUT;
-    case ESP_RST_UNKNOWN:
-    default:
-      return TPP_HW_RESET_UNKNOWN;
-  }
+    switch (reason) {
+        case ESP_RST_POWERON:
+            return TPP_HW_RESET_POWER_ON;
+        case ESP_RST_EXT:
+        case ESP_RST_SDIO:
+        case ESP_RST_USB:
+        case ESP_RST_JTAG:
+            return TPP_HW_RESET_PIN;
+        case ESP_RST_SW:
+            return TPP_HW_RESET_SOFTWARE;
+        case ESP_RST_PANIC:
+        case ESP_RST_EFUSE:
+        case ESP_RST_CPU_LOCKUP:
+            return TPP_HW_RESET_CRASH;
+        case ESP_RST_INT_WDT:
+        case ESP_RST_TASK_WDT:
+        case ESP_RST_WDT:
+            return TPP_HW_RESET_WATCHDOG;
+        case ESP_RST_DEEPSLEEP:
+            return TPP_HW_RESET_WAKE;
+        case ESP_RST_BROWNOUT:
+        case ESP_RST_PWR_GLITCH:
+            return TPP_HW_RESET_BROWNOUT;
+        case ESP_RST_UNKNOWN:
+        default:
+            return TPP_HW_RESET_UNKNOWN;
+    }
 }
 
 /**
@@ -70,16 +70,17 @@ static tpp_hw_reset map_reason(esp_reset_reason_t reason) {
  */
 static void entropy_once(void) {
 #if CONFIG_TPP_FW_ENTROPY_ADC
-  tpp_idf_entropy_start();
+    tpp_idf_entropy_start();
 #endif
 }
 
 /** tpp_hw_reset_reason on the ESP32-S3: esp_reset_reason through map_reason, and the first call also starts the entropy source (entropy_once). Task of the runner. */
 int32_t tpp_hw_reset_reason(tpp_hw_reset *reason) {
-  if (reason == NULL) {
-    return TPP_LINK_E_INVALID_ARGUMENT;
-  }
-  entropy_once();
-  *reason = map_reason(esp_reset_reason()); /* the answer is made once at start (reset_reason.c: esp_reset_reason_init) and kept: any number of calls give the same */
-  return TPP_LINK_OK;
+    if (reason == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    entropy_once();
+    *reason = map_reason(
+        esp_reset_reason()); /* the answer is made once at start (reset_reason.c: esp_reset_reason_init) and kept: any number of calls give the same */
+    return TPP_LINK_OK;
 }

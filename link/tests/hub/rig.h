@@ -48,16 +48,16 @@ using Log = std::vector<std::string>;
 
 /// What a test service answers and what the hub did to it.
 struct Model {
-  std::string name;                                   ///< Its name in the log.
-  std::set<std::uint32_t> messages, requests;         ///< The ids it owns.
-  std::set<std::uint32_t> callee, caller;             ///< The calls its slots hold, as callee and as caller.
-  std::int32_t answer = TPP_LINK_OK;                  ///< What it answers for something it owns.
-  std::int32_t poll_result = 0;                       ///< What its poll returns.
-  std::vector<std::uint32_t> asked, got;              ///< The ids and call ids it was asked about, and those it owned.
+  std::string name;                                            ///< Its name in the log.
+  std::set<std::uint32_t> messages, requests;                  ///< The ids it owns.
+  std::set<std::uint32_t> callee, caller;                      ///< The calls its slots hold, as callee and as caller.
+  std::int32_t answer = TPP_LINK_OK;                           ///< What it answers for something it owns.
+  std::int32_t poll_result = 0;                                ///< What its poll returns.
+  std::vector<std::uint32_t> asked, got;                       ///< The ids and call ids it was asked about, and those it owned.
   std::vector<std::pair<std::uint32_t, std::int32_t>> events;  ///< The events it saw: code and arg.
-  int polls = 0;                                      ///< How often its poll ran.
-  int ended = 0;                                      ///< How many served calls it ended (a session lost, a call cancelled or expired).
-  Log* log = nullptr;                                 ///< The shared log, or none.
+  int polls = 0;                                               ///< How often its poll ran.
+  int ended = 0;                                               ///< How many served calls it ended (a session lost, a call cancelled or expired).
+  Log* log = nullptr;                                          ///< The shared log, or none.
 };
 
 /// The service object: the node of the hub first, so that the address the hub passes is this object.
@@ -67,32 +67,42 @@ struct Svc {
 };
 
 /// The model behind the address that the hub passes to an operation.
-inline Model& Of(void* svc) { return *static_cast<Svc*>(svc)->model; }
+inline Model& Of(void* svc) {
+  return *static_cast<Svc*>(svc)->model;
+}
 
 /// The operations of a test service: each writes down what it was asked and answers from its model.
 inline const tpp_link_hub_ops* Ops() {
   static const tpp_link_hub_ops ops = {
       [](void* s, const tpp_link_message* m) {
         Of(s).asked.push_back(m->id);
-        if (Of(s).messages.count(m->id) == 0) return TPP_LINK_E_UNKNOWN_ID;
+        if (Of(s).messages.count(m->id) == 0) {
+          return TPP_LINK_E_UNKNOWN_ID;
+        }
         Of(s).got.push_back(m->id);
         return Of(s).answer;
       },
       [](void* s, const tpp_link_request* r) {
         Of(s).asked.push_back(r->id);
-        if (Of(s).requests.count(r->id) == 0) return TPP_LINK_E_UNKNOWN_ID;
+        if (Of(s).requests.count(r->id) == 0) {
+          return TPP_LINK_E_UNKNOWN_ID;
+        }
         Of(s).got.push_back(r->call_id);
         return Of(s).answer;
       },
       [](void* s, const tpp_link_item* it) {
         Of(s).asked.push_back(it->call_id);
-        if (Of(s).callee.count(it->call_id) == 0) return TPP_LINK_E_NOT_FOUND;
+        if (Of(s).callee.count(it->call_id) == 0) {
+          return TPP_LINK_E_NOT_FOUND;
+        }
         Of(s).got.push_back(it->call_id);
         return Of(s).answer;
       },
       [](void* s, const tpp_link_item* it) {
         Of(s).asked.push_back(it->call_id);
-        if (Of(s).caller.count(it->call_id) == 0) return TPP_LINK_E_NOT_FOUND;
+        if (Of(s).caller.count(it->call_id) == 0) {
+          return TPP_LINK_E_NOT_FOUND;
+        }
         Of(s).got.push_back(it->call_id);
         return Of(s).answer;
       },
@@ -100,7 +110,9 @@ inline const tpp_link_hub_ops* Ops() {
       [](void* s, const tpp_link_event* e) {
         Model& m = Of(s);
         m.events.emplace_back(e->code, e->arg);
-        if (m.log != nullptr) m.log->push_back(m.name + ":" + std::to_string(e->code));
+        if (m.log != nullptr) {
+          m.log->push_back(m.name + ":" + std::to_string(e->code));
+        }
         if (e->code == TPP_LINK_EV_LOST) {  // what a generated service does: every served call still open ends, once
           m.ended += static_cast<int>(m.callee.size());
           m.callee.clear();
@@ -133,7 +145,9 @@ class Fake {
     return tpp_link_hub_attach(&hub, &svc.node, &table, Ops(), window);
   }
   /// True while the node is zero: it was never attached, or every attach was refused.
-  bool Loose() const { return svc.node.ops == nullptr && svc.node.next == nullptr; }
+  bool Loose() const {
+    return svc.node.ops == nullptr && svc.node.next == nullptr;
+  }
   /// The object the hub knows.
   Svc svc;
   /// What it does.

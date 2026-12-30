@@ -13,18 +13,18 @@ namespace {
 using namespace tpp_test;
 
 TEST(Room, FragmentRowsOfTheTableX6) {
-  struct Row { std::uint32_t size, offset, head, room; };
+  struct Row {
+    std::uint32_t size, offset, head, room;
+  };
   const Row rows[] = {
-      {20, 0, 1 + 1, 14},       // first fragment, id <= 127, total_len <= 127: header 6
-      {20, 0, 2 + 1, 13},       // total_len 128..16383: header 7
-      {20, 0, 3 + 1, 12},       // total_len 16384..65535: header 8
-      {20, 127, 0, 16},         // continuation, offset <= 127: header 4
-      {20, 128, 0, 15},         // offset 128..16383: header 5
-      {20, 16383, 0, 15},
-      {20, 16384, 0, 14},       // offset 16384..65534: header 6
-      {20, 65534, 0, 14},
-      {244, 0, 2 + 1, 237},     // the 1024-byte transfer at 244
-      {20, 0, 2 + 2, 12},       // a 2-byte id: header 8
+      {20, 0, 1 + 1, 14},                        // first fragment, id <= 127, total_len <= 127: header 6
+      {20, 0, 2 + 1, 13},                        // total_len 128..16383: header 7
+      {20, 0, 3 + 1, 12},                        // total_len 16384..65535: header 8
+      {20, 127, 0, 16},                          // continuation, offset <= 127: header 4
+      {20, 128, 0, 15},                          // offset 128..16383: header 5
+      {20, 16383, 0, 15}, {20, 16384, 0, 14},    // offset 16384..65534: header 6
+      {20, 65534, 0, 14}, {244, 0, 2 + 1, 237},  // the 1024-byte transfer at 244
+      {20, 0, 2 + 2, 12},                        // a 2-byte id: header 8
   };
   for (const Row& r : rows) {
     std::uint32_t room = 0;
@@ -60,8 +60,11 @@ Transfer Send1024(std::uint32_t size) {
   while (offset < payload.size()) {
     std::uint32_t room = 0;
     const std::uint32_t head = offset == 0 ? 2u + 1u : 0u;  // total_len (2 bytes) and the id
-    if (offset == 0 && 3 + 1 + payload.size() <= size) room = static_cast<std::uint32_t>(payload.size());
-    else EXPECT_EQ(tpp_link_pkt_room(size, offset, head, &room), TPP_LINK_OK);
+    if (offset == 0 && 3 + 1 + payload.size() <= size) {
+      room = static_cast<std::uint32_t>(payload.size());
+    } else {
+      EXPECT_EQ(tpp_link_pkt_room(size, offset, head, &room), TPP_LINK_OK);
+    }
     const std::uint32_t n = std::min<std::uint32_t>(room, static_cast<std::uint32_t>(payload.size()) - offset);
     const Bytes part(payload.begin() + offset, payload.begin() + offset + n);
     tpp_link_pkt p = Data(TPP_LINK_PF_FRAG | TPP_LINK_PF_ACKREQ, 3, 0, 0, part);
@@ -77,7 +80,9 @@ Transfer Send1024(std::uint32_t size) {
     const std::size_t skip = offset == 0 ? 1 : 0;  // the id
     got.insert(got.end(), r.body.begin() + static_cast<std::ptrdiff_t>(skip), r.body.end());
     t.header_bytes += packet.size() - n;
-    if (t.packets == 0) t.first = n;
+    if (t.packets == 0) {
+      t.first = n;
+    }
     t.last = n;
     t.packets++;
     offset += n;

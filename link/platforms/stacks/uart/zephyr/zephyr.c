@@ -28,8 +28,8 @@
 
 /** The UARTs of the devicetree that are enabled, by their number: "uart<N>" is the node label uartN. */
 typedef struct known_uart {
-    int index;                ///< N of the node label uartN; -1 for the end
-    const struct device *dev; ///< its device
+    int index;                 ///< N of the node label uartN; -1 for the end
+    const struct device *dev;  ///< its device
 } known_uart;
 
 /// The row of kKnown for the node label uartN.
@@ -40,19 +40,19 @@ static const known_uart kKnown[] = {
     KNOWN(0)
 #endif
 #if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(uart1))
-    KNOWN(1)
+        KNOWN(1)
 #endif
 #if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(uart2))
-    KNOWN(2)
+            KNOWN(2)
 #endif
 #if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(uart3))
-    KNOWN(3)
+                KNOWN(3)
 #endif
-    {-1, NULL}, /* never used: keeps the array valid when no UART is enabled */
+                    {-1, NULL}, /* never used: keeps the array valid when no UART is enabled */
 };
-#define KNOWN_COUNT (ARRAY_SIZE(kKnown) - 1u) ///< The UARTs of kKnown, without the row that is never used.
+#define KNOWN_COUNT (ARRAY_SIZE(kKnown) - 1u)  ///< The UARTs of kKnown, without the row that is never used.
 
-static tpp_zuart_slot g_slots[KNOWN_COUNT]; ///< The slot of each UART of kKnown, in the same order.
+static tpp_zuart_slot g_slots[KNOWN_COUNT];  ///< The slot of each UART of kKnown, in the same order.
 
 /** The number in "uart<N>": 0..9 only, nothing after; -1 for anything else. @param name the name @return the number, or -1 */
 static int number_of(const char *name) {
@@ -85,8 +85,11 @@ static int32_t start(tpp_zuart_state *st, int n, uint32_t baud, int configure) {
         return TPP_LINK_E_IO;
     }
     if (configure && IS_ENABLED(CONFIG_UART_USE_RUNTIME_CONFIGURE)) {
-        const struct uart_config cfg = {.baudrate = baud, .parity = UART_CFG_PARITY_NONE, .stop_bits = UART_CFG_STOP_BITS_1,
-                                        .data_bits = UART_CFG_DATA_BITS_8, .flow_ctrl = UART_CFG_FLOW_CTRL_NONE};
+        const struct uart_config cfg = {.baudrate = baud,
+                                        .parity = UART_CFG_PARITY_NONE,
+                                        .stop_bits = UART_CFG_STOP_BITS_1,
+                                        .data_bits = UART_CFG_DATA_BITS_8,
+                                        .flow_ctrl = UART_CFG_FLOW_CTRL_NONE};
         const int rc = uart_configure(kKnown[pos].dev, &cfg);
         if (rc != 0 && rc != -ENOSYS) { /* ENOSYS: the driver keeps the devicetree's settings */
             st->error = -rc;

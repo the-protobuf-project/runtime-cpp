@@ -20,7 +20,9 @@ static void lost_mark(uint32_t profile) {
     S.d.boot.lose_mark = 1u;
     while (res == SCEN_ENDED && attempts < 50u) { /* an updater that offers again at every end */
         res = scen_host(&S);
-        if (res == SCEN_ENDED) S.attempt++, attempts++;
+        if (res == SCEN_ENDED) {
+            S.attempt++, attempts++;
+        }
     }
     printf("  lost mark, profile %u: result %u after %u attempts, restarts asked %u, steps %u\n", profile, res, attempts, S.asked, S.steps);
     CHECK(res == SCEN_STUCK && S.asked == SCEN_MAX_ASKED + 1u && S.steps < SCEN_MAX_STEPS && attempts == SCEN_MAX_ASKED); /* reported I10, and quickly */
@@ -48,7 +50,9 @@ static void stuck_trial(uint32_t profile) {
 
 /** Runs the bounds scenarios for every boot profile; 0 when every check passes. */
 int main(void) {
-    for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) lost_mark(p), no_restart(p), stuck_trial(p);
+    for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) {
+        lost_mark(p), no_restart(p), stuck_trial(p);
+    }
     check_failures += (int)scen_failures;
     return CHECK_RESULT("bound_test");
 }

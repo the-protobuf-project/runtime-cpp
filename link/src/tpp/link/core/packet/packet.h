@@ -6,7 +6,7 @@
  * TPP_LINK_E_INVALID_ARGUMENT and names the reason in out->drop (a TPP_LINK_C_* counter id of events.h, which this header
  * includes for that reason). A builder returns TPP_LINK_E_INVALID_ARGUMENT for a field that has no wire form,
  * TPP_LINK_E_BUFFER_TOO_SMALL when cap is short (then *len is the size needed, and the bytes below cap are unspecified).
- * Implemented in packet.c (varints, message header), packet_parse.c (parse) and packet_put.c (builders, room).
+ * Implemented in packet.c (varints, message header, room), packet_parse.c (parse) and packet_put.c (builders).
  * @ingroup link_packet */
 #ifndef TPP_LINK_CORE_PACKET_H_
 #define TPP_LINK_CORE_PACKET_H_
@@ -22,48 +22,48 @@ extern "C" {
 
 /** Packet types (control byte bits 5-4). */
 enum {
-    TPP_LINK_PT_HELLO = 0,             ///< HELLO: the handshake packet of section 3.4
-    TPP_LINK_PT_DATA = 1,              ///< DATA: a message or a fragment of one on a channel
-    TPP_LINK_PT_ACK = 2,               ///< ACK: a final or progress acknowledgement
-    TPP_LINK_PT_SEALED = 3             ///< SEALED: only a required side of a build with security accepts it (spec.md section 3.7)
+    TPP_LINK_PT_HELLO = 0,  ///< HELLO: the handshake packet of section 3.4
+    TPP_LINK_PT_DATA = 1,   ///< DATA: a message or a fragment of one on a channel
+    TPP_LINK_PT_ACK = 2,    ///< ACK: a final or progress acknowledgement
+    TPP_LINK_PT_SEALED = 3  ///< SEALED: only a required side of a build with security accepts it (spec.md section 3.7)
 };
 
 /** Flag bits of the control byte: FRAG and ACKREQ (DATA), PROGRESS (ACK), E (HELLO). */
 enum {
-    TPP_LINK_PF_FRAG = 1,              ///< DATA: the packet is a fragment and carries an offset
-    TPP_LINK_PF_ACKREQ = 2,            ///< DATA: the sender asks for an ACK
-    TPP_LINK_PF_PROGRESS = 1,          ///< ACK: a progress ACK with an offset, not a final one
-    TPP_LINK_PF_E = 1                  ///< HELLO: the E flag, "I have seen my own nonce echoed" (section 3.4)
+    TPP_LINK_PF_FRAG = 1,      ///< DATA: the packet is a fragment and carries an offset
+    TPP_LINK_PF_ACKREQ = 2,    ///< DATA: the sender asks for an ACK
+    TPP_LINK_PF_PROGRESS = 1,  ///< ACK: a progress ACK with an offset, not a final one
+    TPP_LINK_PF_E = 1          ///< HELLO: the E flag, "I have seen my own nonce echoed" (section 3.4)
 };
 
 /** Message kinds on channels 1..15 and control opcodes on channel 0 (the kind nibble). */
 enum {
-    TPP_LINK_KIND_PUBLISH = 0,         ///< a publish
-    TPP_LINK_KIND_REQUEST = 1,         ///< the request of a call
-    TPP_LINK_KIND_REPLY = 2,           ///< the reply of a call
-    TPP_LINK_KIND_CANCEL = 3,          ///< the cancel of a call
-    TPP_LINK_KIND_ITEM = 4,            ///< an item from the caller of a streaming call
-    TPP_LINK_KIND_END = 5,             ///< the end of the items of a streaming call
-    TPP_LINK_KIND_RITEM = 6,           ///< an item from the callee of a streaming call
-    TPP_LINK_KIND_GRANT = 7,           ///< from the callee: a limit for the ITEMs of the caller
-    TPP_LINK_KIND_RGRANT = 8,          ///< from the caller: a limit for the RITEMs of the callee
-    TPP_LINK_OP_SETUP = 0,             ///< channel 0: the SETUP message
-    TPP_LINK_OP_PING = 1,              ///< channel 0: a PING
-    TPP_LINK_OP_CLOSE = 2,             ///< channel 0: a CLOSE
-    TPP_LINK_OP_SECURE = 3             ///< channel 0: the handshake message of a required side (spec.md section 10.3); an off side answers it UNSUPPORTED
+    TPP_LINK_KIND_PUBLISH = 0,  ///< a publish
+    TPP_LINK_KIND_REQUEST = 1,  ///< the request of a call
+    TPP_LINK_KIND_REPLY = 2,    ///< the reply of a call
+    TPP_LINK_KIND_CANCEL = 3,   ///< the cancel of a call
+    TPP_LINK_KIND_ITEM = 4,     ///< an item from the caller of a streaming call
+    TPP_LINK_KIND_END = 5,      ///< the end of the items of a streaming call
+    TPP_LINK_KIND_RITEM = 6,    ///< an item from the callee of a streaming call
+    TPP_LINK_KIND_GRANT = 7,    ///< from the callee: a limit for the ITEMs of the caller
+    TPP_LINK_KIND_RGRANT = 8,   ///< from the caller: a limit for the RITEMs of the callee
+    TPP_LINK_OP_SETUP = 0,      ///< channel 0: the SETUP message
+    TPP_LINK_OP_PING = 1,       ///< channel 0: a PING
+    TPP_LINK_OP_CLOSE = 2,      ///< channel 0: a CLOSE
+    TPP_LINK_OP_SECURE = 3      ///< channel 0: the handshake message of a required side (spec.md section 10.3); an off side answers it UNSUPPORTED
 };
 
 /** Final ACK statuses (spec.md section 3.3). 8..15 are reserved. */
 enum {
-    TPP_LINK_AS_OK = 0,                ///< delivered
-    TPP_LINK_AS_BUSY = 1,              ///< no slot, no call entry, or the application refused it now; the sender sends it again (section 6.6)
-    TPP_LINK_AS_TOO_LARGE = 2,         ///< the payload or total_len is above the receiver's max_message (above 64 on channel 0)
-    TPP_LINK_AS_UNKNOWN_ID = 3,        ///< the id is outside the agreed range or retired
-    TPP_LINK_AS_UNSUPPORTED = 4,       ///< an unknown kind or opcode, an unknown channel, or a feature the receiver lacks
-    TPP_LINK_AS_NOT_OPEN = 5,          ///< an application channel before the receiver is receive-ready
-    TPP_LINK_AS_NO_HANDLER = 6,        ///< a known id that nobody registered
-    TPP_LINK_AS_MALFORMED = 7,         ///< a bad message header
-    TPP_LINK_AS_AUTH = 8               ///< only the answer to a SECURE message of a build with security (spec.md section 10.3)
+    TPP_LINK_AS_OK = 0,           ///< delivered
+    TPP_LINK_AS_BUSY = 1,         ///< no slot, no call entry, or the application refused it now; the sender sends it again (section 6.6)
+    TPP_LINK_AS_TOO_LARGE = 2,    ///< the payload or total_len is above the receiver's max_message (above 64 on channel 0)
+    TPP_LINK_AS_UNKNOWN_ID = 3,   ///< the id is outside the agreed range or retired
+    TPP_LINK_AS_UNSUPPORTED = 4,  ///< an unknown kind or opcode, an unknown channel, or a feature the receiver lacks
+    TPP_LINK_AS_NOT_OPEN = 5,     ///< an application channel before the receiver is receive-ready
+    TPP_LINK_AS_NO_HANDLER = 6,   ///< a known id that nobody registered
+    TPP_LINK_AS_MALFORMED = 7,    ///< a bad message header
+    TPP_LINK_AS_AUTH = 8          ///< only the answer to a SECURE message of a build with security (spec.md section 10.3)
 };
 
 /**
@@ -73,23 +73,23 @@ enum {
  * To build DATA, body is the payload only (the header is given as h), flags are FRAG and ACKREQ, and type is not read.
  */
 typedef struct tpp_link_pkt {
-    const uint8_t *body;               /**< DATA: the bytes after the fixed part, offset and total_len */
-    uint32_t body_len;                 /**< bytes at body */
-    /** @{ */ uint32_t offset, total_len;  /**< DATA FRAG: offset and (offset 0 only) total_len; ACK PROGRESS: offset */ /** @} */
-    /** @{ */ uint32_t my_nonce, echo_nonce;  /**< HELLO: the sender's nonce and the nonce it echoes */ /** @} */
-    /** @{ */ uint16_t max_packet, max_message, names_count;  /**< HELLO: the sender's limits and the size of its name table */ /** @} */
-    /** @{ */ uint8_t type, flags, channel, kind;  /**< the packet type, the flag bits, the channel and (DATA) the kind nibble */ /** @} */
-    /** @{ */ uint8_t seq, status;  /**< the sequence number and (ACK) the status nibble */ /** @} */
-    /** @{ */ uint8_t versions, frag_window, capabilities;  /**< HELLO: the versions, the fragment window and the capability bits */ /** @} */
-    uint8_t drop;                      /**< set on failure: the TPP_LINK_C_* counter of the drop reason */
+    const uint8_t *body; /**< DATA: the bytes after the fixed part, offset and total_len */
+    uint32_t body_len;   /**< bytes at body */
+    /** @{ */ uint32_t offset, total_len; /**< DATA FRAG: offset and (offset 0 only) total_len; ACK PROGRESS: offset */             /** @} */
+    /** @{ */ uint32_t my_nonce, echo_nonce; /**< HELLO: the sender's nonce and the nonce it echoes */                              /** @} */
+    /** @{ */ uint16_t max_packet, max_message, names_count; /**< HELLO: the sender's limits and the size of its name table */      /** @} */
+    /** @{ */ uint8_t type, flags, channel, kind; /**< the packet type, the flag bits, the channel and (DATA) the kind nibble */    /** @} */
+    /** @{ */ uint8_t seq, status; /**< the sequence number and (ACK) the status nibble */                                          /** @} */
+    /** @{ */ uint8_t versions, frag_window, capabilities; /**< HELLO: the versions, the fragment window and the capability bits */ /** @} */
+    uint8_t drop; /**< set on failure: the TPP_LINK_C_* counter of the drop reason */
 } tpp_link_pkt;
 
 /** A parsed message header (spec.md section 7.1). size is the number of header bytes. A header of an END, GRANT or RGRANT with payload bytes after it is an error. */
 typedef struct tpp_link_msg_head {
-    uint32_t deadline_ms;              /**< REQUEST: the deadline in ms */
-    /** @{ */ uint16_t id, call_id;  /**< PUBLISH, REQUEST: id; REQUEST, REPLY, CANCEL: call_id */ /** @} */
-    /** @{ */ uint8_t kind, status, size;  /**< the kind, (REPLY) the status, and the number of header bytes */ /** @} */
-    uint8_t limit;                     /**< GRANT, RGRANT: the credit */
+    uint32_t deadline_ms;                                                                                      /**< REQUEST: the deadline in ms */
+    /** @{ */ uint16_t id, call_id; /**< PUBLISH, REQUEST: id; REQUEST, REPLY, CANCEL: call_id */              /** @} */
+    /** @{ */ uint8_t kind, status, size; /**< the kind, (REPLY) the status, and the number of header bytes */ /** @} */
+    uint8_t limit;                                                                                             /**< GRANT, RGRANT: the credit */
 } tpp_link_msg_head;
 
 /** Writes value as a minimal varint (7 bits per byte, low group first); *used is the byte count (the size needed on BUFFER_TOO_SMALL). @param value the value @param out the output buffer @param cap the bytes at out @param used receives the byte count @return TPP_LINK_OK, or TPP_LINK_E_BUFFER_TOO_SMALL */

@@ -36,17 +36,20 @@ concept ConnectionAware = Transport<T> && requires(T& t) {
 };
 
 /** The definition of LinkBase::flush (documented where it is declared). */
-template <class Transport>
-bool LinkBase::flush(Transport& t, std::uint64_t now) {
+template <class Transport> bool LinkBase::flush(Transport& t, std::uint64_t now) {
   for (;;) {
     if (held_ == 0) {
       const Result<std::size_t> n = poll_send(std::span<std::byte>(b_.tx, b_.tx_n), now);
-      if (!n || n.value() == 0) return true;
+      if (!n || n.value() == 0) {
+        return true;
+      }
       held_ = static_cast<std::uint32_t>(n.value());
     }
     const Status s = t.send(std::span<const std::byte>(b_.tx, held_));
-    if (s == Status::WouldBlock) return false;  // kept: it was taken from the core and is sent first next time
-    held_ = 0;                                  // sent, or a hard error: the core retransmits what needs it
+    if (s == Status::WouldBlock) {
+      return false;  // kept: it was taken from the core and is sent first next time
+    }
+    held_ = 0;  // sent, or a hard error: the core retransmits what needs it
   }
 }
 
@@ -56,8 +59,7 @@ bool LinkBase::flush(Transport& t, std::uint64_t now) {
  * InvalidArgument, and with a source that gives 0 with Io, as the conn layer does (spec.md section 8.1: unpredictable, never 0). A refused start
  * leaves the link in Closed and untouched, remembers the status (nonce_status()), and pump asks again after kNonceRetryMs.
  */
-template <class Transport>
-std::uint64_t LinkBase::pump(Transport& t, std::uint64_t now) {
+template <class Transport> std::uint64_t LinkBase::pump(Transport& t, std::uint64_t now) {
   static_assert(tpp::link::Transport<Transport>, "a Transport has facts(), send(span) -> Status and receive(span) -> Result<size_t>");
   now_ = now;
   std::uint64_t retry = UINT64_MAX;  // when to ask a source that had no value again
@@ -80,7 +82,9 @@ std::uint64_t LinkBase::pump(Transport& t, std::uint64_t now) {
   bool clear = flush(t, now);
   for (int i = 0; i < 32; ++i) {  // at most 32 units per call, so that one chatty peer cannot hold the loop
     const Result<std::size_t> n = t.receive(std::span<std::byte>(b_.rx, b_.rx_n));
-    if (!n || n.value() == 0) break;
+    if (!n || n.value() == 0) {
+      break;
+    }
     (void)receive(std::span<const std::byte>(b_.rx, n.value()), now);
     clear = flush(t, now) && clear;
   }

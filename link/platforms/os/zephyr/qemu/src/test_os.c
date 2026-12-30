@@ -6,10 +6,10 @@
 #include "test.h"
 #include "tpp/link/codes.h"
 
-static volatile int32_t isr_wait_rc = 99; ///< What a wait in the interrupt returned; 99 until it ran.
-static volatile int32_t isr_init_rc = 99; ///< What an init in the interrupt returned; 99 until it ran.
-static struct k_timer timer;              ///< The kernel timer whose handler is the interrupt of the tests.
-static tpp_os_signal scratch;             ///< A signal that the interrupt tries to initialise.
+static volatile int32_t isr_wait_rc = 99;  ///< What a wait in the interrupt returned; 99 until it ran.
+static volatile int32_t isr_init_rc = 99;  ///< What an init in the interrupt returned; 99 until it ran.
+static struct k_timer timer;               ///< The kernel timer whose handler is the interrupt of the tests.
+static tpp_os_signal scratch;              ///< A signal that the interrupt tries to initialise.
 
 /** In the interrupt (the handler of a kernel timer runs in the interrupt of the system clock): a wait and an init are refused; then the wake. @param t the timer (not used) */
 static void hook_refuse_then_wake(struct k_timer *t) {

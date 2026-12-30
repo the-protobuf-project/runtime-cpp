@@ -50,7 +50,6 @@ TEST_F(Report, ALateReportOfAnOldConnectionNeitherEndsNorAnswersTheNewOne) {
   EXPECT_EQ(r.Send(Unit(20)), TPP_LINK_OK);
 }
 
-
 TEST_F(Report, UnitsMadeForTheOldSizeAreDroppedUntilLinkIsToldTheNewOneAndAreAFaultAfter) {
   Rig r;
   Up(r);

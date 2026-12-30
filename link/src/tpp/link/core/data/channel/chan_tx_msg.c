@@ -18,20 +18,26 @@ static uint32_t vlen(uint32_t v) {
 
 uint32_t tpp_link_chtx_head_size(const tpp_link_msg_head *h) {
     switch (h->kind) {
-    case TPP_LINK_KIND_PUBLISH: return vlen(h->id);
-    case TPP_LINK_KIND_REQUEST: return vlen(h->id) + 2u + vlen(h->deadline_ms);
-    case TPP_LINK_KIND_REPLY: return 3u;
+        case TPP_LINK_KIND_PUBLISH:
+            return vlen(h->id);
+        case TPP_LINK_KIND_REQUEST:
+            return vlen(h->id) + 2u + vlen(h->deadline_ms);
+        case TPP_LINK_KIND_REPLY:
+            return 3u;
 #if TPP_LINK_STREAMING
-    case TPP_LINK_KIND_ITEM:
-    case TPP_LINK_KIND_END:
-    case TPP_LINK_KIND_RITEM:
+        case TPP_LINK_KIND_ITEM:
+        case TPP_LINK_KIND_END:
+        case TPP_LINK_KIND_RITEM:
 #endif
-    case TPP_LINK_KIND_CANCEL: return 2u;
+        case TPP_LINK_KIND_CANCEL:
+            return 2u;
 #if TPP_LINK_STREAMING
-    case TPP_LINK_KIND_GRANT:
-    case TPP_LINK_KIND_RGRANT: return 3u;
+        case TPP_LINK_KIND_GRANT:
+        case TPP_LINK_KIND_RGRANT:
+            return 3u;
 #endif
-    default: return 0u;
+        default:
+            return 0u;
     }
 }
 
@@ -50,7 +56,6 @@ int32_t tpp_link_chtx_cut(uint32_t size, uint32_t head, uint32_t length, uint32_
     *n = room < length - offset ? room : length - offset;
     return TPP_LINK_OK;
 }
-
 
 /* Fills m from transmit slot idx; a REQUEST carries the deadline field of its first packet. */
 void tpp_link_chtx_load_slot(tpp_link *l, uint32_t idx, tpp_link_chtx_msg *m) {
@@ -91,7 +96,7 @@ int tpp_link_chtx_load_entry(tpp_link *l, tpp_link_channel *c, tpp_link_chtx_msg
 
 /* Writes the packet of m at offset into out; *n is the payload bytes it carries. */
 int32_t tpp_link_chtx_emit(const tpp_link_chtx_msg *m, uint32_t channel, uint32_t seq, uint32_t ackreq, uint32_t size, uint32_t offset, uint8_t *out,
-                    uint32_t cap, uint32_t *len, uint32_t *n, uint32_t *frag) {
+                           uint32_t cap, uint32_t *len, uint32_t *n, uint32_t *frag) {
     tpp_link_pkt p;
     if (tpp_link_chtx_cut(size, m->head_size, m->length, offset, n, frag) != TPP_LINK_OK) {
         return TPP_LINK_E_NOT_FOUND;
@@ -105,7 +110,5 @@ int32_t tpp_link_chtx_emit(const tpp_link_chtx_msg *m, uint32_t channel, uint32_
     p.total_len = m->length;
     p.body = m->data != NULL ? &m->data[offset] : NULL;
     p.body_len = *n;
-    return tpp_link_pkt_put_data(&p, (offset == 0u && m->has_head != 0u) ? &m->head : NULL, out, cap, len) == TPP_LINK_OK
-               ? TPP_LINK_OK
-               : TPP_LINK_E_NOT_FOUND;
+    return tpp_link_pkt_put_data(&p, (offset == 0u && m->has_head != 0u) ? &m->head : NULL, out, cap, len) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_NOT_FOUND;
 }

@@ -15,27 +15,29 @@ namespace tpp::updates {
 
 /** The state of an attempt (messages.md, UpdateState): the same numbers as tpp_updates_state. */
 enum class State : std::uint8_t {
-  Idle = TPP_UPDATES_STATE_IDLE,              ///< No active attempt.
-  Offered = TPP_UPDATES_STATE_OFFERED,        ///< An offer was accepted; no byte received.
+  Idle = TPP_UPDATES_STATE_IDLE,                ///< No active attempt.
+  Offered = TPP_UPDATES_STATE_OFFERED,          ///< An offer was accepted; no byte received.
   Downloading = TPP_UPDATES_STATE_DOWNLOADING,  ///< Receiving the image.
-  Verifying = TPP_UPDATES_STATE_VERIFYING,    ///< All bytes are in; the digest is checked.
-  Ready = TPP_UPDATES_STATE_READY,            ///< The digest matched; nothing boots from the slot yet.
-  Switching = TPP_UPDATES_STATE_SWITCHING,    ///< Being marked for one trial boot.
-  Trial = TPP_UPDATES_STATE_TRIAL,            ///< The new image runs once, not yet confirmed.
-  Confirmed = TPP_UPDATES_STATE_CONFIRMED,    ///< End: the new image is permanent.
-  RolledBack = TPP_UPDATES_STATE_ROLLED_BACK,  ///< End: the old image runs again.
-  Failed = TPP_UPDATES_STATE_FAILED,          ///< End: the attempt ended before the switch.
+  Verifying = TPP_UPDATES_STATE_VERIFYING,      ///< All bytes are in; the digest is checked.
+  Ready = TPP_UPDATES_STATE_READY,              ///< The digest matched; nothing boots from the slot yet.
+  Switching = TPP_UPDATES_STATE_SWITCHING,      ///< Being marked for one trial boot.
+  Trial = TPP_UPDATES_STATE_TRIAL,              ///< The new image runs once, not yet confirmed.
+  Confirmed = TPP_UPDATES_STATE_CONFIRMED,      ///< End: the new image is permanent.
+  RolledBack = TPP_UPDATES_STATE_ROLLED_BACK,   ///< End: the old image runs again.
+  Failed = TPP_UPDATES_STATE_FAILED,            ///< End: the attempt ended before the switch.
 };
 
 /** The answer of an offer, an upload start or an apply: the same numbers as tpp_updates_decision. */
 enum class Decision : std::uint8_t {
-  Accepted = TPP_UPDATES_DECISION_ACCEPTED,                ///< Taken now.
+  Accepted = TPP_UPDATES_DECISION_ACCEPTED,                 ///< Taken now.
   AlreadyAccepted = TPP_UPDATES_DECISION_ALREADY_ACCEPTED,  ///< Taken before.
-  Refused = TPP_UPDATES_DECISION_REFUSED,                  ///< A policy refusal; the reason says which.
+  Refused = TPP_UPDATES_DECISION_REFUSED,                   ///< A policy refusal; the reason says which.
 };
 
 /** True for the states that end an attempt. @param s the state @return true for the states that end an attempt */
-constexpr bool IsEnd(State s) { return s == State::Confirmed || s == State::RolledBack || s == State::Failed; }
+constexpr bool IsEnd(State s) {
+  return s == State::Confirmed || s == State::RolledBack || s == State::Failed;
+}
 
 /** The version of an image. */
 using Version = tpp_updates_version;
@@ -66,7 +68,9 @@ struct Config {
     tpp_updates_config c = {};
     c.struct_size = sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION;
     c.boot = boot, c.slot = slot, c.store = store, c.crypto = crypto, c.clock = clock, c.hooks = hooks;
-    for (int i = 0; i < 16; ++i) c.product_id[i] = product_id[i], c.audience_id[i] = audience_id[i];
+    for (int i = 0; i < 16; ++i) {
+      c.product_id[i] = product_id[i], c.audience_id[i] = audience_id[i];
+    }
     c.hw_rev = hw_rev, c.staging_count = staging_count, c.max_chunk = max_chunk, c.confirm = confirm;
     return c;
   }

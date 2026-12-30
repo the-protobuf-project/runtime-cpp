@@ -23,8 +23,18 @@ static StaticTask_t g_task;
 
 /* The configuration: raw payloads, two names; the unit is a datagram. */
 static tpp_link_config make_config(void) {
-    tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config), .max_packet = 244, .mtu = TPP_HOST_UDP_MTU, .channels = 3, .max_message = 64, .rx_slots = 1,
-                           .tx_slots = 1, .max_calls = 2, .names_count = 2, .names_digest = 0x7E31u, .codecs = g_codecs, .codecs_len = 1};
+    tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config),
+                           .max_packet = 244,
+                           .mtu = TPP_HOST_UDP_MTU,
+                           .channels = 3,
+                           .max_message = 64,
+                           .rx_slots = 1,
+                           .tx_slots = 1,
+                           .max_calls = 2,
+                           .names_count = 2,
+                           .names_digest = 0x7E31u,
+                           .codecs = g_codecs,
+                           .codecs_len = 1};
     return cfg;
 }
 
@@ -67,6 +77,5 @@ static void link_task(void *arg) {
 int main(void) {
     (void)xTaskCreateStatic(link_task, "link-udp", STACK_WORDS, NULL, 2, g_stack, &g_task);
     vTaskStartScheduler();
-    for (;;) {
-    }
+    for (;;) {}
 }

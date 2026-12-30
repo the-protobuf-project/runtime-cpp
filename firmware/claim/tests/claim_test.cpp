@@ -39,7 +39,9 @@ TEST(Claim, TheFirstClaimStartsTheApplicationAndTheSecondIsRefused) {
   EXPECT_EQ(r->app.up_runs, 1);
   const Life want[] = {Life::Check, Life::Unclaimed, Life::LinkWait, Life::Running};
   ASSERT_EQ(r->runner.machine().moves(), 4u);
-  for (std::uint32_t i = 0; i < 4; ++i) EXPECT_EQ(r->runner.machine().move_at(i).to, want[i]) << i;
+  for (std::uint32_t i = 0; i < 4; ++i) {
+    EXPECT_EQ(r->runner.machine().move_at(i).to, want[i]) << i;
+  }
   EXPECT_EQ(r->Switch(true), Rpc::Ok);
   EXPECT_EQ(sim::level(fv::kLedPin), 1);
   EXPECT_EQ(r->Claim(), 6);  // ALREADY_EXISTS
@@ -55,9 +57,14 @@ TEST(Claim, SurvivesARestartACrashAndAPowerLoss) {
   ASSERT_EQ(r->Claim(), 0);
   r.reset();
   for (int i = 0; i < 3; ++i) {
-    if (i == 1) sim::crash();
-    if (i == 2) sim::power_loss();
-    else sim::warm_restart();
+    if (i == 1) {
+      sim::crash();
+    }
+    if (i == 2) {
+      sim::power_loss();
+    } else {
+      sim::warm_restart();
+    }
     r = Up();
     EXPECT_EQ(r->runner.life(), Life::Running) << i;
     EXPECT_EQ(r->app.started_runs, 1);
@@ -104,8 +111,8 @@ TEST(Claim, BytesThatAreNoCommandAreRefusedAndDoNotClaim) {
   auto r = Up();
   EXPECT_EQ(r->Ask({0x92}), Rpc::InvalidArgument);
   EXPECT_EQ(r->Ask({0x92, 0x01}), Rpc::InvalidArgument);
-  EXPECT_EQ(r->Ask({0x92, 0x01, 0x05}), Rpc::InvalidArgument);        // a length past the end
-  EXPECT_EQ(r->Ask({0x90, 0x01, 0x01}), Rpc::InvalidArgument);        // a number where a message must be
+  EXPECT_EQ(r->Ask({0x92, 0x01, 0x05}), Rpc::InvalidArgument);  // a length past the end
+  EXPECT_EQ(r->Ask({0x90, 0x01, 0x01}), Rpc::InvalidArgument);  // a number where a message must be
   EXPECT_EQ(r->Ask({0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01}), Rpc::InvalidArgument);
   EXPECT_EQ(r->Ask({0x92, 0x01, 0x00, 0x0A, 0x00}), Rpc::InvalidArgument);  // two members
   EXPECT_EQ(r->runner.life(), Life::Unclaimed);
@@ -129,7 +136,9 @@ TEST(Claim, SafeWithNoOwnerAnswersOnlyTheClaimAndStaysSafe) {
   Up().reset();
   for (int i = 0; i < 3; ++i) {
     tpp_fw_test::Crash();
-    if (i < 2) Up().reset();
+    if (i < 2) {
+      Up().reset();
+    }
   }
   auto r = Up();
   ASSERT_EQ(r->runner.life(), Life::Safe);

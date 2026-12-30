@@ -30,7 +30,8 @@
 #include "pico/async_context.h"
 #include "pico/cyw43_arch.h"
 
-_Static_assert(TPP_BT_PORT_MAX_UNIT + 3u + 4u <= HCI_ACL_PAYLOAD_SIZE, "btstack_config.h: HCI_ACL_PAYLOAD_SIZE must hold TPP_BT_PORT_MAX_UNIT + 3 (ATT) + 4 (L2CAP)");
+_Static_assert(TPP_BT_PORT_MAX_UNIT + 3u + 4u <= HCI_ACL_PAYLOAD_SIZE,
+               "btstack_config.h: HCI_ACL_PAYLOAD_SIZE must hold TPP_BT_PORT_MAX_UNIT + 3 (ATT) + 4 (L2CAP)");
 
 tpp_btstack_state tpp_btstack_g;
 
@@ -65,12 +66,12 @@ int32_t tpp_bt_port_register(tpp_bt_port *port, uint32_t encrypted) {
     s->owner = port;
     s->encrypted = enc;
     s->error = 0;
-    s->phase = TPP_BTSTACK_PHASE_RECORDED;  /* connect: the table is added by start, after the stack exists */
+    s->phase = TPP_BTSTACK_PHASE_RECORDED; /* connect: the table is added by start, after the stack exists */
     uint16_t start = 0u, end = 0u;
     tpp_btstack_lock();
     int rc = 0;
     if (gatt_server_get_handle_range_for_service_with_uuid128(tpp_bt_uuid_service_be, &start, &end)) {
-        rc = tpp_btstack_attach();      /* use: the application's table has the service already */
+        rc = tpp_btstack_attach(); /* use: the application's table has the service already */
     }
     tpp_btstack_unlock();
     if (rc != 0) {
@@ -87,7 +88,7 @@ int32_t tpp_bt_port_bind(tpp_bt_port *port, tpp_bt_sink *sink) {
     if (port == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    tpp_btstack_lock();                 /* callbacks run with the lock held: once it is ours, none posts to the old sink */
+    tpp_btstack_lock(); /* callbacks run with the lock held: once it is ours, none posts to the old sink */
     int32_t rc = TPP_LINK_OK;
     if (sink == NULL) {
         s->sink = NULL;
@@ -95,7 +96,7 @@ int32_t tpp_bt_port_bind(tpp_bt_port *port, tpp_bt_sink *sink) {
         rc = TPP_LINK_E_BAD_STATE;
     } else {
         s->sink = sink;
-        if (s->conn) {                  /* a central is connected already: say what it would have said */
+        if (s->conn) { /* a central is connected already: say what it would have said */
             (void)tpp_btstack_post(TPP_BT_CONNECTED, s->gen, 0, NULL, 0u);
             (void)tpp_btstack_post(TPP_BT_MTU, s->gen, att_server_get_mtu(s->con), NULL, 0u);
             if (s->sub) {
@@ -123,13 +124,13 @@ int32_t tpp_bt_port_notify(tpp_bt_port *port, const uint8_t *unit, uint32_t len)
         if (len > tpp_bt_unit(att_server_get_mtu(s->con), max)) {
             rc = TPP_LINK_E_INVALID_ARGUMENT;
         } else {
-            memcpy(s->unit, unit, len);     /* the unit is the caller's for the call only */
+            memcpy(s->unit, unit, len); /* the unit is the caller's for the call only */
             s->unit_len = (uint16_t)len;
             s->pending = 1u;
             s->request.callback = tpp_btstack_on_can_send;
             s->request.context = NULL;
             const uint8_t status = att_server_request_to_send_notification(&s->request, s->con);
-            if (status != 0u) {             /* nothing follows */
+            if (status != 0u) { /* nothing follows */
                 s->pending = 0u;
             }
             rc = tpp_btstack_requested(status);
@@ -144,7 +145,7 @@ int32_t tpp_bt_port_disconnect(tpp_bt_port *port) {
     int32_t rc = TPP_LINK_E_BAD_STATE;
     tpp_btstack_lock();
     if (port != NULL && s->owner == port && s->conn) {
-        rc = gap_disconnect(s->con) == 0u ? TPP_LINK_OK : TPP_LINK_E_IO;   /* DISCONNECTED follows from the HCI event */
+        rc = gap_disconnect(s->con) == 0u ? TPP_LINK_OK : TPP_LINK_E_IO; /* DISCONNECTED follows from the HCI event */
     }
     tpp_btstack_unlock();
     return rc;

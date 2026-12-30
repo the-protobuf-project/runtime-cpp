@@ -23,14 +23,14 @@
 
 /** The fake platform. */
 typedef struct plat {
-    fake_dev d;                          /**< the fake device */
-    uint32_t region_bytes, profile;      /**< the slot size and the boot profile (a fake_profile) */
-    uint32_t next_reason;                /**< the reason of the next start (a tpp_updates_reset) */
-    uint8_t old_img[PLAT_OLD_SIZE];      /**< the image that runs on the first start */
-    void (*note)(void *user, uint32_t attempt, uint32_t state, uint32_t offset, uint32_t size);  /**< NULL, or told of each record that the core writes */
-    void *note_user;                     /**< passed to note */
-    uint8_t *map;                        /**< the mapped state file (the flash of the fake device lives in it); NULL when closed */
-    size_t map_bytes;                    /**< its size */
+    fake_dev d;                                                                                 /**< the fake device */
+    uint32_t region_bytes, profile;                                                             /**< the slot size and the boot profile (a fake_profile) */
+    uint32_t next_reason;                                                                       /**< the reason of the next start (a tpp_updates_reset) */
+    uint8_t old_img[PLAT_OLD_SIZE];                                                             /**< the image that runs on the first start */
+    void (*note)(void *user, uint32_t attempt, uint32_t state, uint32_t offset, uint32_t size); /**< NULL, or told of each record that the core writes */
+    void *note_user;                                                                            /**< passed to note */
+    uint8_t *map;     /**< the mapped state file (the flash of the fake device lives in it); NULL when closed */
+    size_t map_bytes; /**< its size */
 } plat;
 
 /** Opens the platform: the state in path when the file holds one (a start with the reason that the last stop left; after a kill it is POWER_ON), else a new device with the old image running. -1 for a file that is no state of this program, of another size or another profile. 0, or -1. */

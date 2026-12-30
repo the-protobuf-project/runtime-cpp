@@ -18,6 +18,7 @@ cc_library(
         "rig/example_support.hpp",
         "rig/rig.hpp",
         "rig/security_rig.hpp",
+        "rig/stream_cancel_resume_rig.hpp",
         "rig/stream_end_rig.hpp",
         "rig/stream_ready_rig.hpp",
         "rig/stream_rig.hpp",
@@ -49,7 +50,7 @@ _CALL_TESTS = [
 [
     tpp_cc_test(
         name = name,
-        srcs = [("stream/" if name.startswith("stream_") else "call/" if name in _CALL_TESTS else "api/") + name + ".cc"],
+        srcs = [("stream/" if name.startswith("stream_") else "call/" if name in _CALL_TESTS else "api/") + name + ".cc"] + (["api/ports_test_rig.hpp"] if name == "ports_test" else []),
         target_compatible_with = needs_features([
             "calls",
             "trace",

@@ -32,18 +32,28 @@ constexpr bool kStreamingBuilt = TPP_LINK_STREAMING != 0;
 }  // namespace tpp_test
 
 /// For a test case that needs calls: skips it with a message when they are built out. Use as the first statement.
+// clang-format off
 #define TPP_SKIP_WITHOUT_CALLS() if (!::tpp_test::kCallsBuilt) GTEST_SKIP() << "built with TPP_LINK_CALLS=0"
+// clang-format on
 
 /// For a test case that is about a feature being built out: skips it with a message when the calls are built in. Use as the first statement.
+// clang-format off
 #define TPP_SKIP_WITH_CALLS() if (::tpp_test::kCallsBuilt) GTEST_SKIP() << "built with TPP_LINK_CALLS=1"
+// clang-format on
 
 /// For a test case that needs the stream binding: skips it with a message when it is built out. Use as the first statement.
+// clang-format off
 #define TPP_SKIP_WITHOUT_STREAM() if (!::tpp_test::kStreamBuilt) GTEST_SKIP() << "built with TPP_LINK_STREAM=0"
+// clang-format on
 
 /// For a test case that needs streaming calls: skips it with a message when they are built out. Use as the first statement.
+// clang-format off
 #define TPP_SKIP_WITHOUT_STREAMING() if (!::tpp_test::kStreamingBuilt) GTEST_SKIP() << "built with TPP_LINK_STREAMING=0"
+// clang-format on
 
 /// For a test case that is about streaming being built out: skips it with a message when streaming is built in. Use as the first statement.
+// clang-format off
 #define TPP_SKIP_WITH_STREAMING() if (::tpp_test::kStreamingBuilt) GTEST_SKIP() << "built with TPP_LINK_STREAMING=1"
+// clang-format on
 
 #endif  // TPP_TESTS_FEATURES_H_

@@ -35,7 +35,7 @@ std::uint8_t Pattern(unsigned channel, unsigned ack, unsigned seq, unsigned pos)
 
 /** The fields of a DATA packet of the scripted peer; the payload bytes are the pattern from offset (or from 0 when not FRAG). */
 struct DataSpec {
-  unsigned channel = 1, kind = 0, seq = 0, ack = 0, frag = 0;  /**< channel and kind nibbles, seq, ACKREQ and FRAG flags */
+  unsigned channel = 1, kind = 0, seq = 0, ack = 0, frag = 0; /**< channel and kind nibbles, seq, ACKREQ and FRAG flags */
   std::uint32_t offset = 0, total = 0;                        /**< FRAG: offset and, at offset 0, total_len */
   std::uint32_t id = 32, call_id = 1, deadline = 5000;        /**< message header fields */
   unsigned status = 0, n = 0;                                 /**< REPLY status; payload bytes */
@@ -59,9 +59,9 @@ Bytes BuildHello(bool echoed, std::uint32_t nonce, std::uint32_t echo, std::uint
 
 /** A packet the link sent, as far as the target reads it. */
 struct Out {
-  int type = -1;                        /**< 0 HELLO, 1 DATA, 2 ACK; -1 when malformed */
-  unsigned channel = 0, kind = 0, seq = 0, status = 0, ack = 0, frag = 0, progress = 0;  /**< DATA and ACK fields */
-  std::uint32_t offset = 0, nonce = 0;  /**< a fragment's or a progress ACK's offset; a HELLO's my_nonce */
+  int type = -1;                                                                        /**< 0 HELLO, 1 DATA, 2 ACK; -1 when malformed */
+  unsigned channel = 0, kind = 0, seq = 0, status = 0, ack = 0, frag = 0, progress = 0; /**< DATA and ACK fields */
+  std::uint32_t offset = 0, nonce = 0;                                                  /**< a fragment's or a progress ACK's offset; a HELLO's my_nonce */
 };
 
 /** Reads a packet that the link sent; false when the core broke a rule of section 3 (a reserved bit, a short packet, a bad varint). */

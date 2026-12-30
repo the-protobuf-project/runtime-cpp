@@ -17,7 +17,8 @@ class Raw {
  public:
   /// Joins the port to the driver with the identifiers tx and rx, the frame flags (TPP_CAN_F_*), the unit size, the BS and STmin this node announces and the hand-over H. The buffer has
   /// 16 bytes of canary after the size that the driver asks for (Canary).
-  Raw(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags = 0, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0, std::uint32_t hand = 1)
+  Raw(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags = 0, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0,
+      std::uint32_t hand = 1)
       : buffer_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U) + 16, 0xA5), size_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U)) {
     opt_.struct_size = sizeof(opt_);
     opt_.abi_version = TPP_LINK_ABI_VERSION;
@@ -39,30 +40,44 @@ class Raw {
   /// Not assignable.
   Raw& operator=(const Raw&) = delete;
   /// Starts the driver; call it after the port is attached to a bus. The code of tpp_can_drv_init.
-  std::int32_t Start() { return tpp_can_drv_init(&st, &opt_); }
+  std::int32_t Start() {
+    return tpp_can_drv_init(&st, &opt_);
+  }
   /// One pass of the driver at the time of the port.
-  void Pass() { tpp_can_drv_pass(&st); }
+  void Pass() {
+    tpp_can_drv_pass(&st);
+  }
   /// Offers a unit (the code of tpp_can_drv_offer).
-  std::int32_t Offer(const std::vector<std::uint8_t>& u) { return tpp_can_drv_offer(&st, u.data(), static_cast<std::uint32_t>(u.size())); }
+  std::int32_t Offer(const std::vector<std::uint8_t>& u) {
+    return tpp_can_drv_offer(&st, u.data(), static_cast<std::uint32_t>(u.size()));
+  }
   /// Takes the oldest complete unit into *u; false when none waits.
   bool Take(std::vector<std::uint8_t>* u) {
     std::vector<std::uint8_t> b(opt_.unit);
     std::uint32_t n = 0;
-    if (tpp_can_drv_take(&st, b.data(), static_cast<std::uint32_t>(b.size()), &n) != 0 || n == 0) return false;
+    if (tpp_can_drv_take(&st, b.data(), static_cast<std::uint32_t>(b.size()), &n) != 0 || n == 0) {
+      return false;
+    }
     u->assign(b.begin(), b.begin() + n);
     return true;
   }
   /// True while the bytes after the buffer that the driver asked for are untouched.
   bool Canary() const {
     for (std::size_t i = size_; i < buffer_.size(); i++) {
-      if (buffer_[i] != 0xA5) return false;
+      if (buffer_[i] != 0xA5) {
+        return false;
+      }
     }
     return true;
   }
   /// True when no unit is on its way.
-  bool Idle() const { return tpp_isotp_tx_idle(&st.tx) != 0; }
+  bool Idle() const {
+    return tpp_isotp_tx_idle(&st.tx) != 0;
+  }
   /// The counters of the binding.
-  const tpp_isotp_counters& ctr() const { return st.ctr; }
+  const tpp_isotp_counters& ctr() const {
+    return st.ctr;
+  }
   /// The node runs only every period milliseconds (a slow application).
   std::uint32_t period = 1;
   /// The port, and the state of the driver.

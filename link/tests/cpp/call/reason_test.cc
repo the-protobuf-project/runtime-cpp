@@ -12,7 +12,8 @@ namespace {
 
 constexpr Method<Interval, Interval> kUnary{.id = 35, .channel = 1};
 
-static_assert(TPP_LINK_STATUS_NOT_FOUND == 5 && TPP_LINK_STATUS_PERMISSION_DENIED == 7 && TPP_LINK_STATUS_OUT_OF_RANGE == 11 && TPP_LINK_STATUS_UNAUTHENTICATED == 16);
+static_assert(TPP_LINK_STATUS_NOT_FOUND == 5 && TPP_LINK_STATUS_PERMISSION_DENIED == 7 && TPP_LINK_STATUS_OUT_OF_RANGE == 11 &&
+              TPP_LINK_STATUS_UNAUTHENTICATED == 16);
 static_assert(static_cast<int>(Rpc::NotFound) == 5 && static_cast<int>(Rpc::PermissionDenied) == 7 && static_cast<int>(Rpc::OutOfRange) == 11 &&
               static_cast<int>(Rpc::Unauthenticated) == 16);
 
@@ -24,7 +25,9 @@ Outcome<Interval> FailWith(Rpc status, const char* reason, Status& answered) {
   EXPECT_TRUE(p.Open());
   EXPECT_TRUE(p.a.serve(kUnary, [&](const Interval&, Reply<Interval> r) -> Status {
     answered = reason == nullptr ? r.fail(status) : r.fail(status, reason);
-    if (!answered.ok()) (void)r.fail(Rpc::Internal);  // the call still ends
+    if (!answered.ok()) {
+      (void)r.fail(Rpc::Internal);  // the call still ends
+    }
     return Status::Ok;
   }));
   const Result<Call> c = p.b.call(kUnary, Interval{1}, 5000, [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);

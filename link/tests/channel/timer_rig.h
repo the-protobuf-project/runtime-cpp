@@ -15,7 +15,9 @@ namespace tpp_test {
 /// 20 payload bytes: two fragments at 20-byte packets, the first with 14 of them.
 inline Bytes Twenty() {
   Bytes b;
-  for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);
+  for (std::uint8_t i = 0; i < 20; ++i) {
+    b.push_back(i);
+  }
   return b;
 }
 

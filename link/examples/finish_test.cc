@@ -57,7 +57,9 @@ class FinishTest : public testing::Test {
 
 // The acknowledgement of the reading reaches the device and no call has: the count of readings is reached, the loop must go on until the call is served.
 TEST_F(FinishTest, AcknowledgementFirstIsNotTheEnd) {
-  for (int i = 0; i < 100 && device_.value().acknowledged() == 0; ++i) Round();
+  for (int i = 0; i < 100 && device_.value().acknowledged() == 0; ++i) {
+    Round();
+  }
   ASSERT_EQ(device_.value().acknowledged(), 1U);
   ASSERT_EQ(read_, 1U);
   EXPECT_EQ(device_.value().served(), 0U);
@@ -66,7 +68,9 @@ TEST_F(FinishTest, AcknowledgementFirstIsNotTheEnd) {
   EXPECT_FALSE(device_.value().Finished(0, 1));
   EXPECT_FALSE(device_.value().Finished(0, 0));  // nothing asked for: no end
   StartCall();
-  for (int i = 0; i < 100 && !replied_; ++i) Round();
+  for (int i = 0; i < 100 && !replied_; ++i) {
+    Round();
+  }
   EXPECT_TRUE(replied_);
   EXPECT_EQ(device_.value().served(), 1U);
   EXPECT_EQ(device_.value().interval_ms(), 500U);

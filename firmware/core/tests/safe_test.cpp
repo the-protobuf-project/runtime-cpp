@@ -87,7 +87,9 @@ TEST(Safe, ASilentPeerIsFoundByThePingAndTheOutputGoesSafe) {
   ASSERT_TRUE(r.Start());
   ASSERT_TRUE(LampOn(r));
   // The host stops answering and does not close: only the PING of the runner can find out.
-  for (std::uint32_t i = 0; i < 120000 && sim::level(fv::kRelayPin) == 1; ++i, ++r.now) r.runner.run_due(r.now);
+  for (std::uint32_t i = 0; i < 120000 && sim::level(fv::kRelayPin) == 1; ++i, ++r.now) {
+    r.runner.run_due(r.now);
+  }
   EXPECT_EQ(sim::level(fv::kRelayPin), 0);
   EXPECT_EQ(r.runner.life(), Life::LinkLost);
   EXPECT_EQ(sim::level(fv::kLedPin), 1);

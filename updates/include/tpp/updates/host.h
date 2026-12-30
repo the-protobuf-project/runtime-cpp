@@ -40,18 +40,18 @@ typedef struct tpp_updates_host tpp_updates_host;
 
 /** How the host runs the link: one step of everything that must move while a call waits (the host's own link; in a test the device's too). */
 typedef struct tpp_updates_host_io {
-    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
-    void *user;                         /**< passed to step */
+    /** @{ */ uint32_t struct_size, abi_version; /**< the caller's sizeof and TPP_UPDATES_ABI_VERSION */ /** @} */
+    void *user;                                                                                          /**< passed to step */
     /** Runs the link once and sets *now_ms to the clock after the step (it never goes back). OK, or an error that ends the wait. */
     int32_t (*step)(void *user, uint64_t *now_ms);
 } tpp_updates_host_io;
 
 /** What the device told by itself since the host was used: the two topics. */
 typedef struct tpp_updates_host_notes {
-    /** @{ */ uint32_t progress, events;                 /**< messages of PublishUpdateProgress and of PublishUpdateEvent received */ /** @} */
+    /** @{ */ uint32_t progress, events; /**< messages of PublishUpdateProgress and of PublishUpdateEvent received */                             /** @} */
     /** @{ */ uint32_t event_attempt, event_state, event_reason; /**< the latest event: the attempt, a tpp_updates_state, a tpp_updates_reason */ /** @} */
-    uint32_t progress_offset;                  /**< the offset of the latest progress */
-    uint32_t calls;                            /**< calls issued in all: the unary ones, each UploadImage and each replay */
+    uint32_t progress_offset; /**< the offset of the latest progress */
+    uint32_t calls;           /**< calls issued in all: the unary ones, each UploadImage and each replay */
 } tpp_updates_host_notes;
 
 /** What the end of an UploadImage call says. */
@@ -77,7 +77,8 @@ uint64_t tpp_updates_host_now(const tpp_updates_host *h);
 /** InspectUpdateStatus: the device's facts and the attempt (attempt_id 0: the latest) in out. 0 or a status or a local result. @param h the host @param attempt_id the attempt, 0 for the latest @param out receives the status @return 0, a status of the device, or a local result */
 int32_t tpp_updates_host_inspect(tpp_updates_host *h, uint32_t attempt_id, tpp_updates_status *out);
 /** OfferUpdate with the 108-byte body, the key id, the 64-byte signature and a hint of the chunk size (0: none). out has the decision, the reason, the state, the offset and the chunk size. @param h the host @param attempt_id the attempt @param body the 108-byte manifest body @param key_id the key id @param sig the 64-byte signature @param preferred_chunk a hint of the chunk size, 0 for none @param out receives the reply @return TPP_UPDATES_OK, or an error code as above */
-int32_t tpp_updates_host_offer(tpp_updates_host *h, uint32_t attempt_id, const uint8_t *body, uint32_t key_id, const uint8_t *sig, uint32_t preferred_chunk, tpp_updates_reply *out);
+int32_t tpp_updates_host_offer(tpp_updates_host *h, uint32_t attempt_id, const uint8_t *body, uint32_t key_id, const uint8_t *sig, uint32_t preferred_chunk,
+                               tpp_updates_reply *out);
 /** ApplyUpdate; reboot_delay_ms 0 leaves the device's default. out has the decision, the reason and the state. ACCEPTED and ALREADY_ACCEPTED leave the state READY: the device reads the slot back
  *  in its polls and the outcome (SWITCHING, then TRIAL, or FAILED) comes by status or event, so a caller waits on those and repeats the call after a restart of the device. @param h the host @param attempt_id the attempt @param reboot_delay_ms the wait before the restart, 0 for the device's default @param out receives the reply @return TPP_UPDATES_OK, or an error code as above */
 int32_t tpp_updates_host_apply(tpp_updates_host *h, uint32_t attempt_id, uint32_t reboot_delay_ms, tpp_updates_reply *out);

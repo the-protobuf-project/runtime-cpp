@@ -14,7 +14,9 @@ namespace {
 void reset_chip() {
   State& s = g_state;
   clear_pins(s);
-  for (std::uint32_t i = 0; i < kPins; ++i) s.has_outside[i] = false;
+  for (std::uint32_t i = 0; i < kPins; ++i) {
+    s.has_outside[i] = false;
+  }
   clear_analog(true);
   s.reason = TPP_HW_RESET_POWER_ON;
   s.pending = TPP_HW_RESET_SOFTWARE;
@@ -69,31 +71,51 @@ void warm_restart() {
   store_power_on();
 }
 
-void pads_survive(bool on) { g_state.pads_survive = on; }
-void crash() { g_state.pending = TPP_HW_RESET_CRASH; }
+void pads_survive(bool on) {
+  g_state.pads_survive = on;
+}
+void crash() {
+  g_state.pending = TPP_HW_RESET_CRASH;
+}
 
 void set_reset_reason(tpp_hw_reset reason) {
   g_state.reason = reason;
   g_state.pending = reason;
 }
 
-std::uint32_t restart_requests() { return g_state.restarts; }
-bool watchdog_armed() { return g_state.wd_armed; }
-std::uint32_t watchdog_ms() { return g_state.wd_armed ? g_state.wd_ms : 0; }
-std::uint32_t watchdog_feeds() { return g_state.wd_feeds; }
-void watchdog_can_stop(bool can) { g_state.wd_can_stop = can; }
+std::uint32_t restart_requests() {
+  return g_state.restarts;
+}
+bool watchdog_armed() {
+  return g_state.wd_armed;
+}
+std::uint32_t watchdog_ms() {
+  return g_state.wd_armed ? g_state.wd_ms : 0;
+}
+std::uint32_t watchdog_feeds() {
+  return g_state.wd_feeds;
+}
+void watchdog_can_stop(bool can) {
+  g_state.wd_can_stop = can;
+}
 
 bool watchdog_expire() {
   State& s = g_state;
-  if (!s.wd_armed) return false;
+  if (!s.wd_armed) {
+    return false;
+  }
   s.wd_armed = false;
   s.pending = TPP_HW_RESET_WATCHDOG;
   ++s.restarts;
   return true;
 }
 
-unsigned char* retained() { return g_state.retained; }
-void set_retained_size(std::uint32_t size) { g_state.retained_size = size < kRetainedSimSize ? size : kRetainedSimSize; }
+unsigned char* retained() {
+  return g_state.retained;
+}
+void set_retained_size(std::uint32_t size) {
+  g_state.retained_size = size < kRetainedSimSize ? size : kRetainedSimSize;
+}
 
 }  // namespace tpp::fw::sim
 
@@ -106,7 +128,9 @@ extern "C" int32_t tpp_hw_restart(void) {
 }
 
 extern "C" int32_t tpp_hw_reset_reason(tpp_hw_reset* reason) {
-  if (reason == nullptr) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
+  if (reason == nullptr) {
+    return refuse(TPP_LINK_E_INVALID_ARGUMENT);
+  }
   *reason = g_state.reason;
   return TPP_LINK_OK;
 }
@@ -114,7 +138,9 @@ extern "C" int32_t tpp_hw_reset_reason(tpp_hw_reset* reason) {
 extern "C" int32_t tpp_hw_watchdog_start(uint32_t timeout_ms) {
   State& s = g_state;
   if (timeout_ms == 0) {
-    if (!s.wd_can_stop) return refuse(TPP_LINK_E_UNSUPPORTED);
+    if (!s.wd_can_stop) {
+      return refuse(TPP_LINK_E_UNSUPPORTED);
+    }
     s.wd_armed = false;
     return TPP_LINK_OK;
   }
@@ -125,14 +151,20 @@ extern "C" int32_t tpp_hw_watchdog_start(uint32_t timeout_ms) {
 }
 
 extern "C" int32_t tpp_hw_watchdog_feed(void) {
-  if (!g_state.wd_armed) return refuse(TPP_LINK_E_BAD_STATE);
+  if (!g_state.wd_armed) {
+    return refuse(TPP_LINK_E_BAD_STATE);
+  }
   ++g_state.wd_feeds;
   return TPP_LINK_OK;
 }
 
 extern "C" int32_t tpp_hw_retained(void** block, uint32_t* size) {
-  if (block == nullptr || size == nullptr) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
-  if (g_state.retained_size == 0) return TPP_LINK_E_UNSUPPORTED;
+  if (block == nullptr || size == nullptr) {
+    return refuse(TPP_LINK_E_INVALID_ARGUMENT);
+  }
+  if (g_state.retained_size == 0) {
+    return TPP_LINK_E_UNSUPPORTED;
+  }
   *block = g_state.retained;
   *size = g_state.retained_size;
   return TPP_LINK_OK;

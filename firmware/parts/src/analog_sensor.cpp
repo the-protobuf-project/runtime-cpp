@@ -14,7 +14,9 @@ int32_t AnalogSensor::read(std::uint32_t& mv) {
   std::uint32_t got = 0;
   last_ = tpp_hw_adc_read_mv(pin_, &got);
   valid_ = last_ == TPP_LINK_OK;
-  if (valid_) mv = mv_ = got;
+  if (valid_) {
+    mv = mv_ = got;
+  }
   return last_;
 }
 

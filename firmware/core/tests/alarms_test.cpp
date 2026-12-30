@@ -13,8 +13,11 @@ using tpp::link::Status;
 namespace {
 /// A started runner with no link, no wiring and no parts: the alarms and nothing else.
 struct Bare {
-  Runner runner;                                  ///< The runner.
-  Bare() { tpp::fw::sim::reset(); (void)runner.start(1000); }
+  Runner runner;  ///< The runner.
+  Bare() {
+    tpp::fw::sim::reset();
+    (void)runner.start(1000);
+  }
 };
 
 TEST(Alarms, OnceRunsOnceAtItsTime) {
@@ -69,7 +72,9 @@ TEST(Alarms, AMissedRepeatingAlarmRunsOnceAndKeepsItsBeat) {
 TEST(Alarms, EveryZeroIsRefusedAndAFullTableIsWouldBlock) {
   Bare b;
   EXPECT_EQ(b.runner.every(0, [](std::uint64_t) {}).status(), Status::InvalidArgument);
-  for (std::size_t i = 0; i < AlarmTable::kMax; ++i) ASSERT_TRUE(b.runner.once(5000 + i, [](std::uint64_t) {}).ok());
+  for (std::size_t i = 0; i < AlarmTable::kMax; ++i) {
+    ASSERT_TRUE(b.runner.once(5000 + i, [](std::uint64_t) {}).ok());
+  }
   EXPECT_EQ(b.runner.once(5000, [](std::uint64_t) {}).status(), Status::WouldBlock);
   b.runner.run_due(6000);  // they all ran: the table is free again
   EXPECT_TRUE(b.runner.once(7000, [](std::uint64_t) {}).ok());
@@ -97,9 +102,9 @@ TEST(Alarms, AHandlerMaySetAnotherAlarmAndCancelOne) {
   Runner* r = &b.runner;
   const AlarmId v = victim.value();
   ASSERT_TRUE(r->once(1100, [r, v, &inner](std::uint64_t now) {
-    (void)r->once(now + 50, [&inner](std::uint64_t) { ++inner; });
-    (void)r->cancel(v);
-  }).ok());
+                 (void)r->once(now + 50, [&inner](std::uint64_t) { ++inner; });
+                 (void)r->cancel(v);
+               }).ok());
   EXPECT_EQ(b.runner.run_due(1100), 1150u);
   EXPECT_EQ(b.runner.run_due(1150), UINT64_MAX);
   EXPECT_EQ(inner, 1);

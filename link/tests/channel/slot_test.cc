@@ -38,10 +38,14 @@ TEST(Receive, WhenThePoolIsHeldANewFragmentedMessageIsAnsweredBusy) {
   c.rx_slots = 1;
   Rig r(c);
   r.Open();
-  (void)r.Rx("1310000005" "20AABB");
-  (void)r.Rx("1320000005" "20AABB");  // channel 2: the pool of channels 1..3 is one slot
+  (void)r.Rx(
+      "1310000005"
+      "20AABB");
+  (void)r.Rx(
+      "1320000005"
+      "20AABB");  // channel 2: the pool of channels 1..3 is one slot
   EXPECT_EQ(r.Tx(), "202100");
-  (void)r.Rx("1210002001");  // a whole message needs no slot
+  (void)r.Rx("1210002001");     // a whole message needs no slot
   EXPECT_EQ(r.Tx(), "201000");  // channel 1 still has its slot: the whole message frees it and is delivered
 }
 
@@ -49,7 +53,9 @@ TEST(Receive, TheReassemblyTimeoutFreesTheSlotSilentlyAndDoesNotConsumeTheSeq) {
   ResetApp();
   Rig r;
   r.Open();
-  (void)r.Rx("1310000005" "20AABB");
+  (void)r.Rx(
+      "1310000005"
+      "20AABB");
   r.At(1000 + 2999);
   (void)r.Rx("13100002CCDD");  // restarts the timer
   r.At(1000 + 2999 + 2999);
@@ -66,10 +72,14 @@ TEST(Receive, ACompleteMessageOfTheSameKeyFreesTheSlot) {
   c.rx_slots = 1;
   Rig r(c);
   r.Open();
-  (void)r.Rx("1310000005" "20AABB");
+  (void)r.Rx(
+      "1310000005"
+      "20AABB");
   (void)r.Rx("1210002001");  // same channel, ACKREQ and seq: the slot is freed
   EXPECT_EQ(r.Tx(), "201000");
-  (void)r.Rx("1320000005" "20AABB");  // the slot is free for another channel
+  (void)r.Rx(
+      "1320000005"
+      "20AABB");  // the slot is free for another channel
   EXPECT_EQ(r.Tx(), "-");
 }
 
@@ -81,14 +91,20 @@ TEST(Receive, ACompleteFragmentOverAnOpenSlotIsDeliveredAndFreesTheSlot) {
   c.rx_slots = 1;
   Rig r(c);
   r.Open();
-  (void)r.Rx("1310000005" "20AABB");  // channel 1, seq 0, total_len 5: the slot is open with 2 bytes
+  (void)r.Rx(
+      "1310000005"
+      "20AABB");  // channel 1, seq 0, total_len 5: the slot is open with 2 bytes
   ASSERT_EQ(App().delivered.size(), 0U);
-  (void)r.Rx("1310000001" "2001");  // the same key and seq, offset 0, one byte of total_len 1: complete in one packet
+  (void)r.Rx(
+      "1310000001"
+      "2001");  // the same key and seq, offset 0, one byte of total_len 1: complete in one packet
   EXPECT_EQ(r.Tx(), "201000");
   ASSERT_EQ(App().delivered.size(), 1U);
   EXPECT_EQ(App().delivered[0].payload, (Bytes{0x01}));
   EXPECT_COUNT(r, drop_stale_seq, 0U);
-  (void)r.Rx("1320000005" "20AABB");  // the only slot of the pool is free again: channel 2 takes it, no BUSY
+  (void)r.Rx(
+      "1320000005"
+      "20AABB");  // the only slot of the pool is free again: channel 2 takes it, no BUSY
   EXPECT_EQ(r.Tx(), "-");
   EXPECT_COUNT(r, refused_busy, 0U);
 }

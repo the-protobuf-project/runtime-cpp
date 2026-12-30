@@ -16,17 +16,20 @@ namespace tpp_test {
 
 /// What a hook saw: the events as they came, and a way to read them as text.
 struct Log {
-  std::vector<tpp_link_trace> ev;                          ///< The events, in order.
-  std::function<void(const tpp_link_trace&)> inside;       ///< Run inside the hook, when set (what a test does there).
+  std::vector<tpp_link_trace> ev;                     ///< The events, in order.
+  std::function<void(const tpp_link_trace&)> inside;  ///< Run inside the hook, when set (what a test does there).
   /// The hook for tpp_link_config.on_trace; user is the Log.
   static void Hook(void* u, const tpp_link_trace* e) {
     Log& l = *static_cast<Log*>(u);
     l.ev.push_back(*e);
-    if (l.inside) l.inside(*e);
+    if (l.inside) {
+      l.inside(*e);
+    }
   }
   /// The name of a code.
   static const char* Name(std::uint32_t c) {
-    static const char* const k[] = {"?", "SESSION_OPEN", "SESSION_LOST", "START", "FIRST_OUT", "RETX", "ACKED", "IN", "HANDLER_BEGIN", "HANDLER_END", "REPLY_QUEUED", "DONE", "PKT_OUT", "PKT_IN", "PKT_DROP"};
+    static const char* const k[] = {"?",           "SESSION_OPEN", "SESSION_LOST", "START",   "FIRST_OUT", "RETX",    "ACKED", "IN", "HANDLER_BEGIN",
+                                    "HANDLER_END", "REPLY_QUEUED", "DONE",         "PKT_OUT", "PKT_IN",    "PKT_DROP"};
     return c < 15 ? k[c] : "?";
   }
   /// One event as the text the runtimes compare.
@@ -38,7 +41,9 @@ struct Log {
   /// Every event as a line, or as its code name when codes is true.
   std::vector<std::string> Lines(bool codes = false) const {
     std::vector<std::string> o;
-    for (const tpp_link_trace& e : ev) o.push_back(codes ? Name(e.code) : Line(e));
+    for (const tpp_link_trace& e : ev) {
+      o.push_back(codes ? Name(e.code) : Line(e));
+    }
     return o;
   }
 };

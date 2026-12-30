@@ -102,7 +102,9 @@ TEST(ArduinoPins, AnInterruptWithoutItsArgumentPostsNothing) {
   ASSERT_EQ(tpp_hw_pin_watch(8, TPP_HW_EDGE_BOTH, 1, &post, &seen), TPP_LINK_OK);
   // The core clears its handler and then the argument, with no lock: an interrupt on the other core can fall in between, and then passes no argument at all.
   auto* const arg = static_cast<char*>(chip.pads[8].arg);
-  for (void* bad : {static_cast<void*>(nullptr), static_cast<void*>(&seen), static_cast<void*>(arg + 1), static_cast<void*>(arg + 0x10000)}) chip.pads[8].isr(bad);
+  for (void* bad : {static_cast<void*>(nullptr), static_cast<void*>(&seen), static_cast<void*>(arg + 1), static_cast<void*>(arg + 0x10000)}) {
+    chip.pads[8].isr(bad);
+  }
   EXPECT_EQ(seen.calls, 0);
   EXPECT_EQ(chip.in_section, 0);
   chip.pads[8].isr(arg);

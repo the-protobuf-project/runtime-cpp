@@ -27,10 +27,10 @@ extern "C" {
 
 /** The counters of the binding (spec.md 4.8): each goes up by one for each event of its name. */
 typedef struct tpp_isotp_counters {
-    /** @{ */ uint32_t bad_frame, unexpected, seq, rx_full;  /**< CAN_BAD_FRAME, CAN_UNEXPECTED, CAN_SEQ, CAN_RX_FULL */ /** @} */
-    /** @{ */ uint32_t n_as, n_ar, n_bs, n_cr;               /**< the four timeouts */ /** @} */
-    /** @{ */ uint32_t rx_overrun, passive, bus_off;         /**< the port's events */ /** @} */
-    uint32_t fc_abort;                             /**< CAN_FC_ABORT: the sender aborted on an FC (OVFLW, a status of 3 to 15, the 4th WAIT in a row) */
+    /** @{ */ uint32_t bad_frame, unexpected, seq, rx_full; /**< CAN_BAD_FRAME, CAN_UNEXPECTED, CAN_SEQ, CAN_RX_FULL */ /** @} */
+    /** @{ */ uint32_t n_as, n_ar, n_bs, n_cr; /**< the four timeouts */                                                /** @} */
+    /** @{ */ uint32_t rx_overrun, passive, bus_off; /**< the port's events */                                          /** @} */
+    uint32_t fc_abort; /**< CAN_FC_ABORT: the sender aborted on an FC (OVFLW, a status of 3 to 15, the 4th WAIT in a row) */
 } tpp_isotp_counters;
 
 /** One frame as the engine makes it and takes it: the data bytes and how many (0 to 64). */
@@ -44,12 +44,12 @@ uint32_t tpp_isotp_fd_len(uint32_t n);
 
 /** The shape of the split of a unit (the can_shape function): what a sender will put on the bus, without the bytes. */
 typedef struct tpp_isotp_shape {
-    uint8_t first[6];                  /**< the PCI bytes of the first frame */
-    uint8_t first_pci;                 /**< how many of them: 1 (SF), 2 (SF of an FD frame, FF), 6 (the escape) */
-    uint8_t first_f;                   /**< the frame data length of the first frame */
-    uint32_t first_bytes;              /**< the unit bytes in it */
-    uint32_t cfs;                      /**< the number of CFs */
-    /** @{ */ uint8_t last_seq, last_f;          /**< the sequence number and the frame data length of the last CF (cfs above 0) */ /** @} */
+    uint8_t first[6];     /**< the PCI bytes of the first frame */
+    uint8_t first_pci;    /**< how many of them: 1 (SF), 2 (SF of an FD frame, FF), 6 (the escape) */
+    uint8_t first_f;      /**< the frame data length of the first frame */
+    uint32_t first_bytes; /**< the unit bytes in it */
+    uint32_t cfs;         /**< the number of CFs */
+    /** @{ */ uint8_t last_seq, last_f; /**< the sequence number and the frame data length of the last CF (cfs above 0) */ /** @} */
 } tpp_isotp_shape;
 
 /**
@@ -60,9 +60,9 @@ int32_t tpp_isotp_shape_of(int fd, uint32_t txdl, uint32_t len, tpp_isotp_shape 
 
 /** The state of a split: the frames of one unit, one at a time (caller storage; the unit is read, never copied, and must stay until the end). */
 typedef struct tpp_isotp_split {
-    const uint8_t *unit;               /**< the unit */
-    /** @{ */ uint32_t len, off;                 /**< its length; the bytes already put in frames */ /** @} */
-    /** @{ */ uint8_t fd, txdl, seq, started;    /**< the format, TX_DL, the sequence number of the next CF, whether the first frame is made */ /** @} */
+    const uint8_t *unit;                                                                                                                     /**< the unit */
+    /** @{ */ uint32_t len, off; /**< its length; the bytes already put in frames */                                                         /** @} */
+    /** @{ */ uint8_t fd, txdl, seq, started; /**< the format, TX_DL, the sequence number of the next CF, whether the first frame is made */ /** @} */
 } tpp_isotp_split;
 
 /** Starts the split of a unit (see tpp_isotp_shape_of for the arguments). OK; INVALID_ARGUMENT, and no frame is made, as spec.md 4.8 says for a unit of 0 bytes. @param sp the split @param fd 1 for CAN FD, 0 for classic @param txdl the TX_DL @param unit the unit @param len its length @return TPP_LINK_OK, or an error code as above */
@@ -76,11 +76,11 @@ void tpp_isotp_fc_make(uint8_t out[3], uint8_t bs, uint8_t stmin);
 
 /** What a sender takes from an FC. */
 typedef enum tpp_isotp_fc_kind {
-    TPP_ISOTP_FC_BAD = 0,              /**< shorter than 3 bytes */
-    TPP_ISOTP_FC_CTS = 1,              /**< continue: bs and stmin_ms are set */
-    TPP_ISOTP_FC_WAIT = 2,             /**< wait for the next FC */
-    TPP_ISOTP_FC_OVFLW = 3,            /**< overflow: abort */
-    TPP_ISOTP_FC_ABORT = 4             /**< a flow status of 3 to 15: abort */
+    TPP_ISOTP_FC_BAD = 0,   /**< shorter than 3 bytes */
+    TPP_ISOTP_FC_CTS = 1,   /**< continue: bs and stmin_ms are set */
+    TPP_ISOTP_FC_WAIT = 2,  /**< wait for the next FC */
+    TPP_ISOTP_FC_OVFLW = 3, /**< overflow: abort */
+    TPP_ISOTP_FC_ABORT = 4  /**< a flow status of 3 to 15: abort */
 } tpp_isotp_fc_kind;
 
 /** Reads an FC (spec.md 4.8 Sender): the kind; for CTS the BS and the STmin in ms (0..127 as it is, 241..249 are 1, any other is 127). Bytes after the third are padding. @param data the frame data @param len its length @param bs receives the block size @param stmin_ms receives the STmin in ms @return the kind of the FC */
@@ -118,21 +118,22 @@ uint32_t tpp_isotp_unit_size(uint32_t u, uint32_t peer_max_packet);
 
 /** What a receiver gives back for one frame: an FC to send and a unit to hand over. */
 typedef struct tpp_isotp_rx_out {
-    uint8_t fc[3];                     /**< the FC to send, valid when has_fc */
-    uint8_t has_fc;                    /**< 1: send fc */
-    const uint8_t *unit;               /**< the unit that is complete: in the buffer of the receiver, valid until the next call; NULL for none */
-    uint32_t unit_len;                 /**< its length */
+    uint8_t fc[3];       /**< the FC to send, valid when has_fc */
+    uint8_t has_fc;      /**< 1: send fc */
+    const uint8_t *unit; /**< the unit that is complete: in the buffer of the receiver, valid until the next call; NULL for none */
+    uint32_t unit_len;   /**< its length */
 } tpp_isotp_rx_out;
 
 /** The receiver of one direction (caller storage). Zero it, then tpp_isotp_rx_init. */
 typedef struct tpp_isotp_rx {
-    uint8_t *buf;                      /**< the unit buffer: max_packet + 4 bytes at least */
-    /** @{ */ uint32_t cap, max_packet;          /**< its size; the own max_packet */ /** @} */
-    /** @{ */ uint32_t len, got;                 /**< the length of the unit under way, the bytes of it received */ /** @} */
-    uint8_t ff_len;                    /**< the frame data length of its first frame: no CF is longer, and a shorter one is the last */
-    uint64_t t_ms;                     /**< when N_Cr runs from (UINT64_MAX: not running) */
-    tpp_isotp_counters *ctr;           /**< the counters (shared with the sender) */
-    /** @{ */ uint8_t state, expect, bs, stmin, block;  /**< idle or receiving, the next sequence number, the BS and STmin announced, the CFs left in the block */ /** @} */
+    uint8_t *buf;                                                                                   /**< the unit buffer: max_packet + 4 bytes at least */
+    /** @{ */ uint32_t cap, max_packet; /**< its size; the own max_packet */                        /** @} */
+    /** @{ */ uint32_t len, got; /**< the length of the unit under way, the bytes of it received */ /** @} */
+    uint8_t ff_len;          /**< the frame data length of its first frame: no CF is longer, and a shorter one is the last */
+    uint64_t t_ms;           /**< when N_Cr runs from (UINT64_MAX: not running) */
+    tpp_isotp_counters *ctr; /**< the counters (shared with the sender) */
+    /** @{ */ uint8_t state, expect, bs, stmin, block;
+    /**< idle or receiving, the next sequence number, the BS and STmin announced, the CFs left in the block */ /** @} */
 } tpp_isotp_rx;
 
 /** Prepares a receiver: its buffer (cap at least max_packet + 4), own max_packet, the BS and STmin it announces (stmin 0..127), the counters. INVALID_ARGUMENT on a NULL or a small buffer. @param rx the receiver @param buf the buffer of the unit @param cap its size, at least max_packet + 4 @param max_packet this node's largest packet @param bs the block size it announces @param stmin the STmin it announces, 0 to 127 @param ctr the counters @return TPP_LINK_OK, or an error code as above */

@@ -33,7 +33,9 @@ struct Protection {
     s.crypto = tpp_test_crypto();
     s.user = this;
     s.key_for = [](void* u, std::uint32_t id, std::uint8_t k[32]) -> std::int32_t {
-      if (id != 1) return TPP_LINK_E_NOT_FOUND;
+      if (id != 1) {
+        return TPP_LINK_E_NOT_FOUND;
+      }
       std::memcpy(k, static_cast<Protection*>(u)->key, 32);
       return TPP_LINK_OK;
     };
@@ -54,7 +56,9 @@ std::string Session(Mq* t, int port, bool protect, bool* delivered) {
   Device d(Addr(relay.port), "dev-sec", {}, 1);
   Host h(Addr(port), "host-sec", {"dev-sec"}, {});
   Protection a{}, b{};
-  for (int i = 0; i < 32; i++) a.key[i] = b.key[i] = static_cast<std::uint8_t>(0x40 + i);
+  for (int i = 0; i < 32; i++) {
+    a.key[i] = b.key[i] = static_cast<std::uint8_t>(0x40 + i);
+  }
   EXPECT_EQ(d.Start(), 0);
   EXPECT_EQ(h.Start(), 0);
   Peer* p = h.Link("dev-sec");
@@ -63,7 +67,10 @@ std::string Session(Mq* t, int port, bool protect, bool* delivered) {
     EXPECT_EQ(a.On(d.app.lk), 0);
     EXPECT_EQ(b.On(p->app.lk), 0);
   }
-  auto step = [&] { d.Step(); h.Step(); };
+  auto step = [&] {
+    d.Step();
+    h.Step();
+  };
   EXPECT_TRUE(Until(step, [&] { return d.app.Open() && p->app.Open(); }, 10000));
   const Bytes secret(kSecret.begin(), kSecret.end());
   EXPECT_EQ(d.app.Publish(secret, true), 0);
@@ -93,8 +100,10 @@ TEST_F(Mq, AProtectedSessionShowsNoByteOfTheSecret) {
   EXPECT_TRUE(delivered);
   EXPECT_GT(seen.size(), 200u);
   EXPECT_NE(seen.find("tpp/link/dev-sec/from-device"), std::string::npos);  // the topics are the broker's to read: the payloads are not
-  for (std::size_t n = 4; n <= kSecret.size(); n++) {  // no run of the secret, from 4 bytes up, appears (for each start in it)
-    for (std::size_t at = 0; at + n <= kSecret.size(); at += 4) EXPECT_EQ(seen.find(kSecret.substr(at, n)), std::string::npos) << at << " " << n;
+  for (std::size_t n = 4; n <= kSecret.size(); n++) {                       // no run of the secret, from 4 bytes up, appears (for each start in it)
+    for (std::size_t at = 0; at + n <= kSecret.size(); at += 4) {
+      EXPECT_EQ(seen.find(kSecret.substr(at, n)), std::string::npos) << at << " " << n;
+    }
   }
 #else
   std::printf("SKIPPED: the core is built without --//link:security=true, or without the Mbed TLS folder; the protected session did not run\n");

@@ -16,11 +16,11 @@
 
 /// The functions of tpp/firmware/settings/remembered.h for one type.
 struct tpp_fw_remembered_ops {
-  std::uint32_t size;                              ///< The bytes of the type.
-  bool text;                                       ///< It is an array of char.
-  bool (*get)(const void* field, void* value);     ///< Remembered::get.
-  void (*keep)(void* field, const void* value);    ///< Remembered::keep.
-  void (*forget)(void* field);                     ///< Remembered::forget.
+  std::uint32_t size;                            ///< The bytes of the type.
+  bool text;                                     ///< It is an array of char.
+  bool (*get)(const void* field, void* value);   ///< Remembered::get.
+  void (*keep)(void* field, const void* value);  ///< Remembered::keep.
+  void (*forget)(void* field);                   ///< Remembered::forget.
 };
 
 namespace tpp::fw {
@@ -44,14 +44,16 @@ tpp_fw_bytes_setting CBytes(Settings& settings, std::int32_t number);
 /// The functions of Remembered<T>.
 template <class T>
 inline constexpr tpp_fw_remembered_ops kRememberedOps{
-    sizeof(T), std::is_array_v<T>,
+    sizeof(T),
+    std::is_array_v<T>,
     [](const void* field, void* value) { return static_cast<const Remembered<T>*>(field)->get(*static_cast<T*>(value)); },
     [](void* field, const void* value) { static_cast<Remembered<T>*>(field)->keep(*static_cast<const T*>(value)); },
     [](void* field) { static_cast<Remembered<T>*>(field)->forget(); },
 };
 /// The C handle on a value that is remembered; it must outlive the handle. @param field the remembered value @return the C handle
-template <class T>
-tpp_fw_remembered CHandle(Remembered<T>& field) { return {&kRememberedOps<T>, &field}; }
+template <class T> tpp_fw_remembered CHandle(Remembered<T>& field) {
+  return {&kRememberedOps<T>, &field};
+}
 /// The C handle on the runner. @param runner the runner @return the C handle
 tpp_fw_runner* CHandle(Runner& runner);
 

@@ -12,21 +12,26 @@ namespace {
 
 /// What a hook saw, and what it does inside.
 struct Seen {
-  std::vector<TraceEvent> ev;                         ///< The events in order.
+  std::vector<TraceEvent> ev;                          ///< The events in order.
   void (*inside)(Seen&, const TraceEvent&) = nullptr;  ///< Run inside the hook, when set.
-  Status inner = Status::Ok;                          ///< What the hook's call into the link answered.
-  Pair<>* pair = nullptr;                             ///< The pair a hook may call into.
+  Status inner = Status::Ok;                           ///< What the hook's call into the link answered.
+  Pair<>* pair = nullptr;                              ///< The pair a hook may call into.
   /// The hook: a plain function; ctx is the Seen.
   static void Hook(void* ctx, const TraceEvent& e) {
     Seen& s = *static_cast<Seen*>(ctx);
     s.ev.push_back(e);
-    if (s.inside != nullptr) s.inside(s, e);
+    if (s.inside != nullptr) {
+      s.inside(s, e);
+    }
   }
   /// The codes as names.
   std::vector<std::string> Codes() const {
-    static const char* const k[] = {"?", "SESSION_OPEN", "SESSION_LOST", "START", "FIRST_OUT", "RETX", "ACKED", "IN", "HANDLER_BEGIN", "HANDLER_END", "REPLY_QUEUED", "DONE", "PKT_OUT", "PKT_IN", "PKT_DROP"};
+    static const char* const k[] = {"?",           "SESSION_OPEN", "SESSION_LOST", "START",   "FIRST_OUT", "RETX",    "ACKED", "IN", "HANDLER_BEGIN",
+                                    "HANDLER_END", "REPLY_QUEUED", "DONE",         "PKT_OUT", "PKT_IN",    "PKT_DROP"};
     std::vector<std::string> o;
-    for (const TraceEvent& e : ev) o.push_back(k[static_cast<std::uint32_t>(code_of(e))]);
+    for (const TraceEvent& e : ev) {
+      o.push_back(k[static_cast<std::uint32_t>(code_of(e))]);
+    }
     return o;
   }
 };
@@ -127,7 +132,9 @@ TEST(CppTrace, ACallIntoTheLinkFromTheHookAnswersBadState) {
   (void)p.b.serve(kAskB, b.Handler());
   sa.pair = &p;
   sa.inside = [](Seen& s, const TraceEvent& e) {
-    if (code_of(e) != TraceCode::Start) return;
+    if (code_of(e) != TraceCode::Start) {
+      return;
+    }
     Node n;
     const auto r = s.pair->a.call(kAskB, Interval{2}, 500, Done{&n}, s.pair->now);
     s.inner = r ? Status::Ok : r.status();

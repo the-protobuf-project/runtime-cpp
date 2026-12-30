@@ -17,12 +17,14 @@ extern "C" {
 
 /** The sender of one direction (caller storage): one unit on its way at a time (spec.md 4.8 Sender). Zero it, then tpp_isotp_tx_init. */
 typedef struct tpp_isotp_tx {
-    tpp_isotp_split sp;                /**< the split of the unit under way */
-    tpp_isotp_counters *ctr;           /**< the counters (shared with the receiver) */
-    /** @{ */ uint64_t t_ms, cf_at_ms;           /**< when N_As or N_Bs runs from, or the time the next CF may go; when the last CF was confirmed (UINT64_MAX: none): STmin counts from it, across a block */ /** @} */
-    uint32_t cfs_left_in_block;        /**< the CFs the FC announced and that are not yet sent (0 with bs 0: all) */
-    /** @{ */ uint8_t state, bs, stmin, waits;   /**< idle, ready, sending, waiting for the port or for an FC; the FC's BS and STmin; the consecutive WAITs */ /** @} */
-    /** @{ */ uint8_t last, first, fd, txdl;     /**< the frame at the port is the last of the unit, is the first; the format and TX_DL of this link */ /** @} */
+    tpp_isotp_split sp;      /**< the split of the unit under way */
+    tpp_isotp_counters *ctr; /**< the counters (shared with the receiver) */
+    /** @{ */ uint64_t t_ms, cf_at_ms;
+    /**< when N_As or N_Bs runs from, or the time the next CF may go; when the last CF was confirmed (UINT64_MAX: none): STmin counts from it, across a block */ /** @} */
+    uint32_t cfs_left_in_block; /**< the CFs the FC announced and that are not yet sent (0 with bs 0: all) */
+    /** @{ */ uint8_t state, bs, stmin, waits;
+    /**< idle, ready, sending, waiting for the port or for an FC; the FC's BS and STmin; the consecutive WAITs */                                   /** @} */
+    /** @{ */ uint8_t last, first, fd, txdl; /**< the frame at the port is the last of the unit, is the first; the format and TX_DL of this link */ /** @} */
 } tpp_isotp_tx;
 
 /** Prepares a sender for a link of the format fd (0 classic, 1 CAN FD) and TX_DL (8, or an FD length from 8 to 64). INVALID_ARGUMENT for a bad one. @param tx the sender @param fd 1 for CAN FD, 0 for classic @param txdl the TX_DL @param ctr the counters @return TPP_LINK_OK, or an error code as above */

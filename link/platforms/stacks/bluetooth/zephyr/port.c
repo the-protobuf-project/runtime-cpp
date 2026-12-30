@@ -30,8 +30,9 @@
 _Static_assert(sizeof(tpp_zbt_state) <= TPP_BT_PORT_BYTES, "the state of the Zephyr port fits a tpp_bt_port");
 _Static_assert(_Alignof(tpp_zbt_state) <= _Alignof(tpp_bt_port), "and is aligned by it");
 
-static tpp_zbt_state *g_state;   ///< the singleton: the port of this stack
-static struct k_spinlock g_lock; ///< guards the connection pointer of the state; held for a few instructions, never across a call into the host but bt_conn_ref
+static tpp_zbt_state *g_state;  ///< the singleton: the port of this stack
+static struct k_spinlock
+    g_lock;  ///< guards the connection pointer of the state; held for a few instructions, never across a call into the host but bt_conn_ref
 
 /** The Zephyr state, in the bytes of the port. @param port the port @return its state */
 static tpp_zbt_state *state_of(tpp_bt_port *port) {

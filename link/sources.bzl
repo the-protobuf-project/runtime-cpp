@@ -90,7 +90,7 @@ LINK_IO_HDRS = _core([
 ], ".h")
 
 # Events (the callbacks) and call tracing (trace.c is empty without --//link:trace=true).
-LINK_EVENTS_SRCS = ["src/tpp/link/core/events/" + n + ".c" for n in ["events", "trace"]]
+LINK_EVENTS_SRCS = ["src/tpp/link/core/events/" + n + ".c" for n in ["answer", "events", "trace"]]
 
 LINK_EVENTS_HDRS = ["src/tpp/link/core/events/" + n + ".h" for n in ["events", "trace"]]
 
@@ -145,6 +145,8 @@ LINK_CPP_HDRS = ["include/tpp/" + h for h in [
     "link/cpp/base_core.hpp",
     "link/cpp/base_dispatch.hpp",
     "link/cpp/base_ready.hpp",
+    "link/cpp/base_state.hpp",
+    "link/cpp/base_steps.hpp",
     "link/cpp/base_stream.hpp",
     "link/cpp/base_table.hpp",
     "link/cpp/call.hpp",

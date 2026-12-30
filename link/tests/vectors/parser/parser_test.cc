@@ -33,9 +33,11 @@ bool Has(const std::string& s, const std::string& part) {
 TEST(Parser, ReadsCasesMacrosAndDefaults) {
   File f;
   ParseError e;
-  ASSERT_TRUE(Parse("linkvec 1\n# comment\nmacro hello\n  up 11223344   # trailing\n  tx 00FF\nend\n\n"
-                    "case first\n  ref 4.1 the text\n  link mtu=24 integrity=0\n  link names=1 digests=00000000,0000002A codecs=1,3\n"
-                    "  ignore event CAN_SEND\n  run hello\n  now 5\n  got event OPEN arg=3\n  count CRC=1 GAP=0\nend\n", &f, &e));
+  ASSERT_TRUE(
+      Parse("linkvec 1\n# comment\nmacro hello\n  up 11223344   # trailing\n  tx 00FF\nend\n\n"
+            "case first\n  ref 4.1 the text\n  link mtu=24 integrity=0\n  link names=1 digests=00000000,0000002A codecs=1,3\n"
+            "  ignore event CAN_SEND\n  run hello\n  now 5\n  got event OPEN arg=3\n  count CRC=1 GAP=0\nend\n",
+            &f, &e));
   ASSERT_EQ(f.cases.size(), 1u);
   const Case& c = f.cases[0];
   EXPECT_EQ(c.name, "first");
@@ -117,11 +119,14 @@ TEST(Parser, ErrorsNameFileAndLine) {
 // MALFORMED is the result of a handler only (vectors.md section 2): on_message, on_request and its reply form.
 TEST(Parser, MalformedIsAHandlerResultOnly) {
   const std::string h = "linkvec 1\ncase a\n  ";
-  EXPECT_EQ(ErrorOf(h + "on_message -> MALFORMED\n  on_request -> MALFORMED\n  on_request reply status=0 payload=- -> MALFORMED\nend\n"),
-            "NO ERROR");
+  EXPECT_EQ(ErrorOf(h + "on_message -> MALFORMED\n  on_request -> MALFORMED\n  on_request reply status=0 payload=- -> MALFORMED\nend\n"), "NO ERROR");
   EXPECT_EQ(ErrorOf(h + "on_message -> MALFORMED\n  on_message -> INVALID_ARGUMENT\nend\n"), "NO ERROR");
-  const char* const others[] = {"publish ch=1 id=33 ack=0 payload=01", "call ch=1 id=33 deadline=5 payload=01", "cancel call=1",
-                                "reply call=1 status=0 payload=-", "ping", "close reason=0"};
+  const char* const others[] = {"publish ch=1 id=33 ack=0 payload=01",
+                                "call ch=1 id=33 deadline=5 payload=01",
+                                "cancel call=1",
+                                "reply call=1 status=0 payload=-",
+                                "ping",
+                                "close reason=0"};
   for (const char* step : others) {
     EXPECT_TRUE(Has(ErrorOf(h + step + " -> MALFORMED\nend\n"), "t.linkvec:3: unknown RESULT 'MALFORMED'"));
   }

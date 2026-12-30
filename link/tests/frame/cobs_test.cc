@@ -20,8 +20,7 @@ using tpp_test::Rng;
 Bytes Encode(const Bytes& in) {
   Bytes out(in.size() + in.size() / 254 + 8);
   std::uint32_t n = 0;
-  EXPECT_EQ(tpp_link_cobs_encode(in.data(), static_cast<std::uint32_t>(in.size()), out.data(), static_cast<std::uint32_t>(out.size()), &n),
-            TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_cobs_encode(in.data(), static_cast<std::uint32_t>(in.size()), out.data(), static_cast<std::uint32_t>(out.size()), &n), TPP_LINK_OK);
   out.resize(n);
   return out;
 }
@@ -30,9 +29,10 @@ Bytes Encode(const Bytes& in) {
 std::int32_t Decode(const Bytes& in, Bytes* out) {
   out->assign(in.size(), 0);
   std::uint32_t n = 0;
-  const std::int32_t rc = tpp_link_cobs_decode(in.data(), static_cast<std::uint32_t>(in.size()), out->data(),
-                                                static_cast<std::uint32_t>(out->size()), &n);
-  if (rc == TPP_LINK_OK) out->resize(n);
+  const std::int32_t rc = tpp_link_cobs_decode(in.data(), static_cast<std::uint32_t>(in.size()), out->data(), static_cast<std::uint32_t>(out->size()), &n);
+  if (rc == TPP_LINK_OK) {
+    out->resize(n);
+  }
   return rc;
 }
 
@@ -117,16 +117,16 @@ TEST(Cobs, RoundTripsWithAFixedSeed) {
     const Bytes in = rng.Fill(lengths[round % 4], zero_in[round % 6]);
     const Bytes enc = Encode(in);
     EXPECT_LE(enc.size(), in.empty() ? 1u : tpp_link_cobs_fmax(static_cast<std::uint32_t>(in.size())));
-    for (std::uint8_t b : enc) ASSERT_NE(b, 0);
+    for (std::uint8_t b : enc) {
+      ASSERT_NE(b, 0);
+    }
     Bytes dec;
     ASSERT_EQ(Decode(enc, &dec), TPP_LINK_OK);
     EXPECT_EQ(dec, in);
     // In place.
     Bytes buf = enc;
     std::uint32_t n = 0;
-    ASSERT_EQ(tpp_link_cobs_decode(buf.data(), static_cast<std::uint32_t>(buf.size()), buf.data(),
-                                   static_cast<std::uint32_t>(buf.size()), &n),
-              TPP_LINK_OK);
+    ASSERT_EQ(tpp_link_cobs_decode(buf.data(), static_cast<std::uint32_t>(buf.size()), buf.data(), static_cast<std::uint32_t>(buf.size()), &n), TPP_LINK_OK);
     buf.resize(n);
     EXPECT_EQ(buf, in);
   }

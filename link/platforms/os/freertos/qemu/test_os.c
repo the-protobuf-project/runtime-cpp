@@ -7,8 +7,8 @@
 #include "test.h"
 #include "tpp/link/codes.h"
 
-static volatile int32_t isr_wait_rc = 99; ///< What a wait in the interrupt returned; 99 until it ran.
-static volatile int32_t foreign_rc = 99;  ///< What a wait of the helper task returned; 99 until it ran.
+static volatile int32_t isr_wait_rc = 99;  ///< What a wait in the interrupt returned; 99 until it ran.
+static volatile int32_t foreign_rc = 99;   ///< What a wait of the helper task returned; 99 until it ran.
 
 /** The tick hook of the test: wakes the test signal from an interrupt. */
 static void hook_wake(void) {

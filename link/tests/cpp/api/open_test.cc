@@ -51,16 +51,24 @@ TEST(Open, ManualUpAndDownForATransportWithEvents) {
   Port pa(w, 0), pb(w, 1);
   struct Plain {  // a Transport without connected(): the application calls up and down
     Port& p;
-    Facts facts() const { return p.facts(); }
-    Status send(std::span<const std::byte> u) { return p.send(u); }
-    Result<std::size_t> receive(std::span<std::byte> b) { return p.receive(b); }
+    Facts facts() const {
+      return p.facts();
+    }
+    Status send(std::span<const std::byte> u) {
+      return p.send(u);
+    }
+    Result<std::size_t> receive(std::span<std::byte> b) {
+      return p.receive(b);
+    }
   } ta{pa}, tb{pb};
   static_assert(Transport<Plain> && !ConnectionAware<Plain>);
   Link<kLimits> a(MakeConfig(), pa.facts()), b(MakeConfig(), pb.facts());
   EXPECT_ST(a.up(0x1111, 10), Ok);
   EXPECT_ST(b.up(0x2222, 10), Ok);
   for (std::uint64_t t = 10; t < 40; ++t) {
-    for (int i = 0; i < 20; ++i) a.pump(ta, t), b.pump(tb, t);
+    for (int i = 0; i < 20; ++i) {
+      a.pump(ta, t), b.pump(tb, t);
+    }
   }
   EXPECT_TRUE(a.state() == State::Open && b.state() == State::Open);
   EXPECT_ST(a.down(50), Ok);
@@ -73,7 +81,9 @@ TEST(Open, NamesThatDifferAreReportedAndNoIdIsUsable) {
   p.a.on_event([&ea](const Event& e) { ea.push_back(e); });
   p.Run(50);
   bool differ = false;
-  for (const Event& e : ea) differ = differ || e.code == Ev::NamesDiffer;
+  for (const Event& e : ea) {
+    differ = differ || e.code == Ev::NamesDiffer;
+  }
   EXPECT_TRUE(differ);
   constexpr Topic<Blob> t{.id = 32, .channel = 1};
   const Blob b;

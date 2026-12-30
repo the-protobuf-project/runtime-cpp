@@ -18,9 +18,9 @@ struct CounterRef {
   /** The name written in a "count" step, for example CRC or REFUSED_BUSY. */
   const char* name;
   /** The member of tpp_link_counters with this counter. */
-  std::uint32_t tpp_link_counters::*field;
+  std::uint32_t tpp_link_counters::* field;
   /** For the four counters of a build with security (PLAIN, NO_KEYS, REPLAY, AUTH): the member of tpp_link_security_counters; then field is null. */
-  std::uint32_t tpp_link_security_counters::*sec_field = nullptr;
+  std::uint32_t tpp_link_security_counters::* sec_field = nullptr;
 };
 
 /** Maps a RESULT name (OK, WOULD_BLOCK, ... UNSUPPORTED) to its TPP_LINK_OK or TPP_LINK_E_* value; false if unknown. */

@@ -12,6 +12,7 @@ tpp_c_library(
     srcs = [
         "decode.c",
         "encode.c",
+        "props.c",
         "wire.c",
         "wire.h",
     ],

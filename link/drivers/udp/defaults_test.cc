@@ -34,7 +34,9 @@ struct Peer {
     EXPECT_EQ(tpp_host_udp_open(&u, nullptr, 0, 0), TPP_LINK_OK);
     std::snprintf(address, sizeof address, "127.0.0.1:%u", static_cast<unsigned>(tpp_host_udp_port(&u)));
   }
-  ~Peer() { tpp_host_udp_close(&u); }
+  ~Peer() {
+    tpp_host_udp_close(&u);
+  }
   tpp_host_udp u = {};
   char address[32] = {};
 };
@@ -46,7 +48,9 @@ bool IsZero(const tpp_link_conn& c) {
 }
 
 // The socket of an open conn.
-int Fd(tpp_link_conn& c) { return reinterpret_cast<tpp_host_udp*>(c.slot.bytes)->fd; }
+int Fd(tpp_link_conn& c) {
+  return reinterpret_cast<tpp_host_udp*>(c.slot.bytes)->fd;
+}
 
 TEST(UdpDefaults, WithoutASourceConnectAndUseStartFromTheHostsNonceEachTime) {
   Peer peer;
@@ -57,13 +61,16 @@ TEST(UdpDefaults, WithoutASourceConnectAndUseStartFromTheHostsNonceEachTime) {
     std::uint32_t seen[2] = {};
     for (std::uint32_t& n : seen) {
       const int fd = owned ? -1 : host_test::ConnectedUdpSocket(tpp_host_udp_port(&peer.u));
-      ASSERT_EQ(owned ? tpp_link_udp_connect(&conn, peer.address, nullptr, &c, m.data(), m.size()) : tpp_link_udp_use(&conn, fd, nullptr, &c, m.data(), m.size()),
-                TPP_LINK_OK);
+      ASSERT_EQ(
+          owned ? tpp_link_udp_connect(&conn, peer.address, nullptr, &c, m.data(), m.size()) : tpp_link_udp_use(&conn, fd, nullptr, &c, m.data(), m.size()),
+          TPP_LINK_OK);
       EXPECT_EQ(conn.nonce, TPP_BOARD_NONCE);
       ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);
       n = tpp_link_conn_link(&conn)->session.my_nonce;
       tpp_link_conn_close(&conn);
-      if (!owned) close(fd);
+      if (!owned) {
+        close(fd);
+      }
     }
     EXPECT_NE(seen[0], 0U);
     EXPECT_NE(seen[1], 0U);
@@ -89,7 +96,9 @@ TEST(UdpDefaults, ASourceOfTheConfigurationIsUsedAsItIs) {
 // not reach a peer that is not on the loopback. No datagram is read: a machine need not deliver to its own interface address.
 TEST(UdpDefaults, WithoutABindAddressTheSocketIsBoundToTheWildcardAndTheRoutePicksTheLocalAddress) {
   const std::string here = host_test::NonLoopbackAddress();
-  if (here.empty()) GTEST_SKIP() << "this machine has no IPv4 address besides the loopback";
+  if (here.empty()) {
+    GTEST_SKIP() << "this machine has no IPv4 address besides the loopback";
+  }
   tpp_host_udp peer;
   ASSERT_EQ(tpp_host_udp_open(&peer, "0.0.0.0", 0, 0), TPP_LINK_OK);
   const std::string to = here + ":" + std::to_string(tpp_host_udp_port(&peer));
@@ -99,7 +108,7 @@ TEST(UdpDefaults, WithoutABindAddressTheSocketIsBoundToTheWildcardAndTheRoutePic
   const tpp_link_udp_options explicit_null = {TPP_LINK_HEAD(tpp_link_udp_options)};  // bind_ip NULL
   for (const tpp_link_udp_options* options : {static_cast<const tpp_link_udp_options*>(nullptr), &explicit_null}) {
     ASSERT_EQ(tpp_link_udp_connect(&conn, to.c_str(), options, &c, m.data(), m.size()), TPP_LINK_OK);
-    EXPECT_EQ(host_test::LocalAddressOf(Fd(conn)), here);  // not 127.0.0.1
+    EXPECT_EQ(host_test::LocalAddressOf(Fd(conn)), here);              // not 127.0.0.1
     EXPECT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);  // the HELLO goes out of the socket
     tpp_link_conn_close(&conn);
   }
@@ -123,14 +132,17 @@ TEST(UdpDefaults, AUnitSizeOf24To1400IsCarriedAndTheNeighboursOfTheEdgesAreUnsup
       const int fd = owned ? -1 : host_test::ConnectedUdpSocket(tpp_host_udp_port(&peer.u));
       std::memset(&conn, 0xA5, sizeof conn);
       EXPECT_EQ(owned ? tpp_link_udp_connect(&conn, peer.address, &o, &c, m.data(), m.size()) : tpp_link_udp_use(&conn, fd, &o, &c, m.data(), m.size()),
-                carried ? TPP_LINK_OK : TPP_LINK_E_UNSUPPORTED) << mtu;
+                carried ? TPP_LINK_OK : TPP_LINK_E_UNSUPPORTED)
+          << mtu;
       if (carried) {
         EXPECT_EQ(conn.ops.mtu, mtu == 0 ? TPP_HOST_UDP_MTU : mtu);
         tpp_link_conn_close(&conn);
       } else {
         EXPECT_TRUE(IsZero(conn));
       }
-      if (!owned) close(fd);
+      if (!owned) {
+        close(fd);
+      }
     }
   }
   tpp_link_config c = Cfg();

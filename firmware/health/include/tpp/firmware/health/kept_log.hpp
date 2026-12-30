@@ -33,8 +33,8 @@ inline constexpr std::uint32_t kKeptOffset = 72;
 /// The kept lines. It reads the block once, at boot(), and from then on keeps each Error or Warn line that the ring takes.
 class KeptLog {
  public:
-  static constexpr std::uint32_t kLines = 6;     ///< The most lines kept; a chip with a smaller block keeps as many as fit, none below 104 bytes.
-  static constexpr std::uint32_t kTextSize = 19; ///< The text of a line as read, with its end mark.
+  static constexpr std::uint32_t kLines = 6;      ///< The most lines kept; a chip with a smaller block keeps as many as fit, none below 104 bytes.
+  static constexpr std::uint32_t kTextSize = 19;  ///< The text of a line as read, with its end mark.
 
   /// Reads the lines that the last starts left. A power on, or a block too small for one line, starts empty. When the newest line found is not already a restart
   /// line, it adds one, "restart, reason" and the reason of this start, to the block and to what found() counts, so that the reader sees why the lines before it end. @param info what Boot learned
@@ -42,11 +42,15 @@ class KeptLog {
   /// Keeps a copy of a line, if it is an Error or a Warn and the block has room. Lines of other levels are ignored. @param entry the line
   void keep(const LogEntry& entry);
   /// How many lines boot() found, its restart line included; keep() does not change it. @return how many lines boot() found
-  std::uint32_t found() const { return found_; }
+  std::uint32_t found() const {
+    return found_;
+  }
   /// The i-th line that boot() found, oldest first, with its text in this object: it lives as long as the KeptLog. @param i from 0 to found() - 1 @return the line, or an empty one past the end
   LogEntry line(std::uint32_t i) const;
   /// How many slots the block has for lines (0 to kLines). @return how many slots the block has
-  std::uint32_t slots() const { return slots_; }
+  std::uint32_t slots() const {
+    return slots_;
+  }
 
  private:
   /// Writes a line into its slot, with its number and check value. @param entry the line

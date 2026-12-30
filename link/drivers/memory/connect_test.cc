@@ -11,77 +11,9 @@
 #include "board.h"
 #include "link/tests/support/support.h"
 #include "tpp/link/core/state.h"
+#include "connect_test_rig.hpp"
 
 namespace {
-
-using tpp_test::Block;
-
-constexpr std::uint32_t kMtu = 244;
-
-// A wire of two ends with the given facts, and the memory of a link for each end.
-struct Wire {
-  explicit Wire(std::uint32_t flags = TPP_LINK_T_BOUNDARIES) {
-    tpp_host_pair_config c = {};
-    c.mtu = kMtu;
-    c.flags = flags;
-    c.mem_ab = ab;
-    c.mem_ab_len = sizeof ab;
-    c.mem_ba = ba;
-    c.mem_ba_len = sizeof ba;
-    EXPECT_EQ(tpp_host_pair_init(&pair, &c), TPP_LINK_OK);
-  }
-  tpp_host_pair pair = {};
-  std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};
-};
-
-/// The config of these tests: the memory MTU and the requirement asked for.
-tpp_link_config Cfg(std::uint32_t required = 0) {
-  tpp_link_config c = tpp_test::Config(required);
-  c.mtu = kMtu;
-  return c;
-}
-
-// What the application learns of the session: the reason of the latest EV_LOST.
-void OnEvent(void* user, const tpp_link_event* e) {
-  if (e->code == TPP_LINK_EV_LOST) *static_cast<std::int32_t*>(user) = e->arg;
-}
-
-/// True when every byte of c is zero, as a failed factory must leave it.
-bool IsZero(const tpp_link_conn& c) {
-  const auto* b = reinterpret_cast<const std::uint8_t*>(&c);
-  return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
-}
-
-// Both ends step until the handshake is over; false if it was not in 200 ms of virtual time.
-bool Open(tpp_link_conn& a, tpp_link_conn& b, std::uint64_t& now) {
-  for (const std::uint64_t end = now + 200; now < end; now++) {
-    tpp_link_conn_step(&a, now, nullptr);
-    tpp_link_conn_step(&b, now, nullptr);
-    if (tpp_link_get_state(tpp_link_conn_link(&a)) == TPP_LINK_STATE_OPEN && tpp_link_get_state(tpp_link_conn_link(&b)) == TPP_LINK_STATE_OPEN) return true;
-  }
-  return false;
-}
-
-// The nonce of the HELLO that waits at end 1 of the wire (bytes 2 to 5, little endian), 0 when none waits.
-std::uint32_t Heard(tpp_host_pair& pair) {
-  tpp_link_transport_ops ops;
-  std::uint8_t unit[kMtu] = {};
-  std::uint32_t len = 0;
-  if (tpp_host_pair_ops(&pair, 1, &ops) != TPP_LINK_OK || ops.receive(ops.user, unit, sizeof unit, &len) != TPP_LINK_OK || len < 22) return 0;
-  return static_cast<std::uint32_t>(unit[2]) | static_cast<std::uint32_t>(unit[3]) << 8 | static_cast<std::uint32_t>(unit[4]) << 16 | static_cast<std::uint32_t>(unit[5]) << 24;
-}
-
-// A nonce source that gives 7 the first time, then the value of its end.
-struct Source {
-  std::uint32_t then;
-  int calls = 0;
-};
-/// A nonce source that gives 7 at its first call, then the nonce the test set.
-std::uint32_t Next(void* user) {
-  Source* s = static_cast<Source*>(user);
-  return ++s->calls == 1 ? 7U : s->then;
-}
-
 TEST(MemoryConnect, ConnectOwnsTheEndAndUseLeavesItUsable) {
   Wire w;
   const tpp_link_config c = Cfg();

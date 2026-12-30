@@ -54,7 +54,8 @@ TEST(TraceScenario, AcknowledgedPublish) {
   p.Settle();
   EXPECT_EQ(p.a.log.Lines(), (Lines{"START s0 ch1 k0 c0 q0 st0 sz2 aux0", "FIRST_OUT s0 ch1 k0 c0 q0 st0 sz3 aux0", "ACKED s0 ch1 k0 c0 q0 st0 sz0 aux0",
                                     "DONE s0 ch1 k0 c0 q0 st0 sz0 aux0"}));
-  EXPECT_EQ(p.b.log.Lines(), (Lines{"IN s1 ch1 k0 c0 q0 st0 sz2 aux0", "HANDLER_BEGIN s1 ch1 k0 c0 q0 st0 sz0 aux0", "HANDLER_END s1 ch1 k0 c0 q0 st0 sz0 aux0"}));
+  EXPECT_EQ(p.b.log.Lines(),
+            (Lines{"IN s1 ch1 k0 c0 q0 st0 sz2 aux0", "HANDLER_BEGIN s1 ch1 k0 c0 q0 st0 sz0 aux0", "HANDLER_END s1 ch1 k0 c0 q0 st0 sz0 aux0"}));
   EXPECT_EQ(p.a.log.ev[0].id, kMethod);
   EXPECT_EQ(p.b.log.ev[0].id, kMethod);
   EXPECT_EQ(p.a.log.ev[0].ackreq, 1U);
@@ -95,7 +96,9 @@ TEST(TraceScenario, ADeadlineEndsTheCallAtBothEnds) {
   for (const Log* l : {&p.a.log, &p.b.log}) {
     int done = 0;
     for (const tpp_link_trace& e : l->ev) {
-      if (e.code != TPP_LINK_TR_DONE) continue;
+      if (e.code != TPP_LINK_TR_DONE) {
+        continue;
+      }
       ++done;
       EXPECT_EQ(e.status, 4U);
     }
@@ -117,7 +120,8 @@ TEST(TraceScenario, OneRetransmissionBeforeTheAck) {
                                     "ACKED s0 ch2 k1 c1 q0 st0 sz0 aux0", "IN s0 ch2 k2 c1 q0 st0 sz2 aux0", "DONE s0 ch2 k1 c1 q0 st0 sz0 aux1"}));
 }
 
-TEST(TraceScenario, RetransmissionThenSessionLoss) {  // the advisor's vector: DONE(UNAVAILABLE) comes before SESSION_LOST, with the nonces of the session that ended
+TEST(TraceScenario,
+     RetransmissionThenSessionLoss) {  // the advisor's vector: DONE(UNAVAILABLE) comes before SESSION_LOST, with the nonces of the session that ended
   Pair p(TPP_LINK_TRACE_DEFAULT, true, 100, 1);
   ASSERT_TRUE(p.Open());
   p.drop = [](char from, int) { return from == 'A'; };
@@ -131,7 +135,9 @@ TEST(TraceScenario, RetransmissionThenSessionLoss) {  // the advisor's vector: D
   EXPECT_EQ(lost.my_nonce, first.my_nonce);
   EXPECT_EQ(lost.peer_nonce, first.peer_nonce);
   EXPECT_EQ(lost.my_nonce, 0x1111U);
-  for (std::size_t i = 0; i < p.a.log.ev.size(); ++i) EXPECT_EQ(p.a.log.ev[i].n, first.n + i);  // no gap
+  for (std::size_t i = 0; i < p.a.log.ev.size(); ++i) {
+    EXPECT_EQ(p.a.log.ev[i].n, first.n + i);  // no gap
+  }
   EXPECT_TRUE(p.b.log.ev.empty());
 }
 

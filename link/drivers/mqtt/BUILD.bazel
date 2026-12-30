@@ -28,6 +28,7 @@ tpp_c_library(
         "src/link.c",
         "src/net.c",
         "src/net.h",
+        "src/net_links.c",
         "src/route.c",
         "src/setup.c",
         "src/subscribe.c",
@@ -108,7 +109,7 @@ tpp_cc_test(
 [
     tpp_cc_test(
         name = name + "_test",
-        srcs = ["tests/" + name + "_test.cc"],
+        srcs = ["tests/" + name + "_test.cc"] + (["tests/step_cross_test_rig.hpp"] if name == "step_cross" else []),
         deps = [
             ":cpp",
             ":fake_rig",

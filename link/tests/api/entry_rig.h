@@ -15,7 +15,7 @@
 using tpp_test::Link;  ///< The link of the tests.
 
 constexpr std::uint32_t kClosed = TPP_LINK_STATE_CLOSED;  ///< The state CLOSED.
-constexpr std::uint32_t kHello = TPP_LINK_STATE_HELLO;  ///< The state HELLO.
+constexpr std::uint32_t kHello = TPP_LINK_STATE_HELLO;    ///< The state HELLO.
 
 /// The arguments of a publish on channel 1. @return the arguments
 inline tpp_link_publish_args Publish() {

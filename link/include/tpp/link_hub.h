@@ -42,16 +42,17 @@ extern "C" {
 
 /** The numbers of one table, written by the table unit and compared by value: two services belong to one table when count, names digest and schema digest are equal. Write struct_size first. */
 typedef struct tpp_link_table {
-    uint32_t struct_size;                /**< sizeof(tpp_link_table) */
-    uint32_t names_count;                /**< entries of the table, removed ones included: tpp_link_config.names_count */
-    uint32_t names_digest;               /**< d(names_count): tpp_link_config.names_digest */
-    uint32_t schema_digest;              /**< tpp_link_config.schema_digest */
-    uint32_t channels_needed;            /**< the highest channel of the table plus one; for the application's tpp_link_config.channels (the hub never writes it) */
-    uint32_t stream_window_needed;       /**< 0 when no live method streams; the hub raises stream_window by the services' own need, not by this */
-    const uint32_t *prefix_digests;      /**< names_count + 1 entries d(0)..d(n), const (flash) */
-    const uint8_t *codecs;               /**< the codec ids, most preferred first, const (flash) */
-    uint32_t codecs_len;                 /**< entries at codecs, 1..8 */
-    uint32_t reserved;                   /**< zero; keeps the count of uint32_t members even (no padding on 64 bits) */
+    uint32_t struct_size;   /**< sizeof(tpp_link_table) */
+    uint32_t names_count;   /**< entries of the table, removed ones included: tpp_link_config.names_count */
+    uint32_t names_digest;  /**< d(names_count): tpp_link_config.names_digest */
+    uint32_t schema_digest; /**< tpp_link_config.schema_digest */
+    /// the highest channel of the table plus one; for the application's tpp_link_config.channels (the hub never writes it)
+    uint32_t channels_needed;
+    uint32_t stream_window_needed;  /**< 0 when no live method streams; the hub raises stream_window by the services' own need, not by this */
+    const uint32_t *prefix_digests; /**< names_count + 1 entries d(0)..d(n), const (flash) */
+    const uint8_t *codecs;          /**< the codec ids, most preferred first, const (flash) */
+    uint32_t codecs_len;            /**< entries at codecs, 1..8 */
+    uint32_t reserved;              /**< zero; keeps the count of uint32_t members even (no padding on 64 bits) */
 } tpp_link_table;
 
 /**
@@ -60,28 +61,31 @@ typedef struct tpp_link_table {
  * callbacks, so they may call only what a callback may call (api.md section 2). With the build option --//link:streaming=false the item functions are never called.
  */
 typedef struct tpp_link_hub_ops {
-    int32_t (*on_message)(void *svc, const tpp_link_message *m);   /**< a publish: TPP_LINK_E_UNKNOWN_ID when the id is not this service's (a removed one too); else its answer */
-    int32_t (*on_request)(void *svc, const tpp_link_request *r);   /**< a call: TPP_LINK_E_UNKNOWN_ID as above; else its answer */
-    int32_t (*on_item)(void *svc, const tpp_link_item *it);        /**< an ITEM at the callee: TPP_LINK_E_NOT_FOUND when no slot of this service holds (callee, call id); when no service holds it the hub answers NO_HANDLER */
-    int32_t (*on_ritem)(void *svc, const tpp_link_item *it);       /**< an RITEM at the caller: TPP_LINK_E_NOT_FOUND when no slot holds (caller, call id) */
-    int32_t (*owns)(void *svc, uint32_t call_id);                  /**< non-zero when a slot of this service holds (callee, call_id): the owner of a call event */
-    void (*on_event)(void *svc, const tpp_link_event *e);          /**< a session event (every service gets it), or a call event of a call it owns */
-    int32_t (*poll)(void *svc, uint64_t now_ms);                   /**< non-zero when it consumed or retried something (generator.md section 12.9) */
+    /// a publish: TPP_LINK_E_UNKNOWN_ID when the id is not this service's (a removed one too); else its answer
+    int32_t (*on_message)(void *svc, const tpp_link_message *m);
+    int32_t (*on_request)(void *svc, const tpp_link_request *r); /**< a call: TPP_LINK_E_UNKNOWN_ID as above; else its answer */
+    /// an ITEM at the callee: TPP_LINK_E_NOT_FOUND when no slot of this service holds (callee, call id); when no service holds it the hub answers NO_HANDLER
+    int32_t (*on_item)(void *svc, const tpp_link_item *it);
+    int32_t (*on_ritem)(void *svc, const tpp_link_item *it); /**< an RITEM at the caller: TPP_LINK_E_NOT_FOUND when no slot holds (caller, call id) */
+    /// non-zero when a slot of this service holds (callee, call_id): the owner of a call event
+    int32_t (*owns)(void *svc, uint32_t call_id);
+    void (*on_event)(void *svc, const tpp_link_event *e); /**< a session event (every service gets it), or a call event of a call it owns */
+    int32_t (*poll)(void *svc, uint64_t now_ms);          /**< non-zero when it consumed or retried something (generator.md section 12.9) */
 } tpp_link_hub_ops;
 
 /** The two words each service object holds, as its first member; zero before attach. The hub owns them from attach on: next is the next service of the hub, ops its function table. */
 typedef struct tpp_link_hub_node {
-    struct tpp_link_hub_node *next;      /**< the next service of the hub, NULL for the last; private */
-    const tpp_link_hub_ops *ops;         /**< NULL while the service is not attached; private */
+    struct tpp_link_hub_node *next; /**< the next service of the hub, NULL for the last; private */
+    const tpp_link_hub_ops *ops;    /**< NULL while the service is not attached; private */
 } tpp_link_hub_node;
 
 /** The hub; caller storage, all zero is the start state. Its fields are private: never read or write them by hand. */
 typedef struct tpp_link_hub {
-    const tpp_link_table *table;         /**< the table of the first service, NULL while there is none */
-    tpp_link_hub_node *head;             /**< the first service; the list is in the order of attach */
-    /** @{ */ uint32_t window, frozen;             /**< the highest stream_window a service needs; non-zero after tpp_link_hub_fill */ /** @} */
-    void (*hook)(void *user, const tpp_link_event *e);   /**< the application's event hook, or NULL */
-    void *hook_user;                     /**< passed to hook */
+    const tpp_link_table *table; /**< the table of the first service, NULL while there is none */
+    tpp_link_hub_node *head;     /**< the first service; the list is in the order of attach */
+    /** @{ */ uint32_t window, frozen; /**< the highest stream_window a service needs; non-zero after tpp_link_hub_fill */ /** @} */
+    void (*hook)(void *user, const tpp_link_event *e); /**< the application's event hook, or NULL */
+    void *hook_user;                                   /**< passed to hook */
 } tpp_link_hub;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu
@@ -103,7 +107,8 @@ int32_t tpp_link_hub_on_event(tpp_link_hub *hub, void (*fn)(void *user, const tp
  * the table; the hub keeps its address, so the table must outlive the link. Refuses a NULL argument, a node that is already attached (here or to another hub), a frozen hub,
  * a table whose struct_size is too small, and a table of other numbers than the first service's (names_count, names_digest or schema_digest differ).
  @param hub the hub @param node the node of the service, kept by the hub @param table the name table of the service @param ops the service's handlers @param stream_window_needed the stream window the service needs, 0 for none @return TPP_LINK_OK, or an error code as above */
-int32_t tpp_link_hub_attach(tpp_link_hub *hub, tpp_link_hub_node *node, const tpp_link_table *table, const tpp_link_hub_ops *ops, uint32_t stream_window_needed);
+int32_t tpp_link_hub_attach(tpp_link_hub *hub, tpp_link_hub_node *node, const tpp_link_table *table, const tpp_link_hub_ops *ops,
+                            uint32_t stream_window_needed);
 
 /**
  * Writes the hub into cfg and freezes the hub: names_count, names_digest, names_prefix_digests, schema_digest, codecs and codecs_len from the table; on_message, on_request, on_item, on_ritem

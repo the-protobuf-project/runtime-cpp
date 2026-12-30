@@ -12,27 +12,33 @@
 
 namespace tpp_test {
 
-constexpr Limits kSec{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .secure = true};  ///< The limits of a protected link.
-constexpr Limits kPlain{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4};  ///< The limits of a plain link.
+/// The limits of a protected link.
+constexpr Limits kSec{
+    .max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .secure = true};
+/// The limits of a plain link.
+constexpr Limits kPlain{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4};
 constexpr Topic<Blob> kNews{.id = 32, .channel = 1, .acknowledged = true};  ///< An acknowledged topic.
 
 /// The key lookup of one side: key_id 1 only.
 struct Keys {
   std::uint8_t key[32];  ///< The key of key_id 1.
-  bool has = true;  ///< False: the lookup finds no key.
+  bool has = true;       ///< False: the lookup finds no key.
 };
 
 /// The key lookup: key_id 1 only. @param user the Keys @param id the key id @param out receives the key @return TPP_LINK_OK or TPP_LINK_E_NOT_FOUND
 inline std::int32_t KeyFor(void* user, std::uint32_t id, std::uint8_t out[32]) {
   const Keys& k = *static_cast<const Keys*>(user);
-  if (id != 1 || !k.has) return TPP_LINK_E_NOT_FOUND;
+  if (id != 1 || !k.has) {
+    return TPP_LINK_E_NOT_FOUND;
+  }
   std::memcpy(out, k.key, 32);
   return TPP_LINK_OK;
 }
 
 inline bool g_seal_fails = false;  ///< the failing library of the loss test
 /// The seal of the host provider, or a failure while g_seal_fails is set. @return the result of the seal
-inline std::int32_t Seal(void*, const std::uint8_t* k, const std::uint8_t* n, const std::uint8_t* ad, std::uint32_t al, const std::uint8_t* in, std::uint32_t l, std::uint8_t* o) {
+inline std::int32_t Seal(void*, const std::uint8_t* k, const std::uint8_t* n, const std::uint8_t* ad, std::uint32_t al, const std::uint8_t* in, std::uint32_t l,
+                         std::uint8_t* o) {
   return g_seal_fails ? TPP_LINK_CRYPTO_E_FAIL : tpp_test_crypto()->seal(nullptr, k, n, ad, al, in, l, o);
 }
 
@@ -46,7 +52,9 @@ inline Config Secured(Keys& keys, const tpp_link_crypto* crypto = tpp_test_crypt
 /// A key made from seed. @param seed the first byte @return the keys
 inline Keys MakeKeys(std::uint8_t seed) {
   Keys k{};
-  for (std::uint8_t i = 0; i < 32; ++i) k.key[i] = static_cast<std::uint8_t>(seed + 3 * i);
+  for (std::uint8_t i = 0; i < 32; ++i) {
+    k.key[i] = static_cast<std::uint8_t>(seed + 3 * i);
+  }
   return k;
 }
 
@@ -71,8 +79,7 @@ struct Seen {
 };
 
 /// Records the events of both sides of p. @param p the pair @param a the record of side a @param b the record of side b
-template <class P>
-void Watch(P& p, Seen& a, Seen& b) {
+template <class P> void Watch(P& p, Seen& a, Seen& b) {
   p.a.on_event([&a](const Event& e) { a.ev.push_back(e); });
   p.b.on_event([&b](const Event& e) { b.ev.push_back(e); });
 }

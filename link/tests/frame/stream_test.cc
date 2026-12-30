@@ -7,50 +7,9 @@
 #include "gtest/gtest.h"
 #include "link/tests/frame/hex.h"
 #include "tpp/link/frame/cobs.h"
+#include "stream_test_rig.hpp"
 
 namespace {
-
-using tpp_test::Bytes;
-using tpp_test::Guarded;
-using tpp_test::Hex;
-using tpp_test::Rng;
-
-/// What one push gave: the result, and the frame when it is FRAME.
-struct Event {
-  std::uint32_t result;
-  Bytes frame;  // for FRAME: the bytes in the buffer
-  bool operator==(const Event& o) const { return result == o.result && frame == o.frame; }
-};
-
-// Pushes every byte; collects what is not MORE.
-class Splitter {
- public:
-  explicit Splitter(std::uint32_t fmax) : fmax_(fmax), buf_(fmax) { std::memset(&d_, 0, sizeof d_); }
-  std::vector<Event> Feed(const Bytes& bytes) {
-    std::vector<Event> out;
-    for (std::uint8_t b : bytes) {
-      std::uint32_t r = 99;
-      EXPECT_EQ(tpp_link_cobs_stream_push(&d_, buf_.data(), fmax_, b, &r), TPP_LINK_OK);
-      if (r == TPP_LINK_STREAM_MORE) continue;
-      Event e{r, Bytes()};
-      if (r == TPP_LINK_STREAM_FRAME) e.frame = Bytes(buf_.data(), buf_.data() + d_.frame_len);
-      out.push_back(e);
-    }
-    return out;
-  }
-  const tpp_link_decoder& decoder() const { return d_; }
-
- private:
-  std::uint32_t fmax_;
-  Guarded buf_;
-  tpp_link_decoder d_;
-};
-
-/// The event of a whole frame with these bytes.
-Event Frame(const char* hex) { return Event{TPP_LINK_STREAM_FRAME, Hex(hex)}; }
-/// An event of kind r with no bytes.
-Event Kind(std::uint32_t r) { return Event{r, Bytes()}; }
-
 TEST(Stream, OneFrame) {
   Splitter s(32);
   EXPECT_EQ(s.Feed(Hex("03 11 22 02 33 00")), std::vector<Event>{Frame("03 11 22 02 33")});
@@ -82,8 +41,7 @@ TEST(Stream, AFrameOfExactlyFmaxIsLegal) {
 
 TEST(Stream, OneByteOverFmaxIsTooLongAndTheNextFrameIsFine) {
   Splitter s(5);
-  EXPECT_EQ(s.Feed(Hex("06 01 02 03 04 05 00 02 AA 00")),
-            (std::vector<Event>{Kind(TPP_LINK_STREAM_TOO_LONG), Frame("02 AA")}));
+  EXPECT_EQ(s.Feed(Hex("06 01 02 03 04 05 00 02 AA 00")), (std::vector<Event>{Kind(TPP_LINK_STREAM_TOO_LONG), Frame("02 AA")}));
 }
 
 TEST(Stream, ManyBytesOverFmaxAreDiscardedUntilTheDelimiter) {
@@ -149,7 +107,9 @@ TEST(Stream, OneByteAboveFmaxIsTooLongEvenAbove65535) {
   Guarded buf(kFmax);
   tpp_link_decoder d = {};
   std::uint32_t r = 99;
-  for (std::uint32_t i = 0; i < kFmax + 1u; ++i) ASSERT_EQ(tpp_link_cobs_stream_push(&d, buf.data(), kFmax, 1, &r), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < kFmax + 1u; ++i) {
+    ASSERT_EQ(tpp_link_cobs_stream_push(&d, buf.data(), kFmax, 1, &r), TPP_LINK_OK);
+  }
   ASSERT_EQ(tpp_link_cobs_stream_push(&d, buf.data(), kFmax, 0, &r), TPP_LINK_OK);
   EXPECT_EQ(r, TPP_LINK_STREAM_TOO_LONG);
   EXPECT_EQ(d.frame_len, 0u);

@@ -36,11 +36,12 @@ extern "C" {
 
 /** What the application chooses for Bluetooth. NULL options are the defaults. Write TPP_LINK_HEAD(tpp_link_bluetooth_options) first. */
 typedef struct tpp_link_bluetooth_options {
-    /** @{ */ uint32_t struct_size, abi_version;   /**< sizeof and TPP_LINK_ABI_VERSION, written by the caller */ /** @} */
-    uint32_t max_unit;                   /**< the largest unit, 20..514, 0 = 244; connect makes the port offer the ATT MTU max_unit + 3 (tpp_bt_sink_max_unit). TPP_BT_PORT_MAX_UNIT, if smaller, counts */
-    uint32_t queue_slots;                /**< a power of two, 2..64, 0 = 8; a slot holds a record of 8 + max_unit bytes at most */
-    uint32_t encrypted;                  /**< non-zero: an encrypted link is required (register and connect; use ignores it) */
-    int *os_error;                       /**< NULL, or receives the stack's own code (tpp_bt_port_error) when the result is IO */
+    /** @{ */ uint32_t struct_size, abi_version; /**< sizeof and TPP_LINK_ABI_VERSION, written by the caller */ /** @} */
+    /// the largest unit, 20..514, 0 = 244; connect makes the port offer the ATT MTU max_unit + 3 (tpp_bt_sink_max_unit). TPP_BT_PORT_MAX_UNIT, if smaller, counts
+    uint32_t max_unit;
+    uint32_t queue_slots; /**< a power of two, 2..64, 0 = 8; a slot holds a record of 8 + max_unit bytes at most */
+    uint32_t encrypted;   /**< non-zero: an encrypted link is required (register and connect; use ignores it) */
+    int *os_error;        /**< NULL, or receives the stack's own code (tpp_bt_port_error) when the result is IO */
 } tpp_link_bluetooth_options;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu
@@ -80,8 +81,8 @@ int32_t tpp_link_bluetooth_connect(tpp_link_conn *conn, const char *name, const 
  * never stops it, its advertising or its connection; closing the conn offers the CLOSE once and unbinds. As connect, and BAD_STATE for a stack that
  * was not registered or is bound to another conn.
  @param conn receives the connection @param stack the port of a stack the application started @param options the options @param config the configuration @param memory the caller memory, tpp_link_bluetooth_memory_size bytes @param memory_len the bytes at memory @return TPP_LINK_OK, or an error code as above */
-int32_t tpp_link_bluetooth_use(tpp_link_conn *conn, tpp_bt_port *stack, const tpp_link_bluetooth_options *options, const tpp_link_config *config,
-                               void *memory, uint32_t memory_len);
+int32_t tpp_link_bluetooth_use(tpp_link_conn *conn, tpp_bt_port *stack, const tpp_link_bluetooth_options *options, const tpp_link_config *config, void *memory,
+                               uint32_t memory_len);
 
 /**
  * The transport half of the factories, for the C++ ones (see tpp_link_udp_attach): stack non-NULL: use it; NULL: connect under name. memory (aligned

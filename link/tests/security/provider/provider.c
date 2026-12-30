@@ -65,8 +65,7 @@ static int32_t p_hash(void *user, const uint8_t *a, uint32_t a_len, const uint8_
 }
 
 /** Crypto HMAC: HMAC-SHA-256 of a then b under key, with mbed TLS. */
-static int32_t p_hmac(void *user, const uint8_t *key, uint32_t key_len, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len,
-                      uint8_t out[32]) {
+static int32_t p_hmac(void *user, const uint8_t *key, uint32_t key_len, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len, uint8_t out[32]) {
     mbedtls_md_context_t c;
     int rc;
     (void)user;

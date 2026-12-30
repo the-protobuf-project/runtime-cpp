@@ -44,8 +44,7 @@ concept ReplyOf = requires(const R& reply, const Rep& rep, link::Rpc rpc) {
 /// Serves generated services on one Connection. Each call goes through the checks in the order use() added them, then the hook.
 /// Not copyable and not movable: the handlers that Link keeps hold its address, so it must live as long as the Connection serves.
 /// @tparam MaxChecks the most checks the chain holds
-template <std::size_t MaxChecks>
-class Server {
+template <std::size_t MaxChecks> class Server {
   static_assert(MaxChecks > 0, "a Server needs room for LifeCheck at least");
 
  public:
@@ -56,8 +55,12 @@ class Server {
 
   /// Adds a check at the end of the chain. @param added the check, not null @return Ok; InvalidArgument for null; BufferTooSmall when the chain is full
   [[nodiscard]] link::Status use(CallCheck added) {
-    if (added == nullptr) return link::Status::InvalidArgument;
-    if (count_ == MaxChecks) return link::Status::BufferTooSmall;
+    if (added == nullptr) {
+      return link::Status::InvalidArgument;
+    }
+    if (count_ == MaxChecks) {
+      return link::Status::BufferTooSmall;
+    }
     checks_[count_++] = added;
     return link::Status::Ok;
   }
@@ -74,13 +77,17 @@ class Server {
   }
 
   /// Attaches the Connection to the runner, which pumps it. @return Ok, or why the runner refused it
-  [[nodiscard]] link::Status start() { return runner_.attach(conn_); }
+  [[nodiscard]] link::Status start() {
+    return runner_.attach(conn_);
+  }
 
   /// Runs the chain for one call of method. @param method the method called @return Rpc::Ok when every check let the call go on, else the first refusal
   [[nodiscard]] link::Rpc check(const MethodDesc& method) const {
     const CallCtx ctx{.runner = runner_, .method = method};
     for (std::size_t i = 0; i < count_; ++i) {
-      if (const link::Rpc rc = checks_[i](ctx); rc != link::Rpc::Ok) return rc;
+      if (const link::Rpc rc = checks_[i](ctx); rc != link::Rpc::Ok) {
+        return rc;
+      }
     }
     return link::Rpc::Ok;
   }
@@ -91,19 +98,23 @@ class Server {
   template <class Rep, ReplyOf<Rep> Reply, std::invocable<Rep&> Compute>
   [[nodiscard]] link::Status answer(const MethodDesc& method, const Reply& reply, Rep& rep, const Compute& compute) const {
     link::Rpc rc = check(method);
-    if (rc == link::Rpc::Ok) rc = compute(rep);
+    if (rc == link::Rpc::Ok) {
+      rc = compute(rep);
+    }
     const link::Status taken = rc == link::Rpc::Ok ? reply.ok(rep) : reply.fail(rc);
     return taken.ok() ? link::Status::Ok : link::Status::Busy;
   }
 
   /// @return how many checks use() added
-  [[nodiscard]] std::size_t checks() const { return count_; }
+  [[nodiscard]] std::size_t checks() const {
+    return count_;
+  }
 
  private:
-  link::Connection conn_;                     ///< The Connection of the services.
-  Runner& runner_;                            ///< The runner: the life state, and what pumps the Connection.
-  std::array<CallCheck, MaxChecks> checks_{}; ///< The chain, in order.
-  std::size_t count_ = 0;                     ///< How many checks the chain holds.
+  link::Connection conn_;                      ///< The Connection of the services.
+  Runner& runner_;                             ///< The runner: the life state, and what pumps the Connection.
+  std::array<CallCheck, MaxChecks> checks_{};  ///< The chain, in order.
+  std::size_t count_ = 0;                      ///< How many checks the chain holds.
 };
 
 }  // namespace tpp::fw

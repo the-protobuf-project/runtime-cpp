@@ -29,31 +29,31 @@ extern "C" {
 
 /** How a pin is set up. */
 typedef enum tpp_hw_pin_mode {
-  TPP_HW_PIN_INPUT,             /**< An input with nothing pulling it. */
-  TPP_HW_PIN_INPUT_PULL_UP,     /**< An input pulled to high when nothing drives it. */
-  TPP_HW_PIN_INPUT_PULL_DOWN,   /**< An input pulled to low when nothing drives it. */
-  TPP_HW_PIN_OUTPUT,            /**< An output that drives high and low. */
-  TPP_HW_PIN_OUTPUT_OPEN_DRAIN  /**< An output that pulls low and lets go for high. */
+    TPP_HW_PIN_INPUT,            /**< An input with nothing pulling it. */
+    TPP_HW_PIN_INPUT_PULL_UP,    /**< An input pulled to high when nothing drives it. */
+    TPP_HW_PIN_INPUT_PULL_DOWN,  /**< An input pulled to low when nothing drives it. */
+    TPP_HW_PIN_OUTPUT,           /**< An output that drives high and low. */
+    TPP_HW_PIN_OUTPUT_OPEN_DRAIN /**< An output that pulls low and lets go for high. */
 } tpp_hw_pin_mode;
 
 /** Which change of an input tpp_hw_pin_watch reports. */
 typedef enum tpp_hw_edge {
-  TPP_HW_EDGE_NONE,     /**< No change: stops the watch of the pin. */
-  TPP_HW_EDGE_RISING,   /**< From low to high. */
-  TPP_HW_EDGE_FALLING,  /**< From high to low. */
-  TPP_HW_EDGE_BOTH      /**< Either. */
+    TPP_HW_EDGE_NONE,    /**< No change: stops the watch of the pin. */
+    TPP_HW_EDGE_RISING,  /**< From low to high. */
+    TPP_HW_EDGE_FALLING, /**< From high to low. */
+    TPP_HW_EDGE_BOTH     /**< Either. */
 } tpp_hw_edge;
 
 /** Why the chip started, as the chip's own register says. */
 typedef enum tpp_hw_reset {
-  TPP_HW_RESET_POWER_ON,    /**< Power came on. */
-  TPP_HW_RESET_PIN,         /**< The reset pin was pulled. */
-  TPP_HW_RESET_SOFTWARE,    /**< tpp_hw_restart, or the framework's own restart. */
-  TPP_HW_RESET_WATCHDOG,    /**< A watchdog expired. */
-  TPP_HW_RESET_BROWNOUT,    /**< The supply fell too low. */
-  TPP_HW_RESET_WAKE,        /**< A wake from deep sleep. */
-  TPP_HW_RESET_CRASH,       /**< A panic or a fault. */
-  TPP_HW_RESET_UNKNOWN      /**< The chip does not say. */
+    TPP_HW_RESET_POWER_ON, /**< Power came on. */
+    TPP_HW_RESET_PIN,      /**< The reset pin was pulled. */
+    TPP_HW_RESET_SOFTWARE, /**< tpp_hw_restart, or the framework's own restart. */
+    TPP_HW_RESET_WATCHDOG, /**< A watchdog expired. */
+    TPP_HW_RESET_BROWNOUT, /**< The supply fell too low. */
+    TPP_HW_RESET_WAKE,     /**< A wake from deep sleep. */
+    TPP_HW_RESET_CRASH,    /**< A panic or a fault. */
+    TPP_HW_RESET_UNKNOWN   /**< The chip does not say. */
 } tpp_hw_reset;
 
 /**

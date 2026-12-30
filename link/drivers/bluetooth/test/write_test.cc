@@ -5,9 +5,9 @@
 
 namespace {
 
+using btfake::Bytes;
 using bttest::Rig;
 using bttest::Unit;
-using btfake::Bytes;
 
 /// The tests of the writes of the central.
 class Write : public bttest::BtTest {};
@@ -79,11 +79,15 @@ TEST_F(Write, ReceivedUnitsKeepTheirOrder) {
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   Arrive();
   ASSERT_EQ(r.Events(), "UP:244");
-  for (int i = 0; i < 60; i++) fake.Write(Unit(5 + static_cast<std::size_t>(i), static_cast<std::uint8_t>(i)));
+  for (int i = 0; i < 60; i++) {
+    fake.Write(Unit(5 + static_cast<std::size_t>(i), static_cast<std::uint8_t>(i)));
+  }
   fake.Flush();
   const auto units = r.Units();
   ASSERT_EQ(units.size(), 60U);
-  for (std::size_t i = 0; i < units.size(); i++) EXPECT_EQ(units[i], Unit(5 + i, static_cast<std::uint8_t>(i)));
+  for (std::size_t i = 0; i < units.size(); i++) {
+    EXPECT_EQ(units[i], Unit(5 + i, static_cast<std::uint8_t>(i)));
+  }
 }
 
 TEST_F(Write, AWriteLongerThanTheUnitSizeEndsTheConnection) {

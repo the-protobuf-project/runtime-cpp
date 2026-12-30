@@ -15,15 +15,15 @@
 #include "link/tests/support/features.h"
 #include "link/tests/support/support.h"
 
-using hubtest::Fake;  ///< A service of the hub that writes down what it did.
+using hubtest::Fake;   ///< A service of the hub that writes down what it did.
 using hubtest::Table;  ///< The handler table of the hub.
 
 constexpr std::uint32_t kMtu = 244;  ///< The unit size of the wire.
 
 /// What the host learned of a publish or a call: its status and the bytes of the reply.
 struct Outcome {
-  bool done = false;  ///< True once the result came.
-  std::uint32_t status = 99;  ///< The status of the result.
+  bool done = false;                  ///< True once the result came.
+  std::uint32_t status = 99;          ///< The status of the result.
   std::vector<std::uint8_t> payload;  ///< The bytes of the reply.
 };
 
@@ -32,7 +32,9 @@ inline void OnResult(void* user, const tpp_link_result* r) {
   Outcome* o = static_cast<Outcome*>(user);
   o->done = true;
   o->status = r->status;
-  if (r->payload != nullptr) o->payload.assign(r->payload, r->payload + r->payload_len);
+  if (r->payload != nullptr) {
+    o->payload.assign(r->payload, r->payload + r->payload_len);
+  }
 }
 
 /// The device end (a hub with two services, attached in the order s2, s1) and the host end, joined by a wire.
@@ -116,23 +118,25 @@ class Ends {
     Run(20);
   }
   /// A counter of the device link; 0 when the core keeps none (TPP_LINK_COUNTERS=0).
-  std::uint32_t Count(std::uint32_t tpp_link_counters::*field) {
+  std::uint32_t Count(std::uint32_t tpp_link_counters::* field) {
     tpp_link_counters c = {};
     c.struct_size = sizeof c;
     c.abi_version = TPP_LINK_ABI_VERSION;
     return tpp_link_get_counters(tpp_link_conn_link(&dev_conn), &c) == TPP_LINK_OK ? c.*field : 0U;
   }
   /// Logs each event of the hub. @param user the Ends @param e the event
-  static void Hook(void* user, const tpp_link_event* e) { static_cast<Ends*>(user)->log.push_back("hook:" + std::to_string(e->code)); }
-  hubtest::Log log;  ///< What the services and the hub did, in order.
-  tpp_link_hub hub = {};  ///< The hub of the device.
-  tpp_link_table table = Table();  ///< The handler table of the device.
-  Fake s1, s2;  ///< The two services.
-  tpp_host_pair wire = {};  ///< The wire between the ends.
+  static void Hook(void* user, const tpp_link_event* e) {
+    static_cast<Ends*>(user)->log.push_back("hook:" + std::to_string(e->code));
+  }
+  hubtest::Log log;                                                                         ///< What the services and the hub did, in order.
+  tpp_link_hub hub = {};                                                                    ///< The hub of the device.
+  tpp_link_table table = Table();                                                           ///< The handler table of the device.
+  Fake s1, s2;                                                                              ///< The two services.
+  tpp_host_pair wire = {};                                                                  ///< The wire between the ends.
   std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};  ///< The queues of the wire, one per direction.
-  std::vector<std::uint64_t> mem_dev, mem_host;  ///< the memory of the two links, in words: aligned to 8
-  tpp_link_conn dev_conn = {}, host_conn = {};  ///< The connections of the device and of the host.
-  std::uint64_t now = 100;  ///< The virtual time, in ms.
+  std::vector<std::uint64_t> mem_dev, mem_host;                                             ///< the memory of the two links, in words: aligned to 8
+  tpp_link_conn dev_conn = {}, host_conn = {};                                              ///< The connections of the device and of the host.
+  std::uint64_t now = 100;                                                                  ///< The virtual time, in ms.
 };
 
 #endif  // TPP_LINK_TESTS_HUB_WIRE_RIG_H_

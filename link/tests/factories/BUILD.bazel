@@ -47,6 +47,7 @@ tpp_cc_test(
     size = "small",
     srcs = [
         "factories_test.cc",
+        "factories_test_rig.hpp",
         "rigs.hpp",
     ],
     tags = ["local"],

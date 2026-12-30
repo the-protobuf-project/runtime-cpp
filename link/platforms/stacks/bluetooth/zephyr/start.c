@@ -14,7 +14,7 @@ static const struct bt_data kAd[] = {
     {.type = BT_DATA_FLAGS, .data_len = sizeof kFlags, .data = kFlags},
     {.type = BT_DATA_UUID128_ALL, .data_len = sizeof kUuid, .data = kUuid},
 };
-static struct bt_data g_sd[1]; ///< the scan response, the name: filled by start from the state's copy, which the host reads when it advertises
+static struct bt_data g_sd[1];  ///< the scan response, the name: filled by start from the state's copy, which the host reads when it advertises
 
 int tpp_zbt_advertise(tpp_zbt_state *s) {
     g_sd[0] = (struct bt_data){.type = BT_DATA_NAME_COMPLETE, .data_len = s->name_len, .data = (const uint8_t *)s->name};

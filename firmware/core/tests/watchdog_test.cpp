@@ -12,10 +12,10 @@ namespace sim = tpp::fw::sim;
 namespace {
 /// What an alarm sees of the watchdog while it runs.
 struct Seen {
-  bool armed = false;         ///< Armed during the pass.
-  std::uint32_t ms = 0;       ///< With this time.
-  std::uint32_t feeds = 0;    ///< Fed this many times when the alarm began.
-  std::uint32_t after = 0;    ///< Fed this many times after the alarm fed twice.
+  bool armed = false;       ///< Armed during the pass.
+  std::uint32_t ms = 0;     ///< With this time.
+  std::uint32_t feeds = 0;  ///< Fed this many times when the alarm began.
+  std::uint32_t after = 0;  ///< Fed this many times after the alarm fed twice.
 };
 
 TEST(Watchdog, ItIsArmedWhileThePassRunsAndStoppedBeforeTheWait) {
@@ -25,10 +25,13 @@ TEST(Watchdog, ItIsArmedWhileThePassRunsAndStoppedBeforeTheWait) {
   Runner runner(o);
   ASSERT_TRUE(runner.start(100).ok());
   Seen seen;
-  ASSERT_TRUE(runner.once(200, [&seen](std::uint64_t) {
-    seen.armed = sim::watchdog_armed();
-    seen.ms = sim::watchdog_ms();
-  }).ok());
+  ASSERT_TRUE(runner
+                  .once(200,
+                        [&seen](std::uint64_t) {
+                          seen.armed = sim::watchdog_armed();
+                          seen.ms = sim::watchdog_ms();
+                        })
+                  .ok());
   EXPECT_FALSE(sim::watchdog_armed());  // before the first pass
   runner.run_due(200);
   EXPECT_TRUE(seen.armed);
@@ -42,12 +45,15 @@ TEST(Watchdog, TheRunnerFeedsItInsideAPassAndAHandlerCanFeedToo) {
   ASSERT_TRUE(runner.start(100).ok());
   Seen seen;
   Runner* r = &runner;
-  ASSERT_TRUE(runner.once(200, [r, &seen](std::uint64_t) {
-    seen.feeds = sim::watchdog_feeds();
-    r->feed();
-    r->feed();
-    seen.after = sim::watchdog_feeds();
-  }).ok());
+  ASSERT_TRUE(runner
+                  .once(200,
+                        [r, &seen](std::uint64_t) {
+                          seen.feeds = sim::watchdog_feeds();
+                          r->feed();
+                          r->feed();
+                          seen.after = sim::watchdog_feeds();
+                        })
+                  .ok());
   runner.run_due(200);
   EXPECT_GE(seen.feeds, 1u);  // the runner fed before the alarms
   EXPECT_EQ(seen.after, seen.feeds + 2);

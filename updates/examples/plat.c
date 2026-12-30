@@ -23,7 +23,7 @@ typedef struct meta {
     fake_image image[2];
 } meta;
 
-static plat *g_plat;            /* the hooks and the boot table of the fake device have no user pointer of ours: one platform per program */
+static plat *g_plat;                /* the hooks and the boot table of the fake device have no user pointer of ours: one platform per program */
 static tpp_updates_boot_ops g_boot; /* the table of the fake boot, whose calls that change the state are followed by a commit */
 static uint32_t g_seq;
 
@@ -58,9 +58,15 @@ static int newest(const plat *p, meta *out) {
     for (uint32_t c = 0u; c < 2u; c++) {
         meta m;
         memcpy(&m, p->map + (size_t)c * COPY_AT, sizeof m);
-        for (size_t i = 0; i < sizeof m; i++) zero &= ((const uint8_t *)&m)[i] == 0u;
-        if (m.magic != MAGIC || m.crc != sum(&m) || m.profile != p->profile || m.region_bytes != p->region_bytes) continue;
-        if (!found || m.seq - out->seq < 0x80000000u) *out = m, found = 1;
+        for (size_t i = 0; i < sizeof m; i++) {
+            zero &= ((const uint8_t *)&m)[i] == 0u;
+        }
+        if (m.magic != MAGIC || m.crc != sum(&m) || m.profile != p->profile || m.region_bytes != p->region_bytes) {
+            continue;
+        }
+        if (!found || m.seq - out->seq < 0x80000000u) {
+            *out = m, found = 1;
+        }
     }
     return found ? 1 : zero ? 0 : -1;
 }
@@ -69,7 +75,9 @@ static int newest(const plat *p, meta *out) {
 static void on_record(void *user, const uint8_t cell[96]) {
     tpp_updates_record r;
     (void)user;
-    if (tpp_updates_record_decode(cell, &r) != TPP_UPDATES_CELL_VALID || g_plat == NULL) return;
+    if (tpp_updates_record_decode(cell, &r) != TPP_UPDATES_CELL_VALID || g_plat == NULL) {
+        return;
+    }
     if (r.state >= TPP_UPDATES_STATE_OFFERED && r.state <= TPP_UPDATES_STATE_SWITCHING) {
         fake_boot *b = &g_plat->d.boot;
         fake_image *im = &b->image[b->phys[1u - b->running]];
@@ -78,30 +86,49 @@ static void on_record(void *user, const uint8_t cell[96]) {
         plat_version_bytes(&r.to_version, im->version);
         commit(g_plat);
     }
-    if (g_plat->note != NULL) g_plat->note(g_plat->note_user, r.attempt_id, r.state, r.offset, r.size);
+    if (g_plat->note != NULL) {
+        g_plat->note(g_plat->note_user, r.attempt_id, r.state, r.offset, r.size);
+    }
 }
 
 /** Boot mark, then the state is written to the file, so a restart of the program sees it. */
-static int32_t mark_trial(void *u, uint8_t slot) { int32_t rc = g_boot.mark_trial(u, slot); return commit(g_plat), rc; }
+static int32_t mark_trial(void *u, uint8_t slot) {
+    int32_t rc = g_boot.mark_trial(u, slot);
+    return commit(g_plat), rc;
+}
 /** Boot confirm, then the state is written to the file. */
-static int32_t confirm(void *u) { int32_t rc = g_boot.confirm(u); return commit(g_plat), rc; }
+static int32_t confirm(void *u) {
+    int32_t rc = g_boot.confirm(u);
+    return commit(g_plat), rc;
+}
 /** Boot rollback, then the state is written to the file. */
-static int32_t request_rollback(void *u) { int32_t rc = g_boot.request_rollback(u); return commit(g_plat), rc; }
+static int32_t request_rollback(void *u) {
+    int32_t rc = g_boot.request_rollback(u);
+    return commit(g_plat), rc;
+}
 /** Boot cancel, then the state is written to the file. */
-static int32_t cancel_trial(void *u) { int32_t rc = g_boot.cancel_trial(u); return commit(g_plat), rc; }
+static int32_t cancel_trial(void *u) {
+    int32_t rc = g_boot.cancel_trial(u);
+    return commit(g_plat), rc;
+}
 
 /* The file is [the two copies, one page][slots][their dirty bytes][store flash][its dirty bytes]; the flash of the fake device is the mapping. */
 static int map_file(plat *p, const char *path) {
     const size_t s1 = p->d.slots.size, s2 = p->d.store_flash.size, total = PAGE + 2u * s1 + 2u * s2;
     struct stat st;
     int fd = open(path, O_RDWR | O_CREAT, 0600);
-    if (fd < 0 || fstat(fd, &st) != 0 || (st.st_size != 0 && (size_t)st.st_size != total) || (st.st_size == 0 && ftruncate(fd, (off_t)total) != 0)) return (void)(fd >= 0 && close(fd)), -1;
+    if (fd < 0 || fstat(fd, &st) != 0 || (st.st_size != 0 && (size_t)st.st_size != total) || (st.st_size == 0 && ftruncate(fd, (off_t)total) != 0)) {
+        return (void)(fd >= 0 && close(fd)), -1;
+    }
     p->map = (uint8_t *)mmap(NULL, total, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     (void)close(fd);
-    if (p->map == MAP_FAILED) return p->map = NULL, -1;
+    if (p->map == MAP_FAILED) {
+        return p->map = NULL, -1;
+    }
     p->map_bytes = total;
     free(p->d.slots.mem), free(p->d.slots.dirty), free(p->d.store_flash.mem), free(p->d.store_flash.dirty);
-    p->d.slots.mem = p->map + PAGE, p->d.slots.dirty = p->d.slots.mem + s1, p->d.store_flash.mem = p->d.slots.dirty + s1, p->d.store_flash.dirty = p->d.store_flash.mem + s2;
+    p->d.slots.mem = p->map + PAGE, p->d.slots.dirty = p->d.slots.mem + s1, p->d.store_flash.mem = p->d.slots.dirty + s1,
+    p->d.store_flash.dirty = p->d.store_flash.mem + s2;
     return 0;
 }
 
@@ -111,16 +138,24 @@ int plat_open(plat *p, const char *path, uint32_t region_bytes, uint32_t profile
     int have;
     memset(p, 0, sizeof *p);
     p->region_bytes = region_bytes, p->profile = profile, p->next_reason = TPP_UPDATES_RESET_POWER_ON;
-    if (fake_dev_init(&p->d, profile, region_bytes, PLAT_ERASE, 2u, 2u) != 0 || map_file(p, path) != 0) return -1;
+    if (fake_dev_init(&p->d, profile, region_bytes, PLAT_ERASE, 2u, 2u) != 0 || map_file(p, path) != 0) {
+        return -1;
+    }
     have = newest(p, &m);
-    if (have < 0) return -1;
+    if (have < 0) {
+        return -1;
+    }
     p->d.hooks.on_record = on_record;
     g_plat = p, g_boot = p->d.boot.ops;
-    p->d.boot.ops.mark_trial = mark_trial, p->d.boot.ops.confirm = confirm, p->d.boot.ops.request_rollback = request_rollback, p->d.boot.ops.cancel_trial = cancel_trial;
-    if (have == 0) { /* a new file: erased flash, the old image running; nothing is durable before the first commit, so a kill before it starts again from here */
+    p->d.boot.ops.mark_trial = mark_trial, p->d.boot.ops.confirm = confirm, p->d.boot.ops.request_rollback = request_rollback,
+    p->d.boot.ops.cancel_trial = cancel_trial;
+    if (have ==
+        0) { /* a new file: erased flash, the old image running; nothing is durable before the first commit, so a kill before it starts again from here */
         static const uint8_t kOld[8] = {1, 0, 0, 0, 1, 0, 0, 0};
         memset(p->d.slots.mem, 0xFF, p->d.slots.size), memset(p->d.store_flash.mem, 0xFF, p->d.store_flash.size);
-        for (uint32_t i = 0u; i < PLAT_OLD_SIZE; i++) p->old_img[i] = (uint8_t)(i * 7u + 1u);
+        for (uint32_t i = 0u; i < PLAT_OLD_SIZE; i++) {
+            p->old_img[i] = (uint8_t)(i * 7u + 1u);
+        }
         fake_dev_install(&p->d, 0u, p->old_img, PLAT_OLD_SIZE, kOld);
         fake_dev_start(&p->d);
     } else {

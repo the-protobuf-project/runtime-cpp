@@ -33,6 +33,7 @@ _DEPS = [":pkt"]
         "room_test",
         "drops_test",
         "head_test",
+        "build_refused_test",
         "build_test",
         "random_test",
     ]

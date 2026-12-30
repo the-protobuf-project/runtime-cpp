@@ -28,17 +28,21 @@ class Fade {
   /// The colour at now. A now before the start of the change is its start. @param now the time now, in ms @return the colour at now
   Colour at(std::uint64_t now) const;
   /// True while the colour still changes after now. @param now the time now, in ms @return true while the colour still changes after now
-  bool moving(std::uint64_t now) const { return half_ != 0 || now < start_ + ms_; }
+  bool moving(std::uint64_t now) const {
+    return half_ != 0 || now < start_ + ms_;
+  }
   /// Where it goes: the colour at the end, or the high colour of a breath. @return the colour at the end, or the high colour of a breath
-  Colour goal() const { return half_ != 0 ? high_ : low_; }
+  Colour goal() const {
+    return half_ != 0 ? high_ : low_;
+  }
 
  private:
-  Colour from_{};             ///< The colour when the change began.
-  Colour low_{};              ///< The colour at the end of the change, and the low one of a breath.
-  Colour high_{};             ///< The high colour of a breath.
-  std::uint64_t start_ = 0;   ///< When the change began.
-  std::uint32_t ms_ = 0;      ///< How long it takes.
-  std::uint32_t half_ = 0;    ///< Half a period of the breath; 0: no breath.
+  Colour from_{};            ///< The colour when the change began.
+  Colour low_{};             ///< The colour at the end of the change, and the low one of a breath.
+  Colour high_{};            ///< The high colour of a breath.
+  std::uint64_t start_ = 0;  ///< When the change began.
+  std::uint32_t ms_ = 0;     ///< How long it takes.
+  std::uint32_t half_ = 0;   ///< Half a period of the breath; 0: no breath.
 };
 
 /// Shows a Fade on an RgbLed: 40 frames a second while the colour changes, one alarm of the runner, and no alarm when it stands still. A frame that has the colour

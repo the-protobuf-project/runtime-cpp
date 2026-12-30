@@ -13,9 +13,9 @@
 
 /** What the scan found in a SETUP: the values of the three v1 TLVs. */
 typedef struct setup_tlvs {
-    /** @{ */ uint32_t names_k, names_digest, schema;  /**< NAMES: the count and its digest; SCHEMA: the digest */ /** @} */
-    const uint8_t *codecs;             /**< CODECS: the list, inside the payload; NULL when absent */
-    uint32_t codecs_len;               /**< the bytes at codecs */
+    /** @{ */ uint32_t names_k, names_digest, schema; /**< NAMES: the count and its digest; SCHEMA: the digest */ /** @} */
+    const uint8_t *codecs; /**< CODECS: the list, inside the payload; NULL when absent */
+    uint32_t codecs_len;   /**< the bytes at codecs */
 } setup_tlvs;
 
 /** Reads a little-endian value of n bytes at p. @param p the bytes @param n the byte count @return the value */

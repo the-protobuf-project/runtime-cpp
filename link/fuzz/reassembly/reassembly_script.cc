@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/reassembly/reassembly_script.cc The scripted peer: the handshake, and the DATA steps (see reassembly_script.h). @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_script.cc The scripted peer: the parameters, the handshake, and the DATA steps (see reassembly_script.h; the HELLO step and the others are in reassembly_steps.cc). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_script.h"
 
 #include <algorithm>
@@ -17,13 +17,20 @@ constexpr u32 kBig[8] = {0, 1, 255, 256, 257, 1000, 65534, 65535};
 
 /** The bytes of the message header of the first fragment (none on channel 0). */
 u32 HeaderLen(const DataSpec& s) {
-  if (s.channel == 0) return 0;
+  if (s.channel == 0) {
+    return 0;
+  }
   switch (s.kind) {
-    case 0: return VarintLen(s.id);
-    case 1: return VarintLen(s.id) + 2 + VarintLen(s.deadline);
-    case 2: return 3;
-    case 3: return 2;
-    default: return 0;
+    case 0:
+      return VarintLen(s.id);
+    case 1:
+      return VarintLen(s.id) + 2 + VarintLen(s.deadline);
+    case 2:
+      return 3;
+    case 3:
+      return 2;
+    default:
+      return 0;
   }
 }
 
@@ -49,7 +56,9 @@ Params DecodeParams(Reader& r) {
 }
 
 /// Sends packet to the link.
-void Script::Feed(const Bytes& packet) { h_->Send(packet, 0, Context(), false); }
+void Script::Feed(const Bytes& packet) {
+  h_->Send(packet, 0, Context(), false);
+}
 
 /// The SETUP that the peer sends after the HELLO.
 Bytes Script::Setup() const {
@@ -74,27 +83,14 @@ bool Script::Handshake() {
   for (int tries = 0; tries < 4 && h_->State() == TPP_LINK_STATE_HELLO; ++tries) {
     Feed(BuildHello(false, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
   }
-  if (h_->State() != TPP_LINK_STATE_ESTABLISHED) return h_->State() == TPP_LINK_STATE_OPEN;
+  if (h_->State() != TPP_LINK_STATE_ESTABLISHED) {
+    return h_->State() == TPP_LINK_STATE_OPEN;
+  }
   Feed(BuildHello(true, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
   const int setup_seq = h_->link_seq[0][1];
   Feed(BuildAck(0, 0, setup_seq < 0 ? 0u : static_cast<unsigned>(setup_seq), false, 0));
   Feed(Setup());
   return h_->State() == TPP_LINK_STATE_OPEN;
-}
-
-/// Sends a HELLO of mode: a handshake, a restart, an invalid one or a repeat.
-void Script::Hello(unsigned mode) {
-  const Params& p = h_->params;
-  if (mode == 0 && h_->State() != TPP_LINK_STATE_OPEN) {
-    Handshake();
-  } else if (mode == 1) {  // the peer restarts: a new nonce that echoes the link's
-    h_->peer_nonce += 0x01010101u;
-    Feed(BuildHello(false, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
-  } else if (mode == 3) {  // not valid: nonce 0
-    Feed(BuildHello(true, 0, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
-  } else {
-    Feed(BuildHello(true, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
-  }
 }
 
 /// Sends one DATA packet from the input: a new message, the next fragment, a copy or a twisted one.
@@ -104,8 +100,12 @@ void Script::Data(Reader& r) {
   const unsigned k = extra & 15u;
   unsigned kind = k < 9 ? 0u : k < 12 ? 1u : k == 12 ? 2u : k == 13 ? 3u : (extra >> 4);
   unsigned ack = (sel >> 6) & 1u;
-  if (ch == 0) kind = k < 9 ? 1u : k == 12 ? 2u : k == 13 ? 0u : kind;  // PING, CLOSE, SETUP
-  if (ch == 0 || (kind >= 1 && kind <= 3)) ack = kind == 2 && ch == 0 ? 0u : 1u;  // the ACKREQ rules of section 5.4
+  if (ch == 0) {
+    kind = k < 9 ? 1u : k == 12 ? 2u : k == 13 ? 0u : kind;  // PING, CLOSE, SETUP
+  }
+  if (ch == 0 || (kind >= 1 && kind <= 3)) {
+    ack = kind == 2 && ch == 0 ? 0u : 1u;  // the ACKREQ rules of section 5.4
+  }
   Plan& pl = plan_[ch][ack];
   const unsigned a = act & 7u;
   if (a == 1 || a == 2 || !pl.active) {  // a new message: the next seq of the space
@@ -130,7 +130,7 @@ void Script::Data(Reader& r) {
     s.total = pl.total;
     const u32 hdr = HeaderLen(s);
     u32 off = a == 4 ? pl.next + 1 + (twist & 15u) : a == 5 ? 0u : pl.next;  // a gap, the first fragment again, or the next one
-    if (a >= 6) {  // fields from the input as they come
+    if (a >= 6) {                                                            // fields from the input as they come
       off = a == 6 ? kBig[twist & 7u] : sz * 13u;
       s.total = kBig[(twist >> 3) & 7u];
     }
@@ -155,14 +155,30 @@ void Script::Data(Reader& r) {
   unsigned cut = 0;
   if ((twist & 0x80u) != 0) {  // one thing broken
     switch ((twist >> 4) & 7u) {
-      case 0: s.ack ^= 1u; break;
-      case 1: s.seq = (s.seq + (twist & 15u) + 1u) & 255u; break;
-      case 2: s.total = (twist & 15u) == 15u ? 65535u : s.total + (twist & 15u); break;
-      case 3: s.offset += (twist & 15u) + 1u; break;
-      case 4: s.control_extra = (twist & 1u) != 0 ? 0x04u : (twist & 2u) != 0 ? 0x08u : 0x40u; break;
-      case 5: s.varint_mode = 1 + static_cast<int>(twist & 3u) % 3; break;
-      case 6: cut = (twist & 15u) + 1u; break;
-      default: s.header = false; break;
+      case 0:
+        s.ack ^= 1u;
+        break;
+      case 1:
+        s.seq = (s.seq + (twist & 15u) + 1u) & 255u;
+        break;
+      case 2:
+        s.total = (twist & 15u) == 15u ? 65535u : s.total + (twist & 15u);
+        break;
+      case 3:
+        s.offset += (twist & 15u) + 1u;
+        break;
+      case 4:
+        s.control_extra = (twist & 1u) != 0 ? 0x04u : (twist & 2u) != 0 ? 0x08u : 0x40u;
+        break;
+      case 5:
+        s.varint_mode = 1 + static_cast<int>(twist & 3u) % 3;
+        break;
+      case 6:
+        cut = (twist & 15u) + 1u;
+        break;
+      default:
+        s.header = false;
+        break;
     }
   }
   const unsigned from_payload = std::min(cut, s.n);  // payload bytes cut off are not sent: the message is shorter, as far as the model goes

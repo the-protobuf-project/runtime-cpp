@@ -16,7 +16,9 @@ constexpr std::uint32_t kDeadlineExceeded = 4;  ///< google.rpc.Code, spec.md 7.
 /// How many units of the trace begin with prefix after the letter of the side, e.g. "2021" is a final ACK BUSY on channel 2.
 int Units(const TwoLinks& w, const std::string& prefix) {
   int n = 0;
-  for (const std::string& s : w.trace) n += s.compare(3, prefix.size(), prefix) == 0 ? 1 : 0;
+  for (const std::string& s : w.trace) {
+    n += s.compare(3, prefix.size(), prefix) == 0 ? 1 : 0;
+  }
   return n;
 }
 
@@ -56,8 +58,12 @@ TEST(TwoWay, BusyOnAWouldBlockReplyRepeatsInStepUntilTheDeadlines) {
   EXPECT_EQ(w.b.results[0], kDeadlineExceeded);
   EXPECT_GE(w.a.served.size(), 3U);  // sent again after 100 and 200 ms (6.6): every resend meets the other side's resend in its slot
   EXPECT_GE(w.b.served.size(), 3U);
-  for (const std::int32_t rc : w.a.reply_codes) EXPECT_EQ(rc, TPP_LINK_E_WOULD_BLOCK);
-  for (const std::int32_t rc : w.b.reply_codes) EXPECT_EQ(rc, TPP_LINK_E_WOULD_BLOCK);
+  for (const std::int32_t rc : w.a.reply_codes) {
+    EXPECT_EQ(rc, TPP_LINK_E_WOULD_BLOCK);
+  }
+  for (const std::int32_t rc : w.b.reply_codes) {
+    EXPECT_EQ(rc, TPP_LINK_E_WOULD_BLOCK);
+  }
   EXPECT_GE(Units(w, "2021"), 6);  // a final ACK BUSY on channel 2 for every REQUEST, three rounds
 }
 
@@ -111,7 +117,7 @@ TEST(TwoWay, ARequestHoldsItsChannelUntilItsFinalAckNotUntilItsReply) {
   ASSERT_EQ(w.b.held.size(), 1U);
   EXPECT_TRUE(w.a.results.empty());
   EXPECT_EQ(w.a.Call(2, 32, 5000, w.now, &ic), TPP_LINK_OK);  // A: a second call on the same channel, while the first has no reply
-  EXPECT_EQ(w.b.Call(2, 33, 5000, w.now, &ib), TPP_LINK_OK);   // B: a call in the opposite direction, while it owes A a reply
+  EXPECT_EQ(w.b.Call(2, 33, 5000, w.now, &ib), TPP_LINK_OK);  // B: a call in the opposite direction, while it owes A a reply
   w.Settle();
   ASSERT_EQ(w.b.held.size(), 2U);
   ASSERT_EQ(w.a.held.size(), 1U);

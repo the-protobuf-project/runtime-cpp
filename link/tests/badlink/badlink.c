@@ -102,8 +102,8 @@ static int32_t pass_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *le
 
 /// Checks the configuration (rates at most 1000, data room for every slot) and starts with every slot free; TPP_LINK_E_INVALID_ARGUMENT or TPP_LINK_E_BUFFER_TOO_SMALL otherwise.
 int32_t tpp_host_bad_init(tpp_host_bad *b, const tpp_host_bad_config *cfg) {
-    if (b == NULL || cfg == NULL || cfg->inner.send == NULL || cfg->inner.receive == NULL || cfg->direction > 1u ||
-        cfg->slots == NULL || cfg->slot_count == 0u || cfg->data == NULL || cfg->unit_max == 0u) {
+    if (b == NULL || cfg == NULL || cfg->inner.send == NULL || cfg->inner.receive == NULL || cfg->direction > 1u || cfg->slots == NULL ||
+        cfg->slot_count == 0u || cfg->data == NULL || cfg->unit_max == 0u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     const tpp_host_bad_rates *r = &cfg->rates;

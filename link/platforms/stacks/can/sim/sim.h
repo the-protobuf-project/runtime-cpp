@@ -28,37 +28,37 @@ extern "C" {
 
 /** One node of the bus. Fields are the model's business: read them through the functions below. */
 typedef struct tpp_can_sim_node {
-    tpp_can_frame txq[TPP_CAN_SIM_TXQ];      /**< the frames to send, oldest first */
-    uint32_t txtag[TPP_CAN_SIM_TXQ];         /**< the tag of each */
-    uint64_t txat[TPP_CAN_SIM_TXQ];          /**< when each was written (us) */
-    tpp_can_event ev[TPP_CAN_SIM_EVENTS];    /**< the events, oldest at head */
-    uint64_t recover_at_us;                  /**< automatic recovery from bus-off at this time (0: manual only) */
-    uint32_t head;                           /**< the ring of events: where the oldest is */
-    uint32_t count;                          /**< the ring of events: how many it holds */
-    uint32_t txn;                            /**< the frames in txq */
-    uint32_t frames_waiting;                 /**< FRAME events in the ring */
-    uint32_t rxq;                            /**< the most FRAME events the node holds (q) */
-    uint32_t drop;                           /**< frames of this node to lose next */
-    uint32_t corrupt;                        /**< frames of this node to corrupt next */
-    uint32_t sent;                           /**< frames it sent */
-    uint16_t tec;                            /**< its transmit error count */
-    uint8_t state;                           /**< TPP_CAN_* */
-    uint8_t attached;                        /**< attached to a port */
-    uint8_t classic_only;                    /**< no FD */
-    uint8_t auto_recover;                    /**< the controller recovers by itself */
+    tpp_can_frame txq[TPP_CAN_SIM_TXQ];   /**< the frames to send, oldest first */
+    uint32_t txtag[TPP_CAN_SIM_TXQ];      /**< the tag of each */
+    uint64_t txat[TPP_CAN_SIM_TXQ];       /**< when each was written (us) */
+    tpp_can_event ev[TPP_CAN_SIM_EVENTS]; /**< the events, oldest at head */
+    uint64_t recover_at_us;               /**< automatic recovery from bus-off at this time (0: manual only) */
+    uint32_t head;                        /**< the ring of events: where the oldest is */
+    uint32_t count;                       /**< the ring of events: how many it holds */
+    uint32_t txn;                         /**< the frames in txq */
+    uint32_t frames_waiting;              /**< FRAME events in the ring */
+    uint32_t rxq;                         /**< the most FRAME events the node holds (q) */
+    uint32_t drop;                        /**< frames of this node to lose next */
+    uint32_t corrupt;                     /**< frames of this node to corrupt next */
+    uint32_t sent;                        /**< frames it sent */
+    uint16_t tec;                         /**< its transmit error count */
+    uint8_t state;                        /**< TPP_CAN_* */
+    uint8_t attached;                     /**< attached to a port */
+    uint8_t classic_only;                 /**< no FD */
+    uint8_t auto_recover;                 /**< the controller recovers by itself */
 } tpp_can_sim_node;
 
 /** The bus. Zero it, then tpp_can_sim_init. */
 typedef struct tpp_can_sim {
-    tpp_can_sim_node node[TPP_CAN_SIM_NODES];  /**< the nodes */
-    uint64_t now_ms;                           /**< the virtual time */
-    uint64_t bus_us;                           /**< the time the bus has reached, in microseconds */
-    uint64_t bits;                             /**< the bits carried (an estimate) */
-    uint64_t rng;                              /**< the state of the random generator */
-    uint32_t bit_rate;                         /**< bits per second */
-    uint32_t loss_permille;                    /**< the chance in a thousand that a frame is lost to every other node */
-    uint32_t log_n;                            /**< frames carried: log[i % TPP_CAN_SIM_LOG] is the id of frame i */
-    uint32_t log[TPP_CAN_SIM_LOG];             /**< their identifiers */
+    tpp_can_sim_node node[TPP_CAN_SIM_NODES]; /**< the nodes */
+    uint64_t now_ms;                          /**< the virtual time */
+    uint64_t bus_us;                          /**< the time the bus has reached, in microseconds */
+    uint64_t bits;                            /**< the bits carried (an estimate) */
+    uint64_t rng;                             /**< the state of the random generator */
+    uint32_t bit_rate;                        /**< bits per second */
+    uint32_t loss_permille;                   /**< the chance in a thousand that a frame is lost to every other node */
+    uint32_t log_n;                           /**< frames carried: log[i % TPP_CAN_SIM_LOG] is the id of frame i */
+    uint32_t log[TPP_CAN_SIM_LOG];            /**< their identifiers */
 } tpp_can_sim;
 
 /** Starts a bus at bit_rate bits per second (0: 500000), time 0, every node detached. @param bus the bus @param bit_rate its bits per second, 0 for 500000 */

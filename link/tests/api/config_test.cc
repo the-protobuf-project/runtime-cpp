@@ -71,9 +71,9 @@ TEST(StateSize, AStreamBindingAddsItsFrameBuffer) {
   const tpp_link_config dgram_cfg = Config();
   const std::uint32_t datagram = tpp_link_state_size(&dgram_cfg);
   tpp_link_config stream = Config(TPP_LINK_T_ORDERED | TPP_LINK_T_INTEGRITY);  // no boundaries: COBS, no CRC
-  EXPECT_EQ(tpp_link_state_size(&stream), datagram + 245U);  // Fmax of 244 bytes
-  stream = Config(0);  // no boundaries, no integrity: COBS and CRC
-  EXPECT_EQ(tpp_link_state_size(&stream), datagram + 249U);  // spec.md section 4.4: 248 + 1
+  EXPECT_EQ(tpp_link_state_size(&stream), datagram + 245U);                    // Fmax of 244 bytes
+  stream = Config(0);                                                          // no boundaries, no integrity: COBS and CRC
+  EXPECT_EQ(tpp_link_state_size(&stream), datagram + 249U);                    // spec.md section 4.4: 248 + 1
 }
 
 TEST(WireUnitSize, DatagramIsTheMtu) {

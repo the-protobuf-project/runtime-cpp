@@ -5,7 +5,9 @@
 
 namespace tpp::fw {
 
-int32_t RgbLed::start() { return send(safe_colour()); }
+int32_t RgbLed::start() {
+  return send(safe_colour());
+}
 
 int32_t RgbLed::make_safe() {
   stopped_ = true;
@@ -14,11 +16,15 @@ int32_t RgbLed::make_safe() {
 
 int32_t RgbLed::show(Colour colour) {
   const int32_t rc = send(colour);
-  if (rc == TPP_LINK_OK) renew();
+  if (rc == TPP_LINK_OK) {
+    renew();
+  }
   return rc;
 }
 
-int32_t RgbLed::show_frame(Colour colour) { return stopped_ ? TPP_LINK_E_BAD_STATE : send(colour); }
+int32_t RgbLed::show_frame(Colour colour) {
+  return stopped_ ? TPP_LINK_E_BAD_STATE : send(colour);
+}
 
 void RgbLed::renew() {
   ++writes_;
@@ -26,9 +32,13 @@ void RgbLed::renew() {
 }
 
 int32_t RgbLed::send(Colour colour) {
-  if (pin_ > 255u) return last_ = TPP_LINK_E_INVALID_ARGUMENT;
+  if (pin_ > 255u) {
+    return last_ = TPP_LINK_E_INVALID_ARGUMENT;
+  }
   last_ = tpp_hw_rgb_write(static_cast<std::uint8_t>(pin_), colour.red, colour.green, colour.blue);
-  if (last_ == TPP_LINK_OK) shown_ = colour;
+  if (last_ == TPP_LINK_OK) {
+    shown_ = colour;
+  }
   return last_;
 }
 

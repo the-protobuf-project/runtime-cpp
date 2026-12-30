@@ -15,11 +15,11 @@ namespace tpp::fw {
 
 /// The counters as the retained block holds them. A counter stops at 65535.
 struct RetainedCounts {
-  std::uint32_t magic = 0;          ///< kCountsMagic when this library wrote it.
-  std::uint32_t check = 0;          ///< The check value of every other byte.
-  std::uint16_t restarts[8]{};      ///< Starts for each tpp_hw_reset, by its number.
-  std::uint16_t link_losses = 0;    ///< Sessions that were lost.
-  std::uint16_t spare = 0;          ///< 0.
+  std::uint32_t magic = 0;        ///< kCountsMagic when this library wrote it.
+  std::uint32_t check = 0;        ///< The check value of every other byte.
+  std::uint16_t restarts[8]{};    ///< Starts for each tpp_hw_reset, by its number.
+  std::uint16_t link_losses = 0;  ///< Sessions that were lost.
+  std::uint16_t spare = 0;        ///< 0.
 };
 static_assert(std::has_unique_object_representations_v<RetainedCounts> && sizeof(RetainedCounts) == 28, "plain bytes, no padding; a change needs a new magic");
 
@@ -36,9 +36,13 @@ class CountBook {
   /// Counts a lost session.
   void link_lost();
   /// How many times the chip started for this reason. @param reason the reset reason @return how many times the chip started for this reason
-  std::uint16_t restarts(tpp_hw_reset reason) const { return counts_.restarts[static_cast<unsigned>(reason) & 7u]; }
+  std::uint16_t restarts(tpp_hw_reset reason) const {
+    return counts_.restarts[static_cast<unsigned>(reason) & 7u];
+  }
   /// How many sessions were lost. @return how many sessions were lost
-  std::uint16_t link_losses() const { return counts_.link_losses; }
+  std::uint16_t link_losses() const {
+    return counts_.link_losses;
+  }
 
  private:
   /// Writes the counters into the retained block, if the chip has one with room.

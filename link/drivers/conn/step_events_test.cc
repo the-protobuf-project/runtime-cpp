@@ -71,7 +71,9 @@ TEST(ConnHooks, UnitReachesTheLinkBeforeAndAfterUp) {
 
 TEST(ConnHooks, AtMostSixteenRoundsPerStepThenNextIsNow) {
   Rig rig(&kBoth);
-  for (int i = 0; i < 40; ++i) rig.script.Event(TPP_LINK_CONN_UNIT, 40U + static_cast<std::uint32_t>(i));
+  for (int i = 0; i < 40; ++i) {
+    rig.script.Event(TPP_LINK_CONN_UNIT, 40U + static_cast<std::uint32_t>(i));
+  }
   std::uint64_t next = 0;
   ASSERT_EQ(tpp_link_conn_step(&rig.conn, 700, &next), TPP_LINK_OK);
   EXPECT_EQ(rig.script.queue.size(), 24U);  // 16 events taken
@@ -92,7 +94,7 @@ TEST(ConnHooks, AUnitQueuedBeforeADownIsReceivedBeforeIt) {
   rig.script.Rx(Unit(30, 0x11));
   rig.script.Rx(Unit(30, 0x22));
   rig.script.Event(TPP_LINK_CONN_DOWN);
-  rig.script.Rx(Unit(30, 0x33));  // after the DOWN: received in a later round of the same step, still after it
+  rig.script.Rx(Unit(30, 0x33));                    // after the DOWN: received in a later round of the same step, still after it
   (void)tpp_link_conn_step(&rig.conn, 5, nullptr);  // the units are no valid packets: the core may say so
   const std::vector<std::string> want = {"up", "rx", "rx", "down", "rx"};
   EXPECT_EQ(rig.script.log, want);
@@ -111,7 +113,7 @@ TEST(ConnHooks, AnUpWithoutANonceStaysForTheNextStepAndLeavesTheLinkAlone) {
   EXPECT_EQ(rig.Mtu(), 244U);  // untouched
   EXPECT_EQ(next, 150U);
   EXPECT_EQ(tpp_link_conn_step(&rig.conn, 150, nullptr), TPP_LINK_E_IO);  // asks again
-  EXPECT_EQ(rig.script.queue.size(), 1U);                                  // the UNIT behind it waits
+  EXPECT_EQ(rig.script.queue.size(), 1U);                                 // the UNIT behind it waits
   rig.script.nonce_value = 77;
   EXPECT_EQ(tpp_link_conn_step(&rig.conn, 250, nullptr), TPP_LINK_OK);
   EXPECT_EQ(rig.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_HELLO));

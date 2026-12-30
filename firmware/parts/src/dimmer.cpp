@@ -6,9 +6,13 @@
 namespace tpp::fw {
 
 int32_t Dimmer::set(std::uint32_t value) {
-  if (value > kFull) return TPP_LINK_E_INVALID_ARGUMENT;  // the caller's mistake: status() stays, the part is not faulty
+  if (value > kFull) {
+    return TPP_LINK_E_INVALID_ARGUMENT;  // the caller's mistake: status() stays, the part is not faulty
+  }
   const int32_t rc = apply(value);
-  if (rc == TPP_LINK_OK) ++writes_;
+  if (rc == TPP_LINK_OK) {
+    ++writes_;
+  }
   return rc;
 }
 
@@ -19,7 +23,9 @@ int32_t Dimmer::apply(std::uint32_t value) {
     last_ = tpp_hw_pwm_setup(pin_, freq_hz_, high);
     ready_ = last_ == TPP_LINK_OK;
   }
-  if (last_ == TPP_LINK_OK) value_ = value;
+  if (last_ == TPP_LINK_OK) {
+    value_ = value;
+  }
   return last_;
 }
 

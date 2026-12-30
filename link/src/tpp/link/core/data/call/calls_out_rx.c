@@ -41,7 +41,9 @@ int32_t tpp_link_caller_reply(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *s
             tpp_link_co_free(l, (uint32_t)i);
         }
         tpp_link_co_fire(l, &cb, st, m->payload, m->payload_len);
-        if (in_flight == 0) (void)tpp_link_chtx_notify(l, channel); /* the completion first */
+        if (in_flight == 0) {
+            (void)tpp_link_chtx_notify(l, channel); /* the completion first */
+        }
     } /* Replied, Cancelling, or a call being failed: dropped */
     return TPP_LINK_OK;
 }

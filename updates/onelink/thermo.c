@@ -15,10 +15,10 @@
 
 /** The Thermometer of the device: the generated service, the gate and the state of the open replay. */
 struct thermo {
-    thermo_link svc;                /**< the generated service object */
-    thermo_gate gate;               /**< NULL, or the hold of a replay */
-    void *gate_user;                /**< given to the gate */
-    thermo_link_call_ctx cx;        /**< the open replay */
+    thermo_link svc;                                                                                    /**< the generated service object */
+    thermo_gate gate;                                                                                   /**< NULL, or the hold of a replay */
+    void *gate_user;                                                                                    /**< given to the gate */
+    thermo_link_call_ctx cx;                                                                            /**< the open replay */
     /** @{ */ uint32_t active, count, at; /**< a replay is open; the items asked for; the items sent */ /** @} */
     /** @{ */ uint32_t published, replays, items; /**< readings published; replays that ended with OK; items sent in all */ /** @} */
 };
@@ -29,14 +29,21 @@ uint32_t thermo_gate_update(void *user, uint32_t count) {
     uint64_t allowed;
     memset(&st, 0, sizeof st);
     st.struct_size = (uint32_t)sizeof st, st.abi_version = TPP_UPDATES_ABI_VERSION;
-    if (tpp_updates_status_get(g->core, &st) != TPP_UPDATES_OK) return 0u;
-    if (st.state == TPP_UPDATES_STATE_DOWNLOADING && st.size != 0u) g->started = 1u;
-    else return g->started ? count : 0u;
+    if (tpp_updates_status_get(g->core, &st) != TPP_UPDATES_OK) {
+        return 0u;
+    }
+    if (st.state == TPP_UPDATES_STATE_DOWNLOADING && st.size != 0u) {
+        g->started = 1u;
+    } else {
+        return g->started ? count : 0u;
+    }
     allowed = (uint64_t)st.offset * (count + 1u) / st.size;
     return allowed > count ? count : (uint32_t)allowed;
 }
 
-uint32_t thermo_size(void) { return (uint32_t)((sizeof(thermo) + 7u) & ~(size_t)7u); }
+uint32_t thermo_size(void) {
+    return (uint32_t)((sizeof(thermo) + 7u) & ~(size_t)7u);
+}
 
 /** The n-th reading of the replay: a temperature that rises by 0.01 degrees and an uptime of n seconds. @param n the number of the reading @return the reading */
 static acme_thermo_v1_Reading reading(uint32_t n) {
@@ -57,28 +64,39 @@ static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const ac
     (void)user;
     memset(&rep, 0, sizeof rep);
     rep.has_interval = !refused, rep.interval = req->interval;
-    return thermo_link_reply_configure_reporting(cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
+    return thermo_link_reply_configure_reporting(cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_ms) == TPP_LINK_OK ? TPP_LINK_OK
+                                                                                                                                  : TPP_LINK_E_BUSY;
 }
 
 /** Sends the items that the gate allows; the call ends with OK after the last one. WOULD_BLOCK waits for the ready step or the next turn. @param t the Thermometer @param now the clock */
 static void pump(thermo *t, uint64_t now) {
     uint32_t allowed;
     int32_t rc = TPP_LINK_OK;
-    if (!t->active) return;
+    if (!t->active) {
+        return;
+    }
     allowed = t->gate != NULL ? t->gate(t->gate_user, t->count) : t->count;
     while (t->at < t->count && t->at < allowed) {
         acme_thermo_v1_ReplayReadingsResponse item;
         item.has_reading = true;
         item.reading = reading(THERMO_HELD - t->count + t->at);
         rc = thermo_link_send_replay_readings(&t->cx, &item, now);
-        if (rc != TPP_LINK_OK) break;
+        if (rc != TPP_LINK_OK) {
+            break;
+        }
         t->at++, t->items++;
     }
-    if (t->at < t->count && (rc == TPP_LINK_OK || rc == TPP_LINK_E_WOULD_BLOCK || rc == TPP_LINK_E_BUSY)) return; /* held by the gate, or waiting for room */
+    if (t->at < t->count && (rc == TPP_LINK_OK || rc == TPP_LINK_E_WOULD_BLOCK || rc == TPP_LINK_E_BUSY)) {
+        return; /* held by the gate, or waiting for room */
+    }
     if (t->at == t->count) {
         rc = thermo_link_finish_replay_readings(&t->cx, now);
-        if (rc == TPP_LINK_OK) t->replays++;
-        if (rc == TPP_LINK_E_WOULD_BLOCK || rc == TPP_LINK_E_BUSY) return;
+        if (rc == TPP_LINK_OK) {
+            t->replays++;
+        }
+        if (rc == TPP_LINK_E_WOULD_BLOCK || rc == TPP_LINK_E_BUSY) {
+            return;
+        }
     }
     t->active = 0u;
 }
@@ -86,8 +104,12 @@ static void pump(thermo *t, uint64_t now) {
 /** ReplayReadings starts: InvalidArgument for a count outside 1 to THERMO_HELD, Busy while a replay runs, else the first readings go out. @param user the Thermometer @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY to be called again */
 static int32_t on_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req, uint64_t now_ms) {
     thermo *t = (thermo *)user;
-    if (req->count < 1 || req->count > (int32_t)THERMO_HELD) return thermo_link_fail_replay_readings(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
-    if (t->active) return TPP_LINK_E_BUSY;
+    if (req->count < 1 || req->count > (int32_t)THERMO_HELD) {
+        return thermo_link_fail_replay_readings(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
+    }
+    if (t->active) {
+        return TPP_LINK_E_BUSY;
+    }
     t->cx = *cx, t->count = (uint32_t)req->count, t->at = 0u, t->active = 1u;
     pump(t, now_ms);
     return TPP_LINK_OK;
@@ -117,29 +139,41 @@ static const thermo_link_replay_readings_steps g_steps = {.start = on_start, .fa
 int32_t thermo_attach(tpp_link_hub *hub, void *memory, uint32_t len, thermo_gate gate, void *gate_user, thermo **out) {
     thermo *t = (thermo *)memory;
     int32_t rc;
-    if (hub == NULL || memory == NULL || out == NULL || len < thermo_size() || ((uintptr_t)memory & 7u) != 0u) return TPP_LINK_E_INVALID_ARGUMENT;
+    if (hub == NULL || memory == NULL || out == NULL || len < thermo_size() || ((uintptr_t)memory & 7u) != 0u) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
     memset(memory, 0, thermo_size());
     t->gate = gate, t->gate_user = gate_user;
     rc = thermo_link_attach(hub, &t->svc);
-    if (rc == TPP_LINK_OK) *out = t;
+    if (rc == TPP_LINK_OK) {
+        *out = t;
+    }
     return rc;
 }
 
 int32_t thermo_use(thermo *t, tpp_link *link) {
     int32_t rc = thermo_link_use(&t->svc, link, &g_codecs);
-    if (rc == TPP_LINK_OK) rc = thermo_link_serve_configure_reporting(&t->svc, on_configure, t);
+    if (rc == TPP_LINK_OK) {
+        rc = thermo_link_serve_configure_reporting(&t->svc, on_configure, t);
+    }
     return rc != TPP_LINK_OK ? rc : thermo_link_serve_replay_readings(&t->svc, &g_steps, t);
 }
 
-void thermo_turn(thermo *t, uint64_t now_ms) { pump(t, now_ms); }
+void thermo_turn(thermo *t, uint64_t now_ms) {
+    pump(t, now_ms);
+}
 
 int32_t thermo_publish(thermo *t, uint64_t now_ms) {
     acme_thermo_v1_PublishReadingRequest m;
     m.has_reading = true;
     m.reading = reading(t->published % THERMO_HELD);
     const int32_t rc = thermo_link_publish_reading(&t->svc, &m, now_ms);
-    if (rc == TPP_LINK_OK) t->published++;
+    if (rc == TPP_LINK_OK) {
+        t->published++;
+    }
     return rc;
 }
 
-void thermo_counts(const thermo *t, uint32_t *replays, uint32_t *items) { *replays = t->replays, *items = t->items; }
+void thermo_counts(const thermo *t, uint32_t *replays, uint32_t *items) {
+    *replays = t->replays, *items = t->items;
+}

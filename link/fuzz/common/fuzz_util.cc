@@ -21,9 +21,15 @@ Bytes FromHex(const char* text) {
   int high = -1;
   for (const char* p = text; *p != 0; ++p) {
     int v = -1;
-    if (*p >= '0' && *p <= '9') v = *p - '0';
-    if (*p >= 'a' && *p <= 'f') v = *p - 'a' + 10;
-    if (*p >= 'A' && *p <= 'F') v = *p - 'A' + 10;
+    if (*p >= '0' && *p <= '9') {
+      v = *p - '0';
+    }
+    if (*p >= 'a' && *p <= 'f') {
+      v = *p - 'a' + 10;
+    }
+    if (*p >= 'A' && *p <= 'F') {
+      v = *p - 'A' + 10;
+    }
     if (v < 0) {
       high = -1;
     } else if (high < 0) {
@@ -41,7 +47,9 @@ std::string ToHex(const std::uint8_t* data, std::size_t size) {
   static const char kDigits[] = "0123456789ABCDEF";
   std::string out;
   for (std::size_t i = 0; i < size; ++i) {
-    if (i != 0) out += ' ';
+    if (i != 0) {
+      out += ' ';
+    }
     out += kDigits[data[i] >> 4];
     out += kDigits[data[i] & 15u];
   }

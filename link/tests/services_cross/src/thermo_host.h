@@ -8,16 +8,16 @@
 /** The service, its numbers and where the script of the service is. The generated service object is the first member. */
 typedef struct thermo_host {
     thermo_link svc;
-    const char *name;                 /**< the proto name, for the transcript */
-    int32_t tag;                      /**< shifts every number of the service, so that a reply of another service is seen */
-    int phase;                        /**< where the script is: topic, ConfigureReporting, ReplayReadings, a refused ReplayReadings, over */
-    int turn;                         /**< the call of the phase: which ConfigureReporting, which replay */
-    int issued, done;                 /**< a call is on its way; its done function ran */
-    int32_t status;                   /**< the final status of the call that ran last */
-    uint32_t reply_ms, items;         /**< what it brought: the interval of the reply, the items of the stream */
-    uint64_t began_ms;                /**< when the replay of ten was asked for */
-    uint32_t readings;                /**< the readings of the topic taken in the phase of the topic */
-    int32_t centi[3], seqs[3];        /**< the temperature and the number of each of them */
+    const char *name;          /**< the proto name, for the transcript */
+    int32_t tag;               /**< shifts every number of the service, so that a reply of another service is seen */
+    int phase;                 /**< where the script is: topic, ConfigureReporting, ReplayReadings, a refused ReplayReadings, over */
+    int turn;                  /**< the call of the phase: which ConfigureReporting, which replay */
+    int issued, done;          /**< a call is on its way; its done function ran */
+    int32_t status;            /**< the final status of the call that ran last */
+    uint32_t reply_ms, items;  /**< what it brought: the interval of the reply, the items of the stream */
+    uint64_t began_ms;         /**< when the replay of ten was asked for */
+    uint32_t readings;         /**< the readings of the topic taken in the phase of the topic */
+    int32_t centi[3], seqs[3]; /**< the temperature and the number of each of them */
 } thermo_host;
 
 /** Before the link exists: puts the service in the hub. */

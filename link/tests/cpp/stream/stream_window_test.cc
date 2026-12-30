@@ -20,17 +20,19 @@ constexpr std::uint32_t kMax = TPP_LINK_STREAM_WINDOW_MAX;
 static_assert(Limits{}.stream_window == 4 && Limits{}.valid() && WithWindow(200).valid());
 static_assert(Limits{}.window() == (kMax < 4 ? kMax : 4) && WithWindow(0).window() == 0 && WithWindow(200).window() == kMax);
 static_assert(WithWindow(15).window() == (kMax < 15 ? kMax : 15) && WithWindow(1).window() == (kMax < 1 ? kMax : 1));
-static_assert(static_cast<std::uint32_t>(Ev::RequestEnd) == TPP_LINK_EV_REQUEST_END && static_cast<std::uint32_t>(Ev::StreamFailed) == TPP_LINK_EV_STREAM_FAILED);
+static_assert(static_cast<std::uint32_t>(Ev::RequestEnd) == TPP_LINK_EV_REQUEST_END &&
+              static_cast<std::uint32_t>(Ev::StreamFailed) == TPP_LINK_EV_STREAM_FAILED);
 static_assert(static_cast<std::uint32_t>(Side::Caller) == TPP_LINK_SIDE_CALLER && static_cast<std::uint32_t>(Side::Callee) == TPP_LINK_SIDE_CALLEE);
 
 /// Byte 15 of the first HELLO that a link of limits L sends: its capabilities (spec.md section 3.4).
-template <Limits L>
-std::uint32_t HelloCapabilities() {
+template <Limits L> std::uint32_t HelloCapabilities() {
   Wire w;
   Port port(w, 0);
   Link<L> a(MakeConfig(), port.facts());
   a.pump(port, 1000);
-  if (w.q[1].empty() || w.q[1].front().size() < 18) return 0xFFU;
+  if (w.q[1].empty() || w.q[1].front().size() < 18) {
+    return 0xFFU;
+  }
   return w.q[1].front()[15];
 }
 

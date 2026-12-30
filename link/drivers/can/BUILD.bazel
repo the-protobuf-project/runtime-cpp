@@ -9,6 +9,13 @@ load("//bazel:language.bzl", "CXX_OPTS")
 
 package(default_visibility = ["//:member"])
 
+# The rig of the tests of two links over the simulated bus: a node (a port, a link over the driver, what its application saw) and the steps of the bus.
+_RIG = [
+    "tests/can_node.hpp",
+    "tests/can_rig.hpp",
+    "tests/can_seen.hpp",
+]
+
 # The engine: split, reassembly, flow control, the timers; pure, no allocation, no port.
 tpp_c_library(
     name = "isotp",
@@ -31,6 +38,7 @@ tpp_c_library(
         "src/engine.c",
         "src/engine.h",
         "src/hand.c",
+        "src/offer.c",
         "src/out.c",
     ],
     hdrs = ["can.h"],
@@ -91,12 +99,10 @@ tpp_cc_test(
 tpp_cc_test(
     name = "handover_test",
     size = "small",
-    srcs = [
+    srcs = _RIG + [
         "src/engine.h",
-        "tests/can_node.hpp",
         "tests/can_raw.hpp",
         "tests/can_rawbus.hpp",
-        "tests/can_rig.hpp",
         "tests/handover_test.cc",
     ],
     deps = [
@@ -155,11 +161,7 @@ tpp_cc_test(
 tpp_cc_test(
     name = "handover_measure_test",
     size = "medium",
-    srcs = [
-        "tests/can_node.hpp",
-        "tests/can_rig.hpp",
-        "tests/handover_measure_test.cc",
-    ],
+    srcs = _RIG + ["tests/handover_measure_test.cc"],
     deps = [
         ":can",
         "//:link",
@@ -171,11 +173,7 @@ tpp_cc_test(
 tpp_cc_test(
     name = "session_test",
     size = "small",
-    srcs = [
-        "tests/can_node.hpp",
-        "tests/can_rig.hpp",
-        "tests/session_test.cc",
-    ],
+    srcs = _RIG + ["tests/session_test.cc"],
     deps = [
         ":can",
         "//:link",
@@ -187,11 +185,7 @@ tpp_cc_test(
 tpp_cc_test(
     name = "fault_test",
     size = "medium",
-    srcs = [
-        "tests/can_node.hpp",
-        "tests/can_rig.hpp",
-        "tests/fault_test.cc",
-    ],
+    srcs = _RIG + ["tests/fault_test.cc"],
     deps = [
         ":can",
         "//:link",

@@ -14,20 +14,27 @@
 namespace tpp_test {
 
 const Bytes kBody = {0x08, 0xD0, 0x0F};  ///< The payload of the calls and of the reply.
-const char* const kServed = "12110021" "0100" "E0D403" "08D00F";  ///< a REQUEST on channel 1, call 1, deadline 60000 ms; the handler keeps it (Handling)
+/// A REQUEST on channel 1, call 1, deadline 60000 ms; the handler keeps it (Handling).
+const char* const kServed =
+    "12110021"
+    "0100"
+    "E0D403"
+    "08D00F";
 const std::int32_t kUnset = 12345;  ///< What a probe holds before it is written.
 
 /// What one callback of the loss tried.
 struct Probe {
   /** @{ */ std::int32_t reply = kUnset, publish = kUnset, call = kUnset, ping = kUnset;  ///< What reply, publish, call and ping answered. /** @} */
-  std::uint32_t state = 99;  ///< The state of the link.
+  std::uint32_t state = 99;                                                               ///< The state of the link.
 };
 
 /// The result of a publish or a PING: logged, and given to the spy of the test like the result of a call.
 inline void Done(void* u, const tpp_link_result* r) {
   CallRig* rig = static_cast<CallRig*>(u);
   rig->log.push_back("done");
-  if (rig->in_result) rig->in_result(*rig, *r);
+  if (rig->in_result) {
+    rig->in_result(*rig, *r);
+  }
 }
 
 /// An acknowledged publish on channel 3.
@@ -68,7 +75,9 @@ inline void BusyOpen(CallRig& r) {
   ASSERT_EQ(r.Call(2, 33, 50000, kBody, &id), TPP_LINK_OK);
   ASSERT_EQ(PublishAcked(r), TPP_LINK_OK);
   ASSERT_EQ(tpp_link_ping(r.l(), &r, &Done, r.now), TPP_LINK_OK);
-  for (int i = 0; i < 3; ++i) ASSERT_NE(r.Tx(), "-");
+  for (int i = 0; i < 3; ++i) {
+    ASSERT_NE(r.Tx(), "-");
+  }
   r.log.clear();
 }
 

@@ -23,39 +23,53 @@ std::vector<std::string> SplitCommand(const std::string& cmd) {
   std::string cur;
   for (const char c : cmd) {
     if (c == ' ' || c == '\t') {
-      if (!cur.empty()) w.push_back(cur);
+      if (!cur.empty()) {
+        w.push_back(cur);
+      }
       cur.clear();
     } else {
       cur.push_back(c);
     }
   }
-  if (!cur.empty()) w.push_back(cur);
+  if (!cur.empty()) {
+    w.push_back(cur);
+  }
   return w;
 }
 
 namespace {
 /// Makes fd close on exec, so that a second child does not inherit the pipes of the first.
-void CloseOnExec(int fd) { (void)fcntl(fd, F_SETFD, FD_CLOEXEC); }
+void CloseOnExec(int fd) {
+  (void)fcntl(fd, F_SETFD, FD_CLOEXEC);
+}
 }  // namespace
 
 /// Starts argv as a child with pipes to its stdin and from its stdout. @return false when the pipes or the start fail
 bool Proc::Spawn(const std::vector<std::string>& argv) {
-  if (argv.empty()) return false;
+  if (argv.empty()) {
+    return false;
+  }
   int in[2], out[2];
-  if (pipe(in) != 0) return false;
+  if (pipe(in) != 0) {
+    return false;
+  }
   if (pipe(out) != 0) {
     close(in[0]);
     close(in[1]);
     return false;
   }
-  for (const int fd : {in[0], in[1], out[0], out[1]}) CloseOnExec(fd);
+  for (const int fd : {in[0], in[1], out[0], out[1]}) {
+    CloseOnExec(fd);
+  }
   posix_spawn_file_actions_t fa;
   posix_spawn_file_actions_init(&fa);
   posix_spawn_file_actions_adddup2(&fa, in[0], 0);
   posix_spawn_file_actions_adddup2(&fa, out[1], 1);
   std::vector<char*> args;
   args.reserve(argv.size());
-  for (const std::string& a : argv) args.push_back(const_cast<char*>(a.c_str()));
+  for (const std::string& a : argv) {
+    args.push_back(const_cast<char*>(a.c_str()));
+  }
   args.push_back(nullptr);
   const int rc = posix_spawnp(&pid_, args[0], &fa, nullptr, args.data(), environ);
   posix_spawn_file_actions_destroy(&fa);
@@ -79,8 +93,12 @@ bool Proc::WriteLine(const std::string& line) {
   std::size_t off = 0;
   while (off < s.size()) {
     const ssize_t n = write(to_, s.data() + off, s.size() - off);
-    if (n < 0 && errno == EINTR) continue;
-    if (n <= 0) return false;
+    if (n < 0 && errno == EINTR) {
+      continue;
+    }
+    if (n <= 0) {
+      return false;
+    }
     off += static_cast<std::size_t>(n);
   }
   return true;
@@ -91,8 +109,12 @@ bool Proc::Fill() {
   char b[4096];
   for (;;) {
     const ssize_t n = read(from_, b, sizeof b);
-    if (n < 0 && errno == EINTR) continue;
-    if (n <= 0) return false;
+    if (n < 0 && errno == EINTR) {
+      continue;
+    }
+    if (n <= 0) {
+      return false;
+    }
     buf_.append(b, static_cast<std::size_t>(n));
     return true;
   }
@@ -101,7 +123,9 @@ bool Proc::Fill() {
 /// Takes the first whole line out of the buffer into line. @return false when the buffer has none
 bool Proc::PopLine(std::string* line) {
   const std::size_t at = buf_.find('\n');
-  if (at == std::string::npos) return false;
+  if (at == std::string::npos) {
+    return false;
+  }
   *line = buf_.substr(0, at);
   buf_.erase(0, at + 1U);
   return true;
@@ -116,14 +140,18 @@ bool Proc::ReadLine(std::string* line, int timeout_ms) {
       timed_out_ = true;
       return false;
     }
-    if (!Fill()) return false;
+    if (!Fill()) {
+      return false;
+    }
   }
   return true;
 }
 
 /// Closes the stdin of the child.
 void Proc::CloseStdin() {
-  if (to_ >= 0) close(to_);
+  if (to_ >= 0) {
+    close(to_);
+  }
   to_ = -1;
 }
 
@@ -132,8 +160,7 @@ void Proc::Terminate() {
   if (pid_ != 0) {
     kill(pid_, SIGKILL);
     int st = 0;
-    while (waitpid(pid_, &st, 0) < 0 && errno == EINTR) {
-    }
+    while (waitpid(pid_, &st, 0) < 0 && errno == EINTR) {}
     pid_ = 0;
   }
   CloseStdin();
@@ -142,7 +169,9 @@ void Proc::Terminate() {
 /// Kills the child and closes both pipes.
 void Proc::Kill() {
   Terminate();
-  if (from_ >= 0) close(from_);
+  if (from_ >= 0) {
+    close(from_);
+  }
   from_ = -1;
 }
 
@@ -151,9 +180,10 @@ int Proc::Wait() {
   int code = -1;
   if (pid_ != 0) {
     int st = 0;
-    while (waitpid(pid_, &st, 0) < 0 && errno == EINTR) {
+    while (waitpid(pid_, &st, 0) < 0 && errno == EINTR) {}
+    if (WIFEXITED(st)) {
+      code = WEXITSTATUS(st);
     }
-    if (WIFEXITED(st)) code = WEXITSTATUS(st);
     pid_ = 0;
   }
   Kill();

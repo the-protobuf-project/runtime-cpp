@@ -50,14 +50,15 @@ static bool s_armed;
 /** How many ticks of the RTC slow clock make ms milliseconds, with the eFuse multiplier of stage 0 taken out; false when the count does not fit the register (or ms is 0).
  * @param ms the time @param ticks receives the ticks @return true when it fits */
 static bool ticks_of(uint32_t ms, uint32_t *ticks) {
-  const uint64_t slow_hz = rtc_clk_slow_freq_get_hz();
-  const uint64_t raw = (uint64_t)ms * slow_hz / 1000u;
-  const uint64_t scaled = raw >> efuse_ll_get_wdt_delay_sel(); /* rwdt_ll_config_stage writes ticks / 2 and the chip multiplies stage 0 by 2 << WDT_DELAY_SEL */
-  if (ms == 0u || scaled < 2u || scaled > UINT32_MAX) {
-    return false;
-  }
-  *ticks = (uint32_t)scaled;
-  return true;
+    const uint64_t slow_hz = rtc_clk_slow_freq_get_hz();
+    const uint64_t raw = (uint64_t)ms * slow_hz / 1000u;
+    const uint64_t scaled =
+        raw >> efuse_ll_get_wdt_delay_sel(); /* rwdt_ll_config_stage writes ticks / 2 and the chip multiplies stage 0 by 2 << WDT_DELAY_SEL */
+    if (ms == 0u || scaled < 2u || scaled > UINT32_MAX) {
+        return false;
+    }
+    *ticks = (uint32_t)scaled;
+    return true;
 }
 
 /**
@@ -65,39 +66,40 @@ static bool ticks_of(uint32_t ms, uint32_t *ticks) {
  * 0 stops it, which this chip can do, so UNSUPPORTED is never answered. INVALID_ARGUMENT when the time does not fit the 32-bit register (about 8 hours at 150 kHz).
  */
 int32_t tpp_hw_watchdog_start(uint32_t timeout_ms) {
-  if (timeout_ms == 0u) { /* stop */
-    if (s_ready) {
-      wdt_hal_write_protect_disable(&s_rwdt);
-      wdt_hal_disable(&s_rwdt);
-      wdt_hal_write_protect_enable(&s_rwdt);
+    if (timeout_ms == 0u) { /* stop */
+        if (s_ready) {
+            wdt_hal_write_protect_disable(&s_rwdt);
+            wdt_hal_disable(&s_rwdt);
+            wdt_hal_write_protect_enable(&s_rwdt);
+        }
+        s_armed = false;
+        return TPP_LINK_OK;
     }
-    s_armed = false;
+    uint32_t ticks = 0u;
+    if (!ticks_of(timeout_ms, &ticks)) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    if (!s_ready) {
+        wdt_hal_init(&s_rwdt, WDT_RWDT, 0u,
+                     false); /* all stages off, no interrupt; "reset enable" bits and the reset signal length at their defaults (wdt_hal_iram.c:32-62) */
+        s_ready = true;
+    }
+    wdt_hal_write_protect_disable(&s_rwdt);
+    wdt_hal_disable(&s_rwdt);
+    wdt_hal_config_stage(&s_rwdt, WDT_STAGE0, ticks, WDT_STAGE_ACTION_RESET_SYSTEM);
+    wdt_hal_enable(&s_rwdt); /* feeds first, then enables: the count starts from zero */
+    wdt_hal_write_protect_enable(&s_rwdt);
+    s_armed = true;
     return TPP_LINK_OK;
-  }
-  uint32_t ticks = 0u;
-  if (!ticks_of(timeout_ms, &ticks)) {
-    return TPP_LINK_E_INVALID_ARGUMENT;
-  }
-  if (!s_ready) {
-    wdt_hal_init(&s_rwdt, WDT_RWDT, 0u, false); /* all stages off, no interrupt; "reset enable" bits and the reset signal length at their defaults (wdt_hal_iram.c:32-62) */
-    s_ready = true;
-  }
-  wdt_hal_write_protect_disable(&s_rwdt);
-  wdt_hal_disable(&s_rwdt);
-  wdt_hal_config_stage(&s_rwdt, WDT_STAGE0, ticks, WDT_STAGE_ACTION_RESET_SYSTEM);
-  wdt_hal_enable(&s_rwdt); /* feeds first, then enables: the count starts from zero */
-  wdt_hal_write_protect_enable(&s_rwdt);
-  s_armed = true;
-  return TPP_LINK_OK;
 }
 
 /** tpp_hw_watchdog_feed on the ESP32-S3: wdt_hal_feed on the RWDT, which starts the count again from stage 0. BAD_STATE when it is not armed. */
 int32_t tpp_hw_watchdog_feed(void) {
-  if (!s_armed) {
-    return TPP_LINK_E_BAD_STATE;
-  }
-  wdt_hal_write_protect_disable(&s_rwdt);
-  wdt_hal_feed(&s_rwdt);
-  wdt_hal_write_protect_enable(&s_rwdt);
-  return TPP_LINK_OK;
+    if (!s_armed) {
+        return TPP_LINK_E_BAD_STATE;
+    }
+    wdt_hal_write_protect_disable(&s_rwdt);
+    wdt_hal_feed(&s_rwdt);
+    wdt_hal_write_protect_enable(&s_rwdt);
+    return TPP_LINK_OK;
 }

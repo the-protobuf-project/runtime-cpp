@@ -32,7 +32,8 @@ int tpp_link_rx_sealed(tpp_link *l, const uint8_t *unit, uint32_t n, const uint8
         return 0;
     }
     type = (uint32_t)(((*inner)[0] >> 4) & 3u);
-    if (((*inner)[0] & 0xC0u) != 0u || (type != (uint32_t)TPP_LINK_PT_DATA && type != (uint32_t)TPP_LINK_PT_ACK)) { /* check 8: not format 0, or a HELLO or a SEALED packet inside */
+    if (((*inner)[0] & 0xC0u) != 0u ||
+        (type != (uint32_t)TPP_LINK_PT_DATA && type != (uint32_t)TPP_LINK_PT_ACK)) { /* check 8: not format 0, or a HELLO or a SEALED packet inside */
         tpp_link_cnt_inc(l, TPP_LINK_C_BAD_TYPE);
         return 0;
     }

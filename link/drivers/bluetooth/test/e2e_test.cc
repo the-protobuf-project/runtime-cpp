@@ -6,8 +6,8 @@
 
 namespace {
 
-using bttest::Duo;
 using btfake::Bytes;
+using bttest::Duo;
 
 /// The tests of two links talking end to end over the fake stack.
 class EndToEnd : public bttest::BtTest {
@@ -26,8 +26,12 @@ class EndToEnd : public bttest::BtTest {
       done = d.Run([&] { return c1 == 0 && c2 == 0; }, 8000);
     }
     const Bytes back1(up.rbegin(), up.rend()), back2(down.rbegin(), down.rend());
-    if (!done) ADD_FAILURE() << "p1=" << p1 << " p2=" << p2 << " c1=" << c1 << " c2=" << c2 << " notifies=" << fake.notifies << " offered=" << fake.offered.size();
-    if (!done) return false;
+    if (!done) {
+      ADD_FAILURE() << "p1=" << p1 << " p2=" << p2 << " c1=" << c1 << " c2=" << c2 << " notifies=" << fake.notifies << " offered=" << fake.offered.size();
+    }
+    if (!done) {
+      return false;
+    }
     return d.peripheral.messages.back() == up && d.central.messages.back() == down && r1 == back1 && r2 == back2;
   }
 };
@@ -59,7 +63,9 @@ TEST_F(EndToEnd, TheyTalkWhenTheStackRefusesOnceAndWhenItRefusesOften) {
     ASSERT_EQ(d.Open(), TPP_LINK_OK);
     std::vector<std::int32_t> plan;
     plan.reserve(4000);
-    for (int i = 0; i < 4000; i++) plan.push_back(i % every == 0 ? TPP_LINK_E_WOULD_BLOCK : 0);
+    for (int i = 0; i < 4000; i++) {
+      plan.push_back(i % every == 0 ? TPP_LINK_E_WOULD_BLOCK : 0);
+    }
     fake.NotifyOutcomes(plan);
     ASSERT_TRUE(d.Arrive());
     EXPECT_TRUE(Conversation(d, 3)) << every;
@@ -83,7 +89,9 @@ TEST_F(EndToEnd, AFailingReportEndsTheSessionAndAReconnectOpensAnotherOne) {
     ASSERT_TRUE(d.Run([&] { return !d.peripheral.lost.empty(); })) << (use ? "use" : "connect") << " notifies=" << fake.notifies << " status=" << status;
     EXPECT_EQ(d.peripheral.lost.back(), TPP_LINK_LOST_TRANSPORT_DOWN);
     EXPECT_EQ(fake.disconnects, use ? 0 : 1);  // connect ends the connection, use leaves it to the central
-    if (use) fake.Subscribe(false);            // the central follows by subscribing again
+    if (use) {
+      fake.Subscribe(false);  // the central follows by subscribing again
+    }
     ASSERT_TRUE(d.Run([&] { return !fake.subscribed; }));
     ASSERT_TRUE(d.Arrive());
     EXPECT_GT(d.peripheral.nonces, nonces);
@@ -100,7 +108,9 @@ TEST_F(EndToEnd, TheUnitSizeGrowsDuringAMessageAndLaterMessagesUseIt) {
   d.peripheral.Publish(1, 32, bttest::Unit(400, 1), true, &p1);
   ASSERT_TRUE(d.Run([&] {  // three full units of the message are out
     std::size_t full = 0;
-    for (const Bytes& u : fake.offered) full += u.size() == 20 ? 1 : 0;
+    for (const Bytes& u : fake.offered) {
+      full += u.size() == 20 ? 1 : 0;
+    }
     return full >= 3;
   }));
   fake.Mtu(247);  // in the middle of the message
@@ -109,10 +119,14 @@ TEST_F(EndToEnd, TheUnitSizeGrowsDuringAMessageAndLaterMessagesUseIt) {
   d.peripheral.Publish(1, 32, bttest::Unit(400, 2), true, &p2);
   ASSERT_TRUE(d.Run([&] { return p2 == 0; }, 15000));
   std::size_t largest = 0;
-  for (std::size_t i = 0; i < before; i++) largest = std::max(largest, fake.offered[i].size());
+  for (std::size_t i = 0; i < before; i++) {
+    largest = std::max(largest, fake.offered[i].size());
+  }
   EXPECT_LE(largest, 20U);  // the message under way kept its size
   largest = 0;
-  for (std::size_t i = before; i < fake.offered.size(); i++) largest = std::max(largest, fake.offered[i].size());
+  for (std::size_t i = before; i < fake.offered.size(); i++) {
+    largest = std::max(largest, fake.offered[i].size());
+  }
   EXPECT_GT(largest, 100U);  // the next one used the new one
   EXPECT_LE(largest, 244U);
   EXPECT_EQ(d.central.messages.size(), 2U);
@@ -141,7 +155,9 @@ TEST_F(EndToEnd, TheUnitSizeShrinksBelowAMessageAndTheSessionIsLostWithTheCauseM
   int again = -1;
   d.peripheral.Publish(1, 32, bttest::Unit(300, 3), true, &again);
   ASSERT_TRUE(d.Run([&] { return again == 0; }, 15000));
-  for (std::size_t i = from; i < fake.offered.size(); i++) EXPECT_LE(fake.offered[i].size(), 100U);
+  for (std::size_t i = from; i < fake.offered.size(); i++) {
+    EXPECT_LE(fake.offered[i].size(), 100U);
+  }
   EXPECT_EQ(fake.violations, 0);
   EXPECT_EQ(fake.disconnects, 0);
   EXPECT_TRUE(fake.connected);  // a lost session is not a lost connection

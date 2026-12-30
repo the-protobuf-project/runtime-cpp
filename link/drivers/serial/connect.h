@@ -22,11 +22,12 @@ extern "C" {
 
 /** What the application chooses for a serial line. NULL options are the defaults. Write TPP_LINK_HEAD(tpp_link_serial_options) first. */
 typedef struct tpp_link_serial_options {
-    /** @{ */ uint32_t struct_size, abi_version;   /**< sizeof and TPP_LINK_ABI_VERSION, written by the caller */ /** @} */
-    /** @{ */ uint32_t mtu, reserved;              /**< the unit size stated, 0 = TPP_HOST_PTY_DEFAULT_MTU; zero */ /** @} */
-    uint32_t *missing;                   /**< NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
-    int *os_error;                       /**< NULL, or receives errno when the result is TPP_LINK_E_IO */
-    tpp_os_signal *wake_signal;          /**< ABI 1.3: NULL, or the application's initialised signal that tpp_link_conn_wake wakes and the wait sleeps on, for a UART port with none of its own (api.md section 7.2); a struct_size below 1.3 reads NULL */
+    /** @{ */ uint32_t struct_size, abi_version; /**< sizeof and TPP_LINK_ABI_VERSION, written by the caller */ /** @} */
+    /** @{ */ uint32_t mtu, reserved; /**< the unit size stated, 0 = TPP_HOST_PTY_DEFAULT_MTU; zero */          /** @} */
+    uint32_t *missing; /**< NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
+    int *os_error;     /**< NULL, or receives errno when the result is TPP_LINK_E_IO */
+    /// ABI 1.3: NULL, or the application's initialised signal that tpp_link_conn_wake wakes and the wait sleeps on, for a UART port with none of its own (api.md section 7.2); a struct_size below 1.3 reads NULL
+    tpp_os_signal *wake_signal;
 } tpp_link_serial_options;
 
 /** The size of tpp_link_serial_options before ABI 1.3 (without wake_signal): a struct_size from here upwards is taken, and a field beyond the struct_size reads as zero. */

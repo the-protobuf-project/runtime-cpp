@@ -25,7 +25,8 @@ int32_t tpp_bt_post(tpp_bt_sink *sink, uint8_t kind, uint8_t generation, int32_t
     int32_t rc = TPP_LINK_E_WOULD_BLOCK;
     if (tpp_link_word_load(&sink->lost) == 0u) { /* after a refusal nothing is queued until the binding has seen it */
         const tpp_bt_record r = {kind, generation, len, value};
-        const uint32_t kept = len < sink->cap ? len : sink->cap;   /* the header and the kept bytes are copied into the slot one after the other: no buffer here */
+        const uint32_t kept =
+            len < sink->cap ? len : sink->cap; /* the header and the kept bytes are copied into the slot one after the other: no buffer here */
         rc = tpp_link_handover_put2(&sink->queue, &r, sizeof r, bytes, kept);
         if (rc == TPP_LINK_E_WOULD_BLOCK) {
             tpp_link_word_store(&sink->lost, 1u);

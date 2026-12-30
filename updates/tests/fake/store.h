@@ -21,11 +21,11 @@ extern "C" {
 
 /** The fake store: where its units are, and its table of functions. */
 typedef struct fake_store {
-    fake_flash *flash;          /**< the flash it sits on */
-    uint32_t base;              /**< first byte of its area in the flash, a multiple of the erase size */
-    uint32_t units[2];          /**< units of the journal and of the history, at least 2 each */
-    uint32_t cells_per_unit;    /**< cells of 96 bytes in one unit after the header */
-    tpp_updates_store_ops ops;  /**< the table to give the core; user is this struct */
+    fake_flash *flash;         /**< the flash it sits on */
+    uint32_t base;             /**< first byte of its area in the flash, a multiple of the erase size */
+    uint32_t units[2];         /**< units of the journal and of the history, at least 2 each */
+    uint32_t cells_per_unit;   /**< cells of 96 bytes in one unit after the header */
+    tpp_updates_store_ops ops; /**< the table to give the core; user is this struct */
 } fake_store;
 
 /** Bytes of flash that a store with these rings needs: both rings and one unit for the blob. */

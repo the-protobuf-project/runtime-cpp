@@ -16,16 +16,16 @@ extern "C" {
 
 /** A fake flash of size bytes in erase units of erase_size and program units of write_unit. */
 typedef struct fake_flash {
-    uint8_t *mem;           /**< the content, 0xFF when erased */
-    uint8_t *dirty;         /**< 1 for a byte that was programmed (or left random by a torn erase) since its last erase */
-    uint32_t size;          /**< bytes */
-    uint32_t erase_size;    /**< bytes of an erase unit */
-    uint32_t write_unit;    /**< bytes of a program unit */
-    uint32_t violations;    /**< calls that broke a rule of the flash */
-    uint32_t erases;        /**< erases that ran (also torn ones) */
-    uint32_t programs;      /**< programs that ran (also torn ones) */
-    uint32_t rng;           /**< the generator of the random bytes of a torn erase */
-    fake_cut *cut;          /**< the controller of the power cut, shared with the other fakes */
+    uint8_t *mem;        /**< the content, 0xFF when erased */
+    uint8_t *dirty;      /**< 1 for a byte that was programmed (or left random by a torn erase) since its last erase */
+    uint32_t size;       /**< bytes */
+    uint32_t erase_size; /**< bytes of an erase unit */
+    uint32_t write_unit; /**< bytes of a program unit */
+    uint32_t violations; /**< calls that broke a rule of the flash */
+    uint32_t erases;     /**< erases that ran (also torn ones) */
+    uint32_t programs;   /**< programs that ran (also torn ones) */
+    uint32_t rng;        /**< the generator of the random bytes of a torn erase */
+    fake_cut *cut;       /**< the controller of the power cut, shared with the other fakes */
 } fake_flash;
 
 /** Makes a fake flash (allocates; tests only), erased. 0, or -1. */

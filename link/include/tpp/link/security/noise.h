@@ -27,10 +27,10 @@ extern "C" {
 
 /** Results of the Noise functions. */
 enum {
-    TPP_LINK_NOISE_OK = 0,            /**< done */
-    TPP_LINK_NOISE_E_ARG = -1,        /**< a length or a buffer that cannot be right */
-    TPP_LINK_NOISE_E_CRYPTO = -2,     /**< the crypto interface failed (not a tag failure): answer as a side that cannot do the suite */
-    TPP_LINK_NOISE_E_AUTH = -3        /**< a tag failed, or X25519 was rejected or gave 32 zero bytes: answer AUTH (spec.md section 10.3) */
+    TPP_LINK_NOISE_OK = 0,        /**< done */
+    TPP_LINK_NOISE_E_ARG = -1,    /**< a length or a buffer that cannot be right */
+    TPP_LINK_NOISE_E_CRYPTO = -2, /**< the crypto interface failed (not a tag failure): answer as a side that cannot do the suite */
+    TPP_LINK_NOISE_E_AUTH = -3    /**< a tag failed, or X25519 was rejected or gave 32 zero bytes: answer AUTH (spec.md section 10.3) */
 };
 
 /**
@@ -39,7 +39,8 @@ enum {
  * k holds a key from tpp_link_noise_psk on: nothing is encrypted before it, as in every pattern with the token psk first.
  */
 typedef struct tpp_link_noise {
-    /** @{ */ uint8_t h[32], ck[32], k[32], e[32], re[32];  /**< the handshake hash, the chaining key, the cipher key, the own ephemeral private key and the peer's ephemeral public key, in this order */ /** @} */
+    /** @{ */ uint8_t h[32], ck[32], k[32], e[32], re[32];
+    /**< the handshake hash, the chaining key, the cipher key, the own ephemeral private key and the peer's ephemeral public key, in this order */ /** @} */
 } tpp_link_noise;
 
 /**
@@ -63,8 +64,8 @@ int32_t tpp_link_noise_read(tpp_link_noise *n, const tpp_link_crypto *c, int dh,
                             uint32_t *payload_len);
 
 /** Message 1, initiator ("e"): tpp_link_noise_write without the DH. @param n the handshake state @param c the crypto interface @param payload the payload @param payload_len its length @param out receives the message @param cap the size of out @param out_len receives its length @return as tpp_link_noise_write */
-static inline int32_t tpp_link_noise_write1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
-                                            uint32_t *out_len) {
+static inline int32_t tpp_link_noise_write1(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out,
+                                            uint32_t cap, uint32_t *out_len) {
     return tpp_link_noise_write(n, c, 0, payload, payload_len, out, cap, out_len);
 }
 
@@ -75,8 +76,8 @@ static inline int32_t tpp_link_noise_read1(tpp_link_noise *n, const tpp_link_cry
 }
 
 /** Message 2, responder ("e, ee"): tpp_link_noise_write with the DH. @param n the handshake state @param c the crypto interface @param payload the payload @param payload_len its length @param out receives the message @param cap the size of out @param out_len receives its length @return as tpp_link_noise_write */
-static inline int32_t tpp_link_noise_write2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out, uint32_t cap,
-                                            uint32_t *out_len) {
+static inline int32_t tpp_link_noise_write2(tpp_link_noise *n, const tpp_link_crypto *c, const uint8_t *payload, uint32_t payload_len, uint8_t *out,
+                                            uint32_t cap, uint32_t *out_len) {
     return tpp_link_noise_write(n, c, 1, payload, payload_len, out, cap, out_len);
 }
 

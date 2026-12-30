@@ -34,13 +34,13 @@ enum {
 
 /** One complete message handed from reassembly (or from a whole packet) to the message layer. */
 typedef struct tpp_link_rx_msg {
-    const uint8_t *payload;            /**< the whole payload; valid until the callback returns */
-    uint32_t payload_len;              /**< bytes at payload */
-    tpp_link_msg_head head;            /**< the parsed message header */
-    uint8_t channel;                   /**< the channel of the message */
-    uint8_t ackreq;                    /**< 1 for an acknowledged message, else 0 */
-    uint8_t seq;                       /**< the seq of the message */
-    uint8_t slot;                      /**< reassembly slot holding the payload, 0 for none */
+    const uint8_t *payload; /**< the whole payload; valid until the callback returns */
+    uint32_t payload_len;   /**< bytes at payload */
+    tpp_link_msg_head head; /**< the parsed message header */
+    uint8_t channel;        /**< the channel of the message */
+    uint8_t ackreq;         /**< 1 for an acknowledged message, else 0 */
+    uint8_t seq;            /**< the seq of the message */
+    uint8_t slot;           /**< reassembly slot holding the payload, 0 for none */
 } tpp_link_rx_msg;
 
 /**
@@ -66,8 +66,7 @@ int32_t tpp_link_chrx_done(tpp_link *l, uint32_t channel, uint32_t status);
  * admission checks), copies at next_offset, counts duplicates and gaps, marks progress ACKs. h is the parsed header of a first
  * fragment (else NULL). *outcome is a TPP_LINK_FR_* value; on COMPLETE, *msg describes the message in its slot. @param l the link @param p the FRAG packet @param h the header of a first fragment, or NULL @param outcome receives the outcome @param msg receives the message on COMPLETE @return TPP_LINK_OK, or INVALID_ARGUMENT for a bad argument or a malformed first fragment
  */
-int32_t tpp_link_chrx_fragment(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head *h, uint32_t *outcome,
-                               tpp_link_rx_msg *msg);
+int32_t tpp_link_chrx_fragment(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head *h, uint32_t *outcome, tpp_link_rx_msg *msg);
 
 /** Frees reassembly slot i (after delivery, a whole current message of its key, or a gap of a best-effort message); a REQUEST that is still only Reserved at the callee loses its entry. @param l the link @param slot the index of the slot @return TPP_LINK_OK, or INVALID_ARGUMENT for a slot out of range */
 int32_t tpp_link_chrx_free(tpp_link *l, uint32_t slot);

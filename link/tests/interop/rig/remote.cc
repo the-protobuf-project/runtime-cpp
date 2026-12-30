@@ -15,7 +15,9 @@ constexpr int kAnswerTimeoutMs = 30000;
 
 /// Writes one line of the trace: the time t, the peer, the direction dir (> or <) and text.
 void RemotePeer::Trace(std::uint64_t t, char dir, const std::string& text) const {
-  if (trace_ != nullptr) std::fprintf(trace_, "%" PRIu64 " %c %c %s\n", t, name_, dir, text.c_str());
+  if (trace_ != nullptr) {
+    std::fprintf(trace_, "%" PRIu64 " %c %c %s\n", t, name_, dir, text.c_str());
+  }
 }
 
 /// Starts the peer cmdline as name and reads its banner. @return false, with the reason in error(), when it does not start or does not greet
@@ -50,17 +52,25 @@ bool RemotePeer::Do(std::uint64_t t, const std::string& line, Reply* r) {
     }
     Trace(t, '<', in);
     const std::vector<std::string> w = Split(in);
-    if (w.empty()) continue;
-    if (w[0] == "ok") return true;
+    if (w.empty()) {
+      continue;
+    }
+    if (w[0] == "ok") {
+      return true;
+    }
     if (w[0] == "err") {
       error_ = "peer ";
       error_.append(1, name_).append(" refused '").append(line).append("': ").append(in);
       return false;
     }
-    if (w[0] == "rc" && w.size() == 2U && ParseI32(w[1], &r->rc)) continue;
-    if (w[0] == "unit" || w[0] == "none" || w[0] == "deadline" || w[0] == "counters") r->answer = w;
-    else if (w[0] == "message" || w[0] == "request" || w[0] == "done" || w[0] == "result" || w[0] == "event" || w[0] == "item" || w[0] == "ritem") r->events.push_back(w);
-    else {
+    if (w[0] == "rc" && w.size() == 2U && ParseI32(w[1], &r->rc)) {
+      continue;
+    }
+    if (w[0] == "unit" || w[0] == "none" || w[0] == "deadline" || w[0] == "counters") {
+      r->answer = w;
+    } else if (w[0] == "message" || w[0] == "request" || w[0] == "done" || w[0] == "result" || w[0] == "event" || w[0] == "item" || w[0] == "ritem") {
+      r->events.push_back(w);
+    } else {
       error_ = "peer " + std::string(1, name_) + " sent a line outside the grammar: " + in;
       return false;
     }
@@ -70,7 +80,9 @@ bool RemotePeer::Do(std::uint64_t t, const std::string& line, Reply* r) {
 /// Sends quit at time t, waits for the peer and kills it.
 void RemotePeer::Stop(std::uint64_t t) {
   Reply r;
-  if (Do(t, "quit", &r)) (void)proc_.Wait();
+  if (Do(t, "quit", &r)) {
+    (void)proc_.Wait();
+  }
   proc_.Kill();
 }
 

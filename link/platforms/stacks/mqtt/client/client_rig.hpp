@@ -35,10 +35,10 @@ class Rig : public ::testing::Test {
     sockaddr_in a = {};
     a.sin_family = AF_INET;
     a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    ASSERT_EQ(bind(listener_, reinterpret_cast<sockaddr *>(&a), sizeof a), 0);
+    ASSERT_EQ(bind(listener_, reinterpret_cast<sockaddr*>(&a), sizeof a), 0);
     ASSERT_EQ(listen(listener_, 1), 0);
     socklen_t n = sizeof a;
-    getsockname(listener_, reinterpret_cast<sockaddr *>(&a), &n);
+    getsockname(listener_, reinterpret_cast<sockaddr*>(&a), &n);
     broker_ = "127.0.0.1:" + std::to_string(ntohs(a.sin_port));
     buf_.resize(TPP_MQTT_CLIENT_BUFFER(300));
     ASSERT_EQ(tpp_mqtt_client_init(&c_, buf_.data(), static_cast<uint32_t>(buf_.size()), nullptr, &ops_), 0);
@@ -46,7 +46,9 @@ class Rig : public ::testing::Test {
   /// Closes the client and both ends.
   void TearDown() override {
     ops_.close(ops_.user);
-    if (peer_ >= 0) close(peer_);
+    if (peer_ >= 0) {
+      close(peer_);
+    }
     close(listener_);
   }
   /// Starts the connection and the broker's side of it: accepts, reads the CONNECT. @param keep_alive the keep-alive in seconds
@@ -61,16 +63,20 @@ class Rig : public ::testing::Test {
     ASSERT_EQ(tpp_mqtt_peer_dec_connect(b.data(), static_cast<uint32_t>(b.size()), &pc), 0);
   }
   /// Runs the client until it has an event (or 2 s); *got says whether it has. @param got receives whether an event came, or nullptr @return the event (zeroed when none came)
-  tpp_mqtt_event Next(bool *got = nullptr) {
+  tpp_mqtt_event Next(bool* got = nullptr) {
     tpp_mqtt_event ev = {};
     for (int i = 0; i < 400; i++) {
       if (ops_.next(ops_.user, &ev) == 1) {
-        if (got) *got = true;
+        if (got) {
+          *got = true;
+        }
         return ev;
       }
       ops_.wait(ops_.user, ops_.now_ms(ops_.user) + 5);
     }
-    if (got) *got = false;
+    if (got) {
+      *got = false;
+    }
     return ev;
   }
   /// One whole packet of the client, read by the broker's side. @param pump true to run the client while waiting @return the bytes, the packet or what came before 2 s
@@ -81,10 +87,14 @@ class Rig : public ::testing::Test {
       if (poll(&pf, 1, 0) == 1) {
         uint8_t x[512];
         const ssize_t n = recv(peer_, x, sizeof x, 0);
-        if (n <= 0) break;
+        if (n <= 0) {
+          break;
+        }
         b.insert(b.end(), x, x + n);
         uint32_t total = 0;
-        if (tpp_mqtt_frame(b.data(), static_cast<uint32_t>(b.size()), &total) == 1 && total <= b.size()) return b;
+        if (tpp_mqtt_frame(b.data(), static_cast<uint32_t>(b.size()), &total) == 1 && total <= b.size()) {
+          return b;
+        }
       }
       if (pump) {
         tpp_mqtt_event ev;
@@ -95,7 +105,9 @@ class Rig : public ::testing::Test {
     return b;
   }
   /// Writes bytes as the broker. @param b the bytes
-  void Send(const Bytes &b) { ASSERT_EQ(send(peer_, b.data(), b.size(), 0), static_cast<ssize_t>(b.size())); }
+  void Send(const Bytes& b) {
+    ASSERT_EQ(send(peer_, b.data(), b.size(), 0), static_cast<ssize_t>(b.size()));
+  }
   /// A CONNACK of success with the properties that present says. @param present the TPP_MQTT_HAS_* to send @param ka the Server Keep Alive @return the packet
   Bytes Connack(uint32_t present = 0, uint32_t ka = 0) {
     tpp_mqtt_connack c = {0, present, 8, 0, 1, 1, ka, 0};

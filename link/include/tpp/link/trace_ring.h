@@ -21,18 +21,18 @@ extern "C" {
 
 /** What a full ring does with a new event. */
 enum {
-    TPP_LINK_TRACE_RING_DROP_NEWEST = 0,   /**< the new event is dropped: the ring keeps the first events it got */
-    TPP_LINK_TRACE_RING_DROP_OLDEST = 1    /**< the oldest event is dropped and the new one is kept: the ring keeps the newest events */
+    TPP_LINK_TRACE_RING_DROP_NEWEST = 0, /**< the new event is dropped: the ring keeps the first events it got */
+    TPP_LINK_TRACE_RING_DROP_OLDEST = 1  /**< the oldest event is dropped and the new one is kept: the ring keeps the newest events */
 };
 
 /** The state of a ring. Fill it only with tpp_link_trace_ring_init. */
 typedef struct tpp_link_trace_ring {
-    tpp_link_trace *slots;    /**< the caller's storage */
-    uint32_t capacity;        /**< the number of events the storage holds */
-    uint32_t policy;          /**< TPP_LINK_TRACE_RING_* */
-    uint32_t head;            /**< the index of the oldest event */
-    uint32_t count;           /**< the events held now */
-    uint32_t dropped;         /**< the events dropped since init, saturating at 0xFFFFFFFF */
+    tpp_link_trace *slots; /**< the caller's storage */
+    uint32_t capacity;     /**< the number of events the storage holds */
+    uint32_t policy;       /**< TPP_LINK_TRACE_RING_* */
+    uint32_t head;         /**< the index of the oldest event */
+    uint32_t count;        /**< the events held now */
+    uint32_t dropped;      /**< the events dropped since init, saturating at 0xFFFFFFFF */
 } tpp_link_trace_ring;
 
 /** Prepares ring over storage of capacity events with the policy (TPP_LINK_TRACE_RING_*). INVALID_ARGUMENT for a null pointer, no capacity or an unknown policy; else OK. @param ring the ring @param storage the caller's storage @param capacity the events it holds @param policy TPP_LINK_TRACE_RING_* @return TPP_LINK_OK, or INVALID_ARGUMENT */

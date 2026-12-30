@@ -15,9 +15,10 @@ namespace tpp_test {
 constexpr Topic<Interval> kNoise{.id = 35, .channel = 1, .acknowledged = true};
 
 /// Makes link l raise Ev::CanSend with no stream send behind it, and lets it settle.
-template <class L>
-void RaiseCanSend(Pair<>& p, L& l) {
-  for (int i = 0; i < 4; ++i) (void)l.publish(kNoise, Interval{1}, p.now);
+template <class L> void RaiseCanSend(Pair<>& p, L& l) {
+  for (int i = 0; i < 4; ++i) {
+    (void)l.publish(kNoise, Interval{1}, p.now);
+  }
   p.Settle();
 }
 
@@ -29,29 +30,41 @@ struct Device {
   std::uint32_t next = 1;                    ///< The next item to send.
   /// Sends item next until one is refused; true when it stopped for that.
   bool SendUntilRefused() {
-    while (out && out->send(Interval{next}).ok()) ++next;
+    while (out && out->send(Interval{next}).ok()) {
+      ++next;
+    }
     return out && ++refused > 0;
   }
   /// The handler of the reply stream.
   Status Handle(Incoming<Interval>& in, StreamReply<Interval> r) {
-    if (in.step == Step::Start) out = r;
-    if (in.step == Step::Ended) out.reset(), ++ended;
-    if (in.step == Step::Ready && ++ready > 0 && resend) (void)SendUntilRefused();
+    if (in.step == Step::Start) {
+      out = r;
+    }
+    if (in.step == Step::Ended) {
+      out.reset(), ++ended;
+    }
+    if (in.step == Step::Ready && ++ready > 0 && resend) {
+      (void)SendUntilRefused();
+    }
     return Status::Ok;
   }
 };
 
 /// A call of kCount whose items the caller holds: the device is refused when the window of 4 is used up, and the credit returns with consume.
 struct SlowCall {
-  Pair<> p;               ///< The two links, open.
-  Device d;               ///< The device, link a.
-  std::uint32_t id = 0;   ///< The call id seen by the caller.
-  std::uint32_t got = 0;  ///< Items the caller has been given.
+  Pair<> p;                             ///< The two links, open.
+  Device d;                             ///< The device, link a.
+  std::uint32_t id = 0;                 ///< The call id seen by the caller.
+  std::uint32_t got = 0;                ///< Items the caller has been given.
   Result<Call> call{Status::NotFound};  ///< The caller's handle.
   /// Opens the link, serves kCount and starts the call; true when the device holds the right to answer.
   bool Start() {
-    if (!p.Open()) return false;
-    if (!p.a.serve(kCount, [this](Incoming<Interval>& in, StreamReply<Interval> r) { return d.Handle(in, r); })) return false;
+    if (!p.Open()) {
+      return false;
+    }
+    if (!p.a.serve(kCount, [this](Incoming<Interval>& in, StreamReply<Interval> r) { return d.Handle(in, r); })) {
+      return false;
+    }
     call = p.b.call(kCount, Interval{0}, 60000, [this](Incoming<Interval>& in) { id = in.call_id, ++got, in.keep(); }, [](Rpc) {}, p.now);
     p.Settle();
     return call && d.out.has_value();
@@ -61,7 +74,9 @@ struct SlowCall {
     std::uint32_t n = 0;
     for (; n < 10; ++n) {
       p.Settle();
-      if (!d.out.value().send(Interval{d.next}).ok()) break;
+      if (!d.out.value().send(Interval{d.next}).ok()) {
+        break;
+      }
       ++d.next;
     }
     return n;
@@ -75,15 +90,19 @@ struct SlowCall {
 
 /// A call of kSum whose items the device holds: the caller is refused when the window of 4 is used up, and the credit returns with consume.
 struct HeldItems {
-  Pair<> p;                           ///< The two links, open; the device is a.
-  std::uint32_t id = 0;               ///< The call id seen by the device.
+  Pair<> p;                                                    ///< The two links, open; the device is a.
+  std::uint32_t id = 0;                                        ///< The call id seen by the device.
   Result<RequestStreamCall<Interval>> call{Status::NotFound};  ///< The caller's handle (link b).
   /// Opens the link, serves kSum with items that are kept and starts the call.
   bool Start() {
-    if (!p.Open()) return false;
+    if (!p.Open()) {
+      return false;
+    }
     if (!p.a.serve(kSum, [this](Incoming<Interval>& in, Reply<Interval>) -> Status {
           id = in.call_id;
-          if (in.step == Step::Item) in.keep();  // taken, but not consumed
+          if (in.step == Step::Item) {
+            in.keep();  // taken, but not consumed
+          }
           return Status::Ok;
         })) {
       return false;
@@ -97,7 +116,9 @@ struct HeldItems {
     std::uint32_t n = 0;
     for (; n < 10; ++n) {
       p.Settle();
-      if (!call.value().send(Interval{n + 1}, p.now)) break;
+      if (!call.value().send(Interval{n + 1}, p.now)) {
+        break;
+      }
     }
     return n;
   }

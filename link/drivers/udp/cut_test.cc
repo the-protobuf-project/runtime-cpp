@@ -32,7 +32,9 @@ struct Duo {
     tpp_host_udp_close(&b);
   }
   // The bytes of one datagram go out of a, whatever their number (the transport itself refuses more than a unit).
-  void Raw(const Bytes& u) { EXPECT_EQ(send(a.fd, u.data(), u.size(), 0), static_cast<ssize_t>(u.size())); }
+  void Raw(const Bytes& u) {
+    EXPECT_EQ(send(a.fd, u.data(), u.size(), 0), static_cast<ssize_t>(u.size()));
+  }
   // Receives one datagram into a buffer of cap bytes, asking again for about two seconds until one is handed on or the drops counted so far reach drops;
   // len is 0 when none was handed on.
   std::int32_t Receive(Guarded& g, std::uint32_t cap, std::uint32_t& len, std::uint32_t drops) {
@@ -40,7 +42,9 @@ struct Duo {
     for (int i = 0; i < 2000 && rc == TPP_LINK_OK; i++) {
       usleep(1000);
       rc = ob.receive(ob.user, g.data(), cap, &len);
-      if (len != 0 || b.oversize_drops + b.empty_drops >= drops) break;
+      if (len != 0 || b.oversize_drops + b.empty_drops >= drops) {
+        break;
+      }
     }
     return rc;
   }

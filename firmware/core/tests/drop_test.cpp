@@ -19,8 +19,7 @@ void Ready(Device& r) {
 }
 /// Fills the queue with records of the application.
 void Fill(Device& r) {
-  while (r.runner.post(Record{1, 0}).ok()) {
-  }
+  while (r.runner.post(Record{1, 0}).ok()) {}
 }
 
 TEST(Drop, ALostPressAndALostReleaseAreFoundAgain) {

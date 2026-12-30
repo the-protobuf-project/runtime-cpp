@@ -14,7 +14,9 @@ using tpp::fw::Mix;
 
 namespace {
 /// The largest change of a channel between two colours.
-int Jump(Colour a, Colour b) { return std::max({std::abs(a.red - b.red), std::abs(a.green - b.green), std::abs(a.blue - b.blue)}); }
+int Jump(Colour a, Colour b) {
+  return std::max({std::abs(a.red - b.red), std::abs(a.green - b.green), std::abs(a.blue - b.blue)});
+}
 
 TEST(Fade, MixKeepsBothEndsExactForEveryLevelAndNeverTurnsBack) {
   for (int v = 0; v < 256; ++v) {

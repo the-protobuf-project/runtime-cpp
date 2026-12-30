@@ -25,8 +25,12 @@ TEST(StreamCall, ARequestStreamOfTwentyItemsAndOneReply) {
   ASSERT_TRUE(p.a.serve(kSum, [&s, &total](Incoming<Interval>& in, Reply<Interval> reply) -> Status {
     s.steps.push_back(in.step);
     s.call_id = in.call_id;
-    if (in.step == Step::Item) s.items.push_back(in.value->ms), total += in.value->ms;
-    if (in.step == Step::End) return reply.ok(Interval{total});  // WouldBlock: not yet, the layer runs the step again at Ev::CanSend
+    if (in.step == Step::Item) {
+      s.items.push_back(in.value->ms), total += in.value->ms;
+    }
+    if (in.step == Step::End) {
+      return reply.ok(Interval{total});  // WouldBlock: not yet, the layer runs the step again at Ev::CanSend
+    }
     return Status::Ok;
   }));
   Outcome<Interval> out;
@@ -36,8 +40,12 @@ TEST(StreamCall, ARequestStreamOfTwentyItemsAndOneReply) {
   std::uint32_t next = 1;
   bool ended = false;
   EXPECT_TRUE(RunUntil(p, [&] {
-    if (next <= 20 && c.value().send(Interval{next}, p.now)) ++next;  // WouldBlock: no credit yet, or the channel is busy: try again
-    if (next > 20 && !ended) ended = c.value().end(p.now).ok();
+    if (next <= 20 && c.value().send(Interval{next}, p.now)) {
+      ++next;  // WouldBlock: no credit yet, or the channel is busy: try again
+    }
+    if (next > 20 && !ended) {
+      ended = c.value().end(p.now).ok();
+    }
     return done;
   }));
   ASSERT_TRUE(done);
@@ -57,8 +65,12 @@ struct Counter {
   std::uint32_t n = 0, sent = 0;             ///< How many to send, how many were.
   /// Sends what the credit allows, then the REPLY.
   void Pump() {
-    while (out && sent < n && out->send(Interval{sent + 1}).ok()) ++sent;
-    if (out && sent == n && out->finish().ok()) out.reset();
+    while (out && sent < n && out->send(Interval{sent + 1}).ok()) {
+      ++sent;
+    }
+    if (out && sent == n && out->finish().ok()) {
+      out.reset();
+    }
   }
 };
 
@@ -68,7 +80,9 @@ TEST(StreamCall, OneRequestAndAReplyStreamOfThirtyItems) {
   Counter k;
   ASSERT_TRUE(p.Open());
   ASSERT_TRUE(p.a.serve(kCount, [&k](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step != Step::Start) return Status::Ok;
+    if (in.step != Step::Start) {
+      return Status::Ok;
+    }
     k.out = out;
     k.n = in.value->ms;
     k.Pump();
@@ -77,8 +91,8 @@ TEST(StreamCall, OneRequestAndAReplyStreamOfThirtyItems) {
   std::vector<std::uint32_t> got;
   Rpc end = Rpc::Unknown;
   bool done = false;
-  const Result<Call> c = p.b.call(kCount, Interval{30}, 5000, [&got](Incoming<Interval>& in) { got.push_back(in.value->ms); },
-                            [&end, &done](Rpc r) { end = r, done = true; }, p.now);
+  const Result<Call> c = p.b.call(
+      kCount, Interval{30}, 5000, [&got](Incoming<Interval>& in) { got.push_back(in.value->ms); }, [&end, &done](Rpc r) { end = r, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return k.Pump(), done; }));
   EXPECT_TRUE(end == Rpc::Ok);
@@ -91,25 +105,36 @@ TEST(StreamCall, BothStreamsEchoEveryItemDoubled) {
   Pair<> p;
   ASSERT_TRUE(p.Open());
   ASSERT_TRUE(p.a.serve(kEcho, [](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step == Step::Item) return out.send(Interval{in.value->ms * 2}).ok() ? Status::Ok : Status::Busy;  // Busy: send it again
+    if (in.step == Step::Item) {
+      return out.send(Interval{in.value->ms * 2}).ok() ? Status::Ok : Status::Busy;  // Busy: send it again
+    }
     return in.step == Step::End ? out.finish() : Status(Status::Ok);
   }));
   std::vector<std::uint32_t> got;
   bool done = false;
   Rpc end = Rpc::Unknown;
-  Result<RequestStreamCall<Interval>> c = p.b.call(kEcho, 20000, [&got](Incoming<Interval>& in) { got.push_back(in.value->ms); },
-                                                   [&end, &done](Rpc r) { end = r, done = true; }, p.now);
+  Result<RequestStreamCall<Interval>> c =
+      p.b.call(kEcho, 20000, [&got](Incoming<Interval>& in) { got.push_back(in.value->ms); }, [&end, &done](Rpc r) { end = r, done = true; }, p.now);
   ASSERT_TRUE(c);
   std::uint32_t next = 1;
   bool ended = false;
-  EXPECT_TRUE(RunUntil(p, [&] {
-    if (next <= 25 && c.value().send(Interval{next}, p.now)) ++next;
-    if (next > 25 && !ended) ended = c.value().end(p.now).ok();
-    return done;
-  }, 20000));
+  EXPECT_TRUE(RunUntil(
+      p,
+      [&] {
+        if (next <= 25 && c.value().send(Interval{next}, p.now)) {
+          ++next;
+        }
+        if (next > 25 && !ended) {
+          ended = c.value().end(p.now).ok();
+        }
+        return done;
+      },
+      20000));
   EXPECT_TRUE(end == Rpc::Ok);
   ASSERT_EQ(got.size(), 25U);
-  for (std::uint32_t i = 0; i < 25; ++i) EXPECT_EQ(got[i], 2 * (i + 1));
+  for (std::uint32_t i = 0; i < 25; ++i) {
+    EXPECT_EQ(got[i], 2 * (i + 1));
+  }
 }
 
 TEST(StreamCall, AUnaryCallStillWorksBesideTheStreams) {

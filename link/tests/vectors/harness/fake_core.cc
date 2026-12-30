@@ -41,24 +41,23 @@ void EmitEvent(std::uint32_t code, std::int32_t arg) {
 /// Calls on_message of the configuration with this message; returns what the handler returned.
 std::int32_t EmitMessage(std::uint32_t ch, std::uint32_t id, std::uint32_t ack, const Bytes& payload) {
   const Core& c = Instance();
-  const tpp_link_message m = {sizeof(tpp_link_message), TPP_LINK_ABI_VERSION, c.link, payload.data(), ch, id, ack,
-                              static_cast<std::uint32_t>(payload.size())};
+  const tpp_link_message m = {sizeof(tpp_link_message), TPP_LINK_ABI_VERSION, c.link, payload.data(), ch, id, ack, static_cast<std::uint32_t>(payload.size())};
   return c.cfg.on_message(c.cfg.user, &m);
 }
 
 /// Calls on_request of the configuration with this request; returns what the handler returned.
 std::int32_t EmitRequest(std::uint32_t ch, std::uint32_t id, std::uint32_t call, std::uint32_t deadline, const Bytes& payload) {
   const Core& c = Instance();
-  const tpp_link_request q = {sizeof(tpp_link_request), TPP_LINK_ABI_VERSION, c.link, payload.data(), ch, id, call, deadline,
-                              static_cast<std::uint32_t>(payload.size()), 0};
+  const tpp_link_request q = {
+      sizeof(tpp_link_request), TPP_LINK_ABI_VERSION, c.link, payload.data(), ch, id, call, deadline, static_cast<std::uint32_t>(payload.size()), 0};
   return c.cfg.on_request(c.cfg.user, &q);
 }
 
 /// Calls the on_result of the last publish, call or ping with call, status and payload.
 void EmitResult(std::uint32_t call, std::uint32_t status, const Bytes& payload) {
   const Core& c = Instance();
-  const tpp_link_result r = {sizeof(tpp_link_result), TPP_LINK_ABI_VERSION, c.link, payload.data(), call, status,
-                             static_cast<std::uint32_t>(payload.size()), 0};
+  const tpp_link_result r = {
+      sizeof(tpp_link_result), TPP_LINK_ABI_VERSION, c.link, payload.data(), call, status, static_cast<std::uint32_t>(payload.size()), 0};
   g_result_cb(g_result_user, &r);
 }
 

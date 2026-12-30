@@ -25,28 +25,28 @@ extern "C" {
 
 /** What the caller gives: the link, the transport, and two buffers (tx at least tpp_link_wire_unit_size bytes). */
 typedef struct tpp_host_pump_config {
-    tpp_link *link;  /**< the link it moves units for */
-    const tpp_link_transport_ops *ops;   /**< copied */
-    uint8_t *tx_buf;                     /**< poll_send writes here; a refused unit waits here */
-    uint32_t tx_cap;  /**< bytes at tx_buf */
-    uint8_t *rx_buf;                     /**< the transport receives here: at least the mtu (a datagram) or any size (a stream) */
-    uint32_t rx_cap;  /**< bytes at rx_buf */
-    uint32_t budget;                     /**< at most this many receives and this many sends per step; 0 = the default */
+    tpp_link *link;                    /**< the link it moves units for */
+    const tpp_link_transport_ops *ops; /**< copied */
+    uint8_t *tx_buf;                   /**< poll_send writes here; a refused unit waits here */
+    uint32_t tx_cap;                   /**< bytes at tx_buf */
+    uint8_t *rx_buf;                   /**< the transport receives here: at least the mtu (a datagram) or any size (a stream) */
+    uint32_t rx_cap;                   /**< bytes at rx_buf */
+    uint32_t budget;                   /**< at most this many receives and this many sends per step; 0 = the default */
 } tpp_host_pump_config;
 
 /** What the pump did, counted from init. */
 typedef struct tpp_host_pump_stats {
-    /** @{ */ uint64_t rx_units, rx_bytes;         /**< units (or chunks) and bytes handed to tpp_link_receive */ /** @} */
-    /** @{ */ uint64_t tx_units, tx_bytes;         /**< units and bytes the transport accepted */ /** @} */
-    uint64_t tx_blocked;                 /**< sends refused with WOULD_BLOCK (the unit was kept) */
-    uint64_t tx_failed;                  /**< units dropped after a hard send error */
+    /** @{ */ uint64_t rx_units, rx_bytes; /**< units (or chunks) and bytes handed to tpp_link_receive */ /** @} */
+    /** @{ */ uint64_t tx_units, tx_bytes; /**< units and bytes the transport accepted */                 /** @} */
+    uint64_t tx_blocked; /**< sends refused with WOULD_BLOCK (the unit was kept) */
+    uint64_t tx_failed;  /**< units dropped after a hard send error */
 } tpp_host_pump_stats;
 
 /** The pump state; it lives in caller memory. held_len is the length of the kept unit in tx_buf, 0 when none. */
 typedef struct tpp_host_pump {
-    tpp_host_pump_config cfg;  /**< the configuration, as given to init */
-    tpp_link_transport_ops ops;  /**< the transport, copied from cfg.ops */
-    uint32_t held_len;  /**< the length of the unit kept in tx_buf after WOULD_BLOCK, 0 when none */
+    tpp_host_pump_config cfg;   /**< the configuration, as given to init */
+    tpp_link_transport_ops ops; /**< the transport, copied from cfg.ops */
+    uint32_t held_len;          /**< the length of the unit kept in tx_buf after WOULD_BLOCK, 0 when none */
     tpp_host_pump_stats stats;  /**< what the pump did */
 } tpp_host_pump;
 

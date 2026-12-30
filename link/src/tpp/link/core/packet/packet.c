@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/packet/packet.c
- * Varints and the message header (spec.md sections 1 and 7.1). Pure functions over bytes: no state, no allocation, every
+ * Varints, the message header and the fragment room (spec.md sections 1, 3 and 7.1). Pure functions over bytes: no state, no allocation, every
  * read checks the length first. The packet parser is in packet_parse.c, the builders in packet_put.c.
  * @ingroup link_packet */
 #include "tpp/link/core/packet/packet.h"
@@ -36,16 +36,15 @@ int tpp_link_wire_varint(const uint8_t *in, uint32_t len, uint32_t max, uint32_t
 int tpp_link_wire_hello_bad(const tpp_link_pkt *p) {
     uint32_t hi = (uint32_t)p->versions >> 4;
     uint32_t lo = (uint32_t)p->versions & 15u;
-    return lo < 1u || lo > hi || p->my_nonce == 0u || p->max_packet < TPP_LINK_MIN_PACKET || p->max_message < 1u ||
-           p->frag_window < 1u || p->names_count > TPP_LINK_MAX_NAMES;
+    return lo < 1u || lo > hi || p->my_nonce == 0u || p->max_packet < TPP_LINK_MIN_PACKET || p->max_message < 1u || p->frag_window < 1u ||
+           p->names_count > TPP_LINK_MAX_NAMES;
 }
 
 int32_t tpp_link_varint_get(const uint8_t *in, uint32_t len, uint32_t max_bytes, uint32_t *value, uint32_t *used) {
     if (value == NULL || used == NULL || (in == NULL && len != 0u)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    return tpp_link_wire_varint(in, len, max_bytes, value, used) == TPP_LINK_VG_OK ? TPP_LINK_OK
-                                                                                   : TPP_LINK_E_INVALID_ARGUMENT;
+    return tpp_link_wire_varint(in, len, max_bytes, value, used) == TPP_LINK_VG_OK ? TPP_LINK_OK : TPP_LINK_E_INVALID_ARGUMENT;
 }
 
 int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_link_msg_head *out) {
@@ -89,7 +88,7 @@ int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_
         }
         out->status = body[pos++];
     } else if ((kind == TPP_LINK_KIND_CANCEL || kind == TPP_LINK_KIND_END) && len != pos) {
-        return TPP_LINK_E_INVALID_ARGUMENT; /* CANCEL and END have no payload */
+        return TPP_LINK_E_INVALID_ARGUMENT;                                   /* CANCEL and END have no payload */
     } else if (kind == TPP_LINK_KIND_GRANT || kind == TPP_LINK_KIND_RGRANT) { /* limit: u8, and no payload */
         if (len - pos != 1u) {
             return TPP_LINK_E_INVALID_ARGUMENT;
@@ -97,5 +96,22 @@ int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_
         out->limit = body[pos++];
     }
     out->size = (uint8_t)pos;
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_pkt_room(uint32_t packet_size, uint32_t offset, uint32_t head_size, uint32_t *room) {
+    uint32_t fixed;
+    if (room == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    *room = 0;
+    if (offset > TPP_LINK_WIRE_MAX_OFFSET || packet_size > TPP_LINK_MAX_PACKET || head_size > TPP_LINK_MAX_PACKET) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    fixed = TPP_LINK_WIRE_FIXED + (offset >= 0x4000u ? 3u : (offset >= 0x80u ? 2u : 1u)) + head_size;
+    if (packet_size <= fixed) {
+        return TPP_LINK_E_INVALID_ARGUMENT; /* not even 1 payload byte fits */
+    }
+    *room = packet_size - fixed;
     return TPP_LINK_OK;
 }

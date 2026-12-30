@@ -127,8 +127,12 @@ TEST(SettingsDoubt, AResetWithAnErrorAtEachCallSaysWhatIsKnown) {
       landed = landed || (e.ok() && r.store.failures() > failures);
       const bool record = sim::store_has(tpp::fw::kKeySettings);
       const bool hold = sim::store_has(tpp::fw::kKeyClaimHold);
-      if (e.ok()) EXPECT_TRUE(!record && !hold);
-      if (!e.ok() && std::strcmp(e.text, kFailed) == 0) EXPECT_TRUE(record);
+      if (e.ok()) {
+        EXPECT_TRUE(!record && !hold);
+      }
+      if (!e.ok() && std::strcmp(e.text, kFailed) == 0) {
+        EXPECT_TRUE(record);
+      }
       SettingValue v;
       EXPECT_TRUE(r.settings.read(kLimit, v).ok());
       EXPECT_EQ(v.number, record ? kFrom : 10);
@@ -153,8 +157,12 @@ TEST(SettingsDoubt, AResetOfTheHoldTimeAloneSaysWhatIsKnownToo) {
       came = sim::store_call_failed();
       sim::store_fail_call(UINT32_MAX, false);
       const bool hold = sim::store_has(tpp::fw::kKeyClaimHold);
-      if (e.ok()) EXPECT_FALSE(hold);
-      if (!e.ok() && std::strcmp(e.text, kMaybe) != 0) EXPECT_TRUE(hold);
+      if (e.ok()) {
+        EXPECT_FALSE(hold);
+      }
+      if (!e.ok() && std::strcmp(e.text, kMaybe) != 0) {
+        EXPECT_TRUE(hold);
+      }
       SettingValue v;
       EXPECT_TRUE(r.settings.read(kSettingClaimHold, v).ok());
       EXPECT_EQ(v.number, hold ? kFrom : 5000);

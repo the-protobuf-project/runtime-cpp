@@ -29,7 +29,9 @@ class Reader {
   /** Reads from data. */
   Reader(const std::uint8_t* data, std::size_t size) : data_(data), size_(size) {}
   /** The next byte, or 0. */
-  unsigned U8() { return pos_ < size_ ? data_[pos_++] : 0u; }
+  unsigned U8() {
+    return pos_ < size_ ? data_[pos_++] : 0u;
+  }
   /** Up to n bytes. */
   Bytes Take(std::size_t n) {
     const std::size_t take = n < size_ - pos_ ? n : size_ - pos_;
@@ -38,11 +40,13 @@ class Reader {
     return out;
   }
   /** True when every byte is read. */
-  bool Done() const { return pos_ >= size_; }
+  bool Done() const {
+    return pos_ >= size_;
+  }
 
  private:
-  const std::uint8_t* data_;  /**< the input */
-  std::size_t size_, pos_ = 0;  /**< its size, the read position */
+  const std::uint8_t* data_;   /**< the input */
+  std::size_t size_, pos_ = 0; /**< its size, the read position */
 };
 
 /** The parameters from the first three bytes. */
@@ -78,9 +82,9 @@ class Script {
   void Feed(const Bytes& packet);
   /** The peer's SETUP: NAMES (3, as the link's), SCHEMA (as the link's), CODECS (protobuf). */
   Bytes Setup() const;
-  Harness* h_;                       /**< the link under test */
-  Plan plan_[16][2];                 /**< by channel and ACKREQ */
-  unsigned next_seq_[16][2] = {};    /**< the next seq of each space */
+  Harness* h_;                    /**< the link under test */
+  Plan plan_[16][2];              /**< by channel and ACKREQ */
+  unsigned next_seq_[16][2] = {}; /**< the next seq of each space */
 };
 
 }  // namespace tpp_fuzz

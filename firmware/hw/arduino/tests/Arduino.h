@@ -57,7 +57,10 @@ std::uint16_t analogRead(std::uint8_t pin);
 void analogReadResolution(std::uint8_t bits);
 
 /// The clocks of the LEDC that matter here.
-enum ledc_clk_cfg_t { LEDC_USE_APB_CLK = 4, LEDC_USE_XTAL_CLK = 10 };
+enum ledc_clk_cfg_t {
+  LEDC_USE_APB_CLK = 4,
+  LEDC_USE_XTAL_CLK = 10
+};
 /// Chooses the clock of the LEDC.
 bool ledcSetClockSource(ledc_clk_cfg_t source);
 /// The clock of the LEDC.
@@ -76,8 +79,7 @@ struct portMUX_TYPE {
   int depth;  ///< How often it is held.
 };
 /// A lock that nobody holds.
-#define portMUX_INITIALIZER_UNLOCKED \
-  { 0 }
+#define portMUX_INITIALIZER_UNLOCKED {0}
 /// Takes the lock.
 void fake_enter(portMUX_TYPE* mux);
 /// Gives the lock back.

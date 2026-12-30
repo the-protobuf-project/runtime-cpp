@@ -44,7 +44,8 @@ int32_t tpp_link_mqtt_check_prefix(const uint8_t *p, uint32_t n);
 int32_t tpp_link_mqtt_topic(const uint8_t *prefix, uint32_t plen, const uint8_t *dev, uint32_t dlen, uint32_t dir, uint8_t *out, uint32_t cap, uint32_t *len);
 
 /** The device_id of a received topic name: its offset and length in topic. INVALID_ARGUMENT for any name that is not prefix/device_id/direction with a valid device_id (prefix is valid). @param prefix the prefix @param plen its bytes @param topic the topic name @param tlen its bytes @param dir the direction @param dev_off receives the offset of the device_id @param dev_len receives its length @return TPP_LINK_OK, or INVALID_ARGUMENT */
-int32_t tpp_link_mqtt_parse_topic(const uint8_t *prefix, uint32_t plen, const uint8_t *topic, uint32_t tlen, uint32_t dir, uint32_t *dev_off, uint32_t *dev_len);
+int32_t tpp_link_mqtt_parse_topic(const uint8_t *prefix, uint32_t plen, const uint8_t *topic, uint32_t tlen, uint32_t dir, uint32_t *dev_off,
+                                  uint32_t *dev_len);
 
 /**
  * The unit size U of 4.7: the largest payload, not above min(65535, c), whose PUBLISH packet (topic_len bytes of topic name, props bytes of properties with their length byte, QoS 1) is

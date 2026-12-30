@@ -57,7 +57,9 @@ struct Peer {
     ok = ok && tpp_host_pump_init(&pump, &pc) == TPP_LINK_OK;
   }
   /// One pump step at the wall clock. @param t0_ns the start of the run on the wall clock, in ns: the link's time is 1000 ms plus the time since
-  void Step(std::uint64_t t0_ns) { (void)tpp_host_pump_step(&pump, 1000U + (NowNs() - t0_ns) / 1000000U); }
+  void Step(std::uint64_t t0_ns) {
+    (void)tpp_host_pump_step(&pump, 1000U + (NowNs() - t0_ns) / 1000000U);
+  }
   /// The link.
   tpp_link* link = nullptr;
   /// The configuration and the codec it points to.

@@ -12,7 +12,9 @@ using can_test::Rig;
 /// n bytes of a pattern that starts at seed.
 std::vector<std::uint8_t> Bytes(std::size_t n, std::uint8_t seed) {
   std::vector<std::uint8_t> v(n);
-  for (std::size_t i = 0; i < n; i++) v[i] = static_cast<std::uint8_t>(seed + i * 7);
+  for (std::size_t i = 0; i < n; i++) {
+    v[i] = static_cast<std::uint8_t>(seed + i * 7);
+  }
   return v;
 }
 
@@ -38,10 +40,18 @@ void RunSession(std::uint32_t flags, std::uint32_t unit, std::size_t big) {
   }
 }
 
-TEST(CanSession, ClassicPublishAndCall) { RunSession(0, 244, 600); }
-TEST(CanSession, ClassicExtendedIdentifiers) { RunSession(TPP_CAN_F_EXT, 100, 300); }
-TEST(CanSession, FdPublishAndCall) { RunSession(TPP_CAN_F_FD | TPP_CAN_F_BRS, 244, 600); }
-TEST(CanSession, FdLargeUnitUsesTheEscape) { RunSession(TPP_CAN_F_FD, 5000, 4500); }
+TEST(CanSession, ClassicPublishAndCall) {
+  RunSession(0, 244, 600);
+}
+TEST(CanSession, ClassicExtendedIdentifiers) {
+  RunSession(TPP_CAN_F_EXT, 100, 300);
+}
+TEST(CanSession, FdPublishAndCall) {
+  RunSession(TPP_CAN_F_FD | TPP_CAN_F_BRS, 244, 600);
+}
+TEST(CanSession, FdLargeUnitUsesTheEscape) {
+  RunSession(TPP_CAN_F_FD, 5000, 4500);
+}
 
 TEST(CanSession, ReceiverAnnouncesBlockSizeAndStmin) {
   Rig rig;
@@ -73,15 +83,17 @@ TEST(CanSession, FixedAddressesOpenASession) {
 
 // A setting out of its range is refused at the start with INVALID_ARGUMENT and no transport comes up (spec.md 4.8, What a deployment configures).
 TEST(CanSession, SettingsOutOfRangeAreRefused) {
-  struct Case { std::uint32_t tx, rx, flags, unit, bs, stmin; };
+  struct Case {
+    std::uint32_t tx, rx, flags, unit, bs, stmin;
+  };
   const Case cases[] = {
-      {0x100, 0x100, 0, 244, 0, 0},         // equal identifiers
-      {0x800, 0x101, 0, 244, 0, 0},         // an identifier above 11 bits
+      {0x100, 0x100, 0, 244, 0, 0},                   // equal identifiers
+      {0x800, 0x101, 0, 244, 0, 0},                   // an identifier above 11 bits
       {0x100, 0x20000000, TPP_CAN_F_EXT, 244, 0, 0},  // above 29 bits
-      {0x100, 0x101, 0, 23, 0, 0},          // a unit below 24
-      {0x100, 0x101, 0, 65536, 0, 0},       // a unit above 65535
-      {0x100, 0x101, 0, 244, 256, 0},       // BS above 255
-      {0x100, 0x101, 0, 244, 0, 128},       // STmin above 127
+      {0x100, 0x101, 0, 23, 0, 0},                    // a unit below 24
+      {0x100, 0x101, 0, 65536, 0, 0},                 // a unit above 65535
+      {0x100, 0x101, 0, 244, 256, 0},                 // BS above 255
+      {0x100, 0x101, 0, 244, 0, 128},                 // STmin above 127
   };
   for (const Case& c : cases) {
     Rig rig;

@@ -9,18 +9,26 @@
 namespace tpp_interop {
 
 /// A peer whose link writes its lines into the answer, with fault applied to what it writes.
-Peer::Peer(Fault fault) : link_(&Peer::Collect, this) { link_.fault = fault; }
+Peer::Peer(Fault fault) : link_(&Peer::Collect, this) {
+  link_.fault = fault;
+}
 
 /// Adds line, and a newline, to the answer of the peer behind ctx.
-void Peer::Collect(void* ctx, const std::string& line) { static_cast<Peer*>(ctx)->out_ += line + "\n"; }
+void Peer::Collect(void* ctx, const std::string& line) {
+  static_cast<Peer*>(ctx)->out_ += line + "\n";
+}
 
 /// Runs one command line. @return the lines it wrote, then "rc N" and "ok"; or "err WHY" for a bad line or a command before init
 std::string Peer::Handle(const std::string& line) {
   out_.clear();
   const Parsed p = ParseCommand(line, false);
   std::string why = p.why;
-  if (why.empty() && !link_.ready() && p.words[0] != "init" && p.words[0] != "quit") why = "not initialised";
-  if (!why.empty()) return "err " + why + "\n";
+  if (why.empty() && !link_.ready() && p.words[0] != "init" && p.words[0] != "quit") {
+    why = "not initialised";
+  }
+  if (!why.empty()) {
+    return "err " + why + "\n";
+  }
   const std::int32_t rc = Run(p.words[0], p.n, p.b);
   return out_ + "rc " + std::to_string(rc) + "\nok\n";
 }
@@ -28,15 +36,33 @@ std::string Peer::Handle(const std::string& line) {
 /// Runs command c with its numbers n and bytes b on the link, writing what poll, deadline and counters show. @return the status of the link call, TPP_LINK_OK for one without
 std::int32_t Peer::Run(const std::string& c, const std::vector<std::uint64_t>& n, const std::vector<std::uint8_t>& b) {
   const auto u = [&n](std::size_t i) { return static_cast<std::uint32_t>(n[i]); };
-  if (c == "init") return link_.Init(SetupOf(n));
-  if (c == "quit") quit_ = true;
-  if (c == "up") return link_.Up(n[0]);
-  if (c == "down") return link_.Down(n[0]);
-  if (c == "restart") return link_.Restart(n[0]);
-  if (c == "close") return link_.Close(n[0]);
-  if (c == "set_mtu") return link_.SetMtu(n[0], u(1));
-  if (c == "rx") return link_.Receive(b, n[0]);
-  if (c == "tick") return link_.Tick(n[0]);
+  if (c == "init") {
+    return link_.Init(SetupOf(n));
+  }
+  if (c == "quit") {
+    quit_ = true;
+  }
+  if (c == "up") {
+    return link_.Up(n[0]);
+  }
+  if (c == "down") {
+    return link_.Down(n[0]);
+  }
+  if (c == "restart") {
+    return link_.Restart(n[0]);
+  }
+  if (c == "close") {
+    return link_.Close(n[0]);
+  }
+  if (c == "set_mtu") {
+    return link_.SetMtu(n[0], u(1));
+  }
+  if (c == "rx") {
+    return link_.Receive(b, n[0]);
+  }
+  if (c == "tick") {
+    return link_.Tick(n[0]);
+  }
   if (c == "poll") {
     std::vector<std::uint8_t> unit;
     const std::int32_t rc = link_.Poll(n[0], &unit);

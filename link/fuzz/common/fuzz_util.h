@@ -21,7 +21,9 @@ using Bytes = std::vector<std::uint8_t>;
 [[noreturn]] void Fail(const char* expr, const char* file, int line);
 
 /** Checks an invariant of the code under test; a false condition is a finding. */
+// clang-format off
 #define TPP_FUZZ_CHECK(cond) do { if (!(cond)) ::tpp_fuzz::Fail(#cond, __FILE__, __LINE__); } while (false)
+// clang-format on
 
 /** Bytes from hex text: "10 10 07" and "101007" are the same; any other character separates bytes. */
 Bytes FromHex(const char* text);

@@ -48,7 +48,8 @@ TEST(MqttCpp, TheRefusalsLeaveTheStorageEmpty) {
   EXPECT_EQ(mqtt::Connect(storage, memory, port.ops, nullptr, kConfig, {.broker = "x"}).status(), Status::InvalidArgument);
   EXPECT_EQ(mqtt::Connect(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x", .unit = 19}).status(), Status::InvalidArgument);
   const tpp_mqtt_connack ca = {};
-  EXPECT_EQ(mqtt::Connect(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x", .connack = &ca}).status(), Status::InvalidArgument);  // Use is for a client that connected
+  EXPECT_EQ(mqtt::Connect(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x", .connack = &ca}).status(),
+            Status::InvalidArgument);  // Use is for a client that connected
   EXPECT_EQ(mqtt::Use(storage, memory, port.ops, "dev-7", kConfig, {.broker = "x"}).status(), Status::InvalidArgument);
   EXPECT_FALSE(storage.in_use());
 }

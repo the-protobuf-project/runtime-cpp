@@ -18,9 +18,13 @@ TEST(BadLinkSend, AllRatesZeroIsTheIdentity) {
   Sink sink;
   Bad b(sink.Ops(), TPP_HOST_BAD_SEND, 5, kNone);
   b.Init();
-  for (std::uint32_t i = 0; i < 1000; i++) ASSERT_EQ(b.Send(MakeUnit(i, 4 + i % 61)), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 1000; i++) {
+    ASSERT_EQ(b.Send(MakeUnit(i, 4 + i % 61)), TPP_LINK_OK);
+  }
   ASSERT_EQ(sink.got.size(), 1000U);
-  for (std::uint32_t i = 0; i < 1000; i++) ASSERT_EQ(sink.got[i], MakeUnit(i, 4 + i % 61));
+  for (std::uint32_t i = 0; i < 1000; i++) {
+    ASSERT_EQ(sink.got[i], MakeUnit(i, 4 + i % 61));
+  }
   const tpp_host_bad_counters c = b.Stats();
   EXPECT_EQ(c.in, 1000U);
   EXPECT_EQ(c.out, 1000U);
@@ -45,7 +49,9 @@ TEST(BadLinkSend, DropAllDeliversNothing) {
   Sink sink;
   Bad b(sink.Ops(), TPP_HOST_BAD_SEND, 9, {1000, 0, 0, 0, 0});
   b.Init();
-  for (std::uint32_t i = 0; i < 500; i++) ASSERT_EQ(b.Send(MakeUnit(i, 20)), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 500; i++) {
+    ASSERT_EQ(b.Send(MakeUnit(i, 20)), TPP_LINK_OK);
+  }
   EXPECT_TRUE(sink.got.empty());
   const tpp_host_bad_counters c = b.Stats();
   EXPECT_EQ(c.in, 500U);
@@ -57,13 +63,17 @@ TEST(BadLinkSend, CorruptionChangesBytesNeverTheLength) {
   Sink sink;
   Bad b(sink.Ops(), TPP_HOST_BAD_SEND, 77, {0, 0, 0, 0, 1000});
   b.Init();
-  for (std::uint32_t i = 0; i < 2000; i++) ASSERT_EQ(b.Send(MakeUnit(i, 1 + i % 64)), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 2000; i++) {
+    ASSERT_EQ(b.Send(MakeUnit(i, 1 + i % 64)), TPP_LINK_OK);
+  }
   ASSERT_EQ(sink.got.size(), 2000U);
   for (std::uint32_t i = 0; i < 2000; i++) {
     Bytes want = MakeUnit(i, 1 + i % 64);
     ASSERT_EQ(sink.got[i].size(), want.size());
     std::size_t diff = 0;
-    for (std::size_t k = 0; k < want.size(); k++) diff += sink.got[i][k] != want[k] ? 1U : 0U;
+    for (std::size_t k = 0; k < want.size(); k++) {
+      diff += sink.got[i][k] != want[k] ? 1U : 0U;
+    }
     ASSERT_EQ(diff, 1U) << "unit " << i;
   }
   EXPECT_EQ(b.Stats().corrupted, 2000U);
@@ -75,7 +85,9 @@ TEST(BadLinkSend, FullStoreSaysWouldBlockUntilUnitsAreDue) {
   b.cfg.delay_min_ms = 100;
   b.cfg.delay_max_ms = 100;
   b.Init();
-  for (std::uint32_t i = 0; i < 4; i++) ASSERT_EQ(b.Send(MakeUnit(i, 10)), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 4; i++) {
+    ASSERT_EQ(b.Send(MakeUnit(i, 10)), TPP_LINK_OK);
+  }
   EXPECT_EQ(b.Send(MakeUnit(4, 10)), TPP_LINK_E_WOULD_BLOCK);
   EXPECT_EQ(b.Stats().refused, 1U);
   EXPECT_EQ(tpp_host_bad_stored(&b.bad), 4U);
@@ -84,7 +96,9 @@ TEST(BadLinkSend, FullStoreSaysWouldBlockUntilUnitsAreDue) {
   EXPECT_TRUE(sink.got.empty());
   EXPECT_EQ(tpp_host_bad_advance(&b.bad, 100), TPP_LINK_OK);
   ASSERT_EQ(sink.got.size(), 4U);
-  for (std::uint32_t i = 0; i < 4; i++) EXPECT_EQ(sink.got[i], MakeUnit(i, 10));
+  for (std::uint32_t i = 0; i < 4; i++) {
+    EXPECT_EQ(sink.got[i], MakeUnit(i, 10));
+  }
   EXPECT_EQ(b.Send(MakeUnit(5, 10)), TPP_LINK_OK);
 }
 
@@ -93,13 +107,17 @@ TEST(BadLinkSend, ARefusedUnitIsKeptAndGoesFirst) {
   Bad b(sink.Ops(), TPP_HOST_BAD_SEND, 3, kNone);
   b.Init();
   sink.block = true;
-  for (std::uint32_t i = 0; i < 3; i++) ASSERT_EQ(b.Send(MakeUnit(i, 10)), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 3; i++) {
+    ASSERT_EQ(b.Send(MakeUnit(i, 10)), TPP_LINK_OK);
+  }
   EXPECT_TRUE(sink.got.empty());
   EXPECT_EQ(tpp_host_bad_stored(&b.bad), 3U);
   sink.block = false;
   ASSERT_EQ(b.Send(MakeUnit(3, 10)), TPP_LINK_OK);
   ASSERT_EQ(sink.got.size(), 4U);
-  for (std::uint32_t i = 0; i < 4; i++) EXPECT_EQ(sink.got[i], MakeUnit(i, 10));
+  for (std::uint32_t i = 0; i < 4; i++) {
+    EXPECT_EQ(sink.got[i], MakeUnit(i, 10));
+  }
 }
 
 TEST(BadLinkSend, AHardInnerErrorDropsTheUnitAndIsReported) {

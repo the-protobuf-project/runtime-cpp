@@ -11,7 +11,9 @@ namespace {
 /// Single request, single reply: no item, no END.
 void Unary(Script& s) {
   const std::uint32_t call = s.Call(kTag, 60000, "aa");
-  if (call == 0U) return;
+  if (call == 0U) {
+    return;
+  }
   FinishCall(s, call, "bb", "0 bb");
   s.Expect(s.Count(s.callee, "item ") + s.Count(s.caller, "ritem ") + s.Count(s.callee, "event REQUEST_END") == 0, "a stream line in a unary call");
 }
@@ -19,8 +21,12 @@ void Unary(Script& s) {
 /// Request stream, single reply: every request message an ITEM, then END; the REPLY carries the response.
 void RequestStream(Script& s) {
   const std::uint32_t call = s.Call(kTag, 60000, "-");
-  if (call == 0U) return;
-  for (std::uint32_t n = 1; n <= 5; ++n) PushItem(s, call, n);
+  if (call == 0U) {
+    return;
+  }
+  for (std::uint32_t n = 1; n <= 5; ++n) {
+    PushItem(s, call, n);
+  }
   s.Expect(s.Retry(s.caller, "end", std::to_string(kTag)) == 0, "end was refused");
   s.Expect(s.Until([&] { return s.Count(s.callee, "event REQUEST_END") == 1; }), "no REQUEST_END");
   s.Expect(s.Count(s.callee, "event REQUEST_END " + std::to_string(call)) == 1, "REQUEST_END names another call");
@@ -31,8 +37,12 @@ void RequestStream(Script& s) {
 /// Single request, reply stream: every reply message an RITEM, no END; the REPLY has no payload when its status is 0.
 void ReplyStream(Script& s) {
   const std::uint32_t call = s.Call(kTag, 60000, "aa");
-  if (call == 0U) return;
-  for (std::uint32_t n = 1; n <= 5; ++n) PullItem(s, call, n);
+  if (call == 0U) {
+    return;
+  }
+  for (std::uint32_t n = 1; n <= 5; ++n) {
+    PullItem(s, call, n);
+  }
   s.Expect(s.Lines(s.caller, "ritem") == ExpectedLines("ritem", std::to_string(kTag), 5), "the ritems are not 1..5 in order");
   FinishCall(s, call, "-", "0 -");
   s.Expect(s.Count(s.callee, "item ") + s.Count(s.callee, "event REQUEST_END") == 0, "a request-stream line in a reply-stream call");
@@ -41,7 +51,9 @@ void ReplyStream(Script& s) {
 /// Both streams: items and ritems alternate, END, then the REPLY without payload.
 void BothStreams(Script& s) {
   const std::uint32_t call = s.Call(kTag, 60000, "-");
-  if (call == 0U) return;
+  if (call == 0U) {
+    return;
+  }
   for (std::uint32_t n = 1; n <= 4; ++n) {
     PushItem(s, call, n);
     PullItem(s, call, n);

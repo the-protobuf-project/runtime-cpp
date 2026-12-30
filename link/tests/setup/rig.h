@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
+#include "link/tests/setup/peer_hello.h"
 #include "link/tests/setup/rig_types.h"
 #include "link/tests/support/counters.h"
 #include "tpp/link.h"
@@ -44,20 +45,30 @@ class Rig {
     rc_rc_ = tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_);
   }
   /// Releases the link.
-  ~Rig() { (void)tpp_link_deinit(link_); }
+  ~Rig() {
+    (void)tpp_link_deinit(link_);
+  }
   /// Not copyable.
   Rig(const Rig&) = delete;
   /// Not assignable.
   Rig& operator=(const Rig&) = delete;
 
   /// The link.
-  tpp_link* l() { return link_; }
+  tpp_link* l() {
+    return link_;
+  }
   /// True when the link was initialised.
-  bool ok() const { return rc_rc_ == TPP_LINK_OK; }
+  bool ok() const {
+    return rc_rc_ == TPP_LINK_OK;
+  }
   /// Gives the link a unit written as hex.
-  std::int32_t Rx(const std::string& hex) { return Rx(Hex(hex)); }
+  std::int32_t Rx(const std::string& hex) {
+    return Rx(Hex(hex));
+  }
   /// Gives the link a unit.
-  std::int32_t Rx(const Bytes& b) { return tpp_link_receive(l(), b.data(), static_cast<std::uint32_t>(b.size()), now); }
+  std::int32_t Rx(const Bytes& b) {
+    return tpp_link_receive(l(), b.data(), static_cast<std::uint32_t>(b.size()), now);
+  }
   // The next unit as hex ("-" when nothing is to be sent now), like the vectors write it.
   /// The next unit as hex, "-" when nothing is to be sent now (as the vectors write it).
   std::string Tx() {
@@ -79,7 +90,7 @@ class Rig {
     (void)tpp_link_tick(l(), now);
   }
   /// One counter.
-  std::uint32_t Count(std::uint32_t tpp_link_counters::*field) {
+  std::uint32_t Count(std::uint32_t tpp_link_counters::* field) {
     tpp_link_counters c = {};
     c.struct_size = sizeof(c);
     c.abi_version = TPP_LINK_ABI_VERSION;
@@ -87,11 +98,15 @@ class Rig {
     return c.*field;
   }
   /// The session state.
-  std::uint32_t State() { return tpp_link_get_state(l()); }
+  std::uint32_t State() {
+    return tpp_link_get_state(l());
+  }
   /// How many events with code were reported.
   std::uint32_t Events(std::uint32_t code) const {
     std::uint32_t n = 0;
-    for (const Seen& s : seen) n += s.code == code ? 1U : 0U;
+    for (const Seen& s : seen) {
+      n += s.code == code ? 1U : 0U;
+    }
     return n;
   }
   // The nonce 11223344 and the peer D4C3B2A1: both HELLOs, then this side is ESTABLISHED with its SETUP queued (not yet taken).
@@ -118,16 +133,12 @@ class Rig {
   }
   /// The HELLO of the peer.
   Bytes PeerHello(bool echo) const {
-    Bytes b = Hex(echo ? "0111D4C3B2A144332211" : "0011D4C3B2A144332211");
-    b[0] = echo ? 0x01 : 0x00;
-    const Bytes t = {0xF4, 0x00, static_cast<std::uint8_t>(rc_.peer_max_message), static_cast<std::uint8_t>(rc_.peer_max_message >> 8),
-                     rc_.peer_frag_window, rc_.peer_caps, static_cast<std::uint8_t>(rc_.peer_names),
-                     static_cast<std::uint8_t>(rc_.peer_names >> 8)};
-    b.insert(b.end(), t.begin(), t.end());
-    return b;
+    return tpp_test::PeerHello(rc_, echo);
   }
   /// A ping through the public entry point.
-  std::int32_t Ping() { return tpp_link_ping(l(), this, &Rig::OnResult, now); }
+  std::int32_t Ping() {
+    return tpp_link_ping(l(), this, &Rig::OnResult, now);
+  }
   // An application publish through the public entry point (it needs a message layer; the channel tests link a fake one).
   /// An application publish through the public entry point (it needs a message layer).
   std::int32_t Publish(std::uint32_t channel, std::uint32_t id, const Bytes& payload, bool ack) {
@@ -144,7 +155,9 @@ class Rig {
     return tpp_link_publish(l(), &a, now);
   }
   /// A local close.
-  std::int32_t Close(std::uint32_t reason) { return tpp_link_close(l(), reason, now); }
+  std::int32_t Close(std::uint32_t reason) {
+    return tpp_link_close(l(), reason, now);
+  }
   /// Records a result.
   static void OnResult(void* u, const tpp_link_result* r) {
     static_cast<Rig*>(u)->results.push_back({r->call_id, r->status});
@@ -159,9 +172,13 @@ class Rig {
 
  private:
   /// The nonce source: always 0.
-  static std::uint32_t Nonce(void*) { return 0; }
+  static std::uint32_t Nonce(void*) {
+    return 0;
+  }
   /// Records an event.
-  static void OnEvent(void* u, const tpp_link_event* e) { static_cast<Rig*>(u)->seen.push_back({e->code, e->arg}); }
+  static void OnEvent(void* u, const tpp_link_event* e) {
+    static_cast<Rig*>(u)->seen.push_back({e->code, e->arg});
+  }
 
   /// The settings.
   RigConfig rc_;

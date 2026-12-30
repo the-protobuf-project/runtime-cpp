@@ -19,7 +19,8 @@ int32_t tpp_link_udp_connect(tpp_link_conn *conn, const char *address, const tpp
     return TPP_LINK_E_UNSUPPORTED;
 }
 
-int32_t tpp_link_udp_use(tpp_link_conn *conn, int socket, const tpp_link_udp_options *options, const tpp_link_config *config, void *memory, uint32_t memory_len) {
+int32_t tpp_link_udp_use(tpp_link_conn *conn, int socket, const tpp_link_udp_options *options, const tpp_link_config *config, void *memory,
+                         uint32_t memory_len) {
     (void)socket;
     return tpp_link_udp_connect(conn, NULL, options, config, memory, memory_len);
 }

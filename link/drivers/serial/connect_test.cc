@@ -24,7 +24,9 @@ using host_test::OpenDescriptors;
 using tpp_test::Block;
 
 /// True when fd is an open file descriptor.
-bool IsOpen(int fd) { return fcntl(fd, F_GETFD) != -1; }
+bool IsOpen(int fd) {
+  return fcntl(fd, F_GETFD) != -1;
+}
 
 /// The config of these tests: an MTU of 100 and the requirement asked for.
 tpp_link_config Cfg(std::uint32_t required = 0) {
@@ -40,7 +42,9 @@ bool IsZero(const tpp_link_conn& c) {
 }
 
 // The descriptor of an open conn.
-int Fd(tpp_link_conn& c) { return reinterpret_cast<tpp_host_pty*>(c.slot.bytes)->fd; }
+int Fd(tpp_link_conn& c) {
+  return reinterpret_cast<tpp_host_pty*>(c.slot.bytes)->fd;
+}
 
 // A pty: the master side, kept open by the driver of this test, and the path of the device that a peer opens.
 struct Line {
@@ -48,7 +52,9 @@ struct Line {
     const tpp_host_pty_config c = {0, tx, sizeof tx};
     EXPECT_EQ(tpp_host_pty_open_master(&master, &c, path, sizeof path), TPP_LINK_OK);
   }
-  ~Line() { tpp_host_pty_close(&master); }
+  ~Line() {
+    tpp_host_pty_close(&master);
+  }
   tpp_host_pty master = {};
   std::uint8_t tx[512] = {};
   char path[128] = {};
@@ -100,7 +106,8 @@ TEST(SerialConnect, WithoutASourceConnectAndUseStartFromTheHostsNonceAndAGivenOn
   for (const bool owned : {true, false}) {
     std::uint32_t seen[2] = {};
     for (std::uint32_t& n : seen) {
-      ASSERT_EQ(owned ? tpp_link_serial_connect(&conn, line.path, nullptr, &c, m.data(), m.size()) : tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()),
+      ASSERT_EQ(owned ? tpp_link_serial_connect(&conn, line.path, nullptr, &c, m.data(), m.size())
+                      : tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()),
                 TPP_LINK_OK);
       EXPECT_EQ(conn.nonce, TPP_BOARD_NONCE);
       ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);

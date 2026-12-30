@@ -12,7 +12,8 @@
 
 namespace tpp::fw::sim {
 
-inline constexpr std::size_t kStoreValues = 8;  ///< Values the simulated store can hold (as few as the smallest real one of the design); an application has TPP_HW_STORE_LIBRARY_VALUES fewer.
+/// Values the simulated store can hold (as few as the smallest real one of the design); an application has TPP_HW_STORE_LIBRARY_VALUES fewer.
+inline constexpr std::size_t kStoreValues = 8;
 
 /// Empties the store and ends every fault below; sim::reset does it too.
 void store_clear();

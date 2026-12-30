@@ -36,8 +36,7 @@ int32_t tpp_link_names_digest(const tpp_link *l, uint32_t k, uint32_t *digest) {
 }
 
 int32_t tpp_link_names_check(const tpp_link *l, uint32_t id) {
-    return (id >= (uint32_t)TPP_LINK_FIRST_ID && id - (uint32_t)TPP_LINK_FIRST_ID < (uint32_t)l->session.agreed_m) ? TPP_LINK_OK
-                                                                                                                  : TPP_LINK_E_UNKNOWN_ID;
+    return (id >= (uint32_t)TPP_LINK_FIRST_ID && id - (uint32_t)TPP_LINK_FIRST_ID < (uint32_t)l->session.agreed_m) ? TPP_LINK_OK : TPP_LINK_E_UNKNOWN_ID;
 }
 
 void tpp_link_names_pick(const tpp_link *l, uint32_t *k, uint32_t *digest) {
@@ -122,11 +121,11 @@ void tpp_link_setup_check_open(tpp_link *l) {
 
 int32_t tpp_link_setup_refused(tpp_link *l, uint32_t status) {
     tpp_link_session *s = &l->session;
-    if (tpp_link_setup_seen(l) || (status != (uint32_t)TPP_LINK_AS_TOO_LARGE && status != (uint32_t)TPP_LINK_AS_UNSUPPORTED &&
-                                                      status != (uint32_t)TPP_LINK_AS_MALFORMED)) {
+    if (tpp_link_setup_seen(l) ||
+        (status != (uint32_t)TPP_LINK_AS_TOO_LARGE && status != (uint32_t)TPP_LINK_AS_UNSUPPORTED && status != (uint32_t)TPP_LINK_AS_MALFORMED)) {
         return TPP_LINK_E_BAD_STATE;
     }
-    s->flags = (uint8_t)(s->flags | TPP_LINK_SF_SETUP_REFUSED); /* stops setup_timeout; the application decides */
+    s->flags = (uint8_t)(s->flags | TPP_LINK_SF_SETUP_REFUSED);          /* stops setup_timeout; the application decides */
     s->hello_bits = (uint8_t)(s->hello_bits | TPP_LINK_HB_PEER_REFUSED); /* the peer's SETUP is done: another one is UNSUPPORTED */
     (void)tpp_link_ev_raise(l, TPP_LINK_EV_NOT_OPEN, (int32_t)status);
     return TPP_LINK_OK;
@@ -167,7 +166,7 @@ static int16_t first_common(const uint8_t *a, uint32_t alen, const uint8_t *b, u
 int32_t tpp_link_codec_pick(tpp_link *l, const uint8_t *peer, uint32_t peer_len) {
     tpp_link_session *s = &l->session;
     s->tx_codec = first_common(l->kept.codecs, l->kept.codecs_len, peer, peer_len); /* I send with my first id that the peer has */
-    s->rx_codec = first_common(peer, peer_len, l->kept.codecs, l->kept.codecs_len);  /* the peer sends with its first id that I have */
+    s->rx_codec = first_common(peer, peer_len, l->kept.codecs, l->kept.codecs_len); /* the peer sends with its first id that I have */
     return s->tx_codec < 0 ? TPP_LINK_E_NO_CODEC : TPP_LINK_OK;
 }
 

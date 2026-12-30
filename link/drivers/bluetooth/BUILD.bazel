@@ -111,7 +111,7 @@ tpp_cc_library(
     tpp_cc_test(
         name = name + suffix,
         size = "small",
-        srcs = ["test/" + name + ".cc"],
+        srcs = ["test/" + name + ".cc"] + (["test/queue_test_rig.hpp"] if name == "queue_test" else []),
         deps = [":rig" + suffix],
     )
     for name in [

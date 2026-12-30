@@ -26,7 +26,8 @@ int32_t tpp_link_api_enter(tpp_link *l, uint64_t now_ms, uint32_t in_callback_ok
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
 #if TPP_LINK_TRACE
-    if ((l->kept.trace_flags & TPP_LINK_TRF_IN_HOOK) != 0u) { /* a trace hook runs at a point that no callback sees: nothing re-enters, not even what a callback may call (docs/tracing-hooks.md rule 2) */
+    if ((l->kept.trace_flags & TPP_LINK_TRF_IN_HOOK) !=
+        0u) { /* a trace hook runs at a point that no callback sees: nothing re-enters, not even what a callback may call (docs/tracing-hooks.md rule 2) */
         return TPP_LINK_E_BAD_STATE;
     }
 #endif
@@ -69,8 +70,8 @@ uint32_t tpp_link_cfg_frame_cap(const tpp_link_kept *k) {
 
 uint32_t tpp_link_cfg_block_size(const tpp_link_kept *k) {
     /* no overflow: the offsets are below 2^16, the pools below 2 x 255 x 65535 */
-    return tpp_link_off_bufs(k) + 2u * (uint32_t)TPP_LINK_CH0_BYTES +
-           ((uint32_t)k->rx_slots + (uint32_t)k->tx_slots) * (uint32_t)k->max_message + tpp_link_cfg_frame_cap(k);
+    return tpp_link_off_bufs(k) + 2u * (uint32_t)TPP_LINK_CH0_BYTES + ((uint32_t)k->rx_slots + (uint32_t)k->tx_slots) * (uint32_t)k->max_message +
+           tpp_link_cfg_frame_cap(k);
 }
 
 /** A zero field means its default; a field above max is an error. @param value the caller's value @param dflt the default @param max the largest value allowed @param out receives the value @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
@@ -95,9 +96,8 @@ static int32_t check_sizes(const tpp_link_config *cfg, tpp_link_kept *k) {
         take(cfg->setup_timeout_ms, (uint32_t)TPP_LINK_DEF_SETUP_MS, 0x7FFFFFFFu, &setup) != TPP_LINK_OK) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    if (cfg->max_packet < (uint32_t)TPP_LINK_MIN_PACKET || cfg->max_packet > (uint32_t)TPP_LINK_MAX_PACKET ||
-        cfg->names_count > (uint32_t)TPP_LINK_MAX_NAMES || cfg->ack_timeout_ms > 65535u || cfg->retries > 255u ||
-        cfg->reassembly_timeout_ms > 65535u || (cfg->transport_flags & ~(uint32_t)KNOWN_FLAGS) != 0u) {
+    if (cfg->max_packet < (uint32_t)TPP_LINK_MIN_PACKET || cfg->max_packet > (uint32_t)TPP_LINK_MAX_PACKET || cfg->names_count > (uint32_t)TPP_LINK_MAX_NAMES ||
+        cfg->ack_timeout_ms > 65535u || cfg->retries > 255u || cfg->reassembly_timeout_ms > 65535u || (cfg->transport_flags & ~(uint32_t)KNOWN_FLAGS) != 0u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     k->channels = (uint8_t)channels;
@@ -114,15 +114,16 @@ static int32_t check_sizes(const tpp_link_config *cfg, tpp_link_kept *k) {
     k->reassembly_timeout_ms = (uint16_t)cfg->reassembly_timeout_ms;
     /* RELIABLE is kept only together with ORDERED: the HELLO bit 0 is "reliable AND ordered" (spec.md section 3.4), and that bit of both sides decides
        progress ACKs, the window and the ack timeout (4.2, 6.5). The CRC trailer reads integrity and ordered, never reliable (4.2). */
-    k->transport_flags = (uint8_t)(((cfg->transport_flags & TPP_LINK_T_ORDERED) != 0u) ? cfg->transport_flags
-                                                                                         : (cfg->transport_flags & ~(uint32_t)TPP_LINK_T_RELIABLE));
+    k->transport_flags =
+        (uint8_t)(((cfg->transport_flags & TPP_LINK_T_ORDERED) != 0u) ? cfg->transport_flags : (cfg->transport_flags & ~(uint32_t)TPP_LINK_T_RELIABLE));
     return TPP_LINK_OK;
 }
 
 /** The fields ABI 1.1 appended, read only when the struct of the caller covers them: stream_window (0..the build's maximum), reserved2 (zero) and the item handlers. @param cfg the caller's configuration @param out receives the fields @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t check_stream(const tpp_link_config *cfg, tpp_link_kept *out) {
     if (TPP_LINK_HAS(cfg, tpp_link_config, reserved2) &&
-        (TPP_LINK_STREAM_WINDOW_MAX == 0 ? (cfg->reserved2 | cfg->stream_window) != 0u : (cfg->reserved2 != 0u || cfg->stream_window > (uint32_t)TPP_LINK_STREAM_WINDOW_MAX))) {
+        (TPP_LINK_STREAM_WINDOW_MAX == 0 ? (cfg->reserved2 | cfg->stream_window) != 0u
+                                         : (cfg->reserved2 != 0u || cfg->stream_window > (uint32_t)TPP_LINK_STREAM_WINDOW_MAX))) {
         return TPP_LINK_E_INVALID_ARGUMENT; /* above the maximum is rejected, and the maximum is 0 in a build without streaming (spec.md section 3.4) */
     }
     if (TPP_LINK_STREAMING && TPP_LINK_HAS(cfg, tpp_link_config, reserved2)) {

@@ -19,22 +19,36 @@
 #define VALUE 100u
 
 /** The number of NVS entries of a log: 16 for the history, 8 for the journal. @param log a tpp_updates_log @return the number */
-static uint32_t cells(uint32_t log) { return log == TPP_UPDATES_LOG_HISTORY ? 16u : 8u; }
+static uint32_t cells(uint32_t log) {
+    return log == TPP_UPDATES_LOG_HISTORY ? 16u : 8u;
+}
 /** The NVS id that holds sequence number q of a log: the logs are rings of cells() entries. @param log a tpp_updates_log @param q the sequence number @return the id */
-static uint16_t id_of(uint32_t log, uint32_t q) { return (uint16_t)(TPP_UPDATES_ZEPHYR_NVS_BASE + (log == TPP_UPDATES_LOG_HISTORY ? 0x20u : 0u) + q % cells(log)); }
+static uint16_t id_of(uint32_t log, uint32_t q) {
+    return (uint16_t)(TPP_UPDATES_ZEPHYR_NVS_BASE + (log == TPP_UPDATES_LOG_HISTORY ? 0x20u : 0u) + q % cells(log));
+}
 /** The sequence number at the start of a stored value (little-endian). @param v the value @return the sequence number */
-static uint32_t seq_of(const uint8_t v[VALUE]) { return (uint32_t)v[0] | (uint32_t)v[1] << 8 | (uint32_t)v[2] << 16 | (uint32_t)v[3] << 24; }
+static uint32_t seq_of(const uint8_t v[VALUE]) {
+    return (uint32_t)v[0] | (uint32_t)v[1] << 8 | (uint32_t)v[2] << 16 | (uint32_t)v[3] << 24;
+}
 
 /** Finds the newest sequence number of a log once, by reading each of its entries. @param z the adaptor @param log a tpp_updates_log @return OK, or IO */
 static int32_t scan(tpp_updates_zephyr *z, uint32_t log) {
     uint8_t v[VALUE];
     uint32_t best = 0u;
-    if (z->scanned[log]) return TPP_UPDATES_OK;
+    if (z->scanned[log]) {
+        return TPP_UPDATES_OK;
+    }
     for (uint32_t i = 0u; i < cells(log); i++) {
         const ssize_t n = nvs_read(z->fs, id_of(log, i), v, VALUE);
-        if (n == -ENOENT) continue;
-        if (n != (ssize_t)VALUE) return TPP_UPDATES_E_IO;
-        if (seq_of(v) > best) best = seq_of(v);
+        if (n == -ENOENT) {
+            continue;
+        }
+        if (n != (ssize_t)VALUE) {
+            return TPP_UPDATES_E_IO;
+        }
+        if (seq_of(v) > best) {
+            best = seq_of(v);
+        }
     }
     z->newest[log] = best, z->scanned[log] = 1u;
     return TPP_UPDATES_OK;
@@ -45,11 +59,15 @@ static int32_t t_append(void *u, uint32_t log, const uint8_t cell[96]) {
     tpp_updates_zephyr *z = (tpp_updates_zephyr *)u;
     uint8_t v[VALUE];
     uint32_t q;
-    if (log > 1u || scan(z, log) != TPP_UPDATES_OK) return TPP_UPDATES_E_IO;
+    if (log > 1u || scan(z, log) != TPP_UPDATES_OK) {
+        return TPP_UPDATES_E_IO;
+    }
     q = z->newest[log] + 1u;
     v[0] = (uint8_t)q, v[1] = (uint8_t)(q >> 8), v[2] = (uint8_t)(q >> 16), v[3] = (uint8_t)(q >> 24);
     memcpy(v + 4, cell, 96u);
-    if (nvs_write(z->fs, id_of(log, q), v, VALUE) < 0) return TPP_UPDATES_E_IO; /* 0 is also returned when the same data is already there */
+    if (nvs_write(z->fs, id_of(log, q), v, VALUE) < 0) {
+        return TPP_UPDATES_E_IO; /* 0 is also returned when the same data is already there */
+    }
     z->newest[log] = q;
     return TPP_UPDATES_OK;
 }
@@ -59,12 +77,22 @@ static int32_t t_read(void *u, uint32_t log, uint32_t index, uint8_t cell[96]) {
     tpp_updates_zephyr *z = (tpp_updates_zephyr *)u;
     uint8_t v[VALUE];
     ssize_t n;
-    if (log > 1u || scan(z, log) != TPP_UPDATES_OK) return TPP_UPDATES_E_IO;
-    if (index >= cells(log) || index >= z->newest[log]) return TPP_UPDATES_E_NOT_FOUND;
+    if (log > 1u || scan(z, log) != TPP_UPDATES_OK) {
+        return TPP_UPDATES_E_IO;
+    }
+    if (index >= cells(log) || index >= z->newest[log]) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
     n = nvs_read(z->fs, id_of(log, z->newest[log] - index), v, VALUE);
-    if (n == -ENOENT) return TPP_UPDATES_E_NOT_FOUND;
-    if (n != (ssize_t)VALUE) return TPP_UPDATES_E_IO;
-    if (seq_of(v) != z->newest[log] - index) return TPP_UPDATES_E_NOT_FOUND; /* the cell was overwritten by a newer one */
+    if (n == -ENOENT) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
+    if (n != (ssize_t)VALUE) {
+        return TPP_UPDATES_E_IO;
+    }
+    if (seq_of(v) != z->newest[log] - index) {
+        return TPP_UPDATES_E_NOT_FOUND; /* the cell was overwritten by a newer one */
+    }
     memcpy(cell, v + 4, 96u);
     return TPP_UPDATES_OK;
 }
@@ -79,8 +107,12 @@ static int32_t t_blob_w(void *u, const uint8_t *blob, uint32_t len) {
 static int32_t t_blob_r(void *u, uint8_t *out, uint32_t cap, uint32_t *len) {
     const tpp_updates_zephyr *z = (const tpp_updates_zephyr *)u;
     const ssize_t n = nvs_read(z->fs, (uint16_t)(TPP_UPDATES_ZEPHYR_NVS_BASE + 0x40u), out, cap);
-    if (n == -ENOENT) return TPP_UPDATES_E_NOT_FOUND;
-    if (n < 0) return TPP_UPDATES_E_IO;
+    if (n == -ENOENT) {
+        return TPP_UPDATES_E_NOT_FOUND;
+    }
+    if (n < 0) {
+        return TPP_UPDATES_E_IO;
+    }
     *len = (uint32_t)n < cap ? (uint32_t)n : cap; /* nvs_read gives the length of the entry, not of what it copied */
     return TPP_UPDATES_OK;
 }

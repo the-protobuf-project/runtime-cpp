@@ -23,9 +23,10 @@ extern "C" {
 
 /** What the application chooses for the memory driver. NULL options are the defaults. Write TPP_LINK_HEAD(tpp_link_memory_options) first. */
 typedef struct tpp_link_memory_options {
-    /** @{ */ uint32_t struct_size, abi_version;   /**< sizeof and TPP_LINK_ABI_VERSION, written by the caller */ /** @} */
-    uint32_t *missing;                   /**< NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
-    tpp_os_signal *wake_signal;          /**< ABI 1.3: NULL, or the application's initialised signal that gives the conn a wait and a wake (api.md section 7.2); NULL: wait stays UNSUPPORTED; a struct_size below 1.3 reads NULL */
+    /** @{ */ uint32_t struct_size, abi_version; /**< sizeof and TPP_LINK_ABI_VERSION, written by the caller */ /** @} */
+    uint32_t *missing; /**< NULL, or receives the TPP_LINK_T_* bits that were required and are missing (0 otherwise) */
+    /// ABI 1.3: NULL, or the application's initialised signal that gives the conn a wait and a wake (api.md section 7.2); NULL: wait stays UNSUPPORTED; a struct_size below 1.3 reads NULL
+    tpp_os_signal *wake_signal;
 } tpp_link_memory_options;
 
 /** The size of tpp_link_memory_options before ABI 1.3 (without wake_signal): a struct_size from here upwards is taken, and a field beyond the struct_size reads as zero. */

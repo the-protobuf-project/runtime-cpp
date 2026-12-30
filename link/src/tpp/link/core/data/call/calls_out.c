@@ -97,7 +97,8 @@ int32_t tpp_link_caller_start(tpp_link *l, const tpp_link_call_args *a, uint32_t
     tpp_link_strm_o_init(l, e);
     l->session.next_call_id = (uint16_t)(id + 1u);
     *call_id = id;
-    TPP_LINK_TR(l, TPP_LINK_TR_START, .channel = a->channel, .kind = TPP_LINK_KIND_REQUEST, .id = a->id, .call_id = id, .ackreq = 1u, .size = a->payload_len, .aux = a->deadline_ms);
+    TPP_LINK_TR(l, TPP_LINK_TR_START, .channel = a->channel, .kind = TPP_LINK_KIND_REQUEST, .id = a->id, .call_id = id, .ackreq = 1u, .size = a->payload_len,
+                .aux = a->deadline_ms);
     return TPP_LINK_OK;
 }
 

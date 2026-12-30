@@ -16,7 +16,7 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr Wire kDim{"dimmer", 10, Role::Output, Active::High, 0, false};
-constexpr Wire kInverted{"fan", 12, Role::Output, Active::Low, 1, false};  // active low, safe level high = off
+constexpr Wire kInverted{"fan", 12, Role::Output, Active::Low, 1, false};   // active low, safe level high = off
 constexpr Wire kOnSafe{"light", 13, Role::Output, Active::High, 1, false};  // safe is full on
 
 TEST(Dimmer, BootMakesThePinSafeAndThenPwmAtTheSafeValueAndStartKeepsIt) {
@@ -52,7 +52,7 @@ TEST(Dimmer, SetGivesTheValueAndRefusesMoreThanFull) {
   EXPECT_EQ(dim.set(1000), 0);
   EXPECT_EQ(sim::pwm_permille(10), 1000u);  // a steady high
   EXPECT_EQ(dim.set(1001), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(dim.status(), 0);  // the caller's fault: the part is not faulty
+  EXPECT_EQ(dim.status(), 0);     // the caller's fault: the part is not faulty
   EXPECT_EQ(dim.value(), 1000u);  // as it was
   EXPECT_EQ(sim::pwm_permille(10), 1000u);
   EXPECT_EQ(dim.set(0), 0);

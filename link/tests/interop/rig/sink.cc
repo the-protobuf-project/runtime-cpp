@@ -10,10 +10,14 @@ namespace tpp_interop {
 namespace {
 /// Parses words w[from..from+n) as unsigned numbers into v; false when one is not a number that fits 32 bits.
 bool Nums(const std::vector<std::string>& w, std::size_t from, std::size_t n, std::uint32_t* v) {
-  if (w.size() < from + n) return false;
+  if (w.size() < from + n) {
+    return false;
+  }
   for (std::size_t i = 0; i < n; ++i) {
     std::uint64_t x = 0;
-    if (!ParseU64(w[from + i], &x) || x > UINT32_MAX) return false;
+    if (!ParseU64(w[from + i], &x) || x > UINT32_MAX) {
+      return false;
+    }
     v[i] = static_cast<std::uint32_t>(x);
   }
   return true;
@@ -46,14 +50,17 @@ void Sink::OnEvent(int side, const std::vector<std::string>& w, Served* served) 
       ledger_.Fail("malformed message line from peer %c", side == 0 ? 'A' : 'B');
       return;
     }
-    (void)ledger_.OnDelivery(dir, v[0], v[2] != 0U ? tpp_soak::Kind::kAck : tpp_soak::Kind::kBe, v[1], p.data(), static_cast<std::uint32_t>(p.size()), session_[side]);
+    (void)ledger_.OnDelivery(dir, v[0], v[2] != 0U ? tpp_soak::Kind::kAck : tpp_soak::Kind::kBe, v[1], p.data(), static_cast<std::uint32_t>(p.size()),
+                             session_[side]);
   } else if (w[0] == "request") {
     if (w.size() != 6U || !Nums(w, 1, 4, v) || !FromHex(w[5], &p) || v[1] < 1U || v[1] > tpp_soak::kChannels) {
       ledger_.Fail("malformed request line from peer %c", side == 0 ? 'A' : 'B');
       return;
     }
     const std::int64_t c = ledger_.OnDelivery(dir, v[1], tpp_soak::Kind::kCall, v[2], p.data(), static_cast<std::uint32_t>(p.size()), session_[side]);
-    if (c >= 0 && served != nullptr) *served = Served{true, v[0], tpp_soak::Key(dir, v[1], false), static_cast<std::uint32_t>(c)};
+    if (c >= 0 && served != nullptr) {
+      *served = Served{true, v[0], tpp_soak::Key(dir, v[1], false), static_cast<std::uint32_t>(c)};
+    }
   } else if (w[0] == "done") {
     Result(w, false);
   } else if (w[0] == "result") {

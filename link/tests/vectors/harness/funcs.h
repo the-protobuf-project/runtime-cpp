@@ -16,14 +16,11 @@ struct FrameApi {
   /** tpp_link_crc32_update: continue a CRC, zlib style (start with 0). */
   std::int32_t (*crc32_update)(std::uint32_t crc, const std::uint8_t* data, std::uint32_t len, std::uint32_t* out);
   /** tpp_link_crc32_packet: the CRC of a packet with its 8-byte nonce prefix. */
-  std::int32_t (*crc32_packet)(std::uint32_t first, std::uint32_t second, const std::uint8_t* packet, std::uint32_t len,
-                               std::uint32_t* out);
+  std::int32_t (*crc32_packet)(std::uint32_t first, std::uint32_t second, const std::uint8_t* packet, std::uint32_t len, std::uint32_t* out);
   /** tpp_link_cobs_encode: canonical COBS without the delimiter. */
-  std::int32_t (*cobs_encode)(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out, std::uint32_t cap,
-                              std::uint32_t* out_len);
+  std::int32_t (*cobs_encode)(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out, std::uint32_t cap, std::uint32_t* out_len);
   /** tpp_link_cobs_decode: decode one frame; INVALID_ARGUMENT for a bad frame. */
-  std::int32_t (*cobs_decode)(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out, std::uint32_t cap,
-                              std::uint32_t* out_len);
+  std::int32_t (*cobs_decode)(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out, std::uint32_t cap, std::uint32_t* out_len);
 };
 
 /** Runs the single step of a function case against api. True when it passed; else *error says what differed. */

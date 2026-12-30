@@ -16,8 +16,7 @@ class Message {
   /// An empty message.
   Message() = default;
   /// Appends value and returns the message.
-  template <class T>
-  Message& operator<<(const T& value) {
+  template <class T> Message& operator<<(const T& value) {
     text_ << value;
     return *this;
   }
@@ -27,7 +26,9 @@ class Message {
     return *this;
   }
   /// The text so far.
-  std::string str() const { return text_.str(); }
+  std::string str() const {
+    return text_.str();
+  }
 
  private:
   /// The text.

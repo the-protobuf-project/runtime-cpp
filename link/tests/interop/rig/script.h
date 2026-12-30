@@ -22,7 +22,9 @@ class Script {
   /// A script over the peers of o with the stream windows of the caller and the callee; the caller is side 0 or 1.
   Script(RunOptions o, std::uint32_t window_caller, std::uint32_t window_callee, int caller);
   /// Stops the peers.
-  ~Script() { world.Stop(); }
+  ~Script() {
+    world.Stop();
+  }
   /// Starts the peers and runs until both sessions are open; false (with the failure recorded) when that did not happen.
   bool Open();
   /// Starts the peers (init and up) and does nothing else; false (with the failure recorded) when that failed.
@@ -48,7 +50,9 @@ class Script {
   /// Records what as the failure when cond is false (the first one stays).
   bool Expect(bool cond, const std::string& what);
   /// The first failure, empty when none.
-  const std::string& fail() const { return fail_; }
+  const std::string& fail() const {
+    return fail_;
+  }
   /// The side that calls, and the side that serves.
   int caller, callee;
   /// The world.

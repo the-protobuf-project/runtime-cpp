@@ -18,8 +18,8 @@ using bttest::Unit;
 constexpr Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
 const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::Raw}};
 
-int g_calls = 0;  ///< The calls of the events hook since the pump began.
-int g_at = 0;     ///< The call that the unit of the central arrives before (0: none).
+int g_calls = 0;                                                  ///< The calls of the events hook since the pump began.
+int g_at = 0;                                                     ///< The call that the unit of the central arrives before (0: none).
 std::int32_t (*g_events)(void*, tpp_link_conn_event*) = nullptr;  ///< The events hook of the binding.
 
 /// The binding's events hook: at the call the test picked, the central's unit arrives first.

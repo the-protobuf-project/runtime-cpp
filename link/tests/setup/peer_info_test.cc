@@ -63,7 +63,9 @@ TEST(PeerInfo, InHelloTheCompatibleHelloIsRecordedAndALaterOneReplacesIt) {
   Rig r;
   ASSERT_EQ(tpp_link_transport_up(r.l(), 0x11223344U, r.now), TPP_LINK_OK);
   Bytes first = r.PeerHello(false);
-  for (std::size_t i = 6; i < 10; ++i) first[i] = 0x00;  // echo 0: the peer has not seen my nonce, so this side stays in HELLO
+  for (std::size_t i = 6; i < 10; ++i) {
+    first[i] = 0x00;  // echo 0: the peer has not seen my nonce, so this side stays in HELLO
+  }
   EXPECT_EQ(r.Rx(first), TPP_LINK_OK);
   ExpectHello(r, kHello, 244, 256, 4);
   Bytes later = first;

@@ -18,7 +18,10 @@ static uint32_t filter(const tpp_link_mqtt_net *net, uint32_t i, uint8_t *out) {
     }
     id = net->device ? net->links[0]->id : (const uint8_t *)net->devices[i];
     idn = net->device ? net->links[0]->id_len : (uint32_t)strlen(net->devices[i]);
-    return tpp_link_mqtt_topic(net->prefix, net->prefix_len, id, idn, net->device ? TPP_LINK_MQTT_TO_DEVICE : TPP_LINK_MQTT_FROM_DEVICE, out, TPP_LINK_MQTT_TOPIC_MAX, &n) == TPP_LINK_OK ? n : 0u;
+    return tpp_link_mqtt_topic(net->prefix, net->prefix_len, id, idn, net->device ? TPP_LINK_MQTT_TO_DEVICE : TPP_LINK_MQTT_FROM_DEVICE, out,
+                               TPP_LINK_MQTT_TOPIC_MAX, &n) == TPP_LINK_OK
+               ? n
+               : 0u;
 }
 
 int32_t tpp_link_mqtt_subscribe_all(tpp_link_mqtt_net *net) {
@@ -28,10 +31,13 @@ int32_t tpp_link_mqtt_subscribe_all(tpp_link_mqtt_net *net) {
     while (net->subs_sent < total) {
         const uint32_t n = filter(net, net->subs_sent, f);
         const int32_t rc = p->subscribe(p->user, f, n);
-        if (rc == TPP_LINK_E_WOULD_BLOCK) return TPP_LINK_OK;
-        if (rc != TPP_LINK_OK) return rc;
+        if (rc == TPP_LINK_E_WOULD_BLOCK) {
+            return TPP_LINK_OK;
+        }
+        if (rc != TPP_LINK_OK) {
+            return rc;
+        }
         net->subs_sent++;
     }
     return TPP_LINK_OK;
 }
-

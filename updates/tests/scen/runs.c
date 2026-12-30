@@ -5,7 +5,6 @@
 
 #include <string.h>
 
-
 #define D TPP_UPDATES_STATE_DOWNLOADING
 const run_def kRuns[] = {
     {"plain update of 16 KiB", 16384u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u},
@@ -26,11 +25,15 @@ const run_def kRuns[] = {
 const uint32_t kRunCount = (uint32_t)(sizeof kRuns / sizeof kRuns[0]);
 
 /** Bytes of the image of run r: its size, or the erase unit when that is 0. */
-uint32_t run_size(const run_def *r, uint32_t erase) { return r->size != 0u ? r->size : erase; }
+uint32_t run_size(const run_def *r, uint32_t erase) {
+    return r->size != 0u ? r->size : erase;
+}
 
 /** Sets up s for run r without starting the core; 0, or -1. */
 int run_configure(scen *s, const run_def *r, uint32_t profile, uint32_t erase) {
-    if (scen_setup(s, profile, erase, run_size(r, erase)) != 0) return -1;
+    if (scen_setup(s, profile, erase, run_size(r, erase)) != 0) {
+        return -1;
+    }
     s->drop_every = r->drop_every, s->cancel_at = r->cancel_at, s->corrupt = r->corrupt, s->no_confirm = r->no_confirm, s->reset_in_trial = r->reset_in_trial;
     s->d.h.health = r->health;
     s->d.boot.fail_mark_after = r->mark_fail;
@@ -39,7 +42,9 @@ int run_configure(scen *s, const run_def *r, uint32_t profile, uint32_t erase) {
 }
 
 /** Sets up s for run r and starts the core for the first time; 0, or -1. */
-int run_setup(scen *s, const run_def *r, uint32_t profile, uint32_t erase) { return run_configure(s, r, profile, erase) != 0 ? -1 : scen_restart(s, TPP_UPDATES_RESET_POWER_ON, 1); }
+int run_setup(scen *s, const run_def *r, uint32_t profile, uint32_t erase) {
+    return run_configure(s, r, profile, erase) != 0 ? -1 : scen_restart(s, TPP_UPDATES_RESET_POWER_ON, 1);
+}
 
 /** Checks how run r ended: the state, the reason, the image that runs and the bytes of the slot; cut is 1 when a cut may explain another end. */
 void run_check_end(scen *s, const run_def *r, int cut) {
@@ -53,9 +58,16 @@ void run_check_end(scen *s, const run_def *r, int cut) {
     } else {
         SCEN_CHECK(!scen_running_new(s));
         SCEN_CHECK(st.state != TPP_UPDATES_STATE_CONFIRMED);
-        if (r->end == END_FAILED) SCEN_CHECK(st.state == TPP_UPDATES_STATE_FAILED || (cut && r->mark_fail && st.state == TPP_UPDATES_STATE_ROLLED_BACK)); /* a cut before the mark: NOT_SWITCHED */
-        if (r->end == END_ROLLED_BACK) SCEN_CHECK(st.state == TPP_UPDATES_STATE_ROLLED_BACK || (cut && st.state == TPP_UPDATES_STATE_FAILED));
-        if (!cut && r->want != 0u) SCEN_CHECK(st.reason == r->want);
+        if (r->end == END_FAILED) {
+            SCEN_CHECK(st.state == TPP_UPDATES_STATE_FAILED ||
+                       (cut && r->mark_fail && st.state == TPP_UPDATES_STATE_ROLLED_BACK)); /* a cut before the mark: NOT_SWITCHED */
+        }
+        if (r->end == END_ROLLED_BACK) {
+            SCEN_CHECK(st.state == TPP_UPDATES_STATE_ROLLED_BACK || (cut && st.state == TPP_UPDATES_STATE_FAILED));
+        }
+        if (!cut && r->want != 0u) {
+            SCEN_CHECK(st.reason == r->want);
+        }
         SCEN_CHECK(st.security_floor == 0u);
     }
 }

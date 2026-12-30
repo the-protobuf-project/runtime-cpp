@@ -24,7 +24,9 @@ using host_test::OpenDescriptors;
 using tpp_test::Block;
 
 /// True when fd is an open file descriptor.
-bool IsOpen(int fd) { return fcntl(fd, F_GETFD) != -1; }
+bool IsOpen(int fd) {
+  return fcntl(fd, F_GETFD) != -1;
+}
 
 /// The config of these tests: an MTU of 244 and the requirement asked for.
 tpp_link_config Cfg(std::uint32_t required = 0) {
@@ -40,7 +42,9 @@ bool IsZero(const tpp_link_conn& c) {
 }
 
 // The socket of an open conn.
-int Fd(tpp_link_conn& c) { return reinterpret_cast<tpp_host_udp*>(c.slot.bytes)->fd; }
+int Fd(tpp_link_conn& c) {
+  return reinterpret_cast<tpp_host_udp*>(c.slot.bytes)->fd;
+}
 
 // A peer: a socket on an ephemeral port, and the address text that reaches it.
 struct Peer {
@@ -48,7 +52,9 @@ struct Peer {
     EXPECT_EQ(tpp_host_udp_open(&u, nullptr, 0, 0), TPP_LINK_OK);
     std::snprintf(address, sizeof address, "127.0.0.1:%u", static_cast<unsigned>(tpp_host_udp_port(&u)));
   }
-  ~Peer() { tpp_host_udp_close(&u); }
+  ~Peer() {
+    tpp_host_udp_close(&u);
+  }
   tpp_host_udp u = {};
   char address[32] = {};
 };
@@ -157,7 +163,9 @@ TEST(UdpConnect, UseRefusesWhatIsNotAConnectedNonBlockingDatagramSocket) {
     EXPECT_EQ(tpp_link_udp_use(&conn, fd, nullptr, &c, m.data(), m.size()), TPP_LINK_E_INVALID_ARGUMENT) << fd;
     EXPECT_TRUE(IsZero(conn));
   }
-  for (const int fd : {blocking, stream, unconnected}) EXPECT_TRUE(IsOpen(fd));  // none was closed
+  for (const int fd : {blocking, stream, unconnected}) {
+    EXPECT_TRUE(IsOpen(fd));  // none was closed
+  }
   close(blocking);
   close(stream);
   close(unconnected);

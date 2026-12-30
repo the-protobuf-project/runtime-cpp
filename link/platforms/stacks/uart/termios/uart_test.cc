@@ -41,7 +41,9 @@ std::vector<std::uint8_t> ReadN(tpp_uart& u, std::size_t n) {
     std::uint32_t len = 0;
     EXPECT_EQ(tpp_uart_read(&u, buf, sizeof buf, &len), TPP_LINK_OK);
     got.insert(got.end(), buf, buf + len);
-    if (len == 0) usleep(1000);
+    if (len == 0) {
+      usleep(1000);
+    }
   }
   return got;
 }
@@ -117,7 +119,9 @@ TEST(Termios, AdoptUsesADescriptorAndLeavesItOpenAtClose) {
   ASSERT_EQ(pipe(pipefd), 0);
   fcntl(pipefd[0], F_SETFL, fcntl(pipefd[0], F_GETFL, 0) | O_NONBLOCK);
   const int blocking = open("/dev/ptmx", O_RDWR | O_NOCTTY);
-  for (const int bad : {-1, 999, pipefd[0], blocking}) EXPECT_EQ(tpp_uart_adopt(&a, bad), TPP_LINK_E_INVALID_ARGUMENT) << bad;
+  for (const int bad : {-1, 999, pipefd[0], blocking}) {
+    EXPECT_EQ(tpp_uart_adopt(&a, bad), TPP_LINK_E_INVALID_ARGUMENT) << bad;
+  }
   EXPECT_EQ(tpp_uart_adopt(nullptr, fd), TPP_LINK_E_INVALID_ARGUMENT);
   close(pipefd[0]);
   close(pipefd[1]);

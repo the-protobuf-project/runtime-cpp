@@ -114,7 +114,10 @@ bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, 
       }
       if (eq != std::string::npos && spec->op == Op::kCall && tok.compare(0, eq, "call") == 0) {
         out->args.push_back({"call", tok.substr(eq + 1)});
-        if (!CheckValue(Ty::kDec32, tok.substr(eq + 1))) { *error = "call=N: expected a decimal number"; return false; }
+        if (!CheckValue(Ty::kDec32, tok.substr(eq + 1))) {
+          *error = "call=N: expected a decimal number";
+          return false;
+        }
       } else if (out->result.empty()) {
         out->result = tok;
       } else {
@@ -126,7 +129,10 @@ bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, 
         *error = "unexpected token '" + tok + "'";
         return false;
       }
-      if (!CheckValue(spec->pos, tok)) { *error = "expected " + std::string(TyText(spec->pos)) + ", got '" + tok + "'"; return false; }
+      if (!CheckValue(spec->pos, tok)) {
+        *error = "expected " + std::string(TyText(spec->pos)) + ", got '" + tok + "'";
+        return false;
+      }
       out->pos = tok;
       pos_seen = true;
     } else {
@@ -142,15 +148,16 @@ bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, 
         }
       }
       if (ty == Ty::kNone || out->Find(key) != nullptr || !CheckValue(ty, val)) {
-        *error = (ty == Ty::kNone ? "unknown key '" : out->Find(key) != nullptr ? "repeated key '" : "bad value for '") + key +
-                 "'" + (ty == Ty::kNone || out->Find(key) != nullptr ? "" : ", expected " + std::string(TyText(ty)));
+        *error = (ty == Ty::kNone             ? "unknown key '"
+                  : out->Find(key) != nullptr ? "repeated key '"
+                                              : "bad value for '") +
+                 key + "'" + (ty == Ty::kNone || out->Find(key) != nullptr ? "" : ", expected " + std::string(TyText(ty)));
         return false;
       }
       out->args.push_back({key, val});
     }
   }
-  if ((spec->pos != Ty::kNone && !pos_seen) || (spec->arrow != Ty::kNone && !(arrow && !out->result.empty())) ||
-      (spec->arrow == Ty::kNone && arrow)) {
+  if ((spec->pos != Ty::kNone && !pos_seen) || (spec->arrow != Ty::kNone && !(arrow && !out->result.empty())) || (spec->arrow == Ty::kNone && arrow)) {
     *error = "missing or unexpected '->' or positional value in '" + text + "'";
     return false;
   }

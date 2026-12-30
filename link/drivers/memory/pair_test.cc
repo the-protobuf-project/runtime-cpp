@@ -46,7 +46,9 @@ struct Fixture {
 TEST(Pair, UnitsArriveInOrderAndWhole) {
   const Fixture f(8, 64, kDatagram);
   const std::size_t lens[] = {1, 20, 64, 5, 33};
-  for (std::uint32_t i = 0; i < 5; i++) EXPECT_EQ(f.Send(f.a, MakeUnit(i, lens[i] < 4 ? 4 : lens[i])), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 5; i++) {
+    EXPECT_EQ(f.Send(f.a, MakeUnit(i, lens[i] < 4 ? 4 : lens[i])), TPP_LINK_OK);
+  }
   Guarded g(64);
   for (std::uint32_t i = 0; i < 5; i++) {
     std::uint32_t len = 99;
@@ -73,7 +75,9 @@ TEST(Pair, DirectionsAreIndependent) {
 
 TEST(Pair, FullQueueSaysWouldBlockAndFreesOnReceive) {
   const Fixture f(3, 40, kDatagram);
-  for (std::uint32_t i = 0; i < 3; i++) EXPECT_EQ(f.Send(f.a, MakeUnit(i, 10)), TPP_LINK_OK);
+  for (std::uint32_t i = 0; i < 3; i++) {
+    EXPECT_EQ(f.Send(f.a, MakeUnit(i, 10)), TPP_LINK_OK);
+  }
   EXPECT_EQ(tpp_host_pair_queued(&f.pair, 1), 3U);
   EXPECT_EQ(f.Send(f.a, MakeUnit(3, 10)), TPP_LINK_E_WOULD_BLOCK);
   EXPECT_EQ(f.Send(f.b, MakeUnit(9, 10)), TPP_LINK_OK);  // the other direction has its own room
@@ -142,7 +146,9 @@ TEST(Pair, StreamModeJoinsAndSplitsChunks) {
     std::uint32_t len = 0;
     ASSERT_EQ(f.Recv(f.b, g, len), TPP_LINK_OK);
     ASSERT_LE(len, 7U);
-    if (len == 0) break;
+    if (len == 0) {
+      break;
+    }
     Bytes chunk = g.Copy(len);
     got.insert(got.end(), chunk.begin(), chunk.end());
   }

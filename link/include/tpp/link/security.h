@@ -45,8 +45,8 @@ extern "C" {
  * The functions are called from inside the entry points of the link, one at a time, and must not call back into the link.
  */
 typedef struct tpp_link_crypto {
-    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */ /** @} */
-    void *user;                         /**< passed to every function */
+    /** @{ */ uint32_t struct_size, abi_version; /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */ /** @} */
+    void *user;                                                                                                /**< passed to every function */
     /** A fresh X25519 key pair (RFC 7748): priv from the platform's cryptographic random generator, pub = X25519(priv, 9). Asked for once per handshake (spec.md section 10.4). */
     int32_t (*keypair)(void *user, uint8_t priv[32], uint8_t pub[32]);
     /** out = X25519(priv, pub) (RFC 7748). May return E_REJECTED for a value it refuses; may return the all-zero value, which Link rejects itself. */
@@ -54,14 +54,13 @@ typedef struct tpp_link_crypto {
     /** out = SHA-256(a || b); either part may be empty (NULL with length 0). out may be the buffer of a or of b: the input is read in full before out is written (MixHash writes h over itself). */
     int32_t (*hash)(void *user, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len, uint8_t out[32]);
     /** out = HMAC-SHA-256(key, a || b) (RFC 2104); key_len is any length; either part may be empty. out may be the buffer of key, of a or of b: the key and both parts are read in full before out is written (the HKDF of Link keeps its temporary key in the buffer of its last output). */
-    int32_t (*hmac)(void *user, const uint8_t *key, uint32_t key_len, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len,
-                    uint8_t out[32]);
+    int32_t (*hmac)(void *user, const uint8_t *key, uint32_t key_len, const uint8_t *a, uint32_t a_len, const uint8_t *b, uint32_t b_len, uint8_t out[32]);
     /** ChaCha20-Poly1305 encrypt (RFC 8439): out holds len + 16 bytes (ciphertext, then the tag). in and out may be the same buffer. */
-    int32_t (*seal)(void *user, const uint8_t key[32], const uint8_t nonce[12], const uint8_t *ad, uint32_t ad_len, const uint8_t *in,
-                    uint32_t len, uint8_t *out);
+    int32_t (*seal)(void *user, const uint8_t key[32], const uint8_t nonce[12], const uint8_t *ad, uint32_t ad_len, const uint8_t *in, uint32_t len,
+                    uint8_t *out);
     /** ChaCha20-Poly1305 decrypt: in holds len + 16 bytes (ciphertext, then the tag), out receives len bytes; E_AUTH when the tag fails (then the content of out is unspecified and Link ignores it). in and out may be the same buffer. */
-    int32_t (*open)(void *user, const uint8_t key[32], const uint8_t nonce[12], const uint8_t *ad, uint32_t ad_len, const uint8_t *in,
-                    uint32_t len, uint8_t *out);
+    int32_t (*open)(void *user, const uint8_t key[32], const uint8_t nonce[12], const uint8_t *ad, uint32_t ad_len, const uint8_t *in, uint32_t len,
+                    uint8_t *out);
     /** Constant-time comparison of len bytes: 1 when equal, 0 when not (a negative value is a failure of the library). */
     int32_t (*equal)(void *user, const uint8_t *a, const uint8_t *b, uint32_t len);
     /** Overwrites len bytes with zeros in a way the compiler cannot drop. */
@@ -70,14 +69,15 @@ typedef struct tpp_link_crypto {
 
 /** What a required side needs besides the crypto interface (spec.md section 10.4): the pre-shared keys by key_id and the key_id of its own handshakes. */
 typedef struct tpp_link_security {
-    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */ /** @} */
-    const tpp_link_crypto *crypto;      /**< the crypto interface; it must outlive the link; the struct is not copied */
-    void *user;                         /**< passed to key_for */
+    /** @{ */ uint32_t struct_size, abi_version; /**< the caller's sizeof and TPP_LINK_SECURITY_ABI_VERSION */ /** @} */
+    const tpp_link_crypto *crypto; /**< the crypto interface; it must outlive the link; the struct is not copied */
+    void *user;                    /**< passed to key_for */
     /** Writes the 32-byte pre-shared key of key_id (0..255) to key and returns TPP_LINK_OK, or returns TPP_LINK_E_NOT_FOUND when there is none. Link never stores or logs the key. */
     int32_t (*key_for)(void *user, uint32_t key_id, uint8_t key[32]);
-    uint8_t *scratch;                   /**< a buffer of the application that a SEALED packet is decrypted into; it must outlive the link (docs/security.md section 4) */
-    uint32_t scratch_len;               /**< bytes at scratch: at least max_packet - 21 of the link's configuration (0 when max_packet is 21 or less) */
-    uint32_t key_id;                    /**< the key_id of this side's own SECURE message when it is the initiator, 0..255 (spec.md section 10.3) */
+    /// a buffer of the application that a SEALED packet is decrypted into; it must outlive the link (docs/security.md section 4)
+    uint8_t *scratch;
+    uint32_t scratch_len; /**< bytes at scratch: at least max_packet - 21 of the link's configuration (0 when max_packet is 21 or less) */
+    uint32_t key_id;      /**< the key_id of this side's own SECURE message when it is the initiator, 0..255 (spec.md section 10.3) */
 } tpp_link_security;
 
 /** Event (spec.md section 8.6): a handshake was refused; arg = the final ACK status (UNSUPPORTED 4, UNKNOWN_ID 3, MALFORMED 7, AUTH 8, TOO_LARGE 2). Once per session. */
@@ -91,9 +91,9 @@ typedef struct tpp_link_security {
 
 /** The four counters that a build with security adds to those of spec.md section 3.6, in the order of section 13. */
 typedef struct tpp_link_security_counters {
-    /** @{ */ uint32_t struct_size, abi_version;  /**< the caller's sizeof on input, the bytes filled on output */ /** @} */
-    /** @{ */ uint32_t plain, no_keys, replay, auth;  /**< PLAIN, NO_KEYS, REPLAY and AUTH (spec.md section 3.6) */ /** @} */
-    /** @{ */ uint32_t reserved, reserved2;       /**< zero; keep the count of uint32_t members even */ /** @} */
+    /** @{ */ uint32_t struct_size, abi_version; /**< the caller's sizeof on input, the bytes filled on output */  /** @} */
+    /** @{ */ uint32_t plain, no_keys, replay, auth; /**< PLAIN, NO_KEYS, REPLAY and AUTH (spec.md section 3.6) */ /** @} */
+    /** @{ */ uint32_t reserved, reserved2; /**< zero; keep the count of uint32_t members even */                  /** @} */
 } tpp_link_security_counters;
 
 /**

@@ -25,7 +25,9 @@ class LimitsTest : public testing::Test {
     device_.emplace(made_device.value());
     app_ = made_app.value();
     ASSERT_TRUE(device_->Start());
-    for (int i = 0; i < 200 && app_->state() != State::Open; ++i) Round();
+    for (int i = 0; i < 200 && app_->state() != State::Open; ++i) {
+      Round();
+    }
     ASSERT_EQ(app_->state(), State::Open);
   }
 
@@ -39,10 +41,13 @@ class LimitsTest : public testing::Test {
   // Asks SetInterval(ms) and waits for the end of the call.
   void Ask(std::uint32_t ms) {
     ended_ = false;
-    auto started = app_->call(kSetInterval, Interval{ms}, 1000, [this](const Outcome<Interval>& o) { ended_ = true, status_ = o.status, answered_ = o.value.ms; }, now_);
+    auto started =
+        app_->call(kSetInterval, Interval{ms}, 1000, [this](const Outcome<Interval>& o) { ended_ = true, status_ = o.status, answered_ = o.value.ms; }, now_);
     ASSERT_TRUE(started);
     call_ = std::move(started.value());
-    for (int i = 0; i < 200 && !ended_; ++i) Round();
+    for (int i = 0; i < 200 && !ended_; ++i) {
+      Round();
+    }
     ASSERT_TRUE(ended_) << ms << " ms";
   }
 

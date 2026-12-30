@@ -22,16 +22,18 @@ void Start(Hst& h, bool wildcard, std::uint32_t suback) {
   c.wildcard = wildcard ? 1u : 0u;
   h.port.ConnackRaw(c);
   a->Event(&e);
-  if (wildcard) h.port.Event(TPP_MQTT_EV_SUBACK, suback);
+  if (wildcard) {
+    h.port.Event(TPP_MQTT_EV_SUBACK, suback);
+  }
   a->Event(&e);
 }
 
 TEST(MqttCodes, AWildcardTheConnackDoesNotAllowSendsNoSubscribeAndIsTold0xA2) {
   Hst h;
   Start(h, false, 0);
-  EXPECT_TRUE(h.port.filters.empty());  // no SUBSCRIBE, not for the wildcard and not for anything else
+  EXPECT_TRUE(h.port.filters.empty());                             // no SUBSCRIBE, not for the wildcard and not for anything else
   EXPECT_EQ(h.port.disconnects, (std::vector<std::uint32_t>{0}));  // the DISCONNECT is 0x00
-  EXPECT_EQ(h.net.stats.stopped, 0xA2u);  // the application is told 0xA2
+  EXPECT_EQ(h.net.stats.stopped, 0xA2u);                           // the application is told 0xA2
   EXPECT_FALSE(h.port.open);
   h.port.now += 100000;
   tpp_link_conn_event e;
@@ -45,7 +47,7 @@ TEST(MqttCodes, ARefusalOfTheWildcardIsTheCodeOfTheSuback) {
     Start(h, true, code);
     ASSERT_EQ(h.port.filters.size(), 1u) << code;
     EXPECT_EQ(h.port.disconnects, (std::vector<std::uint32_t>{0})) << code;  // DISCONNECT 0x00 whatever the code
-    EXPECT_EQ(h.net.stats.stopped, code) << code;  // told the SUBACK's own code
+    EXPECT_EQ(h.net.stats.stopped, code) << code;                            // told the SUBACK's own code
     EXPECT_EQ(h.net.stats.last_suback, code) << code;
   }
 }

@@ -9,16 +9,16 @@
 
 /** What a run holds besides the record: the configuration, the host and the counters of the loop. */
 typedef struct run_ctx {
-    tpp_updates_host *h;            /**< the host */
-    const tpp_updates_run *cfg;     /**< what was asked */
-    tpp_updates_attempt *rec;       /**< the record of the attempt */
-    uint64_t t0;                    /**< the clock at the start of the run */
-    uint32_t chunk;                 /**< the chunk size in use */
-    uint32_t stalled;               /**< segments in a row that sent a chunk and gained no byte */
-    uint32_t high_sent;             /**< the highest offset that a chunk reached */
+    tpp_updates_host *h;        /**< the host */
+    const tpp_updates_run *cfg; /**< what was asked */
+    tpp_updates_attempt *rec;   /**< the record of the attempt */
+    uint64_t t0;                /**< the clock at the start of the run */
+    uint32_t chunk;             /**< the chunk size in use */
+    uint32_t stalled;           /**< segments in a row that sent a chunk and gained no byte */
+    uint32_t high_sent;         /**< the highest offset that a chunk reached */
     /** @{ */ uint32_t seg_start, seg_sent; /**< the device's offset when the segment began, and the chunks that it sent */ /** @} */
-    uint32_t calls0;                /**< the calls of the host when the run began */
-    uint32_t fails;                 /**< reads of the status in a row that failed */
+    uint32_t calls0; /**< the calls of the host when the run began */
+    uint32_t fails;  /**< reads of the status in a row that failed */
 } run_ctx;
 
 /** The time of the record: the wall clock of the application, or the clock of the io. @param c the run @return the time in milliseconds */

@@ -26,7 +26,9 @@ static int32_t use(tpp_link *link) {
 }
 
 /* The services one after the other, as the Kotlin host does: the second begins when the first is over. */
-static int script(uint64_t now) { return a_thermo_host_step(&g_a, now) && b_thermo_host_step(&g_b, now); }
+static int script(uint64_t now) {
+    return a_thermo_host_step(&g_a, now) && b_thermo_host_step(&g_b, now);
+}
 
 /// The host of the case with two services in two packages; its exit code is that of host_run.
 int main(int argc, char **argv) {

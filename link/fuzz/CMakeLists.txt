@@ -4,11 +4,11 @@
 # see BUILD.bazel). Added from link/tests/CMakeLists.txt when TPP_BUILD_TESTS is on: add_subdirectory(fuzz).
 add_library(fuzz_checks STATIC
   stream/cobs_check.cc common/fuzz_util.cc packet/packet_build_check.cc packet/packet_head_check.cc packet/packet_parse_check.cc stream/stream_check.cc
-  reassembly/reassembly_seeds.cc reassembly/reassembly_wire.cc)
+  reassembly/reassembly_packets.cc reassembly/reassembly_seeds.cc reassembly/reassembly_wire.cc)
 add_library(fuzz_inputs STATIC common/examples.cc common/inputs.cc)
 # The reassembly checks use the public API of the core only (tpp/link.h).
 add_library(fuzz_reassembly STATIC
-  reassembly/reassembly_check.cc reassembly/reassembly_drain.cc reassembly/reassembly_link.cc reassembly/reassembly_model.cc reassembly/reassembly_script.cc reassembly/reassembly_steps.cc)
+  reassembly/reassembly_check.cc reassembly/reassembly_drain.cc reassembly/reassembly_input.cc reassembly/reassembly_link.cc reassembly/reassembly_model.cc reassembly/reassembly_script.cc reassembly/reassembly_steps.cc)
 foreach(lib fuzz_checks fuzz_inputs fuzz_reassembly)
   target_include_directories(${lib} PUBLIC "${TPP_REPO_ROOT}")
   target_compile_options(${lib} PRIVATE -fno-exceptions -fno-rtti)

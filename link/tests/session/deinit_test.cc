@@ -31,11 +31,17 @@ class Block {
   /// Makes bytes bytes of zeroed, aligned memory.
   explicit Block(std::uint32_t bytes) : words_((bytes + 7U) / 8U + 1U, 0U), bytes_(bytes) {}
   /// The memory.
-  void* data() { return words_.data(); }
+  void* data() {
+    return words_.data();
+  }
   /// Its size in bytes.
-  std::uint32_t size() const { return bytes_; }
+  std::uint32_t size() const {
+    return bytes_;
+  }
   /// The memory as bytes.
-  std::uint8_t* bytes() { return reinterpret_cast<std::uint8_t*>(words_.data()); }
+  std::uint8_t* bytes() {
+    return reinterpret_cast<std::uint8_t*>(words_.data());
+  }
 
  private:
   /// The memory.

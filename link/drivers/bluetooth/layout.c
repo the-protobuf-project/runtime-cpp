@@ -8,14 +8,14 @@
 
 #include "tpp/link/codes.h"
 
-#define AD_FLAGS 0x01u              /**< the AD type "Flags" */
-#define AD_UUID128_COMPLETE 0x07u   /**< the AD type "Complete List of 128-bit Service Class UUIDs" */
-#define AD_NAME_COMPLETE 0x09u      /**< the AD type "Complete Local Name" */
-#define FLAGS_LE_GENERAL 0x06u      /**< LE General Discoverable Mode (bit 1) and BR/EDR Not Supported (bit 2) */
-#define ATT_HEADER 3u               /**< the opcode and the handle of a notification, or of a write command */
-#define MTU_DEFAULT 23u             /**< the ATT MTU of a connection before the two sides agree on one */
-#define MTU_LARGEST 517u            /**< 514 + 3: the largest unit of port.h */
-#define UNIT_MIN 20u                /**< the smallest unit: the default ATT MTU less the header */
+#define AD_FLAGS 0x01u            /**< the AD type "Flags" */
+#define AD_UUID128_COMPLETE 0x07u /**< the AD type "Complete List of 128-bit Service Class UUIDs" */
+#define AD_NAME_COMPLETE 0x09u    /**< the AD type "Complete Local Name" */
+#define FLAGS_LE_GENERAL 0x06u    /**< LE General Discoverable Mode (bit 1) and BR/EDR Not Supported (bit 2) */
+#define ATT_HEADER 3u             /**< the opcode and the handle of a notification, or of a write command */
+#define MTU_DEFAULT 23u           /**< the ATT MTU of a connection before the two sides agree on one */
+#define MTU_LARGEST 517u          /**< 514 + 3: the largest unit of port.h */
+#define UNIT_MIN 20u              /**< the smallest unit: the default ATT MTU less the header */
 
 const uint8_t tpp_bt_uuid_service[TPP_BT_UUID_BYTES] = {TPP_BT_UUID_SERVICE_LE};
 const uint8_t tpp_bt_uuid_to_device[TPP_BT_UUID_BYTES] = {TPP_BT_UUID_TO_DEVICE_LE};
@@ -26,7 +26,7 @@ const uint8_t tpp_bt_uuid_from_device_be[TPP_BT_UUID_BYTES] = {0x49, 0x16, 0x70,
 
 uint32_t tpp_bt_adv_data(uint8_t out[TPP_BT_ADV_MAX]) {
     uint32_t n = 0u;
-    out[n++] = 2u;                      /* length: the type and one byte */
+    out[n++] = 2u; /* length: the type and one byte */
     out[n++] = AD_FLAGS;
     out[n++] = FLAGS_LE_GENERAL;
     out[n++] = 1u + TPP_BT_UUID_BYTES;
@@ -39,7 +39,7 @@ uint32_t tpp_bt_scan_response(const char *name, uint32_t len, uint8_t out[TPP_BT
     if (name == NULL || len == 0u || len > TPP_BT_NAME_MAX) {
         return 0u;
     }
-    out[0] = (uint8_t)(len + 1u);       /* the type and the name */
+    out[0] = (uint8_t)(len + 1u); /* the type and the name */
     out[1] = AD_NAME_COMPLETE;
     memcpy(out + 2, name, len);
     return len + 2u;

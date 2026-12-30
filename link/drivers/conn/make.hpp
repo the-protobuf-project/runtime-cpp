@@ -21,19 +21,29 @@ namespace tpp::link::detail {
 template <Limits L>
 Result<Connection> Adopt(Storage<L>& storage, const Config& config, std::uint32_t (*fallback)(), std::uint32_t required, std::uint32_t* missing) {
   const tpp_link_transport_ops& ops = storage.conn().ops;
-  if (missing != nullptr) *missing = 0;
+  if (missing != nullptr) {
+    *missing = 0;
+  }
   std::uint32_t lacking = required & (TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE) & ~ops.flags;
-  if ((ops.flags & TPP_LINK_T_BOUNDARIES) == 0 && !L.stream) lacking |= TPP_LINK_T_BOUNDARIES;  // no frame buffer was reserved
+  if ((ops.flags & TPP_LINK_T_BOUNDARIES) == 0 && !L.stream) {
+    lacking |= TPP_LINK_T_BOUNDARIES;  // no frame buffer was reserved
+  }
   if (lacking != 0) {
-    if (missing != nullptr) *missing = lacking;
+    if (missing != nullptr) {
+      *missing = lacking;
+    }
     storage.release();
     return Status::Unsupported;
   }
   OpsTransport t(ops);
   Facts facts = t.facts();
-  if (facts.mtu > L.mtu) facts.mtu = L.mtu;
+  if (facts.mtu > L.mtu) {
+    facts.mtu = L.mtu;
+  }
   Config given = config;  // the factory's own copy: the driver's default fills a missing source
-  if (given.nonce == nullptr) given.nonce = fallback;
+  if (given.nonce == nullptr) {
+    given.nonce = fallback;
+  }
   Status why = Status::Ok;
   if (storage.build(given, facts, why) == nullptr) {
     storage.release();
@@ -42,17 +52,22 @@ Result<Connection> Adopt(Storage<L>& storage, const Config& config, std::uint32_
   return Connection(&storage);
 }
 
-
 /**
  * A factory: refuses a storage that is in use (BadState), lets attach(conn) bind the transport of the driver (it returns a TPP_LINK_* code and leaves the conn as
  * it was when it fails), then does Adopt with fallback. *missing (when not null) is zero unless Unsupported names the bits.
  @param storage the caller memory the object is built in @param config the configuration @param fallback the driver's nonce source @param require the TPP_LINK_T_* facts the link needs @param missing receives the facts that are missing, or null @param attach binds the transport of the driver in the conn @return the connection, or the error as above */
 template <Limits L, class Attach>
 Result<Connection> Make(Storage<L>& storage, const Config& config, std::uint32_t (*fallback)(), std::uint32_t require, std::uint32_t* missing, Attach attach) {
-  if (missing != nullptr) *missing = 0;
-  if (storage.in_use()) return Status::BadState;
+  if (missing != nullptr) {
+    *missing = 0;
+  }
+  if (storage.in_use()) {
+    return Status::BadState;
+  }
   const std::int32_t rc = attach(storage.bare());
-  if (rc != TPP_LINK_OK) return Status::from_c(rc);
+  if (rc != TPP_LINK_OK) {
+    return Status::from_c(rc);
+  }
   return Adopt(storage, config, fallback, require, missing);
 }
 

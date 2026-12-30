@@ -25,32 +25,32 @@ extern "C" {
 
 /** What the hooks of the fake device say and what they were asked. */
 typedef struct fake_hooks {
-    uint32_t gate;                          /**< the answer of precheck (a tpp_updates_gate) */
-    uint32_t retry_after_s;                 /**< the retry_after_s that it sets */
-    uint32_t health;                        /**< the answer of health (a tpp_updates_health) */
-    uint32_t awake;                         /**< keep_awake is on now */
-    uint32_t awake_on, before_reboot;       /**< calls of keep_awake(1); calls of before_reboot */
-    uint32_t prechecks, healths;            /**< calls of precheck and of health */
-    uint32_t n_records;                     /**< records seen by on_record (the first FAKE_MAX_RECORDS are kept) */
-    uint8_t record[FAKE_MAX_RECORDS][96];   /**< those records */
+    uint32_t gate;                        /**< the answer of precheck (a tpp_updates_gate) */
+    uint32_t retry_after_s;               /**< the retry_after_s that it sets */
+    uint32_t health;                      /**< the answer of health (a tpp_updates_health) */
+    uint32_t awake;                       /**< keep_awake is on now */
+    uint32_t awake_on, before_reboot;     /**< calls of keep_awake(1); calls of before_reboot */
+    uint32_t prechecks, healths;          /**< calls of precheck and of health */
+    uint32_t n_records;                   /**< records seen by on_record (the first FAKE_MAX_RECORDS are kept) */
+    uint8_t record[FAKE_MAX_RECORDS][96]; /**< those records */
 } fake_hooks;
 
 /** The fake device. */
 typedef struct fake_dev {
-    fake_cut cut;                    /**< the power cut, numbering every durable operation of the fakes */
-    fake_flash slots;                /**< the flash of the two slots, region r at r * region_bytes */
-    fake_flash store_flash;          /**< the flash of the store */
-    fake_store store;                /**< the journal, the history and the blob */
-    fake_boot boot;                  /**< the bootloader */
-    fake_slot slot;                  /**< the target slot */
-    tpp_test_keys keys;              /**< the public keys of the crypto table */
-    tpp_updates_crypto_ops crypto;   /**< SHA-256 and Ed25519 over OpenSSL */
-    uint64_t now_ms;                 /**< the clock; the test moves it */
-    tpp_updates_clock_ops clock;     /**< the table to give the core */
-    fake_hooks h;                    /**< what the hooks say and saw */
-    tpp_updates_hooks hooks;         /**< the table to give the core */
-    uint32_t region_bytes;           /**< bytes of a slot */
-    uint32_t journal_units, history_units;  /**< units of the rings of the store */
+    fake_cut cut;                          /**< the power cut, numbering every durable operation of the fakes */
+    fake_flash slots;                      /**< the flash of the two slots, region r at r * region_bytes */
+    fake_flash store_flash;                /**< the flash of the store */
+    fake_store store;                      /**< the journal, the history and the blob */
+    fake_boot boot;                        /**< the bootloader */
+    fake_slot slot;                        /**< the target slot */
+    tpp_test_keys keys;                    /**< the public keys of the crypto table */
+    tpp_updates_crypto_ops crypto;         /**< SHA-256 and Ed25519 over OpenSSL */
+    uint64_t now_ms;                       /**< the clock; the test moves it */
+    tpp_updates_clock_ops clock;           /**< the table to give the core */
+    fake_hooks h;                          /**< what the hooks say and saw */
+    tpp_updates_hooks hooks;               /**< the table to give the core */
+    uint32_t region_bytes;                 /**< bytes of a slot */
+    uint32_t journal_units, history_units; /**< units of the rings of the store */
 } fake_dev;
 
 /** Makes a device of a boot profile with slots of region_bytes and erase units of erase_size, the old image running (installed at region 0 by the caller before fake_dev_start). 0, or -1. */

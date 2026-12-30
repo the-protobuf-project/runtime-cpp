@@ -17,17 +17,22 @@ namespace tpp::link::detail {
 /** Rounds (events handled, each followed by one pump) of one call; then the next time is now, as in the C step. */
 inline constexpr std::uint32_t kMaxEventRounds = 16;
 /** A transport seen without its connected(): LinkBase::pump then starts and ends no handshake of its own, the events do. */
-template <class T>
-class Unwatched {
+template <class T> class Unwatched {
  public:
   /** Over t, which must outlive it. @param t the transport */
   explicit Unwatched(T& t) : t_(t) {}
   /** The facts of t. @return the facts of t */
-  Facts facts() const { return t_.facts(); }
+  Facts facts() const {
+    return t_.facts();
+  }
   /** Sends one unit through t. @param unit the payload bytes @return Status::Ok, or the error as above */
-  Status send(std::span<const std::byte> unit) { return t_.send(unit); }
+  Status send(std::span<const std::byte> unit) {
+    return t_.send(unit);
+  }
   /** Receives one unit or chunk through t. @param buf the buffer @return the bytes received, 0 when none waits, or the error */
-  Result<std::size_t> receive(std::span<std::byte> buf) { return t_.receive(buf); }
+  Result<std::size_t> receive(std::span<std::byte> buf) {
+    return t_.receive(buf);
+  }
 
  private:
   T& t_;  ///< The transport.
@@ -62,7 +67,9 @@ inline bool ApplyEvent(tpp_link_conn& c, LinkBase& l, const tpp_link_conn_event&
         return false;
       }
       c.pending_unit = 0;
-      if (l.mtu_changed(ev.unit, now).ok()) (void)l.up(nonce, now);
+      if (l.mtu_changed(ev.unit, now).ok()) {
+        (void)l.up(nonce, now);
+      }
       return true;
     }
     case TPP_LINK_CONN_DOWN:
@@ -83,17 +90,22 @@ inline bool ApplyEvent(tpp_link_conn& c, LinkBase& l, const tpp_link_conn_event&
  * section 7.1). An UP without a nonce ends the call at once, the link untouched, and the result is now + kNonceRetryMs. Otherwise the result is the one of the
  * last pump: when to come back, now + 1 while a unit is held back.
  @param c the C connection @param l the link @param t the transport @param now the time now, in ms @return when to come back, in the caller's ms */
-template <class T>
-std::uint64_t PumpEvents(tpp_link_conn& c, LinkBase& l, T& t, std::uint64_t now) {
+template <class T> std::uint64_t PumpEvents(tpp_link_conn& c, LinkBase& l, T& t, std::uint64_t now) {
   Unwatched<T> io(t);
   std::uint64_t next = now;
   for (std::uint32_t rounds = 0;;) {
     tpp_link_conn_event ev;
     const bool have = NextEvent(c, ev);
-    if (have && !ApplyEvent(c, l, ev, now)) return now + kNonceRetryMs;
+    if (have && !ApplyEvent(c, l, ev, now)) {
+      return now + kNonceRetryMs;
+    }
     next = l.pump(io, now);
-    if (!have && rounds > 0) break;  // the pump has run since the last event, none is left, and this pump was the last call
-    if (++rounds >= kMaxEventRounds) return now;  // another event may wait
+    if (!have && rounds > 0) {
+      break;  // the pump has run since the last event, none is left, and this pump was the last call
+    }
+    if (++rounds >= kMaxEventRounds) {
+      return now;  // another event may wait
+    }
   }
   return next;
 }

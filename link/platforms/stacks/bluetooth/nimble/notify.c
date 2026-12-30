@@ -15,7 +15,7 @@ int32_t tpp_bt_port_notify(tpp_bt_port *port, const uint8_t *unit, uint32_t len)
     const uint8_t gen = s->gen;
     const uint16_t mtu = ble_att_mtu(conn);
     if (mtu == 0u) {
-        return TPP_LINK_E_BAD_STATE;   /* the connection ended meanwhile */
+        return TPP_LINK_E_BAD_STATE; /* the connection ended meanwhile */
     }
     if (len > tpp_bt_unit(mtu, TPP_BT_PORT_MAX_UNIT)) {
         return TPP_LINK_E_INVALID_ARGUMENT;

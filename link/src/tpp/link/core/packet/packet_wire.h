@@ -17,17 +17,17 @@ extern "C" {
 
 /** Sizes and ranges of the wire format (spec.md sections 3, 3.2 and 7.1). */
 enum {
-    TPP_LINK_WIRE_FIXED = 3,           /**< control, channel and kind (or status), seq: DATA and ACK */
-    TPP_LINK_WIRE_HELLO = 18,          /**< a v1 HELLO */
-    TPP_LINK_WIRE_MAX_OFFSET = 65534,  /**< fragment offset and progress ACK offset */
-    TPP_LINK_WIRE_MAX_ID = 16383       /**< message id: a varint of 1..2 bytes */
+    TPP_LINK_WIRE_FIXED = 3,          /**< control, channel and kind (or status), seq: DATA and ACK */
+    TPP_LINK_WIRE_HELLO = 18,         /**< a v1 HELLO */
+    TPP_LINK_WIRE_MAX_OFFSET = 65534, /**< fragment offset and progress ACK offset */
+    TPP_LINK_WIRE_MAX_ID = 16383      /**< message id: a varint of 1..2 bytes */
 };
 
 /** Results of tpp_link_wire_varint: read, cut off by the end of the input, or malformed (not minimal, too long). */
 enum {
-    TPP_LINK_VG_OK = 0,                /**< read */
-    TPP_LINK_VG_CUT = 1,               /**< cut off by the end of the input */
-    TPP_LINK_VG_BAD = 2                /**< malformed: not minimal, too long or above 32 bits */
+    TPP_LINK_VG_OK = 0,  /**< read */
+    TPP_LINK_VG_CUT = 1, /**< cut off by the end of the input */
+    TPP_LINK_VG_BAD = 2  /**< malformed: not minimal, too long or above 32 bits */
 };
 
 /** Reads a varint of at most max (1..5) bytes at in; *value and *used are set only on TPP_LINK_VG_OK. A fifth byte above 0F is BAD. @param in the input bytes @param len the bytes at in @param max the longest varint allowed @param value receives the value @param used receives the byte count @return TPP_LINK_VG_OK, TPP_LINK_VG_CUT or TPP_LINK_VG_BAD */

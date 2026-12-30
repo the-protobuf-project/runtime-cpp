@@ -24,11 +24,15 @@ Bytes Take(Bad& b, Guarded& g) {
 
 TEST(BadLinkReceive, AllRatesZeroIsTheIdentity) {
   Source src;
-  for (std::uint32_t i = 0; i < 300; i++) src.queue.push_back(MakeUnit(i, 4 + i % 50));
+  for (std::uint32_t i = 0; i < 300; i++) {
+    src.queue.push_back(MakeUnit(i, 4 + i % 50));
+  }
   Bad b(src.Ops(), TPP_HOST_BAD_RECEIVE, 1, kNone, 8, 64);
   b.Init();
   Guarded g(64);
-  for (std::uint32_t i = 0; i < 300; i++) ASSERT_EQ(Take(b, g), MakeUnit(i, 4 + i % 50)) << i;
+  for (std::uint32_t i = 0; i < 300; i++) {
+    ASSERT_EQ(Take(b, g), MakeUnit(i, 4 + i % 50)) << i;
+  }
   EXPECT_TRUE(Take(b, g).empty());
   EXPECT_TRUE(g.intact());
   EXPECT_EQ(b.Stats().in, 300U);
@@ -37,18 +41,24 @@ TEST(BadLinkReceive, AllRatesZeroIsTheIdentity) {
 
 TEST(BadLinkReceive, DropAllConsumesTheSourceAndDeliversNothing) {
   Source src;
-  for (std::uint32_t i = 0; i < 200; i++) src.queue.push_back(MakeUnit(i, 20));
+  for (std::uint32_t i = 0; i < 200; i++) {
+    src.queue.push_back(MakeUnit(i, 20));
+  }
   Bad b(src.Ops(), TPP_HOST_BAD_RECEIVE, 1, {1000, 0, 0, 0, 0}, 4, 64);
   b.Init();
   Guarded g(64);
-  for (int i = 0; i < 100; i++) ASSERT_TRUE(Take(b, g).empty());
+  for (int i = 0; i < 100; i++) {
+    ASSERT_TRUE(Take(b, g).empty());
+  }
   EXPECT_TRUE(src.queue.empty());
   EXPECT_EQ(b.Stats().dropped, 200U);
 }
 
 TEST(BadLinkReceive, DelayedUnitsAppearOnlyWhenTheirTimeCame) {
   Source src;
-  for (std::uint32_t i = 0; i < 3; i++) src.queue.push_back(MakeUnit(i, 12));
+  for (std::uint32_t i = 0; i < 3; i++) {
+    src.queue.push_back(MakeUnit(i, 12));
+  }
   Bad b(src.Ops(), TPP_HOST_BAD_RECEIVE, 1, {0, 0, 0, 1000, 0}, 8, 64);
   b.cfg.delay_min_ms = 10;
   b.cfg.delay_max_ms = 10;
@@ -61,7 +71,9 @@ TEST(BadLinkReceive, DelayedUnitsAppearOnlyWhenTheirTimeCame) {
   ASSERT_EQ(tpp_host_bad_advance(&b.bad, 14), TPP_LINK_OK);
   EXPECT_TRUE(Take(b, g).empty());
   ASSERT_EQ(tpp_host_bad_advance(&b.bad, 15), TPP_LINK_OK);
-  for (std::uint32_t i = 0; i < 3; i++) EXPECT_EQ(Take(b, g), MakeUnit(i, 12));
+  for (std::uint32_t i = 0; i < 3; i++) {
+    EXPECT_EQ(Take(b, g), MakeUnit(i, 12));
+  }
   EXPECT_TRUE(Take(b, g).empty());
   ASSERT_EQ(tpp_host_bad_advance(&b.bad, 3), TPP_LINK_OK);  // time never goes back
   EXPECT_EQ(b.bad.now_ms, 15U);

@@ -115,7 +115,9 @@ TEST_P(Jump, TheDeadlineOfAServedCallPassesAtTheFirstEntryPoint) {
 TEST_P(Jump, TheReassemblyInProgressTimesOutAtTheFirstEntryPoint) {
   CallRig r;
   r.Open();
-  ASSERT_EQ(r.Rx("1310000005" "20AABB"), TPP_LINK_OK);  // the first fragment of a message on channel 1
+  ASSERT_EQ(r.Rx("1310000005"
+                 "20AABB"),
+            TPP_LINK_OK);  // the first fragment of a message on channel 1
   ExpectRunning(r, "before the step");
   r.At(r.now + GetParam());
   EXPECT_EQ(tpp_link_next_deadline(r.l()), TPP_LINK_NO_DEADLINE) << "the slot was freed: no timer runs any more";

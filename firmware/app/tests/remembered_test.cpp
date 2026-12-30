@@ -21,8 +21,7 @@ struct Pair {
 };
 
 /// A device that remembers one field of type T. The chip is not reset.
-template <class T>
-struct Desk {
+template <class T> struct Desk {
   std::uint64_t now = 1000;  ///< The clock.
   Runner runner;             ///< The runner.
   Store store;               ///< The store.
@@ -33,7 +32,11 @@ struct Desk {
     (void)runner.start(now);
   }
   /// The time passes, a round every millisecond.
-  void Run(std::uint32_t ms) { for (const std::uint64_t end = now + ms; now < end;) runner.run_due(++now); }
+  void Run(std::uint32_t ms) {
+    for (const std::uint64_t end = now + ms; now < end;) {
+      runner.run_due(++now);
+    }
+  }
 };
 
 /// Stores 7 and cuts the power.
@@ -137,9 +140,13 @@ TEST(Remembered, ItIsWrittenAsSeldomAsAKeptValue) {
   Desk<std::int32_t> d;
   std::uint32_t writes = 0, last = 0;
   for (int i = 1; i <= 60000; ++i) {
-    if (i % 3000 == 0) d.field.keep(i);
+    if (i % 3000 == 0) {
+      d.field.keep(i);
+    }
     d.Run(1);
-    if (sim::store_steps() != last) ++writes;
+    if (sim::store_steps() != last) {
+      ++writes;
+    }
     last = sim::store_steps();
   }
   EXPECT_GE(writes, 4u);
@@ -174,7 +181,8 @@ TEST(Remembered, InC) {
   EXPECT_EQ(tpp_fw_remembered_forget(&k.speed), 0);
   EXPECT_EQ(keeper_speed(&k), -1);
   const tpp_fw_remembered none{};
-  EXPECT_FALSE(tpp_fw_remembered_get(&none, text, sizeof text) || tpp_fw_remembered_get(nullptr, text, sizeof text) || tpp_fw_remembered_get(&k.label, nullptr, 9));
+  EXPECT_FALSE(tpp_fw_remembered_get(&none, text, sizeof text) || tpp_fw_remembered_get(nullptr, text, sizeof text) ||
+               tpp_fw_remembered_get(&k.label, nullptr, 9));
   EXPECT_EQ(tpp_fw_remembered_keep(&none, text, 9), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_fw_remembered_forget(&none), TPP_LINK_E_INVALID_ARGUMENT);
 }

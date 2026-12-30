@@ -97,7 +97,9 @@ TEST(Retained, HealthyClearsTheCountAndOneMoreLeavesRoomForOneTry) {
   sim::reset();
   CrashLoop loop;
   loop.boot(TPP_HW_RESET_POWER_ON);
-  for (int i = 0; i < 3; ++i) loop.boot(TPP_HW_RESET_CRASH);
+  for (int i = 0; i < 3; ++i) {
+    loop.boot(TPP_HW_RESET_CRASH);
+  }
   loop.allow_one_more();
   EXPECT_EQ(Stored().crashes, tpp::fw::kCrashLimit - 1);
   EXPECT_TRUE(loop.boot(TPP_HW_RESET_CRASH).loop);  // the try crashed: Safe again

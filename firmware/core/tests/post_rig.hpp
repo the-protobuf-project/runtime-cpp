@@ -14,15 +14,16 @@
 
 /// What the application saw of the records (on the runner's thread; read by the test thread).
 struct Got {
-  std::atomic<std::uint32_t> count{0};   ///< How many records.
-  std::atomic<std::uint64_t> sum{0};     ///< The sum of the values.
+  std::atomic<std::uint32_t> count{0};         ///< How many records.
+  std::atomic<std::uint64_t> sum{0};           ///< The sum of the values.
   std::atomic<std::uint32_t> out_of_order{0};  ///< How many came before an earlier one.
-  std::uint32_t last = 0;                ///< The last value of the only sender; the runner's thread only.
+  std::uint32_t last = 0;                      ///< The last value of the only sender; the runner's thread only.
 };
 /// Waits up to a second for the condition.
-template <class F>
-bool Eventually(const F& f) {
-  for (int i = 0; i < 1000 && !f(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+template <class F> bool Eventually(const F& f) {
+  for (int i = 0; i < 1000 && !f(); ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
   return f();
 }
 

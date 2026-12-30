@@ -11,7 +11,7 @@ TEST(StreamReady, AServedHandlerIsToldOnceAfterTheRefusalsOfOneWait) {
   TPP_SKIP_WITHOUT_STREAMING();
   SlowCall s;
   ASSERT_TRUE(s.Start());
-  EXPECT_EQ(s.SendUntilRefused(), 4U);  // the window of the caller: items 1..4 go, the fifth is refused
+  EXPECT_EQ(s.SendUntilRefused(), 4U);                       // the window of the caller: items 1..4 go, the fifth is refused
   EXPECT_ST(s.d.out.value().send(Interval{5}), WouldBlock);  // refused again: still one mark
   s.p.Run(200);
   EXPECT_EQ(s.d.ready, 0);  // the credit has not come back
@@ -86,9 +86,15 @@ TEST(StreamReady, TheHandlerOfBothStreamsIsToldToo) {
   std::uint32_t id = 0;
   ASSERT_TRUE(p.Open());
   ASSERT_TRUE(p.a.serve(kEcho, [&](Incoming<Interval>& in, StreamReply<Interval> r) -> Status {
-    if (in.step == Step::Start) out = r;
-    if (in.step == Step::Ready) ++ready;
-    if (in.step == Step::Item && !out->send(Interval{in.value->ms * 2}).ok()) ++refused;  // the item is taken, the answer is lost: the test counts
+    if (in.step == Step::Start) {
+      out = r;
+    }
+    if (in.step == Step::Ready) {
+      ++ready;
+    }
+    if (in.step == Step::Item && !out->send(Interval{in.value->ms * 2}).ok()) {
+      ++refused;  // the item is taken, the answer is lost: the test counts
+    }
     return Status::Ok;
   }));
   Result<RequestStreamCall<Interval>> c = p.b.call(kEcho, 60000, [&id](Incoming<Interval>& in) { id = in.call_id, in.keep(); }, [](Rpc) {}, p.now);
@@ -102,7 +108,7 @@ TEST(StreamReady, TheHandlerOfBothStreamsIsToldToo) {
   EXPECT_EQ(ready, 1);    // two refusals, one Ready; it came with the next Ev::CanSend (a signal to try again, not a promise of credit)
   EXPECT_ST(p.b.consume(Side::Caller, id, 4, p.now), Ok);
   p.Run(200);
-  EXPECT_EQ(ready, 1);  // the handler sent nothing more, so nothing was refused, so nothing more is told
+  EXPECT_EQ(ready, 1);              // the handler sent nothing more, so nothing was refused, so nothing more is told
   EXPECT_FALSE(c.value().ready());  // the caller's own sends were never refused
 }
 

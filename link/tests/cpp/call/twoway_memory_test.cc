@@ -13,25 +13,27 @@ using namespace tpp::link;
 
 constexpr Limits kWire{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 2, .max_calls = 3, .handlers = 4};
 /// The same limits with no parked replies: the reply that the core refuses is WouldBlock.
-constexpr Limits kWireNoPark{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 2, .max_calls = 3, .handlers = 4, .parked = 0};
+constexpr Limits kWireNoPark{
+    .max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 2, .max_calls = 3, .handlers = 4, .parked = 0};
 constexpr Method<Interval, Interval> kAskB{.id = 33, .channel = 2};  ///< Served by B, called by A.
 constexpr Method<Interval, Interval> kAskA{.id = 34, .channel = 2};  ///< Served by A, called by B: the same channel, the other direction.
 
 /// One side: a link on one end of the wire, what its handler does and what its call ended with.
-template <Limits L>
-struct Side {
-  Storage<L> storage;               ///< The memory of the link.
-  Connection conn;                      ///< The link.
-  bool defer = false;                   ///< True: the handler keeps the Reply (one at a time) and the test answers it.
-  int asked = 0;                        ///< Requests handled.
-  std::vector<Status> replied;          ///< What Reply::ok returned inside the handler.
-  std::vector<Reply<Interval>> kept;    ///< The replies kept when defer is true.
-  std::vector<Rpc> ended;               ///< How the calls of this side ended.
+template <Limits L> struct Side {
+  Storage<L> storage;                 ///< The memory of the link.
+  Connection conn;                    ///< The link.
+  bool defer = false;                 ///< True: the handler keeps the Reply (one at a time) and the test answers it.
+  int asked = 0;                      ///< Requests handled.
+  std::vector<Status> replied;        ///< What Reply::ok returned inside the handler.
+  std::vector<Reply<Interval>> kept;  ///< The replies kept when defer is true.
+  std::vector<Rpc> ended;             ///< How the calls of this side ended.
   /// The handler: replies inside, answers Busy when that was refused; or keeps the Reply.
   auto Handler() {
     return [this](const Interval& req, Reply<Interval> reply) -> Status {
       ++asked;
-      if (defer) return kept.push_back(reply), Status::Ok;
+      if (defer) {
+        return kept.push_back(reply), Status::Ok;
+      }
       const Status s = reply.ok(Interval{req.ms + 1});
       replied.push_back(s);
       return s ? Status::Ok : Status::Busy;
@@ -43,21 +45,24 @@ struct Side {
 struct Done {
   std::vector<Rpc>* ended;  ///< Where the statuses go (Side::ended).
   /// Records the status.
-  void operator()(const Outcome<Interval>& o) const { ended->push_back(o.status); }
+  void operator()(const Outcome<Interval>& o) const {
+    ended->push_back(o.status);
+  }
 };
 
 /// The two sides on one wire in memory, a clock, and an open session.
-template <Limits L = kWire>
-struct Memory {
-  memory::Wire<244> wire;  ///< The wire.
-  Side<L> a, b;            ///< The two sides.
+template <Limits L = kWire> struct Memory {
+  memory::Wire<244> wire;    ///< The wire.
+  Side<L> a, b;              ///< The two sides.
   std::uint64_t now = 1000;  ///< The clock.
   /// Connects both and runs the handshake; true when both are open.
   bool Start() {
     const Config cfg{.names = {.count = 4, .digest = 0xBEEF}, .schema_digest = 0x1234, .codecs = {Codec::Protobuf}};
     auto ra = memory::Connect(a.storage, wire.a(), cfg);
     auto rb = memory::Connect(b.storage, wire.b(), cfg);
-    if (!wire.status().ok() || !ra || !rb) return false;
+    if (!wire.status().ok() || !ra || !rb) {
+      return false;
+    }
     a.conn = ra.value();
     b.conn = rb.value();
     Run(50);
@@ -69,7 +74,9 @@ struct Memory {
       for (Side<L>* s : {&a, &b}) {
         std::vector<Reply<Interval>> again;  // a refused reply (WouldBlock) is asked again at the next turn
         for (const Reply<Interval>& r : s->kept) {
-          if (r.ok(Interval{1}) == Status::WouldBlock) again.push_back(r);
+          if (r.ok(Interval{1}) == Status::WouldBlock) {
+            again.push_back(r);
+          }
         }
         s->kept = again;
       }
@@ -84,8 +91,7 @@ struct Memory {
 };
 
 /// Both sides call at the same turn, with the deadline of 500 ms, after the handlers were installed.
-template <Limits L>
-void BothCall(Memory<L>& m, Result<Call>& ca, Result<Call>& cb) {
+template <Limits L> void BothCall(Memory<L>& m, Result<Call>& ca, Result<Call>& cb) {
   ASSERT_TRUE(m.a.conn->serve(kAskA, m.a.Handler()).ok());
   ASSERT_TRUE(m.b.conn->serve(kAskB, m.b.Handler()).ok());
   ca = m.a.conn->call(kAskB, Interval{1}, 500, Done{&m.a.ended}, m.now);

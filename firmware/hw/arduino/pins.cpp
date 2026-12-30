@@ -43,7 +43,9 @@ std::uint8_t arduino_mode(tpp_hw_pin_mode mode) {
 
 extern "C" {
 
-uint32_t tpp_idf_pin_mode(uint32_t pin) { return pin < TPP_IDF_PINS ? __atomic_load_n(&s_mode[pin], __ATOMIC_ACQUIRE) : TPP_IDF_PIN_UNSET; }
+uint32_t tpp_idf_pin_mode(uint32_t pin) {
+  return pin < TPP_IDF_PINS ? __atomic_load_n(&s_mode[pin], __ATOMIC_ACQUIRE) : TPP_IDF_PIN_UNSET;
+}
 
 int tpp_idf_pin_is_input(uint32_t pin) {
   const uint32_t m = tpp_idf_pin_mode(pin);
@@ -59,11 +61,17 @@ int tpp_idf_pin_is_output(uint32_t pin) {
 int32_t tpp_hw_pin_setup(uint32_t pin, tpp_hw_pin_mode mode, int32_t start_level) {
   const std::uint8_t how = arduino_mode(mode);
   const bool output = mode == TPP_HW_PIN_OUTPUT || mode == TPP_HW_PIN_OUTPUT_OPEN_DRAIN;
-  if (how == 0 || !tpp_idf_pin_valid(pin) || (output && start_level != 0 && start_level != 1)) return TPP_LINK_E_INVALID_ARGUMENT;
+  if (how == 0 || !tpp_idf_pin_valid(pin) || (output && start_level != 0 && start_level != 1)) {
+    return TPP_LINK_E_INVALID_ARGUMENT;
+  }
   tpp_idf_watch_stop(pin);  // a new setup ends the watch of the old one
-  if (output) tpp_hw_arduino_level(pin, start_level);
+  if (output) {
+    tpp_hw_arduino_level(pin, start_level);
+  }
   pinMode(static_cast<std::uint8_t>(pin), how);
-  if (tpp_hw_arduino_pin_use(pin) != TPP_HW_ARDUINO_GPIO) return TPP_LINK_E_IO;  // pinMode answers nothing
+  if (tpp_hw_arduino_pin_use(pin) != TPP_HW_ARDUINO_GPIO) {
+    return TPP_LINK_E_IO;  // pinMode answers nothing
+  }
   tpp_hw_arduino_release(pin);  // a restart in the middle of tpp_hw_pwm_setup leaves the pad frozen
   __atomic_store_n(&s_mode[pin], TPP_IDF_PIN_MODE(mode), __ATOMIC_RELEASE);
   return TPP_LINK_OK;
@@ -71,8 +79,12 @@ int32_t tpp_hw_pin_setup(uint32_t pin, tpp_hw_pin_mode mode, int32_t start_level
 
 /** tpp_hw_pin_write over digitalWrite: see tpp/hw.h. On a pad that a PWM has now, the level is what the pad shows after the PWM. */
 int32_t tpp_hw_pin_write(uint32_t pin, int32_t level) {
-  if (!tpp_idf_pin_valid(pin) || (level != 0 && level != 1)) return TPP_LINK_E_INVALID_ARGUMENT;
-  if (!tpp_idf_pin_is_output(pin)) return TPP_LINK_E_BAD_STATE;
+  if (!tpp_idf_pin_valid(pin) || (level != 0 && level != 1)) {
+    return TPP_LINK_E_INVALID_ARGUMENT;
+  }
+  if (!tpp_idf_pin_is_output(pin)) {
+    return TPP_LINK_E_BAD_STATE;
+  }
   if (tpp_hw_arduino_pin_use(pin) == TPP_HW_ARDUINO_GPIO) {
     digitalWrite(static_cast<std::uint8_t>(pin), level != 0 ? HIGH : LOW);
   } else {
@@ -82,8 +94,10 @@ int32_t tpp_hw_pin_write(uint32_t pin, int32_t level) {
 }
 
 /** tpp_hw_pin_read over digitalRead: see tpp/hw.h. */
-int32_t tpp_hw_pin_read(uint32_t pin, int32_t *level) {
-  if (!tpp_idf_pin_valid(pin) || level == nullptr) return TPP_LINK_E_INVALID_ARGUMENT;
+int32_t tpp_hw_pin_read(uint32_t pin, int32_t* level) {
+  if (!tpp_idf_pin_valid(pin) || level == nullptr) {
+    return TPP_LINK_E_INVALID_ARGUMENT;
+  }
   *level = digitalRead(static_cast<std::uint8_t>(pin)) != LOW ? 1 : 0;
   return TPP_LINK_OK;
 }

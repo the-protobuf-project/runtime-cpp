@@ -9,26 +9,26 @@
 #include "test.h"
 #include "tpp/link/codes.h"
 
-#define SLOTS 8u ///< The records that the queue holds.
-#define PRODUCERS 3u ///< The producers: 0 and 1 are threads, 2 is the handler of a kernel timer (an interrupt).
+#define SLOTS 8u      ///< The records that the queue holds.
+#define PRODUCERS 3u  ///< The producers: 0 and 1 are threads, 2 is the handler of a kernel timer (an interrupt).
 
 /** One record of the queue: who put it, and its place in that producer's sequence. */
 typedef struct record {
-    uint32_t producer; ///< the producer, below PRODUCERS
-    uint32_t seq;      ///< 0 for its first record, then one more each
+    uint32_t producer;  ///< the producer, below PRODUCERS
+    uint32_t seq;       ///< 0 for its first record, then one more each
 } record;
 
-static const uint32_t total[PRODUCERS] = {200u, 150u, 100u}; ///< The records that each producer puts.
-static uint64_t memory[(SLOTS * (sizeof(record) + 8u)) / 8u + 8u]; ///< The memory of the queue, with room to spare.
-static tpp_link_handover queue;                                    ///< The hand-over queue under test.
-static struct k_thread thread[2]; ///< The two producer threads.
+static const uint32_t total[PRODUCERS] = {200u, 150u, 100u};        ///< The records that each producer puts.
+static uint64_t memory[(SLOTS * (sizeof(record) + 8u)) / 8u + 8u];  ///< The memory of the queue, with room to spare.
+static tpp_link_handover queue;                                     ///< The hand-over queue under test.
+static struct k_thread thread[2];                                   ///< The two producer threads.
 /* The stacks of the two producer threads. Hidden from Doxygen, which reads the Zephyr macro as a function. */
 /// @cond
 static K_THREAD_STACK_ARRAY_DEFINE(stack, 2, 1024);
 /// @endcond
-static struct k_timer timer;      ///< The kernel timer whose handler is the third producer.
-static volatile uint32_t isr_next;  ///< The sequence number of the next record of the interrupt.
-static volatile uint32_t full_hits; ///< The puts that the full queue refused.
+static struct k_timer timer;         ///< The kernel timer whose handler is the third producer.
+static volatile uint32_t isr_next;   ///< The sequence number of the next record of the interrupt.
+static volatile uint32_t full_hits;  ///< The puts that the full queue refused.
 
 /** Puts one record and wakes the consumer; false when the queue is full. @param producer the producer @param seq the record's number in its sequence @param in_isr non-zero in an interrupt @return 1 when the record was put, 0 when the queue was full */
 static int put_and_wake(uint32_t producer, uint32_t seq, int in_isr) {

@@ -24,7 +24,9 @@ void Harness::Take(const std::uint8_t* unit, u32 n, DrainInfo* info) {
     const std::size_t from = packet.size() > 1 && packet[0] == 0 ? 1 : 0;
     TPP_FUZZ_CHECK(packet.size() > from + 1 && packet.back() == 0);
     const Bytes frame(packet.begin() + static_cast<std::ptrdiff_t>(from), packet.end() - 1);
-    for (const std::uint8_t b : frame) TPP_FUZZ_CHECK(b != 0);
+    for (const std::uint8_t b : frame) {
+      TPP_FUZZ_CHECK(b != 0);
+    }
     TPP_FUZZ_CHECK(CobsDecode(frame, &packet) && CobsEncode(packet) == frame);  // a canonical frame
   }
   if (crc || stream) {
@@ -37,8 +39,12 @@ void Harness::Take(const std::uint8_t* unit, u32 n, DrainInfo* info) {
       prefix[4U + static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(peer_nonce >> (8 * i));
     }
     u32 got = 0;
-    for (int i = 0; i < 4; ++i) got |= u32{packet[packet.size() - 4 + static_cast<std::size_t>(i)]} << (8 * i);
-    if (type == 0 || !uncertain) TPP_FUZZ_CHECK(got == Crc32(body, Crc32(prefix)));
+    for (int i = 0; i < 4; ++i) {
+      got |= u32{packet[packet.size() - 4 + static_cast<std::size_t>(i)]} << (8 * i);
+    }
+    if (type == 0 || !uncertain) {
+      TPP_FUZZ_CHECK(got == Crc32(body, Crc32(prefix)));
+    }
     packet = body;
   }
   TPP_FUZZ_CHECK(packet.size() >= 3 && packet.size() <= usable_);  // never more than the unit
@@ -69,7 +75,9 @@ void Harness::PollOne() {
   DrainInfo info;
   TPP_FUZZ_CHECK(tpp_link_poll_send(link_, out_.data(), cap_, &n, now) == TPP_LINK_OK);
   TPP_FUZZ_CHECK(n <= cap_);
-  if (n != 0) Take(out_.data(), n, &info);
+  if (n != 0) {
+    Take(out_.data(), n, &info);
+  }
 }
 
 /// Takes every unit that the link sends until it has none; what they held.
@@ -79,7 +87,9 @@ DrainInfo Harness::Drain() {
     u32 n = 12345;
     TPP_FUZZ_CHECK(tpp_link_poll_send(link_, out_.data(), cap_, &n, now) == TPP_LINK_OK);
     TPP_FUZZ_CHECK(n <= cap_);  // never more than the unit size
-    if (n == 0) break;
+    if (n == 0) {
+      break;
+    }
     Take(out_.data(), n, &info);
     TPP_FUZZ_CHECK(info.units <= kMaxUnits);  // no long loop for one receive
   }
@@ -97,7 +107,9 @@ void Harness::Check(std::uint64_t dt) {
     u32 now_counters[38];
     static_assert(sizeof c == sizeof now_counters, "counters are 38 words");
     std::memcpy(now_counters, &c, sizeof c);
-    for (int i = 2; i < 38; ++i) TPP_FUZZ_CHECK(now_counters[i] >= counters_[i]);  // counters only grow
+    for (int i = 2; i < 38; ++i) {
+      TPP_FUZZ_CHECK(now_counters[i] >= counters_[i]);  // counters only grow
+    }
     std::memcpy(counters_, now_counters, sizeof counters_);
   }
   const std::uint64_t deadline = tpp_link_next_deadline(link_);

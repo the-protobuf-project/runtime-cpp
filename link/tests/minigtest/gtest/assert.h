@@ -22,10 +22,12 @@
 #define TPP_MG_JOIN(a, b) TPP_MG_JOIN2(a, b)
 
 /// A report of kind with a streamed message after it; ret is empty or return. The switch keeps an else of the caller from binding to it.
-#define TPP_MG_REPORT(ret, text, kind) ret ::testing::internal::AssertHelper(__FILE__, __LINE__, text, ::testing::internal::Kind::kind) = ::testing::Message()
+#define TPP_MG_REPORT(ret, text, kind) ret::testing::internal::AssertHelper(__FILE__, __LINE__, text, ::testing::internal::Kind::kind) = ::testing::Message()
 
 /// Runs the check expr (an AssertionResult); when it fails, reports it with the streamed message.
+// clang-format off
 #define TPP_MG_CHECK(expr, ret, kind) switch (0) case 0: default: if (const ::testing::internal::AssertionResult tpp_mg_ar = (expr)) ; else TPP_MG_REPORT(ret, tpp_mg_ar.message(), kind)
+// clang-format on
 
 /// A comparison of a and b by the operator Op.
 #define TPP_MG_CMP(Op, a, b, ret, kind) TPP_MG_CHECK(::testing::internal::Compare<::testing::internal::Op>(#a, #b, (a), (b)), ret, kind)

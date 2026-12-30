@@ -29,7 +29,9 @@ std::uint32_t Retransmits(Node& n) {
 void Offer(Rig& rig, Node& n, std::uint32_t* issued) {
   while (*issued < kMessages) {
     const std::vector<std::uint8_t> p(200, static_cast<std::uint8_t>(*issued));
-    if (n.Publish(p, rig.now, true) != 0) return;
+    if (n.Publish(p, rig.now, true) != 0) {
+      return;
+    }
     ++*issued;
   }
 }
@@ -51,8 +53,9 @@ void Measure(std::uint32_t h, std::uint32_t flags, std::uint32_t period, std::ui
   }
   const auto& ca = a.ctr();
   const auto& cb = b.ctr();
-  std::printf("HANDOVER %s, loops %u and %u ms, H %u: %u messages, %llu ms, CAN_RX_FULL %u, CAN_FC_ABORT %u, Link retransmits %u\n", (flags & TPP_CAN_F_FD) != 0 ? "FD     " : "classic", a.period, b.period, h, 2 * kMessages,
-              static_cast<unsigned long long>(rig.now - start), ca.rx_full + cb.rx_full, ca.fc_abort + cb.fc_abort, Retransmits(a) + Retransmits(b));
+  std::printf("HANDOVER %s, loops %u and %u ms, H %u: %u messages, %llu ms, CAN_RX_FULL %u, CAN_FC_ABORT %u, Link retransmits %u\n",
+              (flags & TPP_CAN_F_FD) != 0 ? "FD     " : "classic", a.period, b.period, h, 2 * kMessages, static_cast<unsigned long long>(rig.now - start),
+              ca.rx_full + cb.rx_full, ca.fc_abort + cb.fc_abort, Retransmits(a) + Retransmits(b));
   ASSERT_EQ(a.pub_status.size(), kMessages);
   ASSERT_EQ(b.pub_status.size(), kMessages);
   EXPECT_EQ(a.messages.size(), kMessages);
@@ -62,14 +65,20 @@ void Measure(std::uint32_t h, std::uint32_t flags, std::uint32_t period, std::ui
 
 TEST(CanHandOverCost, Classic) {
   for (std::uint32_t period : {1u, 5u}) {
-    for (std::uint32_t h : {1u, 2u, 4u}) Measure(h, 0, period);
+    for (std::uint32_t h : {1u, 2u, 4u}) {
+      Measure(h, 0, period);
+    }
   }
-  for (std::uint32_t h : {1u, 2u, 4u}) Measure(h, 0, 1, 20);
+  for (std::uint32_t h : {1u, 2u, 4u}) {
+    Measure(h, 0, 1, 20);
+  }
 }
 
 TEST(CanHandOverCost, Fd) {
   for (std::uint32_t period : {1u, 5u}) {
-    for (std::uint32_t h : {1u, 2u, 4u}) Measure(h, TPP_CAN_F_FD | TPP_CAN_F_BRS, period);
+    for (std::uint32_t h : {1u, 2u, 4u}) {
+      Measure(h, TPP_CAN_F_FD | TPP_CAN_F_BRS, period);
+    }
   }
 }
 

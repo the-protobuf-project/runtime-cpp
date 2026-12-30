@@ -90,27 +90,28 @@ static inline int32_t tpp_link_nanopb_decode(const pb_msgdesc_t *fields, size_t 
  * and asserts at compile time that TYPE_size >= MAX_SIZE (a message with a callback field has no TYPE_size, so it fails to compile). MAX_SIZE is the generated bound, for example
  * THERMO_LINK_READING_MAX_SIZE. Write a semicolon after it.
  */
-#define TPP_LINK_NANOPB_DEFINE(TYPE, MAX_SIZE)                                                                          \
-    /** The encoder of TYPE: at most MAX_SIZE bytes. */                                                                \
-    static int32_t TYPE##_link_encode(const void *msg, uint8_t *out, uint32_t cap, uint32_t *len) {                    \
-        return tpp_link_nanopb_encode(TYPE##_fields, msg, out, cap, (MAX_SIZE), len);                                  \
-    }                                                                                                                  \
-    static int32_t TYPE##_link_decode(const uint8_t *in, uint32_t len, void *msg) {                                    \
-        return tpp_link_nanopb_decode(TYPE##_fields, sizeof(TYPE), in, len, msg);                                      \
-    }                                                                                                                  \
+#define TPP_LINK_NANOPB_DEFINE(TYPE, MAX_SIZE)                                                      \
+    /** The encoder of TYPE: at most MAX_SIZE bytes. */                                             \
+    static int32_t TYPE##_link_encode(const void *msg, uint8_t *out, uint32_t cap, uint32_t *len) { \
+        return tpp_link_nanopb_encode(TYPE##_fields, msg, out, cap, (MAX_SIZE), len);               \
+    }                                                                                               \
+    static int32_t TYPE##_link_decode(const uint8_t *in, uint32_t len, void *msg) {                 \
+        return tpp_link_nanopb_decode(TYPE##_fields, sizeof(TYPE), in, len, msg);                   \
+    }                                                                                               \
     TPP_LINK_NANOPB_CHECK(TYPE, MAX_SIZE)
 
 /**
  * The compile-time checks alone, for a codec that is not made by TPP_LINK_NANOPB_DEFINE (the C++ one): TYPE_size >= MAX_SIZE, which fails for an .options
  * file with a max_size or max_count too small for the bound, or none (callbacks). Write a semicolon after it.
  */
-#define TPP_LINK_NANOPB_CHECK(TYPE, MAX_SIZE)                                                                          \
-    TPP_LINK_STATIC_ASSERT((TYPE##_size) >= (MAX_SIZE), #TYPE "_size is below the generated bound " #MAX_SIZE ": raise max_size or max_count in the .options file")
+#define TPP_LINK_NANOPB_CHECK(TYPE, MAX_SIZE)           \
+    TPP_LINK_STATIC_ASSERT((TYPE##_size) >= (MAX_SIZE), \
+                           #TYPE "_size is below the generated bound " #MAX_SIZE ": raise max_size or max_count in the .options file")
 
 /**
  * The initialiser of a tpp_link_codec for the message TYPE that TPP_LINK_NANOPB_DEFINE made: .encode, .decode, .max_size = MAX_SIZE, in this order.
  * The generated NAME_CODEC(enc, dec) macros of the service take the two functions and set the same max_size.
  */
-#define TPP_LINK_NANOPB_CODEC(TYPE, MAX_SIZE) { .encode = TYPE##_link_encode, .decode = TYPE##_link_decode, .max_size = (MAX_SIZE) }
+#define TPP_LINK_NANOPB_CODEC(TYPE, MAX_SIZE) {.encode = TYPE##_link_encode, .decode = TYPE##_link_decode, .max_size = (MAX_SIZE)}
 
 #endif /* TPP_LINK_NANOPB_H */

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/hooks.c The transport operations and the two hooks of the Bluetooth binding; see binding.h. Application task only. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/hooks.c The transport operations, the two hooks and the close of the Bluetooth binding, and connect's take of the stack that the close gives back; see binding.h. Application task only. @ingroup link_bluetooth */
 #include <string.h>
 
 #include "link/drivers/bluetooth/binding.h"
@@ -118,4 +118,33 @@ void tpp_bt_ops(tpp_bt_binding *b, tpp_link_transport_ops *ops) {
     ops->receive = receive;
     ops->mtu = b->max_unit; /* the largest unit; every connection starts at 20 and the size comes with the UP */
     ops->flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+}
+
+int32_t tpp_bt_take_stack(tpp_bt_binding *b, const char *name, const tpp_link_bluetooth_options *o) {
+    int32_t rc = tpp_bt_port_register(b->port, o->encrypted != 0u ? 1u : 0u);
+    if (rc == TPP_LINK_OK) {
+        rc = tpp_bt_port_bind(b->port, &b->sink);
+    }
+    if (rc == TPP_LINK_OK) {
+        rc = tpp_bt_port_start(b->port, name);
+        if (rc != TPP_LINK_OK) {
+            (void)tpp_bt_port_bind(b->port, NULL);
+        }
+    }
+    if (rc == TPP_LINK_E_IO && o->os_error != NULL) {
+        *o->os_error = tpp_bt_port_error(b->port);
+    }
+    return rc;
+}
+
+void tpp_bt_close_slot(void *state) {
+    tpp_bt_binding *b = tpp_bt_of(state);
+    if (b != NULL) {
+        if (b->owns != 0u) {
+            tpp_bt_port_stop(b->port);
+        }
+        (void)tpp_bt_port_bind(b->port, NULL);
+        tpp_os_signal_deinit(&b->sink.signal);
+        memset(b, 0, sizeof *b);
+    }
 }

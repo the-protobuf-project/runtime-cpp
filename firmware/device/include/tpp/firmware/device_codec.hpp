@@ -19,10 +19,12 @@ using PublishEventRequest = ::tpp_firmware_v1_PublishEventRequest;        ///< O
 #include "tpp/firmware/v1/Device.service.hpp"  // Link's output, role=device; its bounds are used below
 
 /// The codec of ExecuteCommandRequest.
-TPP_LINK_NANOPB_CODEC_FOR(tpp::firmware::v1::ExecuteCommandRequest, tpp_firmware_v1_ExecuteCommandRequest, tpp::firmware::v1::link::kExecuteCommandRequestMaxSize);
+TPP_LINK_NANOPB_CODEC_FOR(tpp::firmware::v1::ExecuteCommandRequest, tpp_firmware_v1_ExecuteCommandRequest,
+                          tpp::firmware::v1::link::kExecuteCommandRequestMaxSize);
 
 /// The codec of ExecuteCommandResponse.
-TPP_LINK_NANOPB_CODEC_FOR(tpp::firmware::v1::ExecuteCommandResponse, tpp_firmware_v1_ExecuteCommandResponse, tpp::firmware::v1::link::kExecuteCommandResponseMaxSize);
+TPP_LINK_NANOPB_CODEC_FOR(tpp::firmware::v1::ExecuteCommandResponse, tpp_firmware_v1_ExecuteCommandResponse,
+                          tpp::firmware::v1::link::kExecuteCommandResponseMaxSize);
 
 /// The codec of PublishEventRequest.
 TPP_LINK_NANOPB_CODEC_FOR(tpp::firmware::v1::PublishEventRequest, tpp_firmware_v1_PublishEventRequest, tpp::firmware::v1::link::kPublishEventRequestMaxSize);

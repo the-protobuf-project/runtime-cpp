@@ -5,8 +5,8 @@
 
 #include "link/drivers/conn/conn.h"
 
-#define MAX_ROUNDS 16u  /**< events handled by one step, each followed by one pump */
-#define RETRY_MS 100u   /**< when to come back after a nonce source that has no value (events hook only) */
+#define MAX_ROUNDS 16u /**< events handled by one step, each followed by one pump */
+#define RETRY_MS 100u  /**< when to come back after a nonce source that has no value (events hook only) */
 
 /** The nonce of a new attempt: INVALID_ARGUMENT when the conn has no source, IO when the source has no value (then *nonce is 0). @param conn the conn @param nonce receives the nonce @return TPP_LINK_OK, or an error code as above */
 static int32_t nonce_of(const tpp_link_conn *conn, uint32_t *nonce) {
@@ -41,14 +41,14 @@ static int32_t go_up(tpp_link_conn *conn, uint32_t unit, uint64_t now_ms) {
 /** Applies one event to the link. @param conn the conn @param ev the event @param now_ms the time now, in ms @return TPP_LINK_OK, or the link's error; INVALID_ARGUMENT for an unknown event */
 static int32_t apply(tpp_link_conn *conn, const tpp_link_conn_event *ev, uint64_t now_ms) {
     switch (ev->kind) {
-    case TPP_LINK_CONN_UP:
-        return ev->unit == 0u ? TPP_LINK_E_INVALID_ARGUMENT : go_up(conn, ev->unit, now_ms);
-    case TPP_LINK_CONN_DOWN:
-        return tpp_link_transport_down(conn->link, now_ms);
-    case TPP_LINK_CONN_UNIT:
-        return tpp_link_set_mtu(conn->link, ev->unit, now_ms);
-    default:
-        return TPP_LINK_E_INVALID_ARGUMENT;
+        case TPP_LINK_CONN_UP:
+            return ev->unit == 0u ? TPP_LINK_E_INVALID_ARGUMENT : go_up(conn, ev->unit, now_ms);
+        case TPP_LINK_CONN_DOWN:
+            return tpp_link_transport_down(conn->link, now_ms);
+        case TPP_LINK_CONN_UNIT:
+            return tpp_link_set_mtu(conn->link, ev->unit, now_ms);
+        default:
+            return TPP_LINK_E_INVALID_ARGUMENT;
     }
 }
 
@@ -99,7 +99,7 @@ static int32_t step_events(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_
     for (;;) {
         tpp_link_conn_event ev;
         const int32_t have = next_event(conn, &ev);
-        note(&first, have); /* the hook failed: no event, and the pump still runs once */
+        note(&first, have);                        /* the hook failed: no event, and the pump still runs once */
         const int last = have <= 0 && rounds > 0u; /* the pump has run since the last event and none is left: this pump is the last call */
         if (have > 0) {
             const int32_t rc = apply(conn, &ev, now_ms);

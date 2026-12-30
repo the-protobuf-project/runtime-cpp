@@ -24,7 +24,9 @@ constexpr std::uint32_t HelloCapabilityMask() {
 }
 
 /** The highest final ACK status that the builder writes (spec.md section 3.3): 7 MALFORMED, or 8 AUTH in a build with security; 9 to 15 are never sent. */
-constexpr std::uint32_t MaxAckStatus() { return TPP_LINK_SECURITY ? 8u : 7u; }
+constexpr std::uint32_t MaxAckStatus() {
+  return TPP_LINK_SECURITY ? 8u : 7u;
+}
 
 /**
  * Parses in as a packet. A packet that parses has its fields and its body inside the input, and rebuilt with the builders

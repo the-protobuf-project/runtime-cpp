@@ -45,7 +45,8 @@ static inline uint32_t tpp_link_sec_size(const tpp_link *l, uint32_t ch, uint32_
 
 /** The packet size that a slot of channel ch and kind has to fit into when the usable size becomes usable: usable minus 21 for a message that travels sealed (spec.md section 4.2). @param l the link @param ch the channel @param kind the kind of the message @param usable the usable packet size @return the packet size to fit into */
 static inline uint32_t tpp_link_sec_room(const tpp_link *l, uint32_t ch, uint32_t kind, uint32_t usable) {
-    return (tpp_link_sec_keyed(l) && !(ch == 0u && kind == (uint32_t)TPP_LINK_OP_SECURE)) ? (usable > TPP_LINK_SEAL_BYTES ? usable - TPP_LINK_SEAL_BYTES : 0u) : usable;
+    return (tpp_link_sec_keyed(l) && !(ch == 0u && kind == (uint32_t)TPP_LINK_OP_SECURE)) ? (usable > TPP_LINK_SEAL_BYTES ? usable - TPP_LINK_SEAL_BYTES : 0u)
+                                                                                          : usable;
 }
 
 /** True when a keyed session cannot make a packet any more: the usable size is below 41, the unit floor (spec.md section 4.2). @param l the link @param usable the usable packet size @return 1 when below the floor, else 0 */

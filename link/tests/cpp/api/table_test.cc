@@ -15,9 +15,9 @@ constexpr Method<Interval, Interval> kSet{.id = 33, .channel = 2};
 
 /// What the tests saw.
 struct Seen {
-  int first = 0;                 ///< Runs of the first handler.
-  int second = 0;                ///< Runs of the second handler.
-  std::vector<Rpc> results;      ///< Final statuses of acknowledged publishes and of calls.
+  int first = 0;             ///< Runs of the first handler.
+  int second = 0;            ///< Runs of the second handler.
+  std::vector<Rpc> results;  ///< Final statuses of acknowledged publishes and of calls.
 };
 
 /// Calls kSet from b and records the final status in s.
@@ -33,8 +33,18 @@ TEST(Table, ASecondServeOfAnIdIsRefusedAndTheFirstHandlerStays) {
   Seen s;
   Call keep;
   ASSERT_TRUE(p.Open());
-  EXPECT_ST(p.a.serve(kSet, [&s](const Interval&, Reply<Interval> r) -> Status { ++s.first; return r.ok(Interval{1}) ? Status::Ok : Status::Busy; }), Ok);
-  EXPECT_ST(p.a.serve(kSet, [&s](const Interval&, Reply<Interval> r) -> Status { ++s.second; return r.ok(Interval{2}) ? Status::Ok : Status::Busy; }), InvalidArgument);
+  EXPECT_ST(p.a.serve(kSet,
+                      [&s](const Interval&, Reply<Interval> r) -> Status {
+                        ++s.first;
+                        return r.ok(Interval{1}) ? Status::Ok : Status::Busy;
+                      }),
+            Ok);
+  EXPECT_ST(p.a.serve(kSet,
+                      [&s](const Interval&, Reply<Interval> r) -> Status {
+                        ++s.second;
+                        return r.ok(Interval{2}) ? Status::Ok : Status::Busy;
+                      }),
+            InvalidArgument);
   CallSet(p, s, keep);
   EXPECT_EQ(s.first, 1);
   EXPECT_EQ(s.second, 0);
@@ -107,9 +117,14 @@ TEST(Table, AReservedIdAnswersNoHandlerUntilAHandlerTakesIt) {
   EXPECT_ST(p.b.publish(kTopic, Reading{}, p.now, [&s](Rpc r) { s.results.push_back(r); }), Ok);
   p.Settle();
   ASSERT_EQ(s.results.size(), 1U);
-  EXPECT_TRUE(s.results[0] == Rpc::Unimplemented);  // reserved, no handler yet
+  EXPECT_TRUE(s.results[0] == Rpc::Unimplemented);                     // reserved, no handler yet
   EXPECT_ST(p.a.on(kTopic, [&s](const Reading&) { ++s.first; }), Ok);  // takes the reserved entry
-  EXPECT_ST(p.a.serve(kSet, [&s](const Interval&, Reply<Interval> r) -> Status { ++s.second; return r.ok(Interval{1}) ? Status::Ok : Status::Busy; }), Ok);
+  EXPECT_ST(p.a.serve(kSet,
+                      [&s](const Interval&, Reply<Interval> r) -> Status {
+                        ++s.second;
+                        return r.ok(Interval{1}) ? Status::Ok : Status::Busy;
+                      }),
+            Ok);
   EXPECT_ST(p.a.serve(kSet, [](const Interval&, Reply<Interval>) {}), InvalidArgument);
   EXPECT_ST(p.a.retire(34), Ok);  // already retired by reserve: no entry
   EXPECT_ST(p.a.serve(Method<Interval, Interval>{.id = 34, .channel = 2}, [](const Interval&, Reply<Interval>) {}), UnknownId);
@@ -121,9 +136,9 @@ TEST(Table, ReserveIsAllOrNothing) {
   const std::uint32_t three[] = {32, 33, 34};
   const std::uint32_t one[] = {40};
   EXPECT_ST(p.a.reserve(four), BufferTooSmall);
-  EXPECT_ST(p.a.reserve(three), Ok);  // nothing was kept by the refused one
-  EXPECT_ST(p.a.reserve(three), InvalidArgument);  // a second Use of the same service
-  EXPECT_ST(p.a.reserve(one), BufferTooSmall);     // the table is full
+  EXPECT_ST(p.a.reserve(three), Ok);                // nothing was kept by the refused one
+  EXPECT_ST(p.a.reserve(three), InvalidArgument);   // a second Use of the same service
+  EXPECT_ST(p.a.reserve(one), BufferTooSmall);      // the table is full
   EXPECT_ST(p.a.reserve({}, one), BufferTooSmall);  // a retired id needs an entry too
   const std::uint32_t bad[] = {7};
   EXPECT_ST(p.a.reserve(bad), InvalidArgument);

@@ -14,8 +14,8 @@ namespace {
 using namespace tpp_test;
 
 // One DATA example: the packet, its fixed fields, the message header (null: none) and the payload after it.
-void CheckData(const char* hex, std::uint8_t flags, std::uint8_t channel, std::uint8_t kind, std::uint8_t seq,
-               std::uint32_t offset, std::uint32_t total_len, const tpp_link_msg_head* head, const char* payload) {
+void CheckData(const char* hex, std::uint8_t flags, std::uint8_t channel, std::uint8_t kind, std::uint8_t seq, std::uint32_t offset, std::uint32_t total_len,
+               const tpp_link_msg_head* head, const char* payload) {
   const Bytes packet = Hex(hex);
   const Parsed r = Parse(packet);
   ASSERT_EQ(r.rc, TPP_LINK_OK);
@@ -79,12 +79,17 @@ TEST(Examples, X2RequestAckReplyAck) {
 }
 
 TEST(Examples, X3HellosAndSetup) {
-  struct Row { const char* hex; std::uint8_t e; std::uint32_t mine, echo; std::uint16_t message; std::uint8_t window; };
-  const Row rows[] = {
-      {"00 11 44 33 22 11 00 00 00 00 F4 00 00 04 08 01 03 00", 0, 0x11223344u, 0, 1024, 8},
-      {"00 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00", 0, 0xA1B2C3D4u, 0x11223344u, 256, 4},
-      {"01 11 44 33 22 11 D4 C3 B2 A1 F4 00 00 04 08 01 03 00", 1, 0x11223344u, 0xA1B2C3D4u, 1024, 8},
-      {"01 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00", 1, 0xA1B2C3D4u, 0x11223344u, 256, 4}};
+  struct Row {
+    const char* hex;
+    std::uint8_t e;
+    std::uint32_t mine, echo;
+    std::uint16_t message;
+    std::uint8_t window;
+  };
+  const Row rows[] = {{"00 11 44 33 22 11 00 00 00 00 F4 00 00 04 08 01 03 00", 0, 0x11223344u, 0, 1024, 8},
+                      {"00 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00", 0, 0xA1B2C3D4u, 0x11223344u, 256, 4},
+                      {"01 11 44 33 22 11 D4 C3 B2 A1 F4 00 00 04 08 01 03 00", 1, 0x11223344u, 0xA1B2C3D4u, 1024, 8},
+                      {"01 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00", 1, 0xA1B2C3D4u, 0x11223344u, 256, 4}};
   for (const Row& row : rows) {
     const Parsed r = Parse(Hex(row.hex));
     ASSERT_EQ(r.rc, TPP_LINK_OK);
@@ -132,10 +137,13 @@ Bytes SerialFrame(std::uint32_t first, std::uint32_t second, const Bytes& packet
   std::uint32_t crc = 0;
   EXPECT_EQ(tpp_link_crc32_packet(first, second, packet.data(), static_cast<std::uint32_t>(packet.size()), &crc), TPP_LINK_OK);
   Bytes content = packet;
-  for (int i = 0; i < 4; ++i) content.push_back(static_cast<std::uint8_t>(crc >> (8 * i)));
+  for (int i = 0; i < 4; ++i) {
+    content.push_back(static_cast<std::uint8_t>(crc >> (8 * i)));
+  }
   Bytes frame(content.size() + 8);
   std::uint32_t n = 0;
-  EXPECT_EQ(tpp_link_cobs_encode(content.data(), static_cast<std::uint32_t>(content.size()), frame.data(), static_cast<std::uint32_t>(frame.size()), &n), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_cobs_encode(content.data(), static_cast<std::uint32_t>(content.size()), frame.data(), static_cast<std::uint32_t>(frame.size()), &n),
+            TPP_LINK_OK);
   frame.resize(n);
   frame.push_back(0);
   return frame;

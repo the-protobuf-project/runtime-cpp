@@ -132,8 +132,7 @@ static int32_t fill(tpp_link *l, const tpp_link_pkt *p, uint32_t idx, uint32_t *
     return TPP_LINK_OK;
 }
 
-int32_t tpp_link_chrx_fragment(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head *h, uint32_t *outcome,
-                               tpp_link_rx_msg *msg) {
+int32_t tpp_link_chrx_fragment(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head *h, uint32_t *outcome, tpp_link_rx_msg *msg) {
     uint32_t ackreq = (p->flags & TPP_LINK_PF_ACKREQ) != 0u ? 1u : 0u;
     int32_t idx;
     if (p->channel >= l->kept.channels || outcome == NULL || msg == NULL) {

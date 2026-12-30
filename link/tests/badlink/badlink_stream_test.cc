@@ -17,20 +17,19 @@ using namespace badstream;
 constexpr std::uint64_t kTarget = 10000;  // items in each direction
 
 // One run; prints a row, so that a failure can be repeated: the seed, the profile and the window are all there is to it.
-template <Limits L>
-void Check(const Profile& p, std::uint64_t seed, std::uint32_t mtu, std::uint32_t window) {
+template <Limits L> void Check(const Profile& p, std::uint64_t seed, std::uint32_t mtu, std::uint32_t window) {
   Sim<L> sim(p, seed, mtu);
   ASSERT_TRUE(sim.ok());
   const bool ok = sim.Run(kTarget, 400);
   const tpp_host_bad_counters b = sim.Bad();
   const Tally& t = sim.tally;
-  std::printf("%-13s seed %2llu W %2u mtu %3u: %llu request and %llu reply items, %u calls (%u ok, %u unavailable, %u deadline or busy), %u lost %u opened, "
-              "bad link: %llu units, %llu dropped %llu repeated %llu reordered %llu delayed %llu corrupted, %llu s virtual\n",
-              p.name, static_cast<unsigned long long>(seed), window, mtu, static_cast<unsigned long long>(t.req_items),
-              static_cast<unsigned long long>(t.rep_items), t.calls, t.ok, t.unavailable, t.deadline, t.lost, t.opened,
-              static_cast<unsigned long long>(b.in), static_cast<unsigned long long>(b.dropped), static_cast<unsigned long long>(b.repeated),
-              static_cast<unsigned long long>(b.reordered), static_cast<unsigned long long>(b.delayed), static_cast<unsigned long long>(b.corrupted),
-              static_cast<unsigned long long>(t.vtime_ms / 1000));
+  std::printf(
+      "%-13s seed %2llu W %2u mtu %3u: %llu request and %llu reply items, %u calls (%u ok, %u unavailable, %u deadline or busy), %u lost %u opened, "
+      "bad link: %llu units, %llu dropped %llu repeated %llu reordered %llu delayed %llu corrupted, %llu s virtual\n",
+      p.name, static_cast<unsigned long long>(seed), window, mtu, static_cast<unsigned long long>(t.req_items), static_cast<unsigned long long>(t.rep_items),
+      t.calls, t.ok, t.unavailable, t.deadline, t.lost, t.opened, static_cast<unsigned long long>(b.in), static_cast<unsigned long long>(b.dropped),
+      static_cast<unsigned long long>(b.repeated), static_cast<unsigned long long>(b.reordered), static_cast<unsigned long long>(b.delayed),
+      static_cast<unsigned long long>(b.corrupted), static_cast<unsigned long long>(t.vtime_ms / 1000));
   EXPECT_TRUE(ok) << t.fail;
   EXPECT_GE(t.req_items, kTarget);
   EXPECT_GE(t.rep_items, kTarget);

@@ -34,13 +34,13 @@ class AlarmTable {
  private:
   /// One alarm.
   struct Alarm {
-    bool used = false;                   ///< Set.
+    bool used = false;                                      ///< Set.
     std::uint64_t when = 0 /**< Next time. */, period = 0;  ///< The period, and 0 for once.
-    AlarmId id = 0;                      ///< The handle of this use of the slot.
-    Hook<std::uint64_t> fn;              ///< What to call.
+    AlarmId id = 0;                                         ///< The handle of this use of the slot.
+    Hook<std::uint64_t> fn;                                 ///< What to call.
   };
-  Alarm alarms_[kMax];       ///< The alarms.
-  std::uint32_t uses_ = 0;   ///< Alarms set so far: the count inside the handles.
+  Alarm alarms_[kMax];      ///< The alarms.
+  std::uint32_t uses_ = 0;  ///< Alarms set so far: the count inside the handles.
 };
 
 }  // namespace tpp::fw

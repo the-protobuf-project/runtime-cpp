@@ -84,10 +84,11 @@ static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, 
     size = tpp_link_sec_size(l, ch, m.kind, size); /* a message that travels sealed has 21 bytes less (spec.md section 4.2) */
 #endif
     if (s != NULL && s->packet_size != 0u) {
-        size = s->packet_size; /* a message started keeps its packet size */
+        size = s->packet_size;                                                 /* a message started keeps its packet size */
     } else if (m.has_head != 0u && m.kind == (uint8_t)TPP_LINK_KIND_REQUEST) { /* the deadline field is the time remaining when the first packet is taken */
         uint32_t left = 0u;
-        if (tpp_link_caller_request(l, s->call_index, &left) != TPP_LINK_OK) { /* NOLINT(clang-analyzer-core.NullDereference): a REQUEST is no CANCEL, so s is set */
+        if (tpp_link_caller_request(l, s->call_index, &left) !=
+            TPP_LINK_OK) { /* NOLINT(clang-analyzer-core.NullDereference): a REQUEST is no CANCEL, so s is set */
             return TPP_LINK_E_NOT_FOUND;
         }
         m.head.deadline_ms = left;
@@ -116,8 +117,7 @@ TPP_LINK_NOINLINE static int32_t build_be(tpp_link *l, uint32_t ch, uint8_t *out
     for (i = 1u; i <= (uint32_t)l->kept.tx_slots; i++) { /* the oldest is the one furthest behind the next seq */
         const tpp_link_tx_slot *t = tpp_link_txs_c(l, i);
         uint32_t a = (uint32_t)(uint8_t)(c->snd_next_be - t->seq);
-        if ((t->state == TPP_LINK_TS_QUEUED || t->state == TPP_LINK_TS_SENDING) && t->channel == ch && (t->kind_flags & 0x10u) == 0u &&
-            a > age) {
+        if ((t->state == TPP_LINK_TS_QUEUED || t->state == TPP_LINK_TS_SENDING) && t->channel == ch && (t->kind_flags & 0x10u) == 0u && a > age) {
             best = i;
             age = a;
         }

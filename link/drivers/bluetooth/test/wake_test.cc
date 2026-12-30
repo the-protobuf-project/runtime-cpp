@@ -14,8 +14,12 @@ using wake_cases::Took;
 class Wake : public bttest::BtTest {
  protected:
   // The cases take a wait and a wake over the conn of a rig.
-  static std::int32_t Wait(Rig& r, std::uint64_t t) { return tpp_link_conn_wait(&r.conn, t); }
-  static std::int32_t Wakes(Rig& r) { return tpp_link_conn_wake(&r.conn); }
+  static std::int32_t Wait(Rig& r, std::uint64_t t) {
+    return tpp_link_conn_wait(&r.conn, t);
+  }
+  static std::int32_t Wakes(Rig& r) {
+    return tpp_link_conn_wake(&r.conn);
+  }
 };
 
 TEST_F(Wake, AWakeBeforeTheWaitIsKept) {

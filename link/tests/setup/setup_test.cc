@@ -13,10 +13,17 @@
 namespace tpp_test {
 namespace {
 // The peer's SETUP with seq 0 and the given TLVs (hex), as one 12 00 00 packet.
-std::string PeerSetup(const std::string& tlvs) { return "120000" + tlvs; }
+std::string PeerSetup(const std::string& tlvs) {
+  return "120000" + tlvs;
+}
 
-static const char* const kNamesOk = "0106" "0300" "7FBEBB14";
-static const char* const kSchemaOk = "0204" "E5AFA9BC";
+static const char* const kNamesOk =
+    "0106"
+    "0300"
+    "7FBEBB14";
+static const char* const kSchemaOk =
+    "0204"
+    "E5AFA9BC";
 static const char* const kCodecsOk = "030101";
 
 TEST(Setup, MySetupIsTheFirstAcknowledgedMessageOnChannelZero) {
@@ -47,7 +54,14 @@ TEST(Setup, EveryDifferenceIsReportedInOrderBeforeOpen) {
   r.Establish();
   (void)r.Tx();
   (void)r.Rx("200000");
-  (void)r.Rx(PeerSetup("0106" "0300" "DEADBEEF" "0204" "11223344" "03010" "5"));
+  (void)r.Rx(
+      PeerSetup("0106"
+                "0300"
+                "DEADBEEF"
+                "0204"
+                "11223344"
+                "03010"
+                "5"));
   EXPECT_EQ(r.Tx(), "200000");
   ASSERT_EQ(r.seen.size(), 4U);
   EXPECT_EQ(r.seen[0].code, static_cast<std::uint32_t>(TPP_LINK_EV_NAMES_DIFFER));
@@ -63,9 +77,16 @@ TEST(Setup, APeerWithAShorterTablePrefixAgreesOnTheShorterCount) {
   c.peer_names = 2;
   Rig r(c);
   r.Establish();
-  EXPECT_EQ(r.Tx(), "12000001060200" "64EEEF38" "0204E5AFA9BC030101");  // k = min(3, 2) with the digest of the first 2
+  EXPECT_EQ(r.Tx(),
+            "12000001060200"
+            "64EEEF38"
+            "0204E5AFA9BC030101");  // k = min(3, 2) with the digest of the first 2
   (void)r.Rx("200000");
-  (void)r.Rx(PeerSetup("0106" "0200" "64EEEF38" + std::string(kSchemaOk) + kCodecsOk));
+  (void)r.Rx(
+      PeerSetup("0106"
+                "0200"
+                "64EEEF38" +
+                std::string(kSchemaOk) + kCodecsOk));
   EXPECT_EQ(r.seen.back().code, static_cast<std::uint32_t>(TPP_LINK_EV_OPEN));
   EXPECT_EQ(r.seen.back().arg, 2);
   EXPECT_EQ(r.Events(TPP_LINK_EV_NAMES_DIFFER), 0U);
@@ -76,9 +97,17 @@ TEST(Setup, ATableOfZeroSendsZeroAndNeverReportsADifference) {
   c.peer_names = 0;
   Rig r(c);
   r.Establish();
-  EXPECT_EQ(r.Tx(), "120000" "0106" "000000000000" "0204E5AFA9BC030101");
+  EXPECT_EQ(r.Tx(),
+            "120000"
+            "0106"
+            "000000000000"
+            "0204E5AFA9BC030101");
   (void)r.Rx("200000");
-  (void)r.Rx(PeerSetup("0106" "0000" "00000000" + std::string(kSchemaOk) + kCodecsOk));
+  (void)r.Rx(
+      PeerSetup("0106"
+                "0000"
+                "00000000" +
+                std::string(kSchemaOk) + kCodecsOk));
   EXPECT_EQ(r.Events(TPP_LINK_EV_NAMES_DIFFER), 0U);
   EXPECT_EQ(r.seen.back().code, static_cast<std::uint32_t>(TPP_LINK_EV_OPEN));
   EXPECT_EQ(r.seen.back().arg, 0);
@@ -89,10 +118,17 @@ TEST(Setup, TheCodecOfEachDirectionIsTheFirstOfTheSendersListThatTheReceiverHas)
   c.codecs = {2, 1};
   Rig r(c);
   r.Establish();
-  EXPECT_EQ(r.Tx(), "13000000" "12" "010603007FBEBB140204E5AFA9BC03");  // my list, most preferred first, in two fragments
-  EXPECT_EQ(r.Tx(), "1300000F" "020201");
+  EXPECT_EQ(r.Tx(),
+            "13000000"
+            "12"
+            "010603007FBEBB140204E5AFA9BC03");  // my list, most preferred first, in two fragments
+  EXPECT_EQ(r.Tx(),
+            "1300000F"
+            "020201");
   (void)r.Rx("200000");
-  (void)r.Rx(PeerSetup(std::string(kNamesOk) + kSchemaOk + "0302" "0102"));
+  (void)r.Rx(PeerSetup(std::string(kNamesOk) + kSchemaOk +
+                       "0302"
+                       "0102"));
   EXPECT_EQ(r.Tx(), "200000");
   EXPECT_EQ(r.Events(TPP_LINK_EV_NO_CODEC), 0U);
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));

@@ -4,7 +4,7 @@
 # (link/platforms/stacks/can/sim). Added from link/drivers/CMakeLists.txt, which defines tpp_link_driver and tpp_link_conn. The binding needs no OS and no board. A build links
 # the port of its stack (a controller, source only: link/platforms/ports.md); the tests link the simulated bus.
 tpp_link_driver(tpp_link_isotp SOURCES src/config.c src/frames.c src/rx.c src/tx.c) # the engine: split, reassembly, flow control, the timers; pure, no allocation, no port
-tpp_link_driver(tpp_link_can SOURCES src/connect.c src/engine.c src/hand.c src/out.c DEPS tpp_link_isotp tpp_link_conn tpp_link_can_port)
+tpp_link_driver(tpp_link_can SOURCES src/connect.c src/engine.c src/hand.c src/offer.c src/out.c DEPS tpp_link_isotp tpp_link_conn tpp_link_can_port)
 add_library(tpp::link_can ALIAS tpp_link_can)
 
 if(TPP_BUILD_TESTS)

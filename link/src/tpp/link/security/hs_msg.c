@@ -12,7 +12,8 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 
-TPP_LINK_STATIC_ASSERT(offsetof(tpp_link_sec, u.k.send) == offsetof(tpp_link_sec, u.hs.e) && offsetof(tpp_link_sec, u.k.recv) == offsetof(tpp_link_sec, u.hs.re),
+TPP_LINK_STATIC_ASSERT(offsetof(tpp_link_sec, u.k.send) == offsetof(tpp_link_sec, u.hs.e) &&
+                           offsetof(tpp_link_sec, u.k.recv) == offsetof(tpp_link_sec, u.hs.re),
                        "Split writes the cipher keys over e and re");
 
 void tpp_link_sec_prologue(const tpp_link *l, uint32_t key_id, uint8_t out[36]) {
@@ -104,7 +105,9 @@ static uint32_t answer1(tpp_link *l, const uint8_t *p) {
         return tpp_link_sec_status(rc);
     }
     tpp_link_sec_keys(l);
-    return tpp_link_sec_queue(l, out) == TPP_LINK_OK ? (uint32_t)TPP_LINK_AS_OK : (uint32_t)TPP_LINK_AS_UNSUPPORTED; /* channel 0 has its own slot: not expected, and never on without message 2 */
+    return tpp_link_sec_queue(l, out) == TPP_LINK_OK
+               ? (uint32_t)TPP_LINK_AS_OK
+               : (uint32_t)TPP_LINK_AS_UNSUPPORTED; /* channel 0 has its own slot: not expected, and never on without message 2 */
 }
 
 /** The initiator, message 2: Noise read, Split. @param l the link @param p the SECURE message @return the final ACK status */

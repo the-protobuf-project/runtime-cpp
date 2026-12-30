@@ -38,8 +38,7 @@ static void settle(tpp_link *l, uint32_t i) {
     const uint32_t slot = tpp_link_co_droppable(l, i);
     const uint8_t st = tpp_link_out_c(l, i)->state;
     const uint32_t channel = tpp_link_out_c(l, i)->channel;
-    if (slot != 0u && (st == (uint8_t)TPP_LINK_CO_REPLIED || st == (uint8_t)TPP_LINK_CO_CANCELLING) &&
-        tpp_link_chtx_drop(l, slot) == TPP_LINK_OK) {
+    if (slot != 0u && (st == (uint8_t)TPP_LINK_CO_REPLIED || st == (uint8_t)TPP_LINK_CO_CANCELLING) && tpp_link_chtx_drop(l, slot) == TPP_LINK_OK) {
         tpp_link_co_free(l, i);
         (void)tpp_link_caller_flush(l); /* the position of the channel is free: a CANCEL that waited for it goes first */
         (void)tpp_link_chtx_notify(l, channel);

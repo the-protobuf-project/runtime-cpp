@@ -27,7 +27,9 @@ inline Parsed Parse(const Bytes& in) {
   const Bytes copy(in);  // exact size: its end is the end of the heap block
   Parsed r;
   r.rc = tpp_link_pkt_parse(copy.data(), static_cast<std::uint32_t>(copy.size()), &r.pkt);
-  if (r.rc == TPP_LINK_OK && r.pkt.body != nullptr) r.body.assign(r.pkt.body, r.pkt.body + r.pkt.body_len);
+  if (r.rc == TPP_LINK_OK && r.pkt.body != nullptr) {
+    r.body.assign(r.pkt.body, r.pkt.body + r.pkt.body_len);
+  }
   r.pkt.body = nullptr;
   return r;
 }
@@ -67,7 +69,9 @@ inline Bytes BuildData(const tpp_link_pkt& p, const tpp_link_msg_head* h, std::i
   Bytes out(70000);
   std::uint32_t len = 0;
   const std::int32_t r = tpp_link_pkt_put_data(&p, h, out.data(), static_cast<std::uint32_t>(out.size()), &len);
-  if (rc != nullptr) *rc = r;
+  if (rc != nullptr) {
+    *rc = r;
+  }
   out.resize(r == TPP_LINK_OK ? len : 0);
   return out;
 }
@@ -77,7 +81,9 @@ inline Bytes BuildAck(const tpp_link_pkt& p, std::int32_t* rc = nullptr) {
   Bytes out(16);
   std::uint32_t len = 0;
   const std::int32_t r = tpp_link_pkt_put_ack(&p, out.data(), static_cast<std::uint32_t>(out.size()), &len);
-  if (rc != nullptr) *rc = r;
+  if (rc != nullptr) {
+    *rc = r;
+  }
   out.resize(r == TPP_LINK_OK ? len : 0);
   return out;
 }
@@ -87,7 +93,9 @@ inline Bytes BuildHello(const tpp_link_pkt& p, std::int32_t* rc = nullptr) {
   Bytes out(32);
   std::uint32_t len = 0;
   const std::int32_t r = tpp_link_pkt_put_hello(&p, out.data(), static_cast<std::uint32_t>(out.size()), &len);
-  if (rc != nullptr) *rc = r;
+  if (rc != nullptr) {
+    *rc = r;
+  }
   out.resize(r == TPP_LINK_OK ? len : 0);
   return out;
 }

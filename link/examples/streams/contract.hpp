@@ -41,12 +41,13 @@ inline constexpr tpp::link::BothStreamsMethod<Number, Number> kDouble{.id = 34, 
  * Runs both links, a millisecond at a time from now, until done() is true; done() is where a program sends. False after 20 seconds of that clock.
  * A wire in memory loses nothing, so the clock is the only thing that moves.
  */
-template <class F>
-bool Drive(tpp::link::Connection& a, tpp::link::Connection& b, std::uint64_t& now, const F& done) {
+template <class F> bool Drive(tpp::link::Connection& a, tpp::link::Connection& b, std::uint64_t& now, const F& done) {
   for (std::uint64_t end = now + 20000; now < end; ++now) {
     a.pump(now);
     b.pump(now);
-    if (done()) return true;
+    if (done()) {
+      return true;
+    }
   }
   return false;
 }
@@ -54,18 +55,21 @@ bool Drive(tpp::link::Connection& a, tpp::link::Connection& b, std::uint64_t& no
 }  // namespace streams
 
 /** The codec of a Number: its four bytes. */
-template <>
-struct tpp::link::CodecFor<streams::Number> {
+template <> struct tpp::link::CodecFor<streams::Number> {
   /** Writes the four bytes; BufferTooSmall when out is shorter. */
   static Result<std::size_t> encode(const streams::Number& v, std::span<std::byte> out) {
-    if (out.size() < sizeof v) return Status::BufferTooSmall;
+    if (out.size() < sizeof v) {
+      return Status::BufferTooSmall;
+    }
     std::memcpy(out.data(), &v, sizeof v);
     return sizeof v;
   }
   /** Reads the four bytes; InvalidArgument for another size. */
   static Result<streams::Number> decode(std::span<const std::byte> in) {
     streams::Number v{};
-    if (in.size() != sizeof v) return Status::InvalidArgument;
+    if (in.size() != sizeof v) {
+      return Status::InvalidArgument;
+    }
     std::memcpy(&v, in.data(), sizeof v);
     return v;
   }

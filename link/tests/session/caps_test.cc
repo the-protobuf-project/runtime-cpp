@@ -47,8 +47,7 @@ TEST_P(Caps, BitTrailerAndAckTimeoutFollowTheFacts) {
   const Bytes peer = Hello(kPeer, kMine);  // a RELIABLE peer, echoing me: ESTABLISHED, my SETUP is sent and waits for its ACK
   ASSERT_EQ(r.Rx(f.crc ? WithCrc(peer, 0, 0) : peer), TPP_LINK_OK);
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED));
-  while (!r.Take().empty()) {
-  }
+  while (!r.Take().empty()) {}
   EXPECT_EQ(tpp_link_next_deadline(r.l()), 1000U + f.ack_timeout);
 }
 

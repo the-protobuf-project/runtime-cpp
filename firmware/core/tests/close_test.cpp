@@ -18,7 +18,9 @@ struct Ear final : tpp::fw::RunnerListener {
     losses += e.code == tpp::link::Ev::Lost ? 1 : 0;
   }
   void round(std::uint64_t) override {}
-  std::uint64_t next() const override { return UINT64_MAX; }
+  std::uint64_t next() const override {
+    return UINT64_MAX;
+  }
   void stopping() override {}
 };
 /// Safe after 2 s.

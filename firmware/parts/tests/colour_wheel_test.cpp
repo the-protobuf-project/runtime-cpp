@@ -13,9 +13,13 @@ using tpp::fw::kDark;
 
 namespace {
 /// The strongest channel.
-int Most(Colour c) { return std::max({c.red, c.green, c.blue}); }
+int Most(Colour c) {
+  return std::max({c.red, c.green, c.blue});
+}
 /// The weakest channel.
-int Least(Colour c) { return std::min({c.red, c.green, c.blue}); }
+int Least(Colour c) {
+  return std::min({c.red, c.green, c.blue});
+}
 
 TEST(ColourWheel, TheSixCornersArePure) {
   static_assert(FromHsv(0, 100, 100) == Colour{255, 0, 0});

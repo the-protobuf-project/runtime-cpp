@@ -11,24 +11,28 @@
 namespace tpp::fw {
 
 /// A small callable kept in place, no heap: trivially copyable and at most three pointers big, like Link's own handlers. Called with one Arg.
-template <class Arg>
-class Hook {
+template <class Arg> class Hook {
  public:
   /// An empty hook; calling it does nothing.
   constexpr Hook() = default;
   /// Keeps a copy of f, a callable taking Arg (a lambda that captures this, for example). @param f the callable
   template <class F>
     requires(!std::is_same_v<F, Hook>)
-  Hook(const F& f) :  // NOLINT(misc-explicit-constructor,google-explicit-constructor): a lambda is passed where a hook is taken
-      fn_([](const void* s, Arg a) { (*static_cast<const F*>(s))(a); }) {
+  Hook(const F& f)
+      :  // NOLINT(misc-explicit-constructor,google-explicit-constructor): a lambda is passed where a hook is taken
+        fn_([](const void* s, Arg a) { (*static_cast<const F*>(s))(a); }) {
     static_assert(sizeof(F) <= sizeof store_ && std::is_trivially_copyable_v<F>, "a hook is at most three pointers and trivially copyable");
     ::new (static_cast<void*>(store_)) F(f);
   }
   /// True when a callable is kept.
-  explicit operator bool() const { return fn_ != nullptr; }
+  explicit operator bool() const {
+    return fn_ != nullptr;
+  }
   /// Calls it; does nothing when empty. @param a the argument
   void operator()(Arg a) const {
-    if (fn_ != nullptr) fn_(store_, a);
+    if (fn_ != nullptr) {
+      fn_(store_, a);
+    }
   }
 
  private:

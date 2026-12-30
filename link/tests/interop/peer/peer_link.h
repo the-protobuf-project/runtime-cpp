@@ -31,7 +31,11 @@ struct LinkSetup {
 LinkSetup SetupOf(const std::vector<std::uint64_t>& n);
 
 /// A deliberate fault, to prove that the orchestrator notices: report the third delivery twice, or never report the first done line.
-enum class Fault : std::uint8_t { kNone, kDupDelivery, kDropDone };
+enum class Fault : std::uint8_t {
+  kNone,
+  kDupDelivery,
+  kDropDone
+};
 
 /// Where the lines of the peer go (one line, no LF).
 using EmitFn = void (*)(void* ctx, const std::string& line);
@@ -50,7 +54,9 @@ class PeerLink {
   /// Builds a fresh link in state CLOSED (the nonce count starts again); the C result. A refused setup changes nothing.
   std::int32_t Init(const LinkSetup& s);
   /// True after a successful Init.
-  bool ready() const { return link_ != nullptr; }
+  bool ready() const {
+    return link_ != nullptr;
+  }
   /// The entry points of the core, one by one; each returns the C result.
   std::int32_t Up(std::uint64_t now);
   /// transport_down.
@@ -90,7 +96,9 @@ class PeerLink {
   /// The counters of the current link object.
   std::int32_t Counters(tpp_link_counters* c) const;
   /// The link, for a pump (UDP mode).
-  tpp_link* link() { return link_; }
+  tpp_link* link() {
+    return link_;
+  }
   /// A way to build the link other than tpp_link_init on this peer's own memory (the CAN mode makes it with a driver's factory, which owns the memory): make
   /// gives the link for cfg (the C result, and the link in *out); release ends it, as tpp_link_deinit ends the other. Set before init; a restart builds again.
   struct Factory {
@@ -100,7 +108,9 @@ class PeerLink {
     std::function<void()> release;
   };
   /// Takes the factory (see Factory); the default is none.
-  void SetFactory(Factory f) { factory_ = std::move(f); }
+  void SetFactory(Factory f) {
+    factory_ = std::move(f);
+  }
   /// The fault to inject.
   Fault fault = Fault::kNone;
   /// The protection of every link this peer builds (a restart builds it again); set before init. Off by default.

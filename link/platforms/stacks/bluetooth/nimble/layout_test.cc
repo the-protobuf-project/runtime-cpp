@@ -24,8 +24,8 @@ TEST(NimbleLayout, NotifiedMapsTheCodesOfNimble) {
 
 TEST(NimbleLayout, TerminatedMapsTheCodesOfGapTerminate) {
   EXPECT_EQ(tpp_nimble_terminated(0), TPP_LINK_OK);
-  EXPECT_EQ(tpp_nimble_terminated(2), TPP_LINK_OK);            // EALREADY: it ends already, DISCONNECTED follows
-  EXPECT_EQ(tpp_nimble_terminated(7), TPP_LINK_E_BAD_STATE);   // ENOTCONN: nothing follows
+  EXPECT_EQ(tpp_nimble_terminated(2), TPP_LINK_OK);           // EALREADY: it ends already, DISCONNECTED follows
+  EXPECT_EQ(tpp_nimble_terminated(7), TPP_LINK_E_BAD_STATE);  // ENOTCONN: nothing follows
   EXPECT_EQ(tpp_nimble_terminated(15), TPP_LINK_E_IO);
   EXPECT_EQ(tpp_nimble_terminated(0x20C), TPP_LINK_E_IO);
 }
@@ -33,12 +33,12 @@ TEST(NimbleLayout, TerminatedMapsTheCodesOfGapTerminate) {
 TEST(NimbleLayout, ReasonNamesTheCodesOfADisconnect) {
   // NimBLE gives 0x200 + the HCI code (BLE_HS_HCI_ERR); the HCI codes are those of the Core Specification, Vol 1, Part F, section 1.3.
   EXPECT_STREQ(tpp_nimble_reason_name(0), "none");
-  EXPECT_STREQ(tpp_nimble_reason_name(0x208), "supervision timeout");        // 0x08
-  EXPECT_STREQ(tpp_nimble_reason_name(0x213), "remote user terminated");     // 0x13: the phone ended it
-  EXPECT_STREQ(tpp_nimble_reason_name(0x216), "local host terminated");      // 0x16: tpp_bt_port_disconnect
-  EXPECT_STREQ(tpp_nimble_reason_name(0x206), "pin or key missing");         // 0x06: the phone's bond is not ours
-  EXPECT_STREQ(tpp_nimble_reason_name(0x23D), "mic failure");                // 0x3D
-  EXPECT_STREQ(tpp_nimble_reason_name(0x23E), "failed to establish");        // 0x3E, the 0x3e of the first run's "Reattempt advertising"
+  EXPECT_STREQ(tpp_nimble_reason_name(0x208), "supervision timeout");     // 0x08
+  EXPECT_STREQ(tpp_nimble_reason_name(0x213), "remote user terminated");  // 0x13: the phone ended it
+  EXPECT_STREQ(tpp_nimble_reason_name(0x216), "local host terminated");   // 0x16: tpp_bt_port_disconnect
+  EXPECT_STREQ(tpp_nimble_reason_name(0x206), "pin or key missing");      // 0x06: the phone's bond is not ours
+  EXPECT_STREQ(tpp_nimble_reason_name(0x23D), "mic failure");             // 0x3D
+  EXPECT_STREQ(tpp_nimble_reason_name(0x23E), "failed to establish");     // 0x3E, the 0x3e of the first run's "Reattempt advertising"
   // Not an HCI code of the table, a host code (ETIMEOUT 13), an ATT code (0x100 + 0x0F), and values outside every range.
   for (const int other : {0x201, 13, 0x10F, 0x300, 0x2FF, 1, -1}) {
     EXPECT_STREQ(tpp_nimble_reason_name(other), "other");

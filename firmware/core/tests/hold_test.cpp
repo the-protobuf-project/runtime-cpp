@@ -11,27 +11,35 @@
 using namespace tpp::fw;
 
 namespace {
-constexpr Wire kWires[] = {{"relay", 3, Role::Output, Active::High, 0, false, 500}, {"dimmer", 10, Role::Output, Active::High, 0, true, 500},
-                           {"rgb", 48, Role::Output, Active::High, 0, true, 500}, {"free", 4, Role::Output, Active::High, 0, false}};
+constexpr Wire kWires[] = {{"relay", 3, Role::Output, Active::High, 0, false, 500},
+                           {"dimmer", 10, Role::Output, Active::High, 0, true, 500},
+                           {"rgb", 48, Role::Output, Active::High, 0, true, 500},
+                           {"free", 4, Role::Output, Active::High, 0, false}};
 /// The four parts on a runner with no link.
 struct Desk {
-  std::uint64_t now = 1000;   ///< The clock.
-  Runner runner;              ///< The runner.
-  Led relay{kWires[0]};       ///< A plain output.
-  Dimmer dimmer{kWires[1]};   ///< A PWM output.
-  RgbLed rgb{kWires[2]};      ///< An addressable LED.
-  Led free_led{kWires[3]};    ///< An output with no hold time.
-  Glow glow{rgb};             ///< Smooth colours.
+  std::uint64_t now = 1000;  ///< The clock.
+  Runner runner;             ///< The runner.
+  Led relay{kWires[0]};      ///< A plain output.
+  Dimmer dimmer{kWires[1]};  ///< A PWM output.
+  RgbLed rgb{kWires[2]};     ///< An addressable LED.
+  Led free_led{kWires[3]};   ///< An output with no hold time.
+  Glow glow{rgb};            ///< Smooth colours.
   /// Wires and starts, unless the test wants to do that itself.
   explicit Desk(bool start = true) {
     sim::reset();
     EXPECT_TRUE(runner.wire(kWires).ok());
-    for (Part* p : {static_cast<Part*>(&relay), static_cast<Part*>(&dimmer), static_cast<Part*>(&rgb), static_cast<Part*>(&free_led)}) EXPECT_TRUE(runner.add(*p).ok());
-    if (start) EXPECT_TRUE(runner.start(now).ok());
+    for (Part* p : {static_cast<Part*>(&relay), static_cast<Part*>(&dimmer), static_cast<Part*>(&rgb), static_cast<Part*>(&free_led)}) {
+      EXPECT_TRUE(runner.add(*p).ok());
+    }
+    if (start) {
+      EXPECT_TRUE(runner.start(now).ok());
+    }
   }
   /// A round at each millisecond.
   void Run(std::uint32_t ms) {
-    for (const std::uint64_t end = now + ms; now < end;) runner.run_due(++now);
+    for (const std::uint64_t end = now + ms; now < end;) {
+      runner.run_due(++now);
+    }
   }
   /// Switches everything on.
   void On() {
@@ -41,13 +49,15 @@ struct Desk {
     EXPECT_EQ(free_led.set(true), 0);
   }
   /// How many of the three with a hold time are on.
-  int Lit() const { return sim::level(3) + (sim::pwm_permille(10) != 0 ? 1 : 0) + (sim::rgb(48) != 0 ? 1 : 0); }
+  int Lit() const {
+    return sim::level(3) + (sim::pwm_permille(10) != 0 ? 1 : 0) + (sim::rgb(48) != 0 ? 1 : 0);
+  }
 };
 
 TEST(Hold, EveryKindOfPartGoesSafeAtTheTimeAndOneWithNoLimitStays) {
   Desk d;
   d.On();
-  d.Run(1);  // the round that sees the writes, at 1001
+  d.Run(1);                                         // the round that sees the writes, at 1001
   EXPECT_EQ(d.runner.run_due(d.now), d.now + 500);  // the runner asks to be called then
   d.Run(499);
   EXPECT_EQ(d.Lit(), 3);
@@ -56,7 +66,7 @@ TEST(Hold, EveryKindOfPartGoesSafeAtTheTimeAndOneWithNoLimitStays) {
   EXPECT_EQ(d.dimmer.value(), 0u);
   EXPECT_FALSE(d.rgb.is_on());
   EXPECT_EQ(sim::level(4), 1);
-  d.Run(5000);  // there is no link, so safe_after is due too
+  d.Run(5000);                                     // there is no link, so safe_after is due too
   EXPECT_EQ(d.runner.run_due(d.now), UINT64_MAX);  // and it sleeps again
   d.On();
   d.Run(400);
@@ -94,8 +104,7 @@ TEST(Hold, TheCInterfaceIsTheSame) {
 
 TEST(Hold, AFullAlarmTableChangesNothing) {
   Desk d;
-  while (d.runner.once(UINT64_MAX - 1, [](std::uint64_t) {}).ok()) {
-  }
+  while (d.runner.once(UINT64_MAX - 1, [](std::uint64_t) {}).ok()) {}
   d.On();
   d.Run(502);
   EXPECT_EQ(d.Lit(), 0);

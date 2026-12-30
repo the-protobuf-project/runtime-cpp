@@ -18,9 +18,9 @@ extern "C" {
 
 /** Result of tpp_link_rx_precheck: the packet may go on; it is refused with the final ACK status in *status; or it is dropped silently. */
 enum {
-    TPP_LINK_ADM_PASS = 0,             /**< the packet may go on */
-    TPP_LINK_ADM_REFUSE = 1,           /**< refused with the final ACK status in *status */
-    TPP_LINK_ADM_DROP = 2              /**< dropped silently */
+    TPP_LINK_ADM_PASS = 0,   /**< the packet may go on */
+    TPP_LINK_ADM_REFUSE = 1, /**< refused with the final ACK status in *status */
+    TPP_LINK_ADM_DROP = 2    /**< dropped silently */
 };
 
 /** True when a DATA packet breaks the ACKREQ column of spec.md section 5.4 step 2 (counted PROTOCOL by the caller). @param l the link @param p the parsed packet @return 1 when it breaks the rule, else 0 */

@@ -25,9 +25,10 @@ Bytes BuildStream(const Bytes& rest) {
     pos += take;
     Bytes frame(tpp_link_cobs_fmax(static_cast<u32>(take)) + 1);
     u32 n = 0;
-    TPP_FUZZ_CHECK(tpp_link_cobs_encode(content.data(), static_cast<u32>(take), frame.data(), static_cast<u32>(frame.size()),
-                                        &n) == TPP_LINK_OK);
-    if (code % 5 == 0) stream.push_back(0);  // an idle-gap 00 in front (section 4.4)
+    TPP_FUZZ_CHECK(tpp_link_cobs_encode(content.data(), static_cast<u32>(take), frame.data(), static_cast<u32>(frame.size()), &n) == TPP_LINK_OK);
+    if (code % 5 == 0) {
+      stream.push_back(0);  // an idle-gap 00 in front (section 4.4)
+    }
     stream.insert(stream.end(), frame.begin(), frame.begin() + n);
     stream.push_back(0);
   }
@@ -55,7 +56,9 @@ struct Model {
       overflow = false;
       return TPP_LINK_STREAM_TOO_LONG;
     }
-    if (seg.empty()) return TPP_LINK_STREAM_EMPTY;
+    if (seg.empty()) {
+      return TPP_LINK_STREAM_EMPTY;
+    }
     handed_out = true;
     return TPP_LINK_STREAM_FRAME;
   }
@@ -100,7 +103,7 @@ void CheckStream(const std::uint8_t* data, std::size_t size) {
   const Bytes rest(data + std::min<std::size_t>(size, 2), data + size);
   const Bytes stream = (csel & kStructured) != 0 ? BuildStream(rest) : rest;
   const u32 cap = std::min<u32>(fmax, 65535u);  // frame_len is 16 bits: a larger Fmax acts as 65535
-  Bytes buf(cap);                                // exactly the capacity the core may use
+  Bytes buf(cap);                               // exactly the capacity the core may use
   tpp_link_decoder d;
   std::memset(&d, 0, sizeof d);
   Model model(cap);
@@ -112,7 +115,9 @@ void CheckStream(const std::uint8_t* data, std::size_t size) {
       rng ^= rng >> 17;
       rng ^= rng << 5;
       left = rng % 19u + 1u;
-      if (cap <= 1024u || (rng & 0x70u) == 0) Relocate(&d, &buf);  // big buffers: now and then, a copy costs
+      if (cap <= 1024u || (rng & 0x70u) == 0) {
+        Relocate(&d, &buf);  // big buffers: now and then, a copy costs
+      }
     }
     --left;
     u32 result = 99;
@@ -123,9 +128,13 @@ void CheckStream(const std::uint8_t* data, std::size_t size) {
     const bool open = expect == TPP_LINK_STREAM_MORE || expect == TPP_LINK_STREAM_FRAME;
     TPP_FUZZ_CHECK(d.frame_len == (open ? model.seg.size() : 0u));
     TPP_FUZZ_CHECK(d.frame_len == 0 || std::memcmp(buf.data(), model.seg.data(), d.frame_len) == 0);
-    if (expect == TPP_LINK_STREAM_FRAME) CheckFrame(Bytes(buf.begin(), buf.begin() + d.frame_len));
+    if (expect == TPP_LINK_STREAM_FRAME) {
+      CheckFrame(Bytes(buf.begin(), buf.begin() + d.frame_len));
+    }
   }
-  if (stream.size() <= 4096) CheckContent(stream);  // any bytes are content too: the round trip
+  if (stream.size() <= 4096) {
+    CheckContent(stream);  // any bytes are content too: the round trip
+  }
 }
 
 }  // namespace tpp_fuzz

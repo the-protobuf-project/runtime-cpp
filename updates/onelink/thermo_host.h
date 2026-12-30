@@ -15,11 +15,11 @@ typedef struct thermo_host thermo_host;
 
 /** What the host has seen. Status is the google.rpc code of a finished call, -1 while it has not finished. */
 typedef struct thermo_seen {
-    uint32_t readings;                      /**< messages of the topic PublishReading */
-    /** @{ */ uint32_t items, ordered;      /**< items of the replay taken; 1 while each was the next value of the device's ring */ /** @} */
-    /** @{ */ int32_t first, last;          /**< the values of the first and of the latest item */ /** @} */
-    /** @{ */ int32_t replay_status, configure_status; /**< how the replay and ConfigureReporting ended (-1: not yet) */ /** @} */
-    uint32_t interval_ms;                   /**< the interval in the answer of ConfigureReporting */
+    uint32_t readings; /**< messages of the topic PublishReading */
+    /** @{ */ uint32_t items, ordered; /**< items of the replay taken; 1 while each was the next value of the device's ring */ /** @} */
+    /** @{ */ int32_t first, last; /**< the values of the first and of the latest item */                                      /** @} */
+    /** @{ */ int32_t replay_status, configure_status; /**< how the replay and ConfigureReporting ended (-1: not yet) */       /** @} */
+    uint32_t interval_ms; /**< the interval in the answer of ConfigureReporting */
 } thermo_seen;
 
 /** Called with the number of an item (from 1) when the replay has taken it; may be NULL. */

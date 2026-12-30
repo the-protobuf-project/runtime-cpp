@@ -83,7 +83,7 @@ TEST(ConnHooks, WakeCallsTheHookAndGivesItsResultBack) {
   EXPECT_EQ(tpp_link_conn_wake(&rig.conn), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_conn_wake(&rig.conn), TPP_LINK_OK);
   EXPECT_EQ(rig.script.wake_calls, 2);
-  EXPECT_EQ(rig.script.wait_calls, 0);  // a wake sleeps nowhere
+  EXPECT_EQ(rig.script.wait_calls, 0);              // a wake sleeps nowhere
   rig.script.wake_result = TPP_LINK_E_UNSUPPORTED;  // a driver that was given no signal
   EXPECT_EQ(tpp_link_conn_wake(&rig.conn), TPP_LINK_E_UNSUPPORTED);
 }

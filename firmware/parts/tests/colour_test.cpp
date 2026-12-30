@@ -47,7 +47,7 @@ TEST(Colour, AnyColourButTheSafeOneIsAwayFromSafe) {
 
 TEST(Colour, ARefusedColourLeavesTheStateAsItWas) {
   sim::reset();
-  RgbLed bad(Wire{"bad", 64, Role::Output, Active::High, 0, false});   // the simulated chip has pins 0 to 63
+  RgbLed bad(Wire{"bad", 64, Role::Output, Active::High, 0, false});     // the simulated chip has pins 0 to 63
   RgbLed wide(Wire{"wide", 304, Role::Output, Active::High, 0, false});  // 304 is 48 in one byte: it must not reach pin 48
   for (RgbLed* led : {&bad, &wide}) {
     EXPECT_LT(led->show({1, 2, 3}), 0);

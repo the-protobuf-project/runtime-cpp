@@ -10,7 +10,7 @@ package(default_visibility = ["//visibility:private"])
 # What protoc-gen-link writes for api=service, role=both: the table unit and the two service headers (acme.table.hpp, Thermometer.service.hpp, Device.service.hpp). They are NOT hand-written:
 # they are copies, byte for byte, of the golden files of the case plugin/tests/cases/cpp_acme in link/plugin (the starter and Device, table acme), and
 # plugin/tests/cpp_service.rs proves they are equal. Change the generator and bless the golden files, then copy them here; never edit these three.
-# The one-line payload headers (device.pb.h, thermo.pb.h) and the codec (payload.hpp) are by hand.
+# The one-line payload headers (device.pb.h, thermo.pb.h) and the messages and codecs (messages.hpp, wire.hpp, payload.hpp) are by hand.
 tpp_cc_library(
     name = "generated",
     testonly = True,
@@ -20,7 +20,9 @@ tpp_cc_library(
         "acme/device/v1/device.pb.h",
         "acme/thermo/v1/Thermometer.service.hpp",
         "acme/thermo/v1/thermo.pb.h",
+        "messages.hpp",
         "payload.hpp",
+        "wire.hpp",
     ],
     includes = ["."],
     deps = ["//:cpp"],

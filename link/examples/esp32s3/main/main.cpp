@@ -47,10 +47,12 @@ constinit char g_broker[32] = {};  // "a.b.c.d:port", which the driver keeps the
 void Report(void*) {
   static std::uint32_t seen = 0;
   const tpp_link_mqtt_stats& s = g_mqtt.net.stats;
-  if (s.connects + s.downs == seen) return;
+  if (s.connects + s.downs == seen) {
+    return;
+  }
   seen = s.connects + s.downs;
-  std::printf("mqtt: broker %s: %u connected, %u ended (connack %u, suback %u, lost %u)\n", g_broker, static_cast<unsigned>(s.connects), static_cast<unsigned>(s.downs),
-              static_cast<unsigned>(s.last_connack), static_cast<unsigned>(s.last_suback), static_cast<unsigned>(s.last_lost));
+  std::printf("mqtt: broker %s: %u connected, %u ended (connack %u, suback %u, lost %u)\n", g_broker, static_cast<unsigned>(s.connects),
+              static_cast<unsigned>(s.downs), static_cast<unsigned>(s.last_connack), static_cast<unsigned>(s.last_suback), static_cast<unsigned>(s.last_lost));
 }
 #endif
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_USB
@@ -63,32 +65,47 @@ constinit tpp::link::Storage<thermometer::kLimits> g_storage;
 
 /// The entry point of ESP-IDF: opens the link over the transport of the build and runs the thermometer device on it.
 extern "C" void app_main(void) {
-  if (!example_storage_start()) return;  // NVS first, for every configuration: the radio keeps its calibration there
+  if (!example_storage_start()) {
+    return;  // NVS first, for every configuration: the radio keeps its calibration there
+  }
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP
 #if CONFIG_LINK_EXAMPLE_WIFI_OWN
   char peer[32] = {};
-  if (!example_wifi_own(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, peer, 16)) return;
+  if (!example_wifi_own(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, peer, 16)) {
+    return;
+  }
   std::strcat(peer, ":4001");  // the port that the app binds
 #define EXAMPLE_PEER peer
 #else
-  if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000)) return;
+  if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000)) {
+    return;
+  }
 #define EXAMPLE_PEER CONFIG_LINK_EXAMPLE_PEER
 #endif
   auto made = tpp::link::udp::Connect(g_storage, EXAMPLE_PEER, thermometer::kConfig,
                                       tpp::link::udp::Options{.bind_port = static_cast<std::uint16_t>(CONFIG_LINK_EXAMPLE_PORT)});
 #elif CONFIG_LINK_EXAMPLE_TRANSPORT_MQTT
 #if CONFIG_LINK_EXAMPLE_WIFI_OWN
-  if (!example_wifi_own(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, g_broker, 16)) return;
+  if (!example_wifi_own(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, g_broker, 16)) {
+    return;
+  }
   std::strcat(g_broker, ":1883");
 #else
-  if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000)) return;
+  if (!example_wifi_start(CONFIG_LINK_EXAMPLE_WIFI_SSID, CONFIG_LINK_EXAMPLE_WIFI_PASSWORD, 30000)) {
+    return;
+  }
   std::snprintf(g_broker, sizeof g_broker, "%s", CONFIG_LINK_EXAMPLE_BROKER);
 #endif
-  if (tpp_mqtt_client_init(&g_client, g_client_buffer, sizeof g_client_buffer, nullptr, &g_client_ops) != TPP_LINK_OK) return;
+  if (tpp_mqtt_client_init(&g_client, g_client_buffer, sizeof g_client_buffer, nullptr, &g_client_ops) != TPP_LINK_OK) {
+    return;
+  }
   auto made = tpp::link::mqtt::Connect(g_storage, g_mqtt, g_client_ops, "thermometer", thermometer::kConfig, {.broker = g_broker});
-  static constexpr esp_timer_create_args_t kReport = {.callback = &Report, .arg = nullptr, .dispatch_method = ESP_TIMER_TASK, .name = "mqtt", .skip_unhandled_events = true};
+  static constexpr esp_timer_create_args_t kReport = {
+      .callback = &Report, .arg = nullptr, .dispatch_method = ESP_TIMER_TASK, .name = "mqtt", .skip_unhandled_events = true};
   esp_timer_handle_t timer = nullptr;
-  if (esp_timer_create(&kReport, &timer) == ESP_OK) esp_timer_start_periodic(timer, 2000000);
+  if (esp_timer_create(&kReport, &timer) == ESP_OK) {
+    esp_timer_start_periodic(timer, 2000000);
+  }
 #elif CONFIG_LINK_EXAMPLE_TRANSPORT_USB
   tpp_board_entropy_enable();  // no radio here: the nonce needs another source
   auto made = tpp::link::serial::Connect(g_storage, "usb", thermometer::kConfig);
@@ -100,6 +117,8 @@ extern "C" void app_main(void) {
     return;
   }
   thermometer::Device device(made.value());
-  if (!device.Start()) return;
+  if (!device.Start()) {
+    return;
+  }
   device.Run();  // pump, then wait until the time that pump gave back; for ever
 }

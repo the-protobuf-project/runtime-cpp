@@ -67,8 +67,8 @@ its golden files and copy them again.
 Hand-written: `src/pb.c` (a table-driven protobuf codec), `src/payload.h` and the `*.pb.h` (the messages and the encode and decode functions that the generated
 CODEC macros take; nanopb's place), `src/thermo_dev.c` (one Thermometer of the device, generic: for the second case the build writes `a_thermo_dev.c` and
 `b_thermo_dev.c` from it with other names), `src/device_run.c` (arguments, link over UDP, hub, loop, transcript) and `src/device_one.c`, `src/device_two.c`. The host has the same parts: `src/thermo_host.c` (one Thermometer
-of the host as a state machine, because C has no coroutine: topic, ConfigureReporting twice, the replay with the slow consumer, the replay of 61; its variants
-`a_thermo_host.c` and `b_thermo_host.c` are written by the build the same way), `src/host_run.c` (the loop, with the poll that is due only every 150 ms during a
+of the host as a state machine, because C has no coroutine: topic, ConfigureReporting twice, the replay with the slow consumer, the replay of 61, with the two calls in `src/thermo_host_calls.c`; its variants
+`a_thermo_host.c` and `b_thermo_host.c`, and `a_thermo_host_calls.c` and `b_thermo_host_calls.c`, are written by the build the same way), `src/host_run.c` (the loop, with the poll that is due only every 150 ms during a
 replay) and `src/host_one.c`, `src/host_two.c`. `host_cases.bzl` declares the targets of the host direction, so that `BUILD.bazel` stays under 200 lines.
 
 ## What the two sides agreed on, and what differed

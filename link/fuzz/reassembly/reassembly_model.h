@@ -29,8 +29,8 @@ struct Sent {
 
 /** What the receive in progress is about, when the packet is one the model built. */
 struct Context {
-  bool valid = false;                 /**< false for raw bytes: only the size rule is checked */
-  unsigned channel = 0, ack = 0, seq = 0;  /**< the message of the packet in hand */
+  bool valid = false;                     /**< false for raw bytes: only the size rule is checked */
+  unsigned channel = 0, ack = 0, seq = 0; /**< the message of the packet in hand */
 };
 
 /** The model; one per link. */

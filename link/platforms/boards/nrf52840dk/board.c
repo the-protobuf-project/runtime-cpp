@@ -52,9 +52,9 @@ const tpp_board_uart tpp_board_uarts[] = {
     TPP_UART_ENTRY(0)
 #endif
 #if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(uart1))
-    TPP_UART_ENTRY(1)
+        TPP_UART_ENTRY(1)
 #endif
-    {-1, -1, -1, 0u}, /* never used: the count says how many above are real */
+            {-1, -1, -1, 0u}, /* never used: the count says how many above are real */
 };
 
 const uint32_t tpp_board_uart_count = ARRAY_SIZE(tpp_board_uarts) - 1u;

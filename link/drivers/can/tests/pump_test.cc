@@ -38,27 +38,33 @@ struct Wired {
     rc = tpp_link_can_use(&conn, &opt, &cfg, mem.data(), static_cast<std::uint32_t>(mem.size() * 8));
   }
   /// Closes the conn.
-  ~Wired() { tpp_link_conn_close(&conn); }
+  ~Wired() {
+    tpp_link_conn_close(&conn);
+  }
   /// The frame of the peer that is a whole unit (a single frame of three bytes).
-  void Peer() { script.Receive({0x03, 1, 2, 3}); }
-  can_test::Scripted script;           ///< The port's script.
-  tpp_can port = {};                   ///< The port.
-  tpp_link_can_state st = {};          ///< The state of the driver.
-  std::vector<std::uint8_t> buffer;    ///< Its buffer.
-  tpp_link_config cfg = {};            ///< The link's configuration.
-  tpp_link_can_options opt = {};       ///< The options.
-  std::vector<std::uint64_t> mem;      ///< The memory of the conn.
-  tpp_link_conn conn = {};             ///< The conn.
-  std::int32_t rc = -99;               ///< The code of the factory.
+  void Peer() {
+    script.Receive({0x03, 1, 2, 3});
+  }
+  can_test::Scripted script;         ///< The port's script.
+  tpp_can port = {};                 ///< The port.
+  tpp_link_can_state st = {};        ///< The state of the driver.
+  std::vector<std::uint8_t> buffer;  ///< Its buffer.
+  tpp_link_config cfg = {};          ///< The link's configuration.
+  tpp_link_can_options opt = {};     ///< The options.
+  std::vector<std::uint64_t> mem;    ///< The memory of the conn.
+  tpp_link_conn conn = {};           ///< The conn.
+  std::int32_t rc = -99;             ///< The code of the factory.
 };
 
-Wired* g_w = nullptr;  ///< The run in progress.
+Wired* g_w = nullptr;       ///< The run in progress.
 int g_calls = 0, g_at = 0;  ///< The calls of the events hook since the step began; the one the frame arrives before (0: none).
 std::int32_t (*g_events)(void*, tpp_link_conn_event*) = nullptr;  ///< The events hook of the driver.
 
 /// The driver's events hook: at the call the test picked, the peer's frame arrives first.
 std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
-  if (++g_calls == g_at) g_w->Peer();
+  if (++g_calls == g_at) {
+    g_w->Peer();
+  }
   return g_events(slot, ev);
 }
 

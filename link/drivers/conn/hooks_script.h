@@ -27,22 +27,27 @@ constexpr std::uint32_t kFacts = TPP_LINK_T_BOUNDARIES;
 struct Script {
   /// One entry of the queue: an event or a unit.
   struct Rec {
-    bool is_event;                 ///< Which of the two it is.
-    tpp_link_conn_event event;     ///< The event, when is_event.
-    Unit unit;                     ///< The unit, otherwise.
+    bool is_event;              ///< Which of the two it is.
+    tpp_link_conn_event event;  ///< The event, when is_event.
+    Unit unit;                  ///< The unit, otherwise.
   };
-  std::deque<Rec> queue;               ///< What the driver has, in order.
-  std::vector<Unit> sent;              ///< The units the conn sent.
-  std::vector<std::string> log;        ///< "up", "down", "unit" (events) and "rx" (a unit received), in the order they happened.
+  std::deque<Rec> queue;         ///< What the driver has, in order.
+  std::vector<Unit> sent;        ///< The units the conn sent.
+  std::vector<std::string> log;  ///< "up", "down", "unit" (events) and "rx" (a unit received), in the order they happened.
   /** @{ */ int event_calls = 0, wait_calls = 0, wake_calls = 0; /**< How often the hooks were called. */ /** @} */
-  std::uint64_t last_wait = 0;         ///< The time of the latest wait.
-  /** @{ */ std::int32_t wait_result = TPP_LINK_OK, event_error = 0;  /**< What wait answers; an error that events answers (0: none). */ /** @} */
-  std::int32_t wake_result = TPP_LINK_OK;                   ///< What wake answers.
-  /** @{ */ std::uint32_t nonce_value = 1000, nonce_calls = 0;        /**< The source gives nonce_value + the number of calls so far, or 0 while nonce_value is 0. */ /** @} */
+  std::uint64_t last_wait = 0;                                                                            ///< The time of the latest wait.
+  /** @{ */ std::int32_t wait_result = TPP_LINK_OK, event_error = 0; /**< What wait answers; an error that events answers (0: none). */ /** @} */
+  std::int32_t wake_result = TPP_LINK_OK;                                                                                               ///< What wake answers.
+  /** @{ */ std::uint32_t nonce_value = 1000, nonce_calls = 0;
+  /**< The source gives nonce_value + the number of calls so far, or 0 while nonce_value is 0. */ /** @} */
   /// Queues an event. @param kind the TPP_LINK_CONN_EV_* kind @param unit the unit size of an UP
-  void Event(std::uint32_t kind, std::uint32_t unit = 0) { queue.push_back({true, {kind, unit}, {}}); }
+  void Event(std::uint32_t kind, std::uint32_t unit = 0) {
+    queue.push_back({true, {kind, unit}, {}});
+  }
   /// Queues a received unit. @param u the unit
-  void Rx(const Unit& u) { queue.push_back({false, {}, u}); }
+  void Rx(const Unit& u) {
+    queue.push_back({false, {}, u});
+  }
 };
 
 /// The script in the slot of a conn (the state that the hooks are given). @param state the slot of the conn @return the script in the slot of a conn (the state that the hooks are given)
@@ -62,7 +67,9 @@ inline std::int32_t Send(void* user, const std::uint8_t* unit, std::uint32_t len
 inline std::int32_t Receive(void* user, std::uint8_t* buf, std::uint32_t cap, std::uint32_t* len) {
   Script& s = *static_cast<Script*>(user);
   *len = 0;
-  if (s.queue.empty() || s.queue.front().is_event) return TPP_LINK_OK;
+  if (s.queue.empty() || s.queue.front().is_event) {
+    return TPP_LINK_OK;
+  }
   const Unit u = s.queue.front().unit;
   s.queue.pop_front();
   s.log.push_back("rx");
@@ -75,8 +82,12 @@ inline std::int32_t Receive(void* user, std::uint8_t* buf, std::uint32_t cap, st
 inline std::int32_t Events(void* state, tpp_link_conn_event* event) {
   Script& s = Of(state);
   ++s.event_calls;
-  if (s.event_error != 0) return s.event_error;
-  if (s.queue.empty() || !s.queue.front().is_event) return 0;
+  if (s.event_error != 0) {
+    return s.event_error;
+  }
+  if (s.queue.empty() || !s.queue.front().is_event) {
+    return 0;
+  }
   *event = s.queue.front().event;
   s.queue.pop_front();
   s.log.push_back(event->kind == TPP_LINK_CONN_UP ? "up" : event->kind == TPP_LINK_CONN_DOWN ? "down" : "unit");
@@ -122,7 +133,9 @@ inline tpp_link_config Cfg(Script& s) {
 
 /// The nonce of a HELLO unit: bytes 2 to 5, little endian (spec.md section 3.4). @param u the HELLO unit @return the nonce of a HELLO unit
 inline std::uint32_t HelloNonce(const Unit& u) {
-  return u.size() < 6 ? 0U : static_cast<std::uint32_t>(u[2]) | static_cast<std::uint32_t>(u[3]) << 8 | static_cast<std::uint32_t>(u[4]) << 16 | static_cast<std::uint32_t>(u[5]) << 24;
+  return u.size() < 6 ? 0U
+                      : static_cast<std::uint32_t>(u[2]) | static_cast<std::uint32_t>(u[3]) << 8 | static_cast<std::uint32_t>(u[4]) << 16 |
+                            static_cast<std::uint32_t>(u[5]) << 24;
 }
 
 /// One conn over a script for a test, begun, bound, hooked (hooks may be null) and finished as a driver's connect does; closed at the end.
@@ -138,15 +151,21 @@ struct Rig {
     EXPECT_EQ(tpp_link_conn_finish(&conn), TPP_LINK_OK);
   }
   /// Closes the conn.
-  ~Rig() { tpp_link_conn_close(&conn); }
+  ~Rig() {
+    tpp_link_conn_close(&conn);
+  }
   /// The state of the link. @return the state of the link
-  std::uint32_t State() { return tpp_link_get_state(tpp_link_conn_link(&conn)); }
+  std::uint32_t State() {
+    return tpp_link_get_state(tpp_link_conn_link(&conn));
+  }
   /// The unit size that the link uses now. @return the unit size that the link uses now
-  std::uint16_t Mtu() { return tpp_link_conn_link(&conn)->session.mtu; }
-  Script script;                    ///< The driver.
+  std::uint16_t Mtu() {
+    return tpp_link_conn_link(&conn)->session.mtu;
+  }
+  Script script;                      ///< The driver.
   tpp_link_config cfg = Cfg(script);  ///< The configuration.
-  tpp_test::Block mem;              ///< The memory of the conn.
-  tpp_link_conn conn = {};          ///< The conn.
+  tpp_test::Block mem;                ///< The memory of the conn.
+  tpp_link_conn conn = {};            ///< The conn.
 };
 
 }  // namespace hooks_test

@@ -56,7 +56,9 @@ TEST(FailWithOk, AStreamReplyRefusesItAndFinishesOrFailsLater) {
   Status refused = Status::Ok, finished = Status::BadState;
   ASSERT_TRUE(p.Open());
   ASSERT_TRUE(p.a.serve(kCount, [&](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step != Step::Start) return Status::Ok;
+    if (in.step != Step::Start) {
+      return Status::Ok;
+    }
     refused = out.fail(Rpc::Ok);
     finished = out.finish();  // the call is still open
     return Status::Ok;
@@ -77,11 +79,15 @@ TEST(FailWithOk, ABothStreamsReplyAndARequestStreamReplyRefuseIt) {
   Status both = Status::Ok, sum = Status::Ok;
   ASSERT_TRUE(p.Open());
   ASSERT_TRUE(p.a.serve(kEcho, [&both](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step == Step::Start) both = out.fail(Rpc::Ok);
+    if (in.step == Step::Start) {
+      both = out.fail(Rpc::Ok);
+    }
     return in.step == Step::Start ? out.fail(Rpc::ResourceExhausted) : Status(Status::Ok);
   }));
   ASSERT_TRUE(p.a.serve(kSum, [&sum](Incoming<Interval>& in, Reply<Interval> r) -> Status {
-    if (in.step == Step::End) sum = r.fail(Rpc::Ok);
+    if (in.step == Step::End) {
+      sum = r.fail(Rpc::Ok);
+    }
     return in.step == Step::End ? r.fail(Rpc::ResourceExhausted) : Status(Status::Ok);
   }));
   Rpc e1 = Rpc::Unknown, e2 = Rpc::Unknown;

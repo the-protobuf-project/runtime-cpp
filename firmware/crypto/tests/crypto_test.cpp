@@ -21,11 +21,17 @@ using tpp_sec::str;
 using Bytes = std::vector<std::uint8_t>;
 
 /// The crypto provider of the firmware, under test.
-const tpp_link_crypto& C() { return *tpp_fw_crypto(); }
+const tpp_link_crypto& C() {
+  return *tpp_fw_crypto();
+}
 /// The size of b as the provider takes it.
-std::uint32_t Len(const Bytes& b) { return static_cast<std::uint32_t>(b.size()); }
+std::uint32_t Len(const Bytes& b) {
+  return static_cast<std::uint32_t>(b.size());
+}
 /// The bytes of s.
-Bytes Text(const std::string& s) { return {s.begin(), s.end()}; }
+Bytes Text(const std::string& s) {
+  return {s.begin(), s.end()};
+}
 
 std::string Sha(const Bytes& a, const Bytes& b = {}) {
   std::uint8_t out[32];
@@ -72,7 +78,8 @@ TEST(Crypto, AKeyPairIsFreshAndItsHalvesFit) {
 TEST(Crypto, HmacOfRfc4231AndTheEmptyKeyOfRfc5869) {
   EXPECT_EQ(Mac(Bytes(20, 0x0b), Text("Hi There")), "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7");
   EXPECT_EQ(Mac(Text("Jefe"), Text("what do ya "), Text("want for nothing?")), "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
-  EXPECT_EQ(Mac(Bytes(131, 0xaa), Text("Test Using Larger Than Block-Size Key - Hash Key First")), "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54");
+  EXPECT_EQ(Mac(Bytes(131, 0xaa), Text("Test Using Larger Than Block-Size Key - Hash Key First")),
+            "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54");
   EXPECT_EQ(Mac({}, Bytes(22, 0x0b)), "19ef24a32c717b167f33a91d6f648bdf96596776afdb6377ac434c1c293ccb04");
 }
 
@@ -90,19 +97,27 @@ TEST(Crypto, HashAndHmacMayWriteOverAnyInput) {
 }
 
 const char kText[] = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.";
-const char kSealed[] = "d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328091b58"
-                       "fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b61161ae10b594f09e26a7e902ecbd0600691";
+const char kSealed[] =
+    "d31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d63dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b3692ddbd7f2d778b8c9803aee328"
+    "091b58"
+    "fab324e4fad675945585808b4831d7bc3ff4def08e4b7a9de576d26586cec64b61161ae10b594f09e26a7e902ecbd0600691";
 
 TEST(Crypto, ChaCha20Poly1305OfRfc8439InPlaceAndEveryChangeIsRefused) {
-  const Bytes key = hex("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"), nonce = hex("070000004041424344454647"), ad = hex("50515253c0c1c2c3c4c5c6c7");
+  const Bytes key = hex("808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f"), nonce = hex("070000004041424344454647"),
+              ad = hex("50515253c0c1c2c3c4c5c6c7");
   Bytes box = Text(kText);
   const std::uint32_t n = Len(box);
   box.resize(n + 16);
   ASSERT_EQ(C().seal(nullptr, key.data(), nonce.data(), ad.data(), 12, box.data(), n, box.data()), TPP_LINK_CRYPTO_OK);
   EXPECT_EQ(str(box), kSealed);
-  const auto open = [n](Bytes b, const Bytes& k, const Bytes& no, const Bytes& a) { return C().open(nullptr, k.data(), no.data(), a.data(), Len(a), b.data(), n, b.data()); };
+  const auto open = [n](Bytes b, const Bytes& k, const Bytes& no, const Bytes& a) {
+    return C().open(nullptr, k.data(), no.data(), a.data(), Len(a), b.data(), n, b.data());
+  };
   EXPECT_EQ(open(box, key, nonce, ad), TPP_LINK_CRYPTO_OK);
-  const auto flip = [](Bytes b, std::size_t i) { b[i] ^= 1; return b; };
+  const auto flip = [](Bytes b, std::size_t i) {
+    b[i] ^= 1;
+    return b;
+  };
   EXPECT_EQ(open(flip(box, 0), key, nonce, ad), TPP_LINK_CRYPTO_E_AUTH);
   EXPECT_EQ(open(flip(box, n + 15), key, nonce, ad), TPP_LINK_CRYPTO_E_AUTH);
   EXPECT_EQ(open(box, flip(key, 31), nonce, ad), TPP_LINK_CRYPTO_E_AUTH);
@@ -118,10 +133,16 @@ int g_left = -1;  // how many blocks may still be given; -1: any number
 constexpr std::size_t kHead = 16;
 /// calloc for the crypto library, counted: refuses once g_left blocks were given, and keeps the live and the peak bytes.
 void* Take(std::size_t n, std::size_t size) {
-  if (g_left == 0) return nullptr;
-  if (g_left > 0) --g_left;
+  if (g_left == 0) {
+    return nullptr;
+  }
+  if (g_left > 0) {
+    --g_left;
+  }
   auto* p = static_cast<std::uint8_t*>(std::calloc(1, n * size + kHead));
-  if (p == nullptr) return nullptr;
+  if (p == nullptr) {
+    return nullptr;
+  }
   const std::size_t all = n * size;
   std::memcpy(p, &all, sizeof all);
   g_live += all;
@@ -130,7 +151,9 @@ void* Take(std::size_t n, std::size_t size) {
 }
 /// free for the crypto library, counted.
 void Give(void* q) {
-  if (q == nullptr) return;
+  if (q == nullptr) {
+    return;
+  }
   auto* p = static_cast<std::uint8_t*>(q) - kHead;
   std::size_t all = 0;
   std::memcpy(&all, p, sizeof all);
@@ -154,7 +177,9 @@ TEST(Crypto, EveryBlockIsGivenBackAndAnEmptyHeapIsARefusal) {
     EXPECT_EQ(call(), TPP_LINK_CRYPTO_OK) << name;
     EXPECT_EQ(g_live, 0u) << name;
     std::printf("heap of %s: at most %zu bytes at once, on this computer\n", name, g_peak);
-    if (g_peak == 0) continue;
+    if (g_peak == 0) {
+      continue;
+    }
     int blocks = 0;  // refuse the first block, then a later one (each of the first 16), until the call needs no more
     for (std::int32_t rc = TPP_LINK_CRYPTO_E_FAIL; rc != TPP_LINK_CRYPTO_OK && blocks < 100000; blocks += 1 + blocks / 16) {
       g_left = blocks;

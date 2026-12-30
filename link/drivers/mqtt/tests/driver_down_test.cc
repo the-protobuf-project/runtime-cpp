@@ -81,7 +81,9 @@ TEST(MqttDriverDown, ATakeoverIsNeverAnswered) {
 TEST(MqttDriverDown, AMessageThatBreaksTheReceiveMaximumEndsTheConnection) {
   Dev d;
   ASSERT_TRUE(d.BringUp());
-  for (std::uint32_t i = 1; i <= 5; i++) d.port.Message("tpp/link/dev-1/to-device", Bytes(30, 1), i);  // 4 places, the link takes none
+  for (std::uint32_t i = 1; i <= 5; i++) {
+    d.port.Message("tpp/link/dev-1/to-device", Bytes(30, 1), i);  // 4 places, the link takes none
+  }
   tpp_link_conn_event e;
   d.Event(&e);
   ASSERT_FALSE(d.port.disconnects.empty());

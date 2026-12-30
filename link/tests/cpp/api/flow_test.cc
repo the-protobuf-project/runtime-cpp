@@ -20,13 +20,17 @@ struct Seen {
   /// How many events of this code were seen.
   int Count(Ev code) const {
     int n = 0;
-    for (const Event& e : events) n += e.code == code ? 1 : 0;
+    for (const Event& e : events) {
+      n += e.code == code ? 1 : 0;
+    }
     return n;
   }
   /// The argument of the first event of this code, or -1.
   int Arg(Ev code) const {
     for (const Event& e : events) {
-      if (e.code == code) return e.arg;
+      if (e.code == code) {
+        return e.arg;
+      }
     }
     return -1;
   }

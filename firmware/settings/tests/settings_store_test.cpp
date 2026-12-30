@@ -12,7 +12,9 @@ namespace {
 void Raw(tpp::fw::Store& store, std::initializer_list<int> bytes) {
   std::byte b[64];
   std::size_t n = 0;
-  for (const int x : bytes) b[n++] = static_cast<std::byte>(x);
+  for (const int x : bytes) {
+    b[n++] = static_cast<std::byte>(x);
+  }
   ASSERT_TRUE(store.save(tpp::fw::kKeySettings, {b, n}).ok());
 }
 
@@ -46,8 +48,7 @@ TEST(SettingsStore, AFullStoreSaysSoAndTheOldValueHolds) {
   Rig r;
   std::byte one{1};
   sim::store_keep_room(false);  // an older firmware filled it
-  for (std::uint32_t key = tpp::fw::kFirstAppKey; r.store.save(key, {&one, 1}).ok(); ++key) {
-  }
+  for (std::uint32_t key = tpp::fw::kFirstAppKey; r.store.save(key, {&one, 1}).ok(); ++key) {}
   const Ending e = r.settings.write(kLevel, Signed(1));
   EXPECT_EQ(e.code, code::kResourceExhausted);
   EXPECT_STREQ(e.text, "the store is full");
@@ -112,7 +113,12 @@ TEST(SettingsStore, ARecordOfAnotherProgramIsReadFieldByField) {
 
 TEST(SettingsStore, BytesThatAreNoMessageAreDamage) {
   Rig r;
-  for (const std::initializer_list<int> bad : {std::initializer_list<int>{0x08}, {0x08, 0xFF}, {0x0A, 0x05, 1}, {0x0B}, {0x00, 0x01}, {0x08, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F},
+  for (const std::initializer_list<int> bad : {std::initializer_list<int>{0x08},
+                                               {0x08, 0xFF},
+                                               {0x0A, 0x05, 1},
+                                               {0x0B},
+                                               {0x00, 0x01},
+                                               {0x08, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F},
                                                {0x0A, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01}}) {
     Raw(r.store, bad);
     Settings s(r.store, kRows);
@@ -126,10 +132,14 @@ TEST(SettingsStore, TooManySettingsForOneRecordAreSaid) {
   sim::reset();
   tpp::fw::Store store;
   SettingRow rows[14];
-  for (std::size_t i = 0; i < std::size(rows); ++i) rows[i] = {static_cast<std::int32_t>(100 + i), SettingKind::Bytes, false, 0, 16, 0};
+  for (std::size_t i = 0; i < std::size(rows); ++i) {
+    rows[i] = {static_cast<std::int32_t>(100 + i), SettingKind::Bytes, false, 0, 16, 0};
+  }
   Settings s(store, rows);
   std::size_t kept = 0;
-  while (kept < std::size(rows) && s.write(rows[kept].number, Bytes("0123456789abcdef")).ok()) ++kept;
+  while (kept < std::size(rows) && s.write(rows[kept].number, Bytes("0123456789abcdef")).ok()) {
+    ++kept;
+  }
   EXPECT_EQ(kept, 12u);  // 19 bytes each, 234 in all
   EXPECT_EQ(s.write(rows[12].number, Bytes("0123456789abcdef")).code, code::kResourceExhausted);
   EXPECT_TRUE(s.value(rows[11].number) == Bytes("0123456789abcdef"));

@@ -14,13 +14,17 @@ constexpr std::uint32_t kWritesSeed = 0x54505702u;  ///< "TPW" and the layout nu
 unsigned char* Place() {
   void* block = nullptr;
   std::uint32_t size = 0;
-  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kWritesOffset + sizeof(RetainedWrites)) return nullptr;
+  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kWritesOffset + sizeof(RetainedWrites)) {
+    return nullptr;
+  }
   return static_cast<unsigned char*>(block) + kWritesOffset;
 }
 /// FNV-1a over the word, from the seed. @param left the word @return the check value
 std::uint32_t Check(std::uint32_t left) {
   std::uint32_t h = (2166136261u ^ kWritesSeed) * 16777619u;
-  for (int i = 0; i < 4; ++i) h = (h ^ ((left >> (8 * i)) & 0xFFu)) * 16777619u;
+  for (int i = 0; i < 4; ++i) {
+    h = (h ^ ((left >> (8 * i)) & 0xFFu)) * 16777619u;
+  }
   return h;
 }
 /// True when the start was one that no host can cause. @return true after power on or the reset pin
@@ -31,7 +35,9 @@ bool StartedByHand() {
 }  // namespace
 
 void WriteBudget::load() {
-  if (read_) return;
+  if (read_) {
+    return;
+  }
   read_ = true;
   const unsigned char* where = Place();
   if (where == nullptr) {
@@ -49,7 +55,9 @@ void WriteBudget::load() {
 
 void WriteBudget::store() const {
   unsigned char* where = Place();
-  if (where == nullptr) return;
+  if (where == nullptr) {
+    return;
+  }
   const std::uint32_t word = left_ | part_ << 8;
   const RetainedWrites note{word, Check(word)};
   std::memcpy(where, &note, sizeof note);
@@ -60,26 +68,40 @@ void WriteBudget::clock(std::uint64_t now) {
   const std::uint64_t passed = timed_ && now > now_ ? now - now_ : 0;
   timed_ = true;
   now_ = now;
-  if (left_ >= kWritesAtOnce || passed == 0) return;
+  if (left_ >= kWritesAtOnce || passed == 0) {
+    return;
+  }
   std::uint64_t more = passed / kWriteEveryMs;
   part_ += static_cast<std::uint32_t>(passed % kWriteEveryMs);
-  if (part_ >= kWriteEveryMs) part_ -= kWriteEveryMs, ++more;
+  if (part_ >= kWriteEveryMs) {
+    part_ -= kWriteEveryMs, ++more;
+  }
   left_ = static_cast<std::uint32_t>(std::min<std::uint64_t>(kWritesAtOnce, left_ + more));
-  if (left_ == kWritesAtOnce) part_ = 0;
+  if (left_ == kWritesAtOnce) {
+    part_ = 0;
+  }
   store();
 }
 
 bool WriteBudget::take(std::uint32_t count) {
   load();
-  if (count > left_) return false;
+  if (count > left_) {
+    return false;
+  }
   left_ -= count;
-  if (count != 0) store();
+  if (count != 0) {
+    store();
+  }
   return true;
 }
 
 void WriteBudget::give_back() {
-  if (left_ < kWritesAtOnce) ++left_;
-  if (left_ == kWritesAtOnce) part_ = 0;
+  if (left_ < kWritesAtOnce) {
+    ++left_;
+  }
+  if (left_ == kWritesAtOnce) {
+    part_ = 0;
+  }
   store();
 }
 

@@ -16,7 +16,9 @@ struct Rig {
   // Attaches the services in the order a, b, c and fills; the hook is stored first.
   void Fill() {
     ASSERT_EQ(tpp_link_hub_on_event(&hub, Hook, this), TPP_LINK_OK);
-    for (Fake* s : {&a, &b, &c}) ASSERT_EQ(s->Attach(hub, table), TPP_LINK_OK);
+    for (Fake* s : {&a, &b, &c}) {
+      ASSERT_EQ(s->Attach(hub, table), TPP_LINK_OK);
+    }
     ASSERT_EQ(tpp_link_hub_fill(&hub, &cfg), TPP_LINK_OK);
   }
   // The hook of the application: it writes "hook:code" and counts.
@@ -42,7 +44,7 @@ TEST(HubEvents, ASessionEventReachesEveryServiceInOrderAndTheHookLast) {
   Rig rig;
   rig.Fill();
   for (const int code : {TPP_LINK_EV_OPEN, TPP_LINK_EV_CAN_SEND, TPP_LINK_EV_NAMES_DIFFER, TPP_LINK_EV_SCHEMAS_DIFFER, TPP_LINK_EV_INCOMPATIBLE,
-                                   TPP_LINK_EV_NO_CODEC, TPP_LINK_EV_NOT_OPEN}) {
+                         TPP_LINK_EV_NO_CODEC, TPP_LINK_EV_NOT_OPEN}) {
     rig.log.clear();
     rig.Raise(static_cast<std::uint32_t>(code));
     const std::string c = std::to_string(code);

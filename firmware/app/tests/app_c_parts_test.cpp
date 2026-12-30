@@ -26,7 +26,9 @@ constexpr Wire kNoAdc{"knob", 30, Role::Sensor, Active::High, 0, false};        
 constexpr Wire kNoPin{"none", 64, Role::Output, Active::High, 1, false};        ///< The simulated chip has no pin 64. Safe is on.
 
 /// The C handles on three parts.
-lamp LampOf(Button& button, AnalogSensor& knob, Dimmer& light) { return {CHandle(button), CHandle(knob), CHandle(light), 0, 0, 0}; }
+lamp LampOf(Button& button, AnalogSensor& knob, Dimmer& light) {
+  return {CHandle(button), CHandle(knob), CHandle(light), 0, 0, 0};
+}
 
 TEST(AppCParts, CCodeJoinsAButtonASensorAndADimmer) {
   sim::reset();

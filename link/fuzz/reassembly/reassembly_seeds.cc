@@ -21,7 +21,9 @@ class Builder {
   /** A whole message of n fragments of the same kind: the first (new) and n - 1 more. */
   Builder& Message(unsigned ch, unsigned ack, unsigned fragments, unsigned size, unsigned unit, unsigned kind = 0) {
     Data(ch, ack, 1, size, unit, kind);
-    for (unsigned i = 1; i < fragments; ++i) Data(ch, ack, 0, size, unit, kind);
+    for (unsigned i = 1; i < fragments; ++i) {
+      Data(ch, ack, 0, size, unit, kind);
+    }
     return *this;
   }
   /** The clock moves by kClock[sel]. */
@@ -31,14 +33,20 @@ class Builder {
   }
   /** A step with fields as they are. */
   Builder& Raw(std::initializer_list<unsigned> bytes) {
-    for (const unsigned v : bytes) in_.push_back(b(v));
+    for (const unsigned v : bytes) {
+      in_.push_back(b(v));
+    }
     return *this;
   }
   /** The input. */
-  const Bytes& Result() const { return in_; }
+  const Bytes& Result() const {
+    return in_;
+  }
 
  private:
-  static std::uint8_t b(unsigned v) { return static_cast<std::uint8_t>(v); }
+  static std::uint8_t b(unsigned v) {
+    return static_cast<std::uint8_t>(v);
+  }
   Bytes in_;
 };
 
@@ -55,7 +63,8 @@ std::vector<std::pair<std::string, Bytes>> ReassemblySeeds() {
   add("whole_acked_and_best_effort", Builder(0, 2, 1, 1).Message(1, 1, 1, 3, 3).Message(1, 0, 1, 3, 3).Message(2, 1, 1, 0, 3));
   add("crc_256_in_64", Builder(2, 1, 1, 1).Message(2, 1, 5, 12, 2));
   add("stream_255_in_244", Builder(3, 2, 1, 1).Message(1, 1, 2, 11, 3).Message(1, 0, 2, 11, 3));
-  add("two_channels_interleaved", Builder(0, 0, 1, 1).Data(1, 1, 1, 8, 0).Data(2, 1, 1, 8, 0).Data(1, 1, 0, 8, 0).Data(2, 1, 0, 8, 0).Data(1, 1, 0, 8, 0).Data(2, 1, 0, 8, 0));
+  add("two_channels_interleaved",
+      Builder(0, 0, 1, 1).Data(1, 1, 1, 8, 0).Data(2, 1, 1, 8, 0).Data(1, 1, 0, 8, 0).Data(2, 1, 0, 8, 0).Data(1, 1, 0, 8, 0).Data(2, 1, 0, 8, 0));
   add("third_transfer_is_busy", Builder(0, 0, 1, 1).Data(1, 1, 1, 8, 0).Data(2, 1, 1, 8, 0).Data(3, 1, 1, 8, 0).Data(1, 1, 0, 8, 0).Data(3, 1, 0, 8, 0));
   add("duplicate_gap_restart", Builder(1, 0, 1, 1).Data(1, 1, 1, 9, 0).Data(1, 1, 3, 9, 0).Data(1, 1, 4, 9, 0).Data(1, 1, 5, 9, 0).Data(1, 1, 0, 9, 0));
   add("reassembly_timeout", Builder(0, 0, 1, 1).Data(1, 1, 1, 8, 0).Clock(13).Data(1, 1, 0, 8, 0).Clock(13));

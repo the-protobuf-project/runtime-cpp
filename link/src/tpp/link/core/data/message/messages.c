@@ -22,15 +22,27 @@ int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t *rpc) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     switch (ack_status) {
-    case TPP_LINK_AS_OK: s = 0u; break;
-    case TPP_LINK_AS_BUSY: s = (uint32_t)TPP_LINK_STATUS_RESOURCE_EXHAUSTED; break;
-    case TPP_LINK_AS_TOO_LARGE:
-    case TPP_LINK_AS_MALFORMED: s = (uint32_t)TPP_LINK_STATUS_INVALID_ARGUMENT; break;
-    case TPP_LINK_AS_NOT_OPEN: s = (uint32_t)TPP_LINK_STATUS_FAILED_PRECONDITION; break;
-    case TPP_LINK_AS_UNKNOWN_ID:
-    case TPP_LINK_AS_NO_HANDLER:
-    case TPP_LINK_AS_UNSUPPORTED: s = (uint32_t)TPP_LINK_STATUS_UNIMPLEMENTED; break;
-    default: s = (uint32_t)TPP_LINK_STATUS_INTERNAL; break; /* 8..15 are reserved: spec.md 7.5 maps 8 (AUTH) to UNAUTHENTICATED, calls.linkvec still INTERNAL */
+        case TPP_LINK_AS_OK:
+            s = 0u;
+            break;
+        case TPP_LINK_AS_BUSY:
+            s = (uint32_t)TPP_LINK_STATUS_RESOURCE_EXHAUSTED;
+            break;
+        case TPP_LINK_AS_TOO_LARGE:
+        case TPP_LINK_AS_MALFORMED:
+            s = (uint32_t)TPP_LINK_STATUS_INVALID_ARGUMENT;
+            break;
+        case TPP_LINK_AS_NOT_OPEN:
+            s = (uint32_t)TPP_LINK_STATUS_FAILED_PRECONDITION;
+            break;
+        case TPP_LINK_AS_UNKNOWN_ID:
+        case TPP_LINK_AS_NO_HANDLER:
+        case TPP_LINK_AS_UNSUPPORTED:
+            s = (uint32_t)TPP_LINK_STATUS_UNIMPLEMENTED;
+            break;
+        default:
+            s = (uint32_t)TPP_LINK_STATUS_INTERNAL;
+            break; /* 8..15 are reserved: spec.md 7.5 maps 8 (AUTH) to UNAUTHENTICATED, calls.linkvec still INTERNAL */
     }
     *rpc = s;
     return ack_status > 15u ? TPP_LINK_E_INVALID_ARGUMENT : TPP_LINK_OK; /* a final ACK status is a nibble */
@@ -65,21 +77,25 @@ int32_t tpp_link_msg_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
     }
     TPP_LINK_TR_DONE(l, d);
     switch (d->kind) {
-    case TPP_LINK_KIND_PUBLISH:
-        if (d->ackreq != 0u) { /* CAN_SEND follows from the report (report.c): the completion comes first */
-            (void)tpp_link_msg_status(d->status, &rpc);
-            (void)tpp_link_ev_result(l, d->on_result, d->user, 0u, rpc, NULL, 0u);
-        }
-        break;
-    case TPP_LINK_KIND_REQUEST:
-    case TPP_LINK_KIND_CANCEL: rc = tpp_link_caller_acked(l, d); break;
-    case TPP_LINK_KIND_REPLY: rc = tpp_link_callee_replied(l, d); break;
-    default: /* ITEM, END, RITEM, GRANT and RGRANT (spec.md section 7.7); an error with streaming built out */
-        rc = tpp_link_strm_kind(d->kind) ? tpp_link_strm_tx_done(l, d) : TPP_LINK_E_INVALID_ARGUMENT;
-        if (rc != TPP_LINK_OK) {
-            return rc;
-        }
-        break;
+        case TPP_LINK_KIND_PUBLISH:
+            if (d->ackreq != 0u) { /* CAN_SEND follows from the report (report.c): the completion comes first */
+                (void)tpp_link_msg_status(d->status, &rpc);
+                (void)tpp_link_ev_result(l, d->on_result, d->user, 0u, rpc, NULL, 0u);
+            }
+            break;
+        case TPP_LINK_KIND_REQUEST:
+        case TPP_LINK_KIND_CANCEL:
+            rc = tpp_link_caller_acked(l, d);
+            break;
+        case TPP_LINK_KIND_REPLY:
+            rc = tpp_link_callee_replied(l, d);
+            break;
+        default: /* ITEM, END, RITEM, GRANT and RGRANT (spec.md section 7.7); an error with streaming built out */
+            rc = tpp_link_strm_kind(d->kind) ? tpp_link_strm_tx_done(l, d) : TPP_LINK_E_INVALID_ARGUMENT;
+            if (rc != TPP_LINK_OK) {
+                return rc;
+            }
+            break;
     }
     (void)tpp_link_caller_flush(l); /* the channel may be free for the CANCEL of a call that waited for it (spec.md section 7.4) */
     return rc;

@@ -33,8 +33,7 @@ int32_t tpp_link_rx_input(tpp_link *l, const uint8_t *data, uint32_t len) {
 
 int32_t tpp_link_rx_settle(tpp_link *l) {
     uint32_t cause = 0u;
-    if (tpp_link_ev_take_loss(l, &cause) == TPP_LINK_OK &&
-        (l->session.state == TPP_LINK_STATE_ESTABLISHED || l->session.state == TPP_LINK_STATE_OPEN)) {
+    if (tpp_link_ev_take_loss(l, &cause) == TPP_LINK_OK && (l->session.state == TPP_LINK_STATE_ESTABLISHED || l->session.state == TPP_LINK_STATE_OPEN)) {
         (void)tpp_link_session_lose(l, cause);
     }
     return TPP_LINK_OK;
@@ -116,7 +115,6 @@ static void dispatch(tpp_link *l, const tpp_link_pkt *p, int sealed) {
         (void)tpp_link_rx_ack(l, p);
     }
 }
-
 
 int32_t tpp_link_rx_unit(tpp_link *l, const uint8_t *unit, uint32_t len) {
     tpp_link_pkt p;

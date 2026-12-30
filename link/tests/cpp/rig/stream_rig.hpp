@@ -25,21 +25,27 @@ struct Events {
   /// How many events of this code.
   int Count(Ev c) const {
     int n = 0;
-    for (const Event& e : all) n += e.code == c ? 1 : 0;
+    for (const Event& e : all) {
+      n += e.code == c ? 1 : 0;
+    }
     return n;
   }
 };
 
 /// Moves the clock a millisecond at a time until done() or ms have passed; true when done() holds.
 inline bool RunUntil(Pair<>& p, const std::function<bool()>& done, std::uint32_t ms = 3000) {
-  for (std::uint32_t i = 0; i < ms && !done(); ++i) p.Run(1);
+  for (std::uint32_t i = 0; i < ms && !done(); ++i) {
+    p.Run(1);
+  }
   return done();
 }
 
 /// The numbers 1..n in a vector.
 inline std::vector<std::uint32_t> Upto(std::uint32_t n) {
   std::vector<std::uint32_t> v(n);
-  for (std::uint32_t i = 0; i < n; ++i) v[i] = i + 1;
+  for (std::uint32_t i = 0; i < n; ++i) {
+    v[i] = i + 1;
+  }
   return v;
 }
 

@@ -35,7 +35,9 @@ std::int32_t PublishAcked(CallRig& r, std::uint32_t channel) {
 // The completion of the call (status) tries a publish and a call on channel 2 and a publish on channel 3, once.
 void Spy(CallRig& r, Tries* t, std::uint32_t status) {
   r.in_result = [t, status](CallRig& g, const tpp_link_result& res) {
-    if (res.status != status || t->seen++ != 0) return;
+    if (res.status != status || t->seen++ != 0) {
+      return;
+    }
     std::uint32_t id = 0;
     t->publish2 = PublishAcked(g, 2);
     t->call2 = g.Call(2, 33, 5000, kBody, &id);
@@ -49,7 +51,9 @@ void CallOnChannel2(CallRig& r, std::uint32_t deadline_ms, bool acked) {
   ASSERT_EQ(r.Call(2, 33, deadline_ms, kBody, &id), TPP_LINK_OK);
   ASSERT_EQ(id, 1U);
   ASSERT_NE(r.Tx(), "-");
-  if (acked) ASSERT_EQ(r.Rx("202000"), TPP_LINK_OK);
+  if (acked) {
+    ASSERT_EQ(r.Rx("202000"), TPP_LINK_OK);
+  }
 }
 
 /// The CANCEL kept its place: a publish on channel 2 waited behind it.

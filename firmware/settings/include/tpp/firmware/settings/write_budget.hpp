@@ -13,9 +13,10 @@
 
 namespace tpp::fw {
 
-inline constexpr std::uint32_t kWritesAtOnce = 16;       ///< The most writes that can be saved up.
+inline constexpr std::uint32_t kWritesAtOnce = 16;      ///< The most writes that can be saved up.
 inline constexpr std::uint32_t kWriteEveryMs = 60'000;  ///< The time after which one more write is allowed.
-inline constexpr std::uint32_t kNoteEveryMs = 10'000;   ///< How often the time is noted while writes are missing: a restart without notice loses at most this much of it.
+/// How often the time is noted while writes are missing: a restart without notice loses at most this much of it.
+inline constexpr std::uint32_t kNoteEveryMs = 10'000;
 
 /// The note as the retained block holds it.
 struct RetainedWrites {
@@ -41,18 +42,20 @@ class WriteBudget {
   /// Gives back one write that was taken and did not reach the flash.
   void give_back();
   /// When clock() wants to be called again to note the time; UINT64_MAX when no write is missing. @return when clock() wants to be called again
-  std::uint64_t due() const { return !read_ || left_ >= kWritesAtOnce ? UINT64_MAX : now_ + kNoteEveryMs; }
+  std::uint64_t due() const {
+    return !read_ || left_ >= kWritesAtOnce ? UINT64_MAX : now_ + kNoteEveryMs;
+  }
 
  private:
   /// Reads the note, once.
   void load();
   /// Writes the note, if the chip has room for it.
   void store() const;
-  std::uint64_t now_ = 0;    ///< The last time that is known.
-  std::uint32_t part_ = 0;   ///< How much of the wait for the next write has passed, below kWriteEveryMs.
-  std::uint32_t left_ = 0;   ///< The writes that are left.
-  bool read_ = false;        ///< The note was read.
-  bool timed_ = false;       ///< The time is known.
+  std::uint64_t now_ = 0;   ///< The last time that is known.
+  std::uint32_t part_ = 0;  ///< How much of the wait for the next write has passed, below kWriteEveryMs.
+  std::uint32_t left_ = 0;  ///< The writes that are left.
+  bool read_ = false;       ///< The note was read.
+  bool timed_ = false;      ///< The time is known.
 };
 
 }  // namespace tpp::fw

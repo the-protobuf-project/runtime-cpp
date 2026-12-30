@@ -80,7 +80,9 @@
 /** The SDK's time functions wait through the kernel. */
 #define configSUPPORT_PICO_TIME_INTEROP 1
 /** A failed assertion stops here. */
+// clang-format off
 #define configASSERT(x) do { if (!(x)) { for (;;) {} } } while (0)
+// clang-format on
 /** The calls of the API that the board and the radio use. */
 #define INCLUDE_vTaskDelay 1
 /** Idem. */

@@ -25,7 +25,9 @@ constexpr std::uint32_t kLossy = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | 
 /// Bytes of a hex string.
 inline Bytes Hex(const std::string& s) {
   Bytes b;
-  for (std::size_t i = 0; i + 1 < s.size(); i += 2) b.push_back(static_cast<std::uint8_t>(std::stoul(s.substr(i, 2), nullptr, 16)));
+  for (std::size_t i = 0; i + 1 < s.size(); i += 2) {
+    b.push_back(static_cast<std::uint8_t>(std::stoul(s.substr(i, 2), nullptr, 16)));
+  }
   return b;
 }
 

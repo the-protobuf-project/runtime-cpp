@@ -24,21 +24,29 @@ static int32_t health(void *user) {
 static void keep_awake(void *user, int on) {
     fake_hooks *h = (fake_hooks *)user;
     h->awake = on != 0;
-    if (on != 0) h->awake_on++;
+    if (on != 0) {
+        h->awake_on++;
+    }
 }
 
 /** Device hook before reboot: counts the call. */
-static void before_reboot(void *user) { ((fake_hooks *)user)->before_reboot++; }
+static void before_reboot(void *user) {
+    ((fake_hooks *)user)->before_reboot++;
+}
 
 /** Device hook record: keeps a copy of each record, up to FAKE_MAX_RECORDS, and counts them all. */
 static void on_record(void *user, const uint8_t record[96]) {
     fake_hooks *h = (fake_hooks *)user;
-    if (h->n_records < FAKE_MAX_RECORDS) memcpy(h->record[h->n_records], record, 96);
+    if (h->n_records < FAKE_MAX_RECORDS) {
+        memcpy(h->record[h->n_records], record, 96);
+    }
     h->n_records++;
 }
 
 /** Clock: the test's own milliseconds. */
-static uint64_t now_ms(void *user) { return ((fake_dev *)user)->now_ms; }
+static uint64_t now_ms(void *user) {
+    return ((fake_dev *)user)->now_ms;
+}
 
 /** Makes the fake device of a boot profile: flash, cut, boot, slot, store, crypto and clock; 0, or -1. */
 int fake_dev_init(fake_dev *d, uint32_t profile, uint32_t region_bytes, uint32_t erase_size, uint32_t journal_units, uint32_t history_units) {
@@ -52,10 +60,18 @@ int fake_dev_init(fake_dev *d, uint32_t profile, uint32_t region_bytes, uint32_t
     tpp_test_keys_add(&d->keys, FAKE_KEY_ID, TPP_UPDATES_SIG_ED25519, kPub1);
     tpp_test_crypto(&d->crypto, &d->keys);
     fake_cut_arm(&d->cut, 0u, FAKE_CUT_NONE, 0u);
-    if (fake_flash_init(&d->slots, 2u * region_bytes, erase_size, 16u, &d->cut) != 0) return -1;
-    if (fake_flash_init(&d->store_flash, (journal_units + history_units + 1u) * erase_size, erase_size, 16u, &d->cut) != 0) return -1;
-    if (fake_store_init(&d->store, &d->store_flash, 0u, journal_units, history_units) != 0) return -1;
-    if (fake_boot_init(&d->boot, profile, &d->slots, region_bytes, &d->cut, &d->crypto) != 0 || fake_slot_init(&d->slot, &d->boot) != 0) return -1;
+    if (fake_flash_init(&d->slots, 2u * region_bytes, erase_size, 16u, &d->cut) != 0) {
+        return -1;
+    }
+    if (fake_flash_init(&d->store_flash, (journal_units + history_units + 1u) * erase_size, erase_size, 16u, &d->cut) != 0) {
+        return -1;
+    }
+    if (fake_store_init(&d->store, &d->store_flash, 0u, journal_units, history_units) != 0) {
+        return -1;
+    }
+    if (fake_boot_init(&d->boot, profile, &d->slots, region_bytes, &d->cut, &d->crypto) != 0 || fake_slot_init(&d->slot, &d->boot) != 0) {
+        return -1;
+    }
     d->clock = (tpp_updates_clock_ops){(uint32_t)sizeof d->clock, TPP_UPDATES_ABI_VERSION, d, now_ms};
     d->hooks = (tpp_updates_hooks){(uint32_t)sizeof d->hooks, TPP_UPDATES_ABI_VERSION, &d->h, precheck, health, keep_awake, before_reboot, on_record};
     return 0;
@@ -81,7 +97,9 @@ static void set_image(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t
 }
 
 /** Registers what a region must hold when it boots, without writing it. */
-void fake_dev_expect(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t size, const uint8_t version[8]) { set_image(d, region, img, size, version); }
+void fake_dev_expect(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t size, const uint8_t version[8]) {
+    set_image(d, region, img, size, version);
+}
 
 /** Writes an image into a region of the flash, as programmed, and registers it. */
 void fake_dev_install(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t size, const uint8_t version[8]) {
@@ -92,12 +110,16 @@ void fake_dev_install(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t
 }
 
 /** The first boot: the bootloader runs with reason POWER_ON. */
-void fake_dev_start(fake_dev *d) { fake_boot_reset(&d->boot, TPP_UPDATES_RESET_POWER_ON); }
+void fake_dev_start(fake_dev *d) {
+    fake_boot_reset(&d->boot, TPP_UPDATES_RESET_POWER_ON);
+}
 
 /** A restart: the RAM of the fakes is gone and, but for a restart of the core only, the bootloader runs with reason. */
 void fake_dev_restart(fake_dev *d, uint32_t reason) {
     fake_cut_restart(&d->cut);
     fake_slot_reset(&d->slot);
     d->h.awake = 0u;
-    if (reason != FAKE_RESTART_CORE_ONLY) fake_boot_reset(&d->boot, reason);
+    if (reason != FAKE_RESTART_CORE_ONLY) {
+        fake_boot_reset(&d->boot, reason);
+    }
 }

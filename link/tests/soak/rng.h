@@ -33,9 +33,13 @@ class Rng {
   /// Starts the stream of a seed.
   explicit Rng(std::uint64_t seed) : s_(Mix(seed)) {}
   /// The next 64 bits.
-  std::uint64_t Next() { return Mix(s_ += 0x9E3779B97F4A7C15ULL); }
+  std::uint64_t Next() {
+    return Mix(s_ += 0x9E3779B97F4A7C15ULL);
+  }
   /// A value in 0..n-1 (n > 0).
-  std::uint32_t Below(std::uint32_t n) { return static_cast<std::uint32_t>(Next() >> 33) % n; }
+  std::uint32_t Below(std::uint32_t n) {
+    return static_cast<std::uint32_t>(Next() >> 33) % n;
+  }
 
  private:
   /// The state.
@@ -56,7 +60,9 @@ inline void FillPayload(std::uint64_t seed, std::uint32_t key, std::uint32_t cou
   std::uint64_t h = Mix(seed ^ Mix((static_cast<std::uint64_t>(key) << 32) | counter));
   out[0] = static_cast<std::uint8_t>(counter >> 8);
   for (std::uint32_t i = 1; i < len; ++i) {
-    if (((i - 1U) & 7U) == 0U) h = Mix(h);
+    if (((i - 1U) & 7U) == 0U) {
+      h = Mix(h);
+    }
     out[i] = static_cast<std::uint8_t>(h >> (8U * ((i - 1U) & 7U)));
   }
 }
@@ -67,7 +73,9 @@ inline std::uint32_t ReplyLen(std::uint64_t seed, std::uint32_t key, std::uint32
 }
 
 /// The stream number that marks the body of a reply to a request of stream `key` (distinct from every request stream).
-inline std::uint32_t ReplyKey(std::uint32_t key) { return key + 0x100U; }
+inline std::uint32_t ReplyKey(std::uint32_t key) {
+  return key + 0x100U;
+}
 
 }  // namespace tpp_soak
 

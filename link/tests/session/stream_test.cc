@@ -22,7 +22,9 @@ constexpr std::uint32_t kMine = 0x11223344U;
 constexpr std::uint32_t kPeer = 0xA1B2C3D4U;
 
 /// The frame of the peer's HELLO, echoing nonce echo.
-Bytes PeerHello(std::uint32_t echo = 0) { return Frame(WithCrc(Hello(kPeer, echo), 0, 0)); }
+Bytes PeerHello(std::uint32_t echo = 0) {
+  return Frame(WithCrc(Hello(kPeer, echo), 0, 0));
+}
 
 /// A rig on a stream transport (unit 24), up, with its first HELLO taken.
 struct Stream : Rig {
@@ -160,7 +162,9 @@ TEST(StreamTx, FramingInPlaceMatchesTheLibraryEncoderForEverySize) {
         const Bytes want = Frame(WithCrc(p, kind == 3 ? kMine : 0U, 0U), true);
         ASSERT_LE(len, cap) << cap << " " << n;
         ASSERT_EQ(Bytes(buf.begin(), buf.begin() + len), want) << "cap " << cap << " n " << n << " kind " << kind;
-        for (std::uint32_t i = cap; i < cap + 16U; ++i) ASSERT_EQ(buf[i], 0xA5) << "wrote past cap";
+        for (std::uint32_t i = cap; i < cap + 16U; ++i) {
+          ASSERT_EQ(buf[i], 0xA5) << "wrote past cap";
+        }
       }
     }
     const std::uint32_t one_more = room + 1U + 4U;  // content bytes of a packet of room + 1

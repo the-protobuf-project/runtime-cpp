@@ -30,30 +30,31 @@ typedef struct rig_end {
     tpp_host_bad bad;
     tpp_host_bad_slot slots[RIG_SLOTS];
     uint8_t slot_data[RIG_SLOTS * RIG_UNIT];
-    uint64_t blackout_until;  /**< every unit sent before this time is dropped */
-    uint64_t sent, dropped;   /**< units given to the wire, units that the blackout took */
-    uint32_t nonce, alive;    /**< the next nonce; this end runs (a device that is off sends nothing and loses what it is sent) */
-    const uint64_t *clock;    /**< the time of the rig */
+    uint64_t blackout_until; /**< every unit sent before this time is dropped */
+    uint64_t sent, dropped;  /**< units given to the wire, units that the blackout took */
+    uint32_t nonce, alive;   /**< the next nonce; this end runs (a device that is off sends nothing and loses what it is sent) */
+    const uint64_t *clock;   /**< the time of the rig */
     _Alignas(8) uint8_t mem[RIG_LINK_MEM];
 } rig_end;
 
 /** The rig. */
 typedef struct rig {
-    scen s;                               /**< the fake device and the core */
+    scen s; /**< the fake device and the core */
     tpp_host_pair pair;
     _Alignas(8) uint8_t qab[TPP_HOST_QUEUE_MEM(16, RIG_UNIT)], qba[TPP_HOST_QUEUE_MEM(16, RIG_UNIT)];
-    rig_end dev, host;                    /**< the device end (pair end 0) and the host end (pair end 1) */
+    rig_end dev, host; /**< the device end (pair end 0) and the host end (pair end 1) */
     tpp_updates_service *svc;
     tpp_updates_host *hs;
     _Alignas(8) uint8_t svc_mem[16384], host_mem[16384];
     uint64_t now;
-    uint32_t stream_window, ok, unit;     /**< the stream window of the links, the rig is built, the unit of the wire in use (at most RIG_UNIT) */
-    uint32_t fault_call, fault_end, fault_ms;  /**< from the call number fault_call of the host on (0: none), the end whose units are dropped (0 device: a lost reply, 1 host: a lost request), for fault_ms */
-    uint32_t cut_after, cut_end;          /**< the session is cut when this end has sent cut_after units (0: never) */
-    uint32_t core_period;                 /**< 0, or the milliseconds between two turns of the core (a flash that takes that long for a write) */
-    uint64_t next_core;                   /**< when the core runs next */
-    uint64_t restart_at;                  /**< when an off device comes back (0: not off for a restart) */
-    uint32_t restart_reason;              /**< the reason of that restart */
+    uint32_t stream_window, ok, unit; /**< the stream window of the links, the rig is built, the unit of the wire in use (at most RIG_UNIT) */
+    /// from the call number fault_call of the host on (0: none), the end whose units are dropped (0 device: a lost reply, 1 host: a lost request), for fault_ms
+    uint32_t fault_call, fault_end, fault_ms;
+    uint32_t cut_after, cut_end; /**< the session is cut when this end has sent cut_after units (0: never) */
+    uint32_t core_period;        /**< 0, or the milliseconds between two turns of the core (a flash that takes that long for a write) */
+    uint64_t next_core;          /**< when the core runs next */
+    uint64_t restart_at;         /**< when an off device comes back (0: not off for a restart) */
+    uint32_t restart_reason;     /**< the reason of that restart */
 } rig;
 
 /** Builds the scenario (scen_setup), starts the core, the wire (units of unit bytes, 64 to RIG_UNIT), both links and both services. 0, or a negative number that names the step. */

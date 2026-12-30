@@ -38,14 +38,15 @@ struct Seen {
 };
 
 /// A HELLO packet (spec.md section 3.4) as bytes, without any trailer. Defaults: a BLE link (RELIABLE, packet 244).
-inline Bytes Hello(std::uint32_t mine, std::uint32_t echo, bool e = false, std::uint8_t versions = 0x11,
-                   std::uint16_t max_packet = 244, std::uint8_t caps = 1) {
+inline Bytes Hello(std::uint32_t mine, std::uint32_t echo, bool e = false, std::uint8_t versions = 0x11, std::uint16_t max_packet = 244,
+                   std::uint8_t caps = 1) {
   Bytes b = {static_cast<std::uint8_t>(e ? 0x01 : 0x00), versions};
   for (std::uint32_t v : {mine, echo}) {
-    for (int i = 0; i < 4; ++i) b.push_back(static_cast<std::uint8_t>(v >> (8 * i)));
+    for (int i = 0; i < 4; ++i) {
+      b.push_back(static_cast<std::uint8_t>(v >> (8 * i)));
+    }
   }
-  const Bytes tail = {static_cast<std::uint8_t>(max_packet), static_cast<std::uint8_t>(max_packet >> 8), 0x00, 0x04,
-                      0x08, caps, 0x00, 0x00};
+  const Bytes tail = {static_cast<std::uint8_t>(max_packet), static_cast<std::uint8_t>(max_packet >> 8), 0x00, 0x04, 0x08, caps, 0x00, 0x00};
   b.insert(b.end(), tail.begin(), tail.end());
   return b;
 }
@@ -54,7 +55,9 @@ inline Bytes Hello(std::uint32_t mine, std::uint32_t echo, bool e = false, std::
 inline Bytes WithCrc(Bytes packet, std::uint32_t first, std::uint32_t second) {
   std::uint32_t crc = 0;
   (void)tpp_link_crc32_packet(first, second, packet.data(), static_cast<std::uint32_t>(packet.size()), &crc);
-  for (int i = 0; i < 4; ++i) packet.push_back(static_cast<std::uint8_t>(crc >> (8 * i)));
+  for (int i = 0; i < 4; ++i) {
+    packet.push_back(static_cast<std::uint8_t>(crc >> (8 * i)));
+  }
   return packet;
 }
 
@@ -62,11 +65,12 @@ inline Bytes WithCrc(Bytes packet, std::uint32_t first, std::uint32_t second) {
 inline Bytes Frame(const Bytes& unit, bool lead = false) {
   Bytes out(unit.size() + unit.size() / 254 + 3);
   std::uint32_t n = 0;
-  (void)tpp_link_cobs_encode(unit.data(), static_cast<std::uint32_t>(unit.size()), out.data(),
-                             static_cast<std::uint32_t>(out.size()), &n);
+  (void)tpp_link_cobs_encode(unit.data(), static_cast<std::uint32_t>(unit.size()), out.data(), static_cast<std::uint32_t>(out.size()), &n);
   out.resize(n);
   out.push_back(0x00);
-  if (lead) out.insert(out.begin(), 0x00);
+  if (lead) {
+    out.insert(out.begin(), 0x00);
+  }
   return out;
 }
 
@@ -89,20 +93,30 @@ class Rig {
     rc_ = tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_);
   }
   /// Releases the link.
-  ~Rig() { (void)tpp_link_deinit(link_); }
+  ~Rig() {
+    (void)tpp_link_deinit(link_);
+  }
   /// Not copyable.
   Rig(const Rig&) = delete;
   /// Not assignable.
   Rig& operator=(const Rig&) = delete;
   /// The link.
-  tpp_link* l() { return link_; }
+  tpp_link* l() {
+    return link_;
+  }
   /// True when the link was initialised.
-  bool ok() const { return rc_ == TPP_LINK_OK; }
+  bool ok() const {
+    return rc_ == TPP_LINK_OK;
+  }
 
   /// Starts the handshake with nonce.
-  void Up(std::uint32_t nonce = 0x11223344U) { EXPECT_EQ(tpp_link_transport_up(l(), nonce, now), TPP_LINK_OK); }
+  void Up(std::uint32_t nonce = 0x11223344U) {
+    EXPECT_EQ(tpp_link_transport_up(l(), nonce, now), TPP_LINK_OK);
+  }
   /// Gives the link a unit.
-  std::int32_t Rx(const Bytes& unit) { return tpp_link_receive(l(), unit.data(), static_cast<std::uint32_t>(unit.size()), now); }
+  std::int32_t Rx(const Bytes& unit) {
+    return tpp_link_receive(l(), unit.data(), static_cast<std::uint32_t>(unit.size()), now);
+  }
 
   /// The next unit, or empty when nothing is to be sent now.
   Bytes Take() {
@@ -113,7 +127,7 @@ class Rig {
     return out;
   }
   /// One counter.
-  std::uint32_t Count(std::uint32_t tpp_link_counters::*field) {
+  std::uint32_t Count(std::uint32_t tpp_link_counters::* field) {
     tpp_link_counters c = {};
     c.struct_size = sizeof(c);
     c.abi_version = TPP_LINK_ABI_VERSION;
@@ -121,11 +135,15 @@ class Rig {
     return c.*field;
   }
   /// The session state.
-  std::uint32_t State() { return tpp_link_get_state(l()); }
+  std::uint32_t State() {
+    return tpp_link_get_state(l());
+  }
   /// How many events with code were reported.
   std::uint32_t Events(std::uint32_t code) const {
     std::uint32_t n = 0;
-    for (const Seen& s : seen) n += s.code == code ? 1U : 0U;
+    for (const Seen& s : seen) {
+      n += s.code == code ? 1U : 0U;
+    }
     return n;
   }
   /// Both sides' HELLOs of a handshake in which this side's peer is 0xA1B2C3D4: this side is ESTABLISHED afterwards.
@@ -151,7 +169,9 @@ class Rig {
   static std::uint32_t Nonce(void* u) {
     Rig* r = static_cast<Rig*>(u);
     ++r->asked;
-    if (r->nonces.empty()) return 0;
+    if (r->nonces.empty()) {
+      return 0;
+    }
     const std::uint32_t n = r->nonces.front();
     r->nonces.pop_front();
     return n;
@@ -160,7 +180,9 @@ class Rig {
   static void OnEvent(void* u, const tpp_link_event* e) {
     Rig* r = static_cast<Rig*>(u);
     r->seen.push_back({e->code, e->arg});
-    if (r->in_event) r->in_event();
+    if (r->in_event) {
+      r->in_event();
+    }
   }
 
   /// The configuration.

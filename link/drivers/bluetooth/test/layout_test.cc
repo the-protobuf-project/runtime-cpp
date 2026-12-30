@@ -29,7 +29,7 @@ TEST(BluetoothLayout, TheUuidsAreInTheOrderOfTheAirAndInTheOrderOfTheText) {
   EXPECT_EQ(std::memcmp(tpp_bt_uuid_service_be, kServiceBe, 16), 0);
   EXPECT_EQ(std::memcmp(tpp_bt_uuid_to_device_be, kToDeviceBe, 16), 0);
   EXPECT_EQ(std::memcmp(tpp_bt_uuid_from_device_be, kFromDeviceBe, 16), 0);
-  const std::uint8_t macro[16] = {TPP_BT_UUID_SERVICE_LE};   // what a port's static initialiser takes
+  const std::uint8_t macro[16] = {TPP_BT_UUID_SERVICE_LE};  // what a port's static initialiser takes
   EXPECT_EQ(std::memcmp(macro, kService, 16), 0);
   const std::uint8_t to_macro[16] = {TPP_BT_UUID_TO_DEVICE_LE}, from_macro[16] = {TPP_BT_UUID_FROM_DEVICE_LE};
   EXPECT_EQ(std::memcmp(to_macro, kToDevice, 16), 0);
@@ -43,25 +43,25 @@ TEST(BluetoothLayout, AdvertisingDataIsFlagsAndTheCompleteListOfOne128BitUuid) {
   std::memset(out, 0xEE, sizeof out);
   EXPECT_EQ(tpp_bt_adv_data(out), 21u);
   EXPECT_EQ(std::memcmp(out, want, 21), 0);
-  EXPECT_EQ(out[21], 0xEE);   // nothing past the 21 bytes
+  EXPECT_EQ(out[21], 0xEE);  // nothing past the 21 bytes
   EXPECT_TRUE(21u <= TPP_BT_ADV_MAX);
 }
 
 TEST(BluetoothLayout, ScanResponseIsTheCompleteLocalName) {
   std::uint8_t out[TPP_BT_ADV_MAX];
   std::memset(out, 0xEE, sizeof out);
-  const std::uint8_t one[3] = {0x02, 0x09, 'L'};   // the length counts the type and the name
+  const std::uint8_t one[3] = {0x02, 0x09, 'L'};  // the length counts the type and the name
   EXPECT_EQ(tpp_bt_scan_response("L", 1, out), 3u);
   EXPECT_EQ(std::memcmp(out, one, 3), 0);
   EXPECT_EQ(out[3], 0xEE);
   const std::uint8_t name[8] = {0x07, 0x09, 'l', 'i', 'n', 'k', '-', '1'};
   EXPECT_EQ(tpp_bt_scan_response("link-1", 6, out), 8u);
   EXPECT_EQ(std::memcmp(out, name, 8), 0);
-  EXPECT_EQ(tpp_bt_scan_response("link-1extra", 6, out), 8u);   // only len bytes are used
+  EXPECT_EQ(tpp_bt_scan_response("link-1extra", 6, out), 8u);  // only len bytes are used
 }
 
 TEST(BluetoothLayout, TheLongestNameFillsThe31BytesAndOneMoreIsRefused) {
-  const char name[] = "abcdefghijklmnopqrstuvwxyz012";   // 29 bytes
+  const char name[] = "abcdefghijklmnopqrstuvwxyz012";  // 29 bytes
   std::uint8_t out[TPP_BT_ADV_MAX];
   EXPECT_EQ(tpp_bt_scan_response(name, 29, out), 31u);
   EXPECT_EQ(out[0], 30);
@@ -72,29 +72,29 @@ TEST(BluetoothLayout, TheLongestNameFillsThe31BytesAndOneMoreIsRefused) {
   EXPECT_EQ(tpp_bt_scan_response("x", 0, out), 0u);
   EXPECT_EQ(tpp_bt_scan_response(nullptr, 3, out), 0u);
   for (std::uint8_t b : out) {
-    EXPECT_EQ(b, 0xEE);   // a refusal writes nothing
+    EXPECT_EQ(b, 0xEE);  // a refusal writes nothing
   }
 }
 
 TEST(BluetoothLayout, ThePreferredMtuIsTheUnitPlusTheHeaderWithinTheLimitsOfAtt) {
-  EXPECT_EQ(tpp_bt_preferred_mtu(244), 247);   // runtime-kotlin asks for max_unit + 3
+  EXPECT_EQ(tpp_bt_preferred_mtu(244), 247);  // runtime-kotlin asks for max_unit + 3
   EXPECT_EQ(tpp_bt_preferred_mtu(514), 517);
   EXPECT_EQ(tpp_bt_preferred_mtu(20), 23);
-  EXPECT_EQ(tpp_bt_preferred_mtu(0), 23);      // the default ATT_MTU is the least that ATT allows
+  EXPECT_EQ(tpp_bt_preferred_mtu(0), 23);  // the default ATT_MTU is the least that ATT allows
   EXPECT_EQ(tpp_bt_preferred_mtu(515), 517);
   EXPECT_EQ(tpp_bt_preferred_mtu(0xFFFFFFFFu), 517);
 }
 
 TEST(BluetoothLayout, TheUnitIsTheMtuLessTheHeaderCappedAndAtLeast20) {
-  EXPECT_EQ(tpp_bt_unit(23, 244), 20u);    // ATT_MTU 23 gives 20: the unit of a new connection
+  EXPECT_EQ(tpp_bt_unit(23, 244), 20u);  // ATT_MTU 23 gives 20: the unit of a new connection
   EXPECT_EQ(tpp_bt_unit(247, 244), 244u);
   EXPECT_EQ(tpp_bt_unit(517, 244), 244u);  // the cap wins
   EXPECT_EQ(tpp_bt_unit(517, 514), 514u);
   EXPECT_EQ(tpp_bt_unit(200, 514), 197u);
   EXPECT_EQ(tpp_bt_unit(24, 244), 21u);
-  EXPECT_EQ(tpp_bt_unit(22, 244), 20u);    // never below 20
+  EXPECT_EQ(tpp_bt_unit(22, 244), 20u);  // never below 20
   EXPECT_EQ(tpp_bt_unit(3, 244), 20u);
-  EXPECT_EQ(tpp_bt_unit(0, 244), 20u);     // no connection: ATT_MTU 0
+  EXPECT_EQ(tpp_bt_unit(0, 244), 20u);  // no connection: ATT_MTU 0
   EXPECT_EQ(tpp_bt_unit(247, 100), 100u);
 }
 
@@ -103,9 +103,9 @@ TEST(BluetoothLayout, TheCccValueSaysWhetherNotificationsAreOn) {
   EXPECT_EQ(tpp_bt_notifications_on(on, 2), 1u);
   EXPECT_EQ(tpp_bt_notifications_on(off, 2), 0u);
   EXPECT_EQ(tpp_bt_notifications_on(both, 2), 1u);
-  EXPECT_EQ(tpp_bt_notifications_on(indicate, 2), 0u);   // Link does not use indications
+  EXPECT_EQ(tpp_bt_notifications_on(indicate, 2), 0u);  // Link does not use indications
   EXPECT_EQ(tpp_bt_notifications_on(high, 2), 0u);
-  EXPECT_EQ(tpp_bt_notifications_on(on, 1), 1u);         // a short write: the first byte
+  EXPECT_EQ(tpp_bt_notifications_on(on, 1), 1u);  // a short write: the first byte
   EXPECT_EQ(tpp_bt_notifications_on(on, 0), 0u);
   EXPECT_EQ(tpp_bt_notifications_on(nullptr, 2), 0u);
 }
@@ -116,18 +116,18 @@ TEST(BluetoothLayout, AWriteIsNeverCutInItsLength) {
   EXPECT_EQ(copy, 20u);
   EXPECT_EQ(tpp_bt_write_split(244, 244, &copy), 244);
   EXPECT_EQ(copy, 244u);
-  EXPECT_EQ(tpp_bt_write_split(245, 244, &copy), 245);   // longer than the record keeps: the true length, the first 244 bytes
+  EXPECT_EQ(tpp_bt_write_split(245, 244, &copy), 245);  // longer than the record keeps: the true length, the first 244 bytes
   EXPECT_EQ(copy, 244u);
   EXPECT_EQ(tpp_bt_write_split(517, 514, &copy), 517);
   EXPECT_EQ(copy, 514u);
   EXPECT_EQ(tpp_bt_write_split(0, 244, &copy), 0);
   EXPECT_EQ(copy, 0u);
-  EXPECT_EQ(tpp_bt_write_split(70000, 514, &copy), 65535);   // a record's len is 16 bits
+  EXPECT_EQ(tpp_bt_write_split(70000, 514, &copy), 65535);  // a record's len is 16 bits
   EXPECT_EQ(copy, 514u);
 }
 
 TEST(BluetoothLayout, NotifiedIsOkForZeroWouldBlockForTheCodesOfTheTableAndIoForTheRest) {
-  const std::int32_t busy[3] = {-12, 11, 0x57};   // a port's own codes: any numbers, negative or not
+  const std::int32_t busy[3] = {-12, 11, 0x57};  // a port's own codes: any numbers, negative or not
   EXPECT_EQ(tpp_bt_notified(0, busy, 3), TPP_LINK_OK);
   for (std::int32_t code : {-12, 11, 0x57}) {
     EXPECT_EQ(tpp_bt_notified(code, busy, 3), TPP_LINK_E_WOULD_BLOCK);
@@ -135,9 +135,9 @@ TEST(BluetoothLayout, NotifiedIsOkForZeroWouldBlockForTheCodesOfTheTableAndIoFor
   for (std::int32_t code : {1, -1, 12, 0x56, 0x100, -11}) {
     EXPECT_EQ(tpp_bt_notified(code, busy, 3), TPP_LINK_E_IO);
   }
-  EXPECT_EQ(tpp_bt_notified(11, busy, 2), TPP_LINK_E_WOULD_BLOCK);   // only count entries are read
+  EXPECT_EQ(tpp_bt_notified(11, busy, 2), TPP_LINK_E_WOULD_BLOCK);  // only count entries are read
   EXPECT_EQ(tpp_bt_notified(0x57, busy, 2), TPP_LINK_E_IO);
-  EXPECT_EQ(tpp_bt_notified(5, nullptr, 0), TPP_LINK_E_IO);          // no table: every failure is IO
+  EXPECT_EQ(tpp_bt_notified(5, nullptr, 0), TPP_LINK_E_IO);  // no table: every failure is IO
   EXPECT_EQ(tpp_bt_notified(0, nullptr, 0), TPP_LINK_OK);
 }
 

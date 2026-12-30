@@ -16,19 +16,21 @@
 int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p) {
     int ackreq = (p->flags & TPP_LINK_PF_ACKREQ) != 0u;
     if ((p->flags & TPP_LINK_PF_FRAG) != 0u && p->offset > 0u) { /* a continuation: its kind nibble is not looked at (section 3.2 rule 5) */
-        return p->channel == 0u && !ackreq; /* only the ban of a best-effort fragment on channel 0 applies (section 5.4) */
+        return p->channel == 0u && !ackreq;                      /* only the ban of a best-effort fragment on channel 0 applies (section 5.4) */
     }
     if (p->channel == 0u) {
         if (p->kind == (uint8_t)TPP_LINK_OP_CLOSE) {
             return ackreq; /* CLOSE is best effort */
         }
-        if (p->kind == (uint8_t)TPP_LINK_OP_SETUP || p->kind == (uint8_t)TPP_LINK_OP_PING || (p->kind == (uint8_t)TPP_LINK_OP_SECURE && tpp_link_sec_required(l))) {
+        if (p->kind == (uint8_t)TPP_LINK_OP_SETUP || p->kind == (uint8_t)TPP_LINK_OP_PING ||
+            (p->kind == (uint8_t)TPP_LINK_OP_SECURE && tpp_link_sec_required(l))) {
             return !ackreq; /* SETUP, PING and (a required side) SECURE need ACKREQ */
         }
         return !ackreq && (p->flags & TPP_LINK_PF_FRAG) != 0u; /* a best-effort fragment is not allowed on channel 0 */
     }
     if (p->kind == (uint8_t)TPP_LINK_KIND_REQUEST || p->kind == (uint8_t)TPP_LINK_KIND_REPLY || p->kind == (uint8_t)TPP_LINK_KIND_CANCEL ||
-        (tpp_link_strm_kind(p->kind) && tpp_link_strm_on(l))) { /* the kinds 4 to 8 need ACKREQ at a side that streams (a side that does not answers them UNSUPPORTED) */
+        (tpp_link_strm_kind(p->kind) &&
+         tpp_link_strm_on(l))) { /* the kinds 4 to 8 need ACKREQ at a side that streams (a side that does not answers them UNSUPPORTED) */
         return !ackreq;
     }
     return 0;

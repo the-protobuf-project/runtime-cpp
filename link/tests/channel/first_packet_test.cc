@@ -13,7 +13,9 @@ namespace {
 /// The bytes 0 to 19.
 Bytes Twenty() {
   Bytes b;
-  for (std::uint8_t i = 0; i < 20; ++i) b.push_back(i);
+  for (std::uint8_t i = 0; i < 20; ++i) {
+    b.push_back(i);
+  }
   return b;
 }
 
@@ -85,10 +87,16 @@ TEST(FirstPacket, AProgressAckBeforeTheFirstPacketIsUnsolicited) {
   (void)r.Rx("2110000E");  // offset 14 of a message of which nothing was sent
   EXPECT_COUNT(r, drop_unsolicited_ack, 1U);
   EXPECT_COUNT(r, drop_bad_ack, 0U);
-  EXPECT_EQ(r.Tx(), "13100000" "14" "20" "000102030405060708090A0B0C0D");
+  EXPECT_EQ(r.Tx(),
+            "13100000"
+            "14"
+            "20"
+            "000102030405060708090A0B0C0D");
   (void)r.Rx("2110000E");  // now it is a real progress ACK
   EXPECT_COUNT(r, drop_unsolicited_ack, 1U);
-  EXPECT_EQ(r.Tx(), "1310000E" "0E0F10111213");
+  EXPECT_EQ(r.Tx(),
+            "1310000E"
+            "0E0F10111213");
 }
 
 TEST(FirstPacket, AMessageWhoseRetransmissionIsDueHadItsFirstPacketTaken) {

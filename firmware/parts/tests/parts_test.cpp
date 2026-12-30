@@ -22,7 +22,7 @@ constexpr Wire kPressLow{"button", 7, Role::Input, Active::Low, 0, false};  // p
 
 /// What a button tells: how often and the last state.
 struct Told {
-  int calls = 0;       ///< How often the hook ran.
+  int calls = 0;         ///< How often the hook ran.
   bool pressed = false;  ///< The last state it was told.
 };
 
@@ -117,7 +117,13 @@ TEST(Button, TheRunnerDebouncesABouncingPressIntoOneCall) {
   Button b(kPressLow, Button::Pull::Up, 30);
   ASSERT_TRUE(runner.add(b).ok());
   Told told;
-  ASSERT_TRUE(runner.watch(b, [&told](bool pressed) { ++told.calls; told.pressed = pressed; }).ok());
+  ASSERT_TRUE(runner
+                  .watch(b,
+                         [&told](bool pressed) {
+                           ++told.calls;
+                           told.pressed = pressed;
+                         })
+                  .ok());
   ASSERT_TRUE(runner.start(1000).ok());
   EXPECT_TRUE(sim::watching(7));
   sim::set_input(7, 0);  // the contact bounces: down, up, down, up, down
@@ -149,7 +155,13 @@ TEST(Button, AGlitchThatIsGoneBeforeTheSettlingTimeIsNoPress) {
   Button b(kPressLow, Button::Pull::Up, 30);
   ASSERT_TRUE(runner.add(b).ok());
   Told told;
-  ASSERT_TRUE(runner.watch(b, [&told](bool pressed) { ++told.calls; told.pressed = pressed; }).ok());
+  ASSERT_TRUE(runner
+                  .watch(b,
+                         [&told](bool pressed) {
+                           ++told.calls;
+                           told.pressed = pressed;
+                         })
+                  .ok());
   ASSERT_TRUE(runner.start(1000).ok());
   sim::set_input(7, 0);
   runner.run_due(1001);
@@ -164,9 +176,10 @@ TEST(Button, FourWatchesAreTheMostAndAWatchedPinThatIsNotAnInputIsReported) {
   sim::reset();
   Runner runner;
   const Wire w{"b", 9, Role::Input, Active::Low, 0, false};
-  Button b0(w, Button::Pull::Up), b1(w, Button::Pull::Up), b2(w, Button::Pull::Up), b3(w, Button::Pull::Up),
-      b4(w, Button::Pull::Up);
-  for (Button* b : {&b0, &b1, &b2, &b3}) EXPECT_TRUE(runner.watch(*b, [](bool) {}).ok());
+  Button b0(w, Button::Pull::Up), b1(w, Button::Pull::Up), b2(w, Button::Pull::Up), b3(w, Button::Pull::Up), b4(w, Button::Pull::Up);
+  for (Button* b : {&b0, &b1, &b2, &b3}) {
+    EXPECT_TRUE(runner.watch(*b, [](bool) {}).ok());
+  }
   EXPECT_EQ(runner.watch(b4, [](bool) {}), tpp::link::Status::WouldBlock);
 }
 

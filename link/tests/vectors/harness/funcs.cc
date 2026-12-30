@@ -165,10 +165,15 @@ bool RunDecode(const FrameApi& api, const Step& s, std::string* error) {
 bool RunFunction(const FrameApi& api, const Step& step, std::string* error) {
   error->clear();
   switch (step.op) {
-    case Op::kCrc: return RunCrc(api, step, error);
-    case Op::kCobsEncode: return RunEncode(api, step, error);
-    case Op::kCobsDecode: return RunDecode(api, step, error);
-    default: *error = "not a function step"; return false;
+    case Op::kCrc:
+      return RunCrc(api, step, error);
+    case Op::kCobsEncode:
+      return RunEncode(api, step, error);
+    case Op::kCobsDecode:
+      return RunDecode(api, step, error);
+    default:
+      *error = "not a function step";
+      return false;
   }
 }
 

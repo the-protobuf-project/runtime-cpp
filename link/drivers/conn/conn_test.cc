@@ -21,20 +21,28 @@ using tpp_test::Block;
 constexpr std::uint32_t kFacts = TPP_LINK_T_BOUNDARIES;
 
 // The source of the driver in these tests: a conn with none refuses its first step (nonce_test.cc).
-std::uint32_t Fixed(void*) { return 0x5EED5EEDU; }
+std::uint32_t Fixed(void*) {
+  return 0x5EED5EEDU;
+}
 
 /// True when fd is an open file descriptor.
-bool IsOpen(int fd) { return fcntl(fd, F_GETFD) != -1; }
+bool IsOpen(int fd) {
+  return fcntl(fd, F_GETFD) != -1;
+}
 
 // A fake transport: it sends nothing, receives nothing, and its state is one descriptor.
-std::int32_t FakeSend(void*, const std::uint8_t*, std::uint32_t) { return TPP_LINK_OK; }
+std::int32_t FakeSend(void*, const std::uint8_t*, std::uint32_t) {
+  return TPP_LINK_OK;
+}
 /// A transport receive that never has a unit.
 std::int32_t FakeReceive(void*, std::uint8_t*, std::uint32_t, std::uint32_t* len) {
   *len = 0;
   return TPP_LINK_OK;
 }
 /// A transport close that closes the descriptor its state points to.
-void FakeClose(void* state) { close(*static_cast<int*>(state)); }
+void FakeClose(void* state) {
+  close(*static_cast<int*>(state));
+}
 
 // What a driver's open or borrow function does: keep the descriptor in the slot and bind the operations.
 void Attach(tpp_link_conn& conn, int fd, bool owned) {
@@ -68,7 +76,9 @@ bool IsZero(const tpp_link_conn& c) {
 std::int32_t Make(tpp_link_conn& conn, Block& mem, int fd, bool owned) {
   const tpp_link_config c = Cfg();
   std::int32_t rc = tpp_link_conn_begin(&conn, &c, 244, kFacts, Fixed, nullptr, mem.data(), mem.size());
-  if (rc != TPP_LINK_OK) return rc;
+  if (rc != TPP_LINK_OK) {
+    return rc;
+  }
   Attach(conn, fd, owned);
   return tpp_link_conn_finish(&conn);
 }
@@ -88,7 +98,9 @@ TEST(Conn, ConnectThenCloseClosesTheDescriptorAndUseLeavesIt) {
     tpp_link_conn_close(&conn);  // twice, and on an empty conn: harmless
     tpp_link_conn_close(nullptr);
     EXPECT_EQ(IsOpen(fd), !owned);
-    if (!owned) close(fd);
+    if (!owned) {
+      close(fd);
+    }
   }
 }
 

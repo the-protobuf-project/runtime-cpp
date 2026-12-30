@@ -13,7 +13,9 @@ namespace {
 /// The key lookup of the peer: its one key.
 std::int32_t KeyFor(void* user, std::uint32_t key_id, std::uint8_t key[32]) {
   const PeerSecurity* s = static_cast<const PeerSecurity*>(user);
-  if (key_id != s->key_id) return TPP_LINK_E_NOT_FOUND;
+  if (key_id != s->key_id) {
+    return TPP_LINK_E_NOT_FOUND;
+  }
   std::memcpy(key, s->key, 32);
   return TPP_LINK_OK;
 }
@@ -23,7 +25,9 @@ std::int32_t KeyFor(void* user, std::uint32_t key_id, std::uint8_t key[32]) {
 /// Reads a 64-digit hex key into s. @return false when it is not 64 hex digits
 bool ParseKey(const std::string& key_hex, PeerSecurity* s) {
   std::vector<std::uint8_t> b;
-  if (key_hex.size() != 64U || !FromHex(key_hex, &b)) return false;
+  if (key_hex.size() != 64U || !FromHex(key_hex, &b)) {
+    return false;
+  }
   std::memcpy(s->key, b.data(), 32);
   return true;
 }

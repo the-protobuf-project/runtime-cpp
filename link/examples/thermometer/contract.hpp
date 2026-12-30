@@ -51,19 +51,22 @@ inline constexpr tpp::link::Limits kLineLimits{.max_packet = 244, .mtu = 244, .m
 inline constexpr tpp::link::Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {tpp::link::Codec::Raw}};
 
 /** Copies the four bytes of a value T. */
-template <class T>
-struct FourBytes {
+template <class T> struct FourBytes {
   static_assert(sizeof(T) == 4);
   /** Writes the four bytes; BufferTooSmall when out is shorter. */
   static tpp::link::Result<std::size_t> encode(const T& v, std::span<std::byte> out) {
-    if (out.size() < sizeof v) return tpp::link::Status::BufferTooSmall;
+    if (out.size() < sizeof v) {
+      return tpp::link::Status::BufferTooSmall;
+    }
     std::memcpy(out.data(), &v, sizeof v);
     return sizeof v;
   }
   /** Reads the four bytes; InvalidArgument for another size. */
   static tpp::link::Result<T> decode(std::span<const std::byte> in) {
     T v{};
-    if (in.size() != sizeof v) return tpp::link::Status::InvalidArgument;
+    if (in.size() != sizeof v) {
+      return tpp::link::Status::InvalidArgument;
+    }
     std::memcpy(&v, in.data(), sizeof v);
     return v;
   }
@@ -72,10 +75,8 @@ struct FourBytes {
 }  // namespace thermometer
 
 /** The codec of a Reading: its four bytes. */
-template <>
-struct tpp::link::CodecFor<thermometer::Reading> : thermometer::FourBytes<thermometer::Reading> {};
+template <> struct tpp::link::CodecFor<thermometer::Reading> : thermometer::FourBytes<thermometer::Reading> {};
 /** The codec of an Interval: its four bytes. */
-template <>
-struct tpp::link::CodecFor<thermometer::Interval> : thermometer::FourBytes<thermometer::Interval> {};
+template <> struct tpp::link::CodecFor<thermometer::Interval> : thermometer::FourBytes<thermometer::Interval> {};
 
 #endif  // TPP_LINK_EXAMPLES_THERMOMETER_CONTRACT_HPP_

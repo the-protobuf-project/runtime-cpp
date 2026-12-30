@@ -12,7 +12,9 @@ namespace {
 /// Writes other values until one is refused; how many were kept.
 std::uint32_t Spend(Settings& s) {
   std::uint32_t kept = 0;
-  while (kept < 100 && s.write(kLimit, Unsigned(1000 + s.number(kLimit))).ok()) ++kept;
+  while (kept < 100 && s.write(kLimit, Unsigned(1000 + s.number(kLimit))).ok()) {
+    ++kept;
+  }
   return kept;
 }
 
@@ -53,7 +55,9 @@ TEST(WriteBudget, AnEqualValueARefusedOneAndAnEmptyResetCostNothing) {
     ASSERT_EQ(r.settings.write(77, Signed(1)).code, code::kNotFound);
   }
   ASSERT_TRUE(r.settings.reset().ok());  // two values, one write
-  for (int i = 0; i < 50; ++i) ASSERT_TRUE(r.settings.reset().ok());
+  for (int i = 0; i < 50; ++i) {
+    ASSERT_TRUE(r.settings.reset().ok());
+  }
   EXPECT_EQ(Spend(r.settings), kWritesAtOnce - 3);
   ASSERT_TRUE(r.settings.write(kLimit, Unsigned(r.settings.number(kLimit))).ok());  // equal: also with nothing left
 }

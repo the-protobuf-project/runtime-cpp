@@ -18,7 +18,8 @@ using starter_test::Scene;
 using tpp::link::Rpc;
 using tpp::link::Status;
 
-constexpr int kBound = 1000;  ///< Turns (milliseconds) within which a scene must end: the lost acknowledgement is waited for about 400 ms; the deadline of the replay call is 10000.
+/// Turns (milliseconds) within which a scene must end: the lost acknowledgement is waited for about 400 ms; the deadline of the replay call is 10000.
+constexpr int kBound = 1000;
 
 /// The limits of the C++ device with one entry for kept replies: the entry that the replay's finish needs is the one that the second reply holds.
 inline constexpr tpp::link::Limits kOneEntry = [] {
@@ -38,7 +39,8 @@ void LoseTheFirstAck(Scene& s) {
 
 /// What every scene must end with: the replay Ok with all its items, once; both ConfigureReporting calls Ok; none refused. before is Finished() when the replay was called.
 void ExpectEnded(Scene& s, int count, std::uint32_t before) {
-  EXPECT_TRUE(s.Until([&] { return s.replay_done(); }, kBound)) << "the replay hangs: " << s.items() << " of " << count << " items, finished " << s.device().Finished() - before;
+  EXPECT_TRUE(s.Until([&] { return s.replay_done(); }, kBound))
+      << "the replay hangs: " << s.items() << " of " << count << " items, finished " << s.device().Finished() - before;
   EXPECT_TRUE(s.replay_done() && s.replay_status() == Rpc::Ok);
   EXPECT_EQ(s.items(), count);
   EXPECT_EQ(s.device().Finished() - before, 1U);

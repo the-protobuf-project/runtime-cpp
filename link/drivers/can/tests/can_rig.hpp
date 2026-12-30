@@ -16,9 +16,12 @@ namespace can_test {
 class Rig {
  public:
   /// A bus at bit_rate bits per second.
-  explicit Rig(std::uint32_t bit_rate = 500000) { tpp_can_sim_init(&bus, bit_rate); }
+  explicit Rig(std::uint32_t bit_rate = 500000) {
+    tpp_can_sim_init(&bus, bit_rate);
+  }
   /// Adds a node (see Node) and returns it.
-  Node& Add(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0, std::uint32_t hand = 1, std::uint32_t short_by = 0) {
+  Node& Add(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0,
+            std::uint32_t hand = 1, std::uint32_t short_by = 0) {
     nodes.push_back(std::make_unique<Node>(&bus, static_cast<std::uint32_t>(nodes.size()), tx, rx, flags, unit, bs, stmin, hand, short_by));
     return *nodes.back();
   }
@@ -29,9 +32,13 @@ class Rig {
       for (int round = 0; round < 6; round++) {  // the application loops faster than a millisecond: the bus carries what its time allows
         tpp_can_sim_run(&bus, now);
         for (auto& n : nodes) {
-          if (now % n->period != 0) continue;
+          if (now % n->period != 0) {
+            continue;
+          }
           n->now_ = now;
-          if (n->open()) n->Drive(now);
+          if (n->open()) {
+            n->Drive(now);
+          }
           std::uint64_t next = 0;
           (void)tpp_link_conn_step(n->conn(), now, &next);
         }
@@ -39,9 +46,10 @@ class Rig {
     }
   }
   /// Runs until the predicate holds or ms pass; true when it held.
-  template <class F>
-  bool Until(F pred, std::uint32_t ms) {
-    for (std::uint32_t i = 0; i < ms && !pred(); i += 5) Run(5);
+  template <class F> bool Until(F pred, std::uint32_t ms) {
+    for (std::uint32_t i = 0; i < ms && !pred(); i += 5) {
+      Run(5);
+    }
     return pred();
   }
   /// The bus.

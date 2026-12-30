@@ -16,19 +16,19 @@ extern "C" {
 
 /** A cursor: the bytes that are left. */
 typedef struct tpp_mqtt_rd {
-    const uint8_t *p;   ///< the next byte
-    uint32_t n;         ///< the bytes left
+    const uint8_t *p;  ///< the next byte
+    uint32_t n;        ///< the bytes left
 } tpp_mqtt_rd;
 
 /** The values of the properties that the binding reads, and the set of the identifiers that were present (bit id, ids up to 0x2A). */
 typedef struct tpp_mqtt_props {
-    uint64_t seen;                    ///< a bit for each identifier that came
-    uint32_t receive_max;             ///< Receive Maximum
-    uint32_t max_packet;              ///< Maximum Packet Size
-    uint32_t keep_alive;              ///< Server Keep Alive
-    uint32_t alias_max;               ///< Topic Alias Maximum
-    uint32_t max_qos;                 ///< Maximum QoS
-    uint32_t wildcard;                ///< Wildcard Subscription Available
+    uint64_t seen;         ///< a bit for each identifier that came
+    uint32_t receive_max;  ///< Receive Maximum
+    uint32_t max_packet;   ///< Maximum Packet Size
+    uint32_t keep_alive;   ///< Server Keep Alive
+    uint32_t alias_max;    ///< Topic Alias Maximum
+    uint32_t max_qos;      ///< Maximum QoS
+    uint32_t wildcard;     ///< Wildcard Subscription Available
 } tpp_mqtt_props;
 
 /** Takes n bytes from r: a pointer to them, or NULL (r is left as it was) when fewer are left. @param r the cursor @param n the bytes to take @return the bytes, or NULL */

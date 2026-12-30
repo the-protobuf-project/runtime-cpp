@@ -26,7 +26,9 @@ struct Seen {
 class RawBus {
  public:
   /// A bus at 500 kbit/s.
-  RawBus() { tpp_can_sim_init(&bus, 500000); }
+  RawBus() {
+    tpp_can_sim_init(&bus, 500000);
+  }
   /// Attaches a raw node as node number idx and starts its driver; the code of its Start.
   std::int32_t Add(Raw* n, std::uint32_t idx) {
     nodes_.push_back(n);
@@ -34,7 +36,9 @@ class RawBus {
     return n->Start();
   }
   /// Attaches the tap as node number idx.
-  void AddTap(std::uint32_t idx) { tpp_can_sim_attach(&bus, idx, &tap_); }
+  void AddTap(std::uint32_t idx) {
+    tpp_can_sim_attach(&bus, idx, &tap_);
+  }
   /// Runs ms milliseconds: the bus, the tap, then every node's pass, in rounds so that frames can follow each other within a millisecond.
   void Run(std::uint32_t ms) {
     for (std::uint32_t i = 0; i < ms; i++) {
@@ -42,10 +46,14 @@ class RawBus {
       for (int round = 0; round < 6; round++) {
         tpp_can_sim_run(&bus, now);
         for (tpp_can_event e; tpp_can_next(&tap_, &e) == 1;) {
-          if (e.kind == TPP_CAN_EV_FRAME) seen.push_back({now, e.frame.id, std::vector<std::uint8_t>(e.frame.data, e.frame.data + e.frame.len)});
+          if (e.kind == TPP_CAN_EV_FRAME) {
+            seen.push_back({now, e.frame.id, std::vector<std::uint8_t>(e.frame.data, e.frame.data + e.frame.len)});
+          }
         }
         for (Raw* n : nodes_) {
-          if (now % n->period == 0) n->Pass();
+          if (now % n->period == 0) {
+            n->Pass();
+          }
         }
       }
     }

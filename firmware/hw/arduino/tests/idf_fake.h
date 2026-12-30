@@ -31,12 +31,16 @@ typedef int esp_err_t;
 
 /** An entry of the partition table, with the one field that matters. */
 typedef struct {
-  bool readonly; /**< Nothing writes or erases it. */
+    bool readonly; /**< Nothing writes or erases it. */
 } esp_partition_t;
 /** The type of a partition. */
-typedef enum { ESP_PARTITION_TYPE_DATA = 1 } esp_partition_type_t;
+typedef enum {
+    ESP_PARTITION_TYPE_DATA = 1
+} esp_partition_type_t;
 /** What a data partition holds. */
-typedef enum { ESP_PARTITION_SUBTYPE_DATA_NVS = 2 } esp_partition_subtype_t;
+typedef enum {
+    ESP_PARTITION_SUBTYPE_DATA_NVS = 2
+} esp_partition_subtype_t;
 
 /** Opens the store. */
 esp_err_t nvs_flash_init(void);
@@ -66,11 +70,14 @@ vprintf_like_t esp_log_set_vprintf(vprintf_like_t func);
 /** An open namespace. */
 typedef uint32_t nvs_handle_t;
 /** How a namespace is opened. */
-typedef enum { NVS_READONLY, NVS_READWRITE } nvs_open_mode_t;
+typedef enum {
+    NVS_READONLY,
+    NVS_READWRITE
+} nvs_open_mode_t;
 /** How full the store is, with the fields that store.c reads. */
 typedef struct {
-  size_t available_entries; /**< Entries that can be written. */
-  size_t total_entries;     /**< All entries. */
+    size_t available_entries; /**< Entries that can be written. */
+    size_t total_entries;     /**< All entries. */
 } nvs_stats_t;
 
 /** Opens a namespace. */
@@ -86,12 +93,14 @@ esp_err_t nvs_erase_key(nvs_handle_t handle, const char *key);
 /** Makes the changes last. */
 esp_err_t nvs_commit(nvs_handle_t handle);
 /** The type of an entry. */
-typedef enum { NVS_TYPE_BLOB = 0x42 } nvs_type_t;
+typedef enum {
+    NVS_TYPE_BLOB = 0x42
+} nvs_type_t;
 /** A place in the list of the entries. */
 typedef struct nvs_opaque_iterator_t *nvs_iterator_t;
 /** What the list says of an entry, with the field that store.c reads. */
 typedef struct {
-  char key[16]; /**< Its name. */
+    char key[16]; /**< Its name. */
 } nvs_entry_info_t;
 /** The first entry of this type. */
 esp_err_t nvs_entry_find_in_handle(nvs_handle_t handle, nvs_type_t type, nvs_iterator_t *it);

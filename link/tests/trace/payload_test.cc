@@ -28,7 +28,9 @@ std::size_t LongestRun(const std::vector<const Log*>& logs) {
       e.link = nullptr;
       const auto* b = reinterpret_cast<const std::uint8_t*>(&e);
       std::size_t run = 0;
-      for (std::size_t i = 0; i < sizeof e; ++i) run = b[i] == kPattern ? run + 1 : 0, best = run > best ? run : best;
+      for (std::size_t i = 0; i < sizeof e; ++i) {
+        run = b[i] == kPattern ? run + 1 : 0, best = run > best ? run : best;
+      }
     }
   }
   return best;
@@ -55,7 +57,9 @@ TEST(TracePayload, NoEventHoldsAByteOfAPayloadWholeOrInFragments) {
   p.Settle();
   EXPECT_GT(p.a.log.ev.size() + p.b.log.ev.size(), 60U);  // there was something to read
   bool sized = false;
-  for (const tpp_link_trace& e : p.a.log.ev) sized = sized || (e.code == TPP_LINK_TR_START && e.size == 100U);
+  for (const tpp_link_trace& e : p.a.log.ev) {
+    sized = sized || (e.code == TPP_LINK_TR_START && e.size == 100U);
+  }
   EXPECT_TRUE(sized);  // the size of the payload is in the event, and only the size
   EXPECT_LT(LongestRun({&p.a.log, &p.b.log}), 4U);
   for (const Log* l : {&p.a.log, &p.b.log}) {

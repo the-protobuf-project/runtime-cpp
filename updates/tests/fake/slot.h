@@ -16,17 +16,17 @@ extern "C" {
 
 /** The fake slot. */
 typedef struct fake_slot {
-    fake_boot *boot;              /**< which region is the target now */
-    fake_flash *flash;            /**< the regions of the slots */
-    uint32_t region_bytes;        /**< bytes of a region, which is also its capacity */
-    uint32_t open;                /**< a begin is open (RAM) */
-    uint32_t size, total;         /**< bytes of the image being received; bytes accepted so far, those in buf included (RAM) */
-    uint32_t erased_to;           /**< the end of the part of the region that is erased or kept: the next unit is erased when the writes reach it (RAM) */
-    uint32_t nbuf;                /**< bytes of a partial program unit waiting in buf (RAM) */
-    uint8_t buf[16];              /**< the partial unit */
-    uint32_t no_resume;           /**< the platform cannot resume: info clears the resume bit and begin refuses a resume_at above 0 (scenario 12) */
-    uint32_t reject_finish;       /**< finish answers REJECTED (the platform's own check refuses the image) */
-    tpp_updates_slot_ops ops;     /**< the table to give the core; user is this struct */
+    fake_boot *boot;          /**< which region is the target now */
+    fake_flash *flash;        /**< the regions of the slots */
+    uint32_t region_bytes;    /**< bytes of a region, which is also its capacity */
+    uint32_t open;            /**< a begin is open (RAM) */
+    uint32_t size, total;     /**< bytes of the image being received; bytes accepted so far, those in buf included (RAM) */
+    uint32_t erased_to;       /**< the end of the part of the region that is erased or kept: the next unit is erased when the writes reach it (RAM) */
+    uint32_t nbuf;            /**< bytes of a partial program unit waiting in buf (RAM) */
+    uint8_t buf[16];          /**< the partial unit */
+    uint32_t no_resume;       /**< the platform cannot resume: info clears the resume bit and begin refuses a resume_at above 0 (scenario 12) */
+    uint32_t reject_finish;   /**< finish answers REJECTED (the platform's own check refuses the image) */
+    tpp_updates_slot_ops ops; /**< the table to give the core; user is this struct */
 } fake_slot;
 
 /** Makes the slot over the regions of boot's flash. 0. */

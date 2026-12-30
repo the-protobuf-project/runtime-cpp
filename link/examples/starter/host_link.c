@@ -5,14 +5,16 @@
 #include <stdio.h>
 
 #include "host.h"
-#include "codecs.h"   /* after host.h: it needs the generated header that host.h includes */
+#include "codecs.h" /* after host.h: it needs the generated header that host.h includes */
 #include "duration.h"
 #include "link.table.h"
 #include "link/platforms/os/os.h"
 #include "ramp.h"
 
 /* 1 when v is the reading after prev on the ramp of the device. */
-static int follows(int32_t prev, int32_t v) { return v == prev + 1 || (prev == RAMP_BASE + (int32_t)RAMP_SPAN - 1 && v == RAMP_BASE); }
+static int follows(int32_t prev, int32_t v) {
+    return v == prev + 1 || (prev == RAMP_BASE + (int32_t)RAMP_SPAN - 1 && v == RAMP_BASE);
+}
 
 /* The application's events, called by the hub after the service: the session. */
 static void on_event(void *user, const tpp_link_event *e) {
@@ -63,9 +65,14 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     int32_t v = item->reading.centi_celsius;
     (void)call_id;
     r->offered++;
-    if (r->pace_ms == REFUSE_ALL || now < r->next_ok_ms) return TPP_LINK_E_BUSY;
-    if (r->items == 0u) r->first = v;
-    else if (!follows(r->last, v) || up <= r->uptime_ms) r->ordered = 0;
+    if (r->pace_ms == REFUSE_ALL || now < r->next_ok_ms) {
+        return TPP_LINK_E_BUSY;
+    }
+    if (r->items == 0u) {
+        r->first = v;
+    } else if (!follows(r->last, v) || up <= r->uptime_ms) {
+        r->ordered = 0;
+    }
     r->last = v;
     r->uptime_ms = up;
     r->items++;
@@ -83,9 +90,18 @@ static void on_replayed(void *user, int32_t status, uint64_t now_ms) {
 
 /** Sets the host up and fills link_cfg for the factory. */
 int32_t host_setup(host *h, tpp_link_config *link_cfg) {
-    *link_cfg = (tpp_link_config){TPP_LINK_HEAD(tpp_link_config), .max_packet = 244, .mtu = 244, .channels = LINK_TABLE_CHANNELS_NEEDED,
-                                  .max_message = LINK_TABLE_MAX_MESSAGE, .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .stream_window = 2};
-    if (tpp_link_hub_on_event(&h->hub, on_event, h) != TPP_LINK_OK || thermo_link_attach(&h->hub, &h->svc) != TPP_LINK_OK) return TPP_LINK_E_INVALID_ARGUMENT;
+    *link_cfg = (tpp_link_config){TPP_LINK_HEAD(tpp_link_config),
+                                  .max_packet = 244,
+                                  .mtu = 244,
+                                  .channels = LINK_TABLE_CHANNELS_NEEDED,
+                                  .max_message = LINK_TABLE_MAX_MESSAGE,
+                                  .rx_slots = 2,
+                                  .tx_slots = 2,
+                                  .max_calls = 4,
+                                  .stream_window = 2};
+    if (tpp_link_hub_on_event(&h->hub, on_event, h) != TPP_LINK_OK || thermo_link_attach(&h->hub, &h->svc) != TPP_LINK_OK) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
     return tpp_link_hub_fill(&h->hub, link_cfg);
 }
 
@@ -96,18 +112,24 @@ int32_t host_start(host *h) {
 }
 
 /** Asks the device for an interval of ms. */
-int host_configure(host *h, uint32_t ms, uint64_t now) { return host_configure_raw(h, 1, duration_of_ms(ms), now); }
+int host_configure(host *h, uint32_t ms, uint64_t now) {
+    return host_configure_raw(h, 1, duration_of_ms(ms), now);
+}
 
 /** Calls ConfigureReporting with this interval (none when has_interval is 0), once per configuration; the state of the call. */
 int host_configure_raw(host *h, int has_interval, google_protobuf_Duration interval, uint64_t now) {
     acme_thermo_v1_ConfigureReportingRequest req;
-    if (h->cstate == 0) {   /* WOULD_BLOCK or the like: asked again next turn */
+    if (h->cstate == 0) { /* WOULD_BLOCK or the like: asked again next turn */
         req.has_interval = has_interval != 0;
         req.interval = interval;
-        if (thermo_link_configure_reporting(&h->svc, &req, on_configured, h, 0u, NULL, now) == TPP_LINK_OK) h->cstate = 1;   /* the default deadline of the method; the call id is not wanted */
+        if (thermo_link_configure_reporting(&h->svc, &req, on_configured, h, 0u, NULL, now) == TPP_LINK_OK) {
+            h->cstate = 1; /* the default deadline of the method; the call id is not wanted */
+        }
         return PHASE_RUN;
     }
-    if (h->cstate != 2) return PHASE_RUN;
+    if (h->cstate != 2) {
+        return PHASE_RUN;
+    }
     h->cstate = 0;
     return PHASE_DONE;
 }
@@ -118,10 +140,14 @@ int host_replay(host *h, int32_t count, uint32_t pace_ms, uint32_t deadline_ms, 
     if (h->rp.state == 0) {
         h->rp = (host_replay_state){.count = count, .pace_ms = pace_ms, .ordered = 1};
         req.count = count;
-        if (thermo_link_replay_readings(&h->svc, &req, on_item, on_replayed, h, deadline_ms, &h->rp.call_id, now) == TPP_LINK_OK) h->rp.state = 1;
+        if (thermo_link_replay_readings(&h->svc, &req, on_item, on_replayed, h, deadline_ms, &h->rp.call_id, now) == TPP_LINK_OK) {
+            h->rp.state = 1;
+        }
         return PHASE_RUN;
     }
-    if (h->rp.state != 2) return PHASE_RUN;
+    if (h->rp.state != 2) {
+        return PHASE_RUN;
+    }
     h->rp.state = 0;
     h->cancelled = 0;
     return PHASE_DONE;
