@@ -5,15 +5,15 @@
    [--attempt N] [--in-trial confirm|revert|wait] [--no-apply] [--chunk N] [--timeout-s S] [--configure MS] [--replay COUNT]. --configure calls ConfigureReporting first; --replay starts
    ReplayReadings(COUNT) before the update, so that the stream is open while UploadImage runs, and waits for its end after it. Exit code as updates_host: 0 confirmed; 20 rolled back;
    21 failed; 22 cancelled; 23 stalled; 24 unreachable; 25 refused; 26 unknown; 27 foreign; 28 ready; 29 trial; 2 usage; 4 the port is taken; 1 anything else; and 30 when the device
-   was made with another table (the names agreed are not all 13), 31 when the Thermometer's calls did not end as they must. @ingroup updates_onelink */
+   was made with another table (the names agreed are not all 13), 31 when the Thermometer's calls did not end as they must. The command line is read by host_args.c. @ingroup updates_onelink */
 #include <inttypes.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "link.table.h"
 #include "link/drivers/udp/connect.h"
 #include "link/platforms/os/os.h"
+#include "host_args.h"
 #include "thermo_host.h"
 #include "tpp/link_hub.h"
 #include "tpp/updates/run.h"
@@ -66,28 +66,6 @@ static void on_item(void *user, uint32_t item) {
     printf("host: thermometer: replay item %" PRIu32 " taken\n", item);
 }
 
-/** Parses w as a decimal number no greater than max into *out. @param w the word @param out the number @param max the largest allowed @return 1 when it is one, else 0 */
-static int number(const char *w, uint32_t *out, uint32_t max) {
-    char *end = NULL;
-    const unsigned long v = strtoul(w, &end, 10);
-    if (end == w || *end != '\0' || v > max) {
-        return 0;
-    }
-    return *out = (uint32_t)v, 1;
-}
-
-/** Loads a signed offer from path: a 4-byte key id (little-endian), the 108-byte body and the 64-byte signature; @param path the file @param key the key id @param body the body @param sig the signature @return 1 when all of it was read, else 0 */
-static int load(const char *path, uint32_t *key, uint8_t body[108], uint8_t sig[64]) {
-    uint8_t k[4] = {0};
-    FILE *f = fopen(path, "rb");
-    const int ok = f != NULL && fread(k, 1, 4, f) == 4 && fread(body, 1, 108, f) == 108 && fread(sig, 1, 64, f) == 64;
-    if (f != NULL) {
-        (void)fclose(f);
-    }
-    *key = (uint32_t)k[0] | ((uint32_t)k[1] << 8) | ((uint32_t)k[2] << 16) | ((uint32_t)k[3] << 24);
-    return ok;
-}
-
 /** Steps the link until done() holds or ms have passed. @param done the condition @param ms the most time @return what done() gives at the end */
 static int until(int (*done)(void), uint32_t ms) {
     uint64_t now = tpp_os_now_ms();
@@ -119,9 +97,8 @@ static int exit_of(uint32_t outcome) {
 
 /** The host program: reads the command line, the image and the signed offer, opens the link and runs the update, with the Thermometer's calls when asked. @param argc the count of the words @param argv the words @return the exit status of the outcome (exit_of), 2 for a bad command line, 4 for a port that is taken, 30 for another table, 31 for a failed replay, else 1 */
 int main(int argc, char **argv) {
-    uint32_t port = 0u, device = 0u, attempt = 7u, chunk = 0u, timeout_s = 600u, key = 0u, in_trial = TPP_UPDATES_IN_TRIAL_CONFIRM, apply = 1u, configure = 0u,
-             replay = 0u;
-    const char *image = NULL, *manifest = NULL;
+    host_args a;
+    uint32_t key = 0u;
     uint8_t body[108], sig[64];
     tpp_updates_host *host = NULL;
     tpp_updates_run run;
@@ -142,53 +119,26 @@ int main(int argc, char **argv) {
     thermo_seen seen;
     int32_t rc;
     (void)setvbuf(stdout, NULL, _IOLBF, 0);
-    for (int i = 1; i < argc; i++) {
-        const char *k = argv[i], *v = i + 1 < argc ? argv[i + 1] : NULL;
-        if (strcmp(k, "--no-apply") == 0) {
-            apply = 0u;
-            continue;
-        }
-        if (v == NULL) {
-            return fprintf(stderr,
-                           "usage: %s --port N --device M --image FILE --manifest FILE [--attempt N] [--in-trial confirm|revert|wait] [--no-apply] [--chunk N] "
-                           "[--timeout-s S] [--configure MS] [--replay COUNT]\n",
-                           argv[0]),
-                   2;
-        }
-        if ((strcmp(k, "--port") == 0 && number(v, &port, 65535u)) || (strcmp(k, "--device") == 0 && number(v, &device, 65535u)) ||
-            (strcmp(k, "--attempt") == 0 && number(v, &attempt, 1u << 30)) || (strcmp(k, "--chunk") == 0 && number(v, &chunk, 240u)) ||
-            (strcmp(k, "--timeout-s") == 0 && number(v, &timeout_s, 86400u)) || (strcmp(k, "--configure") == 0 && number(v, &configure, 60000u)) ||
-            (strcmp(k, "--replay") == 0 && number(v, &replay, 60u))) {
-            i++;
-        } else if (strcmp(k, "--image") == 0) {
-            image = v, i++;
-        } else if (strcmp(k, "--manifest") == 0) {
-            manifest = v, i++;
-        } else if (strcmp(k, "--in-trial") == 0) {
-            in_trial = strcmp(v, "revert") == 0 ? TPP_UPDATES_IN_TRIAL_REVERT
-                       : strcmp(v, "wait") == 0 ? TPP_UPDATES_IN_TRIAL_WAIT
-                                                : TPP_UPDATES_IN_TRIAL_CONFIRM,
-            i++;
-        } else {
-            return fprintf(stderr, "unknown argument %s\n", k), 2;
-        }
+    rc = host_args_parse(argc, argv, &a);
+    if (rc != 0) {
+        return rc;
     }
-    if (image != NULL) {
-        g_image = fopen(image, "rb");
+    if (a.image != NULL) {
+        g_image = fopen(a.image, "rb");
     }
-    if (port == 0u || device == 0u || g_image == NULL || manifest == NULL || !load(manifest, &key, body, sig)) {
+    if (a.port == 0u || a.device == 0u || g_image == NULL || a.manifest == NULL || !host_offer_load(a.manifest, &key, body, sig)) {
         return fprintf(stderr, "usage: see the header\n"), 2;
     }
     (void)fseek(g_image, 0, SEEK_END);
     memset(&run, 0, sizeof run);
-    run.struct_size = (uint32_t)sizeof run, run.abi_version = TPP_UPDATES_ABI_VERSION, run.attempt_id = attempt, run.body = body, run.signature = sig,
+    run.struct_size = (uint32_t)sizeof run, run.abi_version = TPP_UPDATES_ABI_VERSION, run.attempt_id = a.attempt, run.body = body, run.signature = sig,
     run.key_id = key;
-    run.preferred_chunk = chunk, run.image = (tpp_updates_image){.size = (uint32_t)ftell(g_image), .read = read_image}, run.apply = apply,
-    run.in_trial = in_trial, run.sink = sink;
-    run.total_ms = timeout_s * 1000u, run.connect_ms = timeout_s * 1000u;
-    printf("host: updates_onelink_host (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32 " to 127.0.0.1:%" PRIu32 "\n", port, device);
-    printf("host: image %s, %" PRIu32 " bytes, attempt %" PRIu32 ", key id %" PRIu32 " (a TEST key id)\n", image, run.image.size, attempt, key);
-    udp.bind_port = port;
+    run.preferred_chunk = a.chunk, run.image = (tpp_updates_image){.size = (uint32_t)ftell(g_image), .read = read_image}, run.apply = a.apply,
+    run.in_trial = a.in_trial, run.sink = sink;
+    run.total_ms = a.timeout_s * 1000u, run.connect_ms = a.timeout_s * 1000u;
+    printf("host: updates_onelink_host (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32 " to 127.0.0.1:%" PRIu32 "\n", a.port, a.device);
+    printf("host: image %s, %" PRIu32 " bytes, attempt %" PRIu32 ", key id %" PRIu32 " (a TEST key id)\n", a.image, run.image.size, a.attempt, key);
+    udp.bind_port = a.port;
     rc = tpp_updates_host_attach(&g_hub, g_host_mem, (uint32_t)sizeof g_host_mem, &host);
     if (rc == TPP_UPDATES_OK) {
         rc = thermo_host_attach(&g_hub, g_thermo_mem, (uint32_t)sizeof g_thermo_mem, &g_thermo);
@@ -199,7 +149,7 @@ int main(int argc, char **argv) {
     if (rc != TPP_LINK_OK || tpp_link_conn_memory_size(&cfg) > sizeof g_link_mem) {
         return 1;
     }
-    (void)snprintf(address, sizeof address, "127.0.0.1:%" PRIu32, device);
+    (void)snprintf(address, sizeof address, "127.0.0.1:%" PRIu32, a.device);
     rc = tpp_link_udp_connect(&g_conn, address, &udp, &cfg, g_link_mem, sizeof g_link_mem);
     if (rc == TPP_LINK_E_IO) {
         return printf("host: cannot bind the port\n"), 4;
@@ -208,7 +158,7 @@ int main(int argc, char **argv) {
         thermo_host_use(g_thermo, tpp_link_conn_link(&g_conn), on_item, NULL) != TPP_LINK_OK) {
         return printf("host: set-up failed\n"), 1;
     }
-    if (!until(is_open, timeout_s * 1000u)) {
+    if (!until(is_open, a.timeout_s * 1000u)) {
         return printf("host: no session with the device\n"), exit_of(TPP_UPDATES_OUTCOME_UNREACHABLE);
     }
     (void)tpp_link_get_peer_info(tpp_link_conn_link(&g_conn), &peer);
@@ -216,11 +166,11 @@ int main(int argc, char **argv) {
     if (peer.agreed_names != LINK_TABLE_N) {
         return printf("host: the device was made with another table than this host\n"), 30;
     }
-    if (configure != 0u && thermo_host_configure(g_thermo, configure, tpp_os_now_ms()) == TPP_LINK_OK && until(configured, 5000u)) {
-        printf("host: thermometer: ConfigureReporting(%" PRIu32 " ms) status %d, interval %" PRIu32 " ms\n", configure,
+    if (a.configure != 0u && thermo_host_configure(g_thermo, a.configure, tpp_os_now_ms()) == TPP_LINK_OK && until(configured, 5000u)) {
+        printf("host: thermometer: ConfigureReporting(%" PRIu32 " ms) status %d, interval %" PRIu32 " ms\n", a.configure,
                (int)thermo_host_seen_get(g_thermo).configure_status, thermo_host_seen_get(g_thermo).interval_ms);
     }
-    if (replay != 0u && thermo_host_replay(g_thermo, (int32_t)replay, tpp_os_now_ms()) != TPP_LINK_OK) {
+    if (a.replay != 0u && thermo_host_replay(g_thermo, (int32_t)a.replay, tpp_os_now_ms()) != TPP_LINK_OK) {
         return printf("host: thermometer: the replay was refused\n"), 31;
     }
     if (tpp_updates_host_run(host, &run, &rec) != TPP_UPDATES_OK) {
@@ -229,16 +179,16 @@ int main(int argc, char **argv) {
     printf("host: outcome %" PRIu32 " reason %" PRIu32 " segments %" PRIu32 " sent %" PRIu32 " resent %" PRIu32 " calls %" PRIu32 " errors %" PRIu32 "\n",
            rec.outcome, rec.outcome_reason, rec.segments, rec.bytes_sent, rec.resends, rec.calls, rec.error_count);
     seen = thermo_host_seen_get(g_thermo);
-    if (replay != 0u && until(replayed, 10000u)) {
+    if (a.replay != 0u && until(replayed, 10000u)) {
         seen = thermo_host_seen_get(g_thermo);
     }
-    if (replay != 0u) {
-        printf("host: thermometer: replay of %" PRIu32 " ended with status %d, %" PRIu32 " items, in order %" PRIu32 "\n", replay, (int)seen.replay_status,
+    if (a.replay != 0u) {
+        printf("host: thermometer: replay of %" PRIu32 " ended with status %d, %" PRIu32 " items, in order %" PRIu32 "\n", a.replay, (int)seen.replay_status,
                seen.items, seen.ordered);
     }
     tpp_link_conn_close(&g_conn);
     (void)fclose(g_image);
-    if (rec.outcome == TPP_UPDATES_OUTCOME_CONFIRMED && replay != 0u && (seen.replay_status != 0 || seen.items != replay || seen.ordered == 0u)) {
+    if (rec.outcome == TPP_UPDATES_OUTCOME_CONFIRMED && a.replay != 0u && (seen.replay_status != 0 || seen.items != a.replay || seen.ordered == 0u)) {
         return 31;
     }
     return exit_of(rec.outcome);

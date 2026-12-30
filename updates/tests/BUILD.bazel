@@ -45,7 +45,11 @@ updates_library(
 # Every case of manifest.vec through the codec (manifest_run.c prints cases, passed and failed for each verb).
 updates_test(
     name = "manifest_vec_test",
-    srcs = ["vec/manifest_run.c"],
+    srcs = [
+        "vec/manifest_dev.c",
+        "vec/manifest_dev.h",
+        "vec/manifest_run.c",
+    ],
     args = ["$(rootpath @updates_vectors//:manifest.vec)"],
     data = ["@updates_vectors//:manifest.vec"],
     deps = [
@@ -93,6 +97,8 @@ updates_library(
         "fake/cut.c",
         "fake/flash.c",
         "fake/store.c",
+        "fake/store_blob.c",
+        "fake/store_blob.h",
     ],
     hdrs = [
         "fake/cut.h",
@@ -132,8 +138,11 @@ updates_library(
     name = "fake_dev",
     srcs = [
         "fake/boot.c",
+        "fake/boot_reset.c",
         "fake/dev.c",
         "fake/slot.c",
+        "fake/slot_image.c",
+        "fake/slot_image.h",
     ] if AVAILABLE else [],
     hdrs = [
         "fake/boot.h",

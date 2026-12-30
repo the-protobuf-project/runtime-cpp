@@ -8,7 +8,11 @@ package(default_visibility = ["//:member"])
 
 updates_library(
     name = "rec",
-    srcs = ["rec.c"],
+    srcs = [
+        "rec.c",
+        "rec_hooks.c",
+        "rec_note.h",
+    ],
     hdrs = ["rec.h"],
     deps = ["//:updates"],
 )

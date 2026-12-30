@@ -1,25 +1,14 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/fake/store.c The fake store; see store.h. Unit header: "UPST", the unit number (rises by 1 along the ring), CRC-32 of those 8 bytes, 4 zero bytes. @ingroup updates_tests */
+/** @file updates/tests/fake/store.c The fake store; see store.h. Unit header: "UPST", the unit number (rises by 1 along the ring), CRC-32 of those 8 bytes, 4 zero bytes. The blob is in store_blob.c. @ingroup updates_tests */
 #include "updates/tests/fake/store.h"
 
 #include <string.h>
 
 #include "tpp/updates/journal.h"
+#include "updates/tests/fake/store_blob.h"
 
 #define CELL 96u
-
-/** Reads 32 bits, little-endian. */
-static uint32_t get32(const uint8_t *p) {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
-
-/** Writes 32 bits, little-endian. */
-static void put32(uint8_t *p, uint32_t v) {
-    for (int i = 0; i < 4; i++) {
-        p[i] = (uint8_t)((v >> (8 * i)) & 0xFFu);
-    }
-}
 
 /** The flash address of erase unit u of a log (the journal first, then the history). */
 static uint32_t unit_addr(const fake_store *s, uint32_t log, uint32_t u) {
@@ -30,10 +19,10 @@ static uint32_t unit_addr(const fake_store *s, uint32_t log, uint32_t u) {
 static int header(const fake_store *s, uint32_t addr, uint32_t *seq) {
     uint8_t h[16];
     fake_flash_read(s->flash, addr, h, 16u);
-    if (memcmp(h, "UPST", 4) != 0 || get32(h + 8) != tpp_updates_crc32(h, 8u)) {
+    if (memcmp(h, "UPST", 4) != 0 || fake_store_get32(h + 8) != tpp_updates_crc32(h, 8u)) {
         return 0;
     }
-    *seq = get32(h + 4);
+    *seq = fake_store_get32(h + 4);
     return 1;
 }
 
@@ -88,8 +77,8 @@ static int32_t log_append(void *user, uint32_t log, const uint8_t cell[96]) {
     }
     memset(h, 0, sizeof h);
     h[0] = 'U', h[1] = 'P', h[2] = 'S', h[3] = 'T';
-    put32(h + 4, seq);
-    put32(h + 8, tpp_updates_crc32(h, 8u));
+    fake_store_put32(h + 4, seq);
+    fake_store_put32(h + 8, tpp_updates_crc32(h, 8u));
     rc = fake_flash_program(s->flash, addr, h, 16u);
     if (rc != 0) {
         return rc;
@@ -122,54 +111,6 @@ static int32_t log_read(void *user, uint32_t log, uint32_t index, uint8_t cell[9
     return TPP_UPDATES_E_NOT_FOUND;
 }
 
-/** The flash address of the blob, after both logs. */
-static uint32_t blob_addr(const fake_store *s) {
-    return s->base + (s->units[0] + s->units[1]) * s->flash->erase_size;
-}
-
-/** Store blob write: writes the blob with a header and CRC into its unit. */
-static int32_t blob_write(void *user, const uint8_t *blob, uint32_t len) {
-    fake_store *s = (fake_store *)user;
-    const uint32_t addr = blob_addr(s), padded = (len + 15u) & ~15u;
-    uint8_t h[16], buf[256];
-    int32_t rc;
-    if (len == 0u || padded > sizeof buf || padded + FAKE_STORE_HEADER > s->flash->erase_size) {
-        return TPP_UPDATES_E_INVALID_ARGUMENT;
-    }
-    rc = fake_flash_blank(s->flash, addr, s->flash->erase_size) ? 0 : fake_flash_erase(s->flash, addr);
-    if (rc != 0) {
-        return rc;
-    }
-    memset(buf, 0, sizeof buf);
-    memcpy(buf, blob, len);
-    rc = fake_flash_program(s->flash, addr + FAKE_STORE_HEADER, buf, padded);
-    if (rc != 0) {
-        return rc;
-    }
-    memset(h, 0, sizeof h);
-    h[0] = 'U', h[1] = 'P', h[2] = 'B', h[3] = 'L'; /* the header goes last: a cut leaves no blob, or the whole one */
-    put32(h + 4, len);
-    put32(h + 8, ~len);
-    return fake_flash_program(s->flash, addr, h, 16u);
-}
-
-/** Store blob read: the blob when its header and CRC are whole; NotFound otherwise. */
-static int32_t blob_read(void *user, uint8_t *out, uint32_t cap, uint32_t *len) {
-    const fake_store *s = (const fake_store *)user;
-    uint8_t h[16];
-    uint32_t n;
-    fake_flash_read(s->flash, blob_addr(s), h, 16u);
-    if (memcmp(h, "UPBL", 4) != 0 || get32(h + 8) != ~get32(h + 4)) {
-        return TPP_UPDATES_E_NOT_FOUND;
-    }
-    n = get32(h + 4);
-    if (n > cap || n + FAKE_STORE_HEADER > s->flash->erase_size) {
-        return TPP_UPDATES_E_INVALID_ARGUMENT;
-    }
-    *len = n;
-    return fake_flash_read(s->flash, blob_addr(s) + FAKE_STORE_HEADER, out, n);
-}
-
 /** Bytes of flash that a store with these rings needs: both rings and one unit for the blob. */
 uint32_t fake_store_bytes(const fake_flash *flash, uint32_t journal_units, uint32_t history_units) {
     return (journal_units + history_units + 1u) * flash->erase_size;
@@ -200,7 +141,7 @@ int fake_store_init(fake_store *s, fake_flash *flash, uint32_t base, uint32_t jo
     s->ops.user = s;
     s->ops.log_append = log_append;
     s->ops.log_read = log_read;
-    s->ops.blob_write = blob_write;
-    s->ops.blob_read = blob_read;
+    s->ops.blob_write = fake_store_blob_write;
+    s->ops.blob_read = fake_store_blob_read;
     return 0;
 }

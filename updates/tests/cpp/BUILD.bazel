@@ -9,7 +9,11 @@ package(default_visibility = ["//:member"])
 # Scenarios 1, 6, 9 and 11 through tpp::updates::Updates and through the C updater, with a recorder of the calls to the platform: the same end, the same sequence of calls.
 updates_cc_test(
     name = "face_test",
-    srcs = ["face_test.cc"],
+    srcs = [
+        "face_test.cc",
+        "face_test_host.hpp",
+        "face_test_rig.hpp",
+    ],
     deps = [
         "//:cpp",
         "//tests/rec",
