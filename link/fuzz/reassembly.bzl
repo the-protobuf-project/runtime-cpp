@@ -6,6 +6,7 @@
 REASSEMBLY_SRCS = [
     "reassembly/reassembly_check.cc",
     "reassembly/reassembly_drain.cc",
+    "reassembly/reassembly_input.cc",
     "reassembly/reassembly_link.cc",
     "reassembly/reassembly_model.cc",
     "reassembly/reassembly_script.cc",

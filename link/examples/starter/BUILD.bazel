@@ -11,6 +11,7 @@ load(":bounds.bzl", "bounds_tests")
 load(":cross_kotlin.bzl", "cross_kotlin_test")
 load(":golden.bzl", "golden_copies")
 load(":nanopb.bzl", "starter_nanopb")
+load(":sources.bzl", "DEVICE_SRCS", "HOST_SRCS")
 
 # The C++ device of cpp/ runs the host and the scripts of this package in its tests, so it sees its targets and files.
 package(default_visibility = ["//examples/starter/cpp:__pkg__"])
@@ -79,11 +80,7 @@ tpp_c_library(
 # The portable device: no platform call (the clock, the temperature and the notes are hooks).
 tpp_c_library(
     name = "device",
-    srcs = [
-        "codecs.h",
-        "device.c",
-        "duration.h",
-    ],
+    srcs = DEVICE_SRCS,
     hdrs = ["device.h"],
     includes = ["."],
     deps = [
@@ -134,15 +131,7 @@ cc_binary(
 cc_binary(
     name = "starter_host_test",
     testonly = True,
-    srcs = [
-        "codecs.h",
-        "duration.h",
-        "host.h",
-        "host_bounds.c",
-        "host_link.c",
-        "host_phases.c",
-        "host_test.c",
-    ],
+    srcs = HOST_SRCS,
     conlyopts = C_OPTS,
     deps = [
         ":host_generated",

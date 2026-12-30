@@ -23,11 +23,11 @@ C or C++, and nanopb, have a page of their own: [C or C++, and nanopb](c-and-nan
 | `nanopb.bzl`, `nanopb_skipped.sh` | The Bazel side: the copies, the library `:payloads`, `nanopb_golden_test`, and the skip when no nanopb folder is given |
 | `codecs.h` | The lines that join the generated service API to nanopb: `TPP_LINK_NANOPB_DEFINE` for each of the five payload types and the `thermo_link_codecs` struct, for `device.c` and `host_link.c` |
 | `duration.h` | `duration_ms` and `duration_of_ms` over nanopb's `google_protobuf_Duration` |
-| `device.h`, `device.c` | The device: the ring, the publishing, the two served members. It calls no platform function: the clock, the temperature and the notes are hooks in `device_config` |
+| `device.h`, `device.c`, `device_replay.h`, `device_replay.c` | The device: the ring, the publishing, the two served members (the steps of ReplayReadings are in `device_replay.c`). It calls no platform function: the clock, the temperature and the notes are hooks in `device_config` |
 | `ramp.h`, `ramp.c` | The temperature source of both builds: a deterministic ramp from 10.00 degrees upward |
 | `report.h`, `report.c` | The lines of the transcript (`device: ...`): the application's own event hook and the hook of the device's notes |
 | `main_posix.c` | `starter_device`, the device on a computer, over UDP on 127.0.0.1 |
-| `host.h`, `host_link.c`, `host_phases.c`, `host_test.c` | `starter_host_test`, a host in C (from the `starter_host` copies) that checks the device phase by phase |
+| `host.h`, `host_link.c`, `host_phases.c`, `host_replays.c`, `host_test.c` | `starter_host_test`, a host in C (from the `starter_host` copies) that checks the device phase by phase |
 | `run_computer_test.sh` | `computer_test`: the device and the C host over UDP, no Kotlin |
 | `run_starter_cross.sh` | `cross_test`: the device and the Kotlin host of runtime-kotlin over UDP |
 | `cross_kotlin.bzl` | the macro of `cross_test` of the C and the C++ starter: the device against the Kotlin host jar (`run_starter_cross.sh`); skipped by Bazel while `--@tpp_runtime_cc.link//bazel/external:kotlin_jars` is empty |
@@ -35,7 +35,7 @@ C or C++, and nanopb, have a page of their own: [C or C++, and nanopb](c-and-nan
 | `run_starter_rust_cross.sh`, `cross_rust.bzl` | `cpp:cross_rust_c_test` and `cpp:cross_rust_test`: the C device and the C++ device against the Rust host (the example `starter_host` of runtime-rs) over UDP, the same lines; the binary is the flag `--@tpp_runtime_cc.link//bazel/external:starter_rust_host=PATH` (the test gets `TPP_STARTER_RUST_HOST`), the sources for its freshness by `TPP_RUST_SOURCES` (the Cargo workspace folder); empty it is skipped by Bazel (SKIPPED in the summary), missing or stale it fails with the `cargo build` command |
 | `run_starter_cross_common.sh` | What the two scripts above share: the run of the device and the host on two ports and the check of the transcript, line by line |
 | `esp32s3/` | The ESP-IDF project of the firmware: `main/main.c`, the Wi-Fi bring-up, Kconfig, the two `sdkconfig` files and `nanopb.cmake` (the nanopb folder, for this project and for `cpp/esp32s3`) |
-| `BUILD.bazel`, `golden.bzl` | The targets |
+| `BUILD.bazel`, `golden.bzl`, `sources.bzl` | The targets (`sources.bzl`: the source lists of the C device and the C host) |
 
 ## What the device does
 
@@ -137,7 +137,7 @@ On 2026-12-27 it passed against the jar that was built that day (5 s). Nothing t
 ## Build for the ESP32-S3
 
 The project is [`esp32s3/`](esp32s3), an ESP-IDF 6 project that uses the Link component of the board (`link/platforms/boards/esp32s3/tpp_link`), the nanopb component of the adapter (`link/adapters/nanopb`, which compiles nanopb's three
-files from the folder `TPP_NANOPB_DIR` names) and the sources of this folder: `device.c`, `ramp.c`, `report.c` and the generated service and table files, which `esp32s3/CMakeLists.txt` copies from `golden/starter_device`, and nanopb's `thermo.pb.c` and
+files from the folder `TPP_NANOPB_DIR` names) and the sources of this folder: `device.c`, `device_replay.c`, `ramp.c`, `report.c` and the generated service and table files, which `esp32s3/CMakeLists.txt` copies from `golden/starter_device`, and nanopb's `thermo.pb.c` and
 `duration.pb.c`, copied from `golden/starter_nanopb`, under their real names into the build
 directory. Only `main.c` (and `wifi.c` for Wi-Fi) is written for the board. The transport is a Kconfig choice ("Starter device" in menuconfig), the same sources for both:
 
@@ -171,7 +171,7 @@ The images were compiled and linked and never flashed: no board was attached. Th
 3. Make the payload header the generated header includes (`acme/thermo/v1/thermo.pb.h` here) with nanopb, from the proto and the options file that `protoc-gen-link` writes with `target=nanopb` (a string, bytes or repeated field needs a bound in
    the proto for it): `docs/nanopb.md` of the link repository has the commands. Copy the files as `golden/starter_nanopb/PATH.golden` and fill the generated codecs struct with `TPP_LINK_NANOPB_DEFINE` and `TPP_LINK_NANOPB_CODEC` (`codecs.h`). The
    generated code only needs the types and the two functions of each message, so a codec by hand (a table of fields, say) works as well, which is how this starter was written before.
-4. Rewrite `device.c`: the codecs struct, the handlers of the members your device serves (every handler answers with its `reply`, `send` and `finish` functions and returns OK, or BUSY when it did nothing),
+4. Rewrite `device.c` and `device_replay.c`: the codecs struct, the handlers of the members your device serves (every handler answers with its `reply`, `send` and `finish` functions and returns OK, or BUSY when it did nothing),
    and the topics it publishes. Keep the order of the setup: the hook, `attach`, `fill`, connect, `use`, `serve`. Keep the loop: step, poll while it did something, tick, step.
 5. Free what a served stream holds in its `ended` step, and treat `NOT_FOUND` from `send` or `finish` as the end of the call.
 6. Give the hooks of `device_config` in your `main`: the clock, the sensor, what to print.

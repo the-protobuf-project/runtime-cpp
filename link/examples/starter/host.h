@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/examples/starter/host.h The host of the computer test: a C program with the generated files of the case starter_host that talks to the device of the starter over UDP on 127.0.0.1 and
-   checks what the device does, step by step (host_phases.c). The state it keeps is in struct host; the loop and the link are in host_test.c. @ingroup link_examples */
+   checks what the device does, step by step (host_phases.c and host_replays.c). The state it keeps is in struct host; the loop and the link are in host_test.c. @ingroup link_examples */
 #ifndef STARTER_HOST_H
 #define STARTER_HOST_H
 #include <stdint.h>
@@ -85,6 +85,29 @@ int32_t host_setup(host *h, tpp_link_config *link_cfg);
 
 /** After the connect: gives the service the link and the codecs, and the handler of the topic. */
 int32_t host_start(host *h);
+
+/** The longest that a phase waits for an answer, in milliseconds (host_phases.c and host_replays.c). */
+#define HOST_TIMEOUT_MS 10000u
+
+/** Fails the phase with a reason: writes it to h->why (printf style) and is PHASE_FAIL. */
+#define HOST_FAILF(h, ...) ((void)snprintf((h)->why, sizeof(h)->why, __VA_ARGS__), PHASE_FAIL)
+
+/** True when the phase runs too long. @param h the host @param now the time now @param limit the most that the phase may take, in milliseconds @return non-zero when it is late */
+static inline int host_late(const host *h, uint64_t now, uint64_t limit) {
+    return now - h->phase_at > limit;
+}
+
+/** Phase 5 (host_replays.c): the ring in order, with a consumer slower than the device, so that the device waits for credit. PHASE_RUN, PHASE_DONE or PHASE_FAIL. */
+int host_phase_replay(host *h, uint64_t now);
+
+/** Phase 6 (host_replays.c): a count outside 1..60 is refused with INVALID_ARGUMENT and no item. PHASE_RUN, PHASE_DONE or PHASE_FAIL. */
+int host_phase_refused(host *h, uint64_t now);
+
+/** Phase 7 (host_replays.c): cancels a replay that runs, then replays again, which works only when the device freed its state. PHASE_RUN, PHASE_DONE or PHASE_FAIL. */
+int host_phase_cancel(host *h, uint64_t now);
+
+/** Phase 8 (host_replays.c): a replay runs into the deadline that the host gave the call, then another one works. PHASE_RUN, PHASE_DONE or PHASE_FAIL. */
+int host_phase_deadline(host *h, uint64_t now);
 
 /** Runs the phase h->phase for one turn at the time now: PHASE_RUN, PHASE_DONE (h->phase moves on) or PHASE_FAIL. After the last phase it returns PHASE_DONE with h->phase == HOST_PHASES. */
 int host_phase(host *h, uint64_t now);

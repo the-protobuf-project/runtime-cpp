@@ -30,7 +30,7 @@ endforeach()
 # What reaches an ESP-IDF header (lwIP, FreeRTOS, the UART driver, esp_random): -Wpedantic is left off, as the headers of ESP-IDF are not clean under it.
 set(tpp_idf_srcs ${TPP_OS_FREERTOS_SRCS} "${tpp_link_dir}/drivers/udp/udp.c" "${tpp_link_dir}/drivers/udp/wait.c" "${tpp_link_dir}/drivers/udp/connect.c"
     "${tpp_platforms}/stacks/uart/esp-idf/esp_idf.c" "${tpp_platforms}/stacks/uart/esp-idf/io.c" "${tpp_platforms}/stacks/uart/esp-idf/usb.c" "${tpp_platforms}/boards/esp32s3/board.c")
-foreach(name client decode encode io peer peer_enc receive wire)
+foreach(name client decode encode io peer peer_enc props receive wire)
     list(APPEND tpp_idf_srcs "${tpp_platforms}/stacks/mqtt/client/${name}.c")
 endforeach()
 # The stack ports of the Bluetooth binding: every .c of stacks/bluetooth/nimble when NimBLE is on (found when they exist), else the stub.
