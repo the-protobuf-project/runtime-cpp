@@ -118,6 +118,7 @@ static void run_unavailable(void) {
     rig_close(&R);
 }
 
+/** Runs the scenarios of the updates service; 0 when every check passes. */
 int main(void) {
     run_basic();
     run_refused_and_slow();

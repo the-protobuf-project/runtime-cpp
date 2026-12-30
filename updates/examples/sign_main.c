@@ -61,6 +61,7 @@ static int make_manifest(const char *image, const char *out, const char *version
     return fclose(f) == 0 && whole ? 0 : 1;
 }
 
+/** Makes a test image or a signed test manifest, as the first argument says; 2 with the usage for any other command line. */
 int main(int argc, char **argv) {
     if (argc == 5 && strcmp(argv[1], "image") == 0) return make_image(argv[2], (uint32_t)strtoul(argv[3], NULL, 10), (uint32_t)strtoul(argv[4], NULL, 10));
     if ((argc == 5 || argc == 6) && strcmp(argv[1], "manifest") == 0) return make_manifest(argv[2], argv[3], argv[4], argc == 6 ? (uint32_t)strtoul(argv[5], NULL, 10) : 3u);

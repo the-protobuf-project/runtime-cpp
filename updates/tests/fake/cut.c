@@ -14,11 +14,13 @@ void fake_cut_arm(fake_cut *c, uint32_t at, uint32_t mode, uint32_t variant) {
     c->variant = variant;
 }
 
+/** The power comes back: dead is cleared and the numbering goes on. */
 void fake_cut_restart(fake_cut *c) {
     c->dead = 0u;
     c->after_pending = 0u;
 }
 
+/** Numbers one operation of kind and returns what it must do: run, tear or skip. */
 uint32_t fake_cut_op(fake_cut *c, uint32_t kind) {
     if (c->dead) return FAKE_SKIP;
     c->count++;
@@ -33,6 +35,7 @@ uint32_t fake_cut_op(fake_cut *c, uint32_t kind) {
     return c->mode == FAKE_CUT_TORN && kind != FAKE_OP_BOOT ? FAKE_TEAR : FAKE_SKIP;
 }
 
+/** Ends an operation: with an AFTER cut pending the power goes now and the result is TPP_UPDATES_E_IO, else rc. */
 int32_t fake_cut_end(fake_cut *c, int32_t rc) {
     if (!c->after_pending) return rc;
     c->after_pending = 0u;

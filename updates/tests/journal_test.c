@@ -24,6 +24,7 @@ static tpp_updates_record sample(uint32_t seq) {
     return r;
 }
 
+/** A store of two journal cells. */
 typedef struct two { uint8_t c[2][96]; } two;
 
 /** Reads cell i of a store of two cells. */
@@ -105,6 +106,7 @@ static void later_layouts_and_unknown_states(void) {
     CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_EMPTY);
 }
 
+/** Runs the checks of the CRC and the journal; 0 when every check passes. */
 int main(void) {
     const uint8_t digits[9] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
     CHECK(tpp_updates_crc32(digits, 9u) == 0xCBF43926u); /* the check value of CRC-32/ISO-HDLC */

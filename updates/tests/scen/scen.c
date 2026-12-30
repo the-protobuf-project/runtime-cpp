@@ -14,11 +14,13 @@ static const uint8_t kSeed[32] = {0x9d, 0x61, 0xb1, 0x9d, 0xef, 0xfd, 0x5a, 0x60
 uint32_t scen_failures;
 void (*scen_wrap)(tpp_updates_config *c);
 
+/** Prints a failed check (the first twenty only) and counts it in scen_failures. */
 void scen_fail(const char *file, int line, const char *text) {
     if (scen_failures < 20u) (void)printf("FAIL %s line %d: %s\n", file, line, text); /* the first twenty only: a broken core fails every run */
     scen_failures++;
 }
 
+/** Builds the scenario: the device, the old and the new image, and the signed manifest; 0, or -1. */
 int scen_setup(scen *s, uint32_t profile, uint32_t erase_size, uint32_t new_size) {
     tpp_updates_manifest m;
     uint8_t ctx[TPP_UPDATES_SHA256_CTX_MAX];
@@ -41,8 +43,10 @@ int scen_setup(scen *s, uint32_t profile, uint32_t erase_size, uint32_t new_size
     return 0;
 }
 
+/** Frees the flash. */
 void scen_free(scen *s) { fake_dev_free(&s->d); }
 
+/** Restarts the fakes and fills *out with the configuration to make the core with. */
 void scen_prepare(scen *s, uint32_t reason, int first, tpp_updates_config *out) {
     tpp_updates_config *c = out;
     memset(c, 0, sizeof *c);
@@ -57,6 +61,7 @@ void scen_prepare(scen *s, uint32_t reason, int first, tpp_updates_config *out) 
     if (scen_wrap != NULL) scen_wrap(c); /* a test that watches the calls of the core to the platform */
 }
 
+/** Makes a new core over the same flash and starts it, first or after a restart for reason; 0, or -1. */
 int scen_restart(scen *s, uint32_t reason, int first) {
     tpp_updates_config c;
     scen_prepare(s, reason, first, &c);
@@ -65,6 +70,7 @@ int scen_restart(scen *s, uint32_t reason, int first) {
     return tpp_updates_start(s->u) == 0 ? 0 : -1;
 }
 
+/** One poll of the core, the clock moved to the time it asks for; 1 when it had something to do now, else 0. */
 int scen_step(scen *s) {
     const uint64_t t = tpp_updates_poll(s->u);
     if (t == 0u) return 1;
@@ -72,6 +78,7 @@ int scen_step(scen *s) {
     return 0;
 }
 
+/** The status of the core (a failed read counts as a failed check). */
 tpp_updates_status scen_status(scen *s) {
     tpp_updates_status st;
     memset(&st, 0, sizeof st);
@@ -80,6 +87,7 @@ tpp_updates_status scen_status(scen *s) {
     return st;
 }
 
+/** 1 when the running image has the new version, else 0. */
 int scen_running_new(scen *s) {
     tpp_updates_boot_info bi;
     memset(&bi, 0, sizeof bi);

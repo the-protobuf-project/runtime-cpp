@@ -27,6 +27,7 @@ static plat *g_plat;            /* the hooks and the boot table of the fake devi
 static tpp_updates_boot_ops g_boot; /* the table of the fake boot, whose calls that change the state are followed by a commit */
 static uint32_t g_seq;
 
+/** Writes the version major.minor.revision.build into 8 bytes, as the fake bootloader keeps it. */
 void plat_version_bytes(const tpp_updates_version *v, uint8_t out[8]) {
     out[0] = v->major, out[1] = v->minor, out[2] = (uint8_t)v->revision, out[3] = (uint8_t)(v->revision >> 8);
     out[4] = (uint8_t)v->build, out[5] = (uint8_t)(v->build >> 8), out[6] = (uint8_t)(v->build >> 16), out[7] = (uint8_t)(v->build >> 24);
@@ -104,6 +105,7 @@ static int map_file(plat *p, const char *path) {
     return 0;
 }
 
+/** Opens the platform from the state file at path, or makes a new device when it holds none; 0, or -1. */
 int plat_open(plat *p, const char *path, uint32_t region_bytes, uint32_t profile) {
     meta m;
     int have;
@@ -132,12 +134,14 @@ int plat_open(plat *p, const char *path, uint32_t region_bytes, uint32_t profile
     return 0;
 }
 
+/** Commits the reason of the next start and syncs the state file; 0, or -1. */
 int plat_save(plat *p) {
     p->next_reason = p->d.cut.dead ? TPP_UPDATES_RESET_SOFTWARE : TPP_UPDATES_RESET_POWER_ON;
     commit(p);
     return msync(p->map, p->map_bytes, MS_SYNC) == 0 ? 0 : -1;
 }
 
+/** Unmaps the state file and frees the flash. */
 void plat_close(plat *p) {
     if (p->map != NULL) {
         p->d.slots.mem = p->d.slots.dirty = p->d.store_flash.mem = p->d.store_flash.dirty = NULL; /* the mapping is not the heap's */

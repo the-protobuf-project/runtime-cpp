@@ -24,6 +24,7 @@ static void one(const run_def *r, uint32_t profile, uint32_t erase) {
     scen_free(&S);
 }
 
+/** Runs every run of the table for every boot profile; 0 when every check passes. */
 int main(void) {
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++)
         for (uint32_t i = 0u; i < kRunCount; i++) one(&kRuns[i], p, 1024u);

@@ -18,6 +18,7 @@ static void turn(rig_end *e, uint64_t now, uint64_t *next) {
     *next = n;
 }
 
+/** One round of both ends and of the clock, with the restart of a device that is off when its time comes; 0, or a negative status. */
 int32_t rig_step(void *user, uint64_t *now_ms) {
     rig *r = (rig *)user;
     uint64_t next_d = UINT64_MAX, next_h = UINT64_MAX, wake = UINT64_MAX, next, dt = 1u;
@@ -57,6 +58,7 @@ int32_t rig_step(void *user, uint64_t *now_ms) {
     return TPP_UPDATES_OK;
 }
 
+/** Steps until the links of both ends are open; 1, or 0 after ms. */
 int rig_wait_open(rig *r, uint32_t ms) {
     const uint64_t end = r->now + ms;
     uint64_t now = r->now;

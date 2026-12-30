@@ -130,10 +130,13 @@ static int32_t blob_read(void *user, uint8_t *out, uint32_t cap, uint32_t *len) 
     return fake_flash_read(s->flash, blob_addr(s) + FAKE_STORE_HEADER, out, n);
 }
 
+/** Bytes of flash that a store with these rings needs: both rings and one unit for the blob. */
 uint32_t fake_store_bytes(const fake_flash *flash, uint32_t journal_units, uint32_t history_units) { return (journal_units + history_units + 1u) * flash->erase_size; }
 
+/** The most cells that ring log always keeps: one unit fewer than it has, full. */
 uint32_t fake_store_keeps(const fake_store *s, uint32_t log) { return (s->units[log] - 1u) * s->cells_per_unit; }
 
+/** Makes the store over the area at base of the flash; 0, or -1 for a bad geometry. */
 int fake_store_init(fake_store *s, fake_flash *flash, uint32_t base, uint32_t journal_units, uint32_t history_units) {
     memset(s, 0, sizeof *s);
     if (journal_units < 2u || history_units < 2u || flash->erase_size < FAKE_STORE_HEADER + CELL || flash->write_unit != 16u || base % flash->erase_size != 0u) return -1;

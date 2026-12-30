@@ -86,6 +86,7 @@ static int run_case(const vec_line *l, char *got) {
     return got[0] != '\0';
 }
 
+/** Runs the journal vectors of the file named on the command line and prints the counts; 0 when every case passes, 2 for a bad command line. */
 int main(int argc, char **argv) {
     static const char *const verbs[] = {"crc", "read", "effective", "newer", "newest"};
     unsigned cases[6] = {0}, passed[6] = {0}, failed = 0u;

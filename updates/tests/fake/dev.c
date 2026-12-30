@@ -40,6 +40,7 @@ static void on_record(void *user, const uint8_t record[96]) {
 /** Clock: the test's own milliseconds. */
 static uint64_t now_ms(void *user) { return ((fake_dev *)user)->now_ms; }
 
+/** Makes the fake device of a boot profile: flash, cut, boot, slot, store, crypto and clock; 0, or -1. */
 int fake_dev_init(fake_dev *d, uint32_t profile, uint32_t region_bytes, uint32_t erase_size, uint32_t journal_units, uint32_t history_units) {
     /* The public key of RFC 8032 section 7.1 TEST 1 (a published test key) and the second test key of the vector files. */
     static const uint8_t kPub1[32] = {0xD7, 0x5A, 0x98, 0x01, 0x82, 0xB1, 0x0A, 0xB7, 0xD5, 0x4B, 0xFE, 0xD3, 0xC9, 0x64, 0x07, 0x3A,
@@ -60,6 +61,7 @@ int fake_dev_init(fake_dev *d, uint32_t profile, uint32_t region_bytes, uint32_t
     return 0;
 }
 
+/** Frees the flash of the device. */
 void fake_dev_free(fake_dev *d) {
     fake_flash_free(&d->slots);
     fake_flash_free(&d->store_flash);
@@ -78,8 +80,10 @@ static void set_image(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t
     im->tag = (uint32_t)im->digest[0] | ((uint32_t)im->digest[1] << 8) | ((uint32_t)im->digest[2] << 16) | ((uint32_t)im->digest[3] << 24);
 }
 
+/** Registers what a region must hold when it boots, without writing it. */
 void fake_dev_expect(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t size, const uint8_t version[8]) { set_image(d, region, img, size, version); }
 
+/** Writes an image into a region of the flash, as programmed, and registers it. */
 void fake_dev_install(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t size, const uint8_t version[8]) {
     const uint32_t at = region * d->region_bytes;
     memcpy(d->slots.mem + at, img, size);
@@ -87,8 +91,10 @@ void fake_dev_install(fake_dev *d, uint32_t region, const uint8_t *img, uint32_t
     set_image(d, region, img, size, version);
 }
 
+/** The first boot: the bootloader runs with reason POWER_ON. */
 void fake_dev_start(fake_dev *d) { fake_boot_reset(&d->boot, TPP_UPDATES_RESET_POWER_ON); }
 
+/** A restart: the RAM of the fakes is gone and, but for a restart of the core only, the bootloader runs with reason. */
 void fake_dev_restart(fake_dev *d, uint32_t reason) {
     fake_cut_restart(&d->cut);
     fake_slot_reset(&d->slot);

@@ -165,6 +165,7 @@ static void blob_cuts(void) {
     }
 }
 
+/** Runs the checks of the fake store; 0 when every check passes. */
 int main(void) {
     flash_rules();
     ring_wrapped_with_a_cut_at_every_append();

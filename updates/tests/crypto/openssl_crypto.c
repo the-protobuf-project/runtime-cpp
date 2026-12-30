@@ -43,6 +43,7 @@ static int32_t sha_finish(void *user, void *ctx, uint8_t out[32]) {
     return SHA256_Final(out, (SHA256_CTX *)ctx) == 1 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
+/** Verifies an Ed25519 signature with OpenSSL: 1 when it verifies, else 0. */
 int32_t tpp_test_ed25519_verify(const uint8_t pub[32], const uint8_t *msg, uint32_t msg_len, const uint8_t *sig, uint32_t sig_len) {
     int32_t ok = 0;
     EVP_PKEY *pkey;
@@ -56,6 +57,7 @@ int32_t tpp_test_ed25519_verify(const uint8_t pub[32], const uint8_t *msg, uint3
     return ok;
 }
 
+/** Signs msg with the Ed25519 key of seed with OpenSSL: 0, or -1. */
 int32_t tpp_test_ed25519_sign(const uint8_t seed[32], const uint8_t *msg, uint32_t msg_len, uint8_t sig[64]) {
     int32_t rc = -1;
     size_t n = 64u;
@@ -84,6 +86,7 @@ static int32_t equal(void *user, const uint8_t *a, const uint8_t *b, uint32_t le
     return CRYPTO_memcmp(a, b, len) == 0 ? 1 : 0;
 }
 
+/** Fills ops with SHA-256 and Ed25519 over OpenSSL, the keys looked up in keys. */
 void tpp_test_crypto(tpp_updates_crypto_ops *ops, tpp_test_keys *keys) {
     memset(ops, 0, sizeof *ops);
     ops->struct_size = (uint32_t)sizeof *ops;

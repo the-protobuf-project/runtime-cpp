@@ -29,11 +29,13 @@ int vec_open(vec_file *f, const char *path) {
     return 0;
 }
 
+/** Frees the text of the file and clears f. */
 void vec_close(vec_file *f) {
     free(f->text);
     memset(f, 0, sizeof *f);
 }
 
+/** Splits the next line that is not blank or a comment into words; 1, 0 at the end, or -1 for too many words. */
 int vec_next(vec_file *f, vec_line *l) {
     while (f->pos < f->len) {
         char *s = f->text + f->pos, *e = s;
@@ -58,6 +60,7 @@ int vec_next(vec_file *f, vec_line *l) {
     return 0;
 }
 
+/** The value of key= among the words from index from up to to, or NULL. */
 const char *vec_kv(const vec_line *l, int from, int to, const char *key) {
     const size_t k = strlen(key);
     for (int i = from; i < to && i < l->n; i++)
@@ -73,6 +76,7 @@ static int nibble(char c) {
     return -1;
 }
 
+/** Decodes hex into out (at most cap bytes): the byte count, or -1; "-" is no bytes. */
 int vec_hex(const char *s, uint8_t *out, uint32_t cap) {
     const size_t n = strlen(s);
     if (strcmp(s, "-") == 0) return 0;
@@ -85,6 +89,7 @@ int vec_hex(const char *s, uint8_t *out, uint32_t cap) {
     return (int)(n / 2u);
 }
 
+/** Reads a decimal number that fits 32 bits; 0, or -1. */
 int vec_u32(const char *s, uint32_t *out) {
     char *end;
     unsigned long long v;
@@ -95,6 +100,7 @@ int vec_u32(const char *s, uint32_t *out) {
     return 0;
 }
 
+/** Reads a version major.minor.revision.build; 0, or -1. */
 int vec_version(const char *s, tpp_updates_version *v) {
     uint32_t n[4];
     char buf[40];
@@ -116,6 +122,7 @@ int vec_version(const char *s, tpp_updates_version *v) {
     return 0;
 }
 
+/** Writes the bytes as upper-case hex with a NUL into out (2n+1 bytes). */
 void vec_to_hex(const uint8_t *b, uint32_t n, char *out) {
     static const char d[] = "0123456789ABCDEF";
     for (uint32_t i = 0u; i < n; i++) {

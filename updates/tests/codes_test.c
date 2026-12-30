@@ -15,6 +15,7 @@ _Static_assert(TPP_UPDATES_E_UNSUPPORTED == TPP_LINK_E_UNSUPPORTED, "UNSUPPORTED
 _Static_assert(TPP_UPDATES_E_IO == TPP_LINK_E_IO, "IO");
 _Static_assert(TPP_UPDATES_ALIGN == TPP_LINK_ALIGN, "the alignment of the memory the caller gives");
 
+/** The checks are the static asserts above: running it only says so. */
 int main(void) {
     puts("codes_test: the numbers agree with link/codes.h");
     return 0;

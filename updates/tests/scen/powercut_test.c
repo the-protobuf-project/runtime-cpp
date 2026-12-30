@@ -141,6 +141,7 @@ static void readback_family(const run_def *r, uint32_t profile) {
     rb_total += n, rb_ok += ok;
 }
 
+/** Runs the power cut sweeps for every boot profile and erase unit; 0 when every check passes. */
 int main(void) {
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) {
         for (uint32_t i = 0u; i < kRunCount; i++) sweep(&kRuns[i], p, 1024u);

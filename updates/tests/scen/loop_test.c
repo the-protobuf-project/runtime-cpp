@@ -58,6 +58,7 @@ static void no_resume(uint32_t profile) {
     CHECK(with > 0u && without == 0u && (caps1 & 1u) == 1u && (caps0 & 1u) == 0u && kRuns[kRunCount - 1u].no_resume == 1u);
 }
 
+/** Runs the scenarios of a stuck or not resumed loop for every boot profile; 0 when every check passes. */
 int main(void) {
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) stuck(p), no_resume(p);
     check_failures += (int)scen_failures;
