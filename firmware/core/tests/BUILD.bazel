@@ -21,6 +21,7 @@ tpp_fw_tests(
         "refused_wiring_test",
         "early_session_test",
         "drop_test",
+        "changes_test",
     ],
 )
 
