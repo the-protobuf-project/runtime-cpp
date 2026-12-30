@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/src/settings_wire.hpp settings_wire.hpp: just enough of the protobuf wire format for the record of the settings: numbers and short bytes. Private to the settings. @ingroup fw_settings */
+/** @file firmware/settings/src/settings_wire.hpp settings_wire.hpp: just enough of the protobuf wire format for the record of the settings: numbers and short bytes, and the value of a setting in a record. Private to the settings. @ingroup fw_settings */
 #ifndef TPP_FIRMWARE_SRC_SETTINGS_WIRE_HPP_
 #define TPP_FIRMWARE_SRC_SETTINGS_WIRE_HPP_
 
@@ -36,6 +36,14 @@ bool Take(const Field& field, const SettingRow& row, SettingValue& out);
 bool Put(std::span<std::byte> out, std::size_t& at, std::int32_t number, const SettingValue& value);
 /// True when value is inside the range of row; its kind is not looked at. @param row the setting @param value the value @return true when it is inside
 bool InRange(const SettingRow& row, const SettingValue& value);
+
+/// The default of a row. @param row the setting @return its default
+SettingValue Default(const SettingRow& row);
+/// The value of row as record has it. False when the record has none, or none that is good. @param record the record @param row the setting @param out receives the value
+/// @return true when the record has a good value of row
+bool Stored(std::span<const std::byte> record, const SettingRow& row, SettingValue& out);
+/// The value of row in record, or the default. @param record the record @param row the setting @return the value
+SettingValue Effective(std::span<const std::byte> record, const SettingRow& row);
 
 }  // namespace tpp::fw::wire
 

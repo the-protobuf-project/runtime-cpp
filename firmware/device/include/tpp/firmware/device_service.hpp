@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/device/include/tpp/firmware/device_service.hpp device_service.hpp: the standard service of a device, tpp.firmware.v1.Device: it answers ExecuteCommand and publishes events. A generated application base owns one when
- * firmware.yaml says "device_service: true". Everything runs on the runner's task; no heap. It is compiled in a project (see device_codec.hpp). @ingroup fw_device */
+ * firmware.yaml says "device_service: true". Everything runs on the runner's task; no heap. It is compiled in a project (see device_codec.hpp); what it is made with is device_info.hpp. @ingroup fw_device */
 #ifndef TPP_FIRMWARE_DEVICE_SERVICE_HPP_
 #define TPP_FIRMWARE_DEVICE_SERVICE_HPP_
 
@@ -12,6 +12,7 @@
 #include "tpp/firmware/claim/claim_serve.hpp"
 #include "tpp/firmware/health/counts.hpp"
 #include "tpp/firmware/device_codec.hpp"
+#include "tpp/firmware/device_info.hpp"
 #include "tpp/firmware/health/kept_log.hpp"
 #include "tpp/firmware/health/log_ring.hpp"
 #include "tpp/firmware/pins/pin_desk.hpp"
@@ -20,26 +21,6 @@
 #include "tpp/firmware/settings/settings_gate.hpp"
 
 namespace tpp::fw {
-
-/// How a peer reaches the device over one Connection. Over a radio only reading is allowed, unless the project says dev_open_radio.
-enum class Reach : std::uint8_t {
-  Cable,  ///< A cable, or memory in a test.
-  Radio,  ///< UDP or Bluetooth: anyone in range.
-};
-
-/// What the generator knows of the device: what describe answers, and what the pin commands may do.
-struct DeviceInfo {
-  const char* board = "";            ///< The board, at most 24 bytes.
-  const char* chip = "";             ///< The chip, at most 16 bytes.
-  const char* framework = "";        ///< The framework of the build, at most 16 bytes.
-  const char* build = "";            ///< The board with the framework, at most 24 bytes.
-  const char* version = "";          ///< The version of the firmware, at most 16 bytes.
-  BoardPins pins;                    ///< The pin table of the board.
-  std::span<const Wire> wiring;      ///< The wiring of the project.
-  std::span<const PartProbe> parts;  ///< The parts to watch for faults, at most 32.
-  bool pins_open = false;            ///< "pins: open": commands may use the free pins.
-  bool open_radio = false;           ///< "dev_open_radio: true": the radio rule is off.
-};
 
 /// The standard service. One per program; it must outlive the runner's use of it.
 class DeviceService final : private RunnerListener {

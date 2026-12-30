@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-# hw/arduino on a computer, over a small fake of the Arduino core (fake.cpp and fake_esp32.cpp), and the check of the manifest. Each program has its own tpp_hw_*: the simulated chip is not
+# hw/arduino on a computer, over a small fake of the Arduino core (fake.cpp, fake_esp32.cpp and fake_ledc.cpp), and the check of the manifest. Each program has its own tpp_hw_*: the simulated chip is not
 # linked. Added from firmware/CMakeLists.txt.
 set(tpp_ard "${CMAKE_CURRENT_SOURCE_DIR}/..")
 set(tpp_ard_idf "${CMAKE_CURRENT_BINARY_DIR}/idf") # headers of ESP-IDF by name, each one line
@@ -8,10 +8,10 @@ foreach(h esp_err esp_log esp_partition esp_rom_sys nvs nvs_flash sdkconfig)
   file(GENERATE OUTPUT "${tpp_ard_idf}/${h}.h" CONTENT "#include \"idf_fake.h\"\n")
 endforeach()
 
-add_executable(firmware_arduino_pins_test pins_test.cpp fake.cpp fake_esp32.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp")
-add_executable(firmware_arduino_analog_test analog_test.cpp fake.cpp fake_esp32.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp" "${tpp_ard}/adc.cpp"
+add_executable(firmware_arduino_pins_test pins_test.cpp fake.cpp fake_esp32.cpp fake_ledc.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp")
+add_executable(firmware_arduino_analog_test analog_test.cpp fake.cpp fake_esp32.cpp fake_ledc.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp" "${tpp_ard}/adc.cpp"
                "${tpp_ard}/../esp-idf/entropy.c")
-add_executable(firmware_arduino_adc_test adc_test.cpp fake.cpp fake_esp32.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp" "${tpp_ard}/adc.cpp"
+add_executable(firmware_arduino_adc_test adc_test.cpp fake.cpp fake_esp32.cpp fake_ledc.cpp "${tpp_ard}/pins.cpp" "${tpp_ard}/watch.cpp" "${tpp_ard}/pwm.cpp" "${tpp_ard}/adc.cpp"
                "${tpp_ard}/../esp-idf/entropy.c")
 add_executable(firmware_arduino_entropy_test entropy_test.cpp "${tpp_ard}/../esp-idf/entropy.c") # the same file in both frameworks
 add_executable(firmware_arduino_start_test start_test.cpp start_fake.cpp "${tpp_ard}/start.c" "${tpp_ard}/../esp-idf/store.c")

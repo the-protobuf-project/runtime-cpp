@@ -98,7 +98,7 @@ add_library(tpp::firmware_device ALIAS tpp_firmware_device)
 
 # The command-line client of a service (ctl/): what the generated gen/host/NAME.ctl.cpp of a project calls. For a computer only: it uses the heap and Link's serial driver.
 if(TARGET tpp_link_serial AND TARGET tpp_link_nanopb)
-  add_library(tpp_firmware_ctl STATIC ctl/src/help.cpp ctl/src/json.cpp ctl/src/key.cpp ctl/src/run.cpp ctl/src/set.cpp ctl/src/wish.cpp ctl/src/words.cpp)
+  add_library(tpp_firmware_ctl STATIC ctl/src/feed.cpp ctl/src/help.cpp ctl/src/json.cpp ctl/src/key.cpp ctl/src/run.cpp ctl/src/set.cpp ctl/src/set_value.cpp ctl/src/wish.cpp ctl/src/words.cpp)
   target_include_directories(tpp_firmware_ctl PUBLIC ctl/include "${TPP_REPO_ROOT}")
   target_compile_features(tpp_firmware_ctl PUBLIC cxx_std_20)
   target_link_libraries(tpp_firmware_ctl PUBLIC tpp_link_cpp tpp_link_conn tpp_link_serial tpp_link_nanopb tpp_link PRIVATE tpp_firmware_warnings)

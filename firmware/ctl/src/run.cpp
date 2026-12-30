@@ -1,27 +1,18 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/ctl/src/run.cpp run.cpp: one command line from the words to the exit code. @ingroup fw_ctl */
-#include <unistd.h>
-
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <thread>
 
+#include "feed.hpp"
 #include "tpp/ctl/ctl.hpp"
 #include "words.hpp"
 
 namespace tpp::ctl {
 namespace {
-/// The clock of the client: one that only goes forward.
-using Clock = std::chrono::steady_clock;
-
 constexpr std::uint64_t kOpenWaitMs = 8000;  ///< How long the handshake may take: a board that restarts when the port opens needs a few seconds.
-
-/// Milliseconds on a clock that only goes forward. @return the time now
-std::uint64_t Now() {
-  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count());
-}
 
 /// The name of a final status, as gRPC writes it. @param status the status @return its name, or UNKNOWN
 const char* StatusName(link::Rpc status) {
@@ -48,54 +39,6 @@ template <class F> bool PumpUntil(const link::Connection& line, std::uint64_t ms
   }
   return done();
 }
-
-/// Sends the items of a request stream: the one of the command line, or a line of standard input for each.
-class Feed {
- public:
-  /// The items of a wish.
-  explicit Feed(const Wish& wish) : row_(wish.method->request), words_(wish.fields), one_(!wish.fields.empty()), waiting_(one_) {}
-  /// Does what can be done now. Returns "" or why the call must end.
-  std::string Step(const Flight& flight) {
-    if (closed_ || flight.done) {
-      return "";
-    }
-    std::string line, error;
-    if (!waiting_ && !one_ && lines_.Next(line)) {
-      ++number_;
-      words_.clear();
-      if (!Split(line, words_)) {
-        return "line " + std::to_string(number_) + ": a quote is not closed";
-      }
-      waiting_ = true;
-    }
-    if (waiting_) {
-      const Memory item = ReadFields(row_, words_, error);
-      if (!error.empty()) {
-        return (one_ ? "" : "line " + std::to_string(number_) + ": ") + error;
-      }
-      const link::Status sent = flight.send(item.data(), Now());
-      if (sent == link::Status::WouldBlock) {
-        return "";
-      }
-      waiting_ = false;
-      if (!sent) {
-        return "an item could not be sent (is it too long?)";
-      }
-    } else if (one_ || lines_.ended()) {
-      closed_ = flight.end(Now()).ok();
-    }
-    return "";
-  }
-
- private:
-  const MessageRow& row_;           ///< What an item is.
-  std::vector<std::string> words_;  ///< The words of the item that waits.
-  bool one_;                        ///< The item is on the command line.
-  bool waiting_;                    ///< An item waits to be sent.
-  bool closed_ = false;             ///< The end is sent.
-  int number_ = 0;                  ///< The number of the line.
-  Lines lines_{STDIN_FILENO};       ///< The other items.
-};
 }  // namespace
 
 int Run(int argc, char** argv, const Program& program, const Reach& reach) {
