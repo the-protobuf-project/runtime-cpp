@@ -115,8 +115,11 @@ jobs:
       # The clang-format of the same pinned LLVM as clang-tidy (link/MODULE.bazel): another version writes a little differently.
       - name: Every C and C++ file as clang-format writes it (.clang-format)
         run: |
-          (cd link && bazelisk build --config=tidy @llvm_toolchain//:clang-format)
-          CLANG_FORMAT="$PWD/link/$(cd link && bazelisk cquery --config=tidy @llvm_toolchain//:clang-format --output=files 2> /dev/null)"
+          (cd link && bazelisk build --config=tidy --output_groups=default @llvm_toolchain//:clang-format)
+          # --config=tidy asks for the output group tidy only, of which the binary is not part: ask for the default one.
+          bin="$(cd link && bazelisk cquery --config=tidy --output_groups=default @llvm_toolchain//:clang-format --output=files)"
+          if [ -z "$bin" ] || [ ! -x "link/$bin" ]; then echo "::error::Bazel gave no clang-format: [$bin]"; exit 1; fi
+          CLANG_FORMAT="$PWD/link/$bin"
           export CLANG_FORMAT
           tools/check_format.sh && tools/check_format.sh --self-test
       - name: clang-tidy over every C and C++ target of every member (the fuzz packages too)
