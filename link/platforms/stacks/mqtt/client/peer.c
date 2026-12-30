@@ -10,7 +10,7 @@
 
 uint32_t tpp_mqtt_peer_type(const uint8_t *pkt) { return (uint32_t)pkt[0] >> 4; }
 
-/* The body of a packet of the type and flags given: a cursor over it, or the error. */
+/// Finds the body of a packet of the type and flags given. @param pkt the packet @param len the bytes at pkt @param type_flags the first byte it must have @param r receives a cursor over the body @return 0, or MALFORMED
 static int32_t body_of(const uint8_t *pkt, uint32_t len, uint32_t type_flags, tpp_mqtt_rd *r) {
     uint32_t rl = 0u;
     if (len < 2u || pkt[0] != type_flags) return TPP_MQTT_E_MALFORMED;

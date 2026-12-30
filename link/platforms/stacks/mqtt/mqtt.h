@@ -42,35 +42,46 @@ extern "C" {
 
 /** The CONNACK as the binding reads it: the reason code and the properties of 4.7 that are present (a bit of present for each). */
 typedef struct tpp_mqtt_connack {
-    uint32_t reason, present;                 /* the reason code (0 is success); TPP_MQTT_HAS_* of the values below that are in the packet */
-    uint32_t receive_max, max_packet;         /* Receive Maximum (a value of 0 is kept: the binding refuses it), Maximum Packet Size */
-    uint32_t max_qos, wildcard;               /* Maximum QoS, Wildcard Subscription Available */
-    uint32_t keep_alive, alias_max;           /* Server Keep Alive in seconds, Topic Alias Maximum */
+    uint32_t reason;                          ///< the reason code (0 is success)
+    uint32_t present;                         ///< TPP_MQTT_HAS_* of the values below that are in the packet
+    uint32_t receive_max;                     ///< Receive Maximum (a value of 0 is kept: the binding refuses it)
+    uint32_t max_packet;                      ///< Maximum Packet Size
+    uint32_t max_qos;                         ///< Maximum QoS
+    uint32_t wildcard;                        ///< Wildcard Subscription Available
+    uint32_t keep_alive;                      ///< Server Keep Alive in seconds
+    uint32_t alias_max;                       ///< Topic Alias Maximum
 } tpp_mqtt_connack;
 
 /** One event of the port, in the order in which it happened. The pointers of a MESSAGE are valid until the next call of the port. */
 typedef struct tpp_mqtt_event {
-    uint32_t kind, reason, id;                /* TPP_MQTT_EV_*; a reason code; a packet identifier */
-    uint32_t topic_len, payload_len;          /* the bytes at topic and at payload of a MESSAGE */
-    const uint8_t *topic, *payload;           /* the topic name and the payload of a MESSAGE */
-    tpp_mqtt_connack connack;                 /* the CONNACK of a CONNACK */
+    uint32_t kind;                            ///< TPP_MQTT_EV_*
+    uint32_t reason;                          ///< a reason code
+    uint32_t id;                              ///< a packet identifier
+    uint32_t topic_len;                       ///< the bytes at topic of a MESSAGE
+    uint32_t payload_len;                     ///< the bytes at payload of a MESSAGE
+    const uint8_t *topic;                     ///< the topic name of a MESSAGE
+    const uint8_t *payload;                   ///< the payload of a MESSAGE
+    tpp_mqtt_connack connack;                 ///< the CONNACK of a CONNACK
 } tpp_mqtt_event;
 
 /** What connect needs: the fields of the CONNECT of 4.7 that the application chooses. */
 typedef struct tpp_mqtt_params {
-    uint32_t struct_size, abi_version;        /* sizeof and TPP_LINK_ABI_VERSION */
-    const char *broker;                       /* where to connect, in the words of the port ("a.b.c.d:port" for the minimal client) */
-    const char *client_id;                    /* the client identifier (not empty) */
-    const char *user;                         /* the user name, or NULL */
-    const uint8_t *password;                  /* the password, or NULL (it is sent, never kept) */
-    uint32_t password_len, keep_alive_s;      /* its length; the keep-alive in seconds (0: none) */
-    uint32_t receive_max;                     /* the Receive Maximum to send: 1 to 64 */
+    uint32_t struct_size;                     ///< sizeof this struct
+    uint32_t abi_version;                     ///< TPP_LINK_ABI_VERSION
+    const char *broker;                       ///< where to connect, in the words of the port ("a.b.c.d:port" for the minimal client)
+    const char *client_id;                    ///< the client identifier (not empty)
+    const char *user;                         ///< the user name, or NULL
+    const uint8_t *password;                  ///< the password, or NULL (it is sent, never kept)
+    uint32_t password_len;                    ///< the length of the password
+    uint32_t keep_alive_s;                    ///< the keep-alive in seconds (0: none)
+    uint32_t receive_max;                     ///< the Receive Maximum to send: 1 to 64
 } tpp_mqtt_params;
 
 /** The table of one client. user is its state; every function gets it first. A table that the application writes sets struct_size and abi_version first. */
 typedef struct tpp_mqtt_ops {
-    uint32_t struct_size, abi_version;        /* sizeof and TPP_LINK_ABI_VERSION */
-    void *user;                               /* the state of the client, passed to every function */
+    uint32_t struct_size;                     ///< sizeof this struct
+    uint32_t abi_version;                     ///< TPP_LINK_ABI_VERSION
+    void *user;                               ///< the state of the client, passed to every function
     /** Starts a connection with the CONNECT of 4.7 and the fields of p; what follows comes as events. OK, INVALID_ARGUMENT, BAD_STATE (one is open), IO. */
     int32_t (*connect)(void *user, const tpp_mqtt_params *p);
     /** Sends a SUBSCRIBE for one filter (QoS 1, No Local 1, Retain As Published 0, Retain Handling 2); its SUBACK is one event, in the order of the calls. OK, WOULD_BLOCK, BAD_STATE. */

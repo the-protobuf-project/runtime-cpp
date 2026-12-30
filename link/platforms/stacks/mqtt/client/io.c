@@ -9,7 +9,7 @@
 #include "link/platforms/stacks/mqtt/client/io.h"
 #include "tpp/link/codes.h"
 
-/* "a.b.c.d:port" into an address; 0 on success. */
+/// Reads "a.b.c.d:port" into an address. @param s the text, or NULL @param a receives the IPv4 address and the port @return 0 on success, -1 for text that is no such address (or port 0)
 static int split(const char *s, struct sockaddr_in *a) {
     char ip[16];
     const char *colon = s == NULL ? NULL : strrchr(s, ':');

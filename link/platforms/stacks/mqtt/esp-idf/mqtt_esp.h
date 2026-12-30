@@ -37,12 +37,14 @@ struct tpp_emq {
     SemaphoreHandle_t lock;                     /**< Guards the ring of events (static allocation: xSemaphoreCreateMutexStatic). */
     StaticSemaphore_t lock_storage;             /**< The storage of lock. */
     struct tpp_emq_event ring[TPP_EMQ_EVENTS];  /**< The events. */
-    uint32_t head, count;                       /**< The oldest event and how many wait. */
+    uint32_t head;                              /**< The oldest event. */
+    uint32_t count;                             /**< How many events wait. */
     uint32_t receive_max;                       /**< The Receive Maximum of CONNECT. */
-    char uri[48], client_id[65];                /**< The broker as "mqtt://a.b.c.d:port" and the client identifier, kept for esp-mqtt. */
+    char uri[48];                               /**< The broker as "mqtt://a.b.c.d:port", kept for esp-mqtt. */
+    char client_id[65];                         /**< The client identifier, kept for esp-mqtt. */
 };
 
-/** Clears e and fills the table ops of the port with it; e must outlive the driver. */
+/** Clears e and fills the table ops of the port with it; e must outlive the driver. @param e the state of the client @param ops receives the table of the port */
 void tpp_emq_ops(struct tpp_emq *e, tpp_mqtt_ops *ops);
 
 #endif /* TPP_LINK_PLATFORMS_STACKS_MQTT_ESP_IDF_MQTT_ESP_H_ */
