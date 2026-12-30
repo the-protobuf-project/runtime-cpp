@@ -91,6 +91,7 @@ template <Limits L> class Sim {
 
 }  // namespace badstream
 
+#include "link/tests/badlink/stream_sim_device.hpp"
 #include "link/tests/badlink/stream_sim_impl.hpp"
 
 #endif  // TPP_TESTS_BADLINK_STREAM_SIM_HPP_

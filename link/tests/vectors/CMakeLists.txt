@@ -27,7 +27,7 @@ set(tpp_vec_flags $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
 # Parser, runner and function cases; needs only the public headers.
 add_library(linkvec STATIC
   parser/bytes.cc runner/counters.cc harness/driver.cc harness/funcs.cc harness/links.cc parser/names.cc parser/parser.cc parser/parser_lines.cc runner/record.cc runner/runner.cc runner/runner_cb.cc
-  runner/runner_check.cc runner/runner_do.cc runner/runner_fail.cc runner/runner_sec.cc runner/runner_strm.cc harness/sec_harness.cc parser/step_parse.cc parser/step_spec.cc)
+  runner/runner_check.cc runner/runner_do.cc runner/runner_fail.cc runner/runner_sec.cc runner/runner_send.cc runner/runner_strm.cc harness/sec_harness.cc parser/step_parse.cc parser/step_spec.cc)
 target_include_directories(linkvec PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" "${TPP_REPO_ROOT}") # the sources include each other from the root (link/tests/vectors/...)
 target_compile_options(linkvec PRIVATE ${tpp_vec_flags})
 target_link_libraries(linkvec PUBLIC tpp_link_headers PRIVATE tpp_link_warnings)
