@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/uart/termios/termios.c The UART port for a computer (api.md section 7.1): a tty under termios, raw 8N1 and non-blocking; see stacks/uart/uart.h. @ingroup link_stacks */
+/** @file link/platforms/stacks/uart/termios/termios.c The UART port for a computer
+ * (api.md section 7.1): a tty under termios, raw 8N1 and non-blocking; see
+ * stacks/uart/uart.h. @ingroup link_stacks */
 /// Asks the C library for the interfaces of POSIX.1-2008.
-#define _POSIX_C_SOURCE 200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
+#define _POSIX_C_SOURCE                                                              \
+    200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the \
+               name is that of POSIX */
 #include <errno.h>
 #include <fcntl.h>
 #include <string.h>
@@ -11,20 +15,24 @@
 
 #include "link/platforms/stacks/uart/termios/state.h"
 
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_termios_state) <= sizeof(tpp_uart), "the state of the termios port fits a tpp_uart");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_termios_state) <= sizeof(tpp_uart),
+                       "the state of the termios port fits a tpp_uart");
 
-/** True for the errors that mean the other side is gone. @param e the errno @return 1 for a hang-up, else 0 */
+/** True for the errors that mean the other side is gone. @param e the errno @return 1 for
+ * a hang-up, else 0 */
 static int is_hangup(int e) {
     return e == EIO || e == ENXIO || e == EPIPE;
 }
 
-/** Raw 8N1 without echo, signals or translation; reads return at once. @param fd the tty @return 0 on success, -1 with errno set */
+/** Raw 8N1 without echo, signals or translation; reads return at once. @param fd the tty
+ * @return 0 on success, -1 with errno set */
 static int make_raw(int fd) {
     struct termios t;
     if (tcgetattr(fd, &t) != 0) {
         return -1;
     }
-    t.c_iflag &= ~(tcflag_t)(IGNBRK | BRKINT | PARMRK | ISTRIP | INLCR | IGNCR | ICRNL | IXON | IXOFF);
+    t.c_iflag &= ~(tcflag_t)(IGNBRK | BRKINT | PARMRK | ISTRIP | INLCR | IGNCR | ICRNL |
+                             IXON | IXOFF);
     t.c_oflag &= ~(tcflag_t)OPOST;
     t.c_lflag &= ~(tcflag_t)(ECHO | ECHONL | ICANON | ISIG | IEXTEN);
     t.c_cflag &= ~(tcflag_t)(CSIZE | PARENB);
@@ -42,7 +50,8 @@ int tpp_termios_prepare(int fd) {
     return make_raw(fd);
 }
 
-/** A closed state, as open and adopt start from. @param u the UART, which is zeroed @return its state, with no descriptors */
+/** A closed state, as open and adopt start from. @param u the UART, which is zeroed
+ * @return its state, with no descriptors */
 static tpp_termios_state *clear(tpp_uart *u) {
     memset(u, 0, sizeof *u);
     tpp_termios_state *s = tpp_termios_of(u);
@@ -97,7 +106,8 @@ int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len) {
             *len = (uint32_t)n;
             return TPP_LINK_OK;
         }
-        if (n == 0 || (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || is_hangup(errno)))) {
+        if (n == 0 ||
+            (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || is_hangup(errno)))) {
             return TPP_LINK_OK; /* nothing now; a hung-up line reads as no bytes */
         }
         if (n < 0 && errno == EINTR) {
@@ -156,10 +166,12 @@ void tpp_uart_close(tpp_uart *u) {
 }
 
 int tpp_uart_handle(const tpp_uart *u) {
-    const tpp_termios_state *s = u == NULL ? NULL : (const tpp_termios_state *)(const void *)u->bytes;
+    const tpp_termios_state *s =
+        u == NULL ? NULL : (const tpp_termios_state *)(const void *)u->bytes;
     return s != NULL && s->open ? s->fd : -1;
 }
 
 int tpp_uart_error(const tpp_uart *u) {
-    return u == NULL ? 0 : ((const tpp_termios_state *)(const void *)u->bytes)->last_errno;
+    return u == NULL ? 0
+                     : ((const tpp_termios_state *)(const void *)u->bytes)->last_errno;
 }

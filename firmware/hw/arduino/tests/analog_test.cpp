@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/arduino/tests/analog_test.cpp tpp_hw_adc_* and tpp_hw_pwm_* of hw/arduino over the fake core: the first duty of a PWM, the pins that share a timer, and the 0 of a failed reading. The tests of the ADC are in adc_test.cpp. @ingroup fw_hw */
+/** @file firmware/hw/arduino/tests/analog_test.cpp tpp_hw_adc_* and tpp_hw_pwm_* of
+ * hw/arduino over the fake core: the first duty of a PWM, the pins that share a timer,
+ * and the 0 of a failed reading. The tests of the ADC are in adc_test.cpp. @ingroup fw_hw
+ */
 #include <cstdint>
 #include <vector>
 
@@ -50,7 +53,8 @@ TEST(ArduinoPwm, StopWithoutASetupIsASteadyLowAndAWriteWorksAfterIt) {
   ASSERT_EQ(tpp_hw_pwm_setup(2, 100, 1000), TPP_LINK_OK);
   ASSERT_EQ(tpp_hw_pwm_stop(2), TPP_LINK_OK);
   EXPECT_EQ(fake::shows(2), 0);
-  ASSERT_EQ(tpp_hw_pin_write(2, 1), TPP_LINK_OK);  // the core's digitalWrite would do nothing here
+  ASSERT_EQ(tpp_hw_pin_write(2, 1),
+            TPP_LINK_OK);  // the core's digitalWrite would do nothing here
   EXPECT_EQ(fake::shows(2), 1);
 }
 
@@ -95,7 +99,8 @@ TEST(ArduinoPwm, AnotherFrequencyShowsTheSafeLevelInBetween) {
   safe(19, 0);
   ASSERT_EQ(tpp_hw_pwm_setup(19, 20000, 20), TPP_LINK_OK);
   ASSERT_EQ(tpp_hw_pwm_setup(19, 10, 20), TPP_LINK_OK);
-  EXPECT_TRUE(chip.pads[19].shown == Levels({0, kPwm + 40, 0, kPwm + 163}));  // 2 %, and never a steady high
+  EXPECT_TRUE(chip.pads[19].shown ==
+              Levels({0, kPwm + 40, 0, kPwm + 163}));  // 2 %, and never a steady high
   EXPECT_EQ(tpp_hw_pwm_stop(19), TPP_LINK_OK);
 }
 
@@ -103,11 +108,15 @@ TEST(ArduinoPwm, ARefusedFrequencyLeavesTheOldOneAndTheOldDuty) {
   fake::reset();
   safe(20, 0);
   ASSERT_EQ(tpp_hw_pwm_setup(20, 5000, 500), TPP_LINK_OK);
-  ASSERT_EQ(tpp_hw_pwm_write(20, 20), TPP_LINK_OK);  // the timer has not taken it over yet
+  ASSERT_EQ(tpp_hw_pwm_write(20, 20),
+            TPP_LINK_OK);  // the timer has not taken it over yet
   for (std::uint8_t p = 30; p < 33; ++p) {
     ASSERT_TRUE(ledcAttach(p, 100u * p, 8));
   }
-  ASSERT_TRUE(ledcAttach(33, 5000, static_cast<std::uint8_t>(chip.pads[20].bits)));  // so the timer is not free without the pin
+  ASSERT_TRUE(
+      ledcAttach(33, 5000,
+                 static_cast<std::uint8_t>(
+                     chip.pads[20].bits)));  // so the timer is not free without the pin
   chip.pads[20].shown.clear();
   EXPECT_EQ(tpp_hw_pwm_setup(20, 7000, 1000), TPP_LINK_E_BUSY);
   EXPECT_EQ(chip.pads[20].freq, 5000u);
@@ -137,7 +146,8 @@ TEST(ArduinoPwm, TheTimersOfTheSketchAreNotTaken) {
   EXPECT_EQ(tpp_hw_pwm_setup(17, 1000, 0), TPP_LINK_E_BUSY);
   EXPECT_TRUE(chip.pads[17].shown == Levels({1}));  // still its safe level
   ASSERT_TRUE(ledcDetach(33));
-  EXPECT_EQ(tpp_hw_pwm_setup(17, 40000, 1000), TPP_LINK_OK);  // the crystal's clock now, which the sketch started
+  EXPECT_EQ(tpp_hw_pwm_setup(17, 40000, 1000),
+            TPP_LINK_OK);  // the crystal's clock now, which the sketch started
   EXPECT_EQ(fake::shows(17), kPwm + 512);
   EXPECT_EQ(tpp_hw_pwm_setup(17, 500, 1000), TPP_LINK_OK);
   ASSERT_TRUE(ledcAttach(34, 333, 8) == false);

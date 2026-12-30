@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/base_table.hpp
- * The handler table of LinkBase: find, claim, retire, reserve, and the table of results awaited (api.md section 5.1). A second serve of an id that has a handler is refused
- * (InvalidArgument) and keeps the first; a topic's subscriber is replaced by a later one of the same topic (generator.md 12.12.29).
+ * The handler table of LinkBase: find, claim, retire, reserve, and the table of results
+ * awaited (api.md section 5.1). A second serve of an id that has a handler is refused
+ * (InvalidArgument) and keeps the first; a topic's subscriber is replaced by a later one
+ * of the same topic (generator.md 12.12.29).
  * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_TABLE_HPP_
 #define TPP_LINK_CPP_BASE_TABLE_HPP_
@@ -21,7 +23,10 @@ inline Entry* LinkBase::find(std::uint32_t id) {
   return nullptr;
 }
 
-/** True when an entry of kind old may become kind next: a reserved one is taken by a handler, a topic by another subscriber, any by retire; nothing else is replaced. @param old the kind of the entry now @param next the kind it would take @return true when an entry of kind old may become kind next */
+/** True when an entry of kind old may become kind next: a reserved one is taken by a
+ * handler, a topic by another subscriber, any by retire; nothing else is replaced.
+ * @param old the kind of the entry now @param next the kind it would take @return true
+ * when an entry of kind old may become kind next */
 inline bool may_become(Kind old, Kind next) {
   if (old == Kind::Reserved) {
     return next != Kind::Reserved;
@@ -65,15 +70,18 @@ inline Status LinkBase::retire(std::uint32_t id) {
   return s.value() == Status::UnknownId ? Status(Status::Ok) : s;
 }
 
-/** The definition of LinkBase::reserve (documented in base.hpp): every id is checked and the room counted before anything is written. */
-inline Status LinkBase::reserve(std::span<const std::uint32_t> ids, std::span<const std::uint32_t> retired) {
+/** The definition of LinkBase::reserve (documented in base.hpp): every id is checked and
+ * the room counted before anything is written. */
+inline Status LinkBase::reserve(std::span<const std::uint32_t> ids,
+                                std::span<const std::uint32_t> retired) {
   std::uint32_t need = static_cast<std::uint32_t>(ids.size()), room = 0;
   for (const std::uint32_t id : ids) {
     if (id < TPP_LINK_FIRST_ID || id > 16383) {
       return Status::InvalidArgument;
     }
     if (const Entry* e = find(id); e != nullptr) {
-      return e->kind == Kind::Retired ? Status(Status::UnknownId) : Status(Status::InvalidArgument);
+      return e->kind == Kind::Retired ? Status(Status::UnknownId)
+                                      : Status(Status::InvalidArgument);
     }
   }
   for (const std::uint32_t id : retired) {

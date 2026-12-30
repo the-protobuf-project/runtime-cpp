@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/broker/mqtt_proc.hpp The processes and the relay of the tests of the MQTT driver against a real broker on 127.0.0.1: the broker program is the one named by TPP_MQTT_BROKER. Not shipped. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/broker/mqtt_proc.hpp The processes and the relay of the tests
+ * of the MQTT driver against a real broker on 127.0.0.1: the broker program is the one
+ * named by TPP_MQTT_BROKER. Not shipped. @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_PROC_HPP_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_PROC_HPP_
 
@@ -27,7 +29,8 @@
 #endif
 namespace mqtt_test {
 
-/// A free port of 127.0.0.1 (bound and closed again), for a listener that is started and restarted by number.
+/// A free port of 127.0.0.1 (bound and closed again), for a listener that is started and
+/// restarted by number.
 inline int FreePort() {
   const int s = socket(AF_INET, SOCK_STREAM, 0);
   sockaddr_in a = {};
@@ -40,12 +43,14 @@ inline int FreePort() {
   return ntohs(a.sin_port);
 }
 
-/// The broker program as a child process; flags are its command line switches. Start waits for its LISTENING line.
+/// The broker program as a child process; flags are its command line switches. Start
+/// waits for its LISTENING line.
 class Broker {
  public:
   /// The path in TPP_MQTT_BROKER, or an empty string when it is not set.
   static std::string Path() {
-    return std::getenv("TPP_MQTT_BROKER") != nullptr ? std::getenv("TPP_MQTT_BROKER") : "";
+    return std::getenv("TPP_MQTT_BROKER") != nullptr ? std::getenv("TPP_MQTT_BROKER")
+                                                     : "";
   }
   /// Starts the broker on port with the flags; true when it listens.
   bool Start(int port, const std::vector<std::string>& flags = {}) {
@@ -57,7 +62,8 @@ class Broker {
     if (pid_ == 0) {
       dup2(p[1], 1);
       close(p[0]);
-      std::vector<std::string> args = {Path(), "-addr", "127.0.0.1:" + std::to_string(port)};
+      std::vector<std::string> args = {Path(), "-addr",
+                                       "127.0.0.1:" + std::to_string(port)};
       args.insert(args.end(), flags.begin(), flags.end());
       std::vector<char*> argv;
       for (auto& a : args) {

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/security/vec_security.cc vec_security.cc: the security part of a vector case (sec_harness.h) over the host provider: fixed ephemeral keys, a key table, a scratch buffer, the counters.
- * It registers itself when it is linked into a test (alwayslink), so the runner needs no knowledge of the provider. @ingroup link_tests */
+/** @file link/tests/security/vec_security.cc vec_security.cc: the security part of a
+ * vector case (sec_harness.h) over the host provider: fixed ephemeral keys, a key table,
+ * a scratch buffer, the counters. It registers itself when it is linked into a test
+ * (alwayslink), so the runner needs no knowledge of the provider. @ingroup link_tests */
 #include <array>
 #include <cstring>
 #include <memory>
@@ -18,9 +20,11 @@ namespace {
 using linkvec::Bytes;
 using linkvec::SecCounters;
 
-constexpr std::uint32_t kScratch = 2048;  // above max_packet - 21 of any case of the vectors
+constexpr std::uint32_t kScratch =
+    2048;  // above max_packet - 21 of any case of the vectors
 
-/// The security of the real core for the vector runner: enables it with the keys of the case and reads its counters.
+/// The security of the real core for the vector runner: enables it with the keys of the
+/// case and reads its counters.
 class Harness : public linkvec::SecHarness {
  public:
   std::string Enable(tpp_link* link, const linkvec::LinkKeys& keys) override {
@@ -46,7 +50,9 @@ class Harness : public linkvec::SecHarness {
   }
 
   std::string SetCounter(tpp_link* link, std::uint32_t counter) override {
-    return tpp_link_sec_test_counter(link, counter) == TPP_LINK_OK ? "" : "the link holds no send key (send_counter is legal only while keyed)";
+    return tpp_link_sec_test_counter(link, counter) == TPP_LINK_OK
+               ? ""
+               : "the link holds no send key (send_counter is legal only while keyed)";
   }
 
   bool Counters(const tpp_link* link, SecCounters* out) override {
@@ -56,7 +62,8 @@ class Harness : public linkvec::SecHarness {
     if (tpp_link_get_security_counters(link, &c) != TPP_LINK_OK) {
       return false;
     }
-    out->plain = c.plain, out->no_keys = c.no_keys, out->replay = c.replay, out->auth = c.auth;
+    out->plain = c.plain, out->no_keys = c.no_keys, out->replay = c.replay,
+    out->auth = c.auth;
     return true;
   }
 

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/arduino/tests/fake_esp32.cpp The rest of the fake Arduino core (fake.cpp): its critical sections, and the calls of esp32.h and board.h over the same pads. @ingroup fw_hw */
+/** @file firmware/hw/arduino/tests/fake_esp32.cpp The rest of the fake Arduino core
+ * (fake.cpp): its critical sections, and the calls of esp32.h and board.h over the same
+ * pads. @ingroup fw_hw */
 #include "Arduino.h"
 #include "board.h"
 #include "fake.hpp"
@@ -35,13 +37,15 @@ tpp_hw_arduino_use tpp_hw_arduino_pin_use(uint32_t pin) {
 void tpp_hw_arduino_level(uint32_t pin, int32_t level) {
   chip.pads[pin].out = level, look();
 }
-/// Freezes the pad, a PWM at the high level at worst; 1, or 0 when the test makes it fail.
+/// Freezes the pad, a PWM at the high level at worst; 1, or 0 when the test makes it
+/// fail.
 int tpp_hw_arduino_hold(uint32_t pin) {
   Pad& p = chip.pads[pin];
   if (chip.hold_fails) {
     return 0;
   }
-  p.held = true;  // a PWM stops where it is in its period: at worst at the high level, whatever its duty is
+  p.held = true;  // a PWM stops where it is in its period: at worst at the high level,
+                  // whatever its duty is
   if (p.use == TPP_HW_ARDUINO_PWM) {
     p.shown.push_back(chip.live[p.channel] != 0 ? 1 : 0);
   }

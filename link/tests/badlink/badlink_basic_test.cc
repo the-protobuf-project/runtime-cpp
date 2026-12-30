@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/badlink/badlink_basic_test.cc The bad link on the send side: identity, drop, corruption, backpressure, errors, bounds. @ingroup link_tests */
+/** @file link/tests/badlink/badlink_basic_test.cc The bad link on the send side:
+ * identity, drop, corruption, backpressure, errors, bounds. @ingroup link_tests */
 #include <cstdint>
 
 #include "link/tests/badlink/bad_support.h"
@@ -28,7 +29,8 @@ TEST(BadLinkSend, AllRatesZeroIsTheIdentity) {
   const tpp_host_bad_counters c = b.Stats();
   EXPECT_EQ(c.in, 1000U);
   EXPECT_EQ(c.out, 1000U);
-  EXPECT_EQ(c.dropped + c.repeated + c.reordered + c.delayed + c.corrupted + c.refused, 0U);
+  EXPECT_EQ(c.dropped + c.repeated + c.reordered + c.delayed + c.corrupted + c.refused,
+            0U);
   EXPECT_EQ(tpp_host_bad_stored(&b.bad), 0U);
   EXPECT_EQ(tpp_host_bad_next_deadline(&b.bad), UINT64_MAX);
 }
@@ -138,7 +140,8 @@ TEST(BadLinkSend, BoundsAndConfiguration) {
   b.Init();
   EXPECT_EQ(b.Send(MakeUnit(0, 33)), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(b.ops.send(b.ops.user, nullptr, 4), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(b.ops.send(b.ops.user, MakeUnit(0, 4).data(), 0), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(b.ops.send(b.ops.user, MakeUnit(0, 4).data(), 0),
+            TPP_LINK_E_INVALID_ARGUMENT);
   tpp_host_bad t = {};
   tpp_host_bad_config c = b.cfg;
   c.rates.drop = 1001;

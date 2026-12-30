@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/packet/parse_test.cc Parse of valid packets in their odd forms; the fragment room is in room_test.cc. @ingroup link_tests */
+/** @file link/tests/packet/parse_test.cc Parse of valid packets in their odd forms; the
+ * fragment room is in room_test.cc. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>
 #include <vector>
@@ -35,7 +36,9 @@ TEST(Parse, DataWithNoBodyAtAll) {
 }
 
 TEST(Parse, FragmentThatIsCompleteInOnePacketIsAccepted) {
-  const Parsed r = Parse(Hex("13 30 00 00 03 23 AA BB AC"));  // total_len 3 and 3 payload bytes after the id: the caller decides
+  const Parsed r =
+      Parse(Hex("13 30 00 00 03 23 AA BB AC"));  // total_len 3 and 3 payload bytes after
+                                                 // the id: the caller decides
   ASSERT_EQ(r.rc, TPP_LINK_OK);
   EXPECT_EQ(r.pkt.offset, 0u);
   EXPECT_EQ(r.pkt.total_len, 3u);
@@ -67,17 +70,21 @@ TEST(Parse, AckIgnoresBytesAfterItsEnd) {
 
 TEST(Parse, HelloOddButValidFormsAreAccepted) {
   const char* const odd[] = {
-      "06 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00",        // flag bits 3-1 set
-      "00 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 FF 03 00",        // capability bits 7-1 set
-      "00 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00 DE AD",  // longer than 18 bytes
+      "06 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00",  // flag bits 3-1 set
+      "00 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 FF 03 00",  // capability bits 7-1 set
+      "00 11 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00 DE AD",  // longer than 18
+                                                                      // bytes
       "00 21 D4 C3 B2 A1 44 33 22 11 F4 00 00 01 04 01 03 00",        // versions 1 to 2
-      "00 FF D4 C3 B2 A1 00 00 00 00 14 00 01 00 01 00 E0 2F",        // 15..15, packet 20, message 1, window 1, names 12256
+      "00 FF D4 C3 B2 A1 00 00 00 00 14 00 01 00 01 00 E0 2F",  // 15..15, packet 20,
+                                                                // message 1, window 1,
+                                                                // names 12256
   };
   for (const char* hex : odd) {
     const Parsed r = Parse(Hex(hex));
     EXPECT_EQ(r.rc, TPP_LINK_OK);
   }
-  EXPECT_EQ(Parse(Hex(odd[0])).pkt.flags, 0);  // bits 3-1 are dropped from the view; E is bit 0
+  EXPECT_EQ(Parse(Hex(odd[0])).pkt.flags,
+            0);  // bits 3-1 are dropped from the view; E is bit 0
   EXPECT_EQ(Parse(Hex(odd[1])).pkt.capabilities, 0xFF);
   EXPECT_EQ(Parse(Hex(odd[4])).pkt.names_count, 12256);
 }
@@ -98,7 +105,8 @@ TEST(Parse, BadArguments) {
   const Bytes ok = Hex("20 00 00");
   EXPECT_EQ(tpp_link_pkt_parse(ok.data(), 3, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_pkt_parse(nullptr, 3, &p), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_pkt_parse(nullptr, 0, &p), TPP_LINK_E_INVALID_ARGUMENT);  // a drop (TRUNCATED), not a crash
+  EXPECT_EQ(tpp_link_pkt_parse(nullptr, 0, &p),
+            TPP_LINK_E_INVALID_ARGUMENT);  // a drop (TRUNCATED), not a crash
   EXPECT_EQ(p.drop, TPP_LINK_C_TRUNCATED);
 }
 

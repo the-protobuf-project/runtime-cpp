@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/hub/route_test.cc Routing of messages, requests and items (generator.md section 12.13.3): the first answer other than UNKNOWN_ID wins, an item goes to the service that holds the call. @ingroup link_tests */
+/** @file link/tests/hub/route_test.cc Routing of messages, requests and items
+ * (generator.md section 12.13.3): the first answer other than UNKNOWN_ID wins, an item
+ * goes to the service that holds the call. @ingroup link_tests */
 #include "link/tests/hub/rig.h"
 #include "tpp/link/core/options.h"
 
@@ -30,9 +32,11 @@ struct Rig {
 TEST(HubRoute, TheFirstAnswerOtherThanUnknownIdWinsAndTheRestAreNotAsked) {
   Rig rig;
   Fake a("a"), b("b"), c("c");
-  a.model.messages = b.model.messages = {32};  // two services claim the id: the first in the list answers
+  a.model.messages = b.model.messages = {
+      32};  // two services claim the id: the first in the list answers
   a.model.requests = b.model.requests = {33};
-  a.model.answer = TPP_LINK_E_NO_HANDLER;  // it owns the id and does not receive it: that answer wins
+  a.model.answer =
+      TPP_LINK_E_NO_HANDLER;  // it owns the id and does not receive it: that answer wins
   b.model.answer = TPP_LINK_OK;
   rig.Fill({&c, &a, &b});
   const tpp_link_message m = Msg(32);
@@ -80,7 +84,8 @@ TEST(HubRoute, AServiceWithNoOperationsAnswersAsOneThatOwnsNothing) {
   }
 }
 
-// Two services with the same call id open in both ends at once: 7 is served by a (callee) and issued by b (caller), 9 the other way round.
+// Two services with the same call id open in both ends at once: 7 is served by a (callee)
+// and issued by b (caller), 9 the other way round.
 TEST(HubRoute, AnItemGoesToTheServiceThatHoldsTheCallOnThatSide) {
   if (!TPP_LINK_STREAMING) {
     GTEST_SKIP() << "built with TPP_LINK_STREAMING=0: the item paths are out";
@@ -95,9 +100,12 @@ TEST(HubRoute, AnItemGoesToTheServiceThatHoldsTheCallOnThatSide) {
   b.model.answer = TPP_LINK_E_BUSY;  // told apart by the answer
   rig.Fill({&a, &b});
   const tpp_link_item seven = Item(7), nine = Item(9);
-  EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &seven), TPP_LINK_OK);       // an ITEM of call 7 reaches the callee: a
-  EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &seven), TPP_LINK_E_BUSY);  // an RITEM of call 7 reaches the caller: b
-  EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &nine), TPP_LINK_E_BUSY);    // the other way for call 9
+  EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &seven),
+            TPP_LINK_OK);  // an ITEM of call 7 reaches the callee: a
+  EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &seven),
+            TPP_LINK_E_BUSY);  // an RITEM of call 7 reaches the caller: b
+  EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &nine),
+            TPP_LINK_E_BUSY);  // the other way for call 9
   EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &nine), TPP_LINK_OK);
   EXPECT_EQ(a.model.got, (std::vector<std::uint32_t>{7, 9}));
   EXPECT_EQ(b.model.got, (std::vector<std::uint32_t>{7, 9}));
@@ -121,7 +129,9 @@ TEST(HubRoute, AnItemOfNoServiceIsNoHandlerAndTheOrderOfAttachDoesNotMatter) {
     const tpp_link_item seven = Item(7), eight = Item(8);
     EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &seven), TPP_LINK_OK);
     EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &seven), TPP_LINK_E_BUSY);
-    EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &eight), TPP_LINK_E_NO_HANDLER);  // not held by any service: not NOT_FOUND, which the core counts as a bad result
+    EXPECT_EQ(rig.cfg.on_item(rig.cfg.user, &eight),
+              TPP_LINK_E_NO_HANDLER);  // not held by any service: not NOT_FOUND, which
+                                       // the core counts as a bad result
     EXPECT_EQ(rig.cfg.on_ritem(rig.cfg.user, &eight), TPP_LINK_E_NO_HANDLER);
   }
 }

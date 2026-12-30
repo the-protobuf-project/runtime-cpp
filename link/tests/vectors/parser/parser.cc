@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/parser.cc parser.cc: blocks (case, macro, end), the lines before the steps (ref, link, ignore) and the expansion of "run". @ingroup link_tests */
+/** @file link/tests/vectors/parser/parser.cc parser.cc: blocks (case, macro, end), the
+ * lines before the steps (ref, link, ignore) and the expansion of "run".
+ * @ingroup link_tests */
 #include "link/tests/vectors/parser/parser.h"
 
 #include "link/tests/vectors/harness/links.h"
@@ -23,12 +25,14 @@ bool Parser::UniqueName(int line, const std::string& name) {
   }
   for (const char c : name) {
     if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) {
-      return Fail(line, "name '" + name + "': only lower case letters, digits and underscore");
+      return Fail(line,
+                  "name '" + name + "': only lower case letters, digits and underscore");
     }
   }
   const auto it = names_.find(name);
   if (it != names_.end()) {
-    return Fail(line, "name '" + name + "' already used at line " + std::to_string(it->second));
+    return Fail(line,
+                "name '" + name + "' already used at line " + std::to_string(it->second));
   }
   names_[name] = line;
   return true;
@@ -73,8 +77,11 @@ bool Parser::Close(int line) {
       case_.function = true;
     }
   }
-  if (case_.function && (case_.steps.size() != 1 || link_seen_ || !case_.ignored.empty())) {
-    return Fail(case_.line, "case " + case_.name + ": a function case has exactly one step and no link or ignore line");
+  if (case_.function &&
+      (case_.steps.size() != 1 || link_seen_ || !case_.ignored.empty())) {
+    return Fail(case_.line,
+                "case " + case_.name +
+                    ": a function case has exactly one step and no link or ignore line");
   }
   case_.end_line = line;
   out_->cases.push_back(case_);
@@ -82,7 +89,8 @@ bool Parser::Close(int line) {
   return true;
 }
 
-// Replaces every "run NAME" of every case by the steps of the macro, which may be defined after the case.
+// Replaces every "run NAME" of every case by the steps of the macro, which may be defined
+// after the case.
 bool Parser::Expand() {
   for (Case& c : out_->cases) {
     std::vector<Step> steps;
@@ -131,8 +139,10 @@ bool Parser::Run(const std::string& text) {
   return Expand();
 }
 
-/// Parses text (the content of the file path) into *out; on the first error returns false and fills *error.
-bool ParseText(const std::string& text, const std::string& path, File* out, ParseError* error) {
+/// Parses text (the content of the file path) into *out; on the first error returns false
+/// and fills *error.
+bool ParseText(const std::string& text, const std::string& path, File* out,
+               ParseError* error) {
   *out = File();
   out->path = path;
   Parser p(path, out, error);

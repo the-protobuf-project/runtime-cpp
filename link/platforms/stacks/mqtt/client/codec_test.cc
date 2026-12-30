@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/mqtt/client/codec_test.cc The codec of the minimal MQTT client: every packet both ways (the client's encoders against the broker side of peer.h and the reverse), the variable byte integer, the framing,
- * the properties, and every cut and every changed byte of every packet (an error or a result, never a read past the end: the buffers are exact). @ingroup link_stacks */
+/** @file link/platforms/stacks/mqtt/client/codec_test.cc The codec of the minimal MQTT
+ * client: every packet both ways (the client's encoders against the broker side of peer.h
+ * and the reverse), the variable byte integer, the framing, the properties, and every cut
+ * and every changed byte of every packet (an error or a result, never a read past the
+ * end: the buffers are exact). @ingroup link_stacks */
 #include <cstdint>
 #include <cstring>
 #include <functional>
@@ -19,7 +22,8 @@ namespace {
 using Bytes = std::vector<uint8_t>;
 using Writer = std::function<int32_t(uint8_t*, uint32_t)>;
 
-// The bytes of a packet from a writer; the buffer is exact, and every shorter capacity must be refused.
+// The bytes of a packet from a writer; the buffer is exact, and every shorter capacity
+// must be refused.
 Bytes Make(const Writer& w) {
   std::vector<uint8_t> big(70000);
   const int32_t n = w(big.data(), static_cast<uint32_t>(big.size()));
@@ -40,9 +44,11 @@ Bytes Str(const char* s) {
 /// Decodes b from a buffer of exactly its size and expects the result want; the event.
 tpp_mqtt_event Dec(const Bytes& b, int32_t want) {
   static Bytes exact;
-  exact = Bytes(b);  // an exact allocation, kept for the pointers of the event: a read past the end is found by the sanitizers
+  exact = Bytes(b);  // an exact allocation, kept for the pointers of the event: a read
+                     // past the end is found by the sanitizers
   tpp_mqtt_event ev;
-  EXPECT_EQ(tpp_mqtt_decode(exact.data(), static_cast<uint32_t>(exact.size()), &ev), want);
+  EXPECT_EQ(tpp_mqtt_decode(exact.data(), static_cast<uint32_t>(exact.size()), &ev),
+            want);
   return ev;
 }
 
@@ -56,9 +62,11 @@ TEST(Varint, BoundariesBothWays) {
     ASSERT_EQ(tpp_mqtt_get_varint(b, static_cast<uint32_t>(len[i]), &back), len[i]);
     EXPECT_EQ(back, v[i]);
     for (int cut = 0; cut < len[i]; cut++) {
-      EXPECT_EQ(tpp_mqtt_get_varint(b, static_cast<uint32_t>(cut), &back), 0);  // cut: need more
+      EXPECT_EQ(tpp_mqtt_get_varint(b, static_cast<uint32_t>(cut), &back),
+                0);  // cut: need more
     }
-    EXPECT_EQ(tpp_mqtt_put_varint(out, static_cast<uint32_t>(len[i] - 1), v[i]), TPP_LINK_E_BUFFER_TOO_SMALL);
+    EXPECT_EQ(tpp_mqtt_put_varint(out, static_cast<uint32_t>(len[i] - 1), v[i]),
+              TPP_LINK_E_BUFFER_TOO_SMALL);
   }
   uint8_t b[8];
   EXPECT_EQ(tpp_mqtt_put_varint(b, 8, 268435456u), TPP_MQTT_E_MALFORMED);
@@ -66,15 +74,18 @@ TEST(Varint, BoundariesBothWays) {
 
 TEST(Varint, TooLongAndNotMinimal) {
   uint32_t v = 0;
-  const uint8_t five[] = {0x80, 0x80, 0x80, 0x80, 0x01}, pad[] = {0x80, 0x00}, pad3[] = {0xFF, 0x80, 0x00};
+  const uint8_t five[] = {0x80, 0x80, 0x80, 0x80, 0x01}, pad[] = {0x80, 0x00},
+                pad3[] = {0xFF, 0x80, 0x00};
   EXPECT_EQ(tpp_mqtt_get_varint(five, 5, &v), TPP_MQTT_E_MALFORMED);
   EXPECT_EQ(tpp_mqtt_get_varint(pad, 2, &v), TPP_MQTT_E_MALFORMED);
   EXPECT_EQ(tpp_mqtt_get_varint(pad3, 3, &v), TPP_MQTT_E_MALFORMED);
 }
 
 TEST(Frame, FindsTheEndAtEveryCut) {
-  const Bytes p =
-      Make([](uint8_t* o, uint32_t c) { return tpp_mqtt_enc_publish(o, c, 7, reinterpret_cast<const uint8_t*>("a/b"), 3, Bytes(300, 9).data(), 300); });
+  const Bytes p = Make([](uint8_t* o, uint32_t c) {
+    return tpp_mqtt_enc_publish(o, c, 7, reinterpret_cast<const uint8_t*>("a/b"), 3,
+                                Bytes(300, 9).data(), 300);
+  });
   for (uint32_t n = 0; n < p.size(); n++) {
     uint32_t total = 0;
     const int32_t r = tpp_mqtt_frame(p.data(), n, &total);
@@ -91,15 +102,19 @@ TEST(Frame, FindsTheEndAtEveryCut) {
 }
 
 TEST(ClientToBroker, ConnectWithAndWithoutCredentials) {
-  tpp_mqtt_params p = {sizeof p, TPP_LINK_ABI_VERSION, "x", "dev-001", nullptr, nullptr, 0, 60, 16};
+  tpp_mqtt_params p = {
+      sizeof p, TPP_LINK_ABI_VERSION, "x", "dev-001", nullptr, nullptr, 0, 60, 16};
   Bytes b = Make([&](uint8_t* o, uint32_t c) { return tpp_mqtt_enc_connect(o, c, &p); });
   tpp_mqtt_peer_connect c;
   ASSERT_EQ(tpp_mqtt_peer_dec_connect(b.data(), static_cast<uint32_t>(b.size()), &c), 0);
-  EXPECT_EQ(std::string(reinterpret_cast<const char*>(c.client_id), c.client_id_len), "dev-001");
+  EXPECT_EQ(std::string(reinterpret_cast<const char*>(c.client_id), c.client_id_len),
+            "dev-001");
   EXPECT_EQ(c.flags, 0x02u);  // Clean Start only: no will, no user, no password
   EXPECT_EQ(c.keep_alive, 60u);
   EXPECT_EQ(c.receive_max, 16u);
-  EXPECT_EQ(c.props_seen, uint64_t{1} << 0x21);  // Receive Maximum and nothing else: no Session Expiry Interval, no Topic Alias Maximum
+  EXPECT_EQ(c.props_seen,
+            uint64_t{1} << 0x21);  // Receive Maximum and nothing else: no Session Expiry
+                                   // Interval, no Topic Alias Maximum
   const uint8_t pw[] = {1, 2, 3};
   p.user = "u";
   p.password = pw;
@@ -120,22 +135,33 @@ TEST(ClientToBroker, ConnectWithAndWithoutCredentials) {
 
 TEST(ClientToBroker, SubscribePublishPubackPingDisconnect) {
   const Bytes f = Str("tpp/link/+/from-device");
-  Bytes b = Make([&](uint8_t* o, uint32_t c) { return tpp_mqtt_enc_subscribe(o, c, 9, f.data(), static_cast<uint32_t>(f.size())); });
+  Bytes b = Make([&](uint8_t* o, uint32_t c) {
+    return tpp_mqtt_enc_subscribe(o, c, 9, f.data(), static_cast<uint32_t>(f.size()));
+  });
   tpp_mqtt_peer_subscribe s;
-  ASSERT_EQ(tpp_mqtt_peer_dec_subscribe(b.data(), static_cast<uint32_t>(b.size()), &s), 0);
+  ASSERT_EQ(tpp_mqtt_peer_dec_subscribe(b.data(), static_cast<uint32_t>(b.size()), &s),
+            0);
   EXPECT_EQ(s.id, 9u);
-  EXPECT_EQ(s.options, 0x25u);  // QoS 1, No Local 1, Retain As Published 0, Retain Handling 2
+  EXPECT_EQ(s.options,
+            0x25u);  // QoS 1, No Local 1, Retain As Published 0, Retain Handling 2
   EXPECT_EQ(s.filter_len, f.size());
   const Bytes t = Str("tpp/link/d/to-device"), pay = {0, 1, 2, 0xFF};
-  b = Make([&](uint8_t* o, uint32_t c) { return tpp_mqtt_enc_publish(o, c, 65535, t.data(), static_cast<uint32_t>(t.size()), pay.data(), 4); });
+  b = Make([&](uint8_t* o, uint32_t c) {
+    return tpp_mqtt_enc_publish(o, c, 65535, t.data(), static_cast<uint32_t>(t.size()),
+                                pay.data(), 4);
+  });
   EXPECT_EQ(b[0], 0x32);  // QoS 1, no DUP, no RETAIN
   tpp_mqtt_event ev = Dec(b, TPP_MQTT_EV_MESSAGE);
   EXPECT_EQ(ev.id, 65535u);
   ASSERT_EQ(ev.payload_len, 4u);
   EXPECT_EQ(std::memcmp(ev.payload, pay.data(), 4), 0);
   EXPECT_EQ(ev.topic_len, t.size());
-  b = Make([&](uint8_t* o, uint32_t c) { return tpp_mqtt_enc_publish(o, c, 1, t.data(), static_cast<uint32_t>(t.size()), nullptr, 0); });
-  EXPECT_EQ(Dec(b, TPP_MQTT_EV_MESSAGE).payload_len, 0u);  // a unit of zero length is a unit
+  b = Make([&](uint8_t* o, uint32_t c) {
+    return tpp_mqtt_enc_publish(o, c, 1, t.data(), static_cast<uint32_t>(t.size()),
+                                nullptr, 0);
+  });
+  EXPECT_EQ(Dec(b, TPP_MQTT_EV_MESSAGE).payload_len,
+            0u);  // a unit of zero length is a unit
   b = Make([](uint8_t* o, uint32_t c) { return tpp_mqtt_enc_puback(o, c, 5, 0); });
   EXPECT_EQ(b.size(), 4u);
   ev = Dec(b, TPP_MQTT_EV_PUBACK);

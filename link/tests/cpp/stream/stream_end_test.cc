@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/stream/stream_end_test.cc A served streaming call that ends without its handler's own answer is told so: Step::Ended, once, with Cancelled, DeadlineExceeded or Unavailable, for each of
- * the three shapes and each cause; after an accepted finish, fail or reply it is not. Two links over the pair of rig.hpp. The caller's side: stream_done_test.cc. @ingroup link_tests */
+/** @file link/tests/cpp/stream/stream_end_test.cc A served streaming call that ends
+ * without its handler's own answer is told so: Step::Ended, once, with Cancelled,
+ * DeadlineExceeded or Unavailable, for each of the three shapes and each cause; after an
+ * accepted finish, fail or reply it is not. Two links over the pair of rig.hpp. The
+ * caller's side: stream_done_test.cc. @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_end_rig.hpp"
 
 namespace tpp_test {
@@ -9,19 +12,27 @@ namespace {
 
 /// The status that Step::Ended must carry for a cause.
 Rpc Wanted(Cause c) {
-  return c == Cause::Cancelled ? Rpc::Cancelled : c == Cause::Deadline ? Rpc::DeadlineExceeded : Rpc::Unavailable;
+  return c == Cause::Cancelled  ? Rpc::Cancelled
+         : c == Cause::Deadline ? Rpc::DeadlineExceeded
+                                : Rpc::Unavailable;
 }
 
-/// True when the right to answer that the handler kept says that the call is over: send, finish, fail and reply return NotFound (NotOpen after a close or down).
+/// True when the right to answer that the handler kept says that the call is over: send,
+/// finish, fail and reply return NotFound (NotOpen after a close or down).
 bool AnswersAreOver(Log& g, bool session_open) {
-  const auto over = [session_open](Status s) { return s == Status::NotFound || (!session_open && s == Status::NotOpen); };
+  const auto over = [session_open](Status s) {
+    return s == Status::NotFound || (!session_open && s == Status::NotOpen);
+  };
   if (g.sr) {
-    return over(g.sr->send(Interval{1})) && over(g.sr->finish()) && over(g.sr->fail(Rpc::Internal));
+    return over(g.sr->send(Interval{1})) && over(g.sr->finish()) &&
+           over(g.sr->fail(Rpc::Internal));
   }
-  return g.rp.has_value() && over(g.rp->ok(Interval{1})) && over(g.rp->fail(Rpc::Internal));
+  return g.rp.has_value() && over(g.rp->ok(Interval{1})) &&
+         over(g.rp->fail(Rpc::Internal));
 }
 
-/// A call of shape ends by cause: the handler is told exactly once, with the status, and its right to answer is over.
+/// A call of shape ends by cause: the handler is told exactly once, with the status, and
+/// its right to answer is over.
 void CheckEnded(int shape, Cause cause) {
   TPP_SKIP_WITHOUT_STREAMING();
   Pair<> p;
@@ -38,7 +49,8 @@ void CheckEnded(int shape, Cause cause) {
   EXPECT_TRUE(g.steps.back() == Step::Ended);
   EXPECT_FALSE(g.active);
   EXPECT_TRUE(AnswersAreOver(g, cause != Cause::Closed && cause != Cause::Down));
-  p.Run(400);  // nothing runs it again: not the deadline, not a later cancel, not the end of a session that is already over
+  p.Run(400);  // nothing runs it again: not the deadline, not a later cancel, not the end
+               // of a session that is already over
   (void)k.call().cancel(p.now);
   p.Settle();
   EXPECT_EQ(g.Count(Step::Ended), 1);
@@ -61,7 +73,8 @@ TPP_ENDED_TESTS(Lost)
 TPP_ENDED_TESTS(Closed)
 TPP_ENDED_TESTS(Down)
 
-/// A call that the handler answered (Finish, or Fail with a status) and then ended by cause: no Step::Ended follows, even when the answer is still in flight.
+/// A call that the handler answered (Finish, or Fail with a status) and then ended by
+/// cause: no Step::Ended follows, even when the answer is still in flight.
 void CheckNotEndedAfterAnswer(int shape, Mode mode, bool answer_in_flight) {
   TPP_SKIP_WITHOUT_STREAMING();
   Pair<> p;
@@ -71,7 +84,8 @@ void CheckNotEndedAfterAnswer(int shape, Mode mode, bool answer_in_flight) {
   ASSERT_TRUE(p.Open());
   ASSERT_TRUE(ServeShape(p, shape, g));
   if (answer_in_flight && shape != 0) {
-    p.pa.budget = 0;  // the callee's units are refused: its answer is accepted and stays queued
+    p.pa.budget =
+        0;  // the callee's units are refused: its answer is accepted and stays queued
   }
   ASSERT_TRUE(BeginShape(p, shape, k, 300));
   p.Settle();

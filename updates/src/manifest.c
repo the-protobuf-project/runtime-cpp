@@ -1,16 +1,20 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/src/manifest.c The manifest body: its reading and writing by the table of manifest.md section 1, and the order of versions (section 4). The checks are in check.c. @ingroup updates_core */
+/** @file updates/src/manifest.c The manifest body: its reading and writing by the table
+ * of manifest.md section 1, and the order of versions (section 4). The checks are in
+ * check.c. @ingroup updates_core */
 #include <string.h>
 
 #include "tpp/updates/manifest.h"
 
-/** The magic at the start of a manifest body, TPPUMNF1: bytes, not text, with no zero byte at the end. */
+/** The magic at the start of a manifest body, TPPUMNF1: bytes, not text, with no zero
+ * byte at the end. */
 static const uint8_t kMagic[8] = {'T', 'P', 'P', 'U', 'M', 'N', 'F', '1'};
 
 /** Reads 32 bits, little-endian. @param p the 4 bytes @return the value */
 static uint32_t get32(const uint8_t *p) {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) |
+           ((uint32_t)p[3] << 24);
 }
 /** Reads 16 bits, little-endian. @param p the 2 bytes @return the value */
 static uint16_t get16(const uint8_t *p) {
@@ -34,7 +38,8 @@ tpp_updates_version tpp_updates_version_read(const uint8_t bytes[8]) {
     return v;
 }
 
-/** Writes a version in its 8-byte form: major, minor, revision (16 bits) and build (32 bits). @param v the version @param out where the 8 bytes go */
+/** Writes a version in its 8-byte form: major, minor, revision (16 bits) and build (32
+ * bits). @param v the version @param out where the 8 bytes go */
 static void version_write(const tpp_updates_version *v, uint8_t *out) {
     out[0] = v->major;
     out[1] = v->minor;
@@ -43,7 +48,8 @@ static void version_write(const tpp_updates_version *v, uint8_t *out) {
     put32(out + 4, v->build);
 }
 
-int32_t tpp_updates_version_compare(const tpp_updates_version *a, const tpp_updates_version *b) {
+int32_t tpp_updates_version_compare(const tpp_updates_version *a,
+                                    const tpp_updates_version *b) {
     if (a->major != b->major) {
         return a->major < b->major ? -1 : 1;
     }
@@ -59,7 +65,8 @@ int32_t tpp_updates_version_compare(const tpp_updates_version *a, const tpp_upda
     return 0;
 }
 
-int32_t tpp_updates_manifest_read(const uint8_t *body, uint32_t len, tpp_updates_manifest *out) {
+int32_t tpp_updates_manifest_read(const uint8_t *body, uint32_t len,
+                                  tpp_updates_manifest *out) {
     if (body == NULL || out == NULL || len != TPP_UPDATES_MANIFEST_BODY_BYTES) {
         return TPP_UPDATES_E_INVALID_ARGUMENT;
     }

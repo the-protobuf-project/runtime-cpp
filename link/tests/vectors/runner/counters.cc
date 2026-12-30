@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/runner/counters.cc counters.cc: the 35 counters of spec.md section 3.6 and section 13, and the four of a build with security, by their names in vectors.md. @ingroup link_tests */
+/** @file link/tests/vectors/runner/counters.cc counters.cc: the 35 counters of spec.md
+ * section 3.6 and section 13, and the four of a build with security, by their names in
+ * vectors.md. @ingroup link_tests */
 #include <iterator>
 
 #include "link/tests/vectors/parser/names.h"
@@ -48,7 +50,8 @@ const CounterRef kCounters[] = {
 };
 #undef LV_COUNTER
 
-// The four counters that a build with security adds (spec.md section 3.6): they are read with tpp_link_get_security_counters.
+// The four counters that a build with security adds (spec.md section 3.6): they are read
+// with tpp_link_get_security_counters.
 const CounterRef kSecurityCounters[] = {
     {"PLAIN", nullptr, &tpp_link_security_counters::plain},
     {"NO_KEYS", nullptr, &tpp_link_security_counters::no_keys},
@@ -58,7 +61,8 @@ const CounterRef kSecurityCounters[] = {
 
 }  // namespace
 
-/// Finds a counter by name, among those of the core and those of a build with security; null if there is none.
+/// Finds a counter by name, among those of the core and those of a build with security;
+/// null if there is none.
 const CounterRef* FindCounter(const std::string& name) {
   for (const CounterRef& c : kCounters) {
     if (name == c.name) {

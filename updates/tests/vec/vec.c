@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/vec/vec.c The reader of the vector files; see vec.h. @ingroup updates_tests */
+/** @file updates/tests/vec/vec.c The reader of the vector files; see vec.h.
+ * @ingroup updates_tests */
 #include "updates/tests/vec/vec.h"
 
 #include <stdio.h>
@@ -29,7 +30,8 @@ int vec_open(vec_file *f, const char *path) {
         return -1;
     }
     fclose(fp);
-    f->text[n] = '\0'; /* NOLINT(clang-analyzer-security.ArrayBound): n is the size that ftell gave, and the block has one byte more */
+    f->text[n] = '\0'; /* NOLINT(clang-analyzer-security.ArrayBound): n is the size that
+                          ftell gave, and the block has one byte more */
     f->len = (size_t)n;
     return 0;
 }
@@ -40,7 +42,8 @@ void vec_close(vec_file *f) {
     memset(f, 0, sizeof *f);
 }
 
-/** Splits the next line that is not blank or a comment into words; 1, 0 at the end, or -1 for too many words. */
+/** Splits the next line that is not blank or a comment into words; 1, 0 at the end, or -1
+ * for too many words. */
 int vec_next(vec_file *f, vec_line *l) {
     while (f->pos < f->len) {
         char *s = f->text + f->pos, *e = s;
@@ -71,7 +74,8 @@ int vec_next(vec_file *f, vec_line *l) {
                 *p++ = '\0';
             }
         }
-        for (l->arrow = 0; l->arrow < l->n && strcmp(l->w[l->arrow], "->") != 0; l->arrow++) {}
+        for (l->arrow = 0; l->arrow < l->n && strcmp(l->w[l->arrow], "->") != 0;
+             l->arrow++) {}
         return 1;
     }
     return 0;

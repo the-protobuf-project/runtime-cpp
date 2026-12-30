@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/claim/src/claim_serve.cpp claim_serve.cpp: the bytes of the claim command and its handler. @ingroup fw_claim */
+/** @file firmware/claim/src/claim_serve.cpp claim_serve.cpp: the bytes of the claim
+ * command and its handler. @ingroup fw_claim */
 #include "tpp/firmware/claim/claim_serve.hpp"
 
 #include <cstring>
@@ -8,9 +9,11 @@
 namespace tpp::fw {
 namespace {
 constexpr std::size_t kMaxText = 24;  ///< The bound of ClaimReply.text.
-static_assert(kClaimMaxMessage == 3 + 2 + 2 + kMaxText, "tag and length, the status, the text");
+static_assert(kClaimMaxMessage == 3 + 2 + 2 + kMaxText,
+              "tag and length, the status, the text");
 
-/// Reads one varint of at most 32 bits at at and moves at behind it; false when it is cut or longer. @param in the bytes @param at where it starts
+/// Reads one varint of at most 32 bits at at and moves at behind it; false when it is cut
+/// or longer. @param in the bytes @param at where it starts
 /// @param v receives the number @return true when it was read
 bool Varint(std::span<const std::byte> in, std::size_t& at, std::uint32_t& v) {
   v = 0;
@@ -47,41 +50,50 @@ ClaimAnswer AnswerClaim(Claim& claim) {
   return {kStatusAlreadyExists, "already claimed"};
 }
 
-link::Status ServeClaim(const link::Connection& conn, Claim& claim, const Runner& runner) {
+link::Status ServeClaim(const link::Connection& conn, Claim& claim,
+                        const Runner& runner) {
   if (!conn.open()) {
     return link::Status::BadState;
   }
-  constexpr link::Method<CommandHead, ClaimAnswer> kMethod{.id = kExecuteCommandId, .channel = kExecuteCommandChannel};
-  return conn->serve(kMethod, [&claim, &runner](const CommandHead& q, link::Reply<ClaimAnswer> reply) -> link::Status {
-    const bool owned = runner.life() != Life::Unclaimed && claim.claimed();  // in Safe too
-    link::Status st;
-    if (q.member == kClaimMember) {
-      st = reply.ok(AnswerClaim(claim));
-    } else {
-      st = reply.fail(owned ? link::Rpc::Unimplemented : link::Rpc::FailedPrecondition);
-    }
-    return st.ok() ? st : link::Status(link::Status::Busy);
-  });
+  constexpr link::Method<CommandHead, ClaimAnswer> kMethod{
+      .id = kExecuteCommandId, .channel = kExecuteCommandChannel};
+  return conn->serve(kMethod,
+                     [&claim, &runner](const CommandHead& q,
+                                       link::Reply<ClaimAnswer> reply) -> link::Status {
+                       const bool owned = runner.life() != Life::Unclaimed &&
+                                          claim.claimed();  // in Safe too
+                       link::Status st;
+                       if (q.member == kClaimMember) {
+                         st = reply.ok(AnswerClaim(claim));
+                       } else {
+                         st = reply.fail(owned ? link::Rpc::Unimplemented
+                                               : link::Rpc::FailedPrecondition);
+                       }
+                       return st.ok() ? st : link::Status(link::Status::Busy);
+                     });
 }
 
 }  // namespace tpp::fw
 
 namespace tpp::link {
 
-Result<tpp::fw::CommandHead> CodecFor<tpp::fw::CommandHead>::decode(std::span<const std::byte> in) {
+Result<tpp::fw::CommandHead> CodecFor<tpp::fw::CommandHead>::decode(
+    std::span<const std::byte> in) {
   if (in.empty()) {
     return tpp::fw::CommandHead{};
   }
   std::size_t at = 0;
   std::uint32_t tag = 0;
   std::uint32_t len = 0;
-  if (!tpp::fw::Varint(in, at, tag) || (tag & 7u) != 2u || tag < 8u || !tpp::fw::Varint(in, at, len) || in.size() - at != len) {
+  if (!tpp::fw::Varint(in, at, tag) || (tag & 7u) != 2u || tag < 8u ||
+      !tpp::fw::Varint(in, at, len) || in.size() - at != len) {
     return Status::InvalidArgument;
   }
   return tpp::fw::CommandHead{tag >> 3};
 }
 
-Result<std::size_t> CodecFor<tpp::fw::ClaimAnswer>::encode(const tpp::fw::ClaimAnswer& v, std::span<std::byte> out) {
+Result<std::size_t> CodecFor<tpp::fw::ClaimAnswer>::encode(const tpp::fw::ClaimAnswer& v,
+                                                           std::span<std::byte> out) {
   const std::size_t text = std::strlen(v.text);
   const std::size_t inner = (v.status != 0 ? 2u : 0u) + (text != 0 ? 2u + text : 0u);
   if (text > tpp::fw::kMaxText || v.status > 16u) {

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/pins/tests/pin_desk_test.cpp pin_desk_test.cpp: the pins of the pin commands: the four rules, setup, write with and without a hold, read, watch, and going back to the safe level. @ingroup fw_pins */
+/** @file firmware/pins/tests/pin_desk_test.cpp pin_desk_test.cpp: the pins of the pin
+ * commands: the four rules, setup, write with and without a hold, read, watch, and going
+ * back to the safe level. @ingroup fw_pins */
 #include "gtest/gtest.h"
 #include "tpp/firmware/pins/pin_desk.hpp"
 #include "tpp/hw_sim.hpp"
@@ -12,8 +14,12 @@ namespace code = tpp::fw::code;
 namespace sim = tpp::fw::sim;
 
 namespace {
-constexpr tpp::fw::BoardPins kBoard{.exist = (std::uint64_t{1} << 40) - 1, .refused = std::uint64_t{1} << 19};  ///< Pins 0 to 39; the board needs 19.
-constexpr tpp::fw::Wire kWires[] = {{"led", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};        ///< Pin 2 has a part.
+/// Pins 0 to 39; the board needs 19.
+constexpr tpp::fw::BoardPins kBoard{.exist = (std::uint64_t{1} << 40) - 1,
+                                    .refused = std::uint64_t{1} << 19};
+/// Pin 2 has a part.
+constexpr tpp::fw::Wire kWires[] = {
+    {"led", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};
 /// A desk on a new chip with the rules above.
 PinDesk Desk(bool open = true) {
   sim::reset();
@@ -53,7 +59,8 @@ TEST(PinDesk, ARefusedPinIsNeverTouched) {
     EXPECT_EQ(d.setup(pin, TPP_HW_PIN_OUTPUT, 0).code, code::kPermissionDenied);
     EXPECT_EQ(d.write(pin, 1, PinDesk::kUntilNextWrite, 0).code, code::kPermissionDenied);
     EXPECT_EQ(d.read(pin, level).code, code::kPermissionDenied);
-    EXPECT_EQ(d.watch(pin, true, 0, &Posted::Post, nullptr).code, code::kPermissionDenied);
+    EXPECT_EQ(d.watch(pin, true, 0, &Posted::Post, nullptr).code,
+              code::kPermissionDenied);
   }
   EXPECT_EQ(d.setup(64, TPP_HW_PIN_OUTPUT, 0).code, code::kOutOfRange);
   EXPECT_EQ(sim::action_count(), 0u);
@@ -63,7 +70,8 @@ TEST(PinDesk, ARefusedPinIsNeverTouched) {
 
 TEST(PinDesk, AnOutputHoldsAndGoesBackToItsSafeLevel) {
   PinDesk d = Desk();
-  EXPECT_EQ(d.write(4, 1, PinDesk::kUntilNextWrite, 0).code, code::kFailedPrecondition);  // not set up
+  EXPECT_EQ(d.write(4, 1, PinDesk::kUntilNextWrite, 0).code,
+            code::kFailedPrecondition);  // not set up
   ASSERT_TRUE(d.setup(4, TPP_HW_PIN_OUTPUT, 1).ok());
   EXPECT_EQ(sim::level(4), 1);  // the safe level, from the first moment
   EXPECT_EQ(sim::action_count(), 1u);
@@ -103,7 +111,8 @@ TEST(PinDesk, AWatchReportsEachChangeUntilItIsStoppedOrThePinIsSetUpAgain) {
   ASSERT_TRUE(d.setup(5, TPP_HW_PIN_OUTPUT, 0).ok());
   EXPECT_FALSE(d.watched(5));
   EXPECT_FALSE(sim::watching(5));
-  EXPECT_EQ(d.watch(5, true, 0, &Posted::Post, &posted).code, code::kFailedPrecondition);  // an output
+  EXPECT_EQ(d.watch(5, true, 0, &Posted::Post, &posted).code,
+            code::kFailedPrecondition);  // an output
   ASSERT_TRUE(d.setup(5, TPP_HW_PIN_INPUT, 0).ok());
   EXPECT_EQ(d.write(5, 1, 0, 0).code, code::kFailedPrecondition);  // an input
 }
@@ -116,9 +125,10 @@ TEST(PinDesk, HasRoomForAFixedNumberOfPins) {
     ASSERT_TRUE(d.setup(pin, TPP_HW_PIN_INPUT, 0).ok());
   }
   EXPECT_EQ(d.setup(50, TPP_HW_PIN_INPUT, 0).code, code::kResourceExhausted);
-  EXPECT_TRUE(d.setup(3, TPP_HW_PIN_OUTPUT, 0).ok());                                 // one that has a place already
-  EXPECT_EQ(d.setup(4, TPP_HW_PIN_OUTPUT_OPEN_DRAIN, 0).code, code::kUnimplemented);  // the simulated chip has none
-  EXPECT_TRUE(d.setup(50, TPP_HW_PIN_INPUT, 0).ok());                                 // and its place is free again
+  EXPECT_TRUE(d.setup(3, TPP_HW_PIN_OUTPUT, 0).ok());  // one that has a place already
+  EXPECT_EQ(d.setup(4, TPP_HW_PIN_OUTPUT_OPEN_DRAIN, 0).code,
+            code::kUnimplemented);                     // the simulated chip has none
+  EXPECT_TRUE(d.setup(50, TPP_HW_PIN_INPUT, 0).ok());  // and its place is free again
 }
 
 }  // namespace

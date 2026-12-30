@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/setup/peer_hello.h The HELLO that the peer of the channel and setup rig (rig.h) sends, built from the settings of a rig. @ingroup link_tests */
+/** @file link/tests/setup/peer_hello.h The HELLO that the peer of the channel and setup
+ * rig (rig.h) sends, built from the settings of a rig. @ingroup link_tests */
 #ifndef TPP_TESTS_SETUP_PEER_HELLO_H_
 #define TPP_TESTS_SETUP_PEER_HELLO_H_
 
@@ -10,7 +11,8 @@
 
 namespace tpp_test {
 
-/// The HELLO of the peer with the max_message, frag_window, capabilities and names_count of rc; echo makes it the second HELLO (it echoes the nonce of this side).
+/// The HELLO of the peer with the max_message, frag_window, capabilities and names_count
+/// of rc; echo makes it the second HELLO (it echoes the nonce of this side).
 inline Bytes PeerHello(const RigConfig& rc, bool echo) {
   Bytes b = Hex(echo ? "0111D4C3B2A144332211" : "0011D4C3B2A144332211");
   b[0] = echo ? 0x01 : 0x00;

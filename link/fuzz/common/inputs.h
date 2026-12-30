@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/common/inputs.h
- * Input generation of the standalone driver: a seeded generator, random inputs of length 0..300, mutations of the examples of
- * spec.md section 16, and the seed corpus of each target (as bytes, and as files).
+ * Input generation of the standalone driver: a seeded generator, random inputs of length
+ * 0..300, mutations of the examples of spec.md section 16, and the seed corpus of each
+ * target (as bytes, and as files).
  * @ingroup link_fuzz */
 #ifndef TPP_FUZZ_INPUTS_H_
 #define TPP_FUZZ_INPUTS_H_
@@ -41,20 +42,24 @@ class Rng {
   std::uint64_t s_;
 };
 
-/** The three targets of this directory: the packet decoder, the stream frame decoder and the message reassembly. */
+/** The three targets of this directory: the packet decoder, the stream frame decoder and
+ * the message reassembly. */
 enum class Target {
   kPacket,
   kStream,
   kReassembly
 };
 
-/** The seed corpus of a target as (file name, bytes): the examples, as the target reads them (the stream target gets its 2-byte header). */
+/** The seed corpus of a target as (file name, bytes): the examples, as the target reads
+ * them (the stream target gets its 2-byte header). */
 std::vector<std::pair<std::string, Bytes>> SeedCorpus(Target target);
 
-/** An input of 0..300 bytes: uniform, from a small alphabet, mostly zero, or a plausible control byte and random bytes. */
+/** An input of 0..300 bytes: uniform, from a small alphabet, mostly zero, or a plausible
+ * control byte and random bytes. */
 Bytes RandomInput(Rng& rng, Target target);
 
-/** One to four random edits (flip, set, insert, delete, truncate, duplicate, swap, splice) of a corpus entry; at most 512 bytes. */
+/** One to four random edits (flip, set, insert, delete, truncate, duplicate, swap,
+ * splice) of a corpus entry; at most 512 bytes. */
 Bytes Mutate(Rng& rng, const std::vector<Bytes>& corpus);
 
 }  // namespace tpp_fuzz

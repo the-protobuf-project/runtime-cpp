@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/udp/udp_test.cc UDP on 127.0.0.1 with ephemeral ports: units whole, both ways, limits, a foreign sender. @ingroup link_udp */
+/** @file link/drivers/udp/udp_test.cc UDP on 127.0.0.1 with ephemeral ports: units whole,
+ * both ways, limits, a foreign sender. @ingroup link_udp */
 #include <unistd.h>
 
 #include <cstdint>
@@ -42,7 +43,8 @@ std::int32_t Send(const tpp_link_transport_ops& o, const Bytes& u) {
 // Receive until a unit arrives (at most about two seconds); len 0 when none came.
 std::int32_t Wait(const tpp_link_transport_ops& o, Guarded& g, std::uint32_t& len) {
   for (int i = 0; i < 2000; i++) {
-    std::int32_t rc = o.receive(o.user, g.data(), static_cast<std::uint32_t>(g.size()), &len);
+    std::int32_t rc =
+        o.receive(o.user, g.data(), static_cast<std::uint32_t>(g.size()), &len);
     if (rc != TPP_LINK_OK || len != 0) {
       return rc;
     }
@@ -76,7 +78,8 @@ TEST(Udp, UnitsKeepTheirBordersBothWays) {
   for (std::uint32_t i = 0; i < 5; i++) {
     ASSERT_EQ(Send(d.oa, MakeUnit(i, lens[i])), TPP_LINK_OK);
   }
-  for (std::uint32_t i = 0; i < 5; i++) {  // loopback keeps the order in practice; borders must hold either way
+  for (std::uint32_t i = 0; i < 5;
+       i++) {  // loopback keeps the order in practice; borders must hold either way
     std::uint32_t len = 0;
     ASSERT_EQ(Wait(d.ob, g, len), TPP_LINK_OK);
     ASSERT_EQ(len, lens[i]);

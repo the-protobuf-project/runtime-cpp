@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/reassembly/reassembly_link.cc The link under test and its scripted peer (see reassembly_link.h): construction, the guards and the callbacks (what goes in is in reassembly_input.cc; Send, SendWire and Advance are in reassembly_drain.cc). @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_link.cc The link under test and its scripted
+ * peer (see reassembly_link.h): construction, the guards and the callbacks (what goes in
+ * is in reassembly_input.cc; Send, SendWire and Advance are in reassembly_drain.cc).
+ * @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_link.h"
 
 #include <algorithm>
@@ -14,7 +17,8 @@ using u32 = std::uint32_t;
 constexpr std::size_t kGuard = 16;
 constexpr std::uint8_t kGuardByte = 0xA5;
 
-/** The results that the handlers return, picked by the input: mostly OK, then every refusal, then two that are not allowed. */
+/** The results that the handlers return, picked by the input: mostly OK, then every
+ * refusal, then two that are not allowed. */
 constexpr std::int32_t kResults[16] = {0,
                                        0,
                                        0,
@@ -36,17 +40,19 @@ constexpr std::int32_t kResults[16] = {0,
 
 /// Builds the link of p in guarded memory, with the callbacks of the harness.
 Harness::Harness(const Params& p) : params(p), now(p.start) {
-  static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
+  static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U,
+                                            0x14BBBE7FU};
   static const std::uint8_t kCodecs[1] = {TPP_LINK_CODEC_PROTOBUF};
   std::memset(link_seq, 0xFF, sizeof link_seq);
   const bool crc = p.binding == Binding::kCrc, stream = p.binding == Binding::kStream;
   const u32 base = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED;
   cfg_.struct_size = sizeof cfg_;
   cfg_.abi_version = TPP_LINK_ABI_VERSION;
-  cfg_.transport_flags = p.binding == Binding::kPlainReliable ? (base | TPP_LINK_T_RELIABLE)
-                         : p.binding == Binding::kPlainLossy  ? base
-                         : crc                                ? (TPP_LINK_T_BOUNDARIES | TPP_LINK_T_ORDERED)
-                                                              : TPP_LINK_T_ORDERED;
+  cfg_.transport_flags = p.binding == Binding::kPlainReliable
+                             ? (base | TPP_LINK_T_RELIABLE)
+                         : p.binding == Binding::kPlainLossy ? base
+                         : crc ? (TPP_LINK_T_BOUNDARIES | TPP_LINK_T_ORDERED)
+                               : TPP_LINK_T_ORDERED;
   cfg_.codecs = kCodecs;
   cfg_.codecs_len = 1;
   cfg_.max_packet = 244;
@@ -78,7 +84,8 @@ Harness::Harness(const Params& p) : params(p), now(p.start) {
     std::memset(bytes + kGuard, 0xCD, size_);
   }
   out_.assign(cap_ + kGuard, kGuardByte);
-  TPP_FUZZ_CHECK(tpp_link_init(bytes + kGuard, size_, &cfg_, &link_) == TPP_LINK_OK && link_ != nullptr);
+  TPP_FUZZ_CHECK(tpp_link_init(bytes + kGuard, size_, &cfg_, &link_) == TPP_LINK_OK &&
+                 link_ != nullptr);
   std::memset(counters_, 0, sizeof counters_);
 }
 
@@ -91,22 +98,29 @@ void Harness::Up() {
 void Harness::CheckGuards() const {
   const auto* bytes = reinterpret_cast<const std::uint8_t*>(mem_.data());
   for (std::size_t i = 0; i < kGuard; ++i) {
-    TPP_FUZZ_CHECK(bytes[i] == kGuardByte && bytes[kGuard + size_ + i] == kGuardByte);  // the state block's guards, before and after
-    TPP_FUZZ_CHECK(out_[cap_ + i] == kGuardByte);                                       // and the guard behind the poll_send buffer
+    TPP_FUZZ_CHECK(bytes[i] == kGuardByte &&
+                   bytes[kGuard + size_ + i] ==
+                       kGuardByte);  // the state block's guards, before and after
+    TPP_FUZZ_CHECK(out_[cap_ + i] ==
+                   kGuardByte);  // and the guard behind the poll_send buffer
   }
 }
 
-/** Calls that are not allowed inside a callback (api.md section 4, rule 5) say BAD_STATE and change nothing. */
+/** Calls that are not allowed inside a callback (api.md section 4, rule 5) say BAD_STATE
+ * and change nothing. */
 void Harness::Reenter() {
   std::uint32_t n = 7;
   std::uint8_t b[1] = {0};
   TPP_FUZZ_CHECK(tpp_link_receive(link_, b, 1, now) == TPP_LINK_E_BAD_STATE);
   TPP_FUZZ_CHECK(tpp_link_tick(link_, now) == TPP_LINK_E_BAD_STATE);
-  TPP_FUZZ_CHECK(tpp_link_poll_send(link_, out_.data(), cap_, &n, now) == TPP_LINK_E_BAD_STATE);
+  TPP_FUZZ_CHECK(tpp_link_poll_send(link_, out_.data(), cap_, &n, now) ==
+                 TPP_LINK_E_BAD_STATE);
 }
 
-/// Every delivery: reads every byte, tells the model and answers a result picked by the input.
-std::int32_t Harness::Handle(unsigned channel, u32 id, unsigned ack, const std::uint8_t* payload, u32 len) {
+/// Every delivery: reads every byte, tells the model and answers a result picked by the
+/// input.
+std::int32_t Harness::Handle(unsigned channel, u32 id, unsigned ack,
+                             const std::uint8_t* payload, u32 len) {
   const std::int32_t result = kResults[(params.handler + calls_++ * 5u) & 15u];
   volatile std::uint8_t sink = 0;
   for (u32 i = 0; payload != nullptr && i < len; ++i) {
@@ -119,18 +133,21 @@ std::int32_t Harness::Handle(unsigned channel, u32 id, unsigned ack, const std::
 
 /// The message callback of the link.
 std::int32_t Harness::OnMessage(void* user, const tpp_link_message* m) {
-  return static_cast<Harness*>(user)->Handle(m->channel, m->id, m->acknowledged != 0 ? 1u : 0u, m->payload, m->payload_len);
+  return static_cast<Harness*>(user)->Handle(
+      m->channel, m->id, m->acknowledged != 0 ? 1u : 0u, m->payload, m->payload_len);
 }
 
 /// The request callback of the link.
 std::int32_t Harness::OnRequest(void* user, const tpp_link_request* r) {
-  return static_cast<Harness*>(user)->Handle(r->channel, r->id, 1u, r->payload, r->payload_len);
+  return static_cast<Harness*>(user)->Handle(r->channel, r->id, 1u, r->payload,
+                                             r->payload_len);
 }
 
 /// The event callback of the link: a new session starts the model and the seqs again.
 void Harness::OnEvent(void* user, const tpp_link_event* e) {
   auto* h = static_cast<Harness*>(user);
-  if (e->code == TPP_LINK_EV_OPEN || e->code == TPP_LINK_EV_LOST) {  // a new session: the seqs of both sides start again
+  if (e->code == TPP_LINK_EV_OPEN ||
+      e->code == TPP_LINK_EV_LOST) {  // a new session: the seqs of both sides start again
     h->model.NewSession();
     std::memset(h->link_seq, 0xFF, sizeof h->link_seq);
     Model::Bump(e->code == TPP_LINK_EV_LOST ? 6 : 5);

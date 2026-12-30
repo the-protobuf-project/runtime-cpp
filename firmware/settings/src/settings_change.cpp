@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/src/settings_change.cpp settings_change.cpp: a change of a setting, in this order: the checks, the application's word, the allowance of flash writes, the store, and what is told of it (settings_told.cpp). Nothing
- * is changed when one of them says no. @ingroup fw_settings */
+/** @file firmware/settings/src/settings_change.cpp settings_change.cpp: a change of a
+ * setting, in this order: the checks, the application's word, the allowance of flash
+ * writes, the store, and what is told of it (settings_told.cpp). Nothing is changed when
+ * one of them says no. @ingroup fw_settings */
 #include <cstring>
 
 #include "settings_answers.hpp"
@@ -10,9 +12,12 @@
 
 namespace tpp::fw {
 namespace {
-constexpr SettingRow kHoldRow{kSettingClaimHold, SettingKind::Unsigned, false, kClaimHoldMinMs, kClaimHoldMaxMs, kClaimHoldMs};  ///< The library's own setting.
+/// The library's own setting.
+constexpr SettingRow kHoldRow{kSettingClaimHold, SettingKind::Unsigned, false,
+                              kClaimHoldMinMs,   kClaimHoldMaxMs,       kClaimHoldMs};
 
-/// What a store that did not keep a value means for the one who asked. @param st what the store said @return Ok, or what went wrong
+/// What a store that did not keep a value means for the one who asked. @param st what the
+/// store said @return Ok, or what went wrong
 Ending OfStore(link::Status st) {
   if (st.ok()) {
     return {};
@@ -25,11 +30,13 @@ Ending OfStore(link::Status st) {
   }
   return kStoreFailed;
 }
-/// True for an answer that the chip gives before it writes: the store is full, or there is none. @param st what the store said @return true for WouldBlock and Unsupported
+/// True for an answer that the chip gives before it writes: the store is full, or there
+/// is none. @param st what the store said @return true for WouldBlock and Unsupported
 bool Untouched(link::Status st) {
   return st == link::Status::WouldBlock || st == link::Status::Unsupported;
 }
-/// Checks a value from outside against a row. @param row the setting @param value the value @return Ok, or what is wrong
+/// Checks a value from outside against a row. @param row the setting @param value the
+/// value @return Ok, or what is wrong
 Ending Check(const SettingRow& row, const SettingValue& value) {
   if (value.kind == SettingKind::None) {
     return {code::kInvalidArgument, "no value"};
@@ -37,7 +44,8 @@ Ending Check(const SettingRow& row, const SettingValue& value) {
   if (value.kind != row.kind) {
     return {code::kInvalidArgument, "wrong type of value"};
   }
-  return wire::InRange(row, value) ? Ending{} : Ending{code::kOutOfRange, "outside its range"};
+  return wire::InRange(row, value) ? Ending{}
+                                   : Ending{code::kOutOfRange, "outside its range"};
 }
 }  // namespace
 
@@ -60,7 +68,8 @@ Ending Settings::write(std::int32_t number, const SettingValue& value) {
   }
   again();
   if (state_ == Record::Failed) {
-    return OfStore(store_.last_error());  // what the store holds is not known: a write would lose the other settings
+    return OfStore(store_.last_error());  // what the store holds is not known: a write
+                                          // would lose the other settings
   }
   if (state_ == Record::Newer) {
     return kNewer;
@@ -130,7 +139,9 @@ Ending Settings::write_hold(const SettingValue& value) {
   if (!budget_.take(1)) {
     return kTooOften;
   }
-  if (const link::Status st = claim_->set_hold_ms(static_cast<std::uint32_t>(value.number)); !st.ok()) {
+  if (const link::Status st =
+          claim_->set_hold_ms(static_cast<std::uint32_t>(value.number));
+      !st.ok()) {
     if (Untouched(st)) {
       budget_.give_back();
     }
@@ -160,13 +171,16 @@ Ending Settings::reset() {
   load(false);
   const Found kept = store_.look(kKeySettings);
   const bool record = kept != Found::Nothing;
-  Claim* const claim = claim_;  // one pointer for the whole reset: null, or the claim throughout
+  Claim* const claim =
+      claim_;  // one pointer for the whole reset: null, or the claim throughout
   const bool hold = claim != nullptr && claim->hold_kept();
   if (kept != Found::Failed && (record || hold) && !budget_.take(1)) {
-    return kTooOften;  // both values for one; a store that does not even answer is tried for nothing
+    return kTooOften;  // both values for one; a store that does not even answer is tried
+                       // for nothing
   }
   const std::int64_t held = claim != nullptr ? number(kSettingClaimHold) : 0;
-  if (const link::Status st = record ? store_.erase(kKeySettings) : link::Status(); !st.ok()) {
+  if (const link::Status st = record ? store_.erase(kKeySettings) : link::Status();
+      !st.ok()) {
     const Found left = store_.look(kKeySettings);
     if (left != Found::Nothing) {
       state_ = Record::Failed;  // the values that were known hold until the store answers
@@ -175,7 +189,9 @@ Ending Settings::reset() {
   }
   Ending e = hold ? OfStore(claim->forget_hold_ms()) : Ending{};
   if (claim != nullptr && !e.ok()) {  // only the hold can fail here
-    const Found left = claim->hold_found(true) == Found::Failed ? Found::Failed : store_.look(kKeyClaimHold);
+    const Found left = claim->hold_found(true) == Found::Failed
+                           ? Found::Failed
+                           : store_.look(kKeyClaimHold);
     if (left == Found::Nothing) {
       e = {};
     } else if (kept == Found::Value) {

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/bytes.cc bytes.cc: hex and number parsing and formatting. Every access is checked against the text or the buffer length. @ingroup link_tests */
+/** @file link/tests/vectors/parser/bytes.cc bytes.cc: hex and number parsing and
+ * formatting. Every access is checked against the text or the buffer length.
+ * @ingroup link_tests */
 #include "link/tests/vectors/parser/bytes.h"
 
 #include <algorithm>
@@ -19,11 +21,13 @@ int HexValue(char c) {
   return -1;
 }
 
-constexpr std::size_t kShortBytes = 48;  // up to this many bytes a mismatch prints both sides whole
+constexpr std::size_t kShortBytes =
+    48;  // up to this many bytes a mismatch prints both sides whole
 
 }  // namespace
 
-/// Parses "-" (no bytes) or an even number of upper-case hex digits; false for any other text.
+/// Parses "-" (no bytes) or an even number of upper-case hex digits; false for any other
+/// text.
 bool ParseBytes(const std::string& text, Bytes* out) {
   out->clear();
   if (text == "-") {
@@ -44,7 +48,8 @@ bool ParseBytes(const std::string& text, Bytes* out) {
   return true;
 }
 
-/// Parses a decimal number of at most 20 digits that fits in 64 bits; false for empty text, a sign or any other character.
+/// Parses a decimal number of at most 20 digits that fits in 64 bits; false for empty
+/// text, a sign or any other character.
 bool ParseDec(const std::string& text, std::uint64_t* out) {
   if (text.empty() || text.size() > 20) {
     return false;
@@ -113,12 +118,14 @@ std::string ToHex(const Bytes& bytes) {
 
 /// The 8 upper-case hex digits of value, most significant first.
 std::string Hex32(std::uint32_t value) {
-  const std::uint8_t b[4] = {static_cast<std::uint8_t>(value >> 24), static_cast<std::uint8_t>(value >> 16), static_cast<std::uint8_t>(value >> 8),
-                             static_cast<std::uint8_t>(value)};
+  const std::uint8_t b[4] = {
+      static_cast<std::uint8_t>(value >> 24), static_cast<std::uint8_t>(value >> 16),
+      static_cast<std::uint8_t>(value >> 8), static_cast<std::uint8_t>(value)};
   return ToHex(b, 4);
 }
 
-/// Expected against actual bytes for a failure message: both in hex when short, else lengths and the first difference.
+/// Expected against actual bytes for a failure message: both in hex when short, else
+/// lengths and the first difference.
 std::string BytesMismatch(const Bytes& expected, const Bytes& actual) {
   if (expected.size() <= kShortBytes && actual.size() <= kShortBytes) {
     return "expected " + ToHex(expected) + ", actual " + ToHex(actual);
@@ -128,7 +135,8 @@ std::string BytesMismatch(const Bytes& expected, const Bytes& actual) {
   while (at < common && expected[at] == actual[at]) {
     ++at;
   }
-  const std::string s = "expected " + std::to_string(expected.size()) + " bytes, actual " + std::to_string(actual.size()) + " bytes";
+  const std::string s = "expected " + std::to_string(expected.size()) +
+                        " bytes, actual " + std::to_string(actual.size()) + " bytes";
   if (at == common && expected.size() == actual.size()) {
     return s + ", no difference";
   }
@@ -137,7 +145,8 @@ std::string BytesMismatch(const Bytes& expected, const Bytes& actual) {
     const std::size_t to = std::min(b.size(), from + 24);
     return from < to ? ToHex(b.data() + from, to - from) : std::string("-");
   };
-  return s + ", first difference at offset " + std::to_string(at) + "; from offset " + std::to_string(from) + ": expected " + slice(expected) + ", actual " +
+  return s + ", first difference at offset " + std::to_string(at) + "; from offset " +
+         std::to_string(from) + ": expected " + slice(expected) + ", actual " +
          slice(actual);
 }
 

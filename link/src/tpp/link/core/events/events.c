@@ -1,26 +1,35 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/events/events.c
- * Events and counters: the only place that calls an application callback, each inside the in-callback guard (the SF_IN_CALLBACK flag), so receive,
- * tick and the like answer BAD_STATE from inside one. The refused counts, the ACK status of a handler's result and the pending-loss mark are in answer.c.
+ * Events and counters: the only place that calls an application callback, each inside the
+ * in-callback guard (the SF_IN_CALLBACK flag), so receive, tick and the like answer
+ * BAD_STATE from inside one. The refused counts, the ACK status of a handler's result and
+ * the pending-loss mark are in answer.c.
  * @ingroup link_events */
 #include "tpp/link/core/events/events.h"
 
 #include "tpp/link/core/mem.h"
 
-/** Sets the in-callback flag; returns what it was, for guard_leave. @param l the link @return the flag before, 0 or TPP_LINK_SF_IN_CALLBACK */
+/** Sets the in-callback flag; returns what it was, for guard_leave. @param l the link
+ * @return the flag before, 0 or TPP_LINK_SF_IN_CALLBACK */
 static uint8_t guard_enter(tpp_link *l) {
     uint8_t prev = (uint8_t)(l->session.flags & TPP_LINK_SF_IN_CALLBACK);
     l->session.flags = (uint8_t)(l->session.flags | TPP_LINK_SF_IN_CALLBACK);
     return prev;
 }
 
-/** Puts the in-callback flag back to what guard_enter returned. @param l the link @param prev what guard_enter returned */
+/** Puts the in-callback flag back to what guard_enter returned. @param l the link
+ * @param prev what guard_enter returned */
 static void guard_leave(tpp_link *l, uint8_t prev) {
-    l->session.flags = (uint8_t)((l->session.flags & (uint8_t)~TPP_LINK_SF_IN_CALLBACK) | prev);
+    l->session.flags =
+        (uint8_t)((l->session.flags & (uint8_t)~TPP_LINK_SF_IN_CALLBACK) | prev);
 }
 
-/** Calls on_event(code, arg, arg2) if the application set one, inside the in-callback guard. File-local in a build without streaming: only a build with streaming raises an event with a second argument, and its one caller, tpp_link_ev_raise, passes 0. Its parameters and its result are those of the declaration in events.h, which a build with streaming has. */
+/** Calls on_event(code, arg, arg2) if the application set one, inside the in-callback
+ * guard. File-local in a build without streaming: only a build with streaming raises an
+ * event with a second argument, and its one caller, tpp_link_ev_raise, passes 0. Its
+ * parameters and its result are those of the declaration in events.h, which a build with
+ * streaming has. */
 #if !TPP_LINK_STREAMING
 static
 #endif
@@ -38,7 +47,8 @@ static
     e.arg = arg;
     if (TPP_LINK_STREAMING) {
         e.arg2 = arg2;
-    } /* 0 from the memset otherwise: only streaming raises an event with a second argument */
+    } /* 0 from the memset otherwise: only streaming raises an event with a second
+         argument */
     prev = guard_enter(l);
     l->kept.on_event(l->kept.user, &e);
     guard_leave(l, prev);
@@ -50,8 +60,10 @@ int32_t tpp_link_ev_raise(tpp_link *l, uint32_t code, int32_t arg) {
 }
 
 #if TPP_LINK_STREAMING
-int32_t tpp_link_ev_item(tpp_link *l, uint32_t callee, const tpp_link_item *it, int32_t *result) {
-    int32_t (*handler)(void *user, const tpp_link_item *it) = callee != 0u ? l->kept.on_item : l->kept.on_ritem;
+int32_t tpp_link_ev_item(tpp_link *l, uint32_t callee, const tpp_link_item *it,
+                         int32_t *result) {
+    int32_t (*handler)(void *user, const tpp_link_item *it) =
+        callee != 0u ? l->kept.on_item : l->kept.on_ritem;
     tpp_link_item copy;
     uint8_t prev;
     if (it == NULL || result == NULL) {
@@ -112,7 +124,8 @@ int32_t tpp_link_ev_request(tpp_link *l, const tpp_link_request *r, int32_t *res
     return TPP_LINK_OK;
 }
 
-int32_t tpp_link_ev_result(tpp_link *l, tpp_link_result_fn on_result, void *user, uint32_t call_id, uint32_t status, const uint8_t *payload,
+int32_t tpp_link_ev_result(tpp_link *l, tpp_link_result_fn on_result, void *user,
+                           uint32_t call_id, uint32_t status, const uint8_t *payload,
                            uint32_t payload_len) {
     tpp_link_result r;
     uint8_t prev;
@@ -125,7 +138,8 @@ int32_t tpp_link_ev_result(tpp_link *l, tpp_link_result_fn on_result, void *user
     r.link = l;
     r.call_id = call_id;
     r.status = status;
-    if (payload != NULL) { /* the response (status 0) or the optional error detail of a REPLY (spec.md section 7.1) */
+    if (payload != NULL) { /* the response (status 0) or the optional error detail of a
+                              REPLY (spec.md section 7.1) */
         r.payload = payload;
         r.payload_len = payload_len;
     }

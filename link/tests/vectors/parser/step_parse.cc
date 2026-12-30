@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/step_parse.cc step_parse.cc: the grammar of vectors.md section 2 as a table: for each verb its positional token, its keys, its arrow. @ingroup link_tests */
+/** @file link/tests/vectors/parser/step_parse.cc step_parse.cc: the grammar of vectors.md
+ * section 2 as a table: for each verb its positional token, its keys, its arrow.
+ * @ingroup link_tests */
 #include "link/tests/vectors/parser/step_parse.h"
 
 #include "link/tests/vectors/parser/names.h"
@@ -9,7 +11,8 @@
 namespace linkvec {
 namespace {
 
-// Checks the names that Check cannot: RESULT, event, state, deadline, event arg, counters.
+// Checks the names that Check cannot: RESULT, event, state, deadline, event arg,
+// counters.
 bool CheckNames(const Spec& spec, Step const* st, std::string* error) {
   std::int32_t v = 0;
   std::uint32_t u = 0;
@@ -24,7 +27,8 @@ bool CheckNames(const Spec& spec, Step const* st, std::string* error) {
         return false;
       }
       const std::string* arg = st->Find("arg");
-      if (arg != nullptr && (!EventTakesArg(st->pos) || !LookupEventArg(st->pos, *arg, &v))) {
+      if (arg != nullptr &&
+          (!EventTakesArg(st->pos) || !LookupEventArg(st->pos, *arg, &v))) {
         *error = "event " + st->pos + ": bad or unexpected arg '" + *arg + "'";
         return false;
       }
@@ -32,7 +36,8 @@ bool CheckNames(const Spec& spec, Step const* st, std::string* error) {
     }
     case Op::kEphemeral: {
       Bytes key;
-      return (ParseBytes(st->pos, &key) && key.size() == 32) || (*error = "ephemeral: expected 64 hex digits", false);
+      return (ParseBytes(st->pos, &key) && key.size() == 32) ||
+             (*error = "ephemeral: expected 64 hex digits", false);
     }
     case Op::kState:
       if (!LookupState(st->pos, &u)) {
@@ -57,12 +62,15 @@ bool CheckNames(const Spec& spec, Step const* st, std::string* error) {
     default:
       break;
   }
-  const bool handler = spec.op == Op::kOnMessage || spec.op == Op::kOnRequest || spec.op == Op::kOnItem;  // only a handler may answer MALFORMED
-  if (spec.op == Op::kConsume && *st->Find("side") != "caller" && *st->Find("side") != "callee") {
+  const bool handler = spec.op == Op::kOnMessage || spec.op == Op::kOnRequest ||
+                       spec.op == Op::kOnItem;  // only a handler may answer MALFORMED
+  if (spec.op == Op::kConsume && *st->Find("side") != "caller" &&
+      *st->Find("side") != "callee") {
     *error = "consume: side is caller or callee, got '" + *st->Find("side") + "'";
     return false;
   }
-  if (spec.arrow == Ty::kName && !(handler ? LookupHandlerResult(st->result, &v) : LookupResult(st->result, &v))) {
+  if (spec.arrow == Ty::kName &&
+      !(handler ? LookupHandlerResult(st->result, &v) : LookupResult(st->result, &v))) {
     *error = "unknown RESULT '" + st->result + "'";
     return false;
   }
@@ -76,7 +84,8 @@ bool CheckNames(const Spec& spec, Step const* st, std::string* error) {
 }  // namespace
 
 /// Parses the tokens of one step line into *out; false with the reason in *error.
-bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, int line, Step* out, std::string* error) {
+bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, int line,
+               Step* out, std::string* error) {
   *out = Step();
   out->line = line;
   out->text = text;
@@ -91,7 +100,8 @@ bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, 
   }
   const Spec* spec = FindSpec(tokens);
   if (spec == nullptr) {
-    *error = "unknown step '" + tokens[0] + (tokens[0] == "got" && tokens.size() > 1 ? " " + tokens[1] : "") + "'";
+    *error = "unknown step '" + tokens[0] +
+             (tokens[0] == "got" && tokens.size() > 1 ? " " + tokens[1] : "") + "'";
     return false;
   }
   out->op = spec->op;
@@ -112,7 +122,8 @@ bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, 
         *error = "unexpected '" + tok + "' after the result";
         return false;
       }
-      if (eq != std::string::npos && spec->op == Op::kCall && tok.compare(0, eq, "call") == 0) {
+      if (eq != std::string::npos && spec->op == Op::kCall &&
+          tok.compare(0, eq, "call") == 0) {
         out->args.push_back({"call", tok.substr(eq + 1)});
         if (!CheckValue(Ty::kDec32, tok.substr(eq + 1))) {
           *error = "call=N: expected a decimal number";
@@ -151,13 +162,18 @@ bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, 
         *error = (ty == Ty::kNone             ? "unknown key '"
                   : out->Find(key) != nullptr ? "repeated key '"
                                               : "bad value for '") +
-                 key + "'" + (ty == Ty::kNone || out->Find(key) != nullptr ? "" : ", expected " + std::string(TyText(ty)));
+                 key + "'" +
+                 (ty == Ty::kNone || out->Find(key) != nullptr
+                      ? ""
+                      : ", expected " + std::string(TyText(ty)));
         return false;
       }
       out->args.push_back({key, val});
     }
   }
-  if ((spec->pos != Ty::kNone && !pos_seen) || (spec->arrow != Ty::kNone && !(arrow && !out->result.empty())) || (spec->arrow == Ty::kNone && arrow)) {
+  if ((spec->pos != Ty::kNone && !pos_seen) ||
+      (spec->arrow != Ty::kNone && !(arrow && !out->result.empty())) ||
+      (spec->arrow == Ty::kNone && arrow)) {
     *error = "missing or unexpected '->' or positional value in '" + text + "'";
     return false;
   }
@@ -167,11 +183,14 @@ bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, 
       return false;
     }
   }
-  if (spec->arrow != Ty::kName && spec->arrow != Ty::kNone && !CheckValue(spec->arrow, out->result)) {
-    *error = "expected after '->' " + std::string(TyText(spec->arrow)) + ", got '" + out->result + "'";
+  if (spec->arrow != Ty::kName && spec->arrow != Ty::kNone &&
+      !CheckValue(spec->arrow, out->result)) {
+    *error = "expected after '->' " + std::string(TyText(spec->arrow)) + ", got '" +
+             out->result + "'";
     return false;
   }
-  if (spec->op == Op::kOnRequest && out->Find("reply") != nullptr && (out->Find("status") == nullptr || out->Find("payload") == nullptr)) {
+  if (spec->op == Op::kOnRequest && out->Find("reply") != nullptr &&
+      (out->Find("status") == nullptr || out->Find("payload") == nullptr)) {
     *error = "on_request reply: needs status=N and payload=BYTES";
     return false;
   }

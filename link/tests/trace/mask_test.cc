@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/trace/mask_test.cc The groups of the mask (docs/tracing-tests.md T6): mask 0 and no hook give no event, the default has no packet or item event, each group alone gives its codes, the packet events
- * are in step with the counters PACKETS_OUT and PACKETS_IN, and every dropped unit has one PKT_DROP. @ingroup link_tests */
+/** @file link/tests/trace/mask_test.cc The groups of the mask (docs/tracing-tests.md T6):
+ * mask 0 and no hook give no event, the default has no packet or item event, each group
+ * alone gives its codes, the packet events are in step with the counters PACKETS_OUT and
+ * PACKETS_IN, and every dropped unit has one PKT_DROP. @ingroup link_tests */
 #include <string>
 #include <vector>
 
@@ -14,7 +16,8 @@ namespace {
 using Lines = std::vector<std::string>;
 constexpr std::uint32_t kCh = 2, kMethod = 33;
 
-/// A unary call that is served and answered, then a stream call with an item each way and its END: every group has something to say.
+/// A unary call that is served and answered, then a stream call with an item each way and
+/// its END: every group has something to say.
 void Traffic(Pair& p) {
   std::uint32_t id = 0;
   ASSERT_EQ(p.a.Call(kCh, kMethod, 1000, p.now, &id), TPP_LINK_OK);
@@ -52,7 +55,8 @@ TEST(TraceMask, MaskZeroCallsNoHookAndNoHookIsFine) {
   Traffic(p);
   EXPECT_TRUE(p.a.log.ev.empty());
   EXPECT_TRUE(p.b.log.ev.empty());
-  Pair q(TPP_LINK_TRACE_ALL, false);  // no hook at all: the same traffic runs and nothing is seen
+  Pair q(TPP_LINK_TRACE_ALL,
+         false);  // no hook at all: the same traffic runs and nothing is seen
   ASSERT_TRUE(q.Open(true));
   Traffic(q);
   EXPECT_TRUE(q.a.log.ev.empty());
@@ -72,7 +76,8 @@ TEST(TraceMask, TheDefaultHasNoPacketAndNoItemEvent) {
       }
     }
   }
-  EXPECT_EQ(Counted(p.a.log, TPP_LINK_TR_START), 1U);  // the call only: the item and the END have none
+  EXPECT_EQ(Counted(p.a.log, TPP_LINK_TR_START),
+            1U);  // the call only: the item and the END have none
 }
 
 TEST(TraceMask, SessionAloneGivesTheSessionEvents) {
@@ -89,18 +94,26 @@ TEST(TraceMask, CallsAloneGivesTheCallEventsOfMessagesButNotItems) {
   ASSERT_TRUE(p.Open(true));
   EXPECT_TRUE(p.a.log.ev.empty());
   Traffic(p);
-  EXPECT_EQ(p.a.log.Lines(true), (Lines{"START", "FIRST_OUT", "ACKED", "IN", "DONE"}));  // the item and END events are not here
+  EXPECT_EQ(p.a.log.Lines(true),
+            (Lines{"START", "FIRST_OUT", "ACKED", "IN",
+                   "DONE"}));  // the item and END events are not here
 }
 
 TEST(TraceMask, ItemsAloneGivesTheItemEventsOfBothDirections) {
   Pair p(TPP_LINK_TRACE_ITEMS);
   ASSERT_TRUE(p.Open(true));
   Traffic(p);
-  EXPECT_EQ(p.a.log.Lines(), (Lines{"START s0 ch2 k4 c1 q0 st0 sz2 aux0", "FIRST_OUT s0 ch2 k4 c1 q1 st0 sz4 aux0", "ACKED s0 ch2 k4 c1 q1 st0 sz0 aux0",
-                                    "DONE s0 ch2 k4 c1 q0 st0 sz0 aux0", "START s0 ch2 k5 c1 q0 st0 sz0 aux0", "FIRST_OUT s0 ch2 k5 c1 q2 st0 sz2 aux0",
-                                    "ACKED s0 ch2 k5 c1 q2 st0 sz0 aux0", "DONE s0 ch2 k5 c1 q0 st0 sz0 aux0", "IN s0 ch2 k6 c1 q0 st0 sz2 aux0",
-                                    "HANDLER_BEGIN s0 ch2 k6 c1 q0 st0 sz0 aux0", "HANDLER_END s0 ch2 k6 c1 q0 st0 sz0 aux0"}));
-  EXPECT_EQ(p.b.log.Lines(true), (Lines{"IN", "HANDLER_BEGIN", "HANDLER_END", "START", "IN", "FIRST_OUT", "ACKED", "DONE"}));
+  EXPECT_EQ(
+      p.a.log.Lines(),
+      (Lines{
+          "START s0 ch2 k4 c1 q0 st0 sz2 aux0", "FIRST_OUT s0 ch2 k4 c1 q1 st0 sz4 aux0",
+          "ACKED s0 ch2 k4 c1 q1 st0 sz0 aux0", "DONE s0 ch2 k4 c1 q0 st0 sz0 aux0",
+          "START s0 ch2 k5 c1 q0 st0 sz0 aux0", "FIRST_OUT s0 ch2 k5 c1 q2 st0 sz2 aux0",
+          "ACKED s0 ch2 k5 c1 q2 st0 sz0 aux0", "DONE s0 ch2 k5 c1 q0 st0 sz0 aux0",
+          "IN s0 ch2 k6 c1 q0 st0 sz2 aux0", "HANDLER_BEGIN s0 ch2 k6 c1 q0 st0 sz0 aux0",
+          "HANDLER_END s0 ch2 k6 c1 q0 st0 sz0 aux0"}));
+  EXPECT_EQ(p.b.log.Lines(true), (Lines{"IN", "HANDLER_BEGIN", "HANDLER_END", "START",
+                                        "IN", "FIRST_OUT", "ACKED", "DONE"}));
 }
 
 TEST(TraceMask, PacketEventsAreInStepWithTheCountersAndTheWire) {
@@ -112,9 +125,13 @@ TEST(TraceMask, PacketEventsAreInStepWithTheCountersAndTheWire) {
     EXPECT_EQ(Counted(s->log, TPP_LINK_TR_PKT_OUT), c.packets_out) << s->name();
     EXPECT_EQ(Counted(s->log, TPP_LINK_TR_PKT_IN), c.packets_in) << s->name();
   }
-  EXPECT_EQ(Counted(p.a.log, TPP_LINK_TR_PKT_OUT) + Counted(p.b.log, TPP_LINK_TR_PKT_OUT), static_cast<std::uint32_t>(p.sent));
-  EXPECT_EQ(Counted(p.a.log, TPP_LINK_TR_PKT_IN) + Counted(p.b.log, TPP_LINK_TR_PKT_IN), static_cast<std::uint32_t>(p.sent));  // nothing was lost on this wire
-  EXPECT_EQ(Counted(p.a.log, TPP_LINK_TR_PKT_DROP) + Counted(p.b.log, TPP_LINK_TR_PKT_DROP), 0U);
+  EXPECT_EQ(Counted(p.a.log, TPP_LINK_TR_PKT_OUT) + Counted(p.b.log, TPP_LINK_TR_PKT_OUT),
+            static_cast<std::uint32_t>(p.sent));
+  EXPECT_EQ(Counted(p.a.log, TPP_LINK_TR_PKT_IN) + Counted(p.b.log, TPP_LINK_TR_PKT_IN),
+            static_cast<std::uint32_t>(p.sent));  // nothing was lost on this wire
+  EXPECT_EQ(
+      Counted(p.a.log, TPP_LINK_TR_PKT_DROP) + Counted(p.b.log, TPP_LINK_TR_PKT_DROP),
+      0U);
 }
 
 TEST(TraceMask, EveryDroppedUnitHasOnePktDropAndOneCounter) {
@@ -129,9 +146,12 @@ TEST(TraceMask, EveryDroppedUnitHasOnePktDropAndOneCounter) {
   EXPECT_EQ(d.code, static_cast<std::uint32_t>(TPP_LINK_TR_PKT_DROP));
   EXPECT_EQ(d.size, 5U);
   EXPECT_EQ(after.drop_truncated - before.drop_truncated,
-            1U);  // aux is the counter's number in the order of the counters: 11 is DROP_TRUNCATED, the fourth after the handler counter
+            1U);  // aux is the counter's number in the order of the counters: 11 is
+                  // DROP_TRUNCATED, the fourth after the handler counter
   EXPECT_EQ(d.aux, 11U);
-  EXPECT_EQ(after.packets_in - before.packets_in, 1U);  // the counter counts every unit that arrived; a unit that did not parse gives PKT_DROP and no PKT_IN
+  EXPECT_EQ(after.packets_in - before.packets_in,
+            1U);  // the counter counts every unit that arrived; a unit that did not parse
+                  // gives PKT_DROP and no PKT_IN
   EXPECT_EQ(Counted(p.b.log, TPP_LINK_TR_PKT_IN), before.packets_in);
 }
 

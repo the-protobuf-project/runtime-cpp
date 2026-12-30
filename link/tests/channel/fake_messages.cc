@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/fake_messages.cc The fake message layer of the channel tests (see fake_messages.h). It defines every function of messages.h, so the linker never takes
- * messages.o from the library. @ingroup link_tests */
+/** @file link/tests/channel/fake_messages.cc The fake message layer of the channel tests
+ * (see fake_messages.h). It defines every function of messages.h, so the linker never
+ * takes messages.o from the library. @ingroup link_tests */
 #include "link/tests/channel/fake_messages.h"
 
 #include <cstring>
@@ -31,24 +32,34 @@ void ResetApp() {
 
 extern "C" {
 
-/// The RPC status of an ACK status: 0 for 0, RESOURCE_EXHAUSTED for BUSY, INTERNAL otherwise.
+/// The RPC status of an ACK status: 0 for 0, RESOURCE_EXHAUSTED for BUSY, INTERNAL
+/// otherwise.
 int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t* rpc) {
-  *rpc = ack_status == 0 ? 0 : (ack_status == TPP_LINK_AS_BUSY ? TPP_LINK_STATUS_RESOURCE_EXHAUSTED : TPP_LINK_STATUS_INTERNAL);
+  *rpc = ack_status == 0
+             ? 0
+             : (ack_status == TPP_LINK_AS_BUSY ? TPP_LINK_STATUS_RESOURCE_EXHAUSTED
+                                               : TPP_LINK_STATUS_INTERNAL);
   return TPP_LINK_OK;
 }
 
-/// The admission of messages.h, played by the test: the status the test set, or UNKNOWN_ID for a publish or request of an id that is not in the table.
+/// The admission of messages.h, played by the test: the status the test set, or
+/// UNKNOWN_ID for a publish or request of an id that is not in the table.
 // NOLINTNEXTLINE(misc-const-correctness): the signature of messages.h
-int32_t tpp_link_msg_admit(tpp_link* l, const tpp_link_pkt*, tpp_link_msg_head* h, std::uint32_t* status) {
+int32_t tpp_link_msg_admit(tpp_link* l, const tpp_link_pkt*, tpp_link_msg_head* h,
+                           std::uint32_t* status) {
   *status = tpp_test::App().admit_status;
-  if (*status == 0 && (h->kind == TPP_LINK_KIND_PUBLISH || h->kind == TPP_LINK_KIND_REQUEST) && tpp_link_names_check(l, h->id) != TPP_LINK_OK) {
+  if (*status == 0 &&
+      (h->kind == TPP_LINK_KIND_PUBLISH || h->kind == TPP_LINK_KIND_REQUEST) &&
+      tpp_link_names_check(l, h->id) != TPP_LINK_OK) {
     *status = TPP_LINK_AS_UNKNOWN_ID;
   }
   return TPP_LINK_OK;
 }
 
-/// Keeps the message in delivered and answers with the status the test set, or with the application's own answer to a publish.
-int32_t tpp_link_msg_deliver(tpp_link* l, const tpp_link_rx_msg* m, std::uint32_t* status) {
+/// Keeps the message in delivered and answers with the status the test set, or with the
+/// application's own answer to a publish.
+int32_t tpp_link_msg_deliver(tpp_link* l, const tpp_link_rx_msg* m,
+                             std::uint32_t* status) {
   tpp_test::Delivered d;
   d.channel = m->channel;
   d.kind = m->head.kind;
@@ -57,7 +68,8 @@ int32_t tpp_link_msg_deliver(tpp_link* l, const tpp_link_rx_msg* m, std::uint32_
   d.payload.assign(m->payload, m->payload + m->payload_len);
   tpp_test::App().delivered.push_back(d);
   *status = tpp_test::App().deliver_status;
-  if (m->head.kind == TPP_LINK_KIND_PUBLISH && l->kept.on_message != nullptr) {  // the application's own answer
+  if (m->head.kind == TPP_LINK_KIND_PUBLISH &&
+      l->kept.on_message != nullptr) {  // the application's own answer
     tpp_link_message msg = {};
     int32_t result = 0;
     msg.payload = m->payload;
@@ -66,12 +78,18 @@ int32_t tpp_link_msg_deliver(tpp_link* l, const tpp_link_rx_msg* m, std::uint32_
     msg.id = m->head.id;
     msg.acknowledged = m->ackreq;
     (void)tpp_link_ev_message(l, &msg, &result);
-    *status = result == 0 ? *status : (result == TPP_LINK_E_BUSY ? 1 : (result == TPP_LINK_E_NO_HANDLER ? 6 : (result == TPP_LINK_E_UNKNOWN_ID ? 3 : 7)));
+    *status = result == 0 ? *status
+                          : (result == TPP_LINK_E_BUSY
+                                 ? 1
+                                 : (result == TPP_LINK_E_NO_HANDLER
+                                        ? 6
+                                        : (result == TPP_LINK_E_UNKNOWN_ID ? 3 : 7)));
   }
   return TPP_LINK_OK;
 }
 
-/// Checks a publish as the real messages layer does (open, known id, size, codec) and queues it on its channel.
+/// Checks a publish as the real messages layer does (open, known id, size, codec) and
+/// queues it on its channel.
 int32_t tpp_link_msg_publish(tpp_link* l, const tpp_link_publish_args* a) {
   tpp_link_tx_req r = {};
   std::uint32_t slot = 0;
@@ -81,7 +99,9 @@ int32_t tpp_link_msg_publish(tpp_link* l, const tpp_link_publish_args* a) {
   if (tpp_link_names_check(l, a->id) != TPP_LINK_OK) {
     return TPP_LINK_E_UNKNOWN_ID;
   }
-  if (a->payload_len > l->kept.max_message || (l->session.peer_max_message != 0 && a->payload_len > l->session.peer_max_message)) {
+  if (a->payload_len > l->kept.max_message ||
+      (l->session.peer_max_message != 0 &&
+       a->payload_len > l->session.peer_max_message)) {
     return TPP_LINK_E_TOO_LARGE;
   }
   if (tpp_link_codec_check(l, a->payload_len) != TPP_LINK_OK) {
@@ -113,7 +133,8 @@ int32_t tpp_link_msg_fail_all(tpp_link* l) {
     if (s->state == TPP_LINK_TS_FAILED) {
       const tpp_link_tx_slot t = *s;
       std::memset(s, 0, sizeof *s);
-      (void)tpp_link_ev_result(l, t.on_result, t.user, 0, TPP_LINK_STATUS_UNAVAILABLE, nullptr, 0);
+      (void)tpp_link_ev_result(l, t.on_result, t.user, 0, TPP_LINK_STATUS_UNAVAILABLE,
+                               nullptr, 0);
     }
   }
   return TPP_LINK_OK;

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/security/noise_neg_test.cc The Noise object when something is wrong: a wrong key, another prologue, a changed byte, a bad point, an interface that fails. The answers are the ones of spec.md section 10.3:
- * a failed tag, a rejected X25519 value and an all-zero X25519 result are E_AUTH (the SECURE message is answered AUTH); a failing interface is E_CRYPTO and never plain. @ingroup link_tests */
+/** @file link/tests/security/noise_neg_test.cc The Noise object when something is wrong:
+ * a wrong key, another prologue, a changed byte, a bad point, an interface that fails.
+ * The answers are the ones of spec.md section 10.3: a failed tag, a rejected X25519 value
+ * and an all-zero X25519 result are E_AUTH (the SECURE message is answered AUTH); a
+ * failing interface is E_CRYPTO and never plain. @ingroup link_tests */
 #include <array>
 #include <cstring>
 #include <vector>
@@ -38,16 +41,22 @@ struct Pair {
   uint32_t len1 = 0, len2 = 0;
   Pair() : m1(48), m2(48) {}
   int32_t step1() {  // initiator writes message 1
-    int32_t rc = tpp_link_noise_start(&ni, ci.crypto(), pro_i.data(), static_cast<uint32_t>(pro_i.size()));
+    int32_t rc = tpp_link_noise_start(&ni, ci.crypto(), pro_i.data(),
+                                      static_cast<uint32_t>(pro_i.size()));
     rc = rc != 0 ? rc : tpp_link_noise_psk(&ni, ci.crypto(), psk.data());
-    return rc != 0 ? rc : tpp_link_noise_write1(&ni, ci.crypto(), nullptr, 0, m1.data(), 48, &len1);
+    return rc != 0 ? rc
+                   : tpp_link_noise_write1(&ni, ci.crypto(), nullptr, 0, m1.data(), 48,
+                                           &len1);
   }
   int32_t read1(const Bytes& in) {  // responder reads it
     uint32_t n = 0;
     uint8_t p[8];
-    int32_t rc = tpp_link_noise_start(&nr, cr.crypto(), pro_r.data(), static_cast<uint32_t>(pro_r.size()));
+    int32_t rc = tpp_link_noise_start(&nr, cr.crypto(), pro_r.data(),
+                                      static_cast<uint32_t>(pro_r.size()));
     rc = rc != 0 ? rc : tpp_link_noise_psk(&nr, cr.crypto(), psk_r.data());
-    return rc != 0 ? rc : tpp_link_noise_read1(&nr, cr.crypto(), in.data(), static_cast<uint32_t>(in.size()), p, 8, &n);
+    return rc != 0 ? rc
+                   : tpp_link_noise_read1(&nr, cr.crypto(), in.data(),
+                                          static_cast<uint32_t>(in.size()), p, 8, &n);
   }
   int32_t write2() {
     return tpp_link_noise_write2(&nr, cr.crypto(), nullptr, 0, m2.data(), 48, &len2);
@@ -55,7 +64,8 @@ struct Pair {
   int32_t read2(const Bytes& in) {
     uint32_t n = 0;
     uint8_t p[8];
-    return tpp_link_noise_read2(&ni, ci.crypto(), in.data(), static_cast<uint32_t>(in.size()), p, 8, &n);
+    return tpp_link_noise_read2(&ni, ci.crypto(), in.data(),
+                                static_cast<uint32_t>(in.size()), p, 8, &n);
   }
 };
 
@@ -86,7 +96,8 @@ TEST(NoiseNegative, AWrongPreSharedKeyIsAuth) {
 TEST(NoiseNegative, AnotherPrologueIsAuth) {
   Pair p;
   seeded(p);
-  p.pro_r = {1, 2, 4};  // a HELLO field that was altered on the way (spec.md section 10.3)
+  p.pro_r = {1, 2,
+             4};  // a HELLO field that was altered on the way (spec.md section 10.3)
   ASSERT_EQ(p.step1(), 0);
   EXPECT_EQ(p.read1(p.m1), TPP_LINK_NOISE_E_AUTH);
 }
@@ -120,11 +131,13 @@ TEST(NoiseNegative, ShortMessagesAreRejectedBeforeAnyCrypto) {
 
 TEST(NoiseNegative, AnAllZeroPointFromTheInitiatorIsAuthAtTheResponder) {
   Pair p;
-  p.ci.push(key(10), &kZero);  // the initiator's e.public is 32 zero bytes, and its tag is right
+  p.ci.push(key(10),
+            &kZero);  // the initiator's e.public is 32 zero bytes, and its tag is right
   p.cr.push(key(20));
   ASSERT_EQ(p.step1(), 0);
-  ASSERT_EQ(p.read1(p.m1), 0);                   // Noise reads e without a DH
-  EXPECT_EQ(p.write2(), TPP_LINK_NOISE_E_AUTH);  // DH(e, re) is 32 zero bytes: no message 2 is built
+  ASSERT_EQ(p.read1(p.m1), 0);  // Noise reads e without a DH
+  EXPECT_EQ(p.write2(),
+            TPP_LINK_NOISE_E_AUTH);  // DH(e, re) is 32 zero bytes: no message 2 is built
 }
 
 TEST(NoiseNegative, AnAllZeroPointFromTheResponderIsAuthAtTheInitiator) {
@@ -133,7 +146,8 @@ TEST(NoiseNegative, AnAllZeroPointFromTheResponderIsAuthAtTheInitiator) {
   p.cr.push(key(20), &kZero);
   ASSERT_EQ(p.step1(), 0);
   ASSERT_EQ(p.read1(p.m1), 0);
-  ASSERT_EQ(p.write2(), 0);  // the responder's own DH is fine: only the point that it sends is bad
+  ASSERT_EQ(p.write2(),
+            0);  // the responder's own DH is fine: only the point that it sends is bad
   EXPECT_EQ(p.read2(p.m2), TPP_LINK_NOISE_E_AUTH);
 }
 
@@ -158,7 +172,9 @@ TEST(NoiseNegative, NoRandomSourceIsACryptoErrorAndWritesNothing) {
   EXPECT_EQ(p.ci.asked, 1u);
 }
 
-TEST(NoiseNegative, SplitIntoTheFieldsEAndReGivesTheSameKeys) {  // what the link does: the two keys take the place of e and re, no copy
+TEST(NoiseNegative,
+     SplitIntoTheFieldsEAndReGivesTheSameKeys) {  // what the link does: the two keys take
+                                                  // the place of e and re, no copy
   Pair p, q;
   seeded(p);
   seeded(q);
@@ -186,7 +202,8 @@ TEST(NoiseNegative, SplitWipesTheSecretsAndKeepsTheHash) {
   const uint8_t zero[32] = {0};
   EXPECT_EQ(0, std::memcmp(p.nr.ck, zero, 32));
   EXPECT_EQ(0, std::memcmp(p.nr.k, zero, 32));
-  EXPECT_EQ(0, std::memcmp(p.nr.e, zero, 32));  // the private key went after the DH; re is the peer's public value and stays
+  EXPECT_EQ(0, std::memcmp(p.nr.e, zero, 32));  // the private key went after the DH; re
+                                                // is the peer's public value and stays
   EXPECT_NE(0, std::memcmp(p.nr.h, zero, 32));
   EXPECT_NE(0, std::memcmp(k1, k2, 32));
 }

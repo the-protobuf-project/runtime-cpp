@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/udp/udp.c Non-blocking UDP transport to one peer; see udp.h. One source for every stack: the build names the header of the sockets port (TPP_SOCKETS_H, api.md
-   section 7.1: stacks/sockets/posix.h or lwip.h), which gives the tpp_sock_* calls and the TPP_SOCK_* errno names, and this file uses nothing else of the system. @ingroup link_udp */
+/** @file link/drivers/udp/udp.c Non-blocking UDP transport to one peer; see udp.h. One
+   source for every stack: the build names the header of the sockets port (TPP_SOCKETS_H,
+   api.md section 7.1: stacks/sockets/posix.h or lwip.h), which gives the tpp_sock_* calls
+   and the TPP_SOCK_* errno names, and this file uses nothing else of the system.
+   @ingroup link_udp */
 #include TPP_SOCKETS_H
 
 #include <string.h>
@@ -9,10 +12,13 @@
 #include "link/drivers/udp/udp.h"
 #include "link/platforms/os/os.h"
 
-/** Datagrams dropped or skipped inside one receive call before it reports "nothing now". */
+/** Datagrams dropped or skipped inside one receive call before it reports "nothing now".
+ */
 #define SKIP_LIMIT 64
 
-/** Fill an IPv4 address from text and a port; 0 on success. @param a receives the address @param ip the address text @param port the port @return 0 on success, -1 for a bad address text */
+/** Fill an IPv4 address from text and a port; 0 on success. @param a receives the address
+ * @param ip the address text @param port the port @return 0 on success, -1 for a bad
+ * address text */
 static int make_addr(struct sockaddr_in *a, const char *ip, uint16_t port) {
     memset(a, 0, sizeof *a);
     a->sin_family = AF_INET;
@@ -20,7 +26,8 @@ static int make_addr(struct sockaddr_in *a, const char *ip, uint16_t port) {
     return tpp_sock_inet_pton(AF_INET, ip, &a->sin_addr) == 1 ? 0 : -1;
 }
 
-int32_t tpp_host_udp_open(tpp_host_udp *u, const char *bind_ip, uint16_t port, uint32_t mtu) {
+int32_t tpp_host_udp_open(tpp_host_udp *u, const char *bind_ip, uint16_t port,
+                          uint32_t mtu) {
     if (u == NULL || (mtu != 0u && (mtu < 20u || mtu > TPP_HOST_UDP_MTU))) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
@@ -37,7 +44,9 @@ int32_t tpp_host_udp_open(tpp_host_udp *u, const char *bind_ip, uint16_t port, u
         return TPP_LINK_E_BAD_STATE;
     }
     int flags = tpp_sock_fcntl(fd, TPP_SOCK_F_GETFL, 0);
-    if (flags < 0 || tpp_sock_fcntl(fd, TPP_SOCK_F_SETFL, flags | TPP_SOCK_O_NONBLOCK) != 0 || tpp_sock_bind(fd, (struct sockaddr *)&a, sizeof a) != 0) {
+    if (flags < 0 ||
+        tpp_sock_fcntl(fd, TPP_SOCK_F_SETFL, flags | TPP_SOCK_O_NONBLOCK) != 0 ||
+        tpp_sock_bind(fd, (struct sockaddr *)&a, sizeof a) != 0) {
         u->last_errno = tpp_sock_errno();
         tpp_sock_close(fd);
         return TPP_LINK_E_BAD_STATE;
@@ -49,7 +58,9 @@ int32_t tpp_host_udp_open(tpp_host_udp *u, const char *bind_ip, uint16_t port, u
 uint16_t tpp_host_udp_port(const tpp_host_udp *u) {
     struct sockaddr_in a;
     socklen_t n = (socklen_t)sizeof a;
-    if (u == NULL || u->fd < 0 || tpp_sock_getsockname(u->fd, (struct sockaddr *)&a, &n) != 0 || a.sin_family != AF_INET) {
+    if (u == NULL || u->fd < 0 ||
+        tpp_sock_getsockname(u->fd, (struct sockaddr *)&a, &n) != 0 ||
+        a.sin_family != AF_INET) {
         return 0u;
     }
     return tpp_sock_ntohs(a.sin_port);
@@ -57,7 +68,8 @@ uint16_t tpp_host_udp_port(const tpp_host_udp *u) {
 
 int32_t tpp_host_udp_connect(tpp_host_udp *u, const char *peer_ip, uint16_t peer_port) {
     struct sockaddr_in a;
-    if (u == NULL || peer_ip == NULL || peer_port == 0u || make_addr(&a, peer_ip, peer_port) != 0) {
+    if (u == NULL || peer_ip == NULL || peer_port == 0u ||
+        make_addr(&a, peer_ip, peer_port) != 0) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (u->fd < 0) {
@@ -79,7 +91,9 @@ void tpp_host_udp_close(tpp_host_udp *u) {
     }
 }
 
-/** One datagram out: OK, WOULD_BLOCK when the socket buffer is full. A refused or unreachable peer is a lost datagram. @param user the socket's state @param unit the datagram @param len its bytes @return TPP_LINK_OK, WOULD_BLOCK, or an error code */
+/** One datagram out: OK, WOULD_BLOCK when the socket buffer is full. A refused or
+ * unreachable peer is a lost datagram. @param user the socket's state @param unit the
+ * datagram @param len its bytes @return TPP_LINK_OK, WOULD_BLOCK, or an error code */
 static int32_t udp_send(void *user, const uint8_t *unit, uint32_t len) {
     tpp_host_udp *u = (tpp_host_udp *)user;
     if (u == NULL || unit == NULL || len == 0u || len > u->mtu) {
@@ -93,20 +107,27 @@ static int32_t udp_send(void *user, const uint8_t *unit, uint32_t len) {
         return TPP_LINK_OK;
     }
     int e = tpp_sock_errno();
-    if (e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK || e == TPP_SOCK_ENOBUFS || e == TPP_SOCK_ENOMEM || e == TPP_SOCK_EINTR) {
+    if (e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK || e == TPP_SOCK_ENOBUFS ||
+        e == TPP_SOCK_ENOMEM || e == TPP_SOCK_EINTR) {
         return TPP_LINK_E_WOULD_BLOCK;
     }
-    if (e == TPP_SOCK_ECONNREFUSED || e == TPP_SOCK_EHOSTUNREACH || e == TPP_SOCK_ENETUNREACH) {
+    if (e == TPP_SOCK_ECONNREFUSED || e == TPP_SOCK_EHOSTUNREACH ||
+        e == TPP_SOCK_ENETUNREACH) {
         return TPP_LINK_OK;
     }
     u->last_errno = e;
     return TPP_LINK_E_BAD_STATE;
 }
 
-/** One datagram in. Empty and oversize datagrams are dropped and counted; *len = 0 when nothing is waiting. No stack is asked to flag a cut datagram
-   (recv cuts without a word): the datagram is read straight into the caller's buffer (at most one unit of it) and one spare byte, as two entries of one
-   recvmsg, and a result above the room means the datagram was longer than the room: it is dropped, never handed on cut. The spare byte lives in
-   the struct, so the receive path has no array on the stack and copies nothing. @param user the socket's state @param buf receives the datagram @param cap its bytes @param len receives the datagram's bytes, 0 for none @return TPP_LINK_OK, or an error code */
+/** One datagram in. Empty and oversize datagrams are dropped and counted; *len = 0 when
+   nothing is waiting. No stack is asked to flag a cut datagram (recv cuts without a
+   word): the datagram is read straight into the caller's buffer (at most one unit of it)
+   and one spare byte, as two entries of one recvmsg, and a result above the room means
+   the datagram was longer than the room: it is dropped, never handed on cut. The spare
+   byte lives in the struct, so the receive path has no array on the stack and copies
+   nothing. @param user the socket's state @param buf receives the datagram @param cap its
+   bytes @param len receives the datagram's bytes, 0 for none @return TPP_LINK_OK, or an
+   error code */
 static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_udp *u = (tpp_host_udp *)user;
     if (u == NULL || len == NULL || buf == NULL || cap == 0u) {
@@ -129,7 +150,8 @@ static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len
             if (e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK) {
                 return TPP_LINK_OK;
             }
-            if (e == TPP_SOCK_EINTR || e == TPP_SOCK_ECONNREFUSED || e == TPP_SOCK_EHOSTUNREACH || e == TPP_SOCK_ENETUNREACH) {
+            if (e == TPP_SOCK_EINTR || e == TPP_SOCK_ECONNREFUSED ||
+                e == TPP_SOCK_EHOSTUNREACH || e == TPP_SOCK_ENETUNREACH) {
                 continue;
             }
             u->last_errno = e;

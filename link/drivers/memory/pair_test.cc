@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/memory/pair_test.cc The in-memory pair: order, capacity, facts, boundaries and stream mode, bounds. @ingroup link_memory */
+/** @file link/drivers/memory/pair_test.cc The in-memory pair: order, capacity, facts,
+ * boundaries and stream mode, bounds. @ingroup link_memory */
 #include <cstdint>
 #include <vector>
 
@@ -14,12 +15,16 @@ using host_test::Bytes;
 using host_test::Guarded;
 using host_test::MakeUnit;
 
-constexpr std::uint32_t kDatagram = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+constexpr std::uint32_t kDatagram = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                                    TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
 
 // A pair with the given slots per direction, in its own memory.
 struct Fixture {
-  Fixture(std::uint32_t slots, std::uint32_t mtu, std::uint32_t flags, std::uint32_t unit_max = 0)
-      : ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(slots, unit_max != 0 ? unit_max : mtu))), ba(ab.size()) {
+  Fixture(std::uint32_t slots, std::uint32_t mtu, std::uint32_t flags,
+          std::uint32_t unit_max = 0)
+      : ab(static_cast<std::size_t>(
+            TPP_HOST_QUEUE_MEM(slots, unit_max != 0 ? unit_max : mtu))),
+        ba(ab.size()) {
     tpp_host_pair_config c = {};
     c.mtu = mtu;
     c.flags = flags;
@@ -35,7 +40,8 @@ struct Fixture {
   std::int32_t Send(const tpp_link_transport_ops& o, const Bytes& u) const {
     return o.send(o.user, u.data(), static_cast<std::uint32_t>(u.size()));
   }
-  std::int32_t Recv(const tpp_link_transport_ops& o, Guarded& g, std::uint32_t& len) const {
+  std::int32_t Recv(const tpp_link_transport_ops& o, Guarded& g,
+                    std::uint32_t& len) const {
     return o.receive(o.user, g.data(), static_cast<std::uint32_t>(g.size()), &len);
   }
   Bytes ab, ba;
@@ -80,7 +86,8 @@ TEST(Pair, FullQueueSaysWouldBlockAndFreesOnReceive) {
   }
   EXPECT_EQ(tpp_host_pair_queued(&f.pair, 1), 3U);
   EXPECT_EQ(f.Send(f.a, MakeUnit(3, 10)), TPP_LINK_E_WOULD_BLOCK);
-  EXPECT_EQ(f.Send(f.b, MakeUnit(9, 10)), TPP_LINK_OK);  // the other direction has its own room
+  EXPECT_EQ(f.Send(f.b, MakeUnit(9, 10)),
+            TPP_LINK_OK);  // the other direction has its own room
   Guarded g(40);
   std::uint32_t len = 0;
   ASSERT_EQ(f.Recv(f.b, g, len), TPP_LINK_OK);
@@ -115,7 +122,8 @@ TEST(Pair, FactsAreTheOnesGivenAndCanChange) {
   EXPECT_EQ(f.a.mtu, 100U);
   EXPECT_EQ(f.a.flags, kDatagram);
   EXPECT_EQ(f.Send(f.a, MakeUnit(1, 100)), TPP_LINK_OK);
-  EXPECT_EQ(tpp_host_pair_set_facts(&f.pair, 101, kDatagram), TPP_LINK_E_INVALID_ARGUMENT);  // above the slot size
+  EXPECT_EQ(tpp_host_pair_set_facts(&f.pair, 101, kDatagram),
+            TPP_LINK_E_INVALID_ARGUMENT);  // above the slot size
 }
 
 TEST(Pair, ReceiveBufferTooSmallKeepsTheUnit) {

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/pins/tests/pin_desk_analog_test.cpp pin_desk_analog_test.cpp: the analog inputs and the PWM outputs of the pin commands: the board's abilities, the shared channels, the safe level, and the way out of a crash. @ingroup fw_pins */
+/** @file firmware/pins/tests/pin_desk_analog_test.cpp pin_desk_analog_test.cpp: the
+ * analog inputs and the PWM outputs of the pin commands: the board's abilities, the
+ * shared channels, the safe level, and the way out of a crash. @ingroup fw_pins */
 #include "gtest/gtest.h"
 #include "tpp/firmware/parts/dimmer.hpp"
 #include "tpp/firmware/pins/pin_desk.hpp"
@@ -15,10 +17,15 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr std::uint64_t kLow20 = (std::uint64_t{1} << 21) - 2;  ///< Pins 1 to 20.
-constexpr tpp::fw::BoardPins kBoard{
-    .exist = (std::uint64_t{1} << 40) - 1, .refused = std::uint64_t{1} << 19, .adc = kLow20, .pwm = kLow20 | std::uint64_t{1} << 30};
-constexpr tpp::fw::Wire kWires[] = {{"lamp", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};  ///< Pin 2 has a part.
-constexpr std::uint64_t kStay = PinDesk::kUntilNextWrite;                                                  ///< No hold.
+constexpr tpp::fw::BoardPins kBoard{.exist = (std::uint64_t{1} << 40) - 1,
+                                    .refused = std::uint64_t{1} << 19,
+                                    .adc = kLow20,
+                                    .pwm = kLow20 | std::uint64_t{1} << 30};
+/// Pin 2 has a part.
+constexpr tpp::fw::Wire kWires[] = {
+    {"lamp", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};
+/// No hold.
+constexpr std::uint64_t kStay = PinDesk::kUntilNextWrite;
 /// A desk on a new chip with the rules above.
 PinDesk Desk(bool open = true) {
   sim::reset();
@@ -79,7 +86,8 @@ TEST(PinDeskPwm, StartsAtTheSafeLevelTakesARatioAndGoesBack) {
   ASSERT_TRUE(d.setup_pwm(4, 5000, 1).ok());
   EXPECT_EQ(sim::pwm_hz(4), 5000u);
   for (std::size_t i = 0; i < sim::action_count(); ++i) {
-    EXPECT_EQ(sim::action_at(i).level, sim::action_at(i).kind == sim::Kind::Pwm ? 1000 : 1);
+    EXPECT_EQ(sim::action_at(i).level,
+              sim::action_at(i).kind == sim::Kind::Pwm ? 1000 : 1);
   }
   EXPECT_FALSE(d.away_from_safe());
   for (const std::int32_t bad : {-1, 1001, INT32_MAX, INT32_MIN}) {
@@ -135,7 +143,8 @@ TEST(PinDeskPwm, ARefusedNewModeLeavesThePwmSafeAndReachable) {
   PinDesk d = Desk();
   ASSERT_TRUE(d.setup_pwm(4, 1000, 0).ok());
   ASSERT_TRUE(d.write_pwm(4, 800).ok());
-  EXPECT_EQ(d.setup(4, TPP_HW_PIN_OUTPUT_OPEN_DRAIN, 0).code, code::kUnimplemented);  // the simulated chip has none
+  EXPECT_EQ(d.setup(4, TPP_HW_PIN_OUTPUT_OPEN_DRAIN, 0).code,
+            code::kUnimplemented);  // the simulated chip has none
   EXPECT_EQ(sim::pwm_permille(4), 0u);
   EXPECT_TRUE(d.write_pwm(4, 300).ok());
   EXPECT_EQ(sim::pwm_permille(4), 300u);
@@ -156,7 +165,8 @@ TEST(PinDeskPwm, ACrashedPwmPinIsDrivenSafeByTheNextStart) {
   }
   PinDesk d = Desk();
   ASSERT_TRUE(d.setup_pwm(4, 1000, 0).ok());
-  ASSERT_TRUE(d.setup_analog(4).ok());  // no output any more: the next start leaves it alone
+  ASSERT_TRUE(
+      d.setup_analog(4).ok());  // no output any more: the next start leaves it alone
   sim::crash();
   sim::warm_restart();
   tpp::fw::DriveRememberedPins(kWires);

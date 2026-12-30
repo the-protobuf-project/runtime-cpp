@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/starter/cpp/replay_rig.hpp A rig for the tests of the replay of the two starter devices: the device (the C one or the C++ one, behind the same few calls) on one end of a wire in memory, a host on
- * the other end, and a clock that the test moves one millisecond at a time. The host is the C++ layer with the descriptors of the generated service: it calls ConfigureReporting
- * and ReplayReadings, and it can lose the units it sent in its last turn (an acknowledgement that does not arrive), so that a test puts the device in a given state without a sleep. @ingroup link_examples */
+/** @file link/examples/starter/cpp/replay_rig.hpp A rig for the tests of the replay of
+ * the two starter devices: the device (the C one or the C++ one, behind the same few
+ * calls) on one end of a wire in memory, a host on the other end, and a clock that the
+ * test moves one millisecond at a time. The host is the C++ layer with the descriptors of
+ * the generated service: it calls ConfigureReporting and ReplayReadings, and it can lose
+ * the units it sent in its last turn (an acknowledgement that does not arrive), so that a
+ * test puts the device in a given state without a sleep. @ingroup link_examples */
 #ifndef STARTER_CPP_REPLAY_RIG_HPP_
 #define STARTER_CPP_REPLAY_RIG_HPP_
 
@@ -16,7 +20,8 @@
 
 namespace starter_test {
 
-/// The wire, the device under test and the host, with the clock; a turn is the device, then the host, then a millisecond.
+/// The wire, the device under test and the host, with the clock; a turn is the device,
+/// then the host, then a millisecond.
 class Scene {
  public:
   /// A scene for device d (which outlives it).
@@ -30,20 +35,24 @@ class Scene {
   /// Not assignable.
   Scene& operator=(const Scene&) = delete;
 
-  /// Starts both ends and moves the clock in steps of 10 ms until the session is open and the device has taken 6 readings (so that a replay of up to 6 has something to send).
+  /// Starts both ends and moves the clock in steps of 10 ms until the session is open and
+  /// the device has taken 6 readings (so that a replay of up to 6 has something to send).
   bool Open() {
     const auto made = tpp::link::memory::Connect(storage_, wire_.b(), starter::kConfig);
     if (!wire_.status().ok() || !made || !device_.Open(wire_.a(), now_)) {
       return false;
     }
     host_ = made.value();
-    for (int i = 0; i < 4000 && !(host_->state() == tpp::link::State::Open && device_.Readings() >= 6); ++i, now_ += 10) {
+    for (int i = 0; i < 4000 && !(host_->state() == tpp::link::State::Open &&
+                                  device_.Readings() >= 6);
+         ++i, now_ += 10) {
       device_.Turn(now_);
       (void)host_.pump(now_);
     }
     return host_->state() == tpp::link::State::Open && device_.Readings() >= 6;
   }
-  /// One turn: the device at the current time, the host, then the clock moves 1 ms. n turns when n is given.
+  /// One turn: the device at the current time, the host, then the clock moves 1 ms. n
+  /// turns when n is given.
   void Turn(int n = 1) {
     for (int i = 0; i < n; ++i, ++turns_, ++now_) {
       device_.Turn(now_);
@@ -62,7 +71,9 @@ class Scene {
     (void)host_.pump(now_);
     ++now_, ++turns_;
   }
-  /// Loses the units that the host has sent and the device has not taken yet (the acknowledgement of its last turn, say): the device's reply stays unacknowledged until it sends it again.
+  /// Loses the units that the host has sent and the device has not taken yet (the
+  /// acknowledgement of its last turn, say): the device's reply stays unacknowledged
+  /// until it sends it again.
   void LoseHostUnits() {
     std::uint8_t buf[starter::kUnit];
     for (std::uint32_t n = 1; n != 0;) {
@@ -70,16 +81,20 @@ class Scene {
       (void)tpp_host_queue_pop_unit(wire_.b().pair->end[1].tx, buf, sizeof buf, &n);
     }
   }
-  /// Calls ConfigureReporting(ms); Ok when the call was queued. configured() and refused() count how the calls ended.
+  /// Calls ConfigureReporting(ms); Ok when the call was queued. configured() and
+  /// refused() count how the calls ended.
   tpp::link::Status Configure(std::uint64_t ms) {
-    return Configure(starter::ConfigureReportingRequest{.has_interval = true, .interval = starter::DurationOf(ms)});
+    return Configure(starter::ConfigureReportingRequest{
+        .has_interval = true, .interval = starter::DurationOf(ms)});
   }
-  /// The same with the request as it is (no interval, a negative one): last_status() and last_response() say how the call ended.
+  /// The same with the request as it is (no interval, a negative one): last_status() and
+  /// last_response() say how the call ended.
   tpp::link::Status Configure(const starter::ConfigureReportingRequest& req) {
     auto r = host_->call(
         starter::tl::kConfigureReporting, req, 2000,
         [this](const tpp::link::Outcome<starter::ConfigureReportingResponse>& o) {
-          ++(o.ok() ? configured_ : refused_), last_status_ = o.status, last_response_ = o.value;
+          ++(o.ok() ? configured_ : refused_), last_status_ = o.status,
+                                               last_response_ = o.value;
         },
         now_);
     if (r) {
@@ -87,12 +102,19 @@ class Scene {
     }
     return r.status();
   }
-  /// Calls ReplayReadings(count); Ok when the call was queued. items(), replay_done() and replay_status() say how it goes.
+  /// Calls ReplayReadings(count); Ok when the call was queued. items(), replay_done() and
+  /// replay_status() say how it goes.
   tpp::link::Status Replay(std::int32_t count) {
     auto r = host_->call(
-        starter::tl::kReplayReadings, starter::ReplayReadingsRequest{.count = count}, 10000,
-        [this](tpp::link::Incoming<starter::ReplayReadingsResponse>&) { return ++items_, tpp::link::Status(tpp::link::Status::Ok); },
-        [this](tpp::link::Rpc s) { replay_done_ = true, replay_status_ = s, done_turn_ = turns_; }, now_);
+        starter::tl::kReplayReadings, starter::ReplayReadingsRequest{.count = count},
+        10000,
+        [this](tpp::link::Incoming<starter::ReplayReadingsResponse>&) {
+          return ++items_, tpp::link::Status(tpp::link::Status::Ok);
+        },
+        [this](tpp::link::Rpc s) {
+          replay_done_ = true, replay_status_ = s, done_turn_ = turns_;
+        },
+        now_);
     if (r) {
       (void)r.value().detach();
     }
@@ -106,7 +128,8 @@ class Scene {
   int refused() const {
     return refused_;
   }
-  /// The status that ended the last ConfigureReporting call (Unavailable until one ended), and its response (all zero when it had none).
+  /// The status that ended the last ConfigureReporting call (Unavailable until one
+  /// ended), and its response (all zero when it had none).
   tpp::link::Rpc last_status() const {
     return last_status_;
   }
@@ -140,15 +163,19 @@ class Scene {
   }
 
  private:
-  tpp::link::memory::Wire<starter::kUnit> wire_;  ///< The wire: the device on end 0, the host on end 1.
-  tpp::link::Storage<starter::kLimits> storage_;  ///< The memory of the link of the host (the limits of the device: the same table).
-  tpp::link::Connection host_;                    ///< The link of the host.
-  DeviceUnderTest& device_;                       ///< The device.
-  std::uint64_t now_ = 1000;                      ///< The clock, in milliseconds.
+  /// The wire: the device on end 0, the host on end 1.
+  tpp::link::memory::Wire<starter::kUnit> wire_;
+  /// The memory of the link of the host (the limits of the device: the same table).
+  tpp::link::Storage<starter::kLimits> storage_;
+  tpp::link::Connection host_;  ///< The link of the host.
+  DeviceUnderTest& device_;     ///< The device.
+  std::uint64_t now_ = 1000;    ///< The clock, in milliseconds.
   /// Turns taken; calls that ended Ok and otherwise; items taken; when the replay ended.
   int turns_ = 0, configured_ = 0, refused_ = 0, items_ = 0, done_turn_ = -1;
-  bool replay_done_ = false;                                    ///< The replay call ended.
-  tpp::link::Rpc last_status_ = tpp::link::Rpc::Unavailable;    ///< How the last ConfigureReporting ended.
+  /// The replay call ended.
+  bool replay_done_ = false;
+  /// How the last ConfigureReporting ended.
+  tpp::link::Rpc last_status_ = tpp::link::Rpc::Unavailable;
   starter::ConfigureReportingResponse last_response_{};         ///< Its response.
   tpp::link::Rpc replay_status_ = tpp::link::Rpc::Unavailable;  ///< How it ended.
 };

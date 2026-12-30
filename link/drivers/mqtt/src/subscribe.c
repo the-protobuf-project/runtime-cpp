@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/src/subscribe.c The SUBSCRIBEs of a connection: the filters of 4.7 "Subscriptions"; see net.h. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/src/subscribe.c The SUBSCRIBEs of a connection: the filters
+ * of 4.7 "Subscriptions"; see net.h. @ingroup link_mqtt */
 #include <string.h>
 
 #include "link/drivers/mqtt/src/net.h"
 #include "tpp/link/codes.h"
 
-/** The filter of the i-th SUBSCRIBE into out: a device's to-device topic, a listed device's from-device topic, or the wildcard. Its length. @param net the connection @param i the number of the SUBSCRIBE @param out receives the filter @return the filter's length, 0 when it cannot be made */
+/** The filter of the i-th SUBSCRIBE into out: a device's to-device topic, a listed
+ * device's from-device topic, or the wildcard. Its length. @param net the connection
+ * @param i the number of the SUBSCRIBE @param out receives the filter @return the
+ * filter's length, 0 when it cannot be made */
 static uint32_t filter(const tpp_link_mqtt_net *net, uint32_t i, uint8_t *out) {
     static const char kWild[] = "/+/from-device";
     uint32_t n = 0u, idn;
@@ -18,8 +22,10 @@ static uint32_t filter(const tpp_link_mqtt_net *net, uint32_t i, uint8_t *out) {
     }
     id = net->device ? net->links[0]->id : (const uint8_t *)net->devices[i];
     idn = net->device ? net->links[0]->id_len : (uint32_t)strlen(net->devices[i]);
-    return tpp_link_mqtt_topic(net->prefix, net->prefix_len, id, idn, net->device ? TPP_LINK_MQTT_TO_DEVICE : TPP_LINK_MQTT_FROM_DEVICE, out,
-                               TPP_LINK_MQTT_TOPIC_MAX, &n) == TPP_LINK_OK
+    return tpp_link_mqtt_topic(
+               net->prefix, net->prefix_len, id, idn,
+               net->device ? TPP_LINK_MQTT_TO_DEVICE : TPP_LINK_MQTT_FROM_DEVICE, out,
+               TPP_LINK_MQTT_TOPIC_MAX, &n) == TPP_LINK_OK
                ? n
                : 0u;
 }

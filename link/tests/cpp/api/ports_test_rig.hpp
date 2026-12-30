@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/api/ports_test_rig.hpp The rig of ports_test.cc: its constants, types and helpers, apart from its tests. @ingroup link_tests */
+/** @file link/tests/cpp/api/ports_test_rig.hpp The rig of ports_test.cc: its constants,
+ * types and helpers, apart from its tests. @ingroup link_tests */
 #ifndef LINK_TESTS_CPP_API_PORTS_TEST_RIG_HPP_
 #define LINK_TESTS_CPP_API_PORTS_TEST_RIG_HPP_
 
@@ -28,7 +29,8 @@ constexpr auto kNoSum = [](Incoming<Interval>&, Reply<Interval>) {};
 /// A server or bidi stream handler that does nothing.
 constexpr auto kNoStream = [](Incoming<Interval>&, StreamReply<Interval>) {};
 
-// The operations a port may have, as concepts: a requires-expression outside a template is a hard error, inside one an operation that does not exist is false.
+// The operations a port may have, as concepts: a requires-expression outside a template
+// is a hard error, inside one an operation that does not exist is false.
 /// P can Send.
 template <class P>
 concept CanSend = requires(P p) { p.Send(Reading{}, 0); };

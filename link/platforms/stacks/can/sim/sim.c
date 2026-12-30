@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/sim/sim.c
- * The bus of the simulated CAN: its nodes, the faults a test asks for and the queue of events of each node. The time of the bus (arbitration, the ACK slot, error
- * counts, delivery) is in sim_run.c. See sim.h.
+ * The bus of the simulated CAN: its nodes, the faults a test asks for and the queue of
+ * events of each node. The time of the bus (arbitration, the ACK slot, error counts,
+ * delivery) is in sim_run.c. See sim.h.
  * @ingroup link_stacks */
 #include <string.h>
 
@@ -49,10 +50,13 @@ uint32_t tpp_can_sim_state(const tpp_can_sim *bus, uint32_t node) {
     return bus->node[node].state;
 }
 uint32_t tpp_can_sim_last_id(const tpp_can_sim *bus, uint32_t i) {
-    return i >= bus->log_n || i >= TPP_CAN_SIM_LOG ? 0xFFFFFFFFu : bus->log[(bus->log_n - 1u - i) % TPP_CAN_SIM_LOG];
+    return i >= bus->log_n || i >= TPP_CAN_SIM_LOG
+               ? 0xFFFFFFFFu
+               : bus->log[(bus->log_n - 1u - i) % TPP_CAN_SIM_LOG];
 }
 
-/** Puts an event in the ring of node n; a full ring loses the event (the ring is far larger than a test needs). */
+/** Puts an event in the ring of node n; a full ring loses the event (the ring is far
+ * larger than a test needs). */
 void tpp_can_sim_push(tpp_can_sim_node *n, const tpp_can_event *e) {
     if (n->count >= TPP_CAN_SIM_EVENTS) {
         return;

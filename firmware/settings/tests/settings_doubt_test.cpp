@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/tests/settings_doubt_test.cpp settings_doubt_test.cpp: a store that gives an error, and what the flash has then: the answer never says more than is known, and a value that landed is told. @ingroup fw_settings */
+/** @file firmware/settings/tests/settings_doubt_test.cpp settings_doubt_test.cpp: a store
+ * that gives an error, and what the flash has then: the answer never says more than is
+ * known, and a value that landed is told. @ingroup fw_settings */
 #include <string>
 
 #include "settings_rig.hpp"
@@ -11,7 +13,8 @@ namespace {
 constexpr const char* kFailed = "the store failed";         ///< The old value holds.
 constexpr const char* kMaybe = "maybe done: store failed";  ///< Nobody knows.
 constexpr std::int64_t kFrom = 2000;                        ///< The value before.
-constexpr std::int64_t kTo = 3000;                          ///< The value that is written.
+/// The value that is written.
+constexpr std::int64_t kTo = 3000;
 
 /// What a program that starts now finds in the flash.
 std::int64_t InFlash(Rig& r, std::int32_t number) {
@@ -26,7 +29,8 @@ void From(Rig& r, std::int32_t number) {
   r.settings.told(number);
   r.changes = 0;
 }
-/// Checks the answer to a write of kTo, with the store working again: OK and "the store failed" say what the flash has, and in the end the running program has the value of
+/// Checks the answer to a write of kTo, with the store working again: OK and "the store
+/// failed" say what the flash has, and in the end the running program has the value of
 /// the flash, and heard of it exactly when it is a new one.
 void Check(Rig& r, std::int32_t number, const Ending& e) {
   const std::int64_t flash = InFlash(r, number);
@@ -36,7 +40,8 @@ void Check(Rig& r, std::int32_t number, const Ending& e) {
     EXPECT_STREQ(e.text, kFailed);
     EXPECT_EQ(flash, kFrom);
   } else {
-    EXPECT_EQ(r.settings.number(number), kFrom);  // the running program goes on with the old value
+    EXPECT_EQ(r.settings.number(number),
+              kFrom);  // the running program goes on with the old value
     EXPECT_EQ(r.changes, 0);
   }
   SettingValue v;
@@ -66,9 +71,11 @@ TEST(SettingsDoubt, AnErrorAfterTheValueLandedIsAWrite) {
     bool landed = false;
     bool came = true;
     for (std::uint32_t call = 0; came; ++call) {
-      for (int mode = 0; mode < 8; ++mode) {  // 1 to 4 calls in a row fail, before or after their work
+      for (int mode = 0; mode < 8;
+           ++mode) {  // 1 to 4 calls in a row fail, before or after their work
         const bool done = mode % 2 != 0;
-        SCOPED_TRACE(std::to_string(number) + ", call " + std::to_string(call) + ", mode " + std::to_string(mode));
+        SCOPED_TRACE(std::to_string(number) + ", call " + std::to_string(call) +
+                     ", mode " + std::to_string(mode));
         Rig r;
         From(r, number);
         const std::uint32_t failures = r.store.failures();
@@ -113,9 +120,11 @@ TEST(SettingsDoubt, AResetWithAnErrorAtEachCallSaysWhatIsKnown) {
   bool landed = false;
   bool came = true;
   for (std::uint32_t call = 0; came; ++call) {
-    for (int mode = 0; mode < 8; ++mode) {  // 1 to 4 calls in a row fail, before or after their work
+    for (int mode = 0; mode < 8;
+         ++mode) {  // 1 to 4 calls in a row fail, before or after their work
       const bool done = mode % 2 != 0;
-      SCOPED_TRACE(std::string("call ") + std::to_string(call) + ", mode " + std::to_string(mode));
+      SCOPED_TRACE(std::string("call ") + std::to_string(call) + ", mode " +
+                   std::to_string(mode));
       Rig r;
       From(r, kLimit);
       From(r, kSettingClaimHold);
@@ -149,7 +158,8 @@ TEST(SettingsDoubt, AResetOfTheHoldTimeAloneSaysWhatIsKnownToo) {
   bool came = true;
   for (std::uint32_t call = 0; came; ++call) {
     for (int mode = 0; mode < 8; ++mode) {
-      SCOPED_TRACE(std::string("call ") + std::to_string(call) + ", mode " + std::to_string(mode));
+      SCOPED_TRACE(std::string("call ") + std::to_string(call) + ", mode " +
+                   std::to_string(mode));
       Rig r;
       From(r, kSettingClaimHold);
       sim::store_fail_call(call, mode % 2 != 0, static_cast<std::uint32_t>(1 + mode / 2));

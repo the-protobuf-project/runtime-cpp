@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/calls/now_test.cc tpp_link_now_ms (ABI 1.2): the time of the entry point in progress, seen from inside a callback and from outside. The clock never goes back (spec.md section 1). @ingroup link_tests */
+/** @file link/tests/calls/now_test.cc tpp_link_now_ms (ABI 1.2): the time of the entry
+ * point in progress, seen from inside a callback and from outside. The clock never goes
+ * back (spec.md section 1). @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -24,7 +26,8 @@ TEST(NowMs, TheHandlerOfARequestSeesTheTimeOfTheReceiveThatDeliveredIt) {
   w.Settle();  // the wire hands the REQUEST to B with now = 1234
   ASSERT_EQ(w.b.clock_in_handler.size(), 1U);
   EXPECT_EQ(w.b.clock_in_handler[0], 1234U);
-  EXPECT_EQ(tpp_link_now_ms(w.b.l()), 1234U) << "outside a callback it is the time of the last entry point";
+  EXPECT_EQ(tpp_link_now_ms(w.b.l()), 1234U)
+      << "outside a callback it is the time of the last entry point";
   w.now = 5000;
   ASSERT_EQ(w.a.Call(2, 32, 500, w.now, &id), TPP_LINK_OK);
   w.Settle();

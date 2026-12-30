@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/src/frames.c
- * The functions of the ISO-TP engine that need no state: the frame data lengths, the split of a unit into frames, the flow control frame and the identifiers (spec.md 4.8).
+ * The functions of the ISO-TP engine that need no state: the frame data lengths, the
+ * split of a unit into frames, the flow control frame and the identifiers (spec.md 4.8).
  * @ingroup link_can */
 #include <string.h>
 
@@ -23,7 +24,9 @@ uint32_t tpp_isotp_fd_len(uint32_t n) {
     return 0;
 }
 
-/** Whether txdl is a valid TX_DL of the format: 8 for classic, a valid frame data length of at least 8 for FD. @param fd non-zero for CAN FD @param txdl the TX_DL @return 1 when it is valid, else 0 */
+/** Whether txdl is a valid TX_DL of the format: 8 for classic, a valid frame data length
+ * of at least 8 for FD. @param fd non-zero for CAN FD @param txdl the TX_DL @return 1
+ * when it is valid, else 0 */
 static int txdl_ok(int fd, uint32_t txdl) {
     if (txdl < 8u || txdl > TPP_ISOTP_MAX_FRAME) {
         return 0;
@@ -31,8 +34,12 @@ static int txdl_ok(int fd, uint32_t txdl) {
     return fd ? tpp_isotp_fd_len(txdl) == txdl : txdl == 8u;
 }
 
-/** The first frame: its PCI into pci (returns how many bytes: 1, 2 or 6) and the unit bytes it holds into *n1. @param fd non-zero for CAN FD @param txdl the TX_DL @param len the unit's bytes @param pci receives the PCI @param n1 receives the unit bytes of the first frame @return the bytes of the PCI */
-static uint32_t first_frame(int fd, uint32_t txdl, uint32_t len, uint8_t pci[6], uint32_t *n1) {
+/** The first frame: its PCI into pci (returns how many bytes: 1, 2 or 6) and the unit
+ * bytes it holds into *n1. @param fd non-zero for CAN FD @param txdl the TX_DL @param len
+ * the unit's bytes @param pci receives the PCI @param n1 receives the unit bytes of the
+ * first frame @return the bytes of the PCI */
+static uint32_t first_frame(int fd, uint32_t txdl, uint32_t len, uint8_t pci[6],
+                            uint32_t *n1) {
     if (len <= 7u) {
         pci[0] = (uint8_t)len;
         *n1 = len;
@@ -60,7 +67,9 @@ static uint32_t first_frame(int fd, uint32_t txdl, uint32_t len, uint8_t pci[6],
     return 6u;
 }
 
-/** The frame data length of a frame that holds n bytes: as they are for classic, the next valid length for FD. @param fd non-zero for CAN FD @param n the bytes it holds @return the frame data length */
+/** The frame data length of a frame that holds n bytes: as they are for classic, the next
+ * valid length for FD. @param fd non-zero for CAN FD @param n the bytes it holds @return
+ * the frame data length */
 static uint8_t frame_len(int fd, uint32_t n) {
     return (uint8_t)(fd ? tpp_isotp_fd_len(n) : n);
 }
@@ -83,8 +92,10 @@ int32_t tpp_isotp_shape_of(int fd, uint32_t txdl, uint32_t len, tpp_isotp_shape 
     return TPP_LINK_OK;
 }
 
-int32_t tpp_isotp_split_begin(tpp_isotp_split *sp, int fd, uint32_t txdl, const uint8_t *unit, uint32_t len) {
-    if (sp == NULL || unit == NULL || len == 0u || len > TPP_ISOTP_MAX_UNIT || !txdl_ok(fd, txdl)) {
+int32_t tpp_isotp_split_begin(tpp_isotp_split *sp, int fd, uint32_t txdl,
+                              const uint8_t *unit, uint32_t len) {
+    if (sp == NULL || unit == NULL || len == 0u || len > TPP_ISOTP_MAX_UNIT ||
+        !txdl_ok(fd, txdl)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     memset(sp, 0, sizeof *sp);
@@ -133,7 +144,8 @@ void tpp_isotp_fc_make(uint8_t out[3], uint8_t bs, uint8_t stmin) {
     out[2] = stmin;
 }
 
-tpp_isotp_fc_kind tpp_isotp_fc_parse(const uint8_t *data, uint32_t len, uint8_t *bs, uint8_t *stmin_ms) {
+tpp_isotp_fc_kind tpp_isotp_fc_parse(const uint8_t *data, uint32_t len, uint8_t *bs,
+                                     uint8_t *stmin_ms) {
     if (data == NULL || len < 3u) {
         return TPP_ISOTP_FC_BAD;
     }

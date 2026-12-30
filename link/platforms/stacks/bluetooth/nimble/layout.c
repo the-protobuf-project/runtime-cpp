@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/bluetooth/nimble/layout.c The codes of NimBLE as the port reads them; see layout.h. The bytes and the arithmetic are the Bluetooth driver's (link/drivers/bluetooth/layout.c). @ingroup link_stacks */
+/** @file link/platforms/stacks/bluetooth/nimble/layout.c The codes of NimBLE as the port
+ * reads them; see layout.h. The bytes and the arithmetic are the Bluetooth driver's
+ * (link/drivers/bluetooth/layout.c). @ingroup link_stacks */
 #include "link/platforms/stacks/bluetooth/nimble/layout.h"
 
 #include "tpp/link/codes.h"
 
 int32_t tpp_nimble_notified(int rc) {
-    static const int32_t busy[] = {TPP_NIMBLE_E_EAGAIN, TPP_NIMBLE_E_ENOMEM, TPP_NIMBLE_E_EBUSY, TPP_NIMBLE_E_ENOMEM_EVT, TPP_NIMBLE_E_ESTALLED};
+    static const int32_t busy[] = {TPP_NIMBLE_E_EAGAIN, TPP_NIMBLE_E_ENOMEM,
+                                   TPP_NIMBLE_E_EBUSY, TPP_NIMBLE_E_ENOMEM_EVT,
+                                   TPP_NIMBLE_E_ESTALLED};
     return tpp_bt_notified(rc, busy, (uint32_t)(sizeof busy / sizeof busy[0]));
 }
 
@@ -29,7 +33,9 @@ static const struct {
     {0x3Bu, "unacceptable parameters"},
     {0x3Du, "mic failure"},
     {0x3Eu, "failed to establish"},
-};  ///< The HCI error codes (Core Specification Vol 1, Part F, section 1.3) that a disconnect or a failed connection shows most, with their names.
+    /// The HCI error codes (Core Specification Vol 1, Part F, section 1.3) that a
+    /// disconnect or a failed connection shows most, with their names.
+};
 
 const char *tpp_nimble_reason_name(int reason) {
     if (reason == 0) {

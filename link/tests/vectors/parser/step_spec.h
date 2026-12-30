@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/step_spec.h step_spec.h: the grammar of the steps as data: for each verb its positional value, its keys and its arrow. @ingroup link_tests */
+/** @file link/tests/vectors/parser/step_spec.h step_spec.h: the grammar of the steps as
+ * data: for each verb its positional value, its keys and its arrow. @ingroup link_tests
+ */
 #ifndef TPP_TESTS_VEC_STEP_SPEC_H_
 #define TPP_TESTS_VEC_STEP_SPEC_H_
 
@@ -12,7 +14,8 @@
 
 namespace linkvec {
 
-/** The kind of a value: decimal up to 32 or 64 bits, 8 hex digits, bytes, 0 or 1, a name checked later, bytes or ERROR. */
+/** The kind of a value: decimal up to 32 or 64 bits, 8 hex digits, bytes, 0 or 1, a name
+ * checked later, bytes or ERROR. */
 enum class Ty : std::uint8_t {
   kNone,
   kDec32,
@@ -50,7 +53,8 @@ struct Spec {
   KeySpec keys[5];
 };
 
-/** Finds the spec of the step whose words are tokens (never empty); null when no step has this name. */
+/** Finds the spec of the step whose words are tokens (never empty); null when no step has
+ * this name. */
 const Spec* FindSpec(const std::vector<std::string>& tokens);
 
 /** True when v is a valid value of kind ty. */

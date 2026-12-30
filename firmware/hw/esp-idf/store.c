@@ -1,14 +1,19 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/store.c
- * tpp/hw_store.h for the ESP32-S3 on NVS, the key-value store of ESP-IDF: partition "nvs", namespace "tpp", the key N as a blob named "kN".
+ * tpp/hw_store.h for the ESP32-S3 on NVS, the key-value store of ESP-IDF: partition
+ * "nvs", namespace "tpp", the key N as a blob named "kN".
  *
- * What nvs.h and nvs_flash.h of ESP-IDF 6.1 say (read here): nvs_commit must be called after setting a value "to ensure changes are written to non-volatile storage"; nvs_flash_init
- * answers ESP_ERR_NVS_NO_FREE_PAGES for a partition with no empty page. What the design took from the documentation of NVS (protos-and-settings.md 8.5): a power loss at any
- * point loses only the pair that was being written. Neither was tried on a board.
- * This file never erases the partition. The usual recovery (nvs_flash_erase) would also take the values of Wi-Fi and Bluetooth, which are not ours: a partition that NVS refuses
- * answers IO, the library goes on with its defaults and counts the failure, and a person erases the partition.
- * NVS keeps its own tables on the heap; the library does not allocate.
+ * What nvs.h and nvs_flash.h of ESP-IDF 6.1 say (read here): nvs_commit must be called
+ * after setting a value "to ensure changes are written to non-volatile storage";
+ * nvs_flash_init answers ESP_ERR_NVS_NO_FREE_PAGES for a partition with no empty page.
+ * What the design took from the documentation of NVS (protos-and-settings.md 8.5): a
+ * power loss at any point loses only the pair that was being written. Neither was tried
+ * on a board. This file never erases the partition. The usual recovery (nvs_flash_erase)
+ * would also take the values of Wi-Fi and Bluetooth, which are not ours: a partition that
+ * NVS refuses answers IO, the library goes on with its defaults and counts the failure,
+ * and a person erases the partition. NVS keeps its own tables on the heap; the library
+ * does not allocate.
  * @ingroup fw_hw */
 #include <stddef.h>
 #include <stdint.h>
@@ -44,13 +49,16 @@ static int32_t map_error(esp_err_t err) {
     }
 }
 
-/** Starts NVS (again and again until it works: a second nvs_flash_init of a good partition does nothing) and opens the namespace. ESP_OK, or why not. @param mode read-only or read-write
+/** Starts NVS (again and again until it works: a second nvs_flash_init of a good
+ * partition does nothing) and opens the namespace. ESP_OK, or why not. @param mode
+ * read-only or read-write
  * @param handle receives the handle @return ESP_OK, or why not */
 static esp_err_t open_store(nvs_open_mode_t mode, nvs_handle_t *handle) {
     static int ready;
 #ifdef TPP_HW_ARDUINO
     if (tpp_hw_arduino_store_refused()) {
-        return ESP_FAIL; /* NVS may work by now and miss values: NOT_FOUND would say "no owner" */
+        return ESP_FAIL; /* NVS may work by now and miss values: NOT_FOUND would say "no
+                            owner" */
     }
 #endif
     if (!ready) {
@@ -63,7 +71,8 @@ static esp_err_t open_store(nvs_open_mode_t mode, nvs_handle_t *handle) {
     return nvs_open(TPP_IDF_STORE_NAMESPACE, mode, handle);
 }
 
-/** tpp_hw_store_get on NVS: nvs_get_blob. A namespace that was never written answers NOT_FOUND, as a missing key does. */
+/** tpp_hw_store_get on NVS: nvs_get_blob. A namespace that was never written answers
+ * NOT_FOUND, as a missing key does. */
 int32_t tpp_hw_store_get(uint32_t key, void *buffer, uint32_t *len) {
     char name[TPP_IDF_STORE_NAME];
     nvs_handle_t handle;
@@ -83,8 +92,10 @@ int32_t tpp_hw_store_get(uint32_t key, void *buffer, uint32_t *len) {
     return map_error(err);
 }
 
-/** ESP_OK when an application may write len bytes under name; NOT_ENOUGH_SPACE when that would take the room of the library's values (store_room.h); else why NVS cannot say.
- * @param handle the handle @param name the name of the value @param len its new size @return ESP_OK, ESP_ERR_NVS_NOT_ENOUGH_SPACE, or the error of NVS */
+/** ESP_OK when an application may write len bytes under name; NOT_ENOUGH_SPACE when that
+ * would take the room of the library's values (store_room.h); else why NVS cannot say.
+ * @param handle the handle @param name the name of the value @param len its new size
+ * @return ESP_OK, ESP_ERR_NVS_NOT_ENOUGH_SPACE, or the error of NVS */
 static esp_err_t room_for(nvs_handle_t handle, const char *name, uint32_t len) {
     nvs_stats_t stats;
     size_t old_len = 0;
@@ -99,11 +110,14 @@ static esp_err_t room_for(nvs_handle_t handle, const char *name, uint32_t len) {
     if (err != ESP_OK) {
         return err;
     }
-    const int fits = tpp_idf_store_room((uint32_t)stats.available_entries, (uint32_t)stats.total_entries, len, (uint32_t)old_len);
+    const int fits =
+        tpp_idf_store_room((uint32_t)stats.available_entries,
+                           (uint32_t)stats.total_entries, len, (uint32_t)old_len);
     return fits ? ESP_OK : ESP_ERR_NVS_NOT_ENOUGH_SPACE;
 }
 
-/** tpp_hw_store_put on NVS: nvs_set_blob, then nvs_commit. A key of an application first asks for room. */
+/** tpp_hw_store_put on NVS: nvs_set_blob, then nvs_commit. A key of an application first
+ * asks for room. */
 int32_t tpp_hw_store_put(uint32_t key, const void *bytes, uint32_t len) {
     char name[TPP_IDF_STORE_NAME];
     nvs_handle_t handle;
@@ -130,7 +144,8 @@ int32_t tpp_hw_store_put(uint32_t key, const void *bytes, uint32_t len) {
     return map_error(err);
 }
 
-/** tpp_hw_store_erase on NVS: nvs_erase_key, then nvs_commit. A key that has no value is no error. */
+/** tpp_hw_store_erase on NVS: nvs_erase_key, then nvs_commit. A key that has no value is
+ * no error. */
 int32_t tpp_hw_store_erase(uint32_t key) {
     char name[TPP_IDF_STORE_NAME];
     nvs_handle_t handle;
@@ -149,7 +164,8 @@ int32_t tpp_hw_store_erase(uint32_t key) {
     return err == ESP_ERR_NVS_NOT_FOUND ? TPP_LINK_OK : map_error(err);
 }
 
-/** tpp_hw_store_next on NVS, which lists its names in no order (and takes a few bytes of heap for the time of the list). */
+/** tpp_hw_store_next on NVS, which lists its names in no order (and takes a few bytes of
+ * heap for the time of the list). */
 int32_t tpp_hw_store_next(uint32_t first, uint32_t last, uint32_t *key) {
     nvs_handle_t handle;
     nvs_iterator_t it = NULL;
@@ -161,10 +177,13 @@ int32_t tpp_hw_store_next(uint32_t first, uint32_t last, uint32_t *key) {
     if (err != ESP_OK) {
         return map_error(err);
     }
-    for (err = nvs_entry_find_in_handle(handle, NVS_TYPE_BLOB, &it); err == ESP_OK; err = nvs_entry_next(&it)) {
+    for (err = nvs_entry_find_in_handle(handle, NVS_TYPE_BLOB, &it); err == ESP_OK;
+         err = nvs_entry_next(&it)) {
         nvs_entry_info_t info;
-        const uint32_t found = nvs_entry_info(it, &info) == ESP_OK ? read_name(info.key) : 0u;
-        best = found >= first && found <= last && (best == 0u || found < best) ? found : best;
+        const uint32_t found =
+            nvs_entry_info(it, &info) == ESP_OK ? read_name(info.key) : 0u;
+        best = found >= first && found <= last && (best == 0u || found < best) ? found
+                                                                               : best;
     }
     nvs_release_iterator(it);
     nvs_close(handle);

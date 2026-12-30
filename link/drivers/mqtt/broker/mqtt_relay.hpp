@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/broker/mqtt_relay.hpp Relay: a TCP relay to the broker of the MQTT tests that forwards both ways, keeps a copy of every byte and cuts the connections on request (mqtt_proc.hpp includes it). @ingroup link_mqtt */
+/** @file link/drivers/mqtt/broker/mqtt_relay.hpp Relay: a TCP relay to the broker of the
+ * MQTT tests that forwards both ways, keeps a copy of every byte and cuts the connections
+ * on request (mqtt_proc.hpp includes it). @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_BROKER_MQTT_RELAY_HPP_
 #define TPP_LINK_DRIVERS_MQTT_BROKER_MQTT_RELAY_HPP_
 
@@ -23,7 +25,8 @@
 
 namespace mqtt_test {
 
-/// A TCP relay on 127.0.0.1 to the broker's port: it forwards both ways, keeps a copy of every byte, and cuts every connection on request.
+/// A TCP relay on 127.0.0.1 to the broker's port: it forwards both ways, keeps a copy of
+/// every byte, and cuts every connection on request.
 class Relay {
  public:
   /// Listens on a port of its own and forwards to upstream.
@@ -51,7 +54,8 @@ class Relay {
   void Cut() {
     cut_ = true;
   }
-  /// The connections that were cut, and the bytes that crossed in each direction (clients to broker, then back) as one string of both.
+  /// The connections that were cut, and the bytes that crossed in each direction (clients
+  /// to broker, then back) as one string of both.
   std::uint64_t cuts() const {
     return cuts_;
   }
@@ -87,11 +91,14 @@ class Relay {
         Accept(&pairs);
       }
       for (size_t i = 0; i < pairs.size(); i++) {
-        const bool bad = (pf.size() > 2 * i + 2) && (Forward(pf[2 * i + 1], pairs[i].u, true) || Forward(pf[2 * i + 2], pairs[i].c, false));
+        const bool bad =
+            (pf.size() > 2 * i + 2) && (Forward(pf[2 * i + 1], pairs[i].u, true) ||
+                                        Forward(pf[2 * i + 2], pairs[i].c, false));
         if (bad) {
           close(pairs[i].c), close(pairs[i].u);
           pairs.erase(pairs.begin() + static_cast<long>(i--));
-          pf.erase(pf.begin() + static_cast<long>(2 * i + 3), pf.begin() + static_cast<long>(2 * i + 5));
+          pf.erase(pf.begin() + static_cast<long>(2 * i + 3),
+                   pf.begin() + static_cast<long>(2 * i + 5));
         }
       }
     }
@@ -99,7 +106,8 @@ class Relay {
       close(p.c), close(p.u);
     }
   }
-  /// A client came: the connection to the broker, or none (the broker is down: the client is dropped).
+  /// A client came: the connection to the broker, or none (the broker is down: the client
+  /// is dropped).
   void Accept(std::vector<Pair>* pairs) {
     const int c = accept(listener_, nullptr, nullptr);
     const int u = socket(AF_INET, SOCK_STREAM, 0);
@@ -137,7 +145,9 @@ class Relay {
       seen_.append(b, static_cast<size_t>(n));
     }
     for (ssize_t at = 0; at < n;) {
-      const ssize_t w = send(to, b + at, static_cast<size_t>(n - at), MSG_NOSIGNAL);  // a closed connection is an error, not SIGPIPE
+      const ssize_t w =
+          send(to, b + at, static_cast<size_t>(n - at),
+               MSG_NOSIGNAL);  // a closed connection is an error, not SIGPIPE
       if (w <= 0) {
         return true;
       }

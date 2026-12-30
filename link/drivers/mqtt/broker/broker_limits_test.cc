@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/broker/broker_limits_test.cc The MQTT driver against a real broker that limits or refuses: Receive Maximum 2, a small Maximum Packet Size, one too small to carry a unit, a refused subscription, Maximum QoS 0, no wildcards. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/broker/broker_limits_test.cc The MQTT driver against a real
+ * broker that limits or refuses: Receive Maximum 2, a small Maximum Packet Size, one too
+ * small to carry a unit, a refused subscription, Maximum QoS 0, no wildcards.
+ * @ingroup link_mqtt */
 #include "link/drivers/mqtt/broker/mqtt_env.hpp"
 
 namespace {
@@ -35,14 +38,17 @@ TEST_F(Mq, ReceiveMaximumTwoHoldsTheInFlightPlacesAndLosesNothing) {
   ASSERT_TRUE(Until(
       step,
       [&] {
-        while (sent < kN && d.app.Publish(Pattern(40, static_cast<std::uint8_t>(sent)), false) == 0) {
+        while (sent < kN &&
+               d.app.Publish(Pattern(40, static_cast<std::uint8_t>(sent)), false) == 0) {
           sent++;
         }
         return p->app.messages.size() == static_cast<std::size_t>(kN);
       },
       20000));
   for (int i = 0; i < kN; i++) {
-    EXPECT_EQ(p->app.messages[static_cast<std::size_t>(i)], Pattern(40, static_cast<std::uint8_t>(i))) << i;  // in order, none lost
+    EXPECT_EQ(p->app.messages[static_cast<std::size_t>(i)],
+              Pattern(40, static_cast<std::uint8_t>(i)))
+        << i;  // in order, none lost
   }
   EXPECT_EQ(d.net.stats.puback_failed, 0u);
 }

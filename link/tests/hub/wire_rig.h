@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/hub/wire_rig.h The helpers of wire_test.cc: the outcome of a publish or a call of the host, and the two ends: a hub with two services on the device, a host link, joined by a wire. @ingroup link_tests */
+/** @file link/tests/hub/wire_rig.h The helpers of wire_test.cc: the outcome of a publish
+ * or a call of the host, and the two ends: a hub with two services on the device, a host
+ * link, joined by a wire. @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_HUB_WIRE_RIG_H_
 #define TPP_LINK_TESTS_HUB_WIRE_RIG_H_
 
@@ -27,7 +29,8 @@ struct Outcome {
   std::vector<std::uint8_t> payload;  ///< The bytes of the reply.
 };
 
-/// Records a result in the Outcome that user points to. @param user the Outcome @param r the result
+/// Records a result in the Outcome that user points to. @param user the Outcome @param r
+/// the result
 inline void OnResult(void* user, const tpp_link_result* r) {
   Outcome* o = static_cast<Outcome*>(user);
   o->done = true;
@@ -37,7 +40,8 @@ inline void OnResult(void* user, const tpp_link_result* r) {
   }
 }
 
-/// The device end (a hub with two services, attached in the order s2, s1) and the host end, joined by a wire.
+/// The device end (a hub with two services, attached in the order s2, s1) and the host
+/// end, joined by a wire.
 class Ends {
  public:
   /// Joins the two ends and attaches the two services.
@@ -68,11 +72,16 @@ class Ends {
     host.on_event = nullptr;
     host.on_item = nullptr;
     host.on_ritem = nullptr;
-    const std::uint32_t bytes = tpp_link_conn_memory_size(&dev);  ///< the same for both ends: they differ in callbacks only
+    /// the same for both ends: they differ in callbacks only
+    const std::uint32_t bytes = tpp_link_conn_memory_size(&dev);
     mem_dev.assign(bytes / 8U + 1U, 0U);
     mem_host.assign(bytes / 8U + 1U, 0U);
-    EXPECT_EQ(tpp_link_memory_connect(&dev_conn, &wire, 0, nullptr, &dev, mem_dev.data(), bytes), TPP_LINK_OK);
-    EXPECT_EQ(tpp_link_memory_connect(&host_conn, &wire, 1, nullptr, &host, mem_host.data(), bytes), TPP_LINK_OK);
+    EXPECT_EQ(tpp_link_memory_connect(&dev_conn, &wire, 0, nullptr, &dev, mem_dev.data(),
+                                      bytes),
+              TPP_LINK_OK);
+    EXPECT_EQ(tpp_link_memory_connect(&host_conn, &wire, 1, nullptr, &host,
+                                      mem_host.data(), bytes),
+              TPP_LINK_OK);
   }
   /// Closes both ends (harmless when a test did).
   ~Ends() {
@@ -114,7 +123,8 @@ class Ends {
     a.user = out;
     a.on_result = OnResult;
     std::uint32_t call_id = 0;
-    ASSERT_EQ(tpp_link_call(tpp_link_conn_link(&host_conn), &a, &call_id, now), TPP_LINK_OK);
+    ASSERT_EQ(tpp_link_call(tpp_link_conn_link(&host_conn), &a, &call_id, now),
+              TPP_LINK_OK);
     Run(20);
   }
   /// A counter of the device link; 0 when the core keeps none (TPP_LINK_COUNTERS=0).
@@ -122,21 +132,32 @@ class Ends {
     tpp_link_counters c = {};
     c.struct_size = sizeof c;
     c.abi_version = TPP_LINK_ABI_VERSION;
-    return tpp_link_get_counters(tpp_link_conn_link(&dev_conn), &c) == TPP_LINK_OK ? c.*field : 0U;
+    return tpp_link_get_counters(tpp_link_conn_link(&dev_conn), &c) == TPP_LINK_OK
+               ? c.*field
+               : 0U;
   }
   /// Logs each event of the hub. @param user the Ends @param e the event
   static void Hook(void* user, const tpp_link_event* e) {
     static_cast<Ends*>(user)->log.push_back("hook:" + std::to_string(e->code));
   }
-  hubtest::Log log;                                                                         ///< What the services and the hub did, in order.
-  tpp_link_hub hub = {};                                                                    ///< The hub of the device.
-  tpp_link_table table = Table();                                                           ///< The handler table of the device.
-  Fake s1, s2;                                                                              ///< The two services.
-  tpp_host_pair wire = {};                                                                  ///< The wire between the ends.
-  std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};  ///< The queues of the wire, one per direction.
-  std::vector<std::uint64_t> mem_dev, mem_host;                                             ///< the memory of the two links, in words: aligned to 8
-  tpp_link_conn dev_conn = {}, host_conn = {};                                              ///< The connections of the device and of the host.
-  std::uint64_t now = 100;                                                                  ///< The virtual time, in ms.
+  /// What the services and the hub did, in order.
+  hubtest::Log log;
+  /// The hub of the device.
+  tpp_link_hub hub = {};
+  /// The handler table of the device.
+  tpp_link_table table = Table();
+  /// The two services.
+  Fake s1, s2;
+  /// The wire between the ends.
+  tpp_host_pair wire = {};
+  /// The queues of the wire, one per direction.
+  std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};
+  /// the memory of the two links, in words: aligned to 8
+  std::vector<std::uint64_t> mem_dev, mem_host;
+  /// The connections of the device and of the host.
+  tpp_link_conn dev_conn = {}, host_conn = {};
+  /// The virtual time, in ms.
+  std::uint64_t now = 100;
 };
 
 #endif  // TPP_LINK_TESTS_HUB_WIRE_RIG_H_

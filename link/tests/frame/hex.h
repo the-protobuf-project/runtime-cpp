@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/frame/hex.h Helpers of the frame and packet tests: bytes from hex text, a seeded generator, a buffer with guard bytes. @ingroup link_tests */
+/** @file link/tests/frame/hex.h Helpers of the frame and packet tests: bytes from hex
+ * text, a seeded generator, a buffer with guard bytes. @ingroup link_tests */
 #ifndef TPP_TESTS_FRAME_HEX_H_
 #define TPP_TESTS_FRAME_HEX_H_
 
@@ -95,7 +96,8 @@ class Rng {
   std::uint32_t s_;
 };
 
-/// A buffer of cap bytes between guard bytes: Intact() is false when something wrote outside it.
+/// A buffer of cap bytes between guard bytes: Intact() is false when something wrote
+/// outside it.
 class Guarded {
  public:
   /// Makes the buffer of cap bytes and its guards.
@@ -110,7 +112,8 @@ class Guarded {
   }
   /// The first n bytes of the buffer proper.
   Bytes Contents(std::size_t n) const {
-    return Bytes(buf_.begin() + kGuard, buf_.begin() + kGuard + static_cast<std::ptrdiff_t>(n));
+    return Bytes(buf_.begin() + kGuard,
+                 buf_.begin() + kGuard + static_cast<std::ptrdiff_t>(n));
   }
   /// False when something wrote outside the buffer.
   bool Intact() const {

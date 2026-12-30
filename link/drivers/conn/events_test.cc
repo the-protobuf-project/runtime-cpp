@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/conn/events_test.cc The events hook in Connection::pump (api.md section 7.1), case by case as step_events_test.cc has it for tpp_link_conn_step, over the scripted driver of
- * cpp_script.h. The pump has no result to carry an error: what the C step returns shows here as the state of the link and as what is left in the queue. @ingroup link_conn */
+/** @file link/drivers/conn/events_test.cc The events hook in Connection::pump (api.md
+ * section 7.1), case by case as step_events_test.cc has it for tpp_link_conn_step, over
+ * the scripted driver of cpp_script.h. The pump has no result to carry an error: what the
+ * C step returns shows here as the state of the link and as what is left in the queue.
+ * @ingroup link_conn */
 #include "gtest/gtest.h"
 #include "link/drivers/conn/cpp_script.h"
 
@@ -10,9 +13,11 @@ namespace {
 using namespace events_cpp;  // NOLINT: the names of the scripted driver
 using tpp::link::State;
 
-TEST(ConnEvents, WithEventsTheFirstPumpStartsNothingAndUpStartsTheHandshakeWithTheUnitSize) {
+TEST(ConnEvents,
+     WithEventsTheFirstPumpStartsNothingAndUpStartsTheHandshakeWithTheUnitSize) {
   Device rig(0, &kBoth);
-  EXPECT_EQ(rig.conn.pump(100), TPP_LINK_NO_DEADLINE);  // nothing to wait for but an event
+  EXPECT_EQ(rig.conn.pump(100),
+            TPP_LINK_NO_DEADLINE);  // nothing to wait for but an event
   EXPECT_TRUE(rig.State() == State::Closed);
   EXPECT_EQ(g_source[0].calls, 0U);
   EXPECT_TRUE(rig.script.sent.empty());
@@ -62,7 +67,8 @@ TEST(ConnEvents, UnitReachesTheLinkBeforeAndAfterUp) {
   rig.script.Event(TPP_LINK_CONN_UNIT, 30);
   rig.conn.pump(3);
   EXPECT_EQ(rig.Mtu(), 30U);
-  rig.script.Event(TPP_LINK_CONN_UNIT, 5);  // below the least: the link refuses (the C step returns the error; the pump has none)
+  rig.script.Event(TPP_LINK_CONN_UNIT, 5);  // below the least: the link refuses (the C
+                                            // step returns the error; the pump has none)
   rig.conn.pump(4);
   EXPECT_EQ(rig.Mtu(), 30U);
 }
@@ -89,8 +95,10 @@ TEST(ConnEvents, AUnitQueuedBeforeADownIsReceivedBeforeIt) {
   rig.script.Rx(Unit(30, 0x11));
   rig.script.Rx(Unit(30, 0x22));
   rig.script.Event(TPP_LINK_CONN_DOWN);
-  rig.script.Rx(Unit(30, 0x33));  // after the DOWN: received in a later round of the same call, still after it
-  rig.conn.pump(5);               // the units are no valid packets: the core may say so, and the pump has nothing to tell
+  rig.script.Rx(Unit(30, 0x33));  // after the DOWN: received in a later round of the same
+                                  // call, still after it
+  rig.conn.pump(5);  // the units are no valid packets: the core may say so, and the pump
+                     // has nothing to tell
   const std::vector<std::string> want = {"up", "rx", "rx", "down", "rx"};
   EXPECT_EQ(rig.script.log, want);
   EXPECT_TRUE(rig.script.queue.empty());
@@ -117,7 +125,8 @@ TEST(ConnEvents, AnUpWithoutANonceStaysForTheNextPumpAndLeavesTheLinkAlone) {
 }
 
 TEST(ConnEvents, AConnWithNoSourceRefusesAnUpAndKeepsIt) {
-  Device rig(-1, &kBoth);  // neither the configuration nor the driver gave one: nothing is made up, never the weak mix of LinkBase::pump
+  Device rig(-1, &kBoth);  // neither the configuration nor the driver gave one: nothing
+                           // is made up, never the weak mix of LinkBase::pump
   EXPECT_EQ(rig.storage.conn().nonce, nullptr);
   rig.script.Event(TPP_LINK_CONN_UP, 100);
   EXPECT_EQ(rig.conn.pump(1), 101U);
@@ -153,7 +162,8 @@ TEST(ConnEvents, AnUnknownEventKindIsIgnoredAndTheNextOnesStillRun) {
   EXPECT_TRUE(rig.State() == State::Hello);
   rig.script.Event(TPP_LINK_CONN_DOWN);
   rig.conn.pump(2);
-  rig.script.Event(TPP_LINK_CONN_UP, 0);  // an UP without a unit size: refused before it asks for a nonce
+  rig.script.Event(TPP_LINK_CONN_UP,
+                   0);  // an UP without a unit size: refused before it asks for a nonce
   rig.conn.pump(3);
   EXPECT_TRUE(rig.State() == State::Closed);
   EXPECT_EQ(g_source[0].calls, 1U);
@@ -161,7 +171,9 @@ TEST(ConnEvents, AnUnknownEventKindIsIgnoredAndTheNextOnesStillRun) {
 }
 
 TEST(ConnEvents, WithoutTheEventsHookEverythingStaysAsItWas) {
-  for (const tpp_link_conn_hooks* hooks : {static_cast<const tpp_link_conn_hooks*>(nullptr), &kWaitOnly}) {  // none, or no events: up at the first pump
+  for (const tpp_link_conn_hooks* hooks :
+       {static_cast<const tpp_link_conn_hooks*>(nullptr),
+        &kWaitOnly}) {  // none, or no events: up at the first pump
     Device rig(0, hooks);
     rig.script.Event(TPP_LINK_CONN_DOWN);  // never asked for
     EXPECT_TRUE(rig.State() == State::Closed);
@@ -169,8 +181,9 @@ TEST(ConnEvents, WithoutTheEventsHookEverythingStaysAsItWas) {
     EXPECT_TRUE(rig.State() == State::Hello);
     EXPECT_EQ(rig.script.event_calls, 0);
     ASSERT_FALSE(rig.script.sent.empty());
-    EXPECT_EQ(HelloNonce(rig.script.sent[0]), 1000U);  // the source's first value, as it is
-    EXPECT_EQ(rig.Mtu(), 244U);                        // the unit size of the facts
+    EXPECT_EQ(HelloNonce(rig.script.sent[0]),
+              1000U);            // the source's first value, as it is
+    EXPECT_EQ(rig.Mtu(), 244U);  // the unit size of the facts
     const std::size_t sent = rig.script.sent.size();
     rig.conn.pump(501);
     EXPECT_TRUE(rig.State() == State::Hello);

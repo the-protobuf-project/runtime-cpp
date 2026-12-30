@@ -1,14 +1,17 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/pico2w/examples/config/lwipopts.h
- * The lwIP options of the UDP build test of the board pico2w: lwIP with the sockets API in its own task (NO_SYS 0), IPv4 and UDP over the CYW43439 (DHCP for the address),
- * the options that the Link UDP driver needs (sockets, poll, receive timeouts) and a modest memory. Licence: the Pico SDK's licence for the radio allows it on Pico W family
- * boards only; this file is only ours. COMPILES ONLY.
+ * The lwIP options of the UDP build test of the board pico2w: lwIP with the sockets API
+ * in its own task (NO_SYS 0), IPv4 and UDP over the CYW43439 (DHCP for the address), the
+ * options that the Link UDP driver needs (sockets, poll, receive timeouts) and a modest
+ * memory. Licence: the Pico SDK's licence for the radio allows it on Pico W family boards
+ * only; this file is only ours. COMPILES ONLY.
  * @ingroup link_boards */
 #ifndef TPP_PICO2W_LWIPOPTS_H_
 #define TPP_PICO2W_LWIPOPTS_H_
 
-/** lwIP runs in its own task, over the FreeRTOS of the SDK (sys_arch of pico_lwip_freertos). */
+/** lwIP runs in its own task, over the FreeRTOS of the SDK (sys_arch of
+ * pico_lwip_freertos). */
 #define NO_SYS 0
 /** Sockets. */
 #define LWIP_SOCKET 1
@@ -21,8 +24,9 @@
 /** The netconn API under the sockets. */
 #define LWIP_NETCONN 1
 /**
- * errno is the C library's (picolibc's is thread-local): the SDK passes -DLWIP_PROVIDE_ERRNO=1, which would make lwIP declare a plain errno of its own, so that the
- * link fails with "TLS reference mismatches non-TLS reference".
+ * errno is the C library's (picolibc's is thread-local): the SDK passes
+ * -DLWIP_PROVIDE_ERRNO=1, which would make lwIP declare a plain errno of its own, so that
+ * the link fails with "TLS reference mismatches non-TLS reference".
  */
 #undef LWIP_PROVIDE_ERRNO
 /** lwIP includes the C library's <errno.h>. */

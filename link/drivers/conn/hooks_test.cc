@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/conn/hooks_test.cc The two hooks of a conn (api.md section 7.1), with the scripted driver of hooks_script.h: no hooks, wait, a bad table. @ingroup link_conn */
+/** @file link/drivers/conn/hooks_test.cc The two hooks of a conn (api.md section 7.1),
+ * with the scripted driver of hooks_script.h: no hooks, wait, a bad table.
+ * @ingroup link_conn */
 #include <cstddef>
 
 #include "gtest/gtest.h"
@@ -11,7 +13,9 @@ namespace {
 using namespace hooks_test;  // NOLINT: the test names of the scripted driver
 
 TEST(ConnHooks, WithoutHooksNothingChanges) {
-  for (const tpp_link_conn_hooks* hooks : {static_cast<const tpp_link_conn_hooks*>(nullptr), &kWaitOnly}) {  // none, or no events: up at the first step
+  for (const tpp_link_conn_hooks* hooks :
+       {static_cast<const tpp_link_conn_hooks*>(nullptr),
+        &kWaitOnly}) {  // none, or no events: up at the first step
     Rig rig(hooks);
     rig.script.Event(TPP_LINK_CONN_DOWN);  // never asked for
     EXPECT_EQ(rig.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_CLOSED));
@@ -98,20 +102,25 @@ TEST(ConnHooks, WakeWithoutAHookAnEmptyConnAndANullAreAnswered) {
   EXPECT_EQ(tpp_link_conn_wake(&empty), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_conn_wake(nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   tpp_link_conn_close(&none.conn);
-  EXPECT_EQ(tpp_link_conn_wake(&none.conn), TPP_LINK_E_INVALID_ARGUMENT);  // closed: the conn is empty
+  EXPECT_EQ(tpp_link_conn_wake(&none.conn),
+            TPP_LINK_E_INVALID_ARGUMENT);  // closed: the conn is empty
 }
 
 TEST(ConnHooks, ATableOfTheOldSizeIsTakenWithNoWakeAndItsLastWordIsNotRead) {
   Rig rig(&kAll);
   tpp_link_conn_hooks old = kAll;
-  old.struct_size = static_cast<std::uint32_t>(offsetof(tpp_link_conn_hooks, wake));  // the release before wake: it ends at wait
+  old.struct_size = static_cast<std::uint32_t>(
+      offsetof(tpp_link_conn_hooks, wake));  // the release before wake: it ends at wait
   tpp_link_conn_hook(&rig.conn, &old);
   ASSERT_EQ(rig.conn.hooks, &old);  // taken, not refused
   EXPECT_EQ(tpp_link_conn_wait(&rig.conn, 9), TPP_LINK_OK);
   EXPECT_EQ(rig.script.last_wait, 9U);
-  EXPECT_EQ(tpp_link_conn_wake(&rig.conn), TPP_LINK_E_UNSUPPORTED);  // wake is set in this copy, but the table does not reach it
+  EXPECT_EQ(tpp_link_conn_wake(&rig.conn),
+            TPP_LINK_E_UNSUPPORTED);  // wake is set in this copy, but the table does not
+                                      // reach it
   EXPECT_EQ(rig.script.wake_calls, 0);
-  old.struct_size = static_cast<std::uint32_t>(offsetof(tpp_link_conn_hooks, wake)) - 1;  // below the old size: refused, as before
+  old.struct_size = static_cast<std::uint32_t>(offsetof(tpp_link_conn_hooks, wake)) -
+                    1;  // below the old size: refused, as before
   tpp_link_conn_hook(&rig.conn, &old);
   EXPECT_EQ(rig.conn.hooks, nullptr);
 }

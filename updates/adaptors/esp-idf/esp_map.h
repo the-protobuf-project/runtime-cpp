@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file updates/adaptors/esp-idf/esp_map.h
- * Inside the ESP-IDF adaptor: the numbers of codes.h for the esp_err_t of the calls. A vendor code never leaves the adaptor (platform.h).
+ * Inside the ESP-IDF adaptor: the numbers of codes.h for the esp_err_t of the calls. A
+ * vendor code never leaves the adaptor (platform.h).
  * @ingroup updates_adaptors */
 #ifndef TPP_UPDATES_ESP_MAP_H_
 #define TPP_UPDATES_ESP_MAP_H_
@@ -10,7 +11,8 @@
 #include "esp_ota_ops.h"
 #include "tpp/updates/codes.h"
 
-/** The result of a call of ESP-IDF as a result of the core. @param err the esp_err_t @return the result of the core (IO for a code with no match) */
+/** The result of a call of ESP-IDF as a result of the core. @param err the esp_err_t
+ * @return the result of the core (IO for a code with no match) */
 static inline int32_t tpp_updates_esp_map(esp_err_t err) {
     switch (err) {
         case ESP_OK:

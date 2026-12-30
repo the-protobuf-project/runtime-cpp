@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/src/parts.cpp parts.cpp: the LED and the button. They call tpp/hw.h and nothing else. @ingroup fw_parts */
+/** @file firmware/parts/src/parts.cpp parts.cpp: the LED and the button. They call
+ * tpp/hw.h and nothing else. @ingroup fw_parts */
 #include "tpp/firmware/parts/parts.hpp"
 
 namespace tpp::fw {
@@ -34,7 +35,9 @@ bool Led::is_on() const {
 }
 
 int32_t Button::start() {
-  const tpp_hw_pin_mode mode = pull_ == Pull::Up ? TPP_HW_PIN_INPUT_PULL_UP : pull_ == Pull::Down ? TPP_HW_PIN_INPUT_PULL_DOWN : TPP_HW_PIN_INPUT;
+  const tpp_hw_pin_mode mode = pull_ == Pull::Up     ? TPP_HW_PIN_INPUT_PULL_UP
+                               : pull_ == Pull::Down ? TPP_HW_PIN_INPUT_PULL_DOWN
+                                                     : TPP_HW_PIN_INPUT;
   last_ = tpp_hw_pin_setup(pin_, mode, 0);
   if (last_ != TPP_LINK_OK) {
     return last_;

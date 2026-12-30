@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/parser_impl.h parser_impl.h: the parser class shared by parser.cc (blocks, macros) and parser_lines.cc (the lines of a block). @ingroup link_tests */
+/** @file link/tests/vectors/parser/parser_impl.h parser_impl.h: the parser class shared
+ * by parser.cc (blocks, macros) and parser_lines.cc (the lines of a block).
+ * @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_PARSER_IMPL_H_
 #define TPP_TESTS_VEC_PARSER_IMPL_H_
 
@@ -25,7 +27,8 @@ struct Macro {
 class Parser {
  public:
   /** A parser of the file at path; results go to *out and the first error to *error. */
-  Parser(const std::string& path, File* out, ParseError* error) : path_(path), out_(out), error_(error) {}
+  Parser(const std::string& path, File* out, ParseError* error)
+      : path_(path), out_(out), error_(error) {}
 
   /** Parses all of text; true when there was no error. */
   bool Run(const std::string& text);
@@ -33,7 +36,8 @@ class Parser {
  private:
   /** Records the first error at line and returns false. */
   bool Fail(int line, const std::string& message);
-  /** One line of text: strips the comment, splits it into tokens and hands it to the block it belongs to. */
+  /** One line of text: strips the comment, splits it into tokens and hands it to the
+   * block it belongs to. */
   bool Line(int line, const std::string& raw);
   /** "case NAME" or "macro NAME" outside a block. */
   bool Open(int line, const std::vector<std::string>& tok);

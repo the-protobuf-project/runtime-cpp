@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/progress_test.cc Progress ACKs, duplicates and gaps at the receiver (spec.md section 6.2): when they are sent, what they carry, when they are not. @ingroup link_tests */
+/** @file link/tests/channel/progress_test.cc Progress ACKs, duplicates and gaps at the
+ * receiver (spec.md section 6.2): when they are sent, what they carry, when they are not.
+ * @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -10,7 +12,8 @@
 namespace tpp_test {
 namespace {
 
-// A message of 7 payload bytes in fragments of 2, 2, 2 and 1 bytes (seq 0, channel 1, id 32).
+// A message of 7 payload bytes in fragments of 2, 2, 2 and 1 bytes (seq 0, channel 1, id
+// 32).
 static const char* const kFrag[4] = {
     "1310000007"
     "20AABB",
@@ -37,9 +40,11 @@ TEST(Progress, ASenderGetsAProgressAckAfterEveryHalfWindowOfFragments) {
   (void)r.Rx(kFrag[2]);
   EXPECT_EQ(r.Tx(), "-");  // the counter was reset by the progress ACK
   (void)r.Rx(kFrag[3]);
-  EXPECT_EQ(r.Tx(), "201000");  // the completing fragment gets the final ACK, not a progress ACK
+  EXPECT_EQ(r.Tx(),
+            "201000");  // the completing fragment gets the final ACK, not a progress ACK
   ASSERT_EQ(App().delivered.size(), 1U);
-  EXPECT_EQ(App().delivered[0].payload, (Bytes{0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x11}));
+  EXPECT_EQ(App().delivered[0].payload,
+            (Bytes{0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x11}));
 }
 
 TEST(Progress, AWindowOfOneAcknowledgesEveryFragment) {

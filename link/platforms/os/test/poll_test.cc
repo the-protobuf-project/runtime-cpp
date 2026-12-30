@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/os/test/poll_test.cc tpp_os_posix_poll: one sleep on a descriptor and on a signal. A wake that came before is met at once and taken out, a descriptor that is ready does not take
- * a wake that is kept, the time ends it, and no signal is no signal. @ingroup link_os */
+/** @file link/platforms/os/test/poll_test.cc tpp_os_posix_poll: one sleep on a descriptor
+ * and on a signal. A wake that came before is met at once and taken out, a descriptor
+ * that is ready does not take a wake that is kept, the time ends it, and no signal is no
+ * signal. @ingroup link_os */
 #include <poll.h>
 #include <unistd.h>
 
@@ -55,7 +57,8 @@ TEST(PosixPoll, ADescriptorThatIsReadyEndsItAndTakesAWakeThatIsReadyToo) {
   EXPECT_LT(r.Poll(5000, &rc, &r.sig), 500U);
   EXPECT_EQ(rc, 1);
   tpp_os_signal_wake(&r.sig);
-  EXPECT_LT(r.Poll(5000, &rc, &r.sig), 500U);  // both ready: one poll, and the wake is taken out
+  EXPECT_LT(r.Poll(5000, &rc, &r.sig),
+            500U);  // both ready: one poll, and the wake is taken out
   EXPECT_EQ(rc, 1);
   char c = 0;
   ASSERT_EQ(read(r.fds[0], &c, 1), 1);
@@ -88,7 +91,8 @@ TEST(PosixPoll, TheTimeEndsItAndNoSignalIsNoSignal) {
   EXPECT_GE(r.Poll(100, &rc, nullptr), 90U);
   EXPECT_EQ(rc, 0);
   tpp_os_signal zeroed = {};
-  EXPECT_GE(r.Poll(100, &rc, &zeroed), 90U);  // a zeroed signal has no descriptor: only fd is polled
+  EXPECT_GE(r.Poll(100, &rc, &zeroed),
+            90U);  // a zeroed signal has no descriptor: only fd is polled
   EXPECT_EQ(rc, 0);
   tpp_os_signal_wake(&r.sig);
   EXPECT_LT(r.Poll(0, &rc, nullptr), 500U);  // no signal given: the kept wake is not seen

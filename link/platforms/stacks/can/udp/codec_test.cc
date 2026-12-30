@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/can/udp/codec_test.cc The datagram of the UDP CAN port (test only): the bytes of the example of the design note, every format round trip, and every rule that drops a datagram without a word. @ingroup link_stacks */
+/** @file link/platforms/stacks/can/udp/codec_test.cc The datagram of the UDP CAN port
+ * (test only): the bytes of the example of the design note, every format round trip, and
+ * every rule that drops a datagram without a word. @ingroup link_stacks */
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -28,7 +30,8 @@ int Dec(const Bytes& b, tpp_can_frame* f) {
   return tpp_can_udp_decode(b.data(), static_cast<std::uint32_t>(b.size()), f);
 }
 
-// The example of the design note: the frame 0x123, classic, data 01 02 is 00 00 01 23 00 02 01 02.
+// The example of the design note: the frame 0x123, classic, data 01 02 is 00 00 01 23 00
+// 02 01 02.
 TEST(CanUdpCodec, TheExampleOfTheNote) {
   std::uint8_t d[TPP_CAN_UDP_MAX];
   ASSERT_EQ(tpp_can_udp_encode(&(const tpp_can_frame&)Frame(0x123, 0, {1, 2}), d), 8u);
@@ -44,7 +47,8 @@ TEST(CanUdpCodec, EveryFormatRoundTrips) {
   for (std::uint32_t len : {0u, 1u, 8u, 12u, 16u, 20u, 24u, 32u, 48u, 64u}) {
     for (const int flags : {0, 1, 2, 3, 6, 7}) {
       const bool fd = (flags & 2) != 0;
-      tpp_can_frame f = Frame((flags & 1) ? 0x1FFFFFFFu : 0x7FFu, static_cast<std::uint8_t>(flags), Bytes(len, 0x5A));
+      tpp_can_frame f = Frame((flags & 1) ? 0x1FFFFFFFu : 0x7FFu,
+                              static_cast<std::uint8_t>(flags), Bytes(len, 0x5A));
       const std::uint32_t n = tpp_can_udp_encode(&f, d);
       if (len > 8 && !fd) {
         EXPECT_EQ(n, 0u) << "len " << len << " flags " << flags;
@@ -54,7 +58,8 @@ TEST(CanUdpCodec, EveryFormatRoundTrips) {
       tpp_can_frame g;
       ASSERT_EQ(tpp_can_udp_decode(d, n, &g), 1);
       const auto* sent = reinterpret_cast<const std::uint8_t*>(&f);
-      EXPECT_TRUE(std::equal(sent, sent + sizeof f, reinterpret_cast<const std::uint8_t*>(&g)));
+      EXPECT_TRUE(
+          std::equal(sent, sent + sizeof f, reinterpret_cast<const std::uint8_t*>(&g)));
     }
   }
 }

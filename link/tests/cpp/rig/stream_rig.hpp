@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/rig/stream_rig.hpp The rig of the tests of streaming calls: the three methods, an open pair, and helpers that move time until something happens. @ingroup link_tests */
+/** @file link/tests/cpp/rig/stream_rig.hpp The rig of the tests of streaming calls: the
+ * three methods, an open pair, and helpers that move time until something happens.
+ * @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_STREAM_RIG_HPP_
 #define TPP_TESTS_CPP_STREAM_RIG_HPP_
 
@@ -32,8 +34,10 @@ struct Events {
   }
 };
 
-/// Moves the clock a millisecond at a time until done() or ms have passed; true when done() holds.
-inline bool RunUntil(Pair<>& p, const std::function<bool()>& done, std::uint32_t ms = 3000) {
+/// Moves the clock a millisecond at a time until done() or ms have passed; true when
+/// done() holds.
+inline bool RunUntil(Pair<>& p, const std::function<bool()>& done,
+                     std::uint32_t ms = 3000) {
   for (std::uint32_t i = 0; i < ms && !done(); ++i) {
     p.Run(1);
   }

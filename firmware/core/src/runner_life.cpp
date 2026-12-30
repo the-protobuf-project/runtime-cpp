@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/src/runner_life.cpp runner_life.cpp: the life of the device inside the runner: Boot (outputs first), Check, the moves on Link's events, the safe levels and the deadlines. @ingroup fw_core */
+/** @file firmware/core/src/runner_life.cpp runner_life.cpp: the life of the device inside
+ * the runner: Boot (outputs first), Check, the moves on Link's events, the safe levels
+ * and the deadlines. @ingroup fw_core */
 #include <algorithm>
 
 #include "tpp/firmware/pins/pin_memory.hpp"
@@ -20,10 +22,12 @@ int32_t Runner::drive_safe(bool all, bool setup) {
     if (w.role != Role::Output || (!all && !w.needs_link)) {
       continue;
     }
-    const int32_t rc = setup ? tpp_hw_pin_setup(w.pin, TPP_HW_PIN_OUTPUT, w.safe) : tpp_hw_pin_write(w.pin, w.safe);
+    const int32_t rc = setup ? tpp_hw_pin_setup(w.pin, TPP_HW_PIN_OUTPUT, w.safe)
+                             : tpp_hw_pin_write(w.pin, w.safe);
     first = first == TPP_LINK_OK ? rc : first;
   }
-  for (std::size_t i = 0; i < nparts_; ++i) {  // the parts whose safe state is more than a level
+  for (std::size_t i = 0; i < nparts_;
+       ++i) {  // the parts whose safe state is more than a level
     if (!all && !parts_[i]->needs_link()) {
       continue;
     }
@@ -36,7 +40,8 @@ int32_t Runner::drive_safe(bool all, bool setup) {
 bool Runner::away_from_safe() const {
   for (const Wire& w : wiring_) {
     int32_t level = 0;
-    if (w.role == Role::Output && w.needs_link && tpp_hw_pin_read(w.pin, &level) == TPP_LINK_OK && level != w.safe) {
+    if (w.role == Role::Output && w.needs_link &&
+        tpp_hw_pin_read(w.pin, &level) == TPP_LINK_OK && level != w.safe) {
       return true;
     }
   }
@@ -53,8 +58,10 @@ link::Status Runner::boot(std::uint64_t now) {
     return link::Status::BadState;
   }
   now_ = now;
-  DriveRememberedPins(wiring_);                  // before anything else: a crash may have left a commanded pin driven
-  const int32_t first = drive_safe(true, true);  // and the outputs of the wiring: the pins are safe from here on
+  DriveRememberedPins(
+      wiring_);  // before anything else: a crash may have left a commanded pin driven
+  const int32_t first = drive_safe(
+      true, true);  // and the outputs of the wiring: the pins are safe from here on
   tpp_hw_reset reason = TPP_HW_RESET_UNKNOWN;
   if (tpp_hw_reset_reason(&reason) != TPP_LINK_OK) {
     reason = TPP_HW_RESET_UNKNOWN;
@@ -84,7 +91,9 @@ link::Status Runner::start(std::uint64_t now) {
     const int32_t rc = parts_[i]->start();
     first = first == TPP_LINK_OK ? rc : first;
   }
-  bool watched = gate_ == nullptr;  // the claim needs its button watched; the application may do that already
+  bool watched =
+      gate_ ==
+      nullptr;  // the claim needs its button watched; the application may do that already
   for (std::size_t i = 0; i < nwatches_; ++i) {
     watched = watched || watches_[i].button->pin() == gate_->button().pin();
   }
@@ -92,7 +101,9 @@ link::Status Runner::start(std::uint64_t now) {
     first = TPP_LINK_E_WOULD_BLOCK;
   }
   for (std::size_t i = 0; i < nwatches_; ++i) {
-    const int32_t rc = tpp_hw_pin_watch(watches_[i].button->pin(), TPP_HW_EDGE_BOTH, static_cast<std::uint32_t>(i), &Runner::post_c, this);
+    const int32_t rc =
+        tpp_hw_pin_watch(watches_[i].button->pin(), TPP_HW_EDGE_BOTH,
+                         static_cast<std::uint32_t>(i), &Runner::post_c, this);
     first = first == TPP_LINK_OK ? rc : first;
   }
   if (boot_info_.crashes > 0) {
@@ -130,7 +141,8 @@ void Runner::link_event(const link::Event& event) {
   if (event.code == link::Ev::Lost) {
     session_ = false;
   }
-  if (event.code == link::Ev::Open && (life == Life::LinkWait || life == Life::LinkLost)) {
+  if (event.code == link::Ev::Open &&
+      (life == Life::LinkWait || life == Life::LinkLost)) {
     enter_running();
   } else if (event.code == link::Ev::Lost && life == Life::Running) {
     go(Life::LinkLost);
@@ -145,7 +157,8 @@ void Runner::service_deadlines(std::uint64_t now) {
     healthy_at_ = UINT64_MAX;
     crash_.healthy();
   }
-  if (now >= safe_at_) {  // the link has been lost for safe_after: outputs that need it go safe and stay there until commanded again
+  if (now >= safe_at_) {  // the link has been lost for safe_after: outputs that need it
+                          // go safe and stay there until commanded again
     safe_at_ = UINT64_MAX;
     (void)drive_safe(false, false);
   }
@@ -156,7 +169,8 @@ void Runner::service_deadlines(std::uint64_t now) {
 }
 
 std::uint64_t Runner::service_ping(std::uint64_t now) {
-  // With no link, an output that needs one may be switched on by the application, but never for longer than safe_after.
+  // With no link, an output that needs one may be switched on by the application, but
+  // never for longer than safe_after.
   const bool no_link = life_.state() == Life::LinkLost || life_.state() == Life::LinkWait;
   if (no_link && safe_at_ == UINT64_MAX && away_from_safe()) {
     safe_at_ = now + opt_.safe_after_ms;
@@ -176,8 +190,9 @@ std::uint64_t Runner::service_ping(std::uint64_t now) {
   if (ping_busy_ || !conn_.open()) {
     return UINT64_MAX;
   }
-  ping_busy_ = conn_->ping([this](link::Rpc) { ping_busy_ = false; }, now).ok();  // Link raises Lost when its retries run out
-  return conn_.pump(now);                                                         // the PING leaves now
+  ping_busy_ = conn_->ping([this](link::Rpc) { ping_busy_ = false; }, now)
+                   .ok();  // Link raises Lost when its retries run out
+  return conn_.pump(now);  // the PING leaves now
 }
 
 std::uint64_t Runner::next_deadline() const {

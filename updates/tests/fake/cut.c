@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/fake/cut.c The power cut of the fakes; see cut.h. @ingroup updates_tests */
+/** @file updates/tests/fake/cut.c The power cut of the fakes; see cut.h.
+ * @ingroup updates_tests */
 #include "updates/tests/fake/cut.h"
 
 #include <string.h>
@@ -42,7 +43,8 @@ uint32_t fake_cut_op(fake_cut *c, uint32_t kind) {
     return c->mode == FAKE_CUT_TORN && kind != FAKE_OP_BOOT ? FAKE_TEAR : FAKE_SKIP;
 }
 
-/** Ends an operation: with an AFTER cut pending the power goes now and the result is TPP_UPDATES_E_IO, else rc. */
+/** Ends an operation: with an AFTER cut pending the power goes now and the result is
+ * TPP_UPDATES_E_IO, else rc. */
 int32_t fake_cut_end(fake_cut *c, int32_t rc) {
     if (!c->after_pending) {
         return rc;

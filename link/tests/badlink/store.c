@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/badlink/store.c Slot store of the bad link; see impl.h. @ingroup link_tests */
+/** @file link/tests/badlink/store.c Slot store of the bad link; see impl.h.
+ * @ingroup link_tests */
 #include <stddef.h>
 
 #include "link/tests/badlink/impl.h"
@@ -20,7 +21,8 @@ uint32_t tpp_host_bad_free_slot(const tpp_host_bad *b) {
     return TPP_HOST_BAD_NONE;
 }
 
-/// The stored slot that is due now with the earliest due time (the oldest first on a tie); TPP_HOST_BAD_NONE when none is due.
+/// The stored slot that is due now with the earliest due time (the oldest first on a
+/// tie); TPP_HOST_BAD_NONE when none is due.
 uint32_t tpp_host_bad_pick_due(const tpp_host_bad *b) {
     uint32_t best = TPP_HOST_BAD_NONE;
     for (uint32_t i = 0u; i < b->cfg.slot_count; i++) {
@@ -28,7 +30,8 @@ uint32_t tpp_host_bad_pick_due(const tpp_host_bad *b) {
         if (s->state == TPP_HOST_BAD_FREE || s->due_ms > b->now_ms) {
             continue;
         }
-        if (best == TPP_HOST_BAD_NONE || s->due_ms < b->cfg.slots[best].due_ms || (s->due_ms == b->cfg.slots[best].due_ms && s->seq < b->cfg.slots[best].seq)) {
+        if (best == TPP_HOST_BAD_NONE || s->due_ms < b->cfg.slots[best].due_ms ||
+            (s->due_ms == b->cfg.slots[best].due_ms && s->seq < b->cfg.slots[best].seq)) {
             best = i;
         }
     }

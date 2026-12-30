@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/call/fail_ok_test.cc Failing a served call with Rpc::Ok is refused: Reply::fail and StreamReply::fail send nothing and answer InvalidArgument, and the call stays open, so the handler can
- * still answer it. A failure with Ok would be an answer with no payload, which finish() and ok() are for. Two links over the pair of rig.hpp. @ingroup link_tests */
+/** @file link/tests/cpp/call/fail_ok_test.cc Failing a served call with Rpc::Ok is
+ * refused: Reply::fail and StreamReply::fail send nothing and answer InvalidArgument, and
+ * the call stays open, so the handler can still answer it. A failure with Ok would be an
+ * answer with no payload, which finish() and ok() are for. Two links over the pair of
+ * rig.hpp. @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_rig.hpp"
 
 namespace tpp_test {
@@ -21,7 +24,9 @@ TEST(FailWithOk, AReplyOfAUnaryCallRefusesItAndStaysOpen) {
   }));
   Outcome<Interval> out;
   bool done = false;
-  const Result<Call> c = p.b.call(kUnary, Interval{1}, 5000, [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);
+  const Result<Call> c = p.b.call(
+      kUnary, Interval{1}, 5000,
+      [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return done; }));
   EXPECT_ST(refused, InvalidArgument);
@@ -42,7 +47,9 @@ TEST(FailWithOk, AReplyOfAUnaryCallStillFailsWithAnotherStatus) {
   }));
   Outcome<Interval> out;
   bool done = false;
-  const Result<Call> c = p.b.call(kUnary, Interval{1}, 5000, [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);
+  const Result<Call> c = p.b.call(
+      kUnary, Interval{1}, 5000,
+      [&](const Outcome<Interval>& o) { out = o, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return done; }));
   EXPECT_ST(refused, InvalidArgument);
@@ -55,17 +62,20 @@ TEST(FailWithOk, AStreamReplyRefusesItAndFinishesOrFailsLater) {
   Pair<> p;
   Status refused = Status::Ok, finished = Status::BadState;
   ASSERT_TRUE(p.Open());
-  ASSERT_TRUE(p.a.serve(kCount, [&](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step != Step::Start) {
-      return Status::Ok;
-    }
-    refused = out.fail(Rpc::Ok);
-    finished = out.finish();  // the call is still open
-    return Status::Ok;
-  }));
+  ASSERT_TRUE(
+      p.a.serve(kCount, [&](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
+        if (in.step != Step::Start) {
+          return Status::Ok;
+        }
+        refused = out.fail(Rpc::Ok);
+        finished = out.finish();  // the call is still open
+        return Status::Ok;
+      }));
   Rpc end = Rpc::Unknown;
   bool done = false;
-  const Result<Call> c = p.b.call(kCount, Interval{0}, 5000, [](Incoming<Interval>&) {}, [&](Rpc r) { end = r, done = true; }, p.now);
+  const Result<Call> c = p.b.call(
+      kCount, Interval{0}, 5000, [](Incoming<Interval>&) {},
+      [&](Rpc r) { end = r, done = true; }, p.now);
   ASSERT_TRUE(c);
   EXPECT_TRUE(RunUntil(p, [&] { return done; }));
   EXPECT_ST(refused, InvalidArgument);
@@ -78,27 +88,33 @@ TEST(FailWithOk, ABothStreamsReplyAndARequestStreamReplyRefuseIt) {
   Pair<> p;
   Status both = Status::Ok, sum = Status::Ok;
   ASSERT_TRUE(p.Open());
-  ASSERT_TRUE(p.a.serve(kEcho, [&both](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step == Step::Start) {
-      both = out.fail(Rpc::Ok);
-    }
-    return in.step == Step::Start ? out.fail(Rpc::ResourceExhausted) : Status(Status::Ok);
-  }));
-  ASSERT_TRUE(p.a.serve(kSum, [&sum](Incoming<Interval>& in, Reply<Interval> r) -> Status {
-    if (in.step == Step::End) {
-      sum = r.fail(Rpc::Ok);
-    }
-    return in.step == Step::End ? r.fail(Rpc::ResourceExhausted) : Status(Status::Ok);
-  }));
+  ASSERT_TRUE(p.a.serve(
+      kEcho, [&both](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
+        if (in.step == Step::Start) {
+          both = out.fail(Rpc::Ok);
+        }
+        return in.step == Step::Start ? out.fail(Rpc::ResourceExhausted)
+                                      : Status(Status::Ok);
+      }));
+  ASSERT_TRUE(
+      p.a.serve(kSum, [&sum](Incoming<Interval>& in, Reply<Interval> r) -> Status {
+        if (in.step == Step::End) {
+          sum = r.fail(Rpc::Ok);
+        }
+        return in.step == Step::End ? r.fail(Rpc::ResourceExhausted) : Status(Status::Ok);
+      }));
   Rpc e1 = Rpc::Unknown, e2 = Rpc::Unknown;
-  const Result<RequestStreamCall<Interval>> echo = p.b.call(kEcho, 5000, [](Incoming<Interval>&) {}, [&e1](Rpc r) { e1 = r; }, p.now);
+  const Result<RequestStreamCall<Interval>> echo =
+      p.b.call(kEcho, 5000, [](Incoming<Interval>&) {}, [&e1](Rpc r) { e1 = r; }, p.now);
   ASSERT_TRUE(echo);
   p.Settle();
-  Result<RequestStreamCall<Interval>> add = p.b.call(kSum, 5000, [&e2](const Outcome<Interval>& o) { e2 = o.status; }, p.now);
+  Result<RequestStreamCall<Interval>> add =
+      p.b.call(kSum, 5000, [&e2](const Outcome<Interval>& o) { e2 = o.status; }, p.now);
   ASSERT_TRUE(add);
   p.Settle();
   EXPECT_ST(add.value().end(p.now), Ok);
-  EXPECT_TRUE(RunUntil(p, [&] { return e1 == Rpc::ResourceExhausted && e2 == Rpc::ResourceExhausted; }));
+  EXPECT_TRUE(RunUntil(
+      p, [&] { return e1 == Rpc::ResourceExhausted && e2 == Rpc::ResourceExhausted; }));
   EXPECT_ST(both, InvalidArgument);
   EXPECT_ST(sum, InvalidArgument);
 }

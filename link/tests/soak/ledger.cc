@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/soak/ledger.cc The checks of the soak; see ledger.h. @ingroup link_tests */
+/** @file link/tests/soak/ledger.cc The checks of the soak; see ledger.h.
+ * @ingroup link_tests */
 #include "link/tests/soak/ledger.h"
 
 #include <cstdarg>
@@ -22,14 +23,17 @@ int FirstDiff(const std::uint8_t* a, const std::uint8_t* b, std::uint32_t n) {
 /// "ch2 A->B ack" for a stream key.
 std::string Name(std::uint32_t key) {
   char b[48];
-  std::snprintf(b, sizeof b, "%s ch%u %s", ((key / 2U) / kChannels) == 0U ? "A->B" : "B->A", (key / 2U) % kChannels + 1U,
-                (key & 1U) != 0U ? "best-effort" : "acked");
+  std::snprintf(b, sizeof b, "%s ch%u %s",
+                ((key / 2U) / kChannels) == 0U ? "A->B" : "B->A",
+                (key / 2U) % kChannels + 1U, (key & 1U) != 0U ? "best-effort" : "acked");
   return b;
 }
 }  // namespace
 
 /// Records a failure (printf form); the first one is kept with the time.
-void Ledger::Fail(const char* fmt, ...) {  // NOLINT(cert-dcl50-cpp): printf's own form, which the compiler checks
+void Ledger::Fail(
+    const char* fmt,
+    ...) {  // NOLINT(cert-dcl50-cpp): printf's own form, which the compiler checks
   char b[300];
   va_list ap;
   va_start(ap, fmt);
@@ -40,7 +44,8 @@ void Ledger::Fail(const char* fmt, ...) {  // NOLINT(cert-dcl50-cpp): printf's o
   }
 }
 
-/// Records a message the sender is about to start; a message with a result to wait for counts as pending.
+/// Records a message the sender is about to start; a message with a result to wait for
+/// counts as pending.
 void Ledger::Begin(std::uint32_t key, Kind kind, std::uint32_t len) {
   Msg m;
   m.len = len;
@@ -59,18 +64,25 @@ void Ledger::Abort(std::uint32_t key) {
   streams_[key].msgs.pop_back();
 }
 
-/// Checks a delivered message against what was sent; its counter, or -1 when it could not be named.
-std::int64_t Ledger::OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind, std::uint32_t id, const std::uint8_t* p, std::uint32_t len,
-                                std::uint32_t rx_session) {
-  if (id < kFirstId || id >= kFirstId + kNames || len == 0U || chan < 1U || chan > kChannels) {
-    Fail("delivery with id %u, channel %u, %u bytes: none of these was sent", id, chan, len);
+/// Checks a delivered message against what was sent; its counter, or -1 when it could not
+/// be named.
+std::int64_t Ledger::OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind,
+                                std::uint32_t id, const std::uint8_t* p,
+                                std::uint32_t len, std::uint32_t rx_session) {
+  if (id < kFirstId || id >= kFirstId + kNames || len == 0U || chan < 1U ||
+      chan > kChannels) {
+    Fail("delivery with id %u, channel %u, %u bytes: none of these was sent", id, chan,
+         len);
     return -1;
   }
   const std::uint32_t counter = (id - kFirstId) | (static_cast<std::uint32_t>(p[0]) << 8);
   const std::uint32_t key = Key(dir, chan, kind == Kind::kBe);
   Stream& s = streams_[key];
   if (counter >= s.msgs.size()) {
-    Fail("%s: delivered counter %u, but only %zu were sent (a phantom or corrupted message)", Name(key).c_str(), counter, s.msgs.size());
+    Fail(
+        "%s: delivered counter %u, but only %zu were sent (a phantom or corrupted "
+        "message)",
+        Name(key).c_str(), counter, s.msgs.size());
     return -1;
   }
   Msg& m = s.msgs[counter];
@@ -78,7 +90,9 @@ std::int64_t Ledger::OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind
   FillPayload(seed_, key, counter, m.len, want.data());
   const int d = len != m.len ? 0 : FirstDiff(want.data(), p, len);
   if (m.kind != kind || len != m.len || d >= 0) {
-    Fail("%s #%u: payload not intact (sent %u bytes, got %u, first difference at byte %d)", Name(key).c_str(), counter, m.len, len, d);
+    Fail(
+        "%s #%u: payload not intact (sent %u bytes, got %u, first difference at byte %d)",
+        Name(key).c_str(), counter, m.len, len, d);
     return -1;
   }
   if (s.rx_session != rx_session) {
@@ -94,7 +108,8 @@ std::int64_t Ledger::OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind
       if (s.last - c >= 16) {
         ++copies_;
       } else {
-        Fail("%s #%u: second copy with the newest delivery only %lld ahead (needs 16)", Name(key).c_str(), counter, static_cast<long long>(s.last - c));
+        Fail("%s #%u: second copy with the newest delivery only %lld ahead (needs 16)",
+             Name(key).c_str(), counter, static_cast<long long>(s.last - c));
       }
     }
     if (m.delivered == 0U) {
@@ -109,20 +124,25 @@ std::int64_t Ledger::OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind
   }
   ++m.delivered;
   if (m.delivered > 1U) {
-    Fail("%s #%u: %s %u times", Name(key).c_str(), counter, kind == Kind::kCall ? "handler ran" : "delivered", m.delivered);
+    Fail("%s #%u: %s %u times", Name(key).c_str(), counter,
+         kind == Kind::kCall ? "handler ran" : "delivered", m.delivered);
   }
   if (c <= s.last) {
-    Fail("%s #%u: delivered after #%lld in the same session (not in sending order)", Name(key).c_str(), counter, static_cast<long long>(s.last));
+    Fail("%s #%u: delivered after #%lld in the same session (not in sending order)",
+         Name(key).c_str(), counter, static_cast<long long>(s.last));
   }
   s.last = c > s.last ? c : s.last;
   return c;
 }
 
-/// Records the final status of a sent message (and checks the reply bytes of a call); a second result is a failure.
-void Ledger::OnResult(std::uint32_t key, std::uint32_t counter, std::int32_t status, const std::uint8_t* p, std::uint32_t len) {
+/// Records the final status of a sent message (and checks the reply bytes of a call); a
+/// second result is a failure.
+void Ledger::OnResult(std::uint32_t key, std::uint32_t counter, std::int32_t status,
+                      const std::uint8_t* p, std::uint32_t len) {
   Msg& m = streams_[key].msgs[counter];
   if (m.status != -1) {
-    Fail("%s #%u: a second result (%d after %d)", Name(key).c_str(), counter, status, m.status);
+    Fail("%s #%u: a second result (%d after %d)", Name(key).c_str(), counter, status,
+         m.status);
     return;
   }
   m.status = status;
@@ -132,12 +152,14 @@ void Ledger::OnResult(std::uint32_t key, std::uint32_t counter, std::int32_t sta
     std::vector<std::uint8_t> want(n);
     FillPayload(seed_, ReplyKey(key), counter, n, want.data());
     if (p == nullptr || len != n || FirstDiff(want.data(), p, n) >= 0) {
-      Fail("%s #%u: the reply is not intact (%u bytes, wanted %u)", Name(key).c_str(), counter, len, n);
+      Fail("%s #%u: the reply is not intact (%u bytes, wanted %u)", Name(key).c_str(),
+           counter, len, n);
     }
   }
 }
 
-/// The end-of-run checks: every started message has its result; OK means exactly once, anything else at most once.
+/// The end-of-run checks: every started message has its result; OK means exactly once,
+/// anything else at most once.
 void Ledger::Audit() {
   for (std::uint32_t key = 0; key < kStreams; ++key) {
     for (std::size_t i = 0; i < streams_[key].msgs.size(); ++i) {
@@ -148,7 +170,8 @@ void Ledger::Audit() {
       if (m.status == -1) {
         Fail("%s #%zu: no result at the end of the run (hang)", Name(key).c_str(), i);
       } else if (m.status == 0 && m.delivered != 1U) {
-        Fail("%s #%zu: result OK but %s %u times", Name(key).c_str(), i, m.kind == Kind::kCall ? "the handler ran" : "delivered", m.delivered);
+        Fail("%s #%zu: result OK but %s %u times", Name(key).c_str(), i,
+             m.kind == Kind::kCall ? "the handler ran" : "delivered", m.delivered);
       }
     }
   }

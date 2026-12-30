@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/post_sleep_test.cpp post_sleep_test.cpp: an idle runner sleeps without spinning, and a post or an alarm wakes it at once; stop ends a sleeping runner; a watched pin posts from the interrupt thread and the button is told on the runner's task. @ingroup fw_core */
+/** @file firmware/core/tests/post_sleep_test.cpp post_sleep_test.cpp: an idle runner
+ * sleeps without spinning, and a post or an alarm wakes it at once; stop ends a sleeping
+ * runner; a watched pin posts from the interrupt thread and the button is told on the
+ * runner's task. @ingroup fw_core */
 #include <atomic>
 #include <chrono>
 #include <thread>
@@ -28,7 +31,9 @@ TEST(Post, AnIdleRunnerSleepsWithoutSpinningAndAPostWakesItAtOnce) {
   std::this_thread::sleep_for(std::chrono::milliseconds(100));
   const std::uint64_t asleep = runner.rounds();
   std::this_thread::sleep_for(std::chrono::milliseconds(200));
-  EXPECT_EQ(runner.rounds(), asleep);  // no rounds while there is nothing to do: it waits, it does not poll
+  EXPECT_EQ(
+      runner.rounds(),
+      asleep);  // no rounds while there is nothing to do: it waits, it does not poll
   ASSERT_TRUE(runner.post({1, 1}).ok());
   EXPECT_TRUE(Eventually([&count] { return count.load() == 1; }));
   EXPECT_GT(runner.rounds(), asleep);
@@ -42,7 +47,8 @@ TEST(Post, AnAlarmWakesTheSleepingRunnerAtItsTime) {
   const std::uint64_t t0 = tpp_os_now_ms();
   ASSERT_TRUE(runner.start(t0).ok());
   std::atomic<std::uint64_t> ran_at{0};
-  ASSERT_TRUE(runner.once(t0 + 100, [&ran_at](std::uint64_t now) { ran_at.store(now); }).ok());
+  ASSERT_TRUE(
+      runner.once(t0 + 100, [&ran_at](std::uint64_t now) { ran_at.store(now); }).ok());
   std::thread loop([&runner] { runner.run(); });
   EXPECT_TRUE(Eventually([&ran_at] { return ran_at.load() != 0; }));
   runner.stop();
@@ -69,7 +75,9 @@ TEST(Post, StopEndsARunnerThatIsAsleep) {
 TEST(Post, AWatchedPinPostsFromTheInterruptThreadAndTheButtonIsToldOnTheRunnersTask) {
   sim::reset();
   Runner runner;
-  tpp::fw::Button button(tpp::fw::Wire{"b", 9, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}, tpp::fw::Button::Pull::Up, 20);
+  tpp::fw::Button button(
+      tpp::fw::Wire{"b", 9, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false},
+      tpp::fw::Button::Pull::Up, 20);
   ASSERT_TRUE(runner.add(button).ok());
   std::atomic<std::uint32_t> presses{0};
   std::atomic<std::thread::id> where{};

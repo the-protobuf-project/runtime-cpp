@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/store/tests/store_room_test.cpp store_room_test.cpp: the room that an application leaves for the owner record, the settings and the hold time: on the simulated store, and the numbers of the rule for NVS
- * (hw/esp-idf/store_room.h). This checks numbers on a computer; no NVS ran. @ingroup fw_store */
+/** @file firmware/store/tests/store_room_test.cpp store_room_test.cpp: the room that an
+ * application leaves for the owner record, the settings and the hold time: on the
+ * simulated store, and the numbers of the rule for NVS (hw/esp-idf/store_room.h). This
+ * checks numbers on a computer; no NVS ran. @ingroup fw_store */
 #include "../hw/esp-idf/store_room.h"
 
 #include "settings_rig.hpp"
@@ -28,10 +30,15 @@ struct Device {
   Device() {
     settings.claim_by(claim);
   }
-  tpp::fw::Store store;                                                                                   ///< The store.
-  tpp::fw::Button button{tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};  ///< The button.
-  tpp::fw::Claim claim{store, button};                                                                    ///< The claim.
-  Settings settings{store, kRows};                                                                        ///< The settings.
+  /// The store.
+  tpp::fw::Store store;
+  /// The button.
+  tpp::fw::Button button{
+      tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};
+  /// The claim.
+  tpp::fw::Claim claim{store, button};
+  /// The settings.
+  Settings settings{store, kRows};
 };
 /// Writes the settings and the hold time.
 void WriteBoth(Settings& s) {
@@ -46,7 +53,8 @@ TEST(StoreRoom, AnApplicationThatFillsTheStoreFirstLeavesRoomForTheClaim) {
   EXPECT_EQ(d.claim.claim(), ClaimResult::Claimed);
   WriteBoth(d.settings);
   const std::byte two{2};
-  EXPECT_TRUE(d.store.save(kFirstAppKey, {&two, 1}).ok());  // its own values it may change
+  EXPECT_TRUE(
+      d.store.save(kFirstAppKey, {&two, 1}).ok());  // its own values it may change
   EXPECT_EQ(d.store.save(200, {&two, 1}), tpp::link::Status::WouldBlock);
 }
 
@@ -71,7 +79,8 @@ TEST(StoreRoom, AStoreThatIsFullAlreadyStillStartsAndCanBeUsed) {
   EXPECT_FALSE(d.claim.claimed());
   const std::byte two{2};
   EXPECT_TRUE(d.store.save(kFirstAppKey, {&two, 1}).ok());
-  EXPECT_EQ(d.claim.claim(), ClaimResult::NotKept);  // the device runs, and its application can make room
+  EXPECT_EQ(d.claim.claim(),
+            ClaimResult::NotKept);  // the device runs, and its application can make room
   ASSERT_TRUE(d.store.erase(kFirstAppKey).ok());
   EXPECT_FALSE(d.store.save(kFirstAppKey, {&two, 1}).ok());
   EXPECT_EQ(d.claim.claim(), ClaimResult::Claimed);
@@ -88,7 +97,8 @@ TEST(StoreRoom, AnOwnedDeviceWithAFullStoreKeepsItsOwner) {
 }
 
 TEST(StoreRoom, AClaimOnAFilledStoreThatIsCutOrFailsCanAlwaysBeMadeAgain) {
-  for (int mode = 0; mode < 3; ++mode) {  // the power goes; a call fails; a call fails after its work
+  for (int mode = 0; mode < 3;
+       ++mode) {  // the power goes; a call fails; a call fails after its work
     bool came = true;
     for (std::uint32_t at = 0; came; ++at) {
       sim::reset();
@@ -108,7 +118,8 @@ TEST(StoreRoom, AClaimOnAFilledStoreThatIsCutOrFailsCanAlwaysBeMadeAgain) {
       Device d;
       EXPECT_FALSE(d.store.save(200, {&kOne, 1}).ok()) << mode << at;
       const ClaimResult again = d.claim.claim();
-      EXPECT_TRUE(again == ClaimResult::Claimed || again == ClaimResult::Already) << mode << at;
+      EXPECT_TRUE(again == ClaimResult::Claimed || again == ClaimResult::Already)
+          << mode << at;
       WriteBoth(d.settings);
       ASSERT_LT(at, 400u);
     }
@@ -116,26 +127,32 @@ TEST(StoreRoom, AClaimOnAFilledStoreThatIsCutOrFailsCanAlwaysBeMadeAgain) {
 }
 
 TEST(StoreRoom, TheRuleForNvsLeavesAPageWithRoomForEveryRecordOfTheLibrary) {
-  constexpr std::uint32_t kFull = 11;  // the entries of a full record, in one piece and with its index, and one more for a cut
+  constexpr std::uint32_t kFull = 11;  // the entries of a full record, in one piece and
+                                       // with its index, and one more for a cut
   EXPECT_EQ(tpp_idf_store_entries(TPP_HW_STORE_VALUE_MAX), kFull);
   EXPECT_EQ(tpp_idf_store_entries(0), 0u);
   EXPECT_EQ(tpp_idf_store_entries(1), 4u);
-  for (std::uint32_t pages = 3; pages <= 64; ++pages) {  // 12 KiB is the least that NVS takes
+  for (std::uint32_t pages = 3; pages <= 64;
+       ++pages) {  // 12 KiB is the least that NVS takes
     const std::uint32_t total = pages * TPP_IDF_NVS_PAGE;
     const std::uint32_t usable = pages - 1;  // one stays free
     std::uint32_t available = usable * TPP_IDF_NVS_PAGE;
     std::uint32_t values = 0;
-    for (; tpp_idf_store_room(available, total, TPP_HW_STORE_VALUE_MAX, 0) != 0; available -= kFull) {
+    for (; tpp_idf_store_room(available, total, TPP_HW_STORE_VALUE_MAX, 0) != 0;
+         available -= kFull) {
       ++values;
     }
     EXPECT_GE(values, 16u) << pages;
-    for (std::uint32_t len = 1; len <= TPP_HW_STORE_VALUE_MAX; ++len) {  // smaller values take what is left
+    for (std::uint32_t len = 1; len <= TPP_HW_STORE_VALUE_MAX;
+         ++len) {  // smaller values take what is left
       while (tpp_idf_store_room(available, total, len, 0) != 0) {
         available -= tpp_idf_store_entries(len);
       }
     }
-    const std::uint32_t library = kFull + 2 * tpp_idf_store_entries(10);  // the settings, the owner, the hold time
-    EXPECT_GE((available - library) / usable, 2 * kFull) << pages;        // on average, so in at least one page
+    const std::uint32_t library =
+        kFull + 2 * tpp_idf_store_entries(10);  // the settings, the owner, the hold time
+    EXPECT_GE((available - library) / usable, 2 * kFull)
+        << pages;  // on average, so in at least one page
   }
 }
 

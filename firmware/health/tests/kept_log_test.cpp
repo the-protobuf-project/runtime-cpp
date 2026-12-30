@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/tests/kept_log_test.cpp kept_log_test.cpp: the kept lines of the log on the simulated chip: written, a watchdog reset or a crash, read with the reset reason beside them; what a power on,
- * a torn line, a full block and a small block do. @ingroup fw_health */
+/** @file firmware/health/tests/kept_log_test.cpp kept_log_test.cpp: the kept lines of the
+ * log on the simulated chip: written, a watchdog reset or a crash, read with the reset
+ * reason beside them; what a power on, a torn line, a full block and a small block do.
+ * @ingroup fw_health */
 #include <cstring>
 #include <memory>
 #include <string>
@@ -17,12 +19,14 @@ using tpp::fw::LogRing;
 namespace sim = tpp::fw::sim;
 
 namespace {
-/// What one start of the chip holds: the ring, with the kept log behind it, as DeviceService wires them.
+/// What one start of the chip holds: the ring, with the kept log behind it, as
+/// DeviceService wires them.
 struct Start {
   KeptLog kept;  ///< The kept lines.
   LogRing log;   ///< The log in RAM.
 };
-/// One Boot: the crash loop rule, the kept log, its lines put into a new ring, and the ring keeping from then on.
+/// One Boot: the crash loop rule, the kept log, its lines put into a new ring, and the
+/// ring keeping from then on.
 std::unique_ptr<Start> Boot(tpp_hw_reset reason) {
   auto s = std::make_unique<Start>();
   s->kept.boot(CrashLoop().boot(reason));
@@ -59,9 +63,11 @@ TEST(KeptLog, ErrorAndWarnLinesSurviveAWatchdogResetWithTheReasonAfterThem) {
   ASSERT_EQ(second->kept.found(), 3u);
   EXPECT_EQ(Found(second->kept, 0), "link lost");
   EXPECT_EQ(Found(second->kept, 1), "store failures 3");
-  EXPECT_EQ(Found(second->kept, 2), "restart, reason " + std::to_string(TPP_HW_RESET_WATCHDOG));
+  EXPECT_EQ(Found(second->kept, 2),
+            "restart, reason " + std::to_string(TPP_HW_RESET_WATCHDOG));
   EXPECT_EQ(second->kept.line(1).level, LogLevel::Error);
-  const tpp::fw::LogEntry* oldest = second->log.after(0);  // the reader of the log sees them as its first lines
+  const tpp::fw::LogEntry* oldest =
+      second->log.after(0);  // the reader of the log sees them as its first lines
   ASSERT_NE(oldest, nullptr);
   EXPECT_STREQ(oldest->text, "link lost");
   EXPECT_EQ(second->log.size(), 3u);
@@ -76,7 +82,8 @@ TEST(KeptLog, ACrashLoopWithNoNewLinesAddsNoMoreRestartLines) {
   auto last = Boot(TPP_HW_RESET_CRASH);
   ASSERT_EQ(last->kept.found(), 2u);
   EXPECT_EQ(Found(last->kept, 0), "panic soon");
-  EXPECT_EQ(Found(last->kept, 1), "restart, reason " + std::to_string(TPP_HW_RESET_CRASH));
+  EXPECT_EQ(Found(last->kept, 1),
+            "restart, reason " + std::to_string(TPP_HW_RESET_CRASH));
 }
 
 TEST(KeptLog, APowerOnStartsEmpty) {
@@ -94,13 +101,16 @@ TEST(KeptLog, AFullBlockKeepsTheNewestAndALongTextIsCut) {
   first->log.add(LogLevel::Error, "a text that is far longer than a slot");
   first.reset();
   auto second = Boot(TPP_HW_RESET_SOFTWARE);
-  ASSERT_EQ(second->kept.found(), KeptLog::kLines);  // the restart line took the place of the oldest
+  ASSERT_EQ(second->kept.found(),
+            KeptLog::kLines);  // the restart line took the place of the oldest
   EXPECT_EQ(Found(second->kept, 0), "warn 6");
   EXPECT_EQ(Found(second->kept, 3), "warn 9");
   EXPECT_EQ(Found(second->kept, 4), "a text that is far");
-  EXPECT_EQ(Found(second->kept, 5), "restart, reason " + std::to_string(TPP_HW_RESET_SOFTWARE));
+  EXPECT_EQ(Found(second->kept, 5),
+            "restart, reason " + std::to_string(TPP_HW_RESET_SOFTWARE));
   second.reset();
-  auto third = Boot(TPP_HW_RESET_SOFTWARE);  // read again: the same lines, in the same order
+  auto third =
+      Boot(TPP_HW_RESET_SOFTWARE);  // read again: the same lines, in the same order
   ASSERT_EQ(third->kept.found(), KeptLog::kLines);
   EXPECT_EQ(Found(third->kept, 0), "warn 6");
 }
@@ -111,11 +121,13 @@ TEST(KeptLog, ATornLineIsDroppedAndTheOthersStay) {
   first->log.add(LogLevel::Error, "one");
   first->log.add(LogLevel::Error, "two");
   first.reset();
-  sim::retained()[tpp::fw::kKeptOffset + sizeof(tpp::fw::RetainedLine) + 12] ^= 0x01;  // the restart came in the middle of writing "two"
+  sim::retained()[tpp::fw::kKeptOffset + sizeof(tpp::fw::RetainedLine) + 12] ^=
+      0x01;  // the restart came in the middle of writing "two"
   auto second = Boot(TPP_HW_RESET_CRASH);
   ASSERT_EQ(second->kept.found(), 2u);
   EXPECT_EQ(Found(second->kept, 0), "one");
-  EXPECT_EQ(Found(second->kept, 1), "restart, reason " + std::to_string(TPP_HW_RESET_CRASH));
+  EXPECT_EQ(Found(second->kept, 1),
+            "restart, reason " + std::to_string(TPP_HW_RESET_CRASH));
 }
 
 TEST(KeptLog, ASmallBlockKeepsWhatFitsAndNoBlockKeepsNothing) {

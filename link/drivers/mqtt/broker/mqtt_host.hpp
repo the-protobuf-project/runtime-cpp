@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/broker/mqtt_host.hpp A host of the MQTT driver over the minimal client, stepped by a test against a broker on 127.0.0.1. Not shipped. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/broker/mqtt_host.hpp A host of the MQTT driver over the
+ * minimal client, stepped by a test against a broker on 127.0.0.1. Not shipped.
+ * @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_HOST_HPP_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_HOST_HPP_
 
@@ -11,9 +13,16 @@ namespace mqtt_test {
 /// A host: a client, a net, and a link for each device.
 class Host {
  public:
-  /// The broker address and the client identifier; devices is the list it serves, or empty for the wildcard (links are then started from what it hears).
-  Host(const std::string& broker, const std::string& client_id, std::vector<std::string> devices = {}, Settings s = {})
-      : client(s.unit), broker_(broker), cid_(client_id), ids_(std::move(devices)), set_(s), table_(16, nullptr) {}
+  /// The broker address and the client identifier; devices is the list it serves, or
+  /// empty for the wildcard (links are then started from what it hears).
+  Host(const std::string& broker, const std::string& client_id,
+       std::vector<std::string> devices = {}, Settings s = {})
+      : client(s.unit),
+        broker_(broker),
+        cid_(client_id),
+        ids_(std::move(devices)),
+        set_(s),
+        table_(16, nullptr) {}
   /// Fills the options and starts the connection; the code is returned.
   std::int32_t Start() {
     for (auto& i : ids_) {
@@ -45,10 +54,13 @@ class Host {
   }
   /// Makes the link of a device; null when the factory refused (the code is in last_rc).
   Peer* Link(const std::string& id) {
-    peers.push_back(std::make_unique<Peer>(set_.unit, static_cast<std::uint32_t>(peers.size() + 100)));
+    peers.push_back(std::make_unique<Peer>(
+        set_.unit, static_cast<std::uint32_t>(peers.size() + 100)));
     Peer* p = peers.back().get();
     p->Alloc();
-    last_rc = tpp_link_mqtt_host_link(&p->conn, &p->link, &net, id.c_str(), &p->app.cfg, p->mem.data(), static_cast<std::uint32_t>(p->mem.size() * 8));
+    last_rc = tpp_link_mqtt_host_link(&p->conn, &p->link, &net, id.c_str(), &p->app.cfg,
+                                      p->mem.data(),
+                                      static_cast<std::uint32_t>(p->mem.size() * 8));
     if (last_rc != 0) {
       peers.pop_back();
       return nullptr;
@@ -84,7 +96,8 @@ class Host {
   }
 
  private:
-  /// A unit came from a device without a link: it is noted and, when asked, a link is made for it.
+  /// A unit came from a device without a link: it is noted and, when asked, a link is
+  /// made for it.
   static std::int32_t Unknown(void* u, const std::uint8_t* id, std::uint32_t n) {
     auto* h = static_cast<Host*>(u);
     const std::string s(reinterpret_cast<const char*>(id), n);

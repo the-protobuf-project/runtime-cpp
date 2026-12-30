@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/rig/script.cc Helpers of a scripted conversation; see script.h. @ingroup link_tests */
+/** @file link/tests/interop/rig/script.cc Helpers of a scripted conversation; see
+ * script.h. @ingroup link_tests */
 #include "link/tests/interop/rig/script.h"
 
 #include <climits>
@@ -19,7 +20,8 @@ std::string Join(const std::vector<std::string>& w) {
   return s;
 }
 /// o with the stream windows of the two sides set from the caller's side.
-RunOptions WithWindows(RunOptions o, int caller, std::uint32_t window_caller, std::uint32_t window_callee) {
+RunOptions WithWindows(RunOptions o, int caller, std::uint32_t window_caller,
+                       std::uint32_t window_callee) {
   o.stream_window[caller] = window_caller;
   o.stream_window[1 - caller] = window_callee;
   return o;
@@ -28,13 +30,18 @@ RunOptions WithWindows(RunOptions o, int caller, std::uint32_t window_caller, st
 
 /// The hex of item n of a script: the bytes n and 3n.
 std::string ItemHex(std::uint32_t n) {
-  const std::uint8_t b[2] = {static_cast<std::uint8_t>(n), static_cast<std::uint8_t>(3U * n)};
+  const std::uint8_t b[2] = {static_cast<std::uint8_t>(n),
+                             static_cast<std::uint8_t>(3U * n)};
   return ToHex(b, 2);
 }
 
-/// A script on a world of o, with caller_side as the caller and the stream windows of the two sides.
-Script::Script(RunOptions o, std::uint32_t window_caller, std::uint32_t window_callee, int caller_side)
-    : caller(caller_side), callee(1 - caller_side), world(WithWindows(std::move(o), caller_side, window_caller, window_callee)) {}
+/// A script on a world of o, with caller_side as the caller and the stream windows of the
+/// two sides.
+Script::Script(RunOptions o, std::uint32_t window_caller, std::uint32_t window_callee,
+               int caller_side)
+    : caller(caller_side),
+      callee(1 - caller_side),
+      world(WithWindows(std::move(o), caller_side, window_caller, window_callee)) {}
 
 /// Takes the error of a dead world as the failure of the script.
 void Script::Absorb() {
@@ -51,15 +58,18 @@ bool Script::Expect(bool cond, const std::string& what) {
   return cond;
 }
 
-/// Starts the world and waits until both sessions are open. @return false when they do not open
+/// Starts the world and waits until both sessions are open. @return false when they do
+/// not open
 bool Script::Open() {
   if (!world.Start()) {
     return Absorb(), false;
   }
-  return Expect(Until([this] { return world.open(0) && world.open(1); }), "the sessions did not open");
+  return Expect(Until([this] { return world.open(0) && world.open(1); }),
+                "the sessions did not open");
 }
 
-/// Starts the world without waiting for the sessions. @return false when it does not start
+/// Starts the world without waiting for the sessions. @return false when it does not
+/// start
 bool Script::Start() {
   if (!world.Start()) {
     return Absorb(), false;
@@ -67,10 +77,14 @@ bool Script::Start() {
   return true;
 }
 
-/// Sends command name with the time and rest to side. @return the rc of the peer, INT32_MIN when the world died
+/// Sends command name with the time and rest to side. @return the rc of the peer,
+/// INT32_MIN when the world died
 std::int32_t Script::Cmd(int side, const std::string& name, const std::string& rest) {
   Reply r;
-  if (!world.Do(side, name + " " + std::to_string(world.now()) + (rest.empty() ? "" : " " + rest), &r)) {
+  if (!world.Do(
+          side,
+          name + " " + std::to_string(world.now()) + (rest.empty() ? "" : " " + rest),
+          &r)) {
     return Absorb(), INT32_MIN;
   }
   return r.rc;
@@ -142,7 +156,8 @@ std::uint64_t Script::When(int side, const std::string& prefix) const {
   return 0;
 }
 
-/// Counter v of the counters line of side (1 is the first counter), 0 when it cannot be read.
+/// Counter v of the counters line of side (1 is the first counter), 0 when it cannot be
+/// read.
 std::uint64_t Script::Counter(int side, unsigned v) {
   Reply r;
   std::uint64_t n = 0;
@@ -155,11 +170,15 @@ std::uint64_t Script::Counter(int side, unsigned v) {
   return n;
 }
 
-/// Calls id 32 on channel 1 with hex and tag, and waits for the request at the callee. @return the call id the callee sees, 0 on a failure (kept by Expect)
-std::uint32_t Script::Call(std::uint32_t tag, std::uint32_t deadline_ms, const std::string& hex) {
+/// Calls id 32 on channel 1 with hex and tag, and waits for the request at the callee.
+/// @return the call id the callee sees, 0 on a failure (kept by Expect)
+std::uint32_t Script::Call(std::uint32_t tag, std::uint32_t deadline_ms,
+                           const std::string& hex) {
   call_time = world.now();
   const std::size_t before = Count(callee, "request ");
-  if (Cmd(caller, "call", "1 32 " + std::to_string(deadline_ms) + " " + std::to_string(tag) + " " + hex) != 0) {
+  if (Cmd(caller, "call",
+          "1 32 " + std::to_string(deadline_ms) + " " + std::to_string(tag) + " " +
+              hex) != 0) {
     return Expect(false, "the call was refused"), 0U;
   }
   if (!Until([&] { return Count(callee, "request ") > before; })) {
@@ -167,7 +186,8 @@ std::uint32_t Script::Call(std::uint32_t tag, std::uint32_t deadline_ms, const s
   }
   const std::vector<std::string> lines = Lines(callee, "request");
   const std::vector<std::string> w = Split(lines.back());
-  if (!Expect(w.size() == 6U && w[5] == hex && w[2] == "1" && w[3] == "32", "the request is not the call: " + lines.back())) {
+  if (!Expect(w.size() == 6U && w[5] == hex && w[2] == "1" && w[3] == "32",
+              "the request is not the call: " + lines.back())) {
     return 0U;
   }
   std::uint64_t id = 0;

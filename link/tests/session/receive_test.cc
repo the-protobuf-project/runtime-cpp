@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/session/receive_test.cc The receive pipeline of spec.md section 3.5 on a datagram binding with and without integrity: check order and counters. @ingroup link_tests */
+/** @file link/tests/session/receive_test.cc The receive pipeline of spec.md section 3.5
+ * on a datagram binding with and without integrity: check order and counters.
+ * @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -77,7 +79,8 @@ TEST(Pipeline, ParseFailuresAreCountedByReason) {
   h.pop_back();  // 15 bytes: ends inside the fixed part
   EXPECT_EQ(r.Rx(h), TPP_LINK_OK);
   EXPECT_COUNT(r, drop_truncated, 1U);
-  EXPECT_EQ(r.Rx(Bytes{0x14, 0x10, 0x00, 0x20, 0x01}), TPP_LINK_OK);  // a reserved flag bit
+  EXPECT_EQ(r.Rx(Bytes{0x14, 0x10, 0x00, 0x20, 0x01}),
+            TPP_LINK_OK);  // a reserved flag bit
   EXPECT_COUNT(r, drop_reserved_flag, 1U);
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_HELLO));
 }
@@ -121,7 +124,8 @@ TEST(PipelineCrc, OversizeCountsWithoutTheTrailerAndAfterTheCrc) {
   Crc r;
   Bytes h = H(kPeer, 0);
   h.resize(244, 0xEE);
-  EXPECT_EQ(r.Rx(WithCrc(h, 0, 0)), TPP_LINK_OK);  // 248 bytes on the wire, 244 without the trailer
+  EXPECT_EQ(r.Rx(WithCrc(h, 0, 0)),
+            TPP_LINK_OK);  // 248 bytes on the wire, 244 without the trailer
   EXPECT_COUNT(r, drop_oversize, 0U);
   h.push_back(0xEE);
   Bytes bad = WithCrc(h, 0, 0);
@@ -134,7 +138,8 @@ TEST(PipelineCrc, OversizeCountsWithoutTheTrailerAndAfterTheCrc) {
 }
 
 TEST(PipelineCrc, DataAndAckInHelloAreNotCrcChecked) {
-  Crc r;  // the prefix needs the peer nonce, unknown in HELLO: the comparison is skipped, the stray rule runs
+  Crc r;  // the prefix needs the peer nonce, unknown in HELLO: the comparison is skipped,
+          // the stray rule runs
   EXPECT_EQ(r.Rx(Bytes{0x12, 0x10, 0x00, 0x20, 0x01, 1, 2, 3, 4}), TPP_LINK_OK);
   EXPECT_COUNT(r, drop_crc, 0U);
   EXPECT_COUNT(r, drop_not_established, 1U);
@@ -142,7 +147,8 @@ TEST(PipelineCrc, DataAndAckInHelloAreNotCrcChecked) {
 }
 
 TEST(PipelineCrc, SentDataUsesMyNonceThenThePeers) {
-  Crc r;  // CLOSE is the only DATA packet this module makes: its CRC prefix is my nonce, then the peer's
+  Crc r;  // CLOSE is the only DATA packet this module makes: its CRC prefix is my nonce,
+          // then the peer's
   EXPECT_EQ(r.Rx(WithCrc(H(kPeer, kMine), 0, 0)), TPP_LINK_OK);
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED));
   EXPECT_EQ(r.Take(), WithCrc(H(kMine, kPeer, true), 0, 0));

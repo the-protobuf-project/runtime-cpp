@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/src/settings_read.cpp settings_read.cpp: reading a setting: its value, the claim hold, the next number and whether it is secret. @ingroup fw_settings */
+/** @file firmware/settings/src/settings_read.cpp settings_read.cpp: reading a setting:
+ * its value, the claim hold, the next number and whether it is secret.
+ * @ingroup fw_settings */
 #include "settings_answers.hpp"
 #include "settings_wire.hpp"
 #include "tpp/firmware/settings/settings.hpp"
@@ -43,7 +45,8 @@ SettingValue Settings::value(std::int32_t number) {
 }
 
 std::int32_t Settings::after(std::int32_t number) const {
-  std::int32_t next = claim_ != nullptr && number < kSettingClaimHold ? kSettingClaimHold : 0;
+  std::int32_t next =
+      claim_ != nullptr && number < kSettingClaimHold ? kSettingClaimHold : 0;
   for (const SettingRow& r : rows_) {
     if (r.number > number && (next == 0 || r.number < next)) {
       next = r.number;

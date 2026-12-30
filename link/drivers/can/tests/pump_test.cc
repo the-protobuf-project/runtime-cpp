@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/pump_test.cc The conn step of the CAN driver over a scripted port, with a frame of the peer arriving before each events call of one step (api.md section 7.1, link#22): the events hook
- * reads the port, and a frame that completes a unit puts it in the hand-over, which only the pump after it hands to Link; and the wait of the driver must not sleep while a unit
- * waits in the hand-over or an UP or a DOWN waits to be reported. @ingroup link_can */
+/** @file link/drivers/can/tests/pump_test.cc The conn step of the CAN driver over a
+ * scripted port, with a frame of the peer arriving before each events call of one step
+ * (api.md section 7.1, link#22): the events hook reads the port, and a frame that
+ * completes a unit puts it in the hand-over, which only the pump after it hands to Link;
+ * and the wait of the driver must not sleep while a unit waits in the hand-over or an UP
+ * or a DOWN waits to be reported. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include <vector>
@@ -14,7 +17,8 @@ namespace {
 
 constexpr std::uint32_t kUnit = 244;
 
-/// A link over the CAN driver and a scripted port (the identifiers 0x100 sent, 0x101 received).
+/// A link over the CAN driver and a scripted port (the identifiers 0x100 sent, 0x101
+/// received).
 struct Wired {
   /// Makes the conn; rc is the code of the factory.
   Wired() : buffer(TPP_LINK_CAN_BUFFER_H(kUnit, 1)) {
@@ -35,7 +39,8 @@ struct Wired {
     opt.hand_over = 1;
     opt.txdl = 8;
     mem.assign((tpp_link_conn_memory_size(&cfg) + 7U) / 8U + 1U, 0U);
-    rc = tpp_link_can_use(&conn, &opt, &cfg, mem.data(), static_cast<std::uint32_t>(mem.size() * 8));
+    rc = tpp_link_can_use(&conn, &opt, &cfg, mem.data(),
+                          static_cast<std::uint32_t>(mem.size() * 8));
   }
   /// Closes the conn.
   ~Wired() {
@@ -56,9 +61,12 @@ struct Wired {
   std::int32_t rc = -99;             ///< The code of the factory.
 };
 
-Wired* g_w = nullptr;       ///< The run in progress.
-int g_calls = 0, g_at = 0;  ///< The calls of the events hook since the step began; the one the frame arrives before (0: none).
-std::int32_t (*g_events)(void*, tpp_link_conn_event*) = nullptr;  ///< The events hook of the driver.
+Wired* g_w = nullptr;  ///< The run in progress.
+/// The calls of the events hook since the step began; the one the frame arrives before
+/// (0: none).
+int g_calls = 0, g_at = 0;
+/// The events hook of the driver.
+std::int32_t (*g_events)(void*, tpp_link_conn_event*) = nullptr;
 
 /// The driver's events hook: at the call the test picked, the peer's frame arrives first.
 std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
@@ -68,7 +76,9 @@ std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
   return g_events(slot, ev);
 }
 
-/// Plays a step that brings the link up, then one with the frame before events call at; returns the events calls of the second, and whether the hand-over held a unit after it.
+/// Plays a step that brings the link up, then one with the frame before events call at;
+/// returns the events calls of the second, and whether the hand-over held a unit after
+/// it.
 int PlayStep(int at, bool* held) {
   Wired w;
   EXPECT_EQ(w.rc, 0);
@@ -95,7 +105,8 @@ TEST(CanStep, AUnitThatTheLastEventsCallReadIsHandedToLinkBeforeTheStepReturns) 
   ASSERT_GE(k, 2);
   for (int at = 1; at <= k; at++) {
     PlayStep(at, &held);
-    EXPECT_FALSE(held) << "the frame arrived before events call " << at << " of " << k << " and its unit still waits in the hand-over";
+    EXPECT_FALSE(held) << "the frame arrived before events call " << at << " of " << k
+                       << " and its unit still waits in the hand-over";
   }
 }
 
@@ -108,7 +119,9 @@ TEST(CanStep, TheWaitReturnsAtOnceWhileAUnitWaitsInTheHandOver) {
   EXPECT_EQ(w.script.waits, 1) << "nothing waits: it sleeps";
   w.Peer();
   tpp_link_conn_event ev;
-  EXPECT_EQ(w.conn.hooks->events(w.conn.slot.bytes, &ev), 0);  // the hook reads the frame: its unit is in the hand-over and no event is given
+  EXPECT_EQ(
+      w.conn.hooks->events(w.conn.slot.bytes, &ev),
+      0);  // the hook reads the frame: its unit is in the hand-over and no event is given
   ASSERT_EQ(w.st.count, 1u);
   EXPECT_EQ(tpp_link_conn_wait(&w.conn, 9000), 0);
   EXPECT_EQ(w.script.waits, 1) << "a unit waits: it does not sleep";

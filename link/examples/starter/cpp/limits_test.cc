@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/starter/cpp/limits_test.cc What the two starter devices (C and C++) do with a value outside the contract of the Thermometer (starter README, decided 2026-12-28): ConfigureReporting below 100 ms or above
- * 60 s, with no interval or a negative one, and ReplayReadings outside 1 to 60 end with INVALID_ARGUMENT, no response, no item, and change nothing; the limits themselves are accepted,
- * and an interval is answered as asked, to the nanosecond. Each case runs on a wire in memory with a clock that the test moves, against both devices. @ingroup link_examples */
+/** @file link/examples/starter/cpp/limits_test.cc What the two starter devices (C and
+ * C++) do with a value outside the contract of the Thermometer (starter README, decided
+ * 2026-12-28): ConfigureReporting below 100 ms or above 60 s, with no interval or a
+ * negative one, and ReplayReadings outside 1 to 60 end with INVALID_ARGUMENT, no
+ * response, no item, and change nothing; the limits themselves are accepted, and an
+ * interval is answered as asked, to the nanosecond. Each case runs on a wire in memory
+ * with a clock that the test moves, against both devices. @ingroup link_examples */
 #include <gtest/gtest.h>
 
 #include "replay_rig.hpp"
@@ -21,15 +25,19 @@ constexpr std::int32_t kMs = 1000000;  ///< Nanoseconds of a millisecond.
 struct Answer {
   bool ended = false;
   Rpc status = Rpc::Unavailable;
-  google_protobuf_Duration interval{};  ///< The interval of the response; zero when there was none.
+  /// The interval of the response; zero when there was none.
+  google_protobuf_Duration interval{};
 };
 
-/// Asks ConfigureReporting with the interval seconds and nanos (has: the request holds one) on a fresh scene with a fresh device of type D.
+/// Asks ConfigureReporting with the interval seconds and nanos (has: the request holds
+/// one) on a fresh scene with a fresh device of type D.
 template <class D> Answer Ask(bool has, std::int64_t seconds, std::int32_t nanos) {
   D d;
   Scene s(d);
   Answer a;
-  if (!s.Open() || s.Configure(starter::ConfigureReportingRequest{.has_interval = has, .interval = {.seconds = seconds, .nanos = nanos}}) != Status::Ok) {
+  if (!s.Open() || s.Configure(starter::ConfigureReportingRequest{
+                       .has_interval = has,
+                       .interval = {.seconds = seconds, .nanos = nanos}}) != Status::Ok) {
     return a;
   }
   a.ended = s.Until([&] { return s.configured() + s.refused() == 1; }, 500);
@@ -51,7 +59,8 @@ template <class D> void Accepted(std::int64_t seconds, std::int32_t nanos) {
 template <class D> void Refused(bool has, std::int64_t seconds, std::int32_t nanos) {
   const Answer a = Ask<D>(has, seconds, nanos);
   EXPECT_TRUE(a.ended) << seconds << " s " << nanos << " ns";
-  EXPECT_EQ(a.status, Rpc::InvalidArgument) << has << ": " << seconds << " s " << nanos << " ns";
+  EXPECT_EQ(a.status, Rpc::InvalidArgument)
+      << has << ": " << seconds << " s " << nanos << " ns";
   EXPECT_EQ(a.interval.seconds, 0);
   EXPECT_EQ(a.interval.nanos, 0);
 }
@@ -75,7 +84,8 @@ template <class D> void IntervalLimits() {
   Refused<D>(true, 1, 1000000000);  // nanos of one second
 }
 
-/// A refusal changes nothing: the interval in use stays, here 1 s (a refused 50 ms, 99 ms or 61 s would show in the readings taken: 50 or 10 for 5 s, or none).
+/// A refusal changes nothing: the interval in use stays, here 1 s (a refused 50 ms, 99 ms
+/// or 61 s would show in the readings taken: 50 or 10 for 5 s, or none).
 template <class D> void RefusalChangesNothing() {
   D d;
   Scene s(d);
@@ -90,18 +100,22 @@ template <class D> void RefusalChangesNothing() {
     EXPECT_EQ(s.last_status(), Rpc::InvalidArgument);
     const std::uint32_t before = d.Readings();
     s.Turn(5000);
-    EXPECT_GE(d.Readings() - before, 4U) << ms << " ms asked: the interval in use must still be 1 s";
-    EXPECT_LE(d.Readings() - before, 6U) << ms << " ms asked: the interval in use must still be 1 s";
+    EXPECT_GE(d.Readings() - before, 4U)
+        << ms << " ms asked: the interval in use must still be 1 s";
+    EXPECT_LE(d.Readings() - before, 6U)
+        << ms << " ms asked: the interval in use must still be 1 s";
   }
 }
 
-/// A replay of count readings ends with status and items, on a device that has taken more than 60 readings.
+/// A replay of count readings ends with status and items, on a device that has taken more
+/// than 60 readings.
 template <class D> void Replay(std::int32_t count, Rpc status, int items) {
   D d;
   Scene s(d);
   ASSERT_TRUE(s.Open());
   ASSERT_EQ(s.Configure(100), Status::Ok);
-  ASSERT_TRUE(s.Until([&] { return d.Readings() >= 62; }, 8000)) << "the device took " << d.Readings() << " readings";
+  ASSERT_TRUE(s.Until([&] { return d.Readings() >= 62; }, 8000))
+      << "the device took " << d.Readings() << " readings";
   ASSERT_EQ(s.Replay(count), Status::Ok);
   ASSERT_TRUE(s.Until([&] { return s.replay_done(); }, 3000)) << "count " << count;
   EXPECT_EQ(s.replay_status(), status) << "count " << count;
@@ -110,7 +124,9 @@ template <class D> void Replay(std::int32_t count, Rpc status, int items) {
 
 /// Just below, at and just above each limit of the count.
 template <class D> void ReplayLimits() {
-  // Neither -1 nor 1000 is asked: the request of the host is sized for the bounds of the proto (2 bytes), so its encoder refuses a count that takes more (the Go host sends -1: bounds step 11).
+  // Neither -1 nor 1000 is asked: the request of the host is sized for the bounds of the
+  // proto (2 bytes), so its encoder refuses a count that takes more (the Go host sends
+  // -1: bounds step 11).
   Replay<D>(0, Rpc::InvalidArgument, 0);
   Replay<D>(1, Rpc::Ok, 1);  // the lower limit
   Replay<D>(2, Rpc::Ok, 2);

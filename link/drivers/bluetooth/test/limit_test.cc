@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/limit_test.cc A port that carries less than the binding's default: the build of the binding with TPP_BT_PORT_MAX_UNIT=100 (the port's own limit, port.h). @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/limit_test.cc A port that carries less than the
+ * binding's default: the build of the binding with TPP_BT_PORT_MAX_UNIT=100 (the port's
+ * own limit, port.h). @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/rig.h"
 
 namespace {
@@ -12,7 +14,8 @@ using bttest::Unit;
 class Limit : public bttest::BtTest {};
 
 TEST_F(Limit, TheLimitOfThePortBoundsTheUnitSizeWhateverTheOptionsAskFor) {
-  static_assert(TPP_BT_PORT_MAX_UNIT == 100U, "this test is built with a port that carries 100");
+  static_assert(TPP_BT_PORT_MAX_UNIT == 100U,
+                "this test is built with a port that carries 100");
   for (const std::uint32_t asked : {0U, 244U, 514U}) {
     fake.Reset();
     Rig r({.max_unit = asked});

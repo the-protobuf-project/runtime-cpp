@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/claim/tests/owner_record_test_rig.hpp The rig of owner_record_test.cpp: its constants, types and helpers, apart from its tests. @ingroup fw_claim */
+/** @file firmware/claim/tests/owner_record_test_rig.hpp The rig of owner_record_test.cpp:
+ * its constants, types and helpers, apart from its tests. @ingroup fw_claim */
 #ifndef FIRMWARE_CLAIM_TESTS_OWNER_RECORD_TEST_RIG_HPP_
 #define FIRMWARE_CLAIM_TESTS_OWNER_RECORD_TEST_RIG_HPP_
 
@@ -42,11 +43,13 @@ inline void Foreign() {
 }
 /// True when everything of the owner is in the flash.
 inline bool Whole() {
-  return sim::store_has(kKeyOwner) && sim::store_has(kKeySettings) && sim::store_has(kKeyClaimHold);
+  return sim::store_has(kKeyOwner) && sim::store_has(kKeySettings) &&
+         sim::store_has(kKeyClaimHold);
 }
 /// True when nothing of an owner is there.
 inline bool Empty() {
-  return !sim::store_has(kKeyOwner) && !sim::store_has(kKeySettings) && !sim::store_has(kKeyClaimHold);
+  return !sim::store_has(kKeyOwner) && !sim::store_has(kKeySettings) &&
+         !sim::store_has(kKeyClaimHold);
 }
 
 #endif  // FIRMWARE_CLAIM_TESTS_OWNER_RECORD_TEST_RIG_HPP_

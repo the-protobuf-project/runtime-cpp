@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/src/settings_told.cpp settings_told.cpp: what is told of a change of the settings: the ones that wait to be told, and the hook of the application. @ingroup fw_settings */
+/** @file firmware/settings/src/settings_told.cpp settings_told.cpp: what is told of a
+ * change of the settings: the ones that wait to be told, and the hook of the application.
+ * @ingroup fw_settings */
 #include "tpp/firmware/settings/settings.hpp"
 
 namespace tpp::fw {
 
 void Settings::forget() {
   const NextSettings fresh(rows_, {});
-  for (std::size_t i = 0; i < rows_.size(); ++i) {  // the settings that do not have their defaults now, but the secret ones
+  for (std::size_t i = 0; i < rows_.size();
+       ++i) {  // the settings that do not have their defaults now, but the secret ones
     if (!rows_[i].secret && !(value(rows_[i].number) == fresh.value(rows_[i].number))) {
       waiting_ |= std::uint64_t{1} << i;
     }

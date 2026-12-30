@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/src/holds.cpp holds.cpp: the hold times of the outputs. @ingroup fw_core */
+/** @file firmware/core/src/holds.cpp holds.cpp: the hold times of the outputs.
+ * @ingroup fw_core */
 #include "tpp/firmware/core/holds.hpp"
 
 #include <algorithm>

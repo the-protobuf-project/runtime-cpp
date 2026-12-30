@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/sim/src/store_flash.hpp store_flash.hpp: the flash of the simulated store, private to store.cpp: its places, the faults a test sets, one flash step, the value of a key, the tidy-up after a power loss, the room of the library and the work of one call. @ingroup fw_hw */
+/** @file firmware/hw/sim/src/store_flash.hpp store_flash.hpp: the flash of the simulated
+ * store, private to store.cpp: its places, the faults a test sets, one flash step, the
+ * value of a key, the tidy-up after a power loss, the room of the library and the work of
+ * one call. @ingroup fw_hw */
 #ifndef TPP_FIRMWARE_HW_SIM_SRC_STORE_FLASH_HPP_
 #define TPP_FIRMWARE_HW_SIM_SRC_STORE_FLASH_HPP_
 
@@ -19,10 +22,12 @@ enum class Slot : std::uint8_t {
 
 /// One place in the flash.
 struct Place {
-  Slot state = Slot::Free;                           ///< Free, being written, or committed.
-  std::uint32_t key = 0;                             ///< The key.
-  std::uint32_t len = 0;                             ///< The size of the value.
-  std::uint32_t order = 0;                           ///< The higher of two committed places of one key is the value.
+  /// Free, being written, or committed.
+  Slot state = Slot::Free;
+  std::uint32_t key = 0;  ///< The key.
+  std::uint32_t len = 0;  ///< The size of the value.
+  /// The higher of two committed places of one key is the value.
+  std::uint32_t order = 0;
   unsigned char bytes[TPP_HW_STORE_VALUE_MAX] = {};  ///< The value.
 };
 
@@ -41,11 +46,13 @@ struct Flash {
   std::uint32_t bad_calls = 0;        ///< Calls that fail then.
   bool fail_done = false;             ///< The call that fails does its work first.
   bool failed = false;                ///< That call came.
-  bool keep_room = true;              ///< An application cannot take the room of the library's values.
+  /// An application cannot take the room of the library's values.
+  bool keep_room = true;
 };
 inline Flash g_flash;  ///< The one flash of the simulated chip.
 
-/// Does one flash step: false when the power goes instead. @return true when the step was done
+/// Does one flash step: false when the power goes instead. @return true when the step was
+/// done
 inline bool step() {
   if (g_flash.dead || g_flash.left == 0) {
     g_flash.dead = true;
@@ -58,18 +65,21 @@ inline bool step() {
   return true;
 }
 
-/// The committed place of key with the highest order (the value), or null. @param key the key @return the place, or null
+/// The committed place of key with the highest order (the value), or null. @param key the
+/// key @return the place, or null
 inline Place* value_of(std::uint32_t key) {
   Place* best = nullptr;
   for (Place& p : g_flash.place) {
-    if (p.state == Slot::Valid && p.key == key && (best == nullptr || p.order > best->order)) {
+    if (p.state == Slot::Valid && p.key == key &&
+        (best == nullptr || p.order > best->order)) {
       best = &p;
     }
   }
   return best;
 }
 
-/// Frees what an earlier power loss left behind: half-written places and old values of a key that has a newer one. False when the power goes. @return true when it is tidy
+/// Frees what an earlier power loss left behind: half-written places and old values of a
+/// key that has a newer one. False when the power goes. @return true when it is tidy
 inline bool tidy() {
   for (Place& p : g_flash.place) {
     if (p.state == Slot::Free || (p.state == Slot::Valid && value_of(p.key) == &p)) {
@@ -83,7 +93,9 @@ inline bool tidy() {
   return true;
 }
 
-/// The room that a new value of key must leave: that of the library's values that are not there yet, when key is an application's. @param key the key @return how many places must stay free
+/// The room that a new value of key must leave: that of the library's values that are not
+/// there yet, when key is an application's. @param key the key @return how many places
+/// must stay free
 inline std::size_t room_for_library(std::uint32_t key) {
   if (key < TPP_HW_STORE_APP_KEY || !g_flash.keep_room) {
     return 0;
@@ -95,7 +107,8 @@ inline std::size_t room_for_library(std::uint32_t key) {
   return missing;
 }
 
-/// The answer that comes before any work: a refusal the test set, a dead chip, or a bad key. @param key the key @return TPP_LINK_OK, or the answer
+/// The answer that comes before any work: a refusal the test set, a dead chip, or a bad
+/// key. @param key the key @return TPP_LINK_OK, or the answer
 inline std::int32_t check(std::uint32_t key) {
   if (key == 0 || key > TPP_HW_STORE_KEY_MAX) {
     return TPP_LINK_E_INVALID_ARGUMENT;
@@ -103,7 +116,8 @@ inline std::int32_t check(std::uint32_t key) {
   return g_flash.dead ? TPP_LINK_E_IO : g_flash.refuse;
 }
 
-/// Does work, one call of the store, unless it is a call that a test lets fail. @param work the work @return what work gives, or TPP_LINK_E_IO
+/// Does work, one call of the store, unless it is a call that a test lets fail.
+/// @param work the work @return what work gives, or TPP_LINK_E_IO
 template <class F> std::int32_t call(const F& work) {
   const bool fails = g_flash.good_calls == 0;
   if (fails) {

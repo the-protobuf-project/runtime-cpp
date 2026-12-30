@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/src/check.c The checks that a device makes on an offered manifest, in the order of manifest.md section 3: the cheap checks first, the signature after the claims of the
-   body that decide without it, the comparison of versions after the signature. The first failure gives the reason. @ingroup updates_core */
+/** @file updates/src/check.c The checks that a device makes on an offered manifest, in
+   the order of manifest.md section 3: the cheap checks first, the signature after the
+   claims of the body that decide without it, the comparison of versions after the
+   signature. The first failure gives the reason. @ingroup updates_core */
 #include <string.h>
 
 #include "tpp/updates/manifest.h"
 
-/** True when the n bytes at p are all zero (in constant time). @param p the bytes @param n how many @return 1 when all are zero, else 0 */
+/** True when the n bytes at p are all zero (in constant time). @param p the bytes
+ * @param n how many @return 1 when all are zero, else 0 */
 static int is_zero(const uint8_t *p, uint32_t n) {
     uint8_t acc = 0u;
     for (uint32_t i = 0u; i < n; i++) {
@@ -15,7 +18,8 @@ static int is_zero(const uint8_t *p, uint32_t n) {
     return acc == 0u;
 }
 
-/** Step 1: the attempt is allowed. @param f the facts of the device @return the reason of the refusal, or TPP_UPDATES_REASON_NONE */
+/** Step 1: the attempt is allowed. @param f the facts of the device @return the reason of
+ * the refusal, or TPP_UPDATES_REASON_NONE */
 static uint32_t step1(const tpp_updates_offer_facts *f) {
     if (f->attempt_active) {
         return TPP_UPDATES_REASON_ATTEMPT_ACTIVE;
@@ -35,17 +39,26 @@ static uint32_t step1(const tpp_updates_offer_facts *f) {
     return TPP_UPDATES_REASON_NONE;
 }
 
-/** Step 2: length, magic, layout, flags, size. The length is checked by the reading. @param body the body of the manifest @param m the manifest read from it @return TPP_UPDATES_REASON_BAD_MANIFEST, or TPP_UPDATES_REASON_NONE */
+/** Step 2: length, magic, layout, flags, size. The length is checked by the reading.
+ * @param body the body of the manifest @param m the manifest read from it @return
+ * TPP_UPDATES_REASON_BAD_MANIFEST, or TPP_UPDATES_REASON_NONE */
 static uint32_t step2(const uint8_t *body, const tpp_updates_manifest *m) {
-    if (memcmp(body, "TPPUMNF1", 8) != 0 || m->layout != 1u || m->flags != 0u || m->image_size == 0u) {
+    if (memcmp(body, "TPPUMNF1", 8) != 0 || m->layout != 1u || m->flags != 0u ||
+        m->image_size == 0u) {
         return TPP_UPDATES_REASON_BAD_MANIFEST;
     }
     return TPP_UPDATES_REASON_NONE;
 }
 
-/** Steps 3 to 5: the algorithms, the target and the platform; product, hardware, audience; the size. @param f the facts of the device @param c the crypto table (its signature algorithms) @param m the manifest @return the reason of the refusal, or TPP_UPDATES_REASON_NONE */
-static uint32_t steps3to5(const tpp_updates_offer_facts *f, const tpp_updates_crypto_ops *c, const tpp_updates_manifest *m) {
-    if (m->digest_alg != TPP_UPDATES_DIGEST_SHA256 || m->sig_alg >= 32u || (c->sig_algs & (1u << m->sig_alg)) == 0u) {
+/** Steps 3 to 5: the algorithms, the target and the platform; product, hardware,
+ * audience; the size. @param f the facts of the device @param c the crypto table (its
+ * signature algorithms) @param m the manifest @return the reason of the refusal, or
+ * TPP_UPDATES_REASON_NONE */
+static uint32_t steps3to5(const tpp_updates_offer_facts *f,
+                          const tpp_updates_crypto_ops *c,
+                          const tpp_updates_manifest *m) {
+    if (m->digest_alg != TPP_UPDATES_DIGEST_SHA256 || m->sig_alg >= 32u ||
+        (c->sig_algs & (1u << m->sig_alg)) == 0u) {
         return TPP_UPDATES_REASON_UNSUPPORTED_ALG;
     }
     if (m->target != 0u) {
@@ -69,15 +82,20 @@ static uint32_t steps3to5(const tpp_updates_offer_facts *f, const tpp_updates_cr
     return TPP_UPDATES_REASON_NONE;
 }
 
-/** Step 7: version, then the repair of the same version, the floor and the minimum. An equal version is a repair only when the digest of the running image is known
-   (the last confirmed attempt has this version) and differs. @param f the facts of the device @param c the crypto table (its compare) @param m the manifest @return the reason of the refusal, or TPP_UPDATES_REASON_NONE */
-static uint32_t step7(const tpp_updates_offer_facts *f, const tpp_updates_crypto_ops *c, const tpp_updates_manifest *m) {
+/** Step 7: version, then the repair of the same version, the floor and the minimum. An
+   equal version is a repair only when the digest of the running image is known (the last
+   confirmed attempt has this version) and differs. @param f the facts of the device
+   @param c the crypto table (its compare) @param m the manifest @return the reason of the
+   refusal, or TPP_UPDATES_REASON_NONE */
+static uint32_t step7(const tpp_updates_offer_facts *f, const tpp_updates_crypto_ops *c,
+                      const tpp_updates_manifest *m) {
     const int32_t cmp = tpp_updates_version_compare(&m->version, &f->running);
     if (cmp < 0) {
         return TPP_UPDATES_REASON_DOWNGRADE;
     }
     if (cmp == 0) {
-        if (!f->has_last || tpp_updates_version_compare(&f->last_version, &f->running) != 0) {
+        if (!f->has_last ||
+            tpp_updates_version_compare(&f->last_version, &f->running) != 0) {
             return TPP_UPDATES_REASON_SAME_IMAGE;
         }
         if (c->equal(c->user, m->image_digest, f->last_digest, 32u) != 0) {
@@ -93,8 +111,11 @@ static uint32_t step7(const tpp_updates_offer_facts *f, const tpp_updates_crypto
     return TPP_UPDATES_REASON_NONE;
 }
 
-uint32_t tpp_updates_manifest_check(const tpp_updates_offer_facts *facts, const tpp_updates_crypto_ops *crypto, const uint8_t *body, uint32_t body_len,
-                                    uint32_t key_id, const uint8_t *sig, uint32_t sig_len, tpp_updates_manifest *out) {
+uint32_t tpp_updates_manifest_check(const tpp_updates_offer_facts *facts,
+                                    const tpp_updates_crypto_ops *crypto,
+                                    const uint8_t *body, uint32_t body_len,
+                                    uint32_t key_id, const uint8_t *sig, uint32_t sig_len,
+                                    tpp_updates_manifest *out) {
     tpp_updates_manifest m;
     uint32_t r = step1(facts);
     int32_t rc;

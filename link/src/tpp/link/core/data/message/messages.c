@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/message/messages.c
- * The send side of the message layer (spec.md sections 6.7, 7.3 and 7.5): the final ACK status to a call status, the checks and the
- * queueing of a publish, the completion of an acknowledged publish, and its failure when the session is lost.
- * The receive side (admission and delivery) is in messages_rx.c.
+ * The send side of the message layer (spec.md sections 6.7, 7.3 and 7.5): the final ACK
+ * status to a call status, the checks and the queueing of a publish, the completion of an
+ * acknowledged publish, and its failure when the session is lost. The receive side
+ * (admission and delivery) is in messages_rx.c.
  * @ingroup link_message */
 #include "tpp/link/core/data/message/messages.h"
 
@@ -42,16 +43,20 @@ int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t *rpc) {
             break;
         default:
             s = (uint32_t)TPP_LINK_STATUS_INTERNAL;
-            break; /* 8..15 are reserved: spec.md 7.5 maps 8 (AUTH) to UNAUTHENTICATED, calls.linkvec still INTERNAL */
+            break; /* 8..15 are reserved: spec.md 7.5 maps 8 (AUTH) to UNAUTHENTICATED,
+                      calls.linkvec still INTERNAL */
     }
     *rpc = s;
-    return ack_status > 15u ? TPP_LINK_E_INVALID_ARGUMENT : TPP_LINK_OK; /* a final ACK status is a nibble */
+    return ack_status > 15u ? TPP_LINK_E_INVALID_ARGUMENT
+                            : TPP_LINK_OK; /* a final ACK status is a nibble */
 }
 
 int32_t tpp_link_msg_publish(tpp_link *l, const tpp_link_publish_args *a) {
     tpp_link_tx_req r;
     uint32_t slot = 0u;
-    int32_t rc = tpp_link_msg_check(l, a->id, a->payload_len); /* NOT_OPEN, UNKNOWN_ID, TOO_LARGE, NO_CODEC (spec.md section 6.7) */
+    int32_t rc =
+        tpp_link_msg_check(l, a->id, a->payload_len); /* NOT_OPEN, UNKNOWN_ID, TOO_LARGE,
+                                                         NO_CODEC (spec.md section 6.7) */
     if (rc != TPP_LINK_OK) {
         return rc;
     }
@@ -66,7 +71,8 @@ int32_t tpp_link_msg_publish(tpp_link *l, const tpp_link_publish_args *a) {
         r.user = a->user;
         r.on_result = a->on_result;
     }
-    return tpp_link_chtx_queue(l, &r, &slot); /* WOULD_BLOCK is counted there and sets the CAN_SEND flag */
+    return tpp_link_chtx_queue(
+        l, &r, &slot); /* WOULD_BLOCK is counted there and sets the CAN_SEND flag */
 }
 
 int32_t tpp_link_msg_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
@@ -78,7 +84,8 @@ int32_t tpp_link_msg_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
     TPP_LINK_TR_DONE(l, d);
     switch (d->kind) {
         case TPP_LINK_KIND_PUBLISH:
-            if (d->ackreq != 0u) { /* CAN_SEND follows from the report (report.c): the completion comes first */
+            if (d->ackreq != 0u) { /* CAN_SEND follows from the report (report.c): the
+                                      completion comes first */
                 (void)tpp_link_msg_status(d->status, &rpc);
                 (void)tpp_link_ev_result(l, d->on_result, d->user, 0u, rpc, NULL, 0u);
             }
@@ -90,14 +97,17 @@ int32_t tpp_link_msg_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
         case TPP_LINK_KIND_REPLY:
             rc = tpp_link_callee_replied(l, d);
             break;
-        default: /* ITEM, END, RITEM, GRANT and RGRANT (spec.md section 7.7); an error with streaming built out */
-            rc = tpp_link_strm_kind(d->kind) ? tpp_link_strm_tx_done(l, d) : TPP_LINK_E_INVALID_ARGUMENT;
+        default: /* ITEM, END, RITEM, GRANT and RGRANT (spec.md section 7.7); an error
+                    with streaming built out */
+            rc = tpp_link_strm_kind(d->kind) ? tpp_link_strm_tx_done(l, d)
+                                             : TPP_LINK_E_INVALID_ARGUMENT;
             if (rc != TPP_LINK_OK) {
                 return rc;
             }
             break;
     }
-    (void)tpp_link_caller_flush(l); /* the channel may be free for the CANCEL of a call that waited for it (spec.md section 7.4) */
+    (void)tpp_link_caller_flush(l); /* the channel may be free for the CANCEL of a call
+                                       that waited for it (spec.md section 7.4) */
     return rc;
 }
 
@@ -107,9 +117,11 @@ int32_t tpp_link_msg_fail_all(tpp_link *l) {
         tpp_link_tx_slot *s = tpp_link_txs(l, i);
         if (s->state == (uint8_t)TPP_LINK_TS_FAILED) { /* kept by tpp_link_chtx_clear */
             const tpp_link_tx_slot t = *s;
-            memset(s, 0, sizeof *s); /* freed first: the callback may call back into the link */
+            memset(s, 0,
+                   sizeof *s); /* freed first: the callback may call back into the link */
             TPP_LINK_TR_LOST(l, &t);
-            (void)tpp_link_ev_result(l, t.on_result, t.user, 0u, (uint32_t)TPP_LINK_STATUS_UNAVAILABLE, NULL, 0u);
+            (void)tpp_link_ev_result(l, t.on_result, t.user, 0u,
+                                     (uint32_t)TPP_LINK_STATUS_UNAVAILABLE, NULL, 0u);
         }
     }
     return TPP_LINK_OK;

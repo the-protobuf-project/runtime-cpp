@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/peer/peer_parse.cc The grammar of a command line of "linkpeer 1"; see peer_parse.h. @ingroup link_tests */
+/** @file link/tests/interop/peer/peer_parse.cc The grammar of a command line of "linkpeer
+ * 1"; see peer_parse.h. @ingroup link_tests */
 #include "link/tests/interop/peer/peer_parse.h"
 
 #include <algorithm>
@@ -10,8 +11,9 @@
 
 namespace tpp_interop {
 namespace {
-/// A command and the kinds of its arguments: t = time (at most 2^63-1), s = u64 (the seed), n = u32, h = hex bytes, r = role A|B (0|1), k = ack|be (1|0),
-/// d = side caller|callee (0|1).
+/// A command and the kinds of its arguments: t = time (at most 2^63-1), s = u64 (the
+/// seed), n = u32, h = hex bytes, r = role A|B (0|1), k = ack|be (1|0), d = side
+/// caller|callee (0|1).
 struct Spec {
   /// Name on the wire.
   const char* name;
@@ -52,7 +54,8 @@ constexpr Spec kSpecs[] = {
 std::string ParseArgs(const Spec& s, Parsed* p) {
   const std::size_t need = std::strlen(s.args), most = need + std::strlen(s.optional);
   if (p->words.size() < need + 1U || p->words.size() > most + 1U) {
-    return std::string("usage: ") + s.name + " takes " + std::to_string(need) + (most > need ? " or " + std::to_string(most) : "") + " arguments";
+    return std::string("usage: ") + s.name + " takes " + std::to_string(need) +
+           (most > need ? " or " + std::to_string(most) : "") + " arguments";
   }
   const std::string kinds = std::string(s.args) + s.optional;
   for (std::size_t i = 0; i + 1U < p->words.size(); ++i) {
@@ -99,7 +102,8 @@ std::string ParseArgs(const Spec& s, Parsed* p) {
 }
 }  // namespace
 
-/// Splits line and checks it against the commands (only those of the real-time profile when realtime). @return the words and numbers, or the reason in why
+/// Splits line and checks it against the commands (only those of the real-time profile
+/// when realtime). @return the words and numbers, or the reason in why
 Parsed ParseCommand(const std::string& line, bool realtime) {
   Parsed p;
   p.words = SplitStrict(line);
@@ -117,7 +121,9 @@ Parsed ParseCommand(const std::string& line, bool realtime) {
       spec = &s;
     }
   }
-  p.why = spec == nullptr ? "unknown command '" + p.words[0] + "'" + (realtime ? " (not in the real-time profile)" : "") : ParseArgs(*spec, &p);
+  p.why = spec == nullptr ? "unknown command '" + p.words[0] + "'" +
+                                (realtime ? " (not in the real-time profile)" : "")
+                          : ParseArgs(*spec, &p);
   if (p.why.empty() && p.words[0] == "init" && ((p.n[2] & 1U) == 0U || p.n[2] > 15U)) {
     p.why = "bad flags " + p.words[3] + ": bit 0 is required, bits above 3 are unknown";
   }

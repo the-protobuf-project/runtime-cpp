@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/tests/parts_test.cpp parts_test.cpp: the Led and the Button over the simulated chip, with the runner for the button's debounce (alarm, record from the "interrupt"). @ingroup fw_parts */
+/** @file firmware/parts/tests/parts_test.cpp parts_test.cpp: the Led and the Button over
+ * the simulated chip, with the runner for the button's debounce (alarm, record from the
+ * "interrupt"). @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"
@@ -15,10 +17,12 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr Wire kLed{"led", 5, Role::Output, Active::High, 0, false};
-constexpr Wire kLow{"lamp", 6, Role::Output, Active::Low, 1, false};  // active low: the safe level 1 is off
+constexpr Wire kLow{"lamp",      6, Role::Output,
+                    Active::Low, 1, false};  // active low: the safe level 1 is off
 constexpr Wire kBad{"ghost", 64, Role::Output, Active::High, 0, false};
 constexpr Wire kButton{"button", 7, Role::Input, Active::High, 0, false};
-constexpr Wire kPressLow{"button", 7, Role::Input, Active::Low, 0, false};  // pressed at the low level
+constexpr Wire kPressLow{"button",    7, Role::Input,
+                         Active::Low, 0, false};  // pressed at the low level
 
 /// What a button tells: how often and the last state.
 struct Told {
@@ -76,7 +80,9 @@ TEST(Led, AnHwRefusalShowsInStatusAndLeavesThePin) {
   Led never_started(kLed);  // set before start: the pin is not an output yet
   EXPECT_LT(never_started.set(true), 0);
   EXPECT_EQ(sim::level(5), 0);
-  EXPECT_EQ(sim::refusals(), 4u);  // start, set and the read of is_on on the ghost pin, and the set before start
+  EXPECT_EQ(
+      sim::refusals(),
+      4u);  // start, set and the read of is_on on the ghost pin, and the set before start
 }
 
 TEST(Button, StartsAsAnInputWithItsPullAndTakesTheLevel) {
@@ -176,7 +182,8 @@ TEST(Button, FourWatchesAreTheMostAndAWatchedPinThatIsNotAnInputIsReported) {
   sim::reset();
   Runner runner;
   const Wire w{"b", 9, Role::Input, Active::Low, 0, false};
-  Button b0(w, Button::Pull::Up), b1(w, Button::Pull::Up), b2(w, Button::Pull::Up), b3(w, Button::Pull::Up), b4(w, Button::Pull::Up);
+  Button b0(w, Button::Pull::Up), b1(w, Button::Pull::Up), b2(w, Button::Pull::Up),
+      b3(w, Button::Pull::Up), b4(w, Button::Pull::Up);
   for (Button* b : {&b0, &b1, &b2, &b3}) {
     EXPECT_TRUE(runner.watch(*b, [](bool) {}).ok());
   }

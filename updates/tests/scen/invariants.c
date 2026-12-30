@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/scen/invariants.c The invariants of tests.md section 2 that can be read from outside the core. I1 to I7 and I10 are here; I8 is that the test runs to its end; I9 has its own test. @ingroup updates_tests */
+/** @file updates/tests/scen/invariants.c The invariants of tests.md section 2 that can be
+ * read from outside the core. I1 to I7 and I10 are here; I8 is that the test runs to its
+ * end; I9 has its own test. @ingroup updates_tests */
 #include <stdio.h>
 #include <string.h>
 
@@ -17,7 +19,8 @@ static int in_range(uint32_t state) {
     return state >= TPP_UPDATES_STATE_IDLE && state <= TPP_UPDATES_STATE_FAILED;
 }
 
-/** Checks the invariants that can be read from outside, counting each failure at the place named where. */
+/** Checks the invariants that can be read from outside, counting each failure at the
+ * place named where. */
 void scen_invariants(scen *s, const char *where) {
     tpp_updates_status st = scen_status(s);
     tpp_updates_boot_info bi;
@@ -39,11 +42,13 @@ void scen_invariants(scen *s, const char *where) {
     if (st.security_floor > s->floor_seen) {
         s->floor_seen = st.security_floor;
     }
-    if (s->d.cut.dead) { /* a cut inside the restore: it is not done, so the platform and the journal may differ until the next one */
+    if (s->d.cut.dead) { /* a cut inside the restore: it is not done, so the platform and
+                            the journal may differ until the next one */
     } else if (st.state == TPP_UPDATES_STATE_TRIAL && bi.confirmed) {
         bad(where, "I6 TRIAL and the platform says confirmed");
     }
-    if (!s->d.cut.dead && bi.trial == TPP_UPDATES_TRIAL_PENDING && st.state != TPP_UPDATES_STATE_SWITCHING) {
+    if (!s->d.cut.dead && bi.trial == TPP_UPDATES_TRIAL_PENDING &&
+        st.state != TPP_UPDATES_STATE_SWITCHING) {
         bad(where, "I6 a trial is pending and the journal does not say SWITCHING");
     }
     if (st.state == TPP_UPDATES_STATE_CONFIRMED && !bi.confirmed) {
@@ -52,18 +57,25 @@ void scen_invariants(scen *s, const char *where) {
     if (s->d.boot.reboots > 8u) {
         bad(where, "I10 restarts without end");
     }
-    if (!scen_running_new(s) && s->d.boot.phys[bi.running_slot] == 0u) { /* I3: the old image runs from region 0: nobody wrote it */
+    if (!scen_running_new(s) &&
+        s->d.boot.phys[bi.running_slot] ==
+            0u) { /* I3: the old image runs from region 0: nobody wrote it */
         if (memcmp(s->d.slots.mem, s->old_img, SCEN_OLD_SIZE) != 0) {
             bad(where, "I3 the old slot was written");
         }
     }
-    if (st.state >= TPP_UPDATES_STATE_DOWNLOADING && st.state <= TPP_UPDATES_STATE_READY &&
-        st.offset <= s->new_size) { /* I4: bytes below the durable offset equal the image */
+    if (st.state >= TPP_UPDATES_STATE_DOWNLOADING &&
+        st.state <= TPP_UPDATES_STATE_READY &&
+        st.offset <=
+            s->new_size) { /* I4: bytes below the durable offset equal the image */
         tpp_updates_record r;
         uint8_t cell[96];
-        if (s->d.store.ops.log_read(s->d.store.ops.user, TPP_UPDATES_LOG_JOURNAL, 0u, cell) == 0 &&
-            tpp_updates_record_decode(cell, &r) == TPP_UPDATES_CELL_VALID && !s->corrupt && r.offset != 0u && r.offset <= s->new_size) {
-            const uint32_t at = fake_boot_region(&s->d.boot, bi.target_slot) * s->d.region_bytes;
+        if (s->d.store.ops.log_read(s->d.store.ops.user, TPP_UPDATES_LOG_JOURNAL, 0u,
+                                    cell) == 0 &&
+            tpp_updates_record_decode(cell, &r) == TPP_UPDATES_CELL_VALID &&
+            !s->corrupt && r.offset != 0u && r.offset <= s->new_size) {
+            const uint32_t at =
+                fake_boot_region(&s->d.boot, bi.target_slot) * s->d.region_bytes;
             if (memcmp(s->d.slots.mem + at, s->new_img, r.offset) != 0) {
                 bad(where, "I4 bytes below the durable offset differ from the image");
             }

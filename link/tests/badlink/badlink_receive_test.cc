@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/badlink/badlink_receive_test.cc The bad link on the receive side: identity, drop, delay in virtual time, small buffer. @ingroup link_tests */
+/** @file link/tests/badlink/badlink_receive_test.cc The bad link on the receive side:
+ * identity, drop, delay in virtual time, small buffer. @ingroup link_tests */
 #include <cstdint>
 
 #include "link/tests/badlink/bad_support.h"
@@ -18,7 +19,9 @@ constexpr tpp_host_bad_rates kNone = {0, 0, 0, 0, 0};
 // Receive once into g; returns the unit (empty when none).
 Bytes Take(Bad& b, Guarded& g) {
   std::uint32_t len = 99;
-  EXPECT_EQ(b.ops.receive(b.ops.user, g.data(), static_cast<std::uint32_t>(g.size()), &len), TPP_LINK_OK);
+  EXPECT_EQ(
+      b.ops.receive(b.ops.user, g.data(), static_cast<std::uint32_t>(g.size()), &len),
+      TPP_LINK_OK);
   return g.Copy(len);
 }
 
@@ -86,7 +89,8 @@ TEST(BadLinkReceive, ABufferTooSmallKeepsTheUnit) {
   b.Init();
   Guarded small(10), big(64);
   std::uint32_t len = 5;
-  EXPECT_EQ(b.ops.receive(b.ops.user, small.data(), 10, &len), TPP_LINK_E_BUFFER_TOO_SMALL);
+  EXPECT_EQ(b.ops.receive(b.ops.user, small.data(), 10, &len),
+            TPP_LINK_E_BUFFER_TOO_SMALL);
   EXPECT_EQ(len, 0U);
   EXPECT_TRUE(small.intact());
   EXPECT_EQ(Take(b, big), MakeUnit(1, 40));

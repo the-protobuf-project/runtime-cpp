@@ -1,18 +1,25 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/conn/conn.c The connection of a link to a transport; see conn.h. @ingroup link_conn */
+/** @file link/drivers/conn/conn.c The connection of a link to a transport; see conn.h.
+ * @ingroup link_conn */
 #include "link/drivers/conn/conn.h"
 
 #include <stddef.h>
 #include <string.h>
 
-/** Round n up to the alignment of the link's memory. @param n the bytes @return n rounded up */
+/** Round n up to the alignment of the link's memory. @param n the bytes @return n rounded
+ * up */
 static uint32_t up8(uint32_t n) {
     return (n + (TPP_LINK_ALIGN - 1u)) & ~(TPP_LINK_ALIGN - 1u);
 }
 
-/** The sizes of the four pieces of memory for one set of facts; false when the core refuses the configuration. @param config the link's config @param flags the transport's facts @param state receives the bytes of the link's state @param rx receives the bytes of the receive buffer @param tx receives the bytes of the send buffer @return 1 when the core takes the configuration, else 0 */
-static int pieces(const tpp_link_config *config, uint32_t flags, uint32_t *state, uint32_t *rx, uint32_t *tx) {
+/** The sizes of the four pieces of memory for one set of facts; false when the core
+ * refuses the configuration. @param config the link's config @param flags the transport's
+ * facts @param state receives the bytes of the link's state @param rx receives the bytes
+ * of the receive buffer @param tx receives the bytes of the send buffer @return 1 when
+ * the core takes the configuration, else 0 */
+static int pieces(const tpp_link_config *config, uint32_t flags, uint32_t *state,
+                  uint32_t *rx, uint32_t *tx) {
     tpp_link_config c = *config;
     c.transport_flags = flags;
     *state = tpp_link_state_size(&c);
@@ -26,7 +33,9 @@ uint32_t tpp_link_conn_memory_size(const tpp_link_config *config) {
         return 0u;
     }
     uint32_t state = 0u, rx = 0u, tx = 0u, any = 0u;
-    for (uint32_t flags = 0u; flags < 16u; flags++) { /* the largest over every set of facts: a stream needs a frame buffer */
+    for (uint32_t flags = 0u; flags < 16u;
+         flags++) { /* the largest over every set of facts: a stream needs a frame buffer
+                     */
         uint32_t s = 0u, r = 0u, t = 0u;
         if (pieces(config, flags, &s, &r, &t)) {
             any = 1u;
@@ -42,8 +51,10 @@ tpp_link *tpp_link_conn_link(const tpp_link_conn *conn) {
     return conn == NULL ? NULL : conn->link;
 }
 
-int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, uint32_t mtu, uint32_t flags, uint32_t (*fallback)(void *user),
-                            uint32_t *missing, void *memory, uint32_t memory_len) {
+int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config,
+                            uint32_t mtu, uint32_t flags,
+                            uint32_t (*fallback)(void *user), uint32_t *missing,
+                            void *memory, uint32_t memory_len) {
     if (conn == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
@@ -51,13 +62,15 @@ int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, 
     if (missing != NULL) {
         *missing = 0u;
     }
-    if (config == NULL || memory == NULL || ((uintptr_t)memory & (TPP_LINK_ALIGN - 1u)) != 0u) {
+    if (config == NULL || memory == NULL ||
+        ((uintptr_t)memory & (TPP_LINK_ALIGN - 1u)) != 0u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (config->struct_size < sizeof *config) {
         return TPP_LINK_E_ABI_MISMATCH;
     }
-    uint32_t lacking = config->transport_flags & (TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE) & ~flags;
+    uint32_t lacking =
+        config->transport_flags & (TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE) & ~flags;
     if (lacking != 0u || config->mtu > mtu) {
         if (missing != NULL) {
             *missing = lacking;
@@ -67,7 +80,8 @@ int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, 
     tpp_link_config c = *config;
     c.transport_flags = flags; /* the facts of the transport, not the requirements */
     if (c.nonce == NULL) {
-        c.nonce = fallback; /* the driver's source; the core asks it for the restarts too (NULL: none, the first step refuses) */
+        c.nonce = fallback; /* the driver's source; the core asks it for the restarts too
+                               (NULL: none, the first step refuses) */
     }
     uint32_t state = 0u, rx = 0u, tx = 0u;
     if (!pieces(&c, flags, &state, &rx, &tx)) {
@@ -98,7 +112,8 @@ int32_t tpp_link_conn_begin(tpp_link_conn *conn, const tpp_link_config *config, 
     return TPP_LINK_OK;
 }
 
-void tpp_link_conn_bind(tpp_link_conn *conn, const tpp_link_transport_ops *ops, void (*close_fn)(void *state), int owned) {
+void tpp_link_conn_bind(tpp_link_conn *conn, const tpp_link_transport_ops *ops,
+                        void (*close_fn)(void *state), int owned) {
     conn->struct_size = (uint32_t)sizeof *conn;
     conn->abi_version = TPP_LINK_ABI_VERSION;
     conn->ops = *ops;
@@ -116,13 +131,16 @@ int32_t tpp_link_conn_finish(tpp_link_conn *conn) {
     return rc;
 }
 
-/** The last words of a link: the CLOSE, and what goes out with it, offered once each; the first refusal ends it. @param conn the conn */
+/** The last words of a link: the CLOSE, and what goes out with it, offered once each; the
+ * first refusal ends it. @param conn the conn */
 static void goodbye(tpp_link_conn *conn) {
     const tpp_host_pump_config *c = &conn->pump.cfg;
     if (conn->link == NULL || conn->pump.ops.send == NULL) {
         return;
     }
-    if (conn->pump.held_len != 0u && conn->pump.ops.send(conn->pump.ops.user, c->tx_buf, conn->pump.held_len) != TPP_LINK_OK) {
+    if (conn->pump.held_len != 0u &&
+        conn->pump.ops.send(conn->pump.ops.user, c->tx_buf, conn->pump.held_len) !=
+            TPP_LINK_OK) {
         return;
     }
     if (tpp_link_close(conn->link, 0u, conn->last_ms) != TPP_LINK_OK) {
@@ -130,14 +148,17 @@ static void goodbye(tpp_link_conn *conn) {
     }
     for (uint32_t i = 0u; i < 4u; i++) {
         uint32_t len = 0u;
-        if (tpp_link_poll_send(conn->link, c->tx_buf, c->tx_cap, &len, conn->last_ms) != TPP_LINK_OK || len == 0u ||
+        if (tpp_link_poll_send(conn->link, c->tx_buf, c->tx_cap, &len, conn->last_ms) !=
+                TPP_LINK_OK ||
+            len == 0u ||
             conn->pump.ops.send(conn->pump.ops.user, c->tx_buf, len) != TPP_LINK_OK) {
             return;
         }
     }
 }
 
-int32_t tpp_link_conn_fail(tpp_link_conn *conn, int32_t rc, uint32_t *missing, uint32_t lacking, int *os_error, int err) {
+int32_t tpp_link_conn_fail(tpp_link_conn *conn, int32_t rc, uint32_t *missing,
+                           uint32_t lacking, int *os_error, int err) {
     if (missing != NULL) {
         *missing = lacking;
     }

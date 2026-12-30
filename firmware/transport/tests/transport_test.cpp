@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/transport/tests/transport_test.cpp transport_test.cpp: USB or Bluetooth on the simulated chip: the first choice, a new one after a restart and after a power loss, one that cannot start, a flash that refuses
- * or is damaged, and the crash loop. Two wires in memory stand for the two transports; the real drivers are opened only by the entry of a board. @ingroup fw_transport */
+/** @file firmware/transport/tests/transport_test.cpp transport_test.cpp: USB or Bluetooth
+ * on the simulated chip: the first choice, a new one after a restart and after a power
+ * loss, one that cannot start, a flash that refuses or is damaged, and the crash loop.
+ * Two wires in memory stand for the two transports; the real drivers are opened only by
+ * the entry of a board. @ingroup fw_transport */
 #include <optional>
 
 #include "crash_rig.hpp"
@@ -55,7 +58,8 @@ TEST(Transport, AHostChoosesAndTheNextStartFollowsAlsoAfterAPowerLoss) {
 
 TEST(Transport, OneThatCannotStartGivesWayToTheOther) {
   for (const Transport chosen : {Transport::Wire, Transport::Bluetooth}) {
-    const Transport other = chosen == Transport::Wire ? Transport::Bluetooth : Transport::Wire;
+    const Transport other =
+        chosen == Transport::Wire ? Transport::Bluetooth : Transport::Wire;
     sim::reset();
     Device d(chosen);
     ASSERT_TRUE(d.Start(chosen != Transport::Wire, chosen != Transport::Bluetooth));
@@ -102,7 +106,8 @@ TEST(Transport, AFlashThatRefusesOrIsDamagedLeavesADeviceThatStarts) {
   ASSERT_TRUE(sim::store_damage(tpp::fw::kKeyTransport, 3));
   EXPECT_EQ(Wanted(), Transport::Wire);
   tpp::fw::Store store;
-  ASSERT_TRUE(store.save_u32(tpp::fw::kKeyTransport, 7).ok());  // a number of a newer firmware
+  ASSERT_TRUE(
+      store.save_u32(tpp::fw::kKeyTransport, 7).ok());  // a number of a newer firmware
   EXPECT_EQ(Wanted(), Transport::Wire);
 }
 

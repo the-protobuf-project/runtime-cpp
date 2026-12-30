@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/onelink/device_args.c The command line of updates_onelink_device (device_args.h): the options of device_main.c and their defaults. @ingroup updates_onelink */
+/** @file updates/onelink/device_args.c The command line of updates_onelink_device
+ * (device_args.h): the options of device_main.c and their defaults.
+ * @ingroup updates_onelink */
 #include "device_args.h"
 
 #include <stdlib.h>
@@ -8,7 +10,9 @@
 
 #include "updates/examples/plat.h"
 
-/** Parses w as a decimal number no greater than max into *out. @param w the word @param out the number @param max the largest allowed @return 1 when it is one, else 0 */
+/** Parses w as a decimal number no greater than max into *out. @param w the word
+ * @param out the number @param max the largest allowed @return 1 when it is one, else 0
+ */
 static int number(const char *w, uint32_t *out, uint32_t max) {
     char *end = NULL;
     const unsigned long v = strtoul(w, &end, 10);
@@ -18,7 +22,10 @@ static int number(const char *w, uint32_t *out, uint32_t max) {
     return *out = (uint32_t)v, 1;
 }
 
-/** Reads the command line into a; the options that are required must be there. @param argc the count of the words @param argv the words @param a the options @return 1 when they are valid, 0 when an option is unknown, its value is not valid or a required one is missing */
+/** Reads the command line into a; the options that are required must be there.
+ * @param argc the count of the words @param argv the words @param a the options @return 1
+ * when they are valid, 0 when an option is unknown, its value is not valid or a required
+ * one is missing */
 int device_args_parse(int argc, char **argv, device_args *a) {
     a->healthy_ms = 600000u, a->trial_ms = 1800000u, a->profile = FAKE_BOOT_ESP;
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -42,5 +49,6 @@ int device_args_parse(int argc, char **argv, device_args *a) {
             a->gate = strcmp(v, "update") == 0;
         }
     }
-    return argc % 2 == 1 && a->port != 0u && a->peer != 0u && a->slot >= 4096u && a->state != NULL;
+    return argc % 2 == 1 && a->port != 0u && a->peer != 0u && a->slot >= 4096u &&
+           a->state != NULL;
 }

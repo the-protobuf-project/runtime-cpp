@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/services_cross/src/device_one.c The C device of the case two_services_one_package, for the cross test: the Thermometer and the Device service of acme.thermo.v1 on one link over
-   UDP on 127.0.0.1, from the files that protoc-gen-link writes for role=device (copied in golden/one_package). It does what Script.kt in runtime-kotlin says.
-   Usage: device_one LOCAL_PORT PEER_PORT. Exit code: 0 the host used the services and closed the link; 3 no end within 30 s; 4 the port is taken; 2 usage. @ingroup link_tests */
+/** @file link/tests/services_cross/src/device_one.c The C device of the case
+   two_services_one_package, for the cross test: the Thermometer and the Device service of
+   acme.thermo.v1 on one link over UDP on 127.0.0.1, from the files that protoc-gen-link
+   writes for role=device (copied in golden/one_package). It does what Script.kt in
+   runtime-kotlin says. Usage: device_one LOCAL_PORT PEER_PORT. Exit code: 0 the host used
+   the services and closed the link; 3 no end within 30 s; 4 the port is taken; 2 usage.
+   @ingroup link_tests */
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,8 +20,10 @@
 static const device_link_codecs g_device_codecs = {
     .struct_size = sizeof(device_link_codecs),
     .codec_id = TPP_LINK_CODEC_PROTOBUF,
-    .report_uptime_request = DEVICE_LINK_REPORT_UPTIME_REQUEST_CODEC(acme_thermo_v1_ReportUptimeRequest_enc, acme_thermo_v1_ReportUptimeRequest_dec),
-    .report_uptime_response = DEVICE_LINK_REPORT_UPTIME_RESPONSE_CODEC(acme_thermo_v1_ReportUptimeResponse_enc, acme_thermo_v1_ReportUptimeResponse_dec),
+    .report_uptime_request = DEVICE_LINK_REPORT_UPTIME_REQUEST_CODEC(
+        acme_thermo_v1_ReportUptimeRequest_enc, acme_thermo_v1_ReportUptimeRequest_dec),
+    .report_uptime_response = DEVICE_LINK_REPORT_UPTIME_RESPONSE_CODEC(
+        acme_thermo_v1_ReportUptimeResponse_enc, acme_thermo_v1_ReportUptimeResponse_dec),
 };
 
 static thermo_dev g_thermo;
@@ -25,7 +31,9 @@ static device_link g_device;
 static uint32_t g_uptime_calls;
 
 /** ReportUptime: counts the call and answers the uptime. */
-static int32_t on_report_uptime(void *user, const device_link_call_ctx *cx, const acme_thermo_v1_ReportUptimeRequest *req, uint64_t now) {
+static int32_t on_report_uptime(void *user, const device_link_call_ctx *cx,
+                                const acme_thermo_v1_ReportUptimeRequest *req,
+                                uint64_t now) {
     acme_thermo_v1_ReportUptimeResponse rep;
     (void)user;
     (void)req;
@@ -53,8 +61,10 @@ static int32_t use(tpp_link *link) {
     if (rc == TPP_LINK_OK) {
         rc = device_link_serve_report_uptime(&g_device, on_report_uptime, NULL);
     }
-    /* A second serve of one id is refused (INVALID_ARGUMENT) and keeps the first handler. */
-    if (rc == TPP_LINK_OK && device_link_serve_report_uptime(&g_device, on_report_uptime, NULL) == TPP_LINK_OK) {
+    /* A second serve of one id is refused (INVALID_ARGUMENT) and keeps the first handler.
+     */
+    if (rc == TPP_LINK_OK && device_link_serve_report_uptime(&g_device, on_report_uptime,
+                                                             NULL) == TPP_LINK_OK) {
         rc = TPP_LINK_E_BAD_STATE;
     }
     return rc;
@@ -71,7 +81,8 @@ static void summary(void) {
     printf("device: acme.thermo.v1.Device: ReportUptime %" PRIu32 "\n", g_uptime_calls);
 }
 
-/// The device of the case with two services in one package; its exit code is that of device_run.
+/// The device of the case with two services in one package; its exit code is that of
+/// device_run.
 int main(int argc, char **argv) {
     static const device_run_case the_case = {
         .name = "two_services_one_package",

@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/calls/lose_order_rig.h The helpers of lose_order_test.cc: a link that is busy when the session is lost (a served call, a call, an acknowledged publish and a PING in flight), a spy that probes what the application can still do from each callback of the loss, and the checks of what it saw and of the timers after it. @ingroup link_tests */
+/** @file link/tests/calls/lose_order_rig.h The helpers of lose_order_test.cc: a link that
+ * is busy when the session is lost (a served call, a call, an acknowledged publish and a
+ * PING in flight), a spy that probes what the application can still do from each callback
+ * of the loss, and the checks of what it saw and of the timers after it.
+ * @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_CALLS_LOSE_ORDER_RIG_H_
 #define TPP_LINK_TESTS_CALLS_LOSE_ORDER_RIG_H_
 
@@ -24,11 +28,16 @@ const std::int32_t kUnset = 12345;  ///< What a probe holds before it is written
 
 /// What one callback of the loss tried.
 struct Probe {
-  /** @{ */ std::int32_t reply = kUnset, publish = kUnset, call = kUnset, ping = kUnset;  ///< What reply, publish, call and ping answered. /** @} */
-  std::uint32_t state = 99;                                                               ///< The state of the link.
+  /** @{ */ std::int32_t
+      reply = kUnset,
+      publish = kUnset, call = kUnset,
+      ping = kUnset;  ///< What reply, publish, call and ping answered. /** @} */
+  /// The state of the link.
+  std::uint32_t state = 99;
 };
 
-/// The result of a publish or a PING: logged, and given to the spy of the test like the result of a call.
+/// The result of a publish or a PING: logged, and given to the spy of the test like the
+/// result of a call.
 inline void Done(void* u, const tpp_link_result* r) {
   CallRig* rig = static_cast<CallRig*>(u);
   rig->log.push_back("done");
@@ -50,7 +59,8 @@ inline std::int32_t PublishAcked(CallRig& r) {
   return tpp_link_publish(r.l(), &a, r.now);
 }
 
-/// Every callback (result or event) of the loss writes what the application can still do into probes.
+/// Every callback (result or event) of the loss writes what the application can still do
+/// into probes.
 inline void Spy(CallRig& r, std::vector<Probe>* probes) {
   const auto probe = [probes](CallRig& g) {
     Probe p;
@@ -66,7 +76,8 @@ inline void Spy(CallRig& r, std::vector<Probe>* probes) {
   r.in_event = [probe](CallRig& g, const tpp_link_event&) { probe(g); };
 }
 
-/// Open, with a served call (call 1, Handling), a call of mine, an acknowledged publish and a PING in flight, all taken.
+/// Open, with a served call (call 1, Handling), a call of mine, an acknowledged publish
+/// and a PING in flight, all taken.
 inline void BusyOpen(CallRig& r) {
   r.Open();
   ASSERT_EQ(r.Rx(kServed), TPP_LINK_OK);
@@ -85,7 +96,8 @@ inline void BusyOpen(CallRig& r) {
 inline void ExpectEmptyWorld(const std::vector<Probe>& probes, std::size_t at_least) {
   ASSERT_GE(probes.size(), at_least);
   for (const Probe& p : probes) {
-    EXPECT_EQ(p.reply, TPP_LINK_E_NOT_FOUND) << "the served call was cleared before the first report";
+    EXPECT_EQ(p.reply, TPP_LINK_E_NOT_FOUND)
+        << "the served call was cleared before the first report";
     EXPECT_EQ(p.publish, TPP_LINK_E_NOT_OPEN);
     EXPECT_EQ(p.call, TPP_LINK_E_NOT_OPEN);
     EXPECT_EQ(p.ping, TPP_LINK_E_NOT_OPEN);
@@ -94,7 +106,8 @@ inline void ExpectEmptyWorld(const std::vector<Probe>& probes, std::size_t at_le
   }
 }
 
-/// After the loss only the new state needs timers: none in CLOSED; in HELLO each deadline is a HELLO of the repeat schedule and nothing else happens.
+/// After the loss only the new state needs timers: none in CLOSED; in HELLO each deadline
+/// is a HELLO of the repeat schedule and nothing else happens.
 inline void ExpectOnlyNewTimers(CallRig& r, bool closed) {
   const std::uint32_t retransmits = r.Count(&tpp_link_counters::retransmits);
   const std::uint32_t expired = r.Count(&tpp_link_counters::calls_expired);
@@ -115,8 +128,10 @@ inline void ExpectOnlyNewTimers(CallRig& r, bool closed) {
     last = d;
   }
   EXPECT_EQ(r.log.size(), logged) << "no completion and no event after the loss";
-  EXPECT_EQ(r.Count(&tpp_link_counters::retransmits), retransmits) << "no retransmission of the old session";
-  EXPECT_EQ(r.Count(&tpp_link_counters::calls_expired), expired) << "no deadline of the old session";
+  EXPECT_EQ(r.Count(&tpp_link_counters::retransmits), retransmits)
+      << "no retransmission of the old session";
+  EXPECT_EQ(r.Count(&tpp_link_counters::calls_expired), expired)
+      << "no deadline of the old session";
 }
 
 }  // namespace tpp_test

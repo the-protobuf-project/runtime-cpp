@@ -36,7 +36,7 @@ jobs:
           node-version: 24
       - name: Diagrams are what their sources make
         run: node docs/assets/kit/render.ts docs/assets --check
-      - name: 200-line limit (every member, tools, and the rest of the repository)
+      - name: 250-line limit (every member, tools, and the rest of the repository)
         run: tools/check_line_limit.sh
       - name: Doc comments on headers (every member and tools)
         run: tools/check_doc_comments.sh

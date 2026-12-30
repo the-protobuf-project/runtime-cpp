@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/claim/tests/owner_record_test.cpp owner_record_test.cpp: an owner record that cannot be read at the start, and one of a newer firmware: the device waits safe, looks again by itself, and nobody can take it. @ingroup fw_claim */
+/** @file firmware/claim/tests/owner_record_test.cpp owner_record_test.cpp: an owner
+ * record that cannot be read at the start, and one of a newer firmware: the device waits
+ * safe, looks again by itself, and nobody can take it. @ingroup fw_claim */
 #include "claim_rig.hpp"
 #include "owner_record_test_rig.hpp"
 
@@ -15,7 +17,9 @@ TEST(OwnerUnread, IsReadAgainAfterFiveSecondsAndTheDeviceGoesOnAsOwned) {
     EXPECT_EQ(r->Switch(true), Rpc::FailedPrecondition);
     r->For(4500);
     EXPECT_EQ(r->runner.life(), Life::Unclaimed);
-    r->For(times == 1 ? 1000 : times == 2 ? 11'000 : 31'000);  // 5 s, 10 s and 20 s of waiting
+    r->For(times == 1   ? 1000
+           : times == 2 ? 11'000
+                        : 31'000);  // 5 s, 10 s and 20 s of waiting
     EXPECT_EQ(r->runner.life(), Life::Running) << times;
     EXPECT_EQ(r->store.failures(), 1u);  // looking again is not logged
     EXPECT_EQ(r->Switch(true), Rpc::Ok);
@@ -28,7 +32,8 @@ TEST(OwnerUnread, IsReadAgainAfterFiveSecondsAndTheDeviceGoesOnAsOwned) {
 TEST(OwnerUnread, IsLookedForEverMoreRarelyAndStillFound) {
   Owned();
   tpp::fw::Store store;
-  tpp::fw::Button button{tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};
+  tpp::fw::Button button{
+      tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};
   tpp::fw::Claim claim(store, button);
   EXPECT_EQ(claim.look(0), UINT64_MAX);  // nobody asked yet
   sim::store_refuse(TPP_LINK_E_IO);
@@ -37,7 +42,8 @@ TEST(OwnerUnread, IsLookedForEverMoreRarelyAndStillFound) {
   std::uint64_t next = claim.look(now);
   EXPECT_EQ(next, now + 5000);
   int looks = 0;
-  for (std::uint64_t wait = 10'000; now < 86'400'000; wait = wait < 300'000 ? 2 * wait : 600'000) {  // a day
+  for (std::uint64_t wait = 10'000; now < 86'400'000;
+       wait = wait < 300'000 ? 2 * wait : 600'000) {  // a day
     now = next;
     next = claim.look(now);
     EXPECT_EQ(next, now + wait);
@@ -138,7 +144,8 @@ TEST(OwnerNewer, TheHeldButtonGivesTheDeviceUpAndTheApplicationHearsNothing) {
 }
 
 TEST(OwnerNewer, AFactoryResetThatIsCutOrFailsNeverLeavesSettingsWithNoOwner) {
-  for (int mode = 0; mode < 3; ++mode) {  // the power goes; a call fails; a call fails after its work
+  for (int mode = 0; mode < 3;
+       ++mode) {  // the power goes; a call fails; a call fails after its work
     bool came = true;
     for (std::uint32_t at = 0; came; ++at) {
       Foreign();
@@ -163,7 +170,9 @@ TEST(OwnerNewer, AFactoryResetThatIsCutOrFailsNeverLeavesSettingsWithNoOwner) {
         EXPECT_TRUE(Empty()) << mode << at;
       }
       r = Up();
-      EXPECT_EQ(r->Claim(), sim::store_has(kKeyOwner) && !Empty() && r->claim.locked() ? 9 : 0) << mode << at;
+      EXPECT_EQ(r->Claim(),
+                sim::store_has(kKeyOwner) && !Empty() && r->claim.locked() ? 9 : 0)
+          << mode << at;
       ASSERT_LT(at, 50u);
     }
   }

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/factories/factories_test_rig.hpp The rig of factories_test.cc: the payloads and their codecs, and Exchange, the one body that udp, serial and memory share. @ingroup link_tests */
+/** @file link/tests/factories/factories_test_rig.hpp The rig of factories_test.cc: the
+ * payloads and their codecs, and Exchange, the one body that udp, serial and memory
+ * share. @ingroup link_tests */
 #ifndef LINK_TESTS_FACTORIES_FACTORIES_TEST_RIG_HPP_
 #define LINK_TESTS_FACTORIES_FACTORIES_TEST_RIG_HPP_
 
@@ -61,7 +63,10 @@ const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::
 
 /// The steady clock in milliseconds.
 inline std::uint64_t NowMs() {
-  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+  return static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(
+          std::chrono::steady_clock::now().time_since_epoch())
+          .count());
 }
 
 /// Pumps both links until done() or five seconds are over.
@@ -77,7 +82,8 @@ template <class Done> bool Run(const Connection& a, const Connection& b, Done do
   return false;
 }
 
-/// The one body: A calls and publishes, B serves and listens; then A closes and B learns why the session ended.
+/// The one body: A calls and publishes, B serves and listens; then A closes and B learns
+/// why the session ended.
 template <class Rig> void Exchange() {
   TPP_SKIP_WITHOUT_CALLS();
   Rig rig;
@@ -90,15 +96,21 @@ template <class Rig> void Exchange() {
   const Connection a = made_a.value(), b = made_b.value();
   bool replied = false, read = false, acknowledged = false;
   std::int32_t lost = 0;
-  b->serve(kSetInterval, [](const Interval& want, Reply<Interval> reply) -> Status { return reply.ok(want) ? Status::Ok : Status::Busy; });
+  b->serve(kSetInterval, [](const Interval& want, Reply<Interval> reply) -> Status {
+    return reply.ok(want) ? Status::Ok : Status::Busy;
+  });
   b->on(kReading, [&read](const Reading& r) { read = r.centi_c == 2150; });
   b->on_event([&lost](const Event& e) { lost = e.code == Ev::Lost ? e.arg : lost; });
-  ASSERT_TRUE(Run(a, b, [&] { return a->state() == State::Open && b->state() == State::Open; }));
+  ASSERT_TRUE(
+      Run(a, b, [&] { return a->state() == State::Open && b->state() == State::Open; }));
   Call call;
-  auto started = a->call(kSetInterval, Interval{500}, 1000, [&replied](const Outcome<Interval>& o) { replied = o.ok(); }, NowMs());
+  auto started = a->call(
+      kSetInterval, Interval{500}, 1000,
+      [&replied](const Outcome<Interval>& o) { replied = o.ok(); }, NowMs());
   ASSERT_TRUE(started);
   call = std::move(started.value());
-  ASSERT_TRUE(a->publish(kReading, Reading{2150}, NowMs(), [&acknowledged](Rpc r) { acknowledged = r == Rpc::Ok; }));
+  ASSERT_TRUE(a->publish(kReading, Reading{2150}, NowMs(),
+                         [&acknowledged](Rpc r) { acknowledged = r == Rpc::Ok; }));
   EXPECT_TRUE(Run(a, b, [&] { return replied && read && acknowledged; }));
   a.close();  ///< asks the link to close and offers the CLOSE once: B hears it
   EXPECT_FALSE(a.open());

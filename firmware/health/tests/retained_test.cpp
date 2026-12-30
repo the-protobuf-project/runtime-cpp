@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/tests/retained_test.cpp retained_test.cpp: the block that keeps the crash count, its check value, and the crash loop rule over each reset reason. @ingroup fw_health */
+/** @file firmware/health/tests/retained_test.cpp retained_test.cpp: the block that keeps
+ * the crash count, its check value, and the crash loop rule over each reset reason.
+ * @ingroup fw_health */
 #include <cstring>
 
 #include "gtest/gtest.h"
@@ -41,7 +43,8 @@ TEST(Retained, AnyChangedBitFailsTheCheck) {
   ASSERT_TRUE(tpp::fw::RetainedValid(good));
   for (std::size_t bit = 0; bit < sizeof good * 8; ++bit) {
     RetainedBlock bad = good;
-    reinterpret_cast<unsigned char*>(&bad)[bit / 8] ^= static_cast<unsigned char>(1u << (bit % 8));
+    reinterpret_cast<unsigned char*>(&bad)[bit / 8] ^=
+        static_cast<unsigned char>(1u << (bit % 8));
     EXPECT_FALSE(tpp::fw::RetainedValid(bad)) << "bit " << bit;
   }
 }
@@ -83,7 +86,8 @@ TEST(Retained, ADamagedOrNeverWrittenBlockIsACleanStartThatCountsOnlyThisCrash) 
   loop.boot(TPP_HW_RESET_POWER_ON);
   loop.boot(TPP_HW_RESET_CRASH);
   loop.boot(TPP_HW_RESET_CRASH);
-  sim::retained()[9] ^= 0x10;  // one bit of the crash count's neighbour: the check no longer agrees
+  sim::retained()[9] ^=
+      0x10;  // one bit of the crash count's neighbour: the check no longer agrees
   const BootInfo info = loop.boot(TPP_HW_RESET_CRASH);
   EXPECT_TRUE(info.fresh);
   EXPECT_EQ(info.crashes, 1u);  // not 3: the old count is not trusted

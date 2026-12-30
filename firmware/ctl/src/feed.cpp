@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/ctl/src/feed.cpp feed.cpp: the clock of the client, and the items of a request stream: the one of the command line, or a line of standard input for each. @ingroup fw_ctl */
+/** @file firmware/ctl/src/feed.cpp feed.cpp: the clock of the client, and the items of a
+ * request stream: the one of the command line, or a line of standard input for each.
+ * @ingroup fw_ctl */
 #include "feed.hpp"
 
 #include <chrono>
@@ -14,7 +16,9 @@ using Clock = std::chrono::steady_clock;
 }  // namespace
 
 std::uint64_t Now() {
-  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count());
+  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                        Clock::now().time_since_epoch())
+                                        .count());
 }
 
 std::string Feed::Step(const Flight& flight) {

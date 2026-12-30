@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/trace/payload_test.cc No payload, no key (docs/tracing.md section 4, docs/tracing-tests.md T5): the event is a fixed list of numbers; payloads of a recognisable pattern, sent whole and in fragments, in
- * calls, publishes and streams, leave no byte of the pattern in any event. @ingroup link_tests */
+/** @file link/tests/trace/payload_test.cc No payload, no key (docs/tracing.md section 4,
+ * docs/tracing-tests.md T5): the event is a fixed list of numbers; payloads of a
+ * recognisable pattern, sent whole and in fragments, in calls, publishes and streams,
+ * leave no byte of the pattern in any event. @ingroup link_tests */
 #include <cstring>
 #include <vector>
 
@@ -15,12 +17,17 @@ constexpr std::uint32_t kCh = 2, kPubCh = 1, kMethod = 33;
 constexpr std::uint8_t kPattern = 0xA5;
 
 #if UINTPTR_MAX == 0xFFFFFFFFFFFFFFFFu
-static_assert(sizeof(tpp_link_trace) == 88, "the event is 2 + 1 words, one handle, a time and sixteen numbers: no room for a payload or a key");
+static_assert(sizeof(tpp_link_trace) == 88,
+              "the event is 2 + 1 words, one handle, a time and sixteen numbers: no room "
+              "for a payload or a key");
 #elif UINTPTR_MAX == 0xFFFFFFFFu
-static_assert(sizeof(tpp_link_trace) == 80, "the event is 2 + 1 words, one handle, a time and sixteen numbers: no room for a payload or a key");
+static_assert(sizeof(tpp_link_trace) == 80,
+              "the event is 2 + 1 words, one handle, a time and sixteen numbers: no room "
+              "for a payload or a key");
 #endif
 
-/// The longest run of the pattern in the bytes of every event of the logs, the one pointer of an event (the link handle) cleared first.
+/// The longest run of the pattern in the bytes of every event of the logs, the one
+/// pointer of an event (the link handle) cleared first.
 std::size_t LongestRun(const std::vector<const Log*>& logs) {
   std::size_t best = 0;
   for (const Log* l : logs) {
@@ -65,7 +72,9 @@ TEST(TracePayload, NoEventHoldsAByteOfAPayloadWholeOrInFragments) {
   for (const Log* l : {&p.a.log, &p.b.log}) {
     for (const tpp_link_trace& e : l->ev) {
       EXPECT_EQ(e.struct_size, sizeof(tpp_link_trace));
-      EXPECT_EQ(e.link, l == &p.a.log ? p.a.l() : p.b.l());  // the one pointer of an event is the handle of the link it belongs to
+      EXPECT_EQ(e.link,
+                l == &p.a.log ? p.a.l() : p.b.l());  // the one pointer of an event is the
+                                                     // handle of the link it belongs to
     }
   }
 }

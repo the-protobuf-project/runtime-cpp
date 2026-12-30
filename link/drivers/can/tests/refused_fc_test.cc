@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/refused_fc_test.cc A flow control frame that the port refuses (spec.md 4.8, "A frame that the port refuses"), with a scripted port: WOULD_BLOCK holds the FC and offers it again under N_Ar, IO and
- * UNSUPPORTED end the reception (UNSUPPORTED counts CAN_N_AR); and the FC goes before a data frame that is held. @ingroup link_can */
+/** @file link/drivers/can/tests/refused_fc_test.cc A flow control frame that the port
+ * refuses (spec.md 4.8, "A frame that the port refuses"), with a scripted port:
+ * WOULD_BLOCK holds the FC and offers it again under N_Ar, IO and UNSUPPORTED end the
+ * reception (UNSUPPORTED counts CAN_N_AR); and the FC goes before a data frame that is
+ * held. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/scripted_port.hpp"
@@ -10,7 +13,8 @@ namespace {
 
 using can_test::ScriptedNode;
 
-constexpr std::int32_t kIo = TPP_LINK_E_IO, kBlock = TPP_LINK_E_WOULD_BLOCK, kUnsupported = TPP_LINK_E_UNSUPPORTED;
+constexpr std::int32_t kIo = TPP_LINK_E_IO, kBlock = TPP_LINK_E_WOULD_BLOCK,
+                       kUnsupported = TPP_LINK_E_UNSUPPORTED;
 
 /// The first frame of a unit of 20 bytes, and its two CFs.
 void Ff(ScriptedNode* r) {
@@ -25,8 +29,9 @@ void Cf2(ScriptedNode* r) {
   r->script.Receive({0x22, 14, 15, 16, 17, 18, 19, 20});
 }
 
-// An FC that the port refuses with WOULD_BLOCK is held and offered again at every pass; the reception then goes on (N_Cr runs from the confirmation) and the unit is complete after
-// the two CFs.
+// An FC that the port refuses with WOULD_BLOCK is held and offered again at every pass;
+// the reception then goes on (N_Cr runs from the confirmation) and the unit is complete
+// after the two CFs.
 TEST(CanRefusedFc, WouldBlockIsOfferedAgain) {
   int writes = 0;
   ScriptedNode r([&](const tpp_can_frame&) { return ++writes <= 3 ? kBlock : 0; });
@@ -46,8 +51,9 @@ TEST(CanRefusedFc, WouldBlockIsOfferedAgain) {
   EXPECT_EQ(r.node.ctr().n_ar + r.node.ctr().n_cr + r.node.ctr().unexpected, 0u);
 }
 
-// N_Ar runs from the first offer of the FC: a queue that stays full ends the reception at 1000 ms, counted CAN_N_AR; the FC is dropped and not offered again, and the CF that comes
-// later is unexpected.
+// N_Ar runs from the first offer of the FC: a queue that stays full ends the reception at
+// 1000 ms, counted CAN_N_AR; the FC is dropped and not offered again, and the CF that
+// comes later is unexpected.
 TEST(CanRefusedFc, QueueThatNeverClearsEndsByNAr) {
   ScriptedNode r([](const tpp_can_frame&) { return kBlock; });
   Ff(&r);
@@ -64,7 +70,8 @@ TEST(CanRefusedFc, QueueThatNeverClearsEndsByNAr) {
   EXPECT_EQ(r.Due(), UINT64_MAX);
 }
 
-// IO and UNSUPPORTED on an FC end the reception at once and the FC is not offered again; UNSUPPORTED counts CAN_N_AR, IO counts nothing here (the state event of the port does).
+// IO and UNSUPPORTED on an FC end the reception at once and the FC is not offered again;
+// UNSUPPORTED counts CAN_N_AR, IO counts nothing here (the state event of the port does).
 TEST(CanRefusedFc, IoAndUnsupportedEndTheReception) {
   for (const auto& c : {std::make_pair(kIo, 0u), std::make_pair(kUnsupported, 1u)}) {
     ScriptedNode r([&](const tpp_can_frame&) { return c.first; });
@@ -79,10 +86,13 @@ TEST(CanRefusedFc, IoAndUnsupportedEndTheReception) {
   }
 }
 
-// A data frame that is held and an FC that is waiting: the FC goes first, and the data frame is still offered after it (the same bytes), so that no unit is lost without a counter.
+// A data frame that is held and an FC that is waiting: the FC goes first, and the data
+// frame is still offered after it (the same bytes), so that no unit is lost without a
+// counter.
 TEST(CanRefusedFc, TheFcGoesFirstAndTheHeldFrameStays) {
   bool full = false;
-  ScriptedNode r([&](const tpp_can_frame& f) { return full && (f.data[0] >> 4) != 3 ? kBlock : 0; });
+  ScriptedNode r(
+      [&](const tpp_can_frame& f) { return full && (f.data[0] >> 4) != 3 ? kBlock : 0; });
   std::vector<std::uint8_t> unit(20);
   for (std::size_t i = 0; i < unit.size(); i++) {
     unit[i] = static_cast<std::uint8_t>(i + 1);

@@ -22,7 +22,8 @@ Node::Node(const NodeSetup& s, Ledger& ledger) : s_(s), ledger_(ledger) {
   cfg_.max_packet = s.inner.mtu - 4U;  // the CRC trailer takes 4 bytes of the unit
   cfg_.channels = kChannels + 1U;
   cfg_.max_message = kMaxMessage;
-  cfg_.rx_slots = 2;  // fewer than the concurrent fragmented messages, so that BUSY happens
+  cfg_.rx_slots =
+      2;  // fewer than the concurrent fragmented messages, so that BUSY happens
   cfg_.tx_slots = 3;
   cfg_.max_calls = 4;
   cfg_.names_count = kNames;
@@ -57,7 +58,8 @@ Node::Node(const NodeSetup& s, Ledger& ledger) : s_(s), ledger_(ledger) {
   bc.data = data_.data();
   bc.data_len = static_cast<std::uint32_t>(data_.size());
   bc.unit_max = s.inner.mtu;
-  if (tpp_host_bad_init(&bad_, &bc) != TPP_LINK_OK || tpp_host_bad_ops(&bad_, &ops_) != TPP_LINK_OK) {
+  if (tpp_host_bad_init(&bad_, &bc) != TPP_LINK_OK ||
+      tpp_host_bad_ops(&bad_, &ops_) != TPP_LINK_OK) {
     return;
   }
 
@@ -79,12 +81,14 @@ void Node::Start(std::uint64_t now) {
   (void)tpp_link_transport_up(link_, Nonce(this), now);
 }
 
-/// One step at now: the bad link releases due units, pending replies are offered, the pump moves bytes.
+/// One step at now: the bad link releases due units, pending replies are offered, the
+/// pump moves bytes.
 void Node::Step(std::uint64_t now) {
   now_ = now;
   (void)tpp_host_bad_advance(&bad_, now);
-  // tpp_link_reply may run callbacks when called outside one (a deferred session loss is acted on at any entry point), and EV_LOST clears
-  // the queue: work on a snapshot, and drop it when the session changed.
+  // tpp_link_reply may run callbacks when called outside one (a deferred session loss is
+  // acted on at any entry point), and EV_LOST clears the queue: work on a snapshot, and
+  // drop it when the session changed.
   std::deque<PendingReply> todo;
   todo.swap(replies_);
   while (!todo.empty()) {
@@ -106,11 +110,13 @@ void Node::Step(std::uint64_t now) {
 
 /// The earliest deadline of the link and the bad link; UINT64_MAX when neither has one.
 std::uint64_t Node::NextDeadline() const {
-  const std::uint64_t a = tpp_link_next_deadline(link_), b = tpp_host_bad_next_deadline(&bad_);
+  const std::uint64_t a = tpp_link_next_deadline(link_),
+                      b = tpp_host_bad_next_deadline(&bad_);
   return a < b ? a : b;
 }
 
-/// A number that changes whenever anything moved here: units sent and received, and callbacks.
+/// A number that changes whenever anything moved here: units sent and received, and
+/// callbacks.
 std::uint64_t Node::Activity() const {
   tpp_host_pump_stats st;
   tpp_host_pump_stats_get(&pump_, &st);
@@ -133,7 +139,8 @@ tpp_host_bad_counters Node::BadStats() const {
   return c;
 }
 
-/// Offers the reply of a call; true when it is done with (accepted, or no longer possible).
+/// Offers the reply of a call; true when it is done with (accepted, or no longer
+/// possible).
 bool Node::TryReply(const PendingReply& r) {
   const std::uint32_t n = ReplyLen(s_.seed, r.key, r.counter);
   std::uint8_t buf[kMaxMessage];
@@ -142,14 +149,17 @@ bool Node::TryReply(const PendingReply& r) {
   if (rc == TPP_LINK_OK) {
     ++events_;
   }
-  return rc != TPP_LINK_E_WOULD_BLOCK;  // any other refusal: the call is gone (expired, session lost); drop the reply
+  return rc != TPP_LINK_E_WOULD_BLOCK;  // any other refusal: the call is gone (expired,
+                                        // session lost); drop the reply
 }
 
 /// Records a delivered publish in the ledger.
 std::int32_t Node::OnMessage(void* u, const tpp_link_message* m) {
   Node* n = static_cast<Node*>(u);
   ++n->events_;
-  n->ledger_.OnDelivery(1U - n->s_.index, m->channel, m->acknowledged != 0U ? Kind::kAck : Kind::kBe, m->id, m->payload, m->payload_len, n->session_);
+  n->ledger_.OnDelivery(1U - n->s_.index, m->channel,
+                        m->acknowledged != 0U ? Kind::kAck : Kind::kBe, m->id, m->payload,
+                        m->payload_len, n->session_);
   return TPP_LINK_OK;
 }
 
@@ -157,9 +167,12 @@ std::int32_t Node::OnMessage(void* u, const tpp_link_message* m) {
 std::int32_t Node::OnRequest(void* u, const tpp_link_request* r) {
   Node* n = static_cast<Node*>(u);
   ++n->events_;
-  const std::int64_t c = n->ledger_.OnDelivery(1U - n->s_.index, r->channel, Kind::kCall, r->id, r->payload, r->payload_len, n->session_);
+  const std::int64_t c =
+      n->ledger_.OnDelivery(1U - n->s_.index, r->channel, Kind::kCall, r->id, r->payload,
+                            r->payload_len, n->session_);
   if (c >= 0) {
-    const PendingReply p{r->call_id, Key(1U - n->s_.index, r->channel, false), static_cast<std::uint32_t>(c)};
+    const PendingReply p{r->call_id, Key(1U - n->s_.index, r->channel, false),
+                         static_cast<std::uint32_t>(c)};
     if (!n->TryReply(p)) {
       n->replies_.push_back(p);
     }
@@ -167,7 +180,8 @@ std::int32_t Node::OnRequest(void* u, const tpp_link_request* r) {
   return TPP_LINK_OK;
 }
 
-/// Counts the opens and losses; a loss starts a new session and drops the replies of the old one.
+/// Counts the opens and losses; a loss starts a new session and drops the replies of the
+/// old one.
 void Node::OnEvent(void* u, const tpp_link_event* e) {
   Node* n = static_cast<Node*>(u);
   ++n->events_;
@@ -186,7 +200,8 @@ void Node::OnEvent(void* u, const tpp_link_event* e) {
 /// A fresh non-zero nonce, from the seed, the side and a count.
 std::uint32_t Node::Nonce(void* u) {
   Node* n = static_cast<Node*>(u);
-  const std::uint32_t v = static_cast<std::uint32_t>(Mix(n->s_.seed ^ (static_cast<std::uint64_t>(n->s_.index) << 40) ^ ++n->nonces_));
+  const std::uint32_t v = static_cast<std::uint32_t>(
+      Mix(n->s_.seed ^ (static_cast<std::uint64_t>(n->s_.index) << 40) ^ ++n->nonces_));
   return v == 0U ? 1U : v;
 }
 
@@ -194,7 +209,9 @@ std::uint32_t Node::Nonce(void* u) {
 void Node::OnResult(void* u, const tpp_link_result* r) {
   const Ref* ref = static_cast<Ref*>(u);
   ++ref->node->events_;
-  ref->node->ledger_.OnResult(ref->key, ref->counter, static_cast<std::int32_t>(r->status), r->payload, r->payload_len);
+  ref->node->ledger_.OnResult(ref->key, ref->counter,
+                              static_cast<std::int32_t>(r->status), r->payload,
+                              r->payload_len);
 }
 
 }  // namespace tpp_soak

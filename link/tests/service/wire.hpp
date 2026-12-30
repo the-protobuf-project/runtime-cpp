@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
-/** @file link/tests/service/wire.hpp wire.hpp: the protobuf wire format, the little the example needs (a nested message is at most 127 bytes): the output and input sides, and zigzag. payload.hpp writes the codecs over it. @ingroup link_tests */
+/** @file link/tests/service/wire.hpp wire.hpp: the protobuf wire format, the little the
+ * example needs (a nested message is at most 127 bytes): the output and input sides, and
+ * zigzag. payload.hpp writes the codecs over it. @ingroup link_tests */
 #include <cstddef>
 #include <cstdint>
 #include <span>
 
 namespace wire {  // the protobuf wire format
-/// The output side of the wire format: the buffer, what was written, and whether it all fit.
+/// The output side of the wire format: the buffer, what was written, and whether it all
+/// fit.
 struct Out {
   std::span<std::byte> b;  ///< The buffer.
   std::size_t n = 0;       ///< Bytes written.
@@ -43,7 +46,8 @@ struct Out {
     }
   }
 };
-/// The input side of the wire format: the bytes left and whether they were all well formed.
+/// The input side of the wire format: the bytes left and whether they were all well
+/// formed.
 struct In {
   std::span<const std::byte> b;  ///< The bytes left.
   bool ok = true;                ///< False once something did not parse.
@@ -60,7 +64,8 @@ struct In {
     ok = false;
     return 0;
   }
-  /// The number of the next field and its wire type in type; 0 at the end or after an error.
+  /// The number of the next field and its wire type in type; 0 at the end or after an
+  /// error.
   unsigned next(unsigned& type) {
     if (b.empty() || !ok) {
       return 0;

@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/stmin_test.cc STmin holds across a block boundary (spec.md 4.8, Sender): the first CF after the FC that follows a block goes when the STmin of that FC has passed since the
- * confirmation of the last CF of the block, and at once when it has passed already; the first CF after the FF is not delayed. In virtual time, on the sender alone and on the
- * simulated bus. @ingroup link_can */
+/** @file link/drivers/can/tests/stmin_test.cc STmin holds across a block boundary
+ * (spec.md 4.8, Sender): the first CF after the FC that follows a block goes when the
+ * STmin of that FC has passed since the confirmation of the last CF of the block, and at
+ * once when it has passed already; the first CF after the FF is not delayed. In virtual
+ * time, on the sender alone and on the simulated bus. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/can_rawbus.hpp"
@@ -27,7 +29,8 @@ bool Next(tpp_isotp_tx* tx, std::uint64_t now) {
   return tpp_isotp_tx_next(tx, now, &f) == 1;
 }
 
-// A unit of 50 bytes is an FF and 7 CFs; BS 2, STmin 5 ms. The sender is told the confirmations and the FCs at the times of the test.
+// A unit of 50 bytes is an FF and 7 CFs; BS 2, STmin 5 ms. The sender is told the
+// confirmations and the FCs at the times of the test.
 TEST(CanStmin, SenderHoldsItAcrossABlockBoundary) {
   tpp_isotp_counters c = {};
   tpp_isotp_tx tx;
@@ -38,7 +41,8 @@ TEST(CanStmin, SenderHoldsItAcrossABlockBoundary) {
   ASSERT_TRUE(Next(&tx, 100));
   tpp_isotp_tx_sent(&tx, 100);
   tpp_isotp_tx_fc(&tx, 100, cts, 3);
-  ASSERT_TRUE(Next(&tx, 100)) << "the first CF after the FF has no CF before it and waits";
+  ASSERT_TRUE(Next(&tx, 100))
+      << "the first CF after the FF has no CF before it and waits";
   tpp_isotp_tx_sent(&tx, 100);
   EXPECT_FALSE(Next(&tx, 104));
   ASSERT_TRUE(Next(&tx, 105)) << "the second CF of the block is STmin after the first";
@@ -52,13 +56,17 @@ TEST(CanStmin, SenderHoldsItAcrossABlockBoundary) {
   tpp_isotp_tx_sent(&tx, 110);
   ASSERT_TRUE(Next(&tx, 115));
   tpp_isotp_tx_sent(&tx, 115);
-  tpp_isotp_tx_fc(&tx, 300, cts, 3);  // an FC that comes late: STmin passed long ago, the CF goes at once
-  ASSERT_TRUE(Next(&tx, 300)) << "the first CF of the third block waits though STmin has passed";
+  tpp_isotp_tx_fc(
+      &tx, 300, cts,
+      3);  // an FC that comes late: STmin passed long ago, the CF goes at once
+  ASSERT_TRUE(Next(&tx, 300))
+      << "the first CF of the third block waits though STmin has passed";
   tpp_isotp_tx_sent(&tx, 300);
   EXPECT_EQ(c.n_as + c.n_bs + c.bad_frame + c.unexpected, 0u);
 }
 
-// The next unit has no CF before its first CF: the time of the last CF of the unit before is not carried over.
+// The next unit has no CF before its first CF: the time of the last CF of the unit before
+// is not carried over.
 TEST(CanStmin, TheNextUnitStartsFree) {
   tpp_isotp_counters c = {};
   tpp_isotp_tx tx;
@@ -75,7 +83,8 @@ TEST(CanStmin, TheNextUnitStartsFree) {
   }
 }
 
-// On the bus: a node sends 50 bytes to a node that announces BS 2 and STmin 5; a tap notes the time of each frame. Every CF is 5 ms after the one before, a block boundary
+// On the bus: a node sends 50 bytes to a node that announces BS 2 and STmin 5; a tap
+// notes the time of each frame. Every CF is 5 ms after the one before, a block boundary
 // included, and the first CF follows the FF at once.
 TEST(CanStmin, BusFramesAreStminApartAcrossBlocks) {
   RawBus rig;
@@ -102,12 +111,14 @@ TEST(CanStmin, BusFramesAreStminApartAcrossBlocks) {
   ASSERT_EQ(cf.size(), 7u);
   EXPECT_LE(cf[0] - ff, 2u) << "the first CF after the FF is not delayed";
   for (std::size_t i = 1; i < cf.size(); i++) {
-    EXPECT_GE(cf[i] - cf[i - 1], 5u) << "CF " << i + 1 << " (a block ends after every second CF)";
+    EXPECT_GE(cf[i] - cf[i - 1], 5u)
+        << "CF " << i + 1 << " (a block ends after every second CF)";
   }
   std::vector<std::uint8_t> got;
   ASSERT_TRUE(b.Take(&got));
   EXPECT_EQ(got, Unit(50));
-  EXPECT_EQ(a.ctr().n_as + a.ctr().n_bs + b.ctr().n_cr + b.ctr().seq + b.ctr().bad_frame, 0u);
+  EXPECT_EQ(a.ctr().n_as + a.ctr().n_bs + b.ctr().n_cr + b.ctr().seq + b.ctr().bad_frame,
+            0u);
 }
 
 }  // namespace

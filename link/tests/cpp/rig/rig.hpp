@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/rig/rig.hpp A rig for the C++ layer tests: two Link objects joined by an in-memory queue (a Port is each one's Transport), a clock the test moves,
- * and a Blob message whose payload size the test chooses. The handshake is real: HELLO, SETUP, OPEN. @ingroup link_tests */
+/** @file link/tests/cpp/rig/rig.hpp A rig for the C++ layer tests: two Link objects
+ * joined by an in-memory queue (a Port is each one's Transport), a clock the test moves,
+ * and a Blob message whose payload size the test chooses. The handshake is real: HELLO,
+ * SETUP, OPEN. @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_RIG_HPP_
 #define TPP_TESTS_CPP_RIG_HPP_
 
@@ -16,7 +18,8 @@
 /** So that EXPECT_ST can name Status. */
 using tpp::link::Status;
 
-/// Passes when expr is Status::code (no streamed message: the stand-in tests/minigtest has none).
+/// Passes when expr is Status::code (no streamed message: the stand-in tests/minigtest
+/// has none).
 #define EXPECT_ST(expr, code) EXPECT_TRUE((expr) == Status::code)
 
 namespace tpp_test {
@@ -29,16 +32,24 @@ struct Wire {
   std::deque<std::vector<std::uint8_t>> q[2];
 };
 
-/// One end of a Wire: a Transport. A test can make it refuse sends (budget), disconnect, or shrink the unit.
+/// One end of a Wire: a Transport. A test can make it refuse sends (budget), disconnect,
+/// or shrink the unit.
 class Port {
  public:
-  /// The port me (0 or 1) of w with the given unit size; stream true claims no boundaries (units are still whole, as frames).
-  Port(Wire& w, int me, std::uint32_t mtu = 20, bool stream = false) : w_(w), me_(me), mtu_(mtu), stream_(stream) {}
+  /// The port me (0 or 1) of w with the given unit size; stream true claims no boundaries
+  /// (units are still whole, as frames).
+  Port(Wire& w, int me, std::uint32_t mtu = 20, bool stream = false)
+      : w_(w), me_(me), mtu_(mtu), stream_(stream) {}
   /// The facts: checked, ordered, reliable, and whole unless a stream.
   Facts facts() const {
-    return {.mtu = mtu_, .boundaries = !stream_, .integrity = true, .ordered = true, .reliable = true};
+    return {.mtu = mtu_,
+            .boundaries = !stream_,
+            .integrity = true,
+            .ordered = true,
+            .reliable = true};
   }
-  /// Queues the unit for the other end, or refuses it (WouldBlock) while budget is 0; a budget above 0 counts down.
+  /// Queues the unit for the other end, or refuses it (WouldBlock) while budget is 0; a
+  /// budget above 0 counts down.
   Status send(std::span<const std::byte> u) {
     if (budget == 0) {
       ++refused;
@@ -80,7 +91,8 @@ class Port {
   bool up = true;
   /// Units accepted and units refused.
   int sent = 0, refused = 0;
-  /// When set, every unit that send accepts is also appended here (the security tests read the wire).
+  /// When set, every unit that send accepts is also appended here (the security tests
+  /// read the wire).
   std::vector<std::vector<std::uint8_t>>* log = nullptr;
 
  private:
@@ -90,30 +102,57 @@ class Port {
   bool stream_;        ///< True: the facts have no boundaries.
 };
 
-/// The limits most tests use: channels 1..3 besides 0 (an even count: see CoreBugs in size_test.cc), 256-byte messages, four handlers.
-inline constexpr Limits kLimits{.max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4};
+/// The limits most tests use: channels 1..3 besides 0 (an even count: see CoreBugs in
+/// size_test.cc), 256-byte messages, four handlers.
+inline constexpr Limits kLimits{.max_packet = 244,
+                                .mtu = 20,
+                                .channels = 4,
+                                .max_message = 256,
+                                .rx_slots = 2,
+                                .tx_slots = 2,
+                                .max_calls = 2,
+                                .handlers = 4};
 
-/// The same limits with no parked replies (Limits::parked = 0): a reply that the core refuses is WouldBlock, as before the layer kept it.
-inline constexpr Limits kNoPark{
-    .max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4, .parked = 0};
+/// The same limits with no parked replies (Limits::parked = 0): a reply that the core
+/// refuses is WouldBlock, as before the layer kept it.
+inline constexpr Limits kNoPark{.max_packet = 244,
+                                .mtu = 20,
+                                .channels = 4,
+                                .max_message = 256,
+                                .rx_slots = 2,
+                                .tx_slots = 2,
+                                .max_calls = 2,
+                                .handlers = 4,
+                                .parked = 0};
 
-/// The nonce source of the rigs: a counter shared by all links of the process, so no two links (and no two restarts) get the same value. Never 0.
+/// The nonce source of the rigs: a counter shared by all links of the process, so no two
+/// links (and no two restarts) get the same value. Never 0.
 inline std::uint32_t CountingNonce() {
   static std::uint32_t n = 0x1000;
   n += 0x10;
   return n;
 }
 
-/// The configuration of both ends: four names (ids 32..35), one codec, and CountingNonce (pump never makes a nonce up).
-inline Config MakeConfig(std::uint32_t names = 4, std::uint32_t digest = 0xBEEF, Timers timers = {}) {
-  return Config{.names = {.count = names, .digest = digest}, .schema_digest = 0x1234, .codecs = {Codec::Protobuf}, .timers = timers, .nonce = CountingNonce};
+/// The configuration of both ends: four names (ids 32..35), one codec, and CountingNonce
+/// (pump never makes a nonce up).
+inline Config MakeConfig(std::uint32_t names = 4, std::uint32_t digest = 0xBEEF,
+                         Timers timers = {}) {
+  return Config{.names = {.count = names, .digest = digest},
+                .schema_digest = 0x1234,
+                .codecs = {Codec::Protobuf},
+                .timers = timers,
+                .nonce = CountingNonce};
 }
 
 /// Two links, a Wire between them and a clock. a is the link on port 0, b on port 1.
 template <Limits LA = kLimits, Limits LB = LA> struct Pair {
   /// Builds the links with the configurations ca and cb.
-  explicit Pair(Config ca = MakeConfig(), Config cb = MakeConfig(), std::uint32_t mtu = 20)
-      : pa(wire, 0, mtu, LA.stream), pb(wire, 1, mtu, LB.stream), a(ca, pa.facts()), b(cb, pb.facts()) {}
+  explicit Pair(Config ca = MakeConfig(), Config cb = MakeConfig(),
+                std::uint32_t mtu = 20)
+      : pa(wire, 0, mtu, LA.stream),
+        pb(wire, 1, mtu, LB.stream),
+        a(ca, pa.facts()),
+        b(cb, pb.facts()) {}
   /// Pumps both links once at the current time.
   void Step() {
     a.pump(pa, now);
@@ -124,11 +163,13 @@ template <Limits LA = kLimits, Limits LB = LA> struct Pair {
     for (int quiet = 0, i = 0; quiet < 2 && i < 2000; ++i) {
       const int before = pa.sent + pb.sent + pa.refused + pb.refused;
       Step();
-      const bool idle = wire.q[0].empty() && wire.q[1].empty() && before == pa.sent + pb.sent + pa.refused + pb.refused;
+      const bool idle = wire.q[0].empty() && wire.q[1].empty() &&
+                        before == pa.sent + pb.sent + pa.refused + pb.refused;
       quiet = idle ? quiet + 1 : 0;
     }
   }
-  /// Moves the clock ms milliseconds, one millisecond at a time, pumping both links at each.
+  /// Moves the clock ms milliseconds, one millisecond at a time, pumping both links at
+  /// each.
   void Run(std::uint32_t ms) {
     for (std::uint32_t i = 0; i < ms; ++i) {
       ++now;
@@ -152,7 +193,8 @@ template <Limits LA = kLimits, Limits LB = LA> struct Pair {
   std::uint64_t now = 1000;
 };
 
-/// A message of n bytes of a pattern; its codec copies them as they are (raw bytes, up to 600).
+/// A message of n bytes of a pattern; its codec copies them as they are (raw bytes, up to
+/// 600).
 struct Blob {
   std::uint32_t n = 0;       ///< The number of bytes.
   std::uint8_t data[600]{};  ///< The bytes.

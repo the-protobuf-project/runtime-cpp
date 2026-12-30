@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/frame/cobs_zero_test.cc COBS decoder (spec.md section 4.4): a 00 byte anywhere in the input is an error, as a code byte and as a data byte inside a block. @ingroup link_tests */
+/** @file link/tests/frame/cobs_zero_test.cc COBS decoder (spec.md section 4.4): a 00 byte
+ * anywhere in the input is an error, as a code byte and as a data byte inside a block.
+ * @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -18,7 +20,8 @@ using tpp_test::Hex;
 std::int32_t Decode(const Bytes& in, Bytes* out) {
   out->assign(in.size(), 0);
   std::uint32_t n = 0;
-  return tpp_link_cobs_decode(in.data(), static_cast<std::uint32_t>(in.size()), out->data(), static_cast<std::uint32_t>(out->size()), &n);
+  return tpp_link_cobs_decode(in.data(), static_cast<std::uint32_t>(in.size()),
+                              out->data(), static_cast<std::uint32_t>(out->size()), &n);
 }
 
 // Decodes in place.
@@ -34,7 +37,8 @@ TEST(CobsZero, ZeroDataByteInsideABlockIsAnError) {
   EXPECT_EQ(Decode(Hex("03 11 00"), &out), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(Decode(Hex("03 00 11"), &out), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(Decode(Hex("03 00 00"), &out), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(Decode(Hex("02 11 03 22 00"), &out), TPP_LINK_E_INVALID_ARGUMENT);  // in a later block
+  EXPECT_EQ(Decode(Hex("02 11 03 22 00"), &out),
+            TPP_LINK_E_INVALID_ARGUMENT);  // in a later block
 }
 
 TEST(CobsZero, SameResultInPlace) {
@@ -51,7 +55,8 @@ TEST(CobsZero, ZeroAsTheLastDataByteOfA254ByteBlock) {
   EXPECT_EQ(Decode(Cat(Hex("FF"), block), &out), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(DecodeInPlace(Cat(Hex("FF"), block)), TPP_LINK_E_INVALID_ARGUMENT);
   // The same block followed by another block, and with the 00 as the first byte.
-  EXPECT_EQ(Decode(Cat(Cat(Hex("FF"), block), Hex("02 07")), &out), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(Decode(Cat(Cat(Hex("FF"), block), Hex("02 07")), &out),
+            TPP_LINK_E_INVALID_ARGUMENT);
   block = Counting(254, 1);
   block.front() = 0;
   EXPECT_EQ(Decode(Cat(Hex("FF"), block), &out), TPP_LINK_E_INVALID_ARGUMENT);

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/benches/bench.cc The benchmark of one cell; see bench.h. @ingroup link_benches */
+/** @file link/benches/bench.cc The benchmark of one cell; see bench.h.
+ * @ingroup link_benches */
 #include "link/benches/bench.h"
 
 #include <algorithm>
@@ -12,12 +13,15 @@
 
 namespace tpp_bench {
 namespace {
-/// The facts of the clean pair: a BLE-like binding, so Link adds nothing (no CRC trailer, no progress ACKs).
-constexpr std::uint32_t kFacts = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+/// The facts of the clean pair: a BLE-like binding, so Link adds nothing (no CRC trailer,
+/// no progress ACKs).
+constexpr std::uint32_t kFacts = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                                 TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
 /// First id of the table.
 constexpr std::uint32_t kId = 32;
 
-/// The whole measurement: two peers, the stamps of the sends and the latencies of the deliveries.
+/// The whole measurement: two peers, the stamps of the sends and the latencies of the
+/// deliveries.
 struct Run {
   /// B's delivery callback: the first 8 bytes of the payload are the message number.
   static std::int32_t OnMessage(void* u, const tpp_link_message* m) {
@@ -45,18 +49,23 @@ struct Run {
     }
     ++run->results;
   }
-  /// Handshake: both up, step until both OPEN (the clock is the wall clock; nothing is lost, so this takes a few steps).
+  /// Handshake: both up, step until both OPEN (the clock is the wall clock; nothing is
+  /// lost, so this takes a few steps).
   bool Open() {
     t0 = NowNs();
     (void)tpp_link_transport_up(a.link, 0x1111U, 1000);
     (void)tpp_link_transport_up(b.link, 0x2222U, 1000);
-    for (int i = 0; i < 1000 && !(tpp_link_get_state(a.link) == TPP_LINK_STATE_OPEN && tpp_link_get_state(b.link) == TPP_LINK_STATE_OPEN); ++i) {
+    for (int i = 0; i < 1000 && !(tpp_link_get_state(a.link) == TPP_LINK_STATE_OPEN &&
+                                  tpp_link_get_state(b.link) == TPP_LINK_STATE_OPEN);
+         ++i) {
       a.Step(t0);
       b.Step(t0);
     }
-    return tpp_link_get_state(a.link) == TPP_LINK_STATE_OPEN && tpp_link_get_state(b.link) == TPP_LINK_STATE_OPEN;
+    return tpp_link_get_state(a.link) == TPP_LINK_STATE_OPEN &&
+           tpp_link_get_state(b.link) == TPP_LINK_STATE_OPEN;
   }
-  /// Publishes and pumps until count more messages were delivered (and, acknowledged, answered); returns the wall time in seconds.
+  /// Publishes and pumps until count more messages were delivered (and, acknowledged,
+  /// answered); returns the wall time in seconds.
   double Phase(std::uint32_t count, bool ack) {
     stamp.assign(count, 0);
     delivered = results = 0;
@@ -119,7 +128,9 @@ struct Run {
 
 CellResult RunCell(const Cell& c, std::uint32_t messages) {
   CellResult res;
-  std::vector<std::uint8_t> ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(1024, c.packet))), ba(ab.size());
+  std::vector<std::uint8_t> ab(
+      static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(1024, c.packet))),
+      ba(ab.size());
   tpp_host_pair pair = {};
   tpp_host_pair_config pc = {};
   pc.mtu = c.packet;
@@ -129,7 +140,9 @@ CellResult RunCell(const Cell& c, std::uint32_t messages) {
   pc.mem_ba = ba.data();
   pc.mem_ba_len = static_cast<std::uint32_t>(ba.size());
   tpp_link_transport_ops oa = {}, ob = {};
-  if (tpp_host_pair_init(&pair, &pc) != TPP_LINK_OK || tpp_host_pair_ops(&pair, 0, &oa) != TPP_LINK_OK || tpp_host_pair_ops(&pair, 1, &ob) != TPP_LINK_OK) {
+  if (tpp_host_pair_init(&pair, &pc) != TPP_LINK_OK ||
+      tpp_host_pair_ops(&pair, 0, &oa) != TPP_LINK_OK ||
+      tpp_host_pair_ops(&pair, 1, &ob) != TPP_LINK_OK) {
     return res;
   }
   Run r;
@@ -155,7 +168,9 @@ CellResult RunCell(const Cell& c, std::uint32_t messages) {
   if (!r.lat.empty()) {
     res.mean_us = sum / static_cast<double>(r.lat.size());
     res.median_us = r.lat[r.lat.size() / 2];
-    res.p99_us = r.lat[std::min(r.lat.size() - 1, static_cast<std::size_t>(static_cast<double>(r.lat.size()) * 0.99))];
+    res.p99_us =
+        r.lat[std::min(r.lat.size() - 1, static_cast<std::size_t>(
+                                             static_cast<double>(r.lat.size()) * 0.99))];
   }
   return res;
 }

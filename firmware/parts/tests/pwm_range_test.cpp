@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/tests/pwm_range_test.cpp pwm_range_test.cpp: the PWM frequencies: what the simulated chip refuses, and that the clock and the resolution of the ESP32-S3 code (hw/esp-idf/pwm_math.h) fit the
- * divider of its driver at every frequency that is accepted. This checks numbers on a computer; no board made a wave. @ingroup fw_parts */
+/** @file firmware/parts/tests/pwm_range_test.cpp pwm_range_test.cpp: the PWM frequencies:
+ * what the simulated chip refuses, and that the clock and the resolution of the ESP32-S3
+ * code (hw/esp-idf/pwm_math.h) fit the divider of its driver at every frequency that is
+ * accepted. This checks numbers on a computer; no board made a wave. @ingroup fw_parts */
 #include "../hw/esp-idf/pwm_math.h"
 
 #include "gtest/gtest.h"
@@ -28,7 +30,8 @@ TEST(PwmRange, OneClockServesEveryFrequencyThatIsAccepted) {
     bad += Valid(Divider(hz, bits)) && bits >= 10 && bits <= TPP_IDF_PWM_MAX_BITS ? 0 : 1;
   }
   EXPECT_EQ(bad, 0);
-  EXPECT_FALSE(Valid(Divider(TPP_HW_PWM_MIN_HZ - 1, TPP_IDF_PWM_MAX_BITS)));  // the reason for the lowest one
+  EXPECT_FALSE(Valid(Divider(TPP_HW_PWM_MIN_HZ - 1,
+                             TPP_IDF_PWM_MAX_BITS)));  // the reason for the lowest one
 }
 
 TEST(PwmRange, EveryPartPerThousandIsADutyOfItsOwn) {

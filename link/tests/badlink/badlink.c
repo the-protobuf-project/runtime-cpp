@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/badlink/badlink.c The bad link: init, ops, advance; see badlink.h. @ingroup link_tests */
+/** @file link/tests/badlink/badlink.c The bad link: init, ops, advance; see badlink.h.
+ * @ingroup link_tests */
 #include <string.h>
 
 #include "link/tests/badlink/impl.h"
 
-/* Hand every due stored unit to the inner send, in order; stop at the first WOULD_BLOCK. Returns the first hard error. */
+/* Hand every due stored unit to the inner send, in order; stop at the first WOULD_BLOCK.
+ * Returns the first hard error. */
 static int32_t drain(tpp_host_bad *b) {
     int32_t first = TPP_LINK_OK;
     for (uint32_t i = 0u; i < b->cfg.slot_count; i++) {
@@ -13,7 +15,8 @@ static int32_t drain(tpp_host_bad *b) {
         if (idx == TPP_HOST_BAD_NONE) {
             break;
         }
-        int32_t rc = b->cfg.inner.send(b->cfg.inner.user, tpp_host_bad_slot_data(b, idx), b->cfg.slots[idx].len);
+        int32_t rc = b->cfg.inner.send(b->cfg.inner.user, tpp_host_bad_slot_data(b, idx),
+                                       b->cfg.slots[idx].len);
         if (rc == TPP_LINK_E_WOULD_BLOCK) {
             break;
         }
@@ -28,7 +31,8 @@ static int32_t drain(tpp_host_bad *b) {
     return first;
 }
 
-/* The spoiled send: take the unit into a free slot, apply its fates, hand over what is due. */
+/* The spoiled send: take the unit into a free slot, apply its fates, hand over what is
+ * due. */
 static int32_t bad_send(void *user, const uint8_t *unit, uint32_t len) {
     tpp_host_bad *b = (tpp_host_bad *)user;
     if (b == NULL || unit == NULL || len == 0u || len > b->cfg.unit_max) {
@@ -49,7 +53,8 @@ static int32_t bad_send(void *user, const uint8_t *unit, uint32_t len) {
     return TPP_LINK_OK;
 }
 
-/* The spoiled receive: pull units from the inner transport while slots are free, then give the next due one. */
+/* The spoiled receive: pull units from the inner transport while slots are free, then
+ * give the next due one. */
 static int32_t bad_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_bad *b = (tpp_host_bad *)user;
     if (b == NULL || len == NULL || buf == NULL || cap == 0u) {
@@ -63,7 +68,8 @@ static int32_t bad_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len
         if (idx == TPP_HOST_BAD_NONE) {
             break;
         }
-        pull_error = b->cfg.inner.receive(b->cfg.inner.user, tpp_host_bad_slot_data(b, idx), b->cfg.unit_max, &n);
+        pull_error = b->cfg.inner.receive(
+            b->cfg.inner.user, tpp_host_bad_slot_data(b, idx), b->cfg.unit_max, &n);
         if (pull_error != TPP_LINK_OK || n == 0u) {
             break;
         }
@@ -91,23 +97,29 @@ static int32_t bad_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len
 /* The direction that is not spoiled goes straight to the inner transport. */
 static int32_t pass_send(void *user, const uint8_t *unit, uint32_t len) {
     tpp_host_bad *b = (tpp_host_bad *)user;
-    return b == NULL ? TPP_LINK_E_INVALID_ARGUMENT : b->cfg.inner.send(b->cfg.inner.user, unit, len);
+    return b == NULL ? TPP_LINK_E_INVALID_ARGUMENT
+                     : b->cfg.inner.send(b->cfg.inner.user, unit, len);
 }
 
 /** Transport receive: passes through to the inner transport, untouched. */
 static int32_t pass_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_bad *b = (tpp_host_bad *)user;
-    return b == NULL ? TPP_LINK_E_INVALID_ARGUMENT : b->cfg.inner.receive(b->cfg.inner.user, buf, cap, len);
+    return b == NULL ? TPP_LINK_E_INVALID_ARGUMENT
+                     : b->cfg.inner.receive(b->cfg.inner.user, buf, cap, len);
 }
 
-/// Checks the configuration (rates at most 1000, data room for every slot) and starts with every slot free; TPP_LINK_E_INVALID_ARGUMENT or TPP_LINK_E_BUFFER_TOO_SMALL otherwise.
+/// Checks the configuration (rates at most 1000, data room for every slot) and starts
+/// with every slot free; TPP_LINK_E_INVALID_ARGUMENT or TPP_LINK_E_BUFFER_TOO_SMALL
+/// otherwise.
 int32_t tpp_host_bad_init(tpp_host_bad *b, const tpp_host_bad_config *cfg) {
-    if (b == NULL || cfg == NULL || cfg->inner.send == NULL || cfg->inner.receive == NULL || cfg->direction > 1u || cfg->slots == NULL ||
+    if (b == NULL || cfg == NULL || cfg->inner.send == NULL ||
+        cfg->inner.receive == NULL || cfg->direction > 1u || cfg->slots == NULL ||
         cfg->slot_count == 0u || cfg->data == NULL || cfg->unit_max == 0u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     const tpp_host_bad_rates *r = &cfg->rates;
-    if (r->drop > 1000u || r->repeat > 1000u || r->reorder > 1000u || r->delay > 1000u || r->corrupt > 1000u) {
+    if (r->drop > 1000u || r->repeat > 1000u || r->reorder > 1000u || r->delay > 1000u ||
+        r->corrupt > 1000u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if ((uint64_t)cfg->slot_count * cfg->unit_max > cfg->data_len) {
@@ -123,7 +135,8 @@ int32_t tpp_host_bad_init(tpp_host_bad *b, const tpp_host_bad_config *cfg) {
     return TPP_LINK_OK;
 }
 
-/// Fills out with the transport operations: the bad side on the configured direction, a plain pass on the other.
+/// Fills out with the transport operations: the bad side on the configured direction, a
+/// plain pass on the other.
 int32_t tpp_host_bad_ops(tpp_host_bad *b, tpp_link_transport_ops *out) {
     if (b == NULL || out == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;

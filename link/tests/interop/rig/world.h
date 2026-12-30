@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/rig/world.h Two peers over two bad links on a virtual clock, with no ledger of messages: what the streaming scenarios and the streaming run stand on (docs/interop.md section 8.4). @ingroup link_tests */
+/** @file link/tests/interop/rig/world.h Two peers over two bad links on a virtual clock,
+ * with no ledger of messages: what the streaming scenarios and the streaming run stand on
+ * (docs/interop.md section 8.4). @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_WORLD_H_
 #define TPP_HOST_INTEROP_WORLD_H_
 
@@ -15,7 +17,8 @@
 
 namespace tpp_interop {
 
-/// One event line of a peer, split into words, with the virtual time at which it was read.
+/// One event line of a peer, split into words, with the virtual time at which it was
+/// read.
 struct Seen {
   /// The time, and the side (0 = A, 1 = B).
   std::uint64_t t = 0;
@@ -25,29 +28,37 @@ struct Seen {
   std::vector<std::string> w;
 };
 
-/// What an application does while the world moves: it reads event lines and offers what it has waiting.
+/// What an application does while the world moves: it reads event lines and offers what
+/// it has waiting.
 class Hook {
  public:
   /// A hook is deleted through its base.
   virtual ~Hook() = default;
-  /// An event line was read; the hook may send commands (they are answered before the next line is handed over).
+  /// An event line was read; the hook may send commands (they are answered before the
+  /// next line is handed over).
   virtual void OnEvent(const Seen& e) = 0;
-  /// Offers what the application has waiting (items, replies, new calls), once per round; returns the number of commands the link accepted.
+  /// Offers what the application has waiting (items, replies, new calls), once per round;
+  /// returns the number of commands the link accepted.
   virtual std::uint32_t Offer() = 0;
 };
 
-/// Two peer processes, a bad link in each sending direction and a clock that only moves when asked.
+/// Two peer processes, a bad link in each sending direction and a clock that only moves
+/// when asked.
 class World {
  public:
   /// A world of the peers and the seed of o and the bad-link profile o.profile.
   explicit World(const RunOptions& o);
-  /// Starts both peers, sends init with the stream windows of o and up at the start time; false when that failed (error() says why).
+  /// Starts both peers, sends init with the stream windows of o and up at the start time;
+  /// false when that failed (error() says why).
   bool Start();
-  /// Sends line to side s at the current time; its event lines are logged and queued for the hook. False when the peer failed.
+  /// Sends line to side s at the current time; its event lines are logged and queued for
+  /// the hook. False when the peer failed.
   bool Do(int s, const std::string& line, Reply* r);
-  /// Moves units and runs timers at this instant, handing events to hook (may be null) and offering, until nothing moves; false when a peer failed.
+  /// Moves units and runs timers at this instant, handing events to hook (may be null)
+  /// and offering, until nothing moves; false when a peer failed.
   bool Settle(Hook* hook);
-  /// Moves the clock to the next time something is due (a peer timer or a held unit) when that is at most limit; else to limit (when it is finite) and false.
+  /// Moves the clock to the next time something is due (a peer timer or a held unit) when
+  /// that is at most limit; else to limit (when it is finite) and false.
   bool Advance(std::uint64_t limit);
   /// Sends quit to both peers and waits for them.
   void Stop();
@@ -106,14 +117,17 @@ class World {
   };
   /// Builds the bad link of side s; false when it did not initialise.
   bool Wire(int s);
-  /// One step of side s: due units leave the bad link, a due timer runs, the units of the peer are taken.
+  /// One step of side s: due units leave the bad link, a due timer runs, the units of the
+  /// peer are taken.
   void Step(int s);
-  /// Takes units from side s until none, giving each to the bad link; then asks for its deadline.
+  /// Takes units from side s until none, giving each to the bad link; then asks for its
+  /// deadline.
   void Pump(int s);
   /// The inner send of a bad link: the unit becomes an rx command to the other peer.
   static std::int32_t Deliver(void* user, const std::uint8_t* unit, std::uint32_t len);
   /// The inner receive of a bad link (never used).
-  static std::int32_t NoReceive(void* user, std::uint8_t* buf, std::uint32_t cap, std::uint32_t* len);
+  static std::int32_t NoReceive(void* user, std::uint8_t* buf, std::uint32_t cap,
+                                std::uint32_t* len);
 
   /// The options.
   RunOptions o_;

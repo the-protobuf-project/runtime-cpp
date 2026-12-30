@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/src/runner.cpp runner.cpp: the round of the runner (alarms, pump, the one wait) and the setup calls. The posted records and the watched buttons are in runner_records.cpp, the life of the device in runner_life.cpp. @ingroup fw_core */
+/** @file firmware/core/src/runner.cpp runner.cpp: the round of the runner (alarms, pump,
+ * the one wait) and the setup calls. The posted records and the watched buttons are in
+ * runner_records.cpp, the life of the device in runner_life.cpp. @ingroup fw_core */
 #include <algorithm>
 
 #include "tpp/firmware/core/runner.hpp"
@@ -11,7 +13,8 @@ static_assert(Holds::kMax >= Runner::kMaxParts, "every part must have its hold t
 
 Runner::Runner(const RunnerOptions& options) : opt_(options) {
   signal_ok_ = tpp_os_signal_init(&signal_) == TPP_LINK_OK;
-  queue_ok_ = tpp_link_handover_init(&queue_, queue_mem_, sizeof queue_mem_, kPostSlots, sizeof(Record)) == TPP_LINK_OK;
+  queue_ok_ = tpp_link_handover_init(&queue_, queue_mem_, sizeof queue_mem_, kPostSlots,
+                                     sizeof(Record)) == TPP_LINK_OK;
 }
 
 Runner::~Runner() {
@@ -20,7 +23,8 @@ Runner::~Runner() {
 
 link::Status Runner::wire(std::span<const Wire> wiring) {
   wiring_ = wiring;  // also a table that is refused: boot() still puts its outputs safe
-  return WiringValid(wiring) ? link::Status() : link::Status(link::Status::InvalidArgument);
+  return WiringValid(wiring) ? link::Status()
+                             : link::Status(link::Status::InvalidArgument);
 }
 
 link::Status Runner::add(Part& part) {
@@ -51,7 +55,8 @@ void Runner::tell(const link::Event& event) {
 
 void Runner::check_link() {
   if (session_ && !conn_.open()) {
-    tell(link::Event{link::Ev::Lost, 0});  // Link has no reason code for a close of our own side
+    tell(link::Event{link::Ev::Lost,
+                     0});  // Link has no reason code for a close of our own side
   }
 }
 
@@ -66,12 +71,15 @@ std::uint64_t Runner::run_due(std::uint64_t now) {
   gap_ = now > now_ ? now - now_ : 0;
   now_ = now;
   rounds_.fetch_add(1, std::memory_order_relaxed);
-  const bool wd = booted_ && tpp_hw_watchdog_start(opt_.watchdog_ms) == TPP_LINK_OK;  // armed for this pass only
+  const bool wd = booted_ && tpp_hw_watchdog_start(opt_.watchdog_ms) ==
+                                 TPP_LINK_OK;  // armed for this pass only
   check_link();
   take_records();
   feed();
   service_deadlines(now);
-  (void)holds_.serve({parts_, nparts_}, now);  // before the application runs: what it does next cannot stretch a hold time that is over
+  (void)holds_.serve({parts_, nparts_},
+                     now);  // before the application runs: what it does next cannot
+                            // stretch a hold time that is over
   if (app_runs()) {
     alarms_.run(now);
   }
@@ -83,7 +91,9 @@ std::uint64_t Runner::run_due(std::uint64_t now) {
   next = std::min(next, service_ping(now));
   next = std::min(next, service_claim(now));
   if (!restarting_) {
-    next = std::min(next, holds_.serve({parts_, nparts_}, now));  // what an alarm or a handler wrote in this round
+    next = std::min(next,
+                    holds_.serve({parts_, nparts_},
+                                 now));  // what an alarm or a handler wrote in this round
   }
   if (wd && tpp_hw_watchdog_start(0) == TPP_LINK_E_UNSUPPORTED) {
     wd_stuck_ = true;  // it cannot be stopped: never wait long
@@ -95,7 +105,8 @@ std::uint64_t Runner::run_due(std::uint64_t now) {
   if (wd_stuck_) {
     next = std::min<std::uint64_t>(next, now + opt_.watchdog_ms / 2u);
   }
-  const bool closed = session_ && !conn_.open();  // a handler or an alarm closed the link in this round: the next one says so
+  const bool closed = session_ && !conn_.open();  // a handler or an alarm closed the link
+                                                  // in this round: the next one says so
   return closed || taken_ < posted_.load(std::memory_order_acquire) ? now : next;
 }
 
@@ -112,10 +123,13 @@ void Runner::run() {
     if (taken_ < posted_.load(std::memory_order_acquire)) {
       continue;
     }
-    // Link's wait cannot be woken by a post, so while records may come it is cut short; the signal is woken by a post.
-    const std::uint64_t until = posts_expected_ ? std::min<std::uint64_t>(next, now + opt_.latency_ms) : next;
+    // Link's wait cannot be woken by a post, so while records may come it is cut short;
+    // the signal is woken by a post.
+    const std::uint64_t until =
+        posts_expected_ ? std::min<std::uint64_t>(next, now + opt_.latency_ms) : next;
     if (!conn_.wait(until).ok()) {
-      tpp_os_signal_wait(&signal_, next);  // Unsupported (memory) or closed: sleep on the signal
+      tpp_os_signal_wait(&signal_,
+                         next);  // Unsupported (memory) or closed: sleep on the signal
     }
   }
   stop_.store(false);
@@ -124,7 +138,9 @@ void Runner::run() {
 void Runner::stop() {
   stop_.store(true, std::memory_order_release);
   tpp_os_signal_wake(&signal_);
-  (void)conn_.wake();  // run() may sleep in the wait of the transport instead, for ever when nothing is due; Link keeps a wake that comes before the wait
+  (void)
+      conn_.wake();  // run() may sleep in the wait of the transport instead, for ever
+                     // when nothing is due; Link keeps a wake that comes before the wait
 }
 
 }  // namespace tpp::fw

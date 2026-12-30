@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/journal_test.c The cell tests of tests.md section 7 for the record: every byte flipped, a cell cut at every length, a later layout and an unknown state, the CRC check value. @ingroup updates_tests */
+/** @file updates/tests/journal_test.c The cell tests of tests.md section 7 for the
+ * record: every byte flipped, a cell cut at every length, a later layout and an unknown
+ * state, the CRC check value. @ingroup updates_tests */
 #include <string.h>
 
 #include "tpp/updates/journal.h"
@@ -54,7 +56,8 @@ static void every_byte_flipped(void) {
     tpp_updates_record r = sample(42u), got;
     uint8_t good[96], cell[96];
     tpp_updates_record_encode(&r, good);
-    CHECK(tpp_updates_record_decode(good, &got) == TPP_UPDATES_CELL_VALID && got.seq == 42u && got.offset == 8192u);
+    CHECK(tpp_updates_record_decode(good, &got) == TPP_UPDATES_CELL_VALID &&
+          got.seq == 42u && got.offset == 8192u);
     for (unsigned b = 0u; b < 96u; b++) {
         for (unsigned bit = 0u; bit < 8u; bit++) {
             memcpy(cell, good, 96);
@@ -78,14 +81,16 @@ static void cut_at_every_length(void) {
     for (unsigned len = 0u; len <= 96u; len++) {
         memset(cell, 0xFF, 96);
         memcpy(cell, good, len);
-        CHECK((tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID) == (len == 96u));
+        CHECK((tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID) ==
+              (len == 96u));
         if (len < 96u) {
             previous_is_current(cell);
         }
     }
 }
 
-/** A later layout is read by the fields it shares, layout 0 is torn, and a state the core does not know ends the attempt as a store error. */
+/** A later layout is read by the fields it shares, layout 0 is torn, and a state the core
+ * does not know ends the attempt as a store error. */
 static void later_layouts_and_unknown_states(void) {
     tpp_updates_record r = sample(7u), got;
     uint8_t cell[96];
@@ -93,7 +98,8 @@ static void later_layouts_and_unknown_states(void) {
     r.layout = 2u;
     r.flags = 0xFFFFFE00u | TPP_UPDATES_FLAG_RESTART_TRIED;
     tpp_updates_record_encode(&r, cell);
-    CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID && got.layout == 2u && got.flags == r.flags &&
+    CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID &&
+          got.layout == 2u && got.flags == r.flags &&
           got.offset == 8192u); /* read by the same fields */
     r.layout = 0u;              /* no version wrote layout 0 */
     tpp_updates_record_encode(&r, cell);
@@ -102,7 +108,8 @@ static void later_layouts_and_unknown_states(void) {
     r.state = 77u;
     r.reason = 3u;
     tpp_updates_record_encode(&r, cell);
-    CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID && got.state == 77u);
+    CHECK(tpp_updates_record_decode(cell, &got) == TPP_UPDATES_CELL_VALID &&
+          got.state == 77u);
     tpp_updates_record_effective(&got, &state, &reason);
     CHECK(state == TPP_UPDATES_STATE_FAILED && reason == TPP_UPDATES_REASON_STORE_ERROR);
     for (uint32_t s = 2u; s <= 10u; s++) {
@@ -118,7 +125,8 @@ static void later_layouts_and_unknown_states(void) {
 /** Runs the checks of the CRC and the journal; 0 when every check passes. */
 int main(void) {
     const uint8_t digits[9] = {'1', '2', '3', '4', '5', '6', '7', '8', '9'};
-    CHECK(tpp_updates_crc32(digits, 9u) == 0xCBF43926u); /* the check value of CRC-32/ISO-HDLC */
+    CHECK(tpp_updates_crc32(digits, 9u) ==
+          0xCBF43926u); /* the check value of CRC-32/ISO-HDLC */
     CHECK(tpp_updates_crc32(digits, 0u) == 0u);
     every_byte_flipped();
     cut_at_every_length();

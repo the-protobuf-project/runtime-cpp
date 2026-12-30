@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/can_rawbus.hpp A simulated bus for raw nodes (can_raw.hpp): a clock that moves one millisecond at a time, the nodes' passes, and a tap that records every frame it hears. Not shipped. @ingroup link_can */
+/** @file link/drivers/can/tests/can_rawbus.hpp A simulated bus for raw nodes
+ * (can_raw.hpp): a clock that moves one millisecond at a time, the nodes' passes, and a
+ * tap that records every frame it hears. Not shipped. @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_CAN_RAWBUS_HPP_
 #define TPP_LINK_DRIVERS_CAN_CAN_RAWBUS_HPP_
 
@@ -22,7 +24,8 @@ struct Seen {
   std::vector<std::uint8_t> data;
 };
 
-/// A simulated bus, a clock that moves one millisecond at a time, raw nodes, and a tap that records every frame it hears.
+/// A simulated bus, a clock that moves one millisecond at a time, raw nodes, and a tap
+/// that records every frame it hears.
 class RawBus {
  public:
   /// A bus at 500 kbit/s.
@@ -39,7 +42,8 @@ class RawBus {
   void AddTap(std::uint32_t idx) {
     tpp_can_sim_attach(&bus, idx, &tap_);
   }
-  /// Runs ms milliseconds: the bus, the tap, then every node's pass, in rounds so that frames can follow each other within a millisecond.
+  /// Runs ms milliseconds: the bus, the tap, then every node's pass, in rounds so that
+  /// frames can follow each other within a millisecond.
   void Run(std::uint32_t ms) {
     for (std::uint32_t i = 0; i < ms; i++) {
       now++;
@@ -47,7 +51,9 @@ class RawBus {
         tpp_can_sim_run(&bus, now);
         for (tpp_can_event e; tpp_can_next(&tap_, &e) == 1;) {
           if (e.kind == TPP_CAN_EV_FRAME) {
-            seen.push_back({now, e.frame.id, std::vector<std::uint8_t>(e.frame.data, e.frame.data + e.frame.len)});
+            seen.push_back(
+                {now, e.frame.id,
+                 std::vector<std::uint8_t>(e.frame.data, e.frame.data + e.frame.len)});
           }
         }
         for (Raw* n : nodes_) {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/support/support.h Helpers shared by the tests: a valid configuration, aligned memory, and a link that is initialised or not. @ingroup link_tests */
+/** @file link/tests/support/support.h Helpers shared by the tests: a valid configuration,
+ * aligned memory, and a link that is initialised or not. @ingroup link_tests */
 #ifndef TPP_TESTS_SUPPORT_H_
 #define TPP_TESTS_SUPPORT_H_
 
@@ -15,7 +16,8 @@ namespace tpp_test {
 inline const std::uint8_t kCodecs[2] = {TPP_LINK_CODEC_PROTOBUF, TPP_LINK_CODEC_RAW};
 
 /// Transport facts of a BLE GATT binding (spec.md section 4.6): nothing is added by Link.
-constexpr std::uint32_t kBle = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+constexpr std::uint32_t kBle = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                               TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
 
 /// A valid configuration: BLE, packet 244, unit 20, every size at its default.
 inline tpp_link_config Config(std::uint32_t flags = kBle) {
@@ -34,7 +36,8 @@ inline tpp_link_config Config(std::uint32_t flags = kBle) {
 class Block {
  public:
   /// Makes bytes bytes of zeroed memory.
-  explicit Block(std::uint32_t bytes) : words_((bytes + 7U) / 8U + 1U, 0U), bytes_(bytes) {}
+  explicit Block(std::uint32_t bytes)
+      : words_((bytes + 7U) / 8U + 1U, 0U), bytes_(bytes) {}
   /// The memory.
   void* data() {
     return words_.data();
@@ -59,7 +62,8 @@ class Block {
 class Link {
  public:
   /// Builds the link from cfg; check ok().
-  explicit Link(const tpp_link_config& cfg = Config()) : block_(tpp_link_state_size(&cfg)) {
+  explicit Link(const tpp_link_config& cfg = Config())
+      : block_(tpp_link_state_size(&cfg)) {
     rc_ = tpp_link_init(block_.data(), block_.size(), &cfg, &link_);
   }
   /// Releases the link.

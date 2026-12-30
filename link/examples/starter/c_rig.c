@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/starter/c_rig.c The C device on a wire in memory, for tests (c_rig.h). The state is static: one device at a time. @ingroup link_examples */
+/** @file link/examples/starter/c_rig.c The C device on a wire in memory, for tests
+ * (c_rig.h). The state is static: one device at a time. @ingroup link_examples */
 #include "c_rig.h"
 
 #include "device.h"
@@ -32,7 +33,10 @@ static void count_note(void *user, const device_note *n) {
 
 /** Opens the C device on end of the wire pair at time now; the result of the set-up. */
 int32_t c_rig_open(void *pair, uint32_t end, uint64_t now) {
-    device_config cfg = {.user = &g_ramp, .now_ms = clock_ms, .temperature = ramp_temperature, .on_note = count_note};
+    device_config cfg = {.user = &g_ramp,
+                         .now_ms = clock_ms,
+                         .temperature = ramp_temperature,
+                         .on_note = count_note};
     tpp_link_config link_cfg;
     int32_t rc;
     c_rig_close();
@@ -43,7 +47,8 @@ int32_t c_rig_open(void *pair, uint32_t end, uint64_t now) {
     if (rc != TPP_LINK_OK || tpp_link_conn_memory_size(&link_cfg) > sizeof g_memory) {
         return rc != TPP_LINK_OK ? rc : TPP_LINK_E_BUFFER_TOO_SMALL;
     }
-    rc = tpp_link_memory_connect(&g_conn, (tpp_host_pair *)pair, end, NULL, &link_cfg, g_memory, sizeof g_memory);
+    rc = tpp_link_memory_connect(&g_conn, (tpp_host_pair *)pair, end, NULL, &link_cfg,
+                                 g_memory, sizeof g_memory);
     return rc != TPP_LINK_OK ? rc : device_start(&g_device, &g_conn);
 }
 
@@ -67,7 +72,9 @@ uint32_t c_rig_finished(void) {
 /** The packets that the link refused as busy. */
 uint32_t c_rig_busy(void) {
     tpp_link_counters c = {TPP_LINK_HEAD(tpp_link_counters)};
-    return tpp_link_get_counters(tpp_link_conn_link(&g_conn), &c) == TPP_LINK_OK ? c.refused_busy : 0u;
+    return tpp_link_get_counters(tpp_link_conn_link(&g_conn), &c) == TPP_LINK_OK
+               ? c.refused_busy
+               : 0u;
 }
 
 /** Closes the conn of the device. */

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/session/jump_end.h One side of the forward-jump rig (jump_rig.h): a real link of the C core with its own clock, and what its application saw. @ingroup link_tests */
+/** @file link/tests/session/jump_end.h One side of the forward-jump rig (jump_rig.h): a
+ * real link of the C core with its own clock, and what its application saw.
+ * @ingroup link_tests */
 #ifndef TPP_TESTS_SESSION_JUMP_END_H_
 #define TPP_TESTS_SESSION_JUMP_END_H_
 
@@ -16,15 +18,22 @@ class JumpEnd {
  public:
   /// Builds the link (window 2, 4 calls); check ok().
   JumpEnd() {
-    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
+    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U,
+                                              0x14BBBE7FU};
     static const std::uint8_t kCodec[1] = {TPP_LINK_CODEC_PROTOBUF};
-    cfg_.struct_size = sizeof(cfg_), cfg_.abi_version = TPP_LINK_ABI_VERSION, cfg_.codecs = kCodec, cfg_.codecs_len = 1;
-    cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
-    cfg_.max_packet = 244, cfg_.mtu = 244, cfg_.stream_window = 2, cfg_.names_count = 3, cfg_.names_digest = kDigests[3];
-    cfg_.names_prefix_digests = kDigests, cfg_.schema_digest = 0xBCA9AFE5U, cfg_.user = this;
-    cfg_.on_message = &OnMessage, cfg_.on_request = &OnRequest, cfg_.on_item = &OnItem, cfg_.on_event = &OnEvent;
+    cfg_.struct_size = sizeof(cfg_), cfg_.abi_version = TPP_LINK_ABI_VERSION,
+    cfg_.codecs = kCodec, cfg_.codecs_len = 1;
+    cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                           TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+    cfg_.max_packet = 244, cfg_.mtu = 244, cfg_.stream_window = 2, cfg_.names_count = 3,
+    cfg_.names_digest = kDigests[3];
+    cfg_.names_prefix_digests = kDigests, cfg_.schema_digest = 0xBCA9AFE5U,
+    cfg_.user = this;
+    cfg_.on_message = &OnMessage, cfg_.on_request = &OnRequest, cfg_.on_item = &OnItem,
+    cfg_.on_event = &OnEvent;
     mem_.assign((tpp_link_state_size(&cfg_) + 7U) / 8U + 1U, 0U);
-    if (tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_) != TPP_LINK_OK) {
+    if (tpp_link_init(mem_.data(), tpp_link_state_size(&cfg_), &cfg_, &link_) !=
+        TPP_LINK_OK) {
       link_ = nullptr;
     }
   }
@@ -54,19 +63,24 @@ class JumpEnd {
     }
     return n;
   }
-  /// A call on a channel (1 unless given) with a body of one byte and this deadline; its end is added to results. Returns the code of tpp_link_call; the call id is in id.
-  std::int32_t Call(std::uint32_t deadline_ms, std::uint32_t* id, std::uint32_t channel = 1) {
+  /// A call on a channel (1 unless given) with a body of one byte and this deadline; its
+  /// end is added to results. Returns the code of tpp_link_call; the call id is in id.
+  std::int32_t Call(std::uint32_t deadline_ms, std::uint32_t* id,
+                    std::uint32_t channel = 1) {
     static const std::uint8_t kBody[1] = {0x08};
     tpp_link_call_args a = {};
-    a.struct_size = sizeof(a), a.abi_version = TPP_LINK_ABI_VERSION, a.payload = kBody, a.payload_len = 1, a.user = this;
+    a.struct_size = sizeof(a), a.abi_version = TPP_LINK_ABI_VERSION, a.payload = kBody,
+    a.payload_len = 1, a.user = this;
     a.on_result = &OnResult, a.channel = channel, a.id = 33, a.deadline_ms = deadline_ms;
     return tpp_link_call(link_, &a, id, now);
   }
-  /// An acknowledged publish on channel 1 with this many zero bytes (up to 1000; one packet carries 244 bytes at most); its end is added to results.
+  /// An acknowledged publish on channel 1 with this many zero bytes (up to 1000; one
+  /// packet carries 244 bytes at most); its end is added to results.
   std::int32_t PublishAcked(std::uint32_t payload_len = 0) {
     static const std::uint8_t kZeros[1000] = {};
     tpp_link_publish_args a = {};
-    a.struct_size = sizeof(a), a.abi_version = TPP_LINK_ABI_VERSION, a.channel = 1, a.id = 32, a.flags = TPP_LINK_PUB_ACK;
+    a.struct_size = sizeof(a), a.abi_version = TPP_LINK_ABI_VERSION, a.channel = 1,
+    a.id = 32, a.flags = TPP_LINK_PUB_ACK;
     a.payload = payload_len != 0 ? kZeros : nullptr, a.payload_len = payload_len;
     a.user = this, a.on_result = &OnResult;
     return tpp_link_publish(link_, &a, now);

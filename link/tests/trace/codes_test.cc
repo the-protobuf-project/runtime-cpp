@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/trace/codes_test.cc Each of the fourteen codes of docs/tracing-events.md is given by the core: one run with every group on, a lost first packet, a unit that does not parse and a session that ends. @ingroup link_tests */
+/** @file link/tests/trace/codes_test.cc Each of the fourteen codes of
+ * docs/tracing-events.md is given by the core: one run with every group on, a lost first
+ * packet, a unit that does not parse and a session that ends. @ingroup link_tests */
 #include <set>
 
 #include "gtest/gtest.h"
@@ -15,10 +17,12 @@ TEST(TraceCodes, AllFourteenCodesAreSeenAndNoOtherOne) {
   const int opened = p.sent;
   p.drop = [opened](char from, int n) { return from == 'A' && n == opened + 1; };
   std::uint32_t id = 0;
-  ASSERT_EQ(p.a.Call(2, 33, 5000, p.now, &id), TPP_LINK_OK);  // START, FIRST_OUT; the first packet is lost: RETX
+  ASSERT_EQ(p.a.Call(2, 33, 5000, p.now, &id),
+            TPP_LINK_OK);  // START, FIRST_OUT; the first packet is lost: RETX
   p.Settle();
   p.Run(101);
-  ASSERT_EQ(p.b.Reply(id, p.now), TPP_LINK_OK);  // IN, HANDLER_BEGIN, HANDLER_END, REPLY_QUEUED, ACKED, DONE
+  ASSERT_EQ(p.b.Reply(id, p.now),
+            TPP_LINK_OK);  // IN, HANDLER_BEGIN, HANDLER_END, REPLY_QUEUED, ACKED, DONE
   p.Settle();
   const std::uint8_t junk[5] = {1, 2, 3, 4, 5};
   (void)tpp_link_receive(p.b.l(), junk, 5, p.now);                  // PKT_DROP

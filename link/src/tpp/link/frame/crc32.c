@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/frame/crc32.c
- * CRC-32/ISO-HDLC (spec.md section 4.3), bitwise: no table, so no flash for one. Eight shift steps per byte; speed is
- * traded for size on purpose.
+ * CRC-32/ISO-HDLC (spec.md section 4.3), bitwise: no table, so no flash for one. Eight
+ * shift steps per byte; speed is traded for size on purpose.
  * @ingroup link_frame */
 #include "tpp/link/frame/crc32.h"
 
@@ -11,7 +11,8 @@
 /** The reflected polynomial 0x04C11DB7. */
 #define TPP_LINK_CRC32_POLY 0xEDB88320u
 
-/** Runs len bytes through the shift register c (already inverted). @param c the register @param data the bytes @param len the bytes at data @return the register after them */
+/** Runs len bytes through the shift register c (already inverted). @param c the register
+ * @param data the bytes @param len the bytes at data @return the register after them */
 static uint32_t crc_run(uint32_t c, const uint8_t *data, uint32_t len) {
     for (uint32_t i = 0; i < len; i++) {
         c ^= data[i];
@@ -22,7 +23,8 @@ static uint32_t crc_run(uint32_t c, const uint8_t *data, uint32_t len) {
     return c;
 }
 
-int32_t tpp_link_crc32_update(uint32_t crc, const uint8_t *data, uint32_t len, uint32_t *out) {
+int32_t tpp_link_crc32_update(uint32_t crc, const uint8_t *data, uint32_t len,
+                              uint32_t *out) {
     if (out == NULL || (data == NULL && len != 0u)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
@@ -30,7 +32,8 @@ int32_t tpp_link_crc32_update(uint32_t crc, const uint8_t *data, uint32_t len, u
     return TPP_LINK_OK;
 }
 
-int32_t tpp_link_crc32_packet(uint32_t first_nonce, uint32_t second_nonce, const uint8_t *packet, uint32_t len, uint32_t *out) {
+int32_t tpp_link_crc32_packet(uint32_t first_nonce, uint32_t second_nonce,
+                              const uint8_t *packet, uint32_t len, uint32_t *out) {
     uint8_t prefix[8];
     uint32_t c;
     if (out == NULL || (packet == NULL && len != 0u)) {

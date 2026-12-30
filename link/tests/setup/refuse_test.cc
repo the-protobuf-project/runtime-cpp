@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/setup/refuse_test.cc The refusals of a SETUP (spec.md sections 8.5, 8.6): the TLV scan failures, a second SETUP, a SETUP that is too large, the refusal of mine,
- * and setup_timeout. @ingroup link_tests */
+/** @file link/tests/setup/refuse_test.cc The refusals of a SETUP (spec.md
+ * sections 8.5, 8.6): the TLV scan failures, a second SETUP, a SETUP that is too large,
+ * the refusal of mine, and setup_timeout. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -112,8 +113,9 @@ TEST(Setup, ASecondSetupIsUnsupportedAndRaisesNothing) {
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
 }
 
-// A SETUP that was refused counts as the peer's SETUP of the session (spec.md section 8.5): the next one is UNSUPPORTED and is not processed, so
-// no OPEN, no second event and no timeout, even though it is valid.
+// A SETUP that was refused counts as the peer's SETUP of the session (spec.md
+// section 8.5): the next one is UNSUPPORTED and is not processed, so no OPEN, no second
+// event and no timeout, even though it is valid.
 TEST(Setup, ASetupAfterARefusedOneIsUnsupportedAndNotProcessed) {
   const std::string refused[] = {PeerSetup("8600"
                                            "0106"
@@ -122,25 +124,29 @@ TEST(Setup, ASetupAfterARefusedOneIsUnsupportedAndNotProcessed) {
                                  PeerSetup("0106"),
                                  "1300000041"
                                  "00"};
-  const char* const answer[] = {"200400", "200700", "200200"};  // UNSUPPORTED, MALFORMED, TOO_LARGE
+  const char* const answer[] = {"200400", "200700",
+                                "200200"};  // UNSUPPORTED, MALFORMED, TOO_LARGE
   for (int i = 0; i < 3; ++i) {
     Rig r;
     r.Establish();
     (void)r.Tx();
     (void)r.Rx(refused[i]);
     EXPECT_EQ(r.Tx(), answer[i]) << "refusal " << i;
-    (void)r.Rx("200000");  // my SETUP is acknowledged: only the peer's is missing for OPEN
+    (void)r.Rx(
+        "200000");  // my SETUP is acknowledged: only the peer's is missing for OPEN
     const std::size_t n = r.seen.size();
     (void)r.Rx("120001010603007FBEBB140204E5AFA9BC030101");
     EXPECT_EQ(r.Tx(), "200401") << "refusal " << i;
     EXPECT_EQ(r.seen.size(), n) << "nothing is reported for the second SETUP";
     EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED));
     r.At(1000 + 30000);
-    EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED)) << "no setup_timeout";
+    EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED))
+        << "no setup_timeout";
   }
 }
 
-// The refusal of MY SETUP by the peer is no SETUP of the peer: its first SETUP is processed.
+// The refusal of MY SETUP by the peer is no SETUP of the peer: its first SETUP is
+// processed.
 TEST(Setup, TheFirstSetupOfThePeerAfterTheRefusalOfMineIsProcessed) {
   Rig r;
   r.Establish();
@@ -148,7 +154,8 @@ TEST(Setup, TheFirstSetupOfThePeerAfterTheRefusalOfMineIsProcessed) {
   (void)r.Rx("200400");
   (void)r.Rx("120000010603007FBEBB140204E5AFA9BC030101");
   EXPECT_EQ(r.Tx(), "200000");
-  EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED)) << "mine was refused: never OPEN";
+  EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED))
+      << "mine was refused: never OPEN";
 }
 
 TEST(Setup, ASetupOverSixtyFourBytesIsTooLarge) {

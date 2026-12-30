@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/base_core.hpp
- * The members of LinkBase that are not templates: start, the entry points, the handler table and the C callbacks (api.md section 5.1).
+ * The members of LinkBase that are not templates: start, the entry points, the handler
+ * table and the C callbacks (api.md section 5.1).
  * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_CORE_HPP_
 #define TPP_LINK_CPP_BASE_CORE_HPP_
@@ -11,7 +12,8 @@
 
 namespace tpp::link {
 
-/** The header (struct_size, abi_version) of a C struct of the caller. @return the header (struct_size, abi_version) of a C struct of the caller */
+/** The header (struct_size, abi_version) of a C struct of the caller. @return the header
+ * (struct_size, abi_version) of a C struct of the caller */
 template <class S> inline S c_head() {
   S s{};
   s.struct_size = static_cast<std::uint32_t>(sizeof(S));
@@ -20,22 +22,26 @@ template <class S> inline S c_head() {
 }
 
 /** The definition of LinkBase::start (documented in base.hpp). */
-inline void LinkBase::start(const Limits& l, const Config& cfg, const Facts& f, const Buffers& b) {
+inline void LinkBase::start(const Limits& l, const Config& cfg, const Facts& f,
+                            const Buffers& b) {
   b_ = b;
   max_mtu_ = l.mtu;
   nonce_ = cfg.nonce;
-  names_count_ = cfg.names.count, names_digest_ = cfg.names.digest, schema_digest_ = cfg.schema_digest;
+  names_count_ = cfg.names.count, names_digest_ = cfg.names.digest,
+  schema_digest_ = cfg.schema_digest;
   init_ = Status::InvalidArgument;
   if (!l.valid() || f.mtu > l.mtu || cfg.codecs.len < 1 || cfg.codecs.len > 8) {
     return;
   }
   const bool protect = cfg.security.crypto != nullptr;
-  if (protect && TPP_LINK_SECURITY == 0) {  // asked for protection that this build cannot give: never a plain link instead
+  if (protect && TPP_LINK_SECURITY == 0) {  // asked for protection that this build cannot
+                                            // give: never a plain link instead
     init_ = Status::Unsupported;
     return;
   }
   if (protect != l.secure) {
-    return;  // a Config that asks for protection needs Limits::secure (the buffer), and Limits::secure needs a Config that asks
+    return;  // a Config that asks for protection needs Limits::secure (the buffer), and
+             // Limits::secure needs a Config that asks
   }
   std::uint8_t ids[8]{};
   for (std::uint32_t i = 0; i < cfg.codecs.len; ++i) {
@@ -125,7 +131,8 @@ inline Status LinkBase::down(std::uint64_t now) {
   now_ = now;
   const Status s = Status::from_c(tpp_link_transport_down(c_, now));
   if (s.ok()) {
-    end_served(Rpc::Unavailable);  // Ev::Lost has told the calls of a session that existed: this is for the rest
+    end_served(Rpc::Unavailable);  // Ev::Lost has told the calls of a session that
+                                   // existed: this is for the rest
   }
   return s;
 }
@@ -144,7 +151,8 @@ inline Status LinkBase::close(std::uint32_t reason, std::uint64_t now) {
 inline Status LinkBase::mtu_changed(std::uint32_t mtu, std::uint64_t now) {
   now_ = now;
   Status s;
-  if (mtu > max_mtu_) {  // like the C core, enter first (the due timers run, BAD_STATE inside a callback), then refuse the size
+  if (mtu > max_mtu_) {  // like the C core, enter first (the due timers run, BAD_STATE
+                         // inside a callback), then refuse the size
     s = Status::from_c(tpp_link_tick(c_, now));
     if (s.ok()) {
       s = Status(Status::InvalidArgument);
@@ -152,14 +160,17 @@ inline Status LinkBase::mtu_changed(std::uint32_t mtu, std::uint64_t now) {
   } else {
     s = Status::from_c(tpp_link_set_mtu(c_, mtu, now));
   }
-  unit_refused_ = s;  // kept for unit_status(): the next size that the link takes clears it
+  unit_refused_ =
+      s;  // kept for unit_status(): the next size that the link takes clears it
   return s;
 }
 
 /** The definition of LinkBase::receive (documented in base.hpp). */
 inline Status LinkBase::receive(std::span<const std::byte> bytes, std::uint64_t now) {
   now_ = now;
-  const Status s = Status::from_c(tpp_link_receive(c_, reinterpret_cast<const std::uint8_t*>(bytes.data()), static_cast<std::uint32_t>(bytes.size()), now));
+  const Status s = Status::from_c(
+      tpp_link_receive(c_, reinterpret_cast<const std::uint8_t*>(bytes.data()),
+                       static_cast<std::uint32_t>(bytes.size()), now));
   flush_consumes(now);  // the items that handlers took while the core counted them
   return s;
 }
@@ -171,10 +182,13 @@ inline Status LinkBase::tick(std::uint64_t now) {
 }
 
 /** The definition of LinkBase::poll_send (documented in base.hpp). */
-inline Result<std::size_t> LinkBase::poll_send(std::span<std::byte> out, std::uint64_t now) {
+inline Result<std::size_t> LinkBase::poll_send(std::span<std::byte> out,
+                                               std::uint64_t now) {
   std::uint32_t n = 0;
   now_ = now;
-  const std::int32_t rc = tpp_link_poll_send(c_, reinterpret_cast<std::uint8_t*>(out.data()), static_cast<std::uint32_t>(out.size()), &n, now);
+  const std::int32_t rc =
+      tpp_link_poll_send(c_, reinterpret_cast<std::uint8_t*>(out.data()),
+                         static_cast<std::uint32_t>(out.size()), &n, now);
   if (rc != TPP_LINK_OK) {
     return Status::from_c(rc);
   }

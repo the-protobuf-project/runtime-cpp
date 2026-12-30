@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/sim/src/store.cpp store.cpp: the simulated store: one slot more than it has values. A put writes the new bytes into a free slot piece by piece, then commits the slot, then frees
- * the old one, so a power loss at any step leaves the old value or the new one. Each of those is one flash step, at which a test can cut the power. @ingroup fw_hw */
+/** @file firmware/hw/sim/src/store.cpp store.cpp: the simulated store: one slot more than
+ * it has values. A put writes the new bytes into a free slot piece by piece, then commits
+ * the slot, then frees the old one, so a power loss at any step leaves the old value or
+ * the new one. Each of those is one flash step, at which a test can cut the power.
+ * @ingroup fw_hw */
 #include <cstring>
 
 #include "store_flash.hpp"
@@ -56,7 +59,9 @@ bool store_has(std::uint32_t key) {
 using namespace tpp::fw::sim;
 
 namespace {
-/// tpp_hw_store_get, without the call that fails. @param key the key @param buffer receives the value @param len the room of buffer; receives the size @return TPP_LINK_OK, or an error code
+/// tpp_hw_store_get, without the call that fails. @param key the key @param buffer
+/// receives the value @param len the room of buffer; receives the size @return
+/// TPP_LINK_OK, or an error code
 int32_t get(uint32_t key, void* buffer, uint32_t* len) {
   if (buffer == nullptr || len == nullptr) {
     return TPP_LINK_E_INVALID_ARGUMENT;
@@ -77,7 +82,8 @@ int32_t get(uint32_t key, void* buffer, uint32_t* len) {
   return TPP_LINK_OK;
 }
 
-/// tpp_hw_store_put, without the call that fails. @param key the key @param bytes the value @param len its size @return TPP_LINK_OK, or an error code
+/// tpp_hw_store_put, without the call that fails. @param key the key @param bytes the
+/// value @param len its size @return TPP_LINK_OK, or an error code
 int32_t put(uint32_t key, const void* bytes, uint32_t len) {
   if (bytes == nullptr || len == 0) {
     return TPP_LINK_E_INVALID_ARGUMENT;
@@ -114,7 +120,8 @@ int32_t put(uint32_t key, const void* bytes, uint32_t len) {
     if (!step()) {
       return TPP_LINK_E_IO;
     }
-    std::memcpy(to->bytes + at, static_cast<const unsigned char*>(bytes) + at, len - at < kPiece ? len - at : kPiece);
+    std::memcpy(to->bytes + at, static_cast<const unsigned char*>(bytes) + at,
+                len - at < kPiece ? len - at : kPiece);
   }
   if (!step()) {
     return TPP_LINK_E_IO;
@@ -130,13 +137,15 @@ int32_t put(uint32_t key, const void* bytes, uint32_t len) {
   return TPP_LINK_OK;
 }
 
-/// tpp_hw_store_erase, without the call that fails. @param key the key @return TPP_LINK_OK, or an error code
+/// tpp_hw_store_erase, without the call that fails. @param key the key @return
+/// TPP_LINK_OK, or an error code
 int32_t erase(uint32_t key) {
   if (const int32_t rc = check(key); rc != TPP_LINK_OK) {
     return rc;
   }
   if (!tidy()) {
-    return TPP_LINK_E_IO;  // first the older copies: else a power loss could bring one back
+    return TPP_LINK_E_IO;  // first the older copies: else a power loss could bring one
+                           // back
   }
   Place* p = value_of(key);
   if (p == nullptr) {
@@ -149,7 +158,8 @@ int32_t erase(uint32_t key) {
   return TPP_LINK_OK;
 }
 
-/// tpp_hw_store_next, without the call that fails. @param first the first key @param last the last key @param key receives the key found
+/// tpp_hw_store_next, without the call that fails. @param first the first key @param last
+/// the last key @param key receives the key found
 /// @return TPP_LINK_OK, or an error code
 int32_t next(uint32_t first, uint32_t last, uint32_t* key) {
   if (key == nullptr || first == 0 || first > last || last > TPP_HW_STORE_KEY_MAX) {
@@ -160,7 +170,8 @@ int32_t next(uint32_t first, uint32_t last, uint32_t* key) {
   }
   uint32_t best = 0;
   for (const Place& p : g_flash.place) {
-    if (p.state == Slot::Valid && p.key >= first && p.key <= last && (best == 0 || p.key < best)) {
+    if (p.state == Slot::Valid && p.key >= first && p.key <= last &&
+        (best == 0 || p.key < best)) {
       best = p.key;
     }
   }

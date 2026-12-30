@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/scripted_port.hpp A CAN port that a test drives by hand (the functions of can.h, defined here, so a test that includes this file links no simulated bus): Write answers as the test says, the
- * events are the ones the test puts in, and every offered frame is kept. Include it in one file of a test binary only. Not shipped. @ingroup link_can */
+/** @file link/drivers/can/tests/scripted_port.hpp A CAN port that a test drives by hand
+ * (the functions of can.h, defined here, so a test that includes this file links no
+ * simulated bus): Write answers as the test says, the events are the ones the test puts
+ * in, and every offered frame is kept. Include it in one file of a test binary only. Not
+ * shipped. @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_SCRIPTED_PORT_HPP_
 #define TPP_LINK_DRIVERS_CAN_SCRIPTED_PORT_HPP_
 
@@ -19,7 +22,8 @@
 
 namespace can_test {
 
-/// The state of a scripted port: the answer to each write, the frames offered, and the events to come.
+/// The state of a scripted port: the answer to each write, the frames offered, and the
+/// events to come.
 struct Scripted {
   /// The answer to a write of a frame: a TPP_LINK_* code; empty is OK.
   std::function<std::int32_t(const tpp_can_frame&)> answer;
@@ -65,10 +69,12 @@ struct Scripted {
   }
 };
 
-/// A driver over a scripted port with the identifiers 0x100 (sent) and 0x101 (received), run at the times the test gives.
+/// A driver over a scripted port with the identifiers 0x100 (sent) and 0x101 (received),
+/// run at the times the test gives.
 struct ScriptedNode {
   /// Starts the driver over a port that answers each write with answer (empty: OK).
-  explicit ScriptedNode(std::function<std::int32_t(const tpp_can_frame&)> answer = nullptr) {
+  explicit ScriptedNode(
+      std::function<std::int32_t(const tpp_can_frame&)> answer = nullptr) {
     script.answer = std::move(answer);
     script.Attach(&node.port);
     EXPECT_EQ(node.Start(), 0);
@@ -90,7 +96,8 @@ struct ScriptedNode {
   }
   /// The bytes of the n-th frame offered.
   std::vector<std::uint8_t> Offered(std::size_t n) const {
-    return std::vector<std::uint8_t>(script.offered[n].data, script.offered[n].data + script.offered[n].len);
+    return std::vector<std::uint8_t>(script.offered[n].data,
+                                     script.offered[n].data + script.offered[n].len);
   }
   /// The port, and the driver.
   Scripted script;

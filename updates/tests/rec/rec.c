@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/rec/rec.c The recorder: see rec.h. A wrapper for each function of each table: it records the call and calls the real one. The boot, slot and store tables are here; the crypto, clock and hooks in rec_hooks.c. @ingroup updates_tests */
+/** @file updates/tests/rec/rec.c The recorder: see rec.h. A wrapper for each function of
+ * each table: it records the call and calls the real one. The boot, slot and store tables
+ * are here; the crypto, clock and hooks in rec_hooks.c. @ingroup updates_tests */
 #include "updates/tests/rec/rec.h"
 
 #include <string.h>
@@ -12,13 +14,15 @@ static tpp_updates_boot_ops g_boot, g_boot_in;
 static tpp_updates_slot_ops g_slot, g_slot_in;
 static tpp_updates_store_ops g_store, g_store_in;
 
-/** Notes one call: keeps the first REC_KEPT, and folds every call into the hash of the run (FNV-1a). */
+/** Notes one call: keeps the first REC_KEPT, and folds every call into the hash of the
+ * run (FNV-1a). */
 void rec_note(uint32_t fn, uint32_t a, uint32_t b) {
     if (g_log->count < REC_KEPT) {
         g_log->kept[g_log->count] = (fn << 24) | (a & 0xFFFFFFu);
     }
     g_log->count++;
-    g_log->hash = (g_log->hash ^ ((uint64_t)fn << 56 | (uint64_t)a << 24 | b)) * 0x100000001B3ull;
+    g_log->hash =
+        (g_log->hash ^ ((uint64_t)fn << 56 | (uint64_t)a << 24 | b)) * 0x100000001B3ull;
 }
 
 #define BOOT0(NAME, FN)                        \
@@ -127,15 +131,19 @@ void rec_start(rec_log *log) {
     g_log = log;
 }
 
-/** Replaces every op of the configuration with one that records the call and then calls the original (rec_wrap_hooks does the crypto, clock and hooks). */
+/** Replaces every op of the configuration with one that records the call and then calls
+ * the original (rec_wrap_hooks does the crypto, clock and hooks). */
 void rec_wrap(tpp_updates_config *c) {
     g_boot_in = *c->boot, g_slot_in = *c->slot, g_store_in = *c->store;
     g_boot = g_boot_in, g_slot = g_slot_in, g_store = g_store_in;
-    g_boot.info = b_info, g_boot.mark_trial = b_mark, g_boot.confirm = confirm, g_boot.request_rollback = request_rollback, g_boot.cancel_trial = cancel_trial,
+    g_boot.info = b_info, g_boot.mark_trial = b_mark, g_boot.confirm = confirm,
+    g_boot.request_rollback = request_rollback, g_boot.cancel_trial = cancel_trial,
     g_boot.reboot = reboot;
-    g_slot.info = s_info, g_slot.begin = s_begin, g_slot.write = s_write, g_slot.sync = s_sync, g_slot.image_tag = s_tag, g_slot.read = s_read,
+    g_slot.info = s_info, g_slot.begin = s_begin, g_slot.write = s_write,
+    g_slot.sync = s_sync, g_slot.image_tag = s_tag, g_slot.read = s_read,
     g_slot.finish = s_finish, g_slot.erase = s_erase;
-    g_store.log_append = t_append, g_store.log_read = t_read, g_store.blob_write = t_blob_w, g_store.blob_read = t_blob_r;
+    g_store.log_append = t_append, g_store.log_read = t_read,
+    g_store.blob_write = t_blob_w, g_store.blob_read = t_blob_r;
     c->boot = &g_boot, c->slot = &g_slot, c->store = &g_store;
     rec_wrap_hooks(c);
 }

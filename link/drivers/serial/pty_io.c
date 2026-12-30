@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/serial/pty_io.c Serial line over a UART port: send, receive, flush and the ops; see pty.h. @ingroup link_serial */
+/** @file link/drivers/serial/pty_io.c Serial line over a UART port: send, receive, flush
+ * and the ops; see pty.h. @ingroup link_serial */
 #include <string.h>
 
 #include "link/drivers/serial/pty.h"
@@ -36,7 +37,9 @@ uint32_t tpp_host_pty_pending(const tpp_host_pty *p) {
     return p == NULL ? 0u : p->tx_len;
 }
 
-/** Accept the whole unit into the tx buffer or none of it, then write what the line takes. @param user the port @param unit the unit @param len its bytes @return TPP_LINK_OK, WOULD_BLOCK when the buffer has no room, or an error code */
+/** Accept the whole unit into the tx buffer or none of it, then write what the line
+ * takes. @param user the port @param unit the unit @param len its bytes @return
+ * TPP_LINK_OK, WOULD_BLOCK when the buffer has no room, or an error code */
 static int32_t pty_send(void *user, const uint8_t *unit, uint32_t len) {
     tpp_host_pty *p = (tpp_host_pty *)user;
     if (p == NULL || unit == NULL || len == 0u || len > p->tx_cap) {
@@ -61,7 +64,9 @@ static int32_t pty_send(void *user, const uint8_t *unit, uint32_t len) {
     return tpp_host_pty_flush(p);
 }
 
-/** Read whatever bytes are waiting (at most cap); *len = 0 when none. A hang-up reads as no bytes. @param user the port @param buf receives the bytes @param cap its bytes @param len receives their count @return TPP_LINK_OK, or an error code */
+/** Read whatever bytes are waiting (at most cap); *len = 0 when none. A hang-up reads as
+ * no bytes. @param user the port @param buf receives the bytes @param cap its bytes
+ * @param len receives their count @return TPP_LINK_OK, or an error code */
 static int32_t pty_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_pty *p = (tpp_host_pty *)user;
     if (p == NULL || len == NULL || buf == NULL || cap == 0u) {

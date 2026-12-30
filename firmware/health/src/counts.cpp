@@ -1,22 +1,26 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/src/counts.cpp counts.cpp: the fault counters in the retained block. @ingroup fw_health */
+/** @file firmware/health/src/counts.cpp counts.cpp: the fault counters in the retained
+ * block. @ingroup fw_health */
 #include "tpp/firmware/health/counts.hpp"
 
 #include <cstring>
 
 namespace tpp::fw {
 namespace {
-/// Where the counters are in the retained memory of the chip; null when it has no room for them. @return the place, or null
+/// Where the counters are in the retained memory of the chip; null when it has no room
+/// for them. @return the place, or null
 unsigned char* Place() {
   void* block = nullptr;
   std::uint32_t size = 0;
-  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kCountsOffset + sizeof(RetainedCounts)) {
+  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr ||
+      size < kCountsOffset + sizeof(RetainedCounts)) {
     return nullptr;
   }
   return static_cast<unsigned char*>(block) + kCountsOffset;
 }
-/// FNV-1a over every byte, with the check field counted as zero. @param counts the counters @return the check value
+/// FNV-1a over every byte, with the check field counted as zero. @param counts the
+/// counters @return the check value
 std::uint32_t Check(RetainedCounts counts) {
   counts.check = 0;
   std::uint32_t h = 2166136261u;

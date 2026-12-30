@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/tests/dimmer_test.cpp dimmer_test.cpp: the Dimmer over the simulated chip: safe at Boot, the value, the active level, and the safe value after a lost link (with the runner and a host). @ingroup fw_parts */
+/** @file firmware/parts/tests/dimmer_test.cpp dimmer_test.cpp: the Dimmer over the
+ * simulated chip: safe at Boot, the value, the active level, and the safe value after a
+ * lost link (with the runner and a host). @ingroup fw_parts */
 #include "more_app.hpp"
 #include "rig.hpp"
 #include "tpp/hw_sim_analog.hpp"
@@ -16,8 +18,10 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr Wire kDim{"dimmer", 10, Role::Output, Active::High, 0, false};
-constexpr Wire kInverted{"fan", 12, Role::Output, Active::Low, 1, false};   // active low, safe level high = off
-constexpr Wire kOnSafe{"light", 13, Role::Output, Active::High, 1, false};  // safe is full on
+constexpr Wire kInverted{"fan",       12, Role::Output,
+                         Active::Low, 1,  false};  // active low, safe level high = off
+constexpr Wire kOnSafe{"light",      13, Role::Output,
+                       Active::High, 1,  false};  // safe is full on
 
 TEST(Dimmer, BootMakesThePinSafeAndThenPwmAtTheSafeValueAndStartKeepsIt) {
   sim::reset();
@@ -27,14 +31,17 @@ TEST(Dimmer, BootMakesThePinSafeAndThenPwmAtTheSafeValueAndStartKeepsIt) {
   ASSERT_TRUE(runner.wire(table).ok());
   ASSERT_TRUE(runner.add(dim).ok());
   ASSERT_TRUE(runner.boot(1000).ok());
-  ASSERT_EQ(sim::action_count(), 2u);  // the pin is a low output first, then it is a PWM output at the safe value: nothing else is shown in between
+  ASSERT_EQ(sim::action_count(),
+            2u);  // the pin is a low output first, then it is a PWM output at the safe
+                  // value: nothing else is shown in between
   EXPECT_EQ(sim::action_at(0).kind, sim::Kind::Setup);
   EXPECT_EQ(sim::action_at(0).level, 0);
   EXPECT_EQ(sim::action_at(1).kind, sim::Kind::Pwm);
   EXPECT_EQ(sim::action_at(1).level, 0);
   EXPECT_EQ(sim::action_at(1).mode, 5000);
   ASSERT_TRUE(runner.start(1000).ok());
-  ASSERT_EQ(sim::action_count(), 3u);  // start writes the safe value again, which changes nothing
+  ASSERT_EQ(sim::action_count(),
+            3u);  // start writes the safe value again, which changes nothing
   EXPECT_EQ(sim::action_at(2).level, 0);
   EXPECT_EQ(sim::action_at(2).mode, 0);
   EXPECT_TRUE(sim::pwm_active(10));
@@ -109,7 +116,8 @@ TEST(Dimmer, TheChipRefusesAndThePartKeepsItsValue) {
   Dimmer d(kDim, 0);  // a frequency of 0 is no frequency
   EXPECT_EQ(d.start(), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_FALSE(sim::pwm_active(10));
-  for (std::uint32_t pin = 1; pin <= sim::kPwmChannels; ++pin) {  // all the channels of the chip
+  for (std::uint32_t pin = 1; pin <= sim::kPwmChannels;
+       ++pin) {  // all the channels of the chip
     ASSERT_EQ(tpp_hw_pwm_setup(pin, 1000, 0), 0);
   }
   Dimmer late(kDim);
@@ -129,10 +137,12 @@ TEST(Dimmer, AfterALostLinkADimmerThatNeedsTheLinkGoesToItsSafeValue) {
   EXPECT_EQ(sim::pwm_permille(tpp_fw_test::kDimPin), 600u);
   EXPECT_EQ(sim::pwm_hz(tpp_fw_test::kDimPin), 20000u);
   r.host.Close();
-  ASSERT_TRUE(r.RunUntil([&r] { return r.runner.life() == tpp::fw::Life::LinkLost; }, 60000));
+  ASSERT_TRUE(
+      r.RunUntil([&r] { return r.runner.life() == tpp::fw::Life::LinkLost; }, 60000));
   r.RunFor(1900);
   EXPECT_EQ(sim::pwm_permille(tpp_fw_test::kDimPin), 600u);  // not before safe_after
-  ASSERT_TRUE(r.RunUntil([] { return sim::pwm_permille(tpp_fw_test::kDimPin) == 0; }, 1000));
+  ASSERT_TRUE(
+      r.RunUntil([] { return sim::pwm_permille(tpp_fw_test::kDimPin) == 0; }, 1000));
   EXPECT_EQ(r.app.parts.dimmer.value(), 0u);
 }
 

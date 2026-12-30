@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/vec/vec.h The line format of updates/vectors of the link repository (its README.md): the words of a line, the key=value pairs, hex, numbers and versions. Not shipped. @ingroup updates_tests */
+/** @file updates/tests/vec/vec.h The line format of updates/vectors of the link
+ * repository (its README.md): the words of a line, the key=value pairs, hex, numbers and
+ * versions. Not shipped. @ingroup updates_tests */
 #ifndef TPP_UPDATES_TESTS_VEC_H_
 #define TPP_UPDATES_TESTS_VEC_H_
 
@@ -35,11 +37,14 @@ typedef struct vec_line {
 int vec_open(vec_file *f, const char *path);
 /** Frees the file. */
 void vec_close(vec_file *f);
-/** The next line that is not blank and not a comment: 1, or 0 at the end, or -1 for a line of too many words. */
+/** The next line that is not blank and not a comment: 1, or 0 at the end, or -1 for a
+ * line of too many words. */
 int vec_next(vec_file *f, vec_line *l);
-/** The value of key= among the words from index from up to (not including) to, or NULL. */
+/** The value of key= among the words from index from up to (not including) to, or NULL.
+ */
 const char *vec_kv(const vec_line *l, int from, int to, const char *key);
-/** Decodes hex into out (at most cap bytes): the byte count, or -1 for odd length, a bad digit or too much. "-" is no bytes. */
+/** Decodes hex into out (at most cap bytes): the byte count, or -1 for odd length, a bad
+ * digit or too much. "-" is no bytes. */
 int vec_hex(const char *s, uint8_t *out, uint32_t cap);
 /** Decimal number: 0, or -1. */
 int vec_u32(const char *s, uint32_t *out);

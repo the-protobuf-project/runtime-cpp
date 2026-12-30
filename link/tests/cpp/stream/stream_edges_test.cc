@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/stream/stream_edges_test.cc The edges of the typed streaming layer: the slot table and its empty form, the refusals of serve and call when this link has no window, when the peer has none,
- * and when the build has no streaming (spec.md section 7.7: a typed layer refuses a streaming method before it sends the REQUEST). @ingroup link_tests */
+/** @file link/tests/cpp/stream/stream_edges_test.cc The edges of the typed streaming
+ * layer: the slot table and its empty form, the refusals of serve and call when this link
+ * has no window, when the peer has none, and when the build has no streaming (spec.md
+ * section 7.7: a typed layer refuses a streaming method before it sends the REQUEST).
+ * @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_rig.hpp"
 
 namespace tpp_test {
@@ -50,12 +53,23 @@ TEST(StreamEdges, AStreamingMethodNeedsAWindowAtThisLink) {
   ASSERT_TRUE(p.Open());
   const auto none = [](Incoming<Interval>&, Reply<Interval>) {};
   EXPECT_ST(p.a.serve(kSum, none), Unsupported);  // it could not take an item
-  EXPECT_ST(p.a.serve(kCount, [](Incoming<Interval>&, StreamReply<Interval>) {}), Unsupported);
-  EXPECT_ST(p.a.serve(kEcho, [](Incoming<Interval>&, StreamReply<Interval>) {}), Unsupported);
-  EXPECT_ST(p.a.call(kSum, 1000, [](const Outcome<Interval>&) {}, p.now).status(), Unsupported);
-  EXPECT_ST(p.a.call(kCount, Interval{3}, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now).status(), Unsupported);
-  EXPECT_ST(p.a.call(kEcho, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now).status(), Unsupported);
-  EXPECT_ST(p.b.serve(kSum, [](Incoming<Interval>&, Reply<Interval>) {}), Ok);  // the other end has one
+  EXPECT_ST(p.a.serve(kCount, [](Incoming<Interval>&, StreamReply<Interval>) {}),
+            Unsupported);
+  EXPECT_ST(p.a.serve(kEcho, [](Incoming<Interval>&, StreamReply<Interval>) {}),
+            Unsupported);
+  EXPECT_ST(
+      p.a.call(kSum, 1000, [](const Outcome<Interval>&) {}, p.now).status(), Unsupported);
+  EXPECT_ST(
+      p.a.call(
+             kCount, Interval{3}, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now)
+          .status(),
+      Unsupported);
+  EXPECT_ST(p.a.call(
+                   kEcho, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now)
+                .status(),
+            Unsupported);
+  EXPECT_ST(p.b.serve(kSum, [](Incoming<Interval>&, Reply<Interval>) {}),
+            Ok);  // the other end has one
 }
 
 TEST(StreamEdges, ACallToAPeerWithoutAWindowIsRefusedBeforeTheRequest) {
@@ -63,12 +77,22 @@ TEST(StreamEdges, ACallToAPeerWithoutAWindowIsRefusedBeforeTheRequest) {
   Pair<kLimits, WithWindow(0)> p;
   ASSERT_TRUE(p.Open());
   const int before = p.pa.sent;
-  EXPECT_ST(p.a.call(kSum, 1000, [](const Outcome<Interval>&) {}, p.now).status(), Unsupported);
-  EXPECT_ST(p.a.call(kCount, Interval{3}, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now).status(), Unsupported);
-  EXPECT_ST(p.a.call(kEcho, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now).status(), Unsupported);
+  EXPECT_ST(
+      p.a.call(kSum, 1000, [](const Outcome<Interval>&) {}, p.now).status(), Unsupported);
+  EXPECT_ST(
+      p.a.call(
+             kCount, Interval{3}, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now)
+          .status(),
+      Unsupported);
+  EXPECT_ST(p.a.call(
+                   kEcho, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now)
+                .status(),
+            Unsupported);
   p.Settle();
   EXPECT_EQ(p.pa.sent, before);  // nothing was sent, and no call stays open
-  const Result<Call> plain = p.a.call(Method<Interval, Interval>{.id = 35, .channel = 1}, Interval{1}, 500, [](const Outcome<Interval>&) {}, p.now);
+  const Result<Call> plain = p.a.call(
+      Method<Interval, Interval>{.id = 35, .channel = 1}, Interval{1}, 500,
+      [](const Outcome<Interval>&) {}, p.now);
   EXPECT_TRUE(plain);  // an ordinary call is not refused
 }
 
@@ -77,11 +101,21 @@ TEST(StreamEdges, WithoutTheFeatureTheTypedStreamingCallsAreUnsupported) {
   Pair<> p;
   p.Open();
   EXPECT_ST(p.a.serve(kSum, [](Incoming<Interval>&, Reply<Interval>) {}), Unsupported);
-  EXPECT_ST(p.a.serve(kCount, [](Incoming<Interval>&, StreamReply<Interval>) {}), Unsupported);
-  EXPECT_ST(p.a.serve(kEcho, [](Incoming<Interval>&, StreamReply<Interval>) {}), Unsupported);
-  EXPECT_ST(p.b.call(kSum, 1000, [](const Outcome<Interval>&) {}, p.now).status(), Unsupported);
-  EXPECT_ST(p.b.call(kCount, Interval{3}, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now).status(), Unsupported);
-  EXPECT_ST(p.b.call(kEcho, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now).status(), Unsupported);
+  EXPECT_ST(p.a.serve(kCount, [](Incoming<Interval>&, StreamReply<Interval>) {}),
+            Unsupported);
+  EXPECT_ST(p.a.serve(kEcho, [](Incoming<Interval>&, StreamReply<Interval>) {}),
+            Unsupported);
+  EXPECT_ST(
+      p.b.call(kSum, 1000, [](const Outcome<Interval>&) {}, p.now).status(), Unsupported);
+  EXPECT_ST(
+      p.b.call(
+             kCount, Interval{3}, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now)
+          .status(),
+      Unsupported);
+  EXPECT_ST(p.b.call(
+                   kEcho, 1000, [](Incoming<Interval>&) {}, [](Rpc) {}, p.now)
+                .status(),
+            Unsupported);
 }
 
 TEST(StreamEdges, TheRightToAnswerKeepsItsCallAndFailsWithAStatus) {
@@ -89,15 +123,18 @@ TEST(StreamEdges, TheRightToAnswerKeepsItsCallAndFailsWithAStatus) {
   Pair<> p;
   ASSERT_TRUE(p.Open());
   std::uint32_t seen = 0;
-  ASSERT_TRUE(p.a.serve(kCount, [&seen](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
-    if (in.step != Step::Start) {
-      return Status::Ok;
-    }
-    seen = out.call_id();
-    return out.fail(Rpc::FailedPrecondition);
-  }));
+  ASSERT_TRUE(p.a.serve(
+      kCount, [&seen](Incoming<Interval>& in, StreamReply<Interval> out) -> Status {
+        if (in.step != Step::Start) {
+          return Status::Ok;
+        }
+        seen = out.call_id();
+        return out.fail(Rpc::FailedPrecondition);
+      }));
   Rpc end = Rpc::Unknown;
-  Result<Call> c = p.b.call(kCount, Interval{1}, 1000, [](Incoming<Interval>&) {}, [&end](Rpc r) { end = r; }, p.now);
+  Result<Call> c = p.b.call(
+      kCount, Interval{1}, 1000, [](Incoming<Interval>&) {}, [&end](Rpc r) { end = r; },
+      p.now);
   ASSERT_TRUE(c);
   p.Settle();
   EXPECT_EQ(seen, c.value().id());

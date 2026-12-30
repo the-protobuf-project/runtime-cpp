@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/tests/settings_store_test.cpp settings_store_test.cpp: the settings when the store fails: power loss at each flash step, a full store, a damaged record, and records that another program wrote. @ingroup fw_settings */
+/** @file firmware/settings/tests/settings_store_test.cpp settings_store_test.cpp: the
+ * settings when the store fails: power loss at each flash step, a full store, a damaged
+ * record, and records that another program wrote. @ingroup fw_settings */
 #include <initializer_list>
 
 #include "settings_rig.hpp"
@@ -32,7 +34,8 @@ TEST(SettingsStore, APowerCutAtAnyStepLeavesTheOldValuesOrTheNew) {
       EXPECT_EQ(e.code, code::kInternal);
       EXPECT_EQ(r.settings.changed(), kLevel) << "the event of the first write";
       SettingValue v;
-      EXPECT_EQ(r.settings.read(kLevel, v).code, code::kInternal);  // the store does not answer: said, and no stop
+      EXPECT_EQ(r.settings.read(kLevel, v).code,
+                code::kInternal);  // the store does not answer: said, and no stop
     }
     sim::power_loss();
     Settings later(r.store, kRows);
@@ -48,11 +51,13 @@ TEST(SettingsStore, AFullStoreSaysSoAndTheOldValueHolds) {
   Rig r;
   std::byte one{1};
   sim::store_keep_room(false);  // an older firmware filled it
-  for (std::uint32_t key = tpp::fw::kFirstAppKey; r.store.save(key, {&one, 1}).ok(); ++key) {}
+  for (std::uint32_t key = tpp::fw::kFirstAppKey; r.store.save(key, {&one, 1}).ok();
+       ++key) {}
   const Ending e = r.settings.write(kLevel, Signed(1));
   EXPECT_EQ(e.code, code::kResourceExhausted);
   EXPECT_STREQ(e.text, "the store is full");
-  EXPECT_EQ(r.settings.write(kSettingClaimHold, Unsigned(2000)).code, code::kResourceExhausted);
+  EXPECT_EQ(r.settings.write(kSettingClaimHold, Unsigned(2000)).code,
+            code::kResourceExhausted);
   EXPECT_EQ(r.settings.number(kLevel), -5);
   EXPECT_EQ(r.changes, 0);
   ASSERT_TRUE(r.store.erase(tpp::fw::kFirstAppKey).ok());
@@ -88,7 +93,8 @@ TEST(SettingsStore, AStoreThatDoesNotAnswerLosesNothing) {
   EXPECT_EQ(later.reset().code, code::kInternal);
   sim::store_refuse(TPP_LINK_E_UNSUPPORTED);
   EXPECT_FALSE(later.write(kLevel, Signed(1)).ok());
-  EXPECT_EQ(r.settings.write(kLevel, Signed(1)).code, code::kUnimplemented);  // it knows its record
+  EXPECT_EQ(r.settings.write(kLevel, Signed(1)).code,
+            code::kUnimplemented);  // it knows its record
   sim::store_refuse(0);
   ASSERT_TRUE(later.write(kLevel, Signed(2)).ok());  // it reads the record first
   EXPECT_EQ(later.number(kLimit), 60);
@@ -96,7 +102,8 @@ TEST(SettingsStore, AStoreThatDoesNotAnswerLosesNothing) {
 
 TEST(SettingsStore, ARecordOfAnotherProgramIsReadFieldByField) {
   Rig r;
-  // level 200 (outside), an unknown number 7 (fixed32), on = 0, limit as bytes (another type), level 9 last
+  // level 200 (outside), an unknown number 7 (fixed32), on = 0, limit as bytes (another
+  // type), level 9 last
   Raw(r.store, {0x08, 0xC8, 0x01, 0x3D, 1, 2, 3, 4, 0x18, 0x00, 0xC2, 0x02, 0x01, 0x55});
   Settings a(r.store, kRows);
   SettingValue v;
@@ -113,13 +120,14 @@ TEST(SettingsStore, ARecordOfAnotherProgramIsReadFieldByField) {
 
 TEST(SettingsStore, BytesThatAreNoMessageAreDamage) {
   Rig r;
-  for (const std::initializer_list<int> bad : {std::initializer_list<int>{0x08},
-                                               {0x08, 0xFF},
-                                               {0x0A, 0x05, 1},
-                                               {0x0B},
-                                               {0x00, 0x01},
-                                               {0x08, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F},
-                                               {0x0A, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01}}) {
+  for (const std::initializer_list<int> bad :
+       {std::initializer_list<int>{0x08},
+        {0x08, 0xFF},
+        {0x0A, 0x05, 1},
+        {0x0B},
+        {0x00, 0x01},
+        {0x08, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F},
+        {0x0A, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01}}) {
     Raw(r.store, bad);
     Settings s(r.store, kRows);
     SettingValue v;
@@ -137,11 +145,13 @@ TEST(SettingsStore, TooManySettingsForOneRecordAreSaid) {
   }
   Settings s(store, rows);
   std::size_t kept = 0;
-  while (kept < std::size(rows) && s.write(rows[kept].number, Bytes("0123456789abcdef")).ok()) {
+  while (kept < std::size(rows) &&
+         s.write(rows[kept].number, Bytes("0123456789abcdef")).ok()) {
     ++kept;
   }
   EXPECT_EQ(kept, 12u);  // 19 bytes each, 234 in all
-  EXPECT_EQ(s.write(rows[12].number, Bytes("0123456789abcdef")).code, code::kResourceExhausted);
+  EXPECT_EQ(s.write(rows[12].number, Bytes("0123456789abcdef")).code,
+            code::kResourceExhausted);
   EXPECT_TRUE(s.value(rows[11].number) == Bytes("0123456789abcdef"));
 }
 

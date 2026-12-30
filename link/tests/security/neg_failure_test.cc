@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/security/neg_failure_test.cc The failure of the crypto interface (spec.md section 10.3, "Failure of the crypto interface"): a fault that is neither a failed tag nor a rejected X25519 value. The side that
- * reads a SECURE message answers it UNSUPPORTED, an initiator that cannot build message 1 does not start, a failed seal loses the session (cause SECURITY), a failed open is
- * dropped as AUTH, and nothing is ever sent plain. These are tests of the code; they do not show that the design is secure. @ingroup link_tests */
+/** @file link/tests/security/neg_failure_test.cc The failure of the crypto interface
+ * (spec.md section 10.3, "Failure of the crypto interface"): a fault that is neither a
+ * failed tag nor a rejected X25519 value. The side that reads a SECURE message answers it
+ * UNSUPPORTED, an initiator that cannot build message 1 does not start, a failed seal
+ * loses the session (cause SECURITY), a failed open is dropped as AUTH, and nothing is
+ * ever sent plain. These are tests of the code; they do not show that the design is
+ * secure. @ingroup link_tests */
 #include "neg_failure.h"
 
 using namespace tpp_sec;
@@ -17,7 +21,8 @@ TEST(NegFailure, TheResponderAnswersMessage1UnsupportedAndBuildsNoMessage2) {
     } else if (fault == 1) {
       p.a.crypto.clear_keys();
     } else {
-      p.a.crypto.open_rc = TPP_LINK_CRYPTO_E_FAIL;  // the tag of message 1 cannot be checked: not a failed tag
+      p.a.crypto.open_rc = TPP_LINK_CRYPTO_E_FAIL;  // the tag of message 1 cannot be
+                                                    // checked: not a failed tag
     }
     p.up();
     expect_not_open(p);
@@ -74,7 +79,8 @@ TEST(NegFailure, TheUnitFloorAndTheOwnKeyComeBeforeTheKeyPair) {
 }
 
 TEST(NegFailure, ASideThatDidNotStartAnswersASecureMessageWithItsStatus) {
-  Pair ref;  // the message 2 that the responder would have sent: the same nonces and keys give the same bytes
+  Pair ref;  // the message 2 that the responder would have sent: the same nonces and keys
+             // give the same bytes
   ref.up();
   Unit m2;
   for (const auto& e : ref.log) {
@@ -86,7 +92,8 @@ TEST(NegFailure, ASideThatDidNotStartAnswersASecureMessageWithItsStatus) {
   for (int which = 0; which < 2; which++) {
     Pair p;
     p.b.crypto.clear_keys();
-    p.b.has_key = which == 0;  // 0: the key pair fails (UNSUPPORTED); 1: no key (UNKNOWN_ID, the key pair is not asked for)
+    p.b.has_key = which == 0;  // 0: the key pair fails (UNSUPPORTED); 1: no key
+                               // (UNKNOWN_ID, the key pair is not asked for)
     p.up();
     ASSERT_EQ(secures(p, 1), 0);
     (void)tpp_link_receive(p.b.link, m2.data(), static_cast<uint32_t>(m2.size()), p.now);

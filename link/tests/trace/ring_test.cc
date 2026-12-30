@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/trace/ring_test.cc The ring of tpp/link/trace_ring.h as the one consumer the C core ships (docs/tracing-hooks.md section 1, docs/tracing-tests.md T7 and T9): a full ring never waits for the consumer, it drops and
- * counts, the events carry numbers without a gap when nothing is lost, and what the ring dropped is the gap in the numbers of what it delivers. @ingroup link_tests */
+/** @file link/tests/trace/ring_test.cc The ring of tpp/link/trace_ring.h as the one
+ * consumer the C core ships (docs/tracing-hooks.md section 1, docs/tracing-tests.md T7
+ * and T9): a full ring never waits for the consumer, it drops and counts, the events
+ * carry numbers without a gap when nothing is lost, and what the ring dropped is the gap
+ * in the numbers of what it delivers. @ingroup link_tests */
 #include <vector>
 
 #include "gtest/gtest.h"
@@ -14,10 +17,13 @@ namespace {
 constexpr std::uint32_t kCh = 2, kMethod = 33;
 constexpr int kCalls = 20;  // five events at the caller for each call: 100 in all
 
-/// Runs kCalls answered calls at A with the ring as A's hook; returns the number of events A gave in all.
+/// Runs kCalls answered calls at A with the ring as A's hook; returns the number of
+/// events A gave in all.
 std::uint32_t Drive(Pair& p, tpp_link_trace_ring& ring) {
   std::uint32_t total = 0;
-  p.a.log.inside = [&](const tpp_link_trace& e) { ++total, tpp_link_trace_ring_put(&ring, &e); };
+  p.a.log.inside = [&](const tpp_link_trace& e) {
+    ++total, tpp_link_trace_ring_put(&ring, &e);
+  };
   for (int i = 0; i < kCalls; ++i) {
     std::uint32_t id = 0;
     EXPECT_EQ(p.a.Call(kCh, kMethod, 1000, p.now, &id), TPP_LINK_OK);
@@ -43,19 +49,24 @@ TEST(TraceRing, AFullRingThatDropsTheOldestKeepsTheNewestEight) {
   ASSERT_TRUE(p.Open());
   tpp_link_trace slots[8];
   tpp_link_trace_ring ring;
-  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 8, TPP_LINK_TRACE_RING_DROP_OLDEST), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 8, TPP_LINK_TRACE_RING_DROP_OLDEST),
+            TPP_LINK_OK);
   EXPECT_EQ(Drive(p, ring), 100U);
   EXPECT_EQ(tpp_link_trace_ring_size(&ring), 8U);
   EXPECT_EQ(tpp_link_trace_ring_dropped(&ring), 92U);
   const std::vector<std::uint32_t> n = Numbers(ring);
   ASSERT_EQ(n.size(), 8U);
-  const std::uint32_t first_n = p.a.log.ev.front().n;                  // the events of the run are numbered from the first one
-  EXPECT_EQ(n.front() - first_n, tpp_link_trace_ring_dropped(&ring));  // the gap in the numbers is what the ring dropped
+  const std::uint32_t first_n =
+      p.a.log.ev.front().n;  // the events of the run are numbered from the first one
+  EXPECT_EQ(n.front() - first_n,
+            tpp_link_trace_ring_dropped(
+                &ring));  // the gap in the numbers is what the ring dropped
   for (std::size_t i = 1; i < n.size(); ++i) {
     EXPECT_EQ(n[i], n[i - 1] + 1);
   }
   EXPECT_EQ(n.back(), first_n + 99U);
-  EXPECT_EQ(p.a.results.size(), static_cast<std::size_t>(kCalls));  // no call failed because the ring was full
+  EXPECT_EQ(p.a.results.size(), static_cast<std::size_t>(
+                                    kCalls));  // no call failed because the ring was full
   for (const std::uint32_t s : p.a.results) {
     EXPECT_EQ(s, 0U);
   }
@@ -66,14 +77,16 @@ TEST(TraceRing, AFullRingThatDropsTheNewestKeepsTheFirstEight) {
   ASSERT_TRUE(p.Open());
   tpp_link_trace slots[8];
   tpp_link_trace_ring ring;
-  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 8, TPP_LINK_TRACE_RING_DROP_NEWEST), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 8, TPP_LINK_TRACE_RING_DROP_NEWEST),
+            TPP_LINK_OK);
   EXPECT_EQ(Drive(p, ring), 100U);
   EXPECT_EQ(tpp_link_trace_ring_dropped(&ring), 92U);
   const std::vector<std::uint32_t> n = Numbers(ring);
   ASSERT_EQ(n.size(), 8U);
   EXPECT_EQ(n.front(), p.a.log.ev.front().n);
   EXPECT_EQ(n.back(), p.a.log.ev.front().n + 7U);
-  EXPECT_EQ(n.size() + tpp_link_trace_ring_dropped(&ring), 100U);  // what was kept and what was dropped are what the link offered
+  EXPECT_EQ(n.size() + tpp_link_trace_ring_dropped(&ring),
+            100U);  // what was kept and what was dropped are what the link offered
 }
 
 TEST(TraceRing, ARingBigEnoughDropsNothingAndTakeEmptiesIt) {
@@ -81,7 +94,8 @@ TEST(TraceRing, ARingBigEnoughDropsNothingAndTakeEmptiesIt) {
   ASSERT_TRUE(p.Open());
   tpp_link_trace slots[128];
   tpp_link_trace_ring ring;
-  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 128, TPP_LINK_TRACE_RING_DROP_OLDEST), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 128, TPP_LINK_TRACE_RING_DROP_OLDEST),
+            TPP_LINK_OK);
   Drive(p, ring);
   EXPECT_EQ(tpp_link_trace_ring_dropped(&ring), 0U);
   EXPECT_EQ(Numbers(ring).size(), 100U);
@@ -92,12 +106,14 @@ TEST(TraceRing, ARingBigEnoughDropsNothingAndTakeEmptiesIt) {
 TEST(TraceRing, TheLinkItselfFeedsTheRingAsItsHook) {
   tpp_link_trace slots[16];
   tpp_link_trace_ring ring;
-  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 16, TPP_LINK_TRACE_RING_DROP_NEWEST), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 16, TPP_LINK_TRACE_RING_DROP_NEWEST),
+            TPP_LINK_OK);
   EXPECT_EQ(tpp_link_trace_ring_init(nullptr, slots, 16, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_trace_ring_init(&ring, nullptr, 16, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_trace_ring_init(&ring, slots, 0, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_trace_ring_init(&ring, slots, 16, 2), TPP_LINK_E_INVALID_ARGUMENT);
-  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 16, TPP_LINK_TRACE_RING_DROP_NEWEST), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_trace_ring_init(&ring, slots, 16, TPP_LINK_TRACE_RING_DROP_NEWEST),
+            TPP_LINK_OK);
   const tpp_link_trace e = {};
   tpp_link_trace_ring_put(nullptr, &e);  // a null ring or event is ignored
   tpp_link_trace_ring_put(&ring, nullptr);

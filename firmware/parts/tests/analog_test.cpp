@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/tests/analog_test.cpp analog_test.cpp: the AnalogSensor and tpp_hw_adc_read_mv over the simulated chip, and the button hooks of an application (pressed and released) on the runner. @ingroup fw_parts */
+/** @file firmware/parts/tests/analog_test.cpp analog_test.cpp: the AnalogSensor and
+ * tpp_hw_adc_read_mv over the simulated chip, and the button hooks of an application
+ * (pressed and released) on the runner. @ingroup fw_parts */
 #include "more_app.hpp"
 #include "rig.hpp"
 #include "tpp/hw_sim_analog.hpp"
@@ -14,7 +16,8 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr Wire kSensor{"pot", 5, Role::Sensor, Active::High, 0, false};
-constexpr Wire kNoAdc{"pot", 30, Role::Sensor, Active::High, 0, false};  // pin 30 has no ADC on the simulated chip
+constexpr Wire kNoAdc{"pot", 30,   Role::Sensor, Active::High,
+                      0,     false};  // pin 30 has no ADC on the simulated chip
 
 TEST(AnalogSensor, ReadsWhatTheWorldPutsOnThePinInMillivolts) {
   sim::reset();
@@ -50,7 +53,8 @@ TEST(AnalogSensor, AFailedReadMakesItNotValidButKeepsTheLastGoodValue) {
   AnalogSensor pot(kSensor);
   sim::set_adc_mv(5, 900);
   ASSERT_EQ(pot.start(), 0);
-  sim::reset();  // the chip starts again: the world is gone; the pin is still fine, so read works and gives 0
+  sim::reset();  // the chip starts again: the world is gone; the pin is still fine, so
+                 // read works and gives 0
   std::uint32_t mv = 1;
   EXPECT_EQ(pot.read(mv), 0);
   EXPECT_EQ(mv, 0u);
@@ -79,7 +83,9 @@ TEST(Button, ThePressedAndReleasedMethodsOfTheApplicationAreCalledAfterTheDeboun
   r.RunFor(60);
   EXPECT_EQ(r.app.pressed, 1);
   EXPECT_EQ(r.app.released, 1);
-  sim::set_input(tpp_fw_test::kPressPin, 0);  // a glitch shorter than the debounce that ends where it began: nothing
+  sim::set_input(
+      tpp_fw_test::kPressPin,
+      0);  // a glitch shorter than the debounce that ends where it began: nothing
   sim::set_input(tpp_fw_test::kPressPin, 1);
   r.RunFor(60);
   EXPECT_EQ(r.app.pressed, 1);
@@ -92,7 +98,8 @@ TEST(Button, TheSensorOfTheApplicationIsStartedByTheRunnerAndRead) {
   ASSERT_TRUE(r.Start(false));
   EXPECT_TRUE(r.app.parts.sensor.valid());
   EXPECT_EQ(r.app.parts.sensor.last_mv(), 2100u);
-  EXPECT_EQ(sim::mode(tpp_fw_test::kSensorPin), sim::kUnset);  // the runner did not make the ADC pin a digital pin
+  EXPECT_EQ(sim::mode(tpp_fw_test::kSensorPin),
+            sim::kUnset);  // the runner did not make the ADC pin a digital pin
 }
 
 }  // namespace

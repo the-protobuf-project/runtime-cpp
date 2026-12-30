@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/api/security_test.cc Link security in the C++ layer (Config::security, Limits::secure, docs/security.md): two protected links over the in-memory pair and the host test provider. A link that is asked
- * to protect its session never runs unprotected: it is not initialised when the request is incomplete, it never opens against a wrong key or an unprotected peer, and it never sends
- * a packet plain when it cannot seal it. These are tests of the code; they do not show that the design is secure. @ingroup link_tests */
+/** @file link/tests/cpp/api/security_test.cc Link security in the C++ layer
+ * (Config::security, Limits::secure, docs/security.md): two protected links over the
+ * in-memory pair and the host test provider. A link that is asked to protect its session
+ * never runs unprotected: it is not initialised when the request is incomplete, it never
+ * opens against a wrong key or an unprotected peer, and it never sends a packet plain
+ * when it cannot seal it. These are tests of the code; they do not show that the design
+ * is secure. @ingroup link_tests */
 #include <algorithm>
 #include <cstring>
 
@@ -37,7 +41,8 @@ TEST(Security, TwoProtectedLinksOpenAndNothingAppliesTravelsPlain) {
   for (const auto& u : wire) {
     EXPECT_TRUE(std::search(u.begin(), u.end(), pat.begin(), pat.end()) == u.end());
   }
-  tpp_link_security_counters c{.struct_size = sizeof c, .abi_version = TPP_LINK_SECURITY_ABI_VERSION};
+  tpp_link_security_counters c{.struct_size = sizeof c,
+                               .abi_version = TPP_LINK_SECURITY_ABI_VERSION};
   ASSERT_EQ(tpp_link_get_security_counters(p.a.handle(), &c), TPP_LINK_OK);
   EXPECT_EQ(c.plain + c.no_keys + c.replay + c.auth, 0u);
 }
@@ -70,21 +75,27 @@ TEST(Security, AProtectedLinkNeverOpensAgainstAnUnprotectedPeer) {
 
 TEST(Security, TheRefusalsAreCppValues) {
   Keys ka = MakeKeys(1), kb = ka;
-  kb.has = false;  // B has the larger nonce here: it is the initiator, and it has no key for its own key_id
+  kb.has = false;  // B has the larger nonce here: it is the initiator, and it has no key
+                   // for its own key_id
   Pair<kSec> p(Secured(ka), Secured(kb), 244);
   Seen ea, eb;
   Watch(p, ea, eb);
   p.Run(100);
   ASSERT_EQ(eb.count(Ev::SecurityRefused), 1);
-  const auto at = std::find_if(eb.ev.begin(), eb.ev.end(), [](const Event& e) { return e.code == Ev::SecurityRefused; });
+  const auto at = std::find_if(eb.ev.begin(), eb.ev.end(), [](const Event& e) {
+    return e.code == Ev::SecurityRefused;
+  });
   EXPECT_TRUE(at->refusal() == Refusal::UnknownId);
   Keys kc = MakeKeys(1), kd = kc;
-  Pair<kSec> low(Secured(kc), Secured(kd), 40);  // a unit of 40 bytes is below the floor of 41
+  Pair<kSec> low(Secured(kc), Secured(kd),
+                 40);  // a unit of 40 bytes is below the floor of 41
   Seen ec, ed;
   Watch(low, ec, ed);
   low.Run(100);
-  EXPECT_EQ(ec.count(Ev::SecurityRefused, static_cast<std::int32_t>(Refusal::TooLarge)), 1);
-  EXPECT_EQ(ed.count(Ev::SecurityRefused, static_cast<std::int32_t>(Refusal::TooLarge)), 1);
+  EXPECT_EQ(ec.count(Ev::SecurityRefused, static_cast<std::int32_t>(Refusal::TooLarge)),
+            1);
+  EXPECT_EQ(ed.count(Ev::SecurityRefused, static_cast<std::int32_t>(Refusal::TooLarge)),
+            1);
   EXPECT_FALSE(low.a.state() == State::Open);
 }
 
@@ -139,7 +150,8 @@ TEST(Security, AFailedSealLosesTheSessionWithCauseSecurityAndSendsNothingPlain) 
   p.Run(30);
   g_seal_fails = false;
   ASSERT_EQ(ea.count(Ev::Lost), 1);
-  const auto at = std::find_if(ea.ev.begin(), ea.ev.end(), [](const Event& e) { return e.code == Ev::Lost; });
+  const auto at = std::find_if(ea.ev.begin(), ea.ev.end(),
+                               [](const Event& e) { return e.code == Ev::Lost; });
   EXPECT_TRUE(at->lost() == Lost::Security);
   EXPECT_FALSE(p.a.state() == State::Open);
   EXPECT_EQ(Leaks(wire), 0);

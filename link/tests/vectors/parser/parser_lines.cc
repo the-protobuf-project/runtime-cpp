@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/parser_lines.cc parser_lines.cc: the lines inside a block (ref, link, ignore, steps), the tokens of a line and reading a file. @ingroup link_tests */
+/** @file link/tests/vectors/parser/parser_lines.cc parser_lines.cc: the lines inside a
+ * block (ref, link, ignore, steps), the tokens of a line and reading a file.
+ * @ingroup link_tests */
 #include <cstdio>
 
 #include "link/tests/vectors/harness/links.h"
@@ -10,8 +12,10 @@
 
 namespace linkvec {
 
-/// A line inside a case: ref, link, ignore, run or a step; false after recording an error.
-bool Parser::CaseLine(int line, const std::vector<std::string>& tok, const std::string& text) {
+/// A line inside a case: ref, link, ignore, run or a step; false after recording an
+/// error.
+bool Parser::CaseLine(int line, const std::vector<std::string>& tok,
+                      const std::string& text) {
   const bool early = case_.steps.empty();
   if (tok[0] == "ref") {
     case_.ref += (case_.ref.empty() ? "" : " ") + text.substr(3 < text.size() ? 4 : 3);
@@ -33,8 +37,11 @@ bool Parser::CaseLine(int line, const std::vector<std::string>& tok, const std::
     link_seen_ = true;
     for (std::size_t i = 1; i < tok.size(); ++i) {
       const std::size_t eq = tok[i].find('=');
-      if (eq == std::string::npos || !ApplyLinkKey(tok[i].substr(0, eq), tok[i].substr(eq + 1), &case_.link, &why)) {
-        return Fail(line, eq == std::string::npos ? "link: expected key=value, got '" + tok[i] + "'" : why);
+      if (eq == std::string::npos ||
+          !ApplyLinkKey(tok[i].substr(0, eq), tok[i].substr(eq + 1), &case_.link, &why)) {
+        return Fail(line, eq == std::string::npos
+                              ? "link: expected key=value, got '" + tok[i] + "'"
+                              : why);
       }
     }
     return true;
@@ -48,7 +55,8 @@ bool Parser::CaseLine(int line, const std::vector<std::string>& tok, const std::
   return true;
 }
 
-/// One line of text: strips the comment, splits it into tokens and hands it to the block it belongs to.
+/// One line of text: strips the comment, splits it into tokens and hands it to the block
+/// it belongs to.
 bool Parser::Line(int line, const std::string& raw) {
   std::string text = raw.substr(0, raw.find('#'));
   std::vector<std::string> tok;
@@ -67,18 +75,21 @@ bool Parser::Line(int line, const std::string& raw) {
     return true;
   }
   text = text.substr(text.find(tok[0]));
-  while (!text.empty() && (text.back() == ' ' || text.back() == '\t' || text.back() == '\r')) {
+  while (!text.empty() &&
+         (text.back() == ' ' || text.back() == '\t' || text.back() == '\r')) {
     text.pop_back();
   }
   if (!header_) {
     header_ = true;
-    return (tok.size() == 2 && tok[0] == "linkvec" && tok[1] == "1") || Fail(line, "the first line must be 'linkvec 1'");
+    return (tok.size() == 2 && tok[0] == "linkvec" && tok[1] == "1") ||
+           Fail(line, "the first line must be 'linkvec 1'");
   }
   if (!in_case_ && !in_macro_) {
     return Open(line, tok);
   }
   if (tok[0] == "end" && tok.size() == 1) {
-    return Close(line);  // "end call=N -> RESULT" is a step of a case (streaming calls), not the end of the block
+    return Close(line);  // "end call=N -> RESULT" is a step of a case (streaming calls),
+                         // not the end of the block
   }
   if (tok[0] == "end" && !in_case_) {
     return Fail(line, "a macro holds only steps of a case; 'end' takes no argument");
@@ -101,7 +112,8 @@ bool Parser::Line(int line, const std::string& raw) {
   return true;
 }
 
-/// Reads the file at path and parses it; a file that cannot be read is an error with line 0.
+/// Reads the file at path and parses it; a file that cannot be read is an error with line
+/// 0.
 bool ParseFile(const std::string& path, File* out, ParseError* error) {
   std::FILE* f = std::fopen(path.c_str(), "rb");
   if (f == nullptr) {

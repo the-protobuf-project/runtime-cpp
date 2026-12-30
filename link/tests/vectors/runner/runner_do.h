@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/runner/runner_do.h runner_do.h: the constants and helpers that the doing steps of runner_do.cc and runner_send.cc share. @ingroup link_tests */
+/** @file link/tests/vectors/runner/runner_do.h runner_do.h: the constants and helpers
+ * that the doing steps of runner_do.cc and runner_send.cc share. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_RUNNER_DO_H_
 #define TPP_TESTS_VEC_RUNNER_DO_H_
 
@@ -29,7 +30,8 @@ inline const std::uint8_t* Ptr(const Bytes& b) {
 inline std::int32_t Want(const Step& s) {
   std::int32_t v = 0;
   const bool handler = s.op == Op::kOnMessage || s.op == Op::kOnRequest;
-  return (handler ? LookupHandlerResult(s.result, &v) : LookupResult(s.result, &v)) ? v : 0;
+  return (handler ? LookupHandlerResult(s.result, &v) : LookupResult(s.result, &v)) ? v
+                                                                                    : 0;
 }
 
 /// Link result callback: hands it to the Runner.

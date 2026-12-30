@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/calls/two_links.h Two real links of the C core, joined by a wire in memory that records every packet, for the tests of both sides at once (twoway_test.cc).
- * Each side has an on_request that replies at once with the same bytes, an on_result that logs, and a clock the test moves. The handshake is real. @ingroup link_tests */
+/** @file link/tests/calls/two_links.h Two real links of the C core, joined by a wire in
+ * memory that records every packet, for the tests of both sides at once (twoway_test.cc).
+ * Each side has an on_request that replies at once with the same bytes, an on_result that
+ * logs, and a clock the test moves. The handshake is real. @ingroup link_tests */
 #ifndef TPP_TESTS_CALLS_TWO_LINKS_H_
 #define TPP_TESTS_CALLS_TWO_LINKS_H_
 
@@ -16,15 +18,18 @@ namespace tpp_test {
 /// One side: a link, its configuration and what its application saw.
 class Side {
  public:
-  /// Builds the link with tx_slots transmit slots and max_calls call entries (0 = default); name is its letter in the trace. Check ok().
+  /// Builds the link with tx_slots transmit slots and max_calls call entries (0 =
+  /// default); name is its letter in the trace. Check ok().
   Side(char name, std::uint32_t tx_slots, std::uint32_t max_calls) : name_(name) {
-    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
+    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U,
+                                              0x14BBBE7FU};
     static const std::uint8_t kCodec[1] = {TPP_LINK_CODEC_PROTOBUF};
     cfg_.struct_size = sizeof(cfg_);
     cfg_.abi_version = TPP_LINK_ABI_VERSION;
     cfg_.codecs = kCodec;
     cfg_.codecs_len = 1;
-    cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+    cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                           TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
     cfg_.max_packet = 244;
     cfg_.mtu = 20;
     cfg_.tx_slots = tx_slots;
@@ -54,8 +59,10 @@ class Side {
   bool ok() const {
     return rc_ == TPP_LINK_OK;
   }
-  /// Calls method id on channel (deadline_ms, payload of one byte); the result goes to results. Returns the code of tpp_link_call; *call_id is the call.
-  std::int32_t Call(std::uint32_t channel, std::uint32_t id, std::uint32_t deadline_ms, std::uint64_t at, std::uint32_t* call_id) {
+  /// Calls method id on channel (deadline_ms, payload of one byte); the result goes to
+  /// results. Returns the code of tpp_link_call; *call_id is the call.
+  std::int32_t Call(std::uint32_t channel, std::uint32_t id, std::uint32_t deadline_ms,
+                    std::uint64_t at, std::uint32_t* call_id) {
     static const std::uint8_t kPayload[1] = {0x08};
     tpp_link_call_args a = {};
     a.struct_size = sizeof(a);
@@ -75,8 +82,10 @@ class Side {
   }
   /// The status of every call this side issued that ended, in the order they ended.
   std::vector<std::uint32_t> results;
-  /// What the handler does with a request: replies inside on_request and returns OK whatever the reply returned (kGiveUp), replies inside and returns
-  /// BUSY when the reply was refused so that the caller sends again (kBusy, what Reply::ok's documentation advises), or keeps the call in held (kDefer).
+  /// What the handler does with a request: replies inside on_request and returns OK
+  /// whatever the reply returned (kGiveUp), replies inside and returns BUSY when the
+  /// reply was refused so that the caller sends again (kBusy, what Reply::ok's
+  /// documentation advises), or keeps the call in held (kDefer).
   enum class Mode : std::uint8_t {
     kGiveUp,
     kBusy,
@@ -84,7 +93,8 @@ class Side {
   };
   /// The handler's mode (default kGiveUp).
   Mode mode = Mode::kGiveUp;
-  /// Replies to the call id with one byte at time at; the code of tpp_link_reply (what a deferred reply does).
+  /// Replies to the call id with one byte at time at; the code of tpp_link_reply (what a
+  /// deferred reply does).
   std::int32_t Reply(std::uint32_t call_id, std::uint64_t at) {
     static const std::uint8_t kAnswer[1] = {0x10};
     return tpp_link_reply(link_, call_id, 0, kAnswer, 1, at);
@@ -125,11 +135,13 @@ class Side {
   std::int32_t rc_ = 0;             ///< The result of tpp_link_init.
 };
 
-/// The two sides, joined by a wire that moves each unit at once and records it as "A> hex" or "B> hex".
+/// The two sides, joined by a wire that moves each unit at once and records it as "A>
+/// hex" or "B> hex".
 class TwoLinks {
  public:
   /// Two sides with the given transmit slots and call entries each.
-  explicit TwoLinks(std::uint32_t tx_slots = 0, std::uint32_t max_calls = 0) : a('A', tx_slots, max_calls), b('B', tx_slots, max_calls) {}
+  explicit TwoLinks(std::uint32_t tx_slots = 0, std::uint32_t max_calls = 0)
+      : a('A', tx_slots, max_calls), b('B', tx_slots, max_calls) {}
   /// Moves units between the sides until none is sent, at the current time.
   void Settle() {
     for (int quiet = 0, i = 0; quiet < 2 && i < 2000; ++i) {
@@ -138,7 +150,8 @@ class TwoLinks {
       quiet = (from_a || from_b) ? 0 : quiet + 1;
     }
   }
-  /// Moves the clock ms milliseconds, one at a time, running the timers and settling at each.
+  /// Moves the clock ms milliseconds, one at a time, running the timers and settling at
+  /// each.
   void Run(std::uint32_t ms) {
     for (std::uint32_t i = 0; i < ms; ++i) {
       ++now;
@@ -148,13 +161,15 @@ class TwoLinks {
       Settle();
     }
   }
-  /// The handshake: both sides up with different nonces; true when both are OPEN. The trace is empty afterwards.
+  /// The handshake: both sides up with different nonces; true when both are OPEN. The
+  /// trace is empty afterwards.
   bool Open() {
     (void)tpp_link_transport_up(a.l(), 0x11223344U, now);
     (void)tpp_link_transport_up(b.l(), 0xD4C3B2A1U, now);
     Run(50);
     trace.clear();
-    return tpp_link_get_state(a.l()) == TPP_LINK_STATE_OPEN && tpp_link_get_state(b.l()) == TPP_LINK_STATE_OPEN;
+    return tpp_link_get_state(a.l()) == TPP_LINK_STATE_OPEN &&
+           tpp_link_get_state(b.l()) == TPP_LINK_STATE_OPEN;
   }
   /// The side that sends first in a step is a; the other is b.
   Side a, b;
@@ -170,7 +185,8 @@ class TwoLinks {
     for (;;) {
       std::uint8_t out[600];
       std::uint32_t n = 0;
-      if (tpp_link_poll_send(src.l(), out, sizeof out, &n, now) != TPP_LINK_OK || n == 0) {
+      if (tpp_link_poll_send(src.l(), out, sizeof out, &n, now) != TPP_LINK_OK ||
+          n == 0) {
         return any;
       }
       std::string s(1, src.name());

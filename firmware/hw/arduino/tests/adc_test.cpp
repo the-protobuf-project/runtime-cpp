@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/arduino/tests/adc_test.cpp tpp_hw_adc_* of hw/arduino over the fake core: a reading, a failure told from a real 0, and the same judgement at every resolution of the sketch. @ingroup fw_hw */
+/** @file firmware/hw/arduino/tests/adc_test.cpp tpp_hw_adc_* of hw/arduino over the fake
+ * core: a reading, a failure told from a real 0, and the same judgement at every
+ * resolution of the sketch. @ingroup fw_hw */
 #include <cstdint>
 #include <vector>
 

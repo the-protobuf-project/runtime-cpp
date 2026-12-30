@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/os/freertos/qemu/FreeRTOSConfig.h
- * The kernel configuration of the QEMU test of the FreeRTOS OS port: the upstream kernel with the ARM_CM3 port on the machine mps2-an385
- * (Cortex-M3, 25 MHz). Static allocation only, so there is no heap, and no timer task. TPP_TEST_INITIAL_TICK (set by run.sh) is the tick
- * count at boot, close below a wrap of the 32-bit counter, so that the test sees the tick count wrap. TPP_TEST_TICKLESS (set by run.sh, 0 or 1)
- * is configUSE_TICKLESS_IDLE: the second configuration, in which the idle task stops the tick and sleeps (api.md section 7.1, test_tickless.c).
+ * The kernel configuration of the QEMU test of the FreeRTOS OS port: the upstream kernel
+ * with the ARM_CM3 port on the machine mps2-an385 (Cortex-M3, 25 MHz). Static allocation
+ * only, so there is no heap, and no timer task. TPP_TEST_INITIAL_TICK (set by run.sh) is
+ * the tick count at boot, close below a wrap of the 32-bit counter, so that the test sees
+ * the tick count wrap. TPP_TEST_TICKLESS (set by run.sh, 0 or 1) is
+ * configUSE_TICKLESS_IDLE: the second configuration, in which the idle task stops the
+ * tick and sleeps (api.md section 7.1, test_tickless.c).
  * @ingroup link_os */
 #ifndef TPP_FREERTOS_QEMU_FREERTOSCONFIG_H_
 #define TPP_FREERTOS_QEMU_FREERTOSCONFIG_H_
@@ -15,7 +18,8 @@
 extern "C" {
 #endif
 
-/** Called by configASSERT: prints the place and ends the run as a failure. @param file the source file of the assert @param line its line */
+/** Called by configASSERT: prints the place and ends the run as a failure. @param file
+ * the source file of the assert @param line its line */
 void tpp_test_assert_failed(const char *file, int line);
 
 #ifdef __cplusplus
@@ -38,20 +42,25 @@ void tpp_test_assert_failed(const char *file, int line);
 #define configUSE_PREEMPTION 1
 /** The port's count-leading-zeros task selection. */
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION 1
-/** 1 for the tickless configuration; 0 (the first configuration): the tick runs all the time. */
+/** 1 for the tickless configuration; 0 (the first configuration): the tick runs all the
+ * time. */
 #ifndef TPP_TEST_TICKLESS
 #define TPP_TEST_TICKLESS 0
 #endif
 /** Tickless idle, or not, as TPP_TEST_TICKLESS says. */
 #define configUSE_TICKLESS_IDLE TPP_TEST_TICKLESS
-/** Counts the clock interrupts that the kernel handled (test_tickless.c): a suppressed sleep takes none for the ticks it covers. */
+/** Counts the clock interrupts that the kernel handled (test_tickless.c): a suppressed
+ * sleep takes none for the ticks it covers. */
 extern volatile uint32_t tpp_test_tick_interrupts;
-/** Counts the sleeps that the idle task started with the tick stopped (the port calls this before it waits for an interrupt). */
+/** Counts the sleeps that the idle task started with the tick stopped (the port calls
+ * this before it waits for an interrupt). */
 extern volatile uint32_t tpp_test_suppressed_sleeps;
 /** One more clock interrupt handled. */
-#define traceTASK_INCREMENT_TICK(xTickCount) (tpp_test_tick_interrupts = tpp_test_tick_interrupts + 1u)
+#define traceTASK_INCREMENT_TICK(xTickCount) \
+    (tpp_test_tick_interrupts = tpp_test_tick_interrupts + 1u)
 /** One more sleep with the tick stopped. */
-#define configPRE_SLEEP_PROCESSING(xExpectedIdleTime) (tpp_test_suppressed_sleeps = tpp_test_suppressed_sleeps + 1u)
+#define configPRE_SLEEP_PROCESSING(xExpectedIdleTime) \
+    (tpp_test_suppressed_sleeps = tpp_test_suppressed_sleeps + 1u)
 /** Priorities 0 (idle) to 4. */
 #define configMAX_PRIORITIES 5
 /** Words of the idle task's stack. */
@@ -90,7 +99,8 @@ extern volatile uint32_t tpp_test_suppressed_sleeps;
 #define configPRIO_BITS 3
 /** The lowest urgency: the kernel's own interrupts. */
 #define configKERNEL_INTERRUPT_PRIORITY (7u << (8u - configPRIO_BITS))
-/** The most urgent interrupt that may call a FromISR function; the test interrupt is less urgent than this. */
+/** The most urgent interrupt that may call a FromISR function; the test interrupt is less
+ * urgent than this. */
 #define configMAX_SYSCALL_INTERRUPT_PRIORITY (4u << (8u - configPRIO_BITS))
 /** A failed assertion ends the run. */
 #define configASSERT(x) ((x) ? (void)0 : tpp_test_assert_failed(__FILE__, __LINE__))

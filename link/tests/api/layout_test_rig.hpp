@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/api/layout_test_rig.hpp The rig of layout_test.cc: its constants, types and helpers, apart from its tests. @ingroup link_tests */
+/** @file link/tests/api/layout_test_rig.hpp The rig of layout_test.cc: its constants,
+ * types and helpers, apart from its tests. @ingroup link_tests */
 #ifndef LINK_TESTS_API_LAYOUT_TEST_RIG_HPP_
 #define LINK_TESTS_API_LAYOUT_TEST_RIG_HPP_
 
@@ -16,7 +17,8 @@
 using tpp_test::Config;  ///< Short for tpp_test::Config.
 using tpp_test::Link;    ///< Short for tpp_test::Link.
 
-/// Writes a distinct byte over every element and buffer through the accessors, then reads them all back.
+/// Writes a distinct byte over every element and buffer through the accessors, then reads
+/// them all back.
 inline void FillAndCheck(const tpp_link_config& cfg) {
   Link link(cfg);
   ASSERT_TRUE(link.ok());
@@ -27,7 +29,8 @@ inline void FillAndCheck(const tpp_link_config& cfg) {
   std::memset(base + sizeof(struct tpp_link), 0, size - sizeof(struct tpp_link));
   std::uint8_t tag = 1;
   const auto stamp = [&](void* p, std::size_t n) {
-    ASSERT_TRUE(static_cast<std::uint8_t*>(p) >= base && static_cast<std::uint8_t*>(p) + n <= base + size);
+    ASSERT_TRUE(static_cast<std::uint8_t*>(p) >= base &&
+                static_cast<std::uint8_t*>(p) + n <= base + size);
     std::memset(p, tag++, n);
   };
   for (std::uint32_t i = 0; i < kept.channels; ++i) {
@@ -96,10 +99,14 @@ inline void FillAndCheck(const tpp_link_config& cfg) {
   EXPECT_EQ(tpp_link_cfg_block_size(&kept), size);
   EXPECT_EQ(base[size - 1U], static_cast<std::uint8_t>(tag - 1));
   for (std::uint32_t i = 0; i < kept.channels; ++i) {
-    ASSERT_EQ(reinterpret_cast<std::uintptr_t>(tpp_link_chan(l, i)) % alignof(tpp_link_channel), 0U);
+    ASSERT_EQ(
+        reinterpret_cast<std::uintptr_t>(tpp_link_chan(l, i)) % alignof(tpp_link_channel),
+        0U);
   }
   for (std::uint32_t i = 0; i < kept.max_calls; ++i) {
-    ASSERT_EQ(reinterpret_cast<std::uintptr_t>(tpp_link_out(l, i)) % alignof(tpp_link_call_out), 0U);
+    ASSERT_EQ(
+        reinterpret_cast<std::uintptr_t>(tpp_link_out(l, i)) % alignof(tpp_link_call_out),
+        0U);
   }
 }
 

@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/device/src/device_commands.cpp device_commands.cpp: ExecuteCommand: the radio rule, the commands that only read, the batch, and the answer to a command nobody knows. @ingroup fw_device */
+/** @file firmware/device/src/device_commands.cpp device_commands.cpp: ExecuteCommand: the
+ * radio rule, the commands that only read, the batch, and the answer to a command nobody
+ * knows. @ingroup fw_device */
 #include "device_rules.hpp"
 #include "device_steps.hpp"
 
 namespace tpp::fw {
 namespace d = device;
 namespace {
-/// True when the request, or a step of its batch, changes something. @param in the request @return true when it writes
+/// True when the request, or a step of its batch, changes something. @param in the
+/// request @return true when it writes
 bool Changes(const DeviceService::Request& in) {
   if (in.which_command != tpp_firmware_v1_ExecuteCommandRequest_batch_tag) {
     return d::Writes(in.which_command);
@@ -19,7 +22,8 @@ bool Changes(const DeviceService::Request& in) {
   }
   return false;
 }
-/// supported: one flag for each command, from the rows. @param c the flags @param able what the board and the program can do
+/// supported: one flag for each command, from the rows. @param c the flags @param able
+/// what the board and the program can do
 void Flags(tpp_firmware_v1_SupportedCommands& c, const DeviceService::Able& able) {
   c.describe = d::Served(tpp_firmware_v1_SupportedCommands_describe_tag);
   c.supported = d::Served(tpp_firmware_v1_SupportedCommands_supported_tag);
@@ -46,29 +50,40 @@ void Flags(tpp_firmware_v1_SupportedCommands& c, const DeviceService::Able& able
   c.settings_reset = c.settings_reset && able.settings;
 }
 
-/// True for a command that only tells what the device is and how it is doing. @param tag the number of the command @return true for describe, supported, health and log_read
+/// True for a command that only tells what the device is and how it is doing. @param tag
+/// the number of the command @return true for describe, supported, health and log_read
 bool Tells(std::uint32_t tag) {
-  return tag == tpp_firmware_v1_ExecuteCommandRequest_describe_tag || tag == tpp_firmware_v1_ExecuteCommandRequest_supported_tag ||
-         tag == tpp_firmware_v1_ExecuteCommandRequest_health_tag || tag == tpp_firmware_v1_ExecuteCommandRequest_log_read_tag;
+  return tag == tpp_firmware_v1_ExecuteCommandRequest_describe_tag ||
+         tag == tpp_firmware_v1_ExecuteCommandRequest_supported_tag ||
+         tag == tpp_firmware_v1_ExecuteCommandRequest_health_tag ||
+         tag == tpp_firmware_v1_ExecuteCommandRequest_log_read_tag;
 }
 }  // namespace
 
-link::Status DeviceService::execute(const Request& in, const link::Reply<Response>& reply) {
+link::Status DeviceService::execute(const Request& in,
+                                    const link::Reply<Response>& reply) {
   const bool unowned = runner_->life() == Life::Unclaimed || runner_->needs_owner();
-  const bool telling = claim_ != nullptr && claim_->locked() && Tells(in.which_command);  // its owner may ask why it does not run
-  if (unowned && !telling && in.which_command != tpp_firmware_v1_ExecuteCommandRequest_claim_tag) {
-    return reply.fail(link::Rpc::FailedPrecondition).ok() ? link::Status::Ok : link::Status::Busy;
+  const bool telling = claim_ != nullptr && claim_->locked() &&
+                       Tells(in.which_command);  // its owner may ask why it does not run
+  if (unowned && !telling &&
+      in.which_command != tpp_firmware_v1_ExecuteCommandRequest_claim_tag) {
+    return reply.fail(link::Rpc::FailedPrecondition).ok() ? link::Status::Ok
+                                                          : link::Status::Busy;
   }
   if (reach_ == Reach::Radio && !info_.open_radio && Changes(in)) {
     ++refusals_;
-    log.add(LogLevel::Warn, "refused over the radio", static_cast<std::int32_t>(in.which_command));
-    return reply.fail(static_cast<link::Rpc>(code::kPermissionDenied)).ok() ? link::Status::Ok : link::Status::Busy;  // Link has no name for 7 yet
+    log.add(LogLevel::Warn, "refused over the radio",
+            static_cast<std::int32_t>(in.which_command));
+    return reply.fail(static_cast<link::Rpc>(code::kPermissionDenied)).ok()
+               ? link::Status::Ok
+               : link::Status::Busy;  // Link has no name for 7 yet
   }
   asked_at_ = UINT64_MAX;
   Response out = tpp_firmware_v1_ExecuteCommandResponse_init_zero;
   answer(in, out);
   if (!reply.ok(out).ok()) {
-    return link::Status::Busy;  // Link has no place for the answer: the host asks again, and every command may run twice
+    return link::Status::Busy;  // Link has no place for the answer: the host asks again,
+                                // and every command may run twice
   }
   if (asked_at_ != UINT64_MAX) {
     restart_at_ = asked_at_;  // only when the host will hear of it
@@ -115,7 +130,8 @@ Ending DeviceService::take_claim() {
   return {static_cast<std::uint8_t>(a.status), a.text};
 }
 
-Ending DeviceService::batch(const tpp_firmware_v1_BatchCommand& in, tpp_firmware_v1_BatchReply& out) {
+Ending DeviceService::batch(const tpp_firmware_v1_BatchCommand& in,
+                            tpp_firmware_v1_BatchReply& out) {
   if (in.steps_count == 0) {
     return {code::kInvalidArgument, "a batch has 1 to 4 steps"};
   }
@@ -159,14 +175,16 @@ void DeviceService::health(tpp_firmware_v1_HealthReply& out) const {
   out.store_failures = d::Count(store_failures());
   const std::uint32_t bad = faulty();
   constexpr std::size_t kNames = sizeof out.faulty_parts / sizeof out.faulty_parts[0];
-  for (std::size_t i = 0; i < info_.parts.size() && i < 32u && out.faulty_parts_count < kNames; ++i) {
+  for (std::size_t i = 0;
+       i < info_.parts.size() && i < 32u && out.faulty_parts_count < kNames; ++i) {
     if ((bad >> i & 1u) != 0) {
       d::Say(out.faulty_parts[out.faulty_parts_count++], info_.parts[i].name);
     }
   }
 }
 
-Ending DeviceService::lines(const tpp_firmware_v1_LogReadCommand& in, tpp_firmware_v1_LogReadReply& out) const {
+Ending DeviceService::lines(const tpp_firmware_v1_LogReadCommand& in,
+                            tpp_firmware_v1_LogReadReply& out) const {
   if (in.last_sequence < 0) {
     return {code::kOutOfRange, "last_sequence is negative"};
   }
@@ -175,7 +193,8 @@ Ending DeviceService::lines(const tpp_firmware_v1_LogReadCommand& in, tpp_firmwa
   }
   std::uint32_t last = static_cast<std::uint32_t>(in.last_sequence);
   const LogEntry* e = log.after(last);
-  for (; e != nullptr && static_cast<std::int32_t>(out.lines_count) < in.max_lines; e = log.after(last)) {
+  for (; e != nullptr && static_cast<std::int32_t>(out.lines_count) < in.max_lines;
+       e = log.after(last)) {
     tpp_firmware_v1_LogLine& line = out.lines[out.lines_count++];
     line.sequence = d::Count(e->sequence);
     line.level = static_cast<tpp_firmware_v1_LogLevel>(e->level);

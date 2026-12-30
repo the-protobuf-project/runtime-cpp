@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/sim/src/analog.cpp analog.cpp: tpp/hw_analog.h on the simulated chip: the voltage of each pin is what the test says, and a PWM pin remembers its frequency and duty. Every PWM action is in
- * the log of the chip (Kind::Pwm, in the order of the actions); a PWM pin that was a digital output also shows 1 for a steady high and 0 for any other duty. @ingroup fw_hw */
+/** @file firmware/hw/sim/src/analog.cpp analog.cpp: tpp/hw_analog.h on the simulated
+ * chip: the voltage of each pin is what the test says, and a PWM pin remembers its
+ * frequency and duty. Every PWM action is in the log of the chip (Kind::Pwm, in the order
+ * of the actions); a PWM pin that was a digital output also shows 1 for a steady high and
+ * 0 for any other duty. @ingroup fw_hw */
 #include "state.hpp"
 #include "tpp/hw_sim_analog.hpp"
 
@@ -19,7 +22,8 @@ struct Analog {
 };
 Analog g_analog{};  ///< The analog side of the one chip.
 
-/// Puts the action in the log of the chip. @param pin the pin @param permille the duty in parts per thousand @param hz the frequency
+/// Puts the action in the log of the chip. @param pin the pin @param permille the duty in
+/// parts per thousand @param hz the frequency
 void note(std::uint32_t pin, std::uint32_t permille, std::int32_t hz) {
   State& s = g_state;
   if (s.count < kLogSize) {
@@ -28,7 +32,8 @@ void note(std::uint32_t pin, std::uint32_t permille, std::int32_t hz) {
   ++s.count;
 }
 
-/// A digital output on a PWM pin shows high only for a steady high. @param pin the pin @param permille the duty in parts per thousand
+/// A digital output on a PWM pin shows high only for a steady high. @param pin the pin
+/// @param permille the duty in parts per thousand
 void mirror(std::uint32_t pin, std::uint32_t permille) {
   if (g_state.is_set[pin] && g_state.mode[pin] == TPP_HW_PIN_OUTPUT) {
     g_state.drive[pin] = permille == TPP_HW_PWM_FULL ? 1 : 0;
@@ -90,8 +95,10 @@ extern "C" int32_t tpp_hw_adc_read_mv(uint32_t pin, uint32_t* mv) {
   return TPP_LINK_OK;
 }
 
-extern "C" int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz, uint32_t start_permille) {
-  if (pin >= kPins || freq_hz < TPP_HW_PWM_MIN_HZ || freq_hz > TPP_HW_PWM_MAX_HZ || start_permille > TPP_HW_PWM_FULL) {
+extern "C" int32_t tpp_hw_pwm_setup(uint32_t pin, uint32_t freq_hz,
+                                    uint32_t start_permille) {
+  if (pin >= kPins || freq_hz < TPP_HW_PWM_MIN_HZ || freq_hz > TPP_HW_PWM_MAX_HZ ||
+      start_permille > TPP_HW_PWM_FULL) {
     return refuse(TPP_LINK_E_INVALID_ARGUMENT);
   }
   if (!g_analog.pwm[pin]) {

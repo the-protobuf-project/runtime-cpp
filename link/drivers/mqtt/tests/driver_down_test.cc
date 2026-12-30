@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/tests/driver_down_test.cc The MQTT driver over a scripted client port: a connection that ends, a takeover, the attempts, the options that are refused. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/tests/driver_down_test.cc The MQTT driver over a scripted
+ * client port: a connection that ends, a takeover, the attempts, the options that are
+ * refused. @ingroup link_mqtt */
 #include <gtest/gtest.h>
 
 #include "link/drivers/mqtt/tests/driver_rig.hpp"
@@ -12,14 +14,17 @@ using namespace mqtt_test;
 TEST(MqttDriverDown, ALostConnectionTellsTheLinkAndNothingOfItSurvives) {
   Dev d;
   ASSERT_TRUE(d.BringUp());
-  d.port.Message("tpp/link/dev-1/to-device", Bytes(30, 1), 5);  // handed to the driver, not yet to the link
+  d.port.Message("tpp/link/dev-1/to-device", Bytes(30, 1),
+                 5);  // handed to the driver, not yet to the link
   d.port.busy = true;
   EXPECT_EQ(d.Send(20), TPP_LINK_E_WOULD_BLOCK);  // the pump holds this unit
   d.port.Event(TPP_MQTT_EV_LOST, 0);
   tpp_link_conn_event e;
   ASSERT_EQ(d.Event(&e), 1);
   EXPECT_EQ(e.kind, static_cast<std::uint32_t>(TPP_LINK_CONN_DOWN));
-  EXPECT_EQ(d.Send(20), 0);  // the held unit of the old connection is discarded, never sent on the next
+  EXPECT_EQ(
+      d.Send(20),
+      0);  // the held unit of the old connection is discarded, never sent on the next
   EXPECT_EQ(d.net.stats.discarded, 1u);
   Bytes b;
   ASSERT_EQ(d.Receive(&b), 0);
@@ -82,7 +87,8 @@ TEST(MqttDriverDown, AMessageThatBreaksTheReceiveMaximumEndsTheConnection) {
   Dev d;
   ASSERT_TRUE(d.BringUp());
   for (std::uint32_t i = 1; i <= 5; i++) {
-    d.port.Message("tpp/link/dev-1/to-device", Bytes(30, 1), i);  // 4 places, the link takes none
+    d.port.Message("tpp/link/dev-1/to-device", Bytes(30, 1),
+                   i);  // 4 places, the link takes none
   }
   tpp_link_conn_event e;
   d.Event(&e);

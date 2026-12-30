@@ -1,19 +1,23 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/runner/runner_cb.cc runner_cb.cc: the callbacks of the link under test. Each records what it was given (copied, never kept by pointer). @ingroup link_tests */
+/** @file link/tests/vectors/runner/runner_cb.cc runner_cb.cc: the callbacks of the link
+ * under test. Each records what it was given (copied, never kept by pointer).
+ * @ingroup link_tests */
 #include "link/tests/vectors/runner/runner.h"
 
 namespace linkvec {
 namespace {
 
-// A struct from the core must at least cover the fields read here; otherwise the callback is ignored and the case fails.
+// A struct from the core must at least cover the fields read here; otherwise the callback
+// is ignored and the case fails.
 template <typename T> bool Covers(const T* p, std::uint32_t struct_size) {
   return p != nullptr && struct_size >= sizeof(T);
 }
 
 }  // namespace
 
-/// The on_message handler: records the message and returns the result set by "on_message".
+/// The on_message handler: records the message and returns the result set by
+/// "on_message".
 std::int32_t Runner::OnMessage(const tpp_link_message* m) {
   if (!Covers(m, m != nullptr ? m->struct_size : 0u)) {
     Fail("on_message: NULL or too small tpp_link_message");
@@ -30,7 +34,8 @@ std::int32_t Runner::OnMessage(const tpp_link_message* m) {
   return message_result_;
 }
 
-/// The on_request handler: records the request, replies inside the handler when asked and returns the set result.
+/// The on_request handler: records the request, replies inside the handler when asked and
+/// returns the set result.
 std::int32_t Runner::OnRequest(const tpp_link_request* q) {
   if (!Covers(q, q != nullptr ? q->struct_size : 0u)) {
     Fail("on_request: NULL or too small tpp_link_request");
@@ -48,9 +53,12 @@ std::int32_t Runner::OnRequest(const tpp_link_request* q) {
   records_.push_back(r);
   if (reply_inside_) {
     const std::uint8_t none = 0;
-    const std::int32_t rc = tpp_link_reply(link_, q->call_id, reply_status_, reply_payload_.empty() ? &none : reply_payload_.data(),
-                                           static_cast<std::uint32_t>(reply_payload_.size()), now_);
-    Expect(rc, TPP_LINK_OK, "tpp_link_reply inside on_request (the reply must be accepted)");
+    const std::int32_t rc =
+        tpp_link_reply(link_, q->call_id, reply_status_,
+                       reply_payload_.empty() ? &none : reply_payload_.data(),
+                       static_cast<std::uint32_t>(reply_payload_.size()), now_);
+    Expect(rc, TPP_LINK_OK,
+           "tpp_link_reply inside on_request (the reply must be accepted)");
   }
   return request_result_;
 }
@@ -87,7 +95,8 @@ void Runner::OnEvent(const tpp_link_event* e) {
   records_.push_back(r);
 }
 
-/// The item handler (on_item at the callee, on_ritem at the caller): records the item and returns the result set by "on_item".
+/// The item handler (on_item at the callee, on_ritem at the caller): records the item and
+/// returns the result set by "on_item".
 std::int32_t Runner::OnItem(const tpp_link_item* it, bool at_callee) {
   if (!Covers(it, it != nullptr ? it->struct_size : 0u)) {
     Fail("on_item: NULL or too small tpp_link_item");
@@ -103,7 +112,8 @@ std::int32_t Runner::OnItem(const tpp_link_item* it, bool at_callee) {
   return item_result_;
 }
 
-/// The nonce source: the next value of the queue; an empty queue fails the case and returns 1.
+/// The nonce source: the next value of the queue; an empty queue fails the case and
+/// returns 1.
 std::uint32_t Runner::OnNonce() {
   if (nonces_.empty()) {
     Fail("the core asked the nonce source, but the queue ('nonce' steps) is empty");

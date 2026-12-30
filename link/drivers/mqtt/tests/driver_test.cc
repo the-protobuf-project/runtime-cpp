@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/tests/driver_test.cc The MQTT driver over a scripted client port, with no broker: the conditions of 4.7 "Transport up and down", the unit size, the in-flight limit, the order of the PUBACKs. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/tests/driver_test.cc The MQTT driver over a scripted client
+ * port, with no broker: the conditions of 4.7 "Transport up and down", the unit size, the
+ * in-flight limit, the order of the PUBACKs. @ingroup link_mqtt */
 #include <gtest/gtest.h>
 
 #include "link/drivers/mqtt/tests/driver_rig.hpp"
@@ -26,7 +28,8 @@ TEST(MqttDriver, ConnectsSubscribesAndComesUpWithTheUnitOfTheRules) {
   ASSERT_EQ(d.Event(&e), 1);
   EXPECT_EQ(e.kind, static_cast<std::uint32_t>(TPP_LINK_CONN_UP));
   std::uint32_t u = 0;
-  ASSERT_EQ(tpp_link_mqtt_unit_size(1000, false, 0, 26, 1, &u), 0);  // "tpp/link/dev-1/from-device" is 26 bytes
+  ASSERT_EQ(tpp_link_mqtt_unit_size(1000, false, 0, 26, 1, &u),
+            0);  // "tpp/link/dev-1/from-device" is 26 bytes
   EXPECT_EQ(e.unit, u);
   EXPECT_EQ(e.unit, 1000u);  // no Maximum Packet Size from the broker: the unit is C
 }
@@ -51,12 +54,14 @@ TEST(MqttDriver, WhatKeepsTheTransportDown) {
   struct Case {
     std::int32_t rm;
     std::uint32_t max_packet, suback, reason, said;
-  };  // said: the reason code of the DISCONNECT on the wire when not 0 (0x00 for a unit below 20: driver_codes_test)
+  };  // said: the reason code of the DISCONNECT on the wire when not 0 (0x00 for a unit
+      // below 20: driver_codes_test)
   const Case cases[] = {
       {0, 0, 1, 0, 0x82},   // Receive Maximum 0
       {10, 0, 0x80, 0, 0},  // a SUBACK that refuses
       {10, 0, 1, 0x87, 0},  // a CONNACK that refuses
-      {10, 30, 1, 0, 0},    // a Maximum Packet Size that leaves a unit below 20 bytes: DISCONNECT 0x00, the application is told 0x95
+      {10, 30, 1, 0, 0},    // a Maximum Packet Size that leaves a unit below 20 bytes:
+                            // DISCONNECT 0x00, the application is told 0x95
   };
   for (const Case& c : cases) {
     Dev d;
@@ -65,7 +70,8 @@ TEST(MqttDriver, WhatKeepsTheTransportDown) {
     d.port.Connack(c.rm, c.max_packet, c.reason);
     d.Event(&e);
     d.port.Event(TPP_MQTT_EV_SUBACK, c.suback);
-    EXPECT_EQ(d.Event(&e), 0) << c.rm << " " << c.max_packet << " " << c.suback << " " << c.reason;
+    EXPECT_EQ(d.Event(&e), 0) << c.rm << " " << c.max_packet << " " << c.suback << " "
+                              << c.reason;
     EXPECT_FALSE(d.link.up);
     if (c.said != 0) {
       ASSERT_FALSE(d.port.disconnects.empty());
@@ -109,7 +115,8 @@ TEST(MqttDriver, UnitsGoToTheLinkAndTheAcknowledgementFollowsTheHandOver) {
   ASSERT_TRUE(d.BringUp());
   d.port.Message("tpp/link/dev-1/to-device", Bytes(30, 1), 5);
   d.port.Message("tpp/link/dev-1/to-device", Bytes(40, 2), 6);
-  d.port.Message("tpp/link/dev-9/to-device", Bytes(40, 3), 7);  // not this device: ignored, acknowledged in its turn
+  d.port.Message("tpp/link/dev-9/to-device", Bytes(40, 3),
+                 7);  // not this device: ignored, acknowledged in its turn
   Bytes b;
   tpp_link_conn_event e;
   d.Event(&e);

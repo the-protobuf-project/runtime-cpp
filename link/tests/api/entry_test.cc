@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/api/entry_test.cc The public entry points (api.md sections 2 and 6): the loop, publish, ping, call, cancel and reply; more in tests/messages, tests/setup and tests/calls. @ingroup link_tests */
+/** @file link/tests/api/entry_test.cc The public entry points (api.md sections 2 and 6):
+ * the loop, publish, ping, call, cancel and reply; more in tests/messages, tests/setup
+ * and tests/calls. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -23,16 +25,21 @@ TEST(Entry, LoopCallsGiveTheDocumentedResults) {
   EXPECT_EQ(tpp_link_receive(l, unit, 4, 0), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_tick(l, 5), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_poll_send(l, unit, sizeof unit, &len, 5), TPP_LINK_OK);
-  EXPECT_EQ(len, 0U);  // nothing to send; *out_len is set to 0 before anything else, so a poll loop ends
+  EXPECT_EQ(len, 0U);  // nothing to send; *out_len is set to 0 before anything else, so a
+                       // poll loop ends
   EXPECT_EQ(tpp_link_transport_up(l, 1, 10), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_get_state(l), kHello);
-  EXPECT_EQ(tpp_link_transport_up(l, 2, 10), TPP_LINK_OK);  // from any state but CLOSED: ignored, OK
+  EXPECT_EQ(tpp_link_transport_up(l, 2, 10),
+            TPP_LINK_OK);  // from any state but CLOSED: ignored, OK
   EXPECT_EQ(tpp_link_poll_send(l, unit, sizeof unit, &len, 10), TPP_LINK_OK);
-  EXPECT_TRUE(len > 0U && len <= 20U);                 // the first HELLO
-  EXPECT_EQ(tpp_link_next_deadline(l), 510U);          // the HELLO repeats 500 ms after it was taken (spec.md 8.2)
-  EXPECT_EQ(tpp_link_close(l, 255, 11), TPP_LINK_OK);  // from HELLO the state is CLOSED at once
+  EXPECT_TRUE(len > 0U && len <= 20U);  // the first HELLO
+  EXPECT_EQ(tpp_link_next_deadline(l),
+            510U);  // the HELLO repeats 500 ms after it was taken (spec.md 8.2)
+  EXPECT_EQ(tpp_link_close(l, 255, 11),
+            TPP_LINK_OK);  // from HELLO the state is CLOSED at once
   EXPECT_EQ(tpp_link_get_state(l), kClosed);
-  EXPECT_EQ(tpp_link_close(l, 0, 12), TPP_LINK_OK);  // vectors.md: close is OK in every state
+  EXPECT_EQ(tpp_link_close(l, 0, 12),
+            TPP_LINK_OK);  // vectors.md: close is OK in every state
   EXPECT_EQ(tpp_link_transport_down(l, 13), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_set_mtu(l, 244, 13), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_next_deadline(l), TPP_LINK_NO_DEADLINE);
@@ -40,7 +47,8 @@ TEST(Entry, LoopCallsGiveTheDocumentedResults) {
   EXPECT_EQ(len, 0U);
 }
 
-// publish and ping are implemented: on a closed link they answer NOT_OPEN (spec.md section 6.7); more in tests/messages and tests/setup.
+// publish and ping are implemented: on a closed link they answer NOT_OPEN (spec.md
+// section 6.7); more in tests/messages and tests/setup.
 TEST(Entry, PublishAndPingAnswerNotOpenOnAClosedLink) {
   Link link;
   ASSERT_TRUE(link.ok());
@@ -49,7 +57,8 @@ TEST(Entry, PublishAndPingAnswerNotOpenOnAClosedLink) {
   EXPECT_EQ(tpp_link_ping(link.get(), nullptr, nullptr, 0), TPP_LINK_E_NOT_OPEN);
 }
 
-// call, cancel and reply on a closed link (api.md section 6.1): a call is NOT_OPEN, nothing to cancel or answer (NOT_FOUND); the same in a callback (section 4, rule 5).
+// call, cancel and reply on a closed link (api.md section 6.1): a call is NOT_OPEN,
+// nothing to cancel or answer (NOT_FOUND); the same in a callback (section 4, rule 5).
 TEST(Entry, CallCancelAndReplyOnAClosedLink) {
   TPP_SKIP_WITHOUT_CALLS();
   Link link;
@@ -63,7 +72,8 @@ TEST(Entry, CallCancelAndReplyOnAClosedLink) {
     EXPECT_EQ(tpp_link_call(l, &call, &call_id, 0), TPP_LINK_E_NOT_OPEN);
     EXPECT_EQ(call_id, 0U);  // the id is 0 when the result is not OK (api.md section 2)
     EXPECT_EQ(tpp_link_cancel(l, 1, 0), TPP_LINK_E_NOT_FOUND);
-    EXPECT_EQ(tpp_link_reply(l, 1, 16, nullptr, 0, 0), TPP_LINK_E_NOT_FOUND);  // status 16 is the largest
+    EXPECT_EQ(tpp_link_reply(l, 1, 16, nullptr, 0, 0),
+              TPP_LINK_E_NOT_FOUND);  // status 16 is the largest
   }
   l->session.flags = 0;
 }
@@ -80,7 +90,8 @@ TEST(Entry, NullLinkIsInvalid) {
   EXPECT_EQ(tpp_link_set_mtu(nullptr, 20, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_receive(nullptr, unit, 1, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_tick(nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_poll_send(nullptr, unit, sizeof unit, &len, 0), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_poll_send(nullptr, unit, sizeof unit, &len, 0),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_publish(nullptr, &pub, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_call(nullptr, &call, &call_id, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_cancel(nullptr, 1, 0), TPP_LINK_E_INVALID_ARGUMENT);
@@ -95,16 +106,21 @@ TEST(Entry, LoopArgumentsAreChecked) {
   tpp_link* l = link.get();
   std::uint8_t unit[64] = {};
   std::uint32_t len = 7;
-  EXPECT_EQ(tpp_link_transport_up(l, 0, 0), TPP_LINK_E_INVALID_ARGUMENT);  // a nonce is never 0
+  EXPECT_EQ(tpp_link_transport_up(l, 0, 0),
+            TPP_LINK_E_INVALID_ARGUMENT);  // a nonce is never 0
   EXPECT_EQ(tpp_link_close(l, 256, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_receive(l, nullptr, 3, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_set_mtu(l, 19, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_set_mtu(l, 65536, 0), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_poll_send(l, unit, sizeof unit, nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_poll_send(l, nullptr, sizeof unit, &len, 0), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_poll_send(l, unit, sizeof unit, nullptr, 0),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_poll_send(l, nullptr, sizeof unit, &len, 0),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(len, 0U);
-  EXPECT_EQ(tpp_link_poll_send(l, unit, 19, &len, 0), TPP_LINK_E_BUFFER_TOO_SMALL);  // the unit is 20 bytes
-  EXPECT_EQ(tpp_link_poll_send(l, unit, 20, &len, 0), TPP_LINK_OK);                  // a CLOSED link sends nothing: len is 0
+  EXPECT_EQ(tpp_link_poll_send(l, unit, 19, &len, 0),
+            TPP_LINK_E_BUFFER_TOO_SMALL);  // the unit is 20 bytes
+  EXPECT_EQ(tpp_link_poll_send(l, unit, 20, &len, 0),
+            TPP_LINK_OK);  // a CLOSED link sends nothing: len is 0
 }
 
 TEST(Entry, PublishArgumentsAreChecked) {
@@ -164,7 +180,8 @@ TEST(Entry, CallbacksMayNotDriveTheLoops) {
   EXPECT_EQ(tpp_link_tick(l, 0), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_link_poll_send(l, unit, sizeof unit, &len, 0), TPP_LINK_E_BAD_STATE);
   EXPECT_EQ(tpp_link_deinit(l), TPP_LINK_E_BAD_STATE);
-  l->session.flags = 0;  // publish, call, cancel, reply and ping are allowed in a callback: see the two tests above
+  l->session.flags = 0;  // publish, call, cancel, reply and ping are allowed in a
+                         // callback: see the two tests above
 }
 
 TEST(Entry, TheClockIsRecordedAsTheLowAndHighWord) {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/benches/peer.h One end of the benchmark: a link, its pump and buffers, and the wall clock they run on. @ingroup link_benches */
+/** @file link/benches/peer.h One end of the benchmark: a link, its pump and buffers, and
+ * the wall clock they run on. @ingroup link_benches */
 #ifndef TPP_HOST_BENCH_PEER_H_
 #define TPP_HOST_BENCH_PEER_H_
 
@@ -17,13 +18,18 @@ constexpr std::uint32_t kMaxMessage = 1024;
 
 /// Nanoseconds on the wall clock. @return the time, in ns
 inline std::uint64_t NowNs() {
-  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+  return static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::nanoseconds>(
+          std::chrono::steady_clock::now().time_since_epoch())
+          .count());
 }
 
 /// One end: a link, its pump and buffers.
 struct Peer {
-  /// Builds the link over the transport ops; check ok. @param ops the transport @param user the user of the link's callbacks @param on_message the message callback
-  void Init(const tpp_link_transport_ops& ops, void* user, std::int32_t (*on_message)(void*, const tpp_link_message*)) {
+  /// Builds the link over the transport ops; check ok. @param ops the transport
+  /// @param user the user of the link's callbacks @param on_message the message callback
+  void Init(const tpp_link_transport_ops& ops, void* user,
+            std::int32_t (*on_message)(void*, const tpp_link_message*)) {
     codec = TPP_LINK_CODEC_RAW;
     cfg.struct_size = sizeof(cfg);
     cfg.abi_version = TPP_LINK_ABI_VERSION;
@@ -56,7 +62,8 @@ struct Peer {
     pc.rx_cap = static_cast<std::uint32_t>(rx.size());
     ok = ok && tpp_host_pump_init(&pump, &pc) == TPP_LINK_OK;
   }
-  /// One pump step at the wall clock. @param t0_ns the start of the run on the wall clock, in ns: the link's time is 1000 ms plus the time since
+  /// One pump step at the wall clock. @param t0_ns the start of the run on the wall
+  /// clock, in ns: the link's time is 1000 ms plus the time since
   void Step(std::uint64_t t0_ns) {
     (void)tpp_host_pump_step(&pump, 1000U + (NowNs() - t0_ns) / 1000000U);
   }

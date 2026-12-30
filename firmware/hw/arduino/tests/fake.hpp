@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/arduino/tests/fake.hpp What a test sees of the fake Arduino core (fake.cpp): the pads, everything that each pad has shown, and switches for what can fail. @ingroup fw_hw */
+/** @file firmware/hw/arduino/tests/fake.hpp What a test sees of the fake Arduino core
+ * (fake.cpp): the pads, everything that each pad has shown, and switches for what can
+ * fail. @ingroup fw_hw */
 #ifndef TPP_TESTS_ARDUINO_FAKE_HPP_
 #define TPP_TESTS_ARDUINO_FAKE_HPP_
 
@@ -27,10 +29,11 @@ struct Pad {
   int channel = -1;                               ///< The channel of a PWM.
   std::uint32_t freq = 0;                         ///< Its frequency.
   std::uint32_t bits = 0;                         ///< Its resolution.
-  std::vector<int> shown;                         ///< Every level that the pad has shown since the start, without repeats.
-  void (*isr)(void*) = nullptr;                   ///< The handler of attachInterruptArg.
-  void* arg = nullptr;                            ///< Its argument.
-  int edge = 0;                                   ///< Its edge.
+  /// Every level that the pad has shown since the start, without repeats.
+  std::vector<int> shown;
+  void (*isr)(void*) = nullptr;  ///< The handler of attachInterruptArg.
+  void* arg = nullptr;           ///< Its argument.
+  int edge = 0;                  ///< Its edge.
 };
 
 /// The whole chip.
@@ -43,13 +46,17 @@ struct Chip {
   int entropy = 0;            ///< 1 while the ADC feeds the random numbers.
   int adc_while_entropy = 0;  ///< Readings that were made while it did: must stay 0.
   int in_section = 0;         ///< Critical sections held now.
-  int bad_calls = 0;          ///< Handlers that the core would have called without an argument, or detach without a service.
-  std::uint32_t slept = 0;    ///< The milliseconds of all delays.
+  /// Handlers that the core would have called without an argument, or detach without a
+  /// service.
+  int bad_calls = 0;
+  std::uint32_t slept = 0;  ///< The milliseconds of all delays.
   // Switches of a test.
-  int millivolts = 0;          ///< What a pin has.
-  int raw = 0;                 ///< Its raw value, of 4095.
-  bool calibrated = true;      ///< The chip has calibration data; without it the core reads 0 mV everywhere.
-  int bits = 12;               ///< What analogReadResolution set: analogRead scales to it.
+  int millivolts = 0;  ///< What a pin has.
+  int raw = 0;         ///< Its raw value, of 4095.
+  /// The chip has calibration data; without it the core reads 0 mV everywhere.
+  bool calibrated = true;
+  /// What analogReadResolution set: analogRead scales to it.
+  int bits = 12;
   bool adc_fails = false;      ///< The core cannot make the pin an ADC input.
   bool wifi = false;           ///< Wi-Fi has ADC2.
   bool pin_fails = false;      ///< pinMode does nothing.
@@ -61,10 +68,12 @@ struct Chip {
 /// The chip of this test.
 extern Chip chip;
 
-/// The chip as after power on. The files of hw/arduino keep their own notes: use another pin in each test.
+/// The chip as after power on. The files of hw/arduino keep their own notes: use another
+/// pin in each test.
 void reset();
 
-/// The world puts level on an input: runs the handler as the core does when the edge fits.
+/// The world puts level on an input: runs the handler as the core does when the edge
+/// fits.
 void drive(std::uint32_t pin, int level);
 
 /// The level that the pad shows now.

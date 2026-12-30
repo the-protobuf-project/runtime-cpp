@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/tests/colour_wheel_test.cpp colour_wheel_test.cpp: FromHsv over the whole circle: the six corners, smooth ways between them, the same strength everywhere, white, the lowest levels, and numbers out of range. @ingroup fw_parts */
+/** @file firmware/parts/tests/colour_wheel_test.cpp colour_wheel_test.cpp: FromHsv over
+ * the whole circle: the six corners, smooth ways between them, the same strength
+ * everywhere, white, the lowest levels, and numbers out of range. @ingroup fw_parts */
 #include <algorithm>
 #include <cstdlib>
 
@@ -28,7 +30,9 @@ TEST(ColourWheel, TheSixCornersArePure) {
   EXPECT_TRUE(FromHsv(180, 100, 100) == (Colour{0, 255, 255}));
   EXPECT_TRUE(FromHsv(240, 100, 100) == (Colour{0, 0, 255}));
   EXPECT_TRUE(FromHsv(300, 100, 100) == (Colour{255, 0, 255}));
-  EXPECT_TRUE(FromHsv(30, 100, 100) == (Colour{255, 64, 0}));  // half as strong to the eye is a quarter of the light
+  EXPECT_TRUE(
+      FromHsv(30, 100, 100) ==
+      (Colour{255, 64, 0}));  // half as strong to the eye is a quarter of the light
 }
 
 TEST(ColourWheel, TheWholeCircleHasOneStrengthAndNoJump) {
@@ -38,8 +42,11 @@ TEST(ColourWheel, TheWholeCircleHasOneStrengthAndNoJump) {
       const Colour now = FromHsv(hue, 100, 100, static_cast<std::uint8_t>(full));
       EXPECT_EQ(Most(now), full) << hue;
       EXPECT_EQ(Least(now), 0) << hue;
-      const int step = std::max({std::abs(now.red - last.red), std::abs(now.green - last.green), std::abs(now.blue - last.blue)});
-      EXPECT_LE(step * 28, full) << hue;  // no step over a 28th of the whole: 1/60 of the way, squared, is at most 2/60 of the light
+      const int step =
+          std::max({std::abs(now.red - last.red), std::abs(now.green - last.green),
+                    std::abs(now.blue - last.blue)});
+      EXPECT_LE(step * 28, full) << hue;  // no step over a 28th of the whole: 1/60 of the
+                                          // way, squared, is at most 2/60 of the light
       last = now;
     }
   }
@@ -65,7 +72,8 @@ TEST(ColourWheel, BrightnessNeverFallsAndOnlyZeroIsDark) {
       int last = 0;
       EXPECT_TRUE(FromHsv(hue, 100, 0, static_cast<std::uint8_t>(full)) == kDark);
       for (std::uint32_t brightness = 1; brightness <= 100; ++brightness) {
-        const int now = Most(FromHsv(hue, 100, brightness, static_cast<std::uint8_t>(full)));
+        const int now =
+            Most(FromHsv(hue, 100, brightness, static_cast<std::uint8_t>(full)));
         EXPECT_GE(now, std::max(last, 1));
         last = now;
       }

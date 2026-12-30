@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/device/include/tpp/firmware/device_info.hpp device_info.hpp: what the standard service of a device (device_service.hpp) is made with: how a peer reaches the device, and what the generator knows of it. @ingroup fw_device */
+/** @file firmware/device/include/tpp/firmware/device_info.hpp device_info.hpp: what the
+ * standard service of a device (device_service.hpp) is made with: how a peer reaches the
+ * device, and what the generator knows of it. @ingroup fw_device */
 #ifndef TPP_FIRMWARE_DEVICE_INFO_HPP_
 #define TPP_FIRMWARE_DEVICE_INFO_HPP_
 
@@ -13,13 +15,15 @@
 
 namespace tpp::fw {
 
-/// How a peer reaches the device over one Connection. Over a radio only reading is allowed, unless the project says dev_open_radio.
+/// How a peer reaches the device over one Connection. Over a radio only reading is
+/// allowed, unless the project says dev_open_radio.
 enum class Reach : std::uint8_t {
   Cable,  ///< A cable, or memory in a test.
   Radio,  ///< UDP or Bluetooth: anyone in range.
 };
 
-/// What the generator knows of the device: what describe answers, and what the pin commands may do.
+/// What the generator knows of the device: what describe answers, and what the pin
+/// commands may do.
 struct DeviceInfo {
   const char* board = "";            ///< The board, at most 24 bytes.
   const char* chip = "";             ///< The chip, at most 16 bytes.

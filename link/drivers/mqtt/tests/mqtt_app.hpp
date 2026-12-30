@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/tests/mqtt_app.hpp The Link side of a node of the MQTT driver tests: the configuration, the callbacks and what the application saw. Not shipped. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/tests/mqtt_app.hpp The Link side of a node of the MQTT driver
+ * tests: the configuration, the callbacks and what the application saw. Not shipped.
+ * @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_MQTT_APP_HPP_
 #define TPP_LINK_DRIVERS_MQTT_MQTT_APP_HPP_
 
@@ -11,24 +13,31 @@
 
 namespace mqtt_test {
 
-/// The codec id that new links of the tests give (the protobuf codec; a peer that talks to another runtime sets the raw codec, 0).
+/// The codec id that new links of the tests give (the protobuf codec; a peer that talks
+/// to another runtime sets the raw codec, 0).
 inline std::uint8_t g_codec = TPP_LINK_CODEC_PROTOBUF;
 
 /// A byte string.
 using Bytes = std::vector<std::uint8_t>;
 
-/// What one end of a link does with its messages: it counts publishes, echoes calls of id 33, serves a stream of items for id 34, and keeps the results of what it asked.
+/// What one end of a link does with its messages: it counts publishes, echoes calls of id
+/// 33, serves a stream of items for id 34, and keeps the results of what it asked.
 class App {
  public:
-  /// Fills the configuration for a link with unit packets of at most max_packet bytes; nonce is a seed that makes the nonces of the ends differ.
-  explicit App(std::uint32_t max_packet = 1000, std::uint32_t nonce = 1, std::uint32_t ack_ms = 400) : nonce_(nonce * 0x1000u) {
+  /// Fills the configuration for a link with unit packets of at most max_packet bytes;
+  /// nonce is a seed that makes the nonces of the ends differ.
+  explicit App(std::uint32_t max_packet = 1000, std::uint32_t nonce = 1,
+               std::uint32_t ack_ms = 400)
+      : nonce_(nonce * 0x1000u) {
     codec_[0] = g_codec;
-    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
+    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U,
+                                              0x14BBBE7FU};
     cfg.struct_size = sizeof(cfg);
     cfg.abi_version = TPP_LINK_ABI_VERSION;
     cfg.codecs = codec_;
     cfg.codecs_len = 1;
-    cfg.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED;
+    cfg.transport_flags =
+        TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED;
     cfg.max_packet = max_packet;
     cfg.mtu = max_packet;
     cfg.max_message = 4096;
@@ -44,8 +53,10 @@ class App {
     cfg.on_event = &App::OnEvent;
     cfg.on_ritem = &App::OnRitem;
     cfg.stream_window = 4;
-    cfg.tx_slots = 2;  // the reply of a call goes out while the own call is still unacknowledged
-    cfg.rx_slots = 4;  // a call and its reply cross each other when both ends call at once
+    cfg.tx_slots =
+        2;  // the reply of a call goes out while the own call is still unacknowledged
+    cfg.rx_slots =
+        4;  // a call and its reply cross each other when both ends call at once
   }
   /// The link this app talks through; set by the owner after the factory.
   tpp_link* lk = nullptr;
@@ -57,7 +68,8 @@ class App {
   bool Open() const {
     return lk != nullptr && tpp_link_get_state(lk) == TPP_LINK_STATE_OPEN;
   }
-  /// Publishes payload on channel 1, id 32, acknowledged or not; the code of tpp_link_publish.
+  /// Publishes payload on channel 1, id 32, acknowledged or not; the code of
+  /// tpp_link_publish.
   std::int32_t Publish(const Bytes& payload, bool ack) {
     tpp_link_publish_args a = {};
     a.struct_size = sizeof(a);
@@ -71,8 +83,11 @@ class App {
     a.on_result = &App::OnPublished;
     return tpp_link_publish(lk, &a, now);
   }
-  /// Calls id (33: echo, 34: a stream of ten items) on a channel (a channel carries one message at a time, so ends that call at once use different ones); the answer lands in answers and the status in call_status.
-  std::int32_t Call(const Bytes& payload, std::uint32_t id = 33, std::uint32_t channel = 1, std::uint32_t deadline_ms = 20000) {
+  /// Calls id (33: echo, 34: a stream of ten items) on a channel (a channel carries one
+  /// message at a time, so ends that call at once use different ones); the answer lands
+  /// in answers and the status in call_status.
+  std::int32_t Call(const Bytes& payload, std::uint32_t id = 33,
+                    std::uint32_t channel = 1, std::uint32_t deadline_ms = 20000) {
     tpp_link_call_args a = {};
     a.struct_size = sizeof(a);
     a.abi_version = TPP_LINK_ABI_VERSION;
@@ -85,29 +100,37 @@ class App {
     a.on_result = &App::OnResult;
     return tpp_link_call(lk, &a, &last_call, now);
   }
-  /// Called at each step: a served stream sends its items as credit allows and then replies; a caller consumes the items it got.
+  /// Called at each step: a served stream sends its items as credit allows and then
+  /// replies; a caller consumes the items it got.
   void Drive() {
     while (held_call != 0 && sent_items < 10) {
       const Bytes item(20, static_cast<std::uint8_t>(sent_items));
-      if (tpp_link_send_ritem(lk, held_call, item.data(), static_cast<std::uint32_t>(item.size()), now) != TPP_LINK_OK) {
+      if (tpp_link_send_ritem(lk, held_call, item.data(),
+                              static_cast<std::uint32_t>(item.size()),
+                              now) != TPP_LINK_OK) {
         break;
       }
       sent_items++;
     }
-    if (held_call != 0 && sent_items == 10 && tpp_link_reply(lk, held_call, TPP_LINK_OK, nullptr, 0, now) == TPP_LINK_OK) {
+    if (held_call != 0 && sent_items == 10 &&
+        tpp_link_reply(lk, held_call, TPP_LINK_OK, nullptr, 0, now) == TPP_LINK_OK) {
       held_call = 0;
       sent_items = 0;
     }
     if (items.size() > consumed &&
-        tpp_link_consume(lk, TPP_LINK_SIDE_CALLER, last_call, static_cast<std::uint32_t>(items.size() - consumed), now) == TPP_LINK_OK) {
+        tpp_link_consume(lk, TPP_LINK_SIDE_CALLER, last_call,
+                         static_cast<std::uint32_t>(items.size() - consumed),
+                         now) == TPP_LINK_OK) {
       consumed = items.size();
     }
   }
   /// The payloads of the publishes that arrived, and how many replies and items.
   std::vector<Bytes> messages, answers, items;
-  /// The statuses of the calls and of the acknowledged publishes that ended; the session events seen (TPP_LINK_EV_*).
+  /// The statuses of the calls and of the acknowledged publishes that ended; the session
+  /// events seen (TPP_LINK_EV_*).
   std::vector<std::uint32_t> call_status, pub_status, events;
-  /// The call that is being served as a stream (0 for none); the items sent; the items consumed; the latest call issued; how many times the handler of id 33 ran.
+  /// The call that is being served as a stream (0 for none); the items sent; the items
+  /// consumed; the latest call issued; how many times the handler of id 33 ran.
   std::uint32_t held_call = 0, sent_items = 0, last_call = 0, handled = 0;
   /// The items consumed.
   std::size_t consumed = 0;
@@ -131,7 +154,10 @@ class App {
       return TPP_LINK_OK;
     }
     a->handled++;
-    return tpp_link_reply(a->lk, r->call_id, TPP_LINK_OK, r->payload, r->payload_len, a->now) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
+    return tpp_link_reply(a->lk, r->call_id, TPP_LINK_OK, r->payload, r->payload_len,
+                          a->now) == TPP_LINK_OK
+               ? TPP_LINK_OK
+               : TPP_LINK_E_BUSY;
   }
   /// An item of a reply stream arrived: kept, consumed by Drive.
   static std::int32_t OnRitem(void* u, const tpp_link_item* it) {

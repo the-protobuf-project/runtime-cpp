@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/wake_test.cc The wake of the Bluetooth binding (api.md section 7.2): tpp_link_conn_wake wakes the signal that tpp_bt_post wakes, so the wait that sleeps ends, and one that comes next
- * returns at once; the cases are those every transport passes (conn/wake_cases.h), over the fake stack. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/wake_test.cc The wake of the Bluetooth binding
+ * (api.md section 7.2): tpp_link_conn_wake wakes the signal that tpp_bt_post wakes, so
+ * the wait that sleeps ends, and one that comes next returns at once; the cases are those
+ * every transport passes (conn/wake_cases.h), over the fake stack.
+ * @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/rig.h"
 #include "link/drivers/conn/wake_cases.h"
 
@@ -25,25 +28,29 @@ class Wake : public bttest::BtTest {
 TEST_F(Wake, AWakeBeforeTheWaitIsKept) {
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
-  wake_cases::BeforeTheWait([&](std::uint64_t t) { return Wait(r, t); }, [&] { return Wakes(r); });
+  wake_cases::BeforeTheWait([&](std::uint64_t t) { return Wait(r, t); },
+                            [&] { return Wakes(r); });
 }
 
 TEST_F(Wake, AWakeFromAnotherThreadEndsTheWaitThatSleeps) {
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
-  wake_cases::DuringTheWait([&](std::uint64_t t) { return Wait(r, t); }, [&] { return Wakes(r); });
+  wake_cases::DuringTheWait([&](std::uint64_t t) { return Wait(r, t); },
+                            [&] { return Wakes(r); });
 }
 
 TEST_F(Wake, OneWakeEndsOneWait) {
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
-  wake_cases::OneWakeEndsOneWait([&](std::uint64_t t) { return Wait(r, t); }, [&] { return Wakes(r); });
+  wake_cases::OneWakeEndsOneWait([&](std::uint64_t t) { return Wait(r, t); },
+                                 [&] { return Wakes(r); });
 }
 
 TEST_F(Wake, NoWakeIsLostBetweenTheLookAndTheWait) {
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
-  wake_cases::NoWakeIsLost([&](std::uint64_t t) { return Wait(r, t); }, [&] { return Wakes(r); });
+  wake_cases::NoWakeIsLost([&](std::uint64_t t) { return Wait(r, t); },
+                           [&] { return Wakes(r); });
 }
 
 TEST_F(Wake, TheWakeIsTheSameOverUseAndOverConnect) {
@@ -51,7 +58,8 @@ TEST_F(Wake, TheWakeIsTheSameOverUseAndOverConnect) {
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   ASSERT_NE(r.conn.hooks, nullptr);
   EXPECT_NE(r.conn.hooks->wake, nullptr);
-  wake_cases::BeforeTheWait([&](std::uint64_t t) { return Wait(r, t); }, [&] { return Wakes(r); });
+  wake_cases::BeforeTheWait([&](std::uint64_t t) { return Wait(r, t); },
+                            [&] { return Wakes(r); });
 }
 
 TEST_F(Wake, APostAndAWakeThatBothComeBeforeTheWaitEndOneWait) {
@@ -61,11 +69,14 @@ TEST_F(Wake, APostAndAWakeThatBothComeBeforeTheWaitEndOneWait) {
   EXPECT_EQ(Wakes(r), TPP_LINK_OK);
   EXPECT_FALSE(r.Events().empty());  // the application loop reads what the stack posted
   {
-    const std::uint64_t ms = Took([&] { EXPECT_EQ(Wait(r, tpp_os_now_ms() + 5000), TPP_LINK_OK); });  // the signal still holds them, as one
+    const std::uint64_t ms = Took([&] {
+      EXPECT_EQ(Wait(r, tpp_os_now_ms() + 5000), TPP_LINK_OK);
+    });  // the signal still holds them, as one
     EXPECT_LT(ms, 500U);
   }
   {
-    const std::uint64_t ms = Took([&] { EXPECT_EQ(Wait(r, tpp_os_now_ms() + 150), TPP_LINK_OK); });
+    const std::uint64_t ms =
+        Took([&] { EXPECT_EQ(Wait(r, tpp_os_now_ms() + 150), TPP_LINK_OK); });
     EXPECT_GE(ms, 140U);
   }
 }

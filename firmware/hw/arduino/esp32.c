@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/arduino/esp32.c
- * The calls of the chip's framework that the Arduino implementation of tpp/hw.h needs (esp32.h says which and why). Read in arduino-esp32 4.0.0 and in the sources of
+ * The calls of the chip's framework that the Arduino implementation of tpp/hw.h needs
+ * (esp32.h says which and why). Read in arduino-esp32 4.0.0 and in the sources of
  * ESP-IDF 6.1.0; compiled for the ESP32-S3, never run on a board.
  *
- * Why the level goes through gpio_set_level: digitalWrite of this core (cores/esp32/esp32-hal-gpio.c) does nothing for a pad that pinMode has not made a GPIO, and
- * pinMode(OUTPUT) drives whatever the output register holds. So "digitalWrite, then pinMode", which is right on other cores, would show a wrong level here.
+ * Why the level goes through gpio_set_level: digitalWrite of this core
+ * (cores/esp32/esp32-hal-gpio.c) does nothing for a pad that pinMode has not made a GPIO,
+ * and pinMode(OUTPUT) drives whatever the output register holds. So "digitalWrite, then
+ * pinMode", which is right on other cores, would show a wrong level here.
  * @ingroup fw_hw */
 #include <stddef.h>
 #include <stdint.h>
@@ -17,7 +20,8 @@
 #include "esp_err.h"
 #include "soc/soc_caps.h"
 
-/* esp_wifi_types reach headers of ESP-IDF 6.1 whose inline functions trip -Wsign-conversion of the warnings that hold this file (as in Link's board.c). */
+/* esp_wifi_types reach headers of ESP-IDF 6.1 whose inline functions trip
+ * -Wsign-conversion of the warnings that hold this file (as in Link's board.c). */
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 #include "esp_wifi.h"
@@ -26,10 +30,12 @@
 #include "esp32.h"
 #include "internal.h"
 
-_Static_assert(TPP_IDF_PINS == SOC_GPIO_PIN_COUNT, "the pin count of internal.h is the chip's");
+_Static_assert(TPP_IDF_PINS == SOC_GPIO_PIN_COUNT,
+               "the pin count of internal.h is the chip's");
 
 int tpp_idf_pin_valid(uint32_t pin) {
-    /* GPIO_IS_VALID_GPIO (hal/gpio_types.h) tests "gpio_num >= 0", so it is given an int. */
+    /* GPIO_IS_VALID_GPIO (hal/gpio_types.h) tests "gpio_num >= 0", so it is given an int.
+     */
     return pin < TPP_IDF_PINS && GPIO_IS_VALID_GPIO((int)pin);
 }
 
@@ -59,17 +65,21 @@ void tpp_hw_arduino_release(uint32_t pin) {
 }
 
 int tpp_hw_arduino_interrupts(void) {
-    const esp_err_t err = gpio_install_isr_service(0); /* INVALID_STATE: it was made before, by us or by the core */
+    const esp_err_t err = gpio_install_isr_service(
+        0); /* INVALID_STATE: it was made before, by us or by the core */
     return err == ESP_OK || err == ESP_ERR_INVALID_STATE;
 }
 
-/* Weak: the name is there without Wi-Fi, as NULL, and does not pull Wi-Fi into the program. */
+/* Weak: the name is there without Wi-Fi, as NULL, and does not pull Wi-Fi into the
+ * program. */
 #pragma weak esp_wifi_get_mode
 
 int tpp_hw_arduino_adc_taken(uint32_t pin) {
     adc_unit_t unit;
     adc_channel_t channel;
-    if (esp_wifi_get_mode == NULL || adc_oneshot_io_to_channel((int)pin, &unit, &channel) != ESP_OK || unit != ADC_UNIT_2) {
+    if (esp_wifi_get_mode == NULL ||
+        adc_oneshot_io_to_channel((int)pin, &unit, &channel) != ESP_OK ||
+        unit != ADC_UNIT_2) {
         return 0;
     }
     wifi_mode_t mode = WIFI_MODE_NULL;
@@ -82,7 +92,10 @@ int tpp_hw_arduino_adc_calibrated(uint32_t pin) {
     if (adc_oneshot_io_to_channel((int)pin, &unit, &channel) != ESP_OK) {
         return 0;
     }
-    const adc_cali_curve_fitting_config_t want = {.unit_id = unit, .chan = channel, .atten = ADC_ATTEN_DB_12, .bitwidth = ADC_BITWIDTH_DEFAULT};
+    const adc_cali_curve_fitting_config_t want = {.unit_id = unit,
+                                                  .chan = channel,
+                                                  .atten = ADC_ATTEN_DB_12,
+                                                  .bitwidth = ADC_BITWIDTH_DEFAULT};
     adc_cali_handle_t made = NULL;
     if (adc_cali_create_scheme_curve_fitting(&want, &made) != ESP_OK) {
         return 0;

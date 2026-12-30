@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/tests/driver_host_test.cc The MQTT driver as a host over a scripted client port: the subscriptions, the links of several devices, the order of the PUBACKs across them. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/tests/driver_host_test.cc The MQTT driver as a host over a
+ * scripted client port: the subscriptions, the links of several devices, the order of the
+ * PUBACKs across them. @ingroup link_mqtt */
 #include <gtest/gtest.h>
 
 #include "link/drivers/mqtt/tests/driver_rig.hpp"
@@ -31,14 +33,17 @@ TEST(MqttHost, ASubscriptionForEachDeviceOfTheList) {
   EXPECT_EQ(h.Link("dev-z"), nullptr);  // not in the list
   EXPECT_EQ(h.Link("dev-a"), nullptr);  // the device has a link
   Up(h, 3);
-  EXPECT_EQ(h.port.filters, (std::vector<std::string>{"tpp/link/dev-a/from-device", "tpp/link/dev-b/from-device", "tpp/link/dev-c/from-device"}));
+  EXPECT_EQ(h.port.filters, (std::vector<std::string>{"tpp/link/dev-a/from-device",
+                                                      "tpp/link/dev-b/from-device",
+                                                      "tpp/link/dev-c/from-device"}));
   EXPECT_EQ(h.port.client_id, "host-1");
   EXPECT_TRUE(a->link.up);
   EXPECT_TRUE(b->link.up);
   EXPECT_EQ(a->link.topic_len, 24u);
   EXPECT_EQ(a->Send(25), 0);
   EXPECT_EQ(b->Send(26), 0);
-  EXPECT_EQ(h.port.topics, (std::vector<std::string>{"tpp/link/dev-a/to-device", "tpp/link/dev-b/to-device"}));
+  EXPECT_EQ(h.port.topics, (std::vector<std::string>{"tpp/link/dev-a/to-device",
+                                                     "tpp/link/dev-b/to-device"}));
 }
 
 TEST(MqttHost, TheAcknowledgementsKeepTheOrderOfArrivalAcrossLinks) {
@@ -50,7 +55,8 @@ TEST(MqttHost, TheAcknowledgementsKeepTheOrderOfArrivalAcrossLinks) {
   h.port.Message("tpp/link/dev-b/from-device", Bytes(31, 2), 2);
   h.port.Message("tpp/link/dev-b/from-device", Bytes(32, 3), 3);
   Bytes x;
-  ASSERT_EQ(b->Receive(&x), 0);  // b is first to take, a has not: nothing may be acknowledged yet
+  ASSERT_EQ(b->Receive(&x),
+            0);  // b is first to take, a has not: nothing may be acknowledged yet
   EXPECT_EQ(x, Bytes(31, 2));
   EXPECT_TRUE(h.port.acked.empty());
   ASSERT_EQ(a->Receive(&x), 0);
@@ -68,7 +74,8 @@ TEST(MqttHost, WithoutAListItSubscribesToTheWildcardAndAsksAboutUnknownDevices) 
   h.opt.on_unknown_user = &heard;
   h.net.on_unknown_user = &heard;
   h.net.on_unknown = [](void* u, const std::uint8_t* id, std::uint32_t n) {
-    static_cast<std::vector<std::string>*>(u)->emplace_back(reinterpret_cast<const char*>(id), n);
+    static_cast<std::vector<std::string>*>(u)->emplace_back(
+        reinterpret_cast<const char*>(id), n);
     return 0;
   };
   Wire* a = h.Link("dev-a");

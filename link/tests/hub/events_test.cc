@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/hub/events_test.cc Events and poll through the hub (generator.md sections 12.13.3 and 12.13.5): a call event goes to its owner, a session event to every service, and the hook of the
- * application runs last, once for every event. @ingroup link_tests */
+/** @file link/tests/hub/events_test.cc Events and poll through the hub (generator.md
+ * sections 12.13.3 and 12.13.5): a call event goes to its owner, a session event to every
+ * service, and the hook of the application runs last, once for every event.
+ * @ingroup link_tests */
 #include "link/tests/hub/rig.h"
 
 namespace {
@@ -10,7 +12,8 @@ using hubtest::Event;
 using hubtest::Fake;
 using hubtest::Table;
 
-// Three services with a log, a hook that writes into the same log, and the config the hub filled.
+// Three services with a log, a hook that writes into the same log, and the config the hub
+// filled.
 struct Rig {
   Rig() : a("a", &log), b("b", &log), c("c", &log) {}
   // Attaches the services in the order a, b, c and fills; the hook is stored first.
@@ -43,7 +46,8 @@ struct Rig {
 TEST(HubEvents, ASessionEventReachesEveryServiceInOrderAndTheHookLast) {
   Rig rig;
   rig.Fill();
-  for (const int code : {TPP_LINK_EV_OPEN, TPP_LINK_EV_CAN_SEND, TPP_LINK_EV_NAMES_DIFFER, TPP_LINK_EV_SCHEMAS_DIFFER, TPP_LINK_EV_INCOMPATIBLE,
+  for (const int code : {TPP_LINK_EV_OPEN, TPP_LINK_EV_CAN_SEND, TPP_LINK_EV_NAMES_DIFFER,
+                         TPP_LINK_EV_SCHEMAS_DIFFER, TPP_LINK_EV_INCOMPATIBLE,
                          TPP_LINK_EV_NO_CODEC, TPP_LINK_EV_NOT_OPEN}) {
     rig.log.clear();
     rig.Raise(static_cast<std::uint32_t>(code));
@@ -58,9 +62,11 @@ TEST(HubEvents, ACallEventGoesToItsOwnerOnlyAndAnUnownedOneToTheHookAlone) {
   rig.b.model.callee = {7, 8};
   rig.c.model.callee = {9};
   rig.Fill();
-  for (const int code : {TPP_LINK_EV_CALL_CANCELLED, TPP_LINK_EV_CALL_EXPIRED, TPP_LINK_EV_REQUEST_END, TPP_LINK_EV_STREAM_FAILED}) {
+  for (const int code : {TPP_LINK_EV_CALL_CANCELLED, TPP_LINK_EV_CALL_EXPIRED,
+                         TPP_LINK_EV_REQUEST_END, TPP_LINK_EV_STREAM_FAILED}) {
     rig.log.clear();
-    rig.c.model.callee = {9};  // an ended call is gone from the slots, so it is held again for each event
+    rig.c.model.callee = {
+        9};  // an ended call is gone from the slots, so it is held again for each event
     const std::string c = std::to_string(code);
     rig.Raise(static_cast<std::uint32_t>(code), 9);
     EXPECT_EQ(rig.log, (hubtest::Log{"c:" + c, "hook:" + c}));
@@ -76,7 +82,8 @@ TEST(HubEvents, ACallEventGoesToItsOwnerOnlyAndAnUnownedOneToTheHookAlone) {
 TEST(HubEvents, ALostSessionEndsEveryOpenServedCallOnceInWhicheverServiceHoldsIt) {
   Rig rig;
   rig.a.model.callee = {1, 2};
-  rig.b.model.callee = {1};  // the same call id as in a: the core numbers its two tables apart, and so do the services
+  rig.b.model.callee = {1};  // the same call id as in a: the core numbers its two tables
+                             // apart, and so do the services
   rig.c.model.caller = {5};  // an issued call is not a served stream: nothing to end
   rig.Fill();
   rig.Raise(TPP_LINK_EV_CALL_CANCELLED, 2);  // a call of a ends by itself first

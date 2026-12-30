@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/central_test.cc What the Kotlin central expects of the peripheral (runtime-kotlin android/bluetooth/gatt and link, api.md section 7.1), one test each. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/central_test.cc What the Kotlin central expects of
+ * the peripheral (runtime-kotlin android/bluetooth/gatt and link, api.md section 7.1),
+ * one test each. @ingroup link_bluetooth */
 #include <string>
 
 #include "link/drivers/bluetooth/test/rig.h"
@@ -14,13 +16,19 @@ using bttest::Unit;
 /// The tests of what a central sees: the service and characteristics of the profile.
 class Central : public bttest::BtTest {};
 
-TEST_F(Central, TheServiceAndItsTwoCharacteristicsAreThoseOfTheSpecification) {  // LinkMappingTest.theProfileHoldsTheUuidsOfLink
+TEST_F(
+    Central,
+    TheServiceAndItsTwoCharacteristicsAreThoseOfTheSpecification) {  // LinkMappingTest.theProfileHoldsTheUuidsOfLink
   EXPECT_STREQ(TPP_BT_UUID_SERVICE, "E4112112-D52A-4AB3-9147-E635778DED59");
   EXPECT_STREQ(TPP_BT_UUID_TO_DEVICE, "F3925508-CCE0-4D66-94C5-053AB5B0AA8B");
   EXPECT_STREQ(TPP_BT_UUID_FROM_DEVICE, "491670C2-B484-46EC-A10E-B152F4391578");
 }
 
-TEST_F(Central, TheAttMtuIsOfferedUpToTheLargestUnitPlusThree) {  // the central asks for max_unit + 3; MtuTest.theUnitSizeFollowsTheAttMtuUpToTheCap
+TEST_F(
+    Central,
+    TheAttMtuIsOfferedUpToTheLargestUnitPlusThree) {  // the central asks for max_unit +
+                                                      // 3;
+                                                      // MtuTest.theUnitSizeFollowsTheAttMtuUpToTheCap
   for (const std::uint32_t unit : {20U, 100U, 244U, 514U}) {
     fake.Reset();
     Rig r({.max_unit = unit});
@@ -29,7 +37,10 @@ TEST_F(Central, TheAttMtuIsOfferedUpToTheLargestUnitPlusThree) {  // the central
   }
 }
 
-TEST_F(Central, WithoutAnAnswerToTheMtuRequestTheUnitSizeStaysAt20) {  // MtuTest.theUnitSizeStartsAt20, StepsTest.aMissingMtuAnswerIsNotAFailure
+TEST_F(
+    Central,
+    WithoutAnAnswerToTheMtuRequestTheUnitSizeStaysAt20) {  // MtuTest.theUnitSizeStartsAt20,
+                                                           // StepsTest.aMissingMtuAnswerIsNotAFailure
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   Arrive(0);
@@ -37,8 +48,11 @@ TEST_F(Central, WithoutAnAnswerToTheMtuRequestTheUnitSizeStaysAt20) {  // MtuTes
   EXPECT_EQ(r.conn.ops.mtu, 244U);
 }
 
-TEST_F(Central, TheUnitSizeFollowsTheAttMtuUpToTheCapAndNeverBelow20) {  // MtuTest: 23, 185, 247 and 517; maxUnit 514
-  for (const auto& [att, unit] : {std::pair{23, 20}, {185, 182}, {247, 244}, {517, 244}}) {
+TEST_F(Central,
+       TheUnitSizeFollowsTheAttMtuUpToTheCapAndNeverBelow20) {  // MtuTest: 23, 185, 247
+                                                                // and 517; maxUnit 514
+  for (const auto& [att, unit] :
+       {std::pair{23, 20}, {185, 182}, {247, 244}, {517, 244}}) {
     fake.Reset();
     Rig r;
     ASSERT_EQ(r.Open(), TPP_LINK_OK);
@@ -52,7 +66,10 @@ TEST_F(Central, TheUnitSizeFollowsTheAttMtuUpToTheCapAndNeverBelow20) {  // MtuT
   EXPECT_EQ(wide.Events(), "UP:514");
 }
 
-TEST_F(Central, AnMtuAtAnyTimeSetsTheSizeAgainGrowthAndShrinkAlike) {  // MtuTest.aShrinkIsPublishedToo, theNewSizeIsPublishedBeforeUnitsOfThatSizeAreAccepted
+TEST_F(
+    Central,
+    AnMtuAtAnyTimeSetsTheSizeAgainGrowthAndShrinkAlike) {  // MtuTest.aShrinkIsPublishedToo,
+                                                           // theNewSizeIsPublishedBeforeUnitsOfThatSizeAreAccepted
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   Arrive(23);
@@ -68,7 +85,12 @@ TEST_F(Central, AnMtuAtAnyTimeSetsTheSizeAgainGrowthAndShrinkAlike) {  // MtuTes
   EXPECT_EQ(r.One(), "UNIT:97");
 }
 
-TEST_F(Central, ANotificationIsNeverStartedBeforeTheSubscriptionAndOnlyOneIsOpen) {  // notifications in order, none before the CCCD write
+TEST_F(
+    Central,
+    ANotificationIsNeverStartedBeforeTheSubscriptionAndOnlyOneIsOpen) {  // notifications
+                                                                         // in order, none
+                                                                         // before the
+                                                                         // CCCD write
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   fake.Connect();
@@ -93,14 +115,18 @@ TEST_F(Central, ANotificationIsNeverStartedBeforeTheSubscriptionAndOnlyOneIsOpen
   }
 }
 
-TEST_F(Central, TheSubscriptionIsUpAtOnceAndDisablingItIsDown) {  // ConnectedTest.connectedIsFalseAtNotificationsDisabled; the CCCD within 5 s
+TEST_F(
+    Central,
+    TheSubscriptionIsUpAtOnceAndDisablingItIsDown) {  // ConnectedTest.connectedIsFalseAtNotificationsDisabled;
+                                                      // the CCCD within 5 s
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   fake.Connect();
   fake.Mtu(185);
   fake.Subscribe(true);
   fake.Flush();
-  EXPECT_EQ(r.Events(), "UP:182");  // nothing of the binding waits between the report and the UP
+  EXPECT_EQ(r.Events(),
+            "UP:182");  // nothing of the binding waits between the report and the UP
   fake.Subscribe(false);
   fake.Flush();
   EXPECT_EQ(r.Events(), "DOWN");
@@ -108,7 +134,10 @@ TEST_F(Central, TheSubscriptionIsUpAtOnceAndDisablingItIsDown) {  // ConnectedTe
   EXPECT_EQ(fake.notifies, 0);
 }
 
-TEST_F(Central, ADisconnectIsDownAndAReconnectStartsAt20) {  // ConnectedTest.connectedIsFalseAtDisconnect, MtuTest.everyConnectionStartsAt20
+TEST_F(
+    Central,
+    ADisconnectIsDownAndAReconnectStartsAt20) {  // ConnectedTest.connectedIsFalseAtDisconnect,
+                                                 // MtuTest.everyConnectionStartsAt20
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   Arrive();
@@ -123,7 +152,9 @@ TEST_F(Central, ADisconnectIsDownAndAReconnectStartsAt20) {  // ConnectedTest.co
   EXPECT_EQ(r.Events(), "UNIT:244");
 }
 
-TEST_F(Central, AUnitLongerThanTheUnitSizeIsNotWrittenAndTheNextConnectionStartsAt20) {  // WriteTest.aUnitLargerThanTheUnitSizeIsNotWritten
+TEST_F(
+    Central,
+    AUnitLongerThanTheUnitSizeIsNotWrittenAndTheNextConnectionStartsAt20) {  // WriteTest.aUnitLargerThanTheUnitSizeIsNotWritten
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   Arrive(23);
@@ -133,7 +164,11 @@ TEST_F(Central, AUnitLongerThanTheUnitSizeIsNotWrittenAndTheNextConnectionStarts
   EXPECT_EQ(r.Events(), "DOWN");
 }
 
-TEST_F(Central, TheAttributeTableDoesNotChangeDuringAConnection) {  // GattShape: no change of the attribute table; ServiceChanged ends the connection
+TEST_F(
+    Central,
+    TheAttributeTableDoesNotChangeDuringAConnection) {  // GattShape: no change of the
+                                                        // attribute table; ServiceChanged
+                                                        // ends the connection
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   Arrive();

@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/base_dispatch.hpp
- * The C callbacks of LinkBase (the handler table lookup, events, nonces, results) and the sends that take already encoded bytes.
- * The payload a handler is given is valid only until it returns (api.md section 4); handlers decode it into a value at once.
+ * The C callbacks of LinkBase (the handler table lookup, events, nonces, results) and the
+ * sends that take already encoded bytes. The payload a handler is given is valid only
+ * until it returns (api.md section 4); handlers decode it into a value at once.
  * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_DISPATCH_HPP_
 #define TPP_LINK_CPP_BASE_DISPATCH_HPP_
@@ -12,7 +13,9 @@
 
 namespace tpp::link {
 
-/** The result to give the C core for a handler's Status: WouldBlock is a refusal for now, so it becomes Busy. @param s the handler's status @return the C result: TPP_LINK_E_BUSY for WouldBlock, else the value of s */
+/** The result to give the C core for a handler's Status: WouldBlock is a refusal for now,
+ * so it becomes Busy. @param s the handler's status @return the C result: TPP_LINK_E_BUSY
+ * for WouldBlock, else the value of s */
 inline std::int32_t handler_result(Status s) {
   return s == Status::WouldBlock ? TPP_LINK_E_BUSY : s.value();
 }
@@ -53,9 +56,11 @@ inline std::int32_t LinkBase::on_request_c(void* u, const tpp_link_request* r) {
   }
   const HandlerFn fn = e->fn;
   const Closure data = e->data;
-  const Status st = fn(self, data, In{as_bytes_of(r->payload, r->payload_len), r->call_id});
+  const Status st =
+      fn(self, data, In{as_bytes_of(r->payload, r->payload_len), r->call_id});
   if (!st.ok()) {
-    self.parked_.drop(r->call_id);  // a handler that refused the request has not answered it: a reply it had parked is not sent
+    self.parked_.drop(r->call_id);  // a handler that refused the request has not answered
+                                    // it: a reply it had parked is not sent
   }
   return handler_result(st);
 }
@@ -81,7 +86,8 @@ inline void LinkBase::on_result_c(void* u, const tpp_link_result* r) {
   const Closure data = p->data;  // a copy: the thunk may start a new call in this entry
   p->used = false;
   if (p->call_id != 0) {
-    p->owner->streams_.release(false, p->call_id);  // the call is over: so is its slot, if it had one
+    p->owner->streams_.release(
+        false, p->call_id);  // the call is over: so is its slot, if it had one
   }
   if (fn != nullptr) {
     fn(data, *r);
@@ -89,7 +95,9 @@ inline void LinkBase::on_result_c(void* u, const tpp_link_result* r) {
 }
 
 /** The definition of LinkBase::publish_bytes (documented in base.hpp). */
-inline Status LinkBase::publish_bytes(std::uint32_t id, std::uint32_t channel, bool ack, std::span<const std::byte> b, Pending* p, std::uint64_t now) {
+inline Status LinkBase::publish_bytes(std::uint32_t id, std::uint32_t channel, bool ack,
+                                      std::span<const std::byte> b, Pending* p,
+                                      std::uint64_t now) {
   const Entry* e = find(id);
   if (e != nullptr && e->kind == Kind::Retired) {
     return Status::UnknownId;
@@ -107,7 +115,9 @@ inline Status LinkBase::publish_bytes(std::uint32_t id, std::uint32_t channel, b
 }
 
 /** The definition of LinkBase::call_bytes (documented in base.hpp). */
-inline Status LinkBase::call_bytes(std::uint32_t id, std::uint32_t channel, std::uint32_t deadline_ms, std::span<const std::byte> b, Pending* p,
+inline Status LinkBase::call_bytes(std::uint32_t id, std::uint32_t channel,
+                                   std::uint32_t deadline_ms,
+                                   std::span<const std::byte> b, Pending* p,
                                    std::uint32_t& call_id, std::uint64_t now) {
   const Entry* e = find(id);
   if (e != nullptr && e->kind == Kind::Retired) {
@@ -126,10 +136,14 @@ inline Status LinkBase::call_bytes(std::uint32_t id, std::uint32_t channel, std:
 }
 
 /** The definition of LinkBase::reply_bytes (documented in base.hpp). */
-inline Status LinkBase::reply_bytes(std::uint32_t call_id, Rpc status, std::span<const std::byte> b) {
-  const Status s = parked_.answer(c_, call_id, status, b, now_);  // the core's answer, or Ok when it refused and the reply is kept (parked.hpp)
+inline Status LinkBase::reply_bytes(std::uint32_t call_id, Rpc status,
+                                    std::span<const std::byte> b) {
+  const Status s = parked_.answer(c_, call_id, status, b,
+                                  now_);  // the core's answer, or Ok when it refused and
+                                          // the reply is kept (parked.hpp)
   if (s.ok()) {
-    streams_.release(true, call_id);  // accepted or kept: the request stream is over (spec.md section 7.3), and so is the slot
+    streams_.release(true, call_id);  // accepted or kept: the request stream is over
+                                      // (spec.md section 7.3), and so is the slot
   }
   return s;
 }

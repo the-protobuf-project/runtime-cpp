@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/alarms_test.cpp alarms_test.cpp: the alarm table and the alarms of the runner: once, every, cancel, a full table, a handler that sets or cancels, and the time the round says to come back. @ingroup fw_core */
+/** @file firmware/core/tests/alarms_test.cpp alarms_test.cpp: the alarm table and the
+ * alarms of the runner: once, every, cancel, a full table, a handler that sets or
+ * cancels, and the time the round says to come back. @ingroup fw_core */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"
@@ -65,7 +67,9 @@ TEST(Alarms, AMissedRepeatingAlarmRunsOnceAndKeepsItsBeat) {
   int runs = 0;
   const std::uint64_t t0 = b.runner.now();
   ASSERT_TRUE(b.runner.every(100, [&runs](std::uint64_t) { ++runs; }).ok());
-  EXPECT_EQ(b.runner.run_due(t0 + 1050), t0 + 1100);  // ten beats were missed: one run, and the next beat is on the grid
+  EXPECT_EQ(
+      b.runner.run_due(t0 + 1050),
+      t0 + 1100);  // ten beats were missed: one run, and the next beat is on the grid
   EXPECT_EQ(runs, 1);
 }
 

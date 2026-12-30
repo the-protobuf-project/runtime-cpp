@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/mqtt/client/decode.c The packets that a broker sends to the minimal MQTT client; see packet.h. @ingroup link_stacks */
+/** @file link/platforms/stacks/mqtt/client/decode.c The packets that a broker sends to
+ * the minimal MQTT client; see packet.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 
@@ -20,7 +21,8 @@
 /// The packet type of a DISCONNECT.
 #define KIND_DISCONNECT 14u
 
-/// True when the rest of the packet is used up. @param r the cursor @return 1 when no byte is left, else 0
+/// True when the rest of the packet is used up. @param r the cursor @return 1 when no
+/// byte is left, else 0
 static int done(const tpp_mqtt_rd *r) {
     return r->n == 0u;
 }
@@ -31,7 +33,9 @@ static int32_t take1(tpp_mqtt_rd *r) {
     return p == NULL ? -1 : (int32_t)p[0];
 }
 
-/** Decodes CONNACK: the session flag, the reason code and the properties the client keeps (such as Receive Maximum). @param r the cursor over the rest of the packet @param ev receives the CONNACK @return TPP_MQTT_EV_CONNACK, MALFORMED or PROTOCOL */
+/** Decodes CONNACK: the session flag, the reason code and the properties the client keeps
+ * (such as Receive Maximum). @param r the cursor over the rest of the packet @param ev
+ * receives the CONNACK @return TPP_MQTT_EV_CONNACK, MALFORMED or PROTOCOL */
 static int32_t connack(tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     tpp_mqtt_props pr;
     memset(&pr, 0, sizeof pr);
@@ -63,15 +67,21 @@ static int32_t connack(tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     c->wildcard = pr.wildcard;
     c->keep_alive = pr.keep_alive;
     c->alias_max = pr.alias_max;
-    c->present = ((pr.seen >> 0x21 & 1u) ? TPP_MQTT_HAS_RECEIVE_MAX : 0u) | ((pr.seen >> 0x27 & 1u) ? TPP_MQTT_HAS_MAX_PACKET : 0u) |
-                 ((pr.seen >> 0x24 & 1u) ? TPP_MQTT_HAS_MAX_QOS : 0u) | ((pr.seen >> 0x28 & 1u) ? TPP_MQTT_HAS_WILDCARD : 0u) |
-                 ((pr.seen >> 0x13 & 1u) ? TPP_MQTT_HAS_KEEP_ALIVE : 0u) | ((pr.seen >> 0x22 & 1u) ? TPP_MQTT_HAS_ALIAS_MAX : 0u);
+    c->present = ((pr.seen >> 0x21 & 1u) ? TPP_MQTT_HAS_RECEIVE_MAX : 0u) |
+                 ((pr.seen >> 0x27 & 1u) ? TPP_MQTT_HAS_MAX_PACKET : 0u) |
+                 ((pr.seen >> 0x24 & 1u) ? TPP_MQTT_HAS_MAX_QOS : 0u) |
+                 ((pr.seen >> 0x28 & 1u) ? TPP_MQTT_HAS_WILDCARD : 0u) |
+                 ((pr.seen >> 0x13 & 1u) ? TPP_MQTT_HAS_KEEP_ALIVE : 0u) |
+                 ((pr.seen >> 0x22 & 1u) ? TPP_MQTT_HAS_ALIAS_MAX : 0u);
     ev->kind = TPP_MQTT_EV_CONNACK;
     ev->reason = (uint32_t)reason;
     return TPP_MQTT_EV_CONNACK;
 }
 
-/** Decodes PUBLISH: the topic, the packet id of QoS 1, the properties and the payload. @param r the cursor over the rest of the packet @param flags the low 4 bits of the first byte @param ev receives the MESSAGE; its pointers point into the packet @return TPP_MQTT_EV_MESSAGE, MALFORMED or PROTOCOL */
+/** Decodes PUBLISH: the topic, the packet id of QoS 1, the properties and the payload.
+ * @param r the cursor over the rest of the packet @param flags the low 4 bits of the
+ * first byte @param ev receives the MESSAGE; its pointers point into the packet @return
+ * TPP_MQTT_EV_MESSAGE, MALFORMED or PROTOCOL */
 static int32_t publish(tpp_mqtt_rd *r, uint32_t flags, tpp_mqtt_event *ev) {
     tpp_mqtt_props pr;
     memset(&pr, 0, sizeof pr);
@@ -87,7 +97,8 @@ static int32_t publish(tpp_mqtt_rd *r, uint32_t flags, tpp_mqtt_event *ev) {
     if (tpp_mqtt_rd_str(r, &topic, &tlen) != 0) {
         return TPP_MQTT_E_MALFORMED;
     }
-    if (tlen == 0u || memchr(topic, '+', tlen) != NULL || memchr(topic, '#', tlen) != NULL) {
+    if (tlen == 0u || memchr(topic, '+', tlen) != NULL ||
+        memchr(topic, '#', tlen) != NULL) {
         return TPP_MQTT_E_PROTOCOL; /* no alias was asked for; a name has no wildcard */
     }
     if (qos == 1u && (tpp_mqtt_rd_u16(r, &id) != 0 || id == 0u)) {
@@ -109,7 +120,10 @@ static int32_t publish(tpp_mqtt_rd *r, uint32_t flags, tpp_mqtt_event *ev) {
     return TPP_MQTT_EV_MESSAGE;
 }
 
-/// Decodes PUBACK, SUBACK and DISCONNECT: a reason code, a packet identifier, a properties block. @param kind the packet type (KIND_PUBACK, KIND_SUBACK or KIND_DISCONNECT) @param r the cursor over the rest of the packet @param ev receives the PUBACK, SUBACK or LOST event @return the kind of the event, MALFORMED or PROTOCOL
+/// Decodes PUBACK, SUBACK and DISCONNECT: a reason code, a packet identifier, a
+/// properties block. @param kind the packet type (KIND_PUBACK, KIND_SUBACK or
+/// KIND_DISCONNECT) @param r the cursor over the rest of the packet @param ev receives
+/// the PUBACK, SUBACK or LOST event @return the kind of the event, MALFORMED or PROTOCOL
 static int32_t acks(uint32_t kind, tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     tpp_mqtt_props pr;
     memset(&pr, 0, sizeof pr);
@@ -147,7 +161,9 @@ static int32_t acks(uint32_t kind, tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     }
     ev->reason = (uint32_t)reason;
     ev->id = id;
-    ev->kind = kind == KIND_PUBACK ? TPP_MQTT_EV_PUBACK : kind == KIND_SUBACK ? TPP_MQTT_EV_SUBACK : TPP_MQTT_EV_LOST;
+    ev->kind = kind == KIND_PUBACK   ? TPP_MQTT_EV_PUBACK
+               : kind == KIND_SUBACK ? TPP_MQTT_EV_SUBACK
+                                     : TPP_MQTT_EV_LOST;
     return (int32_t)ev->kind;
 }
 
@@ -166,7 +182,8 @@ int32_t tpp_mqtt_decode(const uint8_t *pkt, uint32_t len, tpp_mqtt_event *ev) {
     if (kind == KIND_PUBLISH) {
         return publish(&r, flags, ev);
     }
-    if (kind != KIND_CONNACK && kind != KIND_PINGRESP && kind != KIND_PUBACK && kind != KIND_SUBACK && kind != KIND_DISCONNECT) {
+    if (kind != KIND_CONNACK && kind != KIND_PINGRESP && kind != KIND_PUBACK &&
+        kind != KIND_SUBACK && kind != KIND_DISCONNECT) {
         return TPP_MQTT_E_PROTOCOL; /* a packet only a client sends */
     }
     if (flags != 0u) {

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/manifest_test.c The manifest codec beyond the vector file: the reading and writing are inverse, a body is exactly 108 bytes, the version order is four unsigned fields. @ingroup updates_tests */
+/** @file updates/tests/manifest_test.c The manifest codec beyond the vector file: the
+ * reading and writing are inverse, a body is exactly 108 bytes, the version order is four
+ * unsigned fields. @ingroup updates_tests */
 #include <stdio.h>
 #include <string.h>
 
@@ -24,9 +26,11 @@ static void roundtrip(void) {
     }
     CHECK(tpp_updates_manifest_read(body, 108u, &m) == 0);
     CHECK(tpp_updates_manifest_write(&m, again) == 0);
-    CHECK(memcmp(body + 8, again + 8, 100) == 0); /* the magic is written, not read: bytes 0 to 7 are TPPUMNF1 */
+    CHECK(memcmp(body + 8, again + 8, 100) ==
+          0); /* the magic is written, not read: bytes 0 to 7 are TPPUMNF1 */
     CHECK(memcmp(again, "TPPUMNF1", 8) == 0);
-    CHECK(m.version.major == body[48] && m.version.revision == (uint16_t)(body[50] | (body[51] << 8)));
+    CHECK(m.version.major == body[48] &&
+          m.version.revision == (uint16_t)(body[50] | (body[51] << 8)));
 }
 
 /** A manifest of any length but 108 is refused. */
@@ -42,10 +46,16 @@ static void lengths(void) {
 
 /** Versions compare as unsigned numbers, field by field. */
 static void versions(void) {
-    const uint8_t a[8] = {128u, 0u, 0u, 0u, 0u, 0u, 0u, 0u}, b[8] = {127u, 255u, 255u, 255u, 255u, 255u, 255u, 255u};
-    const uint8_t c[8] = {1u, 2u, 3u, 0u, 0u, 0u, 0u, 128u}, d[8] = {1u, 2u, 3u, 0u, 255u, 255u, 255u, 127u};
-    tpp_updates_version va = tpp_updates_version_read(a), vb = tpp_updates_version_read(b), vc = tpp_updates_version_read(c), vd = tpp_updates_version_read(d);
-    CHECK(tpp_updates_version_compare(&va, &vb) == 1); /* major 128 is above 127, not a negative number */
+    const uint8_t a[8] = {128u, 0u, 0u, 0u, 0u, 0u, 0u, 0u},
+                  b[8] = {127u, 255u, 255u, 255u, 255u, 255u, 255u, 255u};
+    const uint8_t c[8] = {1u, 2u, 3u, 0u, 0u, 0u, 0u, 128u},
+                  d[8] = {1u, 2u, 3u, 0u, 255u, 255u, 255u, 127u};
+    tpp_updates_version va = tpp_updates_version_read(a),
+                        vb = tpp_updates_version_read(b),
+                        vc = tpp_updates_version_read(c),
+                        vd = tpp_updates_version_read(d);
+    CHECK(tpp_updates_version_compare(&va, &vb) ==
+          1); /* major 128 is above 127, not a negative number */
     CHECK(tpp_updates_version_compare(&vb, &va) == -1);
     CHECK(tpp_updates_version_compare(&vc, &vd) == 1); /* build 2^31 is above 2^31 - 1 */
     CHECK(tpp_updates_version_compare(&va, &va) == 0);

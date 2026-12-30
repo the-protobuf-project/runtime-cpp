@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/common/examples.cc The worked examples of spec.md section 16 (see examples.h). @ingroup link_fuzz */
+/** @file link/fuzz/common/examples.cc The worked examples of spec.md section 16 (see
+ * examples.h). @ingroup link_fuzz */
 #include "link/fuzz/common/examples.h"
 
 namespace tpp_fuzz {
@@ -35,8 +36,10 @@ const std::vector<Example>& WireExamples() {
   static const std::vector<Example> kExamples = {
       {"x1_frame", "0F 10 10 07 20 08 CC 21 10 90 1C 21 D1 C6 21 00"},
       {"x1_frame_idle_gap", "00 0F 10 10 07 20 08 CC 21 10 90 1C 21 D1 C6 21 00"},
-      {"x5_hello_frame", "01 06 11 44 33 22 11 01 01 01 02 F4 01 05 04 08 01 03 05 98 F3 EF 3C 00"},
-      {"x5_hello_frame_first", "00 01 06 11 44 33 22 11 01 01 01 02 F4 01 05 04 08 01 03 05 98 F3 EF 3C 00"},
+      {"x5_hello_frame",
+       "01 06 11 44 33 22 11 01 01 01 02 F4 01 05 04 08 01 03 05 98 F3 EF 3C 00"},
+      {"x5_hello_frame_first",
+       "00 01 06 11 44 33 22 11 01 01 01 02 F4 01 05 04 08 01 03 05 98 F3 EF 3C 00"},
   };
   return kExamples;
 }

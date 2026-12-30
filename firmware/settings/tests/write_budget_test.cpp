@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/tests/write_budget_test.cpp write_budget_test.cpp: how often settings may write the flash: sixteen at once, then one a minute, over a restart too, and what costs nothing. @ingroup fw_settings */
+/** @file firmware/settings/tests/write_budget_test.cpp write_budget_test.cpp: how often
+ * settings may write the flash: sixteen at once, then one a minute, over a restart too,
+ * and what costs nothing. @ingroup fw_settings */
 #include "settings_rig.hpp"
 
 using namespace settings_test;
@@ -28,9 +30,11 @@ TEST(WriteBudget, SixteenAtOnceAndThenOneAMinute) {
   const Ending e = r.settings.write(kLimit, Unsigned(7));
   EXPECT_EQ(e.code, code::kResourceExhausted);
   EXPECT_STREQ(e.text, "wait: one write a minute");
-  EXPECT_EQ(r.settings.write(kSettingClaimHold, Unsigned(2000)).code, code::kResourceExhausted);
+  EXPECT_EQ(r.settings.write(kSettingClaimHold, Unsigned(2000)).code,
+            code::kResourceExhausted);
   EXPECT_EQ(r.settings.reset().code, code::kResourceExhausted);
-  EXPECT_EQ(r.settings.number(kLimit), holds);  // the old value holds, and nobody hears of a change
+  EXPECT_EQ(r.settings.number(kLimit),
+            holds);  // the old value holds, and nobody hears of a change
   EXPECT_EQ(r.changes, changes);
   EXPECT_EQ(r.settings.number(kSettingClaimHold), 5000);
   EXPECT_EQ(sim::store_steps(), steps);
@@ -59,7 +63,8 @@ TEST(WriteBudget, AnEqualValueARefusedOneAndAnEmptyResetCostNothing) {
     ASSERT_TRUE(r.settings.reset().ok());
   }
   EXPECT_EQ(Spend(r.settings), kWritesAtOnce - 3);
-  ASSERT_TRUE(r.settings.write(kLimit, Unsigned(r.settings.number(kLimit))).ok());  // equal: also with nothing left
+  ASSERT_TRUE(r.settings.write(kLimit, Unsigned(r.settings.number(kLimit)))
+                  .ok());  // equal: also with nothing left
 }
 
 TEST(WriteBudget, AResetCostsOneAlsoWithAHoldTime) {
@@ -68,11 +73,13 @@ TEST(WriteBudget, AResetCostsOneAlsoWithAHoldTime) {
   ASSERT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());
   EXPECT_EQ(Spend(r.settings), kWritesAtOnce - 1);
   EXPECT_EQ(r.settings.reset().code, code::kResourceExhausted);
-  EXPECT_TRUE(sim::store_has(tpp::fw::kKeySettings) && sim::store_has(tpp::fw::kKeyClaimHold));
+  EXPECT_TRUE(sim::store_has(tpp::fw::kKeySettings) &&
+              sim::store_has(tpp::fw::kKeyClaimHold));
   EXPECT_EQ(r.settings.number(kSettingClaimHold), 2000);
   r.settings.clock(kWriteEveryMs);  // one is left, and the reset removes two values
   EXPECT_TRUE(r.settings.reset().ok());
-  EXPECT_FALSE(sim::store_has(tpp::fw::kKeySettings) || sim::store_has(tpp::fw::kKeyClaimHold));
+  EXPECT_FALSE(sim::store_has(tpp::fw::kKeySettings) ||
+               sim::store_has(tpp::fw::kKeyClaimHold));
   EXPECT_EQ(Spend(r.settings), 0u);
 }
 

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/machine_test.cc The records of a stack turned into events and units: the rules of api.md section 7.1, one test each, for connect and for use where it matters. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/machine_test.cc The records of a stack turned into
+ * events and units: the rules of api.md section 7.1, one test each, for connect and for
+ * use where it matters. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/rig.h"
 
 namespace {
@@ -25,7 +27,8 @@ TEST_F(Machine, UpComesOnlyAfterTheStackReportedTheSubscription) {
 }
 
 TEST_F(Machine, UpCarriesTheUnitSizeOfThatMoment) {
-  for (const auto& [att, unit] : {std::pair{23, 20}, {185, 182}, {247, 244}, {517, 244}}) {
+  for (const auto& [att, unit] :
+       {std::pair{23, 20}, {185, 182}, {247, 244}, {517, 244}}) {
     Rig r;
     ASSERT_EQ(r.Open(), TPP_LINK_OK);
     Arrive(att);
@@ -126,7 +129,8 @@ TEST_F(Machine, ANewConnectionWithoutADisconnectRecordIsADownAndAFreshStart) {
   fake.Connect();  // the DISCONNECTED of the old one never came
   fake.Subscribe(true);
   fake.Flush();
-  EXPECT_EQ(r.Events(), "DOWN UP:20");  // the old connection is over, the new one starts at 20
+  EXPECT_EQ(r.Events(),
+            "DOWN UP:20");  // the old connection is over, the new one starts at 20
 }
 
 TEST_F(Machine, RecordsOfAnOldGenerationAreDropped) {
@@ -134,7 +138,8 @@ TEST_F(Machine, RecordsOfAnOldGenerationAreDropped) {
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
   Arrive();
   EXPECT_EQ(r.Events(), "UP:244");
-  fake.Raw(TPP_BT_NOTIFIED, 0, TPP_LINK_E_IO);  // a late report of a connection that is over
+  fake.Raw(TPP_BT_NOTIFIED, 0,
+           TPP_LINK_E_IO);  // a late report of a connection that is over
   fake.Raw(TPP_BT_WRITE, 0, 0, Unit(10));
   fake.Raw(TPP_BT_SUBSCRIBED, 99, 0);
   fake.Raw(TPP_BT_MTU, 5, 23);

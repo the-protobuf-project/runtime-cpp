@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/support/host.h Helpers shared by the host transport tests: guarded buffers, test units and a small deterministic generator. @ingroup link_tests */
+/** @file link/tests/support/host.h Helpers shared by the host transport tests: guarded
+ * buffers, test units and a small deterministic generator. @ingroup link_tests */
 #ifndef HOST_TESTING_SUPPORT_H_
 #define HOST_TESTING_SUPPORT_H_
 
@@ -22,10 +23,12 @@ namespace host_test {
 
 using Bytes = std::vector<std::uint8_t>;  ///< Byte vector.
 
-// A buffer with canary bytes on both sides: intact() is false when anything wrote outside the inner part.
+// A buffer with canary bytes on both sides: intact() is false when anything wrote outside
+// the inner part.
 class Guarded {  ///< A buffer with canary bytes around it.
  public:
-  explicit Guarded(std::size_t n) : buf_(n + 2 * kPad, kCanary), n_(n) {}  ///< Make a buffer of n usable bytes.
+  /// Make a buffer of n usable bytes.
+  explicit Guarded(std::size_t n) : buf_(n + 2 * kPad, kCanary), n_(n) {}
   /// The usable bytes.
   std::uint8_t* data() {
     return buf_.data() + kPad;
@@ -36,7 +39,8 @@ class Guarded {  ///< A buffer with canary bytes around it.
   }
   /// Copy the first len bytes.
   Bytes Copy(std::size_t len) const {
-    return Bytes(buf_.begin() + kPad, buf_.begin() + kPad + static_cast<std::ptrdiff_t>(len));
+    return Bytes(buf_.begin() + kPad,
+                 buf_.begin() + kPad + static_cast<std::ptrdiff_t>(len));
   }
   bool intact() const {  ///< False when a canary changed.
     for (std::size_t i = 0; i < kPad; i++) {
@@ -54,11 +58,14 @@ class Guarded {  ///< A buffer with canary bytes around it.
   std::size_t n_;                                ///< Usable size.
 };
 
-// A unit of len >= 4 bytes: the id (little endian), then bytes that depend on the id and the position.
-inline Bytes MakeUnit(std::uint32_t id, std::size_t len) {  ///< A test unit: id then derived bytes.
+// A unit of len >= 4 bytes: the id (little endian), then bytes that depend on the id and
+// the position.
+/// A test unit: id then derived bytes.
+inline Bytes MakeUnit(std::uint32_t id, std::size_t len) {
   Bytes u(len);
   for (std::size_t i = 0; i < len; i++) {
-    u[i] = i < 4 ? static_cast<std::uint8_t>(id >> (8 * i)) : static_cast<std::uint8_t>(id * 31U + i * 7U);
+    u[i] = i < 4 ? static_cast<std::uint8_t>(id >> (8 * i))
+                 : static_cast<std::uint8_t>(id * 31U + i * 7U);
   }
   return u;
 }
@@ -72,7 +79,8 @@ inline std::uint32_t UnitId(const Bytes& u) {  ///< The id of a unit.
   return id;
 }
 
-// How many of the descriptors 0..1023 are open: the count before and after a call shows that it leaked none.
+// How many of the descriptors 0..1023 are open: the count before and after a call shows
+// that it leaked none.
 inline int OpenDescriptors() {  ///< Count the open descriptors.
   int n = 0;
   for (int fd = 0; fd < 1024; fd++) {
@@ -81,21 +89,25 @@ inline int OpenDescriptors() {  ///< Count the open descriptors.
   return n;
 }
 
-// A non-blocking datagram socket connected to 127.0.0.1:port, the caller's own (a factory's use borrows it); -1 when the system refuses.
-inline int ConnectedUdpSocket(std::uint16_t port) {  ///< Make the socket; the caller closes it.
+// A non-blocking datagram socket connected to 127.0.0.1:port, the caller's own (a
+// factory's use borrows it); -1 when the system refuses.
+/// Make the socket; the caller closes it.
+inline int ConnectedUdpSocket(std::uint16_t port) {
   const int fd = socket(AF_INET, SOCK_DGRAM, 0);
   sockaddr_in a = {};
   a.sin_family = AF_INET;
   a.sin_port = htons(port);
   a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-  if (fd >= 0 && (fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK) != 0 || connect(fd, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)) {
+  if (fd >= 0 && (fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK) != 0 ||
+                  connect(fd, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0)) {
     close(fd);
     return -1;
   }
   return fd;
 }
 
-// The first IPv4 address of this machine that is up and not on the loopback interface, as text; empty when there is none.
+// The first IPv4 address of this machine that is up and not on the loopback interface, as
+// text; empty when there is none.
 inline std::string NonLoopbackAddress() {  ///< Look it up.
   std::string found;
   ifaddrs* all = nullptr;
@@ -103,23 +115,27 @@ inline std::string NonLoopbackAddress() {  ///< Look it up.
     return found;
   }
   for (const ifaddrs* i = all; i != nullptr && found.empty(); i = i->ifa_next) {
-    if (i->ifa_addr == nullptr || i->ifa_addr->sa_family != AF_INET || (i->ifa_flags & IFF_LOOPBACK) != 0 || (i->ifa_flags & IFF_UP) == 0) {
+    if (i->ifa_addr == nullptr || i->ifa_addr->sa_family != AF_INET ||
+        (i->ifa_flags & IFF_LOOPBACK) != 0 || (i->ifa_flags & IFF_UP) == 0) {
       continue;
     }
     char text[INET_ADDRSTRLEN] = {};
-    inet_ntop(AF_INET, &reinterpret_cast<const sockaddr_in*>(i->ifa_addr)->sin_addr, text, sizeof text);
+    inet_ntop(AF_INET, &reinterpret_cast<const sockaddr_in*>(i->ifa_addr)->sin_addr, text,
+              sizeof text);
     found = text;
   }
   freeifaddrs(all);
   return found;
 }
 
-// The local IPv4 address of a socket as text (what bind or connect left it with); empty when it has none.
+// The local IPv4 address of a socket as text (what bind or connect left it with); empty
+// when it has none.
 inline std::string LocalAddressOf(int fd) {  ///< Ask the socket.
   sockaddr_in a = {};
   socklen_t n = sizeof a;
   char text[INET_ADDRSTRLEN] = {};
-  if (getsockname(fd, reinterpret_cast<sockaddr*>(&a), &n) != 0 || a.sin_family != AF_INET) {
+  if (getsockname(fd, reinterpret_cast<sockaddr*>(&a), &n) != 0 ||
+      a.sin_family != AF_INET) {
     return {};
   }
   inet_ntop(AF_INET, &a.sin_addr, text, sizeof text);

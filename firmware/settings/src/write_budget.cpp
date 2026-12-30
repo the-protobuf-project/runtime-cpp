@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/src/write_budget.cpp write_budget.cpp: the allowance of flash writes and its note in the retained block. @ingroup fw_settings */
+/** @file firmware/settings/src/write_budget.cpp write_budget.cpp: the allowance of flash
+ * writes and its note in the retained block. @ingroup fw_settings */
 #include "tpp/firmware/settings/write_budget.hpp"
 
 #include <algorithm>
@@ -8,13 +9,16 @@
 
 namespace tpp::fw {
 namespace {
-constexpr std::uint32_t kWritesSeed = 0x54505702u;  ///< "TPW" and the layout number 2, the start of the check value.
+/// "TPW" and the layout number 2, the start of the check value.
+constexpr std::uint32_t kWritesSeed = 0x54505702u;
 
-/// Where the note is in the retained memory of the chip; null when it has no room for it. @return the place, or null
+/// Where the note is in the retained memory of the chip; null when it has no room for it.
+/// @return the place, or null
 unsigned char* Place() {
   void* block = nullptr;
   std::uint32_t size = 0;
-  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kWritesOffset + sizeof(RetainedWrites)) {
+  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr ||
+      size < kWritesOffset + sizeof(RetainedWrites)) {
     return nullptr;
   }
   return static_cast<unsigned char*>(block) + kWritesOffset;
@@ -27,10 +31,12 @@ std::uint32_t Check(std::uint32_t left) {
   }
   return h;
 }
-/// True when the start was one that no host can cause. @return true after power on or the reset pin
+/// True when the start was one that no host can cause. @return true after power on or the
+/// reset pin
 bool StartedByHand() {
   tpp_hw_reset reason = TPP_HW_RESET_UNKNOWN;
-  return tpp_hw_reset_reason(&reason) == TPP_LINK_OK && (reason == TPP_HW_RESET_POWER_ON || reason == TPP_HW_RESET_PIN);
+  return tpp_hw_reset_reason(&reason) == TPP_LINK_OK &&
+         (reason == TPP_HW_RESET_POWER_ON || reason == TPP_HW_RESET_PIN);
 }
 }  // namespace
 
@@ -48,8 +54,10 @@ void WriteBudget::load() {
   std::memcpy(&note, where, sizeof note);
   const std::uint32_t left = note.left & 0xFFu;
   const std::uint32_t part = note.left >> 8;
-  const bool good = note.check == Check(note.left) && left <= kWritesAtOnce && part < kWriteEveryMs;
-  left_ = good ? left : kWritesAtOnce;  // no good note: the power was off, or an older firmware ran, which wrote none or another one
+  const bool good =
+      note.check == Check(note.left) && left <= kWritesAtOnce && part < kWriteEveryMs;
+  left_ = good ? left : kWritesAtOnce;  // no good note: the power was off, or an older
+                                        // firmware ran, which wrote none or another one
   part_ = good ? part : 0;
 }
 
@@ -76,7 +84,8 @@ void WriteBudget::clock(std::uint64_t now) {
   if (part_ >= kWriteEveryMs) {
     part_ -= kWriteEveryMs, ++more;
   }
-  left_ = static_cast<std::uint32_t>(std::min<std::uint64_t>(kWritesAtOnce, left_ + more));
+  left_ =
+      static_cast<std::uint32_t>(std::min<std::uint64_t>(kWritesAtOnce, left_ + more));
   if (left_ == kWritesAtOnce) {
     part_ = 0;
   }

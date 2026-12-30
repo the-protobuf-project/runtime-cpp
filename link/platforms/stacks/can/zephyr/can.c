@@ -1,11 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/zephyr/can.c
- * The CAN port on a Zephyr CAN controller (zephyr/drivers/can.h): tpp_can_* over can_send, can_add_rx_filter and can_add_state_change_callback.
- * NOT RUN: this file has never been compiled or run (no Zephyr build of it exists; it was written from the header zephyr/drivers/can.h of the Zephyr tree under
- * .toolchains/zephyr, which has no board configuration here). See ../../../README.md. Open by the name of the device ("can0" or the label of the node), with the bit rate
- * from CONFIG_TPP_CAN_BITRATE (default 500000) or the one in the devicetree. FD when the controller has CAN_MODE_FD. One controller, so the state is one global (tpp_zcan of state.h).
- * This file starts and stops the controller and holds its callbacks; can_io.c sends, takes the events and waits (state.h is what they share).
+ * The CAN port on a Zephyr CAN controller (zephyr/drivers/can.h): tpp_can_* over
+ * can_send, can_add_rx_filter and can_add_state_change_callback. NOT RUN: this file has
+ * never been compiled or run (no Zephyr build of it exists; it was written from the
+ * header zephyr/drivers/can.h of the Zephyr tree under .toolchains/zephyr, which has no
+ * board configuration here). See ../../../README.md. Open by the name of the device
+ * ("can0" or the label of the node), with the bit rate from CONFIG_TPP_CAN_BITRATE
+ * (default 500000) or the one in the devicetree. FD when the controller has CAN_MODE_FD.
+ * One controller, so the state is one global (tpp_zcan of state.h). This file starts and
+ * stops the controller and holds its callbacks; can_io.c sends, takes the events and
+ * waits (state.h is what they share).
  * @ingroup link_stacks */
 #include <string.h>
 #include <zephyr/device.h>
@@ -17,7 +22,8 @@
 #include "tpp/link/codes.h"
 
 #ifndef CONFIG_TPP_CAN_BITRATE
-#define CONFIG_TPP_CAN_BITRATE 500000  ///< the bit rate of the bus, in bits per second, when Kconfig sets none
+#define CONFIG_TPP_CAN_BITRATE \
+    500000  ///< the bit rate of the bus, in bits per second, when Kconfig sets none
 #endif
 
 tpp_zcan_state tpp_zcan = {.filter_id = -1};
@@ -34,7 +40,8 @@ void tpp_zcan_push(const tpp_can_event *e) {
     k_sem_give(&tpp_zcan.signal);
 }
 
-/** Zephyr receive callback: a frame arrived; it goes to the ring as a FRAME event (remote frames are ignored). @param dev unused @param f the frame @param user unused */
+/** Zephyr receive callback: a frame arrived; it goes to the ring as a FRAME event (remote
+ * frames are ignored). @param dev unused @param f the frame @param user unused */
 static void on_rx(const struct device *dev, struct can_frame *f, void *user) {
     tpp_can_event e = {.kind = TPP_CAN_EV_FRAME};
     (void)dev;
@@ -44,13 +51,15 @@ static void on_rx(const struct device *dev, struct can_frame *f, void *user) {
     }
     e.frame.id = f->id;
     e.frame.len = can_dlc_to_bytes(f->dlc);
-    e.frame.flags = (uint8_t)(((f->flags & CAN_FRAME_IDE) != 0u ? TPP_CAN_F_EXT : 0u) | ((f->flags & CAN_FRAME_FDF) != 0u ? TPP_CAN_F_FD : 0u) |
+    e.frame.flags = (uint8_t)(((f->flags & CAN_FRAME_IDE) != 0u ? TPP_CAN_F_EXT : 0u) |
+                              ((f->flags & CAN_FRAME_FDF) != 0u ? TPP_CAN_F_FD : 0u) |
                               ((f->flags & CAN_FRAME_BRS) != 0u ? TPP_CAN_F_BRS : 0u));
     memcpy(e.frame.data, f->data, e.frame.len);
     tpp_zcan_push(&e);
 }
 
-/** Zephyr send callback: the frame in flight was sent or failed; a SENT event with its tag. @param dev unused @param error 0 when it was sent @param user unused */
+/** Zephyr send callback: the frame in flight was sent or failed; a SENT event with its
+ * tag. @param dev unused @param error 0 when it was sent @param user unused */
 static void on_tx(const struct device *dev, int error, void *user) {
     tpp_can_event e = {.kind = TPP_CAN_EV_SENT, .tag = tpp_zcan.tx_tag, .ok = error == 0};
     (void)dev;
@@ -59,8 +68,10 @@ static void on_tx(const struct device *dev, int error, void *user) {
     tpp_zcan_push(&e);
 }
 
-/** Zephyr state callback: the error state changed; a STATE event. @param dev unused @param cb unused @param state the new state @param err unused */
-static void on_state(const struct device *dev, struct can_state_change_callback *cb, enum can_state state, struct can_bus_err_cnt err) {
+/** Zephyr state callback: the error state changed; a STATE event. @param dev unused
+ * @param cb unused @param state the new state @param err unused */
+static void on_state(const struct device *dev, struct can_state_change_callback *cb,
+                     enum can_state state, struct can_bus_err_cnt err) {
     tpp_can_event e = {.kind = TPP_CAN_EV_STATE};
     (void)dev;
     (void)cb;
@@ -73,7 +84,8 @@ static void on_state(const struct device *dev, struct can_state_change_callback 
     tpp_zcan_push(&e);
 }
 
-/** Starts the controller dev: CAN FD when it can, the callbacks, a filter that takes every frame, then can_start. @param dev the device
+/** Starts the controller dev: CAN FD when it can, the callbacks, a filter that takes
+ * every frame, then can_start. @param dev the device
  * @return TPP_LINK_OK or TPP_LINK_E_IO */
 static int32_t start(const struct device *dev) {
     can_mode_t caps = 0;
@@ -114,7 +126,8 @@ int32_t tpp_can_open(tpp_can *c, const char *name) {
 int32_t tpp_can_adopt(tpp_can *c, int handle) {
     (void)c;
     (void)handle;
-    return TPP_LINK_E_UNSUPPORTED; /* a const struct device * does not fit an int: use tpp_can_open */
+    return TPP_LINK_E_UNSUPPORTED; /* a const struct device * does not fit an int: use
+                                      tpp_can_open */
 }
 
 int32_t tpp_can_filters(tpp_can *c, const tpp_can_filter *f, uint32_t n) {
@@ -123,9 +136,12 @@ int32_t tpp_can_filters(tpp_can *c, const tpp_can_filter *f, uint32_t n) {
         can_remove_rx_filter(tpp_zcan.dev, tpp_zcan.filter_id);
     }
     tpp_zcan.filter_id = -1;
-    /* One filter per call keeps the code short: with more than one, the port passes every frame of the format of the first and the driver checks the identifier. */
+    /* One filter per call keeps the code short: with more than one, the port passes every
+     * frame of the format of the first and the driver checks the identifier. */
     struct can_filter cf = {
-        .id = n > 0u ? f[0].id : 0u, .mask = n == 1u ? f[0].mask : 0u, .flags = (n > 0u && (f[0].flags & TPP_CAN_F_EXT) != 0u) ? CAN_FILTER_IDE : 0u};
+        .id = n > 0u ? f[0].id : 0u,
+        .mask = n == 1u ? f[0].mask : 0u,
+        .flags = (n > 0u && (f[0].flags & TPP_CAN_F_EXT) != 0u) ? CAN_FILTER_IDE : 0u};
     tpp_zcan.filter_id = can_add_rx_filter(tpp_zcan.dev, on_rx, NULL, &cf);
     if (tpp_zcan.filter_id < 0) {
         return TPP_LINK_E_IO;

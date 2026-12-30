@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/call/call_test.cc Typed calls: a reply through the codecs, a deadline, a call that is not served, the table of calls. Cancels and the Call handle: call_cancel_test.cc. @ingroup link_tests */
+/** @file link/tests/cpp/call/call_test.cc Typed calls: a reply through the codecs, a
+ * deadline, a call that is not served, the table of calls. Cancels and the Call handle:
+ * call_cancel_test.cc. @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/cpp/rig/thermo_codec.hpp"
 
@@ -85,7 +87,9 @@ TEST(Call, TheDeadlinePassesAndTheCalleeIsTold) {
   Seen s;
   ASSERT_TRUE(p.Open());
   p.a.on_event([&s](const Event& e) { s.events.push_back(e); });
-  p.a.serve(kSet, [](const Interval&, Reply<Interval>) -> Status { return Status::Ok; });  // never answers
+  p.a.serve(kSet, [](const Interval&, Reply<Interval>) -> Status {
+    return Status::Ok;
+  });  // never answers
   const Result<Call> c = p.b.call(kSet, Interval{1}, 100, Hooks{&s}, p.now);
   ASSERT_TRUE(c);
   p.Run(50);
@@ -116,7 +120,9 @@ TEST(Call, ACallNobodyServesIsUnimplementedAndAReplyThatDoesNotDecodeIsInternal)
     return reply.ok(b) ? Status::Ok : Status::Busy;
   });
   std::vector<Rpc> got;
-  const Result<Call> d = p.b.call(expects, Interval{1}, 500, [&got](const Outcome<Reading>& o) { got.push_back(o.status); }, p.now);
+  const Result<Call> d = p.b.call(
+      expects, Interval{1}, 500,
+      [&got](const Outcome<Reading>& o) { got.push_back(o.status); }, p.now);
   ASSERT_TRUE(d);
   p.Settle();
   ASSERT_EQ(got.size(), 1U);
@@ -133,15 +139,20 @@ TEST(Call, TheTableOfCallsIsFull) {
   Result<Call> c1 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);
   const Result<Call> c2 = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
   ASSERT_TRUE(c1 && c2);
-  const Result<Call> c3 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // channel 1 holds an acknowledged message in flight
+  const Result<Call> c3 =
+      p.b.call(m1, Interval{1}, 5000, Hooks{&s},
+               p.now);  // channel 1 holds an acknowledged message in flight
   EXPECT_FALSE(c3);
   EXPECT_ST(c3.status(), WouldBlock);
   p.Settle();
-  const Result<Call> c4 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // nothing in flight, but both table entries are open
+  const Result<Call> c4 =
+      p.b.call(m1, Interval{1}, 5000, Hooks{&s},
+               p.now);  // nothing in flight, but both table entries are open
   EXPECT_ST(c4.status(), WouldBlock);
   EXPECT_ST(c1.value().cancel(p.now), Ok);
   p.Settle();
-  const Result<Call> c5 = p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // an entry is free again
+  const Result<Call> c5 =
+      p.b.call(m1, Interval{1}, 5000, Hooks{&s}, p.now);  // an entry is free again
   EXPECT_TRUE(c5);
 }
 

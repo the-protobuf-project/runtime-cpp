@@ -45,5 +45,5 @@ already allows a callee any status 0..16 and an "optional error detail" with a f
 ## Outside both runs: the diagram kit
 
 `docs/assets/kit/diagram.ts` (234 lines) and `render.ts` are copied from the kit of The Protobuf Project and not edited here
-(`docs/assets/kit/README.md`). They are in `REUSE.toml` and left out of the 200-line check. The kit should take its SPDX lines and the split of
+(`docs/assets/kit/README.md`). They are in `REUSE.toml` and left out of the line-limit check. The kit should take its SPDX lines and the split of
 `diagram.ts` where it lives; the copy here follows.

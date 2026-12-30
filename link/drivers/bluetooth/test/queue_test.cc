@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/queue_test.cc A full hand-over queue never drops a record silently (spec.md section 4.1): what was queued before is delivered, then the binding reports DOWN;
- * connect asks for the disconnect, use never ends the connection and comes up again. The producer is the fake stack's task. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/queue_test.cc A full hand-over queue never drops a
+ * record silently (spec.md section 4.1): what was queued before is delivered, then the
+ * binding reports DOWN; connect asks for the disconnect, use never ends the connection
+ * and comes up again. The producer is the fake stack's task. @ingroup link_bluetooth */
 #include <atomic>
 #include <chrono>
 #include <thread>
@@ -19,7 +21,8 @@ TEST_F(Queue, AFullQueueDeliversWhatWasQueuedBeforeItAndThenReportsDown) {
   EXPECT_EQ(fake.refused_posts, 6);
   EXPECT_EQ(fake.post_rc, TPP_LINK_E_WOULD_BLOCK);
   const auto units = r.Units();
-  ASSERT_EQ(units.size(), 4U);  // exactly the four that fitted, in order: no gap before the DOWN
+  ASSERT_EQ(units.size(),
+            4U);  // exactly the four that fitted, in order: no gap before the DOWN
   for (std::size_t i = 0; i < units.size(); i++) {
     EXPECT_EQ(Number(units[i]), static_cast<int>(i));
   }
@@ -48,7 +51,8 @@ TEST_F(Queue, WithUseTheLossNeverEndsTheConnectionAndComesUpAgain) {
   ASSERT_EQ(r.Events(), "UP:244");
   Burst(10);
   EXPECT_EQ(r.Units().size(), 4U);
-  EXPECT_EQ(r.Events(), "DOWN UP:244");  // when the queue is read and the subscription still stands
+  EXPECT_EQ(r.Events(),
+            "DOWN UP:244");  // when the queue is read and the subscription still stands
   EXPECT_EQ(fake.disconnects, 0);
   EXPECT_EQ(fake.stops, 0);
   EXPECT_TRUE(fake.connected);
@@ -77,9 +81,12 @@ TEST_F(Queue, AfterARefusalEveryRecordIsRefusedUntilTheBindingHasSeenIt) {
   fake.Write(Unit(20));
   fake.Flush();
   EXPECT_EQ(fake.refused_posts, 2);
-  EXPECT_EQ(r.Events(), "");  // CONNECTED and MTU are read; the subscription was lost, so nothing is up
+  EXPECT_EQ(
+      r.Events(),
+      "");  // CONNECTED and MTU are read; the subscription was lost, so nothing is up
   EXPECT_EQ(fake.disconnects, 1);
-  fake.Write(Unit(20));  // after the binding saw the loss, records are taken again (and ignored until the connection is over)
+  fake.Write(Unit(20));  // after the binding saw the loss, records are taken again (and
+                         // ignored until the connection is over)
   fake.Flush();
   EXPECT_EQ(fake.refused_posts, 2);
 }
@@ -87,7 +94,8 @@ TEST_F(Queue, AfterARefusalEveryRecordIsRefusedUntilTheBindingHasSeenIt) {
 TEST_F(Queue, AfterALossConnectIgnoresRecordsUntilTheNextConnection) {
   Rig r({.slots = 4});
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
-  fake.QuietDisconnect(true);  // the port is asked to disconnect and does not post anything
+  fake.QuietDisconnect(
+      true);  // the port is asked to disconnect and does not post anything
   Arrive();
   ASSERT_EQ(r.Events(), "UP:244");
   Burst(10);
@@ -118,7 +126,8 @@ TEST_F(Queue, ARecordLongerThanTheQueueKeepsIsPostedWithItsTrueLength) {
 TEST_F(Queue, BadArgumentsOfPostAreRefused) {
   Rig r;
   ASSERT_EQ(r.Open(), TPP_LINK_OK);
-  EXPECT_EQ(tpp_bt_post(nullptr, TPP_BT_MTU, 0, 0, nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_bt_post(nullptr, TPP_BT_MTU, 0, 0, nullptr, 0),
+            TPP_LINK_E_INVALID_ARGUMENT);
   Arrive();
   fake.Raw(0, 1, 0);
   fake.Flush();
@@ -128,12 +137,14 @@ TEST_F(Queue, BadArgumentsOfPostAreRefused) {
   EXPECT_EQ(fake.post_rc, TPP_LINK_E_INVALID_ARGUMENT);
 }
 
-// Whatever the speed of the consumer: units arrive in order, and a gap is always shown by a DOWN.
+// Whatever the speed of the consumer: units arrive in order, and a gap is always shown by
+// a DOWN.
 void NoGapWithoutADown(Rig& r, btfake::Stack& fake, int total) {
   std::atomic<bool> produced{false};
   std::thread producer([&] {
     for (int i = 0; i < total; i++) {
-      fake.Write(Bytes{static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i >> 8), 7});
+      fake.Write(
+          Bytes{static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i >> 8), 7});
     }
     fake.Flush();
     produced = true;
@@ -142,14 +153,16 @@ void NoGapWithoutADown(Rig& r, btfake::Stack& fake, int total) {
   bool down_since_last = false;
   for (int round = 0; !produced || round % 4 != 0; round++) {
     for (const Bytes& u : r.Units()) {
-      EXPECT_TRUE(Number(u) == last + 1 || down_since_last) << "unit " << Number(u) << " after " << last;
+      EXPECT_TRUE(Number(u) == last + 1 || down_since_last)
+          << "unit " << Number(u) << " after " << last;
       EXPECT_GT(Number(u), last);
       last = Number(u);
       down_since_last = false;
       delivered++;
     }
     const std::string e = r.Events();
-    for (std::size_t at = e.find("DOWN"); at != std::string::npos; at = e.find("DOWN", at + 1)) {
+    for (std::size_t at = e.find("DOWN"); at != std::string::npos;
+         at = e.find("DOWN", at + 1)) {
       downs++;
     }
     down_since_last = down_since_last || e.find("DOWN") != std::string::npos;
@@ -158,7 +171,8 @@ void NoGapWithoutADown(Rig& r, btfake::Stack& fake, int total) {
     }
   }
   producer.join();
-  EXPECT_TRUE(delivered == total || downs > 0) << delivered << " delivered, " << downs << " downs";
+  EXPECT_TRUE(delivered == total || downs > 0)
+      << delivered << " delivered, " << downs << " downs";
 }
 
 TEST_F(Queue, ConcurrentProducerNeverLeavesAGapBeforeADownWithConnect) {

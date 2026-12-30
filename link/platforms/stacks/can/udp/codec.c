@@ -1,21 +1,25 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/udp/codec.c
- * TEST ONLY: the datagram of the UDP CAN port (udp.h): a frame to bytes and bytes to a frame, with the rules that a receiver drops what is not a frame.
+ * TEST ONLY: the datagram of the UDP CAN port (udp.h): a frame to bytes and bytes to a
+ * frame, with the rules that a receiver drops what is not a frame.
  * @ingroup link_stacks */
 #include <string.h>
 
 #include "link/platforms/stacks/can/udp/udp.h"
 
-/** True when n is a data length of the format: 0..8, and with FD also 12 16 20 24 32 48 64. @param n the data length @param fd non-zero for CAN FD @return 1 or 0 */
+/** True when n is a data length of the format: 0..8, and with FD also 12 16 20 24 32
+ * 48 64. @param n the data length @param fd non-zero for CAN FD @return 1 or 0 */
 static int length_ok(uint32_t n, int fd) {
     if (n <= 8u) {
         return 1;
     }
-    return fd && (n == 12u || n == 16u || n == 20u || n == 24u || n == 32u || n == 48u || n == 64u);
+    return fd && (n == 12u || n == 16u || n == 20u || n == 24u || n == 32u || n == 48u ||
+                  n == 64u);
 }
 
-/** True when the flags and identifier of a frame are those of a frame of its format. @param id the identifier @param flags the TPP_CAN_F_* flags @return 1 or 0 */
+/** True when the flags and identifier of a frame are those of a frame of its format.
+ * @param id the identifier @param flags the TPP_CAN_F_* flags @return 1 or 0 */
 static int header_ok(uint32_t id, uint32_t flags) {
     if ((flags & ~7u) != 0u) {
         return 0;
@@ -27,7 +31,8 @@ static int header_ok(uint32_t id, uint32_t flags) {
 }
 
 uint32_t tpp_can_udp_encode(const tpp_can_frame *f, uint8_t *out) {
-    if (f == NULL || out == NULL || !header_ok(f->id, f->flags) || !length_ok(f->len, (f->flags & TPP_CAN_F_FD) != 0u)) {
+    if (f == NULL || out == NULL || !header_ok(f->id, f->flags) ||
+        !length_ok(f->len, (f->flags & TPP_CAN_F_FD) != 0u)) {
         return 0u;
     }
     out[0] = (uint8_t)(f->id >> 24);

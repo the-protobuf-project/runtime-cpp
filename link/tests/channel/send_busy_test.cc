@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/send_busy_test.cc The final ACK rows of the send side (spec.md sections 6.6, 6.7): BUSY sends the message again as a new one up to nine sends and holds the channel and its slot, every other final status ends the message, and an ACK that matches nothing is unsolicited. @ingroup link_tests */
+/** @file link/tests/channel/send_busy_test.cc The final ACK rows of the send side
+ * (spec.md sections 6.6, 6.7): BUSY sends the message again as a new one up to nine sends
+ * and holds the channel and its slot, every other final status ends the message, and an
+ * ACK that matches nothing is unsolicited. @ingroup link_tests */
 #include <cstdint>
 #include <cstdio>
 
@@ -35,7 +38,8 @@ TEST(Send, BusyIsSentAgainAsANewMessageUpToNineSends) {
   EXPECT_EQ(r.Tx(), "1210082001");
   (void)r.Rx("201108");
   ASSERT_EQ(r.results.size(), 1U);
-  EXPECT_EQ(r.results[0].status, static_cast<std::uint32_t>(TPP_LINK_STATUS_RESOURCE_EXHAUSTED));
+  EXPECT_EQ(r.results[0].status,
+            static_cast<std::uint32_t>(TPP_LINK_STATUS_RESOURCE_EXHAUSTED));
   ASSERT_EQ(App().ended.size(), 1U);
   EXPECT_EQ(App().ended[0].ack_status, 1U);
   EXPECT_EQ(r.Publish(1, 32, Bytes{0x01}, true), TPP_LINK_OK);
@@ -49,7 +53,8 @@ TEST(Send, ABusyMessageHoldsTheChannelAndItsSlot) {
   (void)r.Publish(1, 32, Bytes{0x01}, true);
   (void)r.Tx();
   (void)r.Rx("201100");
-  EXPECT_EQ(r.Publish(1, 32, Bytes{0x02}, true), TPP_LINK_E_WOULD_BLOCK);  // a message in BusyWait counts as in flight
+  EXPECT_EQ(r.Publish(1, 32, Bytes{0x02}, true),
+            TPP_LINK_E_WOULD_BLOCK);  // a message in BusyWait counts as in flight
 }
 
 TEST(Send, EveryOtherFinalStatusEndsTheMessage) {

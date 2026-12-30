@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/shared/handover_critical_test.cc The lock variant of the hand-over queue (a computer, with the test double of critical_host.h): every call of the queue leaves the critical section
- * as often as it enters it, never nests one section in another, and holds a section for a few words only. @ingroup link_shared */
+/** @file link/drivers/shared/handover_critical_test.cc The lock variant of the hand-over
+ * queue (a computer, with the test double of critical_host.h): every call of the queue
+ * leaves the critical section as often as it enters it, never nests one section in
+ * another, and holds a section for a few words only. @ingroup link_shared */
 #include <atomic>
 #include <cstdint>
 #include <thread>
@@ -32,14 +34,17 @@ void ExpectBalanced(const char* what) {
   EXPECT_LE(s.max_depth, 1U) << what;
 }
 
-/// The fixture: a handover queue of 4 slots of 8 bytes, with the counters of the critical sections reset.
+/// The fixture: a handover queue of 4 slots of 8 bytes, with the counters of the critical
+/// sections reset.
 class Locked : public testing::Test {
  protected:
   Locked() : mem_((tpp_link_handover_memory_size(4, 8) + 7) / 8) {
     tpp_link_critical_host_reset();
   }
   void Make() {
-    ASSERT_EQ(tpp_link_handover_init(&q_, mem_.data(), static_cast<std::uint32_t>(mem_.size() * 8), 4, 8), TPP_LINK_OK);
+    ASSERT_EQ(tpp_link_handover_init(&q_, mem_.data(),
+                                     static_cast<std::uint32_t>(mem_.size() * 8), 4, 8),
+              TPP_LINK_OK);
   }
   std::vector<std::uint64_t> mem_;
   tpp_link_handover q_ = {};
@@ -74,20 +79,23 @@ TEST_F(Locked, RefusalsAreBalanced) {
   EXPECT_EQ(tpp_link_handover_put(&q_, &v, 0), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_handover_put(&q_, &v, 9), TPP_LINK_E_INVALID_ARGUMENT);
   ASSERT_EQ(tpp_link_handover_put(&q_, &v, sizeof v), TPP_LINK_OK);
-  EXPECT_EQ(tpp_link_handover_get(&q_, &v, 2, &len), TPP_LINK_E_BUFFER_TOO_SMALL);  // the record stays
+  EXPECT_EQ(tpp_link_handover_get(&q_, &v, 2, &len),
+            TPP_LINK_E_BUFFER_TOO_SMALL);  // the record stays
   EXPECT_EQ(len, sizeof v);
   ASSERT_EQ(tpp_link_handover_get(&q_, &v, sizeof v, &len), TPP_LINK_OK);
   EXPECT_EQ(len, sizeof v);
   ExpectBalanced("refusals");
 }
 
-// The section is held for a few words: a put takes it a handful of times at most (the tail, the slot, the claim, the publish), a get twice, and an empty get once.
+// The section is held for a few words: a put takes it a handful of times at most (the
+// tail, the slot, the claim, the publish), a get twice, and an empty get once.
 TEST_F(Locked, ASectionIsShortAndFewPerCall) {
   Make();
   std::uint32_t v = 1, len = 0;
   tpp_link_critical_host_reset();
   ASSERT_EQ(tpp_link_handover_put(&q_, &v, sizeof v), TPP_LINK_OK);
-  EXPECT_LE(Stats().enters, 3U);  // the guess of the tail is a plain read; the slot, the claim and the publish are three sections
+  EXPECT_LE(Stats().enters, 3U);  // the guess of the tail is a plain read; the slot, the
+                                  // claim and the publish are three sections
   tpp_link_critical_host_reset();
   ASSERT_EQ(tpp_link_handover_get(&q_, &v, sizeof v, &len), TPP_LINK_OK);
   EXPECT_LE(Stats().enters, 2U);
@@ -103,7 +111,8 @@ TEST_F(Locked, TheDoubleSeesAWrongLeave) {
   tpp_link_critical_leave(0);
   EXPECT_EQ(Stats().violations, 1U);
   tpp_link_critical_host_reset();
-  const std::uint32_t outer = tpp_link_critical_enter(), inner = tpp_link_critical_enter();
+  const std::uint32_t outer = tpp_link_critical_enter(),
+                      inner = tpp_link_critical_enter();
   EXPECT_EQ(Stats().max_depth, 2U);
   tpp_link_critical_leave(outer);  // out of order
   tpp_link_critical_leave(inner);

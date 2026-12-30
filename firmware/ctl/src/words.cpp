@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/ctl/src/words.cpp words.cpp: words, lines and the fields that they give. @ingroup fw_ctl */
+/** @file firmware/ctl/src/words.cpp words.cpp: words, lines and the fields that they
+ * give. @ingroup fw_ctl */
 #include <poll.h>
 #include <unistd.h>
 
@@ -66,7 +67,8 @@ bool Lines::Next(std::string& line) {
   return true;
 }
 
-Memory ReadFields(const MessageRow& row, const std::vector<std::string>& words, std::string& error) {
+Memory ReadFields(const MessageRow& row, const std::vector<std::string>& words,
+                  std::string& error) {
   Memory message(row);
   error.clear();
   for (const FieldRow& f : row.rows) {
@@ -87,7 +89,10 @@ Memory ReadFields(const MessageRow& row, const std::vector<std::string>& words, 
     } else if (i + 1 < words.size() && words[i + 1].compare(0, 2, "--") != 0) {
       value = words[++i];
     }
-    error = Set(row, message.data(), std::string_view(word).substr(2, equal == std::string::npos ? equal : equal - 2), value);
+    error = Set(
+        row, message.data(),
+        std::string_view(word).substr(2, equal == std::string::npos ? equal : equal - 2),
+        value);
   }
   return message;
 }

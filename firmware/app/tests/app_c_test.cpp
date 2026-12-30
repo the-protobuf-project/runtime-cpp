@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/app/tests/app_c_test.cpp app_c_test.cpp: the C interface (tpp/firmware/app/app.h) over the real library on the simulated chip: C code blinks both kinds of LED from an alarm, gets the posted
- * records, and every wrong pointer is refused. @ingroup fw_app */
+/** @file firmware/app/tests/app_c_test.cpp app_c_test.cpp: the C interface
+ * (tpp/firmware/app/app.h) over the real library on the simulated chip: C code blinks
+ * both kinds of LED from an alarm, gets the posted records, and every wrong pointer is
+ * refused. @ingroup fw_app */
 #include "app_c_owner.h"
 #include "gtest/gtest.h"
 #include "tpp/firmware/app/app_c.hpp"
@@ -14,9 +16,12 @@ using tpp::link::Rpc;
 namespace sim = tpp::fw::sim;
 
 namespace {
-constexpr tpp::fw::Wire kWire{"led", 5, tpp::fw::Role::Output, tpp::fw::Active::Low, 1, false};  ///< An LED that is lit by the low level.
+/// An LED that is lit by the low level.
+constexpr tpp::fw::Wire kWire{"led", 5,    tpp::fw::Role::Output, tpp::fw::Active::Low,
+                              1,     false};
 
-/// Runs the C owner's blink on the LED: on after one period, off after two, still after a cancel.
+/// Runs the C owner's blink on the LED: on after one period, off after two, still after a
+/// cancel.
 template <class L> void Blinks() {
   sim::reset();
   Runner runner;
@@ -79,8 +84,10 @@ TEST(AppC, RecordsReachTheCFunctionAndTheLibrarysBitIsRefused) {
   EXPECT_EQ(tpp_fw_runner_post_from_isr(o.runner, 8, 43), TPP_LINK_OK);
   runner.run_due(1002);
   EXPECT_EQ(o.what, 8u);
-  EXPECT_EQ(tpp_fw_runner_post(o.runner, tpp::fw::kLibraryRecord | 1u, 0), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_fw_runner_post_from_isr(o.runner, tpp::fw::kLibraryRecord, 0), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_fw_runner_post(o.runner, tpp::fw::kLibraryRecord | 1u, 0),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_fw_runner_post_from_isr(o.runner, tpp::fw::kLibraryRecord, 0),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_fw_runner_on_record(o.runner, nullptr, nullptr), TPP_LINK_OK);
   EXPECT_EQ(tpp_fw_runner_post(o.runner, 9, 1), TPP_LINK_OK);
   runner.run_due(1003);
@@ -93,7 +100,9 @@ TEST(AppC, AnAlarmOnceRunsOnceAndAFullTableSaysSo) {
   ASSERT_TRUE(runner.start(1000).ok());
   tpp_fw_runner* r = CHandle(runner);
   std::uint32_t runs = 0;
-  const tpp_fw_alarm_fn count = [](void* user, std::uint64_t) { ++*static_cast<std::uint32_t*>(user); };
+  const tpp_fw_alarm_fn count = [](void* user, std::uint64_t) {
+    ++*static_cast<std::uint32_t*>(user);
+  };
   ASSERT_EQ(tpp_fw_runner_once(r, 1010, count, &runs, nullptr), TPP_LINK_OK);
   runner.run_due(1010);
   runner.run_due(2000);
@@ -116,11 +125,15 @@ TEST(AppC, NullsAreRefused) {
     EXPECT_EQ(tpp_fw_led_status(led), TPP_LINK_E_INVALID_ARGUMENT);
   }
   const tpp_fw_alarm_fn nothing = [](void*, std::uint64_t) {};
-  EXPECT_EQ(tpp_fw_runner_once(r, 1, nullptr, nullptr, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_fw_runner_once(nullptr, 1, nothing, nullptr, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_fw_runner_every(r, 0, nothing, nullptr, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_fw_runner_once(r, 1, nullptr, nullptr, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_fw_runner_once(nullptr, 1, nothing, nullptr, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_fw_runner_every(r, 0, nothing, nullptr, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_fw_runner_cancel(nullptr, 1), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_fw_runner_on_record(nullptr, nullptr, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_fw_runner_on_record(nullptr, nullptr, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_fw_runner_post(nullptr, 1, 1), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_fw_runner_restart(nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_fw_runner_now(nullptr), 0u);

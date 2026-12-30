@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/starter/main_posix.c The starter device on a computer: the device of device.h over UDP on 127.0.0.1, the temperature of the ramp and the clock of the OS port.
-   Usage: starter_device LOCAL_PORT REMOTE_PORT [SECONDS]
-   It runs until SIGINT or SIGTERM, or for SECONDS when given, and says what it does in lines that begin with "device: ". Exit code: 0 it ran and stopped;
-   2 usage; 4 the port is taken; 1 anything else. @ingroup link_examples */
+/** @file link/examples/starter/main_posix.c The starter device on a computer: the device
+   of device.h over UDP on 127.0.0.1, the temperature of the ramp and the clock of the OS
+   port. Usage: starter_device LOCAL_PORT REMOTE_PORT [SECONDS] It runs until SIGINT or
+   SIGTERM, or for SECONDS when given, and says what it does in lines that begin with
+   "device: ". Exit code: 0 it ran and stopped; 2 usage; 4 the port is taken; 1 anything
+   else. @ingroup link_examples */
 #include <inttypes.h>
 #include <signal.h>
 #include <stdio.h>
@@ -52,45 +54,59 @@ static int port_of(const char *word, uint32_t *port) {
 
 /* Connects over UDP and starts the device; returns the exit code. */
 static int open_link(uint32_t local, uint32_t remote) {
-    device_config cfg = {.user = &g_ramp, .now_ms = clock_ms, .temperature = ramp_temperature, .on_note = report_note, .on_event = report_event};
+    device_config cfg = {.user = &g_ramp,
+                         .now_ms = clock_ms,
+                         .temperature = ramp_temperature,
+                         .on_note = report_note,
+                         .on_event = report_event};
     tpp_link_config link_cfg;
-    tpp_link_udp_options udp = {TPP_LINK_HEAD(tpp_link_udp_options), .bind_ip = "127.0.0.1", .bind_port = local, .mtu = DEVICE_UNIT};
+    tpp_link_udp_options udp = {TPP_LINK_HEAD(tpp_link_udp_options),
+                                .bind_ip = "127.0.0.1", .bind_port = local,
+                                .mtu = DEVICE_UNIT};
     char address[32];
     int32_t rc = device_setup(&g_device, &cfg, &link_cfg);
     if (rc != TPP_LINK_OK || tpp_link_conn_memory_size(&link_cfg) > sizeof g_memory) {
         return 1;
     }
     (void)snprintf(address, sizeof address, "127.0.0.1:%" PRIu32, remote);
-    rc = tpp_link_udp_connect(&g_conn, address, &udp, &link_cfg, g_memory, sizeof g_memory);
+    rc = tpp_link_udp_connect(&g_conn, address, &udp, &link_cfg, g_memory,
+                              sizeof g_memory);
     if (rc == TPP_LINK_E_IO) {
         return EXIT_PORT;
     }
     return rc == TPP_LINK_OK && device_start(&g_device, &g_conn) == TPP_LINK_OK ? 0 : 1;
 }
 
-/** Runs the C starter device over UDP between two local ports, for SECONDS or until a signal. */
+/** Runs the C starter device over UDP between two local ports, for SECONDS or until a
+ * signal. */
 int main(int argc, char **argv) {
     uint32_t local = 0, remote = 0, seconds = 0;
     uint64_t start, wake;
     int rc;
     (void)setvbuf(stdout, NULL, _IOLBF, 0);
-    if (argc < 3 || argc > 4 || !port_of(argv[1], &local) || !port_of(argv[2], &remote) || (argc == 4 && !port_of(argv[3], &seconds))) {
+    if (argc < 3 || argc > 4 || !port_of(argv[1], &local) || !port_of(argv[2], &remote) ||
+        (argc == 4 && !port_of(argv[3], &seconds))) {
         (void)fprintf(stderr, "usage: %s LOCAL_PORT REMOTE_PORT [SECONDS]\n", argv[0]);
         return EXIT_USAGE;
     }
-    printf("device: starter_device (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32 " to 127.0.0.1:%" PRIu32 "\n", local, remote);
-    printf("device: table: %" PRIu32 " names, names digest 0x%08" PRIx32 ", schema digest 0x%08" PRIx32 "\n", link_table.names_count, link_table.names_digest,
-           link_table.schema_digest);
+    printf("device: starter_device (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32
+           " to 127.0.0.1:%" PRIu32 "\n",
+           local, remote);
+    printf("device: table: %" PRIu32 " names, names digest 0x%08" PRIx32
+           ", schema digest 0x%08" PRIx32 "\n",
+           link_table.names_count, link_table.names_digest, link_table.schema_digest);
     (void)signal(SIGINT, on_signal);
     (void)signal(SIGTERM, on_signal);
     rc = open_link(local, remote);
     if (rc != 0) {
-        printf("device: %s\n", rc == EXIT_PORT ? "cannot bind the port" : "set-up failed");
+        printf("device: %s\n",
+               rc == EXIT_PORT ? "cannot bind the port" : "set-up failed");
         return rc;
     }
     printf("device: listening\n");
     start = tpp_os_now_ms();
-    while (!g_stop && (seconds == 0u || tpp_os_now_ms() - start < (uint64_t)seconds * 1000u)) {
+    while (!g_stop &&
+           (seconds == 0u || tpp_os_now_ms() - start < (uint64_t)seconds * 1000u)) {
         (void)device_turn(&g_device, &wake);
         (void)tpp_link_conn_wait(&g_conn, wake);
     }

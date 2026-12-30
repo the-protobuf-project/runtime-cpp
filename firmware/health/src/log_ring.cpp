@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/src/log_ring.cpp log_ring.cpp: the ring of log lines. @ingroup fw_health */
+/** @file firmware/health/src/log_ring.cpp log_ring.cpp: the ring of log lines.
+ * @ingroup fw_health */
 #include "tpp/firmware/health/log_ring.hpp"
 
 #include "tpp/firmware/health/kept_log.hpp"
@@ -29,8 +30,10 @@ const LogEntry* LogRing::after(std::uint32_t sequence) const {
   }
   std::uint32_t newer = count_;  // how many lines are newer than the given one
   if (sequence >= 1 && sequence <= kLastSequence) {
-    // The numbers go round from kLastSequence to 1, so the distance does too: a number above the newest is a long way back.
-    const std::uint32_t distance = last_ >= sequence ? last_ - sequence : last_ + (kLastSequence - sequence);
+    // The numbers go round from kLastSequence to 1, so the distance does too: a number
+    // above the newest is a long way back.
+    const std::uint32_t distance =
+        last_ >= sequence ? last_ - sequence : last_ + (kLastSequence - sequence);
     newer = distance < count_ ? distance : count_;
   }
   return newer == 0 ? nullptr : &lines_[(head_ + kLines - newer) % kLines];
@@ -53,7 +56,8 @@ std::size_t LogRing::Print(const LogEntry& entry, std::span<char> out) {
     say(' ');
     char digits[10];  // of a number of 32 bits, last digit first
     std::size_t k = 0;
-    std::uint32_t v = entry.value < 0 ? 0u - static_cast<std::uint32_t>(entry.value) : static_cast<std::uint32_t>(entry.value);
+    std::uint32_t v = entry.value < 0 ? 0u - static_cast<std::uint32_t>(entry.value)
+                                      : static_cast<std::uint32_t>(entry.value);
     do {
       digits[k++] = static_cast<char>('0' + v % 10u);
       v /= 10u;

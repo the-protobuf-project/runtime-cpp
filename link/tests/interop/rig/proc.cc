@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/rig/proc.cc The child process of the orchestrator; see proc.h. @ingroup link_tests */
+/** @file link/tests/interop/rig/proc.cc The child process of the orchestrator; see
+ * proc.h. @ingroup link_tests */
 #include "link/tests/interop/rig/proc.h"
 
 #include <fcntl.h>
@@ -38,13 +39,15 @@ std::vector<std::string> SplitCommand(const std::string& cmd) {
 }
 
 namespace {
-/// Makes fd close on exec, so that a second child does not inherit the pipes of the first.
+/// Makes fd close on exec, so that a second child does not inherit the pipes of the
+/// first.
 void CloseOnExec(int fd) {
   (void)fcntl(fd, F_SETFD, FD_CLOEXEC);
 }
 }  // namespace
 
-/// Starts argv as a child with pipes to its stdin and from its stdout. @return false when the pipes or the start fail
+/// Starts argv as a child with pipes to its stdin and from its stdout. @return false when
+/// the pipes or the start fail
 bool Proc::Spawn(const std::vector<std::string>& argv) {
   if (argv.empty()) {
     return false;
@@ -87,7 +90,8 @@ bool Proc::Spawn(const std::vector<std::string>& argv) {
   return true;
 }
 
-/// Writes line and a newline to the child, all of it. @return false when the pipe is closed
+/// Writes line and a newline to the child, all of it. @return false when the pipe is
+/// closed
 bool Proc::WriteLine(const std::string& line) {
   const std::string s = line + "\n";
   std::size_t off = 0;
@@ -104,7 +108,8 @@ bool Proc::WriteLine(const std::string& line) {
   return true;
 }
 
-/// Reads what the child wrote into the buffer. @return false at the end of its output or on an error
+/// Reads what the child wrote into the buffer. @return false at the end of its output or
+/// on an error
 bool Proc::Fill() {
   char b[4096];
   for (;;) {
@@ -120,7 +125,8 @@ bool Proc::Fill() {
   }
 }
 
-/// Takes the first whole line out of the buffer into line. @return false when the buffer has none
+/// Takes the first whole line out of the buffer into line. @return false when the buffer
+/// has none
 bool Proc::PopLine(std::string* line) {
   const std::size_t at = buf_.find('\n');
   if (at == std::string::npos) {
@@ -131,7 +137,8 @@ bool Proc::PopLine(std::string* line) {
   return true;
 }
 
-/// Reads one line of the child into line, waiting at most timeout_ms for each read. @return false on a timeout (timed_out() is then true) or at the end of its output
+/// Reads one line of the child into line, waiting at most timeout_ms for each read.
+/// @return false on a timeout (timed_out() is then true) or at the end of its output
 bool Proc::ReadLine(std::string* line, int timeout_ms) {
   timed_out_ = false;
   while (!PopLine(line)) {
@@ -175,7 +182,8 @@ void Proc::Kill() {
   from_ = -1;
 }
 
-/// Waits for the child to end and closes its pipes. @return its exit code, -1 when it did not exit by itself
+/// Waits for the child to end and closes its pipes. @return its exit code, -1 when it did
+/// not exit by itself
 int Proc::Wait() {
   int code = -1;
   if (pid_ != 0) {

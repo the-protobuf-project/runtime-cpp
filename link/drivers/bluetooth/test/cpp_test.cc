@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/cpp_test.cc The C++ layer: Storage and bluetooth::Memory with the fake stack, Connect and Use returning a Connection, wait, release and a constinit Memory. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/cpp_test.cc The C++ layer: Storage and
+ * bluetooth::Memory with the fake stack, Connect and Use returning a Connection, wait,
+ * release and a constinit Memory. @ingroup link_bluetooth */
 #include <thread>
 
 #include "link/drivers/bluetooth/bluetooth.hpp"
@@ -13,7 +15,8 @@ using namespace tpp::link;
 
 constexpr Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
 const Config kConfig{.names = {.count = 2, .digest = 0x7E31}, .codecs = {Codec::Raw}};
-static constinit bluetooth::Memory<> g_memory;  // constant-initialised: no constructor runs at start-up
+static constinit bluetooth::Memory<>
+    g_memory;  // constant-initialised: no constructor runs at start-up
 static constinit Storage<kLimits> g_storage;
 
 /// The number of a Status, to compare with a C code.
@@ -28,8 +31,10 @@ std::int32_t Code(Status::Code c) {
 /// The tests of the C++ factory bluetooth::Connect over the fake stack.
 class Cpp : public bttest::BtTest {};
 
-TEST_F(Cpp, ConnectReturnsAConnectionThatOpensAfterTheSubscriptionAndClosingStopsTheStack) {
-  bluetooth::Memory<> memory;  // declared first: it ends last, after the storage closed the conn that lives in it
+TEST_F(Cpp,
+       ConnectReturnsAConnectionThatOpensAfterTheSubscriptionAndClosingStopsTheStack) {
+  bluetooth::Memory<> memory;  // declared first: it ends last, after the storage closed
+                               // the conn that lives in it
   Storage<kLimits> storage;
   auto made = bluetooth::Connect(storage, memory, "cpp-test", kConfig);
   ASSERT_TRUE(made);
@@ -37,7 +42,8 @@ TEST_F(Cpp, ConnectReturnsAConnectionThatOpensAfterTheSubscriptionAndClosingStop
   EXPECT_TRUE(c.open());
   EXPECT_EQ(fake.name, "cpp-test");
   Arrive();
-  for (std::uint64_t t = tpp_os_now_ms(), end = t + 2000; tpp_os_now_ms() < end && fake.notifies == 0;) {
+  for (std::uint64_t t = tpp_os_now_ms(), end = t + 2000;
+       tpp_os_now_ms() < end && fake.notifies == 0;) {
     c.pump(tpp_os_now_ms());
   }
   EXPECT_GE(fake.notifies, 1);  // the HELLO went out once the subscription was reported
@@ -64,7 +70,8 @@ TEST_F(Cpp, UseBorrowsTheStackAndTheStorageGoingOutOfScopeOnlyUnbinds) {
 }
 
 TEST_F(Cpp, AStorageInUseAndAStackThatIsNotRegisteredAreBadState) {
-  bluetooth::Memory<> memory, other;  // declared first: it ends last, after the storage closed the conn that lives in it
+  bluetooth::Memory<> memory, other;  // declared first: it ends last, after the storage
+                                      // closed the conn that lives in it
   Storage<kLimits> storage;
   tpp_bt_port stack = {};
   const auto unregistered = bluetooth::Use(storage, memory, stack, kConfig);
@@ -81,11 +88,13 @@ TEST_F(Cpp, AStorageInUseAndAStackThatIsNotRegisteredAreBadState) {
 }
 
 TEST_F(Cpp, ARefusedStackIsIoWithItsCodeAndTheStorageIsFree) {
-  bluetooth::Memory<> memory;  // declared first: it ends last, after the storage closed the conn that lives in it
+  bluetooth::Memory<> memory;  // declared first: it ends last, after the storage closed
+                               // the conn that lives in it
   Storage<kLimits> storage;
   int os_error = 0;
   fake.FailStart(true);
-  const auto made = bluetooth::Connect(storage, memory, "x", kConfig, {.os_error = &os_error});
+  const auto made =
+      bluetooth::Connect(storage, memory, "x", kConfig, {.os_error = &os_error});
   ASSERT_FALSE(made);
   EXPECT_EQ(Code(made.status()), Code(Status::Io));
   EXPECT_EQ(os_error, 77);
@@ -97,10 +106,13 @@ TEST_F(Cpp, ARefusedStackIsIoWithItsCodeAndTheStorageIsFree) {
 TEST_F(Cpp, ANullNameIsRefusedAndTheUnitIsTheSmallerOfTheMemoryAndTheLimits) {
   bluetooth::Memory<100> small;
   Storage<kLimits> storage;
-  EXPECT_EQ(Code(bluetooth::Connect(storage, small, nullptr, kConfig).status()), Code(Status::InvalidArgument));
+  EXPECT_EQ(Code(bluetooth::Connect(storage, small, nullptr, kConfig).status()),
+            Code(Status::InvalidArgument));
   EXPECT_FALSE(storage.in_use());
   EXPECT_EQ(fake.starts, 0);
-  ASSERT_TRUE(bluetooth::Connect(storage, small, "x", kConfig));  // Limits::mtu is 244, the Memory states 100: the link is made for 100
+  ASSERT_TRUE(bluetooth::Connect(
+      storage, small, "x",
+      kConfig));  // Limits::mtu is 244, the Memory states 100: the link is made for 100
   EXPECT_EQ(fake.preferred_unit, 100U);
   Arrive(517);
 }
@@ -114,7 +126,8 @@ TEST_F(Cpp, EncryptedReachesThePortAndAMemoryOfAnotherSizeWorks) {
 }
 
 TEST_F(Cpp, WaitSleepsUntilTheTimeAndWakesAtOnceForARecord) {
-  bluetooth::Memory<> memory;  // declared first: it ends last, after the storage closed the conn that lives in it
+  bluetooth::Memory<> memory;  // declared first: it ends last, after the storage closed
+                               // the conn that lives in it
   Storage<kLimits> storage;
   auto made = bluetooth::Connect(storage, memory, "x", kConfig);
   ASSERT_TRUE(made);
@@ -138,7 +151,8 @@ TEST_F(Cpp, AConstinitMemoryAndStorageServeAConnection) {
   EXPECT_TRUE(made.value().open());
   g_storage.release();
   EXPECT_FALSE(g_storage.in_use());
-  EXPECT_TRUE(bluetooth::Connect(g_storage, g_memory, "static", kConfig));  // the memory is free again
+  EXPECT_TRUE(bluetooth::Connect(g_storage, g_memory, "static",
+                                 kConfig));  // the memory is free again
   g_storage.release();
 }
 

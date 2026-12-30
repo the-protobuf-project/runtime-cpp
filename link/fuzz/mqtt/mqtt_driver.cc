@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/fuzz/mqtt/mqtt_driver.cc
- * Standalone driver of the MQTT 5 codec target, built with the host compiler and no libFuzzer: it replays every file of a corpus folder, then runs seeded mutations of the seeds and of
- * the corpus (flips, cuts, insertions, overwrites). A weaker substitute for libFuzzer (no coverage feedback); run it under --config=asan and --config=ubsan.
- * Usage: mqtt_driver [--corpus=DIR] [--seed=N] [--iterations=N] [--hex=BYTES] [--write-corpus=DIR]. On a failure the input is printed in hex.
+ * Standalone driver of the MQTT 5 codec target, built with the host compiler and no
+ * libFuzzer: it replays every file of a corpus folder, then runs seeded mutations of the
+ * seeds and of the corpus (flips, cuts, insertions, overwrites). A weaker substitute for
+ * libFuzzer (no coverage feedback); run it under --config=asan and --config=ubsan. Usage:
+ * mqtt_driver [--corpus=DIR] [--seed=N] [--iterations=N] [--hex=BYTES]
+ * [--write-corpus=DIR]. On a failure the input is printed in hex.
  * @ingroup link_fuzz */
 #include <dirent.h>
 
@@ -27,7 +30,8 @@ const tpp_fuzz::Bytes* g_input = nullptr;
 /// A crash signal: prints the input that caused it, then dies with the same signal.
 void Report(int sig) {
   if (g_input != nullptr) {
-    std::fprintf(stderr, "FAILURE (signal %d), input (hex): %s\n", sig, tpp_fuzz::ToHex(g_input->data(), g_input->size()).c_str());
+    std::fprintf(stderr, "FAILURE (signal %d), input (hex): %s\n", sig,
+                 tpp_fuzz::ToHex(g_input->data(), g_input->size()).c_str());
   }
   std::signal(sig, SIG_DFL);
   std::raise(sig);
@@ -42,7 +46,9 @@ void Run(const tpp_fuzz::Bytes& in) {
 
 /// A mutation of b: one to four random flips, overwrites, inserts, erases or truncations.
 tpp_fuzz::Bytes Mutate(tpp_fuzz::Bytes b, std::mt19937_64* rng) {
-  const auto pick = [&](std::size_t n) { return n == 0 ? 0 : static_cast<std::size_t>((*rng)() % n); };
+  const auto pick = [&](std::size_t n) {
+    return n == 0 ? 0 : static_cast<std::size_t>((*rng)() % n);
+  };
   for (int rounds = 1 + static_cast<int>(pick(4)); rounds > 0; rounds--) {
     switch (pick(5)) {
       case 0:
@@ -61,7 +67,8 @@ tpp_fuzz::Bytes Mutate(tpp_fuzz::Bytes b, std::mt19937_64* rng) {
         }
         break;
       case 3:
-        b.insert(b.begin() + static_cast<long>(pick(b.size() + 1)), static_cast<std::uint8_t>((*rng)()));
+        b.insert(b.begin() + static_cast<long>(pick(b.size() + 1)),
+                 static_cast<std::uint8_t>((*rng)()));
         break;
       default:
         if (b.size() > 1) {
@@ -75,7 +82,8 @@ tpp_fuzz::Bytes Mutate(tpp_fuzz::Bytes b, std::mt19937_64* rng) {
 
 }  // namespace
 
-/// Runs the seeds, the corpus files and then mutations of them; or runs one --hex input, or writes the corpus.
+/// Runs the seeds, the corpus files and then mutations of them; or runs one --hex input,
+/// or writes the corpus.
 int main(int argc, char* const* argv) {
   unsigned long long seed = 1, iterations = 10000;
   std::string corpus;
@@ -101,14 +109,17 @@ int main(int argc, char* const* argv) {
     } else if (a.rfind("--write-corpus=", 0) == 0) {
       for (const auto& [name, bytes] : tpp_fuzz::MqttSeeds()) {
         std::ofstream f(a.substr(15) + "/" + name + ".bin", std::ios::binary);
-        f.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+        f.write(reinterpret_cast<const char*>(bytes.data()),
+                static_cast<std::streamsize>(bytes.size()));
         if (!f) {
           return 2;
         }
       }
       return 0;
     } else {
-      std::fprintf(stderr, "usage: mqtt_driver [--corpus=DIR] [--seed=N] [--iterations=N] [--hex=BYTES] [--write-corpus=DIR]\n");
+      std::fprintf(stderr,
+                   "usage: mqtt_driver [--corpus=DIR] [--seed=N] [--iterations=N] "
+                   "[--hex=BYTES] [--write-corpus=DIR]\n");
       return 2;
     }
   }
@@ -119,7 +130,8 @@ int main(int argc, char* const* argv) {
         continue;
       }
       std::ifstream f(corpus + "/" + e->d_name, std::ios::binary);
-      pool.emplace_back(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+      pool.emplace_back(std::istreambuf_iterator<char>(f),
+                        std::istreambuf_iterator<char>());
       Run(pool.back());
       files++;
     }
@@ -132,6 +144,9 @@ int main(int argc, char* const* argv) {
   for (unsigned long long i = 0; i < iterations; i++) {
     Run(Mutate(pool[rng() % pool.size()], &rng));
   }
-  std::printf("mqtt: %u corpus files, %zu inputs in the pool, %llu mutations (seed %llu), no failure\n", files, pool.size(), iterations, seed);
+  std::printf(
+      "mqtt: %u corpus files, %zu inputs in the pool, %llu mutations (seed %llu), no "
+      "failure\n",
+      files, pool.size(), iterations, seed);
   return 0;
 }

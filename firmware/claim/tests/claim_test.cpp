@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/claim/tests/claim_test.cpp claim_test.cpp: the claim over a real session: the first claim, the second one, a restart, a lost link, what is refused while Unclaimed, and a device without the option. @ingroup fw_claim */
+/** @file firmware/claim/tests/claim_test.cpp claim_test.cpp: the claim over a real
+ * session: the first claim, the second one, a restart, a lost link, what is refused while
+ * Unclaimed, and a device without the option. @ingroup fw_claim */
 #include "claim_rig.hpp"
 #include "crash_rig.hpp"
 
@@ -20,8 +22,11 @@ TEST(Claim, ANewDeviceIsUnclaimedItsOutputsAreSafeAndItRefusesEveryOtherMethod) 
   EXPECT_EQ(r->app.up_runs, 0);
   EXPECT_FALSE(r->runner.serving());
   EXPECT_EQ(r->Switch(true), Rpc::FailedPrecondition);
-  EXPECT_EQ(r->Ask({0x0A, 0x00}), Rpc::FailedPrecondition);  // describe, a command of the device service
-  EXPECT_EQ(r->Ask({}), Rpc::FailedPrecondition);            // no member: one that a later host knows looks the same
+  EXPECT_EQ(r->Ask({0x0A, 0x00}),
+            Rpc::FailedPrecondition);  // describe, a command of the device service
+  EXPECT_EQ(
+      r->Ask({}),
+      Rpc::FailedPrecondition);  // no member: one that a later host knows looks the same
   EXPECT_EQ(sim::level(fv::kLedPin), 0);
   EXPECT_EQ(sim::level(fv::kRelayPin), 0);
   EXPECT_EQ(r->runner.life(), Life::Unclaimed);
@@ -48,7 +53,8 @@ TEST(Claim, TheFirstClaimStartsTheApplicationAndTheSecondIsRefused) {
   EXPECT_EQ(r->Text(), "already claimed");
   EXPECT_EQ(r->runner.life(), Life::Running);
   EXPECT_EQ(r->app.started_runs, 1);
-  EXPECT_EQ(r->Ask({0x0A, 0x00}), Rpc::Unimplemented);  // this device has no device service
+  EXPECT_EQ(r->Ask({0x0A, 0x00}),
+            Rpc::Unimplemented);  // this device has no device service
 }
 
 TEST(Claim, SurvivesARestartACrashAndAPowerLoss) {
@@ -112,7 +118,8 @@ TEST(Claim, BytesThatAreNoCommandAreRefusedAndDoNotClaim) {
   EXPECT_EQ(r->Ask({0x92}), Rpc::InvalidArgument);
   EXPECT_EQ(r->Ask({0x92, 0x01}), Rpc::InvalidArgument);
   EXPECT_EQ(r->Ask({0x92, 0x01, 0x05}), Rpc::InvalidArgument);  // a length past the end
-  EXPECT_EQ(r->Ask({0x90, 0x01, 0x01}), Rpc::InvalidArgument);  // a number where a message must be
+  EXPECT_EQ(r->Ask({0x90, 0x01, 0x01}),
+            Rpc::InvalidArgument);  // a number where a message must be
   EXPECT_EQ(r->Ask({0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x01}), Rpc::InvalidArgument);
   EXPECT_EQ(r->Ask({0x92, 0x01, 0x00, 0x0A, 0x00}), Rpc::InvalidArgument);  // two members
   EXPECT_EQ(r->runner.life(), Life::Unclaimed);
@@ -128,7 +135,8 @@ TEST(Claim, AnUnclaimedDeviceSleepsAndRunsNothingOfTheApplication) {
   ASSERT_TRUE(r->runner.post({1, 2}).ok());
   r->For(500);
   EXPECT_EQ(runs, 0);
-  EXPECT_GT(r->runner.run_due(r->now), r->now);  // the alarm that is due does not keep it awake
+  EXPECT_GT(r->runner.run_due(r->now),
+            r->now);  // the alarm that is due does not keep it awake
 }
 
 TEST(Claim, SafeWithNoOwnerAnswersOnlyTheClaimAndStaysSafe) {

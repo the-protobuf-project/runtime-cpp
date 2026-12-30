@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/boards/pico2w/board.c The board "pico2w": the nonce source over get_rand_32 of pico_rand, and the UART table of board_config.h; see board.h. @ingroup link_boards */
+/** @file link/platforms/boards/pico2w/board.c The board "pico2w": the nonce source over
+ * get_rand_32 of pico_rand, and the UART table of board_config.h; see board.h.
+ * @ingroup link_boards */
 #include "board.h"
 #include "board_config.h"
 
@@ -19,8 +21,11 @@ uint32_t tpp_board_nonce(void *user) {
     return 0u;
 }
 
-/** One entry per UART that board_config.h lists; the macro reads the symbols of UART n. */
-#define TPP_UART_ENTRY(n) {(n), (TPP_PICO2W_UART##n##_TX), (TPP_PICO2W_UART##n##_RX), (TPP_PICO2W_UART##n##_BAUD)}
+/** One entry per UART that board_config.h lists; the macro reads the symbols of UART n.
+ */
+#define TPP_UART_ENTRY(n)                                       \
+    {(n), (TPP_PICO2W_UART##n##_TX), (TPP_PICO2W_UART##n##_RX), \
+     (TPP_PICO2W_UART##n##_BAUD)}
 
 const tpp_board_uart tpp_board_uarts[] = {
 #if TPP_PICO2W_UART0

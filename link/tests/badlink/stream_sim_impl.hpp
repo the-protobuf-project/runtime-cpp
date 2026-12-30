@@ -1,21 +1,26 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/badlink/stream_sim_impl.hpp The members of Sim (stream_sim.hpp): the failure, the calls of the app, and the loop (the device handlers are in stream_sim_device.hpp). @ingroup link_tests */
+/** @file link/tests/badlink/stream_sim_impl.hpp The members of Sim (stream_sim.hpp): the
+ * failure, the calls of the app, and the loop (the device handlers are in
+ * stream_sim_device.hpp). @ingroup link_tests */
 #ifndef TPP_TESTS_BADLINK_STREAM_SIM_IMPL_HPP_
 #define TPP_TESTS_BADLINK_STREAM_SIM_IMPL_HPP_
 
 namespace badstream {
 
-/// The virtual time a call may last, ms (the call's deadline), and how much longer than that the test waits before it calls the call stuck.
+/// The virtual time a call may last, ms (the call's deadline), and how much longer than
+/// that the test waits before it calls the call stuck.
 inline constexpr std::uint32_t kDeadlineMs = 1500000, kStuckMarginMs = 20000;
 
 /// The definition of Sim::Fail (documented in stream_sim.hpp).
-template <Limits L> void Sim<L>::Fail(const char* what, std::uint32_t a, std::uint32_t b) {
+template <Limits L>
+void Sim<L>::Fail(const char* what, std::uint32_t a, std::uint32_t b) {
   if (!tally.fail.empty()) {
     return;
   }
   char t[160];
-  std::snprintf(t, sizeof t, "%s (%u, %u) at %llu ms", what, static_cast<unsigned>(a), static_cast<unsigned>(b),
+  std::snprintf(t, sizeof t, "%s (%u, %u) at %llu ms", what, static_cast<unsigned>(a),
+                static_cast<unsigned>(b),
                 static_cast<unsigned long long>(tally.vtime_ms));
   tally.fail = t;
 }
@@ -25,16 +30,24 @@ template <Limits L> void Sim<L>::Settle(Slot& s, std::uint32_t shape, Rpc r) {
   s.done = true, s.status = r;
   if (r == Rpc::Ok) {
     ++tally.ok;
-    const bool whole = shape == 0 ? s.ended : s.got == s.n && (shape == 1 || s.ended);  // sum: the reply is the count, checked by its handler
+    const bool whole =
+        shape == 0
+            ? s.ended
+            : s.got == s.n &&
+                  (shape == 1 ||
+                   s.ended);  // sum: the reply is the count, checked by its handler
     if (!whole) {
       Fail("a call ended Ok before its items were all there", shape, s.got);
     }
   } else if (r == Rpc::Unavailable) {
-    ++tally.unavailable;  // the session was lost: accepted, with the items so far exactly once and in order
+    ++tally.unavailable;  // the session was lost: accepted, with the items so far exactly
+                          // once and in order
   } else if (r == Rpc::DeadlineExceeded || r == Rpc::ResourceExhausted) {
-    ++tally.deadline;  // accepted by name: the deadline passed, or the peer stayed BUSY for nine sends of one message (spec.md section 6.6)
+    ++tally.deadline;  // accepted by name: the deadline passed, or the peer stayed BUSY
+                       // for nine sends of one message (spec.md section 6.6)
   } else {
-    Fail("a call ended with a status that the test does not accept", shape, static_cast<std::uint32_t>(r));
+    Fail("a call ended with a status that the test does not accept", shape,
+         static_cast<std::uint32_t>(r));
   }
 }
 
@@ -44,7 +57,8 @@ template <Limits L> bool Sim<L>::StartRound(std::uint32_t round, std::uint64_t n
   for (std::uint32_t k = 0; k < 3; ++k) {
     Slot& s = slot_[k];
     s = Slot{};
-    s.n = 700 + (round * 211 + k * 97) % 600, s.until = now + kDeadlineMs + kStuckMarginMs;
+    s.n = 700 + (round * 211 + k * 97) % 600,
+    s.until = now + kDeadlineMs + kStuckMarginMs;
     Slot* sp = &s;
     const auto item = [this, sp, k](Incoming<Item>& in) {
       if (in.value->n != (k == 1 ? sp->got + 1 : 2 * (sp->got + 1))) {
@@ -88,7 +102,8 @@ template <Limits L> bool Sim<L>::StartRound(std::uint32_t round, std::uint64_t n
 
 /// The definition of Sim::Tick (documented in stream_sim.hpp).
 template <Limits L> void Sim<L>::Tick(std::uint64_t now) {
-  for (Served& s : sv_) {  // the device: the items of count, as far as the credit goes, then its reply
+  for (Served& s : sv_) {  // the device: the items of count, as far as the credit goes,
+                           // then its reply
     for (; s.used && s.out && s.sent < s.wanted; ++s.sent) {
       const Status st = s.out->send(Item{s.sent + 1});
       if (st.ok()) {
@@ -106,7 +121,8 @@ template <Limits L> void Sim<L>::Tick(std::uint64_t now) {
     if (!s.active || s.done) {
       continue;
     }
-    for (int i = 0; k != 1 && i < 4 && s.next <= s.n && s.rc.send(Item{s.next}, now).ok(); ++i) {
+    for (int i = 0; k != 1 && i < 4 && s.next <= s.n && s.rc.send(Item{s.next}, now).ok();
+         ++i) {
       ++s.next;
     }
     if (k != 1 && s.next > s.n && !s.ended) {
@@ -155,8 +171,8 @@ template <Limits L> bool Sim<L>::Run(std::uint64_t target, std::uint32_t max_rou
 template <Limits L> tpp_host_bad_counters Sim<L>::Bad() const {
   tpp_host_bad_counters t = dev_->Bad();
   const tpp_host_bad_counters u = app_->Bad();
-  t.dropped += u.dropped, t.repeated += u.repeated, t.reordered += u.reordered, t.delayed += u.delayed, t.corrupted += u.corrupted, t.in += u.in,
-      t.out += u.out;
+  t.dropped += u.dropped, t.repeated += u.repeated, t.reordered += u.reordered,
+      t.delayed += u.delayed, t.corrupted += u.corrupted, t.in += u.in, t.out += u.out;
   return t;
 }
 

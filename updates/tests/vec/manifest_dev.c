@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/vec/manifest_dev.c The device of the manifest vectors (manifest_dev.h): the keys of a "device" line, and of an offer line, read into the facts of the device. @ingroup updates_tests */
+/** @file updates/tests/vec/manifest_dev.c The device of the manifest vectors
+ * (manifest_dev.h): the keys of a "device" line, and of an offer line, read into the
+ * facts of the device. @ingroup updates_tests */
 #include "updates/tests/vec/manifest_dev.h"
 
 #include <string.h>
@@ -63,8 +65,10 @@ static int dev_set(manifest_dev *d, const char *k, const char *v) {
     return 0;
 }
 
-/** Applies the key=value words from..to of a line to d, except the keys of the case itself (skip lists them, comma separated). */
-int manifest_dev_apply(manifest_dev *d, const vec_line *l, int from, int to, const char *skip) {
+/** Applies the key=value words from..to of a line to d, except the keys of the case
+ * itself (skip lists them, comma separated). */
+int manifest_dev_apply(manifest_dev *d, const vec_line *l, int from, int to,
+                       const char *skip) {
     for (int i = from; i < to; i++) {
         char key[40];
         const char *eq = strchr(l->w[i], '=');

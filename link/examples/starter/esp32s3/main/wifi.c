@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/starter/esp32s3/main/wifi.c The Wi-Fi bring-up of the UDP variant (wifi.h): the standard station of ESP-IDF, with its event group in static memory. @ingroup link_examples */
+/** @file link/examples/starter/esp32s3/main/wifi.c The Wi-Fi bring-up of the UDP variant
+ * (wifi.h): the standard station of ESP-IDF, with its event group in static memory.
+ * @ingroup link_examples */
 #include "wifi.h"
 
 #include <stdio.h>
@@ -18,18 +20,21 @@
 static StaticEventGroup_t g_group_memory;
 static EventGroupHandle_t g_group;
 
-/* Connects at the start and after every loss; sets the bit when the station has an address. */
+/* Connects at the start and after every loss; sets the bit when the station has an
+ * address. */
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     (void)arg;
     (void)data;
-    if (base == WIFI_EVENT && (id == WIFI_EVENT_STA_START || id == WIFI_EVENT_STA_DISCONNECTED)) {
+    if (base == WIFI_EVENT &&
+        (id == WIFI_EVENT_STA_START || id == WIFI_EVENT_STA_DISCONNECTED)) {
         (void)esp_wifi_connect();
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         (void)xEventGroupSetBits(g_group, GOT_IP_BIT);
     }
 }
 
-/* The non-volatile storage that the Wi-Fi driver keeps its calibration in; erased once if it is full or of a newer version. */
+/* The non-volatile storage that the Wi-Fi driver keeps its calibration in; erased once if
+ * it is full or of a newer version. */
 static esp_err_t start_storage(void) {
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -47,7 +52,8 @@ static esp_err_t start_station(const char *ssid, const char *password) {
     memset(&cfg, 0, sizeof cfg);
     strlcpy((char *)cfg.sta.ssid, ssid, sizeof cfg.sta.ssid);
     strlcpy((char *)cfg.sta.password, password, sizeof cfg.sta.password);
-    cfg.sta.threshold.authmode = password[0] == '\0' ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
+    cfg.sta.threshold.authmode =
+        password[0] == '\0' ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
     esp_err_t err = start_storage();
     if (err == ESP_OK) {
         err = esp_netif_init();
@@ -92,6 +98,7 @@ bool starter_wifi_start(const char *ssid, const char *password, uint32_t timeout
         printf("wifi: start failed: %s\n", esp_err_to_name(err));
         return false;
     }
-    const EventBits_t bits = xEventGroupWaitBits(g_group, GOT_IP_BIT, pdFALSE, pdFALSE, pdMS_TO_TICKS(timeout_ms));
+    const EventBits_t bits = xEventGroupWaitBits(g_group, GOT_IP_BIT, pdFALSE, pdFALSE,
+                                                 pdMS_TO_TICKS(timeout_ms));
     return (bits & GOT_IP_BIT) != 0u;
 }

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/security/hex.h
- * Hex strings for the security tests: a byte vector from hex text (spaces and newlines ignored) and the other way.
+ * Hex strings for the security tests: a byte vector from hex text (spaces and newlines
+ * ignored) and the other way.
  * @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_SECURITY_HEX_H_
 #define TPP_LINK_TESTS_SECURITY_HEX_H_
@@ -12,12 +13,16 @@
 
 namespace tpp_sec {
 
-/** The bytes of a hex string; a character that is not a hex digit and not a space is skipped. */
+/** The bytes of a hex string; a character that is not a hex digit and not a space is
+ * skipped. */
 inline std::vector<uint8_t> hex(const std::string& text) {
   std::vector<uint8_t> out;
   int half = -1;
   for (const char ch : text) {
-    const int v = (ch >= '0' && ch <= '9') ? ch - '0' : (ch >= 'a' && ch <= 'f') ? ch - 'a' + 10 : (ch >= 'A' && ch <= 'F') ? ch - 'A' + 10 : -1;
+    const int v = (ch >= '0' && ch <= '9')   ? ch - '0'
+                  : (ch >= 'a' && ch <= 'f') ? ch - 'a' + 10
+                  : (ch >= 'A' && ch <= 'F') ? ch - 'A' + 10
+                                             : -1;
     if (v < 0) {
       continue;
     }

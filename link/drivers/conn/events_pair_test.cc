@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/conn/events_pair_test.cc Two Connections over a scripted driver with an events hook: an acknowledged publish goes only after UP, the session is lost on DOWN, and the next UP
- * opens a new one with another nonce (api.md section 7.1). @ingroup link_conn */
+/** @file link/drivers/conn/events_pair_test.cc Two Connections over a scripted driver
+ * with an events hook: an acknowledged publish goes only after UP, the session is lost on
+ * DOWN, and the next UP opens a new one with another nonce (api.md section 7.1).
+ * @ingroup link_conn */
 #include <cstring>
 #include <vector>
 
@@ -85,7 +87,8 @@ struct Pair {
   }
   /// A publishes n; the status of the call.
   tpp::link::Status Publish(std::uint32_t n) {
-    return a.conn->publish(kNote, Note{n}, now, [this](Rpc r) { seen.results.push_back(r); });
+    return a.conn->publish(kNote, Note{n}, now,
+                           [this](Rpc r) { seen.results.push_back(r); });
   }
   Seen seen;                 ///< What happened.
   Device a{0, &kBoth};       ///< The end that publishes.
@@ -122,7 +125,8 @@ TEST(ConnEventsPair, DownLosesTheSessionAndTheNextUpOpensANewOneWithAnotherNonce
   p.Event(TPP_LINK_CONN_UP, 100);
   p.Run(50);
   ASSERT_TRUE(p.a.State() == State::Open);
-  const std::uint32_t first = p.a.script.sent.empty() ? 0U : HelloNonce(p.a.script.sent.front());
+  const std::uint32_t first =
+      p.a.script.sent.empty() ? 0U : HelloNonce(p.a.script.sent.front());
   p.Event(TPP_LINK_CONN_DOWN);
   p.Run(1);
   EXPECT_TRUE(p.a.State() == State::Closed);

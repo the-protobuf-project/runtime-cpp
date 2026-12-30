@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/store/tests/store_test.cpp store_test.cpp: the store alone: a value comes back after a restart, a power loss at every flash step leaves the old or the new value, and damage, a full store and
- * values of other versions give the defaults and say so. The tests of the defaults, the versions, ranges and sizes of records are in store_records_test.cpp. @ingroup fw_store */
+/** @file firmware/store/tests/store_test.cpp store_test.cpp: the store alone: a value
+ * comes back after a restart, a power loss at every flash step leaves the old or the new
+ * value, and damage, a full store and values of other versions give the defaults and say
+ * so. The tests of the defaults, the versions, ranges and sizes of records are in
+ * store_records_test.cpp. @ingroup fw_store */
 #include <array>
 #include <cstring>
 #include <utility>
@@ -75,7 +78,8 @@ TEST(Store, APowerLossAtEveryStepLeavesTheOldOrTheNewValueAndNoOtherKeyChanges) 
     EXPECT_TRUE(got == was);
   }
   EXPECT_TRUE(saw_old);
-  EXPECT_TRUE(saw_new);  // a cut after the commit: the new value although the call did not end
+  EXPECT_TRUE(
+      saw_new);  // a cut after the commit: the new value although the call did not end
 }
 
 TEST(Store, APowerLossWhileRemovingLeavesTheValueOrNothing) {
@@ -83,7 +87,8 @@ TEST(Store, APowerLossWhileRemovingLeavesTheValueOrNothing) {
     sim::reset();
     Store s;
     ASSERT_TRUE(s.save_u32(64, 1).ok());
-    sim::store_cut_after(cut);  // the change to 2 may be cut after its commit, so that two copies are there
+    sim::store_cut_after(cut);  // the change to 2 may be cut after its commit, so that
+                                // two copies are there
     (void)s.save_u32(64, 2);
     (void)s.erase(64);
     const bool gone = !sim::store_cut();

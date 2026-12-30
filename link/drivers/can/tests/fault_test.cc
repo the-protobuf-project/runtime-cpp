@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/fault_test.cc The binding under faults on the simulated bus (spec.md 4.8): a stream, frame loss, a bus-off and its recovery, two links on one bus, and the interop workload. @ingroup link_can */
+/** @file link/drivers/can/tests/fault_test.cc The binding under faults on the simulated
+ * bus (spec.md 4.8): a stream, frame loss, a bus-off and its recovery, two links on one
+ * bus, and the interop workload. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/can_rig.hpp"
@@ -18,14 +20,16 @@ std::vector<std::uint8_t> Bytes(std::size_t n, std::uint8_t seed) {
   return v;
 }
 
-/// A reply stream of ten items crosses the bus, classic or FD; the call ends OK with the items in order.
+/// A reply stream of ten items crosses the bus, classic or FD; the call ends OK with the
+/// items in order.
 void RunStream(std::uint32_t flags) {
   Rig rig;
   auto& a = rig.Add(0x200, 0x201, flags);
   auto& b = rig.Add(0x201, 0x200, flags);
   ASSERT_TRUE(rig.Until([&] { return a.open() && b.open(); }, 5000));
   ASSERT_EQ(a.Call(Bytes(8, 1), rig.now, 34), 0);
-  ASSERT_TRUE(rig.Until([&] { return !a.call_status.empty(); }, 20000)) << "the stream did not end";
+  ASSERT_TRUE(rig.Until([&] { return !a.call_status.empty(); }, 20000))
+      << "the stream did not end";
   EXPECT_EQ(a.call_status[0], 0u);
   ASSERT_EQ(a.items.size(), 10u);
   for (std::size_t i = 0; i < a.items.size(); i++) {
@@ -49,11 +53,16 @@ TEST(CanFaults, LostFramesAreRepairedByLink) {
   for (std::uint8_t i = 0; i < 20; i++) {
     const std::size_t before = a.pub_status.size();
     ASSERT_EQ(a.Publish(Bytes(20, i), rig.now, true), 0);
-    ASSERT_TRUE(rig.Until([&] { return a.pub_status.size() > before; }, 30000)) << "publish " << int(i);
+    ASSERT_TRUE(rig.Until([&] { return a.pub_status.size() > before; }, 30000))
+        << "publish " << int(i);
     EXPECT_EQ(a.pub_status.back(), 0u);
   }
-  EXPECT_EQ(b.messages.size(), 20u);  // each exactly once: a repeated unit is a duplicate that Link drops
-  EXPECT_GT(a.ctr().n_bs + a.ctr().n_as + b.ctr().n_cr + b.ctr().seq + a.ctr().unexpected + b.ctr().unexpected, 0u) << "the loss was not seen";
+  EXPECT_EQ(b.messages.size(),
+            20u);  // each exactly once: a repeated unit is a duplicate that Link drops
+  EXPECT_GT(a.ctr().n_bs + a.ctr().n_as + b.ctr().n_cr + b.ctr().seq +
+                a.ctr().unexpected + b.ctr().unexpected,
+            0u)
+      << "the loss was not seen";
 }
 
 TEST(CanFaults, DroppedFlowControlEndsByNBsAndLinkRepairs) {
@@ -61,7 +70,9 @@ TEST(CanFaults, DroppedFlowControlEndsByNBsAndLinkRepairs) {
   auto& a = rig.Add(0x100, 0x101, 0);
   auto& b = rig.Add(0x101, 0x100, 0);
   ASSERT_TRUE(rig.Until([&] { return a.open() && b.open(); }, 5000));
-  tpp_can_sim_drop(&rig.bus, 1, 1);  // the next frame b sends is lost: the FC of the unit that a is about to send
+  tpp_can_sim_drop(
+      &rig.bus, 1,
+      1);  // the next frame b sends is lost: the FC of the unit that a is about to send
   ASSERT_EQ(a.Publish(Bytes(100, 4), rig.now, true), 0);
   ASSERT_TRUE(rig.Until([&] { return !b.messages.empty(); }, 20000));
   EXPECT_EQ(a.ctr().n_bs, 1u) << "the sender waited 1000 ms for an FC that never came";
@@ -71,7 +82,8 @@ TEST(CanFaults, DroppedFlowControlEndsByNBsAndLinkRepairs) {
 TEST(CanFaults, ReceiveQueueOverrunLosesTheUnitAndBlockSizePasses) {
   Rig overrun;
   auto& a = overrun.Add(0x100, 0x101, 0);
-  auto& b = overrun.Add(0x101, 0x100, 0);  // BS 0, STmin 0: every frame of the unit arrives at once
+  auto& b = overrun.Add(0x101, 0x100,
+                        0);  // BS 0, STmin 0: every frame of the unit arrives at once
   ASSERT_TRUE(overrun.Until([&] { return a.open() && b.open(); }, 5000));
   tpp_can_sim_set_rxq(&overrun.bus, 1, 3);
   b.period = 20;  // a slow application: 20 ms between two looks at the port
@@ -101,7 +113,8 @@ TEST(CanFaults, BusOffIsTransportDownAndRecoveryIsANewSession) {
   EXPECT_FALSE(a.open()) << "bus-off is transport down";
   EXPECT_GT(a.events.size(), lost_before);
   EXPECT_EQ(a.ctr().bus_off, 1u);
-  ASSERT_TRUE(rig.Until([&] { return a.open() && b.open(); }, 20000)) << "no new session after the recovery";
+  ASSERT_TRUE(rig.Until([&] { return a.open() && b.open(); }, 20000))
+      << "no new session after the recovery";
   ASSERT_EQ(a.Publish(Bytes(10, 1), rig.now, true), 0);
   ASSERT_TRUE(rig.Until([&] { return !b.messages.empty(); }, 5000));
 }
@@ -112,13 +125,16 @@ TEST(CanFaults, TwoLinksOnOneBusKeepApart) {
   auto& b = rig.Add(0x101, 0x100, 0);
   auto& c = rig.Add(0x300, 0x301, TPP_CAN_F_EXT);
   auto& d = rig.Add(0x301, 0x300, TPP_CAN_F_EXT);
-  ASSERT_TRUE(rig.Until([&] { return a.open() && b.open() && c.open() && d.open(); }, 8000));
+  ASSERT_TRUE(
+      rig.Until([&] { return a.open() && b.open() && c.open() && d.open(); }, 8000));
   ASSERT_EQ(a.Publish(Bytes(100, 1), rig.now, true), 0);
   ASSERT_EQ(c.Publish(Bytes(100, 2), rig.now, true), 0);
-  ASSERT_TRUE(rig.Until([&] { return !b.messages.empty() && !d.messages.empty(); }, 8000));
+  ASSERT_TRUE(
+      rig.Until([&] { return !b.messages.empty() && !d.messages.empty(); }, 8000));
   EXPECT_EQ(b.messages[0], Bytes(100, 1));
   EXPECT_EQ(d.messages[0], Bytes(100, 2));
-  // the 11-bit identifiers 0x100 and 0x101 beat the 29-bit 0x300 and 0x301 whenever both wait: the bus carried both formats
+  // the 11-bit identifiers 0x100 and 0x101 beat the 29-bit 0x300 and 0x301 whenever both
+  // wait: the bus carried both formats
   EXPECT_NE(tpp_can_sim_last_id(&rig.bus, 0), 0xFFFFFFFFu);
 }
 
@@ -131,10 +147,12 @@ TEST(CanFaults, TwoThousandMessagesOverALossyBus) {
   std::size_t done = 0;
   for (std::uint32_t i = 0; i < 2000 && rig.now < 3000000; i++) {
     const std::size_t before = a.pub_status.size();
-    while (a.Publish(Bytes(12 + i % 20, static_cast<std::uint8_t>(i)), rig.now, true) != 0) {
+    while (a.Publish(Bytes(12 + i % 20, static_cast<std::uint8_t>(i)), rig.now, true) !=
+           0) {
       rig.Run(1);
     }
-    ASSERT_TRUE(rig.Until([&] { return a.pub_status.size() > before; }, 60000)) << "message " << i;
+    ASSERT_TRUE(rig.Until([&] { return a.pub_status.size() > before; }, 60000))
+        << "message " << i;
     done += a.pub_status.back() == 0u;
   }
   EXPECT_EQ(done, 2000u);

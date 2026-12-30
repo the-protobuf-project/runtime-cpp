@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/call/calls_out_end.c
- * The caller side of a call, part two: how a call ends without a REPLY (spec.md sections 7.4, 7.5 and 8.7): cancel, the deadline, the CANCEL
- * that follows the REQUEST, and the session loss.
+ * The caller side of a call, part two: how a call ends without a REPLY (spec.md
+ * sections 7.4, 7.5 and 8.7): cancel, the deadline, the CANCEL that follows the REQUEST,
+ * and the session loss.
  * @ingroup link_call */
 #include "tpp/link/core/data/call/calls_out.h"
 
@@ -33,14 +34,19 @@ int32_t tpp_link_caller_cancel(tpp_link *l, uint32_t call_id) {
     return TPP_LINK_OK;
 }
 
-/// A call in Replied or Cancelling whose REQUEST is queued again after a BUSY is not sent again: the REQUEST is dropped and the entry freed. @param l the link @param i the index of the entry
+/// A call in Replied or Cancelling whose REQUEST is queued again after a BUSY is not sent
+/// again: the REQUEST is dropped and the entry freed. @param l the link @param i the
+/// index of the entry
 static void settle(tpp_link *l, uint32_t i) {
     const uint32_t slot = tpp_link_co_droppable(l, i);
     const uint8_t st = tpp_link_out_c(l, i)->state;
     const uint32_t channel = tpp_link_out_c(l, i)->channel;
-    if (slot != 0u && (st == (uint8_t)TPP_LINK_CO_REPLIED || st == (uint8_t)TPP_LINK_CO_CANCELLING) && tpp_link_chtx_drop(l, slot) == TPP_LINK_OK) {
+    if (slot != 0u &&
+        (st == (uint8_t)TPP_LINK_CO_REPLIED || st == (uint8_t)TPP_LINK_CO_CANCELLING) &&
+        tpp_link_chtx_drop(l, slot) == TPP_LINK_OK) {
         tpp_link_co_free(l, i);
-        (void)tpp_link_caller_flush(l); /* the position of the channel is free: a CANCEL that waited for it goes first */
+        (void)tpp_link_caller_flush(l); /* the position of the channel is free: a CANCEL
+                                           that waited for it goes first */
         (void)tpp_link_chtx_notify(l, channel);
     }
 }
@@ -58,8 +64,12 @@ int32_t tpp_link_caller_expire(tpp_link *l) {
     uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
         const tpp_link_call_out *e = tpp_link_out_c(l, i);
-        if ((e->state == (uint8_t)TPP_LINK_CO_ISSUED || e->state == (uint8_t)TPP_LINK_CO_WAITING) && tpp_link_time_due(tpp_link_now(l), e->deadline)) {
-            tpp_link_cnt_inc(l, TPP_LINK_C_CALLS_EXPIRED); /* not counted in Replied or Cancelling: those have no timer */
+        if ((e->state == (uint8_t)TPP_LINK_CO_ISSUED ||
+             e->state == (uint8_t)TPP_LINK_CO_WAITING) &&
+            tpp_link_time_due(tpp_link_now(l), e->deadline)) {
+            tpp_link_cnt_inc(
+                l, TPP_LINK_C_CALLS_EXPIRED); /* not counted in Replied or Cancelling:
+                                                 those have no timer */
             tpp_link_co_stop(l, i, (uint32_t)TPP_LINK_STATUS_DEADLINE_EXCEEDED);
             rc = TPP_LINK_OK;
         } else {
@@ -73,12 +83,19 @@ int32_t tpp_link_caller_flush(tpp_link *l) {
     uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
         tpp_link_call_out *e = tpp_link_out(l, i);
-        if (e->state == (uint8_t)TPP_LINK_CO_CANCELLING && (e->spare[1] & (uint8_t)TPP_LINK_COF_REQ_DONE) != 0u &&
-            (e->spare[1] & (uint8_t)TPP_LINK_COF_CANCEL_QUEUED) == 0u && tpp_link_chtx_queue_cancel(l, e->channel, i) == TPP_LINK_OK) {
-            e->spare[1] = (uint8_t)(e->spare[1] | (uint8_t)TPP_LINK_COF_CANCEL_QUEUED); /* it has the channel's in-flight position now */
+        if (e->state == (uint8_t)TPP_LINK_CO_CANCELLING &&
+            (e->spare[1] & (uint8_t)TPP_LINK_COF_REQ_DONE) != 0u &&
+            (e->spare[1] & (uint8_t)TPP_LINK_COF_CANCEL_QUEUED) == 0u &&
+            tpp_link_chtx_queue_cancel(l, e->channel, i) == TPP_LINK_OK) {
+            e->spare[1] =
+                (uint8_t)(e->spare[1] |
+                          (uint8_t)
+                              TPP_LINK_COF_CANCEL_QUEUED); /* it has the channel's
+                                                              in-flight position now */
         }
     }
-    tpp_link_strm_flush(l); /* then the grants and the ENDs that wait for a position (spec.md section 5.5) */
+    tpp_link_strm_flush(l); /* then the grants and the ENDs that wait for a position
+                               (spec.md section 5.5) */
     return TPP_LINK_OK;
 }
 
@@ -86,13 +103,18 @@ int32_t tpp_link_caller_clear(tpp_link *l) {
     uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
         tpp_link_call_out *e = tpp_link_out(l, i);
-        if (e->state == (uint8_t)TPP_LINK_CO_ISSUED || e->state == (uint8_t)TPP_LINK_CO_WAITING) {
-            e->state = (uint8_t)TPP_LINK_CO_FAILED; /* kept taken until its completion ran, so that no callback can issue a call */
+        if (e->state == (uint8_t)TPP_LINK_CO_ISSUED ||
+            e->state == (uint8_t)TPP_LINK_CO_WAITING) {
+            e->state =
+                (uint8_t)TPP_LINK_CO_FAILED; /* kept taken until its completion ran, so
+                                                that no callback can issue a call */
         } else {
-            tpp_link_co_free(l, i); /* Replied and Cancelling are not visible to the application: nothing is reported */
+            tpp_link_co_free(l, i); /* Replied and Cancelling are not visible to the
+                                       application: nothing is reported */
         }
     }
-    l->session.next_call_id = 0u; /* the counter starts at 1 in every session (spec.md section 7.4) */
+    l->session.next_call_id =
+        0u; /* the counter starts at 1 in every session (spec.md section 7.4) */
     return TPP_LINK_OK;
 }
 

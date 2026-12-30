@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/transport/tests/transport_test_rig.hpp The rig of transport_test.cpp: its constants, types and helpers, apart from its tests. @ingroup fw_transport */
+/** @file firmware/transport/tests/transport_test_rig.hpp The rig of transport_test.cpp:
+ * its constants, types and helpers, apart from its tests. @ingroup fw_transport */
 #ifndef FIRMWARE_TRANSPORT_TESTS_TRANSPORT_TEST_RIG_HPP_
 #define FIRMWARE_TRANSPORT_TESTS_TRANSPORT_TEST_RIG_HPP_
 
@@ -20,7 +21,8 @@ using tpp::link::Status;         ///< Short for tpp::link::Status.
 using tpp_fw_test::Host;         ///< Short for tpp_fw_test::Host.
 namespace sim = tpp::fw::sim;    ///< Short for tpp::fw::sim.
 
-/// The owner's application: Switch on chooses Bluetooth, Switch off the wire, as an owner would write it.
+/// The owner's application: Switch on chooses Bluetooth, Switch off the wire, as an owner
+/// would write it.
 struct ChoosingApp : fwtest::v1::LampApp<ChoosingApp> {
   /// Chooses and says what runs now.
   tpp::link::Rpc Switch(const fwtest::v1::SwitchRequest& q, fwtest::v1::State& s) {
@@ -31,15 +33,16 @@ struct ChoosingApp : fwtest::v1::LampApp<ChoosingApp> {
 
 /// One start of a device that has both, in the order of the generated entry.
 struct Device {
-  tpp::link::memory::Wire<244> cable, air;  ///< What stands for the USB socket and for the radio.
-  fwtest::v1::Store store;                  ///< The memory of the one link.
-  tpp::fw::Runner runner;                   ///< The runner.
-  ChoosingApp app;                          ///< The application.
-  TransportChoice choice;                   ///< What is tested.
-  Connection conn;                          ///< The link.
-  Host host;                                ///< The computer or the phone.
-  std::uint64_t now = 1000;                 ///< The clock.
-  int wire_opens = 0, radio_opens = 0;      ///< How often each was tried.
+  /// What stands for the USB socket and for the radio.
+  tpp::link::memory::Wire<244> cable, air;
+  fwtest::v1::Store store;              ///< The memory of the one link.
+  tpp::fw::Runner runner;               ///< The runner.
+  ChoosingApp app;                      ///< The application.
+  TransportChoice choice;               ///< What is tested.
+  Connection conn;                      ///< The link.
+  Host host;                            ///< The computer or the phone.
+  std::uint64_t now = 1000;             ///< The clock.
+  int wire_opens = 0, radio_opens = 0;  ///< How often each was tried.
 
   /// A device whose ini file says first.
   explicit Device(Transport first) : choice(first) {}
@@ -50,11 +53,15 @@ struct Device {
     }
     const auto wire = [&]() -> Result<Connection> {
       ++wire_opens;
-      return wire_works ? tpp::link::memory::Connect(store, cable.a(), fwtest::v1::LinkConfig()) : Result<Connection>(Status::Io);
+      return wire_works
+                 ? tpp::link::memory::Connect(store, cable.a(), fwtest::v1::LinkConfig())
+                 : Result<Connection>(Status::Io);
     };
     const auto radio = [&]() -> Result<Connection> {
       ++radio_opens;
-      return radio_works ? tpp::link::memory::Connect(store, air.a(), fwtest::v1::LinkConfig()) : Result<Connection>(Status::Io);
+      return radio_works
+                 ? tpp::link::memory::Connect(store, air.a(), fwtest::v1::LinkConfig())
+                 : Result<Connection>(Status::Io);
     };
     auto made = choice.open(runner.life() == tpp::fw::Life::Safe, wire, radio);
     if (!made) {
@@ -73,11 +80,14 @@ struct Device {
   }
   /// The host at the other end of t opens a session.
   bool Reached(Transport t) {
-    return host.Start(t == Transport::Bluetooth ? air.b() : cable.b()) && Until([this] { return host.opened && runner.serving(); });
+    return host.Start(t == Transport::Bluetooth ? air.b() : cable.b()) &&
+           Until([this] { return host.opened && runner.serving(); });
   }
   /// The host asks for a transport; the answer says whether Bluetooth runs now.
   bool Ask(bool bluetooth) {
-    return host.switch_lamp(bluetooth, now).ok() && Until([this] { return host.answer.done; }) && host.answer.status == tpp::link::Rpc::Ok;
+    return host.switch_lamp(bluetooth, now).ok() &&
+           Until([this] { return host.answer.done; }) &&
+           host.answer.status == tpp::link::Rpc::Ok;
   }
   /// Both ends close before the wires go.
   ~Device() {

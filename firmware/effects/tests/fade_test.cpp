@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/effects/tests/fade_test.cpp fade_test.cpp: the colours of a Fade at every millisecond: exact ends, no jump, a breath with no step that shows, and odd times. @ingroup fw_effects */
+/** @file firmware/effects/tests/fade_test.cpp fade_test.cpp: the colours of a Fade at
+ * every millisecond: exact ends, no jump, a breath with no step that shows, and odd
+ * times. @ingroup fw_effects */
 #include <algorithm>
 #include <cstdlib>
 
@@ -15,7 +17,8 @@ using tpp::fw::Mix;
 namespace {
 /// The largest change of a channel between two colours.
 int Jump(Colour a, Colour b) {
-  return std::max({std::abs(a.red - b.red), std::abs(a.green - b.green), std::abs(a.blue - b.blue)});
+  return std::max(
+      {std::abs(a.red - b.red), std::abs(a.green - b.green), std::abs(a.blue - b.blue)});
 }
 
 TEST(Fade, MixKeepsBothEndsExactForEveryLevelAndNeverTurnsBack) {
@@ -34,7 +37,8 @@ TEST(Fade, MixKeepsBothEndsExactForEveryLevelAndNeverTurnsBack) {
     last = now;
   }
   EXPECT_EQ(last, 255);
-  EXPECT_EQ(Mix(kDark, {200, 0, 0}, 32768).red, 50);  // half way for the eye is a quarter of the light
+  EXPECT_EQ(Mix(kDark, {200, 0, 0}, 32768).red,
+            50);  // half way for the eye is a quarter of the light
 }
 
 TEST(Fade, GoesToAColourAndStays) {
@@ -55,7 +59,8 @@ TEST(Fade, GoesToAColourAndStays) {
 TEST(Fade, ANewChangeInTheMiddleOfAnotherMakesNoJump) {
   Fade f;
   f.breathe({0, 4, 12}, {0, 12, 48}, 4000, 800, 0);
-  for (std::uint64_t cut : {1ull, 399ull, 800ull, 1700ull, 2799ull, 2800ull, 4801ull, 100000ull}) {
+  for (std::uint64_t cut :
+       {1ull, 399ull, 800ull, 1700ull, 2799ull, 2800ull, 4801ull, 100000ull}) {
     Fade g = f;
     const Colour before = g.at(cut);
     g.to({48, 0, 0}, 600, cut);

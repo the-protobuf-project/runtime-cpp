@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/memory/pair.c In-memory transport pair; see pair.h. @ingroup link_memory */
+/** @file link/drivers/memory/pair.c In-memory transport pair; see pair.h.
+ * @ingroup link_memory */
 #include "link/drivers/memory/pair.h"
 
 #include <stddef.h>
 
-/** send of one end: datagram units are limited by the mtu, stream chunks by the slot size. @param user the end @param unit the bytes @param len their count @return TPP_LINK_OK, or an error code of the queue or the end */
+/** send of one end: datagram units are limited by the mtu, stream chunks by the slot
+ * size. @param user the end @param unit the bytes @param len their count @return
+ * TPP_LINK_OK, or an error code of the queue or the end */
 static int32_t pair_send(void *user, const uint8_t *unit, uint32_t len) {
     tpp_host_pair_end *e = (tpp_host_pair_end *)user;
     if (e == NULL || e->tx == NULL) {
@@ -21,7 +24,9 @@ static int32_t pair_send(void *user, const uint8_t *unit, uint32_t len) {
     return tpp_host_queue_push(e->tx, unit, len);
 }
 
-/** receive of one end: a whole unit with boundaries, else any chunk of the stream. @param user the end @param buf receives the bytes @param cap its bytes @param len receives their count @return TPP_LINK_OK, or an error code of the queue or the end */
+/** receive of one end: a whole unit with boundaries, else any chunk of the stream.
+ * @param user the end @param buf receives the bytes @param cap its bytes @param len
+ * receives their count @return TPP_LINK_OK, or an error code of the queue or the end */
 static int32_t pair_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_pair_end *e = (tpp_host_pair_end *)user;
     if (e == NULL || e->rx == NULL) {

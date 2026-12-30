@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/messages/rig.h A rig for the message layer tests: one link with a clock, an on_message handler whose result a test sets, and one ordered log of
- * everything the application sees (messages, results, events), so that the order of spec.md sections 6.7 and 8.7 can be asserted.
- * The handshake is that of the vectors: three names, one codec, a BLE binding with 20-byte units, a peer with max_message 256. @ingroup link_tests */
+/** @file link/tests/messages/rig.h A rig for the message layer tests: one link with a
+ * clock, an on_message handler whose result a test sets, and one ordered log of
+ * everything the application sees (messages, results, events), so that the order of
+ * spec.md sections 6.7 and 8.7 can be asserted. The handshake is that of the vectors:
+ * three names, one codec, a BLE binding with 20-byte units, a peer with max_message 256.
+ * @ingroup link_tests */
 #ifndef TPP_TESTS_MESSAGES_RIG_H_
 #define TPP_TESTS_MESSAGES_RIG_H_
 
@@ -23,12 +26,14 @@ class MsgRig {
  public:
   /// Builds the link; check ok().
   explicit MsgRig(const Opts& o = Opts()) : o_(o) {
-    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
+    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U,
+                                              0x14BBBE7FU};
     cfg_.struct_size = sizeof(cfg_);
     cfg_.abi_version = TPP_LINK_ABI_VERSION;
     cfg_.codecs = o.codecs.data();
     cfg_.codecs_len = static_cast<std::uint32_t>(o.codecs.size());
-    cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+    cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                           TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
     cfg_.max_packet = 244;
     cfg_.mtu = 20;
     cfg_.max_message = o.max_message;
@@ -71,7 +76,9 @@ class MsgRig {
   std::string Tx() {
     Bytes out(600);
     std::uint32_t n = 0;
-    EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()), &n, now), TPP_LINK_OK);
+    EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()),
+                                 &n, now),
+              TPP_LINK_OK);
     std::string s;
     for (std::uint32_t i = 0; i < n; ++i) {
       s += "0123456789ABCDEF"[out[i] >> 4], s += "0123456789ABCDEF"[out[i] & 15];
@@ -103,14 +110,18 @@ class MsgRig {
   void Open() {
     Establish();
     (void)Tx();  // my SETUP
-    EXPECT_EQ(Rx(std::string("120000010603007FBEBB140204E5AFA9BC0301") + (o_.peer_codec == 1 ? "01" : "02")), TPP_LINK_OK);
+    EXPECT_EQ(Rx(std::string("120000010603007FBEBB140204E5AFA9BC0301") +
+                 (o_.peer_codec == 1 ? "01" : "02")),
+              TPP_LINK_OK);
     EXPECT_EQ(Tx(), "200000");
     EXPECT_EQ(Rx("200000"), TPP_LINK_OK);
     log.clear();
     got.clear();
   }
-  /// A publish through the public entry point; its on_result writes to the log (only an acknowledged publish gets one).
-  std::int32_t Publish(std::uint32_t channel, std::uint32_t id, const Bytes& payload, bool ack) {
+  /// A publish through the public entry point; its on_result writes to the log (only an
+  /// acknowledged publish gets one).
+  std::int32_t Publish(std::uint32_t channel, std::uint32_t id, const Bytes& payload,
+                       bool ack) {
     tpp_link_publish_args a = {};
     a.struct_size = sizeof(a);
     a.abi_version = TPP_LINK_ABI_VERSION;
@@ -133,7 +144,8 @@ class MsgRig {
   }
   /// The clock in milliseconds.
   std::uint64_t now = 1000;
-  /// Everything the application saw, in order: "result STATUS", "event CODE ARG", "message ID".
+  /// Everything the application saw, in order: "result STATUS", "event CODE ARG",
+  /// "message ID".
   std::vector<std::string> log;
   /// The messages handed to on_message.
   std::vector<Got> got;
@@ -151,12 +163,14 @@ class MsgRig {
   }
   /// Logs an event.
   static void OnEvent(void* u, const tpp_link_event* e) {
-    static_cast<MsgRig*>(u)->log.push_back("event " + std::to_string(e->code) + " " + std::to_string(e->arg));
+    static_cast<MsgRig*>(u)->log.push_back("event " + std::to_string(e->code) + " " +
+                                           std::to_string(e->arg));
   }
   /// Logs a result.
   static void OnResult(void* u, const tpp_link_result* r) {
     MsgRig* rig = static_cast<MsgRig*>(u);
-    rig->log.push_back("result " + std::to_string(r->status) + " call " + std::to_string(r->call_id));
+    rig->log.push_back("result " + std::to_string(r->status) + " call " +
+                       std::to_string(r->call_id));
     if (rig->in_result) {
       rig->in_result(*rig);
     }
@@ -164,7 +178,8 @@ class MsgRig {
   /// Records a message and returns handler_result.
   static std::int32_t OnMessage(void* u, const tpp_link_message* m) {
     MsgRig* r = static_cast<MsgRig*>(u);
-    r->got.push_back({m->channel, m->id, m->acknowledged, Bytes(m->payload, m->payload + m->payload_len)});
+    r->got.push_back({m->channel, m->id, m->acknowledged,
+                      Bytes(m->payload, m->payload + m->payload_len)});
     r->log.push_back("message " + std::to_string(m->id));
     if (r->in_handler) {
       r->in_handler(*r);

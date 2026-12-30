@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/testing/rig.hpp rig.hpp: the device (the owner's app on a runner, over the simulated chip) and the host on one wire in memory, and a clock that a test moves. @ingroup fw_testing */
+/** @file firmware/testing/rig.hpp rig.hpp: the device (the owner's app on a runner, over
+ * the simulated chip) and the host on one wire in memory, and a clock that a test moves.
+ * @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_RIG_HPP_
 #define TPP_FIRMWARE_TESTS_RIG_HPP_
 
@@ -12,7 +14,8 @@
 
 namespace tpp_fw_test {
 
-/// The owner's application of most tests: the LED and the relay follow Switch, Get says the LED, Echo gives the bytes back. It has no Dim.
+/// The owner's application of most tests: the LED and the relay follow Switch, Get says
+/// the LED, Echo gives the bytes back. It has no Dim.
 //! [app]
 struct LampDevice : fwtest::v1::LampApp<LampDevice> {
   int started_runs = 0;  ///< How many times started() ran.
@@ -52,7 +55,8 @@ struct LampDevice : fwtest::v1::LampApp<LampDevice> {
   }
 };
 
-/// The device and the host on one wire. AppT is LampDevice or another application on LampApp.
+/// The device and the host on one wire. AppT is LampDevice or another application on
+/// LampApp.
 template <class AppT = LampDevice> struct Rig {
   tpp::link::memory::Wire<244> wire;  ///< The wire.
   fwtest::v1::Store store;            ///< The memory of the device's link.
@@ -63,9 +67,12 @@ template <class AppT = LampDevice> struct Rig {
   std::uint64_t now = 1000;           ///< The clock in milliseconds.
   tpp::link::Status started;          ///< The result of the runner's start.
 
-  /// A rig whose runner has these times. The simulated chip is not reset: the test says what state it is in (tpp::fw::sim::reset or power_loss).
-  explicit Rig(const tpp::fw::RunnerOptions& options = tpp::fw::RunnerOptions{}) : runner(options) {}
-  /// The order of every entry: wire, boot, open the device's end, bind, start (Check, LinkWait); nothing is pumped yet. Also the host's end of the wire when with_host.
+  /// A rig whose runner has these times. The simulated chip is not reset: the test says
+  /// what state it is in (tpp::fw::sim::reset or power_loss).
+  explicit Rig(const tpp::fw::RunnerOptions& options = tpp::fw::RunnerOptions{})
+      : runner(options) {}
+  /// The order of every entry: wire, boot, open the device's end, bind, start (Check,
+  /// LinkWait); nothing is pumped yet. Also the host's end of the wire when with_host.
   /// False when any of it failed, except a refusal of the hw, which shows in started.
   bool Start(bool with_host = true) {
     if (!wire.status()) {
@@ -88,11 +95,13 @@ template <class AppT = LampDevice> struct Rig {
     started = runner.start(now);
     return !with_host || host.Start(wire.b());
   }
-  /// Wires, boots and starts with no link at all (it could not be opened): the outputs must stay at their safe levels.
+  /// Wires, boots and starts with no link at all (it could not be opened): the outputs
+  /// must stay at their safe levels.
   bool StartWithoutLink() {
     return app.wire(runner) && runner.boot(now) && runner.start(now).ok();
   }
-  /// Runs the device's round and the host's pump one millisecond at a time until done() or ms have passed.
+  /// Runs the device's round and the host's pump one millisecond at a time until done()
+  /// or ms have passed.
   template <class F> bool RunUntil(const F& done, std::uint32_t ms = 5000) {
     for (std::uint32_t i = 0; i < ms && !done(); ++i, ++now) {
       runner.run_due(now);
@@ -109,7 +118,8 @@ template <class AppT = LampDevice> struct Rig {
   }
   /// Runs until the session is open on both sides.
   bool RunOpen() {
-    return RunUntil([this] { return runner.life() == tpp::fw::Life::Running && host.opened; });
+    return RunUntil(
+        [this] { return runner.life() == tpp::fw::Life::Running && host.opened; });
   }
   /// Runs until the last call of the host has ended.
   bool RunAnswer() {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/src/kept.cpp kept.cpp: when a kept value is written to the flash. @ingroup fw_settings */
+/** @file firmware/settings/src/kept.cpp kept.cpp: when a kept value is written to the
+ * flash. @ingroup fw_settings */
 #include "tpp/firmware/settings/kept.hpp"
 
 #include <algorithm>
@@ -47,7 +48,8 @@ void KeptBytes::later(Runner& runner) {
   if (alarm_ != 0) {
     (void)runner.cancel(alarm_);
   }
-  const auto set = runner.once(std::max(runner.now() + kStillMs, free_at_), [this, &runner](std::uint64_t) { write(runner); });
+  const auto set = runner.once(std::max(runner.now() + kStillMs, free_at_),
+                               [this, &runner](std::uint64_t) { write(runner); });
   alarm_ = set.ok() ? set.value() : 0;
   if (!set.ok() && runner.now() >= free_at_) {
     write(runner);  // no alarm free: now, but never more often than the rule
@@ -61,7 +63,8 @@ void KeptBytes::write(Runner& runner) {
   if (!waiting_) {
     return;
   }
-  const auto set = runner.once(free_at_, [this, &runner](std::uint64_t) { write(runner); });
+  const auto set =
+      runner.once(free_at_, [this, &runner](std::uint64_t) { write(runner); });
   if (set.ok()) {
     alarm_ = set.value();
   }

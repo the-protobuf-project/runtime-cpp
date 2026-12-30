@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/frame/stream_test.cc The stream frame splitter (spec.md section 4.4): frames, the empty frame, Fmax, overflow and resynchronisation. @ingroup link_tests */
+/** @file link/tests/frame/stream_test.cc The stream frame splitter (spec.md section 4.4):
+ * frames, the empty frame, Fmax, overflow and resynchronisation. @ingroup link_tests */
 #include <cstdint>
 #include <vector>
 
@@ -12,7 +13,8 @@
 namespace {
 TEST(Stream, OneFrame) {
   Splitter s(32);
-  EXPECT_EQ(s.Feed(Hex("03 11 22 02 33 00")), std::vector<Event>{Frame("03 11 22 02 33")});
+  EXPECT_EQ(s.Feed(Hex("03 11 22 02 33 00")),
+            std::vector<Event>{Frame("03 11 22 02 33")});
 }
 
 TEST(Stream, X1OnTheWireAfterAnIdleGap) {
@@ -25,23 +27,28 @@ TEST(Stream, X1OnTheWireAfterAnIdleGap) {
 
 TEST(Stream, EmptyFramesAreReportedEachTime) {
   Splitter s(8);
-  EXPECT_EQ(s.Feed(Hex("00 00 00")), (std::vector<Event>{Kind(TPP_LINK_STREAM_EMPTY), Kind(TPP_LINK_STREAM_EMPTY), Kind(TPP_LINK_STREAM_EMPTY)}));
+  EXPECT_EQ(s.Feed(Hex("00 00 00")),
+            (std::vector<Event>{Kind(TPP_LINK_STREAM_EMPTY), Kind(TPP_LINK_STREAM_EMPTY),
+                                Kind(TPP_LINK_STREAM_EMPTY)}));
 }
 
 TEST(Stream, BackToBackFramesAndTheBufferIsReused) {
   Splitter s(8);
   EXPECT_EQ(s.Feed(Hex("02 AA 00 03 BB CC 00 00 02 DD 00")),
-            (std::vector<Event>{Frame("02 AA"), Frame("03 BB CC"), Kind(TPP_LINK_STREAM_EMPTY), Frame("02 DD")}));
+            (std::vector<Event>{Frame("02 AA"), Frame("03 BB CC"),
+                                Kind(TPP_LINK_STREAM_EMPTY), Frame("02 DD")}));
 }
 
 TEST(Stream, AFrameOfExactlyFmaxIsLegal) {
   Splitter s(5);
-  EXPECT_EQ(s.Feed(Hex("05 01 02 03 04 00")), std::vector<Event>{Frame("05 01 02 03 04")});
+  EXPECT_EQ(s.Feed(Hex("05 01 02 03 04 00")),
+            std::vector<Event>{Frame("05 01 02 03 04")});
 }
 
 TEST(Stream, OneByteOverFmaxIsTooLongAndTheNextFrameIsFine) {
   Splitter s(5);
-  EXPECT_EQ(s.Feed(Hex("06 01 02 03 04 05 00 02 AA 00")), (std::vector<Event>{Kind(TPP_LINK_STREAM_TOO_LONG), Frame("02 AA")}));
+  EXPECT_EQ(s.Feed(Hex("06 01 02 03 04 05 00 02 AA 00")),
+            (std::vector<Event>{Kind(TPP_LINK_STREAM_TOO_LONG), Frame("02 AA")}));
 }
 
 TEST(Stream, ManyBytesOverFmaxAreDiscardedUntilTheDelimiter) {
@@ -54,17 +61,21 @@ TEST(Stream, ManyBytesOverFmaxAreDiscardedUntilTheDelimiter) {
 
 TEST(Stream, OverflowThenImmediateDelimiterIsNotAnEmptyFrame) {
   Splitter s(1);
-  EXPECT_EQ(s.Feed(Hex("11 22 00 00")), (std::vector<Event>{Kind(TPP_LINK_STREAM_TOO_LONG), Kind(TPP_LINK_STREAM_EMPTY)}));
+  EXPECT_EQ(
+      s.Feed(Hex("11 22 00 00")),
+      (std::vector<Event>{Kind(TPP_LINK_STREAM_TOO_LONG), Kind(TPP_LINK_STREAM_EMPTY)}));
 }
 
 TEST(Stream, Fmax0DropsEverythingAsTooLong) {
   Splitter s(0);
-  EXPECT_EQ(s.Feed(Hex("01 00 00")), (std::vector<Event>{Kind(TPP_LINK_STREAM_TOO_LONG), Kind(TPP_LINK_STREAM_EMPTY)}));
+  EXPECT_EQ(s.Feed(Hex("01 00 00")), (std::vector<Event>{Kind(TPP_LINK_STREAM_TOO_LONG),
+                                                         Kind(TPP_LINK_STREAM_EMPTY)}));
 }
 
 TEST(Stream, ResynchronisesAtTheNextDelimiterAfterGarbage) {
   Splitter s(16);
-  // Garbage is delivered as a frame (COBS and the CRC reject it later), the following good frame is intact.
+  // Garbage is delivered as a frame (COBS and the CRC reject it later), the following
+  // good frame is intact.
   const auto ev = s.Feed(Hex("55 66 00 03 11 22 00"));
   ASSERT_EQ(ev.size(), 2u);
   EXPECT_EQ(ev[0], Frame("55 66"));
@@ -83,7 +94,8 @@ TEST(Stream, PartialFrameStaysUntilMoreBytesArrive) {
   EXPECT_EQ(s.Feed(Hex("22 00")), std::vector<Event>{Frame("03 11 22")});
 }
 
-// Fmax is not clamped (the decoder's frame_len is 32 bits): the largest one, 65535 + 4 (CRC) plus its COBS codes, is 65798 bytes.
+// Fmax is not clamped (the decoder's frame_len is 32 bits): the largest one, 65535 + 4
+// (CRC) plus its COBS codes, is 65798 bytes.
 TEST(Stream, FrameAbove65535FitsABufferOfFmax) {
   constexpr std::uint32_t kFmax = 65535u + 4u + (65535u + 4u + 253u) / 254u;
   ASSERT_EQ(kFmax, 65798u);
@@ -137,9 +149,12 @@ TEST(Stream, BadArguments) {
   tpp_link_decoder d = {};
   std::uint8_t buf[4] = {};
   std::uint32_t r = 0;
-  EXPECT_EQ(tpp_link_cobs_stream_push(nullptr, buf, 4, 1, &r), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_cobs_stream_push(&d, buf, 4, 1, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_cobs_stream_push(&d, nullptr, 4, 1, &r), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_cobs_stream_push(nullptr, buf, 4, 1, &r),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_cobs_stream_push(&d, buf, 4, 1, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_cobs_stream_push(&d, nullptr, 4, 1, &r),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_cobs_stream_push(&d, nullptr, 0, 0, &r), TPP_LINK_OK);
   EXPECT_EQ(r, TPP_LINK_STREAM_EMPTY);
 }

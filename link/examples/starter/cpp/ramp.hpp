@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/starter/cpp/ramp.hpp The temperature source of both programs of the starter: a deterministic ramp, so that a test knows every reading. The same values as ../ramp.c. @ingroup link_examples */
+/** @file link/examples/starter/cpp/ramp.hpp The temperature source of both programs of
+ * the starter: a deterministic ramp, so that a test knows every reading. The same values
+ * as ../ramp.c. @ingroup link_examples */
 #ifndef STARTER_CPP_RAMP_HPP_
 #define STARTER_CPP_RAMP_HPP_
 
@@ -8,7 +10,8 @@
 
 namespace starter {
 
-/// A ramp from 10.00 degrees upward in steps of 0.01, up to 149.99 (inside the bound of the proto, 150.00), then 10.00 again. Zero is the start state.
+/// A ramp from 10.00 degrees upward in steps of 0.01, up to 149.99 (inside the bound of
+/// the proto, 150.00), then 10.00 again. Zero is the start state.
 class Ramp {
  public:
   /// The lowest value, in hundredths of a degree Celsius.

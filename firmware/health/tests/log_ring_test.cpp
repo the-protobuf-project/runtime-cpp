@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/tests/log_ring_test.cpp log_ring_test.cpp: the log ring: numbers, reading on, what a full ring drops, the level, the wrap of the number, and the text of a line. @ingroup fw_health */
+/** @file firmware/health/tests/log_ring_test.cpp log_ring_test.cpp: the log ring:
+ * numbers, reading on, what a full ring drops, the level, the wrap of the number, and the
+ * text of a line. @ingroup fw_health */
 #include "gtest/gtest.h"
 #include "tpp/firmware/health/log_ring.hpp"
 
@@ -21,7 +23,8 @@ TEST(LogRing, AReaderGoesOnFromTheNumberItHas) {
   EXPECT_EQ(log.after(1)->sequence, 2u);
   EXPECT_EQ(log.after(1)->level, LogLevel::Warn);
   EXPECT_EQ(log.after(2), nullptr);
-  ASSERT_NE(log.after(500), nullptr);  // a number from before a restart: start again at the oldest
+  ASSERT_NE(log.after(500),
+            nullptr);  // a number from before a restart: start again at the oldest
   EXPECT_EQ(log.after(500)->sequence, 1u);
 }
 
@@ -58,9 +61,13 @@ TEST(LogRing, PrintsTheNumberAndCutsWhatDoesNotFit) {
   EXPECT_STREQ(text, "t -2147483648");
   (void)LogRing::Print(LogEntry{1, "v", 0, true, LogLevel::Info}, text);
   EXPECT_STREQ(text, "v 0");
-  EXPECT_EQ(LogRing::Print(LogEntry{1, "a text that is far too long", 0, false, LogLevel::Info}, text), 15u);
+  EXPECT_EQ(
+      LogRing::Print(LogEntry{1, "a text that is far too long", 0, false, LogLevel::Info},
+                     text),
+      15u);
   EXPECT_STREQ(text, "a text that is ");
-  EXPECT_EQ(LogRing::Print(LogEntry{1, "x", 0, false, LogLevel::Info}, std::span<char>()), 0u);
+  EXPECT_EQ(LogRing::Print(LogEntry{1, "x", 0, false, LogLevel::Info}, std::span<char>()),
+            0u);
 }
 
 }  // namespace

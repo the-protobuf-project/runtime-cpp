@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/session_test.cc Two links over the simulated CAN bus (spec.md 4.8): a session opens, and a publish, a call and a long message cross it, as classic frames and as CAN FD frames. @ingroup link_can */
+/** @file link/drivers/can/tests/session_test.cc Two links over the simulated CAN bus
+ * (spec.md 4.8): a session opens, and a publish, a call and a long message cross it, as
+ * classic frames and as CAN FD frames. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/can_rig.hpp"
@@ -18,25 +20,31 @@ std::vector<std::uint8_t> Bytes(std::size_t n, std::uint8_t seed) {
   return v;
 }
 
-/// Opens a session between two nodes with the given frame flags; both nodes are made in the rig.
+/// Opens a session between two nodes with the given frame flags; both nodes are made in
+/// the rig.
 void RunSession(std::uint32_t flags, std::uint32_t unit, std::size_t big) {
   Rig rig;
   auto& a = rig.Add(0x100, 0x101, flags, unit);
   auto& b = rig.Add(0x101, 0x100, flags, unit);
   ASSERT_EQ(a.rc, 0);
   ASSERT_EQ(b.rc, 0);
-  ASSERT_TRUE(rig.Until([&] { return a.open() && b.open(); }, 5000)) << "the session did not open";
+  ASSERT_TRUE(rig.Until([&] { return a.open() && b.open(); }, 5000))
+      << "the session did not open";
   const auto small = Bytes(30, 1), large = Bytes(big, 9);
   ASSERT_EQ(a.Publish(small, rig.now, true), 0);
-  ASSERT_TRUE(rig.Until([&] { return !a.pub_status.empty() && !b.messages.empty(); }, 5000));
+  ASSERT_TRUE(
+      rig.Until([&] { return !a.pub_status.empty() && !b.messages.empty(); }, 5000));
   EXPECT_EQ(a.pub_status[0], 0u);
   EXPECT_EQ(b.messages[0], small);
   ASSERT_EQ(b.Call(large, rig.now), 0);
-  ASSERT_TRUE(rig.Until([&] { return !b.call_status.empty(); }, 15000)) << "the call did not end";
+  ASSERT_TRUE(rig.Until([&] { return !b.call_status.empty(); }, 15000))
+      << "the call did not end";
   EXPECT_EQ(b.call_status[0], 0u);
   EXPECT_EQ(b.answers[0], large);
   for (const auto* n : {&a, &b}) {
-    EXPECT_EQ(n->ctr().bad_frame + n->ctr().seq + n->ctr().n_as + n->ctr().n_bs + n->ctr().n_cr + n->ctr().n_ar + n->ctr().rx_full, 0u);
+    EXPECT_EQ(n->ctr().bad_frame + n->ctr().seq + n->ctr().n_as + n->ctr().n_bs +
+                  n->ctr().n_cr + n->ctr().n_ar + n->ctr().rx_full,
+              0u);
   }
 }
 
@@ -81,7 +89,8 @@ TEST(CanSession, FixedAddressesOpenASession) {
   EXPECT_EQ(tpp_link_can_fixed_ids(5, 5, 0, 0, &atx, &arx), TPP_LINK_E_INVALID_ARGUMENT);
 }
 
-// A setting out of its range is refused at the start with INVALID_ARGUMENT and no transport comes up (spec.md 4.8, What a deployment configures).
+// A setting out of its range is refused at the start with INVALID_ARGUMENT and no
+// transport comes up (spec.md 4.8, What a deployment configures).
 TEST(CanSession, SettingsOutOfRangeAreRefused) {
   struct Case {
     std::uint32_t tx, rx, flags, unit, bs, stmin;
@@ -98,7 +107,9 @@ TEST(CanSession, SettingsOutOfRangeAreRefused) {
   for (const Case& c : cases) {
     Rig rig;
     auto& a = rig.Add(c.tx, c.rx, c.flags, c.unit, c.bs, c.stmin);
-    EXPECT_EQ(a.rc, TPP_LINK_E_INVALID_ARGUMENT) << "tx " << c.tx << " rx " << c.rx << " unit " << c.unit << " bs " << c.bs << " stmin " << c.stmin;
+    EXPECT_EQ(a.rc, TPP_LINK_E_INVALID_ARGUMENT)
+        << "tx " << c.tx << " rx " << c.rx << " unit " << c.unit << " bs " << c.bs
+        << " stmin " << c.stmin;
     rig.Run(100);
     EXPECT_FALSE(a.open());
   }

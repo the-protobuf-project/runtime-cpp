@@ -1,11 +1,15 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/esp-idf/entropy.c
- * Who feeds the random numbers of the ESP32-S3, which Link's nonce needs: the SAR ADC from boot() on, until a radio does.
+ * Who feeds the random numbers of the ESP32-S3, which Link's nonce needs: the SAR ADC
+ * from boot() on, until a radio does.
  *
- * esp_random is true random only with a radio or a started source, and Link's board code refuses a nonce otherwise (board.h). The ADC source must be off while the ADC
- * is read and while a radio is on (bootloader_random.h of ESP-IDF). So there are three states: nobody, the ADC, a radio. Every reading asks for a pause; the
- * resume after it turns the source on again only when the ADC is the one that feeds. Only a radio that did not start gives the task back to the ADC.
+ * esp_random is true random only with a radio or a started source, and Link's board code
+ * refuses a nonce otherwise (board.h). The ADC source must be off while the ADC is read
+ * and while a radio is on (bootloader_random.h of ESP-IDF). So there are three states:
+ * nobody, the ADC, a radio. Every reading asks for a pause; the resume after it turns the
+ * source on again only when the ADC is the one that feeds. Only a radio that did not
+ * start gives the task back to the ADC.
  * @ingroup fw_hw */
 #include "board.h" /* tpp_board_entropy_enable and _disable: Link's board code (component tpp_link) */
 #include "internal.h"
