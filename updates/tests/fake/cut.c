@@ -7,6 +7,7 @@
 
 #include "tpp/updates/codes.h"
 
+/** Arms a cut at operation at (0: none) in mode, and restarts the numbering. */
 void fake_cut_arm(fake_cut *c, uint32_t at, uint32_t mode, uint32_t variant) {
     memset(c, 0, sizeof *c);
     c->at = at;

@@ -9,6 +9,7 @@
 #include "updates/tests/vec/vec.h"
 
 #define MAX_CELLS 32u
+/** The cells of a vector line, as a store to read them from. */
 typedef struct cells_ctx { uint8_t c[MAX_CELLS][96]; uint32_t n; } cells_ctx;
 
 /** Reads cell i of the cells of the vector. */

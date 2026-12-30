@@ -10,6 +10,7 @@
 #include <openssl/sha.h>
 #include <string.h>
 
+/** Adds a key to the table; 0, or -1 when the table is full. */
 int32_t tpp_test_keys_add(tpp_test_keys *keys, uint32_t id, uint32_t alg, const uint8_t pub[32]) {
     if (keys->n >= TPP_TEST_KEYS_MAX) return -1;
     keys->id[keys->n] = id;

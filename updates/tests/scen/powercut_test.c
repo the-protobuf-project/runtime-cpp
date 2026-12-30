@@ -14,6 +14,7 @@ static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only,
 /** A run that reaches the bound on steps or on restarts counts as an invariant failure. After this many failures the suite stops: a broken core fails every run. */
 #define STOP_AFTER 100u
 
+/** Where and how a power cut comes: the operation, the mode and its variant. */
 typedef struct plan { uint32_t at, mode, variant; } plan;
 static const plan kNone = {0u, FAKE_CUT_NONE, 0u};
 

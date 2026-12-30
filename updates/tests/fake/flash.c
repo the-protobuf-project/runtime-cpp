@@ -8,6 +8,7 @@
 
 #include "tpp/updates/codes.h"
 
+/** Makes an erased fake flash on the heap (tests only); 0, or -1 for a bad geometry or no memory. */
 int fake_flash_init(fake_flash *f, uint32_t size, uint32_t erase_size, uint32_t write_unit, fake_cut *cut) {
     memset(f, 0, sizeof *f);
     f->mem = (uint8_t *)malloc(size);

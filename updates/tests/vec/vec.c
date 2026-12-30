@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+/** Reads the whole file into memory; 0, or -1 when it cannot be read. */
 int vec_open(vec_file *f, const char *path) {
     FILE *fp = fopen(path, "rb");
     long n = -1;

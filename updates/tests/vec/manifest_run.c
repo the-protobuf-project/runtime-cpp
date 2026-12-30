@@ -10,6 +10,7 @@
 #include "updates/tests/vec/reason_names.h"
 #include "updates/tests/vec/vec.h"
 
+/** The facts of the device of a vector line, and the signature algorithms it takes. */
 typedef struct dev { tpp_updates_offer_facts f; uint32_t algs; } dev;
 /** The cases and passes of one verb, for the summary. */
 typedef struct stat_row { const char *verb; unsigned cases, passed; } stat_row;

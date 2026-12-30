@@ -8,6 +8,7 @@
 #include "updates/tests/check.h"
 #include "updates/tests/fake/store.h"
 
+/** A cut, a fake flash and a store over it. */
 typedef struct rig { fake_cut cut; fake_flash fl; fake_store st; } rig;
 
 /** A fake flash of ju journal units and hu history units of 512 bytes, and a store over it. */
