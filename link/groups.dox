@@ -4,7 +4,13 @@
  * command of its file block); tools/check_doxygen.sh fails on a group that a file names and that is not defined here. */
 
 /** @defgroup link Link
- * The Link runtime: a C11 core with no heap, its C++20 layer, drivers, platforms and tests. */
+ * Talks to a device over Bluetooth, USB and serial, UDP over Wi-Fi, MQTT or CAN, with calls, reports and streams: a C11 core with no heap, a C++20 layer with
+ * types, and a driver for each wire.
+ * @par CMake
+ * tpp::link, tpp::link_cpp
+ * @par Usage
+ * A device serves a call of the contract (link/examples/thermometer):
+ * @snippet link/examples/thermometer/device.hpp serve */
 /** @defgroup link_abi C ABI
  * The public C ABI: tpp/link.h and the headers of tpp/link, with the state layout of the core.
  * @ingroup link */

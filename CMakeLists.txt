@@ -42,6 +42,11 @@ if(TPP_BUILD_TESTS)
   add_test(NAME members COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_members.sh" "${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME layers COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_layers.sh" "${CMAKE_CURRENT_SOURCE_DIR}") # rule 4: no include points up
   add_test(NAME layers_self_test COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_layers.sh" --self-test)
+  find_package(Python3 COMPONENTS Interpreter QUIET)
+  if(Python3_Interpreter_FOUND) # the READMEs and every snippet are current (tools/docgen), and docgen's own tests
+    add_test(NAME docgen_check COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/tools/docgen/docgen.py" --check --root "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME docgen_test COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/tools/docgen/docgen_test.py")
+  endif()
   add_test(NAME folder_size COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_folder_size.sh" "${CMAKE_CURRENT_SOURCE_DIR}") # rule 3: a warning, never a failure
   # The API reference, with warnings as errors; without Doxygen the two tests are left out, with a note.
   add_test(NAME spdx COMMAND bash "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_spdx.sh" "${CMAKE_CURRENT_SOURCE_DIR}")

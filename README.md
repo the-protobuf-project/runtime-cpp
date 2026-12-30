@@ -7,140 +7,200 @@
 <h1 align="center">runtime-cpp</h1>
 
 <p align="center">
-  The C and C++ runtime of Link, for the device.<br>
-  A C core with no heap, and typed C++ on top.
+  <b>The C and C++ runtime underneath code generated from your <code>.proto</code> files, for devices.</b>
 </p>
 
 <p align="center">
   <a href="#runtime-cpp"><img src="https://img.shields.io/badge/status-in%20development-DB4236" alt="Status"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/homebrew-with%20first%20release-FCC005" alt="Homebrew"></a>
   <a href="docs/guides/install.md"><img src="https://img.shields.io/badge/language-C11%20%7C%20C%2B%2B20-4186F5" alt="Language"></a>
-  <a href="docs/guides/esp32.md"><img src="https://img.shields.io/badge/platforms-ESP32--S3%20%7C%20macOS-5C5C5C" alt="Platforms"></a>
-  <a href="docs/guides/transports.md"><img src="https://img.shields.io/badge/wires-Bluetooth%20%7C%20USB%20%7C%20Wi--Fi%20%7C%20MQTT%20%7C%20CAN-0F9C58" alt="Wires"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/build-Bazel%20%7C%20CMake%20%7C%20ESP--IDF-5C5C5C" alt="Build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License"></a>
-  <!-- Enable when the first release exists:
-  <a href="https://github.com/the-protobuf-project/runtime-cpp/releases"><img src="https://img.shields.io/github/v/release/the-protobuf-project/runtime-cpp" alt="Latest release"></a>
-  <a href="https://github.com/the-protobuf-project/runtime-cpp/actions/workflows/ci.yml"><img src="https://github.com/the-protobuf-project/runtime-cpp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://registry.platformio.org/libraries/the-protobuf-project/tpp-link"><img src="https://badges.registry.platformio.org/packages/the-protobuf-project/library/tpp-link.svg" alt="PlatformIO Registry"></a>
-  -->
 </p>
 
 > [!WARNING]
 > **runtime-cpp is under development.** Nothing is released yet, and names and formats can still change. Do not use it in a product.
 
-Write a `.proto`. [Link](https://github.com/the-protobuf-project/link) generates the code, and this library runs it on a device, over Bluetooth, USB, Wi-Fi, MQTT or CAN.
+The protobuf project's plugins turn a proto service into the code of a device. What they generate is thin: tables, types and bindings. The work happens
+here, in C with no heap and in C++20 on top, with a driver for each wire and a port for each chip, so a device moves from USB to Bluetooth, or from one
+board to another, by changing one line. Every module is usable by hand as well.
 
 <p align="center"><img src="docs/assets/layers.svg" width="900" alt="Your code calls the C++ or C API, on one C core, over a driver for each wire."></p>
 
+## Start here
+
+| I want to | Module | Generated against it by |
+| --- | --- | --- |
+| Talk to a device over Bluetooth, USB and serial, UDP over Wi-Fi, MQTT or CAN: calls, reports and streams | [`link`](link) | [protoc-gen-link](https://github.com/the-protobuf-project/link) |
+| Run it on an ESP32-S3, an nRF52840, a Pico 2 W, Zephyr, FreeRTOS or a computer | [`link/platforms`](link/platforms/README.md) | |
+| Update a device's firmware over that link: signed, tried once, kept when confirmed | [`updates`](updates) | protoc-gen-link (the Updates service) |
+| Build the firmware of a device: parts on pins, safe values, settings, a claim, one runner | [`firmware`](firmware) | protoc-gen-firmware |
+
+Each member's README lists its modules, and every file and function has its Doxygen comment (`tools/check_doxygen.sh`, 0 warnings).
+
 ## Install
 
-```sh
-brew install protobuf
-brew install --cask the-protobuf-project/tap/protoc-gen-link
+A C11 and a C++20 compiler, and Bazel 9 or CMake 3.20. On an ESP32-S3, ESP-IDF finds the components itself ([guide](docs/guides/esp32.md)). Each member below says
+how to add it; a device that talks over Link needs only `link`.
+
+A taste of the C++ API, the app side of [`link/examples/thermometer`](link/examples): it listens to the readings and calls `SetInterval` once the link is open.
+
+<!-- snippet: link/examples/thermometer.cc app -->
+```cpp
+struct App {
+  explicit App(const Connection& c) : link(c) {}
+  Status Start() {
+    return link->on(kReading, [this](const Reading& r) {
+      std::printf("app:    %.2f C\n", r.centi_c / 100.0);
+      read = true;
+    });
+  }
+  bool Step(std::uint64_t now) {
+    link.pump(now);
+    if (sent || link->state() != State::Open) return true;
+    auto started = link->call(kSetInterval, Interval{500}, 1000, [this](const Outcome<Interval>& o) { replied = o.ok(); }, now);
+    sent = static_cast<bool>(started);
+    if (sent) call = std::move(started.value());
+    return sent;
+  }
+  Connection link;
+  Call call;
+  bool sent = false, replied = false, read = false;
+};
+```
+<!-- /snippet -->
+
+Swap the transport's `Connect` line for another wire, and the rest of the program stays as it is ([Transports](docs/guides/transports.md)).
+
+<!-- BEGIN MODULES (generated by tools/docgen; run tools/docgen/docgen.py to refresh) -->
+## Modules
+
+Each member is a Bazel module of its own (and a CMake folder): add the ones you use, and nothing else comes with them. The summaries are the
+members' own Doxygen groups (`groups.dox`), collected by `tools/docgen`; edit those, not this file.
+
+| Module | Bazel module | What it is for |
+| --- | --- | --- |
+| [`link`](link) | `tpp_runtime_cc.link` | Talks to a device over Bluetooth, USB and serial, UDP over Wi-Fi, MQTT or CAN, with calls, reports and streams: a C11 core with no heap, a C++20 layer with types, and a driver for each wire. |
+| [`updates`](updates) | `tpp_runtime_cc.updates` | Updates a device's firmware over Link: a signed release goes into the slot that is not running, is tried once, and stays only when it is confirmed. |
+| [`firmware`](firmware) | `tpp_runtime_cc.firmware` | The firmware of a device: parts on pins, a runner with a few life states and a safe value for every output, settings, a claim, and the choice of transport, over Link and Updates. |
+
+## Package index
+
+<details>
+<summary><b>link</b> (35 modules)</summary>
+
+**Install** with Bazel, in `MODULE.bazel`:
+
+```starlark
+bazel_dep(name = "tpp_runtime_cc.link", version = "0.0.0")
 ```
 
-> [!NOTE]
-> The Homebrew package comes with the first release. Until then, [build it from source](https://github.com/the-protobuf-project/link/blob/main/docs/guides/install.md#build-from-source).
-
-Then add this library from a checkout beside your project ([all the steps](docs/guides/install.md)).
-
-**A device in C or C++**
+or with CMake, from a checkout beside your project:
 
 ```cmake
-set(TPP_BUILD_TESTS OFF CACHE BOOL "")
 add_subdirectory(../runtime-cpp/link runtime-cpp-link)
-target_include_directories(device PRIVATE ../runtime-cpp)
-target_link_libraries(device PRIVATE tpp::link tpp::link_cpp tpp::link_udp tpp_link_os)
+target_link_libraries(app PRIVATE tpp::link tpp::link_cpp)
 ```
 
-**An ESP32-S3** ([guide](docs/guides/esp32.md))
+**Usage**, from [`link/examples/thermometer/device.hpp`](link/examples/thermometer/device.hpp):
 
-```cmake
-list(APPEND EXTRA_COMPONENT_DIRS "../runtime-cpp/link/platforms/boards/esp32s3/tpp_link")  # before project()
-idf_component_register(SRCS "main.cpp" INCLUDE_DIRS "." REQUIRES tpp_link)
-```
-
-## Quick start
-
-A lamp device in C++. Its app is in [Go or Kotlin](https://github.com/the-protobuf-project/link/blob/main/docs/guides/getting-started.md).
-
-**1. Describe the service** in `proto/acme/lamp/v1/lamp.proto`:
-
-```proto
-service Lamp {
-  // The lamp reports how bright it is.
-  rpc PublishLevel(PublishLevelRequest) returns (google.protobuf.Empty);
-  // The app sets the brightness; the lamp answers with what it set.
-  rpc SetBrightness(SetBrightnessRequest) returns (SetBrightnessResponse);
+```cpp
+tpp::link::Status Start() {
+  return c_->serve(kSetInterval, [this](const Interval& want, tpp::link::Reply<Interval> reply) -> tpp::link::Status {
+    if (want.ms < kMinIntervalMs || want.ms > kMaxIntervalMs) return reply.fail(tpp::link::Rpc::InvalidArgument);  // outside the contract
+    if (!reply.ok(want)) return tpp::link::Status::Busy;                    // nothing done: the caller may send it again
+    interval_ms_ = want.ms;
+    ++served_;
+    std::printf("device: interval is now %u ms\n", static_cast<unsigned>(want.ms));
+    return tpp::link::Status::Ok;
+  });
 }
 ```
 
-**2. Say what is a report and what is a call** in `link.yaml`:
+Its modules, one line each: [link/README.md](link/README.md#modules).
 
-```yaml
-version: v1
-max_message: 64
-methods:
-  - match: "acme.lamp.v1.Lamp.PublishLevel"
-    kind: topic
-    direction: device_to_host
-  - match: "acme.lamp.v1.Lamp.SetBrightness"
-    kind: call
-    deadline_ms: 2000
+</details>
+
+<details>
+<summary><b>updates</b> (8 modules)</summary>
+
+**Install** with Bazel, in `MODULE.bazel`:
+
+```starlark
+bazel_dep(name = "tpp_runtime_cc.updates", version = "0.0.0")
 ```
 
-**3. Generate the code.** `protoc-gen-link` writes the service, [nanopb](https://github.com/nanopb/nanopb) the messages (a checkout beside your project, and Python's `protobuf`).
+or with CMake, from a checkout beside your project:
 
-```sh
-mkdir -p gen
-protoc -I proto --link_out=gen \
-  --link_opt=target=cpp+nanopb,api=service,role=device,config=link.yaml,lock=link.lock \
-  proto/acme/lamp/v1/lamp.proto
-cp gen/link.lock link.lock
-protoc -I proto --plugin=protoc-gen-nanopb=../nanopb/generator/protoc-gen-nanopb \
-  --nanopb_out=gen --nanopb_opt=-Igen \
-  proto/acme/lamp/v1/lamp.proto google/protobuf/empty.proto
+```cmake
+add_subdirectory(../runtime-cpp/updates runtime-cpp-updates)
+target_link_libraries(app PRIVATE tpp::updates tpp::updates_service)
 ```
 
-**4. Use it.** From `device.cpp`:
+**Usage**, from [`updates/examples/device_main.c`](updates/examples/device_main.c):
+
+```c
+static tpp_updates *start_core(const args *a) {
+    tpp_updates_config c;
+    tpp_updates *u = NULL;
+    memset(&c, 0, sizeof c);
+    c.struct_size = (uint32_t)sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION;
+    c.boot = &g_plat.d.boot.ops, c.slot = &g_plat.d.slot.ops, c.store = &g_plat.d.store.ops, c.crypto = &g_plat.d.crypto, c.clock = &g_plat.d.clock, c.hooks = &g_plat.d.hooks;
+    memset(c.product_id, 0x50, 16);
+    c.staging_count = 2u, c.max_chunk = 192u;
+    c.confirm.mode = TPP_UPDATES_CONFIRM_HOST_OR_SELF, c.confirm.healthy_ms = a->healthy_ms, c.confirm.trial_timeout_ms = a->trial_ms;
+    g_plat.d.h.health = a->health ? TPP_UPDATES_HEALTH_FAILED : TPP_UPDATES_HEALTH_OK;
+    if ((uint32_t)tpp_updates_memory_size(&c) > sizeof g_core_mem || tpp_updates_init(g_core_mem, (uint32_t)sizeof g_core_mem, &c, &u) != 0 || tpp_updates_start(u) != 0) return NULL;
+    return u;
+}
+```
+
+Its modules, one line each: [updates/README.md](updates/README.md#modules).
+
+</details>
+
+<details>
+<summary><b>firmware</b> (19 modules)</summary>
+
+**Install** with Bazel, in `MODULE.bazel`:
+
+```starlark
+bazel_dep(name = "tpp_runtime_cc.firmware", version = "0.0.0")
+```
+
+or with CMake, from a checkout beside your project:
+
+```cmake
+add_subdirectory(../runtime-cpp/firmware runtime-cpp-firmware)
+target_link_libraries(app PRIVATE tpp::firmware)
+```
+
+**Usage**, from [`firmware/testing/rig.hpp`](firmware/testing/rig.hpp):
 
 ```cpp
-auto made = udp::Connect(g_storage, "127.0.0.1:4001", kConfig, udp::Options{.bind_port = 4000});
-Connection conn = made.value();
-auto lamp = link::Lamp::Use(conn, {});  // refuses a link of another table: see status()
-
-lamp.SetBrightness().Serve([&](const SetBrightnessRequest& q, Reply<SetBrightnessResponse> reply) -> Status {
-  // ...
-});
-if (lamp.PublishLevel().Send(m, now)) due = now + 500;  // not open yet: try again at the next turn
+struct LampDevice : fwtest::v1::LampApp<LampDevice> {
+  int started_runs = 0;  ///< How many times started() ran.
+  int up_runs = 0;       ///< How many times link_up() ran.
+  int lost_runs = 0;     ///< How many times link_lost() ran.
+  int echo_runs = 0;     ///< How many times Echo ran.
+  /// Runs on leaving Check.
+  void started() { ++started_runs; }
+  /// Runs when the session opens.
+  void link_up() { ++up_runs; }
+  /// Runs when the session is lost.
+  void link_lost() { ++lost_runs; }
+  /// Switches the LED and the relay, and says the LED.
+  tpp::link::Rpc Switch(const fwtest::v1::SwitchRequest& q, fwtest::v1::State& s) {
+    parts.led.set(q.on);
+    parts.relay.set(q.on);
+    s.on = parts.led.is_on();
+    return tpp::link::Rpc::Ok;
+  }
 ```
 
-```sh
-cmake -S . -B build -DTPP_NANOPB_DIR=../nanopb
-cmake --build build --target device
-./build/device
-```
+Its modules, one line each: [firmware/README.md](firmware/README.md#modules).
 
-To use another wire, change the `Connect` line. The complete device is in [Getting started](docs/guides/getting-started.md).
-
-## Wires
-
-| Wire | Tried on |
-| --- | --- |
-| Bluetooth (peripheral) | A board with a phone. On a computer the factories answer Unsupported; the tests use a fake radio |
-| USB and serial | A board; a computer |
-| UDP over Wi-Fi | A board; a computer |
-| MQTT | A board with a test broker; a computer |
-| CAN | Simulated: no bus yet |
-| Memory | A computer |
-
-## Folders
-
-| Folder | What it holds |
-| --- | --- |
-| [`link`](link/README.md) | The C core, the C++ layer, the drivers, the boards |
-| [`updates`](updates/README.md) | Firmware updates, the device side in C |
-| [`firmware`](firmware/README.md) | Pins, life states, safe values, the runner |
+</details>
+<!-- END MODULES -->
 
 ## Guides
 
@@ -148,30 +208,28 @@ To use another wire, change the `Connect` line. The complete device is in [Getti
 | --- | --- |
 | [Install and build](docs/guides/install.md) | Build, test, add to a project |
 | [Getting started](docs/guides/getting-started.md) | Run the lamp device and an app |
-| [Both sides in C++](docs/guides/both-sides.md) | Write both sides by hand |
 | [Transports](docs/guides/transports.md) | `Connect` and `Use`, options, your own wire |
 | [Calls and streams](docs/guides/calls.md) | Publish, call, stream, handle errors |
-| [Generated services](docs/guides/services.md) | Typed members, limits, the hub, C |
 | [ESP32-S3](docs/guides/esp32.md) | Put it on a board |
 | [Encryption](docs/guides/encryption.md) | Protect a link with a shared key |
-| [What it costs](docs/guides/costs.md) | Code, RAM and stack |
-| [Troubleshooting](docs/guides/troubleshooting.md) | Errors and their fixes |
 | [Firmware updates](docs/guides/updates.md) | The device side of an update |
+| [Moving to the module folders](MIGRATION.md) | The headers that moved, old path to new |
 
 > [!CAUTION]
 > Encryption has had no independent security review. It is off by default.
 
-## Benchmarks
+## Development
 
-<!-- bench-tables:begin -->
-<!-- bench-tables:end -->
+```sh
+bazel test //...                    # every test of every member
+tools/docgen/docgen.py              # regenerate the Modules and Package index above, the module tables and every snippet
+tools/docgen/docgen.py --check      # what CI runs: fails when a README or a snippet is out of date
+tools/check_doxygen.sh              # the API reference, with warnings as errors
+```
 
-The first results are being measured. [How we measure](https://github.com/the-protobuf-project/link/blob/main/docs/benchmarks.md).
-
-## Reference
-
-[Wire specification](https://github.com/the-protobuf-project/link/blob/main/docs/spec.md) · [API](https://github.com/the-protobuf-project/link/blob/main/docs/api.md) · [Generator](https://github.com/the-protobuf-project/link/blob/main/docs/generator.md) · [Test vectors](https://github.com/the-protobuf-project/link/blob/main/docs/vectors.md) · [Examples](link/examples)
+The Modules section, each member's module table and every code snippet of the Markdown files are generated: the text from the `groups.dox` of each member,
+the code from regions of files that the build compiles. Edit those, never the generated part. On `main`, a workflow regenerates them and commits the result.
 
 ## License
 
-[Apache 2.0](LICENSE)
+Apache 2.0, see [LICENSE](LICENSE).

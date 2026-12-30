@@ -4,7 +4,12 @@
  * command of its file block); tools/check_doxygen.sh fails on a group that a file names and that is not defined here. */
 
 /** @defgroup updates Updates
- * Firmware updates over Link. */
+ * Updates a device's firmware over Link: a signed release goes into the slot that is not running, is tried once, and stays only when it is confirmed.
+ * @par CMake
+ * tpp::updates, tpp::updates_service
+ * @par Usage
+ * The core over the platform's boot, slot, store, crypto and clock (updates/examples):
+ * @snippet updates/examples/device_main.c start */
 /** @defgroup updates_api API
  * The public C API (the headers of tpp/updates) and the C++ layer.
  * @ingroup updates */

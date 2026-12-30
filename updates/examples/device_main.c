@@ -68,6 +68,7 @@ static int parse(int argc, char **argv, args *a) {
 }
 
 /** Makes the updates core over the fake platform with the options of the command line; null when it cannot be made. */
+/* [start] */
 static tpp_updates *start_core(const args *a) {
     tpp_updates_config c;
     tpp_updates *u = NULL;
@@ -81,6 +82,7 @@ static tpp_updates *start_core(const args *a) {
     if ((uint32_t)tpp_updates_memory_size(&c) > sizeof g_core_mem || tpp_updates_init(g_core_mem, (uint32_t)sizeof g_core_mem, &c, &u) != 0 || tpp_updates_start(u) != 0) return NULL;
     return u;
 }
+/* [start] */
 
 /* The link: the hub with the service, the config, UDP, then the service on the link. 0, EXIT_PORT-like 4 for a port that is taken, else 1. */
 static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
