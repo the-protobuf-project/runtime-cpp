@@ -87,7 +87,7 @@ jobs:
       - name: An option that is off costs nothing (objects of the core equal to those of the commit before the option)
         run: |
           for member in $(tools/members.sh); do
-            if grep -qs '^TRACE_BASE=' "$member/checks.conf"; then tools/check_trace_off.sh "$member"; fi
+            if grep -qs '^TRACE_SYMBOLS=' "$member/checks.conf"; then tools/check_trace_off.sh "$member"; fi
           done
       - name: shellcheck
         run: shellcheck tools/*.sh link/bazel/checks/*.sh
