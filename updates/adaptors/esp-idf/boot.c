@@ -13,6 +13,7 @@
 #include "tpp_updates_esp.h"
 
 #ifndef TPP_UPDATES_ESP_TRIAL
+/** 1 when the boot table reports a trial boot: by default the CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE of the sdkconfig of the application. */
 #ifdef CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE
 #define TPP_UPDATES_ESP_TRIAL 1
 #else
@@ -20,7 +21,7 @@
 #endif
 #endif
 
-/* "major.minor.revision" or "major.minor.revision.build" to the 8 bytes of platform.h; 0 when the text is not that. */
+/** "major.minor.revision" or "major.minor.revision.build" to the 8 bytes of platform.h. @param s the text @param out the 8 bytes @return 1, or 0 when the text is not that */
 static int parse_version(const char *s, uint8_t out[8]) {
     uint32_t v[4] = {0u, 0u, 0u, 0u};
     uint32_t n = 0u, digits = 0u;
@@ -35,7 +36,7 @@ static int parse_version(const char *s, uint8_t out[8]) {
     return 1;
 }
 
-/** The reset reason of the updates core for an ESP-IDF reset reason. */
+/** The reset reason of the updates core for an ESP-IDF reset reason. @param r the esp_reset_reason_t @return a tpp_updates_reset */
 static uint8_t reason(esp_reset_reason_t r) {
     switch (r) {
     case ESP_RST_POWERON: return TPP_UPDATES_RESET_POWER_ON;
@@ -53,10 +54,10 @@ static uint8_t reason(esp_reset_reason_t r) {
     }
 }
 
-/** The OTA number of an app partition (ota_0 is 0). */
+/** The OTA number of an app partition (ota_0 is 0). @param p the partition @return its number */
 static uint8_t index_of(const esp_partition_t *p) { return (uint8_t)(p->subtype - ESP_PARTITION_SUBTYPE_APP_OTA_MIN); }
 
-/** Boot info: the running and the target slot, the trial state, and the version and tag of the running image; Unsupported when running from the factory slot. */
+/** Boot info: the running and the target slot, the trial state, and the version and tag of the running image; Unsupported when running from the factory slot. @param u the adaptor (a tpp_updates_esp) @param o the info to fill @return OK, or UNSUPPORTED */
 static int32_t b_info(void *u, tpp_updates_boot_info *o) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     const esp_partition_t *run = esp_ota_get_running_partition(), *boot = esp_ota_get_boot_partition();
@@ -79,7 +80,7 @@ static int32_t b_info(void *u, tpp_updates_boot_info *o) {
     return TPP_UPDATES_OK;
 }
 
-/** Boot mark: makes the target slot boot next as a trial; BadState while the running image itself is still on trial. */
+/** Boot mark: makes the target slot boot next as a trial; BadState while the running image itself is still on trial. @param u the adaptor (a tpp_updates_esp) @param slot the OTA number of the target @return OK, UNSUPPORTED, INVALID_ARGUMENT, BAD_STATE, or the result of esp_ota_set_boot_partition */
 static int32_t b_mark(void *u, uint8_t slot) {
     const tpp_updates_esp *e = (const tpp_updates_esp *)u;
     esp_ota_img_states_t st;
@@ -89,19 +90,19 @@ static int32_t b_mark(void *u, uint8_t slot) {
     return tpp_updates_esp_map(esp_ota_set_boot_partition(e->target)); /* verifies the image, then writes otadata; the bootloader makes it PENDING_VERIFY */
 }
 
-/** Boot confirm: keeps the running image and cancels the rollback. */
+/** Boot confirm: keeps the running image and cancels the rollback. @param u the adaptor (a tpp_updates_esp) @return OK, or the result of the call as a result of the core */
 static int32_t b_confirm(void *u) { (void)u; return tpp_updates_esp_map(esp_ota_mark_app_valid_cancel_rollback()); }
 
-/** Boot rollback: marks the running image invalid, so the next boot goes back to the other slot; it does not restart. */
+/** Boot rollback: marks the running image invalid, so the next boot goes back to the other slot; it does not restart. @param u the adaptor (a tpp_updates_esp) @return OK, or the result of the call as a result of the core */
 static int32_t b_rollback(void *u) { (void)u; return tpp_updates_esp_map(esp_ota_mark_app_invalid_rollback()); } /* no restart */
 
-/** Boot cancel: boots the running image again, which takes the pending trial back. */
+/** Boot cancel: boots the running image again, which takes the pending trial back. @param u the adaptor (a tpp_updates_esp) @return OK, or the result of the call as a result of the core */
 static int32_t b_cancel(void *u) {
     (void)u;
     return tpp_updates_esp_map(esp_ota_set_boot_partition(esp_ota_get_running_partition())); /* my reading of the call: not run, to be shown on a bench */
 }
 
-/** Boot reboot: restarts the chip; it never returns. */
+/** Boot reboot: restarts the chip; it never returns. @param u the adaptor (a tpp_updates_esp) @return IO, which is never seen */
 static int32_t b_reboot(void *u) {
     (void)u;
     esp_restart();

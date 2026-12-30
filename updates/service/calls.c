@@ -28,7 +28,7 @@ void svc_attempt(tpp_updates_v1_AttemptStatus *out, const tpp_updates_record *r,
     memcpy(out->image_digest.bytes, r->image_digest, 32);
 }
 
-/** The status of the core now. */
+/** The status of the core now. @param s the glue @return the status */
 static tpp_updates_status status_of(tpp_updates_service *s) {
     tpp_updates_status st;
     memset(&st, 0, sizeof st);
@@ -56,7 +56,7 @@ int32_t svc_status_of(tpp_updates_service *s, int32_t rc, uint32_t attempt_id) {
     return rc == TPP_UPDATES_E_NO_SPACE ? TPP_LINK_STATUS_RESOURCE_EXHAUSTED : TPP_LINK_STATUS_INTERNAL;
 }
 
-/** InspectUpdateStatus: the state, offset and outcome of the attempt asked about, from the core's records. */
+/** InspectUpdateStatus: the state, offset and outcome of the attempt asked about, from the core's records. @param user the glue @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY when the reply could not go out */
 static int32_t on_inspect(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_InspectUpdateStatusRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_InspectUpdateStatusResponse rep;
@@ -83,7 +83,7 @@ static int32_t on_inspect(void *user, const updates_link_call_ctx *cx, const tpp
     return updates_link_reply_inspect_update_status(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
-/** OfferUpdate: gives the signed manifest to the core and answers its decision; InvalidArgument without a manifest. */
+/** OfferUpdate: gives the signed manifest to the core and answers its decision; InvalidArgument without a manifest. @param user the glue @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY when the reply could not go out */
 static int32_t on_offer(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_OfferUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_OfferUpdateResponse rep;
@@ -103,7 +103,7 @@ static int32_t on_offer(void *user, const updates_link_call_ctx *cx, const tpp_u
     return updates_link_reply_offer_update(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
-/* ApplyUpdate: the core answers after the precheck and the signature (ACCEPTED, state READY); the read-back runs in the polls of the glue and its end is published as an event. */
+/** ApplyUpdate: the core answers after the precheck and the signature (ACCEPTED, state READY); the read-back runs in the polls of the glue and its end is published as an event. @param user the glue @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY when the reply could not go out */
 static int32_t on_apply(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_ApplyUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_ApplyUpdateResponse rep;
@@ -116,7 +116,7 @@ static int32_t on_apply(void *user, const updates_link_call_ctx *cx, const tpp_u
     return updates_link_reply_apply_update(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
-/* The state of the attempt that the call names: the latest one, else the history's. */
+/** The state of the attempt that the call names: the latest one, else the history's. @param s the glue @param attempt_id the id @return its state, or 0 when it is not known */
 static uint32_t state_of(tpp_updates_service *s, uint32_t attempt_id) {
     const tpp_updates_status st = status_of(s);
     tpp_updates_record r;
@@ -126,7 +126,7 @@ static uint32_t state_of(tpp_updates_service *s, uint32_t attempt_id) {
     return 0u;
 }
 
-/** ConfirmUpdate: confirms the trial of the attempt and answers the state it is in. */
+/** ConfirmUpdate: confirms the trial of the attempt and answers the state it is in. @param user the glue @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY when the reply could not go out */
 static int32_t on_confirm(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_ConfirmUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_ConfirmUpdateResponse rep;
@@ -136,7 +136,7 @@ static int32_t on_confirm(void *user, const updates_link_call_ctx *cx, const tpp
     return updates_link_reply_confirm_update(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
-/** RevertUpdate: reverts the attempt (a repeat of a revert is answered with its state) and answers the state. */
+/** RevertUpdate: reverts the attempt (a repeat of a revert is answered with its state) and answers the state. @param user the glue @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY when the reply could not go out */
 static int32_t on_revert(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_RevertUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_RevertUpdateResponse rep;
@@ -148,7 +148,7 @@ static int32_t on_revert(void *user, const updates_link_call_ctx *cx, const tpp_
     return updates_link_reply_revert_update(cx, code, code == 0 ? &rep : NULL, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
-/** CancelUpdate: cancels the attempt; an attempt that already ended is answered Ok with its state. */
+/** CancelUpdate: cancels the attempt; an attempt that already ended is answered Ok with its state. @param user the glue @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY when the reply could not go out */
 static int32_t on_cancel(void *user, const updates_link_call_ctx *cx, const tpp_updates_v1_CancelUpdateRequest *req, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)user;
     tpp_updates_v1_CancelUpdateResponse rep;

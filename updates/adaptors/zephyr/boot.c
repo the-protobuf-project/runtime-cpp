@@ -13,10 +13,11 @@
 #include "zephyr_map.h"
 
 #ifndef TPP_UPDATES_ZEPHYR_TRIAL
-#define TPP_UPDATES_ZEPHYR_TRIAL 0 /* 1 only when MCUboot is built in swap mode or in direct-XIP mode with revert: the application cannot read that */
+/** 1 when the boot table reports a trial boot: set it only when MCUboot is built in swap mode or in direct-XIP mode with revert, which the application cannot read. */
+#define TPP_UPDATES_ZEPHYR_TRIAL 0
 #endif
 
-/** The reset reason of the updates core for Zephyr's reset cause bits, the most telling bit first. */
+/** The reset reason of the updates core for Zephyr's reset cause bits, the most telling bit first. @param cause the bits of hwinfo_get_reset_cause @return a tpp_updates_reset */
 static uint8_t reason(uint32_t cause) {
     if (cause & RESET_POR) return TPP_UPDATES_RESET_POWER_ON;
     if (cause & RESET_BROWNOUT) return TPP_UPDATES_RESET_BROWNOUT;
@@ -39,7 +40,7 @@ int32_t tpp_updates_zephyr_open(tpp_updates_zephyr *z, struct nvs_fs *fs) {
     return TPP_UPDATES_OK;
 }
 
-/** Boot info: the running and the target slot, the trial state from MCUboot, and the version of the running image. */
+/** Boot info: the running and the target slot, the trial state from MCUboot, and the version of the running image. @param u the adaptor (a tpp_updates_zephyr) @param o the info to fill @return OK */
 static int32_t b_info(void *u, tpp_updates_boot_info *o) {
     const tpp_updates_zephyr *z = (const tpp_updates_zephyr *)u;
     struct mcuboot_img_header hdr;
@@ -60,7 +61,7 @@ static int32_t b_info(void *u, tpp_updates_boot_info *o) {
     return TPP_UPDATES_OK;
 }
 
-/** Boot mark: asks MCUboot to boot the other slot once as a test; BadState while the running image is not confirmed. */
+/** Boot mark: asks MCUboot to boot the other slot once as a test; BadState while the running image is not confirmed. @param u the adaptor (a tpp_updates_zephyr) @param slot the target slot @return OK, UNSUPPORTED, INVALID_ARGUMENT, BAD_STATE or IO */
 static int32_t b_mark(void *u, uint8_t slot) {
     const tpp_updates_zephyr *z = (const tpp_updates_zephyr *)u;
     if (!TPP_UPDATES_ZEPHYR_TRIAL) return TPP_UPDATES_E_UNSUPPORTED;
@@ -69,26 +70,26 @@ static int32_t b_mark(void *u, uint8_t slot) {
     return boot_request_upgrade(BOOT_UPGRADE_TEST) == 0 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
-/** Boot confirm: confirms the running image, so MCUboot keeps it. */
+/** Boot confirm: confirms the running image, so MCUboot keeps it. @param u the adaptor (a tpp_updates_zephyr) @return OK, or IO */
 static int32_t b_confirm(void *u) {
     (void)u;
     return boot_write_img_confirmed() == 0 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO; /* safe to repeat (mcuboot.h) */
 }
 
-/** Boot rollback: nothing to do, because MCUboot reverts an unconfirmed image at the next reset. */
+/** Boot rollback: nothing to do, because MCUboot reverts an unconfirmed image at the next reset. @param u the adaptor (a tpp_updates_zephyr) @return OK */
 static int32_t b_rollback(void *u) {
     (void)u;
     return TPP_UPDATES_OK; /* MCUboot reverts an unconfirmed image at the next reset */
 }
 
-/** Boot cancel: erases the pending image, which takes its pending mark with it. */
+/** Boot cancel: erases the pending image, which takes its pending mark with it. @param u the adaptor (a tpp_updates_zephyr) @return OK, or IO */
 static int32_t b_cancel(void *u) {
     const tpp_updates_zephyr *z = (const tpp_updates_zephyr *)u;
     /* Erasing the pending image takes its pending mark with it: reasoned from the header; MCUboot's own handling was not read. */
     return boot_erase_img_bank(tpp_zephyr_area_id((uint8_t)(1u - z->running_slot))) == 0 ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
-/** Boot reboot: a cold restart; it never returns. */
+/** Boot reboot: a cold restart; it never returns. @param u the adaptor (a tpp_updates_zephyr) @return IO, which is never seen */
 static int32_t b_reboot(void *u) {
     (void)u;
     sys_reboot(SYS_REBOOT_COLD);

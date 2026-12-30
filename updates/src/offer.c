@@ -5,7 +5,7 @@
 
 #include "internal.h"
 
-/* The last confirmed attempt: the newest CONFIRMED record of the history, or of the journal when the history holds none (manifest.md section 3). */
+/** The last confirmed attempt: the newest CONFIRMED record of the history, or of the journal when the history holds none (manifest.md section 3). @param u the core @param f the facts whose has_last, last_version and last_digest are set when there is one */
 static void last_confirmed(tpp_updates *u, tpp_updates_offer_facts *f) {
     tpp_updates_record r;
     for (uint32_t i = 0u; tpp_updates_history_get(u, i, &r) == TPP_UPDATES_OK; i++) {
@@ -17,7 +17,7 @@ static void last_confirmed(tpp_updates *u, tpp_updates_offer_facts *f) {
     if (u->have_rec && u->rec.state == TPP_UPDATES_STATE_CONFIRMED) f->has_last = 1u, f->last_version = u->rec.to_version, memcpy(f->last_digest, u->rec.image_digest, 32);
 }
 
-/** Gathers what the offer rules need from the boot and slot ports; -1 when a port fails. */
+/** Gathers what the offer rules need from the boot and slot ports; -1 when a port fails. @param u the core @param f the facts to fill @param bi the boot info to fill @param retry where the precheck hook puts its retry hint @return 0, or -1 when a port fails */
 static int facts(tpp_updates *u, tpp_updates_offer_facts *f, tpp_updates_boot_info *bi, uint32_t *retry) {
     tpp_updates_slot_info si;
     memset(f, 0, sizeof *f);
@@ -37,13 +37,13 @@ static int facts(tpp_updates *u, tpp_updates_offer_facts *f, tpp_updates_boot_in
     return 0;
 }
 
-/** Fills the reply of an offer: the decision, the reason, the state, the chunk size and the offset to send from. */
+/** Fills the reply of an offer: the decision, the reason, the state, the chunk size and the offset to send from. @param u the core @param out the reply @param decision a tpp_updates_decision @param reason a tpp_updates_reason */
 static void fill(const tpp_updates *u, tpp_updates_reply *out, uint32_t decision, uint32_t reason) {
     out->decision = decision, out->reason = reason, out->state = u->rec.state, out->chunk_size = decision == TPP_UPDATES_DECISION_REFUSED ? 0u : u->chunk;
     out->offset = u->rec.state == TPP_UPDATES_STATE_DOWNLOADING || u->rec.state == TPP_UPDATES_STATE_OFFERED ? u->live + u->staged : u->rec.offset;
 }
 
-/* The attempt that has this id: the latest one (*latest is 1), else one of the history. 1 and its record in *r, or 0. */
+/** The attempt that has this id: the latest one (*latest is 1), else one of the history. @param u the core @param attempt_id the id @param r where its record goes @param latest set to 1 when it is the latest attempt, else 0 @return 1 when found, else 0 */
 static int known_attempt(tpp_updates *u, uint32_t attempt_id, tpp_updates_record *r, int *latest) {
     *latest = 1;
     if (u->have_rec && u->rec.attempt_id == attempt_id) return *r = u->rec, 1;
@@ -53,8 +53,8 @@ static int known_attempt(tpp_updates *u, uint32_t attempt_id, tpp_updates_record
     return 0;
 }
 
-/* Is the offered manifest the one of that attempt (service.md section 5)? Byte for byte against the blob of the store when the blob names the latest attempt (its attempt_id and CRC
-   are right: a torn write of a later manifest leaves neither), else by the digest, the size, to_version and security_version of the record. */
+/** Is the offered manifest the one of that attempt (service.md section 5)? Byte for byte against the blob of the store when the blob names the latest attempt (its attempt_id and CRC
+   are right: a torn write of a later manifest leaves neither), else by the digest, the size, to_version and security_version of the record. @param u the core @param r the record of the attempt @param latest the attempt is the latest one @param body the offered body @param body_len its length @param key_id the offered key id @param sig the offered signature @param sig_len its length @return 1 when it is the same manifest, else 0 */
 static int same_manifest(tpp_updates *u, const tpp_updates_record *r, int latest, const uint8_t *body, uint32_t body_len, uint32_t key_id, const uint8_t *sig, uint32_t sig_len) {
     tpp_updates_manifest m;
     uint8_t keyb[4];
@@ -68,8 +68,8 @@ static int same_manifest(tpp_updates *u, const tpp_updates_record *r, int latest
            m.version.minor == r->to_version.minor && m.version.revision == r->to_version.revision && m.version.build == r->to_version.build;
 }
 
-/* The answer to a repeat: ALREADY_ACCEPTED with the state the attempt has now. A live attempt carries its chunk size and offset; an ended one chunk_size 0 and the offset of its
-   record, and no current_attempt_id (out was cleared). */
+/** The answer to a repeat: ALREADY_ACCEPTED with the state the attempt has now. A live attempt carries its chunk size and offset; an ended one chunk_size 0 and the offset of its
+   record, and no current_attempt_id (out was cleared). @param u the core @param r the record of the attempt @param latest the attempt is the latest one @param out the reply, already cleared */
 static void repeat_reply(const tpp_updates *u, const tpp_updates_record *r, int latest, tpp_updates_reply *out) {
     if (latest && u_active(u)) {
         fill(u, out, TPP_UPDATES_DECISION_ALREADY_ACCEPTED, 0u);

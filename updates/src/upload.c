@@ -6,7 +6,7 @@
 
 #include "internal.h"
 
-/** Fills the reply of an upload: the decision, the reason, the state, the retry time, the chunk size and the offset. */
+/** Fills the reply of an upload: the decision, the reason, the state, the retry time, the chunk size and the offset. @param u the core @param out the reply @param decision a tpp_updates_decision @param reason a tpp_updates_reason @param retry the retry hint in seconds */
 static void reply_of(const tpp_updates *u, tpp_updates_reply *out, uint32_t decision, uint32_t reason, uint32_t retry) {
     memset(out, 0, sizeof *out);
     out->decision = decision, out->reason = reason, out->state = u->rec.state, out->retry_after_s = retry;
@@ -60,7 +60,7 @@ int32_t tpp_updates_upload(tpp_updates *u, uint32_t attempt_id, uint32_t offset,
     return TPP_UPDATES_OK;
 }
 
-/* The checkpoint of row 3: sync, then the record at the last erase boundary that is durable. */
+/** The checkpoint of row 3: sync, then the record at the last erase boundary that is durable. @param u the core @return 1 (it did something) */
 static int checkpoint(tpp_updates *u) {
     tpp_updates_slot_info si;
     uint32_t durable = 0u, at;
@@ -72,7 +72,7 @@ static int checkpoint(tpp_updates *u) {
     return 1;
 }
 
-/** Writes the oldest staged chunk to the slot, and sets a checkpoint when the write crossed an erase boundary. */
+/** Writes the oldest staged chunk to the slot, and sets a checkpoint when the write crossed an erase boundary. @param u the core @return 1 (it did something) */
 static int write_one(tpp_updates *u) {
     tpp_updates_slot_info si;
     const uint32_t n = u->stage_len[u->head];

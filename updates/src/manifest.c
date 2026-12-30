@@ -5,14 +5,15 @@
 
 #include "tpp/updates/manifest.h"
 
-static const uint8_t kMagic[8] = {'T', 'P', 'P', 'U', 'M', 'N', 'F', '1'}; /* bytes, not text: no zero byte at the end */
+/** The magic at the start of a manifest body, TPPUMNF1: bytes, not text, with no zero byte at the end. */
+static const uint8_t kMagic[8] = {'T', 'P', 'P', 'U', 'M', 'N', 'F', '1'};
 
-/** Reads 32 bits, little-endian. */
+/** Reads 32 bits, little-endian. @param p the 4 bytes @return the value */
 static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24); }
-/** Reads 16 bits, little-endian. */
+/** Reads 16 bits, little-endian. @param p the 2 bytes @return the value */
 static uint16_t get16(const uint8_t *p) { return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8)); }
 
-/** Writes 32 bits, little-endian. */
+/** Writes 32 bits, little-endian. @param p where the 4 bytes go @param v the value */
 static void put32(uint8_t *p, uint32_t v) {
     p[0] = (uint8_t)(v & 0xFFu);
     p[1] = (uint8_t)((v >> 8) & 0xFFu);
@@ -29,7 +30,7 @@ tpp_updates_version tpp_updates_version_read(const uint8_t bytes[8]) {
     return v;
 }
 
-/** Writes a version in its 8-byte form: major, minor, revision (16 bits) and build (32 bits). */
+/** Writes a version in its 8-byte form: major, minor, revision (16 bits) and build (32 bits). @param v the version @param out where the 8 bytes go */
 static void version_write(const tpp_updates_version *v, uint8_t *out) {
     out[0] = v->major;
     out[1] = v->minor;

@@ -7,9 +7,9 @@
 #include "svc.h" /* before codecs.inc: the codecs use the names of the generated header */
 #include "codecs.inc"
 
-/* The generated poll consumes every item that a handler took, at once. The credit of an upload must follow the flash write instead (transfer.md section 3), so this node comes
+/** The generated poll consumes every item that a handler took, at once. The credit of an upload must follow the flash write instead (transfer.md section 3), so this node comes
    first in the hub's list (tpp_link_hub_poll runs the services in the order of attach), takes the count of the upload slots to itself and gives it back, chunk by chunk, as the
-   core writes them. */
+   core writes them. @param p the glue @param now_ms the clock @return non-zero when it did something */
 static int32_t taker_poll(void *p, uint64_t now_ms) {
     tpp_updates_service *s = (tpp_updates_service *)p;
     if (s->link == NULL) return 0;
@@ -20,6 +20,7 @@ static int32_t taker_poll(void *p, uint64_t now_ms) {
     return svc_upload_poll(s, now_ms);
 }
 
+/** The ops of the node that takes the credit of an upload: a poll only. */
 static const tpp_link_hub_ops g_taker_ops = {.poll = taker_poll};
 
 uint32_t tpp_updates_service_size(void) { return (uint32_t)((sizeof(tpp_updates_service) + (TPP_UPDATES_ALIGN - 1u)) & ~(size_t)(TPP_UPDATES_ALIGN - 1u)); }

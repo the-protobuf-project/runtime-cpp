@@ -10,7 +10,7 @@
 
 #include "zephyr_map.h"
 
-/** Clock: milliseconds since the system started. */
+/** Clock: milliseconds since the system started. @param u not used @return the milliseconds */
 static uint64_t now_ms(void *u) {
     (void)u;
     return (uint64_t)k_uptime_get();
@@ -21,26 +21,26 @@ void tpp_updates_zephyr_clock(tpp_updates_clock_ops *out) {
     out->struct_size = (uint32_t)sizeof *out, out->abi_version = TPP_UPDATES_ABI_VERSION, out->now_ms = now_ms;
 }
 
-/** SHA-256: the size of the hash context, a PSA hash operation. */
+/** SHA-256: the size of the hash context, a PSA hash operation. @param u not used @return the bytes */
 static uint32_t ctx_size(void *u) {
     (void)u;
     return (uint32_t)sizeof(psa_hash_operation_t); /* the core refuses a context above TPP_UPDATES_SHA256_CTX_MAX: sizeof must be checked on the target */
 }
 
-/** SHA-256: starts a hash in ctx. */
+/** SHA-256: starts a hash in ctx. @param u not used @param ctx the context @return OK, or IO */
 static int32_t start(void *u, void *ctx) {
     (void)u;
     *(psa_hash_operation_t *)ctx = psa_hash_operation_init();
     return psa_hash_setup((psa_hash_operation_t *)ctx, PSA_ALG_SHA_256) == PSA_SUCCESS ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
-/** SHA-256: adds len bytes to the hash. */
+/** SHA-256: adds len bytes to the hash. @param u not used @param ctx the context @param data the bytes @param len how many @return OK, or IO */
 static int32_t update(void *u, void *ctx, const uint8_t *data, uint32_t len) {
     (void)u;
     return psa_hash_update((psa_hash_operation_t *)ctx, data, len) == PSA_SUCCESS ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
 }
 
-/** SHA-256: the 32-byte digest. */
+/** SHA-256: the 32-byte digest. @param u not used @param ctx the context @param out the digest @return OK, or IO */
 static int32_t finish(void *u, void *ctx, uint8_t out[32]) {
     size_t n = 0u;
     (void)u;
