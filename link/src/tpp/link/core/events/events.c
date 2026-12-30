@@ -8,14 +8,14 @@
 
 #include "tpp/link/core/mem.h"
 
-/* Sets the in-callback flag; returns what it was, for guard_leave. */
+/** Sets the in-callback flag; returns what it was, for guard_leave. @param l the link @return the flag before, 0 or TPP_LINK_SF_IN_CALLBACK */
 static uint8_t guard_enter(tpp_link *l) {
     uint8_t prev = (uint8_t)(l->session.flags & TPP_LINK_SF_IN_CALLBACK);
     l->session.flags = (uint8_t)(l->session.flags | TPP_LINK_SF_IN_CALLBACK);
     return prev;
 }
 
-/* Puts the in-callback flag back to what guard_enter returned. */
+/** Puts the in-callback flag back to what guard_enter returned. @param l the link @param prev what guard_enter returned */
 static void guard_leave(tpp_link *l, uint8_t prev) {
     l->session.flags = (uint8_t)((l->session.flags & (uint8_t)~TPP_LINK_SF_IN_CALLBACK) | prev);
 }
@@ -32,8 +32,9 @@ int32_t tpp_link_cnt_refused(tpp_link *l, uint32_t ack_status) {
     return TPP_LINK_OK;
 }
 
+/** Calls on_event(code, arg, arg2) if the application set one, inside the in-callback guard. File-local in a build without streaming: only a build with streaming raises an event with a second argument, and its one caller, tpp_link_ev_raise, passes 0. @param l the link @param code the TPP_LINK_EV_* code @param arg its argument @param arg2 its second argument @return TPP_LINK_OK */
 #if !TPP_LINK_STREAMING
-static /* only a build with streaming raises an event with a second argument: its one caller, below, passes 0 */
+static
 #endif
 int32_t tpp_link_ev_raise2(tpp_link *l, uint32_t code, int32_t arg, int32_t arg2) {
     tpp_link_event e;
@@ -105,8 +106,7 @@ int32_t tpp_link_ev_answer(tpp_link *l, int32_t result, uint32_t *status) {
     if (status == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    switch (result) {
-    /* the final ACK statuses of spec.md section 3.3 (packet.h names them; this module sits below it): */
+    switch (result) { /* the final ACK statuses of spec.md section 3.3 (packet.h names them; this module sits below it): */
     case TPP_LINK_OK: *status = 0u; break;                    /* OK */
     case TPP_LINK_E_BUSY: *status = 1u; break;                /* BUSY */
     case TPP_LINK_E_UNKNOWN_ID: *status = 3u; break;          /* UNKNOWN_ID */

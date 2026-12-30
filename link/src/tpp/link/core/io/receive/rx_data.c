@@ -14,7 +14,7 @@
 #include "tpp/link/core/session/setup.h"
 #include "tpp/link/security/sec.h"
 
-enum { NO_KIND = 0xFF }; /* a kind no opcode has: see refuse */
+enum { NO_KIND = 0xFF }; /**< a kind no opcode has: see refuse */
 
 /* The message of kind (the packet's, or the slot's for a continuation: its own nibble is not looked at) is refused with status: counted; an
  * acknowledged one gets the final ACK and consumes its seq, and loses its slot. kind NO_KIND is a continuation that found no slot. */

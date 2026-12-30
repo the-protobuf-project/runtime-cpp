@@ -11,23 +11,23 @@
 #include "tpp/link/core/session/setup.h"
 #include "tpp/link/security/sec.h"
 
-/* True when a session exists: ESTABLISHED or OPEN. */
+/** True when a session exists: ESTABLISHED or OPEN. @param l the link @return 1 in ESTABLISHED or OPEN, else 0 */
 static int has_session(const tpp_link *l) {
     return l->session.state == TPP_LINK_STATE_ESTABLISHED || l->session.state == TPP_LINK_STATE_OPEN;
 }
 
-/* Marks a HELLO pending. */
+/** Marks a HELLO pending. @param l the link */
 static void want_hello(tpp_link *l) {
     l->session.flags = (uint8_t)(l->session.flags | TPP_LINK_SF_HELLO_PENDING);
 }
 
-/* True when the limit of 100 ms allows another HELLO: none was taken yet, or 100 ms or more (exactly 100 too) have passed since. */
+/** True when the limit of 100 ms allows another HELLO: none was taken yet, or 100 ms or more (exactly 100 too) have passed since. @param l the link @return 1 when a HELLO may be taken now, else 0 */
 static int gap_ok(const tpp_link *l) {
     const tpp_link_session *s = &l->session;
     return (s->flags2 & TPP_LINK_SF2_HELLO_TAKEN) == 0u || tpp_link_time_since(tpp_link_now(l), s->hello_last_taken, (uint32_t)TPP_LINK_HELLO_GAP_MS);
 }
 
-/* Reply rule (step 5) in ESTABLISHED and OPEN: a HELLO unless it has E = 1 and echoes my nonce; limited to one per 100 ms. */
+/** Reply rule (step 5) in ESTABLISHED and OPEN: a HELLO unless it has E = 1 and echoes my nonce; limited to one per 100 ms. @param l the link @param h the HELLO that arrived */
 static void reply_limited(tpp_link *l, const tpp_link_pkt *h) {
     int echoed = (h->flags & TPP_LINK_PF_E) != 0u && h->echo_nonce == l->session.my_nonce;
     if (!echoed && gap_ok(l)) {
@@ -35,7 +35,7 @@ static void reply_limited(tpp_link *l, const tpp_link_pkt *h) {
     }
 }
 
-/* Entering ESTABLISHED (step 3): the sizes were recorded; queue my SETUP, start setup_timeout, one HELLO whatever the limit. */
+/** Entering ESTABLISHED (step 3): the sizes were recorded; queue my SETUP, start setup_timeout, one HELLO whatever the limit. @param l the link */
 static void establish(tpp_link *l) {
     tpp_link_session *s = &l->session;
     s->state = (uint8_t)TPP_LINK_STATE_ESTABLISHED;
@@ -53,7 +53,7 @@ static void establish(tpp_link *l) {
     want_hello(l);
 }
 
-/* Step 3 in state HELLO: version check, then record the peer and maybe become ESTABLISHED, then the reply rule (unlimited in HELLO). */
+/** Step 3 in state HELLO: version check, then record the peer and maybe become ESTABLISHED, then the reply rule (unlimited in HELLO). @param l the link @param h the HELLO that arrived */
 static void in_hello(tpp_link *l, const tpp_link_pkt *h) {
     tpp_link_session *s = &l->session;
     uint32_t low = (uint32_t)(h->versions & 15u); /* the highest is at least the lowest, and this side speaks v1 only */
