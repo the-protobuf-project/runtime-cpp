@@ -21,7 +21,7 @@ namespace {
 /// What each pin was set up as (TPP_IDF_PIN_MODE); read with acquire and written with release, because an interrupt may call tpp_hw_pin_write.
 std::uint32_t s_mode[TPP_IDF_PINS];
 
-/// The mode of the Arduino API for a mode of tpp/hw.h; 0, which is none, for a number that is no mode.
+/// The mode of the Arduino API for a mode of tpp/hw.h; 0, which is none, for a number that is no mode. @param mode the mode of tpp/hw.h @return the mode of Arduino, or 0
 std::uint8_t arduino_mode(tpp_hw_pin_mode mode) {
   switch (mode) {
     case TPP_HW_PIN_INPUT:

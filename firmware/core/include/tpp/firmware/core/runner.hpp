@@ -122,41 +122,41 @@ class Runner {
   std::uint64_t rounds() const { return rounds_.load(std::memory_order_relaxed); }
 
  private:
-  /// Puts a record in the queue and wakes the signal.
+  /// Puts a record in the queue and wakes the signal. @param record the record @param from_isr true in an interrupt @return Ok, WouldBlock when the queue is full, or BadState
   link::Status put(const Record& record, bool from_isr);
   /// Takes the records that wait and gives each to the watches or the application.
   void take_records();
-  /// A record of the library: a change of a watched pin.
+  /// A record of the library: a change of a watched pin. @param record the record
   void library_record(const Record& record);
-  /// The pin of watch i may have changed: starts its settling time again.
+  /// The pin of watch i may have changed: starts its settling time again. @param i the watch
   void edge(std::size_t i);
-  /// The settling time of watch i is over.
+  /// The settling time of watch i is over. @param i the watch
   void settled(std::size_t i);
-  /// The Connection raised an event: Open or Lost move the life machine.
+  /// The Connection raised an event: Open or Lost move the life machine. @param event the event
   void link_event(const link::Event& event);
-  /// Tells an event of the link to the life and then to the listener.
+  /// Tells an event of the link to the life and then to the listener. @param event the event
   void tell(const link::Event& event);
   /// A session whose Connection the program closed is lost: Link itself says nothing then.
   void check_link();
   /// LinkWait or LinkLost ends: the session is open, the device is Running, and the application hears of it.
   void enter_running();
-  /// Moves the life machine and notes the state in the retained block.
+  /// Moves the life machine and notes the state in the retained block. @param to the new state
   void go(Life to);
-  /// Puts the outputs of the wiring at their safe level: all of them, or those that need the link; by a new setup (Boot) or by a write.
+  /// Puts the outputs of the wiring at their safe level: all of them, or those that need the link; by a new setup (Boot) or by a write. @param all all of them @param setup by a new setup @return the first error, or TPP_LINK_OK
   int32_t drive_safe(bool all, bool setup);
-  /// True when an output that needs the link is not at its safe level.
+  /// True when an output that needs the link is not at its safe level. @return true when one is away
   bool away_from_safe() const;
-  /// Ends Check, or Unclaimed: LinkWait and the application's started(), and Running when the session is open already; or Unclaimed when the claim is on and the device has no owner.
+  /// Ends Check, or Unclaimed: LinkWait and the application's started(), and Running when the session is open already; or Unclaimed when the claim is on and the device has no owner. @param now the time
   void enter_link_wait(std::uint64_t now);
-  /// Leaves Unclaimed when a claim came, and gives the claim up when the button was held; when to come back.
+  /// Leaves Unclaimed when a claim came, and gives the claim up when the button was held; when to come back. @param now the time @return when to come back
   std::uint64_t service_claim(std::uint64_t now);
-  /// True when the application was started: not in Safe and not while Unclaimed.
+  /// True when the application was started: not in Safe and not while Unclaimed. @return true when it runs
   bool app_runs() const { return life_.state() != Life::Safe && life_.state() != Life::Unclaimed; }
-  /// Runs the deadlines of the life that are due: the healthy time, safe_after, the PING, the retry in Safe.
+  /// Runs the deadlines of the life that are due: the healthy time, safe_after, the PING, the retry in Safe. @param now the time
   void service_deadlines(std::uint64_t now);
-  /// While an output that needs the link is away from its safe level: with no link it goes safe after safe_after; with an open session a PING every safe_after / 2, so that a dead peer raises Lost. Returns the pump time after a PING left.
+  /// While an output that needs the link is away from its safe level: with no link it goes safe after safe_after; with an open session a PING every safe_after / 2, so that a dead peer raises Lost. Returns the pump time after a PING left. @param now the time @return the pump time, or UINT64_MAX
   std::uint64_t service_ping(std::uint64_t now);
-  /// The first of the deadlines of the life (UINT64_MAX: none).
+  /// The first of the deadlines of the life (UINT64_MAX: none). @return the deadline
   std::uint64_t next_deadline() const;
 
   RunnerOptions opt_;                       ///< The times.
@@ -171,7 +171,7 @@ class Runner {
   CrashLoop crash_;                         ///< The crash loop rule over the retained block.
   BootInfo boot_info_;                      ///< What Boot learned.
   link::Connection conn_;                   ///< The link to pump.
-  Hook<std::uint64_t> start_, up_, lost_;   ///< Called on leaving Check, and when the session opens or is lost.
+  Hook<std::uint64_t> start_ /**< Called on leaving Check. */, up_ /**< Called when the session opens. */, lost_;  ///< Called when the session is lost.
   Hook<const Record&> record_;              ///< Called for each posted record of the application.
   ClaimGate* gate_ = nullptr;               ///< The claim, or null when it is off.
   bool session_ = false;                    ///< The session is open, in whatever state the device is.
@@ -183,15 +183,15 @@ class Runner {
   std::atomic<std::uint32_t> dropped_{0};   ///< Records a full queue dropped.
   std::uint32_t drops_seen_ = 0;            ///< The drops after which the buttons were looked at.
   tpp_os_signal signal_{};                  ///< What run() sleeps on when the transport has no wait.
-  bool signal_ok_ = false, queue_ok_ = false;  ///< The signal, and the queue, was made.
+  bool signal_ok_ = false /**< The signal was made. */, queue_ok_ = false;  ///< The queue was made.
   std::atomic<bool> stop_{false};           ///< True asks run() to end.
   std::atomic<std::uint64_t> rounds_{0};    ///< Rounds done.
-  std::uint64_t now_ = 0, gap_ = 0;         ///< The time of the last round; the time between the last two rounds.
-  std::uint64_t healthy_at_ = UINT64_MAX, safe_at_ = UINT64_MAX;  ///< When the crash count is cleared; when the outputs that need the link go safe after a lost link.
-  std::uint64_t ping_at_ = UINT64_MAX, retry_at_ = UINT64_MAX;  ///< When the next PING is due (only while an output is away from safe); when Safe tries one restart.
-  bool booted_ = false, restarting_ = false;  ///< boot() ran; restart() was called: nothing runs any more.
-  bool posts_expected_ = false, wd_stuck_ = false;  ///< Records may come from outside; the watchdog cannot be stopped, so waits are cut short.
-  bool ping_busy_ = false, check_peer_ = false;  ///< A PING is in flight; PING whenever a session is open.
+  std::uint64_t now_ = 0 /**< The time of the last round. */, gap_ = 0;  ///< The time between the last two rounds.
+  std::uint64_t healthy_at_ = UINT64_MAX /**< When the crash count is cleared. */, safe_at_ = UINT64_MAX;  ///< When the outputs that need the link go safe after a lost link.
+  std::uint64_t ping_at_ = UINT64_MAX /**< When the next PING is due (only while an output is away from safe). */, retry_at_ = UINT64_MAX;  ///< When Safe tries one restart.
+  bool booted_ = false /**< boot() ran. */, restarting_ = false;  ///< restart() was called: nothing runs any more.
+  bool posts_expected_ = false /**< Records may come from outside. */, wd_stuck_ = false;  ///< The watchdog cannot be stopped, so waits are cut short.
+  bool ping_busy_ = false /**< A PING is in flight. */, check_peer_ = false;  ///< PING whenever a session is open.
 };
 
 }  // namespace tpp::fw

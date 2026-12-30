@@ -53,7 +53,12 @@ class PinDesk {
 
  private:
   /// What a pin that is set up does.
-  enum class Use : std::uint8_t { Input, Output, Analog, Pwm };
+  enum class Use : std::uint8_t {
+    Input,   ///< A digital input.
+    Output,  ///< A digital output.
+    Analog,  ///< An analog input.
+    Pwm,     ///< A PWM output.
+  };
   /// One pin that is set up.
   struct Row {
     std::int8_t pin = -1;          ///< The pin; -1 for a free row.
@@ -62,20 +67,21 @@ class PinDesk {
     std::uint8_t safe = 0;         ///< The safe level of an output, a PWM output too.
     std::uint16_t level = 0;       ///< What it was driven to last: the level of an output, the parts per thousand of a PWM output.
     std::uint64_t until = UINT64_MAX;  ///< When the hold ends.
-    /// True when the pin drives something: it has a safe level to go back to.
+    /// True when the pin drives something: it has a safe level to go back to. @return true for an output and a PWM output
     bool drives() const { return pin >= 0 && (use == Use::Output || use == Use::Pwm); }
-    /// The value of level when the pin is safe.
+    /// The value of level when the pin is safe. @return the safe level, or TPP_HW_PWM_FULL for a PWM output that is safe when high
     std::uint16_t home() const { return static_cast<std::uint16_t>(use == Use::Pwm && safe != 0 ? TPP_HW_PWM_FULL : safe); }
   };
-  /// The row of pin, or null.
+  /// The row of pin, or null. @param pin the pin @return its row, or null
   const Row* find(std::int32_t pin) const;
-  /// The row of pin, or null, to change.
+  /// The row of pin, or null, to change. @param pin the pin @return its row, or null
   Row* find(std::int32_t pin) { return const_cast<Row*>(static_cast<const PinDesk*>(this)->find(pin)); }
-  /// The row of pin, else a free one, else null.
+  /// The row of pin, else a free one, else null. @param pin the pin @return the row, or null
   Row* place(std::int32_t pin);
   /// Gives the chip a digital mode for pin and frees what the pin had: its watch and its PWM channel. A refusal leaves an output safe, and another pin not set up.
+  /// @param row the row of the pin @param pin the pin @param mode the digital mode @param safe the safe level of an output @return Ok, or why the chip refused
   static Ending change(Row& row, std::int32_t pin, tpp_hw_pin_mode mode, std::uint8_t safe);
-  /// Drives an output to its safe level.
+  /// Drives an output to its safe level. @param row the row of the pin
   static void safe(Row& row);
   PinRules rules_;      ///< Which pins may be used.
   Row rows_[kMaxPins];  ///< The pins that are set up.

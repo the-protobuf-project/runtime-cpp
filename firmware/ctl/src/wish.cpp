@@ -11,7 +11,8 @@ namespace tpp::ctl {
 namespace {
 constexpr std::uint32_t kMostSeconds = 86400;  ///< The longest time that an option takes: a day.
 
-/// Reads the whole text as a number from 0 to most into to; false when it is none.
+/// Reads the whole text as a number from 0 to most into to; false when it is none. @param text the text @param most the largest number
+/// @param to where the number is put @return true when it is one
 template <class T>
 bool Number(const char* text, std::uint32_t most, T& to) {
   const char* last = text + std::strlen(text);

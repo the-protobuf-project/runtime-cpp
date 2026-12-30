@@ -31,6 +31,7 @@ int32_t tpp_hw_restart(void) {
  * TPP_HW_RESET_PIN comes from here only for the USB, JTAG and SDIO resets below; the library treats PIN and POWER_ON alike (a clean start).
  * An outside party that asked for the reset (the USB bridge, a debugger, an SDIO host) is a PIN: nothing of ours failed. A fault of the chip (a lock-up, a failed
  * eFuse read) is a CRASH. A power glitch is a BROWNOUT, the same supply problem.
+ * @param reason the reason of ESP-IDF @return the reason of the library
  */
 static tpp_hw_reset map_reason(esp_reset_reason_t reason) {
   switch (reason) {

@@ -7,14 +7,14 @@
 namespace tpp::fw {
 namespace {
 
-/// The part behind a C handle, or null for a NULL or an empty handle.
+/// The part behind a C handle, or null for a NULL or an empty handle. @param b the handle @return the button, or null
 const Button* Of(const tpp_fw_button* b) { return b != nullptr ? static_cast<const Button*>(b->part) : nullptr; }
-/// The same for a sensor.
+/// The same for a sensor. @param s the handle @return the sensor, or null
 AnalogSensor* Of(const tpp_fw_analog* s) { return s != nullptr ? static_cast<AnalogSensor*>(s->part) : nullptr; }
-/// The same for a dimmer.
+/// The same for a dimmer. @param d the handle @return the dimmer, or null
 Dimmer* Of(const tpp_fw_dimmer* d) { return d != nullptr ? static_cast<Dimmer*>(d->part) : nullptr; }
 
-/// The status of a part, or INVALID_ARGUMENT when there is none.
+/// The status of a part, or INVALID_ARGUMENT when there is none. @param part the part, or null @return its status
 template <class P>
 int32_t StatusOf(const P* part) {
   return part != nullptr ? part->status() : TPP_LINK_E_INVALID_ARGUMENT;

@@ -36,7 +36,7 @@ static tpp_idf_watch s_watch[TPP_IDF_PINS];
 /** Guards s_watch between a task and the interrupt, on one core or two (a spinlock that also holds the local interrupts off). */
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 
-/** The interrupt of one watched pin, as gpio_isr_handler_add wants it: arg is the pin number. Reads the level at the edge and calls post. */
+/** The interrupt of one watched pin, as gpio_isr_handler_add wants it: arg is the pin number. Reads the level at the edge and calls post. @param arg the pin number */
 static void watch_isr(void *arg) {
   const uint32_t pin = (uint32_t)(uintptr_t)arg;
   tpp_idf_watch copy;
@@ -48,7 +48,7 @@ static void watch_isr(void *arg) {
   }
 }
 
-/** Sets or clears the watch of pin under the lock. */
+/** Sets or clears the watch of pin under the lock. @param pin the pin @param post what the interrupt calls, or NULL @param ctx its first argument @param what its second */
 static void watch_set(uint32_t pin, tpp_hw_post_fn post, void *ctx, uint32_t what) {
   portENTER_CRITICAL(&s_lock);
   s_watch[pin].post = post;
@@ -68,7 +68,7 @@ void tpp_idf_watch_stop(uint32_t pin) {
   watch_set(pin, NULL, NULL, 0u);
 }
 
-/** The edge of the library as the GPIO driver names it; false for a value that is not one of tpp_hw_edge. */
+/** The edge of the library as the GPIO driver names it; false for a value that is not one of tpp_hw_edge. @param edge the edge @param type receives the type of the driver @return 1, or 0 */
 static int edge_type(tpp_hw_edge edge, gpio_int_type_t *type) {
   switch (edge) {
     case TPP_HW_EDGE_RISING:

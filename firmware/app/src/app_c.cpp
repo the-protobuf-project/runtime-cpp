@@ -14,9 +14,9 @@ struct tpp_fw_led_ops {
 namespace tpp::fw {
 namespace {
 
-/// Shows a colour on an addressable LED.
+/// Shows a colour on an addressable LED. @param led the LED @param colour the colour @return what RgbLed::show gives
 int32_t Show(RgbLed& led, Colour colour) { return led.show(colour); }
-/// A plain LED has no colour.
+/// A plain LED has no colour. @return TPP_LINK_E_UNSUPPORTED
 int32_t Show(Led&, Colour) { return TPP_LINK_E_UNSUPPORTED; }
 
 /// The functions of the LED class L (Led or RgbLed).
@@ -28,15 +28,16 @@ constexpr tpp_fw_led_ops kLedOps{
     [](void* part, Colour colour) -> int32_t { return Show(*static_cast<L*>(part), colour); },
 };
 
-/// The runner behind a C handle.
+/// The runner behind a C handle. @param r the handle @return the runner
 Runner* Of(tpp_fw_runner* r) { return reinterpret_cast<Runner*>(r); }
-/// The same for one that is only read.
+/// The same for one that is only read. @param r the handle @return the runner
 const Runner* Of(const tpp_fw_runner* r) { return reinterpret_cast<const Runner*>(r); }
 
-/// True when the handle was filled.
+/// True when the handle was filled. @param led the handle @return true when it has its functions and its part
 bool Good(const tpp_fw_led* led) { return led != nullptr && led->ops != nullptr && led->part != nullptr; }
 
-/// Gives the id of a new alarm to the caller, or the code of why there is none.
+/// Gives the id of a new alarm to the caller, or the code of why there is none. @param made the alarm, or why there is none @param id receives the id; may be null
+/// @return 0, or the code of the error
 int32_t Give(const link::Result<AlarmId>& made, uint32_t* id) {
   if (made.ok() && id != nullptr) *id = made.value();
   return made.status().value();

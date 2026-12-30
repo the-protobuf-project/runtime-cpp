@@ -20,19 +20,19 @@
 /** The result of tpp_idf_pin_mode for a pin in the mode m (a tpp_hw_pin_mode): the mode plus one, so that zero stays "not set up". */
 #define TPP_IDF_PIN_MODE(m) ((uint32_t)(m) + 1u)
 
-/** True (1) when pin is a GPIO of the ESP32-S3: 0 to 21 and 26 to 48. Any task or interrupt. */
+/** True (1) when pin is a GPIO of the ESP32-S3: 0 to 21 and 26 to 48. Any task or interrupt. @param pin the number @return 1, or 0 */
 int tpp_idf_pin_valid(uint32_t pin);
 
-/** The mode that tpp_hw_pin_setup gave pin, as TPP_IDF_PIN_MODE, or TPP_IDF_PIN_UNSET (also for a number that is no pin). Any task or interrupt. */
+/** The mode that tpp_hw_pin_setup gave pin, as TPP_IDF_PIN_MODE, or TPP_IDF_PIN_UNSET (also for a number that is no pin). Any task or interrupt. @param pin the pin @return the mode */
 uint32_t tpp_idf_pin_mode(uint32_t pin);
 
-/** True (1) when pin was set up as an input of any kind (tpp_idf_pin_mode says so). Any task or interrupt. */
+/** True (1) when pin was set up as an input of any kind (tpp_idf_pin_mode says so). Any task or interrupt. @param pin the pin @return 1, or 0 */
 int tpp_idf_pin_is_input(uint32_t pin);
 
-/** True (1) when pin was set up as an output, push-pull or open drain. Any task or interrupt. */
+/** True (1) when pin was set up as an output, push-pull or open drain. Any task or interrupt. @param pin the pin @return 1, or 0 */
 int tpp_idf_pin_is_output(uint32_t pin);
 
-/** Ends the watch of pin, if it has one: no interrupt, no call of post. Does nothing for a pin with no watch, and needs no interrupt service then. Not from an interrupt. */
+/** Ends the watch of pin, if it has one: no interrupt, no call of post. Does nothing for a pin with no watch, and needs no interrupt service then. Not from an interrupt. @param pin the pin */
 void tpp_idf_watch_stop(uint32_t pin);
 
 /** Lets the ADC feed the random numbers from now on. The first call counts; nothing happens after tpp_hw_radio_starts. Task of the runner, as for the next two. */

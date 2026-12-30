@@ -47,7 +47,7 @@ int tpp_idf_pin_is_output(uint32_t pin) {
   return m == TPP_IDF_PIN_MODE(TPP_HW_PIN_OUTPUT) || m == TPP_IDF_PIN_MODE(TPP_HW_PIN_OUTPUT_OPEN_DRAIN);
 }
 
-/** Turns what an ESP-IDF call answered into a code of Link: ESP_OK is OK, a refused argument is INVALID_ARGUMENT, anything else (which the checks before it should make impossible) is IO. */
+/** Turns what an ESP-IDF call answered into a code of Link: ESP_OK is OK, a refused argument is INVALID_ARGUMENT, anything else (which the checks before it should make impossible) is IO. @param err the answer @return the code */
 static int32_t result_of(esp_err_t err) {
   if (err == ESP_OK) {
     return TPP_LINK_OK;

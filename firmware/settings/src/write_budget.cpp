@@ -10,20 +10,20 @@ namespace tpp::fw {
 namespace {
 constexpr std::uint32_t kWritesSeed = 0x54505702u;  ///< "TPW" and the layout number 2, the start of the check value.
 
-/// Where the note is in the retained memory of the chip; null when it has no room for it.
+/// Where the note is in the retained memory of the chip; null when it has no room for it. @return the place, or null
 unsigned char* Place() {
   void* block = nullptr;
   std::uint32_t size = 0;
   if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kWritesOffset + sizeof(RetainedWrites)) return nullptr;
   return static_cast<unsigned char*>(block) + kWritesOffset;
 }
-/// FNV-1a over the word, from the seed.
+/// FNV-1a over the word, from the seed. @param left the word @return the check value
 std::uint32_t Check(std::uint32_t left) {
   std::uint32_t h = (2166136261u ^ kWritesSeed) * 16777619u;
   for (int i = 0; i < 4; ++i) h = (h ^ ((left >> (8 * i)) & 0xFFu)) * 16777619u;
   return h;
 }
-/// True when the start was one that no host can cause.
+/// True when the start was one that no host can cause. @return true after power on or the reset pin
 bool StartedByHand() {
   tpp_hw_reset reason = TPP_HW_RESET_UNKNOWN;
   return tpp_hw_reset_reason(&reason) == TPP_LINK_OK && (reason == TPP_HW_RESET_POWER_ON || reason == TPP_HW_RESET_PIN);

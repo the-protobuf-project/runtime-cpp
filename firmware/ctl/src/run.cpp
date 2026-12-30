@@ -13,14 +13,15 @@
 
 namespace tpp::ctl {
 namespace {
+/// The clock of the client: one that only goes forward.
 using Clock = std::chrono::steady_clock;
 
 constexpr std::uint64_t kOpenWaitMs = 8000;  ///< How long the handshake may take: a board that restarts when the port opens needs a few seconds.
 
-/// Milliseconds on a clock that only goes forward.
+/// Milliseconds on a clock that only goes forward. @return the time now
 std::uint64_t Now() { return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now().time_since_epoch()).count()); }
 
-/// The name of a final status, as gRPC writes it.
+/// The name of a final status, as gRPC writes it. @param status the status @return its name, or UNKNOWN
 const char* StatusName(link::Rpc status) {
   constexpr const char* kNames[] = {"OK", "CANCELLED", "UNKNOWN", "INVALID_ARGUMENT", "DEADLINE_EXCEEDED", "NOT_FOUND", "ALREADY_EXISTS", "PERMISSION_DENIED", "RESOURCE_EXHAUSTED",
                                     "FAILED_PRECONDITION", "ABORTED", "OUT_OF_RANGE", "UNIMPLEMENTED", "INTERNAL", "UNAVAILABLE", "DATA_LOSS", "UNAUTHENTICATED"};
@@ -35,7 +36,7 @@ struct Seen {
   const char* why = nullptr;  ///< Why it will not open, or null.
 };
 
-/// Pumps the link until done() or for ms; what done() said.
+/// Pumps the link until done() or for ms; what done() said. @param line the link @param ms the longest time @param done says when to stop @return what done() says at the end
 template <class F>
 bool PumpUntil(const link::Connection& line, std::uint64_t ms, const F& done) {
   for (const std::uint64_t start = Now(); !done() && Now() - start < ms;) {

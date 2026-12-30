@@ -10,7 +10,7 @@ namespace {
 
 constexpr std::uint32_t kOne = 65536;  ///< The whole way.
 
-/// What the eye sees of an amount of light: 256 times its square root, 0 to 4087.
+/// What the eye sees of an amount of light: 256 times its square root, 0 to 4087. @param light the amount of light @return what the eye sees
 std::uint32_t Eye(std::uint8_t light) {
   const std::uint32_t x = static_cast<std::uint32_t>(light) << 16;
   std::uint32_t root = 0;
@@ -20,13 +20,13 @@ std::uint32_t Eye(std::uint8_t light) {
   return root;
 }
 
-/// One channel, part of the way.
+/// One channel, part of the way. @param from where it starts @param to where it goes @param way how far, of kOne @return the channel
 std::uint8_t MixOne(std::uint8_t from, std::uint8_t to, std::uint32_t way) {
   const std::uint32_t seen = (Eye(from) * (kOne - way) + Eye(to) * way) / kOne;  // at most 4087 * 65536: fits
   return static_cast<std::uint8_t>((seen * seen + kOne / 2) / kOne);
 }
 
-/// The way after t of ms, slow at both ends: 3x^2 - 2x^3.
+/// The way after t of ms, slow at both ends: 3x^2 - 2x^3. @param t the time so far @param ms the whole time @return the way, of kOne
 std::uint32_t Smooth(std::uint64_t t, std::uint32_t ms) {
   if (t >= ms) return kOne;
   const std::uint64_t x = t * kOne / ms;
