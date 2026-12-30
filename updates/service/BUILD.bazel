@@ -15,6 +15,7 @@ filegroup(
         "calls.c",
         "replay.c",
         "service.c",
+        "status.c",
         "svc.h",
         "upload.c",
     ],

@@ -1,107 +1,25 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file updates/tests/vec/manifest_run.c Runs every case of updates/vectors/manifest.vec through the manifest codec and the crypto table: per verb the cases, the passed and the failed; none is skipped.
-   Usage: manifest_run FILE.   A case that disagrees with the document is a failure here and a finding in .scratch/lead/updates. @ingroup updates_tests */
+   The device lines are read by manifest_dev.c. Usage: manifest_run FILE.   A case that disagrees with the document is a failure here and a finding in .scratch/lead/updates. @ingroup updates_tests */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "updates/tests/crypto/openssl_crypto.h"
+#include "updates/tests/vec/manifest_dev.h"
 #include "updates/tests/vec/reason_names.h"
 #include "updates/tests/vec/vec.h"
 
-/** The facts of the device of a vector line, and the signature algorithms it takes. */
-typedef struct dev {
-    tpp_updates_offer_facts f;
-    uint32_t algs;
-} dev;
 /** The cases and passes of one verb, for the summary. */
 typedef struct stat_row {
     const char *verb;
     unsigned cases, passed;
 } stat_row;
 
-/* Sets one key of a "device" line; 0, or -1 for an unknown key or a bad value. */
-static int dev_set(dev *d, const char *k, const char *v) {
-    tpp_updates_offer_facts *f = &d->f;
-    uint32_t n = 0u;
-    if (strcmp(k, "product") == 0) {
-        return vec_hex(v, f->product_id, 16) == 16 ? 0 : -1;
-    }
-    if (strcmp(k, "audience") == 0) {
-        return vec_hex(v, f->audience_id, 16) == 16 ? 0 : -1;
-    }
-    if (strcmp(k, "running") == 0) {
-        return vec_version(v, &f->running);
-    }
-    if (strcmp(k, "last_version") == 0) {
-        return strcmp(v, "-") == 0 ? 0 : vec_version(v, &f->last_version);
-    }
-    if (strcmp(k, "last_digest") == 0) {
-        f->has_last = strcmp(v, "-") != 0;
-        return f->has_last ? (vec_hex(v, f->last_digest, 32) == 32 ? 0 : -1) : 0;
-    }
-    if (strcmp(k, "algs") == 0) {
-        d->algs = 0u;
-        for (const char *p = v; *p != '\0'; p++) {
-            if (*p >= '0' && *p <= '9') {
-                d->algs |= 1u << (*p - '0');
-            }
-        }
-        return 0;
-    }
-    if (strcmp(k, "attempt") == 0) {
-        f->attempt_active = strcmp(v, "active") == 0;
-        return f->attempt_active || strcmp(v, "none") == 0 ? 0 : -1;
-    }
-    if (strcmp(k, "precheck") == 0) {
-        f->gate = strcmp(v, "BUSY") == 0 ? 1u : strcmp(v, "BATTERY_LOW") == 0 ? 2u : 0u;
-        return f->gate != 0u || strcmp(v, "OK") == 0 ? 0 : -1;
-    }
-    if (vec_u32(v, &n) != 0) {
-        return -1;
-    }
-    if (strcmp(k, "hw_rev") == 0) {
-        f->hw_rev = n;
-    } else if (strcmp(k, "slot_capacity") == 0) {
-        f->slot_capacity = n;
-    } else if (strcmp(k, "floor") == 0) {
-        f->security_floor = n;
-    } else if (strcmp(k, "trial") == 0) {
-        f->trial_capable = (uint8_t)n;
-    } else if (strcmp(k, "confirmed") == 0) {
-        f->confirmed = (uint8_t)n;
-    } else if (strcmp(k, "failures") == 0) {
-        f->failures = n;
-    } else {
-        return -1;
-    }
-    return 0;
-}
-
-/* Applies the key=value words from..to of a line to d, except the keys of the case itself (skip lists them, comma separated). */
-static int dev_apply(dev *d, const vec_line *l, int from, int to, const char *skip) {
-    for (int i = from; i < to; i++) {
-        char key[40];
-        const char *eq = strchr(l->w[i], '=');
-        if (eq == NULL || (size_t)(eq - l->w[i]) >= sizeof key) {
-            return -1;
-        }
-        memcpy(key, l->w[i], (size_t)(eq - l->w[i]));
-        key[eq - l->w[i]] = '\0';
-        if (strstr(skip, key) != NULL) {
-            continue;
-        }
-        if (dev_set(d, key, eq + 1) != 0) {
-            return -1;
-        }
-    }
-    return 0;
-}
-
 /* offer: the answer of the checks, and sigcheck as a fact about the data. */
-static int run_offer(const vec_line *l, const dev *base, tpp_test_keys *keys, const tpp_updates_crypto_ops *ops0, char *why) {
-    dev d = *base;
+static int run_offer(const vec_line *l, const manifest_dev *base, tpp_test_keys *keys, const tpp_updates_crypto_ops *ops0, char *why) {
+    manifest_dev d = *base;
     tpp_updates_crypto_ops ops = *ops0;
     uint8_t body[256], sig[160];
     const char *sb = vec_kv(l, 2, l->arrow, "body"), *ss = vec_kv(l, 2, l->arrow, "sig"), *sk = vec_kv(l, 2, l->arrow, "key_id"),
@@ -113,7 +31,7 @@ static int run_offer(const vec_line *l, const dev *base, tpp_test_keys *keys, co
     }
     bl = vec_hex(sb, body, sizeof body);
     sl = vec_hex(ss, sig, sizeof sig);
-    if (bl < 0 || sl < 0 || vec_u32(sk, &key_id) != 0 || dev_apply(&d, l, 2, l->arrow, "body,sig,key_id,sigcheck") != 0) {
+    if (bl < 0 || sl < 0 || vec_u32(sk, &key_id) != 0 || manifest_dev_apply(&d, l, 2, l->arrow, "body,sig,key_id,sigcheck") != 0) {
         return snprintf(why, 160, "bad key or value"), 0;
     }
     ops.sig_algs = d.algs;
@@ -171,7 +89,7 @@ static int run_verify(const vec_line *l, char *why) {
 int main(int argc, char **argv) {
     vec_file f;
     vec_line l;
-    dev base;
+    manifest_dev base;
     tpp_test_keys keys;
     tpp_updates_crypto_ops ops;
     stat_row rows[] = {{"offer", 0, 0}, {"fields", 0, 0}, {"verify", 0, 0}, {"other", 0, 0}};
@@ -199,7 +117,7 @@ int main(int argc, char **argv) {
                 ok = vec_u32(vec_kv(&l, 1, l.n, "id"), &id) == 0 && vec_u32(vec_kv(&l, 1, l.n, "alg"), &alg) == 0 &&
                      vec_hex(vec_kv(&l, 1, l.n, "pub"), pub, 32) == 32 && tpp_test_keys_add(&keys, id, alg, pub) == 0;
             } else {
-                ok = dev_apply(&base, &l, 1, l.n, "") == 0;
+                ok = manifest_dev_apply(&base, &l, 1, l.n, "") == 0;
             }
             if (!ok) {
                 printf("FAIL line %u: bad setting line\n", l.line_no), failed++;

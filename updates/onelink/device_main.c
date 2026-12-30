@@ -5,16 +5,16 @@
    (README.md of this folder). Usage: updates_onelink_device --port N --peer M --image-slot-size BYTES --state FILE [--profile esp|mcuboot] [--health ok|failed] [--healthy-ms N]
    [--trial-timeout-ms N] [--replay-gate none|update] [--seconds S]. With --replay-gate update a ReplayReadings call is held until an update downloads and is let go as the image is
    written, so the stream is open while UploadImage runs (thermo_gate_update); none (the default) sends at once. Exit codes as updates_device: 0 stopped, 75 restart asked (state
-   saved), 2 usage, 4 the port is taken, 1 anything else. @ingroup updates_onelink */
+   saved), 2 usage, 4 the port is taken, 1 anything else. The command line is read by device_args.c. @ingroup updates_onelink */
 #include <inttypes.h>
 #include <signal.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "link.table.h"
 #include "link/drivers/udp/connect.h"
 #include "link/platforms/os/os.h"
+#include "device_args.h"
 #include "updates/examples/plat.h"
 #include "tpp/link_hub.h"
 #include "tpp/updates/core.h"
@@ -45,52 +45,8 @@ static void note(void *user, uint32_t attempt, uint32_t state, uint32_t offset, 
     printf("device: record attempt %" PRIu32 " state %" PRIu32 " offset %" PRIu32 " of %" PRIu32 "\n", attempt, state, offset, size);
 }
 
-/** Parses w as a decimal number no greater than max into *out. @param w the word @param out the number @param max the largest allowed @return 1 when it is one, else 0 */
-static int number(const char *w, uint32_t *out, uint32_t max) {
-    char *end = NULL;
-    const unsigned long v = strtoul(w, &end, 10);
-    if (end == w || *end != '\0' || v > max) {
-        return 0;
-    }
-    return *out = (uint32_t)v, 1;
-}
-
-/** The options of the command line. */
-typedef struct args {
-    /** @{ */ uint32_t port, peer, slot, seconds, healthy_ms, trial_ms, profile, health, gate;
-    /**< --port, --peer, --image-slot-size, --seconds, --healthy-ms, --trial-timeout-ms, --profile, --health failed, --replay-gate update */ /** @} */
-    const char *state; /**< --state, the state file */
-} args;
-
-/** Reads the command line into a; the options that are required must be there. @param argc the count of the words @param argv the words @param a the options @return 1 when they are valid, 0 when an option is unknown, its value is not valid or a required one is missing */
-static int parse(int argc, char **argv, args *a) {
-    a->healthy_ms = 600000u, a->trial_ms = 1800000u, a->profile = FAKE_BOOT_ESP;
-    for (int i = 1; i + 1 < argc; i += 2) {
-        const char *k = argv[i], *v = argv[i + 1];
-        if (strcmp(k, "--port") == 0               ? !number(v, &a->port, 65535u)
-            : strcmp(k, "--peer") == 0             ? !number(v, &a->peer, 65535u)
-            : strcmp(k, "--image-slot-size") == 0  ? !number(v, &a->slot, 1u << 22)
-            : strcmp(k, "--seconds") == 0          ? !number(v, &a->seconds, 86400u)
-            : strcmp(k, "--healthy-ms") == 0       ? !number(v, &a->healthy_ms, 1u << 30)
-            : strcmp(k, "--trial-timeout-ms") == 0 ? !number(v, &a->trial_ms, 1u << 30)
-                                                   : 0) {
-            return 0;
-        }
-        if (strcmp(k, "--state") == 0) {
-            a->state = v;
-        } else if (strcmp(k, "--profile") == 0) {
-            a->profile = strcmp(v, "mcuboot") == 0 ? FAKE_BOOT_MCUBOOT : FAKE_BOOT_ESP;
-        } else if (strcmp(k, "--health") == 0) {
-            a->health = strcmp(v, "failed") == 0;
-        } else if (strcmp(k, "--replay-gate") == 0) {
-            a->gate = strcmp(v, "update") == 0;
-        }
-    }
-    return argc % 2 == 1 && a->port != 0u && a->peer != 0u && a->slot >= 4096u && a->state != NULL;
-}
-
 /** Makes the updates core over the fake platform with the options of the command line; null when it cannot be made. @param a the options @return the core, or null */
-static tpp_updates *start_core(const args *a) {
+static tpp_updates *start_core(const device_args *a) {
     tpp_updates_config c;
     tpp_updates *u = NULL;
     memset(&c, 0, sizeof c);
@@ -109,7 +65,7 @@ static tpp_updates *start_core(const args *a) {
 }
 
 /** The link: the hub with the service, the config, UDP, then the service on the link. @param a the options @param u the core @param svc the updates glue @return 0, 4 for a port that is taken, else 1 */
-static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
+static int open_link(const device_args *a, tpp_updates *u, tpp_updates_service **svc) {
     tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config),
                            .max_packet = UNIT,
                            .mtu = UNIT,
@@ -145,7 +101,7 @@ static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
 
 /** The device program: the fake platform and the core, the link, then the loop until a signal, the time of --seconds or a restart. @param argc the count of the words @param argv the words @return 0, PLAT_EXIT_RESTART for a restart, 2 for a bad command line, 4 for a port that is taken, else 1 */
 int main(int argc, char **argv) {
-    args a;
+    device_args a;
     tpp_updates *u;
     tpp_updates_service *svc = NULL;
     tpp_updates_status st;
@@ -154,7 +110,7 @@ int main(int argc, char **argv) {
     int rc;
     memset(&a, 0, sizeof a);
     (void)setvbuf(stdout, NULL, _IOLBF, 0);
-    if (!parse(argc, argv, &a)) {
+    if (!device_args_parse(argc, argv, &a)) {
         (void)fprintf(stderr,
                       "usage: %s --port N --peer M --image-slot-size BYTES --state FILE [--profile esp|mcuboot] [--health ok|failed] [--healthy-ms N] "
                       "[--trial-timeout-ms N] [--replay-gate none|update] [--seconds S]\n",

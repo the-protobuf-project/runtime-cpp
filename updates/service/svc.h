@@ -41,6 +41,8 @@ struct tpp_updates_service {
 
 /** The status of Link (google.rpc code) that a result of the core means for the attempt: NOT_FOUND for an attempt the device does not know, else by rc. @param s the glue @param rc the result of the core @param attempt_id the attempt of the call, 0 for none @return 0, or the status */
 int32_t svc_status_of(tpp_updates_service *s, int32_t rc, uint32_t attempt_id);
+/** The status of the core now. @param s the glue @return the status */
+tpp_updates_status svc_status_now(tpp_updates_service *s);
 /** The latest attempt or one of the history has this id. @param s the glue @param attempt_id the id @return 1 when it is known, else 0 */
 int svc_known(tpp_updates_service *s, uint32_t attempt_id);
 /** Registers the six unary handlers. @param s the glue @return TPP_LINK_OK, or the first error */
