@@ -9,6 +9,7 @@
 #include "link/benches/bench.h"
 #include "link/benches/flags.h"
 
+/// Runs every cell and prints a table of what each measured, then the build flags. @param argc the arguments' count @param argv the arguments: --messages N @return 0 when every cell passed, 1 when one failed, 2 for bad arguments
 int main(int argc, char* const* argv) {
   std::uint32_t messages = 20000;
   for (int i = 1; i < argc; i += 2) {

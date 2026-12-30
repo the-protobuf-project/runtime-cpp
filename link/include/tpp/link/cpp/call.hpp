@@ -63,11 +63,11 @@ class Call {
  private:
   /** LinkBase makes the handle of a call it started. */
   friend class LinkBase;
-  /** The handle of call id in slot. */
+  /** The handle of call id in slot. @param l the link @param slot the Pending entry of the call @param id the call id */
   Call(LinkBase* l, Pending* slot, std::uint32_t id) : l_(l), slot_(slot), id_(id) {}
-  /** Ends an open call with tpp_link_cancel at the time of the link's latest entry point; the destructor and move assignment use it. */
+  /** Ends an open call with tpp_link_cancel at the time of the link's latest entry point; the destructor and move assignment use it. @param report false to drop the done callback first @return the result of tpp_link_cancel, or Status::NotFound when the call is not open */
   Status end(bool report) { return l_ != nullptr && pending() ? end(report, l_->now_) : Status(Status::NotFound); }
-  /** Ends the open call at time now. With report false the done callback is dropped first, so the C core's on_result finds none to run. */
+  /** Ends the open call at time now. With report false the done callback is dropped first, so the C core's on_result finds none to run. @param report false to drop the done callback first @param now the time now, in the caller's ms @return the result of tpp_link_cancel */
   Status end(bool report, std::uint64_t now) {
     LinkBase* l = l_;
     l_ = nullptr;
