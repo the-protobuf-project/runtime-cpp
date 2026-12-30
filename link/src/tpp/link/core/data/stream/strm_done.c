@@ -11,7 +11,7 @@
 
 #if TPP_LINK_STREAMING
 
-/* The final ACK of an ITEM, END or RGRANT of issued call d->call_index: an open call fails with the status of section 7.5 and is cancelled; Replied is freed. */
+/// The final ACK of an ITEM, END or RGRANT of issued call d->call_index: an open call fails with the status of section 7.5 and is cancelled; Replied is freed. @param l the link @param d the end of the message
 static void caller_done(tpp_link *l, const tpp_link_tx_done *d) {
     tpp_link_call_out *e;
     uint32_t rpc = 0u;
@@ -41,7 +41,7 @@ int32_t tpp_link_strm_tx_done(tpp_link *l, const tpp_link_tx_done *d) {
     return TPP_LINK_OK;
 }
 
-/* Drops the ITEM or RITEM that call index has in a transmit slot with no packet taken or waiting for a BUSY resend; 1 when there is such a slot, 2 when it is in flight. */
+/// Drops the ITEM or RITEM that call index has in a transmit slot with no packet taken or waiting for a BUSY resend; 1 when there is such a slot, 2 when it is in flight. @param l the link @param kind ITEM or RITEM @param index the index of the call entry @param call_id the id of the call @return 0 when the call has no such slot, else 1 or 2 as above
 static int drop_slot(tpp_link *l, uint32_t kind, uint32_t index, uint32_t call_id) {
     uint32_t i;
     for (i = 1u; i <= (uint32_t)l->kept.tx_slots; i++) {
@@ -53,7 +53,7 @@ static int drop_slot(tpp_link *l, uint32_t kind, uint32_t index, uint32_t call_i
     return 0;
 }
 
-/* Drops the END, RGRANT or GRANT of a call on channel that was built from its entry, as far as it is not in flight. */
+/// Drops the END, RGRANT or GRANT of a call on channel that was built from its entry, as far as it is not in flight. @param l the link @param channel the channel of the call @param kinds the kinds that may be dropped, one bit (1 << kind) each @param index the index of the call entry @param call_id the id of the call @return 0 when the channel holds no such message, 1 when it was dropped, 2 when it is in flight
 static int drop_built(tpp_link *l, uint32_t channel, uint32_t kinds, uint32_t index, uint32_t call_id) {
     const tpp_link_channel *c = tpp_link_chan_c(l, channel);
     if ((c->flags & TPP_LINK_CF_CANCEL_IN_FLIGHT) == 0u || c->spare[0] == 0u || (kinds & (1u << c->spare[0])) == 0u || c->if_slot_or_call != index ||

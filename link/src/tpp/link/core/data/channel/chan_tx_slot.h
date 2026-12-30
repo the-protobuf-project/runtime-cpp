@@ -14,7 +14,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 
-/** True when an issued call of channel was cancelled and has not got the final ACK of its CANCEL, or a message built from a call entry waits for the position: sends of the channel wait (spec.md 6.7, 7.7). */
+/** True when an issued call of channel was cancelled and has not got the final ACK of its CANCEL, or a message built from a call entry waits for the position: sends of the channel wait (spec.md 6.7, 7.7). @param l the link @param channel the channel @return 1 when sends of the channel wait, else 0 */
 static int cancelling(const tpp_link *l, uint32_t channel) {
     uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {
@@ -26,7 +26,7 @@ static int cancelling(const tpp_link *l, uint32_t channel) {
     return tpp_link_strm_waiting(l, channel);
 }
 
-/** The free transmit slot for a message of channel: slot 0 for channel 0, else the first free of the pool; NOT_FOUND when none. */
+/** The free transmit slot for a message of channel: slot 0 for channel 0, else the first free of the pool; NOT_FOUND when none. @param l the link @param channel the channel of the message @return the index of the slot, or NOT_FOUND */
 static int32_t free_slot(const tpp_link *l, uint32_t channel) {
     uint32_t i;
     if (channel == 0u) {
@@ -40,7 +40,7 @@ static int32_t free_slot(const tpp_link *l, uint32_t channel) {
     return TPP_LINK_E_NOT_FOUND;
 }
 
-/** A send call that cannot go on now: counted, and the CAN_SEND flag is set (spec.md section 6.7). */
+/** A send call that cannot go on now: counted, and the CAN_SEND flag is set (spec.md section 6.7). @param l the link @return WOULD_BLOCK */
 static int32_t would_block(tpp_link *l) {
     tpp_link_cnt_inc(l, TPP_LINK_C_WOULD_BLOCK);
     l->session.can_send = 1u;

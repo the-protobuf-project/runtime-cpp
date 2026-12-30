@@ -8,7 +8,7 @@
 
 #if TPP_LINK_STREAMING
 
-/* A call whose grant is pending asks for the position of its channel; the flag is cleared when it has it. */
+/// A call whose grant is pending asks for the position of its channel; the flag is cleared when it has it. @param l the link
 static void grants(tpp_link *l) {
     uint32_t i;
     for (i = 0u; i < (uint32_t)l->kept.max_calls; i++) {

@@ -65,6 +65,9 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
 }
 
 #if !TPP_LINK_STREAMING
+/// With streaming built out, file-local: queues the CANCEL of a call entry, the one message built from an entry then (with streaming it is declared,
+/// and documented, in chan_tx.h). @param l the link @param channel the channel of the call @param kind the kind of the message @param call_index the index of the call entry
+/// @return TPP_LINK_OK, INVALID_ARGUMENT for a channel or an index out of range, or WOULD_BLOCK (not counted) while the position is taken
 static /* a build without streaming has only the CANCEL, which queue_cancel below passes: the kind folds away */
 #endif
 int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t call_index) {

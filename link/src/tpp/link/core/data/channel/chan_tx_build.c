@@ -13,7 +13,7 @@
 #include "tpp/link/core/data/trace_msg.h"
 #include "tpp/link/security/sec.h"
 
-/* True when the fragment window allows another packet (spec.md section 6.1): fewer than the peer's frag_window fragments outstanding. */
+/// True when the fragment window allows another packet (spec.md section 6.1): fewer than the peer's frag_window fragments outstanding. @param l the link @param c the channel @param size the packet size @param m the message @return 1 when another packet may go, else 0
 static int window_ok(const tpp_link *l, const tpp_link_channel *c, uint32_t size, const tpp_link_chtx_msg *m) {
     uint32_t off = c->acked_offset;
     uint32_t count = 0u;
@@ -32,7 +32,7 @@ static int window_ok(const tpp_link *l, const tpp_link_channel *c, uint32_t size
     return count < (uint32_t)l->session.peer_frag_window;
 }
 
-/* Bookkeeping of a taken packet of the acknowledged message in flight: offsets, window state, the timer, Waiting after the last packet. */
+/// Bookkeeping of a taken packet of the acknowledged message in flight: offsets, window state, the timer, Waiting after the last packet. @param l the link @param c the channel @param s the transmit slot, or NULL for a message built from a call entry @param size the packet size @param length the payload bytes of the message @param n the payload bytes the packet carries @param frag 1 for a fragment, else 0
 static void taken(tpp_link *l, tpp_link_channel *c, tpp_link_tx_slot *s, uint32_t size, uint32_t length, uint32_t n, uint32_t frag) {
     if ((c->flags & TPP_LINK_CF_RETX) != 0u) {
         tpp_link_cnt_inc(l, TPP_LINK_C_RETRANSMITS); /* a packet taken again after a retransmission timer expired */
@@ -56,7 +56,7 @@ static void taken(tpp_link *l, tpp_link_channel *c, tpp_link_tx_slot *s, uint32_
     }
 }
 
-/* The next packet of the acknowledged message in flight of ch, of the class asked for: retx 1 a retransmission, 0 a first pass. */
+/// The next packet of the acknowledged message in flight of ch, of the class asked for: retx 1 a retransmission, 0 a first pass. @param l the link @param ch the channel @param retx 1 for a retransmission, 0 for a first pass @param out where the packet is written @param cap the bytes at out @param len receives the size of the packet @return TPP_LINK_OK, or NOT_FOUND when there is none
 static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, uint32_t cap, uint32_t *len) {
     tpp_link_channel *c = tpp_link_chan(l, ch);
     int cancel = (c->flags & TPP_LINK_CF_CANCEL_IN_FLIGHT) != 0u;
@@ -107,7 +107,7 @@ static int32_t build_ack(tpp_link *l, uint32_t ch, uint32_t retx, uint8_t *out, 
     return TPP_LINK_OK;
 }
 
-/* The next packet of the oldest best-effort message of ch; the slot is freed with its last packet. *freed is set then. */
+/// The next packet of the oldest best-effort message of ch; the slot is freed with its last packet. *freed is set then. @param l the link @param ch the channel @param out where the packet is written @param cap the bytes at out @param len receives the size of the packet @param freed set to 1 when the slot was freed @return TPP_LINK_OK, or NOT_FOUND when there is none
 TPP_LINK_NOINLINE static int32_t build_be(tpp_link *l, uint32_t ch, uint8_t *out, uint32_t cap, uint32_t *len, uint32_t *freed) {
     const tpp_link_channel *c = tpp_link_chan_c(l, ch);
     uint32_t i, best = 0u, age = 0u, size = 0u, n = 0u, frag = 0u;
