@@ -120,8 +120,8 @@ inline void LinkBase::stop() {
   c_ = nullptr;
 }
 
-/** The definition of LinkBase::up (documented in base.hpp). */
-inline Status LinkBase::up(std::uint32_t nonce, std::uint64_t now) {
+/** The definition of LinkEntry::up (documented in base_entry.hpp). */
+inline Status LinkEntry::up(std::uint32_t nonce, std::uint64_t now) {
   now_ = now;
   return Status::from_c(tpp_link_transport_up(c_, nonce, now));
 }
@@ -147,8 +147,8 @@ inline Status LinkBase::close(std::uint32_t reason, std::uint64_t now) {
   return s;
 }
 
-/** The definition of LinkBase::mtu_changed (documented in base.hpp). */
-inline Status LinkBase::mtu_changed(std::uint32_t mtu, std::uint64_t now) {
+/** The definition of LinkEntry::mtu_changed (documented in base_entry.hpp). */
+inline Status LinkEntry::mtu_changed(std::uint32_t mtu, std::uint64_t now) {
   now_ = now;
   Status s;
   if (mtu > max_mtu_) {  // like the C core, enter first (the due timers run, BAD_STATE
@@ -165,8 +165,8 @@ inline Status LinkBase::mtu_changed(std::uint32_t mtu, std::uint64_t now) {
   return s;
 }
 
-/** The definition of LinkBase::receive (documented in base.hpp). */
-inline Status LinkBase::receive(std::span<const std::byte> bytes, std::uint64_t now) {
+/** The definition of LinkEntry::receive (documented in base_entry.hpp). */
+inline Status LinkEntry::receive(std::span<const std::byte> bytes, std::uint64_t now) {
   now_ = now;
   const Status s = Status::from_c(
       tpp_link_receive(c_, reinterpret_cast<const std::uint8_t*>(bytes.data()),
@@ -175,15 +175,15 @@ inline Status LinkBase::receive(std::span<const std::byte> bytes, std::uint64_t 
   return s;
 }
 
-/** The definition of LinkBase::tick (documented in base.hpp). */
-inline Status LinkBase::tick(std::uint64_t now) {
+/** The definition of LinkEntry::tick (documented in base_entry.hpp). */
+inline Status LinkEntry::tick(std::uint64_t now) {
   now_ = now;
   return Status::from_c(tpp_link_tick(c_, now));
 }
 
-/** The definition of LinkBase::poll_send (documented in base.hpp). */
-inline Result<std::size_t> LinkBase::poll_send(std::span<std::byte> out,
-                                               std::uint64_t now) {
+/** The definition of LinkEntry::poll_send (documented in base_entry.hpp). */
+inline Result<std::size_t> LinkEntry::poll_send(std::span<std::byte> out,
+                                                std::uint64_t now) {
   std::uint32_t n = 0;
   now_ = now;
   const std::int32_t rc =
@@ -195,14 +195,14 @@ inline Result<std::size_t> LinkBase::poll_send(std::span<std::byte> out,
   return static_cast<std::size_t>(n);
 }
 
-/** The definition of LinkBase::peer_info (documented in base.hpp). */
-inline Status LinkBase::peer_info(tpp_link_peer_info& out) const {
+/** The definition of LinkEntry::peer_info (documented in base_entry.hpp). */
+inline Status LinkEntry::peer_info(tpp_link_peer_info& out) const {
   out = c_head<tpp_link_peer_info>();
   return Status::from_c(tpp_link_get_peer_info(c_, &out));
 }
 
-/** The definition of LinkBase::counters (documented in base.hpp). */
-inline Status LinkBase::counters(tpp_link_counters& out) const {
+/** The definition of LinkEntry::counters (documented in base_entry.hpp). */
+inline Status LinkEntry::counters(tpp_link_counters& out) const {
   out = c_head<tpp_link_counters>();
   return Status::from_c(tpp_link_get_counters(c_, &out));
 }

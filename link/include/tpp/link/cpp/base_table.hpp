@@ -13,8 +13,8 @@
 
 namespace tpp::link {
 
-/** The definition of LinkBase::find (documented in base.hpp). */
-inline Entry* LinkBase::find(std::uint32_t id) {
+/** The definition of LinkHandlers::find (documented in base_handlers.hpp). */
+inline Entry* LinkHandlers::find(std::uint32_t id) {
   for (std::uint32_t i = 0; i < b_.table_n; ++i) {
     if (b_.table[i].kind != Kind::Free && b_.table[i].id == id) {
       return &b_.table[i];
@@ -34,8 +34,8 @@ inline bool may_become(Kind old, Kind next) {
   return next == Kind::Retired || (old == Kind::Topic && next == Kind::Topic);
 }
 
-/** The definition of LinkBase::claim (documented in base.hpp). */
-inline Status LinkBase::claim(std::uint32_t id, Kind kind, Entry*& out) {
+/** The definition of LinkHandlers::claim (documented in base_handlers.hpp). */
+inline Status LinkHandlers::claim(std::uint32_t id, Kind kind, Entry*& out) {
   if (id < TPP_LINK_FIRST_ID || id > 16383) {
     return Status::InvalidArgument;
   }
@@ -63,17 +63,17 @@ inline Status LinkBase::claim(std::uint32_t id, Kind kind, Entry*& out) {
   return Status::Ok;
 }
 
-/** The definition of LinkBase::retire (documented in base.hpp). */
-inline Status LinkBase::retire(std::uint32_t id) {
+/** The definition of LinkHandlers::retire (documented in base_handlers.hpp). */
+inline Status LinkHandlers::retire(std::uint32_t id) {
   Entry* e = nullptr;
   const Status s = claim(id, Kind::Retired, e);
   return s.value() == Status::UnknownId ? Status(Status::Ok) : s;
 }
 
-/** The definition of LinkBase::reserve (documented in base.hpp): every id is checked and
- * the room counted before anything is written. */
-inline Status LinkBase::reserve(std::span<const std::uint32_t> ids,
-                                std::span<const std::uint32_t> retired) {
+/** The definition of LinkHandlers::reserve (documented in base_handlers.hpp): every id is
+ * checked and the room counted before anything is written. */
+inline Status LinkHandlers::reserve(std::span<const std::uint32_t> ids,
+                                    std::span<const std::uint32_t> retired) {
   std::uint32_t need = static_cast<std::uint32_t>(ids.size()), room = 0;
   for (const std::uint32_t id : ids) {
     if (id < TPP_LINK_FIRST_ID || id > 16383) {

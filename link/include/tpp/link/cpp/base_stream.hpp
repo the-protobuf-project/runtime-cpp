@@ -13,9 +13,10 @@
 
 namespace tpp::link {
 
-/** The definition of LinkBase::send_item (documented in base.hpp). */
-inline Status LinkBase::send_item(std::uint32_t call_id,
-                                  std::span<const std::byte> payload, std::uint64_t now) {
+/** The definition of LinkEntry::send_item (documented in base_entry.hpp). */
+inline Status LinkEntry::send_item(std::uint32_t call_id,
+                                   std::span<const std::byte> payload,
+                                   std::uint64_t now) {
   now_ = now;
   const Status r = Status::from_c(tpp_link_send_item(
       c_, call_id,
@@ -28,8 +29,8 @@ inline Status LinkBase::send_item(std::uint32_t call_id,
   return r;
 }
 
-/** The definition of LinkBase::end (documented in base.hpp). */
-inline Status LinkBase::end(std::uint32_t call_id, std::uint64_t now) {
+/** The definition of LinkEntry::end (documented in base_entry.hpp). */
+inline Status LinkEntry::end(std::uint32_t call_id, std::uint64_t now) {
   now_ = now;
   const Status r = Status::from_c(tpp_link_end(c_, call_id, now));
   if (r == Status::WouldBlock) {
@@ -38,10 +39,10 @@ inline Status LinkBase::end(std::uint32_t call_id, std::uint64_t now) {
   return r;
 }
 
-/** The definition of LinkBase::send_ritem (documented in base.hpp). */
-inline Status LinkBase::send_ritem(std::uint32_t call_id,
-                                   std::span<const std::byte> payload,
-                                   std::uint64_t now) {
+/** The definition of LinkEntry::send_ritem (documented in base_entry.hpp). */
+inline Status LinkEntry::send_ritem(std::uint32_t call_id,
+                                    std::span<const std::byte> payload,
+                                    std::uint64_t now) {
   now_ = now;
   if (parked_.find(call_id) != nullptr) {
     return Status::NotFound;  // the handler answered the call (its reply is kept): no
@@ -57,16 +58,16 @@ inline Status LinkBase::send_ritem(std::uint32_t call_id,
   return r;
 }
 
-/** The definition of LinkBase::consume (documented in base.hpp). */
-inline Status LinkBase::consume(Side side, std::uint32_t call_id, std::uint32_t n,
-                                std::uint64_t now) {
+/** The definition of LinkEntry::consume (documented in base_entry.hpp). */
+inline Status LinkEntry::consume(Side side, std::uint32_t call_id, std::uint32_t n,
+                                 std::uint64_t now) {
   now_ = now;
   return Status::from_c(
       tpp_link_consume(c_, static_cast<std::uint32_t>(side), call_id, n, now));
 }
 
-/** The definition of LinkBase::take_slot (documented in base.hpp). */
-inline StreamSlot* LinkBase::take_slot(bool callee, std::uint32_t call_id) {
+/** The definition of LinkEntry::take_slot (documented in base_entry.hpp). */
+inline StreamSlot* LinkEntry::take_slot(bool callee, std::uint32_t call_id) {
   StreamSlot* s = streams_.take(callee, call_id);
   for (std::uint32_t i = 0; s == nullptr && i < streams_.size(); ++i) {
     StreamSlot& t = streams_.at(i);
@@ -81,8 +82,8 @@ inline StreamSlot* LinkBase::take_slot(bool callee, std::uint32_t call_id) {
   return s != nullptr ? s : streams_.take(callee, call_id);
 }
 
-/** The definition of LinkBase::stream_ready (documented in base.hpp). */
-inline Status LinkBase::stream_ready() {
+/** The definition of LinkEntry::stream_ready (documented in base_entry.hpp). */
+inline Status LinkEntry::stream_ready() {
   if (streams_.size() == 0) {
     return Status::Unsupported;  // this side has no window (or the build has no
                                  // streaming)
@@ -119,9 +120,9 @@ inline Status LinkBase::take_stream_call(bool want_slot, Pending*& p, StreamSlot
   return Status::Ok;
 }
 
-/** The definition of LinkBase::stream_started (documented in base.hpp). */
-inline Status LinkBase::stream_started(Status r, Pending* p, StreamSlot* s,
-                                       std::uint32_t call_id) {
+/** The definition of LinkEntry::stream_started (documented in base_entry.hpp). */
+inline Status LinkEntry::stream_started(Status r, Pending* p, StreamSlot* s,
+                                        std::uint32_t call_id) {
   if (!r) {
     p->used = false;
     if (s != nullptr) {
