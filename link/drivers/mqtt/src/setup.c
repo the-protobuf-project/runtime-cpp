@@ -7,13 +7,13 @@
 #include "link/drivers/mqtt/src/net.h"
 #include "tpp/link/codes.h"
 
-/* Whether a table of functions of the port is whole. */
+/** Whether a table of functions of the port is whole. @param p the table, or NULL @return non-zero when it is whole, else 0 */
 static int whole(const tpp_mqtt_ops *p) {
     return p != NULL && p->struct_size >= sizeof *p && p->connect != NULL && p->subscribe != NULL && p->publish != NULL && p->ack != NULL && p->next != NULL && p->wait != NULL &&
            p->disconnect != NULL && p->close != NULL && p->now_ms != NULL;
 }
 
-/* The checks that the first part of the options needs and the defaults; INVALID_ARGUMENT or BUFFER_TOO_SMALL. */
+/** The checks that the first part of the options needs and the defaults; INVALID_ARGUMENT or BUFFER_TOO_SMALL. @param o the options @param owned non-zero when the driver owns the client (connect), 0 for use @return TPP_LINK_OK, or an error code as above */
 static int32_t check(const tpp_link_mqtt_options *o, int owned) {
     const uint32_t unit = o->unit == 0u ? TPP_LINK_MQTT_DEFAULT_UNIT : o->unit > 65535u ? 65535u : o->unit, slots = o->rx_slots == 0u ? 4u : o->rx_slots;
     if (o->struct_size < sizeof *o || o->net == NULL || !whole(o->port) || o->ring == NULL || ((uintptr_t)o->ring & 7u) != 0u) return TPP_LINK_E_INVALID_ARGUMENT;
@@ -24,7 +24,7 @@ static int32_t check(const tpp_link_mqtt_options *o, int owned) {
     return tpp_link_mqtt_check_prefix((const uint8_t *)prefix, (uint32_t)strlen(prefix));
 }
 
-/* The host's list: every device valid; the table of links cleared. */
+/** The host's list: every device valid; the table of links cleared. @param net the connection @param o the options @return TPP_LINK_OK, or INVALID_ARGUMENT */
 static int32_t host_list(tpp_link_mqtt_net *net, const tpp_link_mqtt_options *o) {
     if (o->links == NULL || o->max_links == 0u) return TPP_LINK_E_INVALID_ARGUMENT;
     for (uint32_t i = 0u; i < o->max_links; i++) o->links[i] = NULL;

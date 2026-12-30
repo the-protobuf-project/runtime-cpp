@@ -76,7 +76,7 @@ class Status {
   }
 
  private:
-  /** The raw value. */
+  /** The raw value. @param v the code */
   constexpr Status(std::int32_t v, int) : v_(v) {}
   /** The code. */
   std::int32_t v_ = 0;

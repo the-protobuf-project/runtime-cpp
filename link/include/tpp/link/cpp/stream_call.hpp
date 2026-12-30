@@ -100,7 +100,7 @@ class StreamReply {
   Status fail(Rpc status) const { return status == Rpc::Ok ? Status(Status::InvalidArgument) : answer(status); }
 
  private:
-  /** Answers the call with status; a WouldBlock (nothing was kept) marks the slot of the call, so that Step::Ready is owed at the next Ev::CanSend, which the core's refusal has asked for. */
+  /** Answers the call with status; a WouldBlock (nothing was kept) marks the slot of the call, so that Step::Ready is owed at the next Ev::CanSend, which the core's refusal has asked for. @param status the status of the reply @return Status::Ok, or the error of the reply */
   Status answer(Rpc status) const {
     const Status s = l_->reply(id_, status);
     if (s == Status::WouldBlock) l_->streams_.mark_blocked(true, id_);

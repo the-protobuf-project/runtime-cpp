@@ -7,16 +7,16 @@
 #include "link/drivers/mqtt/src/net.h"
 #include "tpp/link/codes.h"
 
-#define REASON_RECEIVE_MAXIMUM 0x93u
+#define REASON_RECEIVE_MAXIMUM 0x93u ///< The MQTT reason code Receive Maximum exceeded.
 
-/* One entry of the ring: the unit follows the header. */
+/** One entry of the ring: the unit follows the header. */
 typedef struct entry {
     uint32_t len, link;      /* the bytes of the unit; the place of its link in the table */
     uint16_t id;             /* the packet identifier to acknowledge (0: none) */
     uint8_t done, pad_[5];   /* handed out, or dropped: the PUBACK may go; keeps the size at 16 */
 } entry;
 
-/* The entry that is i places after the oldest. */
+/** The entry that is i places after the oldest. @param net the connection @param i the places after the oldest @return the entry */
 static entry *at(const tpp_link_mqtt_net *net, uint32_t i) { return (entry *)(void *)(net->ring + (size_t)((net->head + i) % net->slots) * TPP_LINK_MQTT_SLOT(net->unit)); }
 
 void tpp_link_mqtt_ack_advance(tpp_link_mqtt_net *net) {
@@ -29,7 +29,7 @@ void tpp_link_mqtt_ack_advance(tpp_link_mqtt_net *net) {
     }
 }
 
-/* The place of the link of device id (id_len bytes) in the table, or max_links. */
+/** The place of the link of device id (n bytes) in the table, or max_links. @param net the connection @param id the device's id @param n its bytes @return the place, or max_links */
 static uint32_t find(const tpp_link_mqtt_net *net, const uint8_t *id, uint32_t n) {
     for (uint32_t i = 0u; i < net->max_links; i++) {
         if (net->links[i] != NULL && net->links[i]->id_len == n && memcmp(net->links[i]->id, id, n) == 0) return i;

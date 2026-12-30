@@ -8,6 +8,7 @@
 #include "link/drivers/can/isotp.h"
 #include "tpp/link/codes.h"
 
+/** The valid frame data lengths of CAN FD above 8, in order. */
 static const uint8_t kFdLens[] = {12, 16, 20, 24, 32, 48, 64};
 
 uint32_t tpp_isotp_fd_len(uint32_t n) {
@@ -18,13 +19,13 @@ uint32_t tpp_isotp_fd_len(uint32_t n) {
     return 0;
 }
 
-/** Whether txdl is a valid TX_DL of the format: 8 for classic, a valid frame data length of at least 8 for FD. */
+/** Whether txdl is a valid TX_DL of the format: 8 for classic, a valid frame data length of at least 8 for FD. @param fd non-zero for CAN FD @param txdl the TX_DL @return 1 when it is valid, else 0 */
 static int txdl_ok(int fd, uint32_t txdl) {
     if (txdl < 8u || txdl > TPP_ISOTP_MAX_FRAME) return 0;
     return fd ? tpp_isotp_fd_len(txdl) == txdl : txdl == 8u;
 }
 
-/** The first frame: its PCI into pci (returns how many bytes: 1, 2 or 6) and the unit bytes it holds into *n1. */
+/** The first frame: its PCI into pci (returns how many bytes: 1, 2 or 6) and the unit bytes it holds into *n1. @param fd non-zero for CAN FD @param txdl the TX_DL @param len the unit's bytes @param pci receives the PCI @param n1 receives the unit bytes of the first frame @return the bytes of the PCI */
 static uint32_t first_frame(int fd, uint32_t txdl, uint32_t len, uint8_t pci[6], uint32_t *n1) {
     if (len <= 7u) {
         pci[0] = (uint8_t)len;
@@ -53,7 +54,7 @@ static uint32_t first_frame(int fd, uint32_t txdl, uint32_t len, uint8_t pci[6],
     return 6u;
 }
 
-/** The frame data length of a frame that holds n bytes: as they are for classic, the next valid length for FD. */
+/** The frame data length of a frame that holds n bytes: as they are for classic, the next valid length for FD. @param fd non-zero for CAN FD @param n the bytes it holds @return the frame data length */
 static uint8_t frame_len(int fd, uint32_t n) { return (uint8_t)(fd ? tpp_isotp_fd_len(n) : n); }
 
 int32_t tpp_isotp_shape_of(int fd, uint32_t txdl, uint32_t len, tpp_isotp_shape *s) {

@@ -17,7 +17,7 @@
 _Static_assert(__GCC_ATOMIC_INT_LOCK_FREE == 2 && sizeof(uint32_t) == sizeof(int), "this CPU has no lock-free 32-bit atomics: define TPP_LINK_HANDOVER_LOCK=1");
 #endif
 
-/** Reads a word with no ordering (a guess that a later claim checks). */
+/** Reads a word with no ordering (a guess that a later claim checks). @param p the word @return its value */
 static inline uint32_t tpp_link_word_peek(const uint32_t *p) {
 #if TPP_LINK_LOCKED
     return *(const volatile uint32_t *)p;
@@ -26,7 +26,7 @@ static inline uint32_t tpp_link_word_peek(const uint32_t *p) {
 #endif
 }
 
-/** Reads a word; what the writer did before its tpp_link_word_store is visible after this. */
+/** Reads a word; what the writer did before its tpp_link_word_store is visible after this. @param p the word @return its value */
 static inline uint32_t tpp_link_word_load(const uint32_t *p) {
 #if TPP_LINK_LOCKED
     const uint32_t saved = tpp_link_critical_enter();
@@ -38,7 +38,7 @@ static inline uint32_t tpp_link_word_load(const uint32_t *p) {
 #endif
 }
 
-/** Writes a word; what this task did before it is visible to whoever reads the new value with tpp_link_word_load. */
+/** Writes a word; what this task did before it is visible to whoever reads the new value with tpp_link_word_load. @param p the word @param v the new value */
 static inline void tpp_link_word_store(uint32_t *p, uint32_t v) {
 #if TPP_LINK_LOCKED
     const uint32_t saved = tpp_link_critical_enter();
@@ -49,7 +49,7 @@ static inline void tpp_link_word_store(uint32_t *p, uint32_t v) {
 #endif
 }
 
-/** Compare-and-swap: when *p equals *expected, writes v there and returns 1; else puts the current value into *expected and returns 0. It never fails for another reason. */
+/** Compare-and-swap: when *p equals *expected, writes v there and returns 1; else puts the current value into *expected and returns 0. It never fails for another reason. @param p the word @param expected the value expected; receives the current one on a failure @param v the new value @return 1 when v was written, else 0 */
 static inline int tpp_link_word_claim(uint32_t *p, uint32_t *expected, uint32_t v) {
 #if TPP_LINK_LOCKED
     const uint32_t saved = tpp_link_critical_enter();

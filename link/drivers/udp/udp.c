@@ -9,10 +9,10 @@
 #include "link/drivers/udp/udp.h"
 #include "link/platforms/os/os.h"
 
-/* Datagrams dropped or skipped inside one receive call before it reports "nothing now". */
+/** Datagrams dropped or skipped inside one receive call before it reports "nothing now". */
 #define SKIP_LIMIT 64
 
-/* Fill an IPv4 address from text and a port; 0 on success. */
+/** Fill an IPv4 address from text and a port; 0 on success. @param a receives the address @param ip the address text @param port the port @return 0 on success, -1 for a bad address text */
 static int make_addr(struct sockaddr_in *a, const char *ip, uint16_t port) {
     memset(a, 0, sizeof *a);
     a->sin_family = AF_INET;
@@ -79,7 +79,7 @@ void tpp_host_udp_close(tpp_host_udp *u) {
     }
 }
 
-/* One datagram out: OK, WOULD_BLOCK when the socket buffer is full. A refused or unreachable peer is a lost datagram. */
+/** One datagram out: OK, WOULD_BLOCK when the socket buffer is full. A refused or unreachable peer is a lost datagram. @param user the socket's state @param unit the datagram @param len its bytes @return TPP_LINK_OK, WOULD_BLOCK, or an error code */
 static int32_t udp_send(void *user, const uint8_t *unit, uint32_t len) {
     tpp_host_udp *u = (tpp_host_udp *)user;
     if (u == NULL || unit == NULL || len == 0u || len > u->mtu) {
@@ -103,10 +103,10 @@ static int32_t udp_send(void *user, const uint8_t *unit, uint32_t len) {
     return TPP_LINK_E_BAD_STATE;
 }
 
-/* One datagram in. Empty and oversize datagrams are dropped and counted; *len = 0 when nothing is waiting. No stack is asked to flag a cut datagram
+/** One datagram in. Empty and oversize datagrams are dropped and counted; *len = 0 when nothing is waiting. No stack is asked to flag a cut datagram
    (recv cuts without a word): the datagram is read straight into the caller's buffer (at most one unit of it) and one spare byte, as two entries of one
    recvmsg, and a result above the room means the datagram was longer than the room: it is dropped, never handed on cut. The spare byte lives in
-   the struct, so the receive path has no array on the stack and copies nothing. */
+   the struct, so the receive path has no array on the stack and copies nothing. @param user the socket's state @param buf receives the datagram @param cap its bytes @param len receives the datagram's bytes, 0 for none @return TPP_LINK_OK, or an error code */
 static int32_t udp_receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_host_udp *u = (tpp_host_udp *)user;
     if (u == NULL || len == NULL || buf == NULL || cap == 0u) {

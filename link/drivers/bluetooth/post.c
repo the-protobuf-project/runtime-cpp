@@ -6,7 +6,7 @@
 #include "link/drivers/bluetooth/binding.h"
 #include "link/drivers/shared/word.h" /* the flags of the sink are shared words: atomic where the CPU has them, else in the critical section of critical.h */
 
-/* The latest generation is stored as 0x100 | generation, so that 0 means "no connection yet". */
+/** The latest generation is stored as 0x100 | generation, so that 0 means "no connection yet". */
 #define VALID 0x100u
 
 uint32_t tpp_bt_sink_max_unit(const tpp_bt_sink *sink) {

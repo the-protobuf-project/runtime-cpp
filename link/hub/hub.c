@@ -38,7 +38,7 @@ ROUTE(route_item, tpp_link_item, on_item, TPP_LINK_E_NOT_FOUND, TPP_LINK_E_NO_HA
 ROUTE(route_ritem, tpp_link_item, on_ritem, TPP_LINK_E_NOT_FOUND, TPP_LINK_E_NO_HANDLER)
 #endif
 
-/** The service that holds (callee, call_id), or NULL: the first whose owns says so. */
+/** The service that holds (callee, call_id), or NULL: the first whose owns says so. @param hub the hub @param call_id the call's id @return the service, or NULL */
 static tpp_link_hub_node *owner(const tpp_link_hub *hub, uint32_t call_id) {
     tpp_link_hub_node *n;
     for (n = hub->head; n != NULL; n = n->next) {
@@ -49,7 +49,7 @@ static tpp_link_hub_node *owner(const tpp_link_hub *hub, uint32_t call_id) {
     return NULL;
 }
 
-/** The event callback of the core: a call event to its owner (arg is the call id), any other event to every service, then the hook of the application, last, once. */
+/** The event callback of the core: a call event to its owner (arg is the call id), any other event to every service, then the hook of the application, last, once. @param user the hub @param e the event */
 static void route_event(void *user, const tpp_link_event *e) {
     const tpp_link_hub *hub = (const tpp_link_hub *)user;
     tpp_link_hub_node *n;
@@ -79,7 +79,7 @@ int32_t tpp_link_hub_on_event(tpp_link_hub *hub, void (*fn)(void *user, const tp
     return TPP_LINK_OK;
 }
 
-/** True when the table of a service has the numbers of the table of the hub (the digests cover the name and the types of every entry, so equal numbers are one table). */
+/** True when the table of a service has the numbers of the table of the hub (the digests cover the name and the types of every entry, so equal numbers are one table). @param a the table of the service @param b the table of the hub @return non-zero when they are one table, else 0 */
 static int same_table(const tpp_link_table *a, const tpp_link_table *b) {
     return a == b || (a->names_count == b->names_count && a->names_digest == b->names_digest && a->schema_digest == b->schema_digest);
 }
@@ -104,7 +104,7 @@ int32_t tpp_link_hub_attach(tpp_link_hub *hub, tpp_link_hub_node *node, const tp
     return TPP_LINK_OK;
 }
 
-/** True when cfg holds a callback or user that the hub is to write: nothing is replaced silently. The item handlers are looked at only where the struct of the caller has them. */
+/** True when cfg holds a callback or user that the hub is to write: nothing is replaced silently. The item handlers are looked at only where the struct of the caller has them. @param cfg the configuration @return non-zero when one is taken, else 0 */
 static int taken(const tpp_link_config *cfg) {
     return cfg->on_message != NULL || cfg->on_request != NULL || cfg->on_event != NULL || cfg->user != NULL ||
            (HAS(cfg, tpp_link_config, on_ritem) && (cfg->on_item != NULL || cfg->on_ritem != NULL));

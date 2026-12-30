@@ -35,7 +35,7 @@ typedef struct tpp_link_trace_ring {
     uint32_t dropped;         /**< the events dropped since init, saturating at 0xFFFFFFFF */
 } tpp_link_trace_ring;
 
-/** Prepares ring over storage of capacity events with the policy (TPP_LINK_TRACE_RING_*). INVALID_ARGUMENT for a null pointer, no capacity or an unknown policy; else OK. */
+/** Prepares ring over storage of capacity events with the policy (TPP_LINK_TRACE_RING_*). INVALID_ARGUMENT for a null pointer, no capacity or an unknown policy; else OK. @param ring the ring @param storage the caller's storage @param capacity the events it holds @param policy TPP_LINK_TRACE_RING_* @return TPP_LINK_OK, or INVALID_ARGUMENT */
 static inline int32_t tpp_link_trace_ring_init(tpp_link_trace_ring *ring, tpp_link_trace *storage, uint32_t capacity, uint32_t policy) {
     if (ring == NULL || storage == NULL || capacity == 0u || policy > (uint32_t)TPP_LINK_TRACE_RING_DROP_OLDEST) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -49,7 +49,7 @@ static inline int32_t tpp_link_trace_ring_init(tpp_link_trace_ring *ring, tpp_li
     return TPP_LINK_OK;
 }
 
-/** The hook for tpp_link_config.on_trace: user is the tpp_link_trace_ring. It copies the event, or drops one and counts it when the ring is full; it never blocks. */
+/** The hook for tpp_link_config.on_trace: user is the tpp_link_trace_ring. It copies the event, or drops one and counts it when the ring is full; it never blocks. @param user the ring @param e the event */
 static inline void tpp_link_trace_ring_put(void *user, const tpp_link_trace *e) {
     tpp_link_trace_ring *r = (tpp_link_trace_ring *)user;
     if (r == NULL || e == NULL || r->capacity == 0u) {
@@ -69,7 +69,7 @@ static inline void tpp_link_trace_ring_put(void *user, const tpp_link_trace *e) 
     r->count += 1u;
 }
 
-/** Copies the oldest event to *out and removes it. NOT_FOUND when the ring is empty; INVALID_ARGUMENT for a null pointer; else OK. */
+/** Copies the oldest event to *out and removes it. NOT_FOUND when the ring is empty; INVALID_ARGUMENT for a null pointer; else OK. @param ring the ring @param out receives the event @return TPP_LINK_OK, NOT_FOUND or INVALID_ARGUMENT */
 static inline int32_t tpp_link_trace_ring_take(tpp_link_trace_ring *ring, tpp_link_trace *out) {
     if (ring == NULL || out == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
@@ -83,12 +83,12 @@ static inline int32_t tpp_link_trace_ring_take(tpp_link_trace_ring *ring, tpp_li
     return TPP_LINK_OK;
 }
 
-/** The events held now. */
+/** The events held now. @param ring the ring @return the events, 0 for NULL */
 static inline uint32_t tpp_link_trace_ring_size(const tpp_link_trace_ring *ring) {
     return ring != NULL ? ring->count : 0u;
 }
 
-/** The events dropped since init: with the gap in the numbers (tpp_link_trace.n) of what was taken, it is the events that never reached the consumer. */
+/** The events dropped since init: with the gap in the numbers (tpp_link_trace.n) of what was taken, it is the events that never reached the consumer. @param ring the ring @return the events dropped, 0 for NULL */
 static inline uint32_t tpp_link_trace_ring_dropped(const tpp_link_trace_ring *ring) {
     return ring != NULL ? ring->dropped : 0u;
 }

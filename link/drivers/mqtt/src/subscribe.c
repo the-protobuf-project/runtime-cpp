@@ -6,7 +6,7 @@
 #include "link/drivers/mqtt/src/net.h"
 #include "tpp/link/codes.h"
 
-/* The filter of the i-th SUBSCRIBE into out: a device's to-device topic, a listed device's from-device topic, or the wildcard. Its length. */
+/** The filter of the i-th SUBSCRIBE into out: a device's to-device topic, a listed device's from-device topic, or the wildcard. Its length. @param net the connection @param i the number of the SUBSCRIBE @param out receives the filter @return the filter's length, 0 when it cannot be made */
 static uint32_t filter(const tpp_link_mqtt_net *net, uint32_t i, uint8_t *out) {
     static const char kWild[] = "/+/from-device";
     uint32_t n = 0u, idn;

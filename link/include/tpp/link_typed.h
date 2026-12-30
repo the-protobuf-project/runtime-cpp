@@ -30,7 +30,7 @@ TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_codec) == 24, "codec is 24 bytes on 64 bi
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_codec) == 16, "codec is 16 bytes on 32 bits");
 #endif
 
-/** Encode msg into scratch (at least codec->max_size bytes, else BUFFER_TOO_SMALL), then tpp_link_publish. No result callback. */
+/** Encode msg into scratch (at least codec->max_size bytes, else BUFFER_TOO_SMALL), then tpp_link_publish. No result callback. @param l the link @param channel the channel @param id the message's id @param flags the publish flags @param codec the codec of msg @param msg the message @param scratch the buffer of the encoding @param scratch_cap its bytes @param now_ms the time now, in ms @return TPP_LINK_OK, or an error code of the codec or of tpp_link_publish */
 static inline int32_t tpp_link_publish_msg(tpp_link *l, uint32_t channel, uint32_t id, uint32_t flags,
                                            const tpp_link_codec *codec, const void *msg, uint8_t *scratch,
                                            uint32_t scratch_cap, uint64_t now_ms) {
@@ -56,7 +56,7 @@ static inline int32_t tpp_link_publish_msg(tpp_link *l, uint32_t channel, uint32
     }
 }
 
-/** Encode req into scratch, then tpp_link_call; *call_id receives the id of the call. */
+/** Encode req into scratch, then tpp_link_call; *call_id receives the id of the call. @param l the link @param channel the channel @param id the method's id @param deadline_ms the deadline of the call, in ms @param codec the codec of req @param req the request @param scratch the buffer of the encoding @param scratch_cap its bytes @param on_result the result callback @param user passed to on_result @param call_id receives the id of the call @param now_ms the time now, in ms @return TPP_LINK_OK, or an error code of the codec or of tpp_link_call */
 static inline int32_t tpp_link_call_msg(tpp_link *l, uint32_t channel, uint32_t id, uint32_t deadline_ms,
                                         const tpp_link_codec *codec, const void *req, uint8_t *scratch,
                                         uint32_t scratch_cap, void (*on_result)(void *user, const tpp_link_result *r),
@@ -83,7 +83,7 @@ static inline int32_t tpp_link_call_msg(tpp_link *l, uint32_t channel, uint32_t 
     }
 }
 
-/** Answer a served call; rep NULL means an empty payload and then codec may be NULL. */
+/** Answer a served call; rep NULL means an empty payload and then codec may be NULL. @param l the link @param call_id the id of the served call @param status the status of the answer @param codec the codec of rep @param rep the answer, or NULL @param scratch the buffer of the encoding @param scratch_cap its bytes @param now_ms the time now, in ms @return TPP_LINK_OK, or an error code of the codec or of tpp_link_reply */
 static inline int32_t tpp_link_reply_msg(tpp_link *l, uint32_t call_id, int32_t status, const tpp_link_codec *codec,
                                          const void *rep, uint8_t *scratch, uint32_t scratch_cap, uint64_t now_ms) {
     uint32_t len = 0;

@@ -7,13 +7,13 @@
 #include "link/drivers/mqtt/src/net.h"
 #include "tpp/link/codes.h"
 
-#define REASON_PROTOCOL 0x82u
-#define REASON_TOO_LARGE 0x95u
-#define REASON_QOS 0x9Bu
-#define REASON_TAKEN_OVER 0x8Eu
-#define REASON_NO_WILDCARD 0xA2u
+#define REASON_PROTOCOL 0x82u    ///< The MQTT reason code Protocol Error.
+#define REASON_TOO_LARGE 0x95u   ///< The MQTT reason code Packet too large.
+#define REASON_QOS 0x9Bu         ///< The MQTT reason code QoS not supported.
+#define REASON_TAKEN_OVER 0x8Eu  ///< The MQTT reason code Session taken over.
+#define REASON_NO_WILDCARD 0xA2u ///< The MQTT reason code Wildcard Subscriptions not supported.
 
-/* Schedules the next attempt: the wait now, then twice as long up to the longest. A borrowed client is not asked again. */
+/** Schedules the next attempt: the wait now, then twice as long up to the longest. A borrowed client is not asked again. @param net the connection @param now the time now, in ms */
 static void retry(tpp_link_mqtt_net *net, uint64_t now) {
     if (!net->owned) {
         net->state = TPP_MQTT_NET_STOPPED;
@@ -36,8 +36,8 @@ void tpp_link_mqtt_net_down(tpp_link_mqtt_net *net) {
     net->head = net->count = net->n_out = 0u;
 }
 
-/* The connection ended or must end: close it (with a DISCONNECT of reason code wire when say), tell the application the reason code told, tell the links, and try again.
-   The two differ where 4.7 says so: a DISCONNECT of 0x00 and a told 0x95 (a unit below 20), a told code of the SUBACK. */
+/** The connection ended or must end: close it (with a DISCONNECT of reason code wire when say), tell the application the reason code told, tell the links, and try again.
+   The two differ where 4.7 says so: a DISCONNECT of 0x00 and a told 0x95 (a unit below 20), a told code of the SUBACK. @param net the connection @param wire the reason code of the DISCONNECT @param told the reason code told to the application @param say non-zero to send a DISCONNECT, else the connection is closed @param now the time now, in ms */
 static void fail_told(tpp_link_mqtt_net *net, uint32_t wire, uint32_t told, int say, uint64_t now) {
     const tpp_mqtt_ops *p = net->port;
     if (say) p->disconnect(p->user, wire);
@@ -48,12 +48,12 @@ static void fail_told(tpp_link_mqtt_net *net, uint32_t wire, uint32_t told, int 
     retry(net, now);
 }
 
-/** Fails the connection with reason, which is also the reason told to the links; say sends DISCONNECT to the broker first. */
+/** Fails the connection with reason, which is also the reason told to the links; say sends DISCONNECT to the broker first. @param net the connection @param reason the reason code @param say non-zero to send DISCONNECT @param now the time now, in ms */
 static void fail(tpp_link_mqtt_net *net, uint32_t reason, int say, uint64_t now) {
     fail_told(net, reason, reason, say, now);
 }
 
-/** Stops for good: sends DISCONNECT, takes every link down and keeps reason as the reason of the stop. */
+/** Stops for good: sends DISCONNECT, takes every link down and keeps reason as the reason of the stop. @param net the connection @param reason the reason of the stop, 0 is kept as 1 */
 static void stop(tpp_link_mqtt_net *net, uint32_t reason) {
     const tpp_mqtt_ops *p = net->port;
     p->disconnect(p->user, 0u);
@@ -75,7 +75,7 @@ int32_t tpp_link_mqtt_net_link_up(tpp_link_mqtt_net *net, tpp_link_mqtt_link *li
     return TPP_LINK_OK;
 }
 
-/** The session with the broker is up: counts it, resets the reconnect wait, and brings each link up (a device whose link cannot come up fails the connection). */
+/** The session with the broker is up: counts it, resets the reconnect wait, and brings each link up (a device whose link cannot come up fails the connection). @param net the connection @param now the time now, in ms */
 static void go_up(tpp_link_mqtt_net *net, uint64_t now) {
     net->state = TPP_MQTT_NET_UP;
     net->stats.connects++;
@@ -89,7 +89,7 @@ static void go_up(tpp_link_mqtt_net *net, uint64_t now) {
     }
 }
 
-/* The CONNACK: a success with what 4.7 needs, else the connection ends. */
+/** The CONNACK: a success with what 4.7 needs, else the connection ends. @param net the connection @param c the CONNACK @param now the time now, in ms */
 static void on_connack(tpp_link_mqtt_net *net, const tpp_mqtt_connack *c, uint64_t now) {
     uint32_t n = 0u;
     net->stats.last_connack = c->reason;
@@ -116,7 +116,7 @@ static void on_connack(tpp_link_mqtt_net *net, const tpp_mqtt_connack *c, uint64
     net->state = TPP_MQTT_NET_SUBSCRIBING;
 }
 
-/** Handles one event of the MQTT port: CONNACK, SUBACK, PUBLISH, PUBACK, DISCONNECT or a lost connection. */
+/** Handles one event of the MQTT port: CONNACK, SUBACK, PUBLISH, PUBACK, DISCONNECT or a lost connection. @param net the connection @param ev the event @param now the time now, in ms */
 static void on_event(tpp_link_mqtt_net *net, const tpp_mqtt_event *ev, uint64_t now) {
     const uint32_t total = net->device || net->no_list ? 1u : net->n_devices;
     uint32_t r;
@@ -174,7 +174,7 @@ void tpp_link_mqtt_net_pass(tpp_link_mqtt_net *net) {
     if (net->state == TPP_MQTT_NET_UP) tpp_link_mqtt_ack_advance(net);
 }
 
-void tpp_link_mqtt_net_borrowed(tpp_link_mqtt_net *net, const tpp_mqtt_connack *c) {
+void tpp_link_mqtt_net_borrowed(tpp_link_mqtt_net *net, const tpp_mqtt_connack *connack) {
     net->state = TPP_MQTT_NET_CONNECTING;
-    on_connack(net, c, net->port->now_ms(net->port->user));
+    on_connack(net, connack, net->port->now_ms(net->port->user));
 }

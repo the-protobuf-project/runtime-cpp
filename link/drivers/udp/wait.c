@@ -8,7 +8,7 @@
 #include "link/drivers/udp/udp.h"
 #include "link/platforms/os/os.h"
 
-/* Milliseconds from now to until_ms, for a poll: 0 when it has come, -1 for ever (UINT64_MAX), at most INT_MAX (a wait may return early). */
+/** Milliseconds from now to until_ms, for a poll: 0 when it has come, -1 for ever (UINT64_MAX), at most INT_MAX (a wait may return early). @param until_ms the time to wait for, in ms @return the timeout of the poll */
 static int timeout_of(uint64_t until_ms) {
     if (until_ms == UINT64_MAX) {
         return -1;
