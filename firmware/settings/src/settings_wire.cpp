@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/src/settings_wire.cpp settings_wire.cpp: reading and writing the fields of the record of the settings. Every length is checked: the bytes come from flash. @ingroup fw_settings */
+/** @file firmware/settings/src/settings_wire.cpp settings_wire.cpp: reading and writing the fields of the record of the settings, and the value of a setting in a record. Every length is checked: the bytes come from flash. @ingroup fw_settings */
 #include "settings_wire.hpp"
 
 #include <cstring>
@@ -113,6 +113,30 @@ bool Put(std::span<std::byte> out, std::size_t& at, std::int32_t number, const S
   }
   at += value.size;
   return true;
+}
+
+SettingValue Default(const SettingRow& row) {
+  SettingValue v;
+  v.kind = row.kind;
+  v.number = row.fallback;
+  return v;
+}
+
+bool Stored(std::span<const std::byte> record, const SettingRow& row, SettingValue& out) {
+  bool found = false;
+  std::size_t at = 0;
+  Field field;
+  while (Next(record, at, field) == Step::Field) {
+    if (field.number == static_cast<std::uint32_t>(row.number)) {
+      found = Take(field, row, out);
+    }
+  }
+  return found;
+}
+
+SettingValue Effective(std::span<const std::byte> record, const SettingRow& row) {
+  SettingValue v;
+  return Stored(record, row, v) ? v : Default(row);
 }
 
 }  // namespace tpp::fw::wire

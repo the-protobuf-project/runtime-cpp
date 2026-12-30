@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/core/include/tpp/firmware/core/runner.hpp runner.hpp: the runner owns the one wait of the program and calls the application. One task: it takes posted records, runs the alarms, pumps Link's
  * Connection and waits once. It also owns the life of the device (life.hpp): Boot puts every output at its safe level first, and Safe, a lost link and the
- * crash loop keep them there. It keeps no clock: run_due(now) takes the time and only run() reads it. Fixed arrays, no heap. @ingroup fw_core */
+ * crash loop keep them there. It keeps no clock: run_due(now) takes the time and only run() reads it. Fixed arrays, no heap. The bodies of the small members are in runner_inline.hpp. @ingroup fw_core */
 #ifndef TPP_FIRMWARE_RUNNER_HPP_
 #define TPP_FIRMWARE_RUNNER_HPP_
 
@@ -51,43 +51,25 @@ class Runner {
   /// Connection before ends here, as lost. When the program closes the Connection itself, Link raises no event: the next round then treats the session as lost. @param conn the connection @return Ok, or BadState for a closed one
   link::Status attach(link::Connection conn);
   /// Sets what start() calls on leaving Check: the application's started(). @param hook what to call
-  void on_start(Hook<std::uint64_t> hook) {
-    start_ = hook;
-  }
+  void on_start(Hook<std::uint64_t> hook);
   /// Sets what is called when the session opens (the application's link_up()), with the time. @param hook what to call
-  void on_link_up(Hook<std::uint64_t> hook) {
-    up_ = hook;
-  }
+  void on_link_up(Hook<std::uint64_t> hook);
   /// Sets what is called when the session is lost (the application's link_lost()), with the time. @param hook what to call
-  void on_link_lost(Hook<std::uint64_t> hook) {
-    lost_ = hook;
-  }
+  void on_link_lost(Hook<std::uint64_t> hook);
   /// Sets what is called for each posted record that is not the library's own. @param hook what to call
-  void on_record(Hook<const Record&> hook) {
-    record_ = hook;
-  }
+  void on_record(Hook<const Record&> hook);
   /// Watches the button: its pin posts each change, and the debounced state is given to hook(pressed). WouldBlock when kMaxWatches are watched. Before start(). @param button the button @param hook gets the debounced state @return Ok, or WouldBlock when kMaxWatches are watched
   link::Status watch(Button& button, Hook<bool> hook);
   /// Turns the claim on: without an owner the device stays Unclaimed after Check, and holding the button of gate gives the owner up. Before start(); gate must outlive the runner. @param gate the claim
-  void claim_by(ClaimGate& gate) {
-    gate_ = &gate;
-  }
+  void claim_by(ClaimGate& gate);
   /// Says that records may be posted from outside the runner task, so that a wait on Link's own wait is bounded by latency_ms (watch() says it too). @param on true when records may be posted from outside the runner task
-  void expect_posts(bool on) {
-    posts_expected_ = on;
-  }
+  void expect_posts(bool on);
   /// Sets the one service of the library that hears of its records, the link and each round (the standard device service); it must outlive the runner. @param listener the listener, which must outlive the runner
-  void listen(RunnerListener& listener) {
-    listener_ = &listener;
-  }
+  void listen(RunnerListener& listener);
   /// Asks for the PING also when no output needs the link: for a program that shows what a peer told it, and must hear (link_lost()) when that peer is gone without a word. @param on true to ask for the PING always
-  void check_peer(bool on) {
-    check_peer_ = on;
-  }
+  void check_peer(bool on);
   /// The times this runner was made with. @return the times this runner was made with
-  const RunnerOptions& options() const {
-    return opt_;
-  }
+  const RunnerOptions& options() const;
 
   /// The first act of a device: the pins that commands drove before a crash (pin_memory.hpp) and every output of the wiring go to their safe level, each in one action and whatever happens to the others, then the reset reason and the crash count are read, and
   /// the state is Check, or Safe when the crash loop rule says so. A board calls it before anything else; start() calls it when it was not. The first failure of hw, or Ok. @param now the time now, in ms @return Ok, or the first error of a part
@@ -95,60 +77,36 @@ class Runner {
   /// Check: starts every part (not in Safe), arms the watches, and leaves Check for LinkWait, where the application's started() runs (not in Safe). The first failure of a part, or Ok. @param now the time now, in ms @return Ok, or the first error of a part
   link::Status start(std::uint64_t now);
   /// The life state now. @return the life state now
-  Life life() const {
-    return life_.state();
-  }
+  Life life() const;
   /// The life machine, for its history. @return the life machine, for its history
-  const LifeMachine& machine() const {
-    return life_;
-  }
+  const LifeMachine& machine() const;
   /// True when commands may be served: the session is open and the device is Running. In Safe, and before the start, it is false. @return true when commands may be served
-  bool serving() const {
-    return life_.state() == Life::Running;
-  }
+  bool serving() const;
   /// True when the claim is on and the device has no owner, in whatever state it is: then it answers only the claim, in Safe too. @return true when the claim is on and the device has no owner, in whatever state it is
-  bool needs_owner() const {
-    return gate_ != nullptr && !gate_->claimed();
-  }
+  bool needs_owner() const;
   /// What Boot learned: the reset reason and the crash count. @return what Boot learned
-  const BootInfo& boot_info() const {
-    return boot_info_;
-  }
+  const BootInfo& boot_info() const;
   /// Ends the program for a restart: the state is Boot and the chip restarts. In Safe one more try is allowed first (the count becomes kCrashLimit - 1). @param now the time now, in ms @return the error when the restart failed
   link::Status restart(std::uint64_t now);
   /// Feeds the watchdog; a handler that takes long calls it between its pieces.
   void feed();
   /// Asks to be called once at time when (the runner's milliseconds). WouldBlock when AlarmTable::kMax are set. @param when the time, in the runner's ms @param f what to call @return the id of the alarm, or WouldBlock
-  template <class F> link::Result<AlarmId> once(std::uint64_t when, const F& f) {
-    return alarms_.set(when, 0, f);
-  }
+  template <class F> link::Result<AlarmId> once(std::uint64_t when, const F& f);
   /// Asks to be called every period milliseconds, the first time period after now(). InvalidArgument for 0. @param period the period, in ms @param f what to call @return the id of the alarm, or the error
-  template <class F> link::Result<AlarmId> every(std::uint64_t period, const F& f) {
-    return period == 0 ? link::Result<AlarmId>(link::Status::InvalidArgument) : alarms_.set(now_ + period, period, f);
-  }
+  template <class F> link::Result<AlarmId> every(std::uint64_t period, const F& f);
   /// Cancels an alarm; NotFound when it is gone already (an alarm of kind once is gone after it ran). @param id the alarm @return Ok, or NotFound
-  link::Status cancel(AlarmId id) {
-    return alarms_.cancel(id);
-  }
+  link::Status cancel(AlarmId id);
   /// The time of the last run_due or start; what every() counts from. @return the time of the last run_due or start
-  std::uint64_t now() const {
-    return now_;
-  }
+  std::uint64_t now() const;
 
   /// Hands a record over from another task and wakes run(); WouldBlock when the queue is full (the record is dropped and counted). @param record the record @return Ok, or WouldBlock when the queue is full
-  link::Status post(const Record& record) {
-    return put(record, false);
-  }
+  link::Status post(const Record& record);
   /// The same from an interrupt: it wakes with the interrupt's call of the os layer. @param record the record @return Ok, or WouldBlock when the queue is full
-  link::Status post_from_isr(const Record& record) {
-    return put(record, true);
-  }
+  link::Status post_from_isr(const Record& record);
   /// The function that a watched pin's interrupt calls (tpp_hw_post_fn); ctx is the runner. @param ctx the runner @param what what the record is @param value its value @return 0, or a negative Link code
   static int32_t post_c(void* ctx, std::uint32_t what, std::uint32_t value);
   /// How many records a full queue has dropped. @return how many records a full queue has dropped
-  std::uint32_t dropped_posts() const {
-    return dropped_.load(std::memory_order_relaxed);
-  }
+  std::uint32_t dropped_posts() const;
 
   /// One round at time now: takes the posted records, runs the due deadlines and alarms, pumps the Connection. Returns when to come back (UINT64_MAX: only something from outside). @param now the time now, in ms @return when to come back
   std::uint64_t run_due(std::uint64_t now);
@@ -157,9 +115,7 @@ class Runner {
   /// Ends run() from another task and wakes it.
   void stop();
   /// How many rounds run_due has done: a task that sleeps does not count. @return how many rounds run_due has done
-  std::uint64_t rounds() const {
-    return rounds_.load(std::memory_order_relaxed);
-  }
+  std::uint64_t rounds() const;
 
  private:
   /// Puts a record in the queue and wakes the signal. @param record the record @param from_isr true in an interrupt @return Ok, WouldBlock when the queue is full, or BadState
@@ -191,9 +147,7 @@ class Runner {
   /// Leaves Unclaimed when a claim came, and gives the claim up when the button was held; when to come back. @param now the time @return when to come back
   std::uint64_t service_claim(std::uint64_t now);
   /// True when the application was started: not in Safe and not while Unclaimed. @return true when it runs
-  bool app_runs() const {
-    return life_.state() != Life::Safe && life_.state() != Life::Unclaimed;
-  }
+  bool app_runs() const;
   /// Runs the deadlines of the life that are due: the healthy time, safe_after, the PING, the retry in Safe. @param now the time
   void service_deadlines(std::uint64_t now);
   /// While an output that needs the link is away from its safe level: with no link it goes safe after safe_after; with an open session a PING every safe_after / 2, so that a dead peer raises Lost. Returns the pump time after a PING left. @param now the time @return the pump time, or UINT64_MAX
@@ -239,5 +193,7 @@ class Runner {
 };
 
 }  // namespace tpp::fw
+
+#include "tpp/firmware/core/runner_inline.hpp"  // the bodies of the small members
 
 #endif  // TPP_FIRMWARE_RUNNER_HPP_
