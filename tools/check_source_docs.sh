@@ -33,12 +33,12 @@ check() {
       if (inpp) { if (line !~ /\\$/) inpp = 0; next }
       if (incom) { if (line ~ /\*\//) { incom = 0; prev_doc = 1 }; next }
       if (line ~ /^\/\*/) { if (line !~ /\*\//) incom = 1; else prev_doc = 1; next }
-      if (line ~ /^\/\//) { prev_doc = 1; next }
+      if (line ~ /^\/\//) { if (!t || line !~ /^\/\/[ \t]*NOLINT/) prev_doc = 1; next }   # in a test a NOLINT alone says nothing
       if (line == "") next
       code = line
       gsub(/"([^"\\]|\\.)*"/, "\"\"", code); gsub(/\x27([^\x27\\]|\\.)*\x27/, "\x27\x27", code)
       sub(/[ \t]*\/\/.*$/, "", code); gsub(/\/\*[^*]*\*+([^\/*][^*]*\*+)*\//, "", code); sub(/[ \t]+$/, "", code)
-      if (code ~ /^#/) { if (code ~ /\\$/) inpp = 1; next }
+      if (code ~ /^#/) { if (code ~ /\\$/) inpp = 1; if (t) prev_doc = 0; next }   # in a test the @file block above the includes is no comment of a function
       top = (depth == n)
       if (top && !stmt) {
         if (code ~ /^[A-Z_][A-Z0-9_]*\(.*\)$/) { reset(); next }   # a macro that makes tests: no body here
@@ -89,12 +89,13 @@ if [ "${1:-}" = --self-test ]; then
   printf 'namespace {\nint Bare() { return 0; }\n}  // namespace\n' > "$work/a/bad.cpp"
   printf 'namespace tpp {\nstruct Q {\n  int a;\n};\nint Get(Q q) { return q.a; }\nint Q2::f() const { return 0; }\n}  // namespace tpp\n' > "$work/a/tests/bad_test.cc"
   printf 'inline int two() { return 2; }\n' > "$work/a/tests/bad.h"
+  printf '/* @file a/tests/inc_test.c */\n#include <stdio.h>\nint main(void) { return 0; }\n' > "$work/a/tests/inc_test.c"
   out=$(bash "$0" "$work" || true)
   case "$out" in *"a/bad.c:1:"*"a/bad.cpp:2:"*"a/tests/bad_test.cc:2:"*"a/tests/bad_test.cc:5:"*"a/tests/bad_test.cc:6:"*) ;;
     *) echo "FAIL: self-test: undocumented test helpers passed: $out"; exit 1 ;; esac
-  case "$out" in *"a/tests/bad.h:1:"*) ;;
+  case "$out" in *"a/tests/bad.h:1:"*"a/tests/inc_test.c:3:"*) ;;
     *) echo "FAIL: self-test: undocumented helpers passed: $out"; exit 1 ;; esac
-  echo "PASS: self-test: documented helpers, globals, macros, test helpers and types pass; undocumented C, C++ and test helpers and types fail"
+  echo "PASS: self-test: documented helpers, globals, macros, test helpers and types pass; undocumented C, C++ and test helpers and types fail (in a test, the @file block above the includes counts for none)"
   exit 0
 fi
 
