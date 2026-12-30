@@ -6,14 +6,19 @@ bazelisk test //...    Tests that need OpenSSL 3 say SKIPPED without TPP_OPENSSL
 """
 
 load("@openssl//:defs.bzl", "AVAILABLE")
+load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library")
 load(":defs.bzl", "updates_library", "updates_test")
 
 package(default_visibility = ["//:member"])
 
-exports_files([
-    "check.h",
-    "skipped.sh",
-])
+exports_files(["skipped.sh"])
+
+# The CHECK of every test of the member, at its path updates/tests/check.h: a test in another package depends on this, not on the file.
+cc_library(
+    name = "check",
+    testonly = True,
+    hdrs = ["check.h"],
+)
 
 # The reader of the line format of updates/vectors, and the names of the reasons.
 updates_library(

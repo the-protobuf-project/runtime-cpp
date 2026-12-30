@@ -99,11 +99,11 @@ Over UDP the first two lines can come in either order. `thermometer memory` uses
 
 ## Build with Bazel
 
-Point Bazel at the `link` checkout beside this one, then run one test:
+Point Bazel at the `link` checkout beside this one (the script writes it into the `user.bazelrc` of each member that uses it), then run one test:
 
 <!-- clean-clone:setup -->
 ```sh
-echo "common --override_module=tpp_link=$PWD/../link" > user.bazelrc
+tools/link_checkout.sh ../link
 ```
 <!-- /clean-clone:setup -->
 

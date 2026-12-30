@@ -38,7 +38,9 @@ updates_test(
     size = "medium",
     srcs = [
         "host_test.c",
-        "//tests:check.h",
     ],
-    deps = ["//tests/rig"],
+    deps = [
+        "//tests:check",
+        "//tests/rig",
+    ],
 )

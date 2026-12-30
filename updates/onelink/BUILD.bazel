@@ -77,9 +77,11 @@ updates_test(
     name = "onelink_test",
     srcs = [
         "onelink_test.c",
-        "//tests:check.h",
     ],
-    deps = [":rig"],
+    deps = [
+        ":rig",
+        "//tests:check",
+    ],
 )
 
 # The programs of the example (README.md of //examples): the device and the host over UDP on 127.0.0.1 with the fake platform, the Thermometer beside Updates on one link.

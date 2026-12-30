@@ -53,10 +53,10 @@ jobs:
       - name: Give Bazel the linked checkout, nanopb and Mbed TLS, and fail if the security tests would be skipped
         run: |
           {
-            echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link"
             echo "common --repo_env=TPP_NANOPB_DIR=$GITHUB_WORKSPACE/nanopb"
             echo "common --repo_env=TPP_MBEDTLS_DIR=$GITHUB_WORKSPACE/mbedtls"
           } > user.bazelrc
+          tools/link_checkout.sh "$GITHUB_WORKSPACE/link"
           tools/check_nanopb.sh
           tools/check_mbedtls.sh
       - name: The whole test tree with the option on
@@ -76,7 +76,7 @@ jobs:
           path: link
       - name: Give Bazel the linked checkout only, and check that the security tests are replaced
         run: |
-          echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
+          rm -f user.bazelrc && tools/link_checkout.sh "$GITHUB_WORKSPACE/link"
           tools/check_mbedtls.sh --expect-skipped
       - name: The security tree says SKIPPED and passes; the core still builds with the option on
         run: |
@@ -112,9 +112,9 @@ jobs:
       - name: Give Bazel the linked checkout and Mbed TLS, and fail if the security tests would be skipped
         run: |
           {
-            echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link"
             echo "common --repo_env=TPP_MBEDTLS_DIR=$GITHUB_WORKSPACE/mbedtls"
           } > user.bazelrc
+          tools/link_checkout.sh "$GITHUB_WORKSPACE/link"
           tools/check_mbedtls.sh
       - name: Packet, fuzz (the drivers replay the seed corpus), security and vector tests under the sanitizer
         env:
@@ -143,7 +143,7 @@ jobs:
           repository: the-protobuf-project/link
           path: link
       - name: Give Bazel the linked checkout
-        run: echo "common --override_module=tpp_link=$GITHUB_WORKSPACE/link" > user.bazelrc
+        run: rm -f user.bazelrc && tools/link_checkout.sh "$GITHUB_WORKSPACE/link"
       # The guards of link/checks.conf: with the option off the core is 21,495 bytes of text and 532 bytes of stack on Cortex-M4, and must not move. The rest of the
       # configs are in cross.yml; this job names the option, so a change of its default shows here.
       - name: Size of the core (text over the budget fails)
