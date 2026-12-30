@@ -101,6 +101,7 @@ static void Copy(int in, int out) {
   if (n > 0) (void)!write(out, buf, (size_t)n);
 }
 
+/* Makes the two pseudo-terminals, prints the path of the host's one, and runs the device until its input ends; 0, or 1 when Link cannot start. */
 int main(void) {
   char host[128], own[128], line[32];
   int a = Pty(host, sizeof host), b = Pty(own, sizeof own), mute = 0;
