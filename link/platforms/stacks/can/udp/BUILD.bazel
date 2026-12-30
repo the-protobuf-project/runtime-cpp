@@ -13,6 +13,8 @@ tpp_c_library(
     srcs = [
         "codec.c",
         "port.c",
+        "port_io.c",
+        "state.h",
     ],
     hdrs = ["udp.h"],
     deps = [

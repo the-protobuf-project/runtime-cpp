@@ -4,7 +4,7 @@
 # into the build directory, and the Wi-Fi bring-up of the UDP variant. The component of the board is tpp_link.
 get_filename_component(starter "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 set(gen "${CMAKE_BINARY_DIR}/starter_gen")
-set(portable "${starter}/device.c" "${starter}/ramp.c" "${gen}/acme/thermo/v1/thermo.service.c" "${gen}/link.table.c")
+set(portable "${starter}/device.c" "${starter}/device_replay.c" "${starter}/ramp.c" "${gen}/acme/thermo/v1/thermo.service.c" "${gen}/link.table.c")
 set(nanopb_files "${gen}/acme/thermo/v1/thermo.pb.c" "${gen}/google/protobuf/duration.pb.c")   # written by nanopb's generator: no warning flags of ours
 set(srcs main.c "${starter}/report.c" ${portable} ${nanopb_files})
 if(CONFIG_STARTER_TRANSPORT_UDP)

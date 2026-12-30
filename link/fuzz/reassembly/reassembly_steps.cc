@@ -25,6 +25,21 @@ void Script::Ack(Reader& r) {
   h_->Send(packet, 0, Context(), true);
 }
 
+/// Sends a HELLO of mode: a handshake, a restart, an invalid one or a repeat.
+void Script::Hello(unsigned mode) {
+  const Params& p = h_->params;
+  if (mode == 0 && h_->State() != TPP_LINK_STATE_OPEN) {
+    Handshake();
+  } else if (mode == 1) {  // the peer restarts: a new nonce that echoes the link's
+    h_->peer_nonce += 0x01010101u;
+    Feed(BuildHello(false, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
+  } else if (mode == 3) {  // not valid: nonce 0
+    Feed(BuildHello(true, 0, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
+  } else {
+    Feed(BuildHello(true, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
+  }
+}
+
 /** Bytes as they come: a packet that the target wraps for the binding, or the wire bytes themselves. */
 void Script::Raw(Reader& r, bool wrapped) {
   const Bytes bytes = r.Take(r.U8());

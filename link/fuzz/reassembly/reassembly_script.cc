@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/reassembly/reassembly_script.cc The scripted peer: the handshake, and the DATA steps (see reassembly_script.h). @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_script.cc The scripted peer: the parameters, the handshake, and the DATA steps (see reassembly_script.h; the HELLO step and the others are in reassembly_steps.cc). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_script.h"
 
 #include <algorithm>
@@ -91,21 +91,6 @@ bool Script::Handshake() {
   Feed(BuildAck(0, 0, setup_seq < 0 ? 0u : static_cast<unsigned>(setup_seq), false, 0));
   Feed(Setup());
   return h_->State() == TPP_LINK_STATE_OPEN;
-}
-
-/// Sends a HELLO of mode: a handshake, a restart, an invalid one or a repeat.
-void Script::Hello(unsigned mode) {
-  const Params& p = h_->params;
-  if (mode == 0 && h_->State() != TPP_LINK_STATE_OPEN) {
-    Handshake();
-  } else if (mode == 1) {  // the peer restarts: a new nonce that echoes the link's
-    h_->peer_nonce += 0x01010101u;
-    Feed(BuildHello(false, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
-  } else if (mode == 3) {  // not valid: nonce 0
-    Feed(BuildHello(true, 0, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
-  } else {
-    Feed(BuildHello(true, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
-  }
 }
 
 /// Sends one DATA packet from the input: a new message, the next fragment, a copy or a twisted one.

@@ -61,6 +61,7 @@ tpp_cc_library(
     name = "reassembly_wire",
     testonly = True,
     srcs = [
+        "reassembly/reassembly_packets.cc",
         "reassembly/reassembly_seeds.cc",
         "reassembly/reassembly_wire.cc",
     ],

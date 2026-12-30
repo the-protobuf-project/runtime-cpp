@@ -6,6 +6,7 @@
  * see link/platforms/ports.md, "The MQTT ports". The header says that a QoS 1 PUBLISH is acknowledged by the application with mqtt_publish_qos1_ack (the sample
  * secure_mqtt_sensor_actuator does so in its event handler), so tpp_mqtt_ops.ack maps one to one and the PUBACK follows the hand-over. It mentions no outbox and no offline queue.
  * Read in subsys/net/lib/mqtt/mqtt_transport_socket_tcp.c of the tree: mqtt_connect does a plain zsock_connect on a blocking socket, so it returns when the TCP connection is up (the CONNACK is an event of mqtt_input); it also means that it waits for the TCP timeout if the broker does not answer.
+ * This file has the calls of the table that go to the library; the events that come from it (its callback and next) are in mqtt_events.c.
  * @ingroup link_stacks */
 #include <errno.h>
 #include <stdlib.h>
@@ -14,59 +15,9 @@
 #include <zephyr/net/mqtt.h>
 #include <zephyr/net/socket.h>
 
+#include "link/platforms/stacks/mqtt/zephyr/events.h"
 #include "link/platforms/stacks/mqtt/zephyr/mqtt_zephyr.h"
 #include "tpp/link/codes.h"
-
-/// The largest payload that is read: the unit size C of the driver is at most this.
-#define PAYLOAD_MAX TPP_ZMQ_UNIT_MAX
-
-/// The callback of the library: turns an event of Zephyr into one of the port; at most one is kept, because mqtt_input reads one packet. @param c the client of the library @param e the event of the library
-static void on_event(struct mqtt_client *c, const struct mqtt_evt *e) {
-    struct tpp_zmq *z = (struct tpp_zmq *)c->user_data;
-    tpp_mqtt_event *o = &z->ev;
-    memset(o, 0, sizeof *o);
-    z->have_ev = 1;
-    switch (e->type) {
-        case MQTT_EVT_CONNACK: {
-            const struct mqtt_connack_param *p = &e->param.connack;
-            o->kind = TPP_MQTT_EV_CONNACK;
-            o->connack.reason = e->result != 0 ? 0x80u : p->return_code;
-            o->connack.receive_max = p->prop.receive_maximum, o->connack.max_packet = p->prop.maximum_packet_size;
-            o->connack.max_qos = p->prop.maximum_qos, o->connack.wildcard = p->prop.wildcard_sub_available;
-            o->connack.keep_alive = p->prop.server_keep_alive, o->connack.alias_max = p->prop.topic_alias_maximum;
-            o->connack.present =
-                (p->prop.rx.has_receive_maximum ? TPP_MQTT_HAS_RECEIVE_MAX : 0u) | (p->prop.rx.has_maximum_packet_size ? TPP_MQTT_HAS_MAX_PACKET : 0u) |
-                (p->prop.rx.has_maximum_qos ? TPP_MQTT_HAS_MAX_QOS : 0u) | (p->prop.rx.has_wildcard_sub_available ? TPP_MQTT_HAS_WILDCARD : 0u) |
-                (p->prop.rx.has_server_keep_alive ? TPP_MQTT_HAS_KEEP_ALIVE : 0u) | (p->prop.rx.has_topic_alias_maximum ? TPP_MQTT_HAS_ALIAS_MAX : 0u);
-            break;
-        }
-        case MQTT_EVT_SUBACK:
-            o->kind = TPP_MQTT_EV_SUBACK;
-            o->reason = e->param.suback.return_codes.len > 0u ? e->param.suback.return_codes.data[0] : 0x80u;
-            break;
-        case MQTT_EVT_PUBACK:
-            o->kind = TPP_MQTT_EV_PUBACK, o->id = e->param.puback.message_id, o->reason = e->param.puback.reason_code;
-            break;
-        case MQTT_EVT_PUBLISH: {
-            const struct mqtt_publish_param *p = &e->param.publish;
-            const uint32_t n = p->message.payload.len, t = p->message.topic.topic.size;
-            if (n > PAYLOAD_MAX || t > TPP_ZMQ_TOPIC_MAX ||
-                mqtt_readall_publish_payload(c, z->payload, n) < 0) { /* above the buffers: a loss, as the minimal client does */
-                o->kind = TPP_MQTT_EV_LOST, o->reason = 0x95u;
-                break;
-            }
-            memcpy(z->topic, p->message.topic.topic.utf8, t);
-            o->kind = TPP_MQTT_EV_MESSAGE, o->id = p->message.topic.qos == MQTT_QOS_1_AT_LEAST_ONCE ? p->message_id : 0u;
-            o->topic = z->topic, o->topic_len = t, o->payload = z->payload, o->payload_len = n;
-            break;
-        }
-        case MQTT_EVT_DISCONNECT:
-            o->kind = TPP_MQTT_EV_LOST, o->reason = e->param.disconnect.reason_code;
-            break;
-        default: /* PINGRESP and the QoS 2 events: nothing for the binding (the library counts the PINGRESP for mqtt_live) */
-            z->have_ev = 0;
-    }
-}
 
 /** Port connect: parses "a.b.c.d:port", sets up a client of Zephyr's MQTT library with the user, password and keep-alive of p, and starts the connection. @param u the client @param p the fields of the CONNECT @return TPP_LINK_OK, INVALID_ARGUMENT or IO */
 static int32_t z_connect(void *u, const tpp_mqtt_params *p) {
@@ -83,7 +34,7 @@ static int32_t z_connect(void *u, const tpp_mqtt_params *p) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     mqtt_client_init(&z->client);
-    z->client.user_data = z, z->client.evt_cb = on_event, z->client.broker = &z->broker;
+    z->client.user_data = z, z->client.evt_cb = tpp_zmq_on_event, z->client.broker = &z->broker;
     if (p->user != NULL) {
         z->user = (struct mqtt_utf8){(const uint8_t *)p->user, (uint32_t)strlen(p->user)}, z->client.user_name = &z->user;
     }
@@ -134,29 +85,6 @@ static int32_t z_ack(void *u, uint32_t id) {
     return rc == 0 ? TPP_LINK_OK : rc == -EAGAIN || rc == -EWOULDBLOCK ? TPP_LINK_E_WOULD_BLOCK : TPP_LINK_E_IO;
 }
 
-/** Port next event: reads the socket without waiting, turns a broken or silent connection into a LOST event, and gives the event that on_event kept; 1 with *event filled, else 0. @param u the client @param event receives the event @return 1 or 0 */
-static int32_t z_next(void *u, tpp_mqtt_event *event) {
-    struct tpp_zmq *z = (struct tpp_zmq *)u;
-    if (!z->have_ev && z->client.transport.type == MQTT_TRANSPORT_NON_SECURE && z->fd.fd >= 0) {
-        const int r = zsock_poll(&z->fd, 1, 0);
-        if (r > 0 && (z->fd.revents & (ZSOCK_POLLERR | ZSOCK_POLLNVAL)) != 0) { /* the transport broke: no event came, so one is made */
-            z->ev = (tpp_mqtt_event){.kind = TPP_MQTT_EV_LOST}, z->have_ev = 1, z->fd.fd = -1;
-        } else if (r > 0 && mqtt_input(&z->client) < 0) { /* a closed or reset connection (the library also sent MQTT_EVT_DISCONNECT for some) */
-            if (!z->have_ev) {
-                z->ev = (tpp_mqtt_event){.kind = TPP_MQTT_EV_LOST}, z->have_ev = 1;
-            }
-            z->fd.fd = -1;
-        } else if (r >= 0 && z->fd.fd >= 0 && mqtt_live(&z->client) == -ENOTCONN) { /* the keep-alive: sends PINGREQ when due */
-            z->ev = (tpp_mqtt_event){.kind = TPP_MQTT_EV_LOST}, z->have_ev = 1, z->fd.fd = -1;
-        }
-    }
-    if (!z->have_ev) {
-        return 0;
-    }
-    *event = z->ev, z->have_ev = 0;
-    return 1;
-}
-
 /** Port wait: polls the socket until until_ms; without a connection it sleeps at most 20 ms, so the loop can try again. @param u the client @param until_ms the time to wake at, in z_now (UINT64_MAX: for ever) @return TPP_LINK_OK */
 static int32_t z_wait(void *u, uint64_t until_ms) {
     struct tpp_zmq *z = (struct tpp_zmq *)u;
@@ -202,5 +130,6 @@ static uint64_t z_now(void *u) {
 void tpp_zmq_ops(struct tpp_zmq *z, tpp_mqtt_ops *ops) {
     memset(z, 0, sizeof *z);
     z->fd.fd = -1;
-    *ops = (tpp_mqtt_ops){sizeof *ops, TPP_LINK_ABI_VERSION, z, z_connect, z_subscribe, z_publish, z_ack, z_next, z_wait, z_wake, z_disconnect, z_close, z_now};
+    *ops = (tpp_mqtt_ops){sizeof *ops, TPP_LINK_ABI_VERSION, z,       z_connect, z_subscribe, z_publish, z_ack, tpp_zmq_next, z_wait,
+                          z_wake,      z_disconnect,         z_close, z_now};
 }

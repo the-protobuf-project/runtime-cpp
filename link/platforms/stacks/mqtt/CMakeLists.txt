@@ -8,7 +8,7 @@ target_include_directories(tpp_link_mqtt_port INTERFACE "${TPP_REPO_ROOT}")
 target_link_libraries(tpp_link_mqtt_port INTERFACE tpp_link_headers)
 
 # The codec: the variable byte integer, the framing, the properties, the packets a client writes and the ones a broker sends. Pure, no socket, no allocation.
-add_library(tpp_link_mqtt_codec STATIC client/decode.c client/encode.c client/wire.c)
+add_library(tpp_link_mqtt_codec STATIC client/decode.c client/encode.c client/props.c client/wire.c)
 target_link_libraries(tpp_link_mqtt_codec PUBLIC tpp_link_mqtt_port PRIVATE tpp_link_warnings)
 
 if(TARGET tpp_link_sockets AND TARGET tpp_link_os)
