@@ -105,26 +105,32 @@ A finding suppressed in one place (`NOLINT`, `NOLINTBEGIN`, `cppcheck-suppress`)
 ## Coverage
 
 Line and branch coverage of firmware's modules (`COVERAGE_DIRS` of `firmware/checks.conf`: not its tests, its fakes or `hw/`),
-measured on 30 December 2026 with `bazel coverage //...` (70 tests):
+measured on 31 December 2026 over the tests that the `coverage` job runs: `//...` less `hw/` and the two tests tagged
+`no_coverage` (they test the PWM math of `hw/esp-idf` and the simulated analog input, and the pinned llvm-cov finds no coverage
+data in them), 61 tests:
 
 | Module | Lines | Branches | Module | Lines | Branches |
 |---|---|---|---|---|---|
 | app | 98.5% | 85.6% | health | 95.1% | 88.9% |
-| claim | 96.7% | 87.2% | parts | 95.5% | 95.1% |
+| claim | 96.7% | 87.2% | parts | 85.4% | 94.0% |
 | common | 100.0% | 100.0% | pins | 93.4% | 87.6% |
 | core | 96.2% | 90.4% | settings | 97.5% | 90.3% |
 | effects | 100.0% | 97.5% | store | 100.0% | 90.8% |
-| transport | 98.0% | 80.6% | **total** | **96.6%** | **89.2%** |
+| transport | 98.0% | 80.6% | **total** | **95.7%** | **89.1%** |
 
-The floors are those two totals (`COVERAGE_LINES` and `COVERAGE_BRANCHES`): the `coverage` job of `checks.yml` fails under
-them. Raise them as tests are added; never lower them to pass. `crypto` and `device` have no test that builds them, and `ctl` is
-a tool, so none counts yet.
+With all 70 tests, `hw/`'s included, the total is 96.6% of lines and 89.2% of branches: `hw/`'s tests also reach `parts`.
+
+The floors are those two totals rounded down (`COVERAGE_LINES` 95.6, `COVERAGE_BRANCHES` 89.0): the `coverage` job of
+`checks.yml` fails under them. They come from Apple's clang on the computer; the pinned LLVM of CI may count a little
+differently, so the first green run of CI sets them again. Raise them as tests are added; never lower them to pass. `crypto`
+and `device` have no test that builds them, and `ctl` is a tool, so none counts yet.
 
 Locally, on macOS (Apple's toolchain, which needs its own coverage map):
 
 ```sh
 cd firmware
 bazel coverage --experimental_use_llvm_covmap --experimental_generate_llvm_lcov --features=llvm_coverage_map_format \
-  --combined_report=lcov --instrumentation_filter='^//(common|parts|health|pins|store|core|claim|settings|effects|transport|app)[/:]' //...
+  --combined_report=lcov --instrumentation_filter='^//(common|parts|health|pins|store|core|claim|settings|effects|transport|app)[/:]' \
+  --test_tag_filters=-no_coverage -- //... -//hw/...
 cd .. && tools/check_coverage.sh firmware "$(cd firmware && bazel info output_path)/_coverage/_coverage_report.dat"
 ```

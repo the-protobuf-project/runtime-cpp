@@ -32,8 +32,8 @@ report() {
       printf("%-10s lines %5d/%5d %s   branches %5d/%5d %s\n", "total", th, tl, pc(th, tl), tbh, tb, pc(tbh, tb))
       if (tl == 0) { print "FAIL: the report counts no line of " dirs; exit 1 }
       bad = 0
-      if (100 * th / tl < lf) { printf("FAIL: line coverage %.1f%% is under the floor %s%%\n", 100 * th / tl, lf); bad = 1 }
-      if (tb > 0 && 100 * tbh / tb < bf) { printf("FAIL: branch coverage %.1f%% is under the floor %s%%\n", 100 * tbh / tb, bf); bad = 1 }
+      if (100 * th / tl < lf) { printf("FAIL: line coverage %.2f%% is under the floor %s%%\n", 100 * th / tl, lf); bad = 1 }
+      if (tb > 0 && 100 * tbh / tb < bf) { printf("FAIL: branch coverage %.2f%% is under the floor %s%%\n", 100 * tbh / tb, bf); bad = 1 }
       if (!bad) printf("PASS: lines %.1f%% (floor %s%%), branches %.1f%% (floor %s%%)\n", 100 * th / tl, lf, tb ? 100 * tbh / tb : 100, bf)
       exit bad
     }

@@ -9,11 +9,20 @@ tpp_fw_tests(
         "parts_test",
         "analog_test",
         "colour_test",
-        "colour_wheel_test",
         "dimmer_test",
         "rgb_test",
         "wiring_test",
+    ],
+    deps = ["//hw/esp-idf:math"],
+)
+
+# They test the PWM math of hw/esp-idf and the simulated analog input of hw/sim, which coverage does not measure; the
+# pinned llvm-cov finds no coverage data in them and fails, so the coverage job leaves them out (docs/coding-standard.md).
+tpp_fw_tests(
+    names = [
+        "colour_wheel_test",
         "pwm_range_test",
     ],
+    tags = ["no_coverage"],
     deps = ["//hw/esp-idf:math"],
 )

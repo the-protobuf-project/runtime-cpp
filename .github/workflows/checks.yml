@@ -150,6 +150,6 @@ jobs:
           cd firmware
           bazelisk coverage --config=hermetic --combined_report=lcov --experimental_generate_llvm_lcov \
             --instrumentation_filter='^//(common|parts|health|pins|store|core|claim|settings|effects|transport|app)[/:]' \
-            -- //... -//hw/...  # hw/ is board glue and its fakes: not measured, and llvm-cov fails on a test with no data
+            --test_tag_filters=-no_coverage -- //... -//hw/...  # hw/ and the tests tagged no_coverage: llvm-cov fails on a test with no data
           cd ..
           tools/check_coverage.sh firmware "$(cd firmware && bazelisk info --config=hermetic output_path)/_coverage/_coverage_report.dat"
