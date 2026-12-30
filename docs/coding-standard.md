@@ -120,9 +120,9 @@ data in them), 61 tests:
 
 With all 70 tests, `hw/`'s included, the total is 96.6% of lines and 89.2% of branches: `hw/`'s tests also reach `parts`.
 
-The floors are those two totals rounded down (`COVERAGE_LINES` 95.6, `COVERAGE_BRANCHES` 89.0): the `coverage` job of
-`checks.yml` fails under them. They come from Apple's clang on the computer; the pinned LLVM of CI may count a little
-differently, so the first green run of CI sets them again. Raise them as tests are added; never lower them to pass. `crypto`
+The table is from Apple's clang on the computer. The pinned LLVM of CI, which is the measure, counts the same tests a little
+lower: 94.29% of lines and 88.79% of branches (31 December 2026). The floors are CI's, rounded down (`COVERAGE_LINES` 94.2,
+`COVERAGE_BRANCHES` 88.7): the `coverage` job of `checks.yml` fails under them. Raise them as tests are added; never lower them to pass. `crypto`
 and `device` have no test that builds them, and `ctl` is a tool, so none counts yet.
 
 Locally, on macOS (Apple's toolchain, which needs its own coverage map):
