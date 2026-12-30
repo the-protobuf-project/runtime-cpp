@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The checks of the updates member that run as tests (tag checks, as in link and firmware): bazelisk test --test_tag_filters=checks //..."""
+
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# The C headers of HEADERS (updates/checks.conf) compile as C11, C17, C23 and C++20 with the strict warnings, and every header of include/ compiles alone (link/bazel/checks/check_headers.sh).
+sh_test(
+    name = "headers_test",
+    srcs = ["@tpp_runtime_cc.link//bazel/checks:check_headers.sh"],
+    # The member is this module, whose folder is the runfiles root and the working directory: MEMBER and ROOT are both ".".
+    args = [
+        ".",
+        ".",
+    ],
+    data = [
+        "//:checks.conf",
+        "//:public_headers",
+    ],
+    tags = ["checks"],
+)
