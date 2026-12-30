@@ -7,23 +7,29 @@
 #include "link/platforms/stacks/mqtt/client/wire.h"
 #include "tpp/link/codes.h"
 
+/// The packet type of a CONNACK (the first byte shifted right by 4).
 #define KIND_CONNACK 2u
+/// The packet type of a PUBLISH.
 #define KIND_PUBLISH 3u
+/// The packet type of a PUBACK.
 #define KIND_PUBACK 4u
+/// The packet type of a SUBACK.
 #define KIND_SUBACK 9u
+/// The packet type of a PINGRESP.
 #define KIND_PINGRESP 13u
+/// The packet type of a DISCONNECT.
 #define KIND_DISCONNECT 14u
 
-/* True when the rest of the packet is used up. */
+/// True when the rest of the packet is used up. @param r the cursor @return 1 when no byte is left, else 0
 static int done(const tpp_mqtt_rd *r) { return r->n == 0u; }
 
-/* One byte, or -1 when none is left. */
+/// Takes one byte. @param r the cursor @return the byte, or -1 when none is left
 static int32_t take1(tpp_mqtt_rd *r) {
     const uint8_t *p = tpp_mqtt_rd_take(r, 1u);
     return p == NULL ? -1 : (int32_t)p[0];
 }
 
-/** Decodes CONNACK: the session flag, the reason code and the properties the client keeps (such as Receive Maximum). */
+/** Decodes CONNACK: the session flag, the reason code and the properties the client keeps (such as Receive Maximum). @param r the cursor over the rest of the packet @param ev receives the CONNACK @return TPP_MQTT_EV_CONNACK, MALFORMED or PROTOCOL */
 static int32_t connack(tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     tpp_mqtt_props pr;
     memset(&pr, 0, sizeof pr);
@@ -51,7 +57,7 @@ static int32_t connack(tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     return TPP_MQTT_EV_CONNACK;
 }
 
-/** Decodes PUBLISH: the topic, the packet id of QoS 1, the properties and the payload. */
+/** Decodes PUBLISH: the topic, the packet id of QoS 1, the properties and the payload. @param r the cursor over the rest of the packet @param flags the low 4 bits of the first byte @param ev receives the MESSAGE; its pointers point into the packet @return TPP_MQTT_EV_MESSAGE, MALFORMED or PROTOCOL */
 static int32_t publish(tpp_mqtt_rd *r, uint32_t flags, tpp_mqtt_event *ev) {
     tpp_mqtt_props pr;
     memset(&pr, 0, sizeof pr);
@@ -75,7 +81,7 @@ static int32_t publish(tpp_mqtt_rd *r, uint32_t flags, tpp_mqtt_event *ev) {
     return TPP_MQTT_EV_MESSAGE;
 }
 
-/* PUBACK, SUBACK and DISCONNECT: a reason code, a packet identifier, a properties block. */
+/// Decodes PUBACK, SUBACK and DISCONNECT: a reason code, a packet identifier, a properties block. @param kind the packet type (KIND_PUBACK, KIND_SUBACK or KIND_DISCONNECT) @param r the cursor over the rest of the packet @param ev receives the PUBACK, SUBACK or LOST event @return the kind of the event, MALFORMED or PROTOCOL
 static int32_t acks(uint32_t kind, tpp_mqtt_rd *r, tpp_mqtt_event *ev) {
     tpp_mqtt_props pr;
     memset(&pr, 0, sizeof pr);

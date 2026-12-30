@@ -18,7 +18,7 @@
 #include "link/platforms/stacks/mqtt/esp-idf/mqtt_esp.h"
 #include "tpp/link/codes.h"
 
-/* Puts a finished event in the ring; the event task of esp-mqtt calls it. A full ring loses the event: the loop of the application is too slow, the binding sees a LOST. */
+/// The free slot at the tail of the ring, for the event task of esp-mqtt to fill (commit makes it visible). A full ring loses the event: the loop of the application is too slow. @param e the client @return the slot, or NULL when the ring is full
 static struct tpp_emq_event *slot(struct tpp_emq *e) {
     struct tpp_emq_event *s = NULL;
     xSemaphoreTake(e->lock, portMAX_DELAY);
@@ -27,14 +27,14 @@ static struct tpp_emq_event *slot(struct tpp_emq *e) {
     return s;
 }
 
-/** Makes the event that the MQTT task wrote at the tail of the ring visible to the link's task (under the lock). */
+/** Makes the event that the MQTT task wrote at the tail of the ring visible to the link's task (under the lock). @param e the client */
 static void commit(struct tpp_emq *e) {
     xSemaphoreTake(e->lock, portMAX_DELAY);
     e->count++;
     xSemaphoreGive(e->lock);
 }
 
-/* The handler of esp-mqtt (event task): copies what the port needs out of the event. */
+/// The handler of esp-mqtt (event task): copies what the port needs out of the event. @param arg the client @param base the event base (unused) @param id the esp-mqtt event id @param data the esp-mqtt event
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     struct tpp_emq *e = (struct tpp_emq *)arg;
     esp_mqtt_event_handle_t ev = (esp_mqtt_event_handle_t)data;
@@ -80,7 +80,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data) {
     commit(e);
 }
 
-/** Port connect: starts an esp-mqtt client for MQTT 5 with Clean Start, the keep-alive and the will of p; InvalidArgument when one is running already or the broker name does not fit. */
+/** Port connect: starts an esp-mqtt client for MQTT 5 with Clean Start, the keep-alive and the credentials of p; InvalidArgument when one is running already or the broker name does not fit. @param u the client @param p the fields of the CONNECT @return TPP_LINK_OK, INVALID_ARGUMENT or IO */
 static int32_t e_connect(void *u, const tpp_mqtt_params *p) {
     struct tpp_emq *e = (struct tpp_emq *)u;
     esp_mqtt_client_config_t cfg = {0};
@@ -109,7 +109,7 @@ static int32_t e_connect(void *u, const tpp_mqtt_params *p) {
     return TPP_LINK_OK;
 }
 
-/** Port subscribe: one filter at QoS 1 with No Local, so the link never hears its own messages; WouldBlock when esp-mqtt cannot queue it. */
+/** Port subscribe: one filter at QoS 1 with No Local, so the link never hears its own messages; WouldBlock when esp-mqtt cannot queue it. @param u the client @param filter the topic filter @param len the bytes at filter @return TPP_LINK_OK, BAD_STATE, INVALID_ARGUMENT or WOULD_BLOCK */
 static int32_t e_subscribe(void *u, const uint8_t *filter, uint32_t len) {
     struct tpp_emq *e = (struct tpp_emq *)u;
     char topic[TPP_EMQ_TOPIC_MAX + 1];
@@ -122,7 +122,7 @@ static int32_t e_subscribe(void *u, const uint8_t *filter, uint32_t len) {
     return esp_mqtt_client_subscribe_single(e->client, topic, 1) >= 0 ? TPP_LINK_OK : TPP_LINK_E_WOULD_BLOCK;
 }
 
-/** Port publish: queues one QoS 1 message in esp-mqtt's outbox, which keeps it until its PUBACK; the message id goes to *id. */
+/** Port publish: queues one QoS 1 message in esp-mqtt's outbox, which keeps it until its PUBACK; the message id goes to *id. @param u the client @param topic the topic name @param tn the bytes at topic @param payload the payload @param pn the bytes at payload @param id receives the message id @return TPP_LINK_OK, BAD_STATE, TOO_LARGE or WOULD_BLOCK */
 static int32_t e_publish(void *u, const uint8_t *topic, uint32_t tn, const uint8_t *payload, uint32_t pn, uint32_t *id) {
     struct tpp_emq *e = (struct tpp_emq *)u;
     char t[TPP_EMQ_TOPIC_MAX + 1];
@@ -136,13 +136,13 @@ static int32_t e_publish(void *u, const uint8_t *topic, uint32_t tn, const uint8
     return TPP_LINK_OK;
 }
 
-/** Port acknowledge: nothing to do, because esp-mqtt sends the PUBACK of a received message itself. */
+/** Port acknowledge: nothing to do, because esp-mqtt sends the PUBACK of a received message itself. @param u the client (unused) @param id the packet identifier (unused) @return TPP_LINK_OK */
 static int32_t e_ack(void *u, uint32_t id) {
     (void)u, (void)id;
     return TPP_LINK_OK; /* esp-mqtt acknowledged at once (see 1 above): a build with a manual acknowledgement sends the PUBACK of id here */
 }
 
-/** Port next event: takes the oldest event of the ring; 1 with *event filled, 0 when the ring is empty. */
+/** Port next event: takes the oldest event of the ring; 1 with *event filled, 0 when the ring is empty. @param u the client @param event receives the event @return 1 or 0 */
 static int32_t e_next(void *u, tpp_mqtt_event *event) {
     struct tpp_emq *e = (struct tpp_emq *)u;
     static struct tpp_emq_event out;
@@ -163,7 +163,7 @@ static int32_t e_next(void *u, tpp_mqtt_event *event) {
     return 1;
 }
 
-/** Port wait: sleeps until until_ms, at most 20 ms at a time, because the events arrive from esp-mqtt's own task and are polled. */
+/** Port wait: sleeps until until_ms, at most 20 ms at a time, because the events arrive from esp-mqtt's own task and are polled. @param u the client (unused) @param until_ms the time to wake at, in e_now (UINT64_MAX: for ever) @return TPP_LINK_OK */
 static int32_t e_wait(void *u, uint64_t until_ms) {
     const int64_t left = (int64_t)until_ms - (esp_timer_get_time() / 1000);
     (void)u;
@@ -171,23 +171,23 @@ static int32_t e_wait(void *u, uint64_t until_ms) {
     return TPP_LINK_OK;
 }
 
-/** Port wake: not supported; the 20 ms poll of e_wait stands in for it. */
+/** Port wake: not supported; the 20 ms poll of e_wait stands in for it. @param u the client (unused) @return TPP_LINK_E_UNSUPPORTED */
 static int32_t e_wake(void *u) { (void)u; return TPP_LINK_E_UNSUPPORTED; }
 
-/** Port close: destroys the client and drops the events that were not taken. */
+/** Port close: destroys the client and drops the events that were not taken. @param u the client */
 static void e_close(void *u) {
     struct tpp_emq *e = (struct tpp_emq *)u;
     if (e->client != NULL) esp_mqtt_client_destroy(e->client);
     e->client = NULL, e->count = e->head = 0u;
 }
 
-/** Port disconnect: closes the client; esp-mqtt sends its own DISCONNECT, so reason is not used. */
+/** Port disconnect: closes the client; esp-mqtt sends its own DISCONNECT, so reason is not used. @param u the client @param reason the reason code (unused) */
 static void e_disconnect(void *u, uint32_t reason) {
     (void)reason; /* esp-mqtt sends its own DISCONNECT (0x00) on stop; a reason code cannot be chosen (from memory) */
     e_close(u);
 }
 
-/** Port clock: milliseconds since the chip started. */
+/** Port clock: milliseconds since the chip started. @param u the client (unused) @return the milliseconds */
 static uint64_t e_now(void *u) { (void)u; return (uint64_t)(esp_timer_get_time() / 1000); }
 
 void tpp_emq_ops(struct tpp_emq *e, tpp_mqtt_ops *ops) {
