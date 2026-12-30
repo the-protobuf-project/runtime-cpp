@@ -37,6 +37,8 @@
         return (END);                                                    \
     }
 
+/* The routing functions that ROUTE writes, file-local: not in the docs. */
+/** @cond */
 ROUTE(route_message, tpp_link_message, on_message, TPP_LINK_E_UNKNOWN_ID,
       TPP_LINK_E_UNKNOWN_ID)
 ROUTE(route_request, tpp_link_request, on_request, TPP_LINK_E_UNKNOWN_ID,
@@ -47,6 +49,7 @@ ROUTE(route_request, tpp_link_request, on_request, TPP_LINK_E_UNKNOWN_ID,
 ROUTE(route_item, tpp_link_item, on_item, TPP_LINK_E_NOT_FOUND, TPP_LINK_E_NO_HANDLER)
 ROUTE(route_ritem, tpp_link_item, on_ritem, TPP_LINK_E_NOT_FOUND, TPP_LINK_E_NO_HANDLER)
 #endif
+/** @endcond */
 
 /** The service that holds (callee, call_id), or NULL: the first whose owns says so.
  * @param hub the hub @param call_id the call's id @return the service, or NULL */

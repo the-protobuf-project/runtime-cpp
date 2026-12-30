@@ -15,10 +15,14 @@ int32_t tpp_nimble_notified(int rc) {
 }
 
 /** An HCI error code and its name. */
-static const struct {
+struct tpp_nimble_reason {
     uint16_t code;    /**< the HCI error code */
     const char *name; /**< its short name */
-} kReasons[] = {
+};
+
+/** The HCI error codes (Core Specification Vol 1, Part F, section 1.3) that a disconnect
+ * or a failed connection shows most, with their names. */
+static const struct tpp_nimble_reason kReasons[] = {
     {0x05u, "authentication failure"},
     {0x06u, "pin or key missing"},
     {0x08u, "supervision timeout"},
@@ -33,8 +37,6 @@ static const struct {
     {0x3Bu, "unacceptable parameters"},
     {0x3Du, "mic failure"},
     {0x3Eu, "failed to establish"},
-    /// The HCI error codes (Core Specification Vol 1, Part F, section 1.3) that a
-    /// disconnect or a failed connection shows most, with their names.
 };
 
 const char *tpp_nimble_reason_name(int reason) {
