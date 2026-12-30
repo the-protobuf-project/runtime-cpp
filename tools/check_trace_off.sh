@@ -6,18 +6,93 @@
 # calls and stream off with security on). A control compiles the new tree with the option ON and expects at least one object to differ, so a passing run proves the comparison is live.
 # The one number that the option's commit changes in every file that writes it, the ABI version of codes.h (TPP_LINK_ABI_VERSION), is set in the copy of the old tree to the new
 # value, so that only the option is compared; the script says so. A file that exists only in the new tree (the trace code) must have no instruction and no data.
-# Usage: tools/check_trace_off.sh MEMBER [BASE_COMMIT]      Set CLANG to use another compiler (default clang). Needs git and the history that holds BASE_COMMIT.
+# Without BASE_COMMIT, and with TRACE_SYMBOLS in checks.conf, the lasting mode below runs instead: it holds when code moves between files, which the comparison does not.
+# Usage: tools/check_trace_off.sh MEMBER [BASE_COMMIT]      Set CLANG to use another compiler (default clang), NM another nm. A BASE_COMMIT needs the history that holds it.
 set -euo pipefail
 
 member="${1:?usage: check_trace_off.sh MEMBER [BASE_COMMIT]}"
 root="${BUILD_WORKSPACE_DIRECTORY:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 # shellcheck source=/dev/null
 . "$root/$member/checks.conf"
-base="${2:-${TRACE_BASE:?TRACE_BASE is not set in checks.conf}}"
-option="${TRACE_OPTION:?TRACE_OPTION is not set in checks.conf}"
-clang="${CLANG:-clang}"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+
+# The lasting mode: with the option off, in the two configurations, no object of the core defines or calls a symbol that TRACE_SYMBOLS
+# matches, and each file of TRACE_FILES compiles to no instruction and no data. The control: with the option on, the symbols are there,
+# each such file has code, and every file compiles without a warning in four configurations.
+if [ -z "${2:-}" ] && [ -n "${TRACE_SYMBOLS:-}" ]; then
+  option="${TRACE_OPTION:?TRACE_OPTION is not set in checks.conf}"
+  clang="${CLANG:-clang}"
+  nm="${NM:-$(command -v llvm-nm || command -v nm)}"
+  includes=()
+  for dir in "${CORE_INCLUDES[@]}"; do includes+=(-I "$dir"); done
+  status=0
+  # objs DEFS OUT [extra args]: every .c of CORE_SRC compiled into OUT; returns 1 when a file does not compile.
+  objs() {
+    local defs=$1 out=$2 file failed=0
+    shift 2
+    mkdir -p "$out"
+    while IFS= read -r file; do
+      # shellcheck disable=SC2086
+      (cd "$root" && "$clang" -target armv7m-none-eabi -ffreestanding -std=c11 -Os -g0 -c $defs "$@" "${includes[@]}" "$file" \
+        -o "$out/$(echo "$file" | tr / _).o") || failed=1
+    done < <(cd "$root" && find "$CORE_SRC" -name '*.c' | sort)
+    return "$failed"
+  }
+  # traced OUT: each object of OUT that defines or calls a symbol of TRACE_SYMBOLS, with the symbols.
+  traced() {
+    local o
+    for o in "$1"/*.o; do
+      "$nm" -P "$o" | awk -v re="$TRACE_SYMBOLS" -v f="$(basename "$o")" '$1 ~ re { print f ": " $1 }'
+    done
+  }
+  # code FILE DEFS: the instructions and data of FILE (the lines of its assembly that are no directive, comment or blank).
+  code() {
+    # shellcheck disable=SC2086
+    (cd "$root" && "$clang" -target armv7m-none-eabi -ffreestanding -std=c11 -Os -g0 -S $2 "${includes[@]}" "$1" -o -) |
+      grep -v -e '^[[:space:]]*\.' -e '^[[:space:]]*@' -e '^[[:space:]]*$' || true
+  }
+  for f in $(cd "$root" && find "$CORE_SRC" -name '*trace*.c' | sort); do
+    case " ${TRACE_FILES[*]} " in *" $f "*) ;; *) echo "FAIL: $f is not in TRACE_FILES of $member/checks.conf"; status=1 ;; esac
+  done
+  for cfg in "defaults|" "reduced|-DTPP_LINK_COUNTERS=0 -DTPP_LINK_STREAMING=0 -DTPP_LINK_SECURITY=1"; do
+    label=${cfg%%|*}
+    defs=${cfg#*|}
+    if ! objs "$defs" "$work/off-$label"; then echo "FAIL ($label): a file does not compile with $option off" && status=1; fi
+    hits=$(traced "$work/off-$label")
+    if [ -n "$hits" ]; then
+      echo "FAIL ($label): with $option off, objects define or call trace symbols:" && echo "$hits"
+      status=1
+    fi
+    for f in "${TRACE_FILES[@]}"; do
+      if [ -n "$(code "$f" "$defs")" ]; then echo "FAIL ($label): $f has code or data with $option off" && status=1; fi
+    done
+    echo "($label) $(find "$work/off-$label" -name '*.o' | wc -l | tr -d ' ') objects with $option off: no trace symbol; ${#TRACE_FILES[@]} trace files empty"
+  done
+  for cfg in "defaults|" "reduced|-DTPP_LINK_COUNTERS=0 -DTPP_LINK_STREAMING=0 -DTPP_LINK_SECURITY=1" \
+    "no calls|-DTPP_LINK_CALLS=0 -DTPP_LINK_STREAMING=0" "no stream binding|-DTPP_LINK_STREAM=0"; do
+    if ! objs "-D$option=1 ${cfg#*|}" "$work/w" -Wall -Wextra -Werror; then
+      echo "FAIL (${cfg%%|*}): a file does not compile cleanly with $option on"
+      status=1
+    fi
+  done
+  objs "-D$option=1" "$work/on" || status=1
+  on=$(traced "$work/on" | wc -l | tr -d ' ')
+  empty=0
+  for f in "${TRACE_FILES[@]}"; do [ -n "$(code "$f" "-D$option=1")" ] || empty=$((empty + 1)); done
+  if [ "$on" -eq 0 ] || [ "$empty" -ne 0 ]; then
+    echo "FAIL: the control found $on trace symbols and $empty empty trace files with $option on (the check is not live)"
+    status=1
+  else
+    echo "control: with $option on, $on uses of trace symbols, and every trace file has code"
+  fi
+  if [ "$status" -eq 0 ]; then echo "PASS: with $option off, the core has no trace symbol and the trace files hold nothing"; fi
+  exit "$status"
+fi
+
+base="${2:-${TRACE_BASE:?give BASE_COMMIT, or TRACE_SYMBOLS in checks.conf}}"
+option="${TRACE_OPTION:?TRACE_OPTION is not set in checks.conf}"
+clang="${CLANG:-clang}"
 
 if ! git -C "$root" cat-file -e "$base^{commit}" 2> /dev/null; then
   echo "FAIL: the commit $base is not in this clone (fetch the history, or give the parent commit as the second argument)"

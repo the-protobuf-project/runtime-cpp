@@ -135,9 +135,9 @@ inline Status LinkBase::call_bytes(std::uint32_t id, std::uint32_t channel,
   return Status::from_c(tpp_link_call(c_, &a, &call_id, now));
 }
 
-/** The definition of LinkBase::reply_bytes (documented in base.hpp). */
-inline Status LinkBase::reply_bytes(std::uint32_t call_id, Rpc status,
-                                    std::span<const std::byte> b) {
+/** The definition of LinkEntry::reply_bytes (documented in base_entry.hpp). */
+inline Status LinkEntry::reply_bytes(std::uint32_t call_id, Rpc status,
+                                     std::span<const std::byte> b) {
   const Status s = parked_.answer(c_, call_id, status, b,
                                   now_);  // the core's answer, or Ok when it refused and
                                           // the reply is kept (parked.hpp)
@@ -148,8 +148,8 @@ inline Status LinkBase::reply_bytes(std::uint32_t call_id, Rpc status,
   return s;
 }
 
-/** The definition of LinkBase::reply (documented in base.hpp). */
-inline Status LinkBase::reply(std::uint32_t call_id, Rpc status) {
+/** The definition of LinkEntry::reply (documented in base_entry.hpp). */
+inline Status LinkEntry::reply(std::uint32_t call_id, Rpc status) {
   return reply_bytes(call_id, status, {});
 }
 

@@ -74,9 +74,9 @@ Status caller_item_thunk(LinkBase&, const Closure& c, const In& in) {
   return s;
 }
 
-/** The definition of LinkBase::bind_stream (documented in base.hpp). */
+/** The definition of LinkHandlers::bind_stream (documented in base_handlers.hpp). */
 template <class F>
-Status LinkBase::bind_stream(std::uint32_t id, HandlerFn fn, const F& f) {
+Status LinkHandlers::bind_stream(std::uint32_t id, HandlerFn fn, const F& f) {
   if (streams_.size() == 0) {
     return Status::Unsupported;  // this link has no window: it could not take an item
   }
@@ -89,10 +89,10 @@ Status LinkBase::bind_stream(std::uint32_t id, HandlerFn fn, const F& f) {
   return s;
 }
 
-/** The definition of LinkBase::serve for a method with a request stream (documented where
- * it is declared). */
+/** The definition of LinkHandlers::serve for a method with a request stream (documented
+ * where it is declared). */
 template <class Item, class Rep, class F>
-Status LinkBase::serve(const RequestStreamMethod<Item, Rep>& m, const F& f) {
+Status LinkHandlers::serve(const RequestStreamMethod<Item, Rep>& m, const F& f) {
   static_assert(Decodable<Item> && Encodable<Rep>,
                 "specialise CodecFor<Item> with decode and CodecFor<Rep> with encode");
   static_assert(Storable<F> && std::is_invocable_v<const F&, Incoming<Item>&, Reply<Rep>>,
@@ -101,10 +101,10 @@ Status LinkBase::serve(const RequestStreamMethod<Item, Rep>& m, const F& f) {
   return bind_stream(m.id, &serve_stream_thunk<Item, Reply<Rep>, F, false>, f);
 }
 
-/** The definition of LinkBase::serve for a method with a reply stream (documented where
- * it is declared). */
+/** The definition of LinkHandlers::serve for a method with a reply stream (documented
+ * where it is declared). */
 template <class Req, class Item, class F>
-Status LinkBase::serve(const ReplyStreamMethod<Req, Item>& m, const F& f) {
+Status LinkHandlers::serve(const ReplyStreamMethod<Req, Item>& m, const F& f) {
   static_assert(Decodable<Req> && Encodable<Item>,
                 "specialise CodecFor<Req> with decode and CodecFor<Item> with encode");
   static_assert(
@@ -114,10 +114,10 @@ Status LinkBase::serve(const ReplyStreamMethod<Req, Item>& m, const F& f) {
   return bind_stream(m.id, &serve_stream_thunk<Req, StreamReply<Item>, F, true>, f);
 }
 
-/** The definition of LinkBase::serve for a method with both streams (documented where it
- * is declared). */
+/** The definition of LinkHandlers::serve for a method with both streams (documented where
+ * it is declared). */
 template <class ReqItem, class RepItem, class F>
-Status LinkBase::serve(const BothStreamsMethod<ReqItem, RepItem>& m, const F& f) {
+Status LinkHandlers::serve(const BothStreamsMethod<ReqItem, RepItem>& m, const F& f) {
   static_assert(
       Decodable<ReqItem> && Encodable<RepItem>,
       "specialise CodecFor<ReqItem> with decode and CodecFor<RepItem> with encode");

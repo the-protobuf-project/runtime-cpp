@@ -84,8 +84,8 @@ template <class F> void event_thunk(const Closure& c, const Event& e) {
   c.as<F>()(e);
 }
 
-/** The definition of LinkBase::on_event (documented where it is declared). */
-template <class F> Status LinkBase::on_event(const F& f) {
+/** The definition of LinkHandlers::on_event (documented where it is declared). */
+template <class F> Status LinkHandlers::on_event(const F& f) {
   static_assert(Storable<F> && std::is_invocable_v<const F&, const Event&>,
                 "an event handler is f(const Event&), small and trivially copyable");
   ev_data_.store(f);
@@ -110,8 +110,8 @@ template <class F> Status LinkBase::ping(const F& f, std::uint64_t now) {
   return s;
 }
 
-/** The definition of LinkBase::on (documented where it is declared). */
-template <class T, class F> Status LinkBase::on(const Topic<T>& t, const F& f) {
+/** The definition of LinkHandlers::on (documented where it is declared). */
+template <class T, class F> Status LinkHandlers::on(const Topic<T>& t, const F& f) {
   static_assert(Decodable<T>, "specialise CodecFor<T> with decode");
   static_assert(Storable<F> && std::is_invocable_v<const F&, const T&>,
                 "a topic handler is f(const T&), small and trivially copyable");
@@ -124,9 +124,9 @@ template <class T, class F> Status LinkBase::on(const Topic<T>& t, const F& f) {
   return s;
 }
 
-/** The definition of LinkBase::serve (documented where it is declared). */
+/** The definition of LinkHandlers::serve (documented where it is declared). */
 template <class Req, class Rep, class F>
-Status LinkBase::serve(const Method<Req, Rep>& m, const F& f) {
+Status LinkHandlers::serve(const Method<Req, Rep>& m, const F& f) {
   static_assert(Decodable<Req> && Encodable<Rep>,
                 "specialise CodecFor<Req> with decode and CodecFor<Rep> with encode");
   static_assert(
@@ -141,8 +141,8 @@ Status LinkBase::serve(const Method<Req, Rep>& m, const F& f) {
   return s;
 }
 
-/** The definition of LinkBase::encode (documented where it is declared). */
-template <class T> Result<std::span<const std::byte>> LinkBase::encode(const T& v) {
+/** The definition of LinkEntry::encode (documented where it is declared). */
+template <class T> Result<std::span<const std::byte>> LinkEntry::encode(const T& v) {
   static_assert(Encodable<T>, "specialise CodecFor<T> with encode");
   Result<std::size_t> n =
       CodecFor<T>::encode(v, std::span<std::byte>(b_.scratch, b_.scratch_n));

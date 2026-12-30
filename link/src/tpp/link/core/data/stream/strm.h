@@ -8,8 +8,9 @@
  * \#if and no code or byte of streaming is built. Implemented in strm_tab.c (the entries
  * and their credit), strm_send.c (the sends and consume), strm_rx.c (admission and
  * delivery), strm_done.c (the end of a stream message, cancel, deadline, REPLY) and
- * strm_flush.c (the messages built from a call entry). The window of this side is
- * kept.stream_window, the peer's is in session.peer_capabilities bits 7-4.
+ * strm_flush.c (the messages built from a call entry); the send calls are declared in
+ * strm_send.h. The window of this side is kept.stream_window, the peer's is in
+ * session.peer_capabilities bits 7-4.
  * @ingroup link_stream */
 #ifndef TPP_LINK_CORE_STRM_H_
 #define TPP_LINK_CORE_STRM_H_
@@ -19,6 +20,7 @@
 #include "tpp/link.h"
 #include "tpp/link/core/data/channel/chan_rx.h"
 #include "tpp/link/core/data/channel/chan_tx.h"
+#include "tpp/link/core/data/stream/strm_send.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -114,27 +116,6 @@ int tpp_link_strm_o_stop(tpp_link *l, uint32_t index);
  * of its channel became free, else 0 */
 int tpp_link_strm_i_stop(tpp_link *l, uint32_t index);
 
-/** An ITEM of the request stream of an issued call, the first of the send calls of the
- * application (spec.md sections 6.7 and 7.7): their local results are in the order
- * of 6.7. @param l the link @param call_id the id of the call @param payload the item
- * @param len the bytes of payload @return TPP_LINK_OK, or an error code in the order of
- * spec.md section 6.7 */
-int32_t tpp_link_strm_item(tpp_link *l, uint32_t call_id, const uint8_t *payload,
-                           uint32_t len);
-/** An END of the request stream of an issued call. @param l the link @param call_id the
- * id of the call @return TPP_LINK_OK, or an error code in the order of spec.md
- * section 6.7 */
-int32_t tpp_link_strm_end(tpp_link *l, uint32_t call_id);
-/** An RITEM of the reply stream of a served call. @param l the link @param call_id the id
- * of the call @param payload the item @param len the bytes of payload @return
- * TPP_LINK_OK, or an error code in the order of spec.md section 6.7 */
-int32_t tpp_link_strm_ritem(tpp_link *l, uint32_t call_id, const uint8_t *payload,
-                            uint32_t len);
-/** consume(call, n) of the caller (side 0) or the callee (side 1): spec.md section 7.7,
- * rule 2. @param l the link @param side 0 for the caller, 1 for the callee @param call_id
- * the id of the call @param n the items consumed @return TPP_LINK_OK, or an error code */
-int32_t tpp_link_strm_consume(tpp_link *l, uint32_t side, uint32_t call_id, uint32_t n);
-
 #else
 
 /** Streaming is built out: no link streams. @param l the link @return 0 */
@@ -215,44 +196,6 @@ static inline int tpp_link_strm_i_stop(tpp_link *l, uint32_t index) {
     (void)l;
     (void)index;
     return 0;
-}
-/** Built out: UNSUPPORTED. @param l the link @param call_id the id of the call
- * @param payload the item @param len the bytes of payload @return UNSUPPORTED */
-static inline int32_t tpp_link_strm_item(tpp_link *l, uint32_t call_id,
-                                         const uint8_t *payload, uint32_t len) {
-    (void)l;
-    (void)call_id;
-    (void)payload;
-    (void)len;
-    return TPP_LINK_E_UNSUPPORTED;
-}
-/** Built out: UNSUPPORTED. @param l the link @param call_id the id of the call @return
- * UNSUPPORTED */
-static inline int32_t tpp_link_strm_end(tpp_link *l, uint32_t call_id) {
-    (void)l;
-    (void)call_id;
-    return TPP_LINK_E_UNSUPPORTED;
-}
-/** Built out: UNSUPPORTED. @param l the link @param call_id the id of the call
- * @param payload the item @param len the bytes of payload @return UNSUPPORTED */
-static inline int32_t tpp_link_strm_ritem(tpp_link *l, uint32_t call_id,
-                                          const uint8_t *payload, uint32_t len) {
-    (void)l;
-    (void)call_id;
-    (void)payload;
-    (void)len;
-    return TPP_LINK_E_UNSUPPORTED;
-}
-/** Built out: UNSUPPORTED. @param l the link @param side 0 for the caller, 1 for the
- * callee @param call_id the id of the call @param n the items consumed @return
- * UNSUPPORTED */
-static inline int32_t tpp_link_strm_consume(tpp_link *l, uint32_t side, uint32_t call_id,
-                                            uint32_t n) {
-    (void)l;
-    (void)side;
-    (void)call_id;
-    (void)n;
-    return TPP_LINK_E_UNSUPPORTED;
 }
 
 #endif
