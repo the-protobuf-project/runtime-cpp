@@ -18,16 +18,17 @@
 #include "tpp/link_hub.h"
 #include "tpp/updates/run.h"
 
+/** The largest unit of the UDP link, in bytes. */
 #define UNIT 244u
 
-static _Alignas(8) uint8_t g_link_mem[16384], g_host_mem[16384], g_thermo_mem[2048];
-static thermo_host *g_thermo;
-static tpp_link_hub g_hub;
-static tpp_link_conn g_conn;
-static FILE *g_image;
-static uint32_t g_state_seen, g_offset_seen;
+/** @{ */ static _Alignas(8) uint8_t g_link_mem[16384], g_host_mem[16384], g_thermo_mem[2048]; /**< the memory of the link, the updates host and the Thermometer */ /** @} */
+static thermo_host *g_thermo; /**< the host side of the Thermometer */
+static tpp_link_hub g_hub;    /**< the hub of the services */
+static tpp_link_conn g_conn;  /**< the UDP link */
+static FILE *g_image;         /**< the image file */
+/** @{ */ static uint32_t g_state_seen, g_offset_seen; /**< the state and the tenth of the image of the last line printed */ /** @} */
 
-/** One step of the host's link and hub at the OS clock, then a wait of at most 5 ms; *now_ms is the time after it. */
+/** One step of the host's link and hub at the OS clock, then a wait of at most 5 ms; *now_ms is the time after it. @param user not used @param now_ms the time after the step @return OK */
 static int32_t io_step(void *user, uint64_t *now_ms) {
     uint64_t next = 0u, now = tpp_os_now_ms();
     (void)user;
@@ -38,13 +39,13 @@ static int32_t io_step(void *user, uint64_t *now_ms) {
     return TPP_UPDATES_OK;
 }
 
-/** Reads len bytes of the image file at offset; 0, or -1 when the file is shorter. */
+/** Reads len bytes of the image file at offset; @param user not used @param offset where to read @param buf where the bytes go @param len how many @return 0, or -1 when the file is shorter */
 static int32_t read_image(void *user, uint32_t offset, uint8_t *buf, uint32_t len) {
     (void)user;
     return fseek(g_image, (long)offset, SEEK_SET) == 0 && fread(buf, 1, len, g_image) == len ? 0 : -1;
 }
 
-/* One line for each change of the state and of the outcome, and for each tenth of the image. */
+/** The sink of the run: one line for each change of the state and of the outcome, and for each tenth of the image. @param user not used @param r the record of the attempt */
 static void sink(void *user, const tpp_updates_attempt *r) {
     (void)user;
     if (r->outcome == TPP_UPDATES_OUTCOME_NONE && r->state == g_state_seen && r->offset / (r->size / 10u + 1u) == g_offset_seen) return;
@@ -53,13 +54,13 @@ static void sink(void *user, const tpp_updates_attempt *r) {
            " errors %" PRIu32 " outcome %" PRIu32 "\n", r->attempt_id, r->state, r->reason, r->offset, r->size, r->segments, r->bytes_sent, r->resends, r->calls, r->error_count, r->outcome);
 }
 
-/* An item of the replay taken by the host. */
+/** An item of the replay taken by the host: one line. @param user not used @param item the number of the item, from 1 */
 static void on_item(void *user, uint32_t item) {
     (void)user;
     printf("host: thermometer: replay item %" PRIu32 " taken\n", item);
 }
 
-/** Parses w as a decimal number no greater than max into *out; 1 when it is one, else 0. */
+/** Parses w as a decimal number no greater than max into *out. @param w the word @param out the number @param max the largest allowed @return 1 when it is one, else 0 */
 static int number(const char *w, uint32_t *out, uint32_t max) {
     char *end = NULL;
     const unsigned long v = strtoul(w, &end, 10);
@@ -67,7 +68,7 @@ static int number(const char *w, uint32_t *out, uint32_t max) {
     return *out = (uint32_t)v, 1;
 }
 
-/** Loads a signed offer from path: a 4-byte key id (little-endian), the 108-byte body and the 64-byte signature; 1 when all of it was read. */
+/** Loads a signed offer from path: a 4-byte key id (little-endian), the 108-byte body and the 64-byte signature; @param path the file @param key the key id @param body the body @param sig the signature @return 1 when all of it was read, else 0 */
 static int load(const char *path, uint32_t *key, uint8_t body[108], uint8_t sig[64]) {
     uint8_t k[4] = {0};
     FILE *f = fopen(path, "rb");
@@ -77,7 +78,7 @@ static int load(const char *path, uint32_t *key, uint8_t body[108], uint8_t sig[
     return ok;
 }
 
-/* Steps the link until done() holds or ms have passed. */
+/** Steps the link until done() holds or ms have passed. @param done the condition @param ms the most time @return what done() gives at the end */
 static int until(int (*done)(void), uint32_t ms) {
     uint64_t now = tpp_os_now_ms();
     const uint64_t end = now + ms;
@@ -85,19 +86,20 @@ static int until(int (*done)(void), uint32_t ms) {
     return done();
 }
 
-/** True when the host's link has an open session. */
+/** True when the host's link has an open session. @return 1 when it is open, else 0 */
 static int is_open(void) { return tpp_link_get_state(tpp_link_conn_link(&g_conn)) == TPP_LINK_STATE_OPEN; }
-/** True when the device answered the host's ConfigureReporting. */
+/** True when the device answered the host's ConfigureReporting. @return 1 when it answered, else 0 */
 static int configured(void) { return thermo_host_seen_get(g_thermo).configure_status != -1; }
-/** True when the device answered the host's ReplayReadings. */
+/** True when the device answered the host's ReplayReadings. @return 1 when it answered, else 0 */
 static int replayed(void) { return thermo_host_seen_get(g_thermo).replay_status != -1; }
 
-/** The exit status of the program for an update outcome: 0 for done, 20 and up for each failure, 1 for anything else. */
+/** The exit status of the program for an update outcome: 0 for done, 20 and up for each failure, 1 for anything else. @param outcome a tpp_updates_outcome @return the exit status */
 static int exit_of(uint32_t outcome) {
     static const int kExit[] = {1, 0, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29};
     return outcome < sizeof kExit / sizeof kExit[0] ? kExit[outcome] : 1;
 }
 
+/** The host program: reads the command line, the image and the signed offer, opens the link and runs the update, with the Thermometer's calls when asked. @param argc the count of the words @param argv the words @return the exit status of the outcome (exit_of), 2 for a bad command line, 4 for a port that is taken, 30 for another table, 31 for a failed replay, else 1 */
 int main(int argc, char **argv) {
     uint32_t port = 0u, device = 0u, attempt = 7u, chunk = 0u, timeout_s = 600u, key = 0u, in_trial = TPP_UPDATES_IN_TRIAL_CONFIRM, apply = 1u, configure = 0u, replay = 0u;
     const char *image = NULL, *manifest = NULL;
