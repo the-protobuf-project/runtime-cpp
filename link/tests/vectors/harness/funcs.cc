@@ -161,6 +161,7 @@ bool RunDecode(const FrameApi& api, const Step& s, std::string* error) {
 
 }  // namespace
 
+/// Runs the single step of a function case against api; true when it passed, else *error says what differed.
 bool RunFunction(const FrameApi& api, const Step& step, std::string* error) {
   error->clear();
   switch (step.op) {

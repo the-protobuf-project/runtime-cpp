@@ -33,6 +33,7 @@ struct Facts {
   std::uint64_t ack_timeout;
 };
 
+/// A test over the facts of a transport (the parameter).
 class Caps : public ::testing::TestWithParam<Facts> {};
 
 TEST_P(Caps, BitTrailerAndAckTimeoutFollowTheFacts) {

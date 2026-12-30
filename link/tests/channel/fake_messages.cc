@@ -16,22 +16,26 @@ extern "C" {
 
 namespace tpp_test {
 
+/// The one fake application, made on first use.
 FakeApp& App() {
   static FakeApp app;
   return app;
 }
 
+/// Forgets everything the fake application saw and was told.
 void ResetApp() { App() = FakeApp(); }
 
 }  // namespace tpp_test
 
 extern "C" {
 
+/// The RPC status of an ACK status: 0 for 0, RESOURCE_EXHAUSTED for BUSY, INTERNAL otherwise.
 int32_t tpp_link_msg_status(uint32_t ack_status, uint32_t* rpc) {
   *rpc = ack_status == 0 ? 0 : (ack_status == TPP_LINK_AS_BUSY ? TPP_LINK_STATUS_RESOURCE_EXHAUSTED : TPP_LINK_STATUS_INTERNAL);
   return TPP_LINK_OK;
 }
 
+/// The admission of messages.h, played by the test: the status the test set, or UNKNOWN_ID for a publish or request of an id that is not in the table.
 // NOLINTNEXTLINE(misc-const-correctness): the signature of messages.h
 int32_t tpp_link_msg_admit(tpp_link* l, const tpp_link_pkt*, tpp_link_msg_head* h, std::uint32_t* status) {
   *status = tpp_test::App().admit_status;
@@ -41,6 +45,7 @@ int32_t tpp_link_msg_admit(tpp_link* l, const tpp_link_pkt*, tpp_link_msg_head* 
   return TPP_LINK_OK;
 }
 
+/// Keeps the message in delivered and answers with the status the test set, or with the application's own answer to a publish.
 int32_t tpp_link_msg_deliver(tpp_link* l, const tpp_link_rx_msg* m, std::uint32_t* status) {
   tpp_test::Delivered d;
   d.channel = m->channel;
@@ -64,6 +69,7 @@ int32_t tpp_link_msg_deliver(tpp_link* l, const tpp_link_rx_msg* m, std::uint32_
   return TPP_LINK_OK;
 }
 
+/// Checks a publish as the real messages layer does (open, known id, size, codec) and queues it on its channel.
 int32_t tpp_link_msg_publish(tpp_link* l, const tpp_link_publish_args* a) {
   tpp_link_tx_req r = {};
   std::uint32_t slot = 0;
@@ -90,6 +96,7 @@ int32_t tpp_link_msg_publish(tpp_link* l, const tpp_link_publish_args* a) {
   return tpp_link_chtx_queue(l, &r, &slot);
 }
 
+/// Keeps the end of a send in ended and gives its result to the application.
 int32_t tpp_link_msg_tx_done(tpp_link* l, const tpp_link_tx_done* d) {
   std::uint32_t rpc = 0;
   tpp_test::App().ended.push_back({d->channel, d->id, d->status});
@@ -97,6 +104,7 @@ int32_t tpp_link_msg_tx_done(tpp_link* l, const tpp_link_tx_done* d) {
   return tpp_link_ev_result(l, d->on_result, d->user, 0, rpc, nullptr, 0);
 }
 
+/// Gives UNAVAILABLE to the application for every failed send slot, and frees it.
 int32_t tpp_link_msg_fail_all(tpp_link* l) {
   for (std::uint32_t i = 1; i <= l->kept.tx_slots; ++i) {
     tpp_link_tx_slot* s = tpp_link_txs(l, i);

@@ -22,10 +22,12 @@ std::uint32_t Num(const std::string& s) {
 }
 }  // namespace
 
+/// Keeps what, with the time, as the failure of the run when nothing failed before.
 void StreamApp::Fail(const std::string& what) {
   if (fail.empty()) fail = what + " (at " + std::to_string(w_->now() - kStart) + " ms)";
 }
 
+/// Starts a round: one new call of each of the three shapes, its item count around the mean, the caller side changing each round.
 void StreamApp::NextRound() {
   for (std::uint32_t k = 0; k < 3; ++k) {
     Call c;
@@ -36,6 +38,7 @@ void StreamApp::NextRound() {
   ++round_;
 }
 
+/// True when every call of the round has ended.
 bool StreamApp::Idle() const {
   for (const Call* c : cur_) {
     if (c != nullptr && !c->done) return false;
@@ -43,11 +46,13 @@ bool StreamApp::Idle() const {
   return true;
 }
 
+/// The call that side serves under call id, null when there is none.
 StreamApp::Call* StreamApp::Served(int side, std::uint32_t id) {
   const auto it = served_[side].find(id);
   return it == served_[side].end() ? nullptr : it->second;
 }
 
+/// Sends command name with the time and rest to side. @param gone set when the link answers NOT_FOUND (the call is gone) @return true when the link took it; would-block and not-open are quiet, other refusals fail the run
 bool StreamApp::Send(int side, const std::string& name, const std::string& rest, bool* gone) {
   Reply r;
   if (!w_->Do(side, name + " " + std::to_string(w_->now()) + " " + rest, &r)) return false;  // the world records the dead peer
@@ -57,6 +62,7 @@ bool StreamApp::Send(int side, const std::string& name, const std::string& rest,
   return false;
 }
 
+/// Hands a line of a peer to the handler of its kind; any other kind fails the run.
 void StreamApp::OnEvent(const Seen& e) {
   const std::string& what = e.w[0];
   if (what == "request") Request(e.side, e.w);
@@ -67,6 +73,7 @@ void StreamApp::OnEvent(const Seen& e) {
   else Fail("a line outside the run: " + what);
 }
 
+/// Takes a request at side as the call of its shape that is open, and checks its payload.
 void StreamApp::Request(int side, const std::vector<std::string>& w) {
   const std::uint32_t shape = Num(w[3]) - kFirstId;
   Call* c = shape < 3U ? cur_[shape] : nullptr;
@@ -76,6 +83,7 @@ void StreamApp::Request(int side, const std::vector<std::string>& w) {
   if (shape != 1U && w[5] != "-") Fail("the request of a request-stream call has a payload");
 }
 
+/// Takes a request item at the callee side: in order and of its call; then consumes it.
 void StreamApp::Item(int side, const std::vector<std::string>& w) {
   Call* c = Served(side, Num(w[1]));
   std::vector<std::uint8_t> b;
@@ -87,6 +95,7 @@ void StreamApp::Item(int side, const std::vector<std::string>& w) {
   if (!Send(side, "consume", "callee " + w[1] + " 1", nullptr)) Fail("consume of an item was refused");
 }
 
+/// Takes a reply item at the caller side: in order and of its call; then consumes it.
 void StreamApp::Ritem(int side, const std::vector<std::string>& w) {
   const std::uint32_t tag = Num(w[1]);
   Call* c = tag >= 1U && tag <= calls_.size() ? &calls_[tag - 1U] : nullptr;
@@ -99,6 +108,7 @@ void StreamApp::Ritem(int side, const std::vector<std::string>& w) {
   if (!Send(side, "consume", "caller " + w[1] + " 1", nullptr)) Fail("consume of an ritem was refused");
 }
 
+/// Ends the call of a result at the caller side and counts its status, checking that an OK one has all its items.
 void StreamApp::Result(int side, const std::vector<std::string>& w) {
   const std::uint32_t tag = Num(w[1]), status = Num(w[2]);
   Call* c = tag >= 1U && tag <= calls_.size() ? &calls_[tag - 1U] : nullptr;
@@ -123,6 +133,7 @@ void StreamApp::Result(int side, const std::vector<std::string>& w) {
   }
 }
 
+/// Follows an event of side: a lost session, the end of a request stream, a failed stream (replied with its status), a cancel or an expiry.
 void StreamApp::Event(int side, const std::vector<std::string>& w) {
   const std::string& name = w[1];
   Call* c = w.size() > 2U ? Served(side, Num(w[2])) : nullptr;
@@ -137,6 +148,7 @@ void StreamApp::Event(int side, const std::vector<std::string>& w) {
   if (name != "OPEN" && name != "LOST" && name != "CAN_SEND" && name != "REQUEST_END" && name != "STREAM_FAILED" && name != "CALL_CANCELLED" && name != "CALL_EXPIRED") Fail("an event outside the run: " + name);
 }
 
+/// Sends what call c can send now: its request items and their end, its reply items and its reply. @return how many commands the link took
 std::uint32_t StreamApp::Drive(Call* c) {
   std::uint32_t n = 0;
   const std::string tag = std::to_string(c->serial);
@@ -154,6 +166,7 @@ std::uint32_t StreamApp::Drive(Call* c) {
   return n;
 }
 
+/// Starts the calls of the round when both sessions are open and drives the others. @return how many commands the link took
 std::uint32_t StreamApp::Offer() {
   std::uint32_t n = 0;
   for (Call* c : cur_) {

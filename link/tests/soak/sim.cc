@@ -53,6 +53,7 @@ struct Rig {
 };
 }  // namespace
 
+/// Runs one seed to the end (every message resolved, or the virtual-time bound) and checks it.
 Report RunSeed(const Options& o) {
   const auto t0 = std::chrono::steady_clock::now();
   Report rep;

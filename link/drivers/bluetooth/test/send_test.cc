@@ -13,6 +13,7 @@ using bttest::Rig;
 using bttest::Unit;
 using btfake::Bytes;
 
+/// The tests of sending, with a helper that brings a rig up.
 class Send : public bttest::BtTest {
  protected:
   // A rig that is up with a unit of 244 (kind: connect, or use).

@@ -33,6 +33,7 @@ void ResultThunk(void* user, const tpp_link_result* r) {
 
 }  // namespace
 
+/// Runs a step that does something.
 void Runner::Do(const Step& s) {
   switch (s.op) {
     case Op::kPublish: DoPublish(s); return;
@@ -43,6 +44,7 @@ void Runner::Do(const Step& s) {
   }
 }
 
+/// Sets the clock to ms for the step named verb; false (and a failure) when it would go back.
 bool Runner::SetClock(const char* verb, std::uint64_t ms) {
   if (ms < now_) {
     Fail("the clock goes back: " + std::string(verb) + " " + std::to_string(ms) + " after " + std::to_string(now_));
@@ -52,12 +54,14 @@ bool Runner::SetClock(const char* verb, std::uint64_t ms) {
   return true;
 }
 
+/// The clock step: sets the time of the case without entering the core.
 void Runner::DoClock(const Step& s) {
   std::uint64_t ms = 0;
   (void)ParseDec(s.pos, &ms);
   (void)SetClock("clock", ms);  // nothing enters the core: no timer runs and nothing can be reported
 }
 
+/// Every other step that does something: now, up, down, set_mtu, nonce, rx, cancel, reply, ping, close, handlers.
 void Runner::DoSimple(const Step& s) {
   Bytes data;
   (void)ParseBytes(s.pos, &data);
@@ -107,6 +111,7 @@ void Runner::DoSimple(const Step& s) {
   }
 }
 
+/// The publish step: publishes with the keys written and checks the result.
 void Runner::DoPublish(const Step& s) {
   const Bytes p = s.Data("payload");
   tpp_link_publish_args a = {};
@@ -122,6 +127,7 @@ void Runner::DoPublish(const Step& s) {
   Expect(tpp_link_publish(link_, &a, now_), Want(s), "tpp_link_publish");
 }
 
+/// The call step: starts a call with the keys written and checks the result and the call id.
 void Runner::DoCall(const Step& s) {
   const Bytes p = s.Data("payload");
   tpp_link_call_args a = {};
@@ -141,6 +147,7 @@ void Runner::DoCall(const Step& s) {
   }
 }
 
+/// The tx step: one poll_send into a buffer of exactly the wire unit size, with a guard behind it.
 void Runner::DoTx(const Step& s) {
   Bytes want;
   (void)ParseBytes(s.pos, &want);

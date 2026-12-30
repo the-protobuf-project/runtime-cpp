@@ -24,6 +24,7 @@ constexpr std::uint32_t kPeer = 0xA1B2C3D4U;
 /// The frame of the peer's HELLO, echoing nonce echo.
 Bytes PeerHello(std::uint32_t echo = 0) { return Frame(WithCrc(Hello(kPeer, echo), 0, 0)); }
 
+/// A rig on a stream transport (unit 24), up, with its first HELLO taken.
 struct Stream : Rig {
   Stream() : Rig(tpp_test::kStream, 24) {
     Up(kMine);

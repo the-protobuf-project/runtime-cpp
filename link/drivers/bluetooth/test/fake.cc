@@ -1,17 +1,19 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/fake.cc The fake stack: its task, the central's side and the port functions of port.h. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/fake.cc The fake stack: its task and the central's side. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/fake.h"
 
 #include <memory>
 
 namespace btfake {
 
+/// The one fake stack of the program.
 Stack& Stack::Get() {
   static Stack stack;
   return stack;
 }
 
+/// Ends the task and forgets everything: every switch, counter and log back to its start.
 void Stack::Reset() {
   {
     const std::lock_guard<std::mutex> lock(m_);
@@ -42,6 +44,7 @@ void Stack::Reset() {
   registered = running = false;
 }
 
+/// The task: runs each queued job when it is due, until Reset stops it.
 void Stack::Loop() {
   std::unique_lock<std::mutex> lock(m_);
   while (!stop_) {
@@ -59,6 +62,7 @@ void Stack::Loop() {
   }
 }
 
+/// Queues job for the task, delay_ms from now, and starts the task if it is not running.
 void Stack::Run(std::function<void()> job, int delay_ms) {
   {
     const std::lock_guard<std::mutex> lock(m_);
@@ -68,26 +72,7 @@ void Stack::Run(std::function<void()> job, int delay_ms) {
   cv_.notify_all();
 }
 
-void Stack::PostLocked(int kind, int generation, int value, const Bytes& bytes) {
-  if (sink_ == nullptr) return;
-  const std::int32_t rc = post_rc = tpp_bt_post(sink_, static_cast<std::uint8_t>(kind), static_cast<std::uint8_t>(generation), value, bytes.data(), static_cast<std::uint16_t>(bytes.size()));
-  if (rc == TPP_LINK_E_WOULD_BLOCK) refused_posts++;
-}
-
-void Stack::DropLocked(int reason) {
-  if (!connected_) return;
-  connected_ = subscribed_ = open_ = held_sub_ = false;
-  connected = subscribed = false;
-  PostLocked(TPP_BT_DISCONNECTED, generation_, reason, {});
-}
-
-void Stack::Finish(std::int32_t value, const Bytes& unit, int generation) {
-  if (!open_ || !connected_ || generation != generation_) return;  // the connection ended first: nothing is reported
-  open_ = false;
-  if (value == 0) heard_.push_back(unit);
-  PostLocked(TPP_BT_NOTIFIED, generation, value, {});
-}
-
+/// A central connects, from the task: the next generation, CONNECTED posted.
 void Stack::Connect() {
   Run([this] {
     const std::lock_guard<std::mutex> lock(m_);
@@ -102,6 +87,7 @@ void Stack::Connect() {
   });
 }
 
+/// The ATT MTU becomes mtu, from the task, and MTU is posted.
 void Stack::Mtu(int mtu) {
   Run([this, mtu] {
     const std::lock_guard<std::mutex> lock(m_);
@@ -110,6 +96,7 @@ void Stack::Mtu(int mtu) {
   });
 }
 
+/// The central writes the CCCD, from the task; when encryption is required it is held until Pair.
 void Stack::Subscribe(bool on) {
   Run([this, on] {
     const std::lock_guard<std::mutex> lock(m_);
@@ -123,6 +110,7 @@ void Stack::Subscribe(bool on) {
   });
 }
 
+/// The link is encrypted, from the task; a held subscription is reported now.
 void Stack::Pair() {
   Run([this] {
     const std::lock_guard<std::mutex> lock(m_);
@@ -134,6 +122,7 @@ void Stack::Pair() {
   });
 }
 
+/// The central writes unit to "to device", from the task.
 void Stack::Write(const Bytes& unit) {
   Run([this, unit] {
     const std::lock_guard<std::mutex> lock(m_);
@@ -141,6 +130,7 @@ void Stack::Write(const Bytes& unit) {
   });
 }
 
+/// The connection ends with reason, from the task.
 void Stack::Drop(int reason) {
   Run([this, reason] {
     const std::lock_guard<std::mutex> lock(m_);
@@ -148,6 +138,7 @@ void Stack::Drop(int reason) {
   });
 }
 
+/// Posts exactly this record, from the task.
 void Stack::Raw(int kind, int generation, int value, const Bytes& bytes) {
   Run([this, kind, generation, value, bytes] {
     const std::lock_guard<std::mutex> lock(m_);
@@ -155,17 +146,20 @@ void Stack::Raw(int kind, int generation, int value, const Bytes& bytes) {
   });
 }
 
+/// Returns when the task has run every job queued before.
 void Stack::Flush() {
   auto reached = std::make_shared<std::atomic<bool>>(false);
   Run([reached] { *reached = true; });
   WaitFor([&] { return reached->load(); });
 }
 
+/// In hold mode: reports the open notification with value now.
 void Stack::Complete(std::int32_t value) {
   const std::lock_guard<std::mutex> lock(m_);
   Finish(value, open_unit_, generation_);
 }
 
+/// Takes the oldest notification that the central has not read into unit; false when there is none.
 bool Stack::Heard(Bytes* unit) {
   const std::lock_guard<std::mutex> lock(m_);
   if (heard_.empty()) return false;
@@ -174,12 +168,14 @@ bool Stack::Heard(Bytes* unit) {
   return true;
 }
 
+/// Waits until done is true or ms have passed; returns done.
 bool Stack::WaitFor(const std::function<bool()>& done, int ms) {
   const auto end = Clock::now() + std::chrono::milliseconds(ms);
   while (!done() && Clock::now() < end) std::this_thread::sleep_for(std::chrono::microseconds(200));
   return done();
 }
 
+/// The reports of the next notifications, in order.
 void Stack::NotifyOutcomes(std::vector<std::int32_t> v) {
   const std::lock_guard<std::mutex> lock(m_);
   outcomes_.assign(v.begin(), v.end());

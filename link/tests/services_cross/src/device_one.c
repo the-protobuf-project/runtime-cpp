@@ -61,6 +61,7 @@ static void summary(void) {
     printf("device: acme.thermo.v1.Device: ReportUptime %" PRIu32 "\n", g_uptime_calls);
 }
 
+/// The device of the case with two services in one package; its exit code is that of device_run.
 int main(int argc, char **argv) {
     static const device_run_case the_case = {
         .name = "two_services_one_package",

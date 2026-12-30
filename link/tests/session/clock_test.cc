@@ -22,6 +22,7 @@ constexpr std::uint64_t kDay = 86400000ULL;
 // 2^32 ms and 50 ms: the 32-bit age of the stored time wraps to 50 ms, which is under the limit of 100 ms.
 constexpr std::uint64_t kWrapped = 4294967296ULL + 50ULL;
 
+/// A test of how long the line was silent (the parameter, in ms).
 class Silence : public ::testing::TestWithParam<std::uint64_t> {};
 
 TEST_P(Silence, TheNextFrameHasItsExtraZero) {

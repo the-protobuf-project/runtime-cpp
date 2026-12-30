@@ -88,6 +88,7 @@ void WindowZero(Script& s) {
 }
 }  // namespace
 
+/// Adds the scenarios of how a call ends: cancels, a deadline and windows of zero.
 void AddEndScenarios(std::vector<Scenario>* out) {
   out->push_back({"cancel-caller", 4, 4, true, &CancelByCaller});
   out->push_back({"cancel-callee", 4, 4, true, &CancelByCallee});

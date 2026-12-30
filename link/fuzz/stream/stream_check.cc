@@ -86,11 +86,13 @@ void CheckMisuse() {
 
 }  // namespace
 
+/// The largest frame for selector: one of a table, or selector + 1.
 u32 FmaxFor(std::uint8_t selector) {
   static const u32 kTable[16] = {1, 2, 5, 20, 24, 248, 249, 254, 255, 256, 508, 509, 1000, 4096, 65535, 65798};
   return selector >= 0x80 ? kTable[selector & 15u] : selector + 1u;
 }
 
+/// Checks one input: the stream decoder over its bytes, with the Fmax and the options of its first two bytes.
 void CheckStream(const std::uint8_t* data, std::size_t size) {
   CheckMisuse();
   const u32 fmax = FmaxFor(size > 0 ? data[0] : 0);

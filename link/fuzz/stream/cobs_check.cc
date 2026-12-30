@@ -109,6 +109,7 @@ void CheckCrc(const Bytes& c) {
 
 }  // namespace
 
+/// Checks the core encoder against the reference on content, with buffers that fit, are exact and are short.
 void CheckContent(const Bytes& content) {
   const u32 len = static_cast<u32>(content.size());
   const std::uint8_t* d = content.empty() ? nullptr : content.data();
@@ -129,6 +130,7 @@ void CheckContent(const Bytes& content) {
   CheckCrc(content);
 }
 
+/// Checks a frame: its decoding, and the encoding of that again.
 void CheckFrame(const Bytes& frame) {
   TPP_FUZZ_CHECK(!frame.empty() && std::find(frame.begin(), frame.end(), 0) == frame.end());
   Bytes content;

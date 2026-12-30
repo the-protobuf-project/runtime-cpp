@@ -10,6 +10,7 @@
 
 namespace linkvec {
 
+/// A line inside a case: ref, link, ignore, run or a step; false after recording an error.
 bool Parser::CaseLine(int line, const std::vector<std::string>& tok, const std::string& text) {
   const bool early = case_.steps.empty();
   if (tok[0] == "ref") {
@@ -47,6 +48,7 @@ bool Parser::CaseLine(int line, const std::vector<std::string>& tok, const std::
   return true;
 }
 
+/// One line of text: strips the comment, splits it into tokens and hands it to the block it belongs to.
 bool Parser::Line(int line, const std::string& raw) {
   std::string text = raw.substr(0, raw.find('#'));
   std::vector<std::string> tok;
@@ -99,6 +101,7 @@ bool Parser::Line(int line, const std::string& raw) {
   return true;
 }
 
+/// Reads the file at path and parses it; a file that cannot be read is an error with line 0.
 bool ParseFile(const std::string& path, File* out, ParseError* error) {
   std::FILE* f = std::fopen(path.c_str(), "rb");
   if (f == nullptr) {

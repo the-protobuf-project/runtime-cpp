@@ -8,6 +8,7 @@
 
 namespace linkvec {
 
+/// The table of the real frame functions: tpp_link_crc32_update, tpp_link_crc32_packet, tpp_link_cobs_encode and tpp_link_cobs_decode.
 const FrameApi& RealFrame() {
   static const FrameApi api = {&tpp_link_crc32_update, &tpp_link_crc32_packet, &tpp_link_cobs_encode, &tpp_link_cobs_decode};
   return api;

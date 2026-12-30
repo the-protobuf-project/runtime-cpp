@@ -87,6 +87,7 @@ std::int32_t Decode(const std::uint8_t* in, std::uint32_t len, std::uint8_t* out
 
 }  // namespace
 
+/// The frame functions as a correct, independent implementation (CRC-32 and canonical COBS).
 const FrameApi& FakeFrame() {
   static const FrameApi api = {&Update, &Packet, &Encode, &Decode};
   return api;

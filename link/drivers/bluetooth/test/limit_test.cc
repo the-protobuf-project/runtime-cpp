@@ -8,6 +8,7 @@ namespace {
 using bttest::Rig;
 using bttest::Unit;
 
+/// The tests of the unit limit of the port.
 class Limit : public bttest::BtTest {};
 
 TEST_F(Limit, TheLimitOfThePortBoundsTheUnitSizeWhateverTheOptionsAskFor) {

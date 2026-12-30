@@ -6,6 +6,7 @@
 
 namespace linkvec {
 
+/// When the case is a required side, makes the security harness and enables security; false (and a failure) when it cannot.
 bool Runner::SetupSecurity() {
   if (!case_.link.secure) {
     return true;  // an off side: a build with security behaves as one without
@@ -24,6 +25,7 @@ bool Runner::SetupSecurity() {
   return true;
 }
 
+/// The steps ephemeral and send_counter, given to the security harness.
 void Runner::DoSecurity(const Step& s) {
   if (sec_ == nullptr) {
     Fail(s.text + ": the link of this case is not a required side (the link line has no security=required)");

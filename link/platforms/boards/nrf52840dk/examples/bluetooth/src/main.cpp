@@ -26,6 +26,7 @@ constinit Storage<kUdpLimits> g_udp;
 
 }  // namespace
 
+/// Opens a Bluetooth link (UDP is not supported on this board) and pumps it while it is open.
 int main() {
   auto udp = udp::Connect(g_udp, "192.0.2.9:4001", kConfig);
   printk("udp::Connect: %d (Unsupported expected)\n", static_cast<int>(udp.status().value()));

@@ -37,6 +37,7 @@ static void summary(void) {
     b_thermo_dev_summary(&g_b);
 }
 
+/// The device of the case with two services in two packages; its exit code is that of device_run.
 int main(int argc, char **argv) {
     static const device_run_case the_case = {
         .name = "two_services_two_packages",

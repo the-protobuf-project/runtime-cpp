@@ -14,6 +14,7 @@ namespace {
 using namespace tpp::link;
 using namespace thermometer;
 
+/// Two links over one wire in memory, the device serving SetInterval.
 class LimitsTest : public testing::Test {
  protected:
   // Both links over one wire; the device serves SetInterval.

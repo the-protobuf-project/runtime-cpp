@@ -21,6 +21,7 @@ namespace {
 
 constexpr std::uint32_t kProducers = 8, kEach = 20000, kMaxBody = 24;
 
+/// The head of a record: who put it, its number, the length of its body and a check of both.
 struct Head {
   std::uint32_t producer, number, body_len, check;
 };
@@ -30,6 +31,7 @@ std::uint32_t Mix(std::uint32_t p, std::uint32_t n) { return p * 0x9E3779B1U ^ n
 /// Byte i of record n of producer p: the reader can check every byte without a copy.
 std::uint8_t Byte(std::uint32_t p, std::uint32_t n, std::uint32_t i) { return static_cast<std::uint8_t>(Mix(p, n) >> (i % 24)) ^ static_cast<std::uint8_t>(i); }
 
+/// What each producer got: the records accepted and refused.
 struct Result {
   std::uint32_t accepted[kProducers] = {};
   std::uint32_t refused[kProducers] = {};

@@ -20,6 +20,7 @@ std::int32_t KeyFor(void* user, std::uint32_t key_id, std::uint8_t key[32]) {
 #endif
 }  // namespace
 
+/// Reads a 64-digit hex key into s. @return false when it is not 64 hex digits
 bool ParseKey(const std::string& key_hex, PeerSecurity* s) {
   std::vector<std::uint8_t> b;
   if (key_hex.size() != 64U || !FromHex(key_hex, &b)) return false;
@@ -27,6 +28,7 @@ bool ParseKey(const std::string& key_hex, PeerSecurity* s) {
   return true;
 }
 
+/// Makes l a required side with the key of s and a scratch buffer kept in scratch; the C result (TPP_LINK_E_UNSUPPORTED without TPP_LINK_SECURITY).
 // NOLINTNEXTLINE(misc-const-correctness): both are written when security is built in
 std::int32_t EnableSecurity(tpp_link* l, const PeerSecurity& s, std::uint32_t max_packet, std::vector<std::uint8_t>* scratch) {
 #if TPP_LINK_SECURITY

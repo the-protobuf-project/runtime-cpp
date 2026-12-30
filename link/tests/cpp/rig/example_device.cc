@@ -13,6 +13,7 @@ constexpr Method<Interval, Interval> kSetInterval{.id = 33, .channel = 2};
 constexpr Limits kLimits{.max_packet = 244, .mtu = 20, .channels = 3, .max_message = 256,
                          .rx_slots = 1, .tx_slots = 1, .max_calls = 2, .handlers = 2};
 
+/// The device of the example: serves SetInterval and publishes a Reading every interval, forever.
 int main() {
     Ble ble;                                           // a Transport: facts, send, receive
     Link<kLimits> link{{.names = {.count = 2, .digest = kNamesDigest},

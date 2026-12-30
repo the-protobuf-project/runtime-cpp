@@ -55,6 +55,7 @@ std::string load() {
     return ss.str();
 }
 
+/// One side of a handshake: its crypto and Noise state, then its transport keys and counters.
 struct Side {
     FixedCrypto crypto;
     tpp_link_noise n{};

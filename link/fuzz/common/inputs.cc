@@ -28,6 +28,7 @@ Bytes StreamHeader(Rng& rng) {
 
 }  // namespace
 
+/// The seed inputs of target, each with its name.
 std::vector<std::pair<std::string, Bytes>> SeedCorpus(Target target) {
   std::vector<std::pair<std::string, Bytes>> out;
   if (target == Target::kReassembly) return ReassemblySeeds();
@@ -51,6 +52,7 @@ std::vector<std::pair<std::string, Bytes>> SeedCorpus(Target target) {
   return out;
 }
 
+/// A random input for target, up to 300 bytes.
 Bytes RandomInput(Rng& rng, Target target) {
   Bytes in = target == Target::kStream ? StreamHeader(rng) : Bytes();
   const std::size_t n = rng.Below(301);
@@ -67,6 +69,7 @@ Bytes RandomInput(Rng& rng, Target target) {
   return in;
 }
 
+/// One input of corpus with one to four random edits.
 Bytes Mutate(Rng& rng, const std::vector<Bytes>& corpus) {
   Bytes in = corpus[rng.Below(static_cast<std::uint32_t>(corpus.size()))];
   for (std::uint32_t edits = 1 + rng.Below(4); edits > 0; --edits) {

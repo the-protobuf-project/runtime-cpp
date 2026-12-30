@@ -5,6 +5,7 @@
 
 namespace tpp_fuzz {
 
+/// The packets of the examples of the specification, as hex.
 const std::vector<Example>& PacketExamples() {
   static const std::vector<Example> kExamples = {
     {"x1_publish", "10 10 07 20 08 CC 21 10 90 1C"},
@@ -29,6 +30,7 @@ const std::vector<Example>& PacketExamples() {
   return kExamples;
 }
 
+/// The wire frames of the examples of the specification, as hex.
 const std::vector<Example>& WireExamples() {
   static const std::vector<Example> kExamples = {
     {"x1_frame", "0F 10 10 07 20 08 CC 21 10 90 1C 21 D1 C6 21 00"},

@@ -24,6 +24,7 @@ static void scalarmult(uint8_t out[32], const uint8_t scalar[32], const uint8_t 
     mbedtls_platform_zeroize(s, sizeof s);
 }
 
+/// The X25519 public key of priv (priv times the base point 9).
 int32_t tpp_test_x25519_public(const uint8_t priv[32], uint8_t pub[32]) {
     uint8_t base[32] = {9};
     scalarmult(pub, priv, base);
@@ -131,6 +132,7 @@ static void p_wipe(void *user, void *p, uint32_t len) {
     mbedtls_platform_zeroize(p, len);
 }
 
+/// The crypto interface of the test provider: the functions of this file over /dev/urandom.
 const tpp_link_crypto *tpp_test_crypto(void) {
     static const tpp_link_crypto c = {
         sizeof(tpp_link_crypto), TPP_LINK_SECURITY_ABI_VERSION, NULL, p_keypair, p_dh, p_hash, p_hmac, p_seal, p_open, p_equal, p_wipe,

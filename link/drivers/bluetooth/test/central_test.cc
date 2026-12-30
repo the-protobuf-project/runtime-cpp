@@ -11,6 +11,7 @@ using bttest::Rig;
 using bttest::Unit;
 using btfake::Bytes;
 
+/// The tests of what a central sees: the service and characteristics of the profile.
 class Central : public bttest::BtTest {};
 
 TEST_F(Central, TheServiceAndItsTwoCharacteristicsAreThoseOfTheSpecification) {  // LinkMappingTest.theProfileHoldsTheUuidsOfLink

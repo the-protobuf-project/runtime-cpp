@@ -94,6 +94,7 @@ static int step(uint64_t now, uint64_t *next) {
     return 1;
 }
 
+/** The entry point of ESP-IDF: opens the link over UDP or Bluetooth and steps it for ever. */
 void app_main(void) {
     if (!example_storage_start()) { /* NVS first, for every configuration: the radio keeps its calibration there */
         return;

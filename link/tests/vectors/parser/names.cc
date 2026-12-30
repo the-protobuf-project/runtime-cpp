@@ -12,6 +12,7 @@
 namespace linkvec {
 namespace {
 
+/// A name of a vector and its value.
 struct NameValue {
   const char* name;
   std::int32_t value;
@@ -99,10 +100,12 @@ const char* NameOf(const NameValue (&table)[N], std::int32_t value) {
 
 }  // namespace
 
+/// Maps a RESULT name to its TPP_LINK_OK or TPP_LINK_E_* value; false if unknown.
 bool LookupResult(const std::string& name, std::int32_t* value) {
   return Find(kResults, name, value, kStepResults);
 }
 
+/// Maps the RESULT name a handler returns to its value, MALFORMED included (INVALID_ARGUMENT); false if unknown.
 bool LookupHandlerResult(const std::string& name, std::int32_t* value) {
   if (name == "MALFORMED") {
     *value = TPP_LINK_E_INVALID_ARGUMENT;  // api.md 6.1: a handler answers MALFORMED by returning INVALID_ARGUMENT
@@ -111,11 +114,13 @@ bool LookupHandlerResult(const std::string& name, std::int32_t* value) {
   return LookupResult(name, value);
 }
 
+/// The RESULT name of a value, or the number in decimal when it has none.
 std::string ResultName(std::int32_t value) {
   const char* n = NameOf(kResults, value);
   return n != nullptr ? n : std::to_string(value);
 }
 
+/// Maps an event name to its TPP_LINK_EV_* code; false if unknown.
 bool LookupEvent(const std::string& name, std::uint32_t* code) {
   std::int32_t v = 0;
   if (!Find(kEvents, name, &v)) {
@@ -125,17 +130,20 @@ bool LookupEvent(const std::string& name, std::uint32_t* code) {
   return true;
 }
 
+/// The event name of a code, or "EV_" and the number when it has none.
 std::string EventName(std::uint32_t code) {
   const char* n = NameOf(kEvents, static_cast<std::int32_t>(code));
   return n != nullptr ? n : "EV_" + std::to_string(code);
 }
 
+/// True when the event may carry "arg=" in a vector.
 bool EventTakesArg(const std::string& event) {
   return event == "OPEN" || event == "ESTABLISHED_NOT_OPEN" || event == "SECURITY_REFUSED" || event == "SESSION_LOST" || event == "CALL_CANCELLED" ||
          event == "CALL_EXPIRED" ||
          event == "REQUEST_END" || event == "STREAM_FAILED";
 }
 
+/// Maps the argument written after "arg=" for an event to the value of tpp_link_event.arg; false if the event takes none or the name is unknown.
 bool LookupEventArg(const std::string& event, const std::string& text, std::int32_t* value) {
   if (event == "ESTABLISHED_NOT_OPEN" || event == "SECURITY_REFUSED") {
     return Find(kAckStatuses, text, value);
@@ -151,6 +159,7 @@ bool LookupEventArg(const std::string& event, const std::string& text, std::int3
   return false;
 }
 
+/// The argument of an event of the given code as vectors.md writes it (a cause or status name, else a number).
 std::string EventArgText(std::uint32_t code, std::int32_t arg) {
   const char* n = nullptr;
   if (code == TPP_LINK_EV_NOT_OPEN || code == TPP_LINK_EV_SECURITY_REFUSED) {
@@ -161,6 +170,7 @@ std::string EventArgText(std::uint32_t code, std::int32_t arg) {
   return n != nullptr ? n : std::to_string(arg);
 }
 
+/// Maps a session state name to TPP_LINK_STATE_*; false if unknown.
 bool LookupState(const std::string& name, std::uint32_t* value) {
   std::int32_t v = 0;
   if (!Find(kStates, name, &v)) {
@@ -170,6 +180,7 @@ bool LookupState(const std::string& name, std::uint32_t* value) {
   return true;
 }
 
+/// The state name of a value, or the number in decimal when it has none.
 std::string StateName(std::uint32_t value) {
   const char* n = NameOf(kStates, static_cast<std::int32_t>(value));
   return n != nullptr ? n : std::to_string(value);

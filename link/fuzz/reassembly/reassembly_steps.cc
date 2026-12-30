@@ -39,6 +39,7 @@ void Script::Raw(Reader& r, bool wrapped) {
   }
 }
 
+/// Plays one step of the input; the time it moved the clock.
 std::uint64_t Script::Step(Reader& r) {
   const unsigned op = r.U8();
   if ((op & 0x80u) != 0 && h_->State() != TPP_LINK_STATE_OPEN) Handshake();

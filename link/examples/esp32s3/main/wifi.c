@@ -53,6 +53,7 @@ static void on_client(void *arg, esp_event_base_t base, int32_t id, void *data) 
     }
 }
 
+/** Opens a Wi-Fi network of its own and waits for the app to join; writes the app's address into address. Returns false when it could not. */
 bool example_wifi_own(const char *ssid, const char *password, char *address, size_t size) {
     wifi_config_t cfg;
     memset(&cfg, 0, sizeof cfg);
@@ -101,6 +102,7 @@ static esp_err_t start_station(const char *ssid, const char *password) {
     return err;
 }
 
+/** Joins the Wi-Fi network ssid; true when it has an IP address within timeout_ms. */
 bool example_wifi_start(const char *ssid, const char *password, uint32_t timeout_ms) {
     if (ssid[0] == '\0') {
         printf("wifi: no SSID; set it under \"Thermometer example\" in menuconfig\n");

@@ -37,6 +37,7 @@ void LinkTask(void*) {
 
 }  // namespace
 
+/// Starts the task of the link and the scheduler; it never returns.
 int main() {
   xTaskCreateStatic(LinkTask, "link-bt", kStackWords, nullptr, 2, g_stack, &g_task);
   vTaskStartScheduler();

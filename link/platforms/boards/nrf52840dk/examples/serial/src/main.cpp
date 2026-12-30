@@ -22,6 +22,7 @@ constinit Storage<kLimits> g_serial;
 
 }  // namespace
 
+/// Opens a serial link on uart1 and pumps it while it is open.
 int main() {
   auto made = serial::Connect(g_serial, "uart1", kConfig);  // "uart1": the node label uart1 of the devicetree, enabled by app.overlay
   if (!made) {

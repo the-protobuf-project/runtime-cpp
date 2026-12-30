@@ -13,10 +13,12 @@ namespace {
 constexpr int kAnswerTimeoutMs = 30000;
 }  // namespace
 
+/// Writes one line of the trace: the time t, the peer, the direction dir (> or <) and text.
 void RemotePeer::Trace(std::uint64_t t, char dir, const std::string& text) const {
   if (trace_ != nullptr) std::fprintf(trace_, "%" PRIu64 " %c %c %s\n", t, name_, dir, text.c_str());
 }
 
+/// Starts the peer cmdline as name and reads its banner. @return false, with the reason in error(), when it does not start or does not greet
 bool RemotePeer::Start(const std::string& cmdline, char name, std::FILE* trace) {
   name_ = name;
   trace_ = trace;
@@ -33,6 +35,7 @@ bool RemotePeer::Start(const std::string& cmdline, char name, std::FILE* trace) 
   return true;
 }
 
+/// Sends line to the peer at time t and reads its answer into r. @return false, with the reason in error(), when the peer refuses, hangs, ends or answers outside the grammar
 bool RemotePeer::Do(std::uint64_t t, const std::string& line, Reply* r) {
   *r = Reply();
   Trace(t, '>', line);
@@ -64,6 +67,7 @@ bool RemotePeer::Do(std::uint64_t t, const std::string& line, Reply* r) {
   }
 }
 
+/// Sends quit at time t, waits for the peer and kills it.
 void RemotePeer::Stop(std::uint64_t t) {
   Reply r;
   if (Do(t, "quit", &r)) (void)proc_.Wait();
