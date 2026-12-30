@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/messages/result_test.cc The result of an acknowledged publish (spec.md sections 6.7, 7.5 and 8.7): the mapping of every final ACK status, BUSY, the order of the
- * completion and CAN_SEND, a publish from inside on_result, and the loss of the session. @ingroup link_tests */
+/** @file link/tests/messages/result_test.cc The result of an acknowledged publish
+ * (spec.md sections 6.7, 7.5 and 8.7): the mapping of every final ACK status, BUSY, the
+ * order of the completion and CAN_SEND, a publish from inside on_result, and the loss of
+ * the session. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 
@@ -22,8 +24,10 @@ std::string Ack(std::uint32_t status, std::uint32_t seq) {
 }
 
 TEST(Result, EveryFinalStatusMapsAsInSection75) {
-  // final ACK status -> call status (spec.md 7.5); BUSY is tested apart: it resends first.
-  const std::uint32_t expect[16] = {0, 0, 3, 12, 12, 9, 12, 3, 13, 13, 13, 13, 13, 13, 13, 13};
+  // final ACK status -> call status (spec.md 7.5); BUSY is tested apart: it resends
+  // first.
+  const std::uint32_t expect[16] = {0,  0,  3,  12, 12, 9,  12, 3,
+                                    13, 13, 13, 13, 13, 13, 13, 13};
   MsgRig r;
   r.Open();
   std::uint32_t seq = 0;
@@ -36,7 +40,8 @@ TEST(Result, EveryFinalStatusMapsAsInSection75) {
     r.log.clear();
     EXPECT_EQ(r.Rx(Ack(s, seq++)), TPP_LINK_OK);
     ASSERT_GE(r.log.size(), 1U) << "status " << s;
-    EXPECT_EQ(r.log[0], "result " + std::to_string(expect[s]) + " call 0") << "final ACK status " << s;
+    EXPECT_EQ(r.log[0], "result " + std::to_string(expect[s]) + " call 0")
+        << "final ACK status " << s;
   }
 }
 
@@ -60,7 +65,8 @@ TEST(Result, TheCompletionIsReportedBeforeCanSend) {
   r.Open();
   ASSERT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_OK);
   EXPECT_EQ(r.Publish(1, 32, Bytes{2}, true), TPP_LINK_E_WOULD_BLOCK);
-  EXPECT_EQ(r.Publish(2, 32, Bytes{2}, true), TPP_LINK_OK) << "another channel has its own position and a free slot";
+  EXPECT_EQ(r.Publish(2, 32, Bytes{2}, true), TPP_LINK_OK)
+      << "another channel has its own position and a free slot";
   (void)r.Tx();
   (void)r.Tx();
   (void)r.Rx(Ack(0, 0));
@@ -75,7 +81,8 @@ TEST(Result, AnOnResultMayPublishAgain) {
   ASSERT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_OK);
   (void)r.Tx();
   (void)r.Rx(Ack(0, 0));
-  EXPECT_EQ(again, TPP_LINK_OK) << "the slot and the position are free when the completion is reported";
+  EXPECT_EQ(again, TPP_LINK_OK)
+      << "the slot and the position are free when the completion is reported";
   EXPECT_EQ(r.Tx(), "1210012109");
 }
 
@@ -83,10 +90,12 @@ TEST(Result, ASessionLossFailsAnAcknowledgedPublishThenRaisesLostAndClearsTheFla
   MsgRig r;
   r.Open();
   ASSERT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_OK);
-  EXPECT_EQ(r.Publish(1, 32, Bytes{2}, true), TPP_LINK_E_WOULD_BLOCK);  // the CAN_SEND flag is set
+  EXPECT_EQ(r.Publish(1, 32, Bytes{2}, true),
+            TPP_LINK_E_WOULD_BLOCK);  // the CAN_SEND flag is set
   (void)r.Tx();
   EXPECT_EQ(tpp_link_transport_down(r.l(), r.now), TPP_LINK_OK);
-  EXPECT_EQ(r.log, (std::vector<std::string>{"result 14 call 0", "event 2 4"})) << "UNAVAILABLE first, then LOST; no CAN_SEND";
+  EXPECT_EQ(r.log, (std::vector<std::string>{"result 14 call 0", "event 2 4"}))
+      << "UNAVAILABLE first, then LOST; no CAN_SEND";
 }
 
 TEST(Result, ALocalCloseFailsItWithNoLostEvent) {

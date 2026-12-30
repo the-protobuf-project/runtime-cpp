@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/starter/cpp/under_test.hpp The device under test of the replay rig (replay_rig.hpp): one interface for the calls a test needs, over the C++ device (device.hpp) or the C one (device.c, through c_rig.h). @ingroup link_examples */
+/** @file link/examples/starter/cpp/under_test.hpp The device under test of the replay rig
+ * (replay_rig.hpp): one interface for the calls a test needs, over the C++ device
+ * (device.hpp) or the C one (device.c, through c_rig.h). @ingroup link_examples */
 #ifndef STARTER_CPP_UNDER_TEST_HPP_
 #define STARTER_CPP_UNDER_TEST_HPP_
 
@@ -13,7 +15,8 @@
 
 namespace starter_test {
 
-/// A starter device behind the calls that a test needs, so that one scenario runs against the C device and the C++ device.
+/// A starter device behind the calls that a test needs, so that one scenario runs against
+/// the C device and the C++ device.
 class DeviceUnderTest {
  public:
   /// Not copyable.
@@ -23,18 +26,22 @@ class DeviceUnderTest {
   /// Not assignable.
   DeviceUnderTest& operator=(const DeviceUnderTest&) = delete;
   virtual ~DeviceUnderTest() = default;  ///< Close() comes first: the scene calls it.
-  /// Builds the device on this end of the wire and starts it at time now; false when anything was refused.
+  /// Builds the device on this end of the wire and starts it at time now; false when
+  /// anything was refused.
   virtual bool Open(const tpp::link::memory::End& end, std::uint64_t now) = 0;
-  virtual void Close() = 0;  ///< Closes the link of the device, while the wire is still there.
+  /// Closes the link of the device, while the wire is still there.
+  virtual void Close() = 0;
   /// One turn of the loop of the device at time now.
   virtual void Turn(std::uint64_t now) = 0;
   /// The readings taken so far.
   virtual std::uint32_t Readings() const = 0;
   /// How many replays the device said it finished with Ok.
   virtual std::uint32_t Finished() const = 0;
-  /// The requests that the link of the device answered with BUSY (the host sends them again).
+  /// The requests that the link of the device answered with BUSY (the host sends them
+  /// again).
   virtual std::uint32_t Busy() const = 0;
-  /// The replies that the link of the device keeps for the core now; -1 for the C device, which keeps them in the slots of its service and has no count to ask.
+  /// The replies that the link of the device keeps for the core now; -1 for the C device,
+  /// which keeps them in the slots of its service and has no count to ask.
   virtual int Parked() const = 0;
 };
 
@@ -48,14 +55,15 @@ template <tpp::link::Limits L> class CppDevice final : public DeviceUnderTest {
       return false;
     }
     conn_ = made.value();
-    device_.emplace(conn_, starter::Device::Hooks{.user = this,
-                                                  .temperature = [](void*) { return 2000; },
-                                                  .note =
-                                                      [](void* self, const starter::Note& n) {
-                                                        if (n.kind == starter::Note::Kind::ReplayFinished) {
-                                                          ++static_cast<CppDevice*>(self)->finished_;
-                                                        }
-                                                      }});
+    device_.emplace(conn_, starter::Device::Hooks{
+                               .user = this,
+                               .temperature = [](void*) { return 2000; },
+                               .note =
+                                   [](void* self, const starter::Note& n) {
+                                     if (n.kind == starter::Note::Kind::ReplayFinished) {
+                                       ++static_cast<CppDevice*>(self)->finished_;
+                                     }
+                                   }});
     return device_->Start(now).ok();
   }
   /// See DeviceUnderTest::Turn.

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/trace/guard_test.cc The hook runs in the in-callback state (docs/tracing-hooks.md rule 2, docs/tracing-tests.md T3): every call into the link from it answers BAD_STATE, the core is not damaged, and the
- * next event still comes. A hook that does nothing is also what the rule of no payload (T5) reads: see payload_test.cc. @ingroup link_tests */
+/** @file link/tests/trace/guard_test.cc The hook runs in the in-callback state
+ * (docs/tracing-hooks.md rule 2, docs/tracing-tests.md T3): every call into the link from
+ * it answers BAD_STATE, the core is not damaged, and the next event still comes. A hook
+ * that does nothing is also what the rule of no payload (T5) reads: see payload_test.cc.
+ * @ingroup link_tests */
 #include <vector>
 
 #include "gtest/gtest.h"
@@ -36,21 +39,27 @@ TEST(TraceGuard, EveryEntryPointFromTheHookAnswersBadStateAndTheNextEventStillCo
   Pair p;
   ASSERT_TRUE(p.Open());
   std::vector<std::vector<std::int32_t>> answers;
-  p.a.log.inside = [&](const tpp_link_trace&) { answers.push_back(CallIntoTheLink(p.a, p.now)); };
+  p.a.log.inside = [&](const tpp_link_trace&) {
+    answers.push_back(CallIntoTheLink(p.a, p.now));
+  };
   std::uint32_t id = 0;
   ASSERT_EQ(p.a.Call(kCh, kMethod, 1000, p.now, &id), TPP_LINK_OK);
   p.Settle();
   ASSERT_EQ(p.b.Reply(id, p.now), TPP_LINK_OK);
   p.Settle();
   ASSERT_EQ(p.a.log.Lines(true),
-            (std::vector<std::string>{"START", "FIRST_OUT", "ACKED", "IN", "DONE"}));  // the same five events as without the calls from the hook
-  ASSERT_EQ(answers.size(), 5U);                                                       // one round of calls inside each hook
+            (std::vector<std::string>{
+                "START", "FIRST_OUT", "ACKED", "IN",
+                "DONE"}));  // the same five events as without the calls from the hook
+  ASSERT_EQ(answers.size(), 5U);  // one round of calls inside each hook
   for (const std::vector<std::int32_t>& round : answers) {
     for (const std::int32_t rc : round) {
       EXPECT_EQ(rc, TPP_LINK_E_BAD_STATE);
     }
   }
-  EXPECT_EQ(p.a.results, (std::vector<std::uint32_t>{0}));  // the call ended OK: nothing from the hook reached the core
+  EXPECT_EQ(p.a.results,
+            (std::vector<std::uint32_t>{
+                0}));  // the call ended OK: nothing from the hook reached the core
   EXPECT_EQ(tpp_link_get_state(p.a.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
   for (std::size_t i = 1; i < p.a.log.ev.size(); ++i) {
     EXPECT_EQ(p.a.log.ev[i].n, p.a.log.ev[i - 1].n + 1);
@@ -75,8 +84,10 @@ TEST(TraceGuard, TheHookOfTheCalleeIsGuardedToo) {
   ASSERT_EQ(p.a.Call(kCh, kMethod, 1000, p.now, &id), TPP_LINK_OK);
   p.Settle();
   EXPECT_TRUE(seen);
-  EXPECT_EQ(p.b.log.Lines(true), (std::vector<std::string>{"IN", "HANDLER_BEGIN", "REPLY_QUEUED", "HANDLER_END", "FIRST_OUT", "ACKED",
-                                                           "DONE"}));  // the reply inside the handler still went
+  EXPECT_EQ(p.b.log.Lines(true),
+            (std::vector<std::string>{
+                "IN", "HANDLER_BEGIN", "REPLY_QUEUED", "HANDLER_END", "FIRST_OUT",
+                "ACKED", "DONE"}));  // the reply inside the handler still went
   EXPECT_EQ(p.a.results, (std::vector<std::uint32_t>{0}));
 }
 

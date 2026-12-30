@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/can_raw.hpp A raw node of the CAN driver tests: the engine of the driver over a port, with no Link above it, for the rules of spec.md 4.8 that need time or a port. Not shipped. @ingroup link_can */
+/** @file link/drivers/can/tests/can_raw.hpp A raw node of the CAN driver tests: the
+ * engine of the driver over a port, with no Link above it, for the rules of spec.md 4.8
+ * that need time or a port. Not shipped. @ingroup link_can */
 #ifndef TPP_LINK_DRIVERS_CAN_CAN_RAW_HPP_
 #define TPP_LINK_DRIVERS_CAN_CAN_RAW_HPP_
 
@@ -12,14 +14,19 @@
 
 namespace can_test {
 
-/// One raw node: the engine of the driver (tpp_can_drv_*) over a port, a unit offered and units taken by hand.
+/// One raw node: the engine of the driver (tpp_can_drv_*) over a port, a unit offered and
+/// units taken by hand.
 class Raw {
  public:
-  /// Joins the port to the driver with the identifiers tx and rx, the frame flags (TPP_CAN_F_*), the unit size, the BS and STmin this node announces and the hand-over H. The buffer has
-  /// 16 bytes of canary after the size that the driver asks for (Canary).
-  Raw(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags = 0, std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0,
+  /// Joins the port to the driver with the identifiers tx and rx, the frame flags
+  /// (TPP_CAN_F_*), the unit size, the BS and STmin this node announces and the hand-over
+  /// H. The buffer has 16 bytes of canary after the size that the driver asks for
+  /// (Canary).
+  Raw(std::uint32_t tx, std::uint32_t rx, std::uint32_t flags = 0,
+      std::uint32_t unit = 244, std::uint32_t bs = 0, std::uint32_t stmin = 0,
       std::uint32_t hand = 1)
-      : buffer_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U) + 16, 0xA5), size_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U)) {
+      : buffer_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U) + 16, 0xA5),
+        size_(TPP_LINK_CAN_BUFFER_H(unit, hand != 0 ? hand : 1U)) {
     opt_.struct_size = sizeof(opt_);
     opt_.abi_version = TPP_LINK_ABI_VERSION;
     opt_.port = &port;
@@ -39,7 +46,8 @@ class Raw {
   Raw(const Raw&) = delete;
   /// Not assignable.
   Raw& operator=(const Raw&) = delete;
-  /// Starts the driver; call it after the port is attached to a bus. The code of tpp_can_drv_init.
+  /// Starts the driver; call it after the port is attached to a bus. The code of
+  /// tpp_can_drv_init.
   std::int32_t Start() {
     return tpp_can_drv_init(&st, &opt_);
   }
@@ -55,7 +63,8 @@ class Raw {
   bool Take(std::vector<std::uint8_t>* u) {
     std::vector<std::uint8_t> b(opt_.unit);
     std::uint32_t n = 0;
-    if (tpp_can_drv_take(&st, b.data(), static_cast<std::uint32_t>(b.size()), &n) != 0 || n == 0) {
+    if (tpp_can_drv_take(&st, b.data(), static_cast<std::uint32_t>(b.size()), &n) != 0 ||
+        n == 0) {
       return false;
     }
     u->assign(b.begin(), b.begin() + n);

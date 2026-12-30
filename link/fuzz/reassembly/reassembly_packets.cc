@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/reassembly/reassembly_packets.cc The packets of the reassembly fuzz target (see reassembly_wire.h): the DATA, ACK and HELLO that the scripted peer sends, and the reader of the packets that the link sends. @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_packets.cc The packets of the reassembly fuzz
+ * target (see reassembly_wire.h): the DATA, ACK and HELLO that the scripted peer sends,
+ * and the reader of the packets that the link sends. @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_wire.h"
 
 namespace tpp_fuzz {
@@ -41,7 +43,8 @@ bool GetVarint(const Bytes& in, std::size_t* pos, u32 max, u32* value) {
 
 /// The DATA packet of s.
 Bytes BuildData(const DataSpec& s) {
-  Bytes b = {U8(0x10u | s.frag | (s.ack << 1) | s.control_extra), U8((s.channel << 4) | (s.kind & 15u)), U8(s.seq)};
+  Bytes b = {U8(0x10u | s.frag | (s.ack << 1) | s.control_extra),
+             U8((s.channel << 4) | (s.kind & 15u)), U8(s.seq)};
   const bool first = s.frag == 0 || s.offset == 0;
   if (s.frag != 0) {
     PutVarint(&b, s.offset, s.varint_mode);
@@ -74,8 +77,10 @@ Bytes BuildData(const DataSpec& s) {
 }
 
 /// An ACK packet: final, or progress with offset.
-Bytes BuildAck(unsigned channel, unsigned status, unsigned seq, bool progress, u32 offset, int varint_mode) {
-  Bytes b = {U8(0x20u | (progress ? 1u : 0u)), U8((channel << 4) | (status & 15u)), U8(seq)};
+Bytes BuildAck(unsigned channel, unsigned status, unsigned seq, bool progress, u32 offset,
+               int varint_mode) {
+  Bytes b = {U8(0x20u | (progress ? 1u : 0u)), U8((channel << 4) | (status & 15u)),
+             U8(seq)};
   if (progress) {
     PutVarint(&b, offset, varint_mode);
   }
@@ -83,12 +88,14 @@ Bytes BuildAck(unsigned channel, unsigned status, unsigned seq, bool progress, u
 }
 
 /// A HELLO packet with these nonces and limits.
-Bytes BuildHello(bool echoed, u32 nonce, u32 echo, u32 max_message, unsigned frag_window, bool reliable) {
+Bytes BuildHello(bool echoed, u32 nonce, u32 echo, u32 max_message, unsigned frag_window,
+                 bool reliable) {
   Bytes b = {echoed ? std::uint8_t{1} : std::uint8_t{0}, 0x11};
   for (const u32 v : {nonce, echo}) {
     b.insert(b.end(), {U8(v), U8(v >> 8), U8(v >> 16), U8(v >> 24)});
   }
-  b.insert(b.end(), {0xF4, 0x00, U8(max_message), U8(max_message >> 8), U8(frag_window), reliable ? std::uint8_t{1} : std::uint8_t{0}, 3, 0});
+  b.insert(b.end(), {0xF4, 0x00, U8(max_message), U8(max_message >> 8), U8(frag_window),
+                     reliable ? std::uint8_t{1} : std::uint8_t{0}, 3, 0});
   return b;
 }
 
@@ -130,7 +137,8 @@ bool ParseOut(const Bytes& p, Out* o) {
     return true;
   }
   u32 total = 0;
-  return GetVarint(p, &pos, 3, &o->offset) && o->offset <= 65534 && (o->offset != 0 || (GetVarint(p, &pos, 3, &total) && total >= 1));
+  return GetVarint(p, &pos, 3, &o->offset) && o->offset <= 65534 &&
+         (o->offset != 0 || (GetVarint(p, &pos, 3, &total) && total >= 1));
 }
 
 }  // namespace tpp_fuzz

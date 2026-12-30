@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/pins/tests/pads_test.cpp pads_test.cpp: pins that commands drove, over a crash on a chip whose pads keep driving: the next program puts them at their safe level before anything else. @ingroup fw_pins */
+/** @file firmware/pins/tests/pads_test.cpp pads_test.cpp: pins that commands drove, over
+ * a crash on a chip whose pads keep driving: the next program puts them at their safe
+ * level before anything else. @ingroup fw_pins */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/firmware/pins/pin_desk.hpp"
@@ -13,15 +15,21 @@ using tpp::fw::Wire;
 namespace sim = tpp::fw::sim;
 
 namespace {
-constexpr Wire kLed[] = {{"led", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};  ///< The wiring of the program.
+/// The wiring of the program.
+constexpr Wire kLed[] = {
+    {"led", 2, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false}};
 
-/// A program that drives 4 high (safe low) and 41 low (safe high) by command, sets 6 up as an output and then as an input, and crashes.
+/// A program that drives 4 high (safe low) and 41 low (safe high) by command, sets 6 up
+/// as an output and then as an input, and crashes.
 void CrashWhileDriving() {
   PinDesk desk;
   desk.set_rules(PinRules({.exist = ~std::uint64_t{0}}, kLed, true));
-  ASSERT_TRUE(desk.setup(4, TPP_HW_PIN_OUTPUT, 0).ok() && desk.write(4, 1, PinDesk::kUntilNextWrite, 0).ok());
-  ASSERT_TRUE(desk.setup(41, TPP_HW_PIN_OUTPUT, 1).ok() && desk.write(41, 0, PinDesk::kUntilNextWrite, 0).ok());
-  ASSERT_TRUE(desk.setup(6, TPP_HW_PIN_OUTPUT, 0).ok() && desk.setup(6, TPP_HW_PIN_INPUT, 0).ok());
+  ASSERT_TRUE(desk.setup(4, TPP_HW_PIN_OUTPUT, 0).ok() &&
+              desk.write(4, 1, PinDesk::kUntilNextWrite, 0).ok());
+  ASSERT_TRUE(desk.setup(41, TPP_HW_PIN_OUTPUT, 1).ok() &&
+              desk.write(41, 0, PinDesk::kUntilNextWrite, 0).ok());
+  ASSERT_TRUE(desk.setup(6, TPP_HW_PIN_OUTPUT, 0).ok() &&
+              desk.setup(6, TPP_HW_PIN_INPUT, 0).ok());
   sim::crash();
   sim::warm_restart();
 }
@@ -60,7 +68,8 @@ TEST(Pads, BootPutsCommandedPinsSafeFirst) {
   sim::warm_restart();
   Runner again;
   ASSERT_TRUE(again.boot(0).ok());
-  EXPECT_EQ(sim::action_count(), 0u);  // they were safe already, and nobody drove them since
+  EXPECT_EQ(sim::action_count(),
+            0u);  // they were safe already, and nobody drove them since
   EXPECT_EQ(sim::level(41), 1);
 }
 
@@ -84,7 +93,8 @@ TEST(Pads, ADamagedNoteOrGarbageMeansNoPin) {
 TEST(Pads, APinThatTheNewProgramWiresIsLeftToItsWiring) {
   NewChip();
   CrashWhileDriving();
-  constexpr Wire button[] = {{"key", 4, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};
+  constexpr Wire button[] = {
+      {"key", 4, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};
   Runner runner;
   ASSERT_TRUE(runner.wire(button).ok() && runner.boot(0).ok());
   EXPECT_FALSE(sim::is_output(4));  // something else may drive it now

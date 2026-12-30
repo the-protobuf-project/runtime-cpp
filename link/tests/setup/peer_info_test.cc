@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/setup/peer_info_test.cc tpp_link_get_peer_info in every state (api.md section 2, the paragraph after the code block): state is the current state; version and the peer
- * sizes come from the compatible HELLO of the current attempt; the agreement fields come from the SETUP exchange; everything but state is cleared at a
- * session loss, a close and every entry into state HELLO. @ingroup link_tests */
+/** @file link/tests/setup/peer_info_test.cc tpp_link_get_peer_info in every state (api.md
+ * section 2, the paragraph after the code block): state is the current state; version and
+ * the peer sizes come from the compatible HELLO of the current attempt; the agreement
+ * fields come from the SETUP exchange; everything but state is cleared at a session loss,
+ * a close and every entry into state HELLO. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -37,7 +39,8 @@ void ExpectCleared(Rig& r, std::uint32_t state) {
 }
 
 // The sizes of a HELLO; nothing agreed by SETUP yet.
-void ExpectHello(Rig& r, std::uint32_t state, std::uint32_t packet, std::uint32_t message, std::uint32_t window) {
+void ExpectHello(Rig& r, std::uint32_t state, std::uint32_t packet, std::uint32_t message,
+                 std::uint32_t window) {
   const tpp_link_peer_info i = Info(r);
   EXPECT_EQ(i.state, state);
   EXPECT_EQ(i.version, 1U);
@@ -64,7 +67,8 @@ TEST(PeerInfo, InHelloTheCompatibleHelloIsRecordedAndALaterOneReplacesIt) {
   ASSERT_EQ(tpp_link_transport_up(r.l(), 0x11223344U, r.now), TPP_LINK_OK);
   Bytes first = r.PeerHello(false);
   for (std::size_t i = 6; i < 10; ++i) {
-    first[i] = 0x00;  // echo 0: the peer has not seen my nonce, so this side stays in HELLO
+    first[i] =
+        0x00;  // echo 0: the peer has not seen my nonce, so this side stays in HELLO
   }
   EXPECT_EQ(r.Rx(first), TPP_LINK_OK);
   ExpectHello(r, kHello, 244, 256, 4);
@@ -104,7 +108,8 @@ TEST(PeerInfo, OpenHasTheAgreementOfTheSetupExchange) {
   EXPECT_EQ(i.rx_codec, TPP_LINK_CODEC_PROTOBUF);
 }
 
-// ABI 1.1 appended the peer's stream_window; a build without streaming keeps no capability bits but RELIABLE, so it reads 0 there.
+// ABI 1.1 appended the peer's stream_window; a build without streaming keeps no
+// capability bits but RELIABLE, so it reads 0 there.
 TEST(PeerInfo, TheStreamWindowOfThePeerIsTheHighNibbleOfItsHello) {
   RigConfig rc;
   rc.peer_caps = 0x61;  // W = 6, RELIABLE
@@ -117,7 +122,8 @@ TEST(PeerInfo, TheStreamWindowOfThePeerIsTheHighNibbleOfItsHello) {
   ExpectCleared(r, TPP_LINK_STATE_CLOSED);
 }
 
-// A caller of ABI 1.0 passes 48 bytes: it gets exactly those, and nothing after them is written.
+// A caller of ABI 1.0 passes 48 bytes: it gets exactly those, and nothing after them is
+// written.
 TEST(PeerInfo, ACallerOfAbi10GetsTheFirst48BytesOnly) {
   Rig r;
   r.Open();

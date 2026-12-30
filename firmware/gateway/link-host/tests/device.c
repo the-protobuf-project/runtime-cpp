@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/gateway/link-host/tests/device.c The device of the tests, on Link's C core: "device" makes a pseudo-terminal, prints its path, and answers on it until its input ends. A line of input changes it: "mute"
- * stops it (as a board that hangs), "talk" lets it go on. Its methods: 32 sends the bytes back, 33 never answers, 34 says how often 33 was asked, 35 refuses with status 9.
- * Streams: 36 counts up to the byte of its request, without end for 0; 37 adds up the first byte of each item; 38 sends each item back; 39 says how many items 36 sent and how many
- * calls were cancelled. @ingroup fw_gateway */
+/** @file firmware/gateway/link-host/tests/device.c The device of the tests, on Link's C
+ * core: "device" makes a pseudo-terminal, prints its path, and answers on it until its
+ * input ends. A line of input changes it: "mute" stops it (as a board that hangs), "talk"
+ * lets it go on. Its methods: 32 sends the bytes back, 33 never answers, 34 says how
+ * often 33 was asked, 35 refuses with status 9. Streams: 36 counts up to the byte of its
+ * request, without end for 0; 37 adds up the first byte of each item; 38 sends each item
+ * back; 39 says how many items 36 sent and how many calls were cancelled.
+ * @ingroup fw_gateway */
 #define _XOPEN_SOURCE 700
 #define _DARWIN_C_SOURCE 1 /* cfmakeraw on macOS */
 #define _DEFAULT_SOURCE 1  /* and on glibc */
@@ -19,20 +23,25 @@
 
 #include "link/drivers/serial/connect.h"
 
-static const uint32_t kDigests[9] = {0u, 0x11111111u, 0x22222222u, 0x33333333u, 0x44444444u, 0x55555555u, 0x66666666u, 0x77777777u, 0x88888888u};
+static const uint32_t kDigests[9] = {0u,          0x11111111u, 0x22222222u,
+                                     0x33333333u, 0x44444444u, 0x55555555u,
+                                     0x66666666u, 0x77777777u, 0x88888888u};
 static const uint8_t kCodecs[1] = {TPP_LINK_CODEC_PROTOBUF};
 static uint8_t asked; /* how often method 33 came */
 static uint64_t now;
-static uint32_t counting, adding, echoing;  /* the calls of 36, 37 and 38 that run, or 0 */
-static uint32_t ended;                      /* the call whose requests have ended and that has no answer yet, or 0 */
-static uint32_t taken, owed;                /* the call that items were just taken of, and how many */
-static uint8_t next, last, seen[2], sum[2]; /* of 36; the answer of 39; that of 37: the sum and the number of items */
+static uint32_t counting, adding, echoing; /* the calls of 36, 37 and 38 that run, or 0 */
+static uint32_t
+    ended; /* the call whose requests have ended and that has no answer yet, or 0 */
+static uint32_t taken, owed; /* the call that items were just taken of, and how many */
+static uint8_t next, last, seen[2],
+    sum[2]; /* of 36; the answer of 39; that of 37: the sum and the number of items */
 
 /* An item of a stream of requests arrived. */
 static int32_t OnItem(void *user, const tpp_link_item *it) {
     (void)user;
     if (it->call_id == echoing) {
-        int32_t code = tpp_link_send_ritem(it->link, echoing, it->payload, it->payload_len, now);
+        int32_t code =
+            tpp_link_send_ritem(it->link, echoing, it->payload, it->payload_len, now);
         if (code != TPP_LINK_OK) {
             return code;
         }
@@ -106,7 +115,8 @@ static int32_t OnRequest(void *user, const tpp_link_request *r) {
     return TPP_LINK_OK;
 }
 
-/* A pseudo-terminal: returns the master, raw and not blocking, with the slave held open, and writes the path of the slave to name. */
+/* A pseudo-terminal: returns the master, raw and not blocking, with the slave held open,
+ * and writes the path of the slave to name. */
 static int Pty(char *name, size_t cap) {
     int fd = posix_openpt(O_RDWR | O_NOCTTY);
     if (fd < 0 || grantpt(fd) != 0 || unlockpt(fd) != 0) {
@@ -133,7 +143,8 @@ static void Copy(int in, int out) {
     }
 }
 
-/* Makes the two pseudo-terminals, prints the path of the host's one, and runs the device until its input ends; 0, or 1 when Link cannot start. */
+/* Makes the two pseudo-terminals, prints the path of the host's one, and runs the device
+ * until its input ends; 0, or 1 when Link cannot start. */
 int main(void) {
     char host[128], own[128], line[32];
     int a = Pty(host, sizeof host), b = Pty(own, sizeof own), mute = 0;
@@ -155,8 +166,10 @@ int main(void) {
                                     .on_event = OnEvent,
                                     .on_item = OnItem,
                                     .stream_window = 4};
-    const tpp_link_serial_options options = {TPP_LINK_HEAD(tpp_link_serial_options), .mtu = 244};
-    int32_t code = tpp_link_serial_connect(&conn, own, &options, &config, memory, sizeof memory);
+    const tpp_link_serial_options options = {TPP_LINK_HEAD(tpp_link_serial_options),
+                                             .mtu = 244};
+    int32_t code =
+        tpp_link_serial_connect(&conn, own, &options, &config, memory, sizeof memory);
     if (code != TPP_LINK_OK) {
         return fprintf(stderr, "device: Link says %d\n", (int)code), 1;
     }
@@ -180,11 +193,14 @@ int main(void) {
         Copy(a, b);
         (void)tpp_link_conn_step(&conn, now, NULL);
         for (; owed > 0u; owed--) {
-            (void)tpp_link_consume(tpp_link_conn_link(&conn), TPP_LINK_SIDE_CALLEE, taken, 1u, now);
+            (void)tpp_link_consume(tpp_link_conn_link(&conn), TPP_LINK_SIDE_CALLEE, taken,
+                                   1u, now);
         }
         /* Link may have no room for the answer now, so it is tried until it goes. */
         if (ended != 0u &&
-            tpp_link_reply(tpp_link_conn_link(&conn), ended, 0, ended == adding ? sum : NULL, ended == adding ? 2u : 0u, now) != TPP_LINK_E_WOULD_BLOCK) {
+            tpp_link_reply(tpp_link_conn_link(&conn), ended, 0,
+                           ended == adding ? sum : NULL, ended == adding ? 2u : 0u,
+                           now) != TPP_LINK_E_WOULD_BLOCK) {
             ended = 0;
         }
         Count(tpp_link_conn_link(&conn));

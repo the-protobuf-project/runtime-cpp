@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/include/tpp/firmware/health/counts.hpp counts.hpp: the fault counters that survive a restart: why the chip started, how many times each, and how often the link was lost. They sit in the retained block,
- * after the block of the crash loop rule, with a check value of their own, so damage to one does not spoil the other. @ingroup fw_health */
+/** @file firmware/health/include/tpp/firmware/health/counts.hpp counts.hpp: the fault
+ * counters that survive a restart: why the chip started, how many times each, and how
+ * often the link was lost. They sit in the retained block, after the block of the crash
+ * loop rule, with a check value of their own, so damage to one does not spoil the other.
+ * @ingroup fw_health */
 #ifndef TPP_FIRMWARE_COUNTS_HPP_
 #define TPP_FIRMWARE_COUNTS_HPP_
 
@@ -21,21 +24,26 @@ struct RetainedCounts {
   std::uint16_t link_losses = 0;  ///< Sessions that were lost.
   std::uint16_t spare = 0;        ///< 0.
 };
-static_assert(std::has_unique_object_representations_v<RetainedCounts> && sizeof(RetainedCounts) == 28, "plain bytes, no padding; a change needs a new magic");
+static_assert(std::has_unique_object_representations_v<RetainedCounts> &&
+                  sizeof(RetainedCounts) == 28,
+              "plain bytes, no padding; a change needs a new magic");
 
 /// "TPC" and the layout number 1.
 inline constexpr std::uint32_t kCountsMagic = 0x54504301u;
 /// Where the counters start in the retained block.
 inline constexpr std::uint32_t kCountsOffset = sizeof(RetainedBlock);
 
-/// The counters of the device since its last power on. On a chip with no retained block they start at zero at every Boot.
+/// The counters of the device since its last power on. On a chip with no retained block
+/// they start at zero at every Boot.
 class CountBook {
  public:
-  /// Counts this start. A power on, a reset pin or a damaged block starts from zero. @param info what Boot learned
+  /// Counts this start. A power on, a reset pin or a damaged block starts from zero.
+  /// @param info what Boot learned
   void boot(const BootInfo& info);
   /// Counts a lost session.
   void link_lost();
-  /// How many times the chip started for this reason. @param reason the reset reason @return how many times the chip started for this reason
+  /// How many times the chip started for this reason. @param reason the reset reason
+  /// @return how many times the chip started for this reason
   std::uint16_t restarts(tpp_hw_reset reason) const {
     return counts_.restarts[static_cast<unsigned>(reason) & 7u];
   }

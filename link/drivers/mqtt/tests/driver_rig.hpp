@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/tests/driver_rig.hpp A device end and a host over the scripted port, for the tests of the MQTT driver without a broker. Not shipped. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/tests/driver_rig.hpp A device end and a host over the scripted
+ * port, for the tests of the MQTT driver without a broker. Not shipped.
+ * @ingroup link_mqtt */
 #ifndef TPP_LINK_DRIVERS_MQTT_DRIVER_RIG_HPP_
 #define TPP_LINK_DRIVERS_MQTT_DRIVER_RIG_HPP_
 
@@ -52,7 +54,9 @@ struct Wire {
 /// A device end over a fake port.
 struct Dev : Wire {
   /// Makes the end of device id; rc is the code of the factory.
-  explicit Dev(const char* id = "dev-1", std::uint32_t unit = 1000, std::uint32_t inflight = 16) : Wire(unit), ring(TPP_LINK_MQTT_RING(unit, 4) / 8 + 1) {
+  explicit Dev(const char* id = "dev-1", std::uint32_t unit = 1000,
+               std::uint32_t inflight = 16)
+      : Wire(unit), ring(TPP_LINK_MQTT_RING(unit, 4) / 8 + 1) {
     opt.struct_size = sizeof opt;
     opt.abi_version = TPP_LINK_ABI_VERSION;
     opt.port = &port.ops;
@@ -66,13 +70,16 @@ struct Dev : Wire {
     opt.reconnect_min_ms = 100;
     opt.reconnect_max_ms = 400;
     mem.assign((tpp_link_conn_memory_size(&app.cfg) + 7U) / 8U + 1U, 0U);
-    rc = tpp_link_mqtt_device_connect(&conn, &link, id, &opt, &app.cfg, mem.data(), static_cast<std::uint32_t>(mem.size() * 8));
+    rc = tpp_link_mqtt_device_connect(&conn, &link, id, &opt, &app.cfg, mem.data(),
+                                      static_cast<std::uint32_t>(mem.size() * 8));
   }
-  /// Closes the conn while the port still exists: the close sends the DISCONNECT through it, and the base class would close it after the port was destroyed.
+  /// Closes the conn while the port still exists: the close sends the DISCONNECT through
+  /// it, and the base class would close it after the port was destroyed.
   ~Dev() {
     tpp_link_conn_close(&conn);
   }
-  /// Runs passes until the device is up: CONNACK with the Receive Maximum rm, the SUBACK; true when the UP event came.
+  /// Runs passes until the device is up: CONNACK with the Receive Maximum rm, the SUBACK;
+  /// true when the UP event came.
   bool BringUp(std::int32_t rm = 10, std::uint32_t max_packet = 0) {
     tpp_link_conn_event e;
     Event(&e);
@@ -95,7 +102,8 @@ struct Dev : Wire {
 
 /// A host over a fake port, with a table of eight links.
 struct Hst {
-  /// Starts a host that serves devices (or the wildcard when empty); rc is the code of the start.
+  /// Starts a host that serves devices (or the wildcard when empty); rc is the code of
+  /// the start.
   explicit Hst(std::vector<const char*> devices = {}, std::uint32_t unit = 1000)
       : unit_(unit), list(std::move(devices)), ring(TPP_LINK_MQTT_RING(unit, 4) / 8 + 1) {
     opt.struct_size = sizeof opt;
@@ -119,7 +127,8 @@ struct Hst {
     wires.push_back(std::make_unique<Wire>(unit_));
     Wire& w = *wires.back();
     w.mem.assign((tpp_link_conn_memory_size(&w.app.cfg) + 7U) / 8U + 1U, 0U);
-    last = tpp_link_mqtt_host_link(&w.conn, &w.link, &net, id, &w.app.cfg, w.mem.data(), static_cast<std::uint32_t>(w.mem.size() * 8));
+    last = tpp_link_mqtt_host_link(&w.conn, &w.link, &net, id, &w.app.cfg, w.mem.data(),
+                                   static_cast<std::uint32_t>(w.mem.size() * 8));
     if (last != 0) {
       wires.pop_back();
       return nullptr;
@@ -130,7 +139,8 @@ struct Hst {
   ~Hst() {
     wires.clear();
   }
-  /// The scripted port; the options; the connection; the table; the code of the start and of the latest link.
+  /// The scripted port; the options; the connection; the table; the code of the start and
+  /// of the latest link.
   FakePort port;
   /// The options.
   tpp_link_mqtt_options opt = {};

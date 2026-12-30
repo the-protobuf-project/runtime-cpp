@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/rec/rec_hooks.c The recorder of the crypto table, the clock and the device hooks (rec_note.h): a wrapper for each of their functions that records the call and calls the real one. @ingroup updates_tests */
+/** @file updates/tests/rec/rec_hooks.c The recorder of the crypto table, the clock and
+ * the device hooks (rec_note.h): a wrapper for each of their functions that records the
+ * call and calls the real one. @ingroup updates_tests */
 #include "updates/tests/rec/rec_note.h"
 
 static tpp_updates_crypto_ops g_crypto, g_crypto_in;
@@ -35,7 +37,8 @@ static int32_t c_finish(void *u, void *ctx, uint8_t out[32]) {
 }
 
 /** Signature verify, recorded with the key id and the message length. */
-static int32_t c_verify(void *u, uint32_t alg, uint32_t key, const uint8_t *m, uint32_t ml, const uint8_t *s, uint32_t sl) {
+static int32_t c_verify(void *u, uint32_t alg, uint32_t key, const uint8_t *m,
+                        uint32_t ml, const uint8_t *s, uint32_t sl) {
     (void)u;
     rec_note(C_VERIFY, key, ml);
     return g_crypto_in.verify(g_crypto_in.user, alg, key, m, ml, s, sl);
@@ -83,9 +86,11 @@ static void h_record(void *u, const uint8_t r[96]) {
 void rec_wrap_hooks(tpp_updates_config *c) {
     g_crypto_in = *c->crypto, g_clock_in = *c->clock, g_hooks_in = *c->hooks;
     g_crypto = g_crypto_in, g_clock = g_clock_in, g_hooks = g_hooks_in;
-    g_crypto.sha256_ctx_size = c_ctx, g_crypto.sha256_start = c_start, g_crypto.sha256_update = c_update, g_crypto.sha256_finish = c_finish,
+    g_crypto.sha256_ctx_size = c_ctx, g_crypto.sha256_start = c_start,
+    g_crypto.sha256_update = c_update, g_crypto.sha256_finish = c_finish,
     g_crypto.verify = c_verify;
     g_clock.now_ms = k_now;
-    g_hooks.precheck = h_pre, g_hooks.health = h_health, g_hooks.keep_awake = h_awake, g_hooks.before_reboot = h_before, g_hooks.on_record = h_record;
+    g_hooks.precheck = h_pre, g_hooks.health = h_health, g_hooks.keep_awake = h_awake,
+    g_hooks.before_reboot = h_before, g_hooks.on_record = h_record;
     c->crypto = &g_crypto, c->clock = &g_clock, c->hooks = &g_hooks;
 }

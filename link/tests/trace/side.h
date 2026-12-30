@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/trace/side.h One side of the trace rig (rig.h): a real link of the C core with a trace hook, and handlers that take everything. @ingroup link_tests */
+/** @file link/tests/trace/side.h One side of the trace rig (rig.h): a real link of the C
+ * core with a trace hook, and handlers that take everything. @ingroup link_tests */
 #ifndef TPP_TESTS_TRACE_SIDE_H_
 #define TPP_TESTS_TRACE_SIDE_H_
 
@@ -12,7 +13,8 @@
 
 namespace tpp_test {
 
-/// What a side does with a request: keeps it for a later Reply, or replies inside the handler.
+/// What a side does with a request: keeps it for a later Reply, or replies inside the
+/// handler.
 enum class Serve {
   kLater,
   kInside
@@ -21,15 +23,20 @@ enum class Serve {
 /// One side: a link with a hook, and handlers that take everything.
 class Side {
  public:
-  /// A side with the given mask (hook on when traced), ack timeout and retries (0 = default), call entries and stream window; its nonce is nonce. Check ok().
-  Side(char name, std::uint32_t mask, bool traced, std::uint32_t ack_ms, std::uint32_t retries, std::uint32_t window) : name_(name) {
-    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
+  /// A side with the given mask (hook on when traced), ack timeout and retries (0 =
+  /// default), call entries and stream window; its nonce is nonce. Check ok().
+  Side(char name, std::uint32_t mask, bool traced, std::uint32_t ack_ms,
+       std::uint32_t retries, std::uint32_t window)
+      : name_(name) {
+    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U,
+                                              0x14BBBE7FU};
     static const std::uint8_t kCodec[1] = {TPP_LINK_CODEC_PROTOBUF};
     cfg_.struct_size = sizeof(cfg_);
     cfg_.abi_version = TPP_LINK_ABI_VERSION;
     cfg_.codecs = kCodec;
     cfg_.codecs_len = 1;
-    cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+    cfg_.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                           TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
     cfg_.max_packet = 244;
     cfg_.mtu = 20;
     cfg_.names_count = 3;
@@ -70,8 +77,10 @@ class Side {
   char name() const {
     return name_;
   }
-  /// A call of method id on channel with a two byte body; *call_id is the call. The result status goes to results.
-  std::int32_t Call(std::uint32_t channel, std::uint32_t id, std::uint32_t deadline_ms, std::uint64_t at, std::uint32_t* call_id) {
+  /// A call of method id on channel with a two byte body; *call_id is the call. The
+  /// result status goes to results.
+  std::int32_t Call(std::uint32_t channel, std::uint32_t id, std::uint32_t deadline_ms,
+                    std::uint64_t at, std::uint32_t* call_id) {
     tpp_link_call_args a = {};
     a.struct_size = sizeof(a);
     a.abi_version = TPP_LINK_ABI_VERSION;
@@ -85,7 +94,8 @@ class Side {
     return tpp_link_call(link_, &a, call_id, at);
   }
   /// A publish of id on channel with a two byte body, acknowledged or not.
-  std::int32_t Publish(std::uint32_t channel, std::uint32_t id, bool ack, std::uint64_t at) {
+  std::int32_t Publish(std::uint32_t channel, std::uint32_t id, bool ack,
+                       std::uint64_t at) {
     tpp_link_publish_args a = {};
     a.struct_size = sizeof(a);
     a.abi_version = TPP_LINK_ABI_VERSION;
@@ -100,14 +110,17 @@ class Side {
   }
   /// A reply to the call id.
   std::int32_t Reply(std::uint32_t call_id, std::uint64_t at) {
-    return tpp_link_reply(link_, call_id, 0, body.data(), static_cast<std::uint32_t>(body.size()), at);
+    return tpp_link_reply(link_, call_id, 0, body.data(),
+                          static_cast<std::uint32_t>(body.size()), at);
   }
-  std::vector<std::uint8_t> body{8, 1};  ///< The payload of every call, publish and reply.
-  Log log;                               ///< What the hook saw.
-  std::uint64_t now = 0;                 ///< The time the handlers reply at.
-  Serve serve = Serve::kLater;           ///< What the request handler does.
-  std::vector<std::uint32_t> served;     ///< The call ids of the requests that arrived.
-  std::vector<std::uint32_t> results;    ///< The status of every call or publish that ended.
+  /// The payload of every call, publish and reply.
+  std::vector<std::uint8_t> body{8, 1};
+  Log log;                            ///< What the hook saw.
+  std::uint64_t now = 0;              ///< The time the handlers reply at.
+  Serve serve = Serve::kLater;        ///< What the request handler does.
+  std::vector<std::uint32_t> served;  ///< The call ids of the requests that arrived.
+  /// The status of every call or publish that ended.
+  std::vector<std::uint32_t> results;
 
  private:
   /// Records the status of a call or publish that ended.
@@ -122,7 +135,8 @@ class Side {
   static std::int32_t OnItem(void*, const tpp_link_item*) {
     return TPP_LINK_OK;
   }
-  /// Keeps the call id of the request and, when serve says so, replies inside the handler.
+  /// Keeps the call id of the request and, when serve says so, replies inside the
+  /// handler.
   static std::int32_t OnRequest(void* u, const tpp_link_request* r) {
     Side* s = static_cast<Side*>(u);
     s->served.push_back(r->call_id);

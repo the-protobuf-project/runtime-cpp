@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/restart_test.cpp restart_test.cpp: a restart in EACH life state (power loss, and a crash) comes back through Boot with every output at its safe level before anything else runs. @ingroup fw_core */
+/** @file firmware/core/tests/restart_test.cpp restart_test.cpp: a restart in EACH life
+ * state (power loss, and a crash) comes back through Boot with every output at its safe
+ * level before anything else runs. @ingroup fw_core */
 #include <memory>
 
 #include "rig.hpp"
@@ -16,7 +18,8 @@ enum class How : std::uint8_t {
   PowerLoss,
   Crash
 };
-/// What the first actions of a start must be: the safe setups of both outputs, then nothing of the application before them.
+/// What the first actions of a start must be: the safe setups of both outputs, then
+/// nothing of the application before them.
 void ExpectSafeFirst() {
   ASSERT_GE(sim::action_count(), 2u);
   EXPECT_EQ(sim::action_at(0).kind, sim::Kind::Setup);
@@ -26,7 +29,8 @@ void ExpectSafeFirst() {
   EXPECT_EQ(sim::action_at(1).pin, fv::kRelayPin);
   EXPECT_EQ(sim::action_at(1).level, 0);
 }
-/// Brings a rig to the state, with the led and the relay on where the state lets them be on. False when it could not.
+/// Brings a rig to the state, with the led and the relay on where the state lets them be
+/// on. False when it could not.
 bool Reach(Rig<>& r, Life state) {
   switch (state) {
     case Life::Boot:
@@ -37,14 +41,17 @@ bool Reach(Rig<>& r, Life state) {
       if (!r.Start(false)) {
         return false;
       }
-      return r.app.parts.led.set(true) == 0 && r.app.parts.relay.set(true) == 0 && r.runner.life() == Life::LinkWait;
+      return r.app.parts.led.set(true) == 0 && r.app.parts.relay.set(true) == 0 &&
+             r.runner.life() == Life::LinkWait;
     case Life::Running:
       if (!r.Start() || !r.RunOpen()) {
         return false;
       }
-      return r.host.switch_lamp(true, r.now).ok() && r.RunAnswer() && sim::level(fv::kRelayPin) == 1;
+      return r.host.switch_lamp(true, r.now).ok() && r.RunAnswer() &&
+             sim::level(fv::kRelayPin) == 1;
     case Life::LinkLost:
-      if (!r.Start() || !r.RunOpen() || !r.host.switch_lamp(true, r.now).ok() || !r.RunAnswer()) {
+      if (!r.Start() || !r.RunOpen() || !r.host.switch_lamp(true, r.now).ok() ||
+          !r.RunAnswer()) {
         return false;
       }
       r.host.Close();
@@ -64,7 +71,8 @@ void Restart(How how) {
 }
 
 TEST(RestartInEachLife, FromEveryStateAfterAPowerLossTheDeviceStartsAgainSafeFirst) {
-  for (const Life state : {Life::Boot, Life::Check, Life::LinkWait, Life::Running, Life::LinkLost}) {
+  for (const Life state :
+       {Life::Boot, Life::Check, Life::LinkWait, Life::Running, Life::LinkLost}) {
     sim::reset();
     {
       Rig<> before;
@@ -84,8 +92,10 @@ TEST(RestartInEachLife, FromEveryStateAfterAPowerLossTheDeviceStartsAgainSafeFir
   }
 }
 
-TEST(RestartInEachLife, FromEveryStateAfterACrashTheDeviceStartsAgainSafeFirstAndCountsIt) {
-  for (const Life state : {Life::Boot, Life::Check, Life::LinkWait, Life::Running, Life::LinkLost}) {
+TEST(RestartInEachLife,
+     FromEveryStateAfterACrashTheDeviceStartsAgainSafeFirstAndCountsIt) {
+  for (const Life state :
+       {Life::Boot, Life::Check, Life::LinkWait, Life::Running, Life::LinkLost}) {
     sim::reset();
     {
       Rig<> before;
@@ -120,7 +130,9 @@ TEST(RestartInEachLife, FromSafeAPowerLossIsACleanStartAndNotSafeAgain) {
   Rig<> after;
   ASSERT_TRUE(after.Start());
   ExpectSafeFirst();
-  EXPECT_EQ(after.runner.life(), Life::LinkWait);  // the power came back: the count is gone, the device is not stuck in Safe for ever
+  EXPECT_EQ(after.runner.life(),
+            Life::LinkWait);  // the power came back: the count is gone, the device is not
+                              // stuck in Safe for ever
   EXPECT_TRUE(after.runner.boot_info().fresh);
 }
 
@@ -142,7 +154,8 @@ TEST(RestartInEachLife, FromSafeACrashIsSafeAgain) {
   }
 }
 
-TEST(RestartInEachLife, ARestartThatTheApplicationAsksForPutsEveryOutputSafeAndStopsTheRound) {
+TEST(RestartInEachLife,
+     ARestartThatTheApplicationAsksForPutsEveryOutputSafeAndStopsTheRound) {
   sim::reset();
   Rig<> r;
   ASSERT_TRUE(Reach(r, Life::Running));

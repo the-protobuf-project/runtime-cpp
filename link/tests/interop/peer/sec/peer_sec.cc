@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/peer/sec/peer_sec.cc The protection of a peer's link; see peer_sec.h. @ingroup link_tests */
+/** @file link/tests/interop/peer/sec/peer_sec.cc The protection of a peer's link; see
+ * peer_sec.h. @ingroup link_tests */
 #include "link/tests/interop/peer/sec/peer_sec.h"
 
 #include <cstring>
@@ -32,9 +33,11 @@ bool ParseKey(const std::string& key_hex, PeerSecurity* s) {
   return true;
 }
 
-/// Makes l a required side with the key of s and a scratch buffer kept in scratch; the C result (TPP_LINK_E_UNSUPPORTED without TPP_LINK_SECURITY).
+/// Makes l a required side with the key of s and a scratch buffer kept in scratch; the C
+/// result (TPP_LINK_E_UNSUPPORTED without TPP_LINK_SECURITY).
 // NOLINTNEXTLINE(misc-const-correctness): both are written when security is built in
-std::int32_t EnableSecurity(tpp_link* l, const PeerSecurity& s, std::uint32_t max_packet, std::vector<std::uint8_t>* scratch) {
+std::int32_t EnableSecurity(tpp_link* l, const PeerSecurity& s, std::uint32_t max_packet,
+                            std::vector<std::uint8_t>* scratch) {
 #if TPP_LINK_SECURITY
   scratch->assign(max_packet > 21U ? max_packet - 21U : 1U, 0U);
   tpp_link_security c = {};

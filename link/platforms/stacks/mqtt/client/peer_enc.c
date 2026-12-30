@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/mqtt/client/peer_enc.c What a broker writes, for tests of the minimal MQTT client; see peer.h. @ingroup link_stacks */
+/** @file link/platforms/stacks/mqtt/client/peer_enc.c What a broker writes, for tests of
+ * the minimal MQTT client; see peer.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 
@@ -8,7 +9,9 @@
 #include "link/platforms/stacks/mqtt/client/wire.h"
 #include "tpp/link/codes.h"
 
-/// Writes a numeric property: its identifier and the value, big endian. @param o where to write @param id the property identifier @param v the value @param n the bytes of the value (1, 2 or 4) @return the next place
+/// Writes a numeric property: its identifier and the value, big endian. @param o where to
+/// write @param id the property identifier @param v the value @param n the bytes of the
+/// value (1, 2 or 4) @return the next place
 static uint8_t *put_num(uint8_t *o, uint8_t id, uint32_t v, uint32_t n) {
     *o++ = id;
     for (uint32_t i = n; i > 0u; i--) {
@@ -17,7 +20,9 @@ static uint8_t *put_num(uint8_t *o, uint8_t id, uint32_t v, uint32_t n) {
     return o;
 }
 
-int32_t tpp_mqtt_peer_enc_connack(uint8_t *out, uint32_t cap, const tpp_mqtt_connack *c, uint32_t session_present, const uint8_t *extra, uint32_t extra_len) {
+int32_t tpp_mqtt_peer_enc_connack(uint8_t *out, uint32_t cap, const tpp_mqtt_connack *c,
+                                  uint32_t session_present, const uint8_t *extra,
+                                  uint32_t extra_len) {
     uint8_t props[64];
     uint8_t *o = props;
     if ((c->present & TPP_MQTT_HAS_RECEIVE_MAX) != 0u) {
@@ -61,7 +66,8 @@ int32_t tpp_mqtt_peer_enc_connack(uint8_t *out, uint32_t cap, const tpp_mqtt_con
     return (int32_t)(w + total - out);
 }
 
-int32_t tpp_mqtt_peer_enc_suback(uint8_t *out, uint32_t cap, uint32_t id, uint32_t reason) {
+int32_t tpp_mqtt_peer_enc_suback(uint8_t *out, uint32_t cap, uint32_t id,
+                                 uint32_t reason) {
     const int32_t h = tpp_mqtt_head(out, cap, 0x90u, 4u);
     if (h < 0) {
         return h;
@@ -72,7 +78,8 @@ int32_t tpp_mqtt_peer_enc_suback(uint8_t *out, uint32_t cap, uint32_t id, uint32
     return (int32_t)(o - out);
 }
 
-int32_t tpp_mqtt_peer_enc_puback(uint8_t *out, uint32_t cap, uint32_t id, uint32_t reason, int long_form) {
+int32_t tpp_mqtt_peer_enc_puback(uint8_t *out, uint32_t cap, uint32_t id, uint32_t reason,
+                                 int long_form) {
     const int32_t h = tpp_mqtt_head(out, cap, 0x40u, long_form || reason != 0u ? 3u : 2u);
     if (h < 0) {
         return h;
@@ -84,15 +91,20 @@ int32_t tpp_mqtt_peer_enc_puback(uint8_t *out, uint32_t cap, uint32_t id, uint32
     return (int32_t)(o - out);
 }
 
-int32_t tpp_mqtt_peer_enc_publish(uint8_t *out, uint32_t cap, uint32_t qos, uint32_t id, const uint8_t *topic, uint32_t topic_len, const uint8_t *payload,
-                                  uint32_t payload_len, const uint8_t *props, uint32_t props_len, uint32_t dup, uint32_t retain) {
+int32_t tpp_mqtt_peer_enc_publish(uint8_t *out, uint32_t cap, uint32_t qos, uint32_t id,
+                                  const uint8_t *topic, uint32_t topic_len,
+                                  const uint8_t *payload, uint32_t payload_len,
+                                  const uint8_t *props, uint32_t props_len, uint32_t dup,
+                                  uint32_t retain) {
     uint8_t pl[4];
     const int32_t pk = tpp_mqtt_put_varint(pl, sizeof pl, props_len);
     if (pk < 0) {
         return pk;
     }
-    const uint32_t body = 2u + topic_len + (qos > 0u ? 2u : 0u) + (uint32_t)pk + props_len + payload_len;
-    const int32_t h = tpp_mqtt_head(out, cap, (uint8_t)(0x30u | (dup << 3) | (qos << 1) | retain), body);
+    const uint32_t body =
+        2u + topic_len + (qos > 0u ? 2u : 0u) + (uint32_t)pk + props_len + payload_len;
+    const int32_t h = tpp_mqtt_head(
+        out, cap, (uint8_t)(0x30u | (dup << 3) | (qos << 1) | retain), body);
     if (h < 0) {
         return h;
     }
@@ -116,7 +128,8 @@ int32_t tpp_mqtt_peer_enc_pingresp(uint8_t *out, uint32_t cap) {
     return tpp_mqtt_head(out, cap, 0xD0u, 0u);
 }
 
-int32_t tpp_mqtt_peer_enc_disconnect(uint8_t *out, uint32_t cap, uint32_t reason, int with_string) {
+int32_t tpp_mqtt_peer_enc_disconnect(uint8_t *out, uint32_t cap, uint32_t reason,
+                                     int with_string) {
     static const uint8_t kString[] = {0x1F, 0x00, 0x02, 'o', 'k'};
     if (reason == 0u && !with_string) {
         return tpp_mqtt_head(out, cap, 0xE0u, 0u);

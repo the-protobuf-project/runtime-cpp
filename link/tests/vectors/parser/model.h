@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/model.h model.h: what a parsed linkvec file is made of: cases with their link configuration and steps. @ingroup link_tests */
+/** @file link/tests/vectors/parser/model.h model.h: what a parsed linkvec file is made
+ * of: cases with their link configuration and steps. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_MODEL_H_
 #define TPP_TESTS_VEC_MODEL_H_
 
@@ -55,9 +56,11 @@ struct LinkKeys {
   std::uint32_t schema = 0;
   /** Codec ids, most preferred first. */
   std::vector<std::uint8_t> codecs = {1};
-  /** Own W of HELLO (streaming calls, vectors.md section 2); 0 is a side that does not stream. */
+  /** Own W of HELLO (streaming calls, vectors.md section 2); 0 is a side that does not
+   * stream. */
   std::uint32_t stream_window = 0;
-  /** "security=required" (vectors.md "Protected sessions"); false is a side that is off. */
+  /** "security=required" (vectors.md "Protected sessions"); false is a side that is off.
+   */
   bool secure = false;
   /** The key_id of this side's own handshakes, 0 to 255. */
   std::uint32_t key_id = 0;
@@ -65,7 +68,8 @@ struct LinkKeys {
   std::vector<std::pair<std::uint32_t, Bytes>> keys;
 };
 
-/** The operation of one step: those that do something, kClock (sets the time, enters nothing), those that check, and the function cases. */
+/** The operation of one step: those that do something, kClock (sets the time, enters
+ * nothing), those that check, and the function cases. */
 enum class Op : std::uint8_t {
   kRun,  ///< "run NAME": only inside the parser, replaced by the macro's steps
   kClock,
@@ -99,7 +103,9 @@ enum class Op : std::uint8_t {
   kGotItem,
   kGotRitem,  ///< streaming calls
   kEphemeral,
-  kSendCounter,  ///< protected sessions: set the next fixed key, set the next send counter (nothing enters the core)
+  /// protected sessions: set the next fixed key, set the next send counter (nothing
+  /// enters the core)
+  kSendCounter,
   kCrc,
   kCobsEncode,
   kCobsDecode  ///< the function cases: Parser::Close tells them by op >= kCrc
@@ -113,13 +119,15 @@ struct Arg {
   std::string value;
 };
 
-/** One step of a case. Values are kept as text, checked at parse time; the getters read them. */
+/** One step of a case. Values are kept as text, checked at parse time; the getters read
+ * them. */
 struct Step {
   /** What the step does. */
   Op op = Op::kNow;
   /** Line in the file. */
   int line = 0;
-  /** Line of the "run" that inserted this step from a macro; 0 when written in the case itself. */
+  /** Line of the "run" that inserted this step from a macro; 0 when written in the case
+   * itself. */
   int run_line = 0;
   /** The macro the step came from, or empty. */
   std::string macro;
@@ -129,7 +137,8 @@ struct Step {
   std::string pos;
   /** The key=value arguments before "->" (and "call=N" after it for a call). */
   std::vector<Arg> args;
-  /** What follows "->": a RESULT name, a CRC, bytes or ERROR. Empty when there is no arrow. */
+  /** What follows "->": a RESULT name, a CRC, bytes or ERROR. Empty when there is no
+   * arrow. */
   std::string result;
 
   /** The value of key, or null when the step does not have it. */
@@ -142,7 +151,8 @@ struct Step {
     return nullptr;
   }
 
-  /** The decimal value of key; 0 when the step does not have it (the parser has checked every value it has). */
+  /** The decimal value of key; 0 when the step does not have it (the parser has checked
+   * every value it has). */
   std::uint64_t Num(const std::string& key) const {
     std::uint64_t v = 0;
     const std::string* s = Find(key);
@@ -160,7 +170,8 @@ struct Step {
   }
 };
 
-/** One case: a link case (steps drive a link) or a function case (one crc, cobs_encode or cobs_decode step). */
+/** One case: a link case (steps drive a link) or a function case (one crc, cobs_encode or
+ * cobs_decode step). */
 struct Case {
   /** The name after "case". */
   std::string name;

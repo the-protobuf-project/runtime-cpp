@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/hold_test.cpp hold_test.cpp: max_hold_ms on the device: an output that is away from its safe level goes there when the application does not write it for that long. For each kind of
- * part, by C++ and by C, with a full alarm table, with and without a link, in every life state, and for a Glow, whose frames are no write. @ingroup fw_core */
+/** @file firmware/core/tests/hold_test.cpp hold_test.cpp: max_hold_ms on the device: an
+ * output that is away from its safe level goes there when the application does not write
+ * it for that long. For each kind of part, by C++ and by C, with a full alarm table, with
+ * and without a link, in every life state, and for a Glow, whose frames are no write.
+ * @ingroup fw_core */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/firmware/app/app_c.hpp"
@@ -28,7 +31,8 @@ struct Desk {
   explicit Desk(bool start = true) {
     sim::reset();
     EXPECT_TRUE(runner.wire(kWires).ok());
-    for (Part* p : {static_cast<Part*>(&relay), static_cast<Part*>(&dimmer), static_cast<Part*>(&rgb), static_cast<Part*>(&free_led)}) {
+    for (Part* p : {static_cast<Part*>(&relay), static_cast<Part*>(&dimmer),
+                    static_cast<Part*>(&rgb), static_cast<Part*>(&free_led)}) {
       EXPECT_TRUE(runner.add(*p).ok());
     }
     if (start) {
@@ -50,14 +54,15 @@ struct Desk {
   }
   /// How many of the three with a hold time are on.
   int Lit() const {
-    return sim::level(3) + (sim::pwm_permille(10) != 0 ? 1 : 0) + (sim::rgb(48) != 0 ? 1 : 0);
+    return sim::level(3) + (sim::pwm_permille(10) != 0 ? 1 : 0) +
+           (sim::rgb(48) != 0 ? 1 : 0);
   }
 };
 
 TEST(Hold, EveryKindOfPartGoesSafeAtTheTimeAndOneWithNoLimitStays) {
   Desk d;
   d.On();
-  d.Run(1);                                         // the round that sees the writes, at 1001
+  d.Run(1);  // the round that sees the writes, at 1001
   EXPECT_EQ(d.runner.run_due(d.now), d.now + 500);  // the runner asks to be called then
   d.Run(499);
   EXPECT_EQ(d.Lit(), 3);
@@ -66,7 +71,7 @@ TEST(Hold, EveryKindOfPartGoesSafeAtTheTimeAndOneWithNoLimitStays) {
   EXPECT_EQ(d.dimmer.value(), 0u);
   EXPECT_FALSE(d.rgb.is_on());
   EXPECT_EQ(sim::level(4), 1);
-  d.Run(5000);                                     // there is no link, so safe_after is due too
+  d.Run(5000);  // there is no link, so safe_after is due too
   EXPECT_EQ(d.runner.run_due(d.now), UINT64_MAX);  // and it sleeps again
   d.On();
   d.Run(400);
@@ -119,7 +124,8 @@ TEST(Hold, AWriteOfAnAlarmCountsButALateRoundDoesNotStretchTheTime) {
   late.On();
   late.Run(1);
   int lit = -1;
-  ASSERT_TRUE(late.runner.once(late.now + 600, [&](std::uint64_t) { lit = late.Lit(); }).ok());
+  ASSERT_TRUE(
+      late.runner.once(late.now + 600, [&](std::uint64_t) { lit = late.Lit(); }).ok());
   late.now += 5000;  // something kept the task for 5 s
   late.runner.run_due(late.now);
   EXPECT_EQ(lit, 0);  // safe before the application runs again
@@ -150,11 +156,13 @@ TEST(Hold, InEveryLifeState) {
 
 TEST(Hold, AChipThatRefusesIsAskedAgainEverySecond) {
   sim::reset();
-  RgbLed led(Wire{"ghost", 64, Role::Output, Active::High, 0, false, 500});  // the simulated chip has no pin 64
+  RgbLed led(Wire{"ghost", 64, Role::Output, Active::High, 0, false,
+                  500});  // the simulated chip has no pin 64
   Part* const parts[] = {&led};
   Holds holds;
   EXPECT_LT(led.show({1, 0, 0}), 0);
-  EXPECT_EQ(holds.serve(parts, 100), 600u);  // nobody knows what it shows: it has its time too
+  EXPECT_EQ(holds.serve(parts, 100),
+            600u);  // nobody knows what it shows: it has its time too
   EXPECT_EQ(holds.serve(parts, 600), 600u + kHoldRetryMs);
   EXPECT_EQ(holds.serve(parts, 1600), 1600u + kHoldRetryMs);
 }
@@ -164,7 +172,8 @@ TEST(Hold, TheFramesOfAGlowAreNoWriteAndItStaysSafeUntilTheNextCall) {
   d.glow.breathe(d.runner, {0, 0, 20}, {0, 0, 90}, 200, 100);
   d.Run(490);
   EXPECT_NE(sim::rgb(48), 0u);
-  d.glow.breathe(d.runner, {0, 0, 20}, {0, 0, 90}, 200, 100);  // the same again is a new write
+  d.glow.breathe(d.runner, {0, 0, 20}, {0, 0, 90}, 200,
+                 100);  // the same again is a new write
   d.Run(490);
   EXPECT_NE(sim::rgb(48), 0u);
   d.Run(20);

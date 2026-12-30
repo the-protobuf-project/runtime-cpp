@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/fake/boot.c The fake boot; see boot.h. The bootloader itself, which picks and checks the image at a reset, is in boot_reset.c. @ingroup updates_tests */
+/** @file updates/tests/fake/boot.c The fake boot; see boot.h. The bootloader itself,
+ * which picks and checks the image at a reset, is in boot_reset.c. @ingroup updates_tests
+ */
 #include "updates/tests/fake/boot.h"
 
 #include <string.h>
@@ -15,10 +17,12 @@ uint32_t fake_boot_region(const fake_boot *b, uint32_t logical_slot) {
     return b->phys[logical_slot];
 }
 
-/** Boot info: the running and the target slot, the trial state and the version of the running image, as the profile of the fake says. */
+/** Boot info: the running and the target slot, the trial state and the version of the
+ * running image, as the profile of the fake says. */
 static int32_t info(void *user, tpp_updates_boot_info *out) {
     const fake_boot *b = (const fake_boot *)user;
-    const uint32_t run = fake_boot_region(b, b->running), tgt = fake_boot_region(b, other(b->running));
+    const uint32_t run = fake_boot_region(b, b->running),
+                   tgt = fake_boot_region(b, other(b->running));
     memset(out, 0, sizeof *out);
     out->struct_size = (uint32_t)sizeof *out;
     out->abi_version = TPP_UPDATES_ABI_VERSION;
@@ -35,21 +39,28 @@ static int32_t info(void *user, tpp_updates_boot_info *out) {
             out->trial = TPP_UPDATES_TRIAL_REVERTED;
         }
     } else if (b->profile == FAKE_BOOT_MCUBOOT) {
-        out->trial = b->unconfirmed ? TPP_UPDATES_TRIAL_RUNNING_UNCONFIRMED : b->pending ? TPP_UPDATES_TRIAL_PENDING : TPP_UPDATES_TRIAL_NONE;
+        out->trial = b->unconfirmed ? TPP_UPDATES_TRIAL_RUNNING_UNCONFIRMED
+                     : b->pending   ? TPP_UPDATES_TRIAL_PENDING
+                                    : TPP_UPDATES_TRIAL_NONE;
     }
     memcpy(out->running_version, b->image[run].version, 8);
     out->reset_reason = (uint8_t)b->reset_reason;
     out->running_image_tag = b->no_tag ? 0u : b->image[run].tag;
-    out->capabilities = b->profile == FAKE_BOOT_NOTRIAL ? 0u : TPP_UPDATES_CAP_TRIAL | TPP_UPDATES_CAP_ROLLBACK;
+    out->capabilities = b->profile == FAKE_BOOT_NOTRIAL
+                            ? 0u
+                            : TPP_UPDATES_CAP_TRIAL | TPP_UPDATES_CAP_ROLLBACK;
     return TPP_UPDATES_OK;
 }
 
-/* One numbered operation that changes what boots: 0 to run it, else the result to return (the power is off). */
+/* One numbered operation that changes what boots: 0 to run it, else the result to return
+ * (the power is off). */
 static int32_t begin_op(fake_boot *b) {
-    return fake_cut_op(b->cut, FAKE_OP_BOOT) == FAKE_RUN ? TPP_UPDATES_OK : TPP_UPDATES_E_IO;
+    return fake_cut_op(b->cut, FAKE_OP_BOOT) == FAKE_RUN ? TPP_UPDATES_OK
+                                                         : TPP_UPDATES_E_IO;
 }
 
-/** Boot mark trial: the other slot boots next as a trial; Unsupported for the profile without trial. */
+/** Boot mark trial: the other slot boots next as a trial; Unsupported for the profile
+ * without trial. */
 static int32_t mark_trial(void *user, uint8_t slot) {
     fake_boot *b = (fake_boot *)user;
     int32_t rc;
@@ -98,12 +109,14 @@ static int32_t confirm(void *user) {
     return fake_cut_end(b->cut, TPP_UPDATES_OK);
 }
 
-/** Boot rollback: the ESP profile marks the image invalid; MCUboot (and a platform without trial) has nothing to do. */
+/** Boot rollback: the ESP profile marks the image invalid; MCUboot (and a platform
+ * without trial) has nothing to do. */
 static int32_t request_rollback(void *user) {
     fake_boot *b = (fake_boot *)user;
     int32_t rc;
     if (b->profile != FAKE_BOOT_ESP) {
-        return TPP_UPDATES_OK; /* MCUboot reverts by itself at the next reset; a platform without trial has nothing to undo */
+        return TPP_UPDATES_OK; /* MCUboot reverts by itself at the next reset; a platform
+                                  without trial has nothing to undo */
     }
     rc = begin_op(b);
     if (rc != 0) {
@@ -136,19 +149,24 @@ static int32_t cancel_trial(void *user) {
     return fake_cut_end(b->cut, TPP_UPDATES_OK);
 }
 
-/** Boot reboot: counts it and starts the fake device again, as the boot loader would; Io while the power is cut. */
+/** Boot reboot: counts it and starts the fake device again, as the boot loader would; Io
+ * while the power is cut. */
 static int32_t reboot(void *user) {
     fake_boot *b = (fake_boot *)user;
     if (b->cut->dead || b->no_reboot) {
         return TPP_UPDATES_E_IO;
     }
     b->reboots++;
-    b->cut->dead = 1u; /* the device is gone: nothing more happens until the test starts it again */
+    b->cut->dead =
+        1u; /* the device is gone: nothing more happens until the test starts it again */
     return TPP_UPDATES_OK;
 }
 
-/** Makes the boot of a profile over the flash, with slot 0 running and confirmed; 0, or -1. */
-int fake_boot_init(fake_boot *b, uint32_t profile, fake_flash *flash, uint32_t region_bytes, fake_cut *cut, const tpp_updates_crypto_ops *crypto) {
+/** Makes the boot of a profile over the flash, with slot 0 running and confirmed; 0, or
+ * -1. */
+int fake_boot_init(fake_boot *b, uint32_t profile, fake_flash *flash,
+                   uint32_t region_bytes, fake_cut *cut,
+                   const tpp_updates_crypto_ops *crypto) {
     memset(b, 0, sizeof *b);
     b->profile = profile;
     b->phys[1] = 1u;

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/send_test.cc The send side of the channel layer (spec.md sections 6.1, 6.3, 6.6, 6.7): one acknowledged message in flight, fragmenting, the window,
- * best effort, the CAN_SEND event, BUSY and the ACK rows. The tests of BUSY and the other final ACK rows are in send_busy_test.cc. @ingroup link_tests */
+/** @file link/tests/channel/send_test.cc The send side of the channel layer (spec.md
+ * sections 6.1, 6.3, 6.6, 6.7): one acknowledged message in flight, fragmenting, the
+ * window, best effort, the CAN_SEND event, BUSY and the ACK rows. The tests of BUSY and
+ * the other final ACK rows are in send_busy_test.cc. @ingroup link_tests */
 #include <cstdint>
 #include <cstdio>
 
@@ -11,7 +13,8 @@
 
 namespace tpp_test {
 namespace {
-// 20 payload bytes 00..13: at 20-byte packets the first fragment holds 14 (3 + offset + total_len + header 1 = 6 bytes), the second 6.
+// 20 payload bytes 00..13: at 20-byte packets the first fragment holds 14 (3 + offset +
+// total_len + header 1 = 6 bytes), the second 6.
 Bytes Twenty() {
   Bytes b;
   for (std::uint8_t i = 0; i < 20; ++i) {
@@ -64,8 +67,9 @@ TEST(Send, BestEffortMessagesUseTheirOwnSeqsAndFreeTheirSlotWithTheLastPacket) {
   r.Open();
   EXPECT_EQ(r.Publish(1, 32, Bytes{0x01}, false), TPP_LINK_OK);
   EXPECT_EQ(r.Publish(1, 32, Bytes{0x02}, false), TPP_LINK_OK);
-  EXPECT_EQ(r.Publish(1, 32, Bytes{0x03}, false), TPP_LINK_E_WOULD_BLOCK);  // both transmit slots are held
-  EXPECT_EQ(r.Tx(), "1010002001");                                          // the oldest first
+  EXPECT_EQ(r.Publish(1, 32, Bytes{0x03}, false),
+            TPP_LINK_E_WOULD_BLOCK);  // both transmit slots are held
+  EXPECT_EQ(r.Tx(), "1010002001");    // the oldest first
   EXPECT_EQ(r.Tx(), "1010012002");
   EXPECT_EQ(r.Events(TPP_LINK_EV_CAN_SEND), 1U);
   EXPECT_EQ(r.Tx(), "-");

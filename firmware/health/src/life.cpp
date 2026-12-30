@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/src/life.cpp life.cpp: the moves of the life machine. @ingroup fw_health */
+/** @file firmware/health/src/life.cpp life.cpp: the moves of the life machine.
+ * @ingroup fw_health */
 #include "tpp/firmware/health/life.hpp"
 
 namespace tpp::fw {

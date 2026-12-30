@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/hub/fill_test.cc What tpp_link_hub_fill writes, what it refuses and leaves untouched, and what it does when it runs again (generator.md section 12.13.3). @ingroup link_tests */
+/** @file link/tests/hub/fill_test.cc What tpp_link_hub_fill writes, what it refuses and
+ * leaves untouched, and what it does when it runs again (generator.md section 12.13.3).
+ * @ingroup link_tests */
 #include <cstddef>
 #include <cstring>
 
@@ -37,7 +39,8 @@ TEST(HubFill, WritesTheTableTheCallbacksAndTheUserAndFreezes) {
   EXPECT_NE(cfg.on_request, nullptr);
   EXPECT_NE(cfg.on_event, nullptr);
   EXPECT_EQ(cfg.user, &one.hub);
-  EXPECT_EQ(cfg.channels, 3U);  // what the application set stays: the hub writes the table and the callbacks only
+  EXPECT_EQ(cfg.channels, 3U);  // what the application set stays: the hub writes the
+                                // table and the callbacks only
   EXPECT_EQ(cfg.max_message, 256U);
   EXPECT_NE(one.hub.frozen, 0U);
 #if TPP_LINK_STREAMING
@@ -45,7 +48,8 @@ TEST(HubFill, WritesTheTableTheCallbacksAndTheUserAndFreezes) {
   EXPECT_NE(cfg.on_ritem, nullptr);
   EXPECT_EQ(cfg.stream_window, 1U);
 #else
-  EXPECT_EQ(cfg.on_item, nullptr);  // the item paths are out of this build, and so is the window
+  EXPECT_EQ(cfg.on_item,
+            nullptr);  // the item paths are out of this build, and so is the window
   EXPECT_EQ(cfg.on_ritem, nullptr);
   EXPECT_EQ(cfg.stream_window, 0U);
 #endif
@@ -94,10 +98,13 @@ TEST(HubFill, OtherRefusalsLeaveTheConfigUntouchedToo) {
   const tpp_link_config before = cfg;
   EXPECT_EQ(tpp_link_hub_fill(nullptr, &cfg), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_hub_fill(&one.hub, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_hub_fill(&empty, &cfg), TPP_LINK_E_INVALID_ARGUMENT);  // a hub with no service
+  EXPECT_EQ(tpp_link_hub_fill(&empty, &cfg),
+            TPP_LINK_E_INVALID_ARGUMENT);  // a hub with no service
   EXPECT_EQ(empty.frozen, 0U);
   tpp_link_config old = cfg;
-  old.struct_size = static_cast<std::uint32_t>(offsetof(tpp_link_config, codecs_len));  // does not cover codecs_len: the hub would write past it
+  old.struct_size = static_cast<std::uint32_t>(
+      offsetof(tpp_link_config,
+               codecs_len));  // does not cover codecs_len: the hub would write past it
   EXPECT_EQ(tpp_link_hub_fill(&one.hub, &old), TPP_LINK_E_ABI_MISMATCH);
   tpp_link_config major = cfg;
   major.abi_version = 0x00020000u;
@@ -114,7 +121,9 @@ TEST(HubFill, AgainOnAFrozenHubWritesTheSameNumbers) {
   ASSERT_EQ(tpp_link_hub_fill(&one.hub, &first), TPP_LINK_OK);
   ASSERT_EQ(tpp_link_hub_fill(&one.hub, &second), TPP_LINK_OK);
   EXPECT_EQ(std::memcmp(&first, &second, sizeof first), 0);
-  EXPECT_EQ(tpp_link_hub_fill(&one.hub, &first), TPP_LINK_E_INVALID_ARGUMENT);  // a config the hub has filled has callbacks: refused as any other
+  EXPECT_EQ(tpp_link_hub_fill(&one.hub, &first),
+            TPP_LINK_E_INVALID_ARGUMENT);  // a config the hub has filled has callbacks:
+                                           // refused as any other
 }
 
 TEST(HubFill, TheWindowIsTheHighestNeedAndNeverLowersTheConfigs) {

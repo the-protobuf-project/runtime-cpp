@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/mem.h
- * The only libc surface of the core: memcpy, memset and memcmp (and memmove, for the security library only). On a target with no C library (a bare-metal
- * syntax check, say) the prototypes are declared here instead of included. Also two one-line helpers for the sources: TPP_LINK_NOINLINE and
- * TPP_LINK_UNUSED.
+ * The only libc surface of the core: memcpy, memset and memcmp (and memmove, for the
+ * security library only). On a target with no C library (a bare-metal syntax check, say)
+ * the prototypes are declared here instead of included. Also two one-line helpers for the
+ * sources: TPP_LINK_NOINLINE and TPP_LINK_UNUSED.
  * @ingroup link_core */
 #ifndef TPP_LINK_CORE_MEM_H_
 #define TPP_LINK_CORE_MEM_H_
@@ -41,10 +42,12 @@ void *memmove(void *dst, const void *src, size_t n);
 #endif
 
 #if defined(__GNUC__) || defined(__clang__)
-/** Keeps a function out of line, so that its large locals are not in the frame of every caller. The function does the same either way. */
+/** Keeps a function out of line, so that its large locals are not in the frame of every
+ * caller. The function does the same either way. */
 #define TPP_LINK_NOINLINE __attribute__((noinline))
 #else
-/** Empty on a compiler that has no noinline attribute: the function does the same, only the stack may be deeper. */
+/** Empty on a compiler that has no noinline attribute: the function does the same, only
+ * the stack may be deeper. */
 #define TPP_LINK_NOINLINE
 #endif
 

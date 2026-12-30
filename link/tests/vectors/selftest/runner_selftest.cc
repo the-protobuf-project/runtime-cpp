@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/selftest/runner_selftest.cc Self-tests of the runner against the fake core: what a passing case does, and that each kind of difference fails. @ingroup link_tests */
+/** @file link/tests/vectors/selftest/runner_selftest.cc Self-tests of the runner against
+ * the fake core: what a passing case does, and that each kind of difference fails.
+ * @ingroup link_tests */
 #include "gtest/gtest.h"
 #include "link/tests/vectors/selftest/selftest_util.h"
 
@@ -17,7 +19,8 @@ void ScriptUp() {
     if (name == "up") {
       fake::Instance().tx.push_back({0xAA, 0xBB});
       fake::Instance().state = TPP_LINK_STATE_HELLO;
-      const std::uint32_t* d = fake::Instance().cfg.names_prefix_digests;  // only valid while the link lives
+      const std::uint32_t* d =
+          fake::Instance().cfg.names_prefix_digests;  // only valid while the link lives
       g_digest1 = d != nullptr ? d[1] : 0u;
       if (fake::Instance().cfg.codecs_len > 1) {
         g_codec1 = fake::Instance().cfg.codecs[1];
@@ -28,9 +31,10 @@ void ScriptUp() {
 
 TEST(RunnerSelf, PassingCaseDrivesTheApi) {
   ScriptUp();
-  EXPECT_TRUE(
-      Passed("case ok\n  link mtu=23 names=1 digests=00000000,0000002A schema=BCA9AFE5 codecs=1,0 reliable=0\n"
-             "  up 11223344\n  tx AABB\n  state HELLO\n  count CRC=0\n  deadline -\nend\n"));
+  EXPECT_TRUE(Passed(
+      "case ok\n  link mtu=23 names=1 digests=00000000,0000002A schema=BCA9AFE5 "
+      "codecs=1,0 reliable=0\n"
+      "  up 11223344\n  tx AABB\n  state HELLO\n  count CRC=0\n  deadline -\nend\n"));
   const fake::Core& c = fake::Instance();
   EXPECT_TRUE(c.memory_ok);
   EXPECT_FALSE(c.live);
@@ -43,7 +47,8 @@ TEST(RunnerSelf, PassingCaseDrivesTheApi) {
   EXPECT_EQ(c.cfg.schema_digest, 0xBCA9AFE5u);
   EXPECT_EQ(c.cfg.codecs_len, 2u);
   EXPECT_EQ(g_codec1, 0u);
-  EXPECT_EQ(c.cfg.transport_flags, TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED);
+  EXPECT_EQ(c.cfg.transport_flags,
+            TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED);
   EXPECT_EQ(c.cfg.reassembly_timeout_ms, 3000u);
   EXPECT_EQ(c.cfg.setup_timeout_ms, 10000u);
 }
@@ -58,7 +63,8 @@ TEST(RunnerSelf, WrongTxFailsWithLineAndBytes) {
 
 TEST(RunnerSelf, TxDashFailsWhenBytesComeBack) {
   ScriptUp();
-  EXPECT_TRUE(Has(Failed("case t\n  up 11223344\n  tx -\nend\n"), "(nothing expected) expected -, actual AABB"));
+  EXPECT_TRUE(Has(Failed("case t\n  up 11223344\n  tx -\nend\n"),
+                  "(nothing expected) expected -, actual AABB"));
   fake::Reset();
   EXPECT_TRUE(Passed("case t\n  tx -\nend\n"));
   fake::Reset();
@@ -87,7 +93,8 @@ TEST(RunnerSelf, UnconsumedCallbackFailsAtEnd) {
     }
   };
   const std::string m = Failed("case left_over\n  rx 00\nend\n");
-  EXPECT_TRUE(Has(m, "demo.linkvec:4: case left_over: callbacks not consumed by a 'got' before end"));
+  EXPECT_TRUE(Has(
+      m, "demo.linkvec:4: case left_over: callbacks not consumed by a 'got' before end"));
   EXPECT_TRUE(Has(m, "event CAN_SEND"));
 }
 
@@ -98,16 +105,20 @@ TEST(RunnerSelf, WrongCounterFails) {
   const std::string m = Failed("case c\n  count CRC=2\nend\n");
   EXPECT_TRUE(Has(m, "count CRC: expected 2, actual 1"));
   EXPECT_TRUE(Has(m, "CRC=1 REFUSED_BUSY=4"));
-  EXPECT_TRUE(Passed("case c\n  count CRC=1 REFUSED_BUSY=4 BAD_FORMAT=0 PACKETS_IN=0\nend\n"));
-  EXPECT_TRUE(Has(Failed("case c\n  count REFUSED_BUSY=3\nend\n"), "REFUSED_BUSY: expected 3, actual 4"));
+  EXPECT_TRUE(
+      Passed("case c\n  count CRC=1 REFUSED_BUSY=4 BAD_FORMAT=0 PACKETS_IN=0\nend\n"));
+  EXPECT_TRUE(Has(Failed("case c\n  count REFUSED_BUSY=3\nend\n"),
+                  "REFUSED_BUSY: expected 3, actual 4"));
 }
 
 TEST(RunnerSelf, StateAndDeadlineMismatchFail) {
   fake::Reset();
   fake::Instance().deadline = 500;
-  EXPECT_TRUE(Has(Failed("case s\n  state OPEN\nend\n"), "state: expected OPEN, actual CLOSED"));
+  EXPECT_TRUE(
+      Has(Failed("case s\n  state OPEN\nend\n"), "state: expected OPEN, actual CLOSED"));
   EXPECT_TRUE(Passed("case d\n  deadline 500\n  state CLOSED\nend\n"));
-  EXPECT_TRUE(Has(Failed("case d\n  deadline -\nend\n"), "deadline: expected -, actual 500"));
+  EXPECT_TRUE(
+      Has(Failed("case d\n  deadline -\nend\n"), "deadline: expected -, actual 500"));
   EXPECT_TRUE(Has(Failed("case d\n  deadline 501\nend\n"), "expected 501, actual 500"));
 }
 

@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/messages/deliver_ids_test.cc The id check of delivery (spec.md sections 3.6, 7.3): an id outside the agreed names never reaches the handler, the publish ids of the names are delivered, a REPLY or CANCEL for no call is dropped, a REQUEST with an unusable id is UNKNOWN_ID, and what a callback may call. @ingroup link_tests */
+/** @file link/tests/messages/deliver_ids_test.cc The id check of delivery (spec.md
+ * sections 3.6, 7.3): an id outside the agreed names never reaches the handler, the
+ * publish ids of the names are delivered, a REPLY or CANCEL for no call is dropped, a
+ * REQUEST with an unusable id is UNKNOWN_ID, and what a callback may call.
+ * @ingroup link_tests */
 #include <cstdint>
 #include <string>
 
@@ -22,8 +26,9 @@ std::string Ack(std::uint32_t status, std::uint32_t seq) {
 
 TEST(Deliver, AnIdOutsideTheAgreedNamesIsUnknownIdAndNeverReachesTheHandler) {
   MsgRig r;
-  r.Open();                                                        // 32..34
-  const char* ids[] = {"1F", "23", "63", "FF7F", "8060", "FF7F"};  // 31, 35, 99, 16383, 12288, 16383
+  r.Open();  // 32..34
+  const char* ids[] = {"1F",   "23",   "63",
+                       "FF7F", "8060", "FF7F"};  // 31, 35, 99, 16383, 12288, 16383
   std::uint32_t seq = 0;
   for (const char* id : ids) {
     const std::string seqs = Ack(3, seq).substr(4);
@@ -31,7 +36,8 @@ TEST(Deliver, AnIdOutsideTheAgreedNamesIsUnknownIdAndNeverReachesTheHandler) {
     EXPECT_EQ(r.Tx(), Ack(3, seq)) << id;
     ++seq;
   }
-  EXPECT_EQ(r.Rx("1010002301"), TPP_LINK_OK);  // best effort, id 35: counted, not answered
+  EXPECT_EQ(r.Rx("1010002301"),
+            TPP_LINK_OK);  // best effort, id 35: counted, not answered
   EXPECT_EQ(r.Tx(), "-");
   EXPECT_TRUE(r.got.empty());
   EXPECT_COUNT(r, refused_unknown_id, 7U);
@@ -51,7 +57,8 @@ TEST(Deliver, AReplyAndACancelForNoCallAreDroppedAndAnsweredOk) {
   r.Open();
   EXPECT_EQ(r.Rx("12220009000008D00F"), TPP_LINK_OK);  // REPLY, call 9, status 0
   EXPECT_EQ(r.Tx(), "202000");
-  EXPECT_EQ(r.Rx("1223010900"), TPP_LINK_OK);  // CANCEL, call 9, on another channel's seq space
+  EXPECT_EQ(r.Rx("1223010900"),
+            TPP_LINK_OK);  // CANCEL, call 9, on another channel's seq space
   EXPECT_EQ(r.Tx(), "202001");
   EXPECT_TRUE(r.got.empty());
   EXPECT_TRUE(r.log.empty());

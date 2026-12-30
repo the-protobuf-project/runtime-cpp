@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/starter/device.c The device of device.h. No platform call: the clock, the temperature and the notes are the hooks of device_config. The handlers of the service are given the time (now_ms); the
-   replay is sent from its start step and from its ready step, which the service runs after a send that found no room: no turn retries it. The steps of the replay are in
-   device_replay.c (device_replay.h). @ingroup link_examples */
+/** @file link/examples/starter/device.c The device of device.h. No platform call: the
+   clock, the temperature and the notes are the hooks of device_config. The handlers of
+   the service are given the time (now_ms); the replay is sent from its start step and
+   from its ready step, which the service runs after a send that found no room: no turn
+   retries it. The steps of the replay are in device_replay.c (device_replay.h).
+   @ingroup link_examples */
 #include "device.h"
 
 #include <string.h>
@@ -12,7 +15,9 @@
 #include "duration.h"
 #include "link.table.h"
 
-#define CALL_SLACK_MS 20u /* how soon to come back while a publish waits for room, or the transport is not ready */
+#define CALL_SLACK_MS                                                                    \
+    20u /* how soon to come back while a publish waits for room, or the transport is not \
+           ready */
 #define STREAM_WINDOW 2u
 #define SLOTS_RX_TX 2u
 #define MAX_CALLS 4u
@@ -22,7 +27,8 @@ static uint64_t now_of(const device *d) {
     return d->cfg.now_ms(d->cfg.user);
 }
 
-/* Gives a note of kind with a and b to the application, when it asked for notes (device_replay.h: the replay gives notes too). */
+/* Gives a note of kind with a and b to the application, when it asked for notes
+ * (device_replay.h: the replay gives notes too). */
 void device_say(const device *d, uint32_t kind, int64_t a, int64_t b) {
     device_note n;
     n.kind = kind;
@@ -33,19 +39,27 @@ void device_say(const device *d, uint32_t kind, int64_t a, int64_t b) {
     }
 }
 
-/* ConfigureReporting: an interval from 100 ms to 60 s, the limits included, is the one in use and is answered as asked, to the nanosecond. Any other, or none, is INVALID_ARGUMENT
-   with no response, and nothing changes: the interval in use stays (decided 2026-12-28). A reply that cannot be queued is BUSY: sent again. */
-static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ConfigureReportingRequest *req, uint64_t now_ms) {
+/* ConfigureReporting: an interval from 100 ms to 60 s, the limits included, is the one in
+   use and is answered as asked, to the nanosecond. Any other, or none, is
+   INVALID_ARGUMENT with no response, and nothing changes: the interval in use stays
+   (decided 2026-12-28). A reply that cannot be queued is BUSY: sent again. */
+static int32_t on_configure(void *user, const thermo_link_call_ctx *cx,
+                            const acme_thermo_v1_ConfigureReportingRequest *req,
+                            uint64_t now_ms) {
     device *d = (device *)user;
     uint64_t asked = duration_ms(&req->interval);
     acme_thermo_v1_ConfigureReportingResponse rep;
-    int refused = !req->has_interval || !duration_within_ms(&req->interval, DEVICE_MIN_INTERVAL_MS, DEVICE_MAX_INTERVAL_MS);
+    int refused =
+        !req->has_interval || !duration_within_ms(&req->interval, DEVICE_MIN_INTERVAL_MS,
+                                                  DEVICE_MAX_INTERVAL_MS);
     memset(&rep, 0, sizeof rep);
     if (!refused) {
         rep.has_interval = true;
         rep.interval = req->interval;
     }
-    if (thermo_link_reply_configure_reporting(cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_ms) != TPP_LINK_OK) {
+    if (thermo_link_reply_configure_reporting(
+            cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_ms) !=
+        TPP_LINK_OK) {
         return TPP_LINK_E_BUSY;
     }
     if (refused) {
@@ -58,20 +72,27 @@ static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const ac
     return TPP_LINK_OK;
 }
 
-/** Sets the device up with cfg and fills link_cfg for the factory; INVALID_ARGUMENT when a hook is missing. */
+/** Sets the device up with cfg and fills link_cfg for the factory; INVALID_ARGUMENT when
+ * a hook is missing. */
 int32_t device_setup(device *d, const device_config *cfg, tpp_link_config *link_cfg) {
     int32_t rc;
-    if (d == NULL || cfg == NULL || link_cfg == NULL || cfg->now_ms == NULL || cfg->temperature == NULL) {
+    if (d == NULL || cfg == NULL || link_cfg == NULL || cfg->now_ms == NULL ||
+        cfg->temperature == NULL) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     memset(d, 0, sizeof *d);
     d->cfg = *cfg;
     d->interval_ms = DEVICE_DEFAULT_INTERVAL_MS;
     d->started_ms = now_of(d);
-    *link_cfg =
-        (tpp_link_config){TPP_LINK_HEAD(tpp_link_config),        .max_packet = DEVICE_UNIT, .mtu = DEVICE_UNIT,      .channels = LINK_TABLE_CHANNELS_NEEDED,
-                          .max_message = LINK_TABLE_MAX_MESSAGE, .rx_slots = SLOTS_RX_TX,   .tx_slots = SLOTS_RX_TX, .max_calls = MAX_CALLS,
-                          .stream_window = STREAM_WINDOW};
+    *link_cfg = (tpp_link_config){TPP_LINK_HEAD(tpp_link_config),
+                                  .max_packet = DEVICE_UNIT,
+                                  .mtu = DEVICE_UNIT,
+                                  .channels = LINK_TABLE_CHANNELS_NEEDED,
+                                  .max_message = LINK_TABLE_MAX_MESSAGE,
+                                  .rx_slots = SLOTS_RX_TX,
+                                  .tx_slots = SLOTS_RX_TX,
+                                  .max_calls = MAX_CALLS,
+                                  .stream_window = STREAM_WINDOW};
     if (cfg->on_event != NULL) { /* before fill: the hub is frozen after it */
         rc = tpp_link_hub_on_event(&d->hub, cfg->on_event, cfg->user);
         if (rc != TPP_LINK_OK) {
@@ -90,10 +111,13 @@ int32_t device_start(device *d, tpp_link_conn *conn) {
     }
     d->conn = conn;
     rc = thermo_link_serve_configure_reporting(&d->svc, on_configure, d);
-    return rc != TPP_LINK_OK ? rc : thermo_link_serve_replay_readings(&d->svc, &device_replay_steps, d);
+    return rc != TPP_LINK_OK
+               ? rc
+               : thermo_link_serve_replay_readings(&d->svc, &device_replay_steps, d);
 }
 
-/* Takes a reading when one is due: into the ring, and marked to be published when the session is open. */
+/* Takes a reading when one is due: into the ring, and marked to be published when the
+ * session is open. */
 static void sample(device *d, uint64_t now) {
     acme_thermo_v1_Reading *r;
     if (now < d->next_ms) {
@@ -108,7 +132,8 @@ static void sample(device *d, uint64_t now) {
     d->unsent = tpp_link_get_state(tpp_link_conn_link(d->conn)) == TPP_LINK_STATE_OPEN;
 }
 
-/* Publishes the newest reading; WOULD_BLOCK keeps it for the next turn, any other refusal drops it (a reading is not worth a queue). */
+/* Publishes the newest reading; WOULD_BLOCK keeps it for the next turn, any other refusal
+ * drops it (a reading is not worth a queue). */
 static void publish(device *d, uint64_t now) {
     acme_thermo_v1_PublishReadingRequest pr;
     int32_t rc;
@@ -123,18 +148,21 @@ static void publish(device *d, uint64_t now) {
     }
     d->unsent = 0;
     if (rc == TPP_LINK_OK) {
-        device_say(d, DEVICE_NOTE_PUBLISHED, (int64_t)d->total - 1, pr.reading.centi_celsius);
+        device_say(d, DEVICE_NOTE_PUBLISHED, (int64_t)d->total - 1,
+                   pr.reading.centi_celsius);
     }
 }
 
-/** One turn: steps the link, takes and publishes a reading when one is due, and writes the time to come back in wake_ms. */
+/** One turn: steps the link, takes and publishes a reading when one is due, and writes
+ * the time to come back in wake_ms. */
 int32_t device_turn(device *d, uint64_t *wake_ms) {
     uint64_t next = 0u, now, wake;
     int32_t rc;
     do {
         now = now_of(d);
         rc = tpp_link_conn_step(d->conn, now, &next);
-        if (rc != TPP_LINK_OK) { /* a transport that is not ready (a nonce that has no entropy yet): come back soon */
+        if (rc != TPP_LINK_OK) { /* a transport that is not ready (a nonce that has no
+                                    entropy yet): come back soon */
             *wake_ms = now + (uint64_t)CALL_SLACK_MS * 5u;
             return rc;
         }

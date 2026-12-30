@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/mqtt/client/encode.c The packets that the minimal MQTT client writes; see packet.h. @ingroup link_stacks */
+/** @file link/platforms/stacks/mqtt/client/encode.c The packets that the minimal MQTT
+ * client writes; see packet.h. @ingroup link_stacks */
 #include <stddef.h>
 #include <string.h>
 
 #include "link/platforms/stacks/mqtt/client/wire.h"
 #include "tpp/link/codes.h"
 
-/* The fixed header of a packet of type_flags whose rest is body bytes: its size in out, or a negative code. */
+/* The fixed header of a packet of type_flags whose rest is body bytes: its size in out,
+ * or a negative code. */
 int32_t tpp_mqtt_head(uint8_t *out, uint32_t cap, uint8_t type_flags, uint32_t body) {
     if (cap < 1u) {
         return TPP_LINK_E_BUFFER_TOO_SMALL;
@@ -17,7 +19,8 @@ int32_t tpp_mqtt_head(uint8_t *out, uint32_t cap, uint8_t type_flags, uint32_t b
     if (k < 0) {
         return k;
     }
-    return cap - 1u - (uint32_t)k < body ? TPP_LINK_E_BUFFER_TOO_SMALL : (int32_t)(1u + (uint32_t)k);
+    return cap - 1u - (uint32_t)k < body ? TPP_LINK_E_BUFFER_TOO_SMALL
+                                         : (int32_t)(1u + (uint32_t)k);
 }
 
 /* Writes a 16-bit value and returns the next place. */
@@ -37,15 +40,18 @@ uint8_t *tpp_mqtt_put_str(uint8_t *o, const uint8_t *s, uint32_t n) {
 }
 
 int32_t tpp_mqtt_enc_connect(uint8_t *out, uint32_t cap, const tpp_mqtt_params *p) {
-    if (p == NULL || p->client_id == NULL || p->client_id[0] == '\0' || p->keep_alive_s > 65535u || p->receive_max == 0u || p->receive_max > 65535u) {
+    if (p == NULL || p->client_id == NULL || p->client_id[0] == '\0' ||
+        p->keep_alive_s > 65535u || p->receive_max == 0u || p->receive_max > 65535u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    const uint32_t id = (uint32_t)strlen(p->client_id), user = p->user != NULL ? (uint32_t)strlen(p->user) : 0u;
+    const uint32_t id = (uint32_t)strlen(p->client_id),
+                   user = p->user != NULL ? (uint32_t)strlen(p->user) : 0u;
     const uint32_t pass = p->password != NULL ? p->password_len : 0u;
     if (id > 65535u || user > 65535u || pass > 65535u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    const uint32_t body = 10u + 4u + 2u + id + (p->user != NULL ? 2u + user : 0u) + (p->password != NULL ? 2u + pass : 0u);
+    const uint32_t body = 10u + 4u + 2u + id + (p->user != NULL ? 2u + user : 0u) +
+                          (p->password != NULL ? 2u + pass : 0u);
     const int32_t h = tpp_mqtt_head(out, cap, 0x10u, body);
     if (h < 0) {
         return h;
@@ -54,7 +60,9 @@ int32_t tpp_mqtt_enc_connect(uint8_t *out, uint32_t cap, const tpp_mqtt_params *
     static const uint8_t kName[7] = {0x00, 0x04, 'M', 'Q', 'T', 'T', 0x05};
     memcpy(o, kName, sizeof kName);
     o += sizeof kName;
-    *o++ = (uint8_t)(0x02u | (p->user != NULL ? 0x80u : 0u) | (p->password != NULL ? 0x40u : 0u)); /* Clean Start 1, no will, no retain */
+    *o++ = (uint8_t)(0x02u | (p->user != NULL ? 0x80u : 0u) |
+                     (p->password != NULL ? 0x40u
+                                          : 0u)); /* Clean Start 1, no will, no retain */
     o = tpp_mqtt_put16(o, p->keep_alive_s);
     *o++ = 3u; /* properties: Receive Maximum only */
     *o++ = 0x21u;
@@ -69,7 +77,8 @@ int32_t tpp_mqtt_enc_connect(uint8_t *out, uint32_t cap, const tpp_mqtt_params *
     return (int32_t)(o - out);
 }
 
-int32_t tpp_mqtt_enc_subscribe(uint8_t *out, uint32_t cap, uint32_t id, const uint8_t *filter, uint32_t len) {
+int32_t tpp_mqtt_enc_subscribe(uint8_t *out, uint32_t cap, uint32_t id,
+                               const uint8_t *filter, uint32_t len) {
     if (filter == NULL || len == 0u || len > 65535u || id == 0u || id > 65535u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
@@ -84,14 +93,18 @@ int32_t tpp_mqtt_enc_subscribe(uint8_t *out, uint32_t cap, uint32_t id, const ui
     return (int32_t)(o - out);
 }
 
-int32_t tpp_mqtt_enc_publish(uint8_t *out, uint32_t cap, uint32_t id, const uint8_t *topic, uint32_t topic_len, const uint8_t *payload, uint32_t payload_len) {
-    if (topic == NULL || topic_len == 0u || topic_len > 65535u || id == 0u || id > 65535u || (payload == NULL && payload_len > 0u)) {
+int32_t tpp_mqtt_enc_publish(uint8_t *out, uint32_t cap, uint32_t id,
+                             const uint8_t *topic, uint32_t topic_len,
+                             const uint8_t *payload, uint32_t payload_len) {
+    if (topic == NULL || topic_len == 0u || topic_len > 65535u || id == 0u ||
+        id > 65535u || (payload == NULL && payload_len > 0u)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     if (payload_len > TPP_MQTT_MAX_REMAINING - 5u - topic_len) {
         return TPP_LINK_E_TOO_LARGE;
     }
-    const int32_t h = tpp_mqtt_head(out, cap, 0x32u, 2u + topic_len + 2u + 1u + payload_len);
+    const int32_t h =
+        tpp_mqtt_head(out, cap, 0x32u, 2u + topic_len + 2u + 1u + payload_len);
     if (h < 0) {
         return h;
     }

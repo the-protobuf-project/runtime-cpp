@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/peer_test.cpp peer_test.cpp: Runner::check_peer: a program with no output that needs the link still hears, within a bounded time, of a peer that is gone without a word. @ingroup fw_core */
+/** @file firmware/core/tests/peer_test.cpp peer_test.cpp: Runner::check_peer: a program
+ * with no output that needs the link still hears, within a bounded time, of a peer that
+ * is gone without a word. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Life;

@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/factories/rigs.hpp
- * The three transports of the factory tests, each as a rig: two storages are filled by the factory of its driver (MakeA and MakeB are the only lines
- * that name a transport) and a test body that takes a rig works for all of them.
+ * The three transports of the factory tests, each as a rig: two storages are filled by
+ * the factory of its driver (MakeA and MakeB are the only lines that name a transport)
+ * and a test body that takes a rig works for all of them.
  * @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_FACTORIES_RIGS_HPP_
 #define TPP_LINK_TESTS_FACTORIES_RIGS_HPP_
@@ -18,18 +19,22 @@ namespace factories {
 
 using namespace tpp::link;  // NOLINT: a test header
 
-/** Both ends use these limits: stream = true so that the one body also runs over a byte stream. */
-inline constexpr Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64, .stream = true};
+/** Both ends use these limits: stream = true so that the one body also runs over a byte
+ * stream. */
+inline constexpr Limits kLimits{
+    .max_packet = 244, .mtu = 244, .max_message = 64, .stream = true};
 /** What a factory fills. */
 using Store = Storage<kLimits>;
 
-/** Two UDP sockets on 127.0.0.1 that name each other: both are made by Connect and owned by their storage. */
+/** Two UDP sockets on 127.0.0.1 that name each other: both are made by Connect and owned
+ * by their storage. */
 class UdpRig {
  public:
   /** Learns two free ports. */
   UdpRig() {
     tpp_host_udp a, b;  // learn two free ports, then let them go
-    ok_ = tpp_host_udp_open(&a, nullptr, 0, 0) == TPP_LINK_OK && tpp_host_udp_open(&b, nullptr, 0, 0) == TPP_LINK_OK;
+    ok_ = tpp_host_udp_open(&a, nullptr, 0, 0) == TPP_LINK_OK &&
+          tpp_host_udp_open(&b, nullptr, 0, 0) == TPP_LINK_OK;
     port_a_ = tpp_host_udp_port(&a);
     port_b_ = tpp_host_udp_port(&b);
     tpp_host_udp_close(&a);
@@ -56,7 +61,8 @@ class UdpRig {
   char to_a_[32] = {}, to_b_[32] = {};     ///< The addresses that reach A and B.
 };
 
-/** A pty: end A borrows the master side the rig holds (Use), end B opens the device by its path (Connect). */
+/** A pty: end A borrows the master side the rig holds (Use), end B opens the device by
+ * its path (Connect). */
 class SerialRig {
  public:
   /** Opens the master side. */

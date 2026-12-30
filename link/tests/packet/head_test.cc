@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/packet/head_test.cc The message header (spec.md section 7.1): every kind, its limits, and every malformed form. @ingroup link_tests */
+/** @file link/tests/packet/head_test.cc The message header (spec.md section 7.1): every
+ * kind, its limits, and every malformed form. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -12,7 +13,8 @@ using namespace tpp_test;
 
 // Parses a header on an exact-size copy of in; rc is the return code.
 tpp_link_msg_head ParseHead(std::uint32_t kind, const Bytes& in, std::int32_t* rc) {
-  const Bytes copy(in);  // NOLINT(performance-unnecessary-copy-initialization): its end is the end of the block, for ASan
+  const Bytes copy(in);  // NOLINT(performance-unnecessary-copy-initialization): its end
+                         // is the end of the block, for ASan
   tpp_link_msg_head h;
   std::memset(&h, 0xFF, sizeof h);
   *rc = tpp_link_pkt_head(kind, copy.data(), static_cast<std::uint32_t>(copy.size()), &h);
@@ -23,7 +25,9 @@ tpp_link_msg_head ParseHead(std::uint32_t kind, const Bytes& in, std::int32_t* r
 bool CutsAreRefused(std::uint32_t kind, const Bytes& header) {
   for (std::size_t len = 0; len < header.size(); ++len) {
     std::int32_t rc = 0;
-    ParseHead(kind, Bytes(header.begin(), header.begin() + static_cast<std::ptrdiff_t>(len)), &rc);
+    ParseHead(kind,
+              Bytes(header.begin(), header.begin() + static_cast<std::ptrdiff_t>(len)),
+              &rc);
     if (rc != TPP_LINK_E_INVALID_ARGUMENT) {
       return false;
     }
@@ -33,7 +37,8 @@ bool CutsAreRefused(std::uint32_t kind, const Bytes& header) {
 
 TEST(MsgHead, PublishId) {
   std::int32_t rc = 0;
-  tpp_link_msg_head h = ParseHead(TPP_LINK_KIND_PUBLISH, Hex("20 08 CC"), &rc);  // the payload follows the header
+  tpp_link_msg_head h = ParseHead(TPP_LINK_KIND_PUBLISH, Hex("20 08 CC"),
+                                  &rc);  // the payload follows the header
   ASSERT_EQ(rc, TPP_LINK_OK);
   EXPECT_EQ(h.kind, TPP_LINK_KIND_PUBLISH);
   EXPECT_EQ(h.id, 32);
@@ -65,7 +70,8 @@ TEST(MsgHead, PublishErrors) {
 
 TEST(MsgHead, RequestOfX2) {
   std::int32_t rc = 0;
-  const tpp_link_msg_head h = ParseHead(TPP_LINK_KIND_REQUEST, Hex("21 01 00 88 27 08 D0 0F"), &rc);
+  const tpp_link_msg_head h =
+      ParseHead(TPP_LINK_KIND_REQUEST, Hex("21 01 00 88 27 08 D0 0F"), &rc);
   ASSERT_EQ(rc, TPP_LINK_OK);
   EXPECT_EQ(h.id, 33);
   EXPECT_EQ(h.call_id, 1);
@@ -108,8 +114,11 @@ TEST(MsgHead, Reply) {
   EXPECT_EQ(h.call_id, 1);
   EXPECT_EQ(h.status, 0);
   EXPECT_EQ(h.size, 3);
-  for (std::uint32_t status : {1u, 16u, 17u, 255u}) {  // 17..255 are reserved: reported by the layer above, not an error here
-    h = ParseHead(TPP_LINK_KIND_REPLY, Bytes{0x02, 0x00, static_cast<std::uint8_t>(status)}, &rc);
+  for (std::uint32_t status :
+       {1u, 16u, 17u,
+        255u}) {  // 17..255 are reserved: reported by the layer above, not an error here
+    h = ParseHead(TPP_LINK_KIND_REPLY,
+                  Bytes{0x02, 0x00, static_cast<std::uint8_t>(status)}, &rc);
     ASSERT_EQ(rc, TPP_LINK_OK);
     EXPECT_EQ(h.status, status);
   }
@@ -131,13 +140,15 @@ TEST(MsgHead, Cancel) {
   EXPECT_TRUE(CutsAreRefused(TPP_LINK_KIND_CANCEL, Hex("05 00")));
 }
 
-// The five kinds of streaming (spec.md sections 7.1 and 7.7), parsed only in a build with streaming; without it they are unknown kinds (the next test).
+// The five kinds of streaming (spec.md sections 7.1 and 7.7), parsed only in a build with
+// streaming; without it they are unknown kinds (the next test).
 TEST(MsgHead, StreamingKinds) {
   if (TPP_LINK_STREAMING == 0) {
     GTEST_SKIP() << "built with TPP_LINK_STREAMING=0";
   }
   std::int32_t rc = 0;
-  for (std::uint32_t kind : {TPP_LINK_KIND_ITEM, TPP_LINK_KIND_RITEM}) {  // call_id, then the payload
+  for (std::uint32_t kind :
+       {TPP_LINK_KIND_ITEM, TPP_LINK_KIND_RITEM}) {  // call_id, then the payload
     const tpp_link_msg_head h = ParseHead(kind, Hex("05 00 AA BB"), &rc);
     ASSERT_EQ(rc, TPP_LINK_OK);
     EXPECT_EQ(h.call_id, 5);
@@ -150,8 +161,9 @@ TEST(MsgHead, StreamingKinds) {
   ParseHead(TPP_LINK_KIND_END, Hex("05 00"), &rc);
   EXPECT_EQ(rc, TPP_LINK_OK);
   ParseHead(TPP_LINK_KIND_END, Hex("05 00 AA"), &rc);
-  EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);                               // an END has no payload
-  for (std::uint32_t kind : {TPP_LINK_KIND_GRANT, TPP_LINK_KIND_RGRANT}) {  // call_id and limit
+  EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);  // an END has no payload
+  for (std::uint32_t kind :
+       {TPP_LINK_KIND_GRANT, TPP_LINK_KIND_RGRANT}) {  // call_id and limit
     const tpp_link_msg_head h = ParseHead(kind, Hex("05 00 FE"), &rc);
     ASSERT_EQ(rc, TPP_LINK_OK);
     EXPECT_EQ(h.call_id, 5);
@@ -174,9 +186,12 @@ TEST(MsgHead, UnknownKindsAreUnsupportedNotMalformed) {
 TEST(MsgHead, BadArguments) {
   tpp_link_msg_head h;
   const Bytes b = Hex("20");
-  EXPECT_EQ(tpp_link_pkt_head(TPP_LINK_KIND_PUBLISH, b.data(), 1, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_pkt_head(TPP_LINK_KIND_PUBLISH, nullptr, 1, &h), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_pkt_head(TPP_LINK_KIND_PUBLISH, nullptr, 0, &h), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_pkt_head(TPP_LINK_KIND_PUBLISH, b.data(), 1, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_pkt_head(TPP_LINK_KIND_PUBLISH, nullptr, 1, &h),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_pkt_head(TPP_LINK_KIND_PUBLISH, nullptr, 0, &h),
+            TPP_LINK_E_INVALID_ARGUMENT);
 }
 
 }  // namespace

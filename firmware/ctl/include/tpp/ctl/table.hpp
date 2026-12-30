@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/ctl/include/tpp/ctl/table.hpp table.hpp: what a generated command-line client knows of its service: the names of the methods, fields and enum values. nanopb's own descriptors say where a field is in
- * memory and how large it is, so nothing of that is here. The rows are written by protoc-gen-firmware (gen/host/NAME.ctl.cpp) and never by hand. @ingroup fw_ctl */
+/** @file firmware/ctl/include/tpp/ctl/table.hpp table.hpp: what a generated command-line
+ * client knows of its service: the names of the methods, fields and enum values. nanopb's
+ * own descriptors say where a field is in memory and how large it is, so nothing of that
+ * is here. The rows are written by protoc-gen-firmware (gen/host/NAME.ctl.cpp) and never
+ * by hand. @ingroup fw_ctl */
 #ifndef TPP_CTL_TABLE_HPP_
 #define TPP_CTL_TABLE_HPP_
 
@@ -44,7 +47,9 @@ struct FieldRow {
   const char* help;                      ///< The first sentence of its comment, or "".
   std::span<const EnumRow> values = {};  ///< Type::Enum: the values.
   const MessageRow* message = nullptr;   ///< Type::Message: what is in it.
-  const char* fill = nullptr;            ///< The text that a request has here when nobody gives one: the name of a singleton. Null: none.
+  /// The text that a request has here when nobody gives one: the name of a singleton.
+  /// Null: none.
+  const char* fill = nullptr;
 };
 
 /// One message.
@@ -64,19 +69,25 @@ enum class Kind : std::uint8_t {
 
 /// One method: a command of the program.
 struct MethodRow {
-  const char* command;                                         ///< The word of the command line: SwitchLed is switch-led.
-  const char* name;                                            ///< The name in the proto.
-  Kind kind;                                                   ///< What travels.
-  const char* help;                                            ///< The first sentence of its comment, or "".
-  const MessageRow& request;                                   ///< The request, or one item of its stream.
-  const MessageRow& reply;                                     ///< The reply, or one item of its stream.
-  link::Status (*start)(const void* service, Flight& flight);  ///< Starts the call on the generated service.
+  /// The word of the command line: SwitchLed is switch-led.
+  const char* command;
+  const char* name;  ///< The name in the proto.
+  Kind kind;         ///< What travels.
+  /// The first sentence of its comment, or "".
+  const char* help;
+  /// The request, or one item of its stream.
+  const MessageRow& request;
+  /// The reply, or one item of its stream.
+  const MessageRow& reply;
+  /// Starts the call on the generated service.
+  link::Status (*start)(const void* service, Flight& flight);
 };
 
 /// The whole program.
 struct Program {
-  const char* name;                    ///< The name of the program.
-  const char* help;                    ///< The first sentence of the comment of the service, or "".
+  const char* name;  ///< The name of the program.
+  /// The first sentence of the comment of the service, or "".
+  const char* help;
   std::span<const MethodRow> methods;  ///< The commands.
 };
 

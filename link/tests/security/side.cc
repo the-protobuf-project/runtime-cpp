@@ -1,18 +1,22 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/security/side.cc side.cc: one link of the pair with its application, its key table and its crypto (Side in pair.h). @ingroup link_tests */
+/** @file link/tests/security/side.cc side.cc: one link of the pair with its application,
+ * its key table and its crypto (Side in pair.h). @ingroup link_tests */
 #include "pair.h"
 
 namespace tpp_sec {
 namespace {
 
 /// The transport facts of both sides: whole units, integrity, ordered, reliable.
-constexpr uint32_t kFlags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+constexpr uint32_t kFlags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                            TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
 
 }  // namespace
 
-/// Makes the link from its configuration, and enables security with key 1 when secure; link is null when either fails.
-Side::Side(uint32_t nonce, uint32_t mtu, bool secure, const Key& k) : key(k), nonce_(nonce), secure_(secure) {
+/// Makes the link from its configuration, and enables security with key 1 when secure;
+/// link is null when either fails.
+Side::Side(uint32_t nonce, uint32_t mtu, bool secure, const Key& k)
+    : key(k), nonce_(nonce), secure_(secure) {
   digests_ = {0u, 0x01020304u};
   cfg_.struct_size = sizeof cfg_;
   cfg_.abi_version = TPP_LINK_ABI_VERSION;
@@ -101,7 +105,8 @@ tpp_link_security_counters Side::counters() const {
   return c;
 }
 
-/// Publishes payload on channel 1, id 32 (acknowledged when ack is not 0); the result of tpp_link_publish.
+/// Publishes payload on channel 1, id 32 (acknowledged when ack is not 0); the result of
+/// tpp_link_publish.
 int32_t Side::publish(const Unit& payload, uint32_t ack, uint64_t now) {
   tpp_link_publish_args a = {};
   a.struct_size = sizeof a;

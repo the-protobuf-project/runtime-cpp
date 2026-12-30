@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/minigtest/gtest/test.h Test, TEST and TEST_F, the list of registered tests and the runner that main calls. @ingroup link_tests */
+/** @file link/tests/minigtest/gtest/test.h Test, TEST and TEST_F, the list of registered
+ * tests and the runner that main calls. @ingroup link_tests */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_TEST_H_
 #define TPP_TESTS_MINIGTEST_GTEST_TEST_H_
 
@@ -15,7 +16,8 @@
 
 namespace testing {
 
-/// The base of every test: SetUp, then TestBody, then TearDown. A fixture derives from it and TEST_F bodies derive from the fixture.
+/// The base of every test: SetUp, then TestBody, then TearDown. A fixture derives from it
+/// and TEST_F bodies derive from the fixture.
 class Test {
  public:
   /// Lets a test be deleted through the base.
@@ -65,7 +67,8 @@ inline std::vector<Case>& Cases() {
   return cases;
 }
 
-/// Work to do before the first test runs: the TEST_P tests are turned into one test per parameter.
+/// Work to do before the first test runs: the TEST_P tests are turned into one test per
+/// parameter.
 inline std::vector<std::function<void()>>& Expanders() {
   static std::vector<std::function<void()>> expanders;
   return expanders;
@@ -79,7 +82,8 @@ struct Registrar {
   }
 };
 
-/// Runs every registered test and prints the result of each and a summary. The exit status of main: 0 when nothing failed.
+/// Runs every registered test and prints the result of each and a summary. The exit
+/// status of main: 0 when nothing failed.
 inline int RunAll() {
   for (const auto& expand : Expanders()) {
     expand();
@@ -92,7 +96,9 @@ inline int RunAll() {
     std::printf("[ RUN      ] %s\n", c.name.c_str());
     c.make()->Run();
     const Outcome& o = Current();
-    const char* mark = o.failures != 0 ? "[  FAILED  ]" : o.skipped ? "[  SKIPPED ]" : "[       OK ]";
+    const char* mark = o.failures != 0 ? "[  FAILED  ]"
+                       : o.skipped     ? "[  SKIPPED ]"
+                                       : "[       OK ]";
     std::printf("%s %s\n", mark, c.name.c_str());
     if (o.failures != 0) {
       failed.push_back(c.name);
@@ -102,7 +108,8 @@ inline int RunAll() {
       ++passed;
     }
   }
-  std::printf("[==========] %zu tests ran: %d passed, %zu skipped, %zu failed\n", Cases().size(), passed, skipped.size(), failed.size());
+  std::printf("[==========] %zu tests ran: %d passed, %zu skipped, %zu failed\n",
+              Cases().size(), passed, skipped.size(), failed.size());
   for (const std::string& name : failed) {
     std::printf("[  FAILED  ] %s\n", name.c_str());
   }

@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/mqtt/client/props.c The reading of a properties block of the minimal MQTT client: every property by its type, the values the binding reads, the duplicates; see wire.h. @ingroup link_stacks */
+/** @file link/platforms/stacks/mqtt/client/props.c The reading of a properties block of
+ * the minimal MQTT client: every property by its type, the values the binding reads, the
+ * duplicates; see wire.h. @ingroup link_stacks */
 #include <stddef.h>
 
 #include "link/platforms/stacks/mqtt/client/wire.h"
 #include "tpp/link/codes.h"
 
-/// How a property is written. @param id the property identifier @return 0 unknown, 1 byte, 2 two bytes, 4 four bytes, 5 variable byte integer, 6 string or binary data, 7 pair of strings
+/// How a property is written. @param id the property identifier @return 0 unknown, 1
+/// byte, 2 two bytes, 4 four bytes, 5 variable byte integer, 6 string or binary data, 7
+/// pair of strings
 static uint32_t kind_of(uint32_t id) {
     switch (id) {
         case 0x01:
@@ -47,7 +51,10 @@ static uint32_t kind_of(uint32_t id) {
     }
 }
 
-/// Reads the value of a property of a kind: the number in *v for the kinds 1 to 5 (0 for the others). @param b the cursor over the properties @param kind the kind, as kind_of gives it @param v receives the number @return 0, or MALFORMED when the value does not fit
+/// Reads the value of a property of a kind: the number in *v for the kinds 1 to 5 (0 for
+/// the others). @param b the cursor over the properties @param kind the kind, as kind_of
+/// gives it @param v receives the number @return 0, or MALFORMED when the value does not
+/// fit
 static int32_t value_of(tpp_mqtt_rd *b, uint32_t kind, uint32_t *v) {
     const uint8_t *p;
     const uint8_t *s;
@@ -68,7 +75,8 @@ static int32_t value_of(tpp_mqtt_rd *b, uint32_t kind, uint32_t *v) {
     }
     if (kind == 5u) {
         const int32_t k = tpp_mqtt_get_varint(b->p, b->n > 4u ? 4u : b->n, v);
-        return k <= 0 || tpp_mqtt_rd_take(b, (uint32_t)k) == NULL ? TPP_MQTT_E_MALFORMED : 0;
+        return k <= 0 || tpp_mqtt_rd_take(b, (uint32_t)k) == NULL ? TPP_MQTT_E_MALFORMED
+                                                                  : 0;
     }
     if (tpp_mqtt_rd_str(b, &s, &n) != 0) {
         return TPP_MQTT_E_MALFORMED;

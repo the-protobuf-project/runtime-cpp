@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/claim/src/claim.cpp claim.cpp: the owner flag and the hold of the button. @ingroup fw_claim */
+/** @file firmware/claim/src/claim.cpp claim.cpp: the owner flag and the hold of the
+ * button. @ingroup fw_claim */
 #include "tpp/firmware/claim/claim.hpp"
 
 #include <algorithm>
@@ -38,7 +39,8 @@ std::uint64_t Claim::look(std::uint64_t now) {
   look_wait_ = std::min(look_wait_ * 2, kOwnerLookMaxMs);
   look_at_ = now + look_wait_;
   if (store_.look(kKeyOwner) == Found::Failed) {
-    return look_at_;  // still silent: that is one failure, counted at the start, and not one for each look
+    return look_at_;  // still silent: that is one failure, counted at the start, and not
+                      // one for each look
   }
   const Found flag = read_flag();
   if (flag == Found::Value) {
@@ -57,7 +59,8 @@ void Claim::keep() {
 }
 
 Found Claim::clean() {
-  for (const std::uint32_t key : {static_cast<std::uint32_t>(kKeySettings), static_cast<std::uint32_t>(kKeyClaimHold)}) {
+  for (const std::uint32_t key : {static_cast<std::uint32_t>(kKeySettings),
+                                  static_cast<std::uint32_t>(kKeyClaimHold)}) {
     if (store_.erase(key).ok()) {
       continue;
     }
@@ -85,7 +88,8 @@ ClaimResult Claim::claim() {
   }
   claimed_ = claimed_ || flag == Found::Failed;
   if (flag == Found::Failed) {
-    return ClaimResult::NotKept;  // there may be an owner: nothing is erased, and the device runs with the defaults
+    return ClaimResult::NotKept;  // there may be an owner: nothing is erased, and the
+                                  // device runs with the defaults
   }
   const Found left = clean();
   if (left == Found::Value) {
@@ -93,7 +97,8 @@ ClaimResult Claim::claim() {
   }
   claimed_ = true;
   if (left != Found::Nothing) {
-    return ClaimResult::NotKept;  // nobody can say what is there: no flag is written, so the next claim erases it
+    return ClaimResult::NotKept;  // nobody can say what is there: no flag is written, so
+                                  // the next claim erases it
   }
   if (!store_.save(kKeyOwner, {&kOwned, 1}).ok()) {
     return ClaimResult::NotKept;
@@ -131,7 +136,8 @@ link::Status Claim::set_hold_ms(std::uint32_t ms) {
   if (st.ok()) {
     hold_ = ms, hold_found_ = Found::Value;
   } else {
-    hold_found_ = Found::Failed;  // the time that was known holds until the store is read again
+    hold_found_ =
+        Found::Failed;  // the time that was known holds until the store is read again
   }
   hold_read_ = true;
   return st;
@@ -157,9 +163,12 @@ bool Claim::give_up() {
   if (!store_.erase(kKeySettings).ok()) {
     return false;
   }
-  if (!store_.erase_range(kFirstRememberedKey, kLastRememberedKey).ok() || !forget_hold_ms().ok() || !store_.erase(kKeyOwner).ok()) {
+  if (!store_.erase_range(kFirstRememberedKey, kLastRememberedKey).ok() ||
+      !forget_hold_ms().ok() || !store_.erase(kKeyOwner).ok()) {
     wiped_(true);
-    kept_ = claimed_ && store_.look(kKeyOwner) == Found::Value;  // else a restart may find no owner: nothing may be written until a claim is kept
+    kept_ = claimed_ && store_.look(kKeyOwner) ==
+                            Found::Value;  // else a restart may find no owner: nothing
+                                           // may be written until a claim is kept
     remembered_(kept_);
     return false;
   }

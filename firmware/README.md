@@ -184,7 +184,7 @@ A part is one class on top of `tpp/hw.h`; it knows no runner and no Link. The pa
 3. **The wiring.** If it needs a new `Role`, add it to `wiring.hpp`. The generator (`protoc-gen-firmware`) maps the `part:` word of firmware.yaml to the class: that is
    all an owner writes. Boards without the hw function answer `UNSUPPORTED` and the part is faulty, the device goes on.
 4. **Tests** in `tests/NAME_test.cpp` over the simulated chip: boot, the safe value, a refusal, and (with `tests/more_app.hpp`) a lost link. Add the name to the list in
-   `tests/CMakeLists.txt`. Files stay under 200 lines and every public name has a doc comment.
+   `tests/CMakeLists.txt`. Files stay within 250 lines and every public name has a doc comment.
 5. **ESP-IDF**: compile it (`examples/blink/esp-idf`). Compiled is not tested, and tested on a computer is not run on a board.
 
 The standard device service, encryption and the Arduino build have a page of their own: [The device service, encryption and Arduino](device-service.md).

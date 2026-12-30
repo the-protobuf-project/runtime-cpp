@@ -1,20 +1,26 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/channel/chan_tx_util.c
- * Channel send, part five: the retransmission policy and the BUSY delay (spec.md sections 6.4 and 6.6), the packet size of a new message,
- * the start of a transfer, and the earliest sender timer.
+ * Channel send, part five: the retransmission policy and the BUSY delay (spec.md
+ * sections 6.4 and 6.6), the packet size of a new message, the start of a transfer, and
+ * the earliest sender timer.
  * @ingroup link_channel */
 #include "tpp/link/core/data/channel/chan_tx_int.h"
 #include "tpp/link/core/layout.h"
 
-int32_t tpp_link_chtx_policy(const tpp_link *l, uint32_t *timeout_ms, uint32_t *retries, uint32_t *cap_ms) {
+int32_t tpp_link_chtx_policy(const tpp_link *l, uint32_t *timeout_ms, uint32_t *retries,
+                             uint32_t *cap_ms) {
     const tpp_link_kept *k = &l->kept;
     int both = tpp_link_both_reliable(l);
-    uint32_t timeout = both ? (uint32_t)TPP_LINK_DEF_ACK_MS_RELIABLE : (uint32_t)TPP_LINK_DEF_ACK_MS;
-    uint32_t cap = both ? (uint32_t)TPP_LINK_CAP_ACK_MS_RELIABLE : (uint32_t)TPP_LINK_CAP_ACK_MS;
-    uint32_t tries = both ? (uint32_t)TPP_LINK_DEF_RETRIES_RELIABLE : (uint32_t)TPP_LINK_DEF_RETRIES;
+    uint32_t timeout =
+        both ? (uint32_t)TPP_LINK_DEF_ACK_MS_RELIABLE : (uint32_t)TPP_LINK_DEF_ACK_MS;
+    uint32_t cap =
+        both ? (uint32_t)TPP_LINK_CAP_ACK_MS_RELIABLE : (uint32_t)TPP_LINK_CAP_ACK_MS;
+    uint32_t tries =
+        both ? (uint32_t)TPP_LINK_DEF_RETRIES_RELIABLE : (uint32_t)TPP_LINK_DEF_RETRIES;
     if (k->ack_timeout_ms != 0u) {
-        timeout = k->ack_timeout_ms; /* a configured timeout is kept, so the cap is never below it */
+        timeout = k->ack_timeout_ms; /* a configured timeout is kept, so the cap is never
+                                        below it */
     }
     if (k->retries != 0u) {
         tries = k->retries;
@@ -39,11 +45,15 @@ int32_t tpp_link_chtx_packet_size(const tpp_link *l, uint32_t *size) {
     uint32_t usable = l->session.mtu;
     const uint32_t tf = l->kept.transport_flags;
     if ((tf & (uint32_t)TPP_LINK_T_BOUNDARIES) != 0u &&
-        (tf & (uint32_t)(TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) != (uint32_t)(TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) {
-        usable -= (uint32_t)TPP_LINK_CRC_BYTES; /* a datagram unit holds the packet and the trailer */
+        (tf & (uint32_t)(TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) !=
+            (uint32_t)(TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED)) {
+        usable -= (uint32_t)
+            TPP_LINK_CRC_BYTES; /* a datagram unit holds the packet and the trailer */
     }
     if (l->session.peer_max_packet != 0u && l->session.peer_max_packet < usable) {
-        usable = l->session.peer_max_packet; /* known from the peer's HELLO, frozen at ESTABLISHED */
+        usable =
+            l->session
+                .peer_max_packet; /* known from the peer's HELLO, frozen at ESTABLISHED */
     }
     *size = usable;
     return TPP_LINK_OK;
@@ -61,7 +71,9 @@ void tpp_link_chtx_begin(tpp_link *l, tpp_link_channel *c) {
     c->acked_offset = 0u;
     c->next_offset = 0u;
     c->sent_end = 0u;
-    c->flags = (uint8_t)(c->flags & (uint8_t)~(TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED | TPP_LINK_CF_RETX));
+    c->flags =
+        (uint8_t)(c->flags & (uint8_t)~(TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED |
+                                        TPP_LINK_CF_RETX));
     c->if_state = (uint8_t)TPP_LINK_IF_SENDING;
 }
 
@@ -70,7 +82,8 @@ int32_t tpp_link_chtx_deadline(const tpp_link *l, uint32_t *when) {
     int32_t rc = TPP_LINK_E_NOT_FOUND;
     for (i = 0u; i < l->kept.channels; i++) {
         const tpp_link_channel *c = tpp_link_chan_c(l, i);
-        if ((c->flags & TPP_LINK_CF_TIMER) != 0u && (rc != TPP_LINK_OK || (uint32_t)(*when - c->timer) - 1u < 0x7FFFFFFFu)) {
+        if ((c->flags & TPP_LINK_CF_TIMER) != 0u &&
+            (rc != TPP_LINK_OK || (uint32_t)(*when - c->timer) - 1u < 0x7FFFFFFFu)) {
             *when = c->timer;
             rc = TPP_LINK_OK;
         }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/crypto/tests/secure_test_rig.hpp The rig of secure_test.cpp: its constants, types and helpers, apart from its tests. @ingroup fw_crypto */
+/** @file firmware/crypto/tests/secure_test_rig.hpp The rig of secure_test.cpp: its
+ * constants, types and helpers, apart from its tests. @ingroup fw_crypto */
 #ifndef FIRMWARE_CRYPTO_TESTS_SECURE_TEST_RIG_HPP_
 #define FIRMWARE_CRYPTO_TESTS_SECURE_TEST_RIG_HPP_
 
@@ -27,14 +28,15 @@ const Pattern kGood{1}, kOther{2};  ///< The device's key, and another.
 /// The protected device, and the relay between its wire and the wire of a host.
 struct Device {
   tpp::fw::LinkKey key{.id = 7, .bytes = kGood.bytes};  ///< The key of the device, id 7.
-  tpp::link::memory::Wire<244> near, far;               ///< The device's wire and the host's.
-  tpp::link::Storage<Secure(fv::kLimits)> store;        ///< The memory of its link.
-  tpp::fw::Runner runner;                               ///< Its runner.
-  LampDevice app;                                       ///< Its application.
-  tpp::link::Connection conn;                           ///< Its connection.
-  std::vector<Unit> heard;                              ///< What the host sent.
-  bool pass = true;                                     ///< The relay carries units.
-  std::uint64_t now = 1000;                             ///< The clock, in ms.
+  /// The device's wire and the host's.
+  tpp::link::memory::Wire<244> near, far;
+  tpp::link::Storage<Secure(fv::kLimits)> store;  ///< The memory of its link.
+  tpp::fw::Runner runner;                         ///< Its runner.
+  LampDevice app;                                 ///< Its application.
+  tpp::link::Connection conn;                     ///< Its connection.
+  std::vector<Unit> heard;                        ///< What the host sent.
+  bool pass = true;                               ///< The relay carries units.
+  std::uint64_t now = 1000;                       ///< The clock, in ms.
 
   /// Starts the device with the key on the near wire; false when a step fails.
   bool Start() {
@@ -52,11 +54,13 @@ struct Device {
     return app.bind(conn, runner).ok() && runner.start(now).ok();
   }
   /// Moves the waiting units of one end to another; keeps them in log when there is one.
-  void Carry(tpp::link::memory::End from, tpp::link::memory::End to, std::vector<Unit>* log) {
+  void Carry(tpp::link::memory::End from, tpp::link::memory::End to,
+             std::vector<Unit>* log) {
     tpp_link_transport_ops in{}, out{};
     std::uint8_t unit[244];
     std::uint32_t n = 0;
-    if (tpp_host_pair_ops(from.pair, from.index, &in) != TPP_LINK_OK || tpp_host_pair_ops(to.pair, to.index, &out) != TPP_LINK_OK) {
+    if (tpp_host_pair_ops(from.pair, from.index, &in) != TPP_LINK_OK ||
+        tpp_host_pair_ops(to.pair, to.index, &out) != TPP_LINK_OK) {
       return;
     }
     while (in.receive(in.user, unit, sizeof unit, &n) == TPP_LINK_OK && n > 0) {
@@ -75,7 +79,9 @@ struct Device {
     (void)out.send(out.user, u.data(), static_cast<std::uint32_t>(u.size()));
   }
   /// Runs ms turns of one ms, or until done: the device, the relay both ways, then host.
-  void Run(std::uint32_t ms, const std::function<void()>& host = [] {}, const std::function<bool()>& done = [] { return false; }) {
+  void Run(
+      std::uint32_t ms, const std::function<void()>& host = [] {},
+      const std::function<bool()>& done = [] { return false; }) {
     for (std::uint32_t i = 0; i < ms && !done(); ++i, ++now) {
       runner.run_due(now);
       Carry(far.a(), near.b(), &heard);

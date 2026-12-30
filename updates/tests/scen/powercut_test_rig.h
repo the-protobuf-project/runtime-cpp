@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/scen/powercut_test_rig.h The rig of powercut_test.c: its constants, types and helpers, apart from its tests. @ingroup updates_tests */
+/** @file updates/tests/scen/powercut_test_rig.h The rig of powercut_test.c: its
+ * constants, types and helpers, apart from its tests. @ingroup updates_tests */
 #ifndef UPDATES_TESTS_SCEN_POWERCUT_TEST_RIG_H_
 #define UPDATES_TESTS_SCEN_POWERCUT_TEST_RIG_H_
 
@@ -10,9 +11,12 @@
 #include "updates/tests/scen/runs.h"
 
 static scen S; /**< The scenario of the run. */
-/** What the suite counts: runs, cuts, restores, cuts that fired, ends by kind, and the rest of its report. */
-static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only, max_steps, max_asked, stopped, rb_total, rb_ok;
-/** A run that reaches the bound on steps or on restarts counts as an invariant failure. After this many failures the suite stops: a broken core fails every run. */
+/** What the suite counts: runs, cuts, restores, cuts that fired, ends by kind, and the
+ * rest of its report. */
+static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only,
+    max_steps, max_asked, stopped, rb_total, rb_ok;
+/** A run that reaches the bound on steps or on restarts counts as an invariant failure.
+ * After this many failures the suite stops: a broken core fails every run. */
 #define STOP_AFTER 100u
 
 /** Where and how a power cut comes: the operation, the mode and its variant. */
@@ -21,14 +25,21 @@ typedef struct plan {
 } plan;
 static const plan kNone = {0u, FAKE_CUT_NONE, 0u}; /**< No cut. */
 
-/** True for the ends a power cut may cause: a rollback before the switch or in the trial, a boot or store error. */
+/** True for the ends a power cut may cause: a rollback before the switch or in the trial,
+ * a boot or store error. */
 static inline int allowed(uint32_t state, uint32_t reason) {
-    return (state == TPP_UPDATES_STATE_ROLLED_BACK && (reason == TPP_UPDATES_REASON_NOT_SWITCHED || reason == TPP_UPDATES_REASON_TRIAL_RESET)) ||
-           (state == TPP_UPDATES_STATE_FAILED && (reason == TPP_UPDATES_REASON_BOOT_ERROR || reason == TPP_UPDATES_REASON_STORE_ERROR));
+    return (state == TPP_UPDATES_STATE_ROLLED_BACK &&
+            (reason == TPP_UPDATES_REASON_NOT_SWITCHED ||
+             reason == TPP_UPDATES_REASON_TRIAL_RESET)) ||
+           (state == TPP_UPDATES_STATE_FAILED &&
+            (reason == TPP_UPDATES_REASON_BOOT_ERROR ||
+             reason == TPP_UPDATES_REASON_STORE_ERROR));
 }
 
-/** One run: p1 cuts the scenario, p2 the recovery of the first cut; the run is taken to its end, again through restores until it is CONFIRMED where the scenario says so. */
-static inline void run_plan(const run_def *r, uint32_t profile, uint32_t erase, plan p1, plan p2, uint32_t *ops) {
+/** One run: p1 cuts the scenario, p2 the recovery of the first cut; the run is taken to
+ * its end, again through restores until it is CONFIRMED where the scenario says so. */
+static inline void run_plan(const run_def *r, uint32_t profile, uint32_t erase, plan p1,
+                            plan p2, uint32_t *ops) {
     uint32_t res, guard = 0u, before = scen_failures;
     char where[96];
     where[0] = '\0';
@@ -44,11 +55,15 @@ static inline void run_plan(const run_def *r, uint32_t profile, uint32_t erase, 
     n_runs++;
     res = scen_host(&S);
     while (res == SCEN_CUT && guard < 6u) {
-        (void)snprintf(where, sizeof where, "%s p%u e%u cut %u/%u/%u then %u/%u", r->name, profile, erase, p1.at, p1.mode, p1.variant, p2.at, p2.mode);
+        (void)snprintf(where, sizeof where, "%s p%u e%u cut %u/%u/%u then %u/%u", r->name,
+                       profile, erase, p1.at, p1.mode, p1.variant, p2.at, p2.mode);
         n_cuts++, n_cuts_fired++;
-        fake_cut_arm(&S.d.cut, guard == 0u ? p2.at : 0u, guard == 0u ? p2.mode : 0u, guard == 0u ? p2.variant : 0u);
+        fake_cut_arm(&S.d.cut, guard == 0u ? p2.at : 0u, guard == 0u ? p2.mode : 0u,
+                     guard == 0u ? p2.variant : 0u);
         guard++;
-        if (scen_restart(&S, core_only ? FAKE_RESTART_CORE_ONLY : TPP_UPDATES_RESET_POWER_ON, 0) != 0) {
+        if (scen_restart(&S,
+                         core_only ? FAKE_RESTART_CORE_ONLY : TPP_UPDATES_RESET_POWER_ON,
+                         0) != 0) {
             scen_fail(__FILE__, __LINE__, "restart");
         }
         n_restores++;
@@ -65,10 +80,14 @@ static inline void run_plan(const run_def *r, uint32_t profile, uint32_t erase, 
         max_asked = S.asked;
     }
     if (res != SCEN_ENDED && scen_failures < 20u) {
-        (void)printf("  result %u at %s (steps %u, restarts asked %u)\n", res, where, S.steps, S.asked);
+        (void)printf("  result %u at %s (steps %u, restarts asked %u)\n", res, where,
+                     S.steps, S.asked);
     }
     if (res != SCEN_ENDED) {
-        scen_fail(__FILE__, __LINE__, res == SCEN_STUCK ? "the run reached its bound on steps or restarts: invariant I10" : "the run did not end");
+        scen_fail(__FILE__, __LINE__,
+                  res == SCEN_STUCK
+                      ? "the run reached its bound on steps or restarts: invariant I10"
+                      : "the run did not end");
     }
     for (uint32_t tries = 0u; res == SCEN_ENDED && r->end == END_CONFIRMED && tries < 4u;
          tries++) { /* an end that the cut explains: the updater offers again */
@@ -78,7 +97,8 @@ static inline void run_plan(const run_def *r, uint32_t profile, uint32_t erase, 
         }
         n_ends[(st.state * 8u + st.reason) % 64u]++;
         if (!allowed(st.state, st.reason)) {
-            (void)printf("  end %u/%u at %s\n", st.state, st.reason, where), scen_fail(__FILE__, __LINE__, "an end that no cut explains");
+            (void)printf("  end %u/%u at %s\n", st.state, st.reason, where),
+                scen_fail(__FILE__, __LINE__, "an end that no cut explains");
         }
         S.attempt++;
         fake_cut_arm(&S.d.cut, 0u, 0u, 0u);
@@ -87,7 +107,8 @@ static inline void run_plan(const run_def *r, uint32_t profile, uint32_t erase, 
     scen_invariants(&S, "end");
     run_check_end(&S, r, p1.at != 0u);
     if (scen_failures != before) {
-        (void)printf("  in %s p%u e%u cut %u/%u/%u then %u/%u/%u\n", r->name, profile, erase, p1.at, p1.mode, p1.variant, p2.at, p2.mode, p2.variant);
+        (void)printf("  in %s p%u e%u cut %u/%u/%u then %u/%u/%u\n", r->name, profile,
+                     erase, p1.at, p1.mode, p1.variant, p2.at, p2.mode, p2.variant);
     }
     scen_free(&S);
 }
@@ -104,12 +125,15 @@ static inline void sweep(const run_def *r, uint32_t profile, uint32_t erase) {
         }
         run_plan(r, profile, erase, (plan){k, FAKE_CUT_AFTER, 0u}, kNone, NULL);
     }
-    (void)printf("  %s, profile %u, erase %u: %u operations\n", r->name, profile, erase, total);
+    (void)printf("  %s, profile %u, erase %u: %u operations\n", r->name, profile, erase,
+                 total);
 }
 
-/** A second cut inside the recovery of the first: the first 12 operations after it, over the update of 4 KiB. */
+/** A second cut inside the recovery of the first: the first 12 operations after it, over
+ * the update of 4 KiB. */
 static inline void second(uint32_t profile) {
-    static const run_def kSmall = {"two cuts, 4 KiB", 4096u, 0u, 0u, 0u, 0u, 0u, 0u, END_CONFIRMED, 0u, 0u, 0u};
+    static const run_def kSmall = {"two cuts, 4 KiB", 4096u, 0u, 0u, 0u, 0u, 0u, 0u,
+                                   END_CONFIRMED,     0u,    0u, 0u};
     static const uint32_t kModes[3] = {FAKE_CUT_BEFORE, FAKE_CUT_TORN, FAKE_CUT_AFTER};
     uint32_t total = 0u;
     run_plan(&kSmall, profile, 1024u, kNone, kNone, &total);
@@ -117,15 +141,19 @@ static inline void second(uint32_t profile) {
         for (uint32_t m1 = 0u; m1 < 3u; m1++) {
             for (uint32_t j = 1u; j <= 12u; j++) {
                 for (uint32_t m2 = 0u; m2 < 3u; m2++) {
-                    run_plan(&kSmall, profile, 1024u, (plan){k, kModes[m1], 1u}, (plan){j, kModes[m2], 1u}, NULL);
+                    run_plan(&kSmall, profile, 1024u, (plan){k, kModes[m1], 1u},
+                             (plan){j, kModes[m2], 1u}, NULL);
                 }
             }
         }
     }
-    (void)printf("  two cuts, profile %u: %u operations of the first, 12 of the second\n", profile, total);
+    (void)printf("  two cuts, profile %u: %u operations of the first, 12 of the second\n",
+                 profile, total);
 }
 
-/** The program restarts without a reset of the device at every operation: the platform keeps what it had (a trial pending, an image on trial), which only this makes visible. */
+/** The program restarts without a reset of the device at every operation: the platform
+ * keeps what it had (a trial pending, an image on trial), which only this makes visible.
+ */
 static inline void core_only_family(const run_def *r, uint32_t profile) {
     uint32_t total = 0u;
     core_only = 1u;
@@ -136,11 +164,14 @@ static inline void core_only_family(const run_def *r, uint32_t profile) {
         run_plan(r, profile, 1024u, (plan){k, FAKE_CUT_AFTER, 0u}, kNone, NULL);
     }
     core_only = 0u;
-    (void)printf("  %s, profile %u, restart without a reset: %u operations\n", r->name, profile, total);
+    (void)printf("  %s, profile %u, restart without a reset: %u operations\n", r->name,
+                 profile, total);
 }
 
-/** A cut at every step of the read-back of ApplyUpdate (states.md section 2, row 9): the poll count of an uncut run is N; for each k from 1 to N the power goes before the k-th poll.
-   The core must be READY again, with no trial pending, and the new apply must read the whole image again: the polls after the cut are N, whatever k. */
+/** A cut at every step of the read-back of ApplyUpdate (states.md section 2, row 9): the
+   poll count of an uncut run is N; for each k from 1 to N the power goes before the k-th
+   poll. The core must be READY again, with no trial pending, and the new apply must read
+   the whole image again: the polls after the cut are N, whatever k. */
 static inline void readback_family(const run_def *r, uint32_t profile) {
     uint32_t n = 0u, ok = 0u;
     if (run_setup(&S, r, profile, 1024u) != 0) {
@@ -166,7 +197,8 @@ static inline void readback_family(const run_def *r, uint32_t profile) {
         if (scen_failures == before) {
             ok++;
         } else {
-            (void)printf("  read-back cut %u of %u failed in %s p%u\n", k, n, r->name, profile);
+            (void)printf("  read-back cut %u of %u failed in %s p%u\n", k, n, r->name,
+                         profile);
         }
         scen_free(&S);
     }

@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/udp/port.c
- * TEST ONLY: the functions of the CAN port (can.h) over two UDP sockets on 127.0.0.1 (udp.h) that open and close it and tell what it is; the sending and the
- * receiving are in port_io.c. The state of a tpp_can is the descriptor and the tags of frames written whose SENT event has not been taken (state.h): a frame is
- * "sent" when its datagram is written.
+ * TEST ONLY: the functions of the CAN port (can.h) over two UDP sockets on 127.0.0.1
+ * (udp.h) that open and close it and tell what it is; the sending and the receiving are
+ * in port_io.c. The state of a tpp_can is the descriptor and the tags of frames written
+ * whose SENT event has not been taken (state.h): a frame is "sent" when its datagram is
+ * written.
  * @ingroup link_stacks */
 #include TPP_SOCKETS_H
 
@@ -13,12 +15,16 @@
 #include "link/platforms/stacks/can/udp/udp.h"
 #include "tpp/link/codes.h"
 
-/** The socket buffers: a burst of the frames of one unit goes out with no pacing, and the system default can overflow. */
+/** The socket buffers: a burst of the frames of one unit goes out with no pacing, and the
+ * system default can overflow. */
 #define SOCKET_BUFFER (1 << 20)
 
-TPP_LINK_STATIC_ASSERT(sizeof(tpp_can_udp_state) <= TPP_CAN_BYTES, "the state of the UDP CAN port fits a tpp_can");
+TPP_LINK_STATIC_ASSERT(sizeof(tpp_can_udp_state) <= TPP_CAN_BYTES,
+                       "the state of the UDP CAN port fits a tpp_can");
 
-/** Parses "127.0.0.1:PORT" up to the end or a comma into port; the end of the text read, or NULL. @param t the text @param port where the port goes @return the end of the text read, or NULL */
+/** Parses "127.0.0.1:PORT" up to the end or a comma into port; the end of the text read,
+ * or NULL. @param t the text @param port where the port goes @return the end of the text
+ * read, or NULL */
 static const char *parse_addr(const char *t, uint16_t *port) {
     static const char kHost[] = "127.0.0.1:";
     unsigned long v = 0;
@@ -36,7 +42,8 @@ static const char *parse_addr(const char *t, uint16_t *port) {
     return t;
 }
 
-/** Makes an address of 127.0.0.1 and a port. @param a where the address goes @param port the port */
+/** Makes an address of 127.0.0.1 and a port. @param a where the address goes @param port
+ * the port */
 static void make_addr(struct sockaddr_in *a, uint16_t port) {
     memset(a, 0, sizeof *a);
     a->sin_family = AF_INET;
@@ -72,12 +79,15 @@ int32_t tpp_can_open(tpp_can *c, const char *name) {
     flags = tpp_sock_fcntl(fd, TPP_SOCK_F_GETFL, 0);
     (void)tpp_sock_setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &big, sizeof big);
     (void)tpp_sock_setsockopt(fd, SOL_SOCKET, SO_SNDBUF, &big, sizeof big);
-    if (flags < 0 || tpp_sock_fcntl(fd, TPP_SOCK_F_SETFL, flags | TPP_SOCK_O_NONBLOCK) != 0 || tpp_sock_bind(fd, (struct sockaddr *)&a, sizeof a) != 0) {
+    if (flags < 0 ||
+        tpp_sock_fcntl(fd, TPP_SOCK_F_SETFL, flags | TPP_SOCK_O_NONBLOCK) != 0 ||
+        tpp_sock_bind(fd, (struct sockaddr *)&a, sizeof a) != 0) {
         tpp_sock_close(fd);
         return TPP_LINK_E_IO;
     }
     make_addr(&a, pp);
-    if (tpp_sock_connect(fd, (struct sockaddr *)&a, sizeof a) != 0) { /* a datagram socket: only fixes the peer; nobody has to listen there */
+    if (tpp_sock_connect(fd, (struct sockaddr *)&a, sizeof a) !=
+        0) { /* a datagram socket: only fixes the peer; nobody has to listen there */
         tpp_sock_close(fd);
         return TPP_LINK_E_IO;
     }
@@ -125,7 +135,8 @@ uint16_t tpp_can_udp_port(const tpp_can *c) {
     struct sockaddr_in a;
     socklen_t n = (socklen_t)sizeof a;
     const tpp_can_udp_state *s = c == NULL ? NULL : tpp_can_udp_state_of(c);
-    if (s == NULL || tpp_sock_getsockname(s->fd, (struct sockaddr *)&a, &n) != 0 || a.sin_family != AF_INET) {
+    if (s == NULL || tpp_sock_getsockname(s->fd, (struct sockaddr *)&a, &n) != 0 ||
+        a.sin_family != AF_INET) {
         return 0u;
     }
     return tpp_sock_ntohs(a.sin_port);

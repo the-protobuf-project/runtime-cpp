@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/app/tests/remembered_test.cpp remembered_test.cpp: a field of the message Remembered over a power loss: a number, a message and a text; another shape, another size and damaged bytes; the wear rule; C. @ingroup fw_app */
+/** @file firmware/app/tests/remembered_test.cpp remembered_test.cpp: a field of the
+ * message Remembered over a power loss: a number, a message and a text; another shape,
+ * another size and damaged bytes; the wear rule; C. @ingroup fw_app */
 #include "app_c_remembered_owner.h"
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
@@ -172,7 +174,8 @@ TEST(Remembered, InC) {
   EXPECT_EQ(keeper_speed(&k), -1);
   EXPECT_EQ(keeper_keep(&k, 4, "12345678"), 0);
   EXPECT_EQ(keeper_speed(&k), 4);
-  EXPECT_EQ(keeper_keep(&k, 5, "123456789"), TPP_LINK_E_INVALID_ARGUMENT);  // too long: the text stays
+  EXPECT_EQ(keeper_keep(&k, 5, "123456789"),
+            TPP_LINK_E_INVALID_ARGUMENT);  // too long: the text stays
   char text[9]{};
   EXPECT_TRUE(tpp_fw_remembered_get(&k.label, text, sizeof text));
   EXPECT_STREQ(text, "12345678");
@@ -181,7 +184,8 @@ TEST(Remembered, InC) {
   EXPECT_EQ(tpp_fw_remembered_forget(&k.speed), 0);
   EXPECT_EQ(keeper_speed(&k), -1);
   const tpp_fw_remembered none{};
-  EXPECT_FALSE(tpp_fw_remembered_get(&none, text, sizeof text) || tpp_fw_remembered_get(nullptr, text, sizeof text) ||
+  EXPECT_FALSE(tpp_fw_remembered_get(&none, text, sizeof text) ||
+               tpp_fw_remembered_get(nullptr, text, sizeof text) ||
                tpp_fw_remembered_get(&k.label, nullptr, 9));
   EXPECT_EQ(tpp_fw_remembered_keep(&none, text, 9), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_fw_remembered_forget(&none), TPP_LINK_E_INVALID_ARGUMENT);

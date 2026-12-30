@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/mqtt/client/io.c The calls of the minimal MQTT client to the sockets port; see io.h. The build names the port by defining TPP_SOCKETS_H. @ingroup link_stacks */
+/** @file link/platforms/stacks/mqtt/client/io.c The calls of the minimal MQTT client to
+ * the sockets port; see io.h. The build names the port by defining TPP_SOCKETS_H.
+ * @ingroup link_stacks */
 #include TPP_SOCKETS_H
 
 #include <netinet/tcp.h>
@@ -9,12 +11,15 @@
 #include "link/platforms/stacks/mqtt/client/io.h"
 #include "tpp/link/codes.h"
 
-/// Reads "a.b.c.d:port" into an address. @param s the text, or NULL @param a receives the IPv4 address and the port @return 0 on success, -1 for text that is no such address (or port 0)
+/// Reads "a.b.c.d:port" into an address. @param s the text, or NULL @param a receives the
+/// IPv4 address and the port @return 0 on success, -1 for text that is no such address
+/// (or port 0)
 static int split(const char *s, struct sockaddr_in *a) {
     char ip[16];
     const char *colon = s == NULL ? NULL : strrchr(s, ':');
     unsigned long port = 0ul;
-    if (colon == NULL || colon == s || (size_t)(colon - s) >= sizeof ip || colon[1] == '\0') {
+    if (colon == NULL || colon == s || (size_t)(colon - s) >= sizeof ip ||
+        colon[1] == '\0') {
         return -1;
     }
     memcpy(ip, s, (size_t)(colon - s));
@@ -53,7 +58,8 @@ int tpp_mqtt_io_dial(const char *broker) {
 #ifdef SO_NOSIGPIPE
     (void)tpp_sock_setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, (socklen_t)sizeof one);
 #endif
-    if (tpp_sock_connect(fd, (const struct sockaddr *)&a, (socklen_t)sizeof a) != 0 && tpp_sock_errno() != TPP_SOCK_EINPROGRESS) {
+    if (tpp_sock_connect(fd, (const struct sockaddr *)&a, (socklen_t)sizeof a) != 0 &&
+        tpp_sock_errno() != TPP_SOCK_EINPROGRESS) {
         tpp_sock_close(fd);
         return TPP_LINK_E_IO;
     }
@@ -67,7 +73,10 @@ int tpp_mqtt_io_done(int fd) {
     if (over == 0) {
         return 0;
     }
-    return over < 0 || tpp_sock_getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &en) != 0 || err != 0 ? -1 : 1;
+    return over < 0 || tpp_sock_getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &en) != 0 ||
+                   err != 0
+               ? -1
+               : 1;
 }
 
 int32_t tpp_mqtt_io_write(tpp_mqtt_client *c) {
@@ -76,10 +85,12 @@ int32_t tpp_mqtt_io_write(tpp_mqtt_client *c) {
     flags = MSG_NOSIGNAL;
 #endif
     while (c->tx_off < c->tx_len) {
-        const long n = (long)tpp_sock_send(c->fd, c->tx + c->tx_off, c->tx_len - c->tx_off, flags);
+        const long n =
+            (long)tpp_sock_send(c->fd, c->tx + c->tx_off, c->tx_len - c->tx_off, flags);
         if (n < 0) {
             const int e = tpp_sock_errno();
-            if (e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK || e == TPP_SOCK_ENOBUFS || e == TPP_SOCK_EINTR) {
+            if (e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK ||
+                e == TPP_SOCK_ENOBUFS || e == TPP_SOCK_EINTR) {
                 return TPP_LINK_OK;
             }
             return TPP_LINK_E_IO;
@@ -99,7 +110,9 @@ int32_t tpp_mqtt_io_read(tpp_mqtt_client *c) {
     }
     if (n < 0) {
         const int e = tpp_sock_errno();
-        return e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK || e == TPP_SOCK_EINTR ? TPP_LINK_OK : TPP_LINK_E_IO;
+        return e == TPP_SOCK_EAGAIN || e == TPP_SOCK_EWOULDBLOCK || e == TPP_SOCK_EINTR
+                   ? TPP_LINK_OK
+                   : TPP_LINK_E_IO;
     }
     c->rx_len += (uint32_t)n;
     return TPP_LINK_OK;

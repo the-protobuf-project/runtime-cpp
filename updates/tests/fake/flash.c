@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/fake/flash.c The fake flash; see flash.h. @ingroup updates_tests */
+/** @file updates/tests/fake/flash.c The fake flash; see flash.h. @ingroup updates_tests
+ */
 #include "updates/tests/fake/flash.h"
 
 #include <stdlib.h>
@@ -8,12 +9,15 @@
 
 #include "tpp/updates/codes.h"
 
-/** Makes an erased fake flash on the heap (tests only); 0, or -1 for a bad geometry or no memory. */
-int fake_flash_init(fake_flash *f, uint32_t size, uint32_t erase_size, uint32_t write_unit, fake_cut *cut) {
+/** Makes an erased fake flash on the heap (tests only); 0, or -1 for a bad geometry or no
+ * memory. */
+int fake_flash_init(fake_flash *f, uint32_t size, uint32_t erase_size,
+                    uint32_t write_unit, fake_cut *cut) {
     memset(f, 0, sizeof *f);
     f->mem = (uint8_t *)malloc(size);
     f->dirty = (uint8_t *)calloc(size, 1u);
-    if (f->mem == NULL || f->dirty == NULL || erase_size == 0u || size % erase_size != 0u || write_unit == 0u || erase_size % write_unit != 0u) {
+    if (f->mem == NULL || f->dirty == NULL || erase_size == 0u ||
+        size % erase_size != 0u || write_unit == 0u || erase_size % write_unit != 0u) {
         return -1;
     }
     memset(f->mem, 0xFF, size);
@@ -40,7 +44,8 @@ static uint8_t next_random(fake_flash *f) {
     return (uint8_t)(f->rng >> 24);
 }
 
-/** Erases the unit at addr, torn or skipped when a cut says so; OK, INVALID_ARGUMENT for a broken rule, or IO. */
+/** Erases the unit at addr, torn or skipped when a cut says so; OK, INVALID_ARGUMENT for
+ * a broken rule, or IO. */
 int32_t fake_flash_erase(fake_flash *f, uint32_t addr) {
     uint32_t fate;
     if (addr % f->erase_size != 0u || addr >= f->size) {
@@ -59,18 +64,24 @@ int32_t fake_flash_erase(fake_flash *f, uint32_t addr) {
     return fate == FAKE_TEAR ? TPP_UPDATES_E_IO : fake_cut_end(f->cut, TPP_UPDATES_OK);
 }
 
-/** Programs len bytes at addr, only clearing bits and each byte once; OK, INVALID_ARGUMENT for a broken rule, or IO. */
-int32_t fake_flash_program(fake_flash *f, uint32_t addr, const uint8_t *data, uint32_t len) {
+/** Programs len bytes at addr, only clearing bits and each byte once; OK,
+ * INVALID_ARGUMENT for a broken rule, or IO. */
+int32_t fake_flash_program(fake_flash *f, uint32_t addr, const uint8_t *data,
+                           uint32_t len) {
     uint32_t fate, n = len;
-    if (len == 0u || addr % f->write_unit != 0u || len % f->write_unit != 0u || addr > f->size || len > f->size - addr) {
+    if (len == 0u || addr % f->write_unit != 0u || len % f->write_unit != 0u ||
+        addr > f->size || len > f->size - addr) {
         return f->violations++, TPP_UPDATES_E_INVALID_ARGUMENT;
     }
     for (uint32_t i = 0u; i < len; i++) {
         if (f->dirty[addr + i] != 0u) {
-            return f->violations++, TPP_UPDATES_E_INVALID_ARGUMENT; /* a byte programmed twice without an erase */
+            return f->violations++,
+                   TPP_UPDATES_E_INVALID_ARGUMENT; /* a byte programmed twice without an
+                                                      erase */
         }
         if ((data[i] & (uint8_t)~f->mem[addr + i]) != 0u) {
-            return f->violations++, TPP_UPDATES_E_INVALID_ARGUMENT; /* a program that sets a bit */
+            return f->violations++,
+                   TPP_UPDATES_E_INVALID_ARGUMENT; /* a program that sets a bit */
         }
     }
     fate = fake_cut_op(f->cut, FAKE_OP_PROGRAM);

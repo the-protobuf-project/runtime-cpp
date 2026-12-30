@@ -1,17 +1,22 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/boards/pico2w/examples/config/FreeRTOSConfig.h
- * The kernel configuration of the build tests of the board pico2w (api.md section 7.1): upstream FreeRTOS-Kernel V11.3.3 with its RP2350_ARM_NTZ port (Cortex-M33,
- * no TrustZone), on ONE core: FreeRTOS runs on core 0, so the SDK's async context of the radio (async_context_freertos) needs no core affinity. A project may use both
- * cores (configNUMBER_OF_CORES 2 with configUSE_CORE_AFFINITY 1); Link needs only what the OS port needs (os.c): a 32-bit tick count, task notifications and
- * xTaskGetCurrentTaskHandle. Dynamic allocation (heap_4) is for the radio's tasks, queues and timers; Link allocates nothing. COMPILES ONLY.
+ * The kernel configuration of the build tests of the board pico2w (api.md section 7.1):
+ * upstream FreeRTOS-Kernel V11.3.3 with its RP2350_ARM_NTZ port (Cortex-M33, no
+ * TrustZone), on ONE core: FreeRTOS runs on core 0, so the SDK's async context of the
+ * radio (async_context_freertos) needs no core affinity. A project may use both cores
+ * (configNUMBER_OF_CORES 2 with configUSE_CORE_AFFINITY 1); Link needs only what the OS
+ * port needs (os.c): a 32-bit tick count, task notifications and
+ * xTaskGetCurrentTaskHandle. Dynamic allocation (heap_4) is for the radio's tasks, queues
+ * and timers; Link allocates nothing. COMPILES ONLY.
  * @ingroup link_boards */
 #ifndef TPP_PICO2W_FREERTOSCONFIG_H_
 #define TPP_PICO2W_FREERTOSCONFIG_H_
 
 /** The cores FreeRTOS runs on. */
 #define configNUMBER_OF_CORES 1
-/** The clock of the core: the SDK's default of the RP2350, 150 MHz (SysTick runs from it). */
+/** The clock of the core: the SDK's default of the RP2350, 150 MHz (SysTick runs from
+ * it). */
 #define configCPU_CLOCK_HZ 150000000u
 /** One tick per millisecond, so that a tick count is a millisecond count. */
 #define configTICK_RATE_HZ 1000u
@@ -41,7 +46,8 @@
 #define configUSE_COUNTING_SEMAPHORES 1
 /** No queue registry. */
 #define configQUEUE_REGISTRY_SIZE 0
-/** The old names of the API (portTICK_RATE_MS): lwIP's sys_arch for FreeRTOS uses them. */
+/** The old names of the API (portTICK_RATE_MS): lwIP's sys_arch for FreeRTOS uses them.
+ */
 #define configENABLE_BACKWARD_COMPATIBILITY 1
 /** Tasks may come from static memory. */
 #define configSUPPORT_STATIC_ALLOCATION 1
@@ -73,7 +79,8 @@
 #define configENABLE_TRUSTZONE 0
 /** Idem. */
 #define configRUN_FREERTOS_SECURE_ONLY 1
-/** The most urgent interrupt that may call a FromISR function (the port's value for the RP2350: 16, so that the upper priorities stay free). */
+/** The most urgent interrupt that may call a FromISR function (the port's value for the
+ * RP2350: 16, so that the upper priorities stay free). */
 #define configMAX_SYSCALL_INTERRUPT_PRIORITY 16
 /** The SDK's own sleeps and locks wait through the kernel. */
 #define configSUPPORT_PICO_SYNC_INTEROP 1

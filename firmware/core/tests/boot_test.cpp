@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/boot_test.cpp boot_test.cpp: Boot is the first act: every output at its safe level before any part or the application runs; then Check starts the parts. @ingroup fw_core */
+/** @file firmware/core/tests/boot_test.cpp boot_test.cpp: Boot is the first act: every
+ * output at its safe level before any part or the application runs; then Check starts the
+ * parts. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Active;
@@ -25,7 +27,8 @@ TEST(Boot, EveryOutputIsSetUpAtItsSafeLevelBeforeAnythingElse) {
   ASSERT_EQ(sim::action_count(), 0u);  // binding touches no pin
   ASSERT_TRUE(r.runner.boot(r.now).ok());
   EXPECT_EQ(r.runner.life(), Life::Check);
-  ASSERT_EQ(sim::action_count(), 2u);  // the two outputs, and nothing else yet: no part has started
+  ASSERT_EQ(sim::action_count(),
+            2u);  // the two outputs, and nothing else yet: no part has started
   for (std::size_t i = 0; i < 2; ++i) {
     const sim::Action a = sim::action_at(i);
     EXPECT_EQ(a.kind, sim::Kind::Setup);
@@ -34,14 +37,16 @@ TEST(Boot, EveryOutputIsSetUpAtItsSafeLevelBeforeAnythingElse) {
   }
   EXPECT_EQ(sim::action_at(0).pin, fv::kLedPin);
   EXPECT_EQ(sim::action_at(1).pin, fv::kRelayPin);
-  EXPECT_EQ(sim::mode(fv::kButtonPin), sim::kUnset);  // the parts start in Check, which has not run
+  EXPECT_EQ(sim::mode(fv::kButtonPin),
+            sim::kUnset);  // the parts start in Check, which has not run
   EXPECT_EQ(r.app.started_runs, 0);
 }
 
 TEST(Boot, TheOutputsAreSafeAlthoughTheLinkNeverOpens) {
   sim::reset();
   Rig<> r;
-  ASSERT_TRUE(r.StartWithoutLink());  // no Connection was made or bound: the order is wire, boot, start
+  ASSERT_TRUE(r.StartWithoutLink());  // no Connection was made or bound: the order is
+                                      // wire, boot, start
   ASSERT_GE(sim::action_count(), 2u);
   EXPECT_EQ(sim::action_at(0).kind, sim::Kind::Setup);
   EXPECT_EQ(sim::action_at(0).pin, fv::kLedPin);
@@ -55,8 +60,9 @@ TEST(Boot, TheOutputsAreSafeAlthoughTheLinkNeverOpens) {
 
 TEST(Boot, ASafeLevelOfOneIsWrittenAsOne) {
   sim::reset();
-  static constexpr Wire kTable[] = {
-      {"lamp", 4, Role::Output, Active::High, 1, false}, {"valve", 5, Role::Output, Active::High, 0, true}, {"button", 6, Role::Input, Active::High, 0, false}};
+  static constexpr Wire kTable[] = {{"lamp", 4, Role::Output, Active::High, 1, false},
+                                    {"valve", 5, Role::Output, Active::High, 0, true},
+                                    {"button", 6, Role::Input, Active::High, 0, false}};
   Runner runner;
   ASSERT_TRUE(runner.wire(kTable).ok());
   ASSERT_TRUE(runner.boot(10).ok());
@@ -121,17 +127,20 @@ TEST(Boot, TheResetReasonAndTheCountAreRead) {
 
 TEST(Boot, APinTheChipRefusesIsReportedAndTheOthersAreStillSafe) {
   sim::reset();
-  static constexpr Wire kTable[] = {{"ghost", 64, Role::Output, Active::High, 0, false}, {"led", 3, Role::Output, Active::High, 1, false}};
+  static constexpr Wire kTable[] = {{"ghost", 64, Role::Output, Active::High, 0, false},
+                                    {"led", 3, Role::Output, Active::High, 1, false}};
   Runner runner;
   ASSERT_TRUE(runner.wire(kTable).ok());
-  EXPECT_FALSE(runner.boot(1).ok());      // the first failure is returned
-  EXPECT_EQ(runner.life(), Life::Check);  // and the device goes on: it must stay reachable to say so
+  EXPECT_FALSE(runner.boot(1).ok());  // the first failure is returned
+  EXPECT_EQ(runner.life(),
+            Life::Check);  // and the device goes on: it must stay reachable to say so
   EXPECT_EQ(sim::level(3), 1);
 }
 
 TEST(Boot, AWiringTableThatIsWrongIsRefused) {
   Runner runner;
-  static constexpr Wire kTwice[] = {{"a", 4, Role::Output, Active::High, 0, false}, {"b", 4, Role::Output, Active::High, 0, false}};
+  static constexpr Wire kTwice[] = {{"a", 4, Role::Output, Active::High, 0, false},
+                                    {"b", 4, Role::Output, Active::High, 0, false}};
   EXPECT_EQ(runner.wire(kTwice), tpp::link::Status::InvalidArgument);
   static constexpr Wire kBadSafe[] = {{"a", 4, Role::Output, Active::High, 3, false}};
   EXPECT_EQ(runner.wire(kBadSafe), tpp::link::Status::InvalidArgument);

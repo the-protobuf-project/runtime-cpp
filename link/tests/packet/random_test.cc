@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/packet/random_test.cc Random round trips with a fixed seed, every cut of every packet, and garbage: no input reads or writes outside its buffer. @ingroup link_tests */
+/** @file link/tests/packet/random_test.cc Random round trips with a fixed seed, every cut
+ * of every packet, and garbage: no input reads or writes outside its buffer.
+ * @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -11,11 +13,13 @@ namespace {
 using namespace tpp_test;
 
 /// A random number from 0 to max; short values as likely as long ones.
-std::uint32_t RandomUpTo(Rng* rng, std::uint32_t max) {  // 0..max, short values as likely as long ones
+std::uint32_t RandomUpTo(
+    Rng* rng, std::uint32_t max) {  // 0..max, short values as likely as long ones
   return (rng->Next() >> (31 - rng->Below(32))) % (max + 1);
 }
 
-/// A built packet with what went into it: the payload, the message head when it has one, and the parsed packet.
+/// A built packet with what went into it: the payload, the message head when it has one,
+/// and the parsed packet.
 struct Built {
   Bytes packet, payload;
   bool has_head = false;
@@ -30,13 +34,17 @@ Built RandomData(Rng* rng) {
   const bool first = !frag || rng->Below(3) == 0;
   const std::uint32_t channel = rng->Below(16);
   b.payload = rng->Fill(frag ? 1 + rng->Below(40) : rng->Below(40), 3);
-  std::uint8_t flags = static_cast<std::uint8_t>((frag ? TPP_LINK_PF_FRAG : 0) | (rng->Below(2) != 0 ? TPP_LINK_PF_ACKREQ : 0));
+  std::uint8_t flags = static_cast<std::uint8_t>(
+      (frag ? TPP_LINK_PF_FRAG : 0) | (rng->Below(2) != 0 ? TPP_LINK_PF_ACKREQ : 0));
   std::uint32_t kind = rng->Below(16);
   if (first && channel != 0) {
-    kind = rng->Below(frag ? 3 : 4);  // a fragmented CANCEL would carry a payload: MALFORMED
+    kind =
+        rng->Below(frag ? 3 : 4);  // a fragmented CANCEL would carry a payload: MALFORMED
     b.has_head = true;
-    b.head = Head(static_cast<std::uint8_t>(kind), static_cast<std::uint16_t>(1 + RandomUpTo(rng, 16382)),
-                  static_cast<std::uint16_t>(1 + RandomUpTo(rng, 65534)), 1 + RandomUpTo(rng, 2097150), rng->Byte());
+    b.head = Head(static_cast<std::uint8_t>(kind),
+                  static_cast<std::uint16_t>(1 + RandomUpTo(rng, 16382)),
+                  static_cast<std::uint16_t>(1 + RandomUpTo(rng, 65534)),
+                  1 + RandomUpTo(rng, 2097150), rng->Byte());
     if (kind == TPP_LINK_KIND_CANCEL) {
       b.payload.clear();
     }
@@ -44,10 +52,14 @@ Built RandomData(Rng* rng) {
       b.payload = Bytes(1, 7);
     }
   }
-  b.pkt = Data(flags, static_cast<std::uint8_t>(channel), static_cast<std::uint8_t>(kind), rng->Byte(), b.payload);
+  b.pkt = Data(flags, static_cast<std::uint8_t>(channel), static_cast<std::uint8_t>(kind),
+               rng->Byte(), b.payload);
   if (frag) {
     b.pkt.offset = first ? 0 : 1 + RandomUpTo(rng, 65533);
-    b.pkt.total_len = first ? static_cast<std::uint32_t>(b.payload.size()) + RandomUpTo(rng, 65535 - static_cast<std::uint32_t>(b.payload.size())) : 0;
+    b.pkt.total_len =
+        first ? static_cast<std::uint32_t>(b.payload.size()) +
+                    RandomUpTo(rng, 65535 - static_cast<std::uint32_t>(b.payload.size()))
+              : 0;
   }
   std::int32_t rc = 0;
   b.packet = BuildData(b.pkt, b.has_head ? &b.head : nullptr, &rc);
@@ -71,7 +83,9 @@ TEST(Random, DataRoundTrips) {
     Bytes body = r.body;
     if (b.has_head) {
       tpp_link_msg_head h = {};
-      ASSERT_EQ(tpp_link_pkt_head(b.pkt.kind, body.data(), static_cast<std::uint32_t>(body.size()), &h), TPP_LINK_OK);
+      ASSERT_EQ(tpp_link_pkt_head(b.pkt.kind, body.data(),
+                                  static_cast<std::uint32_t>(body.size()), &h),
+                TPP_LINK_OK);
       EXPECT_EQ(h.id, b.head.kind <= 1 ? b.head.id : 0);
       EXPECT_EQ(h.call_id, b.head.kind >= 1 ? b.head.call_id : 0);
       EXPECT_EQ(h.deadline_ms, b.head.kind == 1 ? b.head.deadline_ms : 0u);
@@ -127,21 +141,25 @@ TEST(Random, AckAndHelloRoundTrips) {
 
 TEST(Random, EveryCutOfEveryPacket) {
   Rng rng(7);
-  std::vector<Bytes> packets = {Hex("00 11 44 33 22 11 00 00 00 00 F4 00 00 04 08 01 03 00"),
-                                Hex("20 30 00"),
-                                Hex("21 30 00 AC 02"),
-                                Hex("13 30 00 00 28 23 00 01 02 03"),
-                                Hex("13 30 00 FE FF 03 AA BB"),
-                                Hex("12 21 00 21 01 00 88 27 08 D0 0F")};
+  std::vector<Bytes> packets = {
+      Hex("00 11 44 33 22 11 00 00 00 00 F4 00 00 04 08 01 03 00"),
+      Hex("20 30 00"),
+      Hex("21 30 00 AC 02"),
+      Hex("13 30 00 00 28 23 00 01 02 03"),
+      Hex("13 30 00 FE FF 03 AA BB"),
+      Hex("12 21 00 21 01 00 88 27 08 D0 0F")};
   for (int i = 0; i < 300; ++i) {
     packets.push_back(RandomData(&rng).packet);
   }
   for (const Bytes& full : packets) {
     const Parsed whole = Parse(full);
     ASSERT_EQ(whole.rc, TPP_LINK_OK);
-    const std::size_t fixed = full.size() - whole.body.size();  // 0 body for ACK and HELLO: their fixed part is all
+    const std::size_t fixed =
+        full.size() -
+        whole.body.size();  // 0 body for ACK and HELLO: their fixed part is all
     for (std::size_t len = 0; len < full.size(); ++len) {
-      const Parsed cut = Parse(Bytes(full.begin(), full.begin() + static_cast<std::ptrdiff_t>(len)));
+      const Parsed cut =
+          Parse(Bytes(full.begin(), full.begin() + static_cast<std::ptrdiff_t>(len)));
       if (cut.rc == TPP_LINK_OK) {
         EXPECT_EQ(cut.pkt.type, whole.pkt.type);
         if (whole.pkt.type == TPP_LINK_PT_DATA) {
@@ -149,7 +167,8 @@ TEST(Random, EveryCutOfEveryPacket) {
         }
       } else {
         EXPECT_EQ(cut.rc, TPP_LINK_E_INVALID_ARGUMENT);
-        EXPECT_TRUE(cut.pkt.drop == TPP_LINK_C_TRUNCATED || cut.pkt.drop == TPP_LINK_C_BAD_FRAGMENT);
+        EXPECT_TRUE(cut.pkt.drop == TPP_LINK_C_TRUNCATED ||
+                    cut.pkt.drop == TPP_LINK_C_BAD_FRAGMENT);
       }
     }
   }
@@ -176,12 +195,14 @@ TEST(Random, GarbageParsesWithoutLeavingTheBufferAndRebuildsToTheSameBytes) {
       p.body = r.body.data();
       const Bytes again = BuildData(p, nullptr, &rc);
       if (rc == TPP_LINK_OK) {
-        EXPECT_EQ(again, in);  // the header stays inside body here, so it is the same bytes
+        EXPECT_EQ(again,
+                  in);  // the header stays inside body here, so it is the same bytes
       }
     } else if (r.pkt.type == TPP_LINK_PT_ACK) {
       const Bytes again = BuildAck(r.pkt, &rc);
       if (rc == TPP_LINK_OK) {
-        EXPECT_EQ(again, Bytes(in.begin(), in.begin() + static_cast<std::ptrdiff_t>(again.size())));
+        EXPECT_EQ(again, Bytes(in.begin(),
+                               in.begin() + static_cast<std::ptrdiff_t>(again.size())));
       }
     } else {
       EXPECT_EQ(Parse(BuildHello(r.pkt, &rc)).rc, TPP_LINK_OK);

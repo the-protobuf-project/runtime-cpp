@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/common/fuzz_util.cc Failure report and hex text of the fuzz targets (fuzz_util.h). @ingroup link_fuzz */
+/** @file link/fuzz/common/fuzz_util.cc Failure report and hex text of the fuzz targets
+ * (fuzz_util.h). @ingroup link_fuzz */
 #include "link/fuzz/common/fuzz_util.h"
 
 #include <cstdio>

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/api/open_test.cc Two links joined by an in-memory queue reach OPEN; the handshake outcomes the application sees (events, peer info). @ingroup link_tests */
+/** @file link/tests/cpp/api/open_test.cc Two links joined by an in-memory queue reach
+ * OPEN; the handshake outcomes the application sees (events, peer info).
+ * @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/support/features.h"
 
@@ -100,7 +102,8 @@ TEST(Open, AnInitFailureIsAStatusNotACrash) {
   EXPECT_ST(a.up(1, 0), InvalidArgument);
   constexpr Topic<Blob> t{.id = 32, .channel = 1};
   EXPECT_FALSE(a.publish(t, Blob{}, 0));
-  const Link<kLimits> s(MakeConfig(), Facts{.mtu = 20});  // no boundaries: a stream needs Limits::stream
+  const Link<kLimits> s(
+      MakeConfig(), Facts{.mtu = 20});  // no boundaries: a stream needs Limits::stream
   EXPECT_ST(s.status(), BufferTooSmall);
 }
 

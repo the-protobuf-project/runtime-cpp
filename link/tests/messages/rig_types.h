@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/messages/rig_types.h What the rig of the message layer tests (rig.h) is made of: the byte string, the settings of a rig and the record of a delivered message. @ingroup link_tests */
+/** @file link/tests/messages/rig_types.h What the rig of the message layer tests (rig.h)
+ * is made of: the byte string, the settings of a rig and the record of a delivered
+ * message. @ingroup link_tests */
 #ifndef TPP_TESTS_MESSAGES_RIG_TYPES_H_
 #define TPP_TESTS_MESSAGES_RIG_TYPES_H_
 

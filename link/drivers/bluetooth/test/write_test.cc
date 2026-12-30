@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/write_test.cc Received units: handed to Link only while up, never past a DOWN, in order; a write that is too long ends the connection. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/write_test.cc Received units: handed to Link only
+ * while up, never past a DOWN, in order; a write that is too long ends the connection.
+ * @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/rig.h"
 
 namespace {
@@ -109,7 +111,8 @@ TEST_F(Write, AWriteLongerThanTheUnitSizeEndsTheConnection) {
     fake.Subscribe(false);
     fake.Subscribe(true);
     fake.Flush();
-    EXPECT_EQ(r.Events(), use ? "UP:20" : "");  // use is up again when the central subscribes again
+    EXPECT_EQ(r.Events(),
+              use ? "UP:20" : "");  // use is up again when the central subscribes again
   }
 }
 

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/api/trace_test.cc Call tracing through the C++ layer (tpp/link/cpp/trace.hpp): the hook as a plain function with a context in Config, the codes and the groups as enums, the events of a served call at both ends,
- * the guard of the hook, and what the link keeps for it. Needs the option TPP_LINK_TRACE (bazel test --//link:trace=true). @ingroup link_tests */
+/** @file link/tests/cpp/api/trace_test.cc Call tracing through the C++ layer
+ * (tpp/link/cpp/trace.hpp): the hook as a plain function with a context in Config, the
+ * codes and the groups as enums, the events of a served call at both ends, the guard of
+ * the hook, and what the link keeps for it. Needs the option TPP_LINK_TRACE (bazel test
+ * --//link:trace=true). @ingroup link_tests */
 #include <string>
 #include <vector>
 
@@ -14,8 +17,9 @@ namespace {
 struct Seen {
   std::vector<TraceEvent> ev;                          ///< The events in order.
   void (*inside)(Seen&, const TraceEvent&) = nullptr;  ///< Run inside the hook, when set.
-  Status inner = Status::Ok;                           ///< What the hook's call into the link answered.
-  Pair<>* pair = nullptr;                              ///< The pair a hook may call into.
+  /// What the hook's call into the link answered.
+  Status inner = Status::Ok;
+  Pair<>* pair = nullptr;  ///< The pair a hook may call into.
   /// The hook: a plain function; ctx is the Seen.
   static void Hook(void* ctx, const TraceEvent& e) {
     Seen& s = *static_cast<Seen*>(ctx);
@@ -26,8 +30,10 @@ struct Seen {
   }
   /// The codes as names.
   std::vector<std::string> Codes() const {
-    static const char* const k[] = {"?",           "SESSION_OPEN", "SESSION_LOST", "START",   "FIRST_OUT", "RETX",    "ACKED", "IN", "HANDLER_BEGIN",
-                                    "HANDLER_END", "REPLY_QUEUED", "DONE",         "PKT_OUT", "PKT_IN",    "PKT_DROP"};
+    static const char* const k[] = {
+        "?",       "SESSION_OPEN", "SESSION_LOST",  "START",       "FIRST_OUT",    "RETX",
+        "ACKED",   "IN",           "HANDLER_BEGIN", "HANDLER_END", "REPLY_QUEUED", "DONE",
+        "PKT_OUT", "PKT_IN",       "PKT_DROP"};
     std::vector<std::string> o;
     for (const TraceEvent& e : ev) {
       o.push_back(k[static_cast<std::uint32_t>(code_of(e))]);
@@ -71,7 +77,8 @@ TEST(CppTrace, AServedCallGivesTheEventsOfTheCoreAtBothEnds) {
   ASSERT_EQ(a.ended.size(), 1U);
   EXPECT_TRUE(a.ended[0] == Rpc::Ok);
   EXPECT_EQ(sa.Codes(), (Names{"START", "FIRST_OUT", "ACKED", "IN", "DONE"}));
-  EXPECT_EQ(sb.Codes(), (Names{"IN", "HANDLER_BEGIN", "REPLY_QUEUED", "HANDLER_END", "FIRST_OUT", "ACKED", "DONE"}));
+  EXPECT_EQ(sb.Codes(), (Names{"IN", "HANDLER_BEGIN", "REPLY_QUEUED", "HANDLER_END",
+                               "FIRST_OUT", "ACKED", "DONE"}));
   const TraceEvent& x = sa.ev[0];
   const TraceEvent& y = sb.ev[0];
   EXPECT_EQ(x.id, 33U);
@@ -92,7 +99,8 @@ TEST(CppTrace, MaskNoneAndNoHookGiveNoEvent) {
   b.how = How::GiveUp;
   ASSERT_TRUE(p.Open());
   (void)p.b.serve(kAskB, b.Handler());
-  const auto ca = p.a.call(kAskB, Interval{1}, 500, Done{&a}, p.now);  // the Call is kept: dropping it cancels the call
+  const auto ca = p.a.call(kAskB, Interval{1}, 500, Done{&a},
+                           p.now);  // the Call is kept: dropping it cancels the call
   ASSERT_TRUE(ca);
   p.Run(5);
   EXPECT_TRUE(sa.ev.empty() && sb.ev.empty());

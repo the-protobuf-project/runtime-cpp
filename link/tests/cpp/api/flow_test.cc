@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/api/flow_test.cc Flow: WOULD_BLOCK and the can-send event, a unit the transport refuses, ping, close, and the session lost (every way the tests can reach). @ingroup link_tests */
+/** @file link/tests/cpp/api/flow_test.cc Flow: WOULD_BLOCK and the can-send event, a unit
+ * the transport refuses, ping, close, and the session lost (every way the tests can
+ * reach). @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/support/features.h"
 #include "link/tests/cpp/rig/thermo_codec.hpp"
@@ -43,11 +45,13 @@ TEST(Flow, WouldBlockThenCanSend) {
   p.b.on_event([&sb](const Event& e) { sb.events.push_back(e); });
   p.a.on(kAck1, [&sa](const Reading&) { ++sa.readings; });
   EXPECT_ST(p.b.publish(kAck1, Reading{}, p.now), Ok);
-  EXPECT_ST(p.b.publish(kAck1, Reading{}, p.now), WouldBlock);  // one acknowledged message in flight per channel
+  EXPECT_ST(p.b.publish(kAck1, Reading{}, p.now),
+            WouldBlock);  // one acknowledged message in flight per channel
   EXPECT_EQ(sb.Count(Ev::CanSend), 0);
   p.Settle();
   EXPECT_EQ(sb.Count(Ev::CanSend), 1);
-  EXPECT_ST(p.b.publish(kAck1, Reading{}, p.now), Ok);  // the application retries after the event
+  EXPECT_ST(p.b.publish(kAck1, Reading{}, p.now),
+            Ok);  // the application retries after the event
   p.Settle();
   EXPECT_EQ(sa.readings, 2);
 }
@@ -58,10 +62,13 @@ TEST(Flow, BestEffortHoldsATxSlotUntilTheTransportTakesIt) {
   p.pb.budget = 0;  // the stack takes nothing
   EXPECT_ST(p.b.publish(kBest, Reading{}, p.now), Ok);
   EXPECT_ST(p.b.publish(kBest, Reading{}, p.now), Ok);
-  p.Step();  // the first unit is taken from the core and kept by pump; the second waits in its slot
+  p.Step();  // the first unit is taken from the core and kept by pump; the second waits
+             // in its slot
   EXPECT_GT(p.pb.refused, 0);
-  EXPECT_ST(p.b.publish(kBest, Reading{}, p.now), Ok);          // the freed slot
-  EXPECT_ST(p.b.publish(kBest, Reading{}, p.now), WouldBlock);  // both slots hold a message: a slow transport shows as WouldBlock
+  EXPECT_ST(p.b.publish(kBest, Reading{}, p.now), Ok);  // the freed slot
+  EXPECT_ST(
+      p.b.publish(kBest, Reading{}, p.now),
+      WouldBlock);  // both slots hold a message: a slow transport shows as WouldBlock
   p.pb.budget = -1;
   p.Settle();
   EXPECT_ST(p.b.publish(kBest, Reading{}, p.now), Ok);
@@ -99,7 +106,8 @@ TEST(Flow, PingGetsItsFinalStatus) {
   Seen s;
   ASSERT_TRUE(p.Open());
   EXPECT_ST(p.a.ping([&s](Rpc r) { s.results.push_back(r); }, p.now), Ok);
-  EXPECT_ST(p.a.ping([&s](Rpc r) { s.results.push_back(r); }, p.now), WouldBlock);  // one at a time
+  EXPECT_ST(p.a.ping([&s](Rpc r) { s.results.push_back(r); }, p.now),
+            WouldBlock);  // one at a time
   p.Settle();
   ASSERT_EQ(s.results.size(), 1U);
   EXPECT_TRUE(s.results[0] == Rpc::Ok);
@@ -110,9 +118,13 @@ TEST(Flow, CloseLosesTheSessionOnTheOtherEndAndFailsItsCalls) {
   Pair<> p;
   Seen sb;
   ASSERT_TRUE(p.Open());
-  p.a.serve(kSet, [](const Interval&, Reply<Interval>) -> Status { return Status::Ok; });  // never answers
+  p.a.serve(kSet, [](const Interval&, Reply<Interval>) -> Status {
+    return Status::Ok;
+  });  // never answers
   p.b.on_event([&sb](const Event& e) { sb.events.push_back(e); });
-  Result<Call> c = p.b.call(kSet, Interval{1}, 5000, [&sb](const Outcome<Interval>& o) { sb.results.push_back(o.status); }, p.now);
+  Result<Call> c = p.b.call(
+      kSet, Interval{1}, 5000,
+      [&sb](const Outcome<Interval>& o) { sb.results.push_back(o.status); }, p.now);
   ASSERT_TRUE(c);
   p.Run(20);
   EXPECT_ST(p.a.close(0, p.now), Ok);
@@ -122,7 +134,8 @@ TEST(Flow, CloseLosesTheSessionOnTheOtherEndAndFailsItsCalls) {
   ASSERT_EQ(sb.results.size(), 1U);
   EXPECT_TRUE(sb.results[0] == Rpc::Unavailable);
   EXPECT_FALSE(c.value().pending());
-  EXPECT_TRUE(p.b.state() == State::Hello);  // the transport is up: b starts the handshake again
+  EXPECT_TRUE(p.b.state() ==
+              State::Hello);  // the transport is up: b starts the handshake again
 }
 
 TEST(Flow, TransportDownFailsAcknowledgedPublishesAndCalls) {
@@ -132,8 +145,12 @@ TEST(Flow, TransportDownFailsAcknowledgedPublishesAndCalls) {
   ASSERT_TRUE(p.Open());
   p.pa.drop_all = true;  // a never answers
   p.b.on(kAck1, [](const Reading&) {});
-  const Result<Call> c = p.b.call(kSet, Interval{1}, 5000, [&sb](const Outcome<Interval>& o) { sb.results.push_back(o.status); }, p.now);
-  EXPECT_ST(p.b.publish(kAck1, Reading{}, p.now, [&sb](Rpc r) { sb.results.push_back(r); }), Ok);
+  const Result<Call> c = p.b.call(
+      kSet, Interval{1}, 5000,
+      [&sb](const Outcome<Interval>& o) { sb.results.push_back(o.status); }, p.now);
+  EXPECT_ST(
+      p.b.publish(kAck1, Reading{}, p.now, [&sb](Rpc r) { sb.results.push_back(r); }),
+      Ok);
   p.Run(5);
   EXPECT_TRUE(sb.results.empty());
   p.pb.up = false;  // pump sees the falling edge and calls down
@@ -151,12 +168,15 @@ TEST(Flow, RetriesExhaustedIsTheSessionLostPath) {
   ASSERT_TRUE(p.Open());
   p.b.on_event([&sb](const Event& e) { sb.events.push_back(e); });
   p.pa.drop_all = true;  // a hears b but says nothing
-  EXPECT_ST(p.b.publish(kAck1, Reading{}, p.now, [&sb](Rpc r) { sb.results.push_back(r); }), Ok);
+  EXPECT_ST(
+      p.b.publish(kAck1, Reading{}, p.now, [&sb](Rpc r) { sb.results.push_back(r); }),
+      Ok);
   p.Run(400);
   EXPECT_EQ(sb.Arg(Ev::Lost), TPP_LINK_LOST_RETRIES);
   ASSERT_TRUE(sb.results.size() >= 1U);
   EXPECT_TRUE(sb.results[0] == Rpc::Unavailable);
-  p.pa.drop_all = false;  // the link heals: the handshake restarts by itself and the session opens again
+  p.pa.drop_all = false;  // the link heals: the handshake restarts by itself and the
+                          // session opens again
   p.Run(5000);
   EXPECT_TRUE(p.a.state() == State::Open && p.b.state() == State::Open);
 }

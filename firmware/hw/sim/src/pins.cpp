@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/sim/src/pins.cpp pins.cpp: the pins of the simulated chip: tpp_hw_pin_setup, _write, _read and _watch over arrays of levels, a log of every action, and the world's side. @ingroup fw_hw */
+/** @file firmware/hw/sim/src/pins.cpp pins.cpp: the pins of the simulated chip:
+ * tpp_hw_pin_setup, _write, _read and _watch over arrays of levels, a log of every
+ * action, and the world's side. @ingroup fw_hw */
 #include "state.hpp"
 
 namespace tpp::fw::sim {
@@ -27,7 +29,8 @@ void clear_pins(State& s) {
 }
 
 namespace {
-/// Logs an action. @param pin the pin @param level the level @param mode the mode @param kind what was done
+/// Logs an action. @param pin the pin @param level the level @param mode the mode
+/// @param kind what was done
 void note(std::uint32_t pin, std::int32_t level, std::int32_t mode, Kind kind) {
   State& s = g_state;
   if (s.count < kLogSize) {
@@ -37,7 +40,8 @@ void note(std::uint32_t pin, std::int32_t level, std::int32_t mode, Kind kind) {
 }
 /// True for an input mode. @param mode the mode @return true for the three input modes
 bool is_input(std::int32_t mode) {
-  return mode == TPP_HW_PIN_INPUT || mode == TPP_HW_PIN_INPUT_PULL_UP || mode == TPP_HW_PIN_INPUT_PULL_DOWN;
+  return mode == TPP_HW_PIN_INPUT || mode == TPP_HW_PIN_INPUT_PULL_UP ||
+         mode == TPP_HW_PIN_INPUT_PULL_DOWN;
 }
 }  // namespace
 
@@ -55,7 +59,9 @@ std::int32_t level(std::uint32_t pin) {
   if (s.has_outside[pin]) {
     return s.outside[pin];
   }
-  return s.mode[pin] == TPP_HW_PIN_INPUT_PULL_UP ? 1 : 0;  // nothing drives it: the pull decides, a floating input reads low
+  return s.mode[pin] == TPP_HW_PIN_INPUT_PULL_UP
+             ? 1
+             : 0;  // nothing drives it: the pull decides, a floating input reads low
 }
 
 std::int32_t mode(std::uint32_t pin) {
@@ -89,7 +95,8 @@ bool set_input(std::uint32_t pin, std::int32_t to) {
   s.has_outside[pin] = true;
   s.outside[pin] = to;
   const tpp_hw_edge e = s.edge[pin];
-  const bool fires = e == TPP_HW_EDGE_BOTH || (e == TPP_HW_EDGE_RISING && to == 1) || (e == TPP_HW_EDGE_FALLING && to == 0);
+  const bool fires = e == TPP_HW_EDGE_BOTH || (e == TPP_HW_EDGE_RISING && to == 1) ||
+                     (e == TPP_HW_EDGE_FALLING && to == 0);
   if (before != to && fires && s.post[pin] != nullptr) {
     (void)s.post[pin](s.ctx[pin], s.what[pin], static_cast<std::uint32_t>(to));
   }
@@ -100,7 +107,8 @@ bool set_input(std::uint32_t pin, std::int32_t to) {
 
 using namespace tpp::fw::sim;
 
-extern "C" int32_t tpp_hw_pin_setup(uint32_t pin, tpp_hw_pin_mode mode, int32_t start_level) {
+extern "C" int32_t tpp_hw_pin_setup(uint32_t pin, tpp_hw_pin_mode mode,
+                                    int32_t start_level) {
   State& s = g_state;
   if (pin >= kPins) {
     return refuse(TPP_LINK_E_INVALID_ARGUMENT);
@@ -150,9 +158,11 @@ extern "C" int32_t tpp_hw_pin_read(uint32_t pin, int32_t* level) {
   return TPP_LINK_OK;
 }
 
-extern "C" int32_t tpp_hw_pin_watch(uint32_t pin, tpp_hw_edge edge, uint32_t what, tpp_hw_post_fn post, void* ctx) {
+extern "C" int32_t tpp_hw_pin_watch(uint32_t pin, tpp_hw_edge edge, uint32_t what,
+                                    tpp_hw_post_fn post, void* ctx) {
   State& s = g_state;
-  if (pin >= kPins || edge < TPP_HW_EDGE_NONE || edge > TPP_HW_EDGE_BOTH || (edge != TPP_HW_EDGE_NONE && post == nullptr)) {
+  if (pin >= kPins || edge < TPP_HW_EDGE_NONE || edge > TPP_HW_EDGE_BOTH ||
+      (edge != TPP_HW_EDGE_NONE && post == nullptr)) {
     return refuse(TPP_LINK_E_INVALID_ARGUMENT);
   }
   if (!s.is_set[pin] || !is_input(s.mode[pin])) {

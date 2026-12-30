@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/fake/store.c The fake store; see store.h. Unit header: "UPST", the unit number (rises by 1 along the ring), CRC-32 of those 8 bytes, 4 zero bytes. The blob is in store_blob.c. @ingroup updates_tests */
+/** @file updates/tests/fake/store.c The fake store; see store.h. Unit header: "UPST", the
+ * unit number (rises by 1 along the ring), CRC-32 of those 8 bytes, 4 zero bytes. The
+ * blob is in store_blob.c. @ingroup updates_tests */
 #include "updates/tests/fake/store.h"
 
 #include <string.h>
@@ -19,17 +21,20 @@ static uint32_t unit_addr(const fake_store *s, uint32_t log, uint32_t u) {
 static int header(const fake_store *s, uint32_t addr, uint32_t *seq) {
     uint8_t h[16];
     fake_flash_read(s->flash, addr, h, 16u);
-    if (memcmp(h, "UPST", 4) != 0 || fake_store_get32(h + 8) != tpp_updates_crc32(h, 8u)) {
+    if (memcmp(h, "UPST", 4) != 0 ||
+        fake_store_get32(h + 8) != tpp_updates_crc32(h, 8u)) {
         return 0;
     }
     *seq = fake_store_get32(h + 4);
     return 1;
 }
 
-/* The cells of a unit that are not erased, counted from the first (cells are written in order). */
+/* The cells of a unit that are not erased, counted from the first (cells are written in
+ * order). */
 static uint32_t used(const fake_store *s, uint32_t addr) {
     uint32_t n = 0u;
-    while (n < s->cells_per_unit && !fake_flash_blank(s->flash, addr + FAKE_STORE_HEADER + n * CELL, CELL)) {
+    while (n < s->cells_per_unit &&
+           !fake_flash_blank(s->flash, addr + FAKE_STORE_HEADER + n * CELL, CELL)) {
         n++;
     }
     return n;
@@ -50,7 +55,8 @@ static int current(const fake_store *s, uint32_t log, uint32_t *u, uint32_t *seq
     return found;
 }
 
-/** Store append: writes cell after the newest one with a header and CRC, erasing the oldest unit when the ring needs it; a power cut can hit any write. */
+/** Store append: writes cell after the newest one with a header and CRC, erasing the
+ * oldest unit when the ring needs it; a power cut can hit any write. */
 static int32_t log_append(void *user, uint32_t log, const uint8_t cell[96]) {
     fake_store *s = (fake_store *)user;
     uint32_t u = 0u, seq = 0u, addr, n = 0u;
@@ -62,16 +68,22 @@ static int32_t log_append(void *user, uint32_t log, const uint8_t cell[96]) {
     if (current(s, log, &u, &seq)) {
         n = used(s, unit_addr(s, log, u));
         if (n < s->cells_per_unit) {
-            return fake_flash_program(s->flash, unit_addr(s, log, u) + FAKE_STORE_HEADER + n * CELL, cell, CELL);
+            return fake_flash_program(s->flash,
+                                      unit_addr(s, log, u) + FAKE_STORE_HEADER + n * CELL,
+                                      cell, CELL);
         }
-        u = (u + 1u) % s->units[log]; /* the ring goes on in the next unit, which is erased now: the newest cell is in the unit that is full */
+        u = (u + 1u) %
+            s->units[log]; /* the ring goes on in the next unit, which is erased now: the
+                              newest cell is in the unit that is full */
         seq++;
     } else {
         u = 0u;
         seq = 1u;
     }
     addr = unit_addr(s, log, u);
-    rc = fake_flash_blank(s->flash, addr, s->flash->erase_size) ? 0 : fake_flash_erase(s->flash, addr);
+    rc = fake_flash_blank(s->flash, addr, s->flash->erase_size)
+             ? 0
+             : fake_flash_erase(s->flash, addr);
     if (rc != 0) {
         return rc;
     }
@@ -86,7 +98,8 @@ static int32_t log_append(void *user, uint32_t log, const uint8_t cell[96]) {
     return fake_flash_program(s->flash, addr + FAKE_STORE_HEADER, cell, CELL);
 }
 
-/** Store read: the cell index places back from the newest; NotFound past the oldest that is whole. */
+/** Store read: the cell index places back from the newest; NotFound past the oldest that
+ * is whole. */
 static int32_t log_read(void *user, uint32_t log, uint32_t index, uint8_t cell[96]) {
     const fake_store *s = (const fake_store *)user;
     uint32_t u, seq;
@@ -96,7 +109,8 @@ static int32_t log_read(void *user, uint32_t log, uint32_t index, uint8_t cell[9
     if (!current(s, log, &u, &seq)) {
         return TPP_UPDATES_E_NOT_FOUND;
     }
-    for (uint32_t k = 0u; k < s->units[log]; k++) { /* newest unit first, then the units before it in order */
+    for (uint32_t k = 0u; k < s->units[log];
+         k++) { /* newest unit first, then the units before it in order */
         const uint32_t addr = unit_addr(s, log, (u + s->units[log] - k) % s->units[log]);
         uint32_t q, n;
         if (!header(s, addr, &q) || q != seq - k) {
@@ -104,15 +118,18 @@ static int32_t log_read(void *user, uint32_t log, uint32_t index, uint8_t cell[9
         }
         n = used(s, addr);
         if (index < n) {
-            return fake_flash_read(s->flash, addr + FAKE_STORE_HEADER + (n - 1u - index) * CELL, cell, CELL);
+            return fake_flash_read(
+                s->flash, addr + FAKE_STORE_HEADER + (n - 1u - index) * CELL, cell, CELL);
         }
         index -= n;
     }
     return TPP_UPDATES_E_NOT_FOUND;
 }
 
-/** Bytes of flash that a store with these rings needs: both rings and one unit for the blob. */
-uint32_t fake_store_bytes(const fake_flash *flash, uint32_t journal_units, uint32_t history_units) {
+/** Bytes of flash that a store with these rings needs: both rings and one unit for the
+ * blob. */
+uint32_t fake_store_bytes(const fake_flash *flash, uint32_t journal_units,
+                          uint32_t history_units) {
     return (journal_units + history_units + 1u) * flash->erase_size;
 }
 
@@ -122,9 +139,11 @@ uint32_t fake_store_keeps(const fake_store *s, uint32_t log) {
 }
 
 /** Makes the store over the area at base of the flash; 0, or -1 for a bad geometry. */
-int fake_store_init(fake_store *s, fake_flash *flash, uint32_t base, uint32_t journal_units, uint32_t history_units) {
+int fake_store_init(fake_store *s, fake_flash *flash, uint32_t base,
+                    uint32_t journal_units, uint32_t history_units) {
     memset(s, 0, sizeof *s);
-    if (journal_units < 2u || history_units < 2u || flash->erase_size < FAKE_STORE_HEADER + CELL || flash->write_unit != 16u ||
+    if (journal_units < 2u || history_units < 2u ||
+        flash->erase_size < FAKE_STORE_HEADER + CELL || flash->write_unit != 16u ||
         base % flash->erase_size != 0u) {
         return -1;
     }

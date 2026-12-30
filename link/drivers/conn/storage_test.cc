@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/conn/storage_test.cc Storage and Connection with a fake transport that owns or borrows a descriptor: a constinit static, owned and borrowed descriptors, close
- * twice, a storage used again, a missing fact. The factories of the drivers have their own tests. @ingroup link_conn */
+/** @file link/drivers/conn/storage_test.cc Storage and Connection with a fake transport
+ * that owns or borrows a descriptor: a constinit static, owned and borrowed descriptors,
+ * close twice, a storage used again, a missing fact. The factories of the drivers have
+ * their own tests. @ingroup link_conn */
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -16,7 +18,8 @@ using tpp::link::Limits;
 using tpp::link::Storage;
 
 constexpr Limits kLimits{.max_packet = 244, .mtu = 244, .max_message = 64};
-static constinit Storage<kLimits> g_static;  // constant-initialised: no constructor runs at start-up
+static constinit Storage<kLimits>
+    g_static;  // constant-initialised: no constructor runs at start-up
 
 /// True when fd is an open file descriptor.
 bool IsOpen(int fd) {
@@ -36,15 +39,19 @@ std::int32_t FakeReceive(void*, std::uint8_t*, std::uint32_t, std::uint32_t* len
 void FakeClose(void* state) {
   close(*static_cast<int*>(state));
 }
-// A nonce source: LinkBase::pump makes none up, so a link that must start its handshake needs one (this one counts up from 0x4000).
+// A nonce source: LinkBase::pump makes none up, so a link that must start its handshake
+// needs one (this one counts up from 0x4000).
 std::uint32_t FakeNonce() {
   static std::uint32_t n = 0x4000;
   return ++n;
 }
 
-// What a driver's attach function does: keep the descriptor in the slot and bind the operations.
+// What a driver's attach function does: keep the descriptor in the slot and bind the
+// operations.
 void Attach(tpp_link_conn& conn, int fd, bool owned) {
-  const tpp_link_transport_ops ops = {sizeof ops, TPP_LINK_ABI_VERSION, conn.slot.bytes, FakeSend, FakeReceive, 244, TPP_LINK_T_BOUNDARIES};
+  const tpp_link_transport_ops ops = {
+      sizeof ops, TPP_LINK_ABI_VERSION, conn.slot.bytes, FakeSend, FakeReceive,
+      244,        TPP_LINK_T_BOUNDARIES};
   std::memcpy(conn.slot.bytes, &fd, sizeof fd);
   tpp_link_conn_bind(&conn, &ops, FakeClose, owned ? 1 : 0);
 }
@@ -55,10 +62,15 @@ TEST(Storage, AConstinitStaticIsEmptyAndReleasingItIsHarmless) {
   EXPECT_EQ(g_static.link(), nullptr);
 }
 
-// The part of a C++ Connect after the driver bound its transport: the fake owns or borrows fd.
-tpp::link::Result<tpp::link::Connection> Fake(Storage<kLimits>& s, int fd, bool owned, std::uint32_t required = 0, std::uint32_t* missing = nullptr) {
+// The part of a C++ Connect after the driver bound its transport: the fake owns or
+// borrows fd.
+tpp::link::Result<tpp::link::Connection> Fake(Storage<kLimits>& s, int fd, bool owned,
+                                              std::uint32_t required = 0,
+                                              std::uint32_t* missing = nullptr) {
   Attach(s.bare(), fd, owned);
-  return tpp::link::detail::Adopt(s, tpp::link::Config{.codecs = {tpp::link::Codec::Raw}, .nonce = FakeNonce}, nullptr, required, missing);
+  return tpp::link::detail::Adopt(
+      s, tpp::link::Config{.codecs = {tpp::link::Codec::Raw}, .nonce = FakeNonce},
+      nullptr, required, missing);
 }
 
 TEST(Storage, DestroyedAfterConnectItClosesTheDescriptorAfterUseItDoesNot) {
@@ -102,14 +114,16 @@ TEST(Storage, AMissingFactIsUnsupportedNamesTheBitAndLeavesNothingOpen) {
   Storage<kLimits> s;
   const int fd = dup(STDIN_FILENO);
   std::uint32_t missing = 0;
-  const auto made = Fake(s, fd, true, TPP_LINK_T_RELIABLE | TPP_LINK_T_BOUNDARIES, &missing);
+  const auto made =
+      Fake(s, fd, true, TPP_LINK_T_RELIABLE | TPP_LINK_T_BOUNDARIES, &missing);
   EXPECT_EQ(made.status(), tpp::link::Status::Unsupported);
   EXPECT_EQ(missing, static_cast<std::uint32_t>(TPP_LINK_T_RELIABLE));
   EXPECT_FALSE(IsOpen(fd));
   EXPECT_FALSE(s.in_use());
 }
 
-// A wait hook that counts its calls; the driver's own state (a descriptor here) is not touched.
+// A wait hook that counts its calls; the driver's own state (a descriptor here) is not
+// touched.
 int g_waits = 0, g_wakes = 0;
 std::uint64_t g_until = 0;
 /// A transport wait that counts its calls and keeps until_ms.
@@ -123,20 +137,24 @@ std::int32_t CountWake(void*) {
   ++g_wakes;
   return TPP_LINK_OK;
 }
-const tpp_link_conn_hooks kWaitHook = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, nullptr, CountWait, CountWake};
+const tpp_link_conn_hooks kWaitHook = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION,
+                                       nullptr, CountWait, CountWake};
 
 TEST(Storage, ConnectionWaitUsesTheWaitHookOfTheDriverElseIsUnsupported) {
   using tpp::link::Status;
   const tpp::link::Connection empty;
-  EXPECT_EQ(empty.wait(5).value(), static_cast<std::int32_t>(Status::BadState));  // nothing open
+  EXPECT_EQ(empty.wait(5).value(),
+            static_cast<std::int32_t>(Status::BadState));  // nothing open
   Storage<kLimits> s;
   const int fd = dup(STDIN_FILENO);
   auto made = Fake(s, fd, true);
   ASSERT_TRUE(made);
   g_waits = 0;
-  EXPECT_EQ(made.value().wait(77).value(), static_cast<std::int32_t>(Status::Unsupported));  // no hook: nothing slept
+  EXPECT_EQ(made.value().wait(77).value(),
+            static_cast<std::int32_t>(Status::Unsupported));  // no hook: nothing slept
   EXPECT_EQ(g_waits, 0);
-  tpp_link_conn_hook(&s.conn(), &kWaitHook);  // what a driver's attach does after the bind
+  tpp_link_conn_hook(&s.conn(),
+                     &kWaitHook);  // what a driver's attach does after the bind
   EXPECT_TRUE(made.value().wait(77).ok());
   EXPECT_EQ(g_waits, 1);
   EXPECT_EQ(g_until, 77U);
@@ -148,13 +166,15 @@ TEST(Storage, ConnectionWaitUsesTheWaitHookOfTheDriverElseIsUnsupported) {
 TEST(Storage, ConnectionWakeUsesTheWakeHookElseIsUnsupportedAndBadStateOnceClosed) {
   using tpp::link::Status;
   const tpp::link::Connection empty;
-  EXPECT_EQ(empty.wake().value(), static_cast<std::int32_t>(Status::BadState));  // nothing open
+  EXPECT_EQ(empty.wake().value(),
+            static_cast<std::int32_t>(Status::BadState));  // nothing open
   Storage<kLimits> s;
   const int fd = dup(STDIN_FILENO);
   auto made = Fake(s, fd, true);
   ASSERT_TRUE(made);
   g_wakes = 0;
-  EXPECT_EQ(made.value().wake().value(), static_cast<std::int32_t>(Status::Unsupported));  // no hook
+  EXPECT_EQ(made.value().wake().value(),
+            static_cast<std::int32_t>(Status::Unsupported));  // no hook
   tpp_link_conn_hook(&s.conn(), &kWaitHook);
   EXPECT_TRUE(made.value().wake().ok());
   EXPECT_EQ(g_wakes, 1);

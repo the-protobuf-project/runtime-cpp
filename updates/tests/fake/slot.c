@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/tests/fake/slot.c The fake slot; see slot.h. The image side (the tag, the read and the erase of the other slot) is in slot_image.c. @ingroup updates_tests */
+/** @file updates/tests/fake/slot.c The fake slot; see slot.h. The image side (the tag,
+ * the read and the erase of the other slot) is in slot_image.c. @ingroup updates_tests */
 #include "updates/tests/fake/slot.h"
 
 #include <string.h>
 
 #include "updates/tests/fake/slot_image.h"
 
-/** Slot info: the size of a region, the erase size and write unit of the fake flash, and its capabilities. */
+/** Slot info: the size of a region, the erase size and write unit of the fake flash, and
+ * its capabilities. */
 static int32_t info(void *user, tpp_updates_slot_info *out) {
     const fake_slot *s = (const fake_slot *)user;
     memset(out, 0, sizeof *out);
@@ -21,7 +23,8 @@ static int32_t info(void *user, tpp_updates_slot_info *out) {
     return TPP_UPDATES_OK;
 }
 
-/** Slot begin: opens a write of size bytes, or resumes one at resume_at; BadState while one is open, NoSpace when it does not fit. */
+/** Slot begin: opens a write of size bytes, or resumes one at resume_at; BadState while
+ * one is open, NoSpace when it does not fit. */
 static int32_t begin(void *user, uint32_t size, uint32_t resume_at) {
     fake_slot *s = (fake_slot *)user;
     if (s->open) {
@@ -38,12 +41,14 @@ static int32_t begin(void *user, uint32_t size, uint32_t resume_at) {
     }
     s->open = 1u;
     s->size = size;
-    s->total = s->erased_to = resume_at; /* everything from resume_at on is erased as the writes reach it; below it is kept */
+    s->total = s->erased_to = resume_at; /* everything from resume_at on is erased as the
+                                            writes reach it; below it is kept */
     s->nbuf = 0u;
     return TPP_UPDATES_OK;
 }
 
-/* Programs len bytes (a multiple of 16) at position pos of the region, erasing each unit that they reach first. */
+/* Programs len bytes (a multiple of 16) at position pos of the region, erasing each unit
+ * that they reach first. */
 static int32_t program(fake_slot *s, uint32_t pos, const uint8_t *data, uint32_t len) {
     const uint32_t eu = s->flash->erase_size;
     int32_t rc;
@@ -65,7 +70,8 @@ static int32_t program(fake_slot *s, uint32_t pos, const uint8_t *data, uint32_t
     return TPP_UPDATES_OK;
 }
 
-/** Slot write: appends len bytes at offset, buffering the bytes that do not fill a write unit, as a real flash driver must. */
+/** Slot write: appends len bytes at offset, buffering the bytes that do not fill a write
+ * unit, as a real flash driver must. */
 static int32_t write(void *user, uint32_t offset, const uint8_t *data, uint32_t len) {
     fake_slot *s = (fake_slot *)user;
     uint8_t tmp[16 + 496];
@@ -94,7 +100,8 @@ static int32_t write(void *user, uint32_t offset, const uint8_t *data, uint32_t 
     return TPP_UPDATES_OK;
 }
 
-/** Slot sync: the bytes that are in the flash; the buffered partial unit is not, and is never padded. */
+/** Slot sync: the bytes that are in the flash; the buffered partial unit is not, and is
+ * never padded. */
 static int32_t sync(void *user, uint32_t *durable) {
     const fake_slot *s = (const fake_slot *)user;
     if (!s->open) {

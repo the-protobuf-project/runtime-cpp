@@ -1,8 +1,13 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/conn/unit_status_test.cc A unit size that the link refuses is never ignored silently (link#22, decided by the lead): an UP or UNIT event with a unit above Limits::mtu, or 0, is InvalidArgument as base.hpp says
- * and as tpp_link_conn_step answers in C. The pump has no result to carry it, so Connection::status() says it (LinkBase::unit_status), and the link stays down: no HELLO goes out
- * (the nonce source is asked before the unit is checked, as it always was). The next unit that the link takes clears it. Over the scripted driver of cpp_script.h with a fake that gives the events. @ingroup link_conn */
+/** @file link/drivers/conn/unit_status_test.cc A unit size that the link refuses is never
+ * ignored silently (link#22, decided by the lead): an UP or UNIT event with a unit above
+ * Limits::mtu, or 0, is InvalidArgument as base.hpp says and as tpp_link_conn_step
+ * answers in C. The pump has no result to carry it, so Connection::status() says it
+ * (LinkBase::unit_status), and the link stays down: no HELLO goes out (the nonce source
+ * is asked before the unit is checked, as it always was). The next unit that the link
+ * takes clears it. Over the scripted driver of cpp_script.h with a fake that gives the
+ * events. @ingroup link_conn */
 #include "gtest/gtest.h"
 #include "link/drivers/conn/cpp_script.h"
 
@@ -22,7 +27,8 @@ TEST(UnitStatus, AnUpAboveTheLimitIsInvalidArgumentAndTheLinkStaysDown) {
   EXPECT_EQ(rig.conn.status(), Status::InvalidArgument);
   EXPECT_TRUE(rig.State() == State::Closed);
   EXPECT_TRUE(rig.script.sent.empty());  // no HELLO
-  rig.conn.pump(20);                     // the UP was consumed: nothing happens by itself, and the status stays until a unit is taken
+  rig.conn.pump(20);  // the UP was consumed: nothing happens by itself, and the status
+                      // stays until a unit is taken
   EXPECT_TRUE(rig.State() == State::Closed);
   EXPECT_EQ(rig.conn.status(), Status::InvalidArgument);
 }
@@ -37,7 +43,8 @@ TEST(UnitStatus, TheLimitItselfIsTakenAndClearsTheStatus) {
   EXPECT_EQ(rig.conn.status(), Status::Ok);
   EXPECT_TRUE(rig.State() == State::Hello);
   EXPECT_EQ(rig.Mtu(), kLimits.mtu);
-  EXPECT_EQ(rig.script.sent.size(), 1U);  // the HELLO of the UP that fits, none for the other
+  EXPECT_EQ(rig.script.sent.size(),
+            1U);  // the HELLO of the UP that fits, none for the other
 }
 
 TEST(UnitStatus, AnUpWithNoUnitSizeIsInvalidArgument) {

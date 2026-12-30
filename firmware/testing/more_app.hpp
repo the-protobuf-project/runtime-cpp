@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/testing/more_app.hpp more_app.hpp: an application with the three newer parts, written by hand as the generated base is: a dimmer that needs the link, a button and an analog sensor. It serves
- * Dim of the test service (percent -> value of the dimmer) and calls button_pressed() and button_released() of the owner's class, as the generator's code does. @ingroup fw_testing */
+/** @file firmware/testing/more_app.hpp more_app.hpp: an application with the three newer
+ * parts, written by hand as the generated base is: a dimmer that needs the link, a button
+ * and an analog sensor. It serves Dim of the test service (percent -> value of the
+ * dimmer) and calls button_pressed() and button_released() of the owner's class, as the
+ * generator's code does. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_MORE_APP_HPP_
 #define TPP_FIRMWARE_TESTS_MORE_APP_HPP_
 
@@ -14,16 +17,19 @@ inline constexpr std::uint32_t kDimPin = 10;    ///< The pin of the dimmer.
 inline constexpr std::uint32_t kPressPin = 11;  ///< The pin of the button.
 inline constexpr std::uint32_t kSensorPin = 5;  ///< The pin of the analog sensor.
 
-/// The wiring of this application: the dimmer is off when safe and needs the link; the button is to ground with a pull-up; the sensor is on an ADC pin.
+/// The wiring of this application: the dimmer is off when safe and needs the link; the
+/// button is to ground with a pull-up; the sensor is on an ADC pin.
 inline constexpr tpp::fw::Wire kMoreWiring[] = {
     {"dimmer", kDimPin, tpp::fw::Role::Output, tpp::fw::Active::High, 0, true},
     {"button", kPressPin, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false},
     {"sensor", kSensorPin, tpp::fw::Role::Sensor, tpp::fw::Active::High, 0, false},
 };
 
-/// The parts, as the generator constructs them: the dimmer at 20 kHz (a motor enable), the button with its pull and 20 ms of debounce.
+/// The parts, as the generator constructs them: the dimmer at 20 kHz (a motor enable),
+/// the button with its pull and 20 ms of debounce.
 struct MoreParts {
-  tpp::fw::Dimmer dimmer{kMoreWiring[0], 20000};                          ///< The dimmed output.
+  /// The dimmed output.
+  tpp::fw::Dimmer dimmer{kMoreWiring[0], 20000};
   tpp::fw::Button button{kMoreWiring[1], tpp::fw::Button::Pull::Up, 20};  ///< The button.
   tpp::fw::AnalogSensor sensor{kMoreWiring[2]};                           ///< The sensor.
 };
@@ -36,8 +42,9 @@ template <class App> class MoreApp : public tpp::fw::AppBase<App> {
   /// Gives the runner the wiring and the parts.
   tpp::link::Status wire(tpp::fw::Runner& runner) {
     tpp::link::Status st = runner.wire(kMoreWiring);
-    for (tpp::fw::Part* part :
-         {static_cast<tpp::fw::Part*>(&parts.dimmer), static_cast<tpp::fw::Part*>(&parts.button), static_cast<tpp::fw::Part*>(&parts.sensor)}) {
+    for (tpp::fw::Part* part : {static_cast<tpp::fw::Part*>(&parts.dimmer),
+                                static_cast<tpp::fw::Part*>(&parts.button),
+                                static_cast<tpp::fw::Part*>(&parts.sensor)}) {
       if (st) {
         st = runner.add(*part);
       }
@@ -47,14 +54,18 @@ template <class App> class MoreApp : public tpp::fw::AppBase<App> {
 
   /// Serves Dim, watches the button and joins the runner.
   tpp::link::Status bind(tpp::link::Connection conn, tpp::fw::Runner& runner) {
-    const fwtest::v1::link::Lamp service = fwtest::v1::link::Lamp::Use(conn, fwtest::v1::link::Lamp::Codecs{});
+    const fwtest::v1::link::Lamp service =
+        fwtest::v1::link::Lamp::Use(conn, fwtest::v1::link::Lamp::Codecs{});
     tpp::link::Status st = service.status();
     App* app = static_cast<App*>(this);
     if (st) {
-      st = service.Dim().Serve([app](const fwtest::v1::DimRequest& q, tpp::link::Reply<fwtest::v1::State> reply) -> tpp::link::Status {
-        fwtest::v1::State out;
-        return app->answer(reply, out, [&](fwtest::v1::State& s) { return app->Dim(q, s); });
-      });
+      st = service.Dim().Serve(
+          [app](const fwtest::v1::DimRequest& q,
+                tpp::link::Reply<fwtest::v1::State> reply) -> tpp::link::Status {
+            fwtest::v1::State out;
+            return app->answer(reply, out,
+                               [&](fwtest::v1::State& s) { return app->Dim(q, s); });
+          });
     }
     if (st) {
       st = runner.watch(parts.button, tpp::fw::Hook<bool>([app](bool down) {

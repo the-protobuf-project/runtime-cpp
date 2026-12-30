@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/tests/security/neg_failure.h
- * What the tests of the failure of the crypto interface (spec.md section 10.3) look for in a Pair: the final ACKs and the SECURE messages that a side sent, the refusals that are not
- * UNSUPPORTED, and the checks that a session did not open and sent nothing plain.
+ * What the tests of the failure of the crypto interface (spec.md section 10.3) look for
+ * in a Pair: the final ACKs and the SECURE messages that a side sent, the refusals that
+ * are not UNSUPPORTED, and the checks that a session did not open and sent nothing plain.
  * @ingroup link_tests */
 #ifndef TPP_LINK_TESTS_SECURITY_NEG_FAILURE_H_
 #define TPP_LINK_TESTS_SECURITY_NEG_FAILURE_H_
@@ -21,7 +22,10 @@ inline int acks(const Pair& p, int from, int status) {
   int n = 0;
   for (const auto& e : p.log) {
     const Unit& u = e.second;
-    n += (e.first == from && u.size() == 3 && ((u[0] >> 4) & 3) == 2 && u[0] != 0x30 && u[1] == status) ? 1 : 0;
+    n += (e.first == from && u.size() == 3 && ((u[0] >> 4) & 3) == 2 && u[0] != 0x30 &&
+          u[1] == status)
+             ? 1
+             : 0;
   }
   return n;
 }
@@ -35,7 +39,8 @@ inline int secures(const Pair& p, int from) {
   return n;
 }
 
-/** The refusal events of both sides that are not UNSUPPORTED: a fault of the library is never AUTH (nothing is known to be wrong with the peer). */
+/** The refusal events of both sides that are not UNSUPPORTED: a fault of the library is
+ * never AUTH (nothing is known to be wrong with the peer). */
 inline int other_refusals(const Pair& p) {
   int n = 0;
   for (const Side* s : {&p.a, &p.b}) {

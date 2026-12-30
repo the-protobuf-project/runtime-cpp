@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/setup/ping_test.cc PING and CLOSE on channel 0 (spec.md sections 5.5, 8.5, 8.7): my PING and its results, the answer to the peer's PING, CLOSE both ways. @ingroup link_tests */
+/** @file link/tests/setup/ping_test.cc PING and CLOSE on channel 0 (spec.md
+ * sections 5.5, 8.5, 8.7): my PING and its results, the answer to the peer's PING, CLOSE
+ * both ways. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 
@@ -24,7 +26,8 @@ TEST(Ping, TheFinalStatusIsMappedByTheTableOfSection7_5) {
   const struct {
     const char* ack;
     std::uint32_t want;
-  } rows[] = {{"200201", 3}, {"200301", 12}, {"200401", 12}, {"200501", 9}, {"200601", 12}, {"200701", 3}};
+  } rows[] = {{"200201", 3}, {"200301", 12}, {"200401", 12},
+              {"200501", 9}, {"200601", 12}, {"200701", 3}};
   for (const auto& row : rows) {
     Rig r;
     r.Open();
@@ -87,11 +90,14 @@ TEST(Ping, PingsOfZeroToEightBytesAreAnsweredOkAndNineAreMalformed) {
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
 }
 
-// Spec.md section 5.4 step 5: a first fragment needs a payload byte, on channel 0 (no message header) as on the others.
-TEST(Ping, AFirstFragmentOnChannel0WithNoPayloadByteIsMalformedAndItsCopyRepeatsTheAnswer) {
+// Spec.md section 5.4 step 5: a first fragment needs a payload byte, on channel 0 (no
+// message header) as on the others.
+TEST(Ping,
+     AFirstFragmentOnChannel0WithNoPayloadByteIsMalformedAndItsCopyRepeatsTheAnswer) {
   Rig r;
   r.Open();
-  (void)r.Rx("130101000A");  // PING, seq 1, FRAG and ACKREQ, offset 0, total_len 10, no payload byte
+  (void)r.Rx("130101000A");  // PING, seq 1, FRAG and ACKREQ, offset 0, total_len 10, no
+                             // payload byte
   EXPECT_EQ(r.Tx(), "200701") << "final ACK MALFORMED, the seq is consumed";
   EXPECT_COUNT(r, refused_malformed, 1U);
   (void)r.Rx("130101000A");  // a copy of it

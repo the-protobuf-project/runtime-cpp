@@ -1,8 +1,11 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/tests/step_cross_test.cc The step of the conn layer over the MQTT driver, with the broker's PUBLISH arriving before each call that the step makes to the port (api.md section 7.1, link#22).
- * Two rules: a unit that an events call read is handed to the link, and its PUBACK sent, before the step returns (a pump is the last call of a step); and the wait of the
- * driver never sleeps while a unit waits in the hand-over ring. The port is scripted: no socket, no clock. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/tests/step_cross_test.cc The step of the conn layer over the
+ * MQTT driver, with the broker's PUBLISH arriving before each call that the step makes to
+ * the port (api.md section 7.1, link#22). Two rules: a unit that an events call read is
+ * handed to the link, and its PUBACK sent, before the step returns (a pump is the last
+ * call of a step); and the wait of the driver never sleeps while a unit waits in the
+ * hand-over ring. The port is scripted: no socket, no clock. @ingroup link_mqtt */
 #include <gtest/gtest.h>
 
 #include <vector>
@@ -11,7 +14,8 @@
 #include "step_cross_test_rig.hpp"
 
 namespace {
-TEST(MqttStepCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforeTheStepReturns) {
+TEST(MqttStepCross,
+     AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforeTheStepReturns) {
   int by_events = 0;
   for (const int stage : {2, 3}) {
     const int k = Play(stage, 0).calls;
@@ -23,20 +27,25 @@ TEST(MqttStepCross, AUnitThatAnEventsCallReadIsHandedAndAcknowledgedBeforeTheSte
       }
       by_events++;
       EXPECT_EQ(l.acked, std::vector<std::uint32_t>{kPid})
-          << "stage " << stage << ", the PUBLISH before call " << at << " of " << k << ": its PUBACK is not out";
+          << "stage " << stage << ", the PUBLISH before call " << at << " of " << k
+          << ": its PUBACK is not out";
       EXPECT_EQ(l.held, 0u) << "stage " << stage << ", call " << at;
     }
   }
   EXPECT_GE(by_events, 4);  // the script reaches the last events call of both steps
 }
 
-TEST(MqttStepCross, AWaitNeverSleepsWhileAUnitWaitsInTheRingAndOneMoreStepAcknowledgesIt) {
+TEST(MqttStepCross,
+     AWaitNeverSleepsWhileAUnitWaitsInTheRingAndOneMoreStepAcknowledgesIt) {
   for (const int stage : {2, 3}) {
     const int k = Play(stage, 0).calls;
     for (int at = 1; at <= k; at++) {
       const Left l = Play(stage, at);
-      EXPECT_EQ(l.slept_on_unit, 0) << "stage " << stage << ", the PUBLISH before call " << at << " of " << k << ": the wait slept with a unit in the ring";
-      EXPECT_EQ(l.acked_later, std::vector<std::uint32_t>{kPid}) << "stage " << stage << ", call " << at;
+      EXPECT_EQ(l.slept_on_unit, 0)
+          << "stage " << stage << ", the PUBLISH before call " << at << " of " << k
+          << ": the wait slept with a unit in the ring";
+      EXPECT_EQ(l.acked_later, std::vector<std::uint32_t>{kPid})
+          << "stage " << stage << ", call " << at;
     }
   }
 }
@@ -81,7 +90,8 @@ TEST(MqttStepCross, TheWaitReturnsAtOnceWhileAUnitIsInTheRing) {
 TEST(MqttStepCross, TheWaitReturnsAtOnceWhileTheLastCallOfAPumpHasReadAUnitIntoTheRing) {
   Idle i;
   i.dev.port.Message("tpp/link/dev-1/to-device", Bytes(20, 0), kPid);
-  EXPECT_EQ(i.dev.Send(30), 0);  // the send of a pump reads the port too, after the receive of that pump: the unit waits in the ring
+  EXPECT_EQ(i.dev.Send(30), 0);  // the send of a pump reads the port too, after the
+                                 // receive of that pump: the unit waits in the ring
   ASSERT_EQ(i.dev.net.count, 1u);
   EXPECT_TRUE(i.dev.port.acked.empty());
   EXPECT_FALSE(i.Slept());
@@ -91,7 +101,8 @@ TEST(MqttStepCross, TheWaitReturnsAtOnceWhileADownEventWaits) {
   Idle i;
   i.dev.port.Event(TPP_MQTT_EV_LOST, 0x8D);
   Bytes b;
-  EXPECT_EQ(i.dev.Receive(&b), 0);  // a pass of the driver sees the loss: a DOWN is to report
+  EXPECT_EQ(i.dev.Receive(&b),
+            0);  // a pass of the driver sees the loss: a DOWN is to report
   EXPECT_FALSE(i.Slept());
   tpp_link_conn_event e;
   ASSERT_EQ(i.dev.Event(&e), 1);
@@ -111,7 +122,9 @@ TEST(MqttStepCross, TheWaitReturnsAtOnceWhileAnUpEventWaits) {
   };
   g_waits = 0;
   Bytes b;
-  EXPECT_EQ(d.Receive(&b), 0);  // a pass of the driver sees the SUBACK: the link is up and an UP is to report
+  EXPECT_EQ(
+      d.Receive(&b),
+      0);  // a pass of the driver sees the SUBACK: the link is up and an UP is to report
   EXPECT_EQ(tpp_link_conn_wait(&d.conn, 9000), 0);
   EXPECT_EQ(g_waits, 0);
   ASSERT_EQ(d.Event(&e), 1);

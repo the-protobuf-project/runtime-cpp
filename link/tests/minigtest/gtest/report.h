@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/minigtest/gtest/report.h Where a failed assertion goes: the state of the running test, the helper behind the macros, and SCOPED_TRACE. @ingroup link_tests */
+/** @file link/tests/minigtest/gtest/report.h Where a failed assertion goes: the state of
+ * the running test, the helper behind the macros, and SCOPED_TRACE. @ingroup link_tests
+ */
 #ifndef TPP_TESTS_MINIGTEST_GTEST_REPORT_H_
 #define TPP_TESTS_MINIGTEST_GTEST_REPORT_H_
 
@@ -40,11 +42,13 @@ inline Outcome& Current() {
   return outcome;
 }
 
-/// Turns the message streamed after an assertion into a report: the macros write AssertHelper(...) = Message() << ...
+/// Turns the message streamed after an assertion into a report: the macros write
+/// AssertHelper(...) = Message() << ...
 class AssertHelper {
  public:
   /// Prepares a report of kind for file and line; summary says what was checked.
-  AssertHelper(const char* file, int line, std::string summary, Kind kind) : file_(file), line_(line), summary_(std::move(summary)), kind_(kind) {}
+  AssertHelper(const char* file, int line, std::string summary, Kind kind)
+      : file_(file), line_(line), summary_(std::move(summary)), kind_(kind) {}
   /// Prints the report, with the streamed text and the open traces, and counts it.
   void operator=(const Message& message) const {
     const bool skip = kind_ == Kind::kSkip;
@@ -105,7 +109,8 @@ class ScopedTrace {
  public:
   /// Opens a trace for the source position and message.
   ScopedTrace(const char* file, int line, const std::string& message) {
-    Current().traces.push_back(std::string(file) + ":" + std::to_string(line) + ": " + message);
+    Current().traces.push_back(std::string(file) + ":" + std::to_string(line) + ": " +
+                               message);
   }
   /// Closes the trace.
   ~ScopedTrace() {

@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/hw/arduino/tests/idf_fake.h
- * The few names of ESP-IDF that hw/arduino/start.c and hw/esp-idf/store.c use, for a test on a computer. CMake writes esp_err.h, nvs_flash.h and the others as one line that includes this.
- * start_test.cpp gives the functions. The numbers of the errors are those of ESP-IDF 6.1.
+ * The few names of ESP-IDF that hw/arduino/start.c and hw/esp-idf/store.c use, for a test
+ * on a computer. CMake writes esp_err.h, nvs_flash.h and the others as one line that
+ * includes this. start_test.cpp gives the functions. The numbers of the errors are those
+ * of ESP-IDF 6.1.
  * @ingroup fw_hw */
 #ifndef TPP_TESTS_ARDUINO_IDF_FAKE_H_
 #define TPP_TESTS_ARDUINO_IDF_FAKE_H_
@@ -45,7 +47,9 @@ typedef enum {
 /** Opens the store. */
 esp_err_t nvs_flash_init(void);
 /** The first partition of this kind, or NULL. */
-const esp_partition_t *esp_partition_find_first(esp_partition_type_t type, esp_partition_subtype_t subtype, const char *label);
+const esp_partition_t *esp_partition_find_first(esp_partition_type_t type,
+                                                esp_partition_subtype_t subtype,
+                                                const char *label);
 /** Sets what writes a character of a channel of the ROM; NULL closes it. */
 void esp_rom_install_channel_putc(int channel, void (*putc)(char c));
 /** Prints through the channels of the ROM. */
@@ -87,7 +91,8 @@ void nvs_close(nvs_handle_t handle);
 /** Reads a value. */
 esp_err_t nvs_get_blob(nvs_handle_t handle, const char *key, void *out, size_t *length);
 /** Writes a value. */
-esp_err_t nvs_set_blob(nvs_handle_t handle, const char *key, const void *value, size_t length);
+esp_err_t nvs_set_blob(nvs_handle_t handle, const char *key, const void *value,
+                       size_t length);
 /** Erases a value. */
 esp_err_t nvs_erase_key(nvs_handle_t handle, const char *key);
 /** Makes the changes last. */
@@ -103,7 +108,8 @@ typedef struct {
     char key[16]; /**< Its name. */
 } nvs_entry_info_t;
 /** The first entry of this type. */
-esp_err_t nvs_entry_find_in_handle(nvs_handle_t handle, nvs_type_t type, nvs_iterator_t *it);
+esp_err_t nvs_entry_find_in_handle(nvs_handle_t handle, nvs_type_t type,
+                                   nvs_iterator_t *it);
 /** The next one. */
 esp_err_t nvs_entry_next(nvs_iterator_t *it);
 /** What it is. */

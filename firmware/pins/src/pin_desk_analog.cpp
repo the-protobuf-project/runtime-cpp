@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/pins/src/pin_desk_analog.cpp pin_desk_analog.cpp: the analog and PWM commands over tpp/hw_analog.h, each after the pin rules and the abilities of the board's table. @ingroup fw_pins */
+/** @file firmware/pins/src/pin_desk_analog.cpp pin_desk_analog.cpp: the analog and PWM
+ * commands over tpp/hw_analog.h, each after the pin rules and the abilities of the
+ * board's table. @ingroup fw_pins */
 #include "pin_codes.hpp"
 #include "tpp/firmware/pins/pin_memory.hpp"
 
@@ -55,7 +57,8 @@ Ending PinDesk::setup_pwm(std::int32_t pin, std::int32_t hz, std::uint8_t safe_l
   if (!rules_.has_pwm(pin)) {
     return {code::kInvalidArgument, "the pin has no PWM"};
   }
-  if (hz < static_cast<std::int32_t>(TPP_HW_PWM_MIN_HZ) || hz > static_cast<std::int32_t>(TPP_HW_PWM_MAX_HZ)) {
+  if (hz < static_cast<std::int32_t>(TPP_HW_PWM_MIN_HZ) ||
+      hz > static_cast<std::int32_t>(TPP_HW_PWM_MAX_HZ)) {
     return {code::kOutOfRange, "pwm_hz is 10 to 40000"};
   }
   Row* row = place(pin);
@@ -66,27 +69,34 @@ Ending PinDesk::setup_pwm(std::int32_t pin, std::int32_t hz, std::uint8_t safe_l
   const auto freq = static_cast<std::uint32_t>(hz);
   const std::uint32_t home = safe_level != 0 ? TPP_HW_PWM_FULL : 0u;
   const bool had = row->drives() && row->use == Use::Pwm;
-  if (!had) {  // the channel first: with none free nothing has changed yet, and the pin keeps what it did
+  if (!had) {  // the channel first: with none free nothing has changed yet, and the pin
+               // keeps what it did
     const std::int32_t rc = tpp_hw_pwm_setup(p, freq, home);
     if (rc != TPP_LINK_OK) {
-      return rc == TPP_LINK_E_BUSY ? Ending{code::kResourceExhausted, "no PWM channel is free"} : OfHw(rc);
+      return rc == TPP_LINK_E_BUSY
+                 ? Ending{code::kResourceExhausted, "no PWM channel is free"}
+                 : OfHw(rc);
     }
   }
   if (row->watched) {
     (void)tpp_hw_pin_watch(p, TPP_HW_EDGE_NONE, 0, nullptr, nullptr);
   }
   *row = Row{};
-  RememberPin(p, true, safe_level);  // before a write can drive it away from its safe level: a crash must not leave it there
+  RememberPin(p, true, safe_level);  // before a write can drive it away from its safe
+                                     // level: a crash must not leave it there
   row->pin = static_cast<std::int8_t>(pin);
   row->use = Use::Pwm;
   row->safe = safe_level;
   row->level = row->home();
-  if (const Ending e = OfHw(tpp_hw_pin_setup(p, TPP_HW_PIN_OUTPUT, safe_level)); !e.ok()) {  // the pad shows the safe level while the frequency changes
-    safe(*row);  // the PWM still has the pad: the pin stays a PWM output, at its safe level
+  if (const Ending e = OfHw(tpp_hw_pin_setup(p, TPP_HW_PIN_OUTPUT, safe_level));
+      !e.ok()) {  // the pad shows the safe level while the frequency changes
+    safe(*row);   // the PWM still has the pad: the pin stays a PWM output, at its safe
+                  // level
     return e;
   }
   const Ending e = OfHw(tpp_hw_pwm_setup(p, freq, home));
-  if (!e.ok()) {  // the pad is a steady output at its safe level: give the channel back, the pin is not set up
+  if (!e.ok()) {  // the pad is a steady output at its safe level: give the channel back,
+                  // the pin is not set up
     (void)tpp_hw_pwm_stop(p);
     *row = Row{};
   }
@@ -108,7 +118,8 @@ Ending PinDesk::write_pwm(std::int32_t pin, std::int32_t permille) {
   if (permille < 0 || permille > static_cast<std::int32_t>(TPP_HW_PWM_FULL)) {
     return {code::kOutOfRange, "ratio is 0 to 1000"};
   }
-  const Ending e = OfHw(tpp_hw_pwm_write(static_cast<std::uint32_t>(pin), static_cast<std::uint32_t>(permille)));
+  const Ending e = OfHw(tpp_hw_pwm_write(static_cast<std::uint32_t>(pin),
+                                         static_cast<std::uint32_t>(permille)));
   if (e.ok()) {
     row->level = static_cast<std::uint16_t>(permille);
   }

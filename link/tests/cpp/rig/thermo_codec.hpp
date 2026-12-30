@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/rig/thermo_codec.hpp The thermometer of api.md section 1.2: its two messages and their hand-written protobuf codecs (no generator is used). @ingroup link_tests */
+/** @file link/tests/cpp/rig/thermo_codec.hpp The thermometer of api.md section 1.2: its
+ * two messages and their hand-written protobuf codecs (no generator is used).
+ * @ingroup link_tests */
 #ifndef TPP_TESTS_CPP_THERMO_CODEC_HPP_
 #define TPP_TESTS_CPP_THERMO_CODEC_HPP_
 
@@ -61,7 +63,8 @@ template <> struct tpp::link::CodecFor<Reading> {
     }
     std::byte* p = out.data();
     *p++ = std::byte{0x08};
-    p = thermo::put(p, (static_cast<std::uint32_t>(r.centi_c) << 1) ^ static_cast<std::uint32_t>(r.centi_c >> 31));
+    p = thermo::put(p, (static_cast<std::uint32_t>(r.centi_c) << 1) ^
+                           static_cast<std::uint32_t>(r.centi_c >> 31));
     *p++ = std::byte{0x10};
     p = thermo::put(p, r.uptime_s);
     return static_cast<std::size_t>(p - out.data());
@@ -70,7 +73,8 @@ template <> struct tpp::link::CodecFor<Reading> {
   static Result<Reading> decode(std::span<const std::byte> in) {
     std::size_t i = 1;
     std::uint32_t z = 0, up = 0;
-    if (in.size() < 4 || in[0] != std::byte{0x08} || !thermo::get(in, i, z) || i >= in.size() || in[i] != std::byte{0x10}) {
+    if (in.size() < 4 || in[0] != std::byte{0x08} || !thermo::get(in, i, z) ||
+        i >= in.size() || in[i] != std::byte{0x10}) {
       return Status::InvalidArgument;
     }
     ++i;
@@ -95,7 +99,8 @@ template <> struct tpp::link::CodecFor<Interval> {
   static Result<Interval> decode(std::span<const std::byte> in) {
     std::size_t i = 1;
     std::uint32_t ms = 0;
-    if (in.size() < 2 || in[0] != std::byte{0x08} || !thermo::get(in, i, ms) || i != in.size()) {
+    if (in.size() < 2 || in[0] != std::byte{0x08} || !thermo::get(in, i, ms) ||
+        i != in.size()) {
       return Status::InvalidArgument;
     }
     return Interval{ms};

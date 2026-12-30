@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/app/tests/app_c_parts_test.cpp app_c_parts_test.cpp: the button, the analog sensor and the dimmer of the C interface (tpp/firmware/app/app.h) over the real parts on the simulated chip: C code joins the
- * three, a refusal of the chip reaches C with its code, and every wrong pointer is refused. @ingroup fw_app */
+/** @file firmware/app/tests/app_c_parts_test.cpp app_c_parts_test.cpp: the button, the
+ * analog sensor and the dimmer of the C interface (tpp/firmware/app/app.h) over the real
+ * parts on the simulated chip: C code joins the three, a refusal of the chip reaches C
+ * with its code, and every wrong pointer is refused. @ingroup fw_app */
 #include "app_c_parts_owner.h"
 #include "gtest/gtest.h"
 #include "tpp/firmware/app/app_c.hpp"
@@ -19,11 +21,15 @@ using tpp::fw::Wire;
 namespace sim = tpp::fw::sim;
 
 namespace {
-constexpr Wire kWires[] = {{"button", 9, Role::Input, Active::Low, 0, false},
-                           {"knob", 4, Role::Sensor, Active::High, 0, false},
-                           {"light", 5, Role::Output, Active::Low, 1, false}};  ///< The light is lit by the low level, so its safe value is off.
-constexpr Wire kNoAdc{"knob", 30, Role::Sensor, Active::High, 0, false};        ///< Pin 30 has no ADC on the simulated chip.
-constexpr Wire kNoPin{"none", 64, Role::Output, Active::High, 1, false};        ///< The simulated chip has no pin 64. Safe is on.
+constexpr Wire kWires[] = {
+    {"button", 9, Role::Input, Active::Low, 0, false},
+    {"knob", 4, Role::Sensor, Active::High, 0, false},
+    /// The light is lit by the low level, so its safe value is off.
+    {"light", 5, Role::Output, Active::Low, 1, false}};
+/// Pin 30 has no ADC on the simulated chip.
+constexpr Wire kNoAdc{"knob", 30, Role::Sensor, Active::High, 0, false};
+/// The simulated chip has no pin 64. Safe is on.
+constexpr Wire kNoPin{"none", 64, Role::Output, Active::High, 1, false};
 
 /// The C handles on three parts.
 lamp LampOf(Button& button, AnalogSensor& knob, Dimmer& light) {
@@ -40,7 +46,10 @@ TEST(AppCParts, CCodeJoinsAButtonASensorAndADimmer) {
   lamp l = LampOf(button, knob, light);
   ASSERT_TRUE(runner.wire(kWires).ok());
   ASSERT_TRUE(runner.add(button).ok() && runner.add(knob).ok() && runner.add(light).ok());
-  ASSERT_TRUE(runner.watch(button, tpp::fw::Hook<bool>([&l](bool down) { lamp_button(&l, down); })).ok());
+  ASSERT_TRUE(
+      runner
+          .watch(button, tpp::fw::Hook<bool>([&l](bool down) { lamp_button(&l, down); }))
+          .ok());
   ASSERT_TRUE(runner.start(1000).ok());
   EXPECT_FALSE(tpp_fw_button_is_pressed(&l.button));
   EXPECT_EQ(tpp_fw_analog_last_mv(&l.knob), 1500u);  // start() read it
@@ -74,7 +83,8 @@ TEST(AppCParts, ADimmerTakesItsLimitsAndRefusesMore) {
   for (const std::uint32_t bad : {TPP_FW_DIMMER_FULL + 1u, UINT32_MAX}) {
     EXPECT_EQ(tpp_fw_dimmer_set(&d, bad), TPP_LINK_E_INVALID_ARGUMENT);
     EXPECT_EQ(tpp_fw_dimmer_value(&d), TPP_FW_DIMMER_FULL);
-    EXPECT_EQ(tpp_fw_dimmer_status(&d), TPP_LINK_OK);  // the caller's mistake, no fault of the part
+    EXPECT_EQ(tpp_fw_dimmer_status(&d),
+              TPP_LINK_OK);  // the caller's mistake, no fault of the part
   }
   EXPECT_EQ(tpp_fw_dimmer_set(&d, 0), TPP_LINK_OK);
   EXPECT_EQ(tpp_fw_dimmer_value(&d), 0u);

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/app/src/app_c_settings.cpp app_c_settings.cpp: the settings of tpp/firmware/app/app.h over tpp::fw::Settings. Each function checks its pointers and reads the value; no behaviour is added here. @ingroup fw_app */
+/** @file firmware/app/src/app_c_settings.cpp app_c_settings.cpp: the settings of
+ * tpp/firmware/app/app.h over tpp::fw::Settings. Each function checks its pointers and
+ * reads the value; no behaviour is added here. @ingroup fw_app */
 #include <cstring>
 
 #include "tpp/firmware/app/app_c.hpp"
@@ -8,11 +10,16 @@
 namespace tpp::fw {
 namespace {
 
-static_assert(TPP_FW_SETTING_MAX_BYTES == SettingValue::kMaxBytes, "the C size of a value is the C++ one");
+static_assert(TPP_FW_SETTING_MAX_BYTES == SettingValue::kMaxBytes,
+              "the C size of a value is the C++ one");
 
-/// The value behind a C handle; kind None for a NULL or an empty handle. @param h the handle @return the value
+/// The value behind a C handle; kind None for a NULL or an empty handle. @param h the
+/// handle @return the value
 template <class H> SettingValue ValueOf(const H* h) {
-  return h != nullptr && h->settings != nullptr ? static_cast<Settings*>(h->settings)->value(static_cast<std::int32_t>(h->number)) : SettingValue{};
+  return h != nullptr && h->settings != nullptr
+             ? static_cast<Settings*>(h->settings)
+                   ->value(static_cast<std::int32_t>(h->number))
+             : SettingValue{};
 }
 
 }  // namespace

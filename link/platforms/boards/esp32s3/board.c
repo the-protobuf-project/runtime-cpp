@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/boards/esp32s3/board.c The board "esp32s3": the nonce source over esp_random, with a refusal where ESP-IDF lets it be known, and the UART table of Kconfig; see board.h. @ingroup link_boards */
+/** @file link/platforms/boards/esp32s3/board.c The board "esp32s3": the nonce source over
+ * esp_random, with a refusal where ESP-IDF lets it be known, and the UART table of
+ * Kconfig; see board.h. @ingroup link_boards */
 #include "board.h"
 #include "board_config.h"
 
@@ -13,20 +15,24 @@
 #include "esp_bt.h"
 #endif
 #if CONFIG_TPP_LINK_ENTROPY_WIFI
-/* esp_wifi.h reaches FreeRTOS.h and, through it, xt_utils.h of ESP-IDF 6.1.0, whose inline functions trip -Wsign-conversion of the warnings that hold this file. */
+/* esp_wifi.h reaches FreeRTOS.h and, through it, xt_utils.h of ESP-IDF 6.1.0, whose
+ * inline functions trip -Wsign-conversion of the warnings that hold this file. */
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wsign-conversion"
 #include "esp_wifi.h"
 #pragma GCC diagnostic pop
 #endif
 
-/** Non-zero while tpp_board_entropy_enable has the ADC source on. Plain GCC atomics, as in link/drivers/shared/handover.c. */
+/** Non-zero while tpp_board_entropy_enable has the ADC source on. Plain GCC atomics, as
+ * in link/drivers/shared/handover.c. */
 static int s_adc_source;
 
 void tpp_board_entropy_enable(void) {
     if (__atomic_load_n(&s_adc_source, __ATOMIC_ACQUIRE) == 0) {
         bootloader_random_enable();
-        __atomic_store_n(&s_adc_source, 1, __ATOMIC_RELEASE); /* after the source is on, so that the nonce never trusts a source still starting */
+        __atomic_store_n(&s_adc_source, 1,
+                         __ATOMIC_RELEASE); /* after the source is on, so that the nonce
+                                               never trusts a source still starting */
     }
 }
 
@@ -36,7 +42,9 @@ void tpp_board_entropy_disable(void) {
     }
 }
 
-/** True when one of the sources of the list in board.h can be seen (or was promised). A build where esp_random is a fixed pattern never has one. @return 1 when a source is seen, else 0 */
+/** True when one of the sources of the list in board.h can be seen (or was promised). A
+ * build where esp_random is a fixed pattern never has one. @return 1 when a source is
+ * seen, else 0 */
 static int entropy_seen(void) {
 #if CONFIG_ESP_BRINGUP_BYPASS_RANDOM_SETTING
     return 0;
@@ -78,7 +86,9 @@ uint32_t tpp_board_nonce(void *user) {
 }
 
 /** One entry per UART that Kconfig lists; the macro reads the symbols of UART n. */
-#define TPP_UART_ENTRY(n) {(n), (CONFIG_TPP_LINK_UART##n##_TX), (CONFIG_TPP_LINK_UART##n##_RX), (CONFIG_TPP_LINK_UART##n##_BAUD)}
+#define TPP_UART_ENTRY(n)                                                 \
+    {(n), (CONFIG_TPP_LINK_UART##n##_TX), (CONFIG_TPP_LINK_UART##n##_RX), \
+     (CONFIG_TPP_LINK_UART##n##_BAUD)}
 
 const tpp_board_uart tpp_board_uarts[] = {
 #if CONFIG_TPP_LINK_UART0

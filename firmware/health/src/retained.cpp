@@ -1,17 +1,20 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/src/retained.cpp retained.cpp: the check value of the retained block and the crash loop rule over it. @ingroup fw_health */
+/** @file firmware/health/src/retained.cpp retained.cpp: the check value of the retained
+ * block and the crash loop rule over it. @ingroup fw_health */
 #include "tpp/firmware/health/retained.hpp"
 
 #include <cstring>
 
 namespace tpp::fw {
 namespace {
-/// The retained memory of the chip, if it has enough of it for the block. @param where receives the place @return true when there is enough
+/// The retained memory of the chip, if it has enough of it for the block. @param where
+/// receives the place @return true when there is enough
 bool Memory(void*& where) {
   std::uint32_t size = 0;
   where = nullptr;
-  return tpp_hw_retained(&where, &size) == TPP_LINK_OK && where != nullptr && size >= sizeof(RetainedBlock);
+  return tpp_hw_retained(&where, &size) == TPP_LINK_OK && where != nullptr &&
+         size >= sizeof(RetainedBlock);
 }
 }  // namespace
 
@@ -67,7 +70,8 @@ BootInfo CrashLoop::boot(tpp_hw_reset reason) {
     b = RetainedBlock{};
   }
   b.boots += 1;
-  const bool crash = reason == TPP_HW_RESET_WATCHDOG || reason == TPP_HW_RESET_CRASH || reason == TPP_HW_RESET_BROWNOUT;
+  const bool crash = reason == TPP_HW_RESET_WATCHDOG || reason == TPP_HW_RESET_CRASH ||
+                     reason == TPP_HW_RESET_BROWNOUT;
   if (crash && b.crashes < 0xFFFFu) {
     b.crashes += 1;
   }

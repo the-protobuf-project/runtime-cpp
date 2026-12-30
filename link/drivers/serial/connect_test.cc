@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/serial/connect_test.cc The factories of the serial driver: connect owns the descriptor of the device and closing the conn closes it, use leaves the caller's descriptor
- * open, usable and in the modes the caller gave it; every refusal names its code and the errno and leaks no descriptor. @ingroup link_serial */
+/** @file link/drivers/serial/connect_test.cc The factories of the serial driver: connect
+ * owns the descriptor of the device and closing the conn closes it, use leaves the
+ * caller's descriptor open, usable and in the modes the caller gave it; every refusal
+ * names its code and the errno and leaks no descriptor. @ingroup link_serial */
 #include <fcntl.h>
 #include <termios.h>
 #include <unistd.h>
@@ -46,7 +48,8 @@ int Fd(tpp_link_conn& c) {
   return reinterpret_cast<tpp_host_pty*>(c.slot.bytes)->fd;
 }
 
-// A pty: the master side, kept open by the driver of this test, and the path of the device that a peer opens.
+// A pty: the master side, kept open by the driver of this test, and the path of the
+// device that a peer opens.
 struct Line {
   Line() {
     const tpp_host_pty_config c = {0, tx, sizeof tx};
@@ -66,7 +69,8 @@ TEST(SerialConnect, ConnectOwnsTheDeviceAndClosingTheConnClosesIt) {
   Block m(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   const int before = OpenDescriptors();
-  ASSERT_EQ(tpp_link_serial_connect(&conn, line.path, nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_serial_connect(&conn, line.path, nullptr, &c, m.data(), m.size()),
+            TPP_LINK_OK);
   const int fd = Fd(conn);
   EXPECT_TRUE(IsOpen(fd));
   EXPECT_EQ(OpenDescriptors(), before + 1);
@@ -86,7 +90,8 @@ TEST(SerialConnect, UseLeavesTheCallersDescriptorOpenAndItsModesAlone) {
   tpp_link_conn conn = {};
   termios before = {}, after = {};
   ASSERT_EQ(tcgetattr(line.master.fd, &before), 0);
-  ASSERT_EQ(tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()),
+            TPP_LINK_OK);
   EXPECT_EQ(Fd(conn), line.master.fd);
   EXPECT_EQ(tpp_link_conn_step(&conn, 1, nullptr), TPP_LINK_OK);
   tpp_link_conn_close(&conn);
@@ -94,11 +99,13 @@ TEST(SerialConnect, UseLeavesTheCallersDescriptorOpenAndItsModesAlone) {
   EXPECT_TRUE(IsOpen(line.master.fd));
   ASSERT_EQ(tcgetattr(line.master.fd, &after), 0);
   const auto* was = reinterpret_cast<const std::uint8_t*>(&before);
-  EXPECT_TRUE(std::equal(was, was + sizeof before, reinterpret_cast<const std::uint8_t*>(&after)));
+  EXPECT_TRUE(std::equal(was, was + sizeof before,
+                         reinterpret_cast<const std::uint8_t*>(&after)));
   EXPECT_EQ(write(line.master.fd, "x", 1), 1);  // still the caller's, still usable
 }
 
-TEST(SerialConnect, WithoutASourceConnectAndUseStartFromTheHostsNonceAndAGivenOneIsUsedAsItIs) {
+TEST(SerialConnect,
+     WithoutASourceConnectAndUseStartFromTheHostsNonceAndAGivenOneIsUsedAsItIs) {
   Line line;
   tpp_link_config c = Cfg();
   Block m(tpp_link_conn_memory_size(&c));
@@ -106,8 +113,10 @@ TEST(SerialConnect, WithoutASourceConnectAndUseStartFromTheHostsNonceAndAGivenOn
   for (const bool owned : {true, false}) {
     std::uint32_t seen[2] = {};
     for (std::uint32_t& n : seen) {
-      ASSERT_EQ(owned ? tpp_link_serial_connect(&conn, line.path, nullptr, &c, m.data(), m.size())
-                      : tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()),
+      ASSERT_EQ(owned ? tpp_link_serial_connect(&conn, line.path, nullptr, &c, m.data(),
+                                                m.size())
+                      : tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(),
+                                            m.size()),
                 TPP_LINK_OK);
       EXPECT_EQ(conn.nonce, TPP_BOARD_NONCE);
       ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);
@@ -119,7 +128,8 @@ TEST(SerialConnect, WithoutASourceConnectAndUseStartFromTheHostsNonceAndAGivenOn
     EXPECT_NE(seen[0], seen[1]);
   }
   c.nonce = [](void*) -> std::uint32_t { return 0x2468ACE0U; };  // a source of the caller
-  ASSERT_EQ(tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_serial_use(&conn, line.master.fd, nullptr, &c, m.data(), m.size()),
+            TPP_LINK_OK);
   ASSERT_EQ(tpp_link_conn_step(&conn, 1000, nullptr), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_conn_link(&conn)->session.my_nonce, 0x2468ACE0U);
   tpp_link_conn_close(&conn);
@@ -132,23 +142,29 @@ TEST(SerialConnect, EveryRefusalNamesItsCodeAndLeavesNothingOpen) {
   tpp_link_conn conn;
   std::uint32_t missing = 77;
   int os_error = 0;
-  tpp_link_serial_options o = {TPP_LINK_HEAD(tpp_link_serial_options), .missing = &missing, .os_error = &os_error};
+  tpp_link_serial_options o = {TPP_LINK_HEAD(tpp_link_serial_options),
+                               .missing = &missing, .os_error = &os_error};
   const int before = OpenDescriptors();
-  const auto refuse = [&](std::int32_t want, const char* path, const tpp_link_config& cfg, std::uint32_t len, std::uint32_t miss) {
+  const auto refuse = [&](std::int32_t want, const char* path, const tpp_link_config& cfg,
+                          std::uint32_t len, std::uint32_t miss) {
     std::memset(&conn, 0xA5, sizeof conn);
     missing = 77;
-    EXPECT_EQ(tpp_link_serial_connect(&conn, path, &o, &cfg, m.data(), len), want) << (path != nullptr ? path : "null");
+    EXPECT_EQ(tpp_link_serial_connect(&conn, path, &o, &cfg, m.data(), len), want)
+        << (path != nullptr ? path : "null");
     EXPECT_TRUE(IsZero(conn));
     EXPECT_EQ(missing, miss);
     EXPECT_EQ(OpenDescriptors(), before);
   };
   refuse(TPP_LINK_E_INVALID_ARGUMENT, nullptr, c, m.size(), 0);
-  refuse(TPP_LINK_E_IO, "/dev/does/not/exist", c, m.size(), 0);  // the system refuses to open it
+  refuse(TPP_LINK_E_IO, "/dev/does/not/exist", c, m.size(),
+         0);  // the system refuses to open it
   EXPECT_EQ(os_error, ENOENT);
   refuse(TPP_LINK_E_IO, "/dev/null", c, m.size(), 0);  // opens, but is no tty
   EXPECT_NE(os_error, 0);
   refuse(TPP_LINK_E_BUFFER_TOO_SMALL, line.path, c, 100, 0);
-  refuse(TPP_LINK_E_UNSUPPORTED, line.path, Cfg(TPP_LINK_T_RELIABLE | TPP_LINK_T_ORDERED | TPP_LINK_T_BOUNDARIES), m.size(), TPP_LINK_T_RELIABLE);
+  refuse(TPP_LINK_E_UNSUPPORTED, line.path,
+         Cfg(TPP_LINK_T_RELIABLE | TPP_LINK_T_ORDERED | TPP_LINK_T_BOUNDARIES), m.size(),
+         TPP_LINK_T_RELIABLE);
   c.mtu = TPP_HOST_PTY_DEFAULT_MTU + 1;  // above the unit size stated
   refuse(TPP_LINK_E_UNSUPPORTED, line.path, c, m.size(), 0);
   o.mtu = 19;  // a unit size no link can carry
@@ -158,7 +174,8 @@ TEST(SerialConnect, EveryRefusalNamesItsCodeAndLeavesNothingOpen) {
   o.mtu = 0;
   o.struct_size = 8;
   refuse(TPP_LINK_E_ABI_MISMATCH, line.path, Cfg(), m.size(), 77);
-  EXPECT_EQ(tpp_link_serial_connect(nullptr, line.path, nullptr, &c, m.data(), m.size()), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_serial_connect(nullptr, line.path, nullptr, &c, m.data(), m.size()),
+            TPP_LINK_E_INVALID_ARGUMENT);
 }
 
 TEST(SerialConnect, UseRefusesWhatIsNotANonBlockingTty) {
@@ -173,7 +190,9 @@ TEST(SerialConnect, UseRefusesWhatIsNotANonBlockingTty) {
   const int before = OpenDescriptors();
   for (const int fd : {-1, 999, pipefd[0], blocking}) {
     std::memset(&conn, 0xA5, sizeof conn);
-    EXPECT_EQ(tpp_link_serial_use(&conn, fd, nullptr, &c, m.data(), m.size()), TPP_LINK_E_INVALID_ARGUMENT) << fd;
+    EXPECT_EQ(tpp_link_serial_use(&conn, fd, nullptr, &c, m.data(), m.size()),
+              TPP_LINK_E_INVALID_ARGUMENT)
+        << fd;
     EXPECT_TRUE(IsZero(conn));
   }
   EXPECT_EQ(OpenDescriptors(), before);  // and none was closed

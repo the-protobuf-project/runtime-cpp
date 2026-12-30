@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/parser_files_test.cc Tests of the vector files of the shared repository: every file that is run parses, and every file is listed in vectors.bzl (VECTOR_FILES or NOT_RUN). @ingroup link_tests */
+/** @file link/tests/vectors/parser/parser_files_test.cc Tests of the vector files of the
+ * shared repository: every file that is run parses, and every file is listed in
+ * vectors.bzl (VECTOR_FILES or NOT_RUN). @ingroup link_tests */
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
@@ -11,7 +13,8 @@
 namespace linkvec {
 namespace {
 
-// The files of the vectors: LINKVEC_FILES (paths) and LINKVEC_LISTED (the names the BUILD files run), separated by spaces.
+// The files of the vectors: LINKVEC_FILES (paths) and LINKVEC_LISTED (the names the BUILD
+// files run), separated by spaces.
 std::vector<std::string> Words(const char* name) {
   std::vector<std::string> out;
   const char* value = std::getenv(name);
@@ -23,7 +26,8 @@ std::vector<std::string> Words(const char* name) {
   return out;
 }
 
-// True when the file is in LINKVEC_NOT_RUN (vectors.bzl, NOT_RUN): protected sessions, which this grammar does not have.
+// True when the file is in LINKVEC_NOT_RUN (vectors.bzl, NOT_RUN): protected sessions,
+// which this grammar does not have.
 bool NotRun(const std::string& path) {
   const std::size_t slash = path.rfind('/');
   const std::string base = slash == std::string::npos ? path : path.substr(slash + 1);
@@ -68,7 +72,8 @@ TEST(Parser, EveryVectorFileIsListedForARun) {
       found = found || name == base;
     }
     if (!found) {
-      std::fprintf(stderr, "%s is not in link/tests/vectors/vectors.bzl (VECTOR_FILES)\n", base.c_str());
+      std::fprintf(stderr, "%s is not in link/tests/vectors/vectors.bzl (VECTOR_FILES)\n",
+                   base.c_str());
     }
     EXPECT_TRUE(found);
   }

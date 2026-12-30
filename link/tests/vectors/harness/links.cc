@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/harness/links.cc links.cc: "link" keys of vectors.md section 2, with their value checks. @ingroup link_tests */
+/** @file link/tests/vectors/harness/links.cc links.cc: "link" keys of vectors.md section
+ * 2, with their value checks. @ingroup link_tests */
 #include "link/tests/vectors/harness/links.h"
 
 namespace linkvec {
@@ -57,8 +58,10 @@ std::vector<std::string> Split(const std::string& text) {
 
 }  // namespace
 
-/// Applies a key of protected sessions (security, key_id, keys); false with a message in *error for another key or a bad value.
-bool ApplySecurityKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error) {
+/// Applies a key of protected sessions (security, key_id, keys); false with a message in
+/// *error for another key or a bad value.
+bool ApplySecurityKey(const std::string& key, const std::string& value, LinkKeys* keys,
+                      std::string* error) {
   std::uint32_t n = 0;
   if (key == "security") {
     if (value != "off" && value != "required") {
@@ -81,9 +84,13 @@ bool ApplySecurityKey(const std::string& key, const std::string& value, LinkKeys
     for (const std::string& part : Split(value)) {
       const std::size_t colon = part.find(':');
       Bytes b;
-      if (colon == std::string::npos || !ParseDec32(part.substr(0, colon), &n) || n > 255 || part.size() - colon - 1 != 64 ||
+      if (colon == std::string::npos || !ParseDec32(part.substr(0, colon), &n) ||
+          n > 255 || part.size() - colon - 1 != 64 ||
           !ParseBytes(part.substr(colon + 1), &b) || b.size() != 32) {
-        *error = "link key keys: expected ID:KEY (ID 0 to 255, KEY 64 hex digits) joined by commas, got '" + value + "'";
+        *error =
+            "link key keys: expected ID:KEY (ID 0 to 255, KEY 64 hex digits) joined by "
+            "commas, got '" +
+            value + "'";
         return false;
       }
       keys->keys.emplace_back(n, b);
@@ -94,12 +101,18 @@ bool ApplySecurityKey(const std::string& key, const std::string& value, LinkKeys
   return false;
 }
 
-/// Applies one key=value of a "link" line to keys; false with a message in *error for an unknown key or a bad value.
-bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error) {
+/// Applies one key=value of a "link" line to keys; false with a message in *error for an
+/// unknown key or a bad value.
+bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* keys,
+                  std::string* error) {
   for (const U32Key& k : kNumbers) {
     if (key == k.name) {
       if (!ParseDec32(value, &(keys->*k.field))) {
-        error->assign("link key ").append(key).append(": expected a decimal number up to 4294967295, got '").append(value).append("'");
+        error->assign("link key ")
+            .append(key)
+            .append(": expected a decimal number up to 4294967295, got '")
+            .append(value)
+            .append("'");
         return false;
       }
       return true;
@@ -108,7 +121,11 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
   for (const BoolKey& k : kFlags) {
     if (key == k.name) {
       if (value != "0" && value != "1") {
-        error->assign("link key ").append(key).append(": expected 0 or 1, got '").append(value).append("'");
+        error->assign("link key ")
+            .append(key)
+            .append(": expected 0 or 1, got '")
+            .append(value)
+            .append("'");
         return false;
       }
       keys->*k.field = value == "1";
@@ -130,7 +147,8 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
     for (const std::string& part : Split(value)) {
       std::uint32_t d = 0;
       if (!ParseHex32(part, &d)) {
-        *error = "link key digests: expected 8-hex-digit values joined by commas, got '" + value + "'";
+        *error = "link key digests: expected 8-hex-digit values joined by commas, got '" +
+                 value + "'";
         return false;
       }
       keys->digests.push_back(d);
@@ -142,7 +160,8 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
     for (const std::string& part : Split(value)) {
       std::uint32_t id = 0;
       if (!ParseDec32(part, &id) || id > 255) {
-        *error = "link key codecs: expected codec ids 0..255 joined by commas, got '" + value + "'";
+        *error = "link key codecs: expected codec ids 0..255 joined by commas, got '" +
+                 value + "'";
         return false;
       }
       keys->codecs.push_back(static_cast<std::uint8_t>(id));
@@ -152,10 +171,13 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
   return ApplySecurityKey(key, value, keys, error);
 }
 
-/// Checks the keys of a finished "link" configuration that depend on each other (digests need names+1 entries).
+/// Checks the keys of a finished "link" configuration that depend on each other (digests
+/// need names+1 entries).
 bool CheckLinkKeys(const LinkKeys& keys, std::string* error) {
-  if (!keys.digests.empty() && keys.digests.size() != static_cast<std::size_t>(keys.names) + 1) {
-    *error = "link: digests has " + std::to_string(keys.digests.size()) + " values, names=" + std::to_string(keys.names) + " needs " +
+  if (!keys.digests.empty() &&
+      keys.digests.size() != static_cast<std::size_t>(keys.names) + 1) {
+    *error = "link: digests has " + std::to_string(keys.digests.size()) +
+             " values, names=" + std::to_string(keys.names) + " needs " +
              std::to_string(static_cast<std::size_t>(keys.names) + 1);
     return false;
   }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/fake.cc The fake stack: its task and the central's side. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/fake.cc The fake stack: its task and the central's
+ * side. @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/fake.h"
 
 #include <memory>
@@ -24,7 +25,8 @@ void Stack::Reset() {
     task_.join();
   }
   const std::lock_guard<std::mutex> lock(m_);
-  stop_ = connected_ = subscribed_ = paired_ = open_ = held_sub_ = inline_ = hold_ = quiet_ = fail_register_ = fail_start_ = false;
+  stop_ = connected_ = subscribed_ = paired_ = open_ = held_sub_ = inline_ = hold_ =
+      quiet_ = fail_register_ = fail_start_ = false;
   delay_ms_ = 0;
   att_ = 23;
   fail_rc_ = 0;
@@ -35,7 +37,8 @@ void Stack::Reset() {
   heard_.clear();
   offered.clear();
   name.clear();
-  for (std::atomic<int>* c : {&registers, &binds, &unbinds, &starts, &stops, &notifies, &disconnects, &violations, &refused_posts}) {
+  for (std::atomic<int>* c : {&registers, &binds, &unbinds, &starts, &stops, &notifies,
+                              &disconnects, &violations, &refused_posts}) {
     *c = 0;
   }
   encrypted = 0;
@@ -73,7 +76,9 @@ void Stack::Run(std::function<void()> job, int delay_ms) {
     if (!task_.joinable()) {
       task_ = std::thread(&Stack::Loop, this);
     }
-    jobs_.emplace(std::make_pair(Clock::now() + std::chrono::milliseconds(delay_ms), seq_++), std::move(job));
+    jobs_.emplace(
+        std::make_pair(Clock::now() + std::chrono::milliseconds(delay_ms), seq_++),
+        std::move(job));
   }
   cv_.notify_all();
 }
@@ -102,7 +107,8 @@ void Stack::Mtu(int mtu) {
   });
 }
 
-/// The central writes the CCCD, from the task; when encryption is required it is held until Pair.
+/// The central writes the CCCD, from the task; when encryption is required it is held
+/// until Pair.
 void Stack::Subscribe(bool on) {
   Run([this, on] {
     const std::lock_guard<std::mutex> lock(m_);
@@ -167,7 +173,8 @@ void Stack::Complete(std::int32_t value) {
   Finish(value, open_unit_, generation_);
 }
 
-/// Takes the oldest notification that the central has not read into unit; false when there is none.
+/// Takes the oldest notification that the central has not read into unit; false when
+/// there is none.
 bool Stack::Heard(Bytes* unit) {
   const std::lock_guard<std::mutex> lock(m_);
   if (heard_.empty()) {

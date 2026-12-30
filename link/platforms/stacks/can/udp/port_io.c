@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/udp/port_io.c
- * TEST ONLY: the functions of the CAN port (can.h) over two UDP sockets on 127.0.0.1 (udp.h) that send, receive and wait: a frame is "sent" when its datagram is
- * written, and its SENT event waits in the state (state.h) until tpp_can_next takes it. port.c opens and closes the port.
+ * TEST ONLY: the functions of the CAN port (can.h) over two UDP sockets on 127.0.0.1
+ * (udp.h) that send, receive and wait: a frame is "sent" when its datagram is written,
+ * and its SENT event waits in the state (state.h) until tpp_can_next takes it. port.c
+ * opens and closes the port.
  * @ingroup link_stacks */
 #include TPP_SOCKETS_H
 
@@ -14,7 +16,8 @@
 #include "link/platforms/stacks/can/udp/udp.h"
 #include "tpp/link/codes.h"
 
-/** Datagrams skipped (not frames) inside one call of tpp_can_next before it says "nothing now". */
+/** Datagrams skipped (not frames) inside one call of tpp_can_next before it says "nothing
+ * now". */
 #define SKIP_LIMIT 64u
 
 int32_t tpp_can_write(tpp_can *c, const tpp_can_frame *f, uint32_t tag) {
@@ -37,7 +40,9 @@ int32_t tpp_can_write(tpp_can *c, const tpp_can_frame *f, uint32_t tag) {
             return TPP_LINK_E_WOULD_BLOCK;
         }
         if (e != TPP_SOCK_ECONNREFUSED) {
-            return TPP_LINK_E_IO; /* a refusal by a peer that does not listen is no failure here: the datagram is lost, as on a bus with no one to ACK */
+            return TPP_LINK_E_IO; /* a refusal by a peer that does not listen is no
+                                     failure here: the datagram is lost, as on a bus with
+                                     no one to ACK */
         }
     }
     s->tag[(s->head + s->count++) % TPP_CAN_UDP_TAGS] = tag;
@@ -97,8 +102,12 @@ int32_t tpp_can_wait(tpp_can *c, uint64_t until_ms) {
         return TPP_LINK_OK;
     }
     now = tpp_os_now_ms();
-    ms = until_ms == UINT64_MAX ? -1 : until_ms <= now ? 0 : until_ms - now > (uint64_t)INT_MAX ? INT_MAX : (int)(until_ms - now);
-    (void)tpp_sock_poll(s->fd, ms); /* a datagram or the time ends it; an early return is allowed */
+    ms = until_ms == UINT64_MAX               ? -1
+         : until_ms <= now                    ? 0
+         : until_ms - now > (uint64_t)INT_MAX ? INT_MAX
+                                              : (int)(until_ms - now);
+    (void)tpp_sock_poll(
+        s->fd, ms); /* a datagram or the time ends it; an early return is allowed */
     return TPP_LINK_OK;
 }
 

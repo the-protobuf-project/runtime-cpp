@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/arduino/tests/fake.cpp The fake Arduino core: see Arduino.h and fake.hpp. Each function does what cores/esp32 of arduino-esp32 4.0.0 does, as far as hw/arduino can notice; the calls of esp32.h are in fake_esp32.cpp and the PWM in fake_ledc.cpp. @ingroup fw_hw */
+/** @file firmware/hw/arduino/tests/fake.cpp The fake Arduino core: see Arduino.h and
+ * fake.hpp. Each function does what cores/esp32 of arduino-esp32 4.0.0 does, as far as
+ * hw/arduino can notice; the calls of esp32.h are in fake_esp32.cpp and the PWM in
+ * fake_ledc.cpp. @ingroup fw_hw */
 #include "fake.hpp"
 
 #include "Arduino.h"
@@ -18,7 +21,8 @@ void reset() {
   chip = Chip{};
 }
 
-/// What a pin reads now: a PWM pin reads the duty of its channel, an output its level, an input floats.
+/// What a pin reads now: a PWM pin reads the duty of its channel, an output its level, an
+/// input floats.
 static int now(const Pad& p) {
   if (p.use == TPP_HW_ARDUINO_PWM) {
     return kPwm + static_cast<int>(chip.live[p.channel]);
@@ -40,12 +44,14 @@ int shows(std::uint32_t pin) {
   return chip.pads[pin].shown.empty() ? kFloating : chip.pads[pin].shown.back();
 }
 
-/// The world puts level on an input: runs the handler when the edge fits, and counts a handler without an argument as a bad call.
+/// The world puts level on an input: runs the handler when the edge fits, and counts a
+/// handler without an argument as a bad call.
 void drive(std::uint32_t pin, int level) {
   Pad& p = chip.pads[pin];
   const int before = p.in;
   p.in = level;
-  const bool fits = (level > before && (p.edge & RISING) != 0) || (level < before && (p.edge & FALLING) != 0);
+  const bool fits = (level > before && (p.edge & RISING) != 0) ||
+                    (level < before && (p.edge & FALLING) != 0);
   if (!fits || p.isr == nullptr) {
     return;
   }
@@ -56,7 +62,8 @@ void drive(std::uint32_t pin, int level) {
   p.isr(p.arg);
 }
 
-/// The chip takes the pending duties at the end of a period (unless the test made the duty stick), then looks at the pins.
+/// The chip takes the pending duties at the end of a period (unless the test made the
+/// duty stick), then looks at the pins.
 static void latch() {
   for (int c = 0; c < 8 && !chip.duty_stuck; ++c) {
     chip.live[c] = chip.next[c];
@@ -124,10 +131,12 @@ void delay(std::uint32_t ms) {
 
 /// The ADC channel of pin (pins 1 to 20), or -1.
 std::int8_t digitalPinToAnalogChannel(std::uint8_t pin) {
-  return pin >= 1 && pin <= 20 ? static_cast<std::int8_t>(pin - 1) : static_cast<std::int8_t>(-1);
+  return pin >= 1 && pin <= 20 ? static_cast<std::int8_t>(pin - 1)
+                               : static_cast<std::int8_t>(-1);
 }
 
-/// Makes pin an ADC input and reads its millivolts; 0 when the ADC fails, Wi-Fi has the pin, or the chip has no calibration.
+/// Makes pin an ADC input and reads its millivolts; 0 when the ADC fails, Wi-Fi has the
+/// pin, or the chip has no calibration.
 std::int32_t analogReadMilliVolts(std::uint8_t pin) {
   chip.adc_while_entropy += chip.entropy;
   if (chip.adc_fails) {
@@ -141,7 +150,8 @@ std::int32_t analogReadMilliVolts(std::uint8_t pin) {
 
 /// The raw reading of 12 bits, scaled to the resolution set.
 std::uint16_t analogRead(std::uint8_t) {
-  return static_cast<std::uint16_t>(chip.bits < 12 ? chip.raw >> (12 - chip.bits) : chip.raw << (chip.bits - 12));
+  return static_cast<std::uint16_t>(chip.bits < 12 ? chip.raw >> (12 - chip.bits)
+                                                   : chip.raw << (chip.bits - 12));
 }
 
 /// Sets the resolution of analogRead, from 1 to 16 bits; any other value is ignored.

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/setup/setup_test.cc The SETUP exchange (spec.md sections 8.5, 8.6, 9): the TLV scan, the agreement of names, schemas and codecs, the events in order, the
+/** @file link/tests/setup/setup_test.cc The SETUP exchange (spec.md sections 8.5, 8.6,
+ * 9): the TLV scan, the agreement of names, schemas and codecs, the events in order, the
  * refusals and the way to OPEN. @ingroup link_tests */
 #include <algorithm>
 #include <cstdint>
@@ -121,7 +122,8 @@ TEST(Setup, TheCodecOfEachDirectionIsTheFirstOfTheSendersListThatTheReceiverHas)
   EXPECT_EQ(r.Tx(),
             "13000000"
             "12"
-            "010603007FBEBB140204E5AFA9BC03");  // my list, most preferred first, in two fragments
+            "010603007FBEBB140204E5AFA9BC03");  // my list, most preferred first, in two
+                                                // fragments
   EXPECT_EQ(r.Tx(),
             "1300000F"
             "020201");
@@ -138,7 +140,8 @@ TEST(Setup, AnUnknownTlvBelow80IsSkippedAndOneFromWithin80IsRefused) {
   Rig r;
   r.Establish();
   (void)r.Tx();
-  (void)r.Rx(PeerSetup("0503AABBCC" + std::string(kNamesOk) + "0600" + kSchemaOk + "0405AABBCCDDEE" + kCodecsOk));
+  (void)r.Rx(PeerSetup("0503AABBCC" + std::string(kNamesOk) + "0600" + kSchemaOk +
+                       "0405AABBCCDDEE" + kCodecsOk));
   EXPECT_EQ(r.Tx(), "200000");
   (void)r.Rx("200000");
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));

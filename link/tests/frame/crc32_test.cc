@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/frame/crc32_test.cc CRC-32/ISO-HDLC (spec.md section 4.3): the check value, the worked examples X1 and X5, and the packet prefix. @ingroup link_tests */
+/** @file link/tests/frame/crc32_test.cc CRC-32/ISO-HDLC (spec.md section 4.3): the check
+ * value, the worked examples X1 and X5, and the packet prefix. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -16,14 +17,18 @@ using tpp_test::Rng;
 /// The CRC-32 of data.
 std::uint32_t Crc(const Bytes& data) {
   std::uint32_t out = 0;
-  EXPECT_EQ(tpp_link_crc32_update(0, data.data(), static_cast<std::uint32_t>(data.size()), &out), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_crc32_update(0, data.data(), static_cast<std::uint32_t>(data.size()),
+                                  &out),
+            TPP_LINK_OK);
   return out;
 }
 
 /// The CRC-32 of a packet with its two prefix words.
 std::uint32_t PacketCrc(std::uint32_t first, std::uint32_t second, const Bytes& packet) {
   std::uint32_t out = 0;
-  EXPECT_EQ(tpp_link_crc32_packet(first, second, packet.data(), static_cast<std::uint32_t>(packet.size()), &out), TPP_LINK_OK);
+  EXPECT_EQ(tpp_link_crc32_packet(first, second, packet.data(),
+                                  static_cast<std::uint32_t>(packet.size()), &out),
+            TPP_LINK_OK);
   return out;
 }
 
@@ -52,7 +57,9 @@ TEST(Crc32, ContinuesLikeZlib) {
     std::uint32_t mid = 0;
     std::uint32_t end = 0;
     ASSERT_EQ(tpp_link_crc32_update(0, all.data(), cut, &mid), TPP_LINK_OK);
-    ASSERT_EQ(tpp_link_crc32_update(mid, all.data() + cut, static_cast<std::uint32_t>(all.size()) - cut, &end), TPP_LINK_OK);
+    ASSERT_EQ(tpp_link_crc32_update(mid, all.data() + cut,
+                                    static_cast<std::uint32_t>(all.size()) - cut, &end),
+              TPP_LINK_OK);
     EXPECT_EQ(end, TPP_LINK_CRC32_CHECK);
   }
 }
@@ -61,11 +68,14 @@ TEST(Crc32, RandomSplitsEqualOneRun) {
   Rng rng(0x1234ABCDu);
   for (int round = 0; round < 200; ++round) {
     const Bytes data = rng.Fill(rng.Below(300), 4);
-    const std::uint32_t cut = data.empty() ? 0 : rng.Below(static_cast<std::uint32_t>(data.size()) + 1);
+    const std::uint32_t cut =
+        data.empty() ? 0 : rng.Below(static_cast<std::uint32_t>(data.size()) + 1);
     std::uint32_t a = 0;
     std::uint32_t b = 0;
     ASSERT_EQ(tpp_link_crc32_update(0, data.data(), cut, &a), TPP_LINK_OK);
-    ASSERT_EQ(tpp_link_crc32_update(a, data.data() + cut, static_cast<std::uint32_t>(data.size()) - cut, &b), TPP_LINK_OK);
+    ASSERT_EQ(tpp_link_crc32_update(a, data.data() + cut,
+                                    static_cast<std::uint32_t>(data.size()) - cut, &b),
+              TPP_LINK_OK);
     EXPECT_EQ(b, Crc(data));
   }
 }
@@ -85,7 +95,8 @@ TEST(Crc32, X1SerialPrefixIsSenderThenReceiver) {
   EXPECT_EQ(PacketCrc(0xA1B2C3D4u, 0x11223344u, packet), 0x21C6D121u);  // B sends to A
   // The same bytes spelled out: prefix D4 C3 B2 A1 44 33 22 11, then the packet.
   EXPECT_EQ(Crc(tpp_test::Cat(Hex("D4 C3 B2 A1 44 33 22 11"), packet)), 0x21C6D121u);
-  EXPECT_NE(PacketCrc(0x11223344u, 0xA1B2C3D4u, packet), 0x21C6D121u);  // swapped nonces differ
+  EXPECT_NE(PacketCrc(0x11223344u, 0xA1B2C3D4u, packet),
+            0x21C6D121u);  // swapped nonces differ
 }
 
 TEST(Crc32, X5HelloUsesTheZeroPrefix) {
@@ -118,9 +129,11 @@ TEST(Crc32, PacketWithNoBytesIsThePrefixAlone) {
 TEST(Crc32, BadArguments) {
   std::uint32_t out = 0;
   const Bytes data = Hex("01");
-  EXPECT_EQ(tpp_link_crc32_update(0, data.data(), 1, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_crc32_update(0, data.data(), 1, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_crc32_update(0, nullptr, 1, &out), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_crc32_packet(0, 0, data.data(), 1, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_crc32_packet(0, 0, data.data(), 1, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_crc32_packet(0, 0, nullptr, 1, &out), TPP_LINK_E_INVALID_ARGUMENT);
 }
 

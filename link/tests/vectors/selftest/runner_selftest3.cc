@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/selftest/runner_selftest3.cc Self-tests of the runner's clock: it never goes back, it sets the time without entering the link, the step after it is a doing step, and set_mtu gets the time of the case. @ingroup link_tests */
+/** @file link/tests/vectors/selftest/runner_selftest3.cc Self-tests of the runner's
+ * clock: it never goes back, it sets the time without entering the link, the step after
+ * it is a doing step, and set_mtu gets the time of the case. @ingroup link_tests */
 #include "gtest/gtest.h"
 #include "link/tests/vectors/selftest/selftest_util.h"
 
@@ -20,14 +22,17 @@ TEST(RunnerSelf2, ClockSetsTheTimeAndEntersNothing) {
   EXPECT_EQ(fake::Instance().log.size(), 1u) << "only the tick of 'now' entered the core";
   EXPECT_EQ(fake::Instance().last_now, 10u);
   fake::Reset();
-  EXPECT_TRUE(Passed("case t\n  clock 500\n  rx 00\n  now 600\n  clock 700\n  tx -\nend\n"));
+  EXPECT_TRUE(
+      Passed("case t\n  clock 500\n  rx 00\n  now 600\n  clock 700\n  tx -\nend\n"));
   const std::vector<std::string> log = fake::Instance().log;
   ASSERT_EQ(log.size(), 3u);
   EXPECT_EQ(log[0], "receive 00");
   EXPECT_EQ(log[1], "tick");
   EXPECT_EQ(log[2], "poll_send");
-  EXPECT_EQ(fake::Instance().last_now, 700u) << "the next entry uses the time of the clock step";
-  EXPECT_TRUE(Has(Failed("case t\n  clock 10\n  clock 5\nend\n"), "the clock goes back: clock 5 after 10"));
+  EXPECT_EQ(fake::Instance().last_now, 700u)
+      << "the next entry uses the time of the clock step";
+  EXPECT_TRUE(Has(Failed("case t\n  clock 10\n  clock 5\nend\n"),
+                  "the clock goes back: clock 5 after 10"));
   EXPECT_TRUE(Has(Failed("case t\n  now 10\n  clock 5\nend\n"), "the clock goes back"));
   EXPECT_TRUE(Has(Failed("case t\n  clock 10\n  now 5\nend\n"), "the clock goes back"));
 }
@@ -42,8 +47,10 @@ TEST(RunnerSelf2, TheClockStepIsNotADoingStepButTheStepAfterItIs) {
   const std::string m = Failed("case t\n  now 5\n  clock 6\n  rx 00\nend\n");
   EXPECT_TRUE(Has(m, "demo.linkvec:5:")) << "the failure is at the step after clock";
   EXPECT_TRUE(Has(m, "callbacks not consumed by a 'got' before 'rx 00'"));
-  EXPECT_TRUE(Passed("case t\n  now 5\n  clock 6\n  got event CAN_SEND\n  clock 7\n  tx -\nend\n"));
-  EXPECT_TRUE(Has(Failed("case t\n  now 5\n  clock 6\nend\n"), "callbacks not consumed by a 'got' before end"));
+  EXPECT_TRUE(Passed(
+      "case t\n  now 5\n  clock 6\n  got event CAN_SEND\n  clock 7\n  tx -\nend\n"));
+  EXPECT_TRUE(Has(Failed("case t\n  now 5\n  clock 6\nend\n"),
+                  "callbacks not consumed by a 'got' before end"));
 }
 
 TEST(RunnerSelf2, SetMtuIsCalledWithTheTimeOfTheCase) {

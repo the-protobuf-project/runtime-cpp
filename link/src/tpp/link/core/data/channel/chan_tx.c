@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/data/channel/chan_tx.c
- * Channel send, part one: accepting a message into a transmit slot, the CANCEL that takes the in-flight position without a slot, dropping a
- * queued message and backpressure (spec.md sections 6.7 and 5.2). Packets are built in chan_tx_build.c, ACKs and
- * timers are handled in chan_tx_ack.c.
+ * Channel send, part one: accepting a message into a transmit slot, the CANCEL that takes
+ * the in-flight position without a slot, dropping a queued message and backpressure
+ * (spec.md sections 6.7 and 5.2). Packets are built in chan_tx_build.c, ACKs and timers
+ * are handled in chan_tx_ack.c.
  * @ingroup link_channel */
 #include "tpp/link/core/data/channel/chan_tx.h"
 
@@ -20,10 +21,12 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
     int32_t idx;
     tpp_link_channel *c;
     tpp_link_tx_slot *s;
-    if (r == NULL || slot == NULL || r->channel >= l->kept.channels || (r->payload == NULL && r->payload_len > 0u)) {
+    if (r == NULL || slot == NULL || r->channel >= l->kept.channels ||
+        (r->payload == NULL && r->payload_len > 0u)) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    limit = r->channel == 0u ? (uint32_t)TPP_LINK_CH0_BYTES : (uint32_t)l->kept.max_message;
+    limit =
+        r->channel == 0u ? (uint32_t)TPP_LINK_CH0_BYTES : (uint32_t)l->kept.max_message;
     if (r->channel != 0u && l->session.peer_max_message < limit) {
         limit = l->session.peer_max_message;
     }
@@ -32,7 +35,8 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
     }
     c = tpp_link_chan(l, r->channel);
     idx = free_slot(l, r->channel);
-    if (idx < 0 || (r->ackreq != 0u && (c->if_state != TPP_LINK_IF_IDLE || cancelling(l, r->channel)))) {
+    if (idx < 0 || (r->ackreq != 0u &&
+                    (c->if_state != TPP_LINK_IF_IDLE || cancelling(l, r->channel)))) {
         return would_block(l);
     }
     s = tpp_link_txs(l, (uint32_t)idx);
@@ -65,14 +69,20 @@ int32_t tpp_link_chtx_queue(tpp_link *l, const tpp_link_tx_req *r, uint32_t *slo
 }
 
 #if !TPP_LINK_STREAMING
-/// With streaming built out, file-local: queues the CANCEL of a call entry, the one message built from an entry then (with streaming it is declared,
-/// and documented, in chan_tx.h). @param l the link @param channel the channel of the call @param kind the kind of the message @param call_index the index of the call entry
-/// @return TPP_LINK_OK, INVALID_ARGUMENT for a channel or an index out of range, or WOULD_BLOCK (not counted) while the position is taken
-static /* a build without streaming has only the CANCEL, which queue_cancel below passes: the kind folds away */
+/// With streaming built out, file-local: queues the CANCEL of a call entry, the one
+/// message built from an entry then (with streaming it is declared, and documented, in
+/// chan_tx.h). @param l the link @param channel the channel of the call @param kind the
+/// kind of the message @param call_index the index of the call entry
+/// @return TPP_LINK_OK, INVALID_ARGUMENT for a channel or an index out of range, or
+/// WOULD_BLOCK (not counted) while the position is taken
+static /* a build without streaming has only the CANCEL, which queue_cancel below passes:
+          the kind folds away */
 #endif
-    int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t call_index) {
+    int32_t tpp_link_chtx_queue_entry(tpp_link *l, uint32_t channel, uint32_t kind,
+                                      uint32_t call_index) {
     tpp_link_channel *c;
-    if (channel == 0u || channel >= l->kept.channels || call_index >= (uint32_t)l->kept.max_calls) {
+    if (channel == 0u || channel >= l->kept.channels ||
+        call_index >= (uint32_t)l->kept.max_calls) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     c = tpp_link_chan(l, channel);
@@ -84,33 +94,46 @@ static /* a build without streaming has only the CANCEL, which queue_cancel belo
     tpp_link_chtx_begin(l, c);
     c->flags = (uint8_t)(c->flags | TPP_LINK_CF_CANCEL_IN_FLIGHT);
     if (TPP_LINK_STREAMING) {
-        c->spare[0] = kind == (uint32_t)TPP_LINK_KIND_CANCEL ? 0u : (uint8_t)kind; /* what is in flight: END, GRANT, RGRANT or a CANCEL (0) */
+        c->spare[0] =
+            kind == (uint32_t)TPP_LINK_KIND_CANCEL
+                ? 0u
+                : (uint8_t)
+                      kind; /* what is in flight: END, GRANT, RGRANT or a CANCEL (0) */
     }
     TPP_LINK_TR_ENTRY(l, channel, kind, call_index);
     return TPP_LINK_OK;
 }
 
 int32_t tpp_link_chtx_queue_cancel(tpp_link *l, uint32_t channel, uint32_t call_index) {
-    return tpp_link_chtx_queue_entry(l, channel, (uint32_t)TPP_LINK_KIND_CANCEL, call_index);
+    return tpp_link_chtx_queue_entry(l, channel, (uint32_t)TPP_LINK_KIND_CANCEL,
+                                     call_index);
 }
 
 int32_t tpp_link_chtx_drop(tpp_link *l, uint32_t slot) {
     tpp_link_tx_slot *s;
     tpp_link_channel *c;
-    if (slot == 0u || slot > (uint32_t)l->kept.tx_slots || tpp_link_txs_c(l, slot)->state == TPP_LINK_TS_FREE) {
+    if (slot == 0u || slot > (uint32_t)l->kept.tx_slots ||
+        tpp_link_txs_c(l, slot)->state == TPP_LINK_TS_FREE) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
     s = tpp_link_txs(l, slot);
     c = tpp_link_chan(l, s->channel);
     if ((s->kind_flags & 0x10u) != 0u) {
-        if (c->if_slot_or_call != slot || (s->state != TPP_LINK_TS_QUEUED && s->state != TPP_LINK_TS_BUSY_WAIT)) {
-            return TPP_LINK_E_BAD_STATE; /* a packet was taken: the message goes on until its final ACK */
+        if (c->if_slot_or_call != slot ||
+            (s->state != TPP_LINK_TS_QUEUED && s->state != TPP_LINK_TS_BUSY_WAIT)) {
+            return TPP_LINK_E_BAD_STATE; /* a packet was taken: the message goes on until
+                                            its final ACK */
         }
         if (s->state == TPP_LINK_TS_QUEUED) {
-            c->snd_next_ack = (uint8_t)(c->snd_next_ack - 1u); /* never taken: its seq goes back (spec.md section 5.2) */
-        } /* in BusyWait the BUSY consumed the old seq and the resend has none yet: nothing to give back */
+            c->snd_next_ack =
+                (uint8_t)(c->snd_next_ack -
+                          1u); /* never taken: its seq goes back (spec.md section 5.2) */
+        } /* in BusyWait the BUSY consumed the old seq and the resend has none yet:
+             nothing to give back */
         c->if_state = (uint8_t)TPP_LINK_IF_IDLE;
-        c->flags = (uint8_t)(c->flags & (uint8_t)~(TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED | TPP_LINK_CF_RETX));
+        c->flags =
+            (uint8_t)(c->flags & (uint8_t)~(TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED |
+                                            TPP_LINK_CF_RETX));
     } else if (s->state != TPP_LINK_TS_QUEUED) {
         return TPP_LINK_E_BAD_STATE;
     }
@@ -122,24 +145,28 @@ int32_t tpp_link_chtx_can_send(const tpp_link *l, uint32_t channel) {
     if (channel >= l->kept.channels) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
-    if (tpp_link_chan_c(l, channel)->if_state != TPP_LINK_IF_IDLE || cancelling(l, channel) || free_slot(l, channel) < 0) {
+    if (tpp_link_chan_c(l, channel)->if_state != TPP_LINK_IF_IDLE ||
+        cancelling(l, channel) || free_slot(l, channel) < 0) {
         return TPP_LINK_E_WOULD_BLOCK;
     }
     return TPP_LINK_OK;
 }
 
 int32_t tpp_link_chtx_notify(tpp_link *l, uint32_t channel) {
-    TPP_LINK_UNUSED(channel); /* the flag is one for the whole link: any slot or in-flight position that became free ends the wait */
+    TPP_LINK_UNUSED(channel); /* the flag is one for the whole link: any slot or in-flight
+                                 position that became free ends the wait */
     if (l->session.can_send != 0u) {
         l->session.can_send = 0u;
-        (void)tpp_link_ev_raise(l, TPP_LINK_EV_CAN_SEND, 0); /* the event has no argument (spec.md section 6.7) */
+        (void)tpp_link_ev_raise(l, TPP_LINK_EV_CAN_SEND,
+                                0); /* the event has no argument (spec.md section 6.7) */
     }
     return TPP_LINK_OK;
 }
 
 int32_t tpp_link_chtx_clear(tpp_link *l) {
     uint32_t i;
-    const uint8_t tx_bits = (uint8_t)(TPP_LINK_CF_CANCEL_IN_FLIGHT | TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED | TPP_LINK_CF_RETX);
+    const uint8_t tx_bits = (uint8_t)(TPP_LINK_CF_CANCEL_IN_FLIGHT | TPP_LINK_CF_TIMER |
+                                      TPP_LINK_CF_FRAGMENTED | TPP_LINK_CF_RETX);
     for (i = 0u; i < l->kept.channels; i++) {
         tpp_link_channel *c = tpp_link_chan(l, i);
         c->timer = 0u;
@@ -162,7 +189,9 @@ int32_t tpp_link_chtx_clear(tpp_link *l) {
     for (i = 0u; i <= (uint32_t)l->kept.tx_slots; i++) {
         tpp_link_tx_slot *s = tpp_link_txs(l, i);
         if (s->state != (uint8_t)TPP_LINK_TS_FREE && s->on_result != NULL) {
-            s->state = (uint8_t)TPP_LINK_TS_FAILED; /* only an acknowledged publish has one; the message layer reports it and frees the slot */
+            s->state = (uint8_t)
+                TPP_LINK_TS_FAILED; /* only an acknowledged publish has one; the message
+                                       layer reports it and frees the slot */
         } else {
             memset(s, 0, sizeof *s);
         }

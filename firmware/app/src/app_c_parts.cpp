@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/app/src/app_c_parts.cpp app_c_parts.cpp: the button, the analog sensor and the dimmer of tpp/firmware/app/app.h over the C++ parts. Each function checks its pointers and calls the part; no
- * behaviour is added here. The LEDs and the runner are in app_c.cpp. @ingroup fw_app */
+/** @file firmware/app/src/app_c_parts.cpp app_c_parts.cpp: the button, the analog sensor
+ * and the dimmer of tpp/firmware/app/app.h over the C++ parts. Each function checks its
+ * pointers and calls the part; no behaviour is added here. The LEDs and the runner are in
+ * app_c.cpp. @ingroup fw_app */
 #include "tpp/firmware/app/app_c.hpp"
 
 namespace tpp::fw {
 namespace {
 
-/// The part behind a C handle, or null for a NULL or an empty handle. @param b the handle @return the button, or null
+/// The part behind a C handle, or null for a NULL or an empty handle. @param b the handle
+/// @return the button, or null
 const Button* Of(const tpp_fw_button* b) {
   return b != nullptr ? static_cast<const Button*>(b->part) : nullptr;
 }
@@ -20,12 +23,14 @@ Dimmer* Of(const tpp_fw_dimmer* d) {
   return d != nullptr ? static_cast<Dimmer*>(d->part) : nullptr;
 }
 
-/// The status of a part, or INVALID_ARGUMENT when there is none. @param part the part, or null @return its status
+/// The status of a part, or INVALID_ARGUMENT when there is none. @param part the part, or
+/// null @return its status
 template <class P> int32_t StatusOf(const P* part) {
   return part != nullptr ? part->status() : TPP_LINK_E_INVALID_ARGUMENT;
 }
 
-static_assert(TPP_FW_DIMMER_FULL == Dimmer::kFull, "the C value of fully on is the C++ one");
+static_assert(TPP_FW_DIMMER_FULL == Dimmer::kFull,
+              "the C value of fully on is the C++ one");
 
 }  // namespace
 

@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/calls/mtu_test.cc tpp_link_set_mtu to a smaller size while a message is in flight: its packets keep the packet size fixed when it started (spec.md section 4.2), so
- * when the usable size drops below it the message could never be sent again: the session is lost with TPP_LINK_LOST_MTU (6). A larger size is used
- * by the messages that start afterwards. set_mtu takes the time like every entry point: it runs the due timers first, and the loss is taken inside
- * the call (the completions, then SESSION_LOST, before it returns); inside a callback it is BAD_STATE. @ingroup link_tests */
+/** @file link/tests/calls/mtu_test.cc tpp_link_set_mtu to a smaller size while a message
+ * is in flight: its packets keep the packet size fixed when it started (spec.md
+ * section 4.2), so when the usable size drops below it the message could never be sent
+ * again: the session is lost with TPP_LINK_LOST_MTU (6). A larger size is used by the
+ * messages that start afterwards. set_mtu takes the time like every entry point: it runs
+ * the due timers first, and the loss is taken inside the call (the completions, then
+ * SESSION_LOST, before it returns); inside a callback it is BAD_STATE.
+ * @ingroup link_tests */
 #include <cstdint>
 #include <string>
 
@@ -15,7 +19,8 @@ namespace {
 
 const Bytes kPayload(200, 0x5A);
 
-// Publishes kPayload on channel 1, id 32, acknowledged or best effort; the result goes to *status.
+// Publishes kPayload on channel 1, id 32, acknowledged or best effort; the result goes to
+// *status.
 std::int32_t Publish(CallRig& r, bool ack, std::int32_t* status = nullptr) {
   tpp_link_publish_args a = {};
   a.struct_size = sizeof(a);
@@ -51,12 +56,14 @@ TEST(MtuShrink, BelowThePacketSizeOfAnAcknowledgedMessageInFlightLosesTheSession
   Open100 r;
   std::int32_t status = -1;
   ASSERT_EQ(Publish(r, true, &status), TPP_LINK_OK);
-  EXPECT_EQ(Size(r.Tx()), 100U) << "the first packet fixes the packet size of the message";
+  EXPECT_EQ(Size(r.Tx()), 100U)
+      << "the first packet fixes the packet size of the message";
   EXPECT_EQ(tpp_link_set_mtu(r.l(), 99, r.now), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_HELLO));
   EXPECT_EQ(status, TPP_LINK_STATUS_UNAVAILABLE) << "the completion of the publish";
   ASSERT_EQ(r.log.size(), 1U);
-  EXPECT_EQ(r.log[0], "event 2 " + std::to_string(TPP_LINK_LOST_MTU)) << "then SESSION_LOST with the new cause";
+  EXPECT_EQ(r.log[0], "event 2 " + std::to_string(TPP_LINK_LOST_MTU))
+      << "then SESSION_LOST with the new cause";
   EXPECT_EQ(TPP_LINK_LOST_MTU, 6);
 }
 
@@ -65,9 +72,11 @@ TEST(MtuShrink, TheLossIsReportedBeforeSetMtuReturnsAndNothingIsLeftPending) {
   ASSERT_EQ(Publish(r, true), TPP_LINK_OK);
   ASSERT_NE(r.Tx(), "-");
   EXPECT_EQ(tpp_link_set_mtu(r.l(), 20, r.now), TPP_LINK_OK);
-  EXPECT_EQ(r.Logged("event 2 6"), 1U) << "SESSION_LOST with the cause MTU is reported inside the call";
+  EXPECT_EQ(r.Logged("event 2 6"), 1U)
+      << "SESSION_LOST with the cause MTU is reported inside the call";
   EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_HELLO));
-  EXPECT_NE(tpp_link_next_deadline(r.l()), r.now) << "no deferred loss is left that the next deadline would have to announce";
+  EXPECT_NE(tpp_link_next_deadline(r.l()), r.now)
+      << "no deferred loss is left that the next deadline would have to announce";
   EXPECT_NE(r.Tx(), "-") << "the unit taken now is the HELLO of the new attempt";
   EXPECT_EQ(r.Logged("event 2 6"), 1U) << "reported once";
 }
@@ -78,22 +87,26 @@ TEST(MtuShrink, ABestEffortMessageUnderWayIsAffectedToo) {
   EXPECT_EQ(Size(r.Tx()), 100U) << "the first fragment; the rest is not taken yet";
   EXPECT_EQ(tpp_link_set_mtu(r.l(), 40, r.now), TPP_LINK_OK);
   EXPECT_EQ(r.Logged("event 2 6"), 1U);
-  EXPECT_EQ(r.Logged("result"), 0U) << "a best-effort publish never reports a completion (spec.md section 8.7)";
+  EXPECT_EQ(r.Logged("result"), 0U)
+      << "a best-effort publish never reports a completion (spec.md section 8.7)";
 }
 
 TEST(MtuShrink, ToTheSamePacketSizeOrToAnyOnlyAfterTheMessageEndedIsNotALoss) {
   Open100 r;
   ASSERT_EQ(Publish(r, true), TPP_LINK_OK);
   ASSERT_NE(r.Tx(), "-");
-  EXPECT_EQ(tpp_link_set_mtu(r.l(), 100, r.now), TPP_LINK_OK) << "equal to the packet size: it still fits";
+  EXPECT_EQ(tpp_link_set_mtu(r.l(), 100, r.now), TPP_LINK_OK)
+      << "equal to the packet size: it still fits";
   EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
   EXPECT_NE(tpp_link_next_deadline(r.l()), r.now) << "no loss is due";
-  ASSERT_EQ(Publish(r, true), TPP_LINK_E_WOULD_BLOCK) << "the first message holds the channel";
+  ASSERT_EQ(Publish(r, true), TPP_LINK_E_WOULD_BLOCK)
+      << "the first message holds the channel";
 }
 
 TEST(MtuShrink, AMessageNotYetStartedUsesTheSmallerSize) {
   Open100 r;
-  ASSERT_EQ(Publish(r, true), TPP_LINK_OK);  // queued, no packet taken: no packet size yet
+  ASSERT_EQ(Publish(r, true),
+            TPP_LINK_OK);  // queued, no packet taken: no packet size yet
   EXPECT_EQ(tpp_link_set_mtu(r.l(), 40, r.now), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
   EXPECT_EQ(Size(r.Tx()), 40U);
@@ -110,7 +123,8 @@ TEST(MtuGrow, AMessageInFlightKeepsItsSizeAndTheNextOneUsesTheLarger) {
   EXPECT_LE(second, 100U) << "the rest of the message keeps the size of its first packet";
   EXPECT_EQ(r.Rx("201000"), TPP_LINK_OK) << "its final ACK: channel 1, status OK, seq 0";
   EXPECT_EQ(Publish(r, true), TPP_LINK_OK) << "the channel is free again";
-  EXPECT_GT(Size(r.Tx()), 100U) << "a message started after the unit grew uses the larger size";
+  EXPECT_GT(Size(r.Tx()), 100U)
+      << "a message started after the unit grew uses the larger size";
 }
 
 TEST(MtuTime, TheDueTimersRunFirst) {
@@ -120,7 +134,8 @@ TEST(MtuTime, TheDueTimersRunFirst) {
   r.log.clear();
   r.now += 200;  // the deadline of 100 ms has passed; nothing entered the core since
   EXPECT_EQ(tpp_link_set_mtu(r.l(), 244, r.now), TPP_LINK_OK);
-  EXPECT_EQ(r.Logged("result " + std::to_string(TPP_LINK_STATUS_DEADLINE_EXCEEDED)), 1U) << "the timer ran inside set_mtu, before the size changed";
+  EXPECT_EQ(r.Logged("result " + std::to_string(TPP_LINK_STATUS_DEADLINE_EXCEEDED)), 1U)
+      << "the timer ran inside set_mtu, before the size changed";
 }
 
 TEST(MtuTime, AnInvalidSizeStillRunsTheDueTimers) {
@@ -138,10 +153,13 @@ TEST(MtuTime, InsideACallbackItIsBadStateAndChangesNothing) {
   std::uint32_t id = 0;
   std::int32_t rc = 1;
   ASSERT_EQ(r.Call(1, 32, 1000, Bytes{1, 2, 3}, &id), TPP_LINK_OK);
-  r.in_result = [&rc](CallRig& rig, const tpp_link_result&) { rc = tpp_link_set_mtu(rig.l(), 20, rig.now); };
+  r.in_result = [&rc](CallRig& rig, const tpp_link_result&) {
+    rc = tpp_link_set_mtu(rig.l(), 20, rig.now);
+  };
   EXPECT_EQ(r.Cancel(id), TPP_LINK_OK);  // on_result runs inside the cancel
   EXPECT_EQ(rc, TPP_LINK_E_BAD_STATE);
-  EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN)) << "the refused call changed nothing";
+  EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN))
+      << "the refused call changed nothing";
   EXPECT_EQ(r.Logged("event"), 0U);
 }
 

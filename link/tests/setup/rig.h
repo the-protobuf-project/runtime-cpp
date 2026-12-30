@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/setup/rig.h A rig for the channel and setup tests: one link with a clock, recorded events and results, hex packet helpers, and the handshake of
- * the vectors (names=3, schema BCA9AFE5, one codec, a BLE binding with 20-byte units) so that a test starts at ESTABLISHED or OPEN. @ingroup link_tests */
+/** @file link/tests/setup/rig.h A rig for the channel and setup tests: one link with a
+ * clock, recorded events and results, hex packet helpers, and the handshake of the
+ * vectors (names=3, schema BCA9AFE5, one codec, a BLE binding with 20-byte units) so that
+ * a test starts at ESTABLISHED or OPEN. @ingroup link_tests */
 #ifndef TPP_TESTS_SETUP_RIG_H_
 #define TPP_TESTS_SETUP_RIG_H_
 
@@ -22,7 +24,8 @@ class Rig {
  public:
   /// Builds the link from rc; check ok().
   explicit Rig(const RigConfig& rc = RigConfig()) : rc_(rc) {
-    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
+    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U,
+                                              0x14BBBE7FU};
     cfg_.struct_size = sizeof(cfg_);
     cfg_.abi_version = TPP_LINK_ABI_VERSION;
     cfg_.codecs = rc.codecs.data();
@@ -74,7 +77,9 @@ class Rig {
   std::string Tx() {
     Bytes out(600);
     std::uint32_t n = 0;
-    EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()), &n, now), TPP_LINK_OK);
+    EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()),
+                                 &n, now),
+              TPP_LINK_OK);
     static const char* d = "0123456789ABCDEF";
     std::string s;
     for (std::uint32_t i = 0; i < n; ++i) {
@@ -109,12 +114,15 @@ class Rig {
     }
     return n;
   }
-  // The nonce 11223344 and the peer D4C3B2A1: both HELLOs, then this side is ESTABLISHED with its SETUP queued (not yet taken).
+  // The nonce 11223344 and the peer D4C3B2A1: both HELLOs, then this side is ESTABLISHED
+  // with its SETUP queued (not yet taken).
   /// Both HELLOs: this side is ESTABLISHED with its SETUP queued, not yet taken.
   void Establish() {
     EXPECT_EQ(tpp_link_transport_up(l(), 0x11223344U, now), TPP_LINK_OK);
     const std::string caps = (rc_.flags & TPP_LINK_T_RELIABLE) != 0 ? "01" : "00";
-    const std::string win = std::string(1, '0') + "0123456789ABCDEF"[(rc_.frag_window == 0 ? 8 : rc_.frag_window) & 15];
+    const std::string win =
+        std::string(1, '0') +
+        "0123456789ABCDEF"[(rc_.frag_window == 0 ? 8 : rc_.frag_window) & 15];
     EXPECT_EQ(Tx(), "00114433221100000000F4000004" + win + caps + "0300");
     EXPECT_EQ(Rx(PeerHello(false)), TPP_LINK_OK);
     EXPECT_EQ(State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED));
@@ -139,9 +147,11 @@ class Rig {
   std::int32_t Ping() {
     return tpp_link_ping(l(), this, &Rig::OnResult, now);
   }
-  // An application publish through the public entry point (it needs a message layer; the channel tests link a fake one).
+  // An application publish through the public entry point (it needs a message layer; the
+  // channel tests link a fake one).
   /// An application publish through the public entry point (it needs a message layer).
-  std::int32_t Publish(std::uint32_t channel, std::uint32_t id, const Bytes& payload, bool ack) {
+  std::int32_t Publish(std::uint32_t channel, std::uint32_t id, const Bytes& payload,
+                       bool ack) {
     tpp_link_publish_args a = {};
     a.struct_size = sizeof(a);
     a.abi_version = TPP_LINK_ABI_VERSION;

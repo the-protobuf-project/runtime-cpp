@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/tests/life_test.cpp life_test.cpp: the life machine alone (every move allowed or refused) and each move of a device over a real session in memory. @ingroup fw_health */
+/** @file firmware/health/tests/life_test.cpp life_test.cpp: the life machine alone (every
+ * move allowed or refused) and each move of a device over a real session in memory.
+ * @ingroup fw_health */
 #include "rig.hpp"
 
 using tpp::fw::CanMove;
@@ -10,7 +12,8 @@ using tpp_fw_test::Rig;
 namespace sim = tpp::fw::sim;
 
 namespace {
-constexpr Life kAll[] = {Life::Boot, Life::Check, Life::Unclaimed, Life::LinkWait, Life::Running, Life::LinkLost, Life::Safe};
+constexpr Life kAll[] = {Life::Boot,    Life::Check,    Life::Unclaimed, Life::LinkWait,
+                         Life::Running, Life::LinkLost, Life::Safe};
 /// True for the moves of the design.
 bool Designed(Life from, Life to) {
   if (from == to) {
@@ -40,7 +43,8 @@ bool Designed(Life from, Life to) {
 TEST(Life, EveryPairOfStatesIsAllowedOrRefusedAsTheDesignSays) {
   for (const Life from : kAll) {
     for (const Life to : kAll) {
-      EXPECT_EQ(CanMove(from, to), Designed(from, to)) << tpp::fw::LifeName(from) << " to " << tpp::fw::LifeName(to);
+      EXPECT_EQ(CanMove(from, to), Designed(from, to))
+          << tpp::fw::LifeName(from) << " to " << tpp::fw::LifeName(to);
     }
   }
 }
@@ -56,7 +60,8 @@ TEST(Life, TheNumbersAreTheHealthByteAndTheNamesAreRead) {
   EXPECT_STREQ(tpp::fw::LifeName(Life::LinkWait), "LinkWait");
   EXPECT_STREQ(tpp::fw::LifeName(Life::Safe), "Safe");
   EXPECT_STREQ(tpp::fw::LifeName(Life::Unclaimed), "Unclaimed");
-  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): a number past the last state, as a newer version could send
+  // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange): a number past the last
+  // state, as a newer version could send
   const auto unknown = static_cast<Life>(6);
   EXPECT_STREQ(tpp::fw::LifeName(unknown), "?");
   EXPECT_FALSE(CanMove(unknown, Life::Boot) && CanMove(unknown, Life::Check));

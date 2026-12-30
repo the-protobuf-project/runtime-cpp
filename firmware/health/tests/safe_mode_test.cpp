@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/tests/safe_mode_test.cpp safe_mode_test.cpp: the state Safe after a crash loop: every output safe, the application and the parts not started, the link still answers, and the way out. @ingroup fw_health */
+/** @file firmware/health/tests/safe_mode_test.cpp safe_mode_test.cpp: the state Safe
+ * after a crash loop: every output safe, the application and the parts not started, the
+ * link still answers, and the way out. @ingroup fw_health */
 #include "crash_rig.hpp"
 
 using tpp::fw::Life;
@@ -29,11 +31,13 @@ TEST(SafeMode, EveryOutputIsSafeAndTheApplicationAndThePartsDoNotStart) {
 TEST(SafeMode, StillAnswersOverLinkAndRefusesTheCommandsOfTheApplication) {
   auto r = EnterSafe();
   ASSERT_EQ(r->runner.life(), Life::Safe);
-  ASSERT_TRUE(r->RunUntil([&r] { return r->host.opened; }));  // the session opens: the device answers
-  EXPECT_EQ(r->runner.life(), Life::Safe);                    // and stays in Safe
+  ASSERT_TRUE(r->RunUntil(
+      [&r] { return r->host.opened; }));    // the session opens: the device answers
+  EXPECT_EQ(r->runner.life(), Life::Safe);  // and stays in Safe
   ASSERT_TRUE(r->host.switch_lamp(true, r->now).ok());
   ASSERT_TRUE(r->RunAnswer());
-  EXPECT_EQ(r->host.answer.status, Rpc::Unimplemented);  // the answer comes, the application is not asked
+  EXPECT_EQ(r->host.answer.status,
+            Rpc::Unimplemented);  // the answer comes, the application is not asked
   EXPECT_EQ(sim::level(fv::kLedPin), 0);
   EXPECT_EQ(sim::level(fv::kRelayPin), 0);
   ASSERT_TRUE(r->host.get(r->now).ok());

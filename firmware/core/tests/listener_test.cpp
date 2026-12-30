@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/listener_test.cpp listener_test.cpp: what a service of the library hears from the runner: its own records, the events of the link, a round in every state, and the time it asks for. @ingroup fw_core */
+/** @file firmware/core/tests/listener_test.cpp listener_test.cpp: what a service of the
+ * library hears from the runner: its own records, the events of the link, a round in
+ * every state, and the time it asks for. @ingroup fw_core */
 #include "rig.hpp"
 #include "tpp/firmware/parts/probe.hpp"
 
@@ -40,7 +42,8 @@ TEST(Listener, HearsItsRecordsTheLinkAndEachRound) {
   EXPECT_EQ(ear.opens, 1);
   EXPECT_GT(ear.rounds, 0);
   ASSERT_EQ(tpp::fw::Runner::post_c(&r.runner, tpp::fw::kListenerRecord | 5u, 1), 0);
-  ASSERT_TRUE(r.runner.post(Record{5, 1}).ok());  // the application's own: not for the listener
+  ASSERT_TRUE(
+      r.runner.post(Record{5, 1}).ok());  // the application's own: not for the listener
   r.RunFor(1);
   EXPECT_EQ(ear.records, 1);
   r.host.Close();
@@ -70,7 +73,8 @@ TEST(Listener, WithoutOneItsRecordsAreDropped) {
 
 TEST(Probe, AsksThePartAndAPartWithoutAStatusIsFine) {
   sim::reset();
-  const tpp::fw::Wire wire{"led", 99, tpp::fw::Role::Output, tpp::fw::Active::High, 0, false};  // no such pin
+  const tpp::fw::Wire wire{"led", 99,   tpp::fw::Role::Output, tpp::fw::Active::High,
+                           0,     false};  // no such pin
   tpp::fw::Led led(wire);
   const tpp::fw::PartProbe probe = tpp::fw::Probe("led", led);
   EXPECT_EQ(probe.status(probe.part), 0);

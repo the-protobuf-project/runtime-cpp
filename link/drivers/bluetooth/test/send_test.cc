@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/send_test.cc send: one notification at a time, WOULD_BLOCK until the stack's report was read, and what ends a connection. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/send_test.cc send: one notification at a time,
+ * WOULD_BLOCK until the stack's report was read, and what ends a connection.
+ * @ingroup link_bluetooth */
 #include <chrono>
 #include <thread>
 
@@ -40,7 +42,8 @@ TEST_F(Send, OpensOneNotificationAndAnswersWouldBlockUntilItsReportWasRead) {
   Bytes heard;
   ASSERT_TRUE(fake.Heard(&heard));
   EXPECT_EQ(heard, u);
-  EXPECT_EQ(r.Send(Unit(31, 2)), TPP_LINK_E_WOULD_BLOCK);  // the next unit opens the next notification
+  EXPECT_EQ(r.Send(Unit(31, 2)),
+            TPP_LINK_E_WOULD_BLOCK);  // the next unit opens the next notification
   EXPECT_EQ(fake.notifies, 2);
   EXPECT_EQ(fake.violations, 0);
 }
@@ -79,7 +82,8 @@ TEST_F(Send, AReportOfNotNowMeansOfferTheSameUnitAgain) {
   fake.Flush();
   r.Units();
   std::this_thread::sleep_for(std::chrono::milliseconds(3));
-  EXPECT_EQ(r.Send(u), TPP_LINK_E_WOULD_BLOCK);  // a second notification for the same unit
+  EXPECT_EQ(r.Send(u),
+            TPP_LINK_E_WOULD_BLOCK);  // a second notification for the same unit
   EXPECT_EQ(fake.notifies, 2);
   ASSERT_EQ(fake.offered.size(), 2U);
   EXPECT_EQ(fake.offered[1], fake.offered[0]);

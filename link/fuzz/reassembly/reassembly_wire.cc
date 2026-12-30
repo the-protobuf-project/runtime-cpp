@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/reassembly/reassembly_wire.cc The wire side of the reassembly fuzz target (see reassembly_wire.h): CRC-32, COBS, varints, the pattern and the trace; the packets are built and read in reassembly_packets.cc. @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_wire.cc The wire side of the reassembly fuzz
+ * target (see reassembly_wire.h): CRC-32, COBS, varints, the pattern and the trace; the
+ * packets are built and read in reassembly_packets.cc. @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_wire.h"
 
 #include <algorithm>
@@ -41,7 +43,8 @@ Bytes CobsEncode(const Bytes& d) {
       ++run;
     }
     out.push_back(U8(static_cast<u32>(run) + 1u));
-    out.insert(out.end(), d.begin() + static_cast<std::ptrdiff_t>(i), d.begin() + static_cast<std::ptrdiff_t>(i + run));
+    out.insert(out.end(), d.begin() + static_cast<std::ptrdiff_t>(i),
+               d.begin() + static_cast<std::ptrdiff_t>(i + run));
     i += run;
     if (run == 254) {
       if (i == d.size()) {
@@ -49,7 +52,8 @@ Bytes CobsEncode(const Bytes& d) {
       }
       continue;
     }
-    if (i < d.size()) {  // a zero follows: consumed, and the next block is written even when it is the last byte
+    if (i < d.size()) {  // a zero follows: consumed, and the next block is written even
+                         // when it is the last byte
       ++i;
       continue;
     }
@@ -66,11 +70,13 @@ bool CobsDecode(const Bytes& f, Bytes* content) {
     if (code == 0 || f.size() - pos < code - 1) {
       return false;
     }
-    if (std::find(f.begin() + static_cast<std::ptrdiff_t>(pos), f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1), 0) !=
-        f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1)) {
+    if (std::find(f.begin() + static_cast<std::ptrdiff_t>(pos),
+                  f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1),
+                  0) != f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1)) {
       return false;  // a 00 data byte inside a block
     }
-    content->insert(content->end(), f.begin() + static_cast<std::ptrdiff_t>(pos), f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1));
+    content->insert(content->end(), f.begin() + static_cast<std::ptrdiff_t>(pos),
+                    f.begin() + static_cast<std::ptrdiff_t>(pos + code - 1));
     pos += code - 1;
     if (code < 255 && pos < f.size()) {
       content->push_back(0);
@@ -79,7 +85,8 @@ bool CobsDecode(const Bytes& f, Bytes* content) {
   return true;
 }
 
-/// Appends the varint of v to out; mode 1 and 2 write it with one and three more bytes (an overlong form).
+/// Appends the varint of v to out; mode 1 and 2 write it with one and three more bytes
+/// (an overlong form).
 void PutVarint(Bytes* out, u32 v, int mode) {
   Bytes t;
   do {

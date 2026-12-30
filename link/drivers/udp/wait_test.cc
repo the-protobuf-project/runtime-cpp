@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/udp/wait_test.cc The wait hook of the UDP driver (api.md section 7.1): the application loop "step, then wait until the time step gave back" sleeps in poll on the socket. It
- * returns early when a datagram arrives and at the time otherwise, and does so through the C function, through the conn, and through C++ Connection::wait. @ingroup link_udp */
+/** @file link/drivers/udp/wait_test.cc The wait hook of the UDP driver (api.md
+ * section 7.1): the application loop "step, then wait until the time step gave back"
+ * sleeps in poll on the socket. It returns early when a datagram arrives and at the time
+ * otherwise, and does so through the C function, through the conn, and through C++
+ * Connection::wait. @ingroup link_udp */
 #include <chrono>
 #include <cstdint>
 #include <string>
@@ -61,7 +64,8 @@ template <typename F> std::uint64_t Took(F&& f) {
 TEST(UdpWait, ReturnsAtTheTimeWhenNothingComes) {
   Duo d;
   const std::uint64_t until = tpp_os_now_ms() + 150;
-  const std::uint64_t took = Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, until), TPP_LINK_OK); });
+  const std::uint64_t took =
+      Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, until), TPP_LINK_OK); });
   EXPECT_GE(tpp_os_now_ms(), until);
   EXPECT_GE(took, 140U);
   EXPECT_LT(took, 1500U);
@@ -70,12 +74,16 @@ TEST(UdpWait, ReturnsAtTheTimeWhenNothingComes) {
 TEST(UdpWait, ReturnsEarlyWhenADatagramArrives) {
   Duo d;
   std::thread sender = d.SendLater(80);
-  const std::uint64_t took = Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, UINT64_MAX), TPP_LINK_OK); });  // for ever, but not for long
+  const std::uint64_t took = Took([&] {
+    EXPECT_EQ(tpp_host_udp_wait(&d.b, UINT64_MAX), TPP_LINK_OK);
+  });  // for ever, but not for long
   sender.join();
   EXPECT_GE(took, 60U);
   EXPECT_LT(took, 1500U);
   {
-    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms() + 5000), TPP_LINK_OK); });  // the datagram is still there
+    const std::uint64_t ms = Took([&] {
+      EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms() + 5000), TPP_LINK_OK);
+    });  // the datagram is still there
     EXPECT_LT(ms, 500U);
   }
 }
@@ -83,11 +91,13 @@ TEST(UdpWait, ReturnsEarlyWhenADatagramArrives) {
 TEST(UdpWait, ATimeThatHasPassedAndBadArgumentsReturnAtOnce) {
   Duo d;
   {
-    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, 0), TPP_LINK_OK); });
+    const std::uint64_t ms =
+        Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, 0), TPP_LINK_OK); });
     EXPECT_LT(ms, 500U);
   }
   {
-    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms()), TPP_LINK_OK); });
+    const std::uint64_t ms =
+        Took([&] { EXPECT_EQ(tpp_host_udp_wait(&d.b, tpp_os_now_ms()), TPP_LINK_OK); });
     EXPECT_LT(ms, 500U);
   }
   EXPECT_EQ(tpp_host_udp_wait(nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
@@ -103,16 +113,20 @@ TEST(UdpWait, TheConnHasTheHookAndTheLoopSleepsInsteadOfSpinning) {
   tpp_test::Block m(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
   EXPECT_EQ(tpp_link_conn_wait(&conn, 1), TPP_LINK_E_INVALID_ARGUMENT);
-  ASSERT_EQ(tpp_link_udp_connect(&conn, to.c_str(), nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_udp_connect(&conn, to.c_str(), nullptr, &c, m.data(), m.size()),
+            TPP_LINK_OK);
   ASSERT_NE(conn.hooks, nullptr);
   EXPECT_EQ(conn.hooks->events, nullptr);
   {
-    const std::uint64_t ms = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 100), TPP_LINK_OK); });
+    const std::uint64_t ms = Took([&] {
+      EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 100), TPP_LINK_OK);
+    });
     EXPECT_LT(ms, 1500U);
   }
   int steps = 0;
   const std::uint64_t end = tpp_os_now_ms() + 600;
-  while (tpp_os_now_ms() < end) {  // the application loop: step, then wait until the time step asks for
+  while (tpp_os_now_ms() <
+         end) {  // the application loop: step, then wait until the time step asks for
     std::uint64_t next = 0;
     ASSERT_EQ(tpp_link_conn_step(&conn, tpp_os_now_ms(), &next), TPP_LINK_OK);
     ASSERT_EQ(tpp_link_conn_wait(&conn, next < end ? next : end), TPP_LINK_OK);
@@ -130,10 +144,12 @@ TEST(UdpWait, TheConnWaitEndsEarlyWhenADatagramFromThePeerArrives) {
   c.mtu = 244;
   tpp_test::Block m(tpp_link_conn_memory_size(&c));
   tpp_link_conn conn = {};
-  ASSERT_EQ(tpp_link_udp_connect(&conn, to.c_str(), nullptr, &c, m.data(), m.size()), TPP_LINK_OK);
+  ASSERT_EQ(tpp_link_udp_connect(&conn, to.c_str(), nullptr, &c, m.data(), m.size()),
+            TPP_LINK_OK);
   d.Aim(tpp_host_udp_port(reinterpret_cast<tpp_host_udp*>(conn.slot.bytes)));
   std::thread sender = d.SendLater(80);
-  const std::uint64_t took = Took([&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+  const std::uint64_t took = Took(
+      [&] { EXPECT_EQ(tpp_link_conn_wait(&conn, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
   sender.join();
   EXPECT_GE(took, 60U);
   EXPECT_LT(took, 1500U);
@@ -147,7 +163,8 @@ TEST(UdpWait, ConnectionWaitSleepsToTheTimeAndEndsEarlyWhenADatagramArrives) {
   auto made = udp::Connect(s, to.c_str(), kConfig);
   ASSERT_TRUE(made);
   const Connection c = made.value();
-  std::uint64_t took = Took([&] { EXPECT_EQ(c.wait(tpp_os_now_ms() + 120), Status::Ok); });
+  std::uint64_t took =
+      Took([&] { EXPECT_EQ(c.wait(tpp_os_now_ms() + 120), Status::Ok); });
   EXPECT_GE(took, 110U);
   EXPECT_LT(took, 1500U);
   d.Aim(tpp_host_udp_port(reinterpret_cast<tpp_host_udp*>(s.conn().slot.bytes)));

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/parser.h parser.h: reads a linkvec 1 file (vectors.md section 2) into cases, macros expanded, every error named by file and line. @ingroup link_tests */
+/** @file link/tests/vectors/parser/parser.h parser.h: reads a linkvec 1 file (vectors.md
+ * section 2) into cases, macros expanded, every error named by file and line.
+ * @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_PARSER_H_
 #define TPP_TESTS_VEC_PARSER_H_
 
@@ -25,10 +27,13 @@ struct ParseError {
   }
 };
 
-/** Parses text (the content of the file path) into *out. On the first error returns false and fills *error. */
-bool ParseText(const std::string& text, const std::string& path, File* out, ParseError* error);
+/** Parses text (the content of the file path) into *out. On the first error returns false
+ * and fills *error. */
+bool ParseText(const std::string& text, const std::string& path, File* out,
+               ParseError* error);
 
-/** Reads the file at path and parses it; a file that cannot be read is an error with line 0. */
+/** Reads the file at path and parses it; a file that cannot be read is an error with line
+ * 0. */
 bool ParseFile(const std::string& path, File* out, ParseError* error);
 
 }  // namespace linkvec

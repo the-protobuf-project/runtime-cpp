@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/src/wiring.cpp wiring.cpp: lookup and check of the wiring table. @ingroup fw_parts */
+/** @file firmware/parts/src/wiring.cpp wiring.cpp: lookup and check of the wiring table.
+ * @ingroup fw_parts */
 #include "tpp/firmware/parts/wiring.hpp"
 
 #include <cstring>

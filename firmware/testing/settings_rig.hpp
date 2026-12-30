@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/testing/settings_rig.hpp settings_rig.hpp: a small table of settings over the simulated store, with a claim, for the tests of the settings. @ingroup fw_testing */
+/** @file firmware/testing/settings_rig.hpp settings_rig.hpp: a small table of settings
+ * over the simulated store, with a claim, for the tests of the settings.
+ * @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_SETTINGS_RIG_HPP_
 #define TPP_FIRMWARE_TESTS_SETTINGS_RIG_HPP_
 
@@ -30,11 +32,12 @@ inline constexpr std::int32_t kName = 41;   ///< Up to 8 bytes.
 inline constexpr std::int32_t kKey = 500;   ///< Secret bytes, 4 to 16.
 
 /// The table, as a generator would write it.
-inline constexpr SettingRow kRows[] = {{kLevel, SettingKind::Signed, false, -100, 100, -5},
-                                       {kOn, SettingKind::Flag, false, 0, 1, 1},
-                                       {kLimit, SettingKind::Unsigned, false, 0, 4294967295, 10},
-                                       {kName, SettingKind::Bytes, false, 0, 8, 0},
-                                       {kKey, SettingKind::Bytes, true, 4, 16, 0}};
+inline constexpr SettingRow kRows[] = {
+    {kLevel, SettingKind::Signed, false, -100, 100, -5},
+    {kOn, SettingKind::Flag, false, 0, 1, 1},
+    {kLimit, SettingKind::Unsigned, false, 0, 4294967295, 10},
+    {kName, SettingKind::Bytes, false, 0, 8, 0},
+    {kKey, SettingKind::Bytes, true, 4, 16, 0}};
 
 /// A number of 32 bits.
 inline SettingValue Signed(std::int64_t n) {
@@ -64,14 +67,22 @@ struct Rig {
     sim::reset();
     settings.claim_by(claim);
     EXPECT_EQ(claim.claim(), tpp::fw::ClaimResult::Claimed);
-    settings.on_change(tpp::fw::Hook<std::int32_t>([this](std::int32_t number) { ++changes, last = number; }));
+    settings.on_change(tpp::fw::Hook<std::int32_t>(
+        [this](std::int32_t number) { ++changes, last = number; }));
   }
-  tpp::fw::Store store;                                                                                   ///< The store.
-  tpp::fw::Button button{tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};  ///< The button of the claim.
-  tpp::fw::Claim claim{store, button};                                                                    ///< The claim.
-  Settings settings{store, kRows};                                                                        ///< The settings.
-  int changes = 0;                                                                                        ///< Calls of the hook.
-  std::int32_t last = -1;                                                                                 ///< What it got last.
+  /// The store.
+  tpp::fw::Store store;
+  /// The button of the claim.
+  tpp::fw::Button button{
+      tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};
+  /// The claim.
+  tpp::fw::Claim claim{store, button};
+  /// The settings.
+  Settings settings{store, kRows};
+  /// Calls of the hook.
+  int changes = 0;
+  /// What it got last.
+  std::int32_t last = -1;
 };
 
 }  // namespace settings_test

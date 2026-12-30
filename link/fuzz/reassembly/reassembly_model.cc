@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/reassembly/reassembly_model.cc The model of the reassembly fuzz target (see reassembly_model.h). @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_model.cc The model of the reassembly fuzz target
+ * (see reassembly_model.h). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_model.h"
 
 #include <algorithm>
@@ -20,7 +21,8 @@ bool Has(const std::vector<std::uint32_t>& v, std::uint32_t x) {
   return std::find(v.begin(), v.end(), x) != v.end();
 }
 
-/** The final ACK status of a handler result (section 7.3): OK, BUSY, NO_HANDLER, UNKNOWN_ID, UNSUPPORTED; anything else MALFORMED. */
+/** The final ACK status of a handler result (section 7.3): OK, BUSY, NO_HANDLER,
+ * UNKNOWN_ID, UNSUPPORTED; anything else MALFORMED. */
 unsigned StatusOf(std::int32_t result) {
   switch (result) {
     case 0:
@@ -85,7 +87,9 @@ void Model::Begin(const Context& context) {
 }
 
 /// Checks one delivery against what the peer sent.
-void Model::Delivered(unsigned channel, std::uint32_t id, unsigned ack, const std::uint8_t* payload, std::uint32_t length, std::int32_t result) {
+void Model::Delivered(unsigned channel, std::uint32_t id, unsigned ack,
+                      const std::uint8_t* payload, std::uint32_t length,
+                      std::int32_t result) {
   ++g_total[0];
   Trace(ack != 0 ? "deliver!" : "deliver", payload, length);
   TPP_FUZZ_CHECK(length <= kMaxMessage);  // never more than max_message
@@ -100,11 +104,15 @@ void Model::Delivered(unsigned channel, std::uint32_t id, unsigned ack, const st
   if (!context_.valid) {
     return;
   }
-  TPP_FUZZ_CHECK(channel == context_.channel && ack == context_.ack);  // the message that the packet in hand belongs to
+  TPP_FUZZ_CHECK(channel == context_.channel &&
+                 ack == context_.ack);  // the message that the packet in hand belongs to
   const auto it = sent_.find(Key(channel, ack, context_.seq));
-  TPP_FUZZ_CHECK(it != sent_.end() && Has(it->second.lengths, length) && Has(it->second.ids, id));
-  for (std::uint32_t i = 0; i < length; ++i) {  // the bytes that the fragments carried, in order, every one of them sent
-    TPP_FUZZ_CHECK(it->second.covered.test(i) && payload[i] == Pattern(channel, ack, context_.seq, i));
+  TPP_FUZZ_CHECK(it != sent_.end() && Has(it->second.lengths, length) &&
+                 Has(it->second.ids, id));
+  for (std::uint32_t i = 0; i < length;
+       ++i) {  // the bytes that the fragments carried, in order, every one of them sent
+    TPP_FUZZ_CHECK(it->second.covered.test(i) &&
+                   payload[i] == Pattern(channel, ack, context_.seq, i));
   }
   ++g_total[2];
   if (it->second.continued) {
@@ -114,7 +122,9 @@ void Model::Delivered(unsigned channel, std::uint32_t id, unsigned ack, const st
     return;
   }
   std::uint64_t& at = delivered_at_[channel][context_.seq];
-  TPP_FUZZ_CHECK(at == 0 || consumed_[channel] + 1 - at >= 250);  // the same acknowledged seq twice, with no wrap in between
+  TPP_FUZZ_CHECK(at == 0 ||
+                 consumed_[channel] + 1 - at >=
+                     250);  // the same acknowledged seq twice, with no wrap in between
   at = consumed_[channel] + 1;
 }
 
@@ -125,7 +135,8 @@ void Model::FinalAck(unsigned channel, unsigned seq, unsigned status) {
     ++consumed_[channel];  // a new message was answered; a repeat is the same seq
   }
   last_ack_[channel] = static_cast<int>(seq);
-  if (acked_ > 0 && context_.valid && channel == context_.channel && seq == context_.seq) {
+  if (acked_ > 0 && context_.valid && channel == context_.channel &&
+      seq == context_.seq) {
     ack_seen_ = true;
     TPP_FUZZ_CHECK(status == StatusOf(result_));
   }

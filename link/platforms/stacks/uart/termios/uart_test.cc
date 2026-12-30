@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/uart/termios/uart_test.cc The termios port of the UART port: open, adopt, read, write, wait and close over a pseudo-terminal; wait returns early when bytes arrive and at the time otherwise. @ingroup link_stacks */
+/** @file link/platforms/stacks/uart/termios/uart_test.cc The termios port of the UART
+ * port: open, adopt, read, write, wait and close over a pseudo-terminal; wait returns
+ * early when bytes arrive and at the time otherwise. @ingroup link_stacks */
 #include <fcntl.h>
 #include <unistd.h>
 
@@ -61,10 +63,12 @@ TEST(Termios, BytesGoBothWaysAndNothingIsLengthZero) {
   std::uint32_t len = 9, taken = 0;
   EXPECT_EQ(tpp_uart_read(&l.slave, buf, sizeof buf, &len), TPP_LINK_OK);
   EXPECT_EQ(len, 0U);
-  const std::uint8_t ping[] = {1, 2, 3, 0xFF, 0, 0x0D, 0x0A};  // raw: nothing is translated
+  const std::uint8_t ping[] = {1, 2,    3,   0xFF,
+                               0, 0x0D, 0x0A};  // raw: nothing is translated
   ASSERT_EQ(tpp_uart_write(&l.master, ping, sizeof ping, &taken), TPP_LINK_OK);
   EXPECT_EQ(taken, sizeof ping);
-  EXPECT_EQ(ReadN(l.slave, sizeof ping), std::vector<std::uint8_t>(ping, ping + sizeof ping));
+  EXPECT_EQ(ReadN(l.slave, sizeof ping),
+            std::vector<std::uint8_t>(ping, ping + sizeof ping));
   ASSERT_EQ(tpp_uart_write(&l.slave, ping, 3, &taken), TPP_LINK_OK);
   EXPECT_EQ(ReadN(l.master, 3), std::vector<std::uint8_t>(ping, ping + 3));
 }
@@ -73,7 +77,9 @@ TEST(Termios, AFullLineTakesWhatItCanAndSaysSo) {
   Line l;
   std::vector<std::uint8_t> big(1 << 20, 0x5A);
   std::uint32_t taken = 0;
-  ASSERT_EQ(tpp_uart_write(&l.master, big.data(), static_cast<std::uint32_t>(big.size()), &taken), TPP_LINK_OK);
+  ASSERT_EQ(tpp_uart_write(&l.master, big.data(), static_cast<std::uint32_t>(big.size()),
+                           &taken),
+            TPP_LINK_OK);
   EXPECT_GT(taken, 0U);
   EXPECT_LT(taken, big.size());
 }
@@ -81,11 +87,13 @@ TEST(Termios, AFullLineTakesWhatItCanAndSaysSo) {
 TEST(Termios, WaitReturnsAtTheTimeWhenNothingComesAndAtOnceWhenItHasPassed) {
   Line l;
   const std::uint64_t until = tpp_os_now_ms() + 150;
-  const std::uint64_t took = Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, until), TPP_LINK_OK); });
+  const std::uint64_t took =
+      Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, until), TPP_LINK_OK); });
   EXPECT_GE(tpp_os_now_ms(), until);
   EXPECT_GE(took, 140U);
   EXPECT_LT(took, 1500U);
-  const std::uint64_t passed = Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, 0), TPP_LINK_OK); });
+  const std::uint64_t passed =
+      Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, 0), TPP_LINK_OK); });
   EXPECT_LT(passed, 500U);
 }
 
@@ -97,11 +105,14 @@ TEST(Termios, WaitReturnsEarlyWhenBytesArriveAndAtOnceWhileTheyAreThere) {
     const std::uint8_t b = 7;
     tpp_uart_write(&l.master, &b, 1, &taken);
   });
-  const std::uint64_t took = Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, UINT64_MAX), TPP_LINK_OK); });  // for ever, but not for long
+  const std::uint64_t took = Took([&] {
+    EXPECT_EQ(tpp_uart_wait(&l.slave, UINT64_MAX), TPP_LINK_OK);
+  });  // for ever, but not for long
   writer.join();
   EXPECT_GE(took, 60U);
   EXPECT_LT(took, 1500U);
-  const std::uint64_t there = Took([&] { EXPECT_EQ(tpp_uart_wait(&l.slave, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
+  const std::uint64_t there = Took(
+      [&] { EXPECT_EQ(tpp_uart_wait(&l.slave, tpp_os_now_ms() + 5000), TPP_LINK_OK); });
   EXPECT_LT(there, 500U);  // the byte is still there
   EXPECT_EQ(ReadN(l.slave, 1), std::vector<std::uint8_t>{7});
 }
@@ -152,7 +163,8 @@ TEST(Termios, RefusalsNameTheirCodeAndTheErrnoAndCloseIsHarmless) {
   tpp_uart_close(&u);
   tpp_uart_close(nullptr);
   char tiny[4];
-  EXPECT_EQ(tpp_uart_termios_open_pty(&u, tiny, sizeof tiny), TPP_LINK_E_BUFFER_TOO_SMALL);
+  EXPECT_EQ(tpp_uart_termios_open_pty(&u, tiny, sizeof tiny),
+            TPP_LINK_E_BUFFER_TOO_SMALL);
   EXPECT_EQ(tpp_uart_termios_open_pty(&u, nullptr, 8), TPP_LINK_E_INVALID_ARGUMENT);
 }
 

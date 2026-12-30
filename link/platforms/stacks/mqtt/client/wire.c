@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/stacks/mqtt/client/wire.c The variable byte integer, the framing and the cursor over a packet of the minimal MQTT client (the properties are read in props.c); see packet.h and wire.h. @ingroup link_stacks */
+/** @file link/platforms/stacks/mqtt/client/wire.c The variable byte integer, the framing
+ * and the cursor over a packet of the minimal MQTT client (the properties are read in
+ * props.c); see packet.h and wire.h. @ingroup link_stacks */
 #include <stddef.h>
 
 #include "link/platforms/stacks/mqtt/client/wire.h"

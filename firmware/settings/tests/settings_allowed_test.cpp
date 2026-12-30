@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/tests/settings_allowed_test.cpp settings_allowed_test.cpp: the application's word on a change: a combination that no range can say is refused, in a write, in a reset and in what the store holds. @ingroup fw_settings */
+/** @file firmware/settings/tests/settings_allowed_test.cpp settings_allowed_test.cpp: the
+ * application's word on a change: a combination that no range can say is refused, in a
+ * write, in a reset and in what the store holds. @ingroup fw_settings */
 #include "settings_rig.hpp"
 
 using namespace settings_test;
@@ -36,7 +38,7 @@ TEST(SettingsAllowed, ANoRefusesTheWriteAndNothingIsWritten) {
   Owner o;
   o.join(r.settings);
   ASSERT_TRUE(r.settings.write(kLevel, Signed(9)).ok());  // the limit is 10
-  EXPECT_EQ(o.held, -5);                                  // the old value holds while it is asked
+  EXPECT_EQ(o.held, -5);  // the old value holds while it is asked
   EXPECT_EQ(o.inside, code::kFailedPrecondition);
   const std::uint32_t steps = sim::store_steps();
   const Ending e = r.settings.write(kLevel, Signed(10));
@@ -59,7 +61,8 @@ TEST(SettingsAllowed, IsNotAskedAboutABadAnEqualOrAnotherValueAndCostsNoWrite) {
   const int asked = o.asked;
   EXPECT_EQ(r.settings.write(kLevel, Signed(101)).code, code::kOutOfRange);
   EXPECT_TRUE(r.settings.write(kLevel, Signed(9)).ok());
-  EXPECT_TRUE(r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());  // the library's own
+  EXPECT_TRUE(
+      r.settings.write(kSettingClaimHold, Unsigned(2000)).ok());  // the library's own
   EXPECT_EQ(o.asked, asked);
   for (int i = 0; i < 50; ++i) {
     ASSERT_EQ(r.settings.write(kLevel, Signed(50)).code, code::kFailedPrecondition);
@@ -80,7 +83,8 @@ TEST(SettingsAllowed, AResetIsNotAskedAboutAndAlwaysWorks) {
   EXPECT_EQ(r.settings.number(kLevel), -5);
   EXPECT_EQ(r.settings.number(kSettingClaimHold), 5000);
   EXPECT_FALSE(sim::store_has(tpp::fw::kKeySettings));
-  std::byte newer[8]{std::byte{2}, std::byte{1}, std::byte{0x66}, std::byte{0x77}};  // a record of a later format
+  std::byte newer[8]{std::byte{2}, std::byte{1}, std::byte{0x66},
+                     std::byte{0x77}};  // a record of a later format
   const std::uint32_t crc = tpp::fw::Crc32({newer, 4});
   for (int i = 0; i < 4; ++i) {
     newer[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
@@ -99,7 +103,8 @@ TEST(SettingsAllowed, TwoLinkedSettingsNeedAnOrder) {
   EXPECT_STREQ(r.settings.write(kLevel, Signed(50)).text, "the device refuses it");
   EXPECT_TRUE(r.settings.write(kLimit, Unsigned(60)).ok());
   EXPECT_TRUE(r.settings.write(kLevel, Signed(50)).ok());
-  EXPECT_EQ(r.settings.write(kLimit, Unsigned(20)).code, code::kFailedPrecondition);  // and back: the level first
+  EXPECT_EQ(r.settings.write(kLimit, Unsigned(20)).code,
+            code::kFailedPrecondition);  // and back: the level first
   EXPECT_TRUE(r.settings.write(kLevel, Signed(3)).ok());
   EXPECT_TRUE(r.settings.write(kLimit, Unsigned(20)).ok());
 }
@@ -115,11 +120,13 @@ TEST(SettingsAllowed, ARefusedCombinationInTheStoreGivesAllDefaultsAtTheNextStar
   SettingValue v;
   EXPECT_TRUE(later.read(kLevel, v).ok());
   EXPECT_EQ(v.number, -5);
-  EXPECT_EQ(later.value(kName).size, 0);              // every setting, not only the two
-  EXPECT_EQ(o.asked, 1);                              // once a start
-  EXPECT_EQ(later.failures(), 0u);                    // the store is good
-  ASSERT_TRUE(later.write(kLevel, Signed(-5)).ok());  // the value that holds, but not what the flash has: it is written
-  Settings after(r.store, kRows);                     // without the rule
+  EXPECT_EQ(later.value(kName).size, 0);  // every setting, not only the two
+  EXPECT_EQ(o.asked, 1);                  // once a start
+  EXPECT_EQ(later.failures(), 0u);        // the store is good
+  ASSERT_TRUE(
+      later.write(kLevel, Signed(-5))
+          .ok());  // the value that holds, but not what the flash has: it is written
+  Settings after(r.store, kRows);  // without the rule
   EXPECT_EQ(after.number(kLevel), -5);
   EXPECT_EQ(after.value(kName).size, 0);
 }
@@ -138,7 +145,8 @@ TEST(SettingsAllowed, APowerCutInAnAllowedWriteLeavesAnAllowedCombination) {
     Owner again;
     again.join(later);
     EXPECT_EQ(later.number(kLimit), 60) << cut;
-    EXPECT_TRUE(later.number(kLevel) == 50 || (!whole && later.number(kLevel) == -5)) << cut;
+    EXPECT_TRUE(later.number(kLevel) == 50 || (!whole && later.number(kLevel) == -5))
+        << cut;
     ASSERT_LT(cut, 2000u);
   }
 }

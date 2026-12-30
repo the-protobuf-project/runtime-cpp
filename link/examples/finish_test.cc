@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/examples/finish_test.cc The loop of the thermometer device must not end on the acknowledgement alone. The app calls SetInterval once the session is open, and its acknowledgement of
- * the first reading may reach the device before that call does: a loop that waits for one acknowledged reading then ends with the call unanswered, and the
- * app times out (the flake of thermometer_loop_test: the loop ended with one reading acknowledged and no call served). Here the order is fixed: a wire
- * in memory, the time given by hand, and the app makes its call only when the test says so. @ingroup link_examples */
+/** @file link/examples/finish_test.cc The loop of the thermometer device must not end on
+ * the acknowledgement alone. The app calls SetInterval once the session is open, and its
+ * acknowledgement of the first reading may reach the device before that call does: a loop
+ * that waits for one acknowledged reading then ends with the call unanswered, and the app
+ * times out (the flake of thermometer_loop_test: the loop ended with one reading
+ * acknowledged and no call served). Here the order is fixed: a wire in memory, the time
+ * given by hand, and the app makes its call only when the test says so.
+ * @ingroup link_examples */
 #include <cstdint>
 #include <optional>
 #include <utility>
@@ -17,7 +21,8 @@ namespace {
 using namespace tpp::link;
 using namespace thermometer;
 
-// Both links over one wire. The fixture lives on the heap, so the two storages need no static.
+// Both links over one wire. The fixture lives on the heap, so the two storages need no
+// static.
 class FinishTest : public testing::Test {
  protected:
   // Makes both links and registers the handlers; the app only keeps what it reads.
@@ -40,7 +45,9 @@ class FinishTest : public testing::Test {
 
   // The app asks for an interval of 500 ms; the answer comes in replied_.
   void StartCall() {
-    auto started = app_->call(kSetInterval, Interval{500}, 1000, [this](const Outcome<Interval>& o) { replied_ = o.ok(); }, now_);
+    auto started = app_->call(
+        kSetInterval, Interval{500}, 1000,
+        [this](const Outcome<Interval>& o) { replied_ = o.ok(); }, now_);
     ASSERT_TRUE(started);
     call_ = std::move(started.value());
   }
@@ -55,7 +62,8 @@ class FinishTest : public testing::Test {
   bool replied_ = false;
 };
 
-// The acknowledgement of the reading reaches the device and no call has: the count of readings is reached, the loop must go on until the call is served.
+// The acknowledgement of the reading reaches the device and no call has: the count of
+// readings is reached, the loop must go on until the call is served.
 TEST_F(FinishTest, AcknowledgementFirstIsNotTheEnd) {
   for (int i = 0; i < 100 && device_.value().acknowledged() == 0; ++i) {
     Round();
@@ -63,7 +71,8 @@ TEST_F(FinishTest, AcknowledgementFirstIsNotTheEnd) {
   ASSERT_EQ(device_.value().acknowledged(), 1U);
   ASSERT_EQ(read_, 1U);
   EXPECT_EQ(device_.value().served(), 0U);
-  EXPECT_TRUE(device_.value().Finished(1, 0));   // what the loop waited for before: one reading acknowledged
+  EXPECT_TRUE(device_.value().Finished(
+      1, 0));  // what the loop waited for before: one reading acknowledged
   EXPECT_FALSE(device_.value().Finished(1, 1));  // what it waits for now
   EXPECT_FALSE(device_.value().Finished(0, 1));
   EXPECT_FALSE(device_.value().Finished(0, 0));  // nothing asked for: no end

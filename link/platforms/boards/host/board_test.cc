@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/boards/host/board_test.cc The nonce source of the board "host" (it was tpp_host_nonce): the operating system's generator, never 0, a different value from call to call,
- * no state kept and no descriptor left open. @ingroup link_boards */
+/** @file link/platforms/boards/host/board_test.cc The nonce source of the board "host"
+ * (it was tpp_host_nonce): the operating system's generator, never 0, a different value
+ * from call to call, no state kept and no descriptor left open. @ingroup link_boards */
 #include <fcntl.h>
 
 #include <cstdint>
@@ -13,7 +14,8 @@
 
 namespace {
 
-// How many descriptors this process has open (the first 1024 numbers are enough for a test).
+// How many descriptors this process has open (the first 1024 numbers are enough for a
+// test).
 int OpenCount() {
   int n = 0;
   for (int fd = 0; fd < 1024; ++fd) {
@@ -29,7 +31,9 @@ TEST(BoardNonce, IsNeverZeroAndDiffersFromCallToCall) {
     EXPECT_NE(n, 0U);
     seen.insert(n);
   }
-  EXPECT_GE(seen.size(), 998U);  // a repeat of 32 random bits in 1000 draws is about one in nine thousand
+  EXPECT_GE(
+      seen.size(),
+      998U);  // a repeat of 32 random bits in 1000 draws is about one in nine thousand
 }
 
 TEST(BoardNonce, IgnoresItsUserPointerAndHasTheTypeOfTheConfiguration) {

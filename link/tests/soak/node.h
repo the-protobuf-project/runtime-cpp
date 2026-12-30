@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/soak/node.h One end of the soak: a link with its caller memory, its pump, the spoiled direction it sends into, and the application callbacks that
- * feed the ledger. The pair and the clock belong to the run (sim.h). @ingroup link_tests */
+/** @file link/tests/soak/node.h One end of the soak: a link with its caller memory, its
+ * pump, the spoiled direction it sends into, and the application callbacks that feed the
+ * ledger. The pair and the clock belong to the run (sim.h). @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_NODE_H_
 #define TPP_HOST_SOAK_NODE_H_
 
@@ -29,7 +30,8 @@ struct NodeSetup {
   const Profile* profile = nullptr;
 };
 
-/// A reply that tpp_link_reply refused with WOULD_BLOCK; it is offered again at every step.
+/// A reply that tpp_link_reply refused with WOULD_BLOCK; it is offered again at every
+/// step.
 struct PendingReply {
   /// The call to answer.
   std::uint32_t call_id;
@@ -63,11 +65,14 @@ class Node {
   }
   /// Starts the handshake.
   void Start(std::uint64_t now);
-  /// One step at now: the bad link releases due units, pending replies are offered, the pump moves bytes.
+  /// One step at now: the bad link releases due units, pending replies are offered, the
+  /// pump moves bytes.
   void Step(std::uint64_t now);
-  /// Starts a message of kind on a channel with a payload of len bytes from the ledger's counter; the link's result code.
+  /// Starts a message of kind on a channel with a payload of len bytes from the ledger's
+  /// counter; the link's result code.
   std::int32_t Send(std::uint32_t chan, Kind kind, std::uint32_t len, std::uint64_t now);
-  /// The earliest time something here needs a step (the link's timers, the bad link's stored units), or UINT64_MAX.
+  /// The earliest time something here needs a step (the link's timers, the bad link's
+  /// stored units), or UINT64_MAX.
   std::uint64_t NextDeadline() const;
   /// A number that changes whenever anything moved here (units, callbacks).
   std::uint64_t Activity() const;

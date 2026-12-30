@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/timer_retransmit_test.cc The retransmission of the channel layer (spec.md sections 6.3, 6.4): a progress ACK beyond what was sent or unsolicited, a retransmission from offset 0 when both sides are reliable, a lost final ACK repaired, and the session loss that reports the message in flight. @ingroup link_tests */
+/** @file link/tests/channel/timer_retransmit_test.cc The retransmission of the channel
+ * layer (spec.md sections 6.3, 6.4): a progress ACK beyond what was sent or unsolicited,
+ * a retransmission from offset 0 when both sides are reliable, a lost final ACK repaired,
+ * and the session loss that reports the message in flight. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -27,7 +30,8 @@ TEST(Timer, AProgressAckBeyondWhatWasSentOrTheMessageIsBad) {
   EXPECT_COUNT(r, drop_bad_ack, 2U);
 }
 
-TEST(Timer, AProgressAckIsUnsolicitedWhenBothSidesAreReliableOrWhenTheMessageWasNotFragmented) {
+TEST(Timer,
+     AProgressAckIsUnsolicitedWhenBothSidesAreReliableOrWhenTheMessageWasNotFragmented) {
   TPP_SKIP_WITHOUT_COUNTERS();
   ResetApp();
   Rig r;

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/adapters/nanopb/tests/cpp_test.cc The C++ side of the adapter: CodecFor<Msg> over nanopb, with the messages of adapter_test.proto and of the starter. @ingroup link_nanopb */
+/** @file link/adapters/nanopb/tests/cpp_test.cc The C++ side of the adapter:
+ * CodecFor<Msg> over nanopb, with the messages of adapter_test.proto and of the starter.
+ * @ingroup link_nanopb */
 #include <gtest/gtest.h>
 
 #include <array>
@@ -23,18 +25,26 @@ using Publish = acme_thermo_v1_PublishReadingRequest;
 }  // namespace
 
 TPP_LINK_NANOPB_CODEC_FOR(Sample, tpp_adapter_test_Sample, SAMPLE_MAX_SIZE);
-TPP_LINK_NANOPB_CODEC_FOR(tpp_adapter_test_Nothing, tpp_adapter_test_Nothing, NOTHING_MAX_SIZE);
-TPP_LINK_NANOPB_CODEC_FOR(Replay, acme_thermo_v1_ReplayReadingsRequest, REPLAY_REQUEST_MAX_SIZE);
-TPP_LINK_NANOPB_CODEC_FOR(Publish, acme_thermo_v1_PublishReadingRequest, PUBLISH_MAX_SIZE);
-// A codec with a bound that a message of the proto can exceed, made by hand: Inner is at most 8 bytes, the bound says 3.
-template <> struct tpp::link::CodecFor<Inner> : nb::Codec<Inner, tpp_adapter_test_Inner_fields, 3> {};
+TPP_LINK_NANOPB_CODEC_FOR(tpp_adapter_test_Nothing, tpp_adapter_test_Nothing,
+                          NOTHING_MAX_SIZE);
+TPP_LINK_NANOPB_CODEC_FOR(Replay, acme_thermo_v1_ReplayReadingsRequest,
+                          REPLAY_REQUEST_MAX_SIZE);
+TPP_LINK_NANOPB_CODEC_FOR(Publish, acme_thermo_v1_PublishReadingRequest,
+                          PUBLISH_MAX_SIZE);
+// A codec with a bound that a message of the proto can exceed, made by hand: Inner is at
+// most 8 bytes, the bound says 3.
+template <>
+struct tpp::link::CodecFor<Inner> : nb::Codec<Inner, tpp_adapter_test_Inner_fields, 3> {};
 
 namespace {
 using tpp::link::CodecFor;
 
-static_assert(tpp::link::HasCodec<Sample> && tpp::link::HasCodec<Replay> && tpp::link::HasCodec<Inner>);
-static_assert(CodecFor<Sample>::kMaxSize == SAMPLE_MAX_SIZE && CodecFor<tpp_adapter_test_Nothing>::kMaxSize == 0);
-static_assert(nb::Codec<Sample, tpp_adapter_test_Sample_fields>::kMaxSize == nb::kUnbounded);
+static_assert(tpp::link::HasCodec<Sample> && tpp::link::HasCodec<Replay> &&
+              tpp::link::HasCodec<Inner>);
+static_assert(CodecFor<Sample>::kMaxSize == SAMPLE_MAX_SIZE &&
+              CodecFor<tpp_adapter_test_Nothing>::kMaxSize == 0);
+static_assert(nb::Codec<Sample, tpp_adapter_test_Sample_fields>::kMaxSize ==
+              nb::kUnbounded);
 
 // The Sample of tests/vector.txtpb.
 Sample vector_sample() {
@@ -84,7 +94,8 @@ TEST(NanopbCodec, RoundTripEqualsNanopbAloneAndProtoc) {
   std::array<std::byte, SAMPLE_MAX_SIZE> out{}, alone{};
   const auto n = CodecFor<Sample>::encode(m, out);
   ASSERT_TRUE(n.ok());
-  pb_ostream_t os = pb_ostream_from_buffer(reinterpret_cast<pb_byte_t*>(alone.data()), alone.size());
+  pb_ostream_t os =
+      pb_ostream_from_buffer(reinterpret_cast<pb_byte_t*>(alone.data()), alone.size());
   ASSERT_TRUE(pb_encode(&os, tpp_adapter_test_Sample_fields, &m));
   ASSERT_EQ(os.bytes_written, n.value());
   EXPECT_EQ(hex({out.data(), n.value()}), hex({alone.data(), n.value()}));
@@ -104,8 +115,10 @@ TEST(NanopbCodec, BufferOneByteShortIsBufferTooSmall) {
   const auto n = CodecFor<Sample>::encode(m, out);
   ASSERT_TRUE(n.ok());
   EXPECT_TRUE(CodecFor<Sample>::encode(m, std::span{out}.first(n.value())).ok());
-  EXPECT_EQ(CodecFor<Sample>::encode(m, std::span{out}.first(n.value() - 1)).status(), Status::BufferTooSmall);
-  EXPECT_EQ(CodecFor<Sample>::encode(m, std::span<std::byte>{}).status(), Status::BufferTooSmall);
+  EXPECT_EQ(CodecFor<Sample>::encode(m, std::span{out}.first(n.value() - 1)).status(),
+            Status::BufferTooSmall);
+  EXPECT_EQ(CodecFor<Sample>::encode(m, std::span<std::byte>{}).status(),
+            Status::BufferTooSmall);
 }
 
 TEST(NanopbCodec, EncodeStopsAtTheBound) {
@@ -146,9 +159,11 @@ TEST(NanopbCodec, BadBytesAreInvalidArgument) {
       "\x0a\x00"sv,                                          // the wrong wire type
   };
   for (const auto s : bad) {
-    EXPECT_EQ(CodecFor<Sample>::decode(bytes(s)).status(), Status::InvalidArgument) << hex(bytes(s));
+    EXPECT_EQ(CodecFor<Sample>::decode(bytes(s)).status(), Status::InvalidArgument)
+        << hex(bytes(s));
   }
-  const auto good = CodecFor<Sample>::decode(bytes("\x78\x05\x08\x07"sv));  // an unknown field is skipped
+  const auto good = CodecFor<Sample>::decode(
+      bytes("\x78\x05\x08\x07"sv));  // an unknown field is skipped
   ASSERT_TRUE(good.ok());
   EXPECT_EQ(good.value().id, 7u);
   EXPECT_TRUE(CodecFor<Sample>::decode({}).ok());

@@ -27,8 +27,10 @@ fi
 check() {
   awk '
     function push(kind) { sp++; kinds[sp] = kind }
-    BEGIN { sp = 1; kinds[1] = "decl"; doc = 0; start = 1; incom = 0; guard = ""; gl = -9 }
+    BEGIN { sp = 1; kinds[1] = "decl"; doc = 0; start = 1; incom = 0; guard = ""; gl = -9; cont = 0 }
     {
+      wascont = cont; cont = ($0 ~ /\\[ \t]*$/)
+      if (wascont) next  # the body of a #define that goes on over several lines
       line = $0; sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line)
       if (incom) { if (line ~ /\*\//) incom = 0; next }
       if (line == "") next

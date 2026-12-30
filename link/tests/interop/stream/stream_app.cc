@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/stream/stream_app.cc The application of the streaming run; see stream_app.h and docs/interop.md section 8.5. @ingroup link_tests */
+/** @file link/tests/interop/stream/stream_app.cc The application of the streaming run;
+ * see stream_app.h and docs/interop.md section 8.5. @ingroup link_tests */
 #include "link/tests/interop/stream/stream_app.h"
 
 #include "link/tests/interop/stream/stream_app_util.h"
 #include "link/tests/interop/stream/stream_items.h"
 
 namespace tpp_interop {
-using namespace stream_app;  // NOLINT(google-build-using-namespace): the shared constants of the run
+using namespace stream_app;  // NOLINT(google-build-using-namespace): the shared constants
+                             // of the run
 
 /// Keeps what, with the time, as the failure of the run when nothing failed before.
 void StreamApp::Fail(const std::string& what) {
@@ -16,11 +18,14 @@ void StreamApp::Fail(const std::string& what) {
   }
 }
 
-/// Starts a round: one new call of each of the three shapes, its item count around the mean, the caller side changing each round.
+/// Starts a round: one new call of each of the three shapes, its item count around the
+/// mean, the caller side changing each round.
 void StreamApp::NextRound() {
   for (std::uint32_t k = 0; k < 3; ++k) {
     Call c;
-    c.serial = ++serial_, c.shape = k, c.n = mean_ * 7U / 10U + (round_ * 211U + k * 97U) % (mean_ * 6U / 10U + 1U), c.caller = static_cast<int>(round_ & 1U);
+    c.serial = ++serial_, c.shape = k,
+    c.n = mean_ * 7U / 10U + (round_ * 211U + k * 97U) % (mean_ * 6U / 10U + 1U),
+    c.caller = static_cast<int>(round_ & 1U);
     calls_.push_back(c);
     cur_[k] = &calls_.back();
   }
@@ -43,8 +48,11 @@ StreamApp::Call* StreamApp::Served(int side, std::uint32_t id) {
   return it == served_[side].end() ? nullptr : it->second;
 }
 
-/// Sends command name with the time and rest to side. @param gone set when the link answers NOT_FOUND (the call is gone) @return true when the link took it; would-block and not-open are quiet, other refusals fail the run
-bool StreamApp::Send(int side, const std::string& name, const std::string& rest, bool* gone) {
+/// Sends command name with the time and rest to side. @param gone set when the link
+/// answers NOT_FOUND (the call is gone) @return true when the link took it; would-block
+/// and not-open are quiet, other refusals fail the run
+bool StreamApp::Send(int side, const std::string& name, const std::string& rest,
+                     bool* gone) {
   Reply r;
   if (!w_->Do(side, name + " " + std::to_string(w_->now()) + " " + rest, &r)) {
     return false;  // the world records the dead peer
@@ -78,13 +86,16 @@ void StreamApp::OnEvent(const Seen& e) {
   }
 }
 
-/// Sends what call c can send now: its request items and their end, its reply items and its reply. @return how many commands the link took
+/// Sends what call c can send now: its request items and their end, its reply items and
+/// its reply. @return how many commands the link took
 std::uint32_t StreamApp::Drive(Call* c) {
   std::uint32_t n = 0;
   const std::string tag = std::to_string(c->serial);
   const int callee = 1 - c->caller;
   if (c->shape != 1U && !c->gone_caller) {
-    while (c->sent < c->n && Send(c->caller, "item", tag + " " + ItemText(c->serial, c->sent + 1U), &c->gone_caller)) {
+    while (c->sent < c->n &&
+           Send(c->caller, "item", tag + " " + ItemText(c->serial, c->sent + 1U),
+                &c->gone_caller)) {
       ++c->sent, ++n;
     }
     if (c->sent == c->n && !c->ended && Send(c->caller, "end", tag, &c->gone_caller)) {
@@ -95,18 +106,28 @@ std::uint32_t StreamApp::Drive(Call* c) {
     return n;
   }
   const std::string id = std::to_string(c->call_id);
-  const std::uint32_t due = c->shape == 1U ? c->n : c->got;  // count: all its items; both: the echo of each item that arrived
-  while (c->shape != 0U && c->rsent < due && Send(callee, "ritem", id + " " + ItemText(c->serial, c->rsent + 1U), &c->gone_callee)) {
+  const std::uint32_t due =
+      c->shape == 1U
+          ? c->n
+          : c->got;  // count: all its items; both: the echo of each item that arrived
+  while (c->shape != 0U && c->rsent < due &&
+         Send(callee, "ritem", id + " " + ItemText(c->serial, c->rsent + 1U),
+              &c->gone_callee)) {
     ++c->rsent, ++n;
   }
-  const bool finished = c->shape == 0U ? c->req_end : (c->shape == 1U || c->req_end) && c->rsent == c->n;
-  if (finished && !c->gone_callee && Send(callee, "reply", id + " 0 " + (c->shape == 0U ? ItemText(c->serial, c->got) : "-"), &c->gone_callee)) {
+  const bool finished =
+      c->shape == 0U ? c->req_end : (c->shape == 1U || c->req_end) && c->rsent == c->n;
+  if (finished && !c->gone_callee &&
+      Send(callee, "reply",
+           id + " 0 " + (c->shape == 0U ? ItemText(c->serial, c->got) : "-"),
+           &c->gone_callee)) {
     c->replied = true, ++n;
   }
   return n;
 }
 
-/// Starts the calls of the round when both sessions are open and drives the others. @return how many commands the link took
+/// Starts the calls of the round when both sessions are open and drives the others.
+/// @return how many commands the link took
 std::uint32_t StreamApp::Offer() {
   std::uint32_t n = 0;
   for (Call* c : cur_) {
@@ -119,8 +140,10 @@ std::uint32_t StreamApp::Offer() {
       }
       const std::string request = c->shape == 1U ? ItemText(c->serial, c->n) : "-";
       if (!Send(c->caller, "call",
-                std::to_string(1U + c->shape) + " " + std::to_string(kFirstId + c->shape) + " " + std::to_string(kDeadlineMs) + " " +
-                    std::to_string(c->serial) + " " + request,
+                std::to_string(1U + c->shape) + " " +
+                    std::to_string(kFirstId + c->shape) + " " +
+                    std::to_string(kDeadlineMs) + " " + std::to_string(c->serial) + " " +
+                    request,
                 nullptr)) {
         continue;
       }
@@ -129,7 +152,8 @@ std::uint32_t StreamApp::Offer() {
     } else {
       n += Drive(c);
       if (w_->now() > c->start + kDeadlineMs + kStuckMarginMs) {
-        Fail("call " + std::to_string(c->serial) + " is stuck: no result after its deadline");
+        Fail("call " + std::to_string(c->serial) +
+             " is stuck: no result after its deadline");
       }
     }
   }

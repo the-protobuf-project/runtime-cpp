@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/sim/sim_run.c
- * The time of the simulated CAN bus: the error states of a node (bus-off, stopped, error-passive), arbitration, the ACK slot and delivery with the faults a test asks for.
+ * The time of the simulated CAN bus: the error states of a node (bus-off, stopped,
+ * error-passive), arbitration, the ACK slot and delivery with the faults a test asks for.
  * sim.c holds the nodes and their queues of events. See sim.h.
  * @ingroup link_stacks */
 #include <string.h>
@@ -10,7 +11,8 @@
 
 #define BIG UINT64_MAX  ///< no time, no key: larger than any
 
-/** Sets the error state of node n and queues a STATE event for it. @param n the node @param state its new TPP_CAN_* state */
+/** Sets the error state of node n and queues a STATE event for it. @param n the node
+ * @param state its new TPP_CAN_* state */
 static void state_event(tpp_can_sim_node *n, uint8_t state) {
     tpp_can_event e;
     memset(&e, 0, sizeof e);
@@ -20,7 +22,8 @@ static void state_event(tpp_can_sim_node *n, uint8_t state) {
     tpp_can_sim_push(n, &e);
 }
 
-void tpp_can_sim_bus_off(tpp_can_sim *bus, uint32_t node, uint32_t auto_recover, uint32_t recover_ms) {
+void tpp_can_sim_bus_off(tpp_can_sim *bus, uint32_t node, uint32_t auto_recover,
+                         uint32_t recover_ms) {
     tpp_can_sim_node *n = &bus->node[node];
     tpp_can_sim_flush(n);
     n->tec = 256;
@@ -38,12 +41,15 @@ void tpp_can_sim_stop(tpp_can_sim *bus, uint32_t node, int stopped) {
     state_event(n, stopped ? TPP_CAN_STOPPED : TPP_CAN_ERROR_ACTIVE);
 }
 
-/** True when node n is on the bus and may send: attached, and error-active or error-passive. @param n the node @return non-zero when it takes part */
+/** True when node n is on the bus and may send: attached, and error-active or
+ * error-passive. @param n the node @return non-zero when it takes part */
 static int takes_part(const tpp_can_sim_node *n) {
-    return n->attached && (n->state == TPP_CAN_ERROR_ACTIVE || n->state == TPP_CAN_ERROR_PASSIVE);
+    return n->attached &&
+           (n->state == TPP_CAN_ERROR_ACTIVE || n->state == TPP_CAN_ERROR_PASSIVE);
 }
 
-/** The arbitration key: the 11 bits of the base identifier, then the format (an 11-bit identifier wins), then the rest of the identifier. @param f the frame
+/** The arbitration key: the 11 bits of the base identifier, then the format (an 11-bit
+ * identifier wins), then the rest of the identifier. @param f the frame
  * @return its key: the lower wins */
 static uint64_t key_of(const tpp_can_frame *f) {
     const uint64_t ext = (f->flags & TPP_CAN_F_EXT) != 0u;
@@ -51,12 +57,14 @@ static uint64_t key_of(const tpp_can_frame *f) {
     return (base << 33) | (ext << 32) | f->id;
 }
 
-/** The bits of a frame on the bus, roughly: 50 (70 for CAN FD) of overhead and 8 for each data byte. @param f the frame @return its bits */
+/** The bits of a frame on the bus, roughly: 50 (70 for CAN FD) of overhead and 8 for each
+ * data byte. @param f the frame @return its bits */
 static uint32_t frame_bits(const tpp_can_frame *f) {
     return ((f->flags & TPP_CAN_F_FD) != 0u ? 70u : 50u) + 8u * f->len;
 }
 
-/** The next number of the bus's xorshift generator, for the faults a test asks for. @param bus the bus, whose generator moves on @return the number */
+/** The next number of the bus's xorshift generator, for the faults a test asks for.
+ * @param bus the bus, whose generator moves on @return the number */
 static uint64_t next_random(tpp_can_sim *bus) {
     bus->rng ^= bus->rng << 13;
     bus->rng ^= bus->rng >> 7;
@@ -64,11 +72,13 @@ static uint64_t next_random(tpp_can_sim *bus) {
     return bus->rng;
 }
 
-/** Delivers the frame of node s to every other node that takes part, with the faults of the sender. @param bus the bus @param s the number of the sender
+/** Delivers the frame of node s to every other node that takes part, with the faults of
+ * the sender. @param bus the bus @param s the number of the sender
  * @param f the frame (a copy, which a corruption changes) */
 static void deliver(tpp_can_sim *bus, uint32_t s, tpp_can_frame f) {
     tpp_can_sim_node *tx = &bus->node[s];
-    int lost = tx->drop != 0u || (bus->loss_permille != 0u && next_random(bus) % 1000u < bus->loss_permille);
+    int lost = tx->drop != 0u || (bus->loss_permille != 0u &&
+                                  next_random(bus) % 1000u < bus->loss_permille);
     if (tx->drop != 0u) {
         tx->drop--;
     }
@@ -90,7 +100,8 @@ static void deliver(tpp_can_sim *bus, uint32_t s, tpp_can_frame f) {
     }
 }
 
-/** Carries the frame at the head of node s: with an ACK it is sent and delivered; with none the node counts an error and keeps the frame. @param bus the bus
+/** Carries the frame at the head of node s: with an ACK it is sent and delivered; with
+ * none the node counts an error and keeps the frame. @param bus the bus
  * @param s the number of the sender */
 static void carry(tpp_can_sim *bus, uint32_t s) {
     tpp_can_sim_node *tx = &bus->node[s];
@@ -140,7 +151,8 @@ void tpp_can_sim_run(tpp_can_sim *bus, uint64_t now_ms) {
         uint64_t best_key = BIG, first = BIG;
         for (uint32_t j = 0; j < TPP_CAN_SIM_NODES; j++) {
             tpp_can_sim_node *n = &bus->node[j];
-            if (n->state == TPP_CAN_BUS_OFF && n->auto_recover && n->recover_at_us != 0u && n->recover_at_us <= bus->bus_us) {
+            if (n->state == TPP_CAN_BUS_OFF && n->auto_recover &&
+                n->recover_at_us != 0u && n->recover_at_us <= bus->bus_us) {
                 n->tec = 0;
                 n->recover_at_us = 0;
                 state_event(n, TPP_CAN_ERROR_ACTIVE);

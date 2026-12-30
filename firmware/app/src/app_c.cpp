@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/app/src/app_c.cpp app_c.cpp: tpp/firmware/app/app.h over the C++ library. Each function checks its pointers and calls the library; no behaviour is added here. @ingroup fw_app */
+/** @file firmware/app/src/app_c.cpp app_c.cpp: tpp/firmware/app/app.h over the C++
+ * library. Each function checks its pointers and calls the library; no behaviour is added
+ * here. @ingroup fw_app */
 #include "tpp/firmware/app/app_c.hpp"
 
 /// The functions of one kind of LED, called with the part.
@@ -14,7 +16,8 @@ struct tpp_fw_led_ops {
 namespace tpp::fw {
 namespace {
 
-/// Shows a colour on an addressable LED. @param led the LED @param colour the colour @return what RgbLed::show gives
+/// Shows a colour on an addressable LED. @param led the LED @param colour the colour
+/// @return what RgbLed::show gives
 int32_t Show(RgbLed& led, Colour colour) {
   return led.show(colour);
 }
@@ -29,7 +32,9 @@ constexpr tpp_fw_led_ops kLedOps{
     [](void* part, bool on) -> int32_t { return static_cast<L*>(part)->set(on); },
     [](const void* part) { return static_cast<const L*>(part)->is_on(); },
     [](const void* part) -> int32_t { return static_cast<const L*>(part)->status(); },
-    [](void* part, Colour colour) -> int32_t { return Show(*static_cast<L*>(part), colour); },
+    [](void* part, Colour colour) -> int32_t {
+      return Show(*static_cast<L*>(part), colour);
+    },
 };
 
 /// The runner behind a C handle. @param r the handle @return the runner
@@ -41,12 +46,14 @@ const Runner* Of(const tpp_fw_runner* r) {
   return reinterpret_cast<const Runner*>(r);
 }
 
-/// True when the handle was filled. @param led the handle @return true when it has its functions and its part
+/// True when the handle was filled. @param led the handle @return true when it has its
+/// functions and its part
 bool Good(const tpp_fw_led* led) {
   return led != nullptr && led->ops != nullptr && led->part != nullptr;
 }
 
-/// Gives the id of a new alarm to the caller, or the code of why there is none. @param made the alarm, or why there is none @param id receives the id; may be null
+/// Gives the id of a new alarm to the caller, or the code of why there is none.
+/// @param made the alarm, or why there is none @param id receives the id; may be null
 /// @return 0, or the code of the error
 int32_t Give(const link::Result<AlarmId>& made, uint32_t* id) {
   if (made.ok() && id != nullptr) {
@@ -55,9 +62,12 @@ int32_t Give(const link::Result<AlarmId>& made, uint32_t* id) {
   return made.status().value();
 }
 
-static_assert(TPP_FW_LIFE_BOOT == static_cast<int>(Life::Boot) && TPP_FW_LIFE_CHECK == static_cast<int>(Life::Check) &&
-                  TPP_FW_LIFE_LINK_WAIT == static_cast<int>(Life::LinkWait) && TPP_FW_LIFE_RUNNING == static_cast<int>(Life::Running) &&
-                  TPP_FW_LIFE_LINK_LOST == static_cast<int>(Life::LinkLost) && TPP_FW_LIFE_SAFE == static_cast<int>(Life::Safe),
+static_assert(TPP_FW_LIFE_BOOT == static_cast<int>(Life::Boot) &&
+                  TPP_FW_LIFE_CHECK == static_cast<int>(Life::Check) &&
+                  TPP_FW_LIFE_LINK_WAIT == static_cast<int>(Life::LinkWait) &&
+                  TPP_FW_LIFE_RUNNING == static_cast<int>(Life::Running) &&
+                  TPP_FW_LIFE_LINK_LOST == static_cast<int>(Life::LinkLost) &&
+                  TPP_FW_LIFE_SAFE == static_cast<int>(Life::Safe),
               "the C life states are the C++ ones");
 
 }  // namespace
@@ -73,7 +83,8 @@ tpp_fw_runner* CHandle(Runner& runner) {
 }
 
 link::Rpc RpcOf(std::int32_t result) {
-  return result >= 0 && result <= 16 ? static_cast<link::Rpc>(result) : link::Rpc::Internal;
+  return result >= 0 && result <= 16 ? static_cast<link::Rpc>(result)
+                                     : link::Rpc::Internal;
 }
 
 }  // namespace tpp::fw
@@ -84,7 +95,8 @@ int32_t tpp_fw_led_set(const tpp_fw_led* led, bool on) {
   return tpp::fw::Good(led) ? led->ops->set(led->part, on) : TPP_LINK_E_INVALID_ARGUMENT;
 }
 int32_t tpp_fw_led_show(const tpp_fw_led* led, uint8_t red, uint8_t green, uint8_t blue) {
-  return tpp::fw::Good(led) ? led->ops->show(led->part, {red, green, blue}) : TPP_LINK_E_INVALID_ARGUMENT;
+  return tpp::fw::Good(led) ? led->ops->show(led->part, {red, green, blue})
+                            : TPP_LINK_E_INVALID_ARGUMENT;
 }
 
 bool tpp_fw_led_is_on(const tpp_fw_led* led) {
@@ -98,21 +110,26 @@ uint64_t tpp_fw_runner_now(const tpp_fw_runner* runner) {
   return runner != nullptr ? Of(runner)->now() : 0;
 }
 tpp_fw_life tpp_fw_runner_life(const tpp_fw_runner* runner) {
-  return runner != nullptr ? static_cast<tpp_fw_life>(Of(runner)->life()) : TPP_FW_LIFE_BOOT;
+  return runner != nullptr ? static_cast<tpp_fw_life>(Of(runner)->life())
+                           : TPP_FW_LIFE_BOOT;
 }
 
-int32_t tpp_fw_runner_once(tpp_fw_runner* runner, uint64_t when_ms, tpp_fw_alarm_fn fn, void* user, uint32_t* id) {
+int32_t tpp_fw_runner_once(tpp_fw_runner* runner, uint64_t when_ms, tpp_fw_alarm_fn fn,
+                           void* user, uint32_t* id) {
   if (runner == nullptr || fn == nullptr) {
     return TPP_LINK_E_INVALID_ARGUMENT;
   }
-  return tpp::fw::Give(Of(runner)->once(when_ms, [fn, user](std::uint64_t now) { fn(user, now); }), id);
+  return tpp::fw::Give(
+      Of(runner)->once(when_ms, [fn, user](std::uint64_t now) { fn(user, now); }), id);
 }
 
-int32_t tpp_fw_runner_every(tpp_fw_runner* runner, uint64_t period_ms, tpp_fw_alarm_fn fn, void* user, uint32_t* id) {
+int32_t tpp_fw_runner_every(tpp_fw_runner* runner, uint64_t period_ms, tpp_fw_alarm_fn fn,
+                            void* user, uint32_t* id) {
   if (runner == nullptr || fn == nullptr) {
     return TPP_LINK_E_INVALID_ARGUMENT;
   }
-  return tpp::fw::Give(Of(runner)->every(period_ms, [fn, user](std::uint64_t now) { fn(user, now); }), id);
+  return tpp::fw::Give(
+      Of(runner)->every(period_ms, [fn, user](std::uint64_t now) { fn(user, now); }), id);
 }
 
 int32_t tpp_fw_runner_cancel(tpp_fw_runner* runner, uint32_t id) {
@@ -125,7 +142,8 @@ int32_t tpp_fw_runner_on_record(tpp_fw_runner* runner, tpp_fw_record_fn fn, void
   }
   tpp::fw::Hook<const tpp::fw::Record&> hook;
   if (fn != nullptr) {
-    hook = tpp::fw::Hook<const tpp::fw::Record&>([fn, user](const tpp::fw::Record& r) { fn(user, r.what, r.value); });
+    hook = tpp::fw::Hook<const tpp::fw::Record&>(
+        [fn, user](const tpp::fw::Record& r) { fn(user, r.what, r.value); });
   }
   Of(runner)->on_record(hook);
   return TPP_LINK_OK;
@@ -138,7 +156,8 @@ int32_t tpp_fw_runner_post(tpp_fw_runner* runner, uint32_t what, uint32_t value)
   return Of(runner)->post({what, value}).value();
 }
 
-int32_t tpp_fw_runner_post_from_isr(tpp_fw_runner* runner, uint32_t what, uint32_t value) {
+int32_t tpp_fw_runner_post_from_isr(tpp_fw_runner* runner, uint32_t what,
+                                    uint32_t value) {
   if (runner == nullptr || (what & tpp::fw::kLibraryRecord) != 0) {
     return TPP_LINK_E_INVALID_ARGUMENT;
   }
@@ -152,5 +171,6 @@ void tpp_fw_runner_feed(tpp_fw_runner* runner) {
 }
 
 int32_t tpp_fw_runner_restart(tpp_fw_runner* runner) {
-  return runner != nullptr ? Of(runner)->restart(tpp_os_now_ms()).value() : TPP_LINK_E_INVALID_ARGUMENT;
+  return runner != nullptr ? Of(runner)->restart(tpp_os_now_ms()).value()
+                           : TPP_LINK_E_INVALID_ARGUMENT;
 }

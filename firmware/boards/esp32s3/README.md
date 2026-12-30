@@ -16,7 +16,7 @@
 | `tpp_firmware/Kconfig` | One option, `TPP_FW_RETAINED_BYTES` (64 to 512, 512 by default): the size of the retained block. |
 | `pins.yaml` | The pin table of the board (`safety-and-faults.md` part 9): which GPIO exist, which a wiring may use, which are refused and why, the reset pulls, ADC, PWM and wake. |
 
-The hw implementation is in `../../hw/esp-idf/` (no file over 200 lines): `pins.c`, `watch.c`, `chip.c`, `watchdog.c`, `retained.c`, `rgb.c`, `analog.c`, `pwm.c`, `store.c`, `internal.h` and `pwm_math.h`.
+The hw implementation is in `../../hw/esp-idf/` (no file over 250 lines): `pins.c`, `watch.c`, `chip.c`, `watchdog.c`, `retained.c`, `rgb.c`, `analog.c`, `pwm.c`, `store.c`, `internal.h` and `pwm_math.h`.
 
 ## Use it in a project
 

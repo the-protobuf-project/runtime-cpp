@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/refused_bus_test.cc A write that the port refuses, on the simulated bus (spec.md 4.8, "A frame that the port refuses"): a transmit queue that stays full ends the transfer by N_As, one that is full for a
- * while is no failure, and a port that lacks FD under an FD link ends it at once. @ingroup link_can */
+/** @file link/drivers/can/tests/refused_bus_test.cc A write that the port refuses, on the
+ * simulated bus (spec.md 4.8, "A frame that the port refuses"): a transmit queue that
+ * stays full ends the transfer by N_As, one that is full for a while is no failure, and a
+ * port that lacks FD under an FD link ends it at once. @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/can_rawbus.hpp"
@@ -11,7 +13,8 @@ namespace {
 using can_test::Raw;
 using can_test::RawBus;
 
-/// Fills the transmit queue of the port of a with frames of another identifier: a node alone gets no ACK, so they never leave.
+/// Fills the transmit queue of the port of a with frames of another identifier: a node
+/// alone gets no ACK, so they never leave.
 void FillQueue(Raw* a) {
   tpp_can_frame f = {};
   f.id = 0x7FF;
@@ -19,7 +22,8 @@ void FillQueue(Raw* a) {
   for (std::uint32_t i = 0; i < TPP_CAN_SIM_TXQ; i++) {
     ASSERT_EQ(tpp_can_write(&a->port, &f, 1000 + i), 0);
   }
-  ASSERT_EQ(tpp_can_write(&a->port, &f, 2000), TPP_LINK_E_WOULD_BLOCK) << "the queue is full";
+  ASSERT_EQ(tpp_can_write(&a->port, &f, 2000), TPP_LINK_E_WOULD_BLOCK)
+      << "the queue is full";
 }
 
 /// A unit of n bytes of a known pattern.
@@ -48,8 +52,9 @@ TEST(CanRefusedBus, QueueThatStaysFullEndsByNAs) {
   EXPECT_TRUE(a.Idle());
 }
 
-// The room of the queue is taken for a while (20 ms): the writes are refused and offered again; when a second node joins, the frames of the queue leave, the engine's frame goes after
-// them and the unit crosses; no counter moves.
+// The room of the queue is taken for a while (20 ms): the writes are refused and offered
+// again; when a second node joins, the frames of the queue leave, the engine's frame goes
+// after them and the unit crosses; no counter moves.
 TEST(CanRefusedBus, QueueFullForAWhileIsNotAFailure) {
   RawBus rig;
   Raw a(0x100, 0x101), b(0x101, 0x100);
@@ -69,7 +74,9 @@ TEST(CanRefusedBus, QueueFullForAWhileIsNotAFailure) {
   EXPECT_EQ(b.ctr().n_cr + b.ctr().n_ar + b.ctr().bad_frame, 0u);
 }
 
-// A port that lacks a format after the start (a classic controller under an FD link) refuses with UNSUPPORTED: the transfer ends at once, CAN_N_AS counts it, nothing is on the bus.
+// A port that lacks a format after the start (a classic controller under an FD link)
+// refuses with UNSUPPORTED: the transfer ends at once, CAN_N_AS counts it, nothing is on
+// the bus.
 TEST(CanRefusedBus, UnsupportedFormatEndsAtOnce) {
   RawBus rig;
   Raw a(0x100, 0x101, TPP_CAN_F_FD), b(0x101, 0x100, TPP_CAN_F_FD);

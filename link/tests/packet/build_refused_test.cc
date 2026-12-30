@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/packet/build_refused_test.cc The builders refuse what has no wire form: the fields of DATA, of the message headers and of ACK, and bad arguments. @ingroup link_tests */
+/** @file link/tests/packet/build_refused_test.cc The builders refuse what has no wire
+ * form: the fields of DATA, of the message headers and of ACK, and bad arguments.
+ * @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -10,8 +12,8 @@ namespace {
 
 using namespace tpp_test;
 
-// Builds with every cap from 0 to size + 2: short ones return BUFFER_TOO_SMALL with the full size in *len, and none writes
-// outside its buffer.
+// Builds with every cap from 0 to size + 2: short ones return BUFFER_TOO_SMALL with the
+// full size in *len, and none writes outside its buffer.
 template <typename Fn> void EveryCap(const Bytes& want, Fn build) {
   for (std::size_t cap = 0; cap <= want.size() + 2; ++cap) {
     Guarded g(cap);
@@ -78,18 +80,24 @@ TEST(Build, DataFieldsWithNoWireFormAreRefused) {
 
 TEST(Build, MessageHeadersWithNoWireFormAreRefused) {
   const Bytes payload = Hex("AA");
-  const tpp_link_msg_head bad[] = {Head(TPP_LINK_KIND_PUBLISH, 0, 0, 0, 0),       Head(TPP_LINK_KIND_PUBLISH, 16384, 0, 0, 0),
-                                   Head(TPP_LINK_KIND_REQUEST, 1, 0, 5, 0),       Head(TPP_LINK_KIND_REQUEST, 1, 1, 0, 0),
-                                   Head(TPP_LINK_KIND_REQUEST, 1, 1, 2097152, 0), Head(TPP_LINK_KIND_REQUEST, 0, 1, 5, 0),
-                                   Head(TPP_LINK_KIND_REPLY, 0, 0, 0, 0),         Head(TPP_LINK_KIND_CANCEL, 0, 0, 0, 0)};
+  const tpp_link_msg_head bad[] = {Head(TPP_LINK_KIND_PUBLISH, 0, 0, 0, 0),
+                                   Head(TPP_LINK_KIND_PUBLISH, 16384, 0, 0, 0),
+                                   Head(TPP_LINK_KIND_REQUEST, 1, 0, 5, 0),
+                                   Head(TPP_LINK_KIND_REQUEST, 1, 1, 0, 0),
+                                   Head(TPP_LINK_KIND_REQUEST, 1, 1, 2097152, 0),
+                                   Head(TPP_LINK_KIND_REQUEST, 0, 1, 5, 0),
+                                   Head(TPP_LINK_KIND_REPLY, 0, 0, 0, 0),
+                                   Head(TPP_LINK_KIND_CANCEL, 0, 0, 0, 0)};
   for (const tpp_link_msg_head& h : bad) {
     std::int32_t rc = 0;
-    EXPECT_TRUE(BuildData(Data(TPP_LINK_PF_ACKREQ, 1, h.kind, 0, payload), &h, &rc).empty());
+    EXPECT_TRUE(
+        BuildData(Data(TPP_LINK_PF_ACKREQ, 1, h.kind, 0, payload), &h, &rc).empty());
     EXPECT_EQ(rc, TPP_LINK_E_INVALID_ARGUMENT);
   }
   const tpp_link_msg_head last = Head(TPP_LINK_KIND_REQUEST, 16383, 65535, 2097151, 0);
   std::int32_t rc = 0;
-  EXPECT_EQ(BuildData(Data(TPP_LINK_PF_ACKREQ, 1, 1, 0, payload), &last, &rc), Hex("12 11 00 FF 7F FF FF FF FF 7F AA"));
+  EXPECT_EQ(BuildData(Data(TPP_LINK_PF_ACKREQ, 1, 1, 0, payload), &last, &rc),
+            Hex("12 11 00 FF 7F FF FF FF FF 7F AA"));
   EXPECT_EQ(rc, TPP_LINK_OK);
 }
 
@@ -152,9 +160,11 @@ TEST(Build, BadArguments) {
   EXPECT_EQ(tpp_link_pkt_put_hello(nullptr, buf, 32, &len), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_pkt_put_hello(&p, nullptr, 32, &len), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_pkt_put_hello(&p, buf, 32, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_pkt_put_data(nullptr, nullptr, buf, 32, &len), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_pkt_put_data(nullptr, nullptr, buf, 32, &len),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_pkt_put_ack(nullptr, buf, 32, &len), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_pkt_put_hello(&p, nullptr, 0, &len), TPP_LINK_E_BUFFER_TOO_SMALL);  // cap 0 and no buffer: the size only
+  EXPECT_EQ(tpp_link_pkt_put_hello(&p, nullptr, 0, &len),
+            TPP_LINK_E_BUFFER_TOO_SMALL);  // cap 0 and no buffer: the size only
   EXPECT_EQ(len, 18u);
 }
 

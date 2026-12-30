@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/effects/tests/glow_test.cpp glow_test.cpp: a Glow on an RgbLed over the simulated chip: the frames, silence when nothing changes, a refused colour and a full table of alarms. @ingroup fw_effects */
+/** @file firmware/effects/tests/glow_test.cpp glow_test.cpp: a Glow on an RgbLed over the
+ * simulated chip: the frames, silence when nothing changes, a refused colour and a full
+ * table of alarms. @ingroup fw_effects */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"
@@ -21,7 +23,8 @@ struct Desk {
   RgbLed led;                ///< The part.
   Glow glow{led};            ///< What is tested.
   /// Starts on a pin.
-  explicit Desk(std::uint32_t pin) : led(Wire{"led", pin, Role::Output, Active::High, 0, false}) {
+  explicit Desk(std::uint32_t pin)
+      : led(Wire{"led", pin, Role::Output, Active::High, 0, false}) {
     sim::reset();
     (void)runner.start(now);
   }
@@ -54,7 +57,8 @@ TEST(Glow, FadesThenStandsStillAndSleeps) {
 TEST(Glow, BreathesUntilTheNextColourWithOneAlarm) {
   Desk d(48);
   for (int i = 0; i < 100; ++i) {
-    d.glow.breathe(d.runner, {0, 4, 12}, {0, 12, 48}, 4000, 800);  // many calls keep one alarm
+    d.glow.breathe(d.runner, {0, 4, 12}, {0, 12, 48}, 4000,
+                   800);  // many calls keep one alarm
   }
   std::size_t free_alarms = 0;
   while (d.runner.once(UINT64_MAX - 1, [](std::uint64_t) {}).ok()) {

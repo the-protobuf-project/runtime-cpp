@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/safe_test.cpp safe_test.cpp: outputs go to their safe level after the link has been lost for safe_after, not before; an output that does not need the link is left alone;
- * a silent peer is found by the PING that the runner sends while an output is away from safe. @ingroup fw_core */
+/** @file firmware/core/tests/safe_test.cpp safe_test.cpp: outputs go to their safe level
+ * after the link has been lost for safe_after, not before; an output that does not need
+ * the link is left alone; a silent peer is found by the PING that the runner sends while
+ * an output is away from safe. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Life;
@@ -19,7 +21,8 @@ RunnerOptions Short() {
 }
 /// Opens the session and switches the lamp on; the led and the relay are on.
 bool LampOn(Rig<>& r) {
-  return r.RunOpen() && r.host.switch_lamp(true, r.now).ok() && r.RunAnswer() && sim::level(fv::kLedPin) == 1 && sim::level(fv::kRelayPin) == 1;
+  return r.RunOpen() && r.host.switch_lamp(true, r.now).ok() && r.RunAnswer() &&
+         sim::level(fv::kLedPin) == 1 && sim::level(fv::kRelayPin) == 1;
 }
 
 TEST(Safe, AfterSafeAfterOfALostLinkTheOutputThatNeedsTheLinkIsSafeAndTheOtherIsNot) {
@@ -36,7 +39,8 @@ TEST(Safe, AfterSafeAfterOfALostLinkTheOutputThatNeedsTheLinkIsSafeAndTheOtherIs
   ASSERT_TRUE(r.RunUntil([] { return sim::level(fv::kRelayPin) == 0; }, 1000));
   EXPECT_GE(r.now - lost_at, 1990u);
   EXPECT_LE(r.now - lost_at, 2100u);
-  EXPECT_EQ(sim::level(fv::kLedPin), 1);  // the LED does not need the link: it keeps what the application set
+  EXPECT_EQ(sim::level(fv::kLedPin),
+            1);  // the LED does not need the link: it keeps what the application set
   EXPECT_EQ(r.runner.life(), Life::LinkLost);
 }
 
@@ -86,7 +90,8 @@ TEST(Safe, ASilentPeerIsFoundByThePingAndTheOutputGoesSafe) {
   Rig<> r(Short());
   ASSERT_TRUE(r.Start());
   ASSERT_TRUE(LampOn(r));
-  // The host stops answering and does not close: only the PING of the runner can find out.
+  // The host stops answering and does not close: only the PING of the runner can find
+  // out.
   for (std::uint32_t i = 0; i < 120000 && sim::level(fv::kRelayPin) == 1; ++i, ++r.now) {
     r.runner.run_due(r.now);
   }
@@ -108,7 +113,8 @@ TEST(Safe, NoPingIsSentWhileNoOutputIsAwayFromSafe) {
   tpp_link_counters after{};
   after.struct_size = sizeof after;
   (void)r.device->counters(after);
-  EXPECT_EQ(after.packets_out, before.packets_out);  // an idle device with nothing to guard is silent
+  EXPECT_EQ(after.packets_out,
+            before.packets_out);  // an idle device with nothing to guard is silent
   ASSERT_TRUE(r.app.parts.relay.set(true) == 0);
   r.RunFor(20000);
   (void)r.device->counters(after);
@@ -122,7 +128,8 @@ TEST(Safe, AnIdleDeviceWithNothingToGuardAsksForNoTimeAtAll) {
   ASSERT_TRUE(r.Start());
   ASSERT_TRUE(r.RunOpen());
   r.RunFor(300);
-  EXPECT_EQ(r.runner.run_due(r.now), UINT64_MAX);  // no timer: the runner sleeps until the link or a post wakes it
+  EXPECT_EQ(r.runner.run_due(r.now),
+            UINT64_MAX);  // no timer: the runner sleeps until the link or a post wakes it
 }
 
 }  // namespace

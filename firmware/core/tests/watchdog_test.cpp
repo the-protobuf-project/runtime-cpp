@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/watchdog_test.cpp watchdog_test: the watchdog is armed for one pass of the runner and stopped before the wait, a pass that stalls ends in a restart with the reason WATCHDOG,
- * and a chip whose watchdog cannot be stopped makes the runner keep its waits short. @ingroup fw_core */
+/** @file firmware/core/tests/watchdog_test.cpp watchdog_test: the watchdog is armed for
+ * one pass of the runner and stopped before the wait, a pass that stalls ends in a
+ * restart with the reason WATCHDOG, and a chip whose watchdog cannot be stopped makes the
+ * runner keep its waits short. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Runner;
@@ -36,7 +38,8 @@ TEST(Watchdog, ItIsArmedWhileThePassRunsAndStoppedBeforeTheWait) {
   runner.run_due(200);
   EXPECT_TRUE(seen.armed);
   EXPECT_EQ(seen.ms, 3000u);
-  EXPECT_FALSE(sim::watchdog_armed());  // the pass is over: the runner may sleep as long as it wants
+  EXPECT_FALSE(sim::watchdog_armed());  // the pass is over: the runner may sleep as long
+                                        // as it wants
 }
 
 TEST(Watchdog, TheRunnerFeedsItInsideAPassAndAHandlerCanFeedToo) {
@@ -64,7 +67,8 @@ TEST(Watchdog, APassThatStallsEndsInARestartWithTheReasonWatchdogAndCountsAsACra
   {
     Runner runner;
     ASSERT_TRUE(runner.start(100).ok());
-    ASSERT_TRUE(runner.once(200, [](std::uint64_t) { (void)sim::watchdog_expire(); }).ok());  // the alarm hangs: the time passes with no feed
+    ASSERT_TRUE(runner.once(200, [](std::uint64_t) { (void)sim::watchdog_expire(); })
+                    .ok());  // the alarm hangs: the time passes with no feed
     runner.run_due(200);
     EXPECT_EQ(sim::restart_requests(), 1u);
   }
@@ -93,7 +97,8 @@ TEST(Watchdog, WhenItCannotBeStoppedTheWaitsAreCutToHalfTheWatchdogTime) {
   o.watchdog_ms = 4000;
   Runner runner(o);
   ASSERT_TRUE(runner.start(100).ok());
-  EXPECT_EQ(runner.run_due(1000), 3000u);  // nothing is due, but the runner comes back before the watchdog
+  EXPECT_EQ(runner.run_due(1000),
+            3000u);  // nothing is due, but the runner comes back before the watchdog
   EXPECT_TRUE(sim::watchdog_armed());
   EXPECT_EQ(runner.run_due(3000), 5000u);
 }
@@ -105,7 +110,8 @@ TEST(Watchdog, ANormalChipLetsTheRunnerWaitUntilSomethingIsDue) {
   Runner runner(o);
   ASSERT_TRUE(runner.start(100).ok());
   ASSERT_TRUE(runner.once(50000, [](std::uint64_t) {}).ok());
-  EXPECT_EQ(runner.run_due(1000), 50000u);  // far beyond the watchdog time: it is stopped, so this is safe
+  EXPECT_EQ(runner.run_due(1000),
+            50000u);  // far beyond the watchdog time: it is stopped, so this is safe
 }
 
 TEST(Watchdog, ARunnerThatWasNotBootedArmsNothing) {

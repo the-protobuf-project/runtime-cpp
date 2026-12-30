@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/device/src/device_settings.cpp device_settings.cpp: the commands on settings, and the events of a change and of a store that fails. A value is never written to the log: it could be a secret, or become one. @ingroup fw_device */
+/** @file firmware/device/src/device_settings.cpp device_settings.cpp: the commands on
+ * settings, and the events of a change and of a store that fails. A value is never
+ * written to the log: it could be a secret, or become one. @ingroup fw_device */
 #include <algorithm>
 
 #include "device_rules.hpp"
@@ -8,7 +10,8 @@
 namespace tpp::fw {
 namespace d = device;
 namespace {
-/// A value as the proto has it. @param v the value @return the value of the proto; none for SettingKind::None
+/// A value as the proto has it. @param v the value @return the value of the proto; none
+/// for SettingKind::None
 tpp_firmware_v1_SettingValue ToProto(const SettingValue& v) {
   tpp_firmware_v1_SettingValue out = tpp_firmware_v1_SettingValue_init_zero;
   switch (v.kind) {
@@ -34,7 +37,8 @@ tpp_firmware_v1_SettingValue ToProto(const SettingValue& v) {
   }
   return out;
 }
-/// A value from the wire. A member that this firmware does not know is no value. @param in the value of the wire @return the value; SettingKind::None when it is none
+/// A value from the wire. A member that this firmware does not know is no value.
+/// @param in the value of the wire @return the value; SettingKind::None when it is none
 SettingValue FromProto(const tpp_firmware_v1_SettingValue& in) {
   SettingValue v;
   switch (in.which_value) {
@@ -48,9 +52,11 @@ SettingValue FromProto(const tpp_firmware_v1_SettingValue& in) {
       v.kind = SettingKind::Signed, v.number = in.value.signed_value;
       break;
     case tpp_firmware_v1_SettingValue_bytes_value_tag:
-      static_assert(sizeof in.value.bytes_value.bytes == SettingValue::kMaxBytes, "the proto's bound of the bytes");
+      static_assert(sizeof in.value.bytes_value.bytes == SettingValue::kMaxBytes,
+                    "the proto's bound of the bytes");
       v.kind = SettingKind::Bytes;
-      v.size = static_cast<std::uint8_t>(std::min<std::size_t>(in.value.bytes_value.size, SettingValue::kMaxBytes));
+      v.size = static_cast<std::uint8_t>(
+          std::min<std::size_t>(in.value.bytes_value.size, SettingValue::kMaxBytes));
       std::memcpy(v.bytes, in.value.bytes_value.bytes, v.size);
       break;
     default:
@@ -60,7 +66,8 @@ SettingValue FromProto(const tpp_firmware_v1_SettingValue& in) {
 }
 }  // namespace
 
-Ending DeviceService::list(const tpp_firmware_v1_SettingListCommand& in, tpp_firmware_v1_SettingListReply& out) {
+Ending DeviceService::list(const tpp_firmware_v1_SettingListCommand& in,
+                           tpp_firmware_v1_SettingListReply& out) {
   if (settings_ == nullptr) {
     return d::kNotHere;
   }
@@ -88,7 +95,8 @@ Ending DeviceService::list(const tpp_firmware_v1_SettingListCommand& in, tpp_fir
   return worst;
 }
 
-Ending DeviceService::setting(const tpp_firmware_v1_SettingReadCommand& in, tpp_firmware_v1_SettingReadReply& out) {
+Ending DeviceService::setting(const tpp_firmware_v1_SettingReadCommand& in,
+                              tpp_firmware_v1_SettingReadReply& out) {
   if (settings_ == nullptr) {
     return d::kNotHere;
   }
@@ -107,7 +115,8 @@ Ending DeviceService::keep(const tpp_firmware_v1_SettingWriteCommand& in) {
     return d::kNotHere;
   }
   settings_->clock(runner_->now());
-  const Ending e = settings_->write(in.number, in.has_value ? FromProto(in.value) : SettingValue{});
+  const Ending e =
+      settings_->write(in.number, in.has_value ? FromProto(in.value) : SettingValue{});
   if (e.ok()) {
     log.add(LogLevel::Info, "setting written", in.number);
   }
@@ -127,7 +136,9 @@ Ending DeviceService::defaults() {
 }
 
 std::uint32_t DeviceService::store_failures() const {
-  return settings_ != nullptr ? settings_->failures() : claim_ != nullptr ? claim_->failures() : 0;
+  return settings_ != nullptr ? settings_->failures()
+         : claim_ != nullptr  ? claim_->failures()
+                              : 0;
 }
 
 void DeviceService::look_at_store(std::uint64_t now) {
@@ -136,7 +147,8 @@ void DeviceService::look_at_store(std::uint64_t now) {
     return;
   }
   store_told_ = failures;
-  store_quiet_ = now + kStoreQuietMs;  // a store that fails at each question of a host does not fill the log and the link
+  store_quiet_ = now + kStoreQuietMs;  // a store that fails at each question of a host
+                                       // does not fill the log and the link
   store_waiting_ = true;
   log.add(LogLevel::Error, "store failures", d::Count(failures));
 }
@@ -144,7 +156,8 @@ void DeviceService::look_at_store(std::uint64_t now) {
 bool DeviceService::publish_settings(std::uint64_t now) {
   while (settings_ != nullptr && settings_->changed() != 0) {
     const std::int32_t number = settings_->changed();
-    const SettingValue v = settings_->value(number);  // the newest value: a change that found no room is told once
+    const SettingValue v = settings_->value(
+        number);  // the newest value: a change that found no room is told once
     Event e = tpp_firmware_v1_PublishEventRequest_init_zero;
     e.which_event = tpp_firmware_v1_PublishEventRequest_setting_changed_tag;
     e.event.setting_changed.number = number;

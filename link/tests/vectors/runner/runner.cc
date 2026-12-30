@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/runner/runner.cc runner.cc: building the link from the "link" keys and the step loop of a link case (the failure bookkeeping is in runner_fail.cc). @ingroup link_tests */
+/** @file link/tests/vectors/runner/runner.cc runner.cc: building the link from the "link"
+ * keys and the step loop of a link case (the failure bookkeeping is in runner_fail.cc).
+ * @ingroup link_tests */
 #include "link/tests/vectors/runner/runner.h"
 
 #include "link/tests/vectors/parser/names.h"
@@ -8,7 +10,8 @@
 namespace linkvec {
 namespace {
 
-// The recorded results are the C function names in failure messages: a result as RESULT name and number.
+// The recorded results are the C function names in failure messages: a result as RESULT
+// name and number.
 std::string Result(std::int32_t v) {
   return ResultName(v) + "(" + std::to_string(v) + ")";
 }
@@ -45,7 +48,8 @@ std::uint32_t NonceThunk(void* user) {
 
 }  // namespace
 
-/// Prepares a run of c (a link case of the file at path) and the events it ignores; nothing enters the core yet.
+/// Prepares a run of c (a link case of the file at path) and the events it ignores;
+/// nothing enters the core yet.
 Runner::Runner(const std::string& path, const Case& c) : path_(path), case_(c) {
   for (const std::string& name : c.ignored) {
     std::uint32_t code = 0;
@@ -76,7 +80,9 @@ void Runner::BuildConfig() {
   cfg_.on_request = &RequestThunk;
   cfg_.on_event = &EventThunk;
   cfg_.nonce = &NonceThunk;
-  cfg_.transport_flags = (k.boundaries ? TPP_LINK_T_BOUNDARIES : 0u) | (k.integrity ? TPP_LINK_T_INTEGRITY : 0u) | (k.ordered ? TPP_LINK_T_ORDERED : 0u) |
+  cfg_.transport_flags = (k.boundaries ? TPP_LINK_T_BOUNDARIES : 0u) |
+                         (k.integrity ? TPP_LINK_T_INTEGRITY : 0u) |
+                         (k.ordered ? TPP_LINK_T_ORDERED : 0u) |
                          (k.reliable ? TPP_LINK_T_RELIABLE : 0u);
   cfg_.max_packet = k.max_packet;
   cfg_.mtu = k.mtu;
@@ -100,12 +106,15 @@ void Runner::BuildConfig() {
   max_mtu_ = k.mtu;
 }
 
-/// Builds the configuration, asks for the state size and calls tpp_link_init; false (and a failure) when it cannot.
+/// Builds the configuration, asks for the state size and calls tpp_link_init; false (and
+/// a failure) when it cannot.
 bool Runner::Setup() {
   BuildConfig();
   const std::uint32_t bytes = tpp_link_state_size(&cfg_);
   if (bytes == 0) {
-    FailAt(case_.line, "tpp_link_state_size returned 0: the core calls this link configuration invalid");
+    FailAt(
+        case_.line,
+        "tpp_link_state_size returned 0: the core calls this link configuration invalid");
     return false;
   }
   block_.assign(bytes / 8u + 1u, 0u);  // uint64_t elements: aligned to 8
@@ -115,10 +124,12 @@ bool Runner::Setup() {
     FailAt(case_.line, "tpp_link_init: expected OK, actual " + Result(rc));
     return false;
   }
-  return SetupSecurity();  // a required side: the crypto interface and the keys of the case
+  return SetupSecurity();  // a required side: the crypto interface and the keys of the
+                           // case
 }
 
-/// Runs the case; true when every step passed and the record is empty at "end", else *failure says where and why.
+/// Runs the case; true when every step passed and the record is empty at "end", else
+/// *failure says where and why.
 bool Runner::Run(Failure* failure) {
   *failure = Failure();
   failure_ = Failure();
@@ -141,15 +152,18 @@ bool Runner::Run(Failure* failure) {
   return !failed_;
 }
 
-/// Runs one step: a checking step reads the core, any other step first needs an empty record.
+/// Runs one step: a checking step reads the core, any other step first needs an empty
+/// record.
 void Runner::Exec(const Step& s) {
   switch (s.op) {
     case Op::kEphemeral:
     case Op::kSendCounter:
-      DoSecurity(s);  // they only set something for the next call that needs it: nothing enters the core
+      DoSecurity(s);  // they only set something for the next call that needs it: nothing
+                      // enters the core
       return;
     case Op::kClock:
-      DoClock(s);  // not a doing step: it enters nothing, so the record is not checked here but before the next step that does something
+      DoClock(s);  // not a doing step: it enters nothing, so the record is not checked
+                   // here but before the next step that does something
       return;
     case Op::kGotMessage:
     case Op::kGotRequest:
@@ -163,7 +177,9 @@ void Runner::Exec(const Step& s) {
       Check(s);
       return;
     default:
-      CheckEmpty(s.line, s.text);  // the record must be empty before the next step that does something
+      CheckEmpty(
+          s.line,
+          s.text);  // the record must be empty before the next step that does something
       if (!failed_) {
         Do(s);
       }

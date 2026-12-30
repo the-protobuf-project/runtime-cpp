@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/src/config.c
- * The range checks of the settings of the CAN binding (spec.md 4.8, "What a deployment configures"): a setting out of its range is refused with INVALID_ARGUMENT, and the
- * driver starts no transport. The same functions are the cases of can.linkvec that end in INVALID_ARGUMENT, so the file and the driver cannot disagree.
+ * The range checks of the settings of the CAN binding (spec.md 4.8, "What a deployment
+ * configures"): a setting out of its range is refused with INVALID_ARGUMENT, and the
+ * driver starts no transport. The same functions are the cases of can.linkvec that end in
+ * INVALID_ARGUMENT, so the file and the driver cannot disagree.
  * @ingroup link_can */
 #include "link/drivers/can/isotp.h"
 #include "tpp/link/codes.h"

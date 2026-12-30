@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/stream/stream_done_test.cc The caller's side of the end of a streaming call: its done handler runs once, with the status that ended the call (a cancel, the deadline, a lost or closed
- * session, the callee's own answer), for each shape, and the slot of the call is free again. Two links over the pair of rig.hpp. The callee's side: stream_end_test.cc. @ingroup link_tests */
+/** @file link/tests/cpp/stream/stream_done_test.cc The caller's side of the end of a
+ * streaming call: its done handler runs once, with the status that ended the call (a
+ * cancel, the deadline, a lost or closed session, the callee's own answer), for each
+ * shape, and the slot of the call is free again. Two links over the pair of rig.hpp. The
+ * callee's side: stream_end_test.cc. @ingroup link_tests */
 #include "link/tests/cpp/rig/stream_end_rig.hpp"
 
 namespace tpp_test {
@@ -9,10 +12,13 @@ namespace {
 
 /// The status that done must be given for a cause.
 Rpc Wanted(Cause c) {
-  return c == Cause::Cancelled ? Rpc::Cancelled : c == Cause::Deadline ? Rpc::DeadlineExceeded : Rpc::Unavailable;
+  return c == Cause::Cancelled  ? Rpc::Cancelled
+         : c == Cause::Deadline ? Rpc::DeadlineExceeded
+                                : Rpc::Unavailable;
 }
 
-/// A call of shape is open, the callee holds it, and it ends by cause: done runs once with the status, and nothing runs it again.
+/// A call of shape is open, the callee holds it, and it ends by cause: done runs once
+/// with the status, and nothing runs it again.
 void CheckDone(int shape, Cause cause) {
   TPP_SKIP_WITHOUT_STREAMING();
   Pair<> p;
@@ -37,7 +43,8 @@ void CheckDone(int shape, Cause cause) {
   if (cause == Cause::Closed || cause == Cause::Down) {
     return;  // this end has no session: no call can start
   }
-  for (int i = 0; i < 5; ++i) {  // more calls than slots: the one of the call that ended must be free
+  for (int i = 0; i < 5;
+       ++i) {  // more calls than slots: the one of the call that ended must be free
     Caller more;
     ASSERT_TRUE(BeginShape(p, shape, more, 60000)) << i;
     p.Settle();

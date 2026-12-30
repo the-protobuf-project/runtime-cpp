@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/os/posix/os_test.cc The posix OS port: the clock and the signal of link/platforms/os/os.h, with real threads and real descriptors. @ingroup link_os */
+/** @file link/platforms/os/posix/os_test.cc The posix OS port: the clock and the signal
+ * of link/platforms/os/os.h, with real threads and real descriptors. @ingroup link_os */
 #include <fcntl.h>
 #include <poll.h>
 #include <unistd.h>
@@ -19,7 +20,8 @@ namespace {
 
 using std::chrono::milliseconds;
 
-// How many descriptors this process has open (the first 1024 numbers are enough for a test).
+// How many descriptors this process has open (the first 1024 numbers are enough for a
+// test).
 int OpenCount() {
   int n = 0;
   for (int fd = 0; fd < 1024; ++fd) {
@@ -113,7 +115,8 @@ TEST(OsSignal, ATimeAlreadyPastReturnsZeroAtOnceAndKeepsAWake) {
   EXPECT_EQ(tpp_os_signal_wait(sig.get(), start), 0);
   EXPECT_EQ(tpp_os_signal_wait(sig.get(), start > 5 ? start - 5 : 0), 0);
   tpp_os_signal_wake(sig.get());
-  EXPECT_EQ(tpp_os_signal_wait(sig.get(), start), 0);  // the time came: 0, and the wake stays
+  EXPECT_EQ(tpp_os_signal_wait(sig.get(), start),
+            0);  // the time came: 0, and the wake stays
   EXPECT_EQ(tpp_os_signal_wait(sig.get(), tpp_os_now_ms() + 3000), 1);
   EXPECT_LT(tpp_os_now_ms(), start + 1000);
 }
@@ -165,8 +168,9 @@ TEST(OsSignal, BadArgumentsAndAnUnmadeSignal) {
   EXPECT_EQ(tpp_os_signal_init(nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_os_signal_wait(nullptr, 0), TPP_LINK_E_INVALID_ARGUMENT);
   tpp_os_signal zero = {};
-  EXPECT_EQ(tpp_os_signal_wait(&zero, UINT64_MAX), TPP_LINK_E_BAD_STATE);  // nothing to wait on, and it does not block
-  tpp_os_signal_wake(&zero);                                               // harmless
+  EXPECT_EQ(tpp_os_signal_wait(&zero, UINT64_MAX),
+            TPP_LINK_E_BAD_STATE);  // nothing to wait on, and it does not block
+  tpp_os_signal_wake(&zero);        // harmless
   tpp_os_signal_wake(nullptr);
   tpp_os_signal_wake_from_isr(nullptr);
   static_assert(sizeof(tpp_os_signal) == TPP_OS_SIGNAL_BYTES);

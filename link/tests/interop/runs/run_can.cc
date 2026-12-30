@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/runs/run_can.cc The scripted real-time run over CAN frames (--can-script): two peers, one session, and the traffic that a binding must carry: publishes, a call, a ping, and messages of 4,500 bytes
- * (19 units of 244 bytes, each many frames) in both directions. A line printed for each check. Over UDP a frame can be lost under load, which Link repairs, so a check waits up to
- * kWaitMs for what it needs; a best-effort message is checked only as "sent" (it may be lost for good). @ingroup link_tests */
+/** @file link/tests/interop/runs/run_can.cc The scripted real-time run over CAN frames
+ * (--can-script): two peers, one session, and the traffic that a binding must carry:
+ * publishes, a call, a ping, and messages of 4,500 bytes (19 units of 244 bytes, each
+ * many frames) in both directions. A line printed for each check. Over UDP a frame can be
+ * lost under load, which Link repairs, so a check waits up to kWaitMs for what it needs;
+ * a best-effort message is checked only as "sent" (it may be lost for good).
+ * @ingroup link_tests */
 #include <poll.h>
 
 #include <chrono>
@@ -42,14 +46,19 @@ class Script {
   bool Send(int s, const std::string& cmd) {
     return side_[s].proc.WriteLine(cmd);
   }
-  /// Waits for a line of side s that starts with prefix (taking it out), reading both sides meanwhile; false after kWaitMs, or when a peer says "err".
+  /// Waits for a line of side s that starts with prefix (taking it out), reading both
+  /// sides meanwhile; false after kWaitMs, or when a peer says "err".
   bool Next(int s, const std::string& prefix, std::string* line);
   /// One step: prints its name and the result; false when it failed.
   bool Step(const char* name, bool ok);
-  /// A message of n bytes by an acknowledged publish from side s on channel chan with the id: done on the sender, the same bytes on the receiver.
-  bool Publish(int s, std::uint32_t chan, std::uint32_t id, std::uint32_t tag, const std::vector<std::uint8_t>& p);
-  /// A call from side s with request and reply bytes: the request on the other side, the reply back as the result.
-  bool Call(int s, std::uint32_t tag, const std::vector<std::uint8_t>& req, const std::vector<std::uint8_t>& rep);
+  /// A message of n bytes by an acknowledged publish from side s on channel chan with the
+  /// id: done on the sender, the same bytes on the receiver.
+  bool Publish(int s, std::uint32_t chan, std::uint32_t id, std::uint32_t tag,
+               const std::vector<std::uint8_t>& p);
+  /// A call from side s with request and reply bytes: the request on the other side, the
+  /// reply back as the result.
+  bool Call(int s, std::uint32_t tag, const std::vector<std::uint8_t>& req,
+            const std::vector<std::uint8_t>& rep);
   /// A PING from side s: its done line.
   bool Ping(int s, std::uint32_t tag);
   /// One peer and the lines it printed that nobody took yet.
@@ -71,7 +80,8 @@ bool Script::Step(const char* name, bool ok) {
   return ok;
 }
 
-/// Waits for a line of side s that starts with prefix and takes it out; see the declaration in the class.
+/// Waits for a line of side s that starts with prefix and takes it out; see the
+/// declaration in the class.
 bool Script::Next(int s, const std::string& prefix, std::string* line) {
   const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(kWaitMs);
   while (std::chrono::steady_clock::now() < end) {
@@ -90,7 +100,8 @@ bool Script::Next(int s, const std::string& prefix, std::string* line) {
     if (side_[s].ended) {
       break;  // every line it printed was looked at
     }
-    pollfd fds[2] = {{side_[0].ended ? -1 : side_[0].proc.fd(), POLLIN, 0}, {side_[1].ended ? -1 : side_[1].proc.fd(), POLLIN, 0}};
+    pollfd fds[2] = {{side_[0].ended ? -1 : side_[0].proc.fd(), POLLIN, 0},
+                     {side_[1].ended ? -1 : side_[1].proc.fd(), POLLIN, 0}};
     if (poll(fds, 2, 50) > 0) {
       for (int k = 0; k < 2; ++k) {
         if (fds[k].revents == 0) {
@@ -103,18 +114,21 @@ bool Script::Next(int s, const std::string& prefix, std::string* line) {
       }
     }
   }
-  std::printf("no line '%s' of peer %c %s\n", prefix.c_str(), s == 0 ? 'A' : 'B', side_[s].ended ? "before its output ended" : "in time");
+  std::printf("no line '%s' of peer %c %s\n", prefix.c_str(), s == 0 ? 'A' : 'B',
+              side_[s].ended ? "before its output ended" : "in time");
   return false;
 }
 
-/// Starts both peers on two free UDP ports, inits them and waits for both sessions to open. @return false when a step fails
+/// Starts both peers on two free UDP ports, inits them and waits for both sessions to
+/// open. @return false when a step fails
 bool Script::Start() {
   const std::uint32_t port[2] = {FreeUdpPort(), FreeUdpPort()};
   if (port[0] == 0U || port[1] == 0U || port[0] == port[1]) {
     return std::printf("no free UDP port\n"), false;
   }
   for (int s = 0; s < 2; ++s) {
-    const std::string cmd = o_.cmd[s] + " --can-udp " + std::to_string(port[s]) + " " + std::to_string(port[1 - s]) + (o_.fd ? " --fd" : "");
+    const std::string cmd = o_.cmd[s] + " --can-udp " + std::to_string(port[s]) + " " +
+                            std::to_string(port[1 - s]) + (o_.fd ? " --fd" : "");
     if (!side_[s].proc.Spawn(SplitCommand(cmd))) {
       return std::printf("cannot start '%s'\n", cmd.c_str()), false;
     }
@@ -129,19 +143,27 @@ bool Script::Start() {
   return Next(0, "event OPEN", &l) && Next(1, "event OPEN", &l);
 }
 
-/// Publishes p acknowledged from side s and checks the done line and the bytes at the other side.
-bool Script::Publish(int s, std::uint32_t chan, std::uint32_t id, std::uint32_t tag, const std::vector<std::uint8_t>& p) {
+/// Publishes p acknowledged from side s and checks the done line and the bytes at the
+/// other side.
+bool Script::Publish(int s, std::uint32_t chan, std::uint32_t id, std::uint32_t tag,
+                     const std::vector<std::uint8_t>& p) {
   std::string l;
   const std::string hex = ToHex(p.data(), p.size());
-  (void)Send(s, "publish 0 " + std::to_string(chan) + " " + std::to_string(id) + " ack " + std::to_string(tag) + " " + hex);
-  return Next(s, "done " + std::to_string(tag) + " 0", &l) && Next(1 - s, "message " + std::to_string(chan) + " " + std::to_string(id) + " 1 ", &l) &&
+  (void)Send(s, "publish 0 " + std::to_string(chan) + " " + std::to_string(id) + " ack " +
+                    std::to_string(tag) + " " + hex);
+  return Next(s, "done " + std::to_string(tag) + " 0", &l) &&
+         Next(1 - s, "message " + std::to_string(chan) + " " + std::to_string(id) + " 1 ",
+              &l) &&
          l.substr(l.rfind(' ') + 1U) == hex;
 }
 
-/// Calls from side s with req, answers at the other side with rep, and checks the result carries rep.
-bool Script::Call(int s, std::uint32_t tag, const std::vector<std::uint8_t>& req, const std::vector<std::uint8_t>& rep) {
+/// Calls from side s with req, answers at the other side with rep, and checks the result
+/// carries rep.
+bool Script::Call(int s, std::uint32_t tag, const std::vector<std::uint8_t>& req,
+                  const std::vector<std::uint8_t>& rep) {
   std::string l;
-  (void)Send(s, "call 0 1 50 15000 " + std::to_string(tag) + " " + ToHex(req.data(), req.size()));
+  (void)Send(s, "call 0 1 50 15000 " + std::to_string(tag) + " " +
+                    ToHex(req.data(), req.size()));
   if (!Next(1 - s, "request ", &l)) {
     return false;
   }
@@ -150,7 +172,8 @@ bool Script::Call(int s, std::uint32_t tag, const std::vector<std::uint8_t>& req
     return false;
   }
   (void)Send(1 - s, "reply 0 " + w[1] + " 0 " + ToHex(rep.data(), rep.size()));
-  return Next(s, "result " + std::to_string(tag) + " 0 ", &l) && l.substr(l.rfind(' ') + 1U) == ToHex(rep.data(), rep.size());
+  return Next(s, "result " + std::to_string(tag) + " 0 ", &l) &&
+         l.substr(l.rfind(' ') + 1U) == ToHex(rep.data(), rep.size());
 }
 
 /// Pings from side s and waits for its done line.
@@ -160,22 +183,30 @@ bool Script::Ping(int s, std::uint32_t tag) {
   return Next(s, "done " + std::to_string(tag) + " 0", &l);
 }
 
-/// Runs the steps of the script in order, stops the peers and prints the verdict. @return 0 when every step held, 1 otherwise
+/// Runs the steps of the script in order, stops the peers and prints the verdict. @return
+/// 0 when every step held, 1 otherwise
 int Script::Run() {
   std::string l;
   bool ok = Step("two peers, one session over CAN frames", Start());
-  ok = ok && Step("acknowledged publish A to B (10 bytes)", Publish(0, 1, 40, 1001, Bytes(10, 1)));
-  ok = ok && Step("acknowledged publish B to A (200 bytes)", Publish(1, 2, 41, 2001, Bytes(200, 2)));
+  ok = ok && Step("acknowledged publish A to B (10 bytes)",
+                  Publish(0, 1, 40, 1001, Bytes(10, 1)));
+  ok = ok && Step("acknowledged publish B to A (200 bytes)",
+                  Publish(1, 2, 41, 2001, Bytes(200, 2)));
   if (ok) {
     (void)Send(0, "publish 0 3 42 be 1003 " + ToHex(Bytes(30, 3).data(), 30));
   }
   ok = ok && Step("best-effort publish A to B is sent", Next(0, "sent 1003", &l));
-  ok = ok && Step("call A to B (20 bytes, reply 40 bytes)", Call(0, 1004, Bytes(20, 4), Bytes(40, 5)));
+  ok = ok && Step("call A to B (20 bytes, reply 40 bytes)",
+                  Call(0, 1004, Bytes(20, 4), Bytes(40, 5)));
   ok = ok && Step("ping A", Ping(0, 1005));
-  ok = ok && Step("a message of 4,500 bytes A to B", Publish(0, 1, 43, 1006, Bytes(kBig, 6)));
-  ok = ok && Step("a message of 4,500 bytes B to A", Publish(1, 3, 44, 2002, Bytes(kBig, 7)));
-  ok = ok && Step("a call of 4,500 bytes A to B with a reply of 4,500 bytes", Call(0, 1007, Bytes(kBig, 8), Bytes(kBig, 9)));
-  ok = ok && Step("a call of 4,500 bytes B to A with a reply of 4,500 bytes", Call(1, 2003, Bytes(kBig, 10), Bytes(kBig, 11)));
+  ok = ok &&
+       Step("a message of 4,500 bytes A to B", Publish(0, 1, 43, 1006, Bytes(kBig, 6)));
+  ok = ok &&
+       Step("a message of 4,500 bytes B to A", Publish(1, 3, 44, 2002, Bytes(kBig, 7)));
+  ok = ok && Step("a call of 4,500 bytes A to B with a reply of 4,500 bytes",
+                  Call(0, 1007, Bytes(kBig, 8), Bytes(kBig, 9)));
+  ok = ok && Step("a call of 4,500 bytes B to A with a reply of 4,500 bytes",
+                  Call(1, 2003, Bytes(kBig, 10), Bytes(kBig, 11)));
   for (int s = 0; s < 2; ++s) {
     (void)Send(s, "quit");
   }

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/arduino/tests/entropy_test.cpp entropy_test.cpp: hw/esp-idf/entropy.c on a computer: who feeds the random numbers, over a fake of Link's two board calls that notes each one. @ingroup fw_hw */
+/** @file firmware/hw/arduino/tests/entropy_test.cpp entropy_test.cpp:
+ * hw/esp-idf/entropy.c on a computer: who feeds the random numbers, over a fake of Link's
+ * two board calls that notes each one. @ingroup fw_hw */
 #include <string>
 
 #include "gtest/gtest.h"
@@ -26,11 +28,13 @@ void tpp_board_entropy_disable(void) {
 }
 }
 
-// One test, in the order of a start: the state is that of the chip and cannot be put back.
+// One test, in the order of a start: the state is that of the chip and cannot be put
+// back.
 TEST(Entropy, TheAdcFeedsUntilTheRadioStartsAndAgainOnlyWhenTheRadioFailed) {
   tpp_idf_entropy_pause();
   tpp_idf_entropy_resume();
-  EXPECT_FALSE(g_on);  // a reading before the start (or with TPP_FW_ENTROPY_ADC off) turns nothing on
+  EXPECT_FALSE(g_on);  // a reading before the start (or with TPP_FW_ENTROPY_ADC off)
+                       // turns nothing on
   g_calls.clear();
   tpp_idf_entropy_start();
   tpp_idf_entropy_start();
@@ -46,8 +50,9 @@ TEST(Entropy, TheAdcFeedsUntilTheRadioStartsAndAgainOnlyWhenTheRadioFailed) {
   tpp_idf_entropy_start();
   tpp_hw_radio_starts();
   EXPECT_FALSE(g_on);
-  EXPECT_EQ(g_calls.find('+', 3), std::string::npos) << g_calls;  // the first three are start, pause and resume
-  tpp_hw_radio_failed();                                          // the radio did not start: the USB socket needs a nonce now
+  EXPECT_EQ(g_calls.find('+', 3), std::string::npos)
+      << g_calls;         // the first three are start, pause and resume
+  tpp_hw_radio_failed();  // the radio did not start: the USB socket needs a nonce now
   EXPECT_TRUE(g_on);
   g_calls.clear();
   tpp_hw_radio_failed();

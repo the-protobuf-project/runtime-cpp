@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/messages/publish_test.cc The sending of publishes (spec.md sections 6.7, 7.5 and 8.7): the local results and their order, the bytes on the wire, the result of
- * an acknowledged publish for every final ACK status, CAN_SEND and the loss of the session. @ingroup link_tests */
+/** @file link/tests/messages/publish_test.cc The sending of publishes (spec.md
+ * sections 6.7, 7.5 and 8.7): the local results and their order, the bytes on the wire,
+ * the result of an acknowledged publish for every final ACK status, CAN_SEND and the loss
+ * of the session. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 
@@ -23,7 +25,8 @@ std::string Ack(std::uint32_t status, std::uint32_t seq) {
 }
 
 /// The arguments of a publish of payload, with this message id, channel and flags.
-tpp_link_publish_args Args(const Bytes& payload, std::uint32_t id = 32, std::uint32_t channel = 1, std::uint32_t flags = 0) {
+tpp_link_publish_args Args(const Bytes& payload, std::uint32_t id = 32,
+                           std::uint32_t channel = 1, std::uint32_t flags = 0) {
   tpp_link_publish_args a = {};
   a.struct_size = sizeof(a);
   a.abi_version = TPP_LINK_ABI_VERSION;
@@ -52,7 +55,8 @@ TEST(Publish, InvalidArgumentsComeBeforeEveryOtherResult) {
   EXPECT_COUNT(r, would_block, 0U);
 }
 
-// A callback may call publish and ping (api.md section 4, rule 5): they are judged like any call, here not open.
+// A callback may call publish and ping (api.md section 4, rule 5): they are judged like
+// any call, here not open.
 TEST(Publish, InsideACallbackItIsJudgedLikeAnyOtherCall) {
   MsgRig r;
   ASSERT_TRUE(r.ok());
@@ -73,15 +77,18 @@ TEST(Publish, NotOpenInEveryStateButOpen) {
   EXPECT_EQ(r.Rx("0011D4C3B2A144332211F400000104010300"), TPP_LINK_OK);
   (void)r.Tx();
   EXPECT_EQ(r.Rx("0111D4C3B2A144332211F400000104010300"), TPP_LINK_OK);
-  EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED));
-  EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_E_NOT_OPEN);  // application channels need OPEN, also to send
+  EXPECT_EQ(tpp_link_get_state(r.l()),
+            static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED));
+  EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true),
+            TPP_LINK_E_NOT_OPEN);  // application channels need OPEN, also to send
   EXPECT_COUNT(r, would_block, 0U);
 }
 
 TEST(Publish, OnlyIdsOfTheAgreedNamesAreUsable) {
   MsgRig r;
   r.Open();  // three names: 32, 33 and 34
-  for (std::uint32_t id : {0U, 1U, 31U, 35U, 99U, 12287U, 12288U, 16383U, 16384U, 65536U + 32U}) {
+  for (std::uint32_t id :
+       {0U, 1U, 31U, 35U, 99U, 12287U, 12288U, 16383U, 16384U, 65536U + 32U}) {
     EXPECT_EQ(r.Publish(1, id, Bytes{1}, false), TPP_LINK_E_UNKNOWN_ID) << "id " << id;
   }
   EXPECT_EQ(r.Publish(1, 34, Bytes{1}, false), TPP_LINK_OK);
@@ -107,7 +114,8 @@ TEST(Publish, NoCodecRejectsOnlyAMessageWithPayload) {
   o.codecs = {TPP_LINK_CODEC_FLATBUFFERS};  // the peer offers protobuf only
   MsgRig r(o);
   r.Open();
-  EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN)) << "the session still opens";
+  EXPECT_EQ(tpp_link_get_state(r.l()), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN))
+      << "the session still opens";
   EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_E_NO_CODEC);
   EXPECT_EQ(r.Publish(1, 32, Bytes{}, true), TPP_LINK_OK) << "an empty payload is exempt";
   EXPECT_EQ(r.Tx(),
@@ -120,10 +128,13 @@ TEST(Publish, TheOrderOfTheLocalResults) {
   o.codecs = {TPP_LINK_CODEC_FLATBUFFERS};
   MsgRig r(o);
   r.Open();
-  ASSERT_EQ(r.Publish(1, 32, Bytes{}, true), TPP_LINK_OK);                  // the channel now has a message in flight
-  EXPECT_EQ(r.Publish(1, 99, Bytes(300, 1), true), TPP_LINK_E_UNKNOWN_ID);  // before TOO_LARGE
-  EXPECT_EQ(r.Publish(1, 32, Bytes(300, 1), true), TPP_LINK_E_TOO_LARGE);   // before NO_CODEC
-  EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_E_NO_CODEC);         // before WOULD_BLOCK
+  ASSERT_EQ(r.Publish(1, 32, Bytes{}, true),
+            TPP_LINK_OK);  // the channel now has a message in flight
+  EXPECT_EQ(r.Publish(1, 99, Bytes(300, 1), true),
+            TPP_LINK_E_UNKNOWN_ID);  // before TOO_LARGE
+  EXPECT_EQ(r.Publish(1, 32, Bytes(300, 1), true),
+            TPP_LINK_E_TOO_LARGE);                                   // before NO_CODEC
+  EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_E_NO_CODEC);  // before WOULD_BLOCK
   EXPECT_EQ(r.Publish(1, 32, Bytes{}, true), TPP_LINK_E_WOULD_BLOCK);
   EXPECT_COUNT(r, would_block, 1U) << "only the last one counts";
 }
@@ -138,7 +149,8 @@ TEST(Publish, ARejectedCallSetsNoCanSendFlag) {
   EXPECT_EQ(r.Publish(1, 32, Bytes{1}, true), TPP_LINK_E_NO_CODEC);
   (void)r.Tx();
   (void)r.Rx(Ack(0, 0));
-  EXPECT_EQ(r.log, std::vector<std::string>{"result 0 call 0"}) << "no CAN_SEND: nothing was refused for lack of room";
+  EXPECT_EQ(r.log, std::vector<std::string>{"result 0 call 0"})
+      << "no CAN_SEND: nothing was refused for lack of room";
 }
 
 TEST(Publish, ThePayloadIsCopiedAndSentInTheDocumentedBytes) {
@@ -155,10 +167,12 @@ TEST(Publish, ABestEffortPublishHasNoResultAndHoldsASlotUntilTaken) {
   r.Open();
   EXPECT_EQ(r.Publish(1, 32, Bytes{1}, false), TPP_LINK_OK);
   EXPECT_EQ(r.Publish(1, 32, Bytes{2}, false), TPP_LINK_OK);
-  EXPECT_EQ(r.Publish(1, 32, Bytes{3}, false), TPP_LINK_E_WOULD_BLOCK);  // two transmit slots
+  EXPECT_EQ(r.Publish(1, 32, Bytes{3}, false),
+            TPP_LINK_E_WOULD_BLOCK);  // two transmit slots
   EXPECT_EQ(r.Tx(), "1010002001");
   EXPECT_EQ(r.Tx(), "1010012002");
-  EXPECT_EQ(r.log, std::vector<std::string>{"event 3 0"}) << "CAN_SEND with no argument, and no on_result";
+  EXPECT_EQ(r.log, std::vector<std::string>{"event 3 0"})
+      << "CAN_SEND with no argument, and no on_result";
 }
 
 }  // namespace

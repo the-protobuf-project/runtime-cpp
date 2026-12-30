@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/conn/step_events_test.cc The events hook in tpp_link_conn_step (api.md section 7.1), with the scripted driver of hooks_script.h: UP, DOWN, UNIT, their order with units,
- * the nonce, at most 16 rounds per step. @ingroup link_conn */
+/** @file link/drivers/conn/step_events_test.cc The events hook in tpp_link_conn_step
+ * (api.md section 7.1), with the scripted driver of hooks_script.h: UP, DOWN, UNIT, their
+ * order with units, the nonce, at most 16 rounds per step. @ingroup link_conn */
 #include "gtest/gtest.h"
 #include "link/drivers/conn/hooks_script.h"
 
@@ -9,7 +10,8 @@ namespace {
 
 using namespace hooks_test;  // NOLINT: the test names of the scripted driver
 
-TEST(ConnHooks, WithEventsTheFirstStepStartsNothingAndUpStartsTheHandshakeWithTheUnitSize) {
+TEST(ConnHooks,
+     WithEventsTheFirstStepStartsNothingAndUpStartsTheHandshakeWithTheUnitSize) {
   Rig rig(&kBoth);
   std::uint64_t next = 0;
   EXPECT_EQ(tpp_link_conn_step(&rig.conn, 100, &next), TPP_LINK_OK);
@@ -64,7 +66,8 @@ TEST(ConnHooks, UnitReachesTheLinkBeforeAndAfterUp) {
   rig.script.Event(TPP_LINK_CONN_UNIT, 30);
   ASSERT_EQ(tpp_link_conn_step(&rig.conn, 3, nullptr), TPP_LINK_OK);
   EXPECT_EQ(rig.Mtu(), 30U);
-  rig.script.Event(TPP_LINK_CONN_UNIT, 5);  // below the least: the link refuses, and the step says so
+  rig.script.Event(TPP_LINK_CONN_UNIT,
+                   5);  // below the least: the link refuses, and the step says so
   EXPECT_EQ(tpp_link_conn_step(&rig.conn, 4, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(rig.Mtu(), 30U);
 }
@@ -94,8 +97,10 @@ TEST(ConnHooks, AUnitQueuedBeforeADownIsReceivedBeforeIt) {
   rig.script.Rx(Unit(30, 0x11));
   rig.script.Rx(Unit(30, 0x22));
   rig.script.Event(TPP_LINK_CONN_DOWN);
-  rig.script.Rx(Unit(30, 0x33));                    // after the DOWN: received in a later round of the same step, still after it
-  (void)tpp_link_conn_step(&rig.conn, 5, nullptr);  // the units are no valid packets: the core may say so
+  rig.script.Rx(Unit(30, 0x33));  // after the DOWN: received in a later round of the same
+                                  // step, still after it
+  (void)tpp_link_conn_step(
+      &rig.conn, 5, nullptr);  // the units are no valid packets: the core may say so
   const std::vector<std::string> want = {"up", "rx", "rx", "down", "rx"};
   EXPECT_EQ(rig.script.log, want);
   EXPECT_TRUE(rig.script.queue.empty());
@@ -113,7 +118,7 @@ TEST(ConnHooks, AnUpWithoutANonceStaysForTheNextStepAndLeavesTheLinkAlone) {
   EXPECT_EQ(rig.Mtu(), 244U);  // untouched
   EXPECT_EQ(next, 150U);
   EXPECT_EQ(tpp_link_conn_step(&rig.conn, 150, nullptr), TPP_LINK_E_IO);  // asks again
-  EXPECT_EQ(rig.script.queue.size(), 1U);                                 // the UNIT behind it waits
+  EXPECT_EQ(rig.script.queue.size(), 1U);  // the UNIT behind it waits
   rig.script.nonce_value = 77;
   EXPECT_EQ(tpp_link_conn_step(&rig.conn, 250, nullptr), TPP_LINK_OK);
   EXPECT_EQ(rig.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_HELLO));

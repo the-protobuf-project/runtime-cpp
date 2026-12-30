@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/memory/connect_test_rig.hpp The rig of connect_test.cc: its constants, types and helpers, apart from its tests. @ingroup link_memory */
+/** @file link/drivers/memory/connect_test_rig.hpp The rig of connect_test.cc: its
+ * constants, types and helpers, apart from its tests. @ingroup link_memory */
 #ifndef LINK_DRIVERS_MEMORY_CONNECT_TEST_RIG_HPP_
 #define LINK_DRIVERS_MEMORY_CONNECT_TEST_RIG_HPP_
 
@@ -31,8 +32,10 @@ struct Wire {
     c.mem_ba_len = sizeof ba;
     EXPECT_EQ(tpp_host_pair_init(&pair, &c), TPP_LINK_OK);
   }
-  tpp_host_pair pair = {};                                                                  ///< The two ends.
-  std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};  ///< The memory of each direction.
+  /// The two ends.
+  tpp_host_pair pair = {};
+  /// The memory of each direction.
+  std::uint8_t ab[TPP_HOST_QUEUE_MEM(8, kMtu)] = {}, ba[TPP_HOST_QUEUE_MEM(8, kMtu)] = {};
 };
 
 /// The config of these tests: the memory MTU and the requirement asked for.
@@ -55,27 +58,32 @@ inline bool IsZero(const tpp_link_conn& c) {
   return std::all_of(b, b + sizeof c, [](std::uint8_t x) { return x == 0; });
 }
 
-/// Both ends step until the handshake is over; false if it was not in 200 ms of virtual time.
+/// Both ends step until the handshake is over; false if it was not in 200 ms of virtual
+/// time.
 inline bool Open(tpp_link_conn& a, tpp_link_conn& b, std::uint64_t& now) {
   for (const std::uint64_t end = now + 200; now < end; now++) {
     tpp_link_conn_step(&a, now, nullptr);
     tpp_link_conn_step(&b, now, nullptr);
-    if (tpp_link_get_state(tpp_link_conn_link(&a)) == TPP_LINK_STATE_OPEN && tpp_link_get_state(tpp_link_conn_link(&b)) == TPP_LINK_STATE_OPEN) {
+    if (tpp_link_get_state(tpp_link_conn_link(&a)) == TPP_LINK_STATE_OPEN &&
+        tpp_link_get_state(tpp_link_conn_link(&b)) == TPP_LINK_STATE_OPEN) {
       return true;
     }
   }
   return false;
 }
 
-/// The nonce of the HELLO that waits at end 1 of the wire (bytes 2 to 5, little endian), 0 when none waits.
+/// The nonce of the HELLO that waits at end 1 of the wire (bytes 2 to 5, little endian),
+/// 0 when none waits.
 inline std::uint32_t Heard(tpp_host_pair& pair) {
   tpp_link_transport_ops ops;
   std::uint8_t unit[kMtu] = {};
   std::uint32_t len = 0;
-  if (tpp_host_pair_ops(&pair, 1, &ops) != TPP_LINK_OK || ops.receive(ops.user, unit, sizeof unit, &len) != TPP_LINK_OK || len < 22) {
+  if (tpp_host_pair_ops(&pair, 1, &ops) != TPP_LINK_OK ||
+      ops.receive(ops.user, unit, sizeof unit, &len) != TPP_LINK_OK || len < 22) {
     return 0;
   }
-  return static_cast<std::uint32_t>(unit[2]) | static_cast<std::uint32_t>(unit[3]) << 8 | static_cast<std::uint32_t>(unit[4]) << 16 |
+  return static_cast<std::uint32_t>(unit[2]) | static_cast<std::uint32_t>(unit[3]) << 8 |
+         static_cast<std::uint32_t>(unit[4]) << 16 |
          static_cast<std::uint32_t>(unit[5]) << 24;
 }
 

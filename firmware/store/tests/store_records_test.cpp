@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/store/tests/store_records_test.cpp store_records_test.cpp: a store that refuses gives the defaults and says why, values of other versions and an unknown record format, a range of keys erased with its neighbours kept, and an equal or too large value. @ingroup fw_store */
+/** @file firmware/store/tests/store_records_test.cpp store_records_test.cpp: a store that
+ * refuses gives the defaults and says why, values of other versions and an unknown record
+ * format, a range of keys erased with its neighbours kept, and an equal or too large
+ * value. @ingroup fw_store */
 #include <array>
 #include <cstring>
 #include <utility>
@@ -55,7 +58,8 @@ TEST(Store, AnOlderAndANewerValueLoadAndTheRestIsTheDefault) {
 
 TEST(Store, AnUnknownRecordFormatIsIgnoredAndKept) {
   sim::reset();
-  std::byte raw[8]{std::byte{2}, std::byte{0xEE}, std::byte{1}, std::byte{2}};  // version 2: another layout, with its CRC at the end
+  std::byte raw[8]{std::byte{2}, std::byte{0xEE}, std::byte{1},
+                   std::byte{2}};  // version 2: another layout, with its CRC at the end
   const std::uint32_t crc = tpp::fw::Crc32({raw, 4});
   for (int i = 0; i < 4; ++i) {
     raw[4 + i] = static_cast<std::byte>((crc >> (8 * i)) & 0xFFu);
@@ -78,7 +82,8 @@ TEST(Store, ARangeOfKeysIsFoundAndErasedAndItsNeighboursStay) {
   EXPECT_EQ(tpp_hw_store_next(1001, 1999, &key), TPP_LINK_OK);
   EXPECT_EQ(key, 1999u);
   EXPECT_EQ(tpp_hw_store_next(1001, 1998, &key), TPP_LINK_E_NOT_FOUND);
-  for (const auto& [first, last] : {std::pair{0u, 5u}, std::pair{6u, 5u}, std::pair{1u, 65536u}}) {
+  for (const auto& [first, last] :
+       {std::pair{0u, 5u}, std::pair{6u, 5u}, std::pair{1u, 65536u}}) {
     EXPECT_EQ(tpp_hw_store_next(first, last, &key), TPP_LINK_E_INVALID_ARGUMENT);
   }
   EXPECT_EQ(s.look_range(1000, 1999), Found::Value);

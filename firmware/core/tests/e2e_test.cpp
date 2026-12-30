@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/e2e_test.cpp e2e_test.cpp: the whole way over Link's memory transport: the host switches the lamp, the LED and the relay follow, and a method the application does not have is refused. @ingroup fw_core */
+/** @file firmware/core/tests/e2e_test.cpp e2e_test.cpp: the whole way over Link's memory
+ * transport: the host switches the lamp, the LED and the relay follow, and a method the
+ * application does not have is refused. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Life;
@@ -67,12 +69,14 @@ TEST(EndToEnd, APayloadThatIsTooLongIsRefusedAndNeverReachesTheApplication) {
   Rig<> r;
   ASSERT_TRUE(r.Start());
   ASSERT_TRUE(r.RunOpen());
-  ASSERT_TRUE(r.host.echo(24, r.now).ok());  // 26 bytes encoded: the largest message of the table; the application answers it
+  ASSERT_TRUE(r.host.echo(24, r.now).ok());  // 26 bytes encoded: the largest message of
+                                             // the table; the application answers it
   ASSERT_TRUE(r.RunAnswer());
   EXPECT_EQ(r.host.answer.status, Rpc::Ok);
   EXPECT_EQ(r.host.answer.echoed, 24);
   EXPECT_EQ(r.app.echo_runs, 1);
-  // The host's link allows 64 bytes, the device told it 26: one byte more is refused by Link before it leaves.
+  // The host's link allows 64 bytes, the device told it 26: one byte more is refused by
+  // Link before it leaves.
   EXPECT_EQ(r.host.echo(25, r.now), tpp::link::Status::TooLarge);
   EXPECT_EQ(r.host.echo(60, r.now), tpp::link::Status::TooLarge);
   r.RunFor(200);

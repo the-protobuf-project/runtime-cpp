@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/receive_test.cc The receive side of the channel layer (spec.md sections 5.1 to 5.4, 6.2): sequence rules, admission, reassembly, progress ACKs. @ingroup link_tests */
+/** @file link/tests/channel/receive_test.cc The receive side of the channel layer
+ * (spec.md sections 5.1 to 5.4, 6.2): sequence rules, admission, reassembly, progress
+ * ACKs. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -149,7 +151,8 @@ TEST(Receive, AFirstFragmentWithMoreThanTotalLenIsDroppedAndTouchesNoSequenceSta
   EXPECT_COUNT(r, drop_bad_fragment, 1U);
   (void)r.Rx("1210002001");  // seq 0 is still the current one
   EXPECT_EQ(r.Tx(), "201000");
-  (void)r.Rx("1010002001");  // best effort, with the same defect: it does not set the last seq either
+  (void)r.Rx("1010002001");  // best effort, with the same defect: it does not set the
+                             // last seq either
   EXPECT_EQ(App().delivered.size(), 2U);
 }
 

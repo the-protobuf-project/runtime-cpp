@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/crypto/src/host_config.h
- * What a computer builds of Mbed TLS 4 (tf-psa-crypto): only what psa.c asks for. As ESP-IDF does, the library may assume that nobody else writes the buffers of a call
- * (so in-place use is tested as the device runs it), and takes random numbers from outside.
+ * What a computer builds of Mbed TLS 4 (tf-psa-crypto): only what psa.c asks for. As
+ * ESP-IDF does, the library may assume that nobody else writes the buffers of a call (so
+ * in-place use is tested as the device runs it), and takes random numbers from outside.
  * @ingroup fw_crypto */
 #ifndef TPP_FIRMWARE_CRYPTO_HOST_CONFIG_H_
 #define TPP_FIRMWARE_CRYPTO_HOST_CONFIG_H_

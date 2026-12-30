@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/messages/deliver_test.cc The delivery of messages (spec.md sections 5.4 step 8, 7.3 and 3.6): on_message, the final ACK status that its result gives, the counters
- * HANDLER_BAD_RESULT and REFUSED_*, the id check, REPLY and CANCEL, and what a callback may call. The tests of the id check, REPLY and CANCEL, and what a callback may call are in deliver_ids_test.cc. @ingroup link_tests */
+/** @file link/tests/messages/deliver_test.cc The delivery of messages (spec.md
+ * sections 5.4 step 8, 7.3 and 3.6): on_message, the final ACK status that its result
+ * gives, the counters HANDLER_BAD_RESULT and REFUSED_*, the id check, REPLY and CANCEL,
+ * and what a callback may call. The tests of the id check, REPLY and CANCEL, and what a
+ * callback may call are in deliver_ids_test.cc. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 
@@ -78,7 +81,8 @@ TEST(Deliver, TheResultOfTheHandlerIsTheFinalAckStatus) {
     std::uint32_t status;
     std::uint32_t bad;  // HANDLER_BAD_RESULT after this row
   };
-  // OK, BUSY, NO_HANDLER, UNKNOWN_ID, UNSUPPORTED and MALFORMED (the C API's INVALID_ARGUMENT) are the results a handler may give (7.3).
+  // OK, BUSY, NO_HANDLER, UNKNOWN_ID, UNSUPPORTED and MALFORMED (the C API's
+  // INVALID_ARGUMENT) are the results a handler may give (7.3).
   const Row rows[] = {{TPP_LINK_OK, 0, 0},
                       {TPP_LINK_E_BUSY, 1, 0},
                       {TPP_LINK_E_NO_HANDLER, 6, 0},
@@ -107,7 +111,8 @@ TEST(Deliver, TheResultOfTheHandlerIsTheFinalAckStatus) {
   EXPECT_COUNT(r, refused_no_handler, 1U);
   EXPECT_COUNT(r, refused_unknown_id, 1U);
   EXPECT_COUNT(r, refused_unsupported, 1U);
-  EXPECT_COUNT(r, refused_malformed, 8U) << "the MALFORMED of the handler and the 7 results Link cannot use";
+  EXPECT_COUNT(r, refused_malformed, 8U)
+      << "the MALFORMED of the handler and the 7 results Link cannot use";
 }
 
 TEST(Deliver, ARefusedBestEffortPublishIsCountedAndNotAnswered) {

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/duo.h Two real links over the fake stack: the peripheral is a conn of the binding (connect or use), the central a second Link in the test over a mirror of
- * the stack (what the central's phone sees of it). Both run in the test's thread, in real time; the fake stack posts from its own task. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/duo.h Two real links over the fake stack: the
+ * peripheral is a conn of the binding (connect or use), the central a second Link in the
+ * test over a mirror of the stack (what the central's phone sees of it). Both run in the
+ * test's thread, in real time; the fake stack posts from its own task.
+ * @ingroup link_bluetooth */
 #ifndef TPP_LINK_BLUETOOTH_TEST_DUO_H_
 #define TPP_LINK_BLUETOOTH_TEST_DUO_H_
 
@@ -14,12 +17,15 @@
 
 namespace bttest {
 
-/// The central: a link whose transport is the stack seen from the other side. It is up while the stack says the subscription stands, its unit size is
-/// ATT_MTU - 3 up to 244 (at least 20, 20 at the start of every connection), a unit it sends is one write, what the stack took is what it receives.
+/// The central: a link whose transport is the stack seen from the other side. It is up
+/// while the stack says the subscription stands, its unit size is ATT_MTU - 3 up to 244
+/// (at least 20, 20 at the start of every connection), a unit it sends is one write, what
+/// the stack took is what it receives.
 class Mirror {
  public:
   /// A central for the app, over the stack.
-  explicit Mirror(App& app, Stack& stack) : app_(app), stack_(stack), mem_(tpp_link_state_size(&cfg_)) {}
+  explicit Mirror(App& app, Stack& stack)
+      : app_(app), stack_(stack), mem_(tpp_link_state_size(&cfg_)) {}
   /// Ends the link of the central.
   ~Mirror() {
     if (app_.link != nullptr) {
@@ -33,13 +39,15 @@ class Mirror {
     mem_ = tpp_test::Block(tpp_link_state_size(&cfg_));
     EXPECT_EQ(tpp_link_init(mem_.data(), mem_.size(), &cfg_, &app_.link), TPP_LINK_OK);
   }
-  /// The central's application noticed that nothing answers and starts the session again (a peripheral that lost its session says nothing).
+  /// The central's application noticed that nothing answers and starts the session again
+  /// (a peripheral that lost its session says nothing).
   void Restart() {
     if (up_) {
       Down(app_.now);
     }
   }
-  /// One round of the central at time now: the stack's state to the link, the units in, the timers, the units out.
+  /// One round of the central at time now: the stack's state to the link, the units in,
+  /// the timers, the units out.
   void Step(std::uint64_t now) {
     app_.now = now;
     if (stack_.epoch != epoch_) {
@@ -52,7 +60,8 @@ class Mirror {
     if (up_ && !(stack_.subscribed && stack_.connected)) {
       Down(now);
     }
-    const std::uint32_t unit = static_cast<std::uint32_t>(std::clamp(stack_.att.load() - 3, 20, 244));
+    const std::uint32_t unit =
+        static_cast<std::uint32_t>(std::clamp(stack_.att.load() - 3, 20, 244));
     if (stack_.subscribed && stack_.connected && !up_) {
       tpp_link_set_mtu(app_.link, unit, now);
       unit_ = unit;
@@ -67,7 +76,9 @@ class Mirror {
     tpp_link_tick(app_.link, now);
     Bytes out(300);
     std::uint32_t n = 0;
-    while (up_ && tpp_link_poll_send(app_.link, out.data(), 300, &n, now) == TPP_LINK_OK && n != 0) {
+    while (up_ &&
+           tpp_link_poll_send(app_.link, out.data(), 300, &n, now) == TPP_LINK_OK &&
+           n != 0) {
       stack_.Write(Bytes(out.begin(), out.begin() + n));
     }
   }
@@ -111,7 +122,8 @@ class Duo {
   /// Steps both until done() or ms of real time have passed; true when done.
   bool Run(const std::function<bool()>& done, int ms = 5000) {
     const std::uint64_t end = tpp_os_now_ms() + static_cast<std::uint64_t>(ms);
-    for (std::uint64_t now = tpp_os_now_ms(); now < end && !done(); now = tpp_os_now_ms()) {
+    for (std::uint64_t now = tpp_os_now_ms(); now < end && !done();
+         now = tpp_os_now_ms()) {
       peripheral.now = now;
       central.now = now;
       peripheral.Answer();
@@ -122,7 +134,8 @@ class Duo {
     }
     return done();
   }
-  /// Runs until nothing has been sent for 30 ms and the pump keeps no unit, so that what a test counts next is its own.
+  /// Runs until nothing has been sent for 30 ms and the pump keeps no unit, so that what
+  /// a test counts next is its own.
   void Settle() {
     int seen = -1;
     std::uint64_t since = tpp_os_now_ms();

@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/continuation_test.cc A continuation fragment (offset > 0) is not admitted again (spec.md sections 3.2 rule 5 and 5.4): its kind nibble is not looked at, it is
- * matched to its slot, and with no slot it is answered BUSY (acknowledged) or dropped (NO_SLOT) whatever the nibble says. @ingroup link_tests */
+/** @file link/tests/channel/continuation_test.cc A continuation fragment (offset > 0) is
+ * not admitted again (spec.md sections 3.2 rule 5 and 5.4): its kind nibble is not looked
+ * at, it is matched to its slot, and with no slot it is answered BUSY (acknowledged) or
+ * dropped (NO_SLOT) whatever the nibble says. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -56,9 +58,11 @@ TEST(Continuation, AContinuationWithNoSlotIsBusyInEveryStateAndNeverRefusesASetu
   Rig r;
   r.Establish();  // ESTABLISHED: the peer's SETUP is not processed, setup_timeout runs
   const std::uint64_t deadline = tpp_link_next_deadline(r.l());
-  (void)r.Rx("13300002CCDD");  // channel 3 is not receive-ready, and still no NOT_OPEN: BUSY
+  (void)r.Rx(
+      "13300002CCDD");  // channel 3 is not receive-ready, and still no NOT_OPEN: BUSY
   EXPECT_EQ(r.Tx(), "203100");
-  (void)r.Rx("13000002CCDD");  // channel 0, the nibble says SETUP: BUSY, and that is no refusal of a SETUP
+  (void)r.Rx("13000002CCDD");  // channel 0, the nibble says SETUP: BUSY, and that is no
+                               // refusal of a SETUP
   EXPECT_EQ(r.Tx(), "200100");
   EXPECT_COUNT(r, refused_busy, 2U);
   EXPECT_COUNT(r, refused_not_open, 0U);

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/runner/record.h record.h: what the harness remembers (callbacks, in order) and how it reports a failure. @ingroup link_tests */
+/** @file link/tests/vectors/runner/record.h record.h: what the harness remembers
+ * (callbacks, in order) and how it reports a failure. @ingroup link_tests */
 #ifndef TPP_TESTS_VEC_RECORD_H_
 #define TPP_TESTS_VEC_RECORD_H_
 
@@ -11,7 +12,8 @@
 
 namespace linkvec {
 
-/** One callback of the link, recorded in the order it happened and compared by a "got" step. */
+/** One callback of the link, recorded in the order it happened and compared by a "got"
+ * step. */
 struct Record {
   /** Which callback it was. */
   enum class Kind : std::uint8_t {
@@ -42,10 +44,12 @@ struct Record {
   std::int32_t arg = 0;
   /** Event: its second argument (STREAM_FAILED: the status of spec.md section 7.5). */
   std::int32_t arg2 = 0;
-  /** Item and ritem: the call id is in call. Message, request and result: the payload bytes (copied inside the callback). */
+  /** Item and ritem: the call id is in call. Message, request and result: the payload
+   * bytes (copied inside the callback). */
   Bytes payload;
 
-  /** The record in the words of a "got" step, for example "message ch=1 id=33 ack=0 payload=0102". */
+  /** The record in the words of a "got" step, for example "message ch=1 id=33 ack=0
+   * payload=0102". */
   std::string Describe() const;
 };
 
@@ -55,7 +59,8 @@ struct Failure {
   std::string file;
   /** The case name. */
   std::string name;
-  /** Line of the failing step (the "end" line when callbacks were left over, the "case" line for the setup). */
+  /** Line of the failing step (the "end" line when callbacks were left over, the "case"
+   * line for the setup). */
   int line = 0;
   /** The step as written; empty for the setup and the end of a case. */
   std::string step;

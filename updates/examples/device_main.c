@@ -1,9 +1,15 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file updates/examples/device_main.c The updates device on a computer: the core of tpp_updates over the fake platform (plat.h) and the glue of the service on a Link over UDP on 127.0.0.1. It says what it does in lines that
-   begin with "device: " (README.md of this folder). Usage: updates_device --port N --peer M --image-slot-size BYTES --state FILE [--profile esp|mcuboot] [--health ok|failed]
-   [--healthy-ms N] [--trial-timeout-ms N] [--seconds S]. Exit code: 0 stopped (SIGINT, SIGTERM, or SECONDS); 75 the core asked for a restart and the state is saved (start it again with the
-   same FILE); 2 usage; 4 the port is taken; 1 anything else. The state in FILE is kept as the device goes (plat.h), so SIGKILL leaves what a power cut would. @ingroup updates_examples */
+/** @file updates/examples/device_main.c The updates device on a computer: the core of
+   tpp_updates over the fake platform (plat.h) and the glue of the service on a Link over
+   UDP on 127.0.0.1. It says what it does in lines that begin with "device: " (README.md
+   of this folder). Usage: updates_device --port N --peer M --image-slot-size BYTES
+   --state FILE [--profile esp|mcuboot] [--health ok|failed]
+   [--healthy-ms N] [--trial-timeout-ms N] [--seconds S]. Exit code: 0 stopped (SIGINT,
+   SIGTERM, or SECONDS); 75 the core asked for a restart and the state is saved (start it
+   again with the same FILE); 2 usage; 4 the port is taken; 1 anything else. The state in
+   FILE is kept as the device goes (plat.h), so SIGKILL leaves what a power cut would.
+   @ingroup updates_examples */
 #include <inttypes.h>
 #include <signal.h>
 #include <stdio.h>
@@ -33,12 +39,16 @@ static void on_signal(int sig) {
 }
 
 /** The record hook of the core: prints each record the device writes. */
-static void note(void *user, uint32_t attempt, uint32_t state, uint32_t offset, uint32_t size) {
+static void note(void *user, uint32_t attempt, uint32_t state, uint32_t offset,
+                 uint32_t size) {
     (void)user;
-    printf("device: record attempt %" PRIu32 " state %" PRIu32 " offset %" PRIu32 " of %" PRIu32 "\n", attempt, state, offset, size);
+    printf("device: record attempt %" PRIu32 " state %" PRIu32 " offset %" PRIu32
+           " of %" PRIu32 "\n",
+           attempt, state, offset, size);
 }
 
-/** Parses w as a decimal number no greater than max into *out; 1 when it is one, else 0. */
+/** Parses w as a decimal number no greater than max into *out; 1 when it is one, else 0.
+ */
 static int number(const char *w, uint32_t *out, uint32_t max) {
     char *end = NULL;
     const unsigned long v = strtoul(w, &end, 10);
@@ -54,7 +64,8 @@ typedef struct args {
     const char *state;
 } args;
 
-/** Reads the command line into a; 0 when an option is unknown or its value is not valid. */
+/** Reads the command line into a; 0 when an option is unknown or its value is not valid.
+ */
 static int parse(int argc, char **argv, args *a) {
     a->healthy_ms = 600000u, a->trial_ms = 1800000u, a->profile = FAKE_BOOT_ESP;
     for (int i = 1; i + 1 < argc; i += 2) {
@@ -76,23 +87,28 @@ static int parse(int argc, char **argv, args *a) {
             a->health = strcmp(v, "failed") == 0;
         }
     }
-    return argc % 2 == 1 && a->port != 0u && a->peer != 0u && a->slot >= 4096u && a->state != NULL;
+    return argc % 2 == 1 && a->port != 0u && a->peer != 0u && a->slot >= 4096u &&
+           a->state != NULL;
 }
 
-/** Makes the updates core over the fake platform with the options of the command line; null when it cannot be made. */
+/** Makes the updates core over the fake platform with the options of the command line;
+ * null when it cannot be made. */
 /* [start] */
 static tpp_updates *start_core(const args *a) {
     tpp_updates_config c;
     tpp_updates *u = NULL;
     memset(&c, 0, sizeof c);
     c.struct_size = (uint32_t)sizeof c, c.abi_version = TPP_UPDATES_ABI_VERSION;
-    c.boot = &g_plat.d.boot.ops, c.slot = &g_plat.d.slot.ops, c.store = &g_plat.d.store.ops, c.crypto = &g_plat.d.crypto, c.clock = &g_plat.d.clock,
+    c.boot = &g_plat.d.boot.ops, c.slot = &g_plat.d.slot.ops,
+    c.store = &g_plat.d.store.ops, c.crypto = &g_plat.d.crypto, c.clock = &g_plat.d.clock,
     c.hooks = &g_plat.d.hooks;
     memset(c.product_id, 0x50, 16);
     c.staging_count = 2u, c.max_chunk = 192u;
-    c.confirm.mode = TPP_UPDATES_CONFIRM_HOST_OR_SELF, c.confirm.healthy_ms = a->healthy_ms, c.confirm.trial_timeout_ms = a->trial_ms;
+    c.confirm.mode = TPP_UPDATES_CONFIRM_HOST_OR_SELF,
+    c.confirm.healthy_ms = a->healthy_ms, c.confirm.trial_timeout_ms = a->trial_ms;
     g_plat.d.h.health = a->health ? TPP_UPDATES_HEALTH_FAILED : TPP_UPDATES_HEALTH_OK;
-    if ((uint32_t)tpp_updates_memory_size(&c) > sizeof g_core_mem || tpp_updates_init(g_core_mem, (uint32_t)sizeof g_core_mem, &c, &u) != 0 ||
+    if ((uint32_t)tpp_updates_memory_size(&c) > sizeof g_core_mem ||
+        tpp_updates_init(g_core_mem, (uint32_t)sizeof g_core_mem, &c, &u) != 0 ||
         tpp_updates_start(u) != 0) {
         return NULL;
     }
@@ -100,7 +116,8 @@ static tpp_updates *start_core(const args *a) {
 }
 /* [start] */
 
-/* The link: the hub with the service, the config, UDP, then the service on the link. 0, EXIT_PORT-like 4 for a port that is taken, else 1. */
+/* The link: the hub with the service, the config, UDP, then the service on the link. 0,
+ * EXIT_PORT-like 4 for a port that is taken, else 1. */
 static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
     tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config),
                            .max_packet = UNIT,
@@ -111,9 +128,12 @@ static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
                            .tx_slots = 4u,
                            .max_calls = 4u,
                            .stream_window = 2u};
-    tpp_link_udp_options udp = {TPP_LINK_HEAD(tpp_link_udp_options), .bind_ip = "127.0.0.1", .bind_port = a->port, .mtu = UNIT};
+    tpp_link_udp_options udp = {TPP_LINK_HEAD(tpp_link_udp_options),
+                                .bind_ip = "127.0.0.1", .bind_port = a->port,
+                                .mtu = UNIT};
     char address[32];
-    int32_t rc = tpp_updates_attach(&g_hub, g_svc_mem, (uint32_t)sizeof g_svc_mem, u, 2u, svc);
+    int32_t rc =
+        tpp_updates_attach(&g_hub, g_svc_mem, (uint32_t)sizeof g_svc_mem, u, 2u, svc);
     if (rc == TPP_UPDATES_OK) {
         rc = tpp_link_hub_fill(&g_hub, &cfg);
     }
@@ -121,14 +141,20 @@ static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
         return 1;
     }
     (void)snprintf(address, sizeof address, "127.0.0.1:%" PRIu32, a->peer);
-    rc = tpp_link_udp_connect(&g_conn, address, &udp, &cfg, g_link_mem, sizeof g_link_mem);
+    rc =
+        tpp_link_udp_connect(&g_conn, address, &udp, &cfg, g_link_mem, sizeof g_link_mem);
     if (rc == TPP_LINK_E_IO) {
         return 4;
     }
-    return rc == TPP_LINK_OK && tpp_updates_use(*svc, tpp_link_conn_link(&g_conn)) == TPP_UPDATES_OK ? 0 : 1;
+    return rc == TPP_LINK_OK &&
+                   tpp_updates_use(*svc, tpp_link_conn_link(&g_conn)) == TPP_UPDATES_OK
+               ? 0
+               : 1;
 }
 
-/** Runs the device: opens the platform from its state file, starts the core and the service on a Link over UDP, and polls them until it is stopped; the exit code of the file comment. */
+/** Runs the device: opens the platform from its state file, starts the core and the
+ * service on a Link over UDP, and polls them until it is stopped; the exit code of the
+ * file comment. */
 int main(int argc, char **argv) {
     args a;
     tpp_updates *u;
@@ -140,13 +166,18 @@ int main(int argc, char **argv) {
     (void)setvbuf(stdout, NULL, _IOLBF, 0);
     if (!parse(argc, argv, &a)) {
         (void)fprintf(stderr,
-                      "usage: %s --port N --peer M --image-slot-size BYTES --state FILE [--profile esp|mcuboot] [--health ok|failed] [--healthy-ms N] "
+                      "usage: %s --port N --peer M --image-slot-size BYTES --state FILE "
+                      "[--profile esp|mcuboot] [--health ok|failed] [--healthy-ms N] "
                       "[--trial-timeout-ms N] [--seconds S]\n",
                       argv[0]);
         return 2;
     }
-    printf("device: updates_device (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32 " to 127.0.0.1:%" PRIu32 "\n", a.port, a.peer);
-    printf("device: platform: FAKE (no real flash, no real bootloader), slot %" PRIu32 " bytes, state file %s\n", a.slot, a.state);
+    printf("device: updates_device (C, runtime-cpp), UDP 127.0.0.1:%" PRIu32
+           " to 127.0.0.1:%" PRIu32 "\n",
+           a.port, a.peer);
+    printf("device: platform: FAKE (no real flash, no real bootloader), slot %" PRIu32
+           " bytes, state file %s\n",
+           a.slot, a.state);
     u = plat_open(&g_plat, a.state, a.slot, a.profile) == 0 ? start_core(&a) : NULL;
     if (u == NULL) {
         return printf("device: set-up failed\n"), 1;
@@ -155,16 +186,20 @@ int main(int argc, char **argv) {
     memset(&st, 0, sizeof st);
     st.struct_size = (uint32_t)sizeof st, st.abi_version = TPP_UPDATES_ABI_VERSION;
     (void)tpp_updates_status_get(u, &st);
-    printf("device: running %u.%u.%u.%" PRIu32 " %s, state %" PRIu32 " attempt %" PRIu32 "\n", st.running.major, st.running.minor, st.running.revision,
-           st.running.build, st.running_confirmed ? "confirmed" : "in trial", st.state, st.attempt_id);
+    printf("device: running %u.%u.%u.%" PRIu32 " %s, state %" PRIu32 " attempt %" PRIu32
+           "\n",
+           st.running.major, st.running.minor, st.running.revision, st.running.build,
+           st.running_confirmed ? "confirmed" : "in trial", st.state, st.attempt_id);
     rc = open_link(&a, u, &svc);
     if (rc != 0) {
-        return printf("device: %s\n", rc == 4 ? "cannot bind the port" : "set-up failed"), rc;
+        return printf("device: %s\n", rc == 4 ? "cannot bind the port" : "set-up failed"),
+               rc;
     }
     (void)signal(SIGINT, on_signal), (void)signal(SIGTERM, on_signal);
     printf("device: listening\n");
     start = tpp_os_now_ms();
-    while (!g_stop && !g_plat.d.cut.dead && (a.seconds == 0u || tpp_os_now_ms() - start < (uint64_t)a.seconds * 1000u)) {
+    while (!g_stop && !g_plat.d.cut.dead &&
+           (a.seconds == 0u || tpp_os_now_ms() - start < (uint64_t)a.seconds * 1000u)) {
         now = tpp_os_now_ms(), g_plat.d.now_ms = now - start;
         (void)tpp_link_conn_step(&g_conn, now, &next);
         while (tpp_link_hub_poll(&g_hub, now) != 0) {
@@ -174,7 +209,9 @@ int main(int argc, char **argv) {
         (void)tpp_link_conn_step(&g_conn, now, &next);
         until = next;
         if (wake != UINT64_MAX && wake + start < until) {
-            until = wake + start; /* the core's time is the time since the start of the program */
+            until =
+                wake +
+                start; /* the core's time is the time since the start of the program */
         }
         if (wake == 0u) {
             until = now; /* the core has more to do now */

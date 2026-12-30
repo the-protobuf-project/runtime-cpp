@@ -1,19 +1,23 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/fake_port.cc What the port functions of port.h do on the fake stack (fake_port_c.cc has the C functions), and the records that the stack posts to the binding. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/fake_port.cc What the port functions of port.h do on
+ * the fake stack (fake_port_c.cc has the C functions), and the records that the stack
+ * posts to the binding. @ingroup link_bluetooth */
 #include <string>
 
 #include "link/drivers/bluetooth/test/fake.h"
 
 namespace btfake {
 
-/// Posts one record to the bound binding (nothing when none is bound) and counts the posts it refused.
+/// Posts one record to the bound binding (nothing when none is bound) and counts the
+/// posts it refused.
 void Stack::PostLocked(int kind, int generation, int value, const Bytes& bytes) {
   if (sink_ == nullptr) {
     return;
   }
-  const std::int32_t rc = post_rc =
-      tpp_bt_post(sink_, static_cast<std::uint8_t>(kind), static_cast<std::uint8_t>(generation), value, bytes.data(), static_cast<std::uint16_t>(bytes.size()));
+  const std::int32_t rc = post_rc = tpp_bt_post(
+      sink_, static_cast<std::uint8_t>(kind), static_cast<std::uint8_t>(generation),
+      value, bytes.data(), static_cast<std::uint16_t>(bytes.size()));
   if (rc == TPP_LINK_E_WOULD_BLOCK) {
     refused_posts++;
   }
@@ -29,7 +33,8 @@ void Stack::DropLocked(int reason) {
   PostLocked(TPP_BT_DISCONNECTED, generation_, reason, {});
 }
 
-/// Reports the open notification with value, unless the connection of generation ended first; a taken unit goes to what the central heard.
+/// Reports the open notification with value, unless the connection of generation ended
+/// first; a taken unit goes to what the central heard.
 void Stack::Finish(std::int32_t value, const Bytes& unit, int generation) {
   if (!open_ || !connected_ || generation != generation_) {
     return;  // the connection ended first: nothing is reported
@@ -41,7 +46,8 @@ void Stack::Finish(std::int32_t value, const Bytes& unit, int generation) {
   PostLocked(TPP_BT_NOTIFIED, generation, value, {});
 }
 
-/// The port's register: counts it and remembers encrypted; with FailRegister on it answers E_IO and sets error 77.
+/// The port's register: counts it and remembers encrypted; with FailRegister on it
+/// answers E_IO and sets error 77.
 std::int32_t Stack::PortRegister(std::uint32_t enc) {
   const std::lock_guard<std::mutex> lock(m_);
   registers++;
@@ -60,9 +66,11 @@ std::int32_t Stack::PortRegister(std::uint32_t enc) {
   return TPP_LINK_OK;
 }
 
-/// The port's bind: binds sink, or unbinds when it is null; returns only when no callback can post any more.
+/// The port's bind: binds sink, or unbinds when it is null; returns only when no callback
+/// can post any more.
 std::int32_t Stack::PortBind(tpp_bt_sink* sink) {
-  const std::lock_guard<std::mutex> lock(m_);  // holding it is what makes unbinding return only when no callback can post
+  const std::lock_guard<std::mutex> lock(
+      m_);  // holding it is what makes unbinding return only when no callback can post
   if (sink == nullptr) {
     sink_ = nullptr;
     unbinds++;
@@ -75,7 +83,8 @@ std::int32_t Stack::PortBind(tpp_bt_sink* sink) {
   sink_ = sink;
   binds++;
   preferred_unit = tpp_bt_sink_max_unit(sink);
-  if (connected_) {  // a central that is there already: say so, in the order of the events
+  if (connected_) {  // a central that is there already: say so, in the order of the
+                     // events
     PostLocked(TPP_BT_CONNECTED, generation_, 0, {});
     PostLocked(TPP_BT_MTU, generation_, att_, {});
     if (subscribed_) {
@@ -85,7 +94,8 @@ std::int32_t Stack::PortBind(tpp_bt_sink* sink) {
   return TPP_LINK_OK;
 }
 
-/// The port's start: keeps the name n and runs; with FailStart on it answers E_IO and sets error 77.
+/// The port's start: keeps the name n and runs; with FailStart on it answers E_IO and
+/// sets error 77.
 std::int32_t Stack::PortStart(const char* n) {
   const std::lock_guard<std::mutex> lock(m_);
   starts++;
@@ -107,13 +117,15 @@ void Stack::PortStop() {
   DropLocked(0x16);
 }
 
-/// The port's notify: takes the unit or refuses it before the subscription, and reports it as the test chose (now, later, inline or held).
+/// The port's notify: takes the unit or refuses it before the subscription, and reports
+/// it as the test chose (now, later, inline or held).
 std::int32_t Stack::PortNotify(const std::uint8_t* unit, std::uint32_t len) {
   std::unique_lock<std::mutex> lock(m_);
   notifies++;
   log.emplace_back("notify");
   offered.emplace_back(unit, unit + len);
-  if (!connected_ || !subscribed_) {  // spec.md 4.6: no notification before the CCCD write
+  if (!connected_ ||
+      !subscribed_) {  // spec.md 4.6: no notification before the CCCD write
     violations++;
     return TPP_LINK_E_BAD_STATE;
   }

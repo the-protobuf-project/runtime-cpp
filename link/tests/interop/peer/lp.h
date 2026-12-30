@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/peer/lp.h The text helpers of "linkpeer 1" (docs/interop.md in the link repository): words, numbers and hex, shared by the peer and the orchestrator. @ingroup link_tests */
+/** @file link/tests/interop/peer/lp.h The text helpers of "linkpeer 1" (docs/interop.md
+ * in the link repository): words, numbers and hex, shared by the peer and the
+ * orchestrator. @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_LP_H_
 #define TPP_HOST_INTEROP_LP_H_
 
@@ -14,7 +16,8 @@ namespace tpp_interop {
 /// The line a peer prints first: the name and the version of the protocol.
 inline constexpr const char* kBanner = "linkpeer 1";
 
-/// Splits a line at single spaces into words (no empty words); a trailing CR or LF is dropped first.
+/// Splits a line at single spaces into words (no empty words); a trailing CR or LF is
+/// dropped first.
 inline std::vector<std::string> Split(const std::string& line) {
   std::vector<std::string> w;
   std::string cur;
@@ -34,8 +37,10 @@ inline std::vector<std::string> Split(const std::string& line) {
   return w;
 }
 
-/// Splits a command line at single spaces into words, exactly: one space between two words, so a double space, a leading or a trailing space gives an
-/// empty word; one CR directly before the end of the line is dropped (CRLF), a CR anywhere else stays in its word. An empty line has no words.
+/// Splits a command line at single spaces into words, exactly: one space between two
+/// words, so a double space, a leading or a trailing space gives an empty word; one CR
+/// directly before the end of the line is dropped (CRLF), a CR anywhere else stays in its
+/// word. An empty line has no words.
 inline std::vector<std::string> SplitStrict(std::string line) {
   if (!line.empty() && line.back() == '\r') {
     line.pop_back();
@@ -67,7 +72,8 @@ inline std::string ToHex(const std::uint8_t* p, std::size_t n) {
   return s;
 }
 
-/// Decodes hex of either case ("-" is no bytes) into out; false on an odd length or a character that is not a hex digit.
+/// Decodes hex of either case ("-" is no bytes) into out; false on an odd length or a
+/// character that is not a hex digit.
 inline bool FromHex(const std::string& s, std::vector<std::uint8_t>* out) {
   out->clear();
   if (s == "-") {
@@ -97,7 +103,8 @@ inline bool FromHex(const std::string& s, std::vector<std::uint8_t>* out) {
   return true;
 }
 
-/// Parses an unsigned decimal number (digits only, leading zeros allowed, at most 2^64-1); false for anything else.
+/// Parses an unsigned decimal number (digits only, leading zeros allowed, at most
+/// 2^64-1); false for anything else.
 inline bool ParseU64(const std::string& s, std::uint64_t* v) {
   if (s.empty()) {
     return false;
@@ -117,14 +124,16 @@ inline bool ParseU64(const std::string& s, std::uint64_t* v) {
   return true;
 }
 
-/// Parses a decimal number with an optional minus sign that fits 32 bits; false for anything else.
+/// Parses a decimal number with an optional minus sign that fits 32 bits; false for
+/// anything else.
 inline bool ParseI32(const std::string& s, std::int32_t* v) {
   const bool neg = !s.empty() && s[0] == '-';
   std::uint64_t u = 0;
   if (!ParseU64(neg ? s.substr(1) : s, &u) || u > (neg ? 2147483648ULL : 2147483647ULL)) {
     return false;
   }
-  *v = neg ? static_cast<std::int32_t>(-static_cast<std::int64_t>(u)) : static_cast<std::int32_t>(u);
+  *v = neg ? static_cast<std::int32_t>(-static_cast<std::int64_t>(u))
+           : static_cast<std::int32_t>(u);
   return true;
 }
 

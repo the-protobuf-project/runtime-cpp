@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/calls/hex.h The byte string of the calls rig (rig.h) and its hex form, as the vectors write units and payloads. @ingroup link_tests */
+/** @file link/tests/calls/hex.h The byte string of the calls rig (rig.h) and its hex
+ * form, as the vectors write units and payloads. @ingroup link_tests */
 #ifndef TPP_TESTS_CALLS_HEX_H_
 #define TPP_TESTS_CALLS_HEX_H_
 

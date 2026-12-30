@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/api/lifecycle_test.cc init, deinit, get_state, get_peer_info and get_counters: what is implemented in this scaffold. @ingroup link_tests */
+/** @file link/tests/api/lifecycle_test.cc init, deinit, get_state, get_peer_info and
+ * get_counters: what is implemented in this scaffold. @ingroup link_tests */
 #include <cstdint>
 #include <cstddef>
 #include <cstring>
@@ -32,8 +33,10 @@ TEST(Init, TooSmallMemoryStaysTheCallers) {
   const std::uint32_t need = tpp_link_state_size(&cfg);
   Block block(need);
   std::memset(block.data(), 0xAA, block.size());
-  tpp_link* l = reinterpret_cast<tpp_link*>(block.data());  // must be reset to NULL by the failure
-  EXPECT_EQ(tpp_link_init(block.data(), need - 1U, &cfg, &l), TPP_LINK_E_BUFFER_TOO_SMALL);
+  tpp_link* l =
+      reinterpret_cast<tpp_link*>(block.data());  // must be reset to NULL by the failure
+  EXPECT_EQ(tpp_link_init(block.data(), need - 1U, &cfg, &l),
+            TPP_LINK_E_BUFFER_TOO_SMALL);
   EXPECT_EQ(l, nullptr);
   for (std::uint32_t i = 0; i < need; ++i) {
     ASSERT_EQ(block.bytes()[i], 0xAAU);
@@ -44,10 +47,13 @@ TEST(Init, MisalignedOrNullMemoryIsRefused) {
   const tpp_link_config cfg = Config();
   Block block(tpp_link_state_size(&cfg) + 8U);
   tpp_link* l = nullptr;
-  EXPECT_EQ(tpp_link_init(block.bytes() + 4, block.size() - 8U, &cfg, &l), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_init(block.bytes() + 4, block.size() - 8U, &cfg, &l),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_init(nullptr, block.size(), &cfg, &l), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_init(block.data(), block.size(), nullptr, &l), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_init(block.data(), block.size(), &cfg, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_init(block.data(), block.size(), nullptr, &l),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_init(block.data(), block.size(), &cfg, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
 }
 
 TEST(Init, AbiMismatchIsReportedBeforeAnythingElse) {
@@ -61,7 +67,8 @@ TEST(Init, AbiMismatchIsReportedBeforeAnythingElse) {
   EXPECT_EQ(tpp_link_init(block.data(), block.size(), &cfg, &l), TPP_LINK_E_ABI_MISMATCH);
   cfg = Config();
   cfg.channels = 99;
-  EXPECT_EQ(tpp_link_init(block.data(), block.size(), &cfg, &l), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_init(block.data(), block.size(), &cfg, &l),
+            TPP_LINK_E_INVALID_ARGUMENT);
 }
 
 TEST(Init, StartsClosedWithNothingAgreed) {
@@ -88,9 +95,12 @@ TEST(Deinit, GivesTheMemoryBackZeroedExceptTheDeadMark) {
   tpp_link* l = nullptr;
   ASSERT_EQ(tpp_link_init(block.data(), block.size(), &cfg, &l), TPP_LINK_OK);
   EXPECT_EQ(tpp_link_deinit(l), TPP_LINK_OK);
-  const std::uint32_t mark = static_cast<std::uint32_t>(offsetof(tpp_link, session.state));
+  const std::uint32_t mark =
+      static_cast<std::uint32_t>(offsetof(tpp_link, session.state));
   for (std::uint32_t i = 0; i < block.size(); ++i) {
-    ASSERT_EQ(block.bytes()[i], i == mark ? static_cast<std::uint32_t>(TPP_LINK_STATE_DEAD) : 0U) << i;
+    ASSERT_EQ(block.bytes()[i],
+              i == mark ? static_cast<std::uint32_t>(TPP_LINK_STATE_DEAD) : 0U)
+        << i;
   }
   EXPECT_EQ(tpp_link_deinit(nullptr), TPP_LINK_E_INVALID_ARGUMENT);
 }
@@ -130,7 +140,8 @@ TEST(PeerInfo, ReportsTheAgreementAndHonoursStructSize) {
   EXPECT_EQ(info.tx_codec, TPP_LINK_CODEC_PROTOBUF);
   EXPECT_EQ(info.rx_codec, TPP_LINK_CODEC_RAW);
   EXPECT_EQ(tpp_link_get_state(l), static_cast<std::uint32_t>(TPP_LINK_STATE_OPEN));
-  // A caller with a bigger struct gets only the bytes the library knows; struct_size says how many.
+  // A caller with a bigger struct gets only the bytes the library knows; struct_size says
+  // how many.
   struct Bigger {
     tpp_link_peer_info base;
     std::uint32_t tail[2];
@@ -147,7 +158,8 @@ TEST(PeerInfo, ReportsTheAgreementAndHonoursStructSize) {
   EXPECT_EQ(tpp_link_get_peer_info(l, &info), TPP_LINK_E_ABI_MISMATCH);
   EXPECT_EQ(tpp_link_get_peer_info(l, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_get_peer_info(nullptr, &info), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_get_state(nullptr), static_cast<std::uint32_t>(TPP_LINK_STATE_CLOSED));
+  EXPECT_EQ(tpp_link_get_state(nullptr),
+            static_cast<std::uint32_t>(TPP_LINK_STATE_CLOSED));
 }
 
 TEST(Counters, ComeOutInTheOrderOfTheStruct) {

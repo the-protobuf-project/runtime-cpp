@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/early_session_test.cpp early_session_test.cpp: the session opens before Runner::start(): the device must still go LinkWait and Running, and the application hears of it once. @ingroup fw_core */
+/** @file firmware/core/tests/early_session_test.cpp early_session_test.cpp: the session
+ * opens before Runner::start(): the device must still go LinkWait and Running, and the
+ * application hears of it once. @ingroup fw_core */
 #include "claim_rig.hpp"
 
 using tpp::fw::Life;
@@ -10,7 +12,8 @@ namespace sim = tpp::fw::sim;
 namespace fv = fwtest::v1;
 
 namespace {
-/// Does all of an entry but start(), pumps both ends until the session is open, and only then starts.
+/// Does all of an entry but start(), pumps both ends until the session is open, and only
+/// then starts.
 bool StartLate(ClaimRig& r, bool claim) {
   if (!r.wire.status() || !r.app.wire(r.runner)) {
     return false;
@@ -41,7 +44,8 @@ bool StartLate(ClaimRig& r, bool claim) {
   }
   return r.host.opened && r.runner.life() == Life::Check && r.runner.start(r.now).ok();
 }
-/// Checks that the device runs, by the way LinkWait, and that the application heard of the session once.
+/// Checks that the device runs, by the way LinkWait, and that the application heard of
+/// the session once.
 void ExpectRuns(ClaimRig& r) {
   EXPECT_EQ(r.runner.life(), Life::Running);
   EXPECT_EQ(r.app.started_runs, 1);

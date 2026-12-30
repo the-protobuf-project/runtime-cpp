@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/runs/run_udp.cc One seed over real UDP on localhost in real time: the orchestrator generates and paces the traffic, the two peer processes run their own
- * sockets and clocks. See rt_run.h and docs/interop.md section 6. @ingroup link_tests */
+/** @file link/tests/interop/runs/run_udp.cc One seed over real UDP on localhost in real
+ * time: the orchestrator generates and paces the traffic, the two peer processes run
+ * their own sockets and clocks. See rt_run.h and docs/interop.md section 6.
+ * @ingroup link_tests */
 #include <algorithm>
 #include <cinttypes>
 
@@ -23,21 +25,27 @@ std::uint32_t FreeUdpPort() {
 }
 
 /// The init line of a real-time peer of role with unit, flags, max_message and seed.
-std::string RtInitLine(int role, std::uint32_t unit, std::uint32_t flags, std::uint32_t max_message, std::uint64_t seed) {
-  return std::string("init ") + (role == 0 ? "A " : "B ") + std::to_string(unit) + " " + std::to_string(flags) + " " +
-         std::to_string(tpp_soak::kChannels + 1U) + " " + std::to_string(max_message) + " 2 3 4 " + std::to_string(tpp_soak::kNames) + " " +
-         std::to_string(seed);
+std::string RtInitLine(int role, std::uint32_t unit, std::uint32_t flags,
+                       std::uint32_t max_message, std::uint64_t seed) {
+  return std::string("init ") + (role == 0 ? "A " : "B ") + std::to_string(unit) + " " +
+         std::to_string(flags) + " " + std::to_string(tpp_soak::kChannels + 1U) + " " +
+         std::to_string(max_message) + " 2 3 4 " + std::to_string(tpp_soak::kNames) +
+         " " + std::to_string(seed);
 }
 
 namespace {
-/// The schedule of o, stretched or squeezed in time so that its messages come at o.rate per second (bursts and quiet moments keep their shape).
+/// The schedule of o, stretched or squeezed in time so that its messages come at o.rate
+/// per second (bursts and quiet moments keep their shape).
 std::vector<tpp_soak::Item> Schedule(const RunOptions& o) {
-  std::vector<tpp_soak::Item> v = tpp_soak::MakeSchedule(o.seed, o.messages, kStart, true);
+  std::vector<tpp_soak::Item> v =
+      tpp_soak::MakeSchedule(o.seed, o.messages, kStart, true);
   if (o.until != 0U && o.until < v.size()) {
     v.resize(o.until);
   }
-  const std::uint64_t span = v.empty() ? 1U : std::max<std::uint64_t>(v.back().t - kStart, 1U);
-  const std::uint64_t total = static_cast<std::uint64_t>(v.size()) * 1000U / std::max<std::uint32_t>(o.rate, 1U);
+  const std::uint64_t span =
+      v.empty() ? 1U : std::max<std::uint64_t>(v.back().t - kStart, 1U);
+  const std::uint64_t total =
+      static_cast<std::uint64_t>(v.size()) * 1000U / std::max<std::uint32_t>(o.rate, 1U);
   for (tpp_soak::Item& it : v) {
     it.t = kStart + (it.t - kStart) * total / span;
   }
@@ -46,43 +54,60 @@ std::vector<tpp_soak::Item> Schedule(const RunOptions& o) {
 
 }  // namespace
 
-/// A real-time run of o, its clock starting now; the bound of an ending line is 120 s unless o gives one.
-RtRun::RtRun(const RunOptions& o) : o_(o), ledger_(o.seed), sink_(ledger_), feed_(Schedule(o), -1), t0_(std::chrono::steady_clock::now()) {
-  bound_ms_ = o.bound_ms != 0U ? o.bound_ms : 120000U;  // a queue of at most --window commands behind a harsh link, then a call deadline of up to 30 s
+/// A real-time run of o, its clock starting now; the bound of an ending line is 120 s
+/// unless o gives one.
+RtRun::RtRun(const RunOptions& o)
+    : o_(o),
+      ledger_(o.seed),
+      sink_(ledger_),
+      feed_(Schedule(o), -1),
+      t0_(std::chrono::steady_clock::now()) {
+  bound_ms_ = o.bound_ms != 0U
+                  ? o.bound_ms
+                  : 120000U;  // a queue of at most --window commands behind a harsh link,
+                              // then a call deadline of up to 30 s
 }
 
 /// The wall time of the run in ms.
 std::uint64_t RtRun::Ms() const {
-  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0_).count());
+  return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                        std::chrono::steady_clock::now() - t0_)
+                                        .count());
 }
 
 /// Writes one line of the trace: the time, peer s, the direction dir (> or <) and text.
 void RtRun::Trace(int s, char dir, const std::string& text) const {
   if (o_.trace != nullptr) {
-    std::fprintf(o_.trace, "%" PRIu64 " %c %c %s\n", Ms(), s == 0 ? 'A' : 'B', dir, text.c_str());
+    std::fprintf(o_.trace, "%" PRIu64 " %c %c %s\n", Ms(), s == 0 ? 'A' : 'B', dir,
+                 text.c_str());
   }
 }
 
-/// Starts peer s on its ports and sends its init line (a new seed for a restarted one). @return false, failing the ledger, when it does not start
+/// Starts peer s on its ports and sends its init line (a new seed for a restarted one).
+/// @return false, failing the ledger, when it does not start
 bool RtRun::Launch(int s) {
   RtSide& me = side_[s];
   me.banner = me.down = false;
   me.open.clear();
   sink_.Rebase(s, me.incarnation * 1000000U);
-  std::string cmd = o_.cmd[s] + (o_.can ? " --can-udp " : " --udp ") + std::to_string(port_[s]) + " " + std::to_string(port_[1 - s]);
+  std::string cmd = o_.cmd[s] + (o_.can ? " --can-udp " : " --udp ") +
+                    std::to_string(port_[s]) + " " + std::to_string(port_[1 - s]);
   if (o_.can) {
     cmd += o_.fd ? " --fd" : "";
   } else if (o_.profile != NoProfile()) {
-    cmd += std::string(" --bad ") + o_.profile->name;  // over CAN frames the peers have no bad link
+    cmd += std::string(" --bad ") +
+           o_.profile->name;  // over CAN frames the peers have no bad link
   }
   me.live = me.proc.Spawn(SplitCommand(cmd));
   if (!me.live) {
     ledger_.Fail("cannot start '%s'", cmd.c_str());
     return false;
   }
-  // A restarted process gets a new SEED word, so that its nonces differ from those of the incarnation that died.
-  const std::string init =
-      RtInitLine(s, UnitSize(o_), o_.can ? 5U : 1U, tpp_soak::kMaxMessage, me.incarnation == 0U ? o_.seed : tpp_soak::Mix(o_.seed + me.incarnation));
+  // A restarted process gets a new SEED word, so that its nonces differ from those of the
+  // incarnation that died.
+  const std::string init = RtInitLine(
+      s, UnitSize(o_), o_.can ? 5U : 1U, tpp_soak::kMaxMessage,
+      me.incarnation == 0U ? o_.seed : tpp_soak::Mix(o_.seed + me.incarnation));
   Trace(s, '>', init);
   (void)me.proc.WriteLine(init);
   return true;
@@ -108,7 +133,8 @@ void RtRun::Kill(int s) {
   ++me.incarnation;
 }
 
-/// Runs the seed: both peers, the paced traffic, one kill and restart when asked, then quit. @return the report of the run
+/// Runs the seed: both peers, the paced traffic, one kill and restart when asked, then
+/// quit. @return the report of the run
 tpp_soak::Report RtRun::Run() {
   rep_.seed = o_.seed;
   rep_.profile = o_.profile->name;
@@ -126,17 +152,22 @@ tpp_soak::Report RtRun::Run() {
   bool restarted = !o_.restarts;
   std::uint64_t restart_at = 0, quiet_since = 0, quit_at = 0;
   const std::uint64_t limit =
-      (feed_.EndTime() - kStart) + 120000U + std::uint64_t{100U} * o_.messages;  // only a hang gets here: every command has its own bound
+      (feed_.EndTime() - kStart) + 120000U +
+      std::uint64_t{100U} *
+          o_.messages;  // only a hang gets here: every command has its own bound
   while (!ledger_.failed()) {
     Pump(5);
     ledger_.now_ms = Ms();
     if (!quit_) {
-      started_ += feed_.Pump(kStart + Ms(), [this](const tpp_soak::Item& it) { return Issue(it); });
+      started_ += feed_.Pump(kStart + Ms(),
+                             [this](const tpp_soak::Item& it) { return Issue(it); });
       if (!feed_.error.empty()) {
         ledger_.Fail("%s", feed_.error.c_str());
       }
       Watch();
-      if (!restarted && started_ >= o_.messages / 2U) {  // kill the victim now; it comes back after a moment
+      if (!restarted &&
+          started_ >=
+              o_.messages / 2U) {  // kill the victim now; it comes back after a moment
         Kill(victim);
         restarted = true;
         restart_at = Ms() + 300U;
@@ -144,9 +175,13 @@ tpp_soak::Report RtRun::Run() {
         restart_at = 0;
         (void)Launch(victim);
       }
-      if (restarted && restart_at == 0U && feed_.Done() && ledger_.pending() == 0U && Quiet()) {
+      if (restarted && restart_at == 0U && feed_.Done() && ledger_.pending() == 0U &&
+          Quiet()) {
         quiet_since = quiet_since != 0U ? quiet_since : Ms();
-        if (Ms() - quiet_since >= (o_.profile == NoProfile() ? 300U : 1500U)) {  // let the units still held by the bad links land
+        if (Ms() - quiet_since >=
+            (o_.profile == NoProfile()
+                 ? 300U
+                 : 1500U)) {  // let the units still held by the bad links land
           quit_ = true;
           quit_at = Ms();
           for (int s = 0; s < 2; ++s) {
@@ -179,7 +214,8 @@ tpp_soak::Report RtRun::Run() {
     }
   }
   rep_.wall_ms = static_cast<double>(Ms());
-  rep_.vtime_ms = Ms();  // the table's "v-time" column holds the wall time of a real-time run
+  rep_.vtime_ms =
+      Ms();  // the table's "v-time" column holds the wall time of a real-time run
   rep_.ok = !ledger_.failed();
   rep_.fail = ledger_.first_fail();
   return rep_;

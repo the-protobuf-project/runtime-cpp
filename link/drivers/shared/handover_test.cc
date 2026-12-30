@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/shared/handover_test.cc The hand-over queue: order, full, bad arguments, and four producer threads against one consumer. @ingroup link_shared */
+/** @file link/drivers/shared/handover_test.cc The hand-over queue: order, full, bad
+ * arguments, and four producer threads against one consumer. @ingroup link_shared */
 #include <atomic>
 #include <chrono>
 #include <cstdint>
@@ -34,12 +35,19 @@ TEST(Handover, InitRefusesBadArguments) {
   tpp_link_handover q = {};
   const std::uint32_t need = tpp_link_handover_memory_size(8, 16);
   ASSERT_LE(need, mem.size() * 8);
-  EXPECT_EQ(tpp_link_handover_init(nullptr, mem.data(), need, 8, 16), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_handover_init(&q, nullptr, need, 8, 16), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_handover_init(&q, reinterpret_cast<char*>(mem.data()) + 4, need, 8, 16), TPP_LINK_E_INVALID_ARGUMENT);  // not aligned
-  EXPECT_EQ(tpp_link_handover_init(&q, mem.data(), need, 7, 16), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_handover_init(&q, mem.data(), need, 8, 0), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_handover_init(&q, mem.data(), need - 1, 8, 16), TPP_LINK_E_BUFFER_TOO_SMALL);
+  EXPECT_EQ(tpp_link_handover_init(nullptr, mem.data(), need, 8, 16),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_handover_init(&q, nullptr, need, 8, 16),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(
+      tpp_link_handover_init(&q, reinterpret_cast<char*>(mem.data()) + 4, need, 8, 16),
+      TPP_LINK_E_INVALID_ARGUMENT);  // not aligned
+  EXPECT_EQ(tpp_link_handover_init(&q, mem.data(), need, 7, 16),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_handover_init(&q, mem.data(), need, 8, 0),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_handover_init(&q, mem.data(), need - 1, 8, 16),
+            TPP_LINK_E_BUFFER_TOO_SMALL);
   EXPECT_EQ(tpp_link_handover_init(&q, mem.data(), need, 8, 16), TPP_LINK_OK);
 }
 
@@ -50,15 +58,20 @@ TEST(Handover, PutAndGetRefuseBadArguments) {
   EXPECT_EQ(tpp_link_handover_put(nullptr, rec, 4), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_handover_put(queue.get(), nullptr, 4), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_handover_put(queue.get(), rec, 0), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_handover_put(queue.get(), rec, 9), TPP_LINK_E_INVALID_ARGUMENT);  // longer than a record
+  EXPECT_EQ(tpp_link_handover_put(queue.get(), rec, 9),
+            TPP_LINK_E_INVALID_ARGUMENT);  // longer than a record
   EXPECT_EQ(tpp_link_handover_get(nullptr, rec, 8, &len), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_handover_get(queue.get(), nullptr, 8, &len), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 8, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_handover_get(queue.get(), nullptr, 8, &len),
+            TPP_LINK_E_INVALID_ARGUMENT);
+  EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 8, nullptr),
+            TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 8, &len), TPP_LINK_OK);
-  EXPECT_EQ(len, 0U);                                                  // empty: len is set to 0
-  EXPECT_EQ(tpp_link_handover_put(queue.get(), rec, 8), TPP_LINK_OK);  // the largest record
+  EXPECT_EQ(len, 0U);  // empty: len is set to 0
+  EXPECT_EQ(tpp_link_handover_put(queue.get(), rec, 8),
+            TPP_LINK_OK);  // the largest record
   len = 0;
-  EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 4, &len), TPP_LINK_E_BUFFER_TOO_SMALL);  // it stays queued
+  EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 4, &len),
+            TPP_LINK_E_BUFFER_TOO_SMALL);  // it stays queued
   EXPECT_EQ(len, 8U);
   EXPECT_EQ(tpp_link_handover_get(queue.get(), rec, 8, &len), TPP_LINK_OK);
   EXPECT_EQ(len, 8U);
@@ -88,7 +101,8 @@ TEST(Handover, OneProducerKeepsItsOrderAndAFullQueueLosesNothing) {
   for (std::uint32_t i = 0; i < 8; ++i) {
     EXPECT_EQ(queue.Put(100 + i), TPP_LINK_OK);
   }
-  EXPECT_EQ(queue.Put(999), TPP_LINK_E_WOULD_BLOCK);  // full: refused, not dropped from the queue
+  EXPECT_EQ(queue.Put(999),
+            TPP_LINK_E_WOULD_BLOCK);  // full: refused, not dropped from the queue
   EXPECT_EQ(queue.Put(998), TPP_LINK_E_WOULD_BLOCK);
   for (std::uint32_t i = 0; i < 8; ++i) {
     EXPECT_EQ(queue.Take(), 100 + i);  // all eight, in order
@@ -122,8 +136,9 @@ TEST(Handover, ManyLapsAgreeWithAModel) {
   }
 }
 
-// Four producers put {producer, number, a pattern of both} into a small queue and spin on a full one; one consumer reads. Every
-// record must arrive once, whole, and in the order its producer put it.
+// Four producers put {producer, number, a pattern of both} into a small queue and spin on
+// a full one; one consumer reads. Every record must arrive once, whole, and in the order
+// its producer put it.
 TEST(Handover, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer) {
   constexpr std::uint32_t kProducers = 4, kEach = 40000;
   struct Rec {
@@ -143,7 +158,8 @@ TEST(Handover, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer) {
         for (std::uint32_t& c : r.check) {
           c = p * 0x01010101U ^ n;
         }
-        while (tpp_link_handover_put(queue.get(), &r, sizeof r) == TPP_LINK_E_WOULD_BLOCK) {
+        while (tpp_link_handover_put(queue.get(), &r, sizeof r) ==
+               TPP_LINK_E_WOULD_BLOCK) {
           std::this_thread::yield();
         }
       }
@@ -164,7 +180,8 @@ TEST(Handover, FourProducersOneConsumerLoseNothingAndKeepTheOrderPerProducer) {
     idle = 0;
     ASSERT_EQ(len, sizeof r);
     ASSERT_LT(r.producer, kProducers);
-    ASSERT_EQ(r.number, seen[r.producer]) << "producer " << r.producer;  // once, and in order
+    ASSERT_EQ(r.number, seen[r.producer])
+        << "producer " << r.producer;  // once, and in order
     for (const std::uint32_t c : r.check) {
       ASSERT_EQ(c, r.producer * 0x01010101U ^ r.number);  // whole
     }

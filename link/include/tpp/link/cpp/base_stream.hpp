@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/include/tpp/link/cpp/base_stream.hpp
- * The members of LinkBase that are about streaming calls and are not templates: the four sends of the C core (spec.md section 7.7) with the time kept, the
- * slots of the calls, and the REQUEST and items of a call given to its handler. The steps that the events of the core run are in base_steps.hpp.
+ * The members of LinkBase that are about streaming calls and are not templates: the four
+ * sends of the C core (spec.md section 7.7) with the time kept, the slots of the calls,
+ * and the REQUEST and items of a call given to its handler. The steps that the events of
+ * the core run are in base_steps.hpp.
  * @ingroup link_cpp */
 #ifndef TPP_LINK_CPP_BASE_STREAM_HPP_
 #define TPP_LINK_CPP_BASE_STREAM_HPP_
@@ -12,12 +14,16 @@
 namespace tpp::link {
 
 /** The definition of LinkBase::send_item (documented in base.hpp). */
-inline Status LinkBase::send_item(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now) {
+inline Status LinkBase::send_item(std::uint32_t call_id,
+                                  std::span<const std::byte> payload, std::uint64_t now) {
   now_ = now;
-  const Status r = Status::from_c(tpp_link_send_item(c_, call_id, payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
-                                                     static_cast<std::uint32_t>(payload.size()), now));
+  const Status r = Status::from_c(tpp_link_send_item(
+      c_, call_id,
+      payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
+      static_cast<std::uint32_t>(payload.size()), now));
   if (r == Status::WouldBlock) {
-    mark_blocked(b_.pend, b_.pend_n, call_id);  // RequestStreamCall::ready() says when to try again
+    mark_blocked(b_.pend, b_.pend_n,
+                 call_id);  // RequestStreamCall::ready() says when to try again
   }
   return r;
 }
@@ -33,13 +39,18 @@ inline Status LinkBase::end(std::uint32_t call_id, std::uint64_t now) {
 }
 
 /** The definition of LinkBase::send_ritem (documented in base.hpp). */
-inline Status LinkBase::send_ritem(std::uint32_t call_id, std::span<const std::byte> payload, std::uint64_t now) {
+inline Status LinkBase::send_ritem(std::uint32_t call_id,
+                                   std::span<const std::byte> payload,
+                                   std::uint64_t now) {
   now_ = now;
   if (parked_.find(call_id) != nullptr) {
-    return Status::NotFound;  // the handler answered the call (its reply is kept): no item goes after it
+    return Status::NotFound;  // the handler answered the call (its reply is kept): no
+                              // item goes after it
   }
-  const Status r = Status::from_c(tpp_link_send_ritem(c_, call_id, payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
-                                                      static_cast<std::uint32_t>(payload.size()), now));
+  const Status r = Status::from_c(tpp_link_send_ritem(
+      c_, call_id,
+      payload.empty() ? nullptr : reinterpret_cast<const std::uint8_t*>(payload.data()),
+      static_cast<std::uint32_t>(payload.size()), now));
   if (r == Status::WouldBlock) {
     streams_.mark_blocked(true, call_id);  // Step::Ready is owed at the next Ev::CanSend
   }
@@ -47,9 +58,11 @@ inline Status LinkBase::send_ritem(std::uint32_t call_id, std::span<const std::b
 }
 
 /** The definition of LinkBase::consume (documented in base.hpp). */
-inline Status LinkBase::consume(Side side, std::uint32_t call_id, std::uint32_t n, std::uint64_t now) {
+inline Status LinkBase::consume(Side side, std::uint32_t call_id, std::uint32_t n,
+                                std::uint64_t now) {
   now_ = now;
-  return Status::from_c(tpp_link_consume(c_, static_cast<std::uint32_t>(side), call_id, n, now));
+  return Status::from_c(
+      tpp_link_consume(c_, static_cast<std::uint32_t>(side), call_id, n, now));
 }
 
 /** The definition of LinkBase::take_slot (documented in base.hpp). */
@@ -57,8 +70,11 @@ inline StreamSlot* LinkBase::take_slot(bool callee, std::uint32_t call_id) {
   StreamSlot* s = streams_.take(callee, call_id);
   for (std::uint32_t i = 0; s == nullptr && i < streams_.size(); ++i) {
     StreamSlot& t = streams_.at(i);
-    // consume asks for more than a call can hold, so it changes nothing: INVALID_ARGUMENT says the call is open, NOT_FOUND that it is over
-    if (t.call_id != 0 && tpp_link_consume(c_, t.callee ? TPP_LINK_SIDE_CALLEE : TPP_LINK_SIDE_CALLER, t.call_id, 256, now_) == TPP_LINK_E_NOT_FOUND) {
+    // consume asks for more than a call can hold, so it changes nothing: INVALID_ARGUMENT
+    // says the call is open, NOT_FOUND that it is over
+    if (t.call_id != 0 &&
+        tpp_link_consume(c_, t.callee ? TPP_LINK_SIDE_CALLEE : TPP_LINK_SIDE_CALLER,
+                         t.call_id, 256, now_) == TPP_LINK_E_NOT_FOUND) {
       t.used = false;
     }
   }
@@ -68,7 +84,8 @@ inline StreamSlot* LinkBase::take_slot(bool callee, std::uint32_t call_id) {
 /** The definition of LinkBase::stream_ready (documented in base.hpp). */
 inline Status LinkBase::stream_ready() {
   if (streams_.size() == 0) {
-    return Status::Unsupported;  // this side has no window (or the build has no streaming)
+    return Status::Unsupported;  // this side has no window (or the build has no
+                                 // streaming)
   }
   tpp_link_peer_info pi{};
   const Status s = peer_info(pi);
@@ -103,7 +120,8 @@ inline Status LinkBase::take_stream_call(bool want_slot, Pending*& p, StreamSlot
 }
 
 /** The definition of LinkBase::stream_started (documented in base.hpp). */
-inline Status LinkBase::stream_started(Status r, Pending* p, StreamSlot* s, std::uint32_t call_id) {
+inline Status LinkBase::stream_started(Status r, Pending* p, StreamSlot* s,
+                                       std::uint32_t call_id) {
   if (!r) {
     p->used = false;
     if (s != nullptr) {
@@ -127,9 +145,12 @@ inline std::int32_t LinkBase::request_stream(const Entry& e, const tpp_link_requ
   s->id = static_cast<std::uint16_t>(r.id);
   const HandlerFn fn = e.fn;
   const Closure data = e.data;  // a copy: the handler may change the table
-  const Status st = fn(*this, data, In{as_bytes_of(r.payload, r.payload_len), r.call_id, Step::Start});
+  const Status st =
+      fn(*this, data, In{as_bytes_of(r.payload, r.payload_len), r.call_id, Step::Start});
   if (!st.ok()) {
-    streams_.release(true, r.call_id), parked_.drop(r.call_id);  // refused: the call is not answered, a reply it had parked is not sent
+    streams_.release(true, r.call_id),
+        parked_.drop(r.call_id);  // refused: the call is not answered, a reply it had
+                                  // parked is not sent
   }
   return handler_result(st);
 }
@@ -141,14 +162,20 @@ inline std::int32_t LinkBase::deliver_item(bool callee, const tpp_link_item* it)
     return TPP_LINK_E_NO_HANDLER;
   }
   const Entry* e = callee ? find(s->id) : nullptr;
-  const HandlerFn fn = callee ? (e != nullptr && e->kind == Kind::Stream ? e->fn : nullptr) : s->fn;
+  const HandlerFn fn =
+      callee ? (e != nullptr && e->kind == Kind::Stream ? e->fn : nullptr) : s->fn;
   if (fn == nullptr) {
     return TPP_LINK_E_NO_HANDLER;
   }
-  const Closure data = callee ? e->data : s->data;  // a copy: the handler may change the table
+  const Closure data =
+      callee ? e->data : s->data;  // a copy: the handler may change the table
   bool held = false;
-  const Status r = fn(*this, data, In{as_bytes_of(it->payload, it->payload_len), it->call_id, Step::Item, Rpc::Ok, &held});
-  s = streams_.find(callee, it->call_id);  // the handler may have answered the call, which ends its stream
+  const Status r = fn(*this, data,
+                      In{as_bytes_of(it->payload, it->payload_len), it->call_id,
+                         Step::Item, Rpc::Ok, &held});
+  s = streams_.find(
+      callee,
+      it->call_id);  // the handler may have answered the call, which ends its stream
   if (s != nullptr && r.ok() && !held) {
     ++s->taken;
   }

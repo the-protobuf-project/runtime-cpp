@@ -1,6 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/post_test.cpp post_test.cpp: records posted from another thread and from an "interrupt" reach the application on the runner's task; the runner sleeps when idle and a post wakes it. The tests of the sleep of an idle runner and what wakes it are in post_sleep_test.cpp. @ingroup fw_core */
+/** @file firmware/core/tests/post_test.cpp post_test.cpp: records posted from another
+ * thread and from an "interrupt" reach the application on the runner's task; the runner
+ * sleeps when idle and a post wakes it. The tests of the sleep of an idle runner and what
+ * wakes it are in post_sleep_test.cpp. @ingroup fw_core */
 #include <atomic>
 #include <chrono>
 #include <thread>
@@ -31,7 +34,8 @@ TEST(Post, RecordsComeOutInOrderAndAFullQueueDropsAndCounts) {
   EXPECT_EQ(accepted, Runner::kPostSlots);
   EXPECT_EQ(runner.dropped_posts(), 20u - Runner::kPostSlots);
   EXPECT_EQ(runner.post({1, 99}), Status::WouldBlock);
-  EXPECT_EQ(runner.run_due(200), UINT64_MAX);  // one round took them all, and nothing else is due
+  EXPECT_EQ(runner.run_due(200),
+            UINT64_MAX);  // one round took them all, and nothing else is due
   ASSERT_EQ(n, Runner::kPostSlots);
   for (std::uint32_t i = 0; i < n; ++i) {
     EXPECT_EQ(seen[i], i);
@@ -60,7 +64,8 @@ TEST(Post, TheApplicationsWhatKeepsTheTopBitFreeAndALibraryRecordIsNotGivenToIt)
   ASSERT_TRUE(runner.start(100).ok());
   int calls = 0;
   runner.on_record([&calls](const Record&) { ++calls; });
-  ASSERT_TRUE(runner.post({tpp::fw::kLibraryRecord | 3u, 0}).ok());  // a watch that does not exist: ignored
+  ASSERT_TRUE(runner.post({tpp::fw::kLibraryRecord | 3u, 0})
+                  .ok());  // a watch that does not exist: ignored
   runner.run_due(150);
   EXPECT_EQ(calls, 0);
 }
@@ -83,7 +88,8 @@ TEST(Post, ManyRecordsFromAnotherThreadAllArriveOnTheRunnersTask) {
   std::uint32_t refused = 0;
   std::thread poster([&runner, &refused] {
     for (std::uint32_t i = 1; i <= kN; ++i) {
-      while (!runner.post({1, i}).ok()) {  // the queue is small: wait for room, as a task would
+      while (!runner.post({1, i})
+                  .ok()) {  // the queue is small: wait for room, as a task would
         ++refused;
         std::this_thread::yield();
       }
@@ -96,7 +102,8 @@ TEST(Post, ManyRecordsFromAnotherThreadAllArriveOnTheRunnersTask) {
   EXPECT_EQ(got.count.load(), kN);
   EXPECT_EQ(got.sum.load(), std::uint64_t{kN} * (kN + 1) / 2);
   EXPECT_EQ(got.out_of_order.load(), 0u);
-  EXPECT_EQ(runner.dropped_posts(), refused);  // every refusal was counted, none was lost silently
+  EXPECT_EQ(runner.dropped_posts(),
+            refused);  // every refusal was counted, none was lost silently
 }
 
 TEST(Post, SeveralThreadsPostAtOnceAndNothingIsLostOrDoubled) {

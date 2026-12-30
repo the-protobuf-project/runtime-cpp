@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/arduino/tests/start_fake.cpp The ESP-IDF functions that hw/arduino/start.c and hw/esp-idf/store.c call, answering from the state of start_fake.hpp. @ingroup fw_hw */
+/** @file firmware/hw/arduino/tests/start_fake.cpp The ESP-IDF functions that
+ * hw/arduino/start.c and hw/esp-idf/store.c call, answering from the state of
+ * start_fake.hpp. @ingroup fw_hw */
 #include "start_fake.hpp"
 
-using namespace start_fake;  // NOLINT(google-build-using-namespace): the fakes read and write that state
+using namespace start_fake;  // NOLINT(google-build-using-namespace): the fakes read and
+                             // write that state
 
 extern "C" {
-/// Starts NVS: the answer that the test set for the first start, then the one for each later start.
+/// Starts NVS: the answer that the test set for the first start, then the one for each
+/// later start.
 esp_err_t nvs_flash_init(void) {
   if (s_ready) {
     return ESP_OK;
@@ -17,7 +21,8 @@ esp_err_t nvs_flash_init(void) {
   return answer;
 }
 /// The NVS partition, or null when the test has none.
-const esp_partition_t* esp_partition_find_first(esp_partition_type_t, esp_partition_subtype_t, const char*) {
+const esp_partition_t* esp_partition_find_first(esp_partition_type_t,
+                                                esp_partition_subtype_t, const char*) {
   return s_has_partition ? &s_part : nullptr;
 }
 /// Opens the store: ESP_OK once NVS has started, else ESP_FAIL.
@@ -48,7 +53,8 @@ esp_err_t nvs_entry_find_in_handle(nvs_handle_t, nvs_type_t, nvs_iterator_t* it)
   *it = reinterpret_cast<nvs_iterator_t>(&s_listed);
   return nvs_entry_next(it);
 }
-/// Moves to the next key of kNames; at the end the iterator is null and the answer is the one the test set.
+/// Moves to the next key of kNames; at the end the iterator is null and the answer is the
+/// one the test set.
 esp_err_t nvs_entry_next(nvs_iterator_t* it) {
   if (++s_listed <= std::size(kNames)) {
     return ESP_OK;
@@ -84,7 +90,8 @@ vprintf_like_t esp_log_set_vprintf(vprintf_like_t func) {
   return nullptr;
 }
 /// The freopen of start.c: counts the streams sent to /dev/null and gives stream back.
-FILE* tpp_test_freopen(const char* path, const char*, FILE* stream) {  // start.c is compiled with this name for freopen
+FILE* tpp_test_freopen(const char* path, const char*,
+                       FILE* stream) {  // start.c is compiled with this name for freopen
   if (std::string_view(path) == "/dev/null") {
     ++s_streams;
   }

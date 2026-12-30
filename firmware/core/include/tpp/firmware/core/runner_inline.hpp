@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/include/tpp/firmware/core/runner_inline.hpp runner_inline.hpp: the bodies of the small members of the runner (runner.hpp): the setters, the getters, the alarms and the posts.
- * runner.hpp includes it at its end; it is documented there. @ingroup fw_core */
+/** @file firmware/core/include/tpp/firmware/core/runner_inline.hpp runner_inline.hpp: the
+ * bodies of the small members of the runner (runner.hpp): the setters, the getters, the
+ * alarms and the posts. runner.hpp includes it at its end; it is documented there.
+ * @ingroup fw_core */
 #ifndef TPP_FIRMWARE_RUNNER_INLINE_HPP_
 #define TPP_FIRMWARE_RUNNER_INLINE_HPP_
 
@@ -80,13 +82,16 @@ inline const BootInfo& Runner::boot_info() const {
 }
 
 /// The definition of Runner::once (documented in runner.hpp).
-template <class F> inline link::Result<AlarmId> Runner::once(std::uint64_t when, const F& f) {
+template <class F>
+inline link::Result<AlarmId> Runner::once(std::uint64_t when, const F& f) {
   return alarms_.set(when, 0, f);
 }
 
 /// The definition of Runner::every (documented in runner.hpp).
-template <class F> inline link::Result<AlarmId> Runner::every(std::uint64_t period, const F& f) {
-  return period == 0 ? link::Result<AlarmId>(link::Status::InvalidArgument) : alarms_.set(now_ + period, period, f);
+template <class F>
+inline link::Result<AlarmId> Runner::every(std::uint64_t period, const F& f) {
+  return period == 0 ? link::Result<AlarmId>(link::Status::InvalidArgument)
+                     : alarms_.set(now_ + period, period, f);
 }
 
 /// The definition of Runner::cancel (documented in runner.hpp).

@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/call/call_cancel_test.cc Call::cancel and the handle: an explicit cancel (both overloads) runs the done callback with Cancelled, as in C; the destructor (and an assignment
- * over an open handle) cancels without running it, because what the callback captured may be gone; a handle destroyed after its call ended, a
- * moved-from handle, and detach. @ingroup link_tests */
+/** @file link/tests/cpp/call/call_cancel_test.cc Call::cancel and the handle: an explicit
+ * cancel (both overloads) runs the done callback with Cancelled, as in C; the destructor
+ * (and an assignment over an open handle) cancels without running it, because what the
+ * callback captured may be gone; a handle destroyed after its call ended, a moved-from
+ * handle, and detach. @ingroup link_tests */
 #include <utility>
 
 #include "link/tests/cpp/rig/call_cancel_rig.hpp"
@@ -25,7 +27,8 @@ TEST(Call, AnExplicitCancelRunsTheDoneCallbackWithCancelledAndTheCalleeIsTold) {
   ASSERT_EQ(s.outcomes.size(), 1U) << "as in C: on_result runs inside the cancel";
   EXPECT_TRUE(s.outcomes[0].status == Rpc::Cancelled);
   EXPECT_FALSE(c.value().pending());
-  EXPECT_ST(c.value().cancel(p.now), NotFound);  // the second cancel finds nothing and runs nothing
+  EXPECT_ST(c.value().cancel(p.now),
+            NotFound);  // the second cancel finds nothing and runs nothing
   p.Run(20);
   EXPECT_EQ(s.outcomes.size(), 1U);
   bool cancelled = false;
@@ -61,7 +64,8 @@ TEST(Call, TheDestructorCancelsWithoutRunningTheDoneCallback) {
     const Result<Call> c = p.b.call(kSet, Interval{1}, 5000, Hooks{&s}, p.now);
     ASSERT_TRUE(c);
     p.Run(20);
-  }  // what Hooks points at may be gone when a handle goes out of scope: the callback must not run
+  }  // what Hooks points at may be gone when a handle goes out of scope: the callback
+     // must not run
   p.Run(20);
   EXPECT_TRUE(s.outcomes.empty());
   bool cancelled = false;
@@ -90,7 +94,8 @@ TEST(Call, ADestructorAfterTheDoneCallbackRanCancelsNothingAndLeavesTheEntryAlon
     p.Settle();
     ASSERT_EQ(s.outcomes.size(), 1U);  // its done callback ran
     EXPECT_FALSE(c.value().pending());
-    later = p.b.call(kSet, Interval{7}, 5000, Hooks{&s}, p.now);  // the entry of c may be reused
+    later = p.b.call(kSet, Interval{7}, 5000, Hooks{&s},
+                     p.now);  // the entry of c may be reused
     ASSERT_TRUE(later);
     p.Run(20);
   }  // c is destroyed here: it must not cancel anything
@@ -154,7 +159,8 @@ TEST(Call, AssigningOverAnOpenHandleCancelsItLikeTheDestructor) {
   }
   p.Run(20);
   Call other;
-  target = std::move(other);  // the open call of target ends; as in the destructor, its done callback does not run
+  target = std::move(other);  // the open call of target ends; as in the destructor, its
+                              // done callback does not run
   p.Run(20);
   EXPECT_FALSE(target.pending());
   EXPECT_TRUE(s.outcomes.empty());

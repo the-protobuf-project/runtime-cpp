@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/calls/lose_order_test.cc Session loss (spec.md section 8.7, api.md section 4 rule 5): every table is cleared before the first completion or event of the loss is
- * reported. From any callback of a loss, for each of the seven causes: reply() answers NOT_FOUND (the served call is gone), a publish, a call and
- * a ping answer NOT_OPEN, and the state has left OPEN. After the entry point returns no timer of the old session runs: the only deadlines are
- * those of the new state (the HELLO repeat of 500, 1000, 2000, 4000, 4000 ms in HELLO, none in CLOSED). @ingroup link_tests */
+/** @file link/tests/calls/lose_order_test.cc Session loss (spec.md section 8.7, api.md
+ * section 4 rule 5): every table is cleared before the first completion or event of the
+ * loss is reported. From any callback of a loss, for each of the seven causes: reply()
+ * answers NOT_FOUND (the served call is gone), a publish, a call and a ping answer
+ * NOT_OPEN, and the state has left OPEN. After the entry point returns no timer of the
+ * old session runs: the only deadlines are those of the new state (the HELLO repeat of
+ * 500, 1000, 2000, 4000, 4000 ms in HELLO, none in CLOSED). @ingroup link_tests */
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -31,7 +34,8 @@ TEST(LossOrder, LocalClose) {
   std::vector<Probe> probes;
   Spy(r, &probes);
   EXPECT_EQ(tpp_link_close(r.l(), 0, r.now), TPP_LINK_OK);
-  ExpectEmptyWorld(probes, 3);  // the call, the publish and the PING complete; there is no event
+  ExpectEmptyWorld(probes,
+                   3);  // the call, the publish and the PING complete; there is no event
   EXPECT_NE(r.Tx(), "-") << "the CLOSE";
   ExpectOnlyNewTimers(r, true);
 }
@@ -51,7 +55,8 @@ TEST(LossOrder, PeerRestart) {
   BusyOpen(r);
   std::vector<Probe> probes;
   Spy(r, &probes);
-  EXPECT_EQ(r.Rx("0111D5C3B2A144332211F400000104010300"), TPP_LINK_OK);  // a new peer nonce that echoes mine
+  EXPECT_EQ(r.Rx("0111D5C3B2A144332211F400000104010300"),
+            TPP_LINK_OK);  // a new peer nonce that echoes mine
   EXPECT_EQ(r.Logged("event 2 3"), 1U);
   ExpectEmptyWorld(probes, 4);
   ExpectOnlyNewTimers(r, false);
@@ -64,7 +69,8 @@ TEST(LossOrder, Mtu) {
   Spy(r, &probes);
   EXPECT_EQ(tpp_link_set_mtu(r.l(), 100, r.now), TPP_LINK_OK);
   EXPECT_EQ(probes.size(), 0U) << "the same size loses nothing";
-  EXPECT_EQ(tpp_link_set_mtu(r.l(), 20, r.now), TPP_LINK_OK);  // the messages in flight use packets of 100
+  EXPECT_EQ(tpp_link_set_mtu(r.l(), 20, r.now),
+            TPP_LINK_OK);  // the messages in flight use packets of 100
   EXPECT_EQ(r.Logged("event 2 6"), 1U);
   ExpectEmptyWorld(probes, 4);
   ExpectOnlyNewTimers(r, false);
@@ -90,7 +96,8 @@ TEST(LossOrder, Retries) {
 
 TEST(LossOrder, SetupTimeout) {
   CallRig r;
-  r.OpenUnacked();  // the peer's SETUP is processed, mine has no final ACK: the side receives, so a call can be served
+  r.OpenUnacked();  // the peer's SETUP is processed, mine has no final ACK: the side
+                    // receives, so a call can be served
   ASSERT_EQ(r.Rx(kServed), TPP_LINK_OK);
   ASSERT_EQ(r.Tx(), "201000");
   r.log.clear();

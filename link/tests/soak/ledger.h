@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/soak/ledger.h The ledger of a soak run: everything the senders started and everything the receivers saw, and the checks of spec.md section 7.6. @ingroup link_tests */
+/** @file link/tests/soak/ledger.h The ledger of a soak run: everything the senders
+ * started and everything the receivers saw, and the checks of spec.md section 7.6.
+ * @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_LEDGER_H_
 #define TPP_HOST_SOAK_LEDGER_H_
 
@@ -12,7 +14,8 @@
 
 namespace tpp_soak {
 
-/// What a message is: an acknowledged publish, a best-effort publish, or a call (an acknowledged request with a reply).
+/// What a message is: an acknowledged publish, a best-effort publish, or a call (an
+/// acknowledged request with a reply).
 enum class Kind : std::uint8_t {
   kAck,
   kBe,
@@ -33,7 +36,8 @@ struct Msg {
   std::int32_t status = -1;
 };
 
-/// The messages of one stream, in sending order (the index is the counter), and what the receiver saw last.
+/// The messages of one stream, in sending order (the index is the counter), and what the
+/// receiver saw last.
 struct Stream {
   /// The messages.
   std::deque<Msg> msgs;
@@ -45,13 +49,15 @@ struct Stream {
 
 /// Counts for the report.
 struct Totals {
-  /// Acknowledged messages (publishes and calls) by final status: OK, UNAVAILABLE, RESOURCE_EXHAUSTED, DEADLINE_EXCEEDED, other, none.
+  /// Acknowledged messages (publishes and calls) by final status: OK, UNAVAILABLE,
+  /// RESOURCE_EXHAUSTED, DEADLINE_EXCEEDED, other, none.
   std::uint32_t ok = 0, unavailable = 0, exhausted = 0, deadline = 0, other = 0, none = 0;
   /// Calls started, and calls that got a reply.
   std::uint32_t calls = 0, replies = 0;
   /// Best-effort messages sent and delivered at least once.
   std::uint32_t be_sent = 0, be_delivered = 0;
-  /// Copies of best-effort messages that spec.md section 5.2 allows (reordered by 16 or more).
+  /// Copies of best-effort messages that spec.md section 5.2 allows (reordered by 16 or
+  /// more).
   std::uint32_t be_copies = 0;
 };
 
@@ -68,12 +74,16 @@ class Ledger {
   void Begin(std::uint32_t key, Kind kind, std::uint32_t len);
   /// Takes the last recorded message back (the send call refused it).
   void Abort(std::uint32_t key);
-  /// A receiver delivered a message of stream (dir, chan, kind); returns its counter, or -1 when it could not be named.
-  std::int64_t OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind, std::uint32_t id, const std::uint8_t* p, std::uint32_t len,
+  /// A receiver delivered a message of stream (dir, chan, kind); returns its counter, or
+  /// -1 when it could not be named.
+  std::int64_t OnDelivery(std::uint32_t dir, std::uint32_t chan, Kind kind,
+                          std::uint32_t id, const std::uint8_t* p, std::uint32_t len,
                           std::uint32_t rx_session);
   /// The sender got a final status (and for a call with status 0 the reply bytes).
-  void OnResult(std::uint32_t key, std::uint32_t counter, std::int32_t status, const std::uint8_t* p, std::uint32_t len);
-  /// The end-of-run checks: every started message has its result; OK means exactly once; anything else at most once.
+  void OnResult(std::uint32_t key, std::uint32_t counter, std::int32_t status,
+                const std::uint8_t* p, std::uint32_t len);
+  /// The end-of-run checks: every started message has its result; OK means exactly once;
+  /// anything else at most once.
   void Audit();
   /// Records a failure (printf style); the first one is kept.
   void Fail(const char* fmt, ...) __attribute__((format(printf, 2, 3)));

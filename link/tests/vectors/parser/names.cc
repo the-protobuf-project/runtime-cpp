@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/parser/names.cc names.cc: the tables behind names.h, checked against vectors.md section 2: the RESULT names, the events (CAN_SEND, NAMES_DIFFER,
- * SCHEMAS_DIFFER, INCOMPATIBLE_VERSION and NO_COMMON_CODEC have no argument), the SESSION_LOST causes, the 35 counters (counters.cc). @ingroup link_tests */
+/** @file link/tests/vectors/parser/names.cc names.cc: the tables behind names.h, checked
+ * against vectors.md section 2: the RESULT names, the events (CAN_SEND, NAMES_DIFFER,
+ * SCHEMAS_DIFFER, INCOMPATIBLE_VERSION and NO_COMMON_CODEC have no argument), the
+ * SESSION_LOST causes, the 35 counters (counters.cc). @ingroup link_tests */
 #include "link/tests/vectors/parser/names.h"
 
 #include <iterator>
@@ -30,12 +32,14 @@ const NameValue kResults[] = {
     {"BUSY", TPP_LINK_E_BUSY},
     {"NO_HANDLER", TPP_LINK_E_NO_HANDLER},
     {"UNSUPPORTED", TPP_LINK_E_UNSUPPORTED},
-    // Not RESULTs of a step, but results the C functions can give; used in failure messages.
+    // Not RESULTs of a step, but results the C functions can give; used in failure
+    // messages.
     {"BUFFER_TOO_SMALL", TPP_LINK_E_BUFFER_TOO_SMALL},
     {"ABI_MISMATCH", TPP_LINK_E_ABI_MISMATCH},
     {"BAD_STATE", TPP_LINK_E_BAD_STATE},
 };
-constexpr std::size_t kStepResults = 11;  // the first entries of kResults are the RESULT names a step may write
+constexpr std::size_t kStepResults =
+    11;  // the first entries of kResults are the RESULT names a step may write
 
 const NameValue kEvents[] = {
     {"OPEN", TPP_LINK_EV_OPEN},
@@ -54,7 +58,8 @@ const NameValue kEvents[] = {
     {"SECURITY_DIFFERS", TPP_LINK_EV_SECURITY_DIFFERS},
 };
 
-// Causes of SESSION_LOST (spec 8.7). LOCAL_CLOSE has no code: Link raises no event for it.
+// Causes of SESSION_LOST (spec 8.7). LOCAL_CLOSE has no code: Link raises no event for
+// it.
 const NameValue kCauses[] = {
     {"RETRIES", TPP_LINK_LOST_RETRIES},
     {"CLOSE_RECEIVED", TPP_LINK_LOST_CLOSE},
@@ -65,9 +70,11 @@ const NameValue kCauses[] = {
     {"SECURITY", TPP_LINK_LOST_SECURITY},
 };
 
-// Final ACK statuses of spec 5.3 that can refuse a SETUP (the argument of ESTABLISHED_NOT_OPEN is one of 2, 4, 7).
+// Final ACK statuses of spec 5.3 that can refuse a SETUP (the argument of
+// ESTABLISHED_NOT_OPEN is one of 2, 4, 7).
 const NameValue kAckStatuses[] = {
-    {"BUSY", 1}, {"TOO_LARGE", 2}, {"UNKNOWN_ID", 3}, {"UNSUPPORTED", 4}, {"NOT_OPEN", 5}, {"NO_HANDLER", 6}, {"MALFORMED", 7}, {"AUTH", TPP_LINK_STATUS_AUTH},
+    {"BUSY", 1},     {"TOO_LARGE", 2},  {"UNKNOWN_ID", 3}, {"UNSUPPORTED", 4},
+    {"NOT_OPEN", 5}, {"NO_HANDLER", 6}, {"MALFORMED", 7},  {"AUTH", TPP_LINK_STATUS_AUTH},
 };
 
 const NameValue kStates[] = {
@@ -78,7 +85,9 @@ const NameValue kStates[] = {
 };
 
 /// Looks up name in the first limit rows of table; false when it is not there.
-template <std::size_t N> bool Find(const NameValue (&table)[N], const std::string& name, std::int32_t* value, std::size_t limit = N) {
+template <std::size_t N>
+bool Find(const NameValue (&table)[N], const std::string& name, std::int32_t* value,
+          std::size_t limit = N) {
   for (std::size_t i = 0; i < N && i < limit; ++i) {
     if (name == table[i].name) {
       *value = table[i].value;
@@ -89,7 +98,8 @@ template <std::size_t N> bool Find(const NameValue (&table)[N], const std::strin
 }
 
 /// The name of value in table, or null.
-template <std::size_t N> const char* NameOf(const NameValue (&table)[N], std::int32_t value) {
+template <std::size_t N>
+const char* NameOf(const NameValue (&table)[N], std::int32_t value) {
   for (std::size_t i = 0; i < N; ++i) {
     if (table[i].value == value) {
       return table[i].name;
@@ -105,10 +115,12 @@ bool LookupResult(const std::string& name, std::int32_t* value) {
   return Find(kResults, name, value, kStepResults);
 }
 
-/// Maps the RESULT name a handler returns to its value, MALFORMED included (INVALID_ARGUMENT); false if unknown.
+/// Maps the RESULT name a handler returns to its value, MALFORMED included
+/// (INVALID_ARGUMENT); false if unknown.
 bool LookupHandlerResult(const std::string& name, std::int32_t* value) {
   if (name == "MALFORMED") {
-    *value = TPP_LINK_E_INVALID_ARGUMENT;  // api.md 6.1: a handler answers MALFORMED by returning INVALID_ARGUMENT
+    *value = TPP_LINK_E_INVALID_ARGUMENT;  // api.md 6.1: a handler answers MALFORMED by
+                                           // returning INVALID_ARGUMENT
     return true;
   }
   return LookupResult(name, value);
@@ -138,12 +150,16 @@ std::string EventName(std::uint32_t code) {
 
 /// True when the event may carry "arg=" in a vector.
 bool EventTakesArg(const std::string& event) {
-  return event == "OPEN" || event == "ESTABLISHED_NOT_OPEN" || event == "SECURITY_REFUSED" || event == "SESSION_LOST" || event == "CALL_CANCELLED" ||
-         event == "CALL_EXPIRED" || event == "REQUEST_END" || event == "STREAM_FAILED";
+  return event == "OPEN" || event == "ESTABLISHED_NOT_OPEN" ||
+         event == "SECURITY_REFUSED" || event == "SESSION_LOST" ||
+         event == "CALL_CANCELLED" || event == "CALL_EXPIRED" || event == "REQUEST_END" ||
+         event == "STREAM_FAILED";
 }
 
-/// Maps the argument written after "arg=" for an event to the value of tpp_link_event.arg; false if the event takes none or the name is unknown.
-bool LookupEventArg(const std::string& event, const std::string& text, std::int32_t* value) {
+/// Maps the argument written after "arg=" for an event to the value of
+/// tpp_link_event.arg; false if the event takes none or the name is unknown.
+bool LookupEventArg(const std::string& event, const std::string& text,
+                    std::int32_t* value) {
   if (event == "ESTABLISHED_NOT_OPEN" || event == "SECURITY_REFUSED") {
     return Find(kAckStatuses, text, value);
   }
@@ -151,15 +167,17 @@ bool LookupEventArg(const std::string& event, const std::string& text, std::int3
     return Find(kCauses, text, value);
   }
   std::uint32_t n = 0;
-  if ((event == "OPEN" || event == "CALL_CANCELLED" || event == "CALL_EXPIRED" || event == "REQUEST_END" || event == "STREAM_FAILED") && ParseDec32(text, &n) &&
-      n <= INT32_MAX) {
+  if ((event == "OPEN" || event == "CALL_CANCELLED" || event == "CALL_EXPIRED" ||
+       event == "REQUEST_END" || event == "STREAM_FAILED") &&
+      ParseDec32(text, &n) && n <= INT32_MAX) {
     *value = static_cast<std::int32_t>(n);
     return true;
   }
   return false;
 }
 
-/// The argument of an event of the given code as vectors.md writes it (a cause or status name, else a number).
+/// The argument of an event of the given code as vectors.md writes it (a cause or status
+/// name, else a number).
 std::string EventArgText(std::uint32_t code, std::int32_t arg) {
   const char* n = nullptr;
   if (code == TPP_LINK_EV_NOT_OPEN || code == TPP_LINK_EV_SECURITY_REFUSED) {

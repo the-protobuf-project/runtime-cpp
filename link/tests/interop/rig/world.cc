@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/rig/world.cc The world of two peers on a virtual clock: its commands, its instants and its clock (the setup is in world_setup.cc); see world.h. @ingroup link_tests */
+/** @file link/tests/interop/rig/world.cc The world of two peers on a virtual clock: its
+ * commands, its instants and its clock (the setup is in world_setup.cc); see world.h.
+ * @ingroup link_tests */
 #include "link/tests/interop/rig/world.h"
 
 #include <algorithm>
@@ -13,7 +15,8 @@ namespace {
 constexpr int kMaxRounds = 200000;
 }  // namespace
 
-/// Sends line to peer s and logs its events, following the opens and losses. @return false when the peer failed (the world is then dead)
+/// Sends line to peer s and logs its events, following the opens and losses. @return
+/// false when the peer failed (the world is then dead)
 bool World::Do(int s, const std::string& line, Reply* r) {
   Side& me = side_[s];
   me.dirty = true;
@@ -39,12 +42,15 @@ bool World::Do(int s, const std::string& line, Reply* r) {
   return true;
 }
 
-/// Moves the units of side s through its bad link until it has none or the link would block, then reads its next deadline.
+/// Moves the units of side s through its bad link until it has none or the link would
+/// block, then reads its next deadline.
 void World::Pump(int s) {
   Side& me = side_[s];
   while (!dead_) {
     if (!me.held.empty()) {
-      if (me.ops.send(me.ops.user, me.held.data(), static_cast<std::uint32_t>(me.held.size())) == TPP_LINK_E_WOULD_BLOCK) {
+      if (me.ops.send(me.ops.user, me.held.data(),
+                      static_cast<std::uint32_t>(me.held.size())) ==
+          TPP_LINK_E_WOULD_BLOCK) {
         break;  // keep it, ask for no other
       }
       me.held.clear();
@@ -53,14 +59,16 @@ void World::Pump(int s) {
     if (!Do(s, "poll " + std::to_string(now_), &r)) {
       return;
     }
-    if (r.answer.size() != 2U || r.answer[0] != "unit" || !FromHex(r.answer[1], &me.held)) {
+    if (r.answer.size() != 2U || r.answer[0] != "unit" ||
+        !FromHex(r.answer[1], &me.held)) {
       break;
     }
     ++activity_;
   }
   Reply r;
   std::uint64_t d = UINT64_MAX;
-  if (Do(s, "deadline", &r) && r.answer.size() == 2U && r.answer[0] == "deadline" && !ParseU64(r.answer[1], &d)) {
+  if (Do(s, "deadline", &r) && r.answer.size() == 2U && r.answer[0] == "deadline" &&
+      !ParseU64(r.answer[1], &d)) {
     d = UINT64_MAX;
   }
   me.deadline = d;
@@ -80,7 +88,8 @@ void World::Step(int s) {
   }
 }
 
-/// Runs the instant until nothing more happens, giving the new events to hook and taking what it offers. @return false when the world died or livelocked
+/// Runs the instant until nothing more happens, giving the new events to hook and taking
+/// what it offers. @return false when the world died or livelocked
 bool World::Settle(Hook* hook) {
   for (int round = 0; round < kMaxRounds; ++round) {
     const std::uint64_t before = activity_;
@@ -103,12 +112,14 @@ bool World::Settle(Hook* hook) {
       return true;
     }
   }
-  error_ = "livelock: the instant did not settle after " + std::to_string(kMaxRounds) + " rounds";
+  error_ = "livelock: the instant did not settle after " + std::to_string(kMaxRounds) +
+           " rounds";
   dead_ = true;
   return false;
 }
 
-/// Moves the clock to the next deadline when it is not past limit (else to limit). @return false when it went to limit
+/// Moves the clock to the next deadline when it is not past limit (else to limit).
+/// @return false when it went to limit
 bool World::Advance(std::uint64_t limit) {
   std::uint64_t n = UINT64_MAX;
   for (const Side& s : side_) {
@@ -142,8 +153,8 @@ tpp_host_bad_counters World::Bad() const {
   for (const Side& s : side_) {
     tpp_host_bad_counters c = {};
     tpp_host_bad_stats(&s.bad, &c);
-    t.in += c.in, t.out += c.out, t.dropped += c.dropped, t.repeated += c.repeated, t.reordered += c.reordered, t.delayed += c.delayed,
-        t.corrupted += c.corrupted;
+    t.in += c.in, t.out += c.out, t.dropped += c.dropped, t.repeated += c.repeated,
+        t.reordered += c.reordered, t.delayed += c.delayed, t.corrupted += c.corrupted;
   }
   return t;
 }

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/report_test.cc The reports of the stack that do not fit: one without an open notification, one of an old connection, and a unit that the size left behind. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/report_test.cc The reports of the stack that do not
+ * fit: one without an open notification, one of an old connection, and a unit that the
+ * size left behind. @ingroup link_bluetooth */
 #include <chrono>
 #include <thread>
 
@@ -43,19 +45,23 @@ TEST_F(Report, ALateReportOfAnOldConnectionNeitherEndsNorAnswersTheNewOne) {
   fake.Raw(TPP_BT_NOTIFIED, 1, TPP_LINK_E_IO);  // connection 1 reports, late
   fake.Flush();
   EXPECT_EQ(r.Events(), "");
-  EXPECT_EQ(r.Send(Unit(20)), TPP_LINK_E_WOULD_BLOCK);  // a new notification: the old one is not open any more
+  EXPECT_EQ(
+      r.Send(Unit(20)),
+      TPP_LINK_E_WOULD_BLOCK);  // a new notification: the old one is not open any more
   EXPECT_EQ(fake.notifies, 2);
   fake.Complete(0);
   r.Units();
   EXPECT_EQ(r.Send(Unit(20)), TPP_LINK_OK);
 }
 
-TEST_F(Report, UnitsMadeForTheOldSizeAreDroppedUntilLinkIsToldTheNewOneAndAreAFaultAfter) {
+TEST_F(Report,
+       UnitsMadeForTheOldSizeAreDroppedUntilLinkIsToldTheNewOneAndAreAFaultAfter) {
   Rig r;
   Up(r);
   fake.Mtu(103);
   fake.Flush();
-  EXPECT_TRUE(r.Units().empty());  // the pump's receive reads the record: the size is 100 here, and Link is told only at the next events
+  EXPECT_TRUE(r.Units().empty());  // the pump's receive reads the record: the size is 100
+                                   // here, and Link is told only at the next events
   EXPECT_EQ(r.Send(Unit(244)), TPP_LINK_OK);
   EXPECT_EQ(r.Send(Unit(244, 2)), TPP_LINK_OK);
   EXPECT_EQ(fake.notifies, 0);
@@ -72,10 +78,12 @@ TEST_F(Report, TheUnitThatThePumpKeptAcrossTheFallOfTheSizeIsDroppedOnceAndNotAF
   fake.Mtu(103);
   fake.Flush();
   EXPECT_EQ(r.One(), "UNIT:100");
-  EXPECT_EQ(r.Send(Unit(244)), TPP_LINK_E_WOULD_BLOCK);  // still waiting for the report of that notification
+  EXPECT_EQ(r.Send(Unit(244)),
+            TPP_LINK_E_WOULD_BLOCK);  // still waiting for the report of that notification
   fake.Complete(0);
   EXPECT_TRUE(r.Units().empty());
-  EXPECT_EQ(r.Send(Unit(244)), TPP_LINK_OK);  // reported: the pump's unit is gone, and so is the fault that it could look like
+  EXPECT_EQ(r.Send(Unit(244)), TPP_LINK_OK);  // reported: the pump's unit is gone, and so
+                                              // is the fault that it could look like
   EXPECT_EQ(fake.disconnects, 0);
   EXPECT_EQ(r.Events(), "");
   EXPECT_EQ(r.Send(Unit(244, 2)), TPP_LINK_OK);  // a new one of that size is a fault
@@ -93,7 +101,9 @@ TEST_F(Report, AUnitTheStackRefusedAndTheSizeThenFellIsDroppedWhenOfferedAgain) 
   fake.Flush();
   EXPECT_EQ(r.One(), "UNIT:100");
   std::this_thread::sleep_for(std::chrono::milliseconds(3));
-  EXPECT_EQ(r.Send(Unit(244)), TPP_LINK_OK);  // offered again after the fall: dropped, the report of the new size ends its message
+  EXPECT_EQ(r.Send(Unit(244)),
+            TPP_LINK_OK);  // offered again after the fall: dropped, the report of the new
+                           // size ends its message
   EXPECT_EQ(fake.disconnects, 0);
   EXPECT_EQ(fake.notifies, 1);
 }

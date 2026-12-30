@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/close_test.cc Closing a conn: connect owns the stack (the CLOSE is offered once, then the stack is stopped), use only lends it (nothing stopped, the connection stays). @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/close_test.cc Closing a conn: connect owns the stack
+ * (the CLOSE is offered once, then the stack is stopped), use only lends it (nothing
+ * stopped, the connection stays). @ingroup link_bluetooth */
 #include "link/drivers/bluetooth/test/duo.h"
 
 namespace {
 
 using bttest::Duo;
 
-/// The tests of closing the binding, with a helper that finds an entry in the log of the fake stack.
+/// The tests of closing the binding, with a helper that finds an entry in the log of the
+/// fake stack.
 class Close : public bttest::BtTest {
  protected:
   // The index of the first entry of the log that starts with what, -1 when there is none.
@@ -49,7 +52,8 @@ TEST_F(Close, UseOffersTheCloseOnceAndNeverStopsOrDisconnects) {
   EXPECT_EQ(fake.disconnects, 0);
   EXPECT_EQ(fake.unbinds, 1);
   EXPECT_TRUE(fake.registered);
-  EXPECT_TRUE(fake.connected);  // the central stays connected: the stack is the application's
+  EXPECT_TRUE(
+      fake.connected);  // the central stays connected: the stack is the application's
   EXPECT_EQ(fake.violations, 0);
 }
 
@@ -82,7 +86,8 @@ TEST_F(Close, ARecordThatTheStackPostsAfterTheCloseFindsNoBinding) {
   ASSERT_EQ(d.Open(), TPP_LINK_OK);
   ASSERT_TRUE(d.Arrive());
   tpp_link_conn_close(&d.rig.conn);
-  fake.Connect();  // the task of a stack that is stopped posts nothing, and one that is not would find the sink unbound
+  fake.Connect();  // the task of a stack that is stopped posts nothing, and one that is
+                   // not would find the sink unbound
   fake.Subscribe(true);
   fake.Flush();
   EXPECT_EQ(fake.violations, 0);

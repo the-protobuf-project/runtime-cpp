@@ -32,7 +32,8 @@ std::string ReadKey(const char* path, Key& key) {
   return "";
 #else
   (void)path, (void)key;
-  return "this program was built without encryption, so it cannot use a key: build it with enabled = yes in config/encryption.ini (or with "
+  return "this program was built without encryption, so it cannot use a key: build it "
+         "with enabled = yes in config/encryption.ini (or with "
          "-DTPP_LINK_SECURITY=ON)";
 #endif
 }

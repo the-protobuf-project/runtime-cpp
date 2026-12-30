@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/tests/rgb_test.cpp rgb_test.cpp: the RgbLed over the simulated chip: boot first, then the colours, in the order of the actions. @ingroup fw_parts */
+/** @file firmware/parts/tests/rgb_test.cpp rgb_test.cpp: the RgbLed over the simulated
+ * chip: boot first, then the colours, in the order of the actions. @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"
@@ -14,7 +15,8 @@ namespace sim = tpp::fw::sim;
 
 namespace {
 constexpr Wire kRgb{"led", 8, Role::Output, Active::High, 0, false};
-constexpr Wire kBad{"ghost", 64, Role::Output, Active::High, 0, false};  // the simulated chip has pins 0 to 63
+constexpr Wire kBad{"ghost",      64, Role::Output,
+                    Active::High, 0,  false};  // the simulated chip has pins 0 to 63
 constexpr std::uint32_t kWhite = 0x101010;
 
 TEST(RgbLed, BootSendsDarkBeforeAnyLinkAndSetShowsSoftWhite) {
@@ -25,7 +27,9 @@ TEST(RgbLed, BootSendsDarkBeforeAnyLinkAndSetShowsSoftWhite) {
   ASSERT_TRUE(runner.wire(table).ok());
   ASSERT_TRUE(runner.add(led).ok());
   ASSERT_TRUE(runner.boot(1000).ok());
-  ASSERT_EQ(sim::action_count(), 2u);  // before anything else: the data line is an output at the safe level, then the LED is told to be dark
+  ASSERT_EQ(sim::action_count(),
+            2u);  // before anything else: the data line is an output at the safe level,
+                  // then the LED is told to be dark
   EXPECT_EQ(sim::action_at(0).kind, sim::Kind::Setup);
   EXPECT_EQ(sim::action_at(0).level, 0);
   EXPECT_EQ(sim::action_at(1).kind, sim::Kind::Rgb);

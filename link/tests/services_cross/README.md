@@ -69,7 +69,7 @@ CODEC macros take; nanopb's place), `src/thermo_dev.c` (one Thermometer of the d
 `b_thermo_dev.c` from it with other names), `src/device_run.c` (arguments, link over UDP, hub, loop, transcript) and `src/device_one.c`, `src/device_two.c`. The host has the same parts: `src/thermo_host.c` (one Thermometer
 of the host as a state machine, because C has no coroutine: topic, ConfigureReporting twice, the replay with the slow consumer, the replay of 61, with the two calls in `src/thermo_host_calls.c`; its variants
 `a_thermo_host.c` and `b_thermo_host.c`, and `a_thermo_host_calls.c` and `b_thermo_host_calls.c`, are written by the build the same way), `src/host_run.c` (the loop, with the poll that is due only every 150 ms during a
-replay) and `src/host_one.c`, `src/host_two.c`. `host_cases.bzl` declares the targets of the host direction, so that `BUILD.bazel` stays under 200 lines.
+replay) and `src/host_one.c`, `src/host_two.c`. `host_cases.bzl` declares the targets of the host direction, so that `BUILD.bazel` stays within 250 lines.
 
 ## What the two sides agreed on, and what differed
 

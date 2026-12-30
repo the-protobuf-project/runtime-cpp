@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/device/src/device_steps.hpp device_steps.hpp: the commands that a request and a step of a batch both hold: one line for each. The members have the same names and numbers in both messages, so one
- * template serves both. Private to the service; device_commands.cpp is its only user, device_pins.cpp and device_settings.cpp have the bodies. @ingroup fw_device */
+/** @file firmware/device/src/device_steps.hpp device_steps.hpp: the commands that a
+ * request and a step of a batch both hold: one line for each. The members have the same
+ * names and numbers in both messages, so one template serves both. Private to the
+ * service; device_commands.cpp is its only user, device_pins.cpp and device_settings.cpp
+ * have the bodies. @ingroup fw_device */
 #ifndef TPP_FIRMWARE_DEVICE_SRC_DEVICE_STEPS_HPP_
 #define TPP_FIRMWARE_DEVICE_SRC_DEVICE_STEPS_HPP_
 
@@ -9,9 +12,11 @@
 
 namespace tpp::fw {
 
-/// Runs the command tag of in and fills the member of out with the same number. @param tag the number of the command @param in the request or the step
+/// Runs the command tag of in and fills the member of out with the same number.
+/// @param tag the number of the command @param in the request or the step
 /// @param out the reply or the result @return false when tag is none of these commands
-template <class In, class Out> bool DeviceService::step(std::uint32_t tag, const In& in, Out& out) {
+template <class In, class Out>
+bool DeviceService::step(std::uint32_t tag, const In& in, Out& out) {
   switch (tag) {
     case tpp_firmware_v1_BatchStep_pin_setup_tag:
       device::Finish(out.pin_setup, setup(in.pin_setup));

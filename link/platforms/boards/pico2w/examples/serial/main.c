@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/platforms/boards/pico2w/examples/serial/main.c The pico2w board, serial: tpp_link_serial_connect over "uart1" (GP4 transmit, GP5 receive: boards/pico2w/board_config.h) and the application loop of api.md section 7.1
-   (step, then wait until the time that step gave back), in a FreeRTOS task of its own, because a link belongs to the task that waits for it. A build test: it compiles and
-   links for the Pico 2 W and has never run on a board. The memory is static; Link allocates nothing. @ingroup link_boards */
+/** @file link/platforms/boards/pico2w/examples/serial/main.c The pico2w board, serial:
+   tpp_link_serial_connect over "uart1" (GP4 transmit, GP5 receive:
+   boards/pico2w/board_config.h) and the application loop of api.md section 7.1 (step,
+   then wait until the time that step gave back), in a FreeRTOS task of its own, because a
+   link belongs to the task that waits for it. A build test: it compiles and links for the
+   Pico 2 W and has never run on a board. The memory is static; Link allocates nothing.
+   @ingroup link_boards */
 #include <stdint.h>
 #include <stdio.h>
 
@@ -20,7 +24,8 @@ static tpp_link_conn g_conn;
 static StackType_t g_stack[STACK_WORDS];
 static StaticTask_t g_task;
 
-/* The configuration: raw payloads, two names. mtu is the largest unit that the transport may state (a UART is a byte stream: the COBS frame of the stream binding). */
+/* The configuration: raw payloads, two names. mtu is the largest unit that the transport
+ * may state (a UART is a byte stream: the COBS frame of the stream binding). */
 static tpp_link_config make_config(void) {
     tpp_link_config cfg = {TPP_LINK_HEAD(tpp_link_config),
                            .max_packet = 244,
@@ -37,7 +42,8 @@ static tpp_link_config make_config(void) {
     return cfg;
 }
 
-/* The loop that is the same on every board: step moves the bytes and says when to come back, wait sleeps until bytes may be there or that time. */
+/* The loop that is the same on every board: step moves the bytes and says when to come
+ * back, wait sleeps until bytes may be there or that time. */
 static void run(tpp_link_conn *conn) {
     for (;;) {
         uint64_t next = 0u;
@@ -53,7 +59,9 @@ static void run(tpp_link_conn *conn) {
 static void link_task(void *arg) {
     (void)arg;
     const tpp_link_config cfg = make_config();
-    if (tpp_link_conn_memory_size(&cfg) <= sizeof g_memory && tpp_link_serial_connect(&g_conn, "uart1", NULL, &cfg, g_memory, sizeof g_memory) == TPP_LINK_OK) {
+    if (tpp_link_conn_memory_size(&cfg) <= sizeof g_memory &&
+        tpp_link_serial_connect(&g_conn, "uart1", NULL, &cfg, g_memory,
+                                sizeof g_memory) == TPP_LINK_OK) {
         run(&g_conn);
     } else {
         printf("serial connect failed\n");
@@ -63,7 +71,8 @@ static void link_task(void *arg) {
 
 /** Starts the task of the link and the scheduler; it never returns. */
 int main(void) {
-    (void)xTaskCreateStatic(link_task, "link-serial", STACK_WORDS, NULL, 2, g_stack, &g_task);
+    (void)xTaskCreateStatic(link_task, "link-serial", STACK_WORDS, NULL, 2, g_stack,
+                            &g_task);
     vTaskStartScheduler();
     for (;;) {}
 }

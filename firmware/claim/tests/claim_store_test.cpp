@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/claim/tests/claim_store_test.cpp claim_store_test.cpp: the claim and its store: a power loss at every flash step, a damaged flag, a store that refuses, and the held button that gives the claim up. @ingroup fw_claim */
+/** @file firmware/claim/tests/claim_store_test.cpp claim_store_test.cpp: the claim and
+ * its store: a power loss at every flash step, a damaged flag, a store that refuses, and
+ * the held button that gives the claim up. @ingroup fw_claim */
 #include "claim_rig.hpp"
 
 using tpp::fw::Life;
@@ -28,7 +30,8 @@ std::unique_ptr<tpp_fw_test::ClaimRig> Claimed() {
 TEST(ClaimStore, APowerLossAtEveryStepOfTheClaimLeavesItClaimedOrNot) {
   bool saw_claimed = false;
   bool saw_not = false;
-  for (std::uint32_t cut = 0; cut < 6; ++cut) {  // a new device: nothing to erase, so these are the steps of the flag
+  for (std::uint32_t cut = 0; cut < 6;
+       ++cut) {  // a new device: nothing to erase, so these are the steps of the flag
     sim::reset();
     auto r = Up();
     sim::store_cut_after(cut);

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/src/settings.cpp settings.cpp: the record of the settings: its checks, the record in the store, and what is told of a change. The reads are in settings_read.cpp. @ingroup fw_settings */
+/** @file firmware/settings/src/settings.cpp settings.cpp: the record of the settings: its
+ * checks, the record in the store, and what is told of a change. The reads are in
+ * settings_read.cpp. @ingroup fw_settings */
 #include "tpp/firmware/settings/settings.hpp"
 
 #include <cstring>
@@ -34,11 +36,14 @@ void Settings::load(bool retry) {
   }
   const Loaded got = store_.load(kKeySettings, record_);
   if (got.found == Found::Failed) {
-    state_ = Record::Failed;  // the values that were known still hold: the flash has them or the ones of a write that was cut
+    state_ = Record::Failed;  // the values that were known still hold: the flash has them
+                              // or the ones of a write that was cut
     return;
   }
   size_ = got.ok() ? got.size : 0;
-  state_ = got.found == Found::Damaged ? Record::Damaged : got.found == Found::Newer ? Record::Newer : Record::Good;
+  state_ = got.found == Found::Damaged ? Record::Damaged
+           : got.found == Found::Newer ? Record::Newer
+                                       : Record::Good;
   std::size_t at = 0;
   wire::Field field;
   wire::Step step = wire::Step::Field;
@@ -49,7 +54,11 @@ void Settings::load(bool retry) {
     size_ = 0;  // a good check value around bytes that are no message
     state_ = Record::Damaged;
   }
-  refused_ = size_ != 0 && !allowed({record_, size_});  // state_ is set: the application may read settings while it is asked
+  refused_ =
+      size_ != 0 &&
+      !allowed(
+          {record_,
+           size_});  // state_ is set: the application may read settings while it is asked
   if (refused_) {
     size_ = 0;  // the application cannot run with these: every setting has its default
   }
@@ -72,7 +81,8 @@ void Settings::compare(std::span<const std::byte> before) {
   std::uint32_t changes = 0;
   std::int32_t last = 0;
   for (std::size_t i = 0; i < rows_.size(); ++i) {
-    if (wire::Effective(before, rows_[i]) == wire::Effective({record_, size_}, rows_[i])) {
+    if (wire::Effective(before, rows_[i]) ==
+        wire::Effective({record_, size_}, rows_[i])) {
       continue;
     }
     if (!rows_[i].secret) {
@@ -123,7 +133,8 @@ Ending Settings::health() const {
   return state_ == Record::Damaged ? kDamaged : Ending{};
 }
 
-std::uint32_t Settings::build(std::size_t at, const SettingValue& value, std::span<std::byte> out) const {
+std::uint32_t Settings::build(std::size_t at, const SettingValue& value,
+                              std::span<std::byte> out) const {
   std::size_t n = 0;
   for (std::size_t i = 0; i < rows_.size(); ++i) {
     SettingValue v = value;

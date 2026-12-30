@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/can/tests/refused_test.cc A write that the port refuses (spec.md 4.8, "A frame that the port refuses"), with a scripted port and the engine of the driver in virtual time: WOULD_BLOCK is offered again
- * until N_As (N_Ar for an FC), IO ends the transfer and leaves the transport to the state event of the port, UNSUPPORTED ends it and counts CAN_N_AS (CAN_N_AR). @ingroup link_can */
+/** @file link/drivers/can/tests/refused_test.cc A write that the port refuses
+ * (spec.md 4.8, "A frame that the port refuses"), with a scripted port and the engine of
+ * the driver in virtual time: WOULD_BLOCK is offered again until N_As (N_Ar for an FC),
+ * IO ends the transfer and leaves the transport to the state event of the port,
+ * UNSUPPORTED ends it and counts CAN_N_AS (CAN_N_AR). @ingroup link_can */
 #include <gtest/gtest.h>
 
 #include "link/drivers/can/tests/scripted_port.hpp"
@@ -10,7 +13,8 @@ namespace {
 
 using can_test::ScriptedNode;
 
-constexpr std::int32_t kIo = TPP_LINK_E_IO, kBlock = TPP_LINK_E_WOULD_BLOCK, kUnsupported = TPP_LINK_E_UNSUPPORTED;
+constexpr std::int32_t kIo = TPP_LINK_E_IO, kBlock = TPP_LINK_E_WOULD_BLOCK,
+                       kUnsupported = TPP_LINK_E_UNSUPPORTED;
 
 /// A unit of n bytes: 1, 2, 3 and on.
 std::vector<std::uint8_t> Unit(std::size_t n) {
@@ -21,7 +25,8 @@ std::vector<std::uint8_t> Unit(std::size_t n) {
   return v;
 }
 
-// WOULD_BLOCK is no failure: the frame stays and is offered again, the same bytes, at every ms until the port takes it; then the unit goes on and nothing is counted.
+// WOULD_BLOCK is no failure: the frame stays and is offered again, the same bytes, at
+// every ms until the port takes it; then the unit goes on and nothing is counted.
 TEST(CanRefused, WouldBlockIsOfferedAgain) {
   int writes = 0;
   ScriptedNode r([&](const tpp_can_frame&) {
@@ -34,7 +39,8 @@ TEST(CanRefused, WouldBlockIsOfferedAgain) {
     EXPECT_EQ(r.Due(), t + 1) << "a refused frame is offered again at the next ms";
   }
   r.At(5);
-  ASSERT_EQ(r.script.offered.size(), 6u) << "the FF is offered 5 times and taken at the sixth";
+  ASSERT_EQ(r.script.offered.size(), 6u)
+      << "the FF is offered 5 times and taken at the sixth";
   for (const auto& f : r.script.offered) {
     EXPECT_EQ(std::vector<std::uint8_t>(f.data, f.data + f.len), r.Offered(0));
   }
@@ -56,7 +62,8 @@ TEST(CanRefused, WouldBlockIsOfferedAgain) {
   EXPECT_EQ(r.node.ctr().n_as + r.node.ctr().n_bs, 0u);
 }
 
-// N_As runs from the first offer: a queue that stays full ends the transfer by N_As, 1000 ms after it, counted; the frame is not offered again.
+// N_As runs from the first offer: a queue that stays full ends the transfer by N_As, 1000
+// ms after it, counted; the frame is not offered again.
 TEST(CanRefused, QueueThatNeverClearsEndsByNAs) {
   ScriptedNode r([](const tpp_can_frame&) { return kBlock; });
   r.script.now = 10;
@@ -74,10 +81,13 @@ TEST(CanRefused, QueueThatNeverClearsEndsByNAs) {
   EXPECT_EQ(r.Due(), UINT64_MAX);
 }
 
-// IO (bus-off or stopped): the transfer ends and the unit is lost, nothing is counted for the frame, it is not offered again; the state event of the port takes the transport down.
+// IO (bus-off or stopped): the transfer ends and the unit is lost, nothing is counted for
+// the frame, it is not offered again; the state event of the port takes the transport
+// down.
 TEST(CanRefused, IoEndsTheTransferAndTheStateEventTakesTheTransportDown) {
   for (bool multi : {false, true}) {
-    ScriptedNode r([&](const tpp_can_frame& f) { return f.data[0] == 0x10 && multi ? 0 : kIo; });
+    ScriptedNode r(
+        [&](const tpp_can_frame& f) { return f.data[0] == 0x10 && multi ? 0 : kIo; });
     ASSERT_EQ(r.node.Offer(Unit(multi ? 20 : 3)), 0);
     r.At(0);
     if (multi) {
@@ -97,10 +107,13 @@ TEST(CanRefused, IoEndsTheTransferAndTheStateEventTakesTheTransportDown) {
   }
 }
 
-// UNSUPPORTED: the transfer ends at once, the unit is lost and CAN_N_AS counts it; the frame is not offered again and the transport stays up.
+// UNSUPPORTED: the transfer ends at once, the unit is lost and CAN_N_AS counts it; the
+// frame is not offered again and the transport stays up.
 TEST(CanRefused, UnsupportedEndsTheTransferAndCountsNAs) {
   for (bool multi : {false, true}) {
-    ScriptedNode r([&](const tpp_can_frame& f) { return f.data[0] == 0x10 && multi ? 0 : kUnsupported; });
+    ScriptedNode r([&](const tpp_can_frame& f) {
+      return f.data[0] == 0x10 && multi ? 0 : kUnsupported;
+    });
     ASSERT_EQ(r.node.Offer(Unit(multi ? 20 : 3)), 0);
     r.At(0);
     if (multi) {

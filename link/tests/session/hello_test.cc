@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/session/hello_test.cc The HELLO rules of spec.md section 8.2 in states CLOSED and HELLO: sends, schedule, replies, stray rule, incompatible versions. @ingroup link_tests */
+/** @file link/tests/session/hello_test.cc The HELLO rules of spec.md section 8.2 in
+ * states CLOSED and HELLO: sends, schedule, replies, stray rule, incompatible versions.
+ * @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -14,7 +16,8 @@ using tpp_test::Rig;
 
 constexpr std::uint32_t kMine = 0x11223344U;
 constexpr std::uint32_t kPeer = 0xA1B2C3D4U;
-const Bytes kStray = {0x12, 0x10, 0x00, 0x20, 0x01};  // a DATA packet that parses (channel 1, id 32, ACKREQ)
+const Bytes kStray = {0x12, 0x10, 0x00, 0x20,
+                      0x01};  // a DATA packet that parses (channel 1, id 32, ACKREQ)
 
 TEST(HelloUp, SendsOneHelloWithMyNonceAndNoEcho) {
   Rig r;
@@ -32,7 +35,8 @@ TEST(HelloUp, ZeroNonceAndSecondUpAreHandled) {
   Rig r;
   EXPECT_EQ(tpp_link_transport_up(r.l(), 0, r.now), TPP_LINK_E_INVALID_ARGUMENT);
   r.Up(kMine);
-  EXPECT_EQ(tpp_link_transport_up(r.l(), 0x99U, r.now), TPP_LINK_OK);  // ignored outside CLOSED
+  EXPECT_EQ(tpp_link_transport_up(r.l(), 0x99U, r.now),
+            TPP_LINK_OK);  // ignored outside CLOSED
   EXPECT_EQ(r.Take(), Hello(kMine, 0));
 }
 
@@ -81,7 +85,8 @@ TEST(HelloReply, InHelloEveryHelloIsAnswered) {
     EXPECT_EQ(r.Take(), Hello(kMine, kPeer));
   }
   EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_HELLO));
-  EXPECT_EQ(tpp_link_next_deadline(r.l()), 1000U + 500U) << "a reply does not touch the schedule";
+  EXPECT_EQ(tpp_link_next_deadline(r.l()), 1000U + 500U)
+      << "a reply does not touch the schedule";
 }
 
 TEST(HelloReply, TheLastHelloOverwritesThePeerNonce) {
@@ -126,7 +131,8 @@ TEST(HelloEstablish, ExtraBytesAndNewerRangesAreAccepted) {
     h.push_back(0xDE);
     h.push_back(0xAD);
     EXPECT_EQ(r.Rx(h), TPP_LINK_OK);
-    EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED)) << static_cast<int>(versions);
+    EXPECT_EQ(r.State(), static_cast<std::uint32_t>(TPP_LINK_STATE_ESTABLISHED))
+        << static_cast<int>(versions);
   }
 }
 

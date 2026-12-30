@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/app/tests/app_c_settings_test.cpp app_c_settings_test.cpp: the settings of the C interface (tpp/firmware/app/app.h) over the real settings and the simulated store: the defaults, a new value, every type,
- * a secret, the longest bytes, and NULL and empty handles. @ingroup fw_app */
+/** @file firmware/app/tests/app_c_settings_test.cpp app_c_settings_test.cpp: the settings
+ * of the C interface (tpp/firmware/app/app.h) over the real settings and the simulated
+ * store: the defaults, a new value, every type, a secret, the longest bytes, and NULL and
+ * empty handles. @ingroup fw_app */
 #include "app_c_settings_owner.h"
 #include "settings_rig.hpp"
 #include "tpp/firmware/app/app_c.hpp"
@@ -12,7 +14,12 @@ namespace {
 /// The C handles on the settings of the rig.
 reader ReaderOf(Rig& r) {
   using namespace tpp::fw;
-  return {CNumber(r.settings, kLevel), CNumber(r.settings, kLimit), CFlag(r.settings, kOn), CBytes(r.settings, kKey), 0, 0};
+  return {CNumber(r.settings, kLevel),
+          CNumber(r.settings, kLimit),
+          CFlag(r.settings, kOn),
+          CBytes(r.settings, kKey),
+          0,
+          0};
 }
 
 TEST(AppCSettings, CCodeReadsTheDefaultsAndThenWhatWasWritten) {

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/parts/tests/colour_test.cpp colour_test.cpp: show(Colour) of the RgbLed over the simulated chip: what is sent, what is_on() and the safe state make of it, and a refusal. @ingroup fw_parts */
+/** @file firmware/parts/tests/colour_test.cpp colour_test.cpp: show(Colour) of the RgbLed
+ * over the simulated chip: what is sent, what is_on() and the safe state make of it, and
+ * a refusal. @ingroup fw_parts */
 #include "gtest/gtest.h"
 #include "tpp/firmware.hpp"
 #include "tpp/hw_sim.hpp"
@@ -36,7 +38,8 @@ TEST(Colour, AnyColourButTheSafeOneIsAwayFromSafe) {
   EXPECT_EQ(led.make_safe(), 0);
   EXPECT_EQ(sim::rgb(8), 0u);
   EXPECT_FALSE(led.away_from_safe());
-  RgbLed lit(Wire{"lit", 9, Role::Output, Active::High, 1, true});  // the safe state of this one is the soft white
+  RgbLed lit(Wire{"lit", 9, Role::Output, Active::High, 1,
+                  true});  // the safe state of this one is the soft white
   ASSERT_EQ(lit.show({0, 40, 0}), 0);
   EXPECT_TRUE(lit.is_on());
   EXPECT_TRUE(lit.away_from_safe());
@@ -47,8 +50,10 @@ TEST(Colour, AnyColourButTheSafeOneIsAwayFromSafe) {
 
 TEST(Colour, ARefusedColourLeavesTheStateAsItWas) {
   sim::reset();
-  RgbLed bad(Wire{"bad", 64, Role::Output, Active::High, 0, false});     // the simulated chip has pins 0 to 63
-  RgbLed wide(Wire{"wide", 304, Role::Output, Active::High, 0, false});  // 304 is 48 in one byte: it must not reach pin 48
+  RgbLed bad(Wire{"bad", 64, Role::Output, Active::High, 0,
+                  false});  // the simulated chip has pins 0 to 63
+  RgbLed wide(Wire{"wide", 304, Role::Output, Active::High, 0,
+                   false});  // 304 is 48 in one byte: it must not reach pin 48
   for (RgbLed* led : {&bad, &wide}) {
     EXPECT_LT(led->show({1, 2, 3}), 0);
     EXPECT_LT(led->status(), 0);

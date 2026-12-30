@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/selftest/selftest_util.h selftest_util.h: helpers of the runner self-tests: run a small inline vector against the fake core. @ingroup link_tests */
+/** @file link/tests/vectors/selftest/selftest_util.h selftest_util.h: helpers of the
+ * runner self-tests: run a small inline vector against the fake core. @ingroup link_tests
+ */
 #ifndef TPP_TESTS_VEC_SELFTEST_UTIL_H_
 #define TPP_TESTS_VEC_SELFTEST_UTIL_H_
 
@@ -14,7 +16,8 @@
 
 namespace linkvec {
 
-/** Runs the cases of body (the text after the "linkvec 1" line, which is line 1 of the file "demo.linkvec"). */
+/** Runs the cases of body (the text after the "linkvec 1" line, which is line 1 of the
+ * file "demo.linkvec"). */
 inline std::vector<Outcome> RunText(const std::string& body) {
   File file;
   ParseError error;
@@ -31,7 +34,8 @@ inline bool Passed(const std::string& body) {
   return o.size() == 1 && o[0].passed;
 }
 
-/** The failure message of the only case of body; "PASSED OR NOT PARSED" when it passed or did not parse. */
+/** The failure message of the only case of body; "PASSED OR NOT PARSED" when it passed or
+ * did not parse. */
 inline std::string Failed(const std::string& body) {
   const std::vector<Outcome> o = RunText(body);
   return o.size() == 1 && !o[0].passed ? o[0].message : "PASSED OR NOT PARSED";

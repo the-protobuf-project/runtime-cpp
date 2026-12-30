@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/udp/cut_test.cc No stack is asked to flag a cut datagram: receive reads one byte more than the room it has and drops a datagram that fills that. A datagram of exactly
- * the room is handed on whole; one byte more is dropped and counted, whatever the size of the buffer, and the next datagram is not harmed. @ingroup link_udp */
+/** @file link/drivers/udp/cut_test.cc No stack is asked to flag a cut datagram: receive
+ * reads one byte more than the room it has and drops a datagram that fills that. A
+ * datagram of exactly the room is handed on whole; one byte more is dropped and counted,
+ * whatever the size of the buffer, and the next datagram is not harmed. @ingroup link_udp
+ */
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -31,13 +34,16 @@ struct Duo {
     tpp_host_udp_close(&a);
     tpp_host_udp_close(&b);
   }
-  // The bytes of one datagram go out of a, whatever their number (the transport itself refuses more than a unit).
+  // The bytes of one datagram go out of a, whatever their number (the transport itself
+  // refuses more than a unit).
   void Raw(const Bytes& u) {
     EXPECT_EQ(send(a.fd, u.data(), u.size(), 0), static_cast<ssize_t>(u.size()));
   }
-  // Receives one datagram into a buffer of cap bytes, asking again for about two seconds until one is handed on or the drops counted so far reach drops;
-  // len is 0 when none was handed on.
-  std::int32_t Receive(Guarded& g, std::uint32_t cap, std::uint32_t& len, std::uint32_t drops) {
+  // Receives one datagram into a buffer of cap bytes, asking again for about two seconds
+  // until one is handed on or the drops counted so far reach drops; len is 0 when none
+  // was handed on.
+  std::int32_t Receive(Guarded& g, std::uint32_t cap, std::uint32_t& len,
+                       std::uint32_t drops) {
     std::int32_t rc = TPP_LINK_OK;
     for (int i = 0; i < 2000 && rc == TPP_LINK_OK; i++) {
       usleep(1000);
@@ -63,7 +69,9 @@ TEST(UdpCut, ADatagramOfExactlyTheRoomIsHandedOnWholeAndOneByteMoreIsDropped) {
     EXPECT_EQ(g.Copy(len), MakeUnit(1, room));
     d.Raw(MakeUnit(2, room + 1));
     d.Raw(MakeUnit(3, 20));
-    ASSERT_EQ(d.Receive(g, room, len, 99), TPP_LINK_OK);  // the long one is skipped, the short one follows in the same call
+    ASSERT_EQ(
+        d.Receive(g, room, len, 99),
+        TPP_LINK_OK);  // the long one is skipped, the short one follows in the same call
     ASSERT_EQ(len, 20U) << room;
     EXPECT_EQ(g.Copy(len), MakeUnit(3, 20));
     EXPECT_EQ(d.b.oversize_drops, 1U) << room;

@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/testing/claim_rig.hpp claim_rig.hpp: a device with the claim on, and a host that sends ExecuteCommand as bytes, on one wire in memory. The table of the fixture has no device service: its row 32 is
- * Dim, which the application of the tests does not have, so the claim takes that handler; only the id and the bytes are looked at. The real table is tried by the Blink test. @ingroup fw_testing */
+/** @file firmware/testing/claim_rig.hpp claim_rig.hpp: a device with the claim on, and a
+ * host that sends ExecuteCommand as bytes, on one wire in memory. The table of the
+ * fixture has no device service: its row 32 is Dim, which the application of the tests
+ * does not have, so the claim takes that handler; only the id and the bytes are looked
+ * at. The real table is tried by the Blink test. @ingroup fw_testing */
 #ifndef TPP_FIRMWARE_TESTS_CLAIM_RIG_HPP_
 #define TPP_FIRMWARE_TESTS_CLAIM_RIG_HPP_
 
@@ -64,8 +67,9 @@ inline constexpr tpp::link::Limits kClaimLimits{.max_packet = 244,
 
 /// The device with the claim, and the host.
 struct ClaimRig {
-  tpp::link::memory::Wire<244> wire;                    ///< The wire.
-  tpp::link::Storage<kClaimLimits> memory;              ///< The memory of the device's link.
+  tpp::link::memory::Wire<244> wire;  ///< The wire.
+  /// The memory of the device's link.
+  tpp::link::Storage<kClaimLimits> memory;
   tpp::fw::Runner runner;                               ///< The runner.
   LampDevice app;                                       ///< The application.
   tpp::fw::Store store;                                 ///< The store.
@@ -78,7 +82,8 @@ struct ClaimRig {
   Raw reply;                                            ///< Its reply.
   std::uint64_t now = 1000;                             ///< The clock.
 
-  /// Wires, boots, opens the link, binds and starts, as an entry does. False when a step failed.
+  /// Wires, boots, opens the link, binds and starts, as an entry does. False when a step
+  /// failed.
   bool Start() {
     if (!wire.status() || !app.wire(runner)) {
       return false;
@@ -92,7 +97,8 @@ struct ClaimRig {
       return false;
     }
     device = made.value();
-    return app.bind(device, runner) && tpp::fw::ServeClaim(device, claim, runner) && runner.start(now) && host.Start(wire.b());
+    return app.bind(device, runner) && tpp::fw::ServeClaim(device, claim, runner) &&
+           runner.start(now) && host.Start(wire.b());
   }
   /// One millisecond on both sides, until until() or ms have passed.
   template <class F> bool Run(const F& until, std::uint32_t ms = 60000) {
@@ -117,7 +123,8 @@ struct ClaimRig {
       q.data[q.size++] = static_cast<std::uint8_t>(b);
     }
     done = false;
-    constexpr tpp::link::Method<Raw, Raw> kMethod{.id = tpp::fw::kExecuteCommandId, .channel = tpp::fw::kExecuteCommandChannel};
+    constexpr tpp::link::Method<Raw, Raw> kMethod{
+        .id = tpp::fw::kExecuteCommandId, .channel = tpp::fw::kExecuteCommandChannel};
     auto c = host.conn()->call(
         kMethod, q, 5000,
         [this](const tpp::link::Outcome<Raw>& o) {
@@ -139,9 +146,12 @@ struct ClaimRig {
   bool SendClaim() {
     return Send({0x92, 0x01, 0x00});
   }
-  /// Claims and waits: the status inside the reply (google.rpc.Code), or 100 when the call failed or the reply is no claim reply.
+  /// Claims and waits: the status inside the reply (google.rpc.Code), or 100 when the
+  /// call failed or the reply is no claim reply.
   int Claim() {
-    if (Ask({0x92, 0x01, 0x00}) != tpp::link::Rpc::Ok || reply.size < 3 || reply.data[0] != 0x92 || reply.data[1] != 0x01 || reply.data[2] != reply.size - 3) {
+    if (Ask({0x92, 0x01, 0x00}) != tpp::link::Rpc::Ok || reply.size < 3 ||
+        reply.data[0] != 0x92 || reply.data[1] != 0x01 ||
+        reply.data[2] != reply.size - 3) {
       return 100;
     }
     return reply.size > 4 && reply.data[3] == 0x08 ? reply.data[4] : 0;
@@ -149,11 +159,16 @@ struct ClaimRig {
   /// The text of the last claim reply.
   std::string Text() const {
     const std::uint32_t at = reply.size > 4 && reply.data[3] == 0x08 ? 5 : 3;
-    return reply.size > at + 2 && reply.data[at] == 0x12 ? std::string(reinterpret_cast<const char*>(reply.data) + at + 2, reply.data[at + 1]) : std::string();
+    return reply.size > at + 2 && reply.data[at] == 0x12
+               ? std::string(reinterpret_cast<const char*>(reply.data) + at + 2,
+                             reply.data[at + 1])
+               : std::string();
   }
   /// Calls Switch and waits; how it ended.
   tpp::link::Rpc Switch(bool on) {
-    return host.switch_lamp(on, now) && Run([this] { return host.answer.done; }) ? host.answer.status : tpp::link::Rpc::Unknown;
+    return host.switch_lamp(on, now) && Run([this] { return host.answer.done; })
+               ? host.answer.status
+               : tpp::link::Rpc::Unknown;
   }
   /// Closes both ends before the wire goes.
   ~ClaimRig() {

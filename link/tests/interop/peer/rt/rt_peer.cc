@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/peer/rt/rt_peer.cc The real-time peer: its loop, its command lines and its clock (the queue is in rt_queue.cc); see rt_peer.h and docs/interop.md section 6. @ingroup link_tests */
+/** @file link/tests/interop/peer/rt/rt_peer.cc The real-time peer: its loop, its command
+ * lines and its clock (the queue is in rt_queue.cc); see rt_peer.h and docs/interop.md
+ * section 6. @ingroup link_tests */
 #include "link/tests/interop/peer/rt/rt_peer.h"
 
 #include <poll.h>
@@ -18,14 +20,18 @@ constexpr std::uint64_t kMaxSleepMs = 5;
 }  // namespace
 
 /// A real-time peer with the options a, its clock starting now.
-RtPeer::RtPeer(const RtArgs& a) : a_(a), t0_(std::chrono::steady_clock::now()), link_(&RtPeer::Emit, this) {
+RtPeer::RtPeer(const RtArgs& a)
+    : a_(a), t0_(std::chrono::steady_clock::now()), link_(&RtPeer::Emit, this) {
   link_.fault = a.fault;
   link_.security = a.sec;
 }
 
 /// The time of the peer in ms: 1000 plus the time since it started.
 std::uint64_t RtPeer::Now() const {
-  return 1000U + static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0_).count());
+  return 1000U +
+         static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                        std::chrono::steady_clock::now() - t0_)
+                                        .count());
 }
 
 /// Writes line, and a newline, to stdout at once.
@@ -39,7 +45,8 @@ void RtPeer::Emit(void* ctx, const std::string& line) {
   static_cast<RtPeer*>(ctx)->Print(line);
 }
 
-/// Runs one command line: init, quit, close and counters at once, the others queued for the link.
+/// Runs one command line: init, quit, close and counters at once, the others queued for
+/// the link.
 void RtPeer::OnLine(const std::string& line) {
   const Parsed p = ParseCommand(line, true);
   if (!p.why.empty()) {
@@ -73,7 +80,8 @@ void RtPeer::OnLine(const std::string& line) {
   }
   if (c == "counters") {
     tpp_link_counters k;
-    return Print(link_.Counters(&k) == TPP_LINK_OK ? CountersLine(k) : "err counters failed");
+    return Print(link_.Counters(&k) == TPP_LINK_OK ? CountersLine(k)
+                                                   : "err counters failed");
   }
   if (c == "publish" || c == "call") {
     w.op = c == "call" ? Op::kCall : Op::kPublish;
@@ -90,16 +98,19 @@ void RtPeer::OnLine(const std::string& line) {
   Add(std::move(w));
 }
 
-/// Waits for stdin or the socket, at most until the next deadline, and runs the whole lines read. @return true on quit or the end of stdin
+/// Waits for stdin or the socket, at most until the next deadline, and runs the whole
+/// lines read. @return true on quit or the end of stdin
 bool RtPeer::Wait() {
   std::uint64_t ms = kMaxSleepMs;
   if (ready_) {
-    const std::uint64_t d = std::min(link_.Deadline(), a_.can ? UINT64_MAX : tpp_host_bad_next_deadline(&bad_));
+    const std::uint64_t d = std::min(
+        link_.Deadline(), a_.can ? UINT64_MAX : tpp_host_bad_next_deadline(&bad_));
     ms = more_ ? 0U : (d <= now_ ? 1U : std::min(d - now_, kMaxSleepMs));
   }
   pollfd fds[2] = {{0, POLLIN, 0}, {Fd(), POLLIN, 0}};
   bool eof = false;
-  if (poll(fds, 2, static_cast<int>(ms)) > 0 && (fds[0].revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)) != 0) {
+  if (poll(fds, 2, static_cast<int>(ms)) > 0 &&
+      (fds[0].revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)) != 0) {
     char b[65536];
     const ssize_t n = read(0, b, sizeof b);
     if (n > 0) {
@@ -117,7 +128,8 @@ bool RtPeer::Wait() {
   return quit_ || eof;
 }
 
-/// Runs the loop until quit or the end of stdin, then prints the counters and "bye". @return 0
+/// Runs the loop until quit or the end of stdin, then prints the counters and "bye".
+/// @return 0
 int RtPeer::Run() {
   std::printf("%s\n", kBanner);
   std::fflush(stdout);

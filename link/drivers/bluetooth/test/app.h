@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/app.h What the application of one of two links does: counts what it sees, keeps the messages, answers the calls (the reply is the request reversed). @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/app.h What the application of one of two links does:
+ * counts what it sees, keeps the messages, answers the calls (the reply is the request
+ * reversed). @ingroup link_bluetooth */
 #ifndef TPP_LINK_BLUETOOTH_TEST_APP_H_
 #define TPP_LINK_BLUETOOTH_TEST_APP_H_
 
@@ -18,7 +20,8 @@ namespace bttest {
 /// The byte string of the fake.
 using btfake::Bytes;
 
-/// What a link's application sees: the publishes it received, the calls it answers (the reply is the request reversed), its events, its nonces.
+/// What a link's application sees: the publishes it received, the calls it answers (the
+/// reply is the request reversed), its events, its nonces.
 struct App {
   /// What the application of the link was handed: the messages it received.
   std::vector<Bytes> messages;
@@ -48,10 +51,13 @@ struct App {
     static_cast<App*>(u)->pending.emplace_back(r->call_id, back);
     return TPP_LINK_OK;
   }
-  /// Replies the link could not take yet (WOULD_BLOCK: no slot free) are offered again at the next pass.
+  /// Replies the link could not take yet (WOULD_BLOCK: no slot free) are offered again at
+  /// the next pass.
   void Answer() {
     for (auto it = pending.begin(); it != pending.end();) {
-      const std::int32_t rc = tpp_link_reply(link, it->first, 0, it->second.data(), static_cast<std::uint32_t>(it->second.size()), now);
+      const std::int32_t rc =
+          tpp_link_reply(link, it->first, 0, it->second.data(),
+                         static_cast<std::uint32_t>(it->second.size()), now);
       if (rc == TPP_LINK_E_WOULD_BLOCK) {
         break;
       }
@@ -76,9 +82,11 @@ struct App {
     a->nonces++;
     return a->first++;
   }
-  /// The three names of the test vectors, one codec, units of 20 at the start, packets of up to 244.
+  /// The three names of the test vectors, one codec, units of 20 at the start, packets of
+  /// up to 244.
   void Fill(tpp_link_config& c, std::uint32_t nonce_start) {
-    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U, 0x14BBBE7FU};
+    static const std::uint32_t kDigests[4] = {0x00000000U, 0x09E263A3U, 0x38EFEE64U,
+                                              0x14BBBE7FU};
     first = nonce_start;
     c.names_count = 3;
     c.names_digest = kDigests[3];
@@ -95,7 +103,8 @@ struct App {
     return link != nullptr && tpp_link_get_state(link) == TPP_LINK_STATE_OPEN;
   }
   /// A publish, acknowledged or not; *status is -1 until the result came.
-  std::int32_t Publish(std::uint32_t channel, std::uint32_t id, const Bytes& p, bool ack, int* status) {
+  std::int32_t Publish(std::uint32_t channel, std::uint32_t id, const Bytes& p, bool ack,
+                       int* status) {
     tpp_link_publish_args a = {TPP_LINK_HEAD(tpp_link_publish_args),
                                .payload = p.data(),
                                .user = status,
@@ -106,8 +115,10 @@ struct App {
                                .payload_len = static_cast<std::uint32_t>(p.size())};
     return tpp_link_publish(link, &a, now);
   }
-  /// A call with a deadline of 20 s; *status is -1 until the result came, *reply is its payload.
-  std::int32_t Call(std::uint32_t channel, std::uint32_t id, const Bytes& p, int* status, Bytes* reply) {
+  /// A call with a deadline of 20 s; *status is -1 until the result came, *reply is its
+  /// payload.
+  std::int32_t Call(std::uint32_t channel, std::uint32_t id, const Bytes& p, int* status,
+                    Bytes* reply) {
     out_ = {status, reply};
     tpp_link_call_args a = {TPP_LINK_HEAD(tpp_link_call_args),
                             .payload = p.data(),

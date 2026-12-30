@@ -1,10 +1,13 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/app/tests/server_test.cpp
- * @brief The rule of LifeCheck in each life state, and the chain of a Server without a link.
+ * @brief The rule of LifeCheck in each life state, and the chain of a Server without a
+ * link.
  *
- * LifeCheck must give the answer AppBase::answer always gave. The chain runs its checks in order, a refused call never runs its hook, the chain has a fixed
- * size, and an answer that Link cannot keep (every parked place full) is Busy. A reply of the test stands in for Link's. Over a real session: server_rig_test.cpp.
+ * LifeCheck must give the answer AppBase::answer always gave. The chain runs its checks
+ * in order, a refused call never runs its hook, the chain has a fixed size, and an answer
+ * that Link cannot keep (every parked place full) is Busy. A reply of the test stands in
+ * for Link's. Over a real session: server_rig_test.cpp.
  * @ingroup fw_app */
 #include <gtest/gtest.h>
 
@@ -23,7 +26,8 @@ using tpp::fw::Server;
 using tpp::link::Rpc;
 using tpp::link::Status;
 
-/// A reply as Link's Reply<Rep> looks to the server. It records what it was given; without room it refuses, as Link does when every parked place is full.
+/// A reply as Link's Reply<Rep> looks to the server. It records what it was given;
+/// without room it refuses, as Link does when every parked place is full.
 struct TestReply {
   bool room = true;              ///< Link has room for the answer.
   mutable int oks = 0;           ///< How many times ok() was called.
@@ -43,7 +47,8 @@ struct TestReply {
   }
 };
 
-constexpr MethodDesc kMethod{.id = 35, .name = "fwtest.v1.Lamp.Switch"};  ///< The method that every call of these tests calls.
+/// The method that every call of these tests calls.
+constexpr MethodDesc kMethod{.id = 35, .name = "fwtest.v1.Lamp.Switch"};
 
 /// What the checks and the hook of a test did, in order.
 struct Trace {
@@ -73,7 +78,8 @@ Rpc Refuse(const CallCtx& /*ctx*/) {
   return Rpc::FailedPrecondition;
 }
 
-/// One call of kMethod through server; the hook counts its runs and sets the reply. @param server the server @param reply the reply @return what answer() returned
+/// One call of kMethod through server; the hook counts its runs and sets the reply.
+/// @param server the server @param reply the reply @return what answer() returned
 template <std::size_t N> Status Call(const Server<N>& server, const TestReply& reply) {
   int rep = 0;
   return server.answer(kMethod, reply, rep, [](int& r) {
@@ -100,7 +106,8 @@ TEST(LifeCheck, GivesTheAnswerOfAppBaseInEveryLifeState) {
   };
   for (const Row& row : kRows) {
     EXPECT_EQ(LifeAnswer(row.state, false), row.no_claim) << tpp::fw::LifeName(row.state);
-    EXPECT_EQ(LifeAnswer(row.state, true), row.needs_owner) << tpp::fw::LifeName(row.state);
+    EXPECT_EQ(LifeAnswer(row.state, true), row.needs_owner)
+        << tpp::fw::LifeName(row.state);
   }
 }
 
@@ -162,10 +169,12 @@ TEST(Server, AnAnswerThatLinkCannotKeepIsBusy) {
   ASSERT_TRUE(server.use(First).ok());
   g_trace = {};
   const TestReply full{.room = false};
-  EXPECT_TRUE(Call(server, full) == Status::Busy);  // the hook ran; Link refused its reply
+  EXPECT_TRUE(Call(server, full) ==
+              Status::Busy);  // the hook ran; Link refused its reply
   EXPECT_EQ(g_trace.hooks, 1);
   ASSERT_TRUE(server.use(Refuse).ok());
-  EXPECT_TRUE(Call(server, full) == Status::Busy);  // a refusal that Link cannot keep is Busy too
+  EXPECT_TRUE(Call(server, full) ==
+              Status::Busy);  // a refusal that Link cannot keep is Busy too
   EXPECT_EQ(g_trace.hooks, 1);
 }
 

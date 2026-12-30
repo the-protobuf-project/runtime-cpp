@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/fuzz/reassembly/reassembly_script.cc The scripted peer: the parameters, the handshake, and the DATA steps (see reassembly_script.h; the HELLO step and the others are in reassembly_steps.cc). @ingroup link_fuzz */
+/** @file link/fuzz/reassembly/reassembly_script.cc The scripted peer: the parameters, the
+ * handshake, and the DATA steps (see reassembly_script.h; the HELLO step and the others
+ * are in reassembly_steps.cc). @ingroup link_fuzz */
 #include "link/fuzz/reassembly/reassembly_script.h"
 
 #include <algorithm>
@@ -10,7 +12,8 @@ namespace {
 
 using u32 = std::uint32_t;
 
-constexpr u32 kSizes[16] = {0, 1, 2, 5, 13, 14, 16, 17, 40, 100, 128, 255, 256, 257, 300, 1000};
+constexpr u32 kSizes[16] = {0,  1,   2,   5,   13,  14,  16,  17,
+                            40, 100, 128, 255, 256, 257, 300, 1000};
 constexpr u32 kUnits[4] = {20, 24, 64, 244};
 constexpr u32 kIds[8] = {32, 33, 34, 32, 35, 0, 31, 16383};
 constexpr u32 kBig[8] = {0, 1, 255, 256, 257, 1000, 65534, 65535};
@@ -38,7 +41,8 @@ u32 HeaderLen(const DataSpec& s) {
 
 /// The parameters of the link, from the first bytes of the input.
 Params DecodeParams(Reader& r) {
-  static const u32 kMtu[4] = {20, 64, 244, 20}, kWindow[4] = {1, 4, 8, 2}, kPeerWindow[4] = {1, 4, 8, 255}, kMessage[4] = {256, 100, 40, 1};
+  static const u32 kMtu[4] = {20, 64, 244, 20}, kWindow[4] = {1, 4, 8, 2},
+                   kPeerWindow[4] = {1, 4, 8, 255}, kMessage[4] = {256, 100, 40, 1};
   static const std::uint64_t kStart[4] = {1000, 0xFFFFF000u, 0x1FFFFFF00ull, 0};
   const unsigned b0 = r.U8(), b1 = r.U8(), b2 = r.U8();
   Params p;
@@ -66,7 +70,8 @@ Bytes Script::Setup() const {
   s.channel = 0;
   s.kind = 0;
   s.ack = 1;
-  s.body = {0x01, 0x06, 0x03, 0x00, 0x7F, 0xBE, 0xBB, 0x14, 0x02, 0x04, 0xE5, 0xAF, 0xA9, 0xBC, 0x03, 0x01, 0x01};  // NAMES, SCHEMA, CODECS
+  s.body = {0x01, 0x06, 0x03, 0x00, 0x7F, 0xBE, 0xBB, 0x14, 0x02,
+            0x04, 0xE5, 0xAF, 0xA9, 0xBC, 0x03, 0x01, 0x01};  // NAMES, SCHEMA, CODECS
   return BuildData(s);
 }
 
@@ -81,22 +86,26 @@ bool Script::Handshake() {
     h_->Drain();
   }
   for (int tries = 0; tries < 4 && h_->State() == TPP_LINK_STATE_HELLO; ++tries) {
-    Feed(BuildHello(false, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
+    Feed(BuildHello(false, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window,
+                    p.peer_reliable));
   }
   if (h_->State() != TPP_LINK_STATE_ESTABLISHED) {
     return h_->State() == TPP_LINK_STATE_OPEN;
   }
-  Feed(BuildHello(true, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window, p.peer_reliable));
+  Feed(BuildHello(true, h_->peer_nonce, h_->link_nonce, p.peer_message, p.peer_window,
+                  p.peer_reliable));
   const int setup_seq = h_->link_seq[0][1];
   Feed(BuildAck(0, 0, setup_seq < 0 ? 0u : static_cast<unsigned>(setup_seq), false, 0));
   Feed(Setup());
   return h_->State() == TPP_LINK_STATE_OPEN;
 }
 
-/// Sends one DATA packet from the input: a new message, the next fragment, a copy or a twisted one.
+/// Sends one DATA packet from the input: a new message, the next fragment, a copy or a
+/// twisted one.
 void Script::Data(Reader& r) {
   const unsigned sel = r.U8(), act = r.U8(), twist = r.U8(), sz = r.U8(), extra = r.U8();
-  const unsigned ch = ((sel >> 2) & 3u) == 3u ? (sel >> 4) : (sel & 3u);  // 1 in 4: any of the 16
+  const unsigned ch =
+      ((sel >> 2) & 3u) == 3u ? (sel >> 4) : (sel & 3u);  // 1 in 4: any of the 16
   const unsigned k = extra & 15u;
   unsigned kind = k < 9 ? 0u : k < 12 ? 1u : k == 12 ? 2u : k == 13 ? 3u : (extra >> 4);
   unsigned ack = (sel >> 6) & 1u;
@@ -129,8 +138,10 @@ void Script::Data(Reader& r) {
     s.call_id = pl.call_id;
     s.total = pl.total;
     const u32 hdr = HeaderLen(s);
-    u32 off = a == 4 ? pl.next + 1 + (twist & 15u) : a == 5 ? 0u : pl.next;  // a gap, the first fragment again, or the next one
-    if (a >= 6) {                                                            // fields from the input as they come
+    u32 off = a == 4   ? pl.next + 1 + (twist & 15u)
+              : a == 5 ? 0u
+                       : pl.next;  // a gap, the first fragment again, or the next one
+    if (a >= 6) {                  // fields from the input as they come
       off = a == 6 ? kBig[twist & 7u] : sz * 13u;
       s.total = kBig[(twist >> 3) & 7u];
     }
@@ -142,7 +153,8 @@ void Script::Data(Reader& r) {
     } else if (whole) {
       s.n = s.total;
     } else {
-      const u32 room = first ? pl.unit - 3 - 1 - VarintLen(s.total) - hdr : pl.unit - 3 - VarintLen(off);
+      const u32 room = first ? pl.unit - 3 - 1 - VarintLen(s.total) - hdr
+                             : pl.unit - 3 - VarintLen(off);
       s.n = std::min(room, s.total > off ? s.total - off : 0u);
     }
     pl.last = s;
@@ -181,11 +193,14 @@ void Script::Data(Reader& r) {
         break;
     }
   }
-  const unsigned from_payload = std::min(cut, s.n);  // payload bytes cut off are not sent: the message is shorter, as far as the model goes
+  const unsigned from_payload =
+      std::min(cut, s.n);  // payload bytes cut off are not sent: the message is shorter,
+                           // as far as the model goes
   s.n -= from_payload;
   h_->model.NoteSent(s);
   Bytes packet = BuildData(s);
-  packet.resize(packet.size() > cut - from_payload ? packet.size() - (cut - from_payload) : 0u);
+  packet.resize(packet.size() > cut - from_payload ? packet.size() - (cut - from_payload)
+                                                   : 0u);
   const Context ctx = {true, s.channel, s.ack, s.seq};
   h_->Send(packet, sz, ctx, true);
 }

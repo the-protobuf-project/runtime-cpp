@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/messages/status_test.cc The tables of the message layer (spec.md sections 7.3 and 7.5): the final ACK status of a call status, the final status of a handler
- * result, and the report of an own message that ended. @ingroup link_tests */
+/** @file link/tests/messages/status_test.cc The tables of the message layer (spec.md
+ * sections 7.3 and 7.5): the final ACK status of a call status, the final status of a
+ * handler result, and the report of an own message that ended. @ingroup link_tests */
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -25,8 +26,10 @@ void OnResult(void*, const tpp_link_result* r) {
 }
 
 TEST(Status, EveryFinalAckStatusMapsAsInSection75) {
-  // 0 OK; 1 BUSY RESOURCE_EXHAUSTED; 2 TOO_LARGE and 7 MALFORMED INVALID_ARGUMENT; 3, 4, 6 UNIMPLEMENTED; 5 NOT_OPEN FAILED_PRECONDITION; 8..15 INTERNAL.
-  const std::uint32_t expect[16] = {0, 8, 3, 12, 12, 9, 12, 3, 13, 13, 13, 13, 13, 13, 13, 13};
+  // 0 OK; 1 BUSY RESOURCE_EXHAUSTED; 2 TOO_LARGE and 7 MALFORMED INVALID_ARGUMENT; 3, 4,
+  // 6 UNIMPLEMENTED; 5 NOT_OPEN FAILED_PRECONDITION; 8..15 INTERNAL.
+  const std::uint32_t expect[16] = {0,  8,  3,  12, 12, 9,  12, 3,
+                                    13, 13, 13, 13, 13, 13, 13, 13};
   for (std::uint32_t s = 0; s < 16; ++s) {
     std::uint32_t rpc = 99;
     EXPECT_EQ(tpp_link_msg_status(s, &rpc), TPP_LINK_OK) << s;
@@ -61,7 +64,8 @@ TEST(Status, AHandlerResultGivesAFinalStatusAndOnlyAnUnusableOneIsCounted) {
     EXPECT_EQ(status, row.status) << row.result;
     EXPECT_COUNT(r, handler_bad_result, row.bad) << row.result;
   }
-  EXPECT_COUNT(r, refused_malformed, 0U) << "the refused counter is the caller's, as for every refusal";
+  EXPECT_COUNT(r, refused_malformed, 0U)
+      << "the refused counter is the caller's, as for every refusal";
   EXPECT_EQ(tpp_link_ev_answer(r.l(), 0, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
 }
 
@@ -93,13 +97,16 @@ TEST(Status, ARequestAndAReplyThatEndedGoToTheCallsModules) {
   tpp_link_tx_done d = {};
   d.on_result = &OnResult;
   g_results.clear();
-  for (std::uint8_t kind :
-       {static_cast<std::uint8_t>(TPP_LINK_KIND_REQUEST), static_cast<std::uint8_t>(TPP_LINK_KIND_CANCEL), static_cast<std::uint8_t>(TPP_LINK_KIND_REPLY)}) {
+  for (std::uint8_t kind : {static_cast<std::uint8_t>(TPP_LINK_KIND_REQUEST),
+                            static_cast<std::uint8_t>(TPP_LINK_KIND_CANCEL),
+                            static_cast<std::uint8_t>(TPP_LINK_KIND_REPLY)}) {
     d.kind = kind;
     d.ackreq = 1;
-    (void)tpp_link_msg_tx_done(r.l(), &d);  // the calls modules are stubs here: what they return is not asserted
+    (void)tpp_link_msg_tx_done(
+        r.l(), &d);  // the calls modules are stubs here: what they return is not asserted
   }
-  EXPECT_TRUE(g_results.empty()) << "a call's on_result belongs to the call tables, never to the message layer";
+  EXPECT_TRUE(g_results.empty())
+      << "a call's on_result belongs to the call tables, never to the message layer";
 }
 
 }  // namespace

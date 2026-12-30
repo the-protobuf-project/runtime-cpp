@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/vectors/runner/runner_check.cc runner_check.cc: the steps that check: got, state, count, deadline. They read the core and never change it. @ingroup link_tests */
+/** @file link/tests/vectors/runner/runner_check.cc runner_check.cc: the steps that check:
+ * got, state, count, deadline. They read the core and never change it.
+ * @ingroup link_tests */
 #include <string>
 
 #include "link/tests/vectors/parser/bytes.h"
@@ -11,7 +13,8 @@ namespace linkvec {
 namespace {
 
 /// The text of a mismatch of key.
-std::string Diff(const char* key, const std::string& expected, const std::string& actual) {
+std::string Diff(const char* key, const std::string& expected,
+                 const std::string& actual) {
   return std::string(key) + ": expected " + expected + ", actual " + actual;
 }
 
@@ -41,7 +44,8 @@ void Runner::Check(const Step& s) {
         (void)ParseDec(s.pos, &want);
       }
       if (got != want) {
-        Fail("deadline: expected " + (want == TPP_LINK_NO_DEADLINE ? std::string("-") : Num(want)) + ", actual " +
+        Fail("deadline: expected " +
+             (want == TPP_LINK_NO_DEADLINE ? std::string("-") : Num(want)) + ", actual " +
              (got == TPP_LINK_NO_DEADLINE ? std::string("- (none)") : Num(got)));
       }
       return;
@@ -69,17 +73,20 @@ void Runner::CheckCount(const Step& s) {
     const CounterRef* ref = FindCounter(a.key);
     std::uint64_t want = 0;
     (void)ParseDec(a.value, &want);
-    if (ref != nullptr && ref->field == nullptr) {  // one of the four of a build with security
-      SecCounters read;                             // an off side counts none of the four: they read 0
+    if (ref != nullptr &&
+        ref->field == nullptr) {  // one of the four of a build with security
+      SecCounters read;           // an off side counts none of the four: they read 0
       if (sec_ != nullptr && !sec_->Counters(link_, &read)) {
         diffs.push_back("count " + a.key + ": this build has no such counter");
         continue;
       }
-      sc.plain = read.plain, sc.no_keys = read.no_keys, sc.replay = read.replay, sc.auth = read.auth;
-      const std::uint32_t got = ref->sec_field == &tpp_link_security_counters::plain     ? sc.plain
-                                : ref->sec_field == &tpp_link_security_counters::no_keys ? sc.no_keys
-                                : ref->sec_field == &tpp_link_security_counters::replay  ? sc.replay
-                                                                                         : sc.auth;
+      sc.plain = read.plain, sc.no_keys = read.no_keys, sc.replay = read.replay,
+      sc.auth = read.auth;
+      const std::uint32_t got =
+          ref->sec_field == &tpp_link_security_counters::plain     ? sc.plain
+          : ref->sec_field == &tpp_link_security_counters::no_keys ? sc.no_keys
+          : ref->sec_field == &tpp_link_security_counters::replay  ? sc.replay
+                                                                   : sc.auth;
       if (got != want) {
         diffs.push_back(Diff(("count " + a.key).c_str(), a.value, Num(got)));
       }
@@ -99,7 +106,8 @@ void Runner::CheckCount(const Step& s) {
   std::string nonzero;
   for (std::size_t i = 0; i < n; ++i) {
     if (c.*(all[i].field) != 0) {
-      nonzero += (nonzero.empty() ? "" : " ") + std::string(all[i].name) + "=" + Num(c.*(all[i].field));
+      nonzero += (nonzero.empty() ? "" : " ") + std::string(all[i].name) + "=" +
+                 Num(c.*(all[i].field));
     }
   }
   Fail(msg + " (counters not zero: " + (nonzero.empty() ? "none" : nonzero) + ")");
@@ -118,8 +126,10 @@ void Runner::CheckEvent(const Step& s, const Record& r, std::vector<std::string>
   if (arg != nullptr && LookupEventArg(s.pos, *arg, &want_arg) && want_arg != r.arg) {
     diffs->push_back(Diff("arg", *arg, EventArgText(r.code, r.arg)));
   }
-  if (s.Find("status") != nullptr && s.Num("status") != static_cast<std::uint64_t>(r.arg2)) {
-    diffs->push_back(Diff("status", *s.Find("status"), Num(static_cast<std::uint32_t>(r.arg2))));
+  if (s.Find("status") != nullptr &&
+      s.Num("status") != static_cast<std::uint64_t>(r.arg2)) {
+    diffs->push_back(
+        Diff("status", *s.Find("status"), Num(static_cast<std::uint32_t>(r.arg2))));
   }
 }
 

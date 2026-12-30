@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/sim/tests/hw_sim_test.cpp hw_sim_test.cpp: the simulated chip itself: what a test can trust of it (pins, the log, edges, resets, the watchdog, the retained block). @ingroup fw_hw */
+/** @file firmware/hw/sim/tests/hw_sim_test.cpp hw_sim_test.cpp: the simulated chip
+ * itself: what a test can trust of it (pins, the log, edges, resets, the watchdog, the
+ * retained block). @ingroup fw_hw */
 #include "gtest/gtest.h"
 #include "tpp/hw.h"
 #include "tpp/hw_sim.hpp"
@@ -51,7 +53,8 @@ TEST(HwSim, BadCallsAreRefusedWithALinkCodeAndCounted) {
   ASSERT_EQ(tpp_hw_pin_setup(2, TPP_HW_PIN_OUTPUT, 0), 0);
   EXPECT_EQ(tpp_hw_pin_write(2, 5), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(tpp_hw_pin_read(2, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
-  EXPECT_EQ(tpp_hw_pin_watch(2, TPP_HW_EDGE_BOTH, 0, Post, nullptr), TPP_LINK_E_BAD_STATE);  // an output cannot be watched
+  EXPECT_EQ(tpp_hw_pin_watch(2, TPP_HW_EDGE_BOTH, 0, Post, nullptr),
+            TPP_LINK_E_BAD_STATE);  // an output cannot be watched
   EXPECT_EQ(sim::refusals(), 8u);
   EXPECT_EQ(sim::action_count(), 2u);  // refused calls are not actions
 }

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/cpp/api/topic_test.cc Typed topics: a publish (best effort and acknowledged) arrives through a codec; what the publisher learns when the peer cannot take it. @ingroup link_tests */
+/** @file link/tests/cpp/api/topic_test.cc Typed topics: a publish (best effort and
+ * acknowledged) arrives through a codec; what the publisher learns when the peer cannot
+ * take it. @ingroup link_tests */
 #include "link/tests/cpp/rig/rig.hpp"
 #include "link/tests/support/features.h"
 #include "link/tests/cpp/rig/thermo_codec.hpp"
@@ -18,8 +20,9 @@ struct Seen {
   int blobs = 0;                  ///< Blobs handed to a handler.
   std::uint32_t blob_bytes = 0;   ///< Bytes of the last Blob.
   int calls = 0;                  ///< Handler calls.
-  int busy_first = 0;             ///< Refuse this many times with Busy before taking a message.
-  std::vector<Rpc> results;       ///< Final statuses of acknowledged publishes.
+  /// Refuse this many times with Busy before taking a message.
+  int busy_first = 0;
+  std::vector<Rpc> results;  ///< Final statuses of acknowledged publishes.
 };
 
 TEST(Topic, BestEffortArrivesThroughTheCodec) {
@@ -42,7 +45,9 @@ TEST(Topic, AcknowledgedReportsTheFinalStatus) {
     s.readings.push_back(r);
     return Status::Ok;
   });
-  EXPECT_ST(p.b.publish(kAcked, Reading{.centi_c = 2150, .uptime_s = 1}, p.now, [&s](Rpc r) { s.results.push_back(r); }), Ok);
+  EXPECT_ST(p.b.publish(kAcked, Reading{.centi_c = 2150, .uptime_s = 1}, p.now,
+                        [&s](Rpc r) { s.results.push_back(r); }),
+            Ok);
   EXPECT_TRUE(s.results.empty());  // not before the peer's ACK
   p.Settle();
   ASSERT_EQ(s.readings.size(), 1U);
@@ -75,7 +80,8 @@ TEST(Topic, NoHandlerIsUnimplementedForThePublisher) {
   Pair<> p;
   Seen s;
   ASSERT_TRUE(p.Open());
-  EXPECT_ST(p.b.publish(kAcked, Reading{}, p.now, [&s](Rpc r) { s.results.push_back(r); }), Ok);
+  EXPECT_ST(
+      p.b.publish(kAcked, Reading{}, p.now, [&s](Rpc r) { s.results.push_back(r); }), Ok);
   p.Settle();
   ASSERT_EQ(s.results.size(), 1U);
   EXPECT_TRUE(s.results[0] == Rpc::Unimplemented);
@@ -94,7 +100,8 @@ TEST(Topic, ABusyHandlerIsAskedAgain) {
     s.readings.push_back(r);
     return Status::Ok;
   });
-  p.b.publish(kAcked, Reading{.centi_c = 5, .uptime_s = 6}, p.now, [&s](Rpc r) { s.results.push_back(r); });
+  p.b.publish(kAcked, Reading{.centi_c = 5, .uptime_s = 6}, p.now,
+              [&s](Rpc r) { s.results.push_back(r); });
   p.Run(1000);
   EXPECT_EQ(s.calls, 3);
   ASSERT_EQ(s.readings.size(), 1U);
@@ -107,7 +114,9 @@ TEST(Topic, APayloadThatDoesNotDecodeIsInvalidArgument) {
   Seen s;
   ASSERT_TRUE(p.Open());
   constexpr Topic<Blob> sent_as_blob{.id = 33, .channel = 2, .acknowledged = true};
-  p.a.on(kAcked, [&s](const Reading&) { ++s.calls; });  // expects a Reading, gets 3 bytes of nothing useful
+  p.a.on(kAcked, [&s](const Reading&) {
+    ++s.calls;
+  });  // expects a Reading, gets 3 bytes of nothing useful
   Blob b;
   b.n = 3;
   p.b.publish(sent_as_blob, b, p.now, [&s](Rpc r) { s.results.push_back(r); });
@@ -131,8 +140,15 @@ TEST(Topic, AHandlerForAMethodIdIsUnsupported) {
 
 TEST(Topic, AStreamBindingCarriesTheSameMessages) {
   TPP_SKIP_WITHOUT_STREAM();
-  constexpr Limits stream{
-      .max_packet = 244, .mtu = 20, .channels = 4, .max_message = 256, .rx_slots = 1, .tx_slots = 1, .max_calls = 2, .handlers = 2, .stream = true};
+  constexpr Limits stream{.max_packet = 244,
+                          .mtu = 20,
+                          .channels = 4,
+                          .max_message = 256,
+                          .rx_slots = 1,
+                          .tx_slots = 1,
+                          .max_calls = 2,
+                          .handlers = 2,
+                          .stream = true};
   Pair<stream> p;
   Seen s;
   ASSERT_TRUE(p.a.ok() && p.b.ok());

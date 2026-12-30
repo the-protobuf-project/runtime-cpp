@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/session/deinit_test.cc After tpp_link_deinit the block is the caller's again: a call with the stale handle must not write into it (api.md section 4). @ingroup link_tests */
+/** @file link/tests/session/deinit_test.cc After tpp_link_deinit the block is the
+ * caller's again: a call with the stale handle must not write into it (api.md section 4).
+ * @ingroup link_tests */
 #include <cstddef>
 #include <cstdint>
 #include <vector>
@@ -19,7 +21,8 @@ tpp_link_config Config() {
   c.abi_version = TPP_LINK_ABI_VERSION;
   c.codecs = kCodecs;
   c.codecs_len = 1;
-  c.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+  c.transport_flags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED |
+                      TPP_LINK_T_RELIABLE;
   c.max_packet = 244;
   c.mtu = 20;
   return c;
@@ -29,7 +32,8 @@ tpp_link_config Config() {
 class Block {
  public:
   /// Makes bytes bytes of zeroed, aligned memory.
-  explicit Block(std::uint32_t bytes) : words_((bytes + 7U) / 8U + 1U, 0U), bytes_(bytes) {}
+  explicit Block(std::uint32_t bytes)
+      : words_((bytes + 7U) / 8U + 1U, 0U), bytes_(bytes) {}
   /// The memory.
   void* data() {
     return words_.data();
@@ -50,7 +54,8 @@ class Block {
   std::uint32_t bytes_;
 };
 
-// A call with a stale handle (the block may be the caller's again) must not write into it: every entry point answers BAD_STATE.
+// A call with a stale handle (the block may be the caller's again) must not write into
+// it: every entry point answers BAD_STATE.
 TEST(Deinit, AStaleHandleWritesNothingAndEveryEntryPointRefusesIt) {
   const tpp_link_config cfg = Config();
   Block block(tpp_link_state_size(&cfg));
@@ -95,7 +100,9 @@ TEST(Deinit, AStaleHandleWritesNothingAndEveryEntryPointRefusesIt) {
   EXPECT_EQ(tpp_link_deinit(l), TPP_LINK_E_BAD_STATE) << "a second deinit is refused too";
   EXPECT_EQ(tpp_link_get_state(l), static_cast<std::uint32_t>(TPP_LINK_STATE_CLOSED));
   EXPECT_EQ(tpp_link_next_deadline(l), TPP_LINK_NO_DEADLINE);
-  EXPECT_EQ(std::vector<std::uint8_t>(block.bytes(), block.bytes() + block.size()), before) << "not one byte of the block was written";
+  EXPECT_EQ(std::vector<std::uint8_t>(block.bytes(), block.bytes() + block.size()),
+            before)
+      << "not one byte of the block was written";
 }
 
 }  // namespace

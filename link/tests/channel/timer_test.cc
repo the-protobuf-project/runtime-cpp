@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/timer_test.cc The retransmission timer of the channel layer (spec.md section 6.4): both modes, the retries, the loss of the session, and the effect of
- * progress ACKs (section 6.3). The tests of the later progress ACKs and the retransmission are in timer_retransmit_test.cc. @ingroup link_tests */
+/** @file link/tests/channel/timer_test.cc The retransmission timer of the channel layer
+ * (spec.md section 6.4): both modes, the retries, the loss of the session, and the effect
+ * of progress ACKs (section 6.3). The tests of the later progress ACKs and the
+ * retransmission are in timer_retransmit_test.cc. @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -22,7 +24,8 @@ TEST(Timer, ProgressAckModeBacksOffFrom400msToTheCapAndLosesTheSessionAfterFiveR
   EXPECT_EQ(r.Tx(), "120101");
   r.At(1000 + 399);
   EXPECT_EQ(r.Tx(), "-");
-  const std::uint64_t at[5] = {1400, 2200, 3800, 7000, 10200};  // the timeouts 400, 800, 1600, 3200, 3200
+  const std::uint64_t at[5] = {1400, 2200, 3800, 7000,
+                               10200};  // the timeouts 400, 800, 1600, 3200, 3200
   for (std::uint32_t i = 0; i < 5; ++i) {
     r.At(at[i]);
     EXPECT_EQ(r.Tx(), "120101");
@@ -79,7 +82,8 @@ TEST(Timer, TheTimerIsRearmedOnlyWhenTheNextPacketIsTaken) {
   EXPECT_EQ(r.Tx(), "120101");
 }
 
-TEST(Timer, AnAdvancingProgressAckRestartsTheTimerAndTheRetransmissionStartsAtTheAckedOffset) {
+TEST(Timer,
+     AnAdvancingProgressAckRestartsTheTimerAndTheRetransmissionStartsAtTheAckedOffset) {
   ResetApp();
   RigConfig c;
   c.flags = kLossy;

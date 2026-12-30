@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/drop_test.cpp drop_test.cpp: a full queue drops the newest change of a watched button; the runner then looks at the pin again, so the application still learns the true state. @ingroup fw_core */
+/** @file firmware/core/tests/drop_test.cpp drop_test.cpp: a full queue drops the newest
+ * change of a watched button; the runner then looks at the pin again, so the application
+ * still learns the true state. @ingroup fw_core */
 #include "more_app.hpp"
 #include "rig.hpp"
 

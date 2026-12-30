@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/soak/profile.h The three bad-link profiles of the soak: what each direction of the link does to a unit. @ingroup link_tests */
+/** @file link/tests/soak/profile.h The three bad-link profiles of the soak: what each
+ * direction of the link does to a unit. @ingroup link_tests */
 #ifndef TPP_HOST_SOAK_PROFILE_H_
 #define TPP_HOST_SOAK_PROFILE_H_
 
@@ -26,8 +27,9 @@ struct Profile {
 /// Number of profiles.
 constexpr unsigned kProfileCount = 3;
 
-/// The profiles: mild (1 per cent each, delay up to 50 ms), harsh (10 per cent each, delay up to 300 ms), reorder-heavy (30 per cent
-/// reorder, nothing else, so BUSY from out-of-order fragments is the main stress).
+/// The profiles: mild (1 per cent each, delay up to 50 ms), harsh (10 per cent each,
+/// delay up to 300 ms), reorder-heavy (30 per cent reorder, nothing else, so BUSY from
+/// out-of-order fragments is the main stress).
 inline const Profile* Profiles() {
   static const Profile kAll[kProfileCount] = {
       {"mild", {10, 10, 10, 10, 10}, 1, 50, 20},

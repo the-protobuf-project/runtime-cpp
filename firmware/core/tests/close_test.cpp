@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/tests/close_test.cpp close_test.cpp: a link that the program itself closes. Link raises no event then, so the runner says it: LinkLost, the outputs that need the link go safe, and it counts once. @ingroup fw_core */
+/** @file firmware/core/tests/close_test.cpp close_test.cpp: a link that the program
+ * itself closes. Link raises no event then, so the runner says it: LinkLost, the outputs
+ * that need the link go safe, and it counts once. @ingroup fw_core */
 #include "rig.hpp"
 
 using tpp::fw::Life;
@@ -32,7 +34,8 @@ tpp::fw::RunnerOptions Short() {
 /// Starts r with ear, opens the session and switches the led and the relay on.
 bool LampOn(Rig<>& r, Ear& ear) {
   r.runner.listen(ear);
-  return r.Start() && r.RunOpen() && r.host.switch_lamp(true, r.now).ok() && r.RunAnswer() && sim::level(fv::kRelayPin) == 1;
+  return r.Start() && r.RunOpen() && r.host.switch_lamp(true, r.now).ok() &&
+         r.RunAnswer() && sim::level(fv::kRelayPin) == 1;
 }
 
 TEST(Close, ByTheProgramIsALostLinkThatIsToldOnceAndTheOutputGoesSafe) {
@@ -60,7 +63,8 @@ TEST(Close, InsideARoundTheRunnerComesBackAtOnce) {
   Ear ear;
   ASSERT_TRUE(LampOn(r, ear));
   ASSERT_TRUE(r.runner.once(r.now + 1, [&r](std::uint64_t) { r.device.close(); }).ok());
-  EXPECT_LE(r.runner.run_due(r.now + 1), r.now + 1);  // not "sleep for ever": the loss is told in the next round
+  EXPECT_LE(r.runner.run_due(r.now + 1),
+            r.now + 1);  // not "sleep for ever": the loss is told in the next round
   const std::uint64_t next = r.runner.run_due(r.now + 1);
   EXPECT_EQ(r.runner.life(), Life::LinkLost);
   EXPECT_LE(next, r.now + 1 + 2000);
@@ -87,7 +91,9 @@ TEST(Close, AnotherConnectionIsANewSession) {
   ASSERT_TRUE(LampOn(r, ear));
   r.host.Close();
   r.device.close();
-  auto made = tpp::link::memory::Connect(r.store, second.a(), fv::LinkConfig());  // the same memory, before the runner had a round
+  auto made = tpp::link::memory::Connect(
+      r.store, second.a(),
+      fv::LinkConfig());  // the same memory, before the runner had a round
   ASSERT_TRUE(made.ok());
   r.device = made.value();
   ASSERT_TRUE(r.runner.attach(r.device).ok());
@@ -110,7 +116,8 @@ TEST(Close, AnOutputSwitchedOnWhileThereIsNoLinkGoesSafeToo) {
   r.RunFor(3000);
   ASSERT_EQ(sim::level(fv::kRelayPin), 0);
   ASSERT_EQ(r.runner.life(), Life::LinkLost);
-  for (int again = 0; again < 2; ++again) {  // the application does it by itself, for example from an alarm
+  for (int again = 0; again < 2;
+       ++again) {  // the application does it by itself, for example from an alarm
     r.app.parts.relay.set(true);
     r.RunFor(1900);
     EXPECT_EQ(sim::level(fv::kRelayPin), 1);

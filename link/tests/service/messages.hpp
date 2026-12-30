@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 #pragma once
-/** @file link/tests/service/messages.hpp messages.hpp: the messages of the example, by hand, as 12.11 of generator.md lists them (doc comments added); their codecs are in payload.hpp. @ingroup link_tests */
+/** @file link/tests/service/messages.hpp messages.hpp: the messages of the example, by
+ * hand, as 12.11 of generator.md lists them (doc comments added); their codecs are in
+ * payload.hpp. @ingroup link_tests */
 #include <cstdint>
 
 namespace google::protobuf {
@@ -14,7 +16,8 @@ struct Duration {
 namespace acme::thermo::v1 {
 /// A temperature reading.
 struct Reading {
-  std::int32_t centi_celsius = 0;     ///< The temperature, in hundredths of a degree Celsius.
+  /// The temperature, in hundredths of a degree Celsius.
+  std::int32_t centi_celsius = 0;
   google::protobuf::Duration uptime;  ///< How long the device has been up.
 };
 /// The request of PublishReading: a topic, so it is the message that travels.

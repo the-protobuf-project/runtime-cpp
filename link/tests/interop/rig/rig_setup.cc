@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/rig/rig_setup.cc Starting and ending a lockstep run: the peers, the bad links, reboots and counters; see rig.h. @ingroup link_tests */
+/** @file link/tests/interop/rig/rig_setup.cc Starting and ending a lockstep run: the
+ * peers, the bad links, reboots and counters; see rig.h. @ingroup link_tests */
 #include "link/tests/interop/rig/rig.h"
 
 #include "link/tests/interop/peer/lp.h"
@@ -12,22 +13,26 @@ namespace {
 constexpr std::uint32_t kBadSlots = 256;
 }  // namespace
 
-/// Sends a unit of the side behind user to the other peer as an rx command. @return TPP_LINK_OK
+/// Sends a unit of the side behind user to the other peer as an rx command. @return
+/// TPP_LINK_OK
 std::int32_t Rig::Deliver(void* user, const std::uint8_t* unit, std::uint32_t len) {
   const Side* me = static_cast<Side*>(user);
   Reply r;
   ++me->rig->activity_;
-  (void)me->rig->Cmd(1 - me->index, "rx " + std::to_string(me->rig->now_) + " " + ToHex(unit, len), &r);
+  (void)me->rig->Cmd(1 - me->index,
+                     "rx " + std::to_string(me->rig->now_) + " " + ToHex(unit, len), &r);
   return TPP_LINK_OK;
 }
 
-/// Receives nothing: the rig delivers units with rx commands. @return TPP_LINK_OK with len 0
+/// Receives nothing: the rig delivers units with rx commands. @return TPP_LINK_OK with
+/// len 0
 std::int32_t Rig::NoReceive(void*, std::uint8_t*, std::uint32_t, std::uint32_t* len) {
   *len = 0;
   return TPP_LINK_OK;
 }
 
-/// Starts both peers, their bad links, inits them and brings them up. @return false when one step fails (the ledger says why)
+/// Starts both peers, their bad links, inits them and brings them up. @return false when
+/// one step fails (the ledger says why)
 bool Rig::Setup() {
   const tpp_soak::Profile& p = *o_.profile;
   for (int s = 0; s < 2; ++s) {
@@ -47,11 +52,14 @@ bool Rig::Setup() {
     me.inner.send = &Rig::Deliver;
     me.inner.receive = &Rig::NoReceive;
     me.inner.mtu = unit_;
-    me.inner.flags = TPP_LINK_T_BOUNDARIES;  // an unordered datagram link: boundaries only, so the CRC trailer and progress ACKs are on
+    me.inner.flags =
+        TPP_LINK_T_BOUNDARIES;  // an unordered datagram link: boundaries only, so the CRC
+                                // trailer and progress ACKs are on
     tpp_host_bad_config bc = {};
     bc.inner = me.inner;
     bc.direction = TPP_HOST_BAD_SEND;
-    bc.seed = tpp_soak::Mix(o_.seed * 2U + static_cast<std::uint64_t>(s) + 1U);  // the seeds of the soak's bad links
+    bc.seed = tpp_soak::Mix(o_.seed * 2U + static_cast<std::uint64_t>(s) +
+                            1U);  // the seeds of the soak's bad links
     bc.rates = p.rates;
     bc.delay_min_ms = p.delay_min_ms;
     bc.delay_max_ms = p.delay_max_ms;
@@ -61,7 +69,8 @@ bool Rig::Setup() {
     bc.data = me.data.data();
     bc.data_len = static_cast<std::uint32_t>(me.data.size());
     bc.unit_max = unit_;
-    if (tpp_host_bad_init(&me.bad, &bc) != TPP_LINK_OK || tpp_host_bad_ops(&me.bad, &me.ops) != TPP_LINK_OK) {
+    if (tpp_host_bad_init(&me.bad, &bc) != TPP_LINK_OK ||
+        tpp_host_bad_ops(&me.bad, &me.ops) != TPP_LINK_OK) {
       ledger.Fail("the bad link did not initialise");
       dead_ = true;
       return false;
@@ -69,8 +78,11 @@ bool Rig::Setup() {
   }
   for (int s = 0; s < 2; ++s) {
     Reply r;
-    const std::string init = std::string("init ") + (s == 0 ? "A " : "B ") + std::to_string(unit_) + " 1 " + std::to_string(tpp_soak::kChannels + 1U) + " " +
-                             std::to_string(tpp_soak::kMaxMessage) + " 2 3 4 " + std::to_string(tpp_soak::kNames) + " " + std::to_string(o_.seed);
+    const std::string init =
+        std::string("init ") + (s == 0 ? "A " : "B ") + std::to_string(unit_) + " 1 " +
+        std::to_string(tpp_soak::kChannels + 1U) + " " +
+        std::to_string(tpp_soak::kMaxMessage) + " 2 3 4 " +
+        std::to_string(tpp_soak::kNames) + " " + std::to_string(o_.seed);
     if (!Cmd(s, init, &r)) {
       return false;
     }
@@ -104,10 +116,12 @@ void Rig::Collect(int s) {
   side_[s].no_slot += static_cast<std::uint32_t>(v[2]);
 }
 
-/// Restarts each peer whose restart is due at now, keeping its counters and dropping the units it owed or held.
+/// Restarts each peer whose restart is due at now, keeping its counters and dropping the
+/// units it owed or held.
 void Rig::Reboots(std::uint64_t now) {
   now_ = now;
-  while (next_restart_ < restarts_.size() && restarts_[next_restart_].t <= now && !dead_) {
+  while (next_restart_ < restarts_.size() && restarts_[next_restart_].t <= now &&
+         !dead_) {
     const int s = restarts_[next_restart_++].side;
     Side& me = side_[s];
     Collect(s);  // the new link object starts its counters again

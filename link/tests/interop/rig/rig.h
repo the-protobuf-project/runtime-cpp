@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/rig/rig.h The lockstep run: two peer processes, a bad link in each direction, a virtual clock owned here, and the ledger of the soak. @ingroup link_tests */
+/** @file link/tests/interop/rig/rig.h The lockstep run: two peer processes, a bad link in
+ * each direction, a virtual clock owned here, and the ledger of the soak.
+ * @ingroup link_tests */
 #ifndef TPP_HOST_INTEROP_RIG_H_
 #define TPP_HOST_INTEROP_RIG_H_
 
@@ -26,9 +28,11 @@ struct Restart {
   int side;
 };
 
-/// Reboots drawn from the seed: the first 1.5 to 6 s into the run, then the same gap again and again, until last_ms; the same whatever
-/// the number of messages (a prefix of the same series).
-std::vector<Restart> MakeRestarts(std::uint64_t seed, std::uint64_t start_ms, std::uint64_t last_ms);
+/// Reboots drawn from the seed: the first 1.5 to 6 s into the run, then the same gap
+/// again and again, until last_ms; the same whatever the number of messages (a prefix of
+/// the same series).
+std::vector<Restart> MakeRestarts(std::uint64_t seed, std::uint64_t start_ms,
+                                  std::uint64_t last_ms);
 
 /// A reply that was refused with WOULD_BLOCK and is offered again at every step.
 struct Owed {
@@ -41,7 +45,8 @@ class Rig {
  public:
   /// Prepares the run of o with the traffic items.
   Rig(const RunOptions& o, const std::vector<tpp_soak::Item>& items);
-  /// Starts and initialises both peers and brings them up at kStart; false when that failed (the ledger holds the reason).
+  /// Starts and initialises both peers and brings them up at kStart; false when that
+  /// failed (the ledger holds the reason).
   bool Setup();
   /// Runs rounds at the instant now until nothing moves any more; false on a livelock.
   bool Settle(std::uint64_t now);
@@ -59,7 +64,8 @@ class Rig {
   std::size_t OwedReplies() const {
     return side_[0].owed.size() + side_[1].owed.size();
   }
-  /// True when a peer failed (its process is gone or broke the grammar); the text is in the ledger.
+  /// True when a peer failed (its process is gone or broke the grammar); the text is in
+  /// the ledger.
   bool dead() const {
     return dead_;
   }
@@ -75,7 +81,8 @@ class Rig {
  private:
   /// One side: its process, the bad link of its sending direction, and what is waiting.
   struct Side {
-    /// The rig and the index of this side (0 = A, 1 = B), for the inner send of the bad link.
+    /// The rig and the index of this side (0 = A, 1 = B), for the inner send of the bad
+    /// link.
     Rig* rig = nullptr;
     /// The index.
     int index = 0;
@@ -95,7 +102,8 @@ class Rig {
     std::deque<Owed> owed;
     /// True when the peer may have something to send or a new deadline.
     bool dirty = true;
-    /// A number that grows when the session of the peer ended (its owed replies are void).
+    /// A number that grows when the session of the peer ended (its owed replies are
+    /// void).
     std::uint32_t epoch = 0;
     /// The peer's last answer to deadline.
     std::uint64_t deadline = UINT64_MAX;
@@ -104,22 +112,26 @@ class Rig {
   };
   /// Starts the item on its side; the link's result code.
   std::int32_t Send(const tpp_soak::Item& it);
-  /// Sends a command to side s at the current time; handles its events; false when the peer failed.
+  /// Sends a command to side s at the current time; handles its events; false when the
+  /// peer failed.
   bool Cmd(int s, const std::string& line, Reply* r);
   /// Handles the event lines of a reply of side s.
   void Dispatch(int s, const Reply& r);
   /// Offers a reply; true when it is done with.
   bool TryReply(int s, const Owed& o);
-  /// One step of side s: due units leave the bad link, owed replies are offered, due timers run, the units of the peer are taken.
+  /// One step of side s: due units leave the bad link, owed replies are offered, due
+  /// timers run, the units of the peer are taken.
   void Step(int s);
-  /// Takes units from side s until none, giving each to the bad link; then asks for its deadline.
+  /// Takes units from side s until none, giving each to the bad link; then asks for its
+  /// deadline.
   void Pump(int s);
   /// Adds the counters line of side s to its sums.
   void Collect(int s);
   /// The inner send of a bad link: the unit becomes an rx command to the other peer.
   static std::int32_t Deliver(void* user, const std::uint8_t* unit, std::uint32_t len);
   /// The inner receive of a bad link (never used: only the send direction is spoiled).
-  static std::int32_t NoReceive(void* user, std::uint8_t* buf, std::uint32_t cap, std::uint32_t* len);
+  static std::int32_t NoReceive(void* user, std::uint8_t* buf, std::uint32_t cap,
+                                std::uint32_t* len);
 
   /// The options.
   RunOptions o_;

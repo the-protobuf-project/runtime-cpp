@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/shared/handover_test_rig.hpp The rig of handover_test.cc: its constants, types and helpers, apart from its tests. @ingroup link_shared */
+/** @file link/drivers/shared/handover_test_rig.hpp The rig of handover_test.cc: its
+ * constants, types and helpers, apart from its tests. @ingroup link_shared */
 #ifndef LINK_DRIVERS_SHARED_HANDOVER_TEST_RIG_HPP_
 #define LINK_DRIVERS_SHARED_HANDOVER_TEST_RIG_HPP_
 
@@ -19,8 +20,12 @@
 class Queue {
  public:
   /// A queue of slots records of record_bytes.
-  Queue(std::uint32_t slots, std::uint32_t record_bytes) : mem_((tpp_link_handover_memory_size(slots, record_bytes) + 7) / 8) {
-    EXPECT_EQ(tpp_link_handover_init(&q_, mem_.data(), static_cast<std::uint32_t>(mem_.size() * 8), slots, record_bytes), TPP_LINK_OK);
+  Queue(std::uint32_t slots, std::uint32_t record_bytes)
+      : mem_((tpp_link_handover_memory_size(slots, record_bytes) + 7) / 8) {
+    EXPECT_EQ(tpp_link_handover_init(&q_, mem_.data(),
+                                     static_cast<std::uint32_t>(mem_.size() * 8), slots,
+                                     record_bytes),
+              TPP_LINK_OK);
   }
   /// The queue.
   tpp_link_handover* get() {

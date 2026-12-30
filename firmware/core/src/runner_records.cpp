@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/core/src/runner_records.cpp runner_records.cpp: the posted records inside the runner: the post queue, the records it takes, and the watched buttons that post them. @ingroup fw_core */
+/** @file firmware/core/src/runner_records.cpp runner_records.cpp: the posted records
+ * inside the runner: the post queue, the records it takes, and the watched buttons that
+ * post them. @ingroup fw_core */
 #include "tpp/firmware/core/runner.hpp"
 
 namespace tpp::fw {
@@ -35,15 +37,19 @@ link::Status Runner::put(const Record& record, bool from_isr) {
 }
 
 int32_t Runner::post_c(void* ctx, std::uint32_t what, std::uint32_t value) {
-  return static_cast<Runner*>(ctx)->post_from_isr(Record{kLibraryRecord | what, value}).value();
+  return static_cast<Runner*>(ctx)
+      ->post_from_isr(Record{kLibraryRecord | what, value})
+      .value();
 }
 
 void Runner::take_records() {
   Record r;
   std::uint32_t len = 0;
-  while (queue_ok_ && tpp_link_handover_get(&queue_, &r, sizeof r, &len) == TPP_LINK_OK && len == sizeof r) {
+  while (queue_ok_ && tpp_link_handover_get(&queue_, &r, sizeof r, &len) == TPP_LINK_OK &&
+         len == sizeof r) {
     ++taken_;
-    if (listener_ != nullptr && (r.what & kLibraryRecord) != 0 && (r.what & kListenerRecord) != 0) {
+    if (listener_ != nullptr && (r.what & kLibraryRecord) != 0 &&
+        (r.what & kListenerRecord) != 0) {
       listener_->record(r);
     } else if ((r.what & kLibraryRecord) != 0) {
       library_record(r);
@@ -51,11 +57,14 @@ void Runner::take_records() {
       record_(r);  // the application is not started in Safe or while Unclaimed
     }
   }
-  if (const std::uint32_t drops = dropped_posts(); drops != drops_seen_) {  // the newest change of a button may be among them: look at each pin again
+  if (const std::uint32_t drops = dropped_posts();
+      drops != drops_seen_) {  // the newest change of a button may be among them: look at
+                               // each pin again
     drops_seen_ = drops;
     for (std::size_t i = 0; i < nwatches_; ++i) {
       if (watches_[i].alarm == 0) {
-        edge(i);  // one that settles now is looked at anyway, and a queue that stays full must not put it off
+        edge(i);  // one that settles now is looked at anyway, and a queue that stays full
+                  // must not put it off
       }
     }
   }
@@ -70,8 +79,10 @@ void Runner::edge(std::size_t i) {
     return;
   }
   ButtonWatch& w = watches_[i];
-  if (!app_runs()) {  // no alarm runs, so the pin is looked at after each of its edges, and once more when the hold ends
-    if (life_.state() == Life::Unclaimed && gate_->locked() && gate_->button().pin() == w.button->pin()) {
+  if (!app_runs()) {  // no alarm runs, so the pin is looked at after each of its edges,
+                      // and once more when the hold ends
+    if (life_.state() == Life::Unclaimed && gate_->locked() &&
+        gate_->button().pin() == w.button->pin()) {
       settled(i);
     }
     return;
@@ -80,7 +91,8 @@ void Runner::edge(std::size_t i) {
   if (w.alarm != 0) {
     alarms_.cancel(w.alarm);
   }
-  const auto id = alarms_.set(at, 0, Hook<std::uint64_t>([this, i](std::uint64_t) { settled(i); }));
+  const auto id =
+      alarms_.set(at, 0, Hook<std::uint64_t>([this, i](std::uint64_t) { settled(i); }));
   w.alarm = id.ok() ? id.value() : 0;
   if (!id.ok()) {
     settled(i);  // no alarm free: look at the pin at once rather than lose the change

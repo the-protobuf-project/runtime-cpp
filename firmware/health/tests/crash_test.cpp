@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/tests/crash_test.cpp crash_test.cpp: the crash loop rule: three crashes without a healthy time in between end in Safe; what counts as a crash; a damaged retained block is a clean start;
- * a healthy run clears the count. @ingroup fw_health */
+/** @file firmware/health/tests/crash_test.cpp crash_test.cpp: the crash loop rule: three
+ * crashes without a healthy time in between end in Safe; what counts as a crash; a
+ * damaged retained block is a clean start; a healthy run clears the count.
+ * @ingroup fw_health */
 #include "crash_rig.hpp"
 
 using tpp::fw::Life;
@@ -44,7 +46,8 @@ TEST(CrashLoop, WatchdogAndBrownoutCountLikeACrashAndASoftwareRestartDoesNot) {
   sim::warm_restart();
   sim::set_reset_reason(TPP_HW_RESET_SOFTWARE);
   auto kept = Boot();
-  EXPECT_EQ(kept->runner.boot_info().crashes, 2u);  // a software restart keeps the count and adds nothing
+  EXPECT_EQ(kept->runner.boot_info().crashes,
+            2u);  // a software restart keeps the count and adds nothing
   EXPECT_EQ(kept->runner.life(), Life::LinkWait);
   kept.reset();
   sim::warm_restart();
@@ -59,7 +62,8 @@ TEST(CrashLoop, ADamagedRetainedBlockIsACleanStartThatTrustsNoOldCount) {
   Boot().reset();
   Crash();
   Boot().reset();
-  sim::retained()[10] ^= 0xFF;  // the block is damaged before the crash that would have made three
+  sim::retained()[10] ^=
+      0xFF;  // the block is damaged before the crash that would have made three
   Crash();
   auto r = Boot();
   EXPECT_EQ(r->runner.life(), Life::LinkWait);
@@ -94,7 +98,8 @@ TEST(CrashLoop, ARunThatIsHealthyForLongEnoughClearsTheCount) {
   r.reset();
   Crash();
   auto after = Boot(o);
-  EXPECT_EQ(after->runner.life(), Life::LinkWait);  // the count was cleared: this is the first crash again
+  EXPECT_EQ(after->runner.life(),
+            Life::LinkWait);  // the count was cleared: this is the first crash again
   EXPECT_EQ(after->runner.boot_info().crashes, 1u);
 }
 

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/mqtt/broker/broker_host_test.cc One host with several devices through a real broker on 127.0.0.1: a list of three, and a host without a list that starts a link for each device it hears. @ingroup link_mqtt */
+/** @file link/drivers/mqtt/broker/broker_host_test.cc One host with several devices
+ * through a real broker on 127.0.0.1: a list of three, and a host without a list that
+ * starts a link for each device it hears. @ingroup link_mqtt */
 #include "link/drivers/mqtt/broker/mqtt_env.hpp"
 
 namespace {
@@ -38,11 +40,17 @@ TEST_F(Mq, OneHostThreeDevicesEachWithItsOwnSession) {
     h.Step();
   };
   ASSERT_TRUE(Until(
-      step, [&] { return devs[0]->app.Open() && devs[1]->app.Open() && devs[2]->app.Open() && ps[0]->app.Open() && ps[1]->app.Open() && ps[2]->app.Open(); },
+      step,
+      [&] {
+        return devs[0]->app.Open() && devs[1]->app.Open() && devs[2]->app.Open() &&
+               ps[0]->app.Open() && ps[1]->app.Open() && ps[2]->app.Open();
+      },
       10000));
   for (std::uint8_t i = 0; i < 3; i++) {
-    ASSERT_EQ(devs[i]->app.Publish(Tag(static_cast<std::uint8_t>(i + 1), 20u + i), true), 0);
-    ASSERT_EQ(ps[i]->app.Publish(Tag(static_cast<std::uint8_t>(i + 11), 30u + i), true), 0);
+    ASSERT_EQ(devs[i]->app.Publish(Tag(static_cast<std::uint8_t>(i + 1), 20u + i), true),
+              0);
+    ASSERT_EQ(ps[i]->app.Publish(Tag(static_cast<std::uint8_t>(i + 11), 30u + i), true),
+              0);
   }
   ASSERT_TRUE(Until(
       step,
@@ -55,21 +63,35 @@ TEST_F(Mq, OneHostThreeDevicesEachWithItsOwnSession) {
         return true;
       },
       10000));
-  for (std::uint8_t i = 0; i < 3; i++) {  // each message reached the right end and no other
-    EXPECT_EQ(ps[i]->app.messages, (std::vector<Bytes>{Tag(static_cast<std::uint8_t>(i + 1), 20u + i)}));
-    EXPECT_EQ(devs[i]->app.messages, (std::vector<Bytes>{Tag(static_cast<std::uint8_t>(i + 11), 30u + i)}));
+  for (std::uint8_t i = 0; i < 3;
+       i++) {  // each message reached the right end and no other
+    EXPECT_EQ(ps[i]->app.messages,
+              (std::vector<Bytes>{Tag(static_cast<std::uint8_t>(i + 1), 20u + i)}));
+    EXPECT_EQ(devs[i]->app.messages,
+              (std::vector<Bytes>{Tag(static_cast<std::uint8_t>(i + 11), 30u + i)}));
   }
   ASSERT_TRUE(Until(
       step,
       [&] {
-        return devs[0]->app.pub_status.size() + devs[1]->app.pub_status.size() + devs[2]->app.pub_status.size() == 3 &&
-               ps[0]->app.pub_status.size() + ps[1]->app.pub_status.size() + ps[2]->app.pub_status.size() == 3;
+        return devs[0]->app.pub_status.size() + devs[1]->app.pub_status.size() +
+                       devs[2]->app.pub_status.size() ==
+                   3 &&
+               ps[0]->app.pub_status.size() + ps[1]->app.pub_status.size() +
+                       ps[2]->app.pub_status.size() ==
+                   3;
       },
       10000));
   for (auto& d : devs) {
     ASSERT_EQ(d->app.Call(Tag(5, 40)), 0);
   }
-  ASSERT_TRUE(Until(step, [&] { return devs[0]->app.call_status.size() + devs[1]->app.call_status.size() + devs[2]->app.call_status.size() == 3; }, 10000));
+  ASSERT_TRUE(Until(
+      step,
+      [&] {
+        return devs[0]->app.call_status.size() + devs[1]->app.call_status.size() +
+                   devs[2]->app.call_status.size() ==
+               3;
+      },
+      10000));
   for (auto& d : devs) {
     EXPECT_EQ(d->app.answers[0], Tag(5, 40));
   }
@@ -89,7 +111,13 @@ TEST_F(Mq, AHostWithoutAListStartsALinkForEachDeviceItHears) {
     d2.Step();
     h.Step();
   };
-  ASSERT_TRUE(Until(step, [&] { return h.peers.size() == 2 && h.peers[0]->app.Open() && h.peers[1]->app.Open() && d1.app.Open() && d2.app.Open(); }, 15000));
+  ASSERT_TRUE(Until(
+      step,
+      [&] {
+        return h.peers.size() == 2 && h.peers[0]->app.Open() && h.peers[1]->app.Open() &&
+               d1.app.Open() && d2.app.Open();
+      },
+      15000));
   EXPECT_EQ(h.heard.size(), 2u);
   ASSERT_EQ(d1.app.Call(Tag(9, 33)), 0);
   ASSERT_TRUE(Until(step, [&] { return !d1.app.call_status.empty(); }, 10000));

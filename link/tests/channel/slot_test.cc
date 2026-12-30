@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/channel/slot_test.cc The reassembly slots of the channel layer (spec.md section 6.2): a missing slot, the pool, the timeout, the application's answer. @ingroup link_tests */
+/** @file link/tests/channel/slot_test.cc The reassembly slots of the channel layer
+ * (spec.md section 6.2): a missing slot, the pool, the timeout, the application's answer.
+ * @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -46,7 +48,8 @@ TEST(Receive, WhenThePoolIsHeldANewFragmentedMessageIsAnsweredBusy) {
       "20AABB");  // channel 2: the pool of channels 1..3 is one slot
   EXPECT_EQ(r.Tx(), "202100");
   (void)r.Rx("1210002001");     // a whole message needs no slot
-  EXPECT_EQ(r.Tx(), "201000");  // channel 1 still has its slot: the whole message frees it and is delivered
+  EXPECT_EQ(r.Tx(), "201000");  // channel 1 still has its slot: the whole message frees
+                                // it and is delivered
 }
 
 TEST(Receive, TheReassemblyTimeoutFreesTheSlotSilentlyAndDoesNotConsumeTheSeq) {
@@ -83,8 +86,9 @@ TEST(Receive, ACompleteMessageOfTheSameKeyFreesTheSlot) {
   EXPECT_EQ(r.Tx(), "-");
 }
 
-// spec.md section 6.2 row 1: offset 0 and payload length = total_len is a whole message, even over an open slot of the same key and seq: it is
-// delivered like a whole message, the slot is freed, and the next message of the key finds it free.
+// spec.md section 6.2 row 1: offset 0 and payload length = total_len is a whole message,
+// even over an open slot of the same key and seq: it is delivered like a whole message,
+// the slot is freed, and the next message of the key finds it free.
 TEST(Receive, ACompleteFragmentOverAnOpenSlotIsDeliveredAndFreesTheSlot) {
   ResetApp();
   RigConfig c;
@@ -97,7 +101,8 @@ TEST(Receive, ACompleteFragmentOverAnOpenSlotIsDeliveredAndFreesTheSlot) {
   ASSERT_EQ(App().delivered.size(), 0U);
   (void)r.Rx(
       "1310000001"
-      "2001");  // the same key and seq, offset 0, one byte of total_len 1: complete in one packet
+      "2001");  // the same key and seq, offset 0, one byte of total_len 1: complete in
+                // one packet
   EXPECT_EQ(r.Tx(), "201000");
   ASSERT_EQ(App().delivered.size(), 1U);
   EXPECT_EQ(App().delivered[0].payload, (Bytes{0x01}));

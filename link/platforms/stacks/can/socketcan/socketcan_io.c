@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/can/socketcan/socketcan_io.c
- * NOT RUN: the CAN port on Linux SocketCAN, its sending, its events and its wait: a frame the kernel accepts is reported SENT at once, the error frames are turned
- * into STATE events, and the wait is a poll on the socket. Never compiled, as socketcan.c, which opens the socket.
+ * NOT RUN: the CAN port on Linux SocketCAN, its sending, its events and its wait: a frame
+ * the kernel accepts is reported SENT at once, the error frames are turned into STATE
+ * events, and the wait is a poll on the socket. Never compiled, as socketcan.c, which
+ * opens the socket.
  * @ingroup link_stacks */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -29,7 +31,8 @@ int32_t tpp_can_write(tpp_can *c, const tpp_can_frame *f, uint32_t tag) {
         return TPP_LINK_E_IO;
     }
     if (p->sent_owed) {
-        return TPP_LINK_E_WOULD_BLOCK; /* one frame at a time: the SENT of the one before comes first */
+        return TPP_LINK_E_WOULD_BLOCK; /* one frame at a time: the SENT of the one before
+                                          comes first */
     }
     memset(&z, 0, sizeof z);
     z.can_id = f->id | ((f->flags & TPP_CAN_F_EXT) != 0u ? CAN_EFF_FLAG : 0u);
@@ -38,14 +41,16 @@ int32_t tpp_can_write(tpp_can *c, const tpp_can_frame *f, uint32_t tag) {
     memcpy(z.data, f->data, f->len);
     const ssize_t n = write(p->fd, &z, fd_frame ? CANFD_MTU : CAN_MTU);
     if (n < 0) {
-        return (errno == EAGAIN || errno == ENOBUFS) ? TPP_LINK_E_WOULD_BLOCK : TPP_LINK_E_IO;
+        return (errno == EAGAIN || errno == ENOBUFS) ? TPP_LINK_E_WOULD_BLOCK
+                                                     : TPP_LINK_E_IO;
     }
     p->sent_owed = 1;
     p->sent_tag = tag;
     return TPP_LINK_OK;
 }
 
-/** The state that one error frame tells, or 0 when it says nothing about the state. @param z the error frame @param old the state before (unused)
+/** The state that one error frame tells, or 0 when it says nothing about the state.
+ * @param z the error frame @param old the state before (unused)
  * @return the new TPP_CAN_* state, or 0 */
 static int state_of(const struct canfd_frame *z, uint8_t old) {
     if ((z->can_id & CAN_ERR_BUSOFF) != 0u) {
@@ -59,7 +64,8 @@ static int state_of(const struct canfd_frame *z, uint8_t old) {
         if ((d & (CAN_ERR_CRTL_TX_PASSIVE | CAN_ERR_CRTL_RX_PASSIVE)) != 0u) {
             return TPP_CAN_ERROR_PASSIVE;
         }
-        if ((d & (CAN_ERR_CRTL_ACTIVE | CAN_ERR_CRTL_TX_WARNING | CAN_ERR_CRTL_RX_WARNING)) != 0u) {
+        if ((d & (CAN_ERR_CRTL_ACTIVE | CAN_ERR_CRTL_TX_WARNING |
+                  CAN_ERR_CRTL_RX_WARNING)) != 0u) {
             return TPP_CAN_ERROR_ACTIVE;
         }
     }
@@ -97,10 +103,15 @@ int32_t tpp_can_next(tpp_can *c, tpp_can_event *ev) {
             continue;
         }
         ev->kind = TPP_CAN_EV_FRAME;
-        ev->frame.id = z.can_id & ((z.can_id & CAN_EFF_FLAG) != 0u ? CAN_EFF_MASK : CAN_SFF_MASK);
+        ev->frame.id =
+            z.can_id & ((z.can_id & CAN_EFF_FLAG) != 0u ? CAN_EFF_MASK : CAN_SFF_MASK);
         ev->frame.len = z.len;
-        ev->frame.flags = (uint8_t)(((z.can_id & CAN_EFF_FLAG) != 0u ? TPP_CAN_F_EXT : 0u) | (n == (ssize_t)CANFD_MTU ? TPP_CAN_F_FD : 0u) |
-                                    ((n == (ssize_t)CANFD_MTU && (z.flags & CANFD_BRS) != 0u) ? TPP_CAN_F_BRS : 0u));
+        ev->frame.flags =
+            (uint8_t)(((z.can_id & CAN_EFF_FLAG) != 0u ? TPP_CAN_F_EXT : 0u) |
+                      (n == (ssize_t)CANFD_MTU ? TPP_CAN_F_FD : 0u) |
+                      ((n == (ssize_t)CANFD_MTU && (z.flags & CANFD_BRS) != 0u)
+                           ? TPP_CAN_F_BRS
+                           : 0u));
         memcpy(ev->frame.data, z.data, z.len);
         return 1;
     }
@@ -108,7 +119,8 @@ int32_t tpp_can_next(tpp_can *c, tpp_can_event *ev) {
 
 int32_t tpp_can_abort(tpp_can *c) {
     (void)c;
-    return 0; /* a frame the kernel took cannot be taken back: its SENT is reported at once */
+    return 0; /* a frame the kernel took cannot be taken back: its SENT is reported at
+                 once */
 }
 
 int32_t tpp_can_recover(tpp_can *c) {
@@ -130,6 +142,10 @@ int32_t tpp_can_wait(tpp_can *c, uint64_t until_ms) {
     if (p->sent_owed || until_ms <= now) {
         return TPP_LINK_OK;
     }
-    (void)poll(&pf, 1, until_ms == UINT64_MAX ? -1 : (int)((until_ms - now) > 2000000000u ? 2000000000u : (until_ms - now)));
+    (void)poll(
+        &pf, 1,
+        until_ms == UINT64_MAX
+            ? -1
+            : (int)((until_ms - now) > 2000000000u ? 2000000000u : (until_ms - now)));
     return TPP_LINK_OK; /* early returns are allowed: a signal, an error */
 }

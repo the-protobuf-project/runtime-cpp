@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/settings/tests/settings_test.cpp settings_test.cpp: the settings over the simulated store: defaults, checks, the record, secrets, the hold time of the claim, and reset. @ingroup fw_settings */
+/** @file firmware/settings/tests/settings_test.cpp settings_test.cpp: the settings over
+ * the simulated store: defaults, checks, the record, secrets, the hold time of the claim,
+ * and reset. @ingroup fw_settings */
 #include <cstring>
 
 #include "settings_rig.hpp"
@@ -43,7 +45,8 @@ TEST(Settings, AWriteIsKeptOverAPowerCutAndOnlyWhatWasWrittenIsStored) {
   other[0].fallback = 7;  // an update with other defaults
   other[2].fallback = 77;
   ASSERT_TRUE(r.settings.reset().ok());
-  ASSERT_TRUE(r.settings.write(kLevel, Signed(-5)).ok());  // the value of the default, written
+  ASSERT_TRUE(
+      r.settings.write(kLevel, Signed(-5)).ok());  // the value of the default, written
   Settings updated(r.store, other);
   EXPECT_EQ(updated.number(kLevel), -5);
   EXPECT_EQ(updated.number(kLimit), 77);  // never written: the new default
@@ -62,13 +65,16 @@ TEST(Settings, WrongNumbersTypesAndRangesAreRefusedAndNothingIsWritten) {
   for (const std::int64_t n : {-101, 101}) {
     EXPECT_EQ(r.settings.write(kLevel, Signed(n)).code, code::kOutOfRange) << n;
   }
-  for (const std::int64_t n : {std::int64_t{-1}, std::int64_t{4294967296}, INT64_MAX, INT64_MIN}) {
+  for (const std::int64_t n :
+       {std::int64_t{-1}, std::int64_t{4294967296}, INT64_MAX, INT64_MIN}) {
     EXPECT_EQ(r.settings.write(kLimit, Unsigned(n)).code, code::kOutOfRange) << n;
   }
-  EXPECT_EQ(r.settings.write(kName, Bytes("123456789")).code, code::kOutOfRange);  // at most 8
-  EXPECT_EQ(r.settings.write(kKey, Bytes("123")).code, code::kOutOfRange);         // at least 4
+  EXPECT_EQ(r.settings.write(kName, Bytes("123456789")).code,
+            code::kOutOfRange);                                             // at most 8
+  EXPECT_EQ(r.settings.write(kKey, Bytes("123")).code, code::kOutOfRange);  // at least 4
   for (const std::int64_t n : {0, 999, 60001}) {
-    EXPECT_EQ(r.settings.write(kSettingClaimHold, Unsigned(n)).code, code::kOutOfRange) << n;
+    EXPECT_EQ(r.settings.write(kSettingClaimHold, Unsigned(n)).code, code::kOutOfRange)
+        << n;
   }
   EXPECT_EQ(sim::store_steps(), steps);
   EXPECT_EQ(r.settings.changed(), 0);
@@ -103,7 +109,8 @@ TEST(Settings, TheHoldTimeIsTheClaimsAndTheOwnerIsNeverReached) {
   tpp::fw::Claim later(r.store, r.button);
   EXPECT_TRUE(later.claimed());
   Settings none(r.store, kRows);
-  EXPECT_EQ(none.write(kSettingClaimHold, Unsigned(1000)).code, code::kNotFound);  // a device with no claim has no such setting
+  EXPECT_EQ(none.write(kSettingClaimHold, Unsigned(1000)).code,
+            code::kNotFound);  // a device with no claim has no such setting
 }
 
 TEST(Settings, EachChangeIsToldOnceAndAnEqualValueIsNoChange) {

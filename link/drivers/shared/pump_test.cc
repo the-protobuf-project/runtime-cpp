@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/shared/pump_test.cc The pump against fake link entry points (no core): receive order, tick, refused unit kept and sent first. @ingroup link_shared */
+/** @file link/drivers/shared/pump_test.cc The pump against fake link entry points (no
+ * core): receive order, tick, refused unit kept and sent first. @ingroup link_shared */
 #include <cstdint>
 #include <cstring>
 #include <deque>
@@ -24,13 +25,15 @@ struct Fake {
   int polls = 0;
   std::int32_t receive_rc = 0;
 };
-Fake g_fake;  // the entry points are plain C functions: the fake state is a test-local global
+Fake g_fake;  // the entry points are plain C functions: the fake state is a test-local
+              // global
 
 }  // namespace
 
 extern "C" {
 /// The fake tpp_link_receive: keeps the bytes and answers receive_rc.
-std::int32_t tpp_link_receive(tpp_link*, const std::uint8_t* data, std::uint32_t len, std::uint64_t) {
+std::int32_t tpp_link_receive(tpp_link*, const std::uint8_t* data, std::uint32_t len,
+                              std::uint64_t) {
   g_fake.received.emplace_back(data, data + len);
   return g_fake.receive_rc;
 }
@@ -40,7 +43,8 @@ std::int32_t tpp_link_tick(tpp_link*, std::uint64_t now) {
   return TPP_LINK_OK;
 }
 /// The fake tpp_link_poll_send: gives the next outgoing unit, or nothing.
-std::int32_t tpp_link_poll_send(tpp_link*, std::uint8_t* out, std::uint32_t cap, std::uint32_t* out_len, std::uint64_t) {
+std::int32_t tpp_link_poll_send(tpp_link*, std::uint8_t* out, std::uint32_t cap,
+                                std::uint32_t* out_len, std::uint64_t) {
   g_fake.polls++;
   *out_len = 0;
   if (g_fake.outgoing.empty()) {
@@ -63,7 +67,11 @@ constexpr std::uint32_t kFlags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_ORDERED;
 
 /// Two ends of a pair of host queues of slots slots, with the fake link reset.
 struct Rig {
-  explicit Rig(std::uint32_t slots) : ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(slots, 64))), ba(ab.size()), tx(64), rx(64) {
+  explicit Rig(std::uint32_t slots)
+      : ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(slots, 64))),
+        ba(ab.size()),
+        tx(64),
+        rx(64) {
     g_fake = Fake();
     tpp_host_pair_config c = {};
     c.mtu = 64;
@@ -76,7 +84,8 @@ struct Rig {
     EXPECT_EQ(tpp_host_pair_ops(&pair, 0, &mine), TPP_LINK_OK);
     EXPECT_EQ(tpp_host_pair_ops(&pair, 1, &theirs), TPP_LINK_OK);
     tpp_host_pump_config pc = {};
-    pc.link = reinterpret_cast<tpp_link*>(&pair);  // never dereferenced: the fakes ignore it
+    pc.link =
+        reinterpret_cast<tpp_link*>(&pair);  // never dereferenced: the fakes ignore it
     pc.ops = &mine;
     pc.tx_buf = tx.data();
     pc.tx_cap = 64;
@@ -127,10 +136,12 @@ TEST(Pump, KeepsARefusedUnitAndSendsItFirst) {
   EXPECT_EQ(tpp_host_pump_held(&r.pump), 11U);
   EXPECT_EQ(g_fake.polls, 2);  // the third unit was not asked for while one is kept
   EXPECT_EQ(g_fake.outgoing.size(), 1U);
-  EXPECT_EQ(tpp_host_pump_step(&r.pump, 2), TPP_LINK_OK);  // still full: nothing new is polled
+  EXPECT_EQ(tpp_host_pump_step(&r.pump, 2),
+            TPP_LINK_OK);  // still full: nothing new is polled
   EXPECT_EQ(g_fake.polls, 2);
   EXPECT_EQ(Take(r.theirs), MakeUnit(1, 10));
-  EXPECT_EQ(tpp_host_pump_step(&r.pump, 3), TPP_LINK_OK);  // the kept unit goes before unit 3
+  EXPECT_EQ(tpp_host_pump_step(&r.pump, 3),
+            TPP_LINK_OK);  // the kept unit goes before unit 3
   EXPECT_EQ(Take(r.theirs), MakeUnit(2, 11));
   EXPECT_EQ(tpp_host_pump_held(&r.pump), 12U);
   EXPECT_EQ(tpp_host_pump_step(&r.pump, 4), TPP_LINK_OK);

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/hw/sim/src/chip.cpp chip.cpp: the rest of the simulated chip: reset reason, restart, watchdog, retained block, and the functions a test uses to start the chip again. @ingroup fw_hw */
+/** @file firmware/hw/sim/src/chip.cpp chip.cpp: the rest of the simulated chip: reset
+ * reason, restart, watchdog, retained block, and the functions a test uses to start the
+ * chip again. @ingroup fw_hw */
 #include <cstring>
 
 #include "state.hpp"
@@ -48,7 +50,8 @@ void power_loss() {
   s.retained_size = size;
   s.restarts = restarts;
   s.pads_survive = survive;
-  std::memset(s.retained, 0xA5, sizeof s.retained);  // what RAM holds after the power was off: nothing that passes a check
+  std::memset(s.retained, 0xA5, sizeof s.retained);  // what RAM holds after the power was
+                                                     // off: nothing that passes a check
 }
 
 void warm_restart() {

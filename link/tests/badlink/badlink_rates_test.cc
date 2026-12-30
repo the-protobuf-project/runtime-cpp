@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/badlink/badlink_rates_test.cc The bad link on the send side in virtual time: same seed same trace, rates over 100,000 units, no unit invented. @ingroup link_tests */
+/** @file link/tests/badlink/badlink_rates_test.cc The bad link on the send side in
+ * virtual time: same seed same trace, rates over 100,000 units, no unit invented.
+ * @ingroup link_tests */
 #include <cmath>
 #include <cstdint>
 #include <map>
@@ -21,15 +23,18 @@ Bytes Sent(std::uint32_t i) {
   return MakeUnit(i, 4 + i % 40);
 }
 
-/// What the sink got through the bad link: the units, the time each came, and the counters at the end.
+/// What the sink got through the bad link: the units, the time each came, and the
+/// counters at the end.
 struct Trace {
   std::vector<Bytes> got;
   std::vector<std::uint64_t> at;
   tpp_host_bad_counters c = {};
 };
 
-// Send n units, one per virtual millisecond, then let time run on until nothing is stored.
-Trace Drive(std::uint64_t seed, tpp_host_bad_rates rates, std::uint32_t n, std::uint32_t dmin = 0, std::uint32_t dmax = 0, std::uint32_t hold = 0) {
+// Send n units, one per virtual millisecond, then let time run on until nothing is
+// stored.
+Trace Drive(std::uint64_t seed, tpp_host_bad_rates rates, std::uint32_t n,
+            std::uint32_t dmin = 0, std::uint32_t dmax = 0, std::uint32_t hold = 0) {
   Sink sink;
   std::uint64_t clock = 0;
   sink.clock = &clock;
@@ -66,11 +71,13 @@ TEST(BadLinkTrace, SameSeedSameDeliveriesAnotherSeedOther) {
 }
 
 // The count of a fate must be within five standard deviations of n * rate / 1000.
-void ExpectWithin(std::uint64_t count, std::uint32_t n, std::uint32_t rate, const char* what) {
+void ExpectWithin(std::uint64_t count, std::uint32_t n, std::uint32_t rate,
+                  const char* what) {
   const double p = rate / 1000.0;
   const double mean = n * p;
   const double tol = 5.0 * std::sqrt(n * p * (1.0 - p)) + 1.0;
-  EXPECT_NEAR(static_cast<double>(count), mean, tol) << what << " at " << rate << " per mille";
+  EXPECT_NEAR(static_cast<double>(count), mean, tol)
+      << what << " at " << rate << " per mille";
 }
 
 TEST(BadLinkTrace, RatesHoldOver100000Units) {
@@ -107,7 +114,8 @@ TEST(BadLinkTrace, DelayAddsWithinTheRangeAndNothingElse) {
     std::uint32_t id = UnitId(y.got[i]);
     ASSERT_EQ(y.got[i], Sent(id));
     std::uint64_t waited = y.at[i] - id;
-    ASSERT_TRUE(waited == 0 || (waited >= 5 && waited <= 15)) << "unit " << id << " waited " << waited;
+    ASSERT_TRUE(waited == 0 || (waited >= 5 && waited <= 15))
+        << "unit " << id << " waited " << waited;
     late += waited != 0 ? 1U : 0U;
   }
   EXPECT_EQ(late, y.c.delayed);
@@ -149,7 +157,9 @@ TEST(BadLinkTrace, NoUnitIsInvented) {
   for (const auto& kv : copies) {
     ASSERT_LE(kv.second, 2) << "unit " << kv.first;
   }
-  EXPECT_EQ(a.got.size(), n - a.c.dropped + a.c.repeated);  // every delivered unit is a first or a repeat
+  EXPECT_EQ(
+      a.got.size(),
+      n - a.c.dropped + a.c.repeated);  // every delivered unit is a first or a repeat
   const Trace k = Drive(32, {100, 100, 100, 100, 300}, n, 1, 30, 10);
   std::map<std::size_t, std::vector<std::uint32_t>> by_len;  // sent units by length
   for (std::uint32_t i = 0; i < n; i++) {

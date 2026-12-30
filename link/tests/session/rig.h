@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/session/rig.h A rig for the session tests: one link with a clock, a nonce queue, a recorded event list and packet builders (spec.md 3.4, 4.3, 4.4). @ingroup link_tests */
+/** @file link/tests/session/rig.h A rig for the session tests: one link with a clock, a
+ * nonce queue, a recorded event list and packet builders (spec.md 3.4, 4.3, 4.4).
+ * @ingroup link_tests */
 #ifndef TPP_TESTS_SESSION_RIG_H_
 #define TPP_TESTS_SESSION_RIG_H_
 
@@ -17,9 +19,12 @@
 
 namespace tpp_test {
 
-/// Transport facts of a BLE GATT binding: whole units, integrity, ordered and reliable. Nothing is added by Link.
-constexpr std::uint32_t kBle = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
-/// A byte stream with its own CRC and framing needs: ordered and reliable only (the framing of section 4.4 applies).
+/// Transport facts of a BLE GATT binding: whole units, integrity, ordered and reliable.
+/// Nothing is added by Link.
+constexpr std::uint32_t kBle = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                               TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+/// A byte stream with its own CRC and framing needs: ordered and reliable only (the
+/// framing of section 4.4 applies).
 constexpr std::uint32_t kStream = TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
 /// Whole units without integrity: the CRC-32 trailer of section 4.3 applies, no COBS.
 constexpr std::uint32_t kRaw = TPP_LINK_T_BOUNDARIES;
@@ -37,8 +42,10 @@ struct Seen {
   std::int32_t arg;
 };
 
-/// A HELLO packet (spec.md section 3.4) as bytes, without any trailer. Defaults: a BLE link (RELIABLE, packet 244).
-inline Bytes Hello(std::uint32_t mine, std::uint32_t echo, bool e = false, std::uint8_t versions = 0x11, std::uint16_t max_packet = 244,
+/// A HELLO packet (spec.md section 3.4) as bytes, without any trailer. Defaults: a BLE
+/// link (RELIABLE, packet 244).
+inline Bytes Hello(std::uint32_t mine, std::uint32_t echo, bool e = false,
+                   std::uint8_t versions = 0x11, std::uint16_t max_packet = 244,
                    std::uint8_t caps = 1) {
   Bytes b = {static_cast<std::uint8_t>(e ? 0x01 : 0x00), versions};
   for (std::uint32_t v : {mine, echo}) {
@@ -46,15 +53,24 @@ inline Bytes Hello(std::uint32_t mine, std::uint32_t echo, bool e = false, std::
       b.push_back(static_cast<std::uint8_t>(v >> (8 * i)));
     }
   }
-  const Bytes tail = {static_cast<std::uint8_t>(max_packet), static_cast<std::uint8_t>(max_packet >> 8), 0x00, 0x04, 0x08, caps, 0x00, 0x00};
+  const Bytes tail = {static_cast<std::uint8_t>(max_packet),
+                      static_cast<std::uint8_t>(max_packet >> 8),
+                      0x00,
+                      0x04,
+                      0x08,
+                      caps,
+                      0x00,
+                      0x00};
   b.insert(b.end(), tail.begin(), tail.end());
   return b;
 }
 
-/// The CRC-32 trailer (little endian) with the nonce-pair prefix: the sender's nonce first, then the receiver's.
+/// The CRC-32 trailer (little endian) with the nonce-pair prefix: the sender's nonce
+/// first, then the receiver's.
 inline Bytes WithCrc(Bytes packet, std::uint32_t first, std::uint32_t second) {
   std::uint32_t crc = 0;
-  (void)tpp_link_crc32_packet(first, second, packet.data(), static_cast<std::uint32_t>(packet.size()), &crc);
+  (void)tpp_link_crc32_packet(first, second, packet.data(),
+                              static_cast<std::uint32_t>(packet.size()), &crc);
   for (int i = 0; i < 4; ++i) {
     packet.push_back(static_cast<std::uint8_t>(crc >> (8 * i)));
   }
@@ -65,7 +81,8 @@ inline Bytes WithCrc(Bytes packet, std::uint32_t first, std::uint32_t second) {
 inline Bytes Frame(const Bytes& unit, bool lead = false) {
   Bytes out(unit.size() + unit.size() / 254 + 3);
   std::uint32_t n = 0;
-  (void)tpp_link_cobs_encode(unit.data(), static_cast<std::uint32_t>(unit.size()), out.data(), static_cast<std::uint32_t>(out.size()), &n);
+  (void)tpp_link_cobs_encode(unit.data(), static_cast<std::uint32_t>(unit.size()),
+                             out.data(), static_cast<std::uint32_t>(out.size()), &n);
   out.resize(n);
   out.push_back(0x00);
   if (lead) {
@@ -77,7 +94,8 @@ inline Bytes Frame(const Bytes& unit, bool lead = false) {
 /// One link with a clock, a nonce queue and a recorded event list.
 class Rig {
  public:
-  /// Builds the link; check ok(). With source false the configuration has no nonce source (NULL).
+  /// Builds the link; check ok(). With source false the configuration has no nonce source
+  /// (NULL).
   explicit Rig(std::uint32_t flags = kBle, std::uint32_t mtu = 20, bool source = true) {
     cfg_.struct_size = sizeof(cfg_);
     cfg_.abi_version = TPP_LINK_ABI_VERSION;
@@ -115,14 +133,17 @@ class Rig {
   }
   /// Gives the link a unit.
   std::int32_t Rx(const Bytes& unit) {
-    return tpp_link_receive(l(), unit.data(), static_cast<std::uint32_t>(unit.size()), now);
+    return tpp_link_receive(l(), unit.data(), static_cast<std::uint32_t>(unit.size()),
+                            now);
   }
 
   /// The next unit, or empty when nothing is to be sent now.
   Bytes Take() {
     Bytes out(600);
     std::uint32_t n = 0;
-    EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()), &n, now), TPP_LINK_OK);
+    EXPECT_EQ(tpp_link_poll_send(l(), out.data(), static_cast<std::uint32_t>(out.size()),
+                                 &n, now),
+              TPP_LINK_OK);
     out.resize(n);
     return out;
   }
@@ -146,7 +167,8 @@ class Rig {
     }
     return n;
   }
-  /// Both sides' HELLOs of a handshake in which this side's peer is 0xA1B2C3D4: this side is ESTABLISHED afterwards.
+  /// Both sides' HELLOs of a handshake in which this side's peer is 0xA1B2C3D4: this side
+  /// is ESTABLISHED afterwards.
   void Establish(std::uint32_t mine = 0x11223344U, std::uint32_t peer = 0xA1B2C3D4U) {
     Up(mine);
     (void)Take();
@@ -161,7 +183,8 @@ class Rig {
   std::vector<Seen> seen;
   /// How many times the core asked the nonce source.
   std::uint32_t asked = 0;
-  /// Runs inside every event callback (to call the link from a callback); empty by default.
+  /// Runs inside every event callback (to call the link from a callback); empty by
+  /// default.
   std::function<void()> in_event;
 
  private:

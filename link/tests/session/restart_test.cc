@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/session/restart_test.cc ESTABLISHED: the restart test, the HELLO rate, frozen sizes, setup timeout, session loss, transport down and local close (spec.md 8.2, 8.5-8.7). @ingroup link_tests */
+/** @file link/tests/session/restart_test.cc ESTABLISHED: the restart test, the HELLO
+ * rate, frozen sizes, setup timeout, session loss, transport down and local close
+ * (spec.md 8.2, 8.5-8.7). @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -16,7 +18,8 @@ constexpr std::uint32_t kMine = 0x11223344U;
 constexpr std::uint32_t kPeer = 0xA1B2C3D4U;
 constexpr std::uint32_t kEstablished = TPP_LINK_STATE_ESTABLISHED;
 
-// The first unit that is a HELLO (the SETUP of another module may come first or after), else empty.
+// The first unit that is a HELLO (the SETUP of another module may come first or after),
+// else empty.
 Bytes TakeHello(Rig& r) {
   for (int i = 0; i < 4; ++i) {
     const Bytes b = r.Take();
@@ -50,7 +53,8 @@ TEST(Restart, PeerRestartedWhenItsHelloEchoesMyNonce) {
   ASSERT_EQ(r.Events(TPP_LINK_EV_LOST), 1U);
   EXPECT_EQ(r.seen.back().arg, TPP_LINK_LOST_PEER_RESTART);
   EXPECT_COUNT(r, sessions_lost, 1U);
-  EXPECT_EQ(TakeHello(r), Hello(0x99999999U, 0x0BADBEEFU)) << "step 3 records the peer, step 5 answers";
+  EXPECT_EQ(TakeHello(r), Hello(0x99999999U, 0x0BADBEEFU))
+      << "step 3 records the peer, step 5 answers";
 }
 
 TEST(Restart, RestartEchoingTheNewNonceEstablishesAgainAtOnce) {
@@ -69,7 +73,8 @@ TEST(Restart, AHelloThatDoesNotEchoMyNonceNeverResetsASession) {
   EXPECT_EQ(r.Rx(Hello(0x0BADBEEFU, 0)), TPP_LINK_OK);
   EXPECT_EQ(r.State(), kEstablished);
   EXPECT_EQ(r.Events(TPP_LINK_EV_LOST), 0U);
-  EXPECT_EQ(TakeHello(r), Hello(kMine, kPeer, true)) << "the echo is the current peer nonce";
+  EXPECT_EQ(TakeHello(r), Hello(kMine, kPeer, true))
+      << "the echo is the current peer nonce";
 }
 
 TEST(HelloRate, ReplyRuleAndStep2bShareOneHelloPer100Ms) {
@@ -131,8 +136,9 @@ TEST(Established, SizesAreFrozenAndLaterHellosIgnored) {
 TEST(Established, SetupTimeoutLosesTheSessionAndStartsHello) {
   Est r;
   r.nonces = {0x42424242U};
-  // The SETUP was taken at 1000 and waits for its ACK: its retransmission timer (2000 ms, both sides RELIABLE, spec.md 6.5) is the
-  // next deadline; setup_timeout (10000 ms) is the later one and still ends the session at 11000.
+  // The SETUP was taken at 1000 and waits for its ACK: its retransmission timer (2000 ms,
+  // both sides RELIABLE, spec.md 6.5) is the next deadline; setup_timeout (10000 ms) is
+  // the later one and still ends the session at 11000.
   EXPECT_EQ(tpp_link_next_deadline(r.l()), 1000U + 2000U);
   r.now = 3000;
   EXPECT_EQ(tpp_link_tick(r.l(), r.now), TPP_LINK_OK);
@@ -159,7 +165,8 @@ TEST(Established, TransportDownIsASessionLostWithItsCause) {
   ASSERT_EQ(r.Events(TPP_LINK_EV_LOST), 1U);
   EXPECT_EQ(r.seen.back().arg, TPP_LINK_LOST_TRANSPORT_DOWN);
   EXPECT_TRUE(r.Take().empty());
-  EXPECT_EQ(tpp_link_next_deadline(r.l()), static_cast<std::uint64_t>(TPP_LINK_NO_DEADLINE));
+  EXPECT_EQ(tpp_link_next_deadline(r.l()),
+            static_cast<std::uint64_t>(TPP_LINK_NO_DEADLINE));
 }
 
 TEST(Established, LocalCloseQueuesOneClosePacketAndRaisesNothing) {

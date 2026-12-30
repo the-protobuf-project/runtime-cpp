@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/fake.h A fake Bluetooth stack for the tests: a port (the functions of port.h) that a test drives as a central would, and that posts its records from
- * a task of its own, as a real stack does. One stack per program (a port is a singleton); Reset() between tests. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/fake.h A fake Bluetooth stack for the tests: a port
+ * (the functions of port.h) that a test drives as a central would, and that posts its
+ * records from a task of its own, as a real stack does. One stack per program (a port is
+ * a singleton); Reset() between tests. @ingroup link_bluetooth */
 #ifndef TPP_LINK_BLUETOOTH_TEST_FAKE_H_
 #define TPP_LINK_BLUETOOTH_TEST_FAKE_H_
 
@@ -25,27 +27,42 @@ namespace btfake {
 /// A byte string.
 using Bytes = std::vector<std::uint8_t>;
 
-/// The stack and its task. The "central" methods queue work for the task, which posts the records; the "port" methods are what the binding calls.
+/// The stack and its task. The "central" methods queue work for the task, which posts the
+/// records; the "port" methods are what the binding calls.
 class Stack {
  public:
   /// The one stack of the process; its task starts at the first call.
   static Stack& Get();
-  void Reset();                                                            ///< ends the task, forgets everything: the next connection is generation 0 again
-  void Connect();                                                          ///< a central connects: CONNECTED, with the next generation
-  void Mtu(int mtu);                                                       ///< the ATT MTU is now mtu
-  void Subscribe(bool on);                                                 ///< the CCCD write; with encryption required it is reported only after Pair()
-  void Pair();                                                             ///< the link is encrypted now
-  void Write(const Bytes& unit);                                           ///< one write to "to device"
-  void Drop(int reason = 8);                                               ///< the connection ends: DISCONNECTED
-  void Raw(int kind, int generation, int value, const Bytes& bytes = {});  ///< exactly this record, from the task
-  void Flush();                                                            ///< returns when the task has done what was queued before
-  void Complete(std::int32_t value);                                       ///< hold mode: report the open notification now
-  bool Heard(Bytes* unit);  ///< the oldest notification that the stack took and the central has not read; false if none
+  /// ends the task, forgets everything: the next connection is generation 0 again
+  void Reset();
+  /// a central connects: CONNECTED, with the next generation
+  void Connect();
+  /// the ATT MTU is now mtu
+  void Mtu(int mtu);
+  /// the CCCD write; with encryption required it is reported only after Pair()
+  void Subscribe(bool on);
+  /// the link is encrypted now
+  void Pair();
+  /// one write to "to device"
+  void Write(const Bytes& unit);
+  /// the connection ends: DISCONNECTED
+  void Drop(int reason = 8);
+  /// exactly this record, from the task
+  void Raw(int kind, int generation, int value, const Bytes& bytes = {});
+  /// returns when the task has done what was queued before
+  void Flush();
+  /// hold mode: report the open notification now
+  void Complete(std::int32_t value);
+  /// the oldest notification that the stack took and the central has not read; false if
+  /// none
+  bool Heard(Bytes* unit);
   /// Calls done every millisecond until it is true or ms have passed; true when it is.
   bool WaitFor(const std::function<bool()>& done, int ms = 3000);
 
   /// What a test sets before it acts.
-  void NotifyOutcomes(std::vector<std::int32_t> v);  // the reports of the next notifications, in order (default 0: taken); then 0 again
+  void NotifyOutcomes(
+      std::vector<std::int32_t> v);  // the reports of the next notifications, in order
+                                     // (default 0: taken); then 0 again
   /// the report comes ms later, from the task (default 0)
   void Delay(int ms) {
     delay_ms_ = ms;
@@ -76,20 +93,27 @@ class Stack {
   }
 
   /// What the binding did (read after Flush or WaitFor).
-  std::atomic<int> registers{0}, binds{0}, unbinds{0}, starts{0}, stops{0}, notifies{0}, disconnects{0}, violations{0}, refused_posts{0};
+  std::atomic<int> registers{0}, binds{0}, unbinds{0}, starts{0}, stops{0}, notifies{0},
+      disconnects{0}, violations{0}, refused_posts{0};
   /// The flag that the table was registered with.
   std::atomic<std::uint32_t> encrypted{0};
-  std::atomic<std::int32_t> error{0};  ///< what tpp_bt_port_error answers: 77 after a refused register or start
+  /// what tpp_bt_port_error answers: 77 after a refused register or start
+  std::atomic<std::int32_t> error{0};
   /// The state of the stack as the binding sees it.
   std::atomic<bool> registered{false}, running{false};
-  std::atomic<bool> connected{false}, subscribed{false};  ///< the central's state at the stack, for a second Link that mirrors the central
-  /// the ATT MTU, the number of connections, adds to the attribute table, the latest answer of post
+  /// the central's state at the stack, for a second Link that mirrors the central
+  std::atomic<bool> connected{false}, subscribed{false};
+  /// the ATT MTU, the number of connections, adds to the attribute table, the latest
+  /// answer of post
   std::atomic<int> att{23}, epoch{0}, table_changes{0}, post_rc{0};
-  std::atomic<std::uint32_t> preferred_unit{0};  ///< what the port asked of the binding (tpp_bt_sink_max_unit) at bind
-  std::vector<std::string> log;                  ///< "notify", "stop", "unbind", "disconnect" in the order of the calls
+  /// what the port asked of the binding (tpp_bt_sink_max_unit) at bind
+  std::atomic<std::uint32_t> preferred_unit{0};
+  /// "notify", "stop", "unbind", "disconnect" in the order of the calls
+  std::vector<std::string> log;
   /// The name that the stack advertises.
   std::string name;
-  std::vector<Bytes> offered;  ///< every unit that notify was called with (a test reads it after Flush)
+  /// every unit that notify was called with (a test reads it after Flush)
+  std::vector<Bytes> offered;
 
   /// The port functions.
   std::int32_t PortRegister(std::uint32_t encrypted);
@@ -109,10 +133,12 @@ class Stack {
   using Clock = std::chrono::steady_clock;
   /// Queues a job for the task, delay_ms from now.
   void Run(std::function<void()> job, int delay_ms = 0);
-  void PostLocked(int kind, int generation, int value, const Bytes& bytes);  ///< the callbacks of a stack: m_ held
+  /// the callbacks of a stack: m_ held
+  void PostLocked(int kind, int generation, int value, const Bytes& bytes);
   /// The task: runs the jobs when they are due.
   void Loop();
-  void Finish(std::int32_t value, const Bytes& unit, int generation);  ///< the report of a notification (m_ held)
+  /// the report of a notification (m_ held)
+  void Finish(std::int32_t value, const Bytes& unit, int generation);
   /// Ends the connection of the central (m_ held).
   void DropLocked(int reason);
 
@@ -124,10 +150,13 @@ class Stack {
   std::map<std::pair<Clock::time_point, std::uint64_t>, std::function<void()>> jobs_;
   /// The task.
   std::thread task_;
-  /// What the central has done: connected, subscribed, encrypted, a notification open, a subscription held until the pairing.
-  bool stop_ = false, connected_ = false, subscribed_ = false, paired_ = false, open_ = false, held_sub_ = false;
+  /// What the central has done: connected, subscribed, encrypted, a notification open, a
+  /// subscription held until the pairing.
+  bool stop_ = false, connected_ = false, subscribed_ = false, paired_ = false,
+       open_ = false, held_sub_ = false;
   /// The knobs of a test.
-  bool inline_ = false, hold_ = false, quiet_ = false, fail_register_ = false, fail_start_ = false;
+  bool inline_ = false, hold_ = false, quiet_ = false, fail_register_ = false,
+       fail_start_ = false;
   /// The delay of a report and the ATT MTU.
   int delay_ms_ = 0, att_ = 23;
   /// The answer of notify.

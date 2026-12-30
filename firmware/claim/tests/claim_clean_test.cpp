@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/claim/tests/claim_clean_test.cpp claim_clean_test.cpp: a claim starts clean: no device without a kept owner uses settings, and no new owner gets the settings of an earlier one, whatever fails. @ingroup fw_claim */
+/** @file firmware/claim/tests/claim_clean_test.cpp claim_clean_test.cpp: a claim starts
+ * clean: no device without a kept owner uses settings, and no new owner gets the settings
+ * of an earlier one, whatever fails. @ingroup fw_claim */
 #include <optional>
 #include <string>
 
@@ -20,13 +22,19 @@ struct Device {
   Device() {
     settings.claim_by(claim);
   }
-  tpp::fw::Store store;                                                                                   ///< The store.
-  tpp::fw::Button button{tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};  ///< The button.
-  tpp::fw::Claim claim{store, button};                                                                    ///< The claim.
-  Settings settings{store, kRows};                                                                        ///< The settings.
+  /// The store.
+  tpp::fw::Store store;
+  /// The button.
+  tpp::fw::Button button{
+      tpp::fw::Wire{"key", 5, tpp::fw::Role::Input, tpp::fw::Active::Low, 0, false}};
+  /// The claim.
+  tpp::fw::Claim claim{store, button};
+  /// The settings.
+  Settings settings{store, kRows};
   /// True when a program here sees nothing of an earlier owner.
   bool clean() {
-    return settings.value(kKey).size == 0 && settings.number(kLevel) == -5 && settings.number(kSettingClaimHold) == 5000 && claim.hold_ms() == 5000;
+    return settings.value(kKey).size == 0 && settings.number(kLevel) == -5 &&
+           settings.number(kSettingClaimHold) == 5000 && claim.hold_ms() == 5000;
   }
 };
 /// How the owner got lost.
@@ -53,7 +61,8 @@ void Orphan(Lost how) {
 bool FlashClean() {
   return !sim::store_has(kKeySettings) && !sim::store_has(kKeyClaimHold);
 }
-/// What must hold on a device after a claim that ended with got, with the store working: a kept owner has a clean flash, any other device uses nothing and keeps nothing.
+/// What must hold on a device after a claim that ended with got, with the store working:
+/// a kept owner has a clean flash, any other device uses nothing and keeps nothing.
 void Holds(Device& d, ClaimResult got) {
   EXPECT_TRUE(d.clean());
   EXPECT_NE(got, ClaimResult::Already);
@@ -86,7 +95,8 @@ TEST(ClaimClean, ADeviceThatLostItsOwnerUsesNothingAndTheNextOwnerGetsNothing) {
     ASSERT_TRUE(sim::store_has(kKeySettings));
     Device d;
     EXPECT_FALSE(d.claim.claimed());
-    EXPECT_TRUE(d.clean());  // before the claim: the values are in the flash and nobody gets them
+    EXPECT_TRUE(
+        d.clean());  // before the claim: the values are in the flash and nobody gets them
     EXPECT_STREQ(d.settings.write(kLevel, Signed(4)).text, "the claim is not kept");
     EXPECT_STREQ(d.settings.reset().text, "the claim is not kept");
     const ClaimResult got = d.claim.claim();
@@ -108,7 +118,8 @@ TEST(ClaimClean, AStoreThatFailedOnlyAtTheStartKeepsItsOwner) {
   EXPECT_TRUE(d.clean());
   EXPECT_EQ(d.claim.claim(), ClaimResult::Already);
   EXPECT_TRUE(d.claim.claimed() && d.claim.kept());
-  EXPECT_EQ(d.settings.value(kKey).size, 7);  // it is the owner's device, with the owner's values
+  EXPECT_EQ(d.settings.value(kKey).size,
+            7);  // it is the owner's device, with the owner's values
 }
 
 TEST(ClaimClean, UntilAClaimIsKeptNothingCanBeChangedAndAnotherClaimTriesAgain) {
@@ -120,7 +131,9 @@ TEST(ClaimClean, UntilAClaimIsKeptNothingCanBeChangedAndAnotherClaimTriesAgain) 
   EXPECT_EQ(d.claim.claim(), ClaimResult::NotKept);
   sim::store_refuse(0);
   EXPECT_TRUE(d.claim.claimed());
-  for (const Ending& e : {d.settings.write(kKey, Bytes("hunter2")), d.settings.write(kSettingClaimHold, Unsigned(2000)), d.settings.reset()}) {
+  for (const Ending& e :
+       {d.settings.write(kKey, Bytes("hunter2")),
+        d.settings.write(kSettingClaimHold, Unsigned(2000)), d.settings.reset()}) {
     EXPECT_EQ(e.code, code::kFailedPrecondition);
     EXPECT_STREQ(e.text, "the claim is not kept");
   }
@@ -170,9 +183,11 @@ TEST(ClaimClean, AFailureAtEachCallOfTheClaim) {
   for (const Lost how : kLosses) {
     bool came = true;
     for (std::uint32_t call = 0; came; ++call) {
-      for (int mode = 0; mode < 8; ++mode) {  // 1 to 4 calls in a row fail, before or after their work
+      for (int mode = 0; mode < 8;
+           ++mode) {  // 1 to 4 calls in a row fail, before or after their work
         const bool done = mode % 2 != 0;
-        SCOPED_TRACE(std::string("call ") + std::to_string(call) + ", mode " + std::to_string(mode));
+        SCOPED_TRACE(std::string("call ") + std::to_string(call) + ", mode " +
+                     std::to_string(mode));
         Orphan(how);
         std::optional<Device> d(std::in_place);
         ASSERT_FALSE(d->claim.claimed());

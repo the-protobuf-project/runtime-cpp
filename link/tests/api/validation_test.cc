@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/api/validation_test.cc The validation of a configuration (api.md section 2, tpp_link_config) and its ABI head (section 3). @ingroup link_tests */
+/** @file link/tests/api/validation_test.cc The validation of a configuration (api.md
+ * section 2, tpp_link_config) and its ABI head (section 3). @ingroup link_tests */
 #include <cstdint>
 
 #include "gtest/gtest.h"
@@ -94,7 +95,8 @@ TEST(Validation, CodecsFlagsAndReservedFields) {
 
 TEST(Validation, ACrcDatagramNeedsAUnitOf24) {
   TPP_SKIP_WITHOUT_STREAM();
-  tpp_link_config c = Config(TPP_LINK_T_BOUNDARIES);  // not ordered, not intact: the CRC trailer is added
+  tpp_link_config c =
+      Config(TPP_LINK_T_BOUNDARIES);  // not ordered, not intact: the CRC trailer is added
   c.mtu = 23;
   EXPECT_EQ(tpp_link_state_size(&c), 0U);
   c.mtu = 24;
@@ -107,7 +109,8 @@ TEST(Validation, ACrcDatagramNeedsAUnitOf24) {
 TEST(Abi, ConfigHeadIsChecked) {
   const tpp_link_config ok = Config();
   tpp_link_config c = ok;
-  c.struct_size = sizeof(c) - 1U;  // the 1.0 struct plus part of an appended field: the part is not read, the config is still a 1.0 config
+  c.struct_size = sizeof(c) - 1U;  // the 1.0 struct plus part of an appended field: the
+                                   // part is not read, the config is still a 1.0 config
   EXPECT_NE(tpp_link_state_size(&c), 0U);
   c.struct_size = offsetof(tpp_link_config, stream_window) - 1U;  // below the 1.0 size
   EXPECT_EQ(tpp_link_state_size(&c), 0U);
@@ -123,7 +126,8 @@ TEST(Abi, ConfigHeadIsChecked) {
     tpp_link_config base;
     std::uint32_t added[2];
   } big = {ok, {0U, 0U}};
-  big.base.struct_size = sizeof(big);  // a newer caller: the library reads only what it knows
+  big.base.struct_size =
+      sizeof(big);  // a newer caller: the library reads only what it knows
   EXPECT_EQ(tpp_link_state_size(&big.base), tpp_link_state_size(&ok));
 }
 

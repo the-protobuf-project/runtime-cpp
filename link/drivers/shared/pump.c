@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/shared/pump.c One step of the application loop; see pump.h. @ingroup link_shared */
+/** @file link/drivers/shared/pump.c One step of the application loop; see pump.h.
+ * @ingroup link_shared */
 #include "link/drivers/shared/pump.h"
 
 #include <stddef.h>
 
 int32_t tpp_host_pump_init(tpp_host_pump *p, const tpp_host_pump_config *cfg) {
-    if (p == NULL || cfg == NULL || cfg->link == NULL || cfg->ops == NULL || cfg->ops->send == NULL || cfg->ops->receive == NULL || cfg->tx_buf == NULL ||
+    if (p == NULL || cfg == NULL || cfg->link == NULL || cfg->ops == NULL ||
+        cfg->ops->send == NULL || cfg->ops->receive == NULL || cfg->tx_buf == NULL ||
         cfg->tx_cap == 0u || cfg->rx_buf == NULL || cfg->rx_cap == 0u) {
         return TPP_LINK_E_INVALID_ARGUMENT;
     }
@@ -21,14 +23,17 @@ int32_t tpp_host_pump_init(tpp_host_pump *p, const tpp_host_pump_config *cfg) {
     return TPP_LINK_OK;
 }
 
-/** Keep the first error. @param first the first error so far, TPP_LINK_OK for none @param rc the code of the last call */
+/** Keep the first error. @param first the first error so far, TPP_LINK_OK for none
+ * @param rc the code of the last call */
 static void note(int32_t *first, int32_t rc) {
     if (rc < 0 && *first == TPP_LINK_OK) {
         *first = rc;
     }
 }
 
-/** Receive phase: every unit the transport has (up to the budget) goes to the link. @param p the pump @param now_ms the time now, in ms @param first keeps the first error */
+/** Receive phase: every unit the transport has (up to the budget) goes to the link.
+ * @param p the pump @param now_ms the time now, in ms @param first keeps the first error
+ */
 static void receive_all(tpp_host_pump *p, uint64_t now_ms, int32_t *first) {
     for (uint32_t i = 0u; i < p->cfg.budget; i++) {
         uint32_t n = 0u;
@@ -50,7 +55,10 @@ static void receive_all(tpp_host_pump *p, uint64_t now_ms, int32_t *first) {
     }
 }
 
-/** Offer tx_buf[0..len) to the transport. Returns 1 when the unit is gone (sent or dropped), 0 when it was refused and is kept. @param p the pump @param len the unit's bytes @param first keeps the first error @return 1 when the unit is gone, 0 when it is kept */
+/** Offer tx_buf[0..len) to the transport. Returns 1 when the unit is gone (sent or
+ * dropped), 0 when it was refused and is kept. @param p the pump @param len the unit's
+ * bytes @param first keeps the first error @return 1 when the unit is gone, 0 when it is
+ * kept */
 static int offer(tpp_host_pump *p, uint32_t len, int32_t *first) {
     int32_t rc = p->ops.send(p->ops.user, p->cfg.tx_buf, len);
     if (rc == TPP_LINK_E_WOULD_BLOCK) {
@@ -69,12 +77,15 @@ static int offer(tpp_host_pump *p, uint32_t len, int32_t *first) {
     return 1;
 }
 
-/** Send phase: the kept unit first, then units from poll_send until it gives none, the transport is full or the budget ends. @param p the pump @param now_ms the time now, in ms @param first keeps the first error */
+/** Send phase: the kept unit first, then units from poll_send until it gives none, the
+ * transport is full or the budget ends. @param p the pump @param now_ms the time now, in
+ * ms @param first keeps the first error */
 static void send_all(tpp_host_pump *p, uint64_t now_ms, int32_t *first) {
     for (uint32_t i = 0u; i < p->cfg.budget; i++) {
         uint32_t len = p->held_len;
         if (len == 0u) {
-            int32_t rc = tpp_link_poll_send(p->cfg.link, p->cfg.tx_buf, p->cfg.tx_cap, &len, now_ms);
+            int32_t rc = tpp_link_poll_send(p->cfg.link, p->cfg.tx_buf, p->cfg.tx_cap,
+                                            &len, now_ms);
             if (rc < 0) {
                 note(first, rc);
                 return;

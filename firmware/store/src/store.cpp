@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/store/src/store.cpp store.cpp: the record around a stored value, and what happens when it cannot be read. @ingroup fw_store */
+/** @file firmware/store/src/store.cpp store.cpp: the record around a stored value, and
+ * what happens when it cannot be read. @ingroup fw_store */
 #include "tpp/firmware/store/store.hpp"
 
 #include <algorithm>
@@ -10,7 +11,8 @@ namespace tpp::fw {
 namespace {
 constexpr std::uint32_t kHead = 2;  ///< Version and length.
 constexpr std::uint32_t kTail = 4;  ///< The CRC.
-static_assert(Store::kMaxValue + kHead + kTail == TPP_HW_STORE_VALUE_MAX, "a full record is the largest value of the chip");
+static_assert(Store::kMaxValue + kHead + kTail == TPP_HW_STORE_VALUE_MAX,
+              "a full record is the largest value of the chip");
 
 /// Writes v at p, the low byte first. @param p where it goes @param v the number
 void Put32(std::byte* p, std::uint32_t v) {
@@ -28,7 +30,8 @@ std::uint32_t Get32(std::span<const std::byte> in) {
   return v;
 }
 
-/// Makes the record of value in out, which holds TPP_HW_STORE_VALUE_MAX bytes; its size. @param value the value @param out where the record is made
+/// Makes the record of value in out, which holds TPP_HW_STORE_VALUE_MAX bytes; its size.
+/// @param value the value @param out where the record is made
 /// @return the size of the record
 std::uint32_t MakeRecord(std::span<const std::byte> value, std::byte* out) {
   const auto n = static_cast<std::uint32_t>(value.size());
@@ -40,11 +43,13 @@ std::uint32_t MakeRecord(std::span<const std::byte> value, std::byte* out) {
   Put32(out + kHead + n, Crc32({out, kHead + n}));
   return kHead + n + kTail;
 }
-/// True when the chip has exactly this record under key. @param key the key @param record the record @param size its size @return true when it has
+/// True when the chip has exactly this record under key. @param key the key @param record
+/// the record @param size its size @return true when it has
 bool Has(std::uint32_t key, const std::byte* record, std::uint32_t size) {
   std::byte now[TPP_HW_STORE_VALUE_MAX];
   std::uint32_t len = sizeof now;
-  return tpp_hw_store_get(key, now, &len) == TPP_LINK_OK && len == size && std::memcmp(now, record, size) == 0;
+  return tpp_hw_store_get(key, now, &len) == TPP_LINK_OK && len == size &&
+         std::memcmp(now, record, size) == 0;
 }
 }  // namespace
 
@@ -76,13 +81,17 @@ Loaded Store::load(std::uint32_t key, std::span<std::byte> out) {
     (void)fail(rc);
     return {Found::Failed, 0};
   }
-  // A later format may lay everything behind the first byte out in another way, so the version is looked at first and such a record is no failure.
-  if (len != 0 && std::to_integer<std::uint8_t>(raw[0]) > kRecordVersion && len > kHead + kTail &&
+  // A later format may lay everything behind the first byte out in another way, so the
+  // version is looked at first and such a record is no failure.
+  if (len != 0 && std::to_integer<std::uint8_t>(raw[0]) > kRecordVersion &&
+      len > kHead + kTail &&
       Get32({raw + len - kTail, kTail}) == Crc32({raw, len - kTail})) {
     return {Found::Newer, 0};
   }
-  const std::uint32_t n = len >= kHead + kTail ? std::to_integer<std::uint32_t>(raw[1]) : 0;
-  if (len != kHead + n + kTail || raw[0] != std::byte{kRecordVersion} || Get32({raw + kHead + n, kTail}) != Crc32({raw, kHead + n})) {
+  const std::uint32_t n =
+      len >= kHead + kTail ? std::to_integer<std::uint32_t>(raw[1]) : 0;
+  if (len != kHead + n + kTail || raw[0] != std::byte{kRecordVersion} ||
+      Get32({raw + kHead + n, kTail}) != Crc32({raw, kHead + n})) {
     ++failures_;
     return {Found::Damaged, 0};
   }
@@ -107,7 +116,8 @@ link::Status Store::save(std::uint32_t key, std::span<const std::byte> value) {
     return link::Status();
   }
   const link::Status st = fail(rc);
-  return Has(key, next, size) ? link::Status() : st;  // the error may have come after the value
+  return Has(key, next, size) ? link::Status()
+                              : st;  // the error may have come after the value
 }
 
 link::Status Store::erase(std::uint32_t key) {
@@ -120,7 +130,8 @@ link::Status Store::erase(std::uint32_t key) {
 }
 
 link::Status Store::erase_range(std::uint32_t first, std::uint32_t last) {
-  while (first <= last) {  // the key goes up each time, so this ends whatever the chip says
+  while (first <=
+         last) {  // the key goes up each time, so this ends whatever the chip says
     std::uint32_t key = last;
     const std::int32_t rc = tpp_hw_store_next(first, last, &key);
     if (rc == TPP_LINK_E_NOT_FOUND) {
@@ -148,12 +159,14 @@ Found Store::look_range(std::uint32_t first, std::uint32_t last) const {
 
 Found Store::look(std::uint32_t key) const {
   std::byte first;
-  std::uint32_t len = sizeof first;  // too small for a record: the chip says so, and that is a yes
+  std::uint32_t len =
+      sizeof first;  // too small for a record: the chip says so, and that is a yes
   const std::int32_t rc = tpp_hw_store_get(key, &first, &len);
   if (rc == TPP_LINK_E_NOT_FOUND) {
     return Found::Nothing;
   }
-  return rc == TPP_LINK_OK || rc == TPP_LINK_E_BUFFER_TOO_SMALL ? Found::Value : Found::Failed;
+  return rc == TPP_LINK_OK || rc == TPP_LINK_E_BUFFER_TOO_SMALL ? Found::Value
+                                                                : Found::Failed;
 }
 
 Found Store::load_number(std::uint32_t key, std::uint32_t& value) {

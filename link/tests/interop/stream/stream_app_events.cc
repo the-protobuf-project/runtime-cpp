@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/interop/stream/stream_app_events.cc The handlers of the peer lines of the streaming run (requests, items, results, events); see stream_app.h and docs/interop.md section 8.5. @ingroup link_tests */
+/** @file link/tests/interop/stream/stream_app_events.cc The handlers of the peer lines of
+ * the streaming run (requests, items, results, events); see stream_app.h and
+ * docs/interop.md section 8.5. @ingroup link_tests */
 #include "link/tests/interop/stream/stream_app.h"
 #include "link/tests/interop/stream/stream_app_util.h"
 #include "link/tests/interop/stream/stream_items.h"
 
 namespace tpp_interop {
-using namespace stream_app;  // NOLINT(google-build-using-namespace): the shared constants of the run
+using namespace stream_app;  // NOLINT(google-build-using-namespace): the shared constants
+                             // of the run
 
 /// Takes a request at side as the call of its shape that is open, and checks its payload.
 void StreamApp::Request(int side, const std::vector<std::string>& w) {
@@ -36,7 +39,8 @@ void StreamApp::Item(int side, const std::vector<std::string>& w) {
     return Fail("an item with wrong bytes in call " + w[1]);
   }
   if (id.n != c->got + 1U) {
-    return Fail("item out of order or repeated: call " + w[1] + " wants " + std::to_string(c->got + 1U) + ", got " + std::to_string(id.n));
+    return Fail("item out of order or repeated: call " + w[1] + " wants " +
+                std::to_string(c->got + 1U) + ", got " + std::to_string(id.n));
   }
   ++c->got, ++tally.req_items;
   if (!Send(side, "consume", "callee " + w[1] + " 1", nullptr)) {
@@ -57,7 +61,8 @@ void StreamApp::Ritem(int side, const std::vector<std::string>& w) {
     return Fail("an ritem with wrong bytes in call " + w[1]);
   }
   if (id.n != c->rgot + 1U) {
-    return Fail("ritem out of order or repeated: call " + w[1] + " wants " + std::to_string(c->rgot + 1U) + ", got " + std::to_string(id.n));
+    return Fail("ritem out of order or repeated: call " + w[1] + " wants " +
+                std::to_string(c->rgot + 1U) + ", got " + std::to_string(id.n));
   }
   ++c->rgot, ++tally.rep_items;
   if (!Send(side, "consume", "caller " + w[1] + " 1", nullptr)) {
@@ -65,7 +70,8 @@ void StreamApp::Ritem(int side, const std::vector<std::string>& w) {
   }
 }
 
-/// Ends the call of a result at the caller side and counts its status, checking that an OK one has all its items.
+/// Ends the call of a result at the caller side and counts its status, checking that an
+/// OK one has all its items.
 void StreamApp::Result(int side, const std::vector<std::string>& w) {
   const std::uint32_t tag = Num(w[1]), status = Num(w[2]);
   Call* c = tag >= 1U && tag <= calls_.size() ? &calls_[tag - 1U] : nullptr;
@@ -76,11 +82,14 @@ void StreamApp::Result(int side, const std::vector<std::string>& w) {
   served_[1 - side].erase(c->call_id);
   const std::string name = "call " + w[1] + " (shape " + std::to_string(c->shape) + ")";
   if (status == 0U) {
-    const bool whole = c->shape == 0U ? c->ended && c->got == c->n && w[3] == ItemText(c->serial, c->n)
-                                      : c->rgot == c->n && w[3] == "-" && (c->shape == 1U || (c->ended && c->got == c->n));
+    const bool whole =
+        c->shape == 0U ? c->ended && c->got == c->n && w[3] == ItemText(c->serial, c->n)
+                       : c->rgot == c->n && w[3] == "-" &&
+                             (c->shape == 1U || (c->ended && c->got == c->n));
     if (!whole) {
-      Fail(name + " ended OK before its items were all there: sent " + std::to_string(c->sent) + ", received " + std::to_string(c->got) + ", replied " +
-           std::to_string(c->rgot) + " of " + std::to_string(c->n));
+      Fail(name + " ended OK before its items were all there: sent " +
+           std::to_string(c->sent) + ", received " + std::to_string(c->got) +
+           ", replied " + std::to_string(c->rgot) + " of " + std::to_string(c->n));
     }
     ++tally.ok;
   } else if (status == kUnavailable) {
@@ -94,13 +103,15 @@ void StreamApp::Result(int side, const std::vector<std::string>& w) {
     }
     ++tally.deadline;
   } else if (status == kResourceExhausted) {
-    ++tally.busy;  // the peer stayed BUSY for nine sends of one message (spec.md section 6.6)
+    ++tally.busy;  // the peer stayed BUSY for nine sends of one message (spec.md
+                   // section 6.6)
   } else {
     Fail(name + " ended with status " + w[2] + ", which the run does not accept");
   }
 }
 
-/// Follows an event of side: a lost session, the end of a request stream, a failed stream (replied with its status), a cancel or an expiry.
+/// Follows an event of side: a lost session, the end of a request stream, a failed stream
+/// (replied with its status), a cancel or an expiry.
 void StreamApp::Event(int side, const std::vector<std::string>& w) {
   const std::string& name = w[1];
   Call* c = w.size() > 2U ? Served(side, Num(w[2])) : nullptr;
@@ -122,8 +133,8 @@ void StreamApp::Event(int side, const std::vector<std::string>& w) {
   if ((name == "CALL_CANCELLED" || name == "CALL_EXPIRED") && c != nullptr) {
     c->gone_callee = true, served_[side].erase(Num(w[2]));
   }
-  if (name != "OPEN" && name != "LOST" && name != "CAN_SEND" && name != "REQUEST_END" && name != "STREAM_FAILED" && name != "CALL_CANCELLED" &&
-      name != "CALL_EXPIRED") {
+  if (name != "OPEN" && name != "LOST" && name != "CAN_SEND" && name != "REQUEST_END" &&
+      name != "STREAM_FAILED" && name != "CALL_CANCELLED" && name != "CALL_EXPIRED") {
     Fail("an event outside the run: " + name);
   }
 }

@@ -1,8 +1,12 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/security/neg_handshake_test.cc The handshake of the core when something is wrong (spec.md sections 10.3, 10.6 and 10.2): a wrong key, an altered HELLO, a clear SECURE bit, a missing SECURE message, an all-zero
- * X25519 result, a failing library, a missing key, the unit floor and a required side against an off side. In every case the session does not open, and a required side
- * sends nothing plain but HELLOs and the handshake. These are tests of the code; they do not show that the design is secure. @ingroup link_tests */
+/** @file link/tests/security/neg_handshake_test.cc The handshake of the core when
+ * something is wrong (spec.md sections 10.3, 10.6 and 10.2): a wrong key, an altered
+ * HELLO, a clear SECURE bit, a missing SECURE message, an all-zero X25519 result, a
+ * failing library, a missing key, the unit floor and a required side against an off side.
+ * In every case the session does not open, and a required side sends nothing plain but
+ * HELLOs and the handshake. These are tests of the code; they do not show that the design
+ * is secure. @ingroup link_tests */
 #include <gtest/gtest.h>
 
 #include "pair.h"
@@ -38,8 +42,12 @@ TEST(NegHandshake, ControlBothSidesOpen) {
   p.up();
   EXPECT_TRUE(p.open());
   EXPECT_EQ(p.leaks(0) + p.leaks(1), 0);
-  EXPECT_EQ(p.a.count(TPP_LINK_EV_SECURITY_REFUSED) + p.b.count(TPP_LINK_EV_SECURITY_REFUSED), 0);
-  EXPECT_EQ(p.a.count(TPP_LINK_EV_SECURITY_DIFFERS) + p.b.count(TPP_LINK_EV_SECURITY_DIFFERS), 0);
+  EXPECT_EQ(
+      p.a.count(TPP_LINK_EV_SECURITY_REFUSED) + p.b.count(TPP_LINK_EV_SECURITY_REFUSED),
+      0);
+  EXPECT_EQ(
+      p.a.count(TPP_LINK_EV_SECURITY_DIFFERS) + p.b.count(TPP_LINK_EV_SECURITY_DIFFERS),
+      0);
 }
 
 TEST(NegHandshake, WrongKeyNeverOpensAndIsCountedAsAuth) {
@@ -54,11 +62,15 @@ TEST(NegHandshake, WrongKeyNeverOpensAndIsCountedAsAuth) {
 
 TEST(NegHandshake, AnyChangedHelloByteOfEitherSideNeverOpens) {
   for (int from = 0; from < 2; from++) {
-    for (size_t i : {1u, 10u, 11u, 12u, 13u, 14u, 15u, 16u, 17u}) {  // versions, max_packet, max_message, frag_window, capabilities, names_count
+    for (size_t i : {1u, 10u, 11u, 12u, 13u, 14u, 15u, 16u,
+                     17u}) {  // versions, max_packet, max_message, frag_window,
+                              // capabilities, names_count
       Pair p;
       p.hook = [&](int f, Unit& u) {
         if (f == from && is_hello(u) && u.size() > i) {
-          u[i] ^= (i == 1u ? 0x01 : 0x04);  // the versions byte 11 becomes 10, which is still a version the core speaks: a bound field
+          u[i] ^=
+              (i == 1u ? 0x01 : 0x04);  // the versions byte 11 becomes 10, which is still
+                                        // a version the core speaks: a bound field
         }
         return true;
       };
@@ -91,7 +103,8 @@ TEST(NegHandshake, AnyChangedByteOfASecureMessageNeverOpens) {
       };
       run(p);
       EXPECT_FALSE(p.open()) << "message of side " << from << " byte " << i;
-      EXPECT_EQ(p.leaks(0) + p.leaks(1), 0) << "message of side " << from << " byte " << i;
+      EXPECT_EQ(p.leaks(0) + p.leaks(1), 0)
+          << "message of side " << from << " byte " << i;
     }
   }
 }
@@ -128,9 +141,13 @@ TEST(NegHandshake, AnAllZeroX25519ResultIsRefusedAtEitherSide) {
     (zero_side == 0 ? p.a : p.b).crypto.dh_zero = true;
     run(p);
     expect_closed(p);
-    EXPECT_GE(p.a.count(TPP_LINK_EV_SECURITY_REFUSED) + p.b.count(TPP_LINK_EV_SECURITY_REFUSED), 1) << zero_side;
+    EXPECT_GE(
+        p.a.count(TPP_LINK_EV_SECURITY_REFUSED) + p.b.count(TPP_LINK_EV_SECURITY_REFUSED),
+        1)
+        << zero_side;
   }
-  Pair both;  // both libraries give zero: the two sides would agree on the same keys if the core did not look at the result itself
+  Pair both;  // both libraries give zero: the two sides would agree on the same keys if
+              // the core did not look at the result itself
   both.a.crypto.dh_zero = both.b.crypto.dh_zero = true;
   run(both);
   expect_closed(both);
@@ -167,7 +184,9 @@ TEST(NegHandshake, TheUnitFloorIs41) {
   expect_closed(low);
   EXPECT_GE(low.a.count(TPP_LINK_EV_SECURITY_REFUSED, kTooLarge), 1);
   for (const auto& e : low.log) {
-    EXPECT_FALSE(e.first == 0 && is_secure(e.second));  // the side below the floor sends no SECURE message
+    EXPECT_FALSE(
+        e.first == 0 &&
+        is_secure(e.second));  // the side below the floor sends no SECURE message
   }
   Pair edge(true, true, 41);
   edge.up();
@@ -183,7 +202,9 @@ TEST(NegHandshake, RequiredAgainstOffNeverOpens) {
     Side& req = required == 0 ? q.a : q.b;
     Side& off = required == 0 ? q.b : q.a;
     EXPECT_GE(req.count(TPP_LINK_EV_SECURITY_DIFFERS), 1);
-    EXPECT_EQ(off.count(TPP_LINK_EV_SECURITY_DIFFERS) + off.count(TPP_LINK_EV_SECURITY_REFUSED), 0);
+    EXPECT_EQ(
+        off.count(TPP_LINK_EV_SECURITY_DIFFERS) + off.count(TPP_LINK_EV_SECURITY_REFUSED),
+        0);
     EXPECT_EQ(q.leaks(required), 0);
     EXPECT_EQ(req.messages.size(), 0u);
   }

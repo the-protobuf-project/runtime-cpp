@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/test/rig.h What the tests of the Bluetooth binding share: a fixture that resets the fake stack, and a rig that makes a conn over it (connect or use) and reads
- * its events and units the way the conn layer does. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/test/rig.h What the tests of the Bluetooth binding share:
+ * a fixture that resets the fake stack, and a rig that makes a conn over it (connect or
+ * use) and reads its events and units the way the conn layer does.
+ * @ingroup link_bluetooth */
 #ifndef TPP_LINK_BLUETOOTH_TEST_RIG_H_
 #define TPP_LINK_BLUETOOTH_TEST_RIG_H_
 
@@ -43,7 +45,8 @@ class BtTest : public ::testing::Test {
   ~BtTest() override {
     fake.Reset();
   }
-  /// The central arrives and subscribes, with an ATT MTU (0: it does not ask for one), and the records are in the queue when this returns.
+  /// The central arrives and subscribes, with an ATT MTU (0: it does not ask for one),
+  /// and the records are in the queue when this returns.
   void Arrive(int att = 247, bool subscribe = true) {
     fake.Connect();
     if (att != 0) {
@@ -60,7 +63,8 @@ class BtTest : public ::testing::Test {
 
 /// What a rig makes: use (the application registered the service) or connect.
 struct Setup {
-  bool use = false;            ///< use a stack that the rig registered, instead of connect
+  /// use a stack that the rig registered, instead of connect
+  bool use = false;
   std::uint32_t max_unit = 0;  ///< options.max_unit
   std::uint32_t slots = 0;     ///< options.queue_slots
   /// Require an encrypted link.
@@ -83,7 +87,8 @@ class Rig {
     cfg = tpp_test::Config();
     cfg.mtu = s.config_mtu;
     cfg.nonce = CountingNonce;
-    opt = {TPP_LINK_HEAD(tpp_link_bluetooth_options), .max_unit = s.max_unit, .queue_slots = s.slots, .encrypted = s.encrypted ? 1U : 0U,
+    opt = {TPP_LINK_HEAD(tpp_link_bluetooth_options), .max_unit = s.max_unit,
+           .queue_slots = s.slots, .encrypted = s.encrypted ? 1U : 0U,
            .os_error = &os_error};
   }
   /// Closes the conn.
@@ -104,7 +109,8 @@ class Rig {
       }
       return tpp_link_bluetooth_use(&conn, &stack, &opt, &cfg, mem->data(), mem->size());
     }
-    return tpp_link_bluetooth_connect(&conn, "link-test", &opt, &cfg, mem->data(), mem->size());
+    return tpp_link_bluetooth_connect(&conn, "link-test", &opt, &cfg, mem->data(),
+                                      mem->size());
   }
   /// The next event of the hook as text (UP:244, UNIT:100, DOWN), "" when there is none.
   std::string One() {
@@ -112,7 +118,9 @@ class Rig {
     if (tpp_bt_events(conn.slot.bytes, &e) != 1) {
       return "";
     }
-    return e.kind == TPP_LINK_CONN_UP ? "UP:" + std::to_string(e.unit) : e.kind == TPP_LINK_CONN_UNIT ? "UNIT:" + std::to_string(e.unit) : "DOWN";
+    return e.kind == TPP_LINK_CONN_UP     ? "UP:" + std::to_string(e.unit)
+           : e.kind == TPP_LINK_CONN_UNIT ? "UNIT:" + std::to_string(e.unit)
+                                          : "DOWN";
   }
   /// The events of the hook until it has none, separated by a space.
   std::string Events() {

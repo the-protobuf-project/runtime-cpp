@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/setup/rig_types.h What the rig of the channel and setup tests is made of: the transport flags, the settings of a rig, and the records of events and results. @ingroup link_tests */
+/** @file link/tests/setup/rig_types.h What the rig of the channel and setup tests is made
+ * of: the transport flags, the settings of a rig, and the records of events and results.
+ * @ingroup link_tests */
 #ifndef TPP_TESTS_SETUP_RIG_TYPES_H_
 #define TPP_TESTS_SETUP_RIG_TYPES_H_
 
@@ -17,10 +19,13 @@ namespace tpp_test {
 using Bytes = std::vector<std::uint8_t>;
 
 /// Transport facts of a BLE GATT binding: whole units, integrity, ordered, reliable.
-constexpr std::uint32_t kBleFlags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
-// The same binding without RELIABLE: the progress-ACK mode of section 6.4 (integrity and order keep the CRC trailer away).
+constexpr std::uint32_t kBleFlags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY |
+                                    TPP_LINK_T_ORDERED | TPP_LINK_T_RELIABLE;
+// The same binding without RELIABLE: the progress-ACK mode of section 6.4 (integrity and
+// order keep the CRC trailer away).
 /// The same binding without RELIABLE.
-constexpr std::uint32_t kLossy = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED;
+constexpr std::uint32_t kLossy =
+    TPP_LINK_T_BOUNDARIES | TPP_LINK_T_INTEGRITY | TPP_LINK_T_ORDERED;
 
 /// Bytes of a hex string.
 inline Bytes Hex(const std::string& s) {
@@ -68,7 +73,8 @@ struct RigConfig {
   std::uint32_t schema = 0xBCA9AFE5U;
   /// Own codec list.
   std::vector<std::uint8_t> codecs = {TPP_LINK_CODEC_PROTOBUF};
-  // The HELLO the peer sends: its flags in byte 0 are fixed; these fill max_message, frag_window, reliable bit and names.
+  // The HELLO the peer sends: its flags in byte 0 are fixed; these fill max_message,
+  // frag_window, reliable bit and names.
   /// The max_message in the peer's HELLO.
   std::uint16_t peer_max_message = 256;
   /// The frag_window in the peer's HELLO.

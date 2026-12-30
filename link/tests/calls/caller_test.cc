@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/tests/calls/caller_test.cc The caller side of calls (spec.md sections 6.7, 7.3 to 7.5 and 14.4): numbering, the local results and their order, the mapping of every
- * refusal, REPLY, cancel and the deadline, and what a callback may call. @ingroup link_tests */
+/** @file link/tests/calls/caller_test.cc The caller side of calls (spec.md
+ * sections 6.7, 7.3 to 7.5 and 14.4): numbering, the local results and their order, the
+ * mapping of every refusal, REPLY, cancel and the deadline, and what a callback may call.
+ * @ingroup link_tests */
 #include <cstdint>
 #include <string>
 
@@ -22,7 +24,8 @@ TEST(Caller, NumbersCountUpSkipZeroAndEveryOpenId) {
   EXPECT_EQ(id, 65535U);
   EXPECT_EQ(r.Call(2, 33, 5000, kBody, &id), TPP_LINK_OK);
   EXPECT_EQ(id, 1U) << "0 is skipped";
-  (void)r.Tx();  // the REQUESTs are taken and acknowledged: their slots are free, the entries still taken
+  (void)r.Tx();  // the REQUESTs are taken and acknowledged: their slots are free, the
+                 // entries still taken
   (void)r.Tx();
   EXPECT_EQ(r.Rx("201000"), TPP_LINK_OK);
   EXPECT_EQ(r.Rx("202000"), TPP_LINK_OK);
@@ -36,11 +39,14 @@ TEST(Caller, ARefusedCallTakesNeitherAnEntryNorANumber) {
   r.Open();
   std::uint32_t id = 0;
   EXPECT_EQ(r.Call(2, 33, 5000, kBody, &id), TPP_LINK_OK);
-  EXPECT_EQ(r.Call(2, 33, 5000, kBody, &id), TPP_LINK_E_WOULD_BLOCK) << "the REQUEST holds the channel";
+  EXPECT_EQ(r.Call(2, 33, 5000, kBody, &id), TPP_LINK_E_WOULD_BLOCK)
+      << "the REQUEST holds the channel";
   EXPECT_COUNT(r, would_block, 1U);
   EXPECT_EQ(r.Tx(), "122100210100882708D00F");
   EXPECT_EQ(r.Rx(Ack(2, 0, 0)), TPP_LINK_OK);
-  EXPECT_EQ(r.log, std::vector<std::string>{"event 3 0"}) << "CAN_SEND once, the call held the channel only until its REQUEST was acknowledged";
+  EXPECT_EQ(r.log, std::vector<std::string>{"event 3 0"})
+      << "CAN_SEND once, the call held the channel only until its REQUEST was "
+         "acknowledged";
   EXPECT_EQ(r.Call(2, 33, 5000, kBody, &id), TPP_LINK_OK);
   EXPECT_EQ(id, 2U);
 }
@@ -62,10 +68,13 @@ TEST(Caller, AFullTableIsWouldBlockAndTheCompletionComesBeforeCanSend) {
 TEST(Caller, LocalResultsComeInTheOrderOfSection67) {
   CallRig r;
   std::uint32_t id = 0;
-  EXPECT_EQ(r.Call(1, 99, 5000, kBody, &id), TPP_LINK_E_NOT_OPEN) << "closed: before the unusable id";
+  EXPECT_EQ(r.Call(1, 99, 5000, kBody, &id), TPP_LINK_E_NOT_OPEN)
+      << "closed: before the unusable id";
   r.Open();
-  EXPECT_EQ(r.Call(1, 99, 5000, Bytes(300, 1), &id), TPP_LINK_E_UNKNOWN_ID) << "before TOO_LARGE";
-  EXPECT_EQ(r.Call(1, 33, 5000, Bytes(257, 1), &id), TPP_LINK_E_TOO_LARGE) << "the peer's max_message is 256";
+  EXPECT_EQ(r.Call(1, 99, 5000, Bytes(300, 1), &id), TPP_LINK_E_UNKNOWN_ID)
+      << "before TOO_LARGE";
+  EXPECT_EQ(r.Call(1, 33, 5000, Bytes(257, 1), &id), TPP_LINK_E_TOO_LARGE)
+      << "the peer's max_message is 256";
   EXPECT_EQ(r.Call(1, 33, 0, kBody, &id), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(r.Call(1, 33, 2097152, kBody, &id), TPP_LINK_E_INVALID_ARGUMENT);
   EXPECT_EQ(r.Call(0, 33, 5000, kBody, &id), TPP_LINK_E_INVALID_ARGUMENT);
@@ -78,7 +87,8 @@ TEST(Caller, EveryRefusalOfTheRequestHasItsCallStatus) {
   struct Row {
     std::uint32_t ack, rpc;
   };
-  const Row rows[] = {{3, 12}, {6, 12}, {4, 12}, {2, 3}, {7, 3}, {5, 9}, {8, 13}, {15, 13}};  // spec.md section 7.5
+  const Row rows[] = {{3, 12}, {6, 12}, {4, 12}, {2, 3},
+                      {7, 3},  {5, 9},  {8, 13}, {15, 13}};  // spec.md section 7.5
   CallRig r;
   r.Open();
   std::uint32_t seq = 0;
@@ -89,7 +99,9 @@ TEST(Caller, EveryRefusalOfTheRequestHasItsCallStatus) {
     r.log.clear();
     EXPECT_EQ(r.Rx(Ack(2, row.ack, seq)), TPP_LINK_OK);
     ASSERT_GE(r.log.size(), 1U) << "ack " << row.ack;
-    EXPECT_EQ(r.log[0], "result " + std::to_string(row.rpc) + " call " + std::to_string(id)) << "ack " << row.ack;
+    EXPECT_EQ(r.log[0],
+              "result " + std::to_string(row.rpc) + " call " + std::to_string(id))
+        << "ack " << row.ack;
     EXPECT_EQ(r.Tx(), "-") << "no CANCEL after a refusal";
     ++seq;
   }
@@ -102,7 +114,8 @@ TEST(Caller, TheErrorDetailOfAReplyReachesTheApplication) {
   EXPECT_EQ(r.Call(2, 33, 5000, kBody, &id), TPP_LINK_OK);
   (void)r.Tx();
   EXPECT_EQ(r.Rx(Ack(2, 0, 0)), TPP_LINK_OK);
-  EXPECT_EQ(r.Rx("12220001000500ABCD"), TPP_LINK_OK);  // call 1, status 5, detail 00 AB CD
+  EXPECT_EQ(r.Rx("12220001000500ABCD"),
+            TPP_LINK_OK);  // call 1, status 5, detail 00 AB CD
   EXPECT_EQ(r.log.size(), 1U);
   EXPECT_EQ(r.log[0], "result 5 call 1");
   EXPECT_EQ(r.result_payload, "00ABCD");
@@ -153,7 +166,8 @@ TEST(Caller, AReplyBeforeTheRequestsAckLeavesAnInvisibleEntryUntilThatAck) {
   EXPECT_EQ(r.Rx("12220001000008D00F"), TPP_LINK_OK);
   EXPECT_EQ(r.log, std::vector<std::string>{"result 0 call 1"});
   EXPECT_EQ(r.Cancel(id), TPP_LINK_E_NOT_FOUND) << "Replied: the call is complete";
-  EXPECT_EQ(r.Call(3, 33, 5000, kBody, &id), TPP_LINK_E_WOULD_BLOCK) << "the entry is still taken";
+  EXPECT_EQ(r.Call(3, 33, 5000, kBody, &id), TPP_LINK_E_WOULD_BLOCK)
+      << "the entry is still taken";
   EXPECT_EQ(r.Rx(Ack(2, 0, 0)), TPP_LINK_OK);
   EXPECT_EQ(r.Call(3, 33, 5000, kBody, &id), TPP_LINK_OK);
   EXPECT_EQ(id, 2U);

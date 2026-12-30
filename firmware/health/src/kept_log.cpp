@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file firmware/health/src/kept_log.cpp kept_log.cpp: the Error and Warn lines in the retained block, read at boot and written as they come. @ingroup fw_health */
+/** @file firmware/health/src/kept_log.cpp kept_log.cpp: the Error and Warn lines in the
+ * retained block, read at boot and written as they come. @ingroup fw_health */
 #include "tpp/firmware/health/kept_log.hpp"
 
 #include <cstring>
@@ -9,12 +10,14 @@ namespace tpp::fw {
 namespace {
 /// The text of the line that boot() adds after the lines of a start that ended.
 constexpr char kRestart[] = "restart, reason";
-/// Where the kept lines are in the retained memory of the chip, and how many fit; null and 0 when not one fits. @param slots receives how many fit @return the place, or null
+/// Where the kept lines are in the retained memory of the chip, and how many fit; null
+/// and 0 when not one fits. @param slots receives how many fit @return the place, or null
 unsigned char* Place(std::uint32_t& slots) {
   void* block = nullptr;
   std::uint32_t size = 0;
   slots = 0;
-  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr || size < kKeptOffset + sizeof(RetainedLine)) {
+  if (tpp_hw_retained(&block, &size) != TPP_LINK_OK || block == nullptr ||
+      size < kKeptOffset + sizeof(RetainedLine)) {
     return nullptr;
   }
   slots = (size - kKeptOffset) / static_cast<std::uint32_t>(sizeof(RetainedLine));
@@ -23,9 +26,11 @@ unsigned char* Place(std::uint32_t& slots) {
   }
   return static_cast<unsigned char*>(block) + kKeptOffset;
 }
-/// True when a line read from the block is one this library wrote and no restart cut short. @param line the line @return true when it is good
+/// True when a line read from the block is one this library wrote and no restart cut
+/// short. @param line the line @return true when it is good
 bool Good(const RetainedLine& line) {
-  return line.number != 0 && line.check == KeptCheck(line) && line.level >= static_cast<std::uint8_t>(LogLevel::Error) &&
+  return line.number != 0 && line.check == KeptCheck(line) &&
+         line.level >= static_cast<std::uint8_t>(LogLevel::Error) &&
          line.level <= static_cast<std::uint8_t>(LogLevel::Warn);
 }
 }  // namespace
@@ -50,7 +55,8 @@ void KeptLog::boot(const BootInfo& info) {
     return;
   }
   if (info.reason != TPP_HW_RESET_POWER_ON) {
-    for (std::uint32_t s = 0; s < slots_; ++s) {  // the good lines, sorted by their number as they come in
+    for (std::uint32_t s = 0; s < slots_;
+         ++s) {  // the good lines, sorted by their number as they come in
       RetainedLine l;
       std::memcpy(&l, where + s * sizeof l, sizeof l);
       if (!Good(l)) {
@@ -63,7 +69,8 @@ void KeptLog::boot(const BootInfo& info) {
       found_lines_[at] = l;
     }
   }
-  // Written again from slot 0 and from the number 1, so the numbers never run out and a block of another size reads the same.
+  // Written again from slot 0 and from the number 1, so the numbers never run out and a
+  // block of another size reads the same.
   std::memset(where, 0, slots_ * sizeof(RetainedLine));
   for (std::uint32_t i = 0; i < found_; ++i) {
     std::memcpy(texts_[i], found_lines_[i].text, sizeof found_lines_[i].text);
@@ -73,9 +80,11 @@ void KeptLog::boot(const BootInfo& info) {
   if (found_ == 0 || std::strcmp(texts_[found_ - 1], kRestart) == 0) {
     return;
   }
-  const LogEntry restart{0, kRestart, static_cast<std::int32_t>(info.reason), true, LogLevel::Warn};
+  const LogEntry restart{0, kRestart, static_cast<std::int32_t>(info.reason), true,
+                         LogLevel::Warn};
   put(restart);
-  if (found_ == slots_) {  // it took the place of the oldest line in the block: so too in the copy
+  if (found_ ==
+      slots_) {  // it took the place of the oldest line in the block: so too in the copy
     for (std::uint32_t i = 1; i < found_; ++i) {
       found_lines_[i - 1] = found_lines_[i];
       std::memcpy(texts_[i - 1], texts_[i], kTextSize);
@@ -95,7 +104,8 @@ LogEntry KeptLog::line(std::uint32_t i) const {
     return LogEntry{};
   }
   const RetainedLine& l = found_lines_[i];
-  return LogEntry{0, texts_[i], l.value, l.has_value != 0, static_cast<LogLevel>(l.level)};
+  return LogEntry{0, texts_[i], l.value, l.has_value != 0,
+                  static_cast<LogLevel>(l.level)};
 }
 
 void KeptLog::keep(const LogEntry& entry) {
