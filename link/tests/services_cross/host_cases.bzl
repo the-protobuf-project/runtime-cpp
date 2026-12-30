@@ -46,7 +46,11 @@ def host_cases(name):
     tpp_c_library(
         name = "thermo_host",
         testonly = True,
-        srcs = ["src/thermo_host.c"],
+        srcs = [
+            "src/thermo_host.c",
+            "src/thermo_host_calls.c",
+            "src/thermo_host_calls.h",
+        ],
         hdrs = ["src/thermo_host.h"],
         includes = ["src"],
         deps = [
@@ -103,6 +107,10 @@ def host_cases(name):
         name = "a_thermo_host",
         extra_deps = [":host_run"],
         generated = ":two_packages_host_generated",
+        parts = [
+            "thermo_host_calls.c",
+            "thermo_host_calls.h",
+        ],
         prefix = "a",
         stem = "thermo_host",
     )
@@ -111,6 +119,10 @@ def host_cases(name):
         name = "b_thermo_host",
         extra_deps = [":host_run"],
         generated = ":two_packages_host_generated",
+        parts = [
+            "thermo_host_calls.c",
+            "thermo_host_calls.h",
+        ],
         prefix = "b",
         stem = "thermo_host",
     )

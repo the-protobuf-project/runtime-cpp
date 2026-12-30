@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "gtest/gtest.h"
+#include "link/tests/setup/peer_hello.h"
 #include "link/tests/setup/rig_types.h"
 #include "link/tests/support/counters.h"
 #include "tpp/link.h"
@@ -132,18 +133,7 @@ class Rig {
   }
   /// The HELLO of the peer.
   Bytes PeerHello(bool echo) const {
-    Bytes b = Hex(echo ? "0111D4C3B2A144332211" : "0011D4C3B2A144332211");
-    b[0] = echo ? 0x01 : 0x00;
-    const Bytes t = {0xF4,
-                     0x00,
-                     static_cast<std::uint8_t>(rc_.peer_max_message),
-                     static_cast<std::uint8_t>(rc_.peer_max_message >> 8),
-                     rc_.peer_frag_window,
-                     rc_.peer_caps,
-                     static_cast<std::uint8_t>(rc_.peer_names),
-                     static_cast<std::uint8_t>(rc_.peer_names >> 8)};
-    b.insert(b.end(), t.begin(), t.end());
-    return b;
+    return tpp_test::PeerHello(rc_, echo);
   }
   /// A ping through the public entry point.
   std::int32_t Ping() {

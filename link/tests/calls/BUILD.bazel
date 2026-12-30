@@ -13,6 +13,7 @@ cc_library(
     testonly = True,
     hdrs = [
         "caller_rig.h",
+        "hex.h",
         "lose_order_rig.h",
         "rig.h",
         "two_links.h",
