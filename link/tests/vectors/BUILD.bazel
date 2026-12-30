@@ -49,6 +49,7 @@ tpp_cc_library(
         "runner/runner_do.cc",
         "runner/runner_fail.cc",
         "runner/runner_sec.cc",
+        "runner/runner_send.cc",
         "runner/runner_strm.cc",
     ],
     hdrs = [
@@ -65,6 +66,7 @@ tpp_cc_library(
         "parser/step_spec.h",
         "runner/record.h",
         "runner/runner.h",
+        "runner/runner_do.h",
     ],
     includes = ["."],
     visibility = [":security_tests"],

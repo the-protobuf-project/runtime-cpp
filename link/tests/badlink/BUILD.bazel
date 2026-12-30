@@ -66,6 +66,7 @@ tpp_cc_test(
         "badlink_stream_test.cc",
         "stream_rig.hpp",
         "stream_sim.hpp",
+        "stream_sim_device.hpp",
         "stream_sim_impl.hpp",
     ],
     target_compatible_with = needs_features(["streaming"]),
