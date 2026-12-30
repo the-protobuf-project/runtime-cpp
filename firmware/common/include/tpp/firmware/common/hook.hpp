@@ -25,6 +25,7 @@ template <class Arg> class Hook {
   // NOLINTBEGIN(misc-explicit-constructor,google-explicit-constructor)
   template <class F>
     requires(!std::is_same_v<F, Hook>)
+  // cppcheck-suppress noExplicitConstructor
   Hook(const F& f) : fn_([](const void* s, Arg a) { (*static_cast<const F*>(s))(a); }) {
     static_assert(sizeof(F) <= sizeof store_ && std::is_trivially_copyable_v<F>,
                   "a hook is at most three pointers and trivially copyable");

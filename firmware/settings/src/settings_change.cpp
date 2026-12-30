@@ -188,6 +188,8 @@ Ending Settings::reset() {
       return left == Found::Failed ? kUnknown : OfStore(st);
     }
   }
+  // hold is true only when claim is set (above), so this reads no null claim.
+  // cppcheck-suppress nullPointerRedundantCheck
   Ending e = hold ? OfStore(claim->forget_hold_ms()) : Ending{};
   if (claim != nullptr && !e.ok()) {  // only the hold can fail here
     const Found left = claim->hold_found(true) == Found::Failed

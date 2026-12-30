@@ -15,6 +15,8 @@ const Wire* FindWire(std::span<const Wire> wiring, const char* name) {
   }
   for (const Wire& w : wiring) {
     if (w.part != nullptr && std::strcmp(w.part, name) == 0) {
+      // An element of the caller's span, not a local.
+      // cppcheck-suppress returnDanglingLifetime
       return &w;
     }
   }

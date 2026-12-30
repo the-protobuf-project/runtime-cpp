@@ -13,6 +13,9 @@
 
 namespace tpp::fw {
 
+// A Hook is three pointers, trivially copyable: it is passed by value, as a callable is.
+// cppcheck-suppress-begin passedByValue
+
 /// The definition of Runner::on_start (documented in runner.hpp).
 inline void Runner::on_start(Hook<std::uint64_t> hook) {
   start_ = hook;
@@ -130,6 +133,8 @@ inline std::uint64_t Runner::rounds() const {
 inline bool Runner::app_runs() const {
   return life_.state() != Life::Safe && life_.state() != Life::Unclaimed;
 }
+
+// cppcheck-suppress-end passedByValue
 
 }  // namespace tpp::fw
 

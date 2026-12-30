@@ -78,7 +78,7 @@ Colour Fade::at(std::uint64_t now) const {
   return Mix(low_, high_, Smooth(in < half_ ? in : 2ull * half_ - in, half_));
 }
 
-void Glow::begin(Runner& runner) {
+void Glow::begin(const Runner& runner) {
   if (led_.stopped()) {
     fade_.to(led_.colour(), 0, runner.now());  // the library made it safe in the middle
                                                // of a change: go on from what it shows
