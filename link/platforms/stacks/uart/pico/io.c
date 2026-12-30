@@ -9,7 +9,7 @@
 #include "link/platforms/stacks/uart/pico/state.h"
 #include "tpp/link/codes.h"
 
-/* Bytes in the receive ring that the task has not taken. */
+/** Bytes in the receive ring that the task has not taken. @param d the device @return how many */
 static uint32_t rx_count(const tpp_pico_dev *d) {
     return atomic_load_explicit(&d->rx_head, memory_order_acquire) - atomic_load_explicit(&d->rx_tail, memory_order_relaxed);
 }

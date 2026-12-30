@@ -20,7 +20,7 @@
 #pragma GCC diagnostic pop
 #endif
 
-/* Non-zero while tpp_board_entropy_enable has the ADC source on. Plain GCC atomics, as in link/drivers/shared/handover.c. */
+/** Non-zero while tpp_board_entropy_enable has the ADC source on. Plain GCC atomics, as in link/drivers/shared/handover.c. */
 static int s_adc_source;
 
 void tpp_board_entropy_enable(void) {
@@ -36,7 +36,7 @@ void tpp_board_entropy_disable(void) {
     }
 }
 
-/* True when one of the sources of the list in board.h can be seen (or was promised). A build where esp_random is a fixed pattern never has one. */
+/** True when one of the sources of the list in board.h can be seen (or was promised). A build where esp_random is a fixed pattern never has one. @return 1 when a source is seen, else 0 */
 static int entropy_seen(void) {
 #if CONFIG_ESP_BRINGUP_BYPASS_RANDOM_SETTING
     return 0;
@@ -77,7 +77,7 @@ uint32_t tpp_board_nonce(void *user) {
     return 0u;
 }
 
-/* One entry per UART that Kconfig lists; the macro reads the symbols of UART n. */
+/** One entry per UART that Kconfig lists; the macro reads the symbols of UART n. */
 #define TPP_UART_ENTRY(n) {(n), (CONFIG_TPP_LINK_UART##n##_TX), (CONFIG_TPP_LINK_UART##n##_RX), (CONFIG_TPP_LINK_UART##n##_BAUD)}
 
 const tpp_board_uart tpp_board_uarts[] = {

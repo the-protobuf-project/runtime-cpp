@@ -13,16 +13,16 @@
 /** The signal of the main test thread, which every test waits on. */
 extern tpp_os_signal test_sig;
 
-/** Records one check: prints "ok" or "FAIL", the name and the measured value (a value with the top bit set is a negative status), and counts a failure. */
+/** Records one check: prints "ok" or "FAIL", the name and the measured value (a value with the top bit set is a negative status), and counts a failure. @param ok non-zero when the check passed @param name the name of the check @param value the measured value */
 void test_check(int ok, const char *name, uint64_t value);
 
-/** Runs job in the helper thread (priority above the main thread's), which starts at once. The previous job must be done. */
+/** Runs job in the helper thread (priority above the main thread's), which starts at once. The previous job must be done. @param job the job */
 void test_helper_run(void (*job)(void));
 
-/** Ends the run: QEMU exits with status (semihosting SYS_EXIT_EXTENDED). Callable from a thread and from an interrupt. */
+/** Ends the run: QEMU exits with status (semihosting SYS_EXIT_EXTENDED). Callable from a thread and from an interrupt. @param status the exit status, 0 when every check passed */
 void test_exit(int status);
 
-/** The ticks of the kernel that a wait may end late by, in milliseconds, rounded up: one tick (a wait ends at a tick) and the millisecond of the clock. */
+/** The ticks of the kernel that a wait may end late by, in milliseconds, rounded up: one tick (a wait ends at a tick) and the millisecond of the clock. @return the slack in milliseconds */
 uint64_t test_slack_ms(void);
 
 /** The clock: monotonic, no jump, short waits that end at their time. */

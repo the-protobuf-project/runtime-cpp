@@ -6,12 +6,12 @@
 
 #include <stdint.h>
 
-static tpp_os_ticks state;      /* the widening under test */
-static uint32_t fake_ticks;     /* the tick count that the fake kernel returns */
-static uint32_t later_ticks;    /* the count that another caller sees (see tpp_ticks_probe_widen_overtaken) */
-static int other_call;          /* nonzero: the next read lets another caller widen later_ticks before it returns */
+static tpp_os_ticks state;      ///< the widening under test
+static uint32_t fake_ticks;     ///< the tick count that the fake kernel returns
+static uint32_t later_ticks;    ///< the count that another caller sees (see tpp_ticks_probe_widen_overtaken)
+static int other_call;          ///< nonzero: the next read lets another caller widen later_ticks before it returns
 
-/* The fake kernel: the count that the test set. With other_call, the count is read, and then another task or an interrupt handler runs a whole widening of a later count. */
+/** The fake kernel: the count that the test set. With other_call, the count is read, and then another task or an interrupt handler runs a whole widening of a later count. @return the count that the test set */
 static uint32_t fake_read(void) {
     const uint32_t seen = fake_ticks;
     if (other_call != 0) {

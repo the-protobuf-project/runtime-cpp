@@ -23,7 +23,7 @@
 #include "link/platforms/stacks/uart/pico/state.h"
 #include "tpp/link/codes.h"
 
-/* The number in "uart<N>": 0 or 1 only, no sign, nothing after. -1 for anything else. */
+/** The number in "uart<N>": 0 or 1 only, no sign, nothing after. -1 for anything else. @param name the name @return the number, or -1 */
 static int index_of(const char *name) {
     if (strncmp(name, "uart", 4) != 0 || (name[4] != '0' && name[4] != '1') || name[5] != '\0') {
         return -1;
@@ -31,7 +31,7 @@ static int index_of(const char *name) {
     return name[4] - '0';
 }
 
-/* The row of tpp_board_uarts for UART number index, or NULL. */
+/** The row of tpp_board_uarts for UART number index, or NULL. @param index the UART number @return the row, or NULL */
 static const tpp_board_uart *row_of(int index) {
     for (uint32_t i = 0u; i < tpp_board_uart_count; i++) {
         if (tpp_board_uarts[i].index == index) {
@@ -41,7 +41,7 @@ static const tpp_board_uart *row_of(int index) {
     return NULL;
 }
 
-/* Claim the device and bring the UART up as the row says: raw 8N1, FIFOs on, the pins, our interrupt. The error of a failure is kept and nothing stays done. */
+/** Claim the device and bring the UART up as the row says: raw 8N1, FIFOs on, the pins, our interrupt. The error of a failure is kept and nothing stays done. @param s the state, which keeps the error @param d the device of the UART @param row the row of tpp_board_uarts @return TPP_LINK_OK, or TPP_LINK_E_IO */
 static int32_t bring_up(tpp_pico_state *s, tpp_pico_dev *d, const tpp_board_uart *row) {
     uart_inst_t *u = UART_INSTANCE((uint)row->index);
     if (!tpp_pico_dev_claim(d)) {

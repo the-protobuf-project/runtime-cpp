@@ -10,7 +10,7 @@
 #include "link/platforms/stacks/uart/zephyr/state.h"
 #include "tpp/link/codes.h"
 
-/* The longest block of one wait, in ticks (far below what a timeout holds): a wait for ever wakes now and then and looks at the clock. */
+/** The longest block of one wait, in ticks (far below what a timeout holds): a wait for ever wakes now and then and looks at the clock. */
 #define BLOCK_TICKS (1 << 30)
 
 int32_t tpp_uart_read(tpp_uart *u, uint8_t *buf, uint32_t cap, uint32_t *len) {

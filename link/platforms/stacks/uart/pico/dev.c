@@ -8,7 +8,8 @@
 #include "hardware/uart.h"
 #include "link/platforms/stacks/uart/pico/state.h"
 
-static tpp_pico_dev g_dev0, g_dev1; /* one per UART of the RP2350; the rings are in .bss */
+static tpp_pico_dev g_dev0; ///< The device of UART 0 (one per UART of the RP2350; the rings are in .bss).
+static tpp_pico_dev g_dev1; ///< The device of UART 1.
 
 tpp_pico_dev *tpp_pico_dev_of(int index) {
     return index == 0 ? &g_dev0 : (index == 1 ? &g_dev1 : NULL);
@@ -47,7 +48,7 @@ void tpp_pico_dev_pump(tpp_pico_dev *d, int index) {
     } while (more);
 }
 
-/* Receive: everything in the FIFO into the ring, then wake the waiter. A full ring drops the byte and counts it. */
+/** Receive: everything in the FIFO into the ring, then wake the waiter. A full ring drops the byte and counts it. @param d the device @param index the UART number */
 static void on_irq(tpp_pico_dev *d, int index) {
     uart_inst_t *u = UART_INSTANCE((uint)index);
     uint32_t head = atomic_load_explicit(&d->rx_head, memory_order_relaxed);
