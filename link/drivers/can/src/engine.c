@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/drivers/can/src/engine.c
  * The pass of the CAN driver: the port's events into the ISO-TP engine, the timers, the frames to the port, the transport up and down, the recovery from bus-off.
+ * A unit to send and the time of the next pass are in offer.c.
  * @ingroup link_can */
 #include <string.h>
 
@@ -182,38 +183,4 @@ void tpp_can_drv_pass(tpp_link_can_state *st) {
 
 void tpp_can_drv_pass_inner(tpp_link_can_state *st) {
     pass(st, 0);
-}
-
-int32_t tpp_can_drv_offer(tpp_link_can_state *st, const uint8_t *unit, uint32_t len) {
-    tpp_can_drv_pass_inner(st);
-    if (len == 0u || len > st->unit) {
-        return TPP_LINK_E_INVALID_ARGUMENT;
-    }
-    if (!st->up) {
-        return TPP_LINK_E_BAD_STATE;
-    }
-    if (!tpp_isotp_tx_idle(&st->tx)) {
-        return TPP_LINK_E_WOULD_BLOCK;
-    }
-    memcpy(st->txbuf, unit, len);
-    const int32_t rc = tpp_isotp_tx_start(&st->tx, st->txbuf, len);
-    tpp_can_drv_pass_inner(st);
-    return rc;
-}
-
-uint64_t tpp_can_drv_due(const tpp_link_can_state *st) {
-    uint64_t t = tpp_isotp_tx_due(&st->tx);
-    if (st->recover_at_ms < t) {
-        t = st->recover_at_ms;
-    }
-    if (st->retry_at_ms < t) {
-        t = st->retry_at_ms;
-    }
-    if (st->fc_at_ms != UINT64_MAX && st->fc_at_ms + TPP_ISOTP_TIMEOUT_MS < t) {
-        t = st->fc_at_ms + TPP_ISOTP_TIMEOUT_MS;
-    }
-    if (st->rx.t_ms != UINT64_MAX && st->rx.t_ms + TPP_ISOTP_TIMEOUT_MS < t) {
-        t = st->rx.t_ms + TPP_ISOTP_TIMEOUT_MS;
-    }
-    return t;
 }

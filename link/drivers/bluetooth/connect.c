@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
-/** @file link/drivers/bluetooth/connect.c The factories of the Bluetooth driver; see connect.h. @ingroup link_bluetooth */
+/** @file link/drivers/bluetooth/connect.c The factories of the Bluetooth driver; see connect.h. The take of the stack and the close of a slot are in hooks.c. @ingroup link_bluetooth */
 #include <string.h>
 
 #include "board.h"
@@ -82,37 +82,6 @@ uint32_t tpp_link_bluetooth_memory_size(const tpp_link_config *config, const tpp
     return link == 0u ? 0u : up8(link) + binding_bytes(unit, slots);
 }
 
-/** The close of a conn (the slot holds the binding): connect stops the stack; both unbind, so that no callback posts into memory that is being given back. @param state the conn's slot */
-static void close_slot(void *state) {
-    tpp_bt_binding *b = tpp_bt_of(state);
-    if (b != NULL) {
-        if (b->owns != 0u) {
-            tpp_bt_port_stop(b->port);
-        }
-        (void)tpp_bt_port_bind(b->port, NULL);
-        tpp_os_signal_deinit(&b->sink.signal);
-        memset(b, 0, sizeof *b);
-    }
-}
-
-/** Connect: the service, the binding, then the stack; the first refusal undoes what went before. IO gives the stack's own code to os_error. @param b the binding @param name the advertised name @param o the options @return TPP_LINK_OK, or the first refusal */
-static int32_t take_stack(tpp_bt_binding *b, const char *name, const tpp_link_bluetooth_options *o) {
-    int32_t rc = tpp_bt_port_register(b->port, o->encrypted != 0u ? 1u : 0u);
-    if (rc == TPP_LINK_OK) {
-        rc = tpp_bt_port_bind(b->port, &b->sink);
-    }
-    if (rc == TPP_LINK_OK) {
-        rc = tpp_bt_port_start(b->port, name);
-        if (rc != TPP_LINK_OK) {
-            (void)tpp_bt_port_bind(b->port, NULL);
-        }
-    }
-    if (rc == TPP_LINK_E_IO && o->os_error != NULL) {
-        *o->os_error = tpp_bt_port_error(b->port);
-    }
-    return rc;
-}
-
 int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const char *name, const tpp_link_bluetooth_options *options, void *memory,
                                   uint32_t memory_len) {
     const tpp_link_bluetooth_options *o = NULL;
@@ -149,7 +118,7 @@ int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const
         rc = TPP_LINK_E_IO;
     }
     if (rc == TPP_LINK_OK) {
-        rc = stack != NULL ? tpp_bt_port_bind(stack, &b->sink) : take_stack(b, name, o);
+        rc = stack != NULL ? tpp_bt_port_bind(stack, &b->sink) : tpp_bt_take_stack(b, name, o);
         if (rc != TPP_LINK_OK) {
             tpp_os_signal_deinit(&b->sink.signal);
         }
@@ -161,7 +130,7 @@ int32_t tpp_link_bluetooth_attach(tpp_link_conn *conn, tpp_bt_port *stack, const
     tpp_link_transport_ops ops;
     tpp_bt_ops(b, &ops);
     memcpy(conn->slot.bytes, (const void *)&b, sizeof(tpp_bt_binding *));
-    tpp_link_conn_bind(conn, &ops, close_slot, 1); /* both kinds run close_slot: use only unbinds */
+    tpp_link_conn_bind(conn, &ops, tpp_bt_close_slot, 1); /* both kinds run tpp_bt_close_slot: use only unbinds */
     tpp_link_conn_hook(conn, &kHooks);
     return TPP_LINK_OK;
 }

@@ -77,7 +77,7 @@ add_library(tpp_link_cpp INTERFACE)
 target_compile_features(tpp_link_cpp INTERFACE cxx_std_20)
 target_link_libraries(tpp_link_cpp INTERFACE tpp_link_headers tpp_link_state)
 
-tpp_core_group(tpp_link_events SOURCES "${tpp_src}/link/core/events/events.c" "${tpp_src}/link/core/events/trace.c" DEPS tpp_link_state)
+tpp_core_group(tpp_link_events SOURCES "${tpp_src}/link/core/events/answer.c" "${tpp_src}/link/core/events/events.c" "${tpp_src}/link/core/events/trace.c" DEPS tpp_link_state)
 tpp_core_group(tpp_link_frame SOURCES "${tpp_src}/link/frame/cobs.c" "${tpp_src}/link/frame/crc32.c" DEPS tpp_link_state)
 tpp_core_group(tpp_link_packet
   SOURCES "${tpp_src}/link/core/packet/packet.c" "${tpp_src}/link/core/packet/packet_parse.c" "${tpp_src}/link/core/packet/packet_put.c"

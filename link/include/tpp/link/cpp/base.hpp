@@ -13,6 +13,7 @@
 #include <span>
 
 #include "tpp/link.h"
+#include "tpp/link/cpp/base_state.hpp"
 #include "tpp/link/cpp/buffers.hpp"
 #include "tpp/link/cpp/closure.hpp"
 #include "tpp/link/cpp/codec.hpp"
@@ -25,51 +26,22 @@
 namespace tpp::link {
 
 /** The link without its storage: use it through Link<Limits>. Not copyable, not movable (the C core keeps its address). */
-class LinkBase {
+class LinkBase : private LinkState {
  public:
   /// Not copyable, not assignable.
   LinkBase(const LinkBase&) = delete;
   LinkBase& operator=(const LinkBase&) = delete;  ///< Not copyable, not assignable.
-  /** Ok when the link was initialised, else why not; every other call then returns InvalidArgument. @return Status::Ok, or the error as above */
-  Status status() const {
-    return init_;
-  }
-  /// True when the link was initialised. @return true when the link was initialised
-  bool ok() const {
-    return init_.ok();
-  }
-  /** The C handle, for the functions of tpp/link.h that this class does not wrap. @return the C handle, for the functions of tpp/link.h that this class does not wrap */
-  tpp_link* handle() const {
-    return c_;
-  }
-  /// The count of the name table of the Config the link was made with (a service checks it against its table). @return the count of the name table of the Config the link was made with (a service checks it against its table)
-  std::uint32_t names_count() const {
-    return names_count_;
-  }
-  /// The digest of that name table. @return the digest of that name table
-  std::uint32_t names_digest() const {
-    return names_digest_;
-  }
-  /// The schema digest of that Config. @return the schema digest of that Config
-  std::uint32_t schema_digest() const {
-    return schema_digest_;
-  }
-  /** How many replies the link keeps for the core now (Limits::parked): taken from a handler with Ok and not yet accepted by the core. @return how many replies the link keeps for the core now (Limits::parked) */
-  std::uint32_t parked_replies() const {
-    return parked_.count();
-  }
-  /// Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0), else Ok. @return Status::Ok, or the error as above
-  Status nonce_status() const {
-    return nonce_refused_;
-  }
-  /** Why the latest unit size was refused (mtu_changed, so an UP or UNIT event of the driver): InvalidArgument for 0 or above Limits::mtu, else Ok. Connection::status() says it. @return Status::Ok, or the error as above */
-  Status unit_status() const {
-    return unit_refused_;
-  }
-  /** The session state. @return the session state */
-  State state() const {
-    return static_cast<State>(tpp_link_get_state(c_));
-  }
+  using LinkState::handle;                        ///< @copydoc LinkState::handle
+  using LinkState::names_count;                   ///< @copydoc LinkState::names_count
+  using LinkState::names_digest;                  ///< @copydoc LinkState::names_digest
+  using LinkState::next_deadline;                 ///< @copydoc LinkState::next_deadline
+  using LinkState::nonce_status;                  ///< @copydoc LinkState::nonce_status
+  using LinkState::ok;                            ///< @copydoc LinkState::ok
+  using LinkState::parked_replies;                ///< @copydoc LinkState::parked_replies
+  using LinkState::schema_digest;                 ///< @copydoc LinkState::schema_digest
+  using LinkState::state;                         ///< @copydoc LinkState::state
+  using LinkState::status;                        ///< @copydoc LinkState::status
+  using LinkState::unit_status;                   ///< @copydoc LinkState::unit_status
   /** The transport is connected: start the handshake from Closed (tpp_link_transport_up). nonce is not 0 and differs from the last one. @param nonce the nonce of the handshake @param now the time now, in the caller's ms @return Status::Ok, or the error */
   Status up(std::uint32_t nonce, std::uint64_t now);
   /** The transport is disconnected: lose the session (tpp_link_transport_down); open calls end Unavailable. @param now the time now, in the caller's ms @return Status::Ok, or the error */
@@ -85,10 +57,6 @@ class LinkBase {
   Status receive(std::span<const std::byte> bytes, std::uint64_t now);
   /** Time is now: run due timers (tpp_link_tick). May run callbacks. @param now the time now, in the caller's ms @return Status::Ok, or the error */
   Status tick(std::uint64_t now);
-  /** When tick must run next, in the caller's milliseconds; UINT64_MAX when no timer runs. @return when tick must run next, in the caller's milliseconds */
-  std::uint64_t next_deadline() const {
-    return tpp_link_next_deadline(c_);
-  }
   /** The next unit to send, written into out (at least the wire unit size); 0 bytes when there is none (tpp_link_poll_send). @param out receives the unit @param now the time now, in the caller's ms @return the size of the unit, 0 when there is none, or the error */
   Result<std::size_t> poll_send(std::span<std::byte> out, std::uint64_t now);
   /** Fills out with the peer and session facts (tpp_link_get_peer_info). @param out receives the facts @return Status::Ok, or the error */
@@ -220,25 +188,6 @@ class LinkBase {
   Status stream_started(Status r, Pending* p, StreamSlot* s, std::uint32_t call_id);
   /// Sends what poll_send gives, to t, until it is empty or t refuses; false when a unit is held back. @param t the transport @param now the time now, in the caller's ms @return false when a unit is held back, else true
   template <class Transport> bool flush(Transport& t, std::uint64_t now);
-  tpp_link* c_ = nullptr;                    /**< The C link, null until a successful start. */
-  Status init_{Status::InvalidArgument};     ///< The result of start.
-  bool connected_ = false;                   ///< What pump last saw of Transport::connected().
-  Status nonce_refused_{};                   /**< Why pump did not start its latest handshake: InvalidArgument (no Config::nonce), Io (it gave 0), else Ok. */
-  Status unit_refused_{};                    ///< Why the latest unit size was refused.
-  std::uint32_t held_ = 0;                   /**< Bytes of the unit in tx_ that the transport refused. */
-  std::uint32_t max_mtu_ = 0;                ///< Limits::mtu.
-  std::uint32_t names_count_ = 0;            /**< Config::names_count. */
-  std::uint32_t names_digest_ = 0;           /**< Config::names_digest. */
-  std::uint32_t schema_digest_ = 0;          ///< Config::schema_digest.
-  std::uint64_t now_ = 0;                    ///< The time of the latest entry point.
-  Buffers b_{};                              /**< The storage. */
-  std::uint32_t (*nonce_)() = nullptr;       ///< Config::nonce.
-  EventFn ev_fn_ = nullptr;                  /**< The event thunk. */
-  Closure ev_data_{};                        ///< The event handler.
-  Pending ping_{};                           /**< The PING in flight. */
-  [[no_unique_address]] TraceHook trace_{};  ///< The trace hook (empty without TPP_LINK_TRACE).
-  StreamTable streams_{};                    /**< The open streaming calls. */
-  ParkTable parked_{};                       ///< The replies that the core refused with WouldBlock and the link keeps (parked.hpp).
 };
 
 }  // namespace tpp::link

@@ -16,6 +16,7 @@ def tpp_bt_rig(suffix):
         srcs = [
             "test/fake.cc",
             "test/fake_port.cc",
+            "test/fake_port_c.cc",
         ],
         hdrs = ["test/fake.h"],
         linkopts = ["-pthread"],

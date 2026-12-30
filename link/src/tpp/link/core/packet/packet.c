@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/src/tpp/link/core/packet/packet.c
- * Varints and the message header (spec.md sections 1 and 7.1). Pure functions over bytes: no state, no allocation, every
+ * Varints, the message header and the fragment room (spec.md sections 1, 3 and 7.1). Pure functions over bytes: no state, no allocation, every
  * read checks the length first. The packet parser is in packet_parse.c, the builders in packet_put.c.
  * @ingroup link_packet */
 #include "tpp/link/core/packet/packet.h"
@@ -96,5 +96,22 @@ int32_t tpp_link_pkt_head(uint32_t kind, const uint8_t *body, uint32_t len, tpp_
         out->limit = body[pos++];
     }
     out->size = (uint8_t)pos;
+    return TPP_LINK_OK;
+}
+
+int32_t tpp_link_pkt_room(uint32_t packet_size, uint32_t offset, uint32_t head_size, uint32_t *room) {
+    uint32_t fixed;
+    if (room == NULL) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    *room = 0;
+    if (offset > TPP_LINK_WIRE_MAX_OFFSET || packet_size > TPP_LINK_MAX_PACKET || head_size > TPP_LINK_MAX_PACKET) {
+        return TPP_LINK_E_INVALID_ARGUMENT;
+    }
+    fixed = TPP_LINK_WIRE_FIXED + (offset >= 0x4000u ? 3u : (offset >= 0x80u ? 2u : 1u)) + head_size;
+    if (packet_size <= fixed) {
+        return TPP_LINK_E_INVALID_ARGUMENT; /* not even 1 payload byte fits */
+    }
+    *room = packet_size - fixed;
     return TPP_LINK_OK;
 }
