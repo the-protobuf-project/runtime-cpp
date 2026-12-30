@@ -118,6 +118,7 @@ std::uint32_t Host(Updates& u) {
   return SCEN_STUCK;
 }
 
+/// What a run ends with: the result, the state, the restores, the image that runs and the records kept.
 struct Outcome {
   std::uint32_t result = 0, state = 0, restores = 0, running_new = 0;
   std::uint64_t hash = 0;

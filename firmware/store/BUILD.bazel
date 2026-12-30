@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The store module of firmware: values that survive a restart, with a version, a length and a check value."""
+
+load("//firmware:firmware.bzl", "tpp_fw_module")
+
+tpp_fw_module(name = "store")

@@ -16,8 +16,10 @@ constexpr std::uint32_t kBadSlots = 256;
 constexpr int kMaxRounds = 200000;
 }  // namespace
 
+/// A world for the options o, not started.
 World::World(const RunOptions& o) : o_(o), unit_(UnitSize(o)) {}
 
+/// Sends a unit of the side behind user to the other peer as an rx command. @return TPP_LINK_OK
 std::int32_t World::Deliver(void* user, const std::uint8_t* unit, std::uint32_t len) {
   const Side* me = static_cast<Side*>(user);
   Reply r;
@@ -26,11 +28,13 @@ std::int32_t World::Deliver(void* user, const std::uint8_t* unit, std::uint32_t 
   return TPP_LINK_OK;
 }
 
+/// Receives nothing: the world delivers units with rx commands. @return TPP_LINK_OK with len 0
 std::int32_t World::NoReceive(void*, std::uint8_t*, std::uint32_t, std::uint32_t* len) {
   *len = 0;
   return TPP_LINK_OK;
 }
 
+/// Sets the bad link of side s up from the profile. @return false when it does not initialise
 bool World::Wire(int s) {
   Side& me = side_[s];
   me.world = this;
@@ -61,6 +65,7 @@ bool World::Wire(int s) {
   return tpp_host_bad_init(&me.bad, &bc) == TPP_LINK_OK && tpp_host_bad_ops(&me.bad, &me.ops) == TPP_LINK_OK;
 }
 
+/// Starts both peers and their bad links, inits them and brings them up. @return false when one step fails (error() says why)
 bool World::Start() {
   for (int s = 0; s < 2 && !dead_; ++s) {
     if (!side_[s].peer.Start(o_.cmd[s], s == 0 ? 'A' : 'B', o_.trace)) error_ = side_[s].peer.error(), dead_ = true;
@@ -78,6 +83,7 @@ bool World::Start() {
   return !dead_;
 }
 
+/// Sends line to peer s and logs its events, following the opens and losses. @return false when the peer failed (the world is then dead)
 bool World::Do(int s, const std::string& line, Reply* r) {
   Side& me = side_[s];
   me.dirty = true;
@@ -97,6 +103,7 @@ bool World::Do(int s, const std::string& line, Reply* r) {
   return true;
 }
 
+/// Moves the units of side s through its bad link until it has none or the link would block, then reads its next deadline.
 void World::Pump(int s) {
   Side& me = side_[s];
   while (!dead_) {
@@ -116,6 +123,7 @@ void World::Pump(int s) {
   me.dirty = false;
 }
 
+/// Runs side s at now: its bad link, its timers when due, and its units.
 void World::Step(int s) {
   Side& me = side_[s];
   (void)tpp_host_bad_advance(&me.bad, now_);
@@ -124,6 +132,7 @@ void World::Step(int s) {
   if (me.dirty || !me.held.empty()) Pump(s);
 }
 
+/// Runs the instant until nothing more happens, giving the new events to hook and taking what it offers. @return false when the world died or livelocked
 bool World::Settle(Hook* hook) {
   for (int round = 0; round < kMaxRounds; ++round) {
     const std::uint64_t before = activity_;
@@ -143,6 +152,7 @@ bool World::Settle(Hook* hook) {
   return false;
 }
 
+/// Moves the clock to the next deadline when it is not past limit (else to limit). @return false when it went to limit
 bool World::Advance(std::uint64_t limit) {
   std::uint64_t n = UINT64_MAX;
   for (const Side& s : side_) n = std::min({n, s.deadline, tpp_host_bad_next_deadline(&s.bad)});
@@ -155,12 +165,14 @@ bool World::Advance(std::uint64_t limit) {
   return true;
 }
 
+/// Stops both peers unless the world is dead.
 void World::Stop() {
   for (Side& s : side_) {
     if (!dead_) s.peer.Stop(now_);
   }
 }
 
+/// The counters of both bad links, added together.
 tpp_host_bad_counters World::Bad() const {
   tpp_host_bad_counters t = {};
   for (const Side& s : side_) {

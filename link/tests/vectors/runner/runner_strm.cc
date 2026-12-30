@@ -7,6 +7,7 @@
 
 namespace linkvec {
 
+/// The steps of streaming calls: item, end, ritem, consume, on_item.
 void Runner::DoStream(const Step& s) {
   static const std::uint8_t kNone[1] = {0};  // the pointer given for an empty payload: never NULL, never read
   const Bytes p = s.Data("payload");

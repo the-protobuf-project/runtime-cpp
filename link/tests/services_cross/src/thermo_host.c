@@ -81,12 +81,14 @@ static void on_replay_done(void *user, int32_t status, uint64_t now_ms) {
     h->done = 1;
 }
 
+/// Names the host side of the service and puts it in the hub, before the link exists.
 int32_t thermo_host_attach(thermo_host *h, tpp_link_hub *hub, const char *name, int32_t tag) {
     h->name = name;
     h->tag = tag;
     return thermo_link_attach(hub, &h->svc);
 }
 
+/// Gives the service its link and codecs and subscribes to the topic of readings.
 int32_t thermo_host_use(thermo_host *h, tpp_link *link) {
     int32_t rc = thermo_link_use(&h->svc, link, &g_codecs);
     return rc != TPP_LINK_OK ? rc : thermo_link_on_publish_reading(&h->svc, on_reading, h);
@@ -156,6 +158,7 @@ static void step_replay(thermo_host *h, uint64_t now) {
     }
 }
 
+/// One step of the script of the service, by its phase; non-zero when it is over.
 int thermo_host_step(thermo_host *h, uint64_t now_ms) {
     switch (h->phase) {
     case PH_IDLE: h->phase = PH_TOPIC; break;   /* the readings of the topic count from now on */

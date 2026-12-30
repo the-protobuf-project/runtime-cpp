@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 # SPDX-License-Identifier: Apache-2.0
-# Runs Doxygen on docs/Doxyfile with warnings as errors (runtime-cpp #33, Phase 2): every public header, its functions, fields and enum values documented.
+# Runs Doxygen on docs/Doxyfile with warnings as errors (runtime-cpp #33, Phase 2): every header and source of link, updates and firmware (tests left out), each function
+# with its parameters and result, each field, enum value, macro and file-local name documented.
 # Before Doxygen it checks two things that Doxygen does not see: every include/ folder of a member is in the INPUT of the Doxyfile (a new one would be left out
 # without a warning), and every @ingroup names a group that a groups.dox defines. The main page is the README; its links to files of the repository are made
-# links to GitHub (in a copy, mainpage.md in the output folder), since the pages show only the headers.
+# links to GitHub (in a copy, mainpage.md in the output folder), since the pages show only the code.
 # Usage: tools/check_doxygen.sh [ROOT] [OUT], or tools/check_doxygen.sh --self-test [ROOT]  ROOT is the repository (default: this one) or a file of its root, such as MODULE.bazel (as check_layers.sh);
 #        OUT is where the pages go (default: ROOT/build/docs; in a Bazel test, the test's own temporary folder).
 #        TPP_DOXYGEN_OPTIONAL=1 passes, with a note, when Doxygen is not installed (the Bazel test on a machine without it); otherwise that fails.

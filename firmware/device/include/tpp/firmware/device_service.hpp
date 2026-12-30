@@ -78,70 +78,71 @@ class DeviceService final : private RunnerListener {
   LogRing log;  ///< The log of the device. The application may write to it too, on the runner's task.
 
  private:
-  /// A watched pin changed: sends the event, or keeps it.
+  /// A watched pin changed: sends the event, or keeps it. @param record the change: the pin and its level
   void record(const Record& record) override;
-  /// The session opened or was lost.
+  /// The session opened or was lost. @param event what happened
   void link_event(const link::Event& event) override;
-  /// Does what is due: a restart, the end of holds, the safe levels, the events.
+  /// Does what is due: a restart, the end of holds, the safe levels, the events. @param now the time
   void round(std::uint64_t now) override;
-  /// When something is due next.
+  /// When something is due next. @return the time, or now when something is due at once
   std::uint64_t next() const override;
   /// The device restarts: the pins that commands drove go safe.
   void stopping() override { desk_.make_safe(); }
 
-  /// Answers one call: the radio rule, the command, the reply.
+  /// Answers one call: the radio rule, the command, the reply. @param in the command @param reply where the answer goes
+  /// @return Ok, or Busy when Link had no room for the answer
   link::Status execute(const Request& in, const link::Reply<Response>& reply);
-  /// Runs one command and fills out, which is zero.
+  /// Runs one command and fills out, which is zero. @param in the command @param out the answer
   void answer(const Request& in, Response& out);
   /// Runs a command that a batch may hold too. False when tag is none of them.
   template <class In, class Out>
   bool step(std::uint32_t tag, const In& in, Out& out);
-  /// Ok when the device is in a state that serves pin commands.
+  /// Ok when the device is in a state that serves pin commands. @return Ok, or Unimplemented in safe mode
   Ending ready() const;
 
-  /// claim. Not over a batch.
+  /// claim. Not over a batch. @return Ok, or why not
   Ending take_claim();
-  Ending setup(const tpp_firmware_v1_PinSetupCommand& in);                                           ///< pin_setup.
-  Ending write(const tpp_firmware_v1_PinWriteCommand& in);                                           ///< pin_write.
-  Ending read(const tpp_firmware_v1_PinReadCommand& in, tpp_firmware_v1_PinReadReply& out) const;    ///< pin_read.
-  Ending watch(const tpp_firmware_v1_PinWatchCommand& in);                                           ///< pin_watch.
-  Ending analog(const tpp_firmware_v1_AnalogReadCommand& in, tpp_firmware_v1_AnalogReadReply& out) const;  ///< analog_read.
-  Ending pwm(const tpp_firmware_v1_PwmWriteCommand& in);                                             ///< pwm_write.
-  Ending list(const tpp_firmware_v1_SettingListCommand& in, tpp_firmware_v1_SettingListReply& out);  ///< setting_list.
-  Ending setting(const tpp_firmware_v1_SettingReadCommand& in, tpp_firmware_v1_SettingReadReply& out);  ///< setting_read.
-  Ending keep(const tpp_firmware_v1_SettingWriteCommand& in);                                        ///< setting_write.
-  Ending defaults();                                                                                 ///< settings_reset.
-  Able able() const;                                                                                 ///< What the board and the program can do.
-  Ending level(const tpp_firmware_v1_LogLevelCommand& in);                                           ///< log_level.
-  Ending restart(const tpp_firmware_v1_RestartCommand& in);                                          ///< restart: notes the time; the round does it.
-  void describe(tpp_firmware_v1_DescribeReply& out) const;                                           ///< describe.
-  void health(tpp_firmware_v1_HealthReply& out) const;                                               ///< health.
-  Ending lines(const tpp_firmware_v1_LogReadCommand& in, tpp_firmware_v1_LogReadReply& out) const;   ///< log_read.
-  Ending batch(const tpp_firmware_v1_BatchCommand& in, tpp_firmware_v1_BatchReply& out);             ///< batch.
+  Ending setup(const tpp_firmware_v1_PinSetupCommand& in);                                           ///< pin_setup. @param in the command @return Ok, or why not
+  Ending write(const tpp_firmware_v1_PinWriteCommand& in);                                           ///< pin_write. @param in the command @return Ok, or why not
+  Ending read(const tpp_firmware_v1_PinReadCommand& in, tpp_firmware_v1_PinReadReply& out) const;    ///< pin_read. @param in the command @param out the level @return Ok, or why not
+  Ending watch(const tpp_firmware_v1_PinWatchCommand& in);                                           ///< pin_watch. @param in the command @return Ok, or why not
+  Ending analog(const tpp_firmware_v1_AnalogReadCommand& in, tpp_firmware_v1_AnalogReadReply& out) const;  ///< analog_read. @param in the command @param out the voltage @return Ok, or why not
+  Ending pwm(const tpp_firmware_v1_PwmWriteCommand& in);                                             ///< pwm_write. @param in the command @return Ok, or why not
+  Ending list(const tpp_firmware_v1_SettingListCommand& in, tpp_firmware_v1_SettingListReply& out);  ///< setting_list. @param in the command @param out one page of settings @return Ok, or why not
+  Ending setting(const tpp_firmware_v1_SettingReadCommand& in, tpp_firmware_v1_SettingReadReply& out);  ///< setting_read. @param in the command @param out the value @return Ok, or why not
+  Ending keep(const tpp_firmware_v1_SettingWriteCommand& in);                                        ///< setting_write. @param in the command @return Ok, or why not
+  Ending defaults();                                                                                 ///< settings_reset. @return Ok, or why not
+  Able able() const;                                                                                 ///< What the board and the program can do. @return what they can do
+  Ending level(const tpp_firmware_v1_LogLevelCommand& in);                                           ///< log_level. @param in the command @return Ok, or why not
+  Ending restart(const tpp_firmware_v1_RestartCommand& in);                                          ///< restart: notes the time; the round does it. @param in the command @return Ok, or why not
+  void describe(tpp_firmware_v1_DescribeReply& out) const;                                           ///< describe. @param out the answer
+  void health(tpp_firmware_v1_HealthReply& out) const;                                               ///< health. @param out the answer
+  Ending lines(const tpp_firmware_v1_LogReadCommand& in, tpp_firmware_v1_LogReadReply& out) const;   ///< log_read. @param in the command @param out the lines @return Ok, or why not
+  Ending batch(const tpp_firmware_v1_BatchCommand& in, tpp_firmware_v1_BatchReply& out);             ///< batch. @param in the steps @param out their results @return Ok, or why not
 
   /// Counts this start in the fault counters, once, when Boot has read the reset reason; puts the kept lines of the starts before into the log, and keeps new ones from then on.
   void count_start();
-  /// The first round after the start: writes the first line of the log.
+  /// The first round after the start: writes the first line of the log. @param now the time
   void begin(std::uint64_t now);
-  /// Keeps the pins that commands drove safe: ends holds, and after a lost link puts all of them at their safe levels.
+  /// Keeps the pins that commands drove safe: ends holds, and after a lost link puts all of them at their safe levels. @param now the time
   void guard(std::uint64_t now);
-  /// Sends the events that wait, until Link has no room.
+  /// Sends the events that wait, until Link has no room. @param now the time
   void publish(std::uint64_t now);
-  /// Sends one event. False when it must be tried again.
+  /// Sends one event. False when it must be tried again. @param event the event @param now the time @return true when it was sent
   bool send(const Event& event, std::uint64_t now);
-  /// Sends the settings that changed. False when it must be tried again.
+  /// Sends the settings that changed. False when it must be tried again. @param now the time @return true when all were sent
   bool publish_settings(std::uint64_t now);
-  /// How many times the store failed since the start; 0 when the program has none.
+  /// How many times the store failed since the start; 0 when the program has none. @return the count
   std::uint32_t store_failures() const;
-  /// Notes new failures of the store, for the log and the event: the first at once, later ones together, at most once each kStoreQuietMs.
+  /// Notes new failures of the store, for the log and the event: the first at once, later ones together, at most once each kStoreQuietMs. @param now the time
   void look_at_store(std::uint64_t now);
-  /// Sends the change of a watched pin to level.
+  /// Sends the change of a watched pin to level. @param pin the pin @param high its level @param now the time @return true when it was sent
   bool send_pin(std::uint32_t pin, bool high, std::uint64_t now);
-  /// A watched pin has this level now: sends the event, or keeps it.
+  /// A watched pin has this level now: sends the event, or keeps it. @param pin the pin @param high its level
   void take_level(std::uint32_t pin, bool high);
   /// Reads each watched pin and tells the ones that differ from the last level that is known: a full queue may have dropped the change.
   void look_at_pins();
-  /// One bit for each part that is faulty now.
+  /// One bit for each part that is faulty now. @return the bits
   std::uint32_t faulty() const;
 
   DeviceInfo info_;                                         ///< What the generator knows.

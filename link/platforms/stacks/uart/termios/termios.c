@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file link/platforms/stacks/uart/termios/termios.c The UART port for a computer (api.md section 7.1): a tty under termios, raw 8N1 and non-blocking; see stacks/uart/uart.h. @ingroup link_stacks */
+/// Asks the C library for the interfaces of POSIX.1-2008.
 #define _POSIX_C_SOURCE 200809L /* NOLINT(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp): the name is that of POSIX */
 #include <errno.h>
 #include <fcntl.h>
@@ -12,12 +13,12 @@
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_termios_state) <= sizeof(tpp_uart), "the state of the termios port fits a tpp_uart");
 
-/* True for the errors that mean the other side is gone. */
+/** True for the errors that mean the other side is gone. @param e the errno @return 1 for a hang-up, else 0 */
 static int is_hangup(int e) {
     return e == EIO || e == ENXIO || e == EPIPE;
 }
 
-/* Raw 8N1 without echo, signals or translation; reads return at once. */
+/** Raw 8N1 without echo, signals or translation; reads return at once. @param fd the tty @return 0 on success, -1 with errno set */
 static int make_raw(int fd) {
     struct termios t;
     if (tcgetattr(fd, &t) != 0) {
@@ -41,7 +42,7 @@ int tpp_termios_prepare(int fd) {
     return make_raw(fd);
 }
 
-/* A closed state, as open and adopt start from. */
+/** A closed state, as open and adopt start from. @param u the UART, which is zeroed @return its state, with no descriptors */
 static tpp_termios_state *clear(tpp_uart *u) {
     memset(u, 0, sizeof *u);
     tpp_termios_state *s = tpp_termios_of(u);

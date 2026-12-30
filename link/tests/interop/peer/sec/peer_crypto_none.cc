@@ -5,6 +5,7 @@
 
 namespace tpp_interop {
 
+/// None: this build has no crypto provider.
 const tpp_link_crypto* ProviderCrypto() { return nullptr; }
 
 }  // namespace tpp_interop

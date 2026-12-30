@@ -10,6 +10,7 @@ static uint32_t wanted(const lamp *l, int32_t *rc) {
   return mv >= LAMP_FULL_MV ? TPP_FW_DIMMER_FULL : mv * TPP_FW_DIMMER_FULL / LAMP_FULL_MV;
 }
 
+/* The button went down or came up: the light follows the knob while it is held, and goes to its safe value after. */
 void lamp_button(lamp *l, bool down) {
   l->last = TPP_LINK_OK;
   if (!down) {

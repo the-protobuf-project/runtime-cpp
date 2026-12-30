@@ -5,7 +5,7 @@
 
 #include "link/drivers/conn/conn.h"
 
-/* The size of a hook table of the release before wake: wait is its last member, and such a table is taken. */
+/** The size of a hook table of the release before wake: wait is its last member, and such a table is taken. */
 #define HOOKS_SIZE_WITHOUT_WAKE offsetof(tpp_link_conn_hooks, wake)
 
 void tpp_link_conn_hook(tpp_link_conn *conn, const tpp_link_conn_hooks *hooks) {

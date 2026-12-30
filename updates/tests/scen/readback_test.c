@@ -91,6 +91,7 @@ static void gate(void) {
     scen_free(&S);
 }
 
+/** Runs the readback scenarios; 0 when every check passes. */
 int main(void) {
     in_the_polls();
     cancel_clears();

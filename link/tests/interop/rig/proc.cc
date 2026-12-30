@@ -17,6 +17,7 @@ extern char** environ;
 
 namespace tpp_interop {
 
+/// Splits cmd into words at spaces and tabs (no quoting).
 std::vector<std::string> SplitCommand(const std::string& cmd) {
   std::vector<std::string> w;
   std::string cur;
@@ -37,6 +38,7 @@ namespace {
 void CloseOnExec(int fd) { (void)fcntl(fd, F_SETFD, FD_CLOEXEC); }
 }  // namespace
 
+/// Starts argv as a child with pipes to its stdin and from its stdout. @return false when the pipes or the start fail
 bool Proc::Spawn(const std::vector<std::string>& argv) {
   if (argv.empty()) return false;
   int in[2], out[2];
@@ -71,6 +73,7 @@ bool Proc::Spawn(const std::vector<std::string>& argv) {
   return true;
 }
 
+/// Writes line and a newline to the child, all of it. @return false when the pipe is closed
 bool Proc::WriteLine(const std::string& line) {
   const std::string s = line + "\n";
   std::size_t off = 0;
@@ -83,6 +86,7 @@ bool Proc::WriteLine(const std::string& line) {
   return true;
 }
 
+/// Reads what the child wrote into the buffer. @return false at the end of its output or on an error
 bool Proc::Fill() {
   char b[4096];
   for (;;) {
@@ -94,6 +98,7 @@ bool Proc::Fill() {
   }
 }
 
+/// Takes the first whole line out of the buffer into line. @return false when the buffer has none
 bool Proc::PopLine(std::string* line) {
   const std::size_t at = buf_.find('\n');
   if (at == std::string::npos) return false;
@@ -102,6 +107,7 @@ bool Proc::PopLine(std::string* line) {
   return true;
 }
 
+/// Reads one line of the child into line, waiting at most timeout_ms for each read. @return false on a timeout (timed_out() is then true) or at the end of its output
 bool Proc::ReadLine(std::string* line, int timeout_ms) {
   timed_out_ = false;
   while (!PopLine(line)) {
@@ -115,11 +121,13 @@ bool Proc::ReadLine(std::string* line, int timeout_ms) {
   return true;
 }
 
+/// Closes the stdin of the child.
 void Proc::CloseStdin() {
   if (to_ >= 0) close(to_);
   to_ = -1;
 }
 
+/// Kills the child and waits for it, then closes its stdin.
 void Proc::Terminate() {
   if (pid_ != 0) {
     kill(pid_, SIGKILL);
@@ -131,12 +139,14 @@ void Proc::Terminate() {
   CloseStdin();
 }
 
+/// Kills the child and closes both pipes.
 void Proc::Kill() {
   Terminate();
   if (from_ >= 0) close(from_);
   from_ = -1;
 }
 
+/// Waits for the child to end and closes its pipes. @return its exit code, -1 when it did not exit by itself
 int Proc::Wait() {
   int code = -1;
   if (pid_ != 0) {

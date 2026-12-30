@@ -29,6 +29,7 @@ u32 HeaderLen(const DataSpec& s) {
 
 }  // namespace
 
+/// The parameters of the link, from the first bytes of the input.
 Params DecodeParams(Reader& r) {
   static const u32 kMtu[4] = {20, 64, 244, 20}, kWindow[4] = {1, 4, 8, 2}, kPeerWindow[4] = {1, 4, 8, 255}, kMessage[4] = {256, 100, 40, 1};
   static const std::uint64_t kStart[4] = {1000, 0xFFFFF000u, 0x1FFFFFF00ull, 0};
@@ -47,8 +48,10 @@ Params DecodeParams(Reader& r) {
   return p;
 }
 
+/// Sends packet to the link.
 void Script::Feed(const Bytes& packet) { h_->Send(packet, 0, Context(), false); }
 
+/// The SETUP that the peer sends after the HELLO.
 Bytes Script::Setup() const {
   DataSpec s;
   s.channel = 0;
@@ -58,6 +61,7 @@ Bytes Script::Setup() const {
   return BuildData(s);
 }
 
+/// Opens the session as the peer: HELLO and SETUP; true when it is open.
 bool Script::Handshake() {
   const Params& p = h_->params;
   std::fill(&plan_[0][0], &plan_[0][0] + 32, Plan());
@@ -78,6 +82,7 @@ bool Script::Handshake() {
   return h_->State() == TPP_LINK_STATE_OPEN;
 }
 
+/// Sends a HELLO of mode: a handshake, a restart, an invalid one or a repeat.
 void Script::Hello(unsigned mode) {
   const Params& p = h_->params;
   if (mode == 0 && h_->State() != TPP_LINK_STATE_OPEN) {
@@ -92,6 +97,7 @@ void Script::Hello(unsigned mode) {
   }
 }
 
+/// Sends one DATA packet from the input: a new message, the next fragment, a copy or a twisted one.
 void Script::Data(Reader& r) {
   const unsigned sel = r.U8(), act = r.U8(), twist = r.U8(), sz = r.U8(), extra = r.U8();
   const unsigned ch = ((sel >> 2) & 3u) == 3u ? (sel >> 4) : (sel & 3u);  // 1 in 4: any of the 16

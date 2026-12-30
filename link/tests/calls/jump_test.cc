@@ -39,6 +39,7 @@ void ExpectRunning(CallRig& r, const char* what) {
   EXPECT_GE(next, r.now) << what << ": not in the past";
 }
 
+/// A test of how far the clock jumps (the parameter, in ms).
 class Jump : public ::testing::TestWithParam<std::uint64_t> {};
 
 TEST_P(Jump, TheHelloRepeatFiresAtTheFirstEntryPointAndKeepsItsInterval) {

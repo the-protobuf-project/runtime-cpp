@@ -12,24 +12,32 @@
  * Response, "from device" Notify. With encryption: a write to "to device" needs an encrypted link, so does the write of the CCC (the subscription), and "from device" gets
  * READ_ENCRYPT, which is the permission that bt_gatt_notify_cb checks before it sends.
  */
+/// The UUID of Link's service.
 #define SERVICE_UUID BT_UUID_DECLARE_128(BT_UUID_128_ENCODE(0xe4112112, 0xd52a, 0x4ab3, 0x9147, 0xe635778ded59))
+/// The UUID of "to device".
 #define TO_DEVICE_UUID BT_UUID_DECLARE_128(BT_UUID_128_ENCODE(0xf3925508, 0xcce0, 0x4d66, 0x94c5, 0x053ab5b0aa8b))
+/// The UUID of "from device".
 #define FROM_DEVICE_UUID BT_UUID_DECLARE_128(BT_UUID_128_ENCODE(0x491670c2, 0xb484, 0x46ec, 0xa10e, 0xb152f4391578))
 
-/* The places in the table (the macros below make two attributes of a characteristic: its declaration, then its value). */
-enum { TO_VALUE = 2, FROM_VALUE = 4, CCC = 5 };
+/** The places in the table (the macros below make two attributes of a characteristic: its declaration, then its value). */
+enum {
+    TO_VALUE = 2,   /**< the value of "to device" */
+    FROM_VALUE = 4, /**< the value of "from device" */
+    CCC = 5         /**< the Client Characteristic Configuration of "from device" */
+};
 
 static ssize_t write_to_device(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len, uint16_t offset, uint8_t flags);
 static void subscription_changed(const struct bt_gatt_attr *attr, uint16_t value);
 
+/** The attribute table of the service; the permissions are set by tpp_zbt_add_service. */
 static struct bt_gatt_attr g_attrs[] = {
     BT_GATT_PRIMARY_SERVICE(SERVICE_UUID),
     BT_GATT_CHARACTERISTIC(TO_DEVICE_UUID, BT_GATT_CHRC_WRITE_WITHOUT_RESP, BT_GATT_PERM_WRITE, NULL, write_to_device, NULL),
     BT_GATT_CHARACTERISTIC(FROM_DEVICE_UUID, BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_NONE, NULL, NULL, NULL),
     BT_GATT_CCC(subscription_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
 };
-static struct bt_gatt_service g_service = BT_GATT_SERVICE(g_attrs);
-static int g_added; /* the service is in the host's table */
+static struct bt_gatt_service g_service = BT_GATT_SERVICE(g_attrs); ///< the service of g_attrs, as the host registers it
+static int g_added;                                                  ///< the service is in the host's table
 
 const struct bt_gatt_attr *tpp_zbt_from_attr(void) {
     return &g_attrs[FROM_VALUE];
@@ -55,8 +63,9 @@ void tpp_zbt_remove_service(void) {
     }
 }
 
-/* ATT write command (or request) to "to device": one write is one record with the bytes as received, at most what the record keeps (post cuts), the true length
-   always (the binding ends a connection with a longer one). The host's RX thread. */
+/** ATT write command (or request) to "to device": one write is one record with the bytes as received, at most what the record keeps (post cuts), the true length
+ * always (the binding ends a connection with a longer one). The host's RX thread. @param conn the connection that wrote @param attr unused @param buf the bytes written
+ * @param len their length @param offset the offset of the write @param flags the host's BT_GATT_WRITE_FLAG_* @return len, or a BT_GATT_ERR that refuses the write */
 static ssize_t write_to_device(struct bt_conn *conn, const struct bt_gatt_attr *attr, const void *buf, uint16_t len, uint16_t offset, uint8_t flags) {
     (void)attr;
     tpp_zbt_state *s = tpp_zbt_current();
@@ -75,7 +84,8 @@ static ssize_t write_to_device(struct bt_conn *conn, const struct bt_gatt_attr *
     return (ssize_t)len;
 }
 
-/* The CCC of "from device" changed (the host's thread that handled the write): the subscription of our connection, as the host keeps it. */
+/** The CCC of "from device" changed (the host's thread that handled the write): posts the subscription of our connection, as the host keeps it. @param attr unused
+ * @param value unused: the aggregate over connections */
 static void subscription_changed(const struct bt_gatt_attr *attr, uint16_t value) {
     (void)attr;
     (void)value; /* the aggregate over connections: the port asks about its own (see port.c, 2) */

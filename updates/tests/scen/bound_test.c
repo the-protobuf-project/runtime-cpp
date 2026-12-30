@@ -46,6 +46,7 @@ static void stuck_trial(uint32_t profile) {
     scen_free(&S);
 }
 
+/** Runs the bounds scenarios for every boot profile; 0 when every check passes. */
 int main(void) {
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) lost_mark(p), no_restart(p), stuck_trial(p);
     check_failures += (int)scen_failures;

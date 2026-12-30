@@ -12,7 +12,11 @@
 #include "tpp/hw_radio.h"
 
 /** Who feeds the random numbers. */
-typedef enum { FEEDS_NOBODY, FEEDS_ADC, FEEDS_RADIO } feeds_t;
+typedef enum {
+  FEEDS_NOBODY, /**< Nothing feeds them. */
+  FEEDS_ADC,    /**< The ADC feeds them. */
+  FEEDS_RADIO   /**< A radio feeds them. */
+} feeds_t;
 
 /** The state. Only the task of the runner uses it. */
 static feeds_t s_feeds = FEEDS_NOBODY;

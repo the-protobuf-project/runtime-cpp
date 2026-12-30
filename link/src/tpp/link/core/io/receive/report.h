@@ -16,7 +16,7 @@
 extern "C" {
 #endif
 
-/** Reports a message that ended with final ACK status done->status: channel 0 SETUP goes to the session, PING to its call 0 result, the rest to the message layer; the completion comes first, then CAN_SEND. */
+/** Reports a message that ended with final ACK status done->status: channel 0 SETUP goes to the session, PING to its call 0 result, the rest to the message layer; the completion comes first, then CAN_SEND. @param l the link @param done the message that ended @return the result of tpp_link_chtx_notify */
 int32_t tpp_link_tx_report(tpp_link *l, const tpp_link_tx_done *done);
 
 #ifdef __cplusplus

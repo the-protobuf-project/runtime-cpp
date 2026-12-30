@@ -71,6 +71,7 @@ static int end_link(rig *r, rig_end *e) {
     return tpp_link_conn_finish(&e->conn) == TPP_LINK_OK ? 0 : -1;
 }
 
+/** The io of the host for this rig: its step is rig_step. */
 tpp_updates_host_io rig_io(rig *r) {
     tpp_updates_host_io io;
     memset(&io, 0, sizeof io);
@@ -97,6 +98,7 @@ static int host_up(rig *r) {
     return tpp_updates_host_use(r->hs, tpp_link_conn_link(&r->host.conn), &io) == TPP_UPDATES_OK ? 0 : -7;
 }
 
+/** Builds the scenario, starts the core, the wire, both links and both services; 0, or a negative number that names the step. */
 int rig_open(rig *r, uint32_t profile, uint32_t erase_size, uint32_t image_size, uint32_t stream_window, uint32_t unit) {
     tpp_host_pair_config pc;
     int rc;
@@ -115,18 +117,22 @@ int rig_open(rig *r, uint32_t profile, uint32_t erase_size, uint32_t image_size,
     return rc;
 }
 
+/** Frees the flash of the scenario. */
 void rig_close(rig *r) {
     scen_free(&r->s);
 }
 
+/** Spoils what end (0 device, 1 host) sends with the rates and the seed; 0. */
 int rig_spoil(rig *r, uint32_t end, const tpp_host_bad_rates *rates, uint64_t seed) {
     rig_end *e = end == 0u ? &r->dev : &r->host;
     e->bad.cfg.rates = *rates, e->bad.rng = seed | 1u;
     return 0;
 }
 
+/** Drops every unit that end (0 device, 1 host) sends for the next ms milliseconds. */
 void rig_blackout(rig *r, uint32_t end, uint32_t ms) { (end == 0u ? &r->dev : &r->host)->blackout_until = r->now + ms; }
 
+/** Restarts the device for reason: a new core over the same flash, and its end brought up again; 0, or negative. */
 int rig_device_restart(rig *r, uint32_t reason) {
     uint64_t keep = r->dev.nonce;
     (void)keep;
@@ -136,11 +142,13 @@ int rig_device_restart(rig *r, uint32_t reason) {
     return device_up(r);
 }
 
+/** Turns the device off for ms, after which it restarts for reason; 0. */
 int rig_device_off(rig *r, uint32_t ms, uint32_t reason) {
     r->dev.alive = 0u, r->restart_at = r->now + ms, r->restart_reason = reason;
     return 0;
 }
 
+/** Takes the transport of both ends down and up again, with new nonces: the session is lost, the cores keep their state. */
 void rig_session_cut(rig *r) {
     tpp_link *a = tpp_link_conn_link(&r->dev.conn), *b = tpp_link_conn_link(&r->host.conn);
     (void)tpp_link_transport_down(a, r->now);

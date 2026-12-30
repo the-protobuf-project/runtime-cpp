@@ -118,6 +118,7 @@ static void flags_and_notrial(void) {
     fake_dev_free(&d);
 }
 
+/** Runs the checks of the fakes for every boot profile; 0 when every check passes. */
 int main(void) {
     flags_and_notrial();
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) {

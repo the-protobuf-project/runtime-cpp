@@ -7,13 +7,13 @@
 
 #include "link/platforms/stacks/can/udp/udp.h"
 
-/** True when n is a data length of the format: 0..8, and with FD also 12 16 20 24 32 48 64. */
+/** True when n is a data length of the format: 0..8, and with FD also 12 16 20 24 32 48 64. @param n the data length @param fd non-zero for CAN FD @return 1 or 0 */
 static int length_ok(uint32_t n, int fd) {
     if (n <= 8u) return 1;
     return fd && (n == 12u || n == 16u || n == 20u || n == 24u || n == 32u || n == 48u || n == 64u);
 }
 
-/** True when the flags and identifier of a frame are those of a frame of its format. */
+/** True when the flags and identifier of a frame are those of a frame of its format. @param id the identifier @param flags the TPP_CAN_F_* flags @return 1 or 0 */
 static int header_ok(uint32_t id, uint32_t flags) {
     if ((flags & ~7u) != 0u) return 0;
     if ((flags & TPP_CAN_F_BRS) != 0u && (flags & TPP_CAN_F_FD) == 0u) return 0;

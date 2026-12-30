@@ -6,6 +6,7 @@
 namespace tpp_fw_test {
 namespace fv = fwtest::v1;
 
+/// Closes the link and opens a new one over the same end; false when it failed.
 bool Host::Reopen() {
   call_ = tpp::link::Call{};  // a handle of the old session must not cancel a call of the new one (same storage, same slot, same ids)
   conn_.close();
@@ -14,6 +15,7 @@ bool Host::Reopen() {
   return Start(end_);
 }
 
+/// Opens the link over end and takes the service; false when any of it failed.
 bool Host::Start(tpp::link::memory::End end) {
   end_ = end;
   const tpp::link::Config settings{.names = fwtest_table::kNames, .schema_digest = fwtest_table::kSchemaDigest, .codecs = {tpp::link::Codec::Protobuf}};
@@ -25,12 +27,14 @@ bool Host::Start(tpp::link::memory::End end) {
   return service_->status().ok();
 }
 
+/// Keeps what a call ended with in answer.
 void Host::Take(const tpp::link::Outcome<fv::State>& o) {
   answer.done = true;
   answer.status = o.status;
   answer.on = o.value.on;
 }
 
+/// Calls Switch with on; the reply lands in answer.
 tpp::link::Status Host::switch_lamp(bool on, std::uint64_t now) {
   answer = Answer{};
   auto c = service_->Switch().Call(fv::SwitchRequest{on}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
@@ -38,6 +42,7 @@ tpp::link::Status Host::switch_lamp(bool on, std::uint64_t now) {
   return c.status();
 }
 
+/// Calls Get; the reply lands in answer.
 tpp::link::Status Host::get(std::uint64_t now) {
   answer = Answer{};
   auto c = service_->Get().Call(fv::GetRequest{}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
@@ -45,6 +50,7 @@ tpp::link::Status Host::get(std::uint64_t now) {
   return c.status();
 }
 
+/// Calls Dim with percent; the reply lands in answer.
 tpp::link::Status Host::dim(std::uint32_t percent, std::uint64_t now) {
   answer = Answer{};
   auto c = service_->Dim().Call(fv::DimRequest{percent}, [this](const tpp::link::Outcome<fv::State>& o) { Take(o); }, now);
@@ -52,6 +58,7 @@ tpp::link::Status Host::dim(std::uint32_t percent, std::uint64_t now) {
   return c.status();
 }
 
+/// Calls Echo with size bytes; the reply lands in answer.
 tpp::link::Status Host::echo(std::uint8_t size, std::uint64_t now) {
   answer = Answer{};
   fv::EchoRequest request;
@@ -66,6 +73,7 @@ tpp::link::Status Host::echo(std::uint8_t size, std::uint64_t now) {
   return c.status();
 }
 
+/// Calls an id that is not in the table, which the link refuses before anything is sent.
 tpp::link::Status Host::call_unknown_id(std::uint64_t now) {
   answer = Answer{};
   constexpr tpp::link::Method<fv::GetRequest, fv::State> kNoSuchMethod{.id = 99, .channel = 2};
@@ -74,6 +82,7 @@ tpp::link::Status Host::call_unknown_id(std::uint64_t now) {
   return c.status();
 }
 
+/// Calls Switch with an Echo payload, which the device cannot decode.
 tpp::link::Status Host::call_malformed(std::uint64_t now) {
   answer = Answer{};
   constexpr tpp::link::Method<fv::EchoRequest, fv::State> kWrongType{.id = fv::link::kSwitch.id, .channel = fv::link::kSwitch.channel};

@@ -14,7 +14,7 @@
 #include "link/platforms/os/os.h"
 #include "tpp/link/codes.h"
 
-/* One write is all or nothing in the driver, so a long one goes in pieces of this size: the size of a full-speed USB packet. */
+/** One write is all or nothing in the driver, so a long one goes in pieces of this size: the size of a full-speed USB packet. */
 #define PIECE 64u
 
 int32_t tpp_esp_idf_usb_open(tpp_esp_idf_state *s) {

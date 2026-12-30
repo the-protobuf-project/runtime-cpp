@@ -99,6 +99,7 @@ extern "C" {
 /**
  * Waits until fd can be read, or has an error to report, or timeout_ms milliseconds passed (below 0: for ever; 0: do not wait). Returns 1 when
  * the descriptor is ready, 0 when the time came, -1 when the call failed (the error in tpp_sock_errno(); TPP_SOCK_EINTR is a failure like another).
+ * @param fd the socket @param timeout_ms the milliseconds to wait (below 0: for ever; 0: do not wait) @return 1, 0 or -1 as above
  */
 static inline int tpp_sock_poll(int fd, int timeout_ms) {
     struct pollfd p;
@@ -112,6 +113,7 @@ static inline int tpp_sock_poll(int fd, int timeout_ms) {
 /**
  * True (1) when fd can be written, or has an error to report; 0 when not yet; -1 when the call failed. It never waits. On a TCP socket whose non-blocking connect was
  * started it says that the attempt is over: SO_ERROR then tells how. (getpeername does not: lwIP names the peer while the connection is still opening.)
+ * @param fd the socket @return 1, 0 or -1 as above
  */
 static inline int tpp_sock_poll_out(int fd) {
     struct pollfd p;

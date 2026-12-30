@@ -59,6 +59,7 @@ const Spec kSpecs[] = {
 
 }  // namespace
 
+/// True when v is a valid value of kind ty.
 bool CheckValue(Ty ty, const std::string& v) {
   std::uint64_t n = 0;
   std::uint32_t n32 = 0;
@@ -76,6 +77,7 @@ bool CheckValue(Ty ty, const std::string& v) {
   return false;
 }
 
+/// The kind of value in words, for an error message.
 const char* TyText(Ty ty) {
   switch (ty) {
     case Ty::kDec32: return "a decimal number up to 4294967295";
@@ -88,6 +90,7 @@ const char* TyText(Ty ty) {
   }
 }
 
+/// Finds the spec of the step whose words are t; null when no step has this name.
 const Spec* FindSpec(const std::vector<std::string>& t) {
   for (const Spec& s : kSpecs) {
     if (t[0] == s.verb && (s.sub == nullptr || (t.size() > 1 && t[1] == s.sub))) {

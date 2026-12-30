@@ -38,6 +38,7 @@ static void fips180(void) {
     sha(million, sizeof million, 1000000u, h), CHECK(strcmp(h, kMillion) == 0);
 }
 
+/** A test case of RFC 8032: the seed, the public key, the message and the signature, in hex. */
 typedef struct rfc { const char *seed, *pub, *msg, *sig; } rfc;
 
 /** Ed25519 verifies the signatures of RFC 8032 and refuses them with a bit flipped. */
@@ -76,6 +77,7 @@ static void interface_answers(void) {
     CHECK(ops.equal(ops.user, a, b, 3u) == 1 && ops.equal(ops.user, a, s, 3u) == 0);
 }
 
+/** Runs the checks of SHA-256 and Ed25519; 0 when every check passes. */
 int main(void) {
     tpp_test_crypto(&ops, &keys);
     fips180();

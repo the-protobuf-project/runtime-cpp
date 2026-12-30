@@ -17,16 +17,16 @@ struct Analog {
   std::size_t used = 0;                ///< PWM pins now.
   std::size_t reads = 0;               ///< Conversions asked.
 };
-Analog g_analog{};
+Analog g_analog{};  ///< The analog side of the one chip.
 
-/// Puts the action in the log of the chip.
+/// Puts the action in the log of the chip. @param pin the pin @param permille the duty in parts per thousand @param hz the frequency
 void note(std::uint32_t pin, std::uint32_t permille, std::int32_t hz) {
   State& s = g_state;
   if (s.count < kLogSize) s.log[s.count] = Action{pin, static_cast<std::int32_t>(permille), hz, Kind::Pwm};
   ++s.count;
 }
 
-/// A digital output on a PWM pin shows high only for a steady high.
+/// A digital output on a PWM pin shows high only for a steady high. @param pin the pin @param permille the duty in parts per thousand
 void mirror(std::uint32_t pin, std::uint32_t permille) {
   if (g_state.is_set[pin] && g_state.mode[pin] == TPP_HW_PIN_OUTPUT) g_state.drive[pin] = permille == TPP_HW_PWM_FULL ? 1 : 0;
 }

@@ -18,7 +18,7 @@ int32_t tpp_updates_host_attach(struct tpp_link_hub *hub, void *memory, uint32_t
     return TPP_UPDATES_OK;
 }
 
-/** PublishUpdateProgress arrived: counts it and keeps its offset. */
+/** PublishUpdateProgress arrived: counts it and keeps its offset. @param user the host @param m the message @param now_ms the clock @return TPP_LINK_OK */
 static int32_t on_progress(void *user, const tpp_updates_v1_PublishUpdateProgressRequest *m, uint64_t now_ms) {
     tpp_updates_host *h = (tpp_updates_host *)user;
     (void)now_ms;
@@ -27,7 +27,7 @@ static int32_t on_progress(void *user, const tpp_updates_v1_PublishUpdateProgres
     return TPP_LINK_OK;
 }
 
-/** PublishUpdateEvent arrived: counts it and keeps its attempt, state and reason. */
+/** PublishUpdateEvent arrived: counts it and keeps its attempt, state and reason. @param user the host @param m the message @param now_ms the clock @return TPP_LINK_OK */
 static int32_t on_event(void *user, const tpp_updates_v1_PublishUpdateEventRequest *m, uint64_t now_ms) {
     tpp_updates_host *h = (tpp_updates_host *)user;
     (void)now_ms;

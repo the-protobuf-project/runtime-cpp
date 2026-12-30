@@ -31,6 +31,7 @@ void Drain(Rig& r) {
   }
 }
 
+/// A rig with an established session and nothing left to send.
 struct Est : Rig {
   Est() {
     Establish(kMine, kPeer);

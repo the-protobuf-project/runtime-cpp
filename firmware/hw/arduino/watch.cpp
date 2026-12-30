@@ -28,10 +28,10 @@ struct Watch {
   std::uint32_t what;   ///< The second argument of post.
 };
 
-Watch s_watch[TPP_IDF_PINS];
-portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
+Watch s_watch[TPP_IDF_PINS];                       ///< The watches, one for each pin; changed and copied only under s_lock.
+portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;  ///< Guards s_watch between a task and the interrupt.
 
-/// The interrupt of a watched pin: reads the level at the edge and calls post, outside the critical section.
+/// The interrupt of a watched pin: reads the level at the edge and calls post, outside the critical section. @param arg the watch of the pin, in s_watch
 void ARDUINO_ISR_ATTR on_edge(void* arg) {
   const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(arg) - reinterpret_cast<std::uintptr_t>(s_watch);  // below the array it wraps to a large number
   if (at >= sizeof s_watch || at % sizeof(Watch) != 0u) return;
@@ -44,7 +44,7 @@ void ARDUINO_ISR_ATTR on_edge(void* arg) {
   (void)copy.post(copy.ctx, copy.what, digitalRead(pin) != LOW ? 1u : 0u);  // a full queue is the post function's to count
 }
 
-/// Sets the watch of pin.
+/// Sets the watch of pin. @param pin the pin @param next the new watch
 void put(std::uint32_t pin, const Watch& next) {
   portENTER_CRITICAL(&s_lock);
   s_watch[pin] = next;

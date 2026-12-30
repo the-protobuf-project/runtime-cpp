@@ -9,13 +9,13 @@
 #include "tpp/link/core/packet/packet.h"
 #include "tpp/link/core/packet/packet_wire.h"
 
-/* Records the drop reason and fails. */
+/** Records the drop reason and fails. @param o the packet @param reason the TPP_LINK_C_* counter @return TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t drop(tpp_link_pkt *o, uint32_t reason) {
     o->drop = (uint8_t)reason;
     return TPP_LINK_E_INVALID_ARGUMENT;
 }
 
-/* Reads a packet-level varint (1..3 bytes) at *pos with the range lo..hi; TRUNCATED when cut off, BAD_VARINT otherwise. */
+/** Reads a packet-level varint (1..3 bytes) at *pos with the range lo..hi; TRUNCATED when cut off, BAD_VARINT otherwise. @param o the packet, for the drop reason @param b the packet bytes @param len the bytes at b @param pos the read position, moved past the varint @param lo the smallest value allowed @param hi the largest value allowed @param value receives the value @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t packet_varint(tpp_link_pkt *o, const uint8_t *b, uint32_t len, uint32_t *pos, uint32_t lo, uint32_t hi,
                              uint32_t *value) {
     uint32_t used = 0;
@@ -30,7 +30,7 @@ static int32_t packet_varint(tpp_link_pkt *o, const uint8_t *b, uint32_t len, ui
     return TPP_LINK_OK;
 }
 
-/* DATA (section 3.2). body starts after the offset and total_len, so it holds the message header and the payload. */
+/** DATA (section 3.2). body starts after the offset and total_len, so it holds the message header and the payload. @param b the packet bytes @param len the bytes at b @param o the packet, its flags already set @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT with o->drop set */
 static int32_t parse_data(const uint8_t *b, uint32_t len, tpp_link_pkt *o) {
     uint32_t pos = TPP_LINK_WIRE_FIXED;
     int frag = (o->flags & TPP_LINK_PF_FRAG) != 0u;
@@ -59,7 +59,7 @@ static int32_t parse_data(const uint8_t *b, uint32_t len, tpp_link_pkt *o) {
     return TPP_LINK_OK;
 }
 
-/* ACK (section 3.3): bytes after the defined end are ignored. */
+/** ACK (section 3.3): bytes after the defined end are ignored. @param b the packet bytes @param len the bytes at b @param o the packet, its flags already set @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT with o->drop set */
 static int32_t parse_ack(const uint8_t *b, uint32_t len, tpp_link_pkt *o) {
     uint32_t pos = TPP_LINK_WIRE_FIXED;
     if ((o->flags & ~(unsigned)TPP_LINK_PF_PROGRESS) != 0u) {
@@ -80,7 +80,7 @@ static int32_t parse_ack(const uint8_t *b, uint32_t len, tpp_link_pkt *o) {
     return packet_varint(o, b, len, &pos, 1u, TPP_LINK_WIRE_MAX_OFFSET, &o->offset);
 }
 
-/* HELLO (section 3.4): flag bits 3-1, capability bits 7-1 and bytes after the 18th are accepted and ignored. */
+/** HELLO (section 3.4): flag bits 3-1, capability bits 7-1 and bytes after the 18th are accepted and ignored. @param b the packet bytes @param len the bytes at b @param o the packet, its flags already set @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT with o->drop set */
 static int32_t parse_hello(const uint8_t *b, uint32_t len, tpp_link_pkt *o) {
     if (len < TPP_LINK_WIRE_HELLO) {
         return drop(o, TPP_LINK_C_TRUNCATED);

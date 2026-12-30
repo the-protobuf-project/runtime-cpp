@@ -43,12 +43,13 @@
 #error "UART0 is the line of Link, so Serial must be the USB port: Tools, USB CDC On Boot, Enabled (board option CDCOnBoot=cdc)"
 #endif
 
-/** The hook of the core that this file fills; the core declares it only where it defines it. */
+/** The hook of the core that this file fills; the core declares it only where it defines it. @return false, as the core's own does, so the rest of the start is unchanged */
 bool verifyRollbackLater(void);
 
 /** 1 after a start of the store that was not clean. */
 static int s_refused;
 
+/** What internal.h declares for the Arduino build only. @return s_refused */
 int tpp_hw_arduino_store_refused(void) { return s_refused; }
 
 /** Starts the store; when that is not clean, refuses it and makes its partition read-only until the next start. */

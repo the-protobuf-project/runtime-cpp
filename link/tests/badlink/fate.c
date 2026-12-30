@@ -40,6 +40,7 @@ static void store_repeat(tpp_host_bad *b, uint32_t idx, uint32_t len, uint64_t d
     b->counters.repeated++;
 }
 
+/// Draws the fate of the unit in slot idx: dropped, corrupted, delayed, held back to reorder and repeated, each by its rate, and counts it.
 void tpp_host_bad_ingest(tpp_host_bad *b, uint32_t idx, uint32_t len) {
     const tpp_host_bad_rates *r = &b->cfg.rates;
     uint32_t drop = tpp_host_rng_permille(&b->rng, r->drop);

@@ -44,7 +44,7 @@ target_link_libraries(linkvec_run PRIVATE linkvec linkvec_real tpp_link tpp_link
 
 # A scriptable stand-in for the C API and an independent CRC and COBS, for the self-tests of the runner. Objects and not an archive: linkvec calls the C API, so an archive
 # before it would be read too early by the linker of GNU.
-add_library(linkvec_fake OBJECT harness/fake_core.cc harness/fake_frame.cc)
+add_library(linkvec_fake OBJECT harness/fake_core.cc harness/fake_link.cc harness/fake_frame.cc)
 target_compile_options(linkvec_fake PRIVATE ${tpp_vec_flags})
 target_link_libraries(linkvec_fake PUBLIC linkvec PRIVATE tpp_link_warnings)
 

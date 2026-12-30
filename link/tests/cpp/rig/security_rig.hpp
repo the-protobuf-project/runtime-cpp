@@ -16,7 +16,8 @@ constexpr Limits kSec{.max_packet = 244, .mtu = 244, .channels = 4, .max_message
 constexpr Limits kPlain{.max_packet = 244, .mtu = 244, .channels = 4, .max_message = 256, .rx_slots = 2, .tx_slots = 2, .max_calls = 2, .handlers = 4};  ///< The limits of a plain link.
 constexpr Topic<Blob> kNews{.id = 32, .channel = 1, .acknowledged = true};  ///< An acknowledged topic.
 
-struct Keys {  ///< the key lookup of one side: key_id 1 only
+/// The key lookup of one side: key_id 1 only.
+struct Keys {
   std::uint8_t key[32];  ///< The key of key_id 1.
   bool has = true;  ///< False: the lookup finds no key.
 };

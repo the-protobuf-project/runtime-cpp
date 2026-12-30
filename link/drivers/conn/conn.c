@@ -6,12 +6,12 @@
 #include <stddef.h>
 #include <string.h>
 
-/* Round n up to the alignment of the link's memory. */
+/** Round n up to the alignment of the link's memory. @param n the bytes @return n rounded up */
 static uint32_t up8(uint32_t n) {
     return (n + (TPP_LINK_ALIGN - 1u)) & ~(TPP_LINK_ALIGN - 1u);
 }
 
-/* The sizes of the four pieces of memory for one set of facts; false when the core refuses the configuration. */
+/** The sizes of the four pieces of memory for one set of facts; false when the core refuses the configuration. @param config the link's config @param flags the transport's facts @param state receives the bytes of the link's state @param rx receives the bytes of the receive buffer @param tx receives the bytes of the send buffer @return 1 when the core takes the configuration, else 0 */
 static int pieces(const tpp_link_config *config, uint32_t flags, uint32_t *state, uint32_t *rx, uint32_t *tx) {
     tpp_link_config c = *config;
     c.transport_flags = flags;
@@ -116,7 +116,7 @@ int32_t tpp_link_conn_finish(tpp_link_conn *conn) {
     return rc;
 }
 
-/* The last words of a link: the CLOSE, and what goes out with it, offered once each; the first refusal ends it. */
+/** The last words of a link: the CLOSE, and what goes out with it, offered once each; the first refusal ends it. @param conn the conn */
 static void goodbye(tpp_link_conn *conn) {
     const tpp_host_pump_config *c = &conn->pump.cfg;
     if (conn->link == NULL || conn->pump.ops.send == NULL) {

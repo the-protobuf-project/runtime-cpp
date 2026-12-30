@@ -14,6 +14,7 @@ using bttest::Rig;
 using bttest::Unit;
 using btfake::Bytes;
 
+/// The tests of the receive queue of the binding, with a helper that sends a burst of units.
 class Queue : public bttest::BtTest {
  protected:
   // The numbered units 0..n-1 from the stack's task, as one burst.

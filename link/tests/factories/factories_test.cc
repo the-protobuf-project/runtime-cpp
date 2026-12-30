@@ -18,12 +18,10 @@
 
 namespace {
 
-struct Reading {
-  std::int32_t centi_c;
-};
-struct Interval {
-  std::uint32_t ms;
-};
+/// The message of the topic: a temperature in hundredths of a degree C.
+struct Reading { std::int32_t centi_c; };
+/// The request and reply of the method: an interval in milliseconds.
+struct Interval { std::uint32_t ms; };
 
 // Copies the four bytes of a value: good for one machine.
 template <class T>

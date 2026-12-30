@@ -20,6 +20,7 @@ bool Nums(const std::vector<std::string>& w, std::size_t from, std::size_t n, st
 }
 }  // namespace
 
+/// Gives a "done" line, or a "result" line with_payload, to the ledger; a malformed one or one for no started message fails it.
 void Sink::Result(const std::vector<std::string>& w, bool with_payload) {
   std::uint32_t v[2];
   std::vector<std::uint8_t> p;
@@ -35,6 +36,7 @@ void Sink::Result(const std::vector<std::string>& w, bool with_payload) {
   ledger_.OnResult(key, counter, static_cast<std::int32_t>(v[1]), p.empty() ? nullptr : p.data(), static_cast<std::uint32_t>(p.size()));
 }
 
+/// Gives the event line w of side to the ledger: deliveries, requests (served is set for one the ledger expects), endings, and the opens and losses.
 void Sink::OnEvent(int side, const std::vector<std::string>& w, Served* served) {
   const std::uint32_t dir = side == 0 ? 1U : 0U;  // the sender of what this side receives
   std::vector<std::uint8_t> p;

@@ -12,7 +12,7 @@
 
 #if TPP_LINK_STREAMING
 
-/* The counters of the call of the message of kind: its entry in the table the kind is looked up in (the receiver's table); NULL when the call is not open. */
+/// The counters of the call of the message of kind: its entry in the table the kind is looked up in (the receiver's table); NULL when the call is not open. @param l the link @param kind the kind of the message @param call_id the id of the call @param index receives the index of the entry, or a negative error code @param channel receives the channel of the call @return the counters, or NULL
 static tpp_link_stream *entry_of(tpp_link *l, uint32_t kind, uint32_t call_id, int32_t *index, uint32_t *channel) {
     int32_t i = tpp_link_strm_by_caller(kind) ? tpp_link_strm_find_i(l, call_id) : tpp_link_strm_find_o(l, call_id);
     *index = i;
@@ -42,7 +42,7 @@ int32_t tpp_link_strm_admit(tpp_link *l, const tpp_link_msg_head *h, uint32_t *s
     return TPP_LINK_OK;
 }
 
-/* An item to the handler of its direction; the result is the final status, and an OK counts the item as received (rule 2 of spec.md section 7.7). */
+/// An item to the handler of its direction; the result is the final status, and an OK counts the item as received (rule 2 of spec.md section 7.7). @param l the link @param m the ITEM or RITEM @param status receives the final ACK status (left alone when the call is not open)
 static void item(tpp_link *l, const tpp_link_rx_msg *m, uint32_t *status) {
     const uint32_t kind = m->head.kind;
     int32_t i, result = TPP_LINK_E_NO_HANDLER;

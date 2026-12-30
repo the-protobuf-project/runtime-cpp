@@ -44,6 +44,7 @@ static int32_t connect_link(const tpp_link_config *link_cfg) {
 #endif
 }
 
+/** The entry point of ESP-IDF: sets the device up, opens the link and turns the device for ever. */
 void app_main(void) {
     const device_config cfg = {.user = &g_ramp, .now_ms = clock_ms, .temperature = ramp_temperature, .on_note = report_note, .on_event = report_event};
     tpp_link_config link_cfg;

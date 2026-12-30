@@ -8,7 +8,7 @@
 #include "link/platforms/stacks/mqtt/client/wire.h"
 #include "tpp/link/codes.h"
 
-/* Writes a property of two or four bytes: its identifier and the value; returns the next place. */
+/// Writes a numeric property: its identifier and the value, big endian. @param o where to write @param id the property identifier @param v the value @param n the bytes of the value (1, 2 or 4) @return the next place
 static uint8_t *put_num(uint8_t *o, uint8_t id, uint32_t v, uint32_t n) {
     *o++ = id;
     for (uint32_t i = n; i > 0u; i--) *o++ = (uint8_t)(v >> (8u * (i - 1u)));

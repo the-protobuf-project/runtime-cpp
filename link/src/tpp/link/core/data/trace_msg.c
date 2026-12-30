@@ -13,17 +13,17 @@
 
 #if TPP_LINK_TRACE
 
-/* True for a message that goes from the caller to the callee (or from a publisher to its receiver): everything but REPLY, RITEM and GRANT. */
+/// True for a message that goes from the caller to the callee (or from a publisher to its receiver): everything but REPLY, RITEM and GRANT. @param kind the kind of the message @return 1 or 0
 static uint32_t toward(uint32_t kind) {
     return kind != (uint32_t)TPP_LINK_KIND_REPLY && kind != (uint32_t)TPP_LINK_KIND_RITEM && kind != (uint32_t)TPP_LINK_KIND_GRANT ? 1u : 0u;
 }
 
-/* The side of an event of a message of kind that this end sent: 0 when it issued the call or message, 1 when the peer did. */
+/// The side of an event of a message of kind that this end sent: 0 when it issued the call or message, 1 when the peer did. @param kind the kind of the message @return 0 or 1
 static uint32_t sent(uint32_t kind) {
     return 1u - toward(kind);
 }
 
-/* The id of an event: the method or topic id only for the kinds that carry one. */
+/// The id of an event: the method or topic id only for the kinds that carry one. @param kind the kind of the message @param id the method or topic id @return id, or 0
 static uint32_t named(uint32_t kind, uint32_t id) {
     return kind == (uint32_t)TPP_LINK_KIND_PUBLISH || kind == (uint32_t)TPP_LINK_KIND_REQUEST ? id : 0u;
 }
@@ -46,7 +46,7 @@ void tpp_link_trace_entry(tpp_link *l, uint32_t channel, uint32_t kind, uint32_t
 #endif
 }
 
-/* The bytes of the body of the packet that carries n payload bytes of m from offset: the message head too in the first fragment (what the Go, Kotlin and Rust cores report as size). */
+/// The bytes of the body of the packet that carries n payload bytes of m from offset: the message head too in the first fragment (what the Go, Kotlin and Rust cores report as size). @param offset the payload offset of the packet @param m the message @param n the payload bytes of the packet @return the bytes of the body
 static uint32_t body_size(uint32_t offset, const tpp_link_chtx_msg *m, uint32_t n) {
     return n + (offset == 0u && m->has_head != 0u ? (uint32_t)m->head_size : 0u);
 }

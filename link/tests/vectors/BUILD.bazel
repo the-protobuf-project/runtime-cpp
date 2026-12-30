@@ -103,6 +103,7 @@ tpp_cc_library(
     srcs = [
         "harness/fake_core.cc",
         "harness/fake_frame.cc",
+        "harness/fake_link.cc",
     ],
     hdrs = [
         "harness/fake_core.h",

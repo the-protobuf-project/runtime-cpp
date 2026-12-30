@@ -35,17 +35,19 @@ typedef struct {
   adc_cali_handle_t cali;          /**< Its calibration, or NULL. */
 } slot_t;
 
+/** The pins that read voltages, at most kSlots. */
 static slot_t s_slot[kSlots];
-static adc_oneshot_unit_handle_t s_unit[2]; /* made at the first pin of each unit */
+/** The two ADC units, each made at the first pin of the unit. */
+static adc_oneshot_unit_handle_t s_unit[2];
 
-/** Turns an ESP-IDF answer into a Link code. */
+/** Turns an ESP-IDF answer into a Link code. @param err the answer @return OK, INVALID_ARGUMENT, BUSY for a timeout or a wrong state, or IO */
 static int32_t code_of(esp_err_t err) {
   if (err == ESP_OK) return TPP_LINK_OK;
   if (err == ESP_ERR_INVALID_ARG) return TPP_LINK_E_INVALID_ARGUMENT;
   return err == ESP_ERR_TIMEOUT || err == ESP_ERR_INVALID_STATE ? TPP_LINK_E_BUSY : TPP_LINK_E_IO;
 }
 
-/** Makes the calibration of one channel; NULL when the chip has none to give. */
+/** Makes the calibration of one channel; NULL when the chip has none to give. @param unit the ADC unit @param chan the channel @return the calibration, or NULL */
 static adc_cali_handle_t make_cali(adc_unit_t unit, adc_channel_t chan) {
   adc_cali_handle_t cali = NULL;
 #if ADC_CALI_SCHEME_CURVE_FITTING_SUPPORTED
@@ -58,7 +60,8 @@ static adc_cali_handle_t make_cali(adc_unit_t unit, adc_channel_t chan) {
   return cali;
 }
 
-/** The slot of pin, made at the first use; NULL with *err set when there is none. */
+/** The slot of pin, made at the first use; NULL with *err set when there is none. @param pin the pin @param err receives why there is none
+ * @return the slot, or NULL */
 static slot_t *slot_of(uint32_t pin, int32_t *err) {
   slot_t *free_slot = NULL;
   const adc_oneshot_chan_cfg_t ccfg = {.atten = kAtten, .bitwidth = ADC_BITWIDTH_DEFAULT};

@@ -5,7 +5,7 @@
 
 #include "runp.h"
 
-/** Asks the device for its update status; a failed call ends the run with the error. */
+/** Asks the device for its update status; a failed call records the error. @param c the run @param st where the status goes @return 0, or the error of the call */
 static int32_t status_of(run_ctx *c, tpp_updates_status *st) {
     int32_t rc;
     rc = tpp_updates_host_inspect(c->h, 0u, st);
@@ -13,7 +13,7 @@ static int32_t status_of(run_ctx *c, tpp_updates_status *st) {
     return rc;
 }
 
-/** The offer step: offers the signed manifest; a device that is busy or low on battery is asked again later, for at most 10 minutes. */
+/** The offer step: offers the signed manifest; a device that is busy or low on battery is asked again later, for at most 10 minutes. @param c the run */
 static void offer_step(run_ctx *c) {
     tpp_updates_reply rp;
     int32_t rc;
@@ -32,7 +32,7 @@ static void offer_step(run_ctx *c) {
     run_emit(c);
 }
 
-/* The latest attempt of the device is not this run's: its history says what became of ours (tracking.md section 4), or that it is lost. */
+/** The latest attempt of the device is not this run's: its history says what became of ours (tracking.md section 4), or that it is lost. @param c the run */
 static void lost_step(run_ctx *c) {
     tpp_updates_record h[8];
     uint32_t n = 0u;
@@ -47,7 +47,7 @@ static void lost_step(run_ctx *c) {
     run_end(c, TPP_UPDATES_OUTCOME_UNKNOWN, 0u);
 }
 
-/** The apply step: asks the device to install the image it holds; busy or low on battery means ask again in 2 s. */
+/** The apply step: asks the device to install the image it holds; busy or low on battery means ask again in 2 s. @param c the run */
 static void apply_step(run_ctx *c) {
     tpp_updates_reply rp;
     int32_t rc;
@@ -63,7 +63,7 @@ static void apply_step(run_ctx *c) {
     (void)run_pause(c, c->cfg->poll_ms != 0u ? c->cfg->poll_ms / 5u : 100u);
 }
 
-/** The trial step: waits, confirms or reverts the trial, as the run was told to (in_trial). */
+/** The trial step: waits, confirms or reverts the trial, as the run was told to (in_trial). @param c the run */
 static void trial_step(run_ctx *c) {
     uint32_t state = 0u;
     int32_t rc;
@@ -73,14 +73,14 @@ static void trial_step(run_ctx *c) {
     if (rc != 0) run_error(c, c->cfg->in_trial == TPP_UPDATES_IN_TRIAL_REVERT ? TPP_UPDATES_CALL_REVERT : TPP_UPDATES_CALL_CONFIRM, rc);
 }
 
-/* Counts a segment that sent a chunk and gained no byte (the device's offset after it is what the status says now). */
+/** Counts a segment that sent a chunk and gained no byte (the device's offset after it is what the status says now). @param c the run @param st the status read after the segment @return 1 after 3 such segments in a row, else 0 */
 static int stalled(run_ctx *c, const tpp_updates_status *st) {
     if (c->seg_sent != 0u) c->stalled = st->offset > c->seg_start ? 0u : c->stalled + 1u;
     c->seg_sent = 0u;
     return c->stalled >= 3u;
 }
 
-/** One round of a run that is going: what to do next for the state the device reported. */
+/** One round of a run that is going: what to do next for the state the device reported. @param c the run @param st the status */
 static void active(run_ctx *c, const tpp_updates_status *st) {
     switch (st->state) {
     case TPP_UPDATES_STATE_OFFERED:

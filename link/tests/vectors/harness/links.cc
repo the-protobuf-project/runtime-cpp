@@ -6,6 +6,7 @@
 namespace linkvec {
 namespace {
 
+/// A number key of a "link" line and the field of LinkKeys it sets.
 struct U32Key {
   const char* name;
   std::uint32_t LinkKeys::*field;
@@ -21,6 +22,7 @@ const U32Key kNumbers[] = {
     {"names", &LinkKeys::names},           {"stream_window", &LinkKeys::stream_window},
 };
 
+/// A flag key of a "link" line and the field of LinkKeys it sets.
 struct BoolKey {
   const char* name;
   bool LinkKeys::*field;
@@ -46,6 +48,7 @@ std::vector<std::string> Split(const std::string& text) {
 
 }  // namespace
 
+/// Applies a key of protected sessions (security, key_id, keys); false with a message in *error for another key or a bad value.
 bool ApplySecurityKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error) {
   std::uint32_t n = 0;
   if (key == "security") {
@@ -82,6 +85,7 @@ bool ApplySecurityKey(const std::string& key, const std::string& value, LinkKeys
   return false;
 }
 
+/// Applies one key=value of a "link" line to keys; false with a message in *error for an unknown key or a bad value.
 bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* keys, std::string* error) {
   for (const U32Key& k : kNumbers) {
     if (key == k.name) {
@@ -139,6 +143,7 @@ bool ApplyLinkKey(const std::string& key, const std::string& value, LinkKeys* ke
   return ApplySecurityKey(key, value, keys, error);
 }
 
+/// Checks the keys of a finished "link" configuration that depend on each other (digests need names+1 entries).
 bool CheckLinkKeys(const LinkKeys& keys, std::string* error) {
   if (!keys.digests.empty() && keys.digests.size() != static_cast<std::size_t>(keys.names) + 1) {
     *error = "link: digests has " + std::to_string(keys.digests.size()) + " values, names=" + std::to_string(keys.names) +

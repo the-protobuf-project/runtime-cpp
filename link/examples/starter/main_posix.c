@@ -62,6 +62,7 @@ static int open_link(uint32_t local, uint32_t remote) {
     return rc == TPP_LINK_OK && device_start(&g_device, &g_conn) == TPP_LINK_OK ? 0 : 1;
 }
 
+/** Runs the C starter device over UDP between two local ports, for SECONDS or until a signal. */
 int main(int argc, char **argv) {
     uint32_t local = 0, remote = 0, seconds = 0;
     uint64_t start, wake;

@@ -15,6 +15,7 @@ constinit Storage<kLimits> g_device, g_app;
 
 }  // namespace
 
+/// The app streams 40 numbers and the device answers each one doubled; 0 when all came in order.
 int main() {
   memory::Wire<244> wire;
   Result<Connection> made_device = memory::Connect(g_device, wire.a(), kConfig);

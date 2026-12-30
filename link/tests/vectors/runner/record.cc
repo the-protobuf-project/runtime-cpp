@@ -7,6 +7,7 @@
 
 namespace linkvec {
 
+/// The record in the words of a "got" step, for example "message ch=1 id=33 ack=0 payload=0102".
 std::string Record::Describe() const {
   const std::string pl = " payload=" + ToHex(payload);
   switch (kind) {
@@ -26,6 +27,7 @@ std::string Record::Describe() const {
   return "?";
 }
 
+/// The failure on one line: "file:line: case NAME: [macro NAME run at line N: ] step: message".
 std::string Failure::Format() const {
   std::string s = file + ":" + std::to_string(line) + ": case " + name + ": ";
   if (!via.empty()) {

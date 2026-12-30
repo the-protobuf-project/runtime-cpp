@@ -54,6 +54,7 @@ void BothStreams(Script& s) {
 }
 }  // namespace
 
+/// Adds the scenarios of the four shapes of a call: unary, request stream, reply stream and both.
 void AddShapeScenarios(std::vector<Scenario>* out) {
   out->push_back({"unary", 4, 4, false, &Unary});
   out->push_back({"request-stream", 4, 4, false, &RequestStream});

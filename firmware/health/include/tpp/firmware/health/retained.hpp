@@ -60,9 +60,9 @@ class CrashLoop {
   void note(Life state);
 
  private:
-  /// Reads the block of the chip into out; false when the chip has none or the block is not valid (out is then a clean block).
+  /// Reads the block of the chip into out; false when the chip has none or the block is not valid (out is then a clean block). @param out receives the block @return true when it is valid
   bool load(RetainedBlock& out) const;
-  /// Writes the block with its magic and a new check value; false when the chip has none.
+  /// Writes the block with its magic and a new check value; false when the chip has none. @param block the block; its magic and check value are set @return true when it was written
   bool store(RetainedBlock& block) const;
 };
 

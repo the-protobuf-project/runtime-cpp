@@ -8,7 +8,8 @@
 #include "link/drivers/can/isotp.h"
 #include "tpp/link/codes.h"
 
-enum { kIdle = 0, kReceiving = 1 };
+/** The states of the receiver. */
+enum { kIdle = 0 /**< no reception under way */, kReceiving = 1 /**< an FF came: consecutive frames are expected */ };
 
 int32_t tpp_isotp_rx_init(tpp_isotp_rx *rx, uint8_t *buf, uint32_t cap, uint32_t max_packet, uint8_t bs, uint8_t stmin, tpp_isotp_counters *ctr) {
     if (rx == NULL || buf == NULL || ctr == NULL || max_packet > TPP_ISOTP_MAX_UNIT - 4u || cap < max_packet + 4u || stmin > 127u) return TPP_LINK_E_INVALID_ARGUMENT;
@@ -42,7 +43,7 @@ int tpp_isotp_rx_tick(tpp_isotp_rx *rx, uint64_t now_ms) {
     return 1;
 }
 
-/** A unit that is complete: hand it over when there is room, else drop it and count CAN_RX_FULL. */
+/** A unit that is complete: hand it over when there is room, else drop it and count CAN_RX_FULL. @param rx the receiver @param len the unit's bytes @param room non-zero when the hand-over has room @param out receives the unit */
 static void deliver(tpp_isotp_rx *rx, uint32_t len, int room, tpp_isotp_rx_out *out) {
     if (!room) {
         rx->ctr->rx_full++;
@@ -52,14 +53,14 @@ static void deliver(tpp_isotp_rx *rx, uint32_t len, int room, tpp_isotp_rx_out *
     }
 }
 
-/** An FC with the flow status (0 CTS, 2 OVFLW; an OVFLW is 32 00 00) to send. */
+/** An FC with the flow status (0 CTS, 2 OVFLW; an OVFLW is 32 00 00) to send. @param out receives the FC @param status the flow status @param bs the block size @param stmin the STmin */
 static void answer(tpp_isotp_rx_out *out, uint8_t status, uint8_t bs, uint8_t stmin) {
     out->has_fc = 1;
     tpp_isotp_fc_make(out->fc, bs, stmin);
     out->fc[0] = (uint8_t)(0x30u | status);
 }
 
-/** The length of the unit of an SF and where its data begins: the form follows the frame data length (0L, L 1 to 7, up to 8 bytes; 00 and L, L 1 to F - 2, above 8); 0 when the frame is bad. */
+/** The length of the unit of an SF and where its data begins: the form follows the frame data length (0L, L 1 to 7, up to 8 bytes; 00 and L, L 1 to F - 2, above 8); 0 when the frame is bad. @param d the frame's data @param len its bytes @param at receives where the unit's data begins @return the unit's length, or 0 */
 static uint32_t sf_length(const uint8_t *d, uint32_t len, uint32_t *at) {
     uint32_t l;
     if (len <= 8u) {
@@ -72,7 +73,7 @@ static uint32_t sf_length(const uint8_t *d, uint32_t len, uint32_t *at) {
     return l > len - 2u ? 0u : l;
 }
 
-/** The length of the unit of an FF and where its data begins; 0 when the frame is bad (too short, a length an SF would hold, an escape of 4095 or less). */
+/** The length of the unit of an FF and where its data begins; 0 when the frame is bad (too short, a length an SF would hold, an escape of 4095 or less). @param d the frame's data @param len its bytes @param at receives where the unit's data begins @return the unit's length, or 0 */
 static uint32_t ff_length(const uint8_t *d, uint32_t len, uint32_t *at) {
     uint32_t total;
     if (len < 8u) return 0;
@@ -87,7 +88,7 @@ static uint32_t ff_length(const uint8_t *d, uint32_t len, uint32_t *at) {
     return total <= (len <= 8u ? 7u : len - 2u) ? 0u : total;
 }
 
-/** A good FF: a reception starts, or the FF is answered OVFLW (too long for max_packet, or no room). */
+/** A good FF: a reception starts, or the FF is answered OVFLW (too long for max_packet, or no room). @param rx the receiver @param d the frame's data @param len its bytes @param total the unit's length @param at where the unit's data begins @param room non-zero when the hand-over has room @param out receives the FC */
 static void start_reception(tpp_isotp_rx *rx, const uint8_t *d, uint32_t len, uint32_t total, uint32_t at, int room, tpp_isotp_rx_out *out) {
     if (total > rx->max_packet + 4u || !room) {
         rx->ctr->rx_full++;
@@ -105,7 +106,7 @@ static void start_reception(tpp_isotp_rx *rx, const uint8_t *d, uint32_t len, ui
     answer(out, 0, rx->bs, rx->stmin);
 }
 
-/** A consecutive frame: appends its bytes when its sequence number is the one expected, counts and aborts when it is not, and sends flow control at the end of each block. */
+/** A consecutive frame: appends its bytes when its sequence number is the one expected, counts and aborts when it is not, and sends flow control at the end of each block. @param rx the receiver @param d the frame's data @param len its bytes @param room non-zero when the hand-over has room @param out receives the unit or the FC */
 static void take_cf(tpp_isotp_rx *rx, const uint8_t *d, uint32_t len, int room, tpp_isotp_rx_out *out) {
     if (rx->state != kReceiving) {
         rx->ctr->unexpected++;

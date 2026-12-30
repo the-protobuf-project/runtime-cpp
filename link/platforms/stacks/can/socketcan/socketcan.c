@@ -26,19 +26,21 @@
 
 /** The state of the port, kept in the bytes of tpp_can. */
 typedef struct {
-    int fd;                      /* the socket, -1 when closed */
-    int owned;                   /* 1: tpp_can_close closes the socket */
-    uint8_t state, fd_frames;    /* the state of the controller as the error frames told, whether FD frames are on */
-    uint8_t sent_owed;           /* a SENT event is owed to the application */
-    uint32_t sent_tag;           /* its tag */
+    int fd;                      /**< the socket, -1 when closed */
+    int owned;                   /**< 1: tpp_can_close closes the socket */
+    uint8_t state;               /**< the state of the controller as the error frames told */
+    uint8_t fd_frames;           /**< whether FD frames are on */
+    uint8_t sent_owed;           /**< a SENT event is owed to the application */
+    uint32_t sent_tag;           /**< its tag */
 } port_t;
 
 _Static_assert(sizeof(port_t) <= sizeof(tpp_can), "the state of the SocketCAN port must fit tpp_can");
 
-/** The port's own state, in the bytes of the handle. */
+/** The port's own state, in the bytes of the handle. @param c the port @return its state */
 static port_t *of(tpp_can *c) { return (port_t *)(void *)c->bytes; }
 
-/** Sets the port up over socket fd: the error frames it reports, CAN FD frames, and whether it closes fd itself. */
+/** Sets the port up over socket fd: the error frames it reports, CAN FD frames, and whether it closes fd itself. @param c the port @param fd the socket
+ * @param owned 1 when tpp_can_close closes fd */
 static void set_up(tpp_can *c, int fd, int owned) {
     port_t *p = of(c);
     const can_err_mask_t errs = CAN_ERR_BUSOFF | CAN_ERR_CRTL | CAN_ERR_RESTARTED;
@@ -109,7 +111,8 @@ int32_t tpp_can_write(tpp_can *c, const tpp_can_frame *f, uint32_t tag) {
     return TPP_LINK_OK;
 }
 
-/* One error frame: the new state, or 0 when it says nothing about the state. */
+/** The state that one error frame tells, or 0 when it says nothing about the state. @param z the error frame @param old the state before (unused)
+ * @return the new TPP_CAN_* state, or 0 */
 static int state_of(const struct canfd_frame *z, uint8_t old) {
     if ((z->can_id & CAN_ERR_BUSOFF) != 0u) return TPP_CAN_BUS_OFF;
     if ((z->can_id & CAN_ERR_RESTARTED) != 0u) return TPP_CAN_ERROR_ACTIVE;

@@ -5,8 +5,8 @@
 
 #include <stddef.h>
 
-/* Sleeps on the signal until until_ms or a wake; a wake that came before is kept and ends this at once. OK, also when early; an error of the signal (never initialised, not the
-   task that owns it) as the OS port gives it. */
+/** Sleeps on the signal until until_ms or a wake; a wake that came before is kept and ends this at once. OK, also when early; an error of the signal (never initialised, not the
+   task that owns it) as the OS port gives it. UNSUPPORTED without a signal. @param state the conn's slot @param until_ms the latest time to return, in ms @return TPP_LINK_OK, or an error code as above */
 static int32_t wait_slot(void *state, uint64_t until_ms) {
     const tpp_memory_state *s = (const tpp_memory_state *)state;
     if (s->wake == NULL) {
@@ -16,7 +16,7 @@ static int32_t wait_slot(void *state, uint64_t until_ms) {
     return rc < 0 ? rc : TPP_LINK_OK;
 }
 
-/* Wakes the signal: one call of the OS port, valid in a task and in an interrupt handler. */
+/** Wakes the signal: one call of the OS port, valid in a task and in an interrupt handler. UNSUPPORTED without a signal. @param state the conn's slot @return TPP_LINK_OK, or UNSUPPORTED */
 static int32_t wake_slot(void *state) {
     const tpp_memory_state *s = (const tpp_memory_state *)state;
     if (s->wake == NULL) {

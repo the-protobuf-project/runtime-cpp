@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the settings module of firmware, as tests/CMakeLists.txt lists them."""
+
+load("//firmware:firmware.bzl", "tpp_fw_tests")
+
+tpp_fw_tests(
+    names = [
+        "settings_test",
+        "settings_store_test",
+        "settings_allowed_test",
+        "settings_fault_test",
+        "settings_doubt_test",
+        "write_budget_test",
+        "write_time_test",
+        "kept_test",
+    ],
+)

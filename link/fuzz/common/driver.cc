@@ -107,6 +107,7 @@ int WriteCorpus(const std::string& dir) {
 
 }  // namespace
 
+/// Runs the seeds, then random and mutated inputs, for the iterations or seconds asked; or runs one --hex input, or writes the corpus.
 int main(int argc, char* const* argv) {
   unsigned long long seed = static_cast<unsigned long long>(std::chrono::system_clock::now().time_since_epoch().count());
   unsigned long long seconds = 0, iterations = 0;

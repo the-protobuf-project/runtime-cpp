@@ -9,7 +9,7 @@ namespace tpp::fw {
 namespace {
 /// The text of the line that boot() adds after the lines of a start that ended.
 constexpr char kRestart[] = "restart, reason";
-/// Where the kept lines are in the retained memory of the chip, and how many fit; null and 0 when not one fits.
+/// Where the kept lines are in the retained memory of the chip, and how many fit; null and 0 when not one fits. @param slots receives how many fit @return the place, or null
 unsigned char* Place(std::uint32_t& slots) {
   void* block = nullptr;
   std::uint32_t size = 0;
@@ -19,7 +19,7 @@ unsigned char* Place(std::uint32_t& slots) {
   if (slots > KeptLog::kLines) slots = KeptLog::kLines;
   return static_cast<unsigned char*>(block) + kKeptOffset;
 }
-/// True when a line read from the block is one this library wrote and no restart cut short.
+/// True when a line read from the block is one this library wrote and no restart cut short. @param line the line @return true when it is good
 bool Good(const RetainedLine& line) {
   return line.number != 0 && line.check == KeptCheck(line) && line.level >= static_cast<std::uint8_t>(LogLevel::Error) &&
          line.level <= static_cast<std::uint8_t>(LogLevel::Warn);

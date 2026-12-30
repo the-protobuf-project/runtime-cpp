@@ -11,6 +11,7 @@
 #include "link/drivers/udp/udp.h"
 
 namespace tpp_interop {
+/// A UDP port on 127.0.0.1 that is free now, 0 when none can be opened.
 std::uint32_t FreeUdpPort() {
   tpp_host_udp u;
   if (tpp_host_udp_open(&u, "127.0.0.1", 0, 0) != TPP_LINK_OK) return 0;
@@ -19,6 +20,7 @@ std::uint32_t FreeUdpPort() {
   return p;
 }
 
+/// The init line of a real-time peer of role with unit, flags, max_message and seed.
 std::string RtInitLine(int role, std::uint32_t unit, std::uint32_t flags, std::uint32_t max_message, std::uint64_t seed) {
   return std::string("init ") + (role == 0 ? "A " : "B ") + std::to_string(unit) + " " + std::to_string(flags) + " " + std::to_string(tpp_soak::kChannels + 1U) + " " +
          std::to_string(max_message) + " 2 3 4 " + std::to_string(tpp_soak::kNames) + " " + std::to_string(seed);
@@ -37,18 +39,22 @@ std::vector<tpp_soak::Item> Schedule(const RunOptions& o) {
 
 }  // namespace
 
+/// A real-time run of o, its clock starting now; the bound of an ending line is 120 s unless o gives one.
 RtRun::RtRun(const RunOptions& o) : o_(o), ledger_(o.seed), sink_(ledger_), feed_(Schedule(o), -1), t0_(std::chrono::steady_clock::now()) {
   bound_ms_ = o.bound_ms != 0U ? o.bound_ms : 120000U;  // a queue of at most --window commands behind a harsh link, then a call deadline of up to 30 s
 }
 
+/// The wall time of the run in ms.
 std::uint64_t RtRun::Ms() const {
   return static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0_).count());
 }
 
+/// Writes one line of the trace: the time, peer s, the direction dir (> or <) and text.
 void RtRun::Trace(int s, char dir, const std::string& text) const {
   if (o_.trace != nullptr) std::fprintf(o_.trace, "%" PRIu64 " %c %c %s\n", Ms(), s == 0 ? 'A' : 'B', dir, text.c_str());
 }
 
+/// Starts peer s on its ports and sends its init line (a new seed for a restarted one). @return false, failing the ledger, when it does not start
 bool RtRun::Launch(int s) {
   RtSide& me = side_[s];
   me.banner = me.down = false;
@@ -69,6 +75,7 @@ bool RtRun::Launch(int s) {
   return true;
 }
 
+/// Kills peer s, reads what it printed, and ends its open commands with UNAVAILABLE.
 void RtRun::Kill(int s) {
   RtSide& me = side_[s];
   me.proc.Terminate();  // SIGKILL; what it printed before it died stays readable
@@ -84,6 +91,7 @@ void RtRun::Kill(int s) {
   ++me.incarnation;
 }
 
+/// Runs the seed: both peers, the paced traffic, one kill and restart when asked, then quit. @return the report of the run
 tpp_soak::Report RtRun::Run() {
   rep_.seed = o_.seed;
   rep_.profile = o_.profile->name;
@@ -147,6 +155,7 @@ tpp_soak::Report RtRun::Run() {
   return rep_;
 }
 
+/// Runs one seed of o over UDP in real time. @return the report of the run
 tpp_soak::Report RunUdp(const RunOptions& o) {
   RtRun run(o);
   return run.Run();

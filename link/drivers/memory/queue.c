@@ -6,14 +6,14 @@
 #include <stddef.h>
 #include <string.h>
 
-/* Length stored in slot idx. */
+/** Length stored in slot idx. @param q the queue @param idx the slot @return the length */
 static uint32_t slot_len(const tpp_host_queue *q, uint32_t idx) {
     uint32_t v;
     memcpy(&v, q->mem + (size_t)idx * q->stride, sizeof v);
     return v;
 }
 
-/* First data byte of slot idx. */
+/** First data byte of slot idx. @param q the queue @param idx the slot @return the first data byte */
 static uint8_t *slot_data(const tpp_host_queue *q, uint32_t idx) {
     return q->mem + (size_t)idx * q->stride + 4u;
 }
@@ -50,7 +50,7 @@ int32_t tpp_host_queue_push(tpp_host_queue *q, const uint8_t *unit, uint32_t len
     return TPP_LINK_OK;
 }
 
-/* Drop the head slot. */
+/** Drop the head slot. @param q the queue */
 static void pop_head(tpp_host_queue *q) {
     q->head = (q->head + 1u) % q->slots;
     q->count--;

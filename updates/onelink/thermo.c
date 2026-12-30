@@ -8,16 +8,19 @@
 #include "acme/thermo/v1/Thermometer.service.h"
 #include "thermo_codecs.h"
 
+/** The shortest interval of ConfigureReporting that is answered as asked. */
 #define MIN_INTERVAL_MS 100u
+/** The longest interval of ConfigureReporting that is answered as asked. */
 #define MAX_INTERVAL_MS 60000u
 
+/** The Thermometer of the device: the generated service, the gate and the state of the open replay. */
 struct thermo {
-    thermo_link svc;                /* the generated service object */
-    thermo_gate gate;               /* NULL, or the hold of a replay */
-    void *gate_user;
-    thermo_link_call_ctx cx;        /* the open replay */
-    uint32_t active, count, at;     /* a replay is open; the items asked for; the items sent */
-    uint32_t published, replays, items;
+    thermo_link svc;                /**< the generated service object */
+    thermo_gate gate;               /**< NULL, or the hold of a replay */
+    void *gate_user;                /**< given to the gate */
+    thermo_link_call_ctx cx;        /**< the open replay */
+    /** @{ */ uint32_t active, count, at; /**< a replay is open; the items asked for; the items sent */ /** @} */
+    /** @{ */ uint32_t published, replays, items; /**< readings published; replays that ended with OK; items sent in all */ /** @} */
 };
 
 uint32_t thermo_gate_update(void *user, uint32_t count) {
@@ -35,7 +38,7 @@ uint32_t thermo_gate_update(void *user, uint32_t count) {
 
 uint32_t thermo_size(void) { return (uint32_t)((sizeof(thermo) + 7u) & ~(size_t)7u); }
 
-/** The n-th reading of the replay: a temperature that rises by 0.01 degrees and an uptime of n seconds. */
+/** The n-th reading of the replay: a temperature that rises by 0.01 degrees and an uptime of n seconds. @param n the number of the reading @return the reading */
 static acme_thermo_v1_Reading reading(uint32_t n) {
     acme_thermo_v1_Reading r;
     memset(&r, 0, sizeof r);
@@ -45,7 +48,7 @@ static acme_thermo_v1_Reading reading(uint32_t n) {
     return r;
 }
 
-/* ConfigureReporting: an interval from 100 ms to 60 s is answered as asked; any other, or none, is INVALID_ARGUMENT without a response. */
+/** ConfigureReporting: an interval from 100 ms to 60 s is answered as asked; any other, or none, is INVALID_ARGUMENT without a response. @param user the Thermometer @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY when the reply could not go out */
 static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ConfigureReportingRequest *req, uint64_t now_ms) {
     acme_thermo_v1_ConfigureReportingResponse rep;
     const google_protobuf_Duration *d = &req->interval;
@@ -57,7 +60,7 @@ static int32_t on_configure(void *user, const thermo_link_call_ctx *cx, const ac
     return thermo_link_reply_configure_reporting(cx, refused ? TPP_LINK_STATUS_INVALID_ARGUMENT : 0, &rep, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
 }
 
-/* Sends the items that the gate allows; the call ends with OK after the last one. WOULD_BLOCK waits for the ready step or the next turn. */
+/** Sends the items that the gate allows; the call ends with OK after the last one. WOULD_BLOCK waits for the ready step or the next turn. @param t the Thermometer @param now the clock */
 static void pump(thermo *t, uint64_t now) {
     uint32_t allowed;
     int32_t rc = TPP_LINK_OK;
@@ -80,7 +83,7 @@ static void pump(thermo *t, uint64_t now) {
     t->active = 0u;
 }
 
-/** ReplayReadings starts: InvalidArgument for a count outside 1 to THERMO_HELD, Busy while a replay runs, else the first readings go out. */
+/** ReplayReadings starts: InvalidArgument for a count outside 1 to THERMO_HELD, Busy while a replay runs, else the first readings go out. @param user the Thermometer @param cx the call @param req the request @param now_ms the clock @return TPP_LINK_OK, or TPP_LINK_E_BUSY to be called again */
 static int32_t on_start(void *user, const thermo_link_call_ctx *cx, const acme_thermo_v1_ReplayReadingsRequest *req, uint64_t now_ms) {
     thermo *t = (thermo *)user;
     if (req->count < 1 || req->count > (int32_t)THERMO_HELD) return thermo_link_fail_replay_readings(cx, TPP_LINK_STATUS_INVALID_ARGUMENT, now_ms) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_BUSY;
@@ -90,24 +93,25 @@ static int32_t on_start(void *user, const thermo_link_call_ctx *cx, const acme_t
     return TPP_LINK_OK;
 }
 
-/** ReplayReadings failed on the link: ends the call with its status (Internal for none) and frees the replay. */
+/** ReplayReadings failed on the link: ends the call with its status (Internal for none) and frees the replay. @param user the Thermometer @param cx the call @param status its status @param now_ms the clock */
 static void on_failed(void *user, const thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     (void)thermo_link_fail_replay_readings(cx, status == 0 ? TPP_LINK_STATUS_INTERNAL : status, now_ms);
     ((thermo *)user)->active = 0u;
 }
 
-/** ReplayReadings ended: frees the replay. */
+/** ReplayReadings ended: frees the replay. @param user the Thermometer @param cx the call @param status its status @param now_ms the clock */
 static void on_ended(void *user, const thermo_link_call_ctx *cx, int32_t status, uint64_t now_ms) {
     (void)cx, (void)status, (void)now_ms;
     ((thermo *)user)->active = 0u;
 }
 
-/** The stream has room again: sends the next readings. */
+/** The stream has room again: sends the next readings. @param user the Thermometer @param cx the call @param now_ms the clock */
 static void on_ready(void *user, const thermo_link_call_ctx *cx, uint64_t now_ms) {
     (void)cx;
     pump((thermo *)user, now_ms);
 }
 
+/** The steps of ReplayReadings that the Thermometer serves. */
 static const thermo_link_replay_readings_steps g_steps = {.start = on_start, .failed = on_failed, .ended = on_ended, .ready = on_ready};
 
 int32_t thermo_attach(tpp_link_hub *hub, void *memory, uint32_t len, thermo_gate gate, void *gate_user, thermo **out) {

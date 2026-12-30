@@ -24,7 +24,7 @@ typedef struct thermo thermo;
 typedef uint32_t (*thermo_gate)(void *user, uint32_t count);
 
 /** The gate that ties a replay to an update: the replay is held until the core's attempt is DOWNLOADING, then item k of count is let go when the offset has passed k/(count+1) of the image, and
- *  all of it once the download is over. user is a thermo_update_gate. So the stream is open while the image is uploaded, and the last item comes before the last chunk. */
+ *  all of it once the download is over. user is a thermo_update_gate. So the stream is open while the image is uploaded, and the last item comes before the last chunk. @param user a thermo_update_gate @param count the items of the replay @return how many items may be sent now */
 uint32_t thermo_gate_update(void *user, uint32_t count);
 
 /** What thermo_gate_update needs: the core to read (set by the caller) and what it has seen (zero at the start). */
@@ -33,17 +33,17 @@ typedef struct thermo_update_gate {
     uint32_t started;           /**< the attempt has been DOWNLOADING */
 } thermo_update_gate;
 
-/** Bytes of memory that thermo_attach needs, aligned to 8. */
+/** Bytes of memory that thermo_attach needs, aligned to 8. @return the bytes */
 uint32_t thermo_size(void);
-/** Before the link exists: puts the Thermometer on hub. gate may be NULL (no hold). INVALID_ARGUMENT for a NULL or a short memory, else the code of the hub. */
+/** Before the link exists: puts the Thermometer on hub. gate may be NULL (no hold). INVALID_ARGUMENT for a NULL or a short memory, else the code of the hub. @param hub the hub @param memory the memory, aligned to 8 @param len its length @param gate the gate of a replay, or NULL @param gate_user given to the gate @param out the Thermometer @return TPP_LINK_OK, INVALID_ARGUMENT or the code of the hub */
 int32_t thermo_attach(tpp_link_hub *hub, void *memory, uint32_t len, thermo_gate gate, void *gate_user, thermo **out);
-/** After the connect: gives the link and the codecs and serves ConfigureReporting and ReplayReadings. */
+/** After the connect: gives the link and the codecs and serves ConfigureReporting and ReplayReadings. @param t the Thermometer @param link the link @return TPP_LINK_OK, or the first error */
 int32_t thermo_use(thermo *t, tpp_link *link);
-/** One turn: sends the items of the open replay that the gate allows and ends the call when the last one is out. Call it in the loop of the device. */
+/** One turn: sends the items of the open replay that the gate allows and ends the call when the last one is out. Call it in the loop of the device. @param t the Thermometer @param now_ms the clock */
 void thermo_turn(thermo *t, uint64_t now_ms);
-/** Publishes the next reading of the ring (the topic PublishReading). The code of the link. */
+/** Publishes the next reading of the ring (the topic PublishReading). @param t the Thermometer @param now_ms the clock @return the code of the link */
 int32_t thermo_publish(thermo *t, uint64_t now_ms);
-/** The replays that ended with OK and the items sent in all. */
+/** The replays that ended with OK and the items sent in all. @param t the Thermometer @param replays the replays @param items the items */
 void thermo_counts(const thermo *t, uint32_t *replays, uint32_t *items);
 
 #endif /* TPP_UPDATES_ONELINK_THERMO_H_ */

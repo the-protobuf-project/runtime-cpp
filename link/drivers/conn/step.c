@@ -5,10 +5,10 @@
 
 #include "link/drivers/conn/conn.h"
 
-#define MAX_ROUNDS 16u  /* events handled by one step, each followed by one pump */
-#define RETRY_MS 100u   /* when to come back after a nonce source that has no value (events hook only) */
+#define MAX_ROUNDS 16u  /**< events handled by one step, each followed by one pump */
+#define RETRY_MS 100u   /**< when to come back after a nonce source that has no value (events hook only) */
 
-/* The nonce of a new attempt: INVALID_ARGUMENT when the conn has no source, IO when the source has no value (then *nonce is 0). */
+/** The nonce of a new attempt: INVALID_ARGUMENT when the conn has no source, IO when the source has no value (then *nonce is 0). @param conn the conn @param nonce receives the nonce @return TPP_LINK_OK, or an error code as above */
 static int32_t nonce_of(const tpp_link_conn *conn, uint32_t *nonce) {
     *nonce = 0u;
     if (conn->nonce == NULL) {
@@ -18,14 +18,14 @@ static int32_t nonce_of(const tpp_link_conn *conn, uint32_t *nonce) {
     return *nonce == 0u ? TPP_LINK_E_IO : TPP_LINK_OK; /* the source had no value: the next step asks again */
 }
 
-/* Keeps the first error. */
+/** Keeps the first error. @param first the first error so far, TPP_LINK_OK for none @param rc the code of the last call */
 static void note(int32_t *first, int32_t rc) {
     if (rc < 0 && *first == TPP_LINK_OK) {
         *first = rc;
     }
 }
 
-/* UP: the nonce, then the unit size, then the handshake. A nonce that cannot be had keeps the event for the next step. */
+/** UP: the nonce, then the unit size, then the handshake. A nonce that cannot be had keeps the event for the next step. @param conn the conn @param unit the unit size of the UP @param now_ms the time now, in ms @return TPP_LINK_OK, or the first error */
 static int32_t go_up(tpp_link_conn *conn, uint32_t unit, uint64_t now_ms) {
     uint32_t nonce = 0u;
     const int32_t rc = nonce_of(conn, &nonce);
@@ -38,7 +38,7 @@ static int32_t go_up(tpp_link_conn *conn, uint32_t unit, uint64_t now_ms) {
     return set != TPP_LINK_OK ? set : tpp_link_transport_up(conn->link, nonce, now_ms);
 }
 
-/* Applies one event to the link. */
+/** Applies one event to the link. @param conn the conn @param ev the event @param now_ms the time now, in ms @return TPP_LINK_OK, or the link's error; INVALID_ARGUMENT for an unknown event */
 static int32_t apply(tpp_link_conn *conn, const tpp_link_conn_event *ev, uint64_t now_ms) {
     switch (ev->kind) {
     case TPP_LINK_CONN_UP:
@@ -52,7 +52,7 @@ static int32_t apply(tpp_link_conn *conn, const tpp_link_conn_event *ev, uint64_
     }
 }
 
-/* The next event: an UP that waited for its nonce first, then the hook's. 1 and *ev, 0 for none now, or a negative error of the hook. */
+/** The next event: an UP that waited for its nonce first, then the hook's. 1 and *ev, 0 for none now, or a negative error of the hook. @param conn the conn @param ev receives the event @return 1, 0 or a negative error */
 static int32_t next_event(tpp_link_conn *conn, tpp_link_conn_event *ev) {
     if (conn->pending_unit != 0u) {
         ev->kind = TPP_LINK_CONN_UP;
@@ -64,7 +64,7 @@ static int32_t next_event(tpp_link_conn *conn, tpp_link_conn_event *ev) {
     return conn->hooks->events(conn->slot.bytes, ev);
 }
 
-/* Without an events hook: the first step starts the handshake, as every driver did before the hooks. */
+/** Without an events hook: the first step starts the handshake, as every driver did before the hooks. @param conn the conn @param now_ms the time now, in ms @param next_ms receives when to step again, or NULL @return TPP_LINK_OK, or the first error */
 static int32_t step_up(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms) {
     int32_t first = TPP_LINK_OK;
     if (conn->started == 0u) {
@@ -84,12 +84,13 @@ static int32_t step_up(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms) 
     return first;
 }
 
-/*
+/**
  * With an events hook, as api.md section 7.1 orders it: the events that are there first, then the pump (receive, tick, send), then events again; each
  * further event starts another round, at most MAX_ROUNDS per step. A pump is the last call of a step: an events call that gave no event is followed by
  * one more pump, and only then does the step return, because an events hook may have read its port (the MQTT hook reads the socket, the CAN hook the bus)
  * and put a unit in its hand-over, which only a pump gives to the link and acknowledges. A driver that keeps events and units in one queue gives no event
  * while a unit is first in line, and the pump then receives it: a unit queued before an event is received before it.
+ * @param conn the conn @param now_ms the time now, in ms @param next_ms receives when to step again, or NULL @return TPP_LINK_OK, or the first error
  */
 static int32_t step_events(tpp_link_conn *conn, uint64_t now_ms, uint64_t *next_ms) {
     int32_t first = TPP_LINK_OK;

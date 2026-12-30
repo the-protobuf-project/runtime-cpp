@@ -9,9 +9,9 @@
 #include "tpp/link/codes.h"
 
 /** The wait before a frame that the port refused for room is offered again. */
-enum { kRetryMs = 1 };
+enum { kRetryMs = 1 /**< the wait, in ms */ };
 
-/** The port refused the write of an FC (fc) or of a data frame with rc. */
+/** The port refused the write of an FC (fc) or of a data frame with rc. @param st the state of the driver @param now the time now, in ms @param rc the port's refusal @param fc non-zero for an FC, 0 for a data frame */
 static void refused(tpp_link_can_state *st, uint64_t now, int32_t rc, int fc) {
     const uint32_t unsupported = rc == TPP_LINK_E_UNSUPPORTED;
     if (rc == TPP_LINK_E_WOULD_BLOCK) {  /* no room in the queue: not a failure; the frame stays and N_As (N_Ar) goes on from the first offer */

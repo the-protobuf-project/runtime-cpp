@@ -8,6 +8,7 @@
 
 namespace linkvec {
 
+/// Records the error at line and returns false.
 bool Parser::Fail(int line, const std::string& message) {
   error_->file = path_;
   error_->line = line;
@@ -15,6 +16,7 @@ bool Parser::Fail(int line, const std::string& message) {
   return false;
 }
 
+/// Checks the characters of a case or macro name and that no other block has it.
 bool Parser::UniqueName(int line, const std::string& name) {
   if (name.empty()) {
     return Fail(line, "missing name");
@@ -32,6 +34,7 @@ bool Parser::UniqueName(int line, const std::string& name) {
   return true;
 }
 
+/// Opens a block on "case NAME" or "macro NAME" outside a block.
 bool Parser::Open(int line, const std::vector<std::string>& tok) {
   if (tok.size() != 2 || (tok[0] != "case" && tok[0] != "macro")) {
     return Fail(line, "expected 'case NAME' or 'macro NAME', got '" + tok[0] + "'");
@@ -54,6 +57,7 @@ bool Parser::Open(int line, const std::vector<std::string>& tok) {
   return true;
 }
 
+/// Closes the macro or case on "end" and checks it.
 bool Parser::Close(int line) {
   if (in_macro_) {
     macros_[macro_name_] = macro_;
@@ -105,6 +109,7 @@ bool Parser::Expand() {
   return true;
 }
 
+/// Parses all of text line by line; true when there was no error.
 bool Parser::Run(const std::string& text) {
   int line = 0;
   std::size_t start = 0;
@@ -126,6 +131,7 @@ bool Parser::Run(const std::string& text) {
   return Expand();
 }
 
+/// Parses text (the content of the file path) into *out; on the first error returns false and fills *error.
 bool ParseText(const std::string& text, const std::string& path, File* out, ParseError* error) {
   *out = File();
   out->path = path;

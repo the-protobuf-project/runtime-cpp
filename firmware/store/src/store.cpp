@@ -12,19 +12,20 @@ constexpr std::uint32_t kHead = 2;  ///< Version and length.
 constexpr std::uint32_t kTail = 4;  ///< The CRC.
 static_assert(Store::kMaxValue + kHead + kTail == TPP_HW_STORE_VALUE_MAX, "a full record is the largest value of the chip");
 
-/// Writes v at p, the low byte first.
+/// Writes v at p, the low byte first. @param p where it goes @param v the number
 void Put32(std::byte* p, std::uint32_t v) {
   for (int i = 0; i < 4; ++i) p[i] = static_cast<std::byte>((v >> (8 * i)) & 0xFFu);
 }
 
-/// Reads up to 4 bytes, the low byte first.
+/// Reads up to 4 bytes, the low byte first. @param in the bytes @return the number
 std::uint32_t Get32(std::span<const std::byte> in) {
   std::uint32_t v = 0;
   for (std::size_t i = 0; i < in.size() && i < 4; ++i) v |= std::to_integer<std::uint32_t>(in[i]) << (8 * i);
   return v;
 }
 
-/// Makes the record of value in out, which holds TPP_HW_STORE_VALUE_MAX bytes; its size.
+/// Makes the record of value in out, which holds TPP_HW_STORE_VALUE_MAX bytes; its size. @param value the value @param out where the record is made
+/// @return the size of the record
 std::uint32_t MakeRecord(std::span<const std::byte> value, std::byte* out) {
   const auto n = static_cast<std::uint32_t>(value.size());
   out[0] = std::byte{Store::kRecordVersion};
@@ -33,7 +34,7 @@ std::uint32_t MakeRecord(std::span<const std::byte> value, std::byte* out) {
   Put32(out + kHead + n, Crc32({out, kHead + n}));
   return kHead + n + kTail;
 }
-/// True when the chip has exactly this record under key.
+/// True when the chip has exactly this record under key. @param key the key @param record the record @param size its size @return true when it has
 bool Has(std::uint32_t key, const std::byte* record, std::uint32_t size) {
   std::byte now[TPP_HW_STORE_VALUE_MAX];
   std::uint32_t len = sizeof now;

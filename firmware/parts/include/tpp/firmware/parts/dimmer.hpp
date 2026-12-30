@@ -48,7 +48,7 @@ class Dimmer final : public Part {
   std::uint32_t pin() const { return pin_; }
 
  private:
-  /// Gives the pin the value: a write, or a setup when the pin is not a PWM output yet.
+  /// Gives the pin the value: a write, or a setup when the pin is not a PWM output yet. @param value the value @return the code of the chip
   int32_t apply(std::uint32_t value);
 
   std::uint32_t pin_;        ///< The pin.

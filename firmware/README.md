@@ -67,6 +67,9 @@ With the sanitizers (the CMake build has no switch for them; `-fsanitize` goes i
 cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS='-fsanitize=address,undefined' -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined'
 ```
 
+With Bazel, every module is a package (`firmware.bzl`): `//firmware` is the library, `//firmware/hw/sim` the simulated chip, `//firmware/ctl` the client (with nanopb).
+`bazel test //firmware/...` runs the same tests as CMake, the header check and the no-heap check included; `--config=asan` adds the sanitizers. crypto/ needs Mbed TLS 4 and is built by CMake only.
+
 Using it from another CMake project: `add_subdirectory(firmware)`, then link `tpp::firmware` and, for a test on a computer, `tpp::firmware_hw_sim`.
 A board links its own implementation of `tpp/hw.h` instead of `tpp::firmware_hw_sim`.
 

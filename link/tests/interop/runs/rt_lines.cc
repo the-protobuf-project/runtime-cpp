@@ -12,6 +12,7 @@
 
 namespace tpp_interop {
 
+/// Reads what peer s wrote and handles each whole line; the end of its output marks it as not live.
 void RtRun::Read(int s) {
   RtSide& me = side_[s];
   const bool more = me.proc.Fill();
@@ -20,6 +21,7 @@ void RtRun::Read(int s) {
   if (!more) me.live = false;
 }
 
+/// Reads the lines of both live peers, waiting at most wait_ms for the first, for up to 64 rounds.
 void RtRun::Pump(int wait_ms) {
   for (int round = 0; round < 64; ++round) {
     pollfd fds[2];
@@ -42,8 +44,10 @@ void RtRun::Pump(int wait_ms) {
   }
 }
 
+/// True when neither peer has a command without an ending line.
 bool RtRun::Quiet() const { return side_[0].open.empty() && side_[1].open.empty(); }
 
+/// Fails the ledger for a peer that ended before quit, or a command without an ending line after the bound.
 void RtRun::Watch() {
   for (int s = 0; s < 2; ++s) {
     const RtSide& me = side_[s];
@@ -57,6 +61,7 @@ void RtRun::Watch() {
   }
 }
 
+/// Sends item it to its peer as a publish or call command, within the window of its channel. @return TPP_LINK_E_WOULD_BLOCK when it has to wait (peer down, window full or not reading)
 std::int32_t RtRun::Issue(const tpp_soak::Item& it) {
   RtSide& me = side_[it.node];
   if (me.down || !me.live) return TPP_LINK_E_WOULD_BLOCK;  // the item waits for the process (head of line, as for a full link)
@@ -84,6 +89,7 @@ std::int32_t RtRun::Issue(const tpp_soak::Item& it) {
   return TPP_LINK_OK;
 }
 
+/// Sends peer s the reply of the soak to the served call sv.
 void RtRun::Answer(int s, const Served& sv) {
   const std::uint32_t n = tpp_soak::ReplyLen(o_.seed, sv.key, sv.counter);
   std::uint8_t buf[tpp_soak::kMaxMessage];
@@ -93,6 +99,7 @@ void RtRun::Answer(int s, const Served& sv) {
   (void)side_[s].proc.WriteLine(cmd);  // a peer that is gone is noticed by Watch
 }
 
+/// Adds the retransmits, refused_busy and drop_no_slot of the counters line w to the report.
 void RtRun::AddCounters(const std::vector<std::string>& w) {
   std::uint64_t r = 0, b = 0, n = 0;
   if (w.size() != 11U || !ParseU64(w[3], &r) || !ParseU64(w[9], &b) || !ParseU64(w[10], &n)) return;  // retransmits, refused_busy, drop_no_slot
@@ -101,6 +108,7 @@ void RtRun::AddCounters(const std::vector<std::string>& w) {
   rep_.no_slot += static_cast<std::uint32_t>(n);
 }
 
+/// Ends the command with tag of peer s by the line what. @return false, failing the ledger, when no command has the tag or it is of another kind
 bool RtRun::End(int s, std::uint32_t tag, const char* what) {
   RtSide& me = side_[s];
   const auto it = me.open.find(tag);
@@ -116,6 +124,7 @@ bool RtRun::End(int s, std::uint32_t tag, const char* what) {
   return fits;
 }
 
+/// Handles one line of peer s: the banner, the endings of commands, requests (answered), deliveries, events and counters; anything else fails the ledger.
 void RtRun::Handle(int s, const std::string& line) {
   RtSide& me = side_[s];
   const char name = s == 0 ? 'A' : 'B';

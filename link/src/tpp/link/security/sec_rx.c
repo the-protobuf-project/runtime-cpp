@@ -12,7 +12,7 @@
 #include "tpp/link/core/layout.h"
 #include "tpp/link/core/mem.h"
 
-/* The counter c may be accepted: nothing was accepted yet, or c is above hi, or it is inside the window and its bit is clear. */
+/** The counter c may be accepted: nothing was accepted yet, or c is above hi, or it is inside the window and its bit is clear. @param s the security state @param c the counter @return 1 when it may be accepted, else 0 */
 static int fresh(const tpp_link_sec *s, uint32_t c) {
     uint32_t k;
     if ((s->flags & TPP_LINK_SECF_SEEN) == 0u || c > s->replay_hi) {
@@ -25,7 +25,7 @@ static int fresh(const tpp_link_sec *s, uint32_t c) {
     return (s->replay_map[k >> 5] & (1u << (k & 31u))) == 0u;
 }
 
-/* Marks c as seen: above hi the bits move up by c - hi and the bit of the old hi is set; inside the window the bit of c is set. */
+/** Marks c as seen: above hi the bits move up by c - hi and the bit of the old hi is set; inside the window the bit of c is set. @param s the security state @param c the counter */
 static void mark(tpp_link_sec *s, uint32_t c) {
     uint32_t d, k;
     if ((s->flags & TPP_LINK_SECF_SEEN) == 0u) {
@@ -79,7 +79,7 @@ int32_t tpp_link_sec_open(tpp_link *l, const uint8_t *unit, uint32_t n, const ui
     return TPP_LINK_OK;
 }
 
-/* True when the message in flight on channel 0 is this side's own SECURE message and the ACK p is for its seq. */
+/** True when the message in flight on channel 0 is this side's own SECURE message and the ACK p is for its seq. @param l the link @param p the ACK @return 1 when it is, else 0 */
 static int own_secure_acked(const tpp_link *l, const tpp_link_pkt *p) {
     const tpp_link_channel *c0 = tpp_link_chan_c(l, 0u);
     const tpp_link_tx_slot *t = tpp_link_txs_c(l, 0u);

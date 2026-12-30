@@ -47,7 +47,8 @@ static bool s_ready;
 /** True between a start with a time and the next stop: what tpp_hw_watchdog_feed asks. */
 static bool s_armed;
 
-/** How many ticks of the RTC slow clock make ms milliseconds, with the eFuse multiplier of stage 0 taken out; false when the count does not fit the register (or ms is 0). */
+/** How many ticks of the RTC slow clock make ms milliseconds, with the eFuse multiplier of stage 0 taken out; false when the count does not fit the register (or ms is 0).
+ * @param ms the time @param ticks receives the ticks @return true when it fits */
 static bool ticks_of(uint32_t ms, uint32_t *ticks) {
   const uint64_t slow_hz = rtc_clk_slow_freq_get_hz();
   const uint64_t raw = (uint64_t)ms * slow_hz / 1000u;

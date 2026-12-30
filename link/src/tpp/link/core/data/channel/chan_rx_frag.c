@@ -18,14 +18,14 @@ void tpp_link_chrx_mark_progress(tpp_link *l, tpp_link_rx_slot *s) {
     s->progress = 0u;
 }
 
-/* A progress ACK for slot s when progress ACKs are in use (acknowledged message, not both RELIABLE). */
+/// A progress ACK for slot s when progress ACKs are in use (acknowledged message, not both RELIABLE). @param l the link @param s the reassembly slot
 static void progress_ack(tpp_link *l, tpp_link_rx_slot *s) {
     if ((s->channel_space & 1u) != 0u && !tpp_link_both_reliable(l)) {
         tpp_link_chrx_mark_progress(l, s);
     }
 }
 
-/* After an accepted fragment that does not complete the message: a progress ACK every ceil(frag_window / 2) fragments. */
+/// After an accepted fragment that does not complete the message: a progress ACK every ceil(frag_window / 2) fragments. @param l the link @param s the reassembly slot
 static void counted_ack(tpp_link *l, tpp_link_rx_slot *s) {
     s->progress = (uint8_t)(s->progress + 1u);
     if (s->progress >= (uint8_t)(((uint32_t)l->kept.frag_window + 1u) / 2u)) {
@@ -33,7 +33,7 @@ static void counted_ack(tpp_link *l, tpp_link_rx_slot *s) {
     }
 }
 
-/* Describes the message that slot idx now holds in full. */
+/// Describes the message that slot idx now holds in full. @param l the link @param idx the index of the slot @param s the slot @param m receives the message
 static void describe(tpp_link *l, uint32_t idx, const tpp_link_rx_slot *s, tpp_link_rx_msg *m) {
     memset(m, 0, sizeof *m);
     m->payload = tpp_link_rx_buf(l, idx);
@@ -57,7 +57,7 @@ static void describe(tpp_link *l, uint32_t idx, const tpp_link_rx_slot *s, tpp_l
     }
 }
 
-/* No slot, offset 0: takes a slot for the first fragment (the admission of section 5.4 has passed). */
+/// No slot, offset 0: takes a slot for the first fragment (the admission of section 5.4 has passed). @param l the link @param p the first fragment @param h its parsed header @param outcome receives STORED or BUSY @return TPP_LINK_OK, or INVALID_ARGUMENT when the header or the total length does not fit
 static int32_t take(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head *h, uint32_t *outcome) {
     int32_t idx = tpp_link_chrx_alloc(l, p->channel);
     uint32_t cap = p->channel == 0u ? (uint32_t)TPP_LINK_CH0_BYTES : (uint32_t)l->kept.max_message;
@@ -98,7 +98,7 @@ static int32_t take(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head 
     return TPP_LINK_OK;
 }
 
-/* A slot matches: its fragment rows. A duplicate or a gap restarts the timer and asks for a progress ACK; a best-effort gap frees the slot. */
+/// A slot matches: its fragment rows. A duplicate or a gap restarts the timer and asks for a progress ACK; a best-effort gap frees the slot. @param l the link @param p the fragment @param idx the index of the slot @param outcome receives STORED or COMPLETE (left alone for a dropped fragment) @param msg receives the message on COMPLETE @return TPP_LINK_OK
 static int32_t fill(tpp_link *l, const tpp_link_pkt *p, uint32_t idx, uint32_t *outcome, tpp_link_rx_msg *msg) {
     tpp_link_rx_slot *s = tpp_link_rxs(l, idx);
     uint32_t n = p->body_len;

@@ -41,6 +41,7 @@ bool SecOption(int argc, char* const* argv, int* i, SecOptions* o) {
 }
 }  // namespace
 
+/// Runs the peer: the UDP profile with --udp or --can-udp, otherwise "linkpeer 1" over stdin and stdout with the fault and key options. @return 0, or 2 for bad options
 int main(int argc, char* const* argv) {
   for (int i = 1; i < argc; ++i) {
     if (std::strcmp(argv[i], "--udp") == 0 || std::strcmp(argv[i], "--can-udp") == 0) return tpp_interop::RunUdpPeer(argc, argv);

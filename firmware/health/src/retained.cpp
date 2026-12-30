@@ -7,7 +7,7 @@
 
 namespace tpp::fw {
 namespace {
-/// The retained memory of the chip, if it has enough of it for the block.
+/// The retained memory of the chip, if it has enough of it for the block. @param where receives the place @return true when there is enough
 bool Memory(void*& where) {
   std::uint32_t size = 0;
   where = nullptr;

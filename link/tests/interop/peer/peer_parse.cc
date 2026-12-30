@@ -69,6 +69,7 @@ std::string ParseArgs(const Spec& s, Parsed* p) {
 }
 }  // namespace
 
+/// Splits line and checks it against the commands (only those of the real-time profile when realtime). @return the words and numbers, or the reason in why
 Parsed ParseCommand(const std::string& line, bool realtime) {
   Parsed p;
   p.words = SplitStrict(line);

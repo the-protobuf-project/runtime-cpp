@@ -133,6 +133,7 @@ TEST(Abi, ConstantsNeverChange) {
   EXPECT_EQ(TPP_LINK_CODEC_JSON, 5);
 }
 
+/// The message of the codec test: a temperature in hundredths of a degree C.
 struct Reading {
   std::uint32_t centi_c;
 };

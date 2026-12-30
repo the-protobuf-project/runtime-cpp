@@ -46,6 +46,7 @@ static int number(const char *w, uint32_t *out, uint32_t max) {
     return *out = (uint32_t)v, 1;
 }
 
+/** The options of the command line of the device. */
 typedef struct args {
     uint32_t port, peer, slot, seconds, healthy_ms, trial_ms, profile, health;
     const char *state;
@@ -96,6 +97,7 @@ static int open_link(const args *a, tpp_updates *u, tpp_updates_service **svc) {
     return rc == TPP_LINK_OK && tpp_updates_use(*svc, tpp_link_conn_link(&g_conn)) == TPP_UPDATES_OK ? 0 : 1;
 }
 
+/** Runs the device: opens the platform from its state file, starts the core and the service on a Link over UDP, and polls them until it is stopped; the exit code of the file comment. */
 int main(int argc, char **argv) {
     args a;
     tpp_updates *u;

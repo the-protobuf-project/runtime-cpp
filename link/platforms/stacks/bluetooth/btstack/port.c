@@ -10,17 +10,17 @@
  * with async_context_acquire_lock_blocking and gives it back (tpp_btstack_lock), and calls BTstack inside it. So a call can wait for one unit of the context's own work.
  *
  * COMPILES ONLY: nothing of it has run on a radio. What only a Pico 2 W can confirm (the hardware phase tests each):
- *  1. att_server_register_service_handler delivers the writes to our handle ranges (also the CCC of "from device") and the ATT events to every handler, with the lock held.
- *  2. A bonded central's restored CCC value arrives as a write after the ATT_EVENT_CONNECTED; one that arrives earlier is refused.
- *  3. att_server_request_to_send_notification may call back before it returns (the port is ready for that) and the request is dropped with the connection.
- *  4. BTstack advertises again by itself after a disconnect while gap_advertisements_enable(1) holds, and with one HCI connection (MAX_NR_HCI_CONNECTIONS 1).
- *  5. The write callback sees one write without response as one call with the payload, up to ATT_MTU - 3 bytes, with HCI_ACL_PAYLOAD_SIZE of btstack_config.h big enough.
- *  6. With encrypted: WRITE_ENCRYPTED on the characteristic and on its CCC (the tool copies the permission to it) refuses the first CCC write of an unencrypted link,
+ * 1. att_server_register_service_handler delivers the writes to our handle ranges (also the CCC of "from device") and the ATT events to every handler, with the lock held.
+ * 2. A bonded central's restored CCC value arrives as a write after the ATT_EVENT_CONNECTED; one that arrives earlier is refused.
+ * 3. att_server_request_to_send_notification may call back before it returns (the port is ready for that) and the request is dropped with the connection.
+ * 4. BTstack advertises again by itself after a disconnect while gap_advertisements_enable(1) holds, and with one HCI connection (MAX_NR_HCI_CONNECTIONS 1).
+ * 5. The write callback sees one write without response as one call with the payload, up to ATT_MTU - 3 bytes, with HCI_ACL_PAYLOAD_SIZE of btstack_config.h big enough.
+ * 6. With encrypted: WRITE_ENCRYPTED on the characteristic and on its CCC (the tool copies the permission to it) refuses the first CCC write of an unencrypted link,
  *     the phone pairs (Just Works: no input, no output), and the write is repeated; sm_init and the bonding store (TLV on flash) work.
- *  7. cyw43_arch_init brings up the CYW43439 and the HCI transport within TPP_BTSTACK_START_MS (the firmware download takes seconds) and then reports HCI_STATE_WORKING.
- *  8. Use: att_server_init ran with a table that holds the service of Link (the SDK's tool, same UUIDs) before register; "encrypted" there is the table's own property: the
+ * 7. cyw43_arch_init brings up the CYW43439 and the HCI transport within TPP_BTSTACK_START_MS (the firmware download takes seconds) and then reports HCI_STATE_WORKING.
+ * 8. Use: att_server_init ran with a table that holds the service of Link (the SDK's tool, same UUIDs) before register; "encrypted" there is the table's own property: the
  *     port cannot read it and answers OK.
- *  9. Stop then start again: cyw43_arch_deinit and cyw43_arch_init bring BTstack back (its handler lists keep our entries).
+ * 9. Stop then start again: cyw43_arch_deinit and cyw43_arch_init bring BTstack back (its handler lists keep our entries).
  * 10. Waiting for the lock for one unit of work of the context (a Wi-Fi packet, a flash write of the bonding store) is short enough for the application's task.
  * @ingroup link_stacks */
 #include "link/platforms/stacks/bluetooth/btstack/state.h"

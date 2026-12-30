@@ -40,7 +40,7 @@ struct Slot {
 /// The PWM pins at the same time: one for each timer of the chip, so that each may have a frequency of its own.
 Slot s_slot[4];
 
-/// The slot of pin, or nullptr.
+/// The slot of pin, or nullptr. @param pin the pin @return its slot, or nullptr
 Slot* slot_of(std::uint32_t pin) {
   for (Slot& s : s_slot) {
     if (s.used && s.pin == pin) return &s;
@@ -48,7 +48,7 @@ Slot* slot_of(std::uint32_t pin) {
   return nullptr;
 }
 
-/// A free slot, or nullptr.
+/// A free slot, or nullptr. @return the slot, or nullptr
 Slot* free_slot() {
   for (Slot& s : s_slot) {
     if (!s.used) return &s;
@@ -56,16 +56,17 @@ Slot* free_slot() {
   return nullptr;
 }
 
-/// True while pin is a PWM output: tpp_hw_pin_setup takes the pad away.
+/// True while pin is a PWM output: tpp_hw_pin_setup takes the pad away. @param pin the pin @return true while it is a PWM output
 bool running(std::uint32_t pin) { return tpp_hw_arduino_pin_use(pin) == TPP_HW_ARDUINO_PWM; }
 
-/// The resolution for freq with the clock that the core uses now.
+/// The resolution for freq with the clock that the core uses now. @param freq the frequency @return the resolution, in bits
 std::uint32_t bits_for(std::uint32_t freq) {
   (void)ledcSetClockSource(LEDC_USE_APB_CLK);  // refused while a PWM of the sketch runs
   return tpp_idf_pwm_bits(ledcGetClockSource() == LEDC_USE_APB_CLK ? freq : 2u * freq);  // 40 MHz is half of 80
 }
 
-/// Waits until the timer has taken duty over: at the next period. False when it does not.
+/// Waits until the timer has taken duty over: at the next period. False when it does not. @param pin the pin @param freq the frequency @param duty the duty, as the timer has it
+/// @return true when it took it over
 bool arrived(std::uint8_t pin, std::uint32_t freq, std::uint32_t duty) {
   for (std::uint32_t left = 2000u / freq + 3u; ledcRead(pin) != duty; --left) {
     if (left == 0u) return false;
@@ -74,7 +75,8 @@ bool arrived(std::uint8_t pin, std::uint32_t freq, std::uint32_t duty) {
   return true;
 }
 
-/// Attaches the frozen pad of s with its frequency and its duty. When that fails the pad is on its output register: the safe level.
+/// Attaches the frozen pad of s with its frequency and its duty. When that fails the pad is on its output register: the safe level. @param s the slot
+/// @return TPP_LINK_OK, BUSY when the sketch has the timers or the channels, or IO
 std::int32_t attach(const Slot& s) {
   const std::uint32_t duty = tpp_idf_pwm_duty(s.duty, s.bits);
   if (!ledcAttach(s.pin, s.freq, static_cast<std::uint8_t>(s.bits))) return TPP_LINK_E_BUSY;  // the sketch has the timers or the channels
@@ -83,7 +85,7 @@ std::int32_t attach(const Slot& s) {
   return TPP_LINK_E_IO;
 }
 
-/// Takes a PWM off its pad, which is then a steady low.
+/// Takes a PWM off its pad, which is then a steady low. @param pin the pin @return what ledcDetach gives
 bool detach(std::uint8_t pin) {
   tpp_hw_arduino_level(pin, 0);
   return ledcDetach(pin);

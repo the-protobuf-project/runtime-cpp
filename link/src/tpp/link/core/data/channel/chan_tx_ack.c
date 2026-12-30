@@ -13,7 +13,7 @@
 #include "tpp/link/core/data/stream/strm.h"
 #include "tpp/link/core/data/trace_msg.h"
 
-/* The message of channel ends: fills *done, frees the slot and the in-flight position (and its timer). */
+/// The message of channel ends: fills *done, frees the slot and the in-flight position (and its timer). @param l the link @param ch the channel @param status the final ACK status @param done receives the end of the message
 static void finish(tpp_link *l, uint32_t ch, uint32_t status, tpp_link_tx_done *done) {
     tpp_link_channel *c = tpp_link_chan(l, ch);
     memset(done, 0, sizeof *done);
@@ -44,7 +44,7 @@ static void finish(tpp_link *l, uint32_t ch, uint32_t status, tpp_link_tx_done *
     c->flags = (uint8_t)(c->flags & (uint8_t)~(TPP_LINK_CF_CANCEL_IN_FLIGHT | TPP_LINK_CF_TIMER | TPP_LINK_CF_FRAGMENTED | TPP_LINK_CF_RETX));
 }
 
-/* A final ACK BUSY for the message in flight: the slot is kept and the BUSY timer runs; the 9th send ends with BUSY (spec.md section 6.6). */
+/// A final ACK BUSY for the message in flight: the slot is kept and the BUSY timer runs; the 9th send ends with BUSY (spec.md section 6.6). @param l the link @param ch the channel @param done receives the end of the message when it ends @return TPP_LINK_OK when the message ended, else NOT_FOUND
 static int32_t busy(tpp_link *l, uint32_t ch, tpp_link_tx_done *done) {
     tpp_link_channel *c = tpp_link_chan(l, ch);
     uint32_t delay = 0u;
@@ -62,7 +62,7 @@ static int32_t busy(tpp_link *l, uint32_t ch, tpp_link_tx_done *done) {
     return TPP_LINK_E_NOT_FOUND;
 }
 
-/* A progress ACK (the rows of spec.md section 6.3 after the final ACK rows). */
+/// A progress ACK (the rows of spec.md section 6.3 after the final ACK rows). @param l the link @param c the channel @param ack the progress ACK @param matches non-zero when the ACK names the message in flight and a packet of it was taken
 static void progress(tpp_link *l, tpp_link_channel *c, const tpp_link_pkt *ack, int matches) {
     uint32_t timeout = 0u;
     uint32_t retries = 0u;
@@ -85,8 +85,9 @@ static void progress(tpp_link *l, tpp_link_channel *c, const tpp_link_pkt *ack, 
     }
 }
 
-/* True when a packet of the message in flight was taken (spec.md section 6.3): all of it was (Waiting), or it is being sent and its timer is armed
- * or it awaits a retransmission; a message that waits for its first packet, a resend after BUSY included, has neither flag. */
+/// True when a packet of the message in flight was taken (spec.md section 6.3): all of it was (Waiting), or it is being sent and its timer is armed
+/// or it awaits a retransmission; a message that waits for its first packet, a resend after BUSY included, has neither flag. @param c the channel
+/// @return 1 when a packet was taken, else 0
 static int packet_taken(const tpp_link_channel *c) {
     return c->if_state == TPP_LINK_IF_WAITING ||
            (c->if_state == TPP_LINK_IF_SENDING && (c->flags & (uint8_t)(TPP_LINK_CF_TIMER | TPP_LINK_CF_RETX)) != 0u);
@@ -116,7 +117,7 @@ int32_t tpp_link_chtx_on_ack(tpp_link *l, const tpp_link_pkt *ack, tpp_link_tx_d
     return TPP_LINK_OK;
 }
 
-/* The BUSY delay is over: the same message again as a new message, with the next seq (spec.md section 6.6). */
+/// The BUSY delay is over: the same message again as a new message, with the next seq (spec.md section 6.6). @param l the link @param c the channel
 static void resend(tpp_link *l, tpp_link_channel *c) {
     c->if_sends = (uint8_t)(c->if_sends + 1u);
     if ((c->flags & TPP_LINK_CF_CANCEL_IN_FLIGHT) == 0u) {

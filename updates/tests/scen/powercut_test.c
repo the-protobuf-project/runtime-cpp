@@ -14,6 +14,7 @@ static uint32_t n_runs, n_cuts, n_restores, n_cuts_fired, n_ends[64], core_only,
 /** A run that reaches the bound on steps or on restarts counts as an invariant failure. After this many failures the suite stops: a broken core fails every run. */
 #define STOP_AFTER 100u
 
+/** Where and how a power cut comes: the operation, the mode and its variant. */
 typedef struct plan { uint32_t at, mode, variant; } plan;
 static const plan kNone = {0u, FAKE_CUT_NONE, 0u};
 
@@ -141,6 +142,7 @@ static void readback_family(const run_def *r, uint32_t profile) {
     rb_total += n, rb_ok += ok;
 }
 
+/** Runs the power cut sweeps for every boot profile and erase unit; 0 when every check passes. */
 int main(void) {
     for (uint32_t p = FAKE_BOOT_ESP; p <= FAKE_BOOT_MCUBOOT; p++) {
         for (uint32_t i = 0u; i < kRunCount; i++) sweep(&kRuns[i], p, 1024u);

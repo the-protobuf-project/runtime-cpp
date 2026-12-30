@@ -25,7 +25,7 @@ extern "C" {
 
 namespace {
 
-/// One reading of pin, which has an ADC.
+/// One reading of pin, which has an ADC. @param pin the pin @param mv receives the millivolts @return TPP_LINK_OK, BUSY when Wi-Fi has ADC2, or IO
 std::int32_t read_mv(std::uint8_t pin, std::uint32_t& mv) {
   const std::int32_t got = static_cast<std::int32_t>(analogReadMilliVolts(pin));
   if (tpp_hw_arduino_pin_use(pin) != TPP_HW_ARDUINO_ADC) return TPP_LINK_E_IO;

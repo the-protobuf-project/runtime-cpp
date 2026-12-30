@@ -11,7 +11,7 @@ namespace tpp::fw::pins {
 inline constexpr Ending kNotSetUp{code::kFailedPrecondition, "set the pin up first"};       ///< The pin has no row.
 inline constexpr Ending kNoRoom{code::kResourceExhausted, "too many pins set up"};          ///< Every row is taken.
 
-/// What a refused pin is told; OK for a pin that a command may use.
+/// What a refused pin is told; OK for a pin that a command may use. @param verdict the verdict of the rules @return the ending
 constexpr Ending Verdict(PinVerdict verdict) {
   switch (verdict) {
     case PinVerdict::Allowed: return {};
@@ -22,7 +22,7 @@ constexpr Ending Verdict(PinVerdict verdict) {
   }
   return {code::kInternal, "internal"};
 }
-/// What a code of the hw means for the one who asked.
+/// What a code of the hw means for the one who asked. @param rc the code of the hw @return the ending
 constexpr Ending OfHw(std::int32_t rc) {
   switch (rc) {
     case TPP_LINK_OK: return {};

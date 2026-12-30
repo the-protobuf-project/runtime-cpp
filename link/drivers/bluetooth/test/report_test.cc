@@ -11,6 +11,7 @@ namespace {
 using bttest::Rig;
 using bttest::Unit;
 
+/// The tests of the reports of notifications, with a helper that brings a rig up.
 class Report : public bttest::BtTest {
  protected:
   // A rig that is up with a unit of 244.

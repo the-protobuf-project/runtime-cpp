@@ -5,23 +5,37 @@
 
 #include "board.h"
 
-extern uint32_t _estack, _sidata, _sdata, _edata, _sbss, _ebss;
+extern uint32_t _estack; ///< The top of the stack (link.ld).
+extern uint32_t _sidata; ///< Where the initial values of .data are in flash (link.ld).
+extern uint32_t _sdata;  ///< The start of .data in RAM (link.ld).
+extern uint32_t _edata;  ///< The end of .data in RAM (link.ld).
+extern uint32_t _sbss;   ///< The start of .bss (link.ld).
+extern uint32_t _ebss;   ///< The end of .bss (link.ld).
+/** The test (test_main.c). @return its status, which is not used */
 extern int main(void);
 
+/** The reset handler: copies .data, zeroes .bss, runs main and ends the run if it returns. */
 void Reset_Handler(void);
+/** An interrupt or exception that nobody expects fails the run, with the address of the fault registers. */
 void Default_Handler(void);
+/// The NMI: Default_Handler.
 void NMI_Handler(void) __attribute__((weak, alias("Default_Handler")));
+/// A hard fault: Default_Handler.
 void HardFault_Handler(void) __attribute__((weak, alias("Default_Handler")));
+/// A memory management fault: Default_Handler.
 void MemManage_Handler(void) __attribute__((weak, alias("Default_Handler")));
+/// A bus fault: Default_Handler.
 void BusFault_Handler(void) __attribute__((weak, alias("Default_Handler")));
+/// A usage fault: Default_Handler.
 void UsageFault_Handler(void) __attribute__((weak, alias("Default_Handler")));
+/// The debug monitor: Default_Handler.
 void DebugMon_Handler(void) __attribute__((weak, alias("Default_Handler")));
-void SVC_Handler(void);
-void PendSV_Handler(void);
-void SysTick_Handler(void);
-void Timer0_Handler(void);
+void SVC_Handler(void);     ///< The SVC handler of the FreeRTOS port.
+void PendSV_Handler(void);  ///< The PendSV handler of the FreeRTOS port.
+void SysTick_Handler(void); ///< The SysTick handler of the FreeRTOS port.
+void Timer0_Handler(void);  ///< The interrupt of timer 0 (board.c).
 
-/* The vector table at address 0: the stack, the system handlers, then the interrupts of the machine (the first: UART0 transmit). */
+/** The vector table at address 0: the stack, the system handlers, then the interrupts of the machine (the first: UART0 transmit). */
 __attribute__((section(".isr_vector"), used)) static const uintptr_t vectors[16 + 32] = {
     (uintptr_t)&_estack, (uintptr_t)Reset_Handler,    (uintptr_t)NMI_Handler,        (uintptr_t)HardFault_Handler,
     (uintptr_t)MemManage_Handler, (uintptr_t)BusFault_Handler, (uintptr_t)UsageFault_Handler, 0u,

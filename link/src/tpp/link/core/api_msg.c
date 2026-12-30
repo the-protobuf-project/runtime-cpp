@@ -14,7 +14,7 @@
 #include "tpp/link/core/data/message/messages.h"
 #include "tpp/link/core/session/setup.h"
 
-/** A channel the application may send on: 1..channels-1. */
+/** A channel the application may send on: 1..channels-1. @param l the link @param channel the channel @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT */
 static int32_t app_channel(const tpp_link *l, uint32_t channel) {
     return (channel >= 1u && channel < (uint32_t)l->kept.channels) ? TPP_LINK_OK : TPP_LINK_E_INVALID_ARGUMENT;
 }

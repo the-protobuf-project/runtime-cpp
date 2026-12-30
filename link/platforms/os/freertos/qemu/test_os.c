@@ -7,14 +7,15 @@
 #include "test.h"
 #include "tpp/link/codes.h"
 
-static volatile int32_t isr_wait_rc = 99, foreign_rc = 99;
+static volatile int32_t isr_wait_rc = 99; ///< What a wait in the interrupt returned; 99 until it ran.
+static volatile int32_t foreign_rc = 99;  ///< What a wait of the helper task returned; 99 until it ran.
 
 /** The tick hook of the test: wakes the test signal from an interrupt. */
 static void hook_wake(void) {
     tpp_os_signal_wake_from_isr(&test_sig);
 }
 
-/* In the interrupt: a wait there is refused; then the wake that the test is waiting for. */
+/** In the interrupt: a wait there is refused; then the wake that the test is waiting for. */
 static void hook_wait_then_wake(void) {
     isr_wait_rc = tpp_os_signal_wait(&test_sig, 0u);
     tpp_os_signal_wake_from_isr(&test_sig);
@@ -26,12 +27,12 @@ static void job_delay_then_wake(void) {
     tpp_os_signal_wake(&test_sig);
 }
 
-/* The helper is not the task that owns test_sig. */
+/** The helper is not the task that owns test_sig: a job that waits on it from there. */
 static void job_foreign_wait(void) {
     foreign_rc = tpp_os_signal_wait(&test_sig, tpp_os_now_ms() + 5u);
 }
 
-/* Waits on test_sig until now + ms; the milliseconds that passed go to *elapsed. */
+/** Waits on test_sig until now + ms; the milliseconds that passed go to *elapsed. @param ms the milliseconds to wait (UINT64_MAX: for ever) @param elapsed receives the milliseconds that passed @return what the wait returned */
 static int32_t wait_for(uint64_t ms, uint64_t *elapsed) {
     const uint64_t start = tpp_os_now_ms();
     const int32_t rc = tpp_os_signal_wait(&test_sig, ms == UINT64_MAX ? UINT64_MAX : start + ms);

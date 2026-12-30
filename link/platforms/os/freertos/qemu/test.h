@@ -17,10 +17,10 @@ extern "C" {
 /** The signal of the main test task, which every test waits on. */
 extern tpp_os_signal test_sig;
 
-/** Records one check: prints "ok" or "FAIL", the name and the measured value (a value with the top bit set is a negative status), and counts a failure. */
+/** Records one check: prints "ok" or "FAIL", the name and the measured value (a value with the top bit set is a negative status), and counts a failure. @param ok non-zero when the check passed @param name the name of the check @param value the measured value */
 void test_check(int ok, const char *name, uint64_t value);
 
-/** Runs job in the helper task (priority above the main task's), which starts at once. The previous job must be done. */
+/** Runs job in the helper task (priority above the main task's), which starts at once. The previous job must be done. @param job the job */
 void test_helper_run(void (*job)(void));
 
 /** The clock across the wrap of the tick counter, and the timeouts around it. */

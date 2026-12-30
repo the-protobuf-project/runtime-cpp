@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The parts module of firmware: the parts on pins: LED, RGB LED, dimmer, button, analog sensor, the colour, the wiring table, the probe of a part."""
+
+load("//firmware:firmware.bzl", "tpp_fw_module")
+
+tpp_fw_module(name = "parts")

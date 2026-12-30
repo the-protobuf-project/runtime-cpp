@@ -8,23 +8,24 @@
 #include "acme/thermo/v1/Thermometer.service.h"
 #include "thermo_codecs.h"
 
+/** The host side of the Thermometer: the generated service, what it has seen and the hook of the replay items. */
 struct thermo_host {
-    thermo_link svc;                /* the generated service object */
-    thermo_seen seen;
-    thermo_item_hook hook;
-    void *hook_user;
+    thermo_link svc;                /**< the generated service object */
+    thermo_seen seen;               /**< what has been seen */
+    thermo_item_hook hook;          /**< called for each item of a replay, or NULL */
+    void *hook_user;                /**< given to the hook */
 };
 
 uint32_t thermo_host_size(void) { return (uint32_t)((sizeof(thermo_host) + 7u) & ~(size_t)7u); }
 
-/** PublishReading arrived: counts it. */
+/** PublishReading arrived: counts it. @param user the host side @param m the message @param now_ms the clock @return TPP_LINK_OK */
 static int32_t on_reading(void *user, const acme_thermo_v1_PublishReadingRequest *m, uint64_t now_ms) {
     (void)m, (void)now_ms;
     ((thermo_host *)user)->seen.readings++;
     return TPP_LINK_OK;
 }
 
-/** ConfigureReporting ended: keeps its status and the interval the device uses, in ms. */
+/** ConfigureReporting ended: keeps its status and the interval the device uses, in ms. @param user the host side @param status the status of the call @param rep the reply, or null @param now_ms the clock */
 static void on_configured(void *user, int32_t status, const acme_thermo_v1_ConfigureReportingResponse *rep, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
     (void)now_ms;
@@ -32,7 +33,7 @@ static void on_configured(void *user, int32_t status, const acme_thermo_v1_Confi
     h->seen.interval_ms = rep != NULL ? (uint32_t)(rep->interval.seconds * 1000 + rep->interval.nanos / 1000000) : 0u;
 }
 
-/* An item must be the next value of the ring of the device: one more than the one before. */
+/** A replay item arrived: it is counted, and must be the next value of the ring of the device, one more than the one before. @param user the host side @param call_id the call @param item the item @param now_ms the clock @return TPP_LINK_OK */
 static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_ReplayReadingsResponse *item, uint64_t now_ms) {
     thermo_host *h = (thermo_host *)user;
     const int32_t v = item->reading.centi_celsius;
@@ -45,7 +46,7 @@ static int32_t on_item(void *user, uint32_t call_id, const acme_thermo_v1_Replay
     return TPP_LINK_OK;
 }
 
-/** ReplayReadings ended: keeps its status. */
+/** ReplayReadings ended: keeps its status. @param user the host side @param status the status of the call @param now_ms the clock */
 static void on_replayed(void *user, int32_t status, uint64_t now_ms) {
     (void)now_ms;
     ((thermo_host *)user)->seen.replay_status = status;

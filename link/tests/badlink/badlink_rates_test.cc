@@ -19,6 +19,7 @@ using host_test::UnitId;
 // The unit sent at time i: id i, length 4 + i % 40.
 Bytes Sent(std::uint32_t i) { return MakeUnit(i, 4 + i % 40); }
 
+/// What the sink got through the bad link: the units, the time each came, and the counters at the end.
 struct Trace {
   std::vector<Bytes> got;
   std::vector<std::uint64_t> at;

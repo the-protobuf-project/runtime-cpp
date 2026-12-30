@@ -20,7 +20,7 @@ int32_t tpp_updates_cancel(tpp_updates *u, uint32_t attempt_id) {
     return u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_CANCELLED, 0u);
 }
 
-/** Ends the attempt as failed with reason and fills a refusal reply. */
+/** Ends the attempt as failed with reason and fills a refusal reply. @param u the core @param reason why it failed @param out the reply to fill @return the result of ending the attempt: OK, or the store's error */
 static int32_t fail(tpp_updates *u, uint32_t reason, tpp_updates_reply *out) {
     const int32_t rc = u_end(u, TPP_UPDATES_STATE_FAILED, reason, 0u);
     memset(out, 0, sizeof *out);
@@ -28,7 +28,7 @@ static int32_t fail(tpp_updates *u, uint32_t reason, tpp_updates_reply *out) {
     return rc;
 }
 
-/* The states in which a repeat of apply is answered and changes nothing (service.md section 5): the switch has begun or is over, for this attempt. */
+/** The states in which a repeat of apply is answered and changes nothing (service.md section 5): the switch has begun or is over, for this attempt. @param state a tpp_updates_state @return 1 for SWITCHING, TRIAL or CONFIRMED, else 0 */
 static int answered(uint32_t state) {
     return state == TPP_UPDATES_STATE_SWITCHING || state == TPP_UPDATES_STATE_TRIAL || state == TPP_UPDATES_STATE_CONFIRMED;
 }

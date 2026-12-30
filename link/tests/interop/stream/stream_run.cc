@@ -34,6 +34,7 @@ void PrintRow(const RunOptions& o, const StreamReport& r) {
 }
 }  // namespace
 
+/// Reads "A" or "A,B" (each at most 15) into the stream windows w of the two sides. @return false when text does not fit
 bool ParseWindows(const char* text, std::uint32_t w[2]) {
   char* end = nullptr;
   const unsigned long a = std::strtoul(text, &end, 10);
@@ -43,6 +44,7 @@ bool ParseWindows(const char* text, std::uint32_t w[2]) {
   return true;
 }
 
+/// Runs one seed of streaming calls, round after round, until both directions carried o.items items or it fails. @return the report of the run
 StreamReport RunStreamSeed(const RunOptions& o) {
   const auto t0 = std::chrono::steady_clock::now();
   StreamReport rep;
@@ -83,6 +85,7 @@ StreamReport RunStreamSeed(const RunOptions& o) {
   return rep;  // NOLINT(clang-analyzer-core.StackAddressEscape): numbers and a text of its own, no address
 }
 
+/// Runs seeds of streaming calls from first for each profile (or the one named) and prints a row for each, with a replay command for a failure. @return 0 when all passed, 1 otherwise
 int RunStreamSeeds(const RunOptions& base, std::uint64_t seeds, std::uint64_t first, const char* profile, const char* self, const char* trace) {
   std::printf("Interop streams (lockstep, virtual time): %llu seeds from %llu, at least %u items in each direction per run, stream windows %u and %u. Peers: A '%s', B '%s'.\n",
               static_cast<unsigned long long>(seeds), static_cast<unsigned long long>(first), base.items, base.stream_window[0], base.stream_window[1], base.cmd[0].c_str(),

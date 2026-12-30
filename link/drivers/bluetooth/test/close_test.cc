@@ -7,6 +7,7 @@ namespace {
 
 using bttest::Duo;
 
+/// The tests of closing the binding, with a helper that finds an entry in the log of the fake stack.
 class Close : public bttest::BtTest {
  protected:
   // The index of the first entry of the log that starts with what, -1 when there is none.

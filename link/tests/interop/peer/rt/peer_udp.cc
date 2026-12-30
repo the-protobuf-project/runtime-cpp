@@ -56,6 +56,7 @@ bool ParseArgs(int argc, char* const* argv, RtArgs* a) {
 }
 }  // namespace
 
+/// Runs the real-time peer from its command line. @return 0, or 2 for bad options or a key without a crypto provider
 int RunUdpPeer(int argc, char* const* argv) {
   RtArgs a;
   if (!ParseArgs(argc, argv, &a)) {

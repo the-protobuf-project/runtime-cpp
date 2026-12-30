@@ -44,6 +44,7 @@ class Builder {
 
 }  // namespace
 
+/// The seed inputs of the reassembly target, each with its name.
 std::vector<std::pair<std::string, Bytes>> ReassemblySeeds() {
   std::vector<Seed> s;
   const auto add = [&s](const char* name, const Builder& b) { s.emplace_back(name, b.Result()); };

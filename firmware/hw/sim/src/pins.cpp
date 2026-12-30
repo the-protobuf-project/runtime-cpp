@@ -27,13 +27,13 @@ void clear_pins(State& s) {
 }
 
 namespace {
-/// Logs an action.
+/// Logs an action. @param pin the pin @param level the level @param mode the mode @param kind what was done
 void note(std::uint32_t pin, std::int32_t level, std::int32_t mode, Kind kind) {
   State& s = g_state;
   if (s.count < kLogSize) s.log[s.count] = Action{pin, level, mode, kind};
   ++s.count;
 }
-/// True for an input mode.
+/// True for an input mode. @param mode the mode @return true for the three input modes
 bool is_input(std::int32_t mode) { return mode == TPP_HW_PIN_INPUT || mode == TPP_HW_PIN_INPUT_PULL_UP || mode == TPP_HW_PIN_INPUT_PULL_DOWN; }
 }  // namespace
 
@@ -92,18 +92,18 @@ extern "C" int32_t tpp_hw_pin_setup(uint32_t pin, tpp_hw_pin_mode mode, int32_t 
   return TPP_LINK_OK;
 }
 
-extern "C" int32_t tpp_hw_pin_write(uint32_t pin, int32_t to) {
+extern "C" int32_t tpp_hw_pin_write(uint32_t pin, int32_t level) {
   State& s = g_state;
-  if (pin >= kPins || (to != 0 && to != 1)) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
+  if (pin >= kPins || (level != 0 && level != 1)) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
   if (!s.is_set[pin] || s.mode[pin] != TPP_HW_PIN_OUTPUT) return refuse(TPP_LINK_E_BAD_STATE);
-  s.drive[pin] = to;
-  note(pin, to, s.mode[pin], Kind::Write);
+  s.drive[pin] = level;
+  note(pin, level, s.mode[pin], Kind::Write);
   return TPP_LINK_OK;
 }
 
-extern "C" int32_t tpp_hw_pin_read(uint32_t pin, int32_t* out) {
-  if (pin >= kPins || out == nullptr) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
-  *out = level(pin);
+extern "C" int32_t tpp_hw_pin_read(uint32_t pin, int32_t* level) {
+  if (pin >= kPins || level == nullptr) return refuse(TPP_LINK_E_INVALID_ARGUMENT);
+  *level = tpp::fw::sim::level(pin);
   return TPP_LINK_OK;
 }
 

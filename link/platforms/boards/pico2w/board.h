@@ -34,8 +34,10 @@ uint32_t tpp_board_nonce(void *user);
 
 /** A UART of a board: its number, its pins (-1: not used) and the baud rate. */
 typedef struct tpp_board_uart {
-    int32_t index, tx, rx; /* the Pico SDK's UART number (uart0 is 0, uart1 is 1), and the GPIO of transmit and receive */
-    uint32_t baud;         /* bits per second */
+    int32_t index; ///< the Pico SDK's UART number (uart0 is 0, uart1 is 1)
+    int32_t tx;    ///< the GPIO of transmit; -1: not used
+    int32_t rx;    ///< the GPIO of receive; -1: not used
+    uint32_t baud; ///< bits per second
 } tpp_board_uart;
 
 /**

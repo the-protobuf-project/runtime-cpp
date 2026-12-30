@@ -97,7 +97,7 @@ int32_t tpp_link_callee_release(tpp_link *l, uint32_t entry) {
     return TPP_LINK_OK;
 }
 
-/* The local rejections of a reply after "no such call", in the order of spec.md section 6.7 (there is no id to check). */
+/// The local rejections of a reply after "no such call", in the order of spec.md section 6.7 (there is no id to check). @param l the link @param len the bytes of the payload @return TPP_LINK_OK, NOT_OPEN, TOO_LARGE or NO_CODEC
 static int32_t reply_check(const tpp_link *l, uint32_t len) {
     uint32_t limit = (uint32_t)l->kept.max_message;
     if (l->session.state != (uint8_t)TPP_LINK_STATE_OPEN) {

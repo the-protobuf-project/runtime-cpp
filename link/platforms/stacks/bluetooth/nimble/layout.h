@@ -30,6 +30,7 @@ enum {
 /**
  * The value of a NOTIFIED record for the code that ble_gatts_notify_custom returned: 0 for 0; TPP_LINK_E_WOULD_BLOCK for a code that means "no buffer now"
  * (EAGAIN, ENOMEM, EBUSY, ENOMEM_EVT, ESTALLED); else TPP_LINK_E_IO.
+ * @param rc the code that ble_gatts_notify_custom returned @return the value of the NOTIFIED record, as above
  */
 int32_t tpp_nimble_notified(int rc);
 
@@ -37,10 +38,12 @@ int32_t tpp_nimble_notified(int rc);
  * A short name for the reason of a disconnect or the status of a connection attempt, as NimBLE gives it: its host codes are below 0x100 and an HCI code of the Bluetooth
  * Core Specification (Vol 1, Part F) is 0x200 plus that code (BLE_HS_HCI_ERR). The ones that explain most failed links have a phrase ("supervision timeout", "remote user
  * terminated", "pin or key missing", "mic failure"); 0 is "none"; any other is "other". Never NULL: the result is a string literal, for a log line.
+ * @param reason the reason or status, as NimBLE gives it @return the short name, a string literal
  */
 const char *tpp_nimble_reason_name(int reason);
 
-/** What ble_gap_terminate's code means for tpp_bt_port_disconnect: OK for 0 and EALREADY (it ends already), BAD_STATE for ENOTCONN, else IO. */
+/** What ble_gap_terminate's code means for tpp_bt_port_disconnect: OK for 0 and EALREADY (it ends already), BAD_STATE for ENOTCONN, else IO.
+ * @param rc the code that ble_gap_terminate returned @return TPP_LINK_OK, TPP_LINK_E_BAD_STATE or TPP_LINK_E_IO, as above */
 int32_t tpp_nimble_terminated(int rc);
 
 #ifdef __cplusplus

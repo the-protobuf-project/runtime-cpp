@@ -35,7 +35,7 @@ class AlarmTable {
   /// One alarm.
   struct Alarm {
     bool used = false;                   ///< Set.
-    std::uint64_t when = 0, period = 0;  ///< Next time, and 0 for once.
+    std::uint64_t when = 0 /**< Next time. */, period = 0;  ///< The period, and 0 for once.
     AlarmId id = 0;                      ///< The handle of this use of the slot.
     Hook<std::uint64_t> fn;              ///< What to call.
   };

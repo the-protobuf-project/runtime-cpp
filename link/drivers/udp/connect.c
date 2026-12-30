@@ -10,15 +10,15 @@
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_host_udp) <= TPP_LINK_CONN_SLOT_BYTES, "the state of the UDP driver fits the slot of a conn");
 
-/* The local address of a connect when options give none: the wildcard. The socket is connected to the peer, so the kernel takes the local address
+/** The local address of a connect when options give none: the wildcard. The socket is connected to the peer, so the kernel takes the local address
    from the route to the peer, as a dial does; 127.0.0.1 would reach nothing that is not on this machine. */
 static const char kAnyAddress[] = "0.0.0.0";
 
-/* The defaults: what NULL options mean. */
+/** The defaults: what NULL options mean. */
 static const tpp_link_udp_options kDefaults = {sizeof(tpp_link_udp_options), TPP_LINK_ABI_VERSION, NULL, 0u, 0u, NULL, NULL, NULL};
 
-/* The options to use: the given ones or the defaults; ABI_MISMATCH for a struct below the size of the release before wake_signal (a smaller one is taken, with no signal),
-   INVALID_ARGUMENT for a port that is no port. */
+/** The options to use: the given ones or the defaults; ABI_MISMATCH for a struct below the size of the release before wake_signal (a smaller one is taken, with no signal),
+   INVALID_ARGUMENT for a port that is no port. @param given the caller's options, or NULL @param out receives the options to use @return TPP_LINK_OK, or an error code as above */
 static int32_t options_of(const tpp_link_udp_options *given, const tpp_link_udp_options **out) {
     *out = given != NULL ? given : &kDefaults;
     if ((*out)->struct_size < TPP_LINK_UDP_OPTIONS_SIZE_1_2) {
@@ -30,19 +30,19 @@ static int32_t options_of(const tpp_link_udp_options *given, const tpp_link_udp_
     return (*out)->bind_port > 65535u ? TPP_LINK_E_INVALID_ARGUMENT : TPP_LINK_OK;
 }
 
-/* The signal of the options: NULL when the struct given ends before wake_signal (ABI 1.2 and older callers). */
+/** The signal of the options: NULL when the struct given ends before wake_signal (ABI 1.2 and older callers). @param o the options @return the signal, or NULL */
 static tpp_os_signal *wake_of(const tpp_link_udp_options *o) {
     return o->struct_size >= sizeof *o ? o->wake_signal : NULL;
 }
 
-/* The unit size and the facts that UDP states; UNSUPPORTED for a unit size outside 24..TPP_HOST_UDP_MTU (spec.md section 4.5: a packet of 20 bytes and the CRC trailer). */
+/** The unit size and the facts that UDP states; UNSUPPORTED for a unit size outside 24..TPP_HOST_UDP_MTU (spec.md section 4.5: a packet of 20 bytes and the CRC trailer). @param o the options @param mtu receives the unit size @param flags receives the facts @return TPP_LINK_OK, or UNSUPPORTED */
 static int32_t facts(const tpp_link_udp_options *o, uint32_t *mtu, uint32_t *flags) {
     *mtu = o->mtu == 0u ? TPP_HOST_UDP_MTU : o->mtu;
     *flags = TPP_LINK_T_BOUNDARIES;
     return (*mtu < TPP_LINK_UDP_MIN_UNIT || *mtu > TPP_HOST_UDP_MTU) ? TPP_LINK_E_UNSUPPORTED : TPP_LINK_OK;
 }
 
-/* Split "a.b.c.d:port" into the address text (ip, ip_cap bytes) and the port; 0 on success. */
+/** Split "a.b.c.d:port" into the address text (ip, ip_cap bytes) and the port; 0 on success. @param address the text to split @param ip receives the address text @param ip_cap its bytes @param port receives the port @return 0 on success, -1 for a bad address */
 static int split(const char *address, char *ip, size_t ip_cap, uint16_t *port) {
     const char *colon = address == NULL ? NULL : strrchr(address, ':');
     if (colon == NULL || colon == address || (size_t)(colon - address) >= ip_cap || colon[1] == '\0') {
@@ -64,25 +64,25 @@ static int split(const char *address, char *ip, size_t ip_cap, uint16_t *port) {
     return v == 0ul ? -1 : 0;
 }
 
-/* Close the socket in the slot (the close of a conn that owns it). */
+/** Close the socket in the slot (the close of a conn that owns it). @param state the conn's slot */
 static void close_slot(void *state) {
     tpp_host_udp_close((tpp_host_udp *)state);
 }
 
-/* The wait hook: the socket in the slot is polled until a datagram may be there or the time comes. */
+/** The wait hook: the socket in the slot is polled until a datagram may be there or the time comes. @param state the conn's slot @param until_ms the latest time to return, in ms @return as tpp_host_udp_wait */
 static int32_t wait_slot(void *state, uint64_t until_ms) {
     return tpp_host_udp_wait((tpp_host_udp *)state, until_ms);
 }
 
-/* The wake hook: the signal of the socket is woken (UNSUPPORTED when the options gave none). */
+/** The wake hook: the signal of the socket is woken (UNSUPPORTED when the options gave none). @param state the conn's slot @return TPP_LINK_OK, or UNSUPPORTED */
 static int32_t wake_slot(void *state) {
     return tpp_host_udp_wake((tpp_host_udp *)state);
 }
 
-/* The hooks of this driver: a wait and a wake, no events (the socket is up at the first step). */
+/** The hooks of this driver: a wait and a wake, no events (the socket is up at the first step). */
 static const tpp_link_conn_hooks kHooks = {sizeof(tpp_link_conn_hooks), TPP_LINK_ABI_VERSION, NULL, wait_slot, wake_slot};
 
-/* Open the socket in u and fix its peer; a refusal of the operating system is IO, with its errno in *os_error. */
+/** Open the socket in u and fix its peer; a refusal of the operating system is IO, with its errno in *os_error. @param u the socket's state @param address the peer, "a.b.c.d:port" @param o the options @param mtu the unit size @return TPP_LINK_OK, INVALID_ARGUMENT for a bad address, IO, or another error code */
 static int32_t open_and_connect(tpp_host_udp *u, const char *address, const tpp_link_udp_options *o, uint32_t mtu) {
     char ip[16];
     uint16_t port = 0u;
@@ -103,7 +103,7 @@ static int32_t open_and_connect(tpp_host_udp *u, const char *address, const tpp_
     return rc;
 }
 
-/* Take a socket the caller made: a datagram socket with a peer, in non-blocking mode. */
+/** Take a socket the caller made: a datagram socket with a peer, in non-blocking mode. @param u the socket's state @param socket the caller's socket @param mtu the unit size @return TPP_LINK_OK, or INVALID_ARGUMENT for a socket that is not such */
 static int32_t borrow(tpp_host_udp *u, int socket, uint32_t mtu) {
     int type = 0;
     socklen_t n = (socklen_t)sizeof type;
@@ -150,7 +150,7 @@ int32_t tpp_link_udp_attach(tpp_link_conn *conn, const char *address, int socket
     return rc;
 }
 
-/* Both factories: begin, attach, finish. */
+/** Both factories: begin, attach, finish. @param conn the conn to make @param address the peer to connect to, or NULL to use socket @param socket the caller's socket, when address is NULL @param options the options, or NULL @param config the link's config @param memory the caller memory @param memory_len its bytes @return TPP_LINK_OK, or an error code */
 static int32_t make(tpp_link_conn *conn, const char *address, int socket, const tpp_link_udp_options *options, const tpp_link_config *config,
                     void *memory, uint32_t memory_len) {
     const tpp_link_udp_options *o = NULL;

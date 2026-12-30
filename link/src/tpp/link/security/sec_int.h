@@ -21,16 +21,16 @@ extern "C" {
 /** Bytes of a SECURE message in suite 1: suite, key_id and a 48-byte Noise message (spec.md section 10.3). */
 #define TPP_LINK_SEC_MSG 50u
 
-/** Queues the 50-byte SECURE message msg (suite, key_id, the 48-byte Noise message) on channel 0, kind 3, ACKREQ (seq of the next acknowledged message). The payload is copied. */
+/** Queues the 50-byte SECURE message msg (suite, key_id, the 48-byte Noise message) on channel 0, kind 3, ACKREQ (seq of the next acknowledged message). The payload is copied. @param l the link @param msg the SECURE message @return the result of the queueing on channel 0 */
 int32_t tpp_link_sec_queue(tpp_link *l, const uint8_t msg[50]);
 
-/** The final ACK status that answers a failed Noise call (E_AUTH is AUTH, E_ARG is MALFORMED, E_CRYPTO is UNSUPPORTED: docs/security.md section 8). */
+/** The final ACK status that answers a failed Noise call (E_AUTH is AUTH, E_ARG is MALFORMED, E_CRYPTO is UNSUPPORTED: docs/security.md section 8). @param noise_rc the Noise status @return the final ACK status */
 uint32_t tpp_link_sec_status(int32_t noise_rc);
 
-/** After Split, which wrote the two cipher keys into u.k: wipes the handshake hash, the last field of the Noise state that is left, starts the send counter at 0 and marks the side keyed. */
+/** After Split, which wrote the two cipher keys into u.k: wipes the handshake hash, the last field of the Noise state that is left, starts the send counter at 0 and marks the side keyed. @param l the link */
 void tpp_link_sec_keys(tpp_link *l);
 
-/** The initiator's start (spec.md section 10.3): the pre-shared key of its own key_id (E_NOT_FOUND when the application has none, before any cryptography), the prologue, Noise start, the key, message 1 written and queued. Another negative code is a Noise status or a queue failure. */
+/** The initiator's start (spec.md section 10.3): the pre-shared key of its own key_id (E_NOT_FOUND when the application has none, before any cryptography), the prologue, Noise start, the key, message 1 written and queued. Another negative code is a Noise status or a queue failure. @param l the link @return TPP_LINK_OK, TPP_LINK_E_NOT_FOUND, a Noise status or a queue failure */
 int32_t tpp_link_sec_start(tpp_link *l);
 
 #ifdef __cplusplus

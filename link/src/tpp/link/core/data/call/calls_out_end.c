@@ -33,7 +33,7 @@ int32_t tpp_link_caller_cancel(tpp_link *l, uint32_t call_id) {
     return TPP_LINK_OK;
 }
 
-/* A call in Replied or Cancelling whose REQUEST is queued again after a BUSY is not sent again: the REQUEST is dropped and the entry freed. */
+/// A call in Replied or Cancelling whose REQUEST is queued again after a BUSY is not sent again: the REQUEST is dropped and the entry freed. @param l the link @param i the index of the entry
 static void settle(tpp_link *l, uint32_t i) {
     const uint32_t slot = tpp_link_co_droppable(l, i);
     const uint8_t st = tpp_link_out_c(l, i)->state;

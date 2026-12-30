@@ -37,6 +37,8 @@ extern "C" {
  * Encodes msg (a struct of fields) into out, at most min(cap, max_size) bytes, and sets *len to the bytes written (0 on failure).
  * TPP_LINK_OK; TPP_LINK_E_BUFFER_TOO_SMALL when the encoding does not fit in min(cap, max_size) bytes (nothing is written past them);
  * TPP_LINK_E_INVALID_ARGUMENT for a NULL, or a message that nanopb cannot encode (a string without its NUL, a count above its array).
+ * @param fields the nanopb descriptor of the message @param msg the message @param out receives the bytes, or NULL when cap is 0 @param cap its bytes
+ * @param max_size the largest encoding of the message @param len receives the bytes written @return TPP_LINK_OK, or an error code as above
  */
 static inline int32_t tpp_link_nanopb_encode(const pb_msgdesc_t *fields, const void *msg, uint8_t *out, uint32_t cap, uint32_t max_size, uint32_t *len) {
     size_t need = 0;
@@ -63,6 +65,8 @@ static inline int32_t tpp_link_nanopb_encode(const pb_msgdesc_t *fields, const v
  * Decodes len bytes into msg, a struct of size bytes: nanopb sets every field to its default first (proto3: zero), so the caller need not zero it.
  * TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT for a NULL or for bytes that are not a message (a cut varint, a length past the end, a string or bytes
  * that is longer than its array, more items than its count): msg is then all zero, and nothing is written past size bytes. in may be NULL when len is 0.
+ * @param fields the nanopb descriptor of the message @param size the bytes of the struct @param in the bytes @param len their count @param msg receives the message
+ * @return TPP_LINK_OK, or TPP_LINK_E_INVALID_ARGUMENT
  */
 static inline int32_t tpp_link_nanopb_decode(const pb_msgdesc_t *fields, size_t size, const uint8_t *in, uint32_t len, void *msg) {
     pb_istream_t s;

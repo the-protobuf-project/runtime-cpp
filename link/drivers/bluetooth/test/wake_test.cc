@@ -10,6 +10,7 @@ namespace {
 using bttest::Rig;
 using wake_cases::Took;
 
+/// The tests of the wait and the wake of the conn.
 class Wake : public bttest::BtTest {
  protected:
   // The cases take a wait and a wake over the conn of a rig.

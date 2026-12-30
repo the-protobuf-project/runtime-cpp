@@ -20,6 +20,7 @@ bool NeedsMissingSecurity(const Case& c) {
 
 }  // namespace
 
+/// Runs one case: a session case through a Runner, a function case as its one step; true when it passed, else *failure says why.
 bool RunCase(const std::string& path, const Case& c, const FrameApi& frame, Failure* failure) {
   if (!c.function) {
     Runner runner(path, c);
@@ -37,6 +38,7 @@ bool RunCase(const std::string& path, const Case& c, const FrameApi& frame, Fail
   return false;
 }
 
+/// Runs one case of file and says how it went.
 Outcome RunOne(const File& file, const Case& c, const FrameApi& frame) {
   Outcome o;
   o.name = c.name;
@@ -48,6 +50,7 @@ Outcome RunOne(const File& file, const Case& c, const FrameApi& frame) {
   return o;
 }
 
+/// Runs the cases of file in order (only the one named only when it is not empty); one outcome per case run.
 std::vector<Outcome> RunCases(const File& file, const std::string& only, const FrameApi& frame) {
   std::vector<Outcome> outcomes;
   for (const Case& c : file.cases) {
@@ -58,6 +61,7 @@ std::vector<Outcome> RunCases(const File& file, const std::string& only, const F
   return outcomes;
 }
 
+/// Prints "PASS name", or "FAIL name" with the failure below it, and flushes.
 void Print(const Outcome& o, std::FILE* out) {
   if (o.passed) {
     std::fprintf(out, "PASS %s\n", o.name.c_str());
@@ -67,12 +71,14 @@ void Print(const Outcome& o, std::FILE* out) {
   std::fflush(out);
 }
 
+/// Prints the summary line "path: N cases, P passed, F failed, S skipped" and returns failed.
 int Summary(const std::string& path, int total, int failed, std::FILE* out, int skipped) {
   std::fprintf(out, "%s: %d cases, %d passed, %d failed, %d skipped\n", path.c_str(), total, total - failed - skipped, failed, skipped);
   std::fflush(out);
   return failed;
 }
 
+/// Prints every outcome, then the summary line; the number of failures.
 int Report(const std::string& path, const std::vector<Outcome>& outcomes, std::FILE* out) {
   int failed = 0;
   for (const Outcome& o : outcomes) {
@@ -82,6 +88,7 @@ int Report(const std::string& path, const std::vector<Outcome>& outcomes, std::F
   return Summary(path, static_cast<int>(outcomes.size()), failed, out);
 }
 
+/// The command-line runner (FILE and an optional CASE); the exit code: 0 all passed, 1 a failure or an error, 2 usage.
 int RunMain(int argc, char* const* argv, const FrameApi& frame) {
   if (argc < 2 || argc > 3) {
     std::fprintf(stderr, "usage: linkvec_run FILE [CASE]\n");

@@ -126,6 +126,7 @@ class App {
 
 }  // namespace
 
+/// Runs the app (or a device, for mqtt-device) over the transport named on the command line for some seconds.
 int main(int argc, char* const* argv) {
   if (argc < 3) {
     std::puts("usage: thermometer_app serial PATH | udp ADDRESS:PORT | mqtt BROKER:PORT | mqtt-device BROKER:PORT, then [SECONDS [CALLS]]");

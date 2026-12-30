@@ -49,7 +49,7 @@ class Rig : public ::testing::Test {
     if (peer_ >= 0) close(peer_);
     close(listener_);
   }
-  /// Starts the connection and the broker's side of it: accepts, reads the CONNECT.
+  /// Starts the connection and the broker's side of it: accepts, reads the CONNECT. @param keep_alive the keep-alive in seconds
   void Connect(uint32_t keep_alive = 60) {
     tpp_mqtt_params p = {sizeof p, TPP_LINK_ABI_VERSION, broker_.c_str(), "dev", nullptr, nullptr, 0, keep_alive, 8};
     ASSERT_EQ(ops_.connect(ops_.user, &p), 0);
@@ -60,7 +60,7 @@ class Rig : public ::testing::Test {
     tpp_mqtt_peer_connect pc;
     ASSERT_EQ(tpp_mqtt_peer_dec_connect(b.data(), static_cast<uint32_t>(b.size()), &pc), 0);
   }
-  /// Runs the client until it has an event (or 2 s); *got says whether it has.
+  /// Runs the client until it has an event (or 2 s); *got says whether it has. @param got receives whether an event came, or nullptr @return the event (zeroed when none came)
   tpp_mqtt_event Next(bool *got = nullptr) {
     tpp_mqtt_event ev = {};
     for (int i = 0; i < 400; i++) {
@@ -73,7 +73,7 @@ class Rig : public ::testing::Test {
     if (got) *got = false;
     return ev;
   }
-  /// One whole packet of the client, read by the broker's side.
+  /// One whole packet of the client, read by the broker's side. @param pump true to run the client while waiting @return the bytes, the packet or what came before 2 s
   Bytes Read(bool pump = false) {
     Bytes b;
     for (int i = 0; i < 400; i++) {
@@ -94,17 +94,17 @@ class Rig : public ::testing::Test {
     }
     return b;
   }
-  /// Writes bytes as the broker.
+  /// Writes bytes as the broker. @param b the bytes
   void Send(const Bytes &b) { ASSERT_EQ(send(peer_, b.data(), b.size(), 0), static_cast<ssize_t>(b.size())); }
-  /// A CONNACK of success with the properties that present says.
+  /// A CONNACK of success with the properties that present says. @param present the TPP_MQTT_HAS_* to send @param ka the Server Keep Alive @return the packet
   Bytes Connack(uint32_t present = 0, uint32_t ka = 0) {
     tpp_mqtt_connack c = {0, present, 8, 0, 1, 1, ka, 0};
     Bytes b(64);
     b.resize(static_cast<size_t>(tpp_mqtt_peer_enc_connack(b.data(), 64, &c, 0, nullptr, 0)));
     return b;
   }
-  /// The listener and the accepted connection.
-  int listener_ = -1, peer_ = -1;
+  int listener_ = -1;  ///< the listener
+  int peer_ = -1;      ///< the accepted connection, or -1
   /// The address of the listener.
   std::string broker_;
   /// The memory of the client.

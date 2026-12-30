@@ -31,6 +31,7 @@ std::int32_t Events(void* slot, tpp_link_conn_event* ev) {
   return g_events(slot, ev);
 }
 
+/// The tests of Connection::pump with a unit arriving before each events call.
 class BtPump : public bttest::BtTest {
  protected:
   /// Plays one run: a connected central, the pump that brings the link up, then a pump with the unit before events call at of it. Returns the calls of the events hook in that

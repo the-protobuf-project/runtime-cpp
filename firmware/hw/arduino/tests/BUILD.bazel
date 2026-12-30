@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the Arduino hw on a computer, over a fake Arduino core and a fake ESP-IDF (as tests/CMakeLists.txt builds them)."""
+
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load("//tools/bazel:language.bzl", "CXX_OPTS", "C_OPTS")
+
+# The headers of ESP-IDF that start.c and store.c include by name, each one line that includes the fake.
+_IDF = [
+    "esp_err",
+    "esp_log",
+    "esp_partition",
+    "esp_rom_sys",
+    "nvs",
+    "nvs_flash",
+    "sdkconfig",
+]
+
+genrule(
+    name = "idf_headers",
+    outs = ["idf/%s.h" % h for h in _IDF],
+    cmd = " && ".join(["echo '#include \"idf_fake.h\"' > $(execpath idf/%s.h)" % h for h in _IDF]),
+)
+
+# The folders the sources find their headers in: this one (the fakes), the hw of both frameworks, the interface of the chip, Link's and the board's.
+_INCLUDES = [
+    "-Ifirmware/hw/arduino/tests",
+    "-Ifirmware/hw/arduino",
+    "-Ifirmware/hw/esp-idf",
+    "-Ifirmware/include",
+    "-Ilink/include",
+    "-Ilink/platforms/boards/esp32s3",
+    "-I$(GENDIR)/firmware/hw/arduino/tests/idf",
+]
+
+# Every header that the tests and the files under test include.
+_HEADERS = glob([
+    "*.h",
+    "*.hpp",
+]) + [
+    ":idf_headers",
+    "//firmware/hw/arduino:esp32.h",
+    "//firmware/hw/esp-idf:internal.h",
+    "//firmware/hw/esp-idf:pwm_math.h",
+    "//firmware/hw/esp-idf:store_name.h",
+    "//firmware/hw/esp-idf:store_room.h",
+    "//link/platforms/boards/esp32s3:board.h",
+]
+
+# The defines of start_test: the board's UART0, the USB CDC of the core and the Arduino variant of the hw.
+_START = [
+    "CONFIG_TPP_LINK_UART0=1",
+    "ARDUINO_USB_CDC_ON_BOOT=1",
+    "TPP_HW_ARDUINO=1",
+]
+
+# start.c with freopen renamed, so the test keeps its own output; the other files of start_test do not get that name.
+cc_library(
+    name = "start_c",
+    testonly = True,
+    srcs = ["//firmware/hw/arduino:start.c"] + _HEADERS,
+    conlyopts = C_OPTS,
+    copts = _INCLUDES,
+    local_defines = _START + ["freopen=tpp_test_freopen"],
+    deps = ["//firmware:hw_api"],
+)
+
+# One test: its sources, the files under test and the headers, with the strict warnings.
+[cc_test(
+    name = name,
+    srcs = srcs + _HEADERS,
+    conlyopts = C_OPTS,
+    copts = _INCLUDES,
+    cxxopts = CXX_OPTS,
+    local_defines = defines,
+    deps = deps + [
+        "//firmware:hw_api",
+        "@googletest//:gtest_main",
+    ],
+) for name, srcs, defines, deps in [
+    (
+        "pins_test",
+        [
+            "pins_test.cpp",
+            "fake.cpp",
+            "fake_esp32.cpp",
+            "//firmware/hw/arduino:pins.cpp",
+            "//firmware/hw/arduino:watch.cpp",
+            "//firmware/hw/arduino:pwm.cpp",
+        ],
+        [],
+        [],
+    ),
+    (
+        "analog_test",
+        [
+            "analog_test.cpp",
+            "fake.cpp",
+            "fake_esp32.cpp",
+            "//firmware/hw/arduino:pins.cpp",
+            "//firmware/hw/arduino:watch.cpp",
+            "//firmware/hw/arduino:pwm.cpp",
+            "//firmware/hw/arduino:adc.cpp",
+            "//firmware/hw/esp-idf:entropy.c",
+        ],
+        [],
+        [],
+    ),
+    (
+        "entropy_test",
+        [
+            "entropy_test.cpp",
+            "//firmware/hw/esp-idf:entropy.c",
+        ],
+        [],
+        [],
+    ),
+    (
+        "start_test",
+        [
+            "start_test.cpp",
+            "//firmware/hw/esp-idf:store.c",
+        ],
+        _START,
+        [":start_c"],
+    ),
+]]
+
+# The manifest of the Arduino library (boards/esp32s3/arduino/libraries.txt) names files that exist, and every source of the ESP-IDF builds. It reads the real
+# repository behind MODULE.bazel, so it runs outside the sandbox and never from the cache, as //tools:layers_test does.
+sh_test(
+    name = "manifest",
+    srcs = ["manifest.sh"],
+    args = ["$(rootpath //:MODULE.bazel)"],
+    data = ["//:MODULE.bazel"],
+    tags = [
+        "checks",
+        "external",
+        "local",
+    ],
+)

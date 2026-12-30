@@ -14,9 +14,9 @@ typedef struct tpp_can_sim_ref {
     uint32_t node;    /**< The node on it. */
 } tpp_can_sim_ref;
 
-/** Puts an event at the end of the queue of the node. */
+/** Puts an event at the end of the queue of the node. @param n the node @param e the event */
 void tpp_can_sim_push(tpp_can_sim_node *n, const tpp_can_event *e);
-/** Ends every frame that the node still has to send, each with its event. */
+/** Ends every frame that the node still has to send, each with its event. @param n the node */
 void tpp_can_sim_flush(tpp_can_sim_node *n);
 
 #endif /* TPP_LINK_PLATFORMS_STACKS_CAN_SIM_SIM_NODE_H_ */

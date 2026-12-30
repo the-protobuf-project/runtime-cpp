@@ -14,6 +14,7 @@ bool Covers(const T* p, std::uint32_t struct_size) {
 
 }  // namespace
 
+/// The on_message handler: records the message and returns the result set by "on_message".
 std::int32_t Runner::OnMessage(const tpp_link_message* m) {
   if (!Covers(m, m != nullptr ? m->struct_size : 0u)) {
     Fail("on_message: NULL or too small tpp_link_message");
@@ -30,6 +31,7 @@ std::int32_t Runner::OnMessage(const tpp_link_message* m) {
   return message_result_;
 }
 
+/// The on_request handler: records the request, replies inside the handler when asked and returns the set result.
 std::int32_t Runner::OnRequest(const tpp_link_request* q) {
   if (!Covers(q, q != nullptr ? q->struct_size : 0u)) {
     Fail("on_request: NULL or too small tpp_link_request");
@@ -54,6 +56,7 @@ std::int32_t Runner::OnRequest(const tpp_link_request* q) {
   return request_result_;
 }
 
+/// The on_result callback of publish, call and ping: records the result.
 void Runner::OnResult(const tpp_link_result* p) {
   if (!Covers(p, p != nullptr ? p->struct_size : 0u)) {
     Fail("on_result: NULL or too small tpp_link_result");
@@ -68,6 +71,7 @@ void Runner::OnResult(const tpp_link_result* p) {
   }
 }
 
+/// The on_event handler: records the event unless the case ignores it.
 void Runner::OnEvent(const tpp_link_event* e) {
   if (!Covers(e, e != nullptr ? e->struct_size : 0u)) {
     Fail("on_event: NULL or too small tpp_link_event");
@@ -84,6 +88,7 @@ void Runner::OnEvent(const tpp_link_event* e) {
   records_.push_back(r);
 }
 
+/// The item handler (on_item at the callee, on_ritem at the caller): records the item and returns the result set by "on_item".
 std::int32_t Runner::OnItem(const tpp_link_item* it, bool at_callee) {
   if (!Covers(it, it != nullptr ? it->struct_size : 0u)) {
     Fail("on_item: NULL or too small tpp_link_item");
@@ -99,6 +104,7 @@ std::int32_t Runner::OnItem(const tpp_link_item* it, bool at_callee) {
   return item_result_;
 }
 
+/// The nonce source: the next value of the queue; an empty queue fails the case and returns 1.
 std::uint32_t Runner::OnNonce() {
   if (nonces_.empty()) {
     Fail("the core asked the nonce source, but the queue ('nonce' steps) is empty");

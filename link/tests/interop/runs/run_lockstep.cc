@@ -8,6 +8,7 @@
 
 namespace tpp_interop {
 
+/// Runs one seed of o in lockstep virtual time until every message and call has its ending, or a failure. @return the report of the run
 tpp_soak::Report RunLockstep(const RunOptions& o) {
   const auto t0 = std::chrono::steady_clock::now();
   tpp_soak::Report rep;

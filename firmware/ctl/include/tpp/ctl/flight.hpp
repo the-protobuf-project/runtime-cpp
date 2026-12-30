@@ -71,16 +71,16 @@ class Flight {
   /// The longest time that Link takes for one call, about 34 minutes: a stream lasts that long unless --timeout says less.
   static constexpr std::chrono::milliseconds kLongest{TPP_LINK_MAX_DEADLINE_MS};
 
-  /// The request as its own type.
+  /// The request as its own type. @return a copy of the bytes of the request
   template <class Req>
   Req Request() const {
     Req request;
     std::memcpy(&request, request_.data(), sizeof request);
     return request;
   }
-  /// The time of a whole stream.
+  /// The time of a whole stream. @return --timeout when it was given, else kLongest
   std::chrono::milliseconds StreamTime() const { return timeout_.count() > 0 ? timeout_ : kLongest; }
-  /// The callback for the items of a reply stream: each is printed when it comes.
+  /// The callback for the items of a reply stream: each is printed when it comes. @return the callback
   template <class Item>
   auto Items() {
     Flight* self = this;
@@ -88,20 +88,20 @@ class Flight {
       if (in.value != nullptr) self->print_(Json(self->method_.reply, in.value));
     };
   }
-  /// Notes how the call ended; reply is the reply, or null.
+  /// Notes how the call ended; reply is the reply, or null. @param how how it ended @param reply the reply, printed when the call is Ok
   void End(link::Rpc how, const void* reply) {
     if (how == link::Rpc::Ok && reply != nullptr) print_(Json(method_.reply, reply));
     status = how;
     done = true;
   }
-  /// Keeps the handle of a call: without it the call is cancelled.
+  /// Keeps the handle of a call: without it the call is cancelled. @param made the call, or why it was not made @return Ok, or the status of made
   link::Status Keep(link::Result<link::Call> made) {
     if (!made) return made.status();
     auto call = std::make_shared<link::Call>(std::move(made.value()));
     cancel = [call] { (void)call->cancel(); };
     return link::Status::Ok;
   }
-  /// Keeps the handle of a call that sends a stream.
+  /// Keeps the handle of a call that sends a stream. @param made the call, or why it was not made @return Ok, or the status of made
   template <class Item>
   link::Status KeepStream(link::Result<link::RequestStreamCall<Item>> made) {
     if (!made) return made.status();

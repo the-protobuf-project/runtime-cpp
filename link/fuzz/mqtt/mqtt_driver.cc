@@ -55,6 +55,7 @@ tpp_fuzz::Bytes Mutate(tpp_fuzz::Bytes b, std::mt19937_64* rng) {
 
 }  // namespace
 
+/// Runs the seeds, the corpus files and then mutations of them; or runs one --hex input, or writes the corpus.
 int main(int argc, char* const* argv) {
   unsigned long long seed = 1, iterations = 10000;
   std::string corpus;

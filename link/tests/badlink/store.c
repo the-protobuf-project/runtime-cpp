@@ -5,10 +5,12 @@
 
 #include "link/tests/badlink/impl.h"
 
+/** The bytes of slot idx. */
 uint8_t *tpp_host_bad_slot_data(const tpp_host_bad *b, uint32_t idx) {
     return b->cfg.data + (size_t)idx * b->cfg.unit_max;
 }
 
+/// The first free slot; TPP_HOST_BAD_NONE when all are taken.
 uint32_t tpp_host_bad_free_slot(const tpp_host_bad *b) {
     for (uint32_t i = 0u; i < b->cfg.slot_count; i++) {
         if (b->cfg.slots[i].state == TPP_HOST_BAD_FREE) {
@@ -18,6 +20,7 @@ uint32_t tpp_host_bad_free_slot(const tpp_host_bad *b) {
     return TPP_HOST_BAD_NONE;
 }
 
+/// The stored slot that is due now with the earliest due time (the oldest first on a tie); TPP_HOST_BAD_NONE when none is due.
 uint32_t tpp_host_bad_pick_due(const tpp_host_bad *b) {
     uint32_t best = TPP_HOST_BAD_NONE;
     for (uint32_t i = 0u; i < b->cfg.slot_count; i++) {
@@ -33,6 +36,7 @@ uint32_t tpp_host_bad_pick_due(const tpp_host_bad *b) {
     return best;
 }
 
+/// Frees slot idx, and forgets it as the held one.
 void tpp_host_bad_free(tpp_host_bad *b, uint32_t idx) {
     b->cfg.slots[idx].state = TPP_HOST_BAD_FREE;
     b->cfg.slots[idx].len = 0u;
@@ -41,6 +45,7 @@ void tpp_host_bad_free(tpp_host_bad *b, uint32_t idx) {
     }
 }
 
+/// The earliest due time of a stored unit; UINT64_MAX when none is stored.
 uint64_t tpp_host_bad_next_deadline(const tpp_host_bad *b) {
     uint64_t best = UINT64_MAX;
     if (b == NULL) {
@@ -54,6 +59,7 @@ uint64_t tpp_host_bad_next_deadline(const tpp_host_bad *b) {
     return best;
 }
 
+/// How many slots hold a unit.
 uint32_t tpp_host_bad_stored(const tpp_host_bad *b) {
     uint32_t n = 0u;
     if (b == NULL) {

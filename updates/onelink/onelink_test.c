@@ -157,6 +157,7 @@ static void stream_during_upload(void) {
     scen_invariants(&R.s, "one link");
 }
 
+/** Runs the scenarios of one Link shared by updates and other services; 0 when every check passes. */
 int main(void) {
     table_agrees();
     other_table_refused();

@@ -9,7 +9,7 @@
 #include "tpp/link/codes.h"
 
 
-/** The bus and the node of a port; NULL for a closed one. */
+/** The bus and the node of a port; NULL for a closed one. @param c the port @param bus where the bus goes, when the port is open @return the node, or NULL */
 static tpp_can_sim_node *node_of(const tpp_can *c, tpp_can_sim **bus) {
     tpp_can_sim_ref ref;
     memcpy(&ref, c->bytes, sizeof ref);

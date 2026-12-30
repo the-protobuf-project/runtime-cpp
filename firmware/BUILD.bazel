@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The firmware member: the library of a device over Link (C++20), one package per module (firmware.bzl), as firmware/CMakeLists.txt builds it.
+
+bazel test //firmware/...       every test of the member, on the simulated chip (hw/sim). crypto/ needs Mbed TLS 4 and is built by CMake only (crypto/CMakeLists.txt).
+"""
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//tools/bazel:language.bzl", "CXX_OPTS")
+load(":firmware.bzl", "MODULES")
+
+# Every package of this member.
+package_group(
+    name = "member",
+    packages = ["//firmware/..."],
+)
+
+package(default_visibility = [":member"])
+
+exports_files(["checks.conf"])
+
+# The interface of the chip (tpp/hw.h and its siblings), which an implementation gives: //firmware/hw/sim on a computer.
+cc_library(
+    name = "hw_api",
+    hdrs = glob(["include/tpp/hw*.h"]),
+    includes = ["include"],
+    deps = ["//link"],
+)
+
+# What every module uses of Link: the C core, its C++ API, the connection and the hand-over of the drivers, and the OS port of the board of the build.
+cc_library(
+    name = "link_deps",
+    deps = [
+        "//link",
+        "//link:cpp",
+        "//link/drivers/conn",
+        "//link/drivers/conn:cpp",
+        "//link/drivers/shared:handover",
+        "//link/platforms:os",
+    ],
+)
+
+# The headers of the crypto interface (crypto/include): the library itself needs Mbed TLS 4, so only CMake builds it.
+cc_library(
+    name = "crypto_headers",
+    hdrs = glob([
+        "crypto/include/**/*.h",
+        "crypto/include/**/*.hpp",
+    ]),
+    includes = ["crypto/include"],
+    deps = [":link_deps"],
+)
+
+# The library: every module and the umbrella header tpp/firmware.hpp. A program adds the hw implementation of its chip.
+cc_library(
+    name = "firmware",
+    hdrs = ["include/tpp/firmware.hpp"],
+    cxxopts = CXX_OPTS,
+    includes = ["include"],
+    visibility = ["//visibility:public"],
+    deps = ["//firmware/" + m for m in MODULES] + [
+        ":crypto_headers",
+        ":hw_api",
+    ],
+)
+
+# The standard device service (device/): sources that a project compiles itself, against its generated messages and Link table (as tpp::firmware_device in CMake).
+filegroup(
+    name = "device_srcs",
+    srcs = glob(["device/src/*.cpp"]),
+    visibility = ["//visibility:public"],
+)
+
+# The headers of the device service, for the project that compiles device_srcs.
+cc_library(
+    name = "device_headers",
+    hdrs = glob(["device/include/**/*.hpp"]),
+    includes = ["device/include"],
+    visibility = ["//visibility:public"],
+    deps = [":firmware"],
+)

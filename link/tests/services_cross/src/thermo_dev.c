@@ -80,6 +80,7 @@ static void on_replay_ended(void *user, const thermo_link_call_ctx *cx, int32_t 
 
 static const thermo_link_replay_readings_steps g_steps = {.start = on_replay_start, .failed = NULL, .ended = on_replay_ended};
 
+/// Names the device side of the service and puts it in the hub, before the link exists.
 int32_t thermo_dev_attach(thermo_dev *d, tpp_link_hub *hub, const char *name, int32_t tag) {
     d->name = name;
     d->tag = tag;
@@ -88,6 +89,7 @@ int32_t thermo_dev_attach(thermo_dev *d, tpp_link_hub *hub, const char *name, in
     return thermo_link_attach(hub, &d->svc);
 }
 
+/// Gives the service its link and codecs and serves ConfigureReporting and ReplayReadings.
 int32_t thermo_dev_use(thermo_dev *d, tpp_link *link) {
     int32_t rc = thermo_link_use(&d->svc, link, &g_codecs);
     if (rc != TPP_LINK_OK) return rc;
@@ -114,6 +116,7 @@ static void send_replay_item(thermo_dev *d, uint64_t now_ms) {
     if (rc == TPP_LINK_E_NOT_FOUND || (rc == TPP_LINK_OK && d->replay.at == d->replay.end)) d->replay.active = 0;   /* NOT_FOUND: the call ended without us */
 }
 
+/// Publishes the next reading when it is due and sends the next item of a running replay, while the session is open.
 void thermo_dev_tick(thermo_dev *d, uint64_t now_ms) {
     if (tpp_link_get_state(d->link) != TPP_LINK_STATE_OPEN) return;
     if (now_ms >= d->next_ms) {
@@ -130,6 +133,7 @@ void thermo_dev_tick(thermo_dev *d, uint64_t now_ms) {
     if (d->replay.active) send_replay_item(d, now_ms);
 }
 
+/// Prints the one line of the summary of the device side.
 void thermo_dev_summary(const thermo_dev *d) {
     printf("device: %s: ConfigureReporting %" PRIu32 ", ReplayReadings %" PRIu32 " and %" PRIu32 " refused, %" PRIu32 " readings published\n", d->name, d->configured, d->replayed, d->refused, d->published);
 }

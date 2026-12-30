@@ -46,6 +46,7 @@ void OneSideOff(Script& s) {
 }
 }  // namespace
 
+/// Adds the scenarios of protected peers that must not open: a wrong key, one side without protection.
 void AddSecurityScenarios(std::vector<Scenario>* out) {
   out->push_back({"sec-wrong-key", 0, 0, false, &WrongKey, true});
   out->push_back({"sec-one-side-off", 0, 0, false, &OneSideOff, true});

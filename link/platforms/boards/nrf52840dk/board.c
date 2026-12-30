@@ -18,9 +18,10 @@
 
 #include "board.h"
 
+/// The generator that the devicetree chooses (zephyr,entropy).
 static const struct device *const kEntropy = DEVICE_DT_GET(DT_CHOSEN(zephyr_entropy));
 
-/* Four bytes of the generator, or 0 when it has none now. */
+/** Four bytes of the generator, or 0 when it has none now. @return the four bytes, or 0 */
 static uint32_t four_bytes(void) {
     uint32_t n = 0u;
     if (k_is_in_isr()) {
@@ -43,7 +44,7 @@ uint32_t tpp_board_nonce(void *user) {
     return 0u;
 }
 
-/* One entry per UART that the devicetree enables; the macro reads the node uartN. */
+/** One entry per UART that the devicetree enables; the macro reads the node uartN. */
 #define TPP_UART_ENTRY(n) {(n), -1, -1, DT_PROP(DT_NODELABEL(uart##n), current_speed)},
 
 const tpp_board_uart tpp_board_uarts[] = {

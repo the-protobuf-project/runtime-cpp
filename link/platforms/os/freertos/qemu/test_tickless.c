@@ -16,20 +16,20 @@
 volatile uint32_t tpp_test_tick_interrupts;
 volatile uint32_t tpp_test_suppressed_sleeps;
 
-/* The counts of the board's timer 1 in milliseconds (25000 counts each at 25 MHz). */
+/** The counts of the board's timer 1 in milliseconds (25000 counts each at 25 MHz). */
 #define COUNTS_PER_MS (configCPU_CLOCK_HZ / 1000u)
 
-/* The milliseconds of the free-running counter since the count start (a wrap of 32 bits is not reached: the test is short). */
+/** The milliseconds of the free-running counter since the count start (a wrap of 32 bits is not reached: the test is short). @param start the count at the start @return the milliseconds */
 static uint64_t counter_ms(uint32_t start) {
     return (uint64_t)((uint32_t)(board_counter_ticks() - start) / COUNTS_PER_MS);
 }
 
-/* The absolute difference. */
+/** The absolute difference. @param a one value @param b the other @return how far apart they are */
 static uint64_t distance(uint64_t a, uint64_t b) {
     return a > b ? a - b : b - a;
 }
 
-/* An interrupt that ends the sleep: wakes the waiting task. */
+/** An interrupt that ends the sleep: wakes the waiting task. */
 static void hook_wake(void) {
     tpp_os_signal_wake_from_isr(&test_sig);
 }
