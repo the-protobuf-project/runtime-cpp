@@ -19,7 +19,7 @@
 #include "tpp/link/frame/crc32.h"
 #include "tpp/link/security/sec.h"
 
-/* The most content bytes (packet and trailer) whose frame, 00 delimiter and extra 00 fit cap: n + ceil(n / 254) + 2 <= cap. */
+/** The most content bytes (packet and trailer) whose frame, 00 delimiter and extra 00 fit cap: n + ceil(n / 254) + 2 <= cap. @param cap the bytes of the unit buffer @return the content bytes */
 static uint32_t content_cap(uint32_t cap) {
     uint32_t m = cap < 2u ? 0u : cap - 2u;
     return m - (m / 255u + (m % 255u != 0u ? 1u : 0u)); /* ceil(m / 255) without the overflow of m + 254 */
@@ -36,7 +36,7 @@ uint8_t *tpp_link_sched_stage(const tpp_link *l, uint8_t *out, uint32_t cap, uin
     return tpp_link_cfg_stream(&l->kept) != 0 ? out + (cap - n) : out;
 }
 
-/* Appends the CRC trailer of packet (at p, len bytes): the prefix is zero for a HELLO, else my nonce then the peer nonce. */
+/** Appends the CRC trailer of packet (at p, len bytes): the prefix is zero for a HELLO, else my nonce then the peer nonce. @param l the link @param p the packet @param len the bytes at p */
 static void put_trailer(const tpp_link *l, uint8_t *p, uint32_t len) {
     uint32_t crc = 0u;
     int hello = ((p[0] >> 4) & 3u) == (uint8_t)TPP_LINK_PT_HELLO;
@@ -71,7 +71,7 @@ int32_t tpp_link_sched_frame(tpp_link *l, const uint8_t *packet, uint32_t len, u
     return TPP_LINK_OK;
 }
 
-/* The pending ACK of the lowest channel, built into buf; NOT_FOUND when there is none. */
+/** The pending ACK of the lowest channel, built into buf; NOT_FOUND when there is none. @param l the link @param buf where to build @param room the bytes at buf @param len receives the packet length @return TPP_LINK_OK, or TPP_LINK_E_NOT_FOUND */
 TPP_LINK_NOINLINE static int32_t next_ack(tpp_link *l, uint8_t *buf, uint32_t room, uint32_t *len) {
     tpp_link_pkt ack;
     memset(&ack, 0, sizeof ack);
@@ -81,8 +81,8 @@ TPP_LINK_NOINLINE static int32_t next_ack(tpp_link *l, uint8_t *buf, uint32_t ro
     return tpp_link_pkt_put_ack(&ack, buf, room, len) == TPP_LINK_OK ? TPP_LINK_OK : TPP_LINK_E_NOT_FOUND;
 }
 
-/* The packet of spec.md section 5.5 and its table of what each state may return: CLOSED the queued CLOSE only, HELLO the HELLO,
- * ESTABLISHED and OPEN HELLO, ACKs, then DATA (which in ESTABLISHED is channel 0 only: nothing else is queued before OPEN). */
+/** The packet of spec.md section 5.5 and its table of what each state may return: CLOSED the queued CLOSE only, HELLO the HELLO,
+ * ESTABLISHED and OPEN HELLO, ACKs, then DATA (which in ESTABLISHED is channel 0 only: nothing else is queued before OPEN). @param l the link @param buf where to build @param room the bytes at buf @param len receives the packet length @return TPP_LINK_OK, TPP_LINK_E_NOT_FOUND when there is nothing to send, or the result of the CLOSE or HELLO build */
 static int32_t pick(tpp_link *l, uint8_t *buf, uint32_t room, uint32_t *len) {
     uint32_t state = l->session.state;
     if ((l->session.flags & TPP_LINK_SF_CLOSE_PENDING) != 0u) {

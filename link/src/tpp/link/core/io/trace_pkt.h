@@ -17,9 +17,9 @@ extern "C" {
 #endif
 
 #if TPP_LINK_TRACE
-/** PKT_IN for the parsed packet p of a unit of size bytes whose control byte is control (p is NULL for a SEALED packet, which has only its type and size). */
+/** PKT_IN for the parsed packet p of a unit of size bytes whose control byte is control (p is NULL for a SEALED packet, which has only its type and size). @param l the link @param p the parsed packet, or NULL @param control the control byte @param size the unit size */
 void tpp_link_trace_pkt_in(tpp_link *l, const tpp_link_pkt *p, uint32_t control, uint32_t size);
-/** PKT_OUT for the unit out of len bytes that the scheduler built (the CRC trailer, if the binding has one, is part of len). */
+/** PKT_OUT for the unit out of len bytes that the scheduler built (the CRC trailer, if the binding has one, is part of len). @param l the link @param out the unit @param len the bytes at out */
 void tpp_link_trace_pkt_out(tpp_link *l, const uint8_t *out, uint32_t len);
 /** PKT_IN of a parsed packet. */
 #define TPP_LINK_TR_PKT_IN(l, p, control, size) tpp_link_trace_pkt_in((l), (p), (control), (size))

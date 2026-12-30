@@ -34,7 +34,7 @@ int tpp_link_rx_protocol(const tpp_link *l, const tpp_link_pkt *p) {
     return 0;
 }
 
-/* The payload bytes of the packet after the message header of size head. */
+/** The payload bytes of the packet after the message header of size head. @param p the parsed packet @param head the header size @return the payload bytes */
 static uint32_t payload_in(const tpp_link_pkt *p, uint32_t head) {
     return p->body_len - head;
 }

@@ -14,10 +14,10 @@
 #include "tpp/link/core/session/setup.h"
 #include "tpp/link/security/sec.h"
 
-enum { NO_KIND = 0xFF }; /**< a kind no opcode has: see refuse */
+enum { NO_KIND = 0xFF /**< a kind no opcode has: see refuse */ };
 
-/* The message of kind (the packet's, or the slot's for a continuation: its own nibble is not looked at) is refused with status: counted; an
- * acknowledged one gets the final ACK and consumes its seq, and loses its slot. kind NO_KIND is a continuation that found no slot. */
+/** The message of kind (the packet's, or the slot's for a continuation: its own nibble is not looked at) is refused with status: counted; an
+ * acknowledged one gets the final ACK and consumes its seq, and loses its slot. kind NO_KIND is a continuation that found no slot. @param l the link @param p the parsed packet @param status the final ACK status @param kind the kind of the message, or NO_KIND */
 static void refuse(tpp_link *l, const tpp_link_pkt *p, uint32_t status, uint32_t kind) {
     int32_t idx;
     tpp_link_cnt_refused(l, status);
@@ -44,7 +44,7 @@ static void refuse(tpp_link *l, const tpp_link_pkt *p, uint32_t status, uint32_t
     }
 }
 
-/* A complete message: the application's own answer is the final ACK status (spec.md section 7.3). */
+/** A complete message: the application's own answer is the final ACK status (spec.md section 7.3). @param l the link @param p the parsed packet @param m the complete message */
 static void deliver(tpp_link *l, const tpp_link_pkt *p, const tpp_link_rx_msg *m) {
     uint32_t status = (uint32_t)TPP_LINK_AS_OK;
     int32_t rc, idx;
@@ -72,7 +72,7 @@ static void deliver(tpp_link *l, const tpp_link_pkt *p, const tpp_link_rx_msg *m
     }
 }
 
-/* Runs the outcome of a fragment: BUSY refuses, COMPLETE delivers. */
+/** Runs the outcome of a fragment: BUSY refuses, COMPLETE delivers. @param l the link @param p the parsed packet @param outcome the outcome of the fragment @param m the message when complete */
 static void outcome_of(tpp_link *l, const tpp_link_pkt *p, uint32_t outcome, const tpp_link_rx_msg *m) {
     if (outcome == (uint32_t)TPP_LINK_FR_BUSY) {
         refuse(l, p, (uint32_t)TPP_LINK_AS_BUSY, p->offset > 0u ? (uint32_t)NO_KIND : (uint32_t)p->kind);
@@ -81,7 +81,7 @@ static void outcome_of(tpp_link *l, const tpp_link_pkt *p, uint32_t outcome, con
     }
 }
 
-/* A whole message (or a first fragment that holds it all) after admission. */
+/** A whole message (or a first fragment that holds it all) after admission. @param l the link @param p the parsed packet @param h the message header */
 static void whole(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head *h) {
     tpp_link_rx_msg m;
     memset(&m, 0, sizeof m);
@@ -94,7 +94,7 @@ static void whole(tpp_link *l, const tpp_link_pkt *p, const tpp_link_msg_head *h
     deliver(l, p, &m);
 }
 
-/* A whole message or a first fragment whose sequence verdict is NEW. */
+/** A whole message or a first fragment whose sequence verdict is NEW. @param l the link @param p the parsed packet */
 static void first(tpp_link *l, const tpp_link_pkt *p) {
     tpp_link_msg_head h;
     tpp_link_rx_msg m;
