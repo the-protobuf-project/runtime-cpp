@@ -12,7 +12,7 @@ int u_running_is_attempts(const tpp_updates *u, const tpp_updates_boot_info *bi)
     return tpp_updates_version_compare(&run, &u->rec.to_version) == 0;
 }
 
-/* The newest record of a log: the journal gives the attempt, the floor and the seq; the history gives the floor and the seq. A damaged log is none (journal.md section 2). */
+/** The newest record of a log: the journal gives the attempt, the floor and the seq; the history gives the floor and the seq. A damaged log is none (journal.md section 2). @param u the core */
 static void read_logs(tpp_updates *u) {
     tpp_updates_record r;
     uint32_t state, reason;
@@ -33,7 +33,7 @@ static void read_logs(tpp_updates *u) {
     }
 }
 
-/* An attempt that ended in the journal but not in the history is appended there again (journal.md section 7), unless a log is damaged. */
+/** An attempt that ended in the journal but not in the history is appended there again (journal.md section 7), unless a log is damaged. @param u the core */
 static void repair_history(tpp_updates *u) {
     tpp_updates_record h;
     if (u->damaged || !u->have_rec || u->rec.state < TPP_UPDATES_STATE_CONFIRMED) return;
@@ -42,10 +42,10 @@ static void repair_history(tpp_updates *u) {
     if (u_hist_put(u, &u->rec) == TPP_UPDATES_OK) u->counted++;
 }
 
-/** Records that the attempt rolled back, with the reset reason of this start. */
+/** Records that the attempt rolled back, with the reset reason of this start. @param u the core @param reason why it rolled back @param bi the boot info (its reset reason goes in the flags) */
 static void to_rollback(tpp_updates *u, uint32_t reason, const tpp_updates_boot_info *bi) { u_put(u, TPP_UPDATES_STATE_ROLLED_BACK, reason, u->rec.offset, bi->reset_reason); }
 
-/* Rows 9 to 12: an attempt before the switch keeps its manifest in RAM; one that does not read back ends with STORE_ERROR. */
+/** Rows 9 to 12: an attempt before the switch keeps its manifest in RAM; one that does not read back ends with STORE_ERROR. @param u the core */
 static void resume_attempt(tpp_updates *u) {
     if (u_load_manifest(u, u->rec.attempt_id) != TPP_UPDATES_OK) {
         u_end(u, TPP_UPDATES_STATE_FAILED, TPP_UPDATES_REASON_STORE_ERROR, 0u);
@@ -56,7 +56,7 @@ static void resume_attempt(tpp_updates *u) {
     if (u->rec.state == TPP_UPDATES_STATE_VERIFYING) u->phase = 2u;
 }
 
-/* The rows with a switch in them (2 to 8, 13 to 15). */
+/** The rows with a switch in them (2 to 8, 13 to 15). @param u the core @param bi the boot info of this start */
 static void restore_switch(tpp_updates *u, const tpp_updates_boot_info *bi) {
     const uint32_t s = u->have_rec ? u->rec.state : 0u, t = bi->trial;
     const int ended = s == 0u || s >= TPP_UPDATES_STATE_CONFIRMED, unconf = t == TPP_UPDATES_TRIAL_RUNNING_UNCONFIRMED;
