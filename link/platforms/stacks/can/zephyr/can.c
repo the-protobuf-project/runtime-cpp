@@ -16,22 +16,22 @@
 #include "tpp/link/codes.h"
 
 #ifndef CONFIG_TPP_CAN_BITRATE
-#define CONFIG_TPP_CAN_BITRATE 500000
+#define CONFIG_TPP_CAN_BITRATE 500000 ///< the bit rate of the bus, in bits per second, when Kconfig sets none
 #endif
-#define RING 32u
+#define RING 32u ///< the events the ring holds
 
 static struct {
-    const struct device *dev;
-    struct can_state_change_callback state_cb;
-    struct k_sem signal;
-    struct k_spinlock lock;
-    tpp_can_event ring[RING];
-    uint32_t head, tail, dropped, tx_tag;
-    uint8_t tx_busy, state, fd;
-    int filter_id;
-} g = {.filter_id = -1};
+    const struct device *dev;                   ///< the controller that tpp_can_open started
+    struct can_state_change_callback state_cb;  ///< the registration of on_state
+    struct k_sem signal;                        ///< given by push, taken by tpp_can_wait
+    struct k_spinlock lock;                     ///< guards the ring
+    tpp_can_event ring[RING];                   ///< the events
+    uint32_t head, tail, dropped, tx_tag;       ///< where push writes; where tpp_can_next reads; the events lost to a full ring; the tag of the frame in flight
+    uint8_t tx_busy, state, fd;                 ///< a frame is in flight; the error state (TPP_CAN_*); the controller runs in CAN FD mode
+    int filter_id;                              ///< the id of the receive filter, -1 when none
+} g = {.filter_id = -1}; ///< the one controller: its device, the ring of events, the frame in flight, the error state and the filter
 
-/** Adds an event to the ring under the spinlock and wakes the waiting task; a full ring counts the drop, reported as one OVERRUN. */
+/** Adds an event to the ring under the spinlock and wakes the waiting task; a full ring counts the drop, reported as one OVERRUN. @param e the event */
 static void push(const tpp_can_event *e) {
     k_spinlock_key_t k = k_spin_lock(&g.lock);
     if (g.head - g.tail >= RING) {
@@ -44,7 +44,7 @@ static void push(const tpp_can_event *e) {
     k_sem_give(&g.signal);
 }
 
-/** Zephyr receive callback: a frame arrived; it goes to the ring as a FRAME event (remote frames are ignored). */
+/** Zephyr receive callback: a frame arrived; it goes to the ring as a FRAME event (remote frames are ignored). @param dev unused @param f the frame @param user unused */
 static void on_rx(const struct device *dev, struct can_frame *f, void *user) {
     tpp_can_event e = {.kind = TPP_CAN_EV_FRAME};
     (void)dev; (void)user;
@@ -57,7 +57,7 @@ static void on_rx(const struct device *dev, struct can_frame *f, void *user) {
     push(&e);
 }
 
-/** Zephyr send callback: the frame in flight was sent or failed; a SENT event with its tag. */
+/** Zephyr send callback: the frame in flight was sent or failed; a SENT event with its tag. @param dev unused @param error 0 when it was sent @param user unused */
 static void on_tx(const struct device *dev, int error, void *user) {
     tpp_can_event e = {.kind = TPP_CAN_EV_SENT, .tag = g.tx_tag, .ok = error == 0};
     (void)dev; (void)user;
@@ -65,7 +65,7 @@ static void on_tx(const struct device *dev, int error, void *user) {
     push(&e);
 }
 
-/** Zephyr state callback: the error state changed; a STATE event. */
+/** Zephyr state callback: the error state changed; a STATE event. @param dev unused @param cb unused @param state the new state @param err unused */
 static void on_state(const struct device *dev, struct can_state_change_callback *cb, enum can_state state, struct can_bus_err_cnt err) {
     tpp_can_event e = {.kind = TPP_CAN_EV_STATE};
     (void)dev; (void)cb; (void)err;
@@ -74,7 +74,8 @@ static void on_state(const struct device *dev, struct can_state_change_callback 
     push(&e);
 }
 
-/** Starts the controller dev: CAN FD when it can, the callbacks, a filter that takes every frame, then can_start. */
+/** Starts the controller dev: CAN FD when it can, the callbacks, a filter that takes every frame, then can_start. @param dev the device
+ * @return TPP_LINK_OK or TPP_LINK_E_IO */
 static int32_t start(const struct device *dev) {
     can_mode_t caps = 0;
     if (dev == NULL || !device_is_ready(dev)) return TPP_LINK_E_IO;

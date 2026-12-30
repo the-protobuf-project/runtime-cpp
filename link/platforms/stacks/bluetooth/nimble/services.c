@@ -9,32 +9,35 @@
  * are added; the second is what ble_gatts.c turns into BLE_ATT_F_WRITE_ENC on the CCCD that it creates for the Notify characteristic, so that a subscription needs
  * an encrypted link. (The CCCD stays readable on a link that is not encrypted: NimBLE has no flag for that, and a read subscribes to nothing.)
  */
-#define NO_RSP BLE_GATT_CHR_F_WRITE_NO_RSP
-#define NOTIFY BLE_GATT_CHR_F_NOTIFY
-#define WRITE_ENC BLE_GATT_CHR_F_WRITE_ENC
-#define NOTIFY_ENC BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC
+#define NO_RSP BLE_GATT_CHR_F_WRITE_NO_RSP          ///< Write Without Response
+#define NOTIFY BLE_GATT_CHR_F_NOTIFY                ///< Notify
+#define WRITE_ENC BLE_GATT_CHR_F_WRITE_ENC          ///< a write needs an encrypted link
+#define NOTIFY_ENC BLE_GATT_CHR_F_NOTIFY_INDICATE_ENC   ///< a subscription needs an encrypted link (on the CCCD)
 
-static const ble_uuid128_t kService = BLE_UUID128_INIT(TPP_BT_UUID_SERVICE_LE);
-static const ble_uuid128_t kToDevice = BLE_UUID128_INIT(TPP_BT_UUID_TO_DEVICE_LE);
-static const ble_uuid128_t kFromDevice = BLE_UUID128_INIT(TPP_BT_UUID_FROM_DEVICE_LE);
+static const ble_uuid128_t kService = BLE_UUID128_INIT(TPP_BT_UUID_SERVICE_LE);         ///< the UUID of Link's service
+static const ble_uuid128_t kToDevice = BLE_UUID128_INIT(TPP_BT_UUID_TO_DEVICE_LE);      ///< the UUID of "to device"
+static const ble_uuid128_t kFromDevice = BLE_UUID128_INIT(TPP_BT_UUID_FROM_DEVICE_LE);  ///< the UUID of "from device"
 
 static int access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg);
 
-/* The two tables differ in their flags only; NimBLE keeps the pointers, so they are const and live as long as the program. */
+/** The characteristics without encryption. The two tables differ in their flags only; NimBLE keeps the pointers, so they are const and live as long as the program. */
 static const struct ble_gatt_chr_def kCharsOpen[] = {
     {.uuid = &kToDevice.u, .access_cb = access_cb, .flags = NO_RSP},
     {.uuid = &kFromDevice.u, .access_cb = access_cb, .flags = NOTIFY},
     {0},
 };
+/** The characteristics that need an encrypted link. */
 static const struct ble_gatt_chr_def kCharsEnc[] = {
     {.uuid = &kToDevice.u, .access_cb = access_cb, .flags = NO_RSP | WRITE_ENC},
     {.uuid = &kFromDevice.u, .access_cb = access_cb, .flags = NOTIFY | NOTIFY_ENC},
     {0},
 };
+/** The service with kCharsOpen. */
 static const struct ble_gatt_svc_def kServicesOpen[] = {
     {.type = BLE_GATT_SVC_TYPE_PRIMARY, .uuid = &kService.u, .characteristics = kCharsOpen},
     {0},
 };
+/** The service with kCharsEnc. */
 static const struct ble_gatt_svc_def kServicesEnc[] = {
     {.type = BLE_GATT_SVC_TYPE_PRIMARY, .uuid = &kService.u, .characteristics = kCharsEnc},
     {0},
@@ -61,7 +64,10 @@ int tpp_nimble_find_handle(tpp_nimble_state *s) {
     return rc;
 }
 
-/* Host task. One write without response = one record: the bytes as received, at most the record keeps, with the true length (never cut: the binding ends a connection with a longer one). */
+/** The access callback of both characteristics: posts a write of "to device" as a WRITE record. Host task. One write without response = one record: the bytes as
+ * received, at most the record keeps, with the true length (never cut: the binding ends a connection with a longer one).
+ * @param conn_handle the connection @param attr_handle the attribute accessed @param ctxt the access, with the bytes written @param arg unused
+ * @return 0, or BLE_ATT_ERR_UNLIKELY for an access that is not a write of our connection */
 static int access_cb(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg) {
     (void)arg;
     tpp_nimble_state *s = tpp_nimble_current();
