@@ -9,7 +9,8 @@
 
 namespace tpp::fw {
 
-/// Runs the command tag of in and fills the member of out with the same number.
+/// Runs the command tag of in and fills the member of out with the same number. @param tag the number of the command @param in the request or the step
+/// @param out the reply or the result @return false when tag is none of these commands
 template <class In, class Out>
 bool DeviceService::step(std::uint32_t tag, const In& in, Out& out) {
   switch (tag) {

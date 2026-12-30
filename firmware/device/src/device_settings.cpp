@@ -8,7 +8,7 @@
 namespace tpp::fw {
 namespace d = device;
 namespace {
-/// A value as the proto has it.
+/// A value as the proto has it. @param v the value @return the value of the proto; none for SettingKind::None
 tpp_firmware_v1_SettingValue ToProto(const SettingValue& v) {
   tpp_firmware_v1_SettingValue out = tpp_firmware_v1_SettingValue_init_zero;
   switch (v.kind) {
@@ -33,7 +33,7 @@ tpp_firmware_v1_SettingValue ToProto(const SettingValue& v) {
   }
   return out;
 }
-/// A value from the wire. A member that this firmware does not know is no value.
+/// A value from the wire. A member that this firmware does not know is no value. @param in the value of the wire @return the value; SettingKind::None when it is none
 SettingValue FromProto(const tpp_firmware_v1_SettingValue& in) {
   SettingValue v;
   switch (in.which_value) {

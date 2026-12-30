@@ -11,7 +11,7 @@
 namespace tpp::ctl {
 namespace {
 
-/// What a value of the field looks like.
+/// What a value of the field looks like. @param f the field @return its shape for the help, e.g. NUMBER, or the names of an enum between bars
 std::string Shape(const FieldRow& f) {
   switch (f.type) {
     case Type::Flag: return "true|false";
@@ -28,14 +28,14 @@ std::string Shape(const FieldRow& f) {
   return all;
 }
 
-/// True when nanopb keeps a list for the field.
+/// True when nanopb keeps a list for the field. @param row the message @param f the field @return true for a repeated field
 bool IsList(const MessageRow& row, const FieldRow& f) {
   Memory empty(row);
   pb_field_iter_t field;
   return pb_field_iter_begin(&field, row.fields, empty.data()) && pb_field_iter_find(&field, f.number) && PB_HTYPE(field.type) == PB_HTYPE_REPEATED;
 }
 
-/// Prints the fields of a message; before stands in front of each name.
+/// Prints the fields of a message; before stands in front of each name. @param to where they are printed @param row the message @param before what stands in front of each name
 void PrintFields(std::FILE* to, const MessageRow& row, const std::string& before) {
   for (const FieldRow& f : row.rows) {
     const bool list = IsList(row, f);
