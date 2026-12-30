@@ -61,6 +61,7 @@ constinit tpp::link::Storage<thermometer::kLimits> g_storage;
 
 }  // namespace
 
+/// The entry point of ESP-IDF: opens the link over the transport of the build and runs the thermometer device on it.
 extern "C" void app_main(void) {
   if (!example_storage_start()) return;  // NVS first, for every configuration: the radio keeps its calibration there
 #if CONFIG_LINK_EXAMPLE_TRANSPORT_UDP

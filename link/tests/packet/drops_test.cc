@@ -10,6 +10,7 @@ namespace {
 
 using namespace tpp_test;
 
+/// A packet in hex and the reason it must be dropped for.
 struct Row {
   const char* hex;
   std::uint32_t drop;

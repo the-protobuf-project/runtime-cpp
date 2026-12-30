@@ -44,6 +44,7 @@ TEST(Room, RefusesWhatCannotCarryAByte) {
   EXPECT_EQ(tpp_link_pkt_room(20, 0, 0, nullptr), TPP_LINK_E_INVALID_ARGUMENT);
 }
 
+/// What one transfer took: the packets, the header bytes in all, and the size of the first and last packet.
 struct Transfer {
   std::size_t packets = 0, header_bytes = 0, first = 0, last = 0;
 };

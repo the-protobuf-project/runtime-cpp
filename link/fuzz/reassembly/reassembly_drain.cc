@@ -63,6 +63,7 @@ void Harness::Take(const std::uint8_t* unit, u32 n, DrainInfo* info) {
   }
 }
 
+/// Takes one unit that the link sends, if it has one.
 void Harness::PollOne() {
   u32 n = 12345;
   DrainInfo info;
@@ -71,6 +72,7 @@ void Harness::PollOne() {
   if (n != 0) Take(out_.data(), n, &info);
 }
 
+/// Takes every unit that the link sends until it has none; what they held.
 DrainInfo Harness::Drain() {
   DrainInfo info;
   for (;;) {
@@ -85,6 +87,7 @@ DrainInfo Harness::Drain() {
   return info;
 }
 
+/// Checks the guards, that no counter went down, that the next deadline is not in the past by more than dt, and the state.
 void Harness::Check(std::uint64_t dt) {
   CheckGuards();
   tpp_link_counters c = {};
@@ -102,12 +105,14 @@ void Harness::Check(std::uint64_t dt) {
   TPP_FUZZ_CHECK(State() <= TPP_LINK_STATE_OPEN);
 }
 
+/// Checks once more and deinits the link.
 void Harness::Finish() {
   Check(0);
   TPP_FUZZ_CHECK(tpp_link_deinit(link_) == TPP_LINK_OK);
   CheckGuards();
 }
 
+/// Feeds packet to the link in pieces of chunk and drains it, checking the deliveries against context; what was sent back.
 DrainInfo Harness::Send(const Bytes& packet, unsigned chunk, const Context& context, bool one_packet) {
   model.Begin(context);
   Receive(Wrap(packet), chunk);
@@ -117,6 +122,7 @@ DrainInfo Harness::Send(const Bytes& packet, unsigned chunk, const Context& cont
   return info;
 }
 
+/// Feeds wire as it is, in pieces of chunk, and drains the link; what was sent back.
 DrainInfo Harness::SendWire(const Bytes& wire, unsigned chunk) {
   model.Begin(Context());
   Receive(wire, chunk);
@@ -125,6 +131,7 @@ DrainInfo Harness::SendWire(const Bytes& wire, unsigned chunk) {
   return info;
 }
 
+/// Moves the clock dt on, ticks the link and drains it; what was sent back.
 DrainInfo Harness::Advance(std::uint64_t dt) {
   now += dt;
   const std::int32_t rc = tpp_link_tick(link_, now);

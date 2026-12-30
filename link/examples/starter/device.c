@@ -99,6 +99,7 @@ static void on_replay_ready(void *user, const thermo_link_call_ctx *cx, uint64_t
 
 static const thermo_link_replay_readings_steps g_steps = {.start = on_replay_start, .failed = on_replay_failed, .ended = on_replay_ended, .ready = on_replay_ready};
 
+/** Sets the device up with cfg and fills link_cfg for the factory; INVALID_ARGUMENT when a hook is missing. */
 int32_t device_setup(device *d, const device_config *cfg, tpp_link_config *link_cfg) {
     int32_t rc;
     if (d == NULL || cfg == NULL || link_cfg == NULL || cfg->now_ms == NULL || cfg->temperature == NULL) return TPP_LINK_E_INVALID_ARGUMENT;
@@ -117,6 +118,7 @@ int32_t device_setup(device *d, const device_config *cfg, tpp_link_config *link_
     return rc != TPP_LINK_OK ? rc : tpp_link_hub_fill(&d->hub, link_cfg);
 }
 
+/** Serves the methods of the device on the link of conn. */
 int32_t device_start(device *d, tpp_link_conn *conn) {
     int32_t rc = thermo_link_use(&d->svc, tpp_link_conn_link(conn), &g_codecs);
     if (rc != TPP_LINK_OK) return rc;
@@ -169,6 +171,7 @@ static void replay_pump(device *d, uint64_t now) {
     d->replay.active = 0;
 }
 
+/** One turn: steps the link, takes and publishes a reading when one is due, and writes the time to come back in wake_ms. */
 int32_t device_turn(device *d, uint64_t *wake_ms) {
     uint64_t next = 0u, now, wake;
     int32_t rc;

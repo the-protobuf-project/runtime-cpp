@@ -44,6 +44,7 @@ static void versions(void) {
     CHECK(vc.revision == 3u && vc.build == 0x80000000u);
 }
 
+/** Runs the checks of the manifest; 0 when every check passes. */
 int main(void) {
     roundtrip();
     lengths();

@@ -8,6 +8,7 @@ namespace {
 using bttest::Rig;
 using bttest::Unit;
 
+/// The tests of the state machine of the binding.
 class Machine : public bttest::BtTest {};
 
 TEST_F(Machine, UpComesOnlyAfterTheStackReportedTheSubscription) {

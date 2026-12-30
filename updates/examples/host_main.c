@@ -73,6 +73,7 @@ static int exit_of(uint32_t outcome) {
     return outcome < sizeof kExit / sizeof kExit[0] ? kExit[outcome] : 1;
 }
 
+/** Runs the host: reads the image and the manifest, connects to the device on a Link over UDP and runs one update attempt; the exit code of its outcome, or 1, 2 or 4 when it cannot start. */
 int main(int argc, char **argv) {
     uint32_t port = 0u, device = 0u, attempt = 7u, chunk = 0u, timeout_s = 600u, key = 0u, in_trial = TPP_UPDATES_IN_TRIAL_CONFIRM, apply = 1u;
     const char *image = NULL, *manifest = NULL;

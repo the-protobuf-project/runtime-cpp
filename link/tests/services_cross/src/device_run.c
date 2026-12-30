@@ -22,6 +22,7 @@ static tpp_link_conn g_conn;
 static uint64_t g_started;
 static int g_opened, g_lost;
 
+/// The time at which the device started, in tpp_os_now_ms() units.
 uint64_t device_run_started(void) { return g_started; }
 
 /* The application's own events; the hub calls it after the services. */
@@ -72,6 +73,7 @@ static int setup(const device_run_case *c, uint32_t local, uint32_t peer) {
     return rc == TPP_LINK_OK && c->use(tpp_link_conn_link(&g_conn)) == TPP_LINK_OK ? 0 : 1;
 }
 
+/// Runs the device of the case (device LOCAL_PORT PEER_PORT); the exit code of the program (0 ok, 2 usage, 3 timeout, 4 port taken, 1 anything else).
 int device_run(const device_run_case *c, int argc, char **argv) {
     uint32_t local = 0, peer = 0;
     uint64_t next_ms = 0;

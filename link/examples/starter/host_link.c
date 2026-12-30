@@ -81,6 +81,7 @@ static void on_replayed(void *user, int32_t status, uint64_t now_ms) {
     r->state = 2;
 }
 
+/** Sets the host up and fills link_cfg for the factory. */
 int32_t host_setup(host *h, tpp_link_config *link_cfg) {
     *link_cfg = (tpp_link_config){TPP_LINK_HEAD(tpp_link_config), .max_packet = 244, .mtu = 244, .channels = LINK_TABLE_CHANNELS_NEEDED,
                                   .max_message = LINK_TABLE_MAX_MESSAGE, .rx_slots = 2, .tx_slots = 2, .max_calls = 4, .stream_window = 2};
@@ -88,13 +89,16 @@ int32_t host_setup(host *h, tpp_link_config *link_cfg) {
     return tpp_link_hub_fill(&h->hub, link_cfg);
 }
 
+/** Uses the service on the link of the conn and listens to the readings. */
 int32_t host_start(host *h) {
     int32_t rc = thermo_link_use(&h->svc, tpp_link_conn_link(&h->conn), &g_codecs);
     return rc != TPP_LINK_OK ? rc : thermo_link_on_publish_reading(&h->svc, on_reading, h);
 }
 
+/** Asks the device for an interval of ms. */
 int host_configure(host *h, uint32_t ms, uint64_t now) { return host_configure_raw(h, 1, duration_of_ms(ms), now); }
 
+/** Calls ConfigureReporting with this interval (none when has_interval is 0), once per configuration; the state of the call. */
 int host_configure_raw(host *h, int has_interval, google_protobuf_Duration interval, uint64_t now) {
     acme_thermo_v1_ConfigureReportingRequest req;
     if (h->cstate == 0) {   /* WOULD_BLOCK or the like: asked again next turn */
@@ -108,6 +112,7 @@ int host_configure_raw(host *h, int has_interval, google_protobuf_Duration inter
     return PHASE_DONE;
 }
 
+/** Calls ReplayReadings for count readings, taking one item every pace_ms; the state of the call. */
 int host_replay(host *h, int32_t count, uint32_t pace_ms, uint32_t deadline_ms, uint64_t now) {
     acme_thermo_v1_ReplayReadingsRequest req;
     if (h->rp.state == 0) {
@@ -122,6 +127,7 @@ int host_replay(host *h, int32_t count, uint32_t pace_ms, uint32_t deadline_ms, 
     return PHASE_DONE;
 }
 
+/** Cancels the replay in flight. */
 int32_t host_cancel(host *h, uint64_t now) {
     h->cancelled = 1;
     return thermo_link_cancel_replay_readings(&h->svc, h->rp.call_id, now);

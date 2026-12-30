@@ -84,6 +84,7 @@ static void after_failed(void) {
     scen_free(&S);
 }
 
+/** Runs the scenarios of an offer after an attempt ended; 0 when every check passes. */
 int main(void) {
     after_confirmed();
     after_rolled_back();

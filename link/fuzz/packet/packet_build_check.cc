@@ -136,6 +136,7 @@ void BuildData(Fields& f) {
 
 }  // namespace
 
+/// Builds a HELLO, an ACK or a DATA from the fields of in and checks it.
 void CheckBuild(const Bytes& in) {
   Fields f(in);
   const u32 which = f.Raw(1) % 3u;

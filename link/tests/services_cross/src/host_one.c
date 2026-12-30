@@ -74,6 +74,7 @@ static int step_uptime(uint64_t now) {
 /** One step of the host's script: the thermometer's calls, then ReportUptime. */
 static int script(uint64_t now) { return thermo_host_step(&g_thermo, now) && step_uptime(now); }
 
+/// The host of the case with two services in one package; its exit code is that of host_run.
 int main(int argc, char **argv) {
     static const host_run_case the_case = {
         .name = "two_services_one_package",

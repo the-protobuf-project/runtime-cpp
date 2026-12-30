@@ -20,6 +20,7 @@ using linkvec::SecCounters;
 
 constexpr std::uint32_t kScratch = 2048;  // above max_packet - 21 of any case of the vectors
 
+/// The security of the real core for the vector runner: enables it with the keys of the case and reads its counters.
 class Harness : public linkvec::SecHarness {
  public:
   std::string Enable(tpp_link* link, const linkvec::LinkKeys& keys) override {

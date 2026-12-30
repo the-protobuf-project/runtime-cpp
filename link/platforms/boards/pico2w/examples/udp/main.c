@@ -63,6 +63,7 @@ static void link_task(void *arg) {
     vTaskDelete(NULL);
 }
 
+/** Starts the task of the link and the scheduler; it never returns. */
 int main(void) {
     (void)xTaskCreateStatic(link_task, "link-udp", STACK_WORDS, NULL, 2, g_stack, &g_task);
     vTaskStartScheduler();

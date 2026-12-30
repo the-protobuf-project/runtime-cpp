@@ -29,14 +29,17 @@ Fake g_fake;  // the entry points are plain C functions: the fake state is a tes
 }  // namespace
 
 extern "C" {
+/// The fake tpp_link_receive: keeps the bytes and answers receive_rc.
 std::int32_t tpp_link_receive(tpp_link*, const std::uint8_t* data, std::uint32_t len, std::uint64_t) {
   g_fake.received.emplace_back(data, data + len);
   return g_fake.receive_rc;
 }
+/// The fake tpp_link_tick: keeps the time.
 std::int32_t tpp_link_tick(tpp_link*, std::uint64_t now) {
   g_fake.ticks.push_back(now);
   return TPP_LINK_OK;
 }
+/// The fake tpp_link_poll_send: gives the next outgoing unit, or nothing.
 std::int32_t tpp_link_poll_send(tpp_link*, std::uint8_t* out, std::uint32_t cap, std::uint32_t* out_len, std::uint64_t) {
   g_fake.polls++;
   *out_len = 0;
@@ -54,6 +57,7 @@ namespace {
 
 constexpr std::uint32_t kFlags = TPP_LINK_T_BOUNDARIES | TPP_LINK_T_ORDERED;
 
+/// Two ends of a pair of host queues of slots slots, with the fake link reset.
 struct Rig {
   explicit Rig(std::uint32_t slots) : ab(static_cast<std::size_t>(TPP_HOST_QUEUE_MEM(slots, 64))), ba(ab.size()), tx(64), rx(64) {
     g_fake = Fake();

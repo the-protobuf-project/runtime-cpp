@@ -102,6 +102,7 @@ static void no_trial(void) {
     scen_free(&S);
 }
 
+/** Runs the scenarios of the calls; 0 when every check passes. */
 int main(void) {
     no_trial();
     repeats();

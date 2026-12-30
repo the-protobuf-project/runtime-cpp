@@ -6,6 +6,7 @@
 #include <inttypes.h>
 #include <stdio.h>
 
+/** Prints the session events (open with the names both sides agree on, lost) and the calls that ended. */
 void report_event(void *user, const tpp_link_event *e) {
     (void)user;
     if (e->code == TPP_LINK_EV_OPEN) {
@@ -22,6 +23,7 @@ void report_event(void *user, const tpp_link_event *e) {
     }
 }
 
+/** Prints a note of the device: the first readings, replays and configurations. */
 void report_note(void *user, const device_note *n) {
     static const char service[] = "acme.thermo.v1.Thermometer";
     (void)user;

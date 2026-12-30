@@ -23,6 +23,7 @@ constexpr std::size_t kShortBytes = 48;  // up to this many bytes a mismatch pri
 
 }  // namespace
 
+/// Parses "-" (no bytes) or an even number of upper-case hex digits; false for any other text.
 bool ParseBytes(const std::string& text, Bytes* out) {
   out->clear();
   if (text == "-") {
@@ -43,6 +44,7 @@ bool ParseBytes(const std::string& text, Bytes* out) {
   return true;
 }
 
+/// Parses a decimal number of at most 20 digits that fits in 64 bits; false for empty text, a sign or any other character.
 bool ParseDec(const std::string& text, std::uint64_t* out) {
   if (text.empty() || text.size() > 20) {
     return false;
@@ -62,6 +64,7 @@ bool ParseDec(const std::string& text, std::uint64_t* out) {
   return true;
 }
 
+/// Parses a decimal number that fits in 32 bits.
 bool ParseDec32(const std::string& text, std::uint32_t* out) {
   std::uint64_t value = 0;
   if (!ParseDec(text, &value) || value > UINT32_MAX) {
@@ -71,6 +74,7 @@ bool ParseDec32(const std::string& text, std::uint32_t* out) {
   return true;
 }
 
+/// Parses exactly 8 upper-case hex digits as the u32 value.
 bool ParseHex32(const std::string& text, std::uint32_t* out) {
   if (text.size() != 8) {
     return false;
@@ -87,6 +91,7 @@ bool ParseHex32(const std::string& text, std::uint32_t* out) {
   return true;
 }
 
+/// Upper-case hex of len bytes starting at data; "-" when there are none.
 std::string ToHex(const std::uint8_t* data, std::size_t len) {
   static const char kDigits[] = "0123456789ABCDEF";
   if (len == 0 || data == nullptr) {
@@ -101,16 +106,19 @@ std::string ToHex(const std::uint8_t* data, std::size_t len) {
   return s;
 }
 
+/// Upper-case hex of bytes; "-" when it is empty.
 std::string ToHex(const Bytes& bytes) {
   return ToHex(bytes.data(), bytes.size());
 }
 
+/// The 8 upper-case hex digits of value, most significant first.
 std::string Hex32(std::uint32_t value) {
   const std::uint8_t b[4] = {static_cast<std::uint8_t>(value >> 24), static_cast<std::uint8_t>(value >> 16),
                              static_cast<std::uint8_t>(value >> 8), static_cast<std::uint8_t>(value)};
   return ToHex(b, 4);
 }
 
+/// Expected against actual bytes for a failure message: both in hex when short, else lengths and the first difference.
 std::string BytesMismatch(const Bytes& expected, const Bytes& actual) {
   if (expected.size() <= kShortBytes && actual.size() <= kShortBytes) {
     return "expected " + ToHex(expected) + ", actual " + ToHex(actual);

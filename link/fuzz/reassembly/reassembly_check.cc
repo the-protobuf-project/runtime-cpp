@@ -38,6 +38,7 @@ struct Report {
 
 }  // namespace
 
+/// Checks one input: the link it describes, opened by the scripted peer, through every step of the script.
 void CheckReassembly(const std::uint8_t* data, std::size_t size) {
   static Report report;
   ++report.runs;

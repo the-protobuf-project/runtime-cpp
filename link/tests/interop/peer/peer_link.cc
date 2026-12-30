@@ -15,6 +15,7 @@ const char* const kEventNames[] = {"",          "OPEN",   "LOST",     "CAN_SEND"
 constexpr std::uint32_t kNamesDigest = 0x50A4C0DEU, kSchemaDigest = 0x5EEDU;
 }  // namespace
 
+/// Reads a LinkSetup from the numbers of an init command, in the order of the protocol (the stream window last and optional).
 LinkSetup SetupOf(const std::vector<std::uint64_t>& n) {
   const auto u = [&n](std::size_t i) { return static_cast<std::uint32_t>(n[i]); };
   LinkSetup s;
@@ -25,14 +26,17 @@ LinkSetup SetupOf(const std::vector<std::uint64_t>& n) {
   return s;
 }
 
+/// The counters line of the protocol: "counters" and the ten counters the peer reports, in their order.
 std::string CountersLine(const tpp_link_counters& k) {
   std::string out = "counters";
   for (const std::uint32_t v : {k.packets_in, k.packets_out, k.retransmits, k.sessions_opened, k.sessions_lost, k.would_block, k.calls_expired, k.handler_bad_result, k.refused_busy, k.drop_no_slot}) out += " " + std::to_string(v);
   return out;
 }
 
+/// Releases the link.
 PeerLink::~PeerLink() { Release(); }
 
+/// Ends the link, through the factory when it has one, and forgets it.
 void PeerLink::Release() {
   if (link_ != nullptr) {
     if (factory_.release) factory_.release();
@@ -41,6 +45,7 @@ void PeerLink::Release() {
   link_ = nullptr;
 }
 
+/// Fills cfg from s, with the callbacks of this peer and the shared digests; the packet is the unit less the CRC trailer when the binding needs one.
 void PeerLink::Fill(const LinkSetup& s, tpp_link_config* cfg) {
   *cfg = {};
   cfg->struct_size = sizeof(*cfg);
@@ -71,6 +76,7 @@ void PeerLink::Fill(const LinkSetup& s, tpp_link_config* cfg) {
   }
 }
 
+/// Tries s on a link of its own and ends it: the status tpp_link_init gives, or TPP_LINK_E_INVALID_ARGUMENT for a binding without boundaries.
 std::int32_t PeerLink::Probe(const LinkSetup& s) {
   tpp_link_config cfg;
   Fill(s, &cfg);
@@ -83,6 +89,7 @@ std::int32_t PeerLink::Probe(const LinkSetup& s) {
   return rc;
 }
 
+/// Takes s and builds the link when a trial of it works; a refused setup leaves the old link as it was. @return the status of the trial or of the build
 std::int32_t PeerLink::Init(const LinkSetup& s) {
   const std::int32_t rc = Probe(s);
   if (rc != TPP_LINK_OK) return rc;  // refused: the old link, the nonce count and the open results stay as they were
@@ -91,6 +98,7 @@ std::int32_t PeerLink::Init(const LinkSetup& s) {
   return Build();
 }
 
+/// Builds the link from the setup: new state memory, a send buffer of at least 2048 bytes, and protection when security is on. @return TPP_LINK_OK or the first error (the link is then released)
 std::int32_t PeerLink::Build() {
   Release();
   refs_.clear();
@@ -106,20 +114,26 @@ std::int32_t PeerLink::Build() {
   return rc;
 }
 
+/// Brings the transport up at now with a fresh nonce.
 std::int32_t PeerLink::Up(std::uint64_t now) { return tpp_link_transport_up(link_, Nonce(this), now); }
 
+/// Takes the transport down at now.
 std::int32_t PeerLink::Down(std::uint64_t now) { return tpp_link_transport_down(link_, now); }
 
+/// Restarts like a rebooted device: transport down, a new link from the same setup, transport up. @return the status of the first step that fails, or of the transport up
 std::int32_t PeerLink::Restart(std::uint64_t now) {
   (void)tpp_link_transport_down(link_, now);  // a rebooted device lost everything: the open results end UNAVAILABLE
   const std::int32_t rc = Build();
   return rc != TPP_LINK_OK ? rc : Up(now);
 }
 
+/// Closes the session at now with reason 0.
 std::int32_t PeerLink::Close(std::uint64_t now) { return tpp_link_close(link_, 0, now); }
 
+/// Sets the MTU of the transport to mtu at now.
 std::int32_t PeerLink::SetMtu(std::uint64_t now, std::uint32_t mtu) { return tpp_link_set_mtu(link_, mtu, now); }
 
+/// Reads the counters of the link into c. @return the status of tpp_link_get_counters
 std::int32_t PeerLink::Counters(tpp_link_counters* c) const {
   *c = {};
   c->struct_size = sizeof(*c);
@@ -127,6 +141,7 @@ std::int32_t PeerLink::Counters(tpp_link_counters* c) const {
   return tpp_link_get_counters(link_, c);
 }
 
+/// Writes a line to the rig, with the fault of this peer applied: the first done line dropped, or the third delivery written twice.
 void PeerLink::Out(const std::string& line) {
   const bool delivery = line.compare(0, 8, "message ") == 0 || line.compare(0, 8, "request ") == 0 || line.compare(0, 5, "item ") == 0 || line.compare(0, 6, "ritem ") == 0;
   if (fault == Fault::kDropDone && line.compare(0, 5, "done ") == 0 && ++dones_ == 1U) return;
@@ -134,12 +149,14 @@ void PeerLink::Out(const std::string& line) {
   if (fault == Fault::kDupDelivery && delivery && ++deliveries_ == 3U) emit_(ctx_, line);
 }
 
+/// Reports a message as a "message" line. @return TPP_LINK_OK
 std::int32_t PeerLink::OnMessage(void* u, const tpp_link_message* m) {
   PeerLink* p = static_cast<PeerLink*>(u);
   p->Out("message " + std::to_string(m->channel) + " " + std::to_string(m->id) + " " + (m->acknowledged != 0U ? "1" : "0") + " " + ToHex(m->payload, m->payload_len));
   return TPP_LINK_OK;
 }
 
+/// Reports a request as a "request" line and hands it to on_request when it is set. @return TPP_LINK_OK
 std::int32_t PeerLink::OnRequest(void* u, const tpp_link_request* r) {
   PeerLink* p = static_cast<PeerLink*>(u);
   p->Out("request " + std::to_string(r->call_id) + " " + std::to_string(r->channel) + " " + std::to_string(r->id) + " " + std::to_string(r->deadline_ms) + " " +
@@ -148,6 +165,7 @@ std::int32_t PeerLink::OnRequest(void* u, const tpp_link_request* r) {
   return TPP_LINK_OK;
 }
 
+/// Reports an event as an "event" line with its name and argument (and the second argument of STREAM_FAILED), counting the losses.
 void PeerLink::OnEvent(void* u, const tpp_link_event* e) {
   PeerLink* p = static_cast<PeerLink*>(u);
   if (e->code == TPP_LINK_EV_LOST) ++p->lost;
@@ -155,12 +173,14 @@ void PeerLink::OnEvent(void* u, const tpp_link_event* e) {
   p->Out("event " + name + " " + std::to_string(e->arg) + (e->code == TPP_LINK_EV_STREAM_FAILED ? " " + std::to_string(e->arg2) : ""));
 }
 
+/// The next nonce of the link: mixed from the seed, the role and a count, never 0.
 std::uint32_t PeerLink::Nonce(void* u) {
   PeerLink* p = static_cast<PeerLink*>(u);
   const std::uint32_t v = static_cast<std::uint32_t>(tpp_soak::Mix(p->setup_.seed ^ (static_cast<std::uint64_t>(p->setup_.role) << 40U) ^ ++p->nonces_));
   return v == 0U ? 1U : v;
 }
 
+/// Reports the result of a call ("result") or of an acknowledged publish ("done") and forgets its tag.
 void PeerLink::OnResult(void* u, const tpp_link_result* r) {
   const Ref ref = *static_cast<Ref*>(u);
   ref.self->refs_.erase(ref.tag);

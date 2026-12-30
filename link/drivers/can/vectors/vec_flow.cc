@@ -12,6 +12,7 @@
 
 namespace vec {
 
+/// The bytes of hex text s; none for "-".
 std::vector<uint8_t> unhex(const std::string &s) {
     std::vector<uint8_t> out;
     if (s == "-") return out;
@@ -19,6 +20,7 @@ std::vector<uint8_t> unhex(const std::string &s) {
     return out;
 }
 
+/// The n bytes at d as upper-case hex.
 std::string hex(const uint8_t *d, size_t n) {
     std::string s;
     char b[3];
@@ -29,14 +31,17 @@ std::string hex(const uint8_t *d, size_t n) {
     return s.empty() ? "-" : s;
 }
 
+/// id as 8 hex digits.
 std::string id8(uint32_t id) {
     char b[16];
     std::snprintf(b, sizeof b, "%08X", id);
     return b;
 }
 
+/// The number of argument k of a vector line (decimal or 0x hex).
 uint32_t num(const Args &a, const char *k) { return static_cast<uint32_t>(std::strtoul(a.at(k).c_str(), nullptr, 0)); }
 
+/// can_fc_parse of a vector: parses the flow control frame and gives the result as the vectors write it.
 std::string can_fc_parse(const Args &a) {
     const std::vector<uint8_t> fr = unhex(a.at("frame"));
     uint8_t bs = 0, st = 0;

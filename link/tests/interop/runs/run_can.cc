@@ -60,12 +60,14 @@ class Script {
   RunOptions o_;
 };
 
+/// Prints "ok" or "FAILED" and name. @return ok
 bool Script::Step(const char* name, bool ok) {
   std::printf("%s: %s\n", ok ? "ok" : "FAILED", name);
   std::fflush(stdout);
   return ok;
 }
 
+/// Waits for a line of side s that starts with prefix and takes it out; see the declaration in the class.
 bool Script::Next(int s, const std::string& prefix, std::string* line) {
   const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(kWaitMs);
   while (std::chrono::steady_clock::now() < end) {
@@ -93,6 +95,7 @@ bool Script::Next(int s, const std::string& prefix, std::string* line) {
   return false;
 }
 
+/// Starts both peers on two free UDP ports, inits them and waits for both sessions to open. @return false when a step fails
 bool Script::Start() {
   const std::uint32_t port[2] = {FreeUdpPort(), FreeUdpPort()};
   if (port[0] == 0U || port[1] == 0U || port[0] == port[1]) return std::printf("no free UDP port\n"), false;
@@ -108,6 +111,7 @@ bool Script::Start() {
   return Next(0, "event OPEN", &l) && Next(1, "event OPEN", &l);
 }
 
+/// Publishes p acknowledged from side s and checks the done line and the bytes at the other side.
 bool Script::Publish(int s, std::uint32_t chan, std::uint32_t id, std::uint32_t tag, const std::vector<std::uint8_t>& p) {
   std::string l;
   const std::string hex = ToHex(p.data(), p.size());
@@ -115,6 +119,7 @@ bool Script::Publish(int s, std::uint32_t chan, std::uint32_t id, std::uint32_t 
   return Next(s, "done " + std::to_string(tag) + " 0", &l) && Next(1 - s, "message " + std::to_string(chan) + " " + std::to_string(id) + " 1 ", &l) && l.substr(l.rfind(' ') + 1U) == hex;
 }
 
+/// Calls from side s with req, answers at the other side with rep, and checks the result carries rep.
 bool Script::Call(int s, std::uint32_t tag, const std::vector<std::uint8_t>& req, const std::vector<std::uint8_t>& rep) {
   std::string l;
   (void)Send(s, "call 0 1 50 15000 " + std::to_string(tag) + " " + ToHex(req.data(), req.size()));
@@ -125,12 +130,14 @@ bool Script::Call(int s, std::uint32_t tag, const std::vector<std::uint8_t>& req
   return Next(s, "result " + std::to_string(tag) + " 0 ", &l) && l.substr(l.rfind(' ') + 1U) == ToHex(rep.data(), rep.size());
 }
 
+/// Pings from side s and waits for its done line.
 bool Script::Ping(int s, std::uint32_t tag) {
   std::string l;
   (void)Send(s, "ping 0 " + std::to_string(tag));
   return Next(s, "done " + std::to_string(tag) + " 0", &l);
 }
 
+/// Runs the steps of the script in order, stops the peers and prints the verdict. @return 0 when every step held, 1 otherwise
 int Script::Run() {
   std::string l;
   bool ok = Step("two peers, one session over CAN frames", Start());
@@ -151,6 +158,7 @@ int Script::Run() {
 }
 }  // namespace
 
+/// Runs the scripted CAN run of o. @return 0 when every check held, 1 otherwise
 int RunCanScript(const RunOptions& o) {
   Script s(o);
   return s.Run();

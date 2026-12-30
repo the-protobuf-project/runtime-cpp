@@ -7,6 +7,7 @@
 
 #include "nvs_flash.h"
 
+/** Starts NVS, and erases and starts it again when the partition is full or of a newer version; true when it runs. */
 bool example_storage_start(void) {
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {

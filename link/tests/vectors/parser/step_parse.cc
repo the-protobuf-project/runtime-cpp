@@ -75,6 +75,7 @@ bool CheckNames(const Spec& spec, Step const* st, std::string* error) {
 
 }  // namespace
 
+/// Parses the tokens of one step line into *out; false with the reason in *error.
 bool ParseStep(const std::vector<std::string>& tokens, const std::string& text, int line, Step* out, std::string* error) {
   *out = Step();
   out->line = line;

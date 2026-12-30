@@ -42,6 +42,7 @@ static void in_trial(scen *s) {
     scen_step(s);
 }
 
+/** Acts as the updater until the attempt ends, the power is cut or an offer is refused, restarting the device when the core asks; the SCEN_ result. */
 uint32_t scen_host(scen *s) {
     while (s->steps++ < SCEN_MAX_STEPS) {
         tpp_updates_status st;

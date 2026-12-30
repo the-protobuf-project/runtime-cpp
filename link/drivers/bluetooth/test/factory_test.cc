@@ -10,6 +10,7 @@ namespace {
 
 using bttest::Rig;
 
+/// The tests of the C factory of the binding.
 class Factory : public bttest::BtTest {};
 
 /// True when every byte of c is zero, as a failed factory must leave it.

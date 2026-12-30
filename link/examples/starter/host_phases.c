@@ -122,6 +122,7 @@ static int phase_deadline(host *h, uint64_t now) {
     return PHASE_DONE;
 }
 
+/** One turn of the current phase; PHASE_DONE after the last. */
 int host_phase(host *h, uint64_t now) {
     static int (*const phases[HOST_PHASES])(host *, uint64_t) = {phase_open,   phase_readings, phase_configure, phase_configure_edges,
                                                                  phase_replay, phase_refused,  phase_cancel,    phase_deadline};

@@ -9,6 +9,7 @@ namespace {
 using bttest::Duo;
 using btfake::Bytes;
 
+/// The tests of two links talking end to end over the fake stack.
 class EndToEnd : public bttest::BtTest {
  protected:
   // A publish with acknowledgement and a call, each way: true when all four finished with the status 0 and the right bytes.

@@ -25,6 +25,7 @@ static int g_opened, g_failed;
 static uint32_t g_poll_every;
 static uint64_t g_next_poll;
 
+/// Prints a mismatch with the script (printf form) and marks the run as failed.
 void host_run_mismatch(const char *format, ...) {
     va_list args;
     va_start(args, format);
@@ -35,6 +36,7 @@ void host_run_mismatch(const char *format, ...) {
     g_failed = 1;
 }
 
+/// Sets the time between two polls of the services, in ms (0: every turn).
 void host_run_poll_every(uint32_t ms) { g_poll_every = ms; }
 
 /* The application's own events; the hub calls it after the services. */
@@ -109,6 +111,7 @@ static int loop(const host_run_case *c, uint64_t started) {
     return over ? 0 : EXIT_TIMEOUT;
 }
 
+/// Runs the host of the case (host LOCAL_PORT PEER_PORT); the exit code of the program (0 ok, 1 a check failed, 2 usage, 3 timeout, 4 port taken).
 int host_run(const host_run_case *c, int argc, char **argv) {
     uint32_t local = 0, peer = 0;
     int rc;

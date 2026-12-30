@@ -45,6 +45,7 @@ std::string Replay(const char* self, const tpp_interop::RunOptions& o, const tpp
 }
 }  // namespace
 
+/// Runs the orchestrator: reads the options, then runs the CAN script, the scenarios, the stream seeds or the seeds of each profile. @return 0 when every check passed, 1 when one failed, 2 for a bad command line
 int main(int argc, char* const* argv) {
   signal(SIGPIPE, SIG_IGN);  // a peer that died must not kill us
   tpp_interop::RunOptions base;

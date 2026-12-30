@@ -32,6 +32,7 @@ void ExpectBalanced(const char* what) {
   EXPECT_LE(s.max_depth, 1U) << what;
 }
 
+/// The fixture: a handover queue of 4 slots of 8 bytes, with the counters of the critical sections reset.
 class Locked : public testing::Test {
  protected:
   Locked() : mem_((tpp_link_handover_memory_size(4, 8) + 7) / 8) { tpp_link_critical_host_reset(); }

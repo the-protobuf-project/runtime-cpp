@@ -45,6 +45,7 @@ std::uint32_t NonceThunk(void* user) {
 
 }  // namespace
 
+/// Prepares a run of c (a link case of the file at path) and the events it ignores; nothing enters the core yet.
 Runner::Runner(const std::string& path, const Case& c) : path_(path), case_(c) {
   for (const std::string& name : c.ignored) {
     std::uint32_t code = 0;
@@ -54,12 +55,14 @@ Runner::Runner(const std::string& path, const Case& c) : path_(path), case_(c) {
   }
 }
 
+/// Gives the link back.
 Runner::~Runner() {
   if (link_ != nullptr) {
     (void)tpp_link_deinit(link_);
   }
 }
 
+/// Fills cfg_ from the "link" keys of the case.
 void Runner::BuildConfig() {
   const LinkKeys& k = case_.link;
   codecs_ = k.codecs;
@@ -97,6 +100,7 @@ void Runner::BuildConfig() {
   max_mtu_ = k.mtu;
 }
 
+/// Builds the configuration, asks for the state size and calls tpp_link_init; false (and a failure) when it cannot.
 bool Runner::Setup() {
   BuildConfig();
   const std::uint32_t bytes = tpp_link_state_size(&cfg_);
@@ -114,6 +118,7 @@ bool Runner::Setup() {
   return SetupSecurity();  // a required side: the crypto interface and the keys of the case
 }
 
+/// Runs the case; true when every step passed and the record is empty at "end", else *failure says where and why.
 bool Runner::Run(Failure* failure) {
   *failure = Failure();
   failure_ = Failure();
@@ -136,6 +141,7 @@ bool Runner::Run(Failure* failure) {
   return !failed_;
 }
 
+/// Runs one step: a checking step reads the core, any other step first needs an empty record.
 void Runner::Exec(const Step& s) {
   switch (s.op) {
     case Op::kEphemeral: case Op::kSendCounter:

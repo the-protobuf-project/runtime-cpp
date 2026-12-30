@@ -13,6 +13,7 @@ constexpr std::uint32_t kIdA = 0x100, kIdB = 0x101;
 constexpr int kMaxSteps = 256;
 }  // namespace
 
+/// Sets the link up over CAN frames, made by the CAN driver's factory on the UDP frame port. @return false, with an err line, when the flags are not 5 or the link refuses the setup
 bool RtPeer::InitCan(const LinkSetup& s) {
   if (s.flags != (TPP_LINK_T_BOUNDARIES | TPP_LINK_T_ORDERED)) {  // spec.md 4.8: boundaries and order, and nothing else
     Print("err init failed: FLAGS must be 5 over CAN frames");
@@ -50,6 +51,7 @@ bool RtPeer::InitCan(const LinkSetup& s) {
   return true;
 }
 
+/// Steps the CAN conn until a step sends no frame, at most kMaxSteps times. @return true when it stopped at kMaxSteps, so more frames may be waiting
 bool RtPeer::StepCan() {
   for (int i = 0; i < kMaxSteps; ++i) {
     std::uint64_t next = 0;
@@ -59,8 +61,10 @@ bool RtPeer::StepCan() {
   return true;
 }
 
+/// The descriptor to wait on: the CAN frame port or the UDP socket, -1 before init.
 int RtPeer::Fd() const { return !ready_ ? -1 : (a_.can ? tpp_can_udp_fd(&port_) : udp_.fd); }
 
+/// Writes the ISO-TP counters of the CAN conn to stderr, when it has them.
 void RtPeer::PrintCanCounters() const {
   const tpp_isotp_counters* c = tpp_link_can_counters(&conn_);
   if (c == nullptr) return;

@@ -15,6 +15,7 @@ int Usage() {
 }
 }  // namespace
 
+/// Runs the soak over the seeds and profiles of the arguments and prints a row per seed; 0 when every seed passed, 1 otherwise.
 int main(int argc, char* const* argv) {
   std::uint64_t seeds = 5, first = 1, messages = 10000, mtu = 0, calls = 1;
   const char* profile = "all";

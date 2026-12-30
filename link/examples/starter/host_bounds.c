@@ -82,6 +82,7 @@ static int run_step(host *h, uint64_t now) {
     }
 }
 
+/** One turn of the bounds steps; PHASE_DONE after the last. */
 int host_bounds_phase(host *h, uint64_t now) {
     int rc;
     if (h->since == 0u) h->since = now;

@@ -11,6 +11,7 @@ namespace {
 constexpr std::uint32_t kBadSlots = 256;
 }  // namespace
 
+/// Builds the link and the bad link of one side; check ok().
 Node::Node(const NodeSetup& s, Ledger& ledger) : s_(s), ledger_(ledger) {
   cfg_.struct_size = sizeof(cfg_);
   cfg_.abi_version = TPP_LINK_ABI_VERSION;
@@ -66,11 +67,13 @@ Node::Node(const NodeSetup& s, Ledger& ledger) : s_(s), ledger_(ledger) {
   ok_ = tpp_host_pump_init(&pump_, &pc) == TPP_LINK_OK;
 }
 
+/// Starts the handshake.
 void Node::Start(std::uint64_t now) {
   now_ = now;
   (void)tpp_link_transport_up(link_, Nonce(this), now);
 }
 
+/// One step at now: the bad link releases due units, pending replies are offered, the pump moves bytes.
 void Node::Step(std::uint64_t now) {
   now_ = now;
   (void)tpp_host_bad_advance(&bad_, now);
@@ -89,17 +92,20 @@ void Node::Step(std::uint64_t now) {
   if (tpp_host_pump_step(&pump_, now) != TPP_LINK_OK) ++step_errors;
 }
 
+/// The earliest deadline of the link and the bad link; UINT64_MAX when neither has one.
 std::uint64_t Node::NextDeadline() const {
   const std::uint64_t a = tpp_link_next_deadline(link_), b = tpp_host_bad_next_deadline(&bad_);
   return a < b ? a : b;
 }
 
+/// A number that changes whenever anything moved here: units sent and received, and callbacks.
 std::uint64_t Node::Activity() const {
   tpp_host_pump_stats st;
   tpp_host_pump_stats_get(&pump_, &st);
   return st.rx_units + st.tx_units + events_;
 }
 
+/// The link's counters.
 tpp_link_counters Node::Counters() const {
   tpp_link_counters c = {};
   c.struct_size = sizeof(c);
@@ -108,12 +114,14 @@ tpp_link_counters Node::Counters() const {
   return c;
 }
 
+/// What the bad link did.
 tpp_host_bad_counters Node::BadStats() const {
   tpp_host_bad_counters c;
   tpp_host_bad_stats(&bad_, &c);
   return c;
 }
 
+/// Offers the reply of a call; true when it is done with (accepted, or no longer possible).
 bool Node::TryReply(const PendingReply& r) {
   const std::uint32_t n = ReplyLen(s_.seed, r.key, r.counter);
   std::uint8_t buf[kMaxMessage];
@@ -123,6 +131,7 @@ bool Node::TryReply(const PendingReply& r) {
   return rc != TPP_LINK_E_WOULD_BLOCK;  // any other refusal: the call is gone (expired, session lost); drop the reply
 }
 
+/// Records a delivered publish in the ledger.
 std::int32_t Node::OnMessage(void* u, const tpp_link_message* m) {
   Node* n = static_cast<Node*>(u);
   ++n->events_;
@@ -130,6 +139,7 @@ std::int32_t Node::OnMessage(void* u, const tpp_link_message* m) {
   return TPP_LINK_OK;
 }
 
+/// Records a delivered request in the ledger and replies to it, now or later.
 std::int32_t Node::OnRequest(void* u, const tpp_link_request* r) {
   Node* n = static_cast<Node*>(u);
   ++n->events_;
@@ -141,6 +151,7 @@ std::int32_t Node::OnRequest(void* u, const tpp_link_request* r) {
   return TPP_LINK_OK;
 }
 
+/// Counts the opens and losses; a loss starts a new session and drops the replies of the old one.
 void Node::OnEvent(void* u, const tpp_link_event* e) {
   Node* n = static_cast<Node*>(u);
   ++n->events_;
@@ -152,12 +163,14 @@ void Node::OnEvent(void* u, const tpp_link_event* e) {
   }
 }
 
+/// A fresh non-zero nonce, from the seed, the side and a count.
 std::uint32_t Node::Nonce(void* u) {
   Node* n = static_cast<Node*>(u);
   const std::uint32_t v = static_cast<std::uint32_t>(Mix(n->s_.seed ^ (static_cast<std::uint64_t>(n->s_.index) << 40) ^ ++n->nonces_));
   return v == 0U ? 1U : v;
 }
 
+/// Gives the result of a sent message to the ledger.
 void Node::OnResult(void* u, const tpp_link_result* r) {
   const Ref* ref = static_cast<Ref*>(u);
   ++ref->node->events_;

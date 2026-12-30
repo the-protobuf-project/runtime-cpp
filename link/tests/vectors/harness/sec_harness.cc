@@ -10,10 +10,12 @@ SecFactory g_factory = nullptr;
 
 }  // namespace
 
+/// Registers the security factory of this binary; a second call replaces the first.
 void RegisterSecurity(SecFactory factory) {
   g_factory = factory;
 }
 
+/// The registered factory, or null when this binary cannot run protected sessions.
 SecFactory Security() {
   return g_factory;
 }

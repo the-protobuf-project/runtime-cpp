@@ -30,10 +30,13 @@ unsigned StatusOf(std::int32_t result) {
 
 }  // namespace
 
+/// Counts one event of kind which, for the report.
 void Model::Bump(int which) { ++g_total[which]; }
 
+/// How many events of kind which were counted.
 std::uint64_t Model::Total(int which) { return g_total[which]; }
 
+/// A new session: forgets what was sent and consumed.
 void Model::NewSession() {
   sent_.clear();
   std::fill(std::begin(consumed_), std::end(consumed_), 0u);
@@ -41,6 +44,7 @@ void Model::NewSession() {
   for (auto& row : delivered_at_) std::fill(std::begin(row), std::end(row), 0u);
 }
 
+/// Notes a packet that the peer sent: its message, its ids and the bytes it covers.
 void Model::NoteSent(const DataSpec& s) {
   Sent& m = sent_[Key(s.channel, s.ack, s.seq)];
   const bool first = s.frag == 0 || s.offset == 0;
@@ -51,12 +55,14 @@ void Model::NoteSent(const DataSpec& s) {
   for (std::uint32_t i = 0; i < s.n && from + i < 512; ++i) m.covered.set(from + i);
 }
 
+/// Starts one packet of the peer, with what it carries.
 void Model::Begin(const Context& context) {
   context_ = context;
   deliveries_ = acked_ = 0;
   ack_seen_ = false;
 }
 
+/// Checks one delivery against what the peer sent.
 void Model::Delivered(unsigned channel, std::uint32_t id, unsigned ack, const std::uint8_t* payload, std::uint32_t length, std::int32_t result) {
   ++g_total[0];
   Trace(ack != 0 ? "deliver!" : "deliver", payload, length);
@@ -84,6 +90,7 @@ void Model::Delivered(unsigned channel, std::uint32_t id, unsigned ack, const st
   at = consumed_[channel] + 1;
 }
 
+/// Checks a final ACK of the link: its status is the result of the delivery it answers.
 void Model::FinalAck(unsigned channel, unsigned seq, unsigned status) {
   Bump(7);
   if (last_ack_[channel] != static_cast<int>(seq)) ++consumed_[channel];  // a new message was answered; a repeat is the same seq
@@ -94,6 +101,7 @@ void Model::FinalAck(unsigned channel, unsigned seq, unsigned status) {
   }
 }
 
+/// Ends one packet: an acknowledged delivery must have had its ACK.
 void Model::End() {
   if (acked_ > 0 && context_.valid) TPP_FUZZ_CHECK(ack_seen_);  // an acknowledged delivery is answered with its seq
 }

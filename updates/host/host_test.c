@@ -100,6 +100,7 @@ static void rolled_back_alone(void) {
     rig_close(&R);
 }
 
+/** Runs a clean update, then the same with a lost request or reply at each call; 0 when every check passes. */
 int main(void) {
     uint32_t calls = 0u, ds = 0u, hs = 0u;
     (void)clean(3072u, RIG_UNIT, &calls, &ds, &hs);
