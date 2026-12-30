@@ -52,8 +52,8 @@ int32_t tpp_bt_wake(void *state) {
     return TPP_LINK_OK;
 }
 
-/* One unit that Link took, to the stack: a notification is opened, and the unit is refused (WOULD_BLOCK) until the stack reported it; the pump offers it
-   again and it is then taken. A connection that is down takes every unit and sends none: the DOWN tells Link. */
+/** One unit that Link took, to the stack: a notification is opened, and the unit is refused (WOULD_BLOCK) until the stack reported it; the pump offers it
+   again and it is then taken. A connection that is down takes every unit and sends none: the DOWN tells Link. @param user the binding @param unit the unit @param len its bytes @return TPP_LINK_OK, or WOULD_BLOCK to be offered again */
 static int32_t send(void *user, const uint8_t *unit, uint32_t len) {
     tpp_bt_binding *b = (tpp_bt_binding *)user;
     if (b->up == 0u || b->failed != 0u) {
@@ -91,7 +91,7 @@ static int32_t send(void *user, const uint8_t *unit, uint32_t len) {
     return b->up != 0u ? TPP_LINK_E_WOULD_BLOCK : TPP_LINK_OK;
 }
 
-/* One received unit, when the next thing in the queue is one; an event comes first (a received unit never passes a DOWN). */
+/** One received unit, when the next thing in the queue is one; an event comes first (a received unit never passes a DOWN). @param user the binding @param buf receives the unit @param cap its bytes @param len receives the unit's bytes, 0 for none @return TPP_LINK_OK */
 static int32_t receive(void *user, uint8_t *buf, uint32_t cap, uint32_t *len) {
     tpp_bt_binding *b = (tpp_bt_binding *)user;
     *len = 0u;

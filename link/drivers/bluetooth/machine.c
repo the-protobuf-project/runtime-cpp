@@ -6,13 +6,13 @@
 #include "link/drivers/bluetooth/binding.h"
 #include "link/drivers/shared/word.h"
 
-/* Hand out event kind with the unit size next; at most one waits, and none is made while one does. */
+/** Hand out event kind with the unit size next; at most one waits, and none is made while one does. @param b the binding @param kind the event kind @param unit the unit size that goes with it */
 static void raise(tpp_bt_binding *b, uint32_t kind, uint32_t unit) {
     b->ev_kind = kind;
     b->ev_unit = unit;
 }
 
-/* The transport is down: the event, or nothing when Link was never told that it was up (an UP that waits is taken back). */
+/** The transport is down: the event, or nothing when Link was never told that it was up (an UP that waits is taken back). @param b the binding */
 static void down(tpp_bt_binding *b) {
     b->note = TPP_BT_NOTE_NONE;
     b->refused = 0u;
@@ -33,13 +33,13 @@ void tpp_bt_fail(tpp_bt_binding *b) {
     }
 }
 
-/* The unit size for an ATT MTU: ATT_MTU - 3, at most the largest unit, at least 20. */
+/** The unit size for an ATT MTU: ATT_MTU - 3, at most the largest unit, at least 20. @param b the binding @param att the ATT MTU @return the unit size */
 static uint32_t unit_of(const tpp_bt_binding *b, int32_t att) {
     const uint32_t u = att > 3 ? (uint32_t)att - 3u : 0u;
     return u < TPP_BT_UNIT_MIN ? TPP_BT_UNIT_MIN : (u > b->max_unit ? b->max_unit : u);
 }
 
-/* A central connected: every connection starts at 20, whatever the one before had. */
+/** A central connected: every connection starts at 20, whatever the one before had. @param b the binding @param generation the generation of the connection */
 static void connected(tpp_bt_binding *b, uint8_t generation) {
     down(b);
     b->gen = generation;
@@ -49,14 +49,14 @@ static void connected(tpp_bt_binding *b, uint8_t generation) {
     b->retry_at = 0u;
 }
 
-/** The central went away: the link goes down and the unit is the smallest again, until the next connection agrees on an MTU. */
+/** The central went away: the link goes down and the unit is the smallest again, until the next connection agrees on an MTU. @param b the binding */
 static void disconnected(tpp_bt_binding *b) {
     down(b);
     b->connected = b->subscribed = b->failed = b->reup = 0u;
     b->unit = TPP_BT_UNIT_MIN;
 }
 
-/* "Up" is the subscription that the stack reported; a new one also ends a failure (use). */
+/** "Up" is the subscription that the stack reported; a new one also ends a failure (use). @param b the binding @param on non-zero when the central subscribed, 0 when it stopped */
 static void subscribed(tpp_bt_binding *b, int on) {
     b->failed = 0u;
     b->subscribed = on != 0 ? 1u : 0u;
@@ -68,7 +68,7 @@ static void subscribed(tpp_bt_binding *b, int on) {
     }
 }
 
-/** The ATT MTU changed: a new unit size, which an up link reports as a UNIT event. */
+/** The ATT MTU changed: a new unit size, which an up link reports as a UNIT event. @param b the binding @param att the new ATT MTU */
 static void mtu(tpp_bt_binding *b, int32_t att) {
     const uint32_t u = unit_of(b, att);
     if (u != b->unit) {
@@ -79,7 +79,7 @@ static void mtu(tpp_bt_binding *b, int32_t att) {
     }
 }
 
-/* The report of the open notification: taken, "not now" (offer it again, a millisecond later) or a failure. */
+/** The report of the open notification: taken, "not now" (offer it again, a millisecond later) or a failure. @param b the binding @param value 0, WOULD_BLOCK or another error, as the stack reported it */
 static void notified(tpp_bt_binding *b, int32_t value) {
     if (b->note != TPP_BT_NOTE_OPEN) {
         return;
@@ -96,7 +96,7 @@ static void notified(tpp_bt_binding *b, int32_t value) {
     }
 }
 
-/* The record in rec: used up, except a write that is to go to Link, which stays (pend_unit). */
+/** The record in rec: used up, except a write that is to go to Link, which stays (pend_unit). @param b the binding */
 static void apply(tpp_bt_binding *b) {
     tpp_bt_record r;
     memcpy(&r, b->rec, sizeof r);
@@ -122,7 +122,7 @@ static void apply(tpp_bt_binding *b) {
     }
 }
 
-/** Takes the next unit that the stack's task handed over into the receive buffer; 1 when one was taken. */
+/** Takes the next unit that the stack's task handed over into the receive buffer; 1 when one was taken. @param b the binding @return 1 when a unit was taken, else 0 */
 static int fill(tpp_bt_binding *b) {
     uint32_t n = 0u;
     if (tpp_link_handover_get(&b->sink.queue, b->rec, TPP_BT_HEAD + b->sink.cap, &n) != TPP_LINK_OK || n < TPP_BT_HEAD) {
@@ -132,7 +132,7 @@ static int fill(tpp_bt_binding *b) {
     return 1;
 }
 
-/* Everything that was queued before a refused record has been read: the transport goes down, so that no loss is silent. */
+/** Everything that was queued before a refused record has been read: the transport goes down, so that no loss is silent. @param b the binding */
 static void lost(tpp_bt_binding *b) {
     if (b->connected == 0u) {
         return;
@@ -145,7 +145,7 @@ static void lost(tpp_bt_binding *b) {
     }
 }
 
-/* The queue is empty after a loss of the use kind: up again. */
+/** The queue is empty after a loss of the use kind: up again. @param b the binding @return 1 when the link came up again, else 0 */
 static int again(tpp_bt_binding *b) {
     const int ok = b->connected != 0u && b->subscribed != 0u && b->failed == 0u;
     b->reup = 0u;

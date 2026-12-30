@@ -9,40 +9,42 @@
 #include "link/drivers/shared/word.h"
 #include "tpp/link.h"
 
-/* The operations on the shared 32-bit words are those of word.h: the compiler's C11 atomic builtins where the CPU has lock-free 32-bit atomics, and
+/** The operations on the shared 32-bit words are those of word.h: the compiler's C11 atomic builtins where the CPU has lock-free 32-bit atomics, and
    a critical section that the platform supplies (critical.h) where it has not. The algorithm below is the same for both; the lock is held only for
    one word, never while a record is copied. <stdatomic.h> is not used because the include path of the arm-none-eabi toolchain of this repository
-   reaches libstdc++'s stdatomic.h first, which is empty in C. */
+   reaches libstdc++'s stdatomic.h first, which is empty in C. This one is the load with acquire. */
 #define LOAD_ACQUIRE(p) tpp_link_word_load(p)
-#define STORE_RELEASE(p, v) tpp_link_word_store((p), (v))
-#define CLAIM(p, expected, v) tpp_link_word_claim((p), (expected), (v))
+#define STORE_RELEASE(p, v) tpp_link_word_store((p), (v)) ///< The store with release, of word.h.
+#define CLAIM(p, expected, v) tpp_link_word_claim((p), (expected), (v)) ///< The compare-and-swap, of word.h.
 
-#define MAX_SLOTS 1024u
-#define MAX_RECORD 65535u
-#define SLOT_HEAD 8u /* the sequence word and the length */
+#define MAX_SLOTS 1024u   /**< the most slots of one queue */
+#define MAX_RECORD 65535u /**< the largest record, in bytes */
+#define SLOT_HEAD 8u      /**< the sequence word and the length */
 
-/* The state, in the bytes of the caller's union. mem is NULL for a queue that was never made. */
+/** The state, in the bytes of the caller's union. mem is NULL for a queue that was never made. */
 typedef struct state {
-    uint8_t *mem;
-    uint32_t tail;    /* shared word: next position to claim: every producer */
-    uint32_t head;    /* next position to read: the consumer only */
-    uint32_t mask, stride, record;
+    uint8_t *mem;     /**< the caller's memory of the slots */
+    uint32_t tail;    /**< shared word: next position to claim: every producer */
+    uint32_t head;    /**< next position to read: the consumer only */
+    uint32_t mask;    /**< the slots less one: a position and the mask give the slot */
+    uint32_t stride;  /**< the bytes of one slot, head included */
+    uint32_t record;  /**< the largest record, in bytes */
 } state;
 
 _Static_assert(sizeof(state) <= sizeof(tpp_link_handover), "the queue state fits the caller's union");
 _Static_assert(_Alignof(state) <= _Alignof(tpp_link_handover), "the union aligns the queue state");
 
-/* The slot of position pos: a sequence word, the length, then the record. */
+/** The slot of position pos: a sequence word, the length, then the record. @param s the queue's state @param pos the position @return the slot's sequence word */
 static uint32_t *seq_of(const state *s, uint32_t pos) {
     return (uint32_t *)(void *)(s->mem + (size_t)(pos & s->mask) * s->stride);
 }
 
-/** The length word of a slot, right after its sequence word. */
+/** The length word of a slot, right after its sequence word. @param seq the slot's sequence word @return its length word */
 static uint32_t *len_of(uint32_t *seq) {
     return (uint32_t *)(void *)((uint8_t *)(void *)seq + sizeof(uint32_t));
 }
 
-/** The data of a slot, after its head. */
+/** The data of a slot, after its head. @param seq the slot's sequence word @return its data */
 static uint8_t *data_of(uint32_t *seq) {
     return (uint8_t *)(void *)seq + SLOT_HEAD;
 }
@@ -76,7 +78,7 @@ int32_t tpp_link_handover_init(tpp_link_handover *q, void *memory, uint32_t memo
     return TPP_LINK_OK;
 }
 
-/* Claims the next slot and copies head and then body into it; see tpp_link_handover_put2. */
+/** Claims the next slot and copies head and then body into it; see tpp_link_handover_put2. @param s the queue's state @param head the first part @param head_len its bytes @param body the second part @param body_len its bytes @return as tpp_link_handover_put2 */
 static int32_t put_parts(state *s, const void *head, uint32_t head_len, const void *body, uint32_t body_len) {
     uint32_t pos = tpp_link_word_peek(&s->tail);
     for (;;) {

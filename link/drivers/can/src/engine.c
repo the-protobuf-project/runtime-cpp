@@ -8,7 +8,12 @@
 #include "link/drivers/can/src/engine.h"
 #include "tpp/link/codes.h"
 
-enum { kRecoverMinMs = 1000, kRecoverMaxMs = 60000, kLooks = 2 };
+/** The times and counts of the pass. */
+enum {
+    kRecoverMinMs = 1000,  ///< the first wait before a recovery from bus-off, in ms
+    kRecoverMaxMs = 60000, ///< the longest wait before a recovery, in ms: the wait doubles up to it while no peer is seen
+    kLooks = 2             ///< the passes of the events hook that wait for Link to take a unit that filled the hand-over
+};
 
 int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) {
     const int fd = (o->flags & TPP_CAN_F_FD) != 0u;
@@ -30,7 +35,7 @@ int32_t tpp_can_drv_init(tpp_link_can_state *st, const tpp_link_can_options *o) 
     return rc;
 }
 
-/** The transport goes down: everything of the unit under way is dropped, the port is told to abort its queue (spec.md 4.8). */
+/** The transport goes down: everything of the unit under way is dropped, the port is told to abort its queue (spec.md 4.8). @param st the state of the driver */
 static void go_down(tpp_link_can_state *st) {
     tpp_isotp_tx_abort(&st->tx);
     tpp_isotp_rx_abort(&st->rx);
@@ -45,7 +50,7 @@ static void go_down(tpp_link_can_state *st) {
     }
 }
 
-/** The bus state changed: bus-off or stopped takes the link down (and starts a recovery when the controller does not recover by itself); active again brings it back up. */
+/** The bus state changed: bus-off or stopped takes the link down (and starts a recovery when the controller does not recover by itself); active again brings it back up. @param st the state of the driver @param now the time now, in ms @param state the new bus state (TPP_CAN_BUS_*) */
 static void on_state(tpp_link_can_state *st, uint64_t now, uint8_t state) {
     if (state == TPP_CAN_BUS_OFF || state == TPP_CAN_STOPPED) {
         st->ctr.bus_off += state == TPP_CAN_BUS_OFF;
@@ -68,7 +73,7 @@ static void on_state(tpp_link_can_state *st, uint64_t now, uint8_t state) {
     }
 }
 
-/** A frame of the port: only the peer's identifier in this link's format is the engine's (an FD frame on a classic link is counted and ignored). */
+/** A frame of the port: only the peer's identifier in this link's format is the engine's (an FD frame on a classic link is counted and ignored). @param st the state of the driver @param now the time now, in ms @param f the frame */
 static void on_frame(tpp_link_can_state *st, uint64_t now, const tpp_can_frame *f) {
     tpp_isotp_rx_out out;
     if (!st->up || f->id != st->rx_id || (f->flags & TPP_CAN_F_EXT) != (st->flags & TPP_CAN_F_EXT)) return;
@@ -91,7 +96,7 @@ static void on_frame(tpp_link_can_state *st, uint64_t now, const tpp_can_frame *
     if (out.unit != NULL) tpp_can_hand_put(st, out.unit_len);
 }
 
-/** A frame was sent or failed: frees the controller for the next one, and tells the ISO-TP sender or receiver whose frame it was. */
+/** A frame was sent or failed: frees the controller for the next one, and tells the ISO-TP sender or receiver whose frame it was. @param st the state of the driver @param now the time now, in ms @param e the SENT event */
 static void on_sent(tpp_link_can_state *st, uint64_t now, const tpp_can_event *e) {
     st->inflight = 0;
     if (e->tag == TPP_CAN_TAG_FC) {
@@ -103,7 +108,7 @@ static void on_sent(tpp_link_can_state *st, uint64_t now, const tpp_can_event *e
     }
 }
 
-/** Runs the ISO-TP timers at now: an expired sender or receiver aborts, and a flow control that was never sent (N_Ar) is counted. */
+/** Runs the ISO-TP timers at now: an expired sender or receiver aborts, and a flow control that was never sent (N_Ar) is counted. @param st the state of the driver @param now the time now, in ms */
 static void timers(tpp_link_can_state *st, uint64_t now) {
     int expired = tpp_isotp_tx_tick(&st->tx, now);
     expired |= tpp_isotp_rx_tick(&st->rx, now);
@@ -125,7 +130,7 @@ static void timers(tpp_link_can_state *st, uint64_t now) {
  * What a pass does: the events of the port, the timers and the next frame. A unit that filled the hand-over (fresh) is waited for: no frame is looked at until Link has taken
  * it (tpp_can_drv_take), so that the next first frame finds the room (spec.md 4.8, Receiver: where Link takes each unit before the binding handles the next frame, H is 1).
  * look is 1 for the pass of the events hook (the step's own looks): it waits for kLooks passes only, the two of a step (events, pump, events), and then gives up, so that a
- * Link that does not take is answered as the room says (an FF with OVFLW). The passes inside offer and take do not count and never read while a unit waits.
+ * Link that does not take is answered as the room says (an FF with OVFLW). The passes inside offer and take do not count and never read while a unit waits. @param st the state of the driver @param look 1 for the pass of the events hook, 0 for one inside offer and take
  */
 static void pass(tpp_link_can_state *st, int look) {
     const uint64_t now = tpp_can_now_ms(st->port);

@@ -8,12 +8,13 @@
 #include "link/drivers/can/isotp_tx.h"
 #include "tpp/link/codes.h"
 
+/** The states of the sender. */
 enum {
-    kIdle = 0,
-    kReady = 1,     /* a frame is ready to go (the first, or a CF once the time is there) */
-    kAtPort = 2,    /* the frame is with the port: N_As runs */
-    kWaitFc = 3,    /* the FF or the last CF of a block is on the bus: N_Bs runs */
-    kPause = 4      /* between two CFs: STmin */
+    kIdle = 0,      /**< no unit is being sent */
+    kReady = 1,     /**< a frame is ready to go (the first, or a CF once the time is there) */
+    kAtPort = 2,    /**< the frame is with the port: N_As runs */
+    kWaitFc = 3,    /**< the FF or the last CF of a block is on the bus: N_Bs runs */
+    kPause = 4      /**< between two CFs: STmin */
 };
 
 int32_t tpp_isotp_tx_init(tpp_isotp_tx *tx, int fd, uint32_t txdl, tpp_isotp_counters *ctr) {

@@ -10,7 +10,7 @@
 
 TPP_LINK_STATIC_ASSERT(sizeof(tpp_link_mqtt_link *) <= TPP_LINK_CONN_SLOT_BYTES, "the pointer to the link fits the slot of a conn");
 
-/* The close of a conn: a device that owns its client says goodbye (DISCONNECT 0x00); a host link leaves the table and the connection stays. */
+/** The close of a conn: a device that owns its client says goodbye (DISCONNECT 0x00); a host link leaves the table and the connection stays. @param slot the conn's slot */
 static void close_slot(void *slot) {
     tpp_link_mqtt_link *l;
     memcpy((void *)&l, slot, sizeof(tpp_link_mqtt_link *));
@@ -23,7 +23,7 @@ static void close_slot(void *slot) {
     tpp_link_mqtt_detach(net, l);
 }
 
-/* Binds the transport and the hooks of link in conn: the slot keeps the pointer to the link. */
+/** Binds the transport and the hooks of link in conn: the slot keeps the pointer to the link. @param conn the conn @param link the link */
 static void bind_link(tpp_link_conn *conn, tpp_link_mqtt_link *link) {
     tpp_link_transport_ops ops;
     tpp_link_mqtt_ops(link, &ops);
@@ -48,7 +48,7 @@ int32_t tpp_link_mqtt_host_attach(tpp_link_conn *conn, tpp_link_mqtt_link *link,
     return rc;
 }
 
-/* The factories: begin (the unit of the options is the unit stated), attach, finish. */
+/** The factories: begin (the unit of the options is the unit stated), attach, finish. @param conn the conn to make @param o the options of a device, or NULL for a host link @param net the client of a host link @param link the link @param id the device's id @param c the link's config @param m the caller memory @param n its bytes @return TPP_LINK_OK, or an error code */
 static int32_t make(tpp_link_conn *conn, const tpp_link_mqtt_options *o, tpp_link_mqtt_net *net, tpp_link_mqtt_link *link, const char *id, const tpp_link_config *c, void *m, uint32_t n) {
     const uint32_t unit = o == NULL || o->unit == 0u ? TPP_LINK_MQTT_DEFAULT_UNIT : o->unit > 65535u ? 65535u : o->unit;
     uint32_t lacking = 0u;
