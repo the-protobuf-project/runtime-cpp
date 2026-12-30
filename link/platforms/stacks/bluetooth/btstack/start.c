@@ -15,17 +15,17 @@
 #include "pico/async_context.h"
 #include "pico/cyw43_arch.h"
 
-#define ADV_INTERVAL 0x0030u    /* 30 ms in units of 0.625 ms */
-#define ADV_IND 0u              /* connectable and scannable undirected */
-#define ADV_CHANNELS 0x07u      /* 37, 38 and 39 */
-#define STOP_MS 3000u           /* how long stop waits for the connection to end */
+#define ADV_INTERVAL 0x0030u    ///< the advertising interval: 30 ms in units of 0.625 ms
+#define ADV_IND 0u              ///< the advertising type: connectable and scannable undirected
+#define ADV_CHANNELS 0x07u      ///< the advertising channels: 37, 38 and 39
+#define STOP_MS 3000u           ///< how long stop waits for the connection to end, in milliseconds
 
-/** True while BTstack's run loop is running (read across threads). */
+/** True while BTstack's run loop is running (read across threads). @return non-zero while the controller is working */
 static int running(void) {
     return __atomic_load_n(&tpp_btstack_g.working, __ATOMIC_ACQUIRE) != 0u;
 }
 
-/* The stack's objects and the advertising, with the lock held. */
+/** Sets up the stack's objects and the advertising, with the lock held. @param s the state of the port @return 0, or the error of tpp_btstack_attach */
 static int bring_up(tpp_btstack_state *s) {
     static bd_addr_t no_peer;   /* the address of a directed advertisement: unused, zero */
     l2cap_init();
@@ -49,7 +49,8 @@ static int bring_up(tpp_btstack_state *s) {
     return 0;
 }
 
-/** Stops the port after a failed start, keeps BTstack's error code in s->error, and returns Io. */
+/** Stops the port after a failed start, keeps BTstack's error code in s->error, and returns Io. @param s the state of the port @param rc BTstack's error code
+ * @return TPP_LINK_E_IO */
 static int32_t fail(tpp_btstack_state *s, int rc) {
     const int32_t error = rc;
     tpp_bt_port_stop((tpp_bt_port *)s->owner);

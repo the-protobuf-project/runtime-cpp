@@ -10,16 +10,16 @@ int32_t tpp_nimble_notified(int rc) {
     return tpp_bt_notified(rc, busy, (uint32_t)(sizeof busy / sizeof busy[0]));
 }
 
-/* The HCI error codes (Core Specification Vol 1, Part F, section 1.3) that a disconnect or a failed connection shows most. */
+/** An HCI error code and its name. */
 static const struct {
-    uint16_t code;
-    const char *name;
+    uint16_t code;      /**< the HCI error code */
+    const char *name;   /**< its short name */
 } kReasons[] = {
     {0x05u, "authentication failure"}, {0x06u, "pin or key missing"},   {0x08u, "supervision timeout"},     {0x13u, "remote user terminated"},
     {0x14u, "remote low resources"},   {0x15u, "remote power off"},     {0x16u, "local host terminated"},   {0x1Au, "unsupported remote feature"},
     {0x1Fu, "unspecified"},            {0x22u, "response timeout"},     {0x28u, "instant passed"},          {0x3Bu, "unacceptable parameters"},
     {0x3Du, "mic failure"},            {0x3Eu, "failed to establish"},
-};
+}; ///< The HCI error codes (Core Specification Vol 1, Part F, section 1.3) that a disconnect or a failed connection shows most, with their names.
 
 const char *tpp_nimble_reason_name(int reason) {
     if (reason == 0) {

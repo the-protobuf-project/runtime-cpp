@@ -31,12 +31,14 @@ enum {
 /**
  * The value of a NOTIFIED record for the status that att_server_notify returned: 0 for 0; TPP_LINK_E_WOULD_BLOCK for a status that means "no buffer now"
  * (BUSY, ALLOC_FAILED, ACL_BUFFERS_FULL, CONTROLLER_BUSY, MEMORY_CAPACITY); else TPP_LINK_E_IO.
+ * @param status the status that att_server_notify returned @return the value of the NOTIFIED record, as above
  */
 int32_t tpp_btstack_notified(uint32_t status);
 
 /**
  * What the status of att_server_request_to_send_notification means for tpp_bt_port_notify: OK for 0, BAD_STATE for an unknown connection or a request that is
  * pending already (nothing follows), else IO.
+ * @param status the status that att_server_request_to_send_notification returned @return TPP_LINK_OK, TPP_LINK_E_BAD_STATE or TPP_LINK_E_IO, as above
  */
 int32_t tpp_btstack_requested(uint32_t status);
 
