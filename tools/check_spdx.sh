@@ -16,7 +16,7 @@ set -euo pipefail
 
 holder="2026 The Protobuf Project authors"
 licence="Apache-2.0"
-EXEMPT=("LICENSE" "link/bazel/patches/*.patch")
+EXEMPT=("LICENSE" "*/bazel/patches/*.patch")
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 if [ "${1:-}" = --self-test ]; then
