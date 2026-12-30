@@ -40,6 +40,9 @@ the parts with no message in them (pin rules, commanded pins, log ring, fault co
 - **Over a radio only reading is allowed** (`Reach::Radio`): any other command ends with PERMISSION_DENIED and no body, and is counted. `dev_open_radio: true` lifts the rule.
 - **In Safe** the device still answers everything but the pin, analog and PWM commands; a setting can be repaired there. With the claim on and no owner it answers only `claim`, in Safe too (and what only tells, when a newer firmware wrote the owner).
 - `health.store_failures` is the count of the store of the settings and the claim; without both it is 0. A new failure is also a `fault` event and a log line, at most one a minute; later failures are told together.
+- **The log after a restart** (`kept_log.hpp`): the last 6 Error and Warn lines are copied into the retained block from byte 72, 32 bytes each, with a check value per line. After a
+  watchdog reset, a crash or any other restart but a power on, they are the first lines of the log, then `restart, reason N` (the `tpp_hw_reset` of this start). The text is cut to 18 bytes.
+  A chip whose block is smaller keeps as many as fit, none below 104 bytes. Tried on the simulated chip only.
 
 ## Encryption
 

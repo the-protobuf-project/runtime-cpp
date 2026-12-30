@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Protobuf Project authors
 // SPDX-License-Identifier: Apache-2.0
 /** @file firmware/health/include/tpp/firmware/health/log_ring.hpp log_ring.hpp: the last lines of the device's log, in RAM. A line is a constant text and, when it helps, one number; the text is put together only when a line is read,
- * so writing a line is a few stores and never blocks. No heap, no clock. A restart empties it. @ingroup fw_health */
+ * so writing a line is a few stores and never blocks. No heap, no clock. A restart empties it; a KeptLog given to keep_in() keeps its Error and Warn lines through one. @ingroup fw_health */
 #ifndef TPP_FIRMWARE_LOG_RING_HPP_
 #define TPP_FIRMWARE_LOG_RING_HPP_
 
@@ -10,6 +10,9 @@
 #include <span>
 
 namespace tpp::fw {
+
+/// The kept lines of the log (kept_log.hpp), which the ring feeds.
+class KeptLog;
 
 /// How important a line is, and how much is kept. The numbers are those of tpp.firmware.v1.LogLevel.
 enum class LogLevel : std::uint8_t {
@@ -39,6 +42,8 @@ class LogRing {
   void add(LogLevel level, const char* text) { put(LogEntry{0, text, 0, false, level}); }
   /// The same with a number after the text ("pin refused" and 19 reads "pin refused 19"). @param level the level of the line @param text the line, a string that lives as long as the program @param value the number
   void add(LogLevel level, const char* text, std::int32_t value) { put(LogEntry{0, text, value, true, level}); }
+  /// Gives each line that the ring takes from now on to kept too, which copies the Error and Warn lines into the retained block. @param kept the kept log, or null for none; it must outlive the ring
+  void keep_in(KeptLog* kept) { kept_ = kept; }
   /// Says how much is kept from now on. @param level the least level kept
   void set_level(LogLevel level) { level_ = level; }
   /// How much is kept. @return how much is kept
@@ -59,6 +64,7 @@ class LogRing {
   std::uint32_t count_ = 0;           ///< Lines held.
   std::uint32_t last_ = 0;            ///< The number of the newest line; 0 before the first.
   LogLevel level_ = LogLevel::Info;   ///< How much is kept.
+  KeptLog* kept_ = nullptr;           ///< Where Error and Warn lines are copied, or null.
 };
 
 }  // namespace tpp::fw

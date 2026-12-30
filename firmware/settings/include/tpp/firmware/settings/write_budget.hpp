@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <type_traits>
 
+#include "tpp/firmware/health/kept_log.hpp"
 #include "tpp/firmware/pins/pin_memory.hpp"
 
 namespace tpp::fw {
@@ -25,6 +26,7 @@ static_assert(std::has_unique_object_representations_v<RetainedWrites> && sizeof
 
 /// Where the note starts in the retained block: behind the 64 bytes that every chip with such a block has.
 inline constexpr std::uint32_t kWritesOffset = kPinsOffset + sizeof(RetainedPins);
+static_assert(kWritesOffset + sizeof(RetainedWrites) == kKeptOffset, "the kept lines of the log come right behind the note");
 
 /// The allowance of flash writes. A device starts with all of it after its power came on. After a restart it goes on with what was left and with the
 /// part of the minute that had passed, so the running time of a device that restarts or wakes often adds up. The time in which it was off or asleep does not count. A chip whose retained block has

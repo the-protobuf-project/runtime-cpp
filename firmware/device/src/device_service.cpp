@@ -22,8 +22,16 @@ link::Status DeviceService::bind(link::Connection conn, Runner& runner, Reach re
 }
 
 void DeviceService::count_start() {
-  if (!counted_) counts_.boot(runner_->boot_info());
+  if (counted_) return;
   counted_ = true;
+  counts_.boot(runner_->boot_info());
+  kept_.boot(runner_->boot_info());
+  for (std::uint32_t i = 0; i < kept_.found(); ++i) {  // the lines of the starts before, then from now on each new one is kept too
+    const LogEntry e = kept_.line(i);
+    if (e.has_value) log.add(e.level, e.text, e.value);
+    else log.add(e.level, e.text);
+  }
+  log.keep_in(&kept_);
 }
 
 void DeviceService::begin(std::uint64_t now) {

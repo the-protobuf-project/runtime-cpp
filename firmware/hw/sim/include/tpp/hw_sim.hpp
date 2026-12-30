@@ -84,8 +84,8 @@ bool watchdog_expire();
 /// Says whether the watchdog can be stopped (default true). When false, tpp_hw_watchdog_start(0) answers UNSUPPORTED, as some frameworks do. @param can false when the watchdog cannot be stopped
 void watchdog_can_stop(bool can);
 
-/// Bytes the retained block of the simulated chip has.
-inline constexpr std::uint32_t kRetainedSimSize = 128;
+/// Bytes the retained block of the simulated chip has: the most that hw.h allows, as on the ESP32-S3 by default.
+inline constexpr std::uint32_t kRetainedSimSize = TPP_HW_RETAINED_MAX;
 /// The retained block itself, kRetainedSimSize bytes, for a test to read or to damage. @return the retained block, kRetainedSimSize bytes
 unsigned char* retained();
 /// Says how many bytes tpp_hw_retained gives (0: the chip has none and the function answers UNSUPPORTED); at most kRetainedSimSize. @param size the bytes, 0 to kRetainedSimSize

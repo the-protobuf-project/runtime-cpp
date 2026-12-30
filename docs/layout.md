@@ -65,7 +65,7 @@ Each module is `firmware/<module>/include/tpp/firmware/<module>/`, `src/` and `t
 | `include/` | `tpp/firmware.hpp`, the umbrella header, and the hw interface `tpp/hw.h`, `tpp/hw_analog.h`, `tpp/hw_radio.h`, `tpp/hw_store.h`. These paths do not move. |
 | `common/` | The two small types every module passes around: a callable kept in place and a posted record (`hook`), and how a command ended (`ending`). |
 | `parts/` | The parts on pins: LED, RGB LED, dimmer, button, analog sensor, the colour, the wiring table, the probe of a part. |
-| `health/` | The life states, the retained block, the crash-loop rule, the fault counts, the log ring. |
+| `health/` | The life states, the retained block, the crash-loop rule, the fault counts, the log ring and the Error and Warn lines that it keeps through a restart. |
 | `pins/` | The pins that commands set up: the pin desk, the pin rules, the pins remembered over a restart. |
 | `store/` | Values that survive a restart, with a version, a length and a check value. |
 | `core/` | The runner: its one wait, the alarms, the hold times, the listener of a library service, and what it asks of the claim (`claim_gate`). |
