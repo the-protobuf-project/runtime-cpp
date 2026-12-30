@@ -115,6 +115,8 @@ cc_binary(
     srcs = [
         "host_args.c",
         "host_args.h",
+        "host_link.c",
+        "host_link.h",
         "host_main.c",
     ],
     conlyopts = OWN_OPTS,
