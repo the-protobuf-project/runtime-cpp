@@ -179,7 +179,7 @@ Its modules, one line each: [updates/README.md](updates/README.md#modules).
 </details>
 
 <details>
-<summary><b>firmware</b> (19 modules)</summary>
+<summary><b>firmware</b> (20 modules)</summary>
 
 **Install** with Bazel, in `MODULE.bazel`:
 

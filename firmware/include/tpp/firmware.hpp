@@ -14,6 +14,7 @@
 #include "tpp/firmware/app/server.hpp"
 #include "tpp/firmware/parts/dimmer.hpp"
 #include "tpp/firmware/effects/fade.hpp"
+#include "tpp/firmware/grant/grants.hpp"
 #include "tpp/firmware/settings/kept.hpp"
 #include "tpp/firmware/settings/remembered.hpp"
 #include "tpp/firmware/parts/rgb_led.hpp"

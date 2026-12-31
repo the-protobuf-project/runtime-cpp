@@ -23,7 +23,7 @@ struct MethodDesc {
   std::uint32_t id = 0;   ///< Link's method id, from link.lock.
   const char* name = "";  ///< The full name, such as "blink.v1.Blink.SwitchLed".
   /// The feature bits that sell it (J1, #29); 0 means always.
-  std::uint32_t features = 0;
+  std::uint64_t features = 0;
   std::uint8_t role = 0;  ///< The least role that may call it (E4); 0 means anyone.
 };
 
@@ -32,8 +32,9 @@ struct MethodDesc {
 struct CallCtx {
   const Runner& runner;      ///< The runner: the life state and the claim.
   const MethodDesc& method;  ///< The method that is called.
-  /// The features this device has unlocked (J2, #29); 0 until the grant exists.
-  std::uint32_t granted = 0;
+  /// The features this device has unlocked (J2, #29): the bits of its grant
+  /// (Server::granted_by), 0 without one.
+  std::uint64_t granted = 0;
   std::uint8_t caller = 0;  ///< The caller's role (E4); 0 until roles exist.
 };
 
@@ -60,6 +61,19 @@ constexpr link::Rpc LifeAnswer(Life state, bool needs_owner) {
 inline link::Rpc LifeCheck(const CallCtx& ctx) {
   return LifeAnswer(ctx.runner.life(), ctx.runner.needs_owner());
 }
+
+/// The check of a method that features sell (docs/grants.md): PermissionDenied when one
+/// of its feature bits is not granted, so its hook does not run; Ok otherwise, and always
+/// for a method with no feature. Its reason, for a Link that carries one, is "feature not
+/// granted" (kFeatureNotGranted). @param ctx the call @return Rpc::Ok when every bit is
+/// granted, or PermissionDenied
+constexpr link::Rpc FeatureCheck(const CallCtx& ctx) {
+  return (ctx.method.features & ~ctx.granted) == 0 ? link::Rpc::Ok
+                                                   : link::Rpc::PermissionDenied;
+}
+
+/// The reason of FeatureCheck's refusal.
+inline constexpr const char* kFeatureNotGranted = "feature not granted";
 
 }  // namespace tpp::fw
 

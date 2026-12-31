@@ -134,6 +134,10 @@ class Settings final : public SettingsGate {
   std::uint64_t clock_due() const override {
     return budget_.due();
   }
+  /// The allowance of flash writes, which the grant shares (grants.hpp). @return it
+  WriteBudget& budget() {
+    return budget_;
+  }
   /// A change that was not told. @return the number of a setting that changed and was not
   /// told, or 0
   std::int32_t changed() const override;

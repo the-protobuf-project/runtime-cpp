@@ -68,6 +68,7 @@ INPUT                  = link/groups.dox \
                          firmware/crypto \
                          firmware/ctl \
                          firmware/device \
+                         firmware/grant \
                          firmware/effects \
                          firmware/gateway \
                          firmware/health \

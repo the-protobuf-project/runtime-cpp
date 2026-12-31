@@ -21,5 +21,6 @@ tpp_fw_tests(
         "number_test",
         "server_test",
         "server_rig_test",
+        "feature_check_test",
     ],
 )

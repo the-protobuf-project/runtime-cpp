@@ -64,6 +64,7 @@ One row per Doxygen group of `firmware/groups.dox`, the folder its files are in,
 | Core | [`firmware/core`](core) | The runner: its one wait, the alarms, the hold times, the listener of a library service. |
 | Claim | [`firmware/claim`](claim) | The claim of a device and the answer to the command claim. |
 | Settings | [`firmware/settings`](settings) | The settings of a product, the write budget of the flash, the kept values. |
+| Grant | [`firmware/grant`](grant) | The feature grant of the device: its bytes, its checks, and the bits it sets. |
 | Effects | [`firmware/effects`](effects) | Colours that change in time on the runner's alarms. |
 | Transport | [`firmware/transport`](transport) | USB or Bluetooth, chosen by the device. |
 | Application | [`firmware/app`](app) | What every application base has in common, and the C interface. |

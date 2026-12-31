@@ -110,7 +110,7 @@ if(TARGET tpp_link_serial AND TARGET tpp_link_nanopb)
 endif()
 
 # The simulated chip: tpp/hw.h on a computer, and tpp/hw_sim.hpp for a test to look at it.
-add_library(tpp_firmware_hw_sim STATIC hw/sim/src/pins.cpp hw/sim/src/chip.cpp hw/sim/src/rgb.cpp hw/sim/src/analog.cpp hw/sim/src/store.cpp)
+add_library(tpp_firmware_hw_sim STATIC hw/sim/src/pins.cpp hw/sim/src/chip.cpp hw/sim/src/rgb.cpp hw/sim/src/analog.cpp hw/sim/src/store.cpp hw/sim/src/identity.cpp)
 target_include_directories(tpp_firmware_hw_sim PUBLIC hw/sim/include PRIVATE hw/sim/src)
 target_include_directories(tpp_firmware_hw_sim PUBLIC include)
 target_link_libraries(tpp_firmware_hw_sim PUBLIC tpp_link_headers PRIVATE tpp_firmware_warnings)

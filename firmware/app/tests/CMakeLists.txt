@@ -9,3 +9,4 @@ tpp_firmware_test(claim_remembered_test app_c_remembered_owner.c)  # and the cla
 tpp_firmware_test(number_test)
 tpp_firmware_test(server_test)  # the rule of LifeCheck and the chain of a Server, without a link
 tpp_firmware_test(server_rig_test)  # a Server over a real session
+tpp_firmware_test(feature_check_test)  # the check of the features that a grant sells

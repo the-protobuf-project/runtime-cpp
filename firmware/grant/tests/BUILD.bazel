@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The tests of the grant module of firmware, as tests/CMakeLists.txt lists them."""
+
+load("//:firmware.bzl", "tpp_fw_tests")
+
+tpp_fw_tests(
+    names = [
+        "grant_test",
+        "grants_test",
+    ],
+)

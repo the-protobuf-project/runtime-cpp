@@ -71,6 +71,7 @@ Each module is `firmware/<module>/include/tpp/firmware/<module>/`, `src/` and `t
 | `core/` | The runner: its one wait, the alarms, the hold times, the listener of a library service, and what it asks of the claim (`claim_gate`). |
 | `claim/` | The claim of a device, and the answer to the command "claim". |
 | `settings/` | The settings of a product, the write budget of the flash, the remembered and kept values. |
+| `grant/` | The feature grant of the device (docs/grants.md): its bytes, its checks, the kept grant and the feature bits it sets. |
 | `effects/` | Colours that change in time (`Fade`, `Glow`) on the runner's alarms. |
 | `transport/` | USB or Bluetooth, chosen by the device. |
 | `app/` | What every application base has in common, and the C interface (`app.h`). |
