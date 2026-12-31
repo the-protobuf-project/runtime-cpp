@@ -146,8 +146,6 @@ TEST(ClaimStore, TheApplicationCanWatchTheSameButton) {
   EXPECT_EQ(sim::restart_requests(), 1u);
 }
 
-}  // namespace
-
 TEST(ClaimStore, AFactoryResetKeepsTheGrant) {
   auto r = Claimed();
   const std::array<std::byte, 128> grant{
@@ -159,3 +157,5 @@ TEST(ClaimStore, AFactoryResetKeepsTheGrant) {
   EXPECT_FALSE(r->store.holds(tpp::fw::kKeyOwner));
   EXPECT_TRUE(r->store.holds(tpp::fw::kKeyGrant));  // a paid feature stays paid
 }
+
+}  // namespace
