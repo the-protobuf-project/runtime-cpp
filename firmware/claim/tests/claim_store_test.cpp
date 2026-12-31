@@ -147,3 +147,15 @@ TEST(ClaimStore, TheApplicationCanWatchTheSameButton) {
 }
 
 }  // namespace
+
+TEST(ClaimStore, AFactoryResetKeepsTheGrant) {
+  auto r = Claimed();
+  const std::array<std::byte, 128> grant{
+      std::byte{1}};  // its bytes: the store keeps them
+  ASSERT_TRUE(r->store.save(tpp::fw::kKeyGrant, grant).ok());
+  Press(true);
+  r->For(6000);  // the held button: the factory reset
+  ASSERT_EQ(sim::restart_requests(), 1u);
+  EXPECT_FALSE(r->store.holds(tpp::fw::kKeyOwner));
+  EXPECT_TRUE(r->store.holds(tpp::fw::kKeyGrant));  // a paid feature stays paid
+}

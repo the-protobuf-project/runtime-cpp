@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 The Protobuf Project authors
+# SPDX-License-Identifier: Apache-2.0
+"""The grant module of firmware: the feature grant of the device (docs/grants.md): its bytes, its checks, the kept grant and the feature bits it sets."""
+
+load("//:firmware.bzl", "tpp_fw_module")
+
+tpp_fw_module(name = "grant")

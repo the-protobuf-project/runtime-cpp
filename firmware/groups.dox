@@ -39,6 +39,9 @@
 /** @defgroup fw_settings Settings
  * The settings of a product, the write budget of the flash, the kept values.
  * @ingroup fw */
+/** @defgroup fw_grant Grant
+ * The feature grant of the device: its bytes, its checks, and the bits it sets.
+ * @ingroup fw */
 /** @defgroup fw_effects Effects
  * Colours that change in time on the runner's alarms.
  * @ingroup fw */

@@ -100,6 +100,7 @@ copy firmware/core/include/tpp/firmware/core/*.hpp tpp/firmware/core/
 copy firmware/claim/include/tpp/firmware/claim/*.hpp tpp/firmware/claim/
 copy firmware/settings/include/tpp/firmware/settings/*.h tpp/firmware/settings/
 copy firmware/settings/include/tpp/firmware/settings/*.hpp tpp/firmware/settings/
+copy firmware/grant/include/tpp/firmware/grant/*.hpp tpp/firmware/grant/
 copy firmware/effects/include/tpp/firmware/effects/*.hpp tpp/firmware/effects/
 copy firmware/transport/include/tpp/firmware/transport/*.hpp tpp/firmware/transport/
 copy firmware/app/include/tpp/firmware/app/*.h tpp/firmware/app/
@@ -115,6 +116,7 @@ copy firmware/core/src/*.cpp lib/
 copy firmware/claim/src/*.cpp lib/
 copy firmware/settings/src/*.hpp lib/
 copy firmware/settings/src/*.cpp lib/
+copy firmware/grant/src/*.cpp lib/
 copy firmware/effects/src/*.cpp lib/
 copy firmware/transport/src/*.cpp lib/
 copy firmware/app/src/*.cpp lib/
@@ -125,6 +127,7 @@ copy firmware/hw/arduino/*.c hw/
 copy firmware/hw/esp-idf/*.h hw/
 copy firmware/hw/esp-idf/chip.c hw/chip.c
 copy firmware/hw/esp-idf/entropy.c hw/entropy.c
+copy firmware/hw/esp-idf/identity.c hw/identity.c
 copy firmware/hw/esp-idf/retained.c hw/retained.c
 copy firmware/hw/esp-idf/rgb.c hw/rgb.c
 copy firmware/hw/esp-idf/store.c hw/store.c

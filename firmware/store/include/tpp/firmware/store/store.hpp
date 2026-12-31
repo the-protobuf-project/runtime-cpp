@@ -33,6 +33,9 @@ enum StoreKey : std::uint32_t {  // NOLINT(performance-enum-size): a key is a 32
   /// Whether Link runs over a wire or over Bluetooth in a firmware that has both
   /// (transport.hpp), 4 bytes.
   kKeyTransport = 4,
+  /// The feature grant of the device (grants.hpp), its 128 bytes as received. A factory
+  /// reset keeps it.
+  kKeyGrant = 5,
   /// The first key of an application. The store keeps room for the values above, so its
   /// keys are refused before that room is used.
   kFirstAppKey = TPP_HW_STORE_APP_KEY,

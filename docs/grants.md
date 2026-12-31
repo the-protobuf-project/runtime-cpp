@@ -2,8 +2,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Feature grants (runtime-cpp#29): the format
 
-> [!IMPORTANT]
-> **A draft for the owner's review.** No code follows until the owner has read it (runtime-cpp#29). The questions at the end are the owner's to answer.
+The owner answered the questions of the draft on 31 December 2026 (the decisions at the end). The code is the module `firmware/grant`: the bytes
+and their checks (`grant.hpp`), the kept grant (`grants.hpp`), `FeatureCheck` (`call_check.hpp`), and the chip's id (`tpp/hw_identity.h`).
 
 A grant turns features on for one device without flashing it again. The fleet backend makes it and signs it (proposals#3), a host app hands it to the
 device, and the device checks it and keeps it. A feature is one bit; the firmware's generated code asks `FeatureCheck` before a method that needs one,
@@ -30,10 +30,10 @@ A grant is 128 bytes: a body of 64 bytes, then the signature of 64. Numbers are 
 | Offset | Size | Field | Version 1 |
 | --- | --- | --- | --- |
 | 0 | 1 | `version` | 1. A device refuses any other value |
-| 1 | 1 | `sig_alg` | the numbers of the update manifest: Ed25519 (RFC 8032) or ECDSA P-256 |
+| 1 | 1 | `sig_alg` | the numbers of the update manifest: 1, Ed25519 (RFC 8032), the only one (decision 4) |
 | 2 | 2 | `flags` | 0. Bit 0 will say that `not_after` counts; a device without a trusted clock refuses a grant that sets it |
 | 4 | 4 | `key_id` | which public key of the device verifies it; the application gives the number its meaning, as for manifests |
-| 8 | 16 | `device_id` | the one device it is for (see question 1) |
+| 8 | 16 | `device_id` | the one device it is for: the chip's factory id (decision 1) |
 | 24 | 16 | `product_id` | the build family, the same 16 bytes as the update manifest's |
 | 40 | 4 | `serial` | the number of this grant for this device, from 1; a later grant has a larger one |
 | 44 | 8 | `features` | bit i is feature i; the firmware's `firmware.yaml` numbers its features, and the device sheet lists them |
@@ -53,7 +53,7 @@ Each answer is the status of `CreateGrant`, with its reason (link#14). Nothing i
 | not 128 bytes | `InvalidArgument` | `"grant size"` |
 | `version` other than 1 (a newer format) | `FailedPrecondition` | `"grant version"` |
 | `flags`, `not_after` or `reserved` not 0 | `FailedPrecondition` | `"grant needs a clock"` or `"grant reserved"` |
-| `sig_alg` that this build has not | `FailedPrecondition` | `"grant algorithm"` |
+| `sig_alg` other than Ed25519, or no signature check in the build | `FailedPrecondition` | `"grant algorithm"` |
 | `key_id` that the device does not know, or a key of another algorithm | `PermissionDenied` | `"grant key"` |
 | a signature that does not verify | `PermissionDenied` | `"grant signature"` |
 | `device_id` of another device, or `product_id` of another family | `PermissionDenied` | `"grant device"` |
@@ -76,13 +76,20 @@ grant tells nothing about which devices exist.
 - **FeatureCheck**: a server check (#28) that the generated code puts in front of a method with `feature: N` in `firmware.yaml`. It reads the bits
   that the start or the last accepted grant set, and never the store.
 
-## Questions for the owner
+## Decisions of the owner (31 December 2026)
 
-1. **The device id.** The firmware has no device identity today (`hw.h` names an "identity area" with no function behind it). Options: the chip's
-   factory id (on the ESP32-S3 the 6-byte base MAC of the eFuses, read only, padded to 16), or 16 random bytes that the device makes once and keeps,
-   or the id that the claim gives it. The first cannot be changed by a reset; the second and third are lost with a factory reset, and so is the grant.
-2. **One grant or several.** This draft has one grant per device (`grants/current`) holding every feature. The issue's sketch names `grants/fade`, one
-   per feature; that needs a list in the store and a serial per grant. One is smaller; several let a backend sell features separately.
-3. **64 features.** Enough? A larger `features` field changes the size, so it is a version 2.
-4. **ECDSA P-256 as well as Ed25519**, as for manifests, or only one of them?
-5. **A factory reset** erases the store: should it keep the grant (a paid feature stays paid) or erase it with the settings?
+1. **The device id** is the chip's factory id: on the ESP32-S3 the 6-byte base MAC that Espressif wrote into the eFuses, read only
+   (`esp_efuse_mac_get_default`, never a write), padded with zeros to 16 (`tpp_hw_device_id`, `ChipDeviceId`). A factory reset cannot change it.
+2. **One grant per device** (`grants/current`), holding every feature.
+3. **64 features** are enough; more is a version 2.
+4. **Ed25519 only.** A grant with `sig_alg` 2 (ECDSA P-256) is refused with `"grant algorithm"`.
+5. **A factory reset keeps the grant**: a paid feature stays paid. The claim's reset erases the settings, the remembered values, the hold time and
+   the owner flag, and leaves `kKeyGrant` (tested in `claim_store_test`).
+
+## Not here yet
+
+- The generated resource `grants/current` (`GetGrant`, `CreateGrant`, `DeleteGrant`) and the `feature: N` of `firmware.yaml` are the plugin's
+  (the firmware repository). The library gives them `Grants::create`, `remove`, `bytes`, and `Server::granted_by` with `FeatureCheck`.
+- A `CallCheck` answers an `Rpc` only, so the reason `"feature not granted"` (`kFeatureNotGranted`) reaches the caller once the server carries
+  reasons.
+- The Ed25519 check is the application's (`GrantVerify`), as for updates; the tests use a stand-in. The production keys wait for firmware#32 (E3).

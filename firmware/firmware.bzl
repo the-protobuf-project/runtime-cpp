@@ -11,7 +11,7 @@ load("@tpp_runtime_cc.link//bazel:cc.bzl", "cc_library", "cc_test")
 load("@tpp_runtime_cc.link//bazel:language.bzl", "CXX_OPTS", "C_OPTS")
 
 # The modules, from the bottom, as modules.cmake lists them; a module's library depends on every module before it.
-MODULES = ["common", "parts", "health", "pins", "store", "core", "claim", "settings", "effects", "transport", "app"]
+MODULES = ["common", "parts", "health", "pins", "store", "core", "claim", "settings", "grant", "effects", "transport", "app"]
 
 def tpp_fw_module(name):
     """The library of one module of firmware/: its public headers and its sources, over the modules below it.

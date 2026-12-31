@@ -130,7 +130,7 @@ Locally, on macOS (Apple's toolchain, which needs its own coverage map):
 ```sh
 cd firmware
 bazel coverage --experimental_use_llvm_covmap --experimental_generate_llvm_lcov --features=llvm_coverage_map_format \
-  --combined_report=lcov --instrumentation_filter='^//(common|parts|health|pins|store|core|claim|settings|effects|transport|app)[/:]' \
+  --combined_report=lcov --instrumentation_filter='^//(common|parts|health|pins|store|core|claim|settings|grant|effects|transport|app)[/:]' \
   --test_tag_filters=-no_coverage -- //... -//hw/...
 cd .. && tools/check_coverage.sh firmware "$(cd firmware && bazel info output_path)/_coverage/_coverage_report.dat"
 ```

@@ -101,7 +101,8 @@ template <std::size_t MaxChecks> class Server {
   /// Runs the chain for one call of method. @param method the method called @return
   /// Rpc::Ok when every check let the call go on, else the first refusal
   [[nodiscard]] link::Rpc check(const MethodDesc& method) const {
-    const CallCtx ctx{.runner = runner_, .method = method};
+    const CallCtx ctx{
+        .runner = runner_, .method = method, .granted = granted_ ? *granted_ : 0};
     for (std::size_t i = 0; i < count_; ++i) {
       if (const link::Rpc rc = checks_[i](ctx); rc != link::Rpc::Ok) {
         return rc;
@@ -127,13 +128,21 @@ template <std::size_t MaxChecks> class Server {
     return taken.ok() ? link::Status::Ok : link::Status::Busy;
   }
 
+  /// Reads the granted feature bits from granted at each call, for FeatureCheck
+  /// (call_check.hpp): Grants::features(), which outlives the server. @param granted the
+  /// bits
+  void granted_by(const std::uint64_t& granted) {
+    granted_ = &granted;
+  }
+
   /// @return how many checks use() added
   [[nodiscard]] std::size_t checks() const {
     return count_;
   }
 
  private:
-  link::Connection conn_;  ///< The Connection of the services.
+  link::Connection conn_;                   ///< The Connection of the services.
+  const std::uint64_t* granted_ = nullptr;  ///< The granted feature bits, or none.
   /// The runner: the life state, and what pumps the Connection.
   Runner& runner_;
   std::array<CallCheck, MaxChecks> checks_{};  ///< The chain, in order.
